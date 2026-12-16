@@ -84,10 +84,8 @@ ENGINE_READERS = {
 AUTHORED_PARSERS = {
     'descriptor_registry.yaml': {'tools/export_descriptors.py',
                                  'tools/ci_names_consistency.py',
-                                 'tools/definitions_store.py',
                                  'tools/descriptor_registry.py',
-                                 'tools/quantity_registry.py',
-                                 'tools/registry.py'},
+                                 'tools/quantity_registry.py'},
     # ⚠ THE EXPORTER IS GONE AGAIN, AND THAT IS A LOSS, NOT A TIDY-UP (2026-09-16, ED-IN-0232).
     # From 2026-08-24 this registry finally had one: `tools/export_module_contracts.py` cooked the
     # emits:/consumes: INTERFACE into `engine/engine_params/module_contracts.json`, which made the
@@ -102,7 +100,6 @@ AUTHORED_PARSERS = {
     # for: both tools retired in full (the execution-map cluster; `FORK:6f740d9`,
     # `references/restructure_ledger.md`), so neither parses anything any more.
     'module_contracts.yaml': {'tools/export_composition.py',
-                              'tools/build_engine_atlas.py',
                               'tools/ci_quantity_vocabulary_check.py',
                               'tools/m1_acceptance.py'},
 }

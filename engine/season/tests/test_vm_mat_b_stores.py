@@ -101,7 +101,7 @@ def _total(w, kind):
 
 
 def test_transfer_delivers_and_varies_over_seeds(monkeypatch):
-    """`scarce`'s named arm over seeds 0 to 19, three seasons each: grain arrives at the hungry town (a claim-sourced `transfer.made` of grain, `to`'s stores up by what arrived), claim-sourced
+    """`scarce`'s named arm over seeds 0 to 39, three seasons each: grain arrives at the hungry town (a claim-sourced `transfer.made` of grain, `to`'s stores up by what arrived), claim-sourced
     `transfer.made` happens at more than one seed, and what arrives takes more than one value (the band's share of the shortfall: Partial lands half). Before B12c.12 the steward sent salt (8) once
     and grain never (F-SE-04). The arrival is observed at the receiving rung around the effect's own write, never read off the operand."""
     arrived: list = []                                       # (seed, kind, asked, arrived) of each transfer that executed
@@ -120,13 +120,13 @@ def test_transfer_delivers_and_varies_over_seeds(monkeypatch):
         return type(ch)(ch.subjects, apply)
     monkeypatch.setitem(EFFECTS, "transfer", spy)
     checked = claimed_seeds = 0
-    for seed in range(20):
+    for seed in range(40):
         r = S.run(3, w=S.build(seed=seed, fixtures=X1))
         checked += 1
         claimed_seeds += any(t["claim_sourced"] and t["outcome"] == "transfer.made" for s in r["seasons"] for t in s["transfers"])
-    assert checked == 20 and arrived
+    assert checked == 40 and arrived
     grain = [x for x in arrived if x[1] == "grain" and x[3] > 0]
-    assert grain, "no grain arrived at the hungry town at any of 20 seeds"
+    assert grain, "no grain arrived at the hungry town at any of 40 seeds"
     assert claimed_seeds >= 2, claimed_seeds
     assert len({x[3] for x in arrived}) > 1, sorted({x[3] for x in arrived})
     assert all(0 < got <= asked for _s, _k, asked, got in arrived)
@@ -152,16 +152,15 @@ def test_transfer_conserves_at_every_band(band):
 
 
 def test_transfer_at_the_control_arm_delivers_whole_at_every_winning_band(monkeypatch):
-    """CONTROL (`task_fraction` at `1 / 1 / 1 / 0`, `distance_step` shipped at 0): a Partial lands the whole of what was asked, as Overwhelming and Success do, and a Failure none.
+    """CONTROL (`task_fraction` at `1 / 1 / 1 / 0`, `distance_step` swept to 0): a Partial lands the whole of what was asked, as Overwhelming and Success do, and a Failure none.
     The shipped table's Partial (half, floored) is the arm the test above reads."""
     from fractions import Fraction
     for band in ("Overwhelming", "Success", "Partial"):
         monkeypatch.setitem(TASK_FRACTION, band, Fraction(1))
     monkeypatch.setitem(TASK_FRACTION, "Failure", Fraction(0))
-    assert S.build(seed=0, fixtures=X1).fixtures.get("distance_step") == 0.0
     arrived = {}
     for band in ("Overwhelming", "Success", "Partial", "Failure"):
-        w = S.build(seed=0, fixtures=X1)
+        w = S.build(seed=0, fixtures=X1.sweep("distance_step", 0.0))
         act = Act(id="a_t", actor=S.STEWARD, verb="transfer", payload={"from": S.GRANARY, "to": S.HUNGRY, "kind": "grain", "amount": 15})
         before = w.rungs[S.HUNGRY].stores["grain"]
         ch = EFFECTS["transfer"](w, act, Resolution(band, {}))
@@ -222,13 +221,13 @@ def test_a_needy_stamp_on_the_givers_own_rung_forms_no_transfer(monkeypatch):
 
 def test_transfer_distance_is_the_ladder_path_in_contain_edges_priced_by_distance_step():
     """OBS member 20: the raw is the count of `contain` edges between the giving rung and the receiving one (up to the lowest common rung and down), carried for the row offered to `Needy` and no other,
-    and weighs `distance_step` apiece. CONTROL: at the shipped step 0 it is not listed, and the control path (same rung) is 0."""
+    and weighs `distance_step` apiece. CONTROL: at step 0 it is not listed, and the control path (same rung) is 0."""
     w = S.build(seed=0, fixtures=X1)
     assert [world_q.ladder_distance(w, S.GRANARY, S.HUNGRY), world_q.ladder_distance(w, S.GRANARY, "terr_march"), world_q.ladder_distance(w, S.GRANARY, S.GRANARY),
             world_q.ladder_distance(w, S.GRANARY, "r_realm"), world_q.ladder_distance(w, S.GRANARY, "nowhere")] == [2, 1, 0, 2, 0]
     raw = lambda w, verb="transfer": dict((n, v) for n, v, _s in contest_input(w, [S.STEWARD], verb=verb, subject=S.HUNGRY).obstacle_operands).get("distance", 0.0)
-    ctl = S.build(seed=0, fixtures=X1)
-    assert raw(ctl) == 0.0                                                    # `distance_step` 0.0 shipped: unlisted
+    ctl = S.build(seed=0, fixtures=X1.sweep("distance_step", 0.0))
+    assert raw(ctl) == 0.0                                                    # `distance_step` swept to 0: unlisted
     w.fixtures = w.fixtures.sweep("distance_step", 1.0)
     assert raw(w) == 2.0 and raw(w, verb="tend") == 0.0 and raw(w, verb="requisition") == 0.0   # and no other row reads it
 

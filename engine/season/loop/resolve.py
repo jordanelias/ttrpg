@@ -1724,13 +1724,10 @@ def resolve(self, token: Token, acts: list[Act],
 
     # S27: FIVE STRATA, then S32 rest 3's CONTENT-DERIVED canonicalization WITHIN each.
     # This sorts ONE GLOBAL ARRAY, which is exactly why RESOLVE DOES NOT PARTITION (S31).
-    # ⚠ THE STRATUM COMES FROM THE VERB TABLE, NOT FROM THE ACT'S DEFAULT. `VerbRow.stratum` is a
-    # NAME (`social`, `movement`) validated against the roster at load; `Act.stratum` is an INT
-    # defaulting to 4, so without `stratum_of` mapping one onto the other every computed act
-    # would resolve at 4 and §27's five-strata ordering would be INERT (`rosters.yaml` says of
+    # ⚠ THE STRATUM COMES FROM THE VERB TABLE. `VerbRow.stratum` is a
+    # NAME (`social`, `movement`) validated against the roster at load, and `stratum_of` maps it to its index (`rosters.yaml` says of
     # that roster "ORDER IS SEMANTIC HERE... editing the order changes which acts see which
-    # world"). An act that names its own stratum still wins, so a caller can test the ordering
-    # directly (`A37`) -- as the FIRST interaction of its scene or alone: a scene is keyed by its first interaction's stratum (B08.03). `_canonical_order` is shared with `loop/encounter.py`.
+    # world"). A scene is keyed by its first interaction's stratum (B08.03). `_canonical_order` is shared with `loop/encounter.py`.
     ordered, precedence = _canonical_order_with_precedence(w, acts)
     TRACE.decision(f"ordering {len(acts)} acts", "S27/S32",
                    chose="five strata, then a content-derived hash key over one global array",
@@ -2004,12 +2001,9 @@ def _refuse_after_the_fact(self, w: "World", out: list, act_ids: list) -> None:
 def stratum_of(a: "Act") -> int:
     """An Act's resolution stratum: its verb table row's, by index into the `strata` roster.
 
-    `Act.stratum` is an int with a default, and a caller that sets it explicitly is taken at its
-    word -- `A37` exercises the ordering that way. Everything else reads the table, which is
-    where §27 actually puts the answer."""
-    if a.stratum != Act.__dataclass_fields__["stratum"].default:
-        return a.stratum
+    The verb table is where §27 puts the answer; a verb with no row (or none in `STRATA`) is `social`, the
+    last stratum."""
     row = VERB_TABLE.get(a.verb)
     if row is None or row.stratum not in STRATA:
-        return a.stratum
+        return STRATA.index("social")
     return STRATA.index(row.stratum)

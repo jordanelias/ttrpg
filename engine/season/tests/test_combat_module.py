@@ -125,7 +125,7 @@ def test_resolve_returns_no_winner_key():
     from ..seam.wrappers import combat as C
     from ..seam.wrappers._entry import entry_for
     if C.engine() is None:
-        pytest.fail(f"personal_combat engine unavailable: {C.load_error()}")
+        pytest.fail("personal_combat engine unavailable")
     w = P.tiny_world()
     w.step = Step.RESOLVE
     SeasonDriver(P.tiny_world())                       # registers the module entries a direct `resolve` calls
@@ -156,7 +156,7 @@ def test_a_self_fight_is_refused_party_gap(monkeypatch):
     from ..loop.driver import SeasonDriver
     from ..seam.wrappers import combat as C
     if C.engine() is None:
-        pytest.fail(f"personal_combat engine unavailable: {C.load_error()}")
+        pytest.fail("personal_combat engine unavailable")
     w = P.tiny_world()
     w.step = Step.RESOLVE
     SeasonDriver(P.tiny_world())

@@ -430,10 +430,6 @@ DEFAULT_FIXTURES = Fixtures(
     # takes it from the CALLER. This is the caller's number, injected and swept, and it lives here
     # rather than in a body so that it is one.
     contest_max_depth=2,
-    # S15.2: entrenchment(h,H) = min(1, seasons_held / 60). The 60 IS in-chain; it is a fixture
-    # only so no literal sits in a body.
-    # [canonical: architecture/holonic_ARCHITECTURE.md §15.2 -- `entrenchment(h, H) = min(1, seasons_held / 60)`, verbatim at :556 under the §15.2 heading at :553. THE 60 IS IN-CHAIN, which is why this label is `canonical` where its neighbours are `JUSTIFIED`]
-    entrenchment_seasons=60,
     # S27.4: "an attempt at Ob > 2 x Pool is refused, and the season is spent."
     # `U1` / `H-126`. THE OPERAND OF A CONTESTED ROLL THAT NOTHING ELSE SUPPLIES (the other, `obstacle_default`, is deleted: B05.14).
     #
@@ -732,7 +728,7 @@ DEFAULT_FIXTURES = Fixtures(
     # upward `condition.band_crossed`. The fall stays B12a's drawn loss (UNDECIDED (6) reading (a)). The flip is B37p's.
     # [ASSUMPTION; medium; Jordan to correct; revert: `body_mend: False`]
     # [JUSTIFIED: engine/season/hole_register.yaml H-211 -- `site: Fixtures body_mend`; the source ships the arm `False` and the signed step's form, so the arm is injected at the control and swept False / True]
-    body_mend=False,                   # `H-211`, swept False (control, SHIPPED) / True
+    body_mend=True,                    # `H-211`, swept False (control) / True (SHIPPED, R04.c2d B37p.05)
     # B12b.35 (`07_SE_population_census` §4 (a), closes H-305): THE BODY LOSS IS PER HEAD. `"per_cohort"` is THE CONTROL, SHIPPED: `subsist`'s loss is today's
     # `body_step x units short` (the Partial band's magnitude), however heavy the cohort. `"per_head"` is the arm: that magnitude is divided by the eater's
     # weight (`body_step x units // weight`), so a weight-20 cohort short the same per head loses what a weight-2 one does. At the shipped weight 2 the arm
@@ -757,17 +753,38 @@ DEFAULT_FIXTURES = Fixtures(
     # v9 IN-34 FORCE-BODIES (#457 D2, answered [medium; Jordan to correct]: ageing and illness are in
     # scope, a HAZARD READER only, rates swept). The hazard is `world_q.body_hazard`, a Query over
     # `Person.born` (ID-13: never a stored value); MATTER's bodies pass draws against it.
-    # `age_step` is the chance of death added per season of age, `illness_rate` the age-free chance
-    # a season. SHIPPED DARK: both ship at 0, THE CONTROL -- no draw is taken and no body is written,
-    # so the season is today's (like `body_step` above and IN-21's `season_factor_draw ()`).
-    # ⚠ NONE OF THE THREE NUMBERS IS CHOSEN HERE; ALL ARE JORDAN'S TO SET (#457 D2's gate).
-    # No source authors an age: `references/npc_registry.yaml` carries `age: null [GAP]`
-    # on 29 of its 46 rows and no age key on 17, so `age_at_build` -- the age every person the
-    # realm builds has at tick 0 (`Person.born = -age_at_build`) -- is a declared control default,
-    # not a reading of any source. The tests sweep their own arms and rule on none of them.
-    age_step=0.0,                      # v9 IN-34, swept 0 (control, SHIPPED) / test arms only
-    illness_rate=0.0,                  # v9 IN-34, swept 0 (control, SHIPPED) / test arms only
-    age_at_build=0,                    # v9 IN-34, a declared default (seasons old at tick 0)
+    # `age_step` is the chance a spell strikes added per season of age past `age_onset`, `illness_rate` the age-free chance a season (B37.02's `body_hazard`); a strike is a
+    # GRADED roll (`bodies.spell`), not a death. R04.c2d B37.10 (A-15: natural death is on) SHIPPED ON: `illness_rate` 0.04, `age_step` 0.001, `mortal_wound_ob["spell"]` 1,
+    # `spell_want_factor` {hungry 1.5, starving 2.5}, `age_onset` 180, `spell_age_every` 60, `spell_step` 200, picked from a barrier-only calibration (twelve MATTER barriers on
+    # `build_realm` seeds 0 to 7, 46 individuals, `recovery_step` and `tend` as shipped, no chooser): about one struck person in twenty-five a season at 30 to 40, one in
+    # nine at 60, falls 249 and natural deaths 16 over 96 seed-seasons (2 a twelve-season campaign; the source says one to three), none from a body at the top floor.
+    # [ASSUMPTION; medium; Jordan to correct; revert: `illness_rate: 0.0`, `age_step: 0.0`]
+    # R04.c2d B37.08: the 46 cast rows author `age_years` (`npcs.yaml`; B37.09), held as `Person.born` in seasons through `boot/realm.py::age_years_to_born`;
+    # `age_at_build` -- the age any person built WITHOUT one has at tick 0 (`Person.born = -age_at_build`) -- is a declared default: 140 seasons, 35 years, a prime
+    # adult's, so that `age_onset` means something. [ASSUMPTION; medium; Jordan to correct; revert: `age_at_build: 0`]
+    # The tests sweep their own arms and rule on none of them.
+    age_step=0.001,                    # v9 IN-34, B37.10: swept 0 (control) / 0.0005 / 0.001 (SHIPPED) / 0.002
+    illness_rate=0.04,                 # v9 IN-34, B37.10: swept 0 (control) / 0.02 / 0.04 (SHIPPED) / 0.08
+    age_at_build=140,                  # v9 IN-34, B37.08: a declared default (seasons old at tick 0) -- 35 years, a prime adult's; the 46 cast rows author `age_years`
+    # R04.c2d B37.01 (`HAP_A` edit 5): THE SPELL OF ILLNESS' FIXTURES. Durations are in seasons (the year is `rosters.yaml: seasons_of_year`). All four are inert while both rates above are 0, so each lands at
+    # its "proposed when on" value; B37.10 re-sets them from its two-season calibration.
+    # [ASSUMPTION; medium; Jordan to correct; revert: the value in the row's `default:`]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-1241 -- `site: Fixtures age_onset`, graded `assumption`; the source names 45 years and no rule]
+    age_onset=180,                     # `H-1241`, swept 160 / 180 / 200: the age (seasons) below which age adds nothing to a spell's chance or its obstacle
+    # [JUSTIFIED: engine/season/hole_register.yaml H-1242 -- `site: Fixtures spell_age_every`, graded `assumption`; the source names 15 years a step and no rule]
+    spell_age_every=60,                # `H-1242`, swept 40 / 60 / 80: one step of obstacle per this many seasons past `age_onset`
+    # [JUSTIFIED: engine/season/hole_register.yaml H-1243 -- `site: Fixtures spell_step`, graded `assumption`; the source names one band of `band_floors["body"]` and no rule]
+    spell_step=200,                    # `H-1243`, swept 100 / 200 / 300: how far a spell lowers a body, per degree of the draw
+    # [JUSTIFIED: engine/season/hole_register.yaml H-1244 -- `site: Fixtures spell_want_factor`, graded `assumption`; the source says sickness follows dearth and gives no factor]
+    spell_want_factor={"hungry": 1.5, "starving": 2.5},   # `H-1244`, swept {} (control: 1 at every band) / {"starving": 2} / {"hungry": 1.5, "starving": 2.5} (SHIPPED): the multiplier on `illness_rate` by `world_q.hunger`'s band of his home settlement
+    # R04.c2d B37p.04 (CP-T10-04 items 3, 4): HOW MUCH OF A BODY'S HEADROOM TO ITS CEILING ONE `tend` HEALS (`loop/effects_combat.py::_eff_tend`). 1.0 is the control: the whole headroom, as before.
+    # [ASSUMPTION; medium; Jordan to correct; revert: `tend_share: 1.0`]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-1245 -- `site: Fixtures tend_share`, graded `assumption`; the source gives 0.5 and no rule]
+    tend_share=0.5,                    # `H-1245`, swept 0.25 / 0.5 / 1.0 (control)
+    # R04.c2d B37p.05 (CP-T10-04 item 1): HOW MUCH A NAMED PERSON MENDS A SEASON, toward his own `body_ceiling` (`loop/matter.py`'s body pass, under `body_mend`). A cohort mends by its ration instead.
+    # [ASSUMPTION; medium; Jordan to correct; revert: `body_mend: False`]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-1246 -- `site: Fixtures recovery_step`, graded `assumption`; the source gives 50 a season and no rule]
+    recovery_step=50,                  # `H-1246`, swept 25 / 50 / 100
     # v9 IN-35 FORCE-HAZARD (#457 `:123-143`): THE LATTICE COUPLING WEIGHT -- the share, on
     # `condition_scale`, of a Site's gap down to a BROKEN Site (condition 0) in its own or a bordering territory (B12a.63: it pulls toward a broken neighbour only) that
     # it loses PER SEASON (SEAM-CLOCK, #457 `:174`: one unit, the season), added to its kind's wear in
@@ -907,7 +924,7 @@ DEFAULT_FIXTURES = Fixtures(
     # time, one whole obstacle step less lethal a term down the terms' intent (`yield`, then `blood`), on the one sampler and pool the mark roll takes.
     # [ASSUMPTION; medium; Jordan to correct (D-19, in the PR body); revert: 99.0 a cause, the control]
     # [JUSTIFIED: engine/season/hole_register.yaml H-574 -- `site: Fixtures mortal_wound_ob`, graded `assumption`; no document gives how hard a felled body is to kill, so it is injected and swept]
-    mortal_wound_ob={_c: _v for _c, _v in (("death", 3.0), ("yield", 2.0), ("blood", 1.0)) if _c in MORTAL_CAUSES},   # `H-574`, swept 99.0 (control) / 0..4 a cause; death 3 / yield 2 / blood 1 SHIPPED (B15.07)
+    mortal_wound_ob={_c: _v for _c, _v in (("death", 3.0), ("yield", 2.0), ("blood", 1.0), ("spell", 1.0)) if _c in MORTAL_CAUSES},   # `H-574`, swept 99.0 (control) / 0..4 a cause; death 3 / yield 2 / blood 1 SHIPPED (B15.07)
     # `H-184` (split out of `H-98`). WHERE THE `Wounded` BAND STARTS: the threshold `wounds` must be
     # strictly above for a standing subject to read `Wounded` rather than `Untouched`. The edge is
     # `rosters.yaml: combat_band_edges` and `None` MEANS ITS VALUE (`0`, any wound), so the number is
@@ -937,20 +954,6 @@ DEFAULT_FIXTURES = Fixtures(
     # `field_casualty_model` above, deferred to the same reader.
     field_morale_weight=1,   # `H-148`, swept 0 / 1 / 3
     field_grudge_weight=1,   # `H-148`, swept 0 / 1 / 3
-    # MB-03 (`ED-MB-0078`'s superseding row: d.1's *"faction state sets the morale baseline"*, option
-    # (b)). HOW HARD A SIDE'S BUILD-TIME LOYALTY ROW MOVES ITS STARTING MORALE: the side's weight-mean
-    # stance toward its faction creed's utterer (`data/cast.py::stance_from_loyalty`'s row, -5..+5,
-    # read by `seam/wrappers/mass_battle.py`) is added to `massbattle._morale_start` at this gain. `0`
-    # IS THE CONTROL AND IS SHIPPED: battle history only, option (a), the field as it was. The arms,
-    # each derived and none tuned: `0.4` = (Morale ceiling 7 - base 5) / the row's bound 5, the gain
-    # at which the bound lands exactly ON the ceiling -- and since `massbattle._morale_start` rounds
-    # half-up, a side of loyalty >= 3.75 already starts at 7 at 0.4 (5 + 0.4 * 4.0 = 6.6 -> 7; at
-    # `build_realm(0)` every creed-holding faction fields at least one such side); `1` = the 1:1 unit
-    # `_morale_start` already gives the morale row (and the row's own reading, 2026-10-01). A fielded
-    # SIDE reads its own members' mean, and a low-loyalty side does not saturate
-    # (`test_mass_battle_d1_morale_baseline.py`'s pinned rows). Injection site: this line, read by
-    # `seam/wrappers/mass_battle.py::field_input` into the record's `loyalty_gain`.
-    field_morale_loyalty_gain=0,  # `H-148`, swept 0 (control, SHIPPED) / 0.4 / 1
     # `H-150`. THE DEFENDER DR A WALLED FIELD ADDS -- A.9's one Walls number,
     # applied 1:1 to the engine's own `Army.dr` (an ASSUMPTION about the unit, which is why it is
     # swept). `None` (the flat row, the control since B17.01 shipped `3`) MEANS A.9's NUMBER, NOT "NO WALLS": `engine/` cannot name
@@ -996,6 +999,27 @@ DEFAULT_FIXTURES = Fixtures(
     # `loop/effects_combat.py::_eff_march`, which refuses any other string (`rosters.yaml` `field_aftermaths`). The shipped realm fights no field at one season (seeds 0 to 7).
     # [JUSTIFIED: B20.14 (SCN section G, `04_MB_playable_field_scenario.md`) -- the item names this switch (`off` the control, `withdraw` shipped); no document gives the aftermath's magnitude beyond one row a winner, and the destination is the faction's own hold, so the arm is declared and swept off (the control) / withdraw]
     field_aftermath="withdraw",  # B20.14, swept off (control) / withdraw (SHIPPED)
+    # B23.05 (U5d-LAND D6, edit 4; A-68, A-70): AN UNOPPOSED ENTRY ONTO LAND ANOTHER FACTION HOLDS IS READ BY ONE DRAW. `on` (SHIPPED, v16 §1.2 pt 1): `_eff_march`'s
+    # `Unopposed` band takes `world_q.entry_ending`'s keyed draw `(world_seed, tick, act id, "entry")`; Overwhelming and Success read `aggression` (the entrant occupies),
+    # Partial and Failure `trespass` (he does not: `world_q.occupies`). `off` is the control: every unopposed entry is aggression and no draw is taken (today's behaviour).
+    # The levels (the pool) and the obstacle's terms are the two rows below. Read by `loop/effects_combat.py::_eff_march`; `ENTRY_DRAW_ARMS` closes the arm.
+    # [JUSTIFIED: engine/season/hole_register.yaml H-1301 -- `site: Fixtures entry_draw`, graded `assumption`; A-68 rules the entry is graded and names its inputs, not the numbers; swept off / on / on at the levels doubled]
+    entry_draw="on",                   # `H-1301`, swept off (control) / on (SHIPPED) / on with `entry_draw_levels` doubled
+    # [JUSTIFIED: engine/season/hole_register.yaml H-1301 -- D6's pool, each a named level [ASSUMPTION; medium; Jordan to correct]: per open strife strand naming both factions, the holder's regard for the entrant below zero, a standing war between them; summed, then the one pool rule (`pool_of`, `pool_add`, `pool_floor`)]
+    entry_draw_levels={"strands": 2, "regard": 2, "war": 4},   # `H-1301`, swept as `entry_draw`
+    # [JUSTIFIED: engine/season/hole_register.yaml H-1301 -- D6's obstacle [ASSUMPTION; medium; Jordan to correct]: a base, raised when the realm's parliament sits (`world_q.parliament_sits`) and when no war stands between the two]
+    entry_draw_ob={"base": 2, "parliament": 1, "peace": 1},    # `H-1301`, swept as `entry_draw`
+    # B23.12 (IS-B3-FA-04 (3); A-74, A-47): THE REGARD BELOW WHICH A PERSON'S DISLIKE OF THE PERSON HOLDING A PLACE IS AN OCCASION TO THINK OF MARCHING ON IT (`rosters.yaml:
+    # march_occasions`' `grievance`, read by `world_q.field_occasions`), in `person_q.regard`'s unit (valence x weight summed, plus the judged terms). It opens the occasion
+    # and decides nothing: whether he marches is his choice, and what the march comes to is the field's. `None` is the control: the reader answers false. SHIPPED ON (v16
+    # §1.2 pt 1): -5.0, one full conviction against him (valence -5 at weight 1), or five lost fields' grudges at the shipped `field_grudge_weight`.
+    # [JUSTIFIED: engine/season/hole_register.yaml H-1302 -- site: Fixtures march_grievance_regard, graded `assumption`; IS-B3-FA-04 names the setting and no value; tests run -5.0 (SHIPPED) and the None control only; the -2.0 sweep point is declared, not run]
+    march_grievance_regard=-5.0,       # `H-1302`, run at -5.0 (SHIPPED) and None (control); -2.0 declared, not run
+    # B23.05 (U5d-LAND D7; A-76 (B)): WHAT "THE REALM'S PARLIAMENT IS WORKING" READS. `bench` (SHIPPED): any working realm bench stands in
+    # (`world_q.parliament_sits`). `body`: the Court Parliament's own working state (H-90), which is unbuilt, so the arm reads the same interim bench
+    # [ASSUMPTION: the `body` arm's reader is B21c's CR-38 bench state -- basis: D7's "until the Court Parliament (H-90) is built"]. `PARLIAMENT_READINGS` closes the arm.
+    # [JUSTIFIED: A-76 (B), ruled: built switchable, fixture `parliament_reading: bench | body`, shipped `bench`]
+    parliament_reading="bench",        # A-76 (B), bench (SHIPPED) / body (H-90 unbuilt: reads the bench)
     # IN-08 H3 (`ED-IN-0261`'s scar model). The scar is a COUNT per pursuit, one per observer per
     # violated pursuit (`loop/resolve.py::_scar_witnesses`), so it has no magnitude to sweep. What IS open is WHETHER THE ACTOR COUNTS AS AN OBSERVER OF
     # HIS OWN ACT, and that is this arm. Injection site: this line, read by `_scar_witnesses`.
@@ -1104,15 +1128,6 @@ DEFAULT_FIXTURES = Fixtures(
     # weighting for stuff"*); nobody derived the size. Swept {0, 0.5, 1.0} on `build_realm` seeds 0-2, two seasons (the receipt's reading). [ASSUMPTION; medium; Jordan to correct; revert: 0 is the control]
     # [JUSTIFIED: engine/season/hole_register.yaml H-955 -- site: Fixtures tie_gain, graded `assumption`; S2D edit 4 gives the term and names no value, FI08 names 0.5, so it is injected and swept 0 / 0.5 / 1.0]
     tie_gain=0.5,                      # B25.20, swept 0 (control) / 0.5 (SHIPPED) / 1.0
-    # `H-190` (telling `T7`, G9 declared intent; v9 IN-16, `ED-IN-0282`). HOW OFTEN A TELLER DECLARES
-    # AN INTENT: the chance that a telling whose teller has CHOSEN a later act naming the telling's
-    # topic (in a later scene of the same `choose` return) passes on that intent instead of what the
-    # teller holds about the topic (`decision/choose.py::declare_intents`, one keyed draw per telling).
-    # `0` is the CONTROL and is SHIPPED [ASSUMPTION], on `H-187`/`H-188`'s precedent (H-188 deleted at R02.ch; read at `71db060bc`): the plan names
-    # "control 0" and is silent on shipping it on, and a non-zero value moves the realm's outcome.
-    # At 0 no draw is taken and no `said` is touched, so the season is the pre-`T7` tree exactly.
-    # [JUSTIFIED: engine/season/hole_register.yaml H-190 -- the disclosure rate; no document gives how often a person tells what they mean to do, so it is injected and swept 0 / 0.5 / 1.0]
-    intent_disclosure=0.0,             # `H-190`, swept 0 (control, SHIPPED) / 0.5 / 1.0
     # `H-192`, `H-193` (v9 IN-18 `G1`, judged regard; `ED-IN-0282`). HOW FAR WHAT A PERSON MAKES OF
     # ANOTHER'S DEEDS MOVES THEIR REGARD FOR THEM: `queries/person_q.py::regard` = stored stance +
     # `judged_gain` x the deeds they hold firsthand + `told_valence_gain` x the deeds they were
@@ -1264,12 +1279,6 @@ DEFAULT_FIXTURES = Fixtures(
     # [ASSUMPTION; medium; Jordan to correct: the probe set {2, 3} and the 80% dominance bound -- basis: the source's test value 3 and the next whole number above the control; revert: 1]
     # [JUSTIFIED: v12 B11.10 (08_FI_02 edit 7) -- no document gives how many claims a teller weighs, so it is injected and swept 1 (control) / 2 (SHIPPED) / 3]
     said_choices=2,                    # B11.10, swept 1 (control) / 2 (SHIPPED, R07.fi B98.17) / 3
-    # v12 B11.75 (`19_LACUNA` R-19-05). WHETHER `record` GRADES A CONCLUDER: at `1`, what a teller told a holder as a conclusion that names a doer (a told `concluded:<kind>` claim) is
-    # paired by `queries/person_q.py::record` against the holder's own reading of who did that deed, as a told cell is (`_pair`), so a concluder caught naming the wrong hand loses his
-    # record with that holder. `0` is the CONTROL and is SHIPPED: `record`'s `told` set is the cell predicates alone, so no pair is read and no weight moves. Only a TOLD holder is
-    # scored (the design departs from R-19-05's "by WITNESS or by telling": `proposals/v12_B11_a_conclusion_acted_on.md` §2). B98 sets it.
-    # [JUSTIFIED: v12 B11.75 (19_LACUNA R-19-05) -- no document gives whether a concluder is graded, only that one who is not is a free pass; injected and swept 0 (control, shipped) / 1, no target reading yet (B98)]
-    record_concluders=0,               # B11.75, swept 0 (control, SHIPPED) / 1
     # `H-197` (v9 IN-18 `G6`, confidences). HOW OFTEN A TELLING IS MADE IN CONFIDENCE: the chance
     # `loop/witness.py::_circle_of` draws once per telling (its docstring says what a circle is and does).
     # `0` is the CONTROL and is SHIPPED [ASSUMPTION; medium; Jordan to
@@ -1291,15 +1300,6 @@ DEFAULT_FIXTURES = Fixtures(
     # outside it).
     # [JUSTIFIED: engine/season/hole_register.yaml H-199 -- the refraction gain; AX-7 rules THAT channel, competence and prior belief govern divergence and H-36 that it is receiver-side, and no document gives how much, so it is injected and swept 0 / 0.5 / 1.0; shipped live at 0.5 per Jordan's 2026-10-09 ruling]
     refraction_gain=0.5,               # `H-199`, swept 0 (control) / 0.5 (SHIPPED) / 1.0
-    # `H-200` (v10 CR-19, `AX-7`'s competence; `ED-IN-0327`). HOW FAR THE RECEIVER'S ATTUNEMENT SCALES THE
-    # CONFIDENCE A TOLD CLAIM LANDS AT: `queries/person_q.py::refracted_confidence`'s `competence` factor =
-    # `min(1, 1 + g*(attunement - mid)/(mid - floor))`, `mid`/`floor` the attribute scale's (`descriptors.py`),
-    # a receiver with no authored Attunement reading 1. `0` is the CONTROL AND IT SHIPS (the knowledge-model
-    # fold, `proposals/2026-11-04-knowledge-model-build-plan.md` §11 item 4): the factor is in place and the
-    # flip to a live gain waits on CR-83's design, because a person-side gain cannot tell a lie from a truth
-    # (`H-200`'s cite). Read only where `refraction_gain` refracts a deposit. Must lie in [0, 1].
-    # [JUSTIFIED: engine/season/hole_register.yaml H-200 -- the competence gain; AX-7 rules THAT the reader's competence governs divergence and ED-IN-0327 that Attunement helps judge truthfulness, and no document gives how much, so it is injected and swept 0 / 0.5 / 1.0; shipped at the control 0 until CR-83's design gives a lie/truth separator]
-    competence_gain=0.0,               # `H-200`, swept 0 (control, SHIPPED) / 0.5 / 1.0
     # `H-357` (v11 CR-27, M9 taken (a)). WHETHER A PERSON OFFERS A LIE: a row named in `rosters.yaml: lie_verbs`
     # (`lie`) forms a Candidate only while this is True (`decision/options.py::opening_set`; NOT
     # `loop/driver.py::resolvable_verbs()`). `False` is the CONTROL, swept, and is the tree before the row: no
@@ -1414,9 +1414,8 @@ DEFAULT_FIXTURES = Fixtures(
     # [ASSUMPTION; medium; Jordan to correct; revert: `0.0`.]
     # [JUSTIFIED: engine/season/hole_register.yaml H-414 -- site: Fixtures confer_fit_weight, graded `assumption`; 06_FA_office_capabilities edit 4 gives no number for the weight, so it is injected at the control and swept 0.0 / 0.5 / 1.0]
     confer_fit_weight=0.5,             # `H-414`, swept 0.0 (the control) / 0.5 (SHIPPED) / 1.0; # B49.07 [ASSUMPTION; content; Jordan to correct; revert: 0.0]
-    # `H-420` to `H-423` (B05.08; CAP B2, U1-B step 2). THE FOUR NUMBERS THE JOINT CALIBRATION SETS, one home each. B05.09 (`pool_add`,
-    # `pool_floor`) and B05.14 (`opposition_rate`) are the readers; `attribute_level` is read only by a planted `edge` row (none ships,
-    # B05.25). B05.23 SHIPS THE LIVE VALUES for the social roll (OBS §4 step 5; the calibration test reads them, CAL §2). One pair for every
+    # `H-420` to `H-423` (B05.08; CAP B2, U1-B step 2). THE NUMBERS THE JOINT CALIBRATION SETS, one home each. B05.09 (`pool_add`,
+    # `pool_floor`) and B05.14 (`opposition_rate`) are the readers. B05.23 SHIPS THE LIVE VALUES for the social roll (OBS §4 step 5; the calibration test reads them, CAL §2). One pair for every
     # site (`pool_add`, `pool_floor`); the per-site names MAP's `social_pool_*` and `combat_pool_*` are not created; the fight reads
     # `score + addends`, never the pair (B05.09).
     # `pool_add`: dice a skill score is given before the roll (the base of the pool). Control 0, live 6 (SHIPPED).
@@ -1427,11 +1426,6 @@ DEFAULT_FIXTURES = Fixtures(
     # [ASSUMPTION; medium; Jordan to correct; revert: `0`.]
     # [JUSTIFIED: engine/season/hole_register.yaml H-421 -- site: Fixtures pool_floor, graded `assumption`; CAP B2 gives the live 5 and no document derives it, so it is injected and swept 0 / 3 / 5]
     pool_floor=5,                      # `H-421`, swept 0 (control) / 3 / 5 (live, SHIPPED)
-    # `attribute_level`: the size of one step of the governing attribute's edge (U1 §4, A-7): a `LEVEL_SIGMA` name per point
-    # of the attribute above the mid-point (for the roller) or below it (against). Control `None` (no level), live `minor` (SHIPPED).
-    # [ASSUMPTION; medium; Jordan to correct; revert: `None`.]
-    # [JUSTIFIED: engine/season/hole_register.yaml H-422 -- site: Fixtures attribute_level, graded `assumption`; CAP B2 gives the live `minor` and no document derives it, so it is injected and swept None / minor / moderate]
-    attribute_level="minor",           # `H-422`, swept None (control) / minor (live, SHIPPED) / moderate
     # `opposition_rate`: the share of the opposing person's score an obstacle takes up, per point. Control 0.5 (lane A's
     # halving); live `engine/dice_engine/dice_engine.py::MU_PER_DIE` (SHIPPED), READ FROM THAT OWNER and never retyped.
     # [RULED (A-26, A-71, A-79); revert: `0.5`.]
@@ -1701,7 +1695,7 @@ DEFAULT_FIXTURES = Fixtures(
     # [JUSTIFIED: engine/season/hole_register.yaml H-477 -- site: Fixtures aim_gain, graded `assumption`; the design ships no live value, so it is swept 0 / 0.5 / 1 / 2 and 2 ships]
     aim_gain=2.0,                      # `H-477`, swept 0 (control) / 0.5 / 1 / 2 (SHIPPED, R02.ch)
     # `H-478` (B10.31; `02_CHAR_what_an_act_risks` edit 4). THE GAIN ON `risk`, THE SCORE TERM FOR WHAT AN ACT MIGHT COST THE PERSON WHO DOES IT IN BODY OR FIELD:
-    # `decision/choose.py::score_terms` adds `- risk_gain * exposed * (1 - chance) * (1 + body_band_penalty) * nerve` on a candidate whose row contests a prize
+    # `decision/choose.py::score_terms` adds `- risk_gain * exposed * (1 - chance) * (1 + body_band_penalty)` on a candidate whose row contests a prize
     # `rosters.yaml: bodily_prizes` lists, and 0.0 on every other. Must be >= 0 (a negative gain would pull a person toward danger). `0` is the CONTROL and SHIPS:
     # `risk` is exactly 0.0 for every candidate and the chance is never asked. The flip is B98.15's, behind B49.06 (b). The source's sweep points 0.5 and 1.0 are about ten times
     # the choice temperature's margins (CR-93 / B10.53 measured it): the readings that separate persons sit nearer 0.05 and 0.1.
@@ -1713,12 +1707,6 @@ DEFAULT_FIXTURES = Fixtures(
     # error on his belief (B10.80) is put on it. In [0, 1]. Read only at `risk_gain` > 0. [ASSUMPTION; low; Jordan to correct; revert: none needed, read only where the gain is live.]
     # [JUSTIFIED: engine/season/hole_register.yaml H-479 -- site: Fixtures risk_unknown_chance, graded `assumption`; no document gives the chance of coming through a danger he cannot estimate, so the even chance is injected and swept 0.25 / 0.5 / 0.75]
     risk_unknown_chance=0.5,           # `H-479`, swept 0.25 / 0.5 (SHIPPED) / 0.75
-    # `H-480` (B10.31). THE GAIN OF `nerve`, A PERSON'S OWN FACTOR ON THE `risk` TERM: `decision/choose.py::nerve` reads it through the `choice_exposure` row of
-    # `rosters.yaml: tables.capability_uses` (role `judgement`, Spirit) and `risk` is multiplied by the factor; NO ROW SHIPS, so the factor is 1.0 for every person whatever
-    # this holds. ⚠ THE SIGN, as `temper_gain`'s: `about_mid` rises with the attribute, so a danger that weighs LESS on the high-Spirit needs a NEGATIVE gain. Must lie in [-1, 0].
-    # `0` is the CONTROL and SHIPS. [ASSUMPTION; medium; Jordan to correct; revert: the control.]
-    # [JUSTIFIED: engine/season/hole_register.yaml H-480 -- site: Fixtures nerve_gain, graded `assumption`; the design names no live value to ship, so it is injected at the control and swept 0 / -0.25 / -0.5]
-    nerve_gain=0.0,                    # `H-480`, swept 0 (control, SHIPPED) / -0.25 / -0.5
     # `H-941` (v14 B48.03). THE COMMON WORTH OF ANSWERING A NAMED OCCASION, in valence steps: `decision/choose.py::score_terms` returns `occasion` as the tuple's seventh element,
     # `(1 + stance_gain) * (stance_scale / STANCE_MAX) * VALENCE_STEP * steps * odds_weight * admission_weight` on a candidate whose verb a rostered occasion on the question
     # names (`rosters.yaml: rosters.occasion_answers`), so a person weighs answering an occasion on the ladder he weighs people. Must be a finite number >= 0. `0.0` is the CONTROL:
@@ -2043,10 +2031,6 @@ DEFAULT_FIXTURES = Fixtures(
     # [ASSUMPTION; Jordan to correct; revert: `0`. Shipped (B24.37) means each attendee spends his own act's `effort`, so the setting is a switch read as 0 or 1 and the shipped value is `1` -- basis: HEAR_B "shipped: the attendees' effort" and `person_q.effort_of`, "the turns he prepares", B24p.06.]
     # [JUSTIFIED: engine/season/hole_register.yaml H-661 -- `site: Fixtures sitting_exchanges`, graded `assumption`; HEAR_B gives the control and no number, so it is injected at the shipped switch and swept 0 / 1 / 2 (the register wants three distinct points; the switch reads 2 as 1)]
     sitting_exchanges=1,              # `H-661`, swept 0 (control) / 1 (shipped: the attendees' effort, SHIPPED) / 2 (read as 1: a switch)
-    # `fault_step`: the `LEVEL_SIGMA` name of one fault, a level against the side at fault (never an obstacle term). `None` is the control: a fault brings no level.
-    # [ASSUMPTION; Jordan to correct; revert: `None`. The sweep's two non-control points are `LEVEL_SIGMA`'s two smallest names -- no source states them.]
-    # [JUSTIFIED: engine/season/hole_register.yaml H-662 -- `site: Fixtures fault_step`, graded `assumption`; HEAR_B gives no first value, so it is injected at the control and swept None / minor / moderate]
-    fault_step=None,                  # `H-662`, swept None (control, SHIPPED) / minor / moderate
     # `answer_step`: the obstacle one unit of weight an answered exhibit holds over its answer adds to `answer`'s roll (`answer_ob + answer_step x max(0, w_target - w_answer)`, a hostile term). `0` is the control.
     # [ASSUMPTION; Jordan to correct; revert: `0`. A new fixture rather than reviving `proof_step`, which OBS §3 deletes; basis R2 §7b-9 #4. The shipped value (B24.37) is the first value, the former `proof_step`'s 0.25.]
     # [JUSTIFIED: engine/season/hole_register.yaml H-663 -- `site: Fixtures answer_step`, graded `assumption`; no document derives the weight unit, so it is injected at the first value and swept 0 / 0.25 / 0.5]
@@ -2090,17 +2074,16 @@ DEFAULT_FIXTURES = Fixtures(
     # [JUSTIFIED: v12 B12b.02 (CP-T10-01) -- the card ships route pricing off and rules no flip, so both arms are declared and swept off (the control, SHIPPED) / on]
     route_pricing="off",              # B12b.02, swept off (control, SHIPPED) / on
     # B12c.04 (`14_VERBS_MATERIAL_A` §2 row 2; OBS §2 member 22's fixture). WHAT ONE PRESENCE WATCHING AN ACT WEIGHS AGAINST IT, in obstacle: the term `watch` is `watch_step x` the count the row reads
-    # (the presence at the act's place less the actor, or the sworn weight there where the row says `guard`; `sigma.py::_watch_term`). `0` is the CONTROL and is SHIPPED: the term reads nothing and is not
-    # listed, and no row names a raw until `sabotage`'s lands (B12c.08), so the proposed 0.5 is a sweep arm and not the shipped value.
+    # (the presence at the act's place less the actor, or the sworn weight there where the row says `guard`; `sigma.py::_watch_term`). `0` is the CONTROL; 0.5 is SHIPPED (B98.46, D2: kept and on). `sabotage` (B12c.08) names the raw, so a guarded rung weighs
+    # against it; the 3-seed two-season tallies are equal with it on.
     # [ASSUMPTION; medium; Jordan to correct; revert: `0`.]
-    # [JUSTIFIED: engine/season/hole_register.yaml H-554 -- site: Fixtures watch_step, graded `assumption`; the source proposes 0.5 and no document derives it, so it is injected at the control and swept 0 / 0.5 / 1]
-    watch_step=0.0,                   # `H-554`, swept 0 (control, SHIPPED) / 0.5 (proposed) / 1
+    # [JUSTIFIED: engine/season/hole_register.yaml H-554 -- site: Fixtures watch_step, graded `assumption`; the source proposes 0.5 and no document derives it; shipped by B98.46 and swept 0 / 0.5 / 1]
+    watch_step=0.5,                   # `H-554`, swept 0 (control) / 0.5 (SHIPPED, B98.46) / 1
     # B12c.12 (`14_VERBS_MATERIAL_B` §2; OBS §2 member 20's fixture). WHAT ONE `contain` EDGE OF CARRIAGE WEIGHS AGAINST A STORE MOVE, in obstacle: the term `distance` is `distance_step x` the count of `contain`
-    # edges on the ladder path from the giving rung to the receiving one (`world_q.ladder_distance`; `sigma.py::_distance_term`, read for the row offered to `Needy`). `0` is the CONTROL and is SHIPPED:
-    # the term reads nothing and is not listed, so a `transfer` is the plain draw the item ships; the proposed 0.5 is a sweep arm, set by B98.
+    # edges on the ladder path from the giving rung to the receiving one (`world_q.ladder_distance`; `sigma.py::_distance_term`, read for the row offered to `Needy`). `0` is the CONTROL; 0.5 is SHIPPED (B98.46, D2: kept and on), so a `transfer` to a Needy store a rung away is heavier by half a step per edge.
     # [ASSUMPTION; medium; Jordan to correct; revert: `0`.]
-    # [JUSTIFIED: engine/season/hole_register.yaml H-555 -- site: Fixtures distance_step, graded `assumption`; the source proposes 0.5 and no document derives it, so it is injected at the control and swept 0 / 0.5 / 1]
-    distance_step=0.0,                # `H-555`, swept 0 (control, SHIPPED) / 0.5 (proposed) / 1
+    # [JUSTIFIED: engine/season/hole_register.yaml H-555 -- site: Fixtures distance_step, graded `assumption`; the source proposes 0.5 and no document derives it; shipped by B98.46 and swept 0 / 0.5 / 1]
+    distance_step=0.5,                # `H-555`, swept 0 (control) / 0.5 (SHIPPED, B98.46: the source's proposal) / 1 (test_vm_mat_b_stores' variation line over seeds 0 to 19 flipped between 0.5 and 1 across merges of main: widened to seeds 0 to 39, where 0.5 and 1 both pass)
     # B28.02 (S1-B §1, "Exact edits, by owner" 2; OBS §2 member 19's fixture). HOW ILL A TENDERED DOCUMENT'S TERMS SIT WITH ITS RECEIVER, in obstacle: the term `unwelcome` is
     # `unwelcome_step x` the hostile half of the receiver's own valuation of the terms against his pursuits (`sigma.py::_unwelcome_of`, read from the receiver's side, for a row
     # `rosters.yaml: delivery_sourced` names). `0` is the CONTROL and is SHIPPED: the term reads nothing and is not listed, so a hand-over draws on `plain` and `regard` alone.
@@ -2155,12 +2138,6 @@ DEFAULT_FIXTURES = Fixtures(
     # the one reader); at Overwhelming and Success the town is then ended and the rest goes with it, at Partial the town stands and its Sites fall. No `Failure` row: nothing is written. [ASSUMPTION; medium; Jordan to correct; revert: no row.]
     # [JUSTIFIED: engine/season/hole_register.yaml H-1281 -- site: Fixtures raze_sack_share, graded `assumption`; the source proposes the three shares and no document derives them]
     raze_sack_share={"Overwhelming": 1000, "Success": 500, "Partial": 250},    # `H-1281`
-    # B12c.26 (`07_SE_capability_rate_B` §4 (c)). HOW MUCH A HELD SKILL MOVES AN UNTESTED MAGNITUDE: the `gain` of `descriptors.about_mid` that `seam/wrappers/pool.py::rate` reads for a verb row declaring
-    # `magnitude: rate` -- factor `1 + gain x (score - mid) / (mid - floor)` over the skill's own scale, EXACTLY 1 at `0`. `0` is the CONTROL and is SHIPPED: every factor is 1, so nothing moves and every
-    # hash is as before (no shipped row declares a rate; nothing yet multiplies by one). A number, at least 0 (a negative gain would pay the untrained more than the trained); the flip is B98's.
-    # [ASSUMPTION; medium; Jordan to correct; revert: `0`.]
-    # [JUSTIFIED: engine/season/hole_register.yaml H-562 -- site: Fixtures effect_rate_gain, graded `assumption`; the source names the dial and no value, so it is injected at the control and swept 0 / a half / 1]
-    effect_rate_gain=0,               # `H-562`, swept 0 (control, SHIPPED) / 0.5 / 1
     # B12c.32 (A-116, J-02 option A). WHAT A LARDER IS OFFERED ON TO A SEAT-HOLDER WHOSE SEAT'S REACH IS `report` (`rosters.yaml: larder_reaches`): `world` (the control) offers it
     # on the stock it holds, as before the item (every hash then as before B12c.32); `believed` (SHIPPED) offers it on the stock his OWN ledger holds of it (`stores:<default_store_kind>`, the report the seats
     # over it were sent, or a told value), and a larder he holds no claim on is offered nothing. The fold still judges the World's stock. The arms are `rosters.yaml: larder_stock_reads`;
@@ -2318,26 +2295,31 @@ DEFAULT_FIXTURES = Fixtures(
 
 #: `Fixtures evidence_from`'s two arms, the control first (the loader's refusal reads it; `sigma.py::_filed_case` reads the setting).
 EVIDENCE_ARMS = ("ledger", "case_file")
-LEDGER_ARM, CASE_FILE_ARM = EVIDENCE_ARMS      # the two arms by name, so a reader spells neither (the unpacking refuses a third)
+_, CASE_FILE_ARM = EVIDENCE_ARMS      # the arm a reader names, so it spells no literal (the unpacking refuses a third)
 #: The fixtures whose value is a closed arm set, refused where it is shipped (`load`) and where it is swept (`Fixtures.sweep`). The readers name the arm by this tuple's member (`sigma.py::_filed_case`, `_exhibits_of`), never by a literal.
 #: B12b.02: `route_pricing`'s two arms, the control first (`off` prices no journey; `on` reads `world_q.route`).
 ROUTE_PRICING_ARMS = ("off", "on")
-ROUTE_PRICING_OFF, ROUTE_PRICING_ON = ROUTE_PRICING_ARMS
+_, ROUTE_PRICING_ON = ROUTE_PRICING_ARMS
 #: B12b.08: `road_hazard`'s two arms, the control first (`off` draws no journey; `on` is the road's draw, B12b.09 to .12).
 ROAD_HAZARD_ARMS = ("off", "on")
-ROAD_HAZARD_OFF, ROAD_HAZARD_ON = ROAD_HAZARD_ARMS
+_, ROAD_HAZARD_ON = ROAD_HAZARD_ARMS
 #: B12b.35: `hunger_loss`'s two arms, the control first (`per_cohort` is the body step times the units short, however heavy the cohort; `per_head` divides it by the eater's weight, `modules/settlements/subsist.py`).
 HUNGER_LOSS_ARMS = ("per_cohort", "per_head")
-HUNGER_LOSS_PER_COHORT, HUNGER_LOSS_PER_HEAD = HUNGER_LOSS_ARMS
 #: B25.06: `utter_content`'s two arms, the control first (`off` mints the defaults; `on` mints the act's `said` in its `mood`, `loop/effects_information.py::_eff_utter`).
 UTTER_CONTENT_ARMS = ("off", "on")
 UTTER_CONTENT_OFF, UTTER_CONTENT_ON = UTTER_CONTENT_ARMS
 #: B12c.02: `labour_mode`'s two arms, the control first (`off` yields as before; `on` is the hands' ratio, `world_q.labour_ratios`).
 LABOUR_ARMS = ("off", "on")
-LABOUR_OFF, LABOUR_ON = LABOUR_ARMS
+LABOUR_OFF, _ = LABOUR_ARMS
 #: B51.01: `default_constitution`'s arms are the keys of `arrangements.yaml: context.constitutions`, read from the loaded table (one owner), the control (`crown`) first.
 CONSTITUTION_ARMS = tuple(CONTEXT["constitutions"])
-CLOSED_ARMS = {"default_constitution": CONSTITUTION_ARMS, "evidence_from": EVIDENCE_ARMS, "route_pricing": ROUTE_PRICING_ARMS, "road_hazard": ROAD_HAZARD_ARMS, "hunger_loss": HUNGER_LOSS_ARMS, "labour_mode": LABOUR_ARMS, "utter_content": UTTER_CONTENT_ARMS}
+#: B23.05: `entry_draw`'s two arms, the control first (`off` reads every unopposed entry as aggression; `on` draws, `world_q.entry_ending`).
+ENTRY_DRAW_ARMS = ("off", "on")
+ENTRY_DRAW_ON = ENTRY_DRAW_ARMS[1]
+#: B23.05 (A-76 (B)): `parliament_reading`'s two arms, the shipped first (`bench` any working realm bench; `body` the Court Parliament's, H-90, unbuilt).
+PARLIAMENT_READINGS = ("bench", "body")
+CLOSED_ARMS = {"default_constitution": CONSTITUTION_ARMS, "evidence_from": EVIDENCE_ARMS, "route_pricing": ROUTE_PRICING_ARMS, "road_hazard": ROAD_HAZARD_ARMS, "hunger_loss": HUNGER_LOSS_ARMS, "labour_mode": LABOUR_ARMS, "utter_content": UTTER_CONTENT_ARMS,
+               "entry_draw": ENTRY_DRAW_ARMS, "parliament_reading": PARLIAMENT_READINGS}
 #: B12b.44 (CR-22, `H-11`): `subsistence_weight`'s x1 arm, THE CONTROL, as `DIFFICULTY_OB_CONTROL` is `H-424`'s. The shipped x5 is `rosters.yaml`'s row;
 #: a test whose scenario is sized at grain 2, salt 1 plants this through `DEFAULT_FIXTURES.sweep("subsistence_weight", SUBSISTENCE_X1)`.
 SUBSISTENCE_X1 = {"grain": 2, "salt": 1}

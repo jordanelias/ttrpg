@@ -36,12 +36,13 @@ from ..queries.inputs import (ADJOURNED_STAGE, ANSWERED_STAGE, DISMISSED_STAGE, 
 from ..seam.ladder import degree_of
 from ..queries.person_q import ABOUT_KEYS, argued_pursuits, consequence_pursuits
 from ..queries.world_q import (
-    occupying_faction,
+    occupying_faction, place_seizable_by,
     ARMY, BAN_KIND, DETAIN_KIND, DOCKET_ARRANGEMENT, DOCKET_ARRANGER, DOCKET_CASE, DOCKET_PETITION, DOCKET_RIG, army_of, docketed, docketed_under,
-    adjourned_by, case_file_for, case_file_held, faction_holding, filings, faction_of, new_items_malformed, hold_force, holder_faction_of, issuing_seat, place_of, restrained,
+    adjourned_by, case_file_for, case_file_held, faction_holding, filings, faction_of, garrison_sites, new_items_malformed, hold_force, holder_faction_of, issuing_seat, place_of, restrained,
      siege_pressed_by, side_of, slot_for, tie_live, warrants_for, works_for, works_target, WAR_MOOD,
     CLAIM_MOOD, claim_id, petition_seat, petitioned_seat, plot_held, plot_id, target_seat,
     HOLDS_MOOD, construal,                                 # v12 B25.16: a reading of a writ's terms, the one owner of S2B §2's steps 1-2
+    seats_on,                                              # B23.12: MOVED to `world_q` (the march's `claim` occasion reads it); re-exported, `faction_q.head`'s precedent
 )
 from ..state.carriers import Proposition, Record, Said, Tenure, is_clock_stage, subject_of
 from ..data.fixtures import UTTER_CONTENT_ON             # B25.06: the shipped arm of `utter_content`
@@ -55,6 +56,7 @@ from ..state.gate import (
 from ..state.ids import H
 
 from .effects_shared import _new_oblige_term, _operand, effect_for
+from .effects_economy import _fall                       # B23.04: `seize_place`'s Partial, `raze`'s formula
 
 # v9 SC-02 `22b` step 24: the kind a pursuit write earns, read off its matrix row (`write_matrix.yaml`
 # `(Person, pursuits)`, `emits:`), never spelt here; a row emitting other than one kind fails at import.
@@ -711,7 +713,7 @@ def _eff_determine(w: "World", a: "Act", res: "Resolution | None" = None) -> Cha
     item: its list is on the Event alone), or at `Failure` (`_failed` writes the file's own `failed`/`dismissed` stages and returns before this body).
 
     B24.38 (IS-B2-SC-08) -- AN ADJOURNMENT IS WRITTEN TOO: where the sitting's last move was the bench's `adjourn` (`world_q.adjourned_by`), ONE more stage `(ADJOURNED_STAGE, the bench member)` is
-    appended after the exchanges, on the same file and under the same act, where a later sitting of the matter can find it (`world_q.adjournments`; no computed play reaches that sitting yet: a second hearing follows a Failure band, which writes nothing here). It is not on the Event's `exchange` list
+    appended after the exchanges, on the same file and under the same act, where a later sitting of the matter can find it (no game reader of the stage yet, and no computed play reaches that sitting: a second hearing follows a Failure band, which writes nothing here). It is not on the Event's `exchange` list
     (the Event's beats already end on the `adjourn`). ⚠ THE DISPOSAL IS NOT HELD BACK BY IT: an adjourned sitting still draws its close, and at a non-Failure band opens the edge and takes the
     matter off the docket as any other; named, not decided (the bench's `adjourn` is reached by no computed sitting today: `proceed` gives a seat that decides without a side no turn).
 
@@ -1336,12 +1338,13 @@ _SEIZED_RECORD, _SEIZED_RUNG = VERB_TABLE["seize"].emits
 
 
 def _take_hold(w: "World", a: "Act", obj: str, held: Optional[Tenure], earns: str,
-               to: Optional[str] = None) -> Change:
+               to: Optional[str] = None, seats: tuple = ()) -> Change:
     """THE TAIL BOTH HALVES OF `seize` SHARE, AND `surrender`'S (CP-T04-07): the actor -- or `to`, when a cession names the
     one who receives it -- OPENS a `hold` on `obj`, and the `hold` it
-    displaces (`held`, or `None` when nobody held it) CLOSES, in ONE write. THE NEW EDGE'S ID carries the
-    act (`hold:<obj>:<act>`), `_eff_give`'s salting. G4 -- WHAT IT NAMES: the two edges, the opened one
-    first, both earning `earns`. The close is written FIRST, then the open.
+    displaces (`held`, or `None` when nobody held it) CLOSES, in ONE write, and so does the live `hold` of each
+    `(office, hold)` in `seats` (B23.02: the seats anchored on a seized place, `seats_on`; empty for a Record and a cession).
+    THE NEW EDGE'S ID carries the act (`hold:<obj>:<act>`), `_eff_give`'s salting. G4 -- WHAT IT NAMES: the opened edge
+    first, then the displaced one and the seats' holds, every one earning `earns`. The closes are written FIRST, then the open.
     ⚠ THE `Tenure` KIND IS A STRING LITERAL HERE ON PURPOSE, NOT A PARAMETER: `data/verbs.py::
     _derive_openers_from_effects` reads which verb opens which kind off that literal, walking same-file
     helpers from the registered effect, so `seize` stays a `hold` opener through this helper (the
@@ -1352,8 +1355,10 @@ def _take_hold(w: "World", a: "Act", obj: str, held: Optional[Tenure], earns: st
     def perform() -> None:
         if held is not None:
             held.until = w.tick            # the dispossessed holder's hold, FIRST
+        for _, sat in seats:
+            sat.until = w.tick             # the seats the place carries, with it
         w.add_tenure(nt)                   # then the seizer's
-    return Change(tuple(Subject.edge(e, earns=earns) for e in (nt, held) if e is not None), perform)
+    return Change(tuple(Subject.edge(e, earns=earns) for e in (nt, held, *(t for _, t in seats)) if e is not None), perform)
 
 
 @effect_for("seize")
@@ -1446,7 +1451,33 @@ def _seize_rung(w: "World", a: "Act", rid: str) -> Change:
     if held is not None and (held.subject == a.actor
                              or not may_seize(w, a.actor, a.via, held.subject, rid)):
         return NO_CHANGE
-    return _take_hold(w, a, rid, held, _SEIZED_RUNG)
+    return _take_hold(w, a, rid, held, _SEIZED_RUNG, seats=seats_on(w, rid, holder_faction_of(w, rid)))
+
+
+# B23.04: the kind a resisted seizure earns, `seize_place`'s Partial band read off its row (never spelt here).
+_SEIZE_RESISTED, = VERB_TABLE["seize_place"].emits_by_degree[DEGREE_LABEL[Degree.PARTIAL]]
+
+
+@effect_for("seize_place")
+def _eff_seize_place(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
+    """B23.04 (MAT-D §6, the Rung half; A-58, A-66): A SEAT TAKES THE PLACE ITS FACTION OCCUPIES, ONE DRAW OVER FOUR BANDS (`contests: "a task"`, `raze`'s shape). At
+    Overwhelming and Success (and a flat fold, `res` None) it is `_seize_rung`, the one tail: the seizer's `hold` opens, the holder's closes, and each seat
+    anchored on the place itself whose row carries `revocation: holder_of_rung` closes with it (`seats_on`, B23.02; the seats stand vacant; a seat on a rung beneath is not carried). At Partial each garrison Site of the place
+    (`world_q.garrison_sites`, the one owner) falls by `_fall` (`raze`'s Partial; `_fall` already scales by the band), on the licence its Success would pass
+    (`place_seizable_by`: an occupier the seat's purview does not carry to a place's own hold is refused title, so it damages nothing either): the place resisted. Failure is the fold's (`seize.resisted`, no Change). A place the seat's faction holds is declined, as `_seize_rung` declines it."""
+    rid = _operand(a, "subject")
+    if res is None or res.degree != DEGREE_LABEL[Degree.PARTIAL]:
+        return _seize_rung(w, a, rid)
+    if place_seizable_by(w, a.via, rid) is None:
+        return NO_CHANGE
+    falls = [(s, n) for s in garrison_sites(w, rid) if (n := _fall(w, s, res)) > 0]
+    if not falls:
+        return NO_CHANGE
+
+    def perform() -> None:
+        for s, n in falls:
+            s.condition = max(0, s.condition - n)
+    return Change(tuple(Subject.entity("sites", s.id, earns=_SEIZE_RESISTED, fields=("condition",)) for s, _ in falls), perform)
 
 
 _SURRENDERED = VERB_TABLE["surrender"].emits[0]
@@ -1581,7 +1612,7 @@ def _eff_destroy_record(w: "World", a: "Act", res: "Resolution | None" = None) -
 
 
 def _held_cites(w: "World", actor: str, cites) -> "tuple | None":
-    """THE IDS AN `utter` CITES, AS A PROPOSITION'S `support` -- the act's `cites` in the order given, `()` for an act that cites none, and `None` (the
+    """THE IDS AN `utter` CITES -- the act's `cites` in the order given, `()` for an act that cites none, and `None` (the
     act is refused) when any one is not HELD by the utterer at the act: a claim id is held when it is in his OWN ledger (`Claim.id`, §20: nobody else's), a
     Record id (or any object) when he owns a live `hold` Tenure on it. HELD, NEVER TRUE (`OwnLedger`'s reading, `T3`): a mistaken or lying ledger cites
     what it holds. A `cites` that is no list or tuple of ids is refused, not split into characters. [ASSUMPTION; medium; Jordan to correct; revert: `tuple(cites)`
@@ -1628,8 +1659,8 @@ def _eff_utter(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     ID-9 note); G3's tenure observation still judges it. What a hold costs is `H-92`'s (it buys
     budget, `decision/budget.py`) -- registered, not decided here.
 
-    v12 B11.74 (R-19-03) -- THE PROPOSITION CARRIES ITS SUPPORT: the act's `cites` (`data/verbs.py::CITES_KEY`), stored as `Proposition.support` and fixed
-    with it, each held by the utterer at the act (`_held_cites`), else the act is declined whole (`NO_CHANGE`, nothing written, no hold opened).
+    v12 B11.74 (R-19-03) -- THE ACT'S `cites` (`data/verbs.py::CITES_KEY`) MUST EACH BE HELD by the utterer at the act (`_held_cites`), else the act is declined whole
+    (`NO_CHANGE`, nothing written, no hold opened).
 
     B21b.13 (CR-91 (1)): A CLAIM TO A TERRITORY (`CLAIM_MOOD`) IS MINTED UNDER ITS OWN ID, `claim:<faction>:<rung>` (`world_q.claim_id` of its subject and value),
     whatever the act names, so one claimant faction has one claim to a rung and a second utterance of it is declined as any id already uttered is. Its ground is
@@ -1655,13 +1686,12 @@ def _eff_utter(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
            else d.get("proposition") or f"prop:{a.id}")
     if pid in w.propositions:
         return NO_CHANGE                  # immutable: an utterance never overwrites one
-    support = _held_cites(w, a.actor, d.get(CITES_KEY))
-    if support is None:
+    if _held_cites(w, a.actor, d.get(CITES_KEY)) is None:
         return NO_CHANGE                  # a cite he does not hold: refused whole, before any write
     prop, held = _mint_utterance(w, a.actor, pid, mood or "OUGHT",
                                  d.get("subject") or (said.subject if said is not None else None) or a.actor,
                                  d.get("predicate") or (said.predicate if said is not None else ""),
-                                 d.get("value") if "value" in d or said is None else said.value, support)
+                                 d.get("value") if "value" in d or said is None else said.value)
 
     def perform() -> None:
         w.propositions[pid] = prop
@@ -1669,11 +1699,11 @@ def _eff_utter(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     return Change((Subject.entity("propositions", pid),), perform)
 
 
-def _mint_utterance(w: "World", actor: str, pid: str, mood: str, subject: str, predicate: str, value, support=()) -> tuple:
+def _mint_utterance(w: "World", actor: str, pid: str, mood: str, subject: str, predicate: str, value) -> tuple:
     """THE ONE MINT OF A UTTERED PROPOSITION (B21b.11): the immutable `Proposition` and the maker's `hold` on it, as `(prop, held)`, nothing written. `_eff_utter`
     mints every mood through it and `_eff_declare` the WAR one, so a Proposition and its maker's hold are built in one place. The caller decides whether `pid` is
     free and writes both in its own `perform`. `"hold"` stays a literal in `_makers_hold`, which the opener walk reads through this call."""
-    return Proposition(pid, mood, subject, predicate, value, w.tick, support=support), _makers_hold(w, actor, pid)
+    return Proposition(pid, mood, subject, predicate, value, w.tick), _makers_hold(w, actor, pid)
 
 
 @effect_for("construe")
@@ -1792,7 +1822,7 @@ def _eff_commit(w: "World", a: "Act", res: "Resolution | None" = None) -> Change
     """§E3 `:426`: commits the actor to a Proposition -- a new `commit` Tenure opens, subject the
     actor, object the Proposition the act names (`Act.subject`, the row's typed precondition:
     *the Proposition exists, immutable, §14*). Plan position `7a`. `commit` is a `tenure_kinds`
-    member (`rosters.yaml`) and this effect is its opener (`tenure_kinds_without_an_opener()`,
+    member (`rosters.yaml`) and this effect is its opener (`_OPENERS_FROM_EFFECTS`,
     `resolvable_verbs()` in `loop/driver.py`), per §E3's `writes: ["Tenure.since"]`.
 
     ⚠ THE BAREST OPENER IN THIS FILE: no seat, no closure, no per-kind branch. `commit` is

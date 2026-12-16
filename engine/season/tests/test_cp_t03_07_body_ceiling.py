@@ -139,9 +139,11 @@ def test_an_unregistered_model_refuses():
 
 # ---- (iii) the raiser heals toward the ceiling, and the falsifier -----------------------------------------------
 
-def _tended(ceiling, body=250):
-    """`tend` (computed, through the real resolve) on `SUBJECT` at `body`, his ceiling `ceiling`."""
+def _tended(ceiling, body=250, share=None):
+    """`tend` (computed, through the real resolve) on `SUBJECT` at `body`, his ceiling `ceiling`; `share` sweeps `tend_share` (None: the shipped one)."""
     w, d = _world()
+    if share is not None:
+        w.fixtures = w.fixtures.sweep("tend_share", share)
     p = w.persons["p_mid"]
     p.body_ceiling, p.body = ceiling, body
     (act,) = _tend_acts(w)
@@ -151,7 +153,7 @@ def _tended(ceiling, body=250):
 
 def _falsifier_failures() -> list:
     bad = []
-    marked, whole = _tended(799), _tended(DEFAULT_FIXTURES.get("condition_scale"))
+    marked, whole = _tended(799, share=1.0), _tended(DEFAULT_FIXTURES.get("condition_scale"), share=1.0)
     if marked.body != 799:
         bad.append(f"the marked man was tended to {marked.body}, not his ceiling 799")
     if whole.body != 1000:
@@ -171,6 +173,7 @@ def test_falsifier_tend_heals_a_marked_man_to_799_and_an_unmarked_one_to_1000():
 @pytest.mark.flat_fold
 def test_a_fight_then_tend_end_to_end():
     w, d = _world()
+    w.fixtures = w.fixtures.sweep("tend_share", 1.0)       # R04.c2d B37p.04: the control, the whole headroom
     _fight(w, party_state(**DEEPEST))
     w.persons[SUBJECT].body = 250
     (act,) = _tend_acts(w)

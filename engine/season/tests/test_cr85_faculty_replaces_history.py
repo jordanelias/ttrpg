@@ -45,7 +45,7 @@ pytestmark = pytest.mark.notice_off      # R07.fi B98.18: `notice_arm` ships `on
 @pytest.fixture(autouse=True)
 def _engine_available():
     if C.engine() is None:
-        pytest.fail(f"personal_combat engine unavailable: {C.load_error()}")
+        pytest.fail("personal_combat engine unavailable")
 
 @pytest.fixture(autouse=True)
 def _no_season_stock_report(monkeypatch):

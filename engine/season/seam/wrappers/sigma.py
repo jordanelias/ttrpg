@@ -80,7 +80,7 @@ from ...data.fixtures import CASE_FILE_ARM
 from ...decision.decider import decides_for, make_decider
 from ...decision.options import containing_rung_of, treasury_of      # B12c.12: where the actor gives from, the two owners `_derive_operand` binds `from` by
 from ...data.arrangements import ARRANGEMENTS, CONTEXT, DISPOSAL, RITES, abridged, in_form
-from ...data.rosters import FAULT_LEVELS, deed_band_operands, GRADED_TASKS, STANCE_MAX
+from ...data.rosters import deed_band_operands, GRADED_TASKS, STANCE_MAX
 from ...data.rosters import TRIGGER_BANDS, band_reached, church_faction    # B21d.06: the band `church_reach` reads, and the Church
 from ...queries.person_q import believed_clock, holders_named                              # B21d.06: the Church party's own believed CI
 from ...queries.person_q import telling_hearers                          # B25.06: the hearers a speaker's own ledger places with him (`dissent`)
@@ -601,7 +601,7 @@ def advantage_sigma(fx: Any, operands: dict) -> float:
 # (`rosters.yaml: grounds`). They decide which grounds BACK an act with a hearer (`_backed`, `Present.backed`), where `fit_level` alone sizes what a ground is worth.
 # ---------------------------------------------------------------------------------------------
 def _when_cites(w: Any, ctx: Any, hearer: Any, kind: str) -> bool:
-    """`cites: <matters member>`: the act cites at least one held item of `kind` (`world_q.cited_kinds`, carried as `ctx.cited`)."""
+    """`cites: <matters member>`: the act cites at least one held item of `kind` (`world_q.hearing_terms`, carried as `ctx.cited`)."""
     return kind in ctx.cited
 
 
@@ -818,8 +818,10 @@ def _read_social_roll(w: Any, claimants: list, *, verb: str = "",
     if _mends_a_fabric(verb):                                                   # B12c.07: a mending is made harder by how far down the fabric stands (OBS member 27)
         site = w.sites.get(subject)
         counts.update(ruin=0 if site is None else _floors_above(fx, site.kind, site.condition))
-    if _ruins_a_town(verb):                                                     # B22.31: a razing is made harder by how much of the town's fabric still stands (OBS member 27, reused)
+    if _occupied_row_writes(verb, "Rung.exists"):                               # B22.31: a razing is made harder by how much of the town's fabric still stands (OBS member 27, reused)
         counts.update(ruin=_fabric_standing(fx, w, subject))
+    if _occupied_row_writes(verb, "Tenure.since"):                              # B23.04: a seizure is made harder by the sworn weight at the place (OBS member 22, reused)
+        counts.update(watch=guard_weight(w, subject) if subject in w.rungs else 0)
     if _guards_a_fabric(verb):                                                  # B12c.08: a sabotage is made harder by the sworn weight at the fabric's rung (OBS member 22)
         site = w.sites.get(subject)
         counts.update(watch=0 if site is None else guard_weight(w, site.rung))
@@ -1186,12 +1188,15 @@ def _mends_a_fabric(verb: str) -> bool:
     return row is not None and row.referent_class == WORN_CLASS
 
 
-def _ruins_a_town(verb: str) -> bool:
-    """DOES AN ACT OF `verb` RUIN A TOWN (B22.31)? `_mends_a_fabric`'s shape: read off the row's referent class, never a verb's name -- the row is offered to `Occupied`
-    (`data/verbs.py::OCCUPIED_CLASS`), so `ruin` (OBS member 27) is a term of its obstacle for it too, read as the fabric that STANDS ([ASSUMPTION; medium; Jordan to correct; revert: drop the term]:
-    `restore` reads the wear above a site's condition, which for a razing would make a worn town the harder one)."""
+def _occupied_row_writes(verb: str, marker: str) -> bool:
+    """IS `verb`'S ROW OFFERED TO `Occupied` (`data/verbs.py::OCCUPIED_CLASS`) AND DOES IT DECLARE THE WRITE `marker`? `_mends_a_fabric`'s shape: read off the row's class and
+    declared writes, never a verb's name. The class is shared (B23.04), so the write tells the rows apart:
+      * `Rung.exists` -- a RAZING, the row that ends the Rung (B22.31): `ruin` (OBS member 27) is a term of its obstacle, read as the fabric that STANDS
+        ([ASSUMPTION; medium; Jordan to correct; revert: drop the term]: `restore` reads the wear above a site's condition, which for a razing would make a worn town the harder one);
+      * `Tenure.since` -- a TAKING of title to a place its faction occupies (B23.04), the row that opens a `hold`: `watch` (OBS member 22, `world_q.guard_weight` of the place) is a
+        term of its obstacle [ASSUMPTION; medium; Jordan to correct; revert: drop the term]. Shipped at `watch_step` 0, the control, so the term reads 0 until it is tuned."""
     row = VERB_TABLE.get(verb)
-    return row is not None and row.referent_class == OCCUPIED_CLASS
+    return row is not None and row.referent_class == OCCUPIED_CLASS and marker in row.writes
 
 
 def _fabric_standing(fx: Any, w: Any, rung: Any) -> int:
@@ -1460,14 +1465,14 @@ def _wound_term(fx: Any, facts: dict) -> dict:
 
 def _watch_term(fx: Any, facts: dict) -> dict:
     """`watch`: who is there to see or stop it (OBS §2 member 22; B12c.04, row 6; `sabotage`'s first; [ASSUMPTION; medium; Jordan to correct; revert: drop the member from
-    `rosters.yaml: obstacle_terms`]): `watch_step x` the count the row reads, `facts["watch"]` (0 where the builder read none). Not listed at `watch_step` 0 (the control, shipped)."""
+    `rosters.yaml: obstacle_terms`]): `watch_step x` the count the row reads, `facts["watch"]` (0 where the builder read none). Not listed at `watch_step` 0 (the control; 0.5 ships, B98.46)."""
     return _weighing("watch", float(facts.get("watch") or 0), fx.get("watch_step"))
 
 
 def _distance_term(fx: Any, facts: dict) -> dict:
     """`distance`: the farther a store is carried, the likelier it fails to arrive (OBS §2 member 20, U5c C-21; B12c.12, `14_VERBS_MATERIAL_B` §2, `transfer`'s; [ASSUMPTION; medium; Jordan to
     correct; revert: drop the member from `rosters.yaml: obstacle_terms` and `distance_step`]): `distance_step x` the count of `contain` edges on the ladder path from the giving rung to the
-    receiving one, `facts["distance"]` (0 where the builder read none). Not listed at `distance_step` 0 (the control, shipped)."""
+    receiving one, `facts["distance"]` (0 where the builder read none). Not listed at `distance_step` 0 (the control; 0.5 ships, B98.46)."""
     return _weighing("distance", float(facts.get("distance") or 0), fx.get("distance_step"))
 
 
@@ -1684,11 +1689,6 @@ QUERY_ENTRIES = ((OBSTACLE_ROLE, "query"), (PROOF_LEVELS_ROLE, "query"), (BENCH_
 def _composed_obstacle(inp: SocialContestInput) -> float:
     """The obstacle the module composes for `inp`, reached by the `social_contest.obstacle` composition row (its pair's first)."""
     return composition.require(OBSTACLE_ROLE)(inp)[0]
-
-
-def _composed_terms(inp: SocialContestInput) -> tuple:
-    """The obstacle's named terms for `inp` (`roll.py::obstacle`'s pair's second), reached by the same row as `_composed_obstacle`."""
-    return composition.require(OBSTACLE_ROLE)(inp)[1]
 
 
 def _odds_of_input(inp: SocialContestInput) -> Optional[tuple]:
@@ -2007,7 +2007,7 @@ def resolve(w: Any, claimants: list, causes: list, prize: Any, *, rng: Draw,
     room (`proceeding_input`), calls the entry the composition row `social_contest.proceeding` names, holds its return to an `Outcome` of
     `Margin` verdicts and reads the act's record off it (`act_band`). `prize`, `rung`, `module_entry` and `via` are not read on that path.
     `arranger` and `rig` (B24p.24) are the arrangement the docket gave the sitting (`arranged_by`), read by the builder on that path alone. `first_heard` (B24.26) is
-    `world_q.answers_first` of the act, read on that path alone. `cited` (B24.35) is `world_q.cited_kinds` of the act, read on that path alone. `answered_over` (B24.43) is `world_q.answered_over` of the act, read on that path alone.
+    `world_q.hearing_terms` of the act, read on that path alone. `cited` (B24.35) is `world_q.hearing_terms` of the act, read on that path alone. `answered_over` (B24.43) is `world_q.hearing_terms` of the act, read on that path alone.
 
     `host` (v10 REM-31) is accepted and NOT USED HERE: the seam's call is uniform, and only the
     personal-combat provider has a PLAYABLE mode (`seam/wrappers/combat.py::resolve`).
@@ -2143,11 +2143,11 @@ PROCEEDING_SETTINGS = (
     # the host
     "start_step", "presume_step", "power_scale", "strain_fade", "recuse_at",
 )
-#: THE SIX SETTINGS THE HEARING'S BOARD READS (B24.06, HEAR_B edit 10; `H-216`, `H-662` to `H-664`; B24.19, `H-666`; B24.26, `H-668`), beside the fifty-four: the closing draw's
-#: `proof_level` (one per whole unit of net standing weight) and `fault_step` (one per level owed), an `answer`'s `answer_ob` (its difficulty) and `answer_step`
+#: THE FIVE SETTINGS THE HEARING'S BOARD READS (B24.06, HEAR_B edit 10; `H-216`, `H-663`, `H-664`; B24.19, `H-666`; B24.26, `H-668`), beside the fifty-four: the closing draw's
+#: `proof_level` (one per whole unit of net standing weight), an `answer`'s `answer_ob` (its difficulty) and `answer_step`
 #: (the weight term), `evidence_cap` (what corroboration may gain, read by `evidence.standing`) and `first_heard_ob` (what an answer to an item first heard adds).
 #: Not V2's settings, so not in `PROCEEDING_SETTINGS`; `proceeding_dials` names both tuples.
-HEARING_SETTINGS = ("proof_level", "fault_step", "answer_ob", "answer_step", "evidence_cap", "first_heard_ob")
+HEARING_SETTINGS = ("proof_level", "answer_ob", "answer_step", "evidence_cap", "first_heard_ob")
 
 
 def proceeding_dials(fx: Any) -> Any:
@@ -2156,12 +2156,11 @@ def proceeding_dials(fx: Any) -> Any:
     the `social_roll` site's `dice` row), `pool_default` and `opposition_rate` -- and the attribute scale's three numbers
     (`descriptors.ATTRIBUTE_FLOOR` and `ATTRIBUTE_CEILING`, and `pool.attribute_midpoint()`, the one mid-point), sixty-one names in all,
     as a read-only mapping (sixty-five with B24.06's four). The fold's `fold_*` coefficients are not in it. `proceeding_input` (B24p.13) reads it and adds the two rosters
-    the module is handed (`moves`, `reads`), which are not settings. B24.06 adds the four `HEARING_SETTINGS` the board reads (`Input.dials`, B24.05)."""
+    the module is handed (`moves`, `reads`), which are not settings. B24.06 adds the five `HEARING_SETTINGS` the board reads (`Input.dials`, B24.05)."""
     pool_add, pool_floor = pool_pair(fx)
     d = {name: fx.get(name) for name in PROCEEDING_SETTINGS + HEARING_SETTINGS}
     d.update(pool_add=pool_add, pool_floor=pool_floor, pool_default=fx.get("pool_default"), opposition_rate=fx.get("opposition_rate"),
-             attribute_mid=attribute_midpoint(), attribute_floor=descriptors.ATTRIBUTE_FLOOR, attribute_ceiling=descriptors.ATTRIBUTE_CEILING,
-             fault_levels=FAULT_LEVELS)       # not a setting but a roster the module is handed (`rosters.yaml: proceeding_faults.levels`), as `moves` and `reads` are
+             attribute_mid=attribute_midpoint(), attribute_floor=descriptors.ATTRIBUTE_FLOOR, attribute_ceiling=descriptors.ATTRIBUTE_CEILING)
     return MappingProxyType(d)
 
 
@@ -2205,7 +2204,7 @@ class _Sitting(NamedTuple):
     presume: float
     rank_key: Optional[str]
     lean: Optional[tuple] = None     # B24.11: `((member, signed live commits on the motion), ...)` of a `declared` sitting (`world_q.declared_votes_by_member`), else `None`
-    cited: tuple = ()                # B24.35: the `matters` kinds the act's cited items are (`world_q.cited_kinds`), what `cites` reads
+    cited: tuple = ()                # B24.35: the `matters` kinds the act's cited items are (`world_q.hearing_terms`), what `cites` reads
     verb: str = ""                   # B24.35: the act's verb, which `_backed` asks `rosters.yaml: backed_verbs`
 
 
@@ -2443,9 +2442,9 @@ def proceeding_input(w: Any, claimants: list, *, verb: str, subject: Optional[st
 
     `seen` (B24p.14) is the persons as a READER sees them, `{id: Person}`, each `Present` built from his entry where it has one and from the
     world's otherwise: who sits, who is a party and what is public (seats, ties, weight) are the world's either way; the believed odds
-    (`believed_proceeding_odds`) pass the chooser's picture of the others. `first_heard` (B24.26) is `world_q.answers_first` of the act: the speech answers an item the room heard first,
-    and meets the `first_heard` term (`Input.first_heard`). `cited` (B24.35) is `world_q.cited_kinds` of the act: the proof kinds it cites, which `cites` (`WHEN_BACKING`) reads
-    into each hearer's `Present.backed`; the arguer of every speech of the sitting is the bearer, `claimants[0]`. `answered_over` (B24.43) is `world_q.answered_over` of the act: the weight the item it answers
+    (`believed_proceeding_odds`) pass the chooser's picture of the others. `first_heard` (B24.26) is `world_q.hearing_terms` of the act: the speech answers an item the room heard first,
+    and meets the `first_heard` term (`Input.first_heard`). `cited` (B24.35) is `world_q.hearing_terms` of the act: the proof kinds it cites, which `cites` (`WHEN_BACKING`) reads
+    into each hearer's `Present.backed`; the arguer of every speech of the sitting is the bearer, `claimants[0]`. `answered_over` (B24.43) is `world_q.hearing_terms` of the act: the weight the item it answers
     holds over its answer (`Input.answered_over`), which makes the abridged speech the sitting's `answer` (difficulty `answer_ob`, the `answer` term on this weight).
     THE CASE FILE (B24's close, R1; B24.20, B24.21): for a verb heard on the docket (`_heard_on_docket`) at `evidence_from: case_file`, the matter's filed exhibits
     (`_exhibits_of` of `case_file_for(topic)`, the file as `knower` knows it where a reader's odds are built, `believed_proceeding`) are `Input.exhibits`, on the sitting's

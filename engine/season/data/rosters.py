@@ -81,7 +81,6 @@ ROSTERS_YAML = files.ROSTERS_YAML
 
 
 def _load_rosters() -> tuple:
-    import yaml as _y
     if not ROSTERS_YAML.exists():
         raise SystemExit(f"rosters.yaml not found at {ROSTERS_YAML}")
     doc = load_yaml(ROSTERS_YAML.read_text()) or {}
@@ -1246,21 +1245,6 @@ REMIT_ACTS = roster("remit_acts")
 PROCEEDING_FAULTS = roster("proceeding_faults", ordered=True)
 
 
-def _load_fault_levels(levels: dict, faults) -> dict:
-    """`rosters.yaml: proceeding_faults.levels`: one cell for each `proceeding_faults` member and none for any other, each a whole number of levels (`0` costs none). Refused naming the fault. A function, so a test can plant a bad cell."""
-    missing, extra = sorted(set(faults) - set(levels)), sorted(set(levels) - set(faults))
-    bad = sorted(f for f, n in levels.items() if isinstance(n, bool) or not isinstance(n, int) or n < 0)
-    if missing or extra or bad:
-        raise Unspecified(f"`proceeding_faults.levels` leaves {missing} without a level, names {extra}, and gives {bad} a level that is no whole number >= 0", "rosters.yaml -- proceeding_faults",
-                          needs="one `levels:` cell per fault, a whole number of `fault_step` levels (0 where the fault costs none)",
-                          law="B24.03 -- a fault is a cost on the closing draw; a cell the code lacks would cost it nothing silently, which is a decision made nowhere")
-    return {f: levels[f] for f in faults}
-
-
-#: What each fault costs the side at fault on the closing draw, in `fault_step` levels; handed to the proceeding module in `Input.dials["fault_levels"]` (`sigma.proceeding_dials`).
-FAULT_LEVELS = _load_fault_levels(roster_map("proceeding_faults", "levels"), PROCEEDING_FAULTS)
-
-
 def _roster_rows(name: str):
     """The `rows:` list of a row roster, the one reader (`roster_map`'s refusal for a name the file does not carry)."""
     if name not in _ROSTERS:
@@ -2359,6 +2343,9 @@ FIELD_CASUALTY_MODELS = roster("field_casualty_models")
 FIELD_WINNER_CASUALTY_ARMS = roster("field_winner_casualty_arms")     # CR-24 (`H-360`)
 FIELD_AFTERMATHS = roster("field_aftermaths")     # B20.14 (SCN section G)
 MARCH_TARGET_KINDS = roster("march_target_kinds")
+#: B23.12 (IS-B3-FA-04 (1); A-74, A-103): the occasions a march is formed on, in the order they are asked. ORDERED: the first that holds names the occasion.
+#: What each member means is `queries/world_q.py::MARCH_OCCASION_READERS`, which refuses an unknown member at import.
+MARCH_OCCASIONS = roster("march_occasions", ordered=True)
 #: v12 B21b.13 (CR-91 (1), A-103): the grounds a claim to a territory may be uttered on, in the order they are asked. ORDERED: the first that
 #: holds is the claim's ground. What each member means is `queries/world_q.py::CASUS_GROUND_READERS`, which refuses an unknown member at import.
 CASUS_GROUNDS = roster("casus_grounds", ordered=True)
@@ -2915,7 +2902,6 @@ def _load_capability_uses(rows, fixtures) -> tuple:
 #: `{field a role requires: the roles that require it}` -- the one field each of these roles exists to carry.
 _CAPABILITY_REQUIRED = {"gain": ("judgement", "gate"), "level": ("edge",)}
 
-CAPABILITY_ROLES = roster("capability_roles", ordered=True)
 CAPABILITY_USE_SITES = _capability_use_sites()
 _CAPABILITY_USES: Optional[tuple] = None
 

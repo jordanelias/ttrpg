@@ -5,15 +5,15 @@ the three its own row: `seam/contest` dispatches and returns Events + degree or 
 own *"nothing, ever"* and return a `Margin`.
 
     contest.py            contest() · grade() · find_trail() · contest_subsystem() · ContestError · ContestRefused · Resolution
-    ladder.py             degree_of() · combat_degree() · party_degree() · degree_ladder() · ladder_error()
+    ladder.py             degree_of() · combat_degree() · party_degree() · degree_ladder()
     wrappers/combat.py    the IN-side of the personal-combat call
     wrappers/fieldwork.py the `inquiry` role's provider (v9 FI-02 + FI-03), called by find_trail()
 
 ⚠ **`_LADDER` IS NOT RE-EXPORTED HERE.** `degree_ladder()` reads it as `ladder`'s own global, so a name
 bound in this namespace would be a snapshot that goes stale the moment a test swaps the ladder. A caller
 that reads or writes the raw attribute -- a test swapping the ladder -- must name **`seam.ladder._LADDER`**.
-The readers `degree_ladder()`,
-`ladder_error()` and `degree_of()`, ARE re-exported and work from here: a function is one object regardless
+The readers `degree_ladder()`
+and `degree_of()`, ARE re-exported and work from here: a function is one object regardless
 of which module holds a name pointing at it, so `seam.degree_ladder()` runs the same code and reads
 `ladder`'s own globals.
 
@@ -41,7 +41,7 @@ Governed by **ED-IN-0206**.
 from . import wrappers as _wrappers   # noqa: F401
 from .contest import (ContestError, ContestRefused, Resolution, contest, contest_subsystem,
                       find_trail, grade)
-from .ladder import combat_degree, degree_ladder, degree_of, ladder_error, party_degree
+from .ladder import combat_degree, degree_ladder, degree_of, party_degree
 
 # ⚠ DERIVED, NOT LISTED -- Jordan 2026-09-02, definitions are not hardcoded, and
 # `test_jordan_no_definition_is_hardcoded_in_a_body` (retired) reads a written-out name list in a model module

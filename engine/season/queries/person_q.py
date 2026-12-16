@@ -7,10 +7,7 @@ row and §A.2's table.
 
 ⚠ **WHICH FUNCTIONS ARE HERE.** `budget` and `opening_set` are named BY `04:133` as `decision/`'s OWN
 members -- *"`decision/` AX-2's island: questions · opening_set · choose · budget"* -- and `assemble` is
-the `questions` member, same line. `entrenchment` is the one of the four `04` does not name, and it is
-person-first in signature and self-declares as a person Query at its own first statement --
-`TRACE.query("entrenchment", "person")`. It reads a `Person` and three ints and touches nothing else,
-which is exactly the *"`PersonInterior` snapshot only"* the table allows. Nearly every function in
+the `questions` member, same line. Nearly every function in
 `world_q.py` takes `w: World` first; the helpers `named` and `_stamped` do not (04:116 splits the two
 families by module, not by first parameter), and no check enforces the first-parameter rule: there is
 no misfiled person-first Query in the world-side module, and the person-side scan below is what holds
@@ -50,12 +47,12 @@ from ..data.affiliations import AFFILIATION_CEILING, AFFILIATION_FLOOR, convicti
 from ..data.rosters import ERA_HELD, ERA_TROUBLED, ERA_UNKNOWN, ERA_VACANT, STANCE_MAX, STRIFE_KINDS, require_member, roster
 from ..data.pursuits import _AXES, pursuit_cosine_axes, to_axes   # `_AXES`: the sorted axis order, owned once
 from ..data.requires import (
-    CELL_STEMS, KNOWN_PERSON_CLAIM, OWN_STATE_STEMS, Observation, REQUIRES_OPERANDS, REQUIRES_STEMS, SHORTFALL_PREDICATE,
+    CELL_STEMS, KNOWN_PERSON_CLAIM, OWN_STATE_STEMS, Observation, SHORTFALL_PREDICATE,
     UNKNOWN, WORLD_ONLY_STEMS, binding_of, evaluate,
 )
 from ..data.verbs import NO_PRECONDITION, VERB_TABLE
 from ..data.rosters import (
-    ABSENT_PREDICATE, AFFILIATIONS, CHANNEL_CLAIM_SOURCE, COUNTERPARTY_KINDS, COVERT_KINDS, DOER_SUBJECT_KINDS, PERSON_PREDICATES, matter_of_record, remove_distance, CRISIS_BANDS, DEGREE_STEP, DOMINANCE_KINDS, MATTERS, PERSON_DIED, PURSUIT_AXES, RECORD_CONTENT, REGARD_UNITS, SCAR_HOLDS, SEEN_PREDICATE, SELF_BELIEVED, capability_rows, require_use_site,
+    ABSENT_PREDICATE, AFFILIATIONS, CHANNEL_CLAIM_SOURCE, CLAIM_SOURCES, COUNTERPARTY_KINDS, COVERT_KINDS, DOER_SUBJECT_KINDS, PERSON_PREDICATES, matter_of_record, remove_distance, CRISIS_BANDS, DEGREE_STEP, DOMINANCE_KINDS, MATTERS, PERSON_DIED, PURSUIT_AXES, RECORD_CONTENT, REGARD_UNITS, SCAR_HOLDS, SEEN_PREDICATE, SELF_BELIEVED, capability_rows, require_use_site,
     roster, roster_map, task_share, ladder_ordinals, title_ordinal,
 )
 from ..data.rosters import band_reached, clocks            # B21d.02: the clock rows `believed_clock` folds
@@ -86,10 +83,6 @@ _CONTROL_SCAR_MASS = DEFAULT_FIXTURES.get("scar_primary_mass")         # [canoni
 
 #: `rosters.yaml: held_readings` (B38.01): the arms of `Fixtures.held_reading`, which `stands_for` takes.
 HELD_READINGS = roster("held_readings")
-
-def entrenchment(p: Person, seasons_held: int, scale: int, span: int) -> int:
-    TRACE.query("entrenchment", "person")
-    return min(scale, (seasons_held * scale) // span)
 
 
 def stance_toward(p: Person, referent: str) -> float:
@@ -815,7 +808,7 @@ def _concluded(ledger, holder: str, kinds):
     filed under the one the deed was done to. A `PAIRED_KINDS` claim is about that one (its subject, the patient) and its doer is the sighting's; an unpaired deed of a
     Person-subject kind is filed under the counterparty `deed_counterparty` reads off his sightings. Any other unpaired kind names no one it was done to (its claim's subject
     is its doer, H-192) and concludes nothing here -- the pairing never guesses. Nothing wrong is deposited by a roll (K-37): a wrong name is a wrong ledger. Holder-side and
-    World-free (AX-2). A generator, so the readers of a conclusion (`conclusion_cites`, `concluded_cells`) ask the same question of the same claims (B11.75)."""
+    World-free (AX-2). A generator, so the readers of a conclusion (`conclusion_cites`) ask the same question of the same claims (B11.75)."""
     seen = None
     for c, doer in _named_deeds(ledger, {"kinds": kinds}, holder):
         if c.predicate in PAIRED_KINDS:
@@ -853,14 +846,6 @@ def cited_support(ledger, cites, weigh=None, *, tick: int = 0, decay: int = 0) -
     if weigh is None:
         return 1.0
     return LedgerReader(ledger, weigh, tick=tick, decay=decay)._support(matches)[0]
-
-
-def concluded_cells(ledger, holder: str, kinds) -> list:
-    """THE HOLDER'S OWN READING OF WHO DID A DEED, AS THE CELL A CONCLUSION IS TOLD AS: one claim `(the one it was done to, concluded:<kind>, doer)` per resolved deed in
-    `ledger` (`_concluded`; a `Claim` carrying the deed claim's own id, `when`, `source` and `confidence`), for `record`'s pairing of a told conclusion against what he saw
-    (B11.75). The caller passes the holder's UNTOLD claims: a conclusion is checked against what he saw, never against what he was told. No claim is stored."""
-    return [Claim(c.id, holder, to, f"{_verbs.CONCLUDED_STEM}:{c.predicate}", doer, c.when, c.source, c.confidence, "own", c.lap)
-            for c, to, doer in _concluded(ledger, holder, kinds)]
 
 
 def paired_deed_term(p: Person, axis_w: dict, c, seen_of) -> tuple:
@@ -1139,44 +1124,8 @@ def regard(p: Person, referent: str, fx=None) -> float:
 
 
 # B10.55: THE CLAIMS A PERSON HOLDS OF A PERSON'S BOND TO HIM, `Claim(subject=<that person>, predicate=BOND_STEM + <ground>, value=True)`: his own
-# knowledge of what the other is to him. B10.62's `boot/realm.py::seed_relations` deposits one for each authored relation (the rows `cast.relations_of` reads author one, so `room_as_held`'s `bond` reads nonzero on those holders).
+# knowledge of what the other is to him. B10.62's `boot/realm.py::seed_relations` deposits one for each authored relation (the rows `cast.relations_of` reads author one).
 BOND_STEM = "bond:"
-
-
-def room_as_held(p: PersonInterior, event_id: str, fx, deposited=()) -> tuple:
-    """THE ROOM `p` BELIEVES HE STOOD IN WHEN HE ACTED (B10.55): for each person `p`'s OWN ledger names as present at the Event `event_id`, `(id,
-    {"told", "seen", "bond"})`, sorted by id -- counts of what `p` holds of him, never what he holds of `p` (that is `chronicle.witness_regard`, the
-    chronicle's, which no decision or surface reads). Person-side, asker first, no World (AX-2): nothing about anyone else's ledger.
-
-    `deposited` is the ids of the claims deposited from `event_id`, the host's `queries/cache.py::deposit_index` answer (ids only, holder-blind):
-    the person-side reader holds no log, and a `Claim` carries no Event, so `p` is asked which of those he holds, as `epistemic._antecedent_claim` asks
-    it. The ones he holds are his anchors (his own `when` and `lap`), and he names no one while he holds none. A person is NAMED by:
-
-      * `seen`: his own untold `seen` claims, in an anchor's `when` and `lap`, whose `who` is that person (whom he saw acting there);
-      * `told`: his claims of the SAME subject and predicate as an anchor, deposited from then on, whose teller (`Claim.teller`) is that person.
-
-    `bond` is the count of `bond:<ground>` claims `p` holds of a person so named (`BOND_STEM`); it names no one by itself, since a bond is not a
-    presence. `fx` is the entry's signature and is read by nothing here (`CLAUDE.md` §8: no second copy of any gain)."""
-    ids = frozenset(deposited)
-    anchors = [c for c in p.ledger if c.id in ids]
-    if not anchors:
-        return ()
-    spots = {(c.when, c.lap) for c in anchors}
-    since: dict = {}
-    for a in anchors:
-        key = (a.subject, a.predicate)
-        since[key] = min(a.when, since.get(key, a.when))
-    seen: dict = {}
-    told: dict = {}
-    for c in p.ledger:
-        who = getattr(c.value, "who", None)
-        if c.predicate == SEEN_PREDICATE and not c.chain and who is not None and who != p.id and (c.when, c.lap) in spots:
-            seen[who] = seen.get(who, 0) + 1
-        elif c.chain and c.teller != p.id and (c.subject, c.predicate) in since and c.when >= since[(c.subject, c.predicate)]:
-            told[c.teller] = told.get(c.teller, 0) + 1
-    return tuple((x, {"told": told.get(x, 0), "seen": seen.get(x, 0),
-                      "bond": sum(1 for c in p.ledger if c.subject == x and c.predicate.startswith(BOND_STEM) and c.value is True)})
-                 for x in sorted(seen.keys() | told.keys()))
 
 
 # The claim a person holds about another's skill: `Claim(subject=<that person>, predicate=CAPABILITY_CLAIM + <the skill>,
@@ -2348,7 +2297,7 @@ def told_pairing_on(fx) -> bool:
 def _slant(fx) -> str:
     """`Fixtures.said_slant`, held to `rosters.yaml: said_slants` (`H-196`): an unknown arm raises
     rather than silently reading the control. `ValueError` for this module's reason
-    (`_check_intent_claim`'s: the AX-2 allow-list)."""
+    (the AX-2 allow-list)."""
     arm = fx.get("said_slant")
     if arm not in SAID_SLANTS:
         raise ValueError(f"said_slant {arm!r} is not in rosters.yaml: said_slants "
@@ -2372,7 +2321,7 @@ _SLANT_TIERS = {
 
 def _load_slant_arms(arms: dict, values, verb_table, tiers) -> dict:
     """`rosters.yaml: said_slants` `arms:`, checked and resolved: `{arm: (excluded predicates, tier order)}`. REFUSED AT IMPORT (`ValueError`, this module's
-    reason: `_check_intent_claim`'s) when an arm is not one of `values`, an `excludes_kinds_of` member is no verb of the table (`lie_verbs`' rule,
+    reason: the AX-2 allow-list) when an arm is not one of `values`, an `excludes_kinds_of` member is no verb of the table (`lie_verbs`' rule,
     `data/verbs.py::_load_lie_verbs`), or a `prefers` member is no tier. The excluded predicates are DERIVED: every kind those rows emit, on success or on
     refusal, so a row that gains a kind is excluded with it."""
     out = {}
@@ -2605,62 +2554,10 @@ def confided_outside(claims, said: "Said", hearer: str) -> bool:
                for c in claims)
 
 
-# ---------------------------------------------------------------------------
-# A DECLARED INTENT -- telling `T7` (G9; v9 IN-16, `ED-IN-0282`). The claim kind
-# `rosters.yaml: intent_claim` declares: `(actor, <stem>:<verb>, ((name, id), ...))`, an act the actor
-# has CHOSEN and not yet done. Minted at CHOOSE by `decision/choose.py::declare_intents` onto a
-# telling's `said`, so the told deposit (`loop/witness.py`) lands it in each hearer's ledger with the
-# teller as the chain; read back by `queries/world_q.py::named` (`intent_named`). Both halves of the
-# value's shape live here, once.
-# ---------------------------------------------------------------------------
-INTENT_STEM = roster_map("intent_claim", "claim").get("predicate")
-INTENT_NAMES = roster("intent_claim", ordered=True)
-
-
-def _check_intent_claim(stem, names, requires_stems, requires_operands, taken) -> None:
-    """Refuse, at import, an intent stem that another reader already answers, and a carried name
-    that is no operand. A `requires` grammar stem would read the intent as a WORLD FACT
-    (`WorldReader.read`) and make it a cell `record` pairs; the `seen` or `content:` predicate, or an
-    emitted event kind, would give one predicate two meanings. `ValueError`, not `gaps.Unspecified`:
-    this module may reach `data/`, the carriers and the trace sink only (the AX-2 allow-list)."""
-    if not stem or ":" in str(stem):
-        raise ValueError(f"rosters.yaml: intent_claim.claim.predicate is {stem!r}; it is a bare stem "
-                         f"and the intended verb is its argument")
-    if stem in requires_stems or stem in taken:
-        raise ValueError(f"rosters.yaml: intent_claim.claim.predicate {stem!r} is already a "
-                         f"predicate another reader answers; an intent is not a world fact or an event")
-    bad = [n for n in names if n not in requires_operands]
-    if bad:
-        raise ValueError(f"rosters.yaml: intent_claim names {bad}, which are not `requires_operands` "
-                         f"members; an intent carries the ids its act's operands bind")
-
-
-_check_intent_claim(INTENT_STEM, INTENT_NAMES, REQUIRES_STEMS, REQUIRES_OPERANDS,
-                    {SEEN_PREDICATE, RECORD_CONTENT.get("predicate")} | set(_verbs.EMITTED_KINDS))
-
-
-def intent_said(actor: str, verb: str, operands, confidence: int) -> Said:
-    """WHAT A TELLER SAYS WHEN THEY DECLARE AN INTENT: `actor` will do `verb`, on the ids `operands`
-    binds under `INTENT_NAMES` (a non-string operand -- a list of addressees -- is not carried). A
-    `Said` with an empty chain: the actor's own intent is no hearsay. Person-side; reads no ledger."""
-    ops = operands if isinstance(operands, dict) else {}
-    value = tuple((n, ops[n]) for n in INTENT_NAMES if isinstance(ops.get(n), str))
-    return Said(actor, f"{INTENT_STEM}:{verb}", value, confidence, ())
-
-
-def intent_named(c) -> tuple:
-    """The ids a declared-intent claim (or `Said`) names -- `intent_said`'s value read back; `()` for
-    any other predicate. `queries/world_q.py::named`'s intent branch."""
-    stem, sep, _ = str(c.predicate).partition(":")
-    if not sep or stem != INTENT_STEM or not isinstance(c.value, tuple):
-        return ()
-    return tuple(v for _n, v in c.value)
-
-
 def content_said(c) -> "dict | None":
     """WHAT A HELD DOCUMENT'S CONTENT CLAIM SAYS: the value of a `content:<kind>` claim (or `Said`)
     as a key -> value dict (`rosters.yaml: record_kinds.content`), `None` for any other predicate or
-    a claim with no value. `intent_named`'s shape for the other content-bearing stem: the one reader
+    a claim with no value. It is the one reader
     of that claim's shape that `ledger_names`, `world_q.named` and `decision/options.py::
     _from_content_claim` share (`loop/witness.py`'s Partial-telling rewrite guards it its own way, on a tuple value)."""
     stem, sep, _ = str(c.predicate).partition(":")
@@ -3404,12 +3301,6 @@ def dissents(p: Person, c: Claim, act=None, weigh=None, decay: int = 0, fades: b
                               actor=act.actor, tick=tick, decay=decay, fades=fades)     # B51.08: as `opening_set` reads a claim faded to 0
 
 
-# v10 CR-19 / `H-200`: THE ATTRIBUTE `AX-7`'S COMPETENCE READS is a ROW, not a name here: `rosters.yaml: tables.capability_uses`'s
-# `told_claim_credit` row (B04.06; `ED-IN-0327`: Attunement helps one judge whether someone is telling the truth), read by
-# `_judgement_factor` through the substrate's `about_mid`. Nothing under `decision/` names an attribute or the scale's middle.
-TOLD_CLAIM_CREDIT = require_use_site("told_claim_credit")
-
-
 def _judgement_rows(use: str) -> list:
     """The `judgement` rows of site `use`, in table order."""
     return [r for r in capability_rows(use) if r.role == "judgement"]
@@ -3420,7 +3311,7 @@ def _judgement_factor(p: Person, rows: list, fx) -> Optional[float]:
     there are no rows, or `p` holds no value at any row's key (a READ, never a default; the caller reads it as the factor 1). The value is
     `p.attributes` at the row's `key`, on `substrate.descriptors.scale_of(key)`; the form is `about_mid`, its `gain` the Fixture the row
     names (`fx.get(row.gain)`), so a sweep of that Fixture overrides the shipped value through `fx`. `side: actor` is the only side read:
-    `p` is the actor (the loader refuses any other). A site with several rows multiplies them. Its three callers are `temper`, `nerve` (`decision/choose.py`) and `competence` (here), one per site."""
+    `p` is the actor (the loader refuses any other). A site with several rows multiplies them. Its one caller is `temper` (`decision/choose.py`)."""
     factor = None
     for row in rows:
         held = (getattr(p, "attributes", None) or {}).get(row.key)
@@ -3432,48 +3323,6 @@ def _judgement_factor(p: Person, rows: list, fx) -> Optional[float]:
     return factor
 
 
-def competence(p: Person, fx) -> float:
-    """`AX-7`'S THIRD INPUT, THE RECEIVER'S COMPETENCE, in `[0, 1]` (v10 CR-19; `H-200`).
-
-        competence = min(1, 1 + g * (attunement - mid) / (mid - floor))      g = `fx.get(row.gain)`, the Fixture the
-                                                                             `told_claim_credit` row names (`competence_gain`)
-
-    `attunement` is the score `p.attributes` holds at the `told_claim_credit` row's key (`Person.attributes`, CR-20),
-    `mid` the middle of that key's scale (`_judgement_factor`). MONOTONE in Attunement and exactly 1 at `mid`; a receiver who HOLDS no
-    Attunement reads 1 (a READ, never a default). ⚠ The built realm (`boot/realm.py`) seats every key on every
-    person (`cast_attributes=True`, drawn by `state/carriers.py::generated_attributes` where unauthored),
-    so no realm receiver reaches that branch and each unauthored one reads the Attunement he drew, below `mid` for
-    some. Harmless ONLY while `competence_gain`
-    ships at 0: at `g = 0` it is 1 for everyone (THE CONTROL, and the shipped value); a live gain would lower
-    the credit of every receiver drawn below `mid`.
-
-    ⚠ CAPPED AT 1 ABOVE `mid` [ASSUMPTION; medium; Jordan to correct; revert: drop the `min` and clamp the
-    product to a confidence ceiling, which no owner names]: the other two factors only ever LOWER a
-    confidence (`refracted_confidence`'s docstring), and an uncapped factor would let a deposit land ABOVE
-    the confidence it was told at, past any ceiling the tree defines. So a competent reader loses nothing
-    and an incompetent one credits less.
-
-    ⚠⚠ WHAT THIS FACTOR CANNOT DO, AND WHY IT SHIPS AT 0. `ED-IN-0327` (Jordan): *"attunement also helps
-    you determine if someone is telling the truth"*. This factor scales EVERY told claim by the receiver's
-    Attunement alone. A person-side reading cannot see whether a claim is true (`AX-7`: the performer's
-    own understanding and everyone else's are separate objects, and a claim carries no truth value), and
-    what `p` legitimately holds of the claim is only its channel, its teller, its confidence and `p`'s own
-    prior (`dissents`) -- none of which separates a lie from a truth: a lie and a truth reach a receiver
-    with no prior identically, and a receiver whose prior is wrong dissents from a truth exactly as one
-    whose prior is right dissents from a lie. So a LIVE gain here would let a high-Attunement receiver
-    hold a lie MORE firmly than a low one, the opposite of the ruling. Left to CR-27's `lie` (B10-13), which
-    alone knows which told claims are false, and to CR-83's design, which must give the separator before the
-    gain is flipped live (a declared hash mover scheduled by that design, not by this function). CR-27's
-    second falsifier is the guard on that flip."""
-    rows = _judgement_rows(TOLD_CLAIM_CREDIT)
-    for row in rows:
-        if not 0.0 <= fx.get(row.gain) <= 1.0:
-            raise ValueError(f"{row.gain} {fx.get(row.gain)!r} is outside [0, 1] (H-200): a factor below 0 "
-                             "would turn a deposit's confidence negative")
-    factor = _judgement_factor(p, rows, fx)
-    return 1.0 if factor is None else min(1.0, factor)
-
-
 def refracted_confidence(p: Person, c: Claim, channel: str, gain: float,
                          act=None, weigh=None, fx=None) -> int:
     """REFRACTION -- `AX-7`'s divergence formula (v9 IN-15; `H-36`'s shape, `H-199`'s magnitude).
@@ -3481,12 +3330,11 @@ def refracted_confidence(p: Person, c: Claim, channel: str, gain: float,
     what they already held:
 
         confidence' = floor( c.confidence * (1 - g * remove(channel))
-                                          * (1 - g * dissent(p, c)) * competence + 1/2 )
+                                          * (1 - g * dissent(p, c)) + 1/2 )
 
     `g` is `refraction_gain`, in `[0, 1]`; `remove` is `channel_remove`; `dissent` is `dissents`, 0
     or 1 -- with `act` (the act `c` reports happening) and `weigh` passed through to its act-level
-    term (`H-201`); `competence` is `competence(p, fx)` (CR-19, `H-200`: the receiver's Attunement, its gain the `told_claim_credit`
-    row's Fixture, swept, 1 at the shipped gain 0; `fx=None`, a caller that hands no Fixtures, reads no row and the factor is 1). Each factor is in `[0, 1]`, so refraction only
+    term (`H-201`); `fx` is read only for the claim decay (`None` reads 0). Each factor is in `[0, 1]`, so refraction only
     ever LOWERS a confidence, and at `g = 0` every factor is exactly 1: THE CONTROL, and the deposit
     is today's.
 
@@ -3508,8 +3356,7 @@ def refracted_confidence(p: Person, c: Claim, channel: str, gain: float,
         raise ValueError(f"refraction_gain {gain!r} is outside [0, 1] (H-199): a factor below 0 "
                          "would turn a deposit's confidence negative")
     decay = 0 if fx is None else fx.claim_decay()
-    factor = ((1.0 - gain * channel_remove(channel)) * (1.0 - gain * dissents(p, c, act, weigh, decay, bool(fx is not None and fx.get("grievance_fades"))))
-              * (1.0 if fx is None else competence(p, fx)))
+    factor = ((1.0 - gain * channel_remove(channel)) * (1.0 - gain * dissents(p, c, act, weigh, decay, bool(fx is not None and fx.get("grievance_fades")))))
     return int(c.confidence * factor + 0.5)
 
 
@@ -3539,12 +3386,6 @@ def rank(p: Person, teller: str) -> int:
         if a is None or b is None:
             return 0
     return (a > b) - (a < b)
-
-
-def _is_conclusion(c) -> bool:
-    """A TOLD CONCLUSION THAT NAMES A DOER: a claim `(the one a deed was done to, concluded:<deed kind>, doer)` (`loop/witness.py`'s deposit; B11.73), its value a person -- the
-    `Partial` band's claim has value `True` and names no hand, so it has nothing `record` can check (B11.75)."""
-    return str(c.predicate).startswith(f"{_verbs.CONCLUDED_STEM}:") and c.value is not True
 
 
 def record(p: Person, teller: str, fx: "Fixtures", tick: int = 0) -> float:
@@ -3583,18 +3424,7 @@ def record(p: Person, teller: str, fx: "Fixtures", tick: int = 0) -> float:
     gain = fx.get("record_gain")
     told = [c for c in p.ledger if c.teller == teller and is_cell(c)]
     own = [c for c in p.ledger if c.firsthand and is_cell(c)]
-    # B11.75 (R-19-05; `proposals/v12_B11_a_conclusion_acted_on.md` §2): A CONCLUDER IS A TELLER OF HIS OWN CONCLUSION. At `record_concluders` 1 the `told` set also admits what `teller`
-    # told `p` as a conclusion that NAMES A DOER (`concluded:<kind>`, value a person -- the `Partial` deposit, value `True`, withholds the hand and says nothing to check), and `own`
-    # gains `p`'s own reading of who did each such deed (`concluded_cells`, over his UNTOLD claims), so `_pair` grades it as it grades a told cell: the same agree/disagree rule,
-    # no second arithmetic, no store. WHERE R-19-05 DEPARTS: it scores a holder "by WITNESS or by telling"; this scores the TOLD holder only (a witness of the bare utterance
-    # holds nothing of what was asserted). At `0` (the control) the filter is the cell filter above, exactly, and the flag is read only for a teller who told a conclusion.
-    told_concluded = [c for c in p.ledger if c.teller == teller and _is_conclusion(c)]
-    if told_concluded and fx.get("record_concluders"):
-        kinds = frozenset(c.predicate.partition(":")[2] for c in told_concluded)
-        told = told + told_concluded
-        own = own + concluded_cells([c for c in p.ledger if not c.chain], p.id, kinds)
     agree, dis = _pair(told, own, lambda c: (c.subject, c.predicate), None, tick, fx.claim_decay())
-    # ABSENT: H-191 intent reconciliation  (an `absent` hole row, read by harness/register.py; nothing reads this marker)
     if agree + dis == 0:
         return 1.0
     return 1.0 + gain * (agree - dis) / (agree + dis)
@@ -3896,12 +3726,119 @@ class Derivation:
     unattributed: bool
 
 
+def sightings_of(c: Claim, seen: tuple):
+    """THE SIGHTINGS A CLAIM LANDED WITH, in the order he holds them: for a TOLD `c` (`chain`) the sightings its telling carried on its own chain (`seen[4]`), else his own on the claim's
+    `(subject, when, lap)` (`seen[0]`); `()` where none. `seen` is `_seen_index` over the same ledger."""
+    return seen[4].get((c.subject, c.when, c.lap, c.chain), ()) if c.chain else seen[0].get((c.subject, c.when, c.lap), ())
+
+
 def names_a_doer(c: Claim, seen: tuple) -> bool:
     """DOES ANY CLAIM OF HIS NAME WHO DID `c`: its own `doer`, a `who` its value carries, a `who` on the sighting it landed with (his own, or the one its telling carried),
     or `deed_doer`'s pairing. `seen` is `_seen_index` over the same ledger."""
-    sighted = seen[4].get((c.subject, c.when, c.lap, c.chain), ()) if c.chain else seen[0].get((c.subject, c.when, c.lap), ())
+    sighted = sightings_of(c, seen)
     return (c.doer is not None or getattr(c.value, "who", None) is not None
             or any(getattr(s.value, "who", None) is not None for s in sighted) or deed_doer(c, seen) is not None)
+
+
+# ---------------------------------------------------------------------------------------------------
+# ACCOUNT (B34.03) -- what he has learned since a point, from his own ledger and nothing else. No act, no write. (Moved here from `decision/sheet.py` at
+# B36.08, which re-exports it: the journal below composes on it, and this module may not import `decision/`.)
+# ---------------------------------------------------------------------------------------------------
+
+@dataclass(frozen=True)
+class AccountRow:
+    """One claim he holds that landed at or after `since`, as he holds it. `own` is `claim.doer == holder`, the echo of his own deed (WITNESS stamps `doer` only
+    where the witness is the actor, so it leaks nothing a channel withholds). `prior` is the claim he holds on the same `(subject, predicate)` cell that landed
+    latest before this one (a later `(when, lap)` than any other, a later place in his ledger on a tie), `None` where he holds none -- a quantity is trackable only for
+    a person who holds claims about it. `unattributed` is a change he can see (`prior` differs in value, or the claim is an event-kind deposit, `person_q.is_deed`)
+    for which no claim of his names a doer: no `doer` on it, no `Seen.who` on the sighting it landed with (his own, or the one its telling carried), no `deed_doer`
+    answer. `claim.teller`, `claim.hops` and `claim.chain` say who told him, at how many removes."""
+    claim: Claim
+    own: bool
+    prior: Optional[Claim]
+    unattributed: bool
+
+
+def account(p: PersonInterior, since: tuple) -> tuple:
+    """THE PERSON'S OWN RECORD OF WHAT HE LEARNED SINCE `since` -- `(tick, lap)`, `world_q.landing_floor`'s own key: one `AccountRow` per claim of his ledger with
+    `(when, lap) >= since`, in the order he holds them. Reads `p.ledger` and nothing else; writes nothing. ANOTHER PERSON'S REASONS ARE SHOWN EXACTLY HERE: as the claims
+    he holds about that person's deeds, tellings and commitments, with their sources. A value no claim of his holds is in no row."""
+    ledger = tuple(p.ledger)
+    cells: dict = {}
+    for i, c in enumerate(ledger):
+        cells.setdefault((c.subject, c.predicate), []).append((c.when, c.lap, i, c))
+    seen = _seen_index(ledger)
+
+    def prior_of(c: Claim) -> Optional[Claim]:
+        earlier = [(w, l, j, o) for w, l, j, o in cells[(c.subject, c.predicate)] if (w, l) < (c.when, c.lap)]
+        return max(earlier, key=lambda t: t[:3])[3] if earlier else None
+
+    rows = []
+    for c in ledger:
+        if (c.when, c.lap) < tuple(since):
+            continue
+        prior = prior_of(c)
+        changed = (prior is not None and prior.value != c.value) or is_deed(c)
+        rows.append(AccountRow(c, c.doer == p.id, prior, changed and not names_a_doer(c, seen)))
+    return tuple(rows)
+
+
+# ---------------------------------------------------------------------------------------------------
+# THE JOURNAL (B36.08, NM-W5) -- a person's own account of the season, told only from what he holds. No act, no write.
+# ---------------------------------------------------------------------------------------------------
+
+#: How a claim came to be held (`rosters.yaml: claim_sources`), as a journal line says it: `saw`, `inferred` or `told`. The one owner of the reading;
+#: `harness/chronicle.py::focus_tags` tags by it too. A told claim is neither seen nor inferred and is named so.
+SOURCE_TAG = {"firsthand": "saw", "firsthand_via_knot": "saw", "inferred": "inferred", "told_by": "told"}
+assert set(SOURCE_TAG) == set(CLAIM_SOURCES), f"claim_sources is {sorted(CLAIM_SOURCES)}; a journal line has no tag for the difference"
+
+#: THE JOURNAL'S BOUND: the most recent `view_k` rows -- the same K claims a person's `View` holds to choose by (`Fixtures.view_k`, S18), read as the control
+#: here exactly as `_CONTROL_SCAR_HOLD` is; a reader that holds the fixtures passes its own as `k`. `account` itself is unbounded (a person's whole ledger).
+_CONTROL_VIEW_K = DEFAULT_FIXTURES.get("view_k")
+
+
+def _says(term, value) -> str:
+    """One `Seen` term as a journal segment, `" | <term>=<value>"`; `""` where the struct holds nothing for it (`None`; `marks=()` is shown and says so)."""
+    return "" if value is None else f" | {term}={value}"
+
+
+def journal(p: PersonInterior, since: tuple, k: int = _CONTROL_VIEW_K) -> tuple:
+    """`tuple[str, ...]`: A PERSON'S OWN ACCOUNT OF WHAT HE LEARNED SINCE `since` (`(tick, lap)`), the last `k` rows of `account(p, since)` in the order he holds them, one line
+    each, then one line of how he judged each other man he names. Reads `p.ledger` and `deeds_judged`'s own reading of `p` and nothing else: no `World`, no log, no act store,
+    no walk from `causes[]` to an `Act.actor` (`04` §C.11, the `explain` shape). Writes nothing.
+
+    A row line reads `<saw|inferred|told> | <claim id> | season <when>.<lap> | <subject> <predicate>` and then, only where the claim's own `seen` struct holds it:
+      * `who=` -- `Claim.doer` (his own act), else the one `who` of a sighting it landed with or `deed_doer`'s pairing; a deed no claim of his names a doer of reads
+        ` | unattributed` (`AccountRow.unattributed`), and a quantity that merely changed names nobody;
+      * `why=` -- the sighting's `why`, ONLY for his own act (`Claim.doer == p.id`): another man's reason is never told, so a man he cannot read appears by his acts
+        and no reason line (A-43);
+      * `stratum=`, `marks=` -- the sighting's, as the channel supplied them.
+    A line is told only for a claim he holds, so a death reaches the journal of a holder who learned of it (presence, trail or telling) and of no other (A-33).
+    The tag is read off `Claim.source` through `SOURCE_TAG` (the rule `harness/chronicle.py::focus_tags` tags by); this module does not import the harness.
+    The trailing lines are `judged by <p.id> (his own appraisal) | <who> | firsthand <x> told <y>`, `deeds_judged`'s two sums over the deeds he holds of that man, his OWN appraisal by his own
+    pursuits, printed where either is non-zero. A person is named by his id: a name is a `World` read."""
+    rows = account(p, since)[-k:] if k else ()
+    ledger = tuple(p.ledger)
+    seen = _seen_index(ledger)
+    out, doers = [], []
+    for r in rows:
+        c = r.claim
+        sighted = sightings_of(c, seen)
+        struct = c.value if c.predicate == SEEN_PREDICATE else next((s.value for s in sighted if getattr(s.value, "who", None) is not None), None) \
+            or next((s.value for s in sighted), None)
+        who = c.doer or getattr(c.value, "who", None) or getattr(struct, "who", None) or (deed_doer(c, seen) if is_deed(c) else None)
+        line = f"{SOURCE_TAG[c.source]} | {c.id} | season {c.when}.{c.lap} | {c.subject} {c.predicate}"
+        line += f" | who={who}" if who is not None else (" | unattributed" if r.unattributed else "")
+        line += _says("why", getattr(struct, "why", None)) if r.own else ""
+        line += _says("stratum", getattr(struct, "stratum", None)) + _says("marks", getattr(struct, "marks", None))
+        out.append(line)
+        if who is not None and who != p.id and who not in doers:
+            doers.append(who)
+    for who in doers:
+        judged, told = deeds_judged(p, who)
+        if judged or told:
+            out.append(f"judged by {p.id} (his own appraisal) | {who} | firsthand {judged:+.3g} told {told:+.3g}")
+    return tuple(out)
 
 
 def explain(p: PersonInterior, v: Value) -> Derivation:

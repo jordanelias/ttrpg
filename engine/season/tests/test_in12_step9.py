@@ -208,6 +208,7 @@ def _tend_acts(w, patient=PATIENT):
 
 def test_person_body_rises_under_a_computed_tend():
     w, d = _world()
+    w.fixtures = w.fixtures.sweep("tend_share", 1.0)      # R04.c2d B37p.04: the whole headroom is the control
     scale = w.fixtures.get("condition_scale")
     w.persons[PATIENT].body = scale * 2 // 5
     (act,) = _tend_acts(w)

@@ -80,8 +80,9 @@ from . import register as R
 
 #: The log, as a quantity. Not a `write_matrix.yaml` cell: every write that emits lands here.
 EVENT = "Event"
-#: The quantity DELIBERATE writes and every verb reads (`write_matrix.yaml`'s `(Act[], returned)`).
+#: The quantity DELIBERATE writes and every verb reads: the acts `choose` returns. Not a `write_matrix.yaml` cell either (the `(Act[], returned)` row is deleted).
 ACTS = "Act[].returned"
+OFF_MATRIX = (EVENT, ACTS)                           # quantities that are no matrix cell: the log and the act store
 SIGNS = ("+", "-", "?")
 _TENURE = (("Tenure.since", "?"), ("Tenure.until", "?"))
 
@@ -123,6 +124,9 @@ STEM_READS = {
     "dispute":      (("Person.claim_ledger", "?"),) + _TENURE,
     "rank":         (("Rung.exists", "?"),),
     "purview":      (("Office.exists", "?"),) + _TENURE,
+    # B23.04: `world_q.place_seizable_by` -- `purview`'s read, OR occupation: who stands at the place (contain, commit), its holds, and the log's march
+    # Events (`entry_reading`, `march_at_band`'s won field) through their causing acts
+    "purview_or_occupation": (("Office.exists", "?"), ("Rung.exists", "?"), (EVENT, "?")) + _TENURE,
     "scope":        (("Office.exists", "?"),) + _TENURE,   # B24a.04: `sits_over`, the bench's ground, over the matter's place
     "command":      (("Office.exists", "?"),) + _TENURE,   # B21.20: `world_q.commands`, over oaths, seat holds and place
     "bench":        (("Office.exists", "?"),) + _TENURE,
@@ -387,7 +391,7 @@ def build_processes() -> tuple:
     from ..data.verbs import NO_PRECONDITION, VERB_TABLE
 
     cells = {f"{k}.{f}": row for (k, f), row in MATRIX.items()}
-    known = set(cells) | {EVENT}
+    known = set(cells) | set(OFF_MATRIX)
     drift = []
     if set(STEM_READS) != set(REQUIRES_STEMS):
         drift.append(f"loops: STEM_READS {sorted(STEM_READS)} != REQUIRES_STEMS "
@@ -431,7 +435,7 @@ def build_processes() -> tuple:
             if q not in known:
                 drift.append(f"loops: {p.name} names {q!r}, not a write_matrix cell")
         for q, _ in p.writes:
-            if q == EVENT or not p.step or q not in known:
+            if q in OFF_MATRIX or not p.step or q not in known:
                 continue
             listed = {s.value for s in cells[q].steps}
             if _STEP_OF[p.step] not in listed:
@@ -508,7 +512,7 @@ def main(argv=None) -> int:
         print(f"  LOOP rows with no cycle key: {res['unmapped']}; keys naming no LOOP row: "
               f"{res['stale']}")
     us = res["unsigned"]
-    cells = sorted({q for c in us for q in c["key"]} - {EVENT, ACTS, "Person.claim_ledger"})
+    cells = sorted({q for c in us for q in c["key"]} - {*OFF_MATRIX, "Person.claim_ledger"})
     print(f"  UNSIGNED: {len(us)} cycles the grammar cannot sign (a verb's write has no polarity); "
           f"each could be an undeclared amplifier. State cells on them: {cells}")
     for c in (us if a.all_unsigned else ()):

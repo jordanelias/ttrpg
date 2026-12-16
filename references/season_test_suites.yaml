@@ -117,6 +117,11 @@ suites:
     - in12_give_rung
     - in12_interrogate
     - in12_seize
+    - b23_04_seize_place
+    - b23_land
+    - b23_08_09_18_won_fold
+    - b23_10_12_c4_05_leave
+    - h229_give_rung
     - in31_revocation_cost
     - in36_foreign
     - in53_vacancy_need
@@ -153,7 +158,6 @@ suites:
     - claim_fade_as_read
     - conclusion
     - cp_t05_03_tell_refused
-    - cr19_competence_gain
     - cr27_lie
     - cr28_propositions_heard
     - cr81_realm_acquaintances
@@ -258,6 +262,7 @@ suites:
     - in68_goal_seeding
     - in70_opinion_at_read
     - interactions_log
+    - journal
     - management_orders
     - manner_offsets
     - occasion

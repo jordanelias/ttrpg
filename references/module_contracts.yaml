@@ -135,6 +135,11 @@ composition_roles:
     entry: step_call
     needed_by: "engine/season/loop/matter.py — MATTER's travel pass (v12 B12b.11, `16_PESSIMIST_WR_A` edit 5; CP-T10-02, A-25) builds the typed input record (`queries/world_q.py::road_input` (B12b.09) -> `queries/inputs.py::RoadInput`: each traveller whose last leg crossed a border, with his pool, his declared obstacle and the key of his keyed draw `(world_seed, tick, pid, \"road:<leg index>\")`), calls this entry ONCE a season through `manifest.MODULE_ENTRIES` (`matter.py::_step_call`), and makes every write from the `RoadOutcome` (`(pid, degree)` per traveller: the body step, the spent traveller, the delay). The entry draws (`roll_net_continuous` on `seeded(draw_key)`) and writes nothing. Shipped OFF: with `Fixtures road_hazard` `off` nothing calls it (B12b.08 registers it; B12b.11 calls it). No role roster names this row, so the host declares the need (`matter.py::STEP_CALLS`) and `manifest/registrar.py::require_entries` refuses at driver construction its absence, or an `entry:` other than `step_call`."
 
+  bodies.spell:
+    target: "modules.bodies.spell:spell"
+    entry: step_call
+    needed_by: "engine/season/loop/matter.py — MATTER's bodies pass (R04.c2d, B37.04, `HAP_A` edit 4; A-25) builds the typed input record (`queries/world_q.py::spell_input` -> `queries/inputs.py::SpellInput`: each person the strike draw hit, with his pool, his obstacle (`mortal_terms`' spell branch) and the key of his keyed draw `(world_seed, tick, pid, \"spell\")`), calls this entry ONCE a season through `manifest.MODULE_ENTRIES` (`matter.py::_step_call`), and makes every write from the `SpellOutcome` (`(pid, degree)` per person: the body fall, the death). The entry draws (`roll_net_continuous` on `seeded(draw_key)`) and writes nothing. No role roster names this row, so the host declares the need (`matter.py::STEP_CALLS`) and `manifest/registrar.py::require_entries` refuses at driver construction its absence, or an `entry:` other than `step_call`."
+
   settlements.housing:
     target: "modules.settlements.housing:housing"
     entry: query

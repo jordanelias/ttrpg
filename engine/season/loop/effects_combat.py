@@ -23,13 +23,13 @@ from ..data.rosters import (
     DECLARED, DRAWN, ENDING_FELLED, ENDING_LEFT_FOR_DEAD, ENDING_PREVAILED, ENDING_SPARED, ENDING_UNDECIDED, ENDING_YIELDED, FELLED, FIELD_AFTERMATHS, FIELD_CASUALTY_MODELS, FIELD_WINNER_CASUALTY_ARMS, INVESTED, LOST, SUBTREE_OCCUPATION_KINDS, UNOPPOSED, UNTOUCHED, WON,
     WOUND_HARM_MODELS, BODY_MARK_MODELS, require_member,
 )
+from ..data.fixtures import ENTRY_DRAW_ON
 from ..data.matrix import matrix_row
 from ..data.requires import Observation
 from ..data.verbs import VERB_CAPABILITY, VERB_TABLE, VOCATION_SOURCED, VOCATIONS
 from ..gaps import Unspecified
 from ..queries.person_q import HAND_PREDICATE, grievance_fade, held_against, holds_dispute
-from ..queries import faction_q
-from ..queries.world_q import BODY_STEM, DETAIN_KIND, ancestry, faction_holding, field_defender, garrison_sites, governing_hold, home_of, restrained
+from ..queries.world_q import BODY_STEM, DETAIN_KIND, ancestry, army_commander, entry_ending, faction_holding, field_defender, garrison_sites, withdrawal_rung, holder_faction_of, home_of, passage_granted, restrained
 from ..seam.ladder import party_degree
 from ..seam.wrappers.pool import pool_pair, untrained
 from ..seam.wrappers.sigma import ADVANTAGE_SOURCES, WOUNDS
@@ -702,6 +702,7 @@ def _eff_march(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     legs under its `muster` basis (`state/gate.py::may_muster`). The winner's STANCE is
     never written (his BODY is, under CR-24's `engine` arm, above), and no `hold` moves (R-6, β: title moves by `seize`, `give`, `release` or
     death). `Lost` is unchanged: a routed army stays at its origin (R-7).
+    B23.09: the `Won` fold runs casualties, the arrival, then the beaten's withdrawal and the ration, and writes no title; the end-state rule is `seam/ladder.py::field_degree`'s.
 
     ⚠ `Won`/`Lost` NAME THE ATTACKER'S OWN OUTCOME (`seam/ladder.py::field_degree`), NOT WHICH
     SIDE THIS WRITE LANDS ON. `Won` means the DEFENDERS lost; `Lost` means the ATTACKER'S OWN
@@ -732,7 +733,7 @@ def _eff_march(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     ⚠ THE STANCE ROWS FOLLOW THE SEEDED-LOYALTY SHAPE (`harness/data/cast.py`'s own
     `stance_from_loyalty`): a FIXED valence of `-1.0` (both are negative sentiments; the sign is
     not swept) and a WEIGHT that is (`field_morale_weight`/`field_grudge_weight`, `H-148`,
-    swept `0`/`1`/`3`). The grudge targets the WINNING faction; the morale hit targets the
+    swept `0`/`1`/`3`). The grudge targets the winning army's commander (B23.18, H-342), else the WINNING faction; the morale hit targets the
     LOSER'S OWN faction -- both re-derived from `a.via` (the office the act was exercised
     through, `seat_of`'s own field) and `world_q.field_defender` on the target rung,
     exactly as `loop/sides.py::sides_of` derives them, because both are facts about the ACT and
@@ -745,10 +746,10 @@ def _eff_march(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     by, and the debit must land on the store that was read. Empty while `field_provisioning` is off.
 
     ⚠ B20.14 (SCN section G, `field_aftermath`; A-80, A-57/58/66's "a routed defender is re-homed"), `Won` ONLY AND `withdraw` SHIPPED: each routed defender who
-    is not removed is re-homed by `_relocate` (`_withdrawal` names where: the nearest rung his own faction holds above the field, else a rung one of the
+    is not removed is re-homed by `_relocate` (`world_q.withdrawal_rung` names where: the nearest rung his own faction holds above the field, else a rung one of the
     faction's seats sits at), and each winner who holds a negative row toward his own faction loses ONE (the newest: a field's morale row is written last). A
     defender is routed when his own part is, else when his side is (the `side` arm names no part), and a side that conceded took all its people off. Title never
-    moves here (R-6): the defenders' faction still holds the town, and the aggressor's own `seize` is what passes it. `off` is the field as it was. [ASSUMPTION;
+    moves here (R-6): the defenders' faction still holds the town, and the aggressor's own `seize` or `seize_place` is what passes it. `off` is the field as it was. [ASSUMPTION;
     medium; Jordan to correct; revert: `field_aftermath = off`. The row `loses one` names no order; the newest is read because it is the one the last field wrote.]
 
     ⚠ B19.60 (`26_MASS_BATTLE_rout_pursuit_and_giving_ground` section 4, "what the season writes"): a loser's body is cut by his part's `share` (its men after the
@@ -791,7 +792,7 @@ def _eff_march(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     # states that a routed army arrives, and `test_march.py`'s exit (i) Lost arm is re-pinned]: A
     # ROUTED ARMY STAYS AT ITS ORIGIN. And R-6, carried: a won field writes PRESENCE, never title --
     # β, occupation then `seize` (`_eff_seize`'s Rung half), not α (a won field transferring the
-    # hold) [ASSUMPTION; medium; Jordan to correct; revert: Jordan states α, and title moves here].
+    # hold): ruled, A-66 (presence, then the victor's choice), A-58, A-68, A-70.
     arrive = res.degree in (WON, UNOPPOSED)
     # ⚠ THE MOVERS ARE THE CLAIMANTS THE GATE'S `muster` BASIS WILL ADMIT (`state/gate.py::may_muster`
     # and `refuse_unauthored`'s `rehomed`), asked HERE so an act the precondition admitted is never
@@ -800,6 +801,16 @@ def _eff_march(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     # the seat may not muster, or one with no home to re-home from, is reachable only through a
     # hand-built `Resolution`; he stays where he is. The actor's own legs are `T-m`'s.
     movers = (_not_yet_under(w, attackers, target, a.actor, a.via) if arrive else [])
+    # B23.05 (U5d-LAND edit 4; A-68, A-70): AN UNOPPOSED ENTRY ONTO LAND ANOTHER FACTION HOLDS takes D6's one draw (`world_q.entry_ending`, keyed on the act) and
+    # its Events carry the reading (`Change.ending`): `aggression` occupies, `trespass` does not (`world_q.occupies`). The army arrives either way; title never
+    # moves here. `entry_draw: off` (the control) draws nothing and every such entry is aggression, as before. An entry the holder's leave covers
+    # (`world_q.passage_granted`) is no entry onto another's land against his will: no draw is taken and no reading is carried.
+    entry = ()
+    if res.degree == UNOPPOSED and movers and w.fixtures.get("entry_draw") == ENTRY_DRAW_ON:
+        holder_fac, entrant_fac = holder_faction_of(w, target), seat_faction(w, a.via)
+        if (holder_fac is not None and entrant_fac is not None and holder_fac != entrant_fac
+                and not passage_granted(w, entrant_fac, holder_fac, target)):
+            entry = entry_ending(w, a.id, a.actor, target, entrant_fac, holder_fac)
     attacker_lost = res.degree == LOST
     drawn_field = res.degree == DRAWN
     losers = [] if res.degree in (UNOPPOSED, DRAWN) else (attackers if attacker_lost else defenders)
@@ -881,9 +892,10 @@ def _eff_march(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
             # ⚠ THE GATE'S `muster` BASIS ADMITS A RE-HOME ONLY OF A PERSON THE ACT'S SEAT MAY MUSTER (`may_muster`: committed to the seat's faction, or sworn to it), as
             # `_not_yet_under` asks of the marchers; a beaten defender is the OTHER faction's, so the gate refuses the whole march (`march.refused`, casualties and all) the
             # moment his `contain` is rewritten under this act. He is asked of here for `_eff_seize`'s reason (an act the precondition admitted is not killed at the gate), which
-            # leaves the retreat reaching only a defender the seat may muster: SEE THE RECEIPT, the defenders of the shipped realm are not.
+            # leaves the retreat reaching only a defender the seat may muster. S-R04.c4.05: EVERY OTHER BEATEN DEFENDER WITHDRAWS BY HIS OWN `move` (`T-m`), formed on
+            # `world_q.withdrawals` (the same `withdrawal_rung`) in the season's later laps -- the rival's flight is his own act, not the winner's march.
             if (side.conceded or (part.routed if part is not None else side.routed)) and may_muster(w, a.actor, a.via, pid):
-                dest = _withdrawal(w, target, pid, homes.get(pid))
+                dest = withdrawal_rung(w, target, pid, homes.get(pid))
                 if dest is not None:
                     retreat[pid] = dest
         victors = fielded[0] if fielded[0] is not None else attackers
@@ -894,8 +906,9 @@ def _eff_march(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     if not touched and not movers and not debits and not win_share and not retreat and not eased:
         return NO_CHANGE
     attacker_faction = seat_faction(w, a.via)
-    defender_faction = field_defender(w, a.via, target)       # B22.29: the one owner of who defends, as `sides_of` read it (a relief is no holder)
+    defender_faction = field_defender(w, a.via, target)          # B23.10: `sides_of`'s one owner of the defence, so the title tail names the defender it mustered
     winner_faction = defender_faction if attacker_lost else attacker_faction
+    winning_side = defenders if attacker_lost else attackers
     loser_faction = attacker_faction if attacker_lost else defender_faction
     if model == "none" and winner_faction is None and loser_faction is None:
         touched = []
@@ -903,6 +916,10 @@ def _eff_march(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
             return NO_CHANGE
     morale_w = w.fixtures.get("field_morale_weight")
     grudge_w = w.fixtures.get("field_grudge_weight")
+    # B23.18 (H-342, CF-E8-6; A-2, A-59): THE LOSER'S GRUDGE NAMES THE VICTOR -- the person who holds the winning army's command (`world_q.army_commander`,
+    # the army Record's holder, when he stood on the winning side), and the winning faction only when the winning side fought under no such army. The morale
+    # row toward the loser's own faction is unchanged. [ASSUMPTION; medium; Jordan to correct; revert: `grudge_at = winner_faction`.]
+    grudge_at = army_commander(w, winner_faction, winning_side)[1] or winner_faction
     # The fold emits the kinds its subjects EARN (`loop/resolve.py`: an empty `earned` set means
     # *every* declared kind, a non-empty one means *only* those). So the kinds are earned as a whole:
     # with an army that moves, the band publishes both its kind and the arrival; with nobody moving
@@ -951,8 +968,8 @@ def _eff_march(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
                 p.body = max(1, int(p.body) * min(scale, max(0, share_of(loser_side, pid))) // scale)
             # `none`: the control arm -- body is not written at all.
             rows = list(p.stance or [])
-            if winner_faction:
-                rows.append((winner_faction, -1.0, grudge_w))
+            if grudge_at:
+                rows.append((grudge_at, -1.0, grudge_w))
             if loser_faction:
                 rows.append((loser_faction, -1.0, morale_w))
             p.stance = rows
@@ -999,24 +1016,8 @@ def _eff_march(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
                                       for pid in movers)
                               + tuple(Subject.entity("rungs", rid, earns=loser_earns, fields=("stores",))
                                       for rid in dict.fromkeys(rid for rid, _ in debits)),
-                              phase_summary_observed(target, None if outcome is None else outcome.report) + orders_observed(target, outcome) + draws_observed(target, outcome)), perform)
-
-
-def _withdrawal(w: "World", target: str, pid: str, home: "str | None") -> "str | None":
-    """B20.14 (SCN section G): WHERE A ROUTED DEFENDER GOES, or `None` where he stays. The rung is the nearest one his own faction holds ABOVE the field
-    on his own chain (`governing_hold`, read from each rung above `target` in `ancestry(home)`, the first whose hold is his faction's): not one at or
-    under `target`, which would leave him on the field. Failing that, a rung one of his faction's seats sits at (`faction_q.resolve(...).seats`, the first by
-    id whose rung is not under `target`). A person committed to no faction, or one with no home, has neither and stays. Reads `World`, writes nothing."""
-    fac = faction_holding(w, pid)
-    chain = ancestry(w, home) if home is not None else ()
-    if fac is None or target not in chain:
-        return None
-    for rung in chain[chain.index(target) + 1:]:
-        t = governing_hold(w, rung)
-        if t is not None and t.object in w.rungs and faction_holding(w, t.subject) == fac:
-            return t.object
-    return next((o.rung for o in (w.offices[i] for i in faction_q.resolve(w, fac).seats)
-                 if o.rung is not None and o.rung in w.rungs and target not in ancestry(w, o.rung)), None)
+                              phase_summary_observed(target, None if outcome is None else outcome.report) + orders_observed(target, outcome) + draws_observed(target, outcome)), perform,
+                  ending=entry)
 
 
 def _siege(w: "World", target: str) -> Change:
@@ -1105,9 +1106,10 @@ def _eff_tend(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
 
     THE MAGNITUDE IS `restore`'s FORMULA READ ON A BODY (`loop/effects_economy.py::_rise`): the headroom
     to the ceiling -- the person's own `Person.body_ceiling` (v11 CP-T03-07), built at `condition_scale` and lowered
-    only by a fight's lasting mark (`_marks`) -- taken whole at a full band, because the `share` term is the commons of a fabric and a body has none, and
+    only by a fight's lasting mark (`_marks`) -- of which `Fixtures.tend_share` lands (R04.c2d B37p.04: 0.5 ships, a share, so a wound mends in more than one tend;
+    1.0 is the whole headroom), taken whole at a full band, because the `share` term is the commons of a fabric and a body has none, and
     `f(degree)` is `rosters.yaml: task_fraction`'s share of it (B07.02, `H-164`; the identity with no band, share 1; a share whose floored headroom is
-    nothing writes the body to itself, which the gate reads as no change -> `tend.refused`). So one tender restores a person whole in one act, as
+    nothing writes the body to itself, which the gate reads as no change -> `tend.refused`). So one tender restores a person whole in one act at `tend_share` 1.0 (the control; 0.5 ships, R04.c2d B37p.04), as
     one hand raises a fabric to its ceiling [ASSUMPTION; medium; Jordan to correct; revert: a swept
     fixture fraction of the headroom -- #453's *'fast partial and slow full form'*, C-48].
 
@@ -1120,14 +1122,16 @@ def _eff_tend(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     `v` the MENDED body written (`whole`, a marked man's ceiling), never `p.body` read here (the pre-tend body). It rides the
     `body.tended` Event, which WITNESS deposits to the tender, so his claim of the wound is superseded by a claim of the mended
     body (`world_q.wounded_with`: newest claim wins) and the healed man stops drawing `tend`. A refused tend (no person; a body already
-    whole, `NoOpReceipt`) writes nothing and so deposits nothing. MATTER's recovery writes none yet (CP-T10-04)."""
+    whole, `NoOpReceipt`) writes nothing and so deposits nothing. MATTER's recovery writes it too (B37p.05, `loop/matter.py`)."""
     who = _operand(a, "subject")
     p = w.persons.get(who)
     if p is None:
         return NO_CHANGE
     # v11 CP-T03-07: HEALS TOWARD THE PERSON'S OWN CEILING, never `condition_scale`: a marked man is restored to his mark.
     # B07.02 (18-A edit 5, D-05): the band lets a share of the headroom land (`_scaled`; share 1, or no band, is the whole).
-    whole = p.body + _scaled(max(p.body, p.body_ceiling) - p.body, res, ceil=True)     # B12c premise check: a Partial on a unit of headroom moves it, not 'refused'
+    # R04.c2d B37p.04 (CP-T10-04 items 3, 4): `tend` HEALS `tend_share` OF THE HEADROOM to the ceiling (floored), then the band's share of that; `tend_share` 1.0 is the whole headroom as before.
+    headroom = int((max(p.body, p.body_ceiling) - p.body) * w.fixtures.get("tend_share"))
+    whole = p.body + _scaled(headroom, res, ceil=True)     # B12c premise check: a Partial on a unit of headroom moves it at `tend_share` 1.0; at the shipped 0.5 a unit floors to 0 and is 'refused' (the named mend closes it)
 
     def perform() -> None:
         p.body = whole
