@@ -5833,6 +5833,17 @@ tables:
         surveil:         null   # struck by R-C4.1: covert watching is worldly craft, a cost and not a creed
       solmund_orthodoxy:
         thread_read:    -1      # derived, sign only: witnessed threadwork violates orthodoxy -- the Church's theology is "an anti-threadwork formation" (canon/philosophy/08_history.md §8.8, §8.10)
+        # PROVISIONAL-CONTENT H-1686 [ASSUMPTION; medium; Jordan to correct; revert: delete the two lines below and the `altonian_civics:` column]:
+        # a plot against a seated holder and a spoken falsehood violate the orthodox creed. Basis: the Church's game-start strategy is order by
+        # accommodation, "hospitals, charities, dispute resolution" (canon/03_canonical_timeline.md:68), which a plot repudiates; the lie is the
+        # false-witness shape the shared column already condemns in `forge` (this table, `sacred: forge`). Sign only, as R-C4.2 requires.
+        conspire:       -1
+        lie:            -1
+      # PROVISIONAL-CONTENT H-1686 [ASSUMPTION; medium; Jordan to correct; revert: delete this column]: the Altonian imperial order is "the
+      # political structure one wants" (references/descriptor_registry.yaml affiliation_roster, ED-IN-0293), so a plot against a seated holder
+      # violates it. Sign only.
+      altonian_civics:
+        conspire:       -1
       inner_tradition:
         thread_read:     1      # derived, sign only: the inner tradition IS practised technique (canon/philosophy/05_confrontation_and_sensitivity.md §5.7)
       thread_truth:
@@ -6721,12 +6732,16 @@ tables:
         "deed:commitment.ended": 0.8
         seize:          null    # reasoned (IN-12 step 6): the warrant is what licenses it, so it is neither a disagreeable act taken for an end nor one refused -- considered, no lean
         seize_place:    null    # B23.04: as `seize`'s cell, same reason
-        forge:           0.8    # carried: the purest means-to-ends act on the table
-        lie:             0.5    # CR-27 [ASSUMPTION; medium; Jordan to correct; revert: delete this cell and its six `null` twins, and `lie` joins `uncelled:`]: reasoned -- a falsehood told for an end is `forge`'s means-to-ends reading in the mouth, smaller (0.5 against 0.8) because it leaves no document behind. `tell` is `uncelled:` and `lie` alone is celled, so where this axis weighs positive `lie` outscores an otherwise identical `tell`
+        # PROVISIONAL-CONTENT H-1687 [ASSUMPTION; medium; Jordan to correct; revert: forge 0.8, lie 0.5, evade / defy 0.7, construe 0.7 (the four
+        # values before this edit)]: the four refusable cells (`pursuit_axes.refusable`) halved, each, so they sit INSIDE the cast's refusal shares (`decision/options.py::refusal_tolerance`: -0.56 to +0.69 at seeds 0, 1, 2) instead of
+        # past every one (H-1422: 46 of 46 refused at 0.8 / 0.7). Order kept: forge > construe = evade / defy > lie. Basis: ED-IN-0261 ("the weighting
+        # is a threshold for certain actions" -- a threshold no one can clear tells no person apart); precedent B45.01's cells on this axis (0.3 to 0.6).
+        forge:           0.4    # carried (was 0.8): the purest means-to-ends act on the table
+        lie:             0.25   # (was 0.5) CR-27 [ASSUMPTION; medium; Jordan to correct; revert: delete this cell and its six `null` twins, and `lie` joins `uncelled:`]: reasoned -- a falsehood told for an end is `forge`'s means-to-ends reading in the mouth, smaller (0.5 against 0.8) because it leaves no document behind. `tell` is `uncelled:` and `lie` alone is celled, so where this axis weighs positive `lie` outscores an otherwise identical `tell`
         commit:         -0.8    # carried: binds regardless of what later calculation would recommend
         utter:          -0.7    # carried: the uttered word binds the utterer whatever advantage later counsels
-        evade / defy:    0.7    # carried: putting your own calculus over a demand
-        construe:        0.7    # carried: calculated to serve the construer's aim
+        evade / defy:    0.35   # carried (was 0.7; PROVISIONAL-CONTENT H-1687, above): putting your own calculus over a demand
+        construe:        0.35   # carried (was 0.7; PROVISIONAL-CONTENT H-1687, above): calculated to serve the construer's aim
         exchange:        0.6    # carried: ledger-logic, no oath behind either side
         transfer:        0.6    # carried: bald calculation, stripped of any binding or vow
         comply:          0.5    # carried: the safe route is obeying -- the lower-risk, calculated path
