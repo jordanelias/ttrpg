@@ -760,6 +760,17 @@ DEFAULT_FIXTURES = Fixtures(
     age_step=0.0,                      # v9 IN-34, swept 0 (control, SHIPPED) / test arms only
     illness_rate=0.0,                  # v9 IN-34, swept 0 (control, SHIPPED) / test arms only
     age_at_build=0,                    # v9 IN-34, a declared default (seasons old at tick 0)
+    # R04.c2d B37.01 (`HAP_A` edit 5): THE SPELL OF ILLNESS' FIXTURES. Durations are in seasons (the year is `rosters.yaml: seasons_of_year`). All four are inert while both rates above are 0, so each lands at
+    # its "proposed when on" value; B37.10 re-sets them from its two-season calibration.
+    # [ASSUMPTION; medium; Jordan to correct; revert: the value in the row's `default:`]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-1241 -- `site: Fixtures age_onset`, graded `assumption`; the source names 45 years and no rule]
+    age_onset=180,                     # `H-1241`, swept 160 / 180 / 200: the age (seasons) below which age adds nothing to a spell's chance or its obstacle
+    # [JUSTIFIED: engine/season/hole_register.yaml H-1242 -- `site: Fixtures spell_age_every`, graded `assumption`; the source names 15 years a step and no rule]
+    spell_age_every=60,                # `H-1242`, swept 40 / 60 / 80: one step of obstacle per this many seasons past `age_onset`
+    # [JUSTIFIED: engine/season/hole_register.yaml H-1243 -- `site: Fixtures spell_step`, graded `assumption`; the source names one band of `band_floors["body"]` and no rule]
+    spell_step=200,                    # `H-1243`, swept 100 / 200 / 300: how far a spell lowers a body, per degree of the draw
+    # [JUSTIFIED: engine/season/hole_register.yaml H-1244 -- `site: Fixtures spell_want_factor`, graded `assumption`; the source says sickness follows dearth and gives no factor]
+    spell_want_factor={},              # `H-1244`, swept {} (control: 1 at every band) / {"starving": 2} / {"starving": 3, "lean": 2}: the multiplier on `illness_rate` by `world_q.hunger`'s band of his home settlement
     # v9 IN-35 FORCE-HAZARD (#457 `:123-143`): THE LATTICE COUPLING WEIGHT -- the share, on
     # `condition_scale`, of a Site's gap down to a BROKEN Site (condition 0) in its own or a bordering territory (B12a.63: it pulls toward a broken neighbour only) that
     # it loses PER SEASON (SEAM-CLOCK, #457 `:174`: one unit, the season), added to its kind's wear in
@@ -892,7 +903,7 @@ DEFAULT_FIXTURES = Fixtures(
     # time, one whole obstacle step less lethal a term down the terms' intent (`yield`, then `blood`), on the one sampler and pool the mark roll takes.
     # [ASSUMPTION; medium; Jordan to correct (D-19, in the PR body); revert: 99.0 a cause, the control]
     # [JUSTIFIED: engine/season/hole_register.yaml H-574 -- `site: Fixtures mortal_wound_ob`, graded `assumption`; no document gives how hard a felled body is to kill, so it is injected and swept]
-    mortal_wound_ob={_c: _v for _c, _v in (("death", 3.0), ("yield", 2.0), ("blood", 1.0)) if _c in MORTAL_CAUSES},   # `H-574`, swept 99.0 (control) / 0..4 a cause; death 3 / yield 2 / blood 1 SHIPPED (B15.07)
+    mortal_wound_ob={_c: _v for _c, _v in (("death", 3.0), ("yield", 2.0), ("blood", 1.0), ("spell", 0.0)) if _c in MORTAL_CAUSES},   # `H-574`, swept 99.0 (control) / 0..4 a cause; death 3 / yield 2 / blood 1 SHIPPED (B15.07)
     # `H-184` (split out of `H-98`). WHERE THE `Wounded` BAND STARTS: the threshold `wounds` must be
     # strictly above for a standing subject to read `Wounded` rather than `Untouched`. The edge is
     # `rosters.yaml: combat_band_edges` and `None` MEANS ITS VALUE (`0`, any wound), so the number is
