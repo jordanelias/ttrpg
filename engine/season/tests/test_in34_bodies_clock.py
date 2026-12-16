@@ -91,6 +91,14 @@ def _age_to_certain(w, pid, arm):
         w.fixtures = fixtures
 
 
+def _lethal(w, pids=None):
+    """R04.c2d B37.04: A STRIKE KILLS ONLY ON A FAILING ROLL OF A BODY UNDER THE TOP FLOOR, so a test that wants a death pins the spell's roll to Failure
+    (`mortal_wound_ob["spell"]` 99, a test arm) and puts the bodies it wants killed below the top floor (100)."""
+    w.fixtures = w.fixtures.sweep("mortal_wound_ob", {**w.fixtures.get("mortal_wound_ob"), "spell": 99.0})
+    for pid in (_individuals(w) if pids is None else pids):
+        w.persons[pid].body = 100
+
+
 def _realm_with_an_old_holder(arm, **build):
     """`build_realm(0, **build)` with its first seat-holder who has company (found by the realm, not named) aged
     to certain death at `age_step = arm`; the world's `age_step` is left at the shipped control."""
@@ -183,6 +191,7 @@ def test_in34_a_seat_holders_death_by_age_deposits_claims_naming_him_where_he_st
                     and (only is None or c.predicate == only)] for p in who if p in w.persons}
 
     w, holder, office, place, home = _realm_with_an_old_holder(arm)
+    _lethal(w, [holder])
     # v11 CR-81: the realm starts with acquaintances, so a co-member away from his place holds a BUILD-TIME `exists:Person`
     # claim naming him (`populated.seed_acquaintances`). That claim is no news of the death; the reach asserted below is
     # what the SEASON deposited, so the claims held at build are set aside (`acquaintances=False` reads 0 of them).
@@ -199,14 +208,18 @@ def test_in34_a_seat_holders_death_by_age_deposits_claims_naming_him_where_he_st
 
     died = [e for e in w.log if e.kind == "person.died" and any(c.subject == holder for c in e.changes)]
     assert len(died) == 1, f"{len(died)} `person.died` events name the holder"
-    assert died[0].causes == [ROOT] and causing_act(w, died[0]) is None
+    (fall,) = [e for e in w.log if e.id in died[0].causes]
+    assert fall.kind == "body.changed" and fall.causes == [ROOT] and causing_act(w, died[0]) is None, (
+        "the death cites the body write that carries the spell's terms, rooted at the seed")
+    assert {o.predicate for o in fall.observed} == {"spell:season", "spell:want", "spell:age"}
     assert holder not in w.persons
     on_here = {p: cs for p, cs in named(w, holder, here, "person.died").items() if cs}
     assert len(on_here) >= 1, (
         f"no one at {place} holds a `person.died` claim naming the dead holder: the death reached "
         "nobody (H-206 not holding)")
+    # R04.c2d B37.04: the DEATH's reach is what is asserted; the spell's own `body.changed` is news that travels (a `told_by` claim reached a cohort elsewhere).
     # `c.doer != p` (B11 lane A): an away man who tried an act on the dead holder reads `exists:Person` 0 off his OWN refusal, which is no news of the death reaching him; dropping the filter reds arm 0.25 (re-run at the B01 close).
-    on_away = {p: [c for c in cs if c.id not in at_build and c.doer != p] for p, cs in named(w, holder, away).items()}
+    on_away = {p: [c for c in cs if c.id not in at_build and c.doer != p] for p, cs in named(w, holder, away, "person.died").items()}
     on_away = {p: cs for p, cs in on_away.items() if cs}
     assert not on_away, f"{len(on_away)} persons out of reach hold a claim naming him: {sorted(on_away)}"
     assert world_q.event_place(w, died[0]) == place, "the death is not placed where he stood"
@@ -254,6 +267,7 @@ def test_in34_a_seat_holder_old_enough_dies_at_matter_and_his_seat_falls_vacant(
                and t.subject == holder and t.object == office]
     assert world_q.body_hazard(w, holder) == 0.0
     _age_to_certain(w, holder, arm)
+    _lethal(w, [holder])
     others = set(w.persons) - {holder}
 
     evs = _matter(w)
@@ -277,27 +291,28 @@ def test_in34_born_has_a_reader_the_older_person_dies_and_the_younger_lives():
     w.fixtures = w.fixtures.sweep("age_step", arm).sweep("age_onset", 0)
     w.persons[old].born = w.tick - 10
     w.persons[new].born = w.tick
+    _lethal(w, [old])
     assert world_q.body_hazard(w, old) == 1.0 and world_q.body_hazard(w, new) == 0.0
     assert _died(_matter(w)) == [old]
     assert new in w.persons
 
 
 def test_in34_a_second_person_died_at_matter_cites_the_first_it_chains_to():
-    """`person.died` is chained to ITS OWN PRIOR EMISSION (`last_emission_of`): an id that died, was
-    individuated again (`census._individuate`) and died again cites its first death, not ROOT. The
-    first death has no antecedent and cites ROOT."""
+    """`_die` chains `person.died` to ITS OWN PRIOR EMISSION (`last_emission_of`) where its caller names no cause: an id that died, was
+    individuated again (`census._individuate`) and died again cites its first death, not ROOT. The first death has no antecedent and cites ROOT."""
+    from ..loop.matter import _die
     w = build_realm(0)
-    w.fixtures = w.fixtures.sweep("illness_rate", 1.0)
     pid = _individuals(w)[0]
-    first = [e for e in _matter(w) if e.kind == "person.died"
-             and any(c.subject == pid for c in e.changes)]
+    w.step = Step.MATTER
+    _die(w, mint_token(w, WriteClass.MATTER), pid)
+    first = [e for e in w.log if e.kind == "person.died" and any(c.subject == pid for c in e.changes)]
     assert len(first) == 1 and first[0].causes == [ROOT]
     at = sorted(r for r, x in w.rungs.items() if x.kind == "settlement")[0]
     w.tick += 1
     census._individuate(w, pid, at)
     assert pid in w.persons
-    second = [e for e in _matter(w) if e.kind == "person.died"
-              and any(c.subject == pid for c in e.changes)]
+    _die(w, mint_token(w, WriteClass.MATTER), pid)
+    second = [e for e in w.log if e.kind == "person.died" and any(c.subject == pid for c in e.changes)][1:]
     assert len(second) == 1
     assert second[0].causes == [first[0].id], (
         f"the second death cites {second[0].causes}, not its own prior emission {first[0].id}")
@@ -310,6 +325,7 @@ def test_in34_at_certain_illness_every_individual_dies_no_cohort_does_and_it_is_
     def run(rate):
         w = build_realm(0)
         w.fixtures = w.fixtures.sweep("illness_rate", rate)
+        _lethal(w)
         people = _individuals(w)
         return people, _died(_matter(w)), w
 
@@ -333,6 +349,7 @@ def test_in34_one_persons_missing_draw_moves_nobody_elses_the_draws_are_keyed_no
     def run(skip):
         w = build_realm(0)
         w.fixtures = w.fixtures.sweep("age_step", 0.05).sweep("age_onset", 0)
+        _lethal(w)
         for pid in _individuals(w):
             w.persons[pid].born = w.tick - 10
         if skip is not None:
@@ -539,3 +556,45 @@ def test_mortal_terms_spell_obstacle_steps_with_age_past_onset():
         w.persons[pid].born = w.tick - age
         assert world_q.mortal_terms(w, pid, "spell", 3)[1] == base + steps, (age, steps)
     assert world_q.mortal_terms(w, pid, "death", 3)[1] == fx.get("mortal_wound_ob")["death"], "a wound's obstacle took an age step"
+
+
+# R04.c2d B37.04 (`HAP_A` edit 4): the spell is a graded roll, not a death. Two MATTER barriers on the built realm, every individual struck each season (`illness_rate` 1.0, a test arm).
+def _spell_run(seed, body=None):
+    """`[(body of each individual at the barrier's start, body of each survivor at its end, the dead), ...]` over two MATTER barriers."""
+    w = build_realm(seed)
+    w.fixtures = w.fixtures.sweep("illness_rate", 1.0)
+    for pid in _individuals(w) if body is not None else ():
+        w.persons[pid].body = body
+    people, out = _individuals(w), []
+    for _ in range(2):
+        start = {pid: w.persons[pid].body for pid in people if pid in w.persons}
+        dead = _died(_matter(w))
+        out.append((start, {pid: w.persons[pid].body for pid in start if pid in w.persons}, dead))
+        w.tick += 1
+    return w.fixtures, out
+
+
+def test_on_arm_a_hale_person_never_dies_in_a_season_and_all_four_bands_occur():
+    checked, bands = 0, {"shrugged": 0, "ailed": 0, "grave": 0, "low": 0}
+    for seed in range(8):
+        fx, out = _spell_run(seed)
+        top, step = max(fx.get("band_floors")["body"].values()), fx.get("spell_step")
+        low = min(fx.get("band_floors")["body"].values()) - 1
+        for start, end, dead in out:
+            assert all(start[pid] < top for pid in dead), f"seed {seed}: a person at or above the top floor died"
+            for pid, was in start.items():
+                checked += 1
+                if pid in dead:
+                    continue
+                drop = was - end[pid]
+                band = ("shrugged" if drop == 0 else "ailed" if drop == step else "grave" if drop == 2 * step
+                        else "low" if end[pid] == low else "other")
+                bands[band] = bands.get(band, 0) + 1
+    assert checked >= 40 * 8, "the loop asserted nothing"
+    assert all(bands[b] > 0 for b in ("shrugged", "ailed", "grave", "low")), f"a band never occurred: {bands}"
+    assert not bands.get("other"), f"a fall that is none of the four bands: {bands}"
+
+
+def test_planted_below_the_top_floor_a_failing_spell_kills():
+    deaths = sum(len(dead) for seed in range(8) for _s, _e, dead in _spell_run(seed, body=700)[1][:1])
+    assert deaths > 0, "no person under the top floor died at one barrier of certain strikes, over eight seeds: the second step cannot be seen"

@@ -3,6 +3,13 @@
   "schema_version": 3,
   "source": "references/module_contracts.yaml#composition_roles",
   "roles": {
+    "bodies.spell": {
+      "target": "modules.bodies.spell:spell",
+      "kind": "callable",
+      "entry": "step_call",
+      "verb": null,
+      "needed_by": "engine/season/loop/matter.py \u2014 MATTER's bodies pass (R04.c2d, B37.04, `HAP_A` edit 4; A-25) builds the typed input record (`queries/world_q.py::spell_input` -> `queries/inputs.py::SpellInput`: each person the strike draw hit, with his pool, his obstacle (`mortal_terms`' spell branch) and the key of his keyed draw `(world_seed, tick, pid, \"spell\")`), calls this entry ONCE a season through `manifest.MODULE_ENTRIES` (`matter.py::_step_call`), and makes every write from the `SpellOutcome` (`(pid, degree)` per person: the body fall, the death). The entry draws (`roll_net_continuous` on `seeded(draw_key)`) and writes nothing. No role roster names this row, so the host declares the need (`matter.py::STEP_CALLS`) and `manifest/registrar.py::require_entries` refuses at driver construction its absence, or an `entry:` other than `step_call`."
+    },
     "combat.duel_terms": {
       "target": "modules.combat.wrapper:DUEL_TERMS",
       "kind": "value",
@@ -187,6 +194,7 @@
     }
   },
   "module_files": [
+    "modules/bodies/spell.py",
     "modules/combat/core.py",
     "modules/combat/fight.py",
     "modules/combat/wrapper.py",

@@ -138,7 +138,7 @@ from ..trace_log import TRACE
 # v9 IN-07 E1: the `settlements` module's records (the one host leaf a module imports) and the
 # role-string resolver its entries are reached through. Neither pulls in module code at import.
 from .inputs import (Beat, Cond, DrawRecord, DrawRow, Eater, FabricInput, FortInput, HousingInput, LarderInput, Point,
-                     ProduceInput, RoadInput, Sitting, SubsistInput, Under, is_adjourned, is_dismissed, is_excluded, is_failed, is_filed, is_first, is_voided, written)
+                     ProduceInput, RoadInput, Sitting, SpellInput, SubsistInput, Under, is_adjourned, is_dismissed, is_excluded, is_failed, is_filed, is_first, is_voided, written)
 from ..data.fixtures import LABOUR_OFF, SITE_YIELD, check_season_weather
 from engine.substrate import combat_kit as _combat_kit, composition
 
@@ -1981,6 +1981,23 @@ def body_hazard(w: World, pid: str) -> float:
             want_term = want.get(hunger(w, settlement)[0], 1)
     age = max(0, age_of(w, pid) - w.fixtures.get("age_onset"))
     return min(1.0, illness * season_term(w, "illness") * want_term + age_step * age)
+
+
+def spell_input(w: World, pids, endurance_of) -> SpellInput:
+    """R04.c2d B37.04: WHO A SPELL STRUCK AND THEIR ODDS -- one `(pid, pool, obstacle, draw_key)` per person of `pids`, in the order given. `(pool, obstacle)` are
+    `mortal_terms(w, pid, "spell", endurance_of(person))`'s (the caller's `party_end`, handed in because this module may not import `seam`); the key is the
+    keyed draw `(world_seed, tick, pid, "spell")` through the one owner (A-30). A read, storing nothing."""
+    keyed = draw_factory(w.world_seed, lambda: w.tick)
+    return SpellInput(tuple((pid, *mortal_terms(w, pid, "spell", endurance_of(w.persons[pid])), keyed(pid, "spell").key) for pid in pids))
+
+
+def spell_terms(w: World, pid: str) -> tuple:
+    """R04.c2d B37.04: WHAT A SPELL READ OF `pid`, as `Observation`s for the `body.changed` it writes -- `spell:season` the season of the year, `spell:want` the
+    `hunger` band of his home settlement (`none` where he has none), `spell:age` his seasons past `age_onset` -- so the cause is on the record, not in a comment."""
+    settlement = home_settlement(w, pid)
+    return (Observation(pid, "spell:season", SEASONS_OF_YEAR[season_of_year(w)]),
+            Observation(pid, "spell:want", hunger(w, settlement)[0] if settlement is not None else "none"),
+            Observation(pid, "spell:age", max(0, age_of(w, pid) - w.fixtures.get("age_onset"))))
 
 
 def quiet_since(w: World, pid: str, kinds: tuple) -> int:

@@ -30,6 +30,7 @@ from ..decision.budget import bands_below
 from ..gaps import Unspecified
 from ..queries import world_q
 from ..queries.person_q import LedgerReader
+from ..seam.wrappers.combat import party_end
 from ..seam.wrappers.pool import faculty
 from ..state.carriers import Event, is_clock_stage
 from ..state.gate import PERSON_DIED, Change, Token, death_subjects
@@ -48,7 +49,9 @@ PRODUCE = "settlements.produce"
 #: v12 B12b.08 (`16_PESSIMIST_WR_A` edit 3): the road's draw, `settlements.exposure`, a `step_call` MATTER's travel pass calls from B12b.11 (behind `road_hazard`).
 #: Declared here from B12b.08 so `require_entries` refuses its missing row at construction; nothing calls it while the arm is off.
 EXPOSURE = "settlements.exposure"
-STEP_CALLS = ((SUBSIST, "step_call"), (PRODUCE, "step_call"), (EXPOSURE, "step_call"))
+#: R04.c2d B37.04 (`HAP_A` edit 4): the spell of illness' graded roll, `bodies.spell`, a `step_call` MATTER's bodies pass calls for each person the strike draw hit.
+SPELL = "bodies.spell"
+STEP_CALLS = ((SUBSIST, "step_call"), (PRODUCE, "step_call"), (EXPOSURE, "step_call"), (SPELL, "step_call"))
 
 
 def _step_call(role: str):
@@ -884,12 +887,35 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
     # ⚠ WHAT THE DEATH REACHES: an actorless `person.died` is placed where `remove_person` took him
     # out (`world_q.event_place`, H-206), so persons standing there hold claims naming the dead
     # holder. A `tenure.closed` naming each seat he held is emitted by `_die` itself (v10 CP-T02-01).
+    # R04.c2d B37.04 (`HAP_A` edit 4): THE STRIKE IS THE PASS'S KEYED DRAW AGAINST `body_hazard`; WHAT THE STRIKE DOES IS A GRADED ROLL (`bodies.spell`, keyed
+    # `(world_seed, tick, pid, "spell")`), not a death. "An illness is a lowered body": Overwhelming he shrugs it off; Success he ails (`body` falls `spell_step`);
+    # Partial he is gravely ill (`2 x spell_step`); Failure with his body at or above the TOP floor brings him low (to one below the LOWEST floor); Failure with his body
+    # already under the top floor kills him (`_die`). Every band but the last is recoverable (`tend`, `body_mend`). The strikes are read before any write of the pass.
+    # THE KILLING FAILURE WRITES HIS BODY TO 0 FIRST, as hunger's fall does, so the death cites a `body.changed` that carries the spell's terms (`observed=`):
+    # the card's table writes nothing there, but then the death would cite whatever body write last touched him (hunger's, a wound's) and read as that.
+    # [ASSUMPTION: "the top floor" is the highest of `band_floors["body"]`, "the last floor" the lowest -- basis: the table's "body at or above the top floor" is the
+    # ordinary man's; "falls to one below the last floor" is below `withdrawal_only`. Jordan to correct.]
     if float(w.fixtures.get("age_step")) or float(w.fixtures.get("illness_rate")):
         keyed = draw_factory(w.world_seed, lambda: w.tick)
-        for pid in sorted(w.persons):
-            hazard = world_q.body_hazard(w, pid)
-            if hazard > 0 and keyed(pid, "body_hazard").random() < hazard:
-                _die(w, token, pid)
+        struck = tuple(pid for pid in sorted(w.persons)
+                       if (hazard := world_q.body_hazard(w, pid)) > 0 and keyed(pid, "body_hazard").random() < hazard)
+        if struck:
+            degrees = dict(_step_call(SPELL)(world_q.spell_input(w, struck, lambda person: party_end(person, w.fixtures))).rows)
+            top, last = max(floors_body.values()), min(floors_body.values())
+            step = int(w.fixtures.get("spell_step"))
+            for pid in struck:
+                person, degree = w.persons[pid], degrees[pid]
+                if degree == Degree.OVERWHELMING:
+                    continue
+                was = person.body
+                if degree == Degree.FAILURE:
+                    after = min(was, last - 1) if was >= top else 0
+                else:
+                    after = max(0, was - step * (2 if degree == Degree.PARTIAL else 1))
+                fell = _write_body(w, token, pid, person, after, world_q.spell_terms(w, pid))
+                emitted.extend(_crossings(w, pid, floors_body, was, person.body, fell.id if fell else None))
+                if after == 0:
+                    _die(w, token, pid, cause=fell.id if fell else None)
 
     # ⚠ v9 IN-07 E3: THE YIELD AND CREDIT ARITHMETIC -- per Site whose own
     # `rung` is this rung, per `SITE_YIELD` base, the condition- and `season_factor`-scaled `int(...)`,
