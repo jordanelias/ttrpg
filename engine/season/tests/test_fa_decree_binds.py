@@ -138,7 +138,7 @@ def _offered(w, pid, rid):
 
 
 def test_an_addressee_takes_one_answer_to_a_writ():
-    """B43.11 (ED-FA-0059): `opening_set` forms `comply`, `evade / defy` and `construe` on one writ (the test below), the ranker's list (the player's sheet) holds all three, and the
+    """B43.11 (ED-FA-0059): `opening_set` forms `comply`, `evade / defy` and `construe` on one writ (the test after it), the ranker's list (the player's sheet) holds all three, and the
     chooser's `settle_answers` keeps ONE answer, the first in his sampled order, so no man complies and defies the one writ in one deliberation. `construe` (a reading) is kept."""
     from random import Random
     from engine.season.decision import assemble
@@ -154,7 +154,7 @@ def test_an_addressee_takes_one_answer_to_a_writ():
             settled = [c.verb for c in settle_answers(ranked) if c.subject == rid and c.verb in THREE]
     answers = {"comply", "evade / defy"}
     assert set(whole) == set(THREE), whole
-    assert len([v for v in settled if v in answers]) == 1 and "construe" in settled, settled
+    assert [v for v in settled if v in answers] == [next(v for v in whole if v in answers)] and "construe" in settled, (whole, settled)
 
 
 def test_an_addressee_is_offered_comply_defy_construe():

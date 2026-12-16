@@ -2573,6 +2573,7 @@ def addressed_to(said, pid) -> bool:
 #: THE TWO ANSWERS TO A WRIT, as the kinds `comply` and `evade / defy` emit (the claims a witness of the answer holds). The one home:
 #: `world_q.WRIT_ANSWERED_KINDS` is these two.
 COMPLIANCE_GIVEN, COMPLIANCE_WITHHELD = "compliance.given", "compliance.withheld"
+WRIT_ANSWERED_KINDS = frozenset({COMPLIANCE_GIVEN, COMPLIANCE_WITHHELD})      # the one spelling of the pair: `world_q` (the net) and `decision/choose.py::ANSWER_VERBS` import it
 
 
 def suspicions(p: Person, admit=None) -> dict:

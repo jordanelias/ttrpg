@@ -609,7 +609,7 @@ DEFAULT_FIXTURES = Fixtures(
     # gets the seat, the Record or the last of a larder is a fixed function of the acts' content (`loop/resolve.py::_canonical_order`, today's
     # order). `draw`: each group of acts by different persons sharing a rivalry key (`loop/resolve.py::rival_key`) is re-ordered among the positions
     # it already holds by a keyed draw per act, its odds the rivals' own pools (`seam/wrappers/pool.py::faculty`); no act outside a group moves.
-    # [JUSTIFIED: engine/season/hole_register.yaml H-30 -- `site: Fixtures rival_precedence`, graded measured; the mechanism (a draw, the odds the rivals' skills) is the source's (`proposals/2026-11-12-subsystem-audit-suite/proposals/18_DETERMINISM_rival_acts_in_one_fold.md` "The resolution, decided"), the CONTROL and the REVERT are `hash` (today's order, which `engine/season/tests/test_rival_precedence.py` pins at seeds 0-2)]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-30 -- `site: Fixtures rival_precedence`, graded measured; the mechanism (a draw, the odds the rivals' skills) is the source's (`proposals/2026-11-12-subsystem-audit-suite/proposals/18_DETERMINISM_rival_acts_in_one_fold.md` "The resolution, decided"), the CONTROL is `hash` (the content-hash order)]
     # [RULED: Jordan, 2026-12-16, "Approve rulings", ED-IN-0405 call (1), B47.04; revert: rival_precedence draw on his word] the SHIPPED value is `hash`, the tie order the tree has run since B08.03; `draw` (B08 UNDECIDED (3)'s first shipping) is the swept arm, the only one that moves a world with a rivalry group
     rival_precedence="hash",           # swept hash (SHIPPED; control) / draw
     extended_scene_cost=2,             # `H-77`, swept 1 / 2 / 3
