@@ -16,6 +16,7 @@ from copy import deepcopy
 from dataclasses import asdict, replace
 from typing import Optional
 
+from engine.dice_engine.dice_engine import DEGREE_LABEL, Degree
 from engine.substrate import composition
 
 from ..data.arrangements import ARRANGEMENTS, RITES, kind_at, kinds_of
@@ -1238,8 +1239,15 @@ def _eff_forge(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
 
 
 # The kind each half of `give` earns: the `give` row's `emits:` in its declared order (`verb_table.yaml`,
-# Record then Rung), read off the table so neither kind is spelt here -- `_SEIZED_RECORD`'s shape.
-_GIVEN_RECORD, _GIVEN_RUNG = VERB_TABLE["give"].emits
+# Record then Rung), read off the table so neither kind is spelt here -- `_SEIZED_RECORD`'s shape. B28.02: the row is band-keyed, so the
+# pair is the Success band's, and the protest the one kind Partial adds to it.
+_GIVE_TAKES, _GIVE_PROTESTED, _GIVE_WARMED = DEGREE_LABEL[Degree.SUCCESS], DEGREE_LABEL[Degree.PARTIAL], DEGREE_LABEL[Degree.OVERWHELMING]
+_GIVEN_RECORD, _GIVEN_RUNG = VERB_TABLE["give"].emits_at(_GIVE_TAKES)
+(_PROTESTED,) = tuple(k for k in VERB_TABLE["give"].emits_at(_GIVE_PROTESTED) if k not in (_GIVEN_RECORD, _GIVEN_RUNG))
+# B28.02 (S1-B §1): THE ROW AN OVERWHELMING HAND-OVER LEAVES IN THE RECEIVER TOWARD THE GIVER, `(referent, valence, weight)` (`person_q.stance_toward`'s row):
+# "+1", one step of valence at one of weight -- 1 of `STANCE_MAX` [ASSUMPTION; medium; Jordan to correct -- basis: S1-B says "+1 stance row" and names no weight;
+# revert: no row].
+_WARMED_VALENCE, _WARMED_WEIGHT = 1.0, 1.0
 
 
 @effect_for("give")
@@ -1278,6 +1286,9 @@ def _eff_give(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     inside one tick would otherwise re-mint A's first `hold` id, and two Tenures sharing an id is
     what `World._tenure_changes` tolerates rather than wants."""
     rid, to = _operand(a, "subject"), _operand(a, "to")
+    # B28.02 (S1-B §1): THE HAND-OVER IS DRAWN (`contests: "a standing"`, against `to`). Failure never reaches this body (the row writes nothing there, and the fold
+    # emits the band's `give.refused`: the receiver declined it); every other band takes. An undrawn act (no `res`: a hand-built fold) takes as before.
+    band = None if res is None else res.degree
     # v9 IN-12 (`give` + Rung, #453 §9.6): THE OBJECT IS A RECORD OR A RUNG, and the cell no longer says
     # which (the grammar has no disjunction), so the kind is asked HERE. Anything else -- a seat, a person
     # -- declines (`NO_CHANGE` -> `give.refused`); the gate's `handover` would refuse a seat regardless.
@@ -1292,11 +1303,20 @@ def _eff_give(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     if held is None or held.subject != a.actor:
         return NO_CHANGE
     nt = Tenure(H(w.world_seed, w.tick, to, f"hold:{rid}:{a.id}"), to, rid, "hold", since=w.tick)
+    # B28.02: a Partial hand-over is taken over the receiver's protest -- the edges earn the protest beside the gift, so its Event names the Record too
+    # (a reluctance deed WITNESS deposits to whoever stood by); an Overwhelming one leaves him a +1 row toward the giver (`Person.stance`, his own field).
+    earned = (earns, _PROTESTED) if band == _GIVE_PROTESTED and earns == _GIVEN_RECORD else earns
+    receiver = w.persons.get(to) if band == _GIVE_WARMED and to != a.actor else None
+    subjects = (Subject.edge(nt, earned), Subject.edge(held, earned))
+    if receiver is not None:
+        subjects += (Subject.entity("persons", to, fields=("stance",), earns=earns),)
 
     def perform() -> None:
         held.until = w.tick                # the giver's release, FIRST
         w.add_tenure(nt)                   # then the receiver's hold
-    return Change((Subject.edge(nt, earns), Subject.edge(held, earns)), perform)
+        if receiver is not None:
+            receiver.stance = list(receiver.stance or []) + [(a.actor, _WARMED_VALENCE, _WARMED_WEIGHT)]
+    return Change(subjects, perform)
 
 
 # WHICH RECORD KIND IS A WARRANT FOR A VERB, and WHICH OF ITS CONTENT KEYS NAMES WHAT IT AUTHORIZES: the kind is `data/verbs.py::WARRANT_SOURCED`'s

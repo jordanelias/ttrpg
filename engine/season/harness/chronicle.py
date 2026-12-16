@@ -265,11 +265,7 @@ def render(log, act_of: dict, rows: dict, persons, acts=None) -> str:
 EDGE_NULL_SEEDS = tuple(range(5))
 
 
-def chain_ends(rows: dict, min_depth: int) -> list:
-    """Act ids in `rows` (consequence rows: `read(...)["executed"]` over the cut) that no other row answers
-    (no row lists them in `cross`) and whose `depth` is at least `min_depth`, in row order."""
-    answered = {b for r in rows.values() for b in r["cross"]}
-    return [aid for aid, r in rows.items() if aid not in answered and r["depth"] >= min_depth]
+chain_ends = SB.chain_ends          # moved to `storybar` (it and `arc` must not import this module)
 
 
 def consequence_chains(w, act_of: dict, bounds: list, min_depth: int, log=None, null_seeds: tuple = ()) -> dict:
