@@ -562,3 +562,45 @@ def test_the_situations_and_control_flags_print_their_blocks_and_the_flat_contro
     assert len(hashes) == 2 and len(set(hashes.values())) == 2, (hashes, flat)
     assert "control flat vs none: seed=0 hash DIFFERS" in flat
     assert flat.count("motion=") == 2 * SEASONS, "the flat arm did not print every reading beside the shipped one"
+
+
+# ---------------------------------------------------------------------------------------------
+# B36.11 -- the turn: who closed what another opened.
+# ---------------------------------------------------------------------------------------------
+
+def _confer_then_close(closer):
+    """`_gov_world` plus `off_marshal` (a Crown seat at `D` whose grant is `revoke`), so `off_reeve`'s revocation basis reaches it. `p_king`
+    confers `off_reeve` on `p_mid` through `off_crown` (act `b`); one tick later `closer` ends it (act `a`): `"other"` is `p_other`
+    revoking through `off_marshal`, `"self"` is `p_mid` releasing his own hold. Each act's Events are logged and entered in `act_of`."""
+    from .test_g3_not_yours import _SUCCESS, _gov_world, _seat_on
+    from ..data.matrix import WriteClass
+    from ..loop.driver import mint_token
+    from ..state.carriers import Act
+    w, d = _gov_world()
+    _seat_on(w, "p_other", "off_marshal", "Marshal", "D", remit=("revoke",))
+
+    def one(act):
+        out = d._fold(w, mint_token(w, WriteClass.ACTS), act, _SUCCESS)
+        w.log.extend(out)
+        d.act_of.update({e.id: act for e in out})
+    one(Act(id="b", actor="p_king", verb="confer", payload={"office": "off_reeve", "to": "p_mid"}, via="off_crown"))
+    w.tick += 1
+    one(Act(id="a", actor="p_other", verb="revoke", payload={"office": "off_reeve"}, via="off_marshal") if closer == "other"
+        else Act(id="a", actor="p_mid", verb="release", payload={"subject": "off_reeve"}))
+    return w, d
+
+
+def test_turns_counts_a_revocation_by_another():
+    """A planted world in which A confers and B revokes reads `by_another == 1`; the same world with the holder ending his own hold reads 0
+    (and `by_subject == 1`). The call moves no hash. `turns` reads the Tenure store, the log and `act_of` and returns the four keys."""
+    keys = {"by_subject", "by_another", "by_clock", "deaths_by_act"}
+    w, d = _confer_then_close("other")
+    held = next(t for t in w.tenures if t.object == "off_reeve")
+    assert held.subject == "p_mid" and held.until == 1, "the plant did not close the hold; the reading below would observe nothing"
+    h, draw = w.content_hash(), w.draw
+    got = SB.turns(w, d.act_of)
+    assert (w.content_hash(), w.draw) == (h, draw), "turns moved the world"
+    assert set(got) == keys and got["by_another"] == 1 and got["by_subject"] == 0, got
+    w, d = _confer_then_close("self")
+    got = SB.turns(w, d.act_of)
+    assert got["by_another"] == 0 and got["by_subject"] == 1, got

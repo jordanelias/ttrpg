@@ -97,9 +97,9 @@ from ..queries import world_q
 from ..queries.person_q import legitimacy, stability
 from ..queries.world_q import commensurate
 from ..state.carriers import Receipt, subject_of
-from ..state.gate import TENURE_CLOSED
+from ..state.gate import PERSON_DIED, TENURE_CLOSED
 from ..state.ids import ROOT
-from .arc import _Records, closes
+from .arc import _Records, closed_by, closes
 from .corpus_run import attempts, graded_losses, refusal_sets, seats
 from . import probes as P
 from ..boot.realm import COHORT_PREFIX, build_realm
@@ -596,6 +596,44 @@ def _fmt_situations(r: dict) -> list:
             f"idle={r['idle']} of {r['persons']} idle_two={'n/a' if r['idle_two'] is None else r['idle_two']}"]
 
 
+def turns(w, act_of: dict) -> dict:
+    """B36.11, THE TURN (an ending one person brings on what another began): `{"by_subject", "by_another", "by_clock", "deaths_by_act"}` over every
+    non-`contain` Tenure the world holds closed. Its closing Event is the last Event naming it that `arc.closed_by` reads as an ending, the
+    one owner `arc.closes` aggregates, so a clock's closes (`term`, `threshold`) are `by_clock` as `closes` counts them and an act's are
+    split here: `deaths_by_act` when the closing act also emitted a `person.died` for the Tenure's subject or its object (a death is
+    no revocation); `by_subject` when that act's actor is the Tenure's own subject; `by_another` otherwise. The OPENING act is not read:
+    a Tenure is owned by its subject (S15.1), so "another" is any actor but him, whoever opened it. A Tenure closed at no Event of the
+    log (planted `until`) is in no key. Reads the Tenure store, the log and `act_of`; grades nothing and stores nothing."""
+    ended = {t.id: t for t in w.tenures if t.kind != "contain" and t.until is not None}
+    by = closed_by(w, act_of)
+    closing = {}
+    killed: dict = {}
+    for ev in w.log:
+        if ev.kind == PERSON_DIED and ev.id in act_of:
+            killed.setdefault(act_of[ev.id].id, set()).update(r.subject for r in ev.changes if isinstance(r, Receipt))
+        if ev.id in by:
+            for r in ev.changes:
+                if isinstance(r, Receipt) and r.subject in ended:
+                    closing[r.subject] = ev
+    out = dict.fromkeys(("by_subject", "by_another", "by_clock", "deaths_by_act"), 0)
+    for tid, ev in closing.items():
+        t = ended[tid]
+        if by[ev.id] != "act":
+            out["by_clock"] += 1
+        elif {t.subject, t.object} & killed.get(act_of[ev.id].id, set()):
+            out["deaths_by_act"] += 1
+        elif act_of[ev.id].actor == t.subject:
+            out["by_subject"] += 1
+        else:
+            out["by_another"] += 1
+    return out
+
+
+def _fmt_turns(t: dict) -> str:
+    """`turns by_subject=<n> by_another=<n> by_clock=<n> deaths_by_act=<n>` (B36.11): the per-seed line's reading of `turns`."""
+    return "turns " + " ".join(f"{k}={n}" for k, n in t.items())
+
+
 # ---------------------------------------------------------------------------------------------
 # ONE SEEDED REALM, ONE ARM.
 # ---------------------------------------------------------------------------------------------
@@ -669,6 +707,7 @@ def run_seed(seed: int, seasons: int, arm: str, cap=None, executed: bool = False
     `executed` (CR-15), off by default, adds `"executed"` (`read`'s executed rows over
     `refusal_sets`) and `"items"` (`executed_items`); the default result is the same without them.
     `with_situations` (B36.05) adds `"situations"` (`situation_reading`, which reads `"executed"` for idleness); it moves nothing.
+    The result always carries `"turns"` (B36.11, `turns`), printed on the per-seed line; it reads only and moves no hash.
 
     ⚠ `resolved` IS `len(d.resolved)`, THE FOLD SET, AND KEEPS IT (REM-10 / HR-8): it is the count of
     acts that reached the fold, printed beside the act-store reading CR-15 adds, not instead of it.
@@ -692,6 +731,7 @@ def run_seed(seed: int, seasons: int, arm: str, cap=None, executed: bool = False
     out["resolved"] = len(d.resolved)
     out["estimates"] = per
     out["closes"] = closes(w, d.act_of, bounds)
+    out["turns"] = turns(w, d.act_of)
     out["hash"] = w.content_hash()
     if with_overlaps:
         out["overlaps"] = overlaps(w, d, bounds, snaps)
@@ -717,7 +757,7 @@ def compare(arms, seeds, seasons: int, cap=None, executed: bool = False, with_ov
                              "unread": r["unread"],
                              "resolved": r["resolved"],
                              "hash": r["hash"],
-                             "estimates": r["estimates"], "closes": r["closes"]}
+                             "estimates": r["estimates"], "closes": r["closes"], "turns": r["turns"]}
             if with_overlaps:
                 by_seed[seed]["overlaps"] = r["overlaps"]
             if with_situations:
@@ -1176,7 +1216,7 @@ def main(argv=None) -> int:
         for i, arm_res in enumerate(res):
             arm = arm_res["arm"]
             for seed, sr in arm_res["seeds"].items():
-                print(f"[arm {i}:{arm}{tag}] seed={seed} resolved={sr['resolved']} unread={sr['unread']}")
+                print(f"[arm {i}:{arm}{tag}] seed={seed} resolved={sr['resolved']} unread={sr['unread']} {_fmt_turns(sr['turns'])}")
                 for s, (this, cum) in enumerate(sr["per_season"]):
                     print(f"  season {s}: {_fmt(this)}")
                     print(f"  through {s}: {_fmt(cum)}")
