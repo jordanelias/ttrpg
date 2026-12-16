@@ -3,11 +3,11 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 125,
-    "total": 590,
-    "uncited": 465,
+    "total": 591,
+    "uncited": 466,
     "of_which_assumption_grade": 7
   },
-  "count": 590,
+  "count": 591,
   "by_module": {
     "engine.dice_engine": 13,
     "engine.season": 55,
@@ -16,7 +16,7 @@
     "fieldwork": 15,
     "overview": 5,
     "threadwork": 28,
-    "engine.season.settings": 295,
+    "engine.season.settings": 296,
     "engine.season.realm": 11
   },
   "params": [
@@ -54826,11 +54826,11 @@
     {
       "key": "engine.season.settings.stance_polarity",
       "name": "stance_polarity",
-      "value": "declared",
+      "value": "beneficiary",
       "kind": "other",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "`H-194`, swept legacy (control) / regard / declared (SHIPPED, CR-16)",
+      "note": "`H-194`, swept legacy (control) / regard / declared (CR-16) / beneficiary (SHIPPED, B98.16)",
       "citation": null,
       "citation_grade": null
     },
@@ -55435,11 +55435,22 @@
     {
       "key": "engine.season.settings.sentence_gain",
       "name": "sentence_gain",
-      "value": 0.0,
+      "value": 1.0,
       "kind": "scalar",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "`H-694`, swept 0 (control, SHIPPED) / 1 / 2",
+      "note": "`H-694`, swept 0 (control) / 1 (SHIPPED, B98.48) / 2",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.dues_valence",
+      "name": "dues_valence",
+      "value": 2.0,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-1444`, swept 0 (control) / 2 (SHIPPED, B98.71) / 4",
       "citation": null,
       "citation_grade": null
     },
@@ -55512,11 +55523,11 @@
     {
       "key": "engine.season.settings.deed_counterparty",
       "name": "deed_counterparty",
-      "value": "paired_only",
+      "value": "person_subject",
       "kind": "other",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "`H-474`, swept paired_only (control, SHIPPED) / person_subject (proposed) / person_subject at regard_unit stance",
+      "note": "`H-474`, swept paired_only (control) / person_subject (SHIPPED, B98.10) / person_subject at regard_unit stance",
       "citation": null,
       "citation_grade": null
     },

@@ -10636,6 +10636,8 @@
         },
         {
           "verb": "open_case",
+          "regard_sign": -1,
+          "regard_sign_note": "B45.05 ([ASSUMPTION; medium; Jordan to correct; revert: delete the cell]): a case is opened on the man a grudge is held against (its subject, whose standing the matter tests), so a grudge toward him raises the act; the loader's default read +1 because no prize is contested on `subject`.",
           "public": false,
           "stratum": "social",
           "eligibility": [
@@ -11495,6 +11497,8 @@
         },
         {
           "verb": "raze",
+          "regard_sign": -1,
+          "regard_sign_note": "B45.05 ([ASSUMPTION; medium; Jordan to correct; revert: delete the cell]): a holding is razed against the party it belongs to, so a grudge toward that party raises the act; the default read +1.",
           "public": false,
           "difficulty": "plain",
           "difficulty_note": "B07.01 (18-A, The resolution, decided, 3): `plain`, 18-A's default where the owning verb lane has stated no level; read by the draw only (`task_draw_arm` `on`).",
@@ -11552,6 +11556,8 @@
         },
         {
           "verb": "seize",
+          "regard_sign": -1,
+          "regard_sign_note": "B45.05 ([ASSUMPTION; medium; Jordan to correct; revert: delete the cell]): a holding is taken from the party that holds it, so a grudge toward that party raises the act; the default read +1.",
           "public": false,
           "stratum": "uncontested_material",
           "eligibility": [
@@ -12248,6 +12254,8 @@
         },
         {
           "verb": "surveil",
+          "regard_sign": -1,
+          "regard_sign_note": "B45.05 ([ASSUMPTION; medium; Jordan to correct; revert: delete the cell]): a watch is set on the man the actor distrusts (the act writes a watch on its `subject`), so a grudge toward him raises the act; the default read +1 and a friend was the likelier object.",
           "public": false,
           "difficulty": "routine",
           "stratum": "contested_physical",
