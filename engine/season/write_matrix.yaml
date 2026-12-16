@@ -84,13 +84,6 @@
 # =============================================================================================
 
 rows:
-  - kind:    "Act[]"
-    field:   "returned"
-    steps:   [DEL]
-    class:   "ACTS"
-    social:  "n/a"
-    by:      "DELIBERATE writes nothing else"
-    emits:   "—"
   - kind:    "Claim"
     field:   "confidence"
     steps:   []
@@ -390,7 +383,7 @@ rows:
     class:   "ACTS"
     social:  "true"
     by:      "D7 — §13.1: terms are act-declared, never MATTER-advanced"
-    emits:   "`record.staged`"
+    emits:   "—"
   - kind:    "Record"
     field:   "subject_matter"
     steps:   [RES]
@@ -456,7 +449,7 @@ rows:
     class:   "ACTS"
     social:  "true"
     by:      "DR-2. ⚠ PRODUCED SINCE v9 SC-03b (H-162): the CONTESTED `determine` (`verb_table.yaml`, `loop/effects_information.py::_eff_determine`) opens the disposal edge graded at the band its contest decided; the `unproduced:` cell is deleted in the same commit, as loader invariant 2 requires"
-    emits:   "`tenure.graded`"
+    emits:   "—"
   - kind:    "Tenure"
     field:   "payload"
     steps:   [RES]

@@ -80,7 +80,7 @@ from . import register as R
 
 #: The log, as a quantity. Not a `write_matrix.yaml` cell: every write that emits lands here.
 EVENT = "Event"
-#: The quantity DELIBERATE writes and every verb reads (`write_matrix.yaml`'s `(Act[], returned)`).
+#: The quantity DELIBERATE writes and every verb reads: the acts `choose` returns. Not a `write_matrix.yaml` cell either (the `(Act[], returned)` row is deleted).
 ACTS = "Act[].returned"
 SIGNS = ("+", "-", "?")
 _TENURE = (("Tenure.since", "?"), ("Tenure.until", "?"))
@@ -387,7 +387,7 @@ def build_processes() -> tuple:
     from ..data.verbs import NO_PRECONDITION, VERB_TABLE
 
     cells = {f"{k}.{f}": row for (k, f), row in MATRIX.items()}
-    known = set(cells) | {EVENT}
+    known = set(cells) | {EVENT, ACTS}
     drift = []
     if set(STEM_READS) != set(REQUIRES_STEMS):
         drift.append(f"loops: STEM_READS {sorted(STEM_READS)} != REQUIRES_STEMS "
@@ -431,7 +431,7 @@ def build_processes() -> tuple:
             if q not in known:
                 drift.append(f"loops: {p.name} names {q!r}, not a write_matrix cell")
         for q, _ in p.writes:
-            if q == EVENT or not p.step or q not in known:
+            if q in (EVENT, ACTS) or not p.step or q not in known:
                 continue
             listed = {s.value for s in cells[q].steps}
             if _STEP_OF[p.step] not in listed:

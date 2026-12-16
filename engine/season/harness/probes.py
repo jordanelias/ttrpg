@@ -47,6 +47,7 @@ from ..loop.deliberate import sense
 # writes is standing in for the driver at a synthetic barrier, so it mints there rather than
 # building a `Token` itself -- `tests/test_g2_token.py` refuses a `Token(` anywhere but the driver.
 from ..loop.driver import SeasonDriver, mint_token, resolvable_verbs
+from ..loop.resolve import stratum_of
 from ..loop.effects import EFFECTS
 from ..queries.world_q import questions_for
 from ..seam import ContestError, contest
@@ -2747,20 +2748,17 @@ def a37():
             return []
         # deliberately submitted in REVERSE stratum order
         # W3: `decide` was an invented verb and the fold refuses it. What this probe tests is
-        # that ACTS sort by `Act.stratum`, which the probe sets EXPLICITLY — so the verb's own
-        # stratum is not the subject, and one table verb at three declared strata tests the
-        # property more cleanly than three verbs did.
+        # that ACTS sort by their verb's stratum (`stratum_of`); the two verbs are at the two ends of S27's order (`social` 4, `movement` 0).
         # `utter` since v9 SC-01 step 12 (`A28`'s note): a bare `speak` never reaches `resolved`.
         # [JUSTIFIED: stratum 4 is the last of S27's five strata (`STRATA`, 0..4), submitted first so the probe's order is the reverse of the fold's]
-        return [Act_(w, p, "utter", key="s4", stratum=4),
-                Act_(w, p, "utter", key="s1", stratum=1),
-                Act_(w, p, "utter", key="s0", stratum=0)]
+        return [Act_(w, p, "utter", key="s4"),
+                Act_(w, p, "move", key="s0")]
     # `U2`: the subject is the fold's stratum ORDERING over one submitted set. See `once`.
-    seen.extend((a.stratum, a.verb) for a in _run_d(w, once(choose)).resolved)
+    seen.extend((stratum_of(a), a.verb) for a in _run_d(w, once(choose)).resolved)
     assert [x[0] for x in seen] == sorted(x[0] for x in seen), seen
     return (f"PASS: submitted reversed, resolved {seen}. S27's FIVE STRATA -- {list(STRATA)} -- "
             "order the fold BEFORE the content-derived key breaks ties within a stratum. Rev 2 "
-            "declared STRATA and never referenced it, and no probe ever set `Act.stratum`, so "
+            "declared STRATA and never referenced it, so "
             "the sort key's first component was constant and the rule was dead code reported "
             "as landed")
 

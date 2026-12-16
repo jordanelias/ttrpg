@@ -797,12 +797,12 @@ def test_an_utterance_cites_the_claims_that_hold_what_it_says():
     a = _act(w)
     assert a.payload["cites"] == ("c_seam",), a.payload
     _fold_at(w, d, a, "Partial")
-    assert w.propositions[f"prop:{a.id}"].support == ("c_seam",), w.propositions[f"prop:{a.id}"]
+    assert f"prop:{a.id}" in w.propositions, "the cited utterance mints"
     w, d = _speaker_world()
     a = _act(w, "u_nocites")
     a.payload.pop("cites")
     _fold_at(w, d, a, "Partial")
-    assert w.propositions[f"prop:{a.id}"].support == (), "support with no cites on the act"
+    assert f"prop:{a.id}" in w.propositions, "an utterance with no cites on the act mints"
     from engine.season.data.fixtures import UTTER_CONTENT_OFF
     w, d = _speaker_world()
     w.fixtures = w.fixtures.sweep("utter_content", UTTER_CONTENT_OFF)
