@@ -955,6 +955,39 @@ class RegardParts(NamedTuple):
     told: float
     heritage: float
     sentenced: float = 0.0     # B27.04: `sentence_gain x sentenced_deeds`, added after `told` where non-zero (the control reads 0.0 and adds nothing)
+    dues: float = 0.0          # B38.07: `-dues_valence x dues_unmet`, added after `sentenced` where non-zero (the control reads 0.0 and adds nothing)
+
+
+def dues_unmet(p: Person, x: str, window: int) -> int:
+    """HOW MANY OF `p`'S OWN DUES LAPSED UNMET AT `x`'S DOOR, INSIDE THE ESTIMATE WINDOW (B38.07): his own `oblige` edges (`p.tenures`, an oath he swore, not
+    an `imposed` sentence) that carry a `term` and ended at or after it (`until >= term.matures_at`: MATTER's closure; a `release` ends an edge before its term
+    and is his own act, not a due unmet) with `until` inside the last `window` seasons (anchored on the newest claim his ledger holds, as `recent_claims`
+    is), whose seat he BELIEVED `x` held when it lapsed (`believed_holder` at `until`), LESS one lapse for each newer `oblige` edge of his to the same seat that
+    is live or was ended by his own `release` (the tie renewed: each renewal nets the latest lapse before it). Never below 0. 0 for a seat he holds no such
+    belief of: a man who does not know who failed him blames no one. Person-side, own state and own ledger only (AX-2); nothing is stored.
+    [ASSUMPTION; medium; Jordan to correct; revert: count every lapse.]"""
+    if isinstance(window, bool) or not isinstance(window, int) or window < 1:
+        raise ValueError(f"estimate window {window!r} is not a whole number of seasons >= 1 (H-224)")
+    newest = max((c.when for c in p.ledger), default=0)
+    by_seat: dict = {}
+    for t in p.tenures:
+        if t.kind == "oblige" and not t.imposed:
+            by_seat.setdefault(t.object, []).append(t)
+    count = 0
+    for seat, edges in by_seat.items():
+        events = []                                        # (tick, order, kind, edge): at a shared tick a lapse is read before the edge that renews it
+        for t in edges:
+            events.append((t.since, 1, "open", t))
+            if t.until is not None and t.term is not None and t.until >= t.term.matures_at and newest - t.until < window:
+                events.append((t.until, 0, "lapse", t))
+        lapses: list = []
+        for _, _, what, t in sorted(events, key=lambda e: (e[0], e[1])):
+            if what == "lapse":
+                lapses.append(t)
+            elif lapses and (t.until is None or t.term is None or t.until < t.term.matures_at):
+                lapses.pop()                               # a live or released edge renews the tie: it nets the latest lapse before it
+        count += sum(1 for t in lapses if believed_holder(p, seat, t.until) == x)
+    return count
 
 
 def regard_parts(p: Person, referent: str, fx=None) -> RegardParts:
@@ -987,7 +1020,11 @@ def regard_parts(p: Person, referent: str, fx=None) -> RegardParts:
             sentenced = sg * sentenced_deeds(p, referent, fx.get("regard_gain"))
     # v11 CR-31: the caste estimate, `heritage_regard`, a third term at its own gain (0 reads nothing: the control). It reads `p`'s own ledger and
     # own convictions only.
-    return RegardParts(stored, judged, told, heritage_regard(p, referent, fx), sentenced)
+    dv = float(fx.get("dues_valence"))
+    if dv < 0:
+        raise ValueError(f"dues_valence {dv} must be >= 0 (B38.07)")
+    dues = -dv * dues_unmet(p, referent, int(fx.get("estimate_window_seasons"))) if dv else 0.0
+    return RegardParts(stored, judged, told, heritage_regard(p, referent, fx), sentenced, dues)
 
 
 def regard(p: Person, referent: str, fx=None) -> float:
@@ -1008,9 +1045,10 @@ def regard(p: Person, referent: str, fx=None) -> float:
     reader does not.
     THE SUM OF `regard_parts`, left to right (B10.55): the four addends live there once, so the split a player's surface or the chronicle reads
     cannot disagree with the number a choice scores."""
-    stored, judged, told, h, sentenced = regard_parts(p, referent, fx)
+    stored, judged, told, h, sentenced, dues = regard_parts(p, referent, fx)
     total = stored + judged + told
     total += sentenced
+    total += dues
     return total + h if h else total
 
 
