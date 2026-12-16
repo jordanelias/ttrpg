@@ -58,8 +58,8 @@ def load_moves(path=STRIFE_MOVES_YAML) -> tuple:
         bad_needs = set(r.get("needs", ())) - needs_vocabulary
         if bad_needs:
             raise ValueError(f"strife_moves.yaml: {code} has needs {sorted(bad_needs)} outside side/office/context")
-        if not r["kinds"] and not r.get("gap"):
-            raise ValueError(f"strife_moves.yaml: {code} has no kinds and states no gap")
+        if not r["kinds"] and not (r.get("gap") or r.get("reading")):
+            raise ValueError(f"strife_moves.yaml: {code} has no kinds and states neither a gap nor a reading")
         if not isinstance(r.get("ends", 0), int) or r.get("ends", 0) < 0:
             raise ValueError(f"strife_moves.yaml: {code} has `ends` that is not a count")
     total = sum(r.get("ends", 0) for r in rows)

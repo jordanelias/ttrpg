@@ -1791,20 +1791,21 @@ def named(c) -> tuple:
     return tuple(ids) if ids else ()
 
 
-def season_of_year(w: World) -> int:
+def season_of_year(w: World, tick: Optional[int] = None) -> int:
     """v9 IN-21: which season of the year `w.tick` falls in -- read off `tick` and the declared year
     (`rosters.yaml: seasons_of_year`, `SEASONS_OF_YEAR`), so no field stores it and the answer is never
-    `None`. `season_factor_draw`, when declared, holds one entry per season of that year."""
-    return w.tick % len(SEASONS_OF_YEAR)
+    `None`. `season_factor_draw`, when declared, holds one entry per season of that year. `tick` (default `w.tick`) asks a PAST season, as a
+    reading after the run does (B21s.01)."""
+    return (w.tick if tick is None else tick) % len(SEASONS_OF_YEAR)
 
 
-def season_term(w: World, term: str):
+def season_term(w: World, term: str, tick: Optional[int] = None):
     """B12b.01 / CP-T10-03: the number `rosters.yaml: season_terms` gives `term` (`yield`, `want`, `illness` or `hardship`) for the season of the
-    year `w.tick` falls in. THE ONE READ of the row, so a reader names the term and never the season (`season_factor_of`, `_larder_parts`)."""
-    return SEASON_TERMS[SEASONS_OF_YEAR[season_of_year(w)]][term]
+    year `w.tick` (or `tick`, a past season) falls in. THE ONE READ of the row, so a reader names the term and never the season (`season_factor_of`, `_larder_parts`)."""
+    return SEASON_TERMS[SEASONS_OF_YEAR[season_of_year(w, tick)]][term]
 
 
-def season_spell(w: World, territory: Optional[str] = None) -> float:
+def season_spell(w: World, territory: Optional[str] = None, tick: Optional[int] = None) -> float:
     """B12b.03 (R-27): the SPELL TERM over `territory` this year, the obstacle term `season_factor_of` adds to the season's `hardship`: one keyed draw
     on `(world_seed, year, region)` picking from `season_spell_draw` (0 when that is `()`, nothing drawn). `year = tick // len(SEASONS_OF_YEAR)` (the
     year's one owner) and `region` is the territory's parent rung (`"world"` where it has none), so every territory under one region reads one
@@ -1812,23 +1813,25 @@ def season_spell(w: World, territory: Optional[str] = None) -> float:
     spells = w.fixtures.get("season_spell_draw")
     if not spells:
         return 0
-    year = w.tick // len(SEASONS_OF_YEAR)
+    year = (w.tick if tick is None else tick) // len(SEASONS_OF_YEAR)
     region = (parent_of(w, territory) if territory else None) or "world"
     return draw_factory(w.world_seed, lambda: year)(region, "season_spell").pick(spells)
 
 
-def season_band_of(w: World, territory: Optional[str] = None) -> Optional[str]:
+def season_band_of(w: World, territory: Optional[str] = None, tick: Optional[int] = None) -> Optional[str]:
     """B12b.09 (`16_PESSIMIST_WR_A` edit 4): THE BAND THIS TICK'S SEASON DRAW LANDED IN OVER `territory` -- `"Overwhelming"`, `"Success"`, `"Partial"` or
     `"Failure"`, the key of `season_band_factors` -- or `None` with `season_factor_draw` at `()` (the control: nothing is drawn). THE ONE OWNER of the
     draw `season_factor_of` reads its band factor by, and the one `road_input` asks "did this territory's season land Failure". The draw is keyed
-    `(world_seed, tick, territory, "season_factor")`, so asking twice agrees and no ordinal moves. Refuses a swept arm that is no year, as `season_factor_of` did."""
+    `(world_seed, tick, territory, "season_factor")`, so asking twice agrees and no ordinal moves. Refuses a swept arm that is no year, as `season_factor_of` did. `tick` (default `w.tick`) recomputes a
+    PAST season's draw from its key (B21s.01): nothing is recorded during the run, so a reading after it asks again."""
+    at = w.tick if tick is None else tick
     table = w.fixtures.get("season_factor_draw")
     check_season_weather(table, w.fixtures.get("season_spell_draw"))      # a swept arm is refused where it is read (the load reads the shipped one)
     if not table:
         return None
     pool = _sigma_leverage.pool_of(w.fixtures.get("season_endurance"), 0, w.fixtures.get("pool_add"), w.fixtures.get("pool_floor"))
-    draw = draw_factory(w.world_seed, lambda: w.tick)("world" if territory is None else territory, "season_factor")
-    return DEGREE_LABEL[degree_from_net(_sigma_leverage.roll_net_continuous(pool, rng=draw), season_term(w, "hardship") + season_spell(w, territory))]
+    draw = draw_factory(w.world_seed, lambda: at)("world" if territory is None else territory, "season_factor")
+    return DEGREE_LABEL[degree_from_net(_sigma_leverage.roll_net_continuous(pool, rng=draw), season_term(w, "hardship", at) + season_spell(w, territory, at))]
 
 
 def territory_yield_scale_of(w: World, territory: Optional[str] = None) -> float:
@@ -1838,7 +1841,7 @@ def territory_yield_scale_of(w: World, territory: Optional[str] = None) -> float
     return dict(w.fixtures.get("territory_yield_scale")).get(territory, 1.0)
 
 
-def season_factor_of(w: World, territory: Optional[str] = None) -> float:
+def season_factor_of(w: World, territory: Optional[str] = None, tick: Optional[int] = None) -> float:
     """v9 IN-21 / `H-26`: the multiplier on this season's `yield` in `territory`. THE ONE OWNER of the
     term MATTER's yield step scales by.
 
@@ -1860,13 +1863,14 @@ def season_factor_of(w: World, territory: Optional[str] = None) -> float:
 
     Their season draws are independent (the key holds the territory); their spell term is shared when they
     share a parent rung. `territory` is a `territory` rung's id (`enclosing_territory`'s answer); `None` is a
-    place that lies in none (a Site at the realm or a duchy) and keys the draw on `"world"`."""
+    place that lies in none (a Site at the realm or a duchy) and keys the draw on `"world"`. `tick` (B21s.01) defaults to `w.tick`: given, it is the
+    draw of that past season, recomputed from its key (the territory's scale is today's: the fixture is not time-keyed)."""
     base = w.fixtures.get("season_factor")
-    band = season_band_of(w, territory)       # `None` at the control: nothing drawn, the bare constant
+    band = season_band_of(w, territory, tick)       # `None` at the control: nothing drawn, the bare constant
     scale = territory_yield_scale_of(w, territory)       # B12b.45: a Tensions card's scale, 1.0 where none names the territory
     if band is None:
         return base * scale
-    return base * SEASON_BAND_FACTORS[band] * season_term(w, "yield") * scale
+    return base * SEASON_BAND_FACTORS[band] * season_term(w, "yield", tick) * scale
 
 
 def _site_rungs(w: World) -> list:

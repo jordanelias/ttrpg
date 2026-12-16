@@ -19,7 +19,8 @@ hide which owner closed it:
 A code with a signature is graded on signature matches alone. A code with a `dark` switch and no
 signature is DARK: its kinds are shared with other codes (`march.declared` is also an ordinary march),
 so a kind count cannot show the switch has been thrown. A code whose row says it needs side, office
-or context and has no signature is KIND-ONLY: the count is an UPPER BOUND. A code with no kind is GAP.
+or context and has no signature is KIND-ONLY: the count is an UPPER BOUND. A code with no kind is GAP, unless its row states a
+`reading` (SH: `natural_shocks`), which is graded on that reading's count alone.
 
 THE STRANDS BLOCK (CR-76, behind `--strands`; off, the report is byte-identical to the one before it). It reads
 `world_q.flows_in` with this module's code-level terminal test (`terminal_for`: a kind with signatures is
@@ -54,6 +55,7 @@ import sys
 from collections import Counter
 from typing import Callable, NamedTuple
 
+from ..data.requires import SHORTFALL_PREDICATE
 from ..data.rosters import BAN_KIND, DETAIN_KIND
 from ..data.verbs import VERB_TABLE
 from ..loop.driver import resolvable_verbs
@@ -126,8 +128,29 @@ def route(row: dict, resolvable=None) -> list:
     return out
 
 
+def natural_shocks(w) -> frozenset:
+    """B21s.01 (SH, CR-73): THE `(territory, tick)` PAIRS OF `w`'S LOG THAT ARE A NATURAL SHOCK, A LOW DRAW THAT BITES. A pair is one when the larder
+    pass logged a `shortfall:<kind>` Observation (`SHORTFALL_PREDICATE`) at a `settlement` rung of that territory at `tick`, AND the territory's weather
+    draw of the season BEFORE (`world_q.season_band_of(w, territory, tick - 1)`, recomputed from its key: nothing was recorded during the run) is among
+    the lowest bands of `world_q.SEASON_BAND_FACTORS`. THE LAG IS MATTER'S ORDER (`loop/matter.py`, "LARDERS, THEN YIELD"): a season's larder is drawn
+    against last season's stores and the yield replenishes afterwards, so a shortfall at `tick` is what the draw of `tick - 1` (and earlier) left, never
+    `tick`'s own. [ASSUMPTION; Jordan to correct; revert: same-tick reading, the draw at `tick` itself, which is the row's literal text]. A shortfall
+    after a middle or high draw is a bad season with no shock, and a low draw with a fed larder is weather alone. Bands tied at the lowest factor all
+    count; with every band at one factor (or no draw: `season_factor_draw` at `()`) nothing is low, so nothing is a shock. Reads the log and the draw and
+    writes nothing, so it moves no hash and adds no Event kind."""
+    factors = world_q.SEASON_BAND_FACTORS
+    low = {b for b, f in factors.items() if f == min(factors.values())} if len(set(factors.values())) > 1 else set()
+    if not low:
+        return frozenset()
+    seen = {(world_q.enclosing_territory(w, o.subject), e.emitted_at)
+            for e in w.log for o in e.observed
+            if str(o.predicate).partition(":")[0] == SHORTFALL_PREDICATE
+            and o.subject in w.rungs and w.rungs[o.subject].kind == "settlement"}
+    return frozenset(p for p in seen if p[1] >= 1 and world_q.season_band_of(w, p[0], p[1] - 1) in low)
+
+
 def grade(row: dict, seen: Counter, act: Counter, has_sig: bool) -> tuple:
-    """`(status, count)` for one row. See the module docstring for the five cases."""
+    """`(status, count)` for one row. See the module docstring for the five cases (`has_sig` is also true for a row with a `reading`)."""
     if has_sig:
         n = sum(v for (c, _), v in act.items() if c == row["code"])
         return ("OBSERVED" if n else "UNOBSERVED"), n
@@ -454,12 +477,13 @@ def measure(seasons: int, seeds: tuple, strands: bool = False) -> dict:
         rd = readers_for(w)
         for e in w.log:
             count_event(e, rd, seen, act, residue)
+        act[("SH", None)] += len(natural_shocks(w))       # B21s.01: the one reading no Event carries
         if strands:
             block += strands_block(w, s)
     sig_codes = {g["code"] for g in SIGNATURES}
     rows = []
     for r in MOVES:
-        st, n = grade(r, seen, act, r["code"] in sig_codes)
+        st, n = grade(r, seen, act, r["code"] in sig_codes or "reading" in r)
         rows.append((r, st, n, route(r)))
     m = {"seasons": seasons, "seeds": tuple(seeds), "seen": seen, "act": act, "residue": residue, "rows": rows}
     if strands:
@@ -483,7 +507,7 @@ def report(m: dict) -> str:
     out.append("No verb route (a condition of possibility is missing):")
     for r, st, n, rt in m["rows"]:
         if not rt:
-            why = r.get("gap") or r.get("dark") or "kinds come from matter or the gate, not a verb"
+            why = r.get("gap") or r.get("reading") or r.get("dark") or "kinds come from matter or the gate, not a verb"
             out.append(f"  {r['code']:<3} {r['name']:<22} {why}")
     rows = [r for r, _, _, _ in m["rows"]]
     term, bare = terminal_codes(rows), routeless_terminals(rows)
