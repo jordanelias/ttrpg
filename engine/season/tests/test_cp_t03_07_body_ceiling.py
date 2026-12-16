@@ -64,6 +64,8 @@ def _fight(w, subject_state, actor_state=None, aid="cp307"):
 
 DEEPEST = dict(wounds=3, max_wounds=3, full=10, left=4)     # standing, at the deepest gate: body 1000 -> 400
 SHALLOW = dict(wounds=2, max_wounds=3, full=10, left=4)     # standing, one gate short of it
+#: The arm the deepest-gate tests name, planted: the shipped `drawn` marks once only where its keyed roll lands Partial.
+GATE = DEFAULT_FIXTURES.sweep("body_mark_model", "deepest_gate")
 
 
 # ---- (i) the field, the row, the cells --------------------------------------------------------------------------
@@ -89,21 +91,21 @@ def test_marked_ceiling_walks_the_body_floors_and_stops_below_the_last():
 # ---- (ii) the mark, written by the fight ------------------------------------------------------------------------
 
 def test_a_survivor_at_the_deepest_gate_holds_799_and_a_shallower_one_is_unmarked():
-    w = P.tiny_world()
+    w = P.tiny_world(GATE)
     res, out = _fight(w, party_state(**DEEPEST))
     assert res.degree == WOUNDED and SUBJECT in w.persons
     p = w.persons[SUBJECT]
     assert (p.body_ceiling, p.body) == (799, 400)
     assert "body.changed" in [e.kind for e in out]
     assert w.persons[ACTOR].body_ceiling == DEFAULT_FIXTURES.get("condition_scale"), "the untouched party is unmarked"
-    w2 = P.tiny_world()
+    w2 = P.tiny_world(GATE)
     _fight(w2, party_state(**SHALLOW))
     assert (w2.persons[SUBJECT].body_ceiling, w2.persons[SUBJECT].body) == (1000, 400)
 
 
 def _held_under_ceiling():
     """The 900-body fight held under 799: `(ceiling, body, [v of every (SUBJECT, "body", v) on body.changed])`."""
-    w = P.tiny_world()
+    w = P.tiny_world(GATE)
     _, out = _fight(w, party_state(wounds=3, max_wounds=3, full=10, left=9))     # 1000 * 9 // 10 = 900, above 799
     p = w.persons[SUBJECT]
     seen = [o.value for e in out if e.kind == "body.changed"
@@ -116,10 +118,10 @@ def test_the_written_body_is_held_under_the_ceiling_and_the_observation_reports_
 
 
 def test_a_felled_party_is_not_marked_and_the_marks_stop_at_the_last_floor():
-    w = P.tiny_world()
+    w = P.tiny_world(GATE)
     _fight(w, party_state(felled=True, wounds=4, max_wounds=3, full=10, left=0))
     assert SUBJECT not in w.persons
-    w = P.tiny_world()
+    w = P.tiny_world(GATE)
     for n, want in enumerate((799, 499, 99, 99)):
         _fight(w, party_state(**DEEPEST), aid=f"cp307-{n}")
         assert w.persons[SUBJECT].body_ceiling == want

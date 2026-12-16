@@ -11,7 +11,7 @@ WHAT IS DRAWN. For each seed `s` and pair `i` in `0 .. N-1` the two sheets are `
 (`s`, `f"pair{i}.a"` / `f"pair{i}.b"`, `Fixtures generated_attribute_range`): the instrument's population is the
 generated world's. The pair's stream is `draw_factory(s, lambda: 0)(f"pair{i}", f"pairs:{contest}:{terms or verb}")`.
 Deterministic given its arguments: no `random.Random(`, no clock.
-  `duel`   one `probes.tiny_world()` per seed, `SeasonDriver` built once (the registrar fills the module entries); per
+  `duel`   one `probes.tiny_world()` per seed (`surprise_level` at `None`: no opener edge), `SeasonDriver` built once (the registrar fills the module entries); per
            pair the two fighters (`p_low`, `p_mid`) are replaced by `dataclasses.replace(person, attributes=sheet)`;
            `combat.combat_input` (its `terms` replaced by the terms under test) goes to the combat module entry, and the
            scene is read by `combat.scene_outcome` (the one owner `fight_estimate` also reads by). The first-named
@@ -150,7 +150,9 @@ def _bin(x: float, width: float) -> int:
 
 
 def _world():
-    w = probes.tiny_world()
+    # `surprise_level` at its control (`None`): the seated pair hold no context against each other, so the shipped level would hand
+    # every duel FIRST's opener edge (B37.15) and mix the ambush into the curve the instrument reads by attribute difference.
+    w = probes.tiny_world(DEFAULT_FIXTURES.sweep("surprise_level", None))
     SeasonDriver(w)
     return w
 

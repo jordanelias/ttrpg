@@ -33,16 +33,15 @@ from ..queries.world_q import BODY_STEM, DETAIN_KIND, SPENT_STAGE, ancestry, fac
 from ..seam.ladder import party_degree
 from ..seam.wrappers.pool import pool_pair, untrained
 from ..seam.wrappers.sigma import ADVANTAGE_SOURCES, WOUNDS
-from ..state.carriers import Tenure
 from ..state.gate import (
     NO_CHANGE, PERSON_DIED, Change, Subject, death_subjects, may_muster, may_warrant, own_kinds, seat_faction,
 )
-from ..state.ids import H, draw_factory
+from ..state.ids import draw_factory
 
 from .effects_economy import _fall
 from .effects_information import _may_close_custody, _warrant_custody_seat
 from .effects_migration import _relocate
-from .effects_shared import _debit, _operand, _scaled, effect_for
+from .effects_shared import _debit, _detain_edge, _operand, _scaled, effect_for
 
 
 # `accept` (the duel pair's second half) is the same contest over the same prize, `contests: "the
@@ -536,15 +535,6 @@ def fight_ending(w: "World", parties, res: "Resolution", above) -> tuple:
                     else lived[pid] if pid in lived
                     else ENDING_PREVAILED if any(down[o] for o in held if o != pid) else ENDING_UNDECIDED))
     return tuple(out)
-
-
-def _detain_edge(w: "World", a: "Act", prisoner: str, seat: str) -> Tenure:
-    """THE ONE MINT OF A CUSTODY EDGE (AUD-L01a-03): the `detain` Tenure `prisoner -> seat` an act opens, its id
-    `H(seed, tick, prisoner, "detain:<seat>:<act id>")`, open from this tick. `capture` (`_eff_capture`) mints through it;
-    `arrest` (`loop/effects_information.py::_eff_arrest`) mints the same id by the same spelling and is owed the call
-    (S-R04.c3.02). Builds the edge and writes nothing: the caller's `Change` opens it. The kind is a LITERAL, so
-    `data/verbs.py::_derive_openers_from_effects` still reads `capture` as a `detain` opener through this helper."""
-    return Tenure(H(w.world_seed, w.tick, prisoner, f"detain:{seat}:{a.id}"), prisoner, seat, "detain", since=w.tick)
 
 
 @effect_for("capture")

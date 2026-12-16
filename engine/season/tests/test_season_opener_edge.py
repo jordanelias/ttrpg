@@ -80,13 +80,26 @@ def _seen_blow(w, doer: str, victim: str) -> None:
 
 def test_the_same_attack_after_a_witnessed_threat_carries_none():
     """The target saw the attacker strike him this season (the `defence` reader, asked from his side): he expects him, and the
-    same attack that carried `moderate` carries `None`. A blow he saw struck by somebody else leaves the edge."""
+    same attack that carried `moderate` carries `None`. A blow he saw struck by somebody else leaves the edge.
+    THE ATTACKER'S OWN ESTIMATE (B14.24, `believer`): what the target expects is the target's, so the attacker's believed input carries no edge
+    and his believed estimate is the same whether or not the target saw the blow; the target as believer reads his own interior as the world's does.
+    FALSIFIER: the edge read off the target's interior whoever believes it -- the clean world's believed input carries `moderate`."""
     w = _world()
     _seen_blow(w, "p_other", TGT)
     assert combat.combat_input(w, [ACT, TGT], "fight").opener_edge == LEVEL
     w = _world()
     _seen_blow(w, ACT, TGT)
     assert combat.combat_input(w, [ACT, TGT], "fight").opener_edge is None
+    estimates = []
+    for blow in (False, True):
+        w = _world()
+        SeasonDriver(w)
+        if blow:
+            _seen_blow(w, ACT, TGT)
+        assert combat.combat_input(w, [ACT, TGT], "fight", believer=w.persons[ACT]).opener_edge is None, blow
+        assert combat.combat_input(w, [ACT, TGT], "fight", believer=w.persons[TGT]).opener_edge == (None if blow else LEVEL), blow
+        estimates.append(combat.fight_estimate(w, ACT, None, TGT, "fight", believed=True))
+    assert estimates[0]["status"] == "ESTIMATED" and estimates[0] == estimates[1], estimates
 
 
 @pytest.fixture

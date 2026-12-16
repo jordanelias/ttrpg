@@ -363,7 +363,8 @@ def combat_input(w: Any, claimants: list, verb: str, record: Optional[str] = Non
     `yield`, a `war` fight under `death`). The act's payload reaches here as this one argument, from `fight_estimate`'s callers and `resolve`.
 
     `believer` (B14.24), a `Person` who is one of the parties, reads every OTHER party's kit and wounds as `believed_picture` has them (his ledger's,
-    the world's where he has seen him, the default kit and an unhurt body where he knows nothing); his own are the world's. `None` (the dealt fight
+    the world's where he has seen him, the default kit and an unhurt body where he knows nothing); his own are the world's, and a believer other than
+    the target reads no `opener_edge` (what the target expected is the target's). `None` (the dealt fight
     and the display) reads the world's for both, as before.
 
     `verb` also fills the fight's TWO INPUTS (CR-85, ED-IN-0330; B05.57, `UPR` §2): `scores`, each party's skill score (`_fight_score`), and
@@ -394,12 +395,14 @@ def combat_input(w: Any, claimants: list, verb: str, record: Optional[str] = Non
                           for pid, p in ((a_id, pa), (b_id, pb)))
     pool_add, pool_floor = pool_pair(w.fixtures, FIGHT_DICE_SITE)      # the fight row's `dice` names the two fixtures, as the social roll's does
     # B37.15 (`UPR` §6 edit 2; D-41 B, after A-16): THE OPENER'S EDGE -- `Fixtures surprise_level` where the target (`b_id`, the second claimant) did
-    # not expect the actor (`options.expected_by` over his frozen interior, the WORLD's person whoever `believer` is: what he expected is his own),
-    # else `None`. The `Enemy` and `Detainee` classes the `war` and `crime` readers read are stamped here as `questions_for` stamps them
-    # (`enemies_heard`, `detainees_held`), on a question that carries nothing else. `None` (the control) reads nothing; B98.51 ships `moderate`.
+    # not expect the actor (`options.expected_by` over his frozen interior: what he expected is his own), else `None`. The `Enemy` and `Detainee`
+    # classes the `war` and `crime` readers read are stamped here as `questions_for` stamps them (`enemies_heard`, `detainees_held`), on a question
+    # that carries nothing else. `None` (the control) reads nothing; B98.51 ships `moderate`.
     # `seen` (B37.14, a Partial access draw): he saw him coming, which expects him as `expected_by` does.
+    # A `believer` other than the target (B14.24, an estimate on HIS picture) reads no edge: the target's interior is private to the target, no
+    # ledger reader gives the believer it, and `believed_picture`'s rule for what his ledger does not give is the record's own default (`None`).
     level = w.fixtures.get("surprise_level")
-    opener_edge = None if level is None or seen or expected_by(
+    opener_edge = None if level is None or seen or (believer is not None and believer.id != b_id) or expected_by(
         interior_of(pb, w.tick, w.fixtures.claim_decay()), a_id,
         Question(f"q:expects:{b_id}", "need", (), b_id, classes=tuple((e, ENEMY_CLASS) for e in enemies_heard(w, pb))
                  + tuple((d, DETAINEE_CLASS) for d in detainees_held(w, pb))), w.fixtures) else level
