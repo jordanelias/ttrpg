@@ -2343,7 +2343,10 @@ rosters:
     # shipped `build` (`works_verbs` maps `build` to this roster, `works_cost` prices each) and is where `craft` makes goods from goods (`recipes`, below). They wear (`wear_per_season`
     # 10, `harbour`'s) and carry no band floor (`band_floors` `{}`, `dwelling`'s empty cell on purpose: the floor a craft needs is the recipe's own). [ASSUMPTION; medium; Jordan to correct;
     # revert: drop both members and their rows in `wear_per_season`, `capacity_floor`, `works_cost`, `band_floors`, then `recipes` and `craft`.]
-    values: [harbour, seam, body, dwelling, garrison, barracks, archery_range, stable, siege_workshop, field, smithy, mint]
+    # B39.20 (`U5d_STORY` §2, R-08): `granary`, THE SITE A SABOTAGE BURNS THE STORE OF (`loop/effects_economy.py::STORE_OF_SITE`: the rung's `grain`). It yields nothing (no `site_yield` cell, `default_cell` 0: the
+    # grain is the rung's, not the Site's), wears as a harbour does, floors no housing, is priced as a fabric (`works_cost`) and carries no band floor (`band_floors` `{}`). [ASSUMPTION; medium; Jordan to
+    # correct; revert: drop the member and its rows in `wear_per_season`, `capacity_floor`, `works_cost`, `band_floors`, then `STORE_OF_SITE` and `sabotage`'s store branch.]
+    values: [harbour, seam, body, dwelling, garrison, barracks, archery_range, stable, siege_workshop, field, smithy, mint, granary]
 
   matter_kinds:
     source: "#353 §10.4 VERBATIM: *It is a type parameter, not an enumeration. Grain, salt, timber, ore and coin are rows in a registry, not members of a closed set in a source file.*"
@@ -2470,6 +2473,7 @@ rosters:
       field:          10
       smithy:         10    # [ASSUMPTION; medium; Jordan to correct] B12c.25: a workshop wears as a harbour does (H-561)
       mint:           10
+      granary:        10    # [ASSUMPTION; medium; Jordan to correct] B39.20: a store wears as a harbour does
 
   site_crew:
     source: "B12c.02 (CP-T08-01 as AM-E-12 repairs it, `07_SE_capability_rate_B` §4 (e)'s first half): HANDS MAKE THE YIELD."
@@ -2568,6 +2572,7 @@ rosters:
       field:          0     # [ASSUMPTION; JQ-6] B12a.51: a field holds no housing floor, `dwelling`'s is the only one
       smithy:         0     # B12c.25: a workshop houses nobody; the cell is here because the table is keyed on the whole roster
       mint:           0
+      granary:        0     # B39.20: a store houses nobody; the cell is here because the table is keyed on the whole roster
 
   works_cost:
     source: "v9 IN-28 (`H-166` limit 1, its own design order: the cost first). r2 `proposals/2026-09-17-governance-and-holdings-r2/04_MATTER_AND_WORKS.md` §A.6.6 (intent): *\"the cost is paid by `transfer` into the works' rung\"*, and nothing debited that rung when the place rose. `proposals/2026-09-10-settlements-factions-populations/04_EVALUATION.md` §6 (intent): `found` costs *\"the stake\"*, `build` costs *\"timber\"*."
@@ -2616,6 +2621,7 @@ rosters:
       field:     {timber: 10}      # [ASSUMPTION; JQ-6] B12a.51: the one number every fabric row holds
       smithy:    {timber: 10, ore: 10}   # [ASSUMPTION; medium; Jordan to correct] B12c.25 (H-561): a workshop costs the military works' price
       mint:      {timber: 10, ore: 10}
+      granary:   {timber: 10}      # [ASSUMPTION; medium; Jordan to correct] B39.20: the one number every fabric row holds
 
   recipes:
     source: "CP-T08-04 (AM-E-15; `proposals/2026-11-12-subsystem-audit-suite/proposals/07_SE_ground_and_granaries.md`'s `craft` card), as B12c.25 builds it: goods made from goods."
@@ -4865,7 +4871,10 @@ rosters:
       `trail_of` keeps only Events a person did (a MATTER `body.changed`, from hunger, is no
       trail) and `holds_trail` excludes a finder who witnessed the deed.
       Why a trail is reachable only through a plant: see `epistemic.trail_of`.
-    values: ["record.forged", "site.damaged", "cover.assumed", "person.died", "body.changed", "person.captured"]
+      B39.20 (`U5d_STORY` §2; appended, B39.17's `leaves` not awaited): `store.sabotaged` (`sabotage` of a rung's store, `loop/effects_economy.py::_eff_sabotage`) is the seventh member, by
+      the rule above: no `binding_decision` row emits it, `sabotage`'s row has no `remit:` eligibility, and it writes a rung's store, which `trail_of`'s `at` side reads for an `examine`
+      of a Site standing there. [ASSUMPTION; medium; Jordan to correct; revert: the member out]
+    values: ["record.forged", "site.damaged", "cover.assumed", "person.died", "body.changed", "person.captured", "store.sabotaged"]
 
   done_to_holder:
     source: >-
@@ -5377,6 +5386,7 @@ tables:
       field: {}          # [ASSUMPTION; JQ-6] B12a.51: `dwelling`'s empty control cell -- no floor, no band edge, no crossing Event
       smithy: {}         # B12c.25: a workshop's floor is its recipe's own (`recipes`), not a band edge, so no crossing Event fires at its wear
       mint: {}
+      granary: {}        # [ASSUMPTION; medium; Jordan to correct] B39.20: no band edge, no crossing Event (`dwelling`'s empty cell)
 
   # v10 CR-33 -- THE 34 LIFEPATHS AS CREATION TEMPLATES: WHICH CAPABILITY KEYS A LIFEPATH'S STARTING SKILLS NAME.
   # A cast row's `lifepath:` key is expanded by `data/cast.py::capability_of` into `Person.capability` entries

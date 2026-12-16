@@ -2074,10 +2074,11 @@ verbs:
       Failure:      []
     writes_note: "v9 IN-12 step 9 (#453 §9.3, K-09): `loop/effects_economy.py::_eff_sabotage` LOWERS THE SITE BY `_rise`'s MIRROR THROUGH THE SAME ACCUMULATOR (`_fall`): the footroom to the scale's floor (the condition itself) shared among those standing at the fabric (`queries/world_q.py::share`), staged NEGATIVE on `(Site, condition)` and clamped ONCE at 0 by `resolve()` (S27.3). A fabric already at 0 stages nothing and is `sabotage.refused` (`NoOpReceipt`); one that a `restore` in the same fold cancels is refused after the fact, `work`'s G4 shape. LOWERS, NEVER ENDS: ending a Site is `raze`'s (IN-12 step 11). `work`'s declared delta is restricted to >= 0 in the same commit, so each verb owns one sign (K-09)."
     emits:
-      Overwhelming: ["site.damaged"]
-      Success:      ["site.damaged"]
-      Partial:      ["site.damaged", "sabotage.seen"]
+      Overwhelming: ["site.damaged", "store.sabotaged"]
+      Success:      ["site.damaged", "store.sabotaged"]
+      Partial:      ["site.damaged", "store.sabotaged", "sabotage.seen"]
       Failure:      ["sabotage.seen"]
+    emits_note: "B39.20 (`U5d_STORY` §2, R-08) [ASSUMPTION; medium; Jordan to correct; revert: `store.sabotaged` out of the three winning bands, `_eff_sabotage`'s `STORE_OF_SITE` branch and `STORE_LOSS` out, the `granary` site kind and the `covert_kinds` member out]: A SABOTAGE OF A STORE-HOLDING SITE (a `granary`) burns `loop/effects_economy.py::STORE_LOSS`'s share of the rung's `grain` at the band (Overwhelming most, Success half, Partial a tenth, Failure nothing) and earns `store.sabotaged`; any other Site's sabotage earns `site.damaged`. The effect names the kinds it earns, so each act emits the one of the two it did, and `sabotage.seen` rides Partial as before; Failure is the Site's and the store's alike (the trail left, nothing burned). `store.sabotaged` is a `covert_kinds` member, so an `examine` of a Site finds the hand that burned the rung's store."
     referent_class: Resented
     referent_class_note: "B12c.08 (`14_VERBS_MATERIAL_A` §5; was `Site`, B11.59 [ASSUMPTION; medium; Jordan to correct; revert: `Site` here and `fabric_resented` out of `queries/world_q.py::questions_for`]): FORMED ONLY ON A `Resented`-CLASSED REFERENT -- the Sites `queries/world_q.py::fabric_resented` stamps: those at the rung the actor stands in whose holder (the first rung of his place's ancestry of which his OWN ledger names a holder, `person_q.holders_named`) he holds a stance row against (`person_q.held_against`) or hears of at war with him (`enemies_heard`). `site`, `subject` and `to` bind a Site, as before (B11.59). Its cell, its eligibility and who stands at the site are unchanged."
     emits_on_refusal:

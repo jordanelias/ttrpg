@@ -465,6 +465,58 @@ def test_a_failed_sabotage_is_a_deed_seen(monkeypatch):
     assert any(c.predicate == "seen" and getattr(c.value, "who", None) == DUKE for c in seen), "the claim he holds does not name the saboteur"
 
 
+GRANARY = "site_granary"
+
+
+def _store_sabotage(seed: int, stock: int = 100):
+    """The Duke (a strong hand: both governing attributes at 6) sabotages the granary beside the garrison: the COMPUTED act on a `granary` Site at `S`, whose rung holds `stock` grain."""
+    w, d = _resented_world(seed)
+    w.persons[DUKE].attributes.update({"attr.body.agility": 6, "attr.mind.acuity": 6})
+    w.sites[GRANARY] = Site(GRANARY, "S", "granary", condition=w.fixtures.get("condition_scale"))
+    w.rungs["S"].stores = {"grain": stock}
+    cands = [c for c in _sabotages(w) if c.operands.get("site") == GRANARY]
+    assert cands, "no computed sabotage formed on the granary of a holder the Duke's ledger names and he resents"
+    return w, d, _acts(w, DUKE, cands[:1])
+
+
+def test_sabotage_of_a_store_reaches_every_band_and_leaves_a_trail_below_success(monkeypatch):
+    """B39.20: a granary's store is burned by the band -- Overwhelming most (9/10), Success half, Partial a tenth, Failure nothing -- over seeds 0 to 19 on one hand-built world; the garrison and the
+    granary stand whole (the act is the store's, not the fabric's); Partial and Failure leave `sabotage.seen`, a trail naming the hand. FALSIFIER: a store lost at Failure (a certain loss). CONTROL: a `sabotage` of the
+    garrison (a Site of no store-holding kind) reads as before -- the fabric falls, the store stands, `site.damaged` and no `store.sabotaged`."""
+    left = {"Overwhelming": 10, "Success": 50, "Partial": 90, "Failure": 100}
+    seen_at, checked = {}, 0
+    for seed in range(20):
+        w, d, acts = _store_sabotage(seed)
+        out = step(w, d, *acts)
+        band = out[0].degree
+        checked += 1
+        seen_at.setdefault(band, set()).add((w.rungs["S"].stores["grain"], tuple(e.kind for e in out)))
+        assert (w.sites[WALL].condition, w.sites[GRANARY].condition) == (w.fixtures.get("condition_scale") * 9 // 10, w.fixtures.get("condition_scale")), "a store's sabotage lowered a fabric"
+        assert any(c.predicate == "sabotage.seen" for c in w.persons[DUKE].ledger) == (band in ("Partial", "Failure")), band
+    assert checked >= 20 and set(seen_at) == set(left), (checked, sorted(seen_at))
+    for band, rows in seen_at.items():
+        stock = {r[0] for r in rows}
+        assert stock == {left[band]}, (band, stock)
+        kinds = {r[1] for r in rows}
+        assert kinds == {{"Overwhelming": ("store.sabotaged",), "Success": ("store.sabotaged",), "Partial": ("store.sabotaged", "sabotage.seen"), "Failure": ("sabotage.seen",)}[band]}, (band, kinds)
+    # the trail: below Success the deed's own claim names the saboteur at a man who stands there; at Success a finder's `examine` of the Site reads the burned store at its rung
+    monkeypatch.setattr(_resolve_mod, "degree_of", lambda *a, **k: "Success")
+    w, d, acts = _store_sabotage(0)
+    finder = "p_other"
+    assert not [c for c in w.persons[finder].ledger if c.predicate == "store.sabotaged"]
+    assert [e.kind for e in step(w, d, *acts)] == ["store.sabotaged"] and w.rungs["S"].stores["grain"] == 50
+    w.tick += 1
+    assert [e.kind for e in step(w, d, Act(id="fnd_mv", actor=finder, verb="move", payload={"to": "S"}))] == ["travel.moved"]
+    step(w, d, Act(id="ex_wall", actor=finder, verb="examine", payload={"site": GRANARY, "subject": GRANARY}))
+    assert any(c.predicate == "store.sabotaged" and c.value is True for c in w.persons[finder].ledger), "the finder's examine did not read the burned store"
+    # CONTROL: the same world, the same hand, a sabotage of the garrison (no store-holding kind): the fabric falls and the store stands
+    w, d = _resented_world()
+    w.persons[DUKE].attributes.update({"attr.body.agility": 6, "attr.mind.acuity": 6})
+    w.rungs["S"].stores = {"grain": 100}
+    assert [e.kind for e in step(w, d, *_sabotage_on_wall(w))] == ["site.damaged"]
+    assert w.rungs["S"].stores == {"grain": 100} and w.sites[WALL].condition == 0
+
+
 def test_watch_is_the_guard_weight_at_the_fabrics_rung():
     """The raw `watch` operand (OBS member 22): `world_q.guard_weight` of the site's rung, for the row offered to `Resented` and no other, listed once `watch_step` weighs it.
     CONTROL: at `watch_step` 0 (shipped) it is not listed, so the base difficulty reads as before; an unguarded rung weighs nothing even at a step that does."""

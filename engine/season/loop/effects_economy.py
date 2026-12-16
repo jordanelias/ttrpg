@@ -12,6 +12,9 @@ and the cross-file helpers this file's effects call (`_exercised_office`, `_obli
 
 from __future__ import annotations
 
+from dataclasses import replace
+from fractions import Fraction
+
 from ..data.rosters import RECIPES
 from ..queries.world_q import ceiling, home_of, makeable, price_of, share, upkeep_of, works_for
 from ..state.carriers import Term
@@ -163,6 +166,24 @@ def _fall(w: "World", site, res: "Resolution | None" = None, *, ceil: bool = Fal
     return -(-top // bottom) if ceil else top // bottom
 
 
+#: B39.20 (`U5d_STORY` §2, R-08): THE SHARE OF A STORE A `sabotage` BURNS, BY THE BAND IT WAS DRAWN AT -- Overwhelming most of it, Success half, Partial a tenth, Failure nothing (a lost
+#: draw is no burning: the fold never runs the effect at Failure and emits `sabotage.seen`). Its own table and not `task_fraction`'s: a burned store is not a fabric's fall (`_fall`) and
+#: the two ladders differ at every band but Failure. The one owner of these four figures; no band is named at any other site. An act drawn at no band (`res` `None`, a hand-built fold) is read
+#: at Success's. [ASSUMPTION; medium; Jordan to correct; revert: the four shares, one edit here]
+STORE_LOSS = {"Overwhelming": Fraction(9, 10), "Success": Fraction(1, 2), "Partial": Fraction(1, 10), "Failure": Fraction(0)}
+
+#: B39.20: THE MATTER KIND A STORE-HOLDING SITE KIND IS A SABOTAGE OF -- a `granary` holds the rung's `grain`. A Site kind absent here is a fabric and falls (`_fall`). The one owner of the pairing; the
+#: kind must be a `matter_kinds` member (read where it is used, never typed beside it). [ASSUMPTION; medium; Jordan to correct; revert: the row, and `granary` falls as a fabric]
+STORE_OF_SITE = {"granary": "grain"}
+
+
+def _burned(stock: int, res: "Resolution | None") -> int:
+    """HOW MUCH OF A STORE OF `stock` UNITS A `sabotage` BURNS AT ITS BAND: `STORE_LOSS`'s share, ROUNDED UP (`_fall`'s `ceil`: a winning band burns at least one unit of a non-empty store),
+    and never more than the store holds. 0 for Failure and for an empty store."""
+    f = STORE_LOSS[res.degree] if res is not None and res.degree in STORE_LOSS else STORE_LOSS["Success"]
+    return min(stock, -(-stock * f.numerator // f.denominator))
+
+
 @effect_for("sabotage")
 def _eff_sabotage(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     """v9 IN-12 step 9 (#453 §9.3, K-09) -- `sabotage` LOWERS A PRESENT SITE'S CONDITION. `restore`'s body
@@ -173,13 +194,29 @@ def _eff_sabotage(w: "World", a: "Act", res: "Resolution | None" = None) -> Chan
     still stands (ending it is `raze`'s, IN-12 step 11).
 
     DECLINES: a site that does not exist (a hand-built act that skipped the precondition) is `NO_CHANGE`
-    -> `sabotage.refused`; a fabric already at 0 stages 0 and is refused at its write (`NoOpReceipt`)."""
+    -> `sabotage.refused`; a fabric already at 0 stages 0 and is refused at its write (`NoOpReceipt`).
+
+    B39.20 (`U5d_STORY` §2): A SITE OF A STORE-HOLDING KIND (`STORE_OF_SITE`: a `granary`) IS SABOTAGED IN WHAT IT HOLDS -- the stock of that matter at the Site's rung burns instead of the fabric
+    falling: `STORE_LOSS`'s share at the act's band, taken out of the world through `_debit` (the debit half of `_shift`; a burned store arrives nowhere, as `craft`'s inputs do), earning
+    `store.sabotaged` (a `covert_kinds` member: an `examine` of the Site reads the deed at its rung) and, at Partial, `sabotage.seen` as the Site's own act earns it. A rung that holds none of
+    the matter declines (`NO_CHANGE` -> `sabotage.refused`). Any other Site kind is the fabric's sabotage as before, byte for byte; it names the kinds it earns (`site.damaged`, and
+    `sabotage.seen` at Partial) so the store's kind is not emitted for a fabric that fell."""
     sid = _operand(a, "site")
     site = w.sites.get(sid)
     if site is None:
         return NO_CHANGE
+    seen = ("sabotage.seen",) if res is not None and res.degree == "Partial" else ()
+    kind = STORE_OF_SITE.get(site.kind)
+    if kind is not None:
+        rung = w.rungs.get(site.rung)
+        burned = 0 if rung is None else _burned((rung.stores or {}).get(kind, 0), res)
+        if not whole_amount(burned):
+            TRACE.decision(f"sabotage of the store of {kind!r} at {sid!r}: the rung holds none of it, or the band burns none", "B39.20",
+                           chose="change nothing, so the fold emits the refusal", alternatives=["burn nothing and still emit `store.sabotaged`"])
+            return NO_CHANGE
+        return Change((Subject.entity("rungs", rung.id, ("store.sabotaged",) + seen),), lambda: _debit(rung, kind, burned))
     delta = -_fall(w, site, res, ceil=True)
-    cell = Subject.staged("Site", sid, "condition")
+    cell = replace(Subject.staged("Site", sid, "condition"), earns=("site.damaged",) + seen)
     return Change((cell,), lambda: w.stage(cell.ref[1], a.id, delta))
 
 
