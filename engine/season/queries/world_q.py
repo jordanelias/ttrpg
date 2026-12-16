@@ -6740,14 +6740,14 @@ def short_here(w: World, p: Person) -> Optional[str]:
 
 def riot_place(w: World, p: Person, gathered: bool = False) -> Optional[str]:
     """THE ONE PLACE `p` MAY RISE AT (v16 B38.84; B38.51 D1, parity M2: one subject per (person, place), never a Site), or `None`: where he is short
-    (`short_here`), the rung of the nearest seat whose purview reaches it (`seats_over(w, here)[0]`, read as that `Office.rung`), so a hearth-homed cohort rises at
-    the place governed over it. `None` for a man not short where he stands, or under no seat. The ONE owner of the riot's place: the `restive` term of
+    (`short_here`), provided some seat's purview reaches it (`seats_over(w, here)`): the place IS where he stands, not the rung of the seat over it. (The first
+    build named the nearest seat's rung; read at four seasons, `fortification_of` over a seat's whole subtree was 1.0 at 31 of 34 offices of `build_realm(1)`, so the
+    `garrison` obstacle was past any pool and every riot failed: R01.motion/1's Phase 4, T2.) `None` for a man not short where he stands, or under no seat. The ONE owner of the riot's place: the `restive` term of
     `questions_for` stamps it as `Restive`, and B51.11's gathering stamps it through this owner too: `gathered` is the splice's word that B51.11 counted him
     (`_gathered_at`), and then the place is read where he stands whether or not he is short, so the two stamps name one id (one draw group). Resolver-side and read-only.
     [ASSUMPTION; medium; Jordan to correct; revert: drop the `restive` term and `riot`'s row.]"""
     here = containing_rung_of(p) if gathered else short_here(w, p)
-    seats = seats_over(w, here) if here is not None else ()
-    return w.offices[seats[0]].rung if seats else None
+    return here if here is not None and seats_over(w, here) else None
 
 
 def unfiled_matters(w: World, p: Person, matters: tuple) -> tuple:

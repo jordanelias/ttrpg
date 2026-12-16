@@ -364,7 +364,7 @@ TENURE_EVENT_KINDS = ("tenure.opened", "tenure.closed", TERM_LAPSED, "succession
 TENURE_CAUSE_OF_VERB = {"revoke": "revocation", "succeed": "claim", "seize": "conquest"}
 
 #: Column 3's terminal Event kinds: what happened to a person, a seat, a field, a matter, a telling or a body.
-TERMINALS = (PERSON_DIED, "tenure.closed", "field.won", "field.lost", "matter.determined",
+TERMINALS = (PERSON_DIED, *TERM_CLOSE_KINDS, "field.won", "field.lost", "matter.determined",
              "news.told", "body.changed")
 
 #: The kinds a row may write and still be deposit-only (column 2): a document, a proposition, a claim.

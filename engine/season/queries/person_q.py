@@ -341,8 +341,8 @@ def aggrieved_toward(p: Person, holder: str, bar: Optional[float], fx=None, tick
     """B51.04 (J-4; R-1, R-15): IS `p` AGGRIEVED TOWARD `holder`, the ONE predicate (`world_q.aggrieved_at` and B51.11's gathering call it): his own ledger names
     `holder` as holding a seat (`names_holder`) and `grievance_against(p, holder, fx).deeds >= bar`, the wrongs his own ledger attributes to him, read at
     `tick` (a caller holding a stored `Person` passes `w.tick`, as `grievance_against` asks). For a holder whose faction `p` shares by seat
-    (`officers_named`) the bar is `Fixtures betrayal_band` where it is set (the side gate, its one owner: he who must be loyal is aggrieved only past the
-    duty decline's own bar). `bar` `None` is the control and the revert: nobody is aggrieved. Computed when read, stored nowhere; person-side, no World (AX-2).
+    (`officers_named`) the bar is `Fixtures betrayal_band` where it is set (the side gate, its one owner: he who must be loyal is aggrieved only past `betrayal_band`, read here as `deeds >= band` on the raw fixture; the
+    duty decline `decision/options.py` reads `total > band` after `betrayal_band(fx)`'s own floor check, so the two bars are the same fixture, not the same comparison). `bar` `None` is the control and the revert: nobody is aggrieved. Computed when read, stored nowhere; person-side, no World (AX-2).
     A bar that is not a positive number is refused, since `deeds >= 0` would aggrieve everyone toward everyone he names. `named=True` is the caller's word that it read `holder` off
     the claims `names_holder` reads (`world_q.aggrieved_at` does, from `holders_named` and `believed_holder`), so the ledger is not walked a second time for it."""
     if bar is None:

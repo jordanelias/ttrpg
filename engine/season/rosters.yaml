@@ -4903,7 +4903,7 @@ rosters:
       `person_q.stability`'s deed half counts nothing.]
     values: [dominance, prestige]
     kinds:
-      dominance: [person.died, body.changed, field.won, rung.seized, record.seized, requisition.taken, requisition.resisted, riot.made]   # B38.84 (B38.51 §3; `requisition.resisted`'s precedent): a riot made is unrest (`person_q.UNREST_KINDS`) [ASSUMPTION; medium; Jordan to correct; revert: delete the member]
+      dominance: [person.died, body.changed, field.won, rung.seized, record.seized, requisition.taken, requisition.resisted, riot.made]   # B38.84 (B38.51 §3; `requisition.resisted`'s precedent): a riot made reaches the settlement through `from_unrest`'s reach and feeds the turmoil clock; it is NOT a `stability` sign (`person_q.stability` counts claims about a person's own rung, and a riot's claims land on the rioter, the worn Site or the seat's rung) [ASSUMPTION; medium; Jordan to correct; revert: delete the member]
 
   # ── v9 FI-02 + FI-03 (`SM-3`, `ED-FI-0002`): THE INQUIRY ROLE AND WHAT A FINDING UNCOVERS ─────────
   inquiry_modules:
