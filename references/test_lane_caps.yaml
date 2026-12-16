@@ -239,6 +239,9 @@ lanes:
       - {batch: R04.c5, added: 2, behaviour: "an attack on a man who holds no context against the attacker carries no edge at the shipped surprise_level and carries moderate when the level is swept there, its fights carrying at most one surprise event, the attacker's, in round 1, before his own roll; the same attack after the target saw the attacker strike him carries none, and a blow he saw struck by another leaves it"}
       - {batch: R04.c5, added: 2, behaviour: "an accept of a challenge the challenger holds and an attack on the holder of a warrant naming the attacker carry no edge where the same pair with no Record does; with the edge, round 2 is the round without it and the first-round roll after the surprise event is the control's plus the level's sigma, everything before it the control's, with no second surprise when the opener rolls again"}
       - {batch: R04.c5, added: 2, behaviour: "a challenger forms one challenge per stakes term and none without stakes, and a drawn challenge mints a Record carrying the act's stakes and the band as its force at two or more bands while a laughed-off one mints nothing; a challenge served and not accepted reads as declined at the first ripening of its Record after the due tick, depositing the decline to every holder of a claim of it at the force's share of confidence with no stage written at MATTER and none twice, so the challenger holds a dispute and forms forgive, while an accepted one deposits nothing"}
+      - batch: v16-T0.obs
+        added: 1
+        behaviour: 'test_strife_credit.py::test_commensurate_takes_three_values_only_at_stands (B38.01): over every pair of convinced persons of build_realm(0), commensurate takes {-1, 1} at held_reading any and {-1, 0, 1} at stands; B38.03 flips the shipped value and reads it'
   engine:
     base: 1043
     warrants:

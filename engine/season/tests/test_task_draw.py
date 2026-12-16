@@ -22,7 +22,7 @@ from ..data.fixtures import DEFAULT_FIXTURES
 from ..data.rosters import BOOKKEEPING_VERBS, CONTEST_OWED, GRADED_TASKS
 from ..data.verbs import DRAW_CLAUSE, VERB_TABLE
 from ..harness import populated as POP
-from ._realm_goldens import SHIPPED
+from ._realm_goldens import ARM_OFF as ARM_OFF_PINS, SHIPPED
 
 #: The converted verbs, read off the roster (never listed): every route the batch armed.
 CONVERTED = sorted(v for v, r in GRADED_TASKS.items() if r.get("armed_by") == "task_draw_arm")
@@ -74,8 +74,6 @@ def _realm(seed: int, seasons: int, fixtures=DEFAULT_FIXTURES):
 #: re-recorded it with the arm on, and B09.99 re-read these): the world with `task_draw_arm: off` reads these. The only owner of the arm-off reading once
 #: `SHIPPED` is the arm-on world; each read at `PYTHONHASHSEED=0`, one season, `reading @e629f6445` (and again at B07.10's tree).
 #: RE-READ AT BA1.99, a second time with BA1.02's `manner:` rows held back (the BA1.01, BA1.08 and BA1.12 movers move the arm-off world too; `PYTHONHASHSEED=0`; the earlier values are in `git log`).
-ARM_OFF_PINS = {(0, 1): "c1a3e633b2524643d05c33653cb69d17", (1, 1): "4c139dd407e8e92c0135ee59eea1d901", (2, 1): "22c278489088afb1229cde3b665f85d0",
-                (0, 2): "98df56bec2bdd062fe57da0ffc0238e4", (1, 2): "e52846f85a9a95f4ad2d3d9581f1ba89", (2, 2): "b839b3dcc3649c0f1c13c52f05901dca"}
 # B21b.99 re-read, the arm-off world on the closing tree, once at `PYTHONHASHSEED=0`.
 # B21b partial re-record on the merge with B08 and B12a (the guards ship on, B21b.02): the arm-off world read once at `PYTHONHASHSEED=0` on the merged tree.
 # B12a.99 re-read, the arm-off world on the merged tree (B08 and this batch together; `PYTHONHASHSEED=0`, six readings): both move the arm-off world too (`_realm_goldens.py`'s B12a.99 paragraph); the earlier values are in `git log`.
