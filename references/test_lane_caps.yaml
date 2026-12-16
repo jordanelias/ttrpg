@@ -231,6 +231,9 @@ lanes:
       - batch: B25-fi-questioning
         added: 1
         behaviour: 'test_vm_s2_b_word.py (H-947, B25 close): the utter the chooser forms cites the claims of his own ledger that hold the cell it says and not another value of it, and the Proposition the fold mints stores them as its support; the same act with its cites taken off mints an empty support'
+      - batch: B36-wr-chronicle
+        added: 4
+        behaviour: "test_journal.py: a focalized journal emits no term (who, why, stratum, marks) that no Seen struct of the holder's own ledger holds, prints a deed whose sighting names nobody as unattributed and a reason only for his own act, differs between two holders of one deed whose channels supplied different terms, and a journal call per person per season moves no content hash"
   engine:
     base: 1043
     warrants:

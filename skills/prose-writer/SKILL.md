@@ -155,7 +155,7 @@ The player-character is observed, not inhabited. All prose involving the player-
 - **Narrative prose is third-person on the PC.** "Vael walked the lane" not "you walk the lane."
 - **Choice-hooks remain player-facing.** Options offered to the player are imperatives ("Approach the parish house") or third-person action descriptions.
 - **Direct speech is unchanged.** Characters speaking to the PC use second-person ("Tell me what you saw").
-- **The player's vantage is genuinely omniscient.** The player sits outside the narrative, watching it happen.
+- **The instrument chronicle's vantage is omniscient; the player's is not.** `harness/chronicle.py` reads the whole log and names every actor, because it is an instrument. The player sits outside the narrative, but what the game tells him is the focalized journal (`queries/person_q.py::journal`): only what the person he plays holds, the actor unattributed where his claims name none, and a reason told only for his own acts.
 
 ## Voice Canon
 
