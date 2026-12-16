@@ -44,8 +44,8 @@ def conviction_map(raw, where: str = "Person.conviction") -> dict:
     held fixed-point int on the ruled 0-5 spine. A ZERO IS KEPT (IN-63): on `affiliation_roster`'s
     0-5 scale 0 is the rejected pole -- a position the person has considered and holds against --
     which is not the same as an affiliation never considered (an absent key). Every reader of the
-    mapping counts a position HELD only above 0 (`queries/person_q.py::_held`, `confliction`,
-    `conviction_after_crisis`), so a stored 0 strains nothing, is scarred by nothing and receives no
+    mapping asks `queries/person_q.py::stands_for` which positions are HELD (at `Fixtures held_reading`: above 0 under `any`, the shipped
+    control; above the midpoint under `stands`), so a stored 0 strains nothing, is scarred by nothing and receives no
     crisis. A person holding nothing authored still reads `conviction={}`. Keys are sorted, so two
     sources holding the same vector produce the same dict in the same iteration order (the content
     hash folds a mapping sorted by its encoded keys since GO-07, and no longer sees the order)."""

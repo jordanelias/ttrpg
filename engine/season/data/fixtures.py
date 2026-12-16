@@ -1133,6 +1133,12 @@ DEFAULT_FIXTURES = Fixtures(
     # pre-G2 term verbatim, and stays selectable.
     # [JUSTIFIED: engine/season/hole_register.yaml H-194 -- the polarity arm; §F2 gives the term and no sign by role, so the readings are declared and swept legacy / regard / declared]
     stance_polarity="beneficiary",     # `H-194`, swept legacy (control) / regard / declared (CR-16) / beneficiary (SHIPPED, B98.16)
+    # B38.01: which test of a stored affiliation intensity counts as HOLDING it (`person_q.stands_for`, `rosters.yaml: held_readings`), read by `world_q._held`
+    # (`commensurate`, `incompatible_span`), `person_q.confliction` and `conviction_after_crisis`. `any` is every key stored above zero, the reading before the fixture;
+    # `stands` is the affiliations he stands for (an intensity above the scale's midpoint). SHIPPED `any`, the control; the flip is B38.03's.
+    # [JUSTIFIED: engine/season/hole_register.yaml H-1561 -- `site: Fixtures held_reading`, graded `assumption`; swept `any` (control, shipped) / `stands` (live)]
+    # [ASSUMPTION; medium; Jordan to correct; revert: set it back to `any`]
+    held_reading="any",                # `H-1561`, swept any (control, SHIPPED) / stands
     # `H-248` (v10 CR-17; M1, AQ-X1 (b)). WHETHER A PERSON'S CHANCE OF SUCCEEDING ENTERS THE RANKING: the pursuit term of
     # a CONTESTED candidate is multiplied by the person's own believed chance of the bands that write what the
     # term prices (`decision/choose.py::odds_weight`; the chance is `seam/wrappers/sigma.py::believed_chance`, CP-T01-03's
@@ -1734,6 +1740,12 @@ DEFAULT_FIXTURES = Fixtures(
     # [JUSTIFIED: engine/season/hole_register.yaml H-496 -- site: Fixtures notice_ob and notice_arm, graded `assumption`; the source gives the obstacle's member as "set at calibration" and the arm as `off` until its gate reads, so both are injected, the arm at the control and the level swept over B05's four difficulty levels]
     notice_arm="off",                  # `H-496`, swept off (control, SHIPPED) / on
     notice_ob="routine",               # `H-496`, swept plain / routine (SHIPPED) / demanding / hard
+    # B38.05 (`20_NARRATIVE_C` edit 2). WHETHER A CHANGE OF HOLDER REACHES WHOEVER THE EVENT REACHES AS A CLAIM: `deposit_holder` `on` (SHIPPED) mints, for each recipient of a deposit of an Event whose changes
+    # open or close a `hold` on an Office or a Rung, `(object, "held_by", the subject of the live hold after the Event, or None)` at the Event's own source and confidence, so a man the Event does not reach
+    # keeps the holder he had until told (`person_q.believed_holder`); `off` is the CONTROL and the revert (the Event's two ends only). A value outside `rosters.yaml: deposit_holders` is refused where read (`epistemic.deposit_holder_on`).
+    # [ASSUMPTION; medium; Jordan to correct; revert: off]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-1582 -- site: Fixtures deposit_holder, graded `assumption`; the source states the two values and no roster, and counts the commit a mover "in any season where such a hold changes", which it cannot be at `off`, so it ships `on` and is swept off (control) / on]
+    deposit_holder="on",               # `H-1582`, swept off (control) / on (SHIPPED)
     # B24p.04 (V2 p2 §K): THE PROCEEDING'S OWN FIFTY-FOUR SETTINGS, each `[ASSUMPTION; Jordan to correct]`, read through `seam/wrappers/sigma.py::proceeding_dials`.
     # Every setting ships V2's value. B24p.04 left fifteen at the CONTROL (the levels `fit_level` and `answer_level` None; `repeat_step`, `esteem_step`, `off_step`,
     # `ploy_step`, `grain_strain`, `start_step`, `crowd_lean`, `heckle`, `room_level`, `heard_step`, `gap_step`, `weary_step` and `awe_step` at 0, the model's `CONTROL_ZERO`);
