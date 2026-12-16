@@ -3124,9 +3124,9 @@ def occupies(w: World, rung_id: str, faction: str) -> bool:
         settlement). Standing in one of its towns is not occupying it.
     A rung of no march-target kind is never occupied (occupation is defined where a march can arrive)."""
     TRACE.query("occupies", "resolver")
-    rung = w.rungs.get(rung_id)
-    if rung is None or rung.kind not in MARCH_TARGET_KINDS:
+    if not is_field_kind(w, rung_id):
         return False
+    rung = w.rungs[rung_id]
     if rung.kind in SUBTREE_OCCUPATION_KINDS:
         if mustered(w, rung_id, faction):
             return True
@@ -5598,9 +5598,9 @@ def field_defender(w: World, via: str, rung: str) -> Optional[str]:
     return next((f for f in sorted(faction_props(w)) if f != mine and at_war(w, mine, f) and mustered(w, rung, f)), None)
 
 
-def _muster_seats(p: Person) -> list:
+def _muster_seats(w: World, p: Person) -> list:
     """THE SEATS `p` HOLDS WHOSE GRANT CARRIES `MUSTER_ACT` (B22.29, B22.30): the one filter `fields_in_reach` and `towns_occupied` share."""
-    return [t.object for t in p.tenures if t.kind == "hold" and t.live and MUSTER_ACT in t.granted_acts]
+    return [t.object for t in w.seat_holds(p.id) if MUSTER_ACT in t.granted_acts]
 
 
 def fields_in_reach(w: World, p: Person, named: Optional[frozenset] = None) -> tuple:
@@ -5613,7 +5613,7 @@ def fields_in_reach(w: World, p: Person, named: Optional[frozenset] = None) -> t
     out = set(war_fields(w, p)) | set(uncontrolled_in_purview(w, p))
     foes = _wars_known(w, p)
     if foes:
-        seats = [v for v in _muster_seats(p) if v in w.offices]
+        seats = _muster_seats(w, p)
         out.update(r for r in places_named(w, p, named) if any(field_defender(w, v, r) in foes for v in seats))
     return tuple(sorted(out))
 
@@ -5624,25 +5624,23 @@ def may_ruin(w: World, via: str, rid: str) -> bool:
     caused by an act of a seat of that faction (`attribution.causing_act`: *what he took, while it is in his hand*). Once he confers the place onward, or it passes from him, the
     holder arm closes for him: the hold he holds then was opened by another act. Resolver-side only (`04` §B.9)."""
     mine = seat_faction(w, via)
-    if mine is None or rid not in w.rungs or w.rungs[rid].kind not in RAZE_TARGET_KINDS or not mustered(w, rid, mine):
+    if mine is None or rid not in w.rungs or w.rungs[rid].kind not in RAZE_TARGET_KINDS:
         return False
-    if occupying_faction(w, via, rid) is not None:
-        return True
-    if holder_faction_of(w, rid) != mine:
-        return False
+    if holder_faction_of(w, rid) != mine:                    # the cheap tests first; `mustered` is the dear one
+        return occupying_faction(w, via, rid) is not None and mustered(w, rid, mine)
     held = governing_hold(w, rid)
     if held is None:
         return False
     opened = w.first_event_naming(held.id)          # the hold's opening Event, from the log's index: no walk of the log
     a = causing_act(w, opened) if opened is not None and opened.kind == "rung.seized" else None
-    return a is not None and seat_faction(w, a.via) == mine
+    return a is not None and seat_faction(w, a.via) == mine and mustered(w, rid, mine)
 
 
 def towns_occupied(w: World, p: Person) -> tuple:
     """THE TOWNS A SEAT OF `p`'S GRANTING `MUSTER_ACT` MAY RUIN (B22.30; [ASSUMPTION; medium; Jordan to correct; revert: drop the term in `questions_for` and `raze`'s `referent_class`]),
     sorted by id: the `raze_target_kinds` Rungs for which `may_ruin` holds. Stamped by `questions_for` as `Occupied`, occasion-only. `()` for everyone who holds no such seat and for every
     realm in which no army stands in a town."""
-    seats = [v for v in _muster_seats(p) if v in w.offices]
+    seats = _muster_seats(w, p)
     if not seats:
         return ()
     return tuple(sorted(r.id for r in w.rungs.values() if r.kind in RAZE_TARGET_KINDS and any(may_ruin(w, v, r.id) for v in seats)))

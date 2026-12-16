@@ -338,7 +338,7 @@ def _eff_raze(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     rid = _operand(a, "subject")
     # ED-IN-0306 phase 4: a territory is marched on and occupied now, and still not razed (`raze_target_kinds`, `may_ruin`'s own first test). B21b.06 (CP-T09-04 (a)): nobody holds the place -> declined,
     # whatever `occupying_faction`'s `unheld` default is (`may_ruin` reads the holder arm only for a held place).
-    if rid not in w.rungs or not may_ruin(w, a.via, rid):
+    if not may_ruin(w, a.via, rid):
         return NO_CHANGE
     band = _SUCCESS if res is None else res.degree
     share = (w.fixtures.get("raze_sack_share") or {}).get(band)
@@ -349,7 +349,7 @@ def _eff_raze(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
         (k, n) for k, held in sorted((src.stores or {}).items()) if (n := held * share // 1000) > 0]    # [JUSTIFIED: engine/season/hole_register.yaml H-1281 -- 1000 is the per-mille unit `raze_sack_share` is stated in]
     sites = sorted((s for s in w.sites.values() if s.rung == rid), key=lambda s: s.id)
     ends = band in (_OVERWHELMING, _SUCCESS)
-    falls = [] if ends or band != _PARTIAL else [(s, n) for s in sites if (n := _fall(w, s, res, ceil=True)) > 0]
+    falls = [] if band != _PARTIAL else [(s, n) for s in sites if (n := _fall(w, s, res, ceil=True)) > 0]
 
     def perform() -> None:
         for k, n in sacks:
@@ -363,10 +363,10 @@ def _eff_raze(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
                     t.until = w.tick
         for s, n in falls:
             s.condition = max(0, s.condition - n)
-    earned = "rung.razed" if ends else "site.ravaged"      # the sack rides the band's own kind: the razing, or the damage
-    named = [Subject.entity("rungs", src.id, earned), Subject.entity("rungs", dst.id, earned)] if sacks else []   # the two sides of a sack, `requisition`'s shape
     if ends:
-        return Change((Subject.entity("rungs", rid, "rung.razed"),) + tuple(Subject.entity("sites", s.id, "site.razed") for s in sites) + tuple(named[1:]), perform)
+        sides = (Subject.entity("rungs", dst.id, "rung.razed"),) if sacks else ()           # the seat's rung rides the razing's kind when it takes a sack
+        return Change((Subject.entity("rungs", rid, "rung.razed"),) + tuple(Subject.entity("sites", s.id, "site.razed") for s in sites) + sides, perform)
     if not (sacks or falls):
         return NO_CHANGE
-    return Change(tuple(Subject.entity("sites", s.id, earns="site.ravaged", fields=("condition",)) for s, _ in falls) + tuple(named), perform)
+    sides = (Subject.entity("rungs", rid, "site.ravaged"), Subject.entity("rungs", dst.id, "site.ravaged")) if sacks else ()    # the two sides of a sack, `requisition`'s shape
+    return Change(tuple(Subject.entity("sites", s.id, earns="site.ravaged", fields=("condition",)) for s, _ in falls) + sides, perform)
