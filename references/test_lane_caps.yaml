@@ -234,6 +234,15 @@ lanes:
       - batch: B36-wr-chronicle
         added: 4
         behaviour: "test_journal.py: a focalized journal emits no term (who, why, stratum, marks) that no Seen struct of the holder's own ledger holds, prints a deed whose sighting names nobody as unattributed and a reason only for his own act, differs between two holders of one deed whose channels supplied different terms, and a journal call per person per season moves no content hash"
+      - batch: B36-wr-chronicle-readers
+        added: 9
+        behaviour: "test_in37_chronicle.py: a chronicle line says what a need act pursued and what a told claim the act answered was about; every line with a subject names it and a planted detain, determine, fight reads back from the death; the default pick starts from a close and says so when none closed (and the rarest closing kind, then the latest season, wins); an equal-depth walk back takes the rarer verb; a focalizer's telling tags saw, inferred and told from the claim's source and holds only what his ledger holds; a case thread prints the determination, each filed stage and item, and moves no content hash"
+      - batch: B36-wr-storybar-readers
+        added: 23
+        behaviour: "test_storybar.py: two persons on one vacant seat or one office read one open situation and a situations call moves no hash or draw; --situations and --control flat print their blocks and the flat control's hash differs; turns counts a revocation by another; the no_calendar arm emits no date.fired and compare prints a nonzero noise line; overlaps reads a told claim across an incompatible pair as -1, counts a conviction.moved only with a deposit in another ledger, prints n/a for a class with no reader and moves no hash, and the noconv arm moves the world; each story shape reads one on its full plant, zero with any beat removed or its causes redrawn, n/a with no emitter, a cost held or unread, and a block that moves no hash; --pin-rolls returns the pinned band for every graded draw and --seat counts only the beats its holder holds"
+      - batch: B36-wr-arc-readers
+        added: 1
+        behaviour: "test_cl_thrust_b01_arc_reader.py: one argue that moves one hearer's pursuit names that person, the field, the Event kinds and the verb behind it; no act names nobody and zero seasons reads zero changed"
   engine:
     base: 1043
     warrants:
