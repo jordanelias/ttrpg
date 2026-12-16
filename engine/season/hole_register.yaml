@@ -8549,7 +8549,7 @@ rows:
     site:      ""
     sweep:     []
     unblocks:  "the invariant the test states (every genuine sheet's holder holds a claim equal to what it says) at every seed, so the test need not choose its seed"
-    cite:      "MEASURED 2026-12-16 on this branch: seed 1 fails the test's own assertion (`has no live hold and its maker {'cohort_set_s_035'} is alive`); seeds 0, 2, 3 hold. Not traced past that."
+    cite:      "MEASURED 2026-12-16 on this branch: seed 1 fails the test's own assertion (`has no live hold and its maker {'cohort_set_s_035'} is alive`); on the tree after the second merge seeds 0, 1 and 3 fail the same way and 2, 4, 5 hold. Not traced past that."
     source:    "workplan v16 R08.in/1 (open 74607db), Phase 4 critique"
 
 discharges:
