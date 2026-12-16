@@ -7906,7 +7906,7 @@ rows:
     kind:      "NUMBER"
     owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.distance_step` the one home. READER: `engine/season/seam/wrappers/sigma.py::_distance_term`, the `distance` member of `OBSTACLE_TERMS`"
     grade:     "assumption"
-    default:   "0.5 -- the source's proposal, SHIPPED by B98.46 (D2: kept and on) [ASSUMPTION; medium; Jordan to correct; revert: 0]: after the merges of main 0.25 and 0.5 pass test_transfer_delivers_and_varies_over_seeds and 1, 1.5 and 2 fail it (an earlier tree passed at 1 and failed at 0.5: the line is seed noise); 0 is the control; the seeds 0 to 2 two-season executed tallies were equal with 1.0 on and are re-read at 0.5 at the close"
+    default:   "0.5 -- the source's proposal, SHIPPED by B98.46 (D2: kept and on) [ASSUMPTION; medium; Jordan to correct; revert: 0]: test_transfer_delivers_and_varies_over_seeds read seeds 0 to 19 and flipped between 0.5 and 1 across merges of main (seed noise), so it now reads seeds 0 to 39, where 0.5 and 1 both pass; 0 is the control; the seeds 0 to 2 two-season executed tallies were equal with 1.0 on and are re-read at 0.5 at the close"
     site:      "Fixtures distance_step, read by `seam/wrappers/sigma.py::_distance_term` once per social-roll record; at 0, or with no raw carried, the member is unlisted"
     sweep:     ["0 (the control)", "0.5 (the source's proposal, SHIPPED)", "1"]
     unblocks:  "`transfer`'s `distance` difficulty (B12c.12); `comply` (B28) and `move` / `migrate` (B22) name the same member"

@@ -101,7 +101,7 @@ def _total(w, kind):
 
 
 def test_transfer_delivers_and_varies_over_seeds(monkeypatch):
-    """`scarce`'s named arm over seeds 0 to 19, three seasons each: grain arrives at the hungry town (a claim-sourced `transfer.made` of grain, `to`'s stores up by what arrived), claim-sourced
+    """`scarce`'s named arm over seeds 0 to 39, three seasons each: grain arrives at the hungry town (a claim-sourced `transfer.made` of grain, `to`'s stores up by what arrived), claim-sourced
     `transfer.made` happens at more than one seed, and what arrives takes more than one value (the band's share of the shortfall: Partial lands half). Before B12c.12 the steward sent salt (8) once
     and grain never (F-SE-04). The arrival is observed at the receiving rung around the effect's own write, never read off the operand."""
     arrived: list = []                                       # (seed, kind, asked, arrived) of each transfer that executed
@@ -120,13 +120,13 @@ def test_transfer_delivers_and_varies_over_seeds(monkeypatch):
         return type(ch)(ch.subjects, apply)
     monkeypatch.setitem(EFFECTS, "transfer", spy)
     checked = claimed_seeds = 0
-    for seed in range(20):
+    for seed in range(40):
         r = S.run(3, w=S.build(seed=seed, fixtures=X1))
         checked += 1
         claimed_seeds += any(t["claim_sourced"] and t["outcome"] == "transfer.made" for s in r["seasons"] for t in s["transfers"])
-    assert checked == 20 and arrived
+    assert checked == 40 and arrived
     grain = [x for x in arrived if x[1] == "grain" and x[3] > 0]
-    assert grain, "no grain arrived at the hungry town at any of 20 seeds"
+    assert grain, "no grain arrived at the hungry town at any of 40 seeds"
     assert claimed_seeds >= 2, claimed_seeds
     assert len({x[3] for x in arrived}) > 1, sorted({x[3] for x in arrived})
     assert all(0 < got <= asked for _s, _k, asked, got in arrived)

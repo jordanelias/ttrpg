@@ -2075,7 +2075,7 @@ DEFAULT_FIXTURES = Fixtures(
     # edges on the ladder path from the giving rung to the receiving one (`world_q.ladder_distance`; `sigma.py::_distance_term`, read for the row offered to `Needy`). `0` is the CONTROL; 0.5 is SHIPPED (B98.46, D2: kept and on), so a `transfer` to a Needy store a rung away is heavier by half a step per edge.
     # [ASSUMPTION; medium; Jordan to correct; revert: `0`.]
     # [JUSTIFIED: engine/season/hole_register.yaml H-555 -- site: Fixtures distance_step, graded `assumption`; the source proposes 0.5 and no document derives it; shipped by B98.46 and swept 0 / 0.5 / 1]
-    distance_step=0.5,                # `H-555`, swept 0 (control) / 0.5 (SHIPPED, B98.46: the source's proposal) / 1 (fails the seeds-0-to-19 variation line of test_vm_mat_b_stores after main's merges)
+    distance_step=0.5,                # `H-555`, swept 0 (control) / 0.5 (SHIPPED, B98.46: the source's proposal) / 1 (test_vm_mat_b_stores' variation line over seeds 0 to 19 flipped between 0.5 and 1 across merges of main: widened to seeds 0 to 39, where 0.5 and 1 both pass)
     # B28.02 (S1-B §1, "Exact edits, by owner" 2; OBS §2 member 19's fixture). HOW ILL A TENDERED DOCUMENT'S TERMS SIT WITH ITS RECEIVER, in obstacle: the term `unwelcome` is
     # `unwelcome_step x` the hostile half of the receiver's own valuation of the terms against his pursuits (`sigma.py::_unwelcome_of`, read from the receiver's side, for a row
     # `rosters.yaml: delivery_sourced` names). `0` is the CONTROL and is SHIPPED: the term reads nothing and is not listed, so a hand-over draws on `plain` and `regard` alone.

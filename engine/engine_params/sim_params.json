@@ -56820,7 +56820,7 @@
       "kind": "scalar",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "`H-555`, swept 0 (control) / 0.5 (SHIPPED, B98.46: the source's proposal) / 1 (fails the seeds-0-to-19 variation line of test_vm_mat_b_stores after main's merges)",
+      "note": "`H-555`, swept 0 (control) / 0.5 (SHIPPED, B98.46: the source's proposal) / 1 (test_vm_mat_b_stores' variation line over seeds 0 to 19 flipped between 0.5 and 1 across merges of main: widened to seeds 0 to 39, where 0.5 and 1 both pass)",
       "citation": null,
       "citation_grade": null
     },
