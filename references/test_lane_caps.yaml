@@ -234,6 +234,9 @@ lanes:
       - batch: v16-T0.obs
         added: 1
         behaviour: 'test_strife_credit.py::test_commensurate_takes_three_values_only_at_stands (B38.01): over every pair of convinced persons of build_realm(0), commensurate takes {-1, 1} at held_reading any and {-1, 0, 1} at stands; B38.03 flips the shipped value and reads it'
+      - batch: v16-R06.ch
+        added: 2
+        behaviour: 'test_in62_decision_spread.py::test_in62_decisions_cast_stratum_pursuit_share_falls_under_control (S-R06.ch.03): read at seed 0 the cast stratum attributes more tops to pursuit under the shipped arm than under --control by at least a twentieth of the readings (146 against 120 of 276), the only reading that can fail R-06.d on a margin, which the unstratified common set of 2 could not; and test_territorial_subsistence.py::test_se06_a_guard_holds_the_temperament_of_the_territory_it_lives_in (S-R06.ch.04): each of the three guard cohorts of build_realm holds its territory temperament vector, the behaviour that took every candidate slate of the guards off a zero tie (11 of 305 readings).'
   engine:
     base: 1043
     warrants:

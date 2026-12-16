@@ -179,10 +179,10 @@ def apply_control(w) -> dict:
     """ARM 0: every person who HOLDS a pursuit vector gets the realm-mean vector, a COPY each, and the
     realm-mean `conviction` -- the score projects `person_q.crisis_weights`, which scales `doctrine` by the
     person's own conviction (IN-71), so a control that left convictions alone would keep per-person
-    variance in. A person who holds no vector (since SE-06 only a guard cohort, `build_realm(guards=True)`) is left as
-    the tree has them: giving them one would move their tops from draw-decided to pursuit-decided in this arm
-    only. The 37 population cohorts hold their territory's vector, so they are in the mean and flattened to
-    it. Returns the mean."""
+    variance in. A person who holds no vector is left as the tree has them (none is built since S-R06.ch.04:
+    the 37 population cohorts and the three guard cohorts hold their territory's vector, so they are in the mean and
+    flattened to it; a guard's tops were draw-decided before, so this arm is not like-for-like with readings taken then).
+    Returns the mean."""
     mean = realm_mean_pursuits(w)
     conv = realm_mean_conviction(w)
     for p in w.persons.values():
@@ -435,9 +435,9 @@ def common_set(w, ref: str, foldable=None, stratum: Optional[str] = None) -> tup
     """`(handed, keyed, order)` for the `claim_landed`-shaped question about `ref` handed to every person of `stratum`: `handed` the
     number of persons handed it, `keyed` `{pid: {(verb, subject, is_self_plea): candidate}}` for the persons who form any candidate, and
     `order` the keys of the COMMON set (the intersection of those) sorted as `read_decisions` hands them to the chooser's ordering.
-    `stratum` is `None` (every person: `--retest` and `--signatures`), `cast` or `cohorts` (`STRATA`, by `Person.is_cohort`): one
-    intersection over everyone is cut to nothing by the persons whose sets are narrowest (the vectorless guard cohorts), so
-    `--decisions` takes each stratum's own."""
+    `stratum` is `None` (every person), `cast` or `cohorts` (`STRATA`, by `Person.is_cohort`): one intersection over everyone is cut to
+    next to nothing by the persons whose sets are narrowest (the cohorts'), so `--decisions`, `--signatures` and `--retest` take a
+    stratum's own."""
     q = decision_question(ref)
     formed = {pid: formed_set(w, p, q, foldable) for pid, p in sorted(w.persons.items())
               if stratum is None or p.is_cohort == (stratum == "cohorts")}
@@ -545,12 +545,13 @@ def read_signatures(seed: int) -> dict:
             p.manner_offset = {}          # a single-pursuit holder: his own manner offset is not part of what the signature reads
         tops: Counter = Counter()
         for _label, ref in common_referents(wk):
-            _handed, keyed, order = common_set(wk, ref, foldable)
-            for pid in keyed:
-                r = attribute_top(wk.persons[pid], [keyed[pid][key] for key in order], fx, draw,
-                                  believed_odds_query(wk, wk.persons[pid]), decision_question(ref))
-                if r["top"] is not None:
-                    tops[r["top"].verb] += 1
+            for stratum in STRATA:
+                _handed, keyed, order = common_set(wk, ref, foldable, stratum)
+                for pid in keyed:
+                    r = attribute_top(wk.persons[pid], [keyed[pid][key] for key in order], fx, draw,
+                                      believed_odds_query(wk, wk.persons[pid]), decision_question(ref))
+                    if r["top"] is not None:
+                        tops[r["top"].verb] += 1
         modal = min(tops, key=lambda v: (-tops[v], v)) if tops else None
         out[k] = {"tops": tops, "modal": modal, "opposed": sorted(v for v in tops if v in rows[k]["opposes"])}
     by_modal: dict = {}
@@ -604,11 +605,9 @@ def read_retest(w, ticks: int = RETEST_TICKS) -> dict:
     foldable = resolvable_verbs()
     self_k = self_n = btw_k = btw_n = readings = 0
     for _, ref in common_referents(w):
-        _, keyed, order = common_set(w, ref, foldable)
+        _, keyed, order = common_set(w, ref, foldable, "cast")
         tops: dict = {}
         for pid in keyed:
-            if w.persons[pid].is_cohort:
-                continue
             p = w.persons[pid]
             cands = [keyed[pid][k] for k in order]
             if len(cands) < 2:

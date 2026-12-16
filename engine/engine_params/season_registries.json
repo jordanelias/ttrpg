@@ -11298,7 +11298,7 @@
           "eligibility": [
             "own"
           ],
-          "eligibility_note": "B21b.18 (CP-T09-09, AM-F-17; `FA \u00a73.3` S7): `own` -- *\"any person\"*: a plot is a man's, and he sits in no seat for it. A guard cohort holds no pursuit and forms no choice, and the cell refuses a cohort on either side. [ASSUMPTION; medium; Jordan to correct; revert: delete the row.]",
+          "eligibility_note": "B21b.18 (CP-T09-09, AM-F-17; `FA \u00a73.3` S7): `own` -- *\"any person\"*: a plot is a man's, and he sits in no seat for it. A guard cohort holds its territory's temperament (S-R06.ch.04) and forms no choice, and the cell refuses a cohort on either side. [ASSUMPTION; medium; Jordan to correct; revert: delete the row.]",
           "beneficiary": "actor",
           "beneficiary_note": "THE PLOTTER: the plot is his ambition (`world_q.ambitions`). The invitee's gain is his own commit.",
           "governing": [

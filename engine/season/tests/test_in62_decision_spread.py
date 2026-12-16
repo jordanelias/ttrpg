@@ -315,7 +315,7 @@ def test_in62_decisions_cast_stratum_pursuit_share_falls_under_control():
     n = sum(sum(row["deciders"].values()) for row in cast(shipped))
     assert n >= 200, n
     ship_p, ctl_p = (sum(k for row in cast(r) for d, k in row["deciders"].items() if "pursuit" in d) for r in (shipped, control))
-    assert ship_p > ctl_p, (ship_p, ctl_p, n)
+    assert ship_p - ctl_p >= n // 20, (ship_p, ctl_p, n)      # a margin of a twentieth of the readings: 146 against 120 of 276 clears it, 367 against 357 did not
 
 
 def test_in62_arm_0_holds_one_vector_one_conviction_and_reads_no_goals_file():
