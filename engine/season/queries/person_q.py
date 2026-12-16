@@ -305,6 +305,36 @@ def grievance_against(p: Person, q: str, fx=None, tick: Optional[int] = None) ->
     return GrievanceParts(deeds, stance, creed, (deeds + stance) + creed)
 
 
+def names_holder(p: Person, holder: str) -> bool:
+    """B51.04: DOES `p`'S OWN LEDGER NAME `holder` AS HOLDING A SEAT OR RUNG: `holders_named` (the claims of a `hold` opening) or `believed_holder` (the
+    `held_by` claim B38.04/B38.05 deposit, which is all a commoner holds of the seat over him), over each object his ledger says something of. His ledger only
+    (AX-2); over-inclusive as `holders_named` is, so the caller that knows the seats (`world_q.aggrieved_at`) gives the holders it asks about."""
+    for x in {c.subject for c in p.ledger if c.predicate == HELD_BY_PREDICATE or c.predicate in HOLD_OPEN_KINDS}:
+        if holder in holders_named(p.ledger, x) or believed_holder(p, x) == holder:
+            return True
+    return False
+
+
+def aggrieved_toward(p: Person, holder: str, bar: Optional[float], fx=None, tick: Optional[int] = None, named: bool = False) -> bool:
+    """B51.04 (J-4; R-1, R-15): IS `p` AGGRIEVED TOWARD `holder`, the ONE predicate (`world_q.aggrieved_at` and B51.11's gathering call it): his own ledger names
+    `holder` as holding a seat (`names_holder`) and `grievance_against(p, holder, fx).deeds >= bar`, the wrongs his own ledger attributes to him, read at
+    `tick` (a caller holding a stored `Person` passes `w.tick`, as `grievance_against` asks). For a holder whose faction `p` shares by seat
+    (`officers_named`) the bar is `Fixtures betrayal_band` where it is set (the side gate, its one owner: he who must be loyal is aggrieved only past the
+    duty decline's own bar). `bar` `None` is the control and the revert: nobody is aggrieved. Computed when read, stored nowhere; person-side, no World (AX-2).
+    A bar that is not a positive number is refused, since `deeds >= 0` would aggrieve everyone toward everyone he names. `named=True` is the caller's word that it read `holder` off
+    the claims `names_holder` reads (`world_q.aggrieved_at` does, from `holders_named` and `believed_holder`), so the ledger is not walked a second time for it."""
+    if bar is None:
+        return False
+    if not bar > 0:
+        raise ValueError(f"aggrieved_threshold {bar} is not a positive number: a person with no wrong done him would read aggrieved (B51.04)")
+    if holder == p.id or not (named or names_holder(p, holder)):
+        return False
+    band = None if fx is None else fx.get("betrayal_band")
+    if band is not None and holder in officers_named(p, office_factions(p)):
+        bar = band
+    return grievance_against(p, holder, fx, tick).deeds >= bar
+
+
 #: B21d.05: what a commitment to a rival creed adds to `grievance_against`: one valence step, the unit every addend is read on.
 CREED_STEP = 0.0 - MEMBER_BAND   # [JUSTIFIED: one valence step -- the stance row's unit, which `deed_steps` (B10.09) and the grudge's cap (`MEMBER_BAND`) read too]
 #: B21d.05: THE MOST A PERSON'S BUILD-TIME STATE CAN READ in `grievance_against` -- the grudge's cap plus the creed's step (a stance row carries no

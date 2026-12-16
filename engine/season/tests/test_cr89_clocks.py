@@ -244,15 +244,15 @@ def _check_ci_mu_shift_on():
 
 
 def _check_ci_theocratic_occasion_on():
-    """CI >= mass seizure: the Church head's head question carries the Crown's creed and is mandatory; off, it is not marked."""
+    """CI >= mass seizure: the Church head's head question carries the Crown's creed; off, it does not."""
     read = {}
     for on in (False, True):
         w = build_realm(0, fixtures=_fx(*(["ci_theocratic_occasion_on"] if on else [])))
         head = _head(w, CHURCH)
         _believe(w, head, CI, 60)
         q = Q.questions_for(w, w.persons[head])[0]
-        read[on] = (q.mandatory, (CROWN, "Proposition") in q.classes)
-    assert read == {False: (False, False), True: (True, True)}, read
+        read[on] = (CROWN, "Proposition") in q.classes
+    assert read == {False: False, True: True}, read
 
 
 def _check_ci_church_decline_on():
@@ -286,7 +286,7 @@ def _check_turmoil_violence_relief_on():
 
 
 def _check_turmoil_vassal_war_on():
-    """Believed breakdown: a vassal head's (Hafenmark's) head question carries the Crown's creed and is mandatory; the King, believing the same, is no vassal."""
+    """Believed breakdown: a vassal head's (Hafenmark's) head question carries the Crown's creed; the King, believing the same, is no vassal."""
     read = {}
     for on in (False, True):
         for faction in ("fac_hafenmark", CROWN, CHURCH):
@@ -294,10 +294,10 @@ def _check_turmoil_vassal_war_on():
             head = _head(w, faction)
             _break_down(w, head)
             q = Q.questions_for(w, w.persons[head])[0]
-            read[(on, faction)] = (q.mandatory, (CROWN, "Proposition") in q.classes)
-    assert read[(True, "fac_hafenmark")] == (True, True) and not read[(False, "fac_hafenmark")][0], read
-    assert not read[(True, CROWN)][0] and not read[(False, CROWN)][0], "the sovereign's head was occasioned against his own creed"
-    assert not read[(True, CHURCH)][0], "a head sworn to no seat of the sovereign's faction is no vassal"
+            read[(on, faction)] = (CROWN, "Proposition") in q.classes
+    assert read[(True, "fac_hafenmark")] and not read[(False, "fac_hafenmark")], read
+    assert read[(True, CROWN)] == read[(False, CROWN)], "the sovereign's head was occasioned against his own creed"
+    assert read[(True, CHURCH)] == read[(False, CHURCH)], "a head sworn to no seat of the sovereign's faction is no vassal"
 
 
 def _check_nation_functions_on():
@@ -349,8 +349,8 @@ def test_two_heads_at_war_convene_at_believed_turmoil_three_only_with_the_row_on
     assert not any(read[(True, 2)].values()), read
 
 
-def test_a_declare_trigger_opens_a_mandatory_question_and_decides_nothing():
-    """A-47: at believed breakdown with `turmoil_vassal_war_on`, the vassal head's head question is the off-arm question marked mandatory with the Crown's creed
+def test_a_declare_trigger_opens_a_question_and_decides_nothing():
+    """A-47: at believed breakdown with `turmoil_vassal_war_on`, the vassal head's head question is the off-arm question with the Crown's creed
     stamped -- nothing else about it moves; `declare` on the creed is one candidate among others he forms; forming it wrote nothing (the hash), executed no
     `declare` (no `war.declared`, no WAR Proposition)."""
     slate = {}
@@ -364,7 +364,6 @@ def test_a_declare_trigger_opens_a_mandatory_question_and_decides_nothing():
         assert not any(p.mood == Q.WAR_MOOD for p in w.propositions.values()) and not any(e.kind == "war.declared" for e in w.log)
         slate[on] = (qs, _formed(w, head, qs[0]))
     (off_q, off_c), (on_q, on_c) = slate[False], slate[True]
-    assert on_q[0].mandatory and not off_q[0].mandatory
     assert on_q[0].id == off_q[0].id and on_q[0].referents == off_q[0].referents, "the trigger chose another question"
     assert set(on_q[0].classes) - set(off_q[0].classes) <= {(CROWN, "Proposition")}, "the trigger stamped more than the creed"
     assert (CROWN, "Proposition") in on_q[0].classes

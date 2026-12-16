@@ -5231,7 +5231,7 @@ rosters:
       reached, for a person, by the referent about which his OWN ledger holds at least `at` claims of the `counts` kinds, the referent
       one of the `about` class (`World.class_of`). A claim of the person's own ledger and nobody else's: the count is per
       (person, axis), never summed across holders (L3 clause 2). Reaching the count FORCES NO ACT (L5): `questions_for` stamps the
-      referent as a classed referent on the question he answers and marks that question `mandatory` (A-47), and the rows declaring
+      referent as a classed referent on the question he answers (A-47; the unread `mandatory` mark was deleted at B51.04), and the rows declaring
       the referent's class form on it for the chooser's draw. Loaded by `data/rosters.py::_load_tally_axes` (`counts` non-empty, no
       kind twice; `about` one of the three; `at` a whole number above 0), `counts` held at import to `data/verbs.py::EVENT_KINDS`
       (`_check_tally_axes`). The members are CONTENT, authored design-first per arc, not a dial.
@@ -5256,7 +5256,7 @@ rosters:
       rule_failures: {counts: [dispensation.ignored, place.surrendered], about: person, at: 3}
       # NSC-08 ("Ehrenwall's Coup"): the military order's readiness against the ruling authority -- a field he marched to and lost
       # (`field.lost`, `march`'s Lost band, anchored on the marcher) and a town he yielded under arms. At the count the question is
-      # mandatory (A-47) and its rows on a Person are the order's to choose among: the ultimatum is an act.
+      # a stamped referent (A-47) and its rows on a Person are the order's to choose among: the ultimatum is an act.
       # [ASSUMPTION; medium; Jordan to correct; revert: delete this member and NSC-08's overlay file]
       military_failures: {counts: [field.lost, place.surrendered], about: person, at: 3}
 
@@ -5292,6 +5292,15 @@ rosters:
     # `steps:`, so the occasion is worth `Fixtures.occasion_steps` (shipped 4.5); `narrows` stays false (`petition` forms on a complaint he holds anyway).
     # [ASSUMPTION; medium; Jordan to correct: a short town's people petition it, at the shipped worth -- basis: c_famine BS-6 (a), the term's own producer; revert: delete this row]
     complaint:   {answered_by: [petition], needs: shortfall}
+    # v14 B51.04 (J-4, J-5; R-1, R-3, R-10, R-23): A PERSON'S OWN GRIEVANCE BECOMES A PETITION. `aggrieved` is `world_q.aggrieved_at`'s term: the holders his OWN ledger says wronged him
+    # past `Fixtures aggrieved_threshold` (`person_q.aggrieved_toward`), stamped as `Complaint`, `petition`'s class, so the row answers a wrong done him by a holder over where he stands.
+    # D-6: the producer reads his own ledger and his own edges (the store asked only to class an id and gate a seat); D-8: `conspire` is not rostered (`plot_targets` already carries the
+    # holder as `Target`), `evade / defy` is not (its subject is the order, a `Record`), `riot` answers the gathering (B51.11), `sabotage` is not added. `steps: 2.0` is the worth of THIS
+    # occasion in place of `Fixtures.occasion_steps` (shipped 4.5): the drafted, ruled-on-delegation value (ED-WR-0025 (b); the parity round read resist share 0.68 -> 0.35 and 0.17 -> 0.05 at
+    # 2.0). `narrows` stays false (`petition` forms on a complaint he holds anyway). H-1142.
+    # [ASSUMPTION; medium; Jordan to correct: a wronged person weighs petitioning the holder at 2.0 steps, below the common 4.5 -- basis: ED-WR-0025 (b); revert: delete the `steps` key (the row then
+    # reads `occasion_steps`), or delete the row.]
+    aggrieved:   {answered_by: [petition], steps: 2.0}
 
 tables:
 

@@ -85,6 +85,7 @@ from .person_q import (
 from .person_q import attributed_deeds, deed_term, grievance_fade, holds_dispute, known_persons, suffered_deeds   # `holds_dispute`: v11 CR-87, the `dispute` stem's one owner
 # v12 B11.08: who holds a seat, and whether it is empty, as the ASKER's own claims say (`08_FI_01`); and the existence reading `questions_for` asks of a person subject.
 from .person_q import stands_for, held_against, holders_named, vacant_named, addressees_of, content_kind, petition_addressee, recent_claims, stability   # `stability`: B21s.03, the one reader of unrest
+from .person_q import aggrieved_toward, believed_holder   # B51.04: the one predicate of a person's own grievance, and the held_by reader
 # v12 B25.05: the petition's matter and delivery (`complaints_held`, `petitions_held`, `petition_ignored_by`) read the asker's own claims through the person-side owners.
 # v11 CR-35 (B21c.02): the seat a docketed election names is its petition's about-key (`petitioned_seat`).
 from .person_q import ABOUT_KEYS
@@ -211,8 +212,8 @@ def tally_reached(w: World, p: Person) -> tuple:
     summed across holders), sorted by id, never twice. `()` while the registry is empty, as shipped, and for a person whose ledger
     holds no full tally. A referent's class is asked of the World (`class_of`, as `stage_referents` asks it); no claim and no count is.
 
-    ⚠ IT OPENS A QUESTION AND DECIDES NOTHING (L5, A-47): nothing fires at the count. `questions_for` stamps the referent and marks the
-    question `mandatory`; what he does with it is the chooser's draw. Resolver-side and read-only."""
+    ⚠ IT OPENS A QUESTION AND DECIDES NOTHING (L5, A-47): nothing fires at the count. `questions_for` stamps the referent (it marked the
+    question `mandatory` until B51.04 deleted the unread mark); what he does with it is the chooser's draw. Resolver-side and read-only."""
     if not TALLY_AXES:
         return ()
     registry = set(TALLY_AXES)
@@ -4815,7 +4816,7 @@ def declare_occasion(w: World, p: Person) -> tuple:
       * `ci_theocratic_occasion_on`: that faction is the Church (`rosters.church_faction`) and his believed CI is at the band the trigger reads; or
       * `turmoil_vassal_war_on`: he believes the realm broken (`person_q.believed_breakdown` over `arrangements.determining_arrangement()`'s sittings),
         the vassal head's war, occasioned WITHOUT A CLAIM (A-103: a claim is an occasion, never a gate; this is another occasion);
-    else `()`. AN OCCASION ONLY: `questions_for` stamps it on his head question and marks that question mandatory (B10.71's rule); whether he declares
+    else `()`. AN OCCASION ONLY: `questions_for` stamps it on his head question and marks that question mandatory (its mark, B10.71's, was deleted at B51.04: nothing read it); whether he declares
     is his choice, and whether the act passes is its fold's (A-47). Read-only; `()` with both switches off, nothing read."""
     fx = w.fixtures
     theocratic, vassal = fx.get("ci_theocratic_occasion_on"), fx.get("turmoil_vassal_war_on")
@@ -6505,9 +6506,15 @@ def complaints_held(w: World, p: Person) -> tuple:
                                      for c in recent_claims(p.ledger, w.fixtures.get("estimate_window_seasons")))
     accused = tuple(dict.fromkeys(x for x in deed_doers(p.ledger, {"kinds": sorted(COVERT_KINDS)}, p.id) + conclusions_held(w, p)
                                   if x in w.persons and x != p.id))
-    matters = ((here,) if short else ()) + accused
-    # v12 B25.24: A MATTER HE HAS FILED TO ITS LORD, WHICH THE LORD HOLDS STILL UNANSWERED, IS NOT RAISED AGAIN: his own ledger records the filing (a petition content
-    # claim of his own doing, `Claim.doer`, on those terms, to that lord), and the lord's `petitions_held` still names the terms. An answered or lost one is raised anew.
+    return unfiled_matters(w, p, ((here,) if short else ()) + accused)
+
+
+def unfiled_matters(w: World, p: Person, matters: tuple) -> tuple:
+    """`matters` LESS THE ONES HE HAS FILED AND HIS LORD HOLDS STILL UNANSWERED (the tail of `complaints_held`, one owner now that B51.04's `aggrieved` matters read it too).
+    v12 B25.24: A MATTER HE HAS FILED TO ITS LORD, WHICH THE LORD HOLDS STILL UNANSWERED, IS NOT RAISED AGAIN: his own ledger records the filing (a petition content
+    claim of his own doing, `Claim.doer`, on those terms, to that lord), and the lord's `petitions_held` still names the terms. An answered or lost one is raised anew."""
+    if not matters:
+        return matters
     filed = {(_petition_terms(content_said(c)), a) for c in p.ledger
              if c.doer == p.id and content_kind(c) == PETITION_RECORD_KIND for a in addressees_of(content_said(c))}
     if not filed:
@@ -6532,11 +6539,31 @@ def governors_named(w: World, p: Person) -> tuple:
     here = containing_rung_of(p)
     if here is None:
         return ()
+    return tuple(dict.fromkeys(h for s in seats_over(w, here) for h in holders_named(p.ledger, s) if h in w.persons and h != p.id))
+
+
+def seats_over(w: World, here: str) -> list:
+    """THE SEATS WHOSE PURVIEW REACHES `here` (`state/gate.py::purview_reaches`, the one owner), NEAREST FIRST: by how soon the walk up from `here` (`ancestry`) reaches their rung,
+    then by the roster's seat order (`SEAT_ROW_BY_ID`; an unrostered seat after), then by id -- `governors_named`'s order, now shared with `aggrieved_at` (B51.04)."""
     chain = ancestry(w, here)
     roster = {s: i for i, s in enumerate(SEAT_ROW_BY_ID)}
-    reaching = sorted((s for s, off in w.offices.items() if purview_reaches(w, off, here)),
-                      key=lambda s: (chain.index(w.offices[s].rung) if w.offices[s].rung in chain else len(chain), roster.get(s, len(roster)), s))
-    return tuple(dict.fromkeys(h for s in reaching for h in holders_named(p.ledger, s) if h in w.persons and h != p.id))
+    return sorted((s for s, off in w.offices.items() if purview_reaches(w, off, here)),
+                  key=lambda s: (chain.index(w.offices[s].rung) if w.offices[s].rung in chain else len(chain), roster.get(s, len(roster)), s))
+
+
+def aggrieved_at(w: World, p: Person) -> tuple:
+    """THE HOLDERS `p` IS AGGRIEVED TOWARD (v14 B51.04; J-4, J-5; R-1, R-3, R-24), sorted by id: each person his OWN ledger names as holding a seat whose purview reaches where
+    he stands (`seats_over`; named by `holders_named` or by the `held_by` claim B38.04/B38.05 deposit, `believed_holder`, which is all a commoner holds of the seat over him),
+    less himself, toward whom `person_q.aggrieved_toward(p, H, Fixtures aggrieved_threshold, w.fixtures, w.tick)` holds -- the one predicate, over the wrongs his own ledger
+    attributes to H (`grievance_against`, `.deeds`). The occasion `questions_for` stamps as `aggrieved`: the holder is put before HIM, as a matter to petition; the holder is
+    never stamped by his subjects' grievance (nothing here reads another person's ledger, AX-2; no sum crosses holders, `holonic` §22.4). `()` while the threshold is `None`
+    (the control and the revert), before any ledger is read. Resolver-side and read-only. [ASSUMPTION; medium; Jordan to correct; revert: `aggrieved_threshold` `None`.]"""
+    bar = w.fixtures.get("aggrieved_threshold")
+    here = containing_rung_of(p)
+    if bar is None or here is None:
+        return ()
+    held = {h for s in seats_over(w, here) for h in (*holders_named(p.ledger, s), believed_holder(p, s)) if h in w.persons and h != p.id}
+    return tuple(h for h in sorted(held) if aggrieved_toward(p, h, bar, w.fixtures, w.tick, named=True))
 
 
 def unrest_governors(w: World, p: Person) -> tuple:
@@ -6659,7 +6686,8 @@ OCCASION_TERMS = (
     "grievance_creed", "war_field", "claim_creed", "occasion_referent", "declare", "tally", "heir",
     "detainee", "dispute", "accusable", "plot_target", "founder", "enemy",
     "fabric", "resented", "needy", "upkeep", "market", "settlement",
-    "complaint", "governor", "petition_held", "unrest")      # B21s.03: the governors of a town he holds a sign of unrest about; B12c: the classed terms the material verbs added (each name its producer's noun); B25.05: the petition's matter, its addressees, and a petition held by its addressee
+    "complaint", "governor", "petition_held", "unrest",      # B21s.03: the governors of a town he holds a sign of unrest about; B12c: the classed terms the material verbs added (each name its producer's noun); B25.05: the petition's matter, its addressees, and a petition held by its addressee
+    "aggrieved")      # v14 B51.04: the holders his own ledger says wronged him past the bar, as the matter of a petition (`aggrieved_at`)
 # v14 B48.02: the roster `rosters.yaml: rosters.occasion_answers` names occasions by these terms, so a key that names none is refused at import.
 _OCCASION_TERM_SET = frozenset(OCCASION_TERMS)
 if set(OCCASION_ANSWERS) - _OCCASION_TERM_SET:
@@ -7295,10 +7323,9 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
     # B21.23 (`06_FA_decree_binds` edit 4; A-24, A-47 [ASSUMPTION; medium; Jordan to correct; revert: `recall_suspicion` `None`,
     # the occasion off]): AND, BESIDE THE VACANCIES, THE PERSONS WHOSE DEFIANCE OF HIS WRITS HAS REACHED THE THRESHOLD AND THE SEATS HE
     # MAY STRIP FROM THEM (`recalls`), as `Person` and `Office`. The occasion only; the recall is `revoke`'s draw.
-    # B12b.13 (`09_WR_provided_arcs` edit 1; A-47, A-48, L5; [ASSUMPTION; medium; Jordan to correct; revert: drop `reached` from the splice and
-    # the `mandatory` replace below]): AND, LAST, THE REFERENTS HE HAS FILLED A TALLY OF (`tally_reached`: at least `at` claims of an authored
+    # B12b.13 (`09_WR_provided_arcs` edit 1; A-47, A-48, L5; [ASSUMPTION; medium; Jordan to correct; revert: drop `reached` from the splice]): AND, LAST, THE REFERENTS HE HAS FILLED A TALLY OF (`tally_reached`: at least `at` claims of an authored
     # axis's kinds about one referent in his OWN ledger), as the class `World.class_of` gives each -- the rows declaring that class form on
-    # them -- AND THE QUESTION HE ANSWERS IS MARKED `mandatory`: it is already first on his slate (it is `out[0]`), and the mark says it may
+    # them -- AND (until B51.04 deleted the unread mark) THE QUESTION HE ANSWERS WAS MARKED `mandatory`: it is already first on his slate (it is `out[0]`), and the mark said it may
     # not be passed over for another. It opens a scene and DECIDES NOTHING (L5). `()` while `tally_axes` is empty, as shipped, so the output is byte-identical.
     reached = tally_reached(w, p)
     told = ledger_names(p.ledger)
@@ -7332,7 +7359,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
              ("claim_creed", claim_creeds(w, p)),
              # v12 B21d.06 (CR-89 (3); A-47, A-103; [ASSUMPTION; medium; Jordan to correct; revert: each switch off]): AND THE REFERENTS OF HIS AMBITIONS
              # RAISED AT A BELIEVED BAND (`occasion_referents`: `nation_functions`' realm rung, as `Rung`), AND THE SOVEREIGN'S CREED WHERE A BAND OCCASIONS HIS
-             # `declare` (`declare_occasion`, as `Proposition`) -- which also marks the question mandatory, below. `()` with every switch off.
+             # `declare` (`declare_occasion`, as `Proposition`) -- stamped on the head question, no longer marked. `()` with every switch off.
              ("occasion_referent", occasion_referents(w, p, standing)), ("declare", occasion),
              ("tally", reached),
              # v14 B43.07 (c_succ BS-2; [ASSUMPTION; medium; Jordan to correct; revert: drop this term and the `heir` row of `occasion_answers`]), APPENDED LAST:
@@ -7411,20 +7438,27 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
     # with no complaint, and then the output is byte-identical.
     complaints = complaints_held(w, p)
     held_terms.append(("complaint", tuple((x, COMPLAINT_CLASS) for x in complaints)))
-    held_terms.append(("governor", tuple((g, GOVERNOR_CLASS) for g in governors_named(w, p)) if complaints else ()))
+    # v14 B51.04 (J-4, J-5; R-1, R-3; [ASSUMPTION; medium; Jordan to correct; revert: `aggrieved_threshold` `None`, which empties `aggrieved_at`; delete the `aggrieved` term, its
+    # `OCCASION_TERMS` name and its `occasion_answers` row]): A PERSON'S OWN GRIEVANCE IS AN OCCASION -- the holders his own ledger says wronged him past the bar (`aggrieved_at`), less a
+    # matter he has filed that his lord holds unanswered (`unfiled_matters`, `complaints_held`'s own rule), as `Complaint`, the class `petition` forms on (the row's `referent_class`; a
+    # `Person` stamp would form nothing that answers), and beside one the governors he may address it to. The holder is stamped only on the question of the person aggrieved, by that
+    # person's own ledger: never by his subjects' (T-b: it opens a question and decides nothing). `()` while `aggrieved_threshold` is `None`.
+    aggrieved = unfiled_matters(w, p, aggrieved_at(w, p))
+    held_terms.append(("governor", tuple((g, GOVERNOR_CLASS) for g in governors_named(w, p)) if complaints or aggrieved else ()))
     # B21b.08 (IN-30's occasion; CP-T09-01): AND, LAST, HIMSELF AS A FOUNDER where he has left a faction and holds a seat or land (`creed_occasion`), as `Founder` --
     # no collection, `Detainee`'s shape; `decision/options.py::opening_set` offers the creed `utter` on it. REVERT: drop these two lines.
     if creed_occasion(w, p):
         held_terms.append(("founder", ((p.id, FOUNDER_CLASS),)))
     if out or added or any(pcs for _, pcs in held_terms):
         held_terms.append(("enemy", tuple((e, ENEMY_CLASS) for e in enemies_heard(w, p))))
+    held_terms.append(("aggrieved", tuple((h, COMPLAINT_CLASS) for h in aggrieved)))      # v14 B51.04, APPENDED LAST
     held = tuple(pc for _, pcs in held_terms for pc in pcs)
     if added or held:
         first = added[0] if added else held[0][0]
         head = out[0] if out else Question(f"q:need:{first}", "need", (), first)
         stamped = _stamped(head, added, w, held,
                            tuple((i, n) for n, ids in terms for i in ids) + tuple((i, n) for n, pcs in held_terms for i, _ in pcs))
-        out[:1] = [replace(stamped, mandatory=True) if reached or occasion else stamped]
+        out[:1] = [stamped]      # v14 B51.04: the post-sort `mandatory` mark of `reached` / `occasion` is deleted -- no reader in `decision/`, `loop/`, `seam/`, `harness/` or `boot/` (the pre-sort `opens_mandatory` stays)
     # v12 B21d.06: AND THE BANDS HE BELIEVES THE REALM IN ride the question he answers (`Question.bands`), only while a trigger reading them person-side is on.
     if out and any(w.fixtures.get(s) for s in PERSON_SIDE_TRIGGERS):
         out[:1] = [replace(out[0], bands=believed_bands(w, p))]

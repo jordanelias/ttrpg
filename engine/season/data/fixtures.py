@@ -2202,6 +2202,14 @@ DEFAULT_FIXTURES = Fixtures(
     # [ASSUMPTION; medium; Jordan to correct; shipped `True`; revert: `False`, the control.]
     # [JUSTIFIED: engine/season/hole_register.yaml H-40 -- the fade rate it reads is `claim_decay_per_season`, H-40's; this switch only routes the grievance readers through it]
     grievance_fades=True,             # `H-40`, swept False (control; revert) / True (SHIPPED, B51.08)
+    # v14 B51.04 (J-4, J-5; R-1, R-3, R-24): A PERSON'S OWN GRIEVANCE IS AN OCCASION. A holder his own ledger names over where he stands (`world_q.aggrieved_at`) is put
+    # before him as a matter to petition (`Complaint`, the class `petition` forms on; `rosters.yaml: occasion_answers.aggrieved`) once the wrongs his own ledger attributes to
+    # that holder (`person_q.grievance_against(...).deeds`, read faded when `grievance_fades` is on) reach this bar, in stance steps; for a holder whose faction he shares by seat the
+    # bar is `betrayal_band`'s. `None` is the CONTROL and the REVERT (no one is aggrieved, the occasion is empty); it opens a question and decides nothing (T-b).
+    # SHIPS 1.0 on the v16 R01.motion card's "built on", the unit a deed's step is read on (`MEMBER_BAND`'s), above which the wrong is one the person holds more than a grudge of.
+    # [ASSUMPTION; medium; Jordan to correct; shipped 1.0; revert: `None`.]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-1141 -- the bar on a grievance, drafted 1.0 (one stance step of wrongs); injected and swept None (control, revert) / 1.0 (SHIPPED) / 2.0]
+    aggrieved_threshold=1.0,          # `H-1141`, swept None (control; revert) / 1.0 (SHIPPED, B51.04) / 2.0
     # v12 B21d.06 (CR-89 commit (3); A-47, A-103; ED-IN-0343, ED-IN-0345): EACH CLOCK BAND'S TRIGGER, ONE SWITCH EACH, ALL SHIPPED OFF. A switch off reads
     # nothing and moves nothing (every hash is what it was); on, the band it names is read off the PERSON'S OWN BELIEVED clock (`person_q.believed_clock`),
     # never the true one, through a term that already exists. The bands' thresholds are B21d.02's fixtures above (`ci_*`, `turmoil_*`, H-633). "The Church"
@@ -2209,10 +2217,10 @@ DEFAULT_FIXTURES = Fixtures(
     # on CR-90's reading (B21d.07 to B21d.09; the four CI bands are B98's). [ASSUMPTION; medium; Jordan to correct; revert: each switch False]
     #   `ci_pursuit_gain_on`        CI >= assertive: a Church member's `seize`, `establish`, `open_case` gain, in the `pursuit` term, the row read as aligned one step on every axis he weighs (`decision/choose.py::band_pursuit_gain`).
     #   `ci_mu_shift_on`            CI >= reach: the Church side of a social roll against a non-Church party takes one named level (`advantage_sources: church_reach`, a mu-shift; never an Ob term).
-    #   `ci_theocratic_occasion_on` CI >= mass_seizure: the Church head's next question carries the sovereign's creed (`declare`'s referent) and is mandatory (B10.71); he decides.
+    #   `ci_theocratic_occasion_on` CI >= mass_seizure: the Church head's next question carries the sovereign's creed (`declare`'s referent); he decides.
     #   `ci_church_decline_on`      CI >= dominant, >= ascendant: a non-Church man's opponent-rule verb on a Church officer his ledger names loses one valence step per band (`stance`).
     #   `turmoil_violence_relief_on` Turmoil >= tension: on a violent row the restraint of regard (a NEGATIVE stance term) is relieved by one share per Turmoil band of the row's bands (CR-87's cost).
-    #   `turmoil_vassal_war_on`     believed breakdown (Turmoil >= crisis and failed sittings): a vassal head's next question carries the sovereign's creed, no claim needed, and is mandatory.
+    #   `turmoil_vassal_war_on`     believed breakdown (Turmoil >= crisis and failed sittings): a vassal head's next question carries the sovereign's creed, no claim needed.
     #   `nation_functions_on`       every head seat carries the `goals.yaml` row `nation_functions` (seeded at build only while on: `data/goals.py::switched`), its question raised at Turmoil >= tension.
     # [JUSTIFIED: engine/season/hole_register.yaml H-636 -- a band's trigger, shipped off (CR-89 commit (3): "each shipped off"); a switch, not a number, swept False (SHIPPED, the control) / True]
     ci_pursuit_gain_on=False,         # `H-636`, swept False (control, SHIPPED) / True
