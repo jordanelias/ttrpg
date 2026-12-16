@@ -376,6 +376,9 @@ def test_in10_a_channel_confer_onto_a_held_office_deposits_no_claim_about_the_ou
     holder."""
     w, d = _gov_world()
     w.add_tenure(Tenure("t_reeve_mid", "p_mid", "off_reeve", "hold", since=0))
+    # v14 B49.02: `confer` forms only on a seat his OWN ledger names vacant (`person_q.vacant_named`), not on every seat he is told of; the duke's news of the reeve's seat
+    # is the vacancy he heard at -2, older than `p_mid`'s seating (the world holds it, his ledger does not know), so the conferral onto a held office still forms.
+    hears_of(w.persons[DUKE], "off_reeve", "p_gone", kind="tenure.closed", when=-2)
     _commission(w, DUKE, "off_reeve", "p_low")
     assert "off_reeve" in world_q.seats_named(w, w.persons[DUKE])
     q, got = _confers_on(w, DUKE, "off_reeve")

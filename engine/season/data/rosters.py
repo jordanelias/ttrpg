@@ -2458,14 +2458,36 @@ for _name in {n for _cf, _others in COMPATIBLE_WITH.items() for n in (_cf, *(_ot
                    needs="a `token_class: faction` name, as key and in each list")
 
 
-#: `{mood, predicate}` -- B21b.05 (IN-30): the shape of a creed Proposition (`rosters.yaml: factions.creed`). The realm builder mints
-#: each rostered faction's creed in it; `queries/world_q.py::faction_props` reads every Proposition of this shape as a faction.
+def _check_creed(creed: dict) -> None:
+    if not {"mood", "predicate"} <= set(creed) or not set(creed) <= {"mood", "predicate", "poles"} \
+            or not all(isinstance(creed[k], str) and creed[k] for k in ("mood", "predicate")):
+        raise Unspecified(
+            f"rosters.yaml `factions.creed` is {creed!r}, not a non-empty `mood` and `predicate` and at most a `poles`", "rosters.yaml -- factions",
+            needs="`creed: {mood: <a Proposition mood>, predicate: <the creed predicate>[, poles: {<faction>: {<affiliation>: -1 | 1}}]}` and no other key",
+            law="B21b.05 (IN-30) -- a creed Proposition is identified by its mood and predicate; B38.14 adds the optional `poles`; any other key would be read by nothing")
+    if not isinstance(creed.get("poles", {}), dict):
+        raise Unspecified(f"rosters.yaml `factions.creed.poles` is {creed['poles']!r}, not a mapping", "rosters.yaml -- factions",
+                          needs="`poles: {<faction>: {<affiliation>: -1 | 1}}`", law="B38.14 -- a creed's poles are keyed by the faction that holds them")
+    for _cf, _cpoles in (creed.get("poles") or {}).items():
+        require_member(_cf, FACTIONS, f"`factions.creed.poles` names {_cf!r}, which is not a faction", "rosters.yaml -- factions",
+                       law="B38.14 -- a creed's poles belong to a faction the roster names", needs="key `poles:` by a `token_class: faction` name")
+        if not isinstance(_cpoles, dict):
+            raise Unspecified(f"`factions.creed.poles.{_cf}` is {_cpoles!r}, not a mapping", "rosters.yaml -- factions",
+                              needs="`{<affiliation>: -1 | 1}`", law="B38.14 -- a creed pole is an affiliation and a side")
+        for _ca, _cs in _cpoles.items():
+            require_member(_ca, AFFILIATIONS, f"`factions.creed.poles.{_cf}` names {_ca!r}, which is not an affiliation", "rosters.yaml -- factions",
+                           law="B38.14 -- a creed pole is an `affiliations` member", needs="an `affiliations` roster member")
+            if isinstance(_cs, bool) or _cs not in (-1, 1):
+                raise Unspecified(f"`factions.creed.poles.{_cf}.{_ca}` is {_cs!r}, not -1 or 1", "rosters.yaml -- factions",
+                                  needs="`-1` or `1`", law="B38.14 -- a creed pole's side is a sign only, as the `affiliation_engagement` cells' own")
+
+
+#: `{mood, predicate[, poles]}` -- B21b.05 (IN-30): the shape of a creed Proposition (`rosters.yaml: factions.creed`). The realm builder mints
+#: each rostered faction's creed in it; `queries/world_q.py::faction_props` reads every Proposition of this shape as a faction. B38.14 (`20_NARRATIVE_D`
+#: edit 1): the optional `poles: {<faction>: {<affiliation>: -1 | 1}}` names the affiliation poles a faction's creed stands on (sign only, the
+#: `affiliation_engagement` cells' own rule); `queries/world_q.py::engaged_poles` joins them to the goal pairs. No faction need carry one.
 FACTION_CREED = roster_map("factions", "creed")
-if set(FACTION_CREED) != {"mood", "predicate"} or not all(isinstance(v, str) and v for v in FACTION_CREED.values()):
-    raise Unspecified(
-        f"rosters.yaml `factions.creed` is {FACTION_CREED!r}, not exactly a non-empty `mood` and `predicate`", "rosters.yaml -- factions",
-        needs="`creed: {mood: <a Proposition mood>, predicate: <the creed predicate>}` and no other key",
-        law="B21b.05 (IN-30) -- a creed Proposition is identified by its mood and predicate alone; any other key would be read by nothing")
+_check_creed(FACTION_CREED)
 
 
 def is_faction_proposition(pid: str, prop=None) -> bool:

@@ -697,7 +697,7 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                     if len(seats) > 1:
                         cand_ops = {**cand_ops, VIA: st}
                     if founding and subject == p.id:        # B21b.08: the founder's own `utter` is the creed's (above)
-                        cand_ops = {**cand_ops, **FACTION_CREED, "value": p.id}
+                        cand_ops = {**cand_ops, "mood": FACTION_CREED["mood"], "predicate": FACTION_CREED["predicate"], "value": p.id}
                     # B24p.24: AND HOW HARD HE WOULD RIG THE SITTING, where the act carries a rig and he has the power to work one.
                     if verb in RIGGED_VERBS:
                         cand_ops = rig_offer(p, v, verb, subject, cand_ops, fx)
