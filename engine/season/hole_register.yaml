@@ -9468,15 +9468,15 @@ rows:
 
   - id:        H-1483
     tier:      1
-    hole:      "`test_choose_watch.py::test_decision_spread_counts_equal_through_hook_and_wrapper` READS RED ON THE REPAIRED SLATE AND GREEN ON 74607db (R08.in/1). One deliberation of seed 0's first season, `p_npc_005`'s, disagrees: the chooser's hook reports the sampled top `oblige off_riskbreaker_covert`, the test's re-scoring (`decision_spread.attribute_top`) `create_record p_npc_070`. Both read the same 23 candidates, the same scores (three `commit` rows tied at 0.2606, then `create_record` 0.1816, `oblige` 0.0608) and the same ranked order; only the sampled order differs, and `draw_factory` is a pure function of the world seed and tick. Reading the second scoring before the chooser runs (instead of after) did not move it. The cause is not found."
+    hole:      "THREE TESTS READ RED ON THE REPAIRED SLATE AND GREEN ON 74607db, AND ALL THREE TOUCH ONE DELIBERATION, `p_npc_005`'S AT SEED 0 (R08.in/1): `test_choose_watch.py::test_decision_spread_counts_equal_through_hook_and_wrapper`, `test_scruple.py::test_forgone_scores_exceed_released_lead` and `test_field_scene.py::test_the_three_field_entries_print_one_hash`. Cause found for the first: the chooser SETTLES EFFORT (`choose.settle_efforts`, `npc_effort`): `oblige off_riskbreaker_covert` leads at effort 2 and scores 0.1322, where the test's re-scoring (`decision_spread.attribute_top`, which does not settle efforts) scores the bare candidate 0.0608, so the two sample different tops from identical candidates; the hook is right and the old wrapper the test keeps is blind to it. The other two are the same family and NOT traced: the scruple oracle reads `Scene.forgone` and gets `()` where it expects `create_record p_npc_070` (a struck candidate that out-scores the lead; `forgone_of` returns `()` when `id(lead)` is not in `_scores`, which an effort-settled copy may not be), and `play_surface` (a seat taking the ranked list whole) and `field_scene --policy auto` print different one-season hashes where they are the same run. None is a defect of the slate repair's rows; each was latent until a person's top became an effort-bearing `oblige` rather than one of about thirty."
     kind:      "MECHANISM"
-    owner:     "`engine/season/decision/choose.py` (`_sample_order`, the chooser's call of it) and `engine/season/harness/decision_spread.py::attribute_top`; the test above"
+    owner:     "`engine/season/decision/choose.py` (`make_ranker`'s `forgone_of`, `settle_efforts`), `engine/season/harness/decision_spread.py::attribute_top`, `engine/season/decision/sheet.py` (the player's space); the three tests above"
     grade:     "measured"
     default:   "none"
     site:      ""
     sweep:     []
-    unblocks:  "the equality the test states: that what the chooser sampled is what the instrument reads, for every deliberation of a season"
-    cite:      "MEASURED 2026-12-16 on this branch: `PYTHONHASHSEED=0` and `1`, both red; green on 74607db. Owner of the red until found: R08.in (it is red on its tree and not on its open sha, CLAUDE.md section 0.4)."
+    unblocks:  "the three tests green: the instrument reading what the chooser reads, `forgone` kept for an effort-settled lead, a seat taking the list whole equal to the automated run"
+    cite:      "MEASURED 2026-12-16 on this branch (`PYTHONHASHSEED=0`; the first also at 1): each red here, each green on 74607db. `CH._sample_order` logged for `p_npc_005` at the season's first deliberation: chooser ranked `oblige off_riskbreaker_covert` 0.1322 effort 2, wrapper 0.0608 no effort. Owner until found: R08.in (red on its tree, green on its open sha, CLAUDE.md section 0.4)."
     source:    "workplan v16 R08.in/1 (open 74607db)"
 
 discharges:
