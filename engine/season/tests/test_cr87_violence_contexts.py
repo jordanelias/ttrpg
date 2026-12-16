@@ -410,6 +410,11 @@ def test_guard_weight_is_the_sum_over_guards_at():
                         payload={DETERMINED_BY: "a_b3711"}))
     assert world_q.guards_at(w, court) == [guard, "p_npc_083"]
     assert world_q.guard_weight(w, court) == w.persons[guard].weight + w.persons["p_npc_083"].weight
+    # THE ATTACKER'S OWN SEAT: against the Duchess, a man sworn only to her seat is her retainer, not a guard; her guard stays on
+    # the roster by his second oath, standing for the Princess's seat. FALSIFIER: walk `besides`'s own seats and p_npc_083 is listed.
+    duchess = next(t.subject for t in w.tenures if t.kind == "hold" and t.live and t.object == "off_duchess_hafenmark")
+    assert world_q.guards_at(w, court, besides=duchess) == [guard]
+    assert world_q.guard_post(w, court, guard, besides=duchess) == "off_princess"
     checked = 0
     for r in w.rungs:
         guards = world_q.guards_at(w, r)

@@ -58,7 +58,7 @@ from ..trace_log import TRACE
 from .resolve import _milli
 from ..seam.wrappers.sigma import bench_reading
 from .effects_information import FORCE_KEY        # B28.06: a challenge's `force`, the writ's key (`_eff_issue`, `_eff_challenge`)
-_DEGREE_OF = {label: d for d, label in DEGREE_LABEL.items()}   # B28.06: a band's label -> the ladder's own member, for `DEGREE_ORDINAL`
+_ORDINAL_OF = {label: DEGREE_ORDINAL[d] for d, label in DEGREE_LABEL.items()}   # B28.06: a band's label -> its ladder ordinal (the ladder owner's two maps, joined)
 
 # B11.66: THE KIND OF EVENT WHOSE HEARER'S DEPOSIT IS THE TOLD CHANNEL'S, `claim.held` of what was said -- not a deed SEEN, so no notice draw reaches it (the source's "a telling ... is unchanged").
 TELLING_KIND = "news.told"
@@ -1387,7 +1387,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
         if challenged is None:
             continue
         force = rec.subject_matter.get(FORCE_KEY)
-        held = conf if force is None else round(conf * DEGREE_ORDINAL[_DEGREE_OF[force]] / DEGREE_ORDINAL[Degree.OVERWHELMING])
+        held = conf if force is None else round(conf * _ORDINAL_OF[force] / DEGREE_ORDINAL[Degree.OVERWHELMING])
         for pid in sorted(w.persons):
             p = w.persons[pid]
             if not any(c.subject == rec.id for c in p.ledger):

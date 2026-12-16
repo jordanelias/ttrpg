@@ -123,7 +123,7 @@ def _access(self, w, token: Token, a: Act, row) -> list:
     Failure still ends with `fight.stopped`; no fallback act is invented. Nothing here names a person or a place."""
     if context_of(a) not in ACCESS_CONTEXTS:
         return []
-    place = place_of(w, (a.payload or {}).get(row.opponent_operand()) if isinstance(a.payload, dict) else None)
+    place = place_of(w, a.payload.get(row.opponent_operand()) if isinstance(a.payload, dict) else None)
     if place is None or guard_weight(w, place, besides=a.actor) <= 0:
         return []
     margin = access_margin(w, a.actor, place, draw_factory(w.world_seed, lambda: w.tick)(a.actor, f"access:{a.id}"))

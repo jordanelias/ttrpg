@@ -123,7 +123,8 @@ def _fights(w, holder, victim) -> list:
 
 def _context(w, holder, victim):
     p = w.persons[holder]
-    return violence_context_of(p, _question(w, holder), victim, VIOLENCE_CONTEXTS["fight"], O.held_record_claims(p))
+    return violence_context_of(p, _question(w, holder), victim, VIOLENCE_CONTEXTS["fight"], O.held_record_claims(p),
+                               {"fx": w.fixtures})
 
 
 def _fold_fight(w, d, holder, victim):

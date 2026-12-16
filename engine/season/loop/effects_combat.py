@@ -269,7 +269,7 @@ def _eff_kill(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     # kind alone -- never a body subject's kind, and never on a party who did not grow (the filter above).
     named += tuple(Subject.entity("persons", pid, earns=GROWN_KINDS, fields=("capability",)) for pid in grown)
     # B14.15: THE SCENE'S SHAPE rides each success Event once (`scene_observed`, `carry_scene`).
-    named = carry_scene(named, scene_observed(tuple(dict.fromkeys((a.actor, who))), res.result.get("shape")))
+    named = carry_scene(named, scene_observed(parties, res.result.get("shape")))
     # B28.37: each settling party is its own subject on `stance`, earning the `(Person, stance)` matrix row's own kind (read off its owner, as
     # `GROWN_KINDS` is), which `accept` does not declare: the mark rides no Event (`_fold` emits a band's declared kinds only).
     named += tuple(Subject.entity("persons", pid, earns=matrix_row("Person", "stance").emits, fields=("stance",)) for pid in forgiven)
@@ -576,7 +576,8 @@ def _eff_capture(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
     `person.captured` alone."""
     # B37.14 (`HAP_C` edit 4): THE FORMED ACT FOUGHT NO SCENE. Its synthetic result (`loop/encounter.py::_access`) carries `surrender` and
     # `stopped` and no wound state, so there is no wound to read: its base writes nothing, and the edge below is the whole of its write.
-    base = NO_CHANGE if _stopped(res) is not None else _eff_kill(w, a, res)
+    stopped = _stopped(res)
+    base = NO_CHANGE if stopped is not None else _eff_kill(w, a, res)
     # ⚠ THE WOUNDED PARTY DOES NOT EARN THE CAPTURE. `_eff_kill` names each party with his band's declared kinds
     # (`own_kinds`), and `Wounded` declares `person.captured` so a wounded yielder's Event can be emitted; left
     # on the party, a wounded scene with NO yield would report a capture nobody made (ID-9). Only the edge earns it.
@@ -595,14 +596,14 @@ def _eff_capture(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
         return base
     # B37.12 (`HAP_C` edit 8b, A-97): THE EXERCISED SEAT MAY TAKE HIM -- `may_warrant`, or he is the man this encounter's
     # access draw stopped (`_stopped`), whom the gate's `detention` admits to the guard sworn to `via`.
-    if a.via is None or not (may_warrant(w, a.actor, a.via, prisoner) or _stopped(res) == prisoner):
+    if a.via is None or not (may_warrant(w, a.actor, a.via, prisoner) or stopped == prisoner):
         return base
     # B29.02 (`14_VERBS_PHYSICAL_A` A2 [ASSUMPTION; medium; Jordan to correct; revert: `seat = a.via`]): CUSTODY GOES TO THE COURT WHOSE WARRANT IT IS --
     # `_eff_arrest`'s rule (the issuing seat of the first warrant `warrants_for` reads whose holder could close the custody), read here and not
     # re-decided; with no such warrant it is the seat the act is exercised through, as before. THE STOPPED MAN IS HELD FOR `via` ALONE: his
     # detention is the gate's `detention` basis, which admits a `detain` on the seat the guard is sworn to and no other, so a warrant from
     # another seat the guard happens to hold is not read for him (it would point the edge at a seat that basis does not reach).
-    seat = None if _stopped(res) == prisoner else _warrant_custody_seat(w, a.actor, prisoner)
+    seat = None if stopped == prisoner else _warrant_custody_seat(w, a.actor, prisoner)
     if seat is None:
         seat = a.via
         if not _may_close_custody(w, seat, prisoner):

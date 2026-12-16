@@ -26,7 +26,6 @@ from typing import Any, Callable, Optional
 from ..data.rosters import AMOUNT_SHARE_KEY, FACTION_CREED, RIG_KEY, RIG_LEVELS, STANCE_MAX, WORKS_VERBS
 from ..data.rosters import UTTER_MOOD_BY_SOURCE, collection_class, mints_what_it_says     # B25.06: the mood an utterance is spoken in, by the question's source
 from ..data.fixtures import UTTER_CONTENT_ON      # B25 close: the shipped arm of `utter_content`, which the cites of an utterance follow
-from ..data.fixtures import DEFAULT_FIXTURES      # the registry `enmity` reads where a caller's memo carries none (`violence_context_of`'s default)
 from ..data.requires import (
     OWN_STATE_STEMS, RECORD_SOURCED_OPERANDS, SENSITIVITY_STEMS, SHORTFALL_PREDICATE,
     SHORTFALL_SOURCED_OPERANDS, STOCK_PREDICATE, VIA, ScalarThreshold, binding_of, evaluate,
@@ -903,7 +902,7 @@ def _enmity_context(p: Person, q: Question, r: str, records: list, memo: dict) -
     against = held_against(p, r)
     if not against:
         return False
-    fx = memo.get("fx") or DEFAULT_FIXTURES        # `violence_context_of`'s own default memo is `{}`: the shipped registry, never a KeyError
+    fx = memo["fx"]                   # the caller's params registry (the World's), never the shipped default: `enmity` reads one owner
     if max(-1.0, sum(float(row[1]) * float(row[2]) for row in against) / STANCE_MAX) > fx.get("enmity_floor"):
         return False
     if "rivals" not in memo:           # depends on the actor alone, never on `r`: one pass over the successions per call
@@ -927,7 +926,8 @@ _OPPONENT_STRATA = frozenset(VERB_TABLE[v].stratum for v in VIOLENT_OPPONENT_VER
 def violence_context_of(p: Person, q: Question, r: str, contexts: tuple, records: list,
                         memo: Optional[dict] = None) -> Optional[str]:
     """THE FIRST OF `contexts` (`rosters.yaml: violence_contexts`' line) IN WHICH `p` HOLDS VIOLENCE AGAINST `r`, or
-    `None`. The one reader of the decline, for `opening_set` and any instrument that asks why a fight formed."""
+    `None`. The one reader of the decline, for `opening_set` and any instrument that asks why a fight formed. A line holding
+    `enmity` needs `memo["fx"]`, the caller's params registry (B37.13): there is no shipped-default fallback."""
     memo = {} if memo is None else memo
     return next((name for name in contexts if VIOLENCE_CONTEXT_READERS[name](p, q, r, records, memo)), None)
 
