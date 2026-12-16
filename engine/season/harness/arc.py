@@ -571,7 +571,7 @@ def who_changed(w, before: dict, log=None) -> dict:
             continue
         for f in PERSON_FIELDS:
             if getattr(p, f) != was[f]:
-                kinds, verbs = behind[pid][f] if f in behind.get(pid, {}) else ([], set())
+                kinds, verbs = behind[pid][f]
                 out.setdefault(pid, {})[f] = {"kinds": tuple(kinds), "verbs": tuple(sorted(verbs))}
     return out
 

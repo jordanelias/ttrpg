@@ -16,11 +16,10 @@ from types import SimpleNamespace as NS
 import pytest
 
 from ..data.verbs import DEED_KINDS
-from ..decision.sheet import account
 from ..epistemic import Seen
 from ..harness import chronicle as CH
 from ..harness import storybar as SB
-from ..queries.person_q import _seen_index, deed_doer, journal
+from ..queries.person_q import _seen_index, account, deed_doer, journal
 from ..state.carriers import Claim
 
 SEED, SEASONS, CAP = 0, 2, 10
@@ -119,9 +118,9 @@ def test_two_persons_sharing_a_reach_get_different_journals(driven):
     assert checked >= 1, "no deed in the realm is held by one person who saw who did it and one who did not"
 
 
-def test_a_journal_call_per_person_moves_no_hash():
+def test_a_journal_call_per_person_moves_no_hash(driven):
     """HASH EQUAL: `content_hash()` of `build_realm(0)` over two seasons is equal with and without a journal call per person per season."""
-    plain, _, _ = SB.drive(SEED, SEASONS, "off", CAP)
+    plain, _, _ = driven                                                                # the fixture is the same `drive(SEED, SEASONS, "off", CAP)`, read only by its other tests
     called = []
 
     def journals(w, _summary, _n):

@@ -3729,10 +3729,16 @@ class Derivation:
     unattributed: bool
 
 
+def sightings_of(c: Claim, seen: tuple):
+    """THE SIGHTINGS A CLAIM LANDED WITH, in the order he holds them: for a TOLD `c` (`chain`) the sightings its telling carried on its own chain (`seen[4]`), else his own on the claim's
+    `(subject, when, lap)` (`seen[0]`); `()` where none. `seen` is `_seen_index` over the same ledger."""
+    return seen[4].get((c.subject, c.when, c.lap, c.chain), ()) if c.chain else seen[0].get((c.subject, c.when, c.lap), ())
+
+
 def names_a_doer(c: Claim, seen: tuple) -> bool:
     """DOES ANY CLAIM OF HIS NAME WHO DID `c`: its own `doer`, a `who` its value carries, a `who` on the sighting it landed with (his own, or the one its telling carried),
     or `deed_doer`'s pairing. `seen` is `_seen_index` over the same ledger."""
-    sighted = seen[4].get((c.subject, c.when, c.lap, c.chain), ()) if c.chain else seen[0].get((c.subject, c.when, c.lap), ())
+    sighted = sightings_of(c, seen)
     return (c.doer is not None or getattr(c.value, "who", None) is not None
             or any(getattr(s.value, "who", None) is not None for s in sighted) or deed_doer(c, seen) is not None)
 
@@ -3820,7 +3826,7 @@ def journal(p: PersonInterior, since: tuple, k: int = _CONTROL_VIEW_K) -> tuple:
     out, doers = [], []
     for r in rows:
         c = r.claim
-        sighted = seen[4].get((c.subject, c.when, c.lap, c.chain), ()) if c.chain else seen[0].get((c.subject, c.when, c.lap), ())
+        sighted = sightings_of(c, seen)
         struct = c.value if c.predicate == SEEN_PREDICATE else next((s.value for s in sighted if getattr(s.value, "who", None) is not None), None) \
             or next((s.value for s in sighted), None)
         who = c.doer or getattr(c.value, "who", None) or getattr(struct, "who", None) or (deed_doer(c, seen) if is_deed(c) else None)

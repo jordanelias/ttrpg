@@ -96,14 +96,15 @@ from ..data.matrix import MATRIX, Step
 from ..loop.driver import SeasonDriver, resolvable_verbs
 from ..data.verbs import EVENT_KINDS, VERB_TABLE, opportunity_key
 from ..queries import world_q
-from ..queries.person_q import legitimacy, stability
+from ..queries.person_q import SOVEREIGN_FACTION, holders_named, legitimacy, stability
 from ..queries.world_q import commensurate
 from ..state.carriers import Receipt, subject_of
 from ..state.gate import PERSON_DIED, TENURE_CLOSED
 from ..state.ids import ROOT
-from ..data.rosters import CONVICTION_MOVED, FOLD_KINDS, SEASONS_OF_YEAR
+from ..data.rosters import CONVICTION_MOVED, FOLD_KINDS, HEAD_SEAT, SEASONS_OF_YEAR
 from .corpus_run import _Records, attempts, closed_by, closes, graded_losses, refusal_sets, seats
 from . import probes as P
+from .soak import _occasion_row
 from ..boot.realm import COHORT_PREFIX, build_realm
 
 #: arm name -> {fixture name: value}; each value is a member of that fixture's own declared `sweep:`
@@ -123,7 +124,8 @@ ARMS = {
 }
 
 #: arm name -> the `SeasonDriver` steps `drive` replaces, on the driver instance, with one that returns `[]` (B36.12). The loop is not
-#: edited: `SeasonDriver.season` calls `self.calendar(token)`, and an instance attribute answers before the class's `calendar`.
+#: edited: `SeasonDriver.season` calls `self.calendar(token)`, and an instance attribute answers before the class's `calendar`. The cut replaces the WHOLE step
+#: on the instance, so it also skips the real step's `w.step = Step.CALENDAR`, its trace calls and its `w.discard_caches()`, not only the Events it returns.
 CUTS = {"no_calendar": ("calendar",)}
 
 
@@ -529,8 +531,6 @@ def reign(w) -> tuple:
     `w.tick - 1` (the driver advances the tick at the end of a season) over `rosters.yaml: seasons_of_year`, the holder is read BY PLURALITY OF
     LEDGERS -- each person votes for the holder his own ledger names newest (`person_q.holders_named`), ties by id -- and no world truth is read; `None` where no
     ledger names one. The head seat is the sovereign faction's (`person_q.SOVEREIGN_FACTION`, `rosters.HEAD_SEAT`). Reads only."""
-    from ..data.rosters import HEAD_SEAT, SEASONS_OF_YEAR
-    from ..queries.person_q import SOVEREIGN_FACTION, holders_named
     t, seat = w.tick - 1, HEAD_SEAT.get(SOVEREIGN_FACTION)
     votes = Counter(named[0] for p in w.persons.values() if (named := holders_named(p.ledger, seat)))
     top = max(votes.values(), default=0)
@@ -541,7 +541,6 @@ def reign(w) -> tuple:
 def _occasion_key(w, d, a) -> tuple:
     """`(question source, claim predicate)` of act `a`'s occasion: for a `claim_landed` question the predicate of the claim in the actor's own ledger (`?` where
     it has since been evicted), for a `need` question the predicate of its Proposition, `-` otherwise; `("none", "-")` for an act with no question."""
-    from .soak import _occasion_row
     occ = _occasion_row(d, a)
     if occ is None:
         return ("none", "-")
@@ -581,7 +580,6 @@ def overlaps(w, d, bounds: list, snaps: list, reigns: list = None) -> dict:
     THE THREE LINES. `strife`: for each of `STRIFE_VERBS`, the five commonest `(question source, claim predicate)` of the verb's acts formed (the act store) and
     executed (`_occasion_key`). `world`: by `(world kind, verb)`, the executed acts one of whose Events names in `causes` an Event no act emitted (a world Event), each
     act once per kind. `reign`: `reigns`, per season, `(year, season of the year, believed holder by plurality of ledgers)`."""
-    from .soak import _occasion_row
     rows = read(w.log, d.act_of, bounds)["acts"]
     seen_acts = attempts(w, len(bounds))
     done = {a.id for a, made, refused in seen_acts if made and not refused}
@@ -623,9 +621,10 @@ def overlaps(w, d, bounds: list, snaps: list, reigns: list = None) -> dict:
     formed, executed = ({v: Counter() for v in STRIFE_VERBS} for _ in range(2))
     for a, _made, _refused in seen_acts:
         if a.verb in STRIFE_VERBS:
-            formed[a.verb][_occasion_key(w, d, a)] += 1
+            key = _occasion_key(w, d, a)
+            formed[a.verb][key] += 1
             if a.id in done:
-                executed[a.verb][_occasion_key(w, d, a)] += 1
+                executed[a.verb][key] += 1
     out["strife"] = {v: {"formed": formed[v].most_common(5), "executed": executed[v].most_common(5)} for v in STRIFE_VERBS}
     kind_of = {e.id: e.kind for e in w.log if e.id not in d.act_of}
     elicited: dict = {}
@@ -1099,8 +1098,16 @@ class _Drawn(float):
     __slots__ = ()
 
 
-for _op in ("add", "radd", "sub", "rsub", "mul", "rmul", "truediv", "rtruediv"):
-    setattr(_Drawn, f"__{_op}__", (lambda f: lambda self, other: (lambda r: r if r is NotImplemented else _Drawn(r))(f(self, other)))(getattr(float, f"__{_op}__")))
+def _op(f):
+    """The `_Drawn` form of float method `f`: its result re-marked as `_Drawn`, `NotImplemented` passed through."""
+    def op(self, other):
+        r = f(self, other)
+        return r if r is NotImplemented else _Drawn(r)
+    return op
+
+
+for _name in ("add", "radd", "sub", "rsub", "mul", "rmul", "truediv", "rtruediv"):
+    setattr(_Drawn, f"__{_name}__", _op(getattr(float, f"__{_name}__")))
 _Drawn.__neg__ = lambda self: _Drawn(float.__neg__(self))
 
 
@@ -1274,13 +1281,14 @@ NOISE_DRAWS = (1, 2)
 
 def run_seed(seed: int, seasons: int, arm: str, cap=None, executed: bool = False, with_overlaps: bool = False,
              control: str = "none", with_situations: bool = False, with_stories: bool = False, seat=None, null: bool = False,
-             world: str = "realm") -> dict:
+             world: str = "realm", with_hash: bool = True, with_verbs: bool = True) -> dict:
     """`drive_control`, then `read`; the result carries the resolved-act count, each season's `estimates` and the world's end `hash`
     too.
 
     `executed` (CR-15), off by default, adds `"executed"` (`read`'s executed rows over
     `refusal_sets`) and `"items"` (`executed_items`); the default result is the same without them.
     `with_situations` (B36.05) adds `"situations"` (`situation_reading`, which reads `"executed"` for idleness); it moves nothing.
+    `with_hash` and `with_verbs`, on by default, are the end `"hash"` (`content_hash`) and `"verbs"` (`executed_verbs`) keys; `compare` turns off the one nothing reads (the hash outside the flat control, the verbs outside a two-arm comparison).
     The result always carries `"turns"` (B36.11, `turns`), printed on the per-seed line; it reads only and moves no hash.
     `with_stories` (B36.15) adds `"stories"`: `{"res": stories(...), "count": story_count, "seen": {shape id: the first instance rendered by `story_instance_text`}, "null": the shapes counted
     over `redrawn` (`null`, else `None`)}`; `seat` is `stories`'; `world` is `realm` (`build_realm`) or `valley` (`harness/valley.py::build`, the arm and the chooser unchanged). All read only.
@@ -1315,8 +1323,10 @@ def run_seed(seed: int, seasons: int, arm: str, cap=None, executed: bool = False
     out["estimates"] = per
     out["closes"] = closes(w, d.act_of, bounds)
     out["turns"] = turns(w, d.act_of)
-    out["verbs"] = executed_verbs(w, len(bounds))
-    out["hash"] = w.content_hash()
+    if with_verbs:
+        out["verbs"] = executed_verbs(w, len(bounds))
+    if with_hash:
+        out["hash"] = w.content_hash()
     if with_overlaps:
         out["overlaps"] = overlaps(w, d, bounds, snaps, reigns)
     if with_situations:
@@ -1333,24 +1343,28 @@ def run_seed(seed: int, seasons: int, arm: str, cap=None, executed: bool = False
 
 def compare(arms, seeds, seasons: int, cap=None, executed: bool = False, with_overlaps: bool = False,
             control: str = "none", with_situations: bool = False, with_stories: bool = False, seat=None, null: bool = False,
-            world: str = "realm") -> list:
+            world: str = "realm", with_hash: bool = True) -> list:
     """`[{"arm", "seeds": {seed: per_season}, "pooled": per_season}]`, one per arm in `arms` order, every realm run under `control`.
 
     `executed` (CR-15) adds, beside each of those, `"executed_per_season"` and `"executed_total"` on a
     seed's entry and `"executed_pooled"` on the arm's, the `executed_per_season` / `executed_summary`
     readings; every default key is read as before, and the pooled comparison the CLI prints as
     EQUAL/DIFFER stays the default one. A seed's entry also holds the end `hash` and, under `with_situations`, `situations`; under `with_stories` (B36.15) `stories`
-    (`run_seed`'s, with `seat`, `null`). `world` is `run_seed`'s."""
+    (`run_seed`'s, with `seat`, `null`). `world` is `run_seed`'s. `with_hash` (on by default) is whether a seed's entry holds the end `hash`; it also holds `verbs` only for a two-arm comparison, the one reading of them."""
     out = []
     for arm in arms:
         by_seed, pooled_rows, pooled_items = {}, [], []
         for seed in seeds:
-            r = run_seed(seed, seasons, arm, cap, executed, with_overlaps, control, with_situations, with_stories, seat, null, world)
+            r = run_seed(seed, seasons, arm, cap, executed=executed, with_overlaps=with_overlaps, control=control, with_situations=with_situations,
+                         with_stories=with_stories, seat=seat, null=null, world=world, with_hash=with_hash, with_verbs=len(arms) == 2)
             by_seed[seed] = {"per_season": per_season(r["acts"].values(), seasons),
                              "unread": r["unread"],
                              "resolved": r["resolved"],
-                             "hash": r["hash"],
-                             "estimates": r["estimates"], "closes": r["closes"], "turns": r["turns"], "verbs": r["verbs"]}
+                             "estimates": r["estimates"], "closes": r["closes"], "turns": r["turns"]}
+            if with_hash:
+                by_seed[seed]["hash"] = r["hash"]
+            if len(arms) == 2:
+                by_seed[seed]["verbs"] = r["verbs"]
             if with_overlaps:
                 by_seed[seed]["overlaps"] = r["overlaps"]
             if with_situations:
@@ -1855,8 +1869,9 @@ def _compare_cli(ap, args) -> int:
         print(f"storybar world={args.world} pin-rolls={args.pin_rolls} null={args.null} seat={args.seat}")
     hashes: dict = {}
     for control in (("none", "flat") if args.control == "flat" else ("none",)):
-        res = compare(args.arms, seeds, args.seasons, args.cap, args.executed_only, args.overlaps, control, args.situations,
-                      args.stories, args.seat, args.null, args.world)
+        res = compare(args.arms, seeds, args.seasons, args.cap, executed=args.executed_only, with_overlaps=args.overlaps, control=control,
+                      with_situations=args.situations, with_stories=args.stories, seat=args.seat, null=args.null, world=args.world,
+                      with_hash=args.control == "flat")
         tag = "" if control == "none" else f" {control}"
         for i, arm_res in enumerate(res):
             arm = arm_res["arm"]

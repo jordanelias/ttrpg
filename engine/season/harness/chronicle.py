@@ -116,11 +116,10 @@ from ..data.rosters import MARGIN_ENDING
 from ..data.rosters import PERSON_DIED
 from ..data.verbs import VERB_TABLE
 from ..loop.effects_combat import FIGHT_ROUNDS, FIRST_BLOOD, LEAD_CHANGES
-from ..decision.sheet import account
 from ..queries.cache import deposit_index
 from ..queries.inputs import (DISMISSED_STAGE, EXCHANGE_CELLS, FAILED_STAGE, VOIDED_KIND, is_adjourned, is_answered, is_dismissed, is_excluded, is_failed,
                               is_filed, is_first, is_voided)
-from ..queries.person_q import SOURCE_TAG, regard_parts
+from ..queries.person_q import SOURCE_TAG, account, regard_parts
 from ..queries.world_q import LAPSED_KIND
 from ..state.attribution import causing_act, event_by_id
 from ..state.carriers import is_clock_stage, subject_of
@@ -167,18 +166,19 @@ def closing_ends(rows: dict, log, act_of: dict, closed: dict) -> dict:
     return {aid: out[aid] for aid in rows if aid in out}
 
 
-def closing_chain(rows: dict, log, act_of: dict, closed: dict) -> list:
+def closing_chain(rows: dict, log, act_of: dict, closed: dict, ends: dict = None) -> list:
     """B36.06 -- the chain that ENDS ON A CLOSE, root first (`--pick close`). `closed` is `corpus_run.closed_by(w, act_of)`: handed in, because which
     Events close something reads the World's records and tenures. The end is the act of `closing_ends` whose closing Event kind is rarest in the
     log, then the one of the latest season, then the first logged. Walking back, an act's antecedent is the act among its `cross` antecedents at
-    depth - 1 whose verb is rarest among the acts of `act_of`, then the first logged. `deepest_chain(rows)` where no act closed anything. Pure."""
-    ends = closing_ends(rows, log, act_of, closed)
+    depth - 1 whose verb is rarest among the acts of `act_of`, then the first logged. `deepest_chain(rows)` where no act closed anything. `ends` is `closing_ends`' result
+    where the caller already holds it (read here when not given). Pure."""
+    ends = closing_ends(rows, log, act_of, closed) if ends is None else ends
     if not ends:
         return deepest_chain(rows)
     order = {aid: i for i, aid in enumerate(rows)}
     end = min(ends, key=lambda a: (ends[a], -rows[a]["season"], order[a]))
-    verb_seen = Counter(a.verb for a in {a.id: a for a in act_of.values()}.values())
     verb = {a.id: a.verb for a in act_of.values()}
+    verb_seen = Counter(verb.values())
     chain, cur = [end], end
     while rows[cur]["depth"] > 1:
         want = rows[cur]["depth"] - 1
@@ -857,8 +857,9 @@ def main(argv=None) -> int:
     picked = "depth"
     if args.pick == "close":
         closed = closed_by(w, d.act_of)
-        picked = "close" if closing_ends(rows, w.log, d.act_of, closed) else "depth(no-act-closed-anything)"
-        chain = closing_chain(rows, w.log, d.act_of, closed)
+        ends = closing_ends(rows, w.log, d.act_of, closed)
+        picked = "close" if ends else "depth(no-act-closed-anything)"
+        chain = closing_chain(rows, w.log, d.act_of, closed, ends)
     else:
         chain = deepest_chain(rows)
     head = (f"chronicle seed={args.seed} seasons={args.seasons} arm={args.arm} cap={args.cap} "

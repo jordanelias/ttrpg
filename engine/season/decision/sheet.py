@@ -57,7 +57,7 @@ from typing import Any, Callable, Iterable, Mapping, Optional, Sequence
 from ...substrate.descriptors import ATTRIBUTE_GLOSSES, CAPABILITIES, attribute_key
 from ..data.rosters import AFFILIATIONS, SEEN_PREDICATE
 from ..gaps import Forbidden
-from ..queries.person_q import AccountRow, LedgerReader, Value, account, decisiveness, recognised   # noqa: F401 -- `AccountRow`, `account`: re-exported (B36.08)
+from ..queries.person_q import LedgerReader, Value, account, decisiveness, recognised   # noqa: F401 -- `account`: re-exported (B36.08), the name `play_surface` and older tests import from here
 from ..state.carriers import Act, Candidate, Claim, Person, PersonInterior, Question, Scene, View, fade_of, frozen
 from .choose import TERM_NAMES, Ranked, _believed_chance, _payload_of, make_ranker, release
 from .options import ledger_weigh, own_state_declines
@@ -338,8 +338,8 @@ def offer(p: PersonInterior, v: View, fx: Any, verbs: Optional[frozenset] = None
 
 
 # ACCOUNT (B34.03) -- what he has learned since a point, from his own ledger and nothing else. `AccountRow` and `account` live in `queries/person_q.py`
-# (B36.08: the journal, a person-side Query, is built over them and `person_q` may not import `decision/`); they are re-exported here, the one name the
-# sheet's callers import.
+# (B36.08: the journal, a person-side Query, is built over them and `person_q` may not import `decision/`); `account` alone is re-exported here, for the older
+# callers (`play_surface` and tests); new code imports both from `person_q`.
 
 
 # ---------------------------------------------------------------------------------------------------

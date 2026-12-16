@@ -39,7 +39,7 @@ from ..harness import arc as ARC
 from ..harness import chronicle as CH
 from ..harness import storybar as SB
 from ..harness.corpus_run import closed_by
-from ..decision.sheet import account
+from ..queries.person_q import account
 from ..state.carriers import Claim, Question, Receipt
 
 SEED, SEASONS, CAP = 0, 2, 10
