@@ -128,7 +128,7 @@ def test_a_proceeding_row_reads_the_same_owner(monkeypatch):
                 t.until = w.tick                                         # vacant: the arm is the law in force
         assert world_q.constitution_in_force(w) == arm
         for rid, row in ROWS.items():
-            ok = world_q.lawful(w, "argue", row)
+            ok = world_q.lawful(w, row)
             assert ok == (not _refused_unlawful(w, row)), (arm, rid)
             checked += 1
             refused += not ok
