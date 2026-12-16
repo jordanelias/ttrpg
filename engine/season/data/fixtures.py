@@ -1601,11 +1601,11 @@ DEFAULT_FIXTURES = Fixtures(
     # `H-694` (B27.04; SC_C edits 3-4, `16_PESSIMIST_SC_C_a_verdict_names_its_party`). HOW FAR A SENTENCE LOWERS A HEARER'S REGARD FOR THE CONVICTED: for each
     # sentence (`rosters.yaml: counterparty_kinds`, a `matter.determined` or `arrest.made` claim) a person holds of `x`, `queries/person_q.py::regard` adds
     # `0 - sentence_gain x relation(p, judge)`, `relation = 1 + regard_gain x clamp(stance_toward(p, judge) / STANCE_MAX, -1, 1)` (the relation `teller_weight`
-    # applies to a teller; `1` where `p` cannot name the judge). `0.0` is the CONTROL and SHIPS: `regard_parts`' `sentenced` addend reads nothing into `regard` and every content hash
-    # is the one before B27.04. The flip is B98's; the source proposes 1.0.
+    # applies to a teller; `1` where `p` cannot name the judge). `0.0` is the CONTROL: `regard_parts`' `sentenced` addend reads nothing into `regard`. SHIPPED AT 1.0 (B98.48, R07.ch): the source's first live value; its gate
+    # (three hearers planted at -25, 0, +25 read three distinct falls in stance order) is `tests/test_verdict_witnessed.py`; no sentence is pronounced in the realm until S-R04.c3.01 dockets a matter (read-gate).
     # [ASSUMPTION; medium; Jordan to correct -- the sweep's points; basis: no document gives the magnitude, so one valence step at weight 1 on the stance scale is the proposed first live value; revert: 0.0, the control.]
-    # [JUSTIFIED: engine/season/hole_register.yaml H-694 -- site: Fixtures sentence_gain, graded `assumption`; no document gives how far a sentence moves regard for the convicted, so it is injected at the control and swept 0 / 1 / 2]
-    sentence_gain=0.0,                 # `H-694`, swept 0 (control, SHIPPED) / 1 / 2
+    # [JUSTIFIED: engine/season/hole_register.yaml H-694 -- site: Fixtures sentence_gain, graded `assumption`; no document gives how far a sentence moves regard for the convicted, so it is shipped at the source's proposed 1.0 and swept 0 / 1 / 2]
+    sentence_gain=1.0,                 # `H-694`, swept 0 (control) / 1 (SHIPPED, B98.48) / 2
     # `H-464` (B10.04; `U5a_CHAR_owed_amendments` §2). HOW MUCH A FULL REGARD WEIGHS IN THE STANCE TERM: `decision/choose.py::stance_term` reads the arm's
     # value times `stance_scale / STANCE_MAX`, before either gain, so regard counts as a share of the stance bound. `STANCE_MAX` (25) is the CONTROL and
     # SHIPS: the quotient is exactly 1.0 and the term is today's. Swept 0.2 / 0.4 / 0.8, so that a full loyalty sits 4, 8 and 16 temperatures from zero at
