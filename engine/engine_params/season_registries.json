@@ -6025,7 +6025,8 @@
               "arrest.made",
               "compliance.withheld",
               "requisition.taken",
-              "site.damaged"
+              "site.damaged",
+              "site.ravaged"
             ],
             "joins": [
               "march.declared",
@@ -6095,7 +6096,8 @@
             "lowers": [
               "condition.worn",
               "condition.band_crossed",
-              "site.damaged"
+              "site.damaged",
+              "site.ravaged"
             ],
             "raises": [
               "site.restored",
@@ -11586,7 +11588,7 @@
             "kind": "Rung",
             "conjunct": "exists"
           },
-          "requires_typed_note": "\u26a0 v9 IN-12 step 11 KEEPS THE ROW TYPED, ON `march`'s CELL, WHERE #453 \u00a79.2 SENDS IT UNTYPED. #453: *'untyped -- \"Site or Rung\" is a disjunction ... a registered predicate and a flat `raze.refused`'*. This row ends a RUNG ONLY (the entry's falsifier is `w.rungs` shrinks), so the disjunction is not asked and the one conjunct the grammar can spell is kept: `existence` of `subject` kind `Rung`, `march`'s own cell (`WorldReader.read` answers `exists:Rung` generically). THE SUB-KIND AND THE LICENCE ARE THE EFFECT'S (`loop/effects_founding.py::_eff_raze`): a `march_target_kinds` member (a settlement), and OCCUPATION -- the exercised seat's faction `mustered` there, the place held by another faction -- the read `seize`'s Rung half inlines (`_seize_rung`), copied. A refusal at either is `raze.refused` (the `write` clause). The Site half of #453's row (`Site.exists` -> absent, `site.razed`) is NOT BUILT (`hole_register.yaml` H-228). [ASSUMPTION; medium; Jordan to correct; revert: `requires_typed: none` + a registered predicate asking the same reads, #453's own text.]",
+          "requires_typed_note": "\u26a0 v9 IN-12 step 11 KEEPS THE ROW TYPED, ON `march`'s CELL, WHERE #453 \u00a79.2 SENDS IT UNTYPED. #453: *'untyped -- \"Site or Rung\" is a disjunction ... a registered predicate and a flat `raze.refused`'*. This row ends a RUNG ONLY (the entry's falsifier is `w.rungs` shrinks), so the disjunction is not asked and the one conjunct the grammar can spell is kept: `existence` of `subject` kind `Rung`, `march`'s own cell (`WorldReader.read` answers `exists:Rung` generically). THE SUB-KIND AND THE LICENCE ARE THE EFFECT'S (`loop/effects_founding.py::_eff_raze`): a `march_target_kinds` member (a settlement), and OCCUPATION -- the exercised seat's faction `mustered` there, the place held by another faction -- the read `seize`'s Rung half inlines (`_seize_rung`), copied. A refusal at either is `raze.refused` (the `write` clause). The Site half of #453's row (`Site.exists` -> absent, `site.razed`) is NOT BUILT (`hole_register.yaml` H-228). [ASSUMPTION; medium; Jordan to correct; revert: `requires_typed: none` + a registered predicate asking the same reads, #453's own text.] B22.31: THE LICENCE IS NOW `world_q.may_ruin` (the effect and the `Occupied` formation ask the one function) and the Site half is built: a winning band ends the town's Sites (`site.razed`).",
           "writes": {
             "Overwhelming": [
               "Rung.stores",
@@ -11624,7 +11626,7 @@
               "raze.resisted"
             ]
           },
-          "emits_note": "B22.31: `rung.razed` is #453 \u00a79.2's kind for the Rung half; `site.razed` (new, `write_matrix.yaml` `(Site, exists)` emits cell) is the Site half; `site.ravaged` is raze's own (not `sabotage`'s `site.ravaged`: a kind two rows emit maps to no verb, and `covert_kinds` reads `site.ravaged` as sabotage's deed); `raze.resisted` is the town's: a lost draw, written nothing. Not `rung.seized` -- a taking keeps the place and a razing ends it.",
+          "emits_note": "B22.31: `rung.razed` is #453 \u00a79.2's kind for the Rung half; `site.razed` (new, `write_matrix.yaml` `(Site, exists)` emits cell) is the Site half; `site.ravaged` is raze's own (not `sabotage`'s `site.damaged`: a kind two rows emit maps to no verb, and `covert_kinds` reads `site.damaged` as sabotage's deed); `raze.resisted` is the town's: a lost draw, written nothing. Not `rung.seized` -- a taking keeps the place and a razing ends it.",
           "emits_on_refusal": {
             "eligibility": [
               "raze.refused"
@@ -11641,7 +11643,7 @@
           },
           "refusal_note": "#453 \u00a79.2: *'refusal `raze.refused` (flat)'*, `march`'s shape on a typed row: the subject is no Rung (the `existence` conjunct), or the effect declined -- not a settlement, the seat has no faction, nobody or the seat's own faction holds the place, or the seat's faction is not mustered there (no army).",
           "grade": "assumption",
-          "grade_note": "an argued addition (#453 \u00a710.4 step 11): the row is v9 IN-12's, on #453 \u00a79.2 `:1800-1822`, K-06 `:2617-2619`; the occupation licence is IN-13's read (`_seize_rung`), copied.",
+          "grade_note": "an argued addition (#453 \u00a710.4 step 11): the row is v9 IN-12's, on #453 \u00a79.2 `:1800-1822`, K-06 `:2617-2619`; the occupation licence is IN-13's read, now `world_q.may_ruin` over `occupying_faction` (B22.30), the one owner.",
           "source": "v9 IN-12 step 11 (`workplans/valoria_master_workplan_v9_part5.md`), on #453 (`proposals/2026-10-03-verb-coverage-and-gap-fill.md`) \u00a79.2 `:1800-1822`"
         },
         {

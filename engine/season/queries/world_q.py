@@ -3102,7 +3102,7 @@ def seat_people_at(w: World, via: str, rid: str) -> list[str]:
     twice. Retainers fight; a vassal's oath yields men. An obligee need not belong to the seat's faction: the oath is the tie.
     A seat with no faction has no members to muster and still has its sworn; a seat with no obligee present reads `mustered`
     exactly. Read-only: the openers of `oblige` are untouched. Readers: `loop/sides.py::sides_of` (the army a march musters at a
-    settlement) and `loop/effects_shared.py::occupying_faction` (the presence that licenses occupying one)."""
+    settlement) and `world_q.occupying_faction` (the presence that licenses occupying one)."""
     TRACE.query("seat_people_at", "resolver")
     faction = seat_faction(w, via)
     people = mustered(w, rid, faction) if faction else []
@@ -3209,7 +3209,7 @@ def garrison_sites(w: World, rung_id: str) -> list:
 def _march_acts_this_tick(w: World, band: str):
     """`(act, subject)` FOR EACH `march` ACT WHOSE `band` KIND (`march`'s row, read off it, never spelt here) THE LOG HOLDS FOR THIS `w.tick`, latest first:
     the one scan of `w.log` that `marches_into` (`Declared`, the cap's count), `march_at_band` and so `siege_pressed_by` (`Invested`) and
-    `loop/effects_shared.py::occupying_faction` (`Won`) share. An Event carries no payload, so the place is the causing act's `subject`. The log is
+    `world_q.occupying_faction` (`Won`) share. An Event carries no payload, so the place is the causing act's `subject`. The log is
     monotone in `emitted_at`, so the walk stops at the first earlier tick. ⚠ `w.log` takes a lap's Events at the lap's END (`loop/driver.py`): the tick's
     EARLIER laps are read, never the lap folding now."""
     kind = VERB_TABLE["march"].emits_at(band)[0]
@@ -5577,8 +5577,8 @@ def places_named(w: World, p: Person, named: Optional[frozenset] = None) -> tupl
 
 
 def is_field_kind(w: World, rung: str) -> bool:
-    """A RUNG A FIELD CAN BE FOUGHT FOR (B22.29): `rung` exists and is of a `rosters.yaml: march_target_kinds` kind. The one reading of the roster; `field_defender`'s first test and
-    `loop/sides.py::sides_of`'s refusal of a target outside it (H-149) both ask it."""
+    """A RUNG A FIELD CAN BE FOUGHT FOR (B22.29): `rung` exists and is of a `rosters.yaml: march_target_kinds` kind. The reading `field_defender`'s first test and
+    `loop/sides.py::sides_of`'s refusal of a target outside it (H-149) share."""
     r = w.rungs.get(rung)
     return r is not None and r.kind in MARCH_TARGET_KINDS
 
@@ -5598,17 +5598,22 @@ def field_defender(w: World, via: str, rung: str) -> Optional[str]:
     return next((f for f in sorted(faction_props(w)) if f != mine and at_war(w, mine, f) and mustered(w, rung, f)), None)
 
 
+def _muster_seats(p: Person) -> list:
+    """THE SEATS `p` HOLDS WHOSE GRANT CARRIES `MUSTER_ACT` (B22.29, B22.30): the one filter `fields_in_reach` and `towns_occupied` share."""
+    return [t.object for t in p.tenures if t.kind == "hold" and t.live and MUSTER_ACT in t.granted_acts]
+
+
 def fields_in_reach(w: World, p: Person, named: Optional[frozenset] = None) -> tuple:
     """THE PLACES `p` MAY MARCH ON (B22.29; [ASSUMPTION; medium; Jordan to correct; revert: `march` declares `Rung` again and drop the term in `questions_for`]), sorted by id: the
     war's target set (`war_fields`, which names enemy towns his ledger never did, and stays the one owner of them) and the Rungs `places_named` reads from his own ledger for which
     a live seat of his granting `MUSTER_ACT` gets a `field_defender` who is among the factions he knows he is at war with (`_wars_known`, the knowledge test `enemies_heard`
-    shares). A person forms a march only against a faction he knows he is at war with; A-74's second occasion (a claim or grievance against the holder) reads nothing until FA
-    names the acts that count and gives them a reader. Stamped by `questions_for` as `Field`, occasion-only, so `places_named`' own `Rung` stamp never reaches `march`. `()` in
-    every world with no war Proposition he has heard of or is a party to."""
+    shares). The ledger-named arm forms only against a faction he knows he is at war with (A-74's second occasion, a claim or grievance against the holder, reads nothing until FA
+    names the acts that count and gives them a reader); the other two arms are carried as they were (`war_fields` needs a live war, `uncontrolled_in_purview` none). Stamped by
+    `questions_for` as `Field`, occasion-only, so `places_named`' own `Rung` stamp never reaches `march`."""
     out = set(war_fields(w, p)) | set(uncontrolled_in_purview(w, p))
     foes = _wars_known(w, p)
     if foes:
-        seats = [t.object for t in p.tenures if t.kind == "hold" and t.live and t.object in w.offices and MUSTER_ACT in t.granted_acts]
+        seats = [v for v in _muster_seats(p) if v in w.offices]
         out.update(r for r in places_named(w, p, named) if any(field_defender(w, v, r) in foes for v in seats))
     return tuple(sorted(out))
 
@@ -5628,18 +5633,16 @@ def may_ruin(w: World, via: str, rid: str) -> bool:
     held = governing_hold(w, rid)
     if held is None:
         return False
-    for e in reversed(w.log):
-        if e.kind == "rung.seized" and any(c.subject == held.id for c in e.changes):
-            a = causing_act(w, e)
-            return a is not None and seat_faction(w, a.via) == mine
-    return False
+    opened = w.first_event_naming(held.id)          # the hold's opening Event, from the log's index: no walk of the log
+    a = causing_act(w, opened) if opened is not None and opened.kind == "rung.seized" else None
+    return a is not None and seat_faction(w, a.via) == mine
 
 
 def towns_occupied(w: World, p: Person) -> tuple:
     """THE TOWNS A SEAT OF `p`'S GRANTING `MUSTER_ACT` MAY RUIN (B22.30; [ASSUMPTION; medium; Jordan to correct; revert: drop the term in `questions_for` and `raze`'s `referent_class`]),
     sorted by id: the `raze_target_kinds` Rungs for which `may_ruin` holds. Stamped by `questions_for` as `Occupied`, occasion-only. `()` for everyone who holds no such seat and for every
     realm in which no army stands in a town."""
-    seats = [t.object for t in p.tenures if t.kind == "hold" and t.live and t.object in w.offices and MUSTER_ACT in t.granted_acts]
+    seats = [v for v in _muster_seats(p) if v in w.offices]
     if not seats:
         return ()
     return tuple(sorted(r.id for r in w.rungs.values() if r.kind in RAZE_TARGET_KINDS and any(may_ruin(w, v, r.id) for v in seats)))

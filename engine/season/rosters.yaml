@@ -5016,7 +5016,7 @@ rosters:
     values: [opens, joins, never, concludes]   # the names of the four lists, in reading order
     lists:
       opens: [field.won, field.lost, rung.seized, rung.razed, record.seized, arrest.made, compliance.withheld,
-              requisition.taken, site.damaged]
+              requisition.taken, site.damaged, site.ravaged]
       joins: [march.declared, army.arrived, field.unopposed, person.died, succession.claimed, petition.filed,
               petition.carried, covenant.offered, matter.determined, dispensation.issued, rung.ceded,
               detention.ended, ban.ended, record.given, transfer.made, record.destroyed, tenure.closed,
@@ -5041,7 +5041,7 @@ rosters:
         begun    a kind that tells him a works was begun.
     values: [lowers, raises, begun]
     lists:
-      lowers: [condition.worn, condition.band_crossed, site.damaged]
+      lowers: [condition.worn, condition.band_crossed, site.damaged, site.ravaged]
       raises: [site.restored, site.worked]
       begun:  [site.built]
 

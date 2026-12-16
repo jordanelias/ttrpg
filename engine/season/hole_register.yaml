@@ -4861,7 +4861,7 @@ rows:
     kind:      "MECHANISM"
     owner:     "loop/effects_founding.py -- `_eff_raze` (limits 1, 2); a re-homing of what stood in the razed place needs a gate basis beside `cascade` (`state/gate.py`) and a Layer 1 amendment to §B.8 (limit 1); the Site half is a second effect branch and `site.razed` (limit 2); limit 3 is H-149/H-175's (where a realm `march` is aimed)"
     grade:     "measured"
-    default:   "the cascade only: the Rung is deleted, every live Tenure naming it closes (`cascade`; the razer's own `contain` there under `T-m`), nothing re-homed, no Site ended [ASSUMPTION; medium; Jordan to correct; revert: re-home every `contain` that ended at the razed place into its parent, and end its Sites, in the same write]"
+    default:   "the cascade only: the Rung is deleted, every live Tenure naming it closes (`cascade`; the razer's own `contain` there under `T-m`), nothing re-homed; since B22.31 the Sites whose `rung` is the razed place end in the same write (`site.razed`) [ASSUMPTION; medium; Jordan to correct; revert: re-home every `contain` that ended at the razed place into its parent, and end its Sites, in the same write]"
     site:      "`engine/season/loop/effects_founding.py::_eff_raze`; `engine/season/verb_table.yaml` the `raze` row"
     sweep:     ["cascade only (shipped)", "re-home: every `contain` closed because its object was razed reopens on the razed place's parent (a new gate basis, the mirror of `founding`)", "end the Sites whose `rung` is the razed place in the same write (`Site.exists`, `site.razed`)"]
     unblocks:  "a razed town's people and fabric with a place to be; #453 §9.2's Site half; `raze`'s R-05 execution once a realm march reaches a foreign settlement (H-149/H-175)"

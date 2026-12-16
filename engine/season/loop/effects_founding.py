@@ -349,7 +349,7 @@ def _eff_raze(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
         (k, n) for k, held in sorted((src.stores or {}).items()) if (n := held * share // 1000) > 0]    # [JUSTIFIED: engine/season/hole_register.yaml H-1281 -- 1000 is the per-mille unit `raze_sack_share` is stated in]
     sites = sorted((s for s in w.sites.values() if s.rung == rid), key=lambda s: s.id)
     ends = band in (_OVERWHELMING, _SUCCESS)
-    falls = [] if ends or band != _PARTIAL else [(s, n) for s in sites if (n := _fall(w, s, res)) > 0]
+    falls = [] if ends or band != _PARTIAL else [(s, n) for s in sites if (n := _fall(w, s, res, ceil=True)) > 0]
 
     def perform() -> None:
         for k, n in sacks:
