@@ -491,3 +491,557 @@ def test_null_scenes_per_season_reads_the_whole_run_cut_by_the_acts_each_season_
     line = SB.null_line({"total": 9, "null": SB.Counter({("a", "made"): 1, ("b", "refused"): 3})})
     assert line == "null_scenes total=9 null=4 | b/refused=3, a/made=1"
     assert SB.null_line({"total": 2, "null": SB.Counter()}) == "null_scenes total=2 null=0 | none"
+
+
+# ---------------------------------------------------------------------------------------------
+# B36.05 -- open situations, idleness, the flat control.
+# ---------------------------------------------------------------------------------------------
+
+def test_two_persons_on_one_vacant_seat_read_open_seat_one():
+    """Gate (3). In `_heard_world`, `off_reeve` is vacant and stamped (`world_q.vacancies`) for `p_high` and `p_king`: `situations`
+    reads `seat` = {off_reeve}. The CONTROL is the same world with `p_high`'s ledger cleared, so only `p_king` is stamped: the same
+    seat reads nothing (one person alone is no situation)."""
+    from .test_in53_vacancy_need import _heard_world
+    w, _ = _heard_world()
+    stamped = sorted(pid for pid, p in w.persons.items() if "off_reeve" in SB.world_q.vacancies(w, p))
+    assert stamped == ["p_high", "p_king"], stamped
+    got = SB.situations(w)
+    assert got["seat"] == frozenset({"off_reeve"}) and set(got) == {"seat", "matter", "custody", "war"}, got
+    w.persons["p_high"].ledger.clear()
+    assert [pid for pid, p in w.persons.items() if "off_reeve" in SB.world_q.vacancies(w, p)] == ["p_king"]
+    assert SB.situations(w)["seat"] == frozenset(), "one person alone read as a situation"
+
+
+def test_two_ambitions_naming_one_office_read_open_seat_one():
+    """`seat` also takes the Offices an `ambitions` Proposition names: two persons committed to an OUGHT about the same Office stamp it;
+    one does not."""
+    from .test_in53_vacancy_need import _ambition
+    from .test_g3_not_yours import _gov_world
+    w, _ = _gov_world()
+    _ambition(w, "p_low", "prop_a", "off_reeve")
+    assert SB.situations(w)["seat"] == frozenset(), "one ambition read as a situation"
+    _ambition(w, "p_mid", "prop_b", "off_reeve")
+    assert SB.situations(w)["seat"] == frozenset({"off_reeve"})
+
+
+def test_situations_moves_no_hash_and_no_draw_ordinal(driven):
+    """The falsifier: a `situations` call that moves the content hash or `World.draw` read the World lawlessly. Read on a planted world
+    whose `seat` is non-empty (so it read something) and on the end state of a driven run."""
+    from .test_in53_vacancy_need import _heard_world
+    planted, _ = _heard_world()
+    played, _d, _bounds = driven
+    for w in (planted, played):
+        h, draw, tick = w.content_hash(), w.draw, w.tick
+        SB.situations(w)
+        assert (w.content_hash(), w.draw, w.tick) == (h, draw, tick)
+    assert SB.situations(planted)["seat"], "the planted world read no situation; the falsifier observed nothing"
+
+
+def test_the_situations_and_control_flags_print_their_blocks_and_the_flat_control_moves_the_hash(capsys):
+    """`--situations` adds lines and changes none of the others; `--control flat` runs the realm flat beside the shipped one and its content
+    hash differs from the shipped arm's (a flat control that equalled it did nothing)."""
+    args = ["--base-seed", str(SEED), "--n", "1", "--seasons", "2", "--arms", "off", "--cap", str(CAP)]
+    assert SB.main(args) == 0
+    plain = capsys.readouterr().out
+    assert SB.main(args + ["--situations"]) == 0
+    sit = capsys.readouterr().out
+    added = [l for l in sit.splitlines() if l not in plain.splitlines()]
+    assert [l for l in sit.splitlines() if l in plain.splitlines()] == plain.splitlines(), "--situations changed a current line"
+    for key in ("open=", "opened=", "gone=", "motion=", "crossings=", "idle=", "idle_two="):
+        assert any(key in l for l in added), (key, added)
+    assert len([l for l in added if "motion=" in l]) == SEASONS
+    assert SB.main(args + ["--control", "flat", "--situations"]) == 0
+    flat = capsys.readouterr().out
+    hashes = {}
+    for l in flat.splitlines():
+        if " hash seed=" in l:
+            hashes[l.split("]")[0].split(":")[-1]] = l.split()[-1]
+    assert len(hashes) == 2 and len(set(hashes.values())) == 2, (hashes, flat)
+    assert "control flat vs none: seed=0 hash DIFFERS" in flat
+    assert flat.count("motion=") == 2 * SEASONS, "the flat arm did not print every reading beside the shipped one"
+
+
+# ---------------------------------------------------------------------------------------------
+# B36.11 -- the turn: who closed what another opened.
+# ---------------------------------------------------------------------------------------------
+
+def _confer_then_close(closer):
+    """`_gov_world` plus `off_marshal` (a Crown seat at `D` whose grant is `revoke`), so `off_reeve`'s revocation basis reaches it. `p_king`
+    confers `off_reeve` on `p_mid` through `off_crown` (act `b`); one tick later `closer` ends it (act `a`): `"other"` is `p_other`
+    revoking through `off_marshal`, `"self"` is `p_mid` releasing his own hold. Each act's Events are logged and entered in `act_of`."""
+    from .test_g3_not_yours import _SUCCESS, _gov_world, _seat_on
+    from ..data.matrix import WriteClass
+    from ..loop.driver import mint_token
+    from ..state.carriers import Act
+    w, d = _gov_world()
+    _seat_on(w, "p_other", "off_marshal", "Marshal", "D", remit=("revoke",))
+
+    def one(act):
+        out = d._fold(w, mint_token(w, WriteClass.ACTS), act, _SUCCESS)
+        w.log.extend(out)
+        d.act_of.update({e.id: act for e in out})
+    one(Act(id="b", actor="p_king", verb="confer", payload={"office": "off_reeve", "to": "p_mid"}, via="off_crown"))
+    w.tick += 1
+    one(Act(id="a", actor="p_other", verb="revoke", payload={"office": "off_reeve"}, via="off_marshal") if closer == "other"
+        else Act(id="a", actor="p_mid", verb="release", payload={"subject": "off_reeve"}))
+    return w, d
+
+
+def test_turns_counts_a_revocation_by_another():
+    """A planted world in which A confers and B revokes reads `by_another == 1`; the same world with the holder ending his own hold reads 0
+    (and `by_subject == 1`). The call moves no hash. `turns` reads the Tenure store, the log and `act_of` and returns the four keys."""
+    keys = {"by_subject", "by_another", "by_clock", "deaths_by_act"}
+    w, d = _confer_then_close("other")
+    held = next(t for t in w.tenures if t.object == "off_reeve")
+    assert held.subject == "p_mid" and held.until == 1, "the plant did not close the hold; the reading below would observe nothing"
+    h, draw = w.content_hash(), w.draw
+    got = SB.turns(w, d.act_of)
+    assert (w.content_hash(), w.draw) == (h, draw), "turns moved the world"
+    assert set(got) == keys and got["by_another"] == 1 and got["by_subject"] == 0, got
+    w, d = _confer_then_close("self")
+    got = SB.turns(w, d.act_of)
+    assert got["by_another"] == 0 and got["by_subject"] == 1, got
+
+
+# ---------------------------------------------------------------------------------------------
+# B36.12 -- a cut arm and the noise floor.
+# ---------------------------------------------------------------------------------------------
+
+def test_no_calendar_arm_emits_no_date_fired():
+    """`build_realm` holds no Date, so one is planted: a vacant Date due at the world's tick, which CALENDAR fires and lapses. Under `off` it
+    emits `date.fired` (the control: the plant is one the step reads); under `no_calendar` the same world emits none and the Date stays
+    unfired. `--arms off off` still reads EQUAL."""
+    from ..boot.realm import build_realm
+
+    def run(arm):
+        w = build_realm(SEED, CAP)
+        w.dates["d_plant"] = dict(due_at=w.tick, holder=None, fired=False, venue=sorted(w.sites)[0])
+        SB.drive(SEED, 1, arm, CAP, world=w)
+        return w, [e for e in w.log if e.kind == "date.fired"]
+    w, fired = run("off")
+    assert fired and w.dates["d_plant"]["fired"], "the plant fired no Date under `off`; the cut below would observe nothing"
+    w, fired = run("no_calendar")
+    assert not fired and not w.dates["d_plant"]["fired"], fired
+
+
+def test_compare_prints_a_nonzero_noise_line(capsys):
+    """`compare` prints, per seed, the L1 distance of the two arms' executed-verb counts and the same distance between two draw seeds of the
+    first arm. `--arms off off` is 0 against a noise above 0, so the yardstick is not itself zero."""
+    import re
+    assert SB.main(["--base-seed", str(SEED), "--n", "1", "--seasons", str(SEASONS), "--arms", "off", "off", "--cap", str(CAP)]) == 0
+    out = capsys.readouterr().out
+    got = [re.search(r"distance (\d+) . noise (\d+)", l) for l in out.splitlines() if "noise" in l]
+    assert len(got) == 1 and got[0], out
+    assert int(got[0].group(1)) == 0 and int(got[0].group(2)) > 0, got[0].group(0)
+
+
+# ---------------------------------------------------------------------------------------------
+# B36.13 -- the overlaps block.
+# ---------------------------------------------------------------------------------------------
+
+def _executed_claim_act(w, d, bounds):
+    """`(act, about, n)`: an executed act whose occasion is a told-claim question (`claim_landed`), the claim id it is about, and how many executed acts name that id."""
+    from ..harness.corpus_run import attempts
+    from ..harness.soak import _occasion_row
+    done = [a for a, made, refused in attempts(w, len(bounds)) if made and not refused]
+    about = {}
+    for a in done:
+        occ = _occasion_row(d, a)
+        if occ is not None and occ["source"] == "claim_landed":
+            about.setdefault(occ["about"], []).append(a)
+    assert about, "the run formed no executed act on a landed claim; the planted reading below would observe nothing"
+    claim_id, acts = next(iter(sorted(about.items())))
+    return acts[0], claim_id, len(acts)
+
+
+def test_g5_told_claim_across_an_incompatible_pair_reads_minus_one():
+    """A real one-season run; an executed act whose occasion is a claim (`claim_landed`) has that claim planted in its actor's ledger as TOLD (`chain`) by a teller
+    whose conviction and the actor's are an incompatible pair (`affiliations.INCOMPATIBLE`'s first). `overlaps` reads those acts under sign -1 and none under 0; with
+    both convictions cleared (the control: the same claim, the same acts) they read under 0 and none under -1."""
+    import dataclasses
+    from ..data.affiliations import INCOMPATIBLE
+    from ..state.carriers import Claim
+    w, d, bounds = SB.drive(SEED, 1, "off", CAP)
+    a, claim_id, n = _executed_claim_act(w, d, bounds)
+    hearer = w.persons[a.actor]
+    teller = next(p for pid, p in sorted(w.persons.items()) if pid != a.actor)
+    old = next((c for c in hearer.ledger if c.id == claim_id), None)
+    told = (dataclasses.replace(old, chain=(teller.id,), source="told_by") if old is not None
+            else Claim(claim_id, hearer.id, teller.id, "stores:grain", 8, 0, "told_by", 50, "own", chain=(teller.id,)))
+    hearer.ledger = [c for c in hearer.ledger if c.id != claim_id] + [told]
+    x, y = sorted(next(iter(sorted(INCOMPATIBLE, key=sorted))))
+    hearer.conviction, teller.conviction = {x: 3}, {y: 3}
+    got = SB.overlaps(w, d, bounds, [SB.told_snapshot(w)])["G5"]
+    assert got["signs"][-1]["acts"] == n and got["signs"][-1]["convinced"] == n and got["signs"][0]["acts"] == 0, got
+    hearer.conviction = teller.conviction = {}
+    got = SB.overlaps(w, d, bounds, [SB.told_snapshot(w)])["G5"]
+    assert got["signs"][-1]["acts"] == 0 and got["signs"][0]["acts"] == n and got["signs"][0]["convinced"] == 0, got
+
+
+def test_g6_counts_a_conviction_moved_event_only_with_a_deposit_in_another_ledger():
+    """On a real one-season run, a `conviction.moved` Event caused by an executed act reads moved 1; it reads seen 1 only while a claim about the moved person
+    (predicate `conviction.moved`, the Event's tick) sits in a ledger other than his own, and a claim in his own ledger alone reads seen 0."""
+    from ..data.rosters import CONVICTION_MOVED
+    from ..state.carriers import Claim, Event
+    w, d, bounds = SB.drive(SEED, 1, "off", CAP)
+    a, _claim_id, _n = _executed_claim_act(w, d, bounds)
+    moved, other = a.actor, next(pid for pid in sorted(w.persons) if pid != a.actor)
+    assert SB.overlaps(w, d, bounds, [{}])["G6"] == {"moved": 0, "seen": 0}, "a shipped run already holds a conviction.moved Event"
+    w.log.append(Event("ev_g6", CONVICTION_MOVED, [P.apparatus_receipt(w, moved, "set", "Person")], [a.id], w.tick, "Success"))
+    claim = Claim("c_g6", other, moved, CONVICTION_MOVED, True, w.tick, "firsthand", 50, "own")
+    w.persons[moved].ledger.append(Claim("c_g6_own", moved, moved, CONVICTION_MOVED, True, w.tick, "firsthand", 50, "own"))
+    assert SB.overlaps(w, d, bounds, [{}])["G6"] == {"moved": 1, "seen": 0}
+    w.persons[other].ledger.append(claim)
+    assert SB.overlaps(w, d, bounds, [{}])["G6"] == {"moved": 1, "seen": 1}
+
+
+def test_class_with_no_reader_prints_na(driven, monkeypatch):
+    """A class whose reader symbol (`READERS`) does not import is `None` and prints `n/a (no reader)`; one whose symbol imports prints `COUNT_NOT_BUILT`, never `n/a`
+    and never a zero; G5 and G6 print a count. Planting a reader symbol moves its class from the first to the second."""
+    from ..queries import world_q
+    w, d, bounds = driven
+    res = SB.overlaps(w, d, bounds, [{}] * len(bounds))
+    lines = SB.overlap_lines(res)
+    for cls in SB.READERS:
+        expect = SB.COUNT_NOT_BUILT if SB.reader_landed(cls) else None
+        assert res[cls] == expect, (cls, res[cls])
+        assert any(l == f"  {cls}: " + ("n/a (no reader)" if expect is None else expect) for l in lines), (cls, lines)
+    assert any("G5" in l and "n/a" not in l for l in lines) and any("G6" in l and "n/a" not in l for l in lines)
+    if not SB.reader_landed("G2"):
+        monkeypatch.setattr(world_q, "own_side", lambda *a: 0, raising=False)
+        assert SB.overlaps(w, d, bounds, [{}] * len(bounds))["G2"] == SB.COUNT_NOT_BUILT
+
+
+def test_overlaps_block_moves_no_hash():
+    """The same seeded realm run with and without the overlaps block (its per-season snapshots and the reading) ends at one content hash and the same executed verbs."""
+    on = SB.run_seed(SEED, 1, "off", CAP, with_overlaps=True)
+    off = SB.run_seed(SEED, 1, "off", CAP)
+    assert "overlaps" in on and "overlaps" not in off
+    assert on["hash"] == off["hash"] and on["verbs"] == off["verbs"] and sum(on["verbs"].values()) > 0
+
+
+def test_the_conviction_ablation_clears_every_conviction_and_moves_the_world():
+    """`noconv` runs the realm with every `Person.conviction` empty: the shipped realm holds some (so the ablation cleared something), the arm holds none, and its end
+    hash differs from `off`'s. `basis_off` sets nothing and reads the shipped hash (no fixture of `20_NARRATIVE_A` to `E` exists to cut)."""
+    off = SB.drive(SEED, 1, "off", CAP)[0]
+    assert any(p.conviction for p in off.persons.values()), "the shipped realm holds no conviction; the ablation below would clear nothing"
+    cut = SB.drive(SEED, 1, "noconv", CAP)[0]
+    assert not any(p.conviction for p in cut.persons.values())
+    assert cut.content_hash() != off.content_hash()
+    assert SB.drive(SEED, 1, "basis_off", CAP)[0].content_hash() == off.content_hash()
+
+
+# ---------------------------------------------------------------------------------------------
+# B36.14 -- the story count: shapes, the first table, the plants.
+# ---------------------------------------------------------------------------------------------
+
+FILLERS = tuple(f"pF{i}" for i in range(40))      # earlier acts by other persons: what `edge_null` re-draws a cause from
+
+
+def _plant(shape, drop=None, cost="held", spread=0):
+    """A hand-built log that holds exactly one instance of `shape`: filler acts by other persons first (the pool a re-drawn cause is taken from), then the shape's beats in order, each linked
+    to the one before through `causes[]` as the loop writes them. A beat takes its Event kind from the shape's table (the first of its kinds; `news.told` for a wildcard), its actor and its
+    subject from its role against the opening's actor `pA`. `drop` leaves one beat out of the log (its id stays cited), `cost` is `held` (a receipt with a `delta` on the shape's first cost cell,
+    on a party), `elsewhere` (the same receipt on a filler, no party) or `none` (no receipt), `spread` the seasons from the opening to the close. Returns the world and driver stand-ins, the
+    `bounds` and the ids of the beats. An Event cites the Events it answers, as `_act_events` writes them."""
+    from ..state.carriers import Event, Receipt, Tenure
+    from ..state.ids import ROOT
+    persons = {pid: NS(ledger=[]) for pid in ("pA", "pB", *FILLERS)}
+    log, act_of, beats = [], {}, []
+    for i, pid in enumerate(FILLERS):
+        a = NS(id=f"af{i}", actor=pid, verb="tell", payload={})
+        log.append(Event(f"ef{i}", "news.told", [], [a.id], 0))
+        act_of[f"ef{i}"] = a
+    prev, about = None, None                              # the Event id of the beat before, and what that beat itself cites
+    plan = [shape.opening] + ([shape.turn] if shape.turn is not None else []) + [shape.close]
+    for j, beat in enumerate(plan):
+        kind = beat.kinds[0] if beat.kinds else "news.told"
+        deposit = kind == "claim.deposited"
+        acted = beat.role != "world" and not deposit
+        actor = "pA" if j == 0 or beat.role == "same" else "pB"
+        eid, aid = f"e{j}", f"a{j}"
+        # an act formed on a claim cites the Event the claim is about, never the deposit (`world_q.occasioned_by`)
+        cites = [] if prev is None else [about if (acted and plan[j - 1].kinds[:1] == ("claim.deposited",)) else prev]
+        changes = []
+        if deposit:
+            holder = "pA" if beat.role == "counterparty" else "pB"
+            persons[holder].ledger.append(NS(id=f"cl{j}"))
+            changes = [NS(subject=f"cl{j}")]
+        if j == len(plan) - 1 and shape.cost and cost != "none":
+            kind_, field = shape.cost[0].split(".")
+            subject = "t1" if kind_ == "Tenure" else ("pB" if cost == "held" else FILLERS[0])
+            changes.append(Receipt(subject, "set", "Act", field, None if kind_ == "Tenure" else (0, 1)))   # an edge subject's receipt carries no delta (`state/world.py::_delta`)
+        causes = ([aid] if acted else []) + cites or [ROOT]
+        if acted:
+            a = NS(id=aid, actor=actor, verb="tell", payload={"subject": "pA"} if beat.role == "counterparty" else {})
+            act_of[eid] = a
+        if j != drop:
+            log.append(Event(eid, kind, changes, causes, 0))
+        beats.append(eid)
+        prev, about = eid, (cites[0] if cites else None)
+    ev = {e.id: e for e in log}
+    bounds = [0] + [len(log) - 1] * spread
+    tenures = [Tenure("t1", "pA", "seat", "hold", 0)]
+    w = NS(log=log, persons=persons, tenures=tenures, class_of=lambda s: "Person" if s in persons else None)
+    return NS(w=w, d=NS(act_of=act_of), bounds=bounds, beats=beats, log=log, ev=ev)
+
+
+def _read(p, shape):
+    return SB.stories(p.w, p.d, p.bounds, (shape,))[shape.id]
+
+
+def _emitted_shapes():
+    return [s for s in SB.SHAPES if not SB.unemitted(s)]
+
+
+def test_each_shape_full_plant_reads_one():
+    """GAME STATE (the instrument's reading of a log), lane `season_loop`. For every shape whose kinds some verb row or MATTER pass emits, the log holding exactly its beats, linked, reads ONE
+    instance at the close; a shape with a cost reads `held` where a receipt with a `delta` on its cost cell falls on a party, and `unread` where the cell is a Tenure's (an edge, whose receipt the gate mints with no `delta`)."""
+    checked = 0
+    for shape in _emitted_shapes():
+        p = _plant(shape)
+        got = _read(p, shape)
+        assert got is not None and len(got) == 1, (shape.id, got)
+        i = got[0]
+        assert (i.opening, i.close) == (p.beats[0], p.beats[-1]) and i.season == 0, (shape.id, i)
+        assert i.cost == ("" if not shape.cost else "unread" if shape.cost[0].startswith("Tenure.") else "held"), (shape.id, i)
+        checked += 1
+    assert checked == len(_emitted_shapes()) and checked > 0
+
+
+def test_removing_any_single_beat_reads_zero():
+    """With each beat of each emitted shape left out in turn (its id still cited by the next), the shape reads 0; the whole plant beside it reads 1, so a zero is the missing beat and
+    not the plant."""
+    checked = 0
+    for shape in _emitted_shapes():
+        assert len(_read(_plant(shape), shape)) == 1, shape.id
+        n = 2 + (shape.turn is not None)
+        for j in range(n):
+            got = _read(_plant(shape, drop=j), shape)
+            assert got == [], (shape.id, j, got)
+            checked += 1
+    assert checked >= 2 * len(_emitted_shapes())
+
+
+def test_edge_null_redrawn_causes_read_zero():
+    """The plant's causes re-drawn by `storybar.redrawn` (`edge_null`, B36.01) read 0 at every seed that moved an Event's causes, and some seeds did: the instance is the link and not the kinds. The
+    plant beside it reads 1, so the redraw alone is what removed it."""
+    checked = 0
+    for shape in _emitted_shapes():
+        p = _plant(shape)
+        assert len(_read(p, shape)) == 1, shape.id
+        moved = 0
+        for seed in range(5):
+            r = SB.redrawn(p.w, p.d, seed)
+            if [e.causes for e in r.log] != [e.causes for e in p.log]:
+                moved += 1
+                got = SB.stories(r, p.d, p.bounds, (shape,))[shape.id]
+                assert got == [], (shape.id, seed, got)
+        assert moved >= 3, (shape.id, "the redraw moved no Event's causes at most seeds; the control observed nothing")
+        checked += 1
+    assert checked == len(_emitted_shapes())
+
+
+def test_unemitted_kind_prints_na_no_emitter():
+    """A shape any of whose kinds `EVENT_KINDS` does not hold reads `None` and prints `n/a (no emitter)` with the kind, whatever the log holds; the same shape with an emitted kind reads a count
+    (0 on an empty log, never `n/a`). Over the shipped table the `n/a` shapes are exactly those naming a kind outside `EVENT_KINDS`, and some of each exist."""
+    from ..data.verbs import EVENT_KINDS
+    ghost = SB.Shape("X-0", "a ghost", SB.Beat(("no.such_kind",)), None, SB.Beat(("claim.deposited",)), (), SB.YEAR, "kind")
+    real = ghost._replace(id="X-1", opening=SB.Beat(("transfer.refused",)))
+    assert "no.such_kind" not in EVENT_KINDS and "transfer.refused" in EVENT_KINDS
+    p = _plant(real)
+    res = SB.stories(p.w, p.d, p.bounds, (ghost, real))
+    assert res["X-0"] is None and res["X-1"] is not None
+    lines = SB.story_lines(res, (ghost, real))
+    assert lines[0] == f"  X-0 a ghost: {SB.NO_EMITTER} [no.such_kind]", lines
+    assert SB.NO_EMITTER not in lines[1] and SB.stories(NS(log=[], persons={}, tenures=[]), NS(act_of={}), [0], (real,)) == {"X-1": []}
+    na = {s.id for s in SB.SHAPES if SB.stories(NS(log=[], persons={}, tenures=[]), NS(act_of={}), [0], (s,))[s.id] is None}
+    kinds_missing = {s.id for s in SB.SHAPES for b in (s.opening, s.turn, s.close) if b is not None for k in b.kinds if k not in EVENT_KINDS}
+    assert na == kinds_missing and na and na != {s.id for s in SB.SHAPES}
+
+
+def test_checked_covers_every_shape():
+    """THE TEST THAT ASSERTS IT ASSERTED (CLAUDE.md §0.1 pt 2): every row of `SHAPES` is observed once, either reading one instance on its full plant or reading `n/a` for its unemitted kind;
+    a shape the loops above skipped would leave `checked` short."""
+    checked = 0
+    for shape in SB.SHAPES:
+        got = _read(_plant(shape), shape)
+        if SB.unemitted(shape):
+            assert got is None, shape.id
+        else:
+            assert got is not None and len(got) == 1, shape.id
+        checked += 1
+    assert checked >= len(SB.SHAPES) and len({s.id for s in SB.SHAPES}) == len(SB.SHAPES)
+
+
+def test_a_cost_reads_held_unread_or_not_at_all_and_a_window_closes():
+    """GAME STATE, lane `season_loop`. On S-27 (cost `Person.body`): a receipt with a `delta` on a party reads `held`; the same receipt on a person who is no party reads 0 (the cost is
+    readable and did not fall on them); no receipt with a `delta` anywhere reads the instance counted as `unread`. On C-b the close is read at the window's edge: `YEAR` seasons after
+    the opening reads 1 and one season later reads 0."""
+    duel = next(s for s in SB.SHAPES if s.id == "S-27")
+    held, unread = _read(_plant(duel, cost="held"), duel), _read(_plant(duel, cost="none"), duel)
+    assert [i.cost for i in held] == ["held"] and [i.cost for i in unread] == ["unread"]
+    assert _read(_plant(duel, cost="elsewhere"), duel) == []
+    march = next(s for s in SB.SHAPES if s.id == "C-b")
+    assert len(_read(_plant(march, spread=SB.YEAR), march)) == 1
+    assert _read(_plant(march, spread=SB.YEAR + 1), march) == []
+    store = next(s for s in SB.SHAPES if s.id == "C-c")                 # `seat`: the story as one person's ledger lets him follow it (a deposit in pA's ledger, the refused actor's)
+    p = _plant(store)
+    assert [len(SB.stories(p.w, p.d, p.bounds, (store,), seat=who)["C-c"]) for who in ("pA", "pB")] == [1, 0]
+    # two turns answering one opening: the first close counts (opening, turn 1); a second close answering BOTH turns finds that pair counted and counts (opening, turn 2), not nothing
+    from ..state.carriers import Event
+    lapse = next(s for s in SB.SHAPES if s.id == "C-a")
+    p = _plant(lapse)
+    assert len(_read(p, lapse)) == 1
+    p.d.act_of["e1b"] = NS(id="a1b", actor="pB", verb="tell", payload={})
+    p.log.append(Event("e1b", "docket.formed", [], ["a1b", p.beats[0]], 0))
+    p.log.append(Event("e2b", "matter.lapsed", [], [p.beats[1], "e1b"], 0))
+    assert len(_read(p, lapse)) == 2
+
+
+def test_control_shapes_read_above_zero_on_the_shipped_realm():
+    """GAME STATE, lane `season_loop` (C0: the story count can see a petition lapse). On a driven shipped realm (the cap-10 cast, one season, not the full realm: the full realm reads these
+    controls at zero in two seasons and costs a minute) the three control shapes are planted into the real log by REAL acts of real persons, each as the loop would write it (a petition
+    filed, its docket formed, the matter lapsed with no act; a march declared and its arrival unopposed; a transfer refused and a claim deposited in the refused actor's ledger). Each reads
+    one more than the realm's own reading before the plant, and above zero."""
+    from ..state.carriers import Claim, Event
+    w, d, bounds = SB.drive(SEED, 1, "off", CAP)
+    controls = [s for s in SB.SHAPES if s.id.startswith("C-")]
+    assert len(controls) == 3
+    before = SB.stories(w, d, bounds, controls)
+    a1 = next(iter(w.acts))
+    a2 = next(a for a in w.acts if a.actor != a1.actor)
+    log = []
+
+    def plant(eid, kind, causes, act=None, changes=()):
+        e = Event(eid, kind, list(changes), list(causes), w.tick)
+        w.log.append(e)
+        if act is not None:
+            d.act_of[eid] = act
+        log.append(eid)
+    plant("pl_pet", "petition.filed", [a1.id], a1)
+    plant("pl_doc", "docket.formed", ["pl_pet"])
+    plant("pl_lap", "matter.lapsed", ["pl_doc"])
+    plant("pl_march", "march.declared", [a2.id], a2)
+    plant("pl_arr", "field.unopposed", [a2.id], a2)                  # one fold writes both as one act's Events, as the realm does
+    plant("pl_ref", "transfer.refused", [a1.id], a1)
+    w.persons[a1.actor].ledger.append(Claim("pl_claim", a1.actor, "x", "stores:grain", 0, w.tick, "firsthand", 50, "own"))
+    plant("pl_dep", "claim.deposited", ["pl_ref"], None, [P.apparatus_receipt(w, "pl_claim", "set", "Event")])
+    after = SB.stories(w, d, bounds, controls)
+    checked = 0
+    for s in controls:
+        assert len(after[s.id]) == len(before[s.id]) + 1 and len(after[s.id]) > 0, (s.id, before[s.id], after[s.id])
+        checked += 1
+    assert checked == len(controls) and len(log) == 7
+
+
+def test_stories_block_moves_no_hash(driven):
+    """Reading `stories` over a driven realm leaves its content hash where it was (it reads and draws nothing), and over the realm it reads the three controls and the stories into the
+    same keys the table names; `story_count` counts only the four story shapes."""
+    w, d, bounds = driven
+    before = w.content_hash()
+    res = SB.stories(w, d, bounds)
+    assert w.content_hash() == before
+    assert list(res) == [s.id for s in SB.SHAPES]
+    assert SB.story_count({"C-c": [1, 2], "S-32": [1], "S-04": None, "S-27": [1, 2, 3]}) == 4
+    assert all(i in res for i in SB.REALM_STORIES) and not set(SB.REALM_STORIES) & {"C-a", "C-b", "C-c"}
+
+
+# ---------------------------------------------------------------------------------------------
+# B36.15 -- the story count's switches and the seat reading.
+# ---------------------------------------------------------------------------------------------
+
+def test_pin_rolls_returns_the_band_for_every_graded_draw():
+    """GAME STATE, lane `season_loop`. Under `storybar.pin_rolls(BAND)` every graded draw reads `BAND`: (1) no module of the tree still holds the ladder's own function (by name or in a tuple,
+    `seam/ladder.py::_LADDER`), so no site grades a draw on the unpinned ladder; (2) nets drawn from the one `Draw` read `BAND` against every obstacle, while a plain number is graded as the owner
+    does (`band_floor`'s bisection of the ladder still works); (3) a driven realm's every Event that carries a band carries `BAND`, at each of the four bands; (4) the control, the same draws
+    unpinned and the same realm unpinned, read at least two bands, so a pinned run reading one is the pin and not the draws; (5) the ladder and `Draw` are restored on exit."""
+    import sys
+    from engine.dice_engine import dice_engine as DE
+    from engine.dice_engine.draw import Draw
+    own = DE.degree_from_net
+    assert DE.degree_from_net(0, 5) is DE.Degree.FAILURE and DE.degree_from_net(9, 5) is DE.Degree.OVERWHELMING
+    free = {e.degree for e in SB.drive(SEED, 1, "off", CAP)[0].log if e.degree is not None}
+    assert len(free) >= 2, free
+    checked = 0
+    from modules.combat.core import band_floor
+    unpinned = {DE.degree_from_net(DE.continuous_engine_sample(pool, rng=Draw(f"{k:016x}")), ob) for pool in (1, 4, 9) for k in (7, 99, 12345) for ob in (0.1, 3, 9, 30)}
+    assert len(unpinned) >= 3, unpinned
+    for label in DE.DEGREE_LABEL.values():
+        want = next(k for k, v in DE.DEGREE_LABEL.items() if v == label)
+        with SB.pin_rolls(label):
+            held = [(m.__name__, n) for m in list(sys.modules.values()) if m is not None and hasattr(m, "__dict__")
+                    for n, v in list(vars(m).items()) if v is own or (isinstance(v, tuple) and any(x is own for x in v))]
+            assert held == [], (label, held)
+            nets = [DE.continuous_engine_sample(pool, rng=Draw(f"{k:016x}")) for pool in (1, 4, 9) for k in (7, 99, 12345)]
+            assert {DE.degree_from_net(net, ob) for net in nets for ob in (0.1, 3, 9, 30)} == {want}, label
+            assert DE.degree_from_net(float(nets[0]), 0.0) is not None and {DE.degree_from_net(0.0, 5), DE.degree_from_net(9.0, 5)} == {DE.Degree.FAILURE, DE.Degree.OVERWHELMING}
+            assert band_floor("overwhelming", 0.8) == band_floor.__wrapped__("overwhelming", 0.8)
+            got = {e.degree for e in SB.drive(SEED, 1, "off", CAP)[0].log if e.degree is not None}
+            assert got == {label}, (label, got)
+        checked += 1
+    assert checked == len(DE.DEGREE_LABEL) == 4
+    assert DE.degree_from_net is own and DE.degree_from_net(0, 5) is DE.Degree.FAILURE and type(Draw("00" * 8).normal(0.0, 1.0)) is float
+    with pytest.raises(ValueError):
+        with SB.pin_rolls("Nothing"):
+            pass
+    import types
+    first, second = list(DE.DEGREE_LABEL.values())[:2]
+    late = types.ModuleType("storybar_late_importer")                   # a module first imported INSIDE a pin: it binds the ladder by name, as `modules/mass_battle/*` do in a fresh process
+    sys.modules[late.__name__] = late
+    try:
+        with SB.pin_rolls(first):
+            exec("from engine.dice_engine.dice_engine import degree_from_net", late.__dict__)
+            assert late.degree_from_net is not own
+        assert late.degree_from_net is own, "the exit left a module first imported inside the pin on the pinned ladder"
+        with SB.pin_rolls(second):
+            net = DE.continuous_engine_sample(4, rng=Draw(f"{7:016x}"))
+            assert late.degree_from_net(net, 3) is next(k for k, v in DE.DEGREE_LABEL.items() if v == second)
+    finally:
+        del sys.modules[late.__name__]
+
+
+def _seen(p, shape, holder, beats=None):
+    """The plant with a `claim.deposited` Event citing each of `beats` (every beat where `None`) as its subject, the claim in `holder`'s ledger: what it is to be told of the beat."""
+    from ..state.carriers import Event
+    for j in (range(len(p.beats)) if beats is None else beats):
+        p.w.persons[holder].ledger.append(NS(id=f"seen{j}"))
+        p.log.append(Event(f"dep{j}", "claim.deposited", [NS(subject=f"seen{j}")], [p.beats[j]], 0))
+    return p
+
+
+def test_seat_counts_only_beats_its_holder_holds():
+    """GAME STATE (the instrument's reading of a log), lane `season_loop`. `stories(..., seat=PID)` keeps a beat only where PID holds a claim deposited from it: on each emitted shape that has no
+    deposit of its own, the seat that holds a claim of every beat reads the one instance the world reads; the seat that holds one of every beat but one reads 0, for each beat left out in turn; a
+    seat holding nothing, and another person holding all of them, read 0; the world's reading (no seat) beside each is 1."""
+    checked = 0
+    for shape in _emitted_shapes():
+        if any(k == "claim.deposited" for b in (shape.opening, shape.turn, shape.close) if b is not None for k in b.kinds):
+            continue
+        n = 2 + (shape.turn is not None)
+        assert len(_read(_plant(shape), shape)) == 1, shape.id
+        seat = lambda p, who: SB.stories(p.w, p.d, p.bounds, (shape,), seat=who)[shape.id]
+        assert len(seat(_seen(_plant(shape), shape, "pA"), "pA")) == 1, shape.id
+        assert seat(_seen(_plant(shape), shape, "pA"), "pB") == [] and seat(_plant(shape), "pA") == [], shape.id
+        for left in range(n):
+            assert seat(_seen(_plant(shape), shape, "pA", [j for j in range(n) if j != left]), "pA") == [], (shape.id, left)
+            checked += 1
+    assert checked >= 2 * len([s for s in _emitted_shapes() if s.id not in ("C-c", "S-02")])
+
+
+def test_the_seat_flag_reads_the_stories_from_one_persons_ledger(capsys):
+    """GAME STATE, lane `season_loop`. `--stories --seat PID` prints the story block for that person's ledger (the header names the seat, a count line per seed); a person the world does not hold
+    is refused; and the same run without `--stories` prints no story block at all (the default output is unchanged)."""
+    from ..boot.realm import build_realm
+    pid = sorted(build_realm(SEED, CAP).persons)[0]
+    base = ["--base-seed", str(SEED), "--n", "1", "--seasons", "1", "--cap", str(CAP), "--arms", "off"]
+    assert SB.main(base) == 0
+    plain = capsys.readouterr().out
+    assert "stories" not in plain and "storybar world" not in plain
+    assert SB.main(base + ["--stories", "--seat", pid]) == 0
+    out = capsys.readouterr().out
+    assert f"stories seed={SEED} seat={pid} count=" in out and "S-32 a famine:" in out and "C-a the petition that lapses (control):" in out, out
+    with pytest.raises(ValueError):
+        SB.main(base + ["--stories", "--seat", "nobody"])
+    with pytest.raises(SystemExit):
+        SB.main(base + ["--seat", pid])

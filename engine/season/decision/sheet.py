@@ -14,7 +14,7 @@ an act's, folded at RESOLVE (and the fold's two post-outcome writes, `_scar_witn
                      `seat(rows, person_id, space)` is the player's pick, returned as the `overrides`
                      mapping `harness/play_surface.py::dispatching_chooser` reads -- the playable
                      `choose` dispatches on `p.id`. **No act, no write.** There is no cast-entry arm:
-                     the corpus cast shape is closed (`corpus_run.CAST_KEYS`, no `pursuits` key), so
+                     the corpus cast shape is closed (`corpus_run.TEMPLATE_CAST_KEYS`, no `pursuits` key), so
                      C1 is the review's fallback. `person_id=None` is THE ARM SWITCHED OFF and ships:
                      the mapping is `{}` and the run is the automated run (the control).
                      Arm C2 (a mid-campaign person) is CENSUS's `(Person, exists)` and is not built here.
@@ -57,7 +57,7 @@ from typing import Any, Callable, Iterable, Mapping, Optional, Sequence
 from ...substrate.descriptors import ATTRIBUTE_GLOSSES, CAPABILITIES, attribute_key
 from ..data.rosters import AFFILIATIONS, SEEN_PREDICATE
 from ..gaps import Forbidden
-from ..queries.person_q import LedgerReader, Value, _seen_index, decisiveness, is_deed, names_a_doer, recognised
+from ..queries.person_q import LedgerReader, Value, account, decisiveness, recognised   # noqa: F401 -- `account`: re-exported (B36.08), the name `play_surface` and older tests import from here
 from ..state.carriers import Act, Candidate, Claim, Person, PersonInterior, Question, Scene, View, fade_of, frozen
 from .choose import TERM_NAMES, Ranked, _believed_chance, _payload_of, make_ranker, release
 from .options import ledger_weigh, own_state_declines
@@ -135,7 +135,7 @@ class DevelopmentSheet:
     season remainder (`ask_budget()`). The own-field copies are the inputs `make_chooser` admits
     (`pursuits`, `stance`, `conviction`, `scar`) plus `body` and `capability`, and (B04.13) `attributes`, `thread_sensitivity`, `heritage` and `tenures` (his live edges as
     `(kind, object)`: seats, oaths, commits, residence); derived lines
-    (`confliction`, `crisis_weights`' shifted weights) stay derived and are not stored here, with one line SHOWN
+    (`crisis_weights`' shifted weights) stay derived and are not stored here, with one line SHOWN
     that the person does not hold: `decisiveness`, `person_q.decisiveness(p, scar_weight_shift)` read once when the
     sheet is built -- how firmly his pursuits point one way, the length of his projected pursuit vector, which the
     draw's temperature is read against. The person stores nothing."""
@@ -337,46 +337,9 @@ def offer(p: PersonInterior, v: View, fx: Any, verbs: Optional[frozenset] = None
     return Offer(rows, withheld)
 
 
-# ---------------------------------------------------------------------------------------------------
-# ACCOUNT (B34.03) -- what he has learned since a point, from his own ledger and nothing else. No act, no write.
-# ---------------------------------------------------------------------------------------------------
-
-@dataclass(frozen=True)
-class AccountRow:
-    """One claim he holds that landed at or after `since`, as he holds it. `own` is `claim.doer == holder`, the echo of his own deed (WITNESS stamps `doer` only
-    where the witness is the actor, so it leaks nothing a channel withholds). `prior` is the claim he holds on the same `(subject, predicate)` cell that landed
-    latest before this one (a later `(when, lap)` than any other, a later place in his ledger on a tie), `None` where he holds none -- a quantity is trackable only for
-    a person who holds claims about it. `unattributed` is a change he can see (`prior` differs in value, or the claim is an event-kind deposit, `person_q.is_deed`)
-    for which no claim of his names a doer: no `doer` on it, no `Seen.who` on the sighting it landed with (his own, or the one its telling carried), no `deed_doer`
-    answer. `claim.teller`, `claim.hops` and `claim.chain` say who told him, at how many removes."""
-    claim: Claim
-    own: bool
-    prior: Optional[Claim]
-    unattributed: bool
-
-
-def account(p: PersonInterior, since: tuple) -> tuple:
-    """THE PERSON'S OWN RECORD OF WHAT HE LEARNED SINCE `since` -- `(tick, lap)`, `world_q.landing_floor`'s own key: one `AccountRow` per claim of his ledger with
-    `(when, lap) >= since`, in the order he holds them. Reads `p.ledger` and nothing else; writes nothing. ANOTHER PERSON'S REASONS ARE SHOWN EXACTLY HERE: as the claims
-    he holds about that person's deeds, tellings and commitments, with their sources. A value no claim of his holds is in no row."""
-    ledger = tuple(p.ledger)
-    cells: dict = {}
-    for i, c in enumerate(ledger):
-        cells.setdefault((c.subject, c.predicate), []).append((c.when, c.lap, i, c))
-    seen = _seen_index(ledger)
-
-    def prior_of(c: Claim) -> Optional[Claim]:
-        earlier = [(w, l, j, o) for w, l, j, o in cells[(c.subject, c.predicate)] if (w, l) < (c.when, c.lap)]
-        return max(earlier, key=lambda t: t[:3])[3] if earlier else None
-
-    rows = []
-    for c in ledger:
-        if (c.when, c.lap) < tuple(since):
-            continue
-        prior = prior_of(c)
-        changed = (prior is not None and prior.value != c.value) or is_deed(c)
-        rows.append(AccountRow(c, c.doer == p.id, prior, changed and not names_a_doer(c, seen)))
-    return tuple(rows)
+# ACCOUNT (B34.03) -- what he has learned since a point, from his own ledger and nothing else. `AccountRow` and `account` live in `queries/person_q.py`
+# (B36.08: the journal, a person-side Query, is built over them and `person_q` may not import `decision/`); `account` alone is re-exported here, for the older
+# callers (`play_surface` and tests); new code imports both from `person_q`.
 
 
 # ---------------------------------------------------------------------------------------------------

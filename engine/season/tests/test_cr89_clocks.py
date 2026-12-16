@@ -220,7 +220,7 @@ def _head(w, faction):
 
 def _check_ci_pursuit_gain_on():
     """CI >= assertive: a Church member's `seize` scores more in the `pursuit` term by the row read as aligned one step on every axis he weighs
-    (`damp * Σ|axis_w|`, his term's own unit); a non-Church man's does not move."""
+    (`Σ|axis_w|`, his term's own unit); a non-Church man's does not move."""
     read = {}
     for on in (False, True):
         for pid in (CLERIC, KING):
@@ -228,7 +228,7 @@ def _check_ci_pursuit_gain_on():
             _believe(w, pid, CI, 40)
             me, q = w.persons[pid], Q.questions_for(w, w.persons[pid])[0]
             memo = deliberation_memo(me, w.fixtures)
-            unit = memo[("damp",)] * ltr_sum(abs(memo[("axis_w",)][ax]) for ax in _AXES)
+            unit = ltr_sum(abs(memo[("axis_w",)][ax]) for ax in _AXES)
             read[(on, pid)] = (score_terms(me, Candidate("seize", "terr_T1"), w.fixtures, memo, None, q)[0], unit)
     assert read[(True, CLERIC)][1] > 0
     assert read[(True, CLERIC)][0] == read[(False, CLERIC)][0] + read[(True, CLERIC)][1], read

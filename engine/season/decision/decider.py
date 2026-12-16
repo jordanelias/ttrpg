@@ -21,7 +21,7 @@ from engine.dice_engine.fmath import ltr_sum
 from ..data.pursuits import _AXES   # the sorted axis order: a sum over the frozenset would add in PYTHONHASHSEED's order
 from ..data.verbs import align_choice
 from ..state.carriers import Candidate, Person
-from .choose import _AXIS_W, _DAMP, deliberation_memo, sample_order, score_order, weigh_by_chance
+from .choose import _AXIS_W, deliberation_memo, sample_order, score_order, weigh_by_chance
 
 # The names of a value's terms, in the tuple `watch` is handed: its alignment cells' pull (`score_terms`' `pursuit`, for a choice value) and the caller's `bias`.
 TERM_NAMES = ("pursuit", "bias")
@@ -41,7 +41,7 @@ def make_decider(p: Person, fx: "Fixtures", draw: Callable[[str, str], Any], *, 
     """`decide(view) -> value`: one of `view.legal`, drawn. `view` is any frozen dataclass with a `legal: tuple` field.
 
       * `key` -- the choice key (`data/verbs.py`'s `CHOICE_RANGES` names the shipped ones); a value's score is
-        `damp * Σ_axis axis_w[axis] * align_choice(key, value, axis)`, `axis_w` and `damp` the chooser's own (`deliberation_memo`), then times the factor
+        `Σ_axis axis_w[axis] * align_choice(key, value, axis)`, `axis_w` the chooser's own (`deliberation_memo`), then times the factor
         `choose.weigh_by_chance` gives the believed chance `odds(view, value)` where the caller hands an `odds` (the module's pure estimate: `p_carried` for a
         hearing, `fight_estimate` for a fight), exactly as it prices a candidate; no `odds`, the arm `none` and an answer of `None` read 1.0. A value whose
         score is exactly 0.0 is not asked the query, as `score_terms` does not ask it;
@@ -64,7 +64,7 @@ def make_decider(p: Person, fx: "Fixtures", draw: Callable[[str, str], Any], *, 
         if len(legal) == 1:
             return legal[0]
         memo = deliberation_memo(p, fx)
-        axis_w, damp = memo[_AXIS_W], memo[_DAMP]
+        axis_w = memo[_AXIS_W]
         keys = (key,) if isinstance(key, str) else tuple(key)
         label, operands = "+".join(keys), (lambda v: (v,)) if of is None else of
         cands = [Candidate(label, str(v)) for v in legal]         # the value's spelling is its candidate's subject: what the sampler keys its stream by
@@ -74,7 +74,7 @@ def make_decider(p: Person, fx: "Fixtures", draw: Callable[[str, str], Any], *, 
             vals = tuple(operands(v))
             assert len(vals) == len(keys), (keys, vals)      # `zip` would truncate: a tuple key with no `of` (or a short one) would score a cell fewer, silently
             # AXIS-MAJOR, as `choose.score_terms` sums a candidate's choice operands: each axis weighs the sum of the cells, so a value's score is one number by either owner (B10.56)
-            pursuit = damp * ltr_sum(axis_w[ax] * ltr_sum(align_choice(k, kv, ax) for k, kv in zip(keys, vals)) for ax in _AXES)
+            pursuit = ltr_sum(axis_w[ax] * ltr_sum(align_choice(k, kv, ax) for k, kv in zip(keys, vals)) for ax in _AXES)
             pursuit *= weigh_by_chance(fx, None if odds is None or pursuit == 0.0 else (lambda v=v: odds(view, v)))
             extra = 0.0 if bias is None else float(bias(view, v))
             terms_of[id(c)], scores[id(c)] = (pursuit, extra), pursuit + extra if extra else pursuit

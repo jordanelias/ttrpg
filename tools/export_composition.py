@@ -211,6 +211,33 @@ def validate_wiring(contracts):
     return fails
 
 
+def validate_status(contracts):
+    """GO-12 F7: return the `modules:` rows whose `status:` is outside the file's `module_status_roster:` (empty == green); a row naming none is not refused (two retired rows carry none)."""
+    roster = contracts.get('module_status_roster')
+    if not roster:
+        return ['module_contracts.yaml: module_status_roster is missing -- the `status:` cell of every `modules:` row has no closed roster.']
+    if not contracts.get('resolve_cells'):
+        return ['module_contracts.yaml: resolve_cells is missing -- `registry.resolve` would return no cell and every reader of one would fail at run time.']
+    return [f'module:{row.get("module")} has status {row.get("status")!r}, outside module_status_roster {list(roster)}.'
+            for row in contracts.get('modules') or [] if row.get('status') is not None and row.get('status') not in roster]
+
+
+def provider_list(roles):
+    """GO-12 F2: the `(role, module)` pairs the `providers:` cells of the `composition_roles:` rows declare, sorted,
+    each claimed by exactly one row. The ONE authored head of `manifest/providers.py::PROVIDER_LIST`."""
+    seen = {}
+    for name in sorted(roles):
+        row = roles[name]
+        for pair in (row.get('providers') or []) if isinstance(row, dict) else []:
+            if not (isinstance(pair, list) and len(pair) == 2 and all(isinstance(x, str) and x for x in pair)):
+                raise SystemExit(f'composition_roles {name!r}: providers entry {pair!r} must be [role, module].')
+            key = tuple(pair)
+            if key in seen:
+                raise SystemExit(f'composition_roles: provider {key!r} is claimed by two rows ({seen[key]!r} and {name!r}).')
+            seen[key] = name
+    return [list(k) for k in sorted(seen)]
+
+
 def build():
     contracts = ci_common.load_yaml(SRC, default=None)
     if not contracts:
@@ -243,23 +270,26 @@ def build():
             'engine/substrate/composition.py. Every target is imported and resolved at export time, '
             'so a broken row fails a blocking CI gate rather than a campaign run.'
         ),
-        # 2: rows carry `kind` (callable | value), added at plan S5a. 3: rows carry `entry`
+        # 4: `provider_list` (GO-12 F2, B41.02) and `resolve_cells` (F8). 2: rows carry `kind` (callable | value), added at plan S5a. 3: rows carry `entry`
         # (verb_call | step_call | query | None) and `verb`, added at plan position `30`.
-        'schema_version': 3,
+        'schema_version': 4,
         'source': 'references/module_contracts.yaml#composition_roles',
         'roles': out,
+        # GO-12 (B41.02): read at runtime by `engine/substrate/composition.py` (`PROVIDER_LIST`, `RESOLVE_CELLS`).
+        'provider_list': provider_list(roles),
+        'resolve_cells': list(contracts.get('resolve_cells') or []),
         # GO-05 (B03g.04): the files the targets above name, derived in this same loop so the list cannot
         # disagree with `roles`. The port packs files, and `load()` resolves these by string (SM-13).
-        # No runtime reader: `engine/substrate/composition.py` reads `roles` only.
+        # No runtime reader: `engine/substrate/composition.py` reads `roles`, `provider_list` and `resolve_cells`.
         'module_files': sorted(files),
     }
 
 
 def main(argv):
     contracts = ci_common.load_yaml(SRC, default=None) or {}
-    wiring_fails = validate_wiring(contracts)
+    wiring_fails = validate_wiring(contracts) + validate_status(contracts)
     if wiring_fails:
-        print('[composition] wiring FAILED validation in references/module_contracts.yaml:')
+        print('[composition] FAILED validation in references/module_contracts.yaml:')
         for f in wiring_fails:
             print('   -', f)
         return 1

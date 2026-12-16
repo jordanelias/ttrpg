@@ -242,7 +242,7 @@ axis_roster:
 # RS-1, ED-IN-0291). `Person.conviction` is a vector over THESE: a religious affiliation held at an
 # INTENSITY on `scale:`. A person may hold two at full intensity at once (R2: the old Truth pole's two
 # ends became two affiliations); `engine/season/rosters.yaml: tables.incompatible` says which pairs
-# strain, and `queries/person_q.py::confliction` derives the strain, never stored (R1).
+# strain, and the `INCOMPATIBLE` readers derive the strain, never stored (R1).
 # ⚠ An affiliation is a DOCTRINE HELD, not membership of the faction `Church of Solmund` (an office is a
 # `hold` Tenure), and not the pursuit `doctrine` above (that is the MAGNITUDE of religious concern; this
 # is the SIDE). The four names are the source draft's recommended roster (§1.3), its two renames taken

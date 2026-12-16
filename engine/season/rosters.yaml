@@ -852,7 +852,12 @@ rosters:
       (`queries/world_q.py::fields_in_reach` over `field_defender`; `data/verbs.py::FIELD_CLASS`); occasion-only, so `places_named` never reaches `march`. `march` alone declares it.
       B22.30 (`14_VERBS_PHYSICAL_B` B2 [ASSUMPTION; medium; Jordan to correct; revert: drop the value; `raze` declares no class]): `Occupied` -- A TOWN THE ASKER'S SEAT OCCUPIES OR TOOK (`queries/world_q.py::towns_occupied` over `may_ruin`; `data/verbs.py::OCCUPIED_CLASS`),
       occasion-only; `raze` alone declares it.
-    values: [Office, Record, Rung, Site, Proposition, Person, Detainee, Enemy, Disputant, Holding, Founder, Target, Worn, Unfinished, Resented, Wounded, Needy, Larder, Market, Settlement, Field, Occupied, Complaint, Governor, Matter, Asker, Accusable]
+      `Held` (B23.17, H-229 limit 1 [ASSUMPTION: the name; medium; Jordan to correct; revert: drop the value, the `held` term in `queries/world_q.py::questions_for` and
+      the `class_sourced` roster]): A RUNG THE ASKER HOLDS, every rung a live `hold` of his names (`state/gate.py::holdings_of`, the one owner; a man knows his own lands, so no
+      ledger gate), stamped onto the question he answers, `Founder`'s shape (no collection; named by `data/verbs.py::HELD_CLASS`). No row declares it: `opening_set` offers
+      the unclassed `give` (`class_sourced`) on it beside its plain referents, so a holder may give a place he holds and `give` still forms on a Record as before.
+      A class of its own and not `Rung`, which is shared: stamped as `Rung`, `move`, `convene`, `seize` and every other `Rung` row would form on his own lands.
+    values: [Office, Record, Rung, Site, Proposition, Person, Detainee, Enemy, Disputant, Holding, Founder, Target, Worn, Unfinished, Resented, Wounded, Needy, Larder, Market, Settlement, Field, Occupied, Complaint, Governor, Matter, Asker, Accusable, Held]
 
   occasion_only_classes:
     source: "v10 REM-21 (B10-05, AM-A-06's exclusion)"
@@ -1375,7 +1380,7 @@ rosters:
     note: >-
       `off` is the field as B20.13 left it (a won field relocates the winners only; the routed defenders stay mustered where they were beaten, and
       no winner's grudge is eased). `withdraw` writes two things on `Won` and on no other band: each routed defender who is not removed is re-homed to the
-      nearest rung his faction holds above the field (`loop/effects_combat.py::_withdrawal`), and each winner who holds a negative row toward his own
+      nearest rung his faction holds above the field (`queries/world_q.py::withdrawal_rung`), and each winner who holds a negative row toward his own
       faction loses one of them (the newest). A retreat is written under the gate's `muster` basis, so it reaches only a defender the act's seat may muster. Title never moves here: that is the aggressor's own `seize`.
     values: ["off", withdraw]     # quoted: bare `off` is YAML 1.1 False
 
@@ -1427,6 +1432,19 @@ rosters:
       other march target and this roster invented none; a member is added the moment a kind is ruled, as
       `territory` was. `subtree_occupation_kinds` below says how each is occupied.
     values: [settlement, territory]
+
+  march_occasions:
+    source: "B23.12 (IS-B3-FA-04 (1); A-74, A-103, A-47; U4 G-16). The occasions on which a person may think of marching on a place another defends."
+    note: >-
+      A CLOSED, ORDERED ROSTER of three members: `war` (the defender is a faction he knows his own is at war with), `claim` (he, or his faction's
+      head, has a claim to the place: a `successions` title to a seat anchored on it, a seat of his there that another's `seize` or `revoke`
+      closed, or a live `commit` to his faction's `claim:<faction>:<rung>`), `grievance` (his regard for the person holding the place is below the
+      Fixture `march_grievance_regard`). What each member MEANS is code, one reader per member in `queries/world_q.py::MARCH_OCCASION_READERS`,
+      which refuses at import any member here that names no reader; the first that holds, in this order, is the occasion the place is offered on
+      (`world_q.field_occasions`). AN OCCASION, NEVER AN ADMISSION (A-103): no `requires_typed` conjunct of `march` names one, and the fold refuses no
+      march for want of one; the threshold opens the occasion and decides nothing (A-47). [ASSUMPTION: the member names, from IS-B3-FA-04's
+      text; Jordan to correct; revert: the roster `[war]`, which is B22.29's march.]
+    values: [war, claim, grievance]
 
   subtree_occupation_kinds:
     source: "ED-IN-0306 phase 4. Which `march_target_kinds` are occupied by standing ANYWHERE UNDER them."
@@ -3812,6 +3830,21 @@ rosters:
     values:
       release: commit
 
+  class_sourced:
+    source: >-
+      B23.17 (H-229 limit 1): a holder may give a place he holds; `give` is an unclassed row that forms on a Record through
+      its plain referents, so the held rung is offered beside them rather than through the row's class partition.
+      `held_edge_sourced`' shape.
+    note: >-
+      WHICH UNCLASSED VERBS FORM, BESIDE THEIR OWN REFERENTS, ON EACH REFERENT HIS QUESTION STAMPS WITH THE NAMED CLASS --
+      `verb: referent class`. Read in `decision/options.py::opening_set`, off the stamp, World-free. ONE LOADER,
+      `data/verbs.py::CLASS_SOURCED`, refused at import when a line names a verb the table lacks, a verb whose row declares
+      a class of its own (it would read the class through its own column or not at all), or a class `referent_classes`
+      does not carry. [ASSUMPTION; medium; Jordan to correct; revert: drop the line, the `Held` stamp in
+      `queries/world_q.py::questions_for`, and `give` forms on its plain referents only.]
+    values:
+      give: Held
+
   violence_contexts:
     source: >-
       v11 CR-87 (commit `c7145842` (1); ED-IN-0337, RULED, Jordan
@@ -4505,7 +4538,7 @@ rosters:
     source: "JORDAN, ED-IN-0256 ruling (3), 2026-09-18, VERBATIM: *\"rung above of same faction\"* -- WHO MAY STRIP A SEAT. Plan position `13d-i`; closes the `is_title` branch (`H-109`)."
     open: false
     note: >-
-      ⚠ FOUR VALUES. `rung_above_in_holdings` (JORDAN, 2026-10-12: *"it's not ONLY based on hierarchy of rungs,
+      ⚠ FIVE VALUES. `rung_above_in_holdings` (JORDAN, 2026-10-12: *"it's not ONLY based on hierarchy of rungs,
       but also where it is placed in holdings"*): the seat's rung is one of the revoker's HOLDINGS and the
       revoker sits on the rung directly above; a seat whose rung nobody holds is stripped by nobody, its
       holder resigns. `rung_above_same_faction`, the one value ED-IN-0256 ruled: the holder of a seat on the rung DIRECTLY ABOVE the
@@ -4524,7 +4557,13 @@ rosters:
       revoking one (`queries/world_q.py::confirming_resolutions`, asked by `_req_revoke` and again by `_eff_revoke`; the gate reads no Record,
       K-52). `off_king` declares it (the throne, CR-37); no other shipped row does. [ASSUMPTION; medium; Jordan to correct; revert: drop the
       member, its rule and `concurring_bodies`, `off_king` back to null.]
-    values: [rung_above_same_faction, rung_above_in_holdings, same_rung_same_faction, joint_concurrence]
+      B23.02 (A-58, C3-L7): `holder_of_rung` -- a seat anchored on the seized place itself (`world_q.seats_on`), stripped by whoever holds that place:
+      the actor HOLDS the seat's own rung (`in_holdings`, the second conjunct of `rung_above_in_holdings` alone, since a seizer sits on no seat above a
+      seized territory). It is the rule `_take_hold` closes the seats of a seized place by. The rule is `in_holdings` ALONE, so a `revoke` reaches
+      such a seat too: any actor who holds its rung and sits in a seat whose grant carries `revoke` may strip it. No shipped row declares it (the
+      three T1 council rows it was first given were returned to `rung_above_same_faction`). [ASSUMPTION; medium; Jordan to correct; revert: drop the
+      member and its rule.]
+    values: [rung_above_same_faction, rung_above_in_holdings, same_rung_same_faction, joint_concurrence, holder_of_rung]
 
   concurring_bodies:
     source: "v11 CR-37 (B21c.05; `FORK:ce4117176:workplans/valoria_master_workplan_v12_part25.md` B21c.05 step 2): canon's concurring body in a deposition, the Holy See."
@@ -5622,7 +5661,7 @@ tables:
       3-CF6: {holds: [], ground: "★ Opportunist '(once/scene ... +2D on next roll exploiting outcome)' and ★ Slippery '(Escape -1 Ob; +1D pursuit evasion in urban)' name no key (:382)"}
 
   # IN-08 H10 -- WHICH AFFILIATIONS STRAIN WHEN HELD TOGETHER (ED-IN-0251 R1: confliction is DERIVED
-  # from this relation and never stored; `queries/person_q.py::confliction`). A HALF-MATRIX: each
+  # from this relation and never stored; its readers). A HALF-MATRIX: each
   # unordered pair is keyed ONCE, under either order, and `data/affiliations.py::_load_incompatible`
   # refuses an unrostered name, a self-pair and a pair keyed twice. `true` = holding both puts the
   # person in confliction; `false` = compatible; `null` = considered, no source either way (read as
@@ -6225,6 +6264,8 @@ tables:
         comply:         -0.6    # carried: obeying a dispensation's terms is literal deference to the issuer
         requisition:           -0.6    # carried: taking a rung's stores under a remit is rank drawing on subjects
         seize:          -0.6    # reasoned (IN-12 step 6): `requisition`'s reading for a held Record -- taking what a subject holds under a remit, a seat exercising rank over the holder; `remit:issue`-eligible as `requisition` is
+        seize_place:    -0.6    # B23.04 [ASSUMPTION; medium; Jordan to correct; revert: the row's cells and this one go together]: `seize`'s cell -- taking a place under a seat, a rank exercised over its holder
+        "deed:rung.seized": -0.6   # B23.04: `seize`'s cell. `rung.seized` now has two emitters (`seize`, `seize_place`), so it left `KIND_VERB` and is a PAIRED kind (`person_q.PAIRED_KINDS`): `deed_valence` scores it 0 on its claim's subject and this cell reaches only the paired doer's term (`lean`, through the `seen.who` pairing). Both rows also share their refusal kinds (`seize.refused`, `seize.unauthorized`), so `decision/choose.py::admission_weight` reads a refused `seize` on a subject as a refused `seize_place` on it, and the reverse: recorded, not changed
         dispatch:       -0.5    # carried: an order sent down the office to a named person
         open_case:      -0.5    # carried: opening a case invokes the remit's institution over the matter
         petition:       -0.4    # carried: the channel a subordinate has; using it works the hierarchy
@@ -6277,6 +6318,7 @@ tables:
         # negative = returns to previous ideas/actions · positive = forges new ones (draft §3.2)
         restore:        -0.2    # CR-21 (M14) [ASSUMPTION; medium; Jordan to correct; revert: delete this cell and return `restore` to `uncelled:`, one re-pin for the set]: reasoned -- raising a Site's `condition` (`_eff_restore`) returns a fabric toward the state it was built to; `reconstruct`'s reading ("assembling what stands, not creating what is new", -0.4), smaller because the fabric is mended, not re-read
         seize:          null    # reasoned (IN-12 step 6): taking a document under a warrant follows a form without returning to or breaking one -- considered, no lean
+        seize_place:    null    # B23.04: as `seize`'s cell, same reason
         destroy_record:  1.0    # carried: unmaking the record is the anti-procedural act -- the record is what precedent is consulted in
         create_record:  -0.8    # carried: the record IS what precedent is made of
         research:       -0.7    # carried: archives, oral histories, institutional records -- looking to prior cases
@@ -6336,6 +6378,7 @@ tables:
         # negative = for one's own · positive = impartial treatment (draft §3.3)
         restore:        null    # CR-21 (M14): considered, no source and no lean -- beneficiary `none`, for `build`'s reason: who holds the mended site is a world read
         seize:          null    # reasoned (IN-12 step 6): for whom the taking is done is the candidate's fact (the warrant's), not the verb's -- `give`'s and `requisition`'s reading
+        seize_place:    null    # B23.04: as `seize`'s cell, same reason
         determine:       0.6    # derived: the act's own form is impartial adjudication; who it favours is the `judging_set`'s
         "deed:matter.undetermined": 0.0   # as `hierarchical_equal`'s cell above: same reason, revert together
         "deed:matter.dismissed": 0.0   # as `hierarchical_equal`'s cell above: same reason, revert together
@@ -6403,6 +6446,7 @@ tables:
         # is `null` for that one reason.
         restore:        null
         seize:          null
+        seize_place:    null    # B23.04: as `seize`'s cell, same reason
         carry:          null
         commit:         null
         comply:         null
@@ -6470,6 +6514,7 @@ tables:
         # Read for the YIELDER alone (`rosters.yaml: kinds_whose_subject_is_the_doer`), so the man who stood his ground is no more flexible for it.
         "deed:duel.yielded": 0.4
         seize:          null    # reasoned (IN-12 step 6): neither a course held nor one left -- considered, no lean
+        seize_place:    null    # B23.04: as `seize`'s cell, same reason
         construe:        0.7    # derived: bending the terms to fit
         comply:         -0.4    # derived: literal deference to the terms
         commit:         -0.4    # derived: binds regardless of what later calculation would recommend
@@ -6529,6 +6574,7 @@ tables:
         # negative = puts oneself forward before witnesses · positive = does not (draft §3.6)
         restore:        null    # CR-21 (M14): considered, no source and no lean -- a repair done where one stands is no showing
         seize:          null    # reasoned (IN-12 step 6): done between the seat and the holder, and broadcast to the seat's obligees only (`record.seized` rides `post_remit`) -- no lean as a display
+        seize_place:    null    # B23.04: as `seize`'s cell, same reason
         challenge:      -0.6    # derived: the public challenge -- putting oneself forward before witnesses
         speak:          -0.4    # derived: presses a docketed matter before a convened body (SC-01 step 12: each band emits `matter.*`, writes nothing) -- its whole content is being heard
         fight:          -0.3    # derived: as `challenge`, without the declaration
@@ -6603,6 +6649,7 @@ tables:
         # `commit` is -0.8 on this axis, so +0.8 is its mirror, the bond given up for the outcome.
         "deed:commitment.ended": 0.8
         seize:          null    # reasoned (IN-12 step 6): the warrant is what licenses it, so it is neither a disagreeable act taken for an end nor one refused -- considered, no lean
+        seize_place:    null    # B23.04: as `seize`'s cell, same reason
         forge:           0.8    # carried: the purest means-to-ends act on the table
         lie:             0.5    # CR-27 [ASSUMPTION; medium; Jordan to correct; revert: delete this cell and its six `null` twins, and `lie` joins `uncelled:`]: reasoned -- a falsehood told for an end is `forge`'s means-to-ends reading in the mouth, smaller (0.5 against 0.8) because it leaves no document behind. `tell` is `uncelled:` and `lie` alone is celled, so where this axis weighs positive `lie` outscores an otherwise identical `tell`
         commit:         -0.8    # carried: binds regardless of what later calculation would recommend

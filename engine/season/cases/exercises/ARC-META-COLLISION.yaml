@@ -9,3 +9,8 @@ scale:
     data-quality artifact, so this re-scale does not claim one -- `realm` is recorded only so `corpus_run`
     stops reporting a bookkeeping row as UNREPRESENTABLE; it is the harmless default every unbounded case
     in this file receives, not a reading of content that does not exist.'
+# B39.14 (`CORE_case` edit 5): the case's span as a whole number of seasons; the source states it as prose ('n/a (apparatus finding, not in-fiction)').
+# A span-only `setup:` names the `template` base and states no delta, so the world is `build_at`'s, unchanged.
+setup:
+  base: template                  # status: seed [ASSUMPTION; drafted for Jordan's correction] -- a span-only row: `build_at`'s world, no delta
+  span_seasons: 1                 # status: seed [ASSUMPTION; drafted for Jordan's correction] -- the source names no in-fiction span longer than one sitting, so one season, the fewest the loader admits

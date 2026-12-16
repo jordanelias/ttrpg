@@ -52,7 +52,7 @@ from ..data.requires import (
 )
 from ..data.verbs import NO_PRECONDITION, VERB_TABLE
 from ..data.rosters import (
-    ABSENT_PREDICATE, AFFILIATIONS, CHANNEL_CLAIM_SOURCE, COUNTERPARTY_KINDS, COVERT_KINDS, DOER_SUBJECT_KINDS, PERSON_PREDICATES, matter_of_record, remove_distance, CRISIS_BANDS, DEGREE_STEP, DOMINANCE_KINDS, MATTERS, PERSON_DIED, PURSUIT_AXES, RECORD_CONTENT, REGARD_UNITS, SCAR_HOLDS, SEEN_PREDICATE, SELF_BELIEVED, capability_rows, require_use_site,
+    ABSENT_PREDICATE, AFFILIATIONS, CHANNEL_CLAIM_SOURCE, CLAIM_SOURCES, COUNTERPARTY_KINDS, COVERT_KINDS, DOER_SUBJECT_KINDS, PERSON_PREDICATES, matter_of_record, remove_distance, CRISIS_BANDS, DEGREE_STEP, DOMINANCE_KINDS, MATTERS, PERSON_DIED, PURSUIT_AXES, RECORD_CONTENT, REGARD_UNITS, SCAR_HOLDS, SEEN_PREDICATE, SELF_BELIEVED, capability_rows, require_use_site,
     roster, roster_map, task_share, ladder_ordinals, title_ordinal,
 )
 from ..data.rosters import band_reached, clocks            # B21d.02: the clock rows `believed_clock` folds
@@ -1257,7 +1257,7 @@ def stands_for(p: Person, reading: str) -> tuple:
     if it is not (never read as another): `stands` -- those he stands for, `conviction_stand(p, a) > 0`, so above the scale's midpoint
     (intensity 3 or more of 5; an absent key stands neither way, a stored 0 stands against); `any` -- the CONTROL, every key stored
     above zero, the reading before this function (`Fixtures.held_reading`'s shipped value). The one owner of what "holds" means,
-    composed on `conviction_stand`, so no second threshold is written beside it; `world_q._held`, `confliction`, `broken_by`,
+    composed on `conviction_stand`, so no second threshold is written beside it; `world_q._held`, `broken_by`,
     `conviction_after_crisis` and `loop/resolve.py::_crisis_obstacle` ask it. The YES/NO readers only: `care` (here) and
     `seam/wrappers/sigma.py::_holds` read an intensity's MAGNITUDE and keep their own `> 0`. Person-side, no World (AX-2)."""
     require_member(reading, HELD_READINGS, f"held reading {reading!r} is not in the roster", "B38.01",
@@ -1661,28 +1661,6 @@ def upheld_by(p: Person, upheld: frozenset, hold: str, mass: float) -> tuple:
     return _held(p.pursuits, upheld, _primary_of(p, hold, mass))
 
 
-def confliction(p: Person, reading: str = "any") -> int:
-    """HOW FAR `p`'s RELIGIOUS AFFILIATIONS STRAIN AGAINST EACH OTHER -- IN-08 H10, `12b`'s derived
-    Query (ED-IN-0251 R1: *confliction is DERIVED from an `incompatible` relation and never stored*).
-
-    `Σ over the incompatible pairs {a, b} of min(conviction[a], conviction[b])`: a pair strains as
-    far as the WEAKER of its two holdings, so it is 0 unless both are held, and a person holding
-    both at full intensity is in confliction at the ceiling. [ASSUMPTION; Jordan to correct] No source
-    states the magnitude -- the draft gives only *"holding BOTH at high intensity"*; `min` is chosen
-    because it stays an int on the intensity's own 0-5 spine (the alternative the draft names, a
-    product of the two, leaves the scale). Composes on `data/affiliations.py::INCOMPATIBLE`, the one
-    loaded relation. Person-side, no World (AX-2).
-
-    Its caller is IN-08 6f: `decision/choose.py`'s `make_chooser` damps the pursuit dot by it, at
-    the swept `confliction_weight` arm (H-188; control 0, shipped).
-
-    B38.01: `reading` (`Fixtures.held_reading`, passed by `deliberation_memo`) is which affiliations count as held (`stands_for`): the sum runs
-    over the incompatible pairs both of whose members `p` holds under it. At `any` it is the sum above exactly (a pair with a member at 0
-    adds `min` 0 either way)."""
-    held, stood = p.conviction or {}, frozenset(stands_for(p, reading))
-    return sum(min(held.get(a, 0), held.get(b, 0)) for a, b in _aff.INCOMPATIBLE if a in stood and b in stood)
-
-
 # `ED-IN-0261`'s scar thresholds are 1 (destabilise), 2 (weight shifts, the others gain
 # proportionally) and 3+ (crisis, terminal). IN-08 H9 reads THRESHOLD 2 ONLY: threshold 1 has no
 # mechanism anywhere, and 3 is H13's (G-Q6, `conviction_after_crisis` below). Each count is the
@@ -1691,7 +1669,7 @@ SCAR_WEIGHT_SHIFT_AT = 2  # [JUSTIFIED: the ruled threshold, not a swept value -
 SCAR_CRISIS_AT = 3  # [JUSTIFIED: the ruled threshold, not a swept value -- `ED-IN-0261` rules 3+ as the terminal crisis; the draft's G-Q6 gives the mechanism]
 
 
-#: v9 IN-71 (H-188, Jordan 2026-09-27: *"faith as a pursuit is strongly modulated by religious
+#: v9 IN-71 (H-188, deleted at R02.ch; read at `71db060bc`; Jordan 2026-09-27: *"faith as a pursuit is strongly modulated by religious
 #: conviction"*): THE PURSUIT THE CONVICTION SCALES (`faith` is `doctrine`, RS-2) and THE CONCERNS
 #: WHOSE MEMBERS ARE RELIGIOUS (`AFFILIATION_CONCERNS`, IN-64's key; `altonia` is civic, not a
 #: theology, ED-IN-0293). Names of a pursuit and of two concerns -- each checked against its roster
@@ -1718,7 +1696,7 @@ def religious_intensity(p: Person) -> float:
 
 def crisis_weights(p: Person, shift: float = 0.0, hold: str = _CONTROL_SCAR_HOLD, mass: float = _CONTROL_SCAR_MASS) -> dict:
     """`p`'s pursuit weights as the chooser should read them: the threshold-2 scar shift below, THEN
-    `doctrine` scaled by religious conviction (v9 IN-71, H-188; the one site every reader projects).
+    `doctrine` scaled by religious conviction (v9 IN-71, H-188 at `71db060bc`; the site every reader projects).
     `choose`'s pursuit dot, `deeds_judged` and the telling weights all read this vector.
 
     `doctrine` is multiplied by `religious_intensity(p)` -- `w_doctrine * intensity * row_doctrine`
@@ -1728,7 +1706,7 @@ def crisis_weights(p: Person, shift: float = 0.0, hold: str = _CONTROL_SCAR_HOLD
     untouched. A person whose `conviction` is `{}` has no religious content recorded -- ABSENT IS NOT
     HELD, never 0 (IN-63) -- so his `doctrine` is read unscaled, as before IN-71 [ASSUMPTION; medium;
     Jordan to correct -- found at the v9 B-X close: as first built, `{}` read intensity 0 and ZEROED
-    `doctrine` for every corpus (`build_at`) world, the very hazard H-188's `cite:` named; revert: scale
+    `doctrine` for every corpus (`build_at`) world, the very hazard H-188's `cite:` (at `71db060bc`) named; revert: scale
     a conviction-less person by 0]. A STORED 0 on every religious member is a held rejection and does
     zero it.
     """
@@ -1774,8 +1752,7 @@ def _scar_shifted(p: Person, shift: float, hold: str = _CONTROL_SCAR_HOLD, mass:
 
     Person-side, no World (AX-2). Keys keep `p.pursuits`' own order, which `to_axes` sums in."""
     # `shift` is a FRACTION of a weight: past 1 a crisis pursuit's weight goes negative and the
-    # heirs gain more than was given up. `not 0 <= shift <= 1` also refuses a NaN (cf. the
-    # `confliction_weight` check in `decision/choose.py::make_chooser`).
+    # heirs gain more than was given up. `not 0 <= shift <= 1` also refuses a NaN.
     if not 0 <= shift <= 1:
         raise ValueError(f"scar_weight_shift {shift} is not in [0, 1]: it is the fraction of a "
                          f"weight given up, and outside that range a weight goes negative (H-187)")
@@ -3701,12 +3678,119 @@ class Derivation:
     unattributed: bool
 
 
+def sightings_of(c: Claim, seen: tuple):
+    """THE SIGHTINGS A CLAIM LANDED WITH, in the order he holds them: for a TOLD `c` (`chain`) the sightings its telling carried on its own chain (`seen[4]`), else his own on the claim's
+    `(subject, when, lap)` (`seen[0]`); `()` where none. `seen` is `_seen_index` over the same ledger."""
+    return seen[4].get((c.subject, c.when, c.lap, c.chain), ()) if c.chain else seen[0].get((c.subject, c.when, c.lap), ())
+
+
 def names_a_doer(c: Claim, seen: tuple) -> bool:
     """DOES ANY CLAIM OF HIS NAME WHO DID `c`: its own `doer`, a `who` its value carries, a `who` on the sighting it landed with (his own, or the one its telling carried),
     or `deed_doer`'s pairing. `seen` is `_seen_index` over the same ledger."""
-    sighted = seen[4].get((c.subject, c.when, c.lap, c.chain), ()) if c.chain else seen[0].get((c.subject, c.when, c.lap), ())
+    sighted = sightings_of(c, seen)
     return (c.doer is not None or getattr(c.value, "who", None) is not None
             or any(getattr(s.value, "who", None) is not None for s in sighted) or deed_doer(c, seen) is not None)
+
+
+# ---------------------------------------------------------------------------------------------------
+# ACCOUNT (B34.03) -- what he has learned since a point, from his own ledger and nothing else. No act, no write. (Moved here from `decision/sheet.py` at
+# B36.08, which re-exports it: the journal below composes on it, and this module may not import `decision/`.)
+# ---------------------------------------------------------------------------------------------------
+
+@dataclass(frozen=True)
+class AccountRow:
+    """One claim he holds that landed at or after `since`, as he holds it. `own` is `claim.doer == holder`, the echo of his own deed (WITNESS stamps `doer` only
+    where the witness is the actor, so it leaks nothing a channel withholds). `prior` is the claim he holds on the same `(subject, predicate)` cell that landed
+    latest before this one (a later `(when, lap)` than any other, a later place in his ledger on a tie), `None` where he holds none -- a quantity is trackable only for
+    a person who holds claims about it. `unattributed` is a change he can see (`prior` differs in value, or the claim is an event-kind deposit, `person_q.is_deed`)
+    for which no claim of his names a doer: no `doer` on it, no `Seen.who` on the sighting it landed with (his own, or the one its telling carried), no `deed_doer`
+    answer. `claim.teller`, `claim.hops` and `claim.chain` say who told him, at how many removes."""
+    claim: Claim
+    own: bool
+    prior: Optional[Claim]
+    unattributed: bool
+
+
+def account(p: PersonInterior, since: tuple) -> tuple:
+    """THE PERSON'S OWN RECORD OF WHAT HE LEARNED SINCE `since` -- `(tick, lap)`, `world_q.landing_floor`'s own key: one `AccountRow` per claim of his ledger with
+    `(when, lap) >= since`, in the order he holds them. Reads `p.ledger` and nothing else; writes nothing. ANOTHER PERSON'S REASONS ARE SHOWN EXACTLY HERE: as the claims
+    he holds about that person's deeds, tellings and commitments, with their sources. A value no claim of his holds is in no row."""
+    ledger = tuple(p.ledger)
+    cells: dict = {}
+    for i, c in enumerate(ledger):
+        cells.setdefault((c.subject, c.predicate), []).append((c.when, c.lap, i, c))
+    seen = _seen_index(ledger)
+
+    def prior_of(c: Claim) -> Optional[Claim]:
+        earlier = [(w, l, j, o) for w, l, j, o in cells[(c.subject, c.predicate)] if (w, l) < (c.when, c.lap)]
+        return max(earlier, key=lambda t: t[:3])[3] if earlier else None
+
+    rows = []
+    for c in ledger:
+        if (c.when, c.lap) < tuple(since):
+            continue
+        prior = prior_of(c)
+        changed = (prior is not None and prior.value != c.value) or is_deed(c)
+        rows.append(AccountRow(c, c.doer == p.id, prior, changed and not names_a_doer(c, seen)))
+    return tuple(rows)
+
+
+# ---------------------------------------------------------------------------------------------------
+# THE JOURNAL (B36.08, NM-W5) -- a person's own account of the season, told only from what he holds. No act, no write.
+# ---------------------------------------------------------------------------------------------------
+
+#: How a claim came to be held (`rosters.yaml: claim_sources`), as a journal line says it: `saw`, `inferred` or `told`. The one owner of the reading;
+#: `harness/chronicle.py::focus_tags` tags by it too. A told claim is neither seen nor inferred and is named so.
+SOURCE_TAG = {"firsthand": "saw", "firsthand_via_knot": "saw", "inferred": "inferred", "told_by": "told"}
+assert set(SOURCE_TAG) == set(CLAIM_SOURCES), f"claim_sources is {sorted(CLAIM_SOURCES)}; a journal line has no tag for the difference"
+
+#: THE JOURNAL'S BOUND: the most recent `view_k` rows -- the same K claims a person's `View` holds to choose by (`Fixtures.view_k`, S18), read as the control
+#: here exactly as `_CONTROL_SCAR_HOLD` is; a reader that holds the fixtures passes its own as `k`. `account` itself is unbounded (a person's whole ledger).
+_CONTROL_VIEW_K = DEFAULT_FIXTURES.get("view_k")
+
+
+def _says(term, value) -> str:
+    """One `Seen` term as a journal segment, `" | <term>=<value>"`; `""` where the struct holds nothing for it (`None`; `marks=()` is shown and says so)."""
+    return "" if value is None else f" | {term}={value}"
+
+
+def journal(p: PersonInterior, since: tuple, k: int = _CONTROL_VIEW_K) -> tuple:
+    """`tuple[str, ...]`: A PERSON'S OWN ACCOUNT OF WHAT HE LEARNED SINCE `since` (`(tick, lap)`), the last `k` rows of `account(p, since)` in the order he holds them, one line
+    each, then one line of how he judged each other man he names. Reads `p.ledger` and `deeds_judged`'s own reading of `p` and nothing else: no `World`, no log, no act store,
+    no walk from `causes[]` to an `Act.actor` (`04` §C.11, the `explain` shape). Writes nothing.
+
+    A row line reads `<saw|inferred|told> | <claim id> | season <when>.<lap> | <subject> <predicate>` and then, only where the claim's own `seen` struct holds it:
+      * `who=` -- `Claim.doer` (his own act), else the one `who` of a sighting it landed with or `deed_doer`'s pairing; a deed no claim of his names a doer of reads
+        ` | unattributed` (`AccountRow.unattributed`), and a quantity that merely changed names nobody;
+      * `why=` -- the sighting's `why`, ONLY for his own act (`Claim.doer == p.id`): another man's reason is never told, so a man he cannot read appears by his acts
+        and no reason line (A-43);
+      * `stratum=`, `marks=` -- the sighting's, as the channel supplied them.
+    A line is told only for a claim he holds, so a death reaches the journal of a holder who learned of it (presence, trail or telling) and of no other (A-33).
+    The tag is read off `Claim.source` through `SOURCE_TAG` (the rule `harness/chronicle.py::focus_tags` tags by); this module does not import the harness.
+    The trailing lines are `judged by <p.id> (his own appraisal) | <who> | firsthand <x> told <y>`, `deeds_judged`'s two sums over the deeds he holds of that man, his OWN appraisal by his own
+    pursuits, printed where either is non-zero. A person is named by his id: a name is a `World` read."""
+    rows = account(p, since)[-k:] if k else ()
+    ledger = tuple(p.ledger)
+    seen = _seen_index(ledger)
+    out, doers = [], []
+    for r in rows:
+        c = r.claim
+        sighted = sightings_of(c, seen)
+        struct = c.value if c.predicate == SEEN_PREDICATE else next((s.value for s in sighted if getattr(s.value, "who", None) is not None), None) \
+            or next((s.value for s in sighted), None)
+        who = c.doer or getattr(c.value, "who", None) or getattr(struct, "who", None) or (deed_doer(c, seen) if is_deed(c) else None)
+        line = f"{SOURCE_TAG[c.source]} | {c.id} | season {c.when}.{c.lap} | {c.subject} {c.predicate}"
+        line += f" | who={who}" if who is not None else (" | unattributed" if r.unattributed else "")
+        line += _says("why", getattr(struct, "why", None)) if r.own else ""
+        line += _says("stratum", getattr(struct, "stratum", None)) + _says("marks", getattr(struct, "marks", None))
+        out.append(line)
+        if who is not None and who != p.id and who not in doers:
+            doers.append(who)
+    for who in doers:
+        judged, told = deeds_judged(p, who)
+        if judged or told:
+            out.append(f"judged by {p.id} (his own appraisal) | {who} | firsthand {judged:+.3g} told {told:+.3g}")
+    return tuple(out)
 
 
 def explain(p: PersonInterior, v: Value) -> Derivation:

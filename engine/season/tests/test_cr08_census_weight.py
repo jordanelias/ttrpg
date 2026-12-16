@@ -62,7 +62,7 @@ def _famine(weight, body, seasons, famine_loss):
     """`scarce.build` under `hunger_loss per_head` with the one cohort's weight and body planted and the drained-larder draw's loss fixed (no severity draw),
     run `seasons` seasons with no chooser. Returns `(world, [(weight, body, demanded units) or None per season])`; `None` is a cohort that is gone."""
     fx = (X1.sweep("famine_loss", famine_loss).sweep("hunger_loss", "per_head")
-          .sweep("hunger_severity_draw", False))
+          .sweep("hunger_severity_draw", False).sweep("body_mend", False))      # R04.c2d B37p.05: the fall and the thinning alone, no mend
     w = scarce.build(0, fx)
     w.persons[scarce.POPULACE].weight, w.persons[scarce.POPULACE].body = weight, body
     d, seen = SeasonDriver(w), []

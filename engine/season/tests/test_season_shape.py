@@ -946,6 +946,7 @@ def test_r3_choose_asks_its_own_budget():
     # advances it, so it never reaches DELIBERATE); if `budget` ignored `p`, he would be asked the
     # same number as everyone else.
     legged = "p_mid"
+    w.fixtures = w.fixtures.sweep("body_mend", False)      # R04.c2d B37p.05: a named person mends a step a season, which would lift 799 over the top floor before he is asked
     w.persons[legged].body = max(w.fixtures.get("band_floors")["body"].values()) - 1
     def choose(p, v, s, ask_budget):
         asked.setdefault(p.id, ask_budget())
@@ -5781,7 +5782,9 @@ def _h79_bailiff_subjects(seed: int = 0) -> dict:
     for rule in sorted(CLAIM_SUBJECT_RULES):
         # B07.99: the relation is read with `task_draw_arm` swept off (the REM-2C precedent above: evaluated in process, assertion unchanged);
         # with the arm on the act mix moves again (actor 13 / both 12 / per_change 10) and the shipped-table test below reads the shipped arm.
-        w = HL.build_world(seed, flat_fold_fixtures(DEFAULT_FIXTURES.sweep("claim_subject_rule", rule)))
+        w = HL.build_world(seed, flat_fold_fixtures(DEFAULT_FIXTURES.sweep("claim_subject_rule", rule)
+                                                 # R04.c2d: the bodies' clock (a spell, a mend, a share of a tend) moves the act mix this relation was measured on
+                                                 .sweep("illness_rate", 0.0).sweep("age_step", 0.0).sweep("body_mend", False).sweep("tend_share", 1.0)))
         d = SeasonDriver(w)
         mint = lambda pid, verb, subj: H(w.world_seed, w.tick, pid, f"act:{verb}:{subj}")
         for _ in range(2):
@@ -7297,8 +7300,9 @@ def test_wc_the_fold_binds_what_the_person_bound(monkeypatch):
     # v9 IN-12 step 11 ADDED `raze` BESIDE `march`, FOR `march`'s OWN LICENSED REASON: its one
     # `eligibility:` alternative is `remit:dispatch` and `p_low` holds no office (#453 §9.2).
     # v10 CP-T03-09 ADDED `capture` BESIDE THEM, FOR THE SAME REASON: `remit:dispatch` and `p_low` holds no office.
+    # B23.04 ADDED `seize_place` (`remit:issue`, as `seize` is) FOR THE SAME REASON: its one `remit:` alternative and `p_low` holds no office.
     # B21b.11 and B21b.16 ADDED `declare` (`remit:dispatch`) AND `retain` (`remit:confer`) BESIDE THEM, FOR THE SAME REASON: each has one `remit:` alternative and `p_low` holds no office.
-    WALK_EXCLUDES: frozenset = (frozenset({"march", "raze", "capture", "declare", "retain", "conspire"}) | WALK_REMIT | WALK_NAMED | WALK_WARRANT
+    WALK_EXCLUDES: frozenset = (frozenset({"march", "raze", "capture", "declare", "retain", "conspire", "seize_place"}) | WALK_REMIT | WALK_NAMED | WALK_WARRANT
                                 | WALK_HELD)
     cands = [c for c in decision.opening_set(p, v, q, w.fixtures)
              if VERB_TABLE[c.verb].requires_typed is not None]
@@ -10398,6 +10402,7 @@ def test_a_witnessed_recovery_clears_a_believed_wound(monkeypatch):
             if not observe:
                 m.setattr(effects_combat, "body_observed", lambda pid, body: ())
             w, d = _world()
+            w.fixtures = w.fixtures.sweep("tend_share", 1.0)      # R04.c2d B37p.04: the whole headroom is the control
             scale = w.fixtures.get("condition_scale")
             w.persons[B].body = scale // 4
             _believe(w, A, B, scale // 4)
