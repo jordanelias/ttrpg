@@ -88,10 +88,14 @@ def _formed(w, pid, verb, referent):
 # 0 -- THE ROWS
 # ======================================================================================
 
-def test_the_four_rows_are_resolvable_and_declared_uncelled():
+def test_the_four_rows_are_resolvable_and_argue_stays_uncelled():
     assert set(NEW) <= set(resolvable_verbs())
     cells, uncelled = table("alignment"), table_meta("alignment")["uncelled"]
     for v in NEW:
+        if v in ("sabotage", "tend", "train"):      # B45.01 (R06.ch): celled, no longer declared uncelled
+            assert not str(uncelled.get(v) or "").strip(), v
+            assert [ax for ax in PURSUIT_AXES if v in cells[ax]], v
+            continue
         assert str(uncelled.get(v) or "").strip(), v
         assert not [ax for ax in PURSUIT_AXES if v in cells[ax]], v
     assert VERB_TABLE["sabotage"].writes == ("Site.condition",) and not VERB_TABLE["sabotage"].counterparty

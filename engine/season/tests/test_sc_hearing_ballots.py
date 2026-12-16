@@ -107,7 +107,7 @@ def test_a_declared_determine_resolves_through_the_proceeding_at_no_exchanges():
     w2, d2 = _sitting(sitting_exchanges=0)
     # B27.01: a Failure is written on the case file the docket item names, and this hand-planted item names none (`_church_world`); a file is given it here, so the draw a Failure reads is not a refusal at `write`
     from ..state.carriers import Record
-    w2.records["rec:dt2"] = Record("rec:dt2", "D", "case", subject_matter=None, stages=[])
+    w2.records["rec:dt2"] = Record("rec:dt2", "D", "case", subject_matter={"terms": PARTY, "charge": None, "arrangement": None}, stages=[])    # B25.09: a case file is `[terms, charge, arrangement]` (a hand-built act carries no `said`, so no charge)
     for item in world_q.docketed(w2, PARTY):
         item[world_q.DOCKET_CASE] = "rec:dt2"
     assert _kinds(_fold(w2, d2, _determine("dt2", via=JUDGE_SEAT, actor="p_high")))[0] in ("matter.determined", "matter.dismissed")
