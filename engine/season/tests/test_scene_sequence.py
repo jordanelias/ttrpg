@@ -35,16 +35,12 @@ from ..loop.driver import mint_token
 from ..queries import world_q
 from ..seam.wrappers import combat
 from ..state.carriers import Act, Scene
+from ._realm_goldens import ONE_INTERACTION_SEASON_1
 from .test_in12_step9 import ARGUER, HEARER, _argue_world, _world
 
 CHAL, ACC, OTHER, HIGH = "p_mid", "p_low", "p_other", "p_high"     # `tiny_world`: all at the hearth `Hh`
 FOUGHT = tuple(b for b in COMBAT_BANDS if b != DECLARED)           # the bands a fight reports at ENCOUNTER
 
-# The realm content hash of `build_realm(0, fixtures=DEFAULT_FIXTURES.sweep("interactions_per_scene", 1))` after one
-# season, `PYTHONHASHSEED=0` (the plan's HASH READING), reading @769f305cc6a809d4cc0c9f22ee78806cfb5bc973 -- B08's base
-# before B08.02 edited any game code. A TEST-LOCAL PIN NO OTHER ITEM MAY MOVE: with one interaction per scene there is
-# no within-scene order and no previous interaction, so neither the `after` read nor B08.03's scene key may move it.
-ONE_INTERACTION_SEASON_1 = "899e49cca74a6595ba69779fa91e696f"   # B16.99 RE-PIN on the merge of B16.03 (the per-round fight key) with B24: "f8771a2f.." -> "899e49cc.." (seed 0, one season, `PYTHONHASHSEED=0`); B24.99 merge with main RE-PIN: "468230eb.." -> "f8771a2f.." (seed 0, one season, `PYTHONHASHSEED=0`, the tree merged with B08 and B12a; B24's movers); B12a.99 RE-PIN: "0325a351.." -> "468230eb.." (seed 0, one season, `PYTHONHASHSEED=0`, the tree merged with B08): the batch's movers (B12a.15, .54, .55) move the world this arm shares with the shipped one; B08's own property (one interaction per scene reads no `after` and no scene key) is no longer observed by this pin alone
 
 
 @pytest.fixture(autouse=True)
