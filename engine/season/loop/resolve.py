@@ -43,7 +43,7 @@ from ..seam.wrappers.pool import faculty, pool_pair
 from ..seam.wrappers.edge import site_net_sigma
 from ..seam.wrappers.sigma import arranged_by, precedence_net, topic_of
 from ..queries.inputs import Beat, Outcome, Sitting, exchanges, written
-from ..queries.person_q import (broken_by, confided_outside, conviction_after_crisis,
+from ..queries.person_q import (stands_for, broken_by, confided_outside, conviction_after_crisis,
                                  elements_violated_by, pursuit_lean, skill_shown_observed, upheld_by, _pursuits_upheld_by)
 from engine.substrate.descriptors import AFFILIATION_CEILING
 from ..queries.world_q import CITES_CLAUSE, WorldReader, ceiling, demanded_person, filings, occasioned_by, something_new
@@ -1218,7 +1218,7 @@ def _conviction_crisis(w: "World", token: Token, a: Act, broken_of: dict, events
         p = w.persons[pid]
         if not p.conviction:         # no affiliation held, so none can be in crisis
             continue
-        after, _scar_delta = conviction_after_crisis(p, among=frozenset(broken))   # B10.14: `band=None`, so `_scar_delta` is `{}` and unread
+        after, _scar_delta = conviction_after_crisis(p, among=frozenset(broken), reading=w.fixtures.get("held_reading"))   # B10.14: `band=None`, so `_scar_delta` is `{}` and unread
         if after != p.conviction:
             moved.append((pid, after))
     if not moved:
@@ -1254,7 +1254,8 @@ def _crisis_obstacle(w: "World", p: Any, x: str) -> float:
     opposing creed's intensity (the source names the term and no size); revert: the base alone.]"""
     fx = w.fixtures
     rate = fx.get("opposition_rate")
-    hostile = sum(opposed_ob(v, rate) for y, v in sorted(p.conviction.items()) if y != x and v > 0 and frozenset((x, y)) in _aff.INCOMPATIBLE)
+    stood = stands_for(p, fx.get("held_reading"))
+    hostile = sum(opposed_ob(v, rate) for y, v in sorted(p.conviction.items()) if y != x and y in stood and frozenset((x, y)) in _aff.INCOMPATIBLE)
     return fx.get("difficulty_ob")[fx.get("crisis_obstacle")] + hostile
 
 
@@ -1271,10 +1272,10 @@ def _crisis_band(w: "World", pid: str, a: Act, x: str) -> str:
     return DEGREE_LABEL[degree_from_net(composition.require(_CRISIS_ROLL)(pool, _crisis_net_sigma(w, p), rng, ob)[1], ob)]
 
 
-def _creed_in_crisis(p: Any, among: frozenset, shared: bool) -> Optional[str]:
+def _creed_in_crisis(p: Any, among: frozenset, shared: bool, reading: str) -> Optional[str]:
     """The creed `conviction_after_crisis` takes as the one in crisis for `p`, or `None` where none is -- ASKED OF THE READER, never re-derived here (its selector, the
     highest-held or, `shared`, the lowest, lives once). The Overwhelming band resets the count on that creed, so the one key of the `scar_delta` it returns names it."""
-    _after, reset = conviction_after_crisis(p, among=among, band=DEGREE_LABEL[Degree.OVERWHELMING], shared=shared)
+    _after, reset = conviction_after_crisis(p, among=among, band=DEGREE_LABEL[Degree.OVERWHELMING], shared=shared, reading=reading)
     return next(iter(reset), None)
 
 
@@ -1296,11 +1297,11 @@ def _drawn_crisis(w: "World", token: Token, a: Act, broken_of: dict, events: lis
         if not p.conviction:                    # no affiliation held, so none can be in crisis
             continue
         among = frozenset(broken)
-        x = _creed_in_crisis(p, among, shared)
+        x = _creed_in_crisis(p, among, shared, w.fixtures.get("held_reading"))
         if x is None:
             continue
         band = _crisis_band(w, pid, a, x)
-        after, delta = conviction_after_crisis(p, among=among, band=band, shared=shared)
+        after, delta = conviction_after_crisis(p, among=among, band=band, shared=shared, reading=w.fixtures.get("held_reading"))
         told.append((pid, band, after, delta))
     if not told:
         return
