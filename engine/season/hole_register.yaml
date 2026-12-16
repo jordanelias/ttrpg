@@ -8803,14 +8803,14 @@ rows:
     tier:      1
     hole:      "THE COURT CHAIN IS NOT FED IN THE REALM, SO SEVEN ROWS OF R04.c3j/2 STOP ON THEIR OWN STOPS IF. `open_case` is attempted once at seed 0 in two seasons and refused `case.unauthorized`; no matter reaches the docket and `determine` forms 0 at seeds 0, 1 and 2. STOPPED, nothing built: B27.13 (`reverse`: needs a disposal, only `determine` makes one), B27.18 (STOPS IF holds: determine executes 0), B27.26 (falsifier holds: no disposal opens), B33.51 (every live path needs a sitting), B98.93 (`sworn_bond` 0.0 and 0.5 give equal hashes at seeds 0-2), B44.02 (20 inquiry runs hold no `open_case`, `petition` or docket item: `{None: 20}`), B27.28 (a `bounded` with no caller would ship inert; not scoped). The row-level tests of B27.29, .32, .33, .34 and S-R04.c3.02, .04 are hand-built, since the realm docket is empty."
     kind:      "MECHANISM"
-    owner:     "R04.c3j (the open_case scope: `decision/options.py::opening_set` and `accusables_held`, S-R04.c3.06 declines at formation and does not widen); the card's realm line `case.opened` above 0 in 2 of 3 is unmet"
+    owner:     "R04.c3/3 (B28.36) and R01.motion or R04.c3 (B51.20): in-scope openers never attempt open_case, and no petitions exist to dock (matter.py:478-480). The card's realm line `case.opened` / `matter.determined` above 0 waits on them or on a petition producer, not on R04.c3j; it is reported unmet with that cause"
     grade:     "measured"
     default:   "none"
     site:      "`engine/season/decision/options.py::opening_set`; `engine/season/loop/effects_information.py::_eff_open_case`"
     sweep:     []
     unblocks:  "B27.13, B27.18, B27.26, B33.51, B44.02, B27.28 and the realm lines of R04.c3j"
     cite:      "MEASURED 2026-12-16 at R04.c3j/2 on 64d3c1d..d70eaa3, PYTHONHASHSEED=0, `aperture 2 --seeds 0 1 2`: `determine elig 8/0 formed 0`; event kinds containing matter/docket/ruling/case/disposal: one `case.unauthorized` at seed 0, none at seeds 1 and 2."
-    source:    "workplan v16 R04.c3j/2 producers' receipts; needs_jordan: false until the owner answer below is chosen"
+    source:    "workplan v16 R04.c3j/2 producers' receipts; needs_jordan: yes, framed: should one jarl be able to prosecute across the whole of the Western Highlands (a later `scope:` line on offices.yaml:560, as the church seats have): more trials, but one man's reach. Coordinator ruling for the rest: the scope is NOT widened (plan part3:54, part4:230)"
 
 discharges:
   D1:   "row:H-01"
