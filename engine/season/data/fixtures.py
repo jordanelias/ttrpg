@@ -1672,7 +1672,7 @@ DEFAULT_FIXTURES = Fixtures(
     # score a goal's business AGAINST the goal). `0` is the CONTROL and SHIPS: `aim` is exactly 0.0 for every candidate and the query is never asked. The flip is B98's.
     # [ASSUMPTION; medium; Jordan to correct; revert: 0, the control.]
     # [JUSTIFIED: engine/season/hole_register.yaml H-477 -- site: Fixtures aim_gain, graded `assumption`; the design ships no live value, so it is injected at the control and swept 0 / 0.5 / 1 / 2]
-    aim_gain=0.0,                      # `H-477`, swept 0 (control, SHIPPED) / 0.5 / 1 / 2
+    aim_gain=2.0,                      # `H-477`, swept 0 (control) / 0.5 / 1 / 2 (SHIPPED, R02.ch); [ASSUMPTION; medium; Jordan to correct; revert: 0, the control]
     # `H-478` (B10.31; `02_CHAR_what_an_act_risks` edit 4). THE GAIN ON `risk`, THE SCORE TERM FOR WHAT AN ACT MIGHT COST THE PERSON WHO DOES IT IN BODY OR FIELD:
     # `decision/choose.py::score_terms` adds `- risk_gain * exposed * (1 - chance) * (1 + body_band_penalty) * nerve` on a candidate whose row contests a prize
     # `rosters.yaml: bodily_prizes` lists, and 0.0 on every other. Must be >= 0 (a negative gain would pull a person toward danger). `0` is the CONTROL and SHIPS:
