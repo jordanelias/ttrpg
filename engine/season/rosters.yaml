@@ -249,6 +249,14 @@ rosters:
       # file is about with no new path). READERS: `determine`'s `case` conjunct (`world_q.case_file_held`: a burned file stalls the matter), `_mint_document`'s decline of an id taken, `forge` (a held case file is copied
       # as a forgery) and `open_case`'s restart of a matter whose file is gone. [ASSUMPTION; medium; Jordan to correct; revert: `case: []` and `open_case` mints no content, as at CR-61.]
       case:         [terms, charge, arrangement]
+      # v12 B26.07 (`14_VERBS_MATERIAL_D` §2): AN ACCOUNT -- a paper that says what its writer held about something. Minted by a COMPUTED
+      # `create_record` (an act carrying `said` and declaring no `kind`, `loop/effects_information.py::_eff_create_record`): `terms` is the
+      # act's `subject` (`content.read_from`), `said` the `Said` the row's named `holds` conjunct copied out of the writer's ledger at CHOOSE,
+      # as a dict (`case`'s `charge` precedent), drifted at Partial by the told copy's lossy rule, its `chain` ending in the writer -- the
+      # paper names who wrote it, and `loop/witness.py`'s told channel reads the chain off the paper, never off the act store. A hand-built
+      # act still mints `text`. `record_sourced_operands` maps `subject: terms`. [ASSUMPTION; medium; Jordan to correct; revert: drop this
+      # kind, its operand row and the `account` branch.]
+      account:      [terms, said]
     # HOW A MINTED DOCUMENT'S CONTENT IS READ OFF THE ACT, AND WHAT A HOLDER LEARNS FROM IT. One
     # owner for three facts the mint (`loop/effects.py::_mint_document`) and the deposit rule
     # (`loop/witness.py`) both read, so neither spells them.
@@ -1697,6 +1705,8 @@ rosters:
       migrate:     {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
       carry:       {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
       marshal:     {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
+      # v12 B26.07 (`14_VERBS_MATERIAL_D` §2, A-30): whether a paper comes out right is drawn; it left `bookkeeping_verbs` (a row is exactly one class).
+      create_record: {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
 
   # B07.01 (18-A edit 1 item 1, item 5; UNDECIDED (10)): THE `bookkeeping` CLASS -- an act that only records, utters or
   # schedules and changes no one else's body, holding or stores. A row that writes or emits `finding.made` is `contest`
@@ -1713,7 +1723,7 @@ rosters:
       are brute rows and join this class). A row's `why:` names what keeps it from moving anyone else.
     keys: [verb_table]
     values:
-      create_record:    {why: "a person writes his own record; nothing of anyone else's moves [ASSUMPTION: the producer's sentence, 18-A gives none]"}
+      # `create_record` left this class at B26.07 (`14_VERBS_MATERIAL_D` §2): whether a paper comes out right is drawn (`graded_tasks`), and a row is exactly one class.
       # `utter` left this class at B25.06 (S2B §1, U-6): whether the room believes a word is drawn (`contests: "a standing"`), and a row is exactly one class.
       commit:           {why: "`brute: own` -- the row's `brute_note:` says what authorises the write"}
       # `oblige` left this class at B25.04 (S2B §4, U-6): swearing to a seat is drawn (`contests: "a standing"`), and a row is exactly one class.
@@ -3262,6 +3272,8 @@ rosters:
       # v12 B25.09 (S2C §1): A CASE FILE IS ABOUT ITS PARTY -- `subject` is the case's `terms`, the one owner of "what a document is about" (`person_q.ABOUT_KEYS` derives from this row). `to` and `actor` are not
       # mapped: a case file has no addressee and answers no one's act. [ASSUMPTION; medium; Jordan to correct; revert: drop this row.]
       case:         {subject: terms}
+      # v12 B26.07: AN ACCOUNT IS ABOUT WHAT IT SAYS -- `subject` is its `terms`. [ASSUMPTION; medium; Jordan to correct; revert: drop this row.]
+      account:      {subject: terms}
 
   warrant_sourced:
     source: >-

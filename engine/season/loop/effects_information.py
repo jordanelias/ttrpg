@@ -23,7 +23,7 @@ from ..data.matrix import matrix_row
 from ..data.requires import RECORD_SOURCED_OPERANDS, REQUIRES_OPERANDS
 from ..data.rosters import (
     DEGREE_STEP, MATTERS, task_share,
-    CASE_KIND, CHALLENGE_KIND, CHALLENGE_TERMS, CHALLENGER_KEY, COVER_AS, COVER_KEY, COVER_KIND, FACTION_BY_PROP, ORDER_AT_KEY, ORDER_KIND,
+    ACCOUNT_KIND, ACCOUNT_SAID_KEY, CASE_KIND, CHALLENGE_KIND, CHALLENGE_TERMS, CHALLENGER_KEY, COVER_AS, COVER_KEY, COVER_KIND, FACTION_BY_PROP, ORDER_AT_KEY, ORDER_KIND,
     ORDER_RETREAT_AT, ORDER_RETREAT_KEY, ORDER_ROLE_KEY, ORDER_ROLES, RECORD_CONTENT, RECORD_KIND_KEYS, RESOLUTION_KIND, RESOLUTION_SEAT_KEY,
     RIG_KEY, RIG_LEVELS, STAKES_KEY, SUBTREE_OCCUPATION_KINDS, forge_quality_at, pressed)
 from ..gaps import Forbidden
@@ -32,7 +32,7 @@ from ..queries import faction_q
 from ..queries.inputs import (ADJOURNED_STAGE, ANSWERED_STAGE, DISMISSED_STAGE, EXCLUDED_STAGE, FAILED_STAGE, FILED_STAGE, STRUCK_CAUSE, VOIDED_KIND, VOIDED_STAGE, ArmyCommand, Outcome, exchanges,
                               is_dismissed, is_failed)
 from ..seam.ladder import degree_of
-from ..queries.person_q import ABOUT_KEYS, argued_pursuits, consequence_pursuits
+from ..queries.person_q import ABOUT_KEYS, argued_pursuits, consequence_pursuits, lossy_copy
 from ..queries.world_q import (
     ARMY, BAN_KIND, DETAIN_KIND, DOCKET_ARRANGEMENT, DOCKET_ARRANGER, DOCKET_CASE, DOCKET_PETITION, DOCKET_RIG, army_of, docketed, docketed_under,
     adjourned_by, case_file_for, case_file_held, faction_holding, filings, faction_of, new_items_malformed, hold_force, holder_faction_of, issuing_seat, place_of, restrained,
@@ -97,6 +97,10 @@ def _eff_create_record(w: "World", a: "Act", res: "Resolution | None" = None) ->
     lives at the producer instead. Every other kind, and a computed act (which carries no payload
     and so always mints `text`), mints as a plain document."""
     d = a.payload if isinstance(a.payload, dict) else {}
+    # v12 B26.07 (`14_VERBS_MATERIAL_D` §2): AN ACT THAT DECLARES NO `kind` AND CARRIES `said` -- every computed act, whose named `holds` conjunct
+    # copied it at CHOOSE -- WRITES AN ACCOUNT (`_account_of`); a declared kind mints as below. A lost draw never reaches here (the fold's `draw` clause).
+    if d.get("kind") is None and isinstance(d.get(ACCOUNT_SAID_KEY), Said):
+        return _mint_document(w, a, ACCOUNT_KIND, _account_of(w, a, d[ACCOUNT_SAID_KEY], res), d.get("rung") or a.actor)
     kind = d.get("kind") or "text"
     plan, at = works_target(kind, d.get("subject_matter"))      # (None, None) for any other kind
     if works_for(w, at, plan):
@@ -106,6 +110,20 @@ def _eff_create_record(w: "World", a: "Act", res: "Resolution | None" = None) ->
     if kind == ORDER_KIND:      # a standing order is minted by `marshal` alone: its closed role / retreat_at sets, its purview conjunct, its withheld arm
         return NO_CHANGE
     return _mint_document(w, a, kind, d.get("subject_matter"), d.get("rung") or a.actor)
+
+
+def _account_of(w: "World", a: "Act", said: Said, res: "Resolution | None") -> dict:
+    """v12 B26.07: WHAT AN ACCOUNT SAYS -- `terms` the act's `subject` (`_content_of`, `content.read_from`), `said` the writer's `Said` as a dict
+    (`case`'s `charge` precedent). At `Partial` the value is copied lossily by the told copy's rule (`person_q.lossy_copy`: one dropped addressee
+    or one drifted amount), keyed on a hash of the act and spending no draw; at every other band it is copied as he holds it. ITS `chain` ENDS IN
+    THE WRITER: the paper names who wrote it, so its holder's told deposit (`loop/witness.py`) reads the chain off the paper, never off the act store."""
+    value = said.value
+    if res is not None and res.degree == "Partial":
+        sel = int(H(w.world_seed, w.tick, a.actor, f"account:{a.id}"), 16)
+        value = lossy_copy(value, str(said.predicate).partition(":")[0], sel, w.fixtures.get("told_drift_band"))
+    content = _content_of(a, ACCOUNT_KIND)
+    content[ACCOUNT_SAID_KEY] = said._replace(value=value, chain=tuple(said.chain) + (a.actor,))._asdict()
+    return content
 
 
 def _army_mintable(w: "World", actor: str, content) -> bool:

@@ -220,6 +220,10 @@ class VerbRow:
     # `counterparty_may_be_self`, which waives the COUNTERPARTY operand's self-exclusion (`confer`). The
     # loader admits it only on a row `subject_is_opponent` reads as contested against its subject.
     subject_may_be_self: bool = False
+    # v12 B26.07 (`14_VERBS_MATERIAL_D` §2): IS AN ACT CARRYING NO `said` ADMITTED BY THE CELL LESS ITS `own_ledger` CONJUNCTS? `False` (every row but
+    # one). `True` (`create_record`): a computed act writes from the claim its named `holds` conjunct copies at CHOOSE; a hand-built act carrying
+    # none (a `works`, an `army`) is asked the rest of the cell (`admitting_cell`, read by `loop/resolve.py::_admits`). G-02: no `any:` combinator.
+    admits_unsaid: bool = False
     # v12 B25.05 (S2B §3, v14 D-21 (b)): WHOM THE COUNTERPARTY IS FANNED OVER -- a `rosters.yaml: referent_classes` value. `""` (every row but one) fans the
     # counterparty over the persons the actor knows (`decision/options.py::operand_bags`). Named (`petition`: `Governor`), it fans over the ids the question
     # carries as that class, less the act's own `subject` -- the seat-holders his ledger names over where he stands -- so none, and the act is not formed.
@@ -341,6 +345,22 @@ class VerbRow:
             return ()
         top = req.requirement
         return top.clauses if isinstance(top, AllOf) else (top,)
+
+    def admitting_cell(self, payload) -> Optional[TypedRequires]:
+        """v12 B26.07: THE CELL THE FOLD ASKS OF AN ACT -- the row's own, except on an `admits_unsaid` row for an act whose payload carries no
+        `said`, which is asked the TOP-LEVEL conjuncts that are not `own_ledger` reads, under their own names (a hand-built `create_record` of a
+        `works` is asked whether its writer is one person, never what he holds). Derived from the cell, never stored beside it."""
+        req = self.requires_typed
+        if req is None or not self.admits_unsaid or (isinstance(payload, dict) and payload.get("said") is not None):
+            return req
+        clauses = self._top_clauses()
+        names = req.names or (None,) * len(clauses)
+        kept = [(n, c) for n, c in zip(names, clauses) if not c.own_ledger_operands()]
+        if len(kept) == len(clauses):
+            return req
+        if len(kept) == 1:
+            return TypedRequires(kept[0][1], (kept[0][0],))
+        return TypedRequires(AllOf(tuple(c for _n, c in kept)), tuple(n for n, _c in kept))
 
     def with_operands(self) -> tuple:
         """THE `of:` OPERANDS OF THE ROW'S `relation: with` CONJUNCTS (v12 B11.69, `14_VERBS_SOCIAL1_A` edit 3): the operands the cell asks to
@@ -1029,6 +1049,7 @@ def _load_verb_table() -> dict:
                       counterparty_may_be_self=r.get("counterparty_may_be_self", False),
                       referent_named=r.get("referent_named", False),
                       subject_may_be_self=r.get("subject_may_be_self", False),
+                      admits_unsaid=r.get("admits_unsaid", False),
                       counterparty_class=str(r.get("counterparty_class") or "").strip(),
                       operation=str(r.get("operation") or "").strip(),
                       capability=str(r.get("capability") or "").strip(),

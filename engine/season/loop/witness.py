@@ -26,6 +26,7 @@ from ..data.rosters import (
     PROCEEDING_MOVES, PROCLAIMED, READ_TO_ADDRESSEE, RECORD_CONTENT, SITTING_CLAIMS, SITTING_PREDICATES, SITTING_SOURCE, TERMS_SUPPLIED_BY, UNDEPOSITED_KINDS,
     WITNESS_CHANNELS, require_member, roster,
 )
+from ..data.rosters import ACCOUNT_KIND, ACCOUNT_SAID_KEY     # B26.07: an account's kind and the key its `Said` rides under
 from ..data.rosters import TOLD_ON_KINDS, check_told_on_kinds     # B25.06: the kinds an act's `said` is told on, beside the telling's own
 from ..data.verbs import (CITED_KEY, CITES_KEY, CONCLUDED_KEY, CONCLUDED_STEM, CONCLUSION_KIND, EMITTED_KINDS, IN_CONFIDENCE_KEY, KIND_VERB, QUANTITY_STEMS,
                           VERB_TABLE)
@@ -49,7 +50,7 @@ from ..epistemic import (SEEN_PREDICATE, _public_edge_ends, act_refs, changes_on
                          claim_subjects, deposit_anchor, held_claim_ids, holds_trail, live_channels,
                          non_anchor_subjects, notice, notice_on, observers_for, seen_of, seen_showing, seen_subject)
 from ..queries import cache, world_q
-from ..queries.person_q import LedgerReader, addressed_to, addressees_of, conflict, content_value, drifted, ledger_weigh, refracted_confidence   # `content_value`: moved to person_q at B11.71, still importable from here
+from ..queries.person_q import LedgerReader, addressed_to, addressees_of, conflict, content_value, ledger_weigh, lossy_copy, refracted_confidence   # `content_value`: moved to person_q at B11.71, still importable from here
 from ..queries.world_q import hold_force
 from ..state.attribution import event_by_id, actor_of, anchor_of, causing_act
 from ..state.carriers import Claim, Event, Said
@@ -265,33 +266,16 @@ def _told_value(w, pid: str, e: Event, held, told_hash: str = None, stem: str = 
     sel = int(told_hash, 16)
     if stem is None:
         stem = str(held.predicate).partition(":")[0]
-    if stem == RECORD_CONTENT.get("predicate") and isinstance(held.value, tuple):
-        addressee = RECORD_CONTENT.get("addressee")
-        mapping = dict(held.value)
-        to_ids = mapping.get(addressee)
-        # §A.10.1: exactly one dropped, never the last, never an id that is not there, never
-        # THIS hearer's own id if they are named in `to` -- "a rumour can never relieve you of a
-        # duty, only mislead you about whose company you are in."
-        if isinstance(to_ids, tuple) and len(to_ids) > 1:
-            candidates = [i for i, tid in enumerate(to_ids) if tid != pid]
-            if candidates:
-                drop = candidates[sel % len(candidates)]
-                new_to = tuple(tid for i, tid in enumerate(to_ids) if i != drop)
-                return tuple((k, new_to if k == addressee else v) for k, v in held.value)
-        return held.value  # one addressee, or none at all -- §A.10.1's floor; nothing droppable
+    # v12 B26.07: THE SHAPE DISPATCH -- one dropped `to` id (§A.10.1) or one drifted amount (§A.10.2), else verbatim -- is `person_q.lossy_copy`,
+    # shared with the written copy (`create_record`'s `account`). What is the HEARER'S alone stays here: his own id is never dropped (`spare`),
+    # and B11.55 (`16_PESSIMIST_SC_E` edit 1): A HEARER WHO HOLDS THE FIGURE FIRSTHAND HEARS IT AS HE HOLDS IT (`knower_hears_true`; `False` is
+    # the control, the drifted copy). The copy is then his own claim and the exact-triple guard at the deposit drops it.
     if isinstance(held.value, (int, float)) and not isinstance(held.value, bool) and stem in QUANTITY_STEMS:
-        # §A.10.2's three clauses live once, in `queries/person_q.py::drifted` (v11 CR-27: the liar's false
-        # number is the same rule), and this branch is its caller. ONLY AN AMOUNT IS GARBLED (v12 B11.51, `16_PESSIMIST_FI_A`
-        # edit 2; D-44, D-45: a rumour may lose the doer, not replace him): `data/verbs.py: QUANTITY_STEMS`.
-        # B11.55 (`16_PESSIMIST_SC_E` edit 1): A HEARER WHO HOLDS THE FIGURE FIRSTHAND HEARS IT AS HE HOLDS IT (`knower_hears_true`;
-        # `False` is the control, the drifted copy below). The copy is then his own claim and the exact-triple guard at the deposit drops it.
         own = [c for c in w.persons[pid].ledger
                if c.firsthand and c.subject == held.subject and c.predicate == held.predicate]
         if own and w.fixtures.get("knower_hears_true"):
             return LedgerReader(own).belief_among().value
-        return drifted(held.value, w.fixtures.get("told_drift_band"), sel)
-    # any other numeric value (an existence reading stored as 0/1) falls through and is deposited as held
-    return held.value  # nothing either mechanism can act on -- deposited verbatim, honestly
+    return lossy_copy(held.value, stem, sel, w.fixtures.get("told_drift_band"), pid)
 
 
 def _told_pairing(e: Event, pairing):
@@ -1359,6 +1343,29 @@ def witness(self, token: Token, events: list[Event]) -> int:
                         if regime:
                             dc = _credit(w, dc, pid, _act.actor, regime, conf)
                         _deposit(p, dc, e)
+        # v12 B26.07 (`14_VERBS_MATERIAL_D` §2): A PERSON WHO CAME TO HOLD AN ACCOUNT LEARNS WHAT IT SAYS WITH ITS WRITER ON THE CHAIN -- the told
+        # channel's case for a paper. The fourth deposit above gave him `content:account` with no attribution, by design; this is the `Said` the
+        # paper carries, as a `told_by` claim whose chain is the paper's own (`_account_of` closed it with the writer), read off the Record and never
+        # off the act store, through the told channel's guard (one origin is one witness), refraction and credit (the teller is the writer, the
+        # chain's last hop). The writer himself, holding his own paper, learns nothing from it. Read as written: no second lossy copy.
+        for holder, rec in ((newly_held.get(e.id) or {}) if only is None else {}).values():
+            _acct = rec.subject_matter.get(ACCOUNT_SAID_KEY) if holder == pid and rec.kind == ACCOUNT_KIND else None
+            if not isinstance(_acct, dict) or not _acct.get("chain") or _acct["chain"][-1] == pid:
+                continue
+            _said = Said(**_acct)
+            if str(_said.predicate).partition(":")[0] in LEDGER_DERIVED_STEMS:
+                continue
+            _chain = tuple(_said.chain)
+            if any(c.subject == _said.subject and c.predicate == _said.predicate and c.value == _said.value
+                   and (not c.chain or c.chain[0] == _chain[0]) for c in p.ledger):
+                continue
+            ac = Claim(H(w.world_seed, w.tick, pid, f"account:{e.id}:{rec.id}"), pid, _said.subject, _said.predicate, _said.value, w.tick,
+                       "told_by", _said.confidence, "own", self.lap, chain=_chain)
+            if refracting:
+                ac = _refract(ac, p, channel, gain, fx=cfx)
+            if regime:
+                ac = _credit(w, ac, pid, _chain[-1], regime, conf)
+            _deposit(p, ac, e)
         if len(p.ledger) > cap:
             _cap(p)
     # B24p.22: A DEPOSIT BESIDE THE FAN'S AND THE FINDER'S -- WHAT A SITTING SHOWED, INTO THE OWN LEDGER OF EACH PERSON IN ITS ROOM (V2 p2 §J). One sitting is read once, off the first of
