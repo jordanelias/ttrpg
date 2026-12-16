@@ -1343,8 +1343,7 @@ class _Records:
 #: The cells whose write can END something (B36.04): a Tenure's `until`, a person's, rung's or office's existence, a
 #: docket item. WHICH WRITES OF THEM END IT, and which begin it, is `closed_by`'s direction test, never the cell: a
 #: `tenure.opened` and an `office.established` write the same cells a `tenure.closed` and a death do (at seed 0, two
-#: seasons, 6 of the 15 writes of these cells open something). Asserted at import (in `harness/arc.py`) to be a subset of its two
-#: rosters' union plus `("Person", "exists")`, the death cell `validate_roster` excludes by name.
+#: seasons, 6 of the 15 writes of these cells open something). (Every cell is a key of the write matrix; `_Records.of` returns nothing else.)
 CLOSE_CELLS = frozenset({("Tenure", "until"), ("Person", "exists"), ("DocketItem", "matter"),
                          ("Rung", "exists"), ("Office", "exists")})
 

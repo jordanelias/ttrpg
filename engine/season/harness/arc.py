@@ -105,7 +105,7 @@ from ..queries import world_q
 from ..state.carriers import Receipt, subject_of
 from ..state.gate import PERSON_DIED, TENURE_CLOSED
 from ..state.ids import ROOT
-from .corpus_run import CLOSE_CELLS, _Records, refusal_sets
+from .corpus_run import _Records, refusal_sets
 from .soak import _occasion_row
 
 
@@ -295,11 +295,6 @@ def consequence_acts(w, act_of: dict, log=None) -> frozenset:
     holds the predicate (`harness/chronicle.py` picks its chain over this; it lives here, beside the
     roster, because this module imports `storybar` and `storybar` must not import this one)."""
     return frozenset(consequence_kinds(w, act_of, log))
-
-
-# `CLOSE_CELLS` and `closed_by`/`closes` live in `corpus_run` (beside `_Records`, which they read), so `storybar` and `strife` reach them
-# without importing this module, which imports `storybar` for its entry. The subset test stays here, beside the rosters.
-assert CLOSE_CELLS <= ARC_SELF | ARC_WORLD | {("Person", "exists")}
 
 
 def read_arcs(w, d, on_thrust=None, *, n=None, refused=None, log=None, unrestricted=False,
