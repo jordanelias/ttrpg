@@ -3,11 +3,11 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 125,
-    "total": 584,
-    "uncited": 459,
+    "total": 586,
+    "uncited": 461,
     "of_which_assumption_grade": 7
   },
-  "count": 584,
+  "count": 586,
   "by_module": {
     "engine.dice_engine": 13,
     "engine.season": 52,
@@ -16,8 +16,8 @@
     "fieldwork": 15,
     "overview": 5,
     "threadwork": 28,
-    "engine.season.settings": 293,
-    "engine.season.realm": 10
+    "engine.season.settings": 294,
+    "engine.season.realm": 11
   },
   "params": [
     {
@@ -55605,6 +55605,17 @@
       "citation_grade": null
     },
     {
+      "key": "engine.season.settings.deposit_holder",
+      "name": "deposit_holder",
+      "value": "on",
+      "kind": "other",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-1582`, swept off (control) / on (SHIPPED)",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
       "key": "engine.season.settings.fit_level",
       "name": "fit_level",
       "value": "strong",
@@ -57033,6 +57044,17 @@
       "key": "engine.season.realm.tensions",
       "name": "tensions",
       "value": false,
+      "kind": "scalar",
+      "module": "engine.season.realm",
+      "file": "engine/season/boot/realm.py",
+      "note": "",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.realm.seed_holders",
+      "name": "seed_holders",
+      "value": true,
       "kind": "scalar",
       "module": "engine.season.realm",
       "file": "engine/season/boot/realm.py",

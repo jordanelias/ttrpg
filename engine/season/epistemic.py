@@ -115,6 +115,35 @@ def _public_edge_ends(w: "World", subject: str) -> tuple:
     return (subject,)
 
 
+DEPOSIT_HOLDERS = roster("deposit_holders")
+
+
+def deposit_holder_on(w: "World") -> bool:
+    """IS `Fixtures.deposit_holder` `on` (B38.05, `H-1582`), held to `rosters.yaml: deposit_holders`: an unknown arm raises, as `notice_on` does, so a misspelt arm cannot read as the control."""
+    arm = w.fixtures.get("deposit_holder")
+    require_member(arm, DEPOSIT_HOLDERS, f"deposit_holder {arm!r} is not in the roster", "H-1582",
+                   law="`notice_on`'s precedent: an unrecognised arm silently reading `off` would make a sweep of the arm report the control twice")
+    return arm == "on"
+
+
+def hold_holder_news(w: "World", e: "Event") -> tuple:
+    """B38.05 (`20_NARRATIVE_C` edit 2), THE `hold` BRANCH'S OTHER HALF: `((object, holder), ...)`, one per Office or Rung that a `hold` Tenure named in `e.changes` is on, in
+    change order -- WHO HOLDS IT AFTER THE EVENT (`world_q.hold_force`, the one owner of *who holds this*), or `None` where the hold closed and nobody holds it now. `claim_subjects` reads such a
+    change as its two ends (`_public_edge_ends`: the holder and the thing held); this is the one claim those two do not say, that THE HOLDER OF THE THING IS THIS MAN, which a witness
+    deposits beside them as `(object, "held_by", holder)` (`loop/witness.py`), the shape `seed_held_by` seeds and `person_q.believed_holder` reads. A death is not read here: it names the seat
+    and not the edge (`Subject.seat`), so no belief is corrected on it (A-33). `()` for an Event that opens or closes no `hold` on a seat or a rung (a Record's custody is no holder of a place)."""
+    news: dict = {}
+    for c in e.changes:
+        t = _tenure_by_id(w, c.subject) if c.subject else None
+        if t is None or t.kind != "hold" or t.object in news:
+            continue
+        rung = w.rungs.get(t.object)
+        if t.object in w.offices or (rung is not None and rung.kind != "person"):
+            h = world_q.hold_force(w, t.object)
+            news[t.object] = None if h is None else h.subject
+    return tuple(news.items())
+
+
 def claim_subjects(w: "World", e: "Event", rule: str, refs: Optional[list] = None,
                    anchor: Optional[str] = None) -> list:
     """`H-79`: what the claims deposited from one Event are ABOUT.
