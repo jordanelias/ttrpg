@@ -789,7 +789,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
             if not e.observed or actor_of(w, e) is not None:
                 continue
             for o in e.observed:
-                for pid in world_q.governors_of(w, o.subject):
+                for pid in world_q.governors_of(w, o.subject) + world_q.cohorts_told_of(w, o):    # B11F1.10: a stocked settlement's report also reaches the sibling settlements' cohorts
                     if (pid, e.id) not in admitted:
                         reported.setdefault((pid, e.id), set()).add(o.subject)
         by_id = {e.id: e for e in events}

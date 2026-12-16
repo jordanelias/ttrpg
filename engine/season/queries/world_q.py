@@ -1726,6 +1726,21 @@ def governors_of(w: World, rung_id: Optional[str]) -> list[str]:
                    and purview_reaches(w, w.offices[t.object], rung_id)})
 
 
+def cohorts_told_of(w: World, o) -> list[str]:
+    """B11F1.10 (v14 D-20 (3), c_famine BS-5, CHOOSER-034; [ASSUMPTION; medium; Jordan to correct; revert: return `[]`) -- THE COHORTS OF THE SIBLING SETTLEMENTS WHO ARE TOLD A STOCKED LARDER'S REPORT:
+    for an Observation `o` of `stores:<kind>` about a settlement that `requisitionable` (the one owner of the stocked test) reads stocked at the level it reports, every cohort (`Person.is_cohort`)
+    living under another settlement of the same territory (`enclosing_territory`), sorted; `[]` for any other read. `loop/witness.py`'s seat-purview deposit adds them to `governors_of`'s, so a
+    short cohort holds a claim about a stocked neighbour and `places_named` can name it. STOCKED ONLY, so a fed cohort is never told the short town and offered to settle in the famine (CHOOSER-034's
+    inversion); a rung's own cohorts are in the fan as witnesses already."""
+    stem, _sep, kind = str(o.predicate).partition(":")
+    rung = w.rungs.get(o.subject)
+    terr = enclosing_territory(w, o.subject)
+    if stem != STOCK_PREDICATE or rung is None or rung.kind != SETTLEMENT_KIND or terr is None or not requisitionable(w, o.subject, {kind: o.value}):
+        return []
+    return sorted(pid for pid, home in residence_of(w).items()
+                  if w.persons[pid].is_cohort and terr in ancestry(w, home) and o.subject not in ancestry(w, home))
+
+
 def named(c) -> tuple:
     """CLAUSE 3's `named(c)` -- position `15c`, r2 `01_ATTENTION_AND_REACH.md` §A.5.3/§A.5.4 and
     `02_THE_WRIT_AND_THE_WORD.md` §A.9.1. The id set inside a `content:<kind>` claim's value, so
