@@ -742,29 +742,43 @@ def _named_deeds(ledger, spec: dict, holder: str, against=()):
     if form is None or (form == "against" and not against):
         return
     kinds = frozenset(spec["kinds"]) if form == "kinds" else frozenset()
-    seen = None
     engages: dict = {}                     # kind -> bool, per call: the tables are rebound by tests
-    for c in ledger:
-        if not is_deed(c) or c.doer == holder:
-            continue
+
+    def hit(c) -> bool:
         if form == "kinds":
-            hit = c.predicate in kinds
-        elif form == "engaging":
+            return c.predicate in kinds
+        if form == "engaging":
             if c.predicate not in engages:
                 engages[c.predicate] = _kind_engages(c.predicate, spec["engaging"])
-            hit = engages[c.predicate]
-        else:
-            hit = c.predicate in PAIRED_KINDS and c.subject in against
-        if not hit:
+            return engages[c.predicate]
+        return c.predicate in PAIRED_KINDS and c.subject in against
+    for c, doer in _deed_hands(ledger, holder, hit):
+        if doer is not None and doer != holder:
+            yield c, doer
+
+
+def _deed_hands(ledger, holder: str, hit=None):
+    """`(claim, doer or None)` FOR EACH DEED CLAIM OF THE HOLDER'S THAT RECORDS NO ACT OF HIS OWN (`Claim.doer`) and that `hit` selects (every one where `hit` is `None`), in ledger
+    order: the one reading of WHO DID A HELD DEED that `_named_deeds` (a doer named) and `leads_held` (none named) split between them (v12 B26.18). A `PAIRED_KINDS` claim's doer is
+    `deed_doer`'s pairing, `None` where it names nobody; any other deed kind's is its subject (H-192). Own ledger only, World-free (AX-2)."""
+    seen = None
+    for c in ledger:
+        if not is_deed(c) or c.doer == holder or (hit is not None and not hit(c)):
             continue
         if c.predicate in PAIRED_KINDS:
             if seen is None:
                 seen = _seen_index(ledger)
-            doer = deed_doer(c, seen)
+            yield c, deed_doer(c, seen)
         else:
-            doer = c.subject
-        if doer is not None and doer != holder:
-            yield c, doer
+            yield c, c.subject
+
+
+def leads_held(ledger, holder: str) -> tuple:
+    """THE HOLDER'S LEADS (v12 B26.18; SOCIAL-026, EPISTEMIC-020): the deed claims of his own ledger whose doer it does not name, in ledger order -- `deed_doers`' complement
+    over the same reading (`_deed_hands`), so a deed he holds the hand of is no lead, and one whose hand his pairing cannot read is. Only a `PAIRED_KINDS` claim can be one (any
+    other deed kind's subject is its doer, H-192). Never his own act; a deed only another person or the world holds is in no ledger read here (AX-2). A lead lasts while its
+    claim is held: a sighting naming the hand pairs it and it is a lead no more, and an evicted claim leaves with it. [ASSUMPTION; medium; Jordan to correct: the name.]"""
+    return tuple(c for c, doer in _deed_hands(ledger, holder) if doer is None)
 
 
 def _concluded(ledger, holder: str, kinds):

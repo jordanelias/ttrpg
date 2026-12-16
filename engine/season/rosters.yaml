@@ -5361,6 +5361,11 @@ rosters:
     # petition's terms. [ASSUMPTION; content; Jordan to correct: `transfer` grants a shortfall (its `subject` is the short rung), `open_case` an accusation (its
     # `subject` the accused); `requisition` is NOT listed -- its `subject` is the rung taken FROM, so on the short town it is a levy on the petitioners, not relief.]
     petition_held: {answered_by: [transfer, open_case]}
+    # v12 B26.18 (SOCIAL-026, EPISTEMIC-020): a deed whose doer his own ledger does not name (`queries/world_q.py::leads_named`), its id the one the deed was done to. Every
+    # answering row takes it as its `subject`, each on its own class: `interview` the man it was done to (Person), `reconstruct` reasoning about him, `examine` a Site,
+    # `research` a Record, `surveil` a Rung. Named only: the lead forms nothing, it is worth answering. [ASSUMPTION; medium; Jordan to correct: the subject as the slot
+    # every row reads -- the deed's place and its witness are no id his ledger holds; revert: delete the row and the `lead` term.]
+    lead:        {answered_by: [research, examine, reconstruct, surveil, interview]}
 
   # v12 B26.09 (`14_VERBS_MATERIAL_D` §3): WHICH PAPERS A `forge` COPIES, and WHICH KEY OF EACH THE COPY FALSIFIES. Read by `data/rosters.py` (`FORGEABLE_KINDS`, `FORGED_KEY`, refused at
   # import against `record_kinds`' key lists), by `queries/world_q.py::papers_held` (the held papers `forge` forms on) and by `loop/effects_information.py::_eff_forge` (the key set to `to`).
