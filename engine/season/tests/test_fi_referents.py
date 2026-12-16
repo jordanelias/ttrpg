@@ -10,9 +10,8 @@ every question `questions_for` gives him) must be too. The positive arms are the
 person's existence or place, in which the subject's candidate set differs"), NOT A BOUND OF THE TEST: on the silent death the pair still differs
 in five rows -- `capture`, `tend`, `open_case`, `petition`, `dispatch` on the dead man (measured, seed 0, the King: 2 to 5 lost for each of the 10 of the
 12 persons who know him that differ). Those rows declare a `referent_class`, so they form on a referent only where `World.class_of` stamps it
-(`world_q._of_stamped_class`, called by `own_referents_of_class`, REM-21), and a person the world no longer holds has no class. The claim loop
-this item edits admits the same questions in both worlds; the class stamp is another world read on the same man, outside the item's edits
-(`hole_register.yaml`, the B11.08 rows). `test_a_silent_death_removes_no_candidate` compares the questions and the rows with no class, and says so.
+(`world_q._of_stamped_class`, called by `own_referents_of_class`, REM-21), and a person the world no longer holds has no class of its own: B44.03 gives him
+the class `Person` where the asker's own ledger holds him as one (`known`), so `test_a_silent_death_removes_no_candidate` compares those five rows too; the other class-stamped rows still differ on this tree (H-1461).
 """
 from __future__ import annotations
 
@@ -43,14 +42,18 @@ def hears_of(person, obj, holder, kind="tenure.opened", when=0, lap=0) -> None:
                                    "told_by", 100, "own", lap))
 
 
-def _candidates(w, pid, classless=False) -> frozenset:
+#: THE FIVE CLASS-STAMPED ROWS H-492 MEASURED LOST ON A SILENT DEATH (B44.03 closes them; the rest of the class-stamped rows still differ, H-1461).
+H492_VERBS = frozenset({"capture", "tend", "open_case", "petition", "dispatch"})
+
+
+def _candidates(w, pid, classless=False, verbs=None) -> frozenset:
     """EVERY CANDIDATE `pid` FORMS ON EVERY QUESTION `questions_for` GIVES HIM, `(verb, subject, operands)`; `classless` keeps the rows
     that declare no `referent_class` (their formation reads no `World.class_of` stamp)."""
     p = w.persons[pid]
     out = set()
     for q in world_q.questions_for(w, p):
         for c in opening_set(p, assemble(p, q, 12), q, w.fixtures):
-            if not classless or VERB_TABLE[c.verb].referent_class is None:
+            if (not classless or VERB_TABLE[c.verb].referent_class is None) and (verbs is None or c.verb in verbs):
                 out.add((c.verb, c.subject, tuple(sorted((k, v if getattr(v, '__hash__', None) else repr(v)) for k, v in (c.operands or {}).items()))))
     return frozenset(out)
 
@@ -103,7 +106,7 @@ def _released_through_the_fold(w, seat) -> set:
 
 def test_a_silent_death_removes_no_candidate():
     """`p1_belief.py` `dead-silent`: the King deleted on the World with no Event; every person who knows him holds the same ledger, so
-    the same questions and the same candidates (the class-stamped rows aside, the module docstring).
+    the same questions and the same candidates (the class-stamped rows aside, except the five H-492 named: B44.03 stamps a man the asker still knows as a person, `own_referents_of_class`).
 
     ⚠ IT ITERATES ONLY THE PERSONS WHO KNOW HIM (`_knowers`: `known_persons` names him, from an acquaintance, a sighting or a teller). A person who
     holds a claim about a man he has no acquaintance, sighting or teller for reads him as a thing once the world no longer holds him
@@ -117,6 +120,9 @@ def test_a_silent_death_removes_no_candidate():
     for s in knowers:
         assert _question_ids(dead, s) == _question_ids(control, s), s
         assert _candidates(dead, s, classless=True) == _candidates(control, s, classless=True), s
+        assert _candidates(dead, s, verbs=H492_VERBS) == _candidates(control, s, verbs=H492_VERBS), s      # B44.03: the five class-stamped rows H-492 named
+        stranger = "p_nobody_knows"                    # held by no world and known by no one: still no person, so no class (`_is_person_subject`'s bound)
+        assert world_q._of_stamped_class(dead, (stranger,), frozenset({"Person"}), frozenset(known_persons(dead.persons[s].ledger, s))) == ()
         checked += any(KING in q.referents for q in world_q.questions_for(control, control.persons[s]))
     assert len(knowers) >= 10 and checked >= 10, (len(knowers), checked)        # the pair is not vacuous: he is asked about the King
 
@@ -149,9 +155,10 @@ def test_who_is_where_is_read_from_the_askers_ledger():
 def test_a_witnessed_change_does_move_the_candidates():
     """The positive arms, green before and after: the same seat vacated by the real fold moves the King's candidates and names the seat
     vacant to him; a man told that somebody is gone is no longer offered acts on him."""
-    base = build_realm(0)
+    arm_off = DEFAULT_FIXTURES.sweep("notice_arm", "off")          # the arm ships `on` (R07.fi B98.18): a bystander may fail to notice the release, and this arm reads the fold's own deposit
+    base = build_realm(0, fixtures=arm_off)
     assert SEAT in world_q.seats_named(base, base.persons[KING]) and SEAT not in world_q.vacancies(base, base.persons[KING])
-    heard = build_realm(0)
+    heard = build_realm(0, fixtures=arm_off)
     assert _released_through_the_fold(heard, SEAT) == {"tenure.closed"}
     k = heard.persons[KING]
     assert vacant_named(k.ledger, SEAT) and not vacant_named(base.persons[KING].ledger, SEAT)

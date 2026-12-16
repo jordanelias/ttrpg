@@ -55082,11 +55082,11 @@
     {
       "key": "engine.season.settings.said_choices",
       "name": "said_choices",
-      "value": 1,
+      "value": 2,
       "kind": "scalar",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "B11.10, swept 1 (control, SHIPPED) / 3",
+      "note": "B11.10, swept 1 (control) / 2 (SHIPPED, R07.fi B98.17) / 3",
       "citation": null,
       "citation_grade": null
     },
@@ -55698,22 +55698,22 @@
     {
       "key": "engine.season.settings.notice_arm",
       "name": "notice_arm",
-      "value": "off",
+      "value": "on",
       "kind": "other",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "`H-496`, swept off (control, SHIPPED) / on",
+      "note": "`H-496`, swept off (control) / on (SHIPPED, R07.fi B98.18)",
       "citation": null,
       "citation_grade": null
     },
     {
       "key": "engine.season.settings.notice_ob",
       "name": "notice_ob",
-      "value": "routine",
+      "value": "plain",
       "kind": "other",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "`H-496`, swept plain / routine (SHIPPED) / demanding / hard",
+      "note": "`H-496`, swept plain (SHIPPED, R07.fi B98.19) / routine / demanding / hard",
       "citation": null,
       "citation_grade": null
     },

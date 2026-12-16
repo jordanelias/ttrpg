@@ -1274,8 +1274,11 @@ DEFAULT_FIXTURES = Fixtures(
     # v12 B11.10 (`08_FI_02` edit 7). HOW MANY CLAIMS ABOUT A SUBJECT A TELLER MAY CHOOSE AMONG TO PASS ON: the top this many the slant ranks
     # (`queries/person_q.py::said_set`), one Candidate per claim and hearer (`rosters.yaml: choice_sourced`). `1` is the CONTROL and is SHIPPED: the single pick
     # `said_of` made before the choice, so no act is renamed or rescored. A whole number of 1 or more.
-    # [JUSTIFIED: v12 B11.10 (08_FI_02 edit 7) -- no document gives how many claims a teller weighs, so it is injected and swept 1 (control, shipped) / 3; the shipped value is B98's]
-    said_choices=1,                    # B11.10, swept 1 (control, SHIPPED) / 3
+    # Shipped at 2 by v16 R07.fi (B98.17): the smallest of {2, 3} at which a teller tells something but his top claim at one seed or more (the ranked-off tells read 4, 5, 3 of 21, 14, 23 at seeds 0 to 2, two seasons;
+    # the control reads 0 by construction), no verb that executed at 1 reads 0, and `tell` with `lie` stay 1.4% to 2.3% of executed acts.
+    # [ASSUMPTION; medium; Jordan to correct: the probe set {2, 3} and the 80% dominance bound -- basis: the source's test value 3 and the next whole number above the control; revert: 1]
+    # [JUSTIFIED: v12 B11.10 (08_FI_02 edit 7) -- no document gives how many claims a teller weighs, so it is injected and swept 1 (control) / 2 (SHIPPED) / 3]
+    said_choices=2,                    # B11.10, swept 1 (control) / 2 (SHIPPED, R07.fi B98.17) / 3
     # v12 B11.75 (`19_LACUNA` R-19-05). WHETHER `record` GRADES A CONCLUDER: at `1`, what a teller told a holder as a conclusion that names a doer (a told `concluded:<kind>` claim) is
     # paired by `queries/person_q.py::record` against the holder's own reading of who did that deed, as a told cell is (`_pair`), so a concluder caught naming the wrong hand loses his
     # record with that holder. `0` is the CONTROL and is SHIPPED: `record`'s `told` set is the cell predicates alone, so no pair is read and no weight moves. Only a TOLD holder is
@@ -1753,14 +1756,17 @@ DEFAULT_FIXTURES = Fixtures(
     # CONTROL and SHIPS: every told claim is taken up, as an unweighed read does, and the fixture is read only where a told self-claim is the best he holds. [ASSUMPTION; medium; Jordan to correct; revert: 0.0.]
     # [JUSTIFIED: engine/season/hole_register.yaml H-483 -- site: Fixtures self_told_floor, graded `assumption`; no document gives how far he must credit a teller before he believes a thing of himself, so it is injected at the control and swept 0 / 0.5 / 0.75]
     self_told_floor=0.0,               # `H-483`, swept 0 (control, SHIPPED) / 0.5 / 0.75
-    # `H-496` (B11.66; `18_DETERMINISM_notice_is_a_draw` edit 6). WHETHER A BYSTANDER'S SEEING A DEED IS A DRAW, AND HOW HARD IT IS TO SEE: `notice_arm` `off` is the CONTROL and SHIPS (every pair
-    # `observers_for` admits deposits, today's fan); `on` draws each non-party witness of a deed once (`epistemic.py::notice`, read at `loop/witness.py::witness`), at the obstacle `notice_ob` names --
+    # `H-496` (B11.66; `18_DETERMINISM_notice_is_a_draw` edit 6). WHETHER A BYSTANDER'S SEEING A DEED IS A DRAW, AND HOW HARD IT IS TO SEE: `notice_arm` `off` is the CONTROL (every pair
+    # `observers_for` admits deposits, today's fan) and `on` SHIPS (v16 R07.fi, B98.18); `on` draws each non-party witness of a deed once (`epistemic.py::notice`, read at `loop/witness.py::witness`), at the obstacle `notice_ob` names --
     # a member of `rosters.yaml: difficulty_levels`, sized by `difficulty_ob` -- plus one level where the channel is not presence, one where the kind is covert, and the doer's live cover's
-    # quality. An arm outside `rosters.yaml: notice_arms` is refused at read; a level outside the roster is refused at load. B11.67 flips the arm when the gate reads; B98 sets the level.
-    # [ASSUMPTION; medium; Jordan to correct: the starting level `routine` -- basis: OBS's control arm uses `routine`; revert: `notice_arm: off`, the control.]
-    # [JUSTIFIED: engine/season/hole_register.yaml H-496 -- site: Fixtures notice_ob and notice_arm, graded `assumption`; the source gives the obstacle's member as "set at calibration" and the arm as `off` until its gate reads, so both are injected, the arm at the control and the level swept over B05's four difficulty levels]
-    notice_arm="off",                  # `H-496`, swept off (control, SHIPPED) / on
-    notice_ob="routine",               # `H-496`, swept plain / routine (SHIPPED) / demanding / hard
+    # quality. An arm outside `rosters.yaml: notice_arms` is refused at read; a level outside the roster is refused at load. R07.fi B98.18 flipped the arm and B98.19 set the level.
+    # [ASSUMPTION; medium; Jordan to correct: the starting level was `routine` -- basis: OBS's control arm uses `routine`; superseded by `plain` below.]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-496 -- site: Fixtures notice_ob and notice_arm, graded `assumption`; the source gives the obstacle's member as "set at calibration" and the arm as `off` until its gate reads, so both are injected, the level swept over B05's four difficulty levels, the arm swept off (control) / on (shipped)]
+    # Shipped `on` by v16 R07.fi (B98.18), after the gate read (seeds 0 to 2, one season: all four bands drawn; claims deposited to non-parties fall from 10124-12275 (off) to 3258-5108 (on, across the four levels) and stay above 0; the doer's ledger equal across arms in `test_party_deposits_equal_across_arms`).
+    # Its level ships `plain` (B98.19): the lowest level at which no band is more than 80% of the draws pooled over the seeds (Failure reads 75% at `plain`, 89% at `routine`, which fails the rule).
+    # [ASSUMPTION; medium; Jordan to correct: the 80% bound and `plain` as the level -- basis: B98.19's rule, "the lowest level that passes"; revert: `notice_arm: off`, `notice_ob: routine`]
+    notice_arm="on",                   # `H-496`, swept off (control) / on (SHIPPED, R07.fi B98.18)
+    notice_ob="plain",                 # `H-496`, swept plain (SHIPPED, R07.fi B98.19) / routine / demanding / hard
     # B24p.04 (V2 p2 §K): THE PROCEEDING'S OWN FIFTY-FOUR SETTINGS, each `[ASSUMPTION; Jordan to correct]`, read through `seam/wrappers/sigma.py::proceeding_dials`.
     # Every setting ships V2's value. B24p.04 left fifteen at the CONTROL (the levels `fit_level` and `answer_level` None; `repeat_step`, `esteem_step`, `off_step`,
     # `ploy_step`, `grain_strain`, `start_step`, `crowd_lean`, `heckle`, `room_level`, `heard_step`, `gap_step`, `weary_step` and `awe_step` at 0, the model's `CONTROL_ZERO`);
