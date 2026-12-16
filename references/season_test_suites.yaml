@@ -137,6 +137,7 @@ suites:
     - in48_delegation
     - inst_syn_b_deed_ledger
     - inst_byz_e
+    - kin
   fi:
     - arcs_possession_found
     - arrival_report

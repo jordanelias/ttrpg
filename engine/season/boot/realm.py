@@ -996,6 +996,14 @@ def seed_relations(w: World, relations) -> list:
     return written
 
 
+def seed_kin(w: World, kin) -> list:
+    """OPEN EACH AUTHORED KIN TIE AS A `kin` TENURE, ON THE SIDE THAT HOLDS IT (B37p.01). For each `(holder, other, role)` one edge `t_kin_<holder>_<other>`,
+    holder -> other, `since` 0, the role (a `rosters.yaml: kin_roles` member) as its payload. A symmetric tie is two rows, one on each person, so a spouse
+    is two edges and a `release` by one closes only his own (`loop/effects_governance.py::_eff_release`). `kin` comes from `data/cast.py::kin_of`, read per
+    case row by `build_realm`. Returns the edge ids, in row order."""
+    return [w.add_tenure(Tenure(f"t_kin_{holder}_{other}", holder, other, "kin", 0, payload=role)).id for holder, other, role in kin]
+
+
 def seed_self_knowledge(w: World, unaware=None) -> list:
     """SEED WHAT EACH PERSON BELIEVES OF HIMSELF (B10.65; `U5a_CHAR_self_knowledge_is_a_belief` edit 3, the one seeder). For every person in the world and every
     key of `data/rosters.py::SELF_BELIEVED` he holds (`queries/person_q.py::holds_self_key`: a pursuit he has a weight on, the gated gift's field authored) that his
@@ -1813,6 +1821,11 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
                        for cid in (str(c.get("id")) for c in cases)
                        for to, ground, valence, weight in cast.relations_of(cast.row(cid) or {})
                        if f"p_{_slug(to)}" in w.persons])
+    # B37p.01: each authored `kin:` entry, as a `kin` Tenure on the side that holds it (`seed_kin`); a tie toward a case a `cap` left unseated is dropped with the case.
+    seed_kin(w, [(f"p_{_slug(cid)}", f"p_{_slug(to)}", role)
+                 for cid in (str(c.get("id")) for c in cases)
+                 for to, role in cast.kin_of(cast.row(cid) or {})
+                 if f"p_{_slug(cid)}" in w.persons and f"p_{_slug(to)}" in w.persons])
 
     # -- WHO BELONGS TO WHAT ----------------------------------------------------
     #

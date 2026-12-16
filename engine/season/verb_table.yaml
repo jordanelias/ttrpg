@@ -1782,7 +1782,7 @@ verbs:
     governing_note: "B05.25 (`proposals/2026-11-13-verb-governing-attributes.md` §2) [ASSUMPTION; medium; Jordan to correct at BA1.13]."
     requires:    "a live tenure of a releasable kind, owned by the actor, toward the subject"
     requires_typed: none
-    domain:      [hold, commit, oblige, succeed, tie, knot]
+    domain:      [hold, commit, oblige, succeed, tie, knot, kin]
     writes:      ["Tenure.until"]
     emits:       ["tenure.closed", "commitment.ended"]
     emits_on_refusal: ["release.refused"]
