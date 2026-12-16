@@ -47,7 +47,7 @@ from engine.season.state.gate import (
 from engine.season.state.ids import H
 
 from ._scar_helpers import party_state
-from ._seat_at_success import seat_at_success  # noqa: F401  (the fixture; its reason is in its module)
+from ._seat_at_success import give_at_success, seat_at_success  # noqa: F401  (the fixtures; their reason is in their module)
 
 _RUNG_ABOVE = "rung_above_same_faction"
 # B21.14: `confer` and `revoke` are drawn (`contests: a seat`); these tests read the gate and the effect, not the draw, so a bare
@@ -636,7 +636,7 @@ def test_g3_the_chooser_mints_via_from_the_grant_eligibility_admitted_on():
     assert vias == {"dispatch": "off_duke", "speak": None}, vias
 
 
-def test_g3_every_basis_name_the_gate_can_return_is_reached_in_this_file():
+def test_g3_every_basis_name_the_gate_can_return_is_reached_in_this_file(give_at_success):   # B28.02: the `handover` is reached through the fold, not the draw
     """The six bases, less the unbuilt `T-n`, each observed ADMITTING at least once through the
     real `tenure_write_basis` -- so a basis whose branch stopped being reachable cannot hide behind
     the refusal tests above, which observe only what is refused. The sixth, `handover`, arrived

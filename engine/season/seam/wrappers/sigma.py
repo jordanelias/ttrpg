@@ -89,7 +89,7 @@ from ...data.requires import READS_OTHERWISE_STEM                       # B25.16
 from ...data.rosters import (AUTHORITY_BY_FACTION, DIFFICULTY_LEVELS, GROUNDS, ISSUE_RUNGS, MATTERS, PROCEEDING_ENDS, PROCEEDING_MOVES,
                              RUNG_KINDS, matter_of_record)
 from ...data.rosters import ACT_WHEN_KEYS, FACTION_BY_PROP, capability_rows, obstacle_bound, require_use_site, roster, when_holds
-from ...data.verbs import BACKED_VERBS, FORM_INQUIRY, LARDER_CLASS, NEEDY_CLASS, PROCEEDS_DOCKET, RESENTED_CLASS, SAID_KEY, SOCIAL_ROLL_PROVIDER, VERB_CAPABILITY, VERB_TABLE, WORN_CLASS, WOUNDED_CLASS, _OPENERS_FROM_EFFECTS
+from ...data.verbs import DELIVERY_SOURCED, BACKED_VERBS, FORM_INQUIRY, LARDER_CLASS, NEEDY_CLASS, PROCEEDS_DOCKET, RESENTED_CLASS, SAID_KEY, SOCIAL_ROLL_PROVIDER, VERB_CAPABILITY, VERB_TABLE, WORN_CLASS, WOUNDED_CLASS, _OPENERS_FROM_EFFECTS
 from ...epistemic import NOTICE_ROLL, trail_concealment
 from .edge import CAPABILITY, EDGE, _capability_levels, _edge_levels  # (moved: see edge.py)
 from ...gaps import InstrumentDefect, Unspecified
@@ -97,6 +97,7 @@ from ...loop.sides import _contests_of, seat_named_by, sides_of
 from ...queries.person_q import (BEARING_PARTS, OPINION_MAX, believed_capability, believes, bearing, claim_origin, conflict, contradicts, false_items, held_cites, holds_dispute, proof_kind, stance_toward,
                                  strain_carried, takes_side, tie)
 from ...queries.person_q import care as person_care
+from ...queries.person_q import _lean, projected_axes                        # B28.02: the one scoring of a deed kind by a person's pursuits (`unwelcome`)
 # ⚠ THE LEAF, NOT THE PACKAGE'S RE-EXPORT. `manifest/providers.py` imports nothing, so no import
 # here closes a loop back into this package (`_entry.py` says the same of the entry lookup);
 # `manifest/registry.py` imports only `data/` and `gaps` and `queries/` is below `seam/`, so the
@@ -693,6 +694,8 @@ def _read_social_roll(w: Any, claimants: list, *, verb: str = "",
         counts.update(stake_thirds=_stake_thirds_of(w, claimants[0], subject, act))
     if _construes(verb):                                                        # B25.16: a reading of a writ is made harder by plain terms and an issuer he defers to (OBS members 24, 25)
         counts.update(clarity=_clarity_of(w, subject), deference=_deference_of(w, claimants[0], subject))
+    if _tenders_a_document(verb):                                              # B28.02: a tender is made harder by terms the receiver takes ill (OBS member 19)
+        counts.update(unwelcome=_unwelcome_of(w, subject, act))
     if _swears_to_exercised_seat(verb):                                         # B21b.16: an offer of service is priced by what ties the man elsewhere
         counts.update(rival_tie=_rival_tie_of(w, via, subject), opinion_of_faction=_opinion_hostility_of(w, via, subject))
     if _opens_a_commit(verb):                                                   # B21b.18: an invitation to a plot is priced by what binds the man to its target
@@ -1357,13 +1360,41 @@ def _deference_term(fx: Any, facts: dict) -> dict:
     return _weighing("deference", float(facts.get("deference") or 0.0), fx.get("deference_step"))
 
 
+def _tenders_a_document(verb: str) -> bool:
+    """DOES AN ACT OF `verb` TENDER A HELD DOCUMENT TO ITS ADDRESSEE (B28.02, S1-B §1)? Read off `rosters.yaml: delivery_sourced` (`data/verbs.py::DELIVERY_SOURCED`), never a
+    verb's name, so `unwelcome` (OBS member 19) is a term of its obstacle and no other row's."""
+    return verb in DELIVERY_SOURCED
+
+
+def _unwelcome_of(w: Any, receiver: Optional[str], act: Any) -> float:
+    """HOW ILL THE RECEIVER TAKES THE TENDERED DOCUMENT'S TERMS (B28.02, S1-B §1; OBS §2 member 19), READ FROM HIS SIDE: the hostile half of his own valuation of the deed the paper
+    is the record of -- the kind of the Event that first named the Record (`World.first_event_naming`: `dispensation.issued`, `challenge.issued`, `covenant.offered`, ...) -- by his own
+    projected pursuits (`person_q._lean`, the one scoring of a deed kind, `deeds_judged`'s; `projected_axes`), positive only: a paper whose making leans his way weighs nothing here (its
+    favour is no leverage this term brings). `receiver` is the roll's `subject` (the row's opponent operand, `to`); the Record is the act's `subject`. `0.0` for no act, a receiver who is no
+    person, or a Record no logged Event names (a hand-planted one). [ASSUMPTION; medium; Jordan to correct -- basis: S1-B names a `deeds_judged`-style valuation of the document's terms
+    against his pursuits and no reading of "terms"; the deed the paper records is the one kind every document kind carries. revert: `0.0`.]"""
+    p = w.persons.get(receiver) if receiver is not None else None
+    payload = getattr(act, "payload", None)
+    rid = payload.get("subject") if isinstance(payload, dict) else None
+    made = w.first_event_naming(rid) if p is not None and isinstance(rid, str) and rid in w.records else None
+    if made is None:
+        return 0.0
+    return max(0.0, -_lean(projected_axes(p), made.kind))
+
+
+def _unwelcome_term(fx: Any, facts: dict) -> dict:
+    """`unwelcome`: a document whose terms the receiver takes ill is harder to hand him (OBS §2 member 19; B28.02, S1-B §1): `unwelcome_step x` the hostile half of his valuation
+    (`facts["unwelcome"]`, `_unwelcome_of`; 0 where the record's builder read none). Not listed at `unwelcome_step` 0 (the control, shipped)."""
+    return _weighing("unwelcome", float(facts.get("unwelcome") or 0.0), fx.get("unwelcome_step"))
+
+
 #: Each member of `rosters.yaml: obstacle_terms` -> the ONE function that reads it: `fn(fixtures, facts) -> {record field: value}`. A member
 #: that is a raw operand times a step returns `{"obstacle_operands": ((name, raw, step),)}` instead. Refused at import, both ways.
 OBSTACLE_TERMS = _bound_to({fn.__name__[1:-len("_term")]: fn for fn in (
     _even_term, _difficulty_term, _opposition_term, _standard_term, _stakes_term, _rank_gap_term, _regard_term, _reception_term,
     _capability_term, _cross_chain_term, _faction_power_term, _rival_tie_term, _opinion_of_faction_term, _invitee_tie_to_target_term, _regard_of_target_term,
     _ruin_term, _wound_term, _watch_term, _deed_band_term, _distance_term, _establishment_term, _dissent_term,
-    _clarity_term, _deference_term)},
+    _clarity_term, _deference_term, _unwelcome_term)},
                            "obstacle_terms", members=obstacle_bound("host"))
 
 PROCEEDING_ROLE = "social_contest.proceeding"   # the composition row whose module supplies the `bound: module` members (registered at B24p.12)

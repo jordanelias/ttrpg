@@ -48,6 +48,9 @@ from engine.season.queries.world_q import hold_force
 from engine.season.state import gate as G
 from engine.season.state.carriers import Act, Question, Tenure, View
 from engine.season.state.gate import HANDOVER, T_M, Change, NotYours, Subject
+from ._seat_at_success import give_at_success  # noqa: F401  (the fixture; its reason is in its module)
+
+pytestmark = pytest.mark.usefixtures("give_at_success")   # B28.02: the hand-over's fold is the question here, not its draw (`_seat_at_success.py`)
 
 _CONTENT = RECORD_CONTENT["predicate"]
 GIVER, RECEIVER, FAR = "p_low", "p_mid", "p_high"      # `tiny_world`: p_low, p_mid in Hh; p_high in S
@@ -94,9 +97,10 @@ def _holds_on(w, rid):
 def test_give_is_a_resolvable_verb_that_opens_hold_and_refuses_as_itself():
     row = VERB_TABLE["give"]
     assert row.eligibility == ("own", "hold:<record>"), row.eligibility
-    assert row.writes == ("Tenure.until", "Tenure.since"), row.writes
+    # B28.02: band-keyed (the hand-over is drawn): every taking band writes the pair, Failure nothing (`test_vm_s1_b_documents.py` reads the bands).
+    assert row.writes_at("Success") == ("Tenure.until", "Tenure.since") and row.writes_at("Failure") == (), row.writes
     # v9 IN-12 (`give` + Rung): the Rung half earns its own kind, `rung.ceded`, beside `record.given`.
-    assert row.emits == ("record.given", "rung.ceded") and row.emits_on_refusal == ("give.refused", "give.unlicensed")
+    assert row.emits_at("Success") == ("record.given", "rung.ceded") and row.emits_on_refusal == ("give.refused", "give.unlicensed")
     # PLAN POSITION `14`: TYPED, ON `T4`'s `with` STEM, AND `_req_give` RETIRED -- one owner.
     assert row.requires_typed is not None and "give" not in REQUIRES_PREDICATES, (
         "`give` must carry a typed cell and no predicate (`test_wa_one_owner_...`)")

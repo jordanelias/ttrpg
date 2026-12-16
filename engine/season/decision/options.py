@@ -37,7 +37,7 @@ from ..data.rosters import (
 # `align` is imported, never `ALIGNMENT`: the table's one binding is `data.verbs.ALIGNMENT`, which the
 # `H-66` sweep rebinds, and `align` reads it there.
 from ..data.verbs import (
-    DOCKETING_KINDS, FIRED_KIND, CHOICE_RANGES, CHOICE_SOURCED, CITED_KEY, CITES_KEY, CONTEXT_KEY, CONTEXT_TERMS, CONCLUDED_KEY, CONCLUDED_RANK_KEY, CONCLUDING_VERBS, DETAINEE_CLASS, DISPOSAL_EVENTS, ELIGIBILITY_KINDS, ENEMY_CLASS, FILING_VERBS, FOUNDER_CLASS, FOUNDING_VERB, HELD_DOCUMENT_DECLINES, HELD_EDGE_DECLINES, HELD_EDGE_SOURCED, LEDGER_RANGES, LIE_VERBS,
+    DOCKETING_KINDS, FIRED_KIND, CHOICE_RANGES, CHOICE_SOURCED, DELIVERY_SOURCED, CITED_KEY, CITES_KEY, CONTEXT_KEY, CONTEXT_TERMS, CONCLUDED_KEY, CONCLUDED_RANK_KEY, CONCLUDING_VERBS, DETAINEE_CLASS, DISPOSAL_EVENTS, ELIGIBILITY_KINDS, ENEMY_CLASS, FILING_VERBS, FOUNDER_CLASS, FOUNDING_VERB, HELD_DOCUMENT_DECLINES, HELD_EDGE_DECLINES, HELD_EDGE_SOURCED, LEDGER_RANGES, LIE_VERBS,
     OPPOSED_WITHOUT_PRIZE, OWN_EDGE_DECLINES, OWN_STANCE_DECLINES, RIGGED_VERBS, SAID_KEY, SAID_RANK_KEY, OWN_TITLE_DECLINES, RECORD_SUBKINDS_BY_VERB, RECORD_SUBKINDS_HELD,
     TERMS_SOURCED, VERB_TABLE, VIOLENCE_CONTEXTS, VIOLENT_VERBS, VOCATION_SOURCED, VOCATIONS, WARRANT_SOURCED,
     align,
@@ -46,6 +46,7 @@ from ..data.verbs import ASKED_KIND, ASKER_CLASS, KIND_VERB, TOPIC_OPERAND   # v
 from ..gaps import Forbidden
 # B11.21: `agreement` .. `teller_weight` and `belief_contradicts` are `queries/person_q.py`'s now (`loop/witness.py` reads two of them and may not
 # import `decision/`); re-bound here by name, as `opening_set` and `standing_of` call them and the tests reach them as `options.<name>`.
+from ..queries.person_q import addressees_of                    # B28.02: the one reader of a document's addressee key (the delivery occasion)
 from ..queries.person_q import containing_rung_of      # moved to person_q at the B25 close (one owner: `world_q` reads it too); re-bound here for its importers
 from ..queries.person_q import (
     BOND_STEM, PAIRED_KINDS, LedgerReader, OwnStateReader, addressed_to, agreement, attackers_of, belief_contradicts, channel_remove,
@@ -254,6 +255,20 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
             mine = tuple(dict.fromkeys(t.object for t in p.tenures if t.kind == sourced_kind and t.live
                                        and t.object not in FACTION_BY_PROP))
             refs = tuple(refs) + tuple(o for o in mine if o not in refs)
+        # B28.02 (S1-B §1; `rosters.yaml: delivery_sourced`): THE DELIVERY OCCASION -- A VERB NAMED THERE ALSO FORMS ON EACH RECORD HE HOLDS WHOSE CONTENT NAMES AN
+        # ADDRESSEE OTHER THAN HIMSELF (`person_q.addressees_of`, read off his own content claim, `held_record_claims`), the Candidate's `to` that addressee and no other
+        # (`delivered`, read at the fan below). His own Tenures and ledger, no World; it ADDS what he holds, `held_edge_sourced`'s shape, and a paper addressed to nobody
+        # else adds nothing. R-WITH is the fan's: an addressee his own ledger places elsewhere is not offered (below). [ASSUMPTION; medium; Jordan to correct; revert: `values: []`.]
+        delivered: dict = {}
+        if verb in DELIVERY_SOURCED:
+            if records is None:
+                records = held_record_claims(p, tick, decay)
+            for c in records:
+                to_of = tuple(t for t in addressees_of(content_said(c)) if t != p.id)
+                if to_of:
+                    delivered[c.subject] = to_of
+            plain = frozenset(refs)
+            refs = tuple(refs) + tuple(r for r in delivered if r not in refs)
         # B21b.08 (IN-30's occasion; `rosters.yaml: referent_classes` `Founder`): THE FOUNDING VERB ALSO FORMS ON HIMSELF WHERE HIS QUESTION STAMPS HIM A FOUNDER
         # (`world_q.creed_occasion`: he has left a faction and holds a seat or land), carrying the creed's mood and predicate (`FACTION_CREED`) -- the one
         # `utter` of himself he forms there is the creed's, not an empty one. His own id off the stamp; no World. REVERT: drop these lines.
@@ -524,9 +539,24 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                     fanned = people
                 if records is None:
                     records = held_record_claims(p, tick, decay)
+            # B28.02 (`delivery_sourced`, above): A HELD PAPER IS TENDERED TO ITS ADDRESSEE -- added to the fan where the question carries it too, and the fan's whole
+            # range where only the occasion carried it, so it forms one Candidate per addressee and no gift of it to anybody else. R-WITH (`with_subject`'s reading,
+            # one operand over): an addressee he knows and his own ledger does not place with him costs no scene; one he does not know at all is kept.
+            to_of = delivered.get(subject, ())
+            if to_of:
+                if hearers is None:
+                    hearers = telling_hearers(p.ledger, p.id, fx)
+                if people is None:
+                    people = known_persons(p.ledger, p.id)
+                to_of = tuple(t for t in to_of if t not in people or t in hearers)
+                if not to_of and subject not in plain:
+                    continue
+                fanned = tuple(dict.fromkeys(tuple(fanned or ()) + to_of)) if subject in plain else to_of
             bagged = [(st, ops) for st in (duty_seats or (None,))
                       for ops in operand_bags(p, row, q, subject, fx, seat=st, people=fanned,
                                               records=records, tick=tick)]
+            if subject in delivered and subject not in plain:
+                bagged = [(st, ops) for st, ops in bagged if ops.get("to") in to_of]
             if vocations:                   # IN-12 step 9: one bag per vocation carried (above)
                 bagged = [(st, {**ops, voc_operand: k}) for st, ops in bagged for k in vocations]
             for st, ops in bagged:
