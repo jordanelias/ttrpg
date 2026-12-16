@@ -291,7 +291,7 @@ def _sit(seed, hand=(3, 3), decide=None):
 
 def test_headless_hearing_auto_twice_same_hash():
     """GATE 2 (R-04.c3): `headless --world hearing --seed 0 --auto`, run twice under `PYTHONHASHSEED=0` in two processes (a set-order dependence a same-process comparison
-    cannot see), prints one content hash; and the world the command plays holds a `matter.determined` whose `ending` lists an exchange at a seed picked for it (the season's
+    cannot see), prints one content hash; and a hearing world picked for it (not the command's own seed 0) holds a `matter.determined` whose `ending` lists an exchange (the season's
     own draw decides the band and the entries: seed 0's season holds no sitting at all, seeds 2, 9, 11, 12, 15, 19, 21 hold one that enters none). FALSIFIER: two hashes, or no such Event in six seasons of the world."""
     import os
     import subprocess
@@ -305,12 +305,7 @@ def test_headless_hearing_auto_twice_same_hash():
     assert ran[0] == ran[1] and ran[0].startswith("CONTENT HASH: ") and len(ran[0].split()[-1]) == 32, ran
     # THE WORLD IS PICKED BY WHAT THE CLAIM NEEDS, a season whose sitting enters an exchange: the first of seeds 0..23 that holds one at `81e389745` (v14 B25-fi-questioning, which moved
     # the season's draws; `PYTHONHASHSEED=0`) is 16, the first six holding none. The claim is the world's, not any one seed's.
-    found = False
-    for seed in (16,):
-        found = any(e.kind == "matter.determined" and world_q.ending_exchanges(e) for e in S.run("hearing", seed, 1)["world"].log)
-        if found:
-            break
-    assert found
+    assert any(e.kind == "matter.determined" and world_q.ending_exchanges(e) for e in S.run("hearing", 16, 1)["world"].log)
 
 
 def test_two_scripts_differing_in_the_first_move_differ_in_standing_and_closing_margin():
