@@ -138,21 +138,23 @@ def _offered(w, pid, rid):
 
 
 def test_an_addressee_takes_one_answer_to_a_writ():
-    """B43.11 (ED-FA-0059): `opening_set` forms `comply` and `evade / defy` on one writ (the test above), and the person's own ranking keeps ONE of them, the better
-    scored, so no man complies and defies the one writ in one deliberation. CONTROL: `opening_set`'s own offer holds both, and `construe` (a reading, no answer) is kept."""
+    """B43.11 (ED-FA-0059): `opening_set` forms `comply`, `evade / defy` and `construe` on one writ (the test below), the ranker's list (the player's sheet) holds all three, and the
+    chooser's `settle_answers` keeps ONE answer, the first in his sampled order, so no man complies and defies the one writ in one deliberation. `construe` (a reading) is kept."""
     from random import Random
     from engine.season.decision import assemble
-    from ..decision.choose import make_ranker
+    from ..decision.choose import make_ranker, settle_answers
     w, d = _issue_scene()
     rec = w.persons[OTHER]
     rid = w.records["rec:fa_is"].id
-    kept, formed = [], set()
+    whole = settled = None
     for q in world_q.questions_for(w, rec):
-        formed |= {c.verb for c in _formed(w, OTHER, q) if c.verb in THREE and c.subject == rid}
-        kept += [c.verb for c in make_ranker(w.fixtures, draw=lambda pid, purpose: Random(0))(rec, assemble(rec, q, 12)) if c.subject == rid and c.verb in THREE]
+        ranked = make_ranker(w.fixtures, draw=lambda pid, purpose: Random(0))(rec, assemble(rec, q, 12))
+        if any(c.subject == rid and c.verb in THREE for c in ranked):
+            whole = [c.verb for c in ranked if c.subject == rid and c.verb in THREE]
+            settled = [c.verb for c in settle_answers(ranked) if c.subject == rid and c.verb in THREE]
     answers = {"comply", "evade / defy"}
-    assert formed == set(THREE), formed
-    assert len([v for v in kept if v in answers]) == 1, kept
+    assert set(whole) == set(THREE), whole
+    assert len([v for v in settled if v in answers]) == 1 and "construe" in settled, settled
 
 
 def test_an_addressee_is_offered_comply_defy_construe():

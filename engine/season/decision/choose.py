@@ -754,20 +754,26 @@ def settle_confidences(cands: list, scores: dict) -> tuple:
 ANSWER_VERBS = frozenset(v for v, row in VERB_TABLE.items() if {COMPLIANCE_GIVEN, COMPLIANCE_WITHHELD} & set(row.emits))
 
 
-def settle_answers(cands: list, scores: dict) -> tuple:
-    """ONE ANSWER PER WRIT (B43.11, ED-FA-0059; `settle_confidences`' shape): of the Candidates a person forms that answer ONE writ (a verb of `ANSWER_VERBS`, the same `subject`),
-    only the best-scoring survives, a tie keeping the first formed. A man answers an order once: `writs_addressed` nets a writ his ledger already holds an answer to, but both answers
-    form in one deliberation, before either is witnessed, so without this he complied and defied the one writ in one scene (8 of 8 spine worlds at two seasons). A Candidate whose verb is
-    no answer, or that names no writ, is its own group. Returns `(cands, scores)` for the kept set, `scores` keyed on `id(c)` as `score_order` wants."""
-    best: dict = {}
-    for c in cands:
+def settle_answers(ranked: list) -> list:
+    """ONE ANSWER PER WRIT (B43.11, ED-FA-0059): in a person's SAMPLED order, the first Candidate of `ANSWER_VERBS` on a writ stands and a later one on the same writ is dropped, so the
+    drawn order decides which answer he gives, as it decides every other choice. A man answers an order once: `writs_addressed` nets a writ his ledger already holds an answer to, but both
+    answers form in one deliberation, before either is witnessed, so without this he complied and defied the one writ in one scene (8 of 8 spine worlds at two seasons). It is applied by
+    `make_chooser`, between the ranker and `release`, NOT inside `make_ranker`: the player's sheet (`decision/sheet.py`) reads the ranker's whole list, so a player may still take either answer.
+    A Candidate that is no answer, or names no writ, passes; a `Ranked` keeps its `decide` and `forgone_of`."""
+    seen: set = set()
+    kept = []
+    for c in ranked:
         if c.verb in ANSWER_VERBS and c.subject:
-            if c.subject not in best or scores[id(c)] > scores[id(best[c.subject])]:
-                best[c.subject] = c
-    kept = [c for c in cands if c.verb not in ANSWER_VERBS or not c.subject or best[c.subject] is c]
-    if len(kept) == len(cands):
-        return cands, scores
-    return kept, {id(c): scores[id(c)] for c in kept}
+            if c.subject in seen:
+                continue
+            seen.add(c.subject)
+        kept.append(c)
+    if len(kept) == len(ranked):
+        return ranked
+    out = Ranked(kept)
+    out.decide = getattr(ranked, "decide", None)
+    out.forgone_of = getattr(ranked, "forgone_of", None)
+    return out
 
 
 def _gumbel(draw, pid, purpose: str) -> float:
@@ -1196,7 +1202,7 @@ def make_chooser(fx: "Fixtures", mint: Callable[[str, str, str], str],
         q = getattr(v, "question", None)
         if q is None:
             return []
-        return release(p, rank(p, v), ask_budget(), fx, mint, q, geo)
+        return release(p, settle_answers(rank(p, v)), ask_budget(), fx, mint, q, geo)   # B43.11: a writ is answered once
     return choose
 
 
@@ -1291,7 +1297,6 @@ def make_ranker(fx: "Fixtures", verbs: Optional[frozenset] = None,
         cands, marked = strike_scruples(p, cands, fx, draw, lambda c: _scores[id(c)])   # (Candidate, margin, score, struck): every candidate with a positive margin
         # CP-T01-05 NPC half: the person may put effort behind a contested act (`npc_effort`); `off` is a no-op.
         cands, _scores = settle_confidences(cands, _scores)       # B11.10: a telling in confidence and one not are one opportunity
-        cands, _scores = settle_answers(cands, _scores)                     # B43.11: a writ is answered once
         cands, _scores = settle_conclusions(cands, _scores, p, fx, draw)    # B11.75: where his ledger names several doers, one suspect, drawn by support
         cands, _scores = settle_efforts(cands, _scores, score, fx)
         ranked = score_order(cands, _scores)

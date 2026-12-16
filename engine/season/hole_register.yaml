@@ -8710,15 +8710,15 @@ rows:
 
   - id:        H-1484
     tier:      1
-    hole:      "A WRIT'S ADDRESSEE HAS NO ISSUER TO REGARD (R08.in/2, B43.11): `evade / defy` is reached only by `comply`'s ranking below it, so a man defies a writ only where the better-scored answer is defiance, which is rare. The plan's remedy for a dead arm (a regard-toward-issuer term on the two answers) cannot be built from what a person holds: a `dispensation`'s content is `{terms, to, at, force}` and the addressee's `content:dispensation` claim of a proclaimed writ carries no teller, so nothing person-side names who ordered him."
+    hole:      "A WRIT'S ADDRESSEE HAS NO ISSUER TO REGARD (R08.in/2, B43.11): who defies a writ is decided by the answers' score and the draw alone, never by how he regards the one who ordered him. The card's remedy for a dead arm (a regard-toward-issuer term on the two answers) cannot be built from what a person holds: a `dispensation`'s content is `{terms, to, at, force}` and the addressee's `content:dispensation` claim of a proclaimed writ carries no teller, so nothing person-side names who ordered him. Not needed to keep defiance alive (it is alive, below), so it is not built."
     kind:      "MECHANISM"
     owner:     "`engine/season/loop/effects_information.py::_mint_dispensation` and `rosters.yaml: record_kinds.dispensation` (the content keys) or `queries/world_q.py::_stamped` (a stamp on `Question`); `decision/choose.py::stance_referent`"
     grade:     "measured"
-    default:   "one answer per writ, the better scored (`settle_answers`); the occasion row `writ` keeps both answers"
-    site:      "decision/choose.py make_ranker"
+    default:   "one answer per writ, the first in his sampled order (`settle_answers`, in `make_chooser`); the occasion row `writ` keeps both answers"
+    site:      "decision/choose.py make_chooser"
     sweep:     []
     unblocks:  "a defiance that follows how a man regards the one who ordered him, not only how the answer scores"
-    cite:      "MEASURED 2026-12-16 on this branch (PYTHONHASHSEED=0, two seasons): the base gave `compliance.given` / `compliance.withheld` 4 / 4 at realm seed 0 and 7 / 3 at seed 1 (every writ answered twice); the settle with the row left whole 3 / 1 and 8 / 0; the settle with the row narrowed to `comply` 4 / 0 and 8 / 0; spine `order` world, seeds 0 to 39: 40 / 0 under either."
+    cite:      "MEASURED 2026-12-16 on this branch (PYTHONHASHSEED=0, two seasons): compliance.given / compliance.withheld at realm seed 0, seed 1: base 4 / 4 and 7 / 3 (every writ answered twice); argmax settle with the row narrowed to `comply` 4 / 0 and 8 / 0; settle in the sampled order with the row whole 2 / 2 and 7 / 1. Spine `order` world, seeds 0 to 39: 15 given, 25 withheld, 0 worlds with both."
     source:    "workplan v16 R08.in/2 (open b9f4ecf28), B43.11"
 
   - id:        H-1181
