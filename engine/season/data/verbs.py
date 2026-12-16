@@ -2607,6 +2607,23 @@ def _load_held_document_declines(values: dict) -> dict:
 HELD_DOCUMENT_DECLINES = _load_held_document_declines(roster_map("held_document_declines", "values"))
 
 
+# B28.06 (S1-D §3): THE KINDS THAT ANSWER A CHALLENGE -- every kind a row classed on a held `challenge` Record emits at any band (`accept`, `referent_class:
+# Record.challenge`), derived off the rows and never spelt, as `queries/world_q.py::TENDER_KINDS` is. Read by `world_q.challenge_declined_by` (an answered
+# challenge never reads declined) and by `decision/options.py::holds_own_document` (an answered challenge is no longer live, B28.06 step 4).
+CHALLENGE_ANSWER_KINDS = frozenset(k for r in VERB_TABLE.values() if r.referent_class == f"Record.{_rosters.CHALLENGE_KIND}" for k in r.emits)
+if not CHALLENGE_ANSWER_KINDS:
+    raise Unspecified(f"no verb row forms on a held {_rosters.CHALLENGE_KIND!r} Record", "verb_table.yaml -- accept",
+                      needs="the row a challenge is answered by (`referent_class: Record.challenge`)",
+                      law="B28.06 -- a challenge reads as declined only against what would have answered it")
+
+# B28.06: the kind a challenge nobody accepted is read as (`verb_table.yaml: challenge`'s `emits_note`), deposited by WITNESS (`loop/witness.py`) with the
+# challenged as its subject. Refused at import unless some verb row declares it, so it is a deed kind (`DEED_KINDS`), `PETITION_IGNORED_KIND`'s shape.
+CHALLENGE_DECLINED_KIND = "challenge.declined"
+if not any(CHALLENGE_DECLINED_KIND in r.emits for r in VERB_TABLE.values()):
+    raise Unspecified(f"no verb row declares {CHALLENGE_DECLINED_KIND!r}", "verb_table.yaml -- challenge", needs="the kind in `challenge`'s `emits:`",
+                      law="B28.06 -- a decline read as a deed is a kind the table declares")
+
+
 # B21.55 (`14_VERBS_BINDING_D` commit D2, A-22): the UNTYPED verbs whose `subject` is a person the seat must command
 # (`rosters.yaml: command_declines`, read in `decision/options.py::operand_bags` through `VerbRow.commanded_operand`;
 # `dispatch`). REFUSED AT IMPORT when a member names a verb the table lacks, one whose row is TYPED (its cell's `basis`

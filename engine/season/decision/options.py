@@ -43,6 +43,7 @@ from ..data.verbs import (
     align,
 )
 from ..data.verbs import ASKED_KIND, ASKER_CLASS, KIND_VERB, TOPIC_OPERAND   # v12 B25.14: the topic an interview carries; the asked question's fan
+from ..data.verbs import CHALLENGE_ANSWER_KINDS, CHALLENGE_DECLINED_KIND   # B28.06 step 4: what ends a held challenge's liveness (`holds_own_document`)
 from ..gaps import Forbidden
 # B11.21: `agreement` .. `teller_weight` and `belief_contradicts` are `queries/person_q.py`'s now (`loop/witness.py` reads two of them and may not
 # import `decision/`); re-bound here by name, as `opening_set` and `standing_of` call them and the tests reach them as `options.<name>`.
@@ -1465,7 +1466,13 @@ def holds_own_document(p: Person, kind: str) -> bool:
     `content:<kind>` claims his OWN ledger holds on their objects (`loop/witness.py`'s content deposit to
     a new holder), read through `person_q.content_kind` / `content_said`. A Record held and never read
     answers nothing. "Names him" is any content value equal to his id: the kind's keys are the roster's,
-    and none is spelt here."""
+    and none is spelt here.
+
+    B28.06 step 4 (*"a second challenge on the same `to` while one is LIVE"*): A HELD CHALLENGE IS LIVE UNTIL HIS OWN LEDGER SAYS IT
+    WAS ANSWERED -- a claim on the Record of a kind that answers it (`CHALLENGE_ANSWER_KINDS`: the `accept`, his own or witnessed,
+    which a duel fought on it, and so a spent one, always carries), or a `challenge.declined` claim naming its addressee
+    (`addressees_of`) deposited after he first read the Record (WITNESS's decline, whose subject is the challenged, not the paper).
+    An answered or declined challenge he still holds declines nothing. Read off his own ledger: World-free, as above."""
     held = _held_objects(p)
     if not held:
         return False
@@ -1473,9 +1480,20 @@ def holds_own_document(p: Person, kind: str) -> bool:
         if c.subject not in held or content_kind(c) != kind:
             continue
         said = content_said(c)
-        if said and any(v == p.id or (isinstance(v, tuple) and p.id in v) for v in said.values()):
+        if said and any(v == p.id or (isinstance(v, tuple) and p.id in v) for v in said.values()) and not _challenge_answered(p, c, said):
             return True
     return False
+
+
+def _challenge_answered(p: Person, read: Claim, said: dict) -> bool:
+    """IS THE HELD DOCUMENT `p` READ AS `read` (a `content:<kind>` claim) AN ANSWERED CHALLENGE, by his own ledger (`holds_own_document`'s B28.06
+    step 4)? `False` for any other kind: only a challenge is answered."""
+    if content_kind(read) != CHALLENGE_KIND:
+        return False
+    to = set(addressees_of(said))
+    first = min(c.when for c in p.ledger if c.subject == read.subject and content_kind(c) == CHALLENGE_KIND)
+    return any((c.subject == read.subject and c.predicate in CHALLENGE_ANSWER_KINDS)
+               or (c.predicate == CHALLENGE_DECLINED_KIND and c.subject in to and c.when > first) for c in p.ledger)
 
 
 def _from_shortfall_claim(p: Person, q: "Question", name: str):

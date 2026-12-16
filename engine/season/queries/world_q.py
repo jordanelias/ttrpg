@@ -71,6 +71,7 @@ from ..data.verbs import (
     DOCKET_KIND, DOCKET_PETITION, DOCKETING_KINDS, FIRED_KIND,       # B27.31: moved to `data/verbs.py`, re-bound by name
 )
 from ..data.verbs import DELIVERY_SOURCED          # B28.02: the rows a document is tendered by (`served`'s kinds)
+from ..data.verbs import CHALLENGE_ANSWER_KINDS, CHALLENGE_DECLINED_KIND   # B28.06: what answers a challenge, and what one unanswered reads as; moved to `data/verbs.py`, re-bound by name
 from ..data.verbs import ASKED_KIND, ASKED_SOURCE, ASKER_CLASS, TOPIC_OPERAND   # v12 B25.14: the asked question (`asked_questions`)
 from ..gaps import Forbidden, InstrumentDefect, Unspecified
 # Telling `T7` (v9 IN-16): the declared-intent claim's stem and its value's reader, owned once in
@@ -5206,7 +5207,8 @@ def writs_addressed(w: World, p: Person, held: bool = False) -> tuple:
       3. LESS THE ANSWERED -- a writ on which his own ledger holds a `WRIT_ANSWERED_KINDS` claim of his own doing
          (`Claim.doer`, stamped by WITNESS on the actor's own deposits) is not offered again: the standing scene tax
          `writs_held` recorded ("NO 'ALREADY ANSWERED' DECLINE", H-203) is closed. A witnessed answer of another
-         person on the same writ is not his.
+         person on the same writ is not his. Nor is a SPENT challenge (`is_spent`, B28.07): the paper a `give` put in
+         the challenged man's hand stays there after he fought it, and offers no second `accept`.
 
     `held=True` asks clause 1 alone and nets nothing: `admits_audience`'s writ limb, since entry on a writ is the
     paper's, and holding the invitation still admits him once he has answered it [ASSUMPTION: the net is the
@@ -5235,7 +5237,7 @@ def writs_addressed(w: World, p: Person, held: bool = False) -> tuple:
         if seat is not None and commands(w, getattr(_creating_act(w, rec.id), "actor", None), seat, p.id):
             out.add(rec.id)
     answered = {c.subject for c in p.ledger if c.predicate in WRIT_ANSWERED_KINDS and c.doer == p.id}
-    return tuple(sorted(out - answered))
+    return tuple(sorted(rid for rid in out - answered if not is_spent(w.records[rid])))
 
 
 #: B28.02 (S1-B §1): THE KINDS A TENDER OF A DOCUMENT IS WITNESSED AS -- every kind the `rosters.yaml: delivery_sourced` rows emit at any band (`give`: the hold taken,
@@ -5260,23 +5262,6 @@ def served_at(w: World, rid, pid) -> Optional[int]:
     if rec is None or p is None or pid not in addressees_of(rec.subject_matter):
         return None
     return min((c.when for c in p.ledger if c.subject == rid and c.predicate in TENDER_KINDS and c.firsthand), default=None)
-
-
-#: B28.06 (S1-D §3): THE KINDS THAT ANSWER A CHALLENGE -- every kind a row classed on a held `challenge` Record emits at any band (`accept`, `referent_class:
-#: Record.challenge`), derived off the rows and never spelt here, as `TENDER_KINDS` is.
-CHALLENGE_ANSWER_KINDS = frozenset(k for v, r in VERB_TABLE.items() if r.referent_class == f"Record.{CHALLENGE_KIND}" for k in r.emits)
-if not CHALLENGE_ANSWER_KINDS:
-    raise Unspecified(f"no verb row forms on a held {CHALLENGE_KIND!r} Record", "verb_table.yaml -- accept",
-                      needs="the row a challenge is answered by (`referent_class: Record.challenge`)",
-                      law="B28.06 -- a challenge reads as declined only against what would have answered it")
-
-
-#: B28.06: the kind a challenge nobody accepted is read as (`verb_table.yaml: challenge`'s `emits_note`), deposited by WITNESS (`loop/witness.py`). Refused at import
-#: unless some verb row declares it, so it is a deed kind (`data/verbs.py::DEED_KINDS`), `PETITION_IGNORED_KIND`'s shape.
-CHALLENGE_DECLINED_KIND = "challenge.declined"
-if not any(CHALLENGE_DECLINED_KIND in r.emits for r in VERB_TABLE.values()):
-    raise Unspecified(f"no verb row declares {CHALLENGE_DECLINED_KIND!r}", "verb_table.yaml -- challenge", needs="the kind in `challenge`'s `emits:`",
-                      law="B28.06 -- a decline read as a deed is a kind the table declares")
 
 
 def challenge_declined_by(w: World, rid: str) -> Optional[str]:
@@ -5361,14 +5346,20 @@ def addressed_records(w: World, p: Person, kind: str, named: Optional[frozenset]
 SPENT_STAGE = "spent"
 
 
+def is_spent(rec) -> bool:
+    """DOES RECORD `rec` CARRY THE `SPENT_STAGE` (B28.07)? The one test both routes an `accept` forms by ask -- `challenges_heard` (the challenge
+    heard of) and `writs_addressed`' net (the paper held, once a `give` has put it in the challenged man's hand) -- so neither offers a fought
+    challenge again."""
+    return any(isinstance(st, tuple) and len(st) > 1 and st[1] == SPENT_STAGE for st in rec.stages)
+
+
 def challenges_heard(w: World, p: Person, named: Optional[frozenset] = None) -> tuple:
     """THE CHALLENGES ADDRESSED TO `p` THAT HE HAS HEARD OF (`addressed_records`, `CHALLENGE_KIND`), the occasion
     `accept` forms on (14_VERBS_PHYSICAL_A A4): a challenge is minted into the challenger's hand and reaches the
     challenged only by a `give`. Stamped by `questions_for` as `Record` (`World.class_of`); `accept`'s cell asks
     nothing of holding (`names:to`, `names:actor`, `with`, `individual`). `()` for nearly everyone.
-    B28.07 (S1-D edit 6a): a challenge carrying the `SPENT_STAGE` is not heard -- it was fought once, and forms no second `accept`."""
-    return tuple(rid for rid in addressed_records(w, p, CHALLENGE_KIND, named)
-                 if not any(isinstance(st, tuple) and len(st) > 1 and st[1] == SPENT_STAGE for st in w.records[rid].stages))
+    B28.07 (S1-D edit 6a): a challenge carrying the `SPENT_STAGE` (`is_spent`) is not heard -- it was fought once, and forms no second `accept`."""
+    return tuple(rid for rid in addressed_records(w, p, CHALLENGE_KIND, named) if not is_spent(w.records[rid]))
 
 
 def warrants_for(w: World, actor: str, named: str, verb: str = "arrest") -> tuple:
