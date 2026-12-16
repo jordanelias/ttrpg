@@ -6082,6 +6082,8 @@ tables:
         comply:         -0.6    # carried: obeying a dispensation's terms is literal deference to the issuer
         requisition:           -0.6    # carried: taking a rung's stores under a remit is rank drawing on subjects
         seize:          -0.6    # reasoned (IN-12 step 6): `requisition`'s reading for a held Record -- taking what a subject holds under a remit, a seat exercising rank over the holder; `remit:issue`-eligible as `requisition` is
+        seize_place:    -0.6    # B23.04 [ASSUMPTION; medium; Jordan to correct; revert: the row's cells and this one go together]: `seize`'s cell -- taking a place under a seat, a rank exercised over its holder
+        "deed:rung.seized": -0.6   # B23.04: `seize`'s cell, so the deed keeps the valence it read through `KIND_VERB` before `seize_place` became its second emitter (an unmapped kind reads 0)
         dispatch:       -0.5    # carried: an order sent down the office to a named person
         open_case:      -0.5    # carried: opening a case invokes the remit's institution over the matter
         petition:       -0.4    # carried: the channel a subordinate has; using it works the hierarchy
@@ -6129,6 +6131,7 @@ tables:
         # negative = returns to previous ideas/actions · positive = forges new ones (draft §3.2)
         restore:        -0.2    # CR-21 (M14) [ASSUMPTION; medium; Jordan to correct; revert: delete this cell and return `restore` to `uncelled:`, one re-pin for the set]: reasoned -- raising a Site's `condition` (`_eff_restore`) returns a fabric toward the state it was built to; `reconstruct`'s reading ("assembling what stands, not creating what is new", -0.4), smaller because the fabric is mended, not re-read
         seize:          null    # reasoned (IN-12 step 6): taking a document under a warrant follows a form without returning to or breaking one -- considered, no lean
+        seize_place:    null    # B23.04: as `seize`'s cell, same reason
         destroy_record:  1.0    # carried: unmaking the record is the anti-procedural act -- the record is what precedent is consulted in
         create_record:  -0.8    # carried: the record IS what precedent is made of
         research:       -0.7    # carried: archives, oral histories, institutional records -- looking to prior cases
@@ -6183,6 +6186,7 @@ tables:
         # negative = for one's own · positive = impartial treatment (draft §3.3)
         restore:        null    # CR-21 (M14): considered, no source and no lean -- beneficiary `none`, for `build`'s reason: who holds the mended site is a world read
         seize:          null    # reasoned (IN-12 step 6): for whom the taking is done is the candidate's fact (the warrant's), not the verb's -- `give`'s and `requisition`'s reading
+        seize_place:    null    # B23.04: as `seize`'s cell, same reason
         determine:       0.6    # derived: the act's own form is impartial adjudication; who it favours is the `judging_set`'s
         "deed:matter.undetermined": 0.0   # as `hierarchical_equal`'s cell above: same reason, revert together
         "deed:matter.dismissed": 0.0   # as `hierarchical_equal`'s cell above: same reason, revert together
@@ -6245,6 +6249,7 @@ tables:
         # is `null` for that one reason.
         restore:        null
         seize:          null
+        seize_place:    null    # B23.04: as `seize`'s cell, same reason
         carry:          null
         commit:         null
         comply:         null
@@ -6306,6 +6311,7 @@ tables:
         # Read for the YIELDER alone (`rosters.yaml: kinds_whose_subject_is_the_doer`), so the man who stood his ground is no more flexible for it.
         "deed:duel.yielded": 0.4
         seize:          null    # reasoned (IN-12 step 6): neither a course held nor one left -- considered, no lean
+        seize_place:    null    # B23.04: as `seize`'s cell, same reason
         construe:        0.7    # derived: bending the terms to fit
         comply:         -0.4    # derived: literal deference to the terms
         commit:         -0.4    # derived: binds regardless of what later calculation would recommend
@@ -6360,6 +6366,7 @@ tables:
         # negative = puts oneself forward before witnesses · positive = does not (draft §3.6)
         restore:        null    # CR-21 (M14): considered, no source and no lean -- a repair done where one stands is no showing
         seize:          null    # reasoned (IN-12 step 6): done between the seat and the holder, and broadcast to the seat's obligees only (`record.seized` rides `post_remit`) -- no lean as a display
+        seize_place:    null    # B23.04: as `seize`'s cell, same reason
         challenge:      -0.6    # derived: the public challenge -- putting oneself forward before witnesses
         speak:          -0.4    # derived: presses a docketed matter before a convened body (SC-01 step 12: each band emits `matter.*`, writes nothing) -- its whole content is being heard
         fight:          -0.3    # derived: as `challenge`, without the declaration
@@ -6428,6 +6435,7 @@ tables:
         # `commit` is -0.8 on this axis, so +0.8 is its mirror, the bond given up for the outcome.
         "deed:commitment.ended": 0.8
         seize:          null    # reasoned (IN-12 step 6): the warrant is what licenses it, so it is neither a disagreeable act taken for an end nor one refused -- considered, no lean
+        seize_place:    null    # B23.04: as `seize`'s cell, same reason
         forge:           0.8    # carried: the purest means-to-ends act on the table
         lie:             0.5    # CR-27 [ASSUMPTION; medium; Jordan to correct; revert: delete this cell and its six `null` twins, and `lie` joins `uncelled:`]: reasoned -- a falsehood told for an end is `forge`'s means-to-ends reading in the mouth, smaller (0.5 against 0.8) because it leaves no document behind. `tell` is `uncelled:` and `lie` alone is celled, so where this axis weighs positive `lie` outscores an otherwise identical `tell`
         commit:         -0.8    # carried: binds regardless of what later calculation would recommend

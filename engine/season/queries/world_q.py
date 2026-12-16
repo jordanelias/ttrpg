@@ -5624,6 +5624,18 @@ def towns_occupied(w: World, p: Person) -> tuple:
     return tuple(sorted(r.id for r in w.rungs.values() if r.kind in RAZE_TARGET_KINDS and any(may_ruin(w, v, r.id) for v in seats)))
 
 
+def places_occupied(w: World, p: Person) -> tuple:
+    """THE PLACES A SEAT OF `p`'S OCCUPIES (B23.04, MAT-D §6; [ASSUMPTION; medium; Jordan to correct; revert: drop the term in `questions_for` and `seize_place`'s
+    `referent_class`]), sorted by id: the `march_target_kinds` Rungs for which `occupying_faction` -- the one owner of occupation, with `unheld=True` as `_seize_rung`
+    asks it -- names the faction of a seat he holds. Stamped by `questions_for` as `Occupied` (B22.30's class, B23.03), occasion-only. `()` for everyone who holds no
+    seat and for every realm in which no army stands on another's land."""
+    seats = [t.object for t in p.tenures if t.kind == "hold" and t.live and t.object in w.offices]
+    if not seats:
+        return ()
+    return tuple(sorted(r.id for r in w.rungs.values() if r.kind in MARCH_TARGET_KINDS
+                        and any(occupying_faction(w, v, r.id, unheld=True) is not None for v in seats)))
+
+
 def propositions_heard(w: World, p: Person) -> tuple:
     """THE PROPOSITIONS `p` HAS HEARD OF FROM ANOTHER (v11 CR-28, G-04 (a); CP-T02-05's re-take folded in;
     [ASSUMPTION; medium; Jordan to correct; revert: drop the term in `questions_for`]), sorted by id: the
@@ -6771,7 +6783,7 @@ OCCASION_TERMS = (
     "grievance_creed", "war_field", "claim_creed", "occasion_referent", "declare", "tally", "heir",
     "detainee", "dispute", "accusable", "plot_target", "founder", "enemy",
     "fabric", "resented", "needy", "upkeep", "market", "settlement",
-    "complaint", "governor", "petition_held", "field", "occupied")      # B22.29: the places he may march on (`fields_in_reach`); B12c: the classed terms the material verbs added (each name its producer's noun); B25.05: the petition's matter, its addressees, and a petition held by its addressee
+    "complaint", "governor", "petition_held", "field", "occupied", "occupation")      # B23.04: the places his seat occupies (`places_occupied`); B22.29: the places he may march on (`fields_in_reach`); B12c: the classed terms the material verbs added (each name its producer's noun); B25.05: the petition's matter, its addressees, and a petition held by its addressee
 # v14 B48.02: the roster `rosters.yaml: rosters.occasion_answers` names occasions by these terms, so a key that names none is refused at import.
 _OCCASION_TERM_SET = frozenset(OCCASION_TERMS)
 if set(OCCASION_ANSWERS) - _OCCASION_TERM_SET:
@@ -7516,6 +7528,9 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
     # B22.30 (`14_VERBS_PHYSICAL_B` B2; [ASSUMPTION; medium; Jordan to correct; revert: drop this line and `raze`'s `referent_class`]): AND THE TOWNS HIS SEAT OCCUPIES OR TOOK (`towns_occupied`), as `Occupied`, which `raze` alone
     # declares. Empty for a man whose seat grants no muster and for every realm in which no army stands in a town, and then the output is byte-identical.
     held_terms.append(("occupied", tuple((r, OCCUPIED_CLASS) for r in towns_occupied(w, p))))
+    # B23.04 (MAT-D §6; [ASSUMPTION; medium; Jordan to correct; revert: drop this line and `seize_place`'s `referent_class`]): AND THE PLACES HIS SEAT OCCUPIES (`places_occupied`), under the
+    # same class, which `seize_place` declares beside `raze`. Empty for every realm in which no army stands on another's land, and then the output is byte-identical.
+    held_terms.append(("occupation", tuple((r, OCCUPIED_CLASS) for r in places_occupied(w, p))))
     # B21b.18 (CP-T09-09, AM-F-17; [ASSUMPTION; medium; Jordan to correct; revert: drop this line]): AND THE SEAT-HOLDERS HE MAY PLOT AGAINST (`plot_targets`: one he reads
     # below 0 by his own `legitimacy`, or the target of the plot he holds), as `Target` -- `conspire` forms on them. Empty for a man who reads no holder below 0 and holds
     # no plot, and then the output is byte-identical.
@@ -7940,6 +7955,13 @@ class WorldReader:
             # Proposition) is reached by nothing, which `purview_reaches` answers `False`.
             seat = w.offices.get(arg)
             return UNKNOWN if seat is None else purview_reaches(w, seat, place_of(w, subject))
+        if stem == "purview_or_occupation":
+            # B23.04 (v14 f5 D-18; GOVERN-047): `purview`'s read OR the seat's faction occupies the subject (`occupying_faction`, the one owner,
+            # `unheld=True` as `_seize_rung` asks it) -- `seize_place`'s authority, so the precondition admits what the effect would.
+            seat = w.offices.get(arg)
+            if seat is None:
+                return UNKNOWN
+            return purview_reaches(w, seat, place_of(w, subject)) or occupying_faction(w, arg, subject, unheld=True) is not None
         if stem == "scope":
             # B24a.04 (CR-60): `purview`'s sibling over the seat's SCOPE -- `sits_over`, the bench's ground (`Office.scope_rung`, which a church seat holds wider
             # than its `rung`), the one test `judging_set` and `may_determine` ask. `open_case` asks it; `arrest`, `seize` and `issue` keep `purview`.

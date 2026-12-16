@@ -111,6 +111,7 @@ suites:
     - in12_give_rung
     - in12_interrogate
     - in12_seize
+    - b23_04_seize_place
     - in31_revocation_cost
     - in36_foreign
     - in53_vacancy_need

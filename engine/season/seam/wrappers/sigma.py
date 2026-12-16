@@ -686,6 +686,8 @@ def _read_social_roll(w: Any, claimants: list, *, verb: str = "",
         counts.update(ruin=0 if site is None else _floors_above(fx, site.kind, site.condition))
     if _ruins_a_town(verb):                                                     # B22.31: a razing is made harder by how much of the town's fabric still stands (OBS member 27, reused)
         counts.update(ruin=_fabric_standing(fx, w, subject))
+    if _takes_a_place(verb):                                                    # B23.04: a seizure is made harder by the sworn weight at the place (OBS member 22, reused)
+        counts.update(watch=guard_weight(w, subject) if subject in w.rungs else 0)
     if _guards_a_fabric(verb):                                                  # B12c.08: a sabotage is made harder by the sworn weight at the fabric's rung (OBS member 22)
         site = w.sites.get(subject)
         counts.update(watch=0 if site is None else guard_weight(w, site.rung))
@@ -1051,7 +1053,15 @@ def _ruins_a_town(verb: str) -> bool:
     (`data/verbs.py::OCCUPIED_CLASS`), so `ruin` (OBS member 27) is a term of its obstacle for it too, read as the fabric that STANDS ([ASSUMPTION; medium; Jordan to correct; revert: drop the term]:
     `restore` reads the wear above a site's condition, which for a razing would make a worn town the harder one)."""
     row = VERB_TABLE.get(verb)
-    return row is not None and row.referent_class == OCCUPIED_CLASS
+    return row is not None and row.referent_class == OCCUPIED_CLASS and "Rung.exists" in row.writes    # B23.04: the class is shared with `seize_place`; a razing is the row that ends the Rung
+
+
+def _takes_a_place(verb: str) -> bool:
+    """DOES AN ACT OF `verb` TAKE TITLE TO A PLACE ITS FACTION OCCUPIES (B23.04)? `_ruins_a_town`'s shape: read off the row's class and declared writes, never a verb's name -- the
+    row is offered to `Occupied` and opens a `hold` (`Tenure.since`) where `raze` ends the Rung, so `watch` (OBS member 22, `world_q.guard_weight` of the place) is a term of its obstacle
+    [ASSUMPTION; medium; Jordan to correct; revert: drop the term]. Shipped at `watch_step` 0, the control, so the term reads 0 until it is tuned."""
+    row = VERB_TABLE.get(verb)
+    return row is not None and row.referent_class == OCCUPIED_CLASS and "Tenure.since" in row.writes
 
 
 def _fabric_standing(fx: Any, w: Any, rung: Any) -> int:
