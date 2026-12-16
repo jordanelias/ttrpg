@@ -160,6 +160,26 @@ def test_a_lie_to_a_hearer_who_holds_the_cell_firsthand_lowers_the_liars_record_
     assert record(honest.persons[HOLDER], T, honest.fixtures) >= 1.0
 
 
+def _room_items(monkeypatch, verb):
+    """Every item `_items_of` seats in a sitting the one act of `verb` opens (S-R04.c3.07's observer: the real sitting, not a call of the seam)."""
+    seen, real = [], sigma._items_of
+
+    def spy(*a, **k):
+        out = real(*a, **k)
+        seen.extend(out)
+        return out
+    monkeypatch.setattr(sigma, "_items_of", spy)
+    _season(monkeypatch, _world(), verb, KNOWNOT)
+    return seen
+
+
+def test_a_spoken_lie_brings_its_false_word_to_the_sitting_and_a_tell_does_not(monkeypatch):
+    lied = _room_items(monkeypatch, "lie")
+    assert any(i.sincere is False and i.kind == "testimony" and i.source == T for i in lied), lied
+    told = _room_items(monkeypatch, "tell")
+    assert not any(i.sincere is False for i in told), told
+
+
 def test_the_control_tell_to_the_same_hearer_deposits_the_true_value(monkeypatch):
     w = _world()
     evs = _season(monkeypatch, w, "tell", KNOWNOT)
