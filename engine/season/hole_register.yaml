@@ -9476,7 +9476,7 @@ rows:
     site:      "Fixtures refusal_axis, scruple_temperature"
     sweep:     ["None (shipped)", "deontological_instrumental (reads red: refuses 46 of 46)"]
     unblocks:  "R-06's 'scruple refusals above 0 in 2 of 3' realm line; B98.88's flip"
-    cite:      "MEASURED by the R06.ch producer (scratch probe, not kept); not re-run for this row. Whether conceal (0.4) and sabotage (0.6) are drafted values only: B45.01's cells (commit on this branch) gave them cells after the producer's tree was cut."
+    cite:      "MEASURED by the R06.ch producer (scratch probe, not kept); not re-run for this row. `conceal` (0.4) and `sabotage` (0.6) are B45.01's drafted values, not refusals (plan B98.88); their cells landed on this branch after the producer's tree was cut, so the per-verb counts above do not read them."
     source:    "R06.ch (workplan v16 S-R06), B98.88; needs_jordan true: a content call on which verbs a cast member refuses is two defensible games"
 
   - id:        H-1261

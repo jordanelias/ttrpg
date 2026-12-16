@@ -609,6 +609,21 @@ def place_person(w: World, pid: str, name: str, rung: str, *, home: str | None =
     return p
 
 
+def _temperament_of(w, place, who: str, pid: str, vector_of) -> dict:
+    """SE-06: the pursuit vector of the territory enclosing `place`, as a COPY (`{}` where `vector_of` is None, the control). A territory
+    with no `cohorts.yaml: temperaments` row is refused, not left uniform. The one owner of that lookup for cohorts and guards."""
+    if vector_of is None:
+        return {}
+    terr = territory_id_of(enclosing_territory(w, place))
+    if terr not in vector_of:
+        raise Unspecified(
+            f"{who} {pid!r} lives in the territory {terr!r}, which `cohorts.yaml: temperaments` has no row for",
+            "engine/season/cohorts.yaml",
+            needs=f"a `{{territory: {terr}, alpha, beta}}` row, or no `temperaments:` block",
+            law="SE-06 -- a cohort's pursuits are its territory's temperament; a territory with no row is refused, not left uniform")
+    return dict(vector_of[terr])
+
+
 def seat_cohorts(w: World, rows: list, names: dict | None = None, temperaments: list | None = None) -> list:
     """SEAT THE AUTHORED COHORTS IN A BUILT WORLD, and return their person ids in row order, read at
     world-gen beside the case-derived cast.
@@ -670,16 +685,7 @@ def seat_cohorts(w: World, rows: list, names: dict | None = None, temperaments: 
                 f"cohort id {pid!r} is already taken in this world", "engine/season/cohorts.yaml",
                 needs="a rung whose cohort id no cast member or rung already uses",
                 law="plan position `24f` -- a cohort is seated beside the cast, never over it")
-        pursuits: dict = {}
-        if vector_of is not None:
-            terr = territory_id_of(enclosing_territory(w, rung))
-            if terr not in vector_of:
-                raise Unspecified(
-                    f"cohort {pid!r} lives in the territory {terr!r}, which `cohorts.yaml: temperaments` has no row for",
-                    "engine/season/cohorts.yaml",
-                    needs=f"a `{{territory: {terr}, alpha, beta}}` row, or no `temperaments:` block",
-                    law="SE-06 -- a cohort's pursuits are its territory's temperament; a territory with no row is refused, not left uniform")
-            pursuits = dict(vector_of[terr])
+        pursuits = _temperament_of(w, rung, "cohort", pid, vector_of)
         place_person(w, pid, f"the people of {names.get(rung, rung)}", rung, weight=wt, pursuits=pursuits)
         out.append(pid)
     return out
@@ -1077,16 +1083,7 @@ def seat_guards(w: World, rows: list, authored: dict, partial: bool = False,
                 f"guard id {pid!r} is already taken in this world", "engine/season/cohorts.yaml",
                 needs="a seat whose guard id no cast member or rung already uses",
                 law="v9 IN-36 -- a guard is seated beside the cast, never over it")
-        pursuits: dict = {}
-        if vector_of is not None:
-            terr = territory_id_of(enclosing_territory(w, town))
-            if terr not in vector_of:
-                raise Unspecified(
-                    f"guard {pid!r} lives in the territory {terr!r}, which `cohorts.yaml: temperaments` has no row for",
-                    "engine/season/cohorts.yaml",
-                    needs=f"a `{{territory: {terr}, alpha, beta}}` row, or no `temperaments:` block",
-                    law="SE-06 -- a cohort's pursuits are its territory's temperament; a territory with no row is refused, not left uniform")
-            pursuits = dict(vector_of[terr])
+        pursuits = _temperament_of(w, town, "guard", pid, vector_of)
         place_person(w, pid, f"the guard of {w.offices[oid].post}", post, home=town, weight=wt, pursuits=pursuits)
         w.add_tenure(Tenure(f"t_{pid}_oblige", pid, oid, "oblige", 0))
 

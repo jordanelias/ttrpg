@@ -4347,7 +4347,7 @@ def opinion_of(w: World, p: Person, faction: str) -> float:
 
       * what the faction expects of its members: `data/goals.py::expected("faction", name)` (IN-69's
         owner: its role template plus its faction goals' pursuits);
-      * the poles its goals engage: `engaged_poles`;
+      * the poles its goals and creed engage: `engaged_poles`;
       * whom `p` regards on its behalf: its PRESENT head -- `head(w, faction)`, the holder of its head seat as
         the world stands (B21.65: a succession moves it) -- or, where it has none, the subject of its creed
         Proposition (the authored leader `boot/realm.py` subjects the creed on), where that is a living person -- then every

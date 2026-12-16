@@ -6,6 +6,7 @@ from __future__ import annotations
 import pytest
 
 from ..data import rosters as R
+from ..gaps import Unspecified
 from ..queries import person_q as PQ
 from ..queries import world_q
 from . import test_in70_opinion_at_read as T
@@ -44,7 +45,7 @@ def test_creed_gives_the_conviction_term_a_nonzero_value(monkeypatch):
 
 def test_moving_a_members_conviction_moves_his_creed_row(monkeypatch):
     """Gate 4, the second half: the creed is read by the faction's key alone; the first half (rename every faction) is not observed here.
-    pole is the data's, not a name in code."""
+    The pole is the data's, not a name in code."""
     _planted(monkeypatch, {"Schoenland": {POLE: -1}})
     w = T._world({"lo": {"pursuits": {"honour": 1.0}, "conviction": {POLE: 0}},
                   "hi": {"pursuits": {"honour": 1.0}, "conviction": {POLE: PQ.AFFILIATION_CEILING}}})
@@ -56,5 +57,5 @@ def test_moving_a_members_conviction_moves_his_creed_row(monkeypatch):
 @pytest.mark.parametrize("bad", [{"Schoenland": {POLE: 2}}, {"Schoenland": {POLE: 0}}, {"Schoenland": {POLE: True}},
                                  {"Schoenland": {"not_an_affiliation": 1}}, {"Nowhere": {POLE: 1}}, {"Schoenland": [POLE]}])
 def test_creed_value_outside_two_signs_is_refused_at_load(bad):
-    with pytest.raises(Exception):
+    with pytest.raises(Unspecified):
         R._check_creed({"mood": "OUGHT", "predicate": "p", "poles": bad})
