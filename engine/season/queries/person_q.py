@@ -1625,8 +1625,8 @@ def confliction(p: Person, reading: str = "any") -> int:
     product of the two, leaves the scale). Composes on `data/affiliations.py::INCOMPATIBLE`, the one
     loaded relation. Person-side, no World (AX-2).
 
-    Its caller is IN-08 6f: `decision/choose.py`'s `make_chooser` damps the pursuit dot by it, at
-    the swept `confliction_weight` arm (H-188; control 0, shipped).
+    It has no caller in the engine: its one (IN-08 6f, a damp of the pursuit dot by the swept `confliction_weight`, H-188) was
+    deleted at v16 R02.ch with that setting, which no arm turned on.
 
     B38.01: `reading` (`Fixtures.held_reading`, passed by `deliberation_memo`) is which affiliations count as held (`stands_for`): the sum runs
     over the incompatible pairs both of whose members `p` holds under it. At `any` it is the sum above exactly (a pair with a member at 0
@@ -1726,8 +1726,7 @@ def _scar_shifted(p: Person, shift: float, hold: str = _CONTROL_SCAR_HOLD, mass:
 
     Person-side, no World (AX-2). Keys keep `p.pursuits`' own order, which `to_axes` sums in."""
     # `shift` is a FRACTION of a weight: past 1 a crisis pursuit's weight goes negative and the
-    # heirs gain more than was given up. `not 0 <= shift <= 1` also refuses a NaN (cf. the
-    # `confliction_weight` check in `decision/choose.py::make_chooser`).
+    # heirs gain more than was given up. `not 0 <= shift <= 1` also refuses a NaN.
     if not 0 <= shift <= 1:
         raise ValueError(f"scar_weight_shift {shift} is not in [0, 1]: it is the fraction of a "
                          f"weight given up, and outside that range a weight goes negative (H-187)")

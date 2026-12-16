@@ -3,11 +3,11 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 125,
-    "total": 592,
-    "uncited": 467,
+    "total": 591,
+    "uncited": 466,
     "of_which_assumption_grade": 7
   },
-  "count": 592,
+  "count": 591,
   "by_module": {
     "engine.dice_engine": 13,
     "engine.season": 54,
@@ -16,7 +16,7 @@
     "fieldwork": 15,
     "overview": 5,
     "threadwork": 28,
-    "engine.season.settings": 299,
+    "engine.season.settings": 298,
     "engine.season.realm": 10
   },
   "params": [
@@ -54662,17 +54662,6 @@
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
       "note": "`H-187`, swept 0 (control) / 0.5 (SHIPPED, R02.ch) / 1",
-      "citation": null,
-      "citation_grade": null
-    },
-    {
-      "key": "engine.season.settings.confliction_weight",
-      "name": "confliction_weight",
-      "value": 0,
-      "kind": "scalar",
-      "module": "engine.season.settings",
-      "file": "engine/season/data/fixtures.py",
-      "note": "`H-188`, swept 0 (control, SHIPPED) / 0.2 / 1; NOT flipped by R02.ch: at 0.2 two entries of one field world print two hashes and `test_scruple`'s forgone oracle breaks (undiagnosed)",
       "citation": null,
       "citation_grade": null
     },

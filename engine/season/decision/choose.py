@@ -45,10 +45,9 @@ from ..data.verbs import (
 from ..gaps import Unspecified
 from ..data.matrix import Step
 # `stance_toward` is the asker-first reader `queries/person_q.py` owns (`04 §C.3`: `decision/`
-# imports `person_q` and `data/`); `_stance_arm` calls it, and `confliction` (IN-08 6f,
-# the derived Query's caller, ID-13).
+# imports `person_q` and `data/`); and `_stance_arm` calls it.
 from ..queries.person_q import (
-    believed_capability, cited_support, confliction, deed_align, intent_named, intent_said, ledger_weigh, recent_claims, refused_before, regard, stance_toward,
+    believed_capability, cited_support, deed_align, intent_named, intent_said, ledger_weigh, recent_claims, refused_before, regard, stance_toward,
     named_station, office_factions, own_station,     # B21d.05: `duty_term`'s office and station readers
     officers_named,                                  # B21d.06: the Church officers his own ledger names (`band_stance`)
     holders_named,                                   # v14 B49.03: who his own ledger names as holding a seat (`_stance_arm`'s Office subject)
@@ -182,14 +181,14 @@ def _of_church(p: Person) -> bool:
     return church is not None and any(t.kind == "commit" and t.live and t.object == church for t in p.tenures)
 
 
-def band_pursuit_gain(p: Person, c: Candidate, fx: "Fixtures", q: Optional[Question], axis_w: dict, damp: float) -> float:
+def band_pursuit_gain(p: Person, c: Candidate, fx: "Fixtures", q: Optional[Question], axis_w: dict) -> float:
     """v12 B21d.06 (CR-89 (3); `Fixtures ci_pursuit_gain_on`, H-636): WHAT A CHURCH MEMBER'S BELIEVED ASSERTIVE BAND ADDS TO THE `pursuit` TERM of a row
-    of `CI_GAIN_VERBS` -- the row read as if aligned one step (`+1`, the alignment cells' bound) on every axis he weighs: `damp * Σ_axis |axis_w[axis]|`,
+    of `CI_GAIN_VERBS` -- the row read as if aligned one step (`+1`, the alignment cells' bound) on every axis he weighs: `Σ_axis |axis_w[axis]|`,
     the most his own pursuits can put on any row, so the gain is in his term's own unit. `0.0` off, for a man not of the Church, off those rows, and where
     he does not believe the band (`q.bands`). An input to the drawn choice (A-47). [ASSUMPTION; medium; Jordan to correct; revert: the switch off]"""
     if q is None or c.verb not in CI_GAIN_VERBS or not _in_bands(q, "ci_pursuit_gain_on", fx) or not _of_church(p):
         return 0.0
-    return damp * ltr_sum(abs(axis_w[ax]) for ax in _AXES)
+    return ltr_sum(abs(axis_w[ax]) for ax in _AXES)
 
 
 def band_stance(p: Person, c: Candidate, fx: "Fixtures", q: Question, t: float) -> float:
@@ -284,24 +283,18 @@ def _stance_arm(p: Person, c: Candidate, fx: "Fixtures", memo: Optional[dict]) -
 # IN-62: the keys under which `make_chooser` hoists a deliberation's candidate-independent factors
 # into the `memo` `score_terms` reads. TUPLES, because `_stance_arm` keys the same dict by subject id
 # (a string), so no subject can collide with one of these.
-_AXIS_W, _DAMP, _AIM = ("axis_w",), ("damp",), ("aim",)
+_AXIS_W, _AIM = ("axis_w",), ("aim",)
 _DUTY = ("duty",)       # B21d.05: `person_q.office_factions(p)`, filled by `duty_term` the first time it reads it in a deliberation
 
 
 def deliberation_memo(p: Person, fx: "Fixtures") -> dict:
     """The `memo` `score_terms` reads, built the way `make_chooser` builds it for one deliberation:
-    the projected axis weights (with the swept `scar_weight_shift`) and the `confliction` damp (the
-    swept `confliction_weight`, H-188), hoisted once because neither depends on the candidate.
+    the projected axis weights (with the swept `scar_weight_shift`), hoisted once because they do not depend on the candidate.
     Exists so a reading that scores a person outside `choose` (`harness/decision_spread.py`) takes
-    the SAME two factors from the same arms rather than copying them. A third key, `_AIM`, holds the goal's projected lean for the
+    the SAME weights from the same arms rather than copying them. A second key, `_AIM`, holds the goal's projected lean for the
     question being answered (B10.30): empty here, filled by `aim_term` the first time a candidate is scored on a question, so a
     deliberation projects each goal's pursuits once however many candidates it scores."""
-    k = float(fx.get("confliction_weight"))
-    if not k >= 0:                   # `not >=`, so a NaN is refused too
-        raise ValueError(f"confliction_weight {k} is not >= 0: it would invert, divide by zero "
-                         f"or poison the score (H-188)")
     return {_AXIS_W: project(p, fx.get("scar_weight_shift"), hold=fx.get("scar_hold"), mass=fx.get("scar_primary_mass")),
-            _DAMP: 1.0 if k == 0 else 1.0 / (1.0 + k * confliction(p, fx.get("held_reading"))),
             _AIM: {}}
 
 
@@ -462,7 +455,7 @@ def fit_term(p: Person, c: Candidate, fx: "Fixtures") -> float:
 
 
 def aim_term(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Optional[Callable], q: Optional[Question]) -> float:
-    """THE GOAL'S OWN LEAN ON THE QUESTION IT RAISED (B10.30; `H-477`): `aim_gain * damp * Σ_axis to_axes(goal.pursuits)[axis] *
+    """THE GOAL'S OWN LEAN ON THE QUESTION IT RAISED (B10.30; `H-477`): `aim_gain * Σ_axis to_axes(goal.pursuits)[axis] *
     align(c.verb, axis) * odds_weight`, the pursuit term's own dot over the GOAL's pursuits instead of the person's, in the same
     axis order (`_AXES`), with the same believed-odds factor. The goal is the one `q` is about: it applies where `q.source` is `need`,
     `q.about` is a row of `goals.yaml` and `p` holds a LIVE `commit` to it; otherwise 0.0. A person's own want (`prop_<cid>`) and a
@@ -479,7 +472,7 @@ def aim_term(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Optional
 
 def goal_lean(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Optional[Callable], q: Optional[Question], gain: float) -> float:
     """THE GOAL'S LEAN ON THE QUESTION IT RAISED, AT `gain` (B21d.05: split out of `aim_term`, its one formula, so `aim` reads it at `aim_gain` and
-    `duty` at `duty_weight`): `gain * damp * Σ_axis to_axes(goal.pursuits)[axis] * align(c.verb, axis) * odds_weight`, where `q.source` is `need`,
+    `duty` at `duty_weight`): `gain * Σ_axis to_axes(goal.pursuits)[axis] * align(c.verb, axis) * odds_weight`, where `q.source` is `need`,
     `q.about` is a row of `goals.yaml` and `p` holds a LIVE `commit` to it; 0.0 otherwise, and 0.0 at `gain` 0 with nothing read. The goal's
     projected lean is filled into `memo[_AIM]` once per goal per deliberation, whichever term asks first."""
     if gain == 0.0 or q is None or q.source != "need":
@@ -492,7 +485,7 @@ def goal_lean(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Optiona
     axes = lean[q.about]
     if axes is None:
         return 0.0
-    aim = gain * memo[_DAMP] * ltr_sum(axes[ax] * align(c.verb, ax) for ax in _AXES)
+    aim = gain * ltr_sum(axes[ax] * align(c.verb, ax) for ax in _AXES)
     return aim * odds_weight(p, c, fx, odds) if aim != 0.0 else aim
 
 
@@ -684,9 +677,9 @@ def score_terms(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Optio
     `admission_weight` is read here once per candidate (and again inside `occasion_term`, from the memo's per-subject cache) and prices every value-bearing term exactly once: `pursuit` and `occasion` inside their own formulas, `stance`, `fit`,
     `aim` and `duty` here (B49.05), `risk` never -- a cost is not made smaller by a refusal.
 
-      * `pursuit` -- `damp * Σ_axis axis_w[axis] * (align(c.verb, axis) + Σ_(key, value) choice_lean(key, value, axis)) * odds_weight(...)` (the
+      * `pursuit` -- `Σ_axis axis_w[axis] * (align(c.verb, axis) + Σ_(key, value) choice_lean(key, value, axis)) * odds_weight(...)` (the
         parenthesised sum over the candidate's `choice_sourced` operands, B10.56; empty where no cell is authored), `axis_w` the
-        person's projected pursuits, `damp` the `confliction_weight` arm's factor (exactly 1.0 at 0) and
+        person's projected pursuits and
         `odds_weight` CR-17's believed-chance factor on a contested candidate (exactly 1.0 at
         `odds_weighting` `none`, for an uncontested candidate, and when `odds` is `None`), and
         `admission_weight` the factor a remembered refusal puts on it (exactly 1.0 at `refusal_memory` `0.0`, B09.03);
@@ -707,24 +700,24 @@ def score_terms(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Optio
     without the hoisted factors is refused, not defaulted: a missing factor read as 0 or 1
     would score a different person than the one asked about."""
     try:
-        axis_w, damp, _ = memo[_AXIS_W], memo[_DAMP], memo[_AIM]
+        axis_w, _ = memo[_AXIS_W], memo[_AIM]
     except KeyError:
         raise ValueError("score_terms needs a memo from `deliberation_memo(p, fx)` "
-                         "(or `make_chooser`'s): the pursuit weights and damp are "
+                         "(or `make_chooser`'s): the pursuit weights are "
                          "hoisted per deliberation") from None
-    pursuit = damp * ltr_sum(axis_w[ax] * align(c.verb, ax) for ax in _AXES)
+    pursuit = ltr_sum(axis_w[ax] * align(c.verb, ax) for ax in _AXES)
     # B10.56: the candidate's CHOICE VALUES (`choice_sourced` keys its operands carry), scored by their own alignment cells through the same
-    # weights and damp, so `odds_weight` below prices them with the verb's. Added only where a cell moves it: no cell authored (the shipped
+    # weights, so `odds_weight` below prices them with the verb's. Added only where a cell moves it: no cell authored (the shipped
     # roster) leaves `pursuit` the very float above, not that float plus a signed zero.
     chosen = chosen_values(c)
     if chosen:
-        by_choice = damp * ltr_sum(axis_w[ax] * ltr_sum(choice_lean(k, v, ax) for k, v in chosen) for ax in _AXES)
+        by_choice = ltr_sum(axis_w[ax] * ltr_sum(choice_lean(k, v, ax) for k, v in chosen) for ax in _AXES)
         if by_choice != 0.0:
             pursuit += by_choice
     # v12 B21d.06: a Church member's believed assertive band on a row of `CI_GAIN_VERBS` (`band_pursuit_gain`), priced by `odds_weight` with the verb's own
     # lean; added only where it moves the term, so with the switch off `pursuit` is the very float above.
     if getattr(q, "bands", ()):
-        gain = band_pursuit_gain(p, c, fx, q, axis_w, damp)
+        gain = band_pursuit_gain(p, c, fx, q, axis_w)
         if gain != 0.0:
             pursuit += gain
     stance = stance_term(p, c, fx, memo, q)
@@ -1173,7 +1166,7 @@ def make_chooser(fx: "Fixtures", mint: Callable[[str, str, str], str],
 
     Four properties, and each is checked by a test rather than asserted here:
       1. EVERY INPUT IS PERSON-SIDE -- `pursuits` (read through `person_q.crisis_weights`,
-         which also reads `scar`), `stance`, `conviction` (read through `person_q.confliction`),
+         which also reads `scar`), `stance`, `conviction`,
          the View, and the Sensation, which no term reads since REM-44. No World, no resolver-side Query. L2 by
          parameter list.
       2. It CONSUMES `pursuits` and `stance`, which #353 declares as fields and no formula in
@@ -1276,10 +1269,7 @@ def make_ranker(fx: "Fixtures", verbs: Optional[frozenset] = None,
         if verbs is not None:
             cands = [c for c in cands if c.verb in verbs]
         # `U3`: the person's pursuits are weights over the FIFTEEN (`ED-IN-0261`), so they are projected into
-        # the seven-axis basis once per deliberation; IN-08 H9's `scar_weight_shift` and IN-08 6f's
-        # `confliction` damp (`confliction_weight`, H-188; damping the pursuit pull, never
-        # inverting it [ASSUMPTION: no source states how strain enters the score]) are hoisted the
-        # same way. None depends on `c`; `deliberation_memo` is their owner.
+        # the seven-axis basis once per deliberation (IN-08 H9's `scar_weight_shift` is read there). It does not depend on `c`; `deliberation_memo` is its owner.
         # v9 IN-18 `G2`: term 2 by the role the subject plays (`stance_term`; `legacy` is the
         # pre-G2 `stance_toward(p, c.subject)`). `memo` holds one regard per subject per call, and
         # the two hoisted per-deliberation factors under tuple keys (`score_terms`).
