@@ -6870,7 +6870,7 @@ def attention_key(w: World, p: Person, ambs: Optional[list] = None,
         # question about a docketing claim (`DOCKETING_KINDS`) whose docketed matter (`docketed_by`, never the claim's own subjects) is a person other than himself that a seat of his granting
         # `determine` sits over (`sits_over`); AFTER the aims test, so an ambition's tier 0 stands. `question_aggregation_rule` is `first`, so a docket question below tier 1 reaches nobody
         # and `determine` forms on no matter. It ranks before an unmet need in tier 1: a matter before his bench is answered ahead of his stewardship.
-        if held is not None and not own and held.predicate in DOCKETING_KINDS and any(m in w.persons and m != p.id and judges_over(m) for m in docketed_by(w, held)):
+        if held is not None and not own and held.predicate in DOCKETING_KINDS and any(m in about and m in w.persons and m != p.id and judges_over(m) for m in docketed_by(w, held)):
             return (1, -math.inf) + tie
         if any(r in mine for r in about):
             return (1, -unmet_need(held)) + tie

@@ -457,7 +457,8 @@ def dock_petitions(w: "World", token: Token) -> None:
     has it docketed, one per seat per season: one gate write of the docket item `carry` writes (`_docket_item`, the petition named under `DOCKET_PETITION`), `matter.docketed` its Event,
     `causes[]` the Event that first named the petition Record, its making (AX-5), its anchor the petition. The complaint is the petition's, read from the Record (matter), never from a
     judge's ledger; the Event reaches the realm (`witness_channels.event_reach`), so the judge's ledger holds it and `world_q.docket_question` asks him to speak and determine.
-    Only the petition is remembered, so a second petition about a man docketed and since cleared is docketed in its turn: a new complaint, not the old one twice.
+    Only the petition is remembered, so a second petition about a man docketed and since cleared is docketed in its turn, unless the matter is barred from reopening as `carry` and `open_case`
+    bar it (`world_q.reopening_barred`, their `fresh` conjunct: dismissed or lapsed within `docket_lapse`): one admission rule for the three routes.
     ⚠ LAYER 1, GRADED CONVENTION (S-R04.c3.01; the lapse pass below is the same kind of read): `04` §A.2:173 gives `DocketItem` to CALENDAR and §A.2:174 gives MATTER "ttl/term" reads; this
     pass reads Records, the log and Tenures, each read MATTER already makes elsewhere in this file, and writes `(DocketItem, matter)`, a cell the write matrix gives MATTER."""
     from .effects_information import _docket_item
@@ -483,7 +484,7 @@ def dock_petitions(w: "World", token: Token) -> None:
             continue
         sm = w.records[rid].subject_matter or {}
         matter = sm.get(ABOUT_KEYS.get("petition"))
-        if not isinstance(matter, str) or matter not in w.persons or world_q.docketed(w, matter):
+        if not isinstance(matter, str) or matter not in w.persons or world_q.docketed(w, matter) or world_q.reopening_barred(w, rid):
             continue
         place = world_q.place_of(w, matter)
         seat = next((t.object for to in addressees_of(sm) if to in w.persons and to != matter and not in_custody(w.persons[to].tenures)
