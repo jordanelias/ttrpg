@@ -604,3 +604,35 @@ def test_turns_counts_a_revocation_by_another():
     w, d = _confer_then_close("self")
     got = SB.turns(w, d.act_of)
     assert got["by_another"] == 0 and got["by_subject"] == 1, got
+
+
+# ---------------------------------------------------------------------------------------------
+# B36.12 -- a cut arm and the noise floor.
+# ---------------------------------------------------------------------------------------------
+
+def test_no_calendar_arm_emits_no_date_fired():
+    """`build_realm` holds no Date, so one is planted: a vacant Date due at the world's tick, which CALENDAR fires and lapses. Under `off` it
+    emits `date.fired` (the control: the plant is one the step reads); under `no_calendar` the same world emits none and the Date stays
+    unfired. `--arms off off` still reads EQUAL."""
+    from ..boot.realm import build_realm
+
+    def run(arm):
+        w = build_realm(SEED, CAP)
+        w.dates["d_plant"] = dict(due_at=w.tick, holder=None, fired=False, venue=sorted(w.sites)[0])
+        SB.drive(SEED, 1, arm, CAP, world=w)
+        return w, [e for e in w.log if e.kind == "date.fired"]
+    w, fired = run("off")
+    assert fired and w.dates["d_plant"]["fired"], "the plant fired no Date under `off`; the cut below would observe nothing"
+    w, fired = run("no_calendar")
+    assert not fired and not w.dates["d_plant"]["fired"], fired
+
+
+def test_compare_prints_a_nonzero_noise_line(capsys):
+    """`compare` prints, per seed, the L1 distance of the two arms' executed-verb counts and the same distance between two draw seeds of the
+    first arm. `--arms off off` is 0 against a noise above 0, so the yardstick is not itself zero."""
+    import re
+    assert SB.main(["--base-seed", str(SEED), "--n", "1", "--seasons", str(SEASONS), "--arms", "off", "off", "--cap", str(CAP)]) == 0
+    out = capsys.readouterr().out
+    got = [re.search(r"distance (\d+) . noise (\d+)", l) for l in out.splitlines() if "noise" in l]
+    assert len(got) == 1 and got[0], out
+    assert int(got[0].group(1)) == 0 and int(got[0].group(2)) > 0, got[0].group(0)

@@ -52,7 +52,8 @@ FORCING ARMS. `ARMS` maps each arm to the fixture values it sets on the freshly 
 Every value is a member of that fixture's own declared `sweep:` in `hole_register.yaml`, never a number invented here.
 `off` is the shipped loop and sets nothing, so `--arms off off` is the control and must read EQUAL. `weather` sets
 `season_factor_draw` to `()`, H-26's control, which differs from the shipped table; `bodies` and `lattice` raise a
-dark switch (`age_step`, H-208; `lattice_coupling`, H-235); `all` is the union of the three. An arm that reads EQUAL to
+dark switch (`age_step`, H-208; `lattice_coupling`, H-235); `all` is the union of the three. `no_calendar` is a CUT arm (B36.12): it sets no fixture and `drive` makes the driver's CALENDAR step return `[]`
+(`CUTS`), so no `date.fired` or `docket.formed` is emitted and no Date comes due; CALENDAR otherwise stays in the loop. An arm that reads EQUAL to
 `off` on every pooled season reading is a fixture the loop does not read, a finding about the fixture. A new forcing
 position adds its arm to the mapping; `drive` refuses a name not in it.
 
@@ -115,7 +116,12 @@ ARMS = {
     "bodies": _BODIES,
     "lattice": _LATTICE,
     "all": {**_WEATHER, **_BODIES, **_LATTICE},  # the union of the three
+    "no_calendar": {},                           # a cut arm, not a fixture: it sets none; `CUTS` names the step `drive` cuts
 }
+
+#: arm name -> the `SeasonDriver` steps `drive` replaces, on the driver instance, with one that returns `[]` (B36.12). The loop is not
+#: edited: `SeasonDriver.season` calls `self.calendar(token)`, and an instance attribute answers before the class's `calendar`.
+CUTS = {"no_calendar": ("calendar",)}
 
 #: What `--remove` with no person names: the sentinel `main` swaps for `most_cited`'s person. Not a
 #: person id of any realm (a person is `p_...`).
@@ -666,6 +672,8 @@ def drive(seed: int, seasons: int, arm: str, cap=None, on_season=None, world=Non
         w.fixtures.get(name)                                     # refuses an unregistered name before the sweep
         w.fixtures = w.fixtures.sweep(name, value)
     d = SeasonDriver(w)
+    for step in CUTS.get(arm, ()):
+        setattr(d, step, lambda *_a, **_k: [])                   # the arm's cut step returns no Events (B36.12)
     ch = P.chooser(w, verbs=resolvable_verbs(), draw_seed=draw_seed, watch=watch)
     if wrap_chooser is not None:
         ch.driver = d
@@ -697,6 +705,21 @@ def drive_control(seed: int, seasons: int, arm: str, cap=None, control: str = "n
     DS.apply_control(w)
     with DS.no_goals():
         return drive(seed, seasons, arm, cap, on_season=on_season, world=w)
+
+
+def executed_verbs(w, n: int) -> Counter:
+    """`Counter({verb: n})` over the acts of the act store that were not refused (`corpus_run.attempts`' rule, as `refusal_sets` reads it)
+    after `n` seasons (B36.12). Reads only."""
+    return Counter(a.verb for a, _made, refused in attempts(w, n) if not refused)
+
+
+def l1(a: Counter, b: Counter) -> int:
+    """The L1 distance of two verb counts: the sum over verbs of `|a - b|`. Zero exactly when they are equal."""
+    return sum(abs(a.get(k, 0) - b.get(k, 0)) for k in set(a) | set(b))
+
+
+#: The two chooser draw seeds `compare` runs the first arm under to read the NOISE FLOOR (B36.12), never the world's own seed.
+NOISE_DRAWS = (1, 2)
 
 
 def run_seed(seed: int, seasons: int, arm: str, cap=None, executed: bool = False, with_overlaps: bool = False,
@@ -732,6 +755,7 @@ def run_seed(seed: int, seasons: int, arm: str, cap=None, executed: bool = False
     out["estimates"] = per
     out["closes"] = closes(w, d.act_of, bounds)
     out["turns"] = turns(w, d.act_of)
+    out["verbs"] = executed_verbs(w, len(bounds))
     out["hash"] = w.content_hash()
     if with_overlaps:
         out["overlaps"] = overlaps(w, d, bounds, snaps)
@@ -757,7 +781,7 @@ def compare(arms, seeds, seasons: int, cap=None, executed: bool = False, with_ov
                              "unread": r["unread"],
                              "resolved": r["resolved"],
                              "hash": r["hash"],
-                             "estimates": r["estimates"], "closes": r["closes"], "turns": r["turns"]}
+                             "estimates": r["estimates"], "closes": r["closes"], "turns": r["turns"], "verbs": r["verbs"]}
             if with_overlaps:
                 by_seed[seed]["overlaps"] = r["overlaps"]
             if with_situations:
@@ -771,6 +795,19 @@ def compare(arms, seeds, seasons: int, cap=None, executed: bool = False, with_ov
         if executed:
             res["executed_pooled"] = executed_per_season(pooled_items, seasons)
         out.append(res)
+    if len(out) == 2:
+        # B36.12: per seed, the L1 distance of the two arms' executed-verb counts, and the NOISE FLOOR -- how far two draws of the same
+        # world lie apart: the first arm's realm built once, forked twice, each fork run under one of `NOISE_DRAWS` (`draw_seed_arm`'s
+        # shape, which returns chains and not verb counts). The arm's distance is read against it.
+        for seed in seeds:
+            dn = {"arms": l1(out[0]["seeds"][seed]["verbs"], out[1]["seeds"][seed]["verbs"])}
+            if control == "none":                     # the noise runs are the shipped realm's; a flattened realm has its own, not built here
+                base, drawn = build_realm(seed, cap), []
+                for ds in NOISE_DRAWS:
+                    w, d, bounds = drive(seed, seasons, arms[0], cap, world=fork(base), draw_seed=ds)
+                    drawn.append(executed_verbs(w, len(bounds)))
+                dn["noise"] = l1(*drawn)
+            out[0].setdefault("distance", {})[seed] = dn
     return out
 
 
@@ -1248,6 +1285,8 @@ def main(argv=None) -> int:
             equal = res[0]["pooled"] == res[1]["pooled"]
             print(f"arms {args.arms[0]} vs {args.arms[1]}{tag}: "
                   f"{'EQUAL' if equal else 'DIFFER'} on every pooled season reading")
+            for seed, dn in res[0]["distance"].items():
+                print(f"verb-count L1 seed={seed} {args.arms[0]} vs {args.arms[1]}{tag}: distance {dn['arms']}" + (f" · noise {dn['noise']}" if "noise" in dn else ""))
     for (control, i, seed), h in hashes.items():
         if control == "flat":
             print(f"control flat vs none: seed={seed} hash {'EQUAL' if h == hashes[('none', i, seed)] else 'DIFFERS'} (arm {i}:{args.arms[i]})")
