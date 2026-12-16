@@ -267,6 +267,9 @@ lanes:
       - batch: R04.c7-B26.13
         added: 2
         behaviour: 'test_vm_mat_e_knowledge.py (B26.13): in the tiny world a man who saw the killer and was told by a liar of another hand concludes on either suspect over 20 seeds through the shipped chooser and the drawn fold, and holds that suspect as concluded:person.died at Success and Overwhelming, the deed alone at Partial and nothing at Failure; a subject his ledger names no doer for forms no reconstruct; the same act citing two independently told claims carries one proofs unit and more leverage than citing one'
+      - batch: R04.c7-B26.14
+        added: 1
+        behaviour: 'test_vm_phy_c_looking.py (B26.14): after a sabotage at an empty place the man who walks there is offered examine on the damaged Site through the real formation (sites_here); with the term emptied he is offered none, and a man standing at another rung is stamped no Site'
       - batch: v16-T0.obs
         added: 1
         behaviour: 'test_strife_credit.py::test_commensurate_takes_three_values_only_at_stands (B38.01): over every pair of convinced persons of build_realm(0), commensurate takes {-1, 1} at held_reading any and {-1, 0, 1} at stands; B38.03 flips the shipped value and reads it'
