@@ -27,6 +27,10 @@ from engine.season.seam.wrappers import sigma
 from engine.season.state.carriers import Act, Person, Tenure
 from engine.season.tests.test_sc01_obstacle_ceiling import _module
 
+import pytest
+
+pytestmark = pytest.mark.notice_off      # R07.fi B98.18: `notice_arm` ships `on`; this file reads what a bystander deposits
+
 MAN = "p_npc_002"        # a Varfell man who holds no seat and no oath (`test_cp_t09_retain`'s man)
 
 

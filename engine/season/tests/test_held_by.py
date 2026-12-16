@@ -85,7 +85,8 @@ def test_conferral_deposits_held_by_to_the_reach():
     (the seat believed vacant). CONTROL: `deposit_holder off` deposits none of either."""
     for arm in ("off", "on"):
         w, d = _gov_world()
-        w.fixtures = w.fixtures.sweep("deposit_holder", arm)
+        # `notice_arm off`: every person present is reached (R07.fi B98.18 ships the notice draw `on`, under which a non-party is reached by chance and the count below is a draw's, not the deposit's)
+        w.fixtures = w.fixtures.sweep("deposit_holder", arm).sweep("notice_arm", "off")
         out = _confer(w, d)
         d.witness(mint_token(w, WriteClass.INTERIOR), out)
         reached = [pid for pid, p in w.persons.items() if any(c.subject == SEAT and c.predicate == "tenure.opened" for c in p.ledger)]

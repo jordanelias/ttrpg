@@ -17,6 +17,10 @@ from ..state.carriers import Act
 from ._dispatch_realm import realm_seating_dispatch as build_realm
 from ._field_outcomes import SCALE
 
+import pytest
+
+pytestmark = pytest.mark.notice_off      # R07.fi B98.18: `notice_arm` ships `on`; this file reads what a bystander deposits
+
 CROWN, CHURCH = "fac_valorsmark", "fac_church_of_solmund"
 
 

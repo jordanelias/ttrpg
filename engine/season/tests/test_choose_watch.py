@@ -30,6 +30,10 @@ from ..loop.driver import SeasonDriver, resolvable_verbs
 from ..state.carriers import Candidate, Person
 from ..state.ids import draw_factory
 
+import pytest
+
+pytestmark = pytest.mark.notice_off      # R07.fi B98.18: `notice_arm` ships `on`; this file reads what a bystander deposits
+
 
 def _play(seed: int, seasons: int, watch=None, wrap=None, seed_holders=True):
     """`populated.run`'s composition over `build_realm(seed)`, the chooser built with `watch`; `wrap(real)` may
