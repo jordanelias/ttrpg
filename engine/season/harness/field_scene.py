@@ -392,7 +392,7 @@ _SQUAD_DEGREES = {"Won": "foe_out", "Lost": "seat_out", "Drawn": "stood"}
 
 def build_squad(seed: int = 0) -> World:
     """THE `squad` ROW'S BUILDER: the shipped realm at the seed with `SQUAD_ATTACKERS` stood at `HOME` and `SQUAD_DEFENDERS` at `TARGET`, each a weight-1 person (no army is raised,
-    so no side has an order of battle and none holds a cohort: `seam/wrappers/mass_battle.py::squad_field`), the seat's leader having heard of the foe's settlement. A SIDE'S SHEET
+    so no side has an order of battle and none holds a cohort: `seam/wrappers/mass_battle.py::squad_field`), the seat's leader having heard of the foe's settlement and declared war on the foe (B22.29: `march` forms only on a war enemy). A SIDE'S SHEET
     is what `squad_input` lays: places in claimant order and the empty set of standing orders (no realm writer of a person's standing orders exists yet). Draws nothing of its own."""
     from . import scenarios
     w = build_realm(seed)
@@ -403,6 +403,10 @@ def build_squad(seed: int = 0) -> World:
     assert held == (SQUAD_ATTACKERS, tuple(sorted(SQUAD_DEFENDERS))), f"the squad world holds {held!r}"
     for pid in SQUAD_LEADERS:
         scenarios.hear(w, pid, TARGET)
+    # B22.29: `march` forms only against a faction its marcher knows he is at war with, so the first leader declares on the foe through the real fold, from the seat that musters (as `build` does).
+    seat = next(t.object for t in w.persons[SQUAD_LEADERS[0]].tenures if t.kind == "hold" and t.live and t.object in w.offices
+                and MUSTER_ACT in t.granted_acts and seat_faction(w, t.object) == PLAYED)
+    scenarios.step(w, SeasonDriver(w), Act("a_squad_war", SQUAD_LEADERS[0], "declare", payload={"subject": FOE}, via=seat))
     return w
 
 
