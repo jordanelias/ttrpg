@@ -7543,7 +7543,7 @@ def asked_questions(w: World, p: Person) -> tuple:
     return out, superseded | {q.about for q in out}
 
 
-def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Question]:
+def questions_for(w: World, p: Person, since: Optional[tuple] = None, flows: Optional[Flows] = None) -> list[Question]:
     """§F1's `q` producer -- TWO sources, resolver-side, at the DELIBERATE barrier, plus the
     STANDING OCCASIONS stamped onto the first question as classed referents (`_stamped`, below the
     sort): the vacant seats the person may fill (`vacancies`, IN-53), the seats he has been told of
@@ -7599,7 +7599,10 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
     ⚠ THE DEFAULT IS THE SINGLE-PASS READING. `since=None` means `(w.tick - 1, 0)`; every claim carries
     `when <= tick - 1` at DELIBERATE, because WITNESS stamps `when = t` and the tick advances after it
     -- so `(c.when, c.lap) >= (tick - 1, 0)` selects exactly the claims `c.when == w.tick - 1` selects.
-    The one-lap arm of `H-124`'s sweep is the executed control for that claim."""
+    The one-lap arm of `H-124`'s sweep is the executed control for that claim.
+
+    `flows` (v12 B11F2.07, CR-100) is the world reading (`flows_in(w)`) the driver passes once per barrier while `Fixtures stamp_flow_within` is on; with it, the `flow_stake` term
+    also carries `flow_stakes_within(w, p, flows)`. `None`, the default and the shipped call, leaves every question byte-identical."""
     TRACE.query("questions_for", "resolver")
     out: list[Question] = []
 
@@ -7876,7 +7879,11 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
              ("war_target", war_targets(w, p, heard_props)), ("inherited", inherited_terms(w, p)), ("standing", tuple(standing)),
              ("stage", stage_referents(w, p, ambs)),
              ("conclusion", conclusions_held(w, p)),
-             ("flow_stake", flow_stakes(w, p) if w.fixtures.get("stamp_flow_stakes") else ()),
+             # v12 B11F2.07 (CR-100; `H-1593`, [ASSUMPTION; medium; Jordan to correct; revert: ship `Fixtures stamp_flow_within` off, which it ships]): AND, AFTER IT, WHAT IS AT STAKE
+             # IN THE FLOWS HE LIVES WITHIN WHETHER OR NOT HE HOLDS ANY MOVE OF THEM (`flow_stakes_within`), under the same name and the same closed classes. `flows` is the driver's
+             # world reading, passed only while `Fixtures stamp_flow_within` is on (`loop/driver.py::_questions_at_barrier`); `None` computes nothing, and the output is byte-identical.
+             ("flow_stake", (flow_stakes(w, p) if w.fixtures.get("stamp_flow_stakes") else ())
+                            + (flow_stakes_within(w, p, flows) if flows is not None else ())),
              # B21b.12 (CP-T09-02 (b), (c); [ASSUMPTION; medium; Jordan to correct]), APPENDED LAST, one term per sub-edit. (d), THE RALLY, IS NO TERM: the `war.declared` claim's subject is the WAR Proposition, so `propositions_heard` already stamps it as `Proposition` for every hearer and `commit` forms on it for a defender as for a declarer (`test_cp_t09_declare.py`).
              # (b) THE CREEDS A WOUND HE JUDGES TURNS A SEATED MUSTER-HOLDER AGAINST (`grievance_creeds`), as `Proposition` -- `declare` forms on them. REVERT: drop the term.
              ("grievance_creed", grievance_creeds(w, p, tuple(wound_doers))),
@@ -9482,13 +9489,18 @@ def presented(w: World, flows: Flows) -> tuple:
     return slots, grouped
 
 
+def _person_within(rd: _StrifeReading, rung: str, pid: str) -> bool:
+    """B11F2.07 (CR-100): `within`'s person limb, ONE OWNER -- `pid`'s own rung has `rung` in its ancestry. `flow_stakes_within` asks it of the one person."""
+    return rung in rd.ancestry(pid)
+
+
 def within(w: World, rung: str) -> tuple:
     """`(persons, offices, factions)` WITHIN a flow at `rung` (`strife-00` §5, R9, R12): a person whose own rung
     has `rung` in its ancestry, an office whose `Office.rung` does, a faction one of whose members holds a rung
     that does. STRUCTURAL, and awareness is not read: a person whose ledger holds none of the flow's moves is
     within it all the same. The foreign root has no parent in the realm, so the foreign nations are never within."""
     rd = _StrifeReading(w)
-    persons = tuple(sorted(p for p in w.persons if rung in rd.ancestry(p)))
+    persons = tuple(sorted(p for p in w.persons if _person_within(rd, rung, p)))
     offices = tuple(sorted(o for o, off in w.offices.items()
                            if off.rung is not None and rung in rd.ancestry(off.rung)))
     facs = {faction_holding(w, t.subject) for t in w.tenures
@@ -9758,12 +9770,35 @@ def flow_stakes(w: World, p: Person, classes: frozenset = FLOW_STAKE_CLASSES) ->
     (`places_named` exists to avoid exactly that, but the plan's EXIT requires his own settlement stamped).
     H-274 records the refused count on against off."""
     rd = _StrifeReading(w)
+    return _stakes_of(w, p, flows_known(w, p), lambda s: concluded_known(w, p, s, rd), classes)
+
+
+def _stakes_of(w: World, p: Person, strands, is_concluded: Callable, classes: frozenset) -> tuple:
+    """B11F2.07 (CR-100): THE LOOP BODY `flow_stakes` AND `flow_stakes_within` SHARE, one owner -- for each strand of `strands` that `is_concluded` does not read concluded,
+    in the order given, its referents and parties sorted by id, never `p` himself, never twice, each through `_of_stamped_class(w, ..., classes)`."""
     out: list = []
-    for s in flows_known(w, p):
-        if concluded_known(w, p, s, rd):
+    for s in strands:
+        if is_concluded(s):
             continue
         out.extend(x for x in sorted(s.referents | s.parties) if x != p.id)
     return _of_stamped_class(w, tuple(dict.fromkeys(out)), classes)
+
+
+def flow_stakes_within(w: World, p: Person, flows: Flows, classes: frozenset = FLOW_STAKE_CLASSES) -> tuple:
+    """WHAT IS AT STAKE IN THE FLOWS `p` LIVES WITHIN, WHETHER OR NOT HE HOLDS ANY MOVE OF THEM (v12 B11F2.07, CR-100, `strife-00` §5 R9: *awareness is not required to be within
+    a flow* [ASSUMPTION; medium; Jordan to correct; revert: ship `Fixtures stamp_flow_within` off, which it ships]), as ids `questions_for` stamps beside `flow_stakes`'s. For each
+    strand of `flows` (the WORLD reading, `flows_in(w)`, read at the kind-level terminal, so a strand the harness's `terminal_for` reads concluded may still be stamped: CR-97 (g) measures the
+    strands the two disagree on) that is PRESENTED (`presented`: the slots `flow_capacity` bounds, so a strand grouped under the flow above stamps nothing, and L2's damping
+    reaches L5 by construction) at a rung `p` is within (`_person_within`, `within`'s person limb), or is a realm-rung strand of the open era, and is not `concluded`: its
+    referents and parties, through `_stakes_of`, as `flow_stakes` reads a strand of his own. Reads the log through `flows` and no ledger, so a person who has heard of nothing
+    is stamped what a witness is (the within half of L5). Resolver-side and read-only; applies to every person alike (ID-17): the inputs are containment, the log and the closed class set."""
+    rd = _StrifeReading(w)
+    slots, _grouped = presented(w, flows)
+    shown = frozenset(i for ids in slots.values() for i in ids)
+    era = frozenset(open_era(flows).strands)
+    held = [s for s in flows.strands
+            if s.rung is not None and _person_within(rd, s.rung, p.id) and (s.id in shown or (s.rung in rd.realm and s.id in era))]
+    return _stakes_of(w, p, held, lambda s: concluded(w, s), classes)
 
 
 

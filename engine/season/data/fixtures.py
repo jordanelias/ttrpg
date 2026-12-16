@@ -1230,6 +1230,12 @@ DEFAULT_FIXTURES = Fixtures(
     # `build_realm(0)` and one-season default runs (seeds 0-2) EQUAL and moves some seeds from two to three seasons on; made on the
     # strife guard and HR-9 controls (2) and (4) holding, on against off (H-274's cite), IN-52's precedent.
     stamp_flow_stakes=True,            # `H-274`, swept False (the control, the revert) / True (SHIPPED, CR-78)
+    # `H-1593` (v12 B11F2.07, CR-100, `strife-00` §5 R9: awareness is not required to be within a flow). WHETHER A FLOW A PERSON LIVES WITHIN IS AMONG HIS OCCASIONS
+    # WHETHER OR NOT HE HOLDS ANY MOVE OF IT: `True` has the driver read the world's strands once per lap (`flows_in`) and `questions_for` append
+    # `queries/world_q.py::flow_stakes_within` to the `flow_stake` term; `False` is the CONTROL and the REVERT, the stamp as it stood. A switch, not a number.
+    # SHIPPED OFF [ASSUMPTION; medium; Jordan to correct; revert: ship off, which it does]: whether it ships on, and at what reach, is CR-103's decision rule over
+    # the arms, which cannot run until the supply batches close; on, it moves every season in which a strand is open. L5 (`H-1590`) is its loop.
+    stamp_flow_within=False,           # `H-1593`, swept False (the control, the revert, SHIPPED) / True / True with `stamp_flow_stakes` False (the within-stamp alone)
     # `H-196` (v9 IN-18 `G3`, slant). WHAT A TELLER PASSES ON ABOUT A SUBJECT: `newest` is the
     # pre-G3 pick; `valence` passes on the deed the teller judges most strongly by their own
     # pursuits, however old (`queries/person_q.py::said_of`; `rosters.yaml: said_slants`). `newest`

@@ -272,7 +272,9 @@ class SeasonDriver:
         `Question[]`). `since` is SINCE THIS PERSON LAST DELIBERATED (`U2`), exactly the argument
         DELIBERATE passed when it made this call itself."""
         w = self.w
-        return {p.id: questions_for(w, p, self._deliberated_at.get(p.id))
+        # v12 B11F2.07 (CR-100; `H-1593`): THE WORLD READING, once per lap, only while the within-stamp is on -- the unaware's field. `None` otherwise, and `questions_for` is unchanged.
+        flows = world_q.flows_in(w) if w.fixtures.get("stamp_flow_within") else None
+        return {p.id: questions_for(w, p, self._deliberated_at.get(p.id), flows)
                 for p in w.persons.values()}
 
     # -- one season --------------------------------------------------------
