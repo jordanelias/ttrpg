@@ -463,7 +463,7 @@ def estimates(w) -> dict:
 # ---------------------------------------------------------------------------------------------
 
 def drive(seed: int, seasons: int, arm: str, cap=None, on_season=None, world=None,
-          draw_seed=None, wrap_chooser=None) -> tuple:
+          draw_seed=None, wrap_chooser=None, watch=None) -> tuple:
     """Build the realm, run `seasons` seasons under `arm`; return `(world, driver, bounds)`.
 
     `on_season(world, season summary, events logged this season)`, when given, is called after each
@@ -474,6 +474,9 @@ def drive(seed: int, seasons: int, arm: str, cap=None, on_season=None, world=Non
     call runs instead of building one (`seed` and `cap` are then unused); `draw_seed`, when given,
     replaces `w.world_seed` as the seed of the CHOOSER'S `draw_factory` and of nothing else -- the
     act-id mint below and every draw inside the driver keep `w.world_seed`.
+
+    `watch` (T0.02), `None` by default (the chooser as it was), is `make_chooser`'s observer hook (B09.13): it is handed what
+    the chooser saw and changes nothing it packs.
 
     `wrap_chooser` is the removal test's seam (`removal_arm`), `None` by default, which is the shipped
     reading unchanged: `wrap_chooser(chooser) -> chooser` is applied once to the chooser before the
@@ -487,7 +490,7 @@ def drive(seed: int, seasons: int, arm: str, cap=None, on_season=None, world=Non
         w.fixtures.get(name)                                     # refuses an unregistered name before the sweep
         w.fixtures = w.fixtures.sweep(name, value)
     d = SeasonDriver(w)
-    ch = P.chooser(w, verbs=resolvable_verbs(), draw_seed=draw_seed)
+    ch = P.chooser(w, verbs=resolvable_verbs(), draw_seed=draw_seed, watch=watch)
     if wrap_chooser is not None:
         ch.driver = d
         ch = wrap_chooser(ch)

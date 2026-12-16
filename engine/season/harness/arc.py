@@ -471,6 +471,46 @@ def read_arcs(w, d, on_thrust=None, *, n=None, refused=None, log=None, unrestric
                       {p: tuple(sorted(a)) for p, a in deaths.items()}, persons)
 
 
+# ---------------------------------------------------------------------------------------------
+# THE L AND D TABLES (T0.02; `fable_rewrite.md` §C): legibility, and the depth from pressure to memory. ONE reading, so
+# nine closers re-run the same one and quote a delta against the base reading. Its rows are FROZEN at the merge of the
+# PR that built it: a later row that would change what one counts adds a row and alters no old one.
+# ---------------------------------------------------------------------------------------------
+
+#: The Event kinds a "closing" is counted in (L4), and the kinds of memory written (D, "memory written"). Names of
+#: Event kinds the log carries, read as data by this one reading; they grade nothing.
+L4_KINDS = (("deaths", ("person.died",)), ("verdicts", ("matter.determined",)),
+            ("fields fought", ("field.won", "field.lost", "field.drawn")))
+MEMORY_KINDS = ("scar.taken", "pursuit.moved", "stance.moved", "conviction.moved")
+
+#: The class of a record a chain's acts name, mapped to the four subject kinds L6 counts. A class in none is not counted.
+SUBJECT_KINDS = {"Person": "person", "Office": "office", "Rung": "place", "Site": "place",
+                 "Record": "idea", "Proposition": "idea", "Claim": "idea"}
+
+#: `chain_min_depth`: the cross-person depth from which an act ends a "chain" in L2, L3, L5, L6.
+CHAIN_MIN_DEPTH = 3
+
+
+def largest_term_watch(picks: list):
+    """The chooser's `watch` hook (B09.13) for the D table's "memory read" row, appending to `picks` one entry per
+    deliberation that has a question: `(person id, name of the largest-magnitude term of the pick, ...)`. `terms` are
+    `choose.score_terms`' tuples, in `TERM_NAMES` order, and the pick is the sampler's top (`sampled[0]`), found
+    in `ranked`. A pick whose terms are all 0 names `none`. The scoring term is read here, beside `causes[]`, because
+    a remembered refusal or a wound a choice weighed is a score and never a cause (H060). Reads and records only."""
+    from ..decision.choose import TERM_NAMES
+
+    def watch(p, q, ranked, terms, sampled):
+        if q is None or not sampled:
+            return
+        try:
+            row = terms[next(i for i, c in enumerate(ranked) if c is sampled[0])]
+        except StopIteration:
+            return
+        top = max(range(len(row)), key=lambda i: abs(row[i]))
+        picks.append((p.id, TERM_NAMES[top] if row[top] else "none"))
+    return watch
+
+
 def own_continuations(d, read: ArcReading, log) -> int:
     """THE FOURTH LINK (B36.16): persons with an arc act that another act of the same person cites as a cause (an Event
     of the later act lists an Event the arc act emitted; a cause is always earlier in the log), so the arc is one he goes on
@@ -488,8 +528,108 @@ def own_continuations(d, read: ArcReading, log) -> int:
     return len(out)
 
 
+def _deepest_path(rows: dict, end: str) -> list:
+    """The act ids of the longest cross-person path ending at `end`, first act first: at each step the antecedent of
+    greatest depth (ties to the smallest id)."""
+    path = [end]
+    while rows[path[-1]]["cross"]:
+        ants = [b for b in rows[path[-1]]["cross"] if b in rows]
+        if not ants:
+            break
+        path.append(max(ants, key=lambda b: (rows[b]["depth"], b)))
+    return path[::-1]
+
+
+def ld_tables(w, d, bounds: list, picks=()) -> dict:
+    """THE L AND D TABLES over one played world `w` and its driver `d` (`bounds` as `storybar.drive` returns them;
+    `picks` as `largest_term_watch` filled). Reads only. Returns every figure as a count with its denominator, so a
+    closer quotes a delta and a spread: `{"acts": n, "L1": ..., ..., "D": {...}, "arc": {...}}`.
+
+      L1  acts with a person or world antecedent (class not `none`), and of those the acts whose class is `world`;
+      L2  chain ends at cross-person depth `CHAIN_MIN_DEPTH` or more (acts no other act answers), and the greatest depth;
+      L3  of those ends, the share on the single commonest verb sequence (along the deepest path) and that sequence;
+      L4  closings: the Events of `L4_KINDS`, and the strands `world_q.concluded` reads concluded (`strife.terminal_for`);
+      L5  persons who appear on three or more of those chains (a chain is the deepest path to one end);
+      L6  chains whose acts name records of three or more subject kinds (`SUBJECT_KINDS`), of the chains;
+      D   pressure to choice (= L1); choice to a consequence another answers (acts at depth `CHAIN_MIN_DEPTH` or more);
+          consequence to memory written (the Events of `MEMORY_KINDS`); memory read by a later choice (the largest
+          scoring term of the pick, per `picks`, by name); a person continues his own line (acts classed `own`, and
+          the distinct persons who do);
+      arc `read_arcs` with `on_thrust=ambition_thrusts(w)`: persons with an arc, the control with no predicate (must be
+          0), and the on-thrust acts behind a death. ⚠ The default `on_thrust=None` reads false for every person, so
+          a reading that omits the predicate reads the base as 0 for everyone."""
+    from . import storybar as SB
+    from .chronicle import chain_ends
+    from . import strife
+    rows = SB.read(w.log, d.act_of, bounds)["acts"]
+    verb_of = {a.id: a.verb for a in d.act_of.values()}
+    actor_of = {a.id: a.actor for a in d.act_of.values()}
+    subject_of_act = {a.id: (a.payload.get("subject") if isinstance(a.payload, dict) else None) for a in d.act_of.values()}
+    n = len(rows)
+    cls = Counter(r["cls"] for r in rows.values())
+    ends = chain_ends(rows, CHAIN_MIN_DEPTH)
+    paths = [_deepest_path(rows, e) for e in ends]
+    seqs = Counter(tuple(verb_of[a] for a in p) for p in paths)
+    top_seq, top_n = seqs.most_common(1)[0] if seqs else ((), 0)
+    on_chains = Counter(pid for p in paths for pid in {actor_of[a] for a in p})
+    three_kinds = sum(1 for p in paths
+                      if len({SUBJECT_KINDS[k] for a in p for k in [w.class_of(subject_of_act[a])]
+                              if k in SUBJECT_KINDS}) >= 3)
+    kinds = Counter(e.kind for e in w.log)
+    fl = strife.world_q.flows_in(w, strife.terminal_for(w))
+    memory = Counter(name for _pid, name in picks)
+    on = ambition_thrusts(w)
+    read = read_arcs(w, d, on)
+    return {
+        "acts": n,
+        "L1": {"person_or_world": n - cls.get("none", 0), "world": cls.get("world", 0)},
+        "L2": {"ends": len(ends), "max_depth": max((rows[e]["depth"] for e in ends), default=0)},
+        "L3": {"top": top_n, "of": len(paths), "sequence": top_seq},
+        "L4": {**{name: sum(kinds[k] for k in ks) for name, ks in L4_KINDS},
+               "strands concluded": sum(1 for s in fl.strands if strife.world_q.concluded(w, s))},
+        "L5": {"persons_on_3_or_more": sum(1 for c in on_chains.values() if c >= 3)},
+        "L6": {"three_kinds": three_kinds, "of": len(paths)},
+        "D": {"pressure_to_choice": n - cls.get("none", 0),
+              "consequence_another_answers": sum(1 for r in rows.values() if r["depth"] >= CHAIN_MIN_DEPTH),
+              "memory_written": {k: kinds[k] for k in MEMORY_KINDS},
+              "memory_read": {"deliberations": len(picks), "largest_term": dict(sorted(memory.items()))},
+              "own_line": {"acts": cls.get("own", 0),
+                           "persons": len({r["actor"] for r in rows.values() if r["cls"] == "own"})}},
+        "arc": {"persons": len(read.persons), "on_thrust": read.count(),
+                "control_no_predicate": read_arcs(w, d).count(),
+                "on_thrust_acts_behind_a_death": sum(len(v) for v in read.deaths.values())},
+    }
+
+
+def ld_lines(res: dict, seed: int, seasons: int) -> list:
+    """`ld_tables`' figures as printed rows, one reading per line (`n / of` pairs spelled out)."""
+    n = res["acts"] or 1
+    pct = lambda a, b=None: f"{a} ({100 * a / (b or n):.1f}%)"
+    d = res["D"]
+    mem = d["memory_read"]
+    return [
+        f"L and D tables seed={seed} seasons={seasons} acts={res['acts']}",
+        f"  L1 acts with a person or world antecedent  {pct(res['L1']['person_or_world'])}; of which world {pct(res['L1']['world'])}",
+        f"  L2 chain ends at cross-person depth >= {CHAIN_MIN_DEPTH}  {res['L2']['ends']} (max depth {res['L2']['max_depth']})",
+        f"  L3 share on the commonest verb sequence  {res['L3']['top']} of {res['L3']['of']}  {'-'.join(res['L3']['sequence']) or 'none'}",
+        "  L4 closings  " + ", ".join(f"{k} {v}" for k, v in res["L4"].items()),
+        f"  L5 persons on three or more chains  {res['L5']['persons_on_3_or_more']}",
+        f"  L6 chains touching three subject kinds  {res['L6']['three_kinds']} of {res['L6']['of']}",
+        f"  D pressure to choice (= L1)  {pct(d['pressure_to_choice'])}",
+        f"  D choice to a consequence another answers (depth >= {CHAIN_MIN_DEPTH})  {pct(d['consequence_another_answers'])}",
+        "  D consequence to memory written  " + ", ".join(f"{k} {v}" for k, v in d["memory_written"].items()),
+        f"  D memory read: largest term of the pick, over {mem['deliberations']} deliberations  "
+        + (", ".join(f"{k} {v}" for k, v in mem["largest_term"].items()) or "none"),
+        f"  D a person continues his own line  {pct(d['own_line']['acts'])} ({d['own_line']['persons']} persons)",
+        f"  arc: persons with an arc on an ambition's thrust {res['arc']['on_thrust']} of {res['arc']['persons']} actors "
+        f"(control, no predicate: {res['arc']['control_no_predicate']}); on-thrust acts behind a death "
+        f"{res['arc']['on_thrust_acts_behind_a_death']}",
+    ]
+
+
 def main(argv=None) -> int:
-    """`python -m engine.season.harness.arc --seed S --seasons N`: persons with an arc, by four readings."""
+    """`python -m engine.season.harness.arc --seed S --seasons N [--tables]`: persons with an arc, by four readings;
+    with `--tables`, the L and D tables (`ld_tables`) after them."""
     import argparse
     from . import storybar as SB            # lazy, as `read_arcs` already imports it: storybar builds the realm
     ap = argparse.ArgumentParser(description=main.__doc__)
@@ -497,8 +637,11 @@ def main(argv=None) -> int:
     ap.add_argument("--seasons", type=int, required=True)
     ap.add_argument("--arm", choices=SB.ARMS, default="off")
     ap.add_argument("--cap", type=int, default=None)
+    ap.add_argument("--tables", action="store_true", help="also print the L and D tables (T0.02)")
     args = ap.parse_args(argv)
-    w, d, bounds = SB.drive(args.seed, args.seasons, args.arm, args.cap)
+    picks: list = []
+    w, d, bounds = SB.drive(args.seed, args.seasons, args.arm, args.cap,
+                            watch=largest_term_watch(picks) if args.tables else None)
     on = ambition_thrusts(w)
     read = read_arcs(w, d, on)
     print(f"arc seed={args.seed} seasons={args.seasons} arm={args.arm} cap={args.cap}")
@@ -510,6 +653,8 @@ def main(argv=None) -> int:
     print(f"  on-thrust acts behind a death {sum(len(v) for v in read.deaths.values())}")
     print(f"  persons whose later act cites their own arc act (the fourth link) {own_continuations(d, read, w.log)}")
     print(f"  actors no longer in the world (their acts read off-thrust) {sum(1 for p in read.persons if p not in w.persons)}")
+    if args.tables:
+        print("\n".join(ld_lines(ld_tables(w, d, bounds, picks), args.seed, args.seasons)))
     return 0
 
 
