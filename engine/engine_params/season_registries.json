@@ -2537,7 +2537,7 @@
         "tenure_kinds": {
           "source": "#353 \u00a715 `:537-544` \u2014 the seven Tenure kinds and their cardinalities; `reside` is plan position `19c`'s",
           "open": true,
-          "note": "\u26a0 `reside` (Person -> Rung, ONE live per person) IS THE EIGHTH, AND IT IS WHERE A PERSON LIVES AS DISTINCT FROM WHERE THEY ARE. `contain` is where they are (`04_CODE_ARCHITECTURE.md` \u00a7B: *\"its contain edge is where they are\"*) and `move` re-homes it; `reside` is opened only by `migrate` (and minted beside the first `contain` by every world builder), so a `move` leaves it behind. It is what `world_q.population` counts and `world_q.capacity` throttles (`RULINGS.yaml` RR-2). Like `contain`, it is NOT in `release`'s domain: its end is a relocation (`migrate` closes the old edge as it opens the new), and a released residence would leave a person living nowhere. \u26a0 `detain` (prisoner -> a seat) AND `ban` (person -> the excluding seat) ARE THE NINTH AND TENTH (#453 \u00a710.4 step 3, K-53; ratified as intent, ED-IN-0288). Each is a disposal a determination opens under an arrangement whose `disposes:` names it (`loop/effects_information.py::_eff_determine`). Neither is in `release`'s domain (`data/rosters.py::RESTRAINT_KINDS`): a prisoner who could release his own custody, or an outlaw his own ban, would walk out of the sentence, which is why they are kinds and not an `oblige` (#453 \u00a78.3). Their readers: `move`/`migrate` decline a person holding a live `detain`, a mustered army excludes him (`loop/sides.py`), `oblige` refuses a `ban` holder service and `confer` declines to seat one. `revoke` opens a `ban` too, on the man whose `appointed` seat it strips (`state/gate.py::REVOCATION_DISPOSAL`), so `ban`'s derived openers are `determine` and `revoke`; a revocation's ban has no term. `arrest` opens a `detain` too (on the seat that ISSUED the warrant), so `detain`'s derived openers are `arrest` and `determine`; and `pardon` is the CLOSER of both (`domain: [detain, ban]`, the loader's closer clause), through the seat that is the edge's object, under the gate's `determination` basis.",
+          "note": "\u26a0 `reside` (Person -> Rung, ONE live per person) IS THE EIGHTH, AND IT IS WHERE A PERSON LIVES AS DISTINCT FROM WHERE THEY ARE. `contain` is where they are (`04_CODE_ARCHITECTURE.md` \u00a7B: *\"its contain edge is where they are\"*) and `move` re-homes it; `reside` is opened only by `migrate` (and minted beside the first `contain` by every world builder), so a `move` leaves it behind. It is what `world_q.population` counts and `world_q.capacity` throttles (`RULINGS.yaml` RR-2). Like `contain`, it is NOT in `release`'s domain: its end is a relocation (`migrate` closes the old edge as it opens the new), and a released residence would leave a person living nowhere. \u26a0 `detain` (prisoner -> a seat) AND `ban` (person -> the excluding seat) ARE THE NINTH AND TENTH (#453 \u00a710.4 step 3, K-53; ratified as intent, ED-IN-0288). Each is a disposal a determination opens under an arrangement whose `disposes:` names it (`loop/effects_information.py::_eff_determine`). Neither is in `release`'s domain (`data/rosters.py::RESTRAINT_KINDS`): a prisoner who could release his own custody, or an outlaw his own ban, would walk out of the sentence, which is why they are kinds and not an `oblige` (#453 \u00a78.3). Their readers: `move`/`migrate` decline a person holding a live `detain`, a mustered army excludes him (`loop/sides.py`), `oblige` refuses a `ban` holder service and `confer` declines to seat one. `revoke` opens a `ban` too, on the man whose `appointed` seat it strips (`state/gate.py::REVOCATION_DISPOSAL`), so `ban`'s derived openers are `determine` and `revoke`; a revocation's ban has no term. `arrest` opens a `detain` too (on the seat that ISSUED the warrant), so `detain`'s derived openers are `arrest` and `determine`; and `pardon` is the CLOSER of both (`domain: [detain, ban]`, the loader's closer clause), through the seat that is the edge's object, under the gate's `determination` basis. \u26a0 `kin` (Person -> Person, directed) IS THE ELEVENTH: a family tie, its content one of `kin_roles` (the role the OBJECT is to the subject, held as the edge's `payload`). Unlike `detain`/`ban` it IS in `release`'s domain: divorce or disowning is the owner's own `release` of his own directed edge, one-sided (`loop/effects_governance.py::_eff_release` closes only edges whose subject is the actor, so the other's edge stays live). Opened only by `boot/realm.py` from a cast row's `kin:` (`data/cast.py::kin_of`).",
           "values": [
             "hold",
             "contain",
@@ -2548,7 +2548,8 @@
             "knot",
             "reside",
             "detain",
-            "ban"
+            "ban",
+            "kin"
           ]
         },
         "hold_object_kinds": {
@@ -5119,6 +5120,34 @@
             "deontological_instrumental"
           ]
         },
+        "kin_roles": {
+          "source": "B37p.01 (CP-T10-06, AM-F-01): the four family ties of a `kin` Tenure, as plain words.",
+          "note": "THE ROLES A `kin` TENURE'S CONTENT MAY BE (`Tenure.payload`: what the OBJECT is to the subject), and what a cast row's `kin:` entry's `as:` may name (`data/cast.py::kin_of`, which refuses any other). A family tie: spouse, parent, child or sibling. Distinct from `relation_grounds: kin`, which is a bond CLAIM a person holds about another; this is the edge itself.",
+          "values": [
+            "spouse",
+            "parent",
+            "child",
+            "sibling"
+          ]
+        },
+        "estate_object_kinds": {
+          "source": "B37p.03 (CP-T10-07, AM-F-02): what a dead man held that his heir may claim -- a Record or a Rung (a landholding). Offices stay on IN-61's `successions` route; Propositions are excluded.",
+          "note": "THE CLASSES (`World.class_of`) OF THE OBJECTS OF A DEAD MAN'S LIVE `hold`s THAT `state/world.py::remove_person` RECORDS IN `World.estates`, before his own edges leave. An empty list writes no estate and forms no estate claim (the control). [ASSUMPTION; medium; Jordan to correct.]",
+          "values": [
+            "Record",
+            "Rung"
+          ]
+        },
+        "estate_heir_order": {
+          "source": "B37p.03 (CP-T10-07): the heir's precedence, spouse, then child, then sibling, then parent.",
+          "note": "ORDERED. WHO INHERITS, read by `queries/world_q.py::heir_of` off the HEIR'S OWN `kin` edge naming the dead man, so each member is that edge's `payload` -- WHAT THE DEAD MAN IS TO THE HEIR (`kin_roles`' sense): `spouse` (his widow), `parent` (his child: her edge names him her parent), `sibling`, `child` (his parent). The source's order spouse-child-sibling-parent, spelt from the heir's side. Each member is a `kin_roles` member. [ASSUMPTION; medium; Jordan to correct -- basis: the heir's edge is the one read (a released edge forfeits his claim, AM-F-01), and it names the dead man's role, not his own.]",
+          "values": [
+            "spouse",
+            "parent",
+            "sibling",
+            "child"
+          ]
+        },
         "relation_grounds": {
           "source": "B10.62 (`IS-B2-CHAR-03`): the six edge types of the archived relational-graph design, as plain words (CHAR addendum B).",
           "note": "THE GROUNDS A CAST ROW'S `relations:` ENTRY MAY NAME, read by `data/cast.py::relations_of`, which refuses any other. A ground is what another person is to the holder, and it is the predicate suffix of the `bond:<ground>` claim `boot/realm.py::seed_relations` deposits in the holder's own ledger (`queries/person_q.py::BOND_STEM`); no ELIGIBILITY reads a ground (kin is none); `queries/person_q.py::_bond`'s kin arm reads `bond:kin` as a weight on a judge's grievance (B42.12, `kin_bond`, H-942, at control). [ASSUMPTION: the six names and their closed set -- basis: the design's six edge types; Jordan to correct.]",
@@ -6296,6 +6325,11 @@
             "answered_by": [
               "transfer",
               "open_case"
+            ]
+          },
+          "errand": {
+            "answered_by": [
+              "dispatch"
             ]
           }
         }
@@ -8640,6 +8674,9 @@
             ],
             "conferee": [
               "confer.bad_conferee"
+            ],
+            "banned": [
+              "confer.banned"
             ],
             "purview": [
               "confer.unauthorized"
@@ -11038,7 +11075,8 @@
             "oblige",
             "succeed",
             "tie",
-            "knot"
+            "knot",
+            "kin"
           ],
           "writes": [
             "Tenure.until"
@@ -11851,20 +11889,23 @@
           "writes": {
             "Overwhelming": [
               "Tenure.until",
-              "Tenure.since"
+              "Tenure.since",
+              "Person.stance"
             ],
             "Success": [
               "Tenure.until",
-              "Tenure.since"
+              "Tenure.since",
+              "Person.stance"
             ],
             "Partial": [
               "Tenure.until",
               "Tenure.since",
-              "Tenure.term"
+              "Tenure.term",
+              "Person.stance"
             ],
             "Failure": []
           },
-          "writes_note": "DEGREE-KEYED since B21.14 (edit 7): Overwhelming and Success take every claimable seat and lay the title down; Partial does the same with each seat opened termed (`_provisional_term`, `loop/effects_governance.py::_eff_succeed`; the title laid down, as at Success, so the claim basis is licensed by the closure in the same write -- the variant that kept the title needed a `state/gate.py` clause `04` \u00a7C.2 does not list and is not built); at the control, `provisional_term` None, a Partial takes the seat as a Success does. Failure writes nothing: the seat stays vacant, the title held, and the claim may form again. v10 IN-61: ONE ACT, ONE WRITE (`loop/effects_governance.py::_eff_succeed`): it opens the claimant's `hold` on EVERY vacant seat whose `successions` title is the one he claims by (`state/gate.py::claimable_seats`) -- `Tenure.since`, the write gate's claim basis -- and closes his `hold` on that title -- `Tenure.until`, `T-m`. The claim basis is licensed by that closure in the same write, so the two cannot be split. The opened `hold` is a literal `Tenure(..., \"hold\")`, so `data/verbs.py::_derive_openers_from_effects` lists `succeed` among `hold`'s openers and `world_q.endings_reached` credits a seat taken by claim. It writes no `succeed` Tenure: that kind (`rosters.yaml: tenure_kinds`) keeps no opener.",
+          "writes_note": "B32.33 (v14 D-26): `Person.stance` -- a landed claim writes one grudge row `(winner, -1.0, field_grudge_weight)` on every OTHER living holder of a `successions` title of a seat it opens (`_eff_succeed`), the lost field's grudge; the `(Person, stance)` pair is a `write_matrix.yaml` row (`[RES, ENC]`). DEGREE-KEYED since B21.14 (edit 7): Overwhelming and Success take every claimable seat and lay the title down; Partial does the same with each seat opened termed (`_provisional_term`, `loop/effects_governance.py::_eff_succeed`; the title laid down, as at Success, so the claim basis is licensed by the closure in the same write -- the variant that kept the title needed a `state/gate.py` clause `04` \u00a7C.2 does not list and is not built); at the control, `provisional_term` None, a Partial takes the seat as a Success does. Failure writes nothing: the seat stays vacant, the title held, and the claim may form again. v10 IN-61: ONE ACT, ONE WRITE (`loop/effects_governance.py::_eff_succeed`): it opens the claimant's `hold` on EVERY vacant seat whose `successions` title is the one he claims by (`state/gate.py::claimable_seats`) -- `Tenure.since`, the write gate's claim basis -- and closes his `hold` on that title -- `Tenure.until`, `T-m`. The claim basis is licensed by that closure in the same write, so the two cannot be split. The opened `hold` is a literal `Tenure(..., \"hold\")`, so `data/verbs.py::_derive_openers_from_effects` lists `succeed` among `hold`'s openers and `world_q.endings_reached` credits a seat taken by claim. It writes no `succeed` Tenure: that kind (`rosters.yaml: tenure_kinds`) keeps no opener.",
           "emits": {
             "Overwhelming": [
               "succession.claimed",
@@ -13834,6 +13875,7 @@
           "resonant_style",
           "manner",
           "relations",
+          "kin",
           "unaware"
         ]
       },
@@ -14914,6 +14956,12 @@
             "einhir_restoration": 1,
             "altonian_civics": 3
           },
+          "kin": [
+            {
+              "to": "NPC-030",
+              "as": "spouse"
+            }
+          ],
           "manner": {
             "rigid_flexible": 0.1
           },
@@ -15403,6 +15451,12 @@
             "einhir_restoration": 1,
             "altonian_civics": 2
           },
+          "kin": [
+            {
+              "to": "NPC-011",
+              "as": "spouse"
+            }
+          ],
           "source": "faction_canon_v30 \u00a7Crown",
           "notes": "Royal Assassination Fuse \u2014 not a direct target but her safety drives Alexios's behavior."
         },

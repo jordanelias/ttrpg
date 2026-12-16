@@ -1601,11 +1601,13 @@ DEFAULT_FIXTURES = Fixtures(
     sworn_bond=0.0,                    # `H-459`, swept 0.0 (control, SHIPPED) / 0.5 / 1.0
     # `H-942` (B42.12; COMBAT-031, c_feud BS-7). HOW FAR KINSHIP BINDS A JUDGE TO THE VICTIM: for a judge whose own ledger holds a `bond:kin` claim of the deed's patient
     # (`rosters.yaml: relation_grounds`, seeded by `boot/realm.py::seed_relations`), `queries/person_q.py::_bond` adds this to the allegiance `a` before its clamp, beside
-    # `sworn_bond`'s oath, so a kinsman weighs a deed done to his kin as the kin's ally does. It reaches only the paired-deed term (`lean * bond`). `0.0` is the CONTROL and
-    # SHIPS: `_bond` is the stored half alone and every content hash is the one before B42.12. The flip is B98's.
-    # [ASSUMPTION; medium; Jordan to correct -- the sweep's points; basis: the same stance scale as `sworn_bond`, kin ranked beside an oath; revert: 0.0, the control.]
-    # [JUSTIFIED: engine/season/hole_register.yaml H-942 -- site: Fixtures kin_bond, graded `assumption`; the entry states no value, so it is injected at the control and swept 0.0 / 0.5 / 1.0]
-    kin_bond=0.0,                      # `H-942`, swept 0.0 (control, SHIPPED) / 0.5 / 1.0
+    # `sworn_bond`'s oath, so a kinsman weighs a deed done to his kin as the kin's ally does. It reaches only the paired-deed term (`lean * bond`). B37p.02 (CP-T10-09,
+    # AM-F-03) adds the second source of the same term: a live `kin` Tenure of the judge's naming the patient (B37p.01's edges). `0.0` is the CONTROL (`_bond` the stored
+    # half alone, every content hash the one before B42.12); 0.5 SHIPS (B37p.02: drafted and on), so kin with no stored stance read a condemnation half again as hard.
+    # [ASSUMPTION; medium; Jordan to correct -- the drafted value 0.5 and the sweep's points; basis: the same stance scale as `sworn_bond`, kin ranked beside an oath,
+    # H-942's own drafted live value; AM-F-03's "as harm to himself" (`a = 1`) is the sweep's 1.0 point; revert: 0.0, the control.]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-942 -- site: Fixtures kin_bond, graded `assumption`; the entry states no value, so it ships its drafted 0.5 and is swept 0.0 / 0.5 / 1.0]
+    kin_bond=0.5,                      # `H-942`, swept 0.0 (control) / 0.5 (SHIPPED, B37p.02) / 1.0
     # `H-694` (B27.04; SC_C edits 3-4, `16_PESSIMIST_SC_C_a_verdict_names_its_party`). HOW FAR A SENTENCE LOWERS A HEARER'S REGARD FOR THE CONVICTED: for each
     # sentence (`rosters.yaml: counterparty_kinds`, a `matter.determined` or `arrest.made` claim) a person holds of `x`, `queries/person_q.py::regard` adds
     # `0 - sentence_gain x relation(p, judge)`, `relation = 1 + regard_gain x clamp(stance_toward(p, judge) / STANCE_MAX, -1, 1)` (the relation `teller_weight`
@@ -1620,6 +1622,11 @@ DEFAULT_FIXTURES = Fixtures(
     # [ASSUMPTION; medium; Jordan to correct; revert: 0.0, the control.]
     # [JUSTIFIED: engine/season/hole_register.yaml H-1444 -- site: Fixtures dues_valence, graded `assumption`; no document gives how heavy a lapsed due weighs, so it is swept 0 / 2 / 4]
     dues_valence=2.0,                  # `H-1444`, swept 0 (control) / 2 (SHIPPED, B98.71) / 4
+    # `H-1221` (B32.07). HOW MUCH OF A PREDECESSOR'S STANDING PASSES TO THE NEXT HOLDER OF A SEAT: `queries/person_q.py::legitimacy`, asked with a `seat`, adds `g^n` times each deed `p`
+    # holds of the n-th earlier holder (`prior_holders`, `p`'s own claims), stopping at a holder `p` believes took the seat by force (`took_by_force`). `0.0` is the CONTROL; B98.60 SHIPS 0.5.
+    # [ASSUMPTION; Jordan to correct -- the value, one half per holder (a third holder reads a quarter of the founder); basis: SYN_B's proposal, no source gives the discount; revert: 0.0, the control.]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-1221 -- site: Fixtures presumption_gain, graded `assumption`; injected, swept 0 (the control) / 0.5 / 0.75 / 1.0, shipped 0.5]
+    presumption_gain=0.5,              # `H-1221`, swept 0 (control) / 0.5 (SHIPPED, B98.60) / 0.75 / 1.0
     # `H-464` (B10.04; `U5a_CHAR_owed_amendments` §2). HOW MUCH A FULL REGARD WEIGHS IN THE STANCE TERM: `decision/choose.py::stance_term` reads the arm's
     # value times `stance_scale / STANCE_MAX`, before either gain, so regard counts as a share of the stance bound. `STANCE_MAX` (25) is the CONTROL and
     # SHIPS: the quotient is exactly 1.0 and the term is today's. Swept 0.2 / 0.4 / 0.8, so that a full loyalty sits 4, 8 and 16 temperatures from zero at
