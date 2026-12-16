@@ -4,7 +4,7 @@ Read through the code that carries it: `decision/options.py::expected_by` (every
 target's side about the actor), `seam/wrappers/combat.py::combat_input` (`opener_edge` is `Fixtures surprise_level` where the
 target did not expect the actor, else `None`), and the combat module (`fight.py::fight_round` hands the edge to the fight's
 first round only; `wrapper.engagement` adds it to the opener's net sigma on his first exchange, through `assemble_net_sigma`,
-with one `surprise` event). The shipped level is `None`, the control (H-1323); these tests plant `moderate`.
+with one `surprise` event). The shipped level is `moderate` (B98.51, H-1323) and `None` is the control; these tests plant each by name.
 """
 from __future__ import annotations
 
@@ -35,8 +35,7 @@ FIGHTS = 60
 
 def _world(level=LEVEL):
     w = P.tiny_world()
-    if level is not None:
-        w.fixtures = w.fixtures.sweep("surprise_level", level)
+    w.fixtures = w.fixtures.sweep("surprise_level", level)
     return w
 
 
@@ -49,7 +48,7 @@ def _surprises(trace) -> list:
 
 
 def test_a_hand_built_attack_on_an_unwarned_person_carries_surprise():
-    """At the shipped level (`None`) an attack on a man who holds no context against the attacker carries no edge and no fight
+    """At the control level (`None`) an attack on a man who holds no context against the attacker carries no edge and no fight
     of it a `surprise` event; at `moderate` the same attack carries the level, and every fight dealt on it carries at most one
     `surprise`, by the attacker, in the first round, followed by his own roll."""
     inp = combat.combat_input(_world(None), [ACT, TGT], "fight")

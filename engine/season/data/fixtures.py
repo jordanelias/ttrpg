@@ -2213,11 +2213,12 @@ DEFAULT_FIXTURES = Fixtures(
     guard_ob="routine",               # `H-1322`, swept plain / routine (SHIPPED) / demanding / hard
     # v12 B37.15 (`UPR` §6 edit 3; D-41 B, after A-16). THE OPENER'S EDGE IN AN ATTACK HIS TARGET DID NOT EXPECT: a named level of `sigma_leverage.LEVEL_SIGMA`
     # that `seam/wrappers/combat.py::combat_input` carries as `PersonalCombatInput.opener_edge` where `decision/options.py::expected_by` is false, and the
-    # combat module adds to the opener's net sigma on his first exchange of the fight's first round. `None` is THE CONTROL and is SHIPPED: no edge, nothing
-    # read, every hash stands. B98.51 flips it once an own-motive attack has a context (`enmity`, B37.13).
+    # combat module adds to the opener's net sigma on his first exchange of the fight's first round. `None` is THE CONTROL (the revert): no edge, nothing
+    # read. B98.51 SHIPS `moderate` (the source's reading arm), now that an own-motive attack has a context (`enmity`, B98.50's floor): at module scale
+    # (`opener_edge_probe.py`, 6,000 fights per arm) the opener is felled 0.3160 against the mirror control's 0.3457, below it by more than the interval.
     # [ASSUMPTION; medium; Jordan to correct; revert: None]
-    # [JUSTIFIED: engine/season/hole_register.yaml H-1323 -- site: Fixtures surprise_level, graded `assumption`; no document sizes the edge, so it is injected at the control and swept None / minor / moderate]
-    surprise_level=None,              # `H-1323`, swept None (control, SHIPPED) / minor / moderate
+    # [JUSTIFIED: engine/season/hole_register.yaml H-1323 -- site: Fixtures surprise_level, graded `assumption`; no document sizes the edge, so it is swept None / minor / moderate and the source's reading arm ships (B98.51)]
+    surprise_level="moderate",        # `H-1323`, swept None (control) / minor / moderate (SHIPPED, B98.51)
 )
 
 

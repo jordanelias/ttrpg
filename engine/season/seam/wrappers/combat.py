@@ -386,7 +386,7 @@ def combat_input(w: Any, claimants: list, verb: str, record: Optional[str] = Non
     # B37.15 (`UPR` §6 edit 2; D-41 B, after A-16): THE OPENER'S EDGE -- `Fixtures surprise_level` where the target (`b_id`, the second claimant) did
     # not expect the actor (`options.expected_by` over his frozen interior, the WORLD's person whoever `believer` is: what he expected is his own),
     # else `None`. The `Enemy` and `Detainee` classes the `war` and `crime` readers read are stamped here as `questions_for` stamps them
-    # (`enemies_heard`, `detainees_held`), on a question that carries nothing else. `None` (the control, SHIPPED) reads nothing.
+    # (`enemies_heard`, `detainees_held`), on a question that carries nothing else. `None` (the control) reads nothing; B98.51 ships `moderate`.
     level = w.fixtures.get("surprise_level")
     opener_edge = None if level is None or expected_by(
         interior_of(pb, w.tick, w.fixtures.claim_decay()), a_id,
