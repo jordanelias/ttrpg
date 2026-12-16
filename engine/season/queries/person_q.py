@@ -537,8 +537,10 @@ PERSON_SUBJECT_KINDS = frozenset(k for k in _verbs.DEED_KINDS
                                  if k in _verbs.KIND_VERB and _verbs.VERB_TABLE[_verbs.KIND_VERB[k]].referent_class == _PERSON_CLASS)
 # `Fixtures deed_counterparty`'s arms (`rosters.yaml: deed_counterparties`), checked where `regard` reads the fixture.
 DEED_COUNTERPARTIES = roster("deed_counterparties")
+# v16 S-R04.c7.05 (H-497): EVERY DEED KIND, not only the paired and Person-subject ones, so `deed_counterparty` can read the thing an unpaired deed of
+# another class (a forging, a cover assumed, a site damaged) was done to off the same sightings. A wider key set only: no existing lookup changes.
 _KIND_STRATA = {k: frozenset(r.stratum for r in _verbs.VERB_TABLE.values() if k in r.emits)
-                for k in PAIRED_KINDS | PERSON_SUBJECT_KINDS}
+                for k in _verbs.DEED_KINDS | PAIRED_KINDS | PERSON_SUBJECT_KINDS}
 
 
 def _seen_index(ledger) -> tuple:
@@ -659,7 +661,7 @@ def paired_sighting(c, seen: tuple):
                  if getattr(s.value, "who", None) == doer and getattr(s.value, "stratum", None) in strata), None)
 
 
-def deed_counterparty(c, seen: tuple):
+def deed_counterparty(c, seen: tuple, deeds: Optional[dict] = None):
     """WHO THE DOER OF THE DEED `c` ACTED ON, as the holder saw it, or `None` (B10.20; `deed_doer`'s inverse).
 
     `c` is an untold deed claim `(doer, kind, True)` of a `PERSON_SUBJECT_KINDS` kind (an unpaired kind: its claim's subject is its doer, H-192,
@@ -668,12 +670,32 @@ def deed_counterparty(c, seen: tuple):
     to act on. The ONE such subject is the answer; none, or two, is `None` -- the pairing never guesses, as `deed_doer` does not, so a channel
     that withheld `who`, a told copy (it carries no sighting) and an act seen on two things name nobody. The subject is not checked to be a person
     (a person-side reader holds no World): a rung or a Record names nobody the judge holds a stance toward, so `_bond` reads it as no stance.
-    Holder-side and World-free (AX-2)."""
-    if c.chain or not is_deed(c) or c.predicate not in PERSON_SUBJECT_KINDS:
+    Holder-side and World-free (AX-2).
+
+    v16 S-R04.c7.05 (H-497, the second arm of its sweep): AN UNPAIRED DEED OF ANY OTHER CLASS -- a `forge` (a Record), a `conceal` (its cover Record), a
+    `sabotage` (a place) -- names what it was done to by the same sighting, NARROWED to what the deed's own claims name: `deeds` is the holder's
+    untold deed subjects by `(kind, when, lap)` (`deed_subjects`), and only a subject he holds THIS kind of deed on in THIS lap is the thing done to (the
+    forgery he holds `(rec, record.forged, True)` of, not the rung the forger also stood on). The anchor claim `(doer, kind, True)` is the one read; the
+    thing's own claim `(rec, kind, True)` names no doer seen acting, so it names nothing. Without `deeds` such a kind names nobody, as before."""
+    if c.chain or not is_deed(c) or c.predicate in PAIRED_KINDS:
+        return None
+    if c.predicate not in PERSON_SUBJECT_KINDS and deeds is None:
         return None
     strata = _KIND_STRATA[c.predicate]
     named = {s for s, st in seen[3].get((c.subject, c.when, c.lap), ()) if s != c.subject and st in strata}
+    if c.predicate not in PERSON_SUBJECT_KINDS:
+        named &= deeds.get((c.predicate, c.when, c.lap), frozenset())
     return next(iter(named)) if len(named) == 1 else None
+
+
+def deed_subjects(ledger) -> dict:
+    """`{(deed kind, when, lap): {subject}}` over the holder's own UNTOLD deed claims: what `deed_counterparty` narrows an unpaired deed of a
+    non-Person class to (v16 S-R04.c7.05). Own ledger only, World-free (AX-2)."""
+    out: dict = {}
+    for c in ledger:
+        if not c.chain and is_deed(c):
+            out.setdefault((c.predicate, c.when, c.lap), set()).add(c.subject)
+    return out
 
 
 def _toward_counterparty(p: Person, c, lean: float, counterparty_arm: Optional[str], seen_of=None) -> float:
@@ -785,18 +807,21 @@ def _concluded(ledger, holder: str, kinds):
     """`(deed claim, the one it was done to, doer)` FOR EACH DEED OF `kinds` THE LEDGER LETS THE HOLDER CONCLUDE OF, in ledger order (B11.73, FRES §7 (1); `08_FI_03` §3 act 1):
     the value space of `reconstruct`'s conclusion (U-7). `deed_doers`' reading of `kinds` (`_named_deeds`: the doer his ledger names, never himself, never a guess), each
     filed under the one the deed was done to. A `PAIRED_KINDS` claim is about that one (its subject, the patient) and its doer is the sighting's; an unpaired deed of a
-    Person-subject kind is filed under the counterparty `deed_counterparty` reads off his sightings. Any other unpaired kind names no one it was done to (its claim's subject
-    is its doer, H-192) and concludes nothing here -- the pairing never guesses. Nothing wrong is deposited by a roll (K-37): a wrong name is a wrong ledger. Holder-side and
-    World-free (AX-2). A generator, so the readers of a conclusion (`conclusion_cites`, `concluded_cells`) ask the same question of the same claims (B11.75)."""
-    seen = None
+    Person-subject kind is filed under the counterparty `deed_counterparty` reads off his sightings. v16 S-R04.c7.05 (H-497): AND ANY OTHER UNPAIRED KIND (a forging, a cover
+    assumed, a site damaged) is filed under the thing it was done to, `deed_counterparty`'s reading narrowed to what the deed's own claims name (`deed_subjects`) -- so a
+    forgery's doer is concluded of the forged Record, where before B11.73's "names no one it was done to" left `record.forged`, the planted deed, unconcludable. Its claim's
+    subject is still its doer (H-192); the thing's own claim names no doer seen acting, so it concludes nothing. The pairing never guesses. Nothing wrong is deposited by a roll
+    (K-37): a wrong name is a wrong ledger. Holder-side and World-free (AX-2). A generator, so the readers of a conclusion (`conclusion_cites`, `concluded_cells`) ask the same
+    question of the same claims (B11.75)."""
+    seen = deeds = None
     for c, doer in _named_deeds(ledger, {"kinds": kinds}, holder):
         if c.predicate in PAIRED_KINDS:
             to = c.subject
-        elif c.predicate in PERSON_SUBJECT_KINDS:
-            seen = _seen_index(ledger) if seen is None else seen
-            to = deed_counterparty(c, seen)
         else:
-            continue
+            seen = _seen_index(ledger) if seen is None else seen
+            if c.predicate not in PERSON_SUBJECT_KINDS and deeds is None:
+                deeds = deed_subjects(ledger)
+            to = deed_counterparty(c, seen, deeds)
         if to is not None:
             yield c, to, doer
 
