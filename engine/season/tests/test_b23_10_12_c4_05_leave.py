@@ -33,6 +33,8 @@ def _won(monkeypatch):
     """The marcher's field on the Church town, won (the defender concedes), its lap ended."""
     _patch_field(monkeypatch, _won_outcomes()["conceded"])
     w = _seated_field(_contested(build_realm(0)))
+    # B38.88: a cohort forms only the heavy moves (A-56); the marcher is a cohort and `seize_place` and `raze` are none, so this arm reads the unrestricted offer
+    w.fixtures = w.fixtures.sweep("cohort_moves_on", False)
     _lap_end(w, _fold_one(w, _march_act(MARCHER, FIELD, MARCHER_SEAT)))
     return w
 

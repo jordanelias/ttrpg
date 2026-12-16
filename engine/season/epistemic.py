@@ -47,7 +47,7 @@ from engine.substrate import composition
 from .data.requires import Observation
 from .data.rosters import (
     CLAIM_SUBJECT_RULES, COVERT_KINDS, DIFFICULTY_LEVELS, DOER_SUBJECT_KINDS, DOMINANCE_KINDS, EVENT_REACH_ROWS, FAN_OUT_MODES, OBSERVATION_TERMS, PERSON_DIED,
-    REACH_FROM_STRATUM, REACH_FROM_UNREST, REACH_ROOM, RESTRAINT_KINDS, RUNG_KINDS, SEAT_NEWS_ARMS, SEAT_NEWS_KINDS, SEEN_PREDICATE, TERMS_SUPPLIED_BY,
+    REACH_FROM_STRATUM, REACH_FROM_STRIFE, REACH_FROM_UNREST, REACH_ROOM, RESTRAINT_KINDS, RUNG_KINDS, SEAT_NEWS_ARMS, SEAT_NEWS_KINDS, SEEN_PREDICATE, STRIFE_KINDS, TERMS_SUPPLIED_BY,
     WITNESS_CHANNELS, require_member, roster, shown_post)
 from .data.rosters import deed_band_operands
 from .data.verbs import DEED_KINDS, EVENT_KINDS, VERB_TABLE, VIOLENT_DECLARED_KINDS, counterparty_of
@@ -659,13 +659,13 @@ def _ch_reach(w: "World", e, pid) -> bool:
     kind that contains the event's place (`world_q.event_place`, else `_seat_place`), or is that place for `room`. Where the
     event's place has NO rung of that kind above it and the reach is wider than the place itself (Altonia, a territory in no
     `realm`), the outermost rung above it is the reach. An event no one placed, a kind with no reach or an unplaced person
-    admits nobody; so does a seat-change kind (`SEAT_NEWS_KINDS`) at `Fixtures.seat_news == "local"`, the A-32 arm that
+    admits nobody (a strife opener has one only while `Fixtures.strife_reach` is on, B51.12: `_reach_of`); so does a seat-change kind (`SEAT_NEWS_KINDS`) at `Fixtures.seat_news == "local"`, the A-32 arm that
     leaves that news to presence, jurisdiction and telling. Unlike the `chronicle` it replaced, it reads `pid`: a person
     nowhere within the reach is not admitted.
 
     ⚠ `person.died` IS NOT IN THE MAP (A-33): a death reaches those who were there, those on its trail and those told.
     The seats it empties earn `tenure.closed`, which does travel."""
-    reach = EVENT_REACH.get(e.kind)
+    reach = _reach_of(w, e.kind)
     if reach is None or (e.kind in SEAT_NEWS_KINDS and _seat_news(w) == "local"):
         return False
     homes = cache.home_index(w)
@@ -681,6 +681,12 @@ def _ch_reach(w: "World", e, pid) -> bool:
         if at_kind in RUNG_KINDS and RUNG_KINDS.index(reach) > RUNG_KINDS.index(at_kind):
             rung = chain[-1]
     return rung is not None and rung in ancestry(w, here)
+
+
+def _reach_of(w: "World", kind: str) -> Optional[str]:
+    """The reach `kind` has for the `reach` channel: `EVENT_REACH`'s, else `STRIFE_REACH`'s while `Fixtures.strife_reach` is on (B51.12:
+    a strife opener is told in the settlement where it happened). With the switch off a strife opener has no reach here, as before the row."""
+    return EVENT_REACH.get(kind) or (STRIFE_REACH.get(kind) if w.fixtures.get("strife_reach") else None)
 
 
 def _seat_news(w: "World") -> str:
@@ -708,6 +714,8 @@ def _event_reach(rows: dict) -> dict:
                         out.update({kind: reach for kind in (r.emits or ())})
         elif k == REACH_FROM_UNREST:
             out.update({kind: v for kind in DOMINANCE_KINDS if kind != PERSON_DIED})
+        elif k == REACH_FROM_STRIFE:
+            continue    # the strife openers' reach is `_strife_reach`'s, a separate map the `strife_reach` switch gates
         else:
             if k not in EVENT_KINDS:
                 raise Unspecified(
@@ -721,6 +729,18 @@ def _event_reach(rows: dict) -> dict:
 
 #: `{event kind: reach}` for `_ch_reach`, derived from the roster row (CR-29).
 EVENT_REACH = _event_reach(EVENT_REACH_ROWS)
+
+
+def _strife_reach(rows: dict, base: dict) -> dict:
+    """`{event kind: reach}` for the strife openers (`rosters.yaml: strife_kinds.opens`) that `from_strife: reach` carries and `base`
+    (`EVENT_REACH`) does not already give a reach: a kind with a reach keeps it, so the switch moves only what the row adds. A function so a
+    test can plant a row."""
+    reach = rows.get(REACH_FROM_STRIFE)
+    return {k: reach for k in sorted(STRIFE_KINDS["opens"]) if reach is not None and k not in base}
+
+
+#: `{event kind: reach}` for the strife openers, read by `_reach_of` only while `Fixtures.strife_reach` is on (B51.12).
+STRIFE_REACH = _strife_reach(EVENT_REACH_ROWS, EVENT_REACH)
 _no_reach = sorted(k for k in SEAT_NEWS_KINDS if k not in EVENT_REACH)
 if _no_reach:
     raise Unspecified(
@@ -829,9 +849,9 @@ def changes_only_held_claims(w: "World", e: "Event", held: frozenset, mode: str)
     its cause), a change with no subject, or a claim id no ledger holds any more (its holder died, or
     the cap evicted it, or this very Event removed it) is NOT skipped. Nor is an Event whose kind
     the `reach` channel carries (`EVENT_REACH`: a kind with a reach may admit people the other
-    channels do not): no row emits a claim-changing kind today, and that is a fact of the table,
+    channels do not; a strife opener's under `Fixtures.strife_reach`): no row emits a claim-changing kind today, and that is a fact of the table,
     not of this predicate."""
-    if mode == "total" or not e.changes or causing_act(w, e) is not None or e.kind in EVENT_REACH:
+    if mode == "total" or not e.changes or causing_act(w, e) is not None or _reach_of(w, e.kind) is not None:
         return False
     return all(c.subject and c.subject in held for c in e.changes)
 

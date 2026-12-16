@@ -573,7 +573,11 @@ class Question:
     circumstance that gives a person reason to act. Written at the one stamp site (`queries/world_q.py::_stamped`, from `questions_for`'s
     named splice, each name an `OCCASION_TERMS` member) beside `classes`, unioned by `aggregate_questions` as `classes` is, never hashed (a
     Question is not in `World._STATE_COLLECTIONS`); `()` carries none. Read by `decision/choose.py::occasion_of` (B48.03). Its names live in
-    `world_q`, which `state/` does not import, so `__post_init__` checks the pairs' shape and not the names."""
+    `world_q`, which `state/` does not import, so `__post_init__` checks the pairs' shape and not the names.
+
+    `unlawful` (v14 B51.02, R-6): the verbs the constitution in force makes unlawful, `world_q.verbs_unlawful` (its row's `unlawful_verbs`), stamped by `questions_for` on every question he answers, so
+    `decision/options.py` -- which holds no World -- forms none of them (AX-7's scope clause: a permission is held with certainty, so it arrives as a slot, not a World read). `()` as shipped, so nothing
+    is declined. Not hashed, as the rest of a Question is not."""
     id: str
     source: str
     referents: tuple
@@ -584,6 +588,7 @@ class Question:
     owed: tuple = ()
     works: tuple = ()
     occasions: tuple = ()
+    unlawful: tuple = ()
 
     def referents_for(self, cls: Optional[str]) -> tuple:
         """THE REFERENTS A ROW DECLARING `cls` FORMS ON: the plain `referents` for `None` (a row
