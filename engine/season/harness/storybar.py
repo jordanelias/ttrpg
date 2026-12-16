@@ -94,6 +94,7 @@ from ..data.matrix import MATRIX, Step
 from ..loop.driver import SeasonDriver, resolvable_verbs
 from ..data.verbs import opportunity_key
 from ..queries.person_q import legitimacy, stability
+from ..queries.world_q import commensurate
 from ..state.carriers import Receipt, subject_of
 from ..state.gate import TENURE_CLOSED
 from ..state.ids import ROOT
@@ -459,6 +460,67 @@ def estimates(w) -> dict:
 
 
 # ---------------------------------------------------------------------------------------------
+# THE OVERLAPS BLOCK (`--overlaps`; B38.02 opens it with class G5, B36.13 adds the rest). Report-only.
+# ---------------------------------------------------------------------------------------------
+
+def told_snapshot(w) -> dict:
+    """`{claim id: (hearer, last teller, confidence, sign, both_convinced)}` for every TOLD claim (a non-empty `chain`) in a ledger
+    as the world stands now: `sign` is `world_q.commensurate(hearer, last teller)`, `both_convinced` whether the hearer and the
+    teller each hold a conviction. Taken in `on_season`, so a pull is read as it stood when the act was formed and never from the
+    end state (a claim a ledger evicts later is still read). Reads only."""
+    out = {}
+    for p in w.persons.values():
+        for c in p.ledger:
+            if c.chain:
+                teller = c.chain[-1]
+                out[c.id] = (p.id, teller, c.confidence, commensurate(w, p.id, teller),
+                             bool(p.conviction) and teller in w.persons and bool(w.persons[teller].conviction))
+    return out
+
+
+def overlaps(w, d, bounds: list, snaps: list) -> dict:
+    """THE OVERLAPS BLOCK over one played world: `{"G5": {...}}`, each class counted over EXECUTED acts
+    (`corpus_run.attempts`, the one owner of made and refused). `snaps[s]` is `told_snapshot(w)` taken at the end of season `s`.
+
+    G5, ACROSS A FAULT LINE: an executed act whose occasion is a told claim (`claim_landed`, `q.about` a claim id), split by
+    `commensurate(hearer, last teller)` as the snapshot of the act's own season has it: -1 (an incompatible pair), 0, +1.
+    Per sign: the acts, and the mean confidence of the told claims behind them; `convinced`, the acts whose hearer and teller
+    both hold a conviction, per sign (the subset `20_NARRATIVE_A`'s clauses read); `unread`, acts whose claim the snapshot does
+    not hold. Its reader is `person_q.stands_for` through `world_q.commensurate` (`Fixtures held_reading`), so at `any` the
+    signs are -1 and +1 only. [ASSUMPTION; medium; Jordan to correct: the last teller is `claim.chain[-1]`.]"""
+    from .soak import _occasion_row
+    rows = read(w.log, d.act_of, bounds)["acts"]
+    done = {a.id for a, made, refused in attempts(w, len(bounds)) if made and not refused}
+    g5 = {sign: {"acts": 0, "confidence": 0, "convinced": 0} for sign in (-1, 0, 1)}
+    unread = 0
+    for aid in done:
+        a = w.acts.get(aid)
+        occ = _occasion_row(d, a) if a is not None else None
+        if occ is None or occ["source"] != "claim_landed" or aid not in rows:
+            continue
+        hit = snaps[rows[aid]["season"]].get(occ["about"])
+        if hit is None:
+            unread += 1
+            continue
+        _hearer, _teller, confidence, sign, both = hit
+        g5[sign]["acts"] += 1
+        g5[sign]["confidence"] += confidence
+        g5[sign]["convinced"] += both
+    return {"G5": {"signs": g5, "unread": unread}}
+
+
+def overlap_lines(res: dict) -> list:
+    """`overlaps`' return as printed rows."""
+    out = []
+    for cls, r in res.items():
+        parts = [f"{sign:+d}: {v['acts']} (mean confidence {v['confidence'] / v['acts']:.1f}, both convinced {v['convinced']})"
+                 if v["acts"] else f"{sign:+d}: 0" for sign, v in r["signs"].items()]
+        out.append(f"  {cls} across a fault line (executed acts whose occasion is a told claim, by commensurate(hearer, last teller)): "
+                   + " | ".join(parts) + f" | claim not in the snapshot: {r['unread']}")
+    return out
+
+
+# ---------------------------------------------------------------------------------------------
 # ONE SEEDED REALM, ONE ARM.
 # ---------------------------------------------------------------------------------------------
 
@@ -504,7 +566,7 @@ def drive(seed: int, seasons: int, arm: str, cap=None, on_season=None, world=Non
     return w, d, bounds
 
 
-def run_seed(seed: int, seasons: int, arm: str, cap=None, executed: bool = False) -> dict:
+def run_seed(seed: int, seasons: int, arm: str, cap=None, executed: bool = False, with_overlaps: bool = False) -> dict:
     """`drive`, then `read`; the result carries the resolved-act count and each season's
     `estimates` too.
 
@@ -514,8 +576,13 @@ def run_seed(seed: int, seasons: int, arm: str, cap=None, executed: bool = False
     ⚠ `resolved` IS `len(d.resolved)`, THE FOLD SET, AND KEEPS IT (REM-10 / HR-8): it is the count of
     acts that reached the fold, printed beside the act-store reading CR-15 adds, not instead of it.
     `corpus_run.attempts` counts what was ATTEMPTED (a contested act refused at admission included)."""
-    per = []
-    w, d, bounds = drive(seed, seasons, arm, cap, on_season=lambda w, _s, _n: per.append(estimates(w)))
+    per, snaps = [], []
+
+    def on_season(w, _s, _n):
+        per.append(estimates(w))
+        if with_overlaps:
+            snaps.append(told_snapshot(w))
+    w, d, bounds = drive(seed, seasons, arm, cap, on_season=on_season)
     if executed:
         refused, graded = refusal_sets(w, len(bounds))
         out = read(w.log, d.act_of, bounds, refused)
@@ -525,10 +592,12 @@ def run_seed(seed: int, seasons: int, arm: str, cap=None, executed: bool = False
     out["resolved"] = len(d.resolved)
     out["estimates"] = per
     out["closes"] = closes(w, d.act_of, bounds)
+    if with_overlaps:
+        out["overlaps"] = overlaps(w, d, bounds, snaps)
     return out
 
 
-def compare(arms, seeds, seasons: int, cap=None, executed: bool = False) -> list:
+def compare(arms, seeds, seasons: int, cap=None, executed: bool = False, with_overlaps: bool = False) -> list:
     """`[{"arm", "seeds": {seed: per_season}, "pooled": per_season}]`, one per arm in `arms` order.
 
     `executed` (CR-15) adds, beside each of those, `"executed_per_season"` and `"executed_total"` on a
@@ -539,11 +608,13 @@ def compare(arms, seeds, seasons: int, cap=None, executed: bool = False) -> list
     for arm in arms:
         by_seed, pooled_rows, pooled_items = {}, [], []
         for seed in seeds:
-            r = run_seed(seed, seasons, arm, cap, executed)
+            r = run_seed(seed, seasons, arm, cap, executed, with_overlaps)
             by_seed[seed] = {"per_season": per_season(r["acts"].values(), seasons),
                              "unread": r["unread"],
                              "resolved": r["resolved"],
                              "estimates": r["estimates"], "closes": r["closes"]}
+            if with_overlaps:
+                by_seed[seed]["overlaps"] = r["overlaps"]
             if executed:
                 by_seed[seed]["executed_per_season"] = executed_per_season(r["items"], seasons)
                 by_seed[seed]["executed_total"] = executed_summary(r["items"])
@@ -875,6 +946,9 @@ def main(argv=None) -> int:
                          f"(required without --draw-seeds)")
     ap.add_argument("--cap", type=int, default=None,
                     help="build_realm's cast cap; omitted = build_realm's own None, the full realm")
+    ap.add_argument("--overlaps", action="store_true",
+                    help="after each seed print the overlaps block (G5, B38.02): executed acts whose occasion is a told claim, "
+                         "by commensurate(hearer, last teller) as the season stood; a reading, no bar. Takes --n and --arms")
     ap.add_argument("--executed-only", action="store_true",
                     help="beside each current line print the executed reading (acts none of whose "
                          "Events is a refusal kind, cross antecedents cut to executed acts, depth "
@@ -972,7 +1046,7 @@ def main(argv=None) -> int:
         ap.error(f"the following arguments are required: {', '.join(missing)}")
 
     seeds = list(range(base_seed, base_seed + args.n))
-    res = compare(args.arms, seeds, args.seasons, args.cap, args.executed_only)
+    res = compare(args.arms, seeds, args.seasons, args.cap, args.executed_only, args.overlaps)
     print(f"storybar seeds={seeds[0]}..{seeds[-1]} seasons={args.seasons} arms={list(args.arms)} "
           f"cap={args.cap} PYTHONHASHSEED={os.environ.get('PYTHONHASHSEED')}")
     for i, arm_res in enumerate(res):
@@ -990,6 +1064,9 @@ def main(argv=None) -> int:
                 print(f"  {_fmt_closes(s, sr['closes'][s])}")
             if args.executed_only:
                 print(f"[arm {i}:{arm}] executed seed={seed} total: {_fmt_exec(sr['executed_total'])}")
+            if args.overlaps:
+                print(f"[arm {i}:{arm}] overlaps seed={seed}")
+                print("\n".join(overlap_lines(sr["overlaps"])))
         for s, (this, cum) in enumerate(arm_res["pooled"] if len(seeds) > 1 else ()):
             print(f"[arm {i}:{arm}] pooled season {s}: {_fmt(this)}")
             if args.executed_only:
