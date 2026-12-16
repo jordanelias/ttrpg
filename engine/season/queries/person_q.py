@@ -1256,7 +1256,7 @@ def stands_for(p: Person, reading: str) -> tuple:
     if it is not (never read as another): `stands` -- those he stands for, `conviction_stand(p, a) > 0`, so above the scale's midpoint
     (intensity 3 or more of 5; an absent key stands neither way, a stored 0 stands against); `any` -- the CONTROL, every key stored
     above zero, the reading before this function (`Fixtures.held_reading`'s shipped value). The one owner of what "holds" means,
-    composed on `conviction_stand`, so no second threshold is written beside it; `world_q._held`, `confliction`, `broken_by`,
+    composed on `conviction_stand`, so no second threshold is written beside it; `world_q._held`, `broken_by`,
     `conviction_after_crisis` and `loop/resolve.py::_crisis_obstacle` ask it. The YES/NO readers only: `care` (here) and
     `seam/wrappers/sigma.py::_holds` read an intensity's MAGNITUDE and keep their own `> 0`. Person-side, no World (AX-2)."""
     require_member(reading, HELD_READINGS, f"held reading {reading!r} is not in the roster", "B38.01",
@@ -1611,28 +1611,6 @@ def upheld_by(p: Person, upheld: frozenset, hold: str, mass: float) -> tuple:
     for, the vindication's candidates. `hold` and `mass` as `broken_by`: at `primary` only his primary pursuits. Pursuits only (an
     affiliation has a sign and no lean, so no floor to honour past)."""
     return _held(p.pursuits, upheld, _primary_of(p, hold, mass))
-
-
-def confliction(p: Person, reading: str = "any") -> int:
-    """HOW FAR `p`'s RELIGIOUS AFFILIATIONS STRAIN AGAINST EACH OTHER -- IN-08 H10, `12b`'s derived
-    Query (ED-IN-0251 R1: *confliction is DERIVED from an `incompatible` relation and never stored*).
-
-    `Σ over the incompatible pairs {a, b} of min(conviction[a], conviction[b])`: a pair strains as
-    far as the WEAKER of its two holdings, so it is 0 unless both are held, and a person holding
-    both at full intensity is in confliction at the ceiling. [ASSUMPTION; Jordan to correct] No source
-    states the magnitude -- the draft gives only *"holding BOTH at high intensity"*; `min` is chosen
-    because it stays an int on the intensity's own 0-5 spine (the alternative the draft names, a
-    product of the two, leaves the scale). Composes on `data/affiliations.py::INCOMPATIBLE`, the one
-    loaded relation. Person-side, no World (AX-2).
-
-    It has no caller in the engine: its one (IN-08 6f, a damp of the pursuit dot by the swept `confliction_weight`, H-188) was
-    deleted at v16 R02.ch with that setting, which no arm turned on.
-
-    B38.01: `reading` (`Fixtures.held_reading`) is which affiliations count as held (`stands_for`): the sum runs
-    over the incompatible pairs both of whose members `p` holds under it. At `any` it is the sum above exactly (a pair with a member at 0
-    adds `min` 0 either way)."""
-    held, stood = p.conviction or {}, frozenset(stands_for(p, reading))
-    return sum(min(held.get(a, 0), held.get(b, 0)) for a, b in _aff.INCOMPATIBLE if a in stood and b in stood)
 
 
 # `ED-IN-0261`'s scar thresholds are 1 (destabilise), 2 (weight shifts, the others gain
