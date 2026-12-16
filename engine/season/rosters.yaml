@@ -1682,8 +1682,6 @@ rosters:
       conceal:     {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
       survey:      {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
       thread_read: {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
-      move:        {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
-      migrate:     {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
       carry:       {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
       marshal:     {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
 

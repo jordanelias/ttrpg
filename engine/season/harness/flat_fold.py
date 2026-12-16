@@ -23,3 +23,22 @@ def flat_fold(w):
     """The world `w`, its fixtures swept to the flat fold; returns `w` for `tiny_world`-style chaining."""
     w.fixtures = flat_fold_fixtures(w.fixtures)
     return w
+
+
+def journeys_arrive(monkeypatch) -> None:
+    """B22.08: `move` and `migrate` contest the prize `a task`, so their band is DRAWN whatever `task_draw_arm` reads. A test whose question is the journey's FOLD (what it writes, what it
+    refuses, who witnesses it) and not the draw plants the band at `Success` for those two verbs alone -- every other act in the world keeps its own draw. `monkeypatch` undoes it."""
+    from ..data.rosters import JOURNEY_VERBS
+    from ..loop import resolve as R
+    real_contest, real_degree = R.contest, R.degree_of
+
+    def contest(*args, **kw):
+        r = real_contest(*args, **kw)
+        if kw.get("verb") in JOURNEY_VERBS and isinstance(r, dict):
+            r = {**r, "_journey_arrives": True}
+        return r
+
+    def degree_of(r, *args, **kw):
+        return "Success" if isinstance(r, dict) and r.get("_journey_arrives") else real_degree(r, *args, **kw)
+    monkeypatch.setattr(R, "contest", contest)
+    monkeypatch.setattr(R, "degree_of", degree_of)
