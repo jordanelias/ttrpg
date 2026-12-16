@@ -8574,6 +8574,9 @@
             "conferee": [
               "confer.bad_conferee"
             ],
+            "banned": [
+              "confer.banned"
+            ],
             "purview": [
               "confer.unauthorized"
             ],
