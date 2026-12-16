@@ -307,19 +307,35 @@ def test_in62_under_the_null_every_realm_top_is_draw_or_tiebreak_and_the_shipped
         f"{_pursuit_tops(null)}: the null assertion could not have failed")
 
 
+def test_in62_decisions_cast_stratum_pursuit_share_falls_under_control():
+    """S-R06.ch.03: R-06.d's failing arm. The common set is taken per stratum, so the cast's is more than the 2 verbs one intersection
+    over cohorts and guards left; the cast's pursuit-decided tops over the referents are more under the shipped arm than under
+    `--control` (pursuits = realm mean). Read at seed 0: 146 shipped against 120 of 276; unstratified it was 367 against 357 of 516."""
+    shipped = DS.read_decisions(build_realm(0))
+    with DS.no_goals():
+        control = DS.read_decisions(DS._build(0, True))
+    cast = lambda read: [row for row in read["rows"] if row["stratum"] == "cast"]
+    assert all(row["common"] > 2 for row in cast(shipped) + cast(control)), "the cast's common set is back to the cohorts' narrow one"
+    n = sum(sum(row["deciders"].values()) for row in cast(shipped))
+    assert n >= 200, n
+    ship_p, ctl_p = (sum(k for row in cast(r) for d, k in row["deciders"].items() if "pursuit" in d) for r in (shipped, control))
+    assert ship_p - ctl_p >= n // 20, (ship_p, ctl_p, n)      # a margin of a twentieth of the readings: 146 against 120 of 276 clears it, 367 against 357 did not
+
+
 def test_in62_arm_0_holds_one_vector_one_conviction_and_reads_no_goals_file():
     """The control the close review found leaking: every holder of a vector holds the SAME vector and the
     SAME conviction (the score projects `crisis_weights`, which scales `doctrine` by conviction), a person
     who holds no vector keeps holding none, and `no_goals()` makes the goals FILE read empty for the
     reading and restores it."""
     from ..data import goals as goals_data
-    # v10 SE-06: the 37 population cohorts now hold their territory's vector, so the persons who hold none are
-    # the GUARD cohorts (`guards=True`, which `temperaments:` does not cover); they keep the control's no-vector branch observed.
+    # S-R06.ch.04: every built person now holds a vector (the guard cohorts their home territory's temperament), so the
+    # control's no-vector branch is observed on one guard whose vector is planted empty here.
     w = build_realm(0, goals=False, guards=True)
+    w.persons["cohort_guard_off_king"].pursuits = {}
     before = {pid: bool(p.pursuits) for pid, p in w.persons.items()}
     DS.apply_control(w)
     holders = [p for p in w.persons.values() if before[p.id]]
-    assert len(holders) >= 83 and any(not v for v in before.values()), "control: cast and cohorts hold vectors, guards none"
+    assert len(holders) >= 83 and any(not v for v in before.values()), "control: the built persons hold vectors, the planted guard none"
     assert len({tuple(sorted(p.pursuits.items())) for p in holders}) == 1
     assert len({tuple(sorted(p.conviction.items())) for p in holders}) == 1
     assert all(not p.pursuits for pid, p in w.persons.items() if not before[pid])
