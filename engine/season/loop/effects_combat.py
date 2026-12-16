@@ -27,7 +27,7 @@ from ..data.matrix import matrix_row
 from ..data.requires import Observation
 from ..data.verbs import VERB_CAPABILITY, VERB_TABLE, VOCATION_SOURCED, VOCATIONS
 from ..gaps import Unspecified
-from ..queries.person_q import HAND_PREDICATE, held_against
+from ..queries.person_q import HAND_PREDICATE, held_against, holds_dispute
 from ..queries import faction_q
 from ..queries.world_q import BODY_STEM, DETAIN_KIND, ancestry, faction_holding, garrison_sites, governing_hold, holder_faction_of, home_of, restrained
 from ..seam.ladder import party_degree
@@ -1183,13 +1183,30 @@ def _eff_forgive(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
     `T-m` is not in play), never another's.
 
     DECLINES (`NO_CHANGE` -> `forgive.refused`): an actor who is no person; nothing held against the
-    referent (#453: *'no negative row -> `NO_CHANGE`'*)."""
+    referent (#453: *'no negative row -> `NO_CHANGE`'*).
+
+    B28.05 (S1-D §2): THE DRAWN MARK. The act is a `graded_tasks` row, so its band arrives on `res` (a lost draw folds to `forgive.failed` before
+    this effect, `loop/resolve.py::_fold`). The band names a FACTOR (`Fixtures.forgive_factor_by_band`): each of his rows against `subject` is kept
+    at that factor of its weight (0 removes it, 0.5 halves it), and the FORGIVENESS MARK `(subject, 0.0, 0.0, tick, factor)` is appended, which
+    `queries/person_q.py::forgiven_since` reads so the deeds of `subject` he held before it count at the factor (`deeds_judged`, `holds_dispute`,
+    `world_q.reception`). Something to forgive is now a row against him OR a wrong (`holds_dispute`, at the World's fixtures, as
+    `rosters.yaml: own_stance_declines` reads it), and a band the table names no factor for declines. An act with no band (the arm `off`, a fold
+    by hand) forgives whole, at 0 [ASSUMPTION: the effect before B28.05, the control; revert: decline it]. Every write is his own field."""
     p = w.persons.get(a.actor)
     who = _operand(a, "subject")
-    against = held_against(p, who) if p is not None else ()
-    if not against:
+    if p is None or who is None:
         return NO_CHANGE
-    kept = [row for row in p.stance if row not in against]
+    fx = w.fixtures
+    against = held_against(p, who)
+    if not against and not holds_dispute(p, who, fx.get("scar_weight_shift"), fx.get("sworn_bond"), fx.get("deed_counterparty"),
+                                          fx.get("scar_hold"), fx.get("scar_primary_mass"), fx.get("kin_bond")):
+        return NO_CHANGE
+    factor = 0.0 if res is None or res.degree is None else fx.get("forgive_factor_by_band").get(res.degree)
+    if factor is None:
+        return NO_CHANGE
+    kept = [row if row not in against else (row[0], row[1], float(row[2]) * factor, *row[3:])
+            for row in p.stance if factor or row not in against]       # in place, so the rows keep their order
+    kept.append((who, 0.0, 0.0, w.tick, float(factor)))
 
     def perform() -> None:
         p.stance = kept

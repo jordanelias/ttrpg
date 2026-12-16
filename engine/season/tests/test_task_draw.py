@@ -22,7 +22,7 @@ from ..data.fixtures import DEFAULT_FIXTURES
 from ..data.rosters import BOOKKEEPING_VERBS, CONTEST_OWED, GRADED_TASKS
 from ..data.verbs import DRAW_CLAUSE, VERB_TABLE
 from ..harness import populated as POP
-from ._realm_goldens import SHIPPED
+from ._realm_goldens import ARM_OFF as ARM_OFF_PINS, SHIPPED
 
 #: The converted verbs, read off the roster (never listed): every route the batch armed.
 CONVERTED = sorted(v for v, r in GRADED_TASKS.items() if r.get("armed_by") == "task_draw_arm")
@@ -74,8 +74,6 @@ def _realm(seed: int, seasons: int, fixtures=DEFAULT_FIXTURES):
 #: re-recorded it with the arm on, and B09.99 re-read these): the world with `task_draw_arm: off` reads these. The only owner of the arm-off reading once
 #: `SHIPPED` is the arm-on world; each read at `PYTHONHASHSEED=0`, one season, `reading @e629f6445` (and again at B07.10's tree).
 #: RE-READ AT BA1.99, a second time with BA1.02's `manner:` rows held back (the BA1.01, BA1.08 and BA1.12 movers move the arm-off world too; `PYTHONHASHSEED=0`; the earlier values are in `git log`).
-ARM_OFF_PINS = {(0, 1): "c1a3e633b2524643d05c33653cb69d17", (1, 1): "4c139dd407e8e92c0135ee59eea1d901", (2, 1): "22c278489088afb1229cde3b665f85d0",
-                (0, 2): "98df56bec2bdd062fe57da0ffc0238e4", (1, 2): "e52846f85a9a95f4ad2d3d9581f1ba89", (2, 2): "b839b3dcc3649c0f1c13c52f05901dca"}
 # B21b.99 re-read, the arm-off world on the closing tree, once at `PYTHONHASHSEED=0`.
 # B21b partial re-record on the merge with B08 and B12a (the guards ship on, B21b.02): the arm-off world read once at `PYTHONHASHSEED=0` on the merged tree.
 # B12a.99 re-read, the arm-off world on the merged tree (B08 and this batch together; `PYTHONHASHSEED=0`, six readings): both move the arm-off world too (`_realm_goldens.py`'s B12a.99 paragraph); the earlier values are in `git log`.
@@ -107,13 +105,22 @@ def test_task_draw_arm_off_reproduces_the_pinned_hash():
 def test_bookkeeping_row_that_writes_a_body_is_refused_at_load():
     """Plant `tend` (writes `Person.body`) into `bookkeeping_verbs`: the load refuses, naming `tend` and the cell. And the
     falsifier's other half: a `bookkeeping` row that writes another's holding or stores loads only behind `brute:` --
-    strip `give`'s and the load refuses naming it."""
+    plant `give` back in the class with no `brute:` and the load refuses naming it (B28.02: `give` is drawn now)."""
     assert _load() is None                                                     # CONTROL: the shipped table loads
     msg = _load(BOOKKEEPING_VERBS={**BOOKKEEPING_VERBS, "tend": {"why": "planted"}})
     assert msg is not None and "'tend'" in msg and "Person.body" in msg, msg
     assert "'tend' is in 2 classes" in msg, msg                                # a task row planted there is in two classes too
-    msg = _load(lambda doc: [_row(doc, "give").pop(k, None) for k in ("brute", "brute_note")])
+    msg = _load(_undrawn_give, BOOKKEEPING_VERBS={**BOOKKEEPING_VERBS, "give": {"why": "planted"}})
     assert msg is not None and "'give'" in msg and "Tenure." in msg, msg
+
+
+def _undrawn_give(doc: dict) -> None:
+    """B28.02: `give` is drawn now, and no shipped bookkeeping row writes another's holding; planted back into the class as its pre-B28 row with no
+    `brute:` -- the hand-over undrawn (the band-keyed cells flat, the prize, attributes, level and skill gone) -- it is the falsifier's case again."""
+    row = _row(doc, "give")
+    for k in ("brute", "brute_note", "contests", "contests_note", "governing", "opposed_attribute", "difficulty", "capability", "capability_note", "draw_note"):
+        row.pop(k, None)
+    row["writes"], row["emits"] = ["Tenure.until", "Tenure.since"], ["record.given", "rung.ceded"]
 
 
 def test_task_row_without_a_route_is_refused_at_load():
@@ -158,9 +165,9 @@ def test_a_contest_owed_row_that_declares_contests_is_refused():
 def test_loader_accepts_shapes_a_and_b_and_refuses_a_band_keyed_route_row():
     """Every converted row loads in shape (a): a `form: task` route with a flat `writes:` and `emits:` and a `draw` clause, or
     `reconstruct` a `form: inquiry` route. Shape (b) (`contests: "a task"`) is the first such verb's (UNDECIDED (6)): `sabotage`,
-    since B12c.08, carries it and so is no route row here (`TASKS` is 18 since B12c.25 added `craft`: 17 + 1; 17 since B12c.21 moved `found` and `build` to the prize: 19 - 2; 19 since B12c.14 added `exchange`: 18 + 1; 18 since B12c.12 added `transfer`: 17 + 1); the shipped table loading is its control. Three planted rows are refused, each naming its verb: a
+    since B12c.08, carries it and so is no route row here (`TASKS` is 19 since B28.05 added `forgive`: 18 + 1; 18 since B12c.25 added `craft`: 17 + 1; 17 since B12c.21 moved `found` and `build` to the prize: 19 - 2; 19 since B12c.14 added `exchange`: 18 + 1; 18 since B12c.12 added `transfer`: 17 + 1); the shipped table loading is its control. Three planted rows are refused, each naming its verb: a
     band-keyed `writes:` on a route row, a flat `writes:` on a `contests:` row, a writing row in no class."""
-    assert len(TASKS) == 18 and set(CONVERTED) - set(TASKS) == {"reconstruct"}, CONVERTED
+    assert len(TASKS) == 19 and set(CONVERTED) - set(TASKS) == {"reconstruct"}, CONVERTED
     for v in ("sabotage", "found", "build"):                                  # B12c.08, B12c.21: shape (b)
         assert VERB_TABLE[v].contests == "a task" and v not in GRADED_TASKS and VERB_TABLE[v].writes_by_degree, v
     checked = 0
@@ -170,7 +177,7 @@ def test_loader_accepts_shapes_a_and_b_and_refuses_a_band_keyed_route_row():
         assert row.draw_kinds and set(row.draw_kinds).isdisjoint(row.emits_on_refusal), v   # a lost draw is no refusal
         assert row.refusal_for(DRAW_CLAUSE) == row.draw_kinds and row.difficulty and row.capability, v
         checked += 1
-    assert checked == 18
+    assert checked == 19
     assert GRADED_TASKS["reconstruct"]["form"] == "inquiry" and not VERB_TABLE["reconstruct"].writes
     assert _load() is None                                                     # CONTROL: shape (a) rows load as shipped
 
