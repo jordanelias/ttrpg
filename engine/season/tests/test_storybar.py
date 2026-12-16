@@ -494,3 +494,71 @@ def test_null_scenes_per_season_reads_the_whole_run_cut_by_the_acts_each_season_
     line = SB.null_line({"total": 9, "null": SB.Counter({("a", "made"): 1, ("b", "refused"): 3})})
     assert line == "null_scenes total=9 null=4 | b/refused=3, a/made=1"
     assert SB.null_line({"total": 2, "null": SB.Counter()}) == "null_scenes total=2 null=0 | none"
+
+
+# ---------------------------------------------------------------------------------------------
+# B36.05 -- open situations, idleness, the flat control.
+# ---------------------------------------------------------------------------------------------
+
+def test_two_persons_on_one_vacant_seat_read_open_seat_one():
+    """Gate (3). In `_heard_world`, `off_reeve` is vacant and stamped (`world_q.vacancies`) for `p_high` and `p_king`: `situations`
+    reads `seat` = {off_reeve}. The CONTROL is the same world with `p_high`'s ledger cleared, so only `p_king` is stamped: the same
+    seat reads nothing (one person alone is no situation)."""
+    from .test_in53_vacancy_need import _heard_world
+    w, _ = _heard_world()
+    stamped = sorted(pid for pid, p in w.persons.items() if "off_reeve" in SB.world_q.vacancies(w, p))
+    assert stamped == ["p_high", "p_king"], stamped
+    got = SB.situations(w)
+    assert got["seat"] == frozenset({"off_reeve"}) and set(got) == {"seat", "matter", "custody", "war"}, got
+    w.persons["p_high"].ledger.clear()
+    assert [pid for pid, p in w.persons.items() if "off_reeve" in SB.world_q.vacancies(w, p)] == ["p_king"]
+    assert SB.situations(w)["seat"] == frozenset(), "one person alone read as a situation"
+
+
+def test_two_ambitions_naming_one_office_read_open_seat_one():
+    """`seat` also takes the Offices an `ambitions` Proposition names: two persons committed to an OUGHT about the same Office stamp it;
+    one does not."""
+    from .test_in53_vacancy_need import _ambition
+    from .test_g3_not_yours import _gov_world
+    w, _ = _gov_world()
+    _ambition(w, "p_low", "prop_a", "off_reeve")
+    assert SB.situations(w)["seat"] == frozenset(), "one ambition read as a situation"
+    _ambition(w, "p_mid", "prop_b", "off_reeve")
+    assert SB.situations(w)["seat"] == frozenset({"off_reeve"})
+
+
+def test_situations_moves_no_hash_and_no_draw_ordinal(driven):
+    """The falsifier: a `situations` call that moves the content hash or `World.draw` read the World lawlessly. Read on a planted world
+    whose `seat` is non-empty (so it read something) and on the end state of a driven run."""
+    from .test_in53_vacancy_need import _heard_world
+    planted, _ = _heard_world()
+    played, _d, _bounds = driven
+    for w in (planted, played):
+        h, draw, tick = w.content_hash(), w.draw, w.tick
+        SB.situations(w)
+        assert (w.content_hash(), w.draw, w.tick) == (h, draw, tick)
+    assert SB.situations(planted)["seat"], "the planted world read no situation; the falsifier observed nothing"
+
+
+def test_the_situations_and_control_flags_print_their_blocks_and_the_flat_control_moves_the_hash(capsys):
+    """`--situations` adds lines and changes none of the others; `--control flat` runs the realm flat beside the shipped one and its content
+    hash differs from the shipped arm's (a flat control that equalled it did nothing)."""
+    args = ["--base-seed", str(SEED), "--n", "1", "--seasons", "2", "--arms", "off", "--cap", str(CAP)]
+    assert SB.main(args) == 0
+    plain = capsys.readouterr().out
+    assert SB.main(args + ["--situations"]) == 0
+    sit = capsys.readouterr().out
+    added = [l for l in sit.splitlines() if l not in plain.splitlines()]
+    assert [l for l in sit.splitlines() if l in plain.splitlines()] == plain.splitlines(), "--situations changed a current line"
+    for key in ("open=", "opened=", "gone=", "motion=", "crossings=", "idle=", "idle_two="):
+        assert any(key in l for l in added), (key, added)
+    assert len([l for l in added if "motion=" in l]) == SEASONS
+    assert SB.main(args + ["--control", "flat", "--situations"]) == 0
+    flat = capsys.readouterr().out
+    hashes = {}
+    for l in flat.splitlines():
+        if " hash seed=" in l:
+            hashes[l.split("]")[0].split(":")[-1]] = l.split()[-1]
+    assert len(hashes) == 2 and len(set(hashes.values())) == 2, (hashes, flat)
+    assert "control flat vs none: seed=0 hash DIFFERS" in flat
+    assert flat.count("motion=") == 2 * SEASONS, "the flat arm did not print every reading beside the shipped one"

@@ -8,7 +8,7 @@ verdict (`harness/soak.py` now grades; this module does not). The prose that ask
 reference (`CLAUDE.md` §0.05); what this module computes is what the reading IS.
 
 Entry point: `python -m engine.season.harness.storybar --base-seed S --n N --seasons K
---arms ARM ARM [--cap C] [--executed-only]`. Every numeric argument is required and none has a default (the same reason
+--arms ARM ARM [--cap C] [--executed-only] [--situations] [--control {none,flat}]`. Every numeric argument is required and none has a default (the same reason
 `harness/soak.py` gives: this file is inside `tools/ci_sim_fabrication_check.py`'s blocking scope).
 `--cap` is `build_realm`'s own parameter and defaults to its own `None`, the full realm.
 
@@ -93,6 +93,7 @@ from collections import Counter, defaultdict
 from ..data.matrix import MATRIX, Step
 from ..loop.driver import SeasonDriver, resolvable_verbs
 from ..data.verbs import opportunity_key
+from ..queries import world_q
 from ..queries.person_q import legitimacy, stability
 from ..queries.world_q import commensurate
 from ..state.carriers import Receipt, subject_of
@@ -521,6 +522,81 @@ def overlap_lines(res: dict) -> list:
 
 
 # ---------------------------------------------------------------------------------------------
+# THE SITUATIONS BLOCK (`--situations`; B36.05). Report-only: a reading, no bar and no threshold.
+# ---------------------------------------------------------------------------------------------
+
+#: The four kinds of open situation, each read off one existing World-first stamper (`situations`).
+SITUATION_KINDS = ("seat", "matter", "custody", "war")
+
+
+def _named_offices(w, prop) -> set:
+    """The Offices a Proposition names: its `subject` or `value`, and the Offices of its `scope` (a `seat_holders` goal's seats)."""
+    scope = prop.scope if isinstance(prop.scope, (tuple, list, set, frozenset)) else (prop.scope,)
+    return {x for x in (prop.subject, prop.value, *scope) if isinstance(x, str) and x in w.offices}
+
+
+def situations(w) -> dict:
+    """At a season boundary: `{kind: frozenset(referent)}` for the four `SITUATION_KINDS`, each a referent stamped for two or more
+    persons by its one World-first stamper (or, for `war`, a pair `at_war` admits among persons present at one rung). Composes on
+    `world_q`'s stampers; reads only; calls no `new_draw`.
+
+    `seat`: an Office id that `world_q.vacancies` stamps for a person, or that a person's `world_q.ambitions` Proposition names
+    (`_named_offices`). `matter`: a rung id `world_q.matters_awaiting` stamps (the tier where an undated matter waits). `custody`: a
+    person id `world_q.detainees_held` stamps (a man held under a seat). `war`: a sorted pair of faction ids `world_q.at_war` admits,
+    both of which have a member (`world_q.own_factions`) at one rung together. A kind with no stamper is not invented: where nobody is
+    stamped (nearly every realm for `custody`, and for `war` until a seated muster-holder declares one) the kind reads empty."""
+    stamped = {k: Counter() for k in ("seat", "matter", "custody")}
+    for pid in sorted(w.persons):
+        p = w.persons[pid]
+        stamped["seat"].update(set(world_q.vacancies(w, p))
+                               | {o for prop_id in world_q.ambitions(w, p) for o in _named_offices(w, w.propositions[prop_id])})
+        stamped["matter"].update(set(world_q.matters_awaiting(w, p)))
+        stamped["custody"].update(set(world_q.detainees_held(w, p)))
+    out = {k: frozenset(r for r, n in c.items() if n >= 2) for k, c in stamped.items()}
+    homes = world_q.home_of(w)
+    at_rung: dict = {}
+    for pid in sorted(w.persons):
+        rung = world_q.place_of(w, pid, homes)
+        if rung is not None:
+            at_rung.setdefault(rung, set()).update(world_q.own_factions(w, w.persons[pid]))
+    pairs = {(a, b) for here in at_rung.values() for a in here for b in here if a < b}
+    out["war"] = frozenset(pair for pair in pairs if world_q.at_war(w, *pair))
+    return out
+
+
+def situation_reading(w, bounds: list, taken: list, executed: dict) -> list:
+    """One dict per season of the situations block: `open` (`{kind: n}` of `situations` as that season ended), `opened` and `gone` (the
+    (kind, referent)s open now and not before, and before and not now; the first season's `opened` is everything open at its end, since
+    nothing is read before it), `motion` (the season's `condition.worn` Events that carry a Receipt, which the gate mints only for a
+    subject whose before and after differ, `aperture._carries_a_receipt`'s reading) and `crossings` (`condition.band_crossed` Events),
+    `idle` and `persons` (the persons at the season's end with no executed act in it, `executed`'s `actor` and `season`), and `idle_two`
+    (those idle this season and the one before, `None` in the first). `taken[s]` is `(situations(w), sorted(w.persons))` taken in
+    `on_season` after season `s`. Reads only."""
+    log = list(w.log)
+    out, before, idle_before = [], set(), None
+    for s, (sit, persons) in enumerate(taken):
+        events = log[bounds[s]:bounds[s + 1] if s + 1 < len(bounds) else len(log)]
+        now = {(k, r) for k, rs in sit.items() for r in rs}
+        acted = {r["actor"] for r in executed.values() if r["season"] == s}
+        idle = {pid for pid in persons if pid not in acted}
+        out.append({"open": {k: len(sit[k]) for k in SITUATION_KINDS}, "opened": len(now - before), "gone": len(before - now),
+                    "motion": sum(1 for e in events if e.kind == "condition.worn" and any(isinstance(c, Receipt) for c in e.changes)),
+                    "crossings": sum(1 for e in events if e.kind == "condition.band_crossed"),
+                    "idle": len(idle), "persons": len(persons),
+                    "idle_two": None if idle_before is None else len(idle & idle_before)})
+        before, idle_before = now, idle
+    return out
+
+
+def _fmt_situations(r: dict) -> list:
+    """`situation_reading`'s season row as its printed lines: `open=<n by kind> opened=<n> gone=<n>`, `motion=<n> crossings=<n>` and
+    `idle=<n> of <persons> idle_two=<n or n/a>`."""
+    return ["open=" + ",".join(f"{k}:{n}" for k, n in r["open"].items()) + f" opened={r['opened']} gone={r['gone']}",
+            f"motion={r['motion']} crossings={r['crossings']}",
+            f"idle={r['idle']} of {r['persons']} idle_two={'n/a' if r['idle_two'] is None else r['idle_two']}"]
+
+
+# ---------------------------------------------------------------------------------------------
 # ONE SEEDED REALM, ONE ARM.
 # ---------------------------------------------------------------------------------------------
 
@@ -566,55 +642,86 @@ def drive(seed: int, seasons: int, arm: str, cap=None, on_season=None, world=Non
     return w, d, bounds
 
 
-def run_seed(seed: int, seasons: int, arm: str, cap=None, executed: bool = False, with_overlaps: bool = False) -> dict:
-    """`drive`, then `read`; the result carries the resolved-act count and each season's
-    `estimates` too.
+CONTROLS = ("none", "flat")
+
+
+def drive_control(seed: int, seasons: int, arm: str, cap=None, control: str = "none", on_season=None) -> tuple:
+    """`drive`, under `control` (B36.05, `--control`): `none` is `drive` unchanged; `flat` is the character ablation, `build_realm(seed, cap,
+    goals=False)` with `decision_spread.apply_control` (every person's pursuits and conviction set to the realm mean) run inside
+    `decision_spread.no_goals()` (the goals file read as empty). It changes who the persons are, not what the world does, so it is a control
+    beside the forcing arms and not one of them."""
+    if control not in CONTROLS:
+        raise ValueError(f"control {control!r} is not built; this tree runs {CONTROLS}")
+    if control == "none":
+        return drive(seed, seasons, arm, cap, on_season=on_season)
+    from . import decision_spread as DS
+    w = build_realm(seed, cap, goals=False)
+    DS.apply_control(w)
+    with DS.no_goals():
+        return drive(seed, seasons, arm, cap, on_season=on_season, world=w)
+
+
+def run_seed(seed: int, seasons: int, arm: str, cap=None, executed: bool = False, with_overlaps: bool = False,
+             control: str = "none", with_situations: bool = False) -> dict:
+    """`drive_control`, then `read`; the result carries the resolved-act count, each season's `estimates` and the world's end `hash`
+    too.
 
     `executed` (CR-15), off by default, adds `"executed"` (`read`'s executed rows over
     `refusal_sets`) and `"items"` (`executed_items`); the default result is the same without them.
+    `with_situations` (B36.05) adds `"situations"` (`situation_reading`, which reads `"executed"` for idleness); it moves nothing.
 
     ⚠ `resolved` IS `len(d.resolved)`, THE FOLD SET, AND KEEPS IT (REM-10 / HR-8): it is the count of
     acts that reached the fold, printed beside the act-store reading CR-15 adds, not instead of it.
     `corpus_run.attempts` counts what was ATTEMPTED (a contested act refused at admission included)."""
-    per, snaps = [], []
+    per, snaps, sits = [], [], []
 
     def on_season(w, _s, _n):
         per.append(estimates(w))
         if with_overlaps:
             snaps.append(told_snapshot(w))
-    w, d, bounds = drive(seed, seasons, arm, cap, on_season=on_season)
-    if executed:
+        if with_situations:
+            sits.append((situations(w), sorted(w.persons)))
+    w, d, bounds = drive_control(seed, seasons, arm, cap, control, on_season=on_season)
+    if executed or with_situations:
         refused, graded = refusal_sets(w, len(bounds))
         out = read(w.log, d.act_of, bounds, refused)
-        out["items"] = executed_items(out["acts"], out["executed"], refused, graded)
+        if executed:
+            out["items"] = executed_items(out["acts"], out["executed"], refused, graded)
     else:
         out = read(w.log, d.act_of, bounds)
     out["resolved"] = len(d.resolved)
     out["estimates"] = per
     out["closes"] = closes(w, d.act_of, bounds)
+    out["hash"] = w.content_hash()
     if with_overlaps:
         out["overlaps"] = overlaps(w, d, bounds, snaps)
+    if with_situations:
+        out["situations"] = situation_reading(w, bounds, sits, out["executed"])
     return out
 
 
-def compare(arms, seeds, seasons: int, cap=None, executed: bool = False, with_overlaps: bool = False) -> list:
-    """`[{"arm", "seeds": {seed: per_season}, "pooled": per_season}]`, one per arm in `arms` order.
+def compare(arms, seeds, seasons: int, cap=None, executed: bool = False, with_overlaps: bool = False,
+            control: str = "none", with_situations: bool = False) -> list:
+    """`[{"arm", "seeds": {seed: per_season}, "pooled": per_season}]`, one per arm in `arms` order, every realm run under `control`.
 
     `executed` (CR-15) adds, beside each of those, `"executed_per_season"` and `"executed_total"` on a
     seed's entry and `"executed_pooled"` on the arm's, the `executed_per_season` / `executed_summary`
     readings; every default key is read as before, and the pooled comparison the CLI prints as
-    EQUAL/DIFFER stays the default one."""
+    EQUAL/DIFFER stays the default one. A seed's entry also holds the end `hash` and, under `with_situations`, `situations`."""
     out = []
     for arm in arms:
         by_seed, pooled_rows, pooled_items = {}, [], []
         for seed in seeds:
-            r = run_seed(seed, seasons, arm, cap, executed, with_overlaps)
+            r = run_seed(seed, seasons, arm, cap, executed, with_overlaps, control, with_situations)
             by_seed[seed] = {"per_season": per_season(r["acts"].values(), seasons),
                              "unread": r["unread"],
                              "resolved": r["resolved"],
+                             "hash": r["hash"],
                              "estimates": r["estimates"], "closes": r["closes"]}
             if with_overlaps:
                 by_seed[seed]["overlaps"] = r["overlaps"]
+            if with_situations:
+                by_seed[seed]["situations"] = r["situations"]
             if executed:
                 by_seed[seed]["executed_per_season"] = executed_per_season(r["items"], seasons)
                 by_seed[seed]["executed_total"] = executed_summary(r["items"])
@@ -941,14 +1048,24 @@ def main(argv=None) -> int:
                          "printing its own report; every other mode takes exactly one")
     ap.add_argument("--n", type=int, help="seeded realms per arm (required without --draw-seeds)")
     ap.add_argument("--seasons", type=int, required=True)
-    ap.add_argument("--arms", nargs=2, choices=ARMS,
-                    help=f"two forcing arms to compare; built: {', '.join(ARMS)} "
+    ap.add_argument("--arms", nargs="+", choices=ARMS,
+                    help=f"two forcing arms to compare, or one to read alone; built: {', '.join(ARMS)} "
                          f"(required without --draw-seeds)")
     ap.add_argument("--cap", type=int, default=None,
                     help="build_realm's cast cap; omitted = build_realm's own None, the full realm")
     ap.add_argument("--overlaps", action="store_true",
                     help="after each seed print the overlaps block (G5, B38.02): executed acts whose occasion is a told claim, "
                          "by commensurate(hearer, last teller) as the season stood; a reading, no bar. Takes --n and --arms")
+    ap.add_argument("--situations", action="store_true",
+                    help="after each season's lines print the situations block (B36.05): `open=<n by kind> opened=<n> gone=<n>` "
+                         "(`situations`: seats, matters, custody and wars stamped for two or more persons), `motion=<condition.worn "
+                         "Events that moved a Site> crossings=<condition.band_crossed>` and `idle=<persons with no executed act> of "
+                         "<persons> idle_two=<idle two seasons running>`; a reading, no bar. Takes --n and --arms")
+    ap.add_argument("--control", choices=CONTROLS, default="none",
+                    help="`none` is the shipped realm (today's reading). `flat` (B36.05, the character ablation) runs the realm "
+                         "BESIDE the shipped one with every person flattened to the realm mean and the goals file read as empty "
+                         "(`drive_control`), printing every reading for both and, per seed, whether the two end hashes differ. "
+                         "Takes --n and --arms")
     ap.add_argument("--executed-only", action="store_true",
                     help="beside each current line print the executed reading (acts none of whose "
                          "Events is a refusal kind, cross antecedents cut to executed acts, depth "
@@ -986,6 +1103,8 @@ def main(argv=None) -> int:
 
     if args.at is not None and args.remove is None:
         ap.error("--at belongs to --remove")
+    if (args.situations or args.control != "none") and (args.null_scenes or args.remove is not None or args.draw_seeds is not None):
+        ap.error("--situations and --control belong to the arm comparison (--n, --arms)")
     if args.remove is None and not args.null_scenes and len(args.base_seed) != 1:
         ap.error("several --base-seed values belong to --remove and --null-scenes; every other mode "
                  "takes one")
@@ -1045,39 +1164,53 @@ def main(argv=None) -> int:
     if missing:
         ap.error(f"the following arguments are required: {', '.join(missing)}")
 
+    if len(args.arms) > 2:
+        ap.error("--arms names one arm or two")
     seeds = list(range(base_seed, base_seed + args.n))
-    res = compare(args.arms, seeds, args.seasons, args.cap, args.executed_only, args.overlaps)
     print(f"storybar seeds={seeds[0]}..{seeds[-1]} seasons={args.seasons} arms={list(args.arms)} "
           f"cap={args.cap} PYTHONHASHSEED={os.environ.get('PYTHONHASHSEED')}")
-    for i, arm_res in enumerate(res):
-        arm = arm_res["arm"]
-        for seed, sr in arm_res["seeds"].items():
-            print(f"[arm {i}:{arm}] seed={seed} resolved={sr['resolved']} unread={sr['unread']}")
-            for s, (this, cum) in enumerate(sr["per_season"]):
-                print(f"  season {s}: {_fmt(this)}")
-                print(f"  through {s}: {_fmt(cum)}")
+    hashes: dict = {}
+    for control in (("none", "flat") if args.control == "flat" else ("none",)):
+        res = compare(args.arms, seeds, args.seasons, args.cap, args.executed_only, args.overlaps, control, args.situations)
+        tag = "" if control == "none" else f" {control}"
+        for i, arm_res in enumerate(res):
+            arm = arm_res["arm"]
+            for seed, sr in arm_res["seeds"].items():
+                print(f"[arm {i}:{arm}{tag}] seed={seed} resolved={sr['resolved']} unread={sr['unread']}")
+                for s, (this, cum) in enumerate(sr["per_season"]):
+                    print(f"  season {s}: {_fmt(this)}")
+                    print(f"  through {s}: {_fmt(cum)}")
+                    if args.executed_only:
+                        ex_this, ex_cum = sr["executed_per_season"][s]
+                        print(f"  executed season {s}: {_fmt_exec(ex_this)}")
+                        print(f"  executed through {s}: {_fmt_exec(ex_cum)}")
+                    print(f"  estimates {s}: {_fmt_est(sr['estimates'][s])}")
+                    print(f"  {_fmt_closes(s, sr['closes'][s])}")
+                    if args.situations:
+                        print("\n".join(f"  {l}" for l in _fmt_situations(sr["situations"][s])))
                 if args.executed_only:
-                    ex_this, ex_cum = sr["executed_per_season"][s]
-                    print(f"  executed season {s}: {_fmt_exec(ex_this)}")
-                    print(f"  executed through {s}: {_fmt_exec(ex_cum)}")
-                print(f"  estimates {s}: {_fmt_est(sr['estimates'][s])}")
-                print(f"  {_fmt_closes(s, sr['closes'][s])}")
-            if args.executed_only:
-                print(f"[arm {i}:{arm}] executed seed={seed} total: {_fmt_exec(sr['executed_total'])}")
-            if args.overlaps:
-                print(f"[arm {i}:{arm}] overlaps seed={seed}")
-                print("\n".join(overlap_lines(sr["overlaps"])))
-        for s, (this, cum) in enumerate(arm_res["pooled"] if len(seeds) > 1 else ()):
-            print(f"[arm {i}:{arm}] pooled season {s}: {_fmt(this)}")
-            if args.executed_only:
-                ex_this, ex_cum = arm_res["executed_pooled"][s]
-                print(f"[arm {i}:{arm}] pooled executed season {s}: {_fmt_exec(ex_this)}")
-            print(f"[arm {i}:{arm}] pooled through {s}: {_fmt(cum)}")
-            if args.executed_only:
-                print(f"[arm {i}:{arm}] pooled executed through {s}: {_fmt_exec(ex_cum)}")
-    equal = res[0]["pooled"] == res[1]["pooled"]
-    print(f"arms {args.arms[0]} vs {args.arms[1]}: "
-          f"{'EQUAL' if equal else 'DIFFER'} on every pooled season reading")
+                    print(f"[arm {i}:{arm}{tag}] executed seed={seed} total: {_fmt_exec(sr['executed_total'])}")
+                if args.overlaps:
+                    print(f"[arm {i}:{arm}{tag}] overlaps seed={seed}")
+                    print("\n".join(overlap_lines(sr["overlaps"])))
+                if args.control == "flat":
+                    print(f"[arm {i}:{arm}{tag}] hash seed={seed} {sr['hash']}")
+                    hashes[(control, i, seed)] = sr["hash"]
+            for s, (this, cum) in enumerate(arm_res["pooled"] if len(seeds) > 1 else ()):
+                print(f"[arm {i}:{arm}{tag}] pooled season {s}: {_fmt(this)}")
+                if args.executed_only:
+                    ex_this, ex_cum = arm_res["executed_pooled"][s]
+                    print(f"[arm {i}:{arm}{tag}] pooled executed season {s}: {_fmt_exec(ex_this)}")
+                print(f"[arm {i}:{arm}{tag}] pooled through {s}: {_fmt(cum)}")
+                if args.executed_only:
+                    print(f"[arm {i}:{arm}{tag}] pooled executed through {s}: {_fmt_exec(ex_cum)}")
+        if len(res) == 2:
+            equal = res[0]["pooled"] == res[1]["pooled"]
+            print(f"arms {args.arms[0]} vs {args.arms[1]}{tag}: "
+                  f"{'EQUAL' if equal else 'DIFFER'} on every pooled season reading")
+    for (control, i, seed), h in hashes.items():
+        if control == "flat":
+            print(f"control flat vs none: seed={seed} hash {'EQUAL' if h == hashes[('none', i, seed)] else 'DIFFERS'} (arm {i}:{args.arms[i]})")
     return 0
 
 
