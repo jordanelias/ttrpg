@@ -5,7 +5,7 @@ that is not a boolean, never loads. Each test plants the defect in a copy of `ve
 the unplanted copy is the control.
 
 B11.66 (Exact edits 2 to 7). At `notice_arm: on` a bystander admitted to a deed draws once whether he saw it (`epistemic.notice`); the arm
-SHIPS `on` (R07.fi, B98.18), and each test below sets the arm it reads. The hand world is `harness/scenarios.py`'s forging (`FORGER` forges in the room of
+SHIPS `off` (B98.18 is held, see HANDOFF_FI.md), and each test below sets the arm it reads. The hand world is `harness/scenarios.py`'s forging (`FORGER` forges in the room of
 two non-party witnesses, `p_low` and `p_mid`), flat-folded so the forging lands; `notice` is asked of the logged Event over many world
 seeds (the key is `H(seed, tick, pid, "notice:" + event id)`, so the seed is the sample), and the realm tests read the seeded realm.
 """

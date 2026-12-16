@@ -9477,6 +9477,18 @@ rows:
     unblocks:  "a realm in which a told self-claim is a person's best (a cast row that unaware-marks a key and a teller who reaches him); then the flip reads"
     cite:      "MEASURED at v16 R07.fi: `HASH` of `build_realm(s, fixtures=DEFAULT_FIXTURES.sweep('self_told_floor', f))` after `populated.run(2, s)`, s in 0..2, f in 0.0, 0.5; control is 0.0"
     source:    "workplan v16 R07.fi (registers/handoffs/HANDOFF_FI.md; PR of this track)"
+  - id:        H-1464
+    tier:      1
+    hole:      "`notice_arm` `on` AND `notice_ob` `plain` ARE READ AND HELD, NOT SHIPPED (v16 R07.fi, B98.18, B98.19). The gate reads (seeds 0 to 2, one season: all four bands drawn; claim.deposited falls from 12275, 10236, 10124 to 4005, 3906, 3733 at `routine`, and to 5108, 4579, 4592 at `plain`; `plain` is the lowest level at which no band is over 80% pooled: Failure 75% at plain, 89% at routine). Shipping `on` turns 105 tests red that were not red at the base (74 after `probes.tiny_world`'s default pins the arm off): every test that reads what a bystander deposits at the shipped fixtures. With the arm off in those tests 104 of the 105 pass. The two flips are reverted in the branch; the fixture lines and the probe stand here."
+    kind:      "MECHANISM"
+    owner:     "`engine/season/data/fixtures.py` (`notice_arm`, `notice_ob`) and the ~45 test files that read a bystander's deposit at the shipped arm (B49.04's `telling_hearers` pin in `test_season_shape.py::_t4_person` is the precedent: the test names the arm it reads)"
+    grade:     "measured"
+    default:   "kept: `notice_arm` off, `notice_ob` routine"
+    site:      "engine/season/data/fixtures.py notice_arm, notice_ob"
+    sweep:     []
+    unblocks:  "a ruling or a coordinator order: ship `on` with `notice_ob` `plain` and pin the arm in the 74 to 105 tests (mechanical, about 45 files; `tiny_world`'s default accounts for 31), or leave it off; the flip is two lines"
+    cite:      "MEASURED at v16 R07.fi: lane run `tests_for_diff.py --base 74607db51 --run` (season_loop) with both flips: 151 reds against 48 carried at 6b5199efb; with `notice_arm` off in the 41 files 1 new red (`test_t4`, said_choices, fixed)"
+    source:    "workplan v16 R07.fi (registers/handoffs/HANDOFF_FI.md; PR of this track)"
 
 discharges:
   D1:   "row:H-01"
