@@ -1021,7 +1021,7 @@ def regard_parts(p: Person, referent: str, fx=None) -> RegardParts:
     dv = float(fx.get("dues_valence"))
     if dv < 0:
         raise ValueError(f"dues_valence {dv} must be >= 0 (B38.07)")
-    dues = (-dv * dues_unmet(p, referent, int(fx.get("estimate_window_seasons"))) or 0.0) if dv else 0.0     # `or 0.0`: no lapse reads 0.0, never -0.0
+    dues = 0.0 - dv * dues_unmet(p, referent, int(fx.get("estimate_window_seasons"))) if dv else 0.0     # `0.0 -`, not `-`: no lapse reads 0.0, never -0.0
     # v11 CR-31: the caste estimate, `heritage_regard`, a third term at its own gain (0 reads nothing: the control). It reads `p`'s own ledger and
     # own convictions only.
     return RegardParts(stored, judged, told, heritage_regard(p, referent, fx), sentenced, dues)
