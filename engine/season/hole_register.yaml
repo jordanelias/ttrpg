@@ -9375,6 +9375,19 @@ rows:
     cite:      "[ASSUMPTION: the range [0, 1] and its four sweep points -- basis: SYN_B proposes 0.5 (a half per holder: a third holder reads a quarter of the founder); 1.0 is no discount, 0 the control; Jordan to correct.] FALSIFIER `engine/season/tests/test_inst_syn_b_deed_ledger.py::test_control_legitimacy_unchanged_at_zero` (a `seat` at 0 reads today's value for every pair) and `::test_the_chain` (the heir, the unheard predecessor, the third holder, the usurper)"
     source:    "workplan v16 B32.07 (SYN_B edit 1; R04.c2's H block, slot 1)"
 
+  - id:        H-1222
+    tier:      1
+    kind:      "PRODUCER"
+    hole:      "NO LAWFUL `revoke` IS CHOSEN (S-R04.c2.02). After `opening_set` was narrowed to the seats the exercised seat's own rule reaches (`decision/options.py`, person-side), every unlawful `revoke` is gone (parent sha: attempted 1, 2, 1 at seeds 0 to 2, two seasons, every one refused `revoke.unauthorized`: a peer duchy, or a seat declaring no basis) and none is attempted: `revoke` executed via a seat reads 0, 0, 0 (aperture 2, seeds 0 1 2). The attempts the parent read came only from the mass of wrong formations. `world_q.recalls` is the one occasion that names a man to strip, and it never fires: the highest suspicion any seated person reached is 2 against `Fixtures recall_suspicion` 3."
+    owner:     "`queries/world_q.py::recalls` (the occasion) and `data/fixtures.py::Fixtures.recall_suspicion` (its threshold); `decision/options.py::opening_set` (the formation narrowing, built)"
+    grade:     "absent"
+    default:   "none"
+    site:      "`aperture 2 --seeds 0 1 2`'s `revoke` column: formed for 4 persons per seed, attempted 0"
+    sweep:     []
+    unblocks:  "R-04.a's `revoke` conjunct; the revoke arm of B32.14's room"
+    cite:      "Read at the c2 PR's tree (workplan v16 §7.4, R04.c2; seeds 0, 1, 2, two seasons). Not repaired: widening `REVOCATION_RULES` is B32.21 (deferred) and changing `recall_suspicion` is a calibration no row of this track owns. The repair that fits the card is an occasion for `revoke` (what makes a seat-holder choose to strip a subordinate)."
+    source:    "workplan v16 S-R04.c2.02; R04.c2's H block, slot 2"
+
   - id:        H-694
     tier:      1
     hole:      "HOW FAR A SENTENCE LOWERS A HEARER'S REGARD FOR THE CONVICTED -- `sentence_gain` (B27.04; SC_C edits 3-4). `queries/person_q.py::sentenced_deeds` (read by `regard_parts`, not `deeds_judged`, a `(judged, told)` pair) sums, over every deed claim `(referent, k, True)` of a `counterparty_kinds` kind (`matter.determined`, `arrest.made`) the holder holds, the sum of `0 - relation`, `relation = 1 + regard_gain * clamp(stance_toward(p, doer) / STANCE_MAX, -1, 1)` where the claim's `seen.who` pairing names the judge and `1` where it names none; `regard` adds `sentence_gain * sentenced`. A hearer who reveres the judge discounts the convicted by more, one who despises him by less, so a sentence is the judge's word about the party credited as the judge is credited. No document gives the magnitude."

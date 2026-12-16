@@ -6678,7 +6678,8 @@ OCCASION_TERMS = (
     "detainee", "dispute", "accusable", "plot_target", "founder", "enemy",
     "fabric", "resented", "needy", "upkeep", "market", "settlement",
     "complaint", "governor", "petition_held",      # B12c: the classed terms the material verbs added (each name its producer's noun); B25.05: the petition's matter, its addressees, and a petition held by its addressee
-    "estate")                                      # B37p.03: a dead kinsman's estate object he is heir to (`estates_named`)
+    "estate",                                      # B37p.03: a dead kinsman's estate object he is heir to (`estates_named`)
+    "errand")                                      # v16 S-R04.c2.01: `errands`, `dispatch`'s occasion
 # v14 B48.02: the roster `rosters.yaml: rosters.occasion_answers` names occasions by these terms, so a key that names none is refused at import.
 _OCCASION_TERM_SET = frozenset(OCCASION_TERMS)
 if set(OCCASION_ANSWERS) - _OCCASION_TERM_SET:
@@ -7363,7 +7364,10 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
              ("petition_held", petitions_held(w, p)),
              # B37p.03 (CP-T10-07, AM-F-02; [ASSUMPTION; medium; Jordan to correct; revert: drop the term]), APPENDED LAST: THE ESTATE OBJECTS OF A DEAD
              # KINSMAN HE IS HEIR TO AND HAS HEARD DEAD (`estates_named`), as the class `World.class_of` gives each. `()` while nobody's estate names him.
-             ("estate", estates_named(w, p)))
+             ("estate", estates_named(w, p)),
+             # v16 S-R04.c2.01 ([ASSUMPTION; Jordan to correct; revert: drop the term and its `occasion_answers` row]), APPENDED LAST: THE MEN A SEAT OF HIS
+             # GRANTING `dispatch` MAY ORDER, WHERE HIS OWN LEDGER HOLDS A PLACE IN ITS PURVIEW IN NEED (`errands`), as `Person` -- the occasion `errand`, which `dispatch` answers.
+             ("errand", errands(w, p)))
     added = tuple(i for _, ids in terms for i in ids)
     # v10 IN-12 step 5 ([ASSUMPTION; medium; Jordan to correct]): AND, LAST, THE PRISONERS HIS SEATS HOLD
     # (`detainees_held`), as `Detainee` -- the restrained-persons class, named here because it is no
@@ -8798,3 +8802,33 @@ def flow_stakes(w: World, p: Person, classes: frozenset = FLOW_STAKE_CLASSES) ->
             continue
         out.extend(x for x in sorted(s.referents | s.parties) if x != p.id)
     return _of_stamped_class(w, tuple(dict.fromkeys(out)), classes)
+
+
+from .person_q import commanded_read      # v16 S-R04.c2.01: the men a seat of his may order, as his own state names them (`errands`)
+
+
+def errands(w: World, p: Person) -> tuple:
+    """THE MEN `p` HAS AN ERRAND FOR (v16 S-R04.c2.01, `dispatch`'s occasion; `vacancies`' and `heirs_named`' shape), sorted, each once: for each seat of
+    his own live `hold`s whose grant carries `dispatch` (`Tenure.granted_acts`, the one owner of the grant's shape) and whose purview reaches a place his OWN
+    ledger holds in need (`places_in_need`, the one reader of a known shortfall), the men that seat may order -- those he reads as commanded through it
+    (`person_q.commanded_read(p, seat)`: his sworn men and the holders he names of other seats, his own ledger) and that the fold's own basis admits
+    (`commands`, the rule `_req_dispatch` asks, so no man is named whom the order would be refused for). The ids come from his own ledger; the store is
+    asked only to gate them (`purview_reaches`, `commands`), D-6. `()` for a man granted no `dispatch`, or who has heard of no need in its purview.
+
+    IT OPENS THE QUESTION AND DECIDES NOTHING (A-47): `questions_for` stamps the men as `Person` (`dispatch`'s class) under the occasion `errand`
+    (`rosters.yaml: rosters.occasion_answers`: `dispatch` answers it), and whether he sends one is his draw. ⚠ TWO LIMITS, STATED: (1) the order names no
+    destination (`dispatch`'s `dest` is formed by nothing), so the errand is the need's occasion and not its route; (2) a SHARED-CLASS COST, `recalls`'
+    precedent: the other `Person`-classed rows (`capture`, `retain`, `interview`, `tie`) form on the stamped men too, and the fold disposes.
+    [ASSUMPTION; Jordan to correct; revert: drop the `errand` term in `questions_for`, its `occasion_answers` row and its `OCCASION_TERMS` member.]
+    Resolver-side and read-only."""
+    seats = [t.object for t in p.tenures if t.kind == "hold" and t.live and t.object in w.offices and "dispatch" in t.granted_acts]
+    if not seats:
+        return ()
+    needy = places_in_need(w, p)
+    if not needy:
+        return ()
+    out: set = set()
+    for s in seats:
+        if any(purview_reaches(w, w.offices[s], r) for r in needy):
+            out.update(x for x in commanded_read(p, s) if x in w.persons and commands(w, p.id, s, x))
+    return tuple(sorted(out))

@@ -6281,6 +6281,11 @@
               "transfer",
               "open_case"
             ]
+          },
+          "errand": {
+            "answered_by": [
+              "dispatch"
+            ]
           }
         }
       },
