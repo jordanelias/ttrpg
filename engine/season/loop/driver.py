@@ -402,8 +402,7 @@ class SeasonDriver:
                     _key = opportunity_key(a.verb, subject_of(a), a.payload)
                     if _key is not None:        # an act that names nothing is never recorded
                         self._realised.setdefault(a.actor, set()).add(_key)
-            for a in acts:
-                if a.id in _barred_acts and (_rk := refusal_key(a.verb, subject_of(a), a.payload, a.via)) is not None:
+                elif a.id in _barred_acts and (_rk := refusal_key(a.verb, subject_of(a), a.payload, a.via)) is not None:
                     self._refused.setdefault(a.actor, {})[_rk] = (subject_of(a), _other_of(a), w.tick, r)
             for e in events:
                 w.log.append(e)              # S19.5 -- ONE LOG, NOT TWO
