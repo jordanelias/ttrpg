@@ -174,8 +174,8 @@ def _arc_pair(orch, contact, seed, t=5):
     single variable — both arms then share one contact set, one pool, and one RNG stream.
 
     ⚠ THE ISOLATION IS SCENARIO-DEPENDENT, NOT STRUCTURAL (critic finding C). `cell_facing_vec`
-    also feeds `_per_cell_angle_mod`, which gates charge-shock, envelopment-shock and brace-recoil,
-    and feeds `_compute_atom_sides`. Those are inert HERE only because this fixture has no `brace`
+    also feeds `_per_cell_angle_mod`, which gates charge-shock, envelopment-shock and brace-recoil.
+    Those are inert HERE only because this fixture has no `brace`
     instruction, no momentum differential, and one subunit per side. Add an instruction or a second
     body and "only the arc varies" quietly stops being true. Stated so the next author does not
     inherit the precondition silently — which is how the confound this replaces was inherited.

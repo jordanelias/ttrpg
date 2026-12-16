@@ -288,8 +288,6 @@ def _compute_atom_sides(pairs):
     sides = {}
     for _p in pairs:
         for _datom, _aatom, _dcells, _acells in ((_p["atom_b"], _p["atom_a"], _p["b_cells"], _p["a_cells"]), (_p["atom_a"], _p["atom_b"], _p["a_cells"], _p["b_cells"])):
-            if _datom.routed:
-                continue
             sides.setdefault(id(_datom), set()).add(_contact_face(_datom, _aatom, _dcells, _acells))
     return sides
 
@@ -945,8 +943,8 @@ _ARC_COINCIDENT = 1e-6       # [JUSTIFIED: a thousand times units._BODY_TOL (1e-
 
 
 def _contact_face(dfd, atk, dfd_cells, atk_cells):
-    """The face of `dfd` that `atk` strikes, in the struck body's frame: `F` front, `L` or `R` the flank on that hand, `B` rear. The one reader of a
-    contact's bearing; `_arc_of` names its arc and `_compute_atom_sides` counts its distinct faces."""
+    """The face of `dfd` that `atk` strikes, in the struck body's frame: `F` front, `L` or `R` the flank on that hand, `B` rear. The reader of a
+    contact's face for the arc (`_arc_of`) and for the face count (`_compute_atom_sides`); `_compute_front_fixers` reads whole-body centroids and is a separate reader."""
     at, by = dfd.mean_position(dfd_cells), atk.mean_position(atk_cells)
     if at is None or by is None or dfd.cur_troops <= 0 or fmath.hypot(by[0] - at[0], by[1] - at[1]) < _ARC_COINCIDENT:
         return 'F'   # no bearing (the two contact means coincide): nothing is struck from a side
@@ -1338,12 +1336,14 @@ ROUT_CONTAGION_MORALE_HIT = 1  # [canonical: designs/provincial/mass_battle_v30.
 FREED_ATTACKER_FLANK_PENALTY = 1  # [canonical: §A.4 octagon YELLOW = -1D]
 
 
-def discipline_check_cascade(unit):
+def discipline_check_cascade(unit, tick=None):
     """Discipline check Ob 1 for morale cascade.
-    Returns True if unit PASSES (resists cascade).
+    Returns True if unit PASSES (resists cascade). With `tick` the roll is also named in the trace (`kind='shock'`, B19.06's sites).
     [canonical: designs/provincial/mass_battle_v30.md §A.12 — Ob 1 check]"""
     # [canonical: params/mass_combat.md — roll_pool uses TN 7 default]
     net = roll_pool(unit.discipline)
+    if tick is not None:
+        trace_event('draw', tick=tick, side=unit.faction, unit=getattr(unit, 'name', '?'), kind='shock', band=degree_label(net, MORALE_CASCADE_OB))
     return net >= MORALE_CASCADE_OB
 
 

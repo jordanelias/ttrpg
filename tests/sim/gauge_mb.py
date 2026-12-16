@@ -616,7 +616,7 @@ _BAND = {r[0]: (r[2], r[3]) for r in RESULTS}
 
 _SPEAR_UNIT = 300       # troops in one spear unit of the even-foot and numbers scenarios (a unit is at least 4 cells of 50: 200)
 _FIXED_UNITS = 2        # T-9 at a fixed unit count: both sides field this many units and the larger side's units are 2 or 3 times the size
-_HEAD_WEIGHT = 10.0     # T-9 on the headcount path: no order of battle, a side is one person's weight (`MassBattleInput.weights`), the larger side's 1, 2 or 3 times this
+_HEAD_WEIGHT = 1.0      # T-9 on the headcount path: no order of battle, a side is one person's weight (`MassBattleInput.weights`), the larger side's 1, 2 or 3 times this
 _UPHILL, _WALLED = 'T4', 'T1'   # a geography territory the terrain table reads as uphill (fort 0), and any territory a fortification makes a WALLS field (fort 1)
 _EVEN_FOOT_UNITS = 4    # two equal spear armies of 4 x 300 = 1200 troops (an army is at least MIN_ARMY_TROOPS = 1000)
 _PRESET_WEIGHT = 20     # "the preset army of a weight-20 faction": one cohort of weight 20 with a full Site of every kind
@@ -707,7 +707,7 @@ def _scenario(key):
 # per-scenario cost, heaviest first, so the pool is not left waiting on the 20,000-troop armies
 SCENARIOS = ('combined', 'combined_nohorse', 'foot', 'charge_levy', 'charge_pike', 'charge_shaken', 'charge_control',
              'numbers_1', 'numbers_2', 'numbers_3', 'fixed_1', 'fixed_2', 'fixed_3', 'head_1', 'head_2', 'head_3', 'foot_uphill', 'foot_walls')
-EVEN_SCENARIOS = ('foot', 'combined', 'combined_nohorse', 'charge_control', 'numbers_1', 'fixed_1', 'head_1', 'foot_uphill', 'foot_walls')   # the seats are the two sides: gate 3's control
+EVEN_SCENARIOS = ('foot', 'combined', 'combined_nohorse', 'charge_control', 'numbers_1', 'fixed_1', 'head_1')   # not foot_uphill or foot_walls: the ground favours the defender by construction, so the seats are not equal there   # the seats are the two sides: gate 3's control
 _ROW_SCENARIOS = {
     'T-1': ('foot', 'combined', 'combined_nohorse'), 'T-2': ('foot', 'combined_nohorse'),
     'T-3': ('combined', 'combined_nohorse'), 'T-4': ('foot', 'combined'),
@@ -1411,7 +1411,7 @@ def arms_table(scenarios=None, arms=None, n=RESULTS_N, seed_base=0, jobs=None, o
         for label, shift, band, shows, pc, pm in rows:
             out(f"     {label:36} shift {100 * shift:+6.1f}pp vs band {100 * band:.1f}pp: {'shows' if shows else 'inside the band'}  [n {n}; choice {_pct(pc)}, mirror (control) {_pct(pm)}]")
     out("\n--- reading 5: the ten rows of the calibration table (T-1..T-10) in every arm; scenarios: the cheap ones (the two `combined` armies cost about 20 s a field, T-3 is not run) ---")
-    cheap = set(scenarios) if scenarios else {k for k in SCENARIOS if k not in ('combined', 'combined_nohorse')}
+    cheap = set(scenarios) if scenarios else {k for k in SCENARIOS if k not in ('combined', 'combined_nohorse', 'head_1', 'head_2', 'head_3', 'foot_uphill', 'foot_walls')}   # the arm path (`_arm_fight`) fights open ground at weight 1: a key it cannot build is not run in it
     for name, cfg in cols:
         buf = []
         with _applied(cfg):

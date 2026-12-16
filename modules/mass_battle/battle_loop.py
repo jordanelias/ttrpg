@@ -100,7 +100,7 @@ def run_battle(unit_a, unit_b, max_ticks=18, on_window=None):  # [canonical: mas
         MB_ENVELOP_SHOCK, MB_FRONTAGE_BLEND, MB_FRONTAGE_REF, MB_NODE_COHESION, PER_CELL,
         STAND, UNIT_ROUT_FLOOR, TICKS_PER_PHASE, _draw_friction, rout_exits, captured_exits, stand_fall,
         _engaged_cols, _engaged_cells, _is_moving_atom, _unit_snapshot, apply_to_subunit, assign_targets, file_keys,
-        MORALE_CASCADE_OB, attribute_hp_loss, check_orders, degree_label, roll_pool, distribute_casualties,
+        attribute_hp_loss, check_orders, discipline_check_cascade, distribute_casualties,
         distribute_casualties_cellwise, find_contacts, phase_boundary, resolve_cross_side_contention,
         resolve_engagements, resolve_engagements_cascading, resolve_toi_and_commit, separate_all_bodies,
         sync_col_grid, trace_event, tracing_on, tracing_spatial, turn_to_face_aggressors, update_stamina, volley_phase,
@@ -424,7 +424,7 @@ def run_battle(unit_a, unit_b, max_ticks=18, on_window=None):  # [canonical: mas
         # "checked against Discipline". This is that check, at the scale run_battle already commits damage at
         # (above, dmg_a/dmg_b — NOT the multi-unit loop's cross-pair post-processing (`systems/mass_battle/sim/multi.py`)). A unit flagged shocked
         # this tick (result["shocked_a"/"shocked_b"], OR-accumulated over every engaged pair/sub-phase) rolls
-        # discipline_check_cascade (Ob 1); on FAIL (does not resist), the damage it received this tick erodes
+        # discipline_check_cascade (Ob 1, named in the trace as kind='shock'); on FAIL (does not resist), the damage it received this tick erodes
         # morale by the SAME formula the multi-unit loop's freed_attacker path uses (erosion = dmg /
         # (agg_discipline x command), via cascade_morale_hit). The sibling CHARGE-shock branches in
         # resolve_engagements are a different mechanism. MB_ENVELOP_SHOCK-gated defensively (shocked_a/b can
@@ -435,11 +435,8 @@ def run_battle(unit_a, unit_b, max_ticks=18, on_window=None):  # [canonical: mas
                 if not _shocked or u.routed or u.disordered:
                     continue
                 _sdisc = u.agg_discipline()
-                if _sdisc > 0 and u.command > 0:
-                    _net = roll_pool(u.discipline)   # the `discipline_check_cascade` roll, taken here so the draw is named in the trace (B19.06's sites)
-                    trace_event('draw', tick=t, side=u.faction, unit=getattr(u, 'name', '?'), kind='shock', band=degree_label(_net, MORALE_CASCADE_OB))
-                    if _net < MORALE_CASCADE_OB:
-                        u.cascade_morale_hit(_dmg / (_sdisc * u.span()))   # the commander's span: the hit is army-wide (27A-5)
+                if _sdisc > 0 and u.command > 0 and not discipline_check_cascade(u, tick=t):
+                    u.cascade_morale_hit(_dmg / (_sdisc * u.span()))   # the commander's span: the hit is army-wide (27A-5)
 
         # Rout check AFTER both erosions applied — per-subunit, then derive the unit rout
         # [ED-MB-0041 Tier-2] The two rout triggers share one clock: morale collapse and the annihilation
