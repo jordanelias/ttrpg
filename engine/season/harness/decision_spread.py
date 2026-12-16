@@ -330,7 +330,7 @@ def profile_key(w, p) -> tuple:
     fac = tuple(o for o in commits if o in w.propositions and o in FACTION_BY_PROP)
     # ORG GOALS ONLY: each cast person's own want (`prop_<cid>`) is unique to them, so counting it would make
     # every two persons with a want differ by construction and the identical-profile reading vacuous.
-    goals = tuple(o for o in commits if o not in fac and goals_data.goal(o) is not None)
+    goals = tuple(o for o in commits if o not in fac and goals_data.goal(o, w.fixtures) is not None)
     return (pur, aff, fac, goals)
 
 
@@ -621,18 +621,18 @@ def read_retest(w, ticks: int = RETEST_TICKS) -> dict:
 # --season
 
 
-def goal_class(q) -> str:
+def goal_class(q, fx=None) -> str:
     """The one classifier of a question's goal class: for a `need` question, `own want` (about a
     `prop_` Proposition), `creed` (about a faction's Proposition), the org goal's id (a goal in
     `goals_data`) or `other need`; `-` for a non-`need` source. `play_season` calls it, and
-    `harness/aperture.py::class_label` calls it. No second classifier is written."""
+    `harness/aperture.py::class_label` calls it. No second classifier is written. `fx` is the world's `Fixtures` (B47.08: its drawn Tension's rows are org goals too)."""
     if q.source != "need":
         return "-"
     if q.about.startswith("prop_"):
         return "own want"
     if q.about in FACTION_BY_PROP:
         return "creed"
-    return q.about if goals_data.goal(q.about) is not None else "other need"   # an org goal, by id
+    return q.about if goals_data.goal(q.about, fx) is not None else "other need"   # an org goal, by id
 
 
 def play_season(w, seasons: int = 1, rebuild=None) -> dict:
@@ -659,7 +659,7 @@ def play_season(w, seasons: int = 1, rebuild=None) -> dict:
         # `make_chooser`'s observer hook: what the chooser itself ranked, scored and sampled (B09.13). Nothing is
         # scored again and nothing is steered; `choose.deciding_term` is the one owner of the attribution rule.
         tally_split(split, p.id, CH.deciding_term(ranked, terms, sampled[0] if sampled else None, CH.own_temperature(p, w.fixtures)))
-        key = (q.source, goal_class(q))
+        key = (q.source, goal_class(q, w.fixtures))
         answered[key] += 1
         heard.append(key)
 

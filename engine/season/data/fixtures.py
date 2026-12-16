@@ -583,6 +583,12 @@ DEFAULT_FIXTURES = Fixtures(
     # [ASSUMPTION; medium; Jordan to correct; revert: `()`]
     # [JUSTIFIED: engine/season/hole_register.yaml H-26 -- `site: Fixtures territory_yield_scale`, graded `assumption`; a card's scale is a drawn world-gen term the source states no value for, so it is injected empty and the cards (`tensions.yaml`) carry the numbers]
     territory_yield_scale=(),         # `H-26`, `()` (control, SHIPPED) / a card's `yield_scale` rows
+    # B47.08 (H-550): THE TENSION'S GOAL ROWS, the drawn card's `Goal`s, carried by the world that drew them: `build_realm(tensions=True)` sweeps a NEW Fixtures value
+    # holding them (never a mutation of this default), and `data/goals.py::goal(id, fx)` and `world_rows(fx)` read them, so the person-side readers (`decision/`, AX-2:
+    # no World) and the world-side ones read one source, two worlds in one process keep their own rows and a snapshot resumes only under them (`fixtures_digest`).
+    # `()` is the control and SHIPS: no card is drawn.
+    # [JUSTIFIED: engine/season/hole_register.yaml H-550 -- `site: Fixtures tension_goals`; a drawn world-gen term, injected empty, the cards (`tensions.yaml`) carry the rows]
+    tension_goals=(),                 # `H-550`, `()` (control, SHIPPED) / the drawn card's goal rows
     # ⚠ `W8` / `H-11`. #353 §10.4 makes `MatterKind` open and V2 gives the draw's SHAPE -- *from
     # the containing rung's stores, scaled by weight* -- and no weights. Registry row, not literal.
     subsistence_weight=SUBSISTENCE_WEIGHTS,

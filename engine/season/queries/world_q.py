@@ -4108,7 +4108,7 @@ def goal_referents(w: World, p: Person, prop) -> tuple:
     nothing of the world either.
 
     No TRACE row is written (`ambitions`' reason): Q4 calls this once per ambition per person."""
-    goal = _goals.goal(prop.id)
+    goal = _goals.goal(prop.id, w.fixtures)
     if goal is None:
         return (prop.subject,)
     return _goal_referents(w, p, goal, prop, frozenset())
@@ -4141,7 +4141,7 @@ def _goal_referents(w: World, p: Person, goal, prop, path: frozenset) -> tuple:
         return ()
     against = ()
     if "against" in obj:
-        target = _goals.goal(obj["against"])
+        target = _goals.goal(obj["against"], w.fixtures)
         if target is not None:
             against = _goal_referents(w, p, target, w.propositions.get(target.id), path | {goal.id})
     return deed_doers(p.ledger, obj, p.id, against)
@@ -4181,7 +4181,7 @@ def current_stage(w: World, p: Person, ambition, weigh=None) -> Optional[dict]:
     answers a stem from a claim whose predicate IS that stem and WITNESS deposits no `claim.held` claim
     (`LEDGER_DERIVED_STEMS`): it reads UNKNOWN for everyone, and so does not pass. The loader
     (`data/goals.py::_predicate`) therefore refuses the form, so no stage can be authored over it."""
-    goal = _goals.goal(ambition)
+    goal = _goals.goal(ambition, w.fixtures)
     prop = w.propositions.get(ambition)
     if goal is None or goal.stages is None or prop is None:
         return None
@@ -4205,7 +4205,7 @@ def believed_met(w: World, p: Person, ambition) -> bool:
     so does one naming no referent (nothing is passed on nobody). Person-side (`current_stage`'s reader), so a want he
     believes met that the world does not hold met reads `True`: a false belief at work, which the source intends. It
     stands BESIDE `aim_state`, which reads the world (a rung its org holds), and neither reads the other. Stored nowhere."""
-    goal = _goals.goal(ambition)
+    goal = _goals.goal(ambition, w.fixtures)
     prop = w.propositions.get(ambition)
     if goal is None or goal.stages is None or prop is None:
         return False
@@ -4234,7 +4234,7 @@ def opens_mandatory(w: World, p: Person, ambition) -> bool:
     `opens: mandatory` and, for some referent, the stage `current_stage` stands him on is the row's LAST. `False` for an
     ambition with no row, a row that opens `ordinary`, a person who has not reached the last stage, and one who has passed
     it (that is `believed_met`: no question is raised). It reads where he stands and chooses no act."""
-    goal = _goals.goal(ambition)
+    goal = _goals.goal(ambition, w.fixtures)
     if goal is None or goal.stages is None or goal.stages.opens != _goals.OPENS_MANDATORY:
         return False
     cur = current_stage(w, p, ambition)
@@ -4290,7 +4290,7 @@ def aim_state(w: World, p: Person, prop) -> str:
     no TRACE row is written
     (Q4 asks once per ambition per person, `goal_referents`' reason). AX-6 clause 3: the rule reads live edges and
     is undone by an act (a rung lost), so it is not monotone in the ended-edge set. An unknown rule name REFUSES."""
-    goal = _goals.goal(prop.id)
+    goal = _goals.goal(prop.id, w.fixtures)
     if goal is None:
         return "open"
     rule = roster_map("goal_object_kinds", "aim").get(goal.object["kind"])
@@ -4313,7 +4313,7 @@ def aim_state(w: World, p: Person, prop) -> str:
 _DEED_DOERS_SIDE = -1
 
 
-def engaged_poles(faction: str) -> tuple:
+def engaged_poles(faction: str, fx=None) -> tuple:
     """THE AFFILIATION POLES A FACTION'S OWN GOALS ENGAGE, and the side each takes: `((affiliation,
     sign), ...)` in `goals.yaml` order, one pair per goal (v9 IN-70's affiliation term). A goal engages
     a pole when its `object:` is a `deed_doers` naming it (`engaging: <affiliation>`, IN-67's form); its
@@ -4322,9 +4322,10 @@ def engaged_poles(faction: str) -> tuple:
     seats' goals are theirs, not the faction's (`expected`'s scope). The creed engages no pole: it names
     a leader, not an affiliation [ASSUMPTION; medium; Jordan to correct; revert: the creed's engagement
     (`data/affiliations.py::engagement`) joins the pairs, signed by it; the entry's text names "goals
-    or creed"]. Reads the one goals loader; no World."""
+    or creed"]. Reads the one goals loader; no World. `fx` (B47.08): the world's `Fixtures`, whose drawn Tension rows are its goals too
+    (`data/goals.py::world_rows`)."""
     return tuple((g.object["engaging"], g.stance if g.stance is not None else _DEED_DOERS_SIDE)
-                 for g in _goals.goals()
+                 for g in _goals.world_rows(fx)
                  if (g.org_kind, g.org) == ("faction", faction)
                  and g.object["kind"] == "deed_doers" and "engaging" in g.object)
 
@@ -4370,7 +4371,7 @@ def opinion_of(w: World, p: Person, faction: str) -> float:
                           needs="a faction Proposition id (`faction_props`)",
                           law="v9 IN-70 -- an opinion is of a faction")
     # an EMERGED creed (B21b.08; `faction_props`) has no roster name, so it expects nothing and engages no pole: its opinion is the regard term alone
-    expected, poles = (_goals.expected("faction", name), engaged_poles(name)) if name is not None else ({}, ())
+    expected, poles = (_goals.expected("faction", name, w.fixtures), engaged_poles(name, w.fixtures)) if name is not None else ({}, ())
     # B43.09 (WAR-054, c_war BS-2): A nonzero NET stance `p` holds on the faction's OWN id (rows that cancel read as none) counts in the regard mean beside the persons -- a lost field's grudge
     # (`field_grudge_weight`), a loser's own-faction morale row (`loop/effects_combat.py`) and the build's creed-loyalty row (`boot/realm.py`) alike -- one more regarded
     # referent, read by `regard` like each of them. The ADMISSION test reads the stored stance alone (`stance_toward`), but `regard` then reads all four of its addends for the faction id
@@ -4840,7 +4841,7 @@ def _sworn_to_sovereign(w: World, p: Person) -> bool:
 def occasion_open(w: World, p: Person, ambition) -> bool:
     """IS THE AMBITION'S QUESTION RAISED NOW (B21d.06, a goal row's `occasion: {clock, band}`): `p`'s believed fold of the clock at or above the band.
     `True` for every goal that carries no `occasion:` (every row but the switched `nation_functions`), so Q4 is unchanged for them."""
-    goal = _goals.goal(ambition)
+    goal = _goals.goal(ambition, w.fixtures)
     if goal is None or goal.occasion is None:
         return True
     name, band = goal.occasion
@@ -4853,7 +4854,7 @@ def occasion_referents(w: World, p: Person, standing: list) -> tuple:
     raised a question (their `occasion_open` already held). `()` where none carries one -- every shipped world."""
     out = []
     for pid in standing:
-        goal = _goals.goal(pid)
+        goal = _goals.goal(pid, w.fixtures)
         if goal is not None and goal.occasion is not None:
             out.extend(r for r in goal_referents(w, p, w.propositions[pid]) if r is not None)
     return tuple(dict.fromkeys(out))
@@ -6844,9 +6845,9 @@ def attention_key(w: World, p: Person, ambs: Optional[list] = None,
         `expected(org) + goal.pursuits`, a faction's creed against `expected(faction)`, `p`'s own want
         (any other ambition) `0.0` -- indifference, the cosine's midpoint. `pursuit_cosine_axes` is `None` for an
         organization expecting nothing (no template, no goal) and for a `p` with no pursuits: `0.0`."""
-        goal = _goals.goal(pid)
+        goal = _goals.goal(pid, w.fixtures)
         if goal is not None:
-            target = _goals.expected(goal.org_kind, goal.org)
+            target = _goals.expected(goal.org_kind, goal.org, w.fixtures)
             for name, wt in goal.pursuits.items():
                 target[name] = target.get(name, 0.0) + float(wt)
             # CL-THRUST B3.2 (R2): the stages he has not passed weigh in as the goal's own pursuits do, each
@@ -6856,7 +6857,7 @@ def attention_key(w: World, p: Person, ambs: Optional[list] = None,
                 for name, wt in stage.pursuits.items():
                     target[name] = target.get(name, 0.0) + float(wt)
         elif pid in FACTION_BY_PROP:
-            target = _goals.expected("faction", FACTION_BY_PROP[pid])
+            target = _goals.expected("faction", FACTION_BY_PROP[pid], w.fixtures)
         else:
             return 0.0
         cosine = pursuit_cosine_axes(axis_w(), to_axes(target))

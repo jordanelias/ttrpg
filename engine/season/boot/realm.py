@@ -810,9 +810,10 @@ def _realm_of(w: World, x) -> "str | None":
 
 def goal_named_seats(w: World) -> dict:
     """`{seat id: the goal ids naming it}` for every seat a loaded goal of object kind `seat_holders` lists, read off the Proposition
-    `seed_goals` minted for it (`Proposition.scope`, the Office ids the listed seats built as). Empty when no goal was seeded (`goals=False`)."""
+    `seed_goals` minted for it (`Proposition.scope`, the Office ids the listed seats built as). Empty when no goal was seeded (`goals=False`). The goals
+    are the world's own (`goals_data.world_rows(w.fixtures)`, B47.08): a drawn Tension's seat is goal-named in the world that drew it."""
     named: dict = {}
-    for g in goals_data.goals():
+    for g in goals_data.world_rows(w.fixtures):
         prop = w.propositions.get(g.id)
         if g.object["kind"] == "seat_holders" and prop is not None:
             for seat in prop.scope or ():
@@ -1436,8 +1437,8 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
     [ASSUMPTION; medium; Jordan to correct; revert: delete the row] The row's kind, `harbour`, is a kind the roster holds.
 
     `tensions` (B12b.45, CL-EVENTS commit (3)) draws ONE card of `tensions.yaml` (`draw_tension`: equally likely, keyed on the world seed) and applies it at the
-    world's making: its `goal` effects' rows join `goals.yaml`'s in the one `seed_goals` call, and its `yield_scale` effects ride a NEW `Fixtures` value by `.sweep` (the shared
-    default is never mutated). A card is a world-gen draw, read once here by no step of the season loop, and adds no World field. `False` (the default) is the CONTROL ARM,
+    world's making: its `goal` effects' rows join `goals.yaml`'s in the one `seed_goals` call and are carried by the world as `Fixtures tension_goals` (B47.08: read by
+    `goals_data.goal(id, fx)` and `world_rows`), and its `yield_scale` effects ride a NEW `Fixtures` value by `.sweep` (the shared default is never mutated). A card is a world-gen draw, read once here by no step of the season loop, and adds no World field. `False` (the default) is the CONTROL ARM,
     and so is `True` over an empty deck or a card with no effects: the realm is byte-identical to the build without it.
 
     `fixtures` (None: `REALM_FIXTURES`, `field_provisioning` on, when `cap` is None -- the shipped realm; `DEFAULT_FIXTURES` when capped, a reduced harness realm whose
@@ -1513,8 +1514,9 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
         # range, so a person individuated mid-season would otherwise hold one.
         w.fixtures = w.fixtures.sweep("generated_attribute_range", None)
     tension = draw_tension(seed) if tensions else None
-    if tension is not None:
-        goals_data.plant(tension.goals)
+    if tension is not None and tension.goals:
+        # B47.08 (H-550): the drawn rows ride THIS world's fixtures (`Fixtures tension_goals`), never the process (`goals_data.plant` is a scenario's).
+        w.fixtures = w.fixtures.sweep("tension_goals", tension.goals)
     if tension is not None and tension.yield_scale:
         w.fixtures = w.fixtures.sweep("territory_yield_scale", tension.yield_scale)
 

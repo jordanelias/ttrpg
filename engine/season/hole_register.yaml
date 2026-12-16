@@ -9031,11 +9031,11 @@ rows:
     kind:      "MEASURED-GAP"
     owner:     "B98.28's precondition (the `tensions` switch flips there): carry the drawn card's rows where `goal(id)` and the `goals()` readers find them per world"
     grade:     "measured"
-    default:   "`build_realm(tensions=False)` (SHIPPED): no card is drawn and nothing is planted; `True` is read by `test_tensions.py` alone"
-    site:      "`engine/season/data/goals.py` _SCENARIO_ROWS, plant, goal, goals, expected; `engine/season/boot/realm.py` build_realm (tensions), goal_named_seats, seed_seat_news; `engine/season/queries/world_q.py` engaged_poles"
-    sweep:     ["tensions False (SHIPPED: nothing planted)", "tensions True (rows planted process-wide, read by `goal(id)` only)"]
+    default:   "`build_realm(tensions=False)` (SHIPPED): no card is drawn and DEFAULT_FIXTURES `tension_goals` is `()`; `True` sweeps the drawn card's rows into the world's own fixtures"
+    site:      "DEFAULT_FIXTURES `tension_goals` (B47.08), swept by `engine/season/boot/realm.py` build_realm (tensions); read by `engine/season/data/goals.py` goal(id, fx), world_rows, expected; `boot/realm.py` goal_named_seats, seed_seat_news; `engine/season/queries/world_q.py` engaged_poles and every goal(id) site (w.fixtures); `decision/choose.py` goal_lean, duty_term (the fx handed down)"
+    sweep:     ["tensions False (SHIPPED: `tension_goals` `()`)", "tensions True (the drawn rows in the world's own `Fixtures tension_goals`)"]
     unblocks:  "B98.28's flip of `tensions`; any save or second world of a tension realm in one process"
-    cite:      "Read at the B12b batch close (Phase 1): `plant` writes `_SCENARIO_ROWS[g.id]` and `goal(id)` falls back to it; `goal_named_seats`, `expected` and `engaged_poles` iterate `goals()`, which holds `goals.yaml`'s rows only. No falsifier is written: the gap moves no shipped reading."
+    cite:      "CLOSED BY B47.08: the drawn rows ride `Fixtures tension_goals` (no World field, AX-2 intact: `decision/` reads the `fx` it is handed), `plant` is the scenario world's alone, and a snapshot resumes only under the world's fixtures (`fixtures_digest`). Falsifiers: `engine/season/tests/test_tensions.py` (two worlds in one process, the goal-named seat, the snapshot round-trip, `goal_lean`). THE PRIOR CITE FOLLOWS. || Read at the B12b batch close (Phase 1): `plant` writes `_SCENARIO_ROWS[g.id]` and `goal(id)` falls back to it; `goal_named_seats`, `expected` and `engaged_poles` iterate `goals()`, which holds `goals.yaml`'s rows only. No falsifier is written: the gap moves no shipped reading."
     source:    "workplan v12 B12b.45, B12b.46; B98.28"
 
   - id:        H-551
