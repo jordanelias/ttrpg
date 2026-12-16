@@ -9440,6 +9440,19 @@ rows:
     cite:      "RECORDED, not re-run for this row: the commit bodies of `f681ef56b` (Phase 2: A1, A2, A10, A12/B3/C4, B1, C5 and the two observations) and `667585495` (Phase 4: (a), (b), (c) = the A12/B3/C4 sites named). Each was read by the close's critic against the working tree; none was fixed because none changes a seeded run."
     source:    "workplan v12 B27-sc-proceedings partial close (open 6a0af8592; `git log 6a0af8592..HEAD`)"
 
+  - id:        H-1161
+    tier:      1
+    hole:      "HOW MANY PICKS A SHIPPED SCAR OR AIM ACTUALLY LEANS (premise-check of v16 R02.ch). Scar: among deliberations by a person holding a count of 2 or more on a pursuit he holds, the score top differs from the one at `scar_weight_shift` 0 in 55 of 427, 41 of 262, 64 of 359 (seeds 0 to 2, four seasons); no deliberation by an unscarred person differs. Aim at 2: among deliberations where the aim term is non-zero (a live commit to a goal, on a need question about it) the top differs in 3 of 19, 1 of 19, 0 of 8 (two seasons), and those deliberations are 8 to 27 of about 620; no one outside that slice differs. So both mechanisms are scoped as designed and weigh a few picks in ten for the people they reach, and the aim reaches very few. No feedback names the crossing of the count of 2 (`scar.taken` and `scar.healed` are the only Events). Not a fault found; whether the weight is enough is a content ruling."
+    kind:      "NUMBER"
+    owner:     "`engine/season/data/fixtures.py::Fixtures.aim_gain` and `scar_weight_shift`; readers `decision/choose.py::aim_term`, `queries/person_q.py::crisis_weights`"
+    grade:     "measured"
+    default:   "none"
+    site:      ""
+    sweep:     []
+    unblocks:  "a ruling on whether the aim gain (top sweep point 2 shipped) and the shift (0.5) weigh enough, and whether the threshold crossing needs an Event"
+    cite:      "MEASURED 2026-12-16 (scratch probe, not kept; `build_realm` seeds 0 to 2, PYTHONHASHSEED=0; score order re-scored under the control arm with the same odds on both sides). The blind predictor (a `valoria-critic` handed only the premise sentences) expected tens of percent among the affected; the run reads 13 to 18 percent for scar and 0 to 16 percent for aim."
+    source:    "v16 R02.ch Phase 1 premise-check (PR #703)"
+
 discharges:
   D1:   "row:H-01"
   D2:   "row:H-04"
