@@ -9385,7 +9385,7 @@ rows:
     site:      "`aperture 2 --seeds 0 1 2`'s `revoke` column: formed for 4 persons per seed, attempted 0"
     sweep:     []
     unblocks:  "R-04.a's `revoke` conjunct; the revoke arm of B32.14's room"
-    cite:      "Read at the c2 PR's tree (workplan v16 §7.4, R04.c2; seeds 0, 1, 2, two seasons). Not repaired: widening `REVOCATION_RULES` is B32.21 (deferred) and changing `recall_suspicion` is a calibration no row of this track owns. The repair that fits the card is an occasion for `revoke` (what makes a seat-holder choose to strip a subordinate)."
+    cite:      "Read at the c2 PR's tree (workplan v16 §7.4, R04.c2; seeds 0, 1, 2, two seasons). ONE REPAIR ROUND TAKEN AND FAILED: `recall_suspicion` 3 to 2 (the highest suspicion reached is 2) was run at aperture 2 seeds 0 1 2: `revoke` executed via a seat still 0, 0, 0 (and `dispatch` unchanged 7, 10, 6), so the trial was reverted; `recalls` is not the only thing missing, a seat-holder has no other reason to choose `revoke`. Further repair: widening `REVOCATION_RULES` is B32.21 (deferred) and changing `recall_suspicion` is a calibration no row of this track owns. The repair that fits the card is an occasion for `revoke` (what makes a seat-holder choose to strip a subordinate)."
     source:    "workplan v16 S-R04.c2.02; R04.c2's H block, slot 2"
 
   - id:        H-694
