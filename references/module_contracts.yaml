@@ -26,6 +26,13 @@ schema_version: 2
 generated: "2026-06-10"
 status: EXTRACTED_STAGE1
 
+# The closed roster of a `modules:` row's `status:` cell (GO-12 F7): `tools/export_composition.py` refuses a row naming another.
+module_status_roster: [extracted, partial]
+
+# The cells `engine/season/manifest/registry.py::resolve` reads from a roster row beside `module:` (GO-12 F8); exported to
+# `composition.json` as `resolve_cells`, which `resolve` reads, so the list is typed here once.
+resolve_cells: [provider, step, declares, module_entry, heard_by, toward, opposed_by]
+
 
 # ── COMPOSITION ROLES (added 2026-08-20, plan Act C3) ────────────────────────────────────────────
 # `engine/substrate/composition.py` resolves a ROLE to a callable through the cooked artifact
@@ -54,6 +61,7 @@ composition_roles:
     target: "modules.social_contest.roll:roll"
     entry: verb_call
     verb: tell
+    providers: [[contest, social_contest]]   # the `(role, module)` providers whose host adapter calls this entry (`manifest/providers.py::PROVIDER_LIST`, GO-12 F2)
     needed_by: "engine/season/seam/wrappers/sigma.py — the host adapter `@provider(\"contest\", \"social_contest\")` (repointed from the interim `sigma_leverage` at v9 SC-01 steps 13 + 15) builds the typed input record, calls this entry through `manifest.MODULE_ENTRIES` (plan position `31a`, A-25) and refuses any return that is not a `Margin`. The registrar's first production row. The prize rows `a standing`, `a proposition`, `a matter` and (B12c.08, the first verb to name it: `sabotage`) `a task` (`engine/season/rosters.yaml` `contest_subsystems`) name it in `module_entry:`, and `manifest/registry.py::check_contest_prizes` refuses at driver construction a prize row whose `module_entry:` no composition row declares, or one that disagrees with it."
   social_contest.proceeding:
     target: "modules.social_contest.proceeding:proceed"
@@ -86,6 +94,7 @@ composition_roles:
     target: "modules.combat.fight:fight"
     entry: verb_call
     verb: fight
+    providers: [[contest, personal_combat], [estimate, personal_combat], [believed_estimate, personal_combat]]   # the `(role, module)` providers whose host adapter calls this entry (`manifest/providers.py::PROVIDER_LIST`, GO-12 F2)
     needed_by: "engine/season/seam/wrappers/combat.py — the host adapter `@provider(\"contest\", \"personal_combat\")` builds the typed input record (`combat_input`) and calls this entry through `manifest.MODULE_ENTRIES` (plan position `31b`, A-25). The prize row `the body` (`engine/season/rosters.yaml` `contest_subsystems`) names it in `module_entry:`, and `manifest/registry.py::check_contest_prizes` refuses at driver construction a prize row whose `module_entry:` no composition row declares, or one that disagrees with it. `verb: fight` is the registrar's one verb per row; `accept`, which contests the same prize, reaches this entry through the prize row, not through a second row (the registrar refuses one target under two roles)."
 
   combat.round:
@@ -101,6 +110,7 @@ composition_roles:
     target: "modules.mass_battle.massbattle:resolve_field"
     entry: verb_call
     verb: march
+    providers: [[contest, mass_battle], [estimate, mass_battle], [believed_estimate, mass_battle]]   # the `(role, module)` providers whose host adapter calls this entry (`manifest/providers.py::PROVIDER_LIST`, GO-12 F2)
     needed_by: "engine/season/seam/wrappers/mass_battle.py — the host adapter `@provider(\"contest\", \"mass_battle\")` builds the typed input record (`field_input`) and calls this entry through `manifest.MODULE_ENTRIES` (plan position `31c`, A-25; the `a field` prize's provider since ED-IN-0279, M3). The prize row `a field` (`engine/season/rosters.yaml` `contest_subsystems`) names it in `module_entry:`, and `manifest/registry.py::check_contest_prizes` refuses at driver construction a prize row whose `module_entry:` no composition row declares, or one that disagrees with it. The target moved from `systems/mass_battle/sim/` with the import closure of `massbattle.py` at `31c` (a package: its imports are dotted, so no `PATH_SEAM_ALLOWED` entry)."
 
   settlements.larder_draw:
@@ -165,6 +175,7 @@ composition_roles:
   fieldwork.find:
     target: "modules.fieldwork.find:find"
     entry: step_call
+    providers: [[inquiry, fieldwork]]   # the `(role, module)` providers whose host adapter calls this entry (`manifest/providers.py::PROVIDER_LIST`, GO-12 F2)
     needed_by: "engine/season/seam/wrappers/fieldwork.py — the host adapter `@provider(\"inquiry\", \"fieldwork\")` (v9 FI-02 + FI-03, `SM-3`, `ED-FI-0002`) builds the typed input record (`fieldwork_input`) and calls this entry through `manifest.MODULE_ENTRIES`, holding its return to `queries/inputs.py::Findings`. Its caller is `engine/season/seam/contest.py::find_trail`, called from `loop/resolve.py`'s per-act bookkeeping for every Event an act produced, and dispatched by the Event's KIND through the `inquiry` role, so `entry: step_call` (a loop step calls it), not `verb_call`: no verb's adapter calls it, and binding it to one inquiry verb would make that verb call two module entries (its roll and this), against the registrar's one-module-per-verb reading (`SM-5`). The row `finding.made` (`engine/season/rosters.yaml` `inquiry_modules`) names it in `module_entry:`, and `manifest/registry.py::check_inquiry_modules` refuses at driver construction a row whose `module_entry:` no composition row declares, or one that disagrees with it."
 
 modules:

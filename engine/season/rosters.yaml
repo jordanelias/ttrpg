@@ -5708,7 +5708,7 @@ tables:
       3-CF6: {holds: [], ground: "★ Opportunist '(once/scene ... +2D on next roll exploiting outcome)' and ★ Slippery '(Escape -1 Ob; +1D pursuit evasion in urban)' name no key (:382)"}
 
   # IN-08 H10 -- WHICH AFFILIATIONS STRAIN WHEN HELD TOGETHER (ED-IN-0251 R1: confliction is DERIVED
-  # from this relation and never stored; `queries/person_q.py::confliction`). A HALF-MATRIX: each
+  # from this relation and never stored; its readers). A HALF-MATRIX: each
   # unordered pair is keyed ONCE, under either order, and `data/affiliations.py::_load_incompatible`
   # refuses an unrostered name, a self-pair and a pair keyed twice. `true` = holding both puts the
   # person in confliction; `false` = compatible; `null` = considered, no source either way (read as

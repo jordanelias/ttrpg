@@ -9,3 +9,8 @@ scale:
     eligibility to use one of its actions in a given territory'' -- the faction itself, not the one territory
     it is temporarily locked out of, is the case''s own subject, and `who_acts` names ''a rival faction''
     expanding into the gap.'
+# B39.14 (`CORE_case` edit 5): the case's span as a whole number of seasons; the source states it as prose ('3-6').
+# A span-only `setup:` names the `template` base and states no delta, so the world is `build_at`'s, unchanged.
+setup:
+  base: template                  # status: seed [ASSUMPTION; drafted for Jordan's correction] -- a span-only row: `build_at`'s world, no delta
+  span_seasons: 6                 # status: seed [ASSUMPTION; drafted for Jordan's correction] -- the source gives a range of 3 to 6 seasons; the upper end is the window its end falls inside
