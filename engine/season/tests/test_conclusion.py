@@ -12,7 +12,7 @@ from ..data.verbs import VERB_TABLE, WRITE_CLAUSE
 from ..data.fixtures import DEFAULT_FIXTURES
 from ..data.matrix import Step, WriteClass
 from ..decision.choose import make_ranker
-from ..decision.options import opening_set, record
+from ..decision.options import opening_set
 from ..epistemic import Seen
 from ..harness import probes as P
 from ..loop.driver import SeasonDriver, mint_token
@@ -78,8 +78,7 @@ def test_a_cite_the_utterer_does_not_hold_leaves_no_support():
 
 
 # ======================================================================================
-# B11.75 (`19_LACUNA_conclusion_is_a_committed_assertion.md` R-19-04, R-19-05; `proposals/v12_B11_a_conclusion_acted_on.md` §2): THE SUSPECT IS A CHOICE,
-# AND `record` MAY PAIR A CONCLUDER.
+# B11.75 (`19_LACUNA_conclusion_is_a_committed_assertion.md` R-19-04): THE SUSPECT IS A CHOICE.
 # ======================================================================================
 CONCLUDER, DEED, STRONG, WEAK = "p_low", "person.died", "p_other", "p_high"
 
@@ -127,32 +126,3 @@ def test_an_npc_names_the_weaker_suspect_in_a_share_strictly_between_0_and_half(
         checked += 1
         weaker += named[0] == WEAK
     assert checked >= 200 and 0 < weaker < checked / 2, (weaker, checked)
-
-
-def _concluded_holder(w, told_doer, own_doer, teller="p_mid"):
-    """`p_low` was told by `teller` that `told_doer` did the death of `p_king` (a told `concluded:` claim, the teller the last hop) and holds his own
-    untold death of `p_king` with his own sighting naming `own_doer`."""
-    stratum = next(iter(person_q._KIND_STRATA[DEED]))
-    ledger = w.persons[CONCLUDER].ledger
-    ledger.append(Claim("c_told_concl", CONCLUDER, VICTIM, f"concluded:{DEED}", told_doer, 0, "told_by", 100, "own", chain=(teller,)))
-    ledger.append(Claim("c_own_death", CONCLUDER, VICTIM, DEED, True, 0, "firsthand", 100, "own"))
-    ledger.append(Claim("c_own_seen", CONCLUDER, VICTIM, "seen", Seen(stratum=stratum, who=own_doer), 0, "firsthand", 100, "own"))
-
-
-def test_record_re_grades_a_concluder_only_at_record_concluders_one():
-    """`record_concluders` 1: a holder told a conclusion naming X by D, who then holds his own sighting naming Y of the same death, reads `record(p, D) < 1.0`;
-    at 0 it reads 1.0 (the control: `told` admits cell predicates only). A holder whose own reading names the SAME doer reads above 1.0 at 1 (the pair
-    agrees), and a holder who never held the conclusion reads 1.0 at both values (the pairing reads no ledger it may not). FALSIFIER: a build that leaves
-    the told filter as it was reads 1.0 at 1; one that pairs another holder's ledger moves the never-held holder."""
-    teller = "p_mid"
-    wrong = P.tiny_world()
-    _concluded_holder(wrong, STRONG, WEAK)
-    wrong.persons["p_king"].ledger.append(Claim("c_k_death", "p_king", VICTIM, DEED, True, 0, "firsthand", 100, "own"))
-    assert record(wrong.persons[CONCLUDER], teller, DEFAULT_FIXTURES.sweep("record_concluders", 0)) == 1.0, "the control reads no pair"
-    assert record(wrong.persons[CONCLUDER], teller, DEFAULT_FIXTURES.sweep("record_concluders", 1)) < 1.0, "told one hand, he saw another: charged"
-    for arm in (0, 1):
-        assert record(wrong.persons["p_king"], teller, DEFAULT_FIXTURES.sweep("record_concluders", arm)) == 1.0, "never held the conclusion: unmoved"
-    agreeing = P.tiny_world()
-    _concluded_holder(agreeing, STRONG, STRONG)
-    assert record(agreeing.persons[CONCLUDER], teller, DEFAULT_FIXTURES.sweep("record_concluders", 1)) > 1.0
-    assert record(agreeing.persons[CONCLUDER], teller, DEFAULT_FIXTURES.sweep("record_concluders", 0)) == 1.0

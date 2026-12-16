@@ -297,7 +297,7 @@ def _window_record():
     with open(files.GEOGRAPHY_YAML, encoding="utf-8") as f:
         geo = yaml.safe_load(f)
     return MassBattleInput(weights=((1.0,), (1.0,)), territory=None, fort_level=0.0, stances=(0.0, 0.0), walls_dr=None,
-                           origin=None, loyalties=(0.0, 0.0), loyalty_gain=0, geography=geo, condition_scale=100,
+                           origin=None, geography=geo, condition_scale=100,
                            members=(("a",), ("b",)))
 
 
@@ -411,7 +411,7 @@ def _wing_field(officer_pools=((), ()), officers=(), bouts=1):
     with open(files.GEOGRAPHY_YAML, encoding="utf-8") as f:
         geo = yaml.safe_load(f)
     inp = MassBattleInput(weights=((1.0,), (1.0,)), territory=None, fort_level=0.0, stances=(0.0, 0.0), walls_dr=None, origin=None,
-                          loyalties=(0.0, 0.0), loyalty_gain=0, geography=geo, condition_scale=100, members=(("a",), ("b",)),
+                          geography=geo, condition_scale=100, members=(("a",), ("b",)),
                           max_bouts=bouts, officer_pools=officer_pools)
     rec = CommandRecord("p_officer", 3, 0, 0.0, None, ())
     posts = ("centre", "left", "reserve"), ("left", "right", "reserve")      # the third of each stands two rows back, out of the first clash

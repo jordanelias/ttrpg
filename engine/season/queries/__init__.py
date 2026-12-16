@@ -1,7 +1,7 @@
 """`season.queries` — the ownerless functions. Nothing here owns state and nothing here writes.
 
   * `world_q`   -- the World-FIRST functions, plus `WorldReader`.
-  * `person_q`  -- the asker-first family: `entrenchment`, plus `LedgerReader`.
+  * `person_q`  -- the asker-first family: `LedgerReader` and its readers.
   * `cache`     -- the barrier indexes, single-owned.
   * `faction_q` -- `resolve, holdings, subordinates, at_war, head`. §B.6.1's
     one constructor for the five-field governance VIEW plus the four Queries plan position

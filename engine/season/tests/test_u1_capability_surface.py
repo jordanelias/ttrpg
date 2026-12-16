@@ -340,7 +340,7 @@ def test_the_believed_roll_reads_the_same_terms_as_the_dealt_one(monkeypatch):
 
 def test_negative_circumstance_gain_is_refused():
     """A-25: `circumstance` carries hostile terms only; a negative gain would be a favourable one (an `edge` row's work)."""
-    base = dict(_shipped_row("judgement"), role="circumstance")
+    base = dict(_shipped_row("gate"), role="circumstance")
     gain = base["gain"]
     fx = _fixture_values()
     assert fx[gain] >= 0                       # control: at its shipped value the row loads
@@ -381,12 +381,12 @@ def test_an_unregistered_fixture_is_refused_by_the_load_all_hook_before_play(mon
 
 def test_a_reader_spelling_an_unregistered_site_is_refused_at_import():
     """F17: each Python literal that names a site binds it through `rosters.require_use_site`, so a renamed site refuses
-    rather than reading no capability. The control is the three shipped literals (each is a registered site)."""
+    rather than reading no capability. The control is the shipped literals (each is a registered site)."""
     from engine.season.data import rosters
     from engine.season.gaps import Unspecified
-    from engine.season.queries.person_q import OWN_STATE_GATE, TOLD_CLAIM_CREDIT       # B11.21: `TOLD_CLAIM_CREDIT` moved with `competence`
+    from engine.season.queries.person_q import OWN_STATE_GATE
     from engine.season.seam.wrappers.sigma import SOCIAL_ROLL_SITE
-    for literal in (TOLD_CLAIM_CREDIT, OWN_STATE_GATE, SOCIAL_ROLL_SITE):
+    for literal in (OWN_STATE_GATE, SOCIAL_ROLL_SITE):
         assert rosters.require_use_site(literal) == literal and literal in rosters.CAPABILITY_USE_SITES
     with pytest.raises(Unspecified, match="renamed_site"):
         rosters.require_use_site("renamed_site")
@@ -467,8 +467,7 @@ def test_a_gain_add_or_floor_that_is_not_a_registered_fixture_is_refused():
 
 
 # ---------------------------------------------------------------------------------------------------------------------
-# B04.06 -- THE DECISION LAYER READS THE TABLE. `decision/options.py::competence` reads its key from the `told_claim_credit`
-# row (through `_judgement_factor`), and `queries/person_q.py::OwnStateReader` reads the Thread gate's key and its threshold
+# B04.06 -- THE DECISION LAYER READS THE TABLE. `queries/person_q.py::OwnStateReader` reads the Thread gate's key and its threshold
 # fixture from the `own_state_gate` row. The rebound table is the one the readers then see.
 # ---------------------------------------------------------------------------------------------------------------------
 
@@ -488,38 +487,9 @@ def _hearer(**held):
     return p
 
 
-def _credit(p, gain=0.5):
-    """The confidence `p` credits a told claim held at 60, on one channel, at the competence gain `gain`."""
-    from engine.season.decision.options import refracted_confidence
-    from engine.season.state.carriers import Claim
-    c = Claim("c_x", "p_other", "Hh", "stores:grain", 8, 0, "told_by", 60, "own")
-    from engine.season.data.fixtures import DEFAULT_FIXTURES
-    return refracted_confidence(p, c, "co_located", 0.5, fx=DEFAULT_FIXTURES.sweep("competence_gain", gain))
-
-
-def test_repointing_told_claim_credit_moves_the_factor_with_no_decision_edit(monkeypatch):
-    """USES' falsifier: re-point the `told_claim_credit` row at Perception in a rebound table and a hand-built hearer's
-    refracted confidence follows Perception and ignores Attunement, with no edit under `decision/`."""
-    low_attunement = dict(Attunement=2, Perception=6)
-    low_perception = dict(Attunement=6, Perception=2)
-    # control: the shipped row reads Attunement
-    assert _credit(_hearer(**low_attunement)) < 60 and _credit(_hearer(**low_perception)) == 60
-
-    def to_perception(rows):
-        row = next(r for r in rows if r["use"] == "told_claim_credit")
-        row["key"] = descriptors.attribute_key("Perception")
-    _rebound(monkeypatch, to_perception)
-    assert _credit(_hearer(**low_attunement)) == 60, "Attunement still moves the credit after the row was re-pointed"
-    assert _credit(_hearer(**low_perception)) < 60, "Perception does not move the credit the re-pointed row names"
-
-
 def test_a_use_with_no_row_reads_no_capability(monkeypatch):
-    """`told_claim_credit` with no row is a factor of exactly 1 (a hearer who would be discounted is not), never a default."""
+    """The `own_state_gate` use with no row reads UNKNOWN, never a default."""
     from engine.season.queries import person_q
-    low = _hearer(Attunement=2)
-    assert _credit(low) < 60
-    _rebound(monkeypatch, lambda rows: rows.__delitem__(next(i for i, r in enumerate(rows) if r["use"] == "told_claim_credit")))
-    assert _credit(low) == 60
     gate = next(r for r in _shipped_rows() if r["role"] == "gate")["use"]
     _rebound(monkeypatch, lambda rows: rows.__delitem__(next(i for i, r in enumerate(rows) if r["use"] == gate)))
     ts = _hearer()
