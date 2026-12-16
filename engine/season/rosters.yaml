@@ -5232,9 +5232,9 @@ rosters:
     # `faction_seat`: the seats he was told of that belong to a faction he is in (`world_q.faction_seats`); `oblige` FORMS only on these (`narrows: true`), not on every seat his ledger names (H-493).
     faction_seat: {answered_by: [oblige], narrows: true, steps: 0}   # steps 0: the row narrows `oblige` and adds no worth to it (the slate repair must not lift the verb it thins)
     # `challenge`: a challenge addressed to him that he has heard of; `accept` answers it (its effect is S-R04.c5.01's).
-    challenge:   {answered_by: [accept]}
+    challenge:   {answered_by: [accept], steps: 6}      # the ONE repair round (plan 1.2 pt 4): at the shipped 4.5 `accept` formed and ranked 10th to 25th of 500 and was never reached; 6 puts it first
     # `works`: a works he holds that is not yet made; the three verbs that make one answer it.
-    works:       {answered_by: [found, build, work]}
+    works:       {answered_by: [found, build, work], steps: 6}      # the ONE repair round: at 4.5 `found` ranked 121st to 134th of about 1,000 and was never reached
     # `larder` (B51.17): a stocked larder in the purview of a seat he holds whose grant carries `issue`; `requisition` answers it. No dearth tie: `needs: none`.
     larder:      {answered_by: [requisition], slot: subject, needs: none, steps: null}
 

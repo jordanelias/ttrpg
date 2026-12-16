@@ -6263,14 +6263,16 @@
           "challenge": {
             "answered_by": [
               "accept"
-            ]
+            ],
+            "steps": 6
           },
           "works": {
             "answered_by": [
               "found",
               "build",
               "work"
-            ]
+            ],
+            "steps": 6
           },
           "larder": {
             "answered_by": [
