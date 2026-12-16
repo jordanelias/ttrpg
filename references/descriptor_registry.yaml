@@ -75,7 +75,10 @@ capabilities:
   grows_by: [train, practice, use]                # closed; each names a rule the engine implements
   untrained: [default, none]                      # closed; what a non-holder brings (U1 §4)
   rows:
-    copying: {kind: skill, gloss: "Carries a text or a message on exactly as it was given.", untrained: default, grows_by: [train, practice],      scale: [0, 7], trained_at: [archive], source: "rosters.yaml vocation_attribute (CR-20)"}
+    # PROVISIONAL-CONTENT [ASSUMPTION; medium; Jordan to correct; revert: `trained_at: [archive]` (H-1674)] `copying` is taught at a `school`
+    # (`rosters.yaml: site_kinds`, B11F1.01 / H-1342: *"schools/monasteries"* is one function, the Church's), not at `archive`, which is no
+    # `site_kinds` member and no venue slug (`venues.yaml`); a scribe learns his hand in a scriptorium, which the CR-106 draft places as a `school`.
+    copying: {kind: skill, gloss: "Carries a text or a message on exactly as it was given.", untrained: default, grows_by: [train, practice],      scale: [0, 7], trained_at: [school], source: "rosters.yaml vocation_attribute (CR-20)"}
     argue:   {kind: skill, gloss: "Makes a case to someone's face and moves them by it.", untrained: default, grows_by: [train, practice],      scale: [0, 7], source: "rosters.yaml vocation_attribute (CR-20); ED-IN-0350"}
     inquiry: {kind: skill, gloss: "Finds things out: from a record, a place or a watched person.", untrained: default, grows_by: [train, practice],      scale: [0, 7], source: "rosters.yaml vocation_attribute (CR-20)"}
     arms:    {kind: skill, gloss: "Fights with a weapon in hand.", untrained: default, grows_by: [train, practice, use], scale: [0, 7], trained_at: [barracks, garrison], source: "rosters.yaml vocation_attribute (CR-20); CP-T03-04 (iv)"}
