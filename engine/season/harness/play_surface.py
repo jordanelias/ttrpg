@@ -53,6 +53,10 @@ THE SEAT'S IMPACT (v16 S-R04.c1.01) is `storybar.seat_impact(base, seat, control
 `storybar.seat_pair` names the two persons. B34's two unmet gate arms (S-R04.c1.02) are `storybar.outside_closure` (gate 1) and `storybar.holder_news` (gate 3's 'learns later'); they live there because they compose on `storybar`'s `--remove` reading (`_removal_run`, one owner of the act-multiset key), and this file is a client-side module that the runner cycle (aperture, scenarios, governance_spine) imports: it does not import the instrument layer. The seat's `take_reversed` and `seat_space` live in `boot/chooser.py`, the leaf `corpus_run` and `storybar` can both import.
 Readers over runs of forks; none is wired into a gate.
 
+THE END REVEAL (B38.77, A-49; `IS-B3-GO-04`): `reveal(w, line, ending, continuation=False)`, below, is the one host-side reading of the world's truth beside what the seated line believed. It is refused
+(`Forbidden`) while the run has no ending and a person of the line lives, and whenever the host reports a continuation taken. `chronicle`'s omniscient render belongs to the reveal and nothing
+else in this file: it is not imported here, and `Reveal` carries the world's answers, not a render.
+
 ⚠ **A PLAYER-FACING PRESENTATION IS TRIGGERED BY AN `AccountRow` OF THE SEATED PERSON, NEVER BY A LOG EVENT.** The log is the whole world; his
 ledger is what he is entitled to. A port that hangs a cutscene on `scar.taken` in the log shows the player a scar he has not heard of (GO-B §7).
 
@@ -73,14 +77,17 @@ from ..boot.chooser import Callback, Chooser, chooser, dispatching_chooser, seat
 from ..boot.realm import build_realm
 from ..data import goals as goals_data
 from ..data.geography import geography
+from ..data.rosters import PERSON_DIED
+from ..data.verbs import DEED_KINDS
 from ..decision.choose import TERM_NAMES
 from ..decision.options import seat_of
 from ..decision.sheet import account, chronicle, creation_sheet, development_space, offer, situation, take_ranked
 from ..gaps import Forbidden
 from ..loop.driver import SeasonDriver, resolvable_verbs
 from ..queries import faction_q, world_q
-from ..queries.person_q import content_kind, content_said, deed_doer_claims, deed_doers, dossier
+from ..queries.person_q import HOLD_OPEN_KINDS, PAIRED_KINDS, content_kind, content_said, deed_doer_claims, deed_doers, dossier, holders_named, is_deed
 from ..queries.world_q import continuations
+from ..state.attribution import actor_of
 from ..state.carriers import interior_of
 from ..state.ids import H, draw_factory
 from ..state.world import canonical, digest128
@@ -156,6 +163,86 @@ def board(p: Any, fixtures: Any) -> list:
     out += [{"kind": "document", "id": x["row"].record, "of": content_kind(x["row"].claim), "about": content_said(x["row"].claim)}
             for x in out if x["kind"] == "claim" and x["row"].record is not None]
     return out
+
+
+# ---------------------------------------------------------------------------------------------------
+# THE END REVEAL (B38.77, A-49, `IS-B3-GO-04`) -- the one place the world's truth is shown beside what the line held.
+# ---------------------------------------------------------------------------------------------------
+
+@dataclass(frozen=True)
+class Held:
+    """One claim of the line's ledger that names a doer, a holder or a death, beside the world's answer (a harness record: never in `World`, never hashed). `kind` is `doer`, `holder` or `death`.
+    `about` is the claim's subject (a deed's patient, a seat, the one said dead); `believed` is what the ledger says -- the doer's id; the tuple of ids `holders_named` reads off it; `True`
+    for dead -- and `so` what the world answers -- `actor_of`'s actor of the Event the claim was deposited from (`None` where nobody did it); `hold_force`'s holder of the seat (`None` where it
+    stands empty); `True` where the person is gone from `w.persons`. `agrees` is whether the two say one thing (a holder is agreed when the world's holder is among those named)."""
+    holder: str
+    claim: str
+    kind: str
+    about: str
+    believed: Any
+    so: Any
+    agrees: bool
+
+
+@dataclass(frozen=True)
+class Reveal:
+    """What the end of a run shows: `eras` and `strands` are the world's (`world_q.flows_in(w)`, each `Era` carrying `opened_by`, `closed_by`, its `rule` standing and `conditions`), and
+    `held_against_true` one `Held` per claim of the line's living persons that names a doer, a holder or a death."""
+    eras: tuple
+    strands: tuple
+    held_against_true: tuple
+
+
+def held_against_true(w: Any, p: Any, link: Mapping) -> list:
+    """The `Held` rows of ONE person's ledger. `link` is `{claim id: the Event it was deposited from}` (`world_q._by_claim`, the one Claim-to-Event link). Reads `w` and `p`, writes nothing.
+      * DOER: each deed claim that names a doer other than himself, `person_q.deed_doer_claims` over every deed kind (the one reading of whom a ledger names). Only a `PAIRED_KINDS` claim is a row: its doer is the hand a sighting named (`deed_doer`). An unpaired kind's doer is its
+        subject by [ASSUMPTION; H-192] and not by anything the ledger says (measured at seed 0, one season: `survey.failed`, `forge.failed` and `argument.lost` claims read their subject as doer and the Event's
+        actor is another), so it would show the player a lie he never held; the world's answer is `actor_of` the
+        Event the claim was deposited from. A TOLD claim has no Event of its own to read (its deposit's cause is the telling), so it is left out: no row, not a row that agrees.
+      * HOLDER: each seat or rung a claim of a `hold` opener's kind (`HOLD_OPEN_KINDS`) is about, `person_q.holders_named` (persons only, living or dead);
+        the world's answer is `world_q.hold_force`'s holder. `holders_named` is over-inclusive by its own account (the conferrer beside the man conferred on), so `agrees` is one-sided: the world's holder is among them.
+      * DEATH: each `person.died` deed claim, read as its subject dead as `holders_named` reads it; the world's answer is that he is no longer in `w.persons`. [ASSUMPTION; medium; Jordan to correct;
+        revert: leave the death rows out. A kill's claim may anchor on the killer (`person_q.deed_doer`'s note), who lives: such a row reads `agrees=False` though the ledger lied about nothing.]"""
+    out: list = []
+    ledger = p.ledger
+    by_id = {c.id: c for c in ledger}
+    person = lambda x: x in w.persons or bool(w.last_emission_of(PERSON_DIED, x, written=True))      # a person, living or dead: `holders_named` and an unpaired deed's subject name ids that are not
+    for doer, ids in deed_doer_claims(ledger, {"kinds": DEED_KINDS}, p.id).items():
+        for cid in ids:
+            ev = None if by_id[cid].chain or by_id[cid].predicate not in PAIRED_KINDS or not person(doer) else link.get(cid)
+            if ev is not None:
+                so = actor_of(w, ev)
+                out.append(Held(p.id, cid, "doer", by_id[cid].subject, doer, so, doer == so))
+    for obj in sorted({c.subject for c in ledger if c.predicate in HOLD_OPEN_KINDS and w.class_of(c.subject) in ("Office", "Rung")}):
+        named = tuple(h for h in holders_named(ledger, obj) if person(h))
+        t = world_q.hold_force(w, obj)
+        so = t.subject if t is not None else None
+        out.append(Held(p.id, next(c.id for c in ledger if c.subject == obj and c.predicate in HOLD_OPEN_KINDS), "holder", obj, named, so,
+                        (so in named) if so is not None else not named))
+    for c in ledger:
+        if is_deed(c) and c.predicate == PERSON_DIED:
+            gone = c.subject not in w.persons
+            out.append(Held(p.id, c.id, "death", c.subject, True, gone, gone))
+    return out
+
+
+def reveal(w: Any, line: "str | Sequence[str]", ending: Optional[str], continuation: bool = False) -> Reveal:
+    """THE END REVEAL (A-49: *shown only after the line ends and no continuation is taken*): the world's eras and strands, and for each claim in the ledgers of `line`'s living persons that names a
+    doer, a holder or a death, the world's answer beside it (`held_against_true`). `line` is the seated person or the persons the seat has been (`scenarios.run`'s `passed`); `ending` is the run's
+    ending as `scenarios.run` returned it (`None` while it goes on). REFUSED (`Forbidden`) when the host reports `continuation` -- he carried on, so the line has not ended -- and unless `ending` is
+    not `None` or no person of `line` is alive. A person who has died is not in `w.persons` and his ledger went with him: it is read for the living of the line only. Reads `w`, writes nothing.
+    `harness/chronicle.py`'s omniscient render is this function's to call and nobody else's in a played run (it is not imported here; `chronicle.main` drives a run of its own)."""
+    ids = (line,) if isinstance(line, str) else tuple(line)
+    if continuation:
+        raise Forbidden("the line took a continuation, so it has not ended", "harness/play_surface.py::reveal",
+                        needs="`continuation=False`: the host reports no continuation taken", law="A-49 -- shown only after the line ends and no continuation is taken")
+    living = [i for i in ids if i in w.persons]
+    if ending is None and living:
+        raise Forbidden(f"the run has no ending and {living!r} of the line live", "harness/play_surface.py::reveal",
+                        needs="an ending the run returned, or no person of the line alive", law="A-49 -- shown only after the line ends and no continuation is taken")
+    flows = world_q.flows_in(w)
+    link = world_q._by_claim(w, {e.id: e for e in w.log})
+    return Reveal(flows.eras, flows.strands, tuple(h for i in living for h in held_against_true(w, w.persons[i], link)))
 
 
 # ---------------------------------------------------------------------------------------------------
