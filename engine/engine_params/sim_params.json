@@ -3,11 +3,11 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 125,
-    "total": 599,
-    "uncited": 474,
+    "total": 600,
+    "uncited": 475,
     "of_which_assumption_grade": 7
   },
-  "count": 599,
+  "count": 600,
   "by_module": {
     "engine.dice_engine": 13,
     "engine.season": 55,
@@ -16,7 +16,7 @@
     "fieldwork": 15,
     "overview": 5,
     "threadwork": 28,
-    "engine.season.settings": 304,
+    "engine.season.settings": 305,
     "engine.season.realm": 11
   },
   "params": [
@@ -57012,6 +57012,17 @@
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
       "note": "`H-1143`, swept False (control; revert) / True (SHIPPED, B51.12)",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.cohort_moves_on",
+      "name": "cohort_moves_on",
+      "value": false,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-1145`, swept False (control; revert) / True (B38.88's flip)",
       "citation": null,
       "citation_grade": null
     },

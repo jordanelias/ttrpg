@@ -31,7 +31,7 @@ from ..data.requires import (
     SHORTFALL_SOURCED_OPERANDS, STOCK_PREDICATE, VIA, ScalarThreshold, binding_of, evaluate,
 )
 from ..data.rosters import (
-    CHALLENGE_KIND, COVERT_KINDS, OCCASION_NARROWS, PURSUIT_AXES, SUCCESSIONS,
+    CHALLENGE_KIND, COHORT_MOVES, COVERT_KINDS, OCCASION_NARROWS, PURSUIT_AXES, SUCCESSIONS,
     FACTION_BY_PROP, refusable, refusing_pole, require_member,
 )
 # `align` is imported, never `ALIGNMENT`: the table's one binding is `data.verbs.ALIGNMENT`, which the
@@ -185,8 +185,11 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
     duty: Optional[dict] = None
     lifted: dict = {}
     memo_duty: dict = {}
+    # v16 B38.83 (`U5d_SE` edit 2; A-56, `04` §A.1 T-l; `Fixtures cohort_moves_on`): A COHORT FORMS ONLY THE HEAVY MOVES (`rosters.yaml: cohort_moves`) -- `Person.is_cohort`,
+    # the one owner of the test, read at its second site: no type test, no person id, no field added. Off (the control) the cohort is offered the whole table.
+    cohort_only = bool(fx.get("cohort_moves_on")) and p.is_cohort
     for verb, row in sorted(VERB_TABLE.items()):
-        if verb in withheld:
+        if verb in withheld or (cohort_only and verb not in COHORT_MOVES):
             continue
         # v11 CR-27 (M9 taken (a), `rosters.yaml: lie_verbs`): A ROW THAT SAYS A FALSE VALUE IS FORMED ONLY WHILE
         # `Fixtures lie_offered` is True, and the gate is HERE, in formation, not in `loop/driver.py::
