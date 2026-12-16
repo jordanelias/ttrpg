@@ -637,3 +637,12 @@ def test_dearth_raises_the_spell_share():
     fed, hungry = fallen({}), fallen({"lean": 3, "hungry": 3})   # the built realm's persons read `lean` (27 of 46 at seed 0) and `hungry` (14)
     assert fed > 0, "no one fell at the control factor; the instrument cannot see a strike"
     assert hungry > 1.5 * fed, f"a want factor of 3 on the lean and hungry bands raised the fallen only from {fed} to {hungry}"
+
+
+# R04.c2d B37.19 (GOVERN-020): the injection point of an age sweep reaches the persons the builder places.
+def test_a_swept_age_at_build_reaches_born():
+    swept = build_realm(0, fixtures=DEFAULT_FIXTURES.sweep("age_at_build", 200))
+    plain = build_realm(0)
+    people = _individuals(swept)
+    assert people and {swept.persons[p].born for p in people} == {-200}, "a swept `age_at_build` did not reach `Person.born`"
+    assert {plain.persons[p].born for p in _individuals(plain)} == {0}
