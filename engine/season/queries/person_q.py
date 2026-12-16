@@ -55,7 +55,7 @@ from ..data.requires import (
 )
 from ..data.verbs import NO_PRECONDITION, VERB_TABLE
 from ..data.rosters import (
-    ABSENT_PREDICATE, AFFILIATIONS, CHANNEL_CLAIM_SOURCE, COUNTERPARTY_KINDS, COVERT_KINDS, DOER_SUBJECT_KINDS, PERSON_PREDICATES, matter_of_record, remove_distance, CRISIS_BANDS, DEGREE_STEP, DOMINANCE_KINDS, MATTERS, PERSON_DIED, PURSUIT_AXES, RECORD_CONTENT, REGARD_UNITS, SCAR_HOLDS, SEEN_PREDICATE, SELF_BELIEVED, capability_rows, require_use_site,
+    ABSENT_PREDICATE, AFFILIATIONS, CHANNEL_CLAIM_SOURCE, CLAIM_SOURCES, COUNTERPARTY_KINDS, COVERT_KINDS, DOER_SUBJECT_KINDS, PERSON_PREDICATES, matter_of_record, remove_distance, CRISIS_BANDS, DEGREE_STEP, DOMINANCE_KINDS, MATTERS, PERSON_DIED, PURSUIT_AXES, RECORD_CONTENT, REGARD_UNITS, SCAR_HOLDS, SEEN_PREDICATE, SELF_BELIEVED, capability_rows, require_use_site,
     roster, roster_map, task_share, ladder_ordinals, title_ordinal,
 )
 from ..data.rosters import band_reached, clocks            # B21d.02: the clock rows `believed_clock` folds
@@ -3848,12 +3848,119 @@ class Derivation:
     unattributed: bool
 
 
+def sightings_of(c: Claim, seen: tuple):
+    """THE SIGHTINGS A CLAIM LANDED WITH, in the order he holds them: for a TOLD `c` (`chain`) the sightings its telling carried on its own chain (`seen[4]`), else his own on the claim's
+    `(subject, when, lap)` (`seen[0]`); `()` where none. `seen` is `_seen_index` over the same ledger."""
+    return seen[4].get((c.subject, c.when, c.lap, c.chain), ()) if c.chain else seen[0].get((c.subject, c.when, c.lap), ())
+
+
 def names_a_doer(c: Claim, seen: tuple) -> bool:
     """DOES ANY CLAIM OF HIS NAME WHO DID `c`: its own `doer`, a `who` its value carries, a `who` on the sighting it landed with (his own, or the one its telling carried),
     or `deed_doer`'s pairing. `seen` is `_seen_index` over the same ledger."""
-    sighted = seen[4].get((c.subject, c.when, c.lap, c.chain), ()) if c.chain else seen[0].get((c.subject, c.when, c.lap), ())
+    sighted = sightings_of(c, seen)
     return (c.doer is not None or getattr(c.value, "who", None) is not None
             or any(getattr(s.value, "who", None) is not None for s in sighted) or deed_doer(c, seen) is not None)
+
+
+# ---------------------------------------------------------------------------------------------------
+# ACCOUNT (B34.03) -- what he has learned since a point, from his own ledger and nothing else. No act, no write. (Moved here from `decision/sheet.py` at
+# B36.08, which re-exports it: the journal below composes on it, and this module may not import `decision/`.)
+# ---------------------------------------------------------------------------------------------------
+
+@dataclass(frozen=True)
+class AccountRow:
+    """One claim he holds that landed at or after `since`, as he holds it. `own` is `claim.doer == holder`, the echo of his own deed (WITNESS stamps `doer` only
+    where the witness is the actor, so it leaks nothing a channel withholds). `prior` is the claim he holds on the same `(subject, predicate)` cell that landed
+    latest before this one (a later `(when, lap)` than any other, a later place in his ledger on a tie), `None` where he holds none -- a quantity is trackable only for
+    a person who holds claims about it. `unattributed` is a change he can see (`prior` differs in value, or the claim is an event-kind deposit, `person_q.is_deed`)
+    for which no claim of his names a doer: no `doer` on it, no `Seen.who` on the sighting it landed with (his own, or the one its telling carried), no `deed_doer`
+    answer. `claim.teller`, `claim.hops` and `claim.chain` say who told him, at how many removes."""
+    claim: Claim
+    own: bool
+    prior: Optional[Claim]
+    unattributed: bool
+
+
+def account(p: PersonInterior, since: tuple) -> tuple:
+    """THE PERSON'S OWN RECORD OF WHAT HE LEARNED SINCE `since` -- `(tick, lap)`, `world_q.landing_floor`'s own key: one `AccountRow` per claim of his ledger with
+    `(when, lap) >= since`, in the order he holds them. Reads `p.ledger` and nothing else; writes nothing. ANOTHER PERSON'S REASONS ARE SHOWN EXACTLY HERE: as the claims
+    he holds about that person's deeds, tellings and commitments, with their sources. A value no claim of his holds is in no row."""
+    ledger = tuple(p.ledger)
+    cells: dict = {}
+    for i, c in enumerate(ledger):
+        cells.setdefault((c.subject, c.predicate), []).append((c.when, c.lap, i, c))
+    seen = _seen_index(ledger)
+
+    def prior_of(c: Claim) -> Optional[Claim]:
+        earlier = [(w, l, j, o) for w, l, j, o in cells[(c.subject, c.predicate)] if (w, l) < (c.when, c.lap)]
+        return max(earlier, key=lambda t: t[:3])[3] if earlier else None
+
+    rows = []
+    for c in ledger:
+        if (c.when, c.lap) < tuple(since):
+            continue
+        prior = prior_of(c)
+        changed = (prior is not None and prior.value != c.value) or is_deed(c)
+        rows.append(AccountRow(c, c.doer == p.id, prior, changed and not names_a_doer(c, seen)))
+    return tuple(rows)
+
+
+# ---------------------------------------------------------------------------------------------------
+# THE JOURNAL (B36.08, NM-W5) -- a person's own account of the season, told only from what he holds. No act, no write.
+# ---------------------------------------------------------------------------------------------------
+
+#: How a claim came to be held (`rosters.yaml: claim_sources`), as a journal line says it: `saw`, `inferred` or `told`. The one owner of the reading;
+#: `harness/chronicle.py::focus_tags` tags by it too. A told claim is neither seen nor inferred and is named so.
+SOURCE_TAG = {"firsthand": "saw", "firsthand_via_knot": "saw", "inferred": "inferred", "told_by": "told"}
+assert set(SOURCE_TAG) == set(CLAIM_SOURCES), f"claim_sources is {sorted(CLAIM_SOURCES)}; a journal line has no tag for the difference"
+
+#: THE JOURNAL'S BOUND: the most recent `view_k` rows -- the same K claims a person's `View` holds to choose by (`Fixtures.view_k`, S18), read as the control
+#: here exactly as `_CONTROL_SCAR_HOLD` is; a reader that holds the fixtures passes its own as `k`. `account` itself is unbounded (a person's whole ledger).
+_CONTROL_VIEW_K = DEFAULT_FIXTURES.get("view_k")
+
+
+def _says(term, value) -> str:
+    """One `Seen` term as a journal segment, `" | <term>=<value>"`; `""` where the struct holds nothing for it (`None`; `marks=()` is shown and says so)."""
+    return "" if value is None else f" | {term}={value}"
+
+
+def journal(p: PersonInterior, since: tuple, k: int = _CONTROL_VIEW_K) -> tuple:
+    """`tuple[str, ...]`: A PERSON'S OWN ACCOUNT OF WHAT HE LEARNED SINCE `since` (`(tick, lap)`), the last `k` rows of `account(p, since)` in the order he holds them, one line
+    each, then one line of how he judged each other man he names. Reads `p.ledger` and `deeds_judged`'s own reading of `p` and nothing else: no `World`, no log, no act store,
+    no walk from `causes[]` to an `Act.actor` (`04` §C.11, the `explain` shape). Writes nothing.
+
+    A row line reads `<saw|inferred|told> | <claim id> | season <when>.<lap> | <subject> <predicate>` and then, only where the claim's own `seen` struct holds it:
+      * `who=` -- `Claim.doer` (his own act), else the one `who` of a sighting it landed with or `deed_doer`'s pairing; a deed no claim of his names a doer of reads
+        ` | unattributed` (`AccountRow.unattributed`), and a quantity that merely changed names nobody;
+      * `why=` -- the sighting's `why`, ONLY for his own act (`Claim.doer == p.id`): another man's reason is never told, so a man he cannot read appears by his acts
+        and no reason line (A-43);
+      * `stratum=`, `marks=` -- the sighting's, as the channel supplied them.
+    A line is told only for a claim he holds, so a death reaches the journal of a holder who learned of it (presence, trail or telling) and of no other (A-33).
+    The tag is read off `Claim.source` through `SOURCE_TAG` (the rule `harness/chronicle.py::focus_tags` tags by); this module does not import the harness.
+    The trailing lines are `judged by <p.id> (his own appraisal) | <who> | firsthand <x> told <y>`, `deeds_judged`'s two sums over the deeds he holds of that man, his OWN appraisal by his own
+    pursuits, printed where either is non-zero. A person is named by his id: a name is a `World` read."""
+    rows = account(p, since)[-k:] if k else ()
+    ledger = tuple(p.ledger)
+    seen = _seen_index(ledger)
+    out, doers = [], []
+    for r in rows:
+        c = r.claim
+        sighted = sightings_of(c, seen)
+        struct = c.value if c.predicate == SEEN_PREDICATE else next((s.value for s in sighted if getattr(s.value, "who", None) is not None), None) \
+            or next((s.value for s in sighted), None)
+        who = c.doer or getattr(c.value, "who", None) or getattr(struct, "who", None) or (deed_doer(c, seen) if is_deed(c) else None)
+        line = f"{SOURCE_TAG[c.source]} | {c.id} | season {c.when}.{c.lap} | {c.subject} {c.predicate}"
+        line += f" | who={who}" if who is not None else (" | unattributed" if r.unattributed else "")
+        line += _says("why", getattr(struct, "why", None)) if r.own else ""
+        line += _says("stratum", getattr(struct, "stratum", None)) + _says("marks", getattr(struct, "marks", None))
+        out.append(line)
+        if who is not None and who != p.id and who not in doers:
+            doers.append(who)
+    for who in doers:
+        judged, told = deeds_judged(p, who)
+        if judged or told:
+            out.append(f"judged by {p.id} (his own appraisal) | {who} | firsthand {judged:+.3g} told {told:+.3g}")
+    return tuple(out)
 
 
 def explain(p: PersonInterior, v: Value) -> Derivation:

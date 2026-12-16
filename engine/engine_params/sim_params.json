@@ -3,14 +3,14 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 125,
-    "total": 613,
-    "uncited": 488,
+    "total": 615,
+    "uncited": 490,
     "of_which_assumption_grade": 7
   },
-  "count": 613,
+  "count": 615,
   "by_module": {
     "engine.dice_engine": 13,
-    "engine.season": 59,
+    "engine.season": 61,
     "mass_battle": 163,
     "characters": 5,
     "fieldwork": 15,
@@ -332,6 +332,21 @@
       "module": "engine.season",
       "file": "engine/season/harness/arms.py",
       "note": "two-sided 5%",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season._TAG_RANK",
+      "name": "_TAG_RANK",
+      "value": {
+        "saw": 0,
+        "inferred": 1,
+        "told": 2
+      },
+      "kind": "table",
+      "module": "engine.season",
+      "file": "engine/season/harness/chronicle.py",
+      "note": "",
       "citation": null,
       "citation_grade": null
     },
@@ -664,9 +679,26 @@
         },
         "lattice": {
           "lattice_coupling": 250
-        }
+        },
+        "no_calendar": {},
+        "noconv": {},
+        "basis_off": {}
       },
       "kind": "table",
+      "module": "engine.season",
+      "file": "engine/season/harness/storybar.py",
+      "note": "",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.NOISE_DRAWS",
+      "name": "NOISE_DRAWS",
+      "value": [
+        1,
+        2
+      ],
+      "kind": "vector",
       "module": "engine.season",
       "file": "engine/season/harness/storybar.py",
       "note": "",

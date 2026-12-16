@@ -260,6 +260,7 @@ suites:
     - in68_goal_seeding
     - in70_opinion_at_read
     - interactions_log
+    - journal
     - management_orders
     - manner_offsets
     - occasion
