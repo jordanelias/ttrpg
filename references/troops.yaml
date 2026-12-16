@@ -166,6 +166,12 @@ deployment:
     bout_ticks: 18         # a bout is one clash, about two minutes (18 x 6 s). Restates `config.ROUTE_BUDGET_TICKS` (3 x TICKS_PER_PHASE): that constant is the head and is kept so; nothing here reads it
     bout_minutes: 30       # a bout and the stand-off before the next, as the report tells it
   max_bouts: 6
+  # B30.04 (the squad's row rule, `proposals/.../04_MB_squad_row_rule.md` (2), (3)): the formation of places one side may hold, `rows` front-to-rear
+  # by `files` across, and the most pairing rounds one squad field runs. Each is `{value: whole number >= 1, status}`. Seeds [ASSUMPTION; Jordan to correct].
+  # Read by B30.05's `resolve_squad` (through the module's table); nothing reads them yet.
+  rows: {value: 2, status: seed}
+  files: {value: 3, status: seed}
+  field_exchanges: {value: 3, status: seed}
 
 # The army's formation, one row per named formation (B19.18; `orderofbattle.place_posts` is the one reader: the season's `_place` and the harness's
 # `build_envelopment` / `build_refused_flank` both call it). An army's strategy names its formation (`line` unless the strategy is another row's name);

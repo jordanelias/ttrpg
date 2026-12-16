@@ -48,7 +48,7 @@ optional argument) and `CombatRoundView` (what its per-round decider reads, hand
 from __future__ import annotations
 
 from dataclasses import dataclass, field, fields
-from typing import Callable, Mapping, NamedTuple, Optional
+from typing import Any, Callable, Mapping, NamedTuple, Optional
 
 # THE MATTER'S TWO SIDES, signed toward `for` (the sign every `stake` and `believes` is read in), and the flip to the other: the one owner
 # the proceeding module, its host adapter, the person reads and the rite loader share.
@@ -1172,6 +1172,49 @@ class MassBattleInput:
     interventions: tuple = ()
     officer_pools: tuple = ((), ())
     duel_inputs: tuple = ()
+
+
+#: B30.04: the two rows of a squad's grid, front first (the places a side's persons stand in).
+SQUAD_ROWS = ('front', 'rear')
+
+
+@dataclass(frozen=True)
+class SquadMember:
+    """B30.04 (UMR §3 row 2): one person of a squad side. `person` is the person id; `row` is `front` or `rear` and `file` a whole number from 1
+    (the place on the grid, `references/troops.yaml: deployment.rows` and `files`); `standing_orders` is `((condition, response), ...)`, at most
+    `battle_orders.json: standing_order_cap`, in priority order, `()` the empty sheet (fight the one opposite at the `normal` approach); `combat` is
+    this person's half of a `PersonalCombatInput`, held as an opaque value (`engine/` imports no module code)."""
+    person: str
+    row: str
+    file: int
+    standing_orders: tuple = ()
+    combat: Any = None
+
+    def __post_init__(self):
+        from engine.substrate import battle_orders as bo
+        if self.row not in SQUAD_ROWS:
+            raise ValueError(f"squad member {self.person!r}: row {self.row!r} is not one of {SQUAD_ROWS}")
+        if isinstance(self.file, bool) or not isinstance(self.file, int) or self.file < 1:
+            raise ValueError(f"squad member {self.person!r}: file {self.file!r} is not a whole number of at least 1")
+        if len(self.standing_orders) > bo.STANDING_ORDER_CAP:
+            raise ValueError(f"squad member {self.person!r}: {len(self.standing_orders)} standing orders is more than standing_order_cap ({bo.STANDING_ORDER_CAP})")
+        for condition, response in self.standing_orders:
+            if condition not in bo.CONDITIONS:
+                raise ValueError(f"squad member {self.person!r}: condition {condition!r} is not one of {bo.CONDITIONS}")
+            if response not in bo.RESPONSES:
+                raise ValueError(f"squad member {self.person!r}: response {response!r} is not one of {bo.RESPONSES}")
+
+
+@dataclass(frozen=True)
+class SquadInput:
+    """B30.04 (UMR §3 row 2, the squad proposal §2): WHAT `mass_battle.resolve_squad` reads, and nothing else (B30.05 registers it).
+
+      * `sides`   -- `(attacker, defender)`, each a tuple of `SquadMember`, in claimant order, front row first;
+      * `leaders` -- `(attacker leader, defender leader)`, each a person id of that side: the acting person for the attackers, the holder of the target
+                     for the defenders.
+    Nothing builds one yet: B30.05's host builder does."""
+    sides: tuple
+    leaders: tuple
 
 
 # B17.03: THE FIELD'S OUTPUT RECORD, on every arm. `modules/mass_battle/massbattle.py::resolve_field` returns one; the host adapter

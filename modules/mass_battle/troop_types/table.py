@@ -96,7 +96,9 @@ STAT_COLUMNS = ('skill', 'discipline', 'morale')
 FATIGUE_COLUMNS = ('lull_recover',)
 #: The `deployment` rows (B19.17): `cell_troops`, the troops a cell holds at deployment (a whole number of at least 1), and `arm`, one of
 #: `DEPLOYMENT_ARMS` (`cap` is today's packing and the control; `grid` lays a body as a width x depth grid, `orderofbattle.cells_for`).
-DEPLOYMENT_COLUMNS = ('cell_troops', 'arm', 'scale', 'max_bouts')
+DEPLOYMENT_COLUMNS = ('cell_troops', 'arm', 'scale', 'max_bouts', 'rows', 'files', 'field_exchanges')
+#: B30.04: the squad's grid and exchange cap, each `{value, status}`, `value` a whole number of at least 1 (`rows` and `files`: the places one side holds; `field_exchanges`: the most pairing rounds one squad field runs).
+SQUAD_COLUMNS = ('rows', 'files', 'field_exchanges')
 #: `deployment.scale` (B19.20): what the numbers stand for -- metres a cell is a side, seconds a tick, ticks a bout, minutes a bout and the
 #: stand-off after it. Each a whole number of at least 1. Read by the report; by no resolver. `deployment.max_bouts` (a whole number of at least 1) is
 #: the bouts a battle may run: 1 is today's field (the control). B19.22: `engine/substrate/troops.py` hands it to `MassBattleInput.max_bouts`.
@@ -418,6 +420,12 @@ def check(data: dict, combat_weapons=None, config_names=()) -> None:
     for key, value in list(dep['scale'].items()) + [('max_bouts', dep['max_bouts'])]:
         if isinstance(value, bool) or not isinstance(value, int) or value < 1:
             raise TroopFileError(f"deployment.{key}: a whole number of at least 1 is required; got {value!r}")
+    for key in SQUAD_COLUMNS:
+        cell = dep[key]
+        _columns(f'deployment.{key}', cell, ('value', 'status'), ('value', 'status'))
+        if isinstance(cell['value'], bool) or not isinstance(cell['value'], int) or cell['value'] < 1:
+            raise TroopFileError(f"deployment.{key}: a whole number of at least 1 is required; got {cell['value']!r}")
+        _member(f'deployment.{key}', cell['status'], STATUSES, 'status', nullable=False)
     _check_formations(data['formations'])
     _check_doctrines(data['doctrines'], data['formations'][DEFAULT_FORMATION]['posts'])
     _check_stand(data['stand'])
