@@ -116,8 +116,9 @@ GATE = "goal_varfell_oastad_gate"          # the realm's one rung goal whose run
 
 
 def _life_seat(w):
-    """A seat that reads `open` at build: the first person in id order, asserted not to be the rung's governing holder."""
-    pid = sorted(w.persons)[0]
+    """A seat that reads `open` at build: the first person in id order who is not a cohort, asserted not to be the rung's governing holder. (R08.in/1: the cohorts that sort first
+    are guards and set-holders with nothing on their slate once `oblige` forms only on a faction's own seats, so a deviation at lap 1 had nothing to drop.)"""
+    pid = next(i for i in sorted(w.persons) if not w.persons[i].is_cohort)
     assert SC.life_ending(w, pid, 1) is None, f"{pid} already holds a met ambition; pick another seat"
     return pid
 

@@ -51,7 +51,7 @@ def _unexposed(verb):
 def _rank(p, gain, monkeypatch):
     """`make_ranker`'s real order of one candidate per verb of the table, on `_SUBJECT`."""
     monkeypatch.setattr(CH, "opening_set", lambda person, view, question, fx: [Candidate(v, _SUBJECT) for v in _VERBS])
-    return [c.verb for c in CH.make_ranker(_fx(gain))(p, SimpleNamespace(question=SimpleNamespace(occasions=()), odds=None))]
+    return [c.verb for c in CH.make_ranker(_fx(gain))(p, SimpleNamespace(question=SimpleNamespace(occasions=(), source=None), odds=None))]
 
 
 def _terms(p, verb, gain, odds=None):

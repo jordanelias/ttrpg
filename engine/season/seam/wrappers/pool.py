@@ -32,6 +32,11 @@ def _capability(entity: Any, verb: str):
     key = VERB_CAPABILITY.get(verb)
     if not key:
         return None
+    return _held(entity, key)
+
+
+def _held(entity: Any, key: str):
+    """What `entity` holds under capability `key`, or `None`: the one read of an entity's capability dict."""
     return (getattr(entity, "capability", None) or {}).get(key)
 
 
@@ -118,14 +123,17 @@ def opposing_attribute(fx: Any, p: Any, verb: str):
     return attribute_midpoint() if held is None else held
 
 
-def rank(p: Any, verb: str) -> int:
+def rank(p: Any, verb: str, skill: "str | None" = None) -> int:
     """(B05.25) HIS HELD RANK in `verb`'s skill (`_capability`), `0` where he holds none or the row names no skill: an untrained
-    man rolls on his attributes alone, and a first rank always adds a die."""
+    man rolls on his attributes alone, and a first rank always adds a die. B22.13: `skill`, where the ACT carries one (`sigma._skill_carried`:
+    `train`'s `kind`), is read in place of the verb's own, `0` where he holds none of it."""
+    if skill is not None:
+        return int(_held(p, skill) or 0)
     have = _capability(p, verb)
     return 0 if have is None else have
 
 
-def faculty(w: Any, p: Any, verb: str) -> float:
+def faculty(w: Any, p: Any, verb: str, skill: "str | None" = None) -> float:
     """Dice, from what the actor genuinely has: THE ONE POOL READER. `03 §A.2` -- *"Rank supplies dice and
     gates nothing"*. Reached by `contest_input` (the dealt record) and by `odds_of` (the believer's own
     pool, which is known to him; `believed_input` takes it as an argument and has no World).
@@ -141,9 +149,10 @@ def faculty(w: Any, p: Any, verb: str) -> float:
     module, which reads `score` and `addends` as two numbers (`seam/wrappers/combat.py::combat_input`, B05.57).
     ⚠ `08 §3` GIVES THE POLARITY: an `assumption` grade means *inject the default, declare the site,
     sweep three points* -- never refuse the whole corpus for a missing key. `absent` is the grade
-    that refuses, and this is not one."""
+    that refuses, and this is not one.
+    B22.13: `skill`, where the act carries one, is the rank read (`rank`'s `skill`), so the dealt roll and the believer's odds read one pool."""
     add, floor = pool_pair(w.fixtures)
-    return pool_of(governing_score(w, p, verb) + rank(p, verb), addends_of(w, p, verb), add, floor)
+    return pool_of(governing_score(w, p, verb) + rank(p, verb, skill), addends_of(w, p, verb), add, floor)
 
 
 #: `rosters.yaml: capability_use_sites`' site whose `dice` row names the pool's base and floor (B05.10, MAP §G edit 4).

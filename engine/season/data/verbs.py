@@ -1973,8 +1973,9 @@ def opportunity_key(verb: str, subject, operands) -> Optional[tuple]:
     # (ids must stay distinct), but an opportunity is the verb on the subject (and counterparty) for
     # the ACTOR, however many seats could have done it: the key's shape must not depend on how many
     # seats the person holds at the moment, or a seat gained or lost mid-season would let one
-    # realised act be realised again. A refused act through the wrong seat is never recorded (the
-    # driver records REALISED acts only), so it does not bar the same act through the right seat.
+    # realised act be realised again. A refused act through the wrong seat is never in the REALISED set (the
+    # driver records realised acts only), and a PRECONDITION refusal is closed per seat by `refusal_key` below, so neither bars the same act
+    # through the right seat.
     # Two seat-acts formed in ONE deliberation share this key and BOTH survive: `loop/deliberate.py`
     # filters only against what EARLIER laps realised (`_drop_what_was_already_done`, one call
     # site) and a queued scene is released without re-filtering, so the key bars a twin only across
@@ -1982,6 +1983,14 @@ def opportunity_key(verb: str, subject, operands) -> Optional[tuple]:
     if other is None or other == subject:
         return (verb, subject)
     return (verb, subject, other)
+
+
+def refusal_key(verb: str, subject, operands, via) -> Optional[tuple]:
+    """WHAT A PRECONDITION REFUSAL CLOSES (S-R03.01): `(opportunity_key, via)`, the opportunity through the SEAT that was refused, `None` where it names no opportunity.
+    The seat is here, and not in `opportunity_key`, because a refusal through one seat says nothing of another, while a realised act is the actor's whatever the seat.
+    ONE OWNER, BOTH SITES: `loop/driver.py` (writes it) and `loop/deliberate.py` (reads it)."""
+    key = opportunity_key(verb, subject, operands)
+    return None if key is None else (key, via)
 
 
 def _check_sparse_table(name: str, cells: dict, rows: "set|tuple", row_what: str,
@@ -3136,7 +3145,12 @@ LARDER_CLASS = "Larder"
 # B12c.14 (`14_VERBS_MATERIAL_B` §3, `U5d_SE_owed_edits` §2): `Market` -- a rung he has heard holds stores, `exchange`'s class (`queries/world_q.py::markets_known`) -- and `Settlement` -- a place he has been
 # told of that is a settlement rung, `migrate`'s (`queries/world_q.py::settlements_named`). `Larder`'s shape: the same rung is also stamped `Rung`.
 MARKET_CLASS, SETTLEMENT_CLASS = "Market", "Settlement"
-for _cls in (WORN_CLASS, UNFINISHED_CLASS, RESENTED_CLASS, WOUNDED_CLASS, NEEDY_CLASS, LARDER_CLASS, MARKET_CLASS, SETTLEMENT_CLASS):
+# B22.29 (`14_VERBS_PHYSICAL_B` B1): `Field` -- a place a seat of the asker may march on and someone would defend (`queries/world_q.py::fields_in_reach`, over `field_defender`), `march`'s class. `Larder`'s shape, but
+# the same rung is NOT also stamped `Rung` for `march`: the class is occasion-only and `march` declares no other.
+FIELD_CLASS = "Field"
+# B22.30 (`14_VERBS_PHYSICAL_B` B2): `Occupied` -- a town the asker's seat occupies or took (`queries/world_q.py::towns_occupied`, over `may_ruin`), `raze`'s class; occasion-only, `Field`'s shape.
+OCCUPIED_CLASS = "Occupied"
+for _cls in (WORN_CLASS, UNFINISHED_CLASS, RESENTED_CLASS, WOUNDED_CLASS, NEEDY_CLASS, LARDER_CLASS, MARKET_CLASS, SETTLEMENT_CLASS, FIELD_CLASS, OCCUPIED_CLASS):
     if _cls not in REFERENT_CLASSES:
         raise Forbidden(f"{_cls!r} is not a `rosters.yaml: referent_classes` value", "rosters.yaml",
                         needs="the material acts' class in the closed roster",

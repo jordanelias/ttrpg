@@ -38,7 +38,7 @@ from engine.season.data.rosters import ENDINGS, FACTION_BY_PROP, FACTIONS, FOREI
 from engine.season.decision import aggregate_questions, assemble, budget
 from engine.season.decision.choose import make_chooser
 from engine.season.decision.options import opening_set
-from engine.season.loop.driver import resolvable_verbs
+from engine.season.loop.driver import SeasonDriver, resolvable_verbs
 from engine.season.harness import populated as POP
 from engine.season.boot.realm import COHORT_PREFIX, _slug, build_realm, guard_rows
 from engine.season.queries.world_q import ancestry
@@ -48,6 +48,7 @@ from engine.season.state.carriers import Claim, Question, Sensation, Tenure, Vie
 from engine.season.state.ids import H, draw_factory
 
 from .test_in27_endings import _all_but_one_under_the_crown, _settled_territories
+from .test_cp_t09_declare import _war
 from .test_march import _fold_one
 
 EMPIRE = "Altonia"
@@ -71,6 +72,8 @@ def _told_of_the_capital(w):
     without it the goal Question carries no `Rung` pair and no march forms (the witness tests below go red)."""
     w.persons[KATEPANO].ledger.append(
         Claim("c_in36_capital", KATEPANO, CAPITAL, "exists:Rung", 1, 0, "firsthand", 100, "own"))
+    # B22.29: `march` declares `Field` and forms only against a faction he knows he is at war with, so the empire's head declares on the Crown, through the real fold (`test_cp_t09_declare._war`).
+    _war(w, SeasonDriver(w), "fac_altonia", "fac_valorsmark")
     return w
 
 
@@ -192,7 +195,7 @@ def test_the_foreign_root_is_outside_the_realm_for_endings_and_the_uncontrolled_
 def _march_candidate(w, target: str):
     p = w.persons["p_npc_089"]
     # v10 REM-27: `march` forms only on a `Rung` pair (`test_march.py`'s and `test_migrate_capacity.py`'s shape).
-    q = Question("q:in36_chooser_march", "need", (target,), classes=((target, "Rung"),))
+    q = Question("q:in36_chooser_march", "need", (target,), classes=((target, "Field"),))
     v = View(p.id, [], w.fixtures.get("view_k"), q)
     return p, v, [c for c in opening_set(p, v, q, w.fixtures) if c.verb == "march"]
 
@@ -214,15 +217,15 @@ def test_the_natural_goal_question_forms_a_march_candidate_on_the_capital_for_th
     qs = {q.id: q for q in out}
     assert qs["q:need:goal_katepano_press_the_capital"].referents == ("set_s_001",)
     q = out[0]
-    assert ("set_s_001", "Rung") in q.classes, q
+    assert ("set_s_001", "Field") in q.classes, q
     off = _told_of_the_capital(build_realm(0, foreign=True, acquaintances=False))
     off_first = world_q.questions_for(off, off.persons["p_npc_089"])[0]
-    assert off_first.id == "q:need:goal_katepano_press_the_capital" and ("set_s_001", "Rung") in off_first.classes
+    assert off_first.id == "q:need:goal_katepano_press_the_capital" and ("set_s_001", "Field") in off_first.classes
     cands = opening_set(p, View(p.id, [], foreign.fixtures.get("view_k"), q), q, foreign.fixtures)
     assert any(c.verb == "march" and c.subject == "set_s_001" for c in cands)
     for pid in ("p_npc_011", "p_npc_090"):
         other = foreign.persons[pid]
-        q2 = Question("q:in36_nodispatch", "need", ("set_s_001",), classes=(("set_s_001", "Rung"),))
+        q2 = Question("q:in36_nodispatch", "need", ("set_s_001",), classes=(("set_s_001", "Field"),))
         assert not [c for c in opening_set(other, View(pid, [], foreign.fixtures.get("view_k"), q2), q2,
                                            foreign.fixtures) if c.verb == "march"], pid
 
@@ -308,7 +311,7 @@ def _first_scene_of_the_goal_question(seed: int):
     # build (`q:claim:c_acq_p_npc_089_p_npc_011`, ranked first by `attention_key`), not his goal's `need`. The capital rides
     # the question he answers as a `Rung` pair (`questions_for`'s standing occasions are stamped onto `out[0]`), so the
     # march is read on THAT question; before CR-81 it was the goal Question (`acquaintances=False` still reads so).
-    assert q is not None and ("set_s_001", "Rung") in q.classes, q
+    assert q is not None and ("set_s_001", "Field") in q.classes, q
     v = assemble(p, q, fx.get("view_k"))
     mint = lambda pid, verb, subj: H(w.world_seed, w.tick, pid, f"act:{verb}:{subj}")
     chooser = make_chooser(fx, mint, verbs=resolvable_verbs(), draw=draw_factory(w.world_seed, lambda: w.tick))

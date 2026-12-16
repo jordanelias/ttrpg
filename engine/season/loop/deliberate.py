@@ -40,13 +40,15 @@ from ..gaps import InstrumentDefect
 from ..state.carriers import Scene, Sensation, subject_of as _subject_of
 from ..state.ids import H
 
-from typing import Any, Callable
+from typing import Any, Callable, Optional
 from .. import decision
 from ..data.matrix import Step
 from ..data import rosters
-from ..data.verbs import act_key, opportunity_key
+from ..data.rosters import ABSENT_PREDICATE
+from ..data.verbs import VERB_TABLE, act_key, opportunity_key, refusal_key
 from ..decision import aggregate_questions
 from ..gaps import Forbidden, Ungraded
+from ..queries.person_q import news_since
 from ..seam.wrappers.sigma import believed_odds_query
 from ..state.carriers import Act, Person, interior_of
 from ..state.world import World
@@ -201,7 +203,7 @@ def deliberate(self, choose: Callable[..., list[Act]], question: Any,
                         f"of {cap}", "S26.3",
                         needs="a scene carries 1-3 verb applications; the bound is swept, not constant",
                         law="`H-76`, `assumption`. `player_agency_v30.md` §6.3 -- 'A scene contains 1-3 mechanical interactions' -- which is CANONICAL but pre-#337, so under CLAUDE.md §0.05 it is REFERENCE and this is a swept default, not a rule of the design. Jordan ruled the UNIT and the NUMBER of scenes; he did not rule this")
-            scenes = _drop_what_was_already_done(chosen, self._realised.get(p.id) or set())
+            scenes = _drop_what_was_already_done(chosen, self._realised.get(p.id) or set(), _closed_by_refusal(p, self._refused.get(p.id)))
             _qualify_by_lap(scenes, w, self.lap)
             self._deliberated_at[p.id] = (w.tick, self.lap)
         # ⚠ THE TRACE IS PER-SCENE, AND THE UNITS MUST NOT BE MIXED: `b` is a SCENE budget, and
@@ -273,7 +275,19 @@ def deliberate(self, choose: Callable[..., list[Act]], question: Any,
 
 
 
-def _drop_what_was_already_done(scenes: list, taken: set) -> list:
+def _closed_by_refusal(p: Person, refused: Optional[dict]) -> set:
+    """S-R03.01 (H-952's ruling): THE `refusal_key` PAIRS (opportunity key, seat) `p` WAS REFUSED THIS SEASON ON A PRECONDITION AND HAS HEARD NOTHING NEW ABOUT SINCE.
+    A refusal is a DELAY while the world can change and a DENIAL while it cannot: the opportunity stays closed to the same person through the same seat
+    until a claim about its subject newer than the refusal, or about its counterparty made at or after it (not the refusal's own claim, nor the `absent` claim a refused `with` leaves, which is the reason for the refusal and no news: a refusal can TEACH its actor who the counterparty is, and that is what makes a retry worth trying), lands in his ledger (`person_q.news_since`; the ranking factor's `refusal_memory_claim` applies its strict subject leg, H-456, and not the counterparty leg), and the filter then lets the attempt through again. A refusal event AT a band (a lost contest) is never recorded: the driver's `_refused` holds degree-less refusals of acts that were not hung on another's band. A lost task draw is realised, as before."""
+    lifted = [k for k, (subject, other, tick, lap) in (refused or {}).items()
+              if news_since(p, subject, tick, lap)
+              or (other and news_since(p, other, tick, lap, at_or_after=True, ignore=(*(VERB_TABLE[k[0][0]].emits_on_refusal or ()), ABSENT_PREDICATE)))]
+    for k in lifted:
+        del refused[k]          # a lifted bar stays lifted: a claim evicted from a capped ledger must not close it again
+    return set(refused or ())
+
+
+def _drop_what_was_already_done(scenes: list, taken: set, closed: set = frozenset()) -> list:
     """`U2` / `R-03`: A SCENE-ACTION IS SPENT ON A DISTINCT OPPORTUNITY, ONCE PER SEASON.
 
     ⚠⚠ **THIS IS NOT A NEW RULE — IT IS THE ONE THE ONE-PASS LOOP HAD BY CONSTRUCTION, MADE
@@ -289,7 +303,9 @@ def _drop_what_was_already_done(scenes: list, taken: set) -> list:
     scene opportunity pursued*, and pursuing the same one five times is one opportunity, not five.
 
     ⚠ **WHAT IT IS NOT: THE ENGINE TRUNCATING A TAIL (S26.3 / L1).** It removes nothing the person
-    has not ALREADY DONE. Their ranking is untouched, their triage is their own, and every
+    has not ALREADY DONE or been REFUSED on a precondition with nothing new since (`closed`, S-R03.01: a
+    lap whose chosen scenes are all closed is left unspent and asked again, as one whose scenes are all
+    realised is). Their ranking is untouched, their triage is their own, and every
     candidate they have not yet spent a scene on survives — including the ones this season's
     events have just made attractive, which is the whole of what the tick buys. What it refuses is
     a second scene spent on an identical opportunity (`opportunity_key`), which the pre-tick loop
@@ -302,9 +318,11 @@ def _drop_what_was_already_done(scenes: list, taken: set) -> list:
     release a tenure they did not yet hold could never try again once they did.
     `SeasonDriver.season` promotes a pair into this set only after the fold has run and only
     when the act's Event was not one of its row's `emits_on_refusal` kinds. A failed attempt costs
-    the scene-action -- the budget is spent either way -- and leaves the opportunity open.
-    ⚠ THIS FILTER READS `_realised` AND NOTHING ELSE: the budget is spent on the attempt, the
-    retry is barred only by the realisation, and one set expresses it.
+    the scene-action -- the budget is spent either way -- and leaves the opportunity open to a retry
+    in a later lap, EXCEPT a precondition refusal, which closes it until news of its subject
+    reaches the person's ledger (S-R03.01, `closed`).
+    ⚠ THIS FILTER READS `_realised` AND `closed` (`_closed_by_refusal`, S-R03.01): the budget is spent on the attempt, and the
+    retry is barred by the realisation, or by a PRECONDITION refusal until news of its subject reaches the person's ledger (a refusal at a band bars nothing).
 
     ⚠ AND THE KEY IS `(verb, subject)`, NOT `verb`. A person may write two records about two
     different things in one season; what they may not do is write the same record twice.
@@ -325,14 +343,16 @@ def _drop_what_was_already_done(scenes: list, taken: set) -> list:
     payload (`P2y` returns four scenes of `speak` with no subject). Every COMPUTED act carries a
     subject when its Candidate has one (`_payload_of`'s unconditional `setdefault`), so the corpus
     is unaffected by the carve-out; what it protects is the honest reading of the key."""
-    if not taken:
+    if not taken and not closed:
         return scenes
     out = []
     for sc in scenes:
-        keep, before_kept = [], True
+        keep, before_kept, prev_closed = [], True, False
         for a in sc.acts:
             key = opportunity_key(a.verb, _subject_of(a), a.payload)
-            kept = key is None or key not in taken
+            shut = key is not None and refusal_key(a.verb, _subject_of(a), a.payload, a.via) in closed
+            # an interaction hung on the band of a predecessor CLOSED by its refusal (S-R03.01) reads a band that predecessor will never reach: it is dropped with it
+            kept = key is None or (key not in taken and not shut and not (prev_closed and a.after is not None))
             if kept:
                 if not before_kept:
                     # B08.04: AN INTERACTION HUNG ON THE BAND OF THE ONE BEFORE (`Act.after`, `pack_scenes`) whose predecessor was
@@ -340,7 +360,7 @@ def _drop_what_was_already_done(scenes: list, taken: set) -> list:
                     # more -- so it is attempted as a lead is (`None`), never read against another interaction's bands.
                     a.after = None
                 keep.append(a)
-            before_kept = kept
+            before_kept, prev_closed = kept, shut or (prev_closed and not kept and a.after is not None)
         if keep:
             sc.acts = keep
             out.append(sc)

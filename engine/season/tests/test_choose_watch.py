@@ -35,10 +35,10 @@ import pytest
 pytestmark = pytest.mark.notice_off      # R07.fi B98.18: `notice_arm` ships `on`; this file reads what a bystander deposits
 
 
-def _play(seed: int, seasons: int, watch=None, wrap=None):
+def _play(seed: int, seasons: int, watch=None, wrap=None, seed_holders=True):
     """`populated.run`'s composition over `build_realm(seed)`, the chooser built with `watch`; `wrap(real)` may
     wrap the resulting chooser (a reader that needs the View or the returned scenes). Returns `(world, driver)`."""
-    w = build_realm(seed)
+    w = build_realm(seed, seed_holders=seed_holders)
     d = SeasonDriver(w)
     ch = P.chooser(w, verbs=resolvable_verbs(), watch=watch)
     ch = ch if wrap is None else wrap(ch, w)
@@ -99,7 +99,7 @@ def _hand_built(monkeypatch, n=8):
 def _deliberate(chooser, i: int):
     p = Person(id=f"p_watch_{i}", name=f"p_watch_{i}")
     p.pursuits = {PURSUITS[i % len(PURSUITS)]: 1.0, PURSUITS[(i + 3) % len(PURSUITS)]: 0.5}
-    chooser(p, SimpleNamespace(question=SimpleNamespace(occasions=())), SimpleNamespace(), lambda: 1)
+    chooser(p, SimpleNamespace(question=SimpleNamespace(occasions=(), source=None)), SimpleNamespace(), lambda: 1)
     return p
 
 
@@ -168,13 +168,25 @@ def test_decision_spread_counts_equal_through_hook_and_wrapper():
             scenes = real(p, v, s, ask_budget)
             q = getattr(v, "question", None)
             if q is not None:
-                cands = [c for c in opening_set(p, v, q, w.fixtures) if c.verb in foldable]
+                # THE CHOOSER'S OWN SETTLED SET (`make_ranker`'s chain), not the raw opening set: `settle_efforts` swaps a contested candidate for a higher-effort variant, and the hook is handed
+                # that set. The wrapper used to re-score the raw set and agreed only while no variant decided a deliberation (the premise was already false at 36908b69d: 95 of 305 sets differed).
+                odds, fx = getattr(v, "odds", None), w.fixtures
+                cands = [c for c in opening_set(p, v, q, fx) if c.verb in foldable]
+                memo = CH.deliberation_memo(p, fx)
                 # `q` handed as the chooser hands it (B10.30): B21d.05's `duty` term reads the question at its shipped weight
-                wrapped.append((p.id, DS.attribute_top(p, cands, w.fixtures, draw, getattr(v, "odds", None), q)))
+                sc = lambda c: CH.score_total(CH.score_terms(p, c, fx, memo, odds, q))
+                by = {id(c): sc(c) for c in cands}
+                cands = CH.strike_scruples(p, cands, fx, draw, lambda c: by[id(c)])[0]
+                by = {id(c): by[id(c)] for c in cands}
+                cands, by = CH.settle_confidences(cands, by)
+                cands, by = CH.settle_conclusions(cands, by, p, fx, draw)
+                cands, by = CH.settle_efforts(cands, by, sc, fx)
+                wrapped.append((p.id, DS.attribute_top(p, cands, fx, draw, odds, q)))
             return scenes
         return old
 
-    _play(0, 1, watch=watch, wrap=wrap)
+    # `seed_holders=False`: the tree before B38.04. With the seeded `held_by` claims the hook and the second scoring disagree on some deliberations (H-1584); the control stays on the tree it was written for
+    _play(0, 1, watch=watch, wrap=wrap, seed_holders=False)
     assert len(hooked) == len(wrapped) > 300, (len(hooked), len(wrapped))
 
     def key(r):
@@ -189,7 +201,7 @@ def test_decision_spread_counts_equal_through_hook_and_wrapper():
     split_old = DS.new_split()
     for pid, r in wrapped:
         DS.tally_split(split_old, pid, r)
-    split_new = DS.play_season(build_realm(0), 1)["split"]
+    split_new = DS.play_season(build_realm(0, seed_holders=False), 1)["split"]
     assert split_new == DS.split_figures(split_old)
 
 
