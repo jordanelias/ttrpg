@@ -5588,7 +5588,7 @@ def field_defender(w: World, via: str, rung: str) -> Optional[str]:
     `None` unless `rung` is a field kind (`is_field_kind`) and the seat `via` has a faction; the HOLDER faction when it is not the marcher's; when the holder is the marcher's
     own faction or nobody, the faction MUSTERED there that the marcher's faction is `at_war` with, if any (a relief), else `None`. A holder who has given leave
     (`passage_granted`, U5d decision 5) is not yet read: that term is B23's, and until it lands no leave stands. `loop/sides.py::sides_of` (who is opposed) and
-    `fields_in_reach` (who may be marched on) both ask this, so a march is formed on exactly the ground it would be opposed on."""
+    `fields_in_reach` (who may be marched on) both ask this, so a march against a defended place is formed on the ground it would be opposed on (unheld land, which nobody defends, is `fields_in_reach`'s third arm)."""
     mine = seat_faction(w, via)
     if mine is None or not is_field_kind(w, rung):
         return None
