@@ -292,7 +292,7 @@ def _sit(seed, hand=(3, 3), decide=None):
 def test_headless_hearing_auto_twice_same_hash():
     """GATE 2 (R-04.c3): `headless --world hearing --seed 0 --auto`, run twice under `PYTHONHASHSEED=0` in two processes (a set-order dependence a same-process comparison
     cannot see), prints one content hash; and a hearing world picked for it (not the command's own seed 0) holds a `matter.determined` whose `ending` lists an exchange (the season's
-    own draw decides the band and the entries: seed 0's season holds no sitting at all, seeds 2, 9, 11, 12, 15, 19, 21 hold one that enters none). FALSIFIER: two hashes, or no such Event in six seasons of the world."""
+    own draw decides the band and the entries: seed 0's season holds no sitting at all, seeds 2, 9, 11, 12, 15, 19, 21 hold one that enters none). FALSIFIER: two hashes, or no such Event in the first season of the picked world."""
     import os
     import subprocess
     import sys
@@ -304,7 +304,7 @@ def test_headless_hearing_auto_twice_same_hash():
     ran = [subprocess.run(cmd, capture_output=True, text=True, env={**os.environ, "PYTHONHASHSEED": "0"}, check=True).stdout.splitlines()[-1] for _ in range(2)]
     assert ran[0] == ran[1] and ran[0].startswith("CONTENT HASH: ") and len(ran[0].split()[-1]) == 32, ran
     # THE WORLD IS PICKED BY WHAT THE CLAIM NEEDS, a season whose sitting enters an exchange: the first of seeds 0..23 that holds one at `81e389745` (v14 B25-fi-questioning, which moved
-    # the season's draws; `PYTHONHASHSEED=0`) is 16, the first six holding none. The claim is the world's, not any one seed's.
+    # the season's draws; `PYTHONHASHSEED=0`) is 16 (seeds 0 to 15 hold none that enters one); an exchange-entering sitting is reachable at that seed.
     assert any(e.kind == "matter.determined" and world_q.ending_exchanges(e) for e in S.run("hearing", 16, 1)["world"].log)
 
 
