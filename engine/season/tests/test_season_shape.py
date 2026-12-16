@@ -2719,8 +2719,10 @@ def test_t2_align_kind_reads_the_one_emitter_and_a_deed_key_needs_an_emitted_kin
     # petitioner's own alignment; every other axis falls back to `petition`'s cell (null on each).
     # ⚠ RE-RECORDED AT B27 (Phase 2 close, C1), THE SAME TRIPWIRE: `matter.dismissed` is a single-emitter kind (a Failed `determine` at the file's last ballot, B27.01) and authors `deed:matter.dismissed` = 0.0
     # under both stance tables, as `matter.undetermined` does -- a dismissal is no deed of the judge's, so no witness credits him for it as for a conviction.
+    # ⚠ RE-RECORDED AT B28.05, THE SAME TRIPWIRE FIRED AS DESIGNED: `forgive.failed` is a single-emitter kind (a lost `forgive` draw) and the item authors its three
+    # `deed:` cells at 0.0 ([ASSUMPTION; content]), so a man who failed to let a wrong go is not judged as having forgiven it.
     assert {k for k in KIND_VERB if any(authored(k, ax) is not None for ax in PURSUIT_AXES)} == {
-        "matter.undetermined", "matter.dismissed", "commitment.ended", "petition.ignored"}, (
+        "matter.undetermined", "matter.dismissed", "commitment.ended", "petition.ignored", "forgive.failed"}, (
         "a single-emitter kind carries an authored `deed:` cell nobody reviewed here "
         "(`pursuit.moved` left this set at v9 IN-12 step 9: `argue` and `determine` both emit it)")
     _pm = [authored("pursuit.moved", ax) for ax in PURSUIT_AXES]

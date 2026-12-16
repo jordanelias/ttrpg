@@ -24,6 +24,9 @@ from engine.season.state.carriers import Act, Claim, Tenure
 
 from ._gov_fixtures import consent_waived  # noqa: F401  (the fixture; its reason is in its module)
 from .test_in53_vacancy_need import _formed
+from ._seat_at_success import give_at_success  # noqa: F401  (the fixture; its reason is in its module)
+
+pytestmark = pytest.mark.usefixtures("give_at_success")   # B28.02: the hand-over's fold is the question here, not its draw (`_seat_at_success.py`)
 
 OWN, OWN_HEAD = "fac_valorsmark", "p_npc_020"
 RIVAL, RIVAL_HEAD = "fac_varfell", "p_npc_052"

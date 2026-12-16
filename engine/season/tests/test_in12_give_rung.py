@@ -25,6 +25,9 @@ from engine.season.queries.world_q import hold_force
 from engine.season.state.carriers import Act, Claim, Question, Tenure
 from engine.season.tests._gov_fixtures import consent_waived  # noqa: F401  (the fixture; its reason is in its module)
 from engine.season.tests.test_in10_record_operands import _formed, _knows
+from ._seat_at_success import give_at_success  # noqa: F401  (the fixture; its reason is in its module)
+
+pytestmark = pytest.mark.usefixtures("give_at_success")   # B28.02: the hand-over's fold is the question here, not its draw (`_seat_at_success.py`)
 
 GIVER, RECEIVER, FAR, OTHER = "p_low", "p_mid", "p_high", "p_other"
 RUNG = "S"                       # `tiny_world`'s settlement; p_high lives there, p_low and p_mid in `Hh`
@@ -128,7 +131,7 @@ def test_the_loosened_cell_forms_only_on_what_a_person_holds():
     another holds it. MUTATION, run at B10.61: `OwnStateReader`'s `held_by` answered UNKNOWN
     -> RED (the unheld arm forms a `give` on `S`), restored -> GREEN."""
     row = VERB_TABLE["give"]
-    assert row.emits == ("record.given", "rung.ceded"), row.emits
+    assert row.emits_at("Success") == ("record.given", "rung.ceded"), row.emits     # B28.02: band-keyed; the taking bands carry the pair
     assert row.requires_typed.known_person_operands() == ("to",)
     w, _ = _world(holder=GIVER)
     held = _gives(w, GIVER, RUNG)
