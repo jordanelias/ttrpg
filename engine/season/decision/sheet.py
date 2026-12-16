@@ -458,6 +458,11 @@ class StoryRow:
     slot: Optional[str]
 
 
+def opened_on(strand: Any) -> str:
+    """THE KIND A STRAND OPENED ON: its first opening move's kind, else its first move's. The one reading, `StoryRow.opened_on`'s and `harness/chronicle.py`'s telling's."""
+    return next((m.kind for m in strand.moves if m.opens), strand.moves[0].kind)
+
+
 def _story_index(p: PersonInterior, v: View) -> tuple:
     """`((StoryRow, Strand), ...)` in `v.strands`' order: the one build of his stories, which `stories`, the slate and the account read. A strand whose last claim his ledger no longer holds is
     not shown (a View built from another ledger shows nothing of it)."""
@@ -477,7 +482,7 @@ def _story_index(p: PersonInterior, v: View) -> tuple:
         capacity = max(facts[built[i][0].id][3] for i in idxs)
         idxs.sort(key=lambda i: (built[i][2], -built[i][1].when, -built[i][1].lap, built[i][0].id))
         slotted.update({i: rung for i in idxs[:capacity]})
-    return tuple((StoryRow(s.id, next((m.kind for m in s.moves if m.opens), s.moves[0].kind), tuple(sorted(s.subject)), s.rung, tuple(sorted(s.parties)),
+    return tuple((StoryRow(s.id, opened_on(s), tuple(sorted(s.subject)), s.rung, tuple(sorted(s.parties)),
                            any(m.doer == p.id for m in s.moves), last, concluded, slotted.get(i)), s)
                  for i, (s, last, concluded) in enumerate(built))
 

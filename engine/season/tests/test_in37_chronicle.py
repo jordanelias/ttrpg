@@ -24,6 +24,11 @@ B36.06 (the chronicle names what each act was about, starts from a close, and ca
   * a line with a subject names it, through `carriers.subject_of` and the `_name` the actor uses;
   * `--pick close` ends on an act whose own Event writes a closing cell and walks back through the rarer verb;
   * `--focus <pid>` keeps the acts `pid`'s own ledger holds a claim of and tags each `saw` or `inferred`.
+
+B38.76 (a line carries the era of its act, the story it belongs to and what it left; `telling.yaml` names the first two):
+  * `lines` carries `era`, `story` and `left` from `tell`, as `render` prints them, over a real one-season realm (`left` is `storybar.durable_writes`, which a planted bystander's sighting
+    alone does not fill); a focalizer who has heard of no head seat names the era `unknown`;
+  * no template of `telling.yaml` names a person, seat or faction of the built realm, and the same check reads a planted template that does.
 """
 
 from __future__ import annotations
@@ -39,6 +44,7 @@ from ..harness import arc as ARC
 from ..harness import chronicle as CH
 from ..harness import storybar as SB
 from ..harness.corpus_run import closed_by
+from ..data.rosters import FACTIONS, FOREIGN_FACTION_IDS, HEAD_SEAT
 from ..queries.person_q import account
 from ..state.carriers import Claim, Question, Receipt
 
@@ -250,12 +256,19 @@ def _through_a_nothing_writing_act():
                    _chain(["r1", "r2", "r3"], [True] * 3, 5))
 
 
+def _plant_drive(monkeypatch, world, act_of):
+    """`chronicle.main` over a planted world: `drive` hands it back. `tell` (B38.76) reads the strands and eras of a real world, which a planted log of thin Events is not, so it answers nothing
+    here; a real world is where it is observed (`test_a_chronicle_line_carries_era_story_and_left`)."""
+    monkeypatch.setattr(SB, "drive", lambda *a, **k: (world, NS(act_of=act_of), [0]))
+    monkeypatch.setattr(CH, "tell", lambda *a, **k: {})
+
+
 def _run_main_over(monkeypatch, capsys, plant, *flags):
     """`chronicle.main` over a planted log: `drive` is replaced, nothing else (the consequence reader is real)."""
     log, act_of = plant()
     world = _world(log)
     world.acts = _acts(act_of)
-    monkeypatch.setattr(SB, "drive", lambda *a, **k: (world, NS(act_of=act_of), [0]))
+    _plant_drive(monkeypatch, world, act_of)
     assert CH.main(["--seed", "0", "--seasons", "1", *flags]) == 0
     return capsys.readouterr().out.splitlines()
 
@@ -451,7 +464,7 @@ def test_main_starts_from_a_close_by_default_and_says_when_none_closed(monkeypat
     world.persons = persons
     world.tenures, world.offices = [], {}
     world.acts = _acts(act_of)
-    monkeypatch.setattr(SB, "drive", lambda *a, **k: (world, NS(act_of=act_of), [0]))
+    _plant_drive(monkeypatch, world, act_of)
     monkeypatch.setattr(ARC, "consequence_acts", lambda w, act_of, log=None: frozenset(a.id for a in act_of.values()))
     assert CH.main(["--seed", "0", "--seasons", "1", "--all-acts"]) == 0
     out = capsys.readouterr().out.splitlines()
@@ -529,7 +542,7 @@ def test_main_focus_renders_only_what_the_focalizer_holds(monkeypatch, capsys):
     world.persons = {"w1": w1}
     world.tenures, world.offices = [], {}
     world.acts = _acts(act_of)
-    monkeypatch.setattr(SB, "drive", lambda *a, **k: (world, NS(act_of=act_of), [0]))
+    _plant_drive(monkeypatch, world, act_of)
     assert CH.main(["--seed", "0", "--seasons", "1", "--focus", "w1"]) == 0
     out = capsys.readouterr().out.splitlines()
     assert out[0].endswith(" focus=w1"), out[0]
@@ -579,3 +592,82 @@ def test_case_thread_render_moves_no_hash():
         assert told[0].endswith(f"focus={G.ACCUSER}") and all(l.rsplit(" [", 1)[0] in thread for l in told[1:-1]) and told[-1].endswith(f"not held by {G.ACCUSER})"), (seed, told)
         filed_total, walked, checked = filed_total + len(filed), walked + len(deed), checked + 1
     assert checked == 10 and filed_total >= 10 and walked >= 1, (checked, filed_total, walked)
+
+
+# ---- B38.76: the era, the story and what the act left -------------------------------------------
+
+@pytest.fixture(scope="module")
+def one_season():
+    """A real realm run for one season at seed 0 (`cap=None`): the smallest run in which an act sits in a strand and persons hold a belief about the head seat."""
+    return SB.drive(SEED, 1, "off", None)
+
+
+def test_a_chronicle_line_carries_era_story_and_left(one_season):
+    """B38.76 (game-state, `season_loop`), over a real one-season realm. `tell` names, for each act of a chain, the era of its first Event, the strand it belongs to and what it left; `lines`
+    carries them as `era`, `story` and `left` and `render` prints each that holds something. The three are read off the finished world: its content hash, log length and write list are equal after.
+    A line printed with no `told` carries `""`, `""` and `[]` and prints none of them (the render before B38.76). `left` is `storybar.durable_writes`, the definition `null_scenes` counts by: a
+    planted act whose only claim deposits are in a BYSTANDER's ledger leaves nothing, and the same act with a deposit in its actor's ledger leaves it (the control that `left` can be empty and not).
+    Under `focus`, the era is the focalizer's own: one who holds no `held_by` claim on a head seat names it `unknown`, while one who does names the holder he believes."""
+    w, d, bounds = one_season
+    before = (w.content_hash(), len(w.log), list(w.writes))
+    rows = SB.read(w.log, d.act_of, bounds)["acts"]
+    told = CH.tell(w, d.act_of, list(rows))
+    storied = [a for a, v in told.items() if v["story"]]
+    assert len(told) == len(rows) and storied, f"{len(told)} acts told, {len(storied)} in a story: the check is vacuous"
+    chain = storied[:1] + [a for a in rows if a not in storied][:1]
+    ls = CH.lines(w.log, d.act_of, rows, w.persons, w.acts, w.propositions, chain, None, told)
+    assert [l["act"] for l in ls] == chain
+    for l in ls:
+        assert (l["era"], l["story"], l["left"]) == (told[l["act"]]["era"], told[l["act"]]["story"], told[l["act"]]["left"])
+        assert l["era"] and "year" in l["era"] and all(":" in x for x in l["left"]), l
+    text = CH.render(w.log, d.act_of, rows, w.persons, w.acts, w.propositions, chain, None, told)
+    assert f"| era {ls[0]['era']} | story {ls[0]['story']} | " in text.splitlines()[0] and "| story " not in text.splitlines()[1], text
+    bare = CH.lines(w.log, d.act_of, rows, w.persons, w.acts, w.propositions, chain)
+    assert [(l["era"], l["story"], l["left"]) for l in bare] == [("", "", [])] * 2
+    assert "| era " not in CH.render(w.log, d.act_of, rows, w.persons, w.acts, w.propositions, chain)
+    # under a viewpoint: the era he holds, from his own ledger
+    seats = set(HEAD_SEAT.values())
+    knows = lambda p: any(c.subject in seats and c.predicate == "held_by" for c in p.ledger)
+    blind = next((p.id for p in w.persons.values() if not knows(p)), None)
+    seeing = next(p.id for p in w.persons.values() if knows(p))
+    assert blind is not None, "every person holds a belief about a head seat: the unknown reading is unobserved"
+    first = chain[0]
+    assert CH.tell(w, d.act_of, [first], blind)[first]["era"].startswith("an era not yet heard of")
+    assert "an era not yet heard of" not in CH.tell(w, d.act_of, [first], seeing)[first]["era"]
+    assert (w.content_hash(), len(w.log), list(w.writes)) == before
+
+
+def test_left_is_the_durable_write_and_not_a_bystanders_sighting():
+    """B38.76 (game-state, `season_loop`): the control of `left`. On `test_storybar`'s planted act, a deposit in a bystander's ledger alone leaves `[]`, a deposit in the actor's ledger leaves a
+    `kind:subject` pair: `tell` reads `null_scenes`'s predicate and not a second one."""
+    from .test_storybar import _leave_only, _uttered
+    seen = {}
+    for holders in (set(), {"p_mid", "p_other"}, {"p_low"}):
+        w, act = _uttered("p_high")
+        _leave_only(w, act, holders)
+        told = CH.tell(w, CH._act_of(w), [act.id])
+        seen[frozenset(holders)] = told[act.id]["left"]
+        assert told[act.id]["era"] and (bool(told[act.id]["left"]) is bool(holders & {"p_low"})), (holders, told)
+        assert bool(SB.null_scenes(w, 1)["null"]) is (not told[act.id]["left"]), holders
+    assert seen[frozenset()] == [] and seen[frozenset({"p_mid", "p_other"})] == [] and len(seen[frozenset({"p_low"})]) >= 1, seen
+
+
+def _names_in(text: str, names) -> list:
+    """The names of `names` that `text` holds as a whole word, any case."""
+    return [n for n in names if re.search(rf"(?<!\w){re.escape(n)}(?!\w)", text, re.IGNORECASE)]
+
+
+def test_no_telling_template_names_a_person_seat_or_faction():
+    """B38.76 (game-state, `season_loop`), the rename falsifier: over the built realm's persons (id and name), seats (id and post) and factions, no template of `telling.yaml` holds one as a word, so
+    renaming a person or a seat changes no row of it. The same check reads a planted template that names the realm's first person, so it can fail."""
+    from ..boot.realm import build_realm
+    w = build_realm(SEED, None)
+    names = {x for p in w.persons.values() for x in (p.id, p.name) if x}
+    names |= {x for o in w.offices.values() for x in (o.id, o.post) if x}
+    names |= set(FACTIONS) | set(FOREIGN_FACTION_IDS) | set(HEAD_SEAT) | set(HEAD_SEAT.values())
+    t = CH.telling()
+    texts = [*t.era.values(), *t.story.values()]
+    assert len(names) > 100 and len(texts) > 20, (len(names), len(texts))
+    assert [(x, _names_in(x, names)) for x in texts if _names_in(x, names)] == []
+    planted = f"the reign of {next(iter(w.persons.values())).name}, year {{year}}"
+    assert _names_in(planted, names), "the check cannot see a planted name; it is absent"

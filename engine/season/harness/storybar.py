@@ -371,6 +371,50 @@ def _seat_holders(w, subject: str) -> frozenset:
     return frozenset()
 
 
+def _named_by_act(w) -> dict:
+    """`{act id: [the Events naming it in `causes[]`, then the claim deposits those Events caused]}` over `w.log`: an act's Events as `null_scenes`'s docstring defines them."""
+    records = _Records(w)
+    named: dict = defaultdict(list)    # act id -> the Events naming it in `causes[]`
+    by_event: dict = defaultdict(set)  # Event id -> the ids of the acts naming it
+    events = list(w.log)
+    for e in events:
+        for c in e.causes:
+            if w.acts.get(c) is not None:
+                named[c].append(e)
+                by_event[e.id].add(c)
+    for e in events:
+        if any(isinstance(r, Receipt) and (records.of(r, e)[0] == CLAIM_CELL) for r in e.changes):
+            for c in e.causes:
+                for aid in by_event.get(c, ()):
+                    if aid not in by_event.get(e.id, ()):
+                        named[aid].append(e)
+    return named
+
+
+def _durable(w, a, named: dict, records) -> Any:
+    """Each durable write of act `a` as `(kind, subject)`, in log order, as a generator: the Receipts of its Events (`_named_by_act`) that `null_scenes`'s docstring counts. `kind` is the record
+    kind of the cell the Receipt wrote (`_Records.of`'s first member); `subject` is the Receipt's. The ONE predicate: `null_scenes` asks whether it yields anything, `durable_writes` lists it."""
+    mine = {a.actor} | _seat_holders(w, subject_of(a))
+    for e in named.get(a.id, ()):
+        for r in e.changes:
+            if not isinstance(r, Receipt) or (e.kind == TENURE_CLOSED and r.subject in w.offices):
+                continue
+            pair, owner = records.of(r, e)
+            row = MATRIX.get(pair)
+            if row is None or not (Step.RESOLVE in row.steps or Step.WITNESS in row.steps):
+                continue
+            if pair == CLAIM_CELL and owner not in mine:
+                continue
+            yield pair[0], r.subject
+
+
+def durable_writes(w, acts) -> dict:
+    """`{act id: ("kind:subject", ...)}` for each act of `acts` (Act objects): what the act left, by `null_scenes`'s definition of a durable write (`_durable`, the one predicate), each pair once, in log order.
+    An act that left nothing maps to `()`: it is a null scene. A sighting in a bystander's ledger alone is no pair. Reads only."""
+    named, records = _named_by_act(w), _Records(w)
+    return {a.id: tuple(dict.fromkeys(f"{k}:{s}" for k, s in _durable(w, a, named, records))) for a in acts}
+
+
 def null_scenes(w, n: int, scope=None, rows=None, graded=None) -> dict:
     """`{"total": int, "null": Counter((verb, cls))}` over `corpus_run.attempts(w, n)`, the one owner of
     made and refused: how many acts there are, and which of them left no durable write.
@@ -400,20 +444,7 @@ def null_scenes(w, n: int, scope=None, rows=None, graded=None) -> dict:
     of `graded_losses(w, n)` where a caller already holds them (`null_by_season` asks once per season over the
     same world); with `None` each is read here. Reads only."""
     records = _Records(w)
-    named: dict = defaultdict(list)    # act id -> the Events naming it in `causes[]`
-    by_event: dict = defaultdict(set)  # Event id -> the ids of the acts naming it
-    events = list(w.log)
-    for e in events:
-        for c in e.causes:
-            if w.acts.get(c) is not None:
-                named[c].append(e)
-                by_event[e.id].add(c)
-    for e in events:
-        if any(isinstance(r, Receipt) and (records.of(r, e)[0] == CLAIM_CELL) for r in e.changes):
-            for c in e.causes:
-                for aid in by_event.get(c, ()):
-                    if aid not in by_event.get(e.id, ()):
-                        named[aid].append(e)
+    named = _named_by_act(w)
     rows = attempts(w, n) if rows is None else rows
     graded = frozenset(a.id for a in graded_losses(w, n)) if graded is None else graded
     total, null = 0, Counter()
@@ -422,23 +453,7 @@ def null_scenes(w, n: int, scope=None, rows=None, graded=None) -> dict:
         if scope is not None and not scope(attempt):
             continue
         total += 1
-        mine = {a.actor} | _seat_holders(w, subject_of(a))
-        durable = False
-        for e in named.get(a.id, ()):
-            for r in e.changes:
-                if not isinstance(r, Receipt) or (e.kind == TENURE_CLOSED and r.subject in w.offices):
-                    continue
-                pair, owner = records.of(r, e)
-                row = MATRIX.get(pair)
-                if row is None or not (Step.RESOLVE in row.steps or Step.WITNESS in row.steps):
-                    continue
-                if pair == CLAIM_CELL and owner not in mine:
-                    continue
-                durable = True
-                break
-            if durable:
-                break
-        if not durable:
+        if next(_durable(w, a, named, records), None) is None:
             null[(a.verb, "graded_loss" if a.id in graded else "refused" if refused
                   else "made" if made else "neither")] += 1
     return {"total": total, "null": null}
