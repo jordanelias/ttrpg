@@ -894,6 +894,21 @@ def violence_context_of(p: Person, q: Question, r: str, contexts: tuple, records
     return next((name for name in contexts if VIOLENCE_CONTEXT_READERS[name](p, q, r, records, memo)), None)
 
 
+def expected_by(target: Person, actor_id: str, q: Question, fx: "Fixtures") -> bool:
+    """DID `target` HAVE REASON TO EXPECT AN ATTACK FROM `actor_id`? (v12 B37.15, `UPR` §6 edit 1; D-41 B, after A-16.) True where any
+    context reader of violence (`VIOLENCE_CONTEXT_READERS`, the closed set, every member) answers ASKED FROM THE TARGET'S SIDE about the actor,
+    through `violence_context_of`, the one reader: a challenge Record naming both that he holds; a warrant addressed to him naming the actor, or
+    the actor in his seat's custody; a violent deed by the actor he saw done to him in his newest season; a war he has heard of putting the actor
+    among his enemies; his own enmity toward the actor. No new reader. Person-side, no `World`: `target` is his frozen `PersonInterior`, read at
+    its own `tick` and `claim_decay` (`fade_of`); `q` carries the world-stamped classes the `war` and `crime` readers read off the question a person answers
+    (`Enemy`, `Detainee`), which the host stamps for him (`seam/wrappers/combat.py::combat_input`); `fx` the params registry `enmity` reads.
+    [ASSUMPTION; medium; Jordan to correct; revert: the four readers the source names, without `enmity`] -- the source predates `enmity` and
+    names "the four"; every reader is asked, so a reader added later is mirrored with no edit here."""
+    fade = fade_of(target)
+    return violence_context_of(target, q, actor_id, tuple(VIOLENCE_CONTEXT_READERS), held_record_claims(target, *fade),
+                               {"fade": fade, "fx": fx}) is not None
+
+
 for _v, _ctx in VIOLENCE_CONTEXTS.items():
     if set(_ctx) - VIOLENCE_CONTEXT_READERS.keys() or not subject_is_opponent(VERB_TABLE[_v]):
         raise Forbidden(

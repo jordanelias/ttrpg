@@ -79,7 +79,7 @@ from engine.dice_engine.draw import Draw
 from engine.dice_engine.sigma_leverage import levels_to_net_sigma
 
 from ...data.rosters import ESTIMATE_OUTCOMES, FELLED, WOUND_QUANTITIES, capability_rows, require_use_site, when_holds
-from ...data.verbs import CONTEXT_KEY, CONTEXT_TERMS, DUEL_TERMS_BY_VERB
+from ...data.verbs import CONTEXT_KEY, CONTEXT_TERMS, DETAINEE_CLASS, DUEL_TERMS_BY_VERB, ENEMY_CLASS
 from ...decision import body_band_penalty
 from ...gaps import Forbidden, Unspecified
 # ⚠ THE LEAF, NOT THE PACKAGE'S RE-EXPORT. `manifest/providers.py` imports nothing, so no import
@@ -87,7 +87,9 @@ from ...gaps import Forbidden, Unspecified
 from ...manifest.providers import provider
 from ...queries import person_q
 from ...queries.inputs import DECIDE_ROLE, CombatOutcome, MortalResult, PartyWounds, PersonalCombatInput, PlayHost
-from ...queries.world_q import home_of, kit_of, mortal_terms, stakes_of
+from ...queries.world_q import detainees_held, enemies_heard, home_of, kit_of, mortal_terms, stakes_of
+from ...decision.options import expected_by
+from ...state.carriers import Question, interior_of
 from ....substrate import combat_kit, composition
 from ....substrate.descriptors import attribute_key
 from ...state.ids import draw_factory
@@ -381,6 +383,15 @@ def combat_input(w: Any, claimants: list, verb: str, record: Optional[str] = Non
     (ka, ba), (kb, bb) = ((kit_of(w, pid), p) if believer is None or pid == believer.id else believed_picture(w, believer, pid)
                           for pid, p in ((a_id, pa), (b_id, pb)))
     pool_add, pool_floor = pool_pair(w.fixtures, FIGHT_DICE_SITE)      # the fight row's `dice` names the two fixtures, as the social roll's does
+    # B37.15 (`UPR` §6 edit 2; D-41 B, after A-16): THE OPENER'S EDGE -- `Fixtures surprise_level` where the target (`b_id`, the second claimant) did
+    # not expect the actor (`options.expected_by` over his frozen interior, the WORLD's person whoever `believer` is: what he expected is his own),
+    # else `None`. The `Enemy` and `Detainee` classes the `war` and `crime` readers read are stamped here as `questions_for` stamps them
+    # (`enemies_heard`, `detainees_held`), on a question that carries nothing else. `None` (the control, SHIPPED) reads nothing.
+    level = w.fixtures.get("surprise_level")
+    opener_edge = None if level is None or expected_by(
+        interior_of(pb, w.tick, w.fixtures.claim_decay()), a_id,
+        Question(f"q:expects:{b_id}", "need", (), b_id, classes=tuple((e, ENEMY_CLASS) for e in enemies_heard(w, pb))
+                 + tuple((d, DETAINEE_CLASS) for d in detainees_held(w, pb))), w.fixtures) else level
     return PersonalCombatInput(
         claimants=(a_id, b_id),
         ends=(party_end(ba, w.fixtures), party_end(bb, w.fixtures)),
@@ -406,7 +417,8 @@ def combat_input(w: Any, claimants: list, verb: str, record: Optional[str] = Non
         # PC-06 K-1: the attributes each party HOLDS (authored or drawn), whenever either party holds any -- under the
         # shipped build (`cast_attributes=True`) every person does, so this always passes them; the field's default (the
         # record as it was) is reached only where neither holds one.
-        **({} if not (pa.attributes or pb.attributes) else dict(attributes=(dict(pa.attributes), dict(pb.attributes)))))
+        **({} if not (pa.attributes or pb.attributes) else dict(attributes=(dict(pa.attributes), dict(pb.attributes)))),
+        opener_edge=opener_edge)
 
 
 def _party_gap(a: str, b: str) -> dict:

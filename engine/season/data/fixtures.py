@@ -19,6 +19,7 @@ from __future__ import annotations
 from typing import Any
 
 from engine.dice_engine.dice_engine import MU_PER_DIE
+from engine.dice_engine.sigma_leverage import LEVEL_SIGMA
 
 from ..gaps import Forbidden, Ungraded, Unspecified
 from .geography import geography
@@ -2207,6 +2208,13 @@ DEFAULT_FIXTURES = Fixtures(
     # [ASSUMPTION; medium; Jordan to correct; revert: `routine`]
     # [JUSTIFIED: engine/season/hole_register.yaml H-1322 -- site: Fixtures guard_ob, graded `assumption`; the source names `routine` and no document derives it, so it is injected and swept over the four levels]
     guard_ob="routine",               # `H-1322`, swept plain / routine (SHIPPED) / demanding / hard
+    # v12 B37.15 (`UPR` §6 edit 3; D-41 B, after A-16). THE OPENER'S EDGE IN AN ATTACK HIS TARGET DID NOT EXPECT: a named level of `sigma_leverage.LEVEL_SIGMA`
+    # that `seam/wrappers/combat.py::combat_input` carries as `PersonalCombatInput.opener_edge` where `decision/options.py::expected_by` is false, and the
+    # combat module adds to the opener's net sigma on his first exchange of the fight's first round. `None` is THE CONTROL and is SHIPPED: no edge, nothing
+    # read, every hash stands. B98.51 flips it once an own-motive attack has a context (`enmity`, B37.13).
+    # [ASSUMPTION; medium; Jordan to correct; revert: None]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-1323 -- site: Fixtures surprise_level, graded `assumption`; no document sizes the edge, so it is injected at the control and swept None / minor / moderate]
+    surprise_level=None,              # `H-1323`, swept None (control, SHIPPED) / minor / moderate
 )
 
 
@@ -2310,6 +2318,10 @@ def load() -> None:
         raise Forbidden(f"`Fixtures guard_ob` is {DEFAULT_FIXTURES.get('guard_ob')!r}", "data/fixtures.py",
                         needs=f"a level of `difficulty_levels` {list(DIFFICULTY_LEVELS)}",
                         law="B37.14 (H-1322) -- the access draw's obstacle is a level the ladder names, sized by `difficulty_ob`, never a number made up here")
+    if DEFAULT_FIXTURES.get("surprise_level") is not None and DEFAULT_FIXTURES.get("surprise_level") not in LEVEL_SIGMA:
+        raise Forbidden(f"`Fixtures surprise_level` is {DEFAULT_FIXTURES.get('surprise_level')!r}", "data/fixtures.py",
+                        needs=f"None or a level of `sigma_leverage.LEVEL_SIGMA` {list(LEVEL_SIGMA)}",
+                        law="B37.15 (H-1323) -- the opener's edge is a level the one level table names, never a sigma made up here")
     road_ob, road_fall = DEFAULT_FIXTURES.get("road_step_ob"), DEFAULT_FIXTURES.get("road_step")
     if (DEFAULT_FIXTURES.get("road_base") not in DIFFICULTY_LEVELS or isinstance(road_ob, bool) or not isinstance(road_ob, (int, float)) or road_ob < 0
             or isinstance(road_fall, bool) or not isinstance(road_fall, int) or road_fall <= 0):
