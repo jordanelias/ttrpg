@@ -61,8 +61,8 @@ def test_the_null_matches_no_caused_by_beat(tmp_path, monkeypatch):
 
 
 def test_a_cast_shuffle_fails_an_actor_keyed_beat_in_most_permutations(tmp_path, monkeypatch):
-    # on seed 0, two seasons, the template's p_a tells news when his own creed is his own (b1) and fails a training either way (b2)
-    doc = {"setup": _template(), "beats": [{"id": "b1", "kind": "news.told", "actor": "p_a"}, {"id": "b2", "kind": "train.failed", "actor": "p_a"}]}
+    # on seed 0, two seasons, the template's p_a holds an argument when his own creed is his own (b1: none of six shuffles gives it him) and fails a training either way (b2)
+    doc = {"setup": _template(), "beats": [{"id": "b1", "kind": "argument.held", "actor": "p_a"}, {"id": "b2", "kind": "train.failed", "actor": "p_a"}]}
     a = _overlay(tmp_path, monkeypatch, doc)[CASE]
     monkeypatch.setitem(C.AUTHORED, CASE, a)
     case = _case()
