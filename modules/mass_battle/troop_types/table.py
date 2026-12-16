@@ -568,7 +568,7 @@ def fatigue() -> dict:
 
 
 def deployment() -> dict:
-    """The `deployment` block as a fresh dict, `{cell_troops, arm, scale, max_bouts}` (B19.17; `scale` and `max_bouts` B19.20; `scale` is a copy)."""
+    """The `deployment` block as a fresh dict, `{cell_troops, arm, scale, max_bouts, rows, files, field_exchanges}` (B19.17; `scale` and `max_bouts` B19.20; `scale` is a copy)."""
     block = dict(_data()['deployment'])
     block['scale'] = dict(block['scale'])
     return block

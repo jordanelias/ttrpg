@@ -656,7 +656,8 @@ def _duel_contacts(duel, duel_inputs, window, tick, unit_a, unit_b, frame, unres
         pair = (name(unit_a, labels[0], atoms[0]), name(unit_b, labels[1], atoms[1]))
         fighters = dict(duel_inputs).get(pair)
         book = frame.setdefault(pair, dict(states=(DuelState(), DuelState()), round=0, closed=False, over=False))
-        if fighters is None or book['over']:
+        fell = frame.setdefault('fell', set())      # unit names whose officer has fallen: one officer, one fall, whatever pairs his unit is in
+        if fighters is None or book['over'] or fell & set(pair):
             continue
         rng = _draw.seeded(_draw.H2(rngsource.get().key, f"duel|{window}|{pair[0]}|{pair[1]}"))
         out = duel(DuelRoundInput(fighters=fighters, states=book['states'], plans=({}, {}), round=book['round'] + 1, prev_closed=book['closed']), rng)
@@ -668,6 +669,7 @@ def _duel_contacts(duel, duel_inputs, window, tick, unit_a, unit_b, frame, unres
         for person in (out.felled, out.yielded):
             if person is not None:
                 book['over'] = True
+                fell.add(pair[fighters.claimants.index(person)])
                 _officer_falls(atoms[fighters.claimants.index(person)])
 
 

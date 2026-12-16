@@ -314,3 +314,25 @@ def test_officer_duel_moves_only_his_units_morale():
             assert [n for n, m in moved.items() if m] == ['a1'], moved
             assert abs(moved['a1'] - ROUT_CONTAGION_MORALE_HIT / 2) < 1e-9, moved      # his unit's discipline (2), not the army's (5)
     assert checked == 3
+
+
+def test_a_felled_officer_falls_once_though_his_unit_is_in_contact_with_two_officered_foes():
+    """One officer, one fall: a1 (officer 'oa') touches two officered foes, b1 and b2 (both checked in contact below); the stub fells 'oa' in whichever round he fights, and a1's
+    morale is eroded once, not once a pair, and no other unit moves. The contacts are asserted, so a field without the second pair cannot pass this vacuously."""
+    from modules.mass_battle.core.contact import find_contacts
+    from modules.mass_battle.massbattle import _window_hook
+    from modules.mass_battle.orchestration import ROUT_CONTAGION_MORALE_HIT
+
+    def army(faction, ys, adv, officers, names):
+        units = [Unit(shape='Line', troop_type='infantry', tier=2, starting_position=(25, y), advance_dir=adv, stance='balanced', unit_type='melee',
+                      officer_record=_rec(o), name=n, discipline=2 if n == 'a1' else None) for y, o, n in zip(ys, officers, names)]
+        return Army(name=faction, faction=faction, power=4, command=4, discipline=5, discipline_start=5, morale=6, morale_start=6, units=units)
+    a, b = army('A', (20,), 1, ('oa',), ('a1',)), army('B', (22, 24), -1, ('oc', 'od'), ('b1', 'b2'))
+    assert sorted((c['atom_a'].name, c['atom_b'].name) for c in find_contacts(a, b)) == [('a1', 'b1'), ('a1', 'b2')]
+    before = {u.name: u.eff_morale for u in (*a.units, *b.units)}
+    on_window, _t, _u = _window_hook(None, (), a, b, 100, duel=_duel_stub(felled='oa'), duel_inputs=_duel_inputs(a, b))
+    with rngsource.using(draw.seeded(draw.H2("b30_03_officer_once", 1))):
+        on_window(6)
+    moved = {u.name: before[u.name] - u.eff_morale for u in (*a.units, *b.units)}
+    assert abs(moved['a1'] - ROUT_CONTAGION_MORALE_HIT / 2) < 1e-9, moved
+    assert not any(m for n, m in moved.items() if n != 'a1'), moved
