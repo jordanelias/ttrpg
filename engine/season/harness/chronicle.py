@@ -12,19 +12,23 @@ register row exists or is created, and nothing is ranked by salience inside the 
 imports this module). `tests/test_in37_chronicle.py` observes this -- the World's content hash, log
 length and write list are unchanged by a render, and the module's AST names no write call.
 
-THE PICK (`deepest_chain`, pure over `storybar.read`'s rows). The END of the chain is the act of
-greatest `depth`; ties go to the act logged FIRST (`read` returns acts in first-logged order, and the
-scan keeps the first act that reaches a new maximum). The chain is then walked BACK: from an act of
-depth d, its antecedent is the act among its `cross` antecedents whose depth is d - 1, ties to the
-SMALLEST ACT ID (`storybar.read` sorts `cross` lexicographically), not the one logged first. Because depth is `1 + max(depth of cross antecedents)`, such an antecedent
-always exists. The chain is returned root-first, so the render reads in causal order. A run whose
-deepest chain is depth 1 (no act answered another person's) renders its first-logged act alone,
-and says so.
+THE PICK (pure over its arguments; B36.06). `--pick close` is the DEFAULT, `--pick depth` the pick before it. THE END of a closing pick
+is an act whose own Event writes a closing cell (`arc.closed_by`, over `arc.CLOSE_CELLS`, in the closing direction; `closing_chain` is handed
+that map because it needs the `World` the pure function does not hold): when several do, the one whose closing Event kind is RAREST in the
+seed's log wins, then the latest season, then log order (first logged). The chain is then walked BACK: from an act of depth d, its
+antecedent is the act among its `cross` antecedents whose depth is d - 1 (because depth is `1 + max(depth of cross antecedents)`, one always
+exists); ties go to the antecedent whose VERB is rarest among the seed's acts, then to log order -- the act-id order is retired. The chain is
+returned root-first. When no act in the rows closed anything, the pick FALLS BACK to `deepest_chain` and the header says so
+(`pick=depth(no-act-closed-anything)`). `deepest_chain(rows)` (`--pick depth`) is unchanged: the END is the act of greatest `depth`, ties to
+the act logged first, walked back to the smallest act id. A run whose chain is one act long renders that act alone, and says so.
+The omniscient render is the end reveal's body (A-49); `--focus` is the one telling that is not.
 
 THE RENDER (`render`, pure over `(log, act_of, rows, persons)`, so a test can plant on it). One line
 per act in causal order:
-  `<n>. season <s> | <actor> <verb> | emitted <kind, kind> | answers <m>. <actor> <verb>`
-where `<actor>` is the Person's `name` when it has one and the id otherwise, `<kind>`s are the
+  `<n>. season <s> | <actor> <verb> <about> | emitted <kind, kind> | answers <m>. <actor> <verb>`
+where `<actor>` is the Person's `name` when it has one and the id otherwise, `<about>` (B36.06) the act's subject named the same way
+(`state/carriers.py::subject_of`; absent where the act has none -- an Event's own subject is `attribution.anchor_of`, which the act lines do not use:
+it returns the ACTOR), `<kind>`s are the
 distinct Event kinds the act emitted in log order, and the first line reads `opens the chain`. `<m>`
 is the line number of the antecedent act, always an earlier line.
 
@@ -87,7 +91,13 @@ fails the reading is void. LIMITS: `act_of` is rebuilt from the log (`attributio
 is the driver's own map on a played run) because a World holds no driver; a MATTER Event whose first cause is an act id (a term
 closure cites the act that wound the clock) would be read as that act's.
 
-Entry point: `python -m engine.season.harness.chronicle --seed S --seasons K [--cap C] [--all-acts]
+THE FOCALIZED TELLING (B36.06, `--focus <pid>`, no default). The rows are cut to the acts any of whose Events `pid`'s OWN ledger holds a claim of,
+read through `decision/sheet.py::account(w.persons[pid], since=(0, 0))` -- never `w.log` -- and each line is tagged by how the claim came to
+be held (`Claim.source`, `rosters.yaml: claim_sources`): `saw` (`firsthand`, `firsthand_via_knot`), `inferred` (`inferred`: a finding's two-cause
+deposit and an obligee's) or `told` (`told_by`; the plan names two tags and a told claim is neither, so it is not called `saw`). An act held by
+several claims takes the first of `saw`, `inferred`, `told`. The header gains `focus=<pid>`.
+
+Entry point: `python -m engine.season.harness.chronicle --seed S --seasons K [--cap C] [--all-acts] [--pick close|depth] [--focus PID]
 [--chains --min-depth D] [--propagation]`. `--seed` and
 `--seasons` are required and have no default (this file is inside `tools/ci_sim_fabrication_check.py`'s
 blocking scope, the reason `harness/storybar.py` and `harness/soak.py` give); `--cap` is optional and
@@ -102,13 +112,15 @@ import os
 import sys
 from collections import Counter
 
-from ..data.rosters import MARGIN_ENDING
+from ..data.rosters import CLAIM_SOURCES, MARGIN_ENDING
 from ..data.rosters import PERSON_DIED
 from ..data.verbs import VERB_TABLE
 from ..loop.effects_combat import FIGHT_ROUNDS, FIRST_BLOOD, LEAD_CHANGES
+from ..decision.sheet import account
 from ..queries.cache import deposit_index
 from ..queries.person_q import regard_parts
 from ..state.attribution import causing_act, event_by_id
+from ..state.carriers import subject_of
 from . import arc as ARC
 from . import storybar as SB
 from .corpus_run import emits_and_writes_nothing
@@ -135,6 +147,40 @@ def deepest_chain(rows: dict) -> list:
     while rows[cur]["depth"] > 1:
         want = rows[cur]["depth"] - 1
         cur = next(b for b in rows[cur]["cross"] if b in rows and rows[b]["depth"] == want)
+        chain.append(cur)
+    chain.reverse()
+    return chain
+
+
+def closing_ends(rows: dict, log, act_of: dict, closed: dict) -> dict:
+    """`{act id: rarity}` for each act in `rows` whose OWN Event is one `closed` names as made by an act (`arc.closed_by`'s `"act"`), in row order;
+    `rarity` is the least count, over the log, of the Event kind of those closing Events (the rarest one an act wrote). Pure."""
+    kinds = Counter(e.kind for e in log)
+    out: dict = {}
+    for e in log:
+        a = act_of.get(e.id)
+        if a is not None and a.id in rows and closed.get(e.id) == "act":
+            out[a.id] = min(kinds[e.kind], out.get(a.id, kinds[e.kind]))
+    return {aid: out[aid] for aid in rows if aid in out}
+
+
+def closing_chain(rows: dict, log, act_of: dict, closed: dict) -> list:
+    """B36.06 -- the chain that ENDS ON A CLOSE, root first (`--pick close`). `closed` is `arc.closed_by(w, act_of)`: handed in, because which
+    Events close something reads the World's records and tenures. The end is the act of `closing_ends` whose closing Event kind is rarest in the
+    log, then the one of the latest season, then the first logged. Walking back, an act's antecedent is the act among its `cross` antecedents at
+    depth - 1 whose verb is rarest among the acts of `act_of`, then the first logged. `deepest_chain(rows)` where no act closed anything. Pure."""
+    ends = closing_ends(rows, log, act_of, closed)
+    if not ends:
+        return deepest_chain(rows)
+    order = {aid: i for i, aid in enumerate(rows)}
+    end = min(ends, key=lambda a: (ends[a], -rows[a]["season"], order[a]))
+    verb_seen = Counter(a.verb for a in {a.id: a for a in act_of.values()}.values())
+    verb = {a.id: a.verb for a in act_of.values()}
+    chain, cur = [end], end
+    while rows[cur]["depth"] > 1:
+        want = rows[cur]["depth"] - 1
+        cur = min((b for b in rows[cur]["cross"] if b in rows and rows[b]["depth"] == want),
+                  key=lambda b: (verb_seen[verb[b]], order[b]))
         chain.append(cur)
     chain.reverse()
     return chain
@@ -203,30 +249,36 @@ def rolled_text(ending: tuple) -> str:
             f"leverage {d['leverage']:+.3g}: {lev}")
 
 
-def lines(log, act_of: dict, rows: dict, persons, acts=None, propositions=None) -> list:
-    """The chain as structured lines: `[{"n", "act", "season", "actor", "verb", "kinds", "rolled",
-    "shape", "decided", "why", "answers"}]`, `rolled` the margin tuple of a social roll's Events (`()` for every act none graded),
+def lines(log, act_of: dict, rows: dict, persons, acts=None, propositions=None, chain=None, tags=None) -> list:
+    """The chain as structured lines: `[{"n", "act", "season", "actor", "verb", "about", "kinds", "rolled",
+    "shape", "decided", "why", "seen", "answers"}]`, `about` (B36.06) the act's subject named as the actor is (`_name`; `""` for an act with none,
+    read by `carriers.subject_of` and no other way), `seen` the act's `tags` entry (`focus_tags`; `""` where none is handed in), `chain` the act ids
+    to line up root first (`deepest_chain(rows)` where not given), `rolled` the margin tuple of a social roll's Events (`()` for every act none graded),
     `why` (B36.03) the question the act answered, said as `_why` does (`""` for an act the store holds no Scene of, and for a question of
     any source but `need` and `claim_landed`; `propositions` is `World.propositions`, which names a `need`'s predicate where handed in),
     `shape` a fight's `(n rounds, first blood X, k lead changes)` (`""` for every act whose Events carry no `fight_rounds`, B14.15),
     `decided` what decided the act's Scene (`Scene.decided`, read through `acts.scene_of`, the act store; `""` for an act the store
     does not hold, one with no stamp, or with no `acts` handed in), `answers` the earlier line's `n` (None on the first). Root first.
     The deciding term is the Scene's FIRST act's: the line prints it for that act and for the others in the Scene as the Scene's."""
-    chain = deepest_chain(rows)
+    chain = deepest_chain(rows) if chain is None else chain
+    tags = tags or {}
     kinds = _kinds(log, act_of)
     rolled = _rolled(log, act_of)
     shapes = _shapes(log, act_of, persons)
-    verb = {}
+    verb, subject = {}, {}
     for a in act_of.values():
         verb.setdefault(a.id, a.verb)
+        subject.setdefault(a.id, subject_of(a))
     out = []
     for i, aid in enumerate(chain):
         r = rows[aid]
         out.append({"n": i + 1, "act": aid, "season": r["season"],
                     "actor": _name(persons, r["actor"]), "verb": verb.get(aid, "?"),
+                    "about": _name(persons, subject[aid]) if subject.get(aid) else "",
                     "kinds": kinds.get(aid, []), "rolled": rolled.get(aid, ()),
                     "shape": shapes.get(aid, ""), "decided": _decided(acts, aid),
                     "why": _why(acts, aid, r["actor"], persons, propositions),
+                    "seen": tags.get(aid, ""),
                     "answers": i if i else None})
     return out
 
@@ -255,14 +307,14 @@ def _why(acts, act_id: str, actor: str, persons, propositions) -> str:
     return ""
 
 
-def render(log, act_of: dict, rows: dict, persons, acts=None, propositions=None) -> str:
-    """The deepest cross-person chain as readable text, one line per act in causal order (`acts`, `propositions`: see `lines`)."""
-    ls = lines(log, act_of, rows, persons, acts, propositions)
+def render(log, act_of: dict, rows: dict, persons, acts=None, propositions=None, chain=None, tags=None) -> str:
+    """The chain as readable text, one line per act in causal order (`acts`, `propositions`, `chain`, `tags`: see `lines`)."""
+    ls = lines(log, act_of, rows, persons, acts, propositions, chain, tags)
     if not ls:
         return "no acts in the log; nothing to chronicle"
     out = []
     if len(ls) == 1:
-        out.append("no act answered another person's act; the first-logged act alone:")
+        out.append("no act answered another person's act; " + ("the first-logged act alone:" if ls[0]["act"] == next(iter(rows)) else "the act alone:"))
     for l in ls:
         if l["answers"] is None:
             tail = "opens the chain"
@@ -273,9 +325,39 @@ def render(log, act_of: dict, rows: dict, persons, acts=None, propositions=None)
         roll += f" {l['shape']}" if l["shape"] else ""                                                                 # B14.15: and a fight's shape
         roll += f" (decided by: {l['decided']})" if l["decided"] else ""                                               # B10.05: and what decided the Scene
         roll += f" ({l['why']})" if l["why"] else ""                                                                    # B36.03: and why it was taken
-        out.append(f"{l['n']}. season {l['season']} | {l['actor']} {l['verb']} | "
+        roll += f" [{l['seen']}]" if l["seen"] else ""                                                                  # B36.06: and how the focalizer came to hold it
+        about = f" {l['about']}" if l["about"] else ""                                                                  # B36.06: and what it was about
+        out.append(f"{l['n']}. season {l['season']} | {l['actor']} {l['verb']}{about} | "
                    f"emitted {', '.join(l['kinds']) or '(nothing)'}{roll} | {tail}")
     return "\n".join(out)
+
+
+# ---------------------------------------------------------------------------------------------
+# THE FOCALIZED TELLING (B36.06). Pure over the log, `act_of` and one person's `account` rows.
+# ---------------------------------------------------------------------------------------------
+
+#: How a claim came to be held (`rosters.yaml: claim_sources`), as a focalized line says it. A told claim is neither seen nor inferred and is named so.
+_SOURCE_TAG = {"firsthand": "saw", "firsthand_via_knot": "saw", "inferred": "inferred", "told_by": "told"}
+assert set(_SOURCE_TAG) == set(CLAIM_SOURCES), f"claim_sources is {sorted(CLAIM_SOURCES)}; a focalized line has no tag for the difference"
+_TAG_RANK = {"saw": 0, "inferred": 1, "told": 2}
+
+
+def focus_tags(log, act_of: dict, account_rows) -> dict:
+    """`{act id: "saw" | "inferred" | "told"}` for each act any of whose Events a claim in `account_rows` (`decision/sheet.py::account`, ONE
+    person's own ledger) was deposited from. A claim's Event is read off the `claim.deposited` Event that carried it (`witness._deposit`: its one
+    receipt's subject is the claim, its `causes[0]` the witnessed Event, and a finding's deposit adds the trail Event after it, so the claim is of
+    THAT Event, `causes[1:]`). The tag is the claim's `source`; the best tag of an act's claims wins (`_TAG_RANK`). Pure."""
+    source = {r.claim.id: r.claim.source for r in account_rows}
+    out: dict = {}
+    for e in log:
+        if e.kind != "claim.deposited" or not e.changes or e.changes[0].subject not in source:
+            continue
+        tag = _SOURCE_TAG[source[e.changes[0].subject]]
+        for ev_id in (e.causes[1:] or e.causes[:1]):
+            a = act_of.get(ev_id)
+            if a is not None and _TAG_RANK[tag] < _TAG_RANK.get(out.get(a.id), 9):
+                out[a.id] = tag
+    return out
 
 
 # ---------------------------------------------------------------------------------------------
@@ -587,6 +669,12 @@ def main(argv=None) -> int:
                     help="print the propagation reading INSTEAD of the chain: how far the played world's state "
                          "differs from the same built world where nobody acts (three columns: entries moved by "
                          "persons, executed answers outside writing, terminal Events answered); a reading, no bar")
+    ap.add_argument("--pick", choices=("close", "depth"), default="close",
+                    help="the chain's END: `close` (default) an act whose own Event writes a closing cell, the rarest kind first (the depth rule "
+                         "where none did, and the header says so); `depth` the act of greatest cross-person depth, as before B36.06")
+    ap.add_argument("--focus", metavar="PID", default=None,
+                    help="no default: tell only the acts PID's own ledger holds a claim of (decision/sheet.py::account), each line tagged "
+                         "saw / inferred / told by how the claim came to be held")
     args = ap.parse_args(argv)
     if args.chains and args.min_depth is None:
         ap.error("--chains requires --min-depth (no default)")
@@ -602,17 +690,32 @@ def main(argv=None) -> int:
     cut = None
     if not args.all_acts:
         cut = frozenset(a for a in {a.id for a in d.act_of.values()} if a not in consequence)
+    tags = None
+    if args.focus is not None:
+        if args.focus not in w.persons:
+            ap.error(f"--focus {args.focus!r} is no person of this world")
+        tags = focus_tags(w.log, d.act_of, account(w.persons[args.focus], since=(0, 0)))
+        unheld = frozenset({a.id for a in d.act_of.values()} - set(tags))
+        cut = unheld if cut is None else cut | unheld
     res = SB.read(w.log, d.act_of, bounds, cut)
-    rows = res["acts"] if args.all_acts else res["executed"]
-    chain = deepest_chain(rows)
+    rows = res["acts"] if args.all_acts and args.focus is None else res["executed"]
+    picked = "depth"
+    if args.pick == "close":
+        closed = ARC.closed_by(w, d.act_of)
+        picked = "close" if closing_ends(rows, w.log, d.act_of, closed) else "depth(no-act-closed-anything)"
+        chain = closing_chain(rows, w.log, d.act_of, closed)
+    else:
+        chain = deepest_chain(rows)
     head = (f"chronicle seed={args.seed} seasons={args.seasons} arm={args.arm} cap={args.cap} "
             f"acts={len(res['acts'])} depth={len(chain)} PYTHONHASHSEED={os.environ.get('PYTHONHASHSEED')} "
-            f"consequence_acts={len(consequence)}")
+            f"pick={picked} consequence_acts={len(consequence)}" + ("" if args.focus is None else f" focus={args.focus}"))
     print(head)
-    if not rows and res["acts"]:
+    if not rows and res["acts"] and args.focus is not None:
+        print(f"no act of the chosen set is one {args.focus} holds a claim of")
+    elif not rows and res["acts"]:
         print("no consequence act in the log; --all-acts renders over every act")
     else:
-        print(render(w.log, d.act_of, rows, w.persons, w.acts, getattr(w, "propositions", None)))
+        print(render(w.log, d.act_of, rows, w.persons, w.acts, getattr(w, "propositions", None), chain, tags))
     if args.chains:
         if chain:                       # B09.16: what each act of the printed chain was for, read off the act store
             print(render_for(w, chain))

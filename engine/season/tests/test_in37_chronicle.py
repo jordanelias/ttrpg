@@ -19,6 +19,11 @@ CR-68 (the default pick is over CONSEQUENCE ACTS, `arc.consequence_acts`; `--all
   * an act that wrote nothing in the middle of a chain is cut, its edges with it, and depth is recomputed;
   * `--all-acts` over the same plant reproduces the old default (body lines and the header's old fields);
   * the no-write test calls the consequence reader and the cut as well as the render.
+
+B36.06 (the chronicle names what each act was about, starts from a close, and can be focalized):
+  * a line with a subject names it, through `carriers.subject_of` and the `_name` the actor uses;
+  * `--pick close` ends on an act whose own Event writes a closing cell and walks back through the rarer verb;
+  * `--focus <pid>` keeps the acts `pid`'s own ledger holds a claim of and tags each `saw` or `inferred`.
 """
 
 from __future__ import annotations
@@ -33,7 +38,8 @@ import pytest
 from ..harness import arc as ARC
 from ..harness import chronicle as CH
 from ..harness import storybar as SB
-from ..state.carriers import Question, Receipt
+from ..decision.sheet import account
+from ..state.carriers import Claim, Question, Receipt
 
 SEED, SEASONS, CAP = 0, 2, 10
 
@@ -370,3 +376,154 @@ def test_a_matured_term_is_read_term_and_a_same_tick_close_is_not():
     ]
     got = CH.tenure_changes_by_cause(NS(log=log, acts=acts))
     assert got["term"] == 2 and got["revocation"] == 1 and got["other"] == 3 and sum(got.values()) == 6, got
+
+
+# ---- B36.06: what each act was about, a pick that starts from a close, a focalized telling ----------
+
+def _act(i, actor, verb, subject=None):
+    return NS(id=i, actor=actor, verb=verb, payload={} if subject is None else {"subject": subject})
+
+
+def _death_chain():
+    """`detain -> determine -> fight`, three persons, the fight's own Event a death (a `person.died` writing `(Person, exists)` with
+    mode `delete`); logged AFTER a deeper chain of four `utter`s that closes nothing. Subjects: a person, a matter id, a person."""
+    acts = {a.id: a for a in (_act("u1", "p6", "utter"), _act("u2", "p7", "utter"), _act("u3", "p8", "utter"), _act("u4", "p9", "utter"),
+                              _act("dt", "p1", "detain", "p2"), _act("dm", "p3", "determine", "m1"), _act("ft", "p4", "fight", "p5"))}
+    ev = lambda i, kind, causes, changes=(): NS(id=i, kind=kind, causes=causes, changes=list(changes))
+    log = [ev("eu1", "speech.made", ["u1"]), ev("eu2", "speech.made", ["u2", "eu1"]), ev("eu3", "speech.made", ["u3", "eu2"]),
+           ev("eu4", "speech.made", ["u4", "eu3"]),
+           ev("edt", "act.detained", ["dt"]), ev("edm", "matter.determined", ["dm", "edt"]),
+           ev("eft", "field.lost", ["ft", "edm"]),
+           ev("edead", "person.died", ["ft", "eft"], [Receipt(subject="p5", mode="delete", driver="plant", field="exists")])]
+    act_of = {e.id: acts[e.causes[0]] for e in log}
+    persons = {"p1": NS(name="Ada"), "p2": NS(name="Bo"), "p4": NS(name="Dee"), "p5": NS(name="Eli")}
+    return log, act_of, persons
+
+
+def _closed(log, act_of):
+    return ARC.closed_by(_world(log), act_of, log)
+
+
+def test_every_line_with_a_subject_names_it():
+    """Gate (1): a line names its act's `subject` operand, a person by name and a matter by its id; a subject-less act's line gains nothing.
+    Planted, so the subject is known; the real seed's run is read in the receipt."""
+    log, act_of, persons = _death_chain()
+    rows = SB.read(log, act_of, [0])["acts"]
+    chain = ["u1", "u2", "u3", "u4"]
+    ls = CH.lines(log, act_of, rows, persons, chain=["dt", "dm", "ft"])
+    assert [l["about"] for l in ls] == ["Bo", "m1", "Eli"]
+    assert CH.render(log, act_of, rows, persons, chain=["dt", "dm", "ft"]).splitlines() == [
+        "1. season 0 | Ada detain Bo | emitted act.detained | opens the chain",
+        "2. season 0 | p3 determine m1 | emitted matter.determined | answers 1. Ada detain",
+        "3. season 0 | Dee fight Eli | emitted field.lost, person.died | answers 2. p3 determine"]
+    assert [l["about"] for l in CH.lines(log, act_of, rows, persons, chain=chain)] == ["", "", "", ""]   # an act with no subject says nothing more
+    assert " | emitted" in CH.render(log, act_of, rows, persons, chain=chain).splitlines()[0]
+    assert not any(l["about"] and l["about"] == l["actor"] for l in ls), "the about read the actor: the second reading of subject crept in"
+
+
+def test_a_planted_detain_determine_fight_reads_back_from_the_death():
+    """Gate (2): the default pick ends on the death, three lines, three subjects, though a deeper chain of `utter`s closes nothing;
+    `--pick depth`'s function still picks that deeper chain."""
+    log, act_of, persons = _death_chain()
+    rows = SB.read(log, act_of, [0])["acts"]
+    assert CH.deepest_chain(rows) == ["u1", "u2", "u3", "u4"]
+    closed = _closed(log, act_of)
+    assert closed == {"edead": "act"}, closed
+    assert CH.closing_chain(rows, log, act_of, closed) == ["dt", "dm", "ft"]
+    ls = CH.lines(log, act_of, rows, persons, chain=CH.closing_chain(rows, log, act_of, closed))
+    assert [(l["actor"], l["verb"], l["about"]) for l in ls] == [("Ada", "detain", "Bo"), ("p3", "determine", "m1"), ("Dee", "fight", "Eli")]
+    assert CH.closing_chain(rows, log, act_of, {}) == CH.deepest_chain(rows)          # nothing closed: today's depth rule
+
+
+def test_main_starts_from_a_close_by_default_and_says_when_none_closed(monkeypatch, capsys):
+    log, act_of, persons = _death_chain()
+    world = _world(log)
+    world.persons = persons
+    world.tenures, world.offices = [], {}
+    monkeypatch.setattr(SB, "drive", lambda *a, **k: (world, NS(act_of=act_of), [0]))
+    monkeypatch.setattr(ARC, "consequence_acts", lambda w, act_of, log=None: frozenset(a.id for a in act_of.values()))
+    assert CH.main(["--seed", "0", "--seasons", "1", "--all-acts"]) == 0
+    out = capsys.readouterr().out.splitlines()
+    assert " pick=close " in out[0] and [l.split("|")[1].strip() for l in out[1:]] == ["Ada detain Bo", "p3 determine m1", "Dee fight Eli"], out
+    assert CH.main(["--seed", "0", "--seasons", "1", "--all-acts", "--pick", "depth"]) == 0
+    out = capsys.readouterr().out.splitlines()
+    assert " pick=depth " in out[0] and len(out) == 5 and "p6 utter" in out[1], out
+    world.log = [e for e in log if e.kind != "person.died"]                     # the control: no close in the log
+    assert CH.main(["--seed", "0", "--seasons", "1", "--all-acts"]) == 0
+    out = capsys.readouterr().out.splitlines()
+    assert " pick=depth(no-act-closed-anything) " in out[0] and "p6 utter" in out[1], out
+
+
+def test_the_end_is_the_rarest_closing_kind_then_the_latest_season_then_log_order():
+    """Two acts each write a closing Event. Rarity of the Event kind in the log decides first (the later season does not rescue the common
+    kind), then the later season, then the first logged."""
+    acts = {a.id: a for a in (_act("x", "p1", "fight"), _act("y", "p2", "fight"), _act("z", "p3", "fight"), _act("n", "p4", "utter"))}
+    ev = lambda i, kind, a: NS(id=i, kind=kind, causes=[a], changes=[])
+    def pick(kinds, bounds):
+        log = [ev("ex", kinds[0], "x"), ev("ey", kinds[1], "y"), ev("ez", kinds[2], "z"), ev("en1", "k.common", "n"), ev("en2", "k.common", "n")]
+        act_of = {e.id: acts[e.causes[0]] for e in log}
+        rows = SB.read(log, act_of, bounds)["acts"]
+        return CH.closing_chain(rows, log, act_of, {"ex": "act", "ey": "act", "ez": "act"})
+    assert pick(["k.common", "k.rare", "k.common"], [0]) == ["y"]                 # the rare kind, though x and z come first and last
+    assert pick(["k.same", "k.same", "k.same"], [0, 2]) == ["z"]                  # equal rarity: z is season 1, the latest
+    assert pick(["k.same", "k.same", "k.other"], [0]) == ["z"]                    # z's kind is seen once, x and y's twice
+    assert pick(["k.same", "k.same", "k.same"], [0]) == ["x"]                     # all equal: log order
+
+
+def test_equal_depth_walk_back_takes_the_rare_verb():
+    """Gate (4): the end `x` answers two depth-1 acts, `b` (verb `utter`, seen fifty times in the seed) and `c` (verb `tend`, seen once).
+    `b` is logged first and sorts first; the walk back goes through `c`. The control swaps the counts and the walk goes through `b`."""
+    def chain_for(b_verb, c_verb):
+        acts = {"b": _act("b", "p1", b_verb), "c": _act("c", "p2", c_verb), "x": _act("x", "p3", "fight")}
+        acts.update({f"f{i}": _act(f"f{i}", f"q{i}", "utter") for i in range(49)})            # `utter` fifty times in the seed in all (b or the 49)
+        log = [NS(id="eb", kind="k.b", causes=["b"], changes=[]), NS(id="ec", kind="k.c", causes=["c"], changes=[]),
+               NS(id="ex", kind="k.x", causes=["x", "eb", "ec"], changes=[])]
+        log += [NS(id=f"ef{i}", kind="k.f", causes=[f"f{i}"], changes=[]) for i in range(49)]
+        act_of = {e.id: acts[e.causes[0]] for e in log}
+        rows = SB.read(log, act_of, [0])["acts"]
+        assert rows["x"]["cross"] == ["b", "c"] and rows["b"]["depth"] == rows["c"]["depth"] == 1
+        return CH.closing_chain(rows, log, act_of, {"ex": "act"})
+    assert chain_for("utter", "tend") == ["c", "x"]                                       # b's verb is the common one: take c
+    assert chain_for("tend", "utter") == ["b", "x"]                                       # the control: b's verb is the rare one
+    assert chain_for("tend", "tend") == ["b", "x"]                                        # equal rarity: log order
+
+
+def _witnessed():
+    """`a1 -> a2 -> a3`, three persons. `w1` holds a firsthand claim deposited from a1's Event and an `inferred` one deposited beside a
+    finding (two causes: the finding's Event, then the trail Event of a2); nothing of a3."""
+    acts = {a.id: a for a in (_act("a1", "p1", "speak"), _act("a2", "p2", "answer"), _act("a3", "p3", "accept"), _act("fd", "w1", "research"))}
+    ev = lambda i, kind, causes, changes=(): NS(id=i, kind=kind, causes=causes, changes=list(changes))
+    log = [ev("e1", "k.one", ["a1"], [_rc("p1")]), ev("e2", "k.two", ["a2", "e1"], [_rc("p2")]), ev("e3", "k.three", ["a3", "e2"], [_rc("p3")]),
+           ev("efd", "finding.made", ["fd"]),
+           ev("d1", "claim.deposited", ["e1"], [_rc("c1", "claim_ledger")]),
+           ev("d2", "claim.deposited", ["efd", "e2"], [_rc("c2", "claim_ledger")])]
+    act_of = {e.id: acts[e.causes[0]] for e in log[:4]}
+    claims = [Claim("c1", "w1", "p1", "k.one", True, 0, "firsthand", 5, "own"), Claim("c2", "w1", "p2", "k.two", True, 0, "inferred", 5, "own")]
+    return log, act_of, NS(id="w1", ledger=claims)
+
+
+def test_focus_tags_saw_and_inferred():
+    """Gate (5): through `account(w.persons[pid], since=(0, 0))`, a claim deposited by a witnessing channel is `saw`, one deposited beside
+    a finding is `inferred`; an act none of whose Events the person holds a claim of is not in the telling. `main --focus` renders only those."""
+    log, act_of, w1 = _witnessed()
+    tags = CH.focus_tags(log, act_of, account(w1, since=(0, 0)))
+    assert tags == {"a1": "saw", "a2": "inferred"}, tags
+    assert CH.focus_tags(log, act_of, account(NS(id="w1", ledger=[]), since=(0, 0))) == {}      # holding nothing, tags nothing
+    assert CH.focus_tags(log, act_of, account(w1, since=(1, 0))) == {}                          # `since` is `(tick, lap)`: both claims landed at tick 0
+
+
+def test_main_focus_renders_only_what_the_focalizer_holds(monkeypatch, capsys):
+    log, act_of, w1 = _witnessed()
+    world = _world(log)
+    world.persons = {"w1": w1}
+    world.tenures, world.offices = [], {}
+    monkeypatch.setattr(SB, "drive", lambda *a, **k: (world, NS(act_of=act_of), [0]))
+    assert CH.main(["--seed", "0", "--seasons", "1", "--focus", "w1"]) == 0
+    out = capsys.readouterr().out.splitlines()
+    assert out[0].endswith(" focus=w1"), out[0]
+    body = out[1:]
+    assert [l.split("|")[1].strip() for l in body] == ["p1 speak", "p2 answer"] and "[saw]" in body[0] and "[inferred]" in body[1], body
+    assert not any("accept" in l for l in body), "the render holds an act the focalizer holds no deposit for"
+    assert CH.main(["--seed", "0", "--seasons", "1"]) == 0
+    whole = capsys.readouterr().out.splitlines()
+    assert len(whole) == 4 and "focus=" not in whole[0] and not any("[saw]" in l for l in whole), whole       # the omniscient render is unchanged
