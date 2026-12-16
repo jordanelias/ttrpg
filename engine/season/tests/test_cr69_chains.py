@@ -98,7 +98,7 @@ def test_the_kinds_are_read_off_the_log_and_only_over_the_chain_ends():
 
 def test_the_edge_null_reads_below_the_linked_log_on_average():
     """The plant is 14 acts, so one re-draw reads 4 or more about two seeds in five (measured over 200 seeds: mean 3.3,
-    4 or more at 81); the claim that survives is the mean over many seeds. An `edge_null` that returned its rows
+    4 or more at 86); the claim that survives is the mean over many seeds. An `edge_null` that returned its rows
     unchanged reads 4 at every seed and fails here."""
     events, act_of = _plant()
     w = _world(events)
@@ -139,7 +139,7 @@ def test_chains_prints_its_own_block_and_without_the_flag_nothing_is_added(monke
     assert fors and all(" | for: " in l for l in fors), fors
     assert len(fors) == len([l for l in plain if l[:1].isdigit()]), (fors, plain)
     assert block == [
-        "chains seed=0 min_depth=3 consequence_acts=14 chain_ends=4 (edge null: mean 3.4, range 3..4)",
+        "chains seed=0 min_depth=3 consequence_acts=14 chain_ends=4 (edge null: mean 3.4, range 2..5)",
         "kinds on the ends' consequence Events: heir.named=2, war.ended=2"], block
 
 

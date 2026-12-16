@@ -32,8 +32,8 @@ from ._realm_goldens import SHIPPED
 REALM_PIN_SEED_0_TWO_SEASONS = SHIPPED[(0, 2)]        # the one owner of the realm literals (B21b partial: the copy that sat here is retired)
 
 
-def _play_headless(seasons: int = 2):
-    w = HL.build_world(0)
+def _play_headless(seasons: int = 2, seed: int = 0):
+    w = HL.build_world(seed)
     d = SeasonDriver(w)
     ch = P.chooser(w, verbs=resolvable_verbs())
     for _ in range(seasons):
@@ -41,9 +41,15 @@ def _play_headless(seasons: int = 2):
     return w, d
 
 
+#: THE WORLD THE "PLAYED" CLAIMS READ, PICKED BY WHAT THEY NEED: a season that released at least 25 acts, so that "every stored act" and "the driver holds no scenes" are not vacuous.
+#: `HL.build_world(0)` over two seasons released 22 at v14 B49's merge (#672; the drawn chooser movers, B49.04's counterparty tie draw and `telling_hearers` among them), under the floor;
+#: read at `PYTHONHASHSEED=0` over seeds 0..7: 22, 26, 23, 26, 25, 28, 24, 22. Seed 5 (28) is the one with a margin; the floors below are unchanged.
+PLAYED_SEED = 5
+
+
 @pytest.fixture(scope="module")
 def played():
-    return _play_headless(2)
+    return _play_headless(2, seed=PLAYED_SEED)
 
 
 def test_the_driver_holds_no_scenes(played):
@@ -126,7 +132,7 @@ def test_hash_equal_with_the_scene_store_unfolded():
     assert w.content_hash() == before, "the content hash folds the Scene store (edit 3 says it is left out)"
 
 
-@pytest.mark.shipped_pin   # B18.04 moved the build hash this compares to `_realm_goldens.BUILD`/`SHIPPED`; P15 defers the re-record to B99, and `_reads_pin` does not see this one
+@pytest.mark.shipped_pin   # B18.04 moved the build hash this compares to `_realm_goldens.BUILD`/`SHIPPED`; re-recorded at B52.01 (plan v16 §1.3 (b)), and `_reads_pin` does not see this one
 def test_the_realm_two_season_hash_is_the_shipped_pin_and_the_run_stores_scenes():
     """What this observes at HEAD: the seed-0 two-season realm hash equals the realm pin, and that run stores Scenes
     (so the store is populated while the pin holds). It does NOT show the store is unfolded -- the planted

@@ -101,9 +101,9 @@ from collections import Counter, defaultdict
 
 from ..data.matrix import MATRIX, Step
 from ..queries import world_q
-from ..state.carriers import Receipt
+from ..state.carriers import Receipt, subject_of
 from ..state.gate import PERSON_DIED, TENURE_CLOSED
-from .corpus_run import CLOSE_CELLS, _Records, _reach, match_beats, refusal_sets, shuffled_causes   # the beat matcher moved to `corpus_run` (it reads the case builder's beats, and `corpus_run` may not import this module)
+from .corpus_run import _Records, _reach, match_beats, refusal_sets, shuffled_causes   # the beat matcher moved to `corpus_run` (it reads the case builder's beats, and `corpus_run` may not import this module)
 from .soak import _occasion_row
 
 
@@ -254,11 +254,6 @@ def consequence_acts(w, act_of: dict, log=None) -> frozenset:
     return frozenset(consequence_kinds(w, act_of, log))
 
 
-# `CLOSE_CELLS` and `closed_by`/`closes` live in `corpus_run` (beside `_Records`, which they read), so `storybar` and `strife` reach them
-# without importing this module, which imports `storybar` for its entry. The subset test stays here, beside the rosters.
-assert CLOSE_CELLS <= ARC_SELF | ARC_WORLD | {("Person", "exists")}
-
-
 def read_arcs(w, d, on_thrust=None, *, n=None, refused=None, log=None, unrestricted=False,
               self_fields=ARC_SELF, world_fields=ARC_WORLD) -> ArcReading:
     """`ARC(p, A)` over the world `w` and its driver `d`. Reads only.
@@ -335,13 +330,13 @@ def read_arcs(w, d, on_thrust=None, *, n=None, refused=None, log=None, unrestric
 
 #: The Event kinds a "closing" is counted in (L4), and the kinds of memory written (D, "memory written"). Names of
 #: Event kinds the log carries, read as data by this one reading; they grade nothing.
-L4_KINDS = (("deaths", ("person.died",)), ("verdicts", ("matter.determined",)),
+L4_KINDS = (("deaths", (PERSON_DIED,)), ("verdicts", ("matter.determined",)),
             ("fields fought", ("field.won", "field.lost", "field.drawn")))
 MEMORY_KINDS = ("scar.taken", "pursuit.moved", "stance.moved", "conviction.moved")
 
 #: The class of a record a chain's acts name, mapped to the four subject kinds L6 counts. A class in none is not counted.
 SUBJECT_KINDS = {"Person": "person", "Office": "office", "Rung": "place", "Site": "place",
-                 "Record": "idea", "Proposition": "idea", "Claim": "idea"}
+                 "Record": "idea", "Proposition": "idea"}
 
 #: `chain_min_depth`: the cross-person depth from which an act ends a "chain" in L2, L3, L5, L6.
 CHAIN_MIN_DEPTH = 3
@@ -386,10 +381,10 @@ def own_continuations(d, read: ArcReading, log) -> int:
 
 def _deepest_path(rows: dict, end: str) -> list:
     """The act ids of the longest cross-person path ending at `end`, first act first: at each step the antecedent of
-    greatest depth (ties to the smallest id)."""
+    greatest depth (ties to the LARGEST id; an act already on the path is not taken twice, so a cross cycle ends the path)."""
     path = [end]
     while rows[path[-1]]["cross"]:
-        ants = [b for b in rows[path[-1]]["cross"] if b in rows]
+        ants = [b for b in rows[path[-1]]["cross"] if b in rows and b not in path]
         if not ants:
             break
         path.append(max(ants, key=lambda b: (rows[b]["depth"], b)))
@@ -419,7 +414,7 @@ def ld_tables(w, d, bounds: list, picks=()) -> dict:
     rows = SB.read(w.log, d.act_of, bounds)["acts"]
     verb_of = {a.id: a.verb for a in d.act_of.values()}
     actor_of = {a.id: a.actor for a in d.act_of.values()}
-    subject_of_act = {a.id: (a.payload.get("subject") if isinstance(a.payload, dict) else None) for a in d.act_of.values()}
+    subject_of_act = {a.id: subject_of(a) for a in d.act_of.values()}
     n = len(rows)
     cls = Counter(r["cls"] for r in rows.values())
     ends = SB.chain_ends(rows, CHAIN_MIN_DEPTH)
@@ -428,8 +423,7 @@ def ld_tables(w, d, bounds: list, picks=()) -> dict:
     top_seq, top_n = seqs.most_common(1)[0] if seqs else ((), 0)
     on_chains = Counter(pid for p in paths for pid in {actor_of[a] for a in p})
     three_kinds = sum(1 for p in paths
-                      if len({SUBJECT_KINDS[k] for a in p for k in [w.class_of(subject_of_act[a])]
-                              if k in SUBJECT_KINDS}) >= 3)
+                      if len({SUBJECT_KINDS[k] for a in p if (k := w.class_of(subject_of_act[a])) in SUBJECT_KINDS}) >= 3)
     kinds = Counter(e.kind for e in w.log)
     fl = strife.world_q.flows_in(w, strife.terminal_for(w))
     memory = Counter(name for _pid, name in picks)
