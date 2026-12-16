@@ -28,28 +28,25 @@ than a regex firing on a common word. Every source cited is in the PR #337 -> no
 
 from __future__ import annotations
 
-from typing import Any, Callable, Optional
 
 from .. import decision
-from ..queries import person_q, world_q
+from ..queries import world_q
 from ..data.fixtures import DEFAULT_FIXTURES, Fixtures
 from ..data.matrix import Step, WriteClass
-from ..data.rosters import CLAIM_SOURCES, RUNG_KINDS, STRATA, WITNESS_CHANNELS, roster, table
+from ..data.rosters import RUNG_KINDS, STRATA, WITNESS_CHANNELS, roster, table
 from ..data.pursuits import pursuit as _pursuit
 from ..data.verbs import EVENT_KINDS, VERB_TABLE
 from ..decision import body_band_penalty, make_chooser, standing_of
 from ..epistemic import CHANNEL_PREDICATES, observers_for
 from ..gaps import (
-    Collision, Forbidden, NoProducer, ShapeGap, Ungraded, Unowned, Unspecified, expect_refusal,
+    Collision, Forbidden, NoProducer, Unowned, Unspecified, expect_refusal,
 )
-from ..loop.deliberate import sense
 # G2: `mint_token` is the driver's one Token constructor. A probe that sets `w.step` by hand and
 # writes is standing in for the driver at a synthetic barrier, so it mints there rather than
 # building a `Token` itself -- `tests/test_g2_token.py` refuses a `Token(` anywhere but the driver.
 from ..loop.driver import SeasonDriver, mint_token, resolvable_verbs
 from ..loop.resolve import stratum_of
 from ..loop.effects import EFFECTS
-from ..queries.world_q import questions_for
 from ..seam import ContestError, contest
 from ..state.attribution import anchor_of
 from ..state.carriers import (
@@ -59,7 +56,6 @@ from ..state.ids import H, ROOT, draw_factory
 from ..boot.realm import place_person   # the one placing of a person (B03c.02)
 from ..boot.chooser import chooser   # moved to `boot/` (B03c.01): the game's chooser; the instruments reach it here
 from ..state.world import World
-from ..trace_log import TRACE
 
 PROBES: dict[str, dict] = {}
 
@@ -1276,7 +1272,7 @@ def f3():
     w = tiny_world()
     from ..state.carriers import Act
     actor_field = Act.__dataclass_fields__["actor"]
-    props = list(w.propositions) + ["prop_any"]
+    list(w.propositions) + ["prop_any"]
     raise Forbidden(
         "a faction taking an action of its own", "S3-L1",
         needs="a named person at a venue",
@@ -1528,7 +1524,6 @@ def _f10():
 @probe("F11", "a person knows their faction's true strength", "S38", by="no-signature",
        tests="a character must be able to know how strong their own faction is")
 def f11():
-    w = tiny_world()
     resolver_side = [n for n in ("descendants", "lateral", "presence", "r1_aggregate", "hold_force")]
     person_side = [n for n in ("assemble", "opening_set", "budget")]
     raise Forbidden(
@@ -1637,7 +1632,6 @@ def f16():
             lambda: rung.stores.__setitem__("coin", rung.stores["coin"] - 15),
             record_kind="Rung", fieldname="stores", driver="Act")
     assert rung.stores["coin"] == 25
-    off = w.offices["off_duke"]
     return (f"PASS: a duchy-level pool of coin was raised and spent BY ACTS at RESOLVE, in the "
             f"ACTS class, landing at {rung.stores['coin']}. S10's `Rung.matter.stores` is the "
             "carrier and S11's office stake pays upkeep from it. THE DISTINCTION L3 DRAWS IS "
@@ -1658,7 +1652,7 @@ def f16b():
        tests="a superior's approval must be able to be a formal precondition without which subordinates cannot act")
 def f17():
     w = tiny_world()
-    authorized, seen = {}, []
+    seen = []
     def choose(p, v, s, ask_budget):
         if p.id == "p_high":
             return [Act_(w, p, "confer_authority", payload="p_mid")]
@@ -1744,7 +1738,6 @@ def _seed_near_floor(w, site) -> None:
        tests="a place must be able to fall into disrepair until things can no longer be done there")
 def w1():
     w = tiny_world()
-    scale = w.fixtures.get("condition_scale")
     site = w.sites["site_harbour"]
     floors = w.fixtures.get("band_floors")[site.kind]
     assert "bulk_shipping" in world_q.verbs(w, site, floors)
@@ -1886,7 +1879,6 @@ def w12():
 @probe("A1", "causes[] is required and non-empty", "S19.4", by="construction",
        tests="the story must be able to be reconstructed from what caused what")
 def a1():
-    w = tiny_world()
     Event(H(1, 0, "x", "e"), "thing.happened", [], [], 0)
     return "UNREACHABLE"
 
@@ -1952,7 +1944,6 @@ def a4():
        tests="the outcome must not depend on the order the engine happened to process things in")
 def a5():
     w0 = tiny_world()
-    scale = w0.fixtures.get("condition_scale")
     deltas = [3, -5, 4, -1, 2]
 
     # ARM 1 -- REPRODUCIBILITY, through the real fold. The act array is shuffled before entry
@@ -2107,7 +2098,6 @@ def a8():
 @probe("A9", "a rung reads a sibling's state", "S4", by="no-signature",
        tests="one place must be able to see what is happening in another")
 def a9():
-    w = tiny_world()
     raise Forbidden(
         "a rung reading a sibling's or a descendant's state directly", "S4",
         needs="an R-1 compute-on-demand aggregate over its OWN descendants",
@@ -2223,7 +2213,6 @@ def a15():
 @probe("A16", "a container runs its own clock", "S40.3", by="no-signature",
        tests="a region must be able to advance on its own schedule while others wait")
 def a16():
-    w = tiny_world()
     rung_fields = sorted(Rung._DECLARED)
     raise Forbidden(
         "a per-container clock", "S40.3",
@@ -2269,7 +2258,7 @@ def a19():
        tests="influence passing between scales must be able to be checked for direction")
 def a20():
     w = tiny_world()
-    e = Ev(w, "S", "thing.happened", "S", [ROOT])
+    Ev(w, "S", "thing.happened", "S", [ROOT])
     fields = sorted(Event.__dataclass_fields__)
     assert "target" not in fields and "actor" not in fields
     raise Forbidden(
@@ -2491,7 +2480,6 @@ def a31b():
         # version of this sentence, copied into a chooser-driven test, produces a confounded arm.
         f = f.sweep("fan_out_mode", "presence_only")
         w = tiny_world(f)
-        scale = w.fixtures.get("condition_scale")
         site = w.sites["site_harbour"]
         floors = w.fixtures.get("band_floors")[site.kind]
         n = 0

@@ -26,7 +26,6 @@ row below reports its real value, pass or fail, never a guess (CLAUDE.md §0.1 p
 
   row                     measurable today?  unblocked by
   ----------------------  -----------------  ---------------------------------------
-  1 stub_invocations      YES (S2)           a headless season run
   2 determinism           YES (S2)           a headless season run (2 seeds)
   3 key_log_closure       PARTIAL            static contract check now; full at run
   4 m1_junctures          YES                the progress board
@@ -73,10 +72,6 @@ REPO_ROOT = ci_common.REPO   # ONE OWNER (plan G7, ED-IN-0159 §8.3)
 # nothing useful: it answers the question it was built to answer, incorrectly, in the direction
 # that looks like progress. Caught by Jordan, 2026-09-13, on being told what row 1 was blocked on.
 #
-# THE HEAD HAS NO STUBWIRE CALLS AT ALL — measured, `grep -rn stubwire engine/season/` returns
-# nothing — so row 1 does not become vacuous by moving; it becomes TRUE about the tree that ships,
-# with the counter still able to observe a regression (see `row_stub_invocations`).
-#
 # Imported defensively — never fatally — so a broken import degrades rows 1-2 back to `blocked`
 # with the real exception named, rather than crashing every other row's output.
 sys.path.insert(0, REPO_ROOT)
@@ -85,13 +80,11 @@ try:
     from engine.season.harness import invariants as _invariants
     from engine.season.harness import populated as _populated
     from engine.season.boot.realm import build_realm
-    from engine.substrate import stubwire as _stubwire
     _ENGINE_IMPORT_ERROR = None
 except Exception as _exc:  # pragma: no cover - defensive; surfaced via row detail, not raised
     _headless = None
     _invariants = None
     _populated = None
-    _stubwire = None
     _ENGINE_IMPORT_ERROR = _exc
 
 #: The N of row 5's "N seeds". 24 headless seasons is ~3s measured (0.13s/season),
@@ -110,7 +103,7 @@ CONTRACTS = os.path.join('references', 'module_contracts.yaml')
 # Fixed probe seed for rows 1-2 (S2). FIXED, not time-derived: CLAUDE.md §0.1 point 4 — "a
 # number without a control is not a measurement" — and the control here is that both rows read
 # the SAME seed's probe run, so a --summary invocation an hour from now reproduces the same
-# stub-invocation count and the same content_hash a reader can independently re-derive. Value
+# content_hash a reader can independently re-derive. Value
 # is arbitrary (the queue step's authoring date, S2/ED-IN-0112); only its fixedness matters.
 M1_PROBE_SEED = 20260819
 
@@ -121,48 +114,29 @@ def _repo(p):
 
 # A NAMED record, not a bare tuple. The rows and `tests/valoria/test_m1_acceptance_probe.py`
 # both read these by name, and a positional pair would make the determinism test's
-# `(hash, stub_hits) != (hash, stub_hits)` comparison silently order-dependent.
+# `(hash, events) != (hash, events)` comparison silently order-dependent.
 # ⚠ `events` IS HERE FOR THE FALSIFIER AND `acts` WAS HERE FOR NOTHING. The determinism row's
-# test asserts that two seeds differ in `(hash, stub_hits)` *or* that the season was a no-op, and
+# test asserts that two seeds differ in `(hash, events)` *or* that the season was a no-op, and
 # `events == 0` is how it tells those apart -- a field with a named reader. `acts` had none, in
 # this file or in the test, so it was a third number the probe computed and carried for a reader
 # that does not exist.
-_Probe = collections.namedtuple('_Probe', 'stub_hits content_hash events')
+_Probe = collections.namedtuple('_Probe', 'content_hash events')
 
 
 def _run_probe_season(seed):
-    """Run ONE headless season of **`engine/season/`** under `seed`. Single owner for rows 1-2.
+    """Run ONE headless season of **`engine/season/`** under `seed`. Single owner for the determinism row.
 
-    Returns a `_Probe`: `(stub_hits, content_hash, events)`.
-
-    ⚠ THIS INSTRUMENT NOW OWNS THE STUB DELTA, AND THE PREVIOUS OWNER IS WHY THAT IS A CHANGE
-    RATHER THAN A COPY. the old driver's `run_campaign` computed its own before/after delta on the
-    process-cumulative counter and this file deliberately did NOT re-implement it (§8: never
-    re-implement a rule that already lives once). The head has no equivalent, because the head
-    calls `stubwire` nowhere at all — so there is no owner to defer to and the delta is computed
-    here, once, for both rows. That is §8 satisfied rather than bypassed: the rule lives once,
-    and this is now the once.
-
-    ⚠ THE DELTA, NOT THE COUNTER AT REST. `stubwire.invocations` is process-cumulative, so
-    reading it after the run would report every stub any earlier import fired and reading it at
-    rest would report 0 and mean nothing — the false green the old docstring warned about, which
-    survives the move because it was a fact about the counter and not about the driver.
-
-    ⚠ NO `reset_invocations()`, for the reason the old probe recorded and which still holds:
-    `engine/substrate/stubwire.py:70-72` declares it test-only and *"never called from a
-    production code path"*. A reporting surface must not mutate process-global engine state.
+    Returns a `_Probe`: `(content_hash, events)`.
 
     ⚠ `headless`, NOT `populated`. The 46-person world (`ED-IN-0223`) is the better world and the
-    wrong probe for THESE TWO ROWS: neither stub-firing nor same-seed determinism depends on cast
+    wrong probe for THESE TWO ROWS: same-seed determinism depends on cast
     size, and the populated world costs ~10s per season against this one's fraction of a second on
     a gate that runs on every push. The cast matters to rows 4-5 and to `R-01`..`R-09`, not here.
     Stated because "use the better world" is the obvious objection and the answer is a measurement,
     not a preference.
     """
-    before = _stubwire.invocations
     out = _headless.run(seasons=1, seed=seed)
-    return _Probe(stub_hits=_stubwire.invocations - before,
-                  content_hash=out["hash"], events=out["events"])
+    return _Probe(content_hash=out["hash"], events=out["events"])
 
 
 def _blocked(key, label, unblocked_by, detail=''):
@@ -170,60 +144,6 @@ def _blocked(key, label, unblocked_by, detail=''):
         'row': key, 'label': label, 'state': 'blocked',
         'value': None, 'passes': None,
         'unblocked_by': unblocked_by, 'detail': detail,
-    }
-
-
-def row_stub_invocations():
-    """Stub invocations on the M1 path must be 0.
-
-    MEASURED: a headless 1-season run of `engine/season/`, the HEAD, with the delta taken on
-    `engine.substrate.stubwire.invocations` across it.
-
-    ⚠ **0 IS NOT VACUOUS HERE, AND THE DISTINCTION IS THE WHOLE JUSTIFICATION FOR MOVING THE
-    PROBE.** The head calls `stubwire` nowhere, so a reader is entitled to ask whether this row
-    can now fail at all. It can. The counter is PROCESS-GLOBAL and the delta spans the whole
-    season, so a `stub_resolve` fired by ANYTHING the season reaches — `engine/substrate/`, the
-    `systems/` seams it resolves by string, any module imported along the way — lands in this
-    number. What changed is not that the row stopped observing; it is that the tree it observes no
-    longer defers.
-    FALSIFIER, mutation-verified: plant a `stubwire.stub_resolve(...)` on the head's season path
-    and this row goes to 1 and FAILS. Without that check the move would be exactly the false green
-    it is meant to end.
-
-    ⚠ SCOPE, CARRIED FORWARD BECAUSE IT IS STILL TRUE: one season is a PROXY for "the M1 path",
-    not the M1 path. Row 4 shows 0/7 junctures executing, so most M1 sites are unreachable by any
-    single probe. The old text said this of an old-driver season and it survives the move unchanged
-    — the proxy was never the problem; the tree was.
-
-    ⚠ WHAT THIS ROW NO LONGER COUNTS, said plainly so nobody reads the flip as progress:
-    the old driver's two deferrals (OI-05 `generate_npc`, OI-07 `form_knot`) were never on
-    the head's path, so they never blocked a milestone measured over the head. OI-05 was RULED by
-    Jordan on 2026-09-13 (`ED-WR-0011` — the cast is the authored 46) and the head already
-    implements it. Both deferrals DIED WITH THE FILE at plan position `28-iii`, which deleted
-    that driver (its ledger row, ref `5c5d8ec6`) — they were resolved by deletion, not
-    built.
-    """
-    if _headless is None:
-        return _blocked(
-            'stub_invocations',
-            'Stub invocations on the M1 path == 0',
-            'a working engine.season import',
-            f'engine import failed: {type(_ENGINE_IMPORT_ERROR).__name__}: {_ENGINE_IMPORT_ERROR}',
-        )
-    value = _run_probe_season(M1_PROBE_SEED).stub_hits
-    return {
-        'row': 'stub_invocations',
-        'label': 'Stub invocations on the M1 path == 0',
-        'state': 'measured',
-        'value': value,
-        'passes': value == 0,
-        'unblocked_by': None,
-        'detail': (
-            f'1-season headless run of engine/season (the HEAD), seed={M1_PROBE_SEED}: '
-            f'{value} stub_resolve call(s), as a delta on the process-cumulative '
-            'engine.substrate.stubwire.invocations counter. Re-pointed from the old campaign '
-            'driver 2026-09-13 — that tree was superseded (engine/season is the head, Jordan 2026-09-07).'
-        ),
     }
 
 
@@ -411,7 +331,6 @@ def row_invariant_violations():
 
 
 ROWS = [
-    row_stub_invocations,
     row_determinism,
     row_nine_requirements,
     row_invariant_violations,

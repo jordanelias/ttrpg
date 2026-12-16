@@ -7,7 +7,7 @@ first season run) in which each mark holds, or `never`:
                               Events he holds a claim of, up to that season; his ledger as it ends, so a claim evicted since reads as never heard). The heads are
                               the persons `world_q.head` answers for, one per faction that has one. CARRIER
     breakdown                 true: the Turmoil crisis band and `breakdown_sittings` of the last `breakdown_window` sittings of the determining arrangement
-                              (`world_q.sittings_failed`'s count, `queries/clock.py::sittings_failed_of`, to that season); believed: `person_q.believed_breakdown`
+                              (`queries/clock.py::sittings_failed_of`, to that season); believed: `person_q.believed_breakdown`
                               per head. CARRIER
     claim                     the first `claim:<faction>:<rung>` Proposition (`world_q.CLAIM_MOOD`) uttered, by its `Proposition.when`. CARRIER
     civil war                 `faction_q.civil_war` of the two factions of a live WAR Proposition. A LIVE READING OF THE WORLD, so it is read after each season

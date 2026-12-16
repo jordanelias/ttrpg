@@ -97,7 +97,7 @@ SUBSYSTEM_FILES = {
         r"^test_(degree_|descriptor|engine_does_not_import|engine_params|export_(game_constants|mb_contact|sim_params|troops)|"
         r"field_golden|fmath_|names_chain|per_die|wiring)"),
     "process": re.compile(
-        r"^test_(claim_provenance|design_prose|module_shape|references_yaml|names$|no_polling|pathres|stubwire)"),
+        r"^test_(claim_provenance|design_prose|module_shape|references_yaml|names$|no_polling|pathres)"),
 }
 TREE_LANE = {"engine/season/tests/": "season_loop", "engine/tests/": "engine"}
 # SUITES (Jordan, 2026-11-23: "specific lane based test suites"): a SECOND marker, beside the lane and never a lane. The subsystems'

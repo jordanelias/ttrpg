@@ -227,9 +227,11 @@ def test_combat_receives_score_plus_addends_not_faculty():
 
 def _argued(w, actor, subject):
     """The record the social roll deals for `actor` arguing at `subject`, and its obstacle's named terms."""
+    from engine.substrate import composition
+
     from ..seam.wrappers import sigma
     inp = sigma.contest_input(w, [actor, subject], verb=VERB, subject=subject)
-    return inp, dict(sigma._composed_terms(inp))
+    return inp, dict(composition.require(sigma.OBSTACLE_ROLE)(inp)[1])
 
 
 def test_the_opponent_attribute_raises_the_opposition():

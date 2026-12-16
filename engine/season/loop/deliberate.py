@@ -246,7 +246,7 @@ def deliberate(self, choose: Callable[..., list[Act]], question: Any,
                 TRACE.scene_act(p.id, a.verb, left, n + 1, len(sc.acts))
                 a.scene = sc.id
                 produced.append(a)
-        for i, a in enumerate(produced):
+        for a in produced:
             # L1 -- THE PERSON IS THE ONLY ACTOR. `Act.actor` is a bare id, so without this check
             # `Act("x", "the_church", "excommunicate")` would reach `resolve` intact and A6's and F3's
             # "'The Church excommunicates' IS NOT SPELLABLE" would be FALSE. It is unspellable only at

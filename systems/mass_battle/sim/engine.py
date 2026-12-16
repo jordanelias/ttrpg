@@ -1,8 +1,7 @@
 """systems.mass_battle.sim.engine — public API wrapper for the mass-battle engine.
 Imports all modules and re-exports the full namespace, so `from systems.mass_battle.sim.engine import *`
 (and the sim_mb_sigma.py shim) yields the same names the monolith exposed.
-Also defines MECHANICS: a registry of canonical mechanic -> implementing symbol + toggle +
-canonical source + status, with a self-test asserting every registered mechanic resolves."""
+"""
 from modules.mass_battle.config import *
 from modules.mass_battle.core.exchange import *  # [Stage-1] resolver layer: pool-assembly primitives
 from modules.mass_battle.core.state import *     # [Stage-1] resolver layer: morale/discipline/rout transitions
@@ -33,57 +32,8 @@ import systems.mass_battle.sim.multi as _multi
 #   Unit, Army, run_battle, run_multi_turn_battle, run_multi_unit_battle,
 #   SIDE_A_START_ROW, SIDE_B_START_ROW, plus the full mechanic surface via import *.
 
-def _resolve(sym):
-    for m in (_ce,_cs,_ca,_cc,_tt,_hu,_orch,_multi,_res,_pc,_geo,_cfg):
-        if hasattr(m, sym): return getattr(m, sym)
-    return None
-
-# MECHANICS registry — name -> {fn, toggle (env var or None), source, status}
-# status: WIRED | PARTIAL | STUB. Mirrors the completeness audit (audit/lane-c/2026-06-01-massbattle-stub-wiring_mb_engine_completeness_audit.md).
-MECHANICS = {
-    # geometry / deployment
-    "cell_layout":        {"fn":"oriented_pattern",      "toggle":None,        "source":"mass_battle_v30 §A.3b", "status":"WIRED"},
-    "octagon_facing":     {"fn":"octagon_angle",         "toggle":None,        "source":"Jordan design (per-cell octagon)", "status":"WIRED"},
-    "support_vector":     {"fn":"_support_along_vector", "toggle":None,        "source":"engine S4 seam", "status":"WIRED"},
-    "cell_speed":         {"fn":"cell_speed",            "toggle":None,        "source":"precedents_warfare (Leuctra)", "status":"WIRED"},
-    # resolution core
-    "pool_roll":          {"fn":"roll_pool",             "toggle":None,        "source":"params/core.md", "status":"WIRED"},
-    # (degree ladder, sigma soft cap and net boost: the dice engine's, `dice_engine.degree_label` and `sigma_leverage.soft_cap` /
-    #  `net_boost`, called from `orchestration` -- not this module's symbols since B05.03, so no row here)
-    "morale_sigma":       {"fn":"_morale_sigma",         "toggle":"MORALE_FIX","source":"mass_battle_v30 §A.4 (du Picq)", "status":"WIRED"},
-    "casualties":         {"fn":"distribute_casualties", "toggle":None,        "source":"mass_battle_v30 §A.4", "status":"WIRED"},
-    # per-cell layer
-    "column_grid":        {"fn":"build_column_grid",     "toggle":"PER_CELL",  "source":"derived_stats / Incr1-4", "status":"WIRED"},
-    "fatigue":            {"fn":"column_stamina_share",  "toggle":"PER_CELL",  "source":"engine fatigue model; the contact draw's rounds_d (B19.12)", "status":"WIRED"},
-    "defender_depth":     {"fn":"_defender_depth",       "toggle":"PER_CELL",  "source":"Jordan handoff depth-damping", "status":"WIRED"},
-    "charge_shock":       {"fn":"_charge_shock_sigma",   "toggle":"PER_CELL",  "source":"mass_battle_v30 §A.8 + du Picq (Phase 3, ratified)", "status":"WIRED"},
-    "envelopment_wrap":   {"fn":"_momentum_speed",       "toggle":"MB_REFUSE", "source":"Cannae/Adrianople (M3 wheel/wrap)", "status":"WIRED"},
-    # orchestration / turn structure
-    "assign_targets":     {"fn":"assign_targets",        "toggle":None,        "source":"mass_battle_v30 §A.7", "status":"WIRED"},
-    "find_contacts":      {"fn":"find_contacts",         "toggle":None,        "source":"mass_battle_v30 §A.7", "status":"WIRED"},
-    "engage":             {"fn":"resolve_engagements",   "toggle":None,        "source":"mass_battle_v30 §A.7", "status":"WIRED"},
-    "cascade_order":      {"fn":"resolve_engagements_cascading","toggle":"CASCADING_ENABLED","source":"mass_battle_v30 §A.7", "status":"WIRED"},
-    "volley":             {"fn":"volley_phase",          "toggle":"VOLLEY_ENABLED","source":"mass_battle_v30 §A.7 Phase 2", "status":"WIRED"},
-    "battle_turn":        {"fn":"run_battle",            "toggle":None,        "source":"mass_battle_v30 §A.7", "status":"WIRED"},
-    "multi_turn":         {"fn":"run_multi_turn_battle", "toggle":None,        "source":"mass_battle_v30 §A.7", "status":"WIRED"},
-    "rout":               {"fn":"rout_resolution",       "toggle":None,        "source":"mass_battle_v30 §A.12", "status":"WIRED"},
-    "pursuit":            {"fn":"pursuit_damage",        "toggle":None,        "source":"mass_battle_v30 §A.12", "status":"WIRED"},
-    "recall":             {"fn":"recall_check",          "toggle":None,        "source":"mass_battle_v30 §A.12", "status":"WIRED"},
-    "morale_cascade":     {"fn":"discipline_check_cascade","toggle":None,      "source":"mass_battle_v30 §A.12", "status":"WIRED"},
-    "between_turn_recovery":{"fn":"between_turn_recovery","toggle":None,       "source":"mass_battle_v30 §A.13", "status":"WIRED"},
-    # attrition substrate (P-L) + command-only resolution (canon-structure, ED-899)
-    "lanchester_attrition":{"fn":"engaged_files",       "toggle":None,"source":"the contact draw's frontage in men, each contact cell at 1/m of its pairs (B19.12, MBA-04 step 3)", "status":"WIRED"},
-}
-
-def mechanics_selftest():
-    """Assert every registered mechanic resolves to a real symbol. Returns (ok, missing)."""
-    missing = [name for name,spec in MECHANICS.items() if _resolve(spec["fn"]) is None]
-    return (len(missing)==0, missing)
-
-
 # ─── ARMY CONSTRUCTION moved to modules/mass_battle/armies.py (the module closure): re-imported, not copied. ───
-from modules.mass_battle.armies import (UNIT_CAP, DEPLOY_GAP, ENVELOP_WING_GAP, REFUSE_ECHELON,
-                                        _spec_span, _centered_line_cols, build_army)
+from modules.mass_battle.armies import UNIT_CAP, REFUSE_ECHELON, build_army
 from modules.mass_battle.orderofbattle import place_posts   # [B19.18] the one reader of a formation row (the season's `_place` calls it too)
 
 
@@ -247,4 +197,4 @@ def resolve_battle(*args, kind='multi', **kwargs):
 _WRAPPER_API = {"build_unit", "build_army", "build_envelopment", "build_refused_flank", "resolve_battle", "UNIT_CAP"}
 
 _mods = (_cfg,_ce,_cs,_ca,_cc,_tt,_hu,_geo,_pc,_res,_orch,_multi)
-__all__ = sorted({n for _m in _mods for n in getattr(_m,'__all__',[])} | {"MECHANICS","mechanics_selftest"} | _WRAPPER_API)
+__all__ = sorted({n for _m in _mods for n in getattr(_m,'__all__',[])} | _WRAPPER_API)

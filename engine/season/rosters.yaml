@@ -1094,7 +1094,7 @@ rosters:
       `("beat", ...)` per beat (a `Beat`'s fields in declared order, `terms` left out, `mood` replaced by its stance, `stance_bands`), one
       `("sitting", n, issue, points, live, tracks, cond, used, last_voice, ended)` and one `("verdict", id, band)` per verdict, every real a whole number of
       milli-units. Written by `loop/resolve.py::_proceeding_ending` from the outcome and the result `seam/wrappers/sigma.py::_resolve_proceeding` returned;
-      read by `queries/world_q.py::ending_beats`, `ending_sitting`, `ending_verdicts`, `ending_rattles`. It names no `Claim`'s predicate. An ending of a
+      read by `queries/world_q.py::ending_beats`, `ending_sitting`, `ending_rattles`. It names no `Claim`'s predicate. An ending of a
       single roll (`margin_endings`) holds none of these tags.
       B24p.22: the LAST tag is `("card", decided_by, arranged_by, tilt, tilted_against, ruled)`, the public cells of the card (who decides, who tilted the
       forum, how far and against which side) and a played adjudicator's departures (`Outcome.ruled`, `((decider, departure), ...)`), every real in

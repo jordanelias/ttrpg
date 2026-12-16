@@ -3,12 +3,11 @@
   * `world_q`   -- the World-FIRST functions, plus `WorldReader`.
   * `person_q`  -- the asker-first family: `LedgerReader` and its readers.
   * `cache`     -- the barrier indexes, single-owned.
-  * `faction_q` -- `resolve, holdings, subordinates, at_war, head`. §B.6.1's
+  * `faction_q` -- `resolve, subordinates, at_war, head`. §B.6.1's
     one constructor for the five-field governance VIEW plus the four Queries plan position
     `20-ii` (U9/R-04) completed, and §C.5.1's roster contract calls `resolve` by that dotted name;
     `04 §A.2:132` names the module. It also names `SHEET_KIND`, the `record_kinds` member a `survey`
-    freezes one `Faction` into (plan position `20-iii`), and re-exports `at_war` and `WAR_MOOD`, the
-    `Proposition.mood` value it reads, whose bodies live in `world_q` -- and refuses at import if
+    freezes one `Faction` into (plan position `20-iii`), and re-exports `at_war`, whose body lives in `world_q` -- and refuses at import if
     `SHEET_KIND`'s roster row stops being `Faction`'s fields. No function here writes.
   * `inputs`    -- not a query module: the typed INPUT records the host builds for a module entry
     (A-25, plan positions `31a`, `31b`, `31c`) and one OUTPUT record, `Margin`, the social contest
