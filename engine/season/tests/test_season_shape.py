@@ -2556,6 +2556,10 @@ def test_w5_the_alignment_table_is_swept_at_three_points_and_every_flip_is_print
     # the SAME SIDE OF ZERO as the conviction, which a name-ordered tie cannot fake.
     w = P.tiny_world()
     p = w.persons["p_mid"]
+    # B25.06: `utter` is typed (`holds`: the speaker holds a claim on what he speaks of), so it forms for p_mid only where he holds one; without it the formed set carries
+    # no verb that scores positively at the `stability` -0.9 pole (`utter`, -0.2, was the one) and the pick at -0.9 is a zero-cell verb the draw ordered.
+    from ._utter_helpers import hold
+    hold(w, "p_mid", "rec_writ", "sgn")
     q = Question("q:sgn", "need", ("rec_writ",))
     v = View(p.id, [], w.fixtures.get("view_k"), q)
     saved2 = data_verbs.ALIGNMENT
@@ -8802,7 +8806,7 @@ def test_a_verb_is_graded_by_a_contest_or_by_its_task_draw_and_by_nothing_else()
     # [JUSTIFIED: the verb count is READ from verb_table.yaml, never chosen]
     # 64 -> 65, `lie` (v11 CR-27, re-recorded at the B10-13 pin commit, P15), contested (`a standing`, `tell`'s prize; the contested
     # set above moves with it), a re-record.
-    assert len(VERB_TABLE) == 71, len(VERB_TABLE)    # B12c.25: 70 -> 71 (`craft`). B21b.11 -> B21b.18: 67 -> 68 (`declare`, uncontested), 68 -> 69 (`retain`, contested), 69 -> 70 (`conspire`, contested); B10-12 pin commit: 65 -> 67 (`marshal`, `surrender`, both WITHHELD); B10-13 pin commit: 64 -> 65 (`lie`); v10 CP-T03-09: 63 -> 64 (`capture`); IN-12: 62 -> 63 (`interrogate`); ED-IN-0306 phase 5: 60 -> 62
+    assert len(VERB_TABLE) == 72, len(VERB_TABLE)    # B25.19: 71 -> 72 (the `tie / knot` row splits into `tie`, contested, and `knot`, declined; the contested set above gains `tie`). B12c.25: 70 -> 71 (`craft`). B21b.11 -> B21b.18: 67 -> 68 (`declare`, uncontested), 68 -> 69 (`retain`, contested), 69 -> 70 (`conspire`, contested); B10-12 pin commit: 65 -> 67 (`marshal`, `surrender`, both WITHHELD); B10-13 pin commit: 64 -> 65 (`lie`); v10 CP-T03-09: 63 -> 64 (`capture`); IN-12: 62 -> 63 (`interrogate`); ED-IN-0306 phase 5: 60 -> 62
     # AND THE SIX ARE SIX, not a row that says six. This is the half of the pin that the old
     # count could not express: a table carrying the placeholder passed `== 32` while no act in it
     # could be formed, and `runs/CASELOG_NPC.md:64` reported the same case as a blocked one.
