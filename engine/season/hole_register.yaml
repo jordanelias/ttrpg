@@ -8833,6 +8833,19 @@ rows:
     cite:      "MEASURED: gathering stamps 0 at seeds 0, 1, 2, four seasons, on the merged tree after #706 and #709 (H-1155); `unlawful_verbs: []` on crown, theocracy and commune (arrangements.yaml). The coordinator's ruling and the antagonist's and code-review's section 0.2 findings are in the R01.motion/1 close commits."
     source:    "workplan v16 R01.motion/1 close (PR #716); B51.11, B51.02"
 
+  - id:        H-1157
+    tier:      1
+    hole:      "A RIOT IN THE BUILT REALM FORMS BUT HAS NOT BEEN SEEN TO SUCCEED (v16 B38.84, R01.motion/1 close; MEASURED, a finding for the closer and Jordan, no change). With the riot's place at where the short cohort stands (Phase 4's repair of the seat-rung place, whose `garrison` obstacle read 1.0 at 31 of 34 offices of build_realm(1)), seeds 0, 1 and 2 at four seasons on the merged tree form and resolve 1, 2 and 1 `riot` acts and every one fails: `riot.made` 0, `riot.put_down` 1, 2 and 1. Four riots is too few to read a rate, and why none succeeds is not measured (the hungry cohort's pool at `pool_add`, the walls of its own settlement through `garrison_step` 1.0, the `demanding` difficulty are all drafted values). The premise 'a riot can succeed and wear a Site' holds on a hand-built town (test_riot.py, all four bands) and is not yet seen to fire."
+    kind:      "MECHANISM"
+    owner:     "`engine/season/loop/effects_economy.py::_eff_riot`; the row `riot` in `verb_table.yaml` (difficulty, pool); `seam/wrappers/sigma.py::_garrison_term` (`Fixtures garrison_step`, H-1150); `queries/world_q.py::riot_place`"
+    grade:     "measured"
+    default:   "none"
+    site:      ""
+    sweep:     []
+    unblocks:  "a rate for a riot at a settlement (success against walls and a hungry cohort's pool), and with it the drafted `garrison_step` and difficulty; the realm line 'a gathering (riot) above 0' reads riot.made, which is 0 here"
+    cite:      "MEASURED at the R01.motion/1 close, PYTHONHASHSEED=0, build_realm seeds 0, 1, 2, four seasons, the shipped tree after riot_place named the cohort's own place: riot formed 1/2/1, riot.made 0/0/0, riot.put_down 1/2/1 (a scratch driver, not kept). Before that repair (the seat's rung as the place): formed 0/2/1, put_down 0/2/1."
+    source:    "workplan v16 R01.motion/1 close (PR #716); B38.84 Phase 4 T2"
+
   - id:        H-1261
     tier:      1
     hole:      "HOW ILL A TENDERED DOCUMENT'S TERMS SIT WITH ITS RECEIVER. `Fixtures.unwelcome_step`, the obstacle one unit of the receiver's hostile valuation of a document's terms against his own pursuits is worth in the term `unwelcome` (OBS §2 member 19; S1-B §1, `give`'s draw). S1-B names the member and the fixture and no value, so it ships at its control 0."
