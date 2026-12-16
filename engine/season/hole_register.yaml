@@ -9492,6 +9492,19 @@ rows:
     cite:      "MEASURED 2026-12-16 at R04.c1/1 (B39.14), seed 0, two seasons, `run_case`: NPC-087 0/1 under three deltas tried (stewardship 1.0; community 1.0 with a held Record; scholastics 1.0): he conspires, argues and utters as on the bare realm, the lock H-1202 records for NPC-088 (they share a workshop and a faction). NPC-002, NPC-005, NPC-075 hold their beat on-arm 1/1 with 0 matched off-arm but the cast-shuffle control matches in 3, 3 and 4 of 5 permutations (two of them are the player-proxy cases, where the beat comes from the pick policy while the shuffle permutes creeds): BEATS-UNCONTROLLED, left as measured. NPC-010, -012, -086 read BEATS 1/1, controlled. Not forced; no game code touched."
     source:    "workplan v16 B39.14 (the commit of this row)"
 
+  - id:        H-1204
+    tier:      1
+    hole:      "ARC-47'S DEMAND CANNOT FORM ON THE REALM: Ehrenwall is never offered `issue` or `petition` toward the king's seat on any arm at seeds 0-2, so the three-arm case (armed by news, starved of it, armed by a lie) cannot read its act; at seed 0 no stage arms because she has not heard who holds the throne."
+    kind:      "MECHANISM"
+    owner:     "`engine/season/data/verbs.py` and the seat rows' `remit_acts` (`issue` needs `remit:issue`); the `petition` referent class (`Complaint` only); `boot/realm.py::seed_seat_news`; the case runner's `harness/corpus_run.py::fold_prehistory` and `PREHISTORY_KEYS`"
+    grade:     "measured"
+    default:   "none"
+    site:      ""
+    sweep:     []
+    unblocks:  "R-06 and R-07 on a case: ARC-47's beat chosen when enough is heard (B10.71, B10.73)"
+    cite:      "MEASURED 2026-12-16 at R04.c1/1 (B39.37), PYTHONHASHSEED=0, two seasons, `build_case` + `SeasonDriver` + `match_beats`: on-arm and off-arm BEATS 0/1 at seeds 0, 1, 2 (48-68 s a run). Her armed stage stands on `resolve` with the mandatory need question first in both seasons at seeds 1 and 2 on-arm, on `watch` with nothing marked off-arm; at seed 0 no stage arms (she has not heard who holds `off_king`: the seed_seat_news draw, H-758). An offer probe on the control pick (`take_ranked`, on-arm, seeds 1 and 2): `issue` and `petition` are offered at 0 of 20 deliberations; the top candidate is `create_record` every time. `issue` never forms: `off_grand_master`'s `remit_acts` are [convene, dispatch], no `remit:issue`. `petition` forms only on a `Complaint` referent and the king is not one for her. The fold cannot deliver the seizure and lost-territory claims: PREHISTORY_KEYS has no `via` (seize/surrender admitted for 0 of 33 seat-holders x 38 settlements at seed 0; open_case on the king 0 of 33) and a folded tell or lie raises S19.4; the lie arm is therefore planted in the test, not folded. Not forced; no game code touched; the row's falsifier (stage rows deleted; pursuits shuffled) has no rate to compare against."
+    source:    "workplan v16 B39.37 (the commit of this row)"
+
 discharges:
   D1:   "row:H-01"
   D2:   "row:H-04"
