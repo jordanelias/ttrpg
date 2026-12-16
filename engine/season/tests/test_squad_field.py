@@ -220,3 +220,30 @@ def test_the_estimate_of_a_squad_field_samples_the_same_entry_on_a_private_strea
     shares = [got[b] for b in ("Won", "Lost", "Drawn", "Unopposed")]
     assert abs(sum(shares) - 1.0) < 1e-9 and sum(s > 0 for s in shares) >= 2, got
     assert w.content_hash() == held and MB.field_estimate(w, "p_npc_033", "off_spymaster", "set_s_036") == got
+
+
+def test_the_squad_scenario_ends_and_two_sheets_hurt_different_persons():
+    """B30.06 (the proposal's gate 2 on the scenario's own world, `harness/field_scene.py::build_squad`): at each seed 0-19 the scenario's march is folded through the real driver under
+    `leader_front` and under `leader_rear` (the same three persons against the same two; the leader who marches is the one whose file is first, or last, of his side), the field is
+    fought and the scenario names an ending kind (`squad_ending`); and at some seed the persons hurt differ between the two. CONTROL: the same march folded twice at one seed is one hash.
+    The seasons the full `scenarios.run` plays around the march (about 16 s each) are read once, at seed 0, by `play_squad`'s own ending. Game state; lane: mass_battle."""
+    from engine.season.harness import field_scene as FS
+
+    def fold(seed, policy):
+        w = FS.build_squad(seed)
+        before = {p: w.persons[p].body for p in (*FS.SQUAD_ATTACKERS, *FS.SQUAD_DEFENDERS)}
+        events = _fold_one(w, _march_act(policy.leader, FS.TARGET, "off_duchess_hafenmark" if policy.leader == FS.SQUAD_LEADERS[0] else "off_military_commander_hm"))
+        return w, events, frozenset(p for p, was in before.items() if w.persons[p].body < was)
+    checked, differ = 0, 0
+    for seed in range(20):
+        (wf, ef, hf), (wr, er, hr) = fold(seed, FS.POLICIES["leader_front"]), fold(seed, FS.POLICIES["leader_rear"])
+        for w, events in ((wf, ef), (wr, er)):
+            assert [e for e in events if e.kind.startswith("field.")], f"seed {seed}: no field was fought"
+            assert FS.SQUAD_KINDS[FS.squad_ending(w, FS.SQUAD_LEADERS[0], 0)] in ("won", "lost", "drawn")
+        assert fold(seed, FS.POLICIES["leader_front"])[0].content_hash() == wf.content_hash(), f"seed {seed}: one march twice is two worlds"
+        differ += hf != hr
+        checked += 1
+    assert checked >= 20 and differ >= 1, (checked, differ)
+    played = [FS.play_squad(0, FS.POLICIES[n]) for n in ("leader_front", "leader_rear")]
+    assert all(FS.ending_kind(r) in ("won", "lost", "drawn") and r.bands for r in played)
+
