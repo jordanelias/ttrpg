@@ -85,6 +85,10 @@ from ..state.gate import NotYours
 from ..state.world import World
 from engine.dice_engine import draw as keyed_draw
 
+import pytest
+
+pytestmark = pytest.mark.notice_off      # R07.fi B98.18: `notice_arm` ships `on`; this file reads what a bystander deposits
+
 
 
 def _code_only(src: str) -> str:

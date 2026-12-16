@@ -74,7 +74,7 @@ from ._fresh_process import probe
 from ..harness.scenarios import (ABOUT, COVER, FAC, FORGE_ID, FORGER, INVESTIGATOR, conceal_forger, hear as _hear, step,
                                  trail_world)
 
-pytestmark = pytest.mark.flat_fold
+pytestmark = [pytest.mark.flat_fold, pytest.mark.notice_off]
 
 HAND_BANDS = frozenset(b for b, t in FINDING_TERMS.items() if HAND_TERM in t)
 BLIND_BANDS = frozenset(b for b, t in FINDING_TERMS.items() if t and HAND_TERM not in t)

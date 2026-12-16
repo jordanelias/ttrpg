@@ -28,13 +28,18 @@ from ..harness import probes as P
 from ..loop.driver import SeasonDriver, resolvable_verbs
 from ..state.attribution import actor_of, causing_act, event_by_id
 
+import pytest
+
+pytestmark = pytest.mark.notice_off      # R07.fi B98.18: `notice_arm` ships `on`; this file reads what a bystander deposits
+
 CHANCE = 0.6                  # the on-arm's own value; the shipped one is 0.0
 SEASONS = 1                   # the fewest that give `checked >= 100` (CLAUDE.md §0.4 pt 6)
 SEED = 1                     # re-picked from 0: B27's declared movers left seed 0 at 97 eligible deposits, under the floor (precedent 1fbd72039)
 
 
 def _play(chance=None, seasons=SEASONS, seed=SEED):
-    fx = DEFAULT_FIXTURES if chance is None else DEFAULT_FIXTURES.sweep("connection_chance", chance)
+    base = DEFAULT_FIXTURES.sweep("notice_arm", "off")        # R07.fi B98.18: the arm ships `on`; the barrier here reads every deposit
+    fx = base if chance is None else base.sweep("connection_chance", chance)
     w = build_realm(seed, fixtures=fx)
     d = SeasonDriver(w)
     ch = P.chooser(w, verbs=resolvable_verbs())

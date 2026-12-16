@@ -148,3 +148,15 @@ def _flat_fold_arm(request):
         from engine.season.harness.flat_fold import ARM
         DEFAULT_FIXTURES.get(ARM)      # a renamed arm raises `Ungraded` here instead of setting a dead key and leaving the draw on
         request.getfixturevalue("monkeypatch").setitem(DEFAULT_FIXTURES._v, ARM, "off")
+
+
+@pytest.fixture(autouse=True)
+def _notice_off_arm(request):
+    """`@pytest.mark.notice_off` (file or test): `Fixtures.notice_arm` reads `off` for the test, so a bystander of a deed deposits as the test reads it (the arm ships `on`,
+    R07.fi B98.18). The same seam as `_flat_fold_arm`: `DEFAULT_FIXTURES` is one shared object, so setting the one value covers every world the test builds; `monkeypatch` undoes it."""
+    if request.node.get_closest_marker("notice_off") is not None:
+        from engine.season.data.fixtures import DEFAULT_FIXTURES
+        from engine.season.data.fixtures import REALM_FIXTURES      # built once at import from `DEFAULT_FIXTURES.sweep(*REALM_SWEEP)`: a copy, so it is set beside
+        DEFAULT_FIXTURES.get("notice_arm")
+        for fixtures in (DEFAULT_FIXTURES, REALM_FIXTURES):
+            request.getfixturevalue("monkeypatch").setitem(fixtures._v, "notice_arm", "off")
