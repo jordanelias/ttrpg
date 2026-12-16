@@ -345,7 +345,7 @@ def _eff_raze(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     src = w.rungs[rid]
     office = _exercised_office(w, a)
     dst = w.rungs.get(office.rung) if office is not None and office.rung is not None else None
-    sacks = [] if dst is None or not isinstance(share, int) else [
+    sacks = [] if dst is None or dst is src or not isinstance(share, int) else [
         (k, n) for k, held in sorted((src.stores or {}).items()) if (n := held * share // 1000) > 0]    # [JUSTIFIED: engine/season/hole_register.yaml H-1281 -- 1000 is the per-mille unit `raze_sack_share` is stated in]
     sites = sorted((s for s in w.sites.values() if s.rung == rid), key=lambda s: s.id)
     ends = band in (_OVERWHELMING, _SUCCESS)
