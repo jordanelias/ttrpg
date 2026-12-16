@@ -22,6 +22,10 @@ PERSON it takes `most_cited`'s and prints the name. Each seed's report ends on t
 (`removal_verdict`, which also says what each reading is expected to be). This is the only mode that takes
 several seeds.
 
+`--n N --arms A B --strands-life` (B38.64, `strand_life`, `life_summary`): after each season, per realm, `strands-life season k: revived=<n> dormant=<n>; open per rung
+kind: ...` -- the strands of the world reading that no living person holds open (`world_q.strand_state`), those dormant a season before that have a new move since,
+and how many strands stand open at each rung kind. A reading, no bar; nothing is written.
+
 `--base-seed S [S ...] --seasons K --null-scenes` (`null_scenes`, IS-A-07, A-81): one realm per seed under the
 shipped arm, and per seed, per season and pooled the count of acts that left no durable write, as `null_scenes
 total=<n> null=<n> | <verb/class=n, ...>`. Report-only: it asserts no zero. Takes no `--n` or `--arms`;
@@ -1214,6 +1218,36 @@ def story_pool(per_seed: list, shapes=SHAPES) -> list:
 # ONE SEEDED REALM, ONE ARM.
 # ---------------------------------------------------------------------------------------------
 
+def strand_life(w) -> dict:
+    """B38.64: `{strand id: (state, moves, rung kind)}` for the world reading's strands as the world stands (`world_q.strand_state`: open, concluded or
+    dormant), each person's own reading taken once. A harness read: nothing is written. A strand merged into an older one by a later move keeps the
+    older id (`world_q.Strand`), so a strand that merges reads as the older strand moving, never as two."""
+    from . import strife as strife_h               # lazy: `strife` reaches `arc`, which reads this module's neighbours
+    fl = world_q.flows_in(w, strife_h.terminal_for(w))
+    known = {pid: world_q.flows_known(w, p) for pid, p in w.persons.items()}
+    memo = world_q._StrifeReading(w)
+    return {s.id: (world_q.strand_state(w, s, known, memo), len(s.moves), w.rungs[s.rung].kind if s.rung in w.rungs else None)
+            for s in fl.strands}
+
+
+def life_summary(snaps: list) -> list:
+    """One dict per season from `strand_life` snapshots: `dormant` (strands dormant at the season's end), `revived` (dormant at the season before and
+    holding more moves now: a new move on a dormant strand) and `open`, `{rung kind: open strands}`, so several strands at several rungs is read, not assumed."""
+    out, prev = [], {}
+    for snap in snaps:
+        kinds = Counter(str(k) for st, _n, k in snap.values() if st == world_q.STRAND_OPEN)
+        out.append({"dormant": sum(1 for v in snap.values() if v[0] == world_q.STRAND_DORMANT),
+                    "revived": sum(1 for i, v in snap.items() if i in prev and prev[i][0] == world_q.STRAND_DORMANT and v[1] > prev[i][1]),
+                    "open": dict(sorted(kinds.items()))})
+        prev = snap
+    return out
+
+
+def life_lines(summary: list) -> list:
+    return [f"  strands-life season {k}: revived={r['revived']} dormant={r['dormant']}; open per rung kind: "
+            + (", ".join(f"{kind} {n}" for kind, n in r["open"].items()) or "none") for k, r in enumerate(summary)]
+
+
 def drive(seed: int, seasons: int, arm: str, cap=None, on_season=None, world=None,
           draw_seed=None, wrap_chooser=None, watch=None) -> tuple:
     """Build the realm, run `seasons` seasons under `arm`; return `(world, driver, bounds)`.
@@ -1296,7 +1330,7 @@ NOISE_DRAWS = (1, 2)
 
 def run_seed(seed: int, seasons: int, arm: str, cap=None, executed: bool = False, with_overlaps: bool = False,
              control: str = "none", with_situations: bool = False, with_stories: bool = False, seat=None, null: bool = False,
-             world: str = "realm", with_hash: bool = True, with_verbs: bool = True) -> dict:
+             world: str = "realm", with_hash: bool = True, with_verbs: bool = True, strands_life: bool = False) -> dict:
     """`drive_control`, then `read`; the result carries the resolved-act count, each season's `estimates` and the world's end `hash`
     too.
 
@@ -1307,11 +1341,12 @@ def run_seed(seed: int, seasons: int, arm: str, cap=None, executed: bool = False
     The result always carries `"turns"` (B36.11, `turns`), printed on the per-seed line; it reads only and moves no hash.
     `with_stories` (B36.15) adds `"stories"`: `{"res": stories(...), "count": story_count, "seen": {shape id: the first instance rendered by `story_instance_text`}, "null": the shapes counted
     over `redrawn` (`null`, else `None`)}`; `seat` is `stories`'; `world` is `realm` (`build_realm`) or `valley` (`harness/valley.py::build`, the arm and the chooser unchanged). All read only.
+    `strands_life` (B38.64) adds `"life"` (`life_summary` over a `strand_life` snapshot per season); it reads only.
 
     ⚠ `resolved` IS `len(d.resolved)`, THE FOLD SET, AND KEEPS IT (REM-10 / HR-8): it is the count of
     acts that reached the fold, printed beside the act-store reading CR-15 adds, not instead of it.
     `corpus_run.attempts` counts what was ATTEMPTED (a contested act refused at admission included)."""
-    per, snaps, sits, reigns = [], [], [], []
+    per, snaps, sits, reigns, life = [], [], [], [], []
 
     def on_season(w, _s, _n):
         per.append(estimates(w))
@@ -1320,6 +1355,8 @@ def run_seed(seed: int, seasons: int, arm: str, cap=None, executed: bool = False
             reigns.append(reign(w))
         if with_situations:
             sits.append((situations(w), sorted(w.persons)))
+        if strands_life:
+            life.append(strand_life(w))
     if world == "valley":
         if control != "none":
             raise ValueError("world valley takes no control (the flat control rebuilds the realm)")
@@ -1344,6 +1381,8 @@ def run_seed(seed: int, seasons: int, arm: str, cap=None, executed: bool = False
         out["hash"] = w.content_hash()
     if with_overlaps:
         out["overlaps"] = overlaps(w, d, bounds, snaps, reigns)
+    if strands_life:
+        out["life"] = life_summary(life)
     if with_situations:
         out["situations"] = situation_reading(w, bounds, sits, out["executed"])
     if with_stories:
@@ -1358,7 +1397,7 @@ def run_seed(seed: int, seasons: int, arm: str, cap=None, executed: bool = False
 
 def compare(arms, seeds, seasons: int, cap=None, executed: bool = False, with_overlaps: bool = False,
             control: str = "none", with_situations: bool = False, with_stories: bool = False, seat=None, null: bool = False,
-            world: str = "realm", with_hash: bool = True) -> list:
+            world: str = "realm", with_hash: bool = True, strands_life: bool = False) -> list:
     """`[{"arm", "seeds": {seed: per_season}, "pooled": per_season}]`, one per arm in `arms` order, every realm run under `control`.
 
     `executed` (CR-15) adds, beside each of those, `"executed_per_season"` and `"executed_total"` on a
@@ -1371,7 +1410,8 @@ def compare(arms, seeds, seasons: int, cap=None, executed: bool = False, with_ov
         by_seed, pooled_rows, pooled_items = {}, [], []
         for seed in seeds:
             r = run_seed(seed, seasons, arm, cap, executed=executed, with_overlaps=with_overlaps, control=control, with_situations=with_situations,
-                         with_stories=with_stories, seat=seat, null=null, world=world, with_hash=with_hash, with_verbs=len(arms) == 2)
+                         with_stories=with_stories, seat=seat, null=null, world=world, with_hash=with_hash, with_verbs=len(arms) == 2,
+                         strands_life=strands_life)
             by_seed[seed] = {"per_season": per_season(r["acts"].values(), seasons),
                              "unread": r["unread"],
                              "resolved": r["resolved"],
@@ -1386,6 +1426,8 @@ def compare(arms, seeds, seasons: int, cap=None, executed: bool = False, with_ov
                 by_seed[seed]["situations"] = r["situations"]
             if with_stories:
                 by_seed[seed]["stories"] = r["stories"]
+            if strands_life:
+                by_seed[seed]["life"] = r["life"]
             if executed:
                 by_seed[seed]["executed_per_season"] = executed_per_season(r["items"], seasons)
                 by_seed[seed]["executed_total"] = executed_summary(r["items"])
@@ -1749,6 +1791,10 @@ def main(argv=None) -> int:
                          "BESIDE the shipped one with every person flattened to the realm mean and the goals file read as empty "
                          "(`drive_control`), printing every reading for both and, per seed, whether the two end hashes differ. "
                          "Takes --n and --arms")
+    ap.add_argument("--strands-life", action="store_true",
+                    help="after each season print `strands-life`: the strands dormant (open in the world, held open by no living person) and revived "
+                         "(dormant a season before, a new move since) and the open strands per rung kind (B38.64, `strand_life`); a reading, no bar. "
+                         "Takes --n and --arms")
     ap.add_argument("--executed-only", action="store_true",
                     help="beside each current line print the executed reading (acts none of whose "
                          "Events is a refusal kind, cross antecedents cut to executed acts, depth "
@@ -1886,7 +1932,7 @@ def _compare_cli(ap, args) -> int:
     for control in (("none", "flat") if args.control == "flat" else ("none",)):
         res = compare(args.arms, seeds, args.seasons, args.cap, executed=args.executed_only, with_overlaps=args.overlaps, control=control,
                       with_situations=args.situations, with_stories=args.stories, seat=args.seat, null=args.null, world=args.world,
-                      with_hash=args.control == "flat")
+                      with_hash=args.control == "flat", strands_life=args.strands_life)
         tag = "" if control == "none" else f" {control}"
         for i, arm_res in enumerate(res):
             arm = arm_res["arm"]
@@ -1903,6 +1949,8 @@ def _compare_cli(ap, args) -> int:
                     print(f"  {_fmt_closes(s, sr['closes'][s])}")
                     if args.situations:
                         print("\n".join(f"  {l}" for l in _fmt_situations(sr["situations"][s])))
+                    if args.strands_life:
+                        print(life_lines(sr["life"])[s])
                 if args.executed_only:
                     print(f"[arm {i}:{arm}{tag}] executed seed={seed} total: {_fmt_exec(sr['executed_total'])}")
                 if args.overlaps:

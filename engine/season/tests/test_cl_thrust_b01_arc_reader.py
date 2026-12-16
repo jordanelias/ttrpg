@@ -29,6 +29,7 @@ import pytest
 
 from ..data.matrix import MATRIX, WriteClass
 from ..harness import arc as A
+from ..harness.flat_fold import journeys_arrive
 from ..harness import probes as P
 from ..harness import storybar as SB
 from ..loop.driver import mint_token
@@ -208,7 +209,8 @@ def test_iii_acts_that_write_nothing_read_false():
     assert _read(w, d, log, _on(*ids)).holds("p_low")
 
 
-def test_iv_a_witnessed_move_reads_false():
+def test_iv_a_witnessed_move_reads_false(monkeypatch):
+    journeys_arrive(monkeypatch)                      # B22.08: `move` is drawn; this test reads what a move that ARRIVED wrote
     w, d, actor = _witnessed("move")
     on = _by(actor)
     assert not A.read_arcs(w, d, on).holds(actor)

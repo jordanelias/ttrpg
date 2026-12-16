@@ -93,7 +93,7 @@ def _five_sights(cap):
     with everyone an observer (`fan_out_mode: total`), each person holding `stability` 0.2 and `justice` 0.5."""
     w = P.tiny_world()
     w.step = Step.RESOLVE
-    w.fixtures = w.fixtures.sweep("scar_season_cap", cap).sweep("fan_out_mode", "total")
+    w.fixtures = w.fixtures.sweep("scar_season_cap", cap).sweep("fan_out_mode", "total").sweep("scar_hold", "any").sweep("scar_lean_floor", 0.0)   # hold and floor at their controls, the cap swept; vindication and the shift stay at the shipped values (no honouring act, no heir)
     for p in w.persons.values():
         p.pursuits = {pursuit("stability"): 0.2, pursuit("justice"): 0.5}
     d = SeasonDriver(w)
@@ -181,3 +181,21 @@ def test_sabotage_on_a_hated_person_scores_positive_with_the_cell(monkeypatch):
         got[sign] = CH.stance_term(p, cand, fx)
     assert got[1] < 0 < got[-1], (before, got)
     assert got[0] == 0 and got[-1] == before and VERB_TABLE["sabotage"].regard_sign == -1, (before, got)
+
+
+def test_a_grudge_raises_each_hostile_row_on_the_shipped_table():
+    """B45.05 (H-337): on the SHIPPED `verb_table.yaml`, a grudge (stance -25) toward the subject of `open_case`, `surveil`, `raze`
+    or `seize` scores the act above a liking (+25) does: hostility pulls toward hostile acts."""
+    from ..state.carriers import Candidate
+    w = P.tiny_world()
+    fx = w.fixtures.sweep("stance_polarity", "declared")
+    checked = 0
+    for verb in ("open_case", "surveil", "raze", "seize"):
+        terms = {}
+        for sign, label in ((-1, "hated"), (1, "liked")):
+            p = w.persons[A]
+            p.stance = [(B, sign, 5)] * 5                                       # +-25 toward B
+            terms[label] = CH.stance_term(p, Candidate(verb, B), fx)
+        assert terms["hated"] > terms["liked"], (verb, terms)
+        checked += 1
+    assert checked >= 4

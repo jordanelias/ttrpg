@@ -448,6 +448,59 @@ def _die(w: "World", token: Token, pid: str, cause: Optional[str] = None) -> Non
             change=Change(death_subjects(w, pid, ()), lambda pid=pid: w.remove_person(pid)))
 
 
+def dock_petitions(w: "World", token: Token) -> None:
+    """S-R04.c3.01 [ASSUMPTION; medium; Jordan to correct; revert: drop the call in `matter()`, this function, `rosters.yaml: matter_docketing_kinds` and its `event_reach` row]
+    -- A HELD COMPLAINT IS DOCKETED FOR THE JUDGE IT WAS ADDRESSED TO. A `petition` Record is a complaint (`terms` the man it is about, `to` the persons it is addressed to); nothing
+    puts one before a bench unless its holder `carry`s it, and nobody did. Each season, for each petition never docketed (a `DOCKETING_KINDS` Event whose `_docketing_ref` is the petition)
+    whose matter is a person not on the docket now, a person it is addressed to who holds a live seat granting `determine` (`BENCH_BASIS`) that SITS OVER the matter's place
+    (`state/gate.py::sits_over`, the write gate's own test), is not himself the matter and is not in custody (a detained holder's seats are suspended, `state/gate.py::_seat_grants`)
+    has it docketed, one per seat per season: one gate write of the docket item `carry` writes (`_docket_item`, the petition named under `DOCKET_PETITION`), `matter.docketed` its Event,
+    `causes[]` the Event that first named the petition Record, its making (AX-5), its anchor the petition. The complaint is the petition's, read from the Record (matter), never from a
+    judge's ledger; the Event reaches the realm (`witness_channels.event_reach`), so the judge's ledger holds it and `world_q.docket_question` asks him to speak and determine.
+    Only the petition is remembered, so a second petition about a man docketed and since cleared is docketed in its turn, unless the matter is barred from reopening as `carry` and `open_case`
+    bar it (`world_q.reopening_barred`, their `fresh` conjunct: dismissed or lapsed within `docket_lapse`): one admission rule for the three routes.
+    ⚠ LAYER 1, GRADED CONVENTION (S-R04.c3.01; the lapse pass below is the same kind of read): `04` §A.2:173 gives `DocketItem` to CALENDAR and §A.2:174 gives MATTER "ttl/term" reads; this
+    pass reads Records, the log and Tenures, each read MATTER already makes elsewhere in this file, and writes `(DocketItem, matter)`, a cell the write matrix gives MATTER."""
+    from .effects_information import _docket_item
+    from ..queries.person_q import ABOUT_KEYS, addressees_of
+    from ..state.carriers import in_custody
+    from ..state.gate import BENCH_BASIS, sits_over
+    # A petition is done when a docketing Event names it: by its ref (a `carry`'s subject, MATTER's anchor) or, for an act's Event, by the petition its payload names (an `open_case` whose
+    # subject is the matter, never the petition) -- else a matter `determine` cleared would be docketed again for a petition an `open_case` already put before the room.
+    petitions = [rid for rid in sorted(w.records) if w.records[rid].kind == "petition"]
+    if not petitions:                                  # most seasons: no complaint, so no log scan
+        return
+    done: set = set()
+    for e in w.log:
+        if e.kind in world_q.DOCKETING_KINDS:
+            done.add(world_q._docketing_ref(w, e))
+            act = world_q.causing_act(w, e)          # `None` for MATTER's own Event: its cause is an Event id, not an act
+            if act is not None and isinstance(act.payload, dict):
+                done.add(act.payload.get(world_q.DOCKET_PETITION))
+    done.discard(None)
+    used: set = set()
+    for rid in petitions:
+        if rid in done:
+            continue
+        sm = w.records[rid].subject_matter or {}
+        matter = sm.get(ABOUT_KEYS.get("petition"))
+        if not isinstance(matter, str) or matter not in w.persons or world_q.docketed(w, matter) or world_q.reopening_barred(w, rid):
+            continue
+        place = world_q.place_of(w, matter)
+        seat = next((t.object for to in addressees_of(sm) if to in w.persons and to != matter and not in_custody(w.persons[to].tenures)
+                     for t in w.persons[to].tenures
+                     if t.kind == "hold" and t.live and t.object in w.offices and t.object not in used
+                     and BENCH_BASIS in t.granted_acts and sits_over(w, w.offices[t.object], place)), None)
+        if seat is None:
+            continue
+        used.add(seat)
+        first = w.first_event_naming(rid)
+        item = _docket_item(matter, None, rid)
+        w.write("DocketItem", token, lambda item=item: w.docket.append(item),
+                record_kind="DocketItem", fieldname="matter", driver="Event",
+                emits="matter.docketed", subject=rid, causes=[first.id if first is not None else ROOT])
+
+
 def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[Event]:
     w = self.w
     w.step = Step.MATTER
@@ -602,6 +655,9 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
                 record_kind="DocketItem", fieldname="matter", driver="Event",
                 emits="matter.lapsed", subject=subject,
                 causes=[docketed_by_ev] if docketed_by_ev else [ROOT])
+
+    # -- A HELD COMPLAINT IS PUT BEFORE THE BENCH IT WAS ADDRESSED TO (S-R04.c3.01); `rid in done` is what stops a petition being docketed twice, not this pass's place after the lapse
+    dock_petitions(w, token)
 
     # -- CLAIM CONFIDENCE DECAY IS NOT WRITTEN HERE (B09.01; `W4` / `H-40`) ---------------------------
     # MATTER stops walking ledgers. A claim fades as it is READ: `state/ledgers.py::present_confidence` (the deposit,
@@ -1104,7 +1160,7 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
     # B12c.03 (CP-T08-03, `H-553`): STORES SPOIL, the other thing matter wears. Each rung's stock of a kind with a nonzero `store_spoil` rate loses
     # `ceil(stock x rate / 1000)` (a nonzero stock of a spoiling kind always loses at least one, so no stock is immune and none stalls above 0), through the same `stores` write and the same `stores.changed` kind as the debit and the credit above; it is the barrier's
     # LAST write to the rung, so the stock report rides it (`_stock_report`, read after the larder motion's own writes). At all-zero rates
-    # `_spoilage` is `{}`, nothing is written, and the season is as before B12c.03 (grain ships at 5 per-mille since the premise check).
+    # `_spoilage` is `{}`, nothing is written, and the season is as before B12c.03 (grain ships at 50 per-mille since B98.33; B12c's premise check shipped 5).
     spoil = _spoilage()
     if spoil:
         for rid in sorted(w.rungs):

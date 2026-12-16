@@ -11,7 +11,7 @@ no act named is not read, so a move on an untouched pair is not seen (a stated l
 
 THE READING: `regard_parts(observer, referent, fx)` for each pair at build and after each season; a season's row is the
 count of pairs whose addends differ from the season before, by addend (`stored`, `judged`, `told`, `heritage`,
-`sentenced`). The pairs are named by a first pass of the same seed and the readings taken by a second, because a pair's
+`sentenced`, `dues`). The pairs are named by a first pass of the same seed and the readings taken by a second, because a pair's
 "before" cannot be read once its season has run; the two passes are the same run (a seed replays exactly).
 
 `parts_between` is the one-pair read a counter would call: R-07.c's, which asks a fought field's LOSER's regard toward the
