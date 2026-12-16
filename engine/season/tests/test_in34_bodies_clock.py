@@ -679,3 +679,17 @@ def test_age_years_converts_through_the_year_roster(tmp_path, monkeypatch):
         with pytest.raises(Forbidden):
             R._authored_age({"case": "NPC-X", "age_years": bad})
     assert R._authored_age({"case": "NPC-X"}) is None
+
+
+# R04.c2d B37.09 (`HAP_A` edit 1): the cast's ages are authored, and a built person holds the age his row names.
+def test_every_cast_row_authors_an_age():
+    import yaml
+    from ..boot import realm as R
+    rows = yaml.safe_load(open(R.ROSTER, encoding="utf-8"))["npcs"]
+    w = build_realm(0)
+    checked = 0
+    for row in rows:
+        assert isinstance(row.get("age_years"), int) and not isinstance(row["age_years"], bool), f"{row['case']} authors no age"
+        assert world_q.age_of(w, f"p_{R._slug(row['case'])}") == R.SEASONS_OF_YEAR.__len__() * row["age_years"]
+        checked += 1
+    assert checked == len(rows) >= 46
