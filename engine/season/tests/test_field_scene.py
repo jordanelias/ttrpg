@@ -324,7 +324,7 @@ def test_the_three_field_entries_print_one_hash(capsys):
     runs = {}
     for name, entry, argv in (("play_surface", PS.main, ["--seed", "0", "--person", FS.seat(built), "--scenario", "field"]),
                               ("field_scene", FS.main, ["--seed", "0", "--policy", "auto", "--seasons", "1"])):
-        # R08.in/1 (H-1483): `field_scene` widens `march_postures` to `[storm, besiege]` for its run (`_both_postures`) and `play_surface` does not, so the two sampled one roster only while the
+        # R08.in/1: `field_scene` widens `march_postures` to `[storm, besiege]` for its run (`_both_postures`) and `play_surface` does not, so the two sampled one roster only while the
         # commander's draw never reached `besiege`; the same run is the same roster, so `play_surface` runs inside the same widening
         with (FS._both_postures() if name == "play_surface" else contextlib.nullcontext()):
             assert entry(argv) == 0

@@ -120,7 +120,7 @@ def test_forgone_scores_exceed_released_lead(monkeypatch):
         seen["struck_persons"] += margin > 0
         for sc in scenes:
             lead = sc.acts[0]
-            # R08.in/1 (H-1483): the Scene's lead scored what the chooser SETTLED for it, the kept effort variant's score, though the budget may strip the effort off the act it packs
+            # R08.in/1: the Scene's lead scored what the chooser SETTLED for it, the kept effort variant's score, though the budget may strip the effort off the act it packs
             # (`pack_scenes`, "done at effort 0"); the settled candidate is the one `ranked` carries for that (verb, subject)
             settled = {(c.verb, c.subject): (c.operands or {}).get("effort", 0) for c in ranked}
             lead_score = seg[(lead.verb, subject_of(lead), settled.get((lead.verb, subject_of(lead)), effort_of(lead)))]

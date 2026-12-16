@@ -6596,7 +6596,7 @@ def petitions_held(w: World, p: Person) -> tuple:
     out = set()
     for c in p.ledger:
         terms = _petition_terms(content_said(c)) if content_kind(c) == PETITION_RECORD_KIND else None
-        if terms is not None and c.subject in w.records and addressed_to(content_said(c), p.id) and not _answered(w, p.ledger, p.id, terms, [c]):
+        if terms is not None and w.class_of(terms) is not None and c.subject in w.records and addressed_to(content_said(c), p.id) and not _answered(w, p.ledger, p.id, terms, [c]):   # R08.in/1: a matter the world no longer holds (a man who died since) is no referent
             out.add(terms)
     return tuple(sorted(out))
 

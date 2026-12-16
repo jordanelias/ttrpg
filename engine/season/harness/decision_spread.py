@@ -243,7 +243,7 @@ def attribute_top(p, cands: list, fx, draw=None, odds=None, q=None) -> dict:
     if not cands:
         return CH.deciding_term([], [], None, 0.0)
     terms, by_id, ranked = _scored(p, cands, fx, odds, q)
-    # R08.in/1 (H-1483): THE CHOOSER SETTLES EFFORT BEFORE IT SAMPLES (`choose.settle_efforts`, `npc_effort`), so a contested candidate may lead at the effort that out-scores it; a
+    # R08.in/1: THE CHOOSER SETTLES EFFORT BEFORE IT SAMPLES (`choose.settle_efforts`, `npc_effort`), so a contested candidate may lead at the effort that out-scores it; a
     # reading that samples the bare candidates reads a top the chooser never held. `terms` stay parallel to `cands` (the kept variant stands in its base's place, in order).
     memo = CH.deliberation_memo(p, fx)
     score = lambda c: CH.score_total(CH.score_terms(p, c, fx, memo, odds, q))
