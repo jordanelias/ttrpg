@@ -6655,6 +6655,9 @@ def test_wa_an_empty_ledger_is_unknown_for_every_form_and_the_candidate_still_fo
     # v11 CR-87: a row formed only on a subject the person holds a context of violence against (`rosters.yaml:
     # violence_contexts`; `p_low` holds none here) -- a person-side decline, not clause 4. DERIVED FROM THE ROSTER.
     needs_held |= set(VIOLENCE_CONTEXTS)
+    # v12 B26.08: a row formed only on a referent the person's own claims give one faction (`rosters.yaml: own_faction_declines`; `p_low` holds no claims).
+    from ..data.verbs import OWN_FACTION_DECLINES
+    needs_held |= set(OWN_FACTION_DECLINES)
     # v9 PC-06 K-3: a row whose cell asks the actor's OWN STATE (`SENSITIVITY_STEMS`, `thread_read`'s
     # Thread Sensitivity) is declined by that state, not by clause 4 -- `p_low` carries no sensitivity.
     # DERIVED FROM THE CELL'S STEMS; its control, below, is the same person once his own state admits it.
@@ -7285,6 +7288,7 @@ def test_wc_the_fold_binds_what_the_person_bound(monkeypatch):
     # with the block emptied and `fight` stays in it (an exclusion would drop the one combat row from the binding check).
     from ..decision import options as _options
     monkeypatch.setattr(_options, "VIOLENCE_CONTEXTS", {})
+    monkeypatch.setattr(_options, "OWN_FACTION_DECLINES", frozenset())   # v12 B26.08: likewise `survey`'s own-faction decline (a walk of binding, not formation)
     # v9 IN-12 step 11 ADDED `raze` BESIDE `march`, FOR `march`'s OWN LICENSED REASON: its one
     # `eligibility:` alternative is `remit:dispatch` and `p_low` holds no office (#453 §9.2).
     # v10 CP-T03-09 ADDED `capture` BESIDE THEM, FOR THE SAME REASON: `remit:dispatch` and `p_low` holds no office.
@@ -10281,13 +10285,16 @@ def test_t4_one_candidate_per_known_hearer():
     assert sorted({c.operands["to"] for c in _t4_offered(w, p, ("p_mid",), "tell")}) == ["p_high", "p_mid"]
 
 
-def test_t4_nothing_to_say_forms_no_telling_and_survey_is_untouched():
+def test_t4_nothing_to_say_forms_no_telling_and_survey_is_untouched(monkeypatch):
     """T1's deferred decline, taken at T4: a teller holding NOTHING about the referent forms no
     `tell` (the `holds` conjunct is NAMED, so `opening_set` carries `said` and declines on `None`).
     `survey` shares the `own_ledger` form UNNAMED: it still forms on a referent its holder holds
     nothing about (clause 4 is known-false, never 'unproven'), and carries no `said`."""
     w, p = _t4_person(knows=("p_mid",), holds=())
     assert _t4_offered(w, p, ("Hh",), "tell") == []
+    assert _t4_offered(w, p, ("Hh",), "survey") == []      # v12 B26.08: his claims name no faction for Hh, so `survey` is declined person-side
+    from ..decision import options as _options
+    monkeypatch.setattr(_options, "OWN_FACTION_DECLINES", frozenset())
     surveys = _t4_offered(w, p, ("Hh",), "survey")
     assert surveys and all("said" not in c.operands for c in surveys), (
         [(c.subject, sorted(c.operands)) for c in surveys])

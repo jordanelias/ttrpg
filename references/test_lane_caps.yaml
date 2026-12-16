@@ -249,6 +249,9 @@ lanes:
       - batch: R04.c7-B26.07
         added: 3
         behaviour: 'test_vm_mat_d_paper.py (B26.07): a seeded realm writes accounts that say something, each held by its writer, whose chain ends in him, and none by a cohort; a given account teaches its new holder the claim it carries, told, with the writer on the chain, and gives him it to say, where a paper carrying nothing teaches nothing; an amount written at Partial drifts and at Success is copied as held'
+      - batch: R04.c7-B26.08
+        added: 2
+        behaviour: 'test_vm_mat_d_paper.py (B26.08): a survey at Partial mints a thin sheet (members, holdings and seats empty) and at Success the full one; in a seeded realm a survey forms only where the surveyor own claims name exactly one faction'
   engine:
     base: 1043
     warrants:

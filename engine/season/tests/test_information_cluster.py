@@ -216,8 +216,11 @@ def test_20iii_a_person_forms_a_survey_carrying_its_subject_and_the_fold_holds_t
         q = Question("q:ic", "need", (referent,))
         return [(c.subject, c.operands.get("subject"))
                 for c in opening_set(p, view, q, w.fixtures) if c.verb == "survey"]
-    assert surveys("p_high") == [("p_high", "p_high")]
+    assert surveys("p_high") == []      # B26.08: nothing his claims name gives p_high a faction, so no scene is spent on a survey the fold would refuse
     _hear(w, "p_low", "p_high")
+    assert surveys("p_high") == []      # hearing OF him is not hearing his faction
+    for who in ("off_duke_valorsmark", "p_high"):  # he has heard p_high came to hold a rostered Crown seat
+        p.ledger.append(Claim(f"c_seat_{who}", "p_low", who, "tenure.opened", 1, 0, "told_by", 100, "own"))
     assert surveys("p_high") == [("p_high", "p_high")]
 
 
