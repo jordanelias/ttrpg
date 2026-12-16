@@ -8360,6 +8360,19 @@ rows:
     cite:      "`14_VERBS_PHYSICAL_C` C2. [ASSUMPTION: not decidable from the repository -- basis: R4 7b.5; swept {0.25, 0.5, 1.0}]. CONTROL: 1.0 at every band, at which the band alone admits. FALSIFIER: `engine/season/tests/test_vm_phy_c_looking.py` -- a watcher at Success holds the deed done under the watched rung where no other channel admits him, at Partial without the hand, and without the watch nothing; at rate 1.0 every such Event admits him; the admission draw is pinned."
     source:    "workplan v16 R04.c7 (B26.15), H-1361..1380"
 
+  - id:        H-1363
+    tier:      1
+    hole:      "AN INQUIRY DOES NOT END IN THE REALM -- R04.c7's realm line (a concluded claim above 0 in 2 of 3) reads 0 after S-R04.c7.05. `person_q._concluded` now names the doer of a forging, a cover assumed or a site damaged, and at the seed-0 end state 12 holders hold a conclusion that can be concluded (before: none), but a person deliberates only on his first question (`question_aggregation_rule: first`, `loop/deliberate.py`), and in 97 deliberations by a holder with a conclusion the concludable record is a referent of some question in 33 and the FIRST question in 0. `reconstruct` is attempted 0 times at seeds 0, 1, 2; `conclusion.reached` reads 0 (it read 63 before B26.13 declined a `reconstruct` with nothing to conclude)."
+    kind:      "RULING"
+    owner:     "the design of the first question: `queries/world_q.py::questions_for` and the `occasion_answers` rows of `rosters.yaml`; B26.18's `lead` is the shape (an occasion stamped on the head question) but names a deed whose doer he does NOT know, while `reconstruct` needs one whose doer and patient he holds"
+    grade:     "measured"
+    default:   "none: S-R04.c7.05 ships the owner's reading (EQUAL: seed 0 two seasons ee1c3728931374577bf182eb4e3c1a6c before and after). Plan 1.2 pt 4 gives the line ONE repair round; the candidate is a rostered occasion answered by `reconstruct` that puts a deed whose doer and thing he holds on his first question. Not built here: it is a reason to act on the first question, a design call"
+    site:      "`loop/deliberate.py` (first question), `queries/world_q.py::questions_for`, `rosters.yaml: occasion_answers`"
+    sweep:     ["no occasion (today)", "a rostered occasion answered by reconstruct on a held concludable deed"]
+    unblocks:  "R-04.c7 (an inquiry ends) and the H-497 RULING's reds"
+    cite:      "S-R04.c7.05 receipt (2026-12-16): conclusion_cites non-empty for 12 holders at seed 0; 0 of 97 deliberations by such a holder open on the record's question; concluded claims 0 at seeds 0, 1, 2"
+    source:    "workplan v16 R04.c7 (S-R04.c7.05), H-1361..1380"
+
   - id:        H-1261
     tier:      1
     hole:      "HOW ILL A TENDERED DOCUMENT'S TERMS SIT WITH ITS RECEIVER. `Fixtures.unwelcome_step`, the obstacle one unit of the receiver's hostile valuation of a document's terms against his own pursuits is worth in the term `unwelcome` (OBS §2 member 19; S1-B §1, `give`'s draw). S1-B names the member and the fixture and no value, so it ships at its control 0."

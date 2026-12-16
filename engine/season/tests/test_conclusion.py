@@ -156,3 +156,42 @@ def test_record_re_grades_a_concluder_only_at_record_concluders_one():
     _concluded_holder(agreeing, STRONG, STRONG)
     assert record(agreeing.persons[CONCLUDER], teller, DEFAULT_FIXTURES.sweep("record_concluders", 1)) > 1.0
     assert record(agreeing.persons[CONCLUDER], teller, DEFAULT_FIXTURES.sweep("record_concluders", 0)) == 1.0
+
+
+# ======================================================================================
+# v16 S-R04.c7.05 (H-497's second arm): A FORGING IS CONCLUDABLE -- `person_q._concluded` files an unpaired deed of a non-Person class under the thing it was
+# done to, the one his own sightings show the doer acting on that the deed's own claims also name.
+# ======================================================================================
+FORGED, FORGER, FORGERY = "r_forged", "p_other", "record.forged"
+
+
+def _forging_witness(*, saw_the_paper=True):
+    """`p_low` saw `p_other` forge `r_forged` at the hearth `Hh`: the two claims a witness of a forging holds (`(forger, record.forged)`, the anchor, and
+    `(paper, record.forged)`), the sighting of the forger at the hearth he stood in, at the forging's stratum, and (unless `saw_the_paper` is off) the
+    sighting of him at work on the paper."""
+    w = P.tiny_world()
+    p = w.persons[CONCLUDER]
+    stratum = next(r.stratum for r in VERB_TABLE.values() if FORGERY in r.emits)      # the stratum of the row that emits it, read off the table
+    p.ledger.append(Claim("c_forger", p.id, FORGER, FORGERY, True, 0, "firsthand", 100, "own"))
+    p.ledger.append(Claim("c_paper", p.id, FORGED, FORGERY, True, 0, "firsthand", 100, "own"))
+    p.ledger.append(Claim("c_seen_hh", p.id, "Hh", "seen", Seen(stratum=stratum, who=FORGER), 0, "firsthand", 100, "own"))
+    if saw_the_paper:
+        p.ledger.append(Claim("c_seen_paper", p.id, FORGED, "seen", Seen(stratum=stratum, who=FORGER), 0, "firsthand", 100, "own"))
+    return w, p
+
+
+def test_a_witnessed_forging_is_concluded_of_the_forged_paper():
+    """A witness of a forging concludes the forger of the forged paper: `conclusion_cites` holds `(r_forged, record.forged, p_other)` citing the anchor claim,
+    and a `reconstruct` on a question about the paper forms through the real formation carrying that conclusion. The sighting at the hearth he stood in is no
+    second thing done to (the deed's own claims do not name `Hh`), and the paper's own claim names no doer. CONTROL: the same witness without the sighting of
+    the paper concludes nothing and is offered no `reconstruct` on it (B26.13's decline). FALSIFIER: the parent's `_concluded`, which skipped every unpaired
+    kind but a Person-subject one, reads `{}` and forms nothing on the first two asserts."""
+    w, p = _forging_witness()
+    assert person_q.conclusion_cites(p.ledger, p.id, frozenset({FORGERY})) == {(FORGED, FORGERY, FORGER): ("c_forger",)}
+    v = View(p.id, [], w.fixtures.get("view_k"), Question("q_c705", "claim_landed", (FORGED,), ""))
+    formed = [c.operands.get("concluded") for c in opening_set(p, v, v.question, w.fixtures) if c.verb == "reconstruct"]
+    assert formed == [(FORGED, FORGERY, FORGER)], formed
+    blind, bp = _forging_witness(saw_the_paper=False)
+    assert person_q.conclusion_cites(bp.ledger, bp.id, frozenset({FORGERY})) == {}
+    bv = View(bp.id, [], blind.fixtures.get("view_k"), Question("q_c705b", "claim_landed", (FORGED,), ""))
+    assert not [c for c in opening_set(bp, bv, bv.question, blind.fixtures) if c.verb == "reconstruct"]
