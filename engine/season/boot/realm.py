@@ -1469,7 +1469,7 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
     `seed_holders` (B38.04, `20_NARRATIVE_C` edit 1) seeds who holds each seat and rung as the person's own `held_by` claims (`seed_held_by`): every person whose
     home lies in a held seat's purview, or who is sworn to it, and the governing hold of each rung on his home's ancestry. `True` ships: a declared mover of the build
     and of every season (a ledger is state). `False` is the CONTROL ARM: no `held_by` claim is written, and the world is the build without the step.
-    [ASSUMPTION; medium; Jordan to correct; revert: `seed_holders=False` the default, and the realm hashes re-recorded.]
+    [ASSUMPTION; medium; Jordan to correct; revert: default `seed_holders=False`, and the realm hashes re-recorded.]
 
     `wound` (B12a.07) mints the Calamity's source: the one Site `valoria_geography_v30.yaml` T15's `wound:` row names
     (`kind`, `condition`), on `terr_T15`, its id built as the producing Sites' are (`s_` + the place's key + `_` + kind).

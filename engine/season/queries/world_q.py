@@ -8132,7 +8132,7 @@ class Strand(NamedTuple):
     moves: tuple
     referents: frozenset
     parties: frozenset     # the persons among its referents, and its doers
-    subject: frozenset = frozenset()   # B38.62: what it is ABOUT, the referents of its opening moves; a joining move never changes it
+    subject: frozenset = frozenset()   # B38.62: what it is ABOUT, the referents of its opening moves (`_Chain.take`, `mv.opens`); a non-opening move that joins never changes it
 
 
 class Era(NamedTuple):
@@ -8835,12 +8835,12 @@ def presented(w: World, flows: Flows) -> tuple:
     """`(slots, grouped)`: which OPEN strands a reading presents at each rung, and where each other open strand is
     grouped (A1, A2; `strife-00` §4 "identity and presentation"). `slots` is `{rung id: (strand id, ...)}`;
     `grouped` is `{strand id: host}`, the host the nearest ancestor rung presenting a flow, else the open era's id
-    (`None` when no era is open). A strand at the realm rung is of the era and grouped under it. At a duchy the
+    (there is always one: `open_era` answers the built era when no turn has cut it). A strand at the realm rung is of the era and grouped under it. At a duchy the
     two slots are typed: a TRIBUTARY (shares a referent with the era's realm-rung moves) and an ISOLATE (does not).
     Ranking decides presentation only; a strand's rung and moves are untouched."""
     rd = _StrifeReading(w)
     era = open_era(flows)
-    era_refs = frozenset().union(*(m.referents for m in era.moves if m.place in rd.realm)) if era else frozenset()
+    era_refs = frozenset().union(*(m.referents for m in era.moves if m.place in rd.realm))
     by_rung: dict = {}
     for s in flows.strands:
         if s.rung is not None and not concluded(w, s):
@@ -8863,7 +8863,7 @@ def presented(w: World, flows: Flows) -> tuple:
             if s.id in slots.get(rung, ()):
                 continue
             host = next((r for r in rd.ancestry(rung)[1:] if slots.get(r)), None)
-            grouped[s.id] = host if host is not None else (era.id if era else None)
+            grouped[s.id] = host if host is not None else era.id
     return slots, grouped
 
 
