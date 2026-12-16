@@ -296,11 +296,12 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
         # (`person_q.held_against`, the reader the effect reads too), no World. It NARROWS the referents the
         # question carries and widens nothing (§F1 clause 3 stands).
         # B28.05 (S1-D §2): OR A WRONG HE HOLDS AGAINST IT (`person_q.holds_dispute`, the deed half of `grievance_against`, at his question's
-        # fixtures), so the grudge `challenge` reads is one he can let go. `held_against` first: it is the cheaper read.
+        # fixtures), so the grudge `challenge` reads is one he can let go. `held_against` first: it is the cheaper read. Never HIMSELF: `opening_set` offers every person as a
+        # referent, and his own deed of his own is a wrong he holds against himself (a probe formed `forgive` on the Duke by the Duke); a stance row against himself never was.
         if verb in OWN_STANCE_DECLINES:
-            refs = tuple(r for r in refs if held_against(p, r) or holds_dispute(
+            refs = tuple(r for r in refs if r != p.id and (held_against(p, r) or holds_dispute(
                 p, r, fx.get("scar_weight_shift"), fx.get("sworn_bond"), fx.get("deed_counterparty"), fx.get("scar_hold"),
-                fx.get("scar_primary_mass"), fx.get("kin_bond")))
+                fx.get("scar_primary_mass"), fx.get("kin_bond"))))
         # v12 B21d.05 (CR-88 (1)): THE DUTY DECLINE is of this decline's shape and is read in the subject loop below, per referent and per seat, after
         # every widening (B29.01's heard warrant adds referents below) and where the seat the act goes through is known.
         # v11 CR-87 (`rosters.yaml: violence_contexts`, ED-IN-0337): A VERB A PERSON FORMS ONLY ON A SUBJECT HE

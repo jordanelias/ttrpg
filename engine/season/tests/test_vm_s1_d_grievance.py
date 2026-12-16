@@ -95,6 +95,13 @@ def test_forgive_resolves_at_three_bands_and_ending_bands_clear_the_dispute():
     assert checked >= 20
     assert len(bands) >= 3, bands
     assert BANDS[Degree.PARTIAL] in bands, (bands, "the halving assertion above never ran")
+    # NEVER HIMSELF: a wrong of his own in his own ledger is no grudge to let go (`opening_set` offers every person as a referent, himself too).
+    w, d = _scene()
+    p = w.persons[DUKE]
+    p.ledger.append(Claim("c_self", DUKE, DUKE, WRONG, True, w.tick, "firsthand", 100, "own"))
+    assert person_q.holds_dispute(p, DUKE), "fixture: a dispute held against himself"
+    q = Question("q:b28.self", "claim_landed", (DUKE,), None)
+    assert not [c for c in opening_set(p, assemble(p, q, 12), q, w.fixtures) if c.verb == "forgive" and c.subject == DUKE]
 
 
 def test_the_mark_leaves_stance_toward_unchanged(monkeypatch):
