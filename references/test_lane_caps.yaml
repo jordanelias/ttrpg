@@ -9,6 +9,7 @@ lanes:
   season_loop:
     base: 3746
     warrants:
+      - {batch: R04.c3j-1-docket, added: 2, behaviour: "a petition addressed to a person who holds a seat granting determine that sits over the accused is docketed once by MATTER with the filing as its cause, and the same world with the grant removed docks nothing"}
       - {batch: R04.c4-pr1, added: 10, behaviour: "march forms only on a Field: against a faction the marcher knows he is at war with, on a place his seat may take, never in the war-less realm, and a march with no war on a defended town is opposed; raze forms only on a town its seat occupies or took (not an inherited one) and, drawn, ends the town and its Sites and carries off the band's share of its stores, or lowers its Sites, or writes nothing; none of these is observed by another test"}
   engine:
     base: 1049

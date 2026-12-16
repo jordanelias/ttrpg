@@ -68,7 +68,7 @@ from ..data.verbs import (
     FIELD_CLASS, NEEDY_CLASS, OCCUPIED_CLASS, NEEDY_REMIT_ACTS, RESENTED_CLASS, SETTLEMENT_CLASS, UNFINISHED_CLASS, VERB_TABLE, WARRANT_SOURCED, WORN_CLASS, WOUNDED_CLASS,
     _OPENERS_FROM_EFFECTS, UNLICENSED_KINDS, COMPLAINT_CLASS, GOVERNOR_CLASS, MATTER_CLASS,
     NEW_ITEMS_KEY, ACCUSABLE_CLASS,
-    DOCKET_KIND, DOCKET_PETITION, DOCKETING_KINDS, FIRED_KIND,       # B27.31: moved to `data/verbs.py`, re-bound by name
+    ACTORLESS_DOCKETING_KINDS, DOCKET_KIND, DOCKET_PETITION, DOCKETING_KINDS, FIRED_KIND,       # B27.31: moved to `data/verbs.py`, re-bound by name
 )
 from ..data.verbs import DELIVERY_SOURCED          # B28.02: the rows a document is tendered by (`served`'s kinds)
 from ..data.verbs import ASKED_KIND, ASKED_SOURCE, ASKER_CLASS, TOPIC_OPERAND   # v12 B25.14: the asked question (`asked_questions`)
@@ -108,7 +108,7 @@ from ..data.verbs import DEED_KINDS, VERB_CAPABILITY
 from .person_q import PAIRED_KINDS, opinion
 from ..state.attribution import (  # noqa: F401 -- re-exported
     a_stage_unmatured, anchor_of, causing_act, event_by_id, matured_terms)
-from ..state.carriers import Person, Proposition, Question, Said, Site, Tenure
+from ..state.carriers import Person, Proposition, Question, Said, Site, Tenure, in_custody
 # ⚠ `parent_of` AND `descendants` ARE RE-EXPORTED, NOT DEFINED HERE. The write gate's F3 clause needs
 # both -- ruling (3)'s parent rung and ruling (4)'s purview subtree -- and the gate is in `state/`,
 # which may not import this module. These names are the same function objects as `state/containment`'s.
@@ -784,6 +784,8 @@ def _docketing_ref(w: World, e) -> Optional[str]:
     Read by `docketed_by` and `lapsing_items`, which match an item to its Event by it."""
     if e is None or e.kind not in DOCKETING_KINDS:
         return None
+    if e.kind in ACTORLESS_DOCKETING_KINDS:      # S-R04.c3.01: MATTER's own docketing has no act behind it; its anchor is the petition it put before the room
+        return anchor_of(w, e)
     act = causing_act(w, e)
     return act.payload.get("subject") if act is not None and isinstance(act.payload, dict) else None
 
@@ -6897,7 +6899,10 @@ def attention_key(w: World, p: Person, ambs: Optional[list] = None,
     state against the stores his edges name (AX-2). An org that expects nothing (no template, no goal)
     reads `0.0`.
 
-    INSIDE TIER 1 AN UNMET NEED IS ATTENDED FIRST, THE LARGER FIRST (B10.70): the key's second slot is
+    S-R04.c3.01: IN TIER 1 A DOCKETED MATTER BEFORE HIS BENCH COMES BEFORE AN UNMET NEED -- the question about a docketing claim whose docketed matter a seat of his granting `determine` sits over
+    (`judges_over`: `sits_over` the matter's home, so it reads where that man stands as the summons tier reads a room's docket). He holds no seat in custody (`in_custody`).
+
+    INSIDE TIER 1 (BEHIND THAT) AN UNMET NEED IS ATTENDED FIRST, THE LARGER FIRST (B10.70): the key's second slot is
     `-need`, where `need` is the held claim's value when its predicate's stem is
     `data/requires.py::SHORTFALL_PREDICATE` (MATTER writes it; `decision/options.py::_from_shortfall_claim`
     reads it) and `0.0` otherwise, so a steward who holds a shortfall claim about his own granary answers
@@ -6964,6 +6969,15 @@ def attention_key(w: World, p: Person, ambs: Optional[list] = None,
         return _seen_index(p.ledger)
 
     @functools.cache
+    def benches() -> tuple:
+        """The offices `p` holds live that grant `determine` (his bench seats), for the docket tier below."""
+        return () if in_custody(p.tenures) else tuple(w.offices[t.object] for t in p.tenures if t.kind == "hold" and t.live and t.object in w.offices and BENCH_BASIS in t.granted_acts)
+
+    def judges_over(matter: str) -> bool:
+        place = place_of(w, matter)
+        return any(sits_over(w, seat, place) for seat in benches())
+
+    @functools.cache
     def summoned() -> dict:
         """`{claim id: matters}`: for each fired sitting whose bench `p` sits on (`sittings_before`), the claim by which he heard it fire and
         the matters before it (B25.26, tier 0's summons)."""
@@ -7016,6 +7030,12 @@ def attention_key(w: World, p: Person, ambs: Optional[list] = None,
                 return (4, 0.0) + tie
             return (0, -max(salience(pid) for pid, refs in refs_of.items()
                             if any(r in refs for r in about))) + tie
+        # S-R04.c3.01 [ASSUMPTION; medium; Jordan to correct; revert: drop this branch and `benches`/`judges_over` above]: A DOCKETED MATTER HEADS TIER 1 FOR THE JUDGE WHOSE BENCH SITS OVER IT -- the
+        # question about a docketing claim (`DOCKETING_KINDS`) whose docketed matter (`docketed_by`, never the claim's own subjects) is a person other than himself that a seat of his granting
+        # `determine` sits over (`sits_over`); AFTER the aims test, so an ambition's tier 0 stands. `question_aggregation_rule` is `first`, so a docket question below tier 1 reaches nobody
+        # and `determine` forms on no matter. It ranks before an unmet need in tier 1: a matter before his bench is answered ahead of his stewardship.
+        if held is not None and not own and held.predicate in DOCKETING_KINDS and any(m in about and m in w.persons and m != p.id and judges_over(m) for m in docketed_by(w, held)):
+            return (1, -math.inf) + tie
         if any(r in mine for r in about):
             return (1, -unmet_need(held)) + tie
         if own or held is None:

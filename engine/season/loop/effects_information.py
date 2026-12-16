@@ -225,7 +225,7 @@ def _determinable(row_id: str) -> bool:
 
 def _docket_item(matter, arrangement, petition, date=None, arranger=None, rig=0.0, case=None) -> dict:
     """ONE DOCKET ITEM AS AN ACT WRITES IT -- `World.docket`'s shape, the one owner for the two
-    acts that put a matter before a room (`open_case` by remit, `carry` by right). `date` is the
+    acts that put a matter before a room (`open_case` by remit, `carry` by right) and for MATTER's `dock_petitions` (S-R04.c3.01). `date` is the
     sitting's Date when the matter fills a slot CALENDAR formed (`_eff_open_case`, v9 SC-01
     fired-slot step), else `None`: no sitting was convened for it. `arranger` and `rig` (B24p.24,
     V2 p2 §H) are who arranged its sitting and how hard, a `rig_levels` member: the builder reads

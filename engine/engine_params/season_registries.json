@@ -2711,8 +2711,16 @@
               "binding_decision": "realm"
             },
             "from_unrest": "settlement",
-            "duel.yielded": "settlement"
+            "duel.yielded": "settlement",
+            "matter.docketed": "realm"
           }
+        },
+        "matter_docketing_kinds": {
+          "source": "S-R04.c3.01 (workplan v16 \u00a77.3 `R04.c3j/1`; coordinator ruling (ii-a), 2026-12-16)",
+          "note": "THE EVENT KINDS MATTER ITSELF WRITES WHEN A HELD COMPLAINT IS PUT BEFORE A BENCH, beside the kinds an act's row emits (`data/verbs.py::DOCKETING_KINDS` adds them): `matter.docketed`, one gate write of `(DocketItem, matter)` by MATTER (`loop/matter.py::dock_petitions`), `causes[]` the Event that made the petition Record (AX-5: a MATTER Event is never causeless), its anchor the petition (`world_q._docketing_ref` reads it there where no act stands behind the Event). A matter docketed so names its petition under `DOCKET_PETITION`, as `carry`'s does. Each member must be an Event kind (`data/verbs.py` refuses one that is not; that the write matrix's `(DocketItem, matter)` `emits:` names it is the gate's own check at the write). [ASSUMPTION; medium; Jordan to correct; revert: drop the member, the pass and the reach row.]",
+          "values": [
+            "matter.docketed"
+          ]
         },
         "seat_news_kinds": {
           "source": "v11 CR-29, A-32 (one reach row for seat changes)",
@@ -13318,8 +13326,8 @@
           ],
           "class": "CALENDAR/MATTER/ACTS",
           "social": "false",
-          "by": "DR-3 \u00b7 \u00a724 *\"dockets form\"*, no actor. \u26a0 V11 CR-55: MAT is the lapse -- MATTER takes an item off the docket (slot and all) once it has been held beyond `Fixtures docket_lapse` seasons, one gate write per item (`loop/matter.py`), `matter.lapsed` its Event; a dead party, a venue that seats no bench and a matter that is no person otherwise hold their item for ever. \u26a0 PLAN POSITION `19`: the RES cell has its first two producers -- `open_case` puts a matter ON the docket and `determine` takes it OFF (the item's `matter` written back to `None`), both through their own effects (`loop/effects_information.py`). CALENDAR still forms the actorless empty slot (`{date, matter: None}`); since v9 SC-01's fired-slot step `open_case` FILLS such a slot where one holds the matter (`world_q.slot_for`, the slot keeps its `date`) and appends a dateless item only where none is open. \u26a0 V11 CR-56: CAL ALSO RE-SLOTS -- after forming slots, CALENDAR moves each undated person-matter into the open slot `world_q.slot_for` finds for it (`loop/calendar.py`, `docket.formed` at the venue), since no act back-fills a matter already waiting. The waiting item TAKES the slot's place dated with its `date` (`_reslot`), moving whole as CR-55's lapse removes one whole. THE SLOT THEREFORE GAINS the `arrangement` and `petition` keys the waiting item carries (RES wrote them on it), through this `matter` cell and not through those RES cells: B10-13's Lens B grades that CONVENTION (a `(DocketItem, date)` CAL row would be the conformant shape, unmeasured against the hash).",
-          "emits": "`docket.formed` \u00b7 `matter.lapsed`"
+          "by": "DR-3 \u00b7 \u00a724 *\"dockets form\"*, no actor. \u26a0 V11 CR-55: MAT is the lapse -- MATTER takes an item off the docket (slot and all) once it has been held beyond `Fixtures docket_lapse` seasons, one gate write per item (`loop/matter.py`), `matter.lapsed` its Event; S-R04.c3.01: MAT also puts a held petition's matter ON it (`loop/matter.py::dock_petitions`), `matter.docketed` its Event; a dead party, a venue that seats no bench and a matter that is no person otherwise hold their item for ever. \u26a0 PLAN POSITION `19`: the RES cell has its first two producers -- `open_case` puts a matter ON the docket and `determine` takes it OFF (the item's `matter` written back to `None`), both through their own effects (`loop/effects_information.py`). CALENDAR still forms the actorless empty slot (`{date, matter: None}`); since v9 SC-01's fired-slot step `open_case` FILLS such a slot where one holds the matter (`world_q.slot_for`, the slot keeps its `date`) and appends a dateless item only where none is open. \u26a0 V11 CR-56: CAL ALSO RE-SLOTS -- after forming slots, CALENDAR moves each undated person-matter into the open slot `world_q.slot_for` finds for it (`loop/calendar.py`, `docket.formed` at the venue), since no act back-fills a matter already waiting. The waiting item TAKES the slot's place dated with its `date` (`_reslot`), moving whole as CR-55's lapse removes one whole. THE SLOT THEREFORE GAINS the `arrangement` and `petition` keys the waiting item carries (RES wrote them on it), through this `matter` cell and not through those RES cells: B10-13's Lens B grades that CONVENTION (a `(DocketItem, date)` CAL row would be the conformant shape, unmeasured against the hash).",
+          "emits": "`docket.formed` \u00b7 `matter.lapsed` \u00b7 `matter.docketed`"
         },
         {
           "kind": "DocketItem",
