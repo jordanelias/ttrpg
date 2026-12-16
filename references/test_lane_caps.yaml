@@ -243,6 +243,9 @@ lanes:
       - batch: R04.c7-B26.05
         added: 1
         behaviour: 'test_doubted_paper.py (B26.05): a held faction sheet whose head is empty answers no `to` operand, so no bag forms on the Record id, and the same sheet naming a head answers it'
+      - batch: R04.c7-B26.06
+        added: 2
+        behaviour: 'test_withheld_inquiry_rows.py (B26.06): a seeded realm forms no reconstruct or thread_read act while they are withheld and forms reconstruct acts once the hold is lifted; both rows stay in the verb table and the resolvable set'
   engine:
     base: 1043
     warrants:
