@@ -594,8 +594,8 @@ def resolve(w: Any, claimants: list, causes: list, prize: Any, *,
         return dict(status="PARTY-GAP", why="a field battle needs a place to scope the "
                     "defending side to (rung); none given", module=_PROVIDER)
     # NO OPPOSING FACTION IS `Unopposed`, NOT A PARTY GAP (v9 IN-13). `loop/sides.py::sides_of` names
-    # `subject = None` for ONE case only -- the target's
-    # holder is the marcher's own faction, or nobody holds it -- and H-149's refusal rides an empty
+    # `loop/sides.py::sides_of` names `subject = None` for ONE case only -- no faction defends the target (`world_q.field_defender`: the holder is the marcher's own faction or nobody and no enemy is
+    # mustered there) -- and H-149's refusal rides an empty
     # `claimants` instead (above). With claimants and a rung given, an absent opposing faction has
     # nobody to muster, which is this function's empty-defence shape, read as such.
     other = world_q.mustered(w, rung, subject) if subject is not None else []
