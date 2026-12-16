@@ -5029,7 +5029,7 @@
         },
         "stance_polarities": {
           "source": "v9 IN-18 `G2` (telling workplan \u00a75, `ED-IN-0282`): *\"polarity in \u00a7F2 term 2\"* -- the score's regard term read by the ROLE the regarded party plays in the act, with `declared` against `legacy` as the falsifier's two arms.",
-          "note": "THE ARMS OF `Fixtures.stance_polarity` (`H-194`), read by `decision/choose.py::stance_term` (its `_stance_arm`), score term 2. `legacy` is the pre-G2 term, `+ stance_toward(p, c.subject)` for every row -- the CONTROL (shipped until CR-16): an act against a disliked opponent then scores LOWER, the sign \u00a7F2's term never distinguished. `declared` reads `regard(p, c.subject)` (G1's, so its judged and told halves enter at their own gains) and NEGATES it where the subject is the act's OPPONENT (`decision/options.py::subject_is_opponent`: the row contests and its second side is its subject, `VerbRow.opponent_operand()`), so fighting the disliked scores higher. A Rung subject reads 0 at G1's control; at live gains it reads the deed claims held about it (`transfer.made` on a changed rung, under `claim_subject_rule: both`). Its regarded party under the ROLE reading would be its HOLDER: an Office subject reads the first holder his own ledger names other than himself, and a Record row declaring `counterparty: to` reads its `to` operand (`choose.stance_referent`, v14 B49.03 and .06); a Rung subject's holder is unread, no ledger holding a `held_by` claim (M0g, `H-195`). `regard` is the midpoint: G1's regard with `+` on every row, so the sweep separates what regard adds from what the sign adds. `beneficiary` (B10.69, `17_CENSUS_C1A_02` W4) is `declared` with the regard read toward the person the act is done FOR (`choose.beneficiary_of`) in place of its subject; a row with no such person reads the subject. Not shipped: `declared` is.",
+          "note": "THE ARMS OF `Fixtures.stance_polarity` (`H-194`), read by `decision/choose.py::stance_term` (its `_stance_arm`), score term 2. `legacy` is the pre-G2 term, `+ stance_toward(p, c.subject)` for every row -- the CONTROL (shipped until CR-16): an act against a disliked opponent then scores LOWER, the sign \u00a7F2's term never distinguished. `declared` reads `regard(p, c.subject)` (G1's, so its judged and told halves enter at their own gains) and NEGATES it where the subject is the act's OPPONENT (`decision/options.py::subject_is_opponent`: the row contests and its second side is its subject, `VerbRow.opponent_operand()`), so fighting the disliked scores higher. A Rung subject reads 0 at G1's control; at live gains it reads the deed claims held about it (`transfer.made` on a changed rung, under `claim_subject_rule: both`). Its regarded party under the ROLE reading would be its HOLDER: an Office subject reads the first holder his own ledger names other than himself, and a Record row declaring `counterparty: to` reads its `to` operand (`choose.stance_referent`, v14 B49.03 and .06); a Rung subject's holder is unread, no ledger holding a `held_by` claim (M0g, `H-195`). `regard` is the midpoint: G1's regard with `+` on every row, so the sweep separates what regard adds from what the sign adds. `beneficiary` (B10.69, `17_CENSUS_C1A_02` W4) is `declared` with the regard read toward the person the act is done FOR (`choose.beneficiary_of`) in place of its subject; a row with no such person reads the subject. Not shipped: `declared` is (B98.16 read it and withheld the flip).",
           "values": [
             "legacy",
             "regard",
@@ -5226,6 +5226,14 @@
         "told_pairing_arms": {
           "source": "v12 B11.22 (`08_FI_06` edit 6): *\"`told_pairing`, `off` (control, today) / `on`; ships `on` when the gate reads\"*.",
           "note": "THE ARMS OF `Fixtures.told_pairing` (`H-495`), read by `queries/person_q.py::told_pairing_on` (`said_of`'s pool and pairing). `off` is the CONTROL (the revert): a paired deed heard second-hand names nobody. `on` is SHIPPED and carries the hand: the deed's pairing rides the telling and is deposited as a told `seen` claim.",
+          "values": [
+            "off",
+            "on"
+          ]
+        },
+        "deposit_holders": {
+          "source": "v16 B38.05 (`20_NARRATIVE_C` edit 2): *\"Behind `Fixtures deposit_holder` (`off` control / `on`)\"*. [ASSUMPTION: the source states the two values and no roster; \"a declared mover with its control\" is read as shipped `on` -- basis: \"What it changes\" 2 counts this commit a mover \"in any season where such a hold changes\", which it cannot be at `off`]",
+          "note": "THE ARMS OF `Fixtures.deposit_holder` (`H-1582`), read by `epistemic.py::deposit_holder_on` (`loop/witness.py::witness`, once per barrier) and refused outside this set. `off` is the CONTROL: a change of holder deposits the hold's two ends only, as before the item. `on` is SHIPPED: each recipient of the deposit of an Event whose changes open or close a `hold` on an Office or a Rung also holds `(the object, \"held_by\", the live holder after the Event or None)`, at the Event's own source and confidence.",
           "values": [
             "off",
             "on"
@@ -6160,6 +6168,40 @@
           "values": [
             "Altonia",
             "Schoenland"
+          ]
+        },
+        "era_rule_standings": {
+          "source": "v16 B38.57 (`30_WR_A_the_era_is_a_named_period`, \"The resolution, decided\" 1): who rules, as the era reads it. Read by `data/rosters.py::ERA_RULE_STANDINGS`.",
+          "cite": "ED-WR-0066",
+          "note": "THE FOUR STANDINGS OF THE REALM'S HEAD SEAT, one per era (`queries/world_q.py::Era.rule`, `(standing, holder)`): `held` (someone holds it and is free), `vacant` (nobody holds it), `captive` (its holder stands in a live `detain`), `minority` (its holder is under `majority_age`; read once B39's `23_STORY_B` lands, no emitter before it). `world_q._turns` reads the first three off the log by replay; a change of standing or of holder is a rule turn. [ASSUMPTION; medium; Jordan to correct; revert: rule turns on tenure Events only (drop `captive`).]",
+          "values": [
+            "held",
+            "vacant",
+            "minority",
+            "captive"
+          ]
+        },
+        "era_conditions": {
+          "source": "v16 B38.57 (`30_WR_A_the_era_is_a_named_period`, \"The resolution, decided\" 2): what is the matter with the realm, as the era reads it. Read by `data/rosters.py::ERA_CONDITIONS`.",
+          "cite": "ED-WR-0066",
+          "note": "THE SEVEN CONDITIONS an era may stand under (`queries/world_q.py::Era.conditions`). `troubled` is read off the strands (a realm-rung strand with an opening other than a content opener, until it concludes); four of the other six (`contested`, `civil_war`, `foreign_war`, `occupation`) are read by their own row of `world_q.ERA_CONDITION_READERS`; `schism` (no `influence_rung` until R01.era/2) and `dearth` (no emitter until R04.c6's B98.29) have none, and a condition with no reader or whose Event kind no row emits reads `n/a` in the instrument, never absent. A condition opening while none stood ends the era, a further opening while one stands is of the era, and the last one closing ends it (R11).",
+          "values": [
+            "troubled",
+            "contested",
+            "civil_war",
+            "foreign_war",
+            "occupation",
+            "schism",
+            "dearth"
+          ]
+        },
+        "strand_link_rules": {
+          "source": "v16 B38.62 (`30_WR_C_strands_open_grow_join_conclude`, \"Instructions to code\" commit 1a step 2): which rule links a move to a strand. Read by `data/rosters.py::STRAND_LINK_RULES`; refused outside it where read (`queries/world_q.py::link_rule`).",
+          "cite": "ED-WR-0067",
+          "note": "THE ARMS OF `Fixtures.strand_links`. `all` is the CONTROL and what shipped: a move joins a strand it shares ANY referent with, ever, or one rung step from one. `subject_recent` bounds it (A-45): the strand's SUBJECT (the referents of its opening moves) and the referents of its last `STRAND_RECENT` moves, so a referent named once, long ago, no longer merges two strands. Both readings (`flows_in`, `flows_known`) read it through `_links`, the one owner. [ASSUMPTION; medium; Jordan to correct; revert: `strand_links: all`.]",
+          "values": [
+            "all",
+            "subject_recent"
           ]
         },
         "endings": {
@@ -10807,6 +10849,8 @@
         },
         {
           "verb": "open_case",
+          "regard_sign": -1,
+          "regard_sign_note": "B45.05 ([ASSUMPTION; medium; Jordan to correct; revert: delete the cell]): a case is opened on the man a grudge is held against (its subject, whose standing the matter tests), so a grudge toward him raises the act; the loader's default read +1 because no prize is contested on `subject`.",
           "public": false,
           "stratum": "social",
           "eligibility": [
@@ -11667,6 +11711,8 @@
         },
         {
           "verb": "raze",
+          "regard_sign": -1,
+          "regard_sign_note": "B45.05 ([ASSUMPTION; medium; Jordan to correct; revert: delete the cell]): a holding is razed against its owner (its subject is an existing Rung), so a grudge toward the subject's id raises the act where that id carries regard; the default read +1.",
           "public": false,
           "difficulty": "routine",
           "difficulty_note": "B22.31 (`14_VERBS_PHYSICAL_B` B2 [ASSUMPTION; medium; Jordan to correct; revert: `plain`]): `routine` plus the town's fabric as the OBS member `ruin` (member 27, reused); `obstacle_default` is not used.",
@@ -11755,6 +11801,8 @@
         },
         {
           "verb": "seize",
+          "regard_sign": -1,
+          "regard_sign_note": "B45.05 ([ASSUMPTION; medium; Jordan to correct; revert: delete the cell]): a holding is taken from whoever holds it (its subject is a Record or a settlement), so a grudge toward the subject's id raises the act where that id carries regard; the default read +1.",
           "public": false,
           "stratum": "uncontested_material",
           "eligibility": [
@@ -12454,6 +12502,8 @@
         },
         {
           "verb": "surveil",
+          "regard_sign": -1,
+          "regard_sign_note": "B45.05 ([ASSUMPTION; medium; Jordan to correct; revert: delete the cell]): a watch is set on a rung the actor distrusts (its subject is a Rung id, the act writes nothing), so a grudge toward whoever the realm names there raises the act where the actor's regard of the subject id is non-zero; the default read +1. The stance term reads regard of the subject id, which is a person only where the question names one.",
           "public": false,
           "difficulty": "routine",
           "stratum": "contested_physical",

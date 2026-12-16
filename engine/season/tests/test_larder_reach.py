@@ -214,7 +214,7 @@ from ..boot.realm import build_realm
 from ..harness import populated as _populated
 
 
-def _issuing_asks(monkeypatch, swept):
+def _issuing_asks(monkeypatch, swept, seed_holders=True):
     """`populated.run`, two seasons at seed 0, with `larders_in_purview` wrapped to record every call whose asker holds a LIVE `hold` on a seat granting `issue`: ([(asker, return)], the world)."""
     calls = []
     real = world_q.larders_in_purview
@@ -226,7 +226,7 @@ def _issuing_asks(monkeypatch, swept):
         return out
 
     monkeypatch.setattr(world_q, "larders_in_purview", recording)
-    w = build_realm(0)
+    w = build_realm(0, seed_holders=seed_holders)
     for dial, arm in swept:
         w.fixtures = w.fixtures.sweep(dial, arm)
     _populated.run(2, 0, w=w)
@@ -239,7 +239,7 @@ def _settlements(calls, w):
 
 def test_an_issuing_seat_is_offered_a_larder_in_the_built_realm(monkeypatch):
     """THE ITEM'S OBSERVABLE (A-116): at the shipped arms (`season`, `believed`) the built realm's `larders_in_purview` offers an `issue` seat's holder a SETTLEMENT's larder. Its falsifier is the
-    twin below: at the control arms no recorded call returned one, until the `works` row made the king a founder: the twin now asserts the control offers a proper subset of the shipped arms' settlements."""
+    twin below: at the control arms no recorded call returns one."""
     assert DEFAULT_FIXTURES.get("stock_report") == "season" and DEFAULT_FIXTURES.get("larder_stock_read") == "believed"
     calls, w = _issuing_asks(monkeypatch, [])
     assert len(calls) >= 1, "no issuing seat's holder was asked: the recorder observed nothing"
@@ -248,12 +248,13 @@ def test_an_issuing_seat_is_offered_a_larder_in_the_built_realm(monkeypatch):
 
 def test_at_the_control_arms_the_query_offers_fewer_settlements_than_the_shipped_arms(monkeypatch):
     """THE CONTROL (`stock_report: crossing`, `larder_stock_read: world`, the tree before this item). AM-E-21's 766-of-766 `()` did not survive CR-23: at the control one holder (the king's
-    seat, `terr_T1`, a territory) is offered a larder in 9 of 170 recorded calls. The claim now read: the settlements the control offers are a PROPER SUBSET of the shipped arms' (two runs, each its own trajectory; R08.in/1: the king founds the works he holds at `set_s_002`, so his own ledger names it and the `world` read offers it at the control too). It was `none at all` until the `works` row made a holder a founder."""
+    seat, `terr_T1`, a territory) is offered a larder in 9 of 170 recorded calls. It was "never offers an `issue` seat's holder a settlement's larder" until R08.in/1's `works` row made the king
+    a founder: he founds the works he holds at `set_s_002`, so his own ledger names that settlement and the `world` read offers its stock at the control too. The claim now read: the settlements
+    the control offers are a PROPER SUBSET of the shipped arms' (two runs, each its own trajectory)."""
+    # `seed_holders=False`: the tree before B38.04 -- a person told who holds a settlement has been told of it (`ledger_names`), which is a larder he may be offered
     with monkeypatch.context() as mp:
-        calls, w = _issuing_asks(mp, [("stock_report", "crossing"), ("larder_stock_read", "world")])
+        calls, w = _issuing_asks(mp, [("stock_report", "crossing"), ("larder_stock_read", "world")], seed_holders=False)
     assert len(calls) >= 1, "no issuing seat's holder was asked: the control observed nothing"
-    # R08.in/1 (H-1481): the king now FOUNDS the works he holds at `set_s_002` (the `works` occasion row), so his own ledger names that settlement and the `world` read offers its stock at
-    # the control too. The control's claim is that it offers less than the shipped arms, not that it offers a settlement to no one: the settlements it offers are a proper subset of the shipped's.
     with monkeypatch.context() as mp:
         shipped_calls, shipped_w = _issuing_asks(mp, [])
     assert _settlements(calls, w) < _settlements(shipped_calls, shipped_w), (_settlements(calls, w), _settlements(shipped_calls, shipped_w))
