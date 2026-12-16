@@ -5120,6 +5120,16 @@ def recalls(w: World, p: Person) -> tuple:
     return tuple(out)
 
 
+def faction_seats(w: World, p: Person, seats: tuple) -> tuple:
+    """THE SEATS OF `seats_named` THAT BELONG TO A FACTION `p` IS A MEMBER OF (R08.in, S-R08.02; `own_factions`, `state/gate.py::seat_faction`), in `seats`' order: a man's own
+    cause is the reason to swear to a seat (the occasion `faction_seat`, which `rosters.yaml: occasion_answers` gives `oblige` with `narrows: true`). Without it `oblige` formed
+    on every seat his ledger names (about 28 at build, A-32's seat news told to everyone; H-493: about half of all attempted acts). `()` for a man in no faction.
+    CONSEQUENCE, SAID PLAINLY: nobody can now choose `oblige` on a seat of a faction he is not in, and a man in no faction cannot choose it at all; a sworn man who is no member of the seat's faction (`may_muster`'s case, `sigma._rival_tie_of`'s price) is reachable only through `retain`. [ASSUMPTION; Jordan to correct.]
+    [ASSUMPTION; medium; Jordan to correct -- the content is the faction's seats; revert: delete the `faction_seat` row, and `oblige` forms on every seat told of again.]"""
+    mine = own_factions(w, p)
+    return tuple(s for s in seats if seat_faction(w, s) in mine)
+
+
 def seats_named(w: World, p: Person, named: Optional[frozenset] = None) -> tuple:
     """THE SEATS `p` HAS BEEN TOLD OF (IN-10 (a), #453 K-25 / `:524`), sorted by id: the Offices
     among `person_q.ledger_names(p.ledger)` -- a claim about the seat (chiefly the `tenure.opened`
@@ -6794,7 +6804,7 @@ def petitions_held(w: World, p: Person) -> tuple:
     out = set()
     for c in p.ledger:
         terms = _petition_terms(content_said(c)) if content_kind(c) == PETITION_RECORD_KIND else None
-        if terms is not None and c.subject in w.records and addressed_to(content_said(c), p.id) and not _answered(w, p.ledger, p.id, terms, [c]):
+        if terms is not None and w.class_of(terms) is not None and c.subject in w.records and addressed_to(content_said(c), p.id) and not _answered(w, p.ledger, p.id, terms, [c]):   # R08.in/1: a matter the world no longer holds (a man who died since) is no referent
             out.add(terms)
     return tuple(sorted(out))
 
@@ -6809,11 +6819,11 @@ if not any(PETITION_IGNORED_KIND in r.emits for r in VERB_TABLE.values()):
 
 def petition_ignored_by(w: World, rid: str) -> Optional[str]:
     """THE ADDRESSEE WHO HOLDS THE PETITION `rid` AND HAS ANSWERED NOTHING (v12 B25.05, v14 D-21 (e)), or `None`: the first addressee in the Record's own list whose
-    ledger holds its content claim (`petitions_held`' reading) and no answer of his since (`_answered`). Read by WITNESS when the petition's first stage matures, so
+    ledger holds its content claim (`petitions_held`' reading, guard included: a petition whose matter is a man the world no longer holds is moot in both) and no answer of his since (`_answered`). Read by WITNESS when the petition's first stage matures, so
     `petition.ignored` is computed when read and stored nowhere but in the ledger of the man it reaches. Resolver-side and read-only."""
     rec = w.records.get(rid)
     terms = _petition_terms(rec.subject_matter) if rec is not None and rec.kind == PETITION_RECORD_KIND else None
-    if terms is None:
+    if terms is None or w.class_of(terms) is None:      # a petition whose matter the world no longer holds is moot, as `petitions_held` reads it
         return None
     for a in addressees_of(rec.subject_matter):
         q = w.persons.get(a)
@@ -6885,7 +6895,7 @@ OCCASION_TERMS = (
     "fabric", "resented", "needy", "upkeep", "market", "settlement",
     "complaint", "governor", "petition_held", "field", "occupied",
     "estate",                                      # B37p.03: a dead kinsman's estate object he is heir to (`estates_named`)
-    "errand",                                      # v16 S-R04.c2.01: `errands`, `dispatch`'s occasion
+    "errand", "faction_seat",                      # R08.in (S-R08.02): the seats of a faction he belongs to (`faction_seats`); v16 S-R04.c2.01: v16 S-R04.c2.01: `errands`, `dispatch`'s occasion
     "home_away", "whereabouts")                    # B22.06: where a man stands when away from home, and where his ledger puts a person he was told of
     # B22.29: the places he may march on (`fields_in_reach`); B12c: the classed terms the material verbs added (each name its producer's noun); B25.05: the petition's matter, its addressees, and a petition held by its addressee
 # v14 B48.02: the roster `rosters.yaml: rosters.occasion_answers` names occasions by these terms, so a key that names none is refused at import.
@@ -7556,7 +7566,8 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
     occasion = declare_occasion(w, p)      # v12 B21d.06: the band-occasioned `declare`'s referent, `()` with both switches off
     # v14 B48.01: THE SPLICE AS NAMED TERMS, in the order it stood (`OCCASION_TERMS`): `added` is their ids concatenated, so it, and `classes`, are unchanged;
     # the pairs `(name, ids)` are what `_stamped` keeps as `Question.occasions`. Each term is read once, left to right, as the concatenation read it.
-    terms = (("vacancy", vacancies(w, p)), ("recall", recalls(w, p)), ("seat", seats_named(w, p, told)), ("writ", writs_addressed(w, p)),
+    seats = seats_named(w, p, told)      # read once: the `seat` term and `faction_seat`'s source
+    terms = (("vacancy", vacancies(w, p)), ("recall", recalls(w, p)), ("seat", seats), ("writ", writs_addressed(w, p)),
              ("challenge", challenges_heard(w, p, told)), ("warrant", warrants_heard(w, p)),
              ("record", records_held_for_holding_rows(w, p)),
              ("place", places_named(w, p, told)),
@@ -7600,7 +7611,10 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
              ("estate", estates_named(w, p)),
              # v16 S-R04.c2.01 ([ASSUMPTION; Jordan to correct; revert: drop the term and its `occasion_answers` row]), APPENDED LAST: THE MEN A SEAT OF HIS
              # GRANTING `dispatch` MAY ORDER, WHERE HIS OWN LEDGER HOLDS A PLACE IN ITS PURVIEW IN NEED (`errands`), as `Person` -- the occasion `errand`, which `dispatch` answers.
-             ("errand", errands(w, p)))
+             ("errand", errands(w, p)),
+             # R08.in (S-R08.02 [ASSUMPTION; medium; Jordan to correct; revert: drop this term and the `faction_seat` row]), APPENDED LAST: THE SEATS HE WAS TOLD OF THAT ARE HIS OWN FACTION'S
+             # (`faction_seats`), as the class `World.class_of` gives each -- `oblige` forms only on these (`narrows: true`); the id also rides the `seat` term, so `confer` and the rest are unchanged.
+             ("faction_seat", faction_seats(w, p, seats)))
     added = tuple(i for _, ids in terms for i in ids)
     # v10 IN-12 step 5 ([ASSUMPTION; medium; Jordan to correct]): AND, LAST, THE PRISONERS HIS SEATS HOLD
     # (`detainees_held`), as `Detainee` -- the restrained-persons class, named here because it is no
