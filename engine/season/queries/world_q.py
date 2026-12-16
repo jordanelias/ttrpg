@@ -2392,13 +2392,28 @@ def guards_at(w: World, rung_id: str) -> list[str]:
     [ASSUMPTION; medium; Jordan to correct; revert: one `w.tenures`-order pass over every edge to any present
     seat]; the two readings agree wherever one present seat is sworn to. The first member is the guard who acts
     (edit 4). `[]` where nobody stands. It writes no trace row; `guard_weight` writes its own."""
+    return list(_guard_posts(w, rung_id))
+
+
+def guard_post(w: World, rung_id: str, pid: str) -> Optional[str]:
+    """B37.14 (`HAP_C` edit 4): THE SEAT A GUARD STANDS FOR AT A PLACE -- the present seat at which `guards_at` first lists him
+    (the walk's own order), or `None` for a man who guards nothing there. The formed `capture`'s `via`: the seat he is sworn to."""
+    return _guard_posts(w, rung_id).get(pid)
+
+
+def _guard_posts(w: World, rung_id: str) -> dict:
+    """`{guard: the seat he was first listed at}`, in `guards_at`'s order (the one walk both readers share)."""
     here = set(presence(w, rung_id))
     if not here:                       # nobody stands there: no seat to read, no oath to walk
-        return []
+        return {}
     seats = dict.fromkeys(t.object for t in w.tenures
                           if t.kind == "hold" and t.live and t.subject in here and t.object in w.offices)
-    return list(dict.fromkeys(t.subject for s in seats for t in sworn_to(w, s)
-                              if not t.imposed and t.subject in here))
+    out: dict = {}
+    for s in seats:
+        for t in sworn_to(w, s):
+            if not t.imposed and t.subject in here:
+                out.setdefault(t.subject, s)
+    return out
 
 
 def issuing_seat(w: World, rid: str, verb: Optional[frozenset] = None) -> Optional[str]:

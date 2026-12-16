@@ -675,7 +675,7 @@ def _refusal_degree(row: "VerbRow", degree):
 
 
 def _fold(self, w: "World", token: Token, a: Act,
-          resolution: "Resolution | None" = None) -> list[Event]:
+          resolution: "Resolution | None" = None, *, formed: bool = False) -> list[Event]:
     """ONE act through the table: the SAME code for every act and every caller.
 
     ⚠ `resolution` IS WHAT THE SEAM RETURNED. It is
@@ -683,7 +683,12 @@ def _fold(self, w: "World", token: Token, a: Act,
     path nothing below changes: `writes_at(None)` and `emits_at(None)` on a verb with no
     degree map return the same flat tuples the fold has always applied. A CONTESTED act
     arrives here only from `resolve()`'s seam branch, carrying the band the subsystem's own
-    result decided (`degree_of`)."""
+    result decided (`degree_of`).
+
+    `formed` (B37.14, `04` PART D row 52, `L1-A96`): AN ENGINE-FORMED ACT, WHOSE ADMISSION ITS CAUSE SUPPLIED -- the guard's
+    `capture` an access draw's Failure forms (`loop/encounter.py`, the one caller passing it), as RESOLVE's declaration supplies
+    ENCOUNTER's. `_admits` is not asked (`HAP_C` "What the tree forces" 1: a guard holds no seat granting `dispatch` and may be a
+    cohort); its writes still go through the gate, which admits them by their own basis (`detention`) or refuses them."""
     # OBSERVATION ONLY, AND DEDUPED BY ID: `w.acts`'s own `append` is deliberately idempotent on a
     # repeated id, because RESOLVE's own Declared fold and ENCOUNTER's real fold both call `_fold`
     # for the SAME deferred act, and `self.resolved` is a plain list with no such guard. A march
@@ -757,7 +762,7 @@ def _fold(self, w: "World", token: Token, a: Act,
     # ⚠ `verdict` IS REBOUND, and `ev` reads it at CALL time by closing over the NAME -- so a
     # refusal carries the reads that produced it and an ineligibility carries none, which is
     # honest (eligibility reads tenures, not the requirement).
-    _ok, _refusal_kinds, verdict = self._admits(w, a, row)
+    _ok, _refusal_kinds, verdict = (True, (), verdict) if formed else self._admits(w, a, row)
     if not _ok:
         return refuse(_refusal_kinds)
     if row.observes:

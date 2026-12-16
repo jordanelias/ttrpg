@@ -234,6 +234,8 @@ lanes:
       - {batch: R04.c5, added: 1, behaviour: "guard_weight is the sum of the weights over guards_at, the persons present at a rung who owe a live unimposed oath to a seat held by someone also present, each once, in tenure order then sworn_to order"}
       - {batch: R04.c5, added: 1, behaviour: "a detain on the exercised seat of a man the encounter stopped is admitted only for a man sworn to that seat, and an oath alone opens no warrant"}
       - {batch: R04.c5, added: 2, behaviour: "a fight forms under enmity only where a dispute, or a rival's seat a title of the actor's may claim, is joined to the actor's own rows against the subject at or below enmity_floor; a reason alone, a hostile stance alone, a stance above the floor, and the shipped floor each form none"}
+      - {batch: R04.c5, added: 2, behaviour: "an enmity attack on a guarded man draws past the guard: the draw lands Failure, Partial and a reaching band, only a Failure ends the act with fight.stopped, an unguarded place takes no draw; a Failure detains the attacker on the seat the first guard stands for through the engine-formed capture, unwounded, the gate's basis detention, the guard holding the claim, while an unguarded or reached attack fights the scene"}
+      - {batch: R04.c5, added: 2, behaviour: "at the candidate enmity_floor the guarded realm attempts fight under enmity more than zero and fewer than one time per seed-season over seeds 0-7 in two seasons, and no seat-holder at build dies in season 0"}
   engine:
     base: 1043
     warrants:

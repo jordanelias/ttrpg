@@ -588,6 +588,31 @@ def precedence_net(w: Any, a: Any, rng: Draw) -> float:
     return entry.fn(replace(contest_input(w, [a.actor], verb=a.verb, via=a.via), leverage=0.0), rng).net
 
 
+# B37.14 (`HAP_C` "Getting to him is a draw"): the verb whose pool is the attacker's covert skill, "the skill `conceal` reads".
+COVERT_VERB = "conceal"
+
+
+def access_margin(w: Any, actor: str, rung: str, rng: Draw) -> Margin:
+    """B37.14 (`HAP_C` "Getting to him is a draw", A-16, A-30): THE MARGIN OF ONE ACCESS DRAW -- an attacker getting past whoever
+    guards the man he means to attack, at `rung` (the target's place). Rolled by the module entry `NOTICE_ROLL`, as `precedence_net`
+    rolls, on the input `contest_input` builds for `COVERT_VERB` (his own pool for the skill it reads, `pool.py::faculty`; nobody
+    opposite, so the module's stand-in), with the one obstacle form's member 1 at the level `Fixtures guard_ob` names (sized by
+    `difficulty_ob`) in place of that verb's own level, and member 22 `watch` in its guard reading: `guard_weight` at the place
+    (`_watch_term`: `watch_step x` the weight, not listed at `watch_step` 0). `rng` is the caller's keyed `Draw`,
+    `H(seed, tick, actor, "access:" + act id)`; the band is the caller's (`degree_from_net` on the margin). Refused (`Unspecified`)
+    where no driver registered the entry, as `precedence_net` is."""
+    entry, refusal = entry_for(None, _PROVIDER, NOTICE_ROLL)
+    if entry is None:
+        raise Unspecified(f"an access draw reaches {NOTICE_ROLL!r}, which MODULE_ENTRIES does not hold: {refusal['why']}", "S39.4",
+                          needs="a SeasonDriver constructed before the fold (the registrar fills MODULE_ENTRIES)",
+                          law="B37.14 -- the host draws through the module's entry and rolls nothing itself (S27.2)")
+    fx = w.fixtures
+    inp = contest_input(w, [actor], verb=COVERT_VERB)
+    watch = _watch_term(fx, {"watch": guard_weight(w, rung)}).get("obstacle_operands", ())
+    return entry.fn(replace(inp, difficulty=fx.get("difficulty_ob")[fx.get("guard_ob")],
+                            obstacle_operands=tuple(inp.obstacle_operands) + tuple(watch)), rng)
+
+
 def _read_social_roll(w: Any, claimants: list, *, verb: str = "",
                       subject: Optional[str] = None, room: Optional[str] = None,
                       examined: Optional[str] = None, effort: int = 0, via: Optional[str] = None,

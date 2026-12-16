@@ -513,6 +513,15 @@ def fight_ending(w: "World", parties, res: "Resolution", above) -> tuple:
     return tuple(out)
 
 
+def _detain_edge(w: "World", a: "Act", prisoner: str, seat: str) -> Tenure:
+    """THE ONE MINT OF A CUSTODY EDGE (AUD-L01a-03): the `detain` Tenure `prisoner -> seat` an act opens, its id
+    `H(seed, tick, prisoner, "detain:<seat>:<act id>")`, open from this tick. `capture` (`_eff_capture`) mints through it;
+    `arrest` (`loop/effects_information.py::_eff_arrest`) mints the same id by the same spelling and is owed the call
+    (S-R04.c3.02). Builds the edge and writes nothing: the caller's `Change` opens it. The kind is a LITERAL, so
+    `data/verbs.py::_derive_openers_from_effects` still reads `capture` as a `detain` opener through this helper."""
+    return Tenure(H(w.world_seed, w.tick, prisoner, f"detain:{seat}:{a.id}"), prisoner, seat, "detain", since=w.tick)
+
+
 @effect_for("capture")
 def _eff_capture(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     """CP-T03-09 (`-08` AM-C-03): `fight`'s WOUNDS, AND THE BEATEN MAN TAKEN INTO A SEAT'S CUSTODY WHERE THE SCENE
@@ -540,7 +549,9 @@ def _eff_capture(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
     _derive_openers_from_effects` reads `capture` (not `fight` or `accept`, which share `_eff_kill`) as a
     `detain` opener beside `arrest`. G4 -- WHAT IT NAMES: the edge, which always moves (absent -> present), earning
     `person.captured` alone."""
-    base = _eff_kill(w, a, res)
+    # B37.14 (`HAP_C` edit 4): THE FORMED ACT FOUGHT NO SCENE. Its synthetic result (`loop/encounter.py::_access`) carries `surrender` and
+    # `stopped` and no wound state, so there is no wound to read: its base writes nothing, and the edge below is the whole of its write.
+    base = NO_CHANGE if _stopped(res) is not None else _eff_kill(w, a, res)
     # ⚠ THE WOUNDED PARTY DOES NOT EARN THE CAPTURE. `_eff_kill` names each party with his band's declared kinds
     # (`own_kinds`), and `Wounded` declares `person.captured` so a wounded yielder's Event can be emitted; left
     # on the party, a wounded scene with NO yield would report a capture nobody made (ID-9). Only the edge earns it.
@@ -569,8 +580,7 @@ def _eff_capture(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
         seat = a.via
         if not _may_close_custody(w, seat, prisoner):
             return base
-    nt = Tenure(H(w.world_seed, w.tick, prisoner, f"detain:{seat}:{a.id}"), prisoner, seat, "detain",
-                since=w.tick)
+    nt = _detain_edge(w, a, prisoner, seat)
 
     def perform() -> None:
         base.apply()

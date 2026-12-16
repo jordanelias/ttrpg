@@ -2306,6 +2306,10 @@ def load() -> None:
         raise Forbidden(f"`Fixtures notice_ob` is {DEFAULT_FIXTURES.get('notice_ob')!r}", "data/fixtures.py",
                         needs=f"a level of `difficulty_levels` {list(DIFFICULTY_LEVELS)}",
                         law="B11.66 (H-496) -- the notice obstacle is a level the ladder names, sized by `difficulty_ob`, never a number made up here")
+    if DEFAULT_FIXTURES.get("guard_ob") not in DIFFICULTY_LEVELS:
+        raise Forbidden(f"`Fixtures guard_ob` is {DEFAULT_FIXTURES.get('guard_ob')!r}", "data/fixtures.py",
+                        needs=f"a level of `difficulty_levels` {list(DIFFICULTY_LEVELS)}",
+                        law="B37.14 (H-1322) -- the access draw's obstacle is a level the ladder names, sized by `difficulty_ob`, never a number made up here")
     road_ob, road_fall = DEFAULT_FIXTURES.get("road_step_ob"), DEFAULT_FIXTURES.get("road_step")
     if (DEFAULT_FIXTURES.get("road_base") not in DIFFICULTY_LEVELS or isinstance(road_ob, bool) or not isinstance(road_ob, (int, float)) or road_ob < 0
             or isinstance(road_fall, bool) or not isinstance(road_fall, int) or road_fall <= 0):
