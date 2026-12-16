@@ -94,3 +94,45 @@ def test_a_traveller_is_believed_at_his_destination():
     assert [(o.subject, o.predicate, o.value) for o in moved[0].observed if o.predicate == "at"] == [(mover, "at", dest)], moved[0].observed
     for pid in ("p_low", mover):
         assert [c.value for c in w.persons[pid].ledger if c.subject == mover and c.predicate == "at"] == [dest], pid
+
+
+def _journey(verb: str, n: int, mover: str = "p_high", dest: str = "Hh"):
+    """B22.08: ONE JOURNEY through the fold on a fresh hand-built world with the draw ARMED (no `flat_fold`): act id `n` varies the roll key (`roll:<prize>:<act id>`). Returns
+    `(w, the Event the act emitted, legs laid, where the mover stands afterwards, where he lives afterwards)`. `p_high` stands at `S` and lives there; `p_low` stands in `Hh`."""
+    from ..harness.scenarios import step
+    from ..state.carriers import Act
+    w = P.tiny_world()
+    w.tick = n % 7
+    d = SeasonDriver(w)
+    (e,) = step(w, d, Act(id=f"jr_{verb}_{n}", actor=mover, verb=verb, payload={"to": dest}))
+    return w, e, len(w.persons[mover].travel_leg), world_q.place_of(w, mover), world_q.residence_of(w).get(mover)
+
+
+def test_each_band_of_move_occurs():
+    """B22.08 (14-VM-A Edit 1, reading (iii)): `move` is ONE draw, written by band -- over hand-built worlds each of its four bands occurs, and each writes its own cells:
+    Overwhelming arrives with no leg laid, Success arrives with one, Partial arrives with two, Failure is turned back (`travel.turned_back`, one leg, he still stands where he did).
+    GAME-STATE, lane in_season. FALSIFIER: `_eff_move` ignoring `res.degree` -> no `travel.turned_back`; `legs` dropped -> Partial and Success leave equal `travel_leg` lengths."""
+    seen: dict = {}
+    for n in range(80):
+        _w, e, legs, at, _home = _journey("move", n)
+        seen.setdefault(e.degree, []).append((e.kind, legs, at))
+    assert set(seen) == {"Overwhelming", "Success", "Partial", "Failure"}, {b: len(v) for b, v in seen.items()}
+    assert set(seen["Overwhelming"]) == {("travel.moved", 0, "Hh")}, seen["Overwhelming"]
+    assert set(seen["Success"]) == {("travel.moved", 1, "Hh")}, seen["Success"]
+    assert set(seen["Partial"]) == {("travel.moved", 2, "Hh")}, seen["Partial"]
+    assert set(seen["Failure"]) == {("travel.turned_back", 1, "S")}, seen["Failure"]
+
+
+def test_a_partial_migrate_lodges_and_does_not_house():
+    """B22.08 (14-VM-A Edit 5, reading (iv)): a `migrate` that draws Partial makes the journey (`travel.moved`, he stands in the destination `S`, two legs) and leaves his `reside` edge
+    where it was; Overwhelming and Success settle him (`residence.changed`, residence moved); Failure turns him back. GAME-STATE, lane in_season."""
+    seen: dict = {}
+    for n in range(80):
+        _w, e, legs, at, home = _journey("migrate", n, mover="p_other", dest="S")
+        seen.setdefault(e.degree, []).append((e.kind, legs, at, home))
+    assert {"Partial", "Success", "Failure"} <= set(seen), {b: len(v) for b, v in seen.items()}
+    assert set(seen["Partial"]) == {("travel.moved", 2, "S", "Hh")}, seen["Partial"]
+    assert set(seen["Success"]) == {("residence.changed", 1, "S", "S")}, seen["Success"]
+    assert set(seen["Failure"]) == {("travel.turned_back", 1, "Hh", "Hh")}, seen["Failure"]
+    if "Overwhelming" in seen:
+        assert set(seen["Overwhelming"]) == {("residence.changed", 0, "S", "S")}, seen["Overwhelming"]
