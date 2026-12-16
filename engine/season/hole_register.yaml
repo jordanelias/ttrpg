@@ -9539,8 +9539,8 @@ rows:
     kind:      "RULING"
     owner:     "`engine/season/data/fixtures.py::Fixtures.cohort_moves_on` the one switch; `engine/season/rosters.yaml: cohort_moves` the one roster. READER: `engine/season/decision/options.py::_opening_set`, once per call, read before the verb loop"
     grade:     "assumption"
-    default:   "`cohort_moves_on: False` at B38.83, the CONTROL and the REVERT (a cohort is offered the whole table, byte for byte); B38.88 flips it True in the same PR as its own declared mover (`[ASSUMPTION; medium; Jordan to correct; revert: cohort_moves_on False]`)"
-    site:      "Fixtures cohort_moves_on, read ONLY by `decision/options.py::_opening_set`; the roster is held to the verb table at import (`data/verbs.py::_check_resolution_classes`)"
+    default:   "`cohort_moves_on: True`, SHIPPED at B38.88 (the flip, its own declared hash mover; B38.83 built it False); False is the CONTROL and the REVERT (a cohort is offered the whole table, byte for byte) (`[ASSUMPTION; medium; Jordan to correct; revert: cohort_moves_on False]`)"
+    site:      "Fixtures cohort_moves_on (shipped True), read ONLY by `decision/options.py::_opening_set`; the roster is held to the verb table at import (`data/verbs.py::_check_resolution_classes`)"
     sweep:     [false, true]
     unblocks:  "B38.88's flip (the heavy-move restriction on), B38.84's `riot` row (a cohort's `riot` forms only through the roster), B38.89's reading of a hoarded valley"
     cite:      "`proposals/U5d_SE_cohort_heavy_moves_and_caste.md` \"Exact edits\" 2 (the control arm is a fixture, so the flip is its own declared mover). FALSIFIER `engine/season/tests/test_cohort_moves.py::test_a_cohort_forms_only_the_roster` (off: a cohort forms verbs outside the roster; on: only roster members) and `::test_a_named_person_is_unrestricted`."

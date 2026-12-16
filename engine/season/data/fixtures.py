@@ -2238,10 +2238,10 @@ DEFAULT_FIXTURES = Fixtures(
     strife_reach=True,                # `H-1143`, swept False (control; revert) / True (SHIPPED, B51.12)
     # v16 B38.83 (`U5d_SE` edit 2; A-56): WHETHER A COHORT FORMS ONLY THE HEAVY MOVES. `True`: an actor for whom `Person.is_cohort` holds is offered only the verbs of
     # `rosters.yaml: cohort_moves` (`decision/options.py::_opening_set`, the one formation site); `False` is the CONTROL and the REVERT: a cohort is offered the whole table, as before.
-    # A switch, not a number. The control value here is the build's state at this item only: B38.88, the flip, is the declared hash mover that turns it on.
+    # A switch, not a number. B38.88 flipped it: SHIPPED True, its own declared hash mover (every seeded realm run); the sweep's False is the control.
     # [ASSUMPTION; medium; Jordan to correct; shipped False at B38.83, flipped True at B38.88; revert: `False`.]
     # [JUSTIFIED: engine/season/hole_register.yaml H-1145 -- a formation restriction on cohorts; two defensible games (a cohort forging a document or not), so it is injected and swept False (control, revert) / True]
-    cohort_moves_on=False,            # `H-1145`, swept False (control; revert) / True (B38.88's flip)
+    cohort_moves_on=True,             # `H-1145`, swept False (control; revert) / True (SHIPPED, B38.88's flip)
     # v12 B21d.06 (CR-89 commit (3); A-47, A-103; ED-IN-0343, ED-IN-0345): EACH CLOCK BAND'S TRIGGER, ONE SWITCH EACH, ALL SHIPPED OFF. A switch off reads
     # nothing and moves nothing (every hash is what it was); on, the band it names is read off the PERSON'S OWN BELIEVED clock (`person_q.believed_clock`),
     # never the true one, through a term that already exists. The bands' thresholds are B21d.02's fixtures above (`ci_*`, `turmoil_*`, H-633). "The Church"

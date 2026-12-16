@@ -57018,11 +57018,11 @@
     {
       "key": "engine.season.settings.cohort_moves_on",
       "name": "cohort_moves_on",
-      "value": false,
+      "value": true,
       "kind": "scalar",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "`H-1145`, swept False (control; revert) / True (B38.88's flip)",
+      "note": "`H-1145`, swept False (control; revert) / True (SHIPPED, B38.88's flip)",
       "citation": null,
       "citation_grade": null
     },
