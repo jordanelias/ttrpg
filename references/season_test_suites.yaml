@@ -75,6 +75,8 @@ suites:
     - verdict_ladder
     - verdict_witnessed
     - vres_task_and_prize
+    - vm_s1_b_documents
+    - vm_s1_d_grievance
   fa:
     - strife_execution
     - command_basis

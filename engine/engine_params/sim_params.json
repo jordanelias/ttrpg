@@ -3,11 +3,11 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 125,
-    "total": 587,
-    "uncited": 462,
+    "total": 590,
+    "uncited": 465,
     "of_which_assumption_grade": 7
   },
-  "count": 587,
+  "count": 590,
   "by_module": {
     "engine.dice_engine": 13,
     "engine.season": 52,
@@ -16,7 +16,7 @@
     "fieldwork": 15,
     "overview": 5,
     "threadwork": 28,
-    "engine.season.settings": 296,
+    "engine.season.settings": 299,
     "engine.season.realm": 10
   },
   "params": [
@@ -56591,6 +56591,43 @@
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
       "note": "`H-555`, swept 0 (control, SHIPPED) / 0.5 (proposed) / 1",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.unwelcome_step",
+      "name": "unwelcome_step",
+      "value": 0.0,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-1261`, swept 0 (control, SHIPPED) / 0.25 / 0.5 / 1",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.grievance_step",
+      "name": "grievance_step",
+      "value": 0.0,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-1262`, swept 0 (control, SHIPPED) / 0.25 / 0.5 / 1",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.forgive_factor_by_band",
+      "name": "forgive_factor_by_band",
+      "value": {
+        "Overwhelming": 0.0,
+        "Success": 0.0,
+        "Partial": 0.5
+      },
+      "kind": "table",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-1263`, swept Partial 0 (the control) / 0.5 (SHIPPED) / 1",
       "citation": null,
       "citation_grade": null
     },

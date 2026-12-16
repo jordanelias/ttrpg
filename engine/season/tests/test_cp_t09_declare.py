@@ -19,6 +19,10 @@ from engine.season.state import gate
 from engine.season.state.carriers import Act, Claim
 
 from .test_in53_vacancy_need import _formed
+import pytest
+from ._seat_at_success import give_at_success  # noqa: F401  (the fixture; its reason is in its module)
+
+pytestmark = pytest.mark.usefixtures("give_at_success")   # B28.02: the hand-over's fold is the question here, not its draw (`_seat_at_success.py`)
 
 OWN, TARGET = "fac_valorsmark", "fac_guilds"
 

@@ -1687,6 +1687,8 @@ rosters:
       migrate:     {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
       carry:       {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
       marshal:     {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
+      # B28.05 (S1-D §2): letting a wrong go is drawn (shape (a): one mark, its factor the band's). Armed as every task row is [ASSUMPTION: the key -- basis: B07.01's rule, every task route carries it until B98].
+      forgive:     {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
 
   # B07.01 (18-A edit 1 item 1, item 5; UNDECIDED (10)): THE `bookkeeping` CLASS -- an act that only records, utters or
   # schedules and changes no one else's body, holding or stores. A row that writes or emits `finding.made` is `contest`
@@ -1712,13 +1714,13 @@ rosters:
       declare:          {why: "`brute: seat` -- the row's `brute_note:` says what authorises the write; a declaration opens a war and moves no one's body, holding or stores (B21b.11) [ASSUMPTION: the producer's sentence]"}
       comply:           {why: "`brute: own` -- the man's own going: he moves his own legs and no one else's (B21.57, A-24) [ASSUMPTION: the producer's sentence, 18-A gives none]"}
       petition:         {why: "filing; the addressee's answer is his act"}
-      give:             {why: "consent is each side's sampled choice; `brute: own` -- the row's `brute_note:`"}
+      # `give` left this class at B28.02 (S1-B §1): the hand-over is drawn (`contests: "a standing"`), and a row is exactly one class.
       form_unit:        {why: "a commander records a unit of his own army [ASSUMPTION: the producer's sentence, 18-A gives none]"}
       assign_troops:    {why: "a commander records an assignment within his own army [ASSUMPTION: the producer's sentence, 18-A gives none]"}
       disband_unit:     {why: "a commander records the end of a unit of his own army [ASSUMPTION: the producer's sentence, 18-A gives none]"}
       discharge_troops: {why: "a commander records a discharge from his own army [ASSUMPTION: the producer's sentence, 18-A gives none]"}
       order_unit:       {why: "a commander records an order to his own unit; the field resolves it [ASSUMPTION: the producer's sentence, 18-A gives none]"}
-      forgive:          {why: "a person releases his own grievance; nothing of anyone else's moves [ASSUMPTION: the producer's sentence, 18-A gives none]"}
+      # `forgive` left this class at B28.05 (S1-D §2): letting a wrong go is drawn (a `graded_tasks` route), and a row is exactly one class.
       # `tie` left this class at B25.19 (S2D edit 1, U-6): whether the bond takes is drawn (`contests: "a standing"`), and a row is exactly one class.
       knot:             {why: "declined; owned by the Thread lane (A-28, B35): the row writes `Tenure.since` and no effect opens it, so it never forms [ASSUMPTION: B25.19 reads the loader's refusal, `a row that writes ... and is in none of the classes`, and lists the declined `knot` here]"}
       open_case:        {why: "`brute: seat` -- the row's `brute_note:` says what authorises the write (UNDECIDED (10))"}
@@ -2097,8 +2099,21 @@ rosters:
       a store has to be carried -- `distance_step` x the count of `contain` edges on the ladder path from the giving rung to the receiving one (`world_q.ladder_distance`), listed only where it weighs
       (`distance_step` ships 0, the control). Read by ONE host function (`sigma.py::_distance_term`), for the row offered to `Needy` (`_carries_a_store`): `transfer`'s first, and `comply`, `move`
       and `migrate` name the same member when their lanes land.
+      B28.02 adds `unwelcome` (host, last; OBS §2 member 19, S1-B §1; the name is the source's): how ill the receiver of a tendered document takes its
+      terms -- `unwelcome_step x` the hostile half of the receiver's own valuation of the document's terms against his pursuits (`sigma.py::_unwelcome_of`,
+      read from the receiver's side), for a row this roster's `delivery_sourced` names (`give`), and listed only where it weighs (`unwelcome_step` ships 0,
+      the control). [ASSUMPTION; medium; Jordan to correct; revert: the member, its `bound:` cell and `unwelcome_step`.]
+      B28.05 adds `grievance` and `scar` (host, last; OBS §2 members 16, 17, S1-D §2; the names are the source's): how hard a wrong
+      is to let go -- `grievance_step x` the size of what the actor holds against the referent, `|judged + told|` of
+      `queries/person_q.py::deeds_judged` read unscarred, and `scar` the same step times what his scars add to that size
+      (`deeds_judged` at `Fixtures.scar_weight_shift`, less the unscarred size; never below 0), so the two members part one
+      quantity and never count a deed twice (`sigma.py::_grievance_of`). Read for a row this roster's `own_stance_declines`
+      names (`forgive`), and listed only where it weighs (`grievance_step` ships 0, the control, and `scar_weight_shift` 0).
+      [ASSUMPTION; medium; Jordan to correct -- basis: S1-D names `scar` as "his scar shift against the referent" and no
+      step; the one step prices both halves of the one quantity. revert: the two members, their `bound:` cells and
+      `grievance_step`.]
     ordered: true
-    values: [even, difficulty, opposition, standard, stakes, rank_gap, regard, reception, capability, cross_chain, faction_power, rival_tie, opinion_of_faction, invitee_tie_to_target, regard_of_target, weary, standing, press, gravity, answer, first_heard, ruin, wound, watch, deed_band, distance, establishment, dissent, clarity, deference]
+    values: [even, difficulty, opposition, standard, stakes, rank_gap, regard, reception, capability, cross_chain, faction_power, rival_tie, opinion_of_faction, invitee_tie_to_target, regard_of_target, weary, standing, press, gravity, answer, first_heard, ruin, wound, watch, deed_band, distance, establishment, dissent, clarity, deference, unwelcome, grievance, scar]
     # [ASSUMPTION; Jordan to correct -- basis: B24p.05's instruction: the four appended after the host's members, so the proceeding's terms follow the
     # host's in composition order; revert: the four rows and their `bound:` cells.]
     bound:
@@ -2132,6 +2147,9 @@ rosters:
       distance: host
       clarity: host
       deference: host
+      unwelcome: host
+      grievance: host
+      scar: host
 
   lifepaths:
     source: >-
@@ -3488,6 +3506,25 @@ rosters:
     note: "SHIPPED EMPTY (`IS-MB-03` step 5, B98.44): an unplayed commander answers every window `none`, so a field with nobody playing is the delegated field."
     rows: []
 
+  delivery_sourced:
+    source: >-
+      B28.02 (S1-B §1, "Exact edits, by owner" 1; U5c C-07; rulings A-21, A-63): a document reaches its addressee. Before this
+      line a held writ was handed over only where a question happened to carry it, so a paper made for one man stayed in its
+      maker's hand.
+    note: >-
+      THE DELIVERY OCCASION -- a verb named here forms, for each Record on the holder's OWN live `hold` whose content names an
+      addressee other than the holder (`queries/person_q.py::addressees_of`, the one owner of the addressee key, read off his own
+      content claim, as `decision/options.py::held_record_claims` does), ONE Candidate with `subject` the Record and `to` that
+      addressee, on every question he answers (`held_edge_sourced`'s shape: it adds what he holds and nothing else). R-WITH
+      applies to `to` as to any `with` conjunct (`decision/options.py::opening_set`): an addressee his own ledger places elsewhere
+      is not offered, so an absent addressee costs no scene. Person-side and World-free (AX-2). A writ (a `dispensation` minted by
+      `issue`) is proclaimed and its answers form from the claim of its issue (A-21), not from this road; the paper is still
+      evidence a bench can be shown, so it is tendered too, and a covenant and a challenge, which stay in person, reach their
+      addressee by it. ONE LOADER, `data/verbs.py::DELIVERY_SOURCED`, refused at import for a verb the table lacks or a row whose
+      cell binds no `to`. [ASSUMPTION; medium; Jordan to correct; revert: `values: []`, and a held paper is tendered only on a
+      question that carries it.]
+    values: [give]
+
   vocation_sourced:
     source: >-
       #453 (`proposals/2026-10-03-verb-coverage-and-gap-fill.md`) §9.4, the `train` row: *"The
@@ -3572,6 +3609,12 @@ rosters:
       B10.61 READING, KEPT: `forgive` has no typed cell (`requires_typed` is none) and no stem asks a stance row, so
       `OwnStateReader` cannot decline it. Without the roster `forgive` forms on 5341, 5241 and 5488 more (person, question)
       pairs at seeds 0-2, 243 of them at lap 0.
+      B28.05 (S1-D §2) READING: the decline reads `held_against(p, r)` OR `holds_dispute(p, r)` -- a stance row against him, or a
+      wrong his own judgement of the referent's deeds holds (the deed half of `queries/person_q.py::grievance_against`, CR-88's
+      grievance, which has landed: `holds_dispute` is its one reader of that half, at `opening_set`'s `fx`). The grievance's
+      creed half is not read: forgiveness ends no commitment to a rival creed, so a decline on it would form an act that ends
+      nothing. Before B28.05 a dispute formed no `forgive`, and the grudge `challenge` reads was never let go.
+      [ASSUMPTION; medium; Jordan to correct; revert: `held_against` alone.]
     values: [forgive]
 
   command_declines:
@@ -5948,11 +5991,10 @@ tables:
         row no lean on any axis. It scores 0.0 on every axis until a cell is authored, so no witness
         is scarred by a cover taken, and what a covered act's witnesses are scarred by is that act's
         own cell. Revert: the seven cells, IN-08's method.
-      forgive: >-
-        v9 IN-12 step 13: NOT CELLED BY THE PRODUCER (`covenant`'s reason, above); #453 §9.4 gives the
-        row no lean on any axis (*"the row takes the default alignment cell, 0.0"*). It scores 0.0 on
-        every axis until a cell is authored, so no witness is scarred by a forgiveness and its one
-        emission, `stance.moved`, judges as no deed. Revert: the seven cells, IN-08's method.
+      # `forgive` left `uncelled:` at B28.05 (v14 D-23): its cells are drafted on three axes (`selfish_selfless`, `grandiose_humble`,
+      # `deontological_instrumental`) and considered null on four, so temperament decides whether a man lets a wrong go and the
+      # `pursuit_signatures` floor holds for `love` and `virtue`. Its old reason, for the revert: "v9 IN-12 step 13: NOT CELLED BY THE
+      # PRODUCER (`covenant`'s reason, above); #453 §9.4 gives the row no lean on any axis".
       interrogate: >-
         v10 IN-12 step 5: NOT CELLED BY THE PRODUCER (`covenant`'s reason, above); #453 §9.1 gives the
         row no lean on any axis. It scores 0.0 on every axis until a cell is authored, so no witness
@@ -6097,6 +6139,7 @@ tables:
         carry:          null    # carried absence: the old table refused this cell as "the lowest-magnitude, weakest-justified cell in the set"
         build:          null    # reasoned: `own`-eligible, and the row names no rank -- a works held by its maker, whoever he is
         give:           null    # reasoned: `own`-eligible, a handover between two persons present together; no remit is exercised
+        forgive:        null    # B28.05: considered; letting a wrong go is done by an equal to an equal and by a lord to his man alike, so no lean
         migrate:        null    # reasoned: `own`-eligible; where a person chooses to live says nothing about rank
         survey:         null    # reasoned: `own`-eligible; commissioning a sheet uses no seat
         # no source: no old cell and no row text about rank (draft §3.1, "the other 26")
@@ -6148,6 +6191,7 @@ tables:
         migrate:         0.3    # reasoned: leaves where one has lived for a place one has not -- the answer sought in a new situation
         survey:          0.3    # reasoned: the sheet is the faction's view "AT THE MOMENT OF WRITING" -- the present case, `research`'s archive inverted
         give:           null    # reasoned: handing a held document on is neither a return to a past form nor a new one
+        forgive:        null    # B28.05: considered; a wrong let go keeps no form and makes none
         march:          null    # reasoned: the row says nothing of where the decision to march is sought
         declare:        null    # B21b.11 [ASSUMPTION; content, Jordan to correct]: the row says nothing of whether a declaration returns to or breaks a form -- considered, no lean
         conspire:        0.3    # B21b.18 [ASSUMPTION; content, Jordan to correct]: a plot ends a holder by no form -- the end over the way, smaller than `succeed`'s -0.6 the other way
@@ -6200,6 +6244,7 @@ tables:
         build:          null    # reasoned: beneficiary `none` -- who gains from the fabric is a world read (its `beneficiary_note`)
         found:          null    # reasoned: beneficiary `none`, for `build`'s reason
         give:           null    # reasoned: partial toward a person, but toward WHOM is the candidate's fact, not the verb's (§3.3's rule for `transfer` and `tell`)
+        forgive:        null    # B28.05: considered; toward WHOM is the candidate's fact (`give`'s reason)
         migrate:        null    # reasoned: a person's own relocation treats nobody else at all
         survey:         null    # reasoned: the sheet describes a faction; it treats nobody
         # no source (draft §3.3, "the other 37")
@@ -6262,6 +6307,8 @@ tables:
         found:          null
         build:          null
         give:           null
+        forgive:         0.6    # B28.05 [ASSUMPTION; content; Jordan to correct; revert: the cell null and `forgive` back in `uncelled:` with its old reason]: reasoned -- a wrong let go is a claim on the other given up for nothing in return; the row writes nothing to the forgiver's gain
+        "deed:forgive.failed": 0.0   # B28.05 [ASSUMPTION; medium; Jordan to correct; revert: delete this cell and its two twins] `deed:matter.undetermined`'s reason: a lost forgiveness writes nothing, so WITNESS lands its claim on the one named, and with no cell `align_kind` falls back to `forgive`'s own -- the one he could not forgive judged as having forgiven. A forgiveness that did not take is no one's deed; numeric, not null, for that reason.
         issue:          null
         fight:          -0.3    # v11 CR-87 (ED-IN-0340): violence costs on every axis; was null
         requisition:           null
@@ -6318,6 +6365,7 @@ tables:
         build:          null    # reasoned: the row says nothing about holding or leaving a course
         found:          null    # reasoned: as `build`
         give:           null    # reasoned: a handover, neither a course held nor one left
+        forgive:        null    # B28.05: considered; a grudge let go is a course left, but the mark keeps the wrong on record at its factor, so no lean is drafted
         march:          null    # reasoned: the row's bands record the field's outcome, not whether the marcher would turn back
         declare:        null    # B21b.11 [ASSUMPTION; content, Jordan to correct]: the row records a decision to open a war, not whether the declarer would turn back -- considered, no lean
         conspire:       null    # B21b.18 [ASSUMPTION; content, Jordan to correct]: the row records an invitation made, not whether the plotter would turn back -- considered, no lean
@@ -6382,6 +6430,8 @@ tables:
         retain:         null    # B21b.16 [ASSUMPTION; content, Jordan to correct]: `social`, no reach beyond the place the offer is made (`emits_note`) -- a private offer, no lean as a display
         survey:          0.2    # reasoned: a private act -- it emits a kind neither broadcast channel reads (its `emits_note`)
         give:           null    # reasoned: one-to-one in presence, and broadcast by neither channel -- `tell`'s reading, not a display
+        forgive:         0.5    # B28.05 [ASSUMPTION; content; Jordan to correct; revert: the cell null and `forgive` back in `uncelled:` with its old reason]: reasoned -- to forgive is to forgo the standing a wrong done to you gives you over the wrongdoer; a private act (`public: false`), no display
+        "deed:forgive.failed": 0.0   # as `selfish_selfless`'s cell above: same reason, revert together
         migrate:        null    # reasoned: the row records a change of residence, not a showing
         # no source (draft §3.6, "the other 35"; `tell` is in `uncelled:`)
         carry:          null
@@ -6451,6 +6501,8 @@ tables:
         "deed:person.died":   0.6   # derived: `fight`'s attempt (+0.3) carried to its end -- the disagreeable act done for the outcome, twice the attempt
         "deed:body.changed":  0.3   # derived: `fight`'s attempt landed short of death -- `fight`'s own cell
         give:           -0.2    # reasoned: the row writes no return to the giver -- the non-ledger counterpart of `exchange` and `transfer`; mild
+        forgive:        -0.3    # B28.05 [ASSUMPTION; content; Jordan to correct; revert: the cell null and `forgive` back in `uncelled:` with its old reason]: reasoned -- `give`'s reading, larger: the row writes no return to the forgiver at all, so it is done because it is right and for no end it buys
+        "deed:forgive.failed": 0.0   # as `selfish_selfless`'s cell above: same reason, revert together
         march:           0.4    # reasoned: `fight`'s attempt, larger because the casualties land on many others -- defenders and one's own claimants -- for the outcome
         declare:        0.3     # B21b.11 [ASSUMPTION; content, Jordan to correct]: a war opened as the means to an end, smaller than `march`'s 0.4 because no casualty is yet caused
         conspire:        0.5    # B21b.18 [ASSUMPTION; content, Jordan to correct]: men gathered as the means to a holder's fall -- `retain`'s 0.3, the outcome over a scruple, larger because the end is a man's seat
