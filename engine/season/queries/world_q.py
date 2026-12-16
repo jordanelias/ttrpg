@@ -141,7 +141,7 @@ from ..trace_log import TRACE
 # role-string resolver its entries are reached through. Neither pulls in module code at import.
 from .inputs import (Beat, Cond, DrawRecord, DrawRow, Eater, FabricInput, FortInput, HousingInput, LarderInput, Point,
                      ProduceInput, RoadInput, Sitting, SpellInput, SubsistInput, Under, is_dismissed, is_excluded, is_failed, is_filed, is_first, is_voided, written)
-from ..data.fixtures import LABOUR_OFF, PARLIAMENT_READINGS, SITE_YIELD, check_season_weather
+from ..data.fixtures import ENTRY_DRAW_ON, LABOUR_OFF, PARLIAMENT_READINGS, SITE_YIELD, check_season_weather
 from engine.substrate import combat_kit as _combat_kit, composition
 
 
@@ -3197,6 +3197,9 @@ ENTRY_HOLDER = "holder"
 ENTRY_AGGRESSION_BANDS = frozenset((DEGREE_LABEL[Degree.OVERWHELMING], DEGREE_LABEL[Degree.SUCCESS]))
 #: The Event kinds `entry_reading` reads: the arrival (the last of `march`'s `Unopposed` kinds) and the won field (the first of its `Won` kinds).
 _MARCH_ENTRY_KINDS = frozenset((VERB_TABLE["march"].emits_at(UNOPPOSED)[-1], VERB_TABLE["march"].emits_at(WON)[0]))
+#: F2: the kind an armed `move`'s arrival is read at (`move`'s `Success` kind, the one every arriving band shares), and every kind `entry_reading` looks at.
+_MOVE_ARRIVAL = VERB_TABLE["move"].emits_at(DEGREE_LABEL[Degree.SUCCESS])[0]
+_ENTRY_EVENT_KINDS = _MARCH_ENTRY_KINDS | {_MOVE_ARRIVAL}
 
 
 def entry_reading(w: World, rung_id: str, faction: str) -> Optional[str]:
@@ -3207,19 +3210,50 @@ def entry_reading(w: World, rung_id: str, faction: str) -> Optional[str]:
     the field, not an older entry, is then the latest word on how it stands there. A reading drawn against a holder who no longer holds the place
     (its `ENTRY_HOLDER`, the holder the draw was taken against) reads `None`: it was a trespass on another's land. The LATEST counts, so a later
     entry's own draw replaces an earlier one (a reinforcement read as a trespass undoes an aggression's occupation, and the reverse): intended.
-    Read off `w.log`, latest first."""
+    F2 (the draw belongs to the ARRIVAL, not the verb): an armed man's `move` onto the place (`travel.moved`, `payload["to"]`, the mover's faction) is
+    an arrival too, but only one that CARRIES a reading counts (a move that drew nothing -- an unarmed man, his own land, leave -- is no word on how
+    his faction stands there, so it never shadows an army's reading). Read off `w.log`, latest first."""
     for e in reversed(w.log):
-        if e.kind not in _MARCH_ENTRY_KINDS:
+        if e.kind not in _ENTRY_EVENT_KINDS:
             continue
         a = causing_act(w, e)
-        if (a is None or a.verb != "march" or a.via is None or not isinstance(a.payload, dict) or a.payload.get("subject") != rung_id
-                or seat_faction(w, a.via) != faction):
+        if a is None or not isinstance(a.payload, dict):
+            continue
+        if a.verb == "march":
+            if e.kind not in _MARCH_ENTRY_KINDS or a.via is None or a.payload.get("subject") != rung_id or seat_faction(w, a.via) != faction:
+                continue
+        elif a.verb == "move":
+            if (e.kind != _MOVE_ARRIVAL or not _tagged(e, ENTRY_TAG) or a.payload.get("to") != rung_id
+                    or faction_holding(w, a.actor) != faction):
+                continue
+        else:
             continue
         drawn_against = next((x[1] for x in _tagged(e, ENTRY_HOLDER)), None)
         if drawn_against is not None and drawn_against != holder_faction_of(w, rung_id):
             return None
         return next((x[1] for x in _tagged(e, ENTRY_TAG)), None)
     return None
+
+
+def bears_arms(w: World, pid: str) -> bool:
+    """F2: DOES `pid` GO ARMED? He does when `kit_of` names him a weapon other than the fist (`_combat_kit.UNARMED`): the stores of his holdings and
+    his residence stock an `arms_kinds` weapon. The one reading of "armed men" the entry draw asks of a lone traveller; a march's army is not asked (it is
+    the muster). Writes nothing."""
+    TRACE.query("bears_arms", "resolver")
+    return kit_of(w, pid)[0] != _combat_kit.UNARMED
+
+
+def arrival_entry(w: World, act_id: str, entrant: str, target: str, entrant_faction: "str | None") -> tuple:
+    """B23.05, F2: THE ENTRY DRAW OF AN ARRIVAL ONTO LAND ANOTHER FACTION HOLDS, whoever arrives by whatever verb (`_eff_march`'s unopposed entry, `_eff_move`'s
+    armed journey): `entry_ending`'s `Event.ending` where `entry_draw` is on, the place has a holder, the entrant has a faction other than the holder's and no
+    leave stands (`passage_granted`: an entry the holder's leave covers is no entry against his will); `()` otherwise, which carries no reading. Writes nothing."""
+    TRACE.query("arrival_entry", "resolver")
+    if w.fixtures.get("entry_draw") != ENTRY_DRAW_ON:
+        return ()
+    holder_fac = holder_faction_of(w, target)
+    if holder_fac is None or entrant_faction is None or holder_fac == entrant_faction or passage_granted(w, entrant_faction, holder_fac, target):
+        return ()
+    return entry_ending(w, act_id, entrant, target, entrant_faction, holder_fac)
 
 
 def open_strands_between(w: World, a: str, b: str) -> int:

@@ -15,7 +15,7 @@ from ..data.fixtures import ROUTE_PRICING_ON
 from ..data.requires import Observation
 from ..data.rosters import ARRIVAL_ONLY_KINDS, JOURNEY_VERBS
 from ..queries.person_q import addressed_to
-from ..queries.world_q import AT_STEM, DETAIN_KIND, LIVED_IN_STEM, RESIDE_KIND, SETTLING_KINDS, has_room, home_of, leg_points, order_destination, place_of, residence_of, restrained
+from ..queries.world_q import AT_STEM, DETAIN_KIND, ancestry, arrival_entry, bears_arms, faction_holding, LIVED_IN_STEM, RESIDE_KIND, SETTLING_KINDS, has_room, home_of, leg_points, order_destination, place_of, residence_of, restrained
 from ..state.carriers import Tenure, subject_of
 from ..state.gate import NO_CHANGE, Change, Subject, declined
 from ..state.ids import H
@@ -90,7 +90,20 @@ def _eff_move(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     band = None if res is None else res.degree
     if band == _FAILURE:
         return _turned_back(w, a, dest)
-    return Change((Subject.entity("persons", a.actor, observed=at_observed(a.actor, dest)),), lambda: _relocate(w, a, dest, legs=_LEGS_AT.get(band, 1)))
+    return Change((Subject.entity("persons", a.actor, observed=at_observed(a.actor, dest)),), lambda: _relocate(w, a, dest, legs=_LEGS_AT.get(band, 1)),
+                  ending=_entry_of(w, a, dest))
+
+
+def _entry_of(w: "World", a: "Act", dest: str) -> tuple:
+    """F2 (A-68, A-70; B23.05's draw belongs to the ARRIVAL, not the verb): AN ARMED MAN'S JOURNEY ONTO LAND ANOTHER FACTION HOLDS takes the entry draw
+    `march`'s unopposed entry takes (`world_q.arrival_entry`, the one body, keyed on the act) and its `travel.moved` carries the reading (`Change.ending`):
+    `aggression` occupies, `trespass` does not (`world_q.occupies`, `entry_reading`). He arrives either way. Asked only of a mover who goes armed
+    (`bears_arms`) and is not already beneath `dest` (a march's `_not_yet_under`: a man in the town's own house enters nothing); the entrant is the
+    faction he is committed to (`faction_holding`), none for an uncommitted man. `()` carries no reading, so every Event of such a journey is what it was."""
+    here = home_of(w).get(a.actor)
+    if not bears_arms(w, a.actor) or dest in ancestry(w, here):
+        return ()
+    return arrival_entry(w, a.id, a.actor, dest, faction_holding(w, a.actor))
 
 
 def _turned_back(w: "World", a: "Act", dest: str) -> Change:

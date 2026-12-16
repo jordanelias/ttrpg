@@ -1703,8 +1703,10 @@ def _apply_write(self, w: "World", token: Token, a: Act, kind: str, fld: str, ef
         if carried is not None and s.observed:
             carried.setdefault("observed", {})[id(_r)] = s.observed
     # CP-T03-02: the fight's per-party ending (`Change.ending`), for the fold's success Events.
+    # F2: a journey's entry reading (`world_q.arrival_entry`) rides AFTER the margin the draw left (`_margin_ending`, already in `carried`): a result is a
+    # scene's or a margin's, never both, so every other effect's ending still finds `carried` empty and replaces it as before.
     if carried is not None and change.ending:
-        carried["ending"] = change.ending
+        carried["ending"] = carried.get("ending", ()) + change.ending
     # G1a -> G4. THE GATE MINTED THESE, INSIDE THE WRITE, FOR THE SUBJECTS THAT MOVED AND NO OTHER:
     # a receipt minted here for every id the effect REPORTED is how a no-op receipt
     # (`before == after`) comes to be admitted by the log.
