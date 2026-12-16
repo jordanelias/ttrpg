@@ -1679,20 +1679,23 @@ REACH_ROOM = "room"
 REACH_FROM_STRATUM = "from_stratum"
 #: The key of an `event_reach` entry that names ONE reach for the unrest kinds (`DOMINANCE_KINDS` less `PERSON_DIED`, A-33).
 REACH_FROM_UNREST = "from_unrest"
+#: The key of an `event_reach` entry that names ONE reach for the strife openers (`STRIFE_KINDS["opens"]`, B51.12), read only while
+#: `Fixtures strife_reach` is on (`epistemic._reach_of`).
+REACH_FROM_STRIFE = "from_strife"
 
 
 def check_event_reach(mapping: dict, rung_kinds, strata) -> dict:
     """CR-29 (`rosters.yaml: witness_channels.event_reach`): THE `reach` CHANNEL'S KIND -> REACH MAP, held to its closed
     sets at import or refused naming the row. A key is an event kind (`is_event_kind`'s spelling; that it is one the loop
     declares is `epistemic.py`'s check, where `EVENT_KINDS` is bound) or `from_stratum`, whose value is `{stratum: reach}`
-    over `strata`, or `from_unrest` whose value is one reach; a reach is `room` or a member of `rung_kinds`. A function,
+    over `strata`, or `from_unrest` / `from_strife` whose value is one reach; a reach is `room` or a member of `rung_kinds`. A function,
     so a test can plant a bad row. Returns it."""
     reaches = {REACH_ROOM, *rung_kinds}
     bad = []
     for k, v in mapping.items():
         if k == REACH_FROM_STRATUM:
             ok = isinstance(v, dict) and all(s in strata and r in reaches for s, r in v.items())
-        elif k == REACH_FROM_UNREST:
+        elif k in (REACH_FROM_UNREST, REACH_FROM_STRIFE):
             ok = v in reaches
         else:
             ok = is_event_kind(k) and v in reaches

@@ -434,6 +434,13 @@ rosters:
       from_unrest: settlement
       duel.yielded: settlement
       duty.lapsed: realm    # S-R01.motion.04: the matured oblige term's close carried `tenure.closed`'s reach (realm, by `from_stratum`) before it changed kind; unchanged
+      # v14 B51.12 (R-23 part 3; J-4, J-5): A STRIFE OPENER IS KNOWN IN THE SETTLEMENT WHERE IT HAPPENED. `from_strife` carries the kinds of `strife_kinds.opens` (`compliance.withheld`, `site.damaged`
+      # and `arrest.made` among them, which `from_unrest` does not) to the settlement, so its residents hold a claim of it and `world_q.flows_known` / `flow_stakes` reach more than the one or
+      # two persons who stood there (measured at the design: 6 to 9 openers a four-season run left 0 to 1 persons holding a strand). Read only while `Fixtures strife_reach` is on
+      # (`epistemic._reach_of`), and only for a kind with no reach above, so `from_unrest`'s rows and the dominance roster `person_q.stability` reads are untouched (two effects from one edit would
+      # be one). `arrest.made` rides here (B51.21 adds no row). The reach is measured from `world_q.event_place`, the actor's place: right for a refusal, a season late for a taking from afar.
+      # [ASSUMPTION; medium; Jordan to correct; revert: `Fixtures strife_reach` False, or delete this row]
+      from_strife: settlement   # H-1143
 
   seat_news_kinds:
     source: "v11 CR-29, A-32 (one reach row for seat changes)"

@@ -2210,6 +2210,12 @@ DEFAULT_FIXTURES = Fixtures(
     # [ASSUMPTION; medium; Jordan to correct; shipped 1.0; revert: `None`.]
     # [JUSTIFIED: engine/season/hole_register.yaml H-1141 -- the bar on a grievance, drafted 1.0 (one stance step of wrongs); injected and swept None (control, revert) / 1.0 (SHIPPED) / 2.0]
     aggrieved_threshold=1.0,          # `H-1141`, swept None (control; revert) / 1.0 (SHIPPED, B51.04) / 2.0
+    # v14 B51.12 (R-23 part 3): WHETHER A STRIFE OPENER IS KNOWN IN THE SETTLEMENT WHERE IT HAPPENED. `True` gives the kinds of `rosters.yaml: strife_kinds.opens` the reach
+    # `witness_channels.event_reach: from_strife` names (`settlement`), through the `reach` channel (`epistemic._reach_of`), so the residents hold a claim of a refusal, a damaged site, an
+    # arrest; `False` is the CONTROL and the REVERT, those kinds known by presence and telling alone. A switch, not a number. SHIPS ON on the v16 R01.motion card's "built on".
+    # [ASSUMPTION; medium; Jordan to correct; shipped True; revert: `False`.]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-1143 -- a reach, shipped on; a switch, not a number, swept False (control, revert) / True (SHIPPED)]
+    strife_reach=True,                # `H-1143`, swept False (control; revert) / True (SHIPPED, B51.12)
     # v12 B21d.06 (CR-89 commit (3); A-47, A-103; ED-IN-0343, ED-IN-0345): EACH CLOCK BAND'S TRIGGER, ONE SWITCH EACH, ALL SHIPPED OFF. A switch off reads
     # nothing and moves nothing (every hash is what it was); on, the band it names is read off the PERSON'S OWN BELIEVED clock (`person_q.believed_clock`),
     # never the true one, through a term that already exists. The bands' thresholds are B21d.02's fixtures above (`ci_*`, `turmoil_*`, H-633). "The Church"

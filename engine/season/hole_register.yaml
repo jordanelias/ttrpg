@@ -9507,6 +9507,19 @@ rows:
     cite:      "The parity round of the design of record (four seasons, seeds 0 and 1, the occasion live with the row absent against present): resist share 0.68 -> 0.35 and 0.17 -> 0.05 at 2.0; at 4.5, 0.26 and 0.03; placebo tolerance 0.12 and 0.00 (v14 part 4's B51.04 SOURCE, carried; NOT re-run for this row)."
     source:    "workplan v16 B51.04 (v14 B51.04; R01.motion's H block, slot 2)"
 
+  - id:        H-1143
+    tier:      1
+    hole:      "WHETHER A STRIFE OPENER IS KNOWN IN THE SETTLEMENT WHERE IT HAPPENED -- `strife_reach` and the `from_strife` row of `rosters.yaml: witness_channels.event_reach` (v16 B51.12; R-23 part 3; B51.21 rides on it). `from_unrest: settlement` carries only `person_q.stability`'s dominance kinds, which include neither `compliance.withheld`, `site.damaged` nor `arrest.made`, so a refusal or a damaged site was held only by the persons who stood in it and `world_q.flows_known` / `flow_stakes` reached 0 to 1 persons in every arm. The row gives the kinds of `strife_kinds.opens` the reach `settlement`, through the `reach` channel, so the residents of the town where it happened hold a claim of it. The reach is measured from `world_q.event_place`, the actor's place: right for a refusal, a season late for a taking from afar. Drafted, not read from a document."
+    kind:      "RULING"
+    owner:     "`engine/season/data/fixtures.py::Fixtures.strife_reach` the one switch; `engine/season/rosters.yaml: witness_channels.event_reach.from_strife` the one reach value. READER: `engine/season/epistemic.py::_reach_of`, which `_ch_reach` and the claim-changing-Event skip share"
+    grade:     "assumption"
+    default:   "`strife_reach: True`, SHIPPED on the v16 R01.motion card's 'built on' (`[ASSUMPTION; medium; Jordan to correct; revert: strife_reach False, or delete the `from_strife` row]`); False is the CONTROL and the REVERT: a strife opener has no reach, as before the row"
+    site:      "Fixtures strife_reach, read ONLY by `epistemic._reach_of`, once per (Event, person) the `reach` channel asks; `from_strife` shape-checked at import by `data/rosters.py::check_event_reach`"
+    sweep:     [false, true]
+    unblocks:  "B51.16's feeders, B51.11's gathering (persons holding a strand and a flow of stakes in their own town), B51.21 (`arrest.made` is a member of `strife_kinds.opens`, so it is carried here and adds no row)"
+    cite:      "MEASURED at the item's build (seed 0; the reading is in its commit body). The design measured 6 to 9 openers per four-season run leaving 0 to 1 persons holding a strand (v14 part 4's B51.12 SOURCE, carried; the control arm re-measured here)."
+    source:    "workplan v16 B51.12 (v14 B51.12; R01.motion's H block, slot 3)"
+
 discharges:
   D1:   "row:H-01"
   D2:   "row:H-04"
