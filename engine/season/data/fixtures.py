@@ -1736,9 +1736,10 @@ DEFAULT_FIXTURES = Fixtures(
     # [ASSUMPTION; medium; Jordan to correct: the starting level `routine` -- basis: OBS's control arm uses `routine`; revert: `notice_arm: off`, the control.]
     # [JUSTIFIED: engine/season/hole_register.yaml H-496 -- site: Fixtures notice_ob and notice_arm, graded `assumption`; the source gives the obstacle's member as "set at calibration" and the arm as `off` until its gate reads, so both are injected, the arm at the control and the level swept over B05's four difficulty levels]
     # Shipped `on` by v16 R07.fi (B98.18), after the gate read (seeds 0 to 2, one season: all four bands drawn; claims deposited to non-parties fall from 10124-12275 to 3258-5108 and stay above 0; the doer's ledger equal across arms in `test_party_deposits_equal_across_arms`).
-    # [ASSUMPTION; medium; Jordan to correct: the arm shipped `on` -- basis: B98.18's gate read; revert: `notice_arm: off`]
+    # Its level ships `plain` (B98.19): the lowest level at which no band is more than 80% of the draws pooled over the seeds (Failure reads 75% at `plain`, 89% at `routine`, which fails the rule).
+    # [ASSUMPTION; medium; Jordan to correct: the 80% bound and `plain` as the level -- basis: B98.19's rule, "the lowest level that passes"; revert: `notice_arm: off`, `notice_ob: routine`]
     notice_arm="on",                   # `H-496`, swept off (control) / on (SHIPPED, R07.fi B98.18)
-    notice_ob="routine",               # `H-496`, swept plain / routine (SHIPPED) / demanding / hard
+    notice_ob="plain",                 # `H-496`, swept plain (SHIPPED, R07.fi B98.19) / routine / demanding / hard
     # B24p.04 (V2 p2 §K): THE PROCEEDING'S OWN FIFTY-FOUR SETTINGS, each `[ASSUMPTION; Jordan to correct]`, read through `seam/wrappers/sigma.py::proceeding_dials`.
     # Every setting ships V2's value. B24p.04 left fifteen at the CONTROL (the levels `fit_level` and `answer_level` None; `repeat_step`, `esteem_step`, `off_step`,
     # `ploy_step`, `grain_strain`, `start_step`, `crowd_lean`, `heckle`, `room_level`, `heard_step`, `gap_step`, `weary_step` and `awe_step` at 0, the model's `CONTROL_ZERO`);
