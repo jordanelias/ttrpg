@@ -8780,7 +8780,8 @@ def test_a_verb_is_graded_by_a_contest_or_by_its_task_draw_and_by_nothing_else()
                          "capture": "the body", "lie": "a standing", "establish": "a seat",
                          "confer": "a seat", "revoke": "a seat", "succeed": "a seat",
                          "issue": "a standing", "retain": "a standing", "conspire": "a standing",
-                         "sabotage": "a task", "found": "a task", "build": "a task",
+                         "sabotage": "a task", "found": "a task", "build": "a task", "raze": "a task",   # B22.31: `raze` IS contested (`a task`, shape (b): the town resists, is ravaged or is razed by the band)
+                         
                          # v12 B25.04, B25.06, B25.14, B25.19: `oblige`, `utter`, `interview` and `tie` ARE contested (`a standing`: the seat, the room, the man questioned, the partner)
                          "oblige": "a standing", "utter": "a standing", "interview": "a standing", "tie": "a standing",
                          # v12 B25.16: `construe` IS contested (`a proposition`: whether his reading of a writ takes, against the stand-in)

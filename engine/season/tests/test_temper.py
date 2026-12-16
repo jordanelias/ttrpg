@@ -52,8 +52,8 @@ def test_decisiveness_is_the_projected_vector_length():
     got = []
     for pursuits, scar, shift in arms:
         p = _person(pursuits, scar)
-        d = PQ.decisiveness(p, shift)
-        assert d == _length(PQ.projected_axes(p, shift))
+        d = PQ.decisiveness(p, shift, hold="any")        # `any`: both held pursuits are the shift's heirs (at the shipped `primary` one of two is)
+        assert d == _length(PQ.projected_axes(p, shift, hold="any"))
         got.append(d)
     assert len(got) == len(arms)
     assert got[0] == 0.0 and got[1] > 0.0          # no pursuit points nowhere; one points somewhere
