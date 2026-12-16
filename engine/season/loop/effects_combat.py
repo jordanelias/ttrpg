@@ -64,6 +64,15 @@ def _yielder(res: "Resolution") -> "str | None":
     return (res.result.get("surrender") or {}).get("by")
 
 
+def _stopped(res: "Resolution") -> "str | None":
+    """B37.12 (`HAP_C` edit 8b): THE MAN WHOSE ACCESS DRAW THIS ENCOUNTER ENDED IN A FAILURE, read off the result's
+    `stopped` key as `_yielder` reads `surrender`, or `None`. Only the formed act's synthetic result (edit 4) carries the
+    key. The one reader both `_eff_capture`'s licence and the fold's write (`loop/resolve.py::_apply_write`) ask."""
+    if res is None or not isinstance(res.result, dict):
+        return None
+    return res.result.get("stopped")
+
+
 @effect_for("fight")
 @effect_for("accept")
 def _eff_kill(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
@@ -520,10 +529,11 @@ def _eff_capture(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
     yielded -- a yield by the actor, or none, opens nothing, and a scene in which either party was felled opens
     nothing (a felled actor holds no seat to take him into); (2) the subject is a person other than the actor and
     not already in custody (`restrained`, one live `detain` per prisoner); (3) the exercised seat may take him
-    (`may_warrant`, the gate's own predicate) AND the seat the custody goes to (above) has a live holder who could close it
+    (`may_warrant`, the gate's own predicate) -- or (B37.12) the prisoner is the man this encounter's access draw stopped
+    (`_stopped`) -- AND the seat the custody goes to (above) has a live holder who could close it
     (`_may_close_custody`, `pardon`'s basis), so an act the precondition admitted is never killed at the gate and a custody nothing could
-    release is never opened. The gate is UNCHANGED: its `warrant` clause admits an opened `detain` whose object is
-    a seat under `may_warrant`. Anything else leaves the base: the wounds `fight` would have dealt, or, where
+    release is never opened. The gate's `warrant` clause admits an opened `detain` whose object is a seat under `may_warrant`;
+    its `detention` clause (B37.12) the stopped man's `detain` on `via` by a man sworn to it. Anything else leaves the base: the wounds `fight` would have dealt, or, where
     nobody was written, `NO_CHANGE` and `capture.refused` (the write clause) -- not `contest.undecided`.
 
     The kind is a LITERAL and the effect is registered for `capture` ALONE, so `data/verbs.py::
@@ -547,7 +557,9 @@ def _eff_capture(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
     # act; returning `base` keeps the capture.
     if any(PERSON_DIED in s.kinds for s in base.subjects) or restrained(w, prisoner, DETAIN_KIND):
         return base
-    if a.via is None or not may_warrant(w, a.actor, a.via, prisoner):
+    # B37.12 (`HAP_C` edit 8b, A-97): THE EXERCISED SEAT MAY TAKE HIM -- `may_warrant`, or he is the man this encounter's
+    # access draw stopped (`_stopped`), whom the gate's `detention` admits to the guard sworn to `via`.
+    if a.via is None or not (may_warrant(w, a.actor, a.via, prisoner) or _stopped(res) == prisoner):
         return base
     # B29.02 (`14_VERBS_PHYSICAL_A` A2 [ASSUMPTION; medium; Jordan to correct; revert: `seat = a.via`]): CUSTODY GOES TO THE COURT WHOSE WARRANT IT IS --
     # `_eff_arrest`'s rule (the issuing seat of the first warrant `warrants_for` reads whose holder could close the custody), read here and not

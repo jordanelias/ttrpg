@@ -1438,7 +1438,8 @@ class World:
               change: Optional[Change] = None,
               matured_term: Optional[str] = None,
               observed: tuple = (),
-              spec: Any = None) -> Any:
+              spec: Any = None,
+              stopped: frozenset = frozenset()) -> Any:
         """`G4`. A WRITE IS HANDED EITHER A CLOSURE (`apply`) OR A `Change` (`change`), NEVER BOTH.
 
         A `Change` is the fold's: the subjects an effect writes, named before it runs, and the
@@ -1502,7 +1503,11 @@ class World:
 
         `spec=` (B12b.25, 25 G-06) IS WHAT THE WRITE WAS OF, carried on the receipt the gate mints at EVERY mint site below (`Receipt.spec`, which
         `Gate.mint` already took): the `yield` write passes its produced map and the band of the season's draw. A RECEIPT FIELD A READER MAY
-        PRINT, NEVER BRANCH ON -- no reader in the loop reads it, and `content_hash` folds `(subject, mode, driver, field, delta)` of a change, not it."""
+        PRINT, NEVER BRANCH ON -- no reader in the loop reads it, and `content_hash` folds `(subject, mode, driver, field, delta)` of a change, not it.
+
+        `stopped=` (B37.12) is the persons whose access draw this same encounter ended in a Failure, which the CALLER knows
+        and the store cannot observe; it is handed to F3 (`refuse_unauthored`) for the `detention` basis alone. Empty by
+        default, so every write that predates it is judged as before."""
         # G2. NO TOKEN, NO WRITE -- and nothing else is consulted first, so the refusal is
         # attributable. `isinstance` rather than duck-typing: a bare `WriteClass` has a `.value`
         # and would otherwise pass straight through to the class check, which is the pre-G2 call
@@ -1680,7 +1685,7 @@ class World:
                     # caller claims neither set; the store's before-and-after is the evidence.
                     born = frozenset().union(*(set(store) - was_ids for was_ids, (_, store)
                                                in zip(existed, self._entity_stores())))
-                    refused = refuse_unauthored(self, changes, actor, via, gone, born)
+                    refused = refuse_unauthored(self, changes, actor, via, gone, born, stopped=stopped)
                     if refused:
                         # THE REFUSAL IS ONLY HONEST IF THE EDGE IS AS IT WAS: the store goes back
                         # first, the trace records a refused write, and the mint window SHUTS -- a

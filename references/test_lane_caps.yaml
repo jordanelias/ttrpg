@@ -231,6 +231,8 @@ lanes:
       - batch: B25-fi-questioning
         added: 1
         behaviour: 'test_vm_s2_b_word.py (H-947, B25 close): the utter the chooser forms cites the claims of his own ledger that hold the cell it says and not another value of it, and the Proposition the fold mints stores them as its support; the same act with its cites taken off mints an empty support'
+      - {batch: R04.c5, added: 1, behaviour: "guard_weight is the sum of the weights over guards_at, the persons present at a rung who owe a live unimposed oath to a seat held by someone also present, each once, in tenure order then sworn_to order"}
+      - {batch: R04.c5, added: 1, behaviour: "a detain on the exercised seat of a man the encounter stopped is admitted only for a man sworn to that seat, and an oath alone opens no warrant"}
   engine:
     base: 1043
     warrants:

@@ -247,6 +247,12 @@ DETERMINABLE_DISPOSALS = DISPOSABLE_KINDS | PETITIONED_DISPOSALS
 # creating Act), are the precondition's and the effect's -- `arrest`, #453 §10.4 step 5 (IN-12) --
 # because the gate never reads a Record's content (`founding`'s REJECTED reading, below).
 WARRANT = "warrant"
+# `detention` (B37.12, `HAP_C` edit 8, A-96/A-97) -- the holding of a man stopped trying to reach a guarded target,
+# by the guard who stopped him: an OPENING of a `detain` on the seat exercised (`via`), of a person whose access draw
+# THIS SAME ENCOUNTER ended in a Failure (`stopped`, handed down by the write's caller), by a man sworn to that seat
+# (`is_sworn_to`: a live oath, not an imposed sentence). Not a warrant: an oath grants no `dispatch` (A-97 dropped the
+# oath arm of `may_warrant`), so this basis reaches the one detain the Failure admits and nothing more.
+DETENTION = "detention"
 # [ASSUMPTION; medium; Jordan to correct; revert: name another remit act here, or drop the grant
 # conjunct from `may_warrant`]: `dispatch` is the act whose grant licenses a warrant. K-52 names it,
 # and a seat holds a remit act iff its row names it (`engine/season/offices.yaml`), so the posts that
@@ -1442,7 +1448,8 @@ def tenure_write_basis(w: "World", t: Tenure, was: Optional[Tenure], actor: Opti
                        released: frozenset = frozenset(), *,
                        born: frozenset = frozenset(),
                        rehomed: frozenset = frozenset(),
-                       revoked: frozenset = frozenset()) -> Optional[str]:
+                       revoked: frozenset = frozenset(),
+                       stopped: frozenset = frozenset()) -> Optional[str]:
     """F3's JUDGMENT FOR ONE CHANGED TENURE: the name of the basis that admits it, or `None`.
 
     `t` is the Tenure as it stands after the write; `was` is a detached copy of it from before, or
@@ -1463,6 +1470,9 @@ def tenure_write_basis(w: "World", t: Tenure, was: Optional[Tenure], actor: Opti
     where that seat's revocation disposal is a `ban` (`REVOCATION_DISPOSAL`), and who have not yet
     been banned for it -- computed by `refuse_unauthored` likewise; empty by default, so a lone-Tenure
     caller cannot get a revocation's `ban` under `T-o` (below).
+    `stopped` (B37.12) is the PERSONS whose access draw this same encounter ended in a Failure -- handed down by
+    the write's caller (`World.write`'s keyword), never observed here; empty by default, so every caller that
+    predates it is judged as before and only `detention` reads it.
 
     THE BASES, AND WHAT EACH MAY WRITE -- a basis admits a KIND of change, not any change:
 
@@ -1561,6 +1571,10 @@ def tenure_write_basis(w: "World", t: Tenure, was: Optional[Tenure], actor: Opti
                   `WARRANT_ACT`, whose purview reaches where the prisoner is. v9 SC-03a, K-52;
                   AUTHORITY-BOUND on `via`, reading Tenures and `state/` readers only. Its producer
                   is `arrest` (v9 IN-12 step 5).
+      `detention` an OPENING of a `detain` whose OBJECT is `via` (a seat), owned by a person in `stopped`,
+                  by an actor sworn to `via` (`is_sworn_to`). B37.12 (A-96/A-97); asked AFTER `warrant`,
+                  so a write `warrant` admits keeps its name. Its producer is `capture` on the formed
+                  act's Failure (`_eff_capture`'s `_stopped` licence).
       `seizure`   a PURE CLOSURE of another person's `hold` on a RECORD (never a seat's), by
                   `may_seize` -- `via` a seat the actor sits in, granted `SEIZURE_ACT`, whose purview
                   reaches the dispossessed's home. v9 IN-12 step 6; AUTHORITY-BOUND on `via`,
@@ -1746,6 +1760,12 @@ def tenure_write_basis(w: "World", t: Tenure, was: Optional[Tenure], actor: Opti
     if (opened and t.kind == DETAIN_KIND and t.object in w.offices
             and may_warrant(w, actor, via, t.subject)):
         return WARRANT
+    # B37.12 (`HAP_C` edit 8, A-96/A-97): THE DETENTION. An OPENED `detain` on the seat exercised, owned by a man whose
+    # access draw this encounter ended in a Failure (`stopped`, the caller's), by a man sworn to that seat. After
+    # `warrant`, so a write `warrant` admits keeps its name; an oath alone never reaches `warrant` (A-97).
+    if (opened and t.kind == DETAIN_KIND and t.subject in stopped and via is not None and t.object == via
+            and t.object in w.offices and is_sworn_to(w, actor, via)):
+        return DETENTION
     # v9 IN-12 step 6: THE SEIZURE. A PURE CLOSURE of another person's `hold` on a RECORD -- `seat` is
     # `None` (a `hold` on an Office is `conferral`'s and `T-o`'s alone, so a seat is never seized) and the
     # object is in `w.records` (existence only; the gate reads no content) -- by a seat the actor sits in,
@@ -1813,9 +1833,10 @@ def tenure_write_basis(w: "World", t: Tenure, was: Optional[Tenure], actor: Opti
 
 
 def refuse_unauthored(w: "World", changes: list, actor: Optional[str], via: Optional[str],
-                      gone: frozenset, born: frozenset = frozenset()) -> list:
+                      gone: frozenset, born: frozenset = frozenset(), *,
+                      stopped: frozenset = frozenset()) -> list:
     """Every `(t, was)` in `changes` that NO basis admits, as `(t, was)` pairs -- `[]` admits all.
-    `born` is passed through to every judgment, for `founding`.
+    `born` is passed through to every judgment, for `founding`; `stopped` likewise, for `detention` (B37.12).
 
     Asked by `World.write` after `apply()` and before anything is traced as written. It returns
     rather than raises so the store can put the tenures back FIRST: the refusal is only honest if
@@ -1851,7 +1872,7 @@ def refuse_unauthored(w: "World", changes: list, actor: Optional[str], via: Opti
     c_shut = Counter(was.subject for (t, was), closed in zip(changes, closes)
                      if closed and was.kind == "contain")
     rehomed = frozenset(s for s, n in c_open.items() if n == 1 and c_shut[s] >= 1)
-    bases = [tenure_write_basis(w, t, was, actor, via, gone, born=born, rehomed=rehomed)
+    bases = [tenure_write_basis(w, t, was, actor, via, gone, born=born, rehomed=rehomed, stopped=stopped)
              for t, was in changes]
     released = Counter(was.object for (t, was), basis, closed in zip(changes, bases, closes)
                        if closed and basis == T_M and was.kind == "hold")
@@ -1867,7 +1888,8 @@ def refuse_unauthored(w: "World", changes: list, actor: Optional[str], via: Opti
         # `+released` is the Counter with its spent (zero) entries dropped: what is left to hand on.
         if basis is None and (+released or +revoked):
             basis = tenure_write_basis(w, t, was, actor, via, gone, frozenset(+released),
-                                       born=born, rehomed=rehomed, revoked=frozenset(+revoked))
+                                       born=born, rehomed=rehomed, revoked=frozenset(+revoked),
+                                       stopped=stopped)
             if basis == HANDOVER:
                 released[t.object] -= 1
             elif basis == T_O:          # only the ban arm can answer `T-o` on a second pass
@@ -1923,7 +1945,9 @@ def not_yours(refused: list, actor: Optional[str], via: Optional[str], record_ki
               f"granted `{RETAIN_ACT}`), {RECRUITMENT} (a `commit` to a plot opened for "
               f"another person, by a plotter who holds and is committed to that plot), {WARRANT} (a "
               f"`detain` opened on a seat, for a person the exercised seat's purview reaches, by "
-              f"a holder granted `{WARRANT_ACT}`), {SEIZURE} (another person's `hold` on a "
+              f"a holder granted `{WARRANT_ACT}`), {DETENTION} (a `detain` opened on the "
+              f"exercised seat, for a person this encounter's access draw stopped, by a man sworn "
+              f"to that seat), {SEIZURE} (another person's `hold` on a "
               f"Record or a Rung closed, by a holder granted `{SEIZURE_ACT}` whose exercised "
               f"seat's purview reaches the object's place), {MUSTER} (another person's "
               f"`contain` re-homed, by a holder granted `{MUSTER_ACT}`, for a member of the "
