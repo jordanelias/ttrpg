@@ -5,7 +5,7 @@ that is not a boolean, never loads. Each test plants the defect in a copy of `ve
 the unplanted copy is the control.
 
 B11.66 (Exact edits 2 to 7). At `notice_arm: on` a bystander admitted to a deed draws once whether he saw it (`epistemic.notice`); the arm
-SHIPS `off`, and each test below sets the arm it reads. The hand world is `harness/scenarios.py`'s forging (`FORGER` forges in the room of
+SHIPS `on` (R07.fi, B98.18), and each test below sets the arm it reads. The hand world is `harness/scenarios.py`'s forging (`FORGER` forges in the room of
 two non-party witnesses, `p_low` and `p_mid`), flat-folded so the forging lands; `notice` is asked of the logged Event over many world
 seeds (the key is `H(seed, tick, pid, "notice:" + event id)`, so the seed is the sample), and the realm tests read the seeded realm.
 """
@@ -26,7 +26,6 @@ from engine.season.queries import cache
 from engine.season.state.attribution import live_cover
 from engine.season.state.carriers import Act, Event, Proposition, StateChange, Tenure
 from engine.season.harness.flat_fold import flat_fold
-from engine.season.tests._realm_goldens import SHIPPED
 from engine.season.tests.test_u1_capability_surface import _planted_verb_load, _refused, _row, _shipped_rows
 
 ON = DEFAULT_FIXTURES.sweep("notice_arm", "on")
@@ -35,10 +34,6 @@ BANDS = ("Failure", "Partial", "Success", "Overwhelming")
 HEAD = WITNESS_CHANNELS[0]
 SEEDS = range(200)
 
-#: THE ARM-OFF WORLD'S PINS: the realm content hash at seeds 0 to 2, one season, `notice_arm: off` set explicitly. `notice_arm` ships `off` (B11.67 flipped nothing), so the arm-off world
-#: IS the shipped realm and the three values are `_realm_goldens.SHIPPED[(s, 1)]`, read from it rather than copied (one pin, re-pinned once). ⚠ The coupling is deliberate while the arm
-#: ships `off`: the day it ships `on`, the shipped pins stop being the arm-off world's and this test must take its own values again (the B11.66 values are in `git log`).
-ARM_OFF_PINS = {s: SHIPPED[(s, 1)] for s in (0, 1, 2)}
 
 
 

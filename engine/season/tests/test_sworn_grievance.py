@@ -33,6 +33,10 @@ from ..state import gate
 from ..state.carriers import Act, Person, Rung, Tenure
 from ._scar_helpers import party_state, wounded
 
+import pytest
+
+pytestmark = pytest.mark.notice_off      # R07.fi B98.18: `notice_arm` ships `on`; this file reads what a bystander deposits
+
 HOLDER, OFFICE, KILLER = "p_high", "off_duke", "p_near"
 HOLD = "hold"
 CLOSED = "tenure.closed"
