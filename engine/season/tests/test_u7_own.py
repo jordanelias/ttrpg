@@ -31,6 +31,7 @@ import dataclasses
 
 import pytest
 
+from engine.season.tests._gov_fixtures import see
 from engine.season.data.verbs import COUNTERPARTY_CLAUSE, VERB_TABLE
 from engine.season.decision.options import opening_set
 from engine.season.harness import probes as P
@@ -38,8 +39,6 @@ from engine.season.data.matrix import Step, WriteClass
 from engine.season.loop.driver import SeasonDriver, mint_token, resolvable_verbs
 from engine.season.seam.contest import Resolution
 from engine.season.queries.world_q import hold_force
-from engine.season.epistemic import Seen
-from engine.season.queries.person_q import SEEN_PREDICATE
 from engine.season.state.carriers import Act, Claim, Question, View
 from ._seat_at_success import give_at_success  # noqa: F401  (the fixture; its reason is in its module)
 
@@ -76,7 +75,7 @@ def _view(w, pid):
 def _sees(w, pid, whom):
     """The sighting WITNESS deposits where two stand together, planted. `give` fans its `to` over the persons `Fixtures telling_hearers` names, which since v14 B49.04 is
     `seen_since_move` (`person_q.present_persons`: a firsthand `seen` claim since his newest movement), no longer every person he knows."""
-    w.persons[pid].ledger.append(Claim(f"c_u7_sees_{whom}", pid, whom, SEEN_PREDICATE, Seen(stratum="speech", who=whom), 1, "firsthand", 100, "own"))
+    see(w, pid, whom, when=1)
 
 
 def _formed(w, pid, verb, referents, fx=None):

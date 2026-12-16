@@ -19,10 +19,9 @@ from engine.season.decision.choose import _payload_of
 from engine.season.decision.options import seat_of
 from engine.season.loop.driver import SeasonDriver, mint_token
 from engine.season.queries import world_q as Q
-from engine.season.epistemic import SEEN_PREDICATE, Seen
 from engine.season.state.carriers import Act, Claim, Tenure
 
-from ._gov_fixtures import consent_waived  # noqa: F401  (the fixture; its reason is in its module)
+from ._gov_fixtures import consent_waived, see  # noqa: F401  (the fixture; its reason is in its module)
 from .test_in53_vacancy_need import _formed
 from ._seat_at_success import give_at_success  # noqa: F401  (the fixture; its reason is in its module)
 
@@ -165,7 +164,7 @@ def _beside_the_lord(w):
             t.until = w.tick
     w.add_tenure(Tenure("t_beside_lord", SWORN, Q.place_of(w, LORD), "contain", since=0))
     w.persons[LORD].ledger.append(_claim_about(LORD, SWORN, f"c_about_{LORD}"))
-    w.persons[LORD].ledger.append(Claim(f"c_saw_{SWORN}", LORD, SWORN, SEEN_PREDICATE, Seen(stratum="speech", who=SWORN), 0, "firsthand", 100, "own", 0))
+    see(w, LORD, SWORN)
 
 
 def _gives_of_land(w):

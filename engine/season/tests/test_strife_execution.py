@@ -48,6 +48,7 @@ from types import SimpleNamespace
 
 import pytest
 
+from ._gov_fixtures import see
 from ..data.rosters import DETAIN_KIND
 from ..harness.strife import Readers, classify, readers_for
 from ..state.carriers import Event, StateChange, Tenure
@@ -56,8 +57,6 @@ from ..decision import options as O
 from ..decision.options import opening_set, violence_context_of
 from ..loop.driver import mint_token
 from ..queries import world_q
-from ..epistemic import Seen
-from ..queries.person_q import SEEN_PREDICATE
 from ..state.carriers import Claim, Question
 from ..data.matrix import Step, WriteClass
 from .test_cp_t03_09_capture import ACTOR as CAPTOR, CAPTIVE, _world as _capture_world, _yielding_scene
@@ -85,7 +84,7 @@ def _sighting(w, holder, victim):
     offered to the persons `Fixtures telling_hearers` names (`options.py::_hears_by_presence`); since v14 B49.04 that is `seen_since_move`, `person_q.present_persons`
     (a person he holds a firsthand `seen` claim of since his own newest movement), no longer every person he knows. A hand-built world holds no sighting; a realm's
     WITNESS pass deposits one where the two stand together. No movement claim is held, so every firsthand sighting counts."""
-    w.persons[holder].ledger.append(Claim("c_sees_victim", holder, victim, SEEN_PREDICATE, Seen(stratum="speech", who=victim), 1, "firsthand", 100, "own"))
+    see(w, holder, victim, when=1)
 
 
 def _arrest_route(colocated=True):

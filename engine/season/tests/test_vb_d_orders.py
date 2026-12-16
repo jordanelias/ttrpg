@@ -18,7 +18,8 @@ from engine.season.decision import assemble
 from engine.season.decision.options import opening_set
 from engine.season.queries import world_q
 from engine.season.queries.person_q import commanded_read
-from engine.season.epistemic import SEEN_PREDICATE, Seen
+from engine.season.queries.person_q import known_persons
+from engine.season.tests._gov_fixtures import see
 from engine.season.state.carriers import Claim
 
 
@@ -35,8 +36,8 @@ def _formed(w, verbs, hold_claims, seen=False):
     for pid, p in w.persons.items():
         ambs = world_q.ambitions(w, p)
         if seen:
-            for j, other in enumerate(w.persons):
-                p.ledger.append(Claim(f"c_d1_saw_{pid}_{j}", pid, other, SEEN_PREDICATE, Seen(stratum="speech", who=other), w.tick, "firsthand", 100, "own", 0))
+            for other in list(known_persons(p.ledger, pid)):
+                see(w, pid, other, when=w.tick)
         if hold_claims:
             # B21.55: `issue` fans over the persons he reads as commanded (`commanded_read`), so he reads every other person as sworn
             # here -- D1 observes the writ's `terms`, not whom the seat may address.

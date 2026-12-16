@@ -36,9 +36,8 @@ from __future__ import annotations
 
 import pytest
 
+from ._gov_fixtures import see
 from ..data.rosters import OFFICES_SEATS
-from ..epistemic import SEEN_PREDICATE, Seen
-from ..state.carriers import Claim
 from ..decision import assemble
 from ..decision.options import opening_set
 from ..boot.realm import _first_holder
@@ -99,7 +98,7 @@ def _seeing_those_they_know(w):
     having seen. Each person is given a firsthand sighting of everyone he knows, so `tell` forms on the acquaintance (the premise below)."""
     for pid, p in w.persons.items():
         for k in known_persons(p.ledger, pid):
-            p.ledger.append(Claim(f"c_saw_{pid}_{k}", pid, k, SEEN_PREDICATE, Seen(stratum="speech", who=k), 0, "firsthand", 100, "own", 0))
+            see(w, pid, k)
     return w
 
 
