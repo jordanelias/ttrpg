@@ -660,7 +660,7 @@ def _marks(w: "World", bodies: dict, states: dict) -> dict:
     a `none`-arm party, written nothing, is not marked) at the engine's DEEPEST GATE SHORT OF FELLING -- `wounds >=
     max_wounds` on his lifted tracker (`rosters.yaml: wound_quantities`) -- and whose ceiling the mark lowers
     (`marked_ceiling`). `body_mark_model: none` (`H-258`, the control) marks nobody.
-    `drawn` (B14.23, `H-567`; not shipped): each such survivor rolls ONCE (`_mark_degree`, keyed `fight.mark`) and Failure lowers the ceiling
+    `drawn` (B14.23, `H-567`; shipped, B98.04): each such survivor rolls ONCE (`_mark_degree`, keyed `fight.mark`) and Failure lowers the ceiling
     twice (`marked_ceiling` applied twice), Partial once as `deepest_gate` does, Success and better not at all.
     [ASSUMPTION; medium; Jordan to correct; revert: `body_mark_model: none`]"""
     mode = w.fixtures.get("body_mark_model")

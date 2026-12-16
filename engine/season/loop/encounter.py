@@ -36,7 +36,7 @@ from engine.dice_engine.dice_engine import DEGREE_LABEL, Degree, degree_from_net
 
 from .resolve import _act_events, _canonical_order, _contests_of, _sequence_refusal
 from ..data.matrix import Step
-from ..data.rosters import DECLARED, UNTOUCHED
+from ..data.rosters import DECLARED, SEEN_COMING_KEY, UNTOUCHED
 from ..data.verbs import ACCESS_CLAUSE, ACCESS_CONTEXTS, VERB_TABLE
 from ..queries.world_q import guard_post, guard_weight, guards_at, place_of
 from ..seam import Resolution
@@ -50,6 +50,7 @@ from ..trace_log import TRACE
 # B37.14 (`HAP_C` edit 4, A-96): the verb the engine forms for the guard on a lost access draw, and the band that loses it.
 GUARD_VERB = "capture"
 _FAILURE = DEGREE_LABEL[Degree.FAILURE]
+_PARTIAL = DEGREE_LABEL[Degree.PARTIAL]    # the band that reaches him seen coming: the fight is fought without the opener's edge
 
 
 def encounter(self, token: Token, events: list,
@@ -107,7 +108,8 @@ def _access(self, w, token: Token, a: Act, row) -> list:
     Taken where the act's context of violence (`combat.context_of`) is one of `data/verbs.py::ACCESS_CONTEXTS` and the target's place
     (`place_of` the row's opponent) has a guard (`guard_weight` above 0): one roll, `sigma.py::access_margin`, keyed
     `H(seed, tick, actor, "access:" + act id)`. `[]` -- the scene is fought as before -- where no draw is taken or the draw is not a Failure
-    (Overwhelming, Success: he reaches the target; Partial: he reaches him seen coming, fought as `fight` [LIMIT: the notice draw taken as
+    (Overwhelming, Success: he reaches the target; Partial: he reaches him seen coming, fought as `fight` with the act's payload marked
+    `SEEN_COMING_KEY`, so `combat_input` gives the opener no edge -- the target fights at no disadvantage [LIMIT: the notice draw taken as
     certain for those present is not built; at `notice_arm` `off`, shipped, every co-present witness deposits already]).
 
     A FAILURE: he is stopped, seen and caught. His act ends with the row's `access` clause (`fight.stopped`, stamped with the band, no scene
@@ -126,6 +128,8 @@ def _access(self, w, token: Token, a: Act, row) -> list:
         return []
     margin = access_margin(w, a.actor, place, draw_factory(w.world_seed, lambda: w.tick)(a.actor, f"access:{a.id}"))
     band = DEGREE_LABEL[degree_from_net(margin.net, margin.ob)]
+    if band == _PARTIAL:        # a new dict on the stored act (the store holds this object), never a write into the declared payload
+        a.payload = {**a.payload, SEEN_COMING_KEY: True}
     if band != _FAILURE:
         return []
     TRACE.decision(f"{a.actor}'s access draw at {place} is a Failure", "B37.14/A-96",

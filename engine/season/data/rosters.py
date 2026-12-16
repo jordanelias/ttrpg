@@ -2359,6 +2359,10 @@ if not AMOUNT_SHARES or any(not (isinstance(s, str) and s.isdigit() and 1 <= int
 # the registry stays there). Not `choice_sourced`: the decline sets it, the chooser does not choose it, so it is in
 # neither `CHOICE_RANGES` nor `CHOICE_CARRIER`, and no roster names it.
 CONTEXT_KEY = "context"
+# B37.14's band table (`HAP_C`, Partial: "he reaches him and is seen coming: the target fights at no disadvantage"): THE PAYLOAD KEY
+# THE ACCESS DRAW SETS on an act whose draw landed Partial (`loop/encounter.py::_access`), read by `seam/wrappers/combat.py::seen_coming`
+# into `combat_input`, where it withholds the opener's edge as `expected_by` does. Set by the engine, never chosen, like `CONTEXT_KEY`.
+SEEN_COMING_KEY = "seen_coming"
 STORM = "storm"
 BESIEGE = "besiege"
 if STORM not in MARCH_POSTURES or not set(MARCH_POSTURES) <= {STORM, BESIEGE}:

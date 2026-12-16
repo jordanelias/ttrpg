@@ -586,15 +586,21 @@ def _scan(w, attacker, king, place, want) -> Act:
     raise AssertionError(f"no attack in 400 drew {want}")
 
 
-def test_failure_forms_the_guards_capture_on_the_attacker():
+def test_failure_forms_the_guards_capture_on_the_attacker(monkeypatch):
     """`HAP_C` "Gate": at the hardest `guard_ob` the first attack whose keyed draw is a Failure is stopped -- (a) `fight.stopped`
     for his act; (b) he is detained, his one live `detain` running to the seat the first of `guards_at` guards there, and
     `person.captured` emitted; (c) the formed act's actor is that guard; (d, e) no wound and no death, his own fight writing no
     `body` or `exists`; (f) after WITNESS the guard holds a claim of `fight.stopped`; (g) `may_warrant` is False for that guard,
     and the gate's basis for the opened edge is `detention` with `stopped={attacker}`.
     CONTRARY ARM: the guard's oath ended before the draw: no `fight.stopped`, no custody, the scene fought.
-    CONTROL ARM: the easiest `guard_ob` and an attack whose draw reaches him: no `fight.stopped`, no custody, the scene fought.
-    FALSIFIERS: remove the formed `capture`, or the gate's `detention` clause, and (b) fails."""
+    CONTROL ARM: the easiest `guard_ob` and an attack whose draw reaches him: no `fight.stopped`, no custody, the scene fought,
+    the opener carrying `surprise_level`. PARTIAL ARM: an attack whose draw lands Partial reaches him seen coming: the scene is
+    fought and the opener carries no edge (`opener_edge` `None`).
+    FALSIFIERS: remove the formed `capture`, or the gate's `detention` clause, and (b) fails; drop the Partial's `SEEN_COMING_KEY`
+    (`encounter._access`) or its reading (`combat.resolve`) and the Partial arm carries the edge."""
+    edges = []
+    real = combat.combat_input
+    monkeypatch.setattr(combat, "combat_input", lambda *a, **k: (lambda inp: edges.append(inp.opener_edge) or inp)(real(*a, **k)))
     w, d, attacker, king, place = _guarded("hard")
     guard = world_q.guards_at(w, place)[0]
     via = world_q.guard_post(w, place, guard)
@@ -628,12 +634,23 @@ def test_failure_forms_the_guards_capture_on_the_attacker():
     # THE CONTROL ARM: the draw reaches him -- the scene is fought as `fight`.
     w, d, attacker, king, place = _guarded("plain")
     a = _scan(w, attacker, king, place, {"Success", "Overwhelming"})
+    edges.clear()
     out = _encounter(w, d, a)
     checked = 0
     assert not {"fight.stopped", "person.captured"} & {e.kind for e in out}
     assert not world_q.restrained(w, attacker, "detain")
     checked += bool({e.kind for e in out if a.id in e.causes} & set(V.VERB_TABLE["fight"].emits) - {"fight.declared"})
     assert checked >= 1, "the reached attack fought no scene"
+    level = w.fixtures.get("surprise_level")
+    assert level is not None and edges and set(edges) == {level}, (level, edges)     # reached unseen: the opener's edge stands
+    # THE PARTIAL ARM: reached, seen coming -- the scene is fought, and the target fights at no disadvantage.
+    w, d, attacker, king, place = _guarded("plain")
+    a = _scan(w, attacker, king, place, {"Partial"})
+    edges.clear()
+    out = _encounter(w, d, a)
+    assert not {"fight.stopped", "person.captured"} & {e.kind for e in out}
+    assert {e.kind for e in out if a.id in e.causes} & set(V.VERB_TABLE["fight"].emits) - {"fight.declared"}
+    assert edges and set(edges) == {None}, edges
 
 
 # THE SHIPPED `enmity_floor` (B98.50, H-1321; `HAP_C` "Gate", A-16): the band is read on the shipped realm (`build_realm(seed)`,

@@ -78,7 +78,7 @@ from typing import Any, Callable, Optional
 from engine.dice_engine.draw import Draw
 from engine.dice_engine.sigma_leverage import levels_to_net_sigma
 
-from ...data.rosters import ESTIMATE_OUTCOMES, FELLED, WOUND_QUANTITIES, capability_rows, require_use_site, when_holds
+from ...data.rosters import ESTIMATE_OUTCOMES, FELLED, SEEN_COMING_KEY, WOUND_QUANTITIES, capability_rows, require_use_site, when_holds
 from ...data.verbs import CONTEXT_KEY, CONTEXT_TERMS, DETAINEE_CLASS, DUEL_TERMS_BY_VERB, ENEMY_CLASS
 from ...decision import body_band_penalty
 from ...gaps import Forbidden, Unspecified
@@ -288,6 +288,13 @@ def context_of(act: Any) -> Optional[str]:
     return payload.get(CONTEXT_KEY) if isinstance(payload, dict) else None
 
 
+def seen_coming(act: Any) -> bool:
+    """B37.14 (the band table's Partial): DID THE TARGET SEE THE ACTOR COMING -- its payload's `SEEN_COMING_KEY`, which the access draw
+    (`loop/encounter.py::_access`) sets on a Partial. `False` for every act it did not mark."""
+    payload = getattr(act, "payload", None)
+    return isinstance(payload, dict) and bool(payload.get(SEEN_COMING_KEY))
+
+
 def _cause_act(w: Any, causes: list) -> Any:
     """THE CAUSING ACT, read off the act store (`World.acts`; RESOLVE records the act before it reaches the seam,
     `loop/resolve.py`), or `None` (no cause, a cause the store does not hold, or a world with no store)."""
@@ -333,7 +340,7 @@ def believed_picture(w: Any, believer: Any, pid: str) -> tuple:
 
 def combat_input(w: Any, claimants: list, verb: str, record: Optional[str] = None, *, believer: Any = None,
                  mortal_keyed: bool = True, cause: str = "", context: Optional[str] = None,
-                 terms: Optional[str] = None) -> PersonalCombatInput:
+                 terms: Optional[str] = None, seen: bool = False) -> PersonalCombatInput:
     """THE HOST INPUT BUILDER (plan position `31b`, A-25): `World` -> the frozen record the fight reads.
 
     Reads `w.persons` (the two claimants), `w.records` (a challenge's `stakes`, through `stakes_of`), `w.fixtures`
@@ -375,7 +382,10 @@ def combat_input(w: Any, claimants: list, verb: str, record: Optional[str] = Non
     off its own private stream and its shares are the dealt fight's distribution, the draw included.
 
     `terms` (the random-pairs instrument, `harness/pairs.py`) names the terms outright, in place of the roster's line for `verb`, so `mortal`'s
-    obstacle is read at the terms the pair is fought under; `None` (every other caller) takes `duel_terms_of`'s one path."""
+    obstacle is read at the terms the pair is fought under; `None` (every other caller) takes `duel_terms_of`'s one path.
+
+    `seen` (B37.14's Partial band) is the causing act's `seen_coming`: the target saw the actor coming, so -- `expected_by`'s second
+    source -- the opener has no edge. `False` (every caller but `resolve`, and every act the access draw did not land Partial) reads as before."""
     a_id, b_id = claimants[0], claimants[1]
     terms = terms if terms is not None else duel_terms_of(verb, stakes_of(w, record), context)
     pa, pb = w.persons[a_id], w.persons[b_id]
@@ -387,8 +397,9 @@ def combat_input(w: Any, claimants: list, verb: str, record: Optional[str] = Non
     # not expect the actor (`options.expected_by` over his frozen interior, the WORLD's person whoever `believer` is: what he expected is his own),
     # else `None`. The `Enemy` and `Detainee` classes the `war` and `crime` readers read are stamped here as `questions_for` stamps them
     # (`enemies_heard`, `detainees_held`), on a question that carries nothing else. `None` (the control) reads nothing; B98.51 ships `moderate`.
+    # `seen` (B37.14, a Partial access draw): he saw him coming, which expects him as `expected_by` does.
     level = w.fixtures.get("surprise_level")
-    opener_edge = None if level is None or expected_by(
+    opener_edge = None if level is None or seen or expected_by(
         interior_of(pb, w.tick, w.fixtures.claim_decay()), a_id,
         Question(f"q:expects:{b_id}", "need", (), b_id, classes=tuple((e, ENEMY_CLASS) for e in enemies_heard(w, pb))
                  + tuple((d, DETAINEE_CLASS) for d in detainees_held(w, pb))), w.fixtures) else level
@@ -620,7 +631,8 @@ def resolve(w: Any, claimants: list, causes: list, prize: Any, *,
     if a_id == b_id:   # `fight_estimate`'s own line: one id as both claimants is refused before the engine is called
         return _party_gap(a_id, b_id)
     act = _cause_act(w, causes)          # v10 PC-10b: the Record the act is about (a `challenge`'s stakes) and, B15.08, the context that formed it
-    inp = combat_input(w, claimants, verb, record_of(act), cause=causes[0] if causes else "", context=context_of(act))
+    inp = combat_input(w, claimants, verb, record_of(act), cause=causes[0] if causes else "", context=context_of(act),
+                       seen=seen_coming(act))
     rng = draw_factory(w.world_seed, lambda: w.tick)(a_id, f"contest:{prize}:{causes[0] if causes else ''}")
     entry, refusal = entry_for(prize, _PROVIDER)
     if entry is None:
