@@ -13,18 +13,20 @@ from __future__ import annotations
 
 from engine.dice_engine.dice_engine import DEGREE_LABEL, Degree
 
-from ..data.rosters import RAZE_TARGET_KINDS, RUNG_KINDS, SITE_KINDS
-from ..queries.world_q import holder_faction_of, made_id, mustered, works_target   # B12c.19: `made_id` is `queries/world_q.py`'s, the one owner of the made thing's id (`works_unmade` reads it too)
+from ..data.rosters import RUNG_KINDS, SITE_KINDS
+from ..queries.world_q import made_id, may_ruin, works_target   # B12c.19: `made_id` is `queries/world_q.py`'s, the one owner of the made thing's id (`works_unmade` reads it too)
 from ..state.carriers import Rung, Site, Tenure
 from ..state.gate import NO_CHANGE, Change, Subject
 from ..state.ids import H
 from ..state.world import rung_kind_ascends
 from ..trace_log import TRACE
 
-from .effects_shared import _debit, _decline_ascent, _operand, _shift, effect_for, occupying_faction, whole_amount
+from .effects_economy import _fall
+from .effects_shared import _debit, _decline_ascent, _exercised_office, _operand, _shift, effect_for, whole_amount
 
 # B12c.21: the two bands `_cost` names -- the lost draw (nothing made, its share lost) and the one an unmet overrun is priced as.
 _FAILURE, _PARTIAL = DEGREE_LABEL[Degree.FAILURE], DEGREE_LABEL[Degree.PARTIAL]
+_SUCCESS, _OVERWHELMING = DEGREE_LABEL[Degree.SUCCESS], DEGREE_LABEL[Degree.OVERWHELMING]
 
 
 def _works_named(w: "World", a: "Act") -> tuple:
@@ -320,61 +322,51 @@ def _eff_build(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
 
 @effect_for("raze")
 def _eff_raze(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
-    """v9 IN-12 step 11 (#453 §9.2 `raze`, §10.4 step 11) -- AN OCCUPIED SETTLEMENT IS RAZED: the Rung
-    ends (`(Rung, exists)` -> absent) and every live Tenure naming it closes in the same write. The
-    closer of `H-166` limit 3 (*"`w.rungs` now grows and nothing shrinks it"*), built after that row's
-    own order: the cost (limit 1) and the holder (limit 2) landed at v9 IN-28.
+    """B22.31 (`14_VERBS_PHYSICAL_B` B2, the grading): `raze` IS ONE DRAW OVER FOUR BANDS (`contests: "a task"`, `sabotage`'s shape; the pool is the commander's `command`, the obstacle `routine` plus the
+    town's standing fabric as the OBS member `ruin`, `seam/wrappers/sigma.py::_ruins_a_town`). THE LICENCE IS `world_q.may_ruin`, the one owner `towns_occupied` forms by: the seat's faction is mustered at a
+    `raze_target_kinds` town and occupies it or took it (B22.30). BY BAND: Overwhelming and Success move `Fixtures raze_sack_share[band]` per mille of each store of the town to the exercised seat's rung (`_shift`,
+    `requisition`'s two-sided shape), end every Site naming the town, then delete the Rung as before; Partial moves its share, and lowers each Site's `condition` by `_fall` (`sabotage`'s formula) and the town
+    stands; Failure writes nothing (the fold earns `raze.resisted` for the band, no Change is made). A flat fold (`res` None) is a Success. A seat whose rung is no rung takes no sack and the stores go with the town.
 
-    THE LICENCE IS OCCUPATION, READ AS `seize`'s RUNG HALF READS IT (`loop/effects_information.py::
-    _seize_rung`, whose inlined read this copies, the entry's instruction): the exercised seat's FACTION
-    (`seat_faction`) occupying the settlement (`world_q.occupies`, the one reading of that), the
-    settlement held by ANOTHER faction (`holder_faction_of`). DECLINES (`NO_CHANGE` ->
-    `raze.refused`), each one change from an admitted razing:
-      * the subject is no Rung, or not a `raze_target_kinds` kind (a settlement: a territory is marched on
-        and seized and never razed; occupation is defined only at the places a march arrives at) [ASSUMPTION; medium; Jordan to
-        correct; revert: any Rung kind, the licence still occupation];
-      * the exercised seat has no faction;
-      * nobody holds the settlement (`holder_faction_of` is `None`: the explicit decline of B21b.06, CP-T09-04 (a), which stands whatever
-        `occupying_faction`'s `unheld` default is -- `_seize_rung` lifts that default with `unheld=True`, `raze` never does) or the seat's own
-        faction does -- a faction does not raze its own town;
-      * the seat's faction is not mustered there (NO ARMY: the entry's falsifier).
-      * (B21b.04, CP-T09-04 (b), through `occupying_faction`) no field was won there this season and the seat's people there are not strictly more than the
-        holder's (`world_q.seat_people_at` against `mustered`): a held town is razed by the larger party, as it is seized.
-    ⚠ NOT COPIED FROM `_seize_rung`: its decline on an actor not committed to the seat's faction. Its
-    stated reason is that `seize` writes the ACTOR'S OWN `hold`; `raze` writes no title, so the reason
-    does not reach it. The seat's authority to act at all is the fold's (eligibility `remit:dispatch`
-    via `seat_hold`, the row's `existence` conjunct).
+    THE CASCADE IS LAYER 1's, AND IT IS ALL OF IT (`architecture/meta/04_CODE_ARCHITECTURE.md` §B.8's row *subject or object ceases to exist*: *"`destroy` sets `until` on every Tenure naming the id and
+    nothing else"*): every live edge whose subject or object is the Rung -- its own `contain` in its parent, the `contain`/`reside` of what stands in it, any `hold` on it -- closes, and the gate admits each
+    closure under `cascade` (`state/gate.py`: the Rung is in the write's `gone`), save the razer's own `contain` there, which closes under `T-m` first (`test_in12_raze.py`). `_eff_destroy_record`'s body, on the
+    Rung store. ⚠ NOTHING IS RE-HOMED, AND THAT IS #453's OWN RECORDED GAP (*"persons contained in a razed Rung are left placeless by the cascade"*) and `H-228`'s: a quarter or hearth in the town becomes a
+    root of its own, and a person or cohort standing in it is placeless.
 
-    THE CASCADE IS LAYER 1's, AND IT IS ALL OF IT (`architecture/meta/04_CODE_ARCHITECTURE.md` §B.8's
-    row *subject or object ceases to exist*: *"`destroy` sets `until` on every Tenure naming the id
-    and nothing else"*): every live edge whose subject or object is the Rung -- its own `contain` in
-    its parent, the `contain`/`reside` of what stands in it, any `hold` on it -- closes, and the gate
-    admits each closure under `cascade` (`state/gate.py`: the Rung is in the write's `gone`), save the razer's
-    own `contain` there, which closes under `T-m` first (`test_in12_raze.py`).
-    `_eff_destroy_record`'s body, on the Rung store (it closes every live edge naming the Rung, subject or object; `destroy_record`'s closes the object only). ⚠ NOTHING IS RE-HOMED, AND THAT IS #453's OWN
-    RECORDED GAP (*"persons contained in a razed Rung are left placeless by the cascade"*) and `H-228`'s:
-    a quarter or hearth in the town becomes a root of its own, a person or cohort standing in it is
-    placeless, and a Site or Record whose `rung` field names it keeps naming an id the world no
-    longer holds (a field, not a Tenure, so the cascade does not reach it). Ending the Sites with
-    their Rung, or re-homing what stood in it, is a write Layer 1 does not license here.
-
-    G4 -- WHAT IT NAMES: THE RUNG, whole, earning `rung.razed`; it always moves (present -> absent).
-    The closed edges are the cascade and are not named, as `destroy_record`'s are not."""
+    G4 -- WHAT IT NAMES: the Rung (`rung.razed`) and each Site it ends (`site.razed`) on a winning band, each Site it lowers (`site.damaged`) at Partial, and the seat's rung where stores moved."""
     rid = _operand(a, "subject")
-    # ED-IN-0306 phase 4: a territory is marched on and occupied now, and still not razed (`raze_target_kinds`).
-    # B21b.06 (CP-T09-04 (a)): nobody holds the place -> declined HERE, explicitly, whatever `occupying_faction`'s `unheld` default is (`seize` lifts it for its
-    # Rung half; razing a place nobody holds is no act of an army against a holder).
-    if rid in w.rungs and holder_faction_of(w, rid) is None:
+    # ED-IN-0306 phase 4: a territory is marched on and occupied now, and still not razed (`raze_target_kinds`, `may_ruin`'s own first test). B21b.06 (CP-T09-04 (a)): nobody holds the place -> declined,
+    # whatever `occupying_faction`'s `unheld` default is (`may_ruin` reads the holder arm only for a held place).
+    if rid not in w.rungs or not may_ruin(w, a.via, rid):
         return NO_CHANGE
-    mine = occupying_faction(w, a.via, rid) if rid in w.rungs and w.rungs[rid].kind in RAZE_TARGET_KINDS else None
-    # Razing stays the act of the army that is IN the town: a territory's occupation carries a settlement's
-    # SEIZURE (the title), not its destruction.
-    if mine is None or not mustered(w, rid, mine):
-        return NO_CHANGE
+    band = _SUCCESS if res is None else res.degree
+    share = (w.fixtures.get("raze_sack_share") or {}).get(band)
+    src = w.rungs[rid]
+    office = _exercised_office(w, a)
+    dst = w.rungs.get(office.rung) if office is not None and office.rung is not None else None
+    sacks = [] if dst is None or not isinstance(share, int) else [
+        (k, n) for k, held in sorted((src.stores or {}).items()) if (n := held * share // 1000) > 0]    # [JUSTIFIED: engine/season/hole_register.yaml H-1281 -- 1000 is the per-mille unit `raze_sack_share` is stated in]
+    sites = sorted((s for s in w.sites.values() if s.rung == rid), key=lambda s: s.id)
+    ends = band in (_OVERWHELMING, _SUCCESS)
+    falls = [] if ends or band != _PARTIAL else [(s, n) for s in sites if (n := _fall(w, s, res)) > 0]
 
     def perform() -> None:
-        del w.rungs[rid]
-        for t in w.tenures:
-            if t.live and (t.subject == rid or t.object == rid):
-                t.until = w.tick
-    return Change((Subject.entity("rungs", rid, "rung.razed"),), perform)
+        for k, n in sacks:
+            _shift(src, dst, k, n)
+        if ends:
+            for s in sites:
+                del w.sites[s.id]
+            del w.rungs[rid]
+            for t in w.tenures:
+                if t.live and (t.subject == rid or t.object == rid):
+                    t.until = w.tick
+        for s, n in falls:
+            s.condition = max(0, s.condition - n)
+    earned = "rung.razed" if ends else "site.damaged"      # the sack rides the band's own kind: the razing, or the damage
+    named = [Subject.entity("rungs", src.id, earned), Subject.entity("rungs", dst.id, earned)] if sacks else []   # the two sides of a sack, `requisition`'s shape
+    if ends:
+        return Change((Subject.entity("rungs", rid, "rung.razed"),) + tuple(Subject.entity("sites", s.id, "site.razed") for s in sites) + tuple(named[1:]), perform)
+    if not (sacks or falls):
+        return NO_CHANGE
+    return Change(tuple(Subject.entity("sites", s.id, earns="site.damaged", fields=("condition",)) for s, _ in falls) + tuple(named), perform)

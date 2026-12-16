@@ -448,7 +448,7 @@ rows:
     class:   "ACTS"
     social:  "true"
     by:      "W2/H-41 -- building a site. ⚠ PRODUCED SINCE PLAN POSITION `24e`: `build` (`verb_table.yaml`, `loop/effects.py::_eff_build`) mints a Site of a works' plan kind at the rung it names, at condition 0; the `unproduced:` cell is deleted in the same commit, as loader invariant 2 requires"
-    emits:   "`site.built`"
+    emits:   "`site.built` · `site.razed`"
   - kind:    "Tenure"
     field:   "degree"
     # `ENC` ADDED AT B24.10: the disposal `determine` opens is graded at the band the bench's close decided, at ENCOUNTER (as `(DocketItem, matter)`).
