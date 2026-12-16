@@ -3,11 +3,11 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 125,
-    "total": 594,
-    "uncited": 469,
+    "total": 595,
+    "uncited": 470,
     "of_which_assumption_grade": 7
   },
-  "count": 594,
+  "count": 595,
   "by_module": {
     "engine.dice_engine": 13,
     "engine.season": 54,
@@ -16,7 +16,7 @@
     "fieldwork": 15,
     "overview": 5,
     "threadwork": 28,
-    "engine.season.settings": 300,
+    "engine.season.settings": 301,
     "engine.season.realm": 11
   },
   "params": [
@@ -56755,6 +56755,21 @@
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
       "note": "",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.raze_sack_share",
+      "name": "raze_sack_share",
+      "value": {
+        "Overwhelming": 1000,
+        "Success": 500,
+        "Partial": 250
+      },
+      "kind": "table",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-1281`",
       "citation": null,
       "citation_grade": null
     },
