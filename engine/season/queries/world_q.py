@@ -106,7 +106,7 @@ from ..data.verbs import DEED_KINDS, VERB_CAPABILITY
 from .person_q import PAIRED_KINDS, opinion
 from ..state.attribution import (  # noqa: F401 -- re-exported
     a_stage_unmatured, anchor_of, causing_act, event_by_id, matured_terms)
-from ..state.carriers import Person, Proposition, Question, Said, Site, Tenure
+from ..state.carriers import Person, Proposition, Question, Said, Site, Tenure, in_custody
 # ⚠ `parent_of` AND `descendants` ARE RE-EXPORTED, NOT DEFINED HERE. The write gate's F3 clause needs
 # both -- ruling (3)'s parent rung and ruling (4)'s purview subtree -- and the gate is in `state/`,
 # which may not import this module. These names are the same function objects as `state/containment`'s.
@@ -6735,7 +6735,10 @@ def attention_key(w: World, p: Person, ambs: Optional[list] = None,
     state against the stores his edges name (AX-2). An org that expects nothing (no template, no goal)
     reads `0.0`.
 
-    INSIDE TIER 1 AN UNMET NEED IS ATTENDED FIRST, THE LARGER FIRST (B10.70): the key's second slot is
+    S-R04.c3.01: IN TIER 1 A DOCKETED MATTER BEFORE HIS BENCH COMES BEFORE AN UNMET NEED -- the question about a docketing claim whose docketed matter a seat of his granting `determine` sits over
+    (`judges_over`: `sits_over` the matter's home, so it reads where that man stands as the summons tier reads a room's docket). He holds no seat in custody (`in_custody`).
+
+    INSIDE TIER 1 (BEHIND THAT) AN UNMET NEED IS ATTENDED FIRST, THE LARGER FIRST (B10.70): the key's second slot is
     `-need`, where `need` is the held claim's value when its predicate's stem is
     `data/requires.py::SHORTFALL_PREDICATE` (MATTER writes it; `decision/options.py::_from_shortfall_claim`
     reads it) and `0.0` otherwise, so a steward who holds a shortfall claim about his own granary answers
@@ -6804,7 +6807,7 @@ def attention_key(w: World, p: Person, ambs: Optional[list] = None,
     @functools.cache
     def benches() -> tuple:
         """The offices `p` holds live that grant `determine` (his bench seats), for the docket tier below."""
-        return tuple(w.offices[t.object] for t in p.tenures if t.kind == "hold" and t.live and t.object in w.offices and "determine" in t.granted_acts)
+        return () if in_custody(p.tenures) else tuple(w.offices[t.object] for t in p.tenures if t.kind == "hold" and t.live and t.object in w.offices and BENCH_BASIS in t.granted_acts)
 
     def judges_over(matter: str) -> bool:
         place = place_of(w, matter)
@@ -6855,11 +6858,6 @@ def attention_key(w: World, p: Person, ambs: Optional[list] = None,
             return (0, -math.inf) + tie
         held = held_by_id.get(q.about)
         own = held is not None and held.doer == p.id
-        # S-R04.c3.01 [ASSUMPTION; medium; Jordan to correct; revert: drop these three lines, and a docketed matter reaches a judge only when it sorts first by chance]: A DOCKETED MATTER HEADS TIER 1
-        # FOR THE JUDGE WHOSE BENCH SITS OVER IT -- the question about a docketing claim (`DOCKETING_KINDS`) whose matter is a person a seat of his granting `determine` sits over
-        # (`state/gate.py::sits_over`), not himself. `question_aggregation_rule` is `first`, so a docket question that sorts below tier 1 reaches nobody and `determine` forms on no matter.
-        if held is not None and held.predicate in DOCKETING_KINDS and not own and any(m in w.persons and m != p.id and judges_over(m) for m in about):
-            return (1, -math.inf) + tie
         # CR-10, arm D2 (A1-05): the own-act screen demotes a tier-0 echo and tiers 2 and 4 as ever, and
         # SPARES a tier-1 one -- a claim recording his own act on his own tenure's object or inside his
         # seat's purview is answered as tier 1.
@@ -6868,6 +6866,12 @@ def attention_key(w: World, p: Person, ambs: Optional[list] = None,
                 return (4, 0.0) + tie
             return (0, -max(salience(pid) for pid, refs in refs_of.items()
                             if any(r in refs for r in about))) + tie
+        # S-R04.c3.01 [ASSUMPTION; medium; Jordan to correct; revert: drop this branch and `benches`/`judges_over` above]: A DOCKETED MATTER HEADS TIER 1 FOR THE JUDGE WHOSE BENCH SITS OVER IT -- the
+        # question about a docketing claim (`DOCKETING_KINDS`) whose docketed matter (`docketed_by`, never the claim's own subjects) is a person other than himself that a seat of his granting
+        # `determine` sits over (`sits_over`); AFTER the aims test, so an ambition's tier 0 stands. `question_aggregation_rule` is `first`, so a docket question below tier 1 reaches nobody
+        # and `determine` forms on no matter. It ranks before an unmet need in tier 1: a matter before his bench is answered ahead of his stewardship.
+        if held is not None and not own and held.predicate in DOCKETING_KINDS and any(m in w.persons and m != p.id and judges_over(m) for m in docketed_by(w, held)):
+            return (1, -math.inf) + tie
         if any(r in mine for r in about):
             return (1, -unmet_need(held)) + tie
         if own or held is None:

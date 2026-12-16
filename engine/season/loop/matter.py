@@ -452,15 +452,19 @@ def _die(w: "World", token: Token, pid: str, cause: Optional[str] = None) -> Non
 def dock_petitions(w: "World", token: Token) -> None:
     """S-R04.c3.01 [ASSUMPTION; medium; Jordan to correct; revert: drop the call in `matter()`, this function, `rosters.yaml: matter_docketing_kinds` and its `event_reach` row]
     -- A HELD COMPLAINT IS DOCKETED FOR THE JUDGE IT WAS ADDRESSED TO. A `petition` Record is a complaint (`terms` the man it is about, `to` the persons it is addressed to); nothing
-    puts one before a bench unless its holder `carry`s it, and nobody did. Each season, for each petition whose matter is a person not yet docketed and whose petition and matter have
-    never been docketed (`DOCKETING_KINDS`, read through `world_q._docketing_ref`), a person it is addressed to who holds a live seat granting `determine` that SITS OVER the
-    matter's place (`state/gate.py::sits_over`, the write gate's own test; the matter is not himself) has it docketed, one per seat per season: one gate write of the docket item
-    `carry` writes (`_docket_item`, the petition named under `DOCKET_PETITION`), `matter.docketed` its Event, `causes[]` the Event that made the petition Record (AX-5), its anchor the
-    petition. What a judge docketed here is exactly what he was sent: the complaint is the petition's, read from the Record (matter), never from his ledger; and the Event reaches
-    the realm (`witness_channels.event_reach`), so the judge's ledger holds it and `world_q.docket_question` asks him to speak and determine."""
+    puts one before a bench unless its holder `carry`s it, and nobody did. Each season, for each petition never docketed (a `DOCKETING_KINDS` Event whose `_docketing_ref` is the petition)
+    whose matter is a person not on the docket now, a person it is addressed to who holds a live seat granting `determine` (`BENCH_BASIS`) that SITS OVER the matter's place
+    (`state/gate.py::sits_over`, the write gate's own test), is not himself the matter and is not in custody (a detained holder's seats are suspended, `state/gate.py::_seat_grants`)
+    has it docketed, one per seat per season: one gate write of the docket item `carry` writes (`_docket_item`, the petition named under `DOCKET_PETITION`), `matter.docketed` its Event,
+    `causes[]` the Event that first named the petition Record, its making (AX-5), its anchor the petition. The complaint is the petition's, read from the Record (matter), never from a
+    judge's ledger; the Event reaches the realm (`witness_channels.event_reach`), so the judge's ledger holds it and `world_q.docket_question` asks him to speak and determine.
+    Only the petition is remembered, so a second petition about a man docketed and since cleared is docketed in its turn: a new complaint, not the old one twice.
+    ⚠ LAYER 1, GRADED CONVENTION (S-R04.c3.01; the lapse pass below is the same kind of read): `04` §A.2:173 gives `DocketItem` to CALENDAR and §A.2:174 gives MATTER "ttl/term" reads; this
+    pass reads Records, the log and Tenures, each read MATTER already makes elsewhere in this file, and writes `(DocketItem, matter)`, a cell the write matrix gives MATTER."""
     from .effects_information import _docket_item
-    from ..queries.person_q import ABOUT_KEYS
-    from ..state.gate import sits_over
+    from ..queries.person_q import ABOUT_KEYS, addressees_of
+    from ..state.carriers import in_custody
+    from ..state.gate import BENCH_BASIS, sits_over
     done = {world_q._docketing_ref(w, e) for e in w.log if e.kind in world_q.DOCKETING_KINDS} - {None}
     used: set = set()
     for rid in sorted(w.records):
@@ -469,21 +473,21 @@ def dock_petitions(w: "World", token: Token) -> None:
             continue
         sm = rec.subject_matter or {}
         matter = sm.get(ABOUT_KEYS.get("petition"))
-        if not isinstance(matter, str) or matter not in w.persons or matter in done or world_q.docketed(w, matter):
+        if not isinstance(matter, str) or matter not in w.persons or world_q.docketed(w, matter):
             continue
         place = world_q.place_of(w, matter)
-        seat = next((t.object for to in sm.get("to") or () if to in w.persons and to != matter
+        seat = next((t.object for to in addressees_of(sm) if to in w.persons and to != matter and not in_custody(w.persons[to].tenures)
                      for t in w.persons[to].tenures
                      if t.kind == "hold" and t.live and t.object in w.offices and t.object not in used
-                     and "determine" in t.granted_acts and sits_over(w, w.offices[t.object], place)), None)
+                     and BENCH_BASIS in t.granted_acts and sits_over(w, w.offices[t.object], place)), None)
         if seat is None:
             continue
         used.add(seat)
-        made = next((e.id for e in reversed(w.log) if any(c.subject == rid for c in e.changes)), ROOT)
+        first = w.first_event_naming(rid)
         item = _docket_item(matter, None, rid)
         w.write("DocketItem", token, lambda item=item: w.docket.append(item),
                 record_kind="DocketItem", fieldname="matter", driver="Event",
-                emits="matter.docketed", subject=rid, causes=[made])
+                emits="matter.docketed", subject=rid, causes=[first.id if first is not None else ROOT])
 
 
 def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[Event]:
@@ -641,7 +645,7 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
                 emits="matter.lapsed", subject=subject,
                 causes=[docketed_by_ev] if docketed_by_ev else [ROOT])
 
-    # -- A HELD COMPLAINT IS PUT BEFORE THE BENCH IT WAS ADDRESSED TO (S-R04.c3.01), after the lapse so a matter lapsed this season is not docketed again in it
+    # -- A HELD COMPLAINT IS PUT BEFORE THE BENCH IT WAS ADDRESSED TO (S-R04.c3.01); `rid in done` is what stops a petition being docketed twice, not this pass's place after the lapse
     dock_petitions(w, token)
 
     # -- CLAIM CONFIDENCE DECAY IS NOT WRITTEN HERE (B09.01; `W4` / `H-40`) ---------------------------

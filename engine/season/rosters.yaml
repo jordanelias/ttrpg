@@ -409,7 +409,9 @@ rosters:
     # kind a verb row of that stratum emits, and `from_unrest:` names ONE reach for the coercive kinds `person_q.stability`
     # reads (`standing_routes.kinds.dominance`) less `person.died` -- both derived, never spelt out here. A value is `room`
     # (the Event's own place) or a member of `rung_kinds` (`data/rosters.py::check_event_reach` refuses any other).
-    # THE TABLE, KIND BY KIND, AND WHY (`person.died` is NOT a key: A-33 -- a death reaches only those who were there,
+    #   a matter docketed by MATTER (`matter.docketed`) -> realm: the court's docket is public to the realm it sits in, as a binding decision is (S-R04.c3.01); the judge it names holds it by this
+  #     channel alone, so the row cannot be dropped without the docket question reaching nobody.
+  # THE TABLE, KIND BY KIND, AND WHY (`person.died` is NOT a key: A-33 -- a death reaches only those who were there,
     # on its trail, or told, and the seats it empties earn `tenure.closed`, below, which does travel):
     #   binding_decision kinds -> realm: what the public record carried before this channel replaced it (a decision
     #     by an institution is public to the realm that institution is of; `order.given`, `date.scheduled`, `tenure.*`,
@@ -442,8 +444,8 @@ rosters:
       (`data/verbs.py::DOCKETING_KINDS` adds them): `matter.docketed`, one gate write of `(DocketItem, matter)` by MATTER
       (`loop/matter.py::dock_petitions`), `causes[]` the Event that made the petition Record (AX-5: a MATTER Event is never causeless), its
       anchor the petition (`world_q._docketing_ref` reads it there where no act stands behind the Event). A matter docketed so
-      names its petition under `DOCKET_PETITION`, as `carry`'s does. Each member must be a kind the write matrix lets MATTER emit
-      (`data/verbs.py` refuses one that is not). [ASSUMPTION; medium; Jordan to correct; revert: drop the member, the pass and the reach row.]
+      names its petition under `DOCKET_PETITION`, as `carry`'s does. Each member must be an Event kind (`data/verbs.py` refuses one that is not; that the write matrix's
+      `(DocketItem, matter)` `emits:` names it is the gate's own check at the write). [ASSUMPTION; medium; Jordan to correct; revert: drop the member, the pass and the reach row.]
     values: [matter.docketed]
 
   seat_news_kinds:
