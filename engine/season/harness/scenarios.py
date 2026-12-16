@@ -40,6 +40,7 @@ from __future__ import annotations
 
 import argparse
 import sys
+import contextlib
 from dataclasses import dataclass, field
 from typing import Callable, Mapping, Optional
 
@@ -168,7 +169,10 @@ def run(name: str, seed: int, seasons: int, pick: Optional[Callable[[Development
     w = row.build(seed)
     if on_build is not None:
         on_build(w)
-    return _play(name, row, w, seasons, pick, host, person, tie, ask)
+    # R08.in/1: the `field` scenario is played on the roster `field_scene` plays it on (`march_postures` widened to [storm, besiege] for the run, `field_scene._both_postures`), whichever
+    # entry reaches it: `play_surface --scenario field` used to play the shipped `[storm]` and so printed another hash whenever the commander's draw reached `besiege`.
+    with (field_scene._both_postures() if name == "field" else contextlib.nullcontext()):
+        return _play(name, row, w, seasons, pick, host, person, tie, ask)
 
 
 def resume(snapshot: bytes, seasons: int, pick: Optional[Callable[[DevelopmentSheet], list]] = None, host=None,

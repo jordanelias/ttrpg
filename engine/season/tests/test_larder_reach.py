@@ -246,9 +246,9 @@ def test_an_issuing_seat_is_offered_a_larder_in_the_built_realm(monkeypatch):
     assert any(out for _, out in calls) and _settlements(calls, w), f"{len(calls)} calls, none offered a settlement's larder"
 
 
-def test_at_the_control_arms_the_query_offers_no_settlement(monkeypatch):
+def test_at_the_control_arms_the_query_offers_fewer_settlements_than_the_shipped_arms(monkeypatch):
     """THE CONTROL (`stock_report: crossing`, `larder_stock_read: world`, the tree before this item). AM-E-21's 766-of-766 `()` did not survive CR-23: at the control one holder (the king's
-    seat, `terr_T1`, a territory) is offered a larder in 9 of 170 recorded calls. What the control never offers an `issue` seat's holder is a settlement's larder, the rung the grain is in."""
+    seat, `terr_T1`, a territory) is offered a larder in 9 of 170 recorded calls. The claim now read: the settlements the control offers are a PROPER SUBSET of the shipped arms' (two runs, each its own trajectory; R08.in/1: the king founds the works he holds at `set_s_002`, so his own ledger names it and the `world` read offers it at the control too). It was `none at all` until the `works` row made a holder a founder."""
     with monkeypatch.context() as mp:
         calls, w = _issuing_asks(mp, [("stock_report", "crossing"), ("larder_stock_read", "world")])
     assert len(calls) >= 1, "no issuing seat's holder was asked: the control observed nothing"

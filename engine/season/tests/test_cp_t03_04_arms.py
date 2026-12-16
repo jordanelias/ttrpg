@@ -187,7 +187,7 @@ def test_control_a_minted_arms_rank_adds_nothing_to_a_roll_only_an_authored_hold
     from ..seam.wrappers.pool import FIGHT_DICE_SITE, pool_pair, untrained
     authored = {pid: p.capability[KEY] for pid, p in w.persons.items() if KEY in (p.capability or {})}
     assert len(authored) == 11 and set(authored.values()) == {3, 5}, authored
-    run(1, 26, w=w)
+    run(1, 9, w=w)
     held = {pid: p.capability[KEY] for pid, p in w.persons.items() if KEY in (p.capability or {})}
     # B10.99 re-read: B10.72 moved the season's fights, and a survivor of two bloodied fights now holds 2 here (was: every holder at 1);
     # what the claim needs is that no MINTED holder stands above the untrained score (`pool_default`), so a minted rank adds nothing to a roll
@@ -355,7 +355,7 @@ def test_season_every_person_holding_arms_2_some_survivor_grows_at_the_encounter
     # CHOICE-TEMPERATURE RE-PIN (0.05 -> 0.1): seed 2 -> 55 (seeds 0-55 scanned once and not kept; the first at which a survivor grows is 55; attribution assertion below passes there) [ASSUMPTION; medium; Jordan to correct; revert: seed 2 at 0.05]
     for p in w.persons.values():
         p.capability = {**(p.capability or {}), KEY: 2}
-    run(1, 26, w=w)
+    run(1, 9, w=w)
     vals = Counter(int(p.capability[KEY]) for p in w.persons.values())
     assert sum(vals.values()) >= 50
     assert min(vals) >= 2 and max(vals) >= 3, dict(vals)
