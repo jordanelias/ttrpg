@@ -18,6 +18,10 @@ from ..state.carriers import Act, Candidate, Person, Scene
 from . import test_dispatch_sends as DS
 from .test_in53_vacancy_need import _formed
 
+import pytest
+
+pytestmark = pytest.mark.notice_off      # R07.fi B98.18: `notice_arm` ships `on`; this file reads what a bystander deposits
+
 ORDER = "dispatch"
 ORDERS = frozenset({ORDER})
 EXT = DEFAULT_FIXTURES.get("extended_scene_cost")

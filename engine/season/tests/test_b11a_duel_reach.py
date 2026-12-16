@@ -42,6 +42,10 @@ from ._seat_at_success import challenge_at_success  # noqa: F401  (the fixture; 
 
 pytestmark = pytest.mark.usefixtures("challenge_at_success")   # B28.06: the duel chain after the issue is the question here, not the issue's draw
 
+import pytest
+
+pytestmark = pytest.mark.notice_off      # R07.fi B98.18: `notice_arm` ships `on`; this file reads what a bystander deposits
+
 A, B = "p_mid", "p_low"            # `tiny_world`: both stand at the hearth (`with` each other)
 FAR = "p_high"                     # elsewhere
 

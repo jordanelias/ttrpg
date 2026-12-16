@@ -47,6 +47,10 @@ from ..state.carriers import Act
 from ._fresh_process import entry_target
 from ._scar_helpers import party_state
 
+import pytest
+
+pytestmark = pytest.mark.notice_off      # R07.fi B98.18: `notice_arm` ships `on`; this file reads what a bystander deposits
+
 KEY = "arms"
 BODY_VERBS = ("fight", "accept", "capture")
 

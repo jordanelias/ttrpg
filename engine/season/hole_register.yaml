@@ -6197,7 +6197,7 @@ rows:
     site:      "engine/season/queries/world_q.py::_of_stamped_class, asked by `questions_for` of the first question's plain referents"
     sweep:     []
     unblocks:  "the falsifier of `16_PESSIMIST_FI_C` edit 4 read whole (`test_fi_referents.py::test_a_silent_death_removes_no_candidate` compares the questions and the rows with no class, and says so); closing it means a referent the asker holds as a person and the world holds as nothing is stamped `Person`, a change to REM-21's term outside B11.08's edits"
-    cite:      "MEASURED at v12 B11.08 on the realm at seed 0: `test_fi_referents.py`'s pair (the King silently deleted against the same realm), the five rows named; before B11.08 the same pair also lost every question about the King the claim loop turned on `place_of` (the item's own `p1d_where` 38 -> 10 reading)"
+    cite:      "MEASURED at v12 B11.08 on the realm at seed 0: `test_fi_referents.py`'s pair (the King silently deleted against the same realm), the five rows named; before B11.08 the same pair also lost every question about the King the claim loop turned on `place_of` (the item's own `p1d_where` 38 -> 10 reading) CLOSED at v16 R07.fi B44.03: `own_referents_of_class` and `_stamped` take the asker's `known` persons (`_class_as_asker_holds`), so the five rows are equal in the pair; the rest of the pair's differences are H-1461."
     source:    "workplan v12 B11.08 (`16_PESSIMIST_FI_C` edit 4; B11's H block)"
 
   - id:        H-493
@@ -6245,10 +6245,10 @@ rows:
     kind:      "NUMBER"
     owner:     "epistemic.py::notice"
     grade:     "assumption"
-    default:   "routine -- the starting level, OBS's control arm using it; and `notice_arm: off`, THE CONTROL, SHIPPED: no pair draws and the fan is the channels' alone, so the realm content hash is the one before the item [ASSUMPTION; medium; Jordan to correct; revert: `notice_arm: off`]"
+    default:   "`notice_arm: on` and `notice_ob: plain` since v16 R07.fi B98.18/B98.19 (they were `off`, the control, and `routine`, the starting level, OBS's control arm using it) [ASSUMPTION; medium; Jordan to correct; revert: `notice_arm: off`, `notice_ob: routine`]"
     site:      "Fixtures notice_ob (checked at load to be a level of `difficulty_levels`, `data/fixtures.py::load`) and Fixtures notice_arm (refused outside `rosters.yaml: notice_arms` at `epistemic.notice_on`); read by `epistemic.py::notice` once per (witness, deed Event) and by `loop/witness.py::witness` once per barrier"
-    sweep:     ["plain (the lightest level)", "routine (SHIPPED)", "demanding", "hard (the heaviest level)"]
-    unblocks:  "B11.67's flip of `notice_arm` to `on` on the gate (all four bands occur at seeds 0 to 2, one season; deed claims to non-parties strictly below the `off` arm and above 0; doer and subject deposits equal across arms; the 200-seed planted shares strictly ordered, none 0 or 1), and B98's calibration of the level (no target figure is stated: B98 reads the gate or writes it BLOCKED)"
+    sweep:     ["plain (the lightest level, SHIPPED)", "routine", "demanding", "hard (the heaviest level)"]
+    unblocks:  "DONE at v16 R07.fi (B98.18 flipped `notice_arm` to `on`, B98.19 set `plain`); was: B11.67's flip of `notice_arm` to `on` on the gate (all four bands occur at seeds 0 to 2, one season; deed claims to non-parties strictly below the `off` arm and above 0; doer and subject deposits equal across arms; the 200-seed planted shares strictly ordered, none 0 or 1), and B98's calibration of the level (no target figure is stated: B98 reads the gate or writes it BLOCKED)"
     cite:      "`proposals/2026-11-12-subsystem-audit-suite/proposals/18_DETERMINISM_notice_is_a_draw.md` The resolution, decided (Odds: \"`notice_ob` ... its member is set at calibration, `routine` at landing [ASSUMPTION: the starting level -- basis: OBS's control arm uses `routine`]\") and Exact edits 6 and 7 (`notice_ob`, `notice_arm: off | on`; one row graded `assumption` with its sweep). [ASSUMPTION; medium; Jordan to correct: that one level is the next member of `difficulty_levels` (the heaviest holding at the heaviest), the roster being the tree's one ordered ladder; that a `public` row's deed deposits without a draw only to those the precedence-head channel admits (the source says to the co-present); that an Overwhelming notice lands unrefracted at `confidence_default`, which is the full confidence on this scale; that a telling (`news.told`) is not a deed seen, so no draw reaches its hearer, the source listing it among the deposits left unchanged; the pool's `add:` and `floor:` are those the `notice` `dice` row names, none shipping.] CONTROL: the realm content hash at seed 0, one season, equal at `notice_arm: off` to B11.70's reading, because nothing reads either fixture before `notice_on`'s answer is `on`."
     source:    "workplan v12 B11.66 (`18_DETERMINISM_notice_is_a_draw` edit 7; B11's H block)"
 
@@ -8333,6 +8333,56 @@ rows:
     unblocks:  "a band-mapped `disposes` row and a dated multi-ballot docket item that nothing seeded authors yet; fix each at the batch that first authors one, reading its own line here"
     cite:      "RECORDED, not re-run for this row: the commit bodies of `f681ef56b` (Phase 2: A1, A2, A10, A12/B3/C4, B1, C5 and the two observations) and `667585495` (Phase 4: (a), (b), (c) = the A12/B3/C4 sites named). Each was read by the close's critic against the working tree; none was fixed because none changes a seeded run."
     source:    "workplan v12 B27-sc-proceedings partial close (open 6a0af8592; `git log 6a0af8592..HEAD`)"
+  - id:        H-1461
+    tier:      1
+    hole:      "A SILENT DEATH STILL MOVES CLASS-STAMPED ROWS BEYOND THE FIVE H-492 NAMED (v16 R07.fi, B44.03). With B44.03's `known` stamp the five rows H-492 measured (`capture`, `tend`, `open_case`, `petition`, `dispatch`) are equal in the pair `test_fi_referents.py::test_a_silent_death_removes_no_candidate` compares, but the whole candidate sets of the persons who know the King still differ on this tree: with the King deleted, `move` is offered 5 extra, `march` and `convene` 1 extra each; `train` 5, `conspire` 6 and one each of `forge`, `forgive`, `knot`, `conceal`, `surveil`, `reconstruct`, `utter`, `survey`, `release`, `create_record` are lost (seed 0, build only, the 12 persons who know him). The cause of each is not diagnosed."
+    kind:      "WIRING"
+    owner:     "`engine/season/queries/world_q.py::questions_for`'s terms that read the World for the asker (`uncontrolled_in_purview`, `vacancies`, `seats_named`, `larders_in_purview`), and two callers of `_of_stamped_class` that B44.03 left on the empty `known` (`stage_referents`, `flow_stakes`): which of them names an id from a world fact he has not been told is the first reading"
+    grade:     "measured"
+    default:   "kept: the pair compares the classless rows and the five H-492 verbs only"
+    site:      "engine/season/tests/test_fi_referents.py::H492_VERBS, `test_a_silent_death_removes_no_candidate`"
+    sweep:     []
+    unblocks:  "the falsifier of `16_PESSIMIST_FI_C` edit 4 read whole: diagnose each differing verb by removing one `questions_for` term at a time (a hand pair, build only, minutes), then one edit at the owner of the term that leaks"
+    cite:      "MEASURED at v16 R07.fi on the base realm at seed 0 (`build_realm(0)` against the same realm with the King silently deleted, `_knowers(control, KING)`); the per-verb differences are the symmetric differences of `_candidates` sets; before B44.03 the same pair also lost `tie` (10) and gained `tie` (9), `pardon` 2 and `raze` 2 more, so B44.03 narrowed it"
+    source:    "workplan v16 R07.fi (registers/handoffs/HANDOFF_FI.md; PR of this track)"
+
+  - id:        H-1462
+    tier:      1
+    hole:      "THE TELLING'S `said_slant` `unshared_first` IS NOT SHIPPED: THE TWO-HOP GATE READS 0 AT ALL THREE SEEDS WITH BOTH ARMS ON (v16 R07.fi, B98.89). `telling_hearers` already ships `seen_since_move` (B49.04); with `said_slant` `unshared_first` added, claims held with a chain of two or more read {0: 0, 1: 0, 2: 0} at seeds 0 to 2, two seasons (told claims with a chain 21, 8, 25; `news.told` 14, 1, 7; `confidence.broken` 0, 0, 0 at the arm), and 0 at the control. The flip is not made (B98.89's CONDITION; 08_FI_02's falsifier: the binding attrition is the roll, not the slant: do not tune the slant)."
+    kind:      "MECHANISM"
+    owner:     "what drops a told claim before it is told again: `loop/witness.py`'s told branch (`_held.chain + (_act.actor,)`) is reached by few hearers; the question is the count of hearers who both hold a told claim and are offered `tell` on it"
+    grade:     "measured"
+    default:   "kept: `said_slant` `newest`; `telling_hearers` `seen_since_move`"
+    site:      "engine/season/data/fixtures.py `said_slant`; the red the old gate left (`test_two_hop_chains_at_two_of_three_seeds`) no longer exists in `test_rumour.py`"
+    sweep:     []
+    unblocks:  "the first reading: of the told claims a hearer holds at the end of season 1, how many are in a `said_set` of a teller who then has a hearer (a counter, one realm, minutes); one edit at the owner it names"
+    cite:      "MEASURED at v16 R07.fi: `reading(seed, arm)` of `test_rumour.py` at seeds 0 to 2, two seasons, arm = `said_slant: unshared_first` with `telling_hearers: seen_since_move`; the control `telling_hearers: known`; `confidence.broken` counted over `w.log`"
+    source:    "workplan v16 R07.fi (registers/handoffs/HANDOFF_FI.md; PR of this track)"
+
+  - id:        H-1463
+    tier:      1
+    hole:      "`self_told_floor` IS NOT FLIPPED: REALM-INERT (v16 R07.fi, B98.94). The realm content hash at seeds 0, 1, 2, two seasons is equal at `self_told_floor` 0.0 and 0.5 (`5232bba8..`, `841bbb17..`, `e0aaf677..`): no told self-claim is the best a person holds of himself in two seasons (H-483's default text). B98.94's STOPS IF holds: ship nothing; the row is B99's under v14, now S-R07's closer's to defer or restate."
+    kind:      "MECHANISM"
+    owner:     "`engine/season/queries/person_q.py` (the reader of a told self-claim, H-483) and the realm: no shipped claim is the best a person holds of himself"
+    grade:     "measured"
+    default:   "kept: `self_told_floor` 0.0"
+    site:      "engine/season/data/fixtures.py `self_told_floor`"
+    sweep:     []
+    unblocks:  "a realm in which a told self-claim is a person's best (a cast row that unaware-marks a key and a teller who reaches him); then the flip reads"
+    cite:      "MEASURED at v16 R07.fi: `HASH` of `build_realm(s, fixtures=DEFAULT_FIXTURES.sweep('self_told_floor', f))` after `populated.run(2, s)`, s in 0..2, f in 0.0, 0.5; control is 0.0"
+    source:    "workplan v16 R07.fi (registers/handoffs/HANDOFF_FI.md; PR of this track)"
+  - id:        H-1464
+    tier:      1
+    hole:      "`notice_arm` `on` AND `notice_ob` `plain` SHIP ON AND PLAIN, AND THE TESTS THAT READ A BYSTANDER'S DEPOSIT PIN THE ARM OFF (v16 R07.fi, B98.18, B98.19; coordinator's ruling: ship on). The gate reads (seeds 0 to 2, one season: all four bands drawn; claim.deposited falls from 12275, 10236, 10124 to 4005, 3906, 3733 at `routine`, and to 5108, 4579, 4592 at `plain`; `plain` is the lowest level at which no band is over 80% pooled: Failure 75% at plain, 89% at routine). Shipping `on` turned 103 tests red that were not red at the base: every test that reads what a bystander deposits at the shipped fixtures. With the arm off in those tests 102 of the 103 passed (the 103rd was `said_choices`). Shipped on and `plain`; 42 test files carry the `notice_off` mark (root `conftest.py::_notice_off_arm`)."
+    kind:      "MECHANISM"
+    owner:     "`engine/season/data/fixtures.py` (`notice_arm`, `notice_ob`) and the 42 test files that read a bystander's deposit at the shipped arm (B49.04's `telling_hearers` pin in `test_season_shape.py::_t4_person` is the precedent: the test names the arm it reads)"
+    grade:     "measured"
+    default:   "`notice_arm` on, `notice_ob` plain; revert: off, routine"
+    site:      "engine/season/data/fixtures.py notice_arm, notice_ob"
+    sweep:     []
+    unblocks:  "a test of the shipped arm: each file with the mark reads a bystander's deposit at the control; a file that should read the draw drops the mark and sets its own arm"
+    cite:      "MEASURED at v16 R07.fi: lane run `tests_for_diff.py --base 74607db51 --run` (season_loop) with both flips: 151 reds against 48 carried at 6b5199efb; with `notice_arm` off in the 41 files 1 new red (`test_t4`, said_choices, fixed)"
+    source:    "workplan v16 R07.fi (registers/handoffs/HANDOFF_FI.md; PR of this track)"
 
   - id:        H-1321
     tier:      1
