@@ -1,5 +1,5 @@
 """B10.07 -- a scar is a wound: who can be scarred (`scar_hold`, `scar_primary_mass`, `scar_lean_floor`) and what takes a count
-away (`scar_vindication`), on `loop/resolve.py::_scar_witnesses` and `queries/person_q.py`. Every arm ships at its control; these
+away (`scar_vindication`), on `loop/resolve.py::_scar_witnesses` and `queries/person_q.py`. The scar arms ship on (R02.ch); these
 tests plant a world and read the counts the real driver's fold writes at the swept arms.
 
 FALSIFIER: a non-primary or mild violation is still counted at the live arms, or a witnessed honouring takes no count away.
@@ -82,19 +82,25 @@ def test_vindication_lowers_a_count_at_least_once():
 
 
 def test_at_the_live_arms_the_share_at_three_lies_strictly_between_0_and_1():
-    """B98.08's gate (b), on a planted cast: at the shipped scar arms (`scar_season_cap` `element`, `scar_hold` `primary`, the lean floor and vindication,
-    all read from `Fixtures`) and one violating sight a season, three seasons leave a count of 3 on exactly the persons who chiefly live for what the act
-    violates and on no one else, so the share at 3 or more is strictly between 0 and 1. FALSIFIER: the share reads 0 or 1 (the arms scar nobody, or everyone)."""
+    """B98.08's gates (b) and (c) at the shipped arms (read from `Fixtures`: `scar_season_cap`, `scar_hold`, `scar_lean_floor`, `scar_vindication`), on a planted cast and ONE driver
+    across three seasons (the season boundary is the tally's reset, `loop/driver.py`'s `season()`). Season 1 holds three violating sights: the cap leaves every count below 3. Seasons 2 and 3 hold one sight each: the persons
+    who chiefly live for justice reach 3 and nobody else does, and the two who chiefly live for honour (the act upholds it) are healed from the 3 they were planted with, so the share at 3 or more is
+    strictly between 0 and 1 and a count has fallen by vindication. Three arms are observed (run once as mutations, each read red): cap None reaches 3 in season 1; vindication off leaves the honour holders at 3; hold `any` scars the honour holders on justice too. `scar_lean_floor` is NOT observed here (the justice lean is below -0.2 as well as 0): `test_only_what_a_person_chiefly_lives_for_can_be_scarred` reads it."""
     fx = P.tiny_world().fixtures
     live = {k: fx.get(k) for k in ("scar_season_cap", "scar_hold", "scar_lean_floor", "scar_vindication")}
-    w = _world({pursuit("justice"): 0.7, pursuit("wealth"): 0.3}, **live)
+    j, h, wl = pursuit("justice"), pursuit("honour"), pursuit("wealth")
+    w = _world({j: 0.7, wl: 0.3}, **live)
     for pid in ("p_other", "p_high"):
-        if pid in w.persons:
-            w.persons[pid].pursuits = {pursuit("wealth"): 0.7, pursuit("justice"): 0.3}
-    for _ in range(3):
-        _fight(w, 1, SeasonDriver(w))
-    at_three = [pid for pid, p in w.persons.items() if max(p.scar.values(), default=0) >= 3]
-    assert 0 < len(at_three) < len(w.persons), (live, at_three, scars(w))
+        w.persons[pid].pursuits, w.persons[pid].scar = {h: 0.7, j: 0.3}, {h: 3}     # honour is their one primary (0.7 >= 0.6), planted at 3
+    d = SeasonDriver(w)
+    _fight(w, 3, d)
+    assert max(max(p.scar.values(), default=0) for p in w.persons.values()) < 3, scars(w)     # the cap: one count per element per season
+    for _ in range(2):
+        d._scar_tally.clear()
+        _fight(w, 1, d)
+    at_three = {pid for pid, p in w.persons.items() if max(p.scar.values(), default=0) >= 3}
+    assert at_three == {"p_low", "p_mid", "p_king"}, (live, scars(w))
+    assert any(e.kind == "scar.healed" for e in w.log) and all(w.persons[pid].scar.get(h, 0) < 3 for pid in ("p_other", "p_high")), scars(w)
 
 
 def test_the_most_scarred_man_is_not_the_least_changed():

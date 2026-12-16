@@ -272,11 +272,19 @@ def test_l_a_field_moved_behind_setattr_is_invisible_to_the_diff_and_loud_at_the
         t.__dict__["until"] = old
 
 
-def test_m_a_clean_realm_passes_the_barrier_check_before_and_after_a_season():
+def test_m_a_clean_realm_passes_the_barrier_check_before_and_after_a_season(monkeypatch):
+    """The barrier check runs, against a live shadow, at least once while the season plays (the store's last write may reshape it and drop the shadow, so the season's end is not the place to read it)."""
+    from ..state.world import World
+    live = {"n": 0}
+    real = World._verify_tenure_shadow
+
+    def spy(self):
+        live["n"] += self._tshadow is not None
+        return real(self)
+    monkeypatch.setattr(World, "_verify_tenure_shadow", spy)
     w = build_realm(0)
     w._tenure_snapshot()
     w.discard_caches()
     POP.run(1, 0, w=w)
-    w._tenure_snapshot()                       # the season's last write may have reshaped the store and dropped the shadow: cut it again, so the barrier below has one to check
     w.discard_caches()
-    assert w._tshadow is not None, "the shadow was never cut: the check observed nothing"
+    assert live["n"] >= 2, "the barrier check never ran against a live shadow: it observed nothing"
