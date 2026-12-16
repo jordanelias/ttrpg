@@ -959,3 +959,89 @@ def test_stories_block_moves_no_hash(driven):
     assert list(res) == [s.id for s in SB.SHAPES]
     assert SB.story_count({"C-c": [1, 2], "S-32": [1], "S-04": None, "S-27": [1, 2, 3]}) == 4
     assert all(i in res for i in SB.REALM_STORIES) and not set(SB.REALM_STORIES) & {"C-a", "C-b", "C-c"}
+
+
+# ---------------------------------------------------------------------------------------------
+# B36.15 -- the story count's switches and the seat reading.
+# ---------------------------------------------------------------------------------------------
+
+def test_pin_rolls_returns_the_band_for_every_graded_draw():
+    """GAME STATE, lane `season_loop`. Under `storybar.pin_rolls(BAND)` every graded draw reads `BAND`: (1) no module of the tree still holds the ladder's own function (by name or in a tuple,
+    `seam/ladder.py::_LADDER`), so no site grades a draw on the unpinned ladder; (2) nets drawn from the one `Draw` read `BAND` against every obstacle, while a plain number is graded as the owner
+    does (`band_floor`'s bisection of the ladder still works); (3) a driven realm's every Event that carries a band carries `BAND`, at each of the four bands; (4) the control, the same draws
+    unpinned and the same realm unpinned, read at least two bands, so a pinned run reading one is the pin and not the draws; (5) the ladder and `Draw` are restored on exit."""
+    import sys
+    from engine.dice_engine import dice_engine as DE
+    from engine.dice_engine.draw import Draw
+    own = DE.degree_from_net
+    assert DE.degree_from_net(0, 5) is DE.Degree.FAILURE and DE.degree_from_net(9, 5) is DE.Degree.OVERWHELMING
+    free = {e.degree for e in SB.drive(SEED, 1, "off", CAP)[0].log if e.degree is not None}
+    assert len(free) >= 2, free
+    checked = 0
+    from modules.combat.core import band_floor
+    unpinned = {DE.degree_from_net(DE.continuous_engine_sample(pool, rng=Draw(f"{k:016x}")), ob) for pool in (1, 4, 9) for k in (7, 99, 12345) for ob in (0.1, 3, 9, 30)}
+    assert len(unpinned) >= 3, unpinned
+    for label in DE.DEGREE_LABEL.values():
+        want = next(k for k, v in DE.DEGREE_LABEL.items() if v == label)
+        with SB.pin_rolls(label):
+            held = [(m.__name__, n) for m in list(sys.modules.values()) if m is not None and hasattr(m, "__dict__")
+                    for n, v in list(vars(m).items()) if v is own or (isinstance(v, tuple) and any(x is own for x in v))]
+            assert held == [], (label, held)
+            nets = [DE.continuous_engine_sample(pool, rng=Draw(f"{k:016x}")) for pool in (1, 4, 9) for k in (7, 99, 12345)]
+            assert {DE.degree_from_net(net, ob) for net in nets for ob in (0.1, 3, 9, 30)} == {want}, label
+            assert DE.degree_from_net(float(nets[0]), 0.0) is not None and {DE.degree_from_net(0.0, 5), DE.degree_from_net(9.0, 5)} == {DE.Degree.FAILURE, DE.Degree.OVERWHELMING}
+            assert band_floor("overwhelming", 0.8) == band_floor.__wrapped__("overwhelming", 0.8)
+            got = {e.degree for e in SB.drive(SEED, 1, "off", CAP)[0].log if e.degree is not None}
+            assert got == {label}, (label, got)
+        checked += 1
+    assert checked == len(DE.DEGREE_LABEL) == 4
+    assert DE.degree_from_net is own and DE.degree_from_net(0, 5) is DE.Degree.FAILURE and type(Draw("00" * 8).normal(0.0, 1.0)) is float
+    with pytest.raises(ValueError):
+        with SB.pin_rolls("Nothing"):
+            pass
+
+
+def _seen(p, shape, holder, beats=None):
+    """The plant with a `claim.deposited` Event citing each of `beats` (every beat where `None`) as its subject, the claim in `holder`'s ledger: what it is to be told of the beat."""
+    from ..state.carriers import Event
+    for j in (range(len(p.beats)) if beats is None else beats):
+        p.w.persons[holder].ledger.append(NS(id=f"seen{j}"))
+        p.log.append(Event(f"dep{j}", "claim.deposited", [NS(subject=f"seen{j}")], [p.beats[j]], 0))
+    return p
+
+
+def test_seat_counts_only_beats_its_holder_holds():
+    """GAME STATE (the instrument's reading of a log), lane `season_loop`. `stories(..., seat=PID)` keeps a beat only where PID holds a claim deposited from it: on each emitted shape that has no
+    deposit of its own, the seat that holds a claim of every beat reads the one instance the world reads; the seat that holds one of every beat but one reads 0, for each beat left out in turn; a
+    seat holding nothing, and another person holding all of them, read 0; the world's reading (no seat) beside each is 1."""
+    checked = 0
+    for shape in _emitted_shapes():
+        if any(k == "claim.deposited" for b in (shape.opening, shape.turn, shape.close) if b is not None for k in b.kinds):
+            continue
+        n = 2 + (shape.turn is not None)
+        assert len(_read(_plant(shape), shape)) == 1, shape.id
+        seat = lambda p, who: SB.stories(p.w, p.d, p.bounds, (shape,), seat=who)[shape.id]
+        assert len(seat(_seen(_plant(shape), shape, "pA"), "pA")) == 1, shape.id
+        assert seat(_seen(_plant(shape), shape, "pA"), "pB") == [] and seat(_plant(shape), "pA") == [], shape.id
+        for left in range(n):
+            assert seat(_seen(_plant(shape), shape, "pA", [j for j in range(n) if j != left]), "pA") == [], (shape.id, left)
+            checked += 1
+    assert checked >= 2 * len([s for s in _emitted_shapes() if s.id not in ("C-c", "S-02")])
+
+
+def test_the_seat_flag_reads_the_stories_from_one_persons_ledger(capsys):
+    """GAME STATE, lane `season_loop`. `--stories --seat PID` prints the story block for that person's ledger (the header names the seat, a count line per seed); a person the world does not hold
+    is refused; and the same run without `--stories` prints no story block at all (the default output is unchanged)."""
+    from ..boot.realm import build_realm
+    pid = sorted(build_realm(SEED, CAP).persons)[0]
+    base = ["--base-seed", str(SEED), "--n", "1", "--seasons", "1", "--cap", str(CAP), "--arms", "off"]
+    assert SB.main(base) == 0
+    plain = capsys.readouterr().out
+    assert "stories" not in plain and "storybar world" not in plain
+    assert SB.main(base + ["--stories", "--seat", pid]) == 0
+    out = capsys.readouterr().out
+    assert f"stories seed={SEED} seat={pid} count=" in out and "S-32 a famine:" in out and "C-a the petition that lapses (control):" in out, out
+    with pytest.raises(ValueError):
+        SB.main(base + ["--stories", "--seat", "nobody"])
+    with pytest.raises(SystemExit):
+        SB.main(base + ["--seat", pid])

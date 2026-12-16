@@ -1056,6 +1056,113 @@ def story_lines(res: dict, shapes=SHAPES) -> list:
     return out
 
 
+def redrawn(w, d, seed: int):
+    """`--null`'s reading (B36.15): `w`'s log with every node's causes RE-DRAWN by `edge_null`, as a World stand-in `stories` reads (`log`, `persons`, `tenures`, `class_of`). A node is an
+    act (its Events one node, its actor the act's) or a world Event or deposit (a node of its own, by a pseudo-actor that is no person's); its cross edges are the nodes its Events cite. An
+    Event keeps its own act and takes, for the rest, the first Event of each node its node was re-drawn to cite, so the number of causes per node is the log's and the links are not. Reads only."""
+    import dataclasses
+    from types import SimpleNamespace
+    log = list(w.log)
+    act_of = d.act_of
+    pos = {e.id: i for i, e in enumerate(log)}
+    node = lambda e: act_of[e.id].id if e.id in act_of else e.id
+    rows: dict = {}
+    first: dict = {}
+    for e in log:
+        n = node(e)
+        first.setdefault(n, e.id)
+        row = rows.setdefault(n, {"actor": act_of[e.id].actor if e.id in act_of else "~" + e.id, "cross": set()})
+        row["cross"] |= {node(log[pos[c]]) for c in e.causes if c in pos and node(log[pos[c]]) != n}
+    drawn = edge_null({n: {"actor": r["actor"], "cross": sorted(r["cross"])} for n, r in rows.items()}, seed)
+    new = []
+    for e in log:
+        a = act_of.get(e.id)
+        causes = ([a.id] if a is not None else []) + [first[x] for x in drawn[node(e)]["cross"]] or [ROOT]
+        new.append(dataclasses.replace(e, causes=causes))
+    return SimpleNamespace(log=new, persons=w.persons, tenures=w.tenures, class_of=w.class_of)
+
+
+class _Drawn(float):
+    """A float a pinned `Draw.normal` returned (`pin_rolls`): arithmetic with it stays `_Drawn`, so a net built from a draw (the draw plus a boost, less nothing) is still marked when it reaches the ladder."""
+    __slots__ = ()
+
+
+for _op in ("add", "radd", "sub", "rsub", "mul", "rmul", "truediv", "rtruediv"):
+    setattr(_Drawn, f"__{_op}__", (lambda f: lambda self, other: _Drawn(f(self, other)))(getattr(float, f"__{_op}__")))
+_Drawn.__neg__ = lambda self: _Drawn(float.__neg__(self))
+
+
+def pin_rolls(band: str):
+    """`--pin-rolls BAND` (B36.15, clause C6's planted failure): a context under which every graded draw reads `band` (a label of `DEGREE_LABEL`, `ValueError` for any other). HARNESS ONLY: it
+    patches the tree while the `with` is open and restores it on exit.
+
+    TWO PATCHES, because the `Draw` alone cannot say a band. `Draw` (`engine/dice_engine/draw.py`) is the one owner of the draw and hands out a number; a net is graded against an obstacle the
+    draw never sees, so no value it returns reads as `Success` against every obstacle. (1) `Draw.normal`, the one sampler every graded net comes from, returns a `_Drawn`, a float that stays
+    marked through the arithmetic done on it. (2) The ladder, `dice_engine.degree_from_net`, reads `band` for a `_Drawn` net and as the owner does for any other number: it is a function other
+    code reads edges off (`modules/combat/core.py::band_floor` bisects it), so a ladder that pinned every call would break those reads. The ladder is imported BY NAME into a dozen modules, and
+    into `seam/ladder.py::_LADDER` (a tuple), so every attribute of every loaded module that is the owner's function, or a tuple holding it, is swapped for the pinned one. The pinned function
+    calls the owner first, so a context the owner refuses is refused as before. A module imported after the `with` opens binds the pinned function through the owner's attribute. A net that
+    leaves the draw as a plain number (`int(...)`, `abs`, a stored `float`) is graded as before: the pin tests observe every Event of a run for it."""
+    from contextlib import contextmanager
+    from engine.dice_engine import dice_engine as DE
+    from engine.dice_engine.draw import Draw
+    to = next((m for m, label in DE.DEGREE_LABEL.items() if label == band), None)
+    if to is None:
+        raise ValueError(f"--pin-rolls names no band {band!r}; the ladder's bands are {tuple(DE.DEGREE_LABEL.values())}")
+
+    @contextmanager
+    def pinned():
+        own, sample = DE.degree_from_net, Draw.normal
+
+        def pinned_ladder(net, ob, extension=None, **context):
+            read = own(net, ob, extension, **context)
+            return to if isinstance(net, _Drawn) else read
+        swapped = []
+        for mod in list(sys.modules.values()):
+            if mod is None or not hasattr(mod, "__dict__"):
+                continue
+            for name, v in list(vars(mod).items()):
+                if v is own:
+                    swapped.append((mod, name, v))
+                    setattr(mod, name, pinned_ladder)
+                elif isinstance(v, tuple) and any(x is own for x in v):
+                    swapped.append((mod, name, v))
+                    setattr(mod, name, tuple(pinned_ladder if x is own else x for x in v))
+        Draw.normal = lambda self, mu, sigma: _Drawn(sample(self, mu, sigma))
+        try:
+            yield
+        finally:
+            Draw.normal = sample
+            for mod, name, v in swapped:
+                setattr(mod, name, v)
+    return pinned()
+
+
+def story_instance_text(w, d, rows: dict, inst: Instance) -> str:
+    """One instance of a story as a person reads it (B36.15): the acts of its beats, opening first, rendered by `chronicle.render` (so a person can read whether it is that story); `(no act)`
+    where no beat of it was an act's. Reads only."""
+    from . import chronicle
+    chain = list(dict.fromkeys(d.act_of[b].id for b in (inst.opening, inst.turn, inst.close) if b is not None and b in d.act_of and d.act_of[b].id in rows))
+    if not chain:
+        return "(no act: the beats are world Events)"
+    return chronicle.render(w.log, d.act_of, rows, w.persons, w.acts, getattr(w, "propositions", None), chain)
+
+
+def story_pool(per_seed: list, shapes=SHAPES) -> list:
+    """The pooled rows of `stories`' returns, one per seed in `per_seed`: `<id> <name>: seeds with one or more <k>/<n> · <variant share, ...>`, or `n/a (no emitter)`; a variant's share is its
+    part of the pooled instances of the shape."""
+    out = []
+    for s in shapes:
+        got = [r[s.id] for r in per_seed]
+        if any(g is None for g in got):
+            out.append(f"  {s.id} {s.name}: {NO_EMITTER} [{', '.join(unemitted(s))}]")
+            continue
+        pooled = Counter(i.variant for g in got for i in g)
+        share = ", ".join(f"{v}={100 * n / sum(pooled.values()):.0f}%" for v, n in sorted(pooled.items(), key=lambda kv: (-kv[1], str(kv[0]))))
+        out.append(f"  {s.id} {s.name}: seeds with one or more {sum(bool(g) for g in got)}/{len(got)}" + (f" · {share}" if pooled else ""))
+    return out
+
+
 # ---------------------------------------------------------------------------------------------
 # ONE SEEDED REALM, ONE ARM.
 # ---------------------------------------------------------------------------------------------
@@ -1141,7 +1248,8 @@ NOISE_DRAWS = (1, 2)
 
 
 def run_seed(seed: int, seasons: int, arm: str, cap=None, executed: bool = False, with_overlaps: bool = False,
-             control: str = "none", with_situations: bool = False) -> dict:
+             control: str = "none", with_situations: bool = False, with_stories: bool = False, seat=None, null: bool = False,
+             world: str = "realm") -> dict:
     """`drive_control`, then `read`; the result carries the resolved-act count, each season's `estimates` and the world's end `hash`
     too.
 
@@ -1149,6 +1257,8 @@ def run_seed(seed: int, seasons: int, arm: str, cap=None, executed: bool = False
     `refusal_sets`) and `"items"` (`executed_items`); the default result is the same without them.
     `with_situations` (B36.05) adds `"situations"` (`situation_reading`, which reads `"executed"` for idleness); it moves nothing.
     The result always carries `"turns"` (B36.11, `turns`), printed on the per-seed line; it reads only and moves no hash.
+    `with_stories` (B36.15) adds `"stories"`: `{"res": stories(...), "count": story_count, "seen": {shape id: the first instance rendered by `story_instance_text`}, "null": the shapes counted
+    over `redrawn` (`null`, else `None`)}`; `seat` is `stories`'; `world` is `realm` (`build_realm`) or `valley` (`harness/valley.py::build`, the arm and the chooser unchanged). All read only.
 
     ⚠ `resolved` IS `len(d.resolved)`, THE FOLD SET, AND KEEPS IT (REM-10 / HR-8): it is the count of
     acts that reached the fold, printed beside the act-store reading CR-15 adds, not instead of it.
@@ -1162,7 +1272,11 @@ def run_seed(seed: int, seasons: int, arm: str, cap=None, executed: bool = False
             reigns.append(reign(w))
         if with_situations:
             sits.append((situations(w), sorted(w.persons)))
-    w, d, bounds = drive_control(seed, seasons, arm, cap, control, on_season=on_season)
+    if world == "valley":
+        from . import valley
+        w, d, bounds = drive(seed, seasons, arm, cap, on_season=on_season, world=valley.build(seed))
+    else:
+        w, d, bounds = drive_control(seed, seasons, arm, cap, control, on_season=on_season)
     if executed or with_situations:
         refused, graded = refusal_sets(w, len(bounds))
         out = read(w.log, d.act_of, bounds, refused)
@@ -1180,22 +1294,31 @@ def run_seed(seed: int, seasons: int, arm: str, cap=None, executed: bool = False
         out["overlaps"] = overlaps(w, d, bounds, snaps, reigns)
     if with_situations:
         out["situations"] = situation_reading(w, bounds, sits, out["executed"])
+    if with_stories:
+        if seat is not None and seat not in w.persons:
+            raise ValueError(f"--seat {seat!r} is not a person of the world built from seed {seed}")
+        res = stories(w, d, bounds, seat=seat)
+        out["stories"] = {"res": res, "count": story_count(res),
+                          "seen": {sid: story_instance_text(w, d, out["acts"], found[0]) for sid, found in res.items() if found},
+                          "null": stories(redrawn(w, d, seed), d, bounds, seat=seat) if null else None}
     return out
 
 
 def compare(arms, seeds, seasons: int, cap=None, executed: bool = False, with_overlaps: bool = False,
-            control: str = "none", with_situations: bool = False) -> list:
+            control: str = "none", with_situations: bool = False, with_stories: bool = False, seat=None, null: bool = False,
+            world: str = "realm") -> list:
     """`[{"arm", "seeds": {seed: per_season}, "pooled": per_season}]`, one per arm in `arms` order, every realm run under `control`.
 
     `executed` (CR-15) adds, beside each of those, `"executed_per_season"` and `"executed_total"` on a
     seed's entry and `"executed_pooled"` on the arm's, the `executed_per_season` / `executed_summary`
     readings; every default key is read as before, and the pooled comparison the CLI prints as
-    EQUAL/DIFFER stays the default one. A seed's entry also holds the end `hash` and, under `with_situations`, `situations`."""
+    EQUAL/DIFFER stays the default one. A seed's entry also holds the end `hash` and, under `with_situations`, `situations`; under `with_stories` (B36.15) `stories`
+    (`run_seed`'s, with `seat`, `null`). `world` is `run_seed`'s."""
     out = []
     for arm in arms:
         by_seed, pooled_rows, pooled_items = {}, [], []
         for seed in seeds:
-            r = run_seed(seed, seasons, arm, cap, executed, with_overlaps, control, with_situations)
+            r = run_seed(seed, seasons, arm, cap, executed, with_overlaps, control, with_situations, with_stories, seat, null, world)
             by_seed[seed] = {"per_season": per_season(r["acts"].values(), seasons),
                              "unread": r["unread"],
                              "resolved": r["resolved"],
@@ -1205,6 +1328,8 @@ def compare(arms, seeds, seasons: int, cap=None, executed: bool = False, with_ov
                 by_seed[seed]["overlaps"] = r["overlaps"]
             if with_situations:
                 by_seed[seed]["situations"] = r["situations"]
+            if with_stories:
+                by_seed[seed]["stories"] = r["stories"]
             if executed:
                 by_seed[seed]["executed_per_season"] = executed_per_season(r["items"], seasons)
                 by_seed[seed]["executed_total"] = executed_summary(r["items"])
@@ -1221,7 +1346,12 @@ def compare(arms, seeds, seasons: int, cap=None, executed: bool = False, with_ov
         for seed in seeds:
             dn = {"arms": l1(out[0]["seeds"][seed]["verbs"], out[1]["seeds"][seed]["verbs"])}
             if control == "none":                     # the noise runs are the shipped realm's; a flattened realm has its own, not built here
-                base, drawn = build_realm(seed, cap), []
+                if world == "valley":
+                    from . import valley
+                    base = valley.build(seed)
+                else:
+                    base = build_realm(seed, cap)
+                drawn = []
                 for ds in NOISE_DRAWS:
                     w, d, bounds = drive(seed, seasons, arms[0], cap, world=fork(base), draw_seed=ds)
                     drawn.append(executed_verbs(w, len(bounds)))
@@ -1596,12 +1726,32 @@ def main(argv=None) -> int:
                          "total=<n> null=<n> | <verb/class=n, ...>`. A reading, never a threshold. "
                          "Takes no --n, --arms, --draw-seeds, --remove or --executed-only; several "
                          "--base-seed values may be named")
+    ap.add_argument("--stories", action="store_true",
+                    help="after each seed print the story count (B36.14, `stories`): per shape the count and the variants of its instances, the stories counted (`story_count`), and the first instance "
+                         "of each shape rendered by `chronicle.render`; after the seeds the pooled rows (seeds with one or more, variant shares). With two arms, a line saying whether their counts are "
+                         "equal. A reading, no bar; nothing prints without it. Takes --n and --arms")
+    ap.add_argument("--world", choices=("realm", "valley"), default="realm",
+                    help="the world the arms run: `realm` (`build_realm`, the default) or `valley` (`harness/valley.py::build`, a fixture, not canon; --cap is not read). Takes --n and --arms")
+    ap.add_argument("--pin-rolls", metavar="BAND", choices=("Overwhelming", "Success", "Partial", "Failure"),
+                    help="HARNESS ONLY, clause C6's planted failure (`pin_rolls`): every graded draw of the run reads BAND, wrapping the ladder (`degree_from_net`) and not the `Draw`, which never sees an "
+                         "obstacle. Takes --n and --arms")
+    ap.add_argument("--null", action="store_true",
+                    help="with --stories: also count the shapes over the log with every node's causes re-drawn by `edge_null` (`redrawn`, seeded by the world's seed); a shape that reads as often there "
+                         "as on the log is coincidence of kinds, not a link")
+    ap.add_argument("--seat", metavar="PID",
+                    help="with --stories: the same shapes over one person's ledger (`stories`' `seat`): a beat counts only if PID holds a claim deposited from it")
     args = ap.parse_args(argv)
 
     if args.at is not None and args.remove is None:
         ap.error("--at belongs to --remove")
     if (args.situations or args.control != "none") and (args.null_scenes or args.remove is not None or args.draw_seeds is not None):
         ap.error("--situations and --control belong to the arm comparison (--n, --arms)")
+    if (args.null or args.seat is not None) and not args.stories:
+        ap.error("--null and --seat belong to --stories")
+    if (args.stories or args.world != "realm" or args.pin_rolls is not None) and (args.null_scenes or args.remove is not None or args.draw_seeds is not None):
+        ap.error("--stories, --world and --pin-rolls belong to the arm comparison (--n, --arms)")
+    if args.world == "valley" and args.control != "none":
+        ap.error("--world valley takes no --control (the flat control rebuilds the realm)")
     if args.remove is None and not args.null_scenes and len(args.base_seed) != 1:
         ap.error("several --base-seed values belong to --remove and --null-scenes; every other mode "
                  "takes one")
@@ -1644,6 +1794,14 @@ def main(argv=None) -> int:
                            removal_report(base, args.seasons, who, when, cohort))
         return 0
 
+    if args.pin_rolls is None:
+        return _compare_cli(ap, args)
+    with pin_rolls(args.pin_rolls):
+        return _compare_cli(ap, args)
+
+
+def _compare_cli(ap, args) -> int:
+    """`main`'s draw-seed arm and arm comparison, run inside `--pin-rolls`' context where it is given."""
     base_seed = args.base_seed[0]
 
     if args.draw_seeds is not None:
@@ -1666,9 +1824,12 @@ def main(argv=None) -> int:
     seeds = list(range(base_seed, base_seed + args.n))
     print(f"storybar seeds={seeds[0]}..{seeds[-1]} seasons={args.seasons} arms={list(args.arms)} "
           f"cap={args.cap} PYTHONHASHSEED={os.environ.get('PYTHONHASHSEED')}")
+    if args.world != "realm" or args.pin_rolls is not None or args.null or args.seat is not None:
+        print(f"storybar world={args.world} pin-rolls={args.pin_rolls} null={args.null} seat={args.seat}")
     hashes: dict = {}
     for control in (("none", "flat") if args.control == "flat" else ("none",)):
-        res = compare(args.arms, seeds, args.seasons, args.cap, args.executed_only, args.overlaps, control, args.situations)
+        res = compare(args.arms, seeds, args.seasons, args.cap, args.executed_only, args.overlaps, control, args.situations,
+                      args.stories, args.seat, args.null, args.world)
         tag = "" if control == "none" else f" {control}"
         for i, arm_res in enumerate(res):
             arm = arm_res["arm"]
@@ -1690,6 +1851,16 @@ def main(argv=None) -> int:
                 if args.overlaps:
                     print(f"[arm {i}:{arm}{tag}] overlaps seed={seed}")
                     print("\n".join(overlap_lines(sr["overlaps"])))
+                if args.stories:
+                    sd = sr["stories"]
+                    print(f"[arm {i}:{arm}{tag}] stories seed={seed}{'' if args.seat is None else f' seat={args.seat}'} count={sd['count']}")
+                    print("\n".join(story_lines(sd["res"])))
+                    if sd["null"] is not None:
+                        print(f"[arm {i}:{arm}{tag}] stories null (edge_null, seed {seed}) seed={seed} count={story_count(sd['null'])}")
+                        print("\n".join(story_lines(sd["null"])))
+                    for sid, text in sd["seen"].items():
+                        print(f"[arm {i}:{arm}{tag}] instance {sid} seed={seed}")
+                        print("\n".join(f"    {l}" for l in text.splitlines()))
                 if args.control == "flat":
                     print(f"[arm {i}:{arm}{tag}] hash seed={seed} {sr['hash']}")
                     hashes[(control, i, seed)] = sr["hash"]
@@ -1701,10 +1872,21 @@ def main(argv=None) -> int:
                 print(f"[arm {i}:{arm}{tag}] pooled through {s}: {_fmt(cum)}")
                 if args.executed_only:
                     print(f"[arm {i}:{arm}{tag}] pooled executed through {s}: {_fmt_exec(ex_cum)}")
+            if args.stories and len(seeds) > 1:
+                got = [sr["stories"] for sr in arm_res["seeds"].values()]
+                print(f"[arm {i}:{arm}{tag}] pooled stories seeds={len(seeds)} count={sum(g['count'] for g in got)}")
+                print("\n".join(story_pool([g["res"] for g in got])))
+                if args.null:
+                    print(f"[arm {i}:{arm}{tag}] pooled stories null count={sum(story_count(g['null']) for g in got)}")
+                    print("\n".join(story_pool([g["null"] for g in got])))
         if len(res) == 2:
             equal = res[0]["pooled"] == res[1]["pooled"]
             print(f"arms {args.arms[0]} vs {args.arms[1]}{tag}: "
                   f"{'EQUAL' if equal else 'DIFFER'} on every pooled season reading")
+            if args.stories:
+                same = all({k: (None if v is None else len(v)) for k, v in res[0]["seeds"][sd_]["stories"]["res"].items()}
+                           == {k: (None if v is None else len(v)) for k, v in res[1]["seeds"][sd_]["stories"]["res"].items()} for sd_ in seeds)
+                print(f"arms {args.arms[0]} vs {args.arms[1]}{tag}: {'EQUAL' if same else 'DIFFER'} on every shape's story count at every seed")
             for seed, dn in res[0]["distance"].items():
                 print(f"verb-count L1 seed={seed} {args.arms[0]} vs {args.arms[1]}{tag}: distance {dn['arms']}" + (f" · noise {dn['noise']}" if "noise" in dn else ""))
     for (control, i, seed), h in hashes.items():
