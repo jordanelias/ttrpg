@@ -9520,6 +9520,19 @@ rows:
     cite:      "MEASURED at the item's build (seed 0; the reading is in its commit body). The design measured 6 to 9 openers per four-season run leaving 0 to 1 persons holding a strand (v14 part 4's B51.12 SOURCE, carried; the control arm re-measured here)."
     source:    "workplan v16 B51.12 (v14 B51.12; R01.motion's H block, slot 3)"
 
+  - id:        H-1144
+    tier:      1
+    hole:      "WHETHER AN OPEN REFUSAL OF A STANDING ORDER FEEDS THE BELIEVED-TROUBLE CLOCK -- the `compliance.withheld` row of `rosters.yaml: tables.clocks.turmoil.feeders` (v16 B51.16; parity rule 5, Jordan's M2: 'ensure that there isn't a specific bias for revolt and uprising, just that it's possible'). The clock counted `arrest.resisted` and both outcomes of a field but not the refusal `evade / defy` emits, so the one refusal a built realm produces (2 to 5 a run at seeds 0-2, four seasons) read as nothing while its sibling counted: a construction lean away from the disorder it names. The row counts it +1, whoever refuses; `compliance.given`, `requisition.taken` and every other uncontested lawful act stay 0. THREE ROWS THE CARD ASKS FOR ARE NOT ADDED: `arrest.made` (+1), `detention.ended` (-1) and `ban.ended` (-1) have no input in a built realm (0 events of each at seeds 0-2, four seasons; the `arrest` row forms 0 at the realm lines until S-R04.c3.02's warrant row, and `pardon` has nothing to close), so each would ship a row nothing can feed. They are three one-line rows to append when the warrant row makes an arrest form; `arrest.made` is carried by B51.12's reach row already (B51.21)."
+    kind:      "RULING"
+    owner:     "`engine/season/rosters.yaml: tables.clocks.turmoil.feeders` the one home; `queries/clock.py::clock_fold` the one fold. READER: `queries/world_q.py::clock` (the true clock) and `queries/person_q.py::believed_clock` (what a person holds a claim of), read by `harness/clocks.py` and, behind switches that ship False, by `decision/choose.py::band_stance` (`turmoil_violence_relief_on`)"
+    grade:     "assumption"
+    default:   "`compliance.withheld` +1, weight 1, any actor, against any (`[ASSUMPTION; medium; Jordan to correct; revert: delete the row]`); the reading moves where a refusal happened, no play does: both consumers of a band ship off, so every hash is what it was"
+    site:      "rosters.yaml tables.clocks.turmoil.feeders, folded by `clock_fold` for each Event of a feeder kind an act caused"
+    sweep:     [0, 1, 2]   # the row's `weight`: 0 is the control and the revert (the row reads as absent), 1 SHIPPED, 2 a refusal that counts double
+    unblocks:  "a Turmoil band reached by refusals alone (B51.15's defiance occasion has a write and a realm line); `turmoil_violence_relief_on`'s first reading in a built realm, B98.42's to flip"
+    cite:      "MEASURED at the item's build (seed 0, two seasons: the true clock 2 -> 4 and the hash equal, readings in its commit body). B98.42 / H-636: the two turmoil switches read byte-identical to off at seeds 0-2 because no war or violence fed the clock in a built realm."
+    source:    "workplan v16 B51.16 (v14 B51.16; R01.motion's H block, slot 4)"
+
 discharges:
   D1:   "row:H-01"
   D2:   "row:H-04"

@@ -6626,6 +6626,7 @@ tables:
           - {kind: convene.refused,     sign: +1, weight: 1, actor_faction: any, against: any}
           - {kind: matter.determined,   sign: -1, weight: 1, actor_faction: any, against: any}
           - {kind: succession.claimed,  sign: -1, weight: 1, actor_faction: any, against: any}
+          - {kind: compliance.withheld, sign: +1, weight: 1, actor_faction: any, against: any}   # [JUSTIFIED: hole_register.yaml H-1144, v16 B51.16 (parity rule 5, M2): an open refusal of a standing order counts +1 as `arrest.resisted` does, whoever refuses; `compliance.given` (an uncontested lawful act) stays 0. The kind the `evade / defy` row emits (2 to 5 a run at seeds 0-2); [ASSUMPTION; medium; Jordan to correct; revert: delete this row]]
         bands:
           - {name: tension,  at: turmoil_tension}
           - {name: crisis,   at: turmoil_crisis}
