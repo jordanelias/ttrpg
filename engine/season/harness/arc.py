@@ -471,8 +471,7 @@ def ld_tables(w, d, bounds: list, picks=()) -> dict:
     top_seq, top_n = seqs.most_common(1)[0] if seqs else ((), 0)
     on_chains = Counter(pid for p in paths for pid in {actor_of[a] for a in p})
     three_kinds = sum(1 for p in paths
-                      if len({SUBJECT_KINDS[k] for a in p for k in [w.class_of(subject_of_act[a])]
-                              if k in SUBJECT_KINDS}) >= 3)
+                      if len({SUBJECT_KINDS[k] for a in p if (k := w.class_of(subject_of_act[a])) in SUBJECT_KINDS}) >= 3)
     kinds = Counter(e.kind for e in w.log)
     fl = strife.world_q.flows_in(w, strife.terminal_for(w))
     memory = Counter(name for _pid, name in picks)

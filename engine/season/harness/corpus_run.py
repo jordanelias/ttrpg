@@ -1349,6 +1349,16 @@ CLOSE_CELLS = frozenset({("Tenure", "until"), ("Person", "exists"), ("DocketItem
                          ("Rung", "exists"), ("Office", "exists")})
 
 
+def act_first_tick(w, log) -> dict:
+    """`{act id: the tick of the first Event of `log` that names it}`: what tells a close the act made itself (its first tick)
+    from MATTER's later maturing of a term it declared, the one owner for `closed_by` and `chronicle.tenure_changes_by_cause`."""
+    first_at: dict = {}
+    for ev in log:
+        if (a := causing_act(w, ev)) is not None:
+            first_at[a.id] = min(first_at.get(a.id, ev.emitted_at), ev.emitted_at)
+    return first_at
+
+
 def closed_by(w, log=None) -> dict:
     """`{Event id: "act" | "term" | "threshold"}` over the Events of `log` (default `w.log`) that END something: an Event
     one of whose Receipts writes a `CLOSE_CELLS` cell IN THE CLOSING DIRECTION. ONE RULE for who ended it, read off the log
@@ -1366,10 +1376,7 @@ def closed_by(w, log=None) -> dict:
     records = _Records(w)
     opening = frozenset(MATRIX[("Tenure", "since")].emits)
     log = list(w.log if log is None else log)
-    first_at: dict = {}
-    for ev in log:
-        if (a := causing_act(w, ev)) is not None:
-            first_at[a.id] = min(first_at.get(a.id, ev.emitted_at), ev.emitted_at)
+    first_at = act_first_tick(w, log)
     out: dict = {}
     for ev in log:
         for r in ev.changes:
@@ -1399,7 +1406,7 @@ def closes(w, bounds: list, log=None) -> list:
     `term + threshold == sum(by_clock.values())`. Reads only."""
     log = list(w.log if log is None else log)
     by = closed_by(w, log)
-    seasons = [{"by_act": defaultdict(int), "by_clock": defaultdict(int), "term": 0, "threshold": 0}
+    seasons = [{"by_act": Counter(), "by_clock": Counter(), "term": 0, "threshold": 0}
                for _ in bounds]
     season = 0
     for i, ev in enumerate(log):
@@ -1414,7 +1421,7 @@ def closes(w, bounds: list, log=None) -> list:
         else:
             row["by_clock"][ev.kind] += 1
             row[how] += 1
-    return [{**r, "by_act": Counter(r["by_act"]), "by_clock": Counter(r["by_clock"])} for r in seasons]
+    return seasons
 
 
 if __name__ == "__main__":

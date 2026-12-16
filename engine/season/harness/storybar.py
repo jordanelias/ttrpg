@@ -104,16 +104,13 @@ from ..boot.realm import COHORT_PREFIX, build_realm
 
 #: arm name -> {fixture name: value}; each value is a member of that fixture's own declared `sweep:`
 #: (hole_register H-549 for `weather`'s `()`, H-208, H-235), never a number invented here. `off` is the shipped loop.
-_WEATHER = {"season_factor_draw": ()}            # H-26's control arm: the constant factor, nothing drawn (the shipped table differs)
-_BODIES = {"age_step": 0.01}                     # H-208's own test arm (its `sweep:`)
-_LATTICE = {"lattice_coupling": 250}             # H-235's swept arm
 ARMS = {
     "off": {},
-    "weather": _WEATHER,
-    "bodies": _BODIES,
-    "lattice": _LATTICE,
-    "all": {**_WEATHER, **_BODIES, **_LATTICE},  # the union of the three
+    "weather": {"season_factor_draw": ()},      # H-26's control arm (H-549's `off ()`): the constant factor, nothing drawn; the shipped table differs
+    "bodies": {"age_step": 0.01},               # H-208's own test arm (its `sweep:`)
+    "lattice": {"lattice_coupling": 250},       # H-235's swept arm
 }
+ARMS["all"] = {**ARMS["weather"], **ARMS["bodies"], **ARMS["lattice"]}     # the union of the three
 
 #: What `--remove` with no person names: the sentinel `main` swaps for `most_cited`'s person. Not a
 #: person id of any realm (a person is `p_...`).
@@ -481,12 +478,13 @@ def told_snapshot(w) -> dict:
     hold an affiliation (`world_q._held`, so the reading follows `Fixtures held_reading`). Taken in `on_season`, so it is the
     END-OF-SEASON state: a claim a ledger evicts later is still read, one evicted within its own season is not. Reads only."""
     out = {}
+    held = {pid: bool(_held(w, pid)) for pid in w.persons}               # once per person, not per claim
     for p in w.persons.values():
         for c in p.ledger:
+            told = c.source == "told_by"
             teller = c.chain[-1] if c.chain else None
-            both = bool(_held(w, p.id)) and teller in w.persons and bool(_held(w, teller))
-            out[c.id] = (p.id, teller, c.confidence, None if teller is None else commensurate(w, p.id, teller),
-                         both, c.source == "told_by")
+            out[c.id] = (p.id, teller, c.confidence, commensurate(w, p.id, teller) if told and teller is not None else None,
+                         held[p.id] and held.get(teller, False), told)
     return out
 
 

@@ -1250,7 +1250,7 @@ def conviction_stand(p: Person, affiliation: str) -> float:
     return (v - (AFFILIATION_FLOOR + half)) / half
 
 
-def stands_for(p: Person, reading: str = "stands") -> tuple:
+def stands_for(p: Person, reading: str) -> tuple:
     """THE AFFILIATIONS `p` HOLDS, sorted by name, for every yes/no question (is he commensurate with another, does his own set
     strain, can this act scar him, which creed can a crisis fold into). `reading` is a member of `rosters.yaml: held_readings`, refused
     if it is not (never read as another): `stands` -- those he stands for, `conviction_stand(p, a) > 0`, so above the scale's midpoint
@@ -1599,8 +1599,11 @@ def broken_by(p: Person, violated: tuple, hold: str, mass: float, reading: str =
     `stands`, only those he stands for, so a creed he holds below the midpoint is neither scarred nor in crisis (`conviction_after_crisis`)."""
     only = _primary_of(p, hold, mass)
     pursuits, affiliations = violated
-    held = frozenset(stands_for(p, reading))
-    return _held(p.pursuits, pursuits, only) + tuple(a for a in _held(p.conviction, affiliations, only) if a in held)
+    held_affiliations = _held(p.conviction, affiliations, only)
+    if reading != "any":                     # at `any` the filter would be `_held`'s own `> 0`: no second pass on the shipped path
+        stood = frozenset(stands_for(p, reading))
+        held_affiliations = tuple(a for a in held_affiliations if a in stood)
+    return _held(p.pursuits, pursuits, only) + held_affiliations
 
 
 def upheld_by(p: Person, upheld: frozenset, hold: str, mass: float) -> tuple:
