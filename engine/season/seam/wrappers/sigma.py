@@ -89,7 +89,7 @@ from ...data.requires import READS_OTHERWISE_STEM                       # B25.16
 from ...data.rosters import (AUTHORITY_BY_FACTION, DIFFICULTY_LEVELS, GROUNDS, ISSUE_RUNGS, MATTERS, PROCEEDING_ENDS, PROCEEDING_MOVES,
                              RUNG_KINDS, matter_of_record)
 from ...data.rosters import ACT_WHEN_KEYS, FACTION_BY_PROP, capability_rows, obstacle_bound, require_use_site, roster, when_holds
-from ...data.verbs import DELIVERY_SOURCED, BACKED_VERBS, FORM_INQUIRY, LARDER_CLASS, NEEDY_CLASS, OCCUPIED_CLASS, PROCEEDS_DOCKET, RESENTED_CLASS, SAID_KEY, SOCIAL_ROLL_PROVIDER, VERB_CAPABILITY, VERB_TABLE, WORN_CLASS, WOUNDED_CLASS, _OPENERS_FROM_EFFECTS
+from ...data.verbs import DELIVERY_SOURCED, OWN_STANCE_DECLINES, BACKED_VERBS, FORM_INQUIRY, LARDER_CLASS, NEEDY_CLASS, OCCUPIED_CLASS, PROCEEDS_DOCKET, RESENTED_CLASS, SAID_KEY, SOCIAL_ROLL_PROVIDER, VERB_CAPABILITY, VERB_TABLE, WORN_CLASS, WOUNDED_CLASS, _OPENERS_FROM_EFFECTS
 from ...epistemic import NOTICE_ROLL, trail_concealment
 from .edge import CAPABILITY, EDGE, _capability_levels, _edge_levels  # (moved: see edge.py)
 from ...gaps import InstrumentDefect, Unspecified
@@ -98,6 +98,7 @@ from ...queries.person_q import (BEARING_PARTS, OPINION_MAX, believed_capability
                                  strain_carried, takes_side, tie)
 from ...queries.person_q import care as person_care
 from ...queries.person_q import _lean, projected_axes                        # B28.02: the one scoring of a deed kind by a person's pursuits (`unwelcome`)
+from ...queries.person_q import deeds_judged                                 # B28.05: the one judge of a person's deeds (`grievance`, `scar`)
 # ⚠ THE LEAF, NOT THE PACKAGE'S RE-EXPORT. `manifest/providers.py` imports nothing, so no import
 # here closes a loop back into this package (`_entry.py` says the same of the entry lookup);
 # `manifest/registry.py` imports only `data/` and `gaps` and `queries/` is below `seam/`, so the
@@ -700,6 +701,8 @@ def _read_social_roll(w: Any, claimants: list, *, verb: str = "",
         counts.update(clarity=_clarity_of(w, subject), deference=_deference_of(w, claimants[0], subject))
     if _tenders_a_document(verb):                                              # B28.02: a tender is made harder by terms the receiver takes ill (OBS member 19)
         counts.update(unwelcome=_unwelcome_of(w, subject, act))
+    if _lets_a_wrong_go(verb):                                                 # B28.05: a forgiveness is made harder by the wrong held and what his scars add (OBS members 16, 17)
+        counts.update(zip(("grievance", "scar"), _grievance_of(w, claimants[0], subject)))
     if _swears_to_exercised_seat(verb):                                         # B21b.16: an offer of service is priced by what ties the man elsewhere
         counts.update(rival_tie=_rival_tie_of(w, via, subject), opinion_of_faction=_opinion_hostility_of(w, via, subject))
     if _opens_a_commit(verb):                                                   # B21b.18: an invitation to a plot is priced by what binds the man to its target
@@ -1414,13 +1417,49 @@ def _unwelcome_term(fx: Any, facts: dict) -> dict:
     return _weighing("unwelcome", float(facts.get("unwelcome") or 0.0), fx.get("unwelcome_step"))
 
 
+def _lets_a_wrong_go(verb: str) -> bool:
+    """DOES AN ACT OF `verb` LET A WRONG GO (B28.05, S1-D §2)? Read off `rosters.yaml: own_stance_declines` (`data/verbs.py::OWN_STANCE_DECLINES`, the verbs formed only
+    on a grievance), never a verb's name, so `grievance` and `scar` (OBS members 16, 17) are terms of its obstacle and no other row's."""
+    return verb in OWN_STANCE_DECLINES
+
+
+def _grievance_of(w: Any, actor: Optional[str], referent: Optional[str]) -> tuple:
+    """`(grievance, scar)`: HOW LARGE A WRONG THE FORGIVER HOLDS AGAINST `referent`, AND WHAT HIS SCARS ADD TO IT (B28.05, S1-D §2; OBS members 16, 17), off his own ledger
+    through the one judge of a person's deeds, `person_q.deeds_judged` (marks honoured, so what he has forgiven already weighs at its factor). `grievance` is
+    `|judged + told|` read unscarred (`scar_shift` 0); `scar` is how much larger the same size reads at `Fixtures.scar_weight_shift` -- his scars' shift of his
+    pursuits sharpening the judgement -- never below 0, so the two part one quantity and no deed counts twice. `(0.0, 0.0)` for no actor person or no referent.
+    [ASSUMPTION; medium; Jordan to correct -- basis: S1-D names `scar` "his scar shift against the referent" and no reader; the scar's one effect on a judgement
+    of deeds is `scar_weight_shift` through `projected_axes`. revert: `scar` 0.]"""
+    p = w.persons.get(actor) if actor is not None else None
+    if p is None or referent is None:
+        return 0.0, 0.0
+    fx = w.fixtures
+    rest = (fx.get("sworn_bond"), fx.get("deed_counterparty"), fx.get("scar_hold"), fx.get("scar_primary_mass"), fx.get("kin_bond"))
+    plain = abs(sum(deeds_judged(p, referent, 0.0, *rest)))
+    shift = fx.get("scar_weight_shift")
+    scarred = abs(sum(deeds_judged(p, referent, shift, *rest))) if shift else plain
+    return plain, max(0.0, scarred - plain)
+
+
+def _grievance_term(fx: Any, facts: dict) -> dict:
+    """`grievance`: a large wrong is harder to let go (OBS §2 member 16; B28.05, S1-D §2): `grievance_step x` the size of what he holds against the referent (`facts["grievance"]`,
+    `_grievance_of`; 0 where the record's builder read none). Not listed at `grievance_step` 0 (the control, shipped)."""
+    return _weighing("grievance", float(facts.get("grievance") or 0.0), fx.get("grievance_step"))
+
+
+def _scar_term(fx: Any, facts: dict) -> dict:
+    """`scar`: a wrong his scars sharpen is harder still (OBS §2 member 17; B28.05, S1-D §2): `grievance_step x` what his scars add to the size of the wrong (`facts["scar"]`,
+    `_grievance_of`). ONE STEP FOR BOTH MEMBERS: they part one quantity. Not listed at `grievance_step` 0, nor at `scar_weight_shift` 0 (both the control, shipped)."""
+    return _weighing("scar", float(facts.get("scar") or 0.0), fx.get("grievance_step"))
+
+
 #: Each member of `rosters.yaml: obstacle_terms` -> the ONE function that reads it: `fn(fixtures, facts) -> {record field: value}`. A member
 #: that is a raw operand times a step returns `{"obstacle_operands": ((name, raw, step),)}` instead. Refused at import, both ways.
 OBSTACLE_TERMS = _bound_to({fn.__name__[1:-len("_term")]: fn for fn in (
     _even_term, _difficulty_term, _opposition_term, _standard_term, _stakes_term, _rank_gap_term, _regard_term, _reception_term,
     _capability_term, _cross_chain_term, _faction_power_term, _rival_tie_term, _opinion_of_faction_term, _invitee_tie_to_target_term, _regard_of_target_term,
     _ruin_term, _wound_term, _watch_term, _deed_band_term, _distance_term, _establishment_term, _dissent_term,
-    _clarity_term, _deference_term, _unwelcome_term)},
+    _clarity_term, _deference_term, _unwelcome_term, _grievance_term, _scar_term)},
                            "obstacle_terms", members=obstacle_bound("host"))
 
 PROCEEDING_ROLE = "social_contest.proceeding"   # the composition row whose module supplies the `bound: module` members (registered at B24p.12)

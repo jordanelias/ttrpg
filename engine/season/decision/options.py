@@ -56,6 +56,7 @@ from ..queries.person_q import (
     teller_weight, telling_hearers, petition_addressee, vacant_named,
     _judgement_factor, _judgement_rows,
     BUILD_TIME_GRIEVANCE, grievance_against, named_station, office_factions, officers_named, seat_rank,      # B21d.05: the duty decline's readers
+    holds_dispute,                                                                                           # B28.05: the own-stance decline's second reading
 )
 from ..data.goals import org_faction         # B21d.05: a seat's faction (`_duty_exempt`), the one rule
 from ..state.carriers import Act, Candidate, Claim, Person, Question, Record, View, fade_of, in_custody
@@ -300,8 +301,12 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
         # HOLDS A ROW AGAINST -- `forgive` (#453 §9.4's person-side own-state decline). His own stance rows
         # (`person_q.held_against`, the reader the effect reads too), no World. It NARROWS the referents the
         # question carries and widens nothing (§F1 clause 3 stands).
+        # B28.05 (S1-D §2): OR A WRONG HE HOLDS AGAINST IT (`person_q.holds_dispute`, the deed half of `grievance_against`, at his question's
+        # fixtures), so the grudge `challenge` reads is one he can let go. `held_against` first: it is the cheaper read.
         if verb in OWN_STANCE_DECLINES:
-            refs = tuple(r for r in refs if held_against(p, r))
+            refs = tuple(r for r in refs if held_against(p, r) or holds_dispute(
+                p, r, fx.get("scar_weight_shift"), fx.get("sworn_bond"), fx.get("deed_counterparty"), fx.get("scar_hold"),
+                fx.get("scar_primary_mass"), fx.get("kin_bond")))
         # v12 B21d.05 (CR-88 (1)): THE DUTY DECLINE is of this decline's shape and is read in the subject loop below, per referent and per seat, after
         # every widening (B29.01's heard warrant adds referents below) and where the seat the act goes through is known.
         # v11 CR-87 (`rosters.yaml: violence_contexts`, ED-IN-0337): A VERB A PERSON FORMS ONLY ON A SUBJECT HE
