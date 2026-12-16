@@ -636,3 +636,97 @@ def test_compare_prints_a_nonzero_noise_line(capsys):
     got = [re.search(r"distance (\d+) . noise (\d+)", l) for l in out.splitlines() if "noise" in l]
     assert len(got) == 1 and got[0], out
     assert int(got[0].group(1)) == 0 and int(got[0].group(2)) > 0, got[0].group(0)
+
+
+# ---------------------------------------------------------------------------------------------
+# B36.13 -- the overlaps block.
+# ---------------------------------------------------------------------------------------------
+
+def _executed_claim_act(w, d, bounds):
+    """`(act, about, n)`: an executed act whose occasion is a told-claim question (`claim_landed`), the claim id it is about, and how many executed acts name that id."""
+    from ..harness.corpus_run import attempts
+    from ..harness.soak import _occasion_row
+    done = [a for a, made, refused in attempts(w, len(bounds)) if made and not refused]
+    about = {}
+    for a in done:
+        occ = _occasion_row(d, a)
+        if occ is not None and occ["source"] == "claim_landed":
+            about.setdefault(occ["about"], []).append(a)
+    assert about, "the run formed no executed act on a landed claim; the planted reading below would observe nothing"
+    claim_id, acts = next(iter(sorted(about.items())))
+    return acts[0], claim_id, len(acts)
+
+
+def test_g5_told_claim_across_an_incompatible_pair_reads_minus_one():
+    """A real one-season run; an executed act whose occasion is a claim (`claim_landed`) has that claim planted in its actor's ledger as TOLD (`chain`) by a teller
+    whose conviction and the actor's are an incompatible pair (`affiliations.INCOMPATIBLE`'s first). `overlaps` reads those acts under sign -1 and none under 0; with
+    both convictions cleared (the control: the same claim, the same acts) they read under 0 and none under -1."""
+    import dataclasses
+    from ..data.affiliations import INCOMPATIBLE
+    from ..state.carriers import Claim
+    w, d, bounds = SB.drive(SEED, 1, "off", CAP)
+    a, claim_id, n = _executed_claim_act(w, d, bounds)
+    hearer = w.persons[a.actor]
+    teller = next(p for pid, p in sorted(w.persons.items()) if pid != a.actor)
+    old = next((c for c in hearer.ledger if c.id == claim_id), None)
+    told = (dataclasses.replace(old, chain=(teller.id,)) if old is not None
+            else Claim(claim_id, hearer.id, teller.id, "stores:grain", 8, 0, "told", 50, "own", chain=(teller.id,)))
+    hearer.ledger = [c for c in hearer.ledger if c.id != claim_id] + [told]
+    x, y = sorted(next(iter(sorted(INCOMPATIBLE, key=sorted))))
+    hearer.conviction, teller.conviction = {x: 3}, {y: 3}
+    got = SB.overlaps(w, d, bounds, [SB.told_snapshot(w)])["G5"]
+    assert got["signs"][-1]["acts"] == n and got["signs"][-1]["convinced"] == n and got["signs"][0]["acts"] == 0, got
+    hearer.conviction = teller.conviction = {}
+    got = SB.overlaps(w, d, bounds, [SB.told_snapshot(w)])["G5"]
+    assert got["signs"][-1]["acts"] == 0 and got["signs"][0]["acts"] == n and got["signs"][0]["convinced"] == 0, got
+
+
+def test_g6_counts_a_conviction_moved_event_only_with_a_deposit_in_another_ledger():
+    """On a real one-season run, a `conviction.moved` Event caused by an executed act reads moved 1; it reads seen 1 only while a claim about the moved person
+    (predicate `conviction.moved`, the Event's tick) sits in a ledger other than his own, and a claim in his own ledger alone reads seen 0."""
+    from ..data.rosters import CONVICTION_MOVED
+    from ..state.carriers import Claim, Event
+    w, d, bounds = SB.drive(SEED, 1, "off", CAP)
+    a, _claim_id, _n = _executed_claim_act(w, d, bounds)
+    moved, other = a.actor, next(pid for pid in sorted(w.persons) if pid != a.actor)
+    assert SB.overlaps(w, d, bounds, [{}])["G6"] == {"moved": 0, "seen": 0}, "a shipped run already holds a conviction.moved Event"
+    w.log.append(Event("ev_g6", CONVICTION_MOVED, [P.apparatus_receipt(w, moved, "set", "Person")], [a.id], w.tick, "Success"))
+    claim = Claim("c_g6", other, moved, CONVICTION_MOVED, True, w.tick, "firsthand", 50, "own")
+    w.persons[moved].ledger.append(Claim("c_g6_own", moved, moved, CONVICTION_MOVED, True, w.tick, "firsthand", 50, "own"))
+    assert SB.overlaps(w, d, bounds, [{}])["G6"] == {"moved": 1, "seen": 0}
+    w.persons[other].ledger.append(claim)
+    assert SB.overlaps(w, d, bounds, [{}])["G6"] == {"moved": 1, "seen": 1}
+
+
+def test_class_with_no_reader_prints_na(driven, monkeypatch):
+    """On a driven run G1 to G4 are `None` and print `n/a (no reader)` (the symbols of `READERS` do not import), G5 and G6 print a count. Planting a reader symbol
+    makes the class raise instead of reading as `n/a` or as a zero."""
+    from ..queries import person_q
+    w, d, bounds = driven
+    res = SB.overlaps(w, d, bounds, [{}] * len(bounds))
+    lines = SB.overlap_lines(res)
+    assert [res[c] for c in ("G1", "G2", "G3", "G4")] == [None] * 4
+    assert [l for l in lines if "n/a (no reader)" in l] == [f"  G{i}: n/a (no reader)" for i in (1, 2, 3, 4)], lines
+    assert any("G5" in l and "n/a" not in l for l in lines) and any("G6" in l and "n/a" not in l for l in lines)
+    monkeypatch.setattr(person_q, "dues_unmet", lambda *a: 0, raising=False)
+    with pytest.raises(NotImplementedError):
+        SB.overlaps(w, d, bounds, [{}] * len(bounds))
+
+
+def test_overlaps_block_moves_no_hash():
+    """The same seeded realm run with and without the overlaps block (its per-season snapshots and the reading) ends at one content hash and the same executed verbs."""
+    on = SB.run_seed(SEED, 1, "off", CAP, with_overlaps=True)
+    off = SB.run_seed(SEED, 1, "off", CAP)
+    assert "overlaps" in on and "overlaps" not in off
+    assert on["hash"] == off["hash"] and on["verbs"] == off["verbs"] and sum(on["verbs"].values()) > 0
+
+
+def test_the_conviction_ablation_clears_every_conviction_and_moves_the_world():
+    """`noconv` runs the realm with every `Person.conviction` empty: the shipped realm holds some (so the ablation cleared something), the arm holds none, and its end
+    hash differs from `off`'s. `basis_off` sets nothing and reads the shipped hash (no fixture of `20_NARRATIVE_A` to `E` exists to cut)."""
+    off = SB.drive(SEED, 1, "off", CAP)[0]
+    assert any(p.conviction for p in off.persons.values()), "the shipped realm holds no conviction; the ablation below would clear nothing"
+    cut = SB.drive(SEED, 1, "noconv", CAP)[0]
+    assert not any(p.conviction for p in cut.persons.values())
+    assert cut.content_hash() != off.content_hash()
+    assert SB.drive(SEED, 1, "basis_off", CAP)[0].content_hash() == off.content_hash()
