@@ -31,6 +31,7 @@ suites:
     - march
     - mass_battle_module
     - rem32_scale
+    - squad_field
   sc:
     - argue_failure_moves_the_arguer
     - arrangements

@@ -1211,10 +1211,13 @@ class SquadInput:
 
       * `sides`   -- `(attacker, defender)`, each a tuple of `SquadMember`, in claimant order, front row first;
       * `leaders` -- `(attacker leader, defender leader)`, each a person id of that side: the acting person for the attackers, the holder of the target
-                     for the defenders.
-    Nothing builds one yet: B30.05's host builder does."""
+                     for the defenders;
+      * `condition_scale` -- B30.05: the body scale (`Fixtures condition_scale`) the entry quantises each member's remaining body onto, as `MassBattleInput.condition_scale`.
+    Built by `seam/wrappers/mass_battle.py::squad_input`. A member's `combat` is his HALF: the `combat_input` of the person against himself, so each per-party tuple of the record
+    holds him at index 0; the entry builds each pairing's record from the two halves."""
     sides: tuple
     leaders: tuple
+    condition_scale: int
 
 
 # B17.03: THE FIELD'S OUTPUT RECORD, on every arm. `modules/mass_battle/massbattle.py::resolve_field` returns one; the host adapter

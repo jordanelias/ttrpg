@@ -69,7 +69,7 @@ import sys
 from dataclasses import dataclass, replace
 from typing import Any, Callable, Optional
 
-from engine.dice_engine.draw import Draw
+from engine.dice_engine.draw import H2, Draw, seeded
 from engine.dice_engine.sigma_leverage import even_line, levels_to_net_sigma, opposed_ob, pool_of
 
 # `providers` is imported by module, as combat.py and sigma.py do (see their notes on the manifest
@@ -81,7 +81,7 @@ from ...data import rosters
 from ...data.rosters import BESIEGE, DRAWN, LOST, MARCH_POSTURE_KEY, ORDER_RETREAT_KEY, ORDER_ROLE_KEY, STORM, UNOPPOSED, WON, require_member
 from ...decision.decider import TERM_NAMES, decides_for, make_decider
 from ...loop.sides import sides_of
-from ...queries.inputs import ArmyMuster, CommandRecord, FieldOrder, MassBattleInput, ProvisionInput
+from ...queries.inputs import SQUAD_ROWS, ArmyMuster, CommandRecord, FieldOrder, MassBattleInput, ProvisionInput, SquadInput, SquadMember
 from ...queries import person_q
 from ...queries.person_q import stance_toward
 from ...queries import world_q
@@ -387,6 +387,36 @@ def field_input(w: Any, claimants: list, other: list, rung: str,
         max_bouts=_troops.MAX_BOUTS)
 
 
+_SQUAD_ROLE = "mass_battle.resolve_squad"     # the composition row whose entry a squad field is handed to (B30.05); reached by role, it carries no `entry:` (see its row)
+
+
+def squad_field(w: Any, inp: MassBattleInput) -> bool:
+    """B30.05 (THE SCALE RULE, the squad proposal section 1; routing between two entries of one module, on the `Unopposed` and `Invested` branches' precedent): a side is a SQUAD iff it
+    has no order of battle and none of its members is a cohort; a field is a SQUAD FIELD iff both sides are. Any other field is `resolve_field`'s, a squad facing troops fighting as the
+    persons it is (the `person` arm). A member id `World` does not hold (a believed defender, `field_estimate`) is no person and no squad."""
+    return inp.orders_of_battle is None and all(p in w.persons and not w.persons[p].is_cohort for side in inp.members for p in side)
+
+
+def squad_input(w: Any, inp: MassBattleInput, rung: str, actor: Optional[str]) -> Any:
+    """B30.05: `World` -> the `SquadInput` of a squad field (`squad_field`), or the typed refusal dict of a side the formation cannot place. THE PLACES ARE LABELS laid in claimant order,
+    front row first (the squad proposal section 2): the formation is `deployment.rows` by `deployment.files` (`engine/substrate/troops.py`), enumerated, never measured. A side of more
+    members than places is REFUSED BY NAME (`SCALE-GAP`), not fought. Each member's `standing_orders` is `()`, the empty sheet (fight the one opposite at the `normal` approach): no
+    realm writer of a person's standing orders exists yet, so the sheet is the typed `SquadMember`'s and nothing reads it off a Record. His `combat` is his half, `combat_input` of
+    the person against himself for the verb `fight`. The leaders are the acting person for the attackers (the first claimant where he is not among them) and the holder of the target for
+    the defenders (the first defender where he is not among them). Reads `World`; writes nothing."""
+    places = tuple((row, n) for row in SQUAD_ROWS[:_troops.ROWS] for n in range(1, _troops.FILES + 1))
+    sides = []
+    for who in inp.members:
+        if len(who) > len(places):
+            return dict(status="SCALE-GAP", module=_PROVIDER,
+                        why=f"a squad side of {len(who)} persons is past the formation's {len(places)} places ({_troops.ROWS} rows of {_troops.FILES}): {', '.join(who)}")
+        sides.append(tuple(SquadMember(person=p, row=row, file=n, combat=combat_input(w, [p, p], "fight", mortal_keyed=False))
+                           for p, (row, n) in zip(who, places)))
+    held = world_q.governing_hold(w, rung)
+    leaders = (actor if actor in inp.members[0] else inp.members[0][0], held.subject if held is not None and held.subject in inp.members[1] else inp.members[1][0])
+    return SquadInput(sides=tuple(sides), leaders=leaders, condition_scale=inp.condition_scale)
+
+
 def _causing_act(w: Any, causes: list) -> Any:
     """The marching act, or `None`. `contest()` hands this provider `causes = [a.id]`, never the act: the act is
     found in `w.acts` by `state/attribution.py::causing_act`'s first-match rule over those ids (the fold appends the
@@ -674,9 +704,15 @@ def resolve(w: Any, claimants: list, causes: list, prize: Any, *,
     # B20.19 (`IS-MB-03` step 4): a commander the host does not play is decided by `make_decider` where `npc_decider_roles` names this role (shipped `()`: the line below is the call).
     decide = _field_decider(w, inp, rung, factions, (claimants, other), host, played_by(host, _FIELD_ROLE, [*claimants, *other]))
     # B30.03: the duel is handed to the module beside `decide` (the docstring's class); only a field with officers' pairs gets one, and a depth-cap refusal comes back typed from the call.
-    duel = nested_entry("combat.round", 1, w.fixtures) if inp.duel_inputs else None
-    result = (entry.fn(inp, rng, troops_a=fed[0].troops, troops_b=fed[1].troops, duel=duel) if decide is None
-              else entry.fn(inp, rng, troops_a=fed[0].troops, troops_b=fed[1].troops, decide=decide, duel=duel))
+    squad = squad_field(w, inp)
+    duel = nested_entry("combat.round", 1, w.fixtures) if (inp.duel_inputs or squad) else None
+    if squad:
+        # B30.05: a field of named persons only is the squad entry's, on the one `duel` built above; no troops are fed to it and no decider is named for it (no shipped host has one).
+        squad_inp = squad_input(w, inp, rung, act.actor if act is not None else None)
+        result = squad_inp if isinstance(squad_inp, dict) else composition.require(_SQUAD_ROLE)(squad_inp, rng, duel=duel)
+    else:
+        result = (entry.fn(inp, rng, troops_a=fed[0].troops, troops_b=fed[1].troops, duel=duel) if decide is None
+                  else entry.fn(inp, rng, troops_a=fed[0].troops, troops_b=fed[1].troops, decide=decide, duel=duel))
     if isinstance(result, dict):
         # B17.04: the module's typed refusal (`SCALE-GAP`, or `PARTY-GAP` for two sides of nobody), on `PARTY-GAP`'s shape: handed on
         # whole with this provider named, so `seam/contest.py` folds it as the verb's refusal and no fight was run.
@@ -759,8 +795,13 @@ def field_estimate(w: Any, actor: str, via: Optional[str], target: Optional[str]
     troops = (fed[0].troops, fed[1].troops if believed is None else strength)
     rng = rng_of(w, actor, "estimate" if believed is None else "estimate.field")
     tally = dict.fromkeys(ESTIMATE_BANDS, 0)
-    for _ in range(n):
-        got = entry.fn(inp, rng, troops_a=troops[0], troops_b=troops[1])
+    squad_inp = squad_input(w, inp, rung, actor) if believed is None and squad_field(w, inp) else None
+    if isinstance(squad_inp, dict):
+        return squad_inp
+    for i in range(n):
+        # B30.05 (A-30): a squad field is the same entry sampled, each sample on a draw keyed from the estimate's private stream and its index, so no two samples are one field.
+        got = (entry.fn(inp, rng, troops_a=troops[0], troops_b=troops[1]) if squad_inp is None
+               else composition.require(_SQUAD_ROLE)(squad_inp, seeded(H2(rng.key, f"squad.sample|{i}")), duel=nested_entry("combat.round", 1, w.fixtures)))
         if isinstance(got, dict):
             # B17.04: a field the module refuses is refused every sample alike; `resolve`'s dict, as for any refusal here.
             return dict(got, module=_PROVIDER)
