@@ -26,6 +26,7 @@ from typing import Any, Callable, Optional
 from ..data.rosters import AMOUNT_SHARE_KEY, FACTION_CREED, RIG_KEY, RIG_LEVELS, STANCE_MAX, WORKS_VERBS
 from ..data.rosters import UTTER_MOOD_BY_SOURCE, collection_class, mints_what_it_says     # B25.06: the mood an utterance is spoken in, by the question's source
 from ..data.fixtures import UTTER_CONTENT_ON      # B25 close: the shipped arm of `utter_content`, which the cites of an utterance follow
+from ..data.fixtures import DEFAULT_FIXTURES      # the registry `enmity` reads where a caller's memo carries none (`violence_context_of`'s default)
 from ..data.requires import (
     OWN_STATE_STEMS, RECORD_SOURCED_OPERANDS, SENSITIVITY_STEMS, SHORTFALL_PREDICATE,
     SHORTFALL_SOURCED_OPERANDS, STOCK_PREDICATE, VIA, ScalarThreshold, binding_of, evaluate,
@@ -901,7 +902,7 @@ def _enmity_context(p: Person, q: Question, r: str, records: list, memo: dict) -
     against = held_against(p, r)
     if not against:
         return False
-    fx = memo["fx"]
+    fx = memo.get("fx") or DEFAULT_FIXTURES        # `violence_context_of`'s own default memo is `{}`: the shipped registry, never a KeyError
     if max(-1.0, sum(float(row[1]) * float(row[2]) for row in against) / STANCE_MAX) > fx.get("enmity_floor"):
         return False
     if "rivals" not in memo:           # depends on the actor alone, never on `r`: one pass over the successions per call
@@ -939,9 +940,18 @@ def expected_by(target: Person, actor_id: str, q: Question, fx: "Fixtures") -> b
     its own `tick` and `claim_decay` (`fade_of`); `q` carries the world-stamped classes the `war` and `crime` readers read off the question a person answers
     (`Enemy`, `Detainee`), which the host stamps for him (`seam/wrappers/combat.py::combat_input`); `fx` the params registry `enmity` reads.
     [ASSUMPTION; medium; Jordan to correct; revert: the four readers the source names, without `enmity`] -- the source predates `enmity` and
-    names "the four"; every reader is asked, so a reader added later is mirrored with no edit here."""
+    names "the four"; every reader is asked, so a reader added later is mirrored with no edit here.
+    A CHALLENGE HE HAS READ COUNTS AS ONE HE HOLDS (B28.06/B37.15): the records handed to the readers are his held Records' claims plus his own
+    reading (`document_read`) of every document his ledger knows as a `CHALLENGE_KIND` (`documents_known_as`) that he no longer holds -- so the
+    challenger who served his challenge by `give` (the hold passes to the challenged man) still expects the man he called out. Only the duel
+    reader reads that kind; the others see the held Records as before."""
     fade = fade_of(target)
-    return violence_context_of(target, q, actor_id, tuple(VIOLENCE_CONTEXT_READERS), held_record_claims(target, *fade),
+    records = held_record_claims(target, *fade)
+    held = {c.subject for c in records}
+    read = (document_read(target, rid, *fade) for rid, kinds in documents_known_as(target).items()
+            if CHALLENGE_KIND in kinds and rid not in held)
+    records = records + [c for c in read if c is not None]
+    return violence_context_of(target, q, actor_id, tuple(VIOLENCE_CONTEXT_READERS), records,
                                {"fade": fade, "fx": fx}) is not None
 
 

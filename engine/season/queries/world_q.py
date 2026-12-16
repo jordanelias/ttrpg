@@ -2362,7 +2362,7 @@ def presence_map(w: World) -> dict:
     return {r: by.get(r, []) for r in w.rungs}
 
 
-def guard_weight(w: World, rung_id: str) -> int:
+def guard_weight(w: World, rung_id: str, *, besides: Optional[str] = None) -> int:
     """v9 IN-60 (RS-26) -- THE SWORN WEIGHT PRESENT AT A RUNG: the summed `Person.weight` of the persons
     `presence` lists at `rung_id` (the exact rung, never a descendant) who owe a live, sworn `oblige`
     (`sworn_to`, IN-40's walk) to a seat HELD by a person ALSO present there. Cohorts (`weight > 1`)
@@ -2382,20 +2382,22 @@ def guard_weight(w: World, rung_id: str) -> int:
       * EACH PERSON ONCE, however many present seats he is sworn to: the sum is over persons.
       * AN IMPOSED OBLIGE IS NOT AN OATH (`Tenure.imposed`), skipped exactly as `purview_reaches`'
         oblige clause skips it: a man sentenced to serve the bench does not guard it.
-    WHO is counted is `guards_at`'s, the one roster; this is its sum."""
+    WHO is counted is `guards_at`'s, the one roster; this is its sum (`besides` passed through)."""
     TRACE.query("guard_weight", "resolver")
-    return sum(w.persons[p].weight for p in guards_at(w, rung_id))
+    return sum(w.persons[p].weight for p in guards_at(w, rung_id, besides=besides))
 
 
-def guards_at(w: World, rung_id: str) -> list[str]:
+def guards_at(w: World, rung_id: str, *, besides: Optional[str] = None) -> list[str]:
     """B37.11 (`HAP_C` edit 7) -- THE ROSTER OF WHO GUARDS A PLACE, the one owner of the person set `guard_weight`
     sums: the persons `presence` lists at `rung_id` who owe a live, sworn, not imposed `oblige` (`sworn_to`) to a
     seat held by a person also present there. Each person once. ORDER: the present seats in `w.tenures` order of
     their `hold` edges, each seat's oaths in `sworn_to`'s order (`w.tenures` order), a person at his first edge
     [ASSUMPTION; medium; Jordan to correct; revert: one `w.tenures`-order pass over every edge to any present
     seat]; the two readings agree wherever one present seat is sworn to. The first member is the guard who acts
-    (edit 4). `[]` where nobody stands. It writes no trace row; `guard_weight` writes its own."""
-    return list(_guard_posts(w, rung_id))
+    (edit 4). `[]` where nobody stands. It writes no trace row; `guard_weight` writes its own.
+    `besides`: a person left off the roster, order kept -- the attacker an access draw is taken against (`loop/encounter.py::_access`,
+    `sigma.py::access_margin`), who is no guard against himself even where he is sworn to a seat present there. `None`: everyone."""
+    return [p for p in _guard_posts(w, rung_id) if p != besides]
 
 
 def guard_post(w: World, rung_id: str, pid: str) -> Optional[str]:

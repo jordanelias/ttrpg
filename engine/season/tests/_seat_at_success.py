@@ -72,8 +72,8 @@ def give_at_success(monkeypatch):
             return folded(self, w, token, a, success)
         return drawn(self, w, token, a, contests, contest_max_depth, host)
 
-    def fold(self, w, token, a, resolution=None):
-        return folded(self, w, token, a, success if resolution is None and a.verb == GIVE else resolution)
+    def fold(self, w, token, a, resolution=None, *, formed=None):
+        return folded(self, w, token, a, success if resolution is None and a.verb == GIVE else resolution, formed=formed)
 
     monkeypatch.setattr(SeasonDriver, "_contest", at_success)
     monkeypatch.setattr(SeasonDriver, "_fold", fold)
@@ -97,8 +97,8 @@ def challenge_at_success(monkeypatch):
             return folded(self, w, token, a, success)
         return drawn(self, w, token, a, contests, contest_max_depth, host)
 
-    def fold(self, w, token, a, resolution=None):
-        return folded(self, w, token, a, success if resolution is None and a.verb == CHALLENGE else resolution)
+    def fold(self, w, token, a, resolution=None, *, formed=None):
+        return folded(self, w, token, a, success if resolution is None and a.verb == CHALLENGE else resolution, formed=formed)
 
     monkeypatch.setattr(SeasonDriver, "_contest", at_success)
     monkeypatch.setattr(SeasonDriver, "_fold", fold)

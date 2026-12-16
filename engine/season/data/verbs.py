@@ -2899,6 +2899,15 @@ def _check_access_clause(table: dict, contexts: dict) -> None:
 
 _check_access_clause(VERB_TABLE, VIOLENCE_CONTEXTS)
 
+# B37.14 (`HAP_C` edit 4, A-96; `04` PART D row 52): THE VERB THE ENGINE FORMS FOR THE GUARD on a lost access draw (`loop/encounter.py::_access`, the
+# one formation site, which imports it from here). Refused at import if no row carries it, as `FOUNDING_VERB` is: the formed act would otherwise
+# first fail at the fold (H-64), on the one season a Failure happens.
+GUARD_VERB = "capture"
+if GUARD_VERB not in VERB_TABLE:
+    raise Forbidden(f"the guard's verb {GUARD_VERB!r} is no verb-table row", "verb_table.yaml",
+                    needs="the row the engine forms for the guard on a lost access draw",
+                    law="B37.14 / 04 PART D row 52 -- the one engine-formed act is a verb the table has")
+
 
 # v11 CR-87: THE VIOLENT ROWS -- every row whose `contests:` prize `rosters.yaml: violent_prizes` lists (`the body`:
 # `fight`, `capture`, `accept`), derived off the table, no verb named. `decision/choose.py::stance_term` bounds a

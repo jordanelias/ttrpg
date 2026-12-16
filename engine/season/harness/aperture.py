@@ -635,11 +635,11 @@ def instrumented_season(w, seasons: int) -> dict:
     pools: dict = defaultdict(lambda: defaultdict(Counter))   # verb -> actor -> Counter((tick, pool))
     base_fold = d._fold
 
-    def watched_fold(w_, token, a, resolution=None):
+    def watched_fold(w_, token, a, resolution=None, *, formed=None):     # `formed`: the engine-formed act's cause (`_fold`'s own keyword)
         rec = getattr(resolution, "result", None)
         if isinstance(rec, dict) and rec.get("pool") is not None:
             pools[a.verb][a.actor][(w_.tick, rec["pool"])] += 1
-        return base_fold(w_, token, a, resolution)
+        return base_fold(w_, token, a, resolution, formed=formed)
     d._fold = watched_fold
 
     shipped = fx.get("question_aggregation_rule")

@@ -21,7 +21,7 @@ from engine.substrate import composition, descriptors
 
 from ..data.rosters import (
     DECLARED, DRAWN, ENDING_FELLED, ENDING_LEFT_FOR_DEAD, ENDING_PREVAILED, ENDING_SPARED, ENDING_UNDECIDED, ENDING_YIELDED, FELLED, FIELD_AFTERMATHS, FIELD_CASUALTY_MODELS, FIELD_WINNER_CASUALTY_ARMS, INVESTED, LOST, SUBTREE_OCCUPATION_KINDS, UNOPPOSED, UNTOUCHED, WON,
-    WOUND_HARM_MODELS, BODY_MARK_MODELS, CHALLENGE_KIND, require_member,
+    WOUND_HARM_MODELS, BODY_MARK_MODELS, CHALLENGE_KIND, STOPPED_KEY, SURRENDER_KEY, require_member,
 )
 from ..data.matrix import matrix_row
 from ..data.requires import Observation
@@ -61,16 +61,16 @@ def _yielder(res: "Resolution") -> "str | None":
     opponent-not-a-person early return, so `_eff_capture` reaches this with such a `res` in a hand call: `None`."""
     if res is None or not isinstance(res.result, dict):
         return None
-    return (res.result.get("surrender") or {}).get("by")
+    return (res.result.get(SURRENDER_KEY) or {}).get("by")
 
 
 def _stopped(res: "Resolution") -> "str | None":
     """B37.12 (`HAP_C` edit 8b): THE MAN WHOSE ACCESS DRAW THIS ENCOUNTER ENDED IN A FAILURE, read off the result's
-    `stopped` key as `_yielder` reads `surrender`, or `None`. Only the formed act's synthetic result (edit 4) carries the
+    `STOPPED_KEY` as `_yielder` reads `SURRENDER_KEY`, or `None`. Only the formed act's synthetic result (edit 4) carries the
     key. The one reader both `_eff_capture`'s licence and the fold's write (`loop/resolve.py::_apply_write`) ask."""
     if res is None or not isinstance(res.result, dict):
         return None
-    return res.result.get("stopped")
+    return res.result.get(STOPPED_KEY)
 
 
 @effect_for("fight")
@@ -599,8 +599,10 @@ def _eff_capture(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
         return base
     # B29.02 (`14_VERBS_PHYSICAL_A` A2 [ASSUMPTION; medium; Jordan to correct; revert: `seat = a.via`]): CUSTODY GOES TO THE COURT WHOSE WARRANT IT IS --
     # `_eff_arrest`'s rule (the issuing seat of the first warrant `warrants_for` reads whose holder could close the custody), read here and not
-    # re-decided; with no such warrant it is the seat the act is exercised through, as before.
-    seat = _warrant_custody_seat(w, a.actor, prisoner)
+    # re-decided; with no such warrant it is the seat the act is exercised through, as before. THE STOPPED MAN IS HELD FOR `via` ALONE: his
+    # detention is the gate's `detention` basis, which admits a `detain` on the seat the guard is sworn to and no other, so a warrant from
+    # another seat the guard happens to hold is not read for him (it would point the edge at a seat that basis does not reach).
+    seat = None if _stopped(res) == prisoner else _warrant_custody_seat(w, a.actor, prisoner)
     if seat is None:
         seat = a.via
         if not _may_close_custody(w, seat, prisoner):
@@ -644,7 +646,11 @@ def _mark_degree(w: "World", pid: str, body: int, ceiling: int) -> Degree:
     `levels_to_net_sigma` and applied as `net_boost`, never a die and never an obstacle term. The roll is the module's (`combat.resolve`, reached by role: `roll_net_continuous` plus `net_boost`, the one sampler); the
     obstacle is the fixture `mark_ob`, graded on the one ladder (`degree_from_net`). The stream is the survivor's own, keyed
     `(world_seed, tick, victim, "fight.mark")` (`state.ids.draw_factory`, A-30): never a position in the scene's stream and never the season's draw,
-    so the roll reads `World` and writes nothing. [ASSUMPTION; medium; Jordan to correct; revert: `body_mark_model: deepest_gate`]"""
+    so the roll reads `World` and writes nothing. SETTLED AS WRITTEN (B98.04's pre-flip read): the key holds no act id, so a man left at his limit
+    by two fights in one tick draws the same variates twice (his body and ceiling read afresh each time). Kept: whether he mends clean is one fact of his
+    body in that tick, keyed by who and what for (A-30), and an act id in the key would hand a man who fights twice in a tick a second, independent
+    chance to escape the mark; `test_combat_module.py`'s keyed-by-victim test pins the sharing.
+    [ASSUMPTION; medium; Jordan to correct; revert: `body_mark_model: deepest_gate`]"""
     fx = w.fixtures
     add, floor = pool_pair(fx)
     pool = pool_of(untrained(fx), 0, add, floor)
@@ -662,7 +668,7 @@ def _marks(w: "World", bodies: dict, states: dict) -> dict:
     (`marked_ceiling`). `body_mark_model: none` (`H-258`, the control) marks nobody.
     `drawn` (B14.23, `H-567`; shipped, B98.04): each such survivor rolls ONCE (`_mark_degree`, keyed `fight.mark`) and Failure lowers the ceiling
     twice (`marked_ceiling` applied twice), Partial once as `deepest_gate` does, Success and better not at all.
-    [ASSUMPTION; medium; Jordan to correct; revert: `body_mark_model: none`]"""
+    [ASSUMPTION; medium; Jordan to correct; revert: `body_mark_model: deepest_gate`]"""
     mode = w.fixtures.get("body_mark_model")
     require_member(
         mode, BODY_MARK_MODELS, f"body-mark model {mode!r} is not in the roster", "H-258",
