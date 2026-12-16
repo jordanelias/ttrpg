@@ -3598,6 +3598,17 @@ rosters:
       pairs at seeds 0-2, 243 of them at lap 0.
     values: [forgive]
 
+  own_faction_declines:
+    source: >-
+      v12 B26.08 (`14_VERBS_MATERIAL_D` §4): `survey` forms only on a referent the surveyor's own claims give one faction.
+    note: >-
+      WHICH VERBS A PERSON FORMS ONLY ON A REFERENT HIS OWN CLAIMS GIVE EXACTLY ONE FACTION -- a list of verbs, `own_stance_declines`' shape. Read in
+      `decision/options.py::opening_set`, person-side and World-free, through `queries/person_q.py::faction_named` (the Proposition itself where it is a
+      rostered faction; a person's one commit-paired faction; a rung's holders' one). A referent that coheres under none, or under two, forms no Candidate,
+      so no scene is spent on a `survey.refused` he could have known. The loader (`data/verbs.py::OWN_FACTION_DECLINES`) refuses a member the table lacks.
+      When CHAR's single own-state decline lands this line folds into it. [ASSUMPTION; medium; Jordan to correct; revert: drop the line.]
+    values: [survey]
+
   command_declines:
     source: >-
       B21.55 (`14_VERBS_BINDING_D` commit D2, A-22 *command*; `16_PESSIMIST_FA_C` edits 1-3): a seat's writ or order reaches only the
