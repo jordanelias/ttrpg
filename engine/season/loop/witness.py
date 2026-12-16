@@ -23,7 +23,7 @@ from ..data.requires import LEDGER_DERIVED_STEMS, REQUIRES_STEMS, UNKNOWN, WITH_
 from ..data.arrangements import ARRANGEMENTS, DISPOSAL, kind_at
 from ..data.rosters import (
     ABSENT_PREDICATE, CHANNEL_CLAIM_SOURCE, DISPOSAL_WRITES, EFFECT_NONE, EFFECT_STRIKE, EFFECT_YIELD, FINDING_TERMS, OBSERVATION_DEPOSIT_MODES, OBSERVATION_TERMS,
-    PROCEEDING_MOVES, PROCLAIMED, READ_TO_ADDRESSEE, RECORD_CONTENT, SITTING_CLAIMS, SITTING_PREDICATES, SITTING_SOURCE, TERMS_SUPPLIED_BY, UNDEPOSITED_KINDS,
+    PERSON_DIED, PROCEEDING_MOVES, PROCLAIMED, READ_TO_ADDRESSEE, RECORD_CONTENT, SITTING_CLAIMS, SITTING_PREDICATES, SITTING_SOURCE, TERMS_SUPPLIED_BY, UNDEPOSITED_KINDS,
     WITNESS_CHANNELS, require_member, roster,
 )
 from ..data.rosters import TOLD_ON_KINDS, check_told_on_kinds     # B25.06: the kinds an act's `said` is told on, beside the telling's own
@@ -794,6 +794,9 @@ def witness(self, token: Token, events: list[Event]) -> int:
                         reported.setdefault((pid, e.id), set()).add(o.subject)
         by_id = {e.id: e for e in events}
         fan = fan + [(pid, by_id[eid], SEAT_CHANNEL) for pid, eid in sorted(reported)]
+        # B11F1.11 (v14 D-20 (4), c_famine BS-7): AN ACTORLESS COHORT DEATH IS KNOWN TO THE SEATS OVER WHERE IT HAPPENED (an individual's is not: it reaches those there, H-206). Not a read, so no `reported` entry (`only` None): the governor holds the Event's own claims, `person.died` and `exists:Person 0`.
+        fan = fan + [(pid, e, SEAT_CHANNEL) for e in events if e.kind == PERSON_DIED and actor_of(w, e) is None and w.departed_cohort(anchor_of(w, e), e.emitted_at)
+                     for pid in world_q.governors_of(w, world_q.event_place(w, e)) if (pid, e.id) not in admitted and (pid, e.id) not in reported]
     # v12 B25.05 (S2B §3, v14 D-21 (c), H-299 [ASSUMPTION; medium; Jordan to correct; revert: drop this block and `read_to_addressee`'s `petition` line]): A DOCUMENT
     # SENT TO ITS ADDRESSEE REACHES HIM. For a document newly minted of a kind `rosters.yaml: read_to_addressee` lists, by a verb it lists whose row asks no operand
     # present (`VerbRow.with_operands` empty: a petition is sent, a challenge is put to a man standing there), each addressee no channel admitted joins the

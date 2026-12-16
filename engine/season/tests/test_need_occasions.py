@@ -56,3 +56,22 @@ def test_a_short_cohort_is_told_a_sibling_settlements_stock():
     assert _told(w, FAR, S.GRANARY) == [] and S.GRANARY not in _migrations(w, FAR)
     # THE INVERSION (CHOOSER-034): a fed cohort is not told the short town, so migrate into the famine is not offered to him
     assert _told(w, FED, S.HUNGRY) == [] and S.HUNGRY not in _migrations(w, FED)
+
+
+def _held_died(w, pid, victim):
+    return [c for c in w.persons[pid].ledger if c.subject == victim and c.predicate == "person.died"]
+
+
+def test_a_cohort_death_is_held_by_its_settlements_governors():
+    """B11F1.11 (v14 D-20 (4), c_famine BS-7): a cohort that dies of hunger at a settlement is known to the persons whose seat's purview contains it, through the seat channel."""
+    w = _world()
+    pop = w.persons[S.POPULACE]
+    w.rungs[S.HUNGRY].stores, w.rungs[S.MARCH].stores = {}, {}      # planted: a ladder with nothing to draw, and a body one fall from 0, so the season's hunger pass takes it through `_die`
+    pop.body = 1
+    assert world_q.governors_of(w, S.HUNGRY) == [S.REEVE] and world_q.governors_of(w, S.FAR_TERRITORY) == [S.FAR_REEVE]
+    _season(w)
+    died = [e for e in w.log if e.kind == "person.died" and any(c.subject == S.POPULACE for c in e.changes)]
+    assert len(died) == 1 and S.POPULACE not in w.persons, "the premise: the hungry cohort died this season"
+    assert _held_died(w, S.REEVE, S.POPULACE), "the governor of the dead cohort's settlement holds no `person.died` claim"
+    # CONTROL: the governor of a town where nobody died holds none
+    assert _held_died(w, S.FAR_REEVE, S.POPULACE) == []

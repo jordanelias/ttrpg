@@ -1357,7 +1357,7 @@ class World:
         for t in list(self.tenures):
             if (t.subject == who or t.object == who) and t.live:
                 if t.kind == "contain" and t.subject == who:
-                    self._departed[who] = (t.object, self.tick)        # H-206: where he stood
+                    self._departed[who] = (t.object, self.tick, self.persons[who].is_cohort)        # H-206: where he stood; B11F1.11: and whether he was a cohort
                 t.until = self.tick
         self.persons.pop(who, None)
         self._tenure_version += 1                  # his edges left `tenures` with him
@@ -1390,6 +1390,11 @@ class World:
         `_departed` (H-206); `world_q.event_place` is its caller."""
         at = self._departed.get(who)
         return at[0] if at is not None and at[1] == tick and who not in self.persons else None
+
+    def departed_cohort(self, who: str, tick: int) -> bool:
+        """B11F1.11: whether `who`, taken out by `remove_person` at `tick`, was a cohort (`Person.is_cohort`, read before the pop); `False` for anyone else. The reader `loop/witness.py` asks of a death."""
+        at = self._departed.get(who)
+        return bool(at is not None and at[1] == tick and at[2] and who not in self.persons)
 
     def _rehome(self) -> None:
         """A Tenure added BEFORE its subject existed landed in `_unowned`; move it now.
