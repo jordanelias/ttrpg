@@ -71,3 +71,211 @@ def test_the_state_reading_writes_nothing():
     assert (w.content_hash(), len(w.log)) == before
     (state, moves, kind), = SB.strand_life(w).values()
     assert (state, moves) == ("dormant", 1) and kind is not None
+
+
+# ---------------------------------------------------------------------------------------------------------------------------------------
+# B11F2.03 (CR-97): PLOT POINTS AND OFFICE INFLUENCE -- the columns `harness/strife.py::strands_block` gained. Every arm is planted (a hand-built
+# world or log); the reading computes from the finished log and the act store and writes nothing. Each loop asserts that it asserted (§0.1 pt 2).
+# ---------------------------------------------------------------------------------------------------------------------------------------
+import pytest
+
+from engine.season.data import rosters as R
+from engine.season.data.verbs import VERB_TABLE
+from engine.season.harness import probes as P
+from engine.season.harness.arc import shuffled_causes
+from engine.season.state.carriers import Act, Event, Office, Person, Rung
+from engine.season.state.containment import ancestry
+from engine.season.state.ids import ROOT
+from engine.season.tests import test_cr104_influence_rung as C104
+from engine.season.tests.test_strife_flows import _petition
+
+ACTOR = "p_high"            # the doer of every planted act: a fixture person of `tiny_world`, never read by id by the reading
+
+
+def _put(w, eid, kind, refs=(), causes=(), actor=None, verb="tell", via=None, cells=(), tick=1, degree=None):
+    """One Event on the log, with its act when `actor` is given. `refs` are named by an `about` receipt (no write), `cells` are `(subject, field)` writes."""
+    cs = [ROOT]
+    if actor is not None:
+        w.acts.append(Act(id=f"a_{eid}", actor=actor, verb=verb, payload={}, via=via))
+        cs = [f"a_{eid}"]
+    changes = [P.about(w, r) for r in refs] + [P.apparatus_receipt(w, s, "set", "Event", f) for s, f in cells]
+    e = Event(eid, kind, changes, cs + list(causes), tick, degree)
+    w.log.append(e)
+    return e
+
+
+DOERS = ("p_high", "p_king", "p_far", "p_other")          # one doer per planted strand: a doer who opens two strands links them (`_links`' same-doer clause)
+
+
+def _line(w, tag, who, place, doer):
+    """One strand: an opening (a field lost), a TURN (a custody edge on `who` ends: the edge's `until`) caused by it, and a consequence act (a write to
+    `who`'s own body by another's act) caused by the turn. Returns the tenure id."""
+    t = f"t_{tag}"
+    w.add_tenure(Tenure(t, who, place, DETAIN_KIND, 0))
+    _put(w, f"{tag}1", "field.lost", [who, place], actor=doer, verb="fight")
+    _put(w, f"{tag}2", "detention.ended", [], causes=[f"{tag}1"], actor=doer, verb="release", cells=[(t, "until")], tick=2)
+    _put(w, f"{tag}3", "field.lost", [who], causes=[f"{tag}2"], actor=doer, verb="fight", cells=[(who, "body")], tick=3)
+    return t
+
+
+def _lines_world(k=3):
+    w = _world()
+    for tag, who, place, doer in list(zip(("x", "y", "z"), ("p_low", "p_mid", "p_other"), ("S", "S2", "S3"), DOERS))[:k]:
+        _line(w, tag, who, place, doer)
+    return w
+
+
+def _reading(w, causes=None, redeal=None):
+    strands = W.flows_in(w, H.terminal_for(w)).strands
+    if redeal is not None:
+        strands = H.redealt(strands, redeal)
+    return strands, H.plot_reading(w, strands, causes_log=causes)
+
+
+def test_cr97_arm_1_opening_turn_consequence_reads_share_one_and_the_shuffled_causes_arm_reads_lower():
+    w = _lines_world()
+    strands, got = _reading(w)
+    assert len(strands) == 3 and got["strands"] == 3, strands                       # three strands, none linked to another
+    assert got["with_plot_point"] == 3 and got["turns"] == 3 and got["turns_from_opening"] == 3
+    assert got["moves"] == 9 and got["consequence_moves"] >= 3                       # the third move of each line writes another's record
+    lower = 0
+    for seed in range(5):
+        _, shuf = _reading(w, causes=shuffled_causes(w.log, seed))
+        assert shuf["with_plot_point"] <= got["with_plot_point"]
+        lower += shuf["with_plot_point"] < got["with_plot_point"]
+    assert lower >= 1, "the shuffled-causes arm never read lower: the control observes nothing"
+
+
+def test_cr97_arm_2_a_strand_of_petitions_reads_no_turn_and_a_restraint_opened_then_closed_still_reads_its_turn():
+    w = _world()
+    _petition(w, "rec_1", "p_low", "S", 1)
+    _petition(w, "rec_2", "p_mid", "S", 2)
+    strands, got = _reading(w)
+    assert len(strands) == 1 and got["turns"] == 0 and got["with_plot_point"] == 0
+    # the variant: a custody edge opened by an arrest and closed again; at the END no restraint stands, and the turns are still two, read from the log
+    v = _world()
+    v.add_tenure(Tenure("t_cr97", "p_low", "S", DETAIN_KIND, 0))
+    _put(v, "v1", "arrest.made", ["p_low", "S"], actor=ACTOR, verb="arrest", cells=[("t_cr97", "since")])
+    _put(v, "v2", "detention.ended", [], causes=["v1"], actor=ACTOR, verb="release", cells=[("t_cr97", "until")], tick=2)
+    next(t for t in v.tenures if t.id == "t_cr97").until = 2                                                           # the edge is closed in the finished world
+    (s,) = W.flows_in(v, H.terminal_for(v)).strands
+    assert W.open_referents(v, s.parties, s.referents) == []                          # live state shows nothing restrained: a reading of it would find 0
+    assert H.strand_turns(v, s) == frozenset({"v1", "v2"})                            # the log still holds both turns (the MUTATION reads 0 here)
+
+
+def test_cr97_arm_3_a_strand_ended_by_an_actorless_event_reads_threshold_by_a_contest_roll_and_by_an_uncontested_act_decider():
+    prize = next(v for v, row in VERB_TABLE.items() if row.contests)
+    plain = next(v for v, row in VERB_TABLE.items() if not row.contests and v not in R.GRADED_TASKS)
+    got, open_ = {}, None
+    for name, actor, verb in (("threshold", None, "tell"), ("decider", ACTOR, plain), ("roll", ACTOR, prize)):
+        w = _world()
+        _put(w, "e1", "field.lost", ["S", "S2"], actor=ACTOR, verb="fight", degree="Success")
+        _put(w, "e2", "rung.ceded", ["S", "S2"], causes=["e1"], actor=actor, verb=verb, tick=2, degree="Success")
+        (s,) = W.flows_in(w, H.terminal_for(w)).strands
+        assert W.concluded(w, s), name
+        got[name] = H.closure_class(w, s)
+        if open_ is None:
+            lone = _world()
+            _put(lone, "e1", "field.lost", ["S", "S2"], actor=ACTOR, verb="fight", degree="Success")
+            (s1,) = W.flows_in(lone, H.terminal_for(lone)).strands
+            open_ = H.closure_class(lone, s1)
+    assert got == {"threshold": "threshold", "decider": "decider", "roll": "roll"} and open_ == "open", (got, open_)
+
+
+def _office_world(n=lambda s: s, swap=False):
+    """Two seats at two rungs and one move through each (`via`), on one strand: `(w, {seat: its kind as the reading must give it})`."""
+    w = _world()
+    kinds = {"duchy": "D", "settlement": "S"}                                         # the rung of each seat, by KIND
+    rung_of = dict(kinds) if not swap else {"duchy": "S", "settlement": "D"}
+    for kind, rid in (("duchy", "D"), ("settlement", "S")):
+        oid = n(f"off_{kind}")
+        w.offices[oid] = Office(oid, f"a seat {kind}", rung_of[kind], ["issue"], faction="Valorsmark")
+    for i, kind in enumerate(("duchy", "settlement")):
+        _put(w, f"m{i}", "field.lost", ["S", "S2"], actor=ACTOR, verb="fight", via=n(f"off_{kind}"), tick=i + 1, causes=[f"m{i - 1}"] if i else [])
+    return w
+
+
+def _seat_kinds(w):
+    (s,) = W.flows_in(w, H.terminal_for(w)).strands
+    return [r["seat_kind"] for r in H.move_rows(w, [s])]
+
+
+def test_cr97_arm_4_swapping_two_seats_rungs_swaps_their_rows_and_arm_5_the_rename_falsifier_changes_no_row():
+    plain = _seat_kinds(_office_world())
+    swapped = _seat_kinds(_office_world(swap=True))
+    assert plain == [w_kind for w_kind in ("duchy", "settlement")] and swapped == ["settlement", "duchy"], (plain, swapped)   # structure: the row follows the seat
+    renamed = _seat_kinds(_office_world(n=lambda s: f"zz_{s}"))
+    assert renamed == plain                                                            # the rename falsifier: ids changed, rows did not
+    rows = H.move_rows(*(lambda w: (w, W.flows_in(w, H.terminal_for(w)).strands))(_office_world()))
+    assert len(rows) == 2 and all(r["act"] and r["via"] for r in rows)
+    w = _office_world()
+    _put(w, "m9", "field.lost", ["S", "S2"], causes=["m1"], tick=3)                    # a move no act caused: counted as act=None, not read as a seat
+    (s,) = W.flows_in(w, H.terminal_for(w)).strands
+    assert [r["act"] for r in H.move_rows(w, [s])] == [True, True, False]
+
+
+def test_cr97_arm_6_the_emergence_row_reads_exactly_the_holders_of_head_seats_with_a_duchy_or_realm_influence(monkeypatch):
+    C104._plant(monkeypatch)
+    expect = {(("TA1", "TA2"), "duchy"): True, ((), "territory"): False, (("TA1", "TB1"), "realm"): True}
+    checked = 0
+    for (sites, kind), listed in expect.items():
+        w, head, prop, _ = C104._world(seat_rung="TA1", sites=sites)
+        assert w.rungs[C104._read(w, head)].kind == kind
+        got = H.emergence_row(w)
+        assert got == ([("p_head", "holder head")] if listed else []), (sites, got)
+        checked += 1
+    assert checked == 3
+    for mod in (R, C104.faction_q):                                                     # the control: with no head seat planted there is nobody to list
+        monkeypatch.setattr(mod, "HEAD_SEAT", {})
+    w, *_ = C104._world(seat_rung="TA1", sites=("TA1", "TB1"))
+    assert H.emergence_row(w) == []
+
+
+def test_cr97_arm_7_the_field_dose_is_bounded_by_the_capacity_of_the_kinds_in_a_persons_ancestry():
+    w = _world()
+    k = 4
+    for i in range(k):
+        for side in "ab":
+            sid = f"S_{side}{i}"
+            w.rungs[sid] = Rung(sid, "settlement")
+            w.add_tenure(Tenure(f"t_k_{side}{i}", sid, "D", "contain", 0))
+        _put(w, f"k{i}", "field.lost", [f"S_a{i}", f"S_b{i}"], actor=DOERS[i], verb="fight", tick=i + 1)
+    fl = W.flows_in(w, H.terminal_for(w))
+    assert len(fl.strands) == k and all(w.rungs[s.rung].kind == "duchy" for s in fl.strands)
+    seen = 0
+    for pid in ("p_low", "p_mid"):                                                       # each lives at a hearth under the settlement under the duchy
+        d = H.field_dose(w, fl, pid)
+        kinds = {w.rungs[r].kind for r in ancestry(w, pid) if r in w.rungs}
+        cap = sum(W.flow_capacity(kd) for kd in kinds)
+        assert d["open_within"] == k and d["presented_within"] <= W.flow_capacity("duchy") < k, d
+        assert d["presented_within"] <= cap
+        assert set(d["stamp"]) <= {x for s in fl.strands for x in s.referents | s.parties}
+        seen += 1
+    assert seen == 2
+
+
+def test_cr97_arm_8_the_shuffled_membership_control_keeps_strand_sizes_and_the_matched_holder_control_matches_on_acts_and_verbs():
+    w = _lines_world()
+    strands = W.flows_in(w, H.terminal_for(w)).strands
+    shuf = H.redealt(strands, 0)
+    assert sorted(len(s.moves) for s in shuf) == sorted(len(s.moves) for s in strands)
+    assert sorted(m.event for s in shuf for m in s.moves) == sorted(m.event for s in strands for m in s.moves)
+    assert [m.event for s in shuf for m in s.moves] != [m.event for s in strands for m in s.moves] or len(strands) == 1
+    holders = {"p_a", "p_b"}
+    acts = [("p_a", "x"), ("p_a", "y"), ("p_b", "x"), ("p_c", "x"), ("p_c", "y"), ("p_d", "x"), ("p_e", "z")]
+    assert H.matched_holders(holders, acts) == {"p_a": "p_c", "p_b": "p_d"}             # same count and same verb mix, never a holder
+    assert H.matched_holders({"p_e"}, acts) == {}                                       # nobody else acts in that mix: no match is claimed
+
+
+def test_cr97_the_block_prints_columns_a_to_h_and_the_spread_and_writes_nothing():
+    w = _lines_world()
+    before = (w.content_hash(), len(w.log))
+    nums = {}
+    text = "\n".join(H.strands_block(w, 0, numbers=nums))
+    for col in ("(a) PLOT POINTS", "(a') CLOSURE CLASS", "(b) CHAINS", "(c) OFFICE INFLUENCE", "(d) REFERENT BREADTH", "(e) DISSEMINATION",
+                "(f) PRESENCE", "(g) THE FIELD", "(h) EMERGENCE", "CONTROLS"):
+        assert col in text, col
+    assert (w.content_hash(), len(w.log)) == before                                    # CONTROL: the reading writes nothing
+    assert nums["strands"] == 3 and nums["plot_share"] == 1.0
+    spread = "\n".join(H.spread_lines({0: nums, 1: {**nums, "plot_share": 0.5}}))
+    assert "plot_share" in spread and "min 0.5" in spread and "max 1" in spread and "spread 0.5" in spread
