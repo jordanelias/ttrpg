@@ -50,7 +50,7 @@ from .data.rosters import (
     REACH_FROM_STRATUM, REACH_FROM_UNREST, REACH_ROOM, RESTRAINT_KINDS, RUNG_KINDS, SEAT_NEWS_ARMS, SEAT_NEWS_KINDS, SEEN_PREDICATE, TERMS_SUPPLIED_BY,
     WITNESS_CHANNELS, require_member, roster, shown_post)
 from .data.rosters import deed_band_operands
-from .data.verbs import DEED_KINDS, EVENT_KINDS, VERB_TABLE, VIOLENT_DECLARED_KINDS
+from .data.verbs import DEED_KINDS, EVENT_KINDS, VERB_TABLE, VIOLENT_DECLARED_KINDS, counterparty_of
 from .gaps import Unspecified
 from .state.attribution import event_by_id, actor_of, anchor_of, causing_act, live_cover
 from .state.containment import ancestry
@@ -896,8 +896,8 @@ def notice(w: "World", pid: str, e: "Event", ch: str, trail: Optional[dict] = No
         return None
     act = causing_act(w, e)
     row = VERB_TABLE.get(act.verb) if act is not None else None
-    # THE PERSON THE ACT IS AIMED AT is a party, not a bystander: the operand the verb row names as its `counterparty` (`give`'s `to`, `challenge`'s `subject`) holds the deed as the doer does
-    aimed = row is not None and bool(row.counterparty) and isinstance(act.payload, dict) and act.payload.get(row.counterparty) == pid
+    # THE PERSON THE ACT IS AIMED AT is a party, not a bystander: the operand the verb row names as its `counterparty` (`data/verbs.py::counterparty_of`; `give`'s `to`, `challenge`'s `subject`) holds the deed as the doer does
+    aimed = act is not None and counterparty_of(act.verb, act.payload) == pid
     if (act is not None and act.actor == pid) or aimed or any(c.subject == pid for c in e.changes):
         return None
     head = ch == WITNESS_CHANNELS[0]
