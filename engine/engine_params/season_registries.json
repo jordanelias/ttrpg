@@ -2620,6 +2620,10 @@
               "terms",
               "charge",
               "arrangement"
+            ],
+            "account": [
+              "terms",
+              "said"
             ]
           },
           "content": {
@@ -3453,6 +3457,12 @@
               "module_entry": "social_contest.roll",
               "form": "task",
               "armed_by": "task_draw_arm"
+            },
+            "create_record": {
+              "provider": "social_contest",
+              "module_entry": "social_contest.roll",
+              "form": "task",
+              "armed_by": "task_draw_arm"
             }
           }
         },
@@ -3462,9 +3472,6 @@
             "verb_table"
           ],
           "values": {
-            "create_record": {
-              "why": "a person writes his own record; nothing of anyone else's moves [ASSUMPTION: the producer's sentence, 18-A gives none]"
-            },
             "commit": {
               "why": "`brute: own` -- the row's `brute_note:` says what authorises the write"
             },
@@ -4674,6 +4681,9 @@
               "actor": "terms"
             },
             "case": {
+              "subject": "terms"
+            },
+            "account": {
               "subject": "terms"
             }
           }
@@ -8704,16 +8714,31 @@
             "own"
           ],
           "beneficiary": "none",
-          "brute": "own",
-          "brute_note": "his own paper (18_DET `bookkeeping`); a false one is `forge`",
-          "governing_note": "B05.25 (`proposals/2026-11-13-verb-governing-attributes.md` \u00a72) [ASSUMPTION; medium; Jordan to correct at BA1.13].",
-          "requires": "the actor is an individual, not a population",
+          "governing": [
+            "attr.mind.focus"
+          ],
+          "governing_note": "B05.25 (`proposals/2026-11-13-verb-governing-attributes.md` \u00a72) [ASSUMPTION; medium; Jordan to correct at BA1.13]. v12 B26.07: the row is drawn now (`graded_tasks`), and a brute verb never rolls, so `brute: own` (*his own paper*) leaves; `forge`'s mind half governs the copy. [ASSUMPTION; medium; Jordan to correct; revert: `brute: own` and the row out of `graded_tasks`.]",
+          "difficulty": "plain",
+          "capability": "copying",
+          "requires": "the writer holds a claim on what he writes about, and is one person",
           "requires_typed": {
-            "form": "relation",
-            "of": "actor",
-            "relation": "individual"
+            "all": [
+              {
+                "form": "own_ledger",
+                "of": "subject",
+                "conjunct": "holds"
+              },
+              {
+                "form": "relation",
+                "of": "actor",
+                "relation": "individual",
+                "conjunct": "individual"
+              }
+            ]
           },
-          "requires_typed_note": "B10.60 (`proposals/02_CHAR_offer_what_can_be_done.md` edit 3; [ASSUMPTION; medium; Jordan to correct; revert: drop this cell and the refusal kind, which restores `requires: \u2014` and `emits_on_refusal: []`): `fight`'s `individual` conjunct of `actor`, on a row that had no cell. A population's heavy moves are petition, migrate, work, tend, comply or refuse and riot (A-56), and keeping its own books is none of them. WORLD-ONLY in the fold (`Person.is_cohort`) and the actor's own state at formation (`queries/person_q.py::OwnStateReader`, B10.59), so a cohort forms none and a hand-built cohort act is refused with the row's one kind (`create_record.refused`).",
+          "admits_unsaid": true,
+          "admits_unsaid_note": "v12 B26.07 (`14_VERBS_MATERIAL_D` \u00a72): THE `holds` CONJUNCT IS WHAT A COMPUTED ACT WRITES FROM -- named, so `decision/options.py::opening_set` copies the writer's `said` onto the Candidate and declines a subject he holds nothing about; the act then mints an `account` (`_eff_create_record`). AN ACT CARRYING NO `said` (a hand-built one: a `works`, an `army`, a plain `text`) is admitted by the cell's other conjuncts (`VerbRow.admitting_cell`, read by `loop/resolve.py::_admits`), as before B26.07 -- G-02: no `any:` combinator. The row text gates the waiver on a declared `kind`; it is read here as no `said`, since every hand-built act in the tree carries none and several declare no kind. [ASSUMPTION; medium; Jordan to correct; revert: drop this column and the `holds` conjunct.]",
+          "requires_typed_note": "B26.07 adds the named `holds` conjunct (above). B10.60 (`proposals/02_CHAR_offer_what_can_be_done.md` edit 3; [ASSUMPTION; medium; Jordan to correct; revert: drop this cell and the refusal kind, which restores `requires: \u2014` and `emits_on_refusal: []`): `fight`'s `individual` conjunct of `actor`, on a row that had no cell. A population's heavy moves are petition, migrate, work, tend, comply or refuse and riot (A-56), and keeping its own books is none of them. WORLD-ONLY in the fold (`Person.is_cohort`) and the actor's own state at formation (`queries/person_q.py::OwnStateReader`, B10.59), so a cohort forms none and a hand-built cohort act is refused with the row's one kind (`create_record.refused`).",
           "writes": [
             "Record.exists",
             "Record.stages"
@@ -8721,9 +8746,24 @@
           "emits": [
             "record.created"
           ],
-          "emits_on_refusal": [
-            "create_record.refused"
-          ],
+          "emits_on_refusal": {
+            "holds": [
+              "create_record.refused"
+            ],
+            "individual": [
+              "create_record.refused"
+            ],
+            "write": [
+              "create_record.refused"
+            ],
+            "sequence": [
+              "create_record.refused"
+            ],
+            "draw": [
+              "record.spoiled"
+            ]
+          },
+          "refusal_note": "v12 B26.07 (A-81): a lost draw is `record.spoiled` -- the paper came out wrong, witnessed by those present as any Event; every refusal keeps the row's one kind.",
           "grade": "ruled",
           "grade_note": "`ruled`: W2 landed Part D's five `Record` rows, which are the verb's table (V2 \u00a7E3 had a Part B defect id, `D7`, in the grade column).",
           "source": "ARCHITECTURE_V2.md \u00a7E3, transcribed"
