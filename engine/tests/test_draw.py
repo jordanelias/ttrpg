@@ -247,13 +247,14 @@ def _runtime_files():
     return out
 
 
-# The three harness instruments that SHUFFLE a control: a permutation of recorded data, no game draw. Excluded by
+# The four harness instruments that SHUFFLE a control: a permutation of recorded data, no game draw. Excluded by
 # function name (the enclosing function of the construction), never by directory or file: a new construction in
 # `harness/`, or in another function of these files, fails.
 _SHUFFLE_CONTROLS = {
     ("engine/season/harness/strife.py", "pair_profile"),
     ("engine/season/harness/strife.py", "link_profile"),
-    ("engine/season/harness/arc.py", "shuffled_causes"),
+    ("engine/season/harness/corpus_run.py", "shuffled_causes"),
+    ("engine/season/harness/corpus_run.py", "permute_pursuits"),
 }
 
 

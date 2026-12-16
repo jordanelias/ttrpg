@@ -102,7 +102,7 @@ def test_arc47_on_arm_off_arm_and_lie_arm():
       * LIE: the off-arm world with the claim a lie's told deposit leaves planted in her ledger (source `told_by`, the heir the liar):
         `fold_prehistory` cannot fold a lie (S19.4), so it is planted, and she stands where the on-arm does -- a stage reads a belief, true or not.
     At seed 0 she has not heard who holds `off_king` (the `seed_seat_news` draw, H-758), so the stage has no referent and nothing is marked on any arm.
-    The docket names the king on the on-arm only (the world's own cell, not her belief).
+    The docket names the king, in HER ledger, on the on-arm only (a belief, not the world's cell; the lie arm plants the belief without the cell).
 
     WHAT THIS DOES NOT ASSERT, AND WHY: the act. H-1204 (measured 2026-12-16, two seasons, seeds 0-2): `issue` and `petition` are offered to her at 0 of
     20 deliberations on the control pick (the top candidate is `create_record` each time), so the beat is 0/1 on-arm AND off-arm at every seed.
@@ -129,11 +129,11 @@ def test_arc47_on_arm_off_arm_and_lie_arm():
         r_on, r_off, r_lie = reading(on), reading(off), reading(lie)
         docketed = lambda w: any(c.subject == king and c.predicate == "exists:DocketItem" for c in w.persons[EHRENWALL].ledger)
         assert docketed(on) and not docketed(off), "the docket names the king on the on-arm only (her ledger holds the claim only where the acts were folded)"
-        if seed == 0:
-            assert all(not marked and not stages for stages, marked, _ in (r_on, r_off, r_lie)), \
-                "seed 0: she has not heard who holds the throne, so no stage arms and nothing is marked on any arm"
+        if not r_on[0]:
+            assert seed == 0 and all(not marked and not stages for stages, marked, _ in (r_on, r_off, r_lie)), \
+                "only seed 0 may read unarmed (she has not heard who holds the throne), and then nothing is marked on any arm"
             continue
-        armed += 1
+        armed += 1                                  # counted only where the on-arm stage was observed
         for arm, (stages, marked, qs) in (("on", r_on), ("lie", r_lie)):
             assert stages == {king: "resolve"}, f"seed {seed} {arm}-arm: she stands on resolve, got {stages}"
             assert (qs[0].source, qs[0].mandatory) == ("need", True) and len(marked) == 1, f"seed {seed} {arm}-arm: the need question first, the one mark"

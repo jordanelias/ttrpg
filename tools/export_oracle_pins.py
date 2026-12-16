@@ -18,10 +18,10 @@
 current cheap half pays for the seeded realms (one fresh process per (slice, seed), run in parallel, in the caller's
 `PYTHONHASHSEED`: the check passing under two hash seeds is the control that nothing in a pin depends on a set's order).
 
-WHAT IS READ AND WHAT IS NOT. The draw and `fmath` vectors take their INPUTS from the tables in `engine/tests/test_draw.py`
-(`U_VECTORS`, `SAMPLER_VECTORS`) and `engine/tests/test_fmath.py` (`VECTORS`, `ULP_BOUND`, `EXACT`), read as literals by `ast`
-(no import: that file needs pytest, this tool needs pyyaml at most), and recompute every OUTPUT from the module, so the pin follows
-the module and the tests stay an independent witness of it. The `oracle.sha` is the HEAD the build ran on (the parent of the
+WHAT IS READ AND WHAT IS NOT. The draw and `fmath` vectors take their INPUTS from `engine/engine_params/kernel_vectors.json`
+(GO.03, written by `tools/export_kernel_vectors.py`, the one owner of those tables, which `engine/tests/test_draw.py` and
+`test_fmath.py` read too) and recompute every OUTPUT from the module, so the pin follows the module and the kernel vectors stay an
+independent witness of it. The `oracle.sha` is the HEAD the build ran on (the parent of the
 commit that carries the pins); `--check` holds its shape and not its value, which no later tree could reproduce.
 """
 from __future__ import annotations
@@ -60,14 +60,6 @@ def _from_bits(h: str) -> float:
 
 def _digest(b: bytes) -> str:
     return hashlib.blake2b(b, digest_size=16).hexdigest()    # [JUSTIFIED: the 128-bit digest `World.content_hash` compares as]
-
-
-def _table(path: Path, name: str):
-    """The literal assigned to module-level `name` in the file at `path`, read without importing it."""
-    for node in ast.parse(path.read_text(encoding='utf-8')).body:
-        if isinstance(node, ast.Assign) and any(isinstance(t, ast.Name) and t.id == name for t in node.targets):
-            return ast.literal_eval(node.value)
-    _fail(f'{path.relative_to(REPO)} holds no literal `{name}`')
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -142,27 +134,31 @@ def _integer_contract() -> dict:
                       'the id hash and the log fold carry integers as decimal `i<dec>;` (GO-07)']}
 
 
+def _kernel_vectors(repo: Path) -> dict:
+    return json.loads((repo / 'engine' / 'engine_params' / 'kernel_vectors.json').read_text(encoding='utf-8'))
+
+
 def _draw_block(repo: Path) -> dict:
     from engine.dice_engine.draw import Draw
-    path = repo / 'engine' / 'tests' / 'test_draw.py'
-    u = [[key, n, _bits(Draw(key, n).u())] for key, n, _ in _table(path, 'U_VECTORS')]
+    kv = _kernel_vectors(repo)
+    u = [[v['key'], v['n'], _bits(Draw(v['key'], v['n']).u())] for v in kv['u']]
     samplers = []
-    for key, n0, method, args, _consumed, _out in _table(path, 'SAMPLER_VECTORS'):
-        d = Draw(key, n0)
-        got = getattr(d, method)(*args)
-        samplers.append([key, n0, method, list(args), d.n - n0, _bits(got) if isinstance(got, float) else got])
+    for v in kv['samplers']:
+        d = Draw(v['key'], v['n0'])
+        got = getattr(d, v['method'])(*v['args'])
+        samplers.append([v['key'], v['n0'], v['method'], list(v['args']), d.n - v['n0'], _bits(got) if isinstance(got, float) else got])
     return {'u': u, 'samplers': samplers}
 
 
 def _fmath_block(repo: Path) -> dict:
     from engine.dice_engine import fmath
-    path = repo / 'engine' / 'tests' / 'test_fmath.py'
+    kv = _kernel_vectors(repo)['fmath']
     rows = []
-    for name, ins, _out in _table(path, 'VECTORS'):
-        xs = [_from_bits(h) for h in ins]
-        got = getattr(fmath, name)(xs) if name == 'ltr_sum' else getattr(fmath, name)(*xs)
-        rows.append([name, list(ins), _bits(got)])
-    return {'ulp_bound': _table(path, 'ULP_BOUND'), 'exact': list(_table(path, 'EXACT')), 'vectors': rows}
+    for v in kv['vectors']:
+        xs = [_from_bits(h) for h in v['in']]
+        got = getattr(fmath, v['fn'])(xs) if v['fn'] == 'ltr_sum' else getattr(fmath, v['fn'])(*xs)
+        rows.append([v['fn'], list(v['in']), _bits(got)])
+    return {'ulp_bound': kv['ulp_bound'], 'exact': list(kv['exact']), 'vectors': rows}
 
 
 def primitives(repo: Path) -> dict:
