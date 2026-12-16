@@ -918,9 +918,14 @@ verbs:
     stratum:     "social"
     eligibility: ["own", "hold:<record>"]
     beneficiary: "to"
-    brute:       "own"
-    brute_note:  "he holds it and the receiver is present (`requires`)"
-    governing_note: "B05.25 (`proposals/2026-11-13-verb-governing-attributes.md` §2) [ASSUMPTION; medium; Jordan to correct at BA1.13]."
+    governing:   [attr.social.charisma, attr.social.grace]
+    opposed_attribute: attr.spirit.will
+    governing_note: "B28.02 (S1-B §1): the hand-over is DRAWN, so the row leaves B05.25's `brute: own` for the efficacy kind, whole, in one commit (B21.14's precedent, `confer`). [ASSUMPTION; medium; Jordan to correct at BA1.13 and by ED-SC-0055 -- basis: no source names `give`'s attributes (`2026-11-05-verb-attribute-map.md:188`: —); the document acts' cells (`petition`, `covenant`: Grace, Presence): a tender is address and standing; opposed by the receiver's Spirit, the precedent of every person-opposed row on `a standing`. revert: `brute: own` with its note, and no `contests:`, `difficulty:`, `opposed_attribute:`.]"
+    contests:    "a standing"
+    contests_note: "B28.02 (S1-B edit 3: *`give` and `defy` have a person opposite, `\"a standing\"`*) [ASSUMPTION: the prize per row -- basis: VRES §2's rule, one prize row per (who hears, when fought)]: the receiver may refuse what is tendered, so the hand-over is rolled by the social contest module against `to` (`counterparty: to`, the opponent operand). Pool `pool_default` (no capability, below); obstacle (SC-OB form) `plain` + `regard` (the receiver's stance toward the giver) + `unwelcome` (the receiver's own valuation of the document's terms against his pursuits, the hostile half, read from his side by `seam/wrappers/sigma.py::_unwelcome_of`; `Fixtures.unwelcome_step`, control 0). RANKING is the choice score (`tables.alignment`'s `give` cells and the actor's stance toward the receiver); the addressed paper enters through formation (`rosters.yaml: delivery_sourced`), never a score term (C3-L10). J-10 is unanswered (ED-SC-0055): shipped on the plan's assumption that `give` rolls; the named revert is the brute row."
+    difficulty:  "plain"
+    capability:  "none"
+    capability_note: "a hand-over is no skill: `pool_default` (S1-B §1)"
     beneficiary_note: "THE RECEIVER, who a gift is for -- the `to` operand, which this row's typed cell BINDS (the loader refuses `beneficiary: to` on a cell that binds none). `subject` is the Record."
     requires:    "the actor holds the subject, the receiver is present where the actor is, and a rung of a kind `rosters.yaml: consent_acts` lists is ceded only on a held council's count"
     requires_typed:
@@ -940,9 +945,18 @@ verbs:
     requires_typed_note: "v9 IN-12 (`give` + Rung, #453 §9.6): THE CELL HAS NO `existence` CONJUNCT; THE OBJECT'S KIND IS THE EFFECT'S, `seize`'s precedent (v9 IN-13): the typed grammar has no disjunction, and `existence` of `subject` kind `Record` refused every Rung, so *a Record or a Rung* cannot be spelt. The cell keeps the conjuncts that carry the licence (`held_by`, `with`); `_eff_give` declines a subject that is neither a Record nor a Rung (`give.refused`, the `write` clause), and the gate's `handover` still admits only a non-seat `hold`, so a seat handed over is `NotYours`. THAT LOOSENS FORMATION (#453 §9.6 says so): the cell no longer filters on what the subject IS, so the person-side reading of the `held_by` conjunct (`OwnStateReader`, B10.59; formerly `rosters.yaml: own_hold_declines`, deleted at B10.61) is what keeps a person from forming a gift of a referent he does not hold. [ASSUMPTION; medium; Jordan to correct; revert: restore the `existence` conjunct (`kind: Record`); the Rung half is then unformable.] The typed cell (plan position `14`, U7-own) is what makes a gift formable, in place of `loop/predicates.py::_req_give`. TWO CONJUNCTS, each on an existing form and stem: `relation` of `subject`, `held_by` (the actor holds it -- `succeed`'s and `found`'s cell; `hold_force`'s raise on two live holders is not asked here because the gate's `handover` makes two unreachable); `relation` of `to`, `with` (the receiver stands where the actor does, UNKNOWN for a receiver who is no person, so *a person* rides here too; `with` is the telling workplan's `T4` stem, `data/requires.py: REQUIRES_STEMS`, `relation` of `to` -- `tell`'s `hearer`). *A person other than the actor* is `ED-IN-0210` ruling 1's second party and is the FOLD's (`loop/resolve.py::_admits`, the `counterparty` clause), not this cell's: the grammar has no negation. THE CELL BINDS `to` BESIDE `subject`, so `TypedRequires.known_person_operands` names `to` and `decision/options.py::operand_bags` forms one Candidate per person the giver KNOWS (`known_persons`, `tell`'s primitive) -- the topic is the referent (the Record) and the receiver is somebody known, never the referent. `with` is WORLD-ONLY, so a giver forms the Candidate on whom he knows and the fold refuses an absent receiver."
     counterparty: to
     counterparty_note: "THE RECEIVER. The typed cell binds `to`, so every Candidate carries it (from `operand_bags`' known persons) and `opening_set` declines only a gift to oneself, as it does a petition; the FOLD refuses the same case for a hand-built act (`_admits`' `counterparty` clause)."
-    writes:      ["Tenure.until", "Tenure.since"]
-    writes_note: "ONE PER SIDE, `confer`'s pair: the giver's `hold` closes (`Tenure.until`) and the receiver's opens (`Tenure.since`), in ONE effect (`loop/effects.py::_eff_give`), so the fold never sees two live holders. The gate admits the close as `T-m` and the open as `handover` (`state/gate.py`), and the second requires the first IN THE SAME WRITE -- release-before-mint is the gate's condition, not the effect's habit (r2 `05` row 6, ⊕ R14). No `write_matrix.yaml` row is added: both pairs exist."
-    emits:       ["record.given", "rung.ceded"]
+    writes:
+      Overwhelming: ["Tenure.until", "Tenure.since", "Person.stance"]
+      Success:      ["Tenure.until", "Tenure.since"]
+      Partial:      ["Tenure.until", "Tenure.since"]
+      Failure:      []
+    writes_note: "ONE PER SIDE, `confer`'s pair: the giver's `hold` closes (`Tenure.until`) and the receiver's opens (`Tenure.since`), in ONE effect (`loop/effects.py::_eff_give`), so the fold never sees two live holders. The gate admits the close as `T-m` and the open as `handover` (`state/gate.py`), and the second requires the first IN THE SAME WRITE -- release-before-mint is the gate's condition, not the effect's habit (r2 `05` row 6, ⊕ R14). No `write_matrix.yaml` row is added: both pairs exist. DEGREE-KEYED since B28.02 (S1-B §1): Overwhelming, Success and Partial take (the two-hold write); Overwhelming adds a +1 stance row from the receiver toward the giver (`Person.stance`, `march`'s pair); Failure writes nothing -- the receiver declined it, and the hold stays where it was."
+    emits:
+      Overwhelming: ["record.given", "rung.ceded"]
+      Success:      ["record.given", "rung.ceded"]
+      Partial:      ["record.given", "rung.ceded", "record.protested"]
+      Failure:      ["give.refused"]
+    draw_note:   "B28.02 (S1-B §1; A-81, the durable write of every band): Partial's `record.protested` is a reluctance deed, the hold moved over the receiver's protest, deposited to witnesses beside `record.given`; Failure's `give.refused` is the tender declined (reason `declined`), no write, and WITNESS deposits it to those present as any Event -- the addressee among them, whose firsthand claim of it is SERVICE (`queries/world_q.py::served`). The kind is the refusal's too: a lost draw carries degree `Failure`, which is how a reader tells the two apart (`harness/aperture.py`'s `graded`)."
     emits_on_refusal:
       eligibility: ["give.refused"]
       held:        ["give.refused"]
