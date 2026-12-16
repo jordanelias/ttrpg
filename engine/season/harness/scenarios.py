@@ -39,6 +39,7 @@ takes the shipped ranking whole (`decision/sheet.py::take_ranked`), which is the
 from __future__ import annotations
 
 import argparse
+import contextlib
 import sys
 from dataclasses import dataclass, field
 from typing import Callable, Mapping, Optional
@@ -63,7 +64,7 @@ from ..state.carriers import Act, Claim, Office, Proposition, Question, Rung, Te
 from ..state.gate import DISPOSABLE_KINDS, UNDECLARED_DISPOSAL
 from ..state.ids import H, draw_factory
 from ..state.world import SnapshotRefused, World, decode
-from .flat_fold import flat_fold, flat_fold_fixtures      # the one place a world asks for the flat fold; `trail_world` is built at it
+from .flat_fold import flat_fold, flat_fold_fixtures, journeys_arrive_here      # the one place a world asks for the flat fold; `trail_world` is built at it
 from . import probes as P
 from . import valley                                      # the `valley` row's own module; it reaches `run` below by a function-local import
 from .carin import build_world
@@ -85,6 +86,7 @@ class Scenario:
     unreached: frozenset = frozenset()
     reading: Optional[Callable[[World, Optional[str]], str]] = None
     answer: Optional[Callable[[World, Optional[str]], str]] = None
+    scope: Optional[Callable[[], contextlib.AbstractContextManager]] = None      # a context the row's run is played inside, whichever entry reaches it (`field`: `field_scene._both_postures`)
 
     def __post_init__(self):
         object.__setattr__(self, "kinds", dict(self.kinds))
@@ -165,10 +167,11 @@ def run(name: str, seed: int, seasons: int, pick: Optional[Callable[[Development
     if person is None and row.seat is None:
         raise Forbidden(f"scenario {name!r} has no default seat and no person was given", "harness/scenarios.py::run",
                         needs="`person`: a `CreationRow.id` of the built world", law="IS-B2-CHAR-01 (1) -- the seat comes from `--person`")
-    w = row.build(seed)
-    if on_build is not None:
-        on_build(w)
-    return _play(name, row, w, seasons, pick, host, person, tie, ask)
+    with _scoped(row):         # the build and `on_build` are played inside it too, as `field_scene.play` wrapped them
+        w = row.build(seed)
+        if on_build is not None:
+            on_build(w)
+        return _play(name, row, w, seasons, pick, host, person, tie, ask)
 
 
 def resume(snapshot: bytes, seasons: int, pick: Optional[Callable[[DevelopmentSheet], list]] = None, host=None,
@@ -196,7 +199,13 @@ def resume(snapshot: bytes, seasons: int, pick: Optional[Callable[[DevelopmentSh
     if person is None and row.seat is None:
         raise Forbidden(f"scenario {name!r} has no default seat and no person was given", "harness/scenarios.py::resume",
                         needs="`person`: a `CreationRow.id` of the saved world", law="IS-B3-GO-03 -- the seat is not saved")
-    return _play(name, row, w, seasons, pick, host, person, tie, ask)
+    with _scoped(row):
+        return _play(name, row, w, seasons, pick, host, person, tie, ask)
+
+
+def _scoped(row: Scenario):
+    """The context the row's run is played inside (`Scenario.scope`), or none: one owner for `run` and `resume`."""
+    return row.scope() if row.scope is not None else contextlib.nullcontext()
 
 
 def _play(name: str, row: Scenario, w: World, seasons: int, pick, host, person: Optional[str], tie, ask) -> dict:
@@ -338,8 +347,9 @@ def trail_world(verb="forge", kind="record.forged", second=None, fixtures=None, 
         out = step(w, d, Act(id=second, actor=FORGER, verb=verb, payload=payload))
         assert [e.kind for e in out] == [kind], [e.kind for e in out]
     w.tick += 1
-    assert [e.kind for e in step(w, d, Act(id="fi03_move", actor=FORGER, verb="move",
-                                           payload={"to": "S"}))] == ["travel.moved"]
+    with journeys_arrive_here():                     # B22.08: a journey is drawn whatever the arm reads, and the premise needs the forger THERE
+        assert [e.kind for e in step(w, d, Act(id="fi03_move", actor=FORGER, verb="move",
+                                               payload={"to": "S"}))] == ["travel.moved"]
     assert [e.kind for e in hand_over(w, d, Act(id="fi03_give", actor=FORGER, verb="give",
                                                 payload={"subject": rid, "to": INVESTIGATOR}))] == [
         "record.given"]
@@ -410,8 +420,9 @@ def inquiry_world(seed: int = 0) -> World:
                     if e.kind == "record.forged"]
         (rid,) = [c.subject for c in sheet.changes]
         w.tick += 1
-        for n, to in enumerate((TOWN, HAND_PLACE)):
-            assert [e.kind for e in step(w, d, Act(id=f"inq_move_{n}", actor="p_forger", verb="move", payload={"to": to}))] == ["travel.moved"]
+        with journeys_arrive_here():                 # B22.08: a journey is drawn whatever the arm reads, and the premise needs the forger THERE
+            for n, to in enumerate((TOWN, HAND_PLACE)):
+                assert [e.kind for e in step(w, d, Act(id=f"inq_move_{n}", actor="p_forger", verb="move", payload={"to": to}))] == ["travel.moved"]
         assert [e.kind for e in hand_over(w, d, Act(id="inq_give", actor="p_forger", verb="give",
                                                     payload={"subject": rid, "to": "p_holder"}))] == ["record.given"]
     finally:
@@ -599,7 +610,7 @@ SCENARIOS["hearing"] = Scenario(build=build_hearing, seat=lambda w: ACCUSER, end
 # ======================================================================================
 from . import field_scene       # after `Scenario` and `SCENARIOS`: `field_scene` reaches this module only inside its functions
 
-SCENARIOS["field"] = Scenario(build=field_scene.build, seat=field_scene.seat, ending=field_scene.field_ending, role="mass_battle.resolve_field", kinds=field_scene.FIELD_KINDS)
+SCENARIOS["field"] = Scenario(scope=field_scene._both_postures, build=field_scene.build, seat=field_scene.seat, ending=field_scene.field_ending, role="mass_battle.resolve_field", kinds=field_scene.FIELD_KINDS)
 
 
 # ======================================================================================

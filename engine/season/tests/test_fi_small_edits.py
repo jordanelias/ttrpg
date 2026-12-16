@@ -23,6 +23,10 @@ from ..loop.driver import SeasonDriver, mint_token
 from ..state.carriers import Act, Claim, Record
 from .test_fi03_trail import FORGER, INVESTIGATOR, forged_event, trail_world
 
+import pytest
+
+pytestmark = pytest.mark.notice_off      # R07.fi B98.18: `notice_arm` ships `on`; this file reads what a bystander deposits
+
 INQUIRIES = ("examine", "interview", "research", "surveil", "thread_read", "reconstruct")
 REC, ACTOR = "rec_b1112", "p_low"
 
@@ -149,7 +153,9 @@ def test_ten_repeated_defiances_leave_one_claim():
     holders = {pid for pid, _ in held}
     assert MAN in holders and len(holders) >= 2, holders        # the fan reached a bystander too (the issuer): the one claim is the skip's doing
     assert len(held) == len(holders), f"{len(held)} claims for {len(holders)} holders"
-    assert all(c.value is True and c.source == "firsthand" for _, c in held), held
+    # B51.12 (`strife_reach` shipped): `compliance.withheld` is a strife opener, told in the settlement where it happened, so a holder who was not a witness holds the one claim `told_by`
+    assert all(c.value is True and c.source in ("firsthand", "told_by") for _, c in held), held
+    assert any(c.source == "firsthand" for _, c in held), held
 
     # CONTROL: a graded inquiry's repeated finding still deposits per band -- ten `research` acts leave several claims on one holder.
     w, d = _world()

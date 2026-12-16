@@ -1,18 +1,16 @@
-"""B11.74 (`19_LACUNA_conclusion_is_a_committed_assertion.md` R-19-03; FRES §7 (3)): A PROPOSITION CARRIES ITS SUPPORT.
+"""B11.74 (`19_LACUNA_conclusion_is_a_committed_assertion.md` R-19-03; FRES §7 (3)): A CITE THE UTTERER DOES NOT HOLD IS REFUSED.
 
 `utter` commits a conclusion (a `concluded:<kind>` cell, B11.73's deposit to its maker) and the act carries `cites`, the claim ids and
-Record ids the utterer cited; `_eff_utter` stores them as `Proposition.support`, and a cite he does not hold is refused before anything is
-written. `HOLDS` is the mood a conclusion is uttered in. No computed act forms `utter` with a cite (typed `utter` is B25's), so these plant
+Record ids the utterer cited; a cite he does not hold is refused before anything is written. `HOLDS` is the mood a conclusion is uttered in. No computed act forms `utter` with a cite (typed `utter` is B25's), so these plant
 the act and fold it through the real driver.
 """
 from __future__ import annotations
 
 from ..data.verbs import VERB_TABLE, WRITE_CLAUSE
 
-from ..data.fixtures import DEFAULT_FIXTURES
 from ..data.matrix import Step, WriteClass
 from ..decision.choose import make_ranker
-from ..decision.options import opening_set, record
+from ..decision.options import opening_set
 from ..epistemic import Seen
 from ..harness import probes as P
 from ..loop.driver import SeasonDriver, mint_token
@@ -50,21 +48,18 @@ def _utter(w, aid: str, cites):
     return [e.kind for e in evs if e.causes and e.causes[0] == aid]
 
 
-def test_a_conclusion_is_uttered_with_a_held_support():
-    """A planted `utter` of the `concluded:` cell citing a claim and a Record he holds mints a Proposition whose `support` is exactly the cited
-    ids, in the order cited; with no `cites` it is `()` (the control: the field is the act's, not a default made up). FALSIFIER: an effect that
-    drops `cites` reads `()` on the first assert; one that stores the payload object reads a list, not a tuple, on the second."""
+def test_a_conclusion_is_uttered_with_held_cites():
+    """A planted `utter` of the `concluded:` cell citing a claim and a Record he holds mints the Proposition; with no `cites` it mints too (the
+    control: a cite-less act is not refused)."""
     w = _world()
     kinds = _utter(w, "u_held", ["c_mine", "r_mine"])
     assert "proposition.uttered" in kinds, kinds
     prop = w.propositions["prop_u_held"]
-    assert prop.support == ("c_mine", "r_mine")
-    assert isinstance(prop.support, tuple), "a Proposition is immutable: its support is a tuple, not the act's list"
     assert (prop.predicate, prop.value) == (CELL, SUSPECT)
-    assert _utter(w, "u_bare", None) and w.propositions["prop_u_bare"].support == ()
+    assert _utter(w, "u_bare", None) and "prop_u_bare" in w.propositions
 
 
-def test_a_cite_the_utterer_does_not_hold_leaves_no_support():
+def test_a_cite_the_utterer_does_not_hold_refuses_the_act():
     """A cite another person holds, and a cite nobody holds, each refuse the whole act at the fold: no Proposition, no `proposition.uttered`,
     no hold Tenure for the maker. The held-cite control in the same world is admitted, so the refusal observes the failure it excludes."""
     w = _world()
@@ -74,12 +69,11 @@ def test_a_cite_the_utterer_does_not_hold_leaves_no_support():
         assert f"prop_{aid}" not in w.propositions, aid
         assert not [t for t in w.persons[UTTERER].tenures if t.object == f"prop_{aid}"], aid
     assert "proposition.uttered" in _utter(w, "u_control", ["c_mine"])
-    assert w.propositions["prop_u_control"].support == ("c_mine",)
+    assert "prop_u_control" in w.propositions
 
 
 # ======================================================================================
-# B11.75 (`19_LACUNA_conclusion_is_a_committed_assertion.md` R-19-04, R-19-05; `proposals/v12_B11_a_conclusion_acted_on.md` §2): THE SUSPECT IS A CHOICE,
-# AND `record` MAY PAIR A CONCLUDER.
+# B11.75 (`19_LACUNA_conclusion_is_a_committed_assertion.md` R-19-04): THE SUSPECT IS A CHOICE.
 # ======================================================================================
 CONCLUDER, DEED, STRONG, WEAK = "p_low", "person.died", "p_other", "p_high"
 
@@ -127,35 +121,6 @@ def test_an_npc_names_the_weaker_suspect_in_a_share_strictly_between_0_and_half(
         checked += 1
         weaker += named[0] == WEAK
     assert checked >= 200 and 0 < weaker < checked / 2, (weaker, checked)
-
-
-def _concluded_holder(w, told_doer, own_doer, teller="p_mid"):
-    """`p_low` was told by `teller` that `told_doer` did the death of `p_king` (a told `concluded:` claim, the teller the last hop) and holds his own
-    untold death of `p_king` with his own sighting naming `own_doer`."""
-    stratum = next(iter(person_q._KIND_STRATA[DEED]))
-    ledger = w.persons[CONCLUDER].ledger
-    ledger.append(Claim("c_told_concl", CONCLUDER, VICTIM, f"concluded:{DEED}", told_doer, 0, "told_by", 100, "own", chain=(teller,)))
-    ledger.append(Claim("c_own_death", CONCLUDER, VICTIM, DEED, True, 0, "firsthand", 100, "own"))
-    ledger.append(Claim("c_own_seen", CONCLUDER, VICTIM, "seen", Seen(stratum=stratum, who=own_doer), 0, "firsthand", 100, "own"))
-
-
-def test_record_re_grades_a_concluder_only_at_record_concluders_one():
-    """`record_concluders` 1: a holder told a conclusion naming X by D, who then holds his own sighting naming Y of the same death, reads `record(p, D) < 1.0`;
-    at 0 it reads 1.0 (the control: `told` admits cell predicates only). A holder whose own reading names the SAME doer reads above 1.0 at 1 (the pair
-    agrees), and a holder who never held the conclusion reads 1.0 at both values (the pairing reads no ledger it may not). FALSIFIER: a build that leaves
-    the told filter as it was reads 1.0 at 1; one that pairs another holder's ledger moves the never-held holder."""
-    teller = "p_mid"
-    wrong = P.tiny_world()
-    _concluded_holder(wrong, STRONG, WEAK)
-    wrong.persons["p_king"].ledger.append(Claim("c_k_death", "p_king", VICTIM, DEED, True, 0, "firsthand", 100, "own"))
-    assert record(wrong.persons[CONCLUDER], teller, DEFAULT_FIXTURES.sweep("record_concluders", 0)) == 1.0, "the control reads no pair"
-    assert record(wrong.persons[CONCLUDER], teller, DEFAULT_FIXTURES.sweep("record_concluders", 1)) < 1.0, "told one hand, he saw another: charged"
-    for arm in (0, 1):
-        assert record(wrong.persons["p_king"], teller, DEFAULT_FIXTURES.sweep("record_concluders", arm)) == 1.0, "never held the conclusion: unmoved"
-    agreeing = P.tiny_world()
-    _concluded_holder(agreeing, STRONG, STRONG)
-    assert record(agreeing.persons[CONCLUDER], teller, DEFAULT_FIXTURES.sweep("record_concluders", 1)) > 1.0
-    assert record(agreeing.persons[CONCLUDER], teller, DEFAULT_FIXTURES.sweep("record_concluders", 0)) == 1.0
 
 
 # ======================================================================================

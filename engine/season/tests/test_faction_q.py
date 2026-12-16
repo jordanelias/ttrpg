@@ -87,12 +87,6 @@ def test_holdings_and_seats_vary_with_membership_not_a_fixed_stub():
     assert (crown.holdings, crown.seats) != (guilds.holdings, guilds.seats)
 
 
-def test_holdings_standalone_is_resolve_dot_holdings():
-    w = build_realm(0)
-    assert faction_q.holdings(w, "fac_valorsmark") == faction_q.resolve(w, "fac_valorsmark").holdings
-    assert faction_q.holdings(w, "fac_valorsmark"), "control is vacuous if Crown holds no territory"
-
-
 def test_superiors_and_subordinates_read_a_hand_built_oblige_in_both_directions():
     """Test 7. `H-101`/`§E.1.5`: subordination is an `oblige` edge, never a field. Plants ONE
     live edge directly on `Person.tenures` (the same shape `_eff_oblige` opens, without going

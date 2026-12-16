@@ -32,6 +32,10 @@ from . import test_in12_arrest as ARREST
 from . import test_in12_interrogate as INTERROGATE
 from .test_u7_remit import DUKE, PARTY, _fold, _kinds, _open, _world
 
+import pytest
+
+pytestmark = pytest.mark.notice_off      # R07.fi B98.18: `notice_arm` ships `on`; this file reads what a bystander deposits
+
 HEARING_SEEDS = range(3)
 
 

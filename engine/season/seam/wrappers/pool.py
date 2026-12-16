@@ -9,7 +9,6 @@ by: ONE OWNER, no copy.
 """
 from __future__ import annotations
 
-from fractions import Fraction
 from typing import Any
 
 from engine.dice_engine.sigma_leverage import governing_mean, pool_of
@@ -33,6 +32,11 @@ def _capability(entity: Any, verb: str):
     key = VERB_CAPABILITY.get(verb)
     if not key:
         return None
+    return _held(entity, key)
+
+
+def _held(entity: Any, key: str):
+    """What `entity` holds under capability `key`, or `None`: the one read of an entity's capability dict."""
     return (getattr(entity, "capability", None) or {}).get(key)
 
 
@@ -119,14 +123,17 @@ def opposing_attribute(fx: Any, p: Any, verb: str):
     return attribute_midpoint() if held is None else held
 
 
-def rank(p: Any, verb: str) -> int:
+def rank(p: Any, verb: str, skill: "str | None" = None) -> int:
     """(B05.25) HIS HELD RANK in `verb`'s skill (`_capability`), `0` where he holds none or the row names no skill: an untrained
-    man rolls on his attributes alone, and a first rank always adds a die."""
+    man rolls on his attributes alone, and a first rank always adds a die. B22.13: `skill`, where the ACT carries one (`sigma._skill_carried`:
+    `train`'s `kind`), is read in place of the verb's own, `0` where he holds none of it."""
+    if skill is not None:
+        return int(_held(p, skill) or 0)
     have = _capability(p, verb)
     return 0 if have is None else have
 
 
-def faculty(w: Any, p: Any, verb: str) -> float:
+def faculty(w: Any, p: Any, verb: str, skill: "str | None" = None) -> float:
     """Dice, from what the actor genuinely has: THE ONE POOL READER. `03 §A.2` -- *"Rank supplies dice and
     gates nothing"*. Reached by `contest_input` (the dealt record) and by `odds_of` (the believer's own
     pool, which is known to him; `believed_input` takes it as an argument and has no World).
@@ -142,9 +149,10 @@ def faculty(w: Any, p: Any, verb: str) -> float:
     module, which reads `score` and `addends` as two numbers (`seam/wrappers/combat.py::combat_input`, B05.57).
     ⚠ `08 §3` GIVES THE POLARITY: an `assumption` grade means *inject the default, declare the site,
     sweep three points* -- never refuse the whole corpus for a missing key. `absent` is the grade
-    that refuses, and this is not one."""
+    that refuses, and this is not one.
+    B22.13: `skill`, where the act carries one, is the rank read (`rank`'s `skill`), so the dealt roll and the believer's odds read one pool."""
     add, floor = pool_pair(w.fixtures)
-    return pool_of(governing_score(w, p, verb) + rank(p, verb), addends_of(w, p, verb), add, floor)
+    return pool_of(governing_score(w, p, verb) + rank(p, verb, skill), addends_of(w, p, verb), add, floor)
 
 
 #: `rosters.yaml: capability_use_sites`' site whose `dice` row names the pool's base and floor (B05.10, MAP §G edit 4).
@@ -191,22 +199,6 @@ def skill_score(w: Any, p: Any, key: "str | None") -> "int | None":
         return max(default, int(have))
     row = descriptors.CAPABILITIES.get(key)
     return None if row is not None and row.untrained == "none" else default
-
-
-def rate(w: Any, p: Any, verb: str) -> Fraction:
-    """(B12c.26, `07_SE_capability_rate_B` §4 (c); D-U1-09) THE FACTOR A HELD SKILL GIVES AN UNTESTED MAGNITUDE of `verb`: `Fraction(1)` where the row
-    declares no `magnitude: rate`, where `p` is None, and at `Fixtures effect_rate_gain` 0 (`about_mid` is exactly 1.0 there). Otherwise
-    `descriptors.about_mid(score, floor, ceiling, gain)` over the skill's own scale (`CapabilityRow.floor`/`.ceiling`, a frozen dataclass read by attribute),
-    `score` the one rule for what a person is trained in; a `None` score (`untrained: none`, no rank held) reads the skill's floor. It sits here, not in
-    `queries/world_q.py`, because this module imports `world_q.practice` and the reverse import would be a cycle. `about_mid` returns a float: it is
-    converted to a `Fraction` at this one site, so the integer arithmetic of a caller stays exact. NO READER YET: `_rise` and `_fall` read none
-    (a skill factor on a rise would be a second ladder, D-U1-09), and the labour weight (`07_SE_capability_rate_B` §4 (e)) is BLOCKED."""
-    row = VERB_TABLE[verb]
-    if p is None or row.magnitude != "rate":
-        return Fraction(1)
-    cap = descriptors.CAPABILITIES[row.capability]
-    held = score(w, p, verb)
-    return Fraction(descriptors.about_mid(cap.floor if held is None else held, cap.floor, cap.ceiling, w.fixtures.get("effect_rate_gain")))
 
 
 def untrained(fx: Any) -> int:

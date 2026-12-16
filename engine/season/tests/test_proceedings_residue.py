@@ -35,7 +35,7 @@ from .test_in12_step9 import ARGUER, HEARER, _argue, _argue_world, _kinds as _ar
 from .test_cr36_nomination import NOMINEE, PETITION, ROW as MOTION_ROW, _court, _determine as _motion
 from .test_u7_remit import DUKE, JUDGE, PARTY, SEAT, _determine, _row_disposing, _fold, _kinds, _open, _ready, _world as _world_ready          # noqa: F401  (the fixture and its acts)
 
-pytestmark = pytest.mark.flat_fold
+pytestmark = [pytest.mark.flat_fold, pytest.mark.notice_off]
 
 NEW = f"c_knows_{PARTY}"        # a claim the Duke holds in his own ledger (`test_u7_remit._world`), so a held item a re-opening may carry
 

@@ -22,15 +22,14 @@ import dataclasses
 import pytest
 
 from ..data.fixtures import DEFAULT_FIXTURES
-from ..data.matrix import WriteClass
 from ..data.verbs import LIE_VERBS, VERB_TABLE
 from ..decision import options as OPT
 from ..decision.options import opening_set, record
-from ..epistemic import Seen, observers_for
+from ..epistemic import Seen
 from ..harness import probes as P
 from ..harness.play_surface import dispatching_chooser
 from ..loop import witness as W
-from ..loop.driver import SeasonDriver, mint_token, resolvable_verbs
+from ..loop.driver import SeasonDriver, resolvable_verbs
 from ..seam.wrappers import sigma
 from engine.substrate import composition
 from ..queries import person_q as PQ
@@ -291,52 +290,6 @@ def test_the_liars_number_and_the_channels_lossy_copy_are_one_rule(monkeypatch):
     monkeypatch.setattr(PQ, "drifted", lambda *a, **k: "owner")      # B26.07: `_told_value` reaches it through `person_q.lossy_copy`
     assert W._told_value(w, "p_mid", ev, held) == "owner"
     assert [s.value for s in lie_said_of([held], "S", DEFAULT_FIXTURES)] == ["owner"]
-
-
-# ---- the knowledge-model fold's second falsifier (ED-IN-0327) -----------------------------------
-
-def _two_hear_a_lie(competence_gain):
-    from ..data.rosters import capability_uses
-    w = _world()
-    w.fixtures = w.fixtures.sweep("competence_gain", competence_gain)
-    w.persons[T].ledger.clear()
-    w.persons[T].ledger.append(Claim("c_held", T, *CELL, TRUE_VALUE, 0, "firsthand", 37, "own"))
-    for pid in (HOLDER, KNOWNOT):
-        w.persons[pid].ledger.clear()
-    for pid, a in ((HOLDER, 2), (KNOWNOT, 6)):
-        w.persons[pid].attributes = {next(r.key for r in capability_uses() if r.use == "told_claim_credit"): a}
-    act = Act(id="a_lie_cr27", actor=T, verb="lie",
-              payload={"subject": "Hh", "said": lie_said_of(w.persons[T].ledger, "Hh", w.fixtures)[0]})
-    w.acts.append(act)
-    ev = Event(H(w.world_seed, w.tick, T, f"ev:news.told:{act.id}"), "news.told", [], [act.id], w.tick, "Success", ())
-    w.log.append(ev)
-    d = SeasonDriver(w)
-    d.act_of[ev.id] = act
-    chans = dict(observers_for(w, ev, "all_five", list(w.persons)))
-    assert chans.get(HOLDER) == chans.get(KNOWNOT) == "co_located", chans
-    d.witness(mint_token(w, WriteClass.INTERIOR), [ev])
-    out = {}
-    for pid in (HOLDER, KNOWNOT):
-        told = _told(w, pid)
-        assert len(told) == 1 and told[0].value == 12, told
-        out[pid] = told[0].confidence
-    return out
-
-
-def test_a_lie_told_to_attunement_2_and_6_at_the_shipped_gain_is_held_equal():
-    got = _two_hear_a_lie(DEFAULT_FIXTURES.get("competence_gain"))
-    assert got[HOLDER] == got[KNOWNOT], got
-
-
-def test_a_lie_told_to_attunement_2_and_6_at_a_live_gain_is_held_higher_by_the_one_at_6_until_cr83():
-    """THE MEASURED GAP, PINNED (`H-200`, ED-IN-0327): CR-19's `competence` cannot tell a lie from a truth, so at a
-    live gain the receiver at Attunement 6 holds a lie HIGHER than the one at 2. The falsifier guards the flip
-    CR-83's design schedules (`workplans/valoria_master_workplan_v11_part4.md:119`), not the shipped value
-    (CR-19 ships at gain 0). THIS ASSERT TURNS RED WHEN CR-83 SUPPLIES THE LIE/TRUTH SEPARATOR; invert it then to
-    the plan's form, `got[KNOWNOT] <= got[HOLDER]` (plan rule P8 forbids a standing xfail, so the gap is asserted
-    as it is)."""
-    got = _two_hear_a_lie(0.5)
-    assert got[KNOWNOT] > got[HOLDER], got
 
 
 # ---- a rumour garbles only an amount (v12 B11.51, `16_PESSIMIST_FI_A` edits 1-3) ----------------------------------

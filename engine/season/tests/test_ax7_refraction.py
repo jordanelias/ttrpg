@@ -4,13 +4,13 @@
 wrong, *"by channel, competence and prior belief"*; `H-36`: the divergence is receiver-side and the
 emission is never distorted. REFRACTION (`decision/options.py::refracted_confidence`) is
 
-    confidence' = floor(confidence * (1 - g*remove(channel)) * (1 - g*dissent) * competence + 1/2)
+    confidence' = floor(confidence * (1 - g*remove(channel)) * (1 - g*dissent) + 1/2)   # R05.del/1: the competence factor left with competence_gain (AX-7's competence input; listed for overrule)
 
 with `g` = `refraction_gain` (`H-199`, control 0, shipped live at 0.5), `remove` the channel's source's place
 in the ordinal of remove, `dissent` the receiver's firsthand prior disagreeing -- or, for the
 event-kind and `seen` deposits of an act's own emission, the receiver's ledger making the act's
-`requires` known-false for its ACTOR (`H-201`, the `test_h201_*` tests) -- `competence` 1 (`H-200`,
-absent). `loop/witness.py::_refract` applies it to every deposit a person receives of an
+`requires` known-false for its ACTOR (`H-201`, the `test_h201_*` tests) -- no
+competence factor (deleted at R05.del/1). `loop/witness.py::_refract` applies it to every deposit a person receives of an
 act not their own.
 
 THE PLAN'S FALSIFIER: one claim told through two channels deposits a different value or confidence;
@@ -34,6 +34,10 @@ from ..queries.person_q import said_of
 from ..state.carriers import Act, Claim, Event, Tenure
 from ..state.ids import H
 from .test_told_by_channel import _transfer_into_hh
+
+import pytest
+
+pytestmark = pytest.mark.notice_off      # R07.fi B98.18: `notice_arm` ships `on`; this file reads what a bystander deposits
 
 TELLER, NEAR, KNOTTED, HELD_CONF = "p_low", "p_mid", "p_king", 37
 

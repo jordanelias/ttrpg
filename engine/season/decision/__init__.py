@@ -13,11 +13,7 @@ budget.   NO World in scope."*
                    (which the `H-146` refusal gate calls; defined here so `options` never
                    imports `choose`)
 
-⚠ `entrenchment` LEFT AT UNIT L3, to `queries/person_q.py`. It was the only one of the four symbols
-`ED-IN-0206` item (2) named that `04:133` does NOT list as a `decision/` member, and it is
-person-first in signature and self-declares as a person Query at its own first statement. `budget`,
-`opening_set` and `assemble` stay: `04:133` names them here, so moving them would break conformance
-rather than restore it.
+`budget`, `opening_set` and `assemble` are the `decision/` members `04:133` names.
     choose.py      make_chooser · pack_scenes · make_ranker · release
                    (`align` is `data.verbs.align`, `stance_toward` is `queries.person_q.stance_toward`)
     budget.py      budget · body_band_penalty

@@ -25,6 +25,9 @@ suites:
     - rem31_grid_suspension
     - vm_phy_a_custody
   mb:
+    - v14_march_on_a_field
+    - v14_raze_after_occupation
+    - vm_phy_b_field_ruin
     - field_scene
     - in36_march_cap
     - levy_feed
@@ -37,6 +40,7 @@ suites:
     - b11a_scores_and_obstacle
     - cp_t05_02_self_plea
     - cr34_declared_disposal
+    - constitution
     - cr56_matter_stamped
     - docket_names_its_case_file
     - in45_carry
@@ -113,6 +117,11 @@ suites:
     - in12_give_rung
     - in12_interrogate
     - in12_seize
+    - b23_04_seize_place
+    - b23_land
+    - b23_08_09_18_won_fold
+    - b23_10_12_c4_05_leave
+    - h229_give_rung
     - in31_revocation_cost
     - in36_foreign
     - in53_vacancy_need
@@ -137,6 +146,11 @@ suites:
     - in30_faction_props
     - in40_oblige_purview
     - in48_delegation
+    - inst_syn_b_deed_ledger
+    - inst_byz_e
+    - kin
+    - deeds_to_me
+    - estate
   fi:
     - arcs_possession_found
     - arrival_report
@@ -144,7 +158,6 @@ suites:
     - claim_fade_as_read
     - conclusion
     - cp_t05_03_tell_refused
-    - cr19_competence_gain
     - cr27_lie
     - cr28_propositions_heard
     - cr81_realm_acquaintances
@@ -221,7 +234,10 @@ suites:
     - route_leg
     - travel
     - thread_operations
+    - aggrieved
+    - gathering
   ch:
+    - narrative_dues
     - attention_key
     - b01a_generated_attributes
     - choice_alignment
@@ -252,6 +268,7 @@ suites:
     - in68_goal_seeding
     - in70_opinion_at_read
     - interactions_log
+    - journal
     - management_orders
     - manner_offsets
     - occasion

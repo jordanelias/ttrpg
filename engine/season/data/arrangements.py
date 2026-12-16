@@ -29,7 +29,7 @@ refuse EVERY row this loader could ever carry -- `determine` opens nothing today
 and neither does any verb yet open an `oblige` on a mutual disposal's behalf. Enforcing it would make
 the loader vacuous, contradicting this position's own stated artifact ("twelve rows load"). Built
 instead as a REPORT (`arrangements_without_a_disposal_opener()` (now in `data/verbs.py`)), on the exact precedent
-`tenure_kinds_without_an_opener()` already sets one file over for the identical kind of fact: a kind
+of an unopened tenure kind (`data/verbs.py::_OPENERS_FROM_EFFECTS`), the identical kind of fact: a kind
 with a declared `writes:` cell and no opener is *"a real, disclosed hole, not an absent declaration."*
 A row failing C-1 today is disclosed by that function, not silently admitted and not blocked.
 
@@ -46,12 +46,12 @@ and nothing seeded fails it. A row disposing a Tenure kind `determine` does not 
 
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, Optional
 
 from ..queries.inputs import SIDES   # the stdlib-only record leaf: it imports nothing, so `data/` takes no cycle from it
 from . import files
 from .rosters import (
-    AUTHORITIES, DEGREE_BANDS, DEGREE_STEP, DIFFICULTY_LEVELS, DISPOSAL_WRITES, GROUNDS, ISSUE_RUNGS, LADDERS, MATTERS,
+    AUTHORITIES, DEGREE_BANDS, DEGREE_STEP, DIFFICULTY_LEVELS, DISPOSAL_WRITES, ERA_CONDITIONS, GROUNDS, ISSUE_RUNGS, LADDERS, MATTERS,
     PROCEEDING_FAULTS, PROCEEDING_MOVES, REMIT_ACTS, TENURE_KINDS, in_tenths, is_number, load_yaml, roster,
 )
 
@@ -91,10 +91,11 @@ _RITE_KEYS = frozenset({"id", "genre", "live", "bears", "reply", "silence", "iss
 # B24.09 (the hearing's cells, HEAR_B edit 3): a rite that has no hearing states neither, and reads as no faults and nothing disclosed.
 _RITE_HEARING_KEYS = frozenset({"faults", "disclosed"})
 _BENCH = "bench"       # the third key of a rite's `moves:` (the bench's own moves); `SIDES` are the two a room's speakers take
-# the context tables' own field names (V2 p2 §I); an era's fields are the `GROUNDS`, a regime's `power` the `AUTHORITIES`
-_REGIME_KEYS = frozenset({"unlawful", "gravity", "standard", "reason_lean", "admits_add", "admits_drop", "power", "silence", "floor"})
+# the context tables' own field names (V2 p2 §I); an age's fields are the `GROUNDS`, a constitution's `power` the `AUTHORITIES`
+_CONSTITUTION_KEYS = frozenset({"unlawful", "unlawful_verbs", "gravity", "standard", "reason_lean", "admits_add", "admits_drop", "power", "silence", "floor"})
 _STRIFE_KEYS = frozenset({"turns", "unrest", "gravity", "care_want"})
-_CONTEXT_TABLES = ("eras", "regimes", "strife")
+_CONTEXT_TABLES = ("ages", "constitutions", "strife")
+_STRIFE_OF = "strife_of"     # B51.06: the one map from an era condition to a `strife` row, beside the tables
 
 
 def _refuse_unknown(row: dict, declared: frozenset, name: str, kind: str) -> None:
@@ -238,13 +239,13 @@ def _load_rites(rows) -> dict:
 
 
 def _load_context(ctx) -> dict:
-    """The `context:` block (V2 p2 §I): `eras` (a weight for each ground), `regimes` and `strife` (the cell deltas), each row stating every
-    key of its table. A key outside a table's set, a ground, authority or matter that does not exist, is refused naming the row. A rite or row
+    """The `context:` block (V2 p2 §I): `ages` (a weight for each ground), `constitutions` and `strife` (the cell deltas), each row stating every
+    key of its table, and `strife_of` (B51.06), the map from an era condition to a `strife` row. A key outside a table's set, a ground, authority or matter that does not exist, is refused naming the row. A rite or row
     named `unlawful` is checked in `_load`, once the rows are read."""
-    if not isinstance(ctx, dict) or set(ctx) != set(_CONTEXT_TABLES):
-        raise SystemExit(f"arrangements.yaml: `context:` must carry exactly {list(_CONTEXT_TABLES)}, not {sorted(ctx) if isinstance(ctx, dict) else ctx!r}.")
+    if not isinstance(ctx, dict) or set(ctx) != set(_CONTEXT_TABLES) | {_STRIFE_OF}:
+        raise SystemExit(f"arrangements.yaml: `context:` must carry exactly {[*_CONTEXT_TABLES, _STRIFE_OF]}, not {sorted(ctx) if isinstance(ctx, dict) else ctx!r}.")
     out: dict = {}
-    for table, keys in (("eras", GROUNDS), ("regimes", _REGIME_KEYS), ("strife", _STRIFE_KEYS)):
+    for table, keys in (("ages", GROUNDS), ("constitutions", _CONSTITUTION_KEYS), ("strife", _STRIFE_KEYS)):
         rows = ctx[table]
         if not isinstance(rows, dict) or not rows:
             raise SystemExit(f"arrangements.yaml: `context.{table}` carries no rows.")
@@ -258,17 +259,25 @@ def _load_context(ctx) -> dict:
             if absent:
                 raise SystemExit(f"arrangements.yaml: `context` row {name!r} has no {absent}; a context row states every key of its table.")
             out[table][rid] = dict(row)
-    for rid, row in out["eras"].items():
+    for rid, row in out["ages"].items():
         for g, w in row.items():
             if not is_number(w) or w <= 0:
-                raise SystemExit(f"arrangements.yaml: `context` row 'eras.{rid}' weighs {g!r} at {w!r}, not a positive number.")
+                raise SystemExit(f"arrangements.yaml: `context` row 'ages.{rid}' weighs {g!r} at {w!r}, not a positive number.")
+    strife_of = ctx[_STRIFE_OF]
+    if not isinstance(strife_of, dict) or not strife_of:
+        raise SystemExit("arrangements.yaml: `context.strife_of` carries no rows.")
+    for cond, rid in strife_of.items():
+        if cond not in ERA_CONDITIONS or rid not in out["strife"]:
+            raise SystemExit(f"arrangements.yaml: `context.strife_of` maps {cond!r} to {rid!r}; a key is a `rosters.yaml: era_conditions` member and a value a `context.strife` row "
+                             f"({sorted(out['strife'])}).")
+    out[_STRIFE_OF] = dict(strife_of)
     for rid, row in out["strife"].items():
         for k, v in row.items():
             if not is_number(v) or (k == "turns" and v != int(v)):
                 raise SystemExit(f"arrangements.yaml: `context` row 'strife.{rid}' has `{k}: {v!r}`, not a number"
                                  f"{' (a whole number of turns)' if k == 'turns' else ''}.")
-    for rid, row in out["regimes"].items():
-        name = f"regimes.{rid}"
+    for rid, row in out["constitutions"].items():
+        name = f"constitutions.{rid}"
         for k in ("gravity", "standard", "reason_lean"):
             if not is_number(row[k]):
                 raise SystemExit(f"arrangements.yaml: `context` row {name!r} has `{k}: {row[k]!r}`, not a number.")
@@ -276,6 +285,7 @@ def _load_context(ctx) -> dict:
             row[k] = tuple(row[k] or ())
             _refuse_any_not_in(name, "context row", f"`{k}` kind(s)", row[k], MATTERS, "`rosters.yaml: matters`")
         row["unlawful"] = tuple(row["unlawful"] or ())
+        row["unlawful_verbs"] = tuple(row["unlawful_verbs"] or ())     # B51.02: verb rows; `data/verbs.py` refuses a member that is no row (this module cannot import it)
         power = row["power"]
         if not isinstance(power, dict) or set(power) != set(AUTHORITIES) or not all(is_number(w) and w >= 0 for w in power.values()):
             raise SystemExit(f"arrangements.yaml: `context` row {name!r} has `power: {power!r}`, not a weight of 0 or more for each of "
@@ -439,6 +449,14 @@ def kinds_of(row: dict) -> frozenset:
     return frozenset(row["disposes_by_band"].values()) if row["disposes_by_band"] else frozenset({row["disposes"]})
 
 
+def own_authority(constitution: dict) -> Optional[str]:
+    """The one authority a constitution weighs most (its `power`'s top), or `None` where two weigh alike. `world_q.constitution_in_force`
+    reads it to find the constitution of the authority that rules (B51.01)."""
+    top = max(constitution["power"].values())
+    own = [a for a, x in constitution["power"].items() if x == top]
+    return own[0] if len(own) == 1 else None
+
+
 def _load() -> tuple[dict, dict, dict, dict]:
     if not ARRANGEMENTS_YAML.exists():
         raise SystemExit(f"arrangements.yaml not found at {ARRANGEMENTS_YAML}")
@@ -452,10 +470,13 @@ def _load() -> tuple[dict, dict, dict, dict]:
         if row["id"] in arrangements:
             raise SystemExit(f"arrangements.yaml: arrangement id {row['id']!r} appears more than once")
         arrangements[row["id"]] = row
-    for rid, regime in context["regimes"].items():
-        outlawed = [u for u in regime["unlawful"] if u not in rites and u not in arrangements]
+    owns = [a for a in map(own_authority, context["constitutions"].values()) if a is not None]
+    if len(owns) != len(set(owns)):      # B51.01: the constitution in force is the one whose own authority rules, so two rows of one authority would be ambiguous
+        raise SystemExit(f"arrangements.yaml: `context.constitutions` rows share a top authority ({sorted(owns)}); the constitution in force would be ambiguous.")
+    for rid, constitution in context["constitutions"].items():
+        outlawed = [u for u in constitution["unlawful"] if u not in rites and u not in arrangements]
         if outlawed:
-            raise SystemExit(f"arrangements.yaml: `context` row 'regimes.{rid}' outlaws {outlawed}, which are neither a rite nor an "
+            raise SystemExit(f"arrangements.yaml: `context` row 'constitutions.{rid}' outlaws {outlawed}, which are neither a rite nor an "
                              f"arrangement id ({sorted(rites)}; {sorted(arrangements)}).")
     return rites, context, disposal, arrangements
 

@@ -7,3 +7,9 @@ scale:
     or Crown/Church-level institution re-scales to `realm`, since `rung_kinds` has no `faction` member
     and the institution''s own reach is realm-wide): Torberg ''holds a council seat'' and commands ''military
     forces or levies'' under the faction''s current leader -- the same faction-wide council as NPC-073/074/081.'
+# B39.14 (`CORE_case` edit 5): the case's span as a whole number of seasons; the source states it as prose ('ongoing').
+# A span-only `setup:` names the `template` base and states no delta, so the world is `build_at`'s, unchanged.
+setup:
+  base: template                  # status: seed [ASSUMPTION; drafted for Jordan's correction] -- a span-only row: `build_at`'s world, no delta
+  span_seasons: 2                 # status: seed [ASSUMPTION; drafted for Jordan's correction] -- the source's span has no end; two seasons is D-17's gate horizon, an observation window
+  ongoing: true                   # status: seed [ASSUMPTION; drafted for Jordan's correction] -- the source says the case does not end

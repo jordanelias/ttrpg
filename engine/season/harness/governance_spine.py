@@ -559,7 +559,7 @@ _OPENS = frozenset(k for v in ("confer", "succeed") for degree, ks in VERB_TABLE
                    if degree != DEGREE_LABEL[Degree.FAILURE] for k in ks) - {TENURE_CLOSED}
 # WHAT CLOSED A SEAT-HOLD, by the verb of the act that closed it; no act is a death (the seat's own receipt, `Subject.seat`) or a term running out. `confer` and
 # `succeed` close the incumbent's hold as they give the seat on, so the seat is never empty: not a vacating.
-_CLOSED_BY = {"release": "release", "revoke": "revocation", "seize": "seizure"}
+_CLOSED_BY = {"release": "release", "revoke": "revocation", "seize": "seizure", "seize_place": "seizure"}
 LOOP_LINKS = ("ordered", "answered", "responded", "vacated", "filled")
 
 

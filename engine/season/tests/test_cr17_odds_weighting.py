@@ -83,7 +83,7 @@ def _ranked(person, arm, odds, monkeypatch, verb="argue"):
         return []
     monkeypatch.setattr(CH, "pack_scenes", spy)
     CH.make_chooser(_arms(arm), lambda *a: "act")(
-        person, SimpleNamespace(question=SimpleNamespace(occasions=()), odds=odds), SimpleNamespace(), lambda: 1)
+        person, SimpleNamespace(question=SimpleNamespace(occasions=(), source=None), odds=odds), SimpleNamespace(), lambda: 1)
     assert "ranked" in seen, "the chooser never ranked: the falsifier did not run"
     return seen["ranked"]
 
@@ -123,7 +123,7 @@ def test_at_none_the_query_is_never_asked_and_the_score_is_the_old_one(cells):
     odds = _query(0.1)
     scored = CH.score_terms(p, _argue(), _arms("none"), memo, odds)
     assert odds.asked == [] and scored == CH.score_terms(p, _argue(), _arms("none"), memo)
-    assert scored[0] == memo[CH._AXIS_W][AXIS] * 1.0                # alignment 1.0, damp 1.0, factor exactly 1
+    assert scored[0] == memo[CH._AXIS_W][AXIS] * 1.0                # alignment 1.0, factor exactly 1
 
 
 def test_a_believed_input_of_none_ranks_and_scores_exactly_as_at_none(cells, monkeypatch):
@@ -306,8 +306,8 @@ def test_tau_is_the_largest_grid_value_above_one_half_strict_top_decided_and_zer
     for g in hotter:
         d, m = _strict_top_share(g, seed)
         assert d * 2 <= m, f"tau {g}, above the shipped {shipped}, also reads above one half ({d} / {m}): the rule picks the largest"
-    # B21b.02: the guard cohorts hold no pursuit vector, so their 18 readings are `field_zero` (counted in `n`'s subtraction, not in the
-    # tie / outvoted counts at tau 0): "every reading decided" is read off the draw's two counts directly, no tie and no overruled leader.
+    # a `field_zero` reading (every candidate 0; B21b.02's guard cohorts until S-R06.ch.04 gave them a vector) is counted in `n`'s subtraction, not in the
+    # tie / outvoted counts at tau 0: "every reading decided" is read off the draw's two counts directly, no tie and no overruled leader.
     _d0, n0 = _strict_top_share(0.0, seed)
     sp0 = _split(0.0, seed)
     assert n0 > 0 and sp0["tie"] == 0 and sp0["outvoted"] == 0, f"tau 0 is not the argmax: {sp0['tie']} ties, {sp0['outvoted']} overruled of {sp0['read']} readings"

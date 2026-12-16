@@ -89,7 +89,7 @@ def test_the_rows_carried_from_the_kernel_load_and_run_a_sitting():
         "audience": ((_p("a", "for"), _p("b", "against"), _p("j0", decides=True)), 1),                                       # `bench`
     }
     fx = DEFAULT_FIXTURES.sweep("sitting_exchanges", 1)
-    regime, strife = CONTEXT["regimes"][sigma.REGIME], CONTEXT["strife"][sigma.STRIFE]
+    regime, strife = CONTEXT["constitutions"][DEFAULT_FIXTURES.get("default_constitution")], CONTEXT["strife"][sigma.STRIFE]
     checked = 0
     for row_id, (room, deciding) in rooms.items():
         row = ARRANGEMENTS[row_id]

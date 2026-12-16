@@ -14,6 +14,7 @@
 #                 context  the move is defined by what precedes it (first outbreak, later trouble)
 #   dark        a switch or value that ships off and so keeps the move out of default play
 #   gap         no verb or kind in the tree produces the move
+#   reading     no verb or kind produces the move and the instrument reads it off the log and the draw instead (B21s.01: SH); the row says how
 #
 # `ends` is the number of the study's 102 cases whose last substantive move (NOTE and OTH set aside) is this code,
 # by base code (KL-R and KL-O are KL), hand-read from the nine case-mapping tables and recounted from them (A3, CR-78, 2026-11-07: the same method re-run,
@@ -26,11 +27,11 @@
 # column by name, not an execution. The instrument's observed count is the check, and a count of 0
 # over several seeds is a finding about default play, not about the table.
 
-row_keys: [code, name, verbs, kinds, needs, dark, gap, ends, terminal]
+row_keys: [code, name, verbs, kinds, needs, dark, gap, reading, ends, terminal]
 study_cases: 102
 drawn_links: 16
 needs_vocabulary: [side, office, context]
-signature_keys: [kind, cause_verb, attacker, victim_held, code]
+signature_keys: [kind, cause_verb, attacker, victim_held, office, via, code]
 # The side letters of `attacker` are `queries/world_q.py: SIDES`, which `strife_data.py` validates against.
 # The foreign factions (side `O`) are `rosters.yaml: foreign_factions` (CR-75), read by
 # `queries/world_q.py::side_against` through `data/rosters.py::FOREIGN_FACTION_IDS`.
@@ -46,11 +47,15 @@ signature_keys: [kind, cause_verb, attacker, victim_held, code]
 # `victim_held` is true when the person who died held a live `detain` tenure at the Event's tick. A death by
 # `fight` of a held person is an execution (XE, master §9: a sentence determined, then carried out through
 # the combat seam, as Jordan's 2026-09-02 ruling on kills requires); a death by `fight` of anyone else is KL.
+# `office` is true when the death emptied a seat (the `tenure.closed` its write carries names an Office): a LEADER dying, not a cohort of the
+# common people (B21s.04; DN is `office: true`, so a famine death of a commoner matches no signature and reads as residue).
+# `via` is the role template of the seat the causing act was exercised through (`Act.via`): `ROLE_TEMPLATE_OF` of the seat's faction
+# (`rosters.yaml: role_templates.by_faction`), so `via: ecclesiastical` is every church, whatever its name, and no faction is named (B21s.02, CR-74).
 # A code with a signature is graded on signature matches alone. An Event matching none is not guessed at.
 # [ASSUMPTION; medium; Jordan to correct; revert: delete `signatures:` and the side-aware grade falls
 # back to kind-only upper bounds.]
 signatures:
-  - {kind: person.died,    cause_verb: none,  code: DN}
+  - {kind: person.died,    cause_verb: none,  office: true, code: DN}
   - {kind: person.died,    cause_verb: fight, victim_held: true,  code: XE}
   - {kind: person.died,    cause_verb: fight, victim_held: false, code: KL}
   - {kind: person.died,    cause_verb: march, code: KL}
@@ -64,40 +69,48 @@ signatures:
   - {kind: march.declared, attacker: A, code: FR}
   - {kind: march.declared, attacker: R, code: WN}
   - {kind: march.declared, attacker: O, code: OW}
+  - {kind: arrest.made,   via: ecclesiastical, code: CH}
+  # B21s.04: a kind is read by the VERB that closed it. A seat or grant closed by `revoke` is a revocation (RV); one closed by `release` (the holder's own
+  # act), a death's cascade, a conferral or a matured term is none, so it carries no code (`duty.lapsed` already leaves a matured duty term out of the kind).
+  - {kind: tenure.closed, cause_verb: revoke, code: RV}
+  - {kind: record.destroyed, code: RV}
+  # B21s.04: a siege pressed and a field drawn are the study's WN, whoever marched.
+  - {kind: siege.pressed, code: WN}
+  - {kind: field.drawn,   code: WN}
 
 moves:
-  - {code: SH,   name: Natural shock,           verbs: [],                                kinds: [],                                              gap: "season_factor_draw ships () and calamity bands are unbuilt (CP-T10-02); no Event is emitted for a shock", ends: 0}
+  - {code: SH,   name: Natural shock,           verbs: [],                                kinds: [],                                              reading: "a settlement of a territory logged a `shortfall:<kind>` at a tick and that territory's weather draw (`world_q.season_band_of`, recomputed) of the tick BEFORE was its lowest band (the larder is drawn against last season's stores, so the draw bites a season late); counted once per (territory, tick), from the log and the draw, and no Event is emitted [ASSUMPTION; Jordan to correct; revert: same-tick reading, the draw at the shortfall's own tick]", ends: 0}
   - {code: DR,   name: Ruler dies,              verbs: [fight],                           kinds: [person.died],                                     needs: [office], ends: 0}
   - {code: IN,   name: Successor installed,     verbs: [succeed, confer, establish],      kinds: [succession.claimed, tenure.opened], ends: 3}
   - {code: IM,   name: New burden,              verbs: [issue, requisition, transfer, oblige], kinds: [dispensation.issued, requisition.taken, duty.taken], needs: [context], ends: 4}
   - {code: BR,   name: Breach of right,         verbs: [revoke, arrest, seize],           kinds: [tenure.closed, arrest.made, record.seized],      needs: [side, office], ends: 0}
-  - {code: OW,   name: Outside war,             verbs: [march],                           kinds: [march.declared, field.won, field.lost],           needs: [side], ends: 3}
+  - {code: OW,   name: Outside war,             verbs: [march, declare],                  kinds: [march.declared, field.won, field.lost, war.declared], needs: [side], ends: 3}
   - {code: PT,   name: Petition or demand,      verbs: [petition, carry],                 kinds: [petition.filed, petition.carried], ends: 1}
-  - {code: MO,   name: Mobilization,            verbs: [recruit, form_unit, assign_troops, convene], kinds: [army.recruited, army.formed, army.assigned, date.scheduled], needs: [side], ends: 0}
-  - {code: OP,   name: Rising begins,           verbs: [march, fight, raze, seize],       kinds: [march.declared, rung.seized, rung.razed],       needs: [side, context], ends: 0}
+  - {code: MO,   name: Mobilization,            verbs: [recruit, form_unit, assign_troops, convene, marshal], kinds: [army.recruited, army.formed, army.assigned, date.scheduled, order.marshaled], needs: [side], ends: 0}
+  - {code: OP,   name: Rising begins,           verbs: [march, fight, raze, seize, conspire], kinds: [march.declared, rung.seized, rung.razed, plot.laid], needs: [side, context], ends: 0}
   - {code: RF,   name: Refusal or mutiny,       verbs: ["evade / defy"],                  kinds: [compliance.withheld],                              needs: [side], ends: 1}
   - {code: VI,   name: Violence or plunder,     verbs: [fight, raze, sabotage, requisition], kinds: [rung.razed, site.damaged, requisition.taken],  needs: [side], ends: 0}
   - {code: SZ,   name: Seizure,                 verbs: [seize, march],                    kinds: [rung.seized, record.seized, field.unopposed], ends: 0}
   - {code: RG,   name: Rival government,        verbs: [establish, found, convene],       kinds: [office.established, rung.founded],                 needs: [side], ends: 0}
   - {code: CL,   name: Claim or deposition,     verbs: [succeed, revoke],                 kinds: [succession.claimed],                               needs: [side], ends: 1}
-  - {code: SP,   name: Spread or joining,       verbs: [march, recruit, commit],          kinds: [army.recruited, commitment.made],               needs: [context], ends: 0}
+  - {code: SP,   name: Spread or joining,       verbs: [march, recruit, commit, conspire], kinds: [army.recruited, commitment.made, plot.joined],  needs: [context], ends: 0}
   - {code: FR,   name: Force sent,              verbs: [march, dispatch, order_unit],     kinds: [march.declared, army.arrived, order.given],     needs: [side], ends: 2}
   - {code: NG,   name: Talks,                   verbs: [speak, argue, convene, covenant, determine], kinds: [argument.won, argument.lost, covenant.offered, matter.determined], needs: [context], ends: 2}
   - {code: CO,   name: Concession,              verbs: [issue, give, transfer, pardon],  kinds: [dispensation.issued, record.given, transfer.made], needs: [side], ends: 10}
   - {code: CP,   name: Co-option,               verbs: [transfer, give, confer],          kinds: [transfer.made, record.given, tenure.opened],   needs: [side], ends: 1}
   - {code: RU,   name: Refusal or inaction,     verbs: ["evade / defy", comply],          kinds: [compliance.withheld, duty.refused],               needs: [office], ends: 0}
   - {code: RV,   name: Grant revoked,           verbs: [revoke, destroy_record],          kinds: [tenure.closed, record.destroyed],                  needs: [context], ends: 5}
-  - {code: CH,   name: Religious sanction,      verbs: [],                                kinds: [],                                                 gap: "no verb or Event kind names a church sanction; ban/detain tenures exist but no church seat issues them", ends: 0}
-  - {code: WN,   name: Siege or battle,         verbs: [march, fight, raze],              kinds: [march.declared, field.won, field.lost], ends: 1}
+  - {code: CH,   name: Religious sanction,      verbs: [arrest, determine, revoke],        kinds: [arrest.made],                                    needs: [office], ends: 0}
+  - {code: WN,   name: Siege or battle,         verbs: [march, fight, raze],              kinds: [march.declared, field.won, field.lost, siege.pressed, field.drawn], ends: 1}
   - {code: WA,   name: Authority wins,          verbs: [march, fight],                    kinds: [field.won, field.lost],                            needs: [side], ends: 7}
   - {code: WR,   name: Rising wins,             verbs: [march, fight],                    kinds: [field.won, field.lost],                            needs: [side], ends: 0}
   - {code: FA,   name: Authority flees,         verbs: [move, migrate],                   kinds: [travel.moved, residence.changed],                  needs: [side, context], ends: 2}
   - {code: RT,   name: Rising retreats,         verbs: [move, migrate],                   kinds: [travel.moved, residence.changed],                  needs: [side, context], ends: 0}
-  - {code: SB,   name: Surrender,               verbs: [give, covenant],                  kinds: [rung.ceded, field.unopposed],                      needs: [side], ends: 3}
+  - {code: SB,   name: Surrender,               verbs: [give, covenant, surrender],       kinds: [rung.ceded, field.unopposed, place.surrendered],   needs: [side], ends: 3}
   - {code: DA,   name: Defection or split,      verbs: [release, commit, forgive],        kinds: [commitment.ended, stance.moved],                 needs: [side], ends: 0}
   - {code: KL,   name: Leader killed,           verbs: [fight, march, accept],                           kinds: [person.died],                                     needs: [side, office], ends: 5}
-  - {code: CA,   name: Leader captured,         verbs: [arrest],                          kinds: [arrest.made],                                      needs: [side, office], ends: 1}
-  - {code: XA,   name: Outside power,           verbs: [march, tell, petition],           kinds: [march.declared, news.told],                       needs: [side], ends: 1}
+  - {code: CA,   name: Leader captured,         verbs: [arrest, capture],                 kinds: [arrest.made, person.captured],                    needs: [side, office], ends: 1}
+  - {code: XA,   name: Outside power,           verbs: [march, tell, petition, declare], kinds: [march.declared, news.told, war.declared],         needs: [side], ends: 1}
   - {code: AM,   name: Pardon or amnesty,       verbs: [pardon],                          kinds: [detention.ended, ban.ended], ends: 0}
   - {code: DN,   name: Leader dies,             verbs: [],                                kinds: [person.died],                                     needs: [side, office], dark: "age_step and illness_rate ship 0.0", ends: 1}
   - {code: XS,   name: Settlement,              verbs: [covenant, determine, issue],      kinds: [covenant.offered, matter.determined, dispensation.issued], needs: [context], ends: 4}

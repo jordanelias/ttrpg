@@ -36,6 +36,10 @@ from ..state.attribution import anchor_of
 from ..state.carriers import Act, Event, Person, Rung, Tenure
 from ..state.ids import ROOT
 
+import pytest
+
+pytestmark = pytest.mark.notice_off      # R07.fi B98.18: `notice_arm` ships `on`; this file reads what a bystander deposits
+
 HOLDER, OFFICE = "p_high", "off_duke"
 _OLD_PLACE = lambda w, e, homes=None: world_q.place_of(w, anchor_of(w, e))       # `event_place` before H-206
 NEAR, FAR = ("p_near",), ("p_low", "p_mid", "p_other", "p_king")     # S is where p_high stands
@@ -151,7 +155,7 @@ def _killing_act_index(model_ids=range(40)):
     """The first act id that kills p_high, or None -- searched once per process, not once per test."""
     from ..seam.wrappers import combat as C
     if C.engine() is None:
-        pytest.fail(f"personal_combat engine unavailable: {C.load_error()}")
+        pytest.fail("personal_combat engine unavailable")
     return next((i for i in model_ids if _fight(i) is not None), None)
 
 
@@ -196,9 +200,11 @@ def test_h129_a_killer_who_later_dies_at_matter_chains_to_his_own_death_not_his_
     assert victim_death and anchor_of(w, victim_death[0]) == "p_near", (
         "fixture: the victim's death is not anchored on the killer")
     w.step = Step.MATTER
-    w.fixtures = w.fixtures.sweep("illness_rate", 1.0)
+    # R04.c2d B37.04: a spell kills only on a failing roll of a body under the top floor, and the death cites the body write that carries it
+    w.fixtures = w.fixtures.sweep("illness_rate", 1.0).sweep("mortal_wound_ob", {**w.fixtures.get("mortal_wound_ob"), "spell": 99.0})
+    w.persons["p_near"].body = 100
     out = SeasonDriver(w).matter(mint_token(w, WriteClass.MATTER), [])
     mine = [e for e in out if e.kind == "person.died" and any(c.subject == "p_near" for c in e.changes)]
     assert len(mine) == 1 and "p_near" not in w.persons, "the killer did not die of illness at MATTER"
-    assert mine[0].causes == [ROOT], (
+    assert victim_death[0].id not in mine[0].causes and [e.kind for e in out if e.id in mine[0].causes] == ["body.changed"], (
         f"the killer's death cites {mine[0].causes}; his victim's death is {victim_death[0].id}")

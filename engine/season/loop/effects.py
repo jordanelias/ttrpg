@@ -76,7 +76,7 @@ path rather than by `from .effects_domain import name`.
 
 from __future__ import annotations
 
-from .effects_shared import EFFECTS, _oblige_term, _operand, effect_for
+from .effects_shared import EFFECTS, _oblige_term
 
 # EAGER, DELIBERATELY -- see the docstring above: `EFFECTS` is incomplete until every domain
 # module below has run its `@effect_for(...)` decorators at least once. Six imports, one per

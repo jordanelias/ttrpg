@@ -22,7 +22,7 @@ from ._seat_at_success import seat_at_success  # noqa: F401  (the fixture; its r
 from .test_g3_not_yours import _gov_world, _hold
 
 SEAT, CONFERRER, VIA, CONFEREE = "off_reeve", "p_king", "off_crown", "p_mid"
-pytestmark = pytest.mark.usefixtures("seat_at_success")   # B21.14: a seat row's term and a ban's reach are the fold's; the draw is C3's test
+pytestmark = [pytest.mark.usefixtures("seat_at_success"), pytest.mark.notice_off]   # B21.14: a seat row's term and a ban's reach are the fold's; the draw is C3's test
 
 
 def _plant(monkeypatch, term):
@@ -116,7 +116,9 @@ def test_a_ban_is_scoped_to_the_banning_seats_purview():
         w, d = _gov_world()
         w.add_tenure(Tenure(f"t_ban_{name}", CONFEREE, banning, BAN_KIND, w.tick))
         out = _resolve(w, d, _confer_act(f"cf_{name}"))
-        into[name] = ("tenure.opened" in [e.kind for e in out], getattr(_hold(w, SEAT), "subject", None))
+        kinds = [e.kind for e in out]
+        into[name] = ("tenure.opened" in kinds, getattr(_hold(w, SEAT), "subject", None))
+        assert ("confer.banned" in kinds) == (name == "inside"), (name, kinds)       # S-R04.c2.04: the refusal names the ban clause
     assert refused["inside"] == (False, None), ("a ban under the banning seat's purview did not bar", refused)
     assert admitted["outside"] == (True, CONFEREE), ("a ban outside the banning seat's purview barred", admitted)
 

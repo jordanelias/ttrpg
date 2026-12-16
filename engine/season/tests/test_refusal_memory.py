@@ -228,3 +228,52 @@ def test_finding_none_makes_no_event_kind_claim_but_teaches_its_actor_at_the_act
     # AN ARM OUTSIDE THE ROSTER REFUSES, so a misspelt arm cannot read as the control.
     with pytest.raises(Exception, match="finding.none deposit arm"):
         _failed_search("actors")
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# S-R03.01 (H-952's ruling): a PRECONDITION refusal closes its opportunity to the same person through the same seat
+# until news of its subject reaches his ledger. `loop/deliberate.py::_closed_by_refusal` and the filter that reads it.
+# ---------------------------------------------------------------------------------------------------------------
+
+def test_a_refused_opportunity_stays_closed_until_news_reaches_the_ledger():
+    from ..loop.deliberate import _closed_by_refusal, _drop_what_was_already_done
+    from ..state.carriers import Act, Person, Scene
+    from ..data.verbs import refusal_key
+    act = Act(id="a1", actor=ME, verb="oblige", via=None, payload={"subject": SUBJECT})
+    other_seat = Act(id="a2", actor=ME, verb="oblige", via="off_x", payload={"subject": SUBJECT})
+
+    def closed_for(p, other=None):
+        return {refusal_key("oblige", SUBJECT, act.payload, None): (SUBJECT, other, 3, 0)}
+
+    def kept(a, p, refused):
+        out = _drop_what_was_already_done([Scene(id=f"s_{a.id}", actor=ME, acts=[a])], set(), _closed_by_refusal(p, refused))
+        return [x.id for sc in out for x in sc.acts]
+
+    p = Person(id=ME)
+    assert kept(act, p, closed_for(p)) == [], "a refused opportunity is closed to a retry"
+    assert kept(other_seat, p, closed_for(p)) == ["a2"], "a refusal through another seat does not close this seat"
+    p.ledger.append(_claim(1, ME, SUBJECT, "seen", 3, 0))             # at the refusal's own (when, lap): not newer
+    assert kept(act, p, closed_for(p)) == []
+    p.ledger.append(_claim(2, ME, SUBJECT, "seen", 3, 1))             # a later lap: news of the subject
+    refused = closed_for(p)
+    assert kept(act, p, refused) == ["a1"], "news of the subject reopens it"
+    assert refused == {}, "and a lifted bar is dropped, so a claim later evicted from the ledger cannot close it again"
+    q = Person(id=ME)                                                  # the counterparty: a claim at the refusal's own lap counts, the refusal's own kind does not
+    q.ledger.append(_claim(3, ME, "p_third", "duty.refused", 3, 0))
+    assert kept(act, q, closed_for(q, "p_third")) == []
+    q.ledger.append(_claim(4, ME, "p_third", "exists:Person", 3, 0))
+    assert kept(act, q, closed_for(q, "p_third")) == ["a1"], "a refusal that taught its actor the counterparty reopens it"
+
+
+def test_an_interaction_hung_on_a_closed_lead_is_dropped_with_it_and_one_hung_on_a_realised_lead_runs_as_a_lead():
+    from ..loop.deliberate import _drop_what_was_already_done
+    from ..state.carriers import Act, Scene
+    from ..data.verbs import opportunity_key, refusal_key
+    lead = Act(id="l", actor=ME, verb="oblige", via=None, payload={"subject": SUBJECT})
+    hung = Act(id="h", actor=ME, verb="argue", via=None, payload={"subject": SUBJECT, "to": "p_x"}, after=("Success",))
+    closed = {refusal_key("oblige", SUBJECT, lead.payload, None)}
+    out = _drop_what_was_already_done([Scene(id="s", actor=ME, acts=[lead, hung])], set(), closed)
+    assert out == [], "the hung interaction reads a band its lead will never reach: dropped with it"
+    hung.after = ("Success",)
+    out = _drop_what_was_already_done([Scene(id="s", actor=ME, acts=[lead, hung])], {opportunity_key("oblige", SUBJECT, lead.payload)})
+    assert [a.id for sc in out for a in sc.acts] == ["h"] and hung.after is None, "a lead realised in an earlier lap: the hung act runs as a lead (B08.04)"

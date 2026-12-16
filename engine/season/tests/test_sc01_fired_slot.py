@@ -354,3 +354,24 @@ def test_a_docket_item_whose_date_is_no_date_is_no_sitting():
         assert world_q.sittings_before(w, w.persons[pid]) == []
         checked += 1
     assert checked >= 3, checked
+
+
+# ======================================================================================
+# (iv) CALENDAR FIRES WHAT IS DUE, NOT ONLY WHAT IS DUE TODAY (B36.09)
+# ======================================================================================
+
+def test_due_date_in_the_past_fires_once():
+    """A Date whose `due_at` has passed unfired fires at the next barrier, once; a Date due later waits;
+    a Date already fired is not fired again. A realm never holds an overdue Date, so this is a hand-built world."""
+    w, d = _world()
+    w.tick = 2
+    for name, due in (("d_past", 1), ("d_today", 2), ("d_later", 3)):
+        w.dates[name] = dict(id=name, venue="D", due_at=due, holder=None, fired=False)
+    first = d.calendar(mint_token(w, WriteClass.CALENDAR))
+    assert w.dates["d_past"]["fired"] and w.dates["d_today"]["fired"] and not w.dates["d_later"]["fired"]
+    assert len([e for e in first if e.kind == "date.fired"]) == 2, _kinds(first)
+    w.tick = 3
+    second = d.calendar(mint_token(w, WriteClass.CALENDAR))
+    assert w.dates["d_later"]["fired"]
+    assert len([e for e in second if e.kind == "date.fired"]) == 1, _kinds(second)
+

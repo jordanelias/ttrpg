@@ -2,8 +2,7 @@
 
 Owns `VerbRow` and its loader (`_load_verb_table`/`VERB_TABLE`), the load-time constants a row is
 checked against (`VERB_TABLE_YAML`, `ELIGIBILITY_KINDS`), `NO_PRECONDITION` (the "no cell" prose
-sentinel both `requires` and `requires_typed` use), `rows_without_a_producer` (§7.2's report,
-which reads `VERB_TABLE`), and the alignment table in full: its loader
+sentinel both `requires` and `requires_typed` use), and the alignment table in full: its loader
 (`_load_alignment`/`ALIGNMENT`), its immutable baseline (`ALIGNMENT_DECLARED`,
 `ALIGNMENT_DEFAULT_CELL`), and its sweep (`ALIGNMENT_SWEEP`/`alignment_at`).
 
@@ -31,14 +30,14 @@ from typing import Optional
 from . import files, rosters as _rosters
 from ...substrate.descriptors import ATTRIBUTES, CAPABILITIES
 from ..gaps import Forbidden, InstrumentDefect, Ungraded, Unspecified
-from .arrangements import ARRANGEMENTS, _DISPOSES_LITERALS, kinds_of
+from .arrangements import ARRANGEMENTS, CONTEXT, _DISPOSES_LITERALS, kinds_of
 from .matrix import MATRIX, Step
 from .requires import (
     CELL_STEMS, KNOWN_PERSON_OPERANDS, RECORD_SOURCED_OPERANDS, REQUIRES_OPERANDS, SHORTFALL_SOURCED_OPERANDS, STOCK_SOURCED_OPERANDS, VIA, AllOf, Basis, Existence, Relation,
     ScalarThreshold, TypedRequires, WITH_STEM, build_typed_requires,
 )
 from .rosters import (
-    AMOUNT_SHARE_KEY, AMOUNT_SHARES, QUESTIONING_KEY, QUESTIONING_LEVELS, COMMANDER_ACTION_KEY, CONTEXT_KEY, COUNTERPARTY_KINDS, COVERT_KINDS, DONE_TO_HOLDER, DEGREE_BANDS, DOER_SUBJECT_KINDS, DIFFICULTY_LEVELS, LOOK_READS, DOMINANCE_KINDS, BOOKKEEPING_VERBS, CONTEST_OWED, FOLD_KINDS, MANAGEMENT_ORDERS, LOGGED_KINDS, GRADED_TASKS, MARCH_POSTURE_KEY, MARCH_POSTURES, PROCEEDING_MOVES, ORDER_RETREAT_AT, ORDER_RETREAT_KEY, ORDER_ROLE_KEY, ORDER_ROLES, PERSON_DEMANDED, PROCLAIMED, PURSUIT_AXES, WINDOW_KINDS, PURSUITS, READ_TO_ADDRESSEE, RECORD_KINDS, REFERENT_CLASSES, RELEASABLE_KINDS,
+    AMOUNT_SHARE_KEY, AMOUNT_SHARES, QUESTIONING_KEY, QUESTIONING_LEVELS, COHORT_MOVES, COMMANDER_ACTION_KEY, COUNTERPARTY_KINDS, COVERT_KINDS, DONE_TO_HOLDER, DEGREE_BANDS, DOER_SUBJECT_KINDS, DIFFICULTY_LEVELS, LOOK_READS, DOMINANCE_KINDS, BOOKKEEPING_VERBS, CONTEST_OWED, FOLD_KINDS, MANAGEMENT_ORDERS, LOGGED_KINDS, GRADED_TASKS, MARCH_POSTURE_KEY, MARCH_POSTURES, PROCEEDING_MOVES, ORDER_RETREAT_AT, ORDER_RETREAT_KEY, ORDER_ROLE_KEY, ORDER_ROLES, PERSON_DEMANDED, PROCLAIMED, PURSUIT_AXES, WINDOW_KINDS, PURSUITS, READ_TO_ADDRESSEE, RECORD_KINDS, REFERENT_CLASSES, RELEASABLE_KINDS,
     RESTRAINT_KINDS, FABRIC_NEWS, STANDING_OCCASION_OPENED_BY, STRIFE_KINDS, TALLY_AXES,
     SCRUPLE_OVERRIDDEN, check_clock_kinds, is_event_kind, refusing_pole,
     RECORD_CLASS, STRATA, TENURE_KINDS, THREAD_OPERATIONS, UNDEPOSITED_KINDS, WORKS_VERBS, collection_class, load_yaml, record_qualifier, require_member, roster,
@@ -241,7 +240,7 @@ class VerbRow:
     # skill nor `none`, and refuses `none` with no `capability_note:` saying why nobody has a skill there.
     capability: str = ""
     # B12c.26 (`07_SE_capability_rate_B` §4 (a); D-U1-09): WHETHER A HELD SKILL SETS THE ROW'S UNTESTED MAGNITUDE -- a member of `MAGNITUDES`: `""`, the declared absence (every row today), or
-    # `rate`, where the skill the row names (`capability:`) scales how much the act makes without a test (`seam/wrappers/pool.py::rate`; a factor of exactly 1 at `Fixtures effect_rate_gain` 0).
+    # `rate`, where the skill the row names (`capability:`) scales how much the act makes without a test (nothing reads it yet: `pool.rate` and its gain were deleted).
     # The loader admits `capability:` on a row that neither contests nor is graded only when this is `rate`, and refuses `rate` on a `graded_tasks` row (one skill, one reading there: the pool
     # the task's draw already rolls, so a second factor on its effect would be a second ladder for the one skill). ⚠ LAYER 1, NAMED AT THE SITE, as `public` below: `04` §B.13 inv. 10 admits the key once the loader knows it; `04` is not edited.
     magnitude: str = ""
@@ -595,10 +594,16 @@ DRAW_CLAUSE = "draw"
 # _sequence_refusal`). Declared here, not invented at the fold (`04` §B.13 inv. 4). EVERY keyed row keys it, because every
 # row can be a second interaction: the rule is per row, not per verb named; a FLAT row answers its flat kind for it already.
 SEQUENCE_CLAUSE = "sequence"
+# B51.02 (R-6; J-1, J-5): THE SIXTH -- an act refused because the constitution in force makes its verb unlawful (`queries/world_q.py::lawful`, asked once in
+# `loop/resolve.py::_admits` after eligibility). Derived from the content, not authored per row: a KEYED row keys it iff some `arrangements.yaml:
+# context.constitutions` row's `unlawful_verbs` names its verb, and the loader writes the key `<verb>.unlawful` (so `EVENT_KINDS` derives it); a FLAT row answers
+# its flat kind for it already. With every list empty, as shipped, no row keys it and nothing is refused.
+LAWFUL_CLAUSE = "lawful"
+UNLAWFUL_VERBS = frozenset(v for c in CONTEXT["constitutions"].values() for v in c["unlawful_verbs"])
 # B09.19: THE CLAUSES THE FOLD OWNS. Any other key of a keyed UNTYPED row with a precondition is a clause its PREDICATE declared
 # (`loop/predicates.py::requires_predicate(clauses=)`), which this loader may not import: `VerbRow.precondition_evaluable` checks
 # those against the predicate table, and the loader below lets them through as keys it cannot judge.
-FOLD_CLAUSES = frozenset({ELIGIBILITY_CLAUSE, WRITE_CLAUSE, COUNTERPARTY_CLAUSE, DRAW_CLAUSE, SEQUENCE_CLAUSE})
+FOLD_CLAUSES = frozenset({ELIGIBILITY_CLAUSE, WRITE_CLAUSE, COUNTERPARTY_CLAUSE, DRAW_CLAUSE, SEQUENCE_CLAUSE, LAWFUL_CLAUSE})
 # B07.01 (18-A item 2): THE TWO SHAPES OF A `graded_tasks` ROUTE. `inquiry` keys `emits:` by Degree and writes nothing (FI-01, as
 # before); `task` carries a flat `writes:` and `emits:` and keys `emits_on_refusal:` with `DRAW_CLAUSE`. The loader branches on them.
 FORM_INQUIRY = "inquiry"
@@ -795,7 +800,8 @@ def _check_resolution_classes(rows: dict) -> None:
     findings = frozenset(roster_map("inquiry_modules", "findings"))
     bad = [f"`{name}` names {v!r}, which is no verb row"
            for name, members in (("bookkeeping_verbs", BOOKKEEPING_VERBS), ("contest_owed", CONTEST_OWED),
-                             ("management_orders", MANAGEMENT_ORDERS))     # B34.10 (A-104): a management order is a verb row
+                             ("management_orders", MANAGEMENT_ORDERS),     # B34.10 (A-104): a management order is a verb row
+                             ("cohort_moves", COHORT_MOVES))                # B38.82 (A-56): a heavy move of the common people is a verb row
            for v in members if v not in rows]
     bad += [f"`bookkeeping_verbs` {v!r} has no `why:` line" for v, r in BOOKKEEPING_VERBS.items()
             if not (isinstance(r, dict) and str(r.get("why") or "").strip())]
@@ -979,6 +985,9 @@ def _load_verb_table() -> dict:
         raise SystemExit(f"verb_table.yaml not found at {VERB_TABLE_YAML}")
     doc = load_yaml(VERB_TABLE_YAML.read_text())
     out = {}
+    stray = sorted(UNLAWFUL_VERBS - {r["verb"] for r in doc["verbs"]})
+    if stray:                            # B51.02: `arrangements.yaml: context.constitutions.*.unlawful_verbs` names verb rows only
+        raise SystemExit(f"arrangements.yaml: `context.constitutions` outlaws {stray} as verbs, which `verb_table.yaml` has no row for.")
     _release_domain: frozenset = frozenset()
     _closer_domains: dict = {}             # v9 IN-12 step 5: every OTHER row's declared `domain:`
     for r in doc["verbs"]:
@@ -1029,6 +1038,8 @@ def _load_verb_table() -> dict:
         by_clause: dict = {}
         if isinstance(raw_refusals, dict):
             by_clause = {str(k): tuple(v or ()) for k, v in raw_refusals.items()}
+            if name in UNLAWFUL_VERBS:         # B51.02: a verb a constitution makes unlawful keys its refusal for that clause (`LAWFUL_CLAUSE`), the kind spelt once, here
+                by_clause[LAWFUL_CLAUSE] = (f"{name}.unlawful",)
             # B07.01: the `draw` clause's kinds are a lost draw, not a refusal (`VerbRow.draw_kinds`), so not in the union.
             flat_refusals = tuple(dict.fromkeys(k for c, v in by_clause.items() if c != DRAW_CLAUSE for k in v))
         else:
@@ -1469,6 +1480,8 @@ def _load_verb_table() -> dict:
                 _expected.add(DRAW_CLAUSE)      # B07.01: a `task` row's lost draw (18-A item 4)
             if by_clause:
                 _expected.add(SEQUENCE_CLAUSE)  # B08.02: any keyed row can be a scene's second interaction
+            if name in UNLAWFUL_VERBS and by_clause:
+                _expected.add(LAWFUL_CLAUSE)    # B51.02: a constitution may make this verb unlawful
             if not by_clause:
                 _defects.append(f"names conjuncts {list(_names)} and keys no refusal to them")
             # B07.01 (UNDECIDED (11) (ii)): a precondition may stay UNNAMED where the row declares ONE refusal kind -- its
@@ -1568,7 +1581,7 @@ def _load_verb_table() -> dict:
     # ⚠ ROW 15's SECOND HALF -- `04:466-467`, *"every kind's OPENER set is declared too"* -- IS
     # BELOW, after this check: `_derive_openers_from_effects()`, an AST walk over
     # `loop/effects.py`'s own `Tenure(...)` construction sites (`OPENERS-DERIVE`).
-    # Declared-and-empty is REPORTED (`tenure_kinds_without_an_opener`), not refused.
+    # Declared-and-empty is not refused (`_OPENERS_FROM_EFFECTS` shows it).
     if "release" not in out:
         raise SystemExit(
             "verb_table.yaml: no `release` row. Loader invariant 6 (04 PART D row 15) is the "
@@ -1683,17 +1696,8 @@ def _load_verb_table() -> dict:
 
 def _produced_pairs(table: dict) -> set:
     """Every `Kind.field` some verb writes, in any Degree branch (`VerbRow.writes` is the union).
-    One owner for invariant 2 above and `rows_without_a_producer` below."""
+    One owner for invariant 2 above."""
     return {w for v in table.values() for w in v.writes}
-
-
-def tenure_kinds_without_an_opener() -> list:
-    """Loader invariant 6's second half, as a REPORT: the tenure kinds whose DERIVED opener set
-    (`_derive_openers_from_effects()`, an AST walk over `loop/effects.py`) is empty -- relations no
-    act can open today. Reported, not refused: an unopenable kind may be correct for now, and
-    which of them are holes is a judgement `rosters.yaml`'s `tenure_kinds` row comment records
-    (computed, not read off the roster)."""
-    return sorted(k for k, vs in _OPENERS_FROM_EFFECTS.items() if not vs)
 
 
 def arrangements_without_a_disposal_opener() -> list[str]:
@@ -1708,7 +1712,6 @@ def arrangements_without_a_disposal_opener() -> list[str]:
     not every seeded row -- `test_arrangements.py` pins this exactly (`["arbitration"]`, the one
     seeded row disposing a Tenure kind, against two `Record`-disposing rows that are correctly
     absent). That is the disclosed gap this function exists to make checkable rather than silent --
-    the same shape `tenure_kinds_without_an_opener()` already reports one file over.
 
     ⚠ AND THE GAP CLOSED AT PLAN POSITION `19`: `_eff_determine` opens the disposal `oblige`, so
     `arbitration` is no longer reported and the pinned report is `[]` (see the module docstring's
@@ -1727,7 +1730,7 @@ def arrangements_without_a_disposal_opener() -> list[str]:
 
 # B24p close: this report lived in `data/arrangements.py` and read this module's opener map by a deferred import; once `_check_proceeds` here
 # read `ARRANGEMENTS` the two modules were an import cycle (`tests/valoria/test_import_cycle_game_state_npe.py`). It sits beside
-# `tenure_kinds_without_an_opener`, the same shape, and `arrangements.py` imports nothing from this file.
+# `_OPENERS_FROM_EFFECTS`, and `arrangements.py` imports nothing from this file.
 
 VERB_TABLE = _load_verb_table()
 
@@ -1783,7 +1786,7 @@ VOCATIONS = frozenset(VERB_CAPABILITY.values())
 
 def skills_without_a_verb() -> list:
     """The defined skills (`descriptors.CAPABILITIES`) no verb row's `capability:` names -- REPORTED, not refused, as
-    `tenure_kinds_without_an_opener` reports an unopened kind: a lifepath template may grant a skill no verb yet tests
+    an unopened tenure kind is: a lifepath template may grant a skill no verb yet tests
     (B04.04), and which of them are holes is a judgement, not a load failure."""
     return sorted(set(CAPABILITIES) - VOCATIONS)
 
@@ -1975,7 +1978,7 @@ def act_key(verb: str, subject, operands) -> str:
 
 def counterparty_of(verb: str, operands) -> Optional[str]:
     """THE OPERAND A VERB'S ROW NAMES AS ITS `counterparty:`, or `None` where the verb has no row, the row names none, or `operands` is not a
-    dict. The one read `opportunity_key` (identity of an opportunity) and `decision/choose.py::hangs_on` (a hang only on the same counterparty) share."""
+    dict. The one read of it: `opportunity_key` (identity of an opportunity), `decision/choose.py` (`hangs_on`, a hang only on the same counterparty) and `epistemic.notice` (the person an act is aimed at is a party) share it."""
     row = VERB_TABLE.get(verb)
     return operands.get(row.counterparty) if row is not None and row.counterparty and isinstance(operands, dict) else None
 
@@ -2005,8 +2008,9 @@ def opportunity_key(verb: str, subject, operands) -> Optional[tuple]:
     # (ids must stay distinct), but an opportunity is the verb on the subject (and counterparty) for
     # the ACTOR, however many seats could have done it: the key's shape must not depend on how many
     # seats the person holds at the moment, or a seat gained or lost mid-season would let one
-    # realised act be realised again. A refused act through the wrong seat is never recorded (the
-    # driver records REALISED acts only), so it does not bar the same act through the right seat.
+    # realised act be realised again. A refused act through the wrong seat is never in the REALISED set (the
+    # driver records realised acts only), and a PRECONDITION refusal is closed per seat by `refusal_key` below, so neither bars the same act
+    # through the right seat.
     # Two seat-acts formed in ONE deliberation share this key and BOTH survive: `loop/deliberate.py`
     # filters only against what EARLIER laps realised (`_drop_what_was_already_done`, one call
     # site) and a queued scene is released without re-filtering, so the key bars a twin only across
@@ -2014,6 +2018,14 @@ def opportunity_key(verb: str, subject, operands) -> Optional[tuple]:
     if other is None or other == subject:
         return (verb, subject)
     return (verb, subject, other)
+
+
+def refusal_key(verb: str, subject, operands, via) -> Optional[tuple]:
+    """WHAT A PRECONDITION REFUSAL CLOSES (S-R03.01): `(opportunity_key, via)`, the opportunity through the SEAT that was refused, `None` where it names no opportunity.
+    The seat is here, and not in `opportunity_key`, because a refusal through one seat says nothing of another, while a realised act is the actor's whatever the seat.
+    ONE OWNER, BOTH SITES: `loop/driver.py` (writes it) and `loop/deliberate.py` (reads it)."""
+    key = opportunity_key(verb, subject, operands)
+    return None if key is None else (key, via)
 
 
 def _check_sparse_table(name: str, cells: dict, rows: "set|tuple", row_what: str,
@@ -2469,8 +2481,8 @@ CHOICE_RANGES = {ORDER_ROLE_KEY: tuple(ORDER_ROLES), ORDER_RETREAT_KEY: tuple(OR
                  COMMANDER_ACTION_KEY: tuple(WINDOW_KINDS)}
 SITE_KEY = "site"
 # v12 B11.74 (R-19-03, FRES §7 (3)): `CITES_KEY` IS A CHOICE WHOSE RANGE IS NOT A ROSTER -- the claim ids and Record ids the utterer HOLDS and cites for what he
-# asserts, a pick of held ids (`11_GO_player_surface_contract_B.md` §5), carried on the act's payload under its own name and stored by `_eff_utter` as
-# `Proposition.support`. It has no `CHOICE_RANGES` entry (`SAID_KEY`'s shape) and is NOT in `LEDGER_RANGES`: that roster adds referents for a verb to form on
+# asserts, a pick of held ids (`11_GO_player_surface_contract_B.md` §5), carried on the act's payload under its own name and checked held by `_eff_utter`.
+# It has no `CHOICE_RANGES` entry (`SAID_KEY`'s shape) and is NOT in `LEDGER_RANGES`: that roster adds referents for a verb to form on
 # (`opening_set`), and the held ids are what a CONCLUSION cites, not what `utter` forms on, so no Candidate carries `cites` until typed `utter` (B25,
 # `14_VERBS_SOCIAL2_B` §1) forms one from a held claim; `_fanned_choices` never fans it (no closed range), so the shipped season forms what it formed.
 CITES_KEY = "cites"
@@ -3072,6 +3084,34 @@ if FOUNDING_VERB not in VERB_TABLE:
     raise Forbidden(f"the founding verb {FOUNDING_VERB!r} is no verb-table row", "verb_table.yaml",
                     needs="the row a creed is founded by (B21b.05)", law="B21b.08 -- the occasion offers a verb the table has")
 
+# B23.17 (H-229 limit 1; [ASSUMPTION; medium; Jordan to correct; revert: drop the value, the `held` stamp and the `rosters.yaml: class_sourced` roster]): A RUNG THE ASKER
+# HOLDS, as a referent of his own question -- `Founder`'s shape (no collection, stamped by name in `queries/world_q.py::questions_for` off `state/gate.py::holdings_of`,
+# refused at import off `rosters.yaml: referent_classes`). No row declares it: the UNCLASSED row `rosters.yaml: class_sourced` maps to it (`give`, which forms on a
+# Record through its plain referents) is offered on it beside them, so a holder may give a place he holds without the row's class partition taking the Record half away.
+HELD_CLASS = "Held"
+if HELD_CLASS not in REFERENT_CLASSES:
+    raise Forbidden(f"{HELD_CLASS!r} is not a `rosters.yaml: referent_classes` value", "rosters.yaml",
+                    needs="the held-rung class in the closed roster", law="B23.17 -- a class stamped by name must be one the roster declares")
+
+
+# B23.17: `{verb: referent class}` -- the UNCLASSED verbs that also form on each referent the question stamps with that class (`rosters.yaml: class_sourced`,
+# read in `opening_set`; `give` on `Held`). `held_edge_sourced`' shape. REFUSED AT IMPORT for a verb the table lacks, a classed row (it would read the class
+# through its own column or not at all) or a class `referent_classes` does not carry: each would form for nobody.
+def _load_class_sourced(values: dict) -> dict:
+    """`rosters.yaml: class_sourced`' `values`, checked and frozen -- refused per line (above)."""
+    out = {v: str(k or "") for v, k in (values or {}).items()}
+    for v, k in out.items():
+        if v not in VERB_TABLE or VERB_TABLE[v].referent_class or k not in REFERENT_CLASSES:
+            raise Forbidden(
+                f"`rosters.yaml: class_sourced` names {v!r}: {k!r}, and the verb table carries no such unclassed verb, "
+                f"or {k!r} is no `referent_classes` value", "rosters.yaml",
+                needs="an unclassed `verb_table.yaml` row, and a class the closed roster declares",
+                law="B23.17 -- the occasion widens an unclassed row by a class a question can stamp")
+    return out
+
+
+CLASS_SOURCED = _load_class_sourced(roster_map("class_sourced", "values"))
+
 # v11 CR-56 (reasons-to-convene RL1 [ASSUMPTION; medium; Jordan to correct; revert: drop with
 # `queries/world_q.py::matters_awaiting`]): THE REMIT ACTS A SEAT CONVENES A SITTING THROUGH -- the `remit:`
 # alternatives of every row that writes a Date's `due_at` (`convene`'s, today `convene`), read off the rows'
@@ -3159,16 +3199,25 @@ if ACCUSABLE_CLASS not in REFERENT_CLASSES:
 DOCKET_KIND = "DocketItem"
 DOCKET_PETITION = "petition"
 FIRED_KIND = "date.fired"
-# v10 CP-T05-04 (B10-05, AM-D-05): THE EVENT KINDS THAT PUT A MATTER BEFORE A ROOM, derived off the rows (no verb name, no kind literal): the success kinds of the rows that write a docket item's
-# `petition` key -- `_docket_item`'s whole shape, which only the two docketing acts declare (`open_case` by remit, `carry` by right; `determine` clears a matter and declares `DocketItem.matter`
-# alone). Refused at import if no row writes it: `docket_question` would otherwise match nothing for ever and read as an honest absence.
-DOCKETING_KINDS = frozenset(k for row in VERB_TABLE.values() if f"{DOCKET_KIND}.{DOCKET_PETITION}" in row.writes for k in row.emits)
-if not DOCKETING_KINDS:
+# v10 CP-T05-04 (B10-05, AM-D-05): THE EVENT KINDS THAT PUT A MATTER BEFORE A ROOM: the success kinds of the rows that write a docket item's `petition` key -- `_docket_item`'s whole shape, which
+# only the two docketing acts declare (`open_case` by remit, `carry` by right; `determine` clears a matter and declares `DocketItem.matter` alone), derived off the rows (no verb name, no kind
+# literal) and refused at import if no row writes it: `docket_question` would otherwise match nothing for ever and read as an honest absence. S-R04.c3.01 adds the kinds MATTER itself writes
+# (`rosters.yaml: matter_docketing_kinds`, `matter.docketed`), which have no act behind them and so no row; the refusal is asked of the act-derived set, before that union.
+ACTORLESS_DOCKETING_KINDS = frozenset(_rosters.roster("matter_docketing_kinds"))
+if not ACTORLESS_DOCKETING_KINDS <= EVENT_KINDS:
+    raise Unspecified(
+        f"rosters.yaml: matter_docketing_kinds {sorted(ACTORLESS_DOCKETING_KINDS - EVENT_KINDS)} are no Event kind the write matrix lets a gate write emit",
+        "rosters.yaml -- matter_docketing_kinds",
+        needs="the kind in `write_matrix.yaml`'s `(DocketItem, matter)` `emits:`",
+        law="ID-13 -- a docketing kind nothing can emit is a dead reader wearing a roster's clothes")
+_ACT_DOCKETING_KINDS = frozenset(k for row in VERB_TABLE.values() if f"{DOCKET_KIND}.{DOCKET_PETITION}" in row.writes for k in row.emits)
+if not _ACT_DOCKETING_KINDS:
     raise Unspecified(
         f"no verb-table row writes {DOCKET_KIND}.{DOCKET_PETITION}, so no Event kind is known to put a matter on a docket",
         "verb_table.yaml -- writes",
         needs="the docketing rows' `writes:` (`_docket_item`'s keys), or `docket_question` retired with them",
         law="ID-13 -- a reader keyed on a kind no row emits answers 'none' for every world, which is a dead reader wearing a query's clothes")
+DOCKETING_KINDS = ACTORLESS_DOCKETING_KINDS | _ACT_DOCKETING_KINDS
 
 # B12c.04 (`14_VERBS_MATERIAL_A` §2 row 7 [ASSUMPTION; medium; Jordan to correct; revert: drop the four values; each verb declares its plain class]): THE MATERIAL ACTS' FOUR CLASSES,
 # `Detainee`'s shape -- no collection, occasion-only (`rosters.yaml: occasion_only_classes`), each refused at import off `rosters.yaml: referent_classes`. NO ROW DECLARES ONE AND NO OCCASION
@@ -3187,7 +3236,12 @@ PAPER_CLASS = "Paper"
 DAMNING_CLASS = "Damning"
 # v12 B26.11 (`14_VERBS_MATERIAL_D` §6, the Record half): `Warranted` -- a paper a warrant he holds reaches (`queries/world_q.py::papers_warranted`), `seize`'s class, `Paper`'s shape.
 WARRANTED_CLASS = "Warranted"
-for _cls in (WORN_CLASS, UNFINISHED_CLASS, RESENTED_CLASS, WOUNDED_CLASS, NEEDY_CLASS, LARDER_CLASS, MARKET_CLASS, SETTLEMENT_CLASS, PAPER_CLASS, DAMNING_CLASS, WARRANTED_CLASS):
+# B22.29 (`14_VERBS_PHYSICAL_B` B1): `Field` -- a place a seat of the asker may march on and someone would defend (`queries/world_q.py::fields_in_reach`, over `field_defender`), `march`'s class. `Larder`'s shape, but
+# the same rung is NOT also stamped `Rung` for `march`: the class is occasion-only and `march` declares no other.
+FIELD_CLASS = "Field"
+# B22.30 (`14_VERBS_PHYSICAL_B` B2): `Occupied` -- a town the asker's seat occupies or took (`queries/world_q.py::towns_occupied`, over `may_ruin`), `raze`'s class; occasion-only, `Field`'s shape.
+OCCUPIED_CLASS = "Occupied"
+for _cls in (WORN_CLASS, UNFINISHED_CLASS, RESENTED_CLASS, WOUNDED_CLASS, NEEDY_CLASS, LARDER_CLASS, MARKET_CLASS, SETTLEMENT_CLASS, PAPER_CLASS, DAMNING_CLASS, WARRANTED_CLASS, FIELD_CLASS, OCCUPIED_CLASS):
     if _cls not in REFERENT_CLASSES:
         raise Forbidden(f"{_cls!r} is not a `rosters.yaml: referent_classes` value", "rosters.yaml",
                         needs="the material acts' class in the closed roster",
@@ -3208,6 +3262,13 @@ if HOLDING_CLASS not in REFERENT_CLASSES:
     raise Forbidden(f"{HOLDING_CLASS!r} is not a `rosters.yaml: referent_classes` value", "rosters.yaml",
                     needs="the founding-holding class in the closed roster",
                     law="B21.08 -- a class stamped by name must be one the roster declares")
+# v16 B38.84 (B38.51 D2 [ASSUMPTION; medium; Jordan to correct; revert: drop the value, the `restive` term and `riot`'s row]): THE PLACE A PERSON SHORT WHERE HE STANDS
+# MAY RISE AT, `Holding`'s shape -- no collection, stamped by name by `queries/world_q.py::riot_place` (through `questions_for`'s `restive` term), refused at import
+# off `rosters.yaml: referent_classes`. `riot` declares it.
+RESTIVE_CLASS = "Restive"
+if RESTIVE_CLASS not in REFERENT_CLASSES:
+    raise Forbidden(f"{RESTIVE_CLASS!r} is not a `rosters.yaml: referent_classes` value", "rosters.yaml",
+                    needs="the riot-place class in the closed roster", law="B38.84 -- a class stamped by name must be one the roster declares")
 
 # v11 CR-25 ([ASSUMPTION; medium; Jordan to correct; revert: drop `holdings_to_found` and the derivation]): THE
 # REMIT ACTS A SEAT FOUNDS AN OFFICE THROUGH -- `establish`'s own `remit:` alternatives (`confer` today), read off
@@ -3407,28 +3468,6 @@ def align_kind(kind: str, axis: str) -> float:
         return 0.0
     return align(verb, axis)
 
-
-def rows_without_a_producer() -> dict:
-    """Every `social: true` row that no verb writes — §7.2's rule for W2, as a REPORT.
-
-    ⚠ IT IS A FLAG AND NOT A DELETE INSTRUCTION. Applied literally the rule condemns
-    `(Person, pursuits)`, which #353 §9.3 REQUIRES ("moved by argument and consequence"). So a
-    producerless row is one of two different things and the report cannot tell them apart:
-
-      * A HOLE — the verb is missing (`determine` writes `(Person, pursuits)`; `argue`/`train`
-        are IN-12 step 9), a gap in Part E, not a reason to delete a row #353 mandates.
-      * DEAD — nothing in the design produces it.
-
-    Distinguishing them is a judgement, so this reports and a human decides; it MUST NOT delete
-    on sight."""
-    produced = _produced_pairs(VERB_TABLE)
-    out = {}
-    for (kind, fld), row in MATRIX.items():
-        if row.social is not True:
-            continue                      # the world may write it; a verb is not required
-        if f"{kind}.{fld}" not in produced:
-            out[(kind, fld)] = row.emits
-    return out
 
 # From `rosters.yaml`, not a literal: the three points ARE a definition -- each names a claim
 # the sweep compares -- so Jordan's no-hardcoding ruling reaches them.

@@ -573,7 +573,11 @@ class Question:
     circumstance that gives a person reason to act. Written at the one stamp site (`queries/world_q.py::_stamped`, from `questions_for`'s
     named splice, each name an `OCCASION_TERMS` member) beside `classes`, unioned by `aggregate_questions` as `classes` is, never hashed (a
     Question is not in `World._STATE_COLLECTIONS`); `()` carries none. Read by `decision/choose.py::occasion_of` (B48.03). Its names live in
-    `world_q`, which `state/` does not import, so `__post_init__` checks the pairs' shape and not the names."""
+    `world_q`, which `state/` does not import, so `__post_init__` checks the pairs' shape and not the names.
+
+    `unlawful` (v14 B51.02, R-6): the verbs the constitution in force makes unlawful, `world_q.verbs_unlawful` (its row's `unlawful_verbs`), stamped by `questions_for` on every question he answers, so
+    `decision/options.py` -- which holds no World -- forms none of them (AX-7's scope clause: a permission is held with certainty, so it arrives as a slot, not a World read). `()` as shipped, so nothing
+    is declined. Not hashed, as the rest of a Question is not."""
     id: str
     source: str
     referents: tuple
@@ -584,6 +588,7 @@ class Question:
     owed: tuple = ()
     works: tuple = ()
     occasions: tuple = ()
+    unlawful: tuple = ()
 
     def referents_for(self, cls: Optional[str]) -> tuple:
         """THE REFERENTS A ROW DECLARING `cls` FORMS ON: the plain `referents` for `None` (a row
@@ -780,23 +785,8 @@ class Act:
     actor: str
     verb: str
     changes: list[StateChange] = field(default_factory=list)
-    reads: list[str] = field(default_factory=list)
     contests: list[str] = field(default_factory=list)
     payload: Any = None
-    # S27's five strata. 4 == "social", the stratum most acts in this corpus belong to; the
-    # value is declared rather than silent, and A37 exercises the ordering.
-    # ⚠ THIS DEFAULT IS ALSO THE SENTINEL, AND THE TWO JOBS CONTRADICT EACH OTHER. `stratum_of`
-    # decides "did the caller declare a stratum?" by comparing against THIS VALUE
-    # (`a.stratum != Act.__dataclass_fields__["stratum"].default`), so an act that deliberately
-    # declares `stratum=4` is indistinguishable from one that declared nothing and is routed to
-    # the verb table instead -- against `stratum_of`'s own promise that "a caller that sets it
-    # explicitly is taken at its word". 19 of the 32 verb-table rows carry a stratum
-    # other than `social`, so a declared 4 would be silently overridden on those verbs.
-    # LATENT, NOT LIVE, and only by coincidence: the sole explicit call site (`probes.py`) is
-    # verb `speak`, whose row is `social` -- so the override lands on the same
-    # value and the A37 arm cannot tell "set" from "unset".
-    # [JUSTIFIED: an INDEX into the `strata` roster (#353 §27), inherited -- `social` is index 4 and `stratum_of` returns `STRATA.index(row.stratum)`. NOT `[canonical:]`: this 4 is also the "caller declared nothing" sentinel `stratum_of` tests against, so it is a fitted default doing two jobs, not a ratified value -- see the ⚠ below]
-    stratum: int = 4
     # ⚠ WHICH SCENE THIS INTERACTION BELONGS TO. The meta-architecture's `Act` carries `scene`,
     # and it is what lets the fold ask what occasioned an act without the Act itself carrying a
     # Question — the Scene owns the occasion, the Act names its Scene. Stamped by the driver as
@@ -818,7 +808,7 @@ class Act:
     # refused at the clause `sequence` (`data/verbs.py::SEQUENCE_CLAUSE`). A tuple of band labels (`loop/deliberate.py` rebinds it to `None` where its
     # predecessor was dropped). Not in `World.content_hash` (the act store is not hashed). `04` §B.9's `Act` tuple has no `after` and §C.4's
     # A-9 clause names the hang without naming its carrier; it rides the Act, not the Scene, because the chooser sets it per interaction from
-    # the row and the fold reads it per act (CONVENTION departure from §B.9, as `changes`, `reads`, `contests` and `stratum` are).
+    # the row and the fold reads it per act (CONVENTION departure from §B.9, as `changes` and `contests` are).
     after: Optional[tuple] = field(default=None, compare=False)   # out of equality: `ActStore.append` treats equal acts on one id as a no-op (acts.py:71-82)
 
     def __post_init__(self) -> None:
@@ -930,7 +920,7 @@ class Person:
     # world build from the cast's authored `affiliations:` (`data/cast.py::conviction_of`); its
     # `write_matrix.yaml` row admits a RESOLVE/ENCOUNTER write, made only by the crisis at scar
     # threshold 3 (`loop/resolve.py::_conviction_crisis`, IN-08 H13). Confliction is DERIVED
-    # from it (`queries/person_q.py::confliction`), never stored here.
+    # from it (`INCOMPATIBLE`'s readers), never stored here.
     conviction: dict = field(default_factory=dict)
     # v9 PC-06 K-3 (`H-85`): THREAD SENSITIVITY, the design's one class-shaped gate (#353 §9.2), as a
     # per-person whole number. Filled ONCE at world build from the cast's authored `ts:` key
@@ -1200,16 +1190,7 @@ def operand_of(a: "Act", name: str) -> str:
 @dataclass(frozen=True)
 class Proposition:
     """S14. IDENTITY-BEARING AND IMMUTABLE. Fixed at utterance, never destroyed.
-    `frozen=True` makes the immutability structural rather than asserted.
-
-    `support` (v12 B11.74; `19_LACUNA_conclusion_is_a_committed_assertion.md` R-19-03, FRES §7 (3)): THE CLAIM IDS AND RECORD IDS THE UTTERER
-    CITED FOR WHAT HE ASSERTS -- a conclusion says why its utterer believes it. A tuple of ids, fixed at utterance with the rest (`_eff_utter` stores the
-    act's `cites`, each refused unless he held it at the act), `()` for every Proposition that cites nothing, which is every one the realm builds
-    or mints today. ⚠ LAYER 1, NAMED AT THE SITE: `04` §B.6/§B.9 list no `support` on a Proposition. The member is a DEPARTURE from them (the record
-    and the board are its two readers, neither built), taken under `layer-conformance` B4's third disposition: the code carries it and `04` is
-    not edited to match (CLAUDE.md §0.05; C3-C16). A hashed carrier gains a member, so the realm content hash moves by encoding for every world
-    holding a Proposition (D-04); a trailing defaulted member moves no construction (every site is positional up to `when`, or `scope`).
-    [ASSUMPTION; medium; Jordan to correct; revert: delete the member and `_eff_utter`'s `support=`.]"""
+    `frozen=True` makes the immutability structural rather than asserted."""
     id: str
     mood: str
     subject: str
@@ -1217,7 +1198,6 @@ class Proposition:
     value: Any
     when: int
     scope: Any = None
-    support: tuple = ()
 
 
 def refuse_a_title_in_a_body(office_id: str, post: Optional[str], body: Optional[str]) -> None:

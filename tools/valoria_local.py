@@ -89,6 +89,7 @@ def main(argv):
         ('export_mb_contact.py',        ['--check'], True),   # the measured duel table + troop file -> the artifacts modules/mass_battle/core/contact_table.py reads; refuses a stale calibration (blocking; B19a.03)
         ('export_kernel_vectors.py',    ['--check'], True),   # the draw kernel's vectors -> the artifact the kernel tests and the port read (blocking; GO.03)
         ('export_npc_roster.py',        ['--check'], True),   # authored cases -> engine/season/npcs.yaml, the cast populated.py reads (blocking; wired 2026-09-16, previously run by nothing)
+        ('export_oracle_pins.py',       ['--check'], False),  # oracle pins: the values a port's parity reader compares against (GO-08, B41.06). Report-only here: it re-runs nine seeded realms (three blocks, three seeds; about two minutes); its CI line is held for Jordan
         # MIGRATION-WINDOW gate: retire with engine/params/ (ED-IN-0139). See evacuation_plan R-PARAMS-DUMPED.
         # ED-IN-0142: the register went stale 3x in one session and CI caught it every time,
         # because --check could not fail and this list did not run it. Both fixed.

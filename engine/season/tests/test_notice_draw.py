@@ -5,7 +5,7 @@ that is not a boolean, never loads. Each test plants the defect in a copy of `ve
 the unplanted copy is the control.
 
 B11.66 (Exact edits 2 to 7). At `notice_arm: on` a bystander admitted to a deed draws once whether he saw it (`epistemic.notice`); the arm
-SHIPS `off`, and each test below sets the arm it reads. The hand world is `harness/scenarios.py`'s forging (`FORGER` forges in the room of
+SHIPS `on` (R07.fi, B98.18), and each test below sets the arm it reads. The hand world is `harness/scenarios.py`'s forging (`FORGER` forges in the room of
 two non-party witnesses, `p_low` and `p_mid`), flat-folded so the forging lands; `notice` is asked of the logged Event over many world
 seeds (the key is `H(seed, tick, pid, "notice:" + event id)`, so the seed is the sample), and the realm tests read the seeded realm.
 """
@@ -26,7 +26,6 @@ from engine.season.queries import cache
 from engine.season.state.attribution import live_cover
 from engine.season.state.carriers import Act, Event, Proposition, Record, StateChange, Tenure
 from engine.season.harness.flat_fold import flat_fold
-from engine.season.tests._realm_goldens import SHIPPED
 from engine.season.tests.test_u1_capability_surface import _planted_verb_load, _refused, _row, _shipped_rows
 
 ON = DEFAULT_FIXTURES.sweep("notice_arm", "on")
@@ -35,10 +34,6 @@ BANDS = ("Failure", "Partial", "Success", "Overwhelming")
 HEAD = WITNESS_CHANNELS[0]
 SEEDS = range(200)
 
-#: THE ARM-OFF WORLD'S PINS: the realm content hash at seeds 0 to 2, one season, `notice_arm: off` set explicitly. `notice_arm` ships `off` (B11.67 flipped nothing), so the arm-off world
-#: IS the shipped realm and the three values are `_realm_goldens.SHIPPED[(s, 1)]`, read from it rather than copied (one pin, re-pinned once). ⚠ The coupling is deliberate while the arm
-#: ships `off`: the day it ships `on`, the shipped pins stop being the arm-off world's and this test must take its own values again (the B11.66 values are in `git log`).
-ARM_OFF_PINS = {s: SHIPPED[(s, 1)] for s in (0, 1, 2)}
 
 
 
@@ -150,26 +145,23 @@ def test_a_partial_notice_names_the_event_and_not_the_hand_and_a_failure_nothing
     assert seen_partial > 0 and seen_failure > 0, (seen_partial, seen_failure)
 
 
-def test_an_overwhelming_notice_is_seen_in_full():
-    """The graded outcomes' last two: a witness (`inquiry` 7) whose draw is Overwhelming holds the deed at `confidence_default`, where the same deposit at `off` is refracted below it
-    (the receiver is a poor reader, Attunement 1 at a live `competence_gain`, the one factor a presence deposit meets), and one whose draw is a Success holds it at the `off` confidence
-    exactly. Over 40 world seeds both bands are met."""
+def test_an_overwhelming_and_a_success_notice_both_deposit_the_default_confidence():
+    """The graded outcomes' last two: since `competence_gain` left, a witness (`inquiry` 7) whose draw is Overwhelming and one whose draw is a Success both hold the deed at
+    `confidence_default`, the `off` confidence exactly. Over 40 world seeds both bands are met."""
     full = DEFAULT_FIXTURES.get("confidence_default")
     met = Counter()
-    attuned = lambda fx: fx.sweep("competence_gain", 0.5)                                              # noqa: E731
 
-    def poor_reader(w):
+    def trained_witness(w):
         w.persons["p_mid"].capability["inquiry"] = 7
-        w.persons["p_mid"].attributes["attr.social.attunement"] = 1
 
     for seed in range(40):
-        (w_off, _d, e_off), (w_on, _d2, e_on) = (_forged(attuned(OFF), seed, plant=poor_reader),
-                                                 _forged(attuned(ON).sweep("notice_ob", "plain"), seed, plant=poor_reader))
+        (w_off, _d, e_off), (w_on, _d2, e_on) = (_forged(OFF, seed, plant=trained_witness),
+                                                 _forged(ON.sweep("notice_ob", "plain"), seed, plant=trained_witness))
         w_on.discard_caches()
         band = epistemic.notice(w_on, "p_mid", e_on, HEAD)
         kind_conf = lambda w, e: [c.confidence for c in w.persons["p_mid"].ledger if c.predicate == e.kind]      # noqa: E731
         if band == "Overwhelming":
-            assert kind_conf(w_on, e_on) and set(kind_conf(w_on, e_on)) == {full} and kind_conf(w_off, e_off) and all(c < full for c in kind_conf(w_off, e_off)), seed
+            assert kind_conf(w_on, e_on) and set(kind_conf(w_on, e_on)) == {full} and kind_conf(w_off, e_off) and set(kind_conf(w_off, e_off)) == {full}, seed
         elif band == "Success":
             assert kind_conf(w_on, e_on) == kind_conf(w_off, e_off) and kind_conf(w_on, e_on), seed
         met[band] += 1
@@ -218,13 +210,17 @@ def test_a_better_sabotage_is_noticed_less_often():
 
 
 def test_the_scope_of_a_draw():
-    """A pair draws iff the Event is a deed and he is neither its doer nor a subject of its changes; a `public` row's deed deposits without a draw to those presence admitted and still
+    """A pair draws iff the Event is a deed and he is neither its doer, nor the person its act is aimed at (the verb row's `counterparty`), nor a subject of its changes; a `public` row's deed deposits without a draw to those presence admitted and still
     draws for one a later channel did. Each clause beside its control: the same Event asked of a person in scope reads a band."""
     w, _d, e = _forged(ON)
     assert epistemic.notice(w, "p_mid", e, HEAD) in BANDS                                 # control: a non-party at the head channel draws
     assert epistemic.notice(w, FORGER, e, HEAD) is None                                    # the doer
     subject_event = Event("ev_subject", e.kind, [StateChange("p_low", "set", "Event", field="body")], list(e.causes), w.tick)
     assert epistemic.notice(w, "p_low", subject_event, HEAD) is None                       # a subject of the changes (the forger's act caused it; p_low is what it changed)
+    w.acts.append(Act(id="a_aimed", actor=FORGER, verb="give", payload={"to": "p_mid", "subject": "x"}))
+    aimed_event = Event("ev_aimed", e.kind, [], ["a_aimed"], w.tick)
+    assert epistemic.notice(w, "p_mid", aimed_event, HEAD) is None                         # the person the act is aimed at (`give`'s `to`, the row's `counterparty`)
+    assert epistemic.notice(w, "p_low", aimed_event, HEAD) in BANDS                        # control: a bystander of the same act draws
     not_a_deed = Event("ev_plain", "claim.deposited", list(e.changes), list(e.causes), w.tick)
     assert epistemic.notice(w, "p_mid", not_a_deed, HEAD) is None                          # not a deed kind
     w.acts.append(Act(id="a_public", actor=FORGER, verb="petition", payload=None))

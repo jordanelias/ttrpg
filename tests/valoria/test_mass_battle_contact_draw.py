@@ -173,7 +173,7 @@ def _mirror_input():
     with open(files.GEOGRAPHY_YAML, encoding='utf-8') as f:
         geo = yaml.safe_load(f)
     return MassBattleInput(weights=((3.0,), (3.0,)), territory=None, fort_level=0.0, stances=(0.0, 0.0), walls_dr=None, origin=None,
-                           loyalties=(0.0, 0.0), loyalty_gain=0, geography=geo, condition_scale=100, members=(('a',), ('b',)))
+                           geography=geo, condition_scale=100, members=(('a',), ('b',)))
 
 
 _MIRROR = _mirror_input()

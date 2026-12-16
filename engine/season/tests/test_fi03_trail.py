@@ -76,7 +76,7 @@ from ..harness.scenarios import (ABOUT, COVER, FAC, FORGE_ID, FORGER, INVESTIGAT
 
 from ._seat_at_success import give_at_success  # noqa: F401  (the fixture; its reason is in its module)
 
-pytestmark = [pytest.mark.flat_fold, pytest.mark.usefixtures("give_at_success")]   # B28.02: the plant's hand-over is folded at Success (`_seat_at_success.py`); the find is the question
+pytestmark = [pytest.mark.flat_fold, pytest.mark.usefixtures("give_at_success"), pytest.mark.notice_off]   # B28.02: the plant's hand-over is folded at Success (`_seat_at_success.py`); notice_off: R07.fi B98.18, this file reads what a bystander deposits
 
 HAND_BANDS = frozenset(b for b, t in FINDING_TERMS.items() if HAND_TERM in t)
 BLIND_BANDS = frozenset(b for b, t in FINDING_TERMS.items() if t and HAND_TERM not in t)
@@ -754,6 +754,7 @@ def test_the_realm_seed_twice_in_one_process_gives_one_hash_and_reaches_no_find(
     seen = count_finds(monkeypatch)
     def realm():
         w = build_realm(0)
+        w.fixtures = w.fixtures.sweep("cohort_moves_on", False)   # B38.88: a cohort forms only the heavy moves (A-56), and `research` is none; this test reads the unrestricted loop
         for _ in range(2):
             POP.run(seasons=1, seed=0, w=w)
         return w

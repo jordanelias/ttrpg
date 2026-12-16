@@ -86,7 +86,7 @@ def _field_record(spec_a, spec_b):
     geo = geography()
     return MassBattleInput(weights=((float(sides[0]['weight']),), (float(sides[1]['weight']),)), territory=None,
                            fort_level=0.0, stances=tuple(float(s.get('stance', 0.0)) for s in sides), walls_dr=None,
-                           origin=None, loyalties=(0.0, 0.0), loyalty_gain=0, geography=geo,
+                           origin=None, geography=geo,
                            condition_scale=DEFAULT_FIXTURES.get('condition_scale'), members=(('a',), ('b',)))
 
 

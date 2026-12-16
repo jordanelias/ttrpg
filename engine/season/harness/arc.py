@@ -95,8 +95,8 @@ correct.] No stage, deadline, closing, successor or deal is read.
 
 from __future__ import annotations
 
+import copy
 import dataclasses
-import random
 import sys
 from collections import Counter, defaultdict
 
@@ -104,8 +104,7 @@ from ..data.matrix import MATRIX, Step
 from ..queries import world_q
 from ..state.carriers import Receipt, subject_of
 from ..state.gate import PERSON_DIED, TENURE_CLOSED
-from ..state.ids import ROOT
-from .corpus_run import _Records, refusal_sets
+from .corpus_run import _Records, _reach, match_beats, refusal_sets, shuffled_causes   # the beat matcher moved to `corpus_run` (it reads the case builder's beats, and `corpus_run` may not import this module)
 from .soak import _occasion_row
 
 
@@ -208,47 +207,6 @@ class ArcReading:
     def count(self) -> int:
         """Persons with an arc."""
         return sum(1 for pid in self.persons if self.holds(pid))
-
-
-def shuffled_causes(log, seed: int) -> list:
-    """THE SHUFFLED-`causes` NULL: a copy of `log` whose `causes` lists are permuted among its Events
-    (`random.Random(seed)`), every Receipt, id and kind kept. The roster and the writes are as they were;
-    only the links are broken."""
-    events = list(log)
-    lists = [list(e.causes) for e in events]
-    random.Random(seed).shuffle(lists)
-    return [dataclasses.replace(e, causes=c) for e, c in zip(events, lists)]
-
-
-def _reach(log, cand: dict) -> dict:
-    """`{event id: frozenset of the candidate act ids in causes*(event)}`, an iterative memoised walk
-    (cycle-safe: an Event on the current path contributes nothing through itself, which only a
-    `shuffled_causes` log can produce -- the real log's causes all point backward)."""
-    by_id = {e.id: e for e in log}
-    memo: dict = {}
-    for root in by_id:
-        if root in memo:
-            continue
-        stack, on = [root], {root}
-        while stack:
-            top = stack[-1]
-            pending = [c for c in by_id[top].causes
-                       if c in by_id and c not in memo and c not in on]
-            if pending:
-                stack.append(pending[0])
-                on.add(pending[0])
-                continue
-            acc = set()
-            for c in by_id[top].causes:
-                if c == ROOT:
-                    continue
-                if c in cand:
-                    acc.add(c)
-                acc.update(memo.get(c, ()))
-            memo[top] = frozenset(acc)
-            stack.pop()
-            on.discard(top)
-    return memo
 
 
 def consequence_kinds(w, act_of: dict, log=None) -> dict:
@@ -519,9 +477,71 @@ def ld_lines(res: dict, seed: int, seasons: int) -> list:
     ]
 
 
+# ---------------------------------------------------------------------------------------------
+# WHO CHANGED (S-R01.readers.01): per person, the fields that differ between build and end, and what lies behind each.
+# ---------------------------------------------------------------------------------------------
+
+#: The Person fields read for change: the Person cells the two rosters above name, with `conviction` and `scar`, the two the
+#: arc rosters leave out (written by the crisis and by an observed violation, never by an act that acts on another person).
+PERSON_FIELDS = tuple(sorted({f for k, f in ARC_SELF | ARC_WORLD if k == "Person"} | {"conviction", "scar"}))
+assert all(("Person", f) in MATRIX for f in PERSON_FIELDS)
+
+
+def person_snapshot(w) -> dict:
+    """`{person id: {field of PERSON_FIELDS: a copy of its value}}`, taken by the caller at the build. The instrument's own
+    copy; the world stores nothing for it."""
+    return {pid: {f: copy.deepcopy(getattr(p, f)) for f in PERSON_FIELDS} for pid, p in w.persons.items()}
+
+
+def who_changed(w, before: dict, log=None) -> dict:
+    """`{person id: {field: {"kinds": the Event kinds, in log order, that wrote it, "verbs": the sorted verbs of the acts in those
+    Events' `causes*`}}}` over the persons `w` still holds AND `before` (a `person_snapshot`) held, for each field whose end value
+    differs from `before`'s. Reads only. The writes behind a field are the Receipts `_Records.of` reads as `("Person", field)` owned
+    by that person, and the acts are `_reach`'s, over every act in the store, so a verb is one anywhere in the Event's causes
+    (the arguer's `argue` is behind the hearer's `pursuit.moved`). A field that differs with no Receipt behind it reads empty
+    kinds and verbs (the build wrote it, or something unlogged). A person minted or dead since the build is not read."""
+    log = list(w.log if log is None else log)
+    acts = {a.id: a for a in w.acts}
+    reach = _reach(log, acts)
+    records = _Records(w)
+    behind: dict = defaultdict(lambda: defaultdict(lambda: ([], set())))
+    for ev in log:
+        for r in ev.changes:
+            if not isinstance(r, Receipt) or (ev.kind == TENURE_CLOSED and r.subject in w.offices):
+                continue
+            (kind, field), owner = records.of(r, ev)
+            if kind == "Person" and field in PERSON_FIELDS:
+                kinds, verbs = behind[owner][field]
+                if ev.kind not in kinds:
+                    kinds.append(ev.kind)
+                verbs.update(acts[a].verb for a in reach.get(ev.id, ()))
+    out: dict = {}
+    for pid, was in before.items():
+        p = w.persons.get(pid)
+        if p is None:
+            continue
+        for f in PERSON_FIELDS:
+            if getattr(p, f) != was[f]:
+                kinds, verbs = behind[pid][f]
+                out.setdefault(pid, {})[f] = {"kinds": tuple(kinds), "verbs": tuple(sorted(verbs))}
+    return out
+
+
+def who_changed_lines(read: dict, n_persons: int) -> list:
+    """`who_changed`' reading as printed rows: the count, the persons per field, and each changed person's fields with the
+    kinds and verbs behind them."""
+    by_field = Counter(f for fs in read.values() for f in fs)
+    rows = [f"  who changed (build to end): {len(read)} of {n_persons} persons; by field "
+            + (", ".join(f"{f} {by_field[f]}" for f in PERSON_FIELDS if by_field[f]) or "none")]
+    for pid in sorted(read):
+        rows.append(f"    {pid}: " + "; ".join(
+            f"{f} <- {'/'.join(v['kinds']) or 'no Event'} by {'/'.join(v['verbs']) or 'no act'}" for f, v in read[pid].items()))
+    return rows
+
+
 def main(argv=None) -> int:
     """`python -m engine.season.harness.arc --seed S --seasons N [--tables]`: persons with an arc, by four readings;
-    with `--tables`, the L and D tables (`ld_tables`) after them."""
+    with `--tables`, the L and D tables (`ld_tables`) and `who_changed` after them."""
     import argparse
     from . import storybar as SB            # lazy, as `read_arcs` already imports it: storybar builds the realm
     ap = argparse.ArgumentParser(description=main.__doc__)
@@ -532,7 +552,11 @@ def main(argv=None) -> int:
     ap.add_argument("--tables", action="store_true", help="also print the L and D tables (T0.02)")
     args = ap.parse_args(argv)
     picks: list = []
-    w, d, bounds = SB.drive(args.seed, args.seasons, args.arm, args.cap,
+    w0 = SB.build_realm(args.seed, args.cap) if args.tables else None       # the build, copied for `who_changed`, then run as `drive` would
+    if w0 is not None and args.arm in SB.BUILDS:
+        SB.BUILDS[args.arm](w0)                 # the arm's build step, idempotent, so `before` is the world `drive` runs and no conviction reads as changed by no act
+    before = person_snapshot(w0) if args.tables else None
+    w, d, bounds = SB.drive(args.seed, args.seasons, args.arm, args.cap, world=w0,
                             watch=largest_term_watch(picks) if args.tables else None)
     on = ambition_thrusts(w)
     read = read_arcs(w, d, on)
@@ -547,6 +571,7 @@ def main(argv=None) -> int:
     print(f"  actors no longer in the world (their acts read off-thrust) {sum(1 for p in read.persons if p not in w.persons)}")
     if args.tables:
         print("\n".join(ld_lines(ld_tables(w, d, bounds, picks), args.seed, args.seasons)))
+        print("\n".join(who_changed_lines(who_changed(w, before), len(before))))
     return 0
 
 
