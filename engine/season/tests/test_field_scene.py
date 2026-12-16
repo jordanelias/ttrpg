@@ -309,6 +309,7 @@ def test_the_three_field_entries_print_one_hash(capsys):
     In-process (`main` is what `python -m` calls; the run is the same, a subprocess costs the interpreter's start again).
     Falsifier: an entry that builds the field from a builder other than `field_scene.build` (two worlds for one name): the built world's hash then differs from `scene`'s, or `play_surface`'s
     and `field_scene`'s one-season hashes differ. Game state: the one world's hash through three entries. Lane: season_loop; suite: mb."""
+    import contextlib
     import json
     from ..harness import field_scene as FS, play_surface as PS, scene as SCENE, scenarios as SC
     from ..data.rosters import FIELD_BANDS
@@ -323,7 +324,10 @@ def test_the_three_field_entries_print_one_hash(capsys):
     runs = {}
     for name, entry, argv in (("play_surface", PS.main, ["--seed", "0", "--person", FS.seat(built), "--scenario", "field"]),
                               ("field_scene", FS.main, ["--seed", "0", "--policy", "auto", "--seasons", "1"])):
-        assert entry(argv) == 0
+        # R08.in/1: `field_scene` widens `march_postures` to `[storm, besiege]` for its run (`_both_postures`) and `play_surface` does not, so the two sampled one roster only while the
+        # commander's draw never reached `besiege`; the same run is the same roster, so `play_surface` runs inside the same widening
+        with (FS._both_postures() if name == "play_surface" else contextlib.nullcontext()):
+            assert entry(argv) == 0
         lines = capsys.readouterr().out.splitlines()
         runs[name] = (next(x for x in lines if x.startswith("content_hash ")).split()[1], lines[-1].split()[-1])
     assert runs["play_surface"] == runs["field_scene"], runs
