@@ -68,7 +68,7 @@ from ..data.verbs import (
     NEEDY_CLASS, NEEDY_REMIT_ACTS, RESENTED_CLASS, SETTLEMENT_CLASS, UNFINISHED_CLASS, VERB_TABLE, WARRANT_SOURCED, WORN_CLASS, WOUNDED_CLASS,
     _OPENERS_FROM_EFFECTS, UNLICENSED_KINDS, COMPLAINT_CLASS, GOVERNOR_CLASS, MATTER_CLASS,
     NEW_ITEMS_KEY, ACCUSABLE_CLASS,
-    DOCKET_KIND, DOCKET_PETITION, DOCKETING_KINDS, FIRED_KIND,       # B27.31: moved to `data/verbs.py`, re-bound by name
+    ACTORLESS_DOCKETING_KINDS, DOCKET_KIND, DOCKET_PETITION, DOCKETING_KINDS, FIRED_KIND,       # B27.31: moved to `data/verbs.py`, re-bound by name
 )
 from ..data.verbs import ASKED_KIND, ASKED_SOURCE, ASKER_CLASS, TOPIC_OPERAND   # v12 B25.14: the asked question (`asked_questions`)
 from ..gaps import Forbidden, InstrumentDefect, Unspecified
@@ -782,6 +782,8 @@ def _docketing_ref(w: World, e) -> Optional[str]:
     Read by `docketed_by` and `lapsing_items`, which match an item to its Event by it."""
     if e is None or e.kind not in DOCKETING_KINDS:
         return None
+    if e.kind in ACTORLESS_DOCKETING_KINDS:      # S-R04.c3.01: MATTER's own docketing has no act behind it; its anchor is the petition it put before the room
+        return anchor_of(w, e)
     act = causing_act(w, e)
     return act.payload.get("subject") if act is not None and isinstance(act.payload, dict) else None
 
@@ -6800,6 +6802,15 @@ def attention_key(w: World, p: Person, ambs: Optional[list] = None,
         return _seen_index(p.ledger)
 
     @functools.cache
+    def benches() -> tuple:
+        """The offices `p` holds live that grant `determine` (his bench seats), for the docket tier below."""
+        return tuple(w.offices[t.object] for t in p.tenures if t.kind == "hold" and t.live and t.object in w.offices and "determine" in t.granted_acts)
+
+    def judges_over(matter: str) -> bool:
+        place = place_of(w, matter)
+        return any(sits_over(w, seat, place) for seat in benches())
+
+    @functools.cache
     def summoned() -> dict:
         """`{claim id: matters}`: for each fired sitting whose bench `p` sits on (`sittings_before`), the claim by which he heard it fire and
         the matters before it (B25.26, tier 0's summons)."""
@@ -6844,6 +6855,11 @@ def attention_key(w: World, p: Person, ambs: Optional[list] = None,
             return (0, -math.inf) + tie
         held = held_by_id.get(q.about)
         own = held is not None and held.doer == p.id
+        # S-R04.c3.01 [ASSUMPTION; medium; Jordan to correct; revert: drop these three lines, and a docketed matter reaches a judge only when it sorts first by chance]: A DOCKETED MATTER HEADS TIER 1
+        # FOR THE JUDGE WHOSE BENCH SITS OVER IT -- the question about a docketing claim (`DOCKETING_KINDS`) whose matter is a person a seat of his granting `determine` sits over
+        # (`state/gate.py::sits_over`), not himself. `question_aggregation_rule` is `first`, so a docket question that sorts below tier 1 reaches nobody and `determine` forms on no matter.
+        if held is not None and held.predicate in DOCKETING_KINDS and not own and any(m in w.persons and m != p.id and judges_over(m) for m in about):
+            return (1, -math.inf) + tie
         # CR-10, arm D2 (A1-05): the own-act screen demotes a tier-0 echo and tiers 2 and 4 as ever, and
         # SPARES a tier-1 one -- a claim recording his own act on his own tenure's object or inside his
         # seat's purview is answered as tier 1.

@@ -3098,7 +3098,14 @@ FIRED_KIND = "date.fired"
 # v10 CP-T05-04 (B10-05, AM-D-05): THE EVENT KINDS THAT PUT A MATTER BEFORE A ROOM, derived off the rows (no verb name, no kind literal): the success kinds of the rows that write a docket item's
 # `petition` key -- `_docket_item`'s whole shape, which only the two docketing acts declare (`open_case` by remit, `carry` by right; `determine` clears a matter and declares `DocketItem.matter`
 # alone). Refused at import if no row writes it: `docket_question` would otherwise match nothing for ever and read as an honest absence.
-DOCKETING_KINDS = frozenset(k for row in VERB_TABLE.values() if f"{DOCKET_KIND}.{DOCKET_PETITION}" in row.writes for k in row.emits)
+ACTORLESS_DOCKETING_KINDS = frozenset(_rosters.roster("matter_docketing_kinds"))
+if not ACTORLESS_DOCKETING_KINDS <= EVENT_KINDS:
+    raise Unspecified(
+        f"rosters.yaml: matter_docketing_kinds {sorted(ACTORLESS_DOCKETING_KINDS - EVENT_KINDS)} are no Event kind the write matrix lets a gate write emit",
+        "rosters.yaml -- matter_docketing_kinds",
+        needs="the kind in `write_matrix.yaml`'s `(DocketItem, matter)` `emits:`",
+        law="ID-13 -- a docketing kind nothing can emit is a dead reader wearing a roster's clothes")
+DOCKETING_KINDS = ACTORLESS_DOCKETING_KINDS | frozenset(k for row in VERB_TABLE.values() if f"{DOCKET_KIND}.{DOCKET_PETITION}" in row.writes for k in row.emits)
 if not DOCKETING_KINDS:
     raise Unspecified(
         f"no verb-table row writes {DOCKET_KIND}.{DOCKET_PETITION}, so no Event kind is known to put a matter on a docket",

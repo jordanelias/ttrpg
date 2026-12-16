@@ -433,6 +433,18 @@ rosters:
       from_stratum: {binding_decision: realm}
       from_unrest: settlement
       duel.yielded: settlement
+      matter.docketed: realm
+
+  matter_docketing_kinds:
+    source: "S-R04.c3.01 (workplan v16 §7.3 `R04.c3j/1`; coordinator ruling (ii-a), 2026-12-16)"
+    note: >-
+      THE EVENT KINDS MATTER ITSELF WRITES WHEN A HELD COMPLAINT IS PUT BEFORE A BENCH, beside the kinds an act's row emits
+      (`data/verbs.py::DOCKETING_KINDS` adds them): `matter.docketed`, one gate write of `(DocketItem, matter)` by MATTER
+      (`loop/matter.py::dock_petitions`), `causes[]` the Event that made the petition Record (AX-5: a MATTER Event is never causeless), its
+      anchor the petition (`world_q._docketing_ref` reads it there where no act stands behind the Event). A matter docketed so
+      names its petition under `DOCKET_PETITION`, as `carry`'s does. Each member must be a kind the write matrix lets MATTER emit
+      (`data/verbs.py` refuses one that is not). [ASSUMPTION; medium; Jordan to correct; revert: drop the member, the pass and the reach row.]
+    values: [matter.docketed]
 
   seat_news_kinds:
     source: "v11 CR-29, A-32 (one reach row for seat changes)"
