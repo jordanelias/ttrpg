@@ -29,7 +29,7 @@ from engine.season.seam.wrappers import combat
 from engine.season.state.carriers import Act
 from modules.combat import fight as entry
 
-pytestmark = pytest.mark.combat
+pytestmark = [pytest.mark.combat, pytest.mark.notice_off]      # R07.fi B98.18: `notice_arm` ships `on`; this file reads what a bystander deposits
 
 _QS = ("felled", "wounds", "max_wounds", "health_remaining", "health_full")
 SHAPE_PREDICATES = ("blows_landed", "fight_rounds", "first_blood", "lead_changes", "shaken", "rallied")

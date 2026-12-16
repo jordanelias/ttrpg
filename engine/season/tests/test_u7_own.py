@@ -31,6 +31,7 @@ import dataclasses
 
 import pytest
 
+from engine.season.tests._gov_fixtures import see
 from engine.season.data.verbs import COUNTERPARTY_CLAUSE, VERB_TABLE
 from engine.season.decision.options import opening_set
 from engine.season.harness import probes as P
@@ -39,6 +40,9 @@ from engine.season.loop.driver import SeasonDriver, mint_token, resolvable_verbs
 from engine.season.seam.contest import Resolution
 from engine.season.queries.world_q import hold_force
 from engine.season.state.carriers import Act, Claim, Question, View
+from ._seat_at_success import give_at_success  # noqa: F401  (the fixture; its reason is in its module)
+
+pytestmark = pytest.mark.usefixtures("give_at_success")   # B28.02: the hand-over's fold is the question here, not its draw (`_seat_at_success.py`)
 
 # The rows this position DECLINED or STOPPED on, each recorded with its reason in the position's
 # receipt; none may become resolvable without the reason being answered first.
@@ -66,6 +70,12 @@ DECLINED = ("knot",)
 
 def _view(w, pid):
     return View(pid, [], w.fixtures.get("view_k"))
+
+
+def _sees(w, pid, whom):
+    """The sighting WITNESS deposits where two stand together, planted. `give` fans its `to` over the persons `Fixtures telling_hearers` names, which since v14 B49.04 is
+    `seen_since_move` (`person_q.present_persons`: a firsthand `seen` claim since his newest movement), no longer every person he knows."""
+    see(w, pid, whom, when=1)
 
 
 def _formed(w, pid, verb, referents, fx=None):
@@ -128,7 +138,8 @@ def test_14_a_give_to_oneself_opens_nothing_and_a_give_to_another_moves_the_hold
     before = [(t.id, t.subject, t.until) for t in w.tenures if t.object == rid]
     d = P._run_d(w, lambda p, v, s, b: ([P.Act_(w, p, "give", payload={"subject": rid, "to": "p_low"})]
                                         if p.id == "p_low" else []))
-    kinds = [e.kind for e in w.log if (e.causes or [None])[0] in {a.id for a in d.resolved}]
+    # B28.02: `give` is contested, and a contested act refused at admission never reaches the fold's `d.resolved`; the act store holds it.
+    kinds = [e.kind for e in w.log if (e.causes or [None])[0] in {a.id for a in w.acts if a.verb == "give"}]
     assert "give.refused" in kinds and "record.given" not in kinds, kinds
     assert [(t.id, t.subject, t.until) for t in w.tenures if t.object == rid] == before, (
         "a give to oneself touched the custody it should have refused")
@@ -209,6 +220,7 @@ def test_14_destroy_record_is_formed_by_nobody_while_a_13_is_held():
     assert [c.subject for c in got] == [rid], got
     # CONTROL: the same holder forms OTHER verbs on the same referents, so the empty set above is the
     # arm and not an empty opening set
+    _sees(w, "p_low", "p_other")
     assert _formed(w, "p_low", "give", (rid,)) or _formed(w, "p_low", "research", (rid,)), (
         "the holder forms nothing at all on his own document -- the assertion above is vacuous")
 
@@ -222,6 +234,7 @@ def test_14_give_forms_once_per_known_receiver_and_never_to_the_giver():
     rid = _petition_held_by(w, "p_low")
     w.persons["p_low"].ledger.append(
         Claim("c_u7_k", "p_low", "p_other", "exists:Person", 1, 0, "firsthand", 100, "own"))
+    _sees(w, "p_low", "p_other")
     got = _formed(w, "p_low", "give", (rid,))
     tos = sorted(c.operands.get("to") for c in got)
     assert tos and "p_low" not in tos and "p_other" in tos, tos

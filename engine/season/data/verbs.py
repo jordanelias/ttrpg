@@ -2522,6 +2522,27 @@ def _load_choice_sourced(values: dict) -> dict:
 CHOICE_SOURCED = _load_choice_sourced(roster_map("choice_sourced", "values"))
 
 
+# B28.02 (S1-B §1): THE VERBS A HELD DOCUMENT IS TENDERED BY TO ITS ADDRESSEE (`rosters.yaml: delivery_sourced`, read in `decision/options.py::opening_set`;
+# `give`). Its loader sits beside `CHOICE_SOURCED`'s, the one its note names [ASSUMPTION: loader home -- basis: `choice_sourced`'s note names
+# `data/verbs.py::CHOICE_SOURCED` as its one loader]. REFUSED AT IMPORT for a verb the table lacks, or a row whose cell binds no `to`: the occasion
+# forms its Candidate with `to` the addressee, so a row that cannot carry one would form an act with a hole for every paper he holds.
+def _load_delivery_sourced(values) -> frozenset:
+    """`rosters.yaml: delivery_sourced`'s `values`, checked and frozen -- refused per verb (above)."""
+    out = frozenset(values or ())
+    for v in sorted(out):
+        row = VERB_TABLE.get(v)
+        if row is None or row.requires_typed is None or "to" not in row.requires_typed.known_person_operands():
+            raise Forbidden(
+                f"`rosters.yaml: delivery_sourced` names {v!r}, and the verb table carries no such verb, or its typed cell binds no `to`",
+                "rosters.yaml",
+                needs="a `verb_table.yaml` verb whose cell binds `to` beside `subject`",
+                law="B28.02 (S1-B §1) -- a document is tendered to its addressee, the act's `to`")
+    return out
+
+
+DELIVERY_SOURCED = _load_delivery_sourced(roster("delivery_sourced"))
+
+
 def choice_values(verb: str, ops) -> tuple:
     """`(key, value)` for each CHOICE VALUE the operands `ops` carry for `verb` (`rosters.yaml: choice_sourced`, in its order): the one reader, for `act_key`'s
     suffix and the chooser's score (`decision/choose.py::chosen_values`). `said` is a choice only where `opening_set` fanned it over several claims, and
@@ -3095,16 +3116,25 @@ if ACCUSABLE_CLASS not in REFERENT_CLASSES:
 DOCKET_KIND = "DocketItem"
 DOCKET_PETITION = "petition"
 FIRED_KIND = "date.fired"
-# v10 CP-T05-04 (B10-05, AM-D-05): THE EVENT KINDS THAT PUT A MATTER BEFORE A ROOM, derived off the rows (no verb name, no kind literal): the success kinds of the rows that write a docket item's
-# `petition` key -- `_docket_item`'s whole shape, which only the two docketing acts declare (`open_case` by remit, `carry` by right; `determine` clears a matter and declares `DocketItem.matter`
-# alone). Refused at import if no row writes it: `docket_question` would otherwise match nothing for ever and read as an honest absence.
-DOCKETING_KINDS = frozenset(k for row in VERB_TABLE.values() if f"{DOCKET_KIND}.{DOCKET_PETITION}" in row.writes for k in row.emits)
-if not DOCKETING_KINDS:
+# v10 CP-T05-04 (B10-05, AM-D-05): THE EVENT KINDS THAT PUT A MATTER BEFORE A ROOM: the success kinds of the rows that write a docket item's `petition` key -- `_docket_item`'s whole shape, which
+# only the two docketing acts declare (`open_case` by remit, `carry` by right; `determine` clears a matter and declares `DocketItem.matter` alone), derived off the rows (no verb name, no kind
+# literal) and refused at import if no row writes it: `docket_question` would otherwise match nothing for ever and read as an honest absence. S-R04.c3.01 adds the kinds MATTER itself writes
+# (`rosters.yaml: matter_docketing_kinds`, `matter.docketed`), which have no act behind them and so no row; the refusal is asked of the act-derived set, before that union.
+ACTORLESS_DOCKETING_KINDS = frozenset(_rosters.roster("matter_docketing_kinds"))
+if not ACTORLESS_DOCKETING_KINDS <= EVENT_KINDS:
+    raise Unspecified(
+        f"rosters.yaml: matter_docketing_kinds {sorted(ACTORLESS_DOCKETING_KINDS - EVENT_KINDS)} are no Event kind the write matrix lets a gate write emit",
+        "rosters.yaml -- matter_docketing_kinds",
+        needs="the kind in `write_matrix.yaml`'s `(DocketItem, matter)` `emits:`",
+        law="ID-13 -- a docketing kind nothing can emit is a dead reader wearing a roster's clothes")
+_ACT_DOCKETING_KINDS = frozenset(k for row in VERB_TABLE.values() if f"{DOCKET_KIND}.{DOCKET_PETITION}" in row.writes for k in row.emits)
+if not _ACT_DOCKETING_KINDS:
     raise Unspecified(
         f"no verb-table row writes {DOCKET_KIND}.{DOCKET_PETITION}, so no Event kind is known to put a matter on a docket",
         "verb_table.yaml -- writes",
         needs="the docketing rows' `writes:` (`_docket_item`'s keys), or `docket_question` retired with them",
         law="ID-13 -- a reader keyed on a kind no row emits answers 'none' for every world, which is a dead reader wearing a query's clothes")
+DOCKETING_KINDS = ACTORLESS_DOCKETING_KINDS | _ACT_DOCKETING_KINDS
 
 # B12c.04 (`14_VERBS_MATERIAL_A` §2 row 7 [ASSUMPTION; medium; Jordan to correct; revert: drop the four values; each verb declares its plain class]): THE MATERIAL ACTS' FOUR CLASSES,
 # `Detainee`'s shape -- no collection, occasion-only (`rosters.yaml: occasion_only_classes`), each refused at import off `rosters.yaml: referent_classes`. NO ROW DECLARES ONE AND NO OCCASION

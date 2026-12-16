@@ -21,8 +21,11 @@ from engine.season.loop.driver import SeasonDriver, mint_token
 from engine.season.queries import world_q as Q
 from engine.season.state.carriers import Act, Claim, Tenure
 
-from ._gov_fixtures import consent_waived  # noqa: F401  (the fixture; its reason is in its module)
+from ._gov_fixtures import consent_waived, see  # noqa: F401  (the fixture; its reason is in its module)
 from .test_in53_vacancy_need import _formed
+from ._seat_at_success import give_at_success  # noqa: F401  (the fixture; its reason is in its module)
+
+pytestmark = pytest.mark.usefixtures("give_at_success")   # B28.02: the hand-over's fold is the question here, not its draw (`_seat_at_success.py`)
 
 OWN, OWN_HEAD = "fac_valorsmark", "p_npc_020"
 RIVAL, RIVAL_HEAD = "fac_varfell", "p_npc_052"
@@ -154,12 +157,14 @@ LORD, SWORN = "p_npc_020", "p_npc_050"      # the king (seats `off_king`, `off_d
 
 
 def _beside_the_lord(w):
-    """The lord knows `SWORN` (a claim about him, so the question he answers is about him) and `SWORN` stands where he does (`give`'s `with`)."""
+    """The lord knows `SWORN` (a claim about him, so the question he answers is about him), has SEEN him since he last moved (`telling_hearers`'s `seen_since_move`: a teller addresses
+    only those), and `SWORN` stands where he does (`give`'s `with`)."""
     for t in w.persons[SWORN].tenures:
         if t.kind == "contain" and t.live:
             t.until = w.tick
     w.add_tenure(Tenure("t_beside_lord", SWORN, Q.place_of(w, LORD), "contain", since=0))
     w.persons[LORD].ledger.append(_claim_about(LORD, SWORN, f"c_about_{LORD}"))
+    see(w, LORD, SWORN)
 
 
 def _gives_of_land(w):

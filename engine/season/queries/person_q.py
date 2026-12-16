@@ -116,6 +116,22 @@ def held_against(p: Person, referent: str) -> tuple:
                  if len(row) >= 3 and row[0] == referent and float(row[1]) < 0)
 
 
+def forgiven_since(p: Person, referent: str, every: bool = False):
+    """THE FORGIVENESS MARK `p` HOLDS TOWARD `referent` (B28.05, S1-D §2): `(tick, factor)` of the newest, or `None` where he has forgiven him nothing.
+
+    The mark is the stance row a drawn `forgive` leaves (`loop/effects_combat.py::_eff_forgive`): `(referent, 0.0, 0.0, tick, factor)`. Every other
+    reader of `Person.stance` takes rows of length >= 3 and reads its valence and weight, 0 x 0, so it moves nothing there (`stance_toward`,
+    `held_against`); this function alone reads a row of length 5. [ASSUMPTION; convention: a row read by its length; the alternative, a
+    `Person.forgiven` field, would add a field to `04` §B.2's `Person` and is not taken.] `every` answers EVERY mark, oldest first, as a tuple
+    (empty where none): `attributed_deeds`' `mark`, so a deed forgiven twice is held at the product of the two factors and a later, grudging
+    forgiveness never revives what an earlier one ended [ASSUMPTION: the product -- S1-D reads the newest; revert: pass `forgiven_since(p, r)` alone].
+    Person-side (AX-2)."""
+    marks = tuple((int(row[3]), float(row[4])) for row in p.stance if len(row) >= 5 and row[0] == referent)
+    if every:
+        return marks
+    return marks[-1] if marks else None
+
+
 def deeds_judged(p: Person, referent: str, scar_shift: float = 0.0, sworn_bond: float = 0.0, counterparty_arm: Optional[str] = None,
                  hold: str = _CONTROL_SCAR_HOLD, mass: float = _CONTROL_SCAR_MASS, kin_bond: float = 0.0) -> tuple:
     """`(judged, told)`: WHAT `p` MAKES OF THE DEEDS THEY HOLD ABOUT `referent`, by `p`'s OWN
@@ -189,14 +205,16 @@ def _split_deeds(p: Person, referent: str, scar_shift: float, sworn_bond: float,
                  hold: str = _CONTROL_SCAR_HOLD, mass: float = _CONTROL_SCAR_MASS, kin_bond: float = 0.0) -> tuple:
     """`(judged, told)` OF `attributed_deeds(p.ledger, referent)`, each claim worth `worth(p, axis_w, c, sworn_bond, counterparty_arm, seen_of, kin_bond=kin_bond)` and split by
     `firsthand`: the one walk `deeds_judged` (`worth` = `deed_term`, the raw sum) and `regard_steps` (`worth` = `deed_steps`, stance steps) share.
-    `seen_of` is the holder's `_seen_index`, built once for the walk and only if a worth asks for it (B10.20)."""
+    `seen_of` is the holder's `_seen_index`, built once for the walk and only if a worth asks for it (B10.20).
+    B28.05: each claim's worth is multiplied by its forgiveness factor (`attributed_deeds`' `mark`, `p`'s own marks toward `referent`), so a deed he
+    forgave at an ending band counts 0 and one forgiven at Partial half."""
     axis_w = None
     seen_of = functools.cache(lambda: _seen_index(p.ledger))
     judged = told = 0.0
-    for c in attributed_deeds(p.ledger, referent):
+    for c, factor in attributed_deeds(p.ledger, referent, forgiven_since(p, referent, every=True)):
         if axis_w is None:
             axis_w = projected_axes(p, scar_shift, hold=hold, mass=mass)
-        v = worth(p, axis_w, c, sworn_bond, counterparty_arm, seen_of, kin_bond=kin_bond)
+        v = worth(p, axis_w, c, sworn_bond, counterparty_arm, seen_of, kin_bond=kin_bond) * factor
         # FIRSTHAND only is judged (`dissents`' and `record`'s precedent, `decision/options.py`):
         # a `told_by` claim whose chain is empty is still hearsay, and lands in `told`.
         if c.firsthand:
@@ -240,10 +258,14 @@ def _deed_grievance(p: Person, referent: str, scar_shift: float, sworn_bond: flo
     `min(1, stored confidence / confidence_default)`: a noisy-OR over DISTINCT origins (`claim_origin`), one origin once at its highest weight
     (ED-IN-0322: corroboration firms one deed toward its full step and stops there; only distinct deeds add up). The STORED confidence, never
     the faded one or `teller_weight`: no fade is decided here (CR-83's measurement). LIMIT, inherited (B11.02 §10 (4)): two deeds of one kind
-    by `referent` are one triple."""
+    by `referent` are one triple.
+    B28.05 (S1-D §2): a claim's wrong is multiplied by its forgiveness factor (`attributed_deeds`' `mark`, as `deeds_judged` reads it), so a deed
+    forgiven at an ending band is no wrong and the dispute ends, and a deed of the same kind done after the mark is a wrong in full."""
     groups: dict = {}
-    for c in attributed_deeds(p.ledger, referent):
+    factors: dict = {}
+    for c, factor in attributed_deeds(p.ledger, referent, forgiven_since(p, referent, every=True)):
         groups.setdefault((c.subject, c.predicate, c.value), []).append(c)
+        factors[id(c)] = factor
     if not groups:
         return 0.0
     axis_w = projected_axes(p, scar_shift, hold=hold, mass=mass)
@@ -253,7 +275,7 @@ def _deed_grievance(p: Person, referent: str, scar_shift: float, sworn_bond: flo
     total = 0.0
     for (subject, kind, _value), claims in groups.items():
         patient = p.id if kind in PAIRED_KINDS and subject in held else None
-        wrong = max(max(0.0, 0.0 - deed_steps(p, axis_w, c, sworn_bond, counterparty_arm, seen_of, patient=patient, kin_bond=kin_bond)) for c in claims)
+        wrong = max(max(0.0, 0.0 - deed_steps(p, axis_w, c, sworn_bond, counterparty_arm, seen_of, patient=patient, kin_bond=kin_bond)) * factors[id(c)] for c in claims)
         if wrong:
             total += wrong * reader._support(claims)[0]
     return total
@@ -365,14 +387,24 @@ def officers_named(p: Person, factions) -> dict:
     return {h: frozenset(fs) for h, fs in out.items()}
 
 
-def attributed_deeds(ledger, referent: str):
+#: `attributed_deeds`' `mark` where the caller weighs no forgiveness: it yields bare claims (every reader that is not a sum of a judge's own wrongs).
+_UNMARKED = object()
+
+
+def attributed_deeds(ledger, referent: str, mark=_UNMARKED):
     """THE DEED CLAIMS IN `ledger` THAT RECORD AN ACT OF `referent`'s, in ledger order -- the one owner
     of *which of a holder's claims are about what this person did* (v9 SC-02 `22a`). An unpaired kind's claim is `referent`'s when its subject is
     ([ASSUMPTION, H-192]), told or not; a `PAIRED_KINDS` claim is `referent`'s when its
     `seen.who` pairing names him (`deed_doer`, IN-58) -- the paired kinds are the ones whose subject
     may be the PATIENT, so the doer is read off the sighting's `who`, never the subject. A told paired claim
     is paired with the sighting told on its own chain at its own deposit (B11.22), so a deed heard second-hand
-    names a doer only where the telling carried the hand (`Fixtures.told_pairing` `on`). Person-side (AX-2)."""
+    names a doer only where the telling carried the hand (`Fixtures.told_pairing` `on`). Person-side (AX-2).
+    B28.05 (S1-D §2): `mark`, where the caller passes it, is the holder's FORGIVENESS MARKS toward `referent` (`forgiven_since(p, referent,
+    every=True)`), and each claim is yielded as `(claim, factor)`: the product of the factors of every mark whose tick is at or after the claim's
+    `when` (a deed done before he forgave it), 1.0 for a deed done since. Its readers are the sums of a judge's own valuation of the deeds --
+    `deeds_judged` (and `holds_dispute`, its grievance half, which reads the same mark) and `world_q.reception`'s own term -- each multiplying a
+    claim's term by its factor. Every other reader passes nothing and gets bare claims. [ASSUMPTION; medium: a signature change to a shared
+    owner, its summing callers edited in the same commit; revert: a `Person.forgiven` dict.]"""
     seen = functools.cache(lambda: _seen_index(ledger))
     for c in ledger:
         if not is_deed(c):
@@ -382,7 +414,14 @@ def attributed_deeds(ledger, referent: str):
                 continue
         elif c.subject != referent:
             continue
-        yield c
+        if mark is _UNMARKED:
+            yield c
+        else:
+            factor = 1.0
+            for tick, f in mark:
+                if c.when <= tick:
+                    factor *= f
+            yield c, factor
 
 
 def deed_term(p: Person, axis_w: dict, c, sworn_bond: float = 0.0, counterparty_arm: Optional[str] = None, seen_of=None, *, kin_bond: float = 0.0) -> float:
@@ -1211,14 +1250,15 @@ def conviction_stand(p: Person, affiliation: str) -> float:
     return (v - (AFFILIATION_FLOOR + half)) / half
 
 
-def stands_for(p: Person, reading: str = "stands") -> tuple:
+def stands_for(p: Person, reading: str) -> tuple:
     """THE AFFILIATIONS `p` HOLDS, sorted by name, for every yes/no question (is he commensurate with another, does his own set
     strain, can this act scar him, which creed can a crisis fold into). `reading` is a member of `rosters.yaml: held_readings`, refused
     if it is not (never read as another): `stands` -- those he stands for, `conviction_stand(p, a) > 0`, so above the scale's midpoint
     (intensity 3 or more of 5; an absent key stands neither way, a stored 0 stands against); `any` -- the CONTROL, every key stored
     above zero, the reading before this function (`Fixtures.held_reading`'s shipped value). The one owner of what "holds" means,
-    composed on `conviction_stand`, so no second threshold is written beside it; `world_q._held`, `confliction`,
-    `conviction_after_crisis` and `loop/resolve.py::_crisis_obstacle` ask it. Person-side, no World (AX-2)."""
+    composed on `conviction_stand`, so no second threshold is written beside it; `world_q._held`, `confliction`, `broken_by`,
+    `conviction_after_crisis` and `loop/resolve.py::_crisis_obstacle` ask it. The YES/NO readers only: `care` (here) and
+    `seam/wrappers/sigma.py::_holds` read an intensity's MAGNITUDE and keep their own `> 0`. Person-side, no World (AX-2)."""
     require_member(reading, HELD_READINGS, f"held reading {reading!r} is not in the roster", "B38.01",
                    law="an unknown reading silently read as `any` would make the control and the live arm one")
     conviction = p.conviction or {}
@@ -1549,15 +1589,21 @@ def _primary_of(p: Person, hold: str, mass: float) -> Optional[frozenset]:
     return primary_pursuits(p.pursuits, mass) | frozenset(stands_for(p, "stands"))
 
 
-def broken_by(p: Person, violated: tuple, hold: str, mass: float) -> tuple:
+def broken_by(p: Person, violated: tuple, hold: str, mass: float, reading: str = "any") -> tuple:
     """The elements `p` holds that `violated` (an `elements_violated_by` answer) names: the held
     pursuits, then the held affiliations, each sorted. "Held" is `_held`'s sense (a weight above
     zero); the sign test is not re-asked, `violated` already carries it. `hold` and `mass` are
     `Fixtures.scar_hold` and `scar_primary_mass`, REQUIRED (no default is held here, so no second copy of `scar_primary_mass` exists):
-    at `primary` only his primary elements count (`_primary_of`)."""
+    at `primary` only his primary elements count (`_primary_of`). `reading` (B38.01, `Fixtures.held_reading`) is which affiliations are
+    held (`stands_for`): at `any`, the default and the shipped value, every affiliation above zero, the test `_held` always made; at
+    `stands`, only those he stands for, so a creed he holds below the midpoint is neither scarred nor in crisis (`conviction_after_crisis`)."""
     only = _primary_of(p, hold, mass)
     pursuits, affiliations = violated
-    return _held(p.pursuits, pursuits, only) + _held(p.conviction, affiliations, only)
+    held_affiliations = _held(p.conviction, affiliations, only)
+    if reading != "any":                     # at `any` the filter would be `_held`'s own `> 0`: no second pass on the shipped path
+        stood = frozenset(stands_for(p, reading))
+        held_affiliations = tuple(a for a in held_affiliations if a in stood)
+    return _held(p.pursuits, pursuits, only) + held_affiliations
 
 
 def upheld_by(p: Person, upheld: frozenset, hold: str, mass: float) -> tuple:
@@ -2910,7 +2956,7 @@ def present_persons(claims, actor) -> tuple:
 
 def telling_hearers(claims, actor, fx) -> tuple:
     """THE PERSONS A TELLER OFFERS A TELLING TO, by `Fixtures.telling_hearers` (held to `rosters.yaml: telling_hearer_arms`; an unknown
-    arm raises, `_slant`'s rule): `known` (the control, SHIPPED) is `known_persons`, `seen_since_move` is `present_persons`."""
+    arm raises, `_slant`'s rule): `seen_since_move` (SHIPPED, B49.04) is `present_persons`, `known` (the control) is `known_persons`."""
     arm = fx.get("telling_hearers")
     if arm not in TELLING_HEARER_ARMS:
         raise ValueError(f"telling_hearers {arm!r} is not in rosters.yaml: telling_hearer_arms {sorted(TELLING_HEARER_ARMS)}")
@@ -3629,11 +3675,22 @@ def believes(p, matter: str, fx, tick: int) -> float:
     return sure if said.value else -sure
 
 
-def false_items(p, matter: str, side: str, fx, tick: int) -> tuple:
-    """Where a false item comes from (V2 p2 §G; p4 §F 37, §K B2, D6): only HIS OWN FALSE WORD. Where `believes` runs against the `side` he
-    speaks for and `lie_said_of` has a false value to say of what he holds, he can offer his own assertion of the contrary as one
-    `testimony` he knows false (`sincere: False`), weighing as much as he is sure of what it contradicts; else `()`. Both read his claims at
-    `tick`. A forged `Record` is `[HOOK]`: no act writes one."""
+def false_items(p, matter: str, side: str, fx, tick: int, *, said=None) -> tuple:
+    """Where a false item comes from (V2 p2 §G; p4 §F 37, §K B2, D6): only HIS OWN FALSE WORD, one `testimony` he knows false
+    (`sincere: False`), weighing as much as he is sure of what it contradicts; else `()`. Two routes to it, both reading his claims at `tick`:
+      * `said` -- the false word his act carries (`Act.payload["said"]`, fixed at CHOOSE from `lie_said_of`) where the act's verb row
+        proceeds with item `false` (S-R04.c3.07, PR #687 SCPC-2): it is his item where it is one of the false values `lie_said_of` gives
+        against what he still holds, weighing his sureness of the held cell (`believes`' ratio). A spoken lie is mostly a CELL (an amount),
+        which `believes` never reads, so without this route a lie brought no false item to its sitting;
+      * otherwise, where `believes` runs against the `side` he speaks for and `lie_said_of` has a false value to say of what he holds, his
+        own assertion of the contrary, weighing `|believes|`.
+    A forged `Record` is `[HOOK]`: no act writes one."""
+    if said is not None:
+        hit = next((s for s in lie_said_of(p.ledger, matter, fx, p, tick=tick) if (s.subject, s.predicate, s.value) == (said.subject, said.predicate, said.value)), None)
+        if hit is None:
+            return ()
+        return (Item(f"word:{p.id}:{matter}", "testimony", _clip(hit.confidence / fx.get("confidence_default"), 0.0, 1.0),
+                     source=p.id, about=matter, sincere=False),)
     b = believes(p, matter, fx, tick)
     if SIDE_SIGN[side] * b >= 0 or lie_said_of(p.ledger, matter, fx, p, tick=tick) is None:
         return ()
