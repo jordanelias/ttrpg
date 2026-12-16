@@ -141,6 +141,25 @@ def test_in12_interrogate_the_custodian_forms_it_and_the_seam_emits_a_confession
     assert _kinds(out)[0].startswith("confession.") and draws == 1, (_kinds(out), draws)
 
 
+def test_in12_interrogate_a_pressed_interrogation_files_the_stage_and_costs_the_prisoners_regard():
+    """B26.01 close finding: the `press` Candidate's `Change` mixed a named-kind subject (the case file) with a plain one (the prisoner), which the instrument refuses (H-141): a pressed
+    interrogation raised at every engaged band while the `calm` one folded. Folded here at each engaged band; the `calm` fold is the control (it writes no stance row)."""
+    from .test_playable_inquiry import _look
+    for band in ("Overwhelming", "Success", "Partial"):
+        stances = {}
+        for which, name in ((0, "calm"), (1, "press")):
+            w, d = _world(pool_default=30)
+            _custody(w)
+            _charge(w)
+            cands = _interrogations(w, _duke_question(w))
+            (act,) = [a for a in _acts(w, DUKE, cands[which:which + 1]) if a.verb == "interrogate"]
+            before = len(w.persons[PRISONER].stance)
+            out = _look(w, d, act, band)
+            assert _kinds(out)[0].startswith("confession."), (band, name, _kinds(out))
+            stances[name] = len(w.persons[PRISONER].stance) - before
+        assert stances == {"calm": 0, "press": 1}, (band, stances)
+
+
 # ======================================================================================
 # 3 -- THE CONTROL
 # ======================================================================================

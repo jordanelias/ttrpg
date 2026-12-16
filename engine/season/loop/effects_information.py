@@ -964,7 +964,7 @@ def _eff_interrogate(w: "World", a: "Act", res: "Resolution | None" = None) -> C
             cost[0].stance = cost[1]
     subjects = (Subject.entity("records", case, earns=kind, fields=("stages",)),)
     if cost is not None:
-        subjects += (Subject.entity("persons", cost[0].id, fields=("stance",)),)
+        subjects += (Subject.entity("persons", cost[0].id, earns=kind, fields=("stance",)),)      # `earns=kind`: a `Change` may not mix named and plain subjects (H-141)
     return Change(subjects, perform)
 
 
