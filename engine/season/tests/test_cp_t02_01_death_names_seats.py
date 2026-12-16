@@ -39,6 +39,10 @@ from ..state.carriers import Act, Person, Rung, Tenure
 from ._field_outcomes import field_outcome
 from ._scar_helpers import party_state
 
+import pytest
+
+pytestmark = pytest.mark.notice_off      # R07.fi B98.18: `notice_arm` ships `on`; this file reads what a bystander deposits
+
 HOLDER, OFFICE = "p_high", "off_duke"          # `tiny_world`: p_high holds off_duke and stands at S
 CROWN, CHURCH = "fac_valorsmark", "fac_church_of_solmund"
 

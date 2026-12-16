@@ -19,6 +19,10 @@ from ..seam.wrappers import sigma
 from ..data import verbs as _verbs
 from ..state.carriers import Act, Claim, Said
 
+import pytest
+
+pytestmark = pytest.mark.notice_off      # R07.fi B98.18: `notice_arm` ships `on`; this file reads what a bystander deposits
+
 CELL = "stores.level"                       # a cell predicate (`requires.CELL_STEMS`)
 
 
