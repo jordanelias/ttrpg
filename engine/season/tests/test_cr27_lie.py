@@ -26,7 +26,7 @@ from ..data.matrix import WriteClass
 from ..data.verbs import LIE_VERBS, VERB_TABLE
 from ..decision import options as OPT
 from ..decision.options import opening_set, record
-from ..epistemic import observers_for
+from ..epistemic import Seen, observers_for
 from ..harness import probes as P
 from ..harness.play_surface import dispatching_chooser
 from ..loop import witness as W
@@ -61,8 +61,11 @@ def _world(lie_offered=True, record_gain=None):
     for pid in (T, HOLDER):
         w.persons[pid].ledger.append(Claim(f"c_held_{pid}", pid, *CELL, TRUE_VALUE, 0, "firsthand", 80, "own"))
     assert not [c for c in w.persons[KNOWNOT].ledger if c.subject == "Hh"], "fixture: K must hold nothing on Hh"
-    for pid in (HOLDER, KNOWNOT):         # T knows both hearers (`known_persons`), so `opening_set` forms a `to` for each
+    for pid in (HOLDER, KNOWNOT):         # T knows both hearers (`known_persons`) and has seen each since he moved (`present_persons`, the shipped
+                                          # `telling_hearers` arm `seen_since_move`), so `opening_set` forms a `to` for each
         w.persons[T].ledger.append(Claim(f"c_knows_{pid}", T, pid, PQ.KNOWN_PERSON_CLAIM["predicate"], True, 0,
+                                         "firsthand", 80, "own"))
+        w.persons[T].ledger.append(Claim(f"c_sees_{pid}", T, "Hh", PQ.SEEN_PREDICATE, Seen(who=pid), 0,
                                          "firsthand", 80, "own"))
     return w
 
