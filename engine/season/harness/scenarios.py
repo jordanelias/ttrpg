@@ -167,10 +167,10 @@ def run(name: str, seed: int, seasons: int, pick: Optional[Callable[[Development
     if person is None and row.seat is None:
         raise Forbidden(f"scenario {name!r} has no default seat and no person was given", "harness/scenarios.py::run",
                         needs="`person`: a `CreationRow.id` of the built world", law="IS-B2-CHAR-01 (1) -- the seat comes from `--person`")
-    w = row.build(seed)
-    if on_build is not None:
-        on_build(w)
-    with (row.scope() if row.scope is not None else contextlib.nullcontext()):
+    with _scoped(row):         # the build and `on_build` are played inside it too, as `field_scene.play` wrapped them
+        w = row.build(seed)
+        if on_build is not None:
+            on_build(w)
         return _play(name, row, w, seasons, pick, host, person, tie, ask)
 
 
@@ -199,7 +199,13 @@ def resume(snapshot: bytes, seasons: int, pick: Optional[Callable[[DevelopmentSh
     if person is None and row.seat is None:
         raise Forbidden(f"scenario {name!r} has no default seat and no person was given", "harness/scenarios.py::resume",
                         needs="`person`: a `CreationRow.id` of the saved world", law="IS-B3-GO-03 -- the seat is not saved")
-    return _play(name, row, w, seasons, pick, host, person, tie, ask)
+    with _scoped(row):
+        return _play(name, row, w, seasons, pick, host, person, tie, ask)
+
+
+def _scoped(row: Scenario):
+    """The context the row's run is played inside (`Scenario.scope`), or none: one owner for `run` and `resume`."""
+    return row.scope() if row.scope is not None else contextlib.nullcontext()
 
 
 def _play(name: str, row: Scenario, w: World, seasons: int, pick, host, person: Optional[str], tie, ask) -> dict:

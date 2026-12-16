@@ -77,7 +77,7 @@ def _confer_rank(w, pid, seat):
     from ..decision import choose as CH, options as O
     from ..decision.questions import assemble
     p = w.persons[pid]
-    q = world_q.questions_for(w, p)[0]
+    q = next(q for q in world_q.questions_for(w, p) if (seat, "Office") in q.classes)      # the question that carries the seat, not whichever comes first
     cands = O.opening_set(p, assemble(p, q, w.fixtures.get("view_k")), q, w.fixtures)
     memo = CH.deliberation_memo(p, w.fixtures)
     ranked = sorted(((CH.score_total(CH.score_terms(p, c, w.fixtures, memo, None, q)), c.verb, c.subject) for c in cands), reverse=True)

@@ -6633,11 +6633,11 @@ if not any(PETITION_IGNORED_KIND in r.emits for r in VERB_TABLE.values()):
 
 def petition_ignored_by(w: World, rid: str) -> Optional[str]:
     """THE ADDRESSEE WHO HOLDS THE PETITION `rid` AND HAS ANSWERED NOTHING (v12 B25.05, v14 D-21 (e)), or `None`: the first addressee in the Record's own list whose
-    ledger holds its content claim (`petitions_held`' reading, less its guard: a petition whose matter is a man the world no longer holds is no one's to answer there, and is still read here) and no answer of his since (`_answered`). Read by WITNESS when the petition's first stage matures, so
+    ledger holds its content claim (`petitions_held`' reading, guard included: a petition whose matter is a man the world no longer holds is moot in both) and no answer of his since (`_answered`). Read by WITNESS when the petition's first stage matures, so
     `petition.ignored` is computed when read and stored nowhere but in the ledger of the man it reaches. Resolver-side and read-only."""
     rec = w.records.get(rid)
     terms = _petition_terms(rec.subject_matter) if rec is not None and rec.kind == PETITION_RECORD_KIND else None
-    if terms is None:
+    if terms is None or w.class_of(terms) is None:      # a petition whose matter the world no longer holds is moot, as `petitions_held` reads it
         return None
     for a in addressees_of(rec.subject_matter):
         q = w.persons.get(a)
