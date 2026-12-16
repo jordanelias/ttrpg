@@ -239,7 +239,7 @@ seats:
     body:       null
     faction:    "Hafenmark"
     remit_acts: [issue, determine, confer, revoke, convene, dispatch]   # B21.53 (A-37): a seat that dismisses may also pardon [ASSUMPTION; medium; Jordan to correct; revert: drop `determine`]
-    conferral:  null
+    conferral:  inheritance   # PROVISIONAL-CONTENT H-1659 [ASSUMPTION; medium; Jordan to correct; revert: `conferral: null` and delete `off_duchess_hafenmark`'s row in `rosters.yaml: successions`] canon/03_canonical_timeline.md:143 makes Baralta "Unmarried, childless, heirless" with a "Deed-family claim from Secession": at `null` no act can ever fill the seat once she dies (`state/gate.py::may_fill` refuses a seat with no basis, `may_claim` one not `inheritance`), so the duchy died with her; this opens it to a claim race among her Inner Council's titles (precedent: `off_duke_valorsmark`'s B21.51 row), the draw deciding who takes it
     revocation: rung_above_in_holdings   # Jordan 2026-10-12: strippable by the monarch only if the duchy is in their holdings
     holder:     "NPC-050"
     obligees:   []

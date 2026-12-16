@@ -9048,6 +9048,57 @@ rows:
     unblocks:  "R04.c4w's realm line (`seize_place` executed above 0 after a won field); `rung.seized` in the shipped realm. Revert: delete the `occupation` row"
     cite:      "[ASSUMPTION; medium; Jordan to correct; revert: delete the row]. Premise and precedent as H-1641. MEASURED (same runs as H-1641): `seize_place` attempted/executed seed 0 0/0 -> 6/5, seed 1 0/0 -> 7/5, seed 2 1/1 -> 2/2; refusals are `seize.unauthorized` (`clause:authority`), 1 and 2. `rung.seized` seed 0 0 -> 5. Most seizures follow an UNOPPOSED arrival, not a won field (seed 0: 2 won fields, 5 seizures)."
     source:    "provisional content pass, lane L1 (P.content block, `references/id_reservations.yaml`); Jordan 2026-12-16: provisional content for the areas the realm lacks"
+  - id:        H-1656
+    tier:      1
+    hole:      "PROVISIONAL-CONTENT (lane L2, mortality): TWO CAST AGES CORRECTED TO CANON. `npcs.yaml` `age_years` for NPC-020 (King Almud Almqvist) 58 -> 52 and NPC-031 (Prince Torben) 28 -> 13. R04.c2d B37.09 drafted all 46 ages from role ('no canon or registry age'), but canon/03_canonical_timeline.md:138 and :141 (Key Figures at Game Start, 245 AG) do give these two: 'Early 50s' and 'Early teens'; NPC-031's own case want reads 'A minor political heir'. The other canon-aged rows already sit inside canon's band (Elske 26, '~20s'; the Grandmaster 57, 'Late 50s')."
+    kind:      "CONTENT"
+    owner:     "`engine/season/npcs.yaml` (`age_years`, hand-authored); reader `engine/season/boot/realm.py::age_years_to_born`, then `queries/world_q.py::body_hazard` and `mortal_terms`"
+    grade:     "assumption"
+    default:   "none"
+    site:      "npcs.yaml NPC-020, NPC-031 age_years"
+    sweep:     []
+    unblocks:  "a realm whose King and heir have canon's ages: the King's spell hazard falls (232 -> 208 seasons old, past `age_onset` 52 -> 28 seasons), so the content LOWERS mortality pressure on the throne; a 13-year-old heir makes a throne claim by a minor (the Widow Regent's case, ED-IN-0357) the canon shape. Revert: `age_years: 58` and `age_years: 28`"
+    cite:      "[ASSUMPTION; medium; Jordan to correct; revert: the two prior values]. Canon over draft: CLAUDE.md section 0's ladder step 3 (answered by a design document) -- the draft said no source existed and one does."
+    source:    "provisional content pass (Jordan, 2026-12-16), lane L2; block P.content H-1641..1700"
+
+  - id:        H-1657
+    tier:      1
+    hole:      "NO DATA LEVER WITHIN A-15'S RARITY MAKES A SEAT-HOLDER DIE IN TWO TO FOUR SEASONS; NONE SHIPPED (lane L2, measured). A natural death needs TWO spell strikes: the first Failure (or a Partial) brings a hale body under the top floor (`band_floors.body.full_operations` 800), and only a second strike's Failure kills (`loop/matter.py`'s bodies pass, `kills = degree == FAILURE and was < min(top, body_ceiling)`), while `body_mend` (+50 a season) and `tend` (half the headroom) lift him back. Every one of the 46 starts at body 1000 and nothing authors a lowered body at build (`boot/realm.py::place_person` takes `born` and no body; no `npcs.yaml` or `npc_registry.yaml` key carries one). Measured, realm, PYTHONHASHSEED=0, four seasons, `build_realm` + `populated.run`, the L2 content in: `person.died` 0 / 0 / 0 at seeds 0 / 1 / 2 at the shipped `mortal_wound_ob['spell']` 1, AND 0 / 0 / 0 with it swept to 2 (PR #707's option (b), whose barrier-only reading was 30 deaths in 96 seed-seasons). The spell's odds at the shipped pool 8 (one-off sampler, 4,000 draws): Failure 0.149 / 0.292 / 0.469 / 0.647 at obstacle 1 / 2 / 3 / 4; the oldest seat-holder's hazard is 0.124 to 0.136 a season."
+    kind:      "CONTENT"
+    owner:     "Jordan (the rate is A-15's: 'a death is rare'); `engine/season/data/fixtures.py` (`illness_rate`, `age_step`, `mortal_wound_ob`); `engine/season/boot/realm.py::place_person` (where a built body would be read)"
+    grade:     "measured"
+    default:   "none"
+    site:      ""
+    sweep:     ["mortal_wound_ob spell 1 (SHIPPED): deaths 0/0/0 at seeds 0-2, four seasons", "mortal_wound_ob spell 2: deaths 0/0/0"]
+    unblocks:  "a ruling between three games: (i) keep A-15's rarity and read succession at the twelve-season horizon (#707's coordinator ruling (a): one natural death at seeds 0 and 1 by season 11) or through a planted death; (ii) a higher natural rate (about 4 to 8 natural deaths a twelve-season campaign: the cast churns and the realm becomes a succession machine); (iii) an authored 'ailing at the start' body for a named elder (a one-line reader at `boot/realm.py:1862`'s `place_person` call), which makes ONE chosen death likely -- close to killing a canon character by authoring. Nothing reverts: no value was changed."
+    cite:      "MEASURED 2026-12-16 (lane L2 worktree off 73e6a4c0d): `l2_run.py` one-off, not kept; the arm was `w.fixtures.sweep('mortal_wound_ob', {..., 'spell': 2.0})` after `build_realm`. A-15 via PR #707's body; fixtures.py:756-764 (the shipped calibration)."
+    source:    "provisional content pass (Jordan, 2026-12-16), lane L2; block P.content H-1641..1700"
+
+  - id:        H-1658
+    tier:      1
+    hole:      "PROVISIONAL-CONTENT (lane L2, succession and kin): THE ROYAL FAMILY'S KIN EDGES. `references/npc_registry.yaml` `kin:` on NPC-020 (spouse NPC-032; child NPC-030, NPC-031), NPC-032 (spouse NPC-020; child NPC-030, NPC-031), NPC-030 (parent NPC-020, NPC-032; sibling NPC-031; beside her authored spouse NPC-011) and NPC-031 (parent NPC-020, NPC-032; sibling NPC-030): twelve `kin` Tenures at build where there were two. Before it, `world_q.heir_of` (B37p.03's estate claim) found no heir for any royal: the only authored kin was Elske and Alexios."
+    kind:      "CONTENT"
+    owner:     "`references/npc_registry.yaml` (`kin:`); readers `engine/season/data/cast.py::kin_of`, `boot/realm.py::seed_kin`, `queries/world_q.py::heir_of` (estates), `queries/person_q.py::_bond`'s kin arm (at control while `kin_bond` is 0)"
+    grade:     "assumption"
+    default:   "none"
+    site:      "npc_registry.yaml NPC-020, NPC-030, NPC-031, NPC-032 kin"
+    sweep:     []
+    unblocks:  "a royal death leaves an estate its kin may claim by `succeed` (`estate_heir_order`), and B37p.02's kin weight a referent once `kin_bond` flips. Revert: delete the four `kin:` additions (NPC-030 keeps its NPC-011 spouse entry)"
+    cite:      "[ASSUMPTION; medium; Jordan to correct]. canon/03_canonical_timeline.md:119 ('Almud marries Lenneth. Two children follow: Princess Elske and Prince Torben'); precedent: NPC-030's B37p.01 spouse entry (authored on both sides). The `kin_of` rule 'authored ONLY where the row's own text states the tie' is met by canon's text rather than the row's own. BUILD-VERIFICATION (run once, not kept), seed 0, a planted death of p_npc_020: `world_q.heir_of` over his 7 estate objects names p_npc_032 (the Queen, spouse first in `estate_heir_order`) where the parent tree 73e6a4c0d names nobody (kin Tenures at build 2 -> 14). Two seasons on, the Queen has claimed the throne and the Valorsmark duchy (`succession.claimed` 1, the IN-61 route, unchanged by this row) but no estate: nobody's ledger holds a `person.died` claim of the King after WITNESS (his home is b_s_002_cottage; who stood there was not read), and `estates_named` reads that claim. The estate claim waits on the news (R07.fi's lane)."
+    source:    "provisional content pass (Jordan, 2026-12-16), lane L2; block P.content H-1641..1700"
+
+  - id:        H-1659
+    tier:      1
+    hole:      "PROVISIONAL-CONTENT (lane L2, succession): THE HEIRLESS DUCHY OF HAFENMARK IS CLAIMABLE. `offices.yaml: off_duchess_hafenmark` `conferral: null` -> `inheritance`, and `rosters.yaml: successions` gains `off_duchess_hafenmark: [off_legal_advisor_hm, off_military_commander_hm, off_commune_rep_hm]`. At `null` the seat could never be filled once its holder died: `state/gate.py::may_fill` refuses a seat with no conferral basis and `may_claim` one that is not `inheritance`, so the duchy died with the Duchess. Canon makes her 'Unmarried, childless, heirless' with a 'Deed-family claim from Secession' (canon/03_canonical_timeline.md:143): her succession is the open question canon sets up, so the claim is a race among her Inner Council, decided by `succeed`'s draw, never an order (the roster's own note)."
+    kind:      "CONTENT"
+    owner:     "`engine/season/offices.yaml` (`conferral`), `engine/season/rosters.yaml` (`successions`); readers `data/rosters.py::SUCCESSIONS`, `state/gate.py::may_claim`/`claimable_seats`, `queries/world_q.py::heirs_named`"
+    grade:     "assumption"
+    default:   "none"
+    site:      "offices.yaml off_duchess_hafenmark conferral; rosters.yaml successions"
+    sweep:     []
+    unblocks:  "a death of the Duchess opens a contested succession instead of a permanently vacant duchy. Revert: `conferral: null` on the row and delete the `successions` row"
+    cite:      "[ASSUMPTION; medium; Jordan to correct]. Precedent: `off_duke_valorsmark`'s B21.51 `successions` row. BUILD-VERIFICATION (run once, not kept), seed 0: a planted death of p_npc_050 then WITNESS: `claimable_seats` names the seat for all three councillors (p_npc_071, p_npc_072, p_npc_081), and none of them holds it empty (`vacant_named` false: they stand at b_s_002_inn, b_s_014_barracks, b_s_006_cottage, she died at b_s_001_court); two seasons on no tell has reached them, so no `succeed` forms (`heirs_named` reads the claimant's own ledger, world_q.py heirs_named). The claim waits on the news, which is R07.fi's lane."
+    source:    "provisional content pass (Jordan, 2026-12-16), lane L2; block P.content H-1641..1700"
 
 discharges:
   D1:   "row:H-01"
