@@ -2156,6 +2156,7 @@ verbs:
   # the `Restive` class and term, the `garrison` obstacle member, the effect and the four roster members].
   # ===========================================================================================
   - verb:        "riot"
+    public:      true
     public_note: "B38.84 [ASSUMPTION]: a riot is done to be seen; those present learn it without a draw (`epistemic.py::notice`)."
     difficulty:  "demanding"
     difficulty_note: "B38.84 (B38.51 §1) [ASSUMPTION; CALIBRATE; revert: `plain`]: `sabotage`'s level, PLUS the obstacle's `garrison` term (OBS, B38.84): `Fixtures.garrison_step` x `world_q.fortification_of` of the subject rung (`seam/wrappers/sigma.py::contest_input`, read for a row offered to `Restive`), so a walled town is harder to rise in."

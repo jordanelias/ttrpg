@@ -3,11 +3,11 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 125,
-    "total": 602,
-    "uncited": 477,
+    "total": 603,
+    "uncited": 478,
     "of_which_assumption_grade": 7
   },
-  "count": 602,
+  "count": 603,
   "by_module": {
     "engine.dice_engine": 13,
     "engine.season": 55,
@@ -16,7 +16,7 @@
     "fieldwork": 15,
     "overview": 5,
     "threadwork": 28,
-    "engine.season.settings": 307,
+    "engine.season.settings": 308,
     "engine.season.realm": 11
   },
   "params": [
@@ -57122,6 +57122,17 @@
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
       "note": "`H-1148`, swept False (control; revert) / True (SHIPPED, B51.06)",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.garrison_step",
+      "name": "garrison_step",
+      "value": 1.0,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "[JUSTIFIED: hole_register.yaml H-1150, B38.84 -- the design drafts 1.0 and no document derives it; swept 0 (control, revert) / 0.5 / 1 (SHIPPED)]",
       "citation": null,
       "citation_grade": null
     },
