@@ -84,7 +84,7 @@ from .person_q import (
 # to its holder, and which deeds were done TO him, off the same person-side owners `regard` reads.
 from .person_q import attributed_deeds, deed_term, holds_dispute, known_persons, suffered_deeds   # `holds_dispute`: v11 CR-87, the `dispute` stem's one owner
 # v12 B11.08: who holds a seat, and whether it is empty, as the ASKER's own claims say (`08_FI_01`); and the existence reading `questions_for` asks of a person subject.
-from .person_q import held_against, holders_named, vacant_named, addressees_of, content_kind, petition_addressee, recent_claims
+from .person_q import stands_for, held_against, holders_named, vacant_named, addressees_of, content_kind, petition_addressee, recent_claims
 # v12 B25.05: the petition's matter and delivery (`complaints_held`, `petitions_held`, `petition_ignored_by`) read the asker's own claims through the person-side owners.
 # v11 CR-35 (B21c.02): the seat a docketed election names is its petition's about-key (`petitioned_seat`).
 from .person_q import ABOUT_KEYS
@@ -8515,7 +8515,7 @@ def within(w: World, rung: str) -> tuple:
 
 
 def commensurate(w: World, a: str, b: str) -> int:
-    """`{-1, 0, +1}` over two persons' HELD affiliations (an intensity above 0, `person_q`'s reading), read from
+    """`{-1, 0, +1}` over two persons' HELD affiliations (`person_q.stands_for`, at `Fixtures held_reading`), read from
     `data/affiliations.py::INCOMPATIBILITY` (every keyed pair to `true`, `false` or `null`; an unkeyed pair is
     `null`). An affiliation BOTH hold is a compatible pair (the loader refuses a self-pair: an affiliation cannot
     strain against itself). -1 if any cross pair is `true`; +1 if none is and at least one is `false` or shared;
@@ -8537,8 +8537,8 @@ def commensurate(w: World, a: str, b: str) -> int:
 
 
 def _held(w: World, pid: str) -> set:
-    """A person's HELD affiliations: an intensity above 0."""
-    return {k for k, v in (w.persons[pid].conviction or {}).items() if v > 0}
+    """A person's HELD affiliations: `person_q.stands_for`, at `Fixtures held_reading`."""
+    return set(stands_for(w.persons[pid], w.fixtures.get("held_reading")))
 
 
 def _strains(ha: set, hb: set) -> bool:
