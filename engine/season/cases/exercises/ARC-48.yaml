@@ -8,3 +8,8 @@ scale:
     story is one whose reach is realm-wide, never narrower. the decaying resource is described as ''ambient''
     with a ''closed loop nobody designed and no single actor is driving'' -- no institution or territory
     bounds it, so nothing in the text narrows the case below the top rung.'
+# B39.14 (`CORE_case` edit 5): the case's span as a whole number of seasons; the source states it as prose ('6-10').
+# A span-only `setup:` names the `template` base and states no delta, so the world is `build_at`'s, unchanged.
+setup:
+  base: template                  # status: seed [ASSUMPTION; drafted for Jordan's correction] -- a span-only row: `build_at`'s world, no delta
+  span_seasons: 10                # status: seed [ASSUMPTION; drafted for Jordan's correction] -- the source gives a range of 6 to 10 seasons; the upper end is the window its end falls inside

@@ -36,6 +36,13 @@ with open(_PATH) as _fh:
 #: `verb` are null where a row names no module entry).
 ROLES = _DATA['roles']
 
+#: GO-12 F2: the `(role, module)` providers the `providers:` cells of the `composition_roles:` rows declare, sorted. The one
+#: authored head of `engine/season/manifest/providers.py::PROVIDER_LIST`.
+PROVIDER_LIST = tuple(tuple(p) for p in _DATA['provider_list'])
+
+#: GO-12 F8: the cells `engine/season/manifest/registry.py::resolve` reads from a roster row beside `module:`.
+RESOLVE_CELLS = tuple(_DATA['resolve_cells'])
+
 _CACHE = {}
 
 

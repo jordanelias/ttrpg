@@ -25,9 +25,34 @@ lanes:
       - {batch: R03.in, added: 1, behaviour: "a refused opportunity stays closed to the same actor through the same seat until a claim about its subject newer than the refusal, or about its counterparty at or after it, reaches his ledger; another seat is not closed and a lifted bar is dropped"}
       - {batch: R03.in, added: 1, behaviour: "through the driver, a degree-less precondition refusal closes the seat for the rest of the season (one refusal, not one per lap) and a refusal at a band, a lost contest, is retried"}
       - {batch: R03.in, added: 1, behaviour: "an interaction hung on the band of a lead the refusal closure drops is dropped with it, and one hung on a lead realised in an earlier lap runs as a lead"}
+      - batch: R04.c1-1
+        added: 5
+        behaviour: "test_go12_providers.py: the driver refuses at construction a registered provider not on the exported provider list and a listed pair with no provider, the exporter refuses a status outside the head roster and a pair two rows claim, and resolve refuses a role no contract holds"
+      - batch: R04.c1-1
+        added: 3
+        behaviour: "test_surface_trace.py: the traced run's hash equals the plain run's at seed 0, a pick that truncates the offer changes every seated person's digest and not the hash, and one seat taking a different row moves the hash"
+      - batch: R04.c1-1
+        added: 2
+        behaviour: "test_play_surface_stdio.py: a scripted client over the stdio entry point's pipe, taking every row of each offer, reaches the realm hash of surface_trace's in-process take_ranked run and is asked once per deliberation it records; a client taking another row at one seat reaches another hash"
+      - batch: R04.c1-1
+        added: 5
+        behaviour: "test_case_setup_and_beats.py: an unauthored case's world and run read as before, a beat matches on the arm and not the off-arm and an uncontrolled beat is named, the echo policy leaves the hash equal and another policy moves it, a `knows:` key is refused at load, and `who:` resolves by registry id only"
+      - batch: R04.c1-1
+        added: 6
+        behaviour: "test_case_on_the_realm.py: a case is a delta on the realm; a null over shuffled causes matches no caused_by beat, a cast shuffle fails an actor-keyed beat in most permutations, unauthored cases hash as before, a setup key outside the closed set and a prehistory act that writes a terminal beat are refused at load, and prehistory goes through the real fold where a refusal fails the build"
+      - batch: R04.c1-1
+        added: 1
+        behaviour: "test_staged_goals.py: ARC-47 on the realm, where she has heard who holds the seat the on-arm and the planted-lie arm stand on resolve with the need question first and one mark and the off-arm on watch with nothing marked, at the seed where she has not heard nothing is marked, and the docket names the king on the on-arm only"
+
   engine:
     base: 1049
-    warrants: []
+    warrants:
+      - batch: R04.c1-1
+        added: 10
+        behaviour: "tests/valoria/test_oracle_pins.py (B41.06 and .07; the surface block's content hash equals slice 2's and its seats are the declared rule): the committed oracle pins round-trip against the game (slices 1 and 2, the surface block and its seat rule, the integer vectors past 2^63), and the exporter's blocking --check reds on a hand-edited pin, vector, slice or registry row and on a moved game with unmoved pins"
+      - batch: R04.c1-1
+        added: 3
+        behaviour: "test_names_chain.py: export_names --check reds on a verb of the engine's table with no word and clears when the entry is added, on a hunger band with no entry, and on an entry naming no verb, Event kind or band (the vocabulary the port reads from names.json)"
   combat:
     base: 501
     warrants: []
@@ -46,4 +71,7 @@ lanes:
 tools:
   files:
     base: 58
-    warrants: []
+    warrants:
+      - batch: R04.c1-1
+        added: 1
+        behaviour: "tools/export_oracle_pins.py: the oracle-pins exporter (--build/--check), registered in ci_checks_registry.yaml and listed in tools/valoria_local.py (its CI workflow line is held for Jordan)"
