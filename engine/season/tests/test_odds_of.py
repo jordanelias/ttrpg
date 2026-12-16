@@ -354,6 +354,9 @@ def test_an_unauthored_hearer_is_not_harder_than_a_held_one():
     from engine.substrate import descriptors
     from ..data.verbs import VERB_TABLE
     w = _world()
+    # B49.07 ships `rank_step` (a hearer of higher rank is harder): it parts p_high from the other two here, which hold
+    # different offices. This test reads the SKILL and ATTRIBUTE halves only, so the rank term is held at its control.
+    w.fixtures = w.fixtures.sweep("rank_step", 0)
     opposed = VERB_TABLE["arrest"].opposed_attribute
     default = w.fixtures.get("pool_default")
     mid = pool.attribute_midpoint()
