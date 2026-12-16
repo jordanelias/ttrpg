@@ -11,6 +11,7 @@ for `effect_for`, `_operand` and the shared §10-ladder refusal `_decline_ascent
 from __future__ import annotations
 
 from ..data.fixtures import ROUTE_PRICING_ON
+from ..data.requires import Observation
 from ..data.rosters import ARRIVAL_ONLY_KINDS, JOURNEY_VERBS
 from ..queries.person_q import addressed_to
 from ..queries.world_q import DETAIN_KIND, RESIDE_KIND, has_room, home_of, leg_points, order_destination, place_of, residence_of, restrained
@@ -21,6 +22,15 @@ from ..state.ids import H
 from ..trace_log import TRACE
 
 from .effects_shared import _decline_ascent, _operand, _share, effect_for
+
+# B22.07 (14-VM-A Edit 3): THE PREDICATE A JOURNEY'S EVENT SAYS WHERE THE MOVER WENT BY -- `(mover, "at", dest)`, the claim `world_q.whereabouts_named` reads back (B22.06). A named predicate beside
+# `body_observed`'s, deposited by WITNESS to whoever the Event is deposited to; `dest` is the rung he was SEATED in (what `_relocate` writes), never the one he named.
+AT_STEM = "at"
+
+
+def at_observed(mover: str, dest: str) -> tuple:
+    """B22.07: the Observation a journey's Event carries beside what it already carries -- `(mover, "at", dest)`."""
+    return (Observation(mover, AT_STEM, dest),)
 
 
 @effect_for("move")
@@ -75,7 +85,7 @@ def _eff_move(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     where = _reached(w, a, dest, res)
     if where is None:
         return NO_CHANGE
-    return Change((Subject.entity("persons", a.actor),), lambda: _relocate(w, a, where))
+    return Change((Subject.entity("persons", a.actor, observed=at_observed(a.actor, where)),), lambda: _relocate(w, a, where))
 
 
 @effect_for("comply")
@@ -143,7 +153,7 @@ def _decline_custody(a: "Act", dest: str) -> Change:
     return NO_CHANGE
 
 
-def _relocate(w: "World", a: "Act", dest: str, mover: "str | None" = None) -> None:
+def _relocate(w: "World", a: "Act", dest: str, mover: "str | None" = None) -> str:
     """THE JOURNEY, `move`'s and `migrate`'s one body: the actor's live `contain` legs close, a new
     one opens to `dest`, and `dest` is appended to `Person.travel_leg` -- the movement in progress
     (`ARCHITECTURE_V2.md` §D4) that `loop/matter.py`'s travel pass ends at the next MATTER. Called
@@ -156,7 +166,7 @@ def _relocate(w: "World", a: "Act", dest: str, mover: "str | None" = None) -> No
     or unopposed `march` relocates EVERY claimant of its army through this one body (`_eff_march`), so
     the leg id keys on the MOVER (`H(seed, tick, mover, "leg:<act>")`), never the actor: two claimants
     moved by one act get two legs, and a `move`/`migrate` (mover == actor) mints the id it always did.
-    Whose edges a seat may re-home is the gate's `muster` basis, not this function's."""
+    Whose edges a seat may re-home is the gate's `muster` basis, not this function's. B22.07: RETURNS `dest`, the rung he now stands in, which the callers' Events say (`at_observed`)."""
     who = a.actor if mover is None else mover
     # B12b.10 (`16_PESSIMIST_WR_A` edit 6; CP-T10-01): WHERE HE SET OUT FROM is read BEFORE his legs close (`place_of`, the one owner).
     origin = place_of(w, who)
@@ -172,6 +182,7 @@ def _relocate(w: "World", a: "Act", dest: str, mover: "str | None" = None) -> No
     traveller = w.persons.get(who)
     if traveller is not None:
         traveller.travel_leg = list(traveller.travel_leg) + _legs(w, a, origin, dest)
+    return dest
 
 
 def _legs(w: "World", a: "Act", origin: "str | None", dest: str) -> list:
@@ -292,4 +303,4 @@ def _eff_migrate(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
             t.until = w.tick
         w.add_tenure(Tenure(H(w.world_seed, w.tick, a.actor, f"reside:{a.id}"),
                             a.actor, dest, "reside", since=w.tick))
-    return Change((Subject.entity("persons", a.actor),), perform)
+    return Change((Subject.entity("persons", a.actor, observed=at_observed(a.actor, dest)),), perform)

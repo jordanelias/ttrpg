@@ -41,7 +41,7 @@ from ..state.ids import H, draw_factory
 
 from .effects_economy import _fall
 from .effects_information import _may_close_custody, _warrant_custody_seat
-from .effects_migration import _relocate
+from .effects_migration import _relocate, at_observed
 from .effects_shared import _debit, _operand, _scaled, effect_for
 
 
@@ -981,7 +981,8 @@ def _eff_march(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
         for s in (death_subjects(w, pid, loser_earns, fields=fields) if dies
                   else (Subject.entity("persons", pid, earns=loser_earns, fields=None if pid in retreat else fields,     # B20.14: a retreater is WHOLE, as a mover is
                                        observed=broke_observed(pid, side_broke[loser_side])
-                                       + (field_observed(pid, part_of(loser_side, pid), scale) if sides[loser_side] is not None else ())),)))
+                                       + (field_observed(pid, part_of(loser_side, pid), scale) if sides[loser_side] is not None else ())
+                                       + (at_observed(pid, retreat[pid]) if pid in retreat else ())),)))      # B22.07: a retreater went somewhere too
     # CR-24: a winner who also moves is ONE Subject -- the mover's, whole-entity -- so only a winner who stays is named
     # here, by `body` alone (the field he is written by); under `total` a dying winner is named by his death.
     # B20.14: and a winner whose row is eased is one Subject too, `stance` beside the `body` he may be written by; one who is only eased carries no `broke` Observation.
@@ -994,7 +995,7 @@ def _eff_march(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
                                        observed=broke_observed(pid, side_broke[win_side[pid]]) if pid in win_share else ()),)))
     # B20.05: the field's report rides the band Event, once (`carry_scene`): what each phase cost each side.
     return Change(carry_scene(losers_named + winners_named
-                              + tuple(Subject.entity("persons", pid, earns=own, observed=broke_observed(pid, side_broke[0]))
+                              + tuple(Subject.entity("persons", pid, earns=own, observed=broke_observed(pid, side_broke[0]) + at_observed(pid, target))
                                       for pid in movers)
                               + tuple(Subject.entity("rungs", rid, earns=loser_earns, fields=("stores",))
                                       for rid in dict.fromkeys(rid for rid, _ in debits)),

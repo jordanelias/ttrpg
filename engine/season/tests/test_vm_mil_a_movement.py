@@ -75,3 +75,22 @@ def test_no_move_attempted_on_a_person_or_record():
     assert targets == ["S"], targets
     p.ledger.append(Claim("c_here", "p_low", "p_other", "at", "Hh", 1, "told", 5, "own"))
     assert world_q.whereabouts_named(w, p, ("p_other",)) == ()
+
+
+def test_a_traveller_is_believed_at_his_destination():
+    """B22.07 (14-VM-A Edit 3): after one `move` through the fold, the `travel.moved` Event carries `(mover, "at", dest)` and a witness holds that claim -- the claim `whereabouts_named` reads back.
+    Hand-built world (`observation_deposit_mode: total`, so the bystander who is no actor is deposited to). FALSIFIER: a `travel.moved` Event with no `at` Observation; a mover who is not believed at `dest`;
+   ."""
+    from ..harness.scenarios import step
+    from ..state.carriers import Act
+    from .test_fi03_trail import tiny
+    w = tiny()
+    w.fixtures = w.fixtures.sweep("observation_deposit_mode", "total")
+    d = SeasonDriver(w)
+    mover, dest = "p_high", "Hh"                            # `p_high` stands at `S`; `p_low` stands in `Hh`, where he arrives
+    out = step(w, d, Act(id="mv_at", actor=mover, verb="move", payload={"to": dest}))
+    moved = [e for e in out if e.kind == "travel.moved"]
+    assert len(moved) == 1, [e.kind for e in out]
+    assert [(o.subject, o.predicate, o.value) for o in moved[0].observed if o.predicate == "at"] == [(mover, "at", dest)], moved[0].observed
+    for pid in ("p_low", mover):
+        assert [c.value for c in w.persons[pid].ledger if c.subject == mover and c.predicate == "at"] == [dest], pid
