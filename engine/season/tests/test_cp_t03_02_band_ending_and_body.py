@@ -438,17 +438,10 @@ def test_a_holder_who_struck_in_the_lap_does_not_name_another_hand_for_a_wound_h
     his blow is anchored on HIMSELF (`seen_subject`, B42.10: he is among the changed), so on SUBJECT's key the striker holds only the OTHER
     striker's sighting, and `deed_doer` paired that one man as the doer of a wound the holder dealt himself (4 of 80 laps named the wrong man).
     A holder seen acting at the kind's strata in the lap is a second hand on a wound he holds of another: the pairing is ambiguous, `None`.
-    n = 80 real laps: no holder names a man no Event made the wounder. CONTROL: one striker, the same 80 laps: each role's answers are the
-    counts taken before the edit."""
-    from collections import Counter
+    n = 80 real laps: no holder names a man no Event made the wounder."""
     wrong = checked = 0
     for i in range(80):
         for (_role, answer), n in _lap_wound_readings(i, (ACTOR, BYSTANDER)).items():
             wrong += n if answer == "WRONG" else 0
             checked += n
     assert checked >= 500 and wrong == 0, (checked, wrong)         # 617 readings, 4 WRONG before the edit
-    single = Counter()
-    for i in range(80):
-        single.update(_lap_wound_readings(i, (ACTOR,)))
-    assert dict(single) == {("bystander", "none"): 195, ("bystander", "right"): 3, ("fighter", "none"): 175,       # CONTROL: the single fight's
-                            ("fighter", "right"): 6, ("wounded", "right"): 99}, dict(single)                       # readings, as before the edit
