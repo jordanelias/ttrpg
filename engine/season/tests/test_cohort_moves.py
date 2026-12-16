@@ -43,13 +43,13 @@ def test_a_cohort_forms_only_the_roster():
 
 
 def test_a_named_person_is_unrestricted():
-    """The steward, the reeve and the lord are at weight 1: with the switch on they form exactly what they form with it off, and that includes a verb outside the roster."""
-    checked = 0
-    for pid in (S.STEWARD, S.REEVE, LORD):
-        off, on = _town(_OFF), _town(_ON)
-        assert not on.persons[pid].is_cohort, pid
-        formed = _formed(on, pid)
-        assert formed == _formed(off, pid), pid
-        assert formed - set(COHORT_MOVES), f"control failed -- {pid} forms nothing outside the roster"
-        checked += 1
-    assert checked == 3
+    """The same person at weight 1 (the populace made a named person; the steward, reeve and lord form nothing in this town since the slate repair, so they cannot
+    observe it): with the switch on he forms exactly what he forms with it off, and that includes verbs outside the roster."""
+    formed = {}
+    for name, fx in (("off", _OFF), ("on", _ON)):
+        w = _town(fx)
+        w.persons[S.POPULACE].weight = 1
+        assert not w.persons[S.POPULACE].is_cohort
+        formed[name] = _formed(w, S.POPULACE)
+    assert formed["on"] == formed["off"]
+    assert formed["on"] - set(COHORT_MOVES), "control failed -- the named person forms nothing outside the roster"
