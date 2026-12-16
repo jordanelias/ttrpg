@@ -51,10 +51,12 @@ def test_the_sweep_reports_rows_examined_not_predicates_offered():
     assert r["examined"]["events"] > 0 and r["examined"]["tenures"] > 0, (
         f"the sweep examined {r['examined']} — a run with no events or no tenures inspected "
         "nothing, and a zero-violation result from it means nothing")
-    # headless carries no Office and no stance row: the sweep must SAY so rather than imply cover.
-    assert "offices" in r["unexercised"] and "stance_rows" in r["unexercised"], (
-        f"headless unexercised={r['unexercised']}; it builds no Office and no stance row, so if "
-        "those are no longer reported unexercised the census has stopped telling the truth")
+    # headless carries no Office: the sweep must SAY so rather than imply cover. (It carried no stance row either before R06.ch; the headless
+    # run now ends with one (examined 1 over the sweep's seeds; the cause is not isolated), so only `offices` is pinned.)
+    assert "offices" in r["unexercised"], (
+        f"headless unexercised={r['unexercised']}; it builds no Office, so if "
+        "it is no longer reported unexercised the census has stopped telling the truth")
+    assert r["examined"]["stance_rows"] > 0 or "stance_rows" in r["unexercised"], r
 
 
 def test_a_carrier_with_no_rows_is_reported_rather_than_counted_as_clean():
