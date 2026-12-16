@@ -84,7 +84,7 @@ from .person_q import (
 # to its holder, and which deeds were done TO him, off the same person-side owners `regard` reads.
 from .person_q import attributed_deeds, deed_term, holds_dispute, known_persons, suffered_deeds   # `holds_dispute`: v11 CR-87, the `dispute` stem's one owner
 # v12 B11.08: who holds a seat, and whether it is empty, as the ASKER's own claims say (`08_FI_01`); and the existence reading `questions_for` asks of a person subject.
-from .person_q import held_against, holders_named, vacant_named, addressees_of, content_kind, petition_addressee, recent_claims
+from .person_q import held_against, holders_named, vacant_named, addressees_of, content_kind, petition_addressee, recent_claims, stability   # `stability`: B21s.03, the one reader of unrest
 # v12 B25.05: the petition's matter and delivery (`complaints_held`, `petitions_held`, `petition_ignored_by`) read the asker's own claims through the person-side owners.
 # v11 CR-35 (B21c.02): the seat a docketed election names is its petition's about-key (`petitioned_seat`).
 from .person_q import ABOUT_KEYS
@@ -6538,6 +6538,21 @@ def governors_named(w: World, p: Person) -> tuple:
     return tuple(dict.fromkeys(h for s in reaching for h in holders_named(p.ledger, s) if h in w.persons and h != p.id))
 
 
+def unrest_governors(w: World, p: Person) -> tuple:
+    """THE GOVERNORS OF A TOWN `p` HOLDS A SIGN OF UNREST ABOUT (v14 D-33, B21s.03; c_famine BS-9's first half; ECONOMY-033), as `Person`: where he stands
+    (`person_q.containing_rung_of`) and `person_q.stability` of it over his ledger's window (`Fixtures.estimate_window_seasons`, `complaints_held`'s) reads below 0 -- a
+    shortfall claim about it, or a deed of an `UNREST_KINDS` kind whose subject it is -- the holders his OWN ledger names over it (`governors_named`: `holders_named` through the
+    seats whose purview reaches where he stands, nearest first, less himself), so `stability` is read where a famine reaches the people who live in it. A stamp, no occasion: no
+    `occasion_answers` row names it (what the people make of their governor is regard's, v14 D-8); it only puts him before them as a `Person`, the class the person-forming
+    rows read. A man who holds no sign of unrest about his own town, or whose ledger names no holder, is asked about nobody. Resolver-side and read-only; `stability` stays
+    person-side (AX-2). [ASSUMPTION; medium; Jordan to correct: ON, at below 0 -- one sign is enough, `stability`'s own zero; revert: drop the `unrest` term of `questions_for` and its
+    `OCCASION_TERMS` name.]"""
+    here = containing_rung_of(p)
+    if here is None or stability(p, here, w.fixtures.get("estimate_window_seasons")) >= 0:
+        return ()
+    return governors_named(w, p)
+
+
 def _petition_terms(said) -> Optional[str]:
     """What a petition SAYS it is about (`ABOUT_KEYS['petition']`, its `terms`), `None` for no dict."""
     return said.get(ABOUT_KEYS[PETITION_RECORD_KIND]) if isinstance(said, dict) else None
@@ -6643,7 +6658,7 @@ OCCASION_TERMS = (
     "grievance_creed", "war_field", "claim_creed", "occasion_referent", "declare", "tally", "heir",
     "detainee", "dispute", "accusable", "plot_target", "founder", "enemy",
     "fabric", "resented", "needy", "upkeep", "market", "settlement",
-    "complaint", "governor", "petition_held")      # B12c: the classed terms the material verbs added (each name its producer's noun); B25.05: the petition's matter, its addressees, and a petition held by its addressee
+    "complaint", "governor", "petition_held", "unrest")      # B21s.03: the governors of a town he holds a sign of unrest about; B12c: the classed terms the material verbs added (each name its producer's noun); B25.05: the petition's matter, its addressees, and a petition held by its addressee
 # v14 B48.02: the roster `rosters.yaml: rosters.occasion_answers` names occasions by these terms, so a key that names none is refused at import.
 _OCCASION_TERM_SET = frozenset(OCCASION_TERMS)
 if set(OCCASION_ANSWERS) - _OCCASION_TERM_SET:
@@ -7325,7 +7340,10 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
              # v12 B25.05 (v14 D-21 (d) [ASSUMPTION; medium; Jordan to correct; revert: drop the term and its `occasion_answers` row]), APPENDED LAST: THE PETITIONS
              # ADDRESSED TO HIM THAT HE HOLDS AND HAS NOT ANSWERED (`petitions_held`), each as its terms, as the class `World.class_of` gives it -- the occasion
              # `petition_held`, which `transfer` (on a short rung) and `open_case` (on an accused man) answer. `()` for a man who holds no petition.
-             ("petition_held", petitions_held(w, p)))
+             ("petition_held", petitions_held(w, p)),
+             # v14 B21s.03 (D-33; c_famine BS-9 [ASSUMPTION; medium; Jordan to correct; revert: drop the term and `OCCASION_TERMS`' `unrest`]), APPENDED LAST: THE GOVERNORS OF THE TOWN HE
+             # HOLDS A SIGN OF UNREST ABOUT (`unrest_governors`: `person_q.stability` below 0 -- the one reader of unrest, fed here), as `Person`; no `occasion_answers` row.
+             ("unrest", unrest_governors(w, p)))
     added = tuple(i for _, ids in terms for i in ids)
     # v10 IN-12 step 5 ([ASSUMPTION; medium; Jordan to correct]): AND, LAST, THE PRISONERS HIS SEATS HOLD
     # (`detainees_held`), as `Detainee` -- the restrained-persons class, named here because it is no
