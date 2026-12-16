@@ -1838,7 +1838,7 @@ def resolve(w: Any, claimants: list, causes: list, prize: Any, *, rng: Draw,
             raise InstrumentDefect(f"{__name__}.resolve was handed no `rng` by {caller.f_globals.get('__name__', '?')}.{caller.f_code.co_name}: "
                                    f"a proceeding is drawn on the act's own generator, passed down by parameter (04 §C.12)")
         return _resolve_proceeding(w, claimants, rng, verb=verb, subject=subject, topic=topic, effort=effort, proceeds=proceeds,
-                                   arranger=arranger, rig=rig, host=host, first_heard=first_heard, cited=cited, answered_over=answered_over)
+                                   arranger=arranger, rig=rig, host=host, first_heard=first_heard, cited=cited, answered_over=answered_over, act=act)
     # The room that hears this prize, off its row (`heard_by:`); an inquiry has no prize
     # and so no room. `rung` is the act's place (`loop/sides.py`), which the bench sits over.
     row = _prize_row("contest", prize) if prize is not None else None
@@ -2083,7 +2083,7 @@ def _holds(p: Any, bears: dict) -> tuple:
     return want + held
 
 
-def _items_of(w: Any, p: Any, ctx: _Sitting, side: Optional[str]) -> tuple:
+def _items_of(w: Any, p: Any, ctx: _Sitting, side: Optional[str], act: Any = None) -> tuple:
     """The things he holds of the kinds the rite admits (V2 p2 §G), from his own edges and his own ledger: the `Record`s he holds (a kind a
     `matters` row names by its carrier, else `record`), the seats he holds (`title`), the oaths he swore, the claims he holds on the matter (by
     the kind of proof each is, `person_q.proof_kind`: a cell or a withheld confession is none and is no item), and, for a speaker, his own false word (`false_items`). `debt` (an oath owed to him is on
@@ -2108,8 +2108,17 @@ def _items_of(w: Any, p: Any, ctx: _Sitting, side: Optional[str]) -> tuple:
                             cell=(c.subject, c.predicate, c.value),      # the cell as held, the shape `_exhibits_of` gives a filed claim (B24.21)
                             origin=claim_origin(c.chain, p.id)))     # the root of its chain, else his own (`world_q.filings`' rule): what `impugn` halves by (R2)
         if side is not None:
-            out.extend(false_items(p, ctx.topic, side, ctx.fx, w.tick))
+            out.extend(false_items(p, ctx.topic, side, ctx.fx, w.tick, said=_false_word(w, p, act)))
     return tuple(it for it in out if it.kind in ctx.admits)
+
+
+def _false_word(w: Any, p: Any, act: Any) -> Any:
+    """S-R04.c3.07 (PR #687 SCPC-2): THE FALSE WORD `p` BRINGS TO THE SITTING HIS ACT OPENED -- the `Said` the act carries (`Act.payload["said"]`, fixed at
+    CHOOSE, `loop/witness.py::_told_content`'s read) where `p` is its actor and the entry it proceeds under names item `false` (`world_q.proceeding_row`,
+    the one reader of which entry holds), else `None` (`false_items` then reads his `believes`). Read-only."""
+    if act is None or p.id != act.actor or not isinstance(act.payload, dict) or act.payload.get("said") is None:
+        return None
+    return act.payload["said"] if _world_q.proceeding_row(w, act)[3] == "false" else None
 
 
 def _ballot_start(fx: Any, signed: int, modifier: Optional[str]) -> float:
@@ -2125,7 +2134,7 @@ def _ballot_start(fx: Any, signed: int, modifier: Optional[str]) -> float:
     return ((signed * sigma_level(lean) if signed and lean is not None else 0.0) + (sigma_level(modifier) if modifier else 0.0)) / step
 
 
-def _present(w: Any, p: Any, side: Optional[str], decides: bool, ctx: _Sitting) -> Present:
+def _present(w: Any, p: Any, side: Optional[str], decides: bool, ctx: _Sitting, act: Any = None) -> Present:
     """One person of the room, built from his OWN interior (his attributes, pursuits, convictions, stance, edges and ledger) and the
     operands `ctx` carries: never another person's ledger or true values (F8)."""
     fx, mid = ctx.fx, attribute_midpoint()
@@ -2149,7 +2158,7 @@ def _present(w: Any, p: Any, side: Optional[str], decides: bool, ctx: _Sitting) 
                    care=care, stake=stake, bonds=bonds, start=start, holds=_holds(p, ctx.bears),
                    believes=believes(p, ctx.topic, fx, w.tick) if ctx.topic is not None else 0.0,
                    bias=0.0,                                  # [HOOK: his stable misjudgement has no carrier]
-                   power=power, precedence=precedence, items=_items_of(w, p, ctx, side), backed=_backed(w, p, ctx),
+                   power=power, precedence=precedence, items=_items_of(w, p, ctx, side, act), backed=_backed(w, p, ctx),
                    # what he carries in is the rattles of this season's sittings (`world_q.rattled_since`, B24p.20), his OWN: a person a chooser pictures
                    # (`_Believed`'s shell, an ordinary man) is no world's person and carries none
                    strain=strain_carried(rattled_since(w, p.id) if w.persons.get(p.id) is p else (), fx))
@@ -2193,7 +2202,7 @@ def bench_reading(w: Any, viewer: str, sitting: str, seat: str, sign: int) -> in
 def proceeding_input(w: Any, claimants: list, *, verb: str, subject: Optional[str], topic: Optional[str], effort: int, row: dict,
                      arranger: Optional[str] = None, rig: float = 0.0, form: str = "auto", state: Any = None,
                      seen: Optional[Mapping] = None, first_heard: bool = False, cited: tuple = (), answered_over: Optional[float] = None,
-                     knower: Any = None, exhibits: Optional[tuple] = None) -> tuple:
+                     knower: Any = None, exhibits: Optional[tuple] = None, act: Any = None) -> tuple:
     """`(Input, Card)`: THE HOST BUILDER OF A PROCEEDING (V2 p2 §A, §H, §I; B24p.13). `claimants[0]` is the bearer (`for`); the other party is the
     next claimant, else `subject` where he is a person other than the bearer, else (where the rite gives the other side moves) the most opposed
     man on the floor. `row` is an arrangement row (a seeded one, or `abridged(row)`'s); `form` is `full`, `abridged` or `auto` (abridged where
@@ -2213,6 +2222,8 @@ def proceeding_input(w: Any, claimants: list, *, verb: str, subject: Optional[st
     (`_exhibits_of` of `case_file_for(topic)`, the file as `knower` knows it where a reader's odds are built, `believed_proceeding`) are `Input.exhibits`, on the sitting's
     axis (`_on_axis`), paired with every item in a hand (`_sitting_items`); the module counts them on the close (`proceeding._lever`). Never the board. `exhibits` is that
     file's `_filed_exhibits` where the caller built it already (`believed_proceeding`, which builds two sittings of one file), else read here.
+    `act` (S-R04.c3.07) is the act that opened the sitting, handed to `_items_of` so its actor brings the false word it carries (`_false_word`); `None` for a
+    sitting no act opened (a hand-built room), which brings none.
     """
     fx = w.fixtures
     era, regime, strife = CONTEXT["eras"][ERA], CONTEXT["regimes"][REGIME], CONTEXT["strife"][STRIFE]
@@ -2311,7 +2322,7 @@ def proceeding_input(w: Any, claimants: list, *, verb: str, subject: Optional[st
                    room=tuple(cells), factions=factions, presume=fx.get("presume_step") * tilt * SIDE_SIGN[arr_side] if tilt > 0 else 0.0,
                    rank_key=_rank_key(rite.issues[0] if rite.issues else None),
                    lean=public_lean(w, close, topic, row), cited=tuple(cited), verb=verb)
-    room = tuple(_present(w, (seen or {}).get(x, w.persons[x]), side, decides, ctx) for x, (side, decides) in cells.items())
+    room = tuple(_present(w, (seen or {}).get(x, w.persons[x]), side, decides, ctx, act) for x, (side, decides) in cells.items())
     filed = _filed_exhibits(w, verb, topic, knower) if exhibits is None else exhibits
     room, exhibits = _sitting_items(w, room, _on_axis(filed, _side_of(fid, subject)))
     dials = dict(proceeding_dials(fx))
@@ -2507,7 +2518,7 @@ def _played_by(w: Any, host: Any, inp: Input) -> dict:
 
 def _resolve_proceeding(w: Any, claimants: list, rng: Draw, *, verb: str, subject: Optional[str], effort: int, proceeds: tuple,
                         topic: Optional[str] = None, arranger: Optional[str] = None, rig: float = 0.0, host: Any = None, first_heard: bool = False,
-                        cited: tuple = (), answered_over: Optional[float] = None) -> dict:
+                        cited: tuple = (), answered_over: Optional[float] = None, act: Any = None) -> dict:
     """`resolve`'s path for an act that proceeds: build the room, call the entry the composition row names (the persons a `host` plays are handed their
     decider, B24.10 `_played_by`; every other speaker takes `_npc_decider` where `Fixtures npc_decider_roles` names the role, B24.13, else the automatic policy), hold the return to an `Outcome` of `Margin` verdicts (a winner, a band or a side cannot cross
     the module boundary), read the act's record (`act_band`) and refuse S27.4 on an `exchange` close's pair only (a close is an adjudicator's
@@ -2521,7 +2532,7 @@ def _resolve_proceeding(w: Any, claimants: list, rng: Draw, *, verb: str, subjec
     try:
         inp, card_ = proceeding_input(w, [c for c in claimants if c in w.persons], verb=verb, subject=subject,
                                       topic=subject if topic is None else topic, effort=effort, row=row, form=form,
-                                      arranger=arranger, rig=rig, first_heard=first_heard, cited=cited, answered_over=answered_over)
+                                      arranger=arranger, rig=rig, first_heard=first_heard, cited=cited, answered_over=answered_over, act=act)
     except ValueError as refused:
         if not str(refused).startswith("refused[") or str(refused).startswith(_DATA_DEFECTS):
             raise                                # a weight that is no whole head count is a data defect, not a room the game refuses
@@ -2605,7 +2616,7 @@ def topic_of(act: Any, subject: Optional[str]) -> Optional[str]:
 
 def believed_proceeding_odds(w: Any, believer: Any, claimants: list, *, verb: str, subject: Optional[str], effort: int,
                              proceeds: tuple, topic: Optional[str] = None, arranger: Optional[str] = None, rig: float = 0.0,
-                             first_heard: bool = False, cited: tuple = (), answered_over: Optional[float] = None) -> Optional[float]:
+                             first_heard: bool = False, cited: tuple = (), answered_over: Optional[float] = None, act: Any = None) -> Optional[float]:
     """THE CHOOSER'S OWN ODDS that the proceeding `proceeds` names carries (V2 p2 §E; B05.62): `view_odds` on an `Input` built from what
     he holds, read as his own view reads it, without luck. Himself at his true values, every other person an ordinary man (`_Believed`),
     so the odds are the close before an unmoved ordinary bench at the starts he believes `[ASSUMPTION: the chooser prices a full
@@ -2614,13 +2625,13 @@ def believed_proceeding_odds(w: Any, believer: Any, claimants: list, *, verb: st
     `None` where nothing is drawn (`consent`) or the proceeding is refused him (`refused[...]`); read-only, no draw. `arranger` and `rig`
     are the arrangement the sitting is held under (B24p.24), as `proceeding_input` reads them."""
     read = believed_proceeding(w, believer, claimants, verb=verb, subject=subject, effort=effort, proceeds=proceeds, topic=topic,
-                               arranger=arranger, rig=rig, first_heard=first_heard, cited=cited, answered_over=answered_over)
+                               arranger=arranger, rig=rig, first_heard=first_heard, cited=cited, answered_over=answered_over, act=act)
     return None if read is None else read[0]
 
 
 def believed_proceeding(w: Any, believer: Any, claimants: list, *, verb: str, subject: Optional[str], effort: int, proceeds: tuple,
                         topic: Optional[str] = None, arranger: Optional[str] = None, rig: float = 0.0, first_heard: bool = False,
-                        cited: tuple = (), answered_over: Optional[float] = None) -> Optional[tuple]:
+                        cited: tuple = (), answered_over: Optional[float] = None, act: Any = None) -> Optional[tuple]:
     """`(odds, tilt)` as `believed_proceeding_odds` reads the odds, with the tilt the same build gave the forum (B24p.24: the chooser prices a
     rig on the odds it buys and the tilt it costs, from one room). `None` where `believed_proceeding_odds` is."""
     row, form, _move, _item = proceeds
@@ -2631,7 +2642,7 @@ def believed_proceeding(w: Any, believer: Any, claimants: list, *, verb: str, su
     def read(acc: float) -> tuple:
         inp, card_ = proceeding_input(w, [c for c in claimants if c in w.persons], verb=verb, subject=subject, topic=topic,
                                       effort=effort, row=row, form=form, arranger=arranger, rig=rig, seen=_Believed(w, believer, acc), first_heard=first_heard,
-                                      cited=cited, answered_over=answered_over, knower=believer, exhibits=filed)
+                                      cited=cited, answered_over=answered_over, knower=believer, exhibits=filed, act=act)
         return inp, card_, mod.view(inp, mod.start(inp), mod.who(inp, believer.id), _NoNoise())
     try:
         inp, _, first = read(1.0)
@@ -2719,7 +2730,7 @@ def _believed_proceeding_chance(w: Any, believer: Any, act: Any, bands: Any) -> 
     arranger, rig = arranged_by(w, act, topic)
     first_heard, cited, over = _world_q.hearing_terms(w, act)
     p = believed_proceeding_odds(w, believer, called[0], verb=act.verb, subject=called[1], effort=effort_of(act), proceeds=row, topic=topic,
-                                 arranger=arranger, rig=rig, first_heard=first_heard, cited=cited, answered_over=over)
+                                 arranger=arranger, rig=rig, first_heard=first_heard, cited=cited, answered_over=over, act=act)
     carried = {DEGREE_LABEL[d] for d, n in DEGREE_ORDINAL.items() if n >= mod.CARRIED}
     held = set(bands)
     return None if p is None else p if held == carried else 1.0 - p if held == set(DEGREE_LABEL.values()) - carried else None

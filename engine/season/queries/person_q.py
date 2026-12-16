@@ -3615,11 +3615,22 @@ def believes(p, matter: str, fx, tick: int) -> float:
     return sure if said.value else -sure
 
 
-def false_items(p, matter: str, side: str, fx, tick: int) -> tuple:
-    """Where a false item comes from (V2 p2 §G; p4 §F 37, §K B2, D6): only HIS OWN FALSE WORD. Where `believes` runs against the `side` he
-    speaks for and `lie_said_of` has a false value to say of what he holds, he can offer his own assertion of the contrary as one
-    `testimony` he knows false (`sincere: False`), weighing as much as he is sure of what it contradicts; else `()`. Both read his claims at
-    `tick`. A forged `Record` is `[HOOK]`: no act writes one."""
+def false_items(p, matter: str, side: str, fx, tick: int, *, said=None) -> tuple:
+    """Where a false item comes from (V2 p2 §G; p4 §F 37, §K B2, D6): only HIS OWN FALSE WORD, one `testimony` he knows false
+    (`sincere: False`), weighing as much as he is sure of what it contradicts; else `()`. Two routes to it, both reading his claims at `tick`:
+      * `said` -- the false word his act carries (`Act.payload["said"]`, fixed at CHOOSE from `lie_said_of`) where the act's verb row
+        proceeds with item `false` (S-R04.c3.07, PR #687 SCPC-2): it is his item where it is one of the false values `lie_said_of` gives
+        against what he still holds, weighing his sureness of the held cell (`believes`' ratio). A spoken lie is mostly a CELL (an amount),
+        which `believes` never reads, so without this route a lie brought no false item to its sitting;
+      * otherwise, where `believes` runs against the `side` he speaks for and `lie_said_of` has a false value to say of what he holds, his
+        own assertion of the contrary, weighing `|believes|`.
+    A forged `Record` is `[HOOK]`: no act writes one."""
+    if said is not None:
+        hit = next((s for s in lie_said_of(p.ledger, matter, fx, p, tick=tick) if (s.subject, s.predicate, s.value) == (said.subject, said.predicate, said.value)), None)
+        if hit is None:
+            return ()
+        return (Item(f"word:{p.id}:{matter}", "testimony", _clip(hit.confidence / fx.get("confidence_default"), 0.0, 1.0),
+                     source=p.id, about=matter, sincere=False),)
     b = believes(p, matter, fx, tick)
     if SIDE_SIGN[side] * b >= 0 or lie_said_of(p.ledger, matter, fx, p, tick=tick) is None:
         return ()
