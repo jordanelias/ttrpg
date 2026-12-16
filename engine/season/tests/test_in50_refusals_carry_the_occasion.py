@@ -229,7 +229,9 @@ def test_in50_real_run_refusals_cite_another_persons_act_and_r3_holds():
     # and no act remains for a refusal to cite (0 such refusals, R3 False); NPC-087 ends with three.
     # RE-PICKED at B06.99 (the stream changed): NPC-087 -> NPC-088. NPC-087 now ends with 0 such refusals (R3 True); every one of the
     # 143 corpus cases was played and NPC-088, the first NPC case in the lane's order, ends with 3 (R3 True). ARC-23 ends with 12.
-    wanted = {"ARC-23", "NPC-088"}
+    # RE-PICKED at S-R03.01 (a precondition refusal closes its opportunity until news arrives, so fewer retries cite another's act): ARC-23 -> ARC-02,
+    # the first ARC case in the lane's order with refusals citing another person's act (11) and R3 True; NPC-088 is unchanged.
+    wanted = {"ARC-02", "NPC-088"}
     cases = [c for lane in ("ARC", "NPC") for c in R.load_cases(lane) if c["id"] in wanted]
     assert {c["id"] for c in cases} == wanted, "a named corpus case is gone; re-pick the cases"
     total = 0

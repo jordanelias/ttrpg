@@ -16,7 +16,7 @@ from typing import Any, Optional
 
 from ..data import load_all
 from ..data.matrix import WriteClass
-from ..data.verbs import VERB_TABLE, opportunity_key
+from ..data.verbs import VERB_TABLE, counterparty_of, opportunity_key
 from ..gaps import Forbidden, Unspecified
 from ..state.carriers import Act, Event, subject_of
 from ..state.gate import Token
@@ -250,7 +250,7 @@ class SeasonDriver:
         # may be retried are different sets; only the second is kept.
         self._realised: dict = {}
         # S-R03.01: a PRECONDITION refusal (a refusal kind outside the row's `draw_kinds`) closes its opportunity to the same actor through the same
-        # seat until news of its subject reaches his ledger, within the season: `{actor: {(opportunity key, via): (subject, tick, lap)}}`.
+        # seat until news of its subject or its counterparty reaches his ledger, within the season: `{actor: {(opportunity key, via): (subject, counterparty, tick, lap, the row's refusal kinds)}}`.
         # `loop/deliberate.py::_closed_by_refusal` reads it; a lost DRAW closes nothing (R-09 wants a draw that can be lost and retried).
         self._refused: dict = {}
 
@@ -398,7 +398,7 @@ class SeasonDriver:
                 if a.id in _barred_acts:
                     _key = opportunity_key(a.verb, subject_of(a), a.payload)
                     if _key is not None:
-                        self._refused.setdefault(a.actor, {})[(_key, a.via)] = (subject_of(a), w.tick, r)
+                        self._refused.setdefault(a.actor, {})[(_key, a.via)] = (subject_of(a), counterparty_of(a.verb, a.payload), w.tick, r, tuple(VERB_TABLE[a.verb].emits_on_refusal or ()))
             for e in events:
                 w.log.append(e)              # S19.5 -- ONE LOG, NOT TWO
                 TRACE.event(e.id, e.kind, e.causes)

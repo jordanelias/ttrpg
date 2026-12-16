@@ -1196,11 +1196,13 @@ def refusal_memory_claim(p: Person, kinds: tuple, subject: str, tick: int = 0, d
     return newest
 
 
-def news_since(p: Person, subject: str, when: int, lap: int) -> bool:
+def news_since(p: Person, subject: str, when: int, lap: int, *, at_or_after: bool = False, ignore: tuple = ()) -> bool:
     """WHETHER `p`'S LEDGER HOLDS A CLAIM ABOUT `subject` NEWER THAN `(when, lap)`. THE ONE OWNER of "news of the subject": it supersedes a refusal memory
-    (`refusal_memory_claim`, the ranking factor) and lifts a refusal's bar on a retry (`loop/deliberate.py::_closed_by_refusal`). A claim AT `(when, lap)`
-    is not newer: a refusal's own deposits share its `(when, lap)`."""
-    return any(c.subject == subject and (c.when, c.lap) > (when, lap) for c in p.ledger)
+    (`refusal_memory_claim`, the ranking factor: strictly newer, a refusal's own deposits share its `(when, lap)`) and lifts a refusal's bar on a retry
+    (`loop/deliberate.py::_closed_by_refusal`: `at_or_after`, with the refusal's own kinds in `ignore`, because a refusal can TEACH its actor about an
+    operand in the lap it is made, and that is what makes a retry worth trying)."""
+    return any(c.subject == subject and ((c.when, c.lap) >= (when, lap) if at_or_after else (c.when, c.lap) > (when, lap))
+               and c.predicate not in ignore for c in p.ledger)
 
 
 def conviction_stand(p: Person, affiliation: str) -> float:

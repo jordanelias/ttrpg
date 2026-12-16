@@ -277,9 +277,10 @@ def deliberate(self, choose: Callable[..., list[Act]], question: Any,
 def _closed_by_refusal(p: Person, refused: Optional[dict]) -> set:
     """S-R03.01 (H-952's ruling): THE `(opportunity key, seat)` PAIRS `p` WAS REFUSED THIS SEASON ON A PRECONDITION AND HAS HEARD NOTHING NEW ABOUT SINCE.
     A refusal is a DELAY while the world can change and a DENIAL while it cannot: the opportunity stays closed to the same person through the same seat
-    until a claim about its subject newer than the refusal lands in his ledger (`person_q.news_since`, the test the ranking factor already applies,
+    until a claim about its subject newer than the refusal, or about its counterparty made at or after it (not the refusal's own claim: a refusal can TEACH its actor who the counterparty is, and that is what makes a retry worth trying), lands in his ledger (`person_q.news_since`, the test the ranking factor already applies,
     H-456), and the filter then lets the attempt through again. A lost DRAW is never recorded (the driver's `_refused` holds precondition kinds only)."""
-    return {k for k, (subject, tick, lap) in (refused or {}).items() if not news_since(p, subject, tick, lap)}
+    return {k for k, (subject, other, tick, lap, kinds) in (refused or {}).items()
+            if not (news_since(p, subject, tick, lap) or (other and news_since(p, other, tick, lap, at_or_after=True, ignore=kinds)))}
 
 
 def _drop_what_was_already_done(scenes: list, taken: set, closed: frozenset = frozenset()) -> list:
