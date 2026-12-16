@@ -373,6 +373,14 @@ ci_checks:
     ci_job: ""
     notes: "WIRED locally (valoria_local.py --staged, blocking) and by tests/valoria/test_export_season_registries.py in the suite; the CI workflow line is Jordan's file (.github/CODEOWNERS owns /.github/workflows/): add `v python3 tools/export_season_registries.py --check` beside export_composition there. A batch that edits a registry this artifact copies re-runs --build in the same commit."
 
+  - path: tools/export_oracle_pins.py
+    level: 5
+    subject: game
+    posture: harden
+    role: "Oracle pins: the values a port's parity reader compares against. engine/engine_params/oracle_pins.json holds the oracle commit, the digests of the module and season registries, the `primitives` block (H, the 128-bit content digest, GO-07 encoder vectors, the settlement yield's float expression, the integer contract, the keyed draw's and fmath's vectors), and per seed 0 to 2 slice 1 (the build, two seasons with no act, the trace, the executed-function list) and slice 2 (two seasons played by the shipped chooser, per lap) (--check mode re-derives and compares; the cheap half first). engine/season/harness/port_oracle.py prints one line per pin."
+    ci_job: ""
+    notes: "WIRED locally (valoria_local.py --staged, report-only: the seeded half is about a minute) and by tests/valoria/test_oracle_pins.py. The CI workflow line is Jordan's file (.github/CODEOWNERS owns /.github/workflows/): add `v python3 tools/export_oracle_pins.py --check` to job `validators` after `export_names.py --check` (valoria-ci.yml, the `v python3 tools/export_names.py --check` line), with a comment naming GO-08; held for the PR body. The validators job installs pyyaml only, which this tool needs no more than. A mover of a pinned value re-runs --build in its own commit."
+
   - path: tools/export_names.py
     level: 5
     subject: compliance
