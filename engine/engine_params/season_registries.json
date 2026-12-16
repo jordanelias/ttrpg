@@ -1711,6 +1711,113 @@
               }
             }
           ]
+        },
+        {
+          "id": "stages_restoration_evade_capture",
+          "for": [
+            "goal_restoration_evade_capture"
+          ],
+          "opens": "mandatory",
+          "stages": [
+            {
+              "id": "know_the_hunter",
+              "term": "short",
+              "predicate": {
+                "form": "existence",
+                "of": "subject",
+                "kind": "Person"
+              },
+              "pursuits": {
+                "liberty": 0.7,
+                "individuality": 0.3
+              }
+            },
+            {
+              "id": "stay_free",
+              "term": "medium",
+              "predicate": {
+                "form": "relation",
+                "of": "subject",
+                "relation": "held_by"
+              },
+              "pursuits": {
+                "liberty": 0.8,
+                "individuality": 0.2
+              }
+            }
+          ]
+        },
+        {
+          "id": "stages_church_suppress_restoration",
+          "for": [
+            "goal_church_suppress_restoration"
+          ],
+          "opens": "mandatory",
+          "stages": [
+            {
+              "id": "know_the_heresiarch",
+              "term": "short",
+              "predicate": {
+                "form": "existence",
+                "of": "subject",
+                "kind": "Person"
+              },
+              "pursuits": {
+                "doctrine": 0.6,
+                "stability": 0.4
+              }
+            },
+            {
+              "id": "bring_him_down",
+              "term": "medium",
+              "predicate": {
+                "form": "relation",
+                "of": "subject",
+                "relation": "held_by"
+              },
+              "pursuits": {
+                "doctrine": 0.7,
+                "stability": 0.3
+              }
+            }
+          ]
+        },
+        {
+          "id": "stages_hafenmark_church_influence_suppressed",
+          "for": [
+            "goal_hafenmark_church_influence_suppressed"
+          ],
+          "opens": "mandatory",
+          "stages": [
+            {
+              "id": "know_the_confessor",
+              "term": "short",
+              "predicate": {
+                "form": "existence",
+                "of": "subject",
+                "kind": "Person"
+              },
+              "pursuits": {
+                "liberty": 0.4,
+                "justice": 0.3,
+                "stewardship": 0.3
+              }
+            },
+            {
+              "id": "curb_the_confessor",
+              "term": "medium",
+              "predicate": {
+                "form": "relation",
+                "of": "subject",
+                "relation": "held_by"
+              },
+              "pursuits": {
+                "justice": 0.5,
+                "liberty": 0.3,
+                "stewardship": 0.2
+              }
+            }
+          ]
         }
       ]
     },
@@ -6853,7 +6960,12 @@
               "surveil": null
             },
             "solmund_orthodoxy": {
-              "thread_read": -1
+              "thread_read": -1,
+              "conspire": -1,
+              "lie": -1
+            },
+            "altonian_civics": {
+              "conspire": -1
             },
             "inner_tradition": {
               "thread_read": 1
@@ -7729,12 +7841,12 @@
               "deed:commitment.ended": 0.8,
               "seize": null,
               "seize_place": null,
-              "forge": 0.8,
-              "lie": 0.5,
+              "forge": 0.4,
+              "lie": 0.25,
               "commit": -0.8,
               "utter": -0.7,
-              "evade / defy": 0.7,
-              "construe": 0.7,
+              "evade / defy": 0.35,
+              "construe": 0.35,
               "exchange": 0.6,
               "transfer": 0.6,
               "comply": 0.5,

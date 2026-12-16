@@ -8786,6 +8786,45 @@ rows:
     cite:      "MEASURED 2026-12-16 on a scratch worktree of main (a296f60ab) with the confliction fixture line at 0.2, `PYTHONHASHSEED=0`, seed 0, one season: `SC.run('field', 0, 1, pick=None)` and `SC.run` with `take_ranked` both 831edd02; `field_scene.main(--policy auto)` 9d120e8d; `play_surface.main(--scenario field)` 831edd02, and 9d120e8d inside `FS._both_postures()`."
     source:    "v16 R02.ch follow-up (coordinator's ruling for B98.08's confliction_weight)"
 
+  - id:        H-1686
+    tier:      1
+    hole:      "PROVISIONAL-CONTENT: THREE PER-CREED CELLS SO A HELD CREED CAN BE WOUNDED BY WHAT IS DONE IN FRONT OF ITS HOLDER (H-1421's repair, content half). `affiliation_engagement` gains `solmund_orthodoxy: {conspire: -1, lie: -1}` and a new `altonian_civics: {conspire: -1}` column: a plot against a seated holder breaks the orthodox order of accommodation and the Altonian civic order; a spoken falsehood is the false-witness shape the shared column condemns in `forge`. Each is a drafted value, shipped on, not a ruled one."
+    kind:      "CONTENT"
+    owner:     "`engine/season/rosters.yaml` (`tables.affiliation_engagement.cells`)"
+    grade:     "assumption"
+    default:   "the three cells"
+    site:      "rosters.yaml affiliation_engagement"
+    sweep:     []
+    unblocks:  "Jordan's correction of any cell; R-06's `conviction.moved` realm line once B98.12 flips `crisis_arm` (R06.ch's row, not this one's)"
+    cite:      "[ASSUMPTION; medium; Jordan to correct; revert: delete the two `solmund_orthodoxy` lines and the `altonian_civics` column]. Basis: canon/03_canonical_timeline.md:68 (the Church's game-start strategy of accommodation), references/descriptor_registry.yaml `affiliation_roster` (altonian_civics, ED-IN-0293), the shared column's `forge` reason (rosters.yaml). READ (session probe, not kept; `crisis_arm=drawn`, `crisis_obstacle=demanding`, four seasons, PYTHONHASHSEED=0): affiliation scar counts summed over persons, seed 0: 8 (max 1 per person and creed) before -> 15 on the final tree (H-1686, H-1687, H-1688), two persons reaching 3; `conviction.moved` 0 -> 6 Events, persons whose conviction moved 0 -> 2 (at `crisis_arm=rule`, the shipped arm, 0 -> 5 persons moved, silently). Seeds 1 and 2 on the final tree: 0 persons reach 3, so R-06's line (`conviction.moved` above 0 in 2 of 3 at four seasons) reads 1 of 3 (8 and 12 single counts, each on a different observer). WHY SEEDS 1, 2 STAY AT 0 (a finding, not more content): a crisis needs ONE observer to see a violating act in THREE DIFFERENT seasons, because `Fixtures.scar_season_cap` ships `element` (one count per person per creed per season, `loop/resolve.py` `_scar_witnesses`, the `cap` block) and `SCAR_CRISIS_AT` is 3 (`queries/person_q.py:1669`); so no crisis can fire inside two seasons at any content, and at four the conspiracies seeds 1, 2 draw are witnessed by different persons each season."
+    source:    "L4 provisional content (Jordan: provisional content for every area missing it, to be ratified or corrected)"
+
+  - id:        H-1687
+    tier:      1
+    hole:      "PROVISIONAL-CONTENT: THE FOUR REFUSABLE CELLS ON `deontological_instrumental` ARE HALVED SO A SCRUPLE TELLS PERSONS APART (H-1422's repair). `tables.alignment.deontological_instrumental`: `forge` 0.8 -> 0.4, `construe` 0.7 -> 0.35, `evade / defy` 0.7 -> 0.35, `lie` 0.5 -> 0.25 (order kept). At the old values every cell lay past every cast member's share (-0.56 to +0.69), so 46 of 46 refused; now 41 of 46 refuse at least one verb (forge 41, construe 40, evade / defy 40, lie 37) at each of seeds 0, 1, 2, and five strongly instrumental persons refuse none. The same cells are `choose`'s score term, so the change also softens how strongly an instrumental person is drawn to these four verbs and a deontological one repelled (the hash moves)."
+    kind:      "CONTENT"
+    owner:     "`engine/season/rosters.yaml` (`tables.alignment.deontological_instrumental`)"
+    grade:     "assumption"
+    default:   "forge 0.4, construe 0.35, evade / defy 0.35, lie 0.25"
+    site:      "rosters.yaml alignment"
+    sweep:     ["0.8 / 0.7 / 0.7 / 0.5 (the values before; 46 of 46 refuse)", "halved (SHIPPED; 41 of 46)"]
+    unblocks:  "B98.88's flip of `refusal_axis` (R06.ch's row, not this one's); Jordan's choice of which verbs a cast member refuses"
+    cite:      "[ASSUMPTION; medium; Jordan to correct; revert: forge 0.8, lie 0.5, evade / defy 0.7, construe 0.7]. Basis: ED-IN-0261 (the weighting is a threshold for certain actions); precedent B45.01's cells on this axis (0.3 to 0.6). READ: `decision/options.py::refusal_tolerance` and `refuses` over the 46 cast with a conviction, `build_realm(seed)`, seeds 0, 1, 2 (session probe, not kept). H-1422 marks this needs_jordan (two defensible games); this row drafts one of them so the flip can be read."
+    source:    "L4 provisional content (Jordan: provisional content for every area missing it, to be ratified or corrected)"
+
+  - id:        H-1688
+    tier:      1
+    hole:      "PROVISIONAL-CONTENT: THE REALM'S THREE STANDING ENMITIES ARE MANDATORY GOAL STAGES. `goal_stages` gains `stages_restoration_evade_capture`, `stages_church_suppress_restoration` and `stages_hafenmark_church_influence_suppressed`, each the Loewenritter row's shape (`opens: mandatory`; first stage passed when the member's ledger holds the named seat-holder EXISTS, `exists:Person`; last stage over `held_by`, which no claim about a person deposits, so the duty is never believed met). A member who has come to know his faction's named rival answers that goal before the season's news. Each row is a drafted value, shipped on, not a ruled one."
+    kind:      "CONTENT"
+    owner:     "`engine/season/goals.yaml` (`goal_stages`)"
+    grade:     "assumption"
+    default:   "the three rows"
+    site:      "goals.yaml goal_stages"
+    sweep:     []
+    unblocks:  "R-06's goal-driven deliberation; Jordan's correction of which enmities press and what passes the first stage"
+    cite:      "[ASSUMPTION; medium; Jordan to correct; revert: delete the three rows at the end of goals.yaml]. Basis: canon/03_canonical_timeline.md (the Church against the Einhir revival is the realm's founding conflict); precedent `stages_lowenritter_throne_security`. READ, `aperture 2 --seeds 0`, PYTHONHASHSEED=0, before -> after (with H-1686, H-1687): deliberations by source claim_landed 565 -> 480, need org goal 14 -> 107, own want 15 -> 18, creed 10 -> 4, other need 87 -> 86 (692 -> 696); scenes about a goal Proposition 7 -> 52 of 457 -> 449. At build no member stands on the last stage (no boot claim names the rivals as existing); the duty presses once play deposits the claim. CONFLICT IT CREATES: NPC-088 is a Restoration member whose ambition is this row's `goal_restoration_evade_capture`, the stance term H-1202 names as what outranks her copying."
+    source:    "L4 provisional content (Jordan: provisional content for every area missing it, to be ratified or corrected)"
+
 discharges:
   D1:   "row:H-01"
   D2:   "row:H-04"
