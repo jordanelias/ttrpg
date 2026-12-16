@@ -53,3 +53,25 @@ def test_the_mend_is_news_a_witnessed_claim_of_the_wound_is_superseded():
     wrote = [e for e in evs if e.kind == "body.changed" and any(c.subject == pid for c in e.changes)]
     assert wrote and any((o.subject, o.predicate, o.value) == (pid, "body", 500) for e in wrote for o in e.observed), \
         "the rising write carries no (pid, 'body', v) Observation"
+
+
+def test_a_witnessed_mend_at_matter_clears_a_believed_wound():
+    """The tender believes a man fifty short of whole (a (B, "body", 950) claim); MATTER's mend takes him to 1000, WITNESS deposits the write's Observation, and the tender no
+    longer believes him wounded. Control: with `body_mend` off the belief stands."""
+    from ..data.matrix import Step, WriteClass
+    from ..loop.driver import mint_token
+    from ..queries import world_q
+    from .test_cp_t03_08_tend_on_the_wounded import A, B, _believe
+    from .test_in12_step9 import _world
+    for mend, believes in ((True, False), (False, True)):
+        w, d = _world()
+        w.fixtures = w.fixtures.sweep("illness_rate", 0.0).sweep("age_step", 0.0).sweep("body_mend", mend)
+        scale = w.fixtures.get("condition_scale")
+        w.persons[B].body = scale - 50
+        _believe(w, A, B, scale - 50)
+        assert B in world_q.wounded_with(w, w.persons[A]), "setup: the tender believes him wounded"
+        w.step = Step.MATTER
+        out = d.matter(mint_token(w, WriteClass.MATTER), [])
+        w.step = Step.WITNESS
+        d.witness(mint_token(w, WriteClass.INTERIOR), out)
+        assert (B in world_q.wounded_with(w, w.persons[A])) is believes, (mend, w.persons[B].body)
