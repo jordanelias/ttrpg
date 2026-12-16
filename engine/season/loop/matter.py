@@ -32,7 +32,7 @@ from ..queries import world_q
 from ..queries.person_q import LedgerReader
 from ..seam.wrappers.pool import faculty
 from ..state.carriers import Event, is_clock_stage
-from ..state.gate import PERSON_DIED, Change, Token, death_subjects
+from ..state.gate import PERSON_DIED, TENURE_CLOSED, Change, Token, death_subjects
 from ..state.ids import H, ROOT, draw_factory
 from ..trace_log import TRACE
 
@@ -43,6 +43,8 @@ from ..trace_log import TRACE
 #: here that `MODULE_ENTRIES` does not hold, or holds under another kind: the refusal a deleted or
 #: stripped `step_call` row no role roster names would otherwise never meet in a fresh process.
 #: v9 IN-07 E3 adds the yield and credit, `settlements.produce`, called after `SUBSIST` (#353 §25).
+#: S-R01.motion.04: the kind MATTER's close of a matured term emits on an edge that is no seat (declared in `write_matrix.yaml`, (Tenure, until)).
+TERM_LAPSED = "duty.lapsed"
 SUBSIST = "settlements.subsist"
 PRODUCE = "settlements.produce"
 #: v12 B12b.08 (`16_PESSIMIST_WR_A` edit 3): the road's draw, `settlements.exposure`, a `step_call` MATTER's travel pass calls from B12b.11 (behind `road_hazard`).
@@ -572,13 +574,21 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
     # term `w.tick + oblige_term` (`17a`), so this branch moves a realm run once such a term
     # matures; a `confer`'s seat-hold carries a term only when the act declares one
     # (`effects_governance._declared_term`, IN-10 (b)), which no computed act does.
+    # S-R01.motion.04: A MATURED DUTY CLOSES AS `duty.lapsed`, NOT `tenure.closed`. A term of service running out is no
+    # seat lost, and the strife flow read the one kind (`rosters.yaml: strife_kinds`, `joins`) as a seat taken from its
+    # holder; `duty.lapsed` sits in `never`, beside `duty.taken` and `duty.probation`, the oath's other kinds. ⚠ A SEAT
+    # IS THE EXCEPTION AND KEEPS `tenure.closed`: a provisional `hold` that matures IS a seat lost, and the vacancy
+    # readers (`person_q`, `world_q.vacancies`) read it as the claim `(seat, tenure.closed, True)` -- the kind the edge's
+    # own kind chooses (`hold` or not), no entity named. Every other closer (a death, `release`, `revoke`) keeps
+    # `tenure.closed`. [ASSUMPTION; medium; Jordan to correct; revert: `emits="tenure.closed"` for every edge here,
+    # `duty.lapsed` struck from `write_matrix.yaml`'s (Tenure, until) `emits:` and from `strife_kinds.lists.never`.]
     for t in sorted((t for t in w.tenures if t.live and t.term is not None
                      and t.term.matures_at <= w.tick),
                     key=lambda t: (t.id, t.subject, t.object)):
         w.write("until", token,
                 lambda t=t: setattr(t, "until", w.tick),
                 record_kind="Tenure", fieldname="until", driver="Event",
-                emits="tenure.closed", subject=t.id, causes=[t.term.declared_by],
+                emits=TENURE_CLOSED if t.kind == "hold" else TERM_LAPSED, subject=t.id, causes=[t.term.declared_by],
                 matured_term=t.id)
 
     # -- A DOCKET ITEM HELD TOO LONG LAPSES (v11 CR-55; `H-356`) ------------------------------------

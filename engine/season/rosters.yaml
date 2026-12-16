@@ -433,6 +433,7 @@ rosters:
       from_stratum: {binding_decision: realm}
       from_unrest: settlement
       duel.yielded: settlement
+      duty.lapsed: realm    # S-R01.motion.04: the matured oblige term's close carried `tenure.closed`'s reach (realm, by `from_stratum`) before it changed kind; unchanged
 
   seat_news_kinds:
     source: "v11 CR-29, A-32 (one reach row for seat changes)"
@@ -444,7 +445,7 @@ rosters:
       `tenure.closed` is emitted by `release` over six tenure kinds (`hold`, `commit`, `oblige`, `succeed`, `tie`,
       `knot`), so `local` lifts ALL tenure-kind news, not only seats'. Every member must be an Event kind with a reach in
       `event_reach` (`epistemic.py` refuses at import).
-    values: [tenure.opened, tenure.closed, succession.claimed]
+    values: [tenure.opened, tenure.closed, duty.lapsed, succession.claimed]   # `duty.lapsed` (S-R01.motion.04): a matured term's close, which was `tenure.closed`
 
   seat_founding_kinds:
     source: "v12 B11 close, the merge with B21 (A-32's `vacant_named` against `establish`: a founded seat is empty from the moment it exists)"
@@ -4964,7 +4965,7 @@ rosters:
               detention.ended, ban.ended, record.given, transfer.made, record.destroyed, tenure.closed,
               tenure.opened, office.established, rung.founded, army.recruited, army.formed, army.assigned]
       never: [argument.lost, argument.won, commitment.ended, commitment.made, date.scheduled, duty.probation, duty.refused,
-              duty.taken, news.told, order.given, residence.changed, stance.moved, travel.moved, travel.ordered]
+              duty.taken, duty.lapsed, news.told, order.given, residence.changed, stance.moved, travel.moved, travel.ordered]
       concludes: [army.arrived, petition.carried, covenant.offered, matter.determined, dispensation.issued,
                   rung.ceded, record.given, transfer.made, record.destroyed, tenure.opened]
 
