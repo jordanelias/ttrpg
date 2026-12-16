@@ -1,5 +1,5 @@
 """B10.07 -- a scar is a wound: who can be scarred (`scar_hold`, `scar_primary_mass`, `scar_lean_floor`) and what takes a count
-away (`scar_vindication`), on `loop/resolve.py::_scar_witnesses` and `queries/person_q.py`. Every arm ships at its control; these
+away (`scar_vindication`), on `loop/resolve.py::_scar_witnesses` and `queries/person_q.py`. The scar arms ship on (R02.ch); these
 tests plant a world and read the counts the real driver's fold writes at the swept arms.
 
 FALSIFIER: a non-primary or mild violation is still counted at the live arms, or a witnessed honouring takes no count away.
@@ -9,6 +9,7 @@ from __future__ import annotations
 import pytest
 
 from ..data import affiliations as A
+from ..data.fixtures import DEFAULT_FIXTURES
 from ..data.pursuits import pursuit, to_axes
 from ..decision.choose import _AXIS_W, deliberation_memo
 from ..data.matrix import Step, WriteClass
@@ -16,7 +17,7 @@ from ..harness import probes as P
 from ..loop.driver import SeasonDriver, mint_token
 from ..queries import person_q as PQ
 from ..state.carriers import Act
-from ._scar_helpers import rebound, scars, wounded
+from ._scar_helpers import SCAR_CONTROL, rebound, scars, wounded
 
 LIVE = dict(scar_hold="primary", scar_lean_floor=0.2, scar_vindication="on")
 
@@ -26,6 +27,8 @@ def _world(pursuits, conviction=None, scar=None, **arms):
     w = P.tiny_world()
     w.step = Step.RESOLVE
     fx = w.fixtures.sweep("fan_out_mode", "total")
+    for name, v in SCAR_CONTROL.items():          # a test that means a control says so: the shipped arms are on (R02.ch)
+        fx = fx.sweep(name, v)
     for name, v in arms.items():
         fx = fx.sweep(name, v)
     w.fixtures = fx
@@ -78,6 +81,27 @@ def test_vindication_lowers_a_count_at_least_once():
     assert len(healed) == 1 and len(healed[0].changes) == 4, [(e.kind, len(e.changes)) for e in w.log if e.kind.startswith("scar.")]
 
 
+def test_at_the_live_arms_the_share_at_three_lies_strictly_between_0_and_1():
+    """B98.08's gates (b) and (c) at the shipped arms (read from `Fixtures`: `scar_season_cap`, `scar_hold`, `scar_lean_floor`, `scar_vindication`), on a planted cast and ONE driver
+    across three seasons (the season boundary is the tally's reset, `loop/driver.py`'s `season()`). Season 1 holds three violating sights: the cap leaves every count below 3. Seasons 2 and 3 hold one sight each: the persons
+    who chiefly live for justice reach 3 and nobody else does, and the two who chiefly live for honour (the act upholds it) are healed from the 3 they were planted with, so the share at 3 or more is
+    strictly between 0 and 1 and a count has fallen by vindication. `scar_lean_floor` is NOT observed here (the justice lean is below -0.2 as well as 0): `test_only_what_a_person_chiefly_lives_for_can_be_scarred` reads it."""
+    live = {k: DEFAULT_FIXTURES.get(k) for k in ("scar_season_cap", "scar_hold", "scar_lean_floor", "scar_vindication")}
+    j, h, wl = pursuit("justice"), pursuit("honour"), pursuit("wealth")
+    w = _world({j: 0.7, wl: 0.3}, **live)
+    for pid in ("p_other", "p_high"):
+        w.persons[pid].pursuits, w.persons[pid].scar = {h: 0.7, j: 0.3}, {h: 3}     # honour is their one primary (0.7 >= 0.6), planted at 3
+    d = SeasonDriver(w)
+    _fight(w, 3, d)
+    assert max(max(p.scar.values(), default=0) for p in w.persons.values()) < 3, scars(w)     # the cap: one count per element per season
+    for _ in range(2):
+        d._scar_tally.clear()
+        _fight(w, 1, d)
+    at_three = {pid for pid, p in w.persons.items() if max(p.scar.values(), default=0) >= 3}
+    assert at_three == {"p_low", "p_mid", "p_king"}, (live, scars(w))
+    assert any(e.kind == "scar.healed" for e in w.log) and all(w.persons[pid].scar.get(h, 0) < 3 for pid in ("p_other", "p_high")), scars(w)
+
+
 def test_the_most_scarred_man_is_not_the_least_changed():
     """B10.08: a person scarred to 5 on every held pursuit but one at 3 (all at the threshold) reads differently from his unscarred
     twin at `scar_weight_shift` 0.5: the weight goes from the most-scarred (ties by name) to the least-scarred, the total kept; at 0 the
@@ -88,8 +112,8 @@ def test_the_most_scarred_man_is_not_the_least_changed():
     p.pursuits = {j: 0.3, l: 0.25, v: 0.2, h: 0.15, wl: 0.1}
     p.scar = {j: 5, l: 5, v: 5, h: 5, wl: 3}
     twin = dict(p.pursuits)
-    assert PQ.crisis_weights(p, 0.0) == twin, "at the control the scarred man reads as his twin"
-    got = PQ.crisis_weights(p, 0.5)
+    assert PQ.crisis_weights(p, 0.0, hold="any") == twin, "at the control the scarred man reads as his twin"
+    got = PQ.crisis_weights(p, 0.5, hold="any")
     source = min((j, l, v, h))                                # the most-scarred, ties by name
     assert got != twin and got[source] == twin[source] * 0.5, got
     assert got[wl] == pytest.approx(twin[wl] + twin[source] * 0.5), "the least-scarred gains what the most-scarred gives up"
@@ -97,7 +121,7 @@ def test_the_most_scarred_man_is_not_the_least_changed():
     assert abs(sum(got.values()) - sum(twin.values())) < 1e-12
     p.pursuits, p.scar = {j: 0.4, l: 0.3, v: 0.2, wl: 0.1}, {j: 4, l: 2, v: 0, wl: 0}      # primaries j, l (mass .6): both at the threshold
     assert PQ.crisis_weights(p, 0.5, hold="primary", mass=0.6) == pytest.approx({j: 0.2, l: 0.5, v: 0.2, wl: 0.1}), "within the primaries, not to the unscarred"
-    assert PQ.crisis_weights(p, 0.5)[v] > 0.2, "at `any` the unscarred are the heirs, as before"
+    assert PQ.crisis_weights(p, 0.5, hold="any")[v] > 0.2, "at `any` the unscarred are the heirs, as before"
 
 
 def test_the_chooser_reads_the_weights_the_scar_writer_scarred():

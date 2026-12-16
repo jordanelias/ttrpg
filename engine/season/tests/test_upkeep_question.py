@@ -24,6 +24,10 @@ from ..queries import world_q
 from ..state.carriers import Act, Claim, View
 from .test_demand_delivery import X1
 
+import pytest
+
+pytestmark = pytest.mark.notice_off      # R07.fi B98.18: `notice_arm` ships `on`; this file reads what a bystander deposits
+
 VASSAL = "p_vassal"
 SWORN_AT = 0                    # the season of the oath
 NOW = 3                         # three seasons on: `oblige_term` 4 ends the next barrier
@@ -48,7 +52,7 @@ UPKEEP = 3                      # what the seat pays a man per term: not `defaul
 
 def _sworn(lead=1, stands=S.HUNGRY, lives=None, treasury=None, **fx):
     """The governed world with the vassal at `stands` (living at `lives`), the oath sworn and witnessed in season `SWORN_AT`, and the clock at `NOW` with one later claim in the reeve's ledger."""
-    f = X1.sweep("upkeep_lead", lead).sweep("default_upkeep", UPKEEP)
+    f = X1.sweep("notice_arm", "off").sweep("upkeep_lead", lead).sweep("default_upkeep", UPKEEP)      # R07.fi B98.18: `X1` is built at import, before the file mark sets the arm
     for name, value in fx.items():
         f = f.sweep(name, value)
     w = S.governed(0, f)

@@ -500,7 +500,13 @@ def _the_king_dies(route):
         w.persons[king].born = w.tick - 101
         w.fixtures = w.fixtures.sweep("age_step", 0.01)
         assert world_q.body_hazard(w, king) == 1.0
+        # v14 B49.08 SHIPS `occasion_steps` 4.5: in the season that kills him a person answers the vacancy and the throne is filled before this fixture reads it
+        # (measured at `PYTHONHASHSEED=0`: held by the heir at 4.5, vacant at 0.0). This test's premise is a vacant throne after the death, and its claim is the heir's hand-built
+        # `succeed` (the fold reads no `occasion_steps`), so the death season is played at the control arm and the shipped value restored.
+        shipped = w.fixtures.get("occasion_steps")
+        w.fixtures = w.fixtures.sweep("occasion_steps", 0.0)
         POP.run(seasons=1, seed=0, w=w)
+        w.fixtures = w.fixtures.sweep("occasion_steps", shipped)
     else:
         w.step = Step.MATTER
         _die(w, mint_token(w, WriteClass.MATTER), king)          # `World.write` appends its own emission to the log

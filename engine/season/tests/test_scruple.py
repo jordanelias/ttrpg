@@ -31,12 +31,12 @@ def test_share_not_projected_weight_is_the_tolerance(seed, monkeypatch):
     cast = [p for p in w.persons.values() if not p.is_cohort]
     assert len(cast) > 1
     for p in cast:
-        v = _options.project(p)
+        v = _options.project(p, manner=False)      # M37: no manner axis feeds the gate (ten cast rows author a manner since S-R06.01)
         norm = math.sqrt(sum(x * x for x in v.values()))
         tol = _options.refusal_tolerance(p, axis)
         assert -1.0 <= tol <= 1.0, f"{p.id}: a tolerance of {tol:+.3f} lies off the cells' ±1 scale"
         assert tol == pytest.approx(v[axis] / norm if norm else 0.0, abs=1e-9)
-    assert any(abs(_options.project(p)[axis]) < abs(_options.refusal_tolerance(p, axis)) for p in cast), (
+    assert any(abs(_options.project(p, manner=False)[axis]) < abs(_options.refusal_tolerance(p, axis)) for p in cast), (
         "no cast member's share differs from his raw weight, so the scale change observes nothing here")
 
     other = next(a for a in sorted(PURSUIT_AXES) if a != axis)

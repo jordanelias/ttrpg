@@ -38,6 +38,10 @@ from .test_in10_record_operands import _acts, _resolve
 from .test_in12_step9 import _world
 from .test_pc10b_challenge_record import _run
 
+import pytest
+
+pytestmark = pytest.mark.notice_off      # R07.fi B98.18: `notice_arm` ships `on`; this file reads what a bystander deposits
+
 A, B = "p_mid", "p_low"            # `tiny_world`: both stand at the hearth (`with` each other)
 FAR = "p_high"                     # elsewhere
 

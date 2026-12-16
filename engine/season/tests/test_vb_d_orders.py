@@ -18,7 +18,13 @@ from engine.season.decision import assemble
 from engine.season.decision.options import opening_set
 from engine.season.queries import world_q
 from engine.season.queries.person_q import commanded_read
+from engine.season.queries.person_q import known_persons
+from engine.season.tests._gov_fixtures import see
 from engine.season.state.carriers import Claim
+
+import pytest
+
+pytestmark = pytest.mark.notice_off      # R07.fi B98.18: `notice_arm` ships `on`; this file reads what a bystander deposits
 
 
 @pytest.fixture
@@ -26,12 +32,16 @@ def realm():
     return build_realm(1)
 
 
-def _formed(w, verbs, hold_claims):
+def _formed(w, verbs, hold_claims, seen=False):
     """`(verb, class of subject, subject is one of his ambitions)` for each formed Candidate of `verbs`, over every person of
-    `w`; `hold_claims` gives each person a heard claim of each of his ambitions first."""
+    `w`; `hold_claims` gives each person a heard claim of each of his ambitions first, `seen` a firsthand sighting of every person he knows
+    (B49.04 shipped `telling_hearers` at `seen_since_move`: a teller addresses only a man he has seen since he moved)."""
     out = []
     for pid, p in w.persons.items():
         ambs = world_q.ambitions(w, p)
+        if seen:
+            for other in list(known_persons(p.ledger, pid)):
+                see(w, pid, other, when=w.tick)
         if hold_claims:
             # B21.55: `issue` fans over the persons he reads as commanded (`commanded_read`), so he reads every other person as sworn
             # here -- D1 observes the writ's `terms`, not whom the seat may address.
@@ -58,7 +68,7 @@ def test_d1_no_writ_terms_name_a_person(realm):
 def test_d1_argue_gains_the_ambitions_and_commit_does_not(realm):
     """The declared widening and its control: `argue` forms on a held ambition; `commit` is declined on it
     (`held_edge_declines`), so its formed count on them is unchanged (zero)."""
-    formed = _formed(realm, {"argue", "commit"}, hold_claims=False)
+    formed = _formed(realm, {"argue", "commit"}, hold_claims=False, seen=True)
     argues = [f for f in formed if f[0] == "argue" and f[2]]
     assert len(argues) >= 1, "`argue` formed on no ambition: the widening is not observed"
     assert [f for f in formed if f[0] == "commit" and f[2]] == []
