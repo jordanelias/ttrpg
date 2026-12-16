@@ -118,6 +118,22 @@ def _combat_engine():
     return lambda net, ob: band(m.degree(net, ob))
 
 
+def _contest_surface():
+    # The contest's own degree surface (SC05 kernel `degree_extension.py`, ED-SC-0032) is RETIRED;
+    # what stays enrolled is the SEAM it used: a test-local `BandExtension` double that declares
+    # the one key `pool` and, given none, abstains. Pool-less, the owner's ladder must stand
+    # unmodified through the injection path. The pool-aware branch is off this two-argument domain.
+    class _PoolAbstains(dice_engine.BandExtension):
+        name = 'test:pool-abstains'
+        context_keys = ('pool',)
+
+        def may_overwhelm(self, net, ob, pool=None, **context):
+            return True if pool is None else net >= pool
+
+    ext = _PoolAbstains()
+    return lambda net, ob: band(dice_engine.degree_from_net(net, ob, extension=ext, pool=None))
+
+
 def _dice_model_skill():
     m = _load('skills/valoria-dice-model/valoria_dice.py', 'valoria_dice_probe')
     return lambda net, ob: band(m.classify_outcome(net, ob))
@@ -127,6 +143,14 @@ LADDERS = {
     'engine/dice_engine/dice_engine.py (OWNER)': _owner,
     'systems/threadwork/sim/operations.py': _threadwork_operations,
     'skills/valoria-dice-model/valoria_dice.py': _dice_model_skill,
+    # MIGRATED 2026-08-27 (ED-SC-0031) out of HELD. The ninth ladder — the one the 2026-08-12
+    # census missed despite it living in the owner's own package — now returns the owner's bands
+    # via DEGREE_ORDINAL, with no local re-banding. Its pool-aware Overwhelming bar survives as a
+    # declared extension that may ONLY demote Overwhelming to Success, and is off this
+    # two-argument domain entirely (it needs `pool`), which is why enrolling the pool-less form
+    # here is the whole claim and not a partial one. The extension's own contract is pinned by
+    # engine/tests/test_sigma_leverage_parity.py::TestPoolAwareDegree.
+    'test-local BandExtension double (the seam; the contest surface is retired)': _contest_surface,
     # MIGRATED out of HELD (workplan PC-02; supersedes ED-IN-0187's hold and ED-PC-0003). `degree()`
     # returns `degree_from_net`'s bands relabelled to combat's lower-case spelling, with no local
     # re-banding (the ER-2 continuity shift went with the old ladder). Ob is the defender's
@@ -279,7 +303,7 @@ def test_every_ladder_is_behaviourally_the_owner():
     #
     # What genuinely can drift is the ROSTER (a ladder quietly dropped) and the DOMAIN (narrowed
     # until it no longer covers fractional cells). Both are real, and both are checked.
-    assert len(LADDERS) >= 4, f'only {len(LADDERS)} ladder(s) enrolled — the roster shrank'
+    assert len(LADDERS) >= 5, f'only {len(LADDERS)} ladder(s) enrolled — the roster shrank'
     assert len(DOMAIN) >= 1_000, 'the shared domain collapsed — the guard is not measuring'
     assert any(isinstance(n, float) and n % 1 for n, _ in DOMAIN), \
         'the domain lost its fractional NETS — the one place a continuity defect is visible'

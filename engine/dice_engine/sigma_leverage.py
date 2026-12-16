@@ -32,17 +32,23 @@ All numerical behaviour is byte-identical to m1_dice_sigma_core.py, EXCEPT below
   • LEVEL_SIGMA / M_MAX / SIGMA_N_COEFF copied verbatim with provenance tags
 
 Functions NOT ported from m1_dice_sigma_core:
-  • phi — reproduced here from the original's math.erf path (was already stdlib)
+  • _phi — reproduced here from the original's math.erf path (was already stdlib)
   • roll_net_continuous — delegates to dice_engine.continuous_engine_sample
 
 Functions added (contest surface, audit/2026-06-03-contest-groundup/engine.py):
+  • sigma_N (alias: contest engine names it sigma_N not sigma_n)
+  • eff_sigma (alias for soft_cap, with contest naming)
+  • effective_ob (display-only Ob shift, per contest engine's signature)
   • level (single modifier-level → σ lookup; engine.py:21 `def level(name): return LEVEL[name]`)
 
 Entry points:
   - sigma_n(pool: float) -> float
+  - sigma_N(pool: float) -> float  (contest alias of sigma_n)
   - soft_cap(net_sigma: float) -> float
+  - eff_sigma(net_sigma: float) -> float  (contest alias of soft_cap)
   - sigma_space_ob_shift(net_sigma: float, pool: float) -> float
   - eff_ob(base_ob: float, pool: float, net_sigma: float) -> float
+  - effective_ob(base_ob: float, net_dsigma: float, pool: float) -> float  (contest arg-order alias of eff_ob)
   - net_boost(net_sigma: float, pool: float, tn: int = TN_STANDARD, capped: bool = True) -> float
   - level(name: str) -> float  (contest modifier-level → σ lookup)
   - levels_to_net_sigma(aggressor: Sequence[str] | None = None, defender: Sequence[str] | None = None) -> float
@@ -115,10 +121,19 @@ SD_PER_DIE = dice_engine.SIGMA_PER_DIE     # alias of the owner; the owner's nam
 def sigma_n(pool: float) -> float:
     """Outcome-distribution width at a pool size (modifier_system_spec.md §2.1).
 
-    Named sigma_n.
+    Named sigma_n (combat surface). See sigma_N for the contest-surface alias.
     """
     # [canonical: modifier_system_spec.md §2.1 The transform]
     return SIGMA_N_COEFF * math.sqrt(max(1, pool))
+
+
+def sigma_N(pool: float) -> float:
+    """Contest-surface alias for sigma_n.
+
+    audit/2026-06-03-contest-groundup/engine.py names this sigma_N;
+    combat surface uses sigma_n. Identical computation.
+    """
+    return sigma_n(pool)
 
 
 def saturate(x: float, m: float) -> float:
@@ -136,6 +151,15 @@ def soft_cap(net_sigma: float) -> float:
     [canonical: modifier_system_spec.md §3.1 Saturating function]
     """
     return saturate(net_sigma, M_MAX)     # [canonical: modifier_system_spec.md §3.1 Saturating function]
+
+
+def eff_sigma(net_sigma: float) -> float:
+    """Contest-surface alias for soft_cap.
+
+    audit/2026-06-03-contest-groundup/engine.py names this eff_sigma;
+    combat surface uses soft_cap. Identical computation.
+    """
+    return soft_cap(net_sigma)
 
 
 def sigma_space_ob_shift(net_sigma: float, pool: float) -> float:
@@ -156,6 +180,16 @@ def eff_ob(base_ob: float, pool: float, net_sigma: float) -> float:
     """
     raw = base_ob - soft_cap(net_sigma) * sigma_n(pool)
     return max(float(OB_MIN), float(raw))           # [canonical: params/core.md §Obstacle Scale]
+
+
+def effective_ob(base_ob: float, net_dsigma: float, pool: float) -> float:
+    """Contest-surface signature for eff_ob.
+
+    audit/2026-06-03-contest-groundup/engine.py calls
+    effective_ob(base_ob, net_dsigma, pool) — argument order differs from the
+    combat eff_ob(base_ob, pool, net_sigma). This wrapper normalises the call.
+    """
+    return eff_ob(base_ob, pool, net_dsigma)
 
 
 def net_boost(net_sigma: float, pool: float, tn: int = TN_STANDARD, capped: bool = True) -> float:
@@ -279,6 +313,9 @@ def phi(z: float) -> float:
     return (1.0 + fmath.erf(z / math.sqrt(2.0))) / 2.0
 
 
+_phi = phi   # the private name the parity tests read
+
+
 def p_success(
     base_ob: float,
     pool: float,
@@ -375,10 +412,13 @@ def roll_net_continuous(pool: float, tn: int = TN_STANDARD, *, rng: Draw) -> flo
 # ---------------------------------------------------------------------------
 # Contest-surface degree — NOT IN THIS MODULE (ED-SC-0032)
 # ---------------------------------------------------------------------------
-# `degree(net, ob, pool)`, `overwhelm_bar`, `crossover_pool` and `OVERWHELM_SIGMA` were ONE SUBSYSTEM'S rule (the SC05
-# kernel's `degree_extension.py`), retired with it (B24.33), and the `BandExtension` seam they rode went too.
+# `degree(net, ob, pool)`, `overwhelm_bar`, `crossover_pool` and `OVERWHELM_SIGMA` were ONE
+# SUBSYSTEM'S rule (the SC05 kernel's `degree_extension.py`), injected through the seam
+# `dice_engine.BandExtension`; the kernel is retired (B24.33) and a test-local double carries the
+# rule in `engine/tests/test_sigma_leverage_parity.py`.
 #
-# WHAT TO CALL INSTEAD: `dice_engine.degree_from_net(net, ob)` for the ladder.
+# WHAT TO CALL INSTEAD: `dice_engine.degree_from_net(net, ob, extension=..., **context)` for the
+# ladder.
 #
 # The MU/SD per-die constants stay here: those ARE general (`modules/social_contest/proceeding.py`
 # reads them); the retired extension read them from this module too.

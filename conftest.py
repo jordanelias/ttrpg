@@ -80,7 +80,7 @@ def _reads_pin(fn):
 # marks the files that concern none of them (tool and ledger checks): it exists so they are findable, not as a suite.
 SUBSYSTEM_FILES = {
     "combat": re.compile(
-        r"^test_(combat_|coherence_elastic_plastic|dice_engine_properties|tn7_)"),
+        r"^test_(combat_|band_extension_seam|coherence_elastic_plastic|dice_engine_properties|tn7_)"),
     "mass_battle": re.compile(
         r"^test_(mass_battle_|army_|body_|cell_|charge_|charger_|close_ranks|col_grid|conditional_orders|"
         r"deployment_|dg2_|face_aggressors|feigned_|frontage_|friction|front_fixer|hp_cell|"

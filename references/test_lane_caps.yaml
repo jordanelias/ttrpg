@@ -10,10 +10,10 @@ lanes:
     base: 3719
     warrants: []
   engine:
-    base: 1004
+    base: 1049
     warrants: []
   combat:
-    base: 490
+    base: 501
     warrants: []
   mass_battle:
     base: 396

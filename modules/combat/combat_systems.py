@@ -454,13 +454,13 @@ def _element_mass_x(w, el):
 # declared HERE, once, and read by NAME everywhere downstream.
 #
 # `namedtuple`, deliberately, not a dataclass/dict: a HeadOption IS a tuple, so indexing, slicing, iteration, `len`,
-# `list(...)`, `==` against a plain tuple and JSON array-encoding behave as a plain tuple does — the
-# `[:2]`/`[1]`/`[:6]` callers in tests and
+# `list(...)`, `==` against a plain tuple and JSON array-encoding behave as a plain tuple does — golden_element_parity.json's
+# `select_mode` rows (compared as `list(...) == <json list>`), the `[:2]`/`[1]`/`[:6]` callers in tests, and
 # workbench/catalogue.py's `isinstance(r, tuple)` branch depend on it.
 #
 # ⚠ THE TWO ORDERS DIFFER, and that asymmetry is exactly why they are named. HeadOption leads with `eff`, ModeSelection
 # leads with `dm`; `element_ref`/`eff_cut`/`eff_thrust` exist only on HeadOption. ModeSelection's order is PINNED by
-# ~15 six-way unpacks in tests — do not reorder it; add to the END if it must grow.
+# golden_element_parity.json and by ~15 six-way unpacks in tests — do not reorder it; add to the END if it must grow.
 HeadOption = namedtuple('HeadOption', 'eff dm gap perc pc element_ref eff_cut eff_thrust',
                         defaults=(None, None, None))   # element_ref: filled by afforded_heads (the element's identity, not the element's own knowledge); eff_cut/eff_thrust: the ELEMENT-LOCAL per-arm magnitudes, cut_thrust only (ED-PC-0037.1)
 
@@ -572,7 +572,8 @@ def selected_arm_magnitudes(c, head, cfg, grip=None, room=None):
     return (h.eff_cut, h.eff_thrust) if h is not None else (None, None)
 
 # select_mode's OUTBOUND record — the six fields the wrapper writes onto the combatant as sel_dmg/sel_head/sel_gap/
-# sel_perc/sel_pc/sel_eff, in that order. PINNED (see HeadOption's note): ~15 tests unpack them six-wide. Field names match the combatant's sel_* fields minus the prefix, so the wrapper's
+# sel_perc/sel_pc/sel_eff, in that order. PINNED (see HeadOption's note): golden_element_parity.json stores these rows
+# and ~15 tests unpack them six-wide. Field names match the combatant's sel_* fields minus the prefix, so the wrapper's
 # assignment is readable as a pairing rather than a positional coincidence.
 ModeSelection = namedtuple('ModeSelection', 'dm head gap perc pc eff')
 
