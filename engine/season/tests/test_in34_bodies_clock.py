@@ -698,15 +698,13 @@ def test_every_cast_row_authors_an_age():
     checked = 0
     for row in rows:
         assert isinstance(row.get("age_years"), int) and not isinstance(row["age_years"], bool), f"{row['case']} authors no age"
-        assert world_q.age_of(w, f"p_{R._slug(row['case'])}") == R.SEASONS_OF_YEAR.__len__() * row["age_years"]
+        assert world_q.age_of(w, f"p_{R._slug(row['case'])}") == len(R.SEASONS_OF_YEAR) * row["age_years"]
         checked += 1
     assert checked == len(rows) >= 46
 
 
 # R04.c2d close: only a FAILING roll kills, and a spell's terms are no claim in anyone's ledger.
 def test_a_success_or_partial_never_kills_however_low_the_body_and_the_terms_are_no_claim():
-    from ..data.verbs import VERB_TABLE  # noqa: F401  (import keeps the lane's world fully loaded)
-    from ..loop import matter as M
     deaths, struck = 0, 0
     for seed in range(2):
         w = _build(seed)

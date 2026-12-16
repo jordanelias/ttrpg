@@ -458,8 +458,7 @@ def death_census(w, d, marks) -> dict:
         seats = list(marks[s][1].get(victim, ()))
         out.append({"victim": victim, "season": s, "verb": a.verb if a is not None else "no act", "seats": seats,
                     "cause": _death_cause(d, e, a, by_id),
-                    "warned": any(bisect_right(starts, j) - 1 < s for j, ev in enumerate(w.log[:i]) if j >= starts[0]
-                                  if ev.kind == "body.changed" and any(c.subject == victim for c in ev.changes)),
+                    "warned": any(ev.kind == "body.changed" and any(c.subject == victim for c in ev.changes) for ev in w.log[starts[0]:starts[s]]),
                     "refilled": {seat: _refill(w, seat, victim, e.emitted_at) for seat in seats}})
     return {"deaths": out,
             "events": sum(1 for i, e in enumerate(w.log) if e.kind == DEATH_KIND

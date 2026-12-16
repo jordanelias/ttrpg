@@ -1953,7 +1953,7 @@ def home_settlement(w: World, pid: str) -> Optional[str]:
     return next((r for r in ancestry(w, home) if r in w.rungs and w.rungs[r].kind == HUNGER_KIND), None) if home is not None else None
 
 
-def body_hazard(w: World, pid: str) -> float:
+def body_hazard(w: World, pid: str, draw: Optional[dict] = None) -> float:
     """v9 IN-34 FORCE-BODIES, R04.c2d B37.02 (`HAP_A` edit 2): THE CHANCE A SPELL STRIKES `pid` THIS SEASON. The one owner of the term MATTER's bodies pass draws
     against; a Query over `Person.born` (ID-13: a hazard is a reader over a field, never a stored value).
 
@@ -1983,9 +1983,14 @@ def body_hazard(w: World, pid: str) -> float:
     if illness and want:
         settlement = home_settlement(w, pid)
         if settlement is not None:
-            want_term = want.get(hunger(w, settlement)[0], 1)
-    age = max(0, age_of(w, pid) - w.fixtures.get("age_onset"))
+            want_term = want.get(hunger(w, settlement, draw)[0], 1)      # `draw`: the barrier's one `subsistence_draw`, so the larder is not re-walked per person
+    age = _seasons_past_onset(w, pid)
     return min(1.0, illness * season_term(w, "illness") * want_term + age_step * age)
+
+
+def _seasons_past_onset(w: World, pid: str) -> int:
+    """`pid`'s age less `age_onset`, in seasons, 0 below it: the one reading the hazard's age arm, a spell's recorded terms and its obstacle step share."""
+    return max(0, age_of(w, pid) - w.fixtures.get("age_onset"))
 
 
 def spell_input(w: World, pids, endurance_of) -> SpellInput:
@@ -1996,13 +2001,13 @@ def spell_input(w: World, pids, endurance_of) -> SpellInput:
     return SpellInput(tuple((pid, *mortal_terms(w, pid, "spell", endurance_of(w.persons[pid])), keyed(pid, "spell").key) for pid in pids))
 
 
-def spell_terms(w: World, pid: str) -> tuple:
+def spell_terms(w: World, pid: str, draw: Optional[dict] = None) -> tuple:
     """R04.c2d B37.04: WHAT A SPELL READ OF `pid`, as `Observation`s for the `body.changed` it writes -- `spell:season` the season of the year, `spell:want` the
     `hunger` band of his home settlement (`none` where he has none), `spell:age` his seasons past `age_onset` -- so the cause is on the record, not in a comment."""
     settlement = home_settlement(w, pid)
     return (Observation(pid, f"{SPELL_STEM}:season", SEASONS_OF_YEAR[season_of_year(w)]),
-            Observation(pid, f"{SPELL_STEM}:want", hunger(w, settlement)[0] if settlement is not None else "none"),
-            Observation(pid, f"{SPELL_STEM}:age", max(0, age_of(w, pid) - w.fixtures.get("age_onset"))))
+            Observation(pid, f"{SPELL_STEM}:want", hunger(w, settlement, draw)[0] if settlement is not None else "none"),
+            Observation(pid, f"{SPELL_STEM}:age", _seasons_past_onset(w, pid)))
 
 
 def quiet_since(w: World, pid: str, kinds: tuple) -> int:
@@ -2039,7 +2044,7 @@ def mortal_terms(w: World, pid: str, cause: str, endurance: float) -> tuple:
     fx = w.fixtures
     pool = _sigma_leverage.pool_of(fx.get("pool_default"), 0, fx.get("pool_add"), fx.get("pool_floor"))
     if cause == "spell":      # R04.c2d B37.03 (`HAP_A` edit 3): one step of obstacle per `spell_age_every` seasons past `age_onset`
-        return pool, fx.get("mortal_wound_ob")["spell"] + max(0, age_of(w, pid) - fx.get("age_onset")) // fx.get("spell_age_every")
+        return pool, fx.get("mortal_wound_ob")["spell"] + _seasons_past_onset(w, pid) // fx.get("spell_age_every")
     return pool, fx.get("mortal_wound_ob")[cause]
 
 

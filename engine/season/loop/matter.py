@@ -911,8 +911,10 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
     # ordinary man's; "falls to one below the last floor" is below `withdrawal_only`. Jordan to correct.]
     if float(w.fixtures.get("age_step")) or float(w.fixtures.get("illness_rate")):
         keyed = draw_factory(w.world_seed, lambda: w.tick)
+        # the larder is walked ONCE for the barrier where a hunger factor will read it (the bodies pass writes no store, and an individual eats none)
+        fed = world_q.subsistence_draw(w) if float(w.fixtures.get("illness_rate")) and w.fixtures.get("spell_want_factor") else None
         struck = tuple(pid for pid in sorted(w.persons)
-                       if (hazard := world_q.body_hazard(w, pid)) > 0 and keyed(pid, "body_hazard").random() < hazard)
+                       if (hazard := world_q.body_hazard(w, pid, fed)) > 0 and keyed(pid, "body_hazard").random() < hazard)
         if struck and floors_body:
             degrees = dict(_step_call(SPELL)(world_q.spell_input(w, struck, lambda person: party_end(person, w.fixtures))).rows)
             top, last = max(floors_body.values()), min(floors_body.values())
@@ -930,7 +932,7 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
                     after = max(1, was - step * (2 if degree == Degree.PARTIAL else 1))     # only a failing roll kills: Success and Partial leave him at 1 at the least
                 if after == was and not kills:
                     continue        # a body already at the least a roll leaves it (a mark's ceiling, or 1) is no change, and no write
-                fell = _write_body(w, token, pid, person, after, world_q.spell_terms(w, pid))
+                fell = _write_body(w, token, pid, person, after, world_q.spell_terms(w, pid, fed))
                 emitted.extend(_crossings(w, pid, floors_body, was, person.body, fell.id if fell else None))
                 if kills:
                     _die(w, token, pid, cause=fell.id if fell else None)
