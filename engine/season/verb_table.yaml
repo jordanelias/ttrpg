@@ -2104,6 +2104,8 @@ verbs:
     governing:   [attr.social.charisma]
     governing_note: "B05.25 (`proposals/2026-11-13-verb-governing-attributes.md` §2) [ASSUMPTION; medium; Jordan to correct at BA1.13]."
     beneficiary_note: "#453 K-06: `none`, the declaration for an act whose good accrues to a Site or a Rung (`rosters.yaml: beneficiary_kinds`) -- and a razed Rung is no longer there to carry it."
+    referent_class: Occupied
+    referent_class_note: "B22.30 (`14_VERBS_PHYSICAL_B` B2, `U5b_VERBS_military_physical_residue` §3, A-73): FORMED ONLY ON AN `Occupied`-CLASSED REFERENT -- a town the seat's faction occupies or took, `world_q.towns_occupied` over `world_q.may_ruin`, the licence the effect asks as well (one owner). `raze` declared no class, so it formed on any plain referent a question carried. [ASSUMPTION; medium; Jordan to correct; revert: drop this column, `OCCUPIED_CLASS` and the `Occupied` term in `queries/world_q.py::questions_for`]."
     requires:    "the subject is an existing Rung"
     requires_typed:
       form:      existence

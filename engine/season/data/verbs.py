@@ -3120,7 +3120,9 @@ MARKET_CLASS, SETTLEMENT_CLASS = "Market", "Settlement"
 # B22.29 (`14_VERBS_PHYSICAL_B` B1): `Field` -- a place a seat of the asker may march on and someone would defend (`queries/world_q.py::fields_in_reach`, over `field_defender`), `march`'s class. `Larder`'s shape, but
 # the same rung is NOT also stamped `Rung` for `march`: the class is occasion-only and `march` declares no other.
 FIELD_CLASS = "Field"
-for _cls in (WORN_CLASS, UNFINISHED_CLASS, RESENTED_CLASS, WOUNDED_CLASS, NEEDY_CLASS, LARDER_CLASS, MARKET_CLASS, SETTLEMENT_CLASS, FIELD_CLASS):
+# B22.30 (`14_VERBS_PHYSICAL_B` B2): `Occupied` -- a town the asker's seat occupies or took (`queries/world_q.py::towns_occupied`, over `may_ruin`), `raze`'s class; occasion-only, `Field`'s shape.
+OCCUPIED_CLASS = "Occupied"
+for _cls in (WORN_CLASS, UNFINISHED_CLASS, RESENTED_CLASS, WOUNDED_CLASS, NEEDY_CLASS, LARDER_CLASS, MARKET_CLASS, SETTLEMENT_CLASS, FIELD_CLASS, OCCUPIED_CLASS):
     if _cls not in REFERENT_CLASSES:
         raise Forbidden(f"{_cls!r} is not a `rosters.yaml: referent_classes` value", "rosters.yaml",
                         needs="the material acts' class in the closed roster",
