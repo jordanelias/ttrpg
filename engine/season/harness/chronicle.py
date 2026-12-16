@@ -112,7 +112,7 @@ import os
 import sys
 from collections import Counter
 
-from ..data.rosters import CLAIM_SOURCES, MARGIN_ENDING
+from ..data.rosters import MARGIN_ENDING
 from ..data.rosters import PERSON_DIED
 from ..data.verbs import VERB_TABLE
 from ..loop.effects_combat import FIGHT_ROUNDS, FIRST_BLOOD, LEAD_CHANGES
@@ -120,7 +120,7 @@ from ..decision.sheet import account
 from ..queries.cache import deposit_index
 from ..queries.inputs import (DISMISSED_STAGE, EXCHANGE_CELLS, FAILED_STAGE, VOIDED_KIND, is_adjourned, is_answered, is_dismissed, is_excluded, is_failed,
                               is_filed, is_first, is_voided)
-from ..queries.person_q import regard_parts
+from ..queries.person_q import SOURCE_TAG, regard_parts
 from ..queries.world_q import LAPSED_KIND
 from ..state.attribution import causing_act, event_by_id
 from ..state.carriers import is_clock_stage, subject_of
@@ -339,9 +339,6 @@ def render(log, act_of: dict, rows: dict, persons, acts=None, propositions=None,
 # THE FOCALIZED TELLING (B36.06). Pure over the log, `act_of` and one person's `account` rows.
 # ---------------------------------------------------------------------------------------------
 
-#: How a claim came to be held (`rosters.yaml: claim_sources`), as a focalized line says it. A told claim is neither seen nor inferred and is named so.
-_SOURCE_TAG = {"firsthand": "saw", "firsthand_via_knot": "saw", "inferred": "inferred", "told_by": "told"}
-assert set(_SOURCE_TAG) == set(CLAIM_SOURCES), f"claim_sources is {sorted(CLAIM_SOURCES)}; a focalized line has no tag for the difference"
 _TAG_RANK = {"saw": 0, "inferred": 1, "told": 2}
 
 
@@ -355,7 +352,7 @@ def focus_tags(log, act_of: dict, account_rows) -> dict:
     for e in log:
         if e.kind != "claim.deposited" or not e.changes or e.changes[0].subject not in source:
             continue
-        tag = _SOURCE_TAG[source[e.changes[0].subject]]
+        tag = SOURCE_TAG[source[e.changes[0].subject]]
         for ev_id in (e.causes[1:] or e.causes[:1]):
             a = act_of.get(ev_id)
             if a is not None and _TAG_RANK[tag] < _TAG_RANK.get(out.get(a.id), 9):
