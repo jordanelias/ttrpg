@@ -110,7 +110,11 @@ rosters:
       ISSUED the warrant), so `detain`'s derived openers are `arrest` and `determine`; and `pardon`
       is the CLOSER of both (`domain: [detain, ban]`, the loader's closer clause), through the seat
       that is the edge's object, under the gate's `determination` basis.
-    values: [hold, contain, commit, oblige, succeed, tie, knot, reside, detain, ban]
+      ⚠ `kin` (Person -> Person, directed) IS THE ELEVENTH: a family tie, its content one of `kin_roles` (the role the OBJECT is to the
+      subject, held as the edge's `payload`). Unlike `detain`/`ban` it IS in `release`'s domain: divorce or disowning is the owner's own
+      `release` of his own directed edge, one-sided (`loop/effects_governance.py::_eff_release` closes only edges whose subject is the
+      actor, so the other's edge stays live). Opened only by `boot/realm.py` from a cast row's `kin:` (`data/cast.py::kin_of`).
+    values: [hold, contain, commit, oblige, succeed, tie, knot, reside, detain, ban, kin]
     # ⚠ LOADER INVARIANT 6's SECOND HALF (`04 §B.13 #6`, `04:466-467`, `ID-14`): every kind's OPENER
     # set is declared, and it is DERIVED, not written here: `data/verbs.py`'s
     # `_derive_openers_from_effects()` walks `effects.py`'s own source (an AST scan for `Tenure(...)`
@@ -429,10 +433,24 @@ rosters:
     #     outcome the crowd is meant to learn, only the room in 6 of 6). The yield is told where the wound already travels, so the
     #     settlement that heard a man was hurt hears he gave way. [ASSUMPTION; medium; Jordan to correct; revert: drop the row,
     #     and a yield is known by presence and telling alone]
+    #   a matter docketed by MATTER (`matter.docketed`) -> realm: the court's docket is public to the realm it sits in, as a binding decision is (S-R04.c3.01); the judge it names holds it by this
+    #     channel alone, so the row cannot be dropped without the docket question reaching nobody.
     event_reach:
       from_stratum: {binding_decision: realm}
       from_unrest: settlement
       duel.yielded: settlement
+      matter.docketed: realm
+
+  matter_docketing_kinds:
+    source: "S-R04.c3.01 (workplan v16 §7.3 `R04.c3j/1`; coordinator ruling (ii-a), 2026-12-16)"
+    note: >-
+      THE EVENT KINDS MATTER ITSELF WRITES WHEN A HELD COMPLAINT IS PUT BEFORE A BENCH, beside the kinds an act's row emits
+      (`data/verbs.py::DOCKETING_KINDS` adds them): `matter.docketed`, one gate write of `(DocketItem, matter)` by MATTER
+      (`loop/matter.py::dock_petitions`), `causes[]` the Event that made the petition Record (AX-5: a MATTER Event is never causeless), its
+      anchor the petition (`world_q._docketing_ref` reads it there where no act stands behind the Event). A matter docketed so
+      names its petition under `DOCKET_PETITION`, as `carry`'s does. Each member must be an Event kind (`data/verbs.py` refuses one that is not; that the write matrix's
+      `(DocketItem, matter)` `emits:` names it is the gate's own check at the write). [ASSUMPTION; medium; Jordan to correct; revert: drop the member, the pass and the reach row.]
+    values: [matter.docketed]
 
   seat_news_kinds:
     source: "v11 CR-29, A-32 (one reach row for seat changes)"
@@ -830,7 +848,11 @@ rosters:
       PLACE HE HAS BEEN TOLD OF THAT IS OF THE SETTLEMENT'S SCALE OR BELOW (`queries/world_q.py::settlements_named`, `places_named` read to the rung kinds up to `settlement`; `data/verbs.py::SETTLEMENT_CLASS`), what
       `migrate` is formed on, so a cohort is no longer offered a territory, a province, a duchy or the realm to settle in. Both occasion-only and no collection, `Larder`'s shape: the same rung is ALSO stamped `Rung` as before,
       so `move`, `march` and `convene` gain no formations.
-    values: [Office, Record, Rung, Site, Proposition, Person, Detainee, Enemy, Disputant, Holding, Founder, Target, Worn, Unfinished, Resented, Wounded, Needy, Larder, Market, Settlement, Complaint, Governor, Matter, Asker, Accusable]
+      B22.29 (`14_VERBS_PHYSICAL_B` B1 [ASSUMPTION; medium; Jordan to correct; revert: drop the value; `march` declares `Rung` again]): `Field` -- A Rung on which a seat of the asker may march
+      (`queries/world_q.py::fields_in_reach` over `field_defender`; `data/verbs.py::FIELD_CLASS`); occasion-only, so `places_named` never reaches `march`. `march` alone declares it.
+      B22.30 (`14_VERBS_PHYSICAL_B` B2 [ASSUMPTION; medium; Jordan to correct; revert: drop the value; `raze` declares no class]): `Occupied` -- A TOWN THE ASKER'S SEAT OCCUPIES OR TOOK (`queries/world_q.py::towns_occupied` over `may_ruin`; `data/verbs.py::OCCUPIED_CLASS`),
+      occasion-only; `raze` alone declares it.
+    values: [Office, Record, Rung, Site, Proposition, Person, Detainee, Enemy, Disputant, Holding, Founder, Target, Worn, Unfinished, Resented, Wounded, Needy, Larder, Market, Settlement, Field, Occupied, Complaint, Governor, Matter, Asker, Accusable]
 
   occasion_only_classes:
     source: "v10 REM-21 (B10-05, AM-A-06's exclusion)"
@@ -861,7 +883,7 @@ rosters:
       `Detainee`, `Enemy`, `Disputant`, `Target` and `Accusable` are members because only their standing occasions
       (`detainees_held`, `enemies_heard`, `disputes_held`, `plot_targets`, `accusables_held`) stamp them: no collection is named so, so
       the own-referent term could never match them. `Worn`, `Unfinished`, `Resented` and `Wounded` (B12c.04) are members for the same reason, and `Needy` (B12c.12) and `Larder` (B12c.13), `Market` and `Settlement` (B12c.14).
-    values: [Office, Rung, Detainee, Enemy, Disputant, Target, Worn, Unfinished, Resented, Wounded, Needy, Larder, Market, Settlement, Accusable]
+    values: [Office, Rung, Detainee, Enemy, Disputant, Target, Worn, Unfinished, Resented, Wounded, Needy, Larder, Market, Settlement, Field, Occupied, Accusable]
 
   question_own_classes:
     source: "v12 B25.03 (`14_VERBS_SOCIAL2_A` edits 1 and 3; the `Matter` class)"
@@ -1673,7 +1695,6 @@ rosters:
       work:        {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
       craft:       {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
       restore:    {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
-      raze:        {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
       requisition: {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
       transfer:    {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
       exchange:    {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
@@ -4118,6 +4139,35 @@ rosters:
       set of names read by a loader; Jordan to correct.]
     values: [rigid_flexible, grandiose_humble, deontological_instrumental]
 
+  kin_roles:
+    source: >-
+      B37p.01 (CP-T10-06, AM-F-01): the four family ties of a `kin` Tenure, as plain words.
+    note: >-
+      THE ROLES A `kin` TENURE'S CONTENT MAY BE (`Tenure.payload`: what the OBJECT is to the subject), and what a cast row's `kin:` entry's `as:` may name
+      (`data/cast.py::kin_of`, which refuses any other). A family tie: spouse, parent, child or sibling. Distinct from `relation_grounds: kin`, which is a
+      bond CLAIM a person holds about another; this is the edge itself.
+    values: [spouse, parent, child, sibling]
+
+  estate_object_kinds:
+    source: >-
+      B37p.03 (CP-T10-07, AM-F-02): what a dead man held that his heir may claim -- a Record or a Rung (a landholding). Offices stay on IN-61's
+      `successions` route; Propositions are excluded.
+    note: >-
+      THE CLASSES (`World.class_of`) OF THE OBJECTS OF A DEAD MAN'S LIVE `hold`s THAT `state/world.py::remove_person` RECORDS IN `World.estates`, before his
+      own edges leave. An empty list writes no estate and forms no estate claim (the control). [ASSUMPTION; medium; Jordan to correct.]
+    values: [Record, Rung]
+
+  estate_heir_order:
+    source: >-
+      B37p.03 (CP-T10-07): the heir's precedence, spouse, then child, then sibling, then parent.
+    note: >-
+      ORDERED. WHO INHERITS, read by `queries/world_q.py::heir_of` off the HEIR'S OWN `kin` edge naming the dead man, so each member is that edge's
+      `payload` -- WHAT THE DEAD MAN IS TO THE HEIR (`kin_roles`' sense): `spouse` (his widow), `parent` (his child: her edge names him her parent),
+      `sibling`, `child` (his parent). The source's order spouse-child-sibling-parent, spelt from the heir's side. Each member is a `kin_roles`
+      member. [ASSUMPTION; medium; Jordan to correct -- basis: the heir's edge is the one read (a released edge forfeits his claim, AM-F-01),
+      and it names the dead man's role, not his own.]
+    values: [spouse, parent, sibling, child]
+
   relation_grounds:
     source: >-
       B10.62 (`IS-B2-CHAR-03`): the six edge types of the archived relational-graph design, as plain words (CHAR addendum B).
@@ -4214,9 +4264,9 @@ rosters:
 
   notice_arms:
     source: >-
-      v12 B11.66 (`18_DETERMINISM_notice_is_a_draw` edit 6): *"`notice_arm: off | on`"*; ships `off` (the control) until the gate reads (B11.67).
+      v12 B11.66 (`18_DETERMINISM_notice_is_a_draw` edit 6): *"`notice_arm: off | on`"*; shipped `off` (the control) until the gate read; ships `on` since R07.fi B98.18.
     note: >-
-      THE ARMS OF `Fixtures.notice_arm` (`H-496`), read by `loop/witness.py::witness` (once per barrier) and refused outside this set. `off` is the CONTROL, shipped: every pair
+      THE ARMS OF `Fixtures.notice_arm` (`H-496`), read by `loop/witness.py::witness` (once per barrier) and refused outside this set. `off` is the CONTROL: every pair
       `observers_for` admits deposits, as before the item. `on`: a pair `(person, Event)` where the Event is a deed and the person neither its doer nor a subject of its changes
       draws (`epistemic.py::notice`) -- a Failure deposits nothing, a Partial the deed with the hand withheld, a Success as at `off`, an Overwhelming at the full confidence.
     values: ["off", "on"]    # quoted: bare `off` and `on` are YAML 1.1 booleans
@@ -5025,7 +5075,7 @@ rosters:
     values: [opens, joins, never, concludes]   # the names of the four lists, in reading order
     lists:
       opens: [field.won, field.lost, rung.seized, rung.razed, record.seized, arrest.made, compliance.withheld,
-              requisition.taken, site.damaged]
+              requisition.taken, site.damaged, site.ravaged]
       joins: [march.declared, army.arrived, field.unopposed, person.died, succession.claimed, petition.filed,
               petition.carried, covenant.offered, matter.determined, dispensation.issued, rung.ceded,
               detention.ended, ban.ended, record.given, transfer.made, record.destroyed, tenure.closed,
@@ -5050,7 +5100,7 @@ rosters:
         begun    a kind that tells him a works was begun.
     values: [lowers, raises, begun]
     lists:
-      lowers: [condition.worn, condition.band_crossed, site.damaged]
+      lowers: [condition.worn, condition.band_crossed, site.damaged, site.ravaged]
       raises: [site.restored, site.worked]
       begun:  [site.built]
 
@@ -5295,6 +5345,9 @@ rosters:
     # petition's terms. [ASSUMPTION; content; Jordan to correct: `transfer` grants a shortfall (its `subject` is the short rung), `open_case` an accusation (its
     # `subject` the accused); `requisition` is NOT listed -- its `subject` is the rung taken FROM, so on the short town it is a levy on the petitioners, not relief.]
     petition_held: {answered_by: [transfer, open_case]}
+    # v16 S-R04.c2.01 (`fable_rewrite.md` §F add (3)): a man a seat of his granting `dispatch` may order, where his own ledger holds a place in that seat's purview in need
+    # (`queries/world_q.py::errands`); `dispatch`'s `subject` is the man. [ASSUMPTION; Jordan to correct; revert: delete this row and the `errand` term.]
+    errand:      {answered_by: [dispatch]}
 
 tables:
 

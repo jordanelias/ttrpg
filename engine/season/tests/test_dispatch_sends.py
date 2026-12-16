@@ -16,6 +16,10 @@ from ..state.carriers import Act, Tenure
 from ..state.gate import may_muster
 from .test_in10_record_operands import _resolve
 
+import pytest
+
+pytestmark = pytest.mark.notice_off      # R07.fi B98.18: `notice_arm` ships `on`; this file reads what a bystander deposits
+
 DUKE, SEAT = "p_high", "off_duke"          # seated at D, standing at S; grants `dispatch`
 MAN, FROM, TO = "p_mid", "S", "D"          # an unseated clerk in the Duke's land, sent one rung up
 STRANGER = "p_king"                        # stands at R, outside the Duke's land, holds no seat of his own
@@ -115,3 +119,30 @@ def test_the_muster_basis_admits_a_sworn_man_who_is_no_member_of_the_seats_facti
     assert not may_muster(w, DUKE, SEAT, MAN), "CONTROL: an oath to another seat is no tie to this one"
     w.add_tenure(Tenure("t_oath_mid", MAN, SEAT, "oblige", 0))
     assert may_muster(w, DUKE, SEAT, MAN), "sworn to the seat: mustered, though no member of its faction"
+
+
+def test_a_need_he_has_heard_of_in_his_purview_is_the_errand_dispatch_answers():
+    """v16 S-R04.c2.01: `dispatch`'s occasion. The Duke has seen the clerk swear (`duty.taken`, the claim `commanded_read` reads) and has
+    heard of a shortfall at the hearth `Hh`, inside his seat's purview: his question carries the clerk under the occasion `errand`, a
+    `dispatch` forms on him, and `occasion_of` matches it to the errand (so `occasion_term` prices it). CONTROL: the same Duke before he
+    hears of the shortfall carries no errand, and a shortfall at `R`, above his purview, opens none."""
+    from ..decision import opening_set
+    from ..decision.choose import occasion_of
+    from ..state.carriers import Claim, View
+    w, _ = _world()
+    duke = w.persons[DUKE]
+    duke.ledger.append(Claim("c_oath_seen", DUKE, MAN, person_q.DUTY_TAKEN, True, 0, "firsthand", 100, "own"))
+
+    def errand_on(qs):
+        return [(i, n) for q in qs for i, n in q.occasions if n == "errand"]
+    assert world_q.errands(w, duke) == () and errand_on(world_q.questions_for(w, duke)) == [], "CONTROL: no need heard, no errand"
+    duke.ledger.append(Claim("c_short_R", DUKE, "R", "shortfall:grain", 3, 0, "firsthand", 100, "own"))
+    assert world_q.errands(w, duke) == (), "CONTROL: a need above his purview is no errand of his seat"
+    duke.ledger.append(Claim("c_short_Hh", DUKE, "Hh", "shortfall:grain", 3, 0, "firsthand", 100, "own"))
+    assert world_q.errands(w, duke) == (MAN,)
+    q = world_q.questions_for(w, duke)[0]
+    assert (MAN, "errand") in q.occasions and (MAN, "Person") in q.classes
+    sent = [c for c in opening_set(duke, View(DUKE, [], w.fixtures.get("view_k"), q), q, w.fixtures)
+            if c.verb == "dispatch" and c.subject == MAN]
+    assert sent, "the errand's man is offered the order"
+    assert all((occasion_of(duke, c, q, w.fixtures) or ())[:2] == (MAN, "errand") for c in sent), "the order answers the errand"

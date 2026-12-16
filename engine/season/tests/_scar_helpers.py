@@ -16,6 +16,10 @@ from ..seam import Resolution
 from ..state.carriers import Act
 
 
+#: THE SCAR ARMS AT THEIR CONTROLS: a test that means a control sweeps these (the shipped arms are on, v16 R02.ch).
+SCAR_CONTROL = dict(scar_hold="any", scar_lean_floor=0.0, scar_vindication="off", scar_season_cap=None, scar_weight_shift=0)
+
+
 def party_state(felled=False, wounds=0, full=10, left=10, max_wounds=3) -> dict:
     """ONE PARTY's `wound_state` entry in the shape `seam/wrappers/combat.py::_wound_state` lifts it
     (`available` and every `wound_quantities` member). CP-T03-00: `_eff_kill` reads EACH party's band off

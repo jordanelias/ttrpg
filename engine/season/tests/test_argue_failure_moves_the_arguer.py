@@ -30,7 +30,7 @@ from .test_in10_record_operands import _resolve
 from .test_in12_step9 import ARGUER, HEARER, _argue, _argue_world, _kinds
 from .test_sc_proceeding_host import _card, _planted, _world
 
-pytestmark = pytest.mark.flat_fold
+pytestmark = [pytest.mark.flat_fold, pytest.mark.notice_off]
 
 MOVED_BY_BAND = {"Failure": {ARGUER}, "Partial": set(), "Success": {HEARER}, "Overwhelming": {HEARER}}
 

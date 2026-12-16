@@ -29,7 +29,7 @@ from ..data.verbs import VERB_CAPABILITY, VERB_TABLE, VOCATION_SOURCED, VOCATION
 from ..gaps import Unspecified
 from ..queries.person_q import HAND_PREDICATE, held_against, holds_dispute
 from ..queries import faction_q
-from ..queries.world_q import BODY_STEM, DETAIN_KIND, ancestry, faction_holding, garrison_sites, governing_hold, holder_faction_of, home_of, restrained
+from ..queries.world_q import BODY_STEM, DETAIN_KIND, ancestry, faction_holding, field_defender, garrison_sites, governing_hold, home_of, restrained
 from ..seam.ladder import party_degree
 from ..seam.wrappers.pool import pool_pair, untrained
 from ..seam.wrappers.sigma import ADVANTAGE_SOURCES, WOUNDS
@@ -734,7 +734,7 @@ def _eff_march(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     not swept) and a WEIGHT that is (`field_morale_weight`/`field_grudge_weight`, `H-148`,
     swept `0`/`1`/`3`). The grudge targets the WINNING faction; the morale hit targets the
     LOSER'S OWN faction -- both re-derived from `a.via` (the office the act was exercised
-    through, `seat_of`'s own field) and `world_q.holder_faction_of` on the target rung,
+    through, `seat_of`'s own field) and `world_q.field_defender` on the target rung,
     exactly as `loop/sides.py::sides_of` derives them, because both are facts about the ACT and
     re-deriving them here is cheaper and safer than threading a third value through `Resolution`
     for one reader.
@@ -894,7 +894,7 @@ def _eff_march(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     if not touched and not movers and not debits and not win_share and not retreat and not eased:
         return NO_CHANGE
     attacker_faction = seat_faction(w, a.via)
-    defender_faction = holder_faction_of(w, target)
+    defender_faction = field_defender(w, a.via, target)       # B22.29: the one owner of who defends, as `sides_of` read it (a relief is no holder)
     winner_faction = defender_faction if attacker_lost else attacker_faction
     loser_faction = attacker_faction if attacker_lost else defender_faction
     if model == "none" and winner_faction is None and loser_faction is None:

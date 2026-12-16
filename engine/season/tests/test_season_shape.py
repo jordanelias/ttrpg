@@ -85,6 +85,10 @@ from ..state.gate import NotYours
 from ..state.world import World
 from engine.dice_engine import draw as keyed_draw
 
+import pytest
+
+pytestmark = pytest.mark.notice_off      # R07.fi B98.18: `notice_arm` ships `on`; this file reads what a bystander deposits
+
 
 
 def _code_only(src: str) -> str:
@@ -6635,7 +6639,7 @@ def test_wa_an_empty_ledger_is_unknown_for_every_form_and_the_candidate_still_fo
 
     # AND THE CONSEQUENCE, WHICH IS THE HALF THAT MATTERS TO THE GAME: the Candidates still form.
     w = P.tiny_world()
-    w.fixtures = w.fixtures.sweep("telling_hearers", "known")  # B49.04 flipped the shipped `telling_hearers`; this reading is of the `known` arm (every person the teller knows)
+    w.fixtures = w.fixtures.sweep("said_choices", 1).sweep("telling_hearers", "known")  # R07.fi B98.17 ships `said_choices` 2: one candidate per hearer is the control reading; B49.04 flipped the shipped `telling_hearers`; this reading is of the `known` arm (every person the teller knows)
     p = w.persons["p_low"]
     assert not p.ledger, "the fixture person now holds claims; this arm needs an empty ledger"
     q = Question("q:wa_asym", "need", ("Hh",))
@@ -8782,7 +8786,8 @@ def test_a_verb_is_graded_by_a_contest_or_by_its_task_draw_and_by_nothing_else()
                          "capture": "the body", "lie": "a standing", "establish": "a seat",
                          "confer": "a seat", "revoke": "a seat", "succeed": "a seat",
                          "issue": "a standing", "retain": "a standing", "conspire": "a standing",
-                         "sabotage": "a task", "found": "a task", "build": "a task", "move": "a task", "migrate": "a task", "train": "a task",
+                         "sabotage": "a task", "found": "a task", "build": "a task", "raze": "a task", "move": "a task", "migrate": "a task", "train": "a task",   # B22.31: `raze` IS contested (`a task`, shape (b): the town resists, is ravaged or is razed by the band)
+                         
                          # v12 B25.04, B25.06, B25.14, B25.19: `oblige`, `utter`, `interview` and `tie` ARE contested (`a standing`: the seat, the room, the man questioned, the partner)
                          "oblige": "a standing", "utter": "a standing", "interview": "a standing", "tie": "a standing",
                          # v12 B25.16: `construe` IS contested (`a proposition`: whether his reading of a writ takes, against the stand-in)
@@ -10241,7 +10246,7 @@ def _t4_person(knows=(), holds=("Hh",)):
     """`tiny_world`'s `p_low`, holding a claim on each of `holds` and an `exists:Person` reading of
     each of `knows` -- the `existence` deposit's shape, one of `known_persons`' three sources."""
     w = P.tiny_world()
-    w.fixtures = w.fixtures.sweep("telling_hearers", "known")  # B49.04 flipped the shipped `telling_hearers`; this reading is of the `known` arm (every person the teller knows)
+    w.fixtures = w.fixtures.sweep("said_choices", 1).sweep("telling_hearers", "known")  # R07.fi B98.17 ships `said_choices` 2: one candidate per hearer is the control reading; B49.04 flipped the shipped `telling_hearers`; this reading is of the `known` arm (every person the teller knows)
     p = w.persons["p_low"]
     for i, s in enumerate(holds):
         p.ledger.append(Claim(f"c_h{i}", p.id, s, "stores:grain", 8, 0, "firsthand", 37, "own"))

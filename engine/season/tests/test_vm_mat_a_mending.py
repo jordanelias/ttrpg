@@ -13,11 +13,16 @@ from fractions import Fraction
 
 import pytest
 
+from ..data.fixtures import DEFAULT_FIXTURES
 from ..data import rosters
 from ..loop.effects_economy import _fall, _rise
 from ..loop.effects_shared import _scaled
 from ..seam.contest import Resolution
 from .test_in12_step9 import SITE, _world
+
+import pytest
+
+pytestmark = pytest.mark.notice_off      # R07.fi B98.18: `notice_arm` ships `on`; this file reads what a bystander deposits
 
 WINNING = ("Overwhelming", "Success", "Partial")
 
@@ -457,6 +462,7 @@ def test_a_failed_sabotage_is_a_deed_seen(monkeypatch):
     # and a man at the Site holds the deed naming him
     monkeypatch.undo()                                                           # his walk to `S` is a task row drawn on its own: the band is planted for the sabotage alone
     journeys_arrive(monkeypatch)                                                 # B22.08: and so is the walk itself (`move` contests `a task`): planted to arrive
+    monkeypatch.setitem(DEFAULT_FIXTURES._v, "notice_arm", "off")                # `undo` took the file mark's arm with it (R07.fi B98.18)
     w, d = _resented_world()
     acts = _sabotage_on_wall(w)
     assert [e.kind for e in step(w, d, Act(id="by_mv", actor="p_other", verb="move", payload={"to": "S"}))] == ["travel.moved"]

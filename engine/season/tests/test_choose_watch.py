@@ -30,6 +30,10 @@ from ..loop.driver import SeasonDriver, resolvable_verbs
 from ..state.carriers import Candidate, Person
 from ..state.ids import draw_factory
 
+import pytest
+
+pytestmark = pytest.mark.notice_off      # R07.fi B98.18: `notice_arm` ships `on`; this file reads what a bystander deposits
+
 
 def _play(seed: int, seasons: int, watch=None, wrap=None):
     """`populated.run`'s composition over `build_realm(seed)`, the chooser built with `watch`; `wrap(real)` may
@@ -95,7 +99,7 @@ def _hand_built(monkeypatch, n=8):
 def _deliberate(chooser, i: int):
     p = Person(id=f"p_watch_{i}", name=f"p_watch_{i}")
     p.pursuits = {PURSUITS[i % len(PURSUITS)]: 1.0, PURSUITS[(i + 3) % len(PURSUITS)]: 0.5}
-    chooser(p, SimpleNamespace(question=SimpleNamespace(occasions=())), SimpleNamespace(), lambda: 1)
+    chooser(p, SimpleNamespace(question=SimpleNamespace(occasions=(), source=None)), SimpleNamespace(), lambda: 1)
     return p
 
 
