@@ -1133,6 +1133,12 @@ DEFAULT_FIXTURES = Fixtures(
     # pre-G2 term verbatim, and stays selectable.
     # [JUSTIFIED: engine/season/hole_register.yaml H-194 -- the polarity arm; §F2 gives the term and no sign by role, so the readings are declared and swept legacy / regard / declared]
     stance_polarity="declared",        # `H-194`, swept legacy (control) / regard / declared (SHIPPED, CR-16)
+    # B38.01: which test of a stored affiliation intensity counts as HOLDING it (`person_q.stands_for`, `rosters.yaml: held_readings`), read by `world_q._held`
+    # (`commensurate`, `incompatible_span`), `person_q.confliction` and `conviction_after_crisis`. `any` is every key stored above zero, the reading before the fixture;
+    # `stands` is the affiliations he stands for (an intensity above the scale's midpoint). SHIPPED `any`, the control; the flip is B38.03's.
+    # [JUSTIFIED: engine/season/hole_register.yaml H-1561 -- `site: Fixtures held_reading`, graded `assumption`; swept `any` (control, shipped) / `stands` (live)]
+    # [ASSUMPTION; medium; Jordan to correct; revert: set it back to `any`]
+    held_reading="any",                # `H-1561`, swept any (control, SHIPPED) / stands
     # `H-248` (v10 CR-17; M1, AQ-X1 (b)). WHETHER A PERSON'S CHANCE OF SUCCEEDING ENTERS THE RANKING: the pursuit term of
     # a CONTESTED candidate is multiplied by the person's own believed chance of the bands that write what the
     # term prices (`decision/choose.py::odds_weight`; the chance is `seam/wrappers/sigma.py::believed_chance`, CP-T01-03's

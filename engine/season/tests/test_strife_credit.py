@@ -232,3 +232,18 @@ def test_the_realm_reaches_commensurate_at_the_value_given_and_never_at_the_cont
         POP.run(seasons=1, seed=0, w=w2)
     assert len(calls) >= 1, "the realm never reached the told site at the value given"
     assert w2.content_hash() == SHIPPED[(0, 1)] != control
+
+
+def test_commensurate_takes_three_values_only_at_stands():
+    """B38.01: `commensurate` over every pair of convinced persons of `build_realm(0)` (no season run). At `stands` it takes all
+    three values, `{-1, 0, +1}`; at `any`, the shipped control, `{-1, +1}` (a person holding an affiliation at any intensity is
+    commensurate or strained with another, never unrelated), so the test names the defect it excludes. The `stands` arm is read
+    through `Fixtures.sweep` on the built world; the shipped value stays `any` until B38.03."""
+    w = build_realm(0)
+    convinced = sorted(pid for pid, p in w.persons.items() if p.conviction)
+    pairs = [(a, b) for i, a in enumerate(convinced) for b in convinced[i + 1:]]
+    assert len(pairs) > 100, "too few convinced pairs; the set equality below would be vacuous"
+    assert w.fixtures.get("held_reading") == "any"
+    assert {W.commensurate(w, a, b) for a, b in pairs} == {-1, 1}
+    w.fixtures = w.fixtures.sweep("held_reading", "stands")
+    assert {W.commensurate(w, a, b) for a, b in pairs} == {-1, 0, 1}
