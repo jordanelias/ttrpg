@@ -598,3 +598,25 @@ def test_on_arm_a_hale_person_never_dies_in_a_season_and_all_four_bands_occur():
 def test_planted_below_the_top_floor_a_failing_spell_kills():
     deaths = sum(len(dead) for seed in range(8) for _s, _e, dead in _spell_run(seed, body=700)[1][:1])
     assert deaths > 0, "no person under the top floor died at one barrier of certain strikes, over eight seeds: the second step cannot be seen"
+
+
+# R04.c2d B37.05 (`HAP_A` edit 6): the death census names a death's cause, whether he was warned, and who took his seat.
+def test_death_census_names_cause_warning_and_refill():
+    from types import SimpleNamespace
+    from ..harness import aperture as A
+    w = build_realm(0)
+    holder, office = _seats(w)[0]
+    other = next(p for p in _individuals(w) if p != holder)
+    w.fixtures = w.fixtures.sweep("illness_rate", 1.0).sweep("mortal_wound_ob", {**w.fixtures.get("mortal_wound_ob"), "spell": 99.0})
+    marks = []
+    for _ in range(2):
+        marks.append((len(w.log), {pid: [obj] for pid, obj in _seats(w)}))
+        _matter(w)                 # barrier 1: the hale holder is struck and brought low (a warning); barrier 2: a failing roll kills a body under the top floor
+        w.tick += 1
+    assert holder not in w.persons, "the planted death did not happen"
+    w.add_tenure(Tenure("t_census_refill", other, office, "hold", w.tick))
+    (row,) = [x for x in A.death_census(w, SimpleNamespace(act_of={}), marks)["deaths"] if x["victim"] == holder]
+    assert (row["cause"], row["warned"], row["season"]) == ("spell", True, 1)
+    assert row["refilled"] == {office: (other, w.tick)}
+    # a hunger death, and one with no earlier write, read otherwise
+    assert A._death_cause(SimpleNamespace(act_of={}), SimpleNamespace(causes=[]), None, {}) == "none"
