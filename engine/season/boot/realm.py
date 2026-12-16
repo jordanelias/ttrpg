@@ -31,7 +31,7 @@ from ..data.fixtures import DEFAULT_FIXTURES, REALM_SWEEP, SITE_YIELD, endowment
 from ..data.rosters import (BODY_FACTION, CHANNEL_CLAIM_SOURCE, FACTION_BY_PROP, FACTION_CREED, FACTIONS, FOREIGN_CAST, FOREIGN_SEATS, OFFICES_BY_HOLDER,
                             OFFICES_SEATS, PURSUITS, ROLE_TEMPLATE_OF, RUNG_KINDS, SELF_BELIEVED, authored_remit,
                             faction_prop_id, load_yaml, refuse_a_titled_post_off_its_rung,
-                            remit_or_default, settlement_rung_id, slug, territory_id_of, territory_rung_id, title_domain)
+                            remit_or_default, roster as site_roster, settlement_rung_id, slug, territory_id_of, territory_rung_id, title_domain)
 from ..data.geography import geography
 from ..data.pursuits import temperament_pursuits
 from ..loop.effects import EFFECTS
@@ -822,9 +822,10 @@ def _realm_of(w: World, x) -> "str | None":
 
 def goal_named_seats(w: World) -> dict:
     """`{seat id: the goal ids naming it}` for every seat a loaded goal of object kind `seat_holders` lists, read off the Proposition
-    `seed_goals` minted for it (`Proposition.scope`, the Office ids the listed seats built as). Empty when no goal was seeded (`goals=False`)."""
+    `seed_goals` minted for it (`Proposition.scope`, the Office ids the listed seats built as). Empty when no goal was seeded (`goals=False`). The goals
+    are the world's own (`goals_data.world_rows(w.fixtures)`, B47.08): a drawn Tension's seat is goal-named in the world that drew it."""
     named: dict = {}
-    for g in goals_data.goals():
+    for g in goals_data.world_rows(w.fixtures):
         prop = w.propositions.get(g.id)
         if g.object["kind"] == "seat_holders" and prop is not None:
             for seat in prop.scope or ():
@@ -1504,8 +1505,8 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
     [ASSUMPTION; medium; Jordan to correct; revert: delete the row] The row's kind, `harbour`, is a kind the roster holds.
 
     `tensions` (B12b.45, CL-EVENTS commit (3)) draws ONE card of `tensions.yaml` (`draw_tension`: equally likely, keyed on the world seed) and applies it at the
-    world's making: its `goal` effects' rows join `goals.yaml`'s in the one `seed_goals` call, and its `yield_scale` effects ride a NEW `Fixtures` value by `.sweep` (the shared
-    default is never mutated). A card is a world-gen draw, read once here by no step of the season loop, and adds no World field. `False` (the default) is the CONTROL ARM,
+    world's making: its `goal` effects' rows join `goals.yaml`'s in the one `seed_goals` call and are carried by the world as `Fixtures tension_goals` (B47.08: read by
+    `goals_data.goal(id, fx)` and `world_rows`), and its `yield_scale` effects ride a NEW `Fixtures` value by `.sweep` (the shared default is never mutated). A card is a world-gen draw, read once here by no step of the season loop, and adds no World field. `False` (the default) is the CONTROL ARM,
     and so is `True` over an empty deck or a card with no effects: the realm is byte-identical to the build without it.
 
     `fixtures` (None: `REALM_FIXTURES`, `field_provisioning` on, when `cap` is None -- the shipped realm; `DEFAULT_FIXTURES` when capped, a reduced harness realm whose
@@ -1581,8 +1582,9 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
         # range, so a person individuated mid-season would otherwise hold one.
         w.fixtures = w.fixtures.sweep("generated_attribute_range", None)
     tension = draw_tension(seed) if tensions else None
-    if tension is not None:
-        goals_data.plant(tension.goals)
+    if tension is not None and tension.goals:
+        # B47.08 (H-550): the drawn rows ride THIS world's fixtures (`Fixtures tension_goals`), never the process (`goals_data.plant` is a scenario's).
+        w.fixtures = w.fixtures.sweep("tension_goals", tension.goals)
     if tension is not None and tension.yield_scale:
         w.fixtures = w.fixtures.sweep("territory_yield_scale", tension.yield_scale)
 
@@ -1741,6 +1743,20 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
             s_id = f"s_{_slug(sid)}_{b['slug']}_dwelling"
             w.sites[s_id] = Site(s_id, bid, "dwelling",
                                  condition=w.fixtures.get("condition_scale"))
+            # B11F1.01 (CR-106 (d)): a building row MAY carry `site: {kind, condition}` (a `site_kinds` member and its starting condition; one key, because the
+            # starting condition differs by row). Uniform: any row, no `serves` tag and no name read. No shipped row carries it yet, so no Site is minted here.
+            if "site" in b:
+                spec = b["site"]
+                if not isinstance(spec, dict) or set(spec) != {"kind", "condition"} or spec["kind"] not in site_roster("site_kinds") \
+                        or isinstance(spec["condition"], bool) or not isinstance(spec["condition"], int):
+                    raise Unspecified(f"venues.yaml building {sid}:{b['slug']} carries `site: {spec!r}`", "engine/season/venues.yaml -- buildings",
+                                      needs="`site: {kind: <a site_kinds member>, condition: <an int>}`",
+                                      law="CR-106 (d) -- a venue row's `site:` is exactly a site kind and its starting condition")
+                k_id = f"s_{_slug(sid)}_{b['slug']}_{spec['kind']}"
+                if k_id in w.sites:
+                    raise Unspecified(f"venues.yaml building {sid}:{b['slug']} carries `site: {spec!r}`, whose Site id {k_id!r} is already minted", "engine/season/venues.yaml -- buildings",
+                                      needs="a `site:` kind other than the building's own dwelling", law="CR-106 (d) -- a venue row's `site:` mints a second Site, never replaces one")
+                w.sites[k_id] = Site(k_id, bid, spec["kind"], spec["condition"])
 
     # -- a garrison per settlement, at the settlement (M4, `ED-IN-0279` clause (a)) --------------
     # Jordan ruled WHAT garrison strength is (2026-09-28, M4 planning round 2): a Site's own
