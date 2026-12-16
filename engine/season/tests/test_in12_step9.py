@@ -92,6 +92,9 @@ def test_the_four_rows_are_resolvable_and_declared_uncelled():
     assert set(NEW) <= set(resolvable_verbs())
     cells, uncelled = table("alignment"), table_meta("alignment")["uncelled"]
     for v in NEW:
+        if v == "tend":     # R08.in/1 (S-R08.03) drafted `tend`'s seven cells: it leaves `uncelled:`
+            assert v not in uncelled and all(v in cells[ax] for ax in PURSUIT_AXES), v
+            continue
         assert str(uncelled.get(v) or "").strip(), v
         assert not [ax for ax in PURSUIT_AXES if v in cells[ax]], v
     assert VERB_TABLE["sabotage"].writes == ("Site.condition",) and not VERB_TABLE["sabotage"].counterparty

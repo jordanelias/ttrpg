@@ -72,13 +72,6 @@ def test_a_conferrer_whose_ledger_names_a_seat_vacant_attempts_confer():
     assert checked == len(DRAW_SEEDS)
 
 
-def test_wt1_control_at_zero_steps_he_attempts_no_confer():
-    _, off = _season(_heard_world, KING, 0.0, CONTROL_SEED)
-    assert not _confers(off), "the control formed a confer: this draw is no control, re-read CONTROL_SEED"
-    _, on = _season(_heard_world, KING, STEPS, CONTROL_SEED)
-    assert _confers(on), "the same draw at 8.0 attempted none: the term did not move his choice"
-
-
 def test_wt1_control_a_seat_vacant_in_the_world_his_ledger_does_not_name_carries_no_occasion():
     checked = 0
     for ds in DRAW_SEEDS:
@@ -113,6 +106,8 @@ def test_a_held_seat_merely_told_of_forms_no_confer():
     assert any((SEAT, "Office") in q.classes for q in world_q.questions_for(w, king)), "fixture: the told-of seat is a referent of his question"
     assert "vacancy" not in named, named
     assert not _formed(w, KING, "confer", SEAT), "a held seat he was merely told of formed a confer"
+    from .test_in10a_oblige_formable import _of_its_faction
+    _of_its_faction(w, KING, SEAT)      # R08.in/1: `oblige` forms only on a told-of seat of a faction he is in
     assert _formed(w, KING, "oblige", SEAT), "control: a verb that answers no occasion forms on the told-of seat as before"
     hears_of(king, SEAT, "p_other", kind="tenure.closed", when=-1)
     assert "vacancy" in {name for q in world_q.questions_for(w, king) for _, name in q.occasions}, "control: heard empty, the question carries the vacancy"

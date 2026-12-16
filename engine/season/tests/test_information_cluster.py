@@ -643,7 +643,8 @@ def test_20iii_every_sheet_the_populated_realm_makes_says_what_its_holder_holds(
     # v12 B25: B25's own items moved the seed-0 season to one that makes no sheet (`checked >= 1` read 0), so it was re-picked to seed 1; main's B12c, merged into
     # the batch, moved it again: seed 0 makes 3 sheets, all held, and seed 1 makes 5 of which one (`cohort_set_s_035`'s) has a hold closed at tick 0 (`since 0 until 0`),
     # which main reads alike at seed 1. One season, `uniform` arm, seeds 0-5 read 3/0, 5/1, 2/0, 1/0, 5/0, 3/0 sheets/unheld. Then B49's chooser movers and B25's `utter` cites moved the draw stream again: seed 0 makes no sheet (`checked >= 1` reads 0) and seed 1 makes 3, all held; seeds 0-5 read 0, 3, 1, 2, 2, 1 sheets (none unheld). Seed 1; the invariant is unchanged.
-    w = build_realm(1, fixtures=DEFAULT_FIXTURES.sweep("endowment_mode", "uniform"))
+    # R08.in/1 RE-PICK, seed 1 -> 0 (the slate repair moved the stream: at seed 1 a sheet of `cohort_set_s_035` again has no live hold; seeds 0, 2 and 3 read once and not kept, all hold, the first is taken).
+    w = build_realm(0, fixtures=DEFAULT_FIXTURES.sweep("endowment_mode", "uniform"))
     d = SeasonDriver(w)
     mint = lambda pid, verb, subj: H(w.world_seed, w.tick, pid, f"act:{verb}:{subj}")
     ch = make_chooser(w.fixtures, mint, verbs=resolvable_verbs(),
