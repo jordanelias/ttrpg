@@ -6,7 +6,8 @@ Each test here can observe the failure it excludes (CLAUDE.md section 0.1 pt 2, 
 * the check reds when one pinned value is edited by hand (a primitive vector, a draw vector, a slice's hash);
 * it reds when a registry row changes and the pins are not rebuilt;
 * CONTROL: the same check over the untouched artifact reports nothing, so the red was the edit;
-* the slice-1 pin of seed 0 is what the game computes now (the one test here that runs the realm).
+* the `surface` block's `content_hash` is slice 2's, and a rebuilt block whose hash is not slice 2's reds the check (B41.07);
+* the slice-1 pin of seed 0 is what the game computes now, and the surface seats are the declared rule (the two tests that run a realm).
 
 `check` takes the seed runner as an argument: the seeded realms cost minutes, so the check-reds tests hand it the
 artifact's own blocks (the comparison is what they observe). The whole round trip under two hash seeds is run once by the
@@ -29,8 +30,8 @@ def _pins():
 
 
 def _echo(pins):
-    """A seed runner that hands back the artifact's own block for (slice, seed): only the comparison is under test."""
-    return lambda slice_no, seed: copy.deepcopy(pins[f'slice{slice_no}']['seeds'][str(seed)])
+    """A seed runner that hands back the artifact's own block for (block name, seed): only the comparison is under test."""
+    return lambda name, seed: copy.deepcopy(pins[name]['seeds'][str(seed)])
 
 
 def _check(pins, runner=None, registries=None):
@@ -79,9 +80,9 @@ def test_check_reds_when_the_game_moves_and_the_pins_do_not():
     pins = _pins()
     moved = _echo(pins)
 
-    def runner(slice_no, seed):
-        block = moved(slice_no, seed)
-        if (slice_no, seed) == (1, 2):
+    def runner(name, seed):
+        block = moved(name, seed)
+        if (name, seed) == ('slice1', 2):
             block['noact']['hash'] = '1' * 32
         return block
 
@@ -105,6 +106,35 @@ def test_check_reds_on_a_registry_row_changed_without_a_rebuild(tmp_path):
     assert problems and any(p.startswith('registries.') for p in problems), problems
     # control: the registries as they stand check clean
     assert _check(pins, registries=paths) == []
+
+
+def test_the_surface_block_content_hash_equals_slice_two():
+    pins = _pins()
+    checked = 0
+    for seed in ('0', '1', '2'):
+        assert pins['surface']['seeds'][seed]['content_hash'] == pins['slice2']['seeds'][seed]['hash']
+        assert pins['surface']['seeds'][seed]['rows'], 'no deliberation row is pinned: the block observes nothing'
+        checked += 1
+    assert checked == 3
+    # the falsifier: the trace moved the run. The runner hands back a surface block whose hash is not slice 2's, and the pin is
+    # edited to match it, so the only thing left to red is the block's own claim.
+    moved = copy.deepcopy(pins)
+    moved['surface']['seeds']['1']['content_hash'] = '2' * 32
+    problems = _check(moved, _echo(moved))
+    assert problems and any('surface.seeds.1.content_hash' in p for p in problems), problems
+
+
+def test_the_surface_seats_are_the_declared_rule():
+    from engine.season.boot.realm import COHORT_PREFIX, build_realm
+    from engine.season.harness import port_oracle
+    w = build_realm(0)
+    ids = sorted(w.persons)
+    named = [p for p in ids if not p.startswith(COHORT_PREFIX)][:6]
+    cohorts = [p for p in ids if p.startswith(COHORT_PREFIX)][:2]
+    assert len(named) == 6 and len(cohorts) == 2
+    assert port_oracle.surface_seats(w) == tuple(named + cohorts) == tuple(_pins()['surface']['seeds']['0']['seats'])
+    # control: the prefix is the world's own reading of a cohort
+    assert all(w.persons[p].is_cohort for p in cohorts) and not any(w.persons[p].is_cohort for p in named)
 
 
 def test_the_integer_contract_vectors_reach_past_2_63():

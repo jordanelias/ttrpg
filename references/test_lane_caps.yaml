@@ -255,8 +255,8 @@ lanes:
         added: 1
         behaviour: a Close Knot broken from positive strain lands a Conviction Scar on honour in the conviction record, none at strain 0 or below, and a lateral import that fails raises (test_knots_ed912.py)
       - batch: R04.c1-1
-        added: 8
-        behaviour: "tests/valoria/test_oracle_pins.py: the committed oracle pins round-trip against the game (slices 1 and 2, the surface block and its seat rule, the integer vectors past 2^63), and the exporter's blocking --check reds on a hand-edited pin, vector, slice or registry row and on a moved game with unmoved pins"
+        added: 10
+        behaviour: "tests/valoria/test_oracle_pins.py (B41.06 and .07; the surface block's content hash equals slice 2's and its seats are the declared rule): the committed oracle pins round-trip against the game (slices 1 and 2, the surface block and its seat rule, the integer vectors past 2^63), and the exporter's blocking --check reds on a hand-edited pin, vector, slice or registry row and on a moved game with unmoved pins"
   combat:
     base: 497
     warrants:

@@ -11,8 +11,8 @@
     draw type and its samplers, the float contract (`fmath`), the registries' digests. A change to one of these writes an
     `ED-GO-` row.
   * THE BEHAVIOUR PINS -- what a port is CHECKED against and what moves with the game: the per-seed slice 1 (the build, the
-    initial world's snapshot digest, two seasons with no act, the trace and the function list) and slice 2 (two seasons played
-    by the shipped chooser, per lap). A mover re-runs `--build` in its own commit and says so there; no ledger row.
+    initial world's size by store, two seasons with no act, the trace and the function list), slice 2 (two seasons played
+    by the shipped chooser, per lap) and the `surface` block (what the declared seats were offered on a run that is slice 2's). A mover re-runs `--build` in its own commit and says so there; no ledger row.
 
 `--check` does the cheap half first (the registries and the `primitives` block, seconds) and stops there if it reds; only a
 current cheap half pays for the seeded realms (one fresh process per (slice, seed), run in parallel, in the caller's
@@ -42,7 +42,7 @@ sys.path.insert(0, str(REPO))
 OUT = REPO / 'engine' / 'engine_params' / 'oracle_pins.json'
 REGISTRIES = ('engine/engine_params/composition.json', 'engine/engine_params/season_registries.json')
 SEEDS = (0, 1, 2)
-SLICES = (1, 2)
+BLOCKS = ('slice1', 'slice2', 'surface')
 SCHEMA_VERSION = 1
 
 
@@ -181,24 +181,32 @@ def static_blocks(repo: Path, registries: dict) -> dict:
 def subprocess_runner(repo: Path):
     """The default seed runner: `python -m engine.season.harness.port_oracle --slice S --seed N --json` in a fresh process (a warm one
     would leave a function out of the slice-1 list, a cache already filled), under the caller's environment and hash seed."""
-    def run(slice_no: int, seed: int) -> dict:
-        r = subprocess.run([sys.executable, '-m', 'engine.season.harness.port_oracle', '--slice', str(slice_no), '--seed', str(seed), '--json'],
+    def run(name: str, seed: int) -> dict:
+        flags = {'slice1': ['--slice', '1'], 'slice2': ['--slice', '2', '--part', 'run'], 'surface': ['--slice', '2', '--part', 'surface']}[name]
+        r = subprocess.run([sys.executable, '-m', 'engine.season.harness.port_oracle', *flags, '--seed', str(seed), '--json'],
                            cwd=repo, capture_output=True, text=True)
         if r.returncode != 0:
-            _fail(f'port_oracle --slice {slice_no} --seed {seed} exited {r.returncode}:\n{r.stderr[-2000:]}')
+            _fail(f'port_oracle {" ".join(flags)} --seed {seed} exited {r.returncode}:\n{r.stderr[-2000:]}')
         return json.loads(r.stdout.strip().splitlines()[-1])
     return run
 
 
-def seeded_blocks(run_seed, slices=SLICES, seeds=SEEDS, workers: int = 4) -> dict:
-    """`{'slice1': {'seasons': 2, 'seeds': {'0': block, ...}}, ...}`; the jobs run in parallel and are assembled in a fixed order."""
-    jobs = [(s, seed) for s in slices for seed in seeds]
+def seeded_blocks(run_seed, names=BLOCKS, seeds=SEEDS, workers: int = 4) -> dict:
+    """`{'slice1': {'seeds': {'0': block, ...}}, ...}`; the jobs run in parallel (the slowest first) and are assembled in a fixed order."""
+    jobs = [(n, seed) for n in names for seed in seeds]
     with ThreadPoolExecutor(max_workers=workers) as pool:
-        results = list(pool.map(lambda j: run_seed(*j), jobs))
-    out = {f'slice{s}': {'seeds': {}} for s in slices}
-    for (s, seed), block in zip(jobs, results):
-        out[f'slice{s}']['seeds'][str(seed)] = block
+        results = list(pool.map(lambda j: run_seed(*j), sorted(jobs, key=lambda j: j[0] == 'slice1')))
+    done = dict(zip(sorted(jobs, key=lambda j: j[0] == 'slice1'), results))
+    out = {n: {'seeds': {}} for n in names}
+    for n, seed in jobs:
+        out[n]['seeds'][str(seed)] = done[(n, seed)]
     return out
+
+
+def consistency(blocks: dict) -> list:
+    """Claims the blocks make about each other: a seed's `surface.content_hash` is its slice 2's hash (the trace did not move the run)."""
+    return [f'surface.seeds.{seed}.content_hash' for seed, s in blocks['surface']['seeds'].items()
+            if s['content_hash'] != blocks['slice2']['seeds'][seed]['hash']]
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -210,6 +218,8 @@ def build(repo: Path, run_seed, sha: str, registries: dict) -> dict:
            'schema_version': SCHEMA_VERSION, 'oracle': {'sha': sha}}
     doc.update(static_blocks(repo, registries))
     doc.update(seeded_blocks(run_seed))
+    if consistency(doc):
+        _fail(f'refusing to write: {", ".join(consistency(doc))} is not its slice 2 hash (the trace moved the run)')
     return doc
 
 
@@ -248,7 +258,7 @@ def check(pins: dict, repo: Path, run_seed, registries: dict) -> list:
     seeded = seeded_blocks(run_seed)
     for key in seeded:
         problems += diff(pins.get(key, '<missing>'), seeded[key], key)
-    return problems
+    return problems + consistency(seeded)
 
 
 def _dumps(v, depth: int = 0) -> str:
@@ -282,7 +292,7 @@ def main(argv) -> int:
             print(f'[oracle-pins] DRIFT -- {len(problems)} pinned value(s) differ from the oracle; first: {", ".join(problems[:8])}. '
                   f'Run: python tools/export_oracle_pins.py   (a mover re-runs --build in its own commit)')
             return 1
-        print('[oracle-pins] OK -- the registries, the primitives and slices 1 and 2 at seeds 0 to 2 equal the pins.')
+        print('[oracle-pins] OK -- the registries, the primitives, slices 1 and 2 and the surface block at seeds 0 to 2 equal the pins.')
         return 0
     doc = build(REPO, run_seed, _head_sha(REPO), registries)
     OUT.write_text(_dumps(doc) + '\n', encoding='utf-8')
