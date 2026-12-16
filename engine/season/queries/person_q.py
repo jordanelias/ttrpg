@@ -813,6 +813,14 @@ def cited_support(ledger, cites, weigh=None, *, tick: int = 0, decay: int = 0) -
     return LedgerReader(ledger, weigh, tick=tick, decay=decay)._support(matches)[0]
 
 
+def cited_roots(ledger, holder: str, cites) -> int:
+    """HOW MANY INDEPENDENT ROOTS THE CLAIMS A CONCLUSION CITES HAVE (v12 B26.13, `14_VERBS_MATERIAL_E` §3 step 3): the distinct `claim_origin`s among the cited claims the holder
+    holds -- a firsthand claim is his own root, a told one its chain's first teller -- so one teller repeating himself is one root and two who each told him are two. 0 for cites he
+    does not hold. Read by `reconstruct`'s roll (`seam/wrappers/sigma.py::_read_social_roll`: one `proofs` level per root beyond the first). Holder-side, World-free."""
+    ids = set(cites or ())
+    return len({claim_origin(c.chain, holder) for c in ledger if c.id in ids})
+
+
 def concluded_cells(ledger, holder: str, kinds) -> list:
     """THE HOLDER'S OWN READING OF WHO DID A DEED, AS THE CELL A CONCLUSION IS TOLD AS: one claim `(the one it was done to, concluded:<kind>, doer)` per resolved deed in
     `ledger` (`_concluded`; a `Claim` carrying the deed claim's own id, `when`, `source` and `confidence`), for `record`'s pairing of a told conclusion against what he saw

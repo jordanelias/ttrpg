@@ -66,3 +66,95 @@ def test_research_forms_on_papers_he_has_heard_of_where_he_stands_and_teaches_co
         assert not [t for t in w2.persons[READER].tenures if t.kind == "hold" and t.object == rid3], band
         checked += 1
     assert checked == 2
+
+
+# ======================================================================================
+# v12 B26.13 (`14_VERBS_MATERIAL_E` §3): `reconstruct` CONCLUDES. It forms only where his own ledger names a doer of a deed done to the subject (`person_q.conclusion_cites`, the value
+# space; a subject with none is declined at formation), it is drawn `demanding` with one `proofs` level per independent root beyond the first among the claims it cites, and at a winning
+# band WITNESS deposits the conclusion to its maker. A hand-built world: the realm's covert deeds are of kinds that conclude nothing yet (`record.forged`; S-R04.c7.05).
+# ======================================================================================
+VICTIM, KILLER, NAMED_WRONG, LIAR = "p_king", "p_other", "p_high", "p_mid"
+DEED = "person.died"
+
+
+def _concluder(seed):
+    """`tiny_world` at `seed`: `p_low` saw `p_other` do the death of `p_king` (the deed's actor, firsthand) and was told by `p_mid` that `p_high` did it (a told death and a told sighting
+    naming the wrong hand, so his ledger names two doers and the suspect is his choice)."""
+    from ..epistemic import Seen
+    from ..queries import person_q
+    w = P.tiny_world()
+    w.world_seed = seed
+    stratum = next(iter(person_q._KIND_STRATA[DEED]))
+    led = w.persons[WRITER].ledger
+    led.append(Claim("c_death_own", WRITER, VICTIM, DEED, True, 0, "firsthand", 100, "own"))
+    led.append(Claim("c_seen_own", WRITER, VICTIM, "seen", Seen(stratum=stratum, who=KILLER), 0, "firsthand", 100, "own"))
+    led.append(Claim("c_death_told", WRITER, VICTIM, DEED, True, 1, "told_by", 100, "own", chain=(LIAR,)))
+    led.append(Claim("c_seen_told", WRITER, VICTIM, "seen", Seen(stratum=stratum, who=NAMED_WRONG), 1, "told_by", 100, "own", chain=(LIAR,)))
+    return w
+
+
+def _reconstructs_on(w, subject):
+    from ..decision.options import opening_set
+    from ..state.carriers import Question, View
+    p = w.persons[WRITER]
+    q = Question("q_b2613", "claim_landed", (subject,), "")
+    return [c for c in opening_set(p, View(p.id, [], w.fixtures.get("view_k"), q), q, w.fixtures) if c.verb == "reconstruct"]
+
+
+def test_reconstruct_deposits_a_conclusion_and_sometimes_a_wrong_name():
+    """FI-03's §3 gate over 20 seeds: the shipped chooser picks his suspect (a draw weighted by support, `choose.settle_conclusions`), the act is drawn through the real fold at its row's
+    difficulty, and WITNESS deposits `(p_king, concluded:person.died, doer)` to its maker. Over the seeds a conclusion is deposited in more than zero acts and the suspect he concludes
+    on is the man who did it in some runs and the man his ledger was lied to about in others; every deposit is the act's own suspect at Success and Overwhelming, the deed alone
+    (`True`) at Partial, nothing at Failure, so no deposit names a man his ledger does not name and a wrong suspect is deposited whenever his draw wins. Whether a WRONG NAME IS
+    DEPOSITED at these 20 seeds is the row's reading (printed, read once), not asserted. CONTROLS: `reconstruct` is not withheld; a subject his ledger names no doer for forms none
+    (`p_mid`, of whom he holds nothing), and with every sighting gone the victim forms none either."""
+    from ..data.matrix import WriteClass
+    from ..decision.choose import make_ranker
+    from ..loop.driver import mint_token
+    from ..state.carriers import Question, View
+    from ..state.ids import draw_factory
+    assert "reconstruct" not in P.tiny_world().fixtures.get("withheld_verbs")
+    w0 = _concluder(0)
+    assert _reconstructs_on(w0, LIAR) == [], "control: no deed done to him in his ledger, no reconstruct"
+    w0.persons[WRITER].ledger[:] = [c for c in w0.persons[WRITER].ledger if c.predicate != "seen"]
+    assert _reconstructs_on(w0, VICTIM) == [], "control: his ledger names no doer, no reconstruct"
+    table, checked = [], 0
+    for seed in range(20):
+        w = _concluder(seed)
+        p = w.persons[WRITER]
+        v = View(p.id, [], w.fixtures.get("view_k"), Question("q_b2613", "claim_landed", (VICTIM,), ""))
+        (c,) = make_ranker(w.fixtures, verbs=frozenset({"reconstruct"}), draw=draw_factory(seed, lambda: 0))(p, v)
+        act = Act(id=f"rc{seed}", actor=p.id, verb="reconstruct", payload={"subject": VICTIM, **c.operands})
+        d = SeasonDriver(w)
+        from ..data.matrix import Step
+        w.step = Step.RESOLVE
+        w.acts.append(act)
+        evs = d.resolve(mint_token(w, WriteClass.ACTS), [act], contest_max_depth=w.fixtures.get("contest_max_depth"))
+        mine = [e for e in evs if e.causes and e.causes[0] == act.id]
+        w.log.extend(e for e in evs if e not in w.log)
+        w.step = Step.WITNESS
+        d.witness(mint_token(w, WriteClass.INTERIOR), mine)
+        named = [x.value for x in p.ledger if x.predicate == f"concluded:{DEED}"]
+        chosen, (band,) = c.operands["concluded"][2], [e.degree for e in mine]
+        table.append((seed, chosen, band, named))
+        assert named == {"Overwhelming": [chosen], "Success": [chosen], "Partial": [True], "Failure": []}[band], (seed, chosen, band, named)
+        checked += 1
+    assert checked >= 20
+    print("\nseed, chosen, band, deposited:", *table, sep="\n")
+    assert [n for *_x, n in table if n], table
+    assert {KILLER, NAMED_WRONG} == {chosen for _s, chosen, *_x in table}, table
+
+
+def test_two_roots_win_more_often_than_one_at_the_same_pool():
+    """The `proofs` source: one level per independent root beyond the first among the claims a conclusion cites (`person_q.claim_origin`), so the same act at the same pool carries more
+    leverage when two tellers name the doer than when one does, and the roll's odds of a winning band rise. CONTROL: one root brings no level (zero leverage from it)."""
+    from ..seam.wrappers import sigma
+    w = _concluder(0)
+    act1 = Act(id="rc_one", actor=WRITER, verb="reconstruct",
+               payload={"subject": VICTIM, "concluded": (VICTIM, DEED, KILLER), "cites": ("c_death_own",)})
+    act2 = Act(id="rc_two", actor=WRITER, verb="reconstruct",
+               payload={"subject": VICTIM, "concluded": (VICTIM, DEED, KILLER), "cites": ("c_death_own", "c_death_told")})
+    one = sigma.contest_input(w, [WRITER], verb="reconstruct", subject=VICTIM, examined=VICTIM, act=act1)
+    two = sigma.contest_input(w, [WRITER], verb="reconstruct", subject=VICTIM, examined=VICTIM, act=act2)
+    assert (one.proofs, two.proofs) == (0.0, 1.0), (one.proofs, two.proofs)
+    assert one.pool == two.pool and two.leverage > one.leverage, (one, two)

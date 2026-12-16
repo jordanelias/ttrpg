@@ -12637,8 +12637,8 @@
         {
           "verb": "reconstruct",
           "public": false,
-          "difficulty": "routine",
-          "difficulty_note": "B07.11 (premise-check F3, UNDECIDED (13) (ii)): `routine`, the inquiries' level (B05.23, T13 edit 7: the inquiries stay `routine`); 18-A's `plain` applies only where no verb lane has stated a level. Read by the draw only (`task_draw_arm` `on`). [ASSUMPTION; medium; Jordan to correct; revert: `plain`]",
+          "difficulty": "demanding",
+          "difficulty_note": "v12 B26.13 (`14_VERBS_MATERIAL_E` \u00a73 step 3): `demanding` -- assembling who did it out of what he holds is harder than a look -- and CORROBORATION IS LEVERAGE: the `proofs` source brings one level per independent root beyond the first among the deed claims the conclusion cites (`seam/wrappers/sigma.py::_read_social_roll`, `person_q.cited_roots`), soft-capped with every other level. [ASSUMPTION; medium; Jordan to correct; revert: `routine`, B07.11's level, and no `proofs` from the cites.] Read by the draw only (`task_draw_arm` `on`).",
           "capability": "inquiry",
           "stratum": "uncontested_material",
           "eligibility": [
@@ -12650,12 +12650,21 @@
             "attr.mind.focus"
           ],
           "governing_note": "B05.25 (`proposals/2026-11-13-verb-governing-attributes.md` \u00a72) [ASSUMPTION; medium; Jordan to correct at BA1.13].",
-          "requires": "the actor holds a claim on the subject",
+          "requires": "the actor holds a claim on the subject, and is one person",
           "requires_typed": {
-            "form": "own_ledger",
-            "of": "subject"
+            "all": [
+              {
+                "form": "own_ledger",
+                "of": "subject"
+              },
+              {
+                "form": "relation",
+                "of": "actor",
+                "relation": "individual"
+              }
+            ]
           },
-          "requires_typed_note": "`fieldwork_v30.md:298` -- *Reconstruct \u00b7 Recall \u00b7 Assemble existing evidence into a coherent picture. No new information gathered \u2014 this action synthesises.* The precondition is that there IS assembled evidence, and `fieldwork_v30.md:256`'s Evidence Track is a count over what the investigator holds -- which in this loop is the actor's own ledger, the one ledger `04 \u00a7B.2`'s F8 carve-out lets the fold read. Same form and same cell shape as `tell`. \u26a0 WHAT THIS CELL DOES NOT CARRY IS THE OBSTACLE, AND CANON GIVES ONE: `Ob = (threshold \u2212 current progress), min 1` (:298), where the threshold is 3 / 5 / 8 by investigation scope (`:262-264`) chosen at opening BY A GM (`:266`) -- a role this engine does not have. A `Question` carries `(id, source, referents, about)` and no scope, so there is nothing to read a threshold off; picking one is \u00a742.2.1's invented number. ED-FI-0009.",
+          "requires_typed_note": "v12 B26.13 (`14_VERBS_MATERIAL_E` \u00a73 step 6): `fight`'s `individual` conjunct of `actor` joins -- a population does not reason a deed out [ASSUMPTION; medium; Jordan to correct; revert: the single `own_ledger` clause]. The `own_ledger` clause stays UNNAMED: a named one would make the act carry `said` (`opening_set`'s telling hook); what the act carries is the conclusion (`concluded`), and a subject with none is declined at formation. `fieldwork_v30.md:298` -- *Reconstruct \u00b7 Recall \u00b7 Assemble existing evidence into a coherent picture. No new information gathered \u2014 this action synthesises.* The precondition is that there IS assembled evidence, and `fieldwork_v30.md:256`'s Evidence Track is a count over what the investigator holds -- which in this loop is the actor's own ledger, the one ledger `04 \u00a7B.2`'s F8 carve-out lets the fold read. Same form and same cell shape as `tell`. \u26a0 WHAT THIS CELL DOES NOT CARRY IS THE OBSTACLE, AND CANON GIVES ONE: `Ob = (threshold \u2212 current progress), min 1` (:298), where the threshold is 3 / 5 / 8 by investigation scope (`:262-264`) chosen at opening BY A GM (`:266`) -- a role this engine does not have. A `Question` carries `(id, source, referents, about)` and no scope, so there is nothing to read a threshold off; picking one is \u00a742.2.1's invented number. ED-FI-0009.",
           "writes": [],
           "writes_note": "\u2014 (as `examine`. \u26a0 AND CANON WANTS MORE THAN A CLAIM HERE: `:278` makes a FAILED Reconstruct produce a plausible but WRONG conclusion the player acts on. A Claim carries `value` and `confidence` (`state/carriers.py:121-131`), so the carrier exists -- what is missing is the degree that would decide which to mint, which is the same ruling)",
           "emits": {

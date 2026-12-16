@@ -670,8 +670,11 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                     if concluded is None:
                         concluded = conclusion_cites(p.ledger, p.id, COVERT_KINDS)
                     named_by = tuple((k, ids) for k, ids in concluded.items() if k[0] == subject)
-                    if named_by:
-                        conclusions = named_by
+                    # v12 B26.13 (`14_VERBS_MATERIAL_E` §3 step 2): AND A SUBJECT HIS LEDGER NAMES NO DOER FOR IS DECLINED -- a reconstruct with nothing to conclude is a still
+                    # scene (B26.06's hold), so the act forms only where it carries a conclusion. This supersedes B11.73's "the key is absent, the act folds as any reconstruct".
+                    if not named_by:
+                        continue
+                    conclusions = named_by
                 for said_rank, said in enumerate(saids):
                     cand_ops = ops
                     if said is not None:
