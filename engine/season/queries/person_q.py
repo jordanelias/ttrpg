@@ -2591,6 +2591,14 @@ ABOUT_KEYS = {kind: m["subject"] for kind, m in _requires.RECORD_SOURCED_OPERAND
               if "subject" in m}
 
 
+def doubted(claims) -> frozenset:
+    """THE PAPERS THIS HOLDER KNOWS ARE FALSE (B26.02, `16_PESSIMIST_FI_B` edit 1): the subject of every held claim whose predicate is a `COVERT_KINDS` member
+    with a true value -- `(paper, record.forged, True)` is a holder who saw the forging. His own ledger only (AX-2), no World. The kinds come from the roster, so a
+    covert kind that writes no Record adds ids no content claim has and changes nothing. No caller yet: B26.03 (`options.held_record_claims`) and B26.04
+    (`ledger_names`) read it."""
+    return frozenset(c.subject for c in claims if c.predicate in COVERT_KINDS and c.value is True)
+
+
 def ledger_names(claims) -> frozenset:
     """EVERY ID THIS HOLDER HAS BEEN TOLD OF, from their OWN claims only (IN-10 (a), AX-2): the
     subject of every claim they hold -- a deposit, chiefly a witness's `tenure.opened` claim about a
