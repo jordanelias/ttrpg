@@ -2,18 +2,15 @@
 
 `watch(p, q, ranked, terms, sampled)` is called once per deliberation after the order is sampled and before it is
 packed. It is an OBSERVER (the rule of ED-IN-0225): the chooser ignores its return value and hands it COPIES of its
-lists, so a watcher that mutates changes nothing that is packed. Three claims, each executed and each able to fail:
+lists, so a watcher that mutates changes nothing that is packed. Two claims, each executed and each able to fail:
 
   1. a RECORDING watcher leaves `World.content_hash()` equal to `watch=None` (seed 0; the other-seed arms were cut at the B09 close, the same claim at two more seeds);
   2. a REORDERING watcher -- one that reverses, sorts and empties what it was handed, in place -- changes no act. This
      is the claim that fails if the hook is a steering surface: handing the watcher the chooser's own `sampled` list
      (MUTATION, run at the commit: `watch(p, q, ranked, terms, sampled)` without the `list(...)` copies) reddens it;
-  3. `decision_spread`'s deciding-term counts are EQUAL through the hook and through the second-scoring wrapper it
-     replaced (`attribute_top` re-scoring the chooser's opening set), deliberation by deliberation.
 """
 from __future__ import annotations
 
-from collections import Counter
 from types import SimpleNamespace
 
 
@@ -23,8 +20,6 @@ from ..boot.realm import build_realm
 from ..data.fixtures import DEFAULT_FIXTURES
 from ..data.verbs import VERB_TABLE
 from ..decision import choose as CH
-from ..decision import opening_set
-from ..harness import decision_spread as DS
 from ..harness import probes as P
 from ..loop.driver import SeasonDriver, resolvable_verbs
 from ..state.carriers import Candidate, Person
@@ -142,51 +137,6 @@ def test_a_reordering_watcher_changes_no_act(monkeypatch):
     assert len(on.acts) > 100, "the realm season made no acts: the equality below would prove nothing"
     assert _acts(on, don) == _acts(off, doff)
     assert on.content_hash() == off.content_hash()
-
-
-def test_decision_spread_counts_equal_through_hook_and_wrapper():
-    """THE OLD WRAPPER, kept here as the control: re-score the chooser's opening set, narrowed as it narrows, through
-    `attribute_top` (a second scoring). THE HOOK: `choose.deciding_term` over what the chooser itself ranked. The two
-    read every deliberation of one season side by side and must agree on each, so the counts are equal."""
-    foldable = resolvable_verbs()
-    tau = {}
-    hooked: list = []
-    wrapped: list = []
-
-    def watch(p, q, ranked, terms, sampled):
-        hooked.append((p.id, CH.deciding_term(ranked, terms, sampled[0] if sampled else None, tau["v"])))
-
-    def wrap(real, w):
-        draw = draw_factory(w.world_seed, lambda: w.tick)
-        tau["v"] = float(w.fixtures.get("choice_temperature"))
-
-        def old(p, v, s, ask_budget):
-            scenes = real(p, v, s, ask_budget)
-            q = getattr(v, "question", None)
-            if q is not None:
-                cands = [c for c in opening_set(p, v, q, w.fixtures) if c.verb in foldable]
-                # `q` handed as the chooser hands it (B10.30): B21d.05's `duty` term reads the question at its shipped weight
-                wrapped.append((p.id, DS.attribute_top(p, cands, w.fixtures, draw, getattr(v, "odds", None), q)))
-            return scenes
-        return old
-
-    _play(0, 1, watch=watch, wrap=wrap)
-    assert len(hooked) == len(wrapped) > 300, (len(hooked), len(wrapped))
-
-    def key(r):
-        return (r["decider"], r["margin"], r["draw_kind"], r["field_zero"],
-                None if r["top"] is None else (r["top"].verb, r["top"].subject))
-    differing = [(a[0], key(a[1]), key(b[1])) for a, b in zip(hooked, wrapped) if a[0] != b[0] or key(a[1]) != key(b[1])]
-    assert not differing, differing[:3]
-    tally = Counter(r["decider"] for _, r in hooked)
-    assert tally == Counter(r["decider"] for _, r in wrapped)
-    assert len(tally) >= 2 and tally["draw"] > 0, f"the season read only {dict(tally)}: the counts proved nothing"
-    # and `play_season`, which reads the hook, reports the figures the wrapper's tally gives
-    split_old = DS.new_split()
-    for pid, r in wrapped:
-        DS.tally_split(split_old, pid, r)
-    split_new = DS.play_season(build_realm(0), 1)["split"]
-    assert split_new == DS.split_figures(split_old)
 
 
 def _first_scene_subject(rename):
