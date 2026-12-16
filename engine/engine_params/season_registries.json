@@ -4996,6 +4996,14 @@
             "beneficiary"
           ]
         },
+        "held_readings": {
+          "source": "B38.01 (`20_NARRATIVE_A_stands_for` edit 1, ED-WR-0056): which test of a stored affiliation intensity counts as HOLDING it.",
+          "note": "THE ARMS OF `Fixtures.held_reading`, read by `queries/person_q.py::stands_for`, the one owner of which affiliations a person holds for every yes-or-no question (is he commensurate with another, does his own set strain, can this act scar him, which creed can a crisis fold into). `any` is the CONTROL: every key stored above zero, the reading before this roster. `stands` is the affiliations he stands for: `conviction_stand(p, a) > 0`, an intensity above the scale's midpoint. A reading outside this set is refused where it is read, never read as `any`. [ASSUMPTION: the roster's name and shape -- basis: `stance_polarities` is the tree's form for a swept string arm; Jordan to correct.]",
+          "values": [
+            "any",
+            "stands"
+          ]
+        },
         "regard_signs": {
           "source": "B10.11 (`02_CHAR_scar_cap_and_regard_unit` Addendum, H-337, H-282; `17_CENSUS_C1A_02` W4): the sign of regard, a column of the verb row.",
           "note": "THE VALUES OF `verb_table.yaml: regard_sign`, read by `data/verbs.py::_load_verb_table` (a value outside this set is refused) and by `decision/choose.py::_stance_arm` under `stance_polarity: declared`. `+1`: a person's liking for the act's subject pulls him toward the act; `-1`: away from it; `0`: it reads nothing (regard for a person says nothing about whether to look into him or travel to him). A row naming none is given the sign the table read before the column: `-1` where the act is done against its subject (`VerbRow.opposed_to_subject`: contested against it, or an `opposed_without_prize` row), else `+1`. No cell is authored (BA1's content).",

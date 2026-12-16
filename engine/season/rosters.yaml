@@ -3935,6 +3935,18 @@ rosters:
       in place of its subject; a row with no such person reads the subject. Not shipped: `declared` is.
     values: [legacy, regard, declared, beneficiary]
 
+  held_readings:
+    source: >-
+      B38.01 (`20_NARRATIVE_A_stands_for` edit 1, ED-WR-0056): which test of a stored affiliation intensity counts as HOLDING it.
+    note: >-
+      THE ARMS OF `Fixtures.held_reading`, read by `queries/person_q.py::stands_for`, the one owner of which affiliations a person holds
+      for every yes-or-no question (is he commensurate with another, does his own set strain, can this act scar him, which creed can a
+      crisis fold into). `any` is the CONTROL: every key stored above zero, the reading before this roster. `stands` is the affiliations he
+      stands for: `conviction_stand(p, a) > 0`, an intensity above the scale's midpoint. A reading outside this set is refused where it is
+      read, never read as `any`. [ASSUMPTION: the roster's name and shape -- basis: `stance_polarities` is the tree's form for a swept
+      string arm; Jordan to correct.]
+    values: [any, stands]
+
   regard_signs:
     source: >-
       B10.11 (`02_CHAR_scar_cap_and_regard_unit` Addendum, H-337, H-282; `17_CENSUS_C1A_02` W4): the sign of regard, a column of the verb row.

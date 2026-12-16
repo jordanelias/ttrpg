@@ -299,7 +299,7 @@ def deliberation_memo(p: Person, fx: "Fixtures") -> dict:
         raise ValueError(f"confliction_weight {k} is not >= 0: it would invert, divide by zero "
                          f"or poison the score (H-188)")
     return {_AXIS_W: project(p, fx.get("scar_weight_shift"), hold=fx.get("scar_hold"), mass=fx.get("scar_primary_mass")),
-            _DAMP: 1.0 if k == 0 else 1.0 / (1.0 + k * confliction(p)),
+            _DAMP: 1.0 if k == 0 else 1.0 / (1.0 + k * confliction(p, fx.get("held_reading"))),
             _AIM: {}}
 
 

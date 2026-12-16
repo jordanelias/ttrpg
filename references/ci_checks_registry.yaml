@@ -333,6 +333,14 @@ ci_checks:
     ci_job: ""
     notes: "WIRED locally (valoria_local.py --staged, blocking) and by tests/valoria/test_export_troops.py::test_round_trip, NOT by a workflow line; the CI workflow line is Jordan's file (.github/CODEOWNERS owns /.github/workflows/) and is NOT edited by B17.10 -- add `python3 tools/export_troops.py --check` beside export_game_constants there. Falsifier: test_round_trip reds a hand-edited artifact and passes the untouched copy; test_unknown_arm_key_refused_by_name and test_mass_stated_twice_refused show each refusal against a one-key mutation of the real file."
 
+  - path: tools/export_kernel_vectors.py
+    level: 5
+    subject: game
+    posture: harden
+    role: "Oracle -> typed-JSON: engine/engine_params/kernel_vectors.json (the keyed-draw u vectors, the sampler vectors and the fmath vectors the Godot port reproduces) must equal what engine/dice_engine/draw.py and fmath.py derive from the inputs this tool owns (--check mode). engine/tests/test_draw.py and test_fmath.py read the artifact."
+    ci_job: ""
+    notes: "WIRED locally only (valoria_local.py --staged, blocking) and by engine/tests/test_draw.py and test_fmath.py, which fail on a hand-edited vector; the CI workflow line is Jordan's file (.github/CODEOWNERS owns /.github/workflows/) and is NOT edited by GO.03 -- add `v python3 tools/export_kernel_vectors.py --check` beside export_game_constants there. Falsifier: one hex digit of a u vector edited by hand turned --check red (exit 1) and test_twelve_u_vectors_reproduce_bit_for_bit red; the untouched copy is green under PYTHONHASHSEED=1."
+
   - path: tools/calibrate_mb_contact.py
     level: 5
     subject: game
