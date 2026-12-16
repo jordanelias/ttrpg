@@ -136,7 +136,9 @@ def _host_case() -> dict:
     for c in RC.load_cases("NPC"):
         c = C.apply_rescale(c)
         if (str(c.get("scale")) in set(RUNG_KINDS) and c["id"] not in C.CAST
-                and c["id"] != NO_OVERLAY):
+                and c["id"] != NO_OVERLAY
+                # B39.14: a `setup:` that states a delta is an overlay (`run_case` builds it); a span-only one (base, span, ongoing) is not
+                and (c["id"] not in C.AUTHORED or set(C.AUTHORED[c["id"]].setup) <= {"base", "span_seasons", "ongoing"})):
             return c
     raise AssertionError("no representable overlay-free NPC case")
 

@@ -79,7 +79,9 @@ def test_a_cast_shuffle_fails_an_actor_keyed_beat_in_most_permutations(tmp_path,
 def test_unauthored_cases_hash_as_before(tmp_path, monkeypatch):
     a = _overlay(tmp_path, monkeypatch, {"setup": _realm(cast=[{"who": "p_npc_088", "capability": {"copying": 3}}])})[CASE]
     monkeypatch.setitem(C.AUTHORED, CASE, a)
-    others = [c for c in RC.load_cases("NPC") + RC.load_cases("ARC") if c["id"] != CASE and str(c.get("scale")) in set(C.RUNG_KINDS)][::13][:6]
+    # B39.14: a case whose `setup:` states a delta (the seven realm cases) is no sample of the unauthored; a span-only `setup:` (base, span, ongoing) still is
+    others = [c for c in RC.load_cases("NPC") + RC.load_cases("ARC") if c["id"] != CASE and str(c.get("scale")) in set(C.RUNG_KINDS)
+              and (c["id"] not in C.AUTHORED or set(C.AUTHORED[c["id"]].setup) <= {"base", "span_seasons", "ongoing"})][::13][:6]
     checked = 0
     for c in others:
         assert C.build_case(c, 0).content_hash() == C.build_at(c, 0).content_hash(), c["id"]

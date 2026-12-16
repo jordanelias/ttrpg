@@ -50,7 +50,7 @@ def _hash_after(case: dict, seasons: int, setup=None, authored=None) -> str:
 
 def test_an_unauthored_case_hashes_as_before(tmp_path, monkeypatch):
     sample = [c for c in RC.load_cases("NPC") + RC.load_cases("ARC")
-              if str(c.get("scale")) in set(C.RUNG_KINDS) and c["id"] not in C.AUTHORED][::13][:6]   # B39.13: an authored case is no sample of the unauthored
+              if str(c.get("scale")) in set(C.RUNG_KINDS) and c["id"] not in C.AUTHORED][::5][:6]   # B39.13: an authored case is no sample of the unauthored; B39.14: fewer remain, so the stride is 5
     checked = 0
     for c in sample:
         assert c["id"] not in C.AUTHORED
