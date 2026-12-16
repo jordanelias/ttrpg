@@ -5,7 +5,7 @@
 ## Open
 | item | where it lives | next step |
 |---|---|---|
-| Track R04.c2 — IN FLIGHT | `workplans/valoria_workplan_v16.md` §7.4 card `R04.c2`; id blocks §4.5; open `a17dded94` | built S-R04.c2.04, B32.07, B98.60, B32.14, B37p.01, S-R04.c2.03 · close none · reviewed none · session session_01Ub36iPxUgrKX8Aw1UtYbDQ · functions and keys edited named in the first commit's body (§1.4.9) |
+| Track R04.c2 — IN FLIGHT | `workplans/valoria_workplan_v16.md` §7.4 card `R04.c2`; id blocks §4.5; open `a17dded94` | built S-R04.c2.04, B32.07, B98.60, B32.14, B37p.01, S-R04.c2.03, B37p.02 · close none · reviewed none · session session_01Ub36iPxUgrKX8Aw1UtYbDQ · functions and keys edited named in the first commit's body (§1.4.9) |
 | Track R04.c4w — IN FLIGHT | `workplans/valoria_workplan_v16.md` §7.4 card `R04.c4w`; id blocks §4.5; open `none yet` | built none · close none · session none: the session writes its own id here in its first commit, stops if another session's is here · its first commit names the functions and keys it edits (§1.4.9) |
 | B43's remainder: B43.04 step 2a (the after-reading) | `FORK:81e389745:workplans/valoria_master_workplan_v13_part3.md` B43.04 → v16 S-R04.c2 (v14 head §8.1, §16.4) | taken on Batch B49's closing tree (`b7909a5`); the batch's other positions landed (B43.07 at `91db993`, the rest in `cfa325224..70306c0`) |
 | B21 acceptance not met at close | `python -m engine.season.harness.register --requirements` (R-04.a, R-04.c2); `engine/season/hole_register.yaml` H-615; `python tools/m1_acceptance.py --summary` | read H-615; the plan's B23 block → v16 R04.c4w / B21b → v16 S-R04.c2 own the follow-up |

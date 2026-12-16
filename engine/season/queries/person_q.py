@@ -833,14 +833,19 @@ def _bond(p: Person, counterparty: str, lean: float, sworn_bond: float = 0.0, ki
     half exactly.
     THE KIN ARM (B42.12, `kin_bond`, H-942): for a judge whose own ledger holds a `bond:kin` claim of the counterparty (`BOND_STEM`, B10.62's ground),
     `kin_bond` is ADDED to `a` before the clamp, exactly as the oath's is. `0.0` (the control) reads no ledger. A TOLD `bond:kin` claim (a `chain`)
-    is the teller's bond, not the judge's (as the rivalry ground's reader separates them), and is not read."""
+    is the teller's bond, not the judge's (as the rivalry ground's reader separates them), and is not read.
+    THE KIN EDGE (B37p.02, CP-T10-09, AM-F-03): the same arm reads a live `kin` Tenure of the judge's whose object is the counterparty
+    (`p.tenures`: a Person carries every Tenure whose subject he is; B37p.01's edges), beside the `bond:kin` claim -- one term, added once
+    whichever of the two holds, so kinship has one ladder. At `kin_bond` 1.0 a kinsman of the patient weighs the deed as one done to himself
+    (`a = 1`, AM-F-03's reading); a released edge is not live and reads nothing."""
     if counterparty == p.id:
         a = 1.0
     else:
         a = stance_toward(p, counterparty) / STANCE_MAX
         if sworn_bond and sworn_to_holder(p, counterparty):
             a += sworn_bond
-        if kin_bond and any(c.subject == counterparty and c.predicate == BOND_STEM + "kin" and c.value is True and not c.chain for c in p.ledger):
+        if kin_bond and (any(t.kind == "kin" and t.live and t.object == counterparty for t in p.tenures)
+                         or any(c.subject == counterparty and c.predicate == BOND_STEM + "kin" and c.value is True and not c.chain for c in p.ledger)):
             a += kin_bond
         a = max(-1.0, min(1.0, a))
     return 1.0 - a if lean > 0 else 1.0 + a

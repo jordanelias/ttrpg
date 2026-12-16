@@ -47,6 +47,7 @@ from ..data.rosters import (
     CASUS_GROUNDS, SEAT_ROW_BY_ID,
     remove_distance, require_member, require_mortal_cause,
     roster, roster_map, table_meta, CONSENT_RUNG_KINDS, OCCASION_ANSWERS, COVERT_KINDS,
+    ESTATE_HEIR_ORDER,
 )
 from ..data.rosters import clocks as clock_rows         # B21d.02: the clock rows `clock` and `clock_events_by_claim` fold
 from .clock import ClockEvent, clock_fold                # B21d.02: the one fold, and the Event as it reads one
@@ -6630,6 +6631,43 @@ def heirs_named(w: World, p: Person) -> tuple:
     return tuple(s for s in claimable_seats(w, p.id, titles) if vacant_named(p.ledger, s))
 
 
+def heir_of(w: World, dead: str, obj: str) -> Optional[str]:
+    """WHO INHERITS `obj` FROM `dead` (B37p.03, CP-T10-07, AM-F-02): the first living person, by `rosters.yaml: estate_heir_order`, among those who
+    OWN a `kin` edge naming `dead` that closed AT HIS DEATH (`World.remove_person`'s cascade, the tick `World.estates` records); ties by id.
+    `None` where `obj` is not in his estate or no such person lives. It reads HEIR-OWNED edges only: the dead man's own left with him, and an edge
+    its owner `release`d before the death closed earlier, so he forfeits (AM-F-01, one-sided). The order is read off the edge's payload, what the
+    dead man is to the heir (`estate_heir_order`'s note)."""
+    entry = w.estates.get(dead)
+    if entry is None or obj not in entry["objects"]:
+        return None
+    rank = {role: i for i, role in enumerate(ESTATE_HEIR_ORDER)}
+    kin = sorted((rank[t.payload], p.id) for p in w.persons.values() for t in p.tenures
+                 if t.kind == "kin" and t.object == dead and t.until == entry["tick"] and t.payload in rank)
+    return kin[0][1] if kin else None
+
+
+def inherited_from(w: World, actor: Optional[str], obj: str) -> Optional[str]:
+    """THE DEAD MAN WHOSE ESTATE `actor` MAY TAKE `obj` FROM BY THE `inheritance` CLAIM (B37p.03), or `None`: `obj` lies in a recorded estate
+    (`World.estates`), nobody holds it (`hold_force` is `None`: 'unclaimed' is read, not stored) and `actor` is its `heir_of`. ONE PREDICATE, TWO
+    READERS, `may_claim`'s shape: `loop/predicates.py::_req_succeed` asks it before the write and `_eff_succeed` again inside it, so the two cannot
+    disagree. The gate's own `T-m` admits a person opening his own `hold` on a non-seat object; this is what makes the estate his to open."""
+    if actor is None or hold_force(w, obj) is not None:
+        return None
+    return next((dead for dead in sorted(w.estates) if heir_of(w, dead, obj) == actor), None)
+
+
+def estates_named(w: World, p: Person) -> tuple:
+    """THE ESTATE OBJECTS `p` MAY CLAIM AND KNOWS OF (B37p.03, AM-F-02), sorted: each object of a recorded estate (`World.estates`) whose
+    `inherited_from` is `p` AND whose dead man `p`'s OWN LEDGER holds a `person.died` claim of, from any source (`places_named`' `told` shape). The
+    kin channel is cut (AM-F-01), so a far heir waits for a `tell`. Stamped by `questions_for` as the occasion `estate`, each as the class
+    `World.class_of` gives it (`Record` or `Rung`). `()` for nearly everyone: nobody's estate names him heir."""
+    if not w.estates:
+        return ()
+    heard = {c.subject for c in p.ledger if c.predicate == PERSON_DIED and c.value is True}
+    return tuple(sorted(o for dead, entry in w.estates.items() if dead in heard for o in entry["objects"]
+                        if inherited_from(w, p.id, o) == dead))
+
+
 # v14 B48.01: THE NAME OF EACH TERM OF `questions_for`'s SPLICE, in the order the splice reads them for a person (the `added` terms, then the classed `held` terms; only membership is read): the
 # fourteen producers B48.02's step 0 considered (the rostered ones are the rows of `rosters.yaml: rosters.occasion_answers`) -- `vacancy`, `recall`, `writ`, `challenge`, `warrant`, `matter`, `works`, `crossed`, `holding`, `war_field`, `war_target`,
 # `grievance_creed`, `claim_creed`, `detainee` -- and every other term by its producer's noun in the singular. `Question.occasions` carries these.
@@ -6639,7 +6677,8 @@ OCCASION_TERMS = (
     "grievance_creed", "war_field", "claim_creed", "occasion_referent", "declare", "tally", "heir",
     "detainee", "dispute", "accusable", "plot_target", "founder", "enemy",
     "fabric", "resented", "needy", "upkeep", "market", "settlement",
-    "complaint", "governor", "petition_held")      # B12c: the classed terms the material verbs added (each name its producer's noun); B25.05: the petition's matter, its addressees, and a petition held by its addressee
+    "complaint", "governor", "petition_held",      # B12c: the classed terms the material verbs added (each name its producer's noun); B25.05: the petition's matter, its addressees, and a petition held by its addressee
+    "estate")                                      # B37p.03: a dead kinsman's estate object he is heir to (`estates_named`)
 # v14 B48.02: the roster `rosters.yaml: rosters.occasion_answers` names occasions by these terms, so a key that names none is refused at import.
 _OCCASION_TERM_SET = frozenset(OCCASION_TERMS)
 if set(OCCASION_ANSWERS) - _OCCASION_TERM_SET:
@@ -7321,7 +7360,10 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
              # v12 B25.05 (v14 D-21 (d) [ASSUMPTION; medium; Jordan to correct; revert: drop the term and its `occasion_answers` row]), APPENDED LAST: THE PETITIONS
              # ADDRESSED TO HIM THAT HE HOLDS AND HAS NOT ANSWERED (`petitions_held`), each as its terms, as the class `World.class_of` gives it -- the occasion
              # `petition_held`, which `transfer` (on a short rung) and `open_case` (on an accused man) answer. `()` for a man who holds no petition.
-             ("petition_held", petitions_held(w, p)))
+             ("petition_held", petitions_held(w, p)),
+             # B37p.03 (CP-T10-07, AM-F-02; [ASSUMPTION; medium; Jordan to correct; revert: drop the term]), APPENDED LAST: THE ESTATE OBJECTS OF A DEAD
+             # KINSMAN HE IS HEIR TO AND HAS HEARD DEAD (`estates_named`), as the class `World.class_of` gives each. `()` while nobody's estate names him.
+             ("estate", estates_named(w, p)))
     added = tuple(i for _, ids in terms for i in ids)
     # v10 IN-12 step 5 ([ASSUMPTION; medium; Jordan to correct]): AND, LAST, THE PRISONERS HIS SEATS HOLD
     # (`detainees_held`), as `Detainee` -- the restrained-persons class, named here because it is no

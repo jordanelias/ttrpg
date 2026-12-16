@@ -4064,6 +4064,26 @@ rosters:
       bond CLAIM a person holds about another; this is the edge itself.
     values: [spouse, parent, child, sibling]
 
+  estate_object_kinds:
+    source: >-
+      B37p.03 (CP-T10-07, AM-F-02): what a dead man held that his heir may claim -- a Record or a Rung (a landholding). Offices stay on IN-61's
+      `successions` route; Propositions are excluded.
+    note: >-
+      THE CLASSES (`World.class_of`) OF THE OBJECTS OF A DEAD MAN'S LIVE `hold`s THAT `state/world.py::remove_person` RECORDS IN `World.estates`, before his
+      own edges leave. An empty list writes no estate and forms no estate claim (the control). [ASSUMPTION; medium; Jordan to correct.]
+    values: [Record, Rung]
+
+  estate_heir_order:
+    source: >-
+      B37p.03 (CP-T10-07): the heir's precedence, spouse, then child, then sibling, then parent.
+    note: >-
+      ORDERED. WHO INHERITS, read by `queries/world_q.py::heir_of` off the HEIR'S OWN `kin` edge naming the dead man, so each member is that edge's
+      `payload` -- WHAT THE DEAD MAN IS TO THE HEIR (`kin_roles`' sense): `spouse` (his widow), `parent` (his child: her edge names him her parent),
+      `sibling`, `child` (his parent). The source's order spouse-child-sibling-parent, spelt from the heir's side. Each member is a `kin_roles`
+      member. [ASSUMPTION; medium; Jordan to correct -- basis: the heir's edge is the one read (a released edge forfeits his claim, AM-F-01),
+      and it names the dead man's role, not his own.]
+    values: [spouse, parent, sibling, child]
+
   relation_grounds:
     source: >-
       B10.62 (`IS-B2-CHAR-03`): the six edge types of the archived relational-graph design, as plain words (CHAR addendum B).

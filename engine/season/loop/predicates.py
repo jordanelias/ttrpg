@@ -28,6 +28,7 @@ from ..queries.world_q import CLAIM_MOOD, casus_ground, faction_props
 # v12 B24a.01: CR-36's reader of a held `resolution` lives in `queries/world_q.py` (the `consent` stem reads it too, and `queries/` may not import
 # `loop/`); asked here by `_req_confer` and `_req_revoke`.
 from ..queries.world_q import confirming_resolutions
+from ..queries.world_q import inherited_from      # B37p.03: the estate claim's one predicate, asked again by `_eff_succeed`
 from ..data.rosters import CASUS_GROUNDS     # the trace's list of the grounds asked; which holds is `casus_ground`'s
 from ..state.carriers import Office, operand_of, subject_of
 from ..trace_log import TRACE
@@ -236,6 +237,12 @@ def _req_succeed(w: "World", a: "Act") -> Answer:
     name and which now leaves its trace row like every other refusing branch."""
     seat = subject_of(a)                   # a non-string `subject` (a list is unhashable) reads as "": refused, never raised
     if seat not in w.offices:
+        # B37p.03 (CP-T10-07, AM-F-02): AN ESTATE OBJECT, a Record or a Rung a dead man left (`World.estates`), under the `inheritance` basis --
+        # admitted for exactly its heir while nobody holds it (`world_q.inherited_from`, which `_eff_succeed` asks again); anybody else's is `claim`.
+        if seat and any(seat in e["objects"] for e in w.estates.values()):
+            if inherited_from(w, a.actor, seat) is not None:
+                return ADMITTED
+            return _refuse_at("claim", f"{a.actor} on {seat!r}", "an estate claim by one who is not its heir")
         return _refuse_at("operand", f"{a.actor} on {seat!r}")
     if restrained(w, a.actor, BAN_KIND, at=w.offices[seat].rung):
         # a banned man is seated by no route within the banning seat's reach (`confer` declines him, `_req_oblige` 5)

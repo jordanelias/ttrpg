@@ -138,6 +138,8 @@ suites:
     - inst_syn_b_deed_ledger
     - inst_byz_e
     - kin
+    - deeds_to_me
+    - estate
   fi:
     - arcs_possession_found
     - arrival_report
