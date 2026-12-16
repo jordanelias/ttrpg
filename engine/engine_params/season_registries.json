@@ -2703,7 +2703,8 @@
               "binding_decision": "realm"
             },
             "from_unrest": "settlement",
-            "duel.yielded": "settlement"
+            "duel.yielded": "settlement",
+            "duty.lapsed": "realm"
           }
         },
         "seat_news_kinds": {
@@ -2712,6 +2713,7 @@
           "values": [
             "tenure.opened",
             "tenure.closed",
+            "duty.lapsed",
             "succession.claimed"
           ]
         },
@@ -6042,6 +6044,7 @@
               "duty.probation",
               "duty.refused",
               "duty.taken",
+              "duty.lapsed",
               "news.told",
               "order.given",
               "residence.changed",
@@ -13614,7 +13617,7 @@
           "class": "MATTER/ACTS",
           "social": "false",
           "by": "stated in chain \u2014 \u00a715.3, the one declared seam, bounded by causation. \u26a0 AMENDED 2026-09-29 (plan position `17b`): the causation rule now admits the SECOND cause `04 \u00a7B.8`'s synthesis call licenses -- *'an actorless row may write `until` only where its cause is the existence change it also caused, OR the maturation of a term declared by the act that opened this Tenure'* -- so MATTER's MAT cell is reached by a death's cascade AND by a matured `Tenure.term` (`loop/matter.py`, gate basis `T-n`). One seam, two causes, both citing an author; `World.write`'s S15.3 pre-check takes `matured_term=` beside `caused_person_exists=`.",
-          "emits": "`tenure.closed`"
+          "emits": "`tenure.closed` \u00b7 `duty.lapsed`"
         }
       ],
       "retired": [
