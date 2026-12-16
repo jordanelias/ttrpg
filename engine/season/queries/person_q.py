@@ -1191,9 +1191,16 @@ def refusal_memory_claim(p: Person, kinds: tuple, subject: str, tick: int = 0, d
     if not refused:
         return None
     newest = max(refused, key=lambda c: (c.when, c.lap, present_confidence(c.confidence, c.when, tick, decay)))
-    if any(c.subject == subject and (c.when, c.lap) > (newest.when, newest.lap) for c in p.ledger):
+    if news_since(p, subject, newest.when, newest.lap):
         return None
     return newest
+
+
+def news_since(p: Person, subject: str, when: int, lap: int) -> bool:
+    """WHETHER `p`'S LEDGER HOLDS A CLAIM ABOUT `subject` NEWER THAN `(when, lap)`. THE ONE OWNER of "news of the subject": it supersedes a refusal memory
+    (`refusal_memory_claim`, the ranking factor) and lifts a refusal's bar on a retry (`loop/deliberate.py::_closed_by_refusal`). A claim AT `(when, lap)`
+    is not newer: a refusal's own deposits share its `(when, lap)`."""
+    return any(c.subject == subject and (c.when, c.lap) > (when, lap) for c in p.ledger)
 
 
 def conviction_stand(p: Person, affiliation: str) -> float:

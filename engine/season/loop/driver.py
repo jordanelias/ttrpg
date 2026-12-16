@@ -249,6 +249,10 @@ class SeasonDriver:
         # precondition true -- the channel R-03 exists to open. What the budget was spent on and what
         # may be retried are different sets; only the second is kept.
         self._realised: dict = {}
+        # S-R03.01: a PRECONDITION refusal (a refusal kind outside the row's `draw_kinds`) closes its opportunity to the same actor through the same
+        # seat until news of its subject reaches his ledger, within the season: `{actor: {(opportunity key, via): (subject, tick, lap)}}`.
+        # `loop/deliberate.py::_closed_by_refusal` reads it; a lost DRAW closes nothing (R-09 wants a draw that can be lost and retried).
+        self._refused: dict = {}
 
     # -- the question projection, built at barrier 2 -----------------------
     def _questions_at_barrier(self) -> dict:
@@ -326,7 +330,7 @@ class SeasonDriver:
         self._scar_tally.clear()   # H-465: the season's scar counts already taken (`_scar_witnesses`), per-tick scratch like the line above
         # `U2`: season-local. See `__init__` for why these reset and the three above it do not.
         self.lap = 0
-        self._spent, self._deliberated_at, self._realised = {}, {}, {}
+        self._spent, self._deliberated_at, self._realised, self._refused = {}, {}, {}, {}
         # G2 / `04 §C.1`: ONE TOKEN PER BARRIER, MINTED HERE, PASSED IN, NEVER KEPT. Each is built
         # inline in the call so no local outlives its step -- the pseudocode's `drop` is the end of
         # the expression. DELIBERATE, below, is the one step called with none.
@@ -372,6 +376,7 @@ class SeasonDriver:
             # nothing at all — eligibility declined before the fold reached the table — is not
             # promoted either, for the same reason: nothing happened.
             _refused_acts = set()
+            _barred_acts = set()
             _acted = set()
             for e in events:
                 a = self.act_of.get(e.id)
@@ -380,6 +385,8 @@ class SeasonDriver:
                 _row = VERB_TABLE.get(a.verb)
                 if _row is not None and e.kind in (_row.emits_on_refusal or ()):
                     _refused_acts.add(a.id)
+                    if e.kind not in _row.draw_kinds:
+                        _barred_acts.add(a.id)
                 else:
                     _acted.add(a.id)
             for a in acts:
@@ -387,6 +394,11 @@ class SeasonDriver:
                     _key = opportunity_key(a.verb, subject_of(a), a.payload)
                     if _key is not None:        # an act that names nothing is never recorded
                         self._realised.setdefault(a.actor, set()).add(_key)
+            for a in acts:
+                if a.id in _barred_acts:
+                    _key = opportunity_key(a.verb, subject_of(a), a.payload)
+                    if _key is not None:
+                        self._refused.setdefault(a.actor, {})[(_key, a.via)] = (subject_of(a), w.tick, r)
             for e in events:
                 w.log.append(e)              # S19.5 -- ONE LOG, NOT TWO
                 TRACE.event(e.id, e.kind, e.causes)
