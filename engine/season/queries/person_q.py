@@ -1628,7 +1628,7 @@ def confliction(p: Person, reading: str = "any") -> int:
     It has no caller in the engine: its one (IN-08 6f, a damp of the pursuit dot by the swept `confliction_weight`, H-188) was
     deleted at v16 R02.ch with that setting, which no arm turned on.
 
-    B38.01: `reading` (`Fixtures.held_reading`, passed by `deliberation_memo`) is which affiliations count as held (`stands_for`): the sum runs
+    B38.01: `reading` (`Fixtures.held_reading`) is which affiliations count as held (`stands_for`): the sum runs
     over the incompatible pairs both of whose members `p` holds under it. At `any` it is the sum above exactly (a pair with a member at 0
     adds `min` 0 either way)."""
     held, stood = p.conviction or {}, frozenset(stands_for(p, reading))

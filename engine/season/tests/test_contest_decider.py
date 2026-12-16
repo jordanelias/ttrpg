@@ -73,7 +73,7 @@ def test_a_single_legal_value_draws_nothing(monkeypatch):
 
 
 def test_a_two_key_value_scores_the_sum_of_its_cells_and_a_tuple_key_with_no_of_is_refused(monkeypatch):
-    """B24.13's option is one value with two choice cells; its pursuit is `damp * w * (cell_a + cell_b)` (axis-major, as `choose.score_terms` sums a candidate's choice operands), and a
+    """B24.13's option is one value with two choice cells; its pursuit is `w * (cell_a + cell_b)` (axis-major, as `choose.score_terms` sums a candidate's choice operands), and a
     tuple key with no `of` is refused rather than scored a cell short (`zip` would truncate)."""
     keys = ("retreat_at", "in_confidence")
     monkeypatch.setattr(CH, "project", lambda person, shift=0.0, **read: _weights(1))
