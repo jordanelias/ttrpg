@@ -234,6 +234,7 @@ lanes:
       - batch: v16-T0.obs
         added: 1
         behaviour: 'test_strife_credit.py::test_commensurate_takes_three_values_only_at_stands (B38.01): over every pair of convinced persons of build_realm(0), commensurate takes {-1, 1} at held_reading any and {-1, 0, 1} at stands; B38.03 flips the shipped value and reads it'
+      - {batch: R04.c2d-bodies, added: 14, behaviour: "natural death is a graded spell: the hazard reads the season, the dearth at home and age past onset; a strike rolls four bands and only a failing roll on a body under its own ceiling kills; the spell obstacle steps with age past onset; Success and Partial never kill; no spell term is deposited as a claim; the control rates draw nothing; age_years and age_at_build set Person.born and the cast authors an age; the death census names cause, warning and refill; tend heals a share of the headroom to the ceiling; a named person mends recovery_step a season to his own ceiling and the mend is news"}
   engine:
     base: 1043
     warrants:
