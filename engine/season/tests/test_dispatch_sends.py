@@ -16,6 +16,10 @@ from ..state.carriers import Act, Tenure
 from ..state.gate import may_muster
 from .test_in10_record_operands import _resolve
 
+import pytest
+
+pytestmark = pytest.mark.notice_off      # R07.fi B98.18: `notice_arm` ships `on`; this file reads what a bystander deposits
+
 DUKE, SEAT = "p_high", "off_duke"          # seated at D, standing at S; grants `dispatch`
 MAN, FROM, TO = "p_mid", "S", "D"          # an unseated clerk in the Duke's land, sent one rung up
 STRANGER = "p_king"                        # stands at R, outside the Duke's land, holds no seat of his own

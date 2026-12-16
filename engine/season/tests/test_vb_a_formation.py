@@ -48,6 +48,10 @@ from ..state.carriers import Act, Proposition, Question, Tenure, View
 from .test_cr25_computed_establish import _act as _found_act, _world as _king_world
 from .test_u7_remit import DUKE, JUDGE, OPENS, PARTY, SEAT, _determine, _fold, _kinds, _obliges, _open, _world
 
+import pytest
+
+pytestmark = pytest.mark.notice_off      # R07.fi B98.18: `notice_arm` ships `on`; this file reads what a bystander deposits
+
 
 def _formed(w, pid, referents):
     """The referents `pid` forms `release` on, for a question that carries `referents`."""

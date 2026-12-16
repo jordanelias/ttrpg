@@ -594,6 +594,7 @@ entries:
   event.matter.determined: {canonical: "matter decided", category: event_kind, enforce: warn}
   event.matter.dismissed: {canonical: "matter dismissed", category: event_kind, enforce: warn}
   event.matter.held: {canonical: "matter held over", category: event_kind, enforce: warn}
+  event.matter.docketed: {canonical: "matter put on the docket", category: event_kind, enforce: warn}
   event.matter.lapsed: {canonical: "matter lapsed", category: event_kind, enforce: warn}
   event.matter.turned: {canonical: "matter turned against the speaker", category: event_kind, enforce: warn}
   event.matter.undetermined: {canonical: "matter undecided", category: event_kind, enforce: warn}

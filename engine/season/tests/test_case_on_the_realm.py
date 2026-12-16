@@ -54,15 +54,16 @@ def test_the_null_matches_no_caused_by_beat(tmp_path, monkeypatch):
     d = C.play(w, C.case_chooser(w, a.setup), 2)
     real = arc.match_beats(w, d, a.beats)
     assert [r.held for r in real] == [True, True]                     # the control can fail: the real log holds the caused_by beat
-    assert arc.match_beats(w, d, a.beats, log=arc.shuffled_causes(w.log, 0))[1].held is False
+    broken = [not arc.match_beats(w, d, a.beats, log=arc.shuffled_causes(w.log, k))[1].held for k in range(12)]
+    assert len(broken) == 12 and sum(broken) >= 8                      # a shuffle of the `causes` breaks the link in most draws (a draw may keep it by chance: 9 of 12 here), and never more than it can
     monkeypatch.setitem(C.AUTHORED, CASE, a)
     reading = C._read_beats(case, 0, 2, a, w, d, permutations=0)
     assert reading["null"] == [] and reading["caused"] == 1 and reading["uncontrolled"] == []
 
 
 def test_a_cast_shuffle_fails_an_actor_keyed_beat_in_most_permutations(tmp_path, monkeypatch):
-    # on seed 0, two seasons, the template's p_a holds an argument when his own creed is his own (b1: none of six shuffles gives it him) and fails a training either way (b2)
-    doc = {"setup": _template(), "beats": [{"id": "b1", "kind": "argument.held", "actor": "p_a"}, {"id": "b2", "kind": "train.failed", "actor": "p_a"}]}
+    # on seed 0, two seasons, the template's p_a is refused a forgery when his own creed is his own (b1: none of six shuffles gives it him) and fails a training either way (b2)
+    doc = {"setup": _template(), "beats": [{"id": "b1", "kind": "forge.refused", "actor": "p_a"}, {"id": "b2", "kind": "train.failed", "actor": "p_a"}]}
     a = _overlay(tmp_path, monkeypatch, doc)[CASE]
     monkeypatch.setitem(C.AUTHORED, CASE, a)
     case = _case()

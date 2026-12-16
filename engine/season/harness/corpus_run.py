@@ -727,6 +727,7 @@ WITHHOLDABLE = ("cast", "prehistory", "records", "dates", "player")
 # The permutations of creeds the cast-shuffle control (b) runs per authored case. [JUSTIFIED: an INSTRUMENT BUDGET, not a rule of the game -- the control
 # asks whether an actor-keyed beat fails in the MAJORITY of permutations, so the count is odd (no tie), and each permutation is a full run of the case's
 # world (about a minute a season on the realm); five is the fewest that tells a majority from one lucky draw]
+NULL_DRAWS = 5      # [GROUNDED: an instrument budget, odd so that no draw count ties; a null is one more shuffle of the same log, in-process and cheap]
 SHUFFLES = 5
 
 
@@ -1335,8 +1336,12 @@ def _read_beats(case: dict, seed: int, n: int, a: Authored, w: World, d: SeasonD
     caused = sum(1 for b in a.beats if b.get("caused_by"))
     null: list = []
     if caused:                      # the null reads only `caused_by` beats: no pass over a shuffled log without one
-        nulled = match_beats(w, d, a.beats, log=shuffled_causes(w.log, seed))
-        null = [b["id"] for b, r in zip(a.beats, nulled) if r.held and b.get("caused_by")]
+        # NULL_DRAWS draws of the shuffle, not one: a single draw can keep a link by chance (about a quarter of them keep a short chain), which would flag a
+        # beat that does depend on its cause; a `caused_by` beat is flagged only where it holds under at least half of the draws, as the cast shuffle is judged.
+        held_null = Counter()
+        for k in range(NULL_DRAWS):
+            held_null.update(b["id"] for b, r in zip(a.beats, match_beats(w, d, a.beats, log=shuffled_causes(w.log, seed + k))) if r.held and b.get("caused_by"))
+        null = [b["id"] for b in a.beats if b.get("caused_by") and 2 * held_null[b["id"]] >= NULL_DRAWS]
     flagged += null
     shuffled: dict = {}
     keyed = [b for b, r in zip(a.beats, on) if r.held and not b.get("absent") and any("actor" in alt for alt in _alternatives(b))]

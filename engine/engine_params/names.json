@@ -3,7 +3,7 @@
   "schema_version": 1,
   "source": "references/names_index.yaml",
   "registry_version": 3,
-  "count": 468,
+  "count": 469,
   "canonical": {
     "act.accept": "accept a challenge",
     "act.argue": "argue a point",
@@ -257,6 +257,7 @@
     "event.matter.carried": "matter carried",
     "event.matter.determined": "matter decided",
     "event.matter.dismissed": "matter dismissed",
+    "event.matter.docketed": "matter put on the docket",
     "event.matter.held": "matter held over",
     "event.matter.lapsed": "matter lapsed",
     "event.matter.turned": "matter turned against the speaker",
