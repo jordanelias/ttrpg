@@ -2819,7 +2819,10 @@ rosters:
     # mints each rostered faction's creed in it, and `queries/world_q.py::faction_props` (the one owner of "is this a faction") reads
     # every Proposition of this shape as a faction: so a person who `utter`s one about himself and `commit`s to it founds a faction
     # (an EMERGED faction), with no threshold, counter or stored entity; membership is the existing `commit`. Loaded by
-    # `data/rosters.py::FACTION_CREED`, which refuses any key but these two.
+    # `data/rosters.py::FACTION_CREED`, which refuses any key but these two and an optional third. B38.14 (`20_NARRATIVE_D` edit 1):
+    # `poles: {<faction>: {<affiliation>: -1 | 1}}` -- the affiliation poles a faction's creed stands on (sign only, the `affiliation_engagement`
+    # cells' own rule), loaded and refused beside `head_seat`; `queries/world_q.py::engaged_poles` appends them to the goal pairs. This file
+    # writes no content: no faction carries one yet. [ASSUMPTION; medium; Jordan to correct; revert: drop the `poles` key, the goal pairs alone]
     creed: {mood: OUGHT, predicate: "carries the creed of"}
 
   role_templates:
@@ -5988,19 +5991,6 @@ tables:
         on any axis. It scores 0.0 on every axis until a cell is authored. Its second emission,
         `pursuit.moved`, reads the authored `deed:pursuit.moved` cells (held at 0.0), not these.
         Revert: the seven cells, IN-08's method.
-      sabotage: >-
-        v9 IN-12 step 9: NOT CELLED BY THE PRODUCER (`covenant`'s reason, above); #453 §9.3 gives the
-        row no lean on any axis. It scores 0.0 on every axis until a cell is authored, so no witness
-        is scarred by a sabotage. Revert: the seven cells, IN-08's method.
-      train: >-
-        v9 IN-12 step 9: NOT CELLED BY THE PRODUCER (`covenant`'s reason, above); #453 §9.4 gives the
-        row no lean on any axis. It scores 0.0 on every axis until a cell is authored. Revert: the
-        seven cells, IN-08's method.
-      conceal: >-
-        v9 IN-12 step 10: NOT CELLED BY THE PRODUCER (`covenant`'s reason, above); #453 §9.3 gives the
-        row no lean on any axis. It scores 0.0 on every axis until a cell is authored, so no witness
-        is scarred by a cover taken, and what a covered act's witnesses are scarred by is that act's
-        own cell. Revert: the seven cells, IN-08's method.
       # `forgive` left `uncelled:` at B28.05 (v14 D-23): its cells are drafted on three axes (`selfish_selfless`, `grandiose_humble`,
       # `deontological_instrumental`) and considered null on four, so temperament decides whether a man lets a wrong go and the
       # `pursuit_signatures` floor holds for `love` and `virtue`. Its old reason, for the revert: "v9 IN-12 step 13: NOT CELLED BY THE
@@ -6146,7 +6136,6 @@ tables:
         declare:        -0.5    # B21b.11 [ASSUMPTION; content, Jordan to correct]: `remit:dispatch`-eligible -- a war opened under an office's remit, `march`'s and `dispatch`'s own cell
         conspire:        0.4    # B21b.18 [ASSUMPTION; content, Jordan to correct]: `own`-eligible, a plot against a seat's holder -- rank defied where `retain`'s and `declare`'s rank is exercised, the opposite lean at a smaller size
         retain:         -0.6    # B21b.16 [ASSUMPTION; content, Jordan to correct]: `remit:confer`-eligible -- a seat taking a man into its service under its own remit, `confer`'s -0.8 and `dispatch`'s -0.5 between: the offer is rank exercised, and the man may refuse it
-        tend:           0.3    # R08.in S-R08.03 [ASSUMPTION; content, Jordan to correct]: `own`-eligible, a hurt man tended by whoever stands beside him -- care between peers, no rank exercised, so a mild lean to the equal pole
         carry:          null    # carried absence: the old table refused this cell as "the lowest-magnitude, weakest-justified cell in the set"
         build:          null    # reasoned: `own`-eligible, and the row names no rank -- a works held by its maker, whoever he is
         give:           null    # reasoned: `own`-eligible, a handover between two persons present together; no remit is exercised
@@ -6168,6 +6157,10 @@ tables:
         succeed:        null
         examine:        null
         thread_read:    null    # CR-21 (M14): considered, null -- the old table gave `thread_read` no cell on any axis, and its row (a Thread Sensitivity gate that writes nothing) names no lean on this one; its moral weight is single-owned in `affiliation_engagement`, so a pursuit cell would be a second copy
+        conceal:        null
+        sabotage:       null
+        tend:           null
+        train:           0.3    # B45.01 [ASSUMPTION; content; Jordan to correct; revert: the cell null (and, for the four, the verb back in `uncelled:` with its old reason)]: reasoned -- raising another's capability narrows the gap between them (`writes: Person.capability`, `beneficiary: subject`); `surveil`'s magnitude
         interview:      null
         research:       null
         reconstruct:    null
@@ -6207,7 +6200,6 @@ tables:
         declare:        null    # B21b.11 [ASSUMPTION; content, Jordan to correct]: the row says nothing of whether a declaration returns to or breaks a form -- considered, no lean
         conspire:        0.3    # B21b.18 [ASSUMPTION; content, Jordan to correct]: a plot ends a holder by no form -- the end over the way, smaller than `succeed`'s -0.6 the other way
         retain:         null    # B21b.16 [ASSUMPTION; content, Jordan to correct]: the row says nothing of whether an offer of service returns to a form or breaks one -- considered, no lean
-        tend:           null    # R08.in S-R08.03: considered, no source and no lean -- tending raises a body, it neither returns to a past form nor forges a new one
         # no source (draft §3.2, "the other 28")
         carry:          null
         commit:         null
@@ -6228,7 +6220,11 @@ tables:
         speak:          null
         examine:        null
         thread_read:    null
-        interview:      null
+        conceal:        null
+        sabotage:        0.4    # B45.01 [ASSUMPTION; content; Jordan to correct; revert: the cell null (and, for the four, the verb back in `uncelled:` with its old reason)]: reasoned -- unmaking what stands (`writes: Site.condition`, `emits: site.damaged`); `reconstruct`'s -0.4 mirrored
+        tend:           -0.2    # B45.01 [ASSUMPTION; content; Jordan to correct; revert: the cell null (and, for the four, the verb back in `uncelled:` with its old reason)]: reasoned -- returns a body toward what it was (`writes: Person.body`); `restore`'s -0.2, the same reading for a person
+        train:          -0.3    # B45.01 [ASSUMPTION; content; Jordan to correct; revert: the cell null (and, for the four, the verb back in `uncelled:` with its old reason)]: reasoned -- a craft handed on as it is held; `oblige`'s -0.3, `research`'s direction
+        interview:      -0.3    # B45.01 [ASSUMPTION; content; Jordan to correct; revert: the cell null (and, for the four, the verb back in `uncelled:` with its old reason)]: reasoned -- an answer sought in what a witness remembers (`emits: finding.made`); `research`'s -0.7 direction, smaller: one person, not the archive
         surveil:        null
         transfer:       null
         utter:          null
@@ -6253,7 +6249,6 @@ tables:
         declare:        -0.5    # B21b.11 [ASSUMPTION; content, Jordan to correct]: war declared for one's own faction against another, `march`'s -0.4 a notch stronger -- the act names the side before any field is fought
         conspire:       -0.5    # B21b.18 [ASSUMPTION; content, Jordan to correct]: a plot gathers a faction's men against another's holder -- for one's own, `retain`'s -0.5
         retain:         -0.5    # B21b.16 [ASSUMPTION; content, Jordan to correct]: a man bound to one's own seat, and against a rival's tie where he has one -- for one's own, `declare`'s -0.5 (a seat's gain, not a faction's war)
-        tend:           null    # R08.in S-R08.03: considered, no lean -- toward WHOM is the candidate's fact, not the verb's (`give`'s reason)
         build:          null    # reasoned: beneficiary `none` -- who gains from the fabric is a world read (its `beneficiary_note`)
         found:          null    # reasoned: beneficiary `none`, for `build`'s reason
         give:           null    # reasoned: partial toward a person, but toward WHOM is the candidate's fact, not the verb's (§3.3's rule for `transfer` and `tell`)
@@ -6284,7 +6279,11 @@ tables:
         succeed:        null
         examine:        null
         thread_read:    null
-        interview:      null
+        conceal:        -0.3    # B45.01 [ASSUMPTION; content; Jordan to correct; revert: the cell null (and, for the four, the verb back in `uncelled:` with its old reason)]: reasoned -- a cover taken for one's own advantage (`beneficiary: actor`); `forge`'s -0.5, smaller: nothing counterfeit is made
+        sabotage:       -0.4    # B45.01 [ASSUMPTION; content; Jordan to correct; revert: the cell null (and, for the four, the verb back in `uncelled:` with its old reason)]: reasoned -- harm done for one's side (`beneficiary: actor`); between `forge`'s -0.5 and `conceal`'s -0.3
+        tend:           null
+        train:          null
+        interview:       0.3    # B45.01 [ASSUMPTION; content; Jordan to correct; revert: the cell null (and, for the four, the verb back in `uncelled:` with its old reason)]: reasoned -- an inquiry hears the other's account; the impartial pole, at the smallest magnitude the table uses
         research:       null
         surveil:        null
         reconstruct:    null
@@ -6329,7 +6328,6 @@ tables:
         declare:        null    # B21b.11: `null` BY DESIGN (the beneficiary column carries it, `beneficiary: none`)
         conspire:       null    # B21b.18: `null` BY DESIGN (the beneficiary column carries it, `beneficiary: actor`)
         retain:         null    # B21b.16: `null` BY DESIGN (the beneficiary column carries it, `beneficiary: actor`)
-        tend:           null    # R08.in S-R08.03: `null` BY DESIGN (the beneficiary column carries it, `beneficiary: subject`)
         migrate:        null
         move:           null
         oblige:         null
@@ -6343,6 +6341,10 @@ tables:
         survey:         null
         examine:        null
         thread_read:    null
+        conceal:        null
+        sabotage:       null
+        tend:           null
+        train:          null
         interview:      null
         research:       null
         surveil:        null
@@ -6384,7 +6386,6 @@ tables:
         declare:        null    # B21b.11 [ASSUMPTION; content, Jordan to correct]: the row records a decision to open a war, not whether the declarer would turn back -- considered, no lean
         conspire:       null    # B21b.18 [ASSUMPTION; content, Jordan to correct]: the row records an invitation made, not whether the plotter would turn back -- considered, no lean
         retain:         null    # B21b.16 [ASSUMPTION; content, Jordan to correct]: the row records an offer made, not whether the offerer would turn back from it -- considered, no lean
-        tend:           null    # R08.in S-R08.03: considered, no lean -- the row says nothing about holding or leaving a course
         survey:         null    # reasoned: gathering a view commits to no course
         # no source (draft §3.5, "the other 34")
         carry:          null
@@ -6410,6 +6411,10 @@ tables:
         succeed:        null
         examine:        null
         thread_read:    null
+        conceal:        null
+        sabotage:       null
+        tend:           null
+        train:          null
         interview:      null
         research:       null
         surveil:        null
@@ -6443,7 +6448,6 @@ tables:
         declare:        -0.4    # B21b.11 [ASSUMPTION; content, Jordan to correct]: declared before the realm (`war.declared` reaches it), `march`'s own cell
         conspire:       null    # B21b.18 [ASSUMPTION; content, Jordan to correct]: `social`, no reach beyond the place the invitation is made (`emits_note`) -- a secret act, no lean as a display
         retain:         null    # B21b.16 [ASSUMPTION; content, Jordan to correct]: `social`, no reach beyond the place the offer is made (`emits_note`) -- a private offer, no lean as a display
-        tend:           0.3    # R08.in S-R08.03 [ASSUMPTION; content, Jordan to correct]: service to another's body, done without a showing -- mild lean to the humble pole
         survey:          0.2    # reasoned: a private act -- it emits a kind neither broadcast channel reads (its `emits_note`)
         give:           null    # reasoned: one-to-one in presence, and broadcast by neither channel -- `tell`'s reading, not a display
         forgive:         0.5    # B28.05 [ASSUMPTION; content; Jordan to correct; revert: the cell null and `forgive` back in `uncelled:` with its old reason]: reasoned -- to forgive is to forgo the standing a wrong done to you gives you over the wrongdoer; a private act (`public: false`), no display
@@ -6474,6 +6478,10 @@ tables:
         succeed:        null
         examine:        null
         thread_read:    null
+        conceal:         0.5    # B45.01 [ASSUMPTION; content; Jordan to correct; revert: the cell null (and, for the four, the verb back in `uncelled:` with its old reason)]: reasoned -- the act is not to be seen: the direct opposite of putting oneself forward before witnesses; `speak`'s -0.4 mirrored
+        sabotage:        0.3    # B45.01 [ASSUMPTION; content; Jordan to correct; revert: the cell null (and, for the four, the verb back in `uncelled:` with its old reason)]: reasoned -- done unseen (`eligibility: presence:<site>`, no announcement); smaller than `conceal`, the act itself leaves a mark
+        tend:            0.4    # B45.01 [ASSUMPTION; content; Jordan to correct; revert: the cell null (and, for the four, the verb back in `uncelled:` with its old reason)]: reasoned -- care given at a bedside, broadcast by no channel; `conceal`'s direction, smaller
+        train:          null
         interview:      null
         research:       null
         surveil:        null
@@ -6523,10 +6531,13 @@ tables:
         declare:        0.3     # B21b.11 [ASSUMPTION; content, Jordan to correct]: a war opened as the means to an end, smaller than `march`'s 0.4 because no casualty is yet caused
         conspire:        0.5    # B21b.18 [ASSUMPTION; content, Jordan to correct]: men gathered as the means to a holder's fall -- `retain`'s 0.3, the outcome over a scruple, larger because the end is a man's seat
         retain:          0.3    # B21b.16 [ASSUMPTION; content, Jordan to correct]: a man's loyalty sought as the means to a seat's strength -- `declare`'s 0.3, the outcome over a scruple about whose service it is
-        tend:           null    # R08.in S-R08.03: considered, no source and no lean on this axis
         migrate:         0.4    # reasoned: `move`'s journey (`_relocate`, one body for both) and `move`'s reason, smaller for a settled choice than for flight
         survey:          0.3    # reasoned: intelligence before action -- `research`'s calculated route to a finding
         surveil:        null    # CONFLICT resolved to null: the old -0.8 was a COST (fieldwork_v30 §4.2's Surveil +2 Exposure) wearing an axis cell
+        conceal:         0.4    # B45.01 [ASSUMPTION; content; Jordan to correct; revert: the cell null (and, for the four, the verb back in `uncelled:` with its old reason)]: reasoned -- concealment as a means to an end; `lie`'s 0.5, smaller: nothing false is told
+        sabotage:        0.6    # B45.01 [ASSUMPTION; content; Jordan to correct; revert: the cell null (and, for the four, the verb back in `uncelled:` with its old reason)]: reasoned -- damage as a means; `transfer`'s 0.6 and below `forge`'s 0.8
+        tend:           null
+        train:          null
         interview:      null    # CONFLICT resolved to null: the old -0.3 was a price ("the hand-revealing cost"), the same defect
         build:          null    # reasoned: the row weighs no outcome against a scruple; its yield arrives through `work`, which carries its own cell
         found:          null    # reasoned: as `build`

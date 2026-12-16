@@ -1036,7 +1036,7 @@ DEFAULT_FIXTURES = Fixtures(
     # `H-475` (B10.25; `16_PESSIMIST_CHAR_C` "The resolution, decided" 4, A-24). HOW SURELY A SCRUPLE STOPS A MAN: `decision/choose.py::make_ranker` strikes a candidate whose
     # `options.scruple` margin is positive; at `0` that is the THRESHOLD (every positive margin is struck, today's gate) and at `T > 0` the candidate is struck with probability
     # `1 - exp(-margin / T)` on the person's own draw `scruple:<verb>:<subject>`, so a large margin stops him nearly always and never certainly and a small one usually gives way.
-    # `0` is the CONTROL and SHIPS; the gate is armed nowhere (`refusal_axis` None); B10.32 read the arming (H-146, H-475) and did NOT ship it: `0.2` is B98's, after BA1's cells. Must be >= 0. [ASSUMPTION; medium; Jordan to correct; revert: 0, the threshold.]
+    # `0` is the CONTROL and SHIPS; the gate is armed nowhere (`refusal_axis` None); B10.32 read the arming (H-146, H-475) and did NOT ship it: `0.2` is B98's, after BA1's cells (B98.88 read it at R06.ch: its licence is red, `H-1422`, and it stays 0). Must be >= 0. [ASSUMPTION; medium; Jordan to correct; revert: 0, the threshold.]
     # [JUSTIFIED: engine/season/hole_register.yaml H-475 -- site: Fixtures scruple_temperature, graded `assumption`; the proposal's own gate arm is 0.2 and Jordan gave no value, so it is injected at the control and swept 0 / 0.1 / 0.2 / 0.4]
     scruple_temperature=0.0,           # `H-475`, swept 0 (control, SHIPPED) / 0.1 / 0.2 (the arm B10.32 read and did not ship) / 0.4
     # `H-155` (r2 `02_THE_WRIT_AND_THE_WORD.md` §A.10.2, `ED-IN-0222`). HOW
@@ -1708,7 +1708,7 @@ DEFAULT_FIXTURES = Fixtures(
     # `H-472` (B10.13; `16_PESSIMIST_CHAR_A` "The resolution, decided" 3; U1 F-43). HOW A CRISIS OF FAITH COMES OUT: `rule` is the CONTROL and SHIPS (today's
     # `person_q.conviction_after_crisis`: the branch is chosen by a rule over state the crisis already reads, nothing is rolled); `drawn` rolls one draw per
     # scarring act and reads the band from `rosters.yaml: tables.crisis_bands` (B10.14, B10.15). A value outside `rosters.yaml: crisis_arms` is refused at load.
-    # A-24 rules that `drawn` ships; it ships once `crisis_obstacle` is calibrated, and the flip is B98's. [ASSUMPTION; medium; Jordan to correct; revert: `rule`, the control.]
+    # A-24 rules that `drawn` ships; it ships once `crisis_obstacle` is calibrated, and the flip is B98's (B98.12 read it at R06.ch: 0 crisis rolls at every level, `H-1421`, so it stays `rule`). [ASSUMPTION; medium; Jordan to correct; revert: `rule`, the control.]
     # [JUSTIFIED: engine/season/hole_register.yaml H-472 -- site: Fixtures crisis_arm, graded `assumption`; A-24 rules `drawn` and its obstacle has no shipped literal, so the arm is injected at the control and swept rule / drawn at the lightest obstacle / drawn at the heaviest]
     crisis_arm="rule",                 # `H-472`, swept rule (control, SHIPPED) / drawn at the lightest obstacle level / drawn at the heaviest
     # `H-473` (B10.13; same source, "no shipped literal"). THE OBSTACLE A CRISIS IS ROLLED AGAINST, a level of `rosters.yaml: difficulty_levels` (sized by
@@ -1724,8 +1724,8 @@ DEFAULT_FIXTURES = Fixtures(
     # the realm's own `tell`/`lie` sittings are one-turn `hearers` closes that ask a move even at `sitting_exchanges` 0, so listing it moves what NPCs say (the flip is B98's).
     npc_decider_roles=(),
     # `H-481` (B10.58; `IS-B2-CHAR-07`, A-108). THE LARGEST STORED MANNER OFFSET A CAST ROW MAY AUTHOR: `data/cast.py::manner_offset_of` refuses a `manner:` value outside
-    # `+-` this, at build (the seeder hands it in: `cast` cannot import this module). 0.15 is CL-PERSON's draft (`proposals/2026-10-24-character-layers-v2.md` section 2). No row authors an
-    # offset today (`references/npc_registry.yaml`'s `manner:` header says why). [ASSUMPTION; medium; Jordan to correct; revert: none needed.]
+    # `+-` this, at build (the seeder hands it in: `cast` cannot import this module). 0.15 is CL-PERSON's draft (`proposals/2026-10-24-character-layers-v2.md` section 2). Ten rows author one
+    # (S-R06.01, `references/npc_registry.yaml`'s `manner:` header names them). [ASSUMPTION; medium; Jordan to correct; revert: none needed.]
     # [JUSTIFIED: engine/season/hole_register.yaml H-481 -- site: Fixtures manner_offset_bound, graded `assumption`; CL-PERSON drafts +-0.15 and no live reading fixes it, so it is injected and swept 0.1 / 0.15 / 0.3]
     manner_offset_bound=0.15,          # `H-481`, swept 0.1 / 0.15 (SHIPPED, CL-PERSON's draft) / 0.3
     # `H-483` (B10.65; `U5a_CHAR_self_knowledge_is_a_belief` edit 6 (a)). THE LEAST A TOLD `self:<key>` CLAIM MUST WEIGH FOR HIM TO TAKE IT UP: `queries/person_q.py::knows_self` reads a

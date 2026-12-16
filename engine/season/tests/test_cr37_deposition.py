@@ -38,6 +38,7 @@ REGENT_SEAT, CHANCELLOR = "off_regent", "off_chancellor"
 KING, HEIR, REGENT, HOLY, OTHER = "p_king", "p_mid", "p_high", "p_other", "p_low"
 PETITION, ROW = "pet_deposition", "parliamentary_debate"
 SEEDS = range(40)
+DRAWS = range(400)      # the strip is a RATE over act ids: B49.07 ships `cross_chain_step` 1.0 and the Confessor (the Holy See chain) revokes a Crown seat, so ~4% of 400 draws strip (15, 6 the heir then holds), not 7 of 40
 STRIPS = ("Overwhelming", "Success", "Partial")
 
 
@@ -106,12 +107,12 @@ def _carried(actor=REGENT, via=REGENT_SEAT, key=None, **fx):
 
 def test_carried_motion_and_concurrence_strip_the_throne_by_band():
     """EXIT: a carried motion (a `resolution` naming `off_king` and the King, made through the Regent's seat, held by the Confessor after a
-    hand-built `give`) and the Confessor's `revoke` through his seat, drawn over forty act ids at the shipped draws: at Overwhelming, Success
+    hand-built `give`) and the Confessor's `revoke` through his seat, drawn over four hundred act ids at the shipped draws (a rate: the cross-chain obstacle makes a strip rare): at Overwhelming, Success
     or Partial the throne-hold closes, no ban opens, the King's `off_duke_valorsmark` hold stays live and the heir's `succeed` is admitted
     (IN-61); at Failure `revocation.resisted` and the King keeps the throne. Never refused: the refusal arms are below."""
     checked, bands, claimed = 0, {}, 0
     key = _opening()
-    for s in SEEDS:
+    for s in DRAWS:
         w, d, rid = _carried(key=key)      # the same carried motion each time (the first act id that opens); the world is rebuilt, never copied
         assert w.records[rid].subject_matter == {"terms": THRONE, "to": [KING]}
         _give_by_hand(w, rid, HOLY)
@@ -130,7 +131,7 @@ def test_carried_motion_and_concurrence_strip_the_throne_by_band():
                 claimed += 1
         else:
             assert band == "Failure" and kinds == ["revocation.resisted"] and _holders(w, THRONE) == [KING], (s, band, kinds)
-    assert checked >= 40
+    assert checked == len(DRAWS)
     assert sum(bands.get(b, 0) for b in STRIPS) >= 1 and claimed >= 1, (bands, claimed)
 
 

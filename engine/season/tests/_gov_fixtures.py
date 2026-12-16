@@ -6,8 +6,9 @@ from __future__ import annotations
 
 import pytest
 
+from engine.season.epistemic import SEEN_PREDICATE, Seen
 from engine.season.queries import world_q
-from engine.season.state.carriers import Office, Proposition, Tenure
+from engine.season.state.carriers import Claim, Office, Proposition, Tenure
 
 
 @pytest.fixture
@@ -57,3 +58,11 @@ def ought(w, who, pid, subject, predicate, mood="OUGHT", until=None, key=None):
     if pid not in w.propositions:
         w.propositions[pid] = Proposition(pid, mood, subject, predicate, True, 0)
     commit(w, who, pid, key=key, until=until)
+
+
+def see(w, who, whom, when=0):
+    """WITNESS's deposit, planted: `who`'s own firsthand sighting of `whom`, dated `when`. Since v14 B49.04 `Fixtures telling_hearers` ships `seen_since_move`
+    (`person_q.present_persons`: a person he holds a firsthand `seen` claim of since his own newest movement), so a verb whose cell carries a `with` conjunct on `to`
+    (`fight`, `give`, `argue`, `tell`, `lie`, `accept`) is offered only to a person he has seen; a hand-built world holds no sighting. A sighting alone forms nothing:
+    `present_persons` is a subset of the persons he knows, so pair it with the `exists:Person` claim where the world does not already hold one."""
+    w.persons[who].ledger.append(Claim(f"c_saw_{who}_{whom}", who, whom, SEEN_PREDICATE, Seen(stratum="speech", who=whom), when, "firsthand", 100, "own", 0))

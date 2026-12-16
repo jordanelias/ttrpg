@@ -126,7 +126,7 @@ def _seen_who(w, pid, e):
 # 1 -- THE ROW
 # ======================================================================================
 
-def test_conceal_is_a_resolvable_own_verb_that_opens_hold_and_is_declared_uncelled():
+def test_conceal_is_a_resolvable_own_verb_that_opens_hold_and_is_celled():
     row = VERB_TABLE["conceal"]
     assert row.eligibility == ("own",)
     assert row.beneficiary == "actor" and not row.counterparty
@@ -143,8 +143,8 @@ def test_conceal_is_a_resolvable_own_verb_that_opens_hold_and_is_declared_uncell
     assert "conceal" in resolvable_verbs()
     assert "conceal" in _OPENERS_FROM_EFFECTS["hold"], _OPENERS_FROM_EFFECTS["hold"]
     cells, uncelled = table("alignment"), table_meta("alignment")["uncelled"]
-    assert str(uncelled.get("conceal") or "").strip()
-    assert not [ax for ax in PURSUIT_AXES if "conceal" in cells[ax]]
+    assert not str(uncelled.get("conceal") or "").strip()      # B45.01 (R06.ch): celled, no longer declared uncelled
+    assert [ax for ax in PURSUIT_AXES if "conceal" in cells[ax]]
 
 
 # ======================================================================================

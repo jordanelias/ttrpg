@@ -19,7 +19,7 @@ captive -> the capturer's `via` seat, `off_watch`). Per route, as built:
       the fixture arranges (`_colocate`), not something the held state supplies.
       The encounter then ran the fight to a death at every one of 60 act ids tried, and either party was the one who died.
 
-  FORMATION ALSO WANTS KNOWLEDGE. `fight`'s referents are the persons the actor knows of; the arrest world plants the Duke's
+  FORMATION ALSO WANTS A SIGHTING (v14 B49.04 flipped `telling_hearers` to `seen_since_move`; `_sighting`), and KNOWLEDGE. `fight`'s referents are the persons the actor knows of; the arrest world plants the Duke's
   (`test_in12_arrest._world`) and `_capture_route` plants the capturer's the same way, because the hand-built capture scene
   leaves his ledger empty and `fight` then forms on nobody for him (MEASURED, not asserted) although `Detainee` is stamped
   and `interrogate` forms. In a realm it is WITNESS's deposit; this file does not run that pass.
@@ -48,6 +48,7 @@ from types import SimpleNamespace
 
 import pytest
 
+from ._gov_fixtures import see
 from ..data.rosters import DETAIN_KIND
 from ..harness.strife import Readers, classify, readers_for
 from ..state.carriers import Event, StateChange, Tenure
@@ -78,6 +79,14 @@ def _colocate(w, who, place=HEARTH):
     assert moved == 2, moved
 
 
+def _sighting(w, holder, victim):
+    """WITNESS's deposit, planted: the holder's own firsthand sighting of `victim`. `fight` is a row whose cell carries a `with` conjunct on `to`, so it is
+    offered to the persons `Fixtures telling_hearers` names (`options.py::_hears_by_presence`); since v14 B49.04 that is `seen_since_move`, `person_q.present_persons`
+    (a person he holds a firsthand `seen` claim of since his own newest movement), no longer every person he knows. A hand-built world holds no sighting; a realm's
+    WITNESS pass deposits one where the two stand together. No movement claim is held, so every firsthand sighting counts."""
+    see(w, holder, victim, when=1)
+
+
 def _arrest_route(colocated=True):
     """`(w, d, holder, victim)`: the Duke's warrant served by the watchman at a pinned winning band -> `detain`
     prisoner -> `off_duke`; the Duke (holder of that seat) standing at the prisoner's hearth when `colocated`."""
@@ -85,6 +94,7 @@ def _arrest_route(colocated=True):
     _warrant_to_watchman(w, d)
     out = _fold_at(w, d, "Success", _act("a1", "arrest", WATCHMAN, WATCH, subject=PRISONER))
     assert [e.kind for e in out] == ["arrest.made"], [e.kind for e in out]
+    _sighting(w, DUKE, PRISONER)
     if colocated:
         _colocate(w, DUKE)
     return w, d, DUKE, PRISONER
@@ -101,6 +111,7 @@ def _capture_route():
     # `Detainee` stamp notwithstanding -- the stamp narrows a formation, it does not supply the knowledge.
     w.persons[CAPTOR].ledger.append(Claim("c_knows_captive", CAPTOR, CAPTIVE, "exists:Person", 1, 0,
                                           "firsthand", 100, "own"))
+    _sighting(w, CAPTOR, CAPTIVE)
     return w, d, CAPTOR, CAPTIVE
 
 

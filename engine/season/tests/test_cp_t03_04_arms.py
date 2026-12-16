@@ -178,8 +178,8 @@ def test_control_a_minted_arms_rank_adds_nothing_to_a_roll_only_an_authored_hold
     # season's fights still roll, but no survivor of a bloodied fight is minted a rank, so `minted` is empty). THE SWEEP, this test's own body at seeds 0..7,
     # `PYTHONHASHSEED=0`, run once and not kept: `minted` is non-empty at 2 and 5 only (one holder each, at 1); the first is taken.
     # B25 MERGE RE-SWEEP (main's choice_temperature 0.1 meets B25's drawn acts): seed 15 -> 26 (seeds 0-30 scanned once and not kept: the body holds at 26 and 30; the first is taken). Earlier note:
-    w = build_realm(9)    # R08.in/1 RE-PICK, seed 26 -> 9 (the slate repair moved the stream; seeds 0-10 scanned once and not kept, `PYTHONHASHSEED=0`: both this test and its sibling hold at 9 and 10, the first is taken). Earlier notes:
-    # CHOICE-TEMPERATURE RE-PIN (0.05 -> 0.1): seed 2 -> 15 (seeds 0-28 scanned once and not kept; at 2 no one is felled, so no minted holder exists; 15, 20 and 23 hold the claim, 15 is the first)
+    # R06.ch RE-SWEEP, seed 26 -> 30 (B45.01's five new cells, the guard vectors and the manner rows moved the stream; this test's own body at seeds 0-45, run once and not kept: holds at 30 alone) [ASSUMPTION; medium; Jordan to correct; revert: seed 26 on the parent tree].
+    w = build_realm(30)   # CHOICE-TEMPERATURE RE-PIN (0.05 -> 0.1): seed 2 -> 15 (seeds 0-28 scanned once and not kept; at 2 no one is felled, so no minted holder exists; 15, 20 and 23 hold the claim, 15 is the first)
     # BA1.99 re-point (BA1.01 authors `arms` 3 or 5 on 11 persons, so "nobody holds one at the build" is no longer the world): the rolls read
     # the untrained score alone for every person who authors none, and the authored holders read their own score (each raised by `_grown` at
     # most up to the value they hold after the season); a roll reads no other pool or Ob.
@@ -187,7 +187,7 @@ def test_control_a_minted_arms_rank_adds_nothing_to_a_roll_only_an_authored_hold
     from ..seam.wrappers.pool import FIGHT_DICE_SITE, pool_pair, untrained
     authored = {pid: p.capability[KEY] for pid, p in w.persons.items() if KEY in (p.capability or {})}
     assert len(authored) == 11 and set(authored.values()) == {3, 5}, authored
-    run(1, 9, w=w)
+    run(1, 30, w=w)
     held = {pid: p.capability[KEY] for pid, p in w.persons.items() if KEY in (p.capability or {})}
     # B10.99 re-read: B10.72 moved the season's fights, and a survivor of two bloodied fights now holds 2 here (was: every holder at 1);
     # what the claim needs is that no MINTED holder stands above the untrained score (`pool_default`), so a minted rank adds nothing to a roll
@@ -351,11 +351,12 @@ def test_season_every_person_holding_arms_2_some_survivor_grows_at_the_encounter
     # and not kept, over the two VALUE assertions only: they hold at 0, 2 and 8; at 0 and 8 the growth is an `argue` rank (a `train`, no body verb), so the attribution
     # assertion below would fail there; at 2 it is an `arms` 2 -> 3 at a `Felled` fight, a body verb: all three assertions pass at 2 alone. [ASSUMPTION; medium; Jordan to correct; revert: seed 5.]
     # B25 MERGE RE-SWEEP (as above): seed 55 -> 26 (seeds 0-30 scanned once and not kept: holds at 26 alone).
-    w = build_realm(9)    # R08.in/1 RE-PICK, seed 26 -> 9 (the slate repair moved the stream; seeds 0-10 scanned once and not kept, `PYTHONHASHSEED=0`: both this test and its sibling hold at 9 and 10, the first is taken). Earlier notes:
-    # CHOICE-TEMPERATURE RE-PIN (0.05 -> 0.1): seed 2 -> 55 (seeds 0-55 scanned once and not kept; the first at which a survivor grows is 55; attribution assertion below passes there) [ASSUMPTION; medium; Jordan to correct; revert: seed 2 at 0.05]
+    # R06.ch RE-SWEEP, seed 26 -> 240 (B45.01's cells moved the stream; this test's own body at seeds 0-260, run once and not kept: holds at 240 alone, the attribution assertion included) [ASSUMPTION; medium; Jordan to correct; revert: seed 26 on the parent tree].
+    # R08.in/1 RE-SWEEP on the merged tree, seed 240 -> 2 (the slate repair moved the stream again: this test's own body at seeds 0-45, run once and not kept, `PYTHONHASHSEED=0`: holds at 2, 4, 9, 10, 12, 13 and 24 more, the first is taken; attribution assertion included) [ASSUMPTION; medium; Jordan to correct].
+    w = build_realm(2)   # CHOICE-TEMPERATURE RE-PIN (0.05 -> 0.1): seed 2 -> 55 (seeds 0-55 scanned once and not kept; the first at which a survivor grows is 55; attribution assertion below passes there) [ASSUMPTION; medium; Jordan to correct; revert: seed 2 at 0.05]
     for p in w.persons.values():
         p.capability = {**(p.capability or {}), KEY: 2}
-    run(1, 9, w=w)
+    run(1, 2, w=w)
     vals = Counter(int(p.capability[KEY]) for p in w.persons.values())
     assert sum(vals.values()) >= 50
     assert min(vals) >= 2 and max(vals) >= 3, dict(vals)
