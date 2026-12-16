@@ -940,7 +940,9 @@ PRECEDENCE_STEM = "precedence"
 # `Event.observed` can tell which clause refused. Like `precedence` it is in no `requires` cell and WORLD-ONLY: it names a refusal, it is no belief a witness could
 # hold, so WITNESS deposits no claim of it (`loop/witness.py` skips this set) and no ledger, question or telling carries it.
 CLAUSE_STEM = "clause"
-WORLD_ONLY_STEMS = frozenset({WITH_STEM, "audience", "individual", "names", "dispute",
+SPELL_STEM = "spell"      # R04.c2d B37.04: the stem of `spell:season/want/age`, the Observations a spell's `body.changed` carries
+# `SPELL_STEM` is in the set below: `spell:season/want/age` is what a spell read of a person, a record on his `body.changed`, never a claim about him.
+WORLD_ONLY_STEMS = frozenset({WITH_STEM, "audience", "individual", "names", "dispute", SPELL_STEM,
                               "stage_open", "command", "admitted", "purview_or_occupation",
                               "march.nth", "march.cap", "ration.asked", "ration.taken", "makeable", "consent", "case_file", "sitting", "fresh", "untied", READS_OTHERWISE_STEM, PRECEDENCE_STEM,
                               CLAUSE_STEM}) | SENSITIVITY_STEMS

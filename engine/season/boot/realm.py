@@ -28,7 +28,7 @@ from ..queries.world_q import (RESIDE_KIND, WORKS_KIND, ancestry, capacity, dema
                                home_of as home_of_q, landing_floor, members, subsistence_draw, treasury_above)
 from ..gaps import Forbidden, Unowned, Unspecified
 from ..data.fixtures import DEFAULT_FIXTURES, REALM_SWEEP, SITE_YIELD, endowment_for
-from ..data.rosters import (BODY_FACTION, CHANNEL_CLAIM_SOURCE, FACTION_BY_PROP, FACTION_CREED, FACTIONS, FOREIGN_CAST, FOREIGN_SEATS, OFFICES_BY_HOLDER,
+from ..data.rosters import (SEASONS_OF_YEAR, BODY_FACTION, CHANNEL_CLAIM_SOURCE, FACTION_BY_PROP, FACTION_CREED, FACTIONS, FOREIGN_CAST, FOREIGN_SEATS, OFFICES_BY_HOLDER,
                             OFFICES_SEATS, PURSUITS, ROLE_TEMPLATE_OF, RUNG_KINDS, SELF_BELIEVED, authored_remit,
                             faction_prop_id, load_yaml, refuse_a_titled_post_off_its_rung,
                             remit_or_default, roster as site_roster, settlement_rung_id, slug, territory_id_of, territory_rung_id, title_domain)
@@ -596,12 +596,31 @@ def temperament_rows(text: str | None = None) -> list | None:
     return block
 
 
+def age_years_to_born(years: int) -> int:
+    """R04.c2d B37.08 (`HAP_A` edit 1): AN AGE IS AUTHORED IN YEARS (`npcs.yaml: age_years`) and HELD AS `Person.born`, in seasons: `-(years x the year's length)`, the year read
+    from its one owner (`rosters.yaml: seasons_of_year`), so `world_q.age_of` keeps returning seasons. THE ONE CONVERSION, shared by every caller that ages an authored person."""
+    return -(years * len(SEASONS_OF_YEAR))
+
+
+def _authored_age(row: dict) -> "int | None":
+    """`npcs.yaml`'s `age_years` for one roster row, or `None` where it authors none. Refused here, naming the row, if it is not a non-negative int (`bool` is refused
+    too: YAML's `yes` would pass as 1)."""
+    if "age_years" not in row:
+        return None
+    years = row["age_years"]
+    if isinstance(years, bool) or not isinstance(years, int) or years < 0:
+        raise Forbidden(f"`npcs.yaml` row {row.get('case')!r} has age_years {years!r}", "R04.c2d B37.08",
+                        law="HAP_A edit 1 -- an age is authored as a non-negative whole number of years")
+    return years
+
+
 def place_person(w: World, pid: str, name: str, rung: str, *, home: str | None = None, weight: int = 1,
                  **fields) -> Person:
     """PLACE ONE PERSON: the `Person`, its person `Rung`, the `contain` Tenure `t_<pid>_in` at `rung` and
     the `reside` Tenure `t_<pid>_home` at `home` (default `rung`), written in that order. The word is
     *place*, not *seat*: a seat is an office in this tree. `fields` are `Person` fields (`pursuits`,
     `attributes`, ...). A tenure after these four (a guard's `oblige`) is the caller's own write."""
+    fields.setdefault("born", w.tick - w.fixtures.get("age_at_build"))      # R04.c2d B37.19: the WORLD's `age_at_build`, as `loop/census.py` reads it -- not the carrier default's module binding
     w.persons[pid] = p = Person(pid, name, weight=weight, **fields)
     w.rungs[pid] = Rung(pid, "person")
     w.add_tenure(Tenure(f"t_{pid}_in", pid, rung, "contain", 0))
@@ -1839,7 +1858,8 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
         # They LIVE where they are -- the `reside` edge a `move` leaves behind and
         # only a `migrate` re-homes (`loop/effects.py::_eff_migrate`); `place_person` mints it beside the
         # first `contain`, so `world_q.residence_of` reads one edge and never falls back.
-        place_person(w, pid, str(case.get("name") or cid), home)
+        years = _authored_age(row) if row else None
+        place_person(w, pid, str(case.get("name") or cid), home, **({} if years is None else {"born": age_years_to_born(years)}))
         # ⚠⚠ AUTHORED, NOT DRAWN — AND THE DRAW REMAINS AS THE NAMED FALLBACK.
         # `references/npc_registry.yaml` carries a weighted conviction vector for each of these
         # people, cited to canon, using only canonical names; a `blake2b(seed, case_id, pid)` draw

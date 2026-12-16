@@ -30,6 +30,8 @@ from ..decision.budget import bands_below
 from ..gaps import Unspecified
 from ..queries import world_q
 from ..queries.person_q import LedgerReader
+from ..seam.wrappers.combat import party_end
+from .effects_combat import body_observed
 from ..seam.wrappers.pool import faculty
 from ..state.carriers import Event, is_clock_stage
 from ..state.gate import PERSON_DIED, Change, Token, death_subjects
@@ -48,7 +50,9 @@ PRODUCE = "settlements.produce"
 #: v12 B12b.08 (`16_PESSIMIST_WR_A` edit 3): the road's draw, `settlements.exposure`, a `step_call` MATTER's travel pass calls from B12b.11 (behind `road_hazard`).
 #: Declared here from B12b.08 so `require_entries` refuses its missing row at construction; nothing calls it while the arm is off.
 EXPOSURE = "settlements.exposure"
-STEP_CALLS = ((SUBSIST, "step_call"), (PRODUCE, "step_call"), (EXPOSURE, "step_call"))
+#: R04.c2d B37.04 (`HAP_A` edit 4): the spell of illness' graded roll, `bodies.spell`, a `step_call` MATTER's bodies pass calls for each person the strike draw hit.
+SPELL = "bodies.spell"
+STEP_CALLS = ((SUBSIST, "step_call"), (PRODUCE, "step_call"), (EXPOSURE, "step_call"), (SPELL, "step_call"))
 
 
 def _step_call(role: str):
@@ -434,8 +438,8 @@ def _die(w: "World", token: Token, pid: str, cause: Optional[str] = None) -> Non
     `World.remove_person` is `_eff_kill`'s cascade, factored. Chained to the death WRITTEN about
     `pid` (`written=True`, H-129): a RESOLVE `person.died` anchors on the killer, so the anchor read
     would hand a killer who later dies here his victim's death as his cause.
-    B12b.41: `cause` is the Event that brought the death where the caller has one (the hunger pass passes the fall that took the body to 0); the bodies clock
-    passes none and is unchanged (the prior death written about `pid`, else the seed)."""
+    B12b.41: `cause` is the Event that brought the death where the caller has one (the hunger pass passes the fall that took the body to 0); the bodies clock's
+    spell passes its own `body.changed` (R04.c2d B37.04); a caller that passes none chains to the prior death written about `pid`, else the seed."""
     prior_d = w.last_emission_of(PERSON_DIED, pid, written=True)
     # CP-T02-01: THE PER-SUBJECT FORM, `_eff_kill`'s. The write is handed a `Change` naming the person
     # and every seat his death empties (`death_subjects`), so the gate emits `person.died` as before
@@ -900,6 +904,19 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
             mended = _write_body(w, token, row.pid, person, after)
             emitted.extend(_crossings(w, row.pid, floors_body, was, person.body,
                                       mended.id if mended else None, rising=True))
+        # R04.c2d B37p.05 (CP-T10-04 items 0-2; `U5d_WR_owed_edits` §3's recovery half): A NAMED PERSON BELOW HIS CEILING MENDS. He eats no larder (ED-IN-0255), so the ration step
+        # above never reaches him; he gains `recovery_step` a season, to his own `body_ceiling` and no further (so a fight's lasting mark is never healed away), under the
+        # same `body_mend` switch, and the same upward predicate reads the write. The write carries the `(pid, "body", v)` Observation `_eff_kill` and `tend` write, so a witness's
+        # claim of the wound is superseded by a claim of the mended body.
+        recovery = int(w.fixtures.get("recovery_step"))
+        for pid in sorted(w.persons):
+            person = w.persons[pid]
+            if person.is_cohort or person.body >= person.body_ceiling:
+                continue
+            was = person.body
+            after = min(person.body_ceiling, was + recovery)
+            mended = _write_body(w, token, pid, person, after, body_observed(pid, after))
+            emitted.extend(_crossings(w, pid, floors_body, was, person.body, mended.id if mended else None, rising=True))
 
     # -- A FED, HOUSED, QUIET COHORT REGROWS (B12b.38, `07_SE_population_regrowth_B` (a)-(c); closes CR-08's rising half) ----------
     # `regrow_seasons` 0 is THE CONTROL: no read, no write. Otherwise a cohort at full body (`condition_scale`), housed (`residence_of`), fed in full this season (not in
@@ -935,17 +952,46 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
     # (world_seed, tick, pid, purpose), so the same seed gives one death and no other stream moves).
     # Read AFTER the hunger pass, so a person who starved this barrier is already gone and cannot
     # die twice.
-    # ⚠ THE CONTROL TAKES NO DRAW: both rates ship at 0 and the pass is skipped at the `if` below, so
+    # ⚠ THE CONTROL TAKES NO DRAW: with both rates at 0 (the control; they ship at 0.04 and 0.001 from B37.10) the pass is skipped at the `if` below, so
     # the season is today's. A NaN or negative rate is truthy, enters, and `body_hazard` refuses it.
     # ⚠ WHAT THE DEATH REACHES: an actorless `person.died` is placed where `remove_person` took him
     # out (`world_q.event_place`, H-206), so persons standing there hold claims naming the dead
     # holder. A `tenure.closed` naming each seat he held is emitted by `_die` itself (v10 CP-T02-01).
+    # R04.c2d B37.04 (`HAP_A` edit 4): THE STRIKE IS THE PASS'S KEYED DRAW AGAINST `body_hazard`; WHAT THE STRIKE DOES IS A GRADED ROLL (`bodies.spell`, keyed
+    # `(world_seed, tick, pid, "spell")`), not a death. "An illness is a lowered body": Overwhelming he shrugs it off; Success he ails (`body` falls `spell_step`);
+    # Partial he is gravely ill (`2 x spell_step`); Failure with his body at or above the TOP floor brings him low (to one below the LOWEST floor); Failure with his body
+    # already under the top floor kills him (`_die`). Every band but the last is recoverable (`tend`, `body_mend`). The strikes are read before any write of the pass.
+    # THE KILLING FAILURE WRITES HIS BODY TO 0 FIRST, as hunger's fall does, so the death cites a `body.changed` that carries the spell's terms (`observed=`):
+    # the card's table writes nothing there, but then the death would cite whatever body write last touched him (hunger's, a wound's) and read as that.
+    # [ASSUMPTION: "the top floor" is the highest of `band_floors["body"]`, "the last floor" the lowest -- basis: the table's "body at or above the top floor" is the
+    # ordinary man's; "falls to one below the last floor" is below `withdrawal_only`. Jordan to correct.]
     if float(w.fixtures.get("age_step")) or float(w.fixtures.get("illness_rate")):
         keyed = draw_factory(w.world_seed, lambda: w.tick)
-        for pid in sorted(w.persons):
-            hazard = world_q.body_hazard(w, pid)
-            if hazard > 0 and keyed(pid, "body_hazard").random() < hazard:
-                _die(w, token, pid)
+        # the larder is walked ONCE for the barrier where a hunger factor will read it (the bodies pass writes no store, and an individual eats none)
+        fed = world_q.subsistence_draw(w) if float(w.fixtures.get("illness_rate")) and w.fixtures.get("spell_want_factor") else None
+        struck = tuple(pid for pid in sorted(w.persons)
+                       if (hazard := world_q.body_hazard(w, pid, fed)) > 0 and keyed(pid, "body_hazard").random() < hazard)
+        if struck and floors_body:
+            degrees = dict(_step_call(SPELL)(world_q.spell_input(w, struck, lambda person: party_end(person, w.fixtures))).rows)
+            top, last = max(floors_body.values()), min(floors_body.values())
+            step = int(w.fixtures.get("spell_step"))
+            for pid in struck:
+                person, degree = w.persons[pid], degrees[pid]
+                if degree == Degree.OVERWHELMING:
+                    continue
+                was = person.body
+                # HALE: at the top floor, or at his own ceiling where a fight's mark has lowered it under the floor (`body_ceiling`): a marked man at his full is not "already weakened".
+                kills = degree == Degree.FAILURE and was < min(top, person.body_ceiling)
+                if degree == Degree.FAILURE:
+                    after = 0 if kills else min(was, last - 1)
+                else:
+                    after = max(1, was - step * (2 if degree == Degree.PARTIAL else 1))     # only a failing roll kills: Success and Partial leave him at 1 at the least
+                if after == was and not kills:
+                    continue        # a body already at the least a roll leaves it (a mark's ceiling, or 1) is no change, and no write
+                fell = _write_body(w, token, pid, person, after, world_q.spell_terms(w, pid, fed))
+                emitted.extend(_crossings(w, pid, floors_body, was, person.body, fell.id if fell else None))
+                if kills:
+                    _die(w, token, pid, cause=fell.id if fell else None)
 
     # ⚠ v9 IN-07 E3: THE YIELD AND CREDIT ARITHMETIC -- per Site whose own
     # `rung` is this rung, per `SITE_YIELD` base, the condition- and `season_factor`-scaled `int(...)`,

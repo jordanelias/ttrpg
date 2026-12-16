@@ -33,7 +33,7 @@ from engine.dice_engine.fmath import ltr_sum
 
 from ..data import geography as geo_data                    # B12b.02: `route`'s settlement graph and its pure shortest path
 from ..data.arrangements import ARRANGEMENTS, in_form      # B24p.16: `proceeding_row`
-from ..data.requires import (
+from ..data.requires import (SPELL_STEM, 
     KNOWN_PERSON_CLAIM, RECORD_SOURCED_OPERANDS, SENSITIVITY_STEMS, SHORTFALL_PREDICATE, STOCK_PREDICATE, UNKNOWN, Observation, binding_from_act, binding_of, evaluate,
 )
 from ..data.rosters import (
@@ -142,7 +142,7 @@ from ..trace_log import TRACE
 # v9 IN-07 E1: the `settlements` module's records (the one host leaf a module imports) and the
 # role-string resolver its entries are reached through. Neither pulls in module code at import.
 from .inputs import (Beat, Cond, DrawRecord, DrawRow, Eater, FabricInput, FortInput, HousingInput, LarderInput, Point,
-                     ProduceInput, RoadInput, Sitting, SubsistInput, Under, is_adjourned, is_dismissed, is_excluded, is_failed, is_filed, is_first, is_voided, written)
+                     ProduceInput, RoadInput, Sitting, SpellInput, SubsistInput, Under, is_adjourned, is_dismissed, is_excluded, is_failed, is_filed, is_first, is_voided, written)
 from ..data.fixtures import LABOUR_OFF, PARLIAMENT_READINGS, SITE_YIELD, check_season_weather
 from engine.substrate import combat_kit as _combat_kit, composition
 
@@ -1951,20 +1951,27 @@ def age_of(w: World, pid: str) -> int:
     return w.tick - w.persons[pid].born
 
 
-def body_hazard(w: World, pid: str) -> float:
-    """v9 IN-34 FORCE-BODIES: THE CHANCE `pid` DIES OF AGE OR ILLNESS THIS SEASON. The one owner of
-    the term MATTER's bodies pass draws against; a Query over `Person.born` (ID-13: a hazard is a
-    reader over a field, never a stored value).
+def home_settlement(w: World, pid: str) -> Optional[str]:
+    """R04.c2d B37.02: THE SETTLEMENT `pid` STANDS IN -- the first rung of kind `HUNGER_KIND` on the walk up from his own live `contain` rung, or `None` when he has none."""
+    home = containing_rung_of(w.persons[pid])
+    return next((r for r in ancestry(w, home) if r in w.rungs and w.rungs[r].kind == HUNGER_KIND), None) if home is not None else None
 
-    `illness_rate + age_step * age`, capped at 1. Both rates ship at 0, the control, so this returns
-    0 and MATTER takes no draw. A rate outside [0, 1] raises (`telling_privacy`'s rule, `H-190`): a
-    NaN or a negative chance must refuse, not answer.
 
-    ⚠ A COHORT HAS NO HAZARD, AND THAT IS THE RECORDED POPULATION BOUND, NOT A SPECIAL CASE. A
-    cohort is a population (S9, `Person.is_cohort`; `ED-IN-0255`), and what bounds a population is
-    E-1's answer as recorded -- matter plus hearth capacity (`ED-SE-0051`, RR-2) -- not one
-    person's old age. It is `SE-01`'s split from the other side: only a cohort goes hungry, only an
-    individual ages."""
+def body_hazard(w: World, pid: str, draw: Optional[dict] = None) -> float:
+    """v9 IN-34 FORCE-BODIES, R04.c2d B37.02 (`HAP_A` edit 2): THE CHANCE A SPELL STRIKES `pid` THIS SEASON. The one owner of the term MATTER's bodies pass draws
+    against; a Query over `Person.born` (ID-13: a hazard is a reader over a field, never a stored value).
+
+        min(1, illness_rate x season_term x want_term  +  age_step x max(0, age_of - age_onset))
+
+    `season_term` is `season_term(w, 'illness')`, the one read of `rosters.yaml: season_terms`. `want_term` is `Fixtures.spell_want_factor[band]` for `hunger` of the
+    settlement he stands in (the rung of kind `HUNGER_KIND` in the ancestry of his own `contain` rung, `containing_rung_of`: where he is, not `residence_of`, where he lives); a band the factor omits, and `{}`, are 1 (the control), and a
+    person with no such settlement reads 1. Sickness follows dearth in the town though a named person does not eat from the larder (ED-IN-0255 stands). Below `age_onset`
+    age adds nothing. Both rates at 0 return 0 and MATTER takes no draw. A rate outside [0, 1] raises (`telling_privacy`'s rule, `H-190`): a NaN or a negative chance
+    must refuse, not answer.
+
+    ⚠ A COHORT HAS NO HAZARD, AND THAT IS THE RECORDED POPULATION BOUND, NOT A SPECIAL CASE. A cohort is a population (S9, `Person.is_cohort`; `ED-IN-0255`), and what
+    bounds a population is E-1's answer as recorded -- matter plus hearth capacity (`ED-SE-0051`, RR-2) -- not one person's old age. It is `SE-01`'s split from the
+    other side: only a cohort goes hungry, only an individual ages."""
     age_step = float(w.fixtures.get("age_step"))
     illness = float(w.fixtures.get("illness_rate"))
     for name, rate in (("age_step", age_step), ("illness_rate", illness)):
@@ -1973,7 +1980,38 @@ def body_hazard(w: World, pid: str) -> float:
     p = w.persons[pid]
     if p.is_cohort or (age_step == 0 and illness == 0):
         return 0.0
-    return min(1.0, illness + age_step * max(0, age_of(w, pid)))
+    want = w.fixtures.get("spell_want_factor")
+    if any(not (isinstance(v, (int, float)) and 0 <= v < float("inf")) for v in (want or {}).values()):     # `not ... <=`: a NaN or negative factor is refused, not read as 1
+        raise ValueError(f"spell_want_factor {want!r} holds a value that is not a finite non-negative number (H-1244)")
+    want_term = 1
+    if illness and want:
+        settlement = home_settlement(w, pid)
+        if settlement is not None:
+            want_term = want.get(hunger(w, settlement, draw)[0], 1)      # `draw`: the barrier's one `subsistence_draw`, so the larder is not re-walked per person
+    age = _seasons_past_onset(w, pid)
+    return min(1.0, illness * season_term(w, "illness") * want_term + age_step * age)
+
+
+def _seasons_past_onset(w: World, pid: str) -> int:
+    """`pid`'s age less `age_onset`, in seasons, 0 below it: the one reading the hazard's age arm, a spell's recorded terms and its obstacle step share."""
+    return max(0, age_of(w, pid) - w.fixtures.get("age_onset"))
+
+
+def spell_input(w: World, pids, endurance_of) -> SpellInput:
+    """R04.c2d B37.04: WHO A SPELL STRUCK AND THEIR ODDS -- one `(pid, pool, obstacle, draw_key)` per person of `pids`, in the order given. `(pool, obstacle)` are
+    `mortal_terms(w, pid, "spell", endurance_of(person))`'s (the caller's `party_end`, handed in because this module may not import `seam`); the key is the
+    keyed draw `(world_seed, tick, pid, "spell")` through the one owner (A-30). A read, storing nothing."""
+    keyed = draw_factory(w.world_seed, lambda: w.tick)
+    return SpellInput(tuple((pid, *mortal_terms(w, pid, "spell", endurance_of(w.persons[pid])), keyed(pid, "spell").key) for pid in pids))
+
+
+def spell_terms(w: World, pid: str, draw: Optional[dict] = None) -> tuple:
+    """R04.c2d B37.04: WHAT A SPELL READ OF `pid`, as `Observation`s for the `body.changed` it writes -- `spell:season` the season of the year, `spell:want` the
+    `hunger` band of his home settlement (`none` where he has none), `spell:age` his seasons past `age_onset` -- so the cause is on the record, not in a comment."""
+    settlement = home_settlement(w, pid)
+    return (Observation(pid, f"{SPELL_STEM}:season", SEASONS_OF_YEAR[season_of_year(w)]),
+            Observation(pid, f"{SPELL_STEM}:want", hunger(w, settlement, draw)[0] if settlement is not None else "none"),
+            Observation(pid, f"{SPELL_STEM}:age", _seasons_past_onset(w, pid)))
 
 
 def quiet_since(w: World, pid: str, kinds: tuple) -> int:
@@ -1997,9 +2035,8 @@ def mortal_terms(w: World, pid: str, cause: str, endurance: float) -> tuple:
     the one owner of how hard a body is to kill, so a wound and an illness are one ladder for one quantity.
 
     `pool` is the one pool rule on the untrained default (A-6): `sigma_leverage.pool_of(pool_default, 0, pool_add,
-    pool_floor)` (no addends: the rolled addends are the caller's). `obstacle` is `Fixtures.mortal_wound_ob[cause]`. A `cause` outside `rosters.yaml: mortal_causes` is
-    refused by `data/rosters.py::require_mortal_cause`; `spell` is a member whose obstacle is B37's (`HAP_A` edits 4 and 5),
-    so it raises the closed refusal and the fight's draw never passes it.
+    pool_floor)` (no addends: the rolled addends are the caller's). `obstacle` is `Fixtures.mortal_wound_ob[cause]`, and for `spell` that plus one step per `spell_age_every` seasons
+    past `age_onset` of `pid`'s age (B37.03). A `cause` outside `rosters.yaml: mortal_causes` is refused by `data/rosters.py::require_mortal_cause`.
 
     ⚠ `endurance` IS AN OPERAND OF NEITHER NUMBER. It is the caller's `party_end(person, fixtures)` -- the governing attribute
     the caller turns into a level (A-7) and adds where it rolls -- computed there because this module may import neither
@@ -2008,14 +2045,11 @@ def mortal_terms(w: World, pid: str, cause: str, endurance: float) -> tuple:
     operand -- basis: PHY_A "Standing (R4 7b.0 (4))": "the governing attribute as levels (A-7)"]. `pid` is likewise the
     caller's: the untrained default reads no one's body. Called by `seam/wrappers/combat.py::_mortal_operands` (B15.07)."""
     require_mortal_cause(cause)
-    if cause == "spell":
-        raise Unspecified(
-            "no obstacle for `spell` until HAP_A edit 5 lands", "queries/world_q.py::mortal_terms",
-            needs="B37 writes the spell branch (`spell_age_every` seasons past `age_onset`) and the fixtures it reads",
-            law="HAP_A \"Lands in batch\": edits 1, 2, 4, 5, 6 in B37; the fight's draw never passes `spell`")
     fx = w.fixtures
-    return (_sigma_leverage.pool_of(fx.get("pool_default"), 0, fx.get("pool_add"), fx.get("pool_floor")),
-            fx.get("mortal_wound_ob")[cause])
+    pool = _sigma_leverage.pool_of(fx.get("pool_default"), 0, fx.get("pool_add"), fx.get("pool_floor"))
+    if cause == "spell":      # R04.c2d B37.03 (`HAP_A` edit 3): one step of obstacle per `spell_age_every` seasons past `age_onset`
+        return pool, fx.get("mortal_wound_ob")["spell"] + _seasons_past_onset(w, pid) // fx.get("spell_age_every")
+    return pool, fx.get("mortal_wound_ob")[cause]
 
 
 def subsistence_draw(w: World) -> dict:
@@ -2784,9 +2818,9 @@ def hunger(w: World, rung_id: str, draw: Optional[dict] = None) -> tuple:
         RAISES `Forbidden` (the sweep arm would otherwise mislabel a band).
 
     ⚠ A DERIVED QUERY, OWNED BY NOBODY (T-a): it writes no World store and appends no Event, and reuses
-    `demanded` and `delivered`, so the band cannot disagree with the draw that runs (§8). THE LOOP DOES NOT
-    READ IT. ID-13 (a Query nobody calls) IS WAIVED: REM-51, its first game caller, is CUT (AM-A-03), so its
-    only reader is `harness/populated.py::census` until CP-T10-05's `illness_by_hunger` lands (CP-T10-03 reads
+    `demanded` and `delivered`, so the band cannot disagree with the draw that runs (§8). THE LOOP READS IT ONLY
+    THROUGH `body_hazard` and `spell_terms` (R04.c2d B37.02, one call per person, each with its own `subsistence_draw`). ID-13 (a Query nobody calls) WAS WAIVED: REM-51, its first game caller, is CUT (AM-A-03), so its
+    other reader is `harness/populated.py::census` until CP-T10-05's `illness_by_hunger` lands (CP-T10-03 reads
     its `cover` in a falsifier; CP-T08-06's `unrest` shares this band method, AM-E-17, and does not call it),
     and `tests/test_hunger.py` is what catches a wrong band. The floors are an injected, swept assumption
     (`H-242`); the band names are `rosters.yaml: hunger_bands`.
@@ -6661,10 +6695,10 @@ def wounded_with(w: World, p: Person) -> tuple:
     where the others stand. So it does not repeat the AX-7 tension `vacancies` carries (H-207): a wounded man whom
     nobody saw hurt is stamped only for himself. Ceiling, not scale, for himself (he knows his own mark); scale for
     another (a believed value names no ceiling).
-    ⚠ STATED LIMIT -- A TEND CLEARS A BELIEVED WOUND AND MATTER'S RECOVERY DOES NOT YET. `_eff_kill` and (B12a.69,
+    ⚠ A TEND CLEARS A BELIEVED WOUND, AND SO DOES MATTER'S RECOVERY (R04.c2d B37p.05). `_eff_kill` and (B12a.69,
     U5d_WR §3) `_eff_tend` write a `(pid, "body", v)` Observation, a tend's `v` the MENDED body, so the tender's claim of
-    the wound is superseded by a claim of the mended body (newest by `(when, lap)`); a recovery MATTER writes (CP-T10-04,
-    unbuilt) writes none. A MARKED survivor sitting at his ceiling stays stamped for his believers (his written body is
+    the wound is superseded by a claim of the mended body (newest by `(when, lap)`); the named person's recovery at MATTER
+    writes the same Observation on its rising write. STATED LIMIT: A MARKED survivor sitting at his ceiling stays stamped for his believers (his written body is
     clamped at or under the mark while this comparison is against `condition_scale`): `tend` forms on him and is refused at
     its write as a no-op (`_eff_tend`'s `NoOpReceipt`) each season. Carrying the ceiling with the body Observation is the
     repair, deferred. [GAP: a believed ceiling is not carried] MEASURED (realm, seeds 0 to 2, PYTHONHASHSEED=0), `tend`

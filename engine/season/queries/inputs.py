@@ -1324,6 +1324,22 @@ class RoadOutcome:
     rows: tuple
 
 
+# R04.c2d B37.04 (`HAP_A` edit 4): the spell's typed pair. Read by `modules/bodies/spell.py`, built by `queries/world_q.py::spell_input`. No `World` crosses.
+
+@dataclass(frozen=True)
+class SpellInput:
+    """What `bodies.spell` reads, and nothing else: `strikes` -- `((pid, pool, obstacle, draw_key), ...)`, one per person the bodies pass's strike draw hit, in `pid` order.
+    `pool` the one pool rule's number, `obstacle` a declared number (`world_q.mortal_terms`' spell obstacle), `draw_key` the 16-hex key of the keyed draw
+    `(world_seed, tick, pid, "spell")` (A-30)."""
+    strikes: tuple
+
+
+@dataclass(frozen=True)
+class SpellOutcome:
+    """What `bodies.spell` returns: `rows`, `((pid, degree), ...)` in the input's order, `degree` a `dice_engine.Degree`."""
+    rows: tuple
+
+
 # ---------------------------------------------------------------------------
 # THE SETTLEMENTS MODULE'S LARDER RECORDS (v9 IN-07 E1; `proposals/2026-10-07-settlements-computation-
 # modules.md` §3 E1, intent only). Read by `modules/settlements/larder.py`'s two `query` entries; built

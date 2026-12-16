@@ -400,6 +400,7 @@ def test_the_band_scales_each_magnitude_through_one_share():
     checked = 0
     for band, share in TASK_FRACTION.items():
         w, _d = _world()
+        w.fixtures = w.fixtures.sweep("tend_share", 1.0)      # R04.c2d B37p.04: the band's share of the WHOLE headroom is what is asked
         scale = w.fixtures.get("condition_scale")
         low = scale * 2 // 5
         w.persons[PATIENT].body = low

@@ -3,11 +3,11 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 125,
-    "total": 607,
-    "uncited": 482,
+    "total": 613,
+    "uncited": 488,
     "of_which_assumption_grade": 7
   },
-  "count": 607,
+  "count": 613,
   "by_module": {
     "engine.dice_engine": 13,
     "engine.season": 59,
@@ -16,7 +16,7 @@
     "fieldwork": 15,
     "overview": 5,
     "threadwork": 28,
-    "engine.season.settings": 308,
+    "engine.season.settings": 314,
     "engine.season.realm": 11
   },
   "params": [
@@ -54320,11 +54320,11 @@
     {
       "key": "engine.season.settings.body_mend",
       "name": "body_mend",
-      "value": false,
+      "value": true,
       "kind": "scalar",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "`H-211`, swept False (control, SHIPPED) / True",
+      "note": "`H-211`, swept False (control) / True (SHIPPED, R04.c2d B37p.05)",
       "citation": null,
       "citation_grade": null
     },
@@ -54364,33 +54364,102 @@
     {
       "key": "engine.season.settings.age_step",
       "name": "age_step",
-      "value": 0.0,
+      "value": 0.001,
       "kind": "scalar",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "v9 IN-34, swept 0 (control, SHIPPED) / test arms only",
+      "note": "v9 IN-34, B37.10: swept 0 (control) / 0.0005 / 0.001 (SHIPPED) / 0.002",
       "citation": null,
       "citation_grade": null
     },
     {
       "key": "engine.season.settings.illness_rate",
       "name": "illness_rate",
-      "value": 0.0,
+      "value": 0.04,
       "kind": "scalar",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "v9 IN-34, swept 0 (control, SHIPPED) / test arms only",
+      "note": "v9 IN-34, B37.10: swept 0 (control) / 0.02 / 0.04 (SHIPPED) / 0.08",
       "citation": null,
       "citation_grade": null
     },
     {
       "key": "engine.season.settings.age_at_build",
       "name": "age_at_build",
-      "value": 0,
+      "value": 140,
       "kind": "scalar",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "v9 IN-34, a declared default (seasons old at tick 0)",
+      "note": "v9 IN-34, B37.08: a declared default (seasons old at tick 0) -- 35 years, a prime adult's; the 46 cast rows author `age_years`",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.age_onset",
+      "name": "age_onset",
+      "value": 180,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-1241`, swept 160 / 180 / 200: the age (seasons) below which age adds nothing to a spell's chance or its obstacle",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.spell_age_every",
+      "name": "spell_age_every",
+      "value": 60,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-1242`, swept 40 / 60 / 80: one step of obstacle per this many seasons past `age_onset`",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.spell_step",
+      "name": "spell_step",
+      "value": 200,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-1243`, swept 100 / 200 / 300: how far a spell lowers a body, per degree of the draw",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.spell_want_factor",
+      "name": "spell_want_factor",
+      "value": {
+        "hungry": 1.5,
+        "starving": 2.5
+      },
+      "kind": "table",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-1244`, swept {} (control: 1 at every band) / {\"starving\": 2} / {\"hungry\": 1.5, \"starving\": 2.5} (SHIPPED): the multiplier on `illness_rate` by `world_q.hunger`'s band of his home settlement",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.tend_share",
+      "name": "tend_share",
+      "value": 0.5,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-1245`, swept 0.25 / 0.5 / 1.0 (control)",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.recovery_step",
+      "name": "recovery_step",
+      "value": 50,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-1246`, swept 25 / 50 / 100",
       "citation": null,
       "citation_grade": null
     },

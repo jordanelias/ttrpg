@@ -946,6 +946,7 @@ def test_r3_choose_asks_its_own_budget():
     # advances it, so it never reaches DELIBERATE); if `budget` ignored `p`, he would be asked the
     # same number as everyone else.
     legged = "p_mid"
+    w.fixtures = w.fixtures.sweep("body_mend", False)      # R04.c2d B37p.05: a named person mends a step a season, which would lift 799 over the top floor before he is asked
     w.persons[legged].body = max(w.fixtures.get("band_floors")["body"].values()) - 1
     def choose(p, v, s, ask_budget):
         asked.setdefault(p.id, ask_budget())
@@ -5781,7 +5782,9 @@ def _h79_bailiff_subjects(seed: int = 0) -> dict:
     for rule in sorted(CLAIM_SUBJECT_RULES):
         # B07.99: the relation is read with `task_draw_arm` swept off (the REM-2C precedent above: evaluated in process, assertion unchanged);
         # with the arm on the act mix moves again (actor 13 / both 12 / per_change 10) and the shipped-table test below reads the shipped arm.
-        w = HL.build_world(seed, flat_fold_fixtures(DEFAULT_FIXTURES.sweep("claim_subject_rule", rule)))
+        w = HL.build_world(seed, flat_fold_fixtures(DEFAULT_FIXTURES.sweep("claim_subject_rule", rule)
+                                                 # R04.c2d: the bodies' clock (a spell, a mend, a share of a tend) moves the act mix this relation was measured on
+                                                 .sweep("illness_rate", 0.0).sweep("age_step", 0.0).sweep("body_mend", False).sweep("tend_share", 1.0)))
         d = SeasonDriver(w)
         mint = lambda pid, verb, subj: H(w.world_seed, w.tick, pid, f"act:{verb}:{subj}")
         for _ in range(2):
@@ -10399,6 +10402,7 @@ def test_a_witnessed_recovery_clears_a_believed_wound(monkeypatch):
             if not observe:
                 m.setattr(effects_combat, "body_observed", lambda pid, body: ())
             w, d = _world()
+            w.fixtures = w.fixtures.sweep("tend_share", 1.0)      # R04.c2d B37p.04: the whole headroom is the control
             scale = w.fixtures.get("condition_scale")
             w.persons[B].body = scale // 4
             _believe(w, A, B, scale // 4)

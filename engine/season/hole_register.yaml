@@ -3967,9 +3967,9 @@ rows:
     kind:      "NUMBER"
     owner:     "Jordan (#457 D2: the rates and the starting age)"
     grade:     "assumption"
-    default:   "0 / 0.0 / 0 -- THE CONTROL ARM, SHIPPED [ASSUMPTION], on `H-125`'s precedent (`body_step` 0): at `age_step` 0 and `illness_rate` 0.0 no draw is taken and nothing is written, so the ordered (kind, id) event list equals the pre-IN-34 base over 1 and 2 seasons (7526 and 21508 events); `build_realm(0)`'s hashes moved by SCHEMA alone (the new `Person` field changes its repr): 5812a959 / 0d4f7ae4 / 6bc6123e -> 0a7e27c4 / d188461a / 33b1ae3b"
+    default:   "age_at_build 140 (R04.c2d B37.08: 35 years, a prime adult's; was 0); illness_rate 0.04 and age_step 0.001 SHIPPED ON by B37.10 (A-15; were 0.0, THE CONTROL ARM [ASSUMPTION], on `H-125`'s precedent (`body_step` 0): at `age_step` 0 and `illness_rate` 0.0 no draw is taken and nothing is written, so the ordered (kind, id) event list equals the pre-IN-34 base over 1 and 2 seasons (7526 and 21508 events); `build_realm(0)`'s hashes moved by SCHEMA alone (the new `Person` field changes its repr): 5812a959 / 0d4f7ae4 / 6bc6123e -> 0a7e27c4 / d188461a / 33b1ae3b"
     site:      "Fixtures age_at_build, age_step and illness_rate, read by `engine/season/queries/world_q.py` (`age_of`, `body_hazard`), `engine/season/loop/matter.py`'s bodies pass, `engine/season/state/carriers.py::Person.born` (DEFAULT_FIXTURES) and `engine/season/loop/census.py::_individuate` (w.fixtures); a rate outside [0, 1] raises"
-    sweep:     ["0 (control, SHIPPED -- no draw, nothing written)", "age_step 0.01 (a test arm, not a chosen value)", "illness_rate 0.05 (a test arm; the value `09_WR_world_motion.md` edit 4 and the WR addendum read)", "age_step 0.25 and illness_rate 1.0 (test arms: certain death)"]
+    sweep:     ["0 (control -- no draw, nothing written)", "illness_rate 0.04 and age_step 0.001 (SHIPPED, B37.10)", "age_step 0.01 (a test arm, not a chosen value)", "illness_rate 0.05 (a test arm; the value `09_WR_world_motion.md` edit 4 and the WR addendum read)", "age_step 0.25 and illness_rate 1.0 (test arms: certain death)"]
     unblocks:  "ageing and illness through the bodies motion (IN-34), and a seat-holder's death by age witnessed by the persons at his place (H-206's holder half)"
     cite:      "BUILT AND LANDED DARK at `Item: IN-34` (a first attempt, b4f7a917, was reverted for H-206). Probe at `age_step` 0.25 on `build_realm(0)`, one season: one `person.died` for a seat-holder with causes [ROOT]; the 7 persons at his place held 14 claims naming him (7 `person.died`, 7 `seen`), the persons elsewhere held none; at step 0 the same holder lives and no claim names his death. Tests sweep their own arms only (AGE_ARMS, ILL_ARMS in `engine/season/tests/test_in34_bodies_clock.py`). NAMING: `Person.born` (an int tick) collides with `born` in the write gate (a frozenset of ids a write created, `world.py` ~1084, `state/gate.py` ~795, 04:585), against CLAUDE.md §4's word rule; renaming to `born_at` (as `Event.emitted_at`) changes the `Person` repr and costs a re-pin of the IN-34 hashes and BASE_EVENTS, so it was not taken in BF2 and is cheapest before anything else pins the field."
     source:    "v9 IN-34 (`workplans/valoria_master_workplan_v9_part5.md`), #457 D2, H-206, 2026-10-11"
@@ -6269,9 +6269,9 @@ rows:
     kind:      "NUMBER"
     owner:     "`engine/season/queries/world_q.py::mortal_terms`, the one place `mortal_wound_ob` is read"
     grade:     "assumption"
-    default:   "death 3.0, yield 2.0, blood 1.0 -- SHIPPED by B15.07's sweep. THE GRID: each of the three at 0, 1, 2, 3, 4; 1,000 felled parties a cell, the season-default pair (`tiny_world` p_low v p_mid, shipped fixtures), the module entry on the host's record, the same felled parties and keyed draws read at every obstacle. THE READINGS (share of fellings that become deaths; pool 8, no levels on that pair): death terms 0.073 / 0.179 / 0.309 / 0.474 / 0.637 at 0..4 (1,003 fights for 1,000 fellings); yield terms 0.086 / 0.180 / 0.304 / 0.468 / 0.644 (30,322 fights); blood terms: NO FELLING in 200,000 fights at B15.07 (the scene then ended at first blood), so its cell was read in closed form; since B15.10's yield roll a blood duel can go on past the first wound, and at the closing tree 173 of 6,000 blood duels fell someone and 37 end in a death (B15's premise-check pass), so the blood cell is live at module scale, not inert. Over the realm's 83 persons (seed 0) with their own levels (net -0.75 to +0.5 sigma), 20 keyed draws each: 0.117 / 0.212 / 0.363 / 0.530 / 0.684. THE PICK: under `death` a felling is a death about half the time (0.47 module, 0.53 realm) -- not certain (the standing rule) and not trivially survivable; one whole obstacle step less lethal a term down the terms' intent (`yield` 2: about 0.30; `blood` 1: about 0.18). One ladder: the same sampler and pool (8) as the survivor's mark roll (`mark_ob` 2.4, the even line), every obstacle within 0.4 of the even line plus a `difficulty_ob` level. [ASSUMPTION; medium; Jordan to correct (D-19); revert: 99.0 a cause, the control]"
+    default:   "death 3.0, yield 2.0, blood 1.0 -- SHIPPED by B15.07's sweep; spell 1.0 SHIPPED by B37.10 (0 reads 6 and 2 reads 30 natural deaths at the shipped rates over 96 seed-seasons, against 16). THE GRID: each of the three at 0, 1, 2, 3, 4; 1,000 felled parties a cell, the season-default pair (`tiny_world` p_low v p_mid, shipped fixtures), the module entry on the host's record, the same felled parties and keyed draws read at every obstacle. THE READINGS (share of fellings that become deaths; pool 8, no levels on that pair): death terms 0.073 / 0.179 / 0.309 / 0.474 / 0.637 at 0..4 (1,003 fights for 1,000 fellings); yield terms 0.086 / 0.180 / 0.304 / 0.468 / 0.644 (30,322 fights); blood terms: NO FELLING in 200,000 fights at B15.07 (the scene then ended at first blood), so its cell was read in closed form; since B15.10's yield roll a blood duel can go on past the first wound, and at the closing tree 173 of 6,000 blood duels fell someone and 37 end in a death (B15's premise-check pass), so the blood cell is live at module scale, not inert. Over the realm's 83 persons (seed 0) with their own levels (net -0.75 to +0.5 sigma), 20 keyed draws each: 0.117 / 0.212 / 0.363 / 0.530 / 0.684. THE PICK: under `death` a felling is a death about half the time (0.47 module, 0.53 realm) -- not certain (the standing rule) and not trivially survivable; one whole obstacle step less lethal a term down the terms' intent (`yield` 2: about 0.30; `blood` 1: about 0.18). One ladder: the same sampler and pool (8) as the survivor's mark roll (`mark_ob` 2.4, the even line), every obstacle within 0.4 of the even line plus a `difficulty_ob` level. [ASSUMPTION; medium; Jordan to correct (D-19); revert: 99.0 a cause, the control]"
     site:      "Fixtures mortal_wound_ob, read by `engine/season/queries/world_q.py::mortal_terms` only"
-    sweep:     ["99.0 a cause (control: every felled body dies, the realm hash equal to the pre-draw reading)", "0 / 1 / 2 / 3 / 4 a cause (B15.07's grid)", "death 3 / yield 2 / blood 1 (SHIPPED, B15.07)"]
+    sweep:     ["99.0 a cause (control: every felled body dies, the realm hash equal to the pre-draw reading)", "0 / 1 / 2 / 3 / 4 a cause (B15.07's grid)", "death 3 / yield 2 / blood 1 (SHIPPED, B15.07)", "spell 0 / 1 (B37.01; the spell's obstacle before its age steps)"]
     unblocks:  "B15.07's mortal-wound draw (PHY_A A3), and the spell's obstacle (B37)"
     cite:      "B15.07: `engine/season/tests/test_combat_module.py::test_unreachable_mortal_ob_reproduces_the_shipped_deaths` (the control: 300 seeded fights deal the deaths they dealt with no draw), `::test_mortal_wound_every_band_writes` (A-81) and `engine/season/tests/test_vm_phy_a_custody.py::test_a3_a_felling_is_followed_by_a_drawn_death` (bypass the roll and no felled party survives). FALSIFIER: PHY_A A3's falsifier, the control at an unreachable value reproducing 200 of 200 deaths in the F-PC-04 probe. `engine/season/tests/test_in34_bodies_clock.py::test_mortal_terms_takes_the_endurance_from_its_caller` (the pool is the one pool rule on the untrained default, the obstacle is this row, and the caller's endurance moves neither) and `::test_mortal_terms_refuses_an_unknown_cause`. CONTROL: the seed-0 realm hash after one season is equal before and after B15.06 (no caller). [ASSUMPTION; medium; Jordan to correct: that the control value is 99.0, PC_A's prototype's own.]"
     source:    "workplan v12 B15.06 (`14_VERBS_PHYSICAL_A_custody_and_force` A3, `22_HAPPENINGS_A_a_death_is_rare_caused_and_drawn` edit 3; B15's H block slot 1)"
@@ -8534,6 +8534,83 @@ rows:
     cite:      "MEASURED at v16 R07.fi: lane run `tests_for_diff.py --base 74607db51 --run` (season_loop) with both flips: 151 reds against 48 carried at 6b5199efb; with `notice_arm` off in the 41 files 1 new red (`test_t4`, said_choices, fixed)"
     source:    "workplan v16 R07.fi (registers/handoffs/HANDOFF_FI.md; PR of this track)"
 
+  - id:        H-1241
+    tier:      1
+    hole:      "THE AGE BELOW WHICH AGE ADDS NOTHING TO A SPELL (R04.c2d, B37.01; `HAP_A` edit 5). `Fixtures age_onset`, in seasons, read by `world_q.body_hazard` (the age arm) and `world_q.mortal_terms` (the spell's obstacle step). The source names 45 years and no rule for it."
+    kind:      "NUMBER"
+    owner:     "Jordan (A-15: the spell's settings; drafted, shipped on, marked for correction)"
+    grade:     "assumption"
+    default:   "180 (45 years at four seasons a year) -- held by B37.10's calibration"
+    site:      "Fixtures age_onset, read by `engine/season/queries/world_q.py` and `engine/season/loop/matter.py`'s bodies pass"
+    sweep:     ["160", "180", "200"]
+    unblocks:  "natural death by age and illness, graded and recoverable (B37.04), live at B37.10"
+    cite:      "`HAP_A` edit 5's table: age_onset 180, sweep {160, 180, 200}; R04.c2d/1 sets the shipped pick at B37.10"
+    source:    "workplan v16 R04.c2d, B37.01 (`FORK:81e389745:workplans/valoria_master_workplan_v12_part32.md#B37.01`); id block H-1241..1260"
+
+  - id:        H-1242
+    tier:      1
+    hole:      "HOW MANY SEASONS PAST `age_onset` ADD ONE STEP TO A SPELL'S OBSTACLE (R04.c2d, B37.01; `HAP_A` edit 5). `Fixtures spell_age_every`, read by `world_q.mortal_terms` only. The source names 15 years and no rule for it."
+    kind:      "NUMBER"
+    owner:     "Jordan (A-15: the spell's settings; drafted, shipped on, marked for correction)"
+    grade:     "assumption"
+    default:   "60 (15 years) -- held by B37.10's calibration"
+    site:      "Fixtures spell_age_every, read by `engine/season/queries/world_q.py` and `engine/season/loop/matter.py`'s bodies pass"
+    sweep:     ["40", "60", "80"]
+    unblocks:  "natural death by age and illness, graded and recoverable (B37.04), live at B37.10"
+    cite:      "`HAP_A` edit 5's table: spell_age_every 60, sweep {40, 60, 80}; R04.c2d/1 sets the shipped pick at B37.10"
+    source:    "workplan v16 R04.c2d, B37.01 (`FORK:81e389745:workplans/valoria_master_workplan_v12_part32.md#B37.01`); id block H-1241..1260"
+
+  - id:        H-1243
+    tier:      1
+    hole:      "HOW FAR A SPELL LOWERS A BODY PER DEGREE (R04.c2d, B37.01; `HAP_A` edit 5). `Fixtures spell_step`, read by `loop/matter.py`'s bodies pass: Success falls the body by it, Partial by twice it. The source names one band of `band_floors[body]` and no rule for it."
+    kind:      "NUMBER"
+    owner:     "Jordan (A-15: the spell's settings; drafted, shipped on, marked for correction)"
+    grade:     "assumption"
+    default:   "200 -- held by B37.10's calibration (100 and 300 read 10 and 25 deaths at ob 1 over 96 seed-seasons, against 16 at 200)"
+    site:      "Fixtures spell_step, read by `engine/season/queries/world_q.py` and `engine/season/loop/matter.py`'s bodies pass"
+    sweep:     ["100", "200", "300"]
+    unblocks:  "natural death by age and illness, graded and recoverable (B37.04), live at B37.10"
+    cite:      "`HAP_A` edit 5's table: spell_step 200, sweep {100, 200, 300}; R04.c2d/1 sets the shipped pick at B37.10"
+    source:    "workplan v16 R04.c2d, B37.01 (`FORK:81e389745:workplans/valoria_master_workplan_v12_part32.md#B37.01`); id block H-1241..1260"
+
+  - id:        H-1244
+    tier:      1
+    hole:      "HOW MUCH DEARTH RAISES A SPELL'S CHANCE (R04.c2d, B37.01; `HAP_A` edit 5, `WR_C`'s exposure term). `Fixtures spell_want_factor` maps a `world_q.hunger` band of a person's home settlement to a multiplier on `illness_rate`, read by `world_q.body_hazard`; a band it omits is 1, so `{}` is the control. The source says sickness follows dearth and gives no factor."
+    kind:      "NUMBER"
+    owner:     "Jordan (A-15: the spell's settings; drafted, shipped on, marked for correction)"
+    grade:     "assumption"
+    default:   "{hungry: 1.5, starving: 2.5} -- SHIPPED ON by B37.10 (the control is {}, 1 at every band)"
+    site:      "Fixtures spell_want_factor, read by `engine/season/queries/world_q.py` and `engine/season/loop/matter.py`'s bodies pass"
+    sweep:     ["{} (control)", "{starving: 2}", "{hungry: 1.5, starving: 2.5} (SHIPPED)"]
+    unblocks:  "natural death by age and illness, graded and recoverable (B37.04), live at B37.10"
+    cite:      "`HAP_A` edit 5's table: spell_want_factor {}, 'by hunger band, 1 to 3'; R04.c2d/1 sets the shipped pick at B37.10"
+    source:    "workplan v16 R04.c2d, B37.01 (`FORK:81e389745:workplans/valoria_master_workplan_v12_part32.md#B37.01`); id block H-1241..1260"
+
+  - id:        H-1245
+    tier:      1
+    hole:      "HOW MUCH OF A BODY'S HEADROOM ONE `tend` HEALS (R04.c2d, B37p.04; CP-T10-04 items 3, 4). `Fixtures tend_share`, read by `loop/effects_combat.py::_eff_tend` only: the share of the headroom to the person's own `body_ceiling` that lands, floored, then the band's share of it. 1.0 is the whole headroom (the control, the behaviour before this row). The source gives 0.5 and no rule for it."
+    kind:      "NUMBER"
+    owner:     "Jordan (the pace of mending)"
+    grade:     "assumption"
+    default:   "0.5 -- SHIPPED ON, the source's value"
+    site:      "Fixtures tend_share, read by `engine/season/loop/effects_combat.py::_eff_tend`"
+    sweep:     ["0.25", "0.5 (SHIPPED)", "1.0 (control: the whole headroom)"]
+    unblocks:  "a wound that mends over more than one tend, so the recovery half of the body clock (B37p.05) has something to add to"
+    cite:      "`engine/season/tests/test_recovery.py` (tend at 250 under ceiling 1000 reads 625; under ceiling 799, 524; never 1000)"
+    source:    "workplan v16 R04.c2d, B37p.04 (`FORK:81e389745:workplans/valoria_master_workplan_v12_part34_cont.md#B37p.04`); id block H-1241..1260"
+
+  - id:        H-1246
+    tier:      1
+    hole:      "HOW MUCH A NAMED PERSON MENDS A SEASON (R04.c2d, B37p.05; CP-T10-04 item 1). `Fixtures recovery_step`, read by `loop/matter.py`'s body pass only, under `body_mend`: a living individual below his own `body_ceiling` gains it, capped at the ceiling. A cohort mends by its ration (B12b.14). The source gives 50 and no rule for it."
+    kind:      "NUMBER"
+    owner:     "Jordan (the pace of mending)"
+    grade:     "assumption"
+    default:   "50 -- SHIPPED ON with `body_mend` True, the source's value"
+    site:      "Fixtures recovery_step, read by `engine/season/loop/matter.py`'s body pass"
+    sweep:     ["25", "50 (SHIPPED)", "100"]
+    unblocks:  "the wounded named person who mends over seasons, and a mend that is news (`world_q.wounded_with`)"
+    cite:      "`engine/season/tests/test_recovery.py` (a named person at 450 reads 500 then 550; a marked person at 799 gains nothing past it)"
+    source:    "workplan v16 R04.c2d, B37p.05 (`FORK:81e389745:workplans/valoria_master_workplan_v12_part34_cont.md#B37p.05`); id block H-1241..1260"
   - id:        H-1281
     tier:      1
     hole:      "HOW MUCH OF A RAZED TOWN'S STORES THE RAZER CARRIES OFF, BY BAND. `Fixtures.raze_sack_share`, per mille of each store of the town moved to the exercised seat's rung (`14_VERBS_PHYSICAL_B` B2 grading, `U5b_VERBS_military_physical_residue` §1 shape (b)): Overwhelming 1000, Success 500, Partial 250, no Failure row. At Overwhelming and Success the town is then ended and the rest goes with it; at Partial it stands and its Sites fall."
