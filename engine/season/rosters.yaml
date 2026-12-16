@@ -409,9 +409,7 @@ rosters:
     # kind a verb row of that stratum emits, and `from_unrest:` names ONE reach for the coercive kinds `person_q.stability`
     # reads (`standing_routes.kinds.dominance`) less `person.died` -- both derived, never spelt out here. A value is `room`
     # (the Event's own place) or a member of `rung_kinds` (`data/rosters.py::check_event_reach` refuses any other).
-    #   a matter docketed by MATTER (`matter.docketed`) -> realm: the court's docket is public to the realm it sits in, as a binding decision is (S-R04.c3.01); the judge it names holds it by this
-  #     channel alone, so the row cannot be dropped without the docket question reaching nobody.
-  # THE TABLE, KIND BY KIND, AND WHY (`person.died` is NOT a key: A-33 -- a death reaches only those who were there,
+    # THE TABLE, KIND BY KIND, AND WHY (`person.died` is NOT a key: A-33 -- a death reaches only those who were there,
     # on its trail, or told, and the seats it empties earn `tenure.closed`, below, which does travel):
     #   binding_decision kinds -> realm: what the public record carried before this channel replaced it (a decision
     #     by an institution is public to the realm that institution is of; `order.given`, `date.scheduled`, `tenure.*`,
@@ -431,6 +429,8 @@ rosters:
     #     outcome the crowd is meant to learn, only the room in 6 of 6). The yield is told where the wound already travels, so the
     #     settlement that heard a man was hurt hears he gave way. [ASSUMPTION; medium; Jordan to correct; revert: drop the row,
     #     and a yield is known by presence and telling alone]
+    #   a matter docketed by MATTER (`matter.docketed`) -> realm: the court's docket is public to the realm it sits in, as a binding decision is (S-R04.c3.01); the judge it names holds it by this
+    #     channel alone, so the row cannot be dropped without the docket question reaching nobody.
     event_reach:
       from_stratum: {binding_decision: realm}
       from_unrest: settlement

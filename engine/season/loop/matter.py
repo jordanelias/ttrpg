@@ -448,7 +448,6 @@ def _die(w: "World", token: Token, pid: str, cause: Optional[str] = None) -> Non
             change=Change(death_subjects(w, pid, ()), lambda pid=pid: w.remove_person(pid)))
 
 
-
 def dock_petitions(w: "World", token: Token) -> None:
     """S-R04.c3.01 [ASSUMPTION; medium; Jordan to correct; revert: drop the call in `matter()`, this function, `rosters.yaml: matter_docketing_kinds` and its `event_reach` row]
     -- A HELD COMPLAINT IS DOCKETED FOR THE JUDGE IT WAS ADDRESSED TO. A `petition` Record is a complaint (`terms` the man it is about, `to` the persons it is addressed to); nothing
@@ -465,13 +464,24 @@ def dock_petitions(w: "World", token: Token) -> None:
     from ..queries.person_q import ABOUT_KEYS, addressees_of
     from ..state.carriers import in_custody
     from ..state.gate import BENCH_BASIS, sits_over
-    done = {world_q._docketing_ref(w, e) for e in w.log if e.kind in world_q.DOCKETING_KINDS} - {None}
+    # A petition is done when a docketing Event names it: by its ref (a `carry`'s subject, MATTER's anchor) or, for an act's Event, by the petition its payload names (an `open_case` whose
+    # subject is the matter, never the petition) -- else a matter `determine` cleared would be docketed again for a petition an `open_case` already put before the room.
+    petitions = [rid for rid in sorted(w.records) if w.records[rid].kind == "petition"]
+    if not petitions:                                  # most seasons: no complaint, so no log scan
+        return
+    done: set = set()
+    for e in w.log:
+        if e.kind in world_q.DOCKETING_KINDS:
+            done.add(world_q._docketing_ref(w, e))
+            act = world_q.causing_act(w, e)          # `None` for MATTER's own Event: its cause is an Event id, not an act
+            if act is not None and isinstance(act.payload, dict):
+                done.add(act.payload.get(world_q.DOCKET_PETITION))
+    done.discard(None)
     used: set = set()
-    for rid in sorted(w.records):
-        rec = w.records[rid]
-        if rec.kind != "petition" or rid in done:
+    for rid in petitions:
+        if rid in done:
             continue
-        sm = rec.subject_matter or {}
+        sm = w.records[rid].subject_matter or {}
         matter = sm.get(ABOUT_KEYS.get("petition"))
         if not isinstance(matter, str) or matter not in w.persons or world_q.docketed(w, matter):
             continue
