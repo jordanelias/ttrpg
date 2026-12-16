@@ -6067,7 +6067,7 @@ rows:
     site:      ""
     sweep:     []
     unblocks:  "a found lead that stays an occasion until acted on or marked cold"
-    cite:      "MEASURED: the author re-ran the fixture (0 of 4 seasons; positions by round); the 2 of 6 and 2 of 20 counts are the agents' (slices S2 and S3). Neighbours: H-54 (within-tier hash order), H-122 (what a deposit carries)."
+    cite:      "MEASURED: the author re-ran the fixture (0 of 4 seasons; positions by round); the 2 of 6 and 2 of 20 counts are the agents' (slices S2 and S3). Neighbours: H-54 (within-tier hash order), H-122 (what a deposit carries). CARRIER (v16 S-R02.03, row of track R02.ch): the owners `queries/world_q.py::attention_key` and `questions_for` are in R02.ch's write set; the finding-question lapse is read after the slate repair (R08.in/1), as a close reading, and no edit is made to either function by R02.ch."
     source:    "premise-check run over the fieldwork / investigation / exploration subsystem, 2026-11-07, branch ccr-6c82ac30-bmifse (no PR number yet), slice S2, S3; the premise sentences are the author's rendering of the subject name [ASSUMPTION]. MEASURED by read-only agent runs; the author re-ran only: the 4-season fixture run and the per-round positions. Reproduce by the call described, not by any scratch script."
   - id:        H-318
     tier:      1
