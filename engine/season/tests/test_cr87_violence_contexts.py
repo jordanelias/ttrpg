@@ -45,7 +45,7 @@ from ..seam.wrappers import combat
 from ..data.matrix import WriteClass
 from ..loop.driver import SeasonDriver, mint_token
 from ..state import gate
-from ..state.carriers import Act, Claim, Proposition, Question, Tenure, View
+from ..state.carriers import DETERMINED_BY, Act, Claim, Proposition, Question, Tenure, View
 
 A, B = "p_mid", "p_low"          # `probes.tiny_world`: both at the hearth `Hh`
 CARDINALS = {"off_cardinal_fortitude", "off_cardinal_justice", "off_cardinal_prudence", "off_cardinal_temperance"}
@@ -388,3 +388,40 @@ def test_the_build_moves_under_the_item_so_its_revert_is_not_vacuous(monkeypatch
     shipped = build_realm(0).content_hash()
     revert_cr87(monkeypatch)
     assert build_realm(0).content_hash() != shipped
+
+
+# ------------------------------------------------------------------------------------------------
+# B37.11 (HAP_C edit 7): ONE ROSTER OF WHO GUARDS A PLACE
+
+
+def test_guard_weight_is_the_sum_over_guards_at():
+    """`world_q.guards_at` is the one roster `guard_weight` sums (the value `sigma.py`'s `watch` term reads): on the guarded
+    realm, at every rung, the weight is the summed `Person.weight` over the roster, nobody is listed twice, and the roster
+    runs in `gate.sworn_to`'s order (the present seats in `w.tenures` order, each seat's oaths as `sworn_to` returns them).
+    The shipped realm stands one guard at each guarded rung, so the court is given more on top of it: a second swearer
+    to the Duchess's seat (after her guard), the guard sworn also to the Princess's seat (a present seat earlier in hold
+    order), and a sentenced man (an imposed `oblige`, no oath).
+    FALSIFIER: a person counted twice, or an order other than `sworn_to`'s, reads red."""
+    w = build_realm(0, guards=True)
+    court, guard = "b_s_001_court", "cohort_guard_off_duchess_hafenmark"
+    w.add_tenure(Tenure("t_b3711_sworn", "p_npc_083", "off_duchess_hafenmark", "oblige", 0))
+    w.add_tenure(Tenure("t_b3711_twice", guard, "off_princess", "oblige", 0))
+    w.add_tenure(Tenure("t_b3711_sentenced", "p_npc_085", "off_duchess_hafenmark", "oblige", 0,
+                        payload={DETERMINED_BY: "a_b3711"}))
+    assert world_q.guards_at(w, court) == [guard, "p_npc_083"]
+    assert world_q.guard_weight(w, court) == w.persons[guard].weight + w.persons["p_npc_083"].weight
+    checked = 0
+    for r in w.rungs:
+        guards = world_q.guards_at(w, r)
+        assert world_q.guard_weight(w, r) == sum(w.persons[p].weight for p in guards)
+        assert len(guards) == len(set(guards))
+        if not guards:
+            continue
+        here = set(world_q.presence(w, r))
+        seats = list(dict.fromkeys(t.object for t in w.tenures
+                                   if t.kind == "hold" and t.live and t.subject in here and t.object in w.offices))
+        walk = [t.subject for s in seats for t in gate.sworn_to(w, s)]
+        first = [walk.index(p) for p in guards]
+        assert first == sorted(first)
+        checked += 1
+    assert checked >= 1

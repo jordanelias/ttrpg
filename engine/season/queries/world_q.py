@@ -2378,15 +2378,27 @@ def guard_weight(w: World, rung_id: str) -> int:
     with no principal present therefore reads 0.
       * EACH PERSON ONCE, however many present seats he is sworn to: the sum is over persons.
       * AN IMPOSED OBLIGE IS NOT AN OATH (`Tenure.imposed`), skipped exactly as `purview_reaches`'
-        oblige clause skips it: a man sentenced to serve the bench does not guard it."""
+        oblige clause skips it: a man sentenced to serve the bench does not guard it.
+    WHO is counted is `guards_at`'s, the one roster; this is its sum."""
     TRACE.query("guard_weight", "resolver")
+    return sum(w.persons[p].weight for p in guards_at(w, rung_id))
+
+
+def guards_at(w: World, rung_id: str) -> list[str]:
+    """B37.11 (`HAP_C` edit 7) -- THE ROSTER OF WHO GUARDS A PLACE, the one owner of the person set `guard_weight`
+    sums: the persons `presence` lists at `rung_id` who owe a live, sworn, not imposed `oblige` (`sworn_to`) to a
+    seat held by a person also present there. Each person once. ORDER: the present seats in `w.tenures` order of
+    their `hold` edges, each seat's oaths in `sworn_to`'s order (`w.tenures` order), a person at his first edge
+    [ASSUMPTION; medium; Jordan to correct; revert: one `w.tenures`-order pass over every edge to any present
+    seat]; the two readings agree wherever one present seat is sworn to. The first member is the guard who acts
+    (edit 4). `[]` where nobody stands. It writes no trace row; `guard_weight` writes its own."""
     here = set(presence(w, rung_id))
     if not here:                       # nobody stands there: no seat to read, no oath to walk
-        return 0
-    seats = {t.object for t in w.tenures
-             if t.kind == "hold" and t.live and t.subject in here and t.object in w.offices}
-    sworn = {t.subject for s in seats for t in sworn_to(w, s) if not t.imposed and t.subject in here}
-    return sum(w.persons[p].weight for p in sworn)
+        return []
+    seats = dict.fromkeys(t.object for t in w.tenures
+                          if t.kind == "hold" and t.live and t.subject in here and t.object in w.offices)
+    return list(dict.fromkeys(t.subject for s in seats for t in sworn_to(w, s)
+                              if not t.imposed and t.subject in here))
 
 
 def issuing_seat(w: World, rid: str, verb: Optional[frozenset] = None) -> Optional[str]:
