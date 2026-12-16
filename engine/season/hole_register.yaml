@@ -9457,7 +9457,7 @@ rows:
     tier:      1
     hole:      "TWO OF B34'S GATE ARMS STILL READ UNMET ON TODAY'S TREE: a person unheard at build of a goal-named seat's holder never learns it in two seasons (gate 3, 'learns later'), and persons are still named through a classed referent outside the closure, each on a `need` question (gate 1)."
     kind:      "MECHANISM"
-    owner:     "`engine/season/boot/realm.py::seed_seat_news` and the `need` referent source (`questions_for`); readers: `harness/play_surface.py::holder_news`, `::outside_closure`"
+    owner:     "`engine/season/boot/realm.py::seed_seat_news` and the `need` referent source (`questions_for`); readers: `harness/storybar.py::holder_news`, `::outside_closure`"
     grade:     "measured"
     default:   "none"
     site:      ""

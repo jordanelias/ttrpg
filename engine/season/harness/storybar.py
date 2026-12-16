@@ -89,16 +89,19 @@ import os
 import random
 import sys
 from collections import Counter, defaultdict
+from typing import Any, Callable, Sequence
 
 from ..data.matrix import MATRIX, Step
 from ..loop.driver import SeasonDriver, resolvable_verbs
 from ..data.verbs import opportunity_key
+from ..decision.sheet import take_ranked
 from ..queries.person_q import legitimacy, stability
 from ..queries.world_q import commensurate
 from ..state.carriers import Receipt, subject_of
 from ..state.gate import TENURE_CLOSED
 from ..state.ids import ROOT
 from .corpus_run import _Records, attempts, closes, graded_losses, refusal_sets, seats
+from ..boot.chooser import dispatching_chooser, seat_space, take_reversed
 from . import probes as P
 from ..boot.realm import COHORT_PREFIX, build_realm
 
@@ -749,7 +752,7 @@ def _removal_run(base, seasons: int, who, when, draw_seed=None, inner=None) -> t
     `fired` is how many times the wrapper suppressed a call: 0 means the removal never happened and the
     reading is a replay's, not a removal's. `inner` (`None`: the chooser as `drive` builds it) is a
     `wrap_chooser` applied BENEATH the stamping one, handed the chooser with `.driver` and returning one
-    (`play_surface.seat_impact`'s seat, R04.c1): the multiset then reads the run the seat played."""
+    (`seat_impact`'s seat, R04.c1): the multiset then reads the run the seat played."""
     stamps: dict = {}
     fired: list = []
     w = fork(base)
@@ -914,6 +917,148 @@ def _print_draw_seeds(base_seed: int, seasons: int, cap, draw_seeds, res: dict) 
             same_depth = res["runs"][first]["depth"] == r["depth"]
             print(f"[draw {first} vs {ds}] chains {'EQUAL' if diff == 0 else 'DIFFER'} "
                   f"(differing={diff}); depth {'EQUAL' if same_depth else 'DIFFER'}")
+
+
+# ---------------------------------------------------------------------------------------------------
+# THE SEAT'S IMPACT (v16 S-R04.c1.01) -- does what the seated person picks change what OTHER people do in a later season, by more than the
+# same two picks at a person holding no seat? Composed on the `--remove` reading (`_removal_run`'s act multiset, `_others`); no instrument of its own.
+# The pick policies and the seat dispatch are `boot/chooser.py`'s (`take_reversed`, `seat_space`, `dispatching_chooser`).
+# ---------------------------------------------------------------------------------------------------
+
+def for_turns(policy: Callable[[Any], Sequence[int]], turns: int, w: Any) -> Callable[[Any], Sequence[int]]:
+    """`policy` while `w.tick < turns` (his turn), `take_ranked` after it, so two arms differ only in the turn and a later season's differences are its consequences."""
+    return lambda sheet: (policy if w.tick < turns else take_ranked)(sheet)
+
+
+def seat_pair(base: Any, seasons: int = 1) -> tuple:
+    """`(seat, control)` for `seat_impact` on the built world `base`: the person who holds an Office (`corpus_run.seats`) and the person who holds none,
+    each the actor of the most cross-person antecedents of other persons' acts in `seasons` unperturbed season(s) (`citation_counts`, the
+    `--remove` default's reading), cohorts skipped as `most_cited` skips them. So the seatless control is the strongest seatless person, not a quiet one.
+    `None` where a class is empty. `base` is never run."""
+    w, d, bounds = drive(base.world_seed, seasons, "off", world=fork(base))
+    counts = citation_counts(read(w.log, d.act_of, bounds)["acts"])
+    held = seats(base)
+    best = lambda keep: min((p for p in counts if keep(p) and not base.persons[p].is_cohort), key=lambda p: (-counts[p], p), default=None)
+    return best(lambda p: p in held), best(lambda p: p in base.persons and p not in held)
+
+
+def seat_impact(base: Any, seat: str, control: str, seasons: int = 2, turns: int = 1,
+                policies: tuple = (take_ranked, take_reversed)) -> dict:
+    """THE SEAT-IMPACT READING. On ONE built world `base` (never run: every arm is a `fork`), four runs of `seasons` seasons, each read as
+    `_removal_run`'s multiset of every person's attempted acts `(actor, tick, lap, verb, opportunity, executed | refused)`:
+      * `plain` -- nobody seated, the shipped chooser;
+      * `same` -- `seat` seated (`seat_space`) on `policies[0]` (`take_ranked`): the same policy as `plain`, so it MUST read 0 and an equal hash;
+      * `seat` -- `seat` on `policies[1]` for his first `turns` season(s) (`for_turns`), `take_ranked` after;
+      * `seatless` -- the same at `control`, a person who holds no Office (the control arm: any person's other choice moves others' acts).
+    Each arm against `plain`: `differing` the OTHER persons' acts that differ (its seated person's own cut from both sides, `_others`), `later`
+    those chosen at a tick `>= turns` (a season after his turn: consequences, not the turn's own same-season order), `own` his own acts that differ
+    (0 means the policy changed nothing he did, and the arm is a replay), and its end `hash`. Writes nothing to `base`."""
+    runs = {"plain": (None, None)}
+    runs.update({"same": (seat, policies[0]), "seat": (seat, policies[1]), "seatless": (control, policies[1])})
+    got: dict = {}
+    for name, (who, policy) in runs.items():
+        inner = None
+        if who is not None:
+            def inner(ch, who=who, policy=policy):
+                w = ch.driver.w
+                return dispatching_chooser(ch, {who: seat_space(w, for_turns(policy, turns, w))})
+        got[name] = _removal_run(base, seasons, None, None, inner=inner)
+    ref, _f, ref_hash = got["plain"]
+    out = {"seat": seat, "control": control, "seasons": seasons, "turns": turns, "hash": ref_hash, "arms": {}}
+    for name, (who, _p) in runs.items():
+        if who is None:
+            continue
+        acts, _f, h = got[name]
+        a, b = _others(ref, who), _others(acts, who)
+        diff = {k: abs(a[k] - b[k]) for k in set(a) | set(b) if a[k] != b[k]}
+        own = sum(abs(ref[k] - acts[k]) for k in set(ref) | set(acts) if k[0] == who and ref[k] != acts[k])
+        out["arms"][name] = {"who": who, "differing": sum(diff.values()), "later": sum(n for k, n in diff.items() if k[1] >= turns),
+                             "persons": len({k[0] for k in diff}), "own": own, "hash": h}
+    return out
+
+
+# ---------------------------------------------------------------------------------------------------
+# B34's TWO GATE ARMS (v16 S-R04.c1.02; `16_PESSIMIST_GO_the_offer_names_what_is_held` gates 1 and 3, H-758's cite) as readings: what an offer names
+# that its person could not know, and whether a person unheard of a goal-named seat's holder at build learns it later. Readers over the shipped run.
+# ---------------------------------------------------------------------------------------------------
+
+def _ids_named(c: Any) -> set:
+    """The ids a candidate names: its `subject` and every string among its operands (a list's members too)."""
+    out = {c.subject} if c.subject else set()
+    for x in c.operands.values():
+        if isinstance(x, str):
+            out.add(x)
+        elif isinstance(x, (list, tuple, frozenset, set)):
+            out |= {y for y in x if isinstance(y, str)}
+    return out
+
+
+def closure(w: Any, p: Any) -> frozenset:
+    """GATE 1's GENEROUS CLOSURE of what `p` could know (the source's): every id his own claims name (`person_q.ledger_names`, plus a claim's
+    string `value`), both ends of every Tenure he is party to, and both ends of every Tenure on a thing he is party to a Tenure on (his household, his
+    settlement). Closed Tenures included (generous). Observer-side: it reads `w.tenures`, which no person may."""
+    from ..queries.person_q import ledger_names
+    out = set(ledger_names(p.ledger)) | {c.value for c in p.ledger if isinstance(c.value, str)}
+    things = {t.object for t in w.tenures if t.subject == p.id}
+    out |= {x for t in w.tenures if p.id in (t.subject, t.object) or t.object in things for x in (t.subject, t.object)}
+    return frozenset(out)
+
+
+def outside_closure(seed: int, seasons: int = 2) -> dict:
+    """GATE 1: over the shipped run of `build_realm(seed)` (`drive`, observed through `make_chooser`'s `watch`, which changes nothing packed),
+    every offered row (the ranked candidates) naming a PERSON carried among its question's classed referents (`Question.classes`) who is outside the
+    deliberating person's `closure`. Returns `{"rows", "deliberations", "occurrences", "askers", "named", "sources", "hash"}`: `occurrences` the
+    gate's count (it asks 0), `askers`/`named` the distinct persons on each side, `sources` the occurrences by the question's `source`."""
+    w = build_realm(seed)
+    tally = {"rows": 0, "deliberations": 0, "occurrences": 0}
+    askers, named, sources = set(), set(), Counter()
+
+    def watch(p, q, ranked, _terms, _sampled):
+        tally["deliberations"] += 1
+        tally["rows"] += len(ranked)
+        classed = {i for i, _c in getattr(q, "classes", ()) if i in w.persons and i != p.id}
+        hits = [i for c in ranked for i in _ids_named(c) & classed]
+        if not hits:
+            return
+        known = closure(w, p)
+        for i in hits:
+            if i not in known:
+                tally["occurrences"] += 1
+                askers.add(p.id)
+                named.add(i)
+                sources[q.source] += 1
+    drive(seed, seasons, "off", world=w, watch=watch)
+    return {**tally, "askers": sorted(askers), "named": sorted(named), "sources": dict(sources), "hash": w.content_hash()}
+
+
+def holder_news(seed: int, seasons: int = 2) -> dict:
+    """GATE 3's 'LEARNS LATER' HALF: over the shipped run of `build_realm(seed)` (`drive`), the (person, seat) pairs over every seat a loaded
+    goal's `seat_holders` lists (`boot/realm.py::goal_named_seats`) whose person holds no claim naming a holder (`person_q.holders_named`, the reader
+    the goal's referents are) at build, and how many of those whose person still lives hold one after `seasons`; the goal-named seats' `hold`s opened
+    or closed in the run; and the gate's own form, the persons with a live `commit` to a `seat_holders` goal unheard on every seat of it at build,
+    and how many of them have heard by the end."""
+    from ..boot.realm import goal_named_seats
+    from ..queries.person_q import holders_named
+    w = build_realm(seed)
+    named = goal_named_seats(w)
+    heard = lambda pid, seat: bool(holders_named(w.persons[pid].ledger, seat))
+    goals: dict = {}
+    for seat, gids in named.items():
+        for g in gids:
+            goals.setdefault(g, set()).add(seat)
+    askers = lambda: {(t.subject, t.object) for t in w.tenures if t.kind == "commit" and t.live and t.object in goals and t.subject in w.persons}
+    unheard = {(pid, s) for pid in w.persons for s in named if not heard(pid, s)}
+    gate = {(pid, g) for pid, g in askers() if not any(heard(pid, s) for s in goals[g])}
+    holds = {t.id for t in w.tenures if t.kind == "hold" and t.live and t.object in named}
+    pairs = len(w.persons) * len(named)
+    drive(seed, seasons, "off", world=w)
+    living = {(pid, s) for pid, s in unheard if pid in w.persons}
+    now = {t.id for t in w.tenures if t.kind == "hold" and t.live and t.object in named}
+    return {"pairs": pairs, "seats": len(named), "unheard": len(unheard), "living": len(living),
+            "learned": sum(heard(pid, s) for pid, s in living),
+            "opened": len(now - holds), "closed": len(holds - now),
+            "gate_unheard": len(gate), "gate_learned": sum(any(heard(pid, s) for s in goals[g]) for pid, g in gate if pid in w.persons),
+            "hash": w.content_hash()}
 
 
 # ---------------------------------------------------------------------------------------------

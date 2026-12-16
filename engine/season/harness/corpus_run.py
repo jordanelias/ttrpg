@@ -48,6 +48,7 @@ import re
 import string
 import sys
 from collections import Counter, defaultdict
+from typing import Optional
 
 from .. import decision
 from ..data import cast as cast_data
@@ -66,12 +67,12 @@ from ..loop.effects import EFFECTS
 from ..queries.world_q import RESIDE_KIND, questions_for
 from ..state.carriers import (Act, Event, Office, Person, Proposition, Receipt, Record, Rung, Site, Tenure,
                               generated_attributes)
-from ..state.attribution import causing_act
+from ..state.attribution import actor_of, causing_act
 from ..state.gate import TENURE_CLOSED
 from ..state.ids import H, ROOT, draw_factory
 from ..state.world import World
 from . import probes as P
-from .play_surface import dispatching_chooser, seat_space, take_reversed
+from ..boot.chooser import dispatching_chooser, seat_space, take_reversed
 from . import run_cases as R
 from ..boot.realm import _check_office, _exercise_docs, _rescales_once, build_realm, seat_cohorts, seed_pursuits, wants_of  # moved to `boot/` (B03c.01): the builder reads them too
 RESCALES = _rescales_once()   # the one dict the builder reads, read here at import as before the move
@@ -706,7 +707,7 @@ def build_at(case: dict, seed: int = 0) -> World:
 # typed top-level blocks: `setup:` (what the case needs that its base world lacks), `beats:` (the happenings the case expects, each an Event
 # the log must hold) and `off_arm:` (the setup element whose removal must remove them). A case with none of them is built by `build_at`
 # exactly as before; `build_case` is the one dispatch. READ-ONLY OF THE GAME: no Event kind, no Claim construction site, no write the
-# fold does not make; the beats are read off the log by `arc.match_beats` after the run.
+# fold does not make; the beats are read off the log by `match_beats` after the run.
 # ===========================================================================
 
 # `setup.base`: which builder a case's delta is applied to -- `realm` (`boot/realm.py::build_realm`, the world the game builds, for a case whose people
@@ -1175,6 +1176,126 @@ def play(w: World, ch, n: int) -> SeasonDriver:
     return d
 
 
+def shuffled_causes(log, seed: int) -> list:
+    """THE SHUFFLED-`causes` NULL: a copy of `log` whose `causes` lists are permuted among its Events
+    (`random.Random(seed)`), every Receipt, id and kind kept. The roster and the writes are as they were;
+    only the links are broken."""
+    events = list(log)
+    lists = [list(e.causes) for e in events]
+    random.Random(seed).shuffle(lists)
+    return [dataclasses.replace(e, causes=c) for e, c in zip(events, lists)]
+
+
+def _reach(log, cand: dict) -> dict:
+    """`{event id: frozenset of the candidate act ids in causes*(event)}`, an iterative memoised walk
+    (cycle-safe: an Event on the current path contributes nothing through itself, which only a
+    `shuffled_causes` log can produce -- the real log's causes all point backward)."""
+    by_id = {e.id: e for e in log}
+    memo: dict = {}
+    for root in by_id:
+        if root in memo:
+            continue
+        stack, on = [root], {root}
+        while stack:
+            top = stack[-1]
+            pending = [c for c in by_id[top].causes
+                       if c in by_id and c not in memo and c not in on]
+            if pending:
+                stack.append(pending[0])
+                on.add(pending[0])
+                continue
+            acc = set()
+            for c in by_id[top].causes:
+                if c == ROOT:
+                    continue
+                if c in cand:
+                    acc.add(c)
+                acc.update(memo.get(c, ()))
+            memo[top] = frozenset(acc)
+            stack.pop()
+            on.discard(top)
+    return memo
+
+
+# ---------------------------------------------------------------------------------------------
+# THE BEAT MATCHER (B39.11, `CORE_case` edit 2): what a case expects, read off the log of a run. A pure read.
+# ---------------------------------------------------------------------------------------------
+
+@dataclasses.dataclass(frozen=True)
+class BeatResult:
+    """One beat's reading. `held`: the beat's expectation holds -- the log holds an Event that fits it, or, for an `absent` beat, holds none.
+    `event`: the id of the Event that fits (the FIRST in log order that fits every clause), `None` where none does and always for an `absent` beat;
+    `index`: its place in the log the beat was read over."""
+    id: str
+    held: bool
+    event: Optional[str]
+    index: Optional[int]
+
+
+def match_beats(w, driver, beats, log=None) -> list:
+    """`[BeatResult]`, one per beat of `beats` in order, over the Events of `log` (default `w.log`). NO WRITE AND NO NEW EVENT KIND: it reads
+    `w.log`, the act store (`w.acts`, through `state/attribution.py`) and `driver.act_of`, and returns values.
+
+    A beat holds at the first Event, in log order, that fits all of: its `kind` (equality), or -- `any_of:` -- the `{kind, actor?, subject?}` of
+    any ONE of its alternatives (one of several person-chosen branches); its `actor` (`state/attribution.py::actor_of`, the act the Event's
+    `causes` name); its `subject` (some Receipt of the Event's `changes` is on that id); `window` (the Event's `emitted_at`, a season, within
+    `{from, to}`); `after` (a later place in the log than the Event the earlier beat held at; the earlier beat must hold); `caused_by` (the
+    Event's `causes*`, `_reach`'s walk, includes the act that emitted the earlier beat's Event or that Event itself; never that Event as its own
+    cause). An `absent` beat holds when NO Event fits its kind, actor, subject and window (a secret kept, a hold maintained).
+
+    ⚠ `actor_of` IS A RESOLVER-SIDE READ -- it walks `causes` into the act store, which no person-side Query may reach (`04` §B.9) -- AND IT IS
+    LAWFUL HERE: a harness is an observer outside the simulation, not a person's reading of it, and this reads after the run and feeds nothing back
+    (`CORE_case`'s `Reconciled:` line, `12_ARCS_case_on_the_realm`'s edits). `driver.act_of` names the act an Event of THIS driver's run emitted;
+    an Event it does not hold (one the case's setup folded before the run) is attributed through the act store, which holds every act that
+    entered RESOLVE.
+
+    [ASSUMPTION; medium; Jordan to correct: the FIRST Event that fits, not the best; a beat `after` another is read after the earlier beat's first
+    fit, so a later fit of the earlier beat that would let this one hold is not tried]"""
+    log = list(w.log if log is None else log)
+    place = {e.id: i for i, e in enumerate(log)}
+    found: dict = {}
+    out: list = []
+
+    def act_of(ev):
+        return driver.act_of.get(ev.id) or causing_act(w, ev)
+
+    for b in beats:
+        floor, reach, cause_at = -1, None, None
+        for key in ("after", "caused_by"):
+            ref = b.get(key)
+            if ref is None:
+                continue
+            prior = found.get(ref)
+            if prior is None or not prior.held:
+                floor, reach = None, None
+                break
+            if key == "after":
+                floor = max(floor, prior.index)
+            else:
+                act = act_of(log[prior.index])
+                reach, cause_at = _reach(log, {prior.event: None, **({act.id: None} if act is not None else {})}), prior.index
+        hit = None
+        win = b.get("window")
+        if floor is not None:
+            for i in range(floor + 1, len(log)):
+                ev = log[i]
+                if ((win is None or win["from"] <= ev.emitted_at <= win["to"])
+                        and any(ev.kind == alt["kind"]
+                                and ("actor" not in alt or actor_of(w, ev) == alt["actor"])
+                                and ("subject" not in alt or any(c.subject == alt["subject"] for c in ev.changes))
+                                for alt in ((b,) if "any_of" not in b else b["any_of"]))
+                        and (reach is None or (i != cause_at and reach.get(ev.id)))):
+                    hit = i
+                    break
+        if b.get("absent"):
+            res = BeatResult(b["id"], hit is None, None, None)
+        else:
+            res = BeatResult(b["id"], hit is not None, None if hit is None else log[hit].id, hit)
+        found[b["id"]] = res
+        out.append(res)
+    return out
+
+
 def _check_actors(w: World, case_id, beats) -> None:
     """A beat's `actor` must be a person the built world holds, by id (`_person`'s rule): a beat naming nobody would never match, silently."""
     for b in beats:
@@ -1195,21 +1316,20 @@ def _read_beats(case: dict, seed: int, n: int, a: Authored, w: World, d: SeasonD
       (b) CAST SHUFFLE, where a beat is keyed to an actor: `permutations` runs of the case with every person's creed permuted among them
           (`permute_pursuits`, the actors' own guaranteed moved); an actor-keyed beat that held on-arm must FAIL in the majority of them, i.e. hold in
           fewer than half; a beat that holds regardless of the actor's creed was never about him (`shuffled`: `{beat id: permutations it held in}`);
-      (c) NULL: the matcher over `arc.shuffled_causes(w.log, seed)` -- the links broken, every Receipt kept -- must find no `caused_by` beat (`null`)."""
-    from . import arc                       # lazy: arc imports this module's `_Records` and `refusal_sets`
+      (c) NULL: the matcher over `shuffled_causes(w.log, seed)` -- the links broken, every Receipt kept -- must find no `caused_by` beat (`null`)."""
     cid = case.get("id")
     _check_actors(w, cid, a.beats)
-    on = arc.match_beats(w, d, a.beats)
+    on = match_beats(w, d, a.beats)
     flagged: list = []
     off = None
     if a.off_arm is not None:
         paths = _withhold_paths(a.off_arm)
         w_off = build_case(case, seed, a, withhold=paths)
         d_off = play(w_off, case_chooser(w_off, withheld(a.setup, paths)), n)
-        off = arc.match_beats(w_off, d_off, a.beats)
+        off = match_beats(w_off, d_off, a.beats)
         flagged += [b["id"] for b, r in zip(a.beats, off) if r.held and not b.get("absent")]
     cause_beats = [b for b in a.beats if b.get("caused_by")]
-    nulled = arc.match_beats(w, d, a.beats, log=arc.shuffled_causes(w.log, seed))
+    nulled = match_beats(w, d, a.beats, log=shuffled_causes(w.log, seed))
     null = [b["id"] for b, r in zip(a.beats, nulled) if r.held and b.get("caused_by")]
     flagged += null
     shuffled: dict = {}
@@ -1219,7 +1339,7 @@ def _read_beats(case: dict, seed: int, n: int, a: Authored, w: World, d: SeasonD
         for k in range(permutations):
             w_k = build_case(case, seed, a, shuffle=(k, _actors_of(keyed)))
             d_k = play(w_k, case_chooser(w_k, a.setup), n)
-            held.update(b["id"] for b, r in zip(a.beats, arc.match_beats(w_k, d_k, a.beats)) if r.held and b in keyed)
+            held.update(b["id"] for b, r in zip(a.beats, match_beats(w_k, d_k, a.beats)) if r.held and b in keyed)
         shuffled = {b["id"]: held[b["id"]] for b in keyed}
         flagged += [bid for bid, k in shuffled.items() if 2 * k >= permutations]
     return dict(on=on, off=off, null=null, shuffled=shuffled, permutations=permutations if shuffled else 0, caused=len(cause_beats),
