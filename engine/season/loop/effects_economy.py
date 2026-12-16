@@ -13,6 +13,7 @@ and the cross-file helpers this file's effects call (`_exercised_office`, `_obli
 from __future__ import annotations
 
 from ..data.rosters import RECIPES
+from ..data.verbs import VERB_TABLE          # v16 B38.84: `riot`'s band-keyed writes, read by `_eff_riot`
 from ..queries.world_q import ceiling, home_of, makeable, price_of, share, upkeep_of, works_for
 from ..state.carriers import Term
 from ..state.gate import NO_CHANGE, Change, Subject, may_renew
@@ -180,6 +181,36 @@ def _eff_sabotage(w: "World", a: "Act", res: "Resolution | None" = None) -> Chan
         return NO_CHANGE
     delta = -_fall(w, site, res, ceil=True)
     cell = Subject.staged("Site", sid, "condition")
+    return Change((cell,), lambda: w.stage(cell.ref[1], a.id, delta))
+
+
+@effect_for("riot")
+def _eff_riot(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
+    """v16 B38.84 (the design B38.51 §1) -- A RIOT WEARS A SITE OF THE PLACE, OR ITS PUTTING DOWN WEARS THE RIOTERS. Which cell the band writes is read off the row
+    (`VerbRow.writes_at(res.degree)`, `effects_information`'s precedent), never a band named here; the fold runs this only for a band that writes (Partial writes nothing).
+      * `Site.condition` (Overwhelming, Success): ONE Site whose `rung` is the subject -- the highest condition, ties broken by id, never a draw [ASSUMPTION] -- lowered by
+        `_fall`, `sabotage`'s accumulator (the footroom shared among those standing at the fabric, the band's `task_fraction` share), staged and clamped once by `resolve()`.
+      * `Person.body` (Failure): the rioter's own body lowered to the next `band_floors.body` floor beneath it (the ladder the hunger pass's crossings read)
+        [ASSUMPTION; CALIBRATE].
+    DECLINES (B38.51 STOPS-IF, reported and not special-cased): a subject rung with no Site, or whose every Site stands at 0, stages nothing and is `riot.refused` at its
+    write (`NoOpReceipt`); so is a Failure by a body at or under the lowest floor (no floor lies beneath it), and an actor who is no person."""
+    rung = _operand(a, "subject")
+    if "Person.body" in VERB_TABLE[a.verb].writes_at(None if res is None else res.degree):
+        p = w.persons.get(a.actor)
+        below = [int(f) for f in (w.fixtures.get("band_floors") or {}).get("body", {}).values() if int(f) < (p.body if p is not None else 0)]
+        if p is None or not below:
+            return NO_CHANGE
+        after = max(below)
+
+        def perform() -> None:
+            p.body = after
+        return Change((Subject.entity("persons", p.id, fields=("body",)),), perform)
+    sites = sorted((s for s in w.sites.values() if s.rung == rung), key=lambda s: (-s.condition, s.id))
+    if not sites:
+        return NO_CHANGE
+    site = sites[0]
+    delta = -_fall(w, site, res, ceil=True)
+    cell = Subject.staged("Site", site.id, "condition")
     return Change((cell,), lambda: w.stage(cell.ref[1], a.id, delta))
 
 

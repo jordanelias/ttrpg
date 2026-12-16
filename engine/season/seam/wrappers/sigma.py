@@ -90,6 +90,7 @@ from ...data.rosters import (AUTHORITY_BY_FACTION, DIFFICULTY_LEVELS, GROUNDS, I
                              RUNG_KINDS, matter_of_record)
 from ...data.rosters import ACT_WHEN_KEYS, FACTION_BY_PROP, capability_rows, obstacle_bound, require_use_site, roster, when_holds
 from ...data.verbs import DELIVERY_SOURCED, OWN_STANCE_DECLINES, BACKED_VERBS, FORM_INQUIRY, LARDER_CLASS, NEEDY_CLASS, PROCEEDS_DOCKET, RESENTED_CLASS, SAID_KEY, SOCIAL_ROLL_PROVIDER, VERB_CAPABILITY, VERB_TABLE, WORN_CLASS, WOUNDED_CLASS, _OPENERS_FROM_EFFECTS
+from ...data.verbs import RESTIVE_CLASS                                   # v16 B38.84: the riot-place class `_rises_at_a_place` reads
 from ...epistemic import NOTICE_ROLL, trail_concealment
 from .edge import CAPABILITY, EDGE, _capability_levels, _edge_levels  # (moved: see edge.py)
 from ...gaps import InstrumentDefect, Unspecified
@@ -689,6 +690,8 @@ def _read_social_roll(w: Any, claimants: list, *, verb: str = "",
     if _guards_a_fabric(verb):                                                  # B12c.08: a sabotage is made harder by the sworn weight at the fabric's rung (OBS member 22)
         site = w.sites.get(subject)
         counts.update(watch=0 if site is None else guard_weight(w, site.rung))
+    if _rises_at_a_place(verb):                                                 # B38.84: a riot is made harder by the walls of the place it rises in (`garrison`)
+        counts.update(garrison=_world_q.fortification_of(w, subject) if subject in w.rungs else 0.0)
     if _carries_a_store(verb):                                                  # B12c.12: a store move is made harder by how far it is carried (OBS member 20)
         counts.update(distance=_carriage_of(w, actor, via, subject))
     if _takes_from_a_larder(verb):                                              # B12c.13: a requisition is made harder by how much of the larder it asks (OBS member 5)
@@ -1055,6 +1058,13 @@ def _guards_a_fabric(verb: str) -> bool:
     `Resented` (`data/verbs.py::RESENTED_CLASS`), so `watch` (OBS member 22, `world_q.guard_weight` of the site's rung) is a term of its obstacle and no other row's."""
     row = VERB_TABLE.get(verb)
     return row is not None and row.referent_class == RESENTED_CLASS
+
+
+def _rises_at_a_place(verb: str) -> bool:
+    """DOES AN ACT OF `verb` RISE AGAINST A PLACE'S WALLS (v16 B38.84; B38.51 §1)? `_guards_a_fabric`'s shape: read off the row's referent class, never a verb's name -- the row is
+    offered to `Restive` (`data/verbs.py::RESTIVE_CLASS`), so `garrison` (`world_q.fortification_of` of the subject rung) is a term of its obstacle and no other row's."""
+    row = VERB_TABLE.get(verb)
+    return row is not None and row.referent_class == RESTIVE_CLASS
 
 
 def _carries_a_store(verb: str) -> bool:
@@ -1427,13 +1437,21 @@ def _scar_term(fx: Any, facts: dict) -> dict:
     return _weighing("scar", float(facts.get("scar") or 0.0), fx.get("grievance_step"))
 
 
+def _garrison_term(fx: Any, facts: dict) -> dict:
+    """`garrison`: the walls of the place a riot rises in (v16 B38.84; B38.51 §1, ruling 3's default [ASSUMPTION; medium; Jordan to correct; revert: drop the member from
+    `rosters.yaml: obstacle_terms` and `garrison_step`]): `garrison_step x` `world_q.fortification_of` of the subject rung (`facts["garrison"]`, in [0, 1]; 0 where the builder
+    read none, `contest_input` reading it for the row offered to `Restive`, `_rises_at_a_place`). Not listed at an unwalled place or at `garrison_step` 0."""
+    return _weighing("garrison", float(facts.get("garrison") or 0.0), fx.get("garrison_step"))
+
+
 #: Each member of `rosters.yaml: obstacle_terms` -> the ONE function that reads it: `fn(fixtures, facts) -> {record field: value}`. A member
 #: that is a raw operand times a step returns `{"obstacle_operands": ((name, raw, step),)}` instead. Refused at import, both ways.
 OBSTACLE_TERMS = _bound_to({fn.__name__[1:-len("_term")]: fn for fn in (
     _even_term, _difficulty_term, _opposition_term, _standard_term, _stakes_term, _rank_gap_term, _regard_term, _reception_term,
     _capability_term, _cross_chain_term, _faction_power_term, _rival_tie_term, _opinion_of_faction_term, _invitee_tie_to_target_term, _regard_of_target_term,
     _ruin_term, _wound_term, _watch_term, _deed_band_term, _distance_term, _establishment_term, _dissent_term,
-    _clarity_term, _deference_term, _unwelcome_term, _grievance_term, _scar_term)},
+    _clarity_term, _deference_term, _unwelcome_term, _grievance_term, _scar_term,
+    _garrison_term)},      # v16 B38.84
                            "obstacle_terms", members=obstacle_bound("host"))
 
 PROCEEDING_ROLE = "social_contest.proceeding"   # the composition row whose module supplies the `bound: module` members (registered at B24p.12)

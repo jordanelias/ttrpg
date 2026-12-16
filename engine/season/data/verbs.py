@@ -3173,6 +3173,13 @@ if HOLDING_CLASS not in REFERENT_CLASSES:
     raise Forbidden(f"{HOLDING_CLASS!r} is not a `rosters.yaml: referent_classes` value", "rosters.yaml",
                     needs="the founding-holding class in the closed roster",
                     law="B21.08 -- a class stamped by name must be one the roster declares")
+# v16 B38.84 (B38.51 D2 [ASSUMPTION; medium; Jordan to correct; revert: drop the value, the `restive` term and `riot`'s row]): THE PLACE A PERSON SHORT WHERE HE STANDS
+# MAY RISE AT, `Holding`'s shape -- no collection, stamped by name by `queries/world_q.py::riot_place` (through `questions_for`'s `restive` term), refused at import
+# off `rosters.yaml: referent_classes`. `riot` declares it.
+RESTIVE_CLASS = "Restive"
+if RESTIVE_CLASS not in REFERENT_CLASSES:
+    raise Forbidden(f"{RESTIVE_CLASS!r} is not a `rosters.yaml: referent_classes` value", "rosters.yaml",
+                    needs="the riot-place class in the closed roster", law="B38.84 -- a class stamped by name must be one the roster declares")
 
 # v11 CR-25 ([ASSUMPTION; medium; Jordan to correct; revert: drop `holdings_to_found` and the derivation]): THE
 # REMIT ACTS A SEAT FOUNDS AN OFFICE THROUGH -- `establish`'s own `remit:` alternatives (`confer` today), read off

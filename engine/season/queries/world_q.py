@@ -73,6 +73,7 @@ from ..data.verbs import (
     DOCKET_KIND, DOCKET_PETITION, DOCKETING_KINDS, FIRED_KIND,       # B27.31: moved to `data/verbs.py`, re-bound by name
 )
 from ..data.verbs import DELIVERY_SOURCED          # B28.02: the rows a document is tendered by (`served`'s kinds)
+from ..data.verbs import RESTIVE_CLASS             # v16 B38.84: the riot-place class the `restive` term stamps
 from ..data.verbs import ASKED_KIND, ASKED_SOURCE, ASKER_CLASS, TOPIC_OPERAND   # v12 B25.14: the asked question (`asked_questions`)
 from ..gaps import Forbidden, InstrumentDefect, Unspecified
 # Telling `T7` (v9 IN-16): the declared-intent claim's stem and its value's reader, owned once in
@@ -6524,12 +6525,32 @@ def complaints_held(w: World, p: Person) -> tuple:
         accusation, which formed `petition` on a `Person` stamp before this class). Persons only, never himself, each once.
     [ASSUMPTION; medium; Jordan to correct; revert: drop the term and `petition` declares `Person`.] A burden writ and a grievance creed are not matters here (the
     row's `referent_class_note`). Resolver-side and read-only."""
+    here = short_here(w, p)
+    accused = tuple(dict.fromkeys(x for x in deed_doers(p.ledger, {"kinds": sorted(COVERT_KINDS)}, p.id) + conclusions_held(w, p)
+                                  if x in w.persons and x != p.id))
+    return unfiled_matters(w, p, ((here,) if here is not None else ()) + accused)
+
+
+def short_here(w: World, p: Person) -> Optional[str]:
+    """WHERE `p` STANDS, IF HIS OWN RECENT LEDGER HOLDS A SHORTFALL CLAIM ABOUT IT, else `None` (v16 B38.84; B38.51 §2: `complaints_held`'s first half, factored so
+    the `restive` stamp reads it without `unfiled_matters`' tail, which would withhold the stamp exactly while his petition goes unanswered). The place is
+    `person_q.containing_rung_of`; the window is `Fixtures.estimate_window_seasons` over `person_q.recent_claims` (`occasion_of`'s); a claim counts whose predicate's
+    stem is `data/requires.py::SHORTFALL_PREDICATE`. Resolver-side and read-only."""
     here = containing_rung_of(p)
     short = here is not None and any(c.subject == here and str(c.predicate).partition(":")[0] == SHORTFALL_PREDICATE
                                      for c in recent_claims(p.ledger, w.fixtures.get("estimate_window_seasons")))
-    accused = tuple(dict.fromkeys(x for x in deed_doers(p.ledger, {"kinds": sorted(COVERT_KINDS)}, p.id) + conclusions_held(w, p)
-                                  if x in w.persons and x != p.id))
-    return unfiled_matters(w, p, ((here,) if short else ()) + accused)
+    return here if short else None
+
+
+def riot_place(w: World, p: Person) -> Optional[str]:
+    """THE ONE PLACE `p` MAY RISE AT (v16 B38.84; B38.51 D1, parity M2: one subject per (person, place), never a Site), or `None`: where he is short
+    (`short_here`), the rung of the nearest seat whose purview reaches it (`seats_over(w, here)[0]`, read as that `Office.rung`), so a hearth-homed cohort rises at
+    the place governed over it. `None` for a man not short where he stands, or under no seat. The ONE owner of the riot's place: the `restive` term of
+    `questions_for` stamps it as `Restive`, and B51.11's gathering stamps it through this owner too. Resolver-side and read-only.
+    [ASSUMPTION; medium; Jordan to correct; revert: drop the `restive` term and `riot`'s row.]"""
+    here = short_here(w, p)
+    seats = seats_over(w, here) if here is not None else ()
+    return w.offices[seats[0]].rung if seats else None
 
 
 def unfiled_matters(w: World, p: Person, matters: tuple) -> tuple:
@@ -6710,7 +6731,8 @@ OCCASION_TERMS = (
     "detainee", "dispute", "accusable", "plot_target", "founder", "enemy",
     "fabric", "resented", "needy", "upkeep", "market", "settlement",
     "complaint", "governor", "petition_held", "unrest",      # B21s.03: the governors of a town he holds a sign of unrest about; B12c: the classed terms the material verbs added (each name its producer's noun); B25.05: the petition's matter, its addressees, and a petition held by its addressee
-    "aggrieved")      # v14 B51.04: the holders his own ledger says wronged him past the bar, as the matter of a petition (`aggrieved_at`)
+    "aggrieved",      # v14 B51.04: the holders his own ledger says wronged him past the bar, as the matter of a petition (`aggrieved_at`)
+    "restive")        # v16 B38.84: the one place a man short where he stands may rise at (`riot_place`), as `Restive`
 # v14 B48.02: the roster `rosters.yaml: rosters.occasion_answers` names occasions by these terms, so a key that names none is refused at import.
 _OCCASION_TERM_SET = frozenset(OCCASION_TERMS)
 if set(OCCASION_ANSWERS) - _OCCASION_TERM_SET:
@@ -7475,6 +7497,10 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
     if out or added or any(pcs for _, pcs in held_terms):
         held_terms.append(("enemy", tuple((e, ENEMY_CLASS) for e in enemies_heard(w, p))))
     held_terms.append(("aggrieved", tuple((h, COMPLAINT_CLASS) for h in aggrieved)))      # v14 B51.04, APPENDED LAST
+    # v16 B38.84 (B38.51 §2 [ASSUMPTION; medium; Jordan to correct; revert: drop these two lines, `OCCASION_TERMS`' `restive` and `riot`'s row]), APPENDED LAST: THE ONE PLACE HE
+    # MAY RISE AT where he is short (`riot_place`), as `Restive` -- `riot` forms on it. No `occasion_answers` row (J-6: a stamp is no lean). Empty for a man not short, and then the output is byte-identical.
+    place = riot_place(w, p)
+    held_terms.append(("restive", ((place, RESTIVE_CLASS),) if place is not None else ()))
     held = tuple(pc for _, pcs in held_terms for pc in pcs)
     if added or held:
         first = added[0] if added else held[0][0]
