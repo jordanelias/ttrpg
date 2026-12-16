@@ -117,7 +117,7 @@ def _refuse_at(clause: str, ids: str, said: Optional[str] = None) -> Answer:
 
 
 @requires_predicate("confer", clauses=("office", "basis", "term", "conferee", "purview", "nomination", "self_across_chains", "held",
-                                       "displacement"))
+                                       "displacement", "banned"))
 def _req_confer(w: "World", a: "Act") -> Answer:
     """Part E, IN FULL: *"the office's **conferral basis**, and 1-per-object: no live `hold` on the
     object, **or** the holder-Proposition has zero live `commit` (§54 it. 20)"*.
@@ -144,7 +144,7 @@ def _req_confer(w: "World", a: "Act") -> Answer:
     `term` (B21.01: the act declares a term that is no positive whole number), `conferee`, `purview` (G3's `may_fill`), `nomination` (v11 CR-36,
     B21c.04: a `nominated` seat with no confirming resolution held, `confirming_resolutions`), `self_across_chains`
     (B21.61: the conferrer seats himself on a seat of another faction than the seat he exercises), `held` (1-per-object: the seat is held and the conferral is to its own holder or
-    displaces one who carries a live `commit`) and `displacement` (T-o over the incumbent). The trace phrase beside each is the
+    displaces one who carries a live `commit`), `displacement` (T-o over the incumbent) and `banned` (S-R04.c2.04: the conferee holds a live `ban` reaching the seat's rung). The trace phrase beside each is the
     sentence the REM-14 rows have always carried."""
     obj = office_named_by(a)
     if not obj or not isinstance(obj, str) or obj not in w.offices:
@@ -169,6 +169,10 @@ def _req_confer(w: "World", a: "Act") -> Answer:
                           "a confer on a conferee who is no living person the world holds")
     if not may_sit(w, conferee):           # B21.60: a seat is held by an individual -- the gate's own `may_sit`, asked early
         return _refuse_at("conferee", f"{a.actor} to {conferee!r}", "a confer on a conferee who is a cohort, not an individual")
+    if restrained(w, conferee, BAN_KIND, at=off.rung):
+        # S-R04.c2.04: A MAN BARRED FROM THE SEAT IS NOT RE-CONFERRED -- the ban `_eff_confer` declines on, asked here as `_req_succeed` asks
+        # it, so the refusal names its clause (`confer.banned`) where the fold's own decline left `confer.refused` with nothing observed.
+        return _refuse_at("banned", f"{a.actor} to {conferee!r} on {obj!r}", "a confer on a man a live ban bars from the seat's rung")
     if not may_fill(w, a.actor, a.via, off):
         # G3: the seat exercised does not reach the seat conferred
         return _refuse_at("purview", f"{a.actor} via {a.via!r} on {obj!r}",

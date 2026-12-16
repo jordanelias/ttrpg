@@ -116,7 +116,9 @@ def test_a_ban_is_scoped_to_the_banning_seats_purview():
         w, d = _gov_world()
         w.add_tenure(Tenure(f"t_ban_{name}", CONFEREE, banning, BAN_KIND, w.tick))
         out = _resolve(w, d, _confer_act(f"cf_{name}"))
-        into[name] = ("tenure.opened" in [e.kind for e in out], getattr(_hold(w, SEAT), "subject", None))
+        kinds = [e.kind for e in out]
+        into[name] = ("tenure.opened" in kinds, getattr(_hold(w, SEAT), "subject", None))
+        assert ("confer.banned" in kinds) == (name == "inside"), (name, kinds)       # S-R04.c2.04: the refusal names the ban clause
     assert refused["inside"] == (False, None), ("a ban under the banning seat's purview did not bar", refused)
     assert admitted["outside"] == (True, CONFEREE), ("a ban outside the banning seat's purview barred", admitted)
 
