@@ -97,7 +97,7 @@ from ..queries.person_q import legitimacy, stability
 from ..state.carriers import Receipt, subject_of
 from ..state.gate import TENURE_CLOSED
 from ..state.ids import ROOT
-from .arc import _Records
+from .arc import _Records, closes
 from .corpus_run import attempts, graded_losses, refusal_sets, seats
 from . import probes as P
 from ..boot.realm import COHORT_PREFIX, build_realm
@@ -521,6 +521,7 @@ def run_seed(seed: int, seasons: int, arm: str, cap=None, executed: bool = False
         out = read(w.log, d.act_of, bounds)
     out["resolved"] = len(d.resolved)
     out["estimates"] = per
+    out["closes"] = closes(w, d.act_of, bounds)
     return out
 
 
@@ -539,7 +540,7 @@ def compare(arms, seeds, seasons: int, cap=None, executed: bool = False) -> list
             by_seed[seed] = {"per_season": per_season(r["acts"].values(), seasons),
                              "unread": r["unread"],
                              "resolved": r["resolved"],
-                             "estimates": r["estimates"]}
+                             "estimates": r["estimates"], "closes": r["closes"]}
             if executed:
                 by_seed[seed]["executed_per_season"] = executed_per_season(r["items"], seasons)
                 by_seed[seed]["executed_total"] = executed_summary(r["items"])
@@ -845,6 +846,15 @@ def _fmt_exec(r: dict) -> str:
             f"cross_share={100 * r['cross_share']:.1f}%")
 
 
+def _fmt_closes(s: int, c: dict) -> str:
+    """`closes season=<s> by_act=<n> by_clock=<n> (term=<n> threshold=<n>) | <kind=n, ...>` (B36.04): the endings of
+    season `s` by whether an act or the season's clock made them (`arc.closes`, the one owner)."""
+    kinds = Counter(c["by_act"]) + Counter(c["by_clock"])
+    tail = ", ".join(f"{k}={n}" for k, n in sorted(kinds.items())) or "none"
+    return (f"closes season={s} by_act={sum(c['by_act'].values())} by_clock={sum(c['by_clock'].values())} "
+            f"(term={c['term']} threshold={c['threshold']}) | {tail}")
+
+
 def _fmt_est(e: dict) -> str:
     return "  ".join(f"{name} pairs={s['pairs']} mean={s['mean']:.3f} min={s['min']:.3f} "
                      f"max={s['max']:.3f} distinct={s['distinct']}" for name, s in e.items())
@@ -974,6 +984,7 @@ def main(argv=None) -> int:
                     print(f"  executed season {s}: {_fmt_exec(ex_this)}")
                     print(f"  executed through {s}: {_fmt_exec(ex_cum)}")
                 print(f"  estimates {s}: {_fmt_est(sr['estimates'][s])}")
+                print(f"  {_fmt_closes(s, sr['closes'][s])}")
             if args.executed_only:
                 print(f"[arm {i}:{arm}] executed seed={seed} total: {_fmt_exec(sr['executed_total'])}")
         for s, (this, cum) in enumerate(arm_res["pooled"] if len(seeds) > 1 else ()):

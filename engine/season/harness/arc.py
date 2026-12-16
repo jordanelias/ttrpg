@@ -97,7 +97,7 @@ from __future__ import annotations
 
 import dataclasses
 import random
-from collections import defaultdict
+from collections import Counter, defaultdict
 
 from ..data.matrix import MATRIX, Step
 from ..queries import world_q
@@ -329,6 +329,77 @@ def consequence_acts(w, act_of: dict, log=None) -> frozenset:
     holds the predicate (`harness/chronicle.py` picks its chain over this; it lives here, beside the
     roster, because this module imports `storybar` and `storybar` must not import this one)."""
     return frozenset(consequence_kinds(w, act_of, log))
+
+
+#: The cells whose write can END something (B36.04): a Tenure's `until`, a person's, rung's or office's existence, a
+#: docket item. WHICH WRITES OF THEM END IT, and which begin it, is `closed_by`'s direction test, never the cell: a
+#: `tenure.opened` and an `office.established` write the same cells a `tenure.closed` and a death do (at seed 0, two
+#: seasons, 6 of the 15 writes of these cells open something). Asserted at import to be a subset of the two rosters'
+#: union plus `("Person", "exists")`, the death cell `validate_roster` excludes by name.
+CLOSE_CELLS = frozenset({("Tenure", "until"), ("Person", "exists"), ("DocketItem", "matter"),
+                         ("Rung", "exists"), ("Office", "exists")})
+assert CLOSE_CELLS <= ARC_SELF | ARC_WORLD | {("Person", "exists")}
+
+
+def closed_by(w, act_of: dict, log=None) -> dict:
+    """`{Event id: "act" | "term" | "threshold"}` over the Events of `log` (default `w.log`) that END something: an Event
+    one of whose Receipts writes a `CLOSE_CELLS` cell IN THE CLOSING DIRECTION. By act iff the Event's id is in `act_of`
+    (an act emitted it); else by clock, `term` when its causes name the act that declared a Tenure's `term`
+    (a declared end maturing, bookkeeping the rule permits), `threshold` otherwise (a matter lapsing, a body falling).
+    DIRECTION, by cell (the cell alone cannot say): an existence cell (`Person`, `Office`, `Rung`) closes when the
+    Receipt's `mode` is `delete`; a Tenure's `until` closes when the Tenure, as the world ends, is closed on the
+    Event's own tick (`until == emitted_at`; a Tenure the world no longer holds died with its holder, which only a
+    close does); a `DocketItem` write closes when the Event's kind is in the `matter.` family (`matter.lapsed`,
+    `matter.determined`; `docket.formed` opens). [ASSUMPTION; medium; Jordan to correct: the docket test is by kind
+    family because the gate's Receipt carries no direction for that cell (`delta` is `None`); the Tenure test reads
+    the world's end state, so a close and a reopening of one edge on one tick reads as a close.] Reads only."""
+    records = _Records(w)
+    tenures = {t.id: t for t in w.tenures}
+    term_acts = {t.term.declared_by for t in w.tenures if getattr(t, "term", None) is not None}
+    out: dict = {}
+    for ev in (w.log if log is None else log):
+        for r in ev.changes:
+            if not isinstance(r, Receipt) or (ev.kind == TENURE_CLOSED and r.subject in w.offices):
+                continue
+            pair, _owner = records.of(r, ev)
+            if pair not in CLOSE_CELLS:
+                continue
+            kind, field = pair
+            if kind == "Tenure":
+                t = tenures.get(r.subject)
+                ends = t is None or (t.until is not None and t.until == ev.emitted_at)
+            elif kind == "DocketItem":
+                ends = ev.kind.startswith("matter.")
+            else:
+                ends = r.mode == "delete"
+            if ends:
+                out[ev.id] = ("act" if ev.id in act_of else "term" if term_acts & set(ev.causes) else "threshold")
+                break
+    return out
+
+
+def closes(w, act_of: dict, bounds: list, log=None) -> list:
+    """Per season: `{"by_act": Counter(Event kind), "by_clock": Counter(Event kind), "term": n, "threshold": n}` over the
+    Events `closed_by` names; `bounds[s]` is the log index at which season `s` begins (`storybar.drive`'s).
+    `term + threshold == sum(by_clock.values())`. Reads only."""
+    log = list(w.log if log is None else log)
+    by = closed_by(w, act_of, log)
+    seasons = [{"by_act": defaultdict(int), "by_clock": defaultdict(int), "term": 0, "threshold": 0}
+               for _ in bounds]
+    season = 0
+    for i, ev in enumerate(log):
+        while season + 1 < len(bounds) and i >= bounds[season + 1]:
+            season += 1
+        how = by.get(ev.id)
+        if how is None:
+            continue
+        row = seasons[season]
+        if how == "act":
+            row["by_act"][ev.kind] += 1
+        else:
+            row["by_clock"][ev.kind] += 1
+            row[how] += 1
+    return [{**r, "by_act": Counter(r["by_act"]), "by_clock": Counter(r["by_clock"])} for r in seasons]
 
 
 def read_arcs(w, d, on_thrust=None, *, n=None, refused=None, log=None, unrestricted=False,

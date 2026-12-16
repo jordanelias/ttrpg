@@ -388,24 +388,35 @@ def opened_on(s) -> str:
     return next(m.kind for m in s.moves if m.opens)
 
 
-def strand_shape(strands, done: dict, earlier=None) -> dict:
+def strand_shape(strands, done: dict, earlier=None, how=None) -> dict:
     """`{"opened", "escalated", "closed", "stayed"}` over `strands` (B36.02), `done` being `{strand id: concluded}`.
     *opened*: the strand holds an `opens` move (true of every strand `flows_in` returns; printed as the denominator's check).
     *escalated*: it holds a move by a doer other than the doer of its first opening move, later in the log than that opening.
     *closed*: its latest move (largest `index`) is terminal, is not an opening move, and the strand is concluded.
     *stayed* (`earlier`, a set of strand ids concluded at the previous season boundary; `None` reads one season only, and
     then the value is `None`): how many of those are still concluded strands now. It reads `Move` fields that exist
-    (`doer`, `opens`, `terminal`, `index`) and adds no roster."""
-    opened = escalated = closed = 0
+    (`doer`, `opens`, `terminal`, `index`) and adds no roster.
+
+    `how` (B36.04), `{Event id: "act" | "term" | "threshold"}` as `arc.closed_by` gives it, splits `closed` by how the
+    closing move's Event ended something: the return gains `"by_act"`, `"by_clock"` and `"other"` (a closed strand whose
+    last move writes no closing cell; the three sum to `closed`). The split is `arc`'s, never re-derived here."""
+    opened = escalated = closed = by_act = by_clock = 0
     for s in strands:
         first = min((m for m in s.moves if m.opens), key=lambda m: m.index, default=None)
         opened += first is not None
         escalated += first is not None and any(m.index > first.index and m.doer is not None and m.doer != first.doer
                                                for m in s.moves)
         last = max(s.moves, key=lambda m: m.index)
-        closed += last.terminal and not last.opens and done[s.id]
+        if last.terminal and not last.opens and done[s.id]:
+            closed += 1
+            if how is not None:
+                by_act += how.get(last.event) == "act"
+                by_clock += how.get(last.event) in ("term", "threshold")
     stayed = None if earlier is None else sum(1 for s in strands if s.id in earlier and done[s.id])
-    return {"opened": opened, "escalated": escalated, "closed": closed, "stayed": stayed}
+    out = {"opened": opened, "escalated": escalated, "closed": closed, "stayed": stayed}
+    if how is not None:
+        out.update(by_act=by_act, by_clock=by_clock, other=closed - by_act - by_clock)
+    return out
 
 
 def strands_block(w, seed: int, resolvable=None, earlier=None) -> list:
@@ -422,10 +433,12 @@ def strands_block(w, seed: int, resolvable=None, earlier=None) -> list:
     by_kind = Counter((w.rungs[s.rung].kind if s.rung in w.rungs else None) for s in fl.strands)
     out.append("  per rung kind: " + ", ".join(f"{k} {n}" for k, n in sorted(by_kind.items(), key=str)))
     out.append(f"  concluded {sum(done.values())} of {len(fl.strands)}")
-    sh = strand_shape(fl.strands, done, earlier)
+    from .arc import closed_by              # lazy: `arc` reads `soak`, which reads this module's neighbours
+    from .chronicle import _act_of
+    sh = strand_shape(fl.strands, done, earlier, closed_by(w, _act_of(w)))
     stayed = "" if sh["stayed"] is None else f" · closed-and-stayed {sh['stayed']}"
-    out.append(f"  shape: opened {sh['opened']} · escalated {sh['escalated']} · closed {sh['closed']}{stayed} "
-               f"(of {len(fl.strands)} strands)")
+    out.append(f"  shape: opened {sh['opened']} · escalated {sh['escalated']} · closed {sh['closed']} "
+               f"(by act {sh['by_act']} · by clock {sh['by_clock']} · other {sh['other']}){stayed} (of {len(fl.strands)} strands)")
     for era in fl.eras:
         inside = set(era.strands)
         cats = sorted({opened_on(s) for s in fl.strands if s.id in inside})
