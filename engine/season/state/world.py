@@ -297,7 +297,7 @@ def _encode_into(v: Any, out: bytearray, ordered: bool = False) -> None:
                 _encode_into(x, out, True)
         else:
             out += b"m%d:" % len(v)
-            for kb, vb in sorted((_canonical(k), _canonical(x)) for k, x in v.items()):
+            for kb, vb in sorted((canonical(k), canonical(x)) for k, x in v.items()):
                 out += kb
                 out += vb
     elif t is _UNKNOWN_TYPE:
@@ -319,7 +319,7 @@ def _encode_into(v: Any, out: bytearray, ordered: bool = False) -> None:
         _encode_into(list(v) if isinstance(v, list) else tuple(v), out, ordered)
     elif isinstance(v, (set, frozenset)):
         out += (b"z%d:" if isinstance(v, frozenset) else b"u%d:") % len(v)
-        for b in sorted(_canonical(x, ordered) for x in v):
+        for b in sorted(canonical(x, ordered) for x in v):
             out += b
     elif getattr(t, "_DECLARED", None) is not None:
         _encode_object(v, sorted(t._DECLARED), out, ordered)
@@ -329,7 +329,7 @@ def _encode_into(v: Any, out: bytearray, ordered: bool = False) -> None:
             f"`state/world.py`'s encoding table has no rule for this type")
 
 
-def _canonical(v: Any, ordered: bool = False) -> bytes:
+def canonical(v: Any, ordered: bool = False) -> bytes:
     """`v`'s canonical, language-neutral encoding (the GO-07 table above `_OBJECT_HEADS`)."""
     out = bytearray()
     _encode_into(v, out, ordered)
@@ -347,7 +347,7 @@ def _entity_digest(obj: Any) -> bytes:
     makes the order structural rather than `Rung.__init__`'s insertion order. `dates` and `docket`
     hold PLAIN DICTS, encoded as mappings sorted by encoded key, so insertion order cannot reach the
     digest either (R4)."""
-    return _canonical(obj)
+    return canonical(obj)
 
 
 _FIELD_NAMES: dict = {}     # class -> its declared field names, read once (a class's fields do not move)
@@ -440,7 +440,7 @@ class SnapshotRefused:
 def fixtures_digest(fixtures: Fixtures) -> str:
     """The blake2b-128 hex of the canonical encoding of every value `fixtures` holds (a swept value moves it)."""
     # [JUSTIFIED: 16 bytes = the 128-bit digest the world's own `content_hash` already reads]
-    return hashlib.blake2b(_canonical(fixtures._v), digest_size=16).hexdigest()
+    return hashlib.blake2b(canonical(fixtures._v), digest_size=16).hexdigest()
 
 
 def encode(w: "World", scenario: "str | None" = None) -> bytes:
@@ -451,7 +451,7 @@ def encode(w: "World", scenario: "str | None" = None) -> bytes:
               ("places_logged", w._places_logged), ("subsistence_shortfall", w._subsistence_shortfall)]
     frames += [(n, getattr(w, n)) for n in w._STATE_COLLECTIONS]
     frames += [(n, list(getattr(w, n))) for n in w._STATE_SEQUENCES]
-    return _canonical((_SNAPSHOT_TAG, tuple(frames)), ordered=True)
+    return canonical((_SNAPSHOT_TAG, tuple(frames)), ordered=True)
 
 
 def register_snapshot_type(cls: type) -> type:
@@ -1122,7 +1122,7 @@ class World:
                 return (False,)
             if fields is None:
                 return (True, _entity_digest(obj))
-            return (True,) + tuple(_canonical(getattr(obj, f)) for f in fields)
+            return (True,) + tuple(canonical(getattr(obj, f)) for f in fields)
         if tag == STAGED:
             return sum(d for _, d in self._staged.get(s.ref[1], ()))
         raise InstrumentDefect(f"`state_of` has no reader for a {tag!r} subject ({s.id!r}); an "
@@ -1947,28 +1947,28 @@ class World:
         for name in self._STATE_COLLECTIONS:
             coll = getattr(self, name, {}) or {}
             for k in sorted(coll):
-                h.update(_canonical((name, k, coll[k])))
+                h.update(canonical((name, k, coll[k])))
         for name in self._STATE_SEQUENCES:
             for n, item in enumerate(getattr(self, name, ()) or ()):
-                h.update(_canonical((name, n, item)))
+                h.update(canonical((name, n, item)))
         for t in sorted(self.tenures, key=lambda t: t.id):
-            h.update(_canonical(("T", t.id, t)))
+            h.update(canonical(("T", t.id, t)))
         for e in self.log:
             # `Event.subject` does not exist, so it is not folded. The
             # written thing is folded as `changes[]` below; an act's actor is not folded
             # as a name, only through the ids it was minted into (`e.id`, `causes[]`).
-            h.update(_canonical(("E", e.id, e.kind, e.emitted_at, e.degree, tuple(e.causes))))
+            h.update(canonical(("E", e.id, e.kind, e.emitted_at, e.degree, tuple(e.causes))))
             for c in e.changes:
-                h.update(_canonical(("~", c.subject, c.mode, c.driver, c.field, c.delta)))
+                h.update(canonical(("~", c.subject, c.mode, c.driver, c.field, c.delta)))
             # `Event.observed` is folded here. The `getattr` default is not a claim that the
             # field is absent -- it is on `Event` since `W-B` -- it keeps this callable on an
             # Event a test has stripped, which `test_wb_the_carrier_moves_the_seeded_hash` does.
             for o in (getattr(e, "observed", None) or []):
-                h.update(_canonical(("^", o)))
+                h.update(canonical(("^", o)))
             # CP-T03-02: a fight band's per-party ending. Folded only where non-empty, so a log with
             # no Felled/Wounded fight hashes as it did before the field existed.
             if getattr(e, "ending", None):
-                h.update(_canonical(("!", e.ending)))
+                h.update(canonical(("!", e.ending)))
         return h.hexdigest()
 
     # -- S43: resolution AT BOOT, by string. A missing provider is a STARTUP FAILURE WITH A
