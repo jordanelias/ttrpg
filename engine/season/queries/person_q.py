@@ -949,7 +949,7 @@ def _lean(axis_w: dict, kind: str) -> float:
 class RegardParts(NamedTuple):
     """THE ADDENDS OF `regard`, in its addition order (six): `stored` (his own stance rows), `judged` and `told` (`deeds_judged`'s first two halves, each
     at its own gain), `sentenced` (its third, B27.04, at `sentence_gain`: the sentences he holds of the referent) and `heritage` (the caste estimate).
-    `regard` is their sum, `((((stored + judged) + told) + sentenced) + dues) + heritage` (`dues`, B38.07: `-dues_valence x dues_unmet`), and nothing else; `sentenced` is last in the tuple so a four-addend reader is unmoved."""
+    `regard` is their sum, `((((stored + judged) + told) + sentenced) + dues) + heritage` (`dues`, B38.07: `-dues_valence x dues_unmet`), and nothing else; `sentenced` and `dues` follow in the tuple so a four-addend reader is unmoved."""
     stored: float
     judged: float
     told: float
@@ -1021,7 +1021,7 @@ def regard_parts(p: Person, referent: str, fx=None) -> RegardParts:
     dv = float(fx.get("dues_valence"))
     if dv < 0:
         raise ValueError(f"dues_valence {dv} must be >= 0 (B38.07)")
-    dues = 0.0 - dv * dues_unmet(p, referent, int(fx.get("estimate_window_seasons"))) if dv else 0.0     # `0.0 -`, not `-`: no lapse reads 0.0, never -0.0
+    dues = 0.0 - dv * dues_unmet(p, referent, fx.get("estimate_window_seasons")) if dv else 0.0     # `0.0 -`, not `-`: no lapse reads 0.0, never -0.0
     # v11 CR-31: the caste estimate, `heritage_regard`, a third term at its own gain (0 reads nothing: the control). It reads `p`'s own ledger and
     # own convictions only.
     return RegardParts(stored, judged, told, heritage_regard(p, referent, fx), sentenced, dues)

@@ -198,7 +198,7 @@ def test_an_oath_to_a_seat_is_weighed_by_its_believed_holder():
     A, B, C, ha, hb = "off_wt_a", "off_wt_b", "off_wt_c", "p_holder_a", "p_holder_b"
     w = P.tiny_world()
     fx = w.fixtures
-    assert fx.get("stance_polarity") == "beneficiary" and CH.VERB_TABLE["oblige"].referent_class == "Office", "fixture: the shipped arm (`oblige`'s beneficiary is the actor, which `stance_referent` reads as the subject), and `oblige`'s subject is a seat"
+    assert fx.get("stance_polarity") == "declared" and CH.VERB_TABLE["oblige"].referent_class == "Office", "fixture: the shipped arm, and `oblige`'s subject is a seat"
 
     def person(regard_a, regard_b):
         p = w.persons["p_mid"]

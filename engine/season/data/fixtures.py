@@ -1125,14 +1125,14 @@ DEFAULT_FIXTURES = Fixtures(
     # ON IT: `legacy` adds `stance_toward(p, subject)` to every candidate (the pre-G2 term);
     # `declared` adds G1's `regard` and negates it where the subject is the act's OPPONENT, so a
     # grudge makes `fight` on its object score higher (`decision/choose.py::stance_term`;
-    # `rosters.yaml: stance_polarities`). `declared` was SHIPPED by CR-16 (v10, B10-07b); `beneficiary` ships since B98.16
+    # `rosters.yaml: stance_polarities`). `declared` is SHIPPED by CR-16 (v10, B10-07b); `beneficiary` was read at B98.16 and withheld
     # [ASSUMPTION; medium; Jordan to correct; revert: set this back to "legacy" (re-pin what CR-16 re-recorded: the
     # seeded goldens, the `test_season_shape` figures, `test_sc01_the_bar`'s proceedings, `test_h9`'s seed); the
     # `subject_is_opponent` repair need not revert]: the sign is derived from the row's own columns
     # and IN-25's gain (`stance_gain`, below) is inert at `legacy`. `legacy` is the CONTROL, the
     # pre-G2 term verbatim, and stays selectable.
     # [JUSTIFIED: engine/season/hole_register.yaml H-194 -- the polarity arm; §F2 gives the term and no sign by role, so the readings are declared and swept legacy / regard / declared]
-    stance_polarity="beneficiary",     # `H-194`, swept legacy (control) / regard / declared (CR-16) / beneficiary (SHIPPED, B98.16)
+    stance_polarity="declared",        # `H-194`, swept legacy (control) / regard / declared (SHIPPED, CR-16) / beneficiary (read at B98.16, withheld)
     # B38.01: which test of a stored affiliation intensity counts as HOLDING it (`person_q.stands_for`, `rosters.yaml: held_readings`), read by `world_q._held`
     # (`commensurate`, `incompatible_span`), `person_q.confliction` and `conviction_after_crisis`. `any` is every key stored above zero, the reading before the fixture;
     # `stands` is the affiliations he stands for (an intensity above the scale's midpoint). SHIPPED `any`, the control; the flip is B38.03's.
@@ -1668,9 +1668,9 @@ DEFAULT_FIXTURES = Fixtures(
     # `H-474` (B10.20; `U5a_CHAR_owed_amendments` §4, F-PES-CHAR-08). WHETHER A DEED DONE TO A PERSON IS WEIGHED BY THE JUDGE'S BOND TO THE ONE IT WAS DONE TO: `paired_only` is the
     # CONTROL (the arm B98.10 retired from the shipped value:  a `PAIRED_KINDS` deed carries `person_q._bond`, an unpaired deed is its pursuits' reading alone); `person_subject` gives the factor to an unpaired
     # deed whose verb row takes a Person as its subject (`referent_class: Person`), read by `person_q.regard` through `deed_term` and `deed_steps`. A value outside
-    # `rosters.yaml: deed_counterparties` is refused where it is read. SHIPPED AT `person_subject` (B98.10, R07.ch). [ASSUMPTION; medium; Jordan to correct; revert: `paired_only`, the control.]
-    # [JUSTIFIED: engine/season/hole_register.yaml H-474 -- site: Fixtures deed_counterparty, graded `assumption`; the source proposes `person_subject` as the live arm and ships no flip, so it is shipped on and swept paired_only / person_subject / person_subject at regard_unit stance]
-    deed_counterparty="person_subject",   # `H-474`, swept paired_only (control) / person_subject (SHIPPED, B98.10) / person_subject at regard_unit stance
+    # `rosters.yaml: deed_counterparties` is refused where it is read. The flip to `person_subject` is WITHHELD (B98.10, R07.ch): its gate (give and tend above sabotage and lie) could not be read, and the arm is also read by `holds_dispute`, `world_q` (the dispute set `open_case` forms on, the `dispute` stem) and `sigma.py`, which the reading did not cover. [ASSUMPTION; medium; Jordan to correct.]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-474 -- site: Fixtures deed_counterparty, graded `assumption`; the source proposes `person_subject` as the live arm and ships no flip, so it is injected at the control and swept paired_only / person_subject / person_subject at regard_unit stance]
+    deed_counterparty="paired_only",   # `H-474`, swept paired_only (control, SHIPPED) / person_subject (B98.10 read: flip withheld) / person_subject at regard_unit stance
     # `H-476` (B10.28; `02_CHAR_resolve_and_temper` edit 2; CR-93 item 2, AR-23). THE GAIN OF A PERSON'S OWN FACTOR ON THE CHOICE TEMPERATURE: `decision/choose.py::temper`
     # reads it through the `choice_temper` row of `rosters.yaml: tables.capability_uses` (key `attr.mind.focus`, role `judgement`), and `_sample_order` multiplies
     # `choice_temperature` by the factor. ⚠ THE SIGN: `about_mid` rises with the attribute, so a temperature that falls with Focus is a NEGATIVE gain; the value the flip (B98)

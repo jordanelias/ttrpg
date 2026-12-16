@@ -54826,11 +54826,11 @@
     {
       "key": "engine.season.settings.stance_polarity",
       "name": "stance_polarity",
-      "value": "beneficiary",
+      "value": "declared",
       "kind": "other",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "`H-194`, swept legacy (control) / regard / declared (CR-16) / beneficiary (SHIPPED, B98.16)",
+      "note": "`H-194`, swept legacy (control) / regard / declared (SHIPPED, CR-16) / beneficiary (read at B98.16, withheld)",
       "citation": null,
       "citation_grade": null
     },
@@ -55523,11 +55523,11 @@
     {
       "key": "engine.season.settings.deed_counterparty",
       "name": "deed_counterparty",
-      "value": "person_subject",
+      "value": "paired_only",
       "kind": "other",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "`H-474`, swept paired_only (control) / person_subject (SHIPPED, B98.10) / person_subject at regard_unit stance",
+      "note": "`H-474`, swept paired_only (control, SHIPPED) / person_subject (B98.10 read: flip withheld) / person_subject at regard_unit stance",
       "citation": null,
       "citation_grade": null
     },
