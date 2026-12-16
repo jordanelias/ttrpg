@@ -45,6 +45,8 @@ from ..trace_log import TRACE
 #: v9 IN-07 E3 adds the yield and credit, `settlements.produce`, called after `SUBSIST` (#353 §25).
 #: S-R01.motion.04: the kind MATTER's close of a matured term emits on an edge that is no seat (declared in `write_matrix.yaml`, (Tenure, until)).
 TERM_LAPSED = "duty.lapsed"
+#: The two kinds a matured term's close can carry (a seat's `hold` keeps `tenure.closed`, any other edge closes as `duty.lapsed`): the one owner for the instruments that read a close as a term's end.
+TERM_CLOSE_KINDS = (TENURE_CLOSED, TERM_LAPSED)
 SUBSIST = "settlements.subsist"
 PRODUCE = "settlements.produce"
 #: v12 B12b.08 (`16_PESSIMIST_WR_A` edit 3): the road's draw, `settlements.exposure`, a `step_call` MATTER's travel pass calls from B12b.11 (behind `road_hazard`).
