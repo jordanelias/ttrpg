@@ -483,7 +483,8 @@ rows:
     class:   "MATTER/ACTS"
     social:  "false"
     by:      "stated in chain — §15.3, the one declared seam, bounded by causation. ⚠ AMENDED 2026-09-29 (plan position `17b`): the causation rule now admits the SECOND cause `04 §B.8`'s synthesis call licenses -- *'an actorless row may write `until` only where its cause is the existence change it also caused, OR the maturation of a term declared by the act that opened this Tenure'* -- so MATTER's MAT cell is reached by a death's cascade AND by a matured `Tenure.term` (`loop/matter.py`, gate basis `T-n`). One seam, two causes, both citing an author; `World.write`'s S15.3 pre-check takes `matured_term=` beside `caused_person_exists=`."
-    emits:   "`tenure.closed`"
+    # S-R01.motion.04: `duty.lapsed` is the kind MATTER emits when a declared term matures (`loop/matter.py`); every other closer of this cell (a death's cascade, `release`, `revoke`, `confer`) keeps `tenure.closed`.
+    emits:   "`tenure.closed` · `duty.lapsed`"
 
 # ---------------------------------------------------------------------------
 # RETIRED BY W2 -- kept as a list, not as rows, so a reader knows they went and why.

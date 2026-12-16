@@ -456,6 +456,8 @@ rows:
       to both guards and check 3 was GREEN BECAUSE OF THE BYPASS. Routing the read through
       `get()` turned it red with `missing == ['claim_decay_per_season']`, which is the guard
       finally observing the thing it guards (§0.1 point 2).
+      B51.08: the grievance readers (`person_q._deed_grievance`, `belief_contradicts`) read the same rate through
+      `Fixtures grievance_fades`, a boolean switch (True ships; False reads a claim as deposited).
     sweep:     [0, 5, 20]
     unblocks:  "the third licensed clock, and every arc that walks back through a claim"
     cite:      "CLOSED IN TWO HALVES BY W2 AND W4, by CLAUDE.md 0's five tests. The SCHEMA_ROW half is SUPERSEDED: W2 gave Part D a `(Claim, confidence)` row, MATTER-only, emitting `claim.decayed`, so the row this hole says is missing exists. The FORMULA half is answered by PRECEDENT (test 4): `Site.condition` wear is the other licensed MATTER clock and #353 gives IT no rate either -- it is a registered per-kind fixture that RAISES when unregistered (S42.2.1: `a wear table that returns 20 for an unregistered site kind does not fail, it answers plausibly and wrongly forever`). `H-09` treats `Claim.confidence`'s DEFAULT the same way, one field over. So this takes the same shape: an INJECTED DEFAULT with a site and a three-point sweep, not a `ruled` value the design states. Grading it `ruled` would credit an invented number to #353; leaving it `absent` after building the clock would deny a mechanism that now runs. W4 executes it and the run is the artifact. ⚠⚠ **THE SWEEP IS DECLARED, EXECUTED, AND MEASURING ALMOST NOTHING, AND THAT IS THIS ROW'S FINDING RATHER THAN `H-122`'s. MEASURED 2026-09-04 (the `W-B` adversarial pass, which re-ran the three points in three deposit arms): rate 5 and rate 20 produce IDENTICAL decay-event counts, IDENTICAL eviction counts, IDENTICAL ledger MEMBERSHIP (the same claim ids survive) and IDENTICAL acts, in all three arms.** The only statistic that moves is minimum confidence, and it is exactly `100 - rate` in every non-100 cell -- an arithmetic identity saying only that the deepest surviving claim decayed exactly once. So the sweep discriminates `0` from non-zero and nothing else: the VALUE of the rate is behaviourally inert. The cause is that no reader separates one confidence from another -- the eviction comparator multiplies `confidence` by recency and the ordering does not change, and `belief_contradicts` reads a claim VALUE and never its confidence. A mutation that gives `belief_contradicts` a confidence floor makes the rate live immediately (run 2026-09-04: `actor` goes (185,95,49)/(189,80,69)), which is the falsifier and also the shape of the fix if one is wanted. **This is not a reason to change the default**; it is a reason not to cite this sweep as evidence that a rate was measured. Asserted by `test_wb_h40s_decay_sweep_is_re_run_in_every_arm_and_goes_inert_at_total`, which goes RED if the rate ever becomes live -- at which point this row must be re-argued rather than the line adjusted."
@@ -7407,13 +7409,13 @@ rows:
 
   - id:        H-524
     tier:      1
-    hole:      "ENDINGS ARE REACHED BY A DRAW, AND THE DRAW'S TWO [CALIBRATE] VALUES ARE UNSET. `09_WR_B_draws_not_thresholds` edit 3 (A-47: an ending's selector is eligibility, the crossing decides nothing): an eligible `endings` row (its condition stands, an act among its antecedents) takes one keyed draw, the pool from the seasons the condition has stood and the share of the edges it reads that an act opened, the obstacle a fixture row plus the edges no act opened; Success or Overwhelming reaches it, Partial reports it `near`, Failure does not reach it this season. The source names the pool's and the obstacle's sizes as `[CALIBRATE: both, joint calibration, OWED §B]` and gives neither, so `ending_draw_pool_step` (the pool per season stood) and `ending_draw_ob` (the obstacle's base) ship `None` and the arm (`ending_draw: True`) REFUSES with `Unspecified` naming the row until B98 sets them; the shipped `ending_draw: False` is today's reaching. The pool's form (step times seasons stood times the acted share), the seasons stood (the latest opening Event's tick through this season, inclusive: the nearest the record places a crossing that may be authorless) and the edges counted (holds AND the sole commits the condition stands on, so a king who converts counts) are `[ASSUMPTION; medium; Jordan to correct]`."
+    hole:      "ENDINGS ARE REACHED BY A DRAW, AND THE DRAW'S TWO [CALIBRATE] VALUES ARE UNSET. `09_WR_B_draws_not_thresholds` edit 3 (A-47: an ending's selector is eligibility, the crossing decides nothing): an eligible `endings` row (its condition stands, an act among its antecedents) takes one keyed draw, the pool from the seasons the condition has stood and the share of the edges it reads that an act opened, the obstacle a fixture row plus the edges no act opened; Success or Overwhelming reaches it, Partial reports it `near`, Failure does not reach it this season. The source names the pool's and the obstacle's sizes as `[CALIBRATE: both, joint calibration, OWED §B]` and gives neither, so `ending_draw_pool_step` (the pool per season stood) and `ending_draw_ob` (the obstacle's base) shipped `None` and the arm (`ending_draw: True`) REFUSED with `Unspecified` naming the row until B98.24 set (6.0 and 2.4, ON, v16 R01.motion/1; the sentence that follows is the history) them; the shipped `ending_draw: False` is today's reaching. The pool's form (step times seasons stood times the acted share), the seasons stood (the latest opening Event's tick through this season, inclusive: the nearest the record places a crossing that may be authorless) and the edges counted (holds AND the sole commits the condition stands on, so a king who converts counts) are `[ASSUMPTION; medium; Jordan to correct]`."
     kind:      "NUMBER"
     owner:     "Jordan, who corrects the assumption; B98 sets the two rows (the arm's flip). `engine/season/data/fixtures.py` the one home of the three rows; READER: `engine/season/queries/world_q.py::_ending_draw_rows` and `_ending_degree`, through `endings_reached` and `endings_near`"
     grade:     "assumption"
-    default:   "ending_draw False -- SHIPPED, the control [ASSUMPTION; medium; Jordan to correct; revert: none, the control is the shipped value]: no draw taken, no row read past the switch, an eligible row reached exactly as before, `endings_near` `[]`. `True` with either row `None` raises `Unspecified`. The eligibility is the control's own (`_ending_edges` and `opened_by_acts`): an ineligible row takes no draw and is neither reached nor near"
+    default:   "ending_draw True, ending_draw_pool_step 6.0 (pool_add), ending_draw_ob 2.4 (the even line of a pool_add pool) -- SHIPPED at B98.24 [ASSUMPTION; medium; Jordan to correct; revert: ending_draw False and both rows None]. The control is ending_draw False: no draw taken, no row read past the switch, an eligible row reached exactly as before, `endings_near` `[]`. `True` with either row `None` raises `Unspecified`. The eligibility is the control's own (`_ending_edges` and `opened_by_acts`): an ineligible row takes no draw and is neither reached nor near"
     site:      "Fixtures ending_draw, ending_draw_pool_step, ending_draw_ob, read ONLY by `engine/season/queries/world_q.py` (`_ending_draw_rows`, `_ending_degree`); the season's report adds `near` (`engine/season/loop/driver.py`)"
-    sweep:     ["False (the control, SHIPPED: no draw taken, an eligible row reached)", "True with pool step 6.0, ob 0.0 (a test arm, not a chosen value)", "True with pool step 3.0, ob 1.0 (a test arm, not a chosen value)"]
+    sweep:     ["False (the control: no draw taken, an eligible row reached)", "True with pool step 6.0, ob 2.4 (SHIPPED at B98.24)", "True with pool step 3.0, ob 1.0 (a test arm, not a chosen value)"]
     unblocks:  "B98's flip of `ending_draw`; `09_WR_B_draws_not_thresholds` gate (3): a planted world meeting a holds row's condition reaches it at some seeds and not others over 200 seeds, and more often the longer the condition has stood; `site_band` rows (B38) draw on the same arm"
     cite:      "MEASURED at B12a.12 on its working tree, `PYTHONHASHSEED=0`, the planted world of `test_in27_endings.py` (`_reached_world`: one hold opened by a `confer` act and one Crown commit planted by construction, so the pool's acted share is 1/2 and one edge enters the obstacle), seeds 0 to 199, the condition having stood 1 / 2 / 4 / 12 seasons: at pool step 6.0 / ob 0.0 the row was reached at 61 / 114 / 169 / 198 seeds and near at 48 / 34 / 14 / 1; at pool step 3.0 / ob 1.0 it was reached at 2 / 21 / 77 / 175 and near at 11 / 33 / 53 / 10. Both arms are test arms; the realm's calibration is B98's. CONTROL: `build_realm(0)`'s content hash at `ending_draw: False`, 0 / 1 / 2 seasons, equals B12a.10's after-reading (08a3ac15... / 94dc5293... / ba502b30...). FALSIFIERS: `engine/season/tests/test_in27_endings.py` (the control reaches the planted row at every one of 200 seeds, the arm at some and not others; an ineligible world is reached and near at none; reached rises with seasons stood; the two Queries write nothing and the season reports `near`; the arm refuses each unset row)."
     source:    "workplan v12 B12a.12 (`09_WR_B_draws_not_thresholds` edit 3; B12a's H block slot 2)"
@@ -8618,6 +8620,202 @@ rows:
     unblocks:  "B38.63 (the bounded rule on, shipped), B38.64 (`Strand.subject`, the join `held_by_anyone` reads) and the stamp's bound on L5 and L1"
     cite:      "`proposals/2026-11-12-subsystem-audit-suite/proposals/30_WR_C_strands_open_grow_join_conclude.md` \"The resolution, decided\" 1 and \"Instructions to code\" commit 1a (STRAND_RECENT 3; `[ASSUMPTION; medium; Jordan to correct; revert: strand_links: all]`). FALSIFIER `engine/season/tests/test_strife_flows.py::test_a_referent_named_long_ago_does_not_merge_two_strands` (one strand at `all`, two at `subject_recent`) and `::test_links_all_is_byte_identical`."
     source:    "workplan v16 B38.62 (`30_WR_C` commit 1a; R01.era's H block, slot 3)"
+
+  - id:        H-1141
+    tier:      1
+    hole:      "HOW MUCH WRONG A PERSON MUST HOLD AGAINST THE HOLDER OVER HIM BEFORE HE IS AGGRIEVED -- `aggrieved_threshold` (v16 B51.04; J-4, J-5; R-1, R-24). `person_q.aggrieved_toward(p, H, bar, fx)` is true when p's own ledger names H as holding a seat and `grievance_against(p, H).deeds >= bar`, the wrongs his own ledger attributes to H in stance steps (read faded while `grievance_fades` is on); for a holder whose faction p shares by seat the bar is `betrayal_band`'s (the side gate). The design drafted a bar and no source gives one: a deed's step is the unit `deeds` is read on, so 1.0 is one wrong of full weight, distinct deeds adding up and corroboration not."
+    kind:      "NUMBER"
+    owner:     "`engine/season/data/fixtures.py::Fixtures.aggrieved_threshold` the one home. READER: `engine/season/queries/world_q.py::aggrieved_at`, which hands it to `person_q.aggrieved_toward` once per person per barrier"
+    grade:     "assumption"
+    default:   "1.0, SHIPPED on the v16 R01.motion card's 'built on' (`[ASSUMPTION; medium; Jordan to correct; revert: None]`); `None` is the CONTROL and the revert: no one is aggrieved and `aggrieved_at` is `()` before any ledger is read"
+    site:      "Fixtures aggrieved_threshold, read ONLY by `queries/world_q.py::aggrieved_at`, once per person per `questions_for` call; a bar that is not a positive number is refused where read (`person_q.aggrieved_toward`)"
+    sweep:     [null, 1.0, 2.0]
+    unblocks:  "B51.04's occasion (a wronged person is put before the holder who wronged him as a matter to petition: the world generates a petition from a wrong with no player in it), B51.11's gathering (the same predicate at `gathering_join`) and B51.15's defiance"
+    cite:      "MEASURED at the item's build, seed 0, two seasons, the control arm (`aggrieved_threshold` None): persons whose own ledger names a holder over their home at a `.deeds` of at least 0.5 / 1.0 / 2.0: 16 / 7 / 0 (cohorts 2 / 1 / 0); every one of them names at least one governor, so the petition has an addressee. The design measured 6, 6, 6 and 9 persons at 1.0 in seeds 0 to 3 (four seasons) and reads a bar below 0 of `legitimacy` as a mood (R-24). Falsifier `engine/season/tests/test_aggrieved.py::test_only_the_aggrieved_carry_the_holder`."
+    source:    "workplan v16 B51.04 (v14 B51.04; R01.motion's H block, slot 1)"
+
+  - id:        H-1142
+    tier:      1
+    hole:      "HOW MUCH ANSWERING A GRIEVANCE IS WORTH TO THE PERSON WHO HOLDS IT -- the `steps` of `rosters.yaml: occasion_answers.aggrieved` (v16 B51.04; ED-WR-0025 (b), UNDECIDED (8)). An occasion row's own `steps:` is its worth in place of `Fixtures.occasion_steps` (shipped 4.5), in valence steps on the stance ladder (`decision/choose.py::occasion_term`). The drafted worth of the aggrieved occasion is 2.0, below the common worth: a wronged person weighs petitioning the holder as a thing worth doing, not as the first thing."
+    kind:      "NUMBER"
+    owner:     "`engine/season/rosters.yaml: rosters.occasion_answers.aggrieved.steps` the one home. READER: `engine/season/decision/choose.py::occasion_of`, which returns it for the candidate that answers the occasion, and `occasion_term`, which prices it"
+    grade:     "assumption"
+    default:   "2.0, the ruled draft (ED-WR-0025 (b): 'ships `steps` 2.0, drafted per D-19'; `[ASSUMPTION; medium; Jordan to correct; revert: delete the `steps` key, and the row reads `occasion_steps`]`)"
+    site:      "rosters.yaml occasion_answers.aggrieved.steps, read ONLY by `decision/choose.py::occasion_of`, once per candidate that answers an `aggrieved` id the question carries"
+    sweep:     [0.0, 2.0, 4.5]
+    unblocks:  "B51.04's dose reading at B51.07 (resist share against the row absent); a person answers the grievance by `petition` at a worth Jordan chooses between two games, never a decision made for him: 2.0 or the shipped 4.5"
+    cite:      "The parity round of the design of record (four seasons, seeds 0 and 1, the occasion live with the row absent against present): resist share 0.68 -> 0.35 and 0.17 -> 0.05 at 2.0; at 4.5, 0.26 and 0.03; placebo tolerance 0.12 and 0.00 (v14 part 4's B51.04 SOURCE, carried; NOT re-run for this row)."
+    source:    "workplan v16 B51.04 (v14 B51.04; R01.motion's H block, slot 2)"
+
+  - id:        H-1143
+    tier:      1
+    hole:      "WHETHER A STRIFE OPENER IS KNOWN IN THE SETTLEMENT WHERE IT HAPPENED -- `strife_reach` and the `from_strife` row of `rosters.yaml: witness_channels.event_reach` (v16 B51.12; R-23 part 3; B51.21 rides on it). `from_unrest: settlement` carries only `person_q.stability`'s dominance kinds, which include neither `compliance.withheld`, `site.damaged` nor `arrest.made`, so a refusal or a damaged site was held only by the persons who stood in it and `world_q.flows_known` / `flow_stakes` reached 0 to 1 persons in every arm. The row gives the kinds of `strife_kinds.opens` the reach `settlement`, through the `reach` channel, so the residents of the town where it happened hold a claim of it. The reach is measured from `world_q.event_place`, the actor's place: right for a refusal, a season late for a taking from afar. Drafted, not read from a document."
+    kind:      "RULING"
+    owner:     "`engine/season/data/fixtures.py::Fixtures.strife_reach` the one switch; `engine/season/rosters.yaml: witness_channels.event_reach.from_strife` the one reach value. READER: `engine/season/epistemic.py::_reach_of`, which `_ch_reach` and the claim-changing-Event skip share"
+    grade:     "assumption"
+    default:   "`strife_reach: True`, SHIPPED on the v16 R01.motion card's 'built on' (`[ASSUMPTION; medium; Jordan to correct; revert: strife_reach False, or delete the `from_strife` row]`); False is the CONTROL and the REVERT: a strife opener has no reach, as before the row"
+    site:      "Fixtures strife_reach, read ONLY by `epistemic._reach_of`, once per (Event, person) the `reach` channel asks; `from_strife` shape-checked at import by `data/rosters.py::check_event_reach`"
+    sweep:     [false, true]
+    unblocks:  "B51.16's feeders, B51.11's gathering (persons holding a strand and a flow of stakes in their own town), B51.21 (`arrest.made` is a member of `strife_kinds.opens`, so it is carried here and adds no row)"
+    cite:      "MEASURED at the item's build (seed 0; the reading is in its commit body). The design measured 6 to 9 openers per four-season run leaving 0 to 1 persons holding a strand (v14 part 4's B51.12 SOURCE, carried; the control arm re-measured here)."
+    source:    "workplan v16 B51.12 (v14 B51.12; R01.motion's H block, slot 3)"
+
+  - id:        H-1144
+    tier:      1
+    hole:      "WHETHER AN OPEN REFUSAL OF A STANDING ORDER FEEDS THE BELIEVED-TROUBLE CLOCK -- the `compliance.withheld` row of `rosters.yaml: tables.clocks.turmoil.feeders` (v16 B51.16; parity rule 5, Jordan's M2: 'ensure that there isn't a specific bias for revolt and uprising, just that it's possible'). The clock counted `arrest.resisted` and both outcomes of a field but not the refusal `evade / defy` emits, so the one refusal a built realm produces (2 to 5 a run at seeds 0-2, four seasons) read as nothing while its sibling counted: a construction lean away from the disorder it names. The row counts it +1, whoever refuses; `compliance.given`, `requisition.taken` and every other uncontested lawful act stay 0. THREE ROWS THE CARD ASKS FOR ARE NOT ADDED: `arrest.made` (+1), `detention.ended` (-1) and `ban.ended` (-1) have no input in a built realm (0 events of each at seeds 0-2, four seasons; the `arrest` row forms 0 at the realm lines until S-R04.c3.02's warrant row, and `pardon` has nothing to close), so each would ship a row nothing can feed. They are three one-line rows to append when the warrant row makes an arrest form; `arrest.made` is carried by B51.12's reach row already (B51.21)."
+    kind:      "RULING"
+    owner:     "`engine/season/rosters.yaml: tables.clocks.turmoil.feeders` the one home; `queries/clock.py::clock_fold` the one fold. READER: `queries/world_q.py::clock` (the true clock) and `queries/person_q.py::believed_clock` (what a person holds a claim of), read by `harness/clocks.py` and, behind switches that ship False, by `decision/choose.py::band_stance` (`turmoil_violence_relief_on`)"
+    grade:     "assumption"
+    default:   "`compliance.withheld` +1, weight 1, any actor, against any (`[ASSUMPTION; medium; Jordan to correct; revert: delete the row]`); the reading moves where a refusal happened, no play does: both consumers of a band ship off, so every hash is what it was"
+    site:      "rosters.yaml tables.clocks.turmoil.feeders, folded by `clock_fold` for each Event of a feeder kind an act caused"
+    sweep:     [0, 1, 2]   # the row's `weight`: 0 is the control and the revert (the row reads as absent), 1 SHIPPED, 2 a refusal that counts double
+    unblocks:  "a Turmoil band reached by refusals alone (B51.15's defiance occasion has a write and a realm line); `turmoil_violence_relief_on`'s first reading in a built realm, B98.42's to flip"
+    cite:      "MEASURED at the item's build (seed 0, two seasons: the true clock 2 -> 4 and the hash equal, readings in its commit body). B98.42 / H-636: the two turmoil switches read byte-identical to off at seeds 0-2 because no war or violence fed the clock in a built realm."
+    source:    "workplan v16 B51.16 (v14 B51.16; R01.motion's H block, slot 4)"
+
+  - id:        H-1145
+    tier:      1
+    hole:      "WHETHER A COHORT FORMS EVERY VERB OR ONLY THE HEAVY MOVES OF THE COMMON PEOPLE -- `Fixtures cohort_moves_on` (v16 B38.83, `U5d_SE` edit 2; A-56: a few heavy moves, petition, migrate, work, tend, comply or refuse, riot; `04` §A.1 T-l). At the control a cohort (`Person.is_cohort`, a person at `weight > 1`) is offered the whole verb table, so a body of common people can forge a document or challenge a seat as a named person can; on, `decision/options.py::_opening_set` offers it only the members of `rosters.yaml: cohort_moves` (`data.rosters.COHORT_MOVES`), one conjunct at the one formation site, no branch on a person id and no field on the person."
+    kind:      "RULING"
+    owner:     "`engine/season/data/fixtures.py::Fixtures.cohort_moves_on` the one switch; `engine/season/rosters.yaml: cohort_moves` the one roster. READER: `engine/season/decision/options.py::_opening_set`, once per call, read before the verb loop"
+    grade:     "assumption"
+    default:   "`cohort_moves_on: True`, SHIPPED at B38.88 (the flip, its own declared hash mover; B38.83 built it False); False is the CONTROL and the REVERT (a cohort is offered the whole table, byte for byte) (`[ASSUMPTION; medium; Jordan to correct; revert: cohort_moves_on False]`)"
+    site:      "Fixtures cohort_moves_on (shipped True), read ONLY by `decision/options.py::_opening_set`; the roster is held to the verb table at import (`data/verbs.py::_check_resolution_classes`)"
+    sweep:     [false, true]
+    unblocks:  "B38.88's flip (the heavy-move restriction on), B38.84's `riot` row (a cohort's `riot` forms only through the roster), B38.89's reading of a hoarded valley"
+    cite:      "`proposals/U5d_SE_cohort_heavy_moves_and_caste.md` \"Exact edits\" 2 (the control arm is a fixture, so the flip is its own declared mover). FALSIFIER `engine/season/tests/test_cohort_moves.py::test_a_cohort_forms_only_the_roster` (off: a cohort forms verbs outside the roster; on: only roster members) and `::test_a_named_person_is_unrestricted`."
+    source:    "workplan v16 B38.83 (`U5d_SE` edit 2; R01.motion's H block)"
+
+  - id:        H-1146
+    tier:      1
+    hole:      "WHICH CONSTITUTION A PROCEEDING IS TRIED UNDER WHEN THE REALM'S HEAD SEAT IS HELD BY NOBODY -- `Fixtures default_constitution` (v16 B51.01; R-5, R-26). `world_q.constitution_in_force` reads the authority of the faction the head seat's holder answers to and takes the `context.constitutions` row that is its own; with no holder there is nothing to read, and R-26 gives the authored default (it supersedes R-5's 'a vacancy reads the last holder's'). No document names which constitution that is."
+    kind:      "RULING"
+    owner:     "`engine/season/data/fixtures.py::Fixtures.default_constitution` the one home, a closed arm (`CONSTITUTION_ARMS`, the keys of `arrangements.yaml: context.constitutions`). READER: `engine/season/queries/world_q.py::constitution_in_force`, once per `seam/wrappers/sigma.py::proceeding_input`"
+    grade:     "assumption"
+    default:   "`crown`, SHIPPED (`[ASSUMPTION; medium; Jordan to correct; revert: none needed, it is what a vacant seat read before the key existed]`): the polity's row, the realm's own, and the first row of the table"
+    site:      "Fixtures default_constitution, read ONLY by `queries/world_q.py::constitution_in_force`, and only when `hold_force` of the head seat is `None`; a value outside `context.constitutions` is refused where shipped and where swept (`CLOSED_ARMS`)"
+    sweep:     ["crown", "theocracy", "commune"]
+    unblocks:  "a realm whose head seat falls vacant (a death, a deposition) being tried under a law the design names rather than the last holder's; B51.02's `unlawful_verbs` (content), B51.52's Record that changes the law"
+    cite:      "`engine/season/tests/test_constitution.py::test_a_vacant_head_seat_reads_the_authored_default` (each arm read of a vacant seat; a holder no row names reads the first row, never the default). A shipped realm's head seat is held in every season at seeds 0 and 1 (v14 B51.01 SOURCE), so the default is read by no shipped play and the hash is what it was."
+    source:    "workplan v16 B51.01 (v14 B51.01; R01.motion's H block, slot 6)"
+
+  - id:        H-1147
+    tier:      1
+    hole:      "WHICH VERBS EACH CONSTITUTION MAKES UNLAWFUL -- `arrangements.yaml: context.constitutions.<row>.unlawful_verbs` (v16 B51.02; J-1 'may make acts available or unavailable', J-5, R-6). `world_q.lawful` reads the list of the constitution in force: the verbs it names are not formed (`Question.unlawful`, declined in `decision/options.py`) and are refused at the fold (`loop/resolve.py::_admits`, the `lawful` clause; a keyed row's key `<verb>.unlawful` is written by the loader from the lists). The cells are Jordan's authored content and no document names a verb for any constitution."
+    kind:      "RULING"
+    owner:     "Jordan, who authors the lists; `engine/season/arrangements.yaml: context.constitutions` the one home (`data/arrangements.py::_CONSTITUTION_KEYS`; `data/verbs.py` refuses a member that is no verb row). READER: `engine/season/queries/world_q.py::verbs_unlawful`, through `lawful` and `questions_for`"
+    grade:     "assumption"
+    default:   "`[]` on every row, SHIPPED, the control (`[ASSUMPTION; Jordan to correct; revert: none needed, it is the world before the key existed]`): no verb is declined or refused, and the key `<verb>.unlawful` is written for no row"
+    site:      "`unlawful_verbs` of each of `crown`, `theocracy`, `commune`, read by `world_q.verbs_unlawful` only after the head seat's constitution is read, and not read at all while every list is empty; a member that names no row of `verb_table.yaml` refuses the load of the verb table"
+    sweep:     ["[] (the control, SHIPPED)", "[requisition] on crown (hand-built, `test_constitution.py`)", "[tell] on crown (hand-built: a listed verb the person is not formed on changes nothing but the list on his question)"]
+    unblocks:  "a constitution that forbids an act outright (a theocracy that forbids `challenge`), so that the person does not form it and the fold would refuse it once; B51.52's Record that changes the law then moves which list is read"
+    cite:      "`engine/season/tests/test_constitution.py::test_an_unlawful_verb_is_not_offered` (the list stamped on the question and the verb dropped from the opening set) and `::test_an_unlawful_act_formed_anyway_is_refused_at_the_fold` (the fold's refusal, in the kind the loader derived). The shipped lists are empty, so no shipped play reads a list and the hash is what it was."
+    source:    "workplan v16 B51.02 (v14 B51.02; R01.motion's H block)"
+
+  - id:        H-1148
+    tier:      1
+    hole:      "WHETHER A COURT READS THE ERA'S STANDING CONDITIONS -- `Fixtures court_reads_strife` (v16 B51.06; J-3 'the court context [is] affected'; R-8, ED-IN-0408). On, `seam/wrappers/sigma.py::proceeding_input` reads `world_q.strife_in_force` once per call and builds the sitting under that `arrangements.yaml: context.strife` row (`turns`, `unrest`, `gravity`, `care_want`); off, every sitting reads the `peace` row (`sigma.STRIFE`), as before the key. Today every proceeding read `peace`; with a war standing in the realm the sitting is shorter and graver. Whether a court is moved by the realm's war is a design choice; no document gives it."
+    kind:      "RULING"
+    owner:     "`engine/season/data/fixtures.py::Fixtures.court_reads_strife` the one switch. READER: `engine/season/seam/wrappers/sigma.py::proceeding_input`, once per call"
+    grade:     "assumption"
+    default:   "`court_reads_strife: True`, SHIPPED on the v16 R01.motion card's 'built on' (`[ASSUMPTION; medium; Jordan to correct; revert: court_reads_strife False]`); False is the CONTROL and the REVERT: every proceeding reads `peace`. A DECLARED MOVER wherever an era condition the map names stands (a war standing in a built realm), not a hash-equal flip"
+    site:      "Fixtures court_reads_strife, read ONLY by `proceeding_input`; the era's flows are read (`world_q.flows_in`) only while it is on"
+    sweep:     [false, true]
+    unblocks:  "J-3's court context; B51.06's realm line (a proceeding resolved under a strife row other than `peace`), read once a B38.59 condition can open (R04.c6's B98.29, B38.59's own war reader)"
+    cite:      "`engine/season/tests/test_constitution.py::test_a_court_in_a_realm_at_war_reads_the_war_row`. MEASURED at the item's build: the hash and the count of proceedings under a row other than `peace`, seed 0, two seasons, the control and the shipped arm (the reading is in its commit body)."
+    source:    "workplan v16 B51.06 (v14 B51.06; R01.motion's H block)"
+
+  - id:        H-1149
+    tier:      1
+    hole:      "WHICH STRIFE ROW EACH STANDING ERA CONDITION READS, AND WHICH ONE WHEN SEVERAL STAND -- `arrangements.yaml: context.strife_of` (v16 B51.06; R-8). `civil_war` and `foreign_war` read `war`, `dearth` reads `famine`, `schism` reads `schism`; `troubled`, `contested` and `occupation` are named by no row and read nothing, none mapped reads `peace`; where several map, the row with the highest `unrest` (the first in `rosters.yaml: era_conditions`' order on a tie). The cells are `[ASSUMPTION; medium; Jordan to correct; revert: the first standing]`: no document says a foreign war weighs on a court as a civil one does, or an occupation not at all."
+    kind:      "RULING"
+    owner:     "`engine/season/arrangements.yaml: context.strife_of` the one home (`data/arrangements.py::_load_context` refuses a key that is no `era_conditions` member and a value that is no `context.strife` row). READER: `engine/season/queries/world_q.py::strife_in_force`"
+    grade:     "assumption"
+    default:   "the four rows above, SHIPPED; the tie-break is the highest `unrest`"
+    site:      "`strife_of` read ONLY by `world_q.strife_in_force`, and only while `Fixtures court_reads_strife` is on"
+    sweep:     ["the four rows above (SHIPPED)", "`occupation: war` added (an occupier on a rung a court sits in)", "the first standing instead of the highest `unrest`"]
+    unblocks:  "B51.06's reading of a realm at war; the `dearth` and `schism` rows read once their conditions can open (R04.c6's B98.29, B11F2's `influence_rung`)"
+    cite:      "`engine/season/tests/test_constitution.py::test_a_court_in_a_realm_at_war_reads_the_war_row` (each condition's row, none standing, two conditions reading the higher-`unrest` row)."
+    source:    "workplan v16 B51.06 (v14 B51.06; R01.motion's H block)"
+
+  - id:        H-1150
+    tier:      1
+    hole:      "WHAT THE WALLS OF A PLACE WEIGH AGAINST A RIOT IN IT. `Fixtures.garrison_step`, the obstacle a fully fortified place (`world_q.fortification_of` 1.0, the garrison Sites' condition) adds to a `riot` in it, through the term `garrison` (v16 B38.84; the design B38.51 §1, ruling 3's default: walls, not the sworn weight `watch` reads). The design drafts 1.0 and no document derives it."
+    kind:      "NUMBER"
+    owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.garrison_step` the one home. READER: `engine/season/seam/wrappers/sigma.py::_garrison_term`, the `garrison` member of `OBSTACLE_TERMS`"
+    grade:     "assumption"
+    default:   "1.0 -- SHIPPED [ASSUMPTION; medium; CALIBRATE; Jordan to correct; revert: 0, which unlists the term]: not shipped at 0 (CLAUDE.md §0.2, nothing ships inert). A DECLARED MOVER of every `riot` roll at a walled place"
+    site:      "Fixtures garrison_step, read by `seam/wrappers/sigma.py::_garrison_term` once per social-roll record of a row offered to `Restive` (`riot`); at 0, or at a place with no garrison, the member is unlisted"
+    sweep:     ["0 (the control, the revert)", "0.5", "1 (SHIPPED)"]
+    unblocks:  "a walled town being harder to rise in than an open one (B38.51 §1); the B38.88 gate's riot counts read at a calibrated step"
+    cite:      "`engine/season/tests/test_riot.py` (the garrison term listed at a walled place and not at an unwalled one). B38.84; B38.51 §1."
+    source:    "workplan v16 B38.84 (v12 B38.84; R01.motion's H block)"
+
+  - id:        H-1151
+    tier:      1
+    hole:      "WHAT SHARE OF THE PEOPLE UNDER A SEAT, BY WEIGHT, MUST BE AGGRIEVED TOWARD ITS HOLDER BEFORE THEY ARE ASKED TOGETHER -- `Fixtures gathering_band` (v16 B51.11; J-4 'weighted aggregated held states'; R-15, R-16; ED-IN-0408, `holonic` §22.4 clause 4). `world_q.aggrieved_share(w, seat)` is the weight of the persons under the seat's purview whose own `person_q.aggrieved_toward` holds toward its holder, over the weight of all under it; at or above the band (and with `gathering_floor` counted), each counted person carries the occasion `gathering`. The design drafted a third and no source gives one."
+    kind:      "NUMBER"
+    owner:     "`engine/season/data/fixtures.py::Fixtures.gathering_band` the one home. READER: `engine/season/queries/world_q.py::_gathered_at`, the splice's half of `questions_for`, once per person per barrier"
+    grade:     "assumption"
+    default:   "None, SHIPPED OFF at the close (plan 1.2 pt 4, P8; its realm line read 0 on the merged tree, H-1155); the drafted 1/3 is the arm to turn on (`[ASSUMPTION; medium; Jordan to correct]`); `None` reads no share and no one carries `gathering`"
+    site:      "Fixtures gathering_band, read ONLY by `queries/world_q.py::_gathered_at`; `aggrieved_share` is read only for a seat over a person who is himself aggrieved at `gathering_join`"
+    sweep:     [null, 0.333, 0.5]
+    unblocks:  "a wronged village asked together (J-4), the `riot` and `petition` it can answer by; B51.15's defiance (it reads `gathering_floor`); B51.07's dose reading"
+    cite:      "The design measured (four seasons, seeds 0 to 3) 0 to 2 seats past a third with three ledgers at season 2 and 1 to 2 at season 4 (v14 part 4's B51.11 SOURCE, carried); the reading at the build is in its receipt. FALSIFIER `engine/season/tests/test_gathering.py::test_six_wronged_of_ten_are_asked_and_five_of_twenty_are_not`."
+    source:    "workplan v16 B51.11 (v14 B51.11; R01.motion's H block)"
+
+  - id:        H-1152
+    tier:      1
+    hole:      "HOW MUCH WRONG A PERSON MUST HOLD AGAINST THE HOLDER OVER HIM TO BE COUNTED IN A GATHERING -- `Fixtures gathering_join` (v16 B51.11; R-15). The bar `person_q.aggrieved_toward` is read at for the gathering, in stance steps of `grievance_against(...).deeds`, beside the 1.0 a person's own petition needs (`aggrieved_threshold`, H-1141): a man joins with others on less than he files on alone. Drafted, not read from a document."
+    kind:      "NUMBER"
+    owner:     "`engine/season/data/fixtures.py::Fixtures.gathering_join` the one home. READER: `engine/season/queries/world_q.py::aggrieved_share` and `_gathered_at`, read only while `gathering_band` is set"
+    grade:     "assumption"
+    default:   "0.5, drafted and read only while `gathering_band` is set, which ships None at the close (H-1151, H-1155) (`[ASSUMPTION; medium; Jordan to correct]`); a bar that is not a positive number is refused where read (`aggrieved_toward`)"
+    site:      "Fixtures gathering_join, read by `aggrieved_share` once per person under a seat it is asked of, and by `_gathered_at` once per seat over the asker"
+    sweep:     [0.25, 0.5, 1.0]
+    unblocks:  "B51.11's count; the design measured no cohort past 1.0 toward anyone in any arm, so a join at the petition's own bar would count almost nobody"
+    cite:      "v14 part 4's B51.11 SOURCE (bar 0.5, carried). FALSIFIER `engine/season/tests/test_gathering.py::test_aggrieved_share_falls`."
+    source:    "workplan v16 B51.11 (v14 B51.11; R01.motion's H block)"
+
+  - id:        H-1153
+    tier:      1
+    hole:      "HOW MANY DISTINCT PERSONS A GATHERING MUST COUNT -- `Fixtures gathering_floor` (v16 B51.11; R-15). Weight alone would let one heavy cohort under a light seat read a share past the band; the floor asks for distinct ledgers. Drafted at 3, not read from a document; B51.15's defiance reads the same floor."
+    kind:      "NUMBER"
+    owner:     "`engine/season/data/fixtures.py::Fixtures.gathering_floor` the one home. READER: `engine/season/queries/world_q.py::_gathered_at`, read only while `gathering_band` is set"
+    grade:     "assumption"
+    default:   "3, drafted and read only while `gathering_band` is set, which ships None at the close (H-1151, H-1155) (`[ASSUMPTION; medium; Jordan to correct]`)"
+    site:      "Fixtures gathering_floor, read by `_gathered_at` once per seat over a person aggrieved at `gathering_join`"
+    sweep:     [2, 3, 5]
+    unblocks:  "B51.11 (one cohort alone opens nothing), B51.15's defiance floor"
+    cite:      "v14 part 4's B51.11 SOURCE (25 of 38 places a single ledger, carried). FALSIFIER `engine/season/tests/test_gathering.py::test_cloning_the_people_leaves_the_share_unchanged` (one cohort of weight 4 under a seat of weight 8 reads 0.5 and opens nothing)."
+    source:    "workplan v16 B51.11 (v14 B51.11; R01.motion's H block)"
+
+  - id:        H-1154
+    tier:      1
+    hole:      "A REALM THAT OPENS IN CIVIL WAR TRIES EVERY SITTING UNDER `war` (v16 B51.06; coordinator ruling 2026-12-16: a finding, no change). `court_reads_strife` ON reads the open era's standing conditions through `context.strife_of`; the built realm opens with a `civil_war` condition standing, so every `proceeding_input` call reads `war` at seed 0 (291 of 291 at one season, 1011 of 1011 at two, 2740 of 2740 at four) and no sitting reads `peace`."
+    kind:      "RULING"
+    owner:     "`engine/season/queries/world_q.py::strife_in_force` the one reader; `engine/season/arrangements.yaml: context.strife_of` the map; `Fixtures.court_reads_strife` (H-1148) the switch"
+    grade:     "assumption"
+    default:   "left as built: the card's 'built on' ships it ON and the coordinator ruled a finding, not a change (`[ASSUMPTION; medium; Jordan to correct; revert: court_reads_strife False]`)"
+    site:      "seam/wrappers/sigma.py::proceeding_input's strife read"
+    sweep:     ["False (the control: every sitting reads peace)", "True (SHIPPED)", "True with `occupation` also mapped to war"]
+    unblocks:  "a decision whether a realm that begins at war should try everything under `war` (shorter sittings: turns -1, unrest 0.5, gravity 0.5), or whether the opening condition should be read by an era turn first"
+    cite:      "MEASURED at B51.06's build, seed 0, `proceeding_input` calls whose strife key was not `peace`: 291/291, 1011/1011, 2740/2740 at one, two and four seasons (the commit body)."
+    source:    "workplan v16 B51.06 (v14 B51.06; R01.motion's H block)"
+
+  - id:        H-1155
+    tier:      1
+    hole:      "SHOULD A GATHERING COUNT CO-FACTION OFFICERS AT THE PLAIN JOIN BAR? (v16 B51.04 against B51.11; coordinator ruling 2026-12-16: B51.04's side gate is the one owner of the predicate and B51.11 calls it; a design call for Jordan). B51.04's text makes `betrayal_band` (2.0) the bar for a holder whose faction the person shares by seat; B51.11's SOURCE measured 'small Church seats in the court settlement' firing at bar 0.5, evidently without that gate. Through the one predicate no gathering forms at seeds 0-2, four seasons."
+    kind:      "RULING"
+    owner:     "`engine/season/queries/person_q.py::aggrieved_toward` the one predicate (the side gate); `engine/season/queries/world_q.py::aggrieved_share` and `_gathered_at` call it; `Fixtures.betrayal_band`, `gathering_band`, `gathering_join`, `gathering_floor` (H-1151..H-1153)"
+    grade:     "assumption"
+    default:   "left as built: the side gate stands and the gathering calls it (`[ASSUMPTION; medium; Jordan to correct; revert: gathering_band None]`; the gathering line read 0 on the merged tree, so the close reverted the mechanism: `gathering_band` None, P8)"
+    site:      "person_q.aggrieved_toward's bar choice, read by `_gathered_at` once per seat"
+    sweep:     ["betrayal_band 2.0 (SHIPPED: gate on)", "betrayal_band None (attribution arm only)", "gathering_join 2.0"]
+    unblocks:  "whether the gathering's intended population is the commoners under a seat or also the officers of the holder's own faction (cardinals under a cardinal); until ruled B51.11's line is 0"
+    cite:      "MEASURED at four seasons, seeds 0/1/2: gathering stamps 0/0/0 with the gate, 95/0/99 with `betrayal_band` None (reaching 7/0/6 persons, seats at shares 0.4 to 0.7), riot.made 1/0/2 with it off; control (`gathering_band` None) hash equal to the shipped arm; best seat with 3 or more counted 0.273 (off_guild_comptroller), the king 0.087 (11 of 85); the Church seats at terr_T9 pass 0.5 in numbers but most of the persons past it are co-faction (off_cardinal_prudence 7 of 9 past 0.5, 5 co-faction, 2 counted)."
+    source:    "workplan v16 B51.11 (v14 B51.04, B51.11; R01.motion's H block)"
+
   - id:        H-1584
     tier:      1
     hole:      "SEEDED `held_by` CLAIMS BYPASS THE H-758 'WHO HAS HEARD' DRAW, AND THE HOOK-VERSUS-SECOND-SCORING CONTROL DISAGREES ON THE SEEDED TREE (v16 B38.04, measured). `boot/realm.py::seed_held_by` gates on `purview_reaches` or `is_sworn_to` only; `seed_seat_news` also gates on the `reach` channel or `seat_news: local` and on `Fixtures.holder_known_chance` (`elsewhere 0.5`). `person_q.ledger_names` takes the subject of every claim, so a person whose draw failed is now told of the seat or rung anyway (`test_larder_reach`'s control needed `seed_holders=False`). MEASURED: `test_choose_watch.py::test_decision_spread_counts_equal_through_hook_and_wrapper` passes at `seed_holders=False` and fails with the seeding on and `deposit_holder off`; its first differing deliberation names a different top referent (`oblige off_king` against `off_archbishops_rep`); the cause is not traced."
@@ -8630,6 +8828,45 @@ rows:
     unblocks:  "a reading of whether a person who has not heard of a seat is offered it (R-01.a's 'everyone under a held seat believes a holder' against H-758's draw)"
     cite:      "methodology-close, R01.era/1 Phase 2 (agonist A4-1, A1-1; antagonist: UPHOLD, plan-owner)"
     source:    "workplan v16 B38.04 (R01.era's H block, slot 4)"
+  - id:        H-1156
+    tier:      1
+    hole:      "TWO MECHANISMS SHIP INERT BY A RULING THAT CLAUDE.md SECTION 0.2 FORBIDS, AND JORDAN MUST CHOOSE (needs_jordan: yes; v16 R01.motion/1, coordinator 2026-12-16). (1) The gathering (B51.11): `gathering_band` ships None after its realm line read 0 on the merged tree (H-1155), so `aggrieved_share`, `_gathered_at`, the `gathering` term, the `occasion_answers.gathering` row, `gathering_join`, `gathering_floor` and holonic section 22.4 clause 4 exist and are inert in default play. (2) B51.02's `unlawful_verbs` ship [] on every constitution (H-1147: which verbs each forbids is Jordan's content), so `verbs_unlawful`, `Question.unlawful`, the loader-derived `<verb>.unlawful` kind and `_admits`' lawful clause run no path in shipped play. Section 0.2 (RULED, Jordan, 2026-12-14) says a setting or code path with a justification is on and one without is deleted; the coordinator ruled the first kept inert (it is Jordan's own ruling to revert, not to tune) and the second kept (his content)."
+    kind:      "RULING"
+    owner:     "Jordan. The gathering: `engine/season/queries/world_q.py::aggrieved_share`, `_gathered_at`, `questions_for`'s `gathering` term, `data/fixtures.py` `gathering_band` / `gathering_join` / `gathering_floor`, `rosters.yaml occasion_answers.gathering`, holonic section 22.4 clause 4. B51.02: `world_q.verbs_unlawful` / `lawful`, `arrangements.yaml context.constitutions.*.unlawful_verbs`"
+    grade:     "assumption"
+    default:   "both kept as built, inert in shipped play (`[ASSUMPTION; medium; Jordan to correct]`)"
+    site:      "Fixtures gathering_band (None); arrangements.yaml unlawful_verbs ([])"
+    sweep:     ["gathering_band None (SHIPPED, inert)", "gathering_band 1/3 (the drafted arm; reads 0 in the realm)", "delete the gathering mechanism"]
+    unblocks:  "a ruling: keep the gathering mechanism inert per the revert ruling, or delete it per section 0.2; author at least one `unlawful_verbs` member per constitution, or delete B51.02's path"
+    cite:      "MEASURED: gathering stamps 0 at seeds 0, 1, 2, four seasons, on the merged tree after #706 and #709 (H-1155); `unlawful_verbs: []` on crown, theocracy and commune (arrangements.yaml). The coordinator's ruling and the antagonist's and code-review's section 0.2 findings are in the R01.motion/1 close commits."
+    source:    "workplan v16 R01.motion/1 close (PR #716); B51.11, B51.02"
+
+  - id:        H-1157
+    tier:      1
+    hole:      "A RIOT IN THE BUILT REALM FORMS BUT HAS NOT BEEN SEEN TO SUCCEED (v16 B38.84, R01.motion/1 close; MEASURED, a finding for the closer and Jordan, no change). With the riot's place at where the short cohort stands (Phase 4's repair of the seat-rung place, whose `garrison` obstacle read 1.0 at 31 of 34 offices of build_realm(1)), seeds 0, 1 and 2 at four seasons on the merged tree form and resolve 1, 2 and 1 `riot` acts and every one fails: `riot.made` 0, `riot.put_down` 1, 2 and 1. Four riots is too few to read a rate, and why none succeeds is not measured (the hungry cohort's pool at `pool_add`, the walls of its own settlement through `garrison_step` 1.0, the `demanding` difficulty are all drafted values). The premise 'a riot can succeed and wear a Site' holds on a hand-built town (test_riot.py, all four bands) and is not yet seen to fire."
+    kind:      "MECHANISM"
+    owner:     "`engine/season/loop/effects_economy.py::_eff_riot`; the row `riot` in `verb_table.yaml` (difficulty, pool); `seam/wrappers/sigma.py::_garrison_term` (`Fixtures garrison_step`, H-1150); `queries/world_q.py::riot_place`"
+    grade:     "measured"
+    default:   "none"
+    site:      ""
+    sweep:     []
+    unblocks:  "a rate for a riot at a settlement (success against walls and a hungry cohort's pool), and with it the drafted `garrison_step` and difficulty; the realm line 'a gathering (riot) above 0' reads riot.made, which is 0 here"
+    cite:      "MEASURED at the R01.motion/1 close, PYTHONHASHSEED=0, build_realm seeds 0, 1, 2, four seasons, the shipped tree after riot_place named the cohort's own place: riot formed 1/2/1, riot.made 0/0/0, riot.put_down 1/2/1 (a scratch driver, not kept). Before that repair (the seat's rung as the place): formed 0/2/1, put_down 0/2/1."
+    source:    "workplan v16 R01.motion/1 close (PR #716); B38.84 Phase 4 T2"
+
+  - id:        H-1158
+    tier:      1
+    hole:      "A STRIFE OPENER TOLD IN THE SETTLEMENT NAMES ITS DOER, SO A COVERT DEED STOPS BEING COVERT (v16 B51.12, R01.motion/1 close; MEASURED, a finding for Jordan). With `Fixtures strife_reach` on, `site.damaged` is told to every resident of the settlement where it happened, and the claim it deposits is `(saboteur, site.damaged, True)`: after one `sabotage` at Success (a planted draw), the duke's ledger and two other persons' (`p_mid`, `p_other`) hold it, where before the claim reached the saboteur's ledger alone and `examine` was how another found the hand (`test_vm_mat_a_mending.py::test_an_examine_finds_the_hand`, which now reads its premise at `strife_reach` False). A settlement that learns THAT a wall was damaged is the row's intent; one that learns WHO did it is not stated by it."
+    kind:      "RULING"
+    owner:     "`epistemic.py::_reach_of` and `STRIFE_REACH`; `rosters.yaml: witness_channels.event_reach.from_strife`; the claim's subject (`epistemic.claim_subjects`)"
+    grade:     "measured"
+    default:   "none"
+    site:      ""
+    sweep:     []
+    unblocks:  "a ruling between the settlement being told the deed (subject the site, the doer withheld) and being told the doer, which decides whether `examine` and the covert `sabotage` still have a game"
+    cite:      "MEASURED at the R01.motion/1 close, PYTHONHASHSEED=0, on `test_vm_mat_a_mending.py::_resented_world`: with `strife_reach` True the ledgers holding a `site.damaged` claim after the sabotage are p_high, p_mid and p_other; with it False, p_high only. The claim's subject read from the failing assertion, not from `claim_subjects`' code (not opened for this row). Neighbour: H-1143."
+    source:    "workplan v16 R01.motion/1 close (PR #716); B51.12"
+
   - id:        H-1261
     tier:      1
     hole:      "HOW ILL A TENDERED DOCUMENT'S TERMS SIT WITH ITS RECEIVER. `Fixtures.unwelcome_step`, the obstacle one unit of the receiver's hostile valuation of a document's terms against his own pursuits is worth in the term `unwelcome` (OBS §2 member 19; S1-B §1, `give`'s draw). S1-B names the member and the fixture and no value, so it ships at its control 0."
