@@ -6258,6 +6258,26 @@
               "oblige"
             ],
             "narrows": true
+          },
+          "challenge": {
+            "answered_by": [
+              "accept"
+            ]
+          },
+          "works": {
+            "answered_by": [
+              "found",
+              "build",
+              "work"
+            ]
+          },
+          "larder": {
+            "answered_by": [
+              "requisition"
+            ],
+            "slot": "subject",
+            "needs": "none",
+            "steps": null
           }
         }
       },
@@ -7168,7 +7188,6 @@
             "covenant": "v9 IN-12 step 7: NOT CELLED BY THE PRODUCER -- authoring an alignment cell is a judgment the build position does not own (the plan's CLAUDE.md \u00a70 note on IN-08's cells), and #453 \u00a79.2 gives the row no lean on any axis. It scores 0.0 on every axis until a cell is authored, so `corpus_run`'s RANKING counts no covenant Candidate as a tie or a discrimination. Revert: the seven cells, IN-08's method.",
             "argue": "v9 IN-12 step 9: NOT CELLED BY THE PRODUCER -- authoring an alignment cell is a judgment the build position does not own (`covenant`'s reason, above), and #453 \u00a79.4 gives the row no lean on any axis. It scores 0.0 on every axis until a cell is authored. Its second emission, `pursuit.moved`, reads the authored `deed:pursuit.moved` cells (held at 0.0), not these. Revert: the seven cells, IN-08's method.",
             "sabotage": "v9 IN-12 step 9: NOT CELLED BY THE PRODUCER (`covenant`'s reason, above); #453 \u00a79.3 gives the row no lean on any axis. It scores 0.0 on every axis until a cell is authored, so no witness is scarred by a sabotage. Revert: the seven cells, IN-08's method.",
-            "tend": "v9 IN-12 step 9: NOT CELLED BY THE PRODUCER (`covenant`'s reason, above); #453 \u00a79.4 gives the row no lean on any axis. It scores 0.0 on every axis until a cell is authored. Revert: the seven cells, IN-08's method.",
             "train": "v9 IN-12 step 9: NOT CELLED BY THE PRODUCER (`covenant`'s reason, above); #453 \u00a79.4 gives the row no lean on any axis. It scores 0.0 on every axis until a cell is authored. Revert: the seven cells, IN-08's method.",
             "conceal": "v9 IN-12 step 10: NOT CELLED BY THE PRODUCER (`covenant`'s reason, above); #453 \u00a79.3 gives the row no lean on any axis. It scores 0.0 on every axis until a cell is authored, so no witness is scarred by a cover taken, and what a covered act's witnesses are scarred by is that act's own cell. Revert: the seven cells, IN-08's method.",
             "forgive": "v9 IN-12 step 13: NOT CELLED BY THE PRODUCER (`covenant`'s reason, above); #453 \u00a79.4 gives the row no lean on any axis (*\"the row takes the default alignment cell, 0.0\"*). It scores 0.0 on every axis until a cell is authored, so no witness is scarred by a forgiveness and its one emission, `stance.moved`, judges as no deed. Revert: the seven cells, IN-08's method.",
@@ -7232,6 +7251,7 @@
               "declare": -0.5,
               "conspire": 0.4,
               "retain": -0.6,
+              "tend": 0.3,
               "carry": null,
               "build": null,
               "give": null,
@@ -7288,6 +7308,7 @@
               "declare": null,
               "conspire": 0.3,
               "retain": null,
+              "tend": null,
               "carry": null,
               "commit": null,
               "comply": null,
@@ -7331,6 +7352,7 @@
               "declare": -0.5,
               "conspire": -0.5,
               "retain": -0.5,
+              "tend": null,
               "build": null,
               "found": null,
               "give": null,
@@ -7398,6 +7420,7 @@
               "declare": null,
               "conspire": null,
               "retain": null,
+              "tend": null,
               "migrate": null,
               "move": null,
               "oblige": null,
@@ -7444,6 +7467,7 @@
               "declare": null,
               "conspire": null,
               "retain": null,
+              "tend": null,
               "survey": null,
               "carry": null,
               "confer": null,
@@ -7496,6 +7520,7 @@
               "declare": -0.4,
               "conspire": null,
               "retain": null,
+              "tend": 0.3,
               "survey": 0.2,
               "give": null,
               "migrate": null,
@@ -7563,6 +7588,7 @@
               "declare": 0.3,
               "conspire": 0.5,
               "retain": 0.3,
+              "tend": null,
               "migrate": 0.4,
               "survey": 0.3,
               "surveil": null,
