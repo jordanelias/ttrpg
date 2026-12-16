@@ -9439,6 +9439,18 @@ rows:
     unblocks:  "a band-mapped `disposes` row and a dated multi-ballot docket item that nothing seeded authors yet; fix each at the batch that first authors one, reading its own line here"
     cite:      "RECORDED, not re-run for this row: the commit bodies of `f681ef56b` (Phase 2: A1, A2, A10, A12/B3/C4, B1, C5 and the two observations) and `667585495` (Phase 4: (a), (b), (c) = the A12/B3/C4 sites named). Each was read by the close's critic against the working tree; none was fixed because none changes a seeded run."
     source:    "workplan v12 B27-sc-proceedings partial close (open 6a0af8592; `git log 6a0af8592..HEAD`)"
+  - id:        H-1441
+    tier:      1
+    hole:      "B98.07 -- NO ACT AGAINST A STRONGLY REGARDED MAN IS TAKEN AT ANY `stance_scale` THE SWEEP NAMES, SO THE SCALE'S RESTRAINT CANNOT BE SEEN (R07.ch). On `build_realm(s)`, seeds 0 to 2, two seasons, at 25, 0.2, 0.4 and 0.8, the resolved acts whose subject the actor regards at 10 or more (n, read at the end of the run) number 3 to 11 per run and NONE is an act the verb row treats as against its subject, at every value, at every seed, 25 included. The rule's clause (a) (k at least 1 at one seed and different from k at 25) therefore fails at every value, and by B98.07's own rule it ships nothing: `stance_scale` stays at STANCE_MAX."
+    kind:      "MECHANISM"
+    owner:     "`engine/season/data/fixtures.py` (`stance_scale`); `engine/season/decision/choose.py::stance_term`"
+    grade:     "measured"
+    default:   "25 (= STANCE_MAX), the control, unchanged"
+    site:      "Fixtures stance_scale (H-464)"
+    sweep:     ["25 (control, shipped)", "0.2", "0.4", "0.8"]
+    unblocks:  "B98.07's flip, and a reading of how rare an act against a loved man is"
+    cite:      "READ by the orchestrator of R07.ch, PYTHONHASHSEED=0, in-process, `SeasonDriver` over `build_realm(s)`, two seasons. [ASSUMPTION: the instrument reads the actor's regard at the END of the run, not at the choice, and counts a resolved act (not a chosen candidate) through `decision/options.py::subject_is_opponent`; the chooser's `watch` hook was not used] n at 25: 4, 7, 10 (seeds 0, 1, 2); at 0.2: 3, 5, 6; at 0.4: 7, 5, 7; at 0.8: 7, 7, 11; k 0 in all twelve runs. `oblige`'s share of resolved acts at 25: 0.50, 0.63, 0.54; at 0.2: 0.57, 0.65, 0.67. Not read: the source's clause (b), `test_a_strong_loyalty_makes_acting_against_rare_not_impossible`, and WT-8 (they are conditional on (a))."
+    source:    "workplan v16 R07.ch, B98.07; `FORK:81e389745:workplans/valoria_master_workplan_v12_part44.md#B98.07`"
 
 discharges:
   D1:   "row:H-01"
