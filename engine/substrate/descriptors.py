@@ -99,11 +99,12 @@ class CapabilityRow:
     ceiling: int
     untrained: str
     grows_by: Tuple[str, ...]
+    trained_at: Tuple[str, ...] = ()      # B22.13: the site or venue kinds a lesson in this skill is taken at; empty where the row names none (the term reads an empty list)
 
 
 CAPABILITIES: Mapping[str, CapabilityRow] = MappingProxyType({
     name: CapabilityRow(r['kind'], r['gloss'], r['floor'], r['ceiling'],
-                        r['untrained'], tuple(r['grows_by']))
+                        r['untrained'], tuple(r['grows_by']), tuple(r.get('trained_at', ())))
     for name, r in _DATA['capabilities']['rows'].items()})
 
 

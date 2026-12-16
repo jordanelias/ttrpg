@@ -1669,7 +1669,6 @@ rosters:
       surveil:  {provider: "social_contest", module_entry: "social_contest.roll", form: inquiry}
       reconstruct: {provider: "social_contest", module_entry: "social_contest.roll", form: inquiry, armed_by: task_draw_arm}
       tend:        {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
-      train:       {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
       recruit:     {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
       work:        {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
       craft:       {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}

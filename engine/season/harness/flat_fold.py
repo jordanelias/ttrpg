@@ -27,14 +27,16 @@ def flat_fold(w):
 
 def journeys_arrive(monkeypatch) -> None:
     """B22.08: `move` and `migrate` contest the prize `a task`, so their band is DRAWN whatever `task_draw_arm` reads. A test whose question is the journey's FOLD (what it writes, what it
-    refuses, who witnesses it) and not the draw plants the band at `Success` for those two verbs alone -- every other act in the world keeps its own draw. `monkeypatch` undoes it."""
+    refuses, who witnesses it) and not the draw plants the band at `Success` for those two verbs alone (and, B22.13, for `train`, which contests `a task` too: the lesson takes) -- every other act in the world keeps its own draw. `monkeypatch` undoes it."""
     from ..data.rosters import JOURNEY_VERBS
+    from ..data.verbs import VOCATION_SOURCED
+    planted = frozenset(JOURNEY_VERBS) | frozenset(VOCATION_SOURCED)          # B22.13: and a lesson (`train`, a verb that carries a vocation) takes
     from ..loop import resolve as R
     real_contest, real_degree = R.contest, R.degree_of
 
     def contest(*args, **kw):
         r = real_contest(*args, **kw)
-        if kw.get("verb") in JOURNEY_VERBS and isinstance(r, dict):
+        if kw.get("verb") in planted and isinstance(r, dict):
             r = {**r, "_journey_arrives": True}
         return r
 

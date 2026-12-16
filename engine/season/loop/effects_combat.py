@@ -1153,12 +1153,13 @@ def _eff_train(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     who = _operand(a, "subject")
     key = _operand(a, VOCATION_SOURCED[a.verb])
     p = w.persons.get(who)
-    raised = raised_capability(p, key) if p is not None and key in VOCATIONS else None
-    # B07.02: the ONE whole point is `_scaled` by the band, so a band short of the full effect lands no point (floor of one half is
-    # nothing). [ASSUMPTION: 18-A's "a `practice` mark the practice addend already reads" is not written -- `train` names no skill
-    # (`capability: none`), so `world_q.practice` keys nothing on it; basis: `VERB_CAPABILITY['train']` is empty]
-    if raised is None or not _scaled(1, res):
+    if p is None or key not in VOCATIONS:
         return NO_CHANGE
+    raised = raised_capability(p, key)                  # mints per CORE Edit 9; None at the ceiling
+    if raised is None:
+        return NO_CHANGE
+    # B22.13 (14-VM-B Edit 3): `train` contests `a task` and writes only at Overwhelming and Success (`loop/resolve.py` calls an effect only for a band whose writes are non-empty), so the ONE whole
+    # point lands whole where the effect is reached: a Partial lesson emits `training.practised` and a Failure `training.fruitless`, and neither runs this body.
 
     def perform() -> None:
         p.capability = raised
