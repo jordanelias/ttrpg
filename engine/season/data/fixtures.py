@@ -427,6 +427,8 @@ DEFAULT_FIXTURES = Fixtures(
     # somebody made up and it will be cited later as though it were measured"* -- so `contest()`
     # takes it from the CALLER. This is the caller's number, injected and swept, and it lives here
     # rather than in a body so that it is one.
+    # A-4 / A-72: a provider's contest is depth 0, one duel round nested in a field or a squad field is depth 1, depth 2 is refused
+    # (`seam/contest.py`: `depth >= max_depth`), so 2 here is A-4's 'cap 1'. The one cap: `nested_entry` reads it, no second name exists.
     contest_max_depth=2,
     # S15.2: entrenchment(h,H) = min(1, seasons_held / 60). The 60 IS in-chain; it is a fixture
     # only so no literal sits in a body.

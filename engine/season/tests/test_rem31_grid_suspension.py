@@ -320,3 +320,47 @@ def test_a_fight_in_one_call_equals_the_same_fight_as_separate_round_calls_from_
             later += r > 1
     assert recomputed >= 12, f"only {recomputed} rounds were recomputed: the test is not observing a keyed round"
     assert later >= 8, f"only {later} recomputed rounds were a LATER round: a fight that always ends in its first never shows a round independent of the one before"
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# B30.02 -- `seam/contest.py::nested_entry`: one function hands a module a nested entry, under the one depth cap (A-4, A-72)
+# ---------------------------------------------------------------------------------------------------------------------
+
+class _NoDraw:
+    """An rng that fails on any use: a refused nested call must draw nothing."""
+    key = "no-draw"
+
+    def __getattr__(self, name):
+        raise AssertionError(f"the refused nested call touched the rng ({name})")
+
+
+def _round_input():
+    from engine.season.queries.inputs import DuelRoundInput, DuelState
+    from .test_combat_module import _round_inp
+    return DuelRoundInput(fighters=_round_inp(5, kits=(("longsword", "heavy"), ("arming", "light"))),
+                          states=(DuelState(), DuelState()), plans=({}, {}), round=1)
+
+
+def test_nested_entry_at_depth_one_returns_a_round_outcome():
+    """B30.02 (A-4): a duel round nested one deep in a field (depth 1, under `contest_max_depth` 2) runs `combat.round` and returns its typed outcome,
+    equal to calling the composition row directly on the same key. FALSIFIER: a refusal at depth 1, or an outcome that differs from the direct call."""
+    from engine.season.data.fixtures import DEFAULT_FIXTURES as fx
+    from engine.season.queries.inputs import DuelRoundOutcome
+    from engine.season.seam.contest import ContestError, nested_entry
+    from engine.substrate import composition
+    inp = _round_input()
+    out = nested_entry("combat.round", 1, fx)(inp, draw.seeded(draw.H2("b30_02", 1)))
+    assert not isinstance(out, ContestError) and isinstance(out, DuelRoundOutcome)
+    assert out == composition.require("combat.round")(inp, draw.seeded(draw.H2("b30_02", 1)))
+
+
+def test_nested_entry_at_the_cap_returns_the_typed_refusal_and_draws_nothing():
+    """B30.02 (A-4, S39.3): at `depth >= fx.get("contest_max_depth")` the callable returns `ContestError("max_depth reached", depth, cap)` -- returned, never raised --
+    and touches no rng. Depth 3 is refused as depth 2 is. FALSIFIER: an outcome, a raise, or a draw."""
+    from engine.season.data.fixtures import DEFAULT_FIXTURES as fx
+    from engine.season.seam.contest import ContestError, nested_entry
+    cap = fx.get("contest_max_depth")
+    for depth in (cap, cap + 1):
+        out = nested_entry("combat.round", depth, fx)(_round_input(), _NoDraw())
+        assert isinstance(out, ContestError)
+        assert (out.reason, out.depth, out.max_depth) == ("max_depth reached", depth, cap)
