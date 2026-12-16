@@ -37,7 +37,8 @@ if __name__ == '__main__':   # [B17.12] a run from the command line builds the e
 from systems.mass_battle.sim.engine import (  # noqa: E402
     Unit, Army, SIDE_A_START_ROW, SIDE_B_START_ROW,
     run_battle, run_multi_turn_battle, build_unit, build_army, build_envelopment, build_refused_flank,
-    resolve_battle, _centered_line_cols)
+    resolve_battle)
+from modules.mass_battle.armies import _centered_line_cols  # noqa: E402
 from modules.mass_battle.config import TROOPS_PER_TIER, MB_VOLLEYS_START  # noqa: E402
 from engine.dice_engine import draw  # noqa: E402
 from modules.mass_battle import rngsource  # noqa: E402
