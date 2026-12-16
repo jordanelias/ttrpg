@@ -116,8 +116,12 @@ def held_against(p: Person, referent: str) -> tuple:
                  if len(row) >= 3 and row[0] == referent and float(row[1]) < 0)
 
 
-def forgiveness_mark(referent: str, when: int, factor: float, lap: int) -> tuple:
-    """THE FORGIVENESS MARK ROW (`forgiven_since`'s layout, written once): `(referent, 0.0, 0.0, when, factor, lap)`."""
+def forgiveness_mark(p: Person, referent: str, factor: float, tick: int) -> tuple:
+    """THE FORGIVENESS MARK ROW (`forgiven_since`'s layout and its reach rule, both written here): `(referent, 0.0, 0.0, when, factor, lap)`, where `(when, lap)` is the landing
+    order of the newest deed of `referent` that `p` holds NOW (`tick` and lap -1 where he holds none), so a wrong that lands after it, in a later lap of the same season too, is no
+    wrong forgiven: WITNESS deposits after each lap's RESOLVE, so everything he holds when the effect runs landed before it. The effect cannot read the lap itself
+    (`SeasonDriver.lap` is a driver local)."""
+    when, lap = max(((c.when, c.lap) for c in attributed_deeds(p.ledger, referent)), default=(tick, -1))
     return (referent, 0.0, 0.0, when, float(factor), lap)
 
 
@@ -411,8 +415,8 @@ def attributed_deeds(ledger, referent: str, mark=_UNMARKED):
     B28.05 (S1-D §2): `mark`, where the caller passes it, is the holder's FORGIVENESS MARKS toward `referent` (`forgiven_since(p, referent)`), and each claim is yielded as `(claim, factor)`: the product of the factors of every mark whose `(when, lap)` is at or after the claim's
     (a deed HELD before he forgave it; a claim that lands later, in a later lap of the same season too, is 1.0). Its readers are the sums of a judge's own valuation
     of the deeds -- `deeds_judged` and `deeds_judged_steps` (regard's stance arm: both through `_split_deeds`), `holds_dispute` and `grievance_against` (the duty
-    decline) through `_deed_grievance`, `world_q.reception`'s own term and `explain` -- each multiplying a claim's term by its factor. `legitimacy` reads the bare claims
-    (a public standing over a window, not his own valuation). Every other reader passes nothing and gets bare claims. [ASSUMPTION; medium: a signature change to a shared
+    decline) through `_deed_grievance`, `world_q.reception`'s own term and `explain` -- each multiplying a claim's term by its factor. `legitimacy` (`regard`'s two halves over a window) and
+    `world_q.proofs` read the bare claims: forgiving a seat-holder moves `regard`, not his `legitimacy` [ASSUMPTION; plan step 4 names two summing readers; revert: pass the mark there too]. Every other reader passes nothing and gets bare claims. [ASSUMPTION; medium: a signature change to a shared
     owner, its summing callers edited in the same commit; revert: a `Person.forgiven` dict.]"""
     seen = functools.cache(lambda: _seen_index(ledger))
     for c in ledger:

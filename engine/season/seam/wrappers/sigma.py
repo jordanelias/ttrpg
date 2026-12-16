@@ -80,7 +80,7 @@ from ...data.fixtures import CASE_FILE_ARM
 from ...decision.decider import decides_for, make_decider
 from ...decision.options import containing_rung_of, treasury_of      # B12c.12: where the actor gives from, the two owners `_derive_operand` binds `from` by
 from ...data.arrangements import ARRANGEMENTS, CONTEXT, DISPOSAL, RITES, abridged, in_form
-from ...data.rosters import FAULT_LEVELS, deed_band_operands, GRADED_TASKS, STANCE_MAX
+from ...data.rosters import COVERT_KINDS, FAULT_LEVELS, deed_band_operands, GRADED_TASKS, STANCE_MAX
 from ...data.rosters import TRIGGER_BANDS, band_reached, church_faction    # B21d.06: the band `church_reach` reads, and the Church
 from ...queries.person_q import believed_clock, holders_named                              # B21d.06: the Church party's own believed CI
 from ...queries.person_q import telling_hearers                          # B25.06: the hearers a speaker's own ledger places with him (`dissent`)
@@ -1237,7 +1237,7 @@ def _establishment_term(fx: Any, facts: dict) -> dict:
 def _dissenters_of(w: Any, actor: str, subject: Optional[str], verb: str, said: Any = None) -> int:
     """HOW MANY HEARERS PRESENT THE SPEAKER'S OWN LEDGER HOLDS AS BELIEVING THE CONTRARY (B25.06, OBS §2 member 13, S2B §1; F8: his own ledger, nobody else's). For a row
     that mints what it says (`mints_what_it_says`) and a subject: each person `h` his ledger places with him (`person_q.telling_hearers`, the one reader of whom a speaker
-    speaks before; `known` at the shipped arm) who TOLD him a value of a cell about the subject (`Claim.teller`, the told copy's last hop) that another claim he holds on
+    speaks before; `seen_since_move` at the shipped arm) who TOLD him a value of a cell about the subject (`Claim.teller`, the told copy's last hop) that another claim he holds on
     the same cell contradicts (same subject and predicate, another value). His ledger alone says what `h` believes, and what he says is his own reading of that cell, so
     a hearer on record for another value is one who holds the contrary. WHERE THE ACT CARRIES WHAT IT SAYS (`said`, `Act.payload["said"]`, fixed at CHOOSE), the contrary is read
     against THAT: a hearer who told him a value of the said cell other than the one said (so a hearer who told him the very value he now says dissents from nobody). Without
@@ -1380,7 +1380,7 @@ def _unwelcome_of(w: Any, receiver: Optional[str], act: Any) -> float:
     payload = getattr(act, "payload", None)
     rid = payload.get("subject") if isinstance(payload, dict) else None
     made = w.first_event_naming(rid) if p is not None and isinstance(rid, str) and rid in w.records else None
-    if made is None:
+    if made is None or made.kind in COVERT_KINDS:         # a covert deed (`record.forged`) is one only an inquiry uncovers: the receiver must not price what he cannot know
         return 0.0
     return max(0.0, -_lean(projected_axes(p), made.kind))
 

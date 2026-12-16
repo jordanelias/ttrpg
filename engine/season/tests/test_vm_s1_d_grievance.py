@@ -39,11 +39,12 @@ def _deed(p, n: int, when: int) -> None:
 
 
 def _scene(seed: int = 1):
-    """The Duke, a man of doctrine, saw the King forge a record; the two stand together."""
+    """The Duke, a man of doctrine, who knows the King, saw him forge a record; the two stand together."""
     w, d = _world()
     w.world_seed = seed
     p = w.persons[DUKE]
     p.pursuits = {"doctrine": 5}
+    p.ledger.append(Claim("c_knows_b28", DUKE, OTHER, person_q.KNOWN_PERSON_CLAIM["predicate"], True, 0, "firsthand", 80, "own"))   # he knows the King (`known_persons`)
     _deed(p, 0, w.tick)
     return w, d
 

@@ -297,10 +297,12 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
         # (`person_q.held_against`, the reader the effect reads too), no World. It NARROWS the referents the
         # question carries and widens nothing (§F1 clause 3 stands).
         # B28.05 (S1-D §2): OR A WRONG HE HOLDS AGAINST IT (`person_q.holds_dispute`, the deed half of `grievance_against`, at his question's
-        # fixtures), so the grudge `challenge` reads is one he can let go. `held_against` first: it is the cheaper read. Never HIMSELF: `opening_set` offers every person as a
-        # referent, and his own deed of his own is a wrong he holds against himself (a probe formed `forgive` on the Duke by the Duke); a stance row against himself never was.
+        # fixtures), so the grudge `challenge` reads is one he can let go. `held_against` first: it is the cheaper read. Only a PERSON HE KNOWS
+        # (`known_persons`, never himself): `opening_set` offers every referent a question carries, and a deed's doer is read off its claim's subject (H-192), so his own deed of his own
+        # was a wrong he held against himself (a probe formed `forgive` on the Duke by the Duke) and a deed whose subject is a Record id formed one on the Record; a stance row never did.
         if verb in OWN_STANCE_DECLINES:
-            refs = tuple(r for r in refs if r != p.id and (held_against(p, r) or holds_dispute(
+            known = frozenset(known_persons(p.ledger, p.id))
+            refs = tuple(r for r in refs if held_against(p, r) or (r in known and holds_dispute(
                 p, r, fx.get("scar_weight_shift"), fx.get("sworn_bond"), fx.get("deed_counterparty"), fx.get("scar_hold"),
                 fx.get("scar_primary_mass"), fx.get("kin_bond"))))
         # v12 B21d.05 (CR-88 (1)): THE DUTY DECLINE is of this decline's shape and is read in the subject loop below, per referent and per seat, after

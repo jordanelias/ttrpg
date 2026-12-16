@@ -27,7 +27,7 @@ from ..data.matrix import matrix_row
 from ..data.requires import Observation
 from ..data.verbs import VERB_CAPABILITY, VERB_TABLE, VOCATION_SOURCED, VOCATIONS
 from ..gaps import Unspecified
-from ..queries.person_q import HAND_PREDICATE, attributed_deeds, forgiveness_mark, held_against, holds_dispute
+from ..queries.person_q import HAND_PREDICATE, forgiveness_mark, held_against, holds_dispute
 from ..queries import faction_q
 from ..queries.world_q import BODY_STEM, DETAIN_KIND, ancestry, faction_holding, garrison_sites, governing_hold, holder_faction_of, home_of, restrained
 from ..seam.ladder import party_degree
@@ -1188,7 +1188,7 @@ def _eff_forgive(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
     `queries/person_q.py::forgiven_since` reads so the deeds of `subject` he held before it count at the factor (`deeds_judged`, `holds_dispute`,
     `world_q.reception`). Something to forgive is now a row against him OR a wrong (`holds_dispute`, at the World's fixtures, as
     `rosters.yaml: own_stance_declines` reads it), and a band the table names no factor for declines. An act with no band (the arm `off`, a fold
-    by hand) forgives whole, at 0 [ASSUMPTION: the effect before B28.05, the control; revert: decline it]. Every write is his own field."""
+    by hand) forgives whole, at 0 and leaves the mark all the same [ASSUMPTION: whole is the effect before B28.05; revert: decline it]. Every write is his own field."""
     p = w.persons.get(a.actor)
     who = _operand(a, "subject")
     if p is None or who is None:
@@ -1203,10 +1203,7 @@ def _eff_forgive(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
         return NO_CHANGE
     kept = [row if row not in against else (row[0], row[1], float(row[2]) * factor, *row[3:])
             for row in p.stance if factor or row not in against]       # in place, so the rows keep their order
-    # THE MARK'S REACH is the newest deed of his he holds now, in the order claims land (`(when, lap)`): WITNESS deposits after each lap's RESOLVE, so a wrong done
-    # in a later lap of THIS season lands above it and is no wrong forgiven. The effect cannot read the lap (`SeasonDriver.lap` is a driver local), and need not.
-    reach = max(((c.when, c.lap) for c in attributed_deeds(p.ledger, who)), default=(w.tick, -1))
-    kept.append(forgiveness_mark(who, reach[0], factor, reach[1]))
+    kept.append(forgiveness_mark(p, who, factor, w.tick))      # its reach is the landing order of what he holds now (`person_q.forgiveness_mark`)
 
     def perform() -> None:
         p.stance = kept

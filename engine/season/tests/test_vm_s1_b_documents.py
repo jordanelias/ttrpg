@@ -126,8 +126,9 @@ def test_the_holder_forms_a_give_of_the_writ_to_its_addressee_alone():
 
 
 def test_a_paper_whose_making_the_receiver_condemns_is_harder_to_hand_him_while_the_step_is_on():
-    """S1-B's falsifier on the SHIPPED step: the Failure count over 60 seeds of a tender of a paper the King's own pursuits condemn rises with `unwelcome_step`,
-    and does not move with it for a paper he does not (the dealt roll must be handed the act, or the term reads 0 whatever the step)."""
+    """S1-B's falsifier on the SHIPPED step: the Failure count over 60 seeds of a tender of a paper the King's own pursuits condemn rises with `unwelcome_step`, and does not
+    move with it for a paper he does not condemn, nor for one whose making is COVERT (a forgery only an inquiry uncovers: the receiver cannot price what he cannot know).
+    The dealt roll must be handed the act, or the term reads 0 whatever the step."""
     from ..harness import probes as P
     from ..state.carriers import Event
     from ..state.ids import ROOT
@@ -141,5 +142,6 @@ def test_a_paper_whose_making_the_receiver_condemns_is_harder_to_hand_him_while_
             w.log.append(Event(f"ev_made_{seed}", kind, [P.apparatus_receipt(w, RID, "set", "Record")], [ROOT], w.tick))
             n += _tender(w, d)[0].degree == BANDS[Degree.FAILURE]
         return n
-    assert failures("record.forged", 1.0) > failures("record.forged", 0.0), "a condemned paper was no harder to hand him"
+    assert failures("terms.distorted", 1.0) > failures("terms.distorted", 0.0), "a condemned paper was no harder to hand him"
     assert failures("dispensation.issued", 1.0) == failures("dispensation.issued", 0.0), "a paper he does not condemn moved with the step"
+    assert failures("record.forged", 1.0) == failures("record.forged", 0.0), "a covert making was priced by the man it was covert from"
