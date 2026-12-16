@@ -243,6 +243,9 @@ lanes:
       - batch: B36-wr-arc-readers
         added: 1
         behaviour: "test_cl_thrust_b01_arc_reader.py: one argue that moves one hearer's pursuit names that person, the field, the Event kinds and the verb behind it; no act names nobody and zero seasons reads zero changed"
+      - batch: v16-T0.obs
+        added: 1
+        behaviour: 'test_strife_credit.py::test_commensurate_takes_three_values_only_at_stands (B38.01): over every pair of convinced persons of build_realm(0), commensurate takes {-1, 1} at held_reading any and {-1, 0, 1} at stands; B38.03 flips the shipped value and reads it'
   engine:
     base: 1043
     warrants:

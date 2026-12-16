@@ -70,6 +70,7 @@ from ..data.verbs import (
     NEW_ITEMS_KEY, ACCUSABLE_CLASS,
     DOCKET_KIND, DOCKET_PETITION, DOCKETING_KINDS, FIRED_KIND,       # B27.31: moved to `data/verbs.py`, re-bound by name
 )
+from ..data.verbs import DELIVERY_SOURCED          # B28.02: the rows a document is tendered by (`served`'s kinds)
 from ..data.verbs import ASKED_KIND, ASKED_SOURCE, ASKER_CLASS, TOPIC_OPERAND   # v12 B25.14: the asked question (`asked_questions`)
 from ..gaps import Forbidden, InstrumentDefect, Unspecified
 # Telling `T7` (v9 IN-16): the declared-intent claim's stem and its value's reader, owned once in
@@ -83,6 +84,7 @@ from .person_q import (
 # v9 SC-02 `22a`: `reception` and `proofs` read which claims record a person's deeds, what each is worth
 # to its holder, and which deeds were done TO him, off the same person-side owners `regard` reads.
 from .person_q import attributed_deeds, deed_term, holds_dispute, known_persons, suffered_deeds   # `holds_dispute`: v11 CR-87, the `dispute` stem's one owner
+from .person_q import forgiven_since                                                             # B28.05: the forgiveness mark `reception`'s own term reads
 # v12 B11.08: who holds a seat, and whether it is empty, as the ASKER's own claims say (`08_FI_01`); and the existence reading `questions_for` asks of a person subject.
 from .person_q import stands_for, held_against, holders_named, vacant_named, addressees_of, content_kind, petition_addressee, recent_claims
 # v12 B25.05: the petition's matter and delivery (`complaints_held`, `petitions_held`, `petition_ignored_by`) read the asker's own claims through the person-side owners.
@@ -1449,7 +1451,8 @@ def reception(w: World, target: str, audience: tuple, actor: str) -> float:
                     total += v
             continue
         called = _UNREAD                       # THE OWN TERM: the actor's own ledger. The latest bluff called, read on the first dominance-route deed
-        for c in attributed_deeds(h.ledger, target):
+        # B28.05 (S1-D §2): a deed of the target's the actor has forgiven counts at its mark's factor (`person_q.attributed_deeds`' `mark`, his own marks).
+        for c, factor in attributed_deeds(h.ledger, target, forgiven_since(h, target, every=True)):
             if c.predicate in DOMINANCE_KINDS:
                 if called is _UNREAD:
                     called = max(((s.when, s.lap) for s in suffered_deeds(h.ledger, target)
@@ -1458,7 +1461,7 @@ def reception(w: World, target: str, audience: tuple, actor: str) -> float:
                     continue
             if axis_w is None:
                 axis_w = projected_axes(h, shift, hold=hold, mass=mass)
-            total += remove_weight(c.source) * (present_confidence(c.confidence, c.when, w.tick, decay) / full) * deed_term(h, axis_w, c)
+            total += remove_weight(c.source) * (present_confidence(c.confidence, c.when, w.tick, decay) / full) * deed_term(h, axis_w, c) * factor
     return total
 
 
@@ -5206,6 +5209,24 @@ def writs_addressed(w: World, p: Person, held: bool = False) -> tuple:
             out.add(rec.id)
     answered = {c.subject for c in p.ledger if c.predicate in WRIT_ANSWERED_KINDS and c.doer == p.id}
     return tuple(sorted(out - answered))
+
+
+#: B28.02 (S1-B §1): THE KINDS A TENDER OF A DOCUMENT IS WITNESSED AS -- every kind the `rosters.yaml: delivery_sourced` rows emit at any band (`give`: the hold taken,
+#: the protest, the tender declined at Failure), derived off the rows and never spelt here. A ceded rung's kind is among them and names a rung, never a Record, so `served` never reads it.
+TENDER_KINDS = frozenset(k for v in DELIVERY_SOURCED for k in VERB_TABLE[v].emits)
+
+
+def served(w: World, rid, pid) -> bool:
+    """IS THE DOCUMENT `rid` SERVED ON `pid` (B28.02, S1-B §1; the glossary's *service*) -- `pid` is among its addressees (`person_q.addressees_of`, the one owner of the
+    addressee key, read off the Record's own `subject_matter`) and his own ledger holds a FIRSTHAND claim of a tender of it: a claim on `rid` of a `TENDER_KINDS` kind, which
+    WITNESS deposits to whoever stood by the hand-over as for any Event naming the Record. Whether he took it does not matter: at Failure the hold does not move and the claim of the
+    declined tender is service all the same. The answer windows (a challenge's, a writ's evasion) start from it. A told copy is not service (the paper was not put before him), nor is
+    a claim held by a man the paper does not name. `False` for a Record the store lacks."""
+    rec = w.records.get(rid) if isinstance(rid, str) else None
+    p = w.persons.get(pid) if isinstance(pid, str) else None
+    if rec is None or p is None or pid not in addressees_of(rec.subject_matter):
+        return False
+    return any(c.subject == rid and c.predicate in TENDER_KINDS and c.firsthand for c in p.ledger)
 
 
 def writs_inherited(w: World, p: Person) -> tuple:
