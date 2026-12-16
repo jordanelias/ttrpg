@@ -23,24 +23,13 @@ from ..queries import world_q
 STRIFE_MOVES_YAML = HARNESS_DIR / "strife_moves.yaml"
 
 
-def declared_kinds() -> frozenset:
-    """Every Event kind the loop declares: `data/verbs.py::EVENT_KINDS`, the one owner (loader invariant 7).
-
-    A STRICT SUPERSET OF THE ROSTER THIS FUNCTION USED TO BUILD. That one (`EMITTED_KINDS` and the write matrix's
-    `emits:`) already held the per-degree and per-clause emission columns, since `VerbRow.emits` and
-    `emits_on_refusal` are flat unions over them. What `EVENT_KINDS` adds is `fold_kinds` and `logged_kinds`
-    (`act.ineligible`, `act.refused`, `standing.band_crossed`; `attempt.refused` was a fourth until B03.55), so the
-    loader now accepts those; no kind it accepted is refused, and none of them is named in the registry."""
-    return EVENT_KINDS
-
-
 def load_moves(path=STRIFE_MOVES_YAML) -> tuple:
     """`(rows, signatures)` of `strife_moves.yaml`, validated, in file order. The foreign nations are not here:
     CR-75 moved them to `rosters.yaml: foreign_factions` (`data/rosters.py::FOREIGN_FACTION_IDS`), so
     `queries/world_q.py`, which may not import the harness, reads them."""
     doc = load_yaml(path.read_text(encoding="utf-8"))
     rows, row_keys, needs_vocabulary = doc["moves"], set(doc["row_keys"]), set(doc["needs_vocabulary"])
-    kinds, seen = declared_kinds(), set()
+    kinds, seen = EVENT_KINDS, set()   # every Event kind the loop declares: `data/verbs.py::EVENT_KINDS`, the one owner
     for r in rows:
         code = r.get("code")
         unknown = set(r) - row_keys

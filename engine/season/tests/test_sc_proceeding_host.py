@@ -16,7 +16,7 @@ from engine.substrate import composition
 
 from ..data import arrangements as A
 from ..data.fixtures import DEFAULT_FIXTURES
-from ..data.rosters import GROUNDS, PROCEEDING_MOVES, RUNG_KINDS
+from ..data.rosters import ENDING_VERDICT, GROUNDS, PROCEEDING_MOVES, RUNG_KINDS
 from ..harness import probes as PR
 from ..gaps import Unspecified
 from ..queries import person_q
@@ -848,7 +848,7 @@ def test_a_proceedings_event_carries_its_beats_sitting_and_verdicts():
     state = world_q.ending_sitting(e)
     assert (state.n, state.issue, state.ended) == (out.state.n, out.state.issue, out.state.ended)
     assert len(state.tracks) == len(out.state.tracks) and all(abs(a - b) <= 0.001 for (_, a), (_, b) in zip(state.tracks, out.state.tracks))
-    assert world_q.ending_verdicts(e) == tuple((who, degree_of(dict(net=m.net, ob=m.ob, settled_margin=m.net - m.ob))) for who, m in out.verdicts)
+    assert tuple((x[1], x[2]) for x in e.ending if x[0] == ENDING_VERDICT) == tuple((who, degree_of(dict(net=m.net, ob=m.ob, settled_margin=m.net - m.ob))) for who, m in out.verdicts)
     # the control: the one-speech form
     w = _world()
     abridged_inp, _ = _build(w, row=A.abridged(ROWS["conversation"]), effort=0)
@@ -1030,7 +1030,7 @@ def test_a_bystander_holds_heard_and_no_ruling():
     events = _folded(w, _planted([_beat(1, "p_low", "for", 0.0), _beat(2, "p_mid", "against", 0.0)], **_room()), witness=True)
     assert _held(w, "p_other") == [("heard", "p_low", "m1", 100)]
     assert [_held(w, who, "heard") for who in ("p_low", "p_mid")] == [[], []]
-    assert [who for who, _ in world_q.ending_verdicts(events[0])] == ["p_mid"]
+    assert [x[1] for x in events[0].ending if x[0] == ENDING_VERDICT] == ["p_mid"]
 
 
 def test_a_silent_accused_leaves_contumacy_claims():

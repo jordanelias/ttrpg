@@ -996,44 +996,8 @@ def regard(p: Person, referent: str, fx=None) -> float:
 
 
 # B10.55: THE CLAIMS A PERSON HOLDS OF A PERSON'S BOND TO HIM, `Claim(subject=<that person>, predicate=BOND_STEM + <ground>, value=True)`: his own
-# knowledge of what the other is to him. B10.62's `boot/realm.py::seed_relations` deposits one for each authored relation (the rows `cast.relations_of` reads author one, so `room_as_held`'s `bond` reads nonzero on those holders).
+# knowledge of what the other is to him. B10.62's `boot/realm.py::seed_relations` deposits one for each authored relation (the rows `cast.relations_of` reads author one).
 BOND_STEM = "bond:"
-
-
-def room_as_held(p: PersonInterior, event_id: str, fx, deposited=()) -> tuple:
-    """THE ROOM `p` BELIEVES HE STOOD IN WHEN HE ACTED (B10.55): for each person `p`'s OWN ledger names as present at the Event `event_id`, `(id,
-    {"told", "seen", "bond"})`, sorted by id -- counts of what `p` holds of him, never what he holds of `p` (that is `chronicle.witness_regard`, the
-    chronicle's, which no decision or surface reads). Person-side, asker first, no World (AX-2): nothing about anyone else's ledger.
-
-    `deposited` is the ids of the claims deposited from `event_id`, the host's `queries/cache.py::deposit_index` answer (ids only, holder-blind):
-    the person-side reader holds no log, and a `Claim` carries no Event, so `p` is asked which of those he holds, as `epistemic._antecedent_claim` asks
-    it. The ones he holds are his anchors (his own `when` and `lap`), and he names no one while he holds none. A person is NAMED by:
-
-      * `seen`: his own untold `seen` claims, in an anchor's `when` and `lap`, whose `who` is that person (whom he saw acting there);
-      * `told`: his claims of the SAME subject and predicate as an anchor, deposited from then on, whose teller (`Claim.teller`) is that person.
-
-    `bond` is the count of `bond:<ground>` claims `p` holds of a person so named (`BOND_STEM`); it names no one by itself, since a bond is not a
-    presence. `fx` is the entry's signature and is read by nothing here (`CLAUDE.md` §8: no second copy of any gain)."""
-    ids = frozenset(deposited)
-    anchors = [c for c in p.ledger if c.id in ids]
-    if not anchors:
-        return ()
-    spots = {(c.when, c.lap) for c in anchors}
-    since: dict = {}
-    for a in anchors:
-        key = (a.subject, a.predicate)
-        since[key] = min(a.when, since.get(key, a.when))
-    seen: dict = {}
-    told: dict = {}
-    for c in p.ledger:
-        who = getattr(c.value, "who", None)
-        if c.predicate == SEEN_PREDICATE and not c.chain and who is not None and who != p.id and (c.when, c.lap) in spots:
-            seen[who] = seen.get(who, 0) + 1
-        elif c.chain and c.teller != p.id and (c.subject, c.predicate) in since and c.when >= since[(c.subject, c.predicate)]:
-            told[c.teller] = told.get(c.teller, 0) + 1
-    return tuple((x, {"told": told.get(x, 0), "seen": seen.get(x, 0),
-                      "bond": sum(1 for c in p.ledger if c.subject == x and c.predicate.startswith(BOND_STEM) and c.value is True)})
-                 for x in sorted(seen.keys() | told.keys()))
 
 
 # The claim a person holds about another's skill: `Claim(subject=<that person>, predicate=CAPABILITY_CLAIM + <the skill>,

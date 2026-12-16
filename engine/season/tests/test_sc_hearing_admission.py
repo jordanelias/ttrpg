@@ -262,7 +262,7 @@ def test_first_heard_adds_the_term_to_the_answer_only():
 
 def test_an_answering_speak_meets_answer_ob():
     """B24.43 step 2, on the real fold, 8 seeds x 3 acts, at `answer_step` 0.25. The accuser's `speak` that ANSWERS a filed stage of the accused's (weight 3.0, answered by his held claim of the same cell) is handed
-    the weight the stage holds over the answer (`world_q.answered_over`: 3.0 less the answer's own derived weight) and its roll's obstacle names `difficulty` at `answer_ob` (not the row's) and `answer` at
+    the weight the stage holds over the answer (`world_q.hearing_terms`: 3.0 less the answer's own derived weight) and its roll's obstacle names `difficulty` at `answer_ob` (not the row's) and `answer` at
     `answer_step` x that weight; one that answers a stage the answer outweighs (0.5) is at `answer_ob` and names no `answer` term (nothing is owed over it); a plain citing speak of his own is handed `None`,
     keeps the row's difficulty and names no `answer`. FALSIFIER: an answering speak priced at the row's difficulty, or one that names no `answer` term over a heavier answered item, or a plain speak that names it."""
     seen, checked = [], 0

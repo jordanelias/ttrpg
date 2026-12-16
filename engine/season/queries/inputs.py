@@ -206,27 +206,6 @@ class Item:
     first: bool = False
 
 
-@dataclass(frozen=True)
-class Offer:
-    """B24.30 (NEG "Exact edits" 2, as V2 corrects it): the terms a party puts at a negotiation, a typed record and never text.
-
-      * `id`     -- the offer's own id;  `by` -- the party who makes it (his own standing, conditional `oblige`);
-      * `terms`  -- `((term kind, what), ...)`: an `oblige` term (the one kind an offer carries today);
-      * `stores` -- `None`: the DORMANT form of `exchange`'s stores (IS-B2-SC-06, blocked: SE names the act and its operands); an offer carries an obligation term only.
-
-    NO MOVE, NO CLOSING FIELD, NO ACCEPTED FIELD: an offer is a raised point under the `negotiation` rite, whose live thing is an offer, and `item()` is what that point
-    shows (an `oath`, the `matters` kind whose carrier is `Tenure:oblige`; `cell` is the term as filed); an accept is the other side's `concede` (`rites: negotiation`'s
-    `concede: accepts`, effect `yield`), which ends the sitting `yielded` with `Outcome.ended_by` naming the accepter. Under `close: consent` nothing is drawn to close it.
-    [ASSUMPTION; Jordan to correct; revert: `debt`, the other `Tenure:oblige` kind -- basis: an offer is the offerer's own obligation, as an oath is.]"""
-    id: str
-    by: str
-    terms: tuple
-    stores: Optional[tuple] = None
-
-    def item(self) -> Item:
-        return Item(self.id, "oath", 1.0, source=self.by, cell=(self.by, "oblige", self.terms))
-
-
 @dataclass(frozen=True, kw_only=True)
 class Present:
     """Everyone in the room: participant, adjudicator, audience (V2 p2 §A.1). Built by the host from `World`; read-only.
@@ -609,8 +588,8 @@ class Input:
       * `state` -- a whole `Sitting` to resume, or `None` (a resume needs no replay);
       * `frames` -- `((channel, tag), ...)`: the wants and convictions a speech here can be framed on;
       * `first_heard` -- B24.26: the act this input is built for answers an item the room heard first (the host's read of the stages its `answers` name,
-        `world_q.answers_first`), so its speech faces the `first_heard` term; `False` for every other act. Inside a sitting the term is the answered `Item.first`'s, never this.
-      * `answered_over` -- B24.43: the weight the item the act answers holds over its answer (`world_q.answered_over`), or `None` for an act that answers nothing. The abridged speech
+        `world_q.hearing_terms`), so its speech faces the `first_heard` term; `False` for every other act. Inside a sitting the term is the answered `Item.first`'s, never this.
+      * `answered_over` -- B24.43: the weight the item the act answers holds over its answer (`world_q.hearing_terms`), or `None` for an act that answers nothing. The abridged speech
         is then the sitting's `answer`: its difficulty is `answer_ob` and it meets the `answer` term on this weight. Inside a sitting the weight is the board's own, never this.
       * `exhibits` -- B24's close (R1; B24.20): the `Item`s filed on the matter's case file (`sigma._exhibits_of`, at `evidence_from: case_file`), each `side` on THIS sitting's axis
         (`for` the bearer's), with their `pairs` to one another and to every item in a hand; `()` where nothing is filed. NEVER ON THE BOARD (nothing enters, answers or strikes

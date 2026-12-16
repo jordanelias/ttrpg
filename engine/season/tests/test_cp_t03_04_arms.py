@@ -65,7 +65,7 @@ def revert_cp_t03_04(monkeypatch):
 @pytest.fixture
 def _engine():
     if C.engine() is None:
-        pytest.fail(f"personal_combat engine unavailable: {C.load_error()}")
+        pytest.fail("personal_combat engine unavailable")
 
 
 # ---- (i) the roster ---------------------------------------------------------------------------------------------

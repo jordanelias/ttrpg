@@ -41,7 +41,7 @@ from ._fresh_process import entry_target
 @pytest.fixture(autouse=True)
 def _engine_available():
     if C.engine() is None:
-        pytest.fail(f"personal_combat engine unavailable: {C.load_error()}")
+        pytest.fail("personal_combat engine unavailable")
 
 @pytest.fixture(autouse=True)
 def _no_season_stock_report(monkeypatch):

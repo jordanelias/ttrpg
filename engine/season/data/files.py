@@ -90,7 +90,6 @@ ROSTERS_YAML = PACKAGE_DIR / "rosters.yaml"
 VERB_TABLE_YAML = PACKAGE_DIR / "verb_table.yaml"
 HOLE_REGISTER_YAML = PACKAGE_DIR / "hole_register.yaml"
 REQUIREMENTS_YAML = PACKAGE_DIR / "requirements.yaml"
-ENDINGS_CLASSIFIED_YAML = PACKAGE_DIR / "ENDINGS_CLASSIFIED.yaml"
 # ⚠ A FIXTURE'S REGISTRY, AND IT IS ANCHORED HERE FOR THE SAME REASON THE OTHERS ABOVE ARE.
 # `governance_spine.yaml` declares the 13-seat generic ladder, read by `harness/governance_spine.py`.
 # A local `Path(__file__).resolve().parents[1]` there would be a SECOND anchor in the package
@@ -124,12 +123,6 @@ GOALS_YAML = PACKAGE_DIR / "goals.yaml"
 # by `tools/export_season_registries.py` (GO-09). Anchored here for the same reason every sibling is.
 TENSIONS_YAML = PACKAGE_DIR / "tensions.yaml"
 
-# The degree sweep's two arm modules (plus their shared `sweep_core`), once imported by source in two
-# tests, both retired (nothing reads this path now). Moved out of `proposals/2026-09-04-degree-sweep` to `engine/reference/degree-sweep/` so
-# the blocking test suite depends on no unratified tree (ED-IN-0231 precedent); the measurement
-# record (runs/, README.md, EXECUTION_PLAN.md, the other arms) stays in the proposal.
-DEGREE_SWEEP_DIR = ENGINE_DIR / "reference" / "degree-sweep"
-
 # ---------------------------------------------------------------------------
 # THE REPOSITORY. The personal-combat module is NOT anchored here: it is the package `modules.combat`,
 # reached by the composition rows `combat.fight` and `combat.duel_terms` (seam/wrappers/combat.py).
@@ -162,7 +155,6 @@ def subsystem_sim_dir(name: str) -> Path:
 # -- an AST walk over the write call sites, the roster scan, the margin-producer scan.
 # ---------------------------------------------------------------------------
 LOOP_DIR = PACKAGE_DIR / "loop"
-DRIVER_PY = LOOP_DIR / "driver.py"
 
 
 def loop_modules() -> tuple:
@@ -222,16 +214,12 @@ def decision_modules() -> tuple:
     §0.1 pt 2)."""
     return tuple(sorted(DECISION_DIR.rglob("*.py"),
                         key=lambda p: p.relative_to(DECISION_DIR).as_posix()))
-TEST_PY = TESTS_DIR / "test_season_shape.py"
-
 PROBES_PY = HARNESS_DIR / "probes.py"
-HEADLESS_PY = HARNESS_DIR / "headless.py"
 
 # THE REALM BUILDER'S HOME (A-102): `boot/` builds the World and imports no instrument. It is not a
 # step of the season, so `loop_modules()` does not list it; `package_modules()` finds it by `rglob`.
 BOOT_DIR = PACKAGE_DIR / "boot"
 REALM_PY = BOOT_DIR / "realm.py"
-BOOT_CHOOSER_PY = BOOT_DIR / "chooser.py"
 
 
 def package_modules() -> tuple:

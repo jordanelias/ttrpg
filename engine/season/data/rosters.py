@@ -81,7 +81,6 @@ ROSTERS_YAML = files.ROSTERS_YAML
 
 
 def _load_rosters() -> tuple:
-    import yaml as _y
     if not ROSTERS_YAML.exists():
         raise SystemExit(f"rosters.yaml not found at {ROSTERS_YAML}")
     doc = load_yaml(ROSTERS_YAML.read_text()) or {}
@@ -2823,7 +2822,6 @@ def _load_capability_uses(rows, fixtures) -> tuple:
 #: `{field a role requires: the roles that require it}` -- the one field each of these roles exists to carry.
 _CAPABILITY_REQUIRED = {"gain": ("judgement", "gate"), "level": ("edge",)}
 
-CAPABILITY_ROLES = roster("capability_roles", ordered=True)
 CAPABILITY_USE_SITES = _capability_use_sites()
 _CAPABILITY_USES: Optional[tuple] = None
 

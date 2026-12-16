@@ -1770,7 +1770,7 @@ def _eff_commit(w: "World", a: "Act", res: "Resolution | None" = None) -> Change
     """§E3 `:426`: commits the actor to a Proposition -- a new `commit` Tenure opens, subject the
     actor, object the Proposition the act names (`Act.subject`, the row's typed precondition:
     *the Proposition exists, immutable, §14*). Plan position `7a`. `commit` is a `tenure_kinds`
-    member (`rosters.yaml`) and this effect is its opener (`tenure_kinds_without_an_opener()`,
+    member (`rosters.yaml`) and this effect is its opener (`_OPENERS_FROM_EFFECTS`,
     `resolvable_verbs()` in `loop/driver.py`), per §E3's `writes: ["Tenure.since"]`.
 
     ⚠ THE BAREST OPENER IN THIS FILE: no seat, no closure, no per-kind branch. `commit` is

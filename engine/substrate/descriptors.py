@@ -33,11 +33,6 @@ def _load():
 
 _DATA = _load()
 
-#: Registry version/date the loaded artifact was cooked from — carried so a caller can report
-#: provenance without re-reading the YAML.
-REGISTRY_VERSION = _DATA.get('registry_version', '')
-REGISTRY_RATIFIED = _DATA.get('registry_ratified', '')
-
 #: Character attribute roster, in registry order. Jordan ruled 2026-08-14 that this is ten and named
 #: them in ED-IN-0328 (CR-84). `ATTRIBUTES_PENDING_TENTH` is None at ten; it is non-None whenever the
 #: registry ships fewer, so a reader cannot mistake a short roster for a closed one.
@@ -162,8 +157,6 @@ SETTLEMENT_STATS = _DATA['settlement_stats']
 PRACTITIONER_STATS = _DATA['practitioner_stats']
 TERRITORY_STATS = _DATA['territory_stats']
 
-#: Ratified decisions the executable model has not implemented. Each names what it needs.
-UNIMPLEMENTED = _DATA['unimplemented']
 
 
 def block(name: str) -> dict:
@@ -198,10 +191,8 @@ PURSUITS = tuple(_DATA['pursuit_roster']['names'])
 # ---------------------------------------------------------------------------
 # Two literals of the axis roster with nothing comparing them could disagree in either direction
 # with no refusal on either side; this is the PURSUITS shape one level up. Seven bipolar names
-# (IN-08, ED-IN-0261); `AXIS_SCALE` carries the sign convention as data (negative = the
-# first-named pole).
+# (IN-08, ED-IN-0261).
 AXES = tuple(_DATA['axis_roster']['names'])
-AXIS_SCALE = _DATA['axis_roster'].get('scale', '')
 
 # ---------------------------------------------------------------------------
 # AFFILIATIONS — IN-08 H10 (ED-IN-0251 R1/R2). THE ONLY AFFILIATION ROSTER IN THE ENGINE.
