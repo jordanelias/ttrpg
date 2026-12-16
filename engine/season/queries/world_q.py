@@ -9655,6 +9655,15 @@ def flows_known(w: World, p: Person) -> tuple:
     return tuple(sorted((_strand_of(rd, s, known_only=True) for s in live), key=lambda s: s.moves[0].index))
 
 
+def strand_facts_known(w: World, p: Person, strands: tuple) -> tuple:
+    """THE WORLD HALF OF A STORY, handed down on `View.strand_facts` (B38.75): for each of `strands` (`flows_known(w, p)`'s, in its order),
+    `(strand id, concluded_known, it sits at a realm rung, flow_capacity of its rung's kind)`; a strand placed at no rung reads capacity 0.
+    Plain values, so `decision/sheet.py::stories` reads them with no World. One reading's memo (`_StrifeReading`) serves every strand."""
+    rd = _StrifeReading(w)
+    return tuple((s.id, concluded_known(w, p, s, rd), s.rung in rd.realm,
+                  flow_capacity(w.rungs[s.rung].kind) if s.rung is not None else 0) for s in strands)
+
+
 def open_referents_known(w: World, p: Person, referents, rd: Optional[_StrifeReading] = None) -> list:
     """The person-side A10 test, AS HIS LEDGER HOLDS IT (named gap (1), above): each referent he holds under a
     live restraint, as `("restrained", x)` -- an `arrest.made` claim on `x`, `x` a PRISONER (the subject of a

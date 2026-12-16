@@ -51,14 +51,20 @@ attribute or a string (`tests/test_season_shape.py`, by path).
 from __future__ import annotations
 
 import copy
-from dataclasses import dataclass
+import math
+from dataclasses import dataclass, replace
 from typing import Any, Callable, Iterable, Mapping, Optional, Sequence
 
 from ...substrate.descriptors import ATTRIBUTE_GLOSSES, CAPABILITIES, attribute_key
-from ..data.rosters import AFFILIATIONS, SEEN_PREDICATE
+from ..data.fixtures import DEFAULT_FIXTURES
+from ..data.rosters import AFFILIATIONS, BODY_CHANGED, KEPT_WAITING, PERSON_DIED, PORTENT_KINDS, SEASONS_OF_YEAR, SEEN_PREDICATE, STRIFE_KINDS
 from ..gaps import Forbidden
-from ..queries.person_q import LedgerReader, Value, account, decisiveness, recognised   # noqa: F401 -- `account`: re-exported (B36.08), the name `play_surface` and older tests import from here
+from ..queries.person_q import (
+    HELD_BY_PREDICATE, HOLD_CLOSE_KINDS, HOLD_OPEN_KINDS, SEAT_FOUNDING_KINDS, LedgerReader, Value, attributed_deeds, believed_holder, believed_holder_claim,
+    containing_rung_of, conviction_stand, decisiveness, era_known, era_seat, kind_engagement_sign, recognised, regard, unrest_signs)
+from ..queries.person_q import account as _account
 from ..state.carriers import Act, Candidate, Claim, Person, PersonInterior, Question, Scene, View, fade_of, frozen
+from ..state.ledgers import present_confidence
 from .choose import TERM_NAMES, Ranked, _believed_chance, _payload_of, make_ranker, release
 from .options import ledger_weigh, own_state_declines
 
@@ -239,17 +245,23 @@ def _occasion_of(asked: Sequence[Question], subject: Optional[str]) -> Optional[
 
 def _asked_on(v: View, q: Question) -> View:
     """`v` rebuilt on the question `q` (one of `v.questions`): `View` is a slotted class, not a dataclass, and `opening_set` reads the referents from `View.question`,
-    so a pick of a later question ranks on this View. Same holder, ids, questions, odds query and handed-down surfaces (`strands`, `calendar`, `head_seats`, `circle`); `k` is the ids it already holds."""
+    so a pick of a later question ranks on this View. Same holder, ids, questions, odds query and handed-down surfaces (`strands`, `calendar`, `head_seats`, `circle`, `strand_facts`); `k` is the ids it already holds."""
     return View(v.holder, list(v.claim_ids), max(len(v.claim_ids), 1), q, v.questions, v.odds,
-                v.strands, v.calendar, v.head_seats, v.circle)
+                v.strands, v.calendar, v.head_seats, v.circle, v.strand_facts)
 
 
 @dataclass(frozen=True)
 class AskedRow:
     """One question that demands his attention, as `View.questions` carries it (`questions_for`'s, in `attention_key` order), and the claim of HIS
-    that its `about` names where that is one of his own (`None` otherwise: a seat, a record, a place)."""
+    that its `about` names where that is one of his own (`None` otherwise: a seat, a record, a place).
+    B38.75 (the slate, A-48): `ground` is the name of the first occasion `Question.occasions` carries (the circumstance that raised it: an `OCCASION_TERMS` member), `None` where it carries
+    none; `mandatory` is `Question.mandatory` (he may not pass it over); `story` is the id of the first of his stories (`StoryRow.id`) whose subject or referents hold a referent of the
+    question, `None` where none does. All three are defaulted, so a row built by hand reads as it did."""
     question: Question
     claim: Optional[Claim]
+    ground: Optional[str] = None
+    mandatory: bool = False
+    story: Optional[str] = None
 
 
 @dataclass(frozen=True)
@@ -272,10 +284,9 @@ class Situation:
 
 def situation(p: PersonInterior, v: View, ask_budget: Callable[[], int]) -> Situation:
     """The `Situation` of `p` at the deliberation `v` was built for; `ask_budget()` is the season remainder, as the chooser asks it. Writes nothing."""
-    mine = {c.id: c for c in p.ledger}
     return Situation(p.id, ask_budget(), p.body, frozen(p.capability), frozen(recognised(p, p.pursuits)), tuple(p.stance),
                      frozen(p.conviction), frozen(p.scar), holdings_pairs(p.tenures),
-                     tuple(AskedRow(q, mine.get(q.about)) for q in v.questions))
+                     _asked_rows(p, v))
 
 
 @dataclass(frozen=True)
@@ -283,12 +294,15 @@ class OfferRow:
     """One candidate he may take, in `make_ranker`'s order. `candidate` is a deep copy; `occasion` the id of the first `asked` question that names
     `candidate.subject` among its referents (plain or classed), `None` for a standing candidate; `terms` the `score_terms` tuple the chooser summed
     (`make_ranker`'s `watch` hook is its one source); `odds` what he BELIEVES of the bands the verb writes in (`choose._believed_chance`, the one ask:
-    a chance, or `None` where nothing prices the candidate), which may be wrong; `cost` in `Scene.cost`'s unit."""
+    a chance, or `None` where nothing prices the candidate), which may be wrong; `cost` in `Scene.cost`'s unit.
+    B38.75: `custom` is whether the candidate goes `with`, `against` or `none` of what he believes his circle does (surface 7). `30_WR_G` commit 5's `custom_of` has not landed in this tree, so
+    no row can read anything else: it is `none` for every row, which is the reading `30_GO_F` gives a person who holds no custom, and `offer` sets nothing."""
     candidate: Candidate
     occasion: Optional[str]
     terms: tuple
     odds: Optional[float]
     cost: int
+    custom: str = "none"
 
     def value(self, which: str) -> Value:
         """The `pursuit` or `stance` term of this row as the player met it, for `person_q.explain` (the index is `choose.TERM_NAMES`', its one owner)."""
@@ -339,8 +353,266 @@ def offer(p: PersonInterior, v: View, fx: Any, verbs: Optional[frozenset] = None
 
 
 # ACCOUNT (B34.03) -- what he has learned since a point, from his own ledger and nothing else. `AccountRow` and `account` live in `queries/person_q.py`
-# (B36.08: the journal, a person-side Query, is built over them and `person_q` may not import `decision/`); `account` alone is re-exported here, for the older
-# callers (`play_surface` and tests); new code imports both from `person_q`.
+# (B36.08: the journal, a person-side Query, is built over them and `person_q` may not import `decision/`); `account` here wraps it for the older
+# callers (`play_surface` and tests) and, given his View or the settings, fills the two fields B38.75 added (below).
+
+
+def account(p: PersonInterior, since: tuple, v: Optional[View] = None, fx: Any = None) -> tuple:
+    """`person_q.account(p, since)`, and, where handed his View `v` or the settings `fx` (B38.75, surface 3), each row's `story` (the id of the first of his stories the claim belongs to:
+    the claim is one of its moves, or its subject is one of its referents) and `firmness` (`firmness(present confidence, fx)`; `fx` defaults to `DEFAULT_FIXTURES`, as `journal`'s bound
+    does). Handed neither, the rows are `person_q.account`'s, untouched. Reads his ledger and the View's strands; writes nothing."""
+    rows = _account(p, since)
+    if v is None and fx is None:
+        return rows
+    fx = DEFAULT_FIXTURES if fx is None else fx
+    index = _story_index(p, v) if v is not None else ()
+    tick, decay = fade_of(p)
+    return tuple(replace(r, story=_story_of(r.claim, index),
+                         firmness=firmness(present_confidence(r.claim.confidence, r.claim.when, tick, decay), fx)) for r in rows)
+
+
+# ---------------------------------------------------------------------------------------------------
+# THE PLOT AS HE IS SHOWN IT (B38.75, `30_GO_F`): the marker, his stories, the portents, the recap, and how he stands to another. Every reader is person-side:
+# his own ledger, own state and own edges, and the plain values the resolver handed down on his View (`strands`, `strand_facts`, `calendar`, `head_seats`). None takes
+# the containment tree, draws, writes or holds a token, and the chooser reads none of them, so the automated run is unmoved.
+# ---------------------------------------------------------------------------------------------------
+
+#: THE THREE NAMES OF HOW FIRMLY HE HOLDS A BELIEF (a firmness grade, `U1`'s word: not a band). `firmness` is their one owner.
+FIRMNESS_GRADES = ("firm", "half", "doubted")
+#: THE THREE NAMES OF HIS REGARD FOR ANOTHER, as the marker shows it. `regard_band` is their one owner; `B38.76`'s `telling.yaml` keys on these.
+REGARD_BANDS = ("well", "indifferent", "ill")
+#: HOW HE STANDS TO ANOTHER MAN (surface 8). `standing_to` is their one owner.
+STANDINGS_TO = ("of_your_mind", "apart", "against", "unknown")
+
+
+def firmness(confidence: int, fx: Any) -> str:
+    """HOW FIRMLY A BELIEF OF CONFIDENCE `confidence` IS HELD, named in three grades: `firm` from two thirds of `Fixtures confidence_default` up, `half` from one third, `doubted` below.
+    The cuts and the names are `[ASSUMPTION; low; Jordan to correct; revert: show the number]`: no banding of confidence exists in the tree (`descriptor_registry.yaml` leaves a band's
+    names unauthored), so this is the one place they are written. Integer arithmetic, so the two cuts are exact."""
+    top = int(fx.get("confidence_default"))
+    if 3 * confidence >= 2 * top:
+        return FIRMNESS_GRADES[0]
+    return FIRMNESS_GRADES[1] if 3 * confidence >= top else FIRMNESS_GRADES[2]
+
+
+def regard_band(amount: float) -> str:
+    """THE BAND OF A REGARD (`person_q.regard`'s number): `well` above 0, `ill` below 0, `indifferent` at 0 [ASSUMPTION; low; Jordan to correct; revert: show the number]. The sign is
+    the one test `enemy_placed` already reads (*regards below 0*), so the marker and the portent cannot disagree about who is an enemy."""
+    return REGARD_BANDS[0] if amount > 0 else REGARD_BANDS[2] if amount < 0 else REGARD_BANDS[1]
+
+
+def _now(p: Any, v: View) -> int:
+    """THE TICK HE IS AT: `year * len(SEASONS_OF_YEAR) + season` of the handed `calendar` (`loop/deliberate.py` builds it as `(tick // len, tick % len)`), else the tick his claims are read at."""
+    return v.calendar[0] * len(SEASONS_OF_YEAR) + v.calendar[1] if len(v.calendar) == 2 else fade_of(p)[0]
+
+
+@dataclass(frozen=True)
+class EraMarker:
+    """SURFACE 1: the year and season, and the era as he holds it. `holder` is who he BELIEVES holds the realm's head seat (`person_q.era_known`: his newest `held_by` claim, so a dead king
+    is still served by a man no claim has reached, A-33), `standing` a `rosters.yaml: era_rule_standings` member or `unknown`, `conditions` the `era_conditions` he holds an open
+    realm-placed strand of. `as_of` is `(when, lap)` of the newest claim the reading rests on (the `held_by` claim of the seat read, and the opening claims of the strands that trouble the realm),
+    `()` where he holds none: the reading is that old. `regard` is the band of his regard for `holder` (`regard_band`; `indifferent` where there is no holder). `year` and `season` are
+    `0` where the View was handed no `calendar`."""
+    year: int
+    season: int
+    holder: Optional[str]
+    standing: str
+    conditions: tuple
+    as_of: tuple
+    regard: str
+
+
+def marker(p: PersonInterior, v: View, fx: Any = None) -> EraMarker:
+    """THE MARKER OF `p` AT `v` (surface 1). `fx` is the settings `regard` reads (`DEFAULT_FIXTURES` when not handed, the shipped reading). Reads his ledger and his View; the realm-placed
+    strands he reads open are `v.strand_facts`', so a View handed none reads no condition. Writes nothing."""
+    fx = DEFAULT_FIXTURES if fx is None else fx
+    held = {c.id: c for c in p.ledger}
+    facts = {f[0]: f for f in v.strand_facts}
+    troubling = [s for s in v.strands if s.id in facts and facts[s.id][2] and not facts[s.id][1]]
+    holder, standing, conditions = era_known(p, v.head_seats, tuple(m.kind for s in troubling for m in s.moves))
+    rests = []
+    seat = era_seat(p, v.head_seats)
+    if seat is not None:
+        rests.append(believed_holder_claim(p, seat))
+    if conditions:
+        rests.extend(held[m.event] for s in troubling for m in s.moves if m.kind in STRIFE_KINDS["opens"] and m.event in held)
+    as_of = max(((c.when, c.lap) for c in rests), default=())
+    year, season = v.calendar if len(v.calendar) == 2 else (0, 0)
+    return EraMarker(year, season, holder, standing, conditions, as_of, regard_band(regard(p, holder, fx)) if holder is not None else REGARD_BANDS[1])
+
+
+@dataclass(frozen=True)
+class StoryRow:
+    """SURFACE 2: one strand he holds. `id` is the id of the claim that opened it (`Strand.id`); `opened_on` the kind it opened on; `subject` what it is about (`Strand.subject`, sorted);
+    `rung` where it sits; `parties` the persons he knows in it, sorted; `own` that one of its moves is his own deed; `last` the claim of its last move; `concluded` that he reads it over
+    (`View.strand_facts`; `False` where none was handed); `slot` the rung that presents it, `None` where it is grouped under the rung above (its rung holds only `flow_capacity` of them,
+    open ones before concluded, the newest first)."""
+    id: str
+    opened_on: str
+    subject: tuple
+    rung: Optional[str]
+    parties: tuple
+    own: bool
+    last: Claim
+    concluded: bool
+    slot: Optional[str]
+
+
+def _story_index(p: PersonInterior, v: View) -> tuple:
+    """`((StoryRow, Strand), ...)` in `v.strands`' order: the one build of his stories, which `stories`, the slate and the account read. A strand whose last claim his ledger no longer holds is
+    not shown (a View built from another ledger shows nothing of it)."""
+    held = {c.id: c for c in p.ledger}
+    facts = {f[0]: f for f in v.strand_facts}
+    built = []
+    for s in v.strands:
+        last = held.get(s.moves[-1].event)
+        if last is not None:
+            built.append((s, last, bool(facts[s.id][1]) if s.id in facts else False))
+    at_rung: dict = {}
+    for i, (s, last, _concluded) in enumerate(built):
+        if s.rung is not None and s.id in facts:
+            at_rung.setdefault(s.rung, []).append(i)
+    slotted: dict = {}
+    for rung, idxs in at_rung.items():
+        capacity = max(facts[built[i][0].id][3] for i in idxs)
+        idxs.sort(key=lambda i: (built[i][2], -built[i][1].when, -built[i][1].lap, built[i][0].id))
+        slotted.update({i: rung for i in idxs[:capacity]})
+    return tuple((StoryRow(s.id, next((m.kind for m in s.moves if m.opens), s.moves[0].kind), tuple(sorted(s.subject)), s.rung, tuple(sorted(s.parties)),
+                           any(m.doer == p.id for m in s.moves), last, concluded, slotted.get(i)), s)
+                 for i, (s, last, concluded) in enumerate(built))
+
+
+def _story_of(c: Claim, index: tuple) -> Optional[str]:
+    """The id of the first story of `index` that claim `c` belongs to: it is one of its moves, or its subject is one of its referents."""
+    return next((row.id for row, s in index if c.id in {m.event for m in s.moves} or c.subject in s.referents), None)
+
+
+def stories(p: PersonInterior, v: View) -> tuple:
+    """SURFACE 2: his stories, one `StoryRow` per strand `v.strands` hands him, in the order their first claims landed. Reads his ledger and the View; writes nothing."""
+    return tuple(row for row, _s in _story_index(p, v))
+
+
+def _asked_rows(p: PersonInterior, v: View) -> tuple:
+    """`AskedRow` of each question in `v.questions`, in order (SURFACE 4, the slate): `situation`'s one build."""
+    mine = {c.id: c for c in p.ledger}
+    index = _story_index(p, v)
+    return tuple(AskedRow(q, mine.get(q.about), q.occasions[0][1] if q.occasions else None, q.mandatory,
+                          next((row.id for row, s in index if (s.referents | s.subject) & set(q.referents)), None)) for q in v.questions)
+
+
+@dataclass(frozen=True)
+class PortentRow:
+    """SURFACE 6: a sign he reads from what he holds that something is coming. `kind` is a `rosters.yaml: portent_kinds` member; `subject` the person, rung, seat or story it is about;
+    `basis` the ids of the claims, or of his own edges, it is read from (never empty: a portent with no basis is not emitted); `firmness` a grade of the weakest claim in the basis (`firm` where
+    it rests on his own edges alone). It is a reading of his beliefs and may be false, as an omen is."""
+    kind: str
+    subject: str
+    basis: tuple
+    firmness: str
+
+
+def portents(p: PersonInterior, v: View, fx: Any = None) -> tuple:
+    """SURFACE 6: the portents he reads, in `portent_kinds` order and then by subject. `fx` is the settings `regard` and the estimate window read (`DEFAULT_FIXTURES` when not handed). Each kind's
+    reading is its own, below; every one reads his ledger, his own edges and his View, and cites what it read. Writes nothing."""
+    fx = DEFAULT_FIXTURES if fx is None else fx
+    window = fx.get("estimate_window_seasons")
+    tick, decay = fade_of(p)
+    now = _now(p, v)
+    mk = marker(p, v, fx)
+    referents = tuple(dict.fromkeys(r for q in v.questions for r in q.asked_about() + tuple(r for r, _c in q.classes)))
+    found: dict = {}                       # (kind, subject) -> [claims, edge ids]
+
+    def sign(kind: str, subject: str, claims=(), edges=()) -> None:
+        if claims or edges:
+            into = found.setdefault((kind, subject), ([], []))
+            into[0].extend(c for c in claims if c not in into[0])
+            into[1].extend(e for e in edges if e not in into[1])
+
+    # failing: his claims of `body.changed` on the man he believes holds the head seat, or a seat his questions are about
+    for x in dict.fromkeys(h for h in [mk.holder] + [believed_holder(p, r) for r in referents] if h is not None and h != p.id):
+        sign(PORTENT_KINDS[0], x, [c for c in p.ledger if c.subject == x and c.predicate == BODY_CHANGED])
+    # due_lapsing: his own termed edge whose term ends within a year of now
+    for t in p.tenures:
+        if t.live and t.term is not None and now <= t.term.matures_at <= now + len(SEASONS_OF_YEAR):
+            sign(PORTENT_KINDS[1], t.object, edges=[t.id])
+    # kept_waiting: his own claim of `visitor.kept_waiting`
+    for c in p.ledger:
+        if c.predicate == KEPT_WAITING and c.doer == p.id:
+            sign(PORTENT_KINDS[2], c.subject, [c])
+    # enemy_placed: a believed holder of a seat his questions are about, whom he regards below 0
+    for r in referents:
+        h = believed_holder(p, r)
+        if h is not None and h != p.id and regard(p, h, fx) < 0:
+            sign(PORTENT_KINDS[3], h, [believed_holder_claim(p, r)])
+    # unrest: signs of unrest he holds on the rung he lives in and the rungs his stories sit at (`person_q.stability` below 0 is `unrest_signs` non-empty)
+    for rung in dict.fromkeys([containing_rung_of(p)] + [s.rung for s in v.strands]):
+        if rung is not None:
+            sign(PORTENT_KINDS[4], rung, unrest_signs(p, rung, window))
+    # gone_quiet: a story he reads open whose last claim is older than the estimate window
+    for row in stories(p, v):
+        if not row.concluded and now - row.last.when > window:
+            sign(PORTENT_KINDS[5], row.id, [row.last])
+    order = {k: i for i, k in enumerate(PORTENT_KINDS)}
+    return tuple(PortentRow(kind, subject, tuple(c.id for c in claims) + tuple(edges),
+                            firmness(min(present_confidence(c.confidence, c.when, tick, decay) for c in claims), fx) if claims else FIRMNESS_GRADES[0])
+                 for (kind, subject), (claims, edges) in sorted(found.items(), key=lambda kv: (order[kv[0][0]], kv[0][1])))
+
+
+@dataclass(frozen=True)
+class Recap:
+    """SURFACE 5: what changed since `since`. `marker_before` is the marker the caller held then, `marker_after` the one now; `opened`, `turned` and `closed` are `StoryRow.id`s (a story
+    opened since, one that took a move since and stands, one that took its concluding move since); `deaths` and `seats` are `AccountRow`s kept apart (A-33: a death is learned apart from a seat's
+    change, so a death and a vacancy are two lines); `waits` the questions he may not pass over (`AskedRow.mandatory`); `unattributed` the number of changes he learned of with no author. His own
+    appointments and waiting petitions are not in `waits`: no carrier of either has landed (`28`'s visitor rows)."""
+    marker_before: EraMarker
+    marker_after: EraMarker
+    opened: tuple
+    turned: tuple
+    closed: tuple
+    deaths: tuple
+    seats: tuple
+    waits: tuple
+    unattributed: int
+
+
+def recap(p: PersonInterior, v: View, since: tuple, before: EraMarker, fx: Any = None) -> Recap:
+    """SURFACE 5: the recap of `p` since `since` (`(tick, lap)`, `account`'s key) against the marker `before`. Composed on `marker`, `stories`, `account` and `situation`'s slate; writes nothing."""
+    since = tuple(since)
+    rows = account(p, since, v, fx)
+    held = {c.id: c for c in p.ledger}
+    opened, turned, closed = [], [], []
+    for row, s in _story_index(p, v):
+        landed = (row.last.when, row.last.lap) >= since
+        began = held.get(s.id)
+        if began is not None and (began.when, began.lap) >= since:
+            opened.append(row.id)
+        elif landed and not row.concluded:
+            turned.append(row.id)
+        if landed and row.concluded:
+            closed.append(row.id)
+    seat_news = HOLD_OPEN_KINDS | HOLD_CLOSE_KINDS | SEAT_FOUNDING_KINDS | {HELD_BY_PREDICATE}
+    return Recap(before, marker(p, v, fx), tuple(opened), tuple(turned), tuple(closed),
+                 tuple(r for r in rows if r.claim.predicate == PERSON_DIED),
+                 tuple(r for r in rows if r.claim.predicate in seat_news and r.claim.predicate != PERSON_DIED),
+                 tuple(a for a in _asked_rows(p, v) if a.mandatory), sum(1 for r in rows if r.unattributed))
+
+
+def standing_to(p: PersonInterior, other: str) -> str:
+    """SURFACE 8: HOW HE STANDS TO `other`, one of `STANDINGS_TO`, from his own claims of `other`'s deeds (`person_q.attributed_deeds`) whose kind engages an affiliation
+    (`affiliation_engagement`): over each such (deed, affiliation) pair the term is `conviction_stand(p, affiliation)` times the sign of the kind's cell, and the answer is the sign of their mean
+    (`of_your_mind` above 0, `against` below, `apart` at 0: he stands on none of what they engage, or it cancels); `unknown` where no claim of his engages one. It takes `other`'s id and reads
+    only HIS vector and ledger, never `other`'s `conviction`."""
+    terms, signs = [], {}
+    for c in attributed_deeds(p.ledger, other):
+        for a in sorted(AFFILIATIONS):
+            if (c.predicate, a) not in signs:
+                signs[c.predicate, a] = kind_engagement_sign(c.predicate, a)
+            if signs[c.predicate, a]:
+                terms.append(conviction_stand(p, a) * signs[c.predicate, a])
+    if not terms:
+        return STANDINGS_TO[3]
+    mean = math.fsum(terms) / len(terms)
+    return STANDINGS_TO[0] if mean > 0 else STANDINGS_TO[2] if mean < 0 else STANDINGS_TO[1]
 
 
 # ---------------------------------------------------------------------------------------------------

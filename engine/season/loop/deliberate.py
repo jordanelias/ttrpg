@@ -138,10 +138,13 @@ def deliberate(self, choose: Callable[..., list[Act]], question: Any,
         # B38.74 (`30_GO_F` instruction 1): what the surfaces read, computed here beside the odds query (the World half) and handed to `assemble`:
         # the strands his ledger holds, `(year, season_of_year)` (`year = tick // len(SEASONS_OF_YEAR)`, `season_term`'s and `season_spell`'s reading),
         # and the head seats. None is read by `choose`.
+        # B38.75: `strand_facts` beside `strands`, what `StoryRow` and the marker read of them that needs the containment tree (concluded as he reads it, a realm rung, a rung's capacity).
+        strands = world_q.flows_known(w, p)
         v = decision.assemble(me, q_p, k_view, questions=qs, odds=believed_odds_query(w, p),
-                              strands=world_q.flows_known(w, p),
+                              strands=strands,
                               calendar=(w.tick // len(SEASONS_OF_YEAR), world_q.season_of_year(w)),
-                              head_seats=tuple(sorted(set(HEAD_SEAT.values()))))
+                              head_seats=tuple(sorted(set(HEAD_SEAT.values()))),
+                              strand_facts=world_q.strand_facts_known(w, p, strands))
         # S26.3: the PERSON asks their own budget. `choose` receives the QUERY, not the answer.
         # ⚠ `U2`: THE REMAINDER, NOT THE WHOLE. The budget is the SEASON's and the season is now
         # several laps, so what a person has left to spend is what they were given minus what

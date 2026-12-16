@@ -2150,6 +2150,12 @@ ERA_RULE_STANDINGS = roster("era_rule_standings", ordered=True)
 ERA_CONDITIONS = roster("era_conditions", ordered=True)
 #: B38.62: the linking rules of `Fixtures strand_links` (`queries/world_q.py::link_rule`), `all` first (the control).
 STRAND_LINK_RULES = roster("strand_link_rules", ordered=True)
+#: B38.75: the kinds of a portent `decision/sheet.py::portents` reads, in the order it lists them (`rosters.yaml: portent_kinds`).
+PORTENT_KINDS = roster("portent_kinds", ordered=True)
+#: B38.75: the two Event kinds a portent reads that no other module here spells. `body.changed` is emitted by the `fight` and `duel` rows (`verb_table.yaml`); `visitor.kept_waiting` is
+#: emitted by NO row yet (lane 28's visitor rows have not landed), so no ledger holds a claim of it and `kept_waiting` is never emitted from a run until they do.
+BODY_CHANGED = "body.changed"
+KEPT_WAITING = "visitor.kept_waiting"
 #: The members the era code names, checked against the rosters at import (a member renamed in the data refuses here, never reads as another), and the one
 #: standing a PERSON reads that the world does not: `unknown`, he has heard nothing of the seat (`person_q.era_known`; no roster member).
 ERA_HELD, ERA_VACANT, ERA_CAPTIVE, ERA_TROUBLED, ERA_UNKNOWN = "held", "vacant", "captive", "troubled", "unknown"

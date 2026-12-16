@@ -20,7 +20,7 @@ from ..state.ledgers import present_confidence
 
 def assemble(p: Person, question: Any, k: int, rule: str = "recent",
              questions: tuple = (), odds: Any = None, strands: tuple = (), calendar: tuple = (),
-             head_seats: tuple = ()) -> View:
+             head_seats: tuple = (), strand_facts: tuple = ()) -> View:
     # ⚠ `question is None` MEANS THIS PERSON HAS NO QUESTION THIS SEASON, an ordinary state (a
     # quiet season, nothing due, no standing commit) and not a hole: `questions_for()` produces
     # `q` from four sources. Such a person forms no candidates and does nothing, which is correct.
@@ -44,8 +44,8 @@ def assemble(p: Person, question: Any, k: int, rule: str = "recent",
             raise InstrumentDefect(
                 f"assemble() was given a {type(q).__name__} in `questions`, not a Question")
     # CR-17: `odds` is the believed-odds query the loop hands the person (`View.odds`); `None` is none.
-    # B38.74: `strands`, `calendar` and `head_seats` are what the loop hands down for the surfaces (`View`'s own comment); `()` is none.
-    return View(p.id, view_ids(p, question, k, rule), k, question, questions, odds, strands, calendar, head_seats)
+    # B38.74: `strands`, `calendar` and `head_seats` are what the loop hands down for the surfaces (`View`'s own comment); `()` is none. B38.75: and `strand_facts`.
+    return View(p.id, view_ids(p, question, k, rule), k, question, questions, odds, strands, calendar, head_seats, strand_facts=strand_facts)
 
 
 def aggregate_questions(qs: list, rule: str):
