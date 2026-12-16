@@ -178,6 +178,7 @@ suites:
     - told_by_counter
     - told_pairing
     - vm_mat_d_paper
+    - vm_mat_e_knowledge
     - vm_s1_a_formation
     - vm_s2_a_formation
     - vm_s2_b_word

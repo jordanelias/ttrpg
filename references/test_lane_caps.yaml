@@ -261,6 +261,9 @@ lanes:
       - batch: R04.c7-B26.11
         added: 2
         behaviour: 'test_vm_mat_d_paper.py (B26.11): in the hearing world a Magistrate holding a warrant on the accused (not on his paper) seizes the account the accused holds and may then cite it before the bench, where before he could not; at Overwhelming the taking names the holder''s other paper (a held_by Observation) and at Success it does not; at Partial and Failure the paper stays and the act is seize.resisted; through the real formation seize forms on the Warranted paper and on no person, arrest forms on the man, and with the ledger''s record.given gone seize forms on nothing'
+      - batch: R04.c7-B26.12
+        added: 1
+        behaviour: 'test_vm_mat_e_knowledge.py (B26.12): in the tiny world a reader who saw two accounts written at his rung is offered research on both through the real formation (papers_consulted), and on neither with the term emptied; a man who heard of a paper held at another rung, and a man with no claim about it, are stamped none; a research at Success leaves the reader the paper''s content:account claim and no hold, at Failure nothing'
       - batch: v16-T0.obs
         added: 1
         behaviour: 'test_strife_credit.py::test_commensurate_takes_three_values_only_at_stands (B38.01): over every pair of convinced persons of build_realm(0), commensurate takes {-1, 1} at held_reading any and {-1, 0, 1} at stands; B38.03 flips the shipped value and reads it'

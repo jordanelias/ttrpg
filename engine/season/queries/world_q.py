@@ -5432,6 +5432,20 @@ def papers_damning(w: World, p: Person) -> tuple:
     return tuple(sorted(out))
 
 
+def papers_consulted(w: World, p: Person) -> tuple:
+    """THE PAPERS `p` HAS HEARD OF THAT LIE WHERE HE STANDS, sorted by id (v12 B26.12, `14_VERBS_MATERIAL_E` §2 [ASSUMPTION; medium; Jordan to correct; revert: drop the term in
+    `questions_for` and `OCCASION_TERMS`]): a Record he holds a claim about (any claim whose subject it is: a deed that made it, a told `content:<kind>`, a `held_by`), that he does not hold
+    himself, and that is at his own rung (`place_of`: a paper is where its holder is). Stamped by `questions_for` as the bare `Record` and no `Record.<kind>`, which `research` alone keeps
+    (`rosters.yaml: referent_classes`), so he may read a paper he knows of and `comply`, `carry`, `found` and `build` do not form on it. A STANDING OCCASION: his own ledger, the
+    world's record store and its place; the cell's `existence` and `present_at` stay the checks. `()` for nearly everyone."""
+    here = place_of(w, p.id)
+    if here is None:
+        return ()
+    mine = {t.object for t in p.tenures if t.kind == "hold" and t.live and t.subject == p.id}
+    return tuple(sorted({c.subject for c in p.ledger
+                         if c.subject in w.records and c.subject not in mine and place_of(w, c.subject) == here}))
+
+
 def papers_warranted(w: World, p: Person) -> tuple:
     """THE PAPERS A WARRANT `p` HOLDS REACHES, sorted by id (v12 B26.11, `14_VERBS_MATERIAL_D` §6, the Record half [ASSUMPTION; medium; Jordan to correct; revert: drop the term in
     `questions_for`, the `Warranted` class and `seize`'s `referent_class`]): for each `seize` warrant on his own live `hold` edge (`rosters.yaml: warrant_sourced`, its about-key
@@ -6714,7 +6728,7 @@ OCCASION_TERMS = (
     "grievance_creed", "war_field", "claim_creed", "occasion_referent", "declare", "tally", "heir",
     "detainee", "dispute", "accusable", "plot_target", "founder", "enemy",
     "fabric", "resented", "needy", "upkeep", "market", "settlement",
-    "complaint", "governor", "petition_held", "paper", "damning", "warranted")      # B12c: the classed terms the material verbs added (each name its producer's noun); B25.05: the petition's matter, its addressees, and a petition held by its addressee
+    "complaint", "governor", "petition_held", "paper", "damning", "warranted", "consulted")      # B12c: the classed terms the material verbs added (each name its producer's noun); B25.05: the petition's matter, its addressees, and a petition held by its addressee
 # v14 B48.02: the roster `rosters.yaml: rosters.occasion_answers` names occasions by these terms, so a key that names none is refused at import.
 _OCCASION_TERM_SET = frozenset(OCCASION_TERMS)
 if set(OCCASION_ANSWERS) - _OCCASION_TERM_SET:
@@ -7479,6 +7493,9 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
         # v12 B26.11 (`14_VERBS_MATERIAL_D` §6; [ASSUMPTION; medium; Jordan to correct; revert: drop this line, `seize` declares no class]): AND THE PAPERS A WARRANT HE HOLDS
         # REACHES (`papers_warranted`), as `Warranted`, which `seize` alone declares. `Paper`'s shape: rides a question he already has and never raises one.
         held_terms.append(("warranted", tuple((r, WARRANTED_CLASS) for r in papers_warranted(w, p))))
+        # v12 B26.12 (`14_VERBS_MATERIAL_E` §2; [ASSUMPTION; medium; Jordan to correct; revert: drop this line]): AND THE PAPERS HE HAS HEARD OF THAT LIE WHERE HE STANDS (`papers_consulted`), as the
+        # bare `Record`, which `research` alone keeps. `Paper`'s shape: rides a question he already has and never raises one.
+        held_terms.append(("consulted", tuple((r, RECORD_CLASS) for r in papers_consulted(w, p))))
     held = tuple(pc for _, pcs in held_terms for pc in pcs)
     if added or held:
         first = added[0] if added else held[0][0]
