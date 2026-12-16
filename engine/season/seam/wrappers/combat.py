@@ -109,20 +109,14 @@ _PRIZE = "the body"                 # the prize row this provider deals (`roster
 PROVIDER = _PROVIDER                # the name `odds_of` asks `_rolled_as` for (a prize row's `provider:`)
 
 
-def _probe() -> Optional[Callable]:
-    """The module's `fight` callable, which the composition row `combat.fight` resolves, or `None` when its resolution RAISES.
-    `composition.require` caches a success itself, and the resolution is lazy, so the tracer still imports where the engine
-    tree is absent."""
+def engine() -> Optional[Callable]:
+    """The module's `fight` callable, which the composition row `combat.fight` resolves, or `None` when its resolution RAISES (a load failure
+    is an absent engine). An AVAILABILITY PROBE only -- the adapter below never calls the engine through it. `composition.require` caches a
+    success itself, and the resolution is lazy, so the tracer still imports where the engine tree is absent."""
     try:
         return composition.require(DECIDE_ROLE)
-    except Exception:                       # a load failure is an absent engine
+    except Exception:
         return None
-
-
-def engine() -> Optional[Callable]:
-    """The module's `fight` entry, or `None` when it cannot resolve. An
-    AVAILABILITY PROBE only -- the adapter below never calls the engine through it."""
-    return _probe()
 
 
 _CARRIED_MODELS = ("endurance_cut", "level")      # `Fixtures carried_wound_model`'s two arms (H-434); the control first

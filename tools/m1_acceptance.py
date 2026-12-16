@@ -71,7 +71,7 @@ REPO_ROOT = ci_common.REPO   # ONE OWNER (plan G7, ED-IN-0159 §8.3)
 # nothing useful: it answers the question it was built to answer, incorrectly, in the direction
 # that looks like progress. Caught by Jordan, 2026-09-13, on being told what row 1 was blocked on.
 #
-# Imported defensively — never fatally — so a broken import degrades the determination row back to `blocked`
+# Imported defensively — never fatally — so a broken import degrades the determinism row back to `blocked`
 # with the real exception named, rather than crashing every other row's output.
 sys.path.insert(0, REPO_ROOT)
 try:
@@ -99,7 +99,7 @@ M1_POP_SEASONS = 1
 REQUIREMENTS = os.path.join('engine', 'season', 'requirements.yaml')
 CONTRACTS = os.path.join('references', 'module_contracts.yaml')
 
-# Fixed probe seed for the determination row (S2). FIXED, not time-derived: CLAUDE.md §0.1 point 4 — "a
+# Fixed probe seed for the determinism row (S2). FIXED, not time-derived: CLAUDE.md §0.1 point 4 — "a
 # number without a control is not a measurement" — and the control here is that the row reads
 # the SAME seed's probe run, so a --summary invocation an hour from now reproduces the same
 # content_hash a reader can independently re-derive. Value

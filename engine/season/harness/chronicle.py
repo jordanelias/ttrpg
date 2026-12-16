@@ -106,7 +106,6 @@ from ..data.rosters import MARGIN_ENDING
 from ..data.rosters import PERSON_DIED
 from ..data.verbs import VERB_TABLE
 from ..loop.effects_combat import FIGHT_ROUNDS, FIRST_BLOOD, LEAD_CHANGES
-from ..queries.cache import deposit_index
 from ..state.attribution import causing_act
 from . import arc as ARC
 from . import storybar as SB
@@ -286,15 +285,6 @@ def consequence_chains(w, act_of: dict, bounds: list, min_depth: int, log=None, 
     if null_seeds:
         out["null_chain_ends"] = [len(chain_ends(SB.edge_null(rows, s), min_depth)) for s in null_seeds]
     return out
-
-
-def present_at(w, event_id: str) -> tuple:
-    """THE PERSONS WHO HOLD A CLAIM DEPOSITED FROM `event_id` (B10.55), sorted: the rule the deleted `witnessed` had, read from the Event's side. The
-    ids are `queries/cache.py::deposit_index`'s (the `claim.deposited` Events' `causes[0]` and receipt subject), asked of each person's OWN ledger.
-    World truth, resolver-side, for the chronicle (a harness observer): nothing in `decision/` or the player's surface reads it, and a person's own
-    reading of the room is not this."""
-    ids = frozenset(deposit_index(w).get(event_id, ()))
-    return tuple(sorted(pid for pid, per in w.persons.items() if any(c.id in ids for c in per.ledger)))
 
 
 def occasion_line(w, act_id: str) -> str:

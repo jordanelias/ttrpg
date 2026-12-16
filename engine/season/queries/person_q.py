@@ -2392,7 +2392,7 @@ def confided_outside(claims, said: "Said", hearer: str) -> bool:
 def content_said(c) -> "dict | None":
     """WHAT A HELD DOCUMENT'S CONTENT CLAIM SAYS: the value of a `content:<kind>` claim (or `Said`)
     as a key -> value dict (`rosters.yaml: record_kinds.content`), `None` for any other predicate or
-    a claim with no value. the one reader
+    a claim with no value. It is the one reader
     of that claim's shape that `ledger_names`, `world_q.named` and `decision/options.py::
     _from_content_claim` share (`loop/witness.py`'s Partial-telling rewrite guards it its own way, on a tuple value)."""
     stem, sep, _ = str(c.predicate).partition(":")

@@ -1016,7 +1016,7 @@ rows:
     kind:      "SCHEMA_ROW"
     owner:     "the resolver (§27's five strata)"
     grade:     "ruled"
-    default:   "`shape.stratum_of` — the act's own stratum when it names one, else its verb-table row's, by index into the `strata` roster"
+    default:   "`loop/resolve.py::stratum_of` — the verb-table row's stratum, by index into the `strata` roster (`Act.stratum` was deleted at R05.del/1)"
     site:      "shape.stratum_of, read by SeasonDriver.resolve's sort key"
     sweep:     []
     unblocks:  "§27's ordered fold — which acts see which world"
