@@ -1665,11 +1665,11 @@ def _g1_split():
 
 
 def _g1_fx(judged, told):
-    """G1's two gains; `heritage_gain` (v11 CR-31, `regard`'s third term) is held at its control 0, so a G1
-    control reads the stored half exactly. CR-31 has its own falsifier, `test_cr31_heritage_regard.py`."""
+    """G1's two gains; `heritage_gain` (v11 CR-31, `regard`'s third term), `sentence_gain` (B27.04, B98.48) and `dues_valence` (B38.07, B98.71) are held at their control 0,
+    so a G1 control reads the stored half exactly. CR-31, B27.04 and B38.07 have their own falsifiers (`test_cr31_heritage_regard.py`, `test_verdict_witnessed.py`, `test_narrative_dues.py`)."""
     from ..data.fixtures import DEFAULT_FIXTURES
     return (DEFAULT_FIXTURES.sweep("judged_gain", judged).sweep("told_valence_gain", told)
-            .sweep("heritage_gain", 0.0))
+            .sweep("heritage_gain", 0.0).sweep("sentence_gain", 0.0).sweep("dues_valence", 0.0))
 
 
 def _g1_hearers(kind, pro, con, chain=()):

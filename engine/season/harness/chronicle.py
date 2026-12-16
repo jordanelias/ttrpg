@@ -299,7 +299,7 @@ def present_at(w, event_id: str) -> tuple:
 
 
 def witness_regard(w, event_id: str, fx) -> tuple:
-    """FOR THE CHRONICLE ONLY (B10.55): `(id, {"stored", "judged", "told", "heritage"})` for each person present at `event_id` (`present_at`) other
+    """FOR THE CHRONICLE ONLY (B10.55): `(id, {"stored", "judged", "told", "heritage"})` (the first four addends; `regard_parts` has two more, `sentenced` and `dues`) for each person present at `event_id` (`present_at`) other
     than the act's actor, each his regard for the actor split as `person_q.regard` adds it (`regard_parts`, its one owner). `()` for an Event no
     act caused. THIS IS WORLD TRUTH, the witnesses' own ledgers: never handed to `decision/` or to the player's surface, which read only
     `person_q.room_as_held`."""
