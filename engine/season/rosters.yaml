@@ -5230,7 +5230,7 @@ rosters:
     petition_held: {answered_by: [transfer, open_case]}
     # R08.in/1 (S-R08.02, S-R08.03, B51.17; ED-IN-0482): each row is `[ASSUMPTION; medium; Jordan to correct; revert: delete the row]`.
     # `faction_seat`: the seats he was told of that belong to a faction he is in (`world_q.faction_seats`); `oblige` FORMS only on these (`narrows: true`), not on every seat his ledger names (H-493).
-    faction_seat: {answered_by: [oblige], narrows: true}
+    faction_seat: {answered_by: [oblige], narrows: true, steps: 0}   # steps 0: the row narrows `oblige` and adds no worth to it (the slate repair must not lift the verb it thins)
     # `challenge`: a challenge addressed to him that he has heard of; `accept` answers it (its effect is S-R04.c5.01's).
     challenge:   {answered_by: [accept]}
     # `works`: a works he holds that is not yet made; the three verbs that make one answer it.

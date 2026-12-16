@@ -6257,7 +6257,8 @@
             "answered_by": [
               "oblige"
             ],
-            "narrows": true
+            "narrows": true,
+            "steps": 0
           },
           "challenge": {
             "answered_by": [

@@ -9450,12 +9450,12 @@ rows:
     site:      "rosters.yaml occasion_answers"
     sweep:     []
     unblocks:  "Jordan's correction of any row; a row's revert is deleting it (the `faction_seat` row returns `oblige` to every seat told of)"
-    cite:      "[ASSUMPTION; medium; Jordan to correct]. Read at two seasons, seeds 0 1 2, parent 74607db against this tree: `oblige` attempted 513 / 654 / 544 of 1,063 / 1,081 / 1,090 acts -> 160 / 158 / 157 of 958 / 993 / 954; `requisition` attempted 0 -> 47 / 50 / 41; `build` 0 -> 2 / 2 / 1; `work` 0 -> 2 / 1 / 2; `accept` 0 -> 3 / 0 / 0; `found` 0 -> 0 / 0 / 0; `move` 82 / 12 / 70 -> 331 / 103 / 299 attempted. `chronicle --seed 0 --seasons 2 --chains --min-depth 2`: `duty.*` ends 44 of 50 -> 7 of 16."
+    cite:      "[ASSUMPTION; medium; Jordan to correct]. Read at two seasons, seeds 0 1 2, parent 74607db against this tree: `oblige` attempted 513 / 654 / 544 of 1,063 / 1,081 / 1,090 acts -> 36 / 45 / 40 of 1,049 / 1,040 / 1,009; distinct verbs attempted 36 / 36 / 36 -> 40 / 42 / 39; `requisition` attempted 0 -> 47 / 49 / 42; `build` 0 -> 2 / 2 / 2; `work` 0 -> 3 / 1 / 2; `accept` and `found` 0 -> 0 / 0 / 0; `move` 82 / 12 / 70 -> 262 / 115 / 298 attempted. `chronicle --seed 0 --seasons 2 --chains --min-depth 2`: `duty.*` ends 44 of 50 -> 0 of 9."
     source:    "workplan v16 R08.in/1 (open 74607db)"
 
   - id:        H-1482
     tier:      1
-    hole:      "NO VALUE OF H-96's GRID IS GREEN ON THE REPAIRED SLATE (R08.in/1, S-R08.04): `choice_temperature` STAYS 0.1. Read two ways at the built realm, seeds 0 1 2. The common set (`decision_spread.read_decisions`, the `test_cr17` instrument; it excludes `oblige`, so the repair cannot move it) reads the same as before the repair: strict-top-decided of 498 at 0.1 / 0.25 / 0.5 / 1.0 = 367 / 301 / 268 / 257 (seed 0), 369 / 306 / 288 / 268 (seed 1), 359 / 285 / 258 / 244 (seed 2), against a half of 249: every value of the grid reads above a half but 1.0 at seed 2, so the test's `largest` clause is red at every shipped value at seeds 0 and 1. Each person's own first slate (a one-off reader over `questions_for` and `formed_set`, not kept): 85 readings before the repair, 46 after; strict-top-decided at 0.1 = 9 / 3 / 12 of 85 before, 20 / 18 / 18 of 46 after; ties at 0.1 = 50 / 52 / 51 of 85 before, 19 / 21 / 20 of 46 after; at 0.0 every reading is decided and from 0.01 on a half or fewer are, so the rule's `largest value above one half` is 0.0 on both."
+    hole:      "NO VALUE OF H-96's GRID IS GREEN ON THE REPAIRED SLATE (R08.in/1, S-R08.04): `choice_temperature` STAYS 0.1. Read two ways at the built realm, seeds 0 1 2. The common set (`decision_spread.read_decisions`, the `test_cr17` instrument; it excludes `oblige`, so the repair cannot move it) reads the same as before the repair: strict-top-decided of 498 at 0.1 / 0.25 / 0.5 / 1.0 = 367 / 301 / 268 / 257 (seed 0), 369 / 306 / 288 / 268 (seed 1), 359 / 285 / 258 / 244 (seed 2), against a half of 249: every value of the grid reads above a half but 1.0 at seed 2, so the test's `largest` clause is red at every shipped value at seeds 0 and 1. Each person's own first slate (a one-off reader over `questions_for` and `formed_set`, run once and not kept): 85 readings before the repair, 46 after (the others are offered nothing at build); strict-top-decided at 0.1 = 9 / 3 / 12 of 85 before, 11 / 9 / 14 of 46 after; ties at 0.1 = 50 / 52 / 51 of 85 (59%, 60%, 60%) before, 9 / 13 / 12 of 46 (20%, 28%, 26%) after; at 0.0 every reading is decided and from 0.01 on a half or fewer are, so the rule's `largest value above one half` is 0.0 on both."
     kind:      "MECHANISM"
     owner:     "`engine/season/data/fixtures.py` (`choice_temperature`); `engine/season/tests/test_cr17_odds_weighting.py::test_tau_is_the_largest_grid_value_above_one_half_strict_top_decided_and_zero_is_the_argmax` (red on the base; unchanged by this PR)"
     grade:     "measured"
@@ -9465,6 +9465,19 @@ rows:
     unblocks:  "a ruling on H-96's rule (it picks 0.0, the argmax whose alphabetical tie-break is the defect it remedies, on both instruments); until then 0.1 ships and the `test_cr17` clause stays on the named-reds list"
     cite:      "MEASURED 2026-12-16 on this branch's tree and on 74607db: the 9-value grid at seeds 0 1 2 through `decision_spread.read_decisions` (the test's own instrument) and, as a one-off, over each person's first slate. The tie and outvoted split of `Scene.decided` is not read here (no season was played for it)."
     source:    "workplan v16 R08.in/1 (open 74607db); S-R08.04's own rule: if no grid value reads green the temperature stays 0.1 and the grid reading goes to section 11"
+
+  - id:        H-1483
+    tier:      1
+    hole:      "`test_choose_watch.py::test_decision_spread_counts_equal_through_hook_and_wrapper` READS RED ON THE REPAIRED SLATE AND GREEN ON 74607db (R08.in/1). One deliberation of seed 0's first season, `p_npc_005`'s, disagrees: the chooser's hook reports the sampled top `oblige off_riskbreaker_covert`, the test's re-scoring (`decision_spread.attribute_top`) `create_record p_npc_070`. Both read the same 23 candidates, the same scores (three `commit` rows tied at 0.2606, then `create_record` 0.1816, `oblige` 0.0608) and the same ranked order; only the sampled order differs, and `draw_factory` is a pure function of the world seed and tick. Reading the second scoring before the chooser runs (instead of after) did not move it. The cause is not found."
+    kind:      "MECHANISM"
+    owner:     "`engine/season/decision/choose.py` (`_sample_order`, the chooser's call of it) and `engine/season/harness/decision_spread.py::attribute_top`; the test above"
+    grade:     "measured"
+    default:   "none"
+    site:      ""
+    sweep:     []
+    unblocks:  "the equality the test states: that what the chooser sampled is what the instrument reads, for every deliberation of a season"
+    cite:      "MEASURED 2026-12-16 on this branch: `PYTHONHASHSEED=0` and `1`, both red; green on 74607db. Owner of the red until found: R08.in (it is red on its tree and not on its open sha, CLAUDE.md section 0.4)."
+    source:    "workplan v16 R08.in/1 (open 74607db)"
 
 discharges:
   D1:   "row:H-01"
