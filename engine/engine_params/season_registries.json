@@ -401,7 +401,6 @@
         "constitutions": {
           "crown": {
             "unlawful": [],
-            "unlawful_verbs": [],
             "gravity": 0,
             "standard": 0,
             "reason_lean": 0,
@@ -423,7 +422,6 @@
               "parliamentary_debate",
               "council_of_state"
             ],
-            "unlawful_verbs": [],
             "gravity": 0.5,
             "standard": 1,
             "reason_lean": -0.1,
@@ -450,7 +448,6 @@
               "inquisition_hearing",
               "examination"
             ],
-            "unlawful_verbs": [],
             "gravity": 0,
             "standard": -1,
             "reason_lean": 0,
