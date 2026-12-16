@@ -15,7 +15,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from typing import Any, Optional
-from ..data.verbs import VERB_TABLE
+from ..data.verbs import DELIVERY_SOURCED, VERB_TABLE
 from ..gaps import Forbidden, Unspecified
 from ..manifest import resolve as manifest_resolve
 from ..queries.world_q import hearing_terms, proceeding_row
@@ -274,6 +274,8 @@ def contest(w: World, rung: Optional[str], prize: Any, claimants: list[str],
                     if no_row.where != "world_q.proceeding_row":
                         raise
                     return ContestRefused("REFUSED", no_row.what)
+            if act is not None and act.verb in DELIVERY_SOURCED:
+                proceeds = dict(proceeds, act=act)        # a tender's roll reads the record it tenders (`sigma._unwelcome_of`); no `proceeds:` row hands it the act
             out = _run(w, claimants, causes, prize, verb=verb, subject=subject, rng=rng, rung=rung,
                        effort=effort, host=host, via=via, seat=seat, **proceeds)
             return _returned(out, f"a contest for {prize!r}", f"contest for {prize!r}")
