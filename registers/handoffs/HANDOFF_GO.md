@@ -5,6 +5,7 @@
 ## Open
 | item | where it lives | next step |
 |---|---|---|
+| Track R04.c1 — IN FLIGHT | `workplans/valoria_workplan_v16.md` §7.9 card `R04.c1`; id blocks §4.5; open `none yet` | built none · close none · session none: the session writes its own id here in its first commit, stops if another session's is here · its first commit names the functions and keys it edits (§1.4.9) |
 | port gate (`B41-go-port-gate`) → v16 S-R04.c1 (contract half), THE COUNT (pins) | `FORK:81e389745:workplans/valoria_master_workplan_v12_part2.md` (its batch row), `FORK:81e389745:workplans/valoria_master_workplan_v12_part29.md` | per the batch card; v11's B10-20 card (`FORK:1b7c2f87:workplans/valoria_master_workplan_v11_part3.md` §1) is superseded |
 
 ## Standing orders — do not re-raise, do not do
