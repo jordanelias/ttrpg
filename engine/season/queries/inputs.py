@@ -806,7 +806,11 @@ class PersonalCombatInput:
                        same way); the module reads it, off the `Combatant`, in `combat_systems.act_cost` (fatigue, `ACT_WEIGHT / D_WT`
                        a point) and `close_rate` (`1 / (1 + CARRY_CLOSE_K * short)`), and imports nothing of the carry rule. The default
                        `()` hands none: the Combatant is then short of the harness alone, `max(0, ARMOR_DEMAND[tier] - strength)`, the
-                       charge `act_cost` always made (`combat_systems.carry_short`)."""
+                       charge `act_cost` always made (`combat_systems.carry_short`);
+      * `opener_edge` -- THE OPENER'S EDGE (B37.15, `UPR` §6, D-41 B): a named level of `sigma_leverage.LEVEL_SIGMA`, or `None`. The opener is the
+                       first claimant (the act's actor). The host fills it from `Fixtures surprise_level` where the target did not expect him
+                       (`combat.py::combat_input`, `options.expected_by`); the module adds it to his net sigma on his first exchange of the fight's
+                       first round and on nothing after (`fight.py::fight_round`, `wrapper.engagement`). The default `None` is no edge."""
     claimants: tuple
     ends: tuple
     wound_quantities: tuple
@@ -826,6 +830,7 @@ class PersonalCombatInput:
     mortal: tuple = ()
     decisiveness: tuple = ()
     short: tuple = ()
+    opener_edge: Optional[str] = None
 
 
 @dataclass(frozen=True)
