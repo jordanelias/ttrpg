@@ -1326,6 +1326,19 @@ def test_a_condition_whose_event_kind_no_row_emits_reads_na(monkeypatch):
     assert "conditions n/a (no reader or no emitting row): " in text and "contested" in text.split("conditions n/a")[1].split("\n")[0]
 
 
+def test_two_heirs_seated_in_turn_never_leave_the_seat_contested():
+    """`succeed` emits `succession.claimed` only when it OPENS a hold, so a claim that lands has seated its maker; a second heir years after the first is no contest and the condition does not stand."""
+    w = _crowned()
+    _act_ev(w, "e_death", "tenure.closed", ["t_seat"], "a_death", 2)
+    w.add_tenure(Tenure("t_h1", "p_h1", _SEAT, "hold", 3))
+    _act_ev(w, "e_h1", "succession.claimed", ["t_h1"], "a_h1", 3)
+    _act_ev(w, "e_h1_end", "tenure.closed", ["t_h1"], "a_h1_end", 5)
+    w.add_tenure(Tenure("t_h2", "p_h2", _SEAT, "hold", 6))
+    _act_ev(w, "e_h2", "succession.claimed", ["t_h2"], "a_h2", 6)
+    eras = _eras(w)
+    assert eras[-1].rule == ("held", "p_h2") and "contested" not in eras[-1].conditions, [(e.rule, e.conditions) for e in eras]
+
+
 def test_a_second_succession_claim_opens_contested():
     w = _crowned()
     ev(w, "e_close", "tenure.closed", [_SEAT], tick=1)

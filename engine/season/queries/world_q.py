@@ -8543,7 +8543,7 @@ def _seat_named(rd: _StrifeReading, e, seat: str) -> tuple:
 
 def _rule_replay(w: World, rd: _StrifeReading) -> tuple:
     """`((standing, holder), [Turn, ...])`: the head seat's rule as the LOG says it stood at the start, and each turn of it, by one replay (the
-    holder is a local, never read live). A turn is an Event of `tenure.opened` or `tenure.closed` naming the seat, or an `arrest.made` /
+    holder is a local; the Tenures an Event names are read from the live store, so a holder who has since DIED is not found (`state/world.py` drops a dead person's tenures): A STATED LIMIT, instrument-only, nothing in the loop reads an era). A turn is an Event of `tenure.opened` or `tenure.closed` naming the seat, or an `arrest.made` /
     `detention.ended` whose `detain` edge's subject is the seat's holder at that point of the replay; a closing and an opening of one act
     (a conferral) are ONE turn, at the later Event. The start is the seat's `hold` Tenure no log Event opened, else vacant, else, when the
     first Event on the seat is a closing, a holder the log never names. `[ASSUMPTION; medium; Jordan to correct; revert: rule turns on
@@ -8633,8 +8633,8 @@ def _contested_opens(e, a, rd: _StrifeReading) -> bool:
 
 
 def _contested_closes(e, a, rd: _StrifeReading) -> bool:
-    """`contested` closes on `tenure.opened` on the head seat: a holder seated, so no claim stands."""
-    if e.kind != TENURE_OPENED or rd.head_seat is None or not _seat_named(rd, e, rd.head_seat)[0]:
+    """`contested` closes when a holder is seated on the head seat (`SEAT_OPENING_KINDS`: a conferral's `tenure.opened`, or an heir's `succession.claimed`), so no claim stands."""
+    if e.kind not in SEAT_OPENING_KINDS or rd.head_seat is None or not _seat_named(rd, e, rd.head_seat)[0]:
         return False
     claims = _claims_standing(rd)
     was, claims[:] = len(claims) >= 2, []
