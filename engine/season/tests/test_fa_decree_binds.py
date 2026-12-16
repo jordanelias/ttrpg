@@ -137,6 +137,24 @@ def _offered(w, pid, rid):
             for c in _formed(w, pid, q) if c.verb in THREE and c.subject == rid}
 
 
+def test_an_addressee_takes_one_answer_to_a_writ():
+    """B43.11 (ED-FA-0059): `opening_set` forms `comply` and `evade / defy` on one writ (the test above), and the person's own ranking keeps ONE of them, the better
+    scored, so no man complies and defies the one writ in one deliberation. CONTROL: `opening_set`'s own offer holds both, and `construe` (a reading, no answer) is kept."""
+    from random import Random
+    from engine.season.decision import assemble
+    from ..decision.choose import make_ranker
+    w, d = _issue_scene()
+    rec = w.persons[OTHER]
+    rid = w.records["rec:fa_is"].id
+    kept, formed = [], set()
+    for q in world_q.questions_for(w, rec):
+        formed |= {c.verb for c in _formed(w, OTHER, q) if c.verb in THREE and c.subject == rid}
+        kept += [c.verb for c in make_ranker(w.fixtures, draw=lambda pid, purpose: Random(0))(rec, assemble(rec, q, 12)) if c.subject == rid and c.verb in THREE]
+    answers = {"comply", "evade / defy"}
+    assert formed == set(THREE), formed
+    assert len([v for v in kept if v in answers]) == 1, kept
+
+
 def test_an_addressee_is_offered_comply_defy_construe():
     """A-21 with A-22: the addressee witnessed the issue, holds its terms and no paper, and the issuing seat commands
     him (an unseated man in its land): he is offered all three answers. CONTROL: the issuer, who holds the paper and the

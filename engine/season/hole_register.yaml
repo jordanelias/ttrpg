@@ -8708,6 +8708,19 @@ rows:
     cite:      "MEASURED 2026-12-16 on this branch: seed 1 fails the test's own assertion (`has no live hold and its maker {'cohort_set_s_035'} is alive`); on the tree after the second merge seeds 0, 1 and 3 fail the same way and 2, 4, 5 hold. Not traced past that."
     source:    "workplan v16 R08.in/1 (open 74607db), Phase 4 critique"
 
+  - id:        H-1484
+    tier:      1
+    hole:      "A WRIT'S ADDRESSEE HAS NO ISSUER TO REGARD (R08.in/2, B43.11): `evade / defy` is reached only by `comply`'s ranking below it, so a man defies a writ only where the better-scored answer is defiance, which is rare. The plan's remedy for a dead arm (a regard-toward-issuer term on the two answers) cannot be built from what a person holds: a `dispensation`'s content is `{terms, to, at, force}` and the addressee's `content:dispensation` claim of a proclaimed writ carries no teller, so nothing person-side names who ordered him."
+    kind:      "MECHANISM"
+    owner:     "`engine/season/loop/effects_information.py::_mint_dispensation` and `rosters.yaml: record_kinds.dispensation` (the content keys) or `queries/world_q.py::_stamped` (a stamp on `Question`); `decision/choose.py::stance_referent`"
+    grade:     "measured"
+    default:   "one answer per writ, the better scored (`settle_answers`); the occasion row `writ` keeps both answers"
+    site:      "decision/choose.py make_ranker"
+    sweep:     []
+    unblocks:  "a defiance that follows how a man regards the one who ordered him, not only how the answer scores"
+    cite:      "MEASURED 2026-12-16 on this branch (PYTHONHASHSEED=0, two seasons): the base gave `compliance.given` / `compliance.withheld` 4 / 4 at realm seed 0 and 7 / 3 at seed 1 (every writ answered twice); the settle with the row left whole 3 / 1 and 8 / 0; the settle with the row narrowed to `comply` 4 / 0 and 8 / 0; spine `order` world, seeds 0 to 39: 40 / 0 under either."
+    source:    "workplan v16 R08.in/2 (open b9f4ecf28), B43.11"
+
   - id:        H-1181
     tier:      1
     hole:      "AN OVERDUE DATE FIRES (B36.09) BUT ITS BENCH IS NEVER ASKED. `loop/calendar.py` now fires a Date whose `due_at` has passed unfired at the next CALENDAR barrier, and forms its docket slot; `queries/world_q.py::sittings_before` (and `sitting_asked`) keys the bench question on a `date.fired` claim with `c.when == due_at`, and says in its docstring that CALENDAR fires a date only at its `due_at`. The witness claim of a late firing carries `when` = the firing tick, so `when != due_at` and `sittings_before` returns nothing: the sitting forms a slot and no judge on its bench is asked about the docketed matter. REPRODUCTION (hand-built world, a realm holds no overdue Date): plant `w.dates[d] = dict(id=d, venue=V, due_at=1, holder=<a seat id>, fired=False)` at tick 2 with a judge standing at V, run `SeasonDriver.calendar` then `witness`, and read `world_q.sittings_before(w, judge)`: [] where a Date due at the tick returns the sitting. `sitting_asked` would also count failed stages from `due_at` and not from the real firing tick."

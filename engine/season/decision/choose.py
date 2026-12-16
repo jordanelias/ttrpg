@@ -51,6 +51,7 @@ from ..queries.person_q import (
     named_station, office_factions, own_station,     # B21d.05: `duty_term`'s office and station readers
     officers_named,                                  # B21d.06: the Church officers his own ledger names (`band_stance`)
     holders_named,                                   # v14 B49.03: who his own ledger names as holding a seat (`_stance_arm`'s Office subject)
+    COMPLIANCE_GIVEN, COMPLIANCE_WITHHELD,           # B43.11: the two kinds that ANSWER a writ (`ANSWER_VERBS`)
 )
 from ..data.rosters import FACTION_BY_PROP, OCCASION_ANSWERS, is_nonneg_number, PERSON_SIDE_TRIGGERS, TRIGGER_BANDS, TRIGGER_VERBS, church_faction     # B21d.06: the bands and rows each trigger reads, and the Church
 from ..data.cast import MEMBER_BAND                                           # B21d.06: one valence step (`VALENCE_STEP`)
@@ -749,6 +750,26 @@ def settle_confidences(cands: list, scores: dict) -> tuple:
     return kept, {id(c): scores[id(c)] for c in kept}
 
 
+#: B43.11 (ED-FA-0059): THE VERBS THAT ANSWER A WRIT, derived off the rows (the verbs whose `emits` holds a kind of `WRIT_ANSWERED_KINDS`: `comply` and `evade / defy`), never spelt.
+ANSWER_VERBS = frozenset(v for v, row in VERB_TABLE.items() if {COMPLIANCE_GIVEN, COMPLIANCE_WITHHELD} & set(row.emits))
+
+
+def settle_answers(cands: list, scores: dict) -> tuple:
+    """ONE ANSWER PER WRIT (B43.11, ED-FA-0059; `settle_confidences`' shape): of the Candidates a person forms that answer ONE writ (a verb of `ANSWER_VERBS`, the same `subject`),
+    only the best-scoring survives, a tie keeping the first formed. A man answers an order once: `writs_addressed` nets a writ his ledger already holds an answer to, but both answers
+    form in one deliberation, before either is witnessed, so without this he complied and defied the one writ in one scene (8 of 8 spine worlds at two seasons). A Candidate whose verb is
+    no answer, or that names no writ, is its own group. Returns `(cands, scores)` for the kept set, `scores` keyed on `id(c)` as `score_order` wants."""
+    best: dict = {}
+    for c in cands:
+        if c.verb in ANSWER_VERBS and c.subject:
+            if c.subject not in best or scores[id(c)] > scores[id(best[c.subject])]:
+                best[c.subject] = c
+    kept = [c for c in cands if c.verb not in ANSWER_VERBS or not c.subject or best[c.subject] is c]
+    if len(kept) == len(cands):
+        return cands, scores
+    return kept, {id(c): scores[id(c)] for c in kept}
+
+
 def _gumbel(draw, pid, purpose: str) -> float:
     """ONE KEYED GUMBEL DRAW, `-log(-log(u))`, the noise `_sample_order` and `settle_conclusions` rank by. `u` is re-read from the SAME stream while it is
     0.0 (`random()` is [0,1) and log(0) is the one unusable draw): the stream advances, so the loop terminates; re-seeding would return the same value
@@ -1270,6 +1291,7 @@ def make_ranker(fx: "Fixtures", verbs: Optional[frozenset] = None,
         cands, marked = strike_scruples(p, cands, fx, draw, lambda c: _scores[id(c)])   # (Candidate, margin, score, struck): every candidate with a positive margin
         # CP-T01-05 NPC half: the person may put effort behind a contested act (`npc_effort`); `off` is a no-op.
         cands, _scores = settle_confidences(cands, _scores)       # B11.10: a telling in confidence and one not are one opportunity
+        cands, _scores = settle_answers(cands, _scores)                     # B43.11: a writ is answered once
         cands, _scores = settle_conclusions(cands, _scores, p, fx, draw)    # B11.75: where his ledger names several doers, one suspect, drawn by support
         cands, _scores = settle_efforts(cands, _scores, score, fx)
         ranked = score_order(cands, _scores)
