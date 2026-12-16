@@ -707,7 +707,9 @@ def _scenario(key):
 # per-scenario cost, heaviest first, so the pool is not left waiting on the 20,000-troop armies
 SCENARIOS = ('combined', 'combined_nohorse', 'foot', 'charge_levy', 'charge_pike', 'charge_shaken', 'charge_control',
              'numbers_1', 'numbers_2', 'numbers_3', 'fixed_1', 'fixed_2', 'fixed_3', 'head_1', 'head_2', 'head_3', 'foot_uphill', 'foot_walls')
-EVEN_SCENARIOS = ('foot', 'combined', 'combined_nohorse', 'charge_control', 'numbers_1', 'fixed_1', 'head_1')   # not foot_uphill or foot_walls: the ground favours the defender by construction, so the seats are not equal there   # the seats are the two sides: gate 3's control
+_RESULTS_ONLY = ('head_1', 'head_2', 'head_3', 'foot_uphill', 'foot_walls')   # `_fight` carries their weights and ground; `_arm_fight` does not
+# the seats are the two sides: gate 3's control; not foot_uphill or foot_walls, whose ground favours the defender by construction
+EVEN_SCENARIOS = ('foot', 'combined', 'combined_nohorse', 'charge_control', 'numbers_1', 'fixed_1', 'head_1')
 _ROW_SCENARIOS = {
     'T-1': ('foot', 'combined', 'combined_nohorse'), 'T-2': ('foot', 'combined_nohorse'),
     'T-3': ('combined', 'combined_nohorse'), 'T-4': ('foot', 'combined'),
@@ -1131,6 +1133,8 @@ def _arm_scenario(key):
     def firsthalf():
         a, b, st = _scenario(key)
         return a, b, st, _NOCMD, (1.0, 1.0)
+    if key in _RESULTS_ONLY:
+        raise ValueError(f"{key}: a scenario of the results table only (it sets weights or ground the arm table's fight does not carry)")
     if key in SCENARIOS:
         return firsthalf()
     orders = lambda cs: (_army(3, 1, fall_back=0.9), _army(3, 1, fall_back=0.9), _EVEN, (_cmd(cs), _cmd(cs)), (1.0, 1.0))
@@ -1411,7 +1415,7 @@ def arms_table(scenarios=None, arms=None, n=RESULTS_N, seed_base=0, jobs=None, o
         for label, shift, band, shows, pc, pm in rows:
             out(f"     {label:36} shift {100 * shift:+6.1f}pp vs band {100 * band:.1f}pp: {'shows' if shows else 'inside the band'}  [n {n}; choice {_pct(pc)}, mirror (control) {_pct(pm)}]")
     out("\n--- reading 5: the ten rows of the calibration table (T-1..T-10) in every arm; scenarios: the cheap ones (the two `combined` armies cost about 20 s a field, T-3 is not run) ---")
-    cheap = set(scenarios) if scenarios else {k for k in SCENARIOS if k not in ('combined', 'combined_nohorse', 'head_1', 'head_2', 'head_3', 'foot_uphill', 'foot_walls')}   # the arm path (`_arm_fight`) fights open ground at weight 1: a key it cannot build is not run in it
+    cheap = set(scenarios) if scenarios else {k for k in SCENARIOS if k not in ('combined', 'combined_nohorse') + _RESULTS_ONLY}
     for name, cfg in cols:
         buf = []
         with _applied(cfg):
