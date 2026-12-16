@@ -243,6 +243,9 @@ lanes:
       - batch: R04.c1-1
         added: 5
         behaviour: "test_case_setup_and_beats.py: an unauthored case's world and run read as before, a beat matches on the arm and not the off-arm and an uncontrolled beat is named, the echo policy leaves the hash equal and another policy moves it, a `knows:` key is refused at load, and `who:` resolves by registry id only"
+      - batch: R04.c1-1
+        added: 6
+        behaviour: "test_case_on_the_realm.py: a case is a delta on the realm; a null over shuffled causes matches no caused_by beat, a cast shuffle fails an actor-keyed beat in most permutations, unauthored cases hash as before, a setup key outside the closed set and a prehistory act that writes a terminal beat are refused at load, and prehistory goes through the real fold where a refusal fails the build"
   engine:
     base: 1043
     warrants:
