@@ -1,5 +1,5 @@
 """B32.07 (SYN_B edit 1) -- standing passes down the seat, at a discount: `queries/person_q.py::legitimacy(..., seat=, fx=)`,
-`prior_holders`, `took_by_force`, `Fixtures.presumption_gain` (H-1221, ships 0).
+`prior_holders`, `took_by_force`, `Fixtures.presumption_gain` (H-1221, ships 0.5 (the control is 0)).
 
 THE FALSIFIER: (1) `legitimacy` returns today's value for every (person, holder) pair at gain 0, with a seat or without, and for a caller that passes no seat at any gain;
 (2) at 0.5 the chain reads as the text says -- an heir reads own + 0.5 x the predecessor's, one whose predecessor `p` never heard of reads own, a third holder reads 0.25 of

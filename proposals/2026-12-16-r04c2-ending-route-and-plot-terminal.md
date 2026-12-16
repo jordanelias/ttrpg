@@ -46,8 +46,7 @@ row (B44.02); it reads, it builds nothing.
    - the seat is vacant (the target died or was stripped) and the plotter holds a `successions` title: `succeed` (B32.14's claim room reads the holders
      on the rung and the sworn men; the plotter's backers who hold seats there add their regard).
 2. What the rooms read today is not the plot's commits. B32.14's claim room sums `legitimacy` over holders, sworn men and residents and its recall room
-   sums the regard of the persons sworn to the stripped seat (stance rows and deeds); the live `commit` edges a plot opens are read only by `world_q.reception`,
-   which the turnover branch of `contest_input` replaces for `succeed` and `revoke`. So the design needs ONE addition, owned by the track that builds it: the
+   sums the regard of the persons sworn to the stripped seat (stance rows and deeds); a plot is an OUGHT Proposition and `world_q.reception` counts an OUGHT `commit` as 0, so no room has ever read a plot's commits; the turnover branch of `contest_input` replaces `reception` for `succeed` and `revoke` in any case. So the design needs ONE addition, owned by the track that builds it: the
    plotters' backers (the persons holding a live `commit` to the plot Proposition) enter the claim room as favourable members and the target's seat's
    sworn men remain the recall room; "committed" and "sworn" are different edges (`commit` and `oblige`) and are not conflated. A plot lays ambitions
    (`world_q.ambitions`) and attention before any of this; a plot whose seat is never stripped or claimed lapses with its commits.
