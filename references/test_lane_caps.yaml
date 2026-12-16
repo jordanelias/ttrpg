@@ -233,6 +233,9 @@ lanes:
       - batch: B25-fi-questioning
         added: 1
         behaviour: 'test_vm_s2_b_word.py (H-947, B25 close): the utter the chooser forms cites the claims of his own ledger that hold the cell it says and not another value of it, and the Proposition the fold mints stores them as its support; the same act with its cites taken off mints an empty support'
+      - batch: v16-T0.obs
+        added: 1
+        behaviour: 'test_strife_credit.py::test_commensurate_takes_three_values_only_at_stands (B38.01): over every pair of convinced persons of build_realm(0), commensurate takes {-1, 1} at held_reading any and {-1, 0, 1} at stands; B38.03 flips the shipped value and reads it'
   engine:
     base: 1043
     warrants:
