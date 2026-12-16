@@ -556,7 +556,9 @@ def test_case_thread_render_moves_no_hash():
     checked = filed_total = walked = 0
     for seed in range(10):
         w, d, case = hearing(seed, "case_file")
-        opened = next(c for c in w.persons[G.ACCUSER].ledger if c.predicate == "case.opened" and c.subject == case)
+        opened = next(c for p in w.persons.values() for c in p.ledger if c.predicate == "case.opened" and c.subject == case)
+        if opened not in w.persons[G.ACCUSER].ledger:                      # the opening is deposited to the bench, not the accuser (a tender is service): he holds it as he holds `c_deed`, planted
+            w.persons[G.ACCUSER].ledger.append(opened)
         fold_and_witness(w, d, cite(w, ("c_deed", opened.id, records_of(w, G.ACCUSER)[0])))
         ended = [e.kind for e in _fold(w, d, Act(id="dt", actor=G.ACCUSER, verb="determine", via=G.ACCUSER_SEAT, payload={"subject": G.ACCUSED})) if e.kind.startswith("matter.")]
         act_of = CH._act_of(w)
