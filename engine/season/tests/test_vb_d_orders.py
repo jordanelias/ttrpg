@@ -30,7 +30,7 @@ def realm():
 
 def _formed(w, verbs, hold_claims, seen=False):
     """`(verb, class of subject, subject is one of his ambitions)` for each formed Candidate of `verbs`, over every person of
-    `w`; `hold_claims` gives each person a heard claim of each of his ambitions first, `seen` a firsthand sighting of every other person
+    `w`; `hold_claims` gives each person a heard claim of each of his ambitions first, `seen` a firsthand sighting of every person he knows
     (B49.04 shipped `telling_hearers` at `seen_since_move`: a teller addresses only a man he has seen since he moved)."""
     out = []
     for pid, p in w.persons.items():
