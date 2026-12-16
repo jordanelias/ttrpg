@@ -107,8 +107,10 @@ from ..boot.realm import COHORT_PREFIX, build_realm
 ARMS = {
     "off": {},
     "weather": {"season_factor_draw": ()},      # H-26's control arm (H-549's `off ()`): the constant factor, nothing drawn; the shipped table differs
-    "bodies": {"age_step": 0.01},               # H-208's own test arm (its `sweep:`)
-    "lattice": {"lattice_coupling": 250},       # H-235's swept arm
+    # [JUSTIFIED: engine/season/hole_register.yaml H-208 -- `sweep:` names `age_step 0.01 (a test arm, not a chosen value)`; the arm reads it, it chooses nothing]
+    "bodies": {"age_step": 0.01},
+    # [JUSTIFIED: engine/season/hole_register.yaml H-235 -- `sweep:` names `250 (a test arm, not a chosen value)`; the arm reads it, it chooses nothing]
+    "lattice": {"lattice_coupling": 250},
 }
 ARMS["all"] = {**ARMS["weather"], **ARMS["bodies"], **ARMS["lattice"]}     # the union of the three
 
