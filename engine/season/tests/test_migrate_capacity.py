@@ -249,6 +249,29 @@ def test_19c_a_migrate_declines_where_it_changes_no_residence_and_where_the_ladd
     assert world_q.population(w, town) == 3, "a settler already under the town changed its count"
 
 
+def test_c6_a_migrate_to_no_rung_or_to_a_rung_nobody_lives_in_is_refused_and_says_why():
+    """S-R04.c6.01 (three refusals say why), each case's kind and clause asserted. An id that is no rung is the row's `path` clause failing: `travel.blocked` (the same fact
+    `move`'s refusal states), the read `clause:path` False riding the Event. A rung kind people do not live in (the realm: its `room` reads True, since its dwellings are summed
+    below it) is the effect's decline, `migrate.refused`, and the Event carries `(rung, lived_in, False)`; he stays where he lived and lays no leg. CONTROL: a lawful settlement
+    seats him, and persons are conserved across all three acts."""
+    from ..harness import governance_spine as G
+    from ..queries import world_q
+    w, d = _world(lambda: G.build(0))
+    who, n_persons = "lp_hearth_a", len(w.persons)
+    before = (world_q.residence_of(w)[who], world_q.home_of(w)[who], list(w.persons[who].travel_leg))
+    seen = {}
+    for key, to, kind in (("ghost", "zzz_no_such_rung", "travel.blocked"), ("realm", "lr_realm", "migrate.refused")):
+        out = _fold(w, d, Act(id=key, actor=who, verb="migrate", payload={"to": to}))
+        assert _kinds(out) == [kind], (key, _kinds(out))
+        assert (world_q.residence_of(w)[who], world_q.home_of(w)[who], list(w.persons[who].travel_leg)) == before, key
+        seen[key] = {(o.subject, o.predicate, o.value) for e in out for o in e.observed}
+    assert (who, "clause:path", False) in seen["ghost"], seen["ghost"]
+    assert ("lr_realm", "lived_in", False) in seen["realm"], seen["realm"]
+    ok = _fold(w, d, Act(id="ok", actor=who, verb="migrate", payload={"to": "lr_settlement_a"}))
+    assert _kinds(ok) == ["residence.changed"], _kinds(ok)
+    assert len(w.persons) == n_persons
+
+
 # ======================================================================================
 # 3 -- THE THROTTLE: A FULL RUNG REFUSES A NEWCOMER, AND BUILDING IS THE LEVER
 # ======================================================================================

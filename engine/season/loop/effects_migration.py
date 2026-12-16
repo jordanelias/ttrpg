@@ -15,9 +15,9 @@ from ..data.fixtures import ROUTE_PRICING_ON
 from ..data.requires import Observation
 from ..data.rosters import ARRIVAL_ONLY_KINDS, JOURNEY_VERBS
 from ..queries.person_q import addressed_to
-from ..queries.world_q import AT_STEM, DETAIN_KIND, RESIDE_KIND, has_room, home_of, leg_points, order_destination, place_of, residence_of, restrained
+from ..queries.world_q import AT_STEM, DETAIN_KIND, LIVED_IN_STEM, RESIDE_KIND, SETTLING_KINDS, has_room, home_of, leg_points, order_destination, place_of, residence_of, restrained
 from ..state.carriers import Tenure, subject_of
-from ..state.gate import NO_CHANGE, Change, Subject
+from ..state.gate import NO_CHANGE, Change, Subject, declined
 from ..state.ids import H
 from engine.dice_engine.dice_engine import DEGREE_LABEL, Degree
 from ..trace_log import TRACE
@@ -273,6 +273,11 @@ def _eff_migrate(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
     if not w.contain_ascends(a.actor, dest):
         return _decline_ascent(
             f"a migration's destination is not up the §10 ladder -> {a.actor} into {dest!r}")
+    # S-R04.c6.01: A RUNG OF A KIND NOBODY SETTLES IN (`world_q.SETTLING_KINDS`, the roster `migrate`'s `Settlement` class forms on) IS REFUSED, and says so: the row's `room` reads a province's or the
+    # realm's summed dwellings, so a hand-built act into the realm used to settle him there. Asked before `home`, which a computed act never reaches (the class is the stamper's).
+    rung = w.rungs.get(dest)
+    if rung is not None and rung.kind not in SETTLING_KINDS:
+        return declined(Observation(dest, LIVED_IN_STEM, False))
     residence = residence_of(w)
     home = residence.get(a.actor)
     if home == dest:

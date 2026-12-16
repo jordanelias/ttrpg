@@ -6829,6 +6829,12 @@ def home_when_away(w: World, p: Person) -> tuple:
 # `whereabouts_named` reads back. One owner, read by both.
 AT_STEM = "at"
 
+# S-R04.c6.01: THE PREDICATES OF THE TWO REASONS A DECLINE GIVES ON ITS REFUSAL EVENT (`state/gate.py::declined`), one owner each for the effect that names it and the test that reads it.
+# `(works, PRICED_STEM, False)`: no `works_cost` row prices the works' plan (`loop/effects_founding.py::_eff_found`). `(rung, LIVED_IN_STEM, False)`: the rung is a kind nobody settles
+# in (`loop/effects_migration.py::_eff_migrate`).
+PRICED_STEM = "priced"
+LIVED_IN_STEM = "lived_in"
+
 
 def whereabouts_named(w: World, p: Person, persons: tuple) -> tuple:
     """FOR EACH PERSON ID IN `persons` (the question's own Person referents): THE VALUE OF THE NEWEST `at` CLAIM ABOUT HIM IN `p`'S OWN LEDGER, IF IT IS A RUNG THE LADDER WOULD SEAT `p` IN

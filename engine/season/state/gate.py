@@ -2138,6 +2138,8 @@ class Change:
     # CP-T03-02: the per-party ending a fight's band Events carry (`Event.ending`); `()` for every effect
     # that is not a fight's. The gate does not read it -- the fold copies it onto the act's success Events.
     ending: tuple = ()
+    # S-R04.c6.01: THE READS A DECLINED CHANGE GIVES AS ITS REASON (`declined`); the fold puts them on the act's refusal Event beside the reads that admitted it. `()` on a change that writes.
+    why: tuple = ()
 
     def __post_init__(self) -> None:
         # H-141: `_fold` reads an EMPTY `earned` set as "every declared kind", so one named subject
@@ -2161,6 +2163,12 @@ def _nothing() -> None:
 # `NoOpReceipt` on it like on any other write that moved nothing, so "the effect declined" and "the
 # effect ran and changed nothing" reach the fold through ONE channel and emit ONE refusal.
 NO_CHANGE = Change((), _nothing)
+
+
+def declined(*why: "Observation") -> Change:
+    """S-R04.c6.01: `NO_CHANGE` THAT SAYS WHY. The effect writes nothing, so the fold emits the row's `write`-clause refusal as it does for `NO_CHANGE`; `why`, the `Observation`s of the reason,
+    ride that Event (`loop/resolve.py::_fold`). A decline whose reason a witness cannot read off the admitting reads (they all passed) names it here."""
+    return Change((), _nothing, why=tuple(why))
 
 
 def death_subjects(w: "World", who: str, earns, fields: Optional[tuple] = None) -> tuple:

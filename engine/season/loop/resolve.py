@@ -746,9 +746,10 @@ def _fold(self, w: "World", token: Token, a: Act,
     def ev(kinds, changes=None):
         return _act_events(self, w, a, kinds, changes, _degree, tuple(verdict.observed) + looked + _shown, _sitting)
 
-    def refuse(kinds):
+    def refuse(kinds, why=()):
         # B07.10: a refusal is a precondition failed, never an outcome (04 §C.4), so a task act's refusal carries no band.
-        return _act_events(self, w, a, kinds, None, _refusal_degree(row, _degree), verdict.observed, _sitting)
+        # S-R04.c6.01: `why` -- the reads a declined effect gave as its reason (`Change.why`) -- rides the Event after the reads that admitted it.
+        return _act_events(self, w, a, kinds, None, _refusal_degree(row, _degree), tuple(verdict.observed) + tuple(why), _sitting)
 
     # §E2's first two steps, THROUGH THE ONE OWNER (`_admits`): `resolve()`'s contest branch never
     # enters this function, so written out here they would be skipped there.
@@ -852,7 +853,7 @@ def _fold(self, w: "World", token: Token, a: Act,
                                chose="emit the refusal, not the success",
                                alternatives=["emit `emits:` anyway (publishes an event for a "
                                              "state change that did not happen)"])
-                return refuse(_demand_earned(w, a, row.refusal_for(WRITE_CLAUSE), False) or (FOLD_REFUSED,))
+                return refuse(_demand_earned(w, a, row.refusal_for(WRITE_CLAUSE), False) or (FOLD_REFUSED,), carried.get("why", ()))
         # ⚠ H-143 (B03.76): THE GATE'S REFUSAL EMITS TOO, `04 §C`'s row *"a refusal emits, never
         # raises"* (MECHANICAL). `NotYours` is F3's judgment that the write is not the actor's; a
         # precondition that admitted what the gate then refuses would end the season here, where
@@ -1681,6 +1682,8 @@ def _apply_write(self, w: "World", token: Token, a: Act, kind: str, fld: str, ef
     # body moved (put back, then `not_yours`); its docstring states the bounds (a value mutated in
     # place escapes; anything moved is refused, lawful or not, since a body is not a write).
     change = w.effect_body_observed(lambda: eff(w, a, resolution), a.actor, a.via, kind, fld)
+    if carried is not None and isinstance(change, Change) and change.why:      # S-R04.c6.01: a decline's reason, for `_fold`'s refusal (before the gate's own type check, which refuses a non-`Change`)
+        carried["why"] = change.why
     got = w.write(fld, token, None, record_kind=kind, fieldname=fld, driver="Act",
                   actor=a.actor, via=a.via, change=change)
     # ⚠ AN EFFECT MAY EARN SOME OF ITS DECLARED KINDS AND NOT OTHERS. A subject that earns `None`
