@@ -1107,7 +1107,7 @@ def _eff_tend(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     only by a fight's lasting mark (`_marks`) -- of which `Fixtures.tend_share` lands (R04.c2d B37p.04: 0.5 ships, a share, so a wound mends in more than one tend;
     1.0 is the whole headroom), taken whole at a full band, because the `share` term is the commons of a fabric and a body has none, and
     `f(degree)` is `rosters.yaml: task_fraction`'s share of it (B07.02, `H-164`; the identity with no band, share 1; a share whose floored headroom is
-    nothing writes the body to itself, which the gate reads as no change -> `tend.refused`). So one tender restores a person whole in one act, as
+    nothing writes the body to itself, which the gate reads as no change -> `tend.refused`). So one tender restores a person whole in one act at `tend_share` 1.0 (the control; 0.5 ships, R04.c2d B37p.04), as
     one hand raises a fabric to its ceiling [ASSUMPTION; medium; Jordan to correct; revert: a swept
     fixture fraction of the headroom -- #453's *'fast partial and slow full form'*, C-48].
 
@@ -1129,7 +1129,7 @@ def _eff_tend(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     # B07.02 (18-A edit 5, D-05): the band lets a share of the headroom land (`_scaled`; share 1, or no band, is the whole).
     # R04.c2d B37p.04 (CP-T10-04 items 3, 4): `tend` HEALS `tend_share` OF THE HEADROOM to the ceiling (floored), then the band's share of that; `tend_share` 1.0 is the whole headroom as before.
     headroom = int((max(p.body, p.body_ceiling) - p.body) * w.fixtures.get("tend_share"))
-    whole = p.body + _scaled(headroom, res, ceil=True)     # B12c premise check: a Partial on a unit of headroom moves it, not 'refused'
+    whole = p.body + _scaled(headroom, res, ceil=True)     # B12c premise check: a Partial on a unit of headroom moves it at `tend_share` 1.0; at the shipped 0.5 a unit floors to 0 and is 'refused' (the named mend closes it)
 
     def perform() -> None:
         p.body = whole

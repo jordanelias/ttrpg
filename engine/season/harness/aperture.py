@@ -122,7 +122,7 @@ from typing import Any, Callable
 
 from ...substrate import composition
 from ..data.matrix import MATRIX
-from ..data.requires import UNKNOWN, binding_from_act, evaluate
+from ..data.requires import SPELL_STEM, UNKNOWN, binding_from_act, evaluate
 from ..data.rosters import (CLAIM_SOURCES, GRADED_TASKS, QUESTION_AGGREGATION, QUESTION_SOURCES, RECORD_KINDS,
                             TENURE_KINDS)
 from ..data.verbs import COUNTERPARTY_CLAUSE, EMITTED_KINDS, VERB_TABLE, WRITE_CLAUSE
@@ -474,7 +474,7 @@ def _death_cause(d, e, act, by_id) -> str:
     for _ in range(8):
         if ev is None:
             break
-        if any(str(o.predicate).startswith("spell:") for o in _observed_of(ev)):
+        if any(str(o.predicate).startswith(f"{SPELL_STEM}:") for o in _observed_of(ev)):
             return "spell"
         if ev.kind == "stores.changed":
             return "hunger"

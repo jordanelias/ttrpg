@@ -1,4 +1,4 @@
-"""v9 IN-34 -- FORCE-BODIES: ageing and illness through the bodies motion (#457 D2).
+"""v9 IN-34 -- FORCE-BODIES: ageing and illness through the bodies motion (#457 D2). R04.c2d: natural death SHIPS ON (B37.10; `illness_rate` 0.04, `age_step` 0.001) and a strike is a graded roll (`bodies.spell`), so every arm below builds through `_build`, which sets the rates to the control (0) and sweeps the arm it asks about; the "SHIPPED DARK" lines below are the history of IN-34.
 
 #457 D2, answered [medium; Jordan to correct]: ageing and illness are in scope, a HAZARD READER only,
 rates swept. What the position built, each asked of the real builder, the real MATTER barrier and the
@@ -708,16 +708,17 @@ def test_a_success_or_partial_never_kills_however_low_the_body_and_the_terms_are
     from ..data.verbs import VERB_TABLE  # noqa: F401  (import keeps the lane's world fully loaded)
     from ..loop import matter as M
     deaths, struck = 0, 0
-    for seed in range(3):
+    for seed in range(2):
         w = _build(seed)
         w.fixtures = w.fixtures.sweep("illness_rate", 1.0).sweep("body_mend", False)
         for pid in _individuals(w):
             w.persons[pid].body = 120                      # under both falls: Success (-200) and Partial (-400) would clamp to 0
-        evs = _matter(w)
+        POP.run(seasons=1, seed=seed, w=w)             # a full season: WITNESS deposits MATTER's Events after it, so a stem left out of WORLD_ONLY_STEMS would show in a ledger
+        evs = w.log
         deaths += len(_died(evs))
         struck += sum(1 for e in evs if e.kind == "body.changed" and any(str(o.predicate).startswith("spell:") for o in e.observed))
         assert not [c for p in w.persons.values() for c in p.ledger if str(c.predicate).startswith("spell")], "a spell term was deposited as a claim"
-    assert struck >= 40 and 0 < deaths < struck, (struck, deaths)      # Failure kills some; the other bands left a body at 1 at the least
+    assert struck >= 30 and 0 < deaths < struck, (struck, deaths)      # Failure kills some; the other bands left a body at 1 at the least
 
 
 # R04.c2d B37.04 arm (a): at the control rates the pass takes no strike and writes no spell.

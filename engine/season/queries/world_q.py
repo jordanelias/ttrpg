@@ -33,7 +33,7 @@ from engine.dice_engine.fmath import ltr_sum
 
 from ..data import geography as geo_data                    # B12b.02: `route`'s settlement graph and its pure shortest path
 from ..data.arrangements import ARRANGEMENTS, in_form      # B24p.16: `proceeding_row`
-from ..data.requires import (
+from ..data.requires import (SPELL_STEM, 
     KNOWN_PERSON_CLAIM, RECORD_SOURCED_OPERANDS, SENSITIVITY_STEMS, SHORTFALL_PREDICATE, STOCK_PREDICATE, UNKNOWN, Observation, binding_from_act, binding_of, evaluate,
 )
 from ..data.rosters import (
@@ -1977,6 +1977,8 @@ def body_hazard(w: World, pid: str) -> float:
     if p.is_cohort or (age_step == 0 and illness == 0):
         return 0.0
     want = w.fixtures.get("spell_want_factor")
+    if any(not (isinstance(v, (int, float)) and 0 <= v < float("inf")) for v in (want or {}).values()):     # `not ... <=`: a NaN or negative factor is refused, not read as 1
+        raise ValueError(f"spell_want_factor {want!r} holds a value that is not a finite non-negative number (H-1244)")
     want_term = 1
     if illness and want:
         settlement = home_settlement(w, pid)
@@ -1998,9 +2000,9 @@ def spell_terms(w: World, pid: str) -> tuple:
     """R04.c2d B37.04: WHAT A SPELL READ OF `pid`, as `Observation`s for the `body.changed` it writes -- `spell:season` the season of the year, `spell:want` the
     `hunger` band of his home settlement (`none` where he has none), `spell:age` his seasons past `age_onset` -- so the cause is on the record, not in a comment."""
     settlement = home_settlement(w, pid)
-    return (Observation(pid, "spell:season", SEASONS_OF_YEAR[season_of_year(w)]),
-            Observation(pid, "spell:want", hunger(w, settlement)[0] if settlement is not None else "none"),
-            Observation(pid, "spell:age", max(0, age_of(w, pid) - w.fixtures.get("age_onset"))))
+    return (Observation(pid, f"{SPELL_STEM}:season", SEASONS_OF_YEAR[season_of_year(w)]),
+            Observation(pid, f"{SPELL_STEM}:want", hunger(w, settlement)[0] if settlement is not None else "none"),
+            Observation(pid, f"{SPELL_STEM}:age", max(0, age_of(w, pid) - w.fixtures.get("age_onset"))))
 
 
 def quiet_since(w: World, pid: str, kinds: tuple) -> int:

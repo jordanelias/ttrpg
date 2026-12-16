@@ -913,7 +913,7 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
         keyed = draw_factory(w.world_seed, lambda: w.tick)
         struck = tuple(pid for pid in sorted(w.persons)
                        if (hazard := world_q.body_hazard(w, pid)) > 0 and keyed(pid, "body_hazard").random() < hazard)
-        if struck:
+        if struck and floors_body:
             degrees = dict(_step_call(SPELL)(world_q.spell_input(w, struck, lambda person: party_end(person, w.fixtures))).rows)
             top, last = max(floors_body.values()), min(floors_body.values())
             step = int(w.fixtures.get("spell_step"))
@@ -928,6 +928,8 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
                     after = 0 if kills else min(was, last - 1)
                 else:
                     after = max(1, was - step * (2 if degree == Degree.PARTIAL else 1))     # only a failing roll kills: Success and Partial leave him at 1 at the least
+                if after == was and not kills:
+                    continue        # a body already at the least a roll leaves it (a mark's ceiling, or 1) is no change, and no write
                 fell = _write_body(w, token, pid, person, after, world_q.spell_terms(w, pid))
                 emitted.extend(_crossings(w, pid, floors_body, was, person.body, fell.id if fell else None))
                 if kills:
