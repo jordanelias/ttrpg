@@ -9,3 +9,9 @@ scale:
     ruling council'' -- the faction''s own governing body, which (absent a narrower territory in the text)
     sits at the top of that faction''s own ladder, realm scale, consistent with how this corpus already
     reads a faction''s council seats.'
+# B39.14 (`CORE_case` edit 5): the case's span as a whole number of seasons; the source states it as prose ('ongoing').
+# A span-only `setup:` names the `template` base and states no delta, so the world is `build_at`'s, unchanged.
+setup:
+  base: template                  # status: seed [ASSUMPTION; drafted for Jordan's correction] -- a span-only row: `build_at`'s world, no delta
+  span_seasons: 2                 # status: seed [ASSUMPTION; drafted for Jordan's correction] -- the source's span has no end; two seasons is D-17's gate horizon, an observation window
+  ongoing: true                   # status: seed [ASSUMPTION; drafted for Jordan's correction] -- the source says the case does not end
