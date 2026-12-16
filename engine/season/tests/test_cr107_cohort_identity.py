@@ -12,6 +12,9 @@ loader (`cohort_rows`, `seat_cohorts`) and the real readers (`world_q.commensura
 
 B11F1.04, the shipped rows: the realm seats one cohort per `cohorts.yaml` row, each carrying its row's heritage and creeds, and no
 rung's summed weight is over `capacity`. The counts are read from the file, never a literal.
+
+B11F1.05, the Schoenland heritage engages Altonia (CR-107; v11 part 16 head item 4): `heritage_regard` reads a planted hearer who
+believes a teller `schoenlander`, and the shipped S-037 cohort's own engaged creed still reads 1.
 """
 
 from __future__ import annotations
@@ -20,10 +23,13 @@ import pytest
 
 from ..boot.realm import COHORT_PREFIX, build_realm, cohort_rows, seat_cohorts
 from ..gaps import Forbidden, Unspecified
+from ..data.fixtures import DEFAULT_FIXTURES
+from ..data.rosters import SEEN_PREDICATE, STANCE_MAX
+from ..epistemic import Seen
 from ..harness import probes as P
 from ..loop import witness as WIT
-from ..queries import world_q
-from ..state.carriers import Claim, Site
+from ..queries import person_q, world_q
+from ..state.carriers import Claim, Person, Site
 
 ORTHODOX, REVIVAL = {"solmund_orthodoxy": 5}, {"einhir_restoration": 5}
 GAIN, CEILING, TOLD = 0.5, 100, 50           # the telling lands below the ceiling, so a credit can raise it
@@ -123,3 +129,22 @@ def test_cr107_the_shipped_rows_seat_one_cohort_per_row_and_none_over_capacity()
         assert (seated[pid].heritage, seated[pid].conviction, seated[pid].weight) == (r["heritage"], r["conviction"], r["weight"]), pid
         held[r["rung"]] = held.get(r["rung"], 0) + r["weight"]
     assert len(held) >= 1 and all(held[rung] <= world_q.capacity(w, rung) for rung in held), "a rung's summed cohort weight is over capacity"
+
+
+def _regard_of_believed(heritage: str, civics: int, einhir: int) -> float:
+    """`heritage_regard` of a hearer holding the given creeds who SAW a teller marked `heritage` (the reader's own input)."""
+    p = Person("h", conviction={"altonian_civics": civics, "einhir_restoration": einhir})
+    p.ledger.append(Claim("c_seen", "h", "Hh", SEEN_PREDICATE, Seen(stratum="speech", marks=(heritage,), who="x"), 1, "firsthand", 100, "own"))
+    return person_q.heritage_regard(p, "x", DEFAULT_FIXTURES.sweep("heritage_gain", 1.0))
+
+
+def test_cr107_the_schoenland_cohort_engages_altonian_civics():
+    # a believed schoenlander colours regard through the hearer's altonian_civics, as an altonian does, and not through his einhir creed
+    assert _regard_of_believed("schoenlander", 5, 0) == STANCE_MAX == _regard_of_believed("altonian", 5, 0)
+    assert _regard_of_believed("schoenlander", 0, 5) == -STANCE_MAX
+    # the control: the other four heritages read as they did (southern_einhir -> einhir, altonian -> altonia, northern and central none)
+    assert _regard_of_believed("southern_einhir", 0, 5) == STANCE_MAX and _regard_of_believed("southern_einhir", 5, 0) == -STANCE_MAX
+    assert _regard_of_believed("northern_einhir", 5, 5) == _regard_of_believed("central_einhir", 0, 0) == 0.0
+    # the falsifier: the shipped S-037 cohort's engaged creed still reads 1 (the cohort holds the key the cell now engages)
+    (row,) = [r for r in cohort_rows() if r["rung"] == "set_s_037"]
+    assert row["heritage"] == "schoenlander" and row["conviction"]["altonian_civics"] == 1

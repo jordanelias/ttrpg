@@ -144,7 +144,8 @@
     ],
     "engages": {
       "southern_einhir": "einhir",
-      "altonian": "altonia"
+      "altonian": "altonia",
+      "schoenlander": "altonia"
     }
   },
   "capabilities": {

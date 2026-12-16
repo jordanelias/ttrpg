@@ -101,7 +101,7 @@
 #       V2 no band data (altonian, schoenlander): the heritage's ENGAGED affiliation (descriptor_registry.yaml:245-247)
 #          = median_low of the engaged affiliation over the cast rows of that people's faction (the faction whose cast
 #          rows carry the heritage: altonian -> Altonia, NPC-011; median of 3/4/5 = 4); every other member 1.
-#          schoenlander has NO `engages:` cell, so V2 gives it 1 throughout.
+#          schoenlander engages altonia (B11F1.05), so its regard is read through altonian_civics; V2 still gives the cohort 1 throughout.
 #       [ASSUMPTION; medium; Jordan to correct; revert: 1 everywhere]
 #     (s = solmund_orthodoxy, e = einhir_restoration, c = altonian_civics)
 
