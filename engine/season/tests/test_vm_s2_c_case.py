@@ -63,7 +63,7 @@ def test_every_case_file_carries_its_openers_charge():
     assert _kinds(_fold(w, d, _open("oc", said=said, subject=PARTY))) == ["case.opened"]
     file = w.records["rec:oc"]
     assert file.kind == "case"
-    assert file.subject_matter == {"terms": PARTY, "charge": said._asdict(), "arrangement": None}, file.subject_matter
+    assert file.subject_matter == {"terms": PARTY, "charge": said._asdict(), "arrangement": None, "accuser": DUKE}, file.subject_matter
     assert _held(w, DUKE, file.subject_matter["charge"]), "the charge is a claim the opener holds"
     # `ABOUT_KEYS` reads what a case file is about from its `terms` (the one owner of "what a document is about")
     assert person_q.ABOUT_KEYS["case"] == "terms"
@@ -73,7 +73,7 @@ def test_every_case_file_carries_its_openers_charge():
         w = scenarios.run("hearing", seed, 1)["world"]
         for rec, e, act in _case_events(w):
             sm = rec.subject_matter
-            assert rec.kind == "case" and set(sm) == {"terms", "charge", "arrangement"}, (seed, rec.id, sm)
+            assert rec.kind == "case" and set(sm) == {"terms", "charge", "arrangement", "accuser"}, (seed, rec.id, sm)
             said = act.payload.get("said")
             assert sm["terms"] == act.payload["subject"]
             if said is None:                   # a hand-built opening (the hearing's premise) says nothing
@@ -377,3 +377,43 @@ def test_a_tie_refused_for_himself_names_the_clause_and_a_live_bond_its_own_read
     (e,) = scenarios.step(w, d, Act("t3", TIE.ACTOR, "tie", payload=formed.payload))
     assert e.kind == "tie.refused" and _decided_by(e) == (TIE.PARTNER, f"untied:{TIE.ACTOR}", False), e.observed
     assert not [o for o in e.observed if o.predicate.startswith("clause:")]
+
+
+def test_a_confession_reads_the_confessors_own_claim_of_his_deed():
+    """S-R04.c3.05 (H-310): the Duke charges the prisoner with a deed (`record.forged`, the charge on the case file); at every band that files (Overwhelming, Success, Partial) the interrogation files a confession
+    ONLY where the prisoner's own ledger holds a claim of that deed as his (`(prisoner, record.forged, True)`), and files none, the act refused as written nothing, where it holds none. CONTROL: the same world
+    and bands with his claim planted file the stage as `test_a_confession_is_filed_by_degree` reads it."""
+    checked = 0
+    for planted in (False, True):
+        for band in ("Overwhelming", "Success", "Partial"):
+            w, d, act = _jailed_world("none")
+            charge = Said(ARREST.PRISONER, "record.forged", True, 100)
+            assert _kinds(ARREST._fold(w, d, ARREST._act("oc", "open_case", ARREST.DUKE, ARREST.SEAT, subject=ARREST.PRISONER, said=charge))) == ["case.opened"]
+            if planted:
+                w.persons[ARREST.PRISONER].ledger.append(Claim("c_own", ARREST.PRISONER, ARREST.PRISONER, "record.forged", True, 0, "firsthand", 100, "own"))
+            (item,) = [i for i in w.docket if i["matter"] == ARREST.PRISONER]
+            w.step = Step.RESOLVE
+            out = ARREST._fold_at(w, d, band, act)
+            got = _confessions(w, item["case"])
+            if planted:
+                assert len(got) == 1 and _kinds(out) == list(ARREST.VERB_TABLE["interrogate"].emits_by_degree[band]), (band, _kinds(out))
+            else:
+                assert got == [] and _kinds(out) == ["interrogation.refused"], (band, _kinds(out))
+            checked += 1
+    assert checked == 6
+
+
+def test_a_lone_half_confession_is_no_proof_level():
+    """S-R04.c3.03 (H-954 (2)): the case file's one confession stands as a proof level for the questioner by its weight -- Success 1.0 one level, Partial 0.5 NONE (half a proof is not one: the exact half is not
+    rounded up), Failure nothing filed. Read through the roll's own counter (`roll.standing_levels` over the file's exhibits), the one the sitting's board reads too. CONTROL: two Partial halves on one file make one."""
+    import importlib
+    roll = importlib.import_module("modules.social_contest.roll")
+    got = {}
+    for band in ("Overwhelming", "Success", "Partial", "Failure"):
+        w, d, act = _jailed_world("case")
+        (item,) = [i for i in w.docket if i["matter"] == ARREST.PRISONER]
+        ARREST._fold_at(w, d, band, act)
+        held = [e for e in _exhibits_of(w, item["case"]) if e.kind == person_q.CONFESSION_MATTER]
+        got[band] = roll.standing_levels(held, "for")[0]
+    assert got == {"Overwhelming": 1, "Success": 1, "Partial": 0, "Failure": 0}, got
+    assert roll.standing_levels([type("E", (), {"weight": 0.5, "side": "for"})(), type("E", (), {"weight": 0.5, "side": "for"})()], "for") == (1, 0)

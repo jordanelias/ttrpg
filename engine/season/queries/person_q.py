@@ -126,7 +126,7 @@ def forgiven_since(p: Person, referent: str, every: bool = False):
 
 
 def deeds_judged(p: Person, referent: str, scar_shift: float = 0.0, sworn_bond: float = 0.0, counterparty_arm: Optional[str] = None,
-                 hold: str = _CONTROL_SCAR_HOLD, mass: float = _CONTROL_SCAR_MASS, kin_bond: float = 0.0) -> tuple:
+                 hold: str = _CONTROL_SCAR_HOLD, mass: float = _CONTROL_SCAR_MASS, kin_bond: float = 0.0, impeach_gain: float = 0.0) -> tuple:
     """`(judged, told)`: WHAT `p` MAKES OF THE DEEDS THEY HOLD ABOUT `referent`, by `p`'s OWN
     pursuits (v9 IN-18 `G1`, telling workplan §3's `regard` row). A deed claim is an event-kind
     claim `(referent, <kind>, True)` -- WITNESS's first deposit, or a told copy of one -- with
@@ -172,7 +172,7 @@ def deeds_judged(p: Person, referent: str, scar_shift: float = 0.0, sworn_bond: 
     `counterparty_arm` is `Fixtures deed_counterparty` (B10.20, H-474; `None` is the control, `paired_only`): at `person_subject` a deed
     whose verb row takes a Person as its subject is weighed by the judge's bond to the one it was done to (`deed_term`).
     `kin_bond` is `Fixtures kin_bond` (B42.12, H-942; `0.0` is the control): `_bond` adds it, as it adds `sworn_bond`, for a judge who holds a `bond:kin` claim of the patient."""
-    return _split_deeds(p, referent, scar_shift, sworn_bond, deed_term, counterparty_arm, hold, mass, kin_bond)
+    return _split_deeds(p, referent, scar_shift, sworn_bond, deed_term, counterparty_arm, hold, mass, kin_bond, impeach_gain)
 
 
 def sentenced_deeds(p: Person, referent: str, regard_gain: float = 0.0) -> float:
@@ -195,7 +195,7 @@ def sentenced_deeds(p: Person, referent: str, regard_gain: float = 0.0) -> float
 
 
 def _split_deeds(p: Person, referent: str, scar_shift: float, sworn_bond: float, worth, counterparty_arm: Optional[str] = None,
-                 hold: str = _CONTROL_SCAR_HOLD, mass: float = _CONTROL_SCAR_MASS, kin_bond: float = 0.0) -> tuple:
+                 hold: str = _CONTROL_SCAR_HOLD, mass: float = _CONTROL_SCAR_MASS, kin_bond: float = 0.0, impeach_gain: float = 0.0) -> tuple:
     """`(judged, told)` OF `attributed_deeds(p.ledger, referent)`, each claim worth `worth(p, axis_w, c, sworn_bond, counterparty_arm, seen_of, kin_bond=kin_bond)` and split by
     `firsthand`: the one walk `deeds_judged` (`worth` = `deed_term`, the raw sum) and `regard_steps` (`worth` = `deed_steps`, stance steps) share.
     `seen_of` is the holder's `_seen_index`, built once for the walk and only if a worth asks for it (B10.20).
@@ -207,7 +207,7 @@ def _split_deeds(p: Person, referent: str, scar_shift: float, sworn_bond: float,
     for c, factor in attributed_deeds(p.ledger, referent, forgiven_since(p, referent, every=True)):
         if axis_w is None:
             axis_w = projected_axes(p, scar_shift, hold=hold, mass=mass)
-        v = worth(p, axis_w, c, sworn_bond, counterparty_arm, seen_of, kin_bond=kin_bond) * factor
+        v = worth(p, axis_w, c, sworn_bond, counterparty_arm, seen_of, kin_bond=kin_bond, impeach_gain=impeach_gain) * factor
         # FIRSTHAND only is judged (`dissents`' and `record`'s precedent, `decision/options.py`):
         # a `told_by` claim whose chain is empty is still hearsay, and lands in `told`.
         if c.firsthand:
@@ -218,10 +218,10 @@ def _split_deeds(p: Person, referent: str, scar_shift: float, sworn_bond: float,
 
 
 def deeds_judged_steps(p: Person, referent: str, scar_shift: float = 0.0, sworn_bond: float = 0.0, counterparty_arm: Optional[str] = None,
-                       hold: str = _CONTROL_SCAR_HOLD, mass: float = _CONTROL_SCAR_MASS, kin_bond: float = 0.0) -> tuple:
+                       hold: str = _CONTROL_SCAR_HOLD, mass: float = _CONTROL_SCAR_MASS, kin_bond: float = 0.0, impeach_gain: float = 0.0) -> tuple:
     """`deeds_judged`' `(judged, told)` IN STANCE STEPS (`deed_steps` for `deed_term`; B10.09, `Fixtures regard_unit` `stance`): the same
     claims, the same `firsthand` split, each deed worth a cosine. `regard`'s `stance` arm is the one reader; `deeds_judged` is unchanged."""
-    return _split_deeds(p, referent, scar_shift, sworn_bond, deed_steps, counterparty_arm, hold, mass, kin_bond)
+    return _split_deeds(p, referent, scar_shift, sworn_bond, deed_steps, counterparty_arm, hold, mass, kin_bond, impeach_gain)
 
 
 def holds_dispute(p: Person, referent: str, scar_shift: float = 0.0, sworn_bond: float = 0.0, counterparty_arm: Optional[str] = None,
@@ -417,7 +417,7 @@ def attributed_deeds(ledger, referent: str, mark=_UNMARKED):
             yield c, factor
 
 
-def deed_term(p: Person, axis_w: dict, c, sworn_bond: float = 0.0, counterparty_arm: Optional[str] = None, seen_of=None, *, kin_bond: float = 0.0) -> float:
+def deed_term(p: Person, axis_w: dict, c, sworn_bond: float = 0.0, counterparty_arm: Optional[str] = None, seen_of=None, *, kin_bond: float = 0.0, impeach_gain: float = 0.0) -> float:
     """WHAT ONE OF `attributed_deeds`' CLAIMS IS WORTH TO `p`, whose projected pursuits are `axis_w`:
     a paired deed `lean · bond` (`_lean`, `_bond` on the claim's patient, IN-58), any other
     `deed_valence`. The same numbers `paired_deed_term` and `deed_valence` give; `deeds_judged` and
@@ -433,6 +433,8 @@ def deed_term(p: Person, axis_w: dict, c, sworn_bond: float = 0.0, counterparty_
         lean = _lean(axis_w, c.predicate)
         return _paired_weight(p, c, lean, sworn_bond, kin_bond) if lean else 0.0
     lean = deed_valence(axis_w, c)
+    if lean and c.predicate == IMPEACHMENT_FAILED:       # B27.29: the cost of a failed impeachment, `Fixtures impeachment_gain` (control 0.0: no cost), at the one scoring
+        lean *= impeach_gain
     if lean and done_to_holder(c):
         return lean * _bond(p, p.id, lean)
     return lean * _toward_counterparty(p, c, lean, counterparty_arm, seen_of) if lean else lean
@@ -447,7 +449,7 @@ def done_to_holder(c) -> bool:
 
 
 def deed_steps(p: Person, axis_w: dict, c, sworn_bond: float = 0.0, counterparty_arm: Optional[str] = None, seen_of=None, *,
-               patient: Optional[str] = None, kin_bond: float = 0.0) -> float:
+               patient: Optional[str] = None, kin_bond: float = 0.0, impeach_gain: float = 0.0) -> float:
     """WHAT ONE OF `attributed_deeds`' CLAIMS IS WORTH TO `p` IN STANCE STEPS (B10.09, `Fixtures regard_unit` `stance`): `deed_term`'s
     sibling, the deed's alignment as a cosine -- `pursuit_cosine_axes` of the holder's projected pursuits `axis_w` against the deed
     kind's row on the axes (`align_kind`), in `[-1, +1]` -- so an unpaired deed is at most one valence step, the unit of a stance
@@ -464,6 +466,8 @@ def deed_steps(p: Person, axis_w: dict, c, sworn_bond: float = 0.0, counterparty
         return 0.0
     if c.predicate in PAIRED_KINDS:
         return cos * _bond(p, c.subject if patient is None else patient, cos, sworn_bond, kin_bond)
+    if c.predicate == IMPEACHMENT_FAILED:        # B27.29: as `deed_term`'s scaling
+        cos *= impeach_gain
     if done_to_holder(c):
         return cos * _bond(p, p.id, cos)
     return cos * _toward_counterparty(p, c, cos, counterparty_arm, seen_of)
@@ -516,6 +520,7 @@ def attackers_of(ledger, patient: str, kinds: frozenset, window: int = 1, strata
 # yielder alone, so its claim's subject IS its doer and is judged for its own subject, as an unpaired deed is.
 # B27.03 (`rosters.yaml: counterparty_kinds`): PLUS THE KINDS A SENTENCE'S EVENT EMITS, whose claim subject is the one the deed was done to (`epistemic._public_edge_ends` names the convicted); one row emits each, so the
 # test above does not count them.
+IMPEACHMENT_FAILED = "impeachment.failed"      # B27.29: the answering speech's Failure kind (`loop/resolve.py::IMPEACHMENT_FAILED`, `verb_table.yaml: speak`); scored by `deed_term` and `deed_steps` at `Fixtures impeachment_gain`
 PAIRED_KINDS = frozenset(k for k in _verbs.DEED_KINDS if k not in _verbs.KIND_VERB and k not in DOER_SUBJECT_KINDS) | COUNTERPARTY_KINDS
 # The strata of the rows that emit each paired kind: a `seen` claim pairs with a deed of that kind
 # only if what the witness saw was an act of one of them (`Seen.stratum`). Every channel showing
@@ -1041,7 +1046,7 @@ def regard_parts(p: Person, referent: str, fx=None) -> RegardParts:
         arm = fx.get("deed_counterparty")
         if arm not in DEED_COUNTERPARTIES:
             raise ValueError(f"deed_counterparty {arm!r} is not in rosters.yaml: deed_counterparties {sorted(DEED_COUNTERPARTIES)} (H-474)")
-        args = (p, referent, fx.get("scar_weight_shift"), fx.get("sworn_bond"), arm, fx.get("scar_hold"), fx.get("scar_primary_mass"), fx.get("kin_bond"))
+        args = (p, referent, fx.get("scar_weight_shift"), fx.get("sworn_bond"), arm, fx.get("scar_hold"), fx.get("scar_primary_mass"), fx.get("kin_bond"), fx.get("impeachment_gain"))
         if jg or tg:
             raw_judged, raw_told = (deeds_judged_steps if unit == "stance" else deeds_judged)(*args)
             judged, told = jg * raw_judged, tg * raw_told

@@ -36,6 +36,8 @@ derives what stands against it.
 """
 from __future__ import annotations
 
+import math
+
 import functools
 from typing import Optional
 
@@ -163,8 +165,10 @@ def obstacle(inp: SocialContestInput) -> tuple:
 
 
 def _units(x: float) -> int:
-    """whole units of a weight, rounded half up (OBS §3); a negative one is no unit. The host's `proofs` source counts its own quantity the same way."""
-    return int(max(0.0, x) + 0.5)
+    """whole units of a weight, a HALF NOT ROUNDED UP (S-R04.c3.03, H-954 (2)): half a proof is not one level. A lone Partial confession, weight 0.5, was one whole level, so the band weights 1.0, 1.0, 0.5, 0 read as
+    the levels 1, 1, 1, 0; rounded to the nearest whole with the exact half going down (`ceil(x - 0.5)`), they read 1, 1, 0, 0, and every other weight rounds as it did (a derived 0.97 is one level, 1.5 is one, 2.5 is two).
+    Two halves still make one, the weights being summed before they are counted. A negative one is no unit. The host's `proofs` source (`sigma._units`) is a different quantity and keeps its own rounding."""
+    return max(0, math.ceil(x - 0.5))
 
 
 def proof_levels(inp: SocialContestInput) -> tuple:
@@ -180,7 +184,7 @@ def proof_levels(inp: SocialContestInput) -> tuple:
 
 def standing_levels(held, side: str) -> tuple:
     """`(n_for, n_against)`: THE ONE COUNTER OF WHAT STANDING WEIGHT IS WORTH IN LEVELS (B24.21): whole units of the weight `held` (items `standing` left) puts for `side` and,
-    separately, of the weight it puts for the other side, each rounded half up (`_units`; OBS §3). `proof_levels` counts the roll's exhibits with it and `proceeding.py::_lever`
+    separately, of the weight it puts for the other side, each to the nearest whole, an exact half going down (`_units`). `proof_levels` counts the roll's exhibits with it and `proceeding.py::_lever`
     the sitting's board, so one quantity has one rounding. An item with no side counts for neither."""
     mine = sum(it.weight for it in held if it.side == side)
     theirs = sum(it.weight for it in held if it.side is not None and it.side != side)

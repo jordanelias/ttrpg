@@ -63,7 +63,7 @@ from .person_q import DUTY_OATHS, DUTY_PROBATION, SOVEREIGN_FACTION, TIE_KIND, c
 # (`OPENERS-DERIVE`); `endings_reached` evaluates the `ENDINGS` vocabulary imported above.
 # v10 REM-21: `DECLARED_CLASSES`, the referent classes some row declares, the same way.
 from ..data.verbs import (
-    ANSWERS_KEY, CITED_KEY, CITES_KEY, CONCLUDED_STEM, DECLARED_CLASSES, DETAINEE_CLASS, PARTY_CLASS, RESTRAINED_CLASS, RESTRAINED_REMIT_ACTS, TARGET_CLASS, DETAINEE_REMIT_ACTS, DISPUTANT_CLASS,
+    ANSWERS_KEY, CITED_KEY, CITES_KEY, CONCLUDED_STEM, DECLARED_CLASSES, DETAINEE_CLASS, DOCKETED_CLASS, PARTY_CLASS, RESTRAINED_CLASS, RESTRAINED_REMIT_ACTS, TARGET_CLASS, DETAINEE_REMIT_ACTS, DISPUTANT_CLASS,
     ENEMY_CLASS, FILING_VERBS, FOUNDER_CLASS, FOUNDING_REMIT_ACTS, HOLDING_CLASS, HOLDING_RECORD_KINDS, CONVENING_REMIT_ACTS, PROCEEDS_DOCKET,
     RECORD_REFERENT_KINDS, RECORD_SUBKINDS_BY_VERB, RUNG_REMIT_ACTS, SEIZE_REMIT_ACTS, WAR_REMIT_ACTS, LARDER_CLASS, LARDER_REMIT_ACTS, MARKET_CLASS,
     FIELD_CLASS, NEEDY_CLASS, OCCUPIED_CLASS, NEEDY_REMIT_ACTS, RESENTED_CLASS, SETTLEMENT_CLASS, UNFINISHED_CLASS, VERB_TABLE, WARRANT_SOURCED, WORN_CLASS, WOUNDED_CLASS,
@@ -778,6 +778,21 @@ def parties_before(w: World, p: Person, sittings: Optional[list] = None) -> tupl
     return tuple(dict.fromkeys(m for _did, _claim, matters in (sittings_before(w, p) if sittings is None else sittings) for m in matters))
 
 
+def accused_before(w: World, p: Person) -> tuple:
+    """S-R04.c3.02 (B27.32) -- THE ACCUSED A LIVE DOCKET ITEM NAMES BEFORE A BENCH OF `p`'S: each person `docket_question` reaches for him (a matter whose docketing his own ledger holds a claim of, the one admission) that
+    is a living person other than himself and lies in the place a seat he holds live granting `determine` sits over (`sits_over`, `determine`'s own reach), in docket order, each once. Stamped by `questions_for` as `Docketed`,
+    the class only `warrant` declares. `()` for a man in custody, a man who sits no bench, and one whose ledger holds no docketing."""
+    if in_custody(p.tenures):
+        return ()
+    benches = tuple(w.offices[t.object] for t in p.tenures if t.kind == "hold" and t.live and t.object in w.offices and BENCH_BASIS in t.granted_acts)
+    if not benches:
+        return ()
+    found = {m for _, ms in _docketed_in_ledger(w, p) for m in ms}
+    live = (d["matter"] for d in w.docket if d.get("matter") is not None)
+    return tuple(m for m in dict.fromkeys(live) if m in found and m != p.id and m in w.persons
+                 and any(sits_over(w, seat, place_of(w, m)) for seat in benches))
+
+
 def _docketing_ref(w: World, e) -> Optional[str]:
     """THE `subject` OF THE ACT BEHIND DOCKETING EVENT `e` -- the matter, or the petition it rose from -- or `None`
     for no Event, an Event that is no docketing one (`DOCKETING_KINDS`), or an act whose payload names none.
@@ -861,6 +876,14 @@ def docket_question(w: World, p: Person) -> Optional[Question]:
     about = _reader_at(w, [c for c, _ in reached]).belief_among()
     return Question(f"q:docket:{'|'.join(matters)}", "claim_landed", (), about.id,
                     classes=tuple((m, MATTER_CLASS) for m in matters))
+
+
+def opening_event_of(w: World, case: Optional[str]) -> Optional[str]:
+    """B27.34 -- THE `case.opened` EVENT THAT MINTED THE CASE FILE `case`, or `None`: the latest such Event whose changes name the file. The antecedent a determination of the matter cites, so the chain
+    from `matter.determined` runs through the case to what the case's filed claims were about."""
+    if case is None:
+        return None
+    return next((e.id for e in reversed(w.log) if e.kind == "case.opened" and any(c.subject == case for c in e.changes)), None)
 
 
 def lapsing_items(w: World, lapse: Optional[int]) -> list[tuple]:
@@ -7227,7 +7250,7 @@ OCCASION_TERMS = (
     "errand", "faction_seat",                      # R08.in (S-R08.02): the seats of a faction he belongs to (`faction_seats`); v16 S-R04.c2.01: v16 S-R04.c2.01: `errands`, `dispatch`'s occasion
     "home_away", "whereabouts",                    # B22.06: where a man stands when away from home, and where his ledger puts a person he was told of
     "occupation", "withdrawal", "held",            # B23.04, S-R04.c4.05, B23.17 (below)
-    "party", "restrained")                         # B32.24, B32.25: the persons before his bench (`parties_before`), and those restrained on his seats (`restrained_on_seats`)
+    "party", "restrained", "accused")              # S-R04.c3.02: the accused a docket item names before his bench (`accused_before`); B32.24, B32.25: the persons before his bench (`parties_before`), and those restrained on his seats (`restrained_on_seats`)
     # B22.29: the places he may march on (`fields_in_reach`); B12c: the classed terms the material verbs added (each name its producer's noun); B25.05: the petition's matter, its addressees, and a petition held by its addressee
     # B23.17: the rungs he holds (`holdings_of`), which he may give; S-R04.c4.05: the place a beaten man withdraws to (`withdrawals`); B23.04: the places his seat occupies (`places_occupied`)
 # v14 B48.02: the roster `rosters.yaml: rosters.occasion_answers` names occasions by these terms, so a key that names none is refused at import.
@@ -8041,6 +8064,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
     # on no fired sitting's bench and a seat holding nobody, and then the output is byte-identical.
     held_terms.append(("party", tuple((m, PARTY_CLASS) for m in parties_before(w, p, sittings))))
     held_terms.append(("restrained", tuple((x, RESTRAINED_CLASS) for x in restrained_on_seats(w, p))))
+    held_terms.append(("accused", tuple((m, DOCKETED_CLASS) for m in accused_before(w, p))))        # S-R04.c3.02: the accused a live docket item names before his bench, as `Docketed`; `warrant` forms only on them
     if out or added or any(pcs for _, pcs in held_terms):
         held_terms.append(("enemy", tuple((e, ENEMY_CLASS) for e in enemies_heard(w, p))))
     held = tuple(pc for _, pcs in held_terms for pc in pcs)
