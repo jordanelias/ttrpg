@@ -8692,11 +8692,32 @@ def march_side(w: World, a) -> Optional[str]:
 REALM_KIND = RUNG_KINDS[-1]        # the top of the ordered `rung_kinds` roster: the era's one scope
 
 
+def rung_ordinal(kind: str) -> int:
+    """B11F2.02 (CR-104, D6): THE ONE POSITION OF A RUNG KIND IN THE ORDERED `rung_kinds` ROSTER, counted from the bottom: the lowest kind 1, the realm `len(RUNG_KINDS)`.
+    The influence ordinal where a number is needed (CR-102) is this; `flow_capacity` counts from the top through it. No table from kind to weight."""
+    return RUNG_KINDS.index(kind) + 1
+
+
 def flow_capacity(kind: str) -> int:
     """How many flows a reading presents at a rung of `kind` (A1, R4, R5): position in `rung_kinds` read from the
-    top, so realm 1, duchy 2, then each rung one more than the rung above ("n+1"). No second table."""
-    order = list(RUNG_KINDS)
-    return len(order) - order.index(kind)
+    top, so realm 1, duchy 2, then each rung one more than the rung above ("n+1"). No second table. B11F2.02: counted through `rung_ordinal`, the one position."""
+    return len(RUNG_KINDS) + 1 - rung_ordinal(kind)
+
+
+def lowest_covering(ancestry_of, places) -> Optional[str]:
+    """B11F2.02 (CR-104): THE ONE OWNER OF 'LOWEST COVERING RUNG' -- the first rung of the first place's ancestry that every non-`None` place's ancestry holds; `None` where there is
+    no place. `ancestry_of(rung id) -> sequence` is the walk up from a rung, the rung itself first (`state/containment.py::ancestry`, or a reading's cached copy of it), so
+    `Strand.rung` (`_StrifeReading.lowest_covering`) and `faction_q.influence_rung` cover by one rule."""
+    first, common = None, None
+    for p in places:
+        if p is None:
+            continue
+        a = ancestry_of(p)
+        if first is None:
+            first, common = a, set(a)
+        else:
+            common &= set(a)
+    return next((r for r in first if r in common), None) if first is not None else None
 
 
 # B38.62 (`30_WR_C` commit 1a): how many of a strand's LAST moves a joining move may share a referent with, besides its subject. The study's own window for a
@@ -8816,16 +8837,7 @@ class _StrifeReading:
         return place_of(self.w, x, self.homes)
 
     def lowest_covering(self, places) -> Optional[str]:
-        first, common = None, None
-        for p in places:
-            if p is None:
-                continue
-            a = self.ancestry(p)
-            if first is None:
-                first, common = a, set(a)
-            else:
-                common &= set(a)
-        return next((r for r in first if r in common), None) if first is not None else None
+        return lowest_covering(self.ancestry, places)
 
 
 def _move_referents(rd: _StrifeReading, e, a) -> frozenset:
