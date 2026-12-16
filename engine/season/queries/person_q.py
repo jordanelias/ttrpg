@@ -3812,7 +3812,7 @@ def journal(p: PersonInterior, since: tuple, k: int = _CONTROL_VIEW_K) -> tuple:
       * `stratum=`, `marks=` -- the sighting's, as the channel supplied them.
     A line is told only for a claim he holds, so a death reaches the journal of a holder who learned of it (presence, trail or telling) and of no other (A-33).
     The tag is read off `Claim.source` through `SOURCE_TAG` (the rule `harness/chronicle.py::focus_tags` tags by); this module does not import the harness.
-    The trailing lines are `judged | <who> | firsthand <x> told <y>`, `deeds_judged`'s two sums over the deeds he holds of that man, his OWN appraisal by his own
+    The trailing lines are `judged by <p.id> (his own appraisal) | <who> | firsthand <x> told <y>`, `deeds_judged`'s two sums over the deeds he holds of that man, his OWN appraisal by his own
     pursuits, printed where either is non-zero. A person is named by his id: a name is a `World` read."""
     rows = account(p, since)[-k:] if k else ()
     ledger = tuple(p.ledger)
@@ -3834,7 +3834,7 @@ def journal(p: PersonInterior, since: tuple, k: int = _CONTROL_VIEW_K) -> tuple:
     for who in doers:
         judged, told = deeds_judged(p, who)
         if judged or told:
-            out.append(f"judged | {who} | firsthand {judged:+.3g} told {told:+.3g}")
+            out.append(f"judged by {p.id} (his own appraisal) | {who} | firsthand {judged:+.3g} told {told:+.3g}")
     return tuple(out)
 
 

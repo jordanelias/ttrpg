@@ -602,6 +602,8 @@ def main(argv=None) -> int:
     args = ap.parse_args(argv)
     picks: list = []
     w0 = SB.build_realm(args.seed, args.cap) if args.tables else None       # the build, copied for `who_changed`, then run as `drive` would
+    if w0 is not None and args.arm in SB.BUILDS:
+        SB.BUILDS[args.arm](w0)                 # the arm's build step, idempotent, so `before` is the world `drive` runs and no conviction reads as changed by no act
     before = person_snapshot(w0) if args.tables else None
     w, d, bounds = SB.drive(args.seed, args.seasons, args.arm, args.cap, world=w0,
                             watch=largest_term_watch(picks) if args.tables else None)

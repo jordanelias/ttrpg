@@ -101,7 +101,7 @@ from ..queries.world_q import commensurate
 from ..state.carriers import Receipt, subject_of
 from ..state.gate import PERSON_DIED, TENURE_CLOSED
 from ..state.ids import ROOT
-from ..data.rosters import CONVICTION_MOVED, SEASONS_OF_YEAR
+from ..data.rosters import CONVICTION_MOVED, FOLD_KINDS, SEASONS_OF_YEAR
 from .corpus_run import _Records, attempts, closed_by, closes, graded_losses, refusal_sets, seats
 from . import probes as P
 from ..boot.realm import COHORT_PREFIX, build_realm
@@ -592,7 +592,8 @@ def overlaps(w, d, bounds: list, snaps: list, reigns: list = None) -> dict:
         out[cls] = None
     g5 = {sign: {"acts": 0, "confidence": 0, "convinced": 0} for sign in (-1, 0, 1)}
     unread = 0
-    for aid in done:
+    first: dict = {}                                         # {class label: the first executed act id counted under it}
+    for aid in sorted(done):
         a = w.acts.get(aid)
         occ = _occasion_row(d, a) if a is not None else None
         if occ is None or occ["source"] != "claim_landed" or aid not in rows:
@@ -603,6 +604,7 @@ def overlaps(w, d, bounds: list, snaps: list, reigns: list = None) -> dict:
             continue
         _hearer, _teller, confidence, sign, both = hit
         g5[sign]["acts"] += 1
+        first.setdefault(f"G5 {sign:+d}", aid)
         g5[sign]["confidence"] += confidence
         g5[sign]["convinced"] += both
     out["G5"] = {"signs": g5, "unread": unread}
@@ -611,6 +613,7 @@ def overlaps(w, d, bounds: list, snaps: list, reigns: list = None) -> dict:
         if e.kind != CONVICTION_MOVED or not any(c in done for c in e.causes):
             continue
         moved += 1
+        first.setdefault("G6", next(c for c in e.causes if c in done))
         who = {getattr(r, "subject", None) for r in e.changes}
         seen += any(c.predicate == CONVICTION_MOVED and c.subject in who and c.when == e.emitted_at
                     for p in w.persons.values() if p.id not in who for c in p.ledger)
@@ -632,6 +635,7 @@ def overlaps(w, d, bounds: list, snaps: list, reigns: list = None) -> dict:
             elicited.setdefault(a.id, (a.verb, set()))[1].update(kind_of[c] for c in e.causes if c in kind_of)
     out["world"] = Counter((kind, verb) for verb, kinds in elicited.values() for kind in kinds)
     out["reign"] = list(reigns or ())
+    out["instances"] = {label: _act_text(w, d, rows, [aid]) for label, aid in sorted(first.items()) if aid in rows}
     return out
 
 
@@ -646,6 +650,9 @@ def overlap_lines(res: dict) -> list:
     out.append("  G5 across a fault line (executed acts whose occasion is a told claim, by commensurate(hearer, last teller)): "
                + " | ".join(parts) + f" | claim not in the snapshot: {r['unread']}")
     out.append(f"  G6 a conviction broken and seen: conviction.moved Events of executed acts {res['G6']['moved']}, deposited in another's ledger {res['G6']['seen']}")
+    for label, text in res.get("instances", {}).items():
+        out.append(f"  instance {label} (the first executed act counted):")
+        out.extend(f"    {l}" for l in text.splitlines())
     out.append(f"  closes: by act {res['closes']['by_act']}, by clock {res['closes']['by_clock']}")
     for v, r in res["strife"].items():
         fmt = lambda rows: ", ".join(f"{src}/{pred}={n}" for (src, pred), n in rows) or "none"
@@ -737,7 +744,7 @@ def turns(w, act_of: dict) -> dict:
     non-`contain` Tenure the world holds closed. Its closing Event is the last Event naming it that `corpus_run.closed_by` reads as an ending, the
     one owner `corpus_run.closes` aggregates, so a clock's closes (`term`, `threshold`) are `by_clock` as `closes` counts them and an act's are
     split here: `deaths_by_act` when the closing act also emitted a `person.died` for the Tenure's subject or its object (a death is
-    no revocation); `by_subject` when that act's actor is the Tenure's own subject; `by_another` otherwise. The OPENING act is not read:
+    no revocation; but the dead man's own Tenures leave the store with him (`state/world.py`) and are counted under no key, so in a run only a Tenure whose OBJECT died reaches this key); `by_subject` when that act's actor is the Tenure's own subject; `by_another` otherwise. The OPENING act is not read:
     a Tenure is owned by its subject (S15.1), so "another" is any actor but him, whoever opened it. A Tenure closed at no Event of the
     log (planted `until`) is in no key. Reads the Tenure store, the log and `act_of`; grades nothing and stores nothing."""
     ended = {t.id: t for t in w.tenures if t.kind != "contain" and t.until is not None}
@@ -775,7 +782,7 @@ def _fmt_turns(t: dict) -> str:
 # ---------------------------------------------------------------------------------------------
 
 class Beat(NamedTuple):
-    kinds: tuple          # Event kinds, any of; `()` is any kind of an EXECUTED act's Event (a refusal kind of its row does not match)
+    kinds: tuple          # Event kinds, any of; `()` is any kind of an EXECUTED act's Event (a refusal kind of its row and the fold's own kinds do not match)
     role: str = "any"     # "any" | "other" (actor differs from the opening's) | "same" | "counterparty"
                           # (the Event's subject is the opening's actor) | "world" (no act emitted it)
     bands: tuple = ()     # degrees admitted; () is any
@@ -858,8 +865,8 @@ def unemitted(shape: Shape) -> tuple:
 def stories(w, d, bounds, shapes=SHAPES, seat=None) -> dict:
     """{shape id: [Instance(season, opening, turn, close, parties, variant, cost)]} -- pure, over the log,
     `d.act_of`, the act store and the Tenures. A beat matches an Event of one of its kinds whose role
-    constraint holds. Beats are LINKED: the turn has the opening among its ancestors and the close has
-    the turn, through `causes[]`, an act and the Events it emitted being one node (`read`'s graph) and
+    constraint holds. Beats are LINKED: the turn answers the opening and the close answers
+    the turn, one hop each, through `causes[]`, an act and the Events it emitted being one node (`read`'s graph) and
     a `claim.deposited` Event a pass-through (so 'the news reached him and he acted' is a link).
     An instance is counted once, at its close. `cost` holds when a receipt with a non-None `delta` on
     one of the named fields falls on a party between opening and close.
@@ -874,14 +881,16 @@ def stories(w, d, bounds, shapes=SHAPES, seat=None) -> dict:
 
     `ANCESTORS` ARE DIRECT: a beat Event answers the one before it when that beat's node is among the node-parents of the Event, one hop, an act's earlier Event answered by its later one (one node), a `claim.deposited` parent also lending its own
     parents; and a deposit answers an act by the claim's holder that cites the Event the claim is about (an act formed from a `claim_landed` question cites that Event and
-    not the deposit, `world_q.occasioned_by`), which is how 'the news reached him and he acted' is a link. [ASSUMPTION; medium; Jordan to correct; revert: the transitive closure of `causes[]`] An instance picks, for a close, the earliest opening then the earliest turn that link; an (opening node, turn node) pair is counted once, at the earliest close that completes it
+    not the deposit, `world_q.occasioned_by`), which is how 'the news reached him and he acted' is a link. [ASSUMPTION; medium; Jordan to correct; revert: the transitive closure of `causes[]`] An instance picks, for a close, the earliest turn, then the earliest opening, that link and whose (opening node, turn node) pair no earlier close has counted; a pair is counted once, at the earliest close that completes it
     (so one refused transfer that leaves three deposits in his ledger is one instance, not three); the window is read in seasons from `bounds` (`read`'s). A role is read against the opening's actor (`None` for a world opening, for which
     "other" is any act's actor and "same" and "counterparty" match nothing); an Event's subject is its act's `subject_of`, a deposit's holder, else its receipts' subjects.
 
     `cost`: the receipts between opening and close whose cell (`corpus_run._Records.of`, the one reader of it) is named and whose `delta` is not None, on a party. Where no receipt in the whole
     log carries a `delta` on any named cell the cost cannot be read, and the instance is counted marked `cost == "unread"`; where some do and none falls on a party it is not counted.
     A shape any of whose kinds is in `unemitted` maps to `None` and prints `NO_EMITTER`. `seat` (a person id, `None` for the world's view) keeps a beat only where that person holds a claim
-    deposited from it (or it is a deposit in his ledger): S-73's reading, a story a seat can follow. Reads only; calls no draw."""
+    deposited from it (or it is a deposit in his ledger): S-73's reading, a story a seat can follow. Reads only; calls no draw.
+
+    Holders are read off the ledgers as the world ends, so a claim a ledger has since evicted, and the dead's claims (a person who died leaves `w.persons`), are lost: an undercount, as G6's reading is."""
     log = list(w.log)
     act_of = d.act_of
     pos = {e.id: i for i, e in enumerate(log)}
@@ -936,7 +945,7 @@ def stories(w, d, bounds, shapes=SHAPES, seat=None) -> dict:
         a = act_of.get(e.id)
         if not beat.kinds:
             row = VERB_TABLE.get(a.verb) if a is not None else None
-            if a is None or (row is not None and e.kind in row.emits_on_refusal):
+            if a is None or e.kind in FOLD_KINDS.values() or (row is not None and e.kind in row.emits_on_refusal):
                 return False
         if seat is not None and e.id not in seen_by and not (e.kind == _DEPOSIT and held_by(e) == seat):
             return False
@@ -999,7 +1008,8 @@ def stories(w, d, bounds, shapes=SHAPES, seat=None) -> dict:
                 for o in answering(c if t is None else t, opened):
                     ref = act_of[o.id].actor if o.id in act_of else None
                     if (season_at[pos[c.id]] - season_at[pos[o.id]] <= shape.window and playing(shape.close, c, ref)
-                            and (t is None or playing(shape.turn, t, ref))):
+                            and (t is None or playing(shape.turn, t, ref))
+                            and (node(o), None if t is None else node(t)) not in done):
                         chain = (o, t, c, ref)
                         break
                 if chain:
@@ -1007,8 +1017,6 @@ def stories(w, d, bounds, shapes=SHAPES, seat=None) -> dict:
             if chain is None:
                 continue
             o, t, c, ref = chain
-            if (node(o), None if t is None else node(t)) in done:
-                continue
             beats = [x for x in (o, t, c) if x is not None]
             parties = sorted({p for x in beats for p in ({act_of[x.id].actor} if x.id in act_of else set()) | subjects(x) if p in w.persons})
             cost = ""
@@ -1065,6 +1073,7 @@ def redrawn(w, d, seed: int):
     log = list(w.log)
     act_of = d.act_of
     pos = {e.id: i for i, e in enumerate(log)}
+    act_ids = {a.id for a in act_of.values()}
     node = lambda e: act_of[e.id].id if e.id in act_of else e.id
     rows: dict = {}
     first: dict = {}
@@ -1073,6 +1082,9 @@ def redrawn(w, d, seed: int):
         first.setdefault(n, e.id)
         row = rows.setdefault(n, {"actor": act_of[e.id].actor if e.id in act_of else "~" + e.id, "cross": set()})
         row["cross"] |= {node(log[pos[c]]) for c in e.causes if c in pos and node(log[pos[c]]) != n}
+        row["cross"] |= {c for c in e.causes if c in act_ids and c != n}      # an act id named directly is that act's node, as `stories.parents` reads it
+    for r in rows.values():
+        r["cross"] = {x for x in r["cross"] if x in first}               # an act named that emitted no Event in the log is no node to draw
     drawn = edge_null({n: {"actor": r["actor"], "cross": sorted(r["cross"])} for n, r in rows.items()}, seed)
     new = []
     for e in log:
@@ -1088,7 +1100,7 @@ class _Drawn(float):
 
 
 for _op in ("add", "radd", "sub", "rsub", "mul", "rmul", "truediv", "rtruediv"):
-    setattr(_Drawn, f"__{_op}__", (lambda f: lambda self, other: _Drawn(f(self, other)))(getattr(float, f"__{_op}__")))
+    setattr(_Drawn, f"__{_op}__", (lambda f: lambda self, other: (lambda r: r if r is NotImplemented else _Drawn(r))(f(self, other)))(getattr(float, f"__{_op}__")))
 _Drawn.__neg__ = lambda self: _Drawn(float.__neg__(self))
 
 
@@ -1101,7 +1113,7 @@ def pin_rolls(band: str):
     marked through the arithmetic done on it. (2) The ladder, `dice_engine.degree_from_net`, reads `band` for a `_Drawn` net and as the owner does for any other number: it is a function other
     code reads edges off (`modules/combat/core.py::band_floor` bisects it), so a ladder that pinned every call would break those reads. The ladder is imported BY NAME into a dozen modules, and
     into `seam/ladder.py::_LADDER` (a tuple), so every attribute of every loaded module that is the owner's function, or a tuple holding it, is swapped for the pinned one. The pinned function
-    calls the owner first, so a context the owner refuses is refused as before. A module imported after the `with` opens binds the pinned function through the owner's attribute. A net that
+    calls the owner first, so a context the owner refuses is refused as before. A module imported after the `with` opens binds the pinned function through the owner's attribute, and the exit sweeps it back to the owner. A net that
     leaves the draw as a plain number (`int(...)`, `abs`, a stored `float`) is graded as before: the pin tests observe every Event of a run for it."""
     from contextlib import contextmanager
     from engine.dice_engine import dice_engine as DE
@@ -1118,34 +1130,47 @@ def pin_rolls(band: str):
             read = own(net, ob, extension, **context)
             return to if isinstance(net, _Drawn) else read
         swapped = []
-        for mod in list(sys.modules.values()):
-            if mod is None or not hasattr(mod, "__dict__"):
-                continue
-            for name, v in list(vars(mod).items()):
-                if v is own:
-                    swapped.append((mod, name, v))
-                    setattr(mod, name, pinned_ladder)
-                elif isinstance(v, tuple) and any(x is own for x in v):
-                    swapped.append((mod, name, v))
-                    setattr(mod, name, tuple(pinned_ladder if x is own else x for x in v))
-        Draw.normal = lambda self, mu, sigma: _Drawn(sample(self, mu, sigma))
         try:
+            for mod in list(sys.modules.values()):
+                if mod is None or not hasattr(mod, "__dict__"):
+                    continue
+                for name, v in list(vars(mod).items()):
+                    if v is own:
+                        swapped.append((mod, name, v))
+                        setattr(mod, name, pinned_ladder)
+                    elif isinstance(v, tuple) and any(x is own for x in v):
+                        swapped.append((mod, name, v))
+                        setattr(mod, name, tuple(pinned_ladder if x is own else x for x in v))
+            Draw.normal = lambda self, mu, sigma: _Drawn(sample(self, mu, sigma))
             yield
         finally:
             Draw.normal = sample
             for mod, name, v in swapped:
                 setattr(mod, name, v)
+            for mod in list(sys.modules.values()):          # a module first imported inside the `with` bound the pinned function by name: put the owner back
+                if mod is None or not hasattr(mod, "__dict__"):
+                    continue
+                for name, v in list(vars(mod).items()):
+                    if v is pinned_ladder:
+                        setattr(mod, name, own)
+                    elif isinstance(v, tuple) and any(x is pinned_ladder for x in v):
+                        setattr(mod, name, tuple(own if x is pinned_ladder else x for x in v))
     return pinned()
+
+
+def _act_text(w, d, rows: dict, chain: list) -> str:
+    """The acts `chain` (act ids, opening first) as a person reads them: `chronicle.render`, the one route `story_instance_text` and the overlaps instances share."""
+    from . import chronicle
+    return chronicle.render(w.log, d.act_of, rows, w.persons, w.acts, getattr(w, "propositions", None), chain)
 
 
 def story_instance_text(w, d, rows: dict, inst: Instance) -> str:
     """One instance of a story as a person reads it (B36.15): the acts of its beats, opening first, rendered by `chronicle.render` (so a person can read whether it is that story); `(no act)`
     where no beat of it was an act's. Reads only."""
-    from . import chronicle
     chain = list(dict.fromkeys(d.act_of[b].id for b in (inst.opening, inst.turn, inst.close) if b is not None and b in d.act_of and d.act_of[b].id in rows))
     if not chain:
         return "(no act: the beats are world Events)"
-    return chronicle.render(w.log, d.act_of, rows, w.persons, w.acts, getattr(w, "propositions", None), chain)
+    return _act_text(w, d, rows, chain)
 
 
 def story_pool(per_seed: list, shapes=SHAPES) -> list:
@@ -1296,7 +1321,7 @@ def run_seed(seed: int, seasons: int, arm: str, cap=None, executed: bool = False
         out["situations"] = situation_reading(w, bounds, sits, out["executed"])
     if with_stories:
         if seat is not None and seat not in w.persons:
-            raise ValueError(f"--seat {seat!r} is not a person of the world built from seed {seed}")
+            raise ValueError(f"--seat {seat!r} is not a person at the end of the run (dead, or never built) from seed {seed}")
         res = stories(w, d, bounds, seat=seat)
         out["stories"] = {"res": res, "count": story_count(res),
                           "seen": {sid: story_instance_text(w, d, out["acts"], found[0]) for sid, found in res.items() if found},

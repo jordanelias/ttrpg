@@ -744,17 +744,16 @@ def _plant(shape, drop=None, cost="held", spread=0):
     to the one before through `causes[]` as the loop writes them. A beat takes its Event kind from the shape's table (the first of its kinds; `news.told` for a wildcard), its actor and its
     subject from its role against the opening's actor `pA`. `drop` leaves one beat out of the log (its id stays cited), `cost` is `held` (a receipt with a `delta` on the shape's first cost cell,
     on a party), `elsewhere` (the same receipt on a filler, no party) or `none` (no receipt), `spread` the seasons from the opening to the close. Returns the world and driver stand-ins, the
-    `bounds`, the ids of the beats and `nodes`, the `(node id, actor, parent nodes)` rows `storybar.edge_null` re-draws. An Event cites the Events it answers, as `_act_events` writes them."""
+    `bounds` and the ids of the beats. An Event cites the Events it answers, as `_act_events` writes them."""
     from ..state.carriers import Event, Receipt, Tenure
     from ..state.ids import ROOT
     persons = {pid: NS(ledger=[]) for pid in ("pA", "pB", *FILLERS)}
-    log, act_of, nodes, beats = [], {}, [], []
+    log, act_of, beats = [], {}, []
     for i, pid in enumerate(FILLERS):
         a = NS(id=f"af{i}", actor=pid, verb="tell", payload={})
         log.append(Event(f"ef{i}", "news.told", [], [a.id], 0))
         act_of[f"ef{i}"] = a
-        nodes.append((a.id, pid, []))
-    prev, about, node_of = None, None, {}                 # the Event id of the beat before, what that beat itself cites, and each Event's node (its act, or itself)
+    prev, about = None, None                              # the Event id of the beat before, and what that beat itself cites
     plan = [shape.opening] + ([shape.turn] if shape.turn is not None else []) + [shape.close]
     for j, beat in enumerate(plan):
         kind = beat.kinds[0] if beat.kinds else "news.told"
@@ -772,45 +771,24 @@ def _plant(shape, drop=None, cost="held", spread=0):
         if j == len(plan) - 1 and shape.cost and cost != "none":
             kind_, field = shape.cost[0].split(".")
             subject = "t1" if kind_ == "Tenure" else ("pB" if cost == "held" else FILLERS[0])
-            changes.append(Receipt(subject, "set", "Act", field, (0, 1)))
+            changes.append(Receipt(subject, "set", "Act", field, None if kind_ == "Tenure" else (0, 1)))   # an edge subject's receipt carries no delta (`state/world.py::_delta`)
         causes = ([aid] if acted else []) + cites or [ROOT]
-        node_of[eid] = aid if acted else eid
         if acted:
             a = NS(id=aid, actor=actor, verb="tell", payload={"subject": "pA"} if beat.role == "counterparty" else {})
             act_of[eid] = a
         if j != drop:
             log.append(Event(eid, kind, changes, causes, 0))
-            nodes.append((node_of[eid], actor if acted else "~" + eid, [node_of[c] for c in cites]))
         beats.append(eid)
         prev, about = eid, (cites[0] if cites else None)
     ev = {e.id: e for e in log}
     bounds = [0] + [len(log) - 1] * spread
     tenures = [Tenure("t1", "pA", "seat", "hold", 0)]
     w = NS(log=log, persons=persons, tenures=tenures, class_of=lambda s: "Person" if s in persons else None)
-    return NS(w=w, d=NS(act_of=act_of), bounds=bounds, beats=beats, nodes=nodes, log=log, ev=ev)
+    return NS(w=w, d=NS(act_of=act_of), bounds=bounds, beats=beats, log=log, ev=ev)
 
 
 def _read(p, shape):
     return SB.stories(p.w, p.d, p.bounds, (shape,))[shape.id]
-
-
-def _redrawn(p, seed):
-    """The plant with every cross edge re-drawn by `storybar.edge_null` over its nodes (a world Event or a deposit being a node of its own, by its own pseudo-actor): the same number of causes
-    per Event, other nodes. Returns the plant's `(w, d, bounds)` over the re-drawn log and whether any Event's causes moved."""
-    import dataclasses
-    from ..state.ids import ROOT
-    rows = SB.edge_null({n: {"actor": a, "cross": list(ps)} for n, a, ps in p.nodes}, seed)
-    first = {}
-    for e in p.log:
-        first.setdefault(p.d.act_of[e.id].id if e.id in p.d.act_of else e.id, e.id)
-    new_log, moved = [], False
-    for e in p.log:
-        a = p.d.act_of.get(e.id)
-        n = a.id if a is not None else e.id
-        causes = ([a.id] if a is not None else []) + [first[x] for x in rows[n]["cross"]] or [ROOT]
-        moved |= causes != e.causes
-        new_log.append(dataclasses.replace(e, causes=causes))
-    return NS(w=NS(**{**vars(p.w), "log": new_log}), d=p.d, bounds=p.bounds), moved
 
 
 def _emitted_shapes():
@@ -819,7 +797,7 @@ def _emitted_shapes():
 
 def test_each_shape_full_plant_reads_one():
     """GAME STATE (the instrument's reading of a log), lane `season_loop`. For every shape whose kinds some verb row or MATTER pass emits, the log holding exactly its beats, linked, reads ONE
-    instance at the close; a shape with a cost reads `held` where a receipt with a `delta` on its cost cell falls on a party."""
+    instance at the close; a shape with a cost reads `held` where a receipt with a `delta` on its cost cell falls on a party, and `unread` where the cell is a Tenure's (an edge, whose receipt the gate mints with no `delta`)."""
     checked = 0
     for shape in _emitted_shapes():
         p = _plant(shape)
@@ -827,7 +805,7 @@ def test_each_shape_full_plant_reads_one():
         assert got is not None and len(got) == 1, (shape.id, got)
         i = got[0]
         assert (i.opening, i.close) == (p.beats[0], p.beats[-1]) and i.season == 0, (shape.id, i)
-        assert i.cost == ("held" if shape.cost else ""), (shape.id, i)
+        assert i.cost == ("" if not shape.cost else "unread" if shape.cost[0].startswith("Tenure.") else "held"), (shape.id, i)
         checked += 1
     assert checked == len(_emitted_shapes()) and checked > 0
 
@@ -847,7 +825,7 @@ def test_removing_any_single_beat_reads_zero():
 
 
 def test_edge_null_redrawn_causes_read_zero():
-    """The plant's causes re-drawn by `storybar.edge_null` (B36.01) read 0 at every seed that moved an Event's causes, and some seeds did: the instance is the link and not the kinds. The
+    """The plant's causes re-drawn by `storybar.redrawn` (`edge_null`, B36.01) read 0 at every seed that moved an Event's causes, and some seeds did: the instance is the link and not the kinds. The
     plant beside it reads 1, so the redraw alone is what removed it."""
     checked = 0
     for shape in _emitted_shapes():
@@ -855,10 +833,10 @@ def test_edge_null_redrawn_causes_read_zero():
         assert len(_read(p, shape)) == 1, shape.id
         moved = 0
         for seed in range(5):
-            r, did = _redrawn(p, seed)
-            if did:
+            r = SB.redrawn(p.w, p.d, seed)
+            if [e.causes for e in r.log] != [e.causes for e in p.log]:
                 moved += 1
-                got = SB.stories(r.w, r.d, r.bounds, (shape,))[shape.id]
+                got = SB.stories(r, p.d, p.bounds, (shape,))[shape.id]
                 assert got == [], (shape.id, seed, got)
         assert moved >= 3, (shape.id, "the redraw moved no Event's causes at most seeds; the control observed nothing")
         checked += 1
@@ -911,6 +889,15 @@ def test_a_cost_reads_held_unread_or_not_at_all_and_a_window_closes():
     store = next(s for s in SB.SHAPES if s.id == "C-c")                 # `seat`: the story as one person's ledger lets him follow it (a deposit in pA's ledger, the refused actor's)
     p = _plant(store)
     assert [len(SB.stories(p.w, p.d, p.bounds, (store,), seat=who)["C-c"]) for who in ("pA", "pB")] == [1, 0]
+    # two turns answering one opening: the first close counts (opening, turn 1); a second close answering BOTH turns finds that pair counted and counts (opening, turn 2), not nothing
+    from ..state.carriers import Event
+    lapse = next(s for s in SB.SHAPES if s.id == "C-a")
+    p = _plant(lapse)
+    assert len(_read(p, lapse)) == 1
+    p.d.act_of["e1b"] = NS(id="a1b", actor="pB", verb="tell", payload={})
+    p.log.append(Event("e1b", "docket.formed", [], ["a1b", p.beats[0]], 0))
+    p.log.append(Event("e2b", "matter.lapsed", [], [p.beats[1], "e1b"], 0))
+    assert len(_read(p, lapse)) == 2
 
 
 def test_control_shapes_read_above_zero_on_the_shipped_realm():
@@ -999,6 +986,20 @@ def test_pin_rolls_returns_the_band_for_every_graded_draw():
     with pytest.raises(ValueError):
         with SB.pin_rolls("Nothing"):
             pass
+    import types
+    first, second = list(DE.DEGREE_LABEL.values())[:2]
+    late = types.ModuleType("storybar_late_importer")                   # a module first imported INSIDE a pin: it binds the ladder by name, as `modules/mass_battle/*` do in a fresh process
+    sys.modules[late.__name__] = late
+    try:
+        with SB.pin_rolls(first):
+            exec("from engine.dice_engine.dice_engine import degree_from_net", late.__dict__)
+            assert late.degree_from_net is not own
+        assert late.degree_from_net is own, "the exit left a module first imported inside the pin on the pinned ladder"
+        with SB.pin_rolls(second):
+            net = DE.continuous_engine_sample(4, rng=Draw(f"{7:016x}"))
+            assert late.degree_from_net(net, 3) is next(k for k, v in DE.DEGREE_LABEL.items() if v == second)
+    finally:
+        del sys.modules[late.__name__]
 
 
 def _seen(p, shape, holder, beats=None):

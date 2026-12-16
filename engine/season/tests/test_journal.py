@@ -75,6 +75,8 @@ def test_journal_emits_no_field_its_seen_struct_lacks(driven):
         instrument += sum(1 for aid in tags if by_id[aid].actor not in named)
     assert emitted >= 1, "no person's journal emitted a term: the check observed nothing"
     assert leaked == 0, f"{leaked} journal terms are in no Seen struct of the holder's ledger"
+    appraisals = [(p, ln) for p in w.persons.values() for ln in journal(p, (0, 0), k=10 ** 6) if ln.startswith("judged")]
+    assert all(ln.startswith(f"judged by {p.id} (his own appraisal) | ") for p, ln in appraisals), appraisals
     assert instrument > 0, "the control: the instrument names actors the focalizers' own ledgers never named, or this check could not fail"
     planted = _violations(NS(id="h", ledger=[], pursuits={}), [" | who=p_somebody_else"])
     assert planted == [("who", "p_somebody_else")], "the violation counter cannot see a planted actor"
