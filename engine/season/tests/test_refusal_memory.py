@@ -235,31 +235,31 @@ def test_finding_none_makes_no_event_kind_claim_but_teaches_its_actor_at_the_act
 # until news of its subject reaches his ledger. `loop/deliberate.py::_closed_by_refusal` and the filter that reads it.
 # ---------------------------------------------------------------------------------------------------------------
 
-def test_a_refused_opportunity_stays_closed_until_news_of_its_subject_reaches_the_ledger():
+def test_a_refused_opportunity_stays_closed_until_news_reaches_the_ledger():
     from ..loop.deliberate import _closed_by_refusal, _drop_what_was_already_done
     from ..state.carriers import Act, Person, Scene
-    from ..data.verbs import opportunity_key
-    p = Person(id=ME)
+    from ..data.verbs import refusal_key
     act = Act(id="a1", actor=ME, verb="oblige", via=None, payload={"subject": SUBJECT})
-    key = opportunity_key("oblige", SUBJECT, act.payload)
-    refused = {(key, None): (SUBJECT, None, 3, 0, KINDS)}
-
-    def kept(closed):
-        out = _drop_what_was_already_done([Scene(id="s1", actor=ME, acts=[act])], set(), closed)
-        return [a.id for sc in out for a in sc.acts]
-
-    assert kept(_closed_by_refusal(p, refused)) == [], "a refused opportunity is closed to a retry"
-    p.ledger.append(_claim(1, ME, SUBJECT, "seen", 3, 0))             # at the refusal's own (when, lap): not newer
-    assert kept(_closed_by_refusal(p, refused)) == []
-    p.ledger.append(_claim(2, ME, SUBJECT, "seen", 3, 1))             # a later lap: news
-    assert kept(_closed_by_refusal(p, refused)) == ["a1"], "news of the subject reopens it"
-    taught = {(key, None): (SUBJECT, "p_third", 3, 0, KINDS)}         # the counterparty: a claim at the refusal's own lap counts, the refusal's own kind does not
-    q = Person(id=ME)
-    q.ledger.append(_claim(3, ME, "p_third", KINDS[0], 3, 0))
-    assert kept(_closed_by_refusal(q, taught)) == []
-    q.ledger.append(_claim(4, ME, "p_third", "exists:Person", 3, 0))
-    assert kept(_closed_by_refusal(q, taught)) == ["a1"], "a refusal that taught its actor the counterparty reopens it"
     other_seat = Act(id="a2", actor=ME, verb="oblige", via="off_x", payload={"subject": SUBJECT})
-    assert kept(_closed_by_refusal(Person(id=ME), refused)) == []
-    out = _drop_what_was_already_done([Scene(id="s2", actor=ME, acts=[other_seat])], set(), _closed_by_refusal(Person(id=ME), refused))
-    assert [a.id for sc in out for a in sc.acts] == ["a2"], "a refusal through another seat does not close this seat"
+
+    def closed_for(p, other=None):
+        return {refusal_key("oblige", SUBJECT, act.payload, None): (SUBJECT, other, 3, 0)}
+
+    def kept(a, p, refused):
+        out = _drop_what_was_already_done([Scene(id=f"s_{a.id}", actor=ME, acts=[a])], set(), _closed_by_refusal(p, refused))
+        return [x.id for sc in out for x in sc.acts]
+
+    p = Person(id=ME)
+    assert kept(act, p, closed_for(p)) == [], "a refused opportunity is closed to a retry"
+    assert kept(other_seat, p, closed_for(p)) == ["a2"], "a refusal through another seat does not close this seat"
+    p.ledger.append(_claim(1, ME, SUBJECT, "seen", 3, 0))             # at the refusal's own (when, lap): not newer
+    assert kept(act, p, closed_for(p)) == []
+    p.ledger.append(_claim(2, ME, SUBJECT, "seen", 3, 1))             # a later lap: news of the subject
+    refused = closed_for(p)
+    assert kept(act, p, refused) == ["a1"], "news of the subject reopens it"
+    assert refused == {}, "and a lifted bar is dropped, so a claim later evicted from the ledger cannot close it again"
+    q = Person(id=ME)                                                  # the counterparty: a claim at the refusal's own lap counts, the refusal's own kind does not
+    q.ledger.append(_claim(3, ME, "p_third", "duty.refused", 3, 0))
+    assert kept(act, q, closed_for(q, "p_third")) == []
+    q.ledger.append(_claim(4, ME, "p_third", "exists:Person", 3, 0))
+    assert kept(act, q, closed_for(q, "p_third")) == ["a1"], "a refusal that taught its actor the counterparty reopens it"

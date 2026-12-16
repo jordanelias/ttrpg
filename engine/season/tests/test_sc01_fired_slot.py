@@ -375,13 +375,3 @@ def test_due_date_in_the_past_fires_once():
     assert w.dates["d_later"]["fired"]
     assert len([e for e in second if e.kind == "date.fired"]) == 1, _kinds(second)
 
-
-def test_a_fired_date_rescheduled_by_convene_fires_again():
-    """CALENDAR fires a Date once (B36.09), so `convene`'s reschedule of an already-fired Date clears `fired`:
-    a different `when` is a real reschedule and is due again, as it was when the due test was `due_at == tick`."""
-    w, d = _world()
-    did = _convene(w, d)
-    w.dates[did]["fired"] = True
-    out = _fold(w, d, _act("cv2", "convene", via=SEAT, subject=VENUE, when=w.tick + 2))
-    assert _kinds(out) == ["date.scheduled"], _kinds(out)
-    assert w.dates[did]["due_at"] == w.tick + 2 and not w.dates[did]["fired"], w.dates[did]

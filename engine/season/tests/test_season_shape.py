@@ -3532,7 +3532,7 @@ def test_calendar_emits_date_fired_with_the_venue_as_subject_and_chains_by_venue
     value they emit under).
 
     CONTROL, FIRST: no date planted at all -- CALENDAR runs and the log gains nothing of this
-    kind. Then a date whose `due_at` is not the tick: nothing fires. Then a date due now: it
+    kind. Then a date whose `due_at` is later than the tick: nothing fires. Then a date due now: it
     fires, and its Event anchors on the venue (`state/attribution.anchor_of`'s tier 2, off the
     minted receipt) with `causes=[ROOT]` -- its GENUINE FIRST emission. A second date, later, at
     the SAME venue: its Event's `causes` names the first one, not `[ROOT]` -- the chain the other

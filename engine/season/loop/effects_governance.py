@@ -538,8 +538,6 @@ def _eff_convene(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
         # roster-exempt: MECHANISM -- a Date's own field names (`id`, `venue`, `holder`, `arranger`, `rig`), the shape of the
         # carrier this line constructs, the class `state/carriers.py::Rung._DECLARED` is exempted for.
         date = w.dates.setdefault(did, {"id": did, "venue": venue, "holder": a.via})
-        if date.get("fired") and date.get("due_at") != when:
-            date["fired"] = False       # a real reschedule is due again (CALENDAR fires a Date once: B36.09)
         date["due_at"] = when
         date["convening_attached"] = True
         if rig > 0:

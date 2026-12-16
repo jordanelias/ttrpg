@@ -44,7 +44,7 @@ from typing import Any, Callable, Optional
 from .. import decision
 from ..data.matrix import Step
 from ..data import rosters
-from ..data.verbs import act_key, opportunity_key
+from ..data.verbs import VERB_TABLE, act_key, opportunity_key, refusal_key
 from ..decision import aggregate_questions
 from ..gaps import Forbidden, Ungraded
 from ..queries.person_q import news_since
@@ -275,15 +275,18 @@ def deliberate(self, choose: Callable[..., list[Act]], question: Any,
 
 
 def _closed_by_refusal(p: Person, refused: Optional[dict]) -> set:
-    """S-R03.01 (H-952's ruling): THE `(opportunity key, seat)` PAIRS `p` WAS REFUSED THIS SEASON ON A PRECONDITION AND HAS HEARD NOTHING NEW ABOUT SINCE.
+    """S-R03.01 (H-952's ruling): THE `refusal_key` PAIRS (opportunity key, seat) `p` WAS REFUSED THIS SEASON ON A PRECONDITION AND HAS HEARD NOTHING NEW ABOUT SINCE.
     A refusal is a DELAY while the world can change and a DENIAL while it cannot: the opportunity stays closed to the same person through the same seat
-    until a claim about its subject newer than the refusal, or about its counterparty made at or after it (not the refusal's own claim: a refusal can TEACH its actor who the counterparty is, and that is what makes a retry worth trying), lands in his ledger (`person_q.news_since`, the test the ranking factor already applies,
-    H-456), and the filter then lets the attempt through again. A lost DRAW is never recorded (the driver's `_refused` holds precondition kinds only)."""
-    return {k for k, (subject, other, tick, lap, kinds) in (refused or {}).items()
-            if not (news_since(p, subject, tick, lap) or (other and news_since(p, other, tick, lap, at_or_after=True, ignore=kinds)))}
+    until a claim about its subject newer than the refusal, or about its counterparty made at or after it (not the refusal's own claim: a refusal can TEACH its actor who the counterparty is, and that is what makes a retry worth trying), lands in his ledger (`person_q.news_since`; the ranking factor's `refusal_memory_claim` applies its strict subject leg, H-456, and not the counterparty leg), and the filter then lets the attempt through again. A refusal event AT a band (a lost contest or draw) is never recorded: the driver's `_refused` holds degree-less refusals only."""
+    lifted = [k for k, (subject, other, tick, lap) in (refused or {}).items()
+              if news_since(p, subject, tick, lap)
+              or (other and news_since(p, other, tick, lap, at_or_after=True, ignore=VERB_TABLE[k[0][0]].emits_on_refusal or ()))]
+    for k in lifted:
+        del refused[k]          # a lifted bar stays lifted: a claim evicted from a capped ledger must not close it again
+    return set(refused or ())
 
 
-def _drop_what_was_already_done(scenes: list, taken: set, closed: frozenset = frozenset()) -> list:
+def _drop_what_was_already_done(scenes: list, taken: set, closed: set = frozenset()) -> list:
     """`U2` / `R-03`: A SCENE-ACTION IS SPENT ON A DISTINCT OPPORTUNITY, ONCE PER SEASON.
 
     ⚠⚠ **THIS IS NOT A NEW RULE — IT IS THE ONE THE ONE-PASS LOOP HAD BY CONSTRUCTION, MADE
@@ -299,7 +302,9 @@ def _drop_what_was_already_done(scenes: list, taken: set, closed: frozenset = fr
     scene opportunity pursued*, and pursuing the same one five times is one opportunity, not five.
 
     ⚠ **WHAT IT IS NOT: THE ENGINE TRUNCATING A TAIL (S26.3 / L1).** It removes nothing the person
-    has not ALREADY DONE. Their ranking is untouched, their triage is their own, and every
+    has not ALREADY DONE or been REFUSED on a precondition with nothing new since (`closed`, S-R03.01: a
+    lap whose chosen scenes are all closed is left unspent and asked again, as one whose scenes are all
+    realised is). Their ranking is untouched, their triage is their own, and every
     candidate they have not yet spent a scene on survives — including the ones this season's
     events have just made attractive, which is the whole of what the tick buys. What it refuses is
     a second scene spent on an identical opportunity (`opportunity_key`), which the pre-tick loop
@@ -344,7 +349,7 @@ def _drop_what_was_already_done(scenes: list, taken: set, closed: frozenset = fr
         keep, before_kept = [], True
         for a in sc.acts:
             key = opportunity_key(a.verb, _subject_of(a), a.payload)
-            kept = key is None or (key not in taken and (key, a.via) not in closed)
+            kept = key is None or (key not in taken and refusal_key(a.verb, _subject_of(a), a.payload, a.via) not in closed)
             if kept:
                 if not before_kept:
                     # B08.04: AN INTERACTION HUNG ON THE BAND OF THE ONE BEFORE (`Act.after`, `pack_scenes`) whose predecessor was
