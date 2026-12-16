@@ -3,11 +3,11 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 125,
-    "total": 594,
-    "uncited": 469,
+    "total": 595,
+    "uncited": 470,
     "of_which_assumption_grade": 7
   },
-  "count": 594,
+  "count": 595,
   "by_module": {
     "engine.dice_engine": 13,
     "engine.season": 54,
@@ -16,7 +16,7 @@
     "fieldwork": 15,
     "overview": 5,
     "threadwork": 28,
-    "engine.season.settings": 301,
+    "engine.season.settings": 302,
     "engine.season.realm": 10
   },
   "params": [
@@ -54657,11 +54657,11 @@
     {
       "key": "engine.season.settings.scar_weight_shift",
       "name": "scar_weight_shift",
-      "value": 0,
+      "value": 0.5,
       "kind": "scalar",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "`H-187`, swept 0 (control, SHIPPED) / 0.5 / 1",
+      "note": "`H-187`, swept 0 (control) / 0.5 (SHIPPED, R02.ch) / 1",
       "citation": null,
       "citation_grade": null
     },
@@ -54672,7 +54672,7 @@
       "kind": "scalar",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "`H-188`, swept 0 (control, SHIPPED) / 0.2 / 1",
+      "note": "`H-188`, swept 0 (control, SHIPPED) / 0.2 / 1; NOT flipped by R02.ch: at 0.2 two entries of one field world print two hashes and `test_scruple`'s forgone oracle breaks (undiagnosed)",
       "citation": null,
       "citation_grade": null
     },
@@ -55440,13 +55440,24 @@
       "citation_grade": null
     },
     {
-      "key": "engine.season.settings.scar_hold",
-      "name": "scar_hold",
-      "value": "any",
+      "key": "engine.season.settings.scar_season_cap",
+      "name": "scar_season_cap",
+      "value": "element",
       "kind": "other",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "`H-466`, swept any (control, SHIPPED) / primary (proposed)",
+      "note": "`H-465`, swept None (control) / element (SHIPPED, R02.ch) / person",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.scar_hold",
+      "name": "scar_hold",
+      "value": "primary",
+      "kind": "other",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-466`, swept any (control) / primary (SHIPPED, R02.ch: the repair round of B98.08)",
       "citation": null,
       "citation_grade": null
     },
@@ -55464,22 +55475,22 @@
     {
       "key": "engine.season.settings.scar_lean_floor",
       "name": "scar_lean_floor",
-      "value": 0.0,
+      "value": 0.2,
       "kind": "scalar",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "`H-467`, swept 0.0 (control, SHIPPED) / 0.2 (proposed) / 0.4",
+      "note": "`H-467`, swept 0.0 (control) / 0.2 (SHIPPED, R02.ch) / 0.4",
       "citation": null,
       "citation_grade": null
     },
     {
       "key": "engine.season.settings.scar_vindication",
       "name": "scar_vindication",
-      "value": "off",
+      "value": "on",
       "kind": "other",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "`H-468`, swept off (control, SHIPPED) / on (proposed)",
+      "note": "`H-468`, swept off (control) / on (SHIPPED, R02.ch)",
       "citation": null,
       "citation_grade": null
     },
@@ -55530,11 +55541,11 @@
     {
       "key": "engine.season.settings.aim_gain",
       "name": "aim_gain",
-      "value": 0.0,
+      "value": 2.0,
       "kind": "scalar",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "`H-477`, swept 0 (control, SHIPPED) / 0.5 / 1 / 2",
+      "note": "`H-477`, swept 0 (control) / 0.5 / 1 / 2 (SHIPPED, R02.ch)",
       "citation": null,
       "citation_grade": null
     },
