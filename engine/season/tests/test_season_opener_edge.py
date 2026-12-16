@@ -96,8 +96,9 @@ def _a_dispute_behind_the_challenge(monkeypatch):
 
 
 def test_no_edge_on_accept_or_resisted_arrest(_a_dispute_behind_the_challenge):
-    """A DUEL: the challenged man accepts a challenge the challenger issued through the fold; the challenger holds it, so he
-    expects the acceptor and `accept` carries no edge. AN ARREST RESISTED: the man a warrant addressed to its holder names
+    """A DUEL: the challenged man accepts a challenge the challenger issued through the fold; the challenger holds it, or has
+    served it by `give` and still knows it, so he expects the acceptor and `accept` carries no edge. FALSIFIER: `expected_by`
+    reading held Records alone reads `moderate` after the give. AN ARREST RESISTED: the man a warrant addressed to its holder names
     attacks the holder; the holder expects him. Each against the same pair with no Record between them, which carries it."""
     w = _world()
     assert combat.combat_input(w, [ACT, TGT], "accept").opener_edge == LEVEL
@@ -110,6 +111,17 @@ def test_no_edge_on_accept_or_resisted_arrest(_a_dispute_behind_the_challenge):
     w.log.extend(out)
     d.witness(mint_token(w, WriteClass.INTERIOR), out)     # the challenger reads what his Record says (WITNESS's content deposit)
     assert any(t.kind == "hold" and t.subject == TGT and t.object == "rec:ch0" and t.live for t in w.tenures)
+    assert combat.combat_input(w, [ACT, TGT], "accept", "rec:ch0").opener_edge is None
+    # SERVED BY A REAL `give` (folded at Success through `_fold`, `_eff_give`'s hold transfer, then WITNESS): the challenger no longer
+    # holds his Record, and still expects the man he called out -- his own reading of it is what he knows.
+    from ..seam import Resolution
+    w.step, w.frozen = Step.RESOLVE, False
+    given = d._fold(w, mint_token(w, WriteClass.ACTS), Act(id="g0", actor=TGT, verb="give", payload={"subject": "rec:ch0", "to": ACT}),
+                    Resolution("Success", {}))
+    assert [e.kind for e in given] == ["record.given"], given
+    w.log.extend(given)
+    d.witness(mint_token(w, WriteClass.INTERIOR), given)
+    assert [t.subject for t in w.tenures if t.kind == "hold" and t.object == "rec:ch0" and t.live] == [ACT]
     assert combat.combat_input(w, [ACT, TGT], "accept", "rec:ch0").opener_edge is None
     w = _world()
     kind = next(iter(sorted(set(V.WARRANT_SOURCED.values()))))

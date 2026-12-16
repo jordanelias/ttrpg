@@ -21,7 +21,10 @@ King is the `challenge` row's `dispute` conjunct.
      at the first ripening of its Record at or after the due tick: every holder of a claim of it takes `(King, challenge.declined)` at the
      force's share of full confidence, MATTER writes no stage, a later ripening deposits no second one, and the Duke -- whose planted wrong
      is gone -- now holds a dispute and forms `forgive` on the King. CONTROL: where the King's own ledger holds his `accept` of it, nothing
-     is deposited and no dispute comes back (S1-D's falsifier: a challenge that is served and never declines).
+     is deposited and no dispute comes back (S1-D's falsifier: a challenge that is served and never declines). Whoever holds the served paper
+     holds it LIVE (`options.holds_own_document`, step 4) until his own ledger holds its decline or his `accept` of it.
+  4a. A challenge served only after every stage its mint wound has ripened still reads declined: the serving `give` winds its answer stage
+     (`world_q.ANSWER_STAGE`, step 3), which ripens at the due tick. CONTROL: the King's own `accept` of it in his ledger, nothing deposited.
 
 B28.37 (v14 D-23, D-37; ED-IN-0336) -- A DECIDED DUEL SETTLES THE DISPUTE IT ANSWERED. The same world, the King holding a wrong of the Duke's too.
 
@@ -33,7 +36,8 @@ B28.37 (v14 D-23, D-37; ED-IN-0336) -- A DECIDED DUEL SETTLES THE DISPUTE IT ANS
 B28.07 (S1-D edit 6a) -- AN ACCEPTED CHALLENGE IS SPENT BY THE FIGHT IT LICENSED.
 
   6. The duel writes the Record's `spent` stage (the accept's id and band); the King no longer hears the challenge and forms no second `accept`
-     over every question he is asked. CONTROL: the same world with the stage struck hears it and forms one (the edit reverted).
+     over every question he is asked -- also where a real `give` put the paper in his hand first (`writs_addressed`' paper clause nets the spent
+     one too), and the challenge he holds declines no `challenge` of his. CONTROL: the same world with the stage struck hears it and forms one.
 
 B28.38 (v14 D-23; c_feud BS-8) -- THE CHALLENGE RECORD NAMES ITS GROUNDS.
 
@@ -48,14 +52,14 @@ import pytest
 from engine.dice_engine.dice_engine import DEGREE_LABEL, DEGREE_ORDINAL, Degree
 
 from ..data.matrix import Step, WriteClass
-from ..data.rosters import CHALLENGE_TERMS, ENDING_UNDECIDED
+from ..data.rosters import CHALLENGE_KIND, CHALLENGE_TERMS, ENDING_UNDECIDED
 from ..data.verbs import VERB_TABLE
 from ..decision import assemble
-from ..decision.options import opening_set
+from ..decision.options import holds_own_document, opening_set
 from ..loop.driver import SeasonDriver, mint_token
 from ..queries import person_q, world_q
 from ..seam import Resolution
-from ..state.carriers import Act, Claim, Question
+from ..state.carriers import Act, Claim, Question, is_clock_stage
 from .test_in10_record_operands import _resolve
 from .test_in12_covenant import DUKE, OTHER, _world
 
@@ -192,12 +196,14 @@ def test_challenges_carry_two_or_more_force_values_and_a_stakes():
 
 @pytest.fixture
 def challenge_at(monkeypatch):
-    """Pins the band of a `challenge` (the question here is what follows the issue, not its draw); every other contest is drawn as shipped."""
+    """Pins the band of a `challenge` (`pinned["band"]`; the question here is what follows the issue, not its draw), and of any other verb the test
+    keys by name (`pinned["give"]`: a hand-over that takes); every other contest is drawn as shipped."""
     drawn, pinned = SeasonDriver._contest, {}
 
     def at_band(self, w, token, a, contests, contest_max_depth, host=None):
-        if a.verb == "challenge":
-            return self._fold(w, token, a, Resolution(pinned["band"], {}))
+        band = pinned["band"] if a.verb == "challenge" else pinned.get(a.verb)
+        if band is not None:
+            return self._fold(w, token, a, Resolution(band, {}))
         return drawn(self, w, token, a, contests, contest_max_depth, host)
 
     monkeypatch.setattr(SeasonDriver, "_contest", at_band)
@@ -219,8 +225,13 @@ def test_an_unaccepted_served_challenge_reads_declined_after_its_due_tick_with_n
         duke.ledger[:] = [c for c in duke.ledger if c.id != "c_b28_0"]       # the planted wrong is gone: only the decline can leave one
         assert not person_q.holds_dispute(duke, OTHER) and not _forms(w), seed
         accepted = seed % 2 == 1
+        # B28.06 step 4: whoever holds the served challenge (the King where the hand-over took, the Duke where it was refused) holds it LIVE, and forms no
+        # second `challenge`, until his own ledger says it was answered (`options.holds_own_document`).
+        (holder,) = [p for p in (duke, king) if rid in {t.object for t in p.tenures if t.kind == "hold" and t.live}]
+        assert holds_own_document(holder, CHALLENGE_KIND), (seed, holder.id)
         if accepted:                                                          # CONTROL: his own answer of it is in his ledger
             king.ledger.append(Claim("c_b28_acc", OTHER, rid, "accept.declared", True, w.tick, "firsthand", full, "own", doer=OTHER))
+            assert holds_own_document(holder, CHALLENGE_KIND) == (holder is duke), (seed, holder.id, "an accepted challenge he holds is still live")
         stages = list(w.records[rid].stages)
         out = _ripen(w, d)
         assert any(e.kind == "term.matured" and any(c.subject == rid for c in e.changes) for e in out), seed
@@ -235,11 +246,43 @@ def test_an_unaccepted_served_challenge_reads_declined_after_its_due_tick_with_n
             assert [(c.subject, c.confidence) for c in held[DUKE]] == [(OTHER, share)], (seed, band, held)
             assert [(c.subject, c.confidence, c.doer) for c in held[OTHER]] == [(OTHER, share, OTHER)], (seed, band, held)
             assert person_q.holds_dispute(duke, OTHER) and _forms(w), (seed, band, "the decline left the challenger no grievance")
-            _ripen(w, d)                                                      # the second stage ripens: one decline per challenge
+            assert not holds_own_document(holder, CHALLENGE_KIND), (seed, holder.id, "a declined challenge he holds is still live")
+            later = _ripen(w, d)                                              # the second stage ripens: one decline per challenge
+            assert any(e.kind == "term.matured" and any(c.subject == rid for c in e.changes) for e in later), (seed, "no second ripening was read")
             assert len([c for c in duke.ledger if c.predicate == "challenge.declined"]) == 1, seed
             declined_seeds += 1
         checked += 1
     assert checked >= 20 and declined_seeds >= 10 and accepted_seeds >= 10, (checked, declined_seeds, accepted_seeds)
+
+
+def test_a_challenge_served_after_its_mint_stages_ripened_still_reads_declined_at_its_answer_stage(challenge_at):
+    # B28.06 step 3: the hand-over that serves a challenge winds its answer stage, `(served tick + challenge_answer_ticks, answer, the give)`, so a
+    # challenge served after every stage its mint wound has ripened is still read at its due tick. CONTROL: the same late service with the King's own
+    # `accept` of it in his ledger deposits nothing.
+    challenge_at["band"] = challenge_at["give"] = BANDS[Degree.SUCCESS]
+    full = _scene()[0].fixtures.get("confidence_default")
+    checked = 0
+    for accepted in (False, True):
+        w, d = _scene()
+        rid = "rec:b28_late"
+        _act(w, d, "challenge", {"subject": OTHER, "stakes": "blood"}, "b28_late")
+        minted = [st for st in w.records[rid].stages if is_clock_stage(st)]
+        while w.tick < max(st[0] for st in minted):                          # every stage the mint wound ripens, unserved: no decline
+            _ripen(w, d)
+        assert not any(c.predicate == "challenge.declined" for p in w.persons.values() for c in p.ledger), accepted
+        _act(w, d, "give", {"subject": rid, "to": OTHER}, "b28_late_g")
+        assert world_q.served_at(w, rid, OTHER) == w.tick
+        due = w.tick + w.fixtures.get("challenge_answer_ticks")
+        assert [st for st in w.records[rid].stages if is_clock_stage(st) and st[1] == world_q.ANSWER_STAGE] == [(due, world_q.ANSWER_STAGE, "b28_late_g")]
+        if accepted:
+            w.persons[OTHER].ledger.append(Claim("c_b28_late_acc", OTHER, rid, "accept.declared", True, w.tick, "firsthand", full, "own", doer=OTHER))
+        while w.tick < due:
+            out = _ripen(w, d)
+        assert any(e.kind == "term.matured" and any(c.subject == rid for c in e.changes) for e in out), (accepted, "the answer stage never ripened")
+        declined = {pid: [c.subject for c in w.persons[pid].ledger if c.predicate == "challenge.declined"] for pid in (DUKE, OTHER)}
+        assert declined == ({DUKE: [], OTHER: []} if accepted else {DUKE: [OTHER], OTHER: [OTHER]}), (accepted, declined)
+        checked += 1
+    assert checked == 2
 
 
 # ======================================================================================
@@ -258,9 +301,12 @@ def _feud(seed: int):
     return w, d
 
 
-def _duel(w, d, stakes="death", key="b28_d"):
-    """The Duke challenges the King, and the King accepts: RESOLVE then ENCOUNTER (`the body` is fought there), witnessed."""
+def _duel(w, d, stakes="death", key="b28_d", serve=False):
+    """The Duke challenges the King, and the King accepts: RESOLVE then ENCOUNTER (`the body` is fought there), witnessed. `serve`: the Duke first hands
+    the King the paper by a real `give` (its band the caller's pin), so the King accepts a challenge he HOLDS."""
     _act(w, d, "challenge", {"subject": OTHER, "stakes": stakes}, f"{key}_ch")
+    if serve:
+        _act(w, d, "give", {"subject": f"rec:{key}_ch", "to": OTHER}, f"{key}_g")
     depth = w.fixtures.get("contest_max_depth")
     w.step, w.frozen = Step.RESOLVE, False
     out = d.resolve(mint_token(w, WriteClass.ACTS),
@@ -317,19 +363,29 @@ def _accepts(w) -> list:
 
 
 def test_an_accepted_challenge_fought_once_forms_no_second_accept(challenge_at):
-    challenge_at["band"] = BANDS[Degree.SUCCESS]
-    w, d = _feud(0)
-    rid = "rec:b28_s_ch"
-    out = _duel(w, d, stakes="blood", key="b28_s")
-    king = w.persons[OTHER]
-    band = next(e.degree for e in out if e.kind != "accept.declared")
-    assert band in ("Wounded", "Felled"), [(e.kind, e.degree) for e in out]
-    assert [st for st in w.records[rid].stages if st[1] == world_q.SPENT_STAGE] == [(w.tick, world_q.SPENT_STAGE, "b28_s_acc", band)]
-    assert world_q.challenges_heard(w, king) == () and _accepts(w) == [], _accepts(w)
-    # CONTROL (the edit reverted): the same world with the stage struck hears the challenge again and forms the second `accept`.
-    w.records[rid].stages = [st for st in w.records[rid].stages if st[1] != world_q.SPENT_STAGE]
-    assert world_q.challenges_heard(w, king) == (rid,)
-    assert (rid, DUKE) in _accepts(w), _accepts(w)
+    # Two arms: the King hears of a challenge the Duke still holds, and (`serve`) the Duke hands him the paper by a real `give` first, so the King
+    # HOLDS what he fights -- `writs_addressed`' paper clause, the second route `accept` forms by, must not offer it again either.
+    challenge_at["band"] = challenge_at["give"] = BANDS[Degree.SUCCESS]
+    checked = 0
+    for serve in (False, True):
+        w, d = _feud(0)
+        rid = "rec:b28_s_ch"
+        out = _duel(w, d, stakes="blood", key="b28_s", serve=serve)
+        king = w.persons[OTHER]
+        held = {t.object for t in king.tenures if t.kind == "hold" and t.live}
+        assert (rid in held) == serve, (serve, held)
+        band = next(e.degree for e in out if e.kind != "accept.declared")
+        assert band in ("Wounded", "Felled"), (serve, [(e.kind, e.degree) for e in out])
+        assert [st for st in w.records[rid].stages if st[1] == world_q.SPENT_STAGE] == [(w.tick, world_q.SPENT_STAGE, "b28_s_acc", band)]
+        assert world_q.challenges_heard(w, king) == () and world_q.writs_addressed(w, king) == () and _accepts(w) == [], (serve, _accepts(w))
+        # B28.06 step 4: the challenge he fought is answered, so the one he holds declines no `challenge` of his.
+        assert not holds_own_document(king, CHALLENGE_KIND), serve
+        # CONTROL (the edit reverted): the same world with the stage struck offers the challenge again by both routes and forms the second `accept`.
+        w.records[rid].stages = [st for st in w.records[rid].stages if st[1] != world_q.SPENT_STAGE]
+        assert world_q.challenges_heard(w, king) == (rid,) and (rid in world_q.writs_addressed(w, king)) == serve, serve
+        assert (rid, DUKE) in _accepts(w), (serve, _accepts(w))
+        checked += 1
+    assert checked == 2
 
 
 # ======================================================================================

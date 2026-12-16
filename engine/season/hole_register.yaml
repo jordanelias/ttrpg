@@ -9533,10 +9533,10 @@ rows:
     tier:      1
     hole:      "HOW LONG A SERVED CHALLENGE STANDS OPEN BEFORE IT READS AS DECLINED. `Fixtures.challenge_answer_ticks`, the ticks (seasons) after a challenge's service (`queries/world_q.py::served_at`) by which no `accept` naming it reads as declined (`world_q.challenge_declined_by`, asked by WITNESS when MATTER ripens a stage of the challenge's Record). S1-D names the fixture; U-4 leaves its value undecided."
     kind:      "NUMBER"
-    owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.challenge_answer_ticks` the one home. READER: `engine/season/queries/world_q.py::challenge_declined_by`"
+    owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.challenge_answer_ticks` the one home. READERS: `engine/season/queries/world_q.py::challenge_declined_by`, `engine/season/loop/effects_information.py::_eff_give`"
     grade:     "assumption"
     default:   "1 -- SHIPPED [ASSUMPTION -- UNDECIDED (U-4); medium; Jordan to correct; revert: no reader, and an unaccepted challenge stands forever]"
-    site:      "Fixtures challenge_answer_ticks, read by `world_q.challenge_declined_by` once per `term.matured` on a `challenge` Record at WITNESS. LIMIT, stated: the reading is asked only when a stage of the Record ripens (its `_declared_stages`, `record_stages_default` x `record_stage_term`), so a challenge served after its last stage has ripened never reads as declined"
+    site:      "Fixtures challenge_answer_ticks, read twice: by `loop/effects_information.py::_eff_give`, which winds the challenge's answer stage `(served tick + challenge_answer_ticks, answer, the give)` when a taking hand-over serves it on its addressee, and by `world_q.challenge_declined_by` once per `term.matured` on a `challenge` Record at WITNESS. LIMIT, stated: a REFUSED tender (the `give` row's Failure, which writes nothing) is service but winds no answer stage, so a challenge served ONLY by a refused tender is read only when one of its mint's own stages ripens (`_declared_stages`), and one refused after its last such stage never reads as declined"
     sweep:     ["1 (SHIPPED)", "2", "3"]
     unblocks:  "a challenge nobody accepts resolving (S1-D's falsifier: a challenge that is never served and never declines, the dead end)"
     cite:      "B28.06; S1-D §3 (the answer window; C3-C7: declined is computed when read, MATTER emits `term.matured` only)."

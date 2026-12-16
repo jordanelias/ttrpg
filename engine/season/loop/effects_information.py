@@ -34,13 +34,14 @@ from ..queries import faction_q
 from ..queries.inputs import (ADJOURNED_STAGE, ANSWERED_STAGE, DISMISSED_STAGE, EXCLUDED_STAGE, FAILED_STAGE, FILED_STAGE, STRUCK_CAUSE, VOIDED_KIND, VOIDED_STAGE, ArmyCommand, Outcome, exchanges,
                               is_dismissed, is_failed)
 from ..seam.ladder import degree_of
-from ..queries.person_q import ABOUT_KEYS, argued_pursuits, consequence_pursuits, dispute_grounds
+from ..queries.person_q import ABOUT_KEYS, addressees_of, argued_pursuits, consequence_pursuits, dispute_grounds
 from ..queries.world_q import (
     ARMY, BAN_KIND, DETAIN_KIND, DOCKET_ARRANGEMENT, DOCKET_ARRANGER, DOCKET_CASE, DOCKET_PETITION, DOCKET_RIG, army_of, docketed, docketed_under,
     adjourned_by, case_file_for, case_file_held, faction_holding, filings, faction_of, new_items_malformed, hold_force, holder_faction_of, issuing_seat, place_of, restrained,
      siege_pressed_by, side_of, slot_for, tie_live, warrants_for, works_for, works_target, WAR_MOOD,
     CLAIM_MOOD, claim_id, petition_seat, petitioned_seat, plot_held, plot_id, target_seat,
     HOLDS_MOOD, construal,                                 # v12 B25.16: a reading of a writ's terms, the one owner of S2B §2's steps 1-2
+    ANSWER_STAGE, served_at,                               # B28.06 step 3: a challenge's answer window, wound at its service (`_eff_give`)
 )
 from ..state.carriers import Proposition, Record, Said, Tenure, is_clock_stage, subject_of
 from ..data.fixtures import UTTER_CONTENT_ON             # B25.06: the shipped arm of `utter_content`
@@ -395,7 +396,8 @@ def _eff_challenge(w: "World", a: "Act", res: "Resolution | None" = None) -> Cha
     nothing there and the fold emits `challenge.failed`: he laughed it off); every other band mints, and the band is written into the content as
     `force` (`FORCE_KEY`, the writ's key and spelling, `_eff_issue`'s), `None` for an undrawn fold. A computed challenge now carries its `stakes`
     (`rosters.yaml: choice_sourced`). The mint earns `challenge.issued` alone: `challenge.declined` is read at WITNESS when a stage of the Record
-    ripens (`queries/world_q.py::challenge_declined_by`), off the clock the mint winds (`_declared_stages`), as `petition.ignored` is.
+    ripens (`queries/world_q.py::challenge_declined_by`), off the clock the mint winds (`_declared_stages`) and the answer stage its service winds
+    (`_eff_give`, `world_q.ANSWER_STAGE`), as `petition.ignored` is.
 
     B28.38 (v14 D-23; c_feud BS-8): THE RECORD NAMES ITS GROUNDS -- `grounds` (`GROUNDS_KEY`), the challenger's deed-claim ids his dispute with the
     challenged rests on (`person_q.dispute_grounds`, one per distinct deed, at the World's fixtures as the `dispute` conjunct reads them), so wrong
@@ -1329,12 +1331,26 @@ def _eff_give(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     subjects = (Subject.edge(nt, earned), Subject.edge(held, earned))
     if receiver is not None:
         subjects += (Subject.entity("persons", to, fields=("stance",), earns=earns),)
+    # B28.06 step 3 (S1-D §3): A CHALLENGE HANDED TO ITS ADDRESSEE IS SERVED ON HIM, AND ITS ANSWER WINDOW IS WOUND HERE -- one clock stage
+    # `(served tick + challenge_answer_ticks, world_q.ANSWER_STAGE, this act)`, the served tick his first service (`served_at`; this hand-over's tick where
+    # none came before), once per challenge. MATTER ripens it at its due tick and WITNESS then asks `challenge_declined_by`, so a challenge served after
+    # its mint's own stages ripened still reads declined. The subject earns the `(Record, stages)` row's own kind, which `give` does not declare: the
+    # stage rides no Event (`_eff_kill`'s spent stage, B28.07). LIMIT, stated: a REFUSED tender (Failure) writes nothing and winds no window.
+    rec = w.records.get(rid)
+    window = None
+    if (rec is not None and rec.kind == CHALLENGE_KIND and to in addressees_of(rec.subject_matter)
+            and not any(is_clock_stage(st) and st[1] == ANSWER_STAGE for st in rec.stages)):
+        at = served_at(w, rid, to)
+        window = [*rec.stages, ((w.tick if at is None else at) + w.fixtures.get("challenge_answer_ticks"), ANSWER_STAGE, a.id)]
+        subjects += (Subject.entity("records", rid, earns=matrix_row("Record", "stages").emits, fields=("stages",)),)
 
     def perform() -> None:
         held.until = w.tick                # the giver's release, FIRST
         w.add_tenure(nt)                   # then the receiver's hold
         if receiver is not None:
             receiver.stance = list(receiver.stance or []) + [(a.actor, _WARMED_VALENCE, _WARMED_WEIGHT)]
+        if window is not None:
+            rec.stages = window
     return Change(subjects, perform)
 
 

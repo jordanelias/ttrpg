@@ -2363,6 +2363,12 @@ CONTEXT_KEY = "context"
 # THE ACCESS DRAW SETS on an act whose draw landed Partial (`loop/encounter.py::_access`), read by `seam/wrappers/combat.py::seen_coming`
 # into `combat_input`, where it withholds the opener's edge as `expected_by` does. Set by the engine, never chosen, like `CONTEXT_KEY`.
 SEEN_COMING_KEY = "seen_coming"
+# B37.12/B37.14 (`HAP_C` edits 4, 8b): THE TWO RESULT KEYS THE FORMED `capture`'s synthetic result carries (`loop/encounter.py::_access`, the
+# writer), each read once in `loop/effects_combat.py`: `STOPPED_KEY` names the man the access draw stopped (`_stopped`, which `_eff_capture`'s
+# licence and the fold's `detention` basis ask); `SURRENDER_KEY` the yield a scene's result carries (`_yielder`; a fought scene's is the combat
+# wrapper's `surrender` field, `queries/inputs.py::CombatOutcome.surrender`, lifted by that name).
+STOPPED_KEY = "stopped"
+SURRENDER_KEY = "surrender"
 STORM = "storm"
 BESIEGE = "besiege"
 if STORM not in MARCH_POSTURES or not set(MARCH_POSTURES) <= {STORM, BESIEGE}:

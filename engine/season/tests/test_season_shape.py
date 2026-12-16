@@ -2717,8 +2717,12 @@ def test_t2_align_kind_reads_the_one_emitter_and_a_deed_key_needs_an_emitted_kin
     # under both stance tables, as `matter.undetermined` does -- a dismissal is no deed of the judge's, so no witness credits him for it as for a conviction.
     # ⚠ RE-RECORDED AT B28.05, THE SAME TRIPWIRE FIRED AS DESIGNED: `forgive.failed` is a single-emitter kind (a lost `forgive` draw) and the item authors its three
     # `deed:` cells at 0.0 ([ASSUMPTION; content]), so a man who failed to let a wrong go is not judged as having forgiven it.
+    # ⚠ RE-RECORDED AT B28.06 (R04.c5), THE SAME TRIPWIRE FIRED AS DESIGNED: `challenge.declined` and `challenge.failed` are single-emitter kinds (`challenge`: the drawn call-out, read as
+    # declined when unanswered; a lost draw) and the item authors their `deed:` cells on three axes each (precedent_substantive, grandiose_humble, deontological_instrumental;
+    # [ASSUMPTION; content; Jordan to correct]), so witnesses judge a laughed-off or refused call-out against the challenger.
     assert {k for k in KIND_VERB if any(authored(k, ax) is not None for ax in PURSUIT_AXES)} == {
-        "matter.undetermined", "matter.dismissed", "commitment.ended", "petition.ignored", "forgive.failed"}, (
+        "matter.undetermined", "matter.dismissed", "commitment.ended", "petition.ignored", "forgive.failed",
+        "challenge.declined", "challenge.failed"}, (
         "a single-emitter kind carries an authored `deed:` cell nobody reviewed here "
         "(`pursuit.moved` left this set at v9 IN-12 step 9: `argue` and `determine` both emit it)")
     _pm = [authored("pursuit.moved", ax) for ax in PURSUIT_AXES]

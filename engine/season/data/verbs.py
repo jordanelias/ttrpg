@@ -2607,6 +2607,23 @@ def _load_held_document_declines(values: dict) -> dict:
 HELD_DOCUMENT_DECLINES = _load_held_document_declines(roster_map("held_document_declines", "values"))
 
 
+# B28.06 (S1-D §3): THE KINDS THAT ANSWER A CHALLENGE -- every kind a row classed on a held `challenge` Record emits at any band (`accept`, `referent_class:
+# Record.challenge`), derived off the rows and never spelt, as `queries/world_q.py::TENDER_KINDS` is. Read by `world_q.challenge_declined_by` (an answered
+# challenge never reads declined) and by `decision/options.py::holds_own_document` (an answered challenge is no longer live, B28.06 step 4).
+CHALLENGE_ANSWER_KINDS = frozenset(k for r in VERB_TABLE.values() if r.referent_class == f"Record.{_rosters.CHALLENGE_KIND}" for k in r.emits)
+if not CHALLENGE_ANSWER_KINDS:
+    raise Unspecified(f"no verb row forms on a held {_rosters.CHALLENGE_KIND!r} Record", "verb_table.yaml -- accept",
+                      needs="the row a challenge is answered by (`referent_class: Record.challenge`)",
+                      law="B28.06 -- a challenge reads as declined only against what would have answered it")
+
+# B28.06: the kind a challenge nobody accepted is read as (`verb_table.yaml: challenge`'s `emits_note`), deposited by WITNESS (`loop/witness.py`) with the
+# challenged as its subject. Refused at import unless some verb row declares it, so it is a deed kind (`DEED_KINDS`), `PETITION_IGNORED_KIND`'s shape.
+CHALLENGE_DECLINED_KIND = "challenge.declined"
+if not any(CHALLENGE_DECLINED_KIND in r.emits for r in VERB_TABLE.values()):
+    raise Unspecified(f"no verb row declares {CHALLENGE_DECLINED_KIND!r}", "verb_table.yaml -- challenge", needs="the kind in `challenge`'s `emits:`",
+                      law="B28.06 -- a decline read as a deed is a kind the table declares")
+
+
 # B21.55 (`14_VERBS_BINDING_D` commit D2, A-22): the UNTYPED verbs whose `subject` is a person the seat must command
 # (`rosters.yaml: command_declines`, read in `decision/options.py::operand_bags` through `VerbRow.commanded_operand`;
 # `dispatch`). REFUSED AT IMPORT when a member names a verb the table lacks, one whose row is TYPED (its cell's `basis`
@@ -2898,6 +2915,15 @@ def _check_access_clause(table: dict, contexts: dict) -> None:
 
 
 _check_access_clause(VERB_TABLE, VIOLENCE_CONTEXTS)
+
+# B37.14 (`HAP_C` edit 4, A-96; `04` PART D row 52): THE VERB THE ENGINE FORMS FOR THE GUARD on a lost access draw (`loop/encounter.py::_access`, the
+# one formation site, which imports it from here). Refused at import if no row carries it, as `FOUNDING_VERB` is: the formed act would otherwise
+# first fail at the fold (H-64), on the one season a Failure happens.
+GUARD_VERB = "capture"
+if GUARD_VERB not in VERB_TABLE:
+    raise Forbidden(f"the guard's verb {GUARD_VERB!r} is no verb-table row", "verb_table.yaml",
+                    needs="the row the engine forms for the guard on a lost access draw",
+                    law="B37.14 / 04 PART D row 52 -- the one engine-formed act is a verb the table has")
 
 
 # v11 CR-87: THE VIOLENT ROWS -- every row whose `contests:` prize `rosters.yaml: violent_prizes` lists (`the body`:

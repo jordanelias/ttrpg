@@ -2606,7 +2606,8 @@
               "to",
               "stakes",
               "challenger",
-              "force"
+              "force",
+              "grounds"
             ],
             "standing_order": [
               "at",
@@ -4833,7 +4834,7 @@
         },
         "held_document_declines": {
           "source": "#453 (`proposals/2026-10-03-verb-coverage-and-gap-fill.md`) \u00a79.3, the `conceal` row's producer line, *\"a person-side decline while the actor holds a live cover\"*, and \u00a710.4 step 10 (the same words); its open-questions table, *\"`decision/options.py::opening_set` | person-side own-state declines: ... plus `conceal`'s (a live cover)\"*; plan position IN-12 step 10 (`workplans/valoria_master_workplan_v9_part5.md`).",
-          "note": "WHICH VERBS A PERSON DOES NOT FORM WHILE HE HOLDS A DOCUMENT OF A NAMED KIND ABOUT HIMSELF -- `verb: record kind`. Read in `decision/options.py::opening_set`, person-side and World-free (AX-2): the person's OWN live `hold` Tenures and the `content:<kind>` claims his OWN ledger holds on their objects (`loop/witness.py`'s content deposit to a new holder), declining the verb when one such claim's content names him. \u26a0 \"LIVE\" IS READ AS \"HELD\", AND THAT IS THE NARROWEST PERSON-SIDE READING: whether a cover's stages have matured is world state (`Record.stages`, the log's `term.matured`, `state/attribution.py::live_cover`) that no ledger carries, so a person holding a cover whose stages have all matured still declines a new one until it leaves his hand (`destroy_record`, `give`). [ASSUMPTION; medium; Jordan to correct; revert: decline only while a stage is unmatured, which first needs a person-side carrier for maturity.] ONE LOADER, `data/verbs.py::HELD_DOCUMENT_DECLINES`, refused at import when a line names a verb the table lacks or a kind `record_kinds` does not carry. B10.61 READING, KEPT: `conceal`'s cell asks `individual` of the actor and no stem reads a held cover, so `OwnStateReader` cannot decline it. Without the roster `conceal` forms again while he holds a cover, in 596, 333 and 0 (person, question) pairs at seeds 0-2, none at lap 0 (a cover is held only once a lap has run). B28.06 (S1-D \u00a73: *a second challenge on the same `to` while one is live is declined person-side*): `challenge` is not formed while he holds a `challenge` Record whose content names him -- his own, minted into his hand until he serves it, or one served on him. THE SHAPE IS PER VERB, NOT PER `to`, so it is wider than the source's sentence: a man holding a live challenge calls out nobody else either, and a man holding one served on him answers it before he calls out another. [ASSUMPTION; medium; Jordan to correct; revert: delete the `challenge` line, or narrow the read to the held challenge's `to` in `decision/options.py`.]",
+          "note": "WHICH VERBS A PERSON DOES NOT FORM WHILE HE HOLDS A DOCUMENT OF A NAMED KIND ABOUT HIMSELF -- `verb: record kind`. Read in `decision/options.py::opening_set`, person-side and World-free (AX-2): the person's OWN live `hold` Tenures and the `content:<kind>` claims his OWN ledger holds on their objects (`loop/witness.py`'s content deposit to a new holder), declining the verb when one such claim's content names him. \u26a0 \"LIVE\" IS READ AS \"HELD\", AND THAT IS THE NARROWEST PERSON-SIDE READING: whether a cover's stages have matured is world state (`Record.stages`, the log's `term.matured`, `state/attribution.py::live_cover`) that no ledger carries, so a person holding a cover whose stages have all matured still declines a new one until it leaves his hand (`destroy_record`, `give`). [ASSUMPTION; medium; Jordan to correct; revert: decline only while a stage is unmatured, which first needs a person-side carrier for maturity.] ONE LOADER, `data/verbs.py::HELD_DOCUMENT_DECLINES`, refused at import when a line names a verb the table lacks or a kind `record_kinds` does not carry. B10.61 READING, KEPT: `conceal`'s cell asks `individual` of the actor and no stem reads a held cover, so `OwnStateReader` cannot decline it. Without the roster `conceal` forms again while he holds a cover, in 596, 333 and 0 (person, question) pairs at seeds 0-2, none at lap 0 (a cover is held only once a lap has run). B28.06 (S1-D \u00a73: *a second challenge on the same `to` while one is live is declined person-side*): `challenge` is not formed while he holds a LIVE `challenge` Record whose content names him -- his own, minted into his hand until he serves it, or one served on him. FOR A CHALLENGE \"LIVE\" IS NOT \"HELD\": a held challenge stops declining once his own ledger says it was answered -- a claim on the Record of a kind `accept` emits (the duel was accepted; a fought, spent one always carries it), or a `challenge.declined` claim naming its addressee deposited after he first read it (`decision/options.py::_challenge_answered`). THE SHAPE IS PER VERB, NOT PER `to`, so it is wider than the source's sentence: a man holding a live challenge calls out nobody else either, and a man holding one served on him answers it before he calls out another. [ASSUMPTION; medium; Jordan to correct; revert: delete the `challenge` line, or narrow the read to the held challenge's `to` in `decision/options.py`.]",
           "values": {
             "conceal": "cover",
             "challenge": "challenge"
@@ -9684,19 +9685,22 @@
             "Overwhelming": [
               "Tenure.until",
               "Tenure.since",
-              "Person.stance"
+              "Person.stance",
+              "Record.stages"
             ],
             "Success": [
               "Tenure.until",
-              "Tenure.since"
+              "Tenure.since",
+              "Record.stages"
             ],
             "Partial": [
               "Tenure.until",
-              "Tenure.since"
+              "Tenure.since",
+              "Record.stages"
             ],
             "Failure": []
           },
-          "writes_note": "ONE PER SIDE, `confer`'s pair: the giver's `hold` closes (`Tenure.until`) and the receiver's opens (`Tenure.since`), in ONE effect (`loop/effects.py::_eff_give`), so the fold never sees two live holders. The gate admits the close as `T-m` and the open as `handover` (`state/gate.py`), and the second requires the first IN THE SAME WRITE -- release-before-mint is the gate's condition, not the effect's habit (r2 `05` row 6, \u2295 R14). No `write_matrix.yaml` row is added: both pairs exist. DEGREE-KEYED since B28.02 (S1-B \u00a71): Overwhelming, Success and Partial take (the two-hold write); Overwhelming adds a +1 stance row from the receiver toward the giver (`Person.stance`, `march`'s pair); Failure writes nothing -- the receiver declined it, and the hold stays where it was.",
+          "writes_note": "B28.06 step 3 (S1-D \u00a73): every taking band adds `Record.stages` -- a `challenge` handed to its addressee is served on him, and `_eff_give` winds its answer window there, one clock stage `(served tick + challenge_answer_ticks, answer, the give)` (`queries/world_q.py::ANSWER_STAGE`), which MATTER ripens and at which `challenge_declined_by` is read; any other object writes no stage. LIMIT, stated: Failure (a refused tender, service all the same) writes nothing, so no window is wound there. ONE PER SIDE, `confer`'s pair: the giver's `hold` closes (`Tenure.until`) and the receiver's opens (`Tenure.since`), in ONE effect (`loop/effects.py::_eff_give`), so the fold never sees two live holders. The gate admits the close as `T-m` and the open as `handover` (`state/gate.py`), and the second requires the first IN THE SAME WRITE -- release-before-mint is the gate's condition, not the effect's habit (r2 `05` row 6, \u2295 R14). No `write_matrix.yaml` row is added: both pairs exist. DEGREE-KEYED since B28.02 (S1-B \u00a71): Overwhelming, Success and Partial take (the two-hold write); Overwhelming adds a +1 stance row from the receiver toward the giver (`Person.stance`, `march`'s pair); Failure writes nothing -- the receiver declined it, and the hold stays where it was.",
           "emits": {
             "Overwhelming": [
               "record.given",
@@ -10141,7 +10145,7 @@
           "beneficiary_note": "`fight`'s column and reason, the retired pursuit-cells draft's \u00a73.4 (*`accept`: `actor`*). As on `fight`, the writes land on the OPPONENT -- here the challenger, the `to` operand since v10 PC-10b -- and a harm is not a benefit to the person harmed.",
           "referent_class": "Record.challenge",
           "referent_named": true,
-          "referent_class_note": "v10 PC-10b (RS-25; H-240 route (1)): FORMED ON A HELD `challenge` ADDRESSED TO THE PERSON, `comply`'s shape on another kind. The cell's `existence` conjunct (`kind: challenge`) puts `challenge` in `data/verbs.py::RECORD_REFERENT_KINDS`, so `queries/world_q.py::writs_held` stamps a challenge on the live `hold` of its addressee onto the question he answers as `Record`, and `referent_named` keeps the Candidate to one his own ledger names (the content claim WITNESS deposits for a new holder). The class is shared; since B11 lane A `decision/options.py::opening_set` keeps a Record referent only where the person's own reading of it says `challenge` (`data/verbs.py::RECORD_SUBKINDS_BY_VERB`, `documents_known_as`), so the other Record-classed referents no longer form it. A CHALLENGE IS MINTED INTO THE CHALLENGER'S HAND (ED-IN-0292 (1), RULED NO on a mint into the addressee's, stands); since B11 lane A (`14_VERBS_PHYSICAL_A` A4) the challenged forms `accept` on a challenge addressed to him that he has heard of (`queries/world_q.py::challenges_heard`), whose content he read when it was put to him (`loop/witness.py`'s content deposit to a witnessing addressee), and `to` is the challenge's own `challenger` (`operand_bags`' document branch), not one Candidate per acquaintance. \u26a0 RESIDUE: nothing consumes an answered challenge, so a challenge is accepted again while it stands (seed 1: one challenge fought three times, the last to a death). REVERT: drop both columns and restore the person-subject cell.",
+          "referent_class_note": "v10 PC-10b (RS-25; H-240 route (1)): FORMED ON A HELD `challenge` ADDRESSED TO THE PERSON, `comply`'s shape on another kind. The cell's `existence` conjunct (`kind: challenge`) puts `challenge` in `data/verbs.py::RECORD_REFERENT_KINDS`, so `queries/world_q.py::writs_held` stamps a challenge on the live `hold` of its addressee onto the question he answers as `Record`, and `referent_named` keeps the Candidate to one his own ledger names (the content claim WITNESS deposits for a new holder). The class is shared; since B11 lane A `decision/options.py::opening_set` keeps a Record referent only where the person's own reading of it says `challenge` (`data/verbs.py::RECORD_SUBKINDS_BY_VERB`, `documents_known_as`), so the other Record-classed referents no longer form it. A CHALLENGE IS MINTED INTO THE CHALLENGER'S HAND (ED-IN-0292 (1), RULED NO on a mint into the addressee's, stands); since B11 lane A (`14_VERBS_PHYSICAL_A` A4) the challenged forms `accept` on a challenge addressed to him that he has heard of (`queries/world_q.py::challenges_heard`), whose content he read when it was put to him (`loop/witness.py`'s content deposit to a witnessing addressee), and `to` is the challenge's own `challenger` (`operand_bags`' document branch), not one Candidate per acquaintance. \u26a0 RESIDUE, NARROWED BY B28.07: a duel fought to `Felled` or `Wounded` SPENDS its challenge (`world_q.SPENT_STAGE`, `is_spent`), and neither route this row forms by -- the challenge heard of (`challenges_heard`) nor the paper held after a `give` (`writs_addressed`) -- offers a spent one again. STILL OPEN: an `Untouched` duel runs no effect and spends nothing, so a challenge whose duel ended untouched is accepted again while it stands. REVERT: drop both columns and restore the person-subject cell.",
           "requires": "the subject is a challenge Record naming the actor as challenged and the opponent as challenger; the challenger is a living individual, present where the actor is",
           "requires_typed": {
             "all": [
@@ -10189,12 +10193,16 @@
               "Person.exists",
               "Tenure.until",
               "Person.capability",
-              "Person.body_ceiling"
+              "Person.body_ceiling",
+              "Person.stance",
+              "Record.stages"
             ],
             "Wounded": [
               "Person.body",
               "Person.capability",
-              "Person.body_ceiling"
+              "Person.body_ceiling",
+              "Person.stance",
+              "Record.stages"
             ],
             "Untouched": []
           },

@@ -36,8 +36,8 @@ from engine.dice_engine.dice_engine import DEGREE_LABEL, Degree, degree_from_net
 
 from .resolve import _act_events, _canonical_order, _contests_of, _sequence_refusal
 from ..data.matrix import Step
-from ..data.rosters import DECLARED, SEEN_COMING_KEY, UNTOUCHED
-from ..data.verbs import ACCESS_CLAUSE, ACCESS_CONTEXTS, VERB_TABLE
+from ..data.rosters import DECLARED, SEEN_COMING_KEY, STOPPED_KEY, SURRENDER_KEY, UNTOUCHED
+from ..data.verbs import ACCESS_CLAUSE, ACCESS_CONTEXTS, GUARD_VERB, VERB_TABLE
 from ..queries.world_q import guard_post, guard_weight, guards_at, place_of
 from ..seam import Resolution
 from ..seam.wrappers.combat import context_of
@@ -47,8 +47,7 @@ from ..state.gate import Token
 from ..state.ids import H, draw_factory
 from ..trace_log import TRACE
 
-# B37.14 (`HAP_C` edit 4, A-96): the verb the engine forms for the guard on a lost access draw, and the band that loses it.
-GUARD_VERB = "capture"
+# B37.14 (`HAP_C` edit 4, A-96): the band that loses the access draw (the verb formed for the guard is `data/verbs.py::GUARD_VERB`).
 _FAILURE = DEGREE_LABEL[Degree.FAILURE]
 _PARTIAL = DEGREE_LABEL[Degree.PARTIAL]    # the band that reaches him seen coming: the fight is fought without the opener's edge
 
@@ -106,7 +105,8 @@ def encounter(self, token: Token, events: list,
 def _access(self, w, token: Token, a: Act, row) -> list:
     """B37.14 (`HAP_C` "Getting to him is a draw", edits 4 and 8.3; A-16, A-30, A-96): THE ACCESS DRAW, BEFORE A DECLARED ATTACK IS FOUGHT.
     Taken where the act's context of violence (`combat.context_of`) is one of `data/verbs.py::ACCESS_CONTEXTS` and the target's place
-    (`place_of` the row's opponent) has a guard (`guard_weight` above 0): one roll, `sigma.py::access_margin`, keyed
+    (`place_of` the row's opponent) has a guard other than the attacker (`guard_weight(besides=)` above 0; a man sworn to a seat present there
+    does not guard against himself): one roll, `sigma.py::access_margin`, keyed
     `H(seed, tick, actor, "access:" + act id)`. `[]` -- the scene is fought as before -- where no draw is taken or the draw is not a Failure
     (Overwhelming, Success: he reaches the target; Partial: he reaches him seen coming, fought as `fight` with the act's payload marked
     `SEEN_COMING_KEY`, so `combat_input` gives the opener no edge -- the target fights at no disadvantage [LIMIT: the notice draw taken as
@@ -114,17 +114,17 @@ def _access(self, w, token: Token, a: Act, row) -> list:
 
     A FAILURE: he is stopped, seen and caught. His act ends with the row's `access` clause (`fight.stopped`, stamped with the band, no scene
     and no wound; WITNESS deposits it as any Event), and in the same turn the engine forms the guard's `GUARD_VERB` on him without consulting
-    the guard's chooser: actor the first of `guards_at`, `via` the seat he guards there (`guard_post`), subject the attacker, its id derived
+    the guard's chooser: actor the first of `guards_at` (the attacker left off), `via` the seat he guards there (`guard_post`), subject the attacker, its id derived
     from the attacker's act id [ASSUMPTION; medium; Jordan to correct; revert: any unique derivation]. It draws nothing. It is folded at the
-    row's effect through `_fold(formed=True)` -- its admission is the Failure, not `_admits` (a guard holds no seat granting `dispatch` and
-    may be a cohort) -- at `Untouched` (no wound), with the Failure as his yield: the synthetic result carries `surrender` and `stopped`, both
+    row's effect through `_fold(formed=<the failed act's id>)`, which every Event it emits cites after its own (row 52) -- its admission is the Failure, not `_admits` (a guard holds no seat granting `dispatch` and
+    may be a cohort) -- at `Untouched` (no wound), with the Failure as his yield: the synthetic result carries `SURRENDER_KEY` and `STOPPED_KEY`, both
     naming him, which `_eff_capture`'s licences and the gate's `detention` basis read (`_stopped`, through `_apply_write`). Where its
     licences refuse it (already in custody; a seat whose holder could not close the custody) the refused Event is the record and the
     Failure still ends with `fight.stopped`; no fallback act is invented. Nothing here names a person or a place."""
     if context_of(a) not in ACCESS_CONTEXTS:
         return []
     place = place_of(w, (a.payload or {}).get(row.opponent_operand()) if isinstance(a.payload, dict) else None)
-    if place is None or guard_weight(w, place) <= 0:
+    if place is None or guard_weight(w, place, besides=a.actor) <= 0:
         return []
     margin = access_margin(w, a.actor, place, draw_factory(w.world_seed, lambda: w.tick)(a.actor, f"access:{a.id}"))
     band = DEGREE_LABEL[degree_from_net(margin.net, margin.ob)]
@@ -138,10 +138,10 @@ def _access(self, w, token: Token, a: Act, row) -> list:
     out = _act_events(self, w, a, row.refusal_for(ACCESS_CLAUSE), degree=band)
     for e in out:
         self.act_of[e.id] = a
-    guard = guards_at(w, place)[0]
+    guard = guards_at(w, place, besides=a.actor)[0]
     formed = Act(H(w.world_seed, w.tick, guard, f"act:{GUARD_VERB}:{a.id}"), guard, GUARD_VERB,
                  payload={"subject": a.actor}, via=guard_post(w, place, guard))
-    caught = self._fold(w, token, formed, Resolution(UNTOUCHED, {"surrender": {"by": a.actor}, "stopped": a.actor}), formed=True)
+    caught = self._fold(w, token, formed, Resolution(UNTOUCHED, {SURRENDER_KEY: {"by": a.actor}, STOPPED_KEY: a.actor}), formed=a.id)
     for e in caught:
         self.act_of[e.id] = formed
     return out + caught

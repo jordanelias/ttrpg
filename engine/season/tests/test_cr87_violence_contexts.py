@@ -591,13 +591,18 @@ def test_failure_forms_the_guards_capture_on_the_attacker(monkeypatch):
     for his act; (b) he is detained, his one live `detain` running to the seat the first of `guards_at` guards there, and
     `person.captured` emitted; (c) the formed act's actor is that guard; (d, e) no wound and no death, his own fight writing no
     `body` or `exists`; (f) after WITNESS the guard holds a claim of `fight.stopped`; (g) `may_warrant` is False for that guard,
-    and the gate's basis for the opened edge is `detention` with `stopped={attacker}`.
+    and the gate's basis for the opened edge is `detention` with `stopped={attacker}`; (h) `person.captured` cites the formed act, then
+    the failed one (`04` PART D row 52). SWORN-ATTACKER ARM: an attacker sworn to a seat present there, listed first by `guards_at`, is
+    caught by the next guard and detained to his seat. WARRANT ARM: a guard holding another court's warrant on the attacker still
+    detains him to `via` (the seat `detention` reaches).
     CONTRARY ARM: the guard's oath ended before the draw: no `fight.stopped`, no custody, the scene fought.
     CONTROL ARM: the easiest `guard_ob` and an attack whose draw reaches him: no `fight.stopped`, no custody, the scene fought,
     the opener carrying `surprise_level`. PARTIAL ARM: an attack whose draw lands Partial reaches him seen coming: the scene is
     fought and the opener carries no edge (`opener_edge` `None`).
     FALSIFIERS: remove the formed `capture`, or the gate's `detention` clause, and (b) fails; drop the Partial's `SEEN_COMING_KEY`
-    (`encounter._access`) or its reading (`combat.resolve`) and the Partial arm carries the edge."""
+    (`encounter._access`) or its reading (`combat.resolve`) and the Partial arm carries the edge; `_fold` citing no `formed` cause fails
+    (a) and (h); `guards_at` without `besides` in `_access` leaves the sworn attacker capturing himself (no `person.captured`); the
+    stopped man's custody read off the warrant sends it to the other court, `capture.refused`."""
     edges = []
     real = combat.combat_input
     monkeypatch.setattr(combat, "combat_input", lambda *a, **k: (lambda inp: edges.append(inp.opener_edge) or inp)(real(*a, **k)))
@@ -608,13 +613,14 @@ def test_failure_forms_the_guards_capture_on_the_attacker(monkeypatch):
     a = _scan(w, attacker, king, place, {"Failure"})
     out = _encounter(w, d, a)
     kinds = [e.kind for e in out]
-    assert [e.kind for e in out if a.id in e.causes and e.kind != "fight.declared"] == ["fight.stopped"]       # (a), (e)
+    assert [e.kind for e in out if a.id in e.causes and e.kind != "fight.declared"] == ["fight.stopped", "person.captured"]   # (a), (e)
     detains = [t for t in w.tenures if t.kind == "detain" and t.subject == attacker and t.live]
     assert world_q.restrained(w, attacker, "detain") and [t.object for t in detains] == [via]                  # (b)
     captured = [e for e in out if e.kind == "person.captured"]
     assert len(captured) == 1
     formed = w.acts.get(captured[0].causes[0])
     assert formed.actor == guard and formed.verb == "capture" and formed.via == via                           # (c)
+    assert captured[0].causes[:2] == [formed.id, a.id]                                                      # (h)
     assert (w.persons[attacker].body, w.persons[king].body) == body                                         # (d)
     assert not {"person.died", "body.changed", "contest.undecided"} & set(kinds)                              # (e)
     d.witness(mint_token(w, WriteClass.INTERIOR), out)
@@ -622,6 +628,37 @@ def test_failure_forms_the_guards_capture_on_the_attacker(monkeypatch):
     assert not gate.may_warrant(w, guard, via, attacker)                                                    # (g)
     assert gate.tenure_write_basis(w, detains[0], None, guard, via, frozenset(), stopped=frozenset({attacker})) == gate.DETENTION
     assert gate.tenure_write_basis(w, detains[0], None, guard, via, frozenset()) is None
+    # THE SWORN-ATTACKER ARM: the attacker sworn to a seat whose holder stands there and whose hold edge runs before the King's, so the
+    # roster lists him first. He is no guard against himself: the capture is the King's guard's, and he is detained to that guard's seat.
+    w, d, attacker, king, place = _guarded("hard")
+    holder, seat = next((t.subject, t.object) for t in w.tenures if t.kind == "hold" and t.live and t.object in w.offices
+                        and t.subject not in (king, attacker) and w.persons[t.subject].weight == 1)
+    for t in w.tenures:
+        if t.kind == "contain" and t.subject == holder and t.live:
+            t.until = 0
+    w.add_tenure(Tenure("t_b3714_holder_at", holder, place, "contain", since=0))
+    w.add_tenure(Tenure("t_b3714_attacker_sworn", attacker, seat, "oblige", since=0))
+    w.discard_caches()
+    assert world_q.guards_at(w, place) == [attacker, guard] and world_q.guards_at(w, place, besides=attacker) == [guard]
+    a = _scan(w, attacker, king, place, {"Failure"})
+    out = _encounter(w, d, a)
+    captured = [e for e in out if e.kind == "person.captured"]
+    assert len(captured) == 1 and w.acts.get(captured[0].causes[0]).actor == guard
+    assert [t.object for t in w.tenures if t.kind == "detain" and t.subject == attacker and t.live] == [via]
+    # THE WARRANT ARM: the guard holds a warrant naming the attacker that another seat issued (its holder could close the custody). The
+    # stopped man is still held for `via`, the one seat the gate's `detention` basis reaches, not for the warrant's court.
+    from ..loop.effects_information import _may_close_custody, _warrant_custody_seat
+    from ..state.carriers import Record
+    w, d, attacker, king, place = _guarded("hard")
+    court = next(s for s in sorted(w.offices) if s != via and _may_close_custody(w, s, attacker))
+    w.records["rec_b3714_w"] = Record("rec_b3714_w", place, "dispensation", subject_matter={"terms": attacker, "to": (guard,), "at": None, "force": None})
+    w.add_tenure(Tenure("t_b3714_w_held", guard, "rec_b3714_w", "hold", since=0))
+    monkeypatch.setattr(world_q, "_creating_act", lambda _w, rid: Act(id="x", actor=king, verb="issue", via=court) if rid == "rec_b3714_w" else None)
+    w.discard_caches()
+    assert _warrant_custody_seat(w, guard, attacker) == court != via
+    out = _encounter(w, d, _scan(w, attacker, king, place, {"Failure"}))
+    assert [e.kind for e in out if e.kind in ("person.captured", "capture.refused")] == ["person.captured"]
+    assert [t.object for t in w.tenures if t.kind == "detain" and t.subject == attacker and t.live] == [via]
     # THE CONTRARY ARM: no guard, no draw, no capture -- the scene is fought.
     w, d, attacker, king, place = _guarded("hard")
     for t in w.tenures:

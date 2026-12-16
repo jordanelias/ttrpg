@@ -675,7 +675,7 @@ def _refusal_degree(row: "VerbRow", degree):
 
 
 def _fold(self, w: "World", token: Token, a: Act,
-          resolution: "Resolution | None" = None, *, formed: bool = False) -> list[Event]:
+          resolution: "Resolution | None" = None, *, formed: Optional[str] = None) -> list[Event]:
     """ONE act through the table: the SAME code for every act and every caller.
 
     ⚠ `resolution` IS WHAT THE SEAM RETURNED. It is
@@ -688,7 +688,9 @@ def _fold(self, w: "World", token: Token, a: Act,
     `formed` (B37.14, `04` PART D row 52, `L1-A96`): AN ENGINE-FORMED ACT, WHOSE ADMISSION ITS CAUSE SUPPLIED -- the guard's
     `capture` an access draw's Failure forms (`loop/encounter.py`, the one caller passing it), as RESOLVE's declaration supplies
     ENCOUNTER's. `_admits` is not asked (`HAP_C` "What the tree forces" 1: a guard holds no seat granting `dispatch` and may be a
-    cohort); its writes still go through the gate, which admits them by their own basis (`detention`) or refuses them."""
+    cohort); its writes still go through the gate, which admits them by their own basis (`detention`) or refuses them. Its value is
+    THE ID OF THE ACT WHOSE OUTCOME FORMED IT (the failed attack), cited on every Event this fold emits right after the formed act's
+    own id (row 52: *"its `causes[]` name the failed act"*); `None`, every chosen act, cites nothing more."""
     # OBSERVATION ONLY, AND DEDUPED BY ID: `w.acts`'s own `append` is deliberately idempotent on a
     # repeated id, because RESOLVE's own Declared fold and ENCOUNTER's real fold both call `_fold`
     # for the SAME deferred act, and `self.resolved` is a plain list with no such guard. A march
@@ -751,11 +753,11 @@ def _fold(self, w: "World", token: Token, a: Act,
     _sitting = _proceeding_ending(resolution)
 
     def ev(kinds, changes=None):
-        return _act_events(self, w, a, kinds, changes, _degree, tuple(verdict.observed) + looked + _shown, _sitting)
+        return _act_events(self, w, a, kinds, changes, _degree, tuple(verdict.observed) + looked + _shown, _sitting, formed_by=formed)
 
     def refuse(kinds):
         # B07.10: a refusal is a precondition failed, never an outcome (04 §C.4), so a task act's refusal carries no band.
-        return _act_events(self, w, a, kinds, None, _refusal_degree(row, _degree), verdict.observed, _sitting)
+        return _act_events(self, w, a, kinds, None, _refusal_degree(row, _degree), verdict.observed, _sitting, formed_by=formed)
 
     # §E2's first two steps, THROUGH THE ONE OWNER (`_admits`): `resolve()`'s contest branch never
     # enters this function, so written out here they would be skipped there.
@@ -948,7 +950,7 @@ def _fold(self, w: "World", token: Token, a: Act,
     if changed:
         _scar_witnesses(w, token, a, out, self._scar_tally)
     if _gives_way:
-        out.extend(_act_events(self, w, a, (SCRUPLE_OVERRIDDEN,), None, None, verdict.observed))
+        out.extend(_act_events(self, w, a, (SCRUPLE_OVERRIDDEN,), None, None, verdict.observed, formed_by=formed))
     return out
 
 
@@ -1919,7 +1921,7 @@ def resolve(self, token: Token, acts: list[Act],
 
 
 def _act_events(self, w: "World", a: Act, kinds, changes=None, degree=None,
-                observed=(), ending=()) -> list:
+                observed=(), ending=(), *, formed_by: Optional[str] = None) -> list:
     """THE ONE SHAPE OF AN ACT'S EMISSION: one Event per kind, its id `H(seed, tick, actor,
     "<kind>:<act id>")`. `_fold`'s `ev` is this with the act's degree and verdict bound; the
     accumulator's after-the-fact refusal (G4) is this with the success Event's, so a `work`
@@ -1933,7 +1935,8 @@ def _act_events(self, w: "World", a: Act, kinds, changes=None, degree=None,
     walk stopping dead at every decision, and `R3` could never fire from a real run (`N3`). A
     REFUSED act chosen from a scene another person's act-Event occasioned keeps the edge to that
     person. `self` is the driver, for `scenes`; an act with no scene has no occasion and cites
-    its own id alone.
+    its own id alone. `formed_by` (`_fold`'s `formed`, `04` PART D row 52): an engine-formed act cites, after its own id, the act
+    whose outcome formed it (the failed attack); its first cause is still its own, so `attribution.actor_of` names the guard.
 
     ⚠ SC-02 `23`, LOADER INVARIANT 7 AT EXECUTION (`04 §B.13 #7`, `F.20b`): *"the log accepts no other
     kind"* -- the fold may mint only a kind the DERIVED roster (`data/verbs.py::EVENT_KINDS`, the
@@ -1948,7 +1951,7 @@ def _act_events(self, w: "World", a: Act, kinds, changes=None, degree=None,
             "declares. 04 §B.13 #7 / F.20b -- the Event-kind roster is derived from every emission "
             "column (verb rows' `emits`/`emits_on_refusal`, `write_matrix.yaml`, `rosters.yaml: "
             "fold_kinds`); a definition living as a literal in a body is what ID-12 refuses.")
-    cited = list(dict.fromkeys([a.id, *self._occasion_ids(w, a)]))
+    cited = list(dict.fromkeys([a.id, *((formed_by,) if formed_by else ()), *self._occasion_ids(w, a)]))
     return [Event(H(w.world_seed, w.tick, a.actor, f"{k}:{a.id}"),
                   k, list(changes or []), list(cited), w.tick,
                   degree=degree, observed=observed, ending=ending)

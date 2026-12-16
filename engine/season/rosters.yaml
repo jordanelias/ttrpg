@@ -3596,7 +3596,10 @@ rosters:
       cannot decline it. Without the roster `conceal` forms again while he holds a cover, in 596, 333 and 0 (person, question)
       pairs at seeds 0-2, none at lap 0 (a cover is held only once a lap has run).
       B28.06 (S1-D §3: *a second challenge on the same `to` while one is live is declined person-side*): `challenge` is not formed while
-      he holds a `challenge` Record whose content names him -- his own, minted into his hand until he serves it, or one served on him.
+      he holds a LIVE `challenge` Record whose content names him -- his own, minted into his hand until he serves it, or one served on him.
+      FOR A CHALLENGE "LIVE" IS NOT "HELD": a held challenge stops declining once his own ledger says it was answered --
+      a claim on the Record of a kind `accept` emits (the duel was accepted; a fought, spent one always carries it), or a
+      `challenge.declined` claim naming its addressee deposited after he first read it (`decision/options.py::_challenge_answered`).
       THE SHAPE IS PER VERB, NOT PER `to`, so it is wider than the source's sentence: a man holding a live challenge calls out nobody
       else either, and a man holding one served on him answers it before he calls out another. [ASSUMPTION; medium; Jordan to
       correct; revert: delete the `challenge` line, or narrow the read to the held challenge's `to` in `decision/options.py`.]

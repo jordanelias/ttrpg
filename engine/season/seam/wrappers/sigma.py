@@ -600,7 +600,8 @@ def access_margin(w: Any, actor: str, rung: str, rng: Draw) -> Margin:
     rolls, on the input `contest_input` builds for `COVERT_VERB` (his own pool for the skill it reads, `pool.py::faculty`; nobody
     opposite, so the module's stand-in), with the one obstacle form's member 1 at the level `Fixtures guard_ob` names (sized by
     `difficulty_ob`) in place of that verb's own level, and member 22 `watch` in its guard reading: `guard_weight` at the place
-    (`_watch_term`: `watch_step x` the weight, not listed at `watch_step` 0). `rng` is the caller's keyed `Draw`,
+    (`_watch_term`: `watch_step x` the weight, not listed at `watch_step` 0), the attacker himself left out (`besides`: he does not
+    guard against himself where he is sworn to a seat present there). `rng` is the caller's keyed `Draw`,
     `H(seed, tick, actor, "access:" + act id)`; the band is the caller's (`degree_from_net` on the margin). Refused (`Unspecified`)
     where no driver registered the entry, as `precedence_net` is."""
     entry, refusal = entry_for(None, _PROVIDER, NOTICE_ROLL)
@@ -610,7 +611,7 @@ def access_margin(w: Any, actor: str, rung: str, rng: Draw) -> Margin:
                           law="B37.14 -- the host draws through the module's entry and rolls nothing itself (S27.2)")
     fx = w.fixtures
     inp = contest_input(w, [actor], verb=COVERT_VERB)
-    watch = _watch_term(fx, {"watch": guard_weight(w, rung)}).get("obstacle_operands", ())
+    watch = _watch_term(fx, {"watch": guard_weight(w, rung, besides=actor)}).get("obstacle_operands", ())
     return entry.fn(replace(inp, difficulty=fx.get("difficulty_ob")[fx.get("guard_ob")],
                             obstacle_operands=tuple(inp.obstacle_operands) + tuple(watch)), rng)
 

@@ -95,9 +95,12 @@ def test_the_split_adds_challenge_and_accept_and_no_kill_or_wound_row():
     assert "challenge" in V.VERB_TABLE and "accept" in V.VERB_TABLE
     assert V.VERB_TABLE["accept"].contests == "the body"
     assert V.VERB_TABLE["challenge"].contests == "a standing"   # B28.06: the issue is drawn (S1-D §3); the duel is still `accept`'s alone
-    # `accept` carries `fight`'s degree-keyed writes and emits by hand (the YAML has no inheritance)
+    # `accept` carries `fight`'s degree-keyed writes and emits by hand (the YAML has no inheritance), and at `Felled` and `Wounded` exactly two
+    # cells more: B28.37's `Person.stance` (a decided duel settles the dispute it answered) and B28.07's `Record.stages` (the challenge is spent).
     fight, accept = V.VERB_TABLE["fight"], V.VERB_TABLE["accept"]
-    assert accept.writes == fight.writes
+    added = {"Felled": ["Person.stance", "Record.stages"], "Wounded": ["Person.stance", "Record.stages"]}
+    assert set(accept.writes_by_degree) == set(fight.writes_by_degree)
+    assert {b: w + added.get(b, []) for b, w in fight.writes_by_degree.items()} == accept.writes_by_degree, accept.writes_by_degree
     # v10 REM-31: the `Declared` band (`the body` deferred to ENCOUNTER) names each verb's own declaration, as each
     # names its own refusal; every band the scene reads is carried by hand, identical.
     # v10 PC-10b: `accept`'s `Wounded` declares `duel.yielded` (the yielder's own kind, earned off the scene's `surrender` in
