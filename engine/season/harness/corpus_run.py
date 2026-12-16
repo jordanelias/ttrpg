@@ -1342,8 +1342,8 @@ class _Records:
 
 #: The cells whose write can END something (B36.04): a Tenure's `until`, a person's, rung's or office's existence, a
 #: docket item. WHICH WRITES OF THEM END IT, and which begin it, is `closed_by`'s direction test, never the cell: a
-#: `tenure.opened` and an `office.established` write the same cells a `tenure.closed` and a death do (at seed 0, two
-#: seasons, 6 of the 15 writes of these cells open something). (Every cell is a key of the write matrix; `_Records.of` returns nothing else.)
+#: `tenure.opened` and an `office.established` write the same cells a `tenure.closed` and a death do (measured at 74607db, seed 0, two
+#: seasons: 6 of the 15 writes of these cells open something). (Every cell is a key of the write matrix; `_Records.of` returns nothing else.)
 CLOSE_CELLS = frozenset({("Tenure", "until"), ("Person", "exists"), ("DocketItem", "matter"),
                          ("Rung", "exists"), ("Office", "exists")})
 
@@ -1368,12 +1368,13 @@ def closed_by(w, log=None) -> dict:
     THRESHOLD (a matter lapsing, a body falling).
     DIRECTION, by cell (the cell alone cannot say): an existence cell (`Person`, `Office`, `Rung`) closes when the Receipt's
     `mode` is `delete`; a Tenure's `until` closes unless the Event is of the kind the write matrix gives the Tenure's OPENING
-    (`MATRIX[("Tenure", "since")].emits`, `tenure.opened`: a conferral writes `until` on the edge it opens); a `DocketItem`
+    (`MATRIX[("Tenure", "since")].emits`, `tenure.opened`: a conferral writes `until` on the edge it opens) and, while the Tenure is still in the world, only when its `until` is the Event's own tick (`succeed` and `revoke ... keeps` carry an `until` receipt and close nothing; a Tenure gone with its dead holder falls back to the kind test); a `DocketItem`
     write closes when the Event's kind is in the `matter.` family (`matter.lapsed`, `matter.determined`; `docket.formed`
     opens). [ASSUMPTION; medium; Jordan to correct: the docket test is by kind family because the gate's Receipt carries no
     direction for that cell (`delta` is `None`).] Reads only."""
     records = _Records(w)
     opening = frozenset(MATRIX[("Tenure", "since")].emits)
+    tenures = {t.id: t for t in w.tenures}
     log = list(w.log if log is None else log)
     first_at = act_first_tick(w, log)
     out: dict = {}
@@ -1386,7 +1387,8 @@ def closed_by(w, log=None) -> dict:
                 continue
             kind, _field = pair
             if kind == "Tenure":
-                ends = ev.kind not in opening
+                t = tenures.get(r.subject)       # an edge's `until` is None until a close sets it: `succeed`, `confer` and `revoke ... keeps` write it as a receipt field without closing
+                ends = ev.kind not in opening and (t is None or t.until == ev.emitted_at)
             elif kind == "DocketItem":
                 ends = ev.kind.startswith("matter.")
             else:
