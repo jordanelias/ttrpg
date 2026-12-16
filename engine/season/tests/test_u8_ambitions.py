@@ -138,7 +138,8 @@ def _host_case() -> dict:
         if (str(c.get("scale")) in set(RUNG_KINDS) and c["id"] not in C.CAST
                 and c["id"] != NO_OVERLAY
                 # B39.14: a `setup:` that states a delta is an overlay (`run_case` builds it); a span-only one (base, span, ongoing) is not
-                and (c["id"] not in C.AUTHORED or set(C.AUTHORED[c["id"]].setup) <= {"base", "span_seasons", "ongoing"})):
+                and (c["id"] not in C.AUTHORED or set(C.AUTHORED[c["id"]].setup) <= {"base", "span_seasons", "ongoing"})
+                and not c.get("office")):                    # a case that already names its own seat cannot also host a cast entry's `office:`
             return c
     raise AssertionError("no representable overlay-free NPC case")
 
