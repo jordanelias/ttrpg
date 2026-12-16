@@ -9,6 +9,7 @@ from __future__ import annotations
 import pytest
 
 from ..data import affiliations as A
+from ..data.fixtures import DEFAULT_FIXTURES
 from ..data.pursuits import pursuit, to_axes
 from ..decision.choose import _AXIS_W, deliberation_memo
 from ..data.matrix import Step, WriteClass
@@ -16,10 +17,9 @@ from ..harness import probes as P
 from ..loop.driver import SeasonDriver, mint_token
 from ..queries import person_q as PQ
 from ..state.carriers import Act
-from ._scar_helpers import rebound, scars, wounded
+from ._scar_helpers import SCAR_CONTROL, rebound, scars, wounded
 
 LIVE = dict(scar_hold="primary", scar_lean_floor=0.2, scar_vindication="on")
-CONTROL = dict(scar_hold="any", scar_lean_floor=0.0, scar_vindication="off", scar_season_cap=None, scar_weight_shift=0)
 
 
 def _world(pursuits, conviction=None, scar=None, **arms):
@@ -27,7 +27,7 @@ def _world(pursuits, conviction=None, scar=None, **arms):
     w = P.tiny_world()
     w.step = Step.RESOLVE
     fx = w.fixtures.sweep("fan_out_mode", "total")
-    for name, v in CONTROL.items():          # a test that means a control says so: the shipped arms are on (R02.ch)
+    for name, v in SCAR_CONTROL.items():          # a test that means a control says so: the shipped arms are on (R02.ch)
         fx = fx.sweep(name, v)
     for name, v in arms.items():
         fx = fx.sweep(name, v)
@@ -85,9 +85,8 @@ def test_at_the_live_arms_the_share_at_three_lies_strictly_between_0_and_1():
     """B98.08's gates (b) and (c) at the shipped arms (read from `Fixtures`: `scar_season_cap`, `scar_hold`, `scar_lean_floor`, `scar_vindication`), on a planted cast and ONE driver
     across three seasons (the season boundary is the tally's reset, `loop/driver.py`'s `season()`). Season 1 holds three violating sights: the cap leaves every count below 3. Seasons 2 and 3 hold one sight each: the persons
     who chiefly live for justice reach 3 and nobody else does, and the two who chiefly live for honour (the act upholds it) are healed from the 3 they were planted with, so the share at 3 or more is
-    strictly between 0 and 1 and a count has fallen by vindication. Three arms are observed (run once as mutations, each read red): cap None reaches 3 in season 1; vindication off leaves the honour holders at 3; hold `any` scars the honour holders on justice too. `scar_lean_floor` is NOT observed here (the justice lean is below -0.2 as well as 0): `test_only_what_a_person_chiefly_lives_for_can_be_scarred` reads it."""
-    fx = P.tiny_world().fixtures
-    live = {k: fx.get(k) for k in ("scar_season_cap", "scar_hold", "scar_lean_floor", "scar_vindication")}
+    strictly between 0 and 1 and a count has fallen by vindication. `scar_lean_floor` is NOT observed here (the justice lean is below -0.2 as well as 0): `test_only_what_a_person_chiefly_lives_for_can_be_scarred` reads it."""
+    live = {k: DEFAULT_FIXTURES.get(k) for k in ("scar_season_cap", "scar_hold", "scar_lean_floor", "scar_vindication")}
     j, h, wl = pursuit("justice"), pursuit("honour"), pursuit("wealth")
     w = _world({j: 0.7, wl: 0.3}, **live)
     for pid in ("p_other", "p_high"):

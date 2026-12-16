@@ -266,7 +266,7 @@ def test_in62_score_is_the_sum_of_score_terms_for_every_candidate_a_season_forms
         checked += 1
     assert checked >= 1000, f"a seeded realm season formed only {checked} candidates"
     assert any(t[0] != 0 for _, t in season_pairs), "no pursuit term was nonzero: the sum proved nothing"
-    # the sum's added terms are each observed non-zero somewhere in the season, else dropping one from `score_total` would pass (fit 2, aim 3, occasion 6); `duty` (5) reads 0.0 on
+    # the sum's added terms are each observed non-zero somewhere in the season, else dropping one from `score_total` would pass; `duty` (5) reads 0.0 on
     # every candidate of this season (no seated officer answers a challenge in it), so it is not asserted
     for slot, name in ((2, "fit"), (3, "aim"), (6, "occasion")):
         assert any(t[slot] != 0 for _, t in season_pairs), f"no {name} term was nonzero in the season: the sum proved nothing about it"

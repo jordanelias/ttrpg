@@ -54665,7 +54665,7 @@
       "kind": "scalar",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "`H-187`, swept 0 (control) / 0.5 (SHIPPED, R02.ch) / 1; [ASSUMPTION; medium; Jordan to correct; revert: 0, the control]",
+      "note": "`H-187`, swept 0 (control) / 0.5 (SHIPPED, R02.ch) / 1",
       "citation": null,
       "citation_grade": null
     },
@@ -55450,7 +55450,7 @@
       "kind": "other",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "`H-465`, swept None (control) / element (SHIPPED, R02.ch) / person; [ASSUMPTION; medium; Jordan to correct; revert: None, the control]",
+      "note": "`H-465`, swept None (control) / element (SHIPPED, R02.ch) / person",
       "citation": null,
       "citation_grade": null
     },
@@ -55461,7 +55461,7 @@
       "kind": "other",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "`H-466`, swept any (control) / primary (SHIPPED, R02.ch: the repair round of B98.08); [ASSUMPTION; medium; Jordan to correct; revert: any, the control]",
+      "note": "`H-466`, swept any (control) / primary (SHIPPED, R02.ch: the repair round of B98.08)",
       "citation": null,
       "citation_grade": null
     },
@@ -55483,7 +55483,7 @@
       "kind": "scalar",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "`H-467`, swept 0.0 (control) / 0.2 (SHIPPED, R02.ch) / 0.4; [ASSUMPTION; medium; Jordan to correct; revert: 0.0, the control]",
+      "note": "`H-467`, swept 0.0 (control) / 0.2 (SHIPPED, R02.ch) / 0.4",
       "citation": null,
       "citation_grade": null
     },
@@ -55494,7 +55494,7 @@
       "kind": "other",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "`H-468`, swept off (control) / on (SHIPPED, R02.ch); [ASSUMPTION; medium; Jordan to correct; revert: off, the control]",
+      "note": "`H-468`, swept off (control) / on (SHIPPED, R02.ch)",
       "citation": null,
       "citation_grade": null
     },
@@ -55549,7 +55549,7 @@
       "kind": "scalar",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "`H-477`, swept 0 (control) / 0.5 / 1 / 2 (SHIPPED, R02.ch); [ASSUMPTION; medium; Jordan to correct; revert: 0, the control]",
+      "note": "`H-477`, swept 0 (control) / 0.5 / 1 / 2 (SHIPPED, R02.ch)",
       "citation": null,
       "citation_grade": null
     },
