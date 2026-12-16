@@ -36,6 +36,7 @@ from ..queries.inputs import (ADJOURNED_STAGE, ANSWERED_STAGE, DISMISSED_STAGE, 
 from ..seam.ladder import degree_of
 from ..queries.person_q import ABOUT_KEYS, argued_pursuits, consequence_pursuits
 from ..queries.world_q import (
+    occupying_faction,
     ARMY, BAN_KIND, DETAIN_KIND, DOCKET_ARRANGEMENT, DOCKET_ARRANGER, DOCKET_CASE, DOCKET_PETITION, DOCKET_RIG, army_of, docketed, docketed_under,
     adjourned_by, case_file_for, case_file_held, faction_holding, filings, faction_of, new_items_malformed, hold_force, holder_faction_of, issuing_seat, place_of, restrained,
      siege_pressed_by, side_of, slot_for, tie_live, warrants_for, works_for, works_target, WAR_MOOD,
@@ -53,7 +54,7 @@ from ..state.gate import (
 )
 from ..state.ids import H
 
-from .effects_shared import _new_oblige_term, _operand, effect_for, occupying_faction
+from .effects_shared import _new_oblige_term, _operand, effect_for
 
 # v9 SC-02 `22b` step 24: the kind a pursuit write earns, read off its matrix row (`write_matrix.yaml`
 # `(Person, pursuits)`, `emits:`), never spelt here; a row emitting other than one kind fails at import.

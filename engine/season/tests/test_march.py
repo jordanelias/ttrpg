@@ -54,7 +54,7 @@ from engine.season.decision.choose import make_chooser
 from engine.season.decision.options import opening_set
 from engine.season.loop.driver import SeasonDriver, mint_token
 from engine.season.loop.effects import EFFECTS
-from engine.season.loop.effects_shared import occupying_faction
+from engine.season.queries.world_q import occupying_faction
 from engine.season.loop.matter import _die
 from engine.season.queries import person_q as PQ
 from engine.season.queries import world_q
@@ -399,7 +399,7 @@ def test_a_real_chooser_forms_and_folds_a_march_that_reaches_a_real_field_battle
     _patch_lost(monkeypatch)
     w = _contested(build_realm(0))
     p = w.persons["p_npc_033"]
-    q = Question("q:28ii_chooser_march", "need", ("set_s_036",), classes=(("set_s_036", "Rung"),))
+    q = Question("q:28ii_chooser_march", "need", ("set_s_036",), classes=(("set_s_036", "Field"),))
     v = View(p.id, [], w.fixtures.get("view_k"), q)
 
     cands = opening_set(p, v, q, w.fixtures)
@@ -890,7 +890,7 @@ def test_in13_exit_ii_h151_a_march_on_ones_own_occupied_settlement_is_unopposed(
     present = world_q.mustered(w, "set_s_001", CROWN)
     assert world_q.holder_faction_of(w, "set_s_001") == CROWN and len(present) >= 2, present
     p = w.persons["p_npc_033"]
-    q = Question("q:in13_h151", "need", ("set_s_001",), classes=(("set_s_001", "Rung"),))
+    q = Question("q:in13_h151", "need", ("set_s_001",), classes=(("set_s_001", "Field"),))
     mint = lambda pid, verb, subj: H(w.world_seed, w.tick, pid, f"act:{verb}:{subj}")
     chooser = make_chooser(w.fixtures, mint, verbs=frozenset({"march"}),
                            draw=draw_factory(w.world_seed, lambda: w.tick))

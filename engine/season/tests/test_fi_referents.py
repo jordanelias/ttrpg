@@ -20,7 +20,7 @@ import pytest
 from ..boot.realm import build_realm
 from ..data.fixtures import DEFAULT_FIXTURES
 from ..data.matrix import WriteClass
-from ..data.verbs import VERB_TABLE
+from ..data.verbs import OCCUPIED_CLASS, VERB_TABLE
 from ..decision import assemble
 from ..decision.options import opening_set
 from ..epistemic import SEEN_PREDICATE, Seen
@@ -53,7 +53,8 @@ def _candidates(w, pid, classless=False, verbs=None) -> frozenset:
     out = set()
     for q in world_q.questions_for(w, p):
         for c in opening_set(p, assemble(p, q, 12), q, w.fixtures):
-            if (not classless or VERB_TABLE[c.verb].referent_class is None) and (verbs is None or c.verb in verbs):
+            # B22.30: a row declaring `Occupied` (`raze`) forms on the town its army stands in (`world_q.may_ruin`, a world read by design: presence is the licence), so a person moved by the World alone moves it, which this test's thesis (the ASKER'S LEDGER) does not cover.
+            if VERB_TABLE[c.verb].referent_class != OCCUPIED_CLASS and (not classless or VERB_TABLE[c.verb].referent_class is None) and (verbs is None or c.verb in verbs):
                 out.add((c.verb, c.subject, tuple(sorted((k, v if getattr(v, '__hash__', None) else repr(v)) for k, v in (c.operands or {}).items()))))
     return frozenset(out)
 
