@@ -877,7 +877,7 @@ def notice(w: "World", pid: str, e: "Event", ch: str, trail: Optional[dict] = No
     """THE BAND OF `pid`'s NOTICE OF `e`, admitted by channel `ch` -- a label of the one ladder -- or `None` where the pair is out of scope and deposits as the channel gives it.
 
     SCOPE. A pair draws iff `e` is a deed (`DEED_KINDS`, the kinds a deed Event deposits) and `pid` is neither the doer of the act that caused `e` (read from the act store through
-    `e.causes`; an Event carries no actor) nor a subject of its changes. A `public` verb row's deed deposits to the co-present, those the PRECEDENCE HEAD channel (`WITNESS_CHANNELS[0]`,
+    `e.causes`; an Event carries no actor), nor the person that act is aimed at (the operand its verb row names as `counterparty`), nor a subject of its changes. A `public` verb row's deed deposits to the co-present, those the PRECEDENCE HEAD channel (`WITNESS_CHANNELS[0]`,
     presence) admitted, without a draw: the act's publicity is the channel's eligibility. [ASSUMPTION; medium; Jordan to correct: a public deed still draws for a person a later channel
     admitted -- basis: the source says "to the co-present", and a seat or a document is not presence.]
 
@@ -895,10 +895,12 @@ def notice(w: "World", pid: str, e: "Event", ch: str, trail: Optional[dict] = No
     if e.kind not in DEED_KINDS:
         return None
     act = causing_act(w, e)
-    if (act is not None and act.actor == pid) or any(c.subject == pid for c in e.changes):
+    row = VERB_TABLE.get(act.verb) if act is not None else None
+    # THE PERSON THE ACT IS AIMED AT is a party, not a bystander: the operand the verb row names as its `counterparty` (`give`'s `to`, `challenge`'s `subject`) holds the deed as the doer does
+    aimed = row is not None and bool(row.counterparty) and isinstance(act.payload, dict) and act.payload.get(row.counterparty) == pid
+    if (act is not None and act.actor == pid) or aimed or any(c.subject == pid for c in e.changes):
         return None
     head = ch == WITNESS_CHANNELS[0]
-    row = VERB_TABLE.get(act.verb) if act is not None else None
     if head and row is not None and row.public:
         return None
     from .seam.wrappers.pool import pool_pair, untrained       # at the call: `seam/` imports this module
