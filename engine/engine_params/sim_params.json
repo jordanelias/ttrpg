@@ -3,21 +3,21 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 125,
-    "total": 584,
-    "uncited": 459,
+    "total": 590,
+    "uncited": 465,
     "of_which_assumption_grade": 7
   },
-  "count": 584,
+  "count": 590,
   "by_module": {
     "engine.dice_engine": 13,
-    "engine.season": 52,
+    "engine.season": 55,
     "mass_battle": 163,
     "characters": 5,
     "fieldwork": 15,
     "overview": 5,
     "threadwork": 28,
-    "engine.season.settings": 293,
-    "engine.season.realm": 10
+    "engine.season.settings": 295,
+    "engine.season.realm": 11
   },
   "params": [
     {
@@ -314,6 +314,17 @@
       "citation_grade": "assumption"
     },
     {
+      "key": "engine.season.CHAIN_MIN_DEPTH",
+      "name": "CHAIN_MIN_DEPTH",
+      "value": 3,
+      "kind": "scalar",
+      "module": "engine.season",
+      "file": "engine/season/harness/arc.py",
+      "note": "",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
       "key": "engine.season.Z_THRESHOLD",
       "name": "Z_THRESHOLD",
       "value": 1.96,
@@ -584,6 +595,32 @@
       "note": "[canonical: proposals/2026-11-12-subsystem-audit-suite/proposals/08_FI_03_playable-inquiry.md §5] \"four seasons pass\"",
       "citation": "proposals/2026-11-12-subsystem-audit-suite/proposals/08_FI_03_playable-inquiry.md §5",
       "citation_grade": "source"
+    },
+    {
+      "key": "engine.season._BODIES",
+      "name": "_BODIES",
+      "value": {
+        "age_step": 0.01
+      },
+      "kind": "table",
+      "module": "engine.season",
+      "file": "engine/season/harness/storybar.py",
+      "note": "H-208's own test arm (its `sweep:`)",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season._LATTICE",
+      "name": "_LATTICE",
+      "value": {
+        "lattice_coupling": 250
+      },
+      "kind": "table",
+      "module": "engine.season",
+      "file": "engine/season/harness/storybar.py",
+      "note": "H-235's swept arm",
+      "citation": null,
+      "citation_grade": null
     },
     {
       "key": "engine.season.CONTROL_SHUFFLES",
@@ -54798,6 +54835,17 @@
       "citation_grade": null
     },
     {
+      "key": "engine.season.settings.held_reading",
+      "name": "held_reading",
+      "value": "any",
+      "kind": "other",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-1561`, swept any (control, SHIPPED) / stands",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
       "key": "engine.season.settings.odds_weighting",
       "name": "odds_weighting",
       "value": "believed",
@@ -55601,6 +55649,17 @@
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
       "note": "`H-496`, swept plain / routine (SHIPPED) / demanding / hard",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.deposit_holder",
+      "name": "deposit_holder",
+      "value": "on",
+      "kind": "other",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-1582`, swept off (control) / on (SHIPPED)",
       "citation": null,
       "citation_grade": null
     },
@@ -57033,6 +57092,17 @@
       "key": "engine.season.realm.tensions",
       "name": "tensions",
       "value": false,
+      "kind": "scalar",
+      "module": "engine.season.realm",
+      "file": "engine/season/boot/realm.py",
+      "note": "",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.realm.seed_holders",
+      "name": "seed_holders",
+      "value": true,
       "kind": "scalar",
       "module": "engine.season.realm",
       "file": "engine/season/boot/realm.py",

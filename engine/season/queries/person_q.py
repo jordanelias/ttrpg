@@ -2774,6 +2774,23 @@ def known_persons(claims, actor) -> tuple:
     return tuple(sorted(out))
 
 
+HELD_BY_PREDICATE = "held_by"      # the stem a `requires` cell reads (`data/requires.py`), and the one an Observation of a rung's holder is deposited under
+
+
+def believed_holder(p: Person, x: str, at: Optional[int] = None) -> Optional[str]:
+    """WHO `p` BELIEVES HOLDS the seat or rung `x` (B38.04, `20_NARRATIVE_C`): the value of his newest `held_by` claim on `x` (by
+    `(when, lap)`, the later append breaking a tie, with `when <= at` when `at` is given), or `None` -- he has no belief, or
+    believes it vacant. His ledger only (AX-2, AX-7): it may be wrong, and stays wrong until a claim lands. A claim of a holder's
+    DEATH is no `held_by` claim (A-33: a death is learned apart, by presence, trail and telling), so a man who has not heard of it
+    still names the dead holder."""
+    best = None
+    for c in p.ledger:
+        if c.subject == x and c.predicate == HELD_BY_PREDICATE and (at is None or c.when <= at):
+            if best is None or (c.when, c.lap) >= (best.when, best.lap):
+                best = c
+    return None if best is None else best.value
+
+
 def _emitted_by(verbs) -> frozenset:
     """THE EVENT KINDS THE VERB ROWS `verbs` EMIT -- `data/verbs.py`'s own column, read, never spelt."""
     return frozenset(k for v in verbs for k in _verbs.VERB_TABLE[v].emits)

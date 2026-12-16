@@ -9453,6 +9453,19 @@ rows:
     cite:      "RECORDED, not re-run for this row: the commit bodies of `f681ef56b` (Phase 2: A1, A2, A10, A12/B3/C4, B1, C5 and the two observations) and `667585495` (Phase 4: (a), (b), (c) = the A12/B3/C4 sites named). Each was read by the close's critic against the working tree; none was fixed because none changes a seeded run."
     source:    "workplan v12 B27-sc-proceedings partial close (open 6a0af8592; `git log 6a0af8592..HEAD`)"
 
+  - id:        H-1582
+    tier:      1
+    hole:      "A CHANGE OF HOLDER REACHED A WITNESS AS TWO UNRELATED CLAIMS, AND NO LEDGER SAID WHO HOLDS THE SEAT NOW (v16 B38.05, `20_NARRATIVE_C` edit 2). `epistemic.claim_subjects` reads a `hold` Tenure a conferral or a closing changed as its two ends, so each recipient of the deposit held `(holder, tenure.opened)` and `(seat, tenure.opened)`, two claims that share a tick and nothing else; `person_q.believed_holder` (B38.04) reads a `held_by` claim, and nothing deposited one after the build, so every belief seeded at the build (`boot/realm.py::seed_held_by`) stayed what it was. At `Fixtures deposit_holder: on` each recipient of the deposit of an Event whose changes open or close a `hold` on an Office or a Rung also holds `(the object, held_by, the live holder after the Event, or None)`, at the Event's own source, refraction and confidence (`epistemic.hold_holder_news`, read by `loop/witness.py::witness`), so a told succession is hearsay and a person the Event does not reach keeps the holder he had until a claim lands (AX-7). A death names the seat and not the edge, so it deposits none (A-33)"
+    kind:      "RULING"
+    owner:     "`engine/season/epistemic.py::hold_holder_news` and `loop/witness.py::witness`' holder deposit; the arm is `Fixtures.deposit_holder`; the reader is `queries/person_q.py::believed_holder`"
+    grade:     "assumption"
+    default:   "`deposit_holder: on`, SHIPPED, and `off` is the CONTROL (the Event's two ends only, the tree before the item) [ASSUMPTION; medium; Jordan to correct; revert: `deposit_holder: off`]"
+    site:      "Fixtures deposit_holder, refused outside `rosters.yaml: deposit_holders` at `epistemic.deposit_holder_on`; read once per barrier by `loop/witness.py::witness`"
+    sweep:     ["off (the control)", "on (SHIPPED)"]
+    unblocks:  "`20_NARRATIVE_B`'s `dues_unmet` (a lapse's seat is the one he believed held at `until`) and B49.03's regard for the holder a person's own ledger names, both of which read `believed_holder` after a succession"
+    cite:      "`proposals/2026-11-12-subsystem-audit-suite/proposals/20_NARRATIVE_C_who_holds_what.md` What it changes 2 and Exact edits 2 (\"each recipient of the Event's deposit also receives `Claim(subject = the object, predicate = \"held_by\", value = the subject of the live hold after the Event, or None)`\"). [ASSUMPTION; medium; Jordan to correct: that the source's `deposit_holder` (`off` control / `on`) ships `on` -- basis: the source declares the commit a mover in any season where such a hold changes, which it cannot be at `off`; that the claim rides the Event's own deposit (`claim_subjects`' ends are subjects only, so `hold_holder_news` is its sibling and the claim is minted in the deposit loop, beside them).] FALSIFIER `engine/season/tests/test_held_by.py::test_far_person_keeps_the_old_holder_until_told` (a person the Event does not reach holds the old holder until a `tell`) and `::test_conferral_deposits_held_by_to_the_reach` (the control `off` deposits none)."
+    source:    "workplan v16 B38.05 (`20_NARRATIVE_C` edit 2; R01.era's H block, slot 2)"
+
 discharges:
   D1:   "row:H-01"
   D2:   "row:H-04"

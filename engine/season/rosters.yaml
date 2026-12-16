@@ -4157,6 +4157,16 @@ rosters:
       a paired deed heard second-hand names nobody. `on` is SHIPPED and carries the hand: the deed's pairing rides the telling and is deposited as a told `seen` claim.
     values: ["off", "on"]    # quoted: bare `off` and `on` are YAML 1.1 booleans
 
+  deposit_holders:
+    source: >-
+      v16 B38.05 (`20_NARRATIVE_C` edit 2): *"Behind `Fixtures deposit_holder` (`off` control / `on`)"*.
+      [ASSUMPTION: the source states the two values and no roster; "a declared mover with its control" is read as shipped `on` -- basis: "What it changes" 2 counts this commit a mover "in any season where such a hold changes", which it cannot be at `off`]
+    note: >-
+      THE ARMS OF `Fixtures.deposit_holder` (`H-1582`), read by `epistemic.py::deposit_holder_on` (`loop/witness.py::witness`, once per barrier) and refused outside this set. `off` is the CONTROL: a change of
+      holder deposits the hold's two ends only, as before the item. `on` is SHIPPED: each recipient of the deposit of an Event whose changes open or close a `hold` on an Office or a Rung also holds
+      `(the object, "held_by", the live holder after the Event or None)`, at the Event's own source and confidence.
+    values: ["off", "on"]    # quoted: bare `off` and `on` are YAML 1.1 booleans
+
   notice_arms:
     source: >-
       v12 B11.66 (`18_DETERMINISM_notice_is_a_draw` edit 6): *"`notice_arm: off | on`"*; ships `off` (the control) until the gate reads (B11.67).
