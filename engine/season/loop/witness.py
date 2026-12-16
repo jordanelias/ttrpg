@@ -560,6 +560,10 @@ def witness(self, token: Token, events: list[Event]) -> int:
     # Seeds the cache `_ch_co_located` reads; the predicate would otherwise rebuild it per
     # (event, person).
     cache.presence_index(w)
+    # B98.06: a finder's `why` looks the antecedent claim up in the deposit index INSIDE the parallel map, so it is built here, before it
+    # (`cache.deposit_index` returns a prebuilt index in the map). At `connection_chance` 0.0 nothing asks it and nothing is built.
+    if float(w.fixtures.get("connection_chance")) > 0:
+        cache.deposit_index(w)
     # B11.66 (`18_DETERMINISM_notice_is_a_draw`, D-74 B): THE NOTICE DRAW'S BARRIER MAPS, built here beside the presence index and ONLY AT `notice_arm: on` (at `off` nothing below
     # reads them and the barrier is the one before the item). `notice` (epistemic.py) reads the two maps and computes no pool of its own; WITNESS does not compute them either.
     notice_arm = notice_on(w)
