@@ -1617,6 +1617,8 @@ verbs:
     formation_decline_note: "A typed `existence` of `subject` kind `Office` is not authored: of the referents `questions_for` stamps none was a seat and no ledger held a claim about an office (plan position `14`, U7-own; `populated.build_realm(0)`), so the cell would form on every referent and refuse on every one, growing the always-refused set. `T4`'s bags supply known PERSONS, not seats, and a known-seat source is a second binding mechanism; formation is the `Office` class's (`referent_class` above). The fold's `counterparty` clause covers the hand-built act."
     source:      "ARCHITECTURE_V2.md §E3, transcribed; body, precondition and refusal from r2 item 9 / `03` §A.9 at plan position `17a`"
   - verb:        "open_case"
+    regard_sign: -1
+    regard_sign_note: "B45.05 ([ASSUMPTION; medium; Jordan to correct; revert: delete the cell]): a case is opened on the man a grudge is held against (its subject, whose standing the matter tests), so a grudge toward him raises the act; the loader's default read +1 because no prize is contested on `subject`."
     public:      false
     stratum:     "social"
     eligibility: ["remit:determine"]
@@ -2092,6 +2094,8 @@ verbs:
     grade_note:  "an argued addition (#453 §10.4 step 9): the row and the mirror are v9 IN-12's, on #453 §9.3 `:1865-1890`, K-04 `:2600-2605`, K-09 `:2640-2646`."
     source:      "v9 IN-12 step 9 (`workplans/valoria_master_workplan_v9_part5.md`), on #453 (`proposals/2026-10-03-verb-coverage-and-gap-fill.md`) §9.3 `:1865-1890`"
   - verb:        "raze"
+    regard_sign: -1
+    regard_sign_note: "B45.05 ([ASSUMPTION; medium; Jordan to correct; revert: delete the cell]): a holding is razed against the party it belongs to, so a grudge toward that party raises the act; the default read +1."
     public:      false
     difficulty:  "plain"
     difficulty_note: "B07.01 (18-A, The resolution, decided, 3): `plain`, 18-A's default where the owning verb lane has stated no level; read by the draw only (`task_draw_arm` `on`)."
@@ -2127,6 +2131,8 @@ verbs:
     grade_note:  "an argued addition (#453 §10.4 step 11): the row is v9 IN-12's, on #453 §9.2 `:1800-1822`, K-06 `:2617-2619`; the occupation licence is IN-13's read (`_seize_rung`), copied."
     source:      "v9 IN-12 step 11 (`workplans/valoria_master_workplan_v9_part5.md`), on #453 (`proposals/2026-10-03-verb-coverage-and-gap-fill.md`) §9.2 `:1800-1822`"
   - verb:        "seize"
+    regard_sign: -1
+    regard_sign_note: "B45.05 ([ASSUMPTION; medium; Jordan to correct; revert: delete the cell]): a holding is taken from the party that holds it, so a grudge toward that party raises the act; the default read +1."
     public:      false
     stratum:     "uncontested_material"
     eligibility: ["remit:issue"]
@@ -2608,6 +2614,8 @@ verbs:
     observes_note: "B11.71 (`08_FI_03` §2, FRES §8; [ASSUMPTION; medium; Jordan to correct; revert: delete this column]): WHAT CONSULTING A RECORD TEACHES -- who holds it and what it says as its holder reads it (the `content:<kind>` claim), WITHOUT taking the hold (`queries/world_q.py::WorldReader.look`, through `.looks`). Non-gating; names what is looked at and never a band (`rosters.yaml: finding_terms`: no `content:` claim at Failure, no `held_by` at Partial). B24.34 (ARCS item 4): AND WHO HOLDS IT, said of the holder -- `(holder, holds, record)`, at every finding band (`look_reads`' `holds`)."
     source:      "investigation_systems_v30.md:217; fieldwork_v30.md:295 (§4.2), :319 (§4.3)"
   - verb:        "surveil"
+    regard_sign: -1
+    regard_sign_note: "B45.05 ([ASSUMPTION; medium; Jordan to correct; revert: delete the cell]): a watch is set on the man the actor distrusts (the act writes a watch on its `subject`), so a grudge toward him raises the act; the default read +1 and a friend was the likelier object."
     public:      false
     difficulty:  "routine"
     stratum:     "contested_physical"

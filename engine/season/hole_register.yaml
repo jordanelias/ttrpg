@@ -6306,7 +6306,7 @@ rows:
     default:   "none"
     site:      ""
     sweep:     []
-    unblocks:  "a sign by act character, so that hostility pulls toward hostile acts"
+    unblocks:  "a sign by act character, so that hostility pulls toward hostile acts. B45.05 (R07.ch) CELLED `open_case`, `surveil`, `raze`, `seize` at `regard_sign: -1` [ASSUMPTION; medium; Jordan to correct; revert: delete the cell]; READ AND NOT CELLED: `interview` and `sabotage` (the loader default already reads -1, contested against the subject), `challenge` (-1), `declare` and `conspire` (celled earlier), `forgive` (0, B28.05), `forge`, `conceal`, `move`, `tell`, `requisition` (no hostile reading: `tell` and `forge` act on a third party or a record, `requisition` is a levy)"
     cite:      "MEASURED: the +50 and -50 terms for `challenge`, `forge`, `conceal`, `interview` and `move` re-run by the author; the terms for `tell`, `forgive`, `sabotage`, `seize`, `raze` and `requisition` are the agent's (slice S9; the author's printout was truncated before them). Not traced through a played season. Neighbours: H-194 (its role-read assumption), H-255, H-202, H-282 (a grudge lowers `petition` and `open_case` against their object while raising contested acts)."
     source:    "premise-check run over the fieldwork / investigation / exploration subsystem, 2026-11-07, branch ccr-6c82ac30-bmifse (no PR number yet), slice S9; the premise sentences are the author's rendering of the subject name [ASSUMPTION]. MEASURED by read-only agent runs; the author re-ran only: the term at +25 and -25 for `challenge`, `forge`, `conceal`, `interview` and `move`. Reproduce by the call described, not by any scratch script."
   - id:        H-338
