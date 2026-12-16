@@ -38,6 +38,7 @@ import pytest
 from ..harness import arc as ARC
 from ..harness import chronicle as CH
 from ..harness import storybar as SB
+from ..harness.corpus_run import closed_by
 from ..decision.sheet import account
 from ..state.carriers import Claim, Question, Receipt
 
@@ -401,7 +402,7 @@ def _death_chain():
 
 
 def _closed(log, act_of):
-    return ARC.closed_by(_world(log), act_of, log)
+    return closed_by(_world(log), act_of, log)
 
 
 def test_every_line_with_a_subject_names_it():

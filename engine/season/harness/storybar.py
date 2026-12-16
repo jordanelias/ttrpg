@@ -100,8 +100,7 @@ from ..queries.world_q import commensurate
 from ..state.carriers import Receipt, subject_of
 from ..state.gate import PERSON_DIED, TENURE_CLOSED
 from ..state.ids import ROOT
-from .arc import _Records, closed_by, closes
-from .corpus_run import attempts, graded_losses, refusal_sets, seats
+from .corpus_run import _Records, attempts, closed_by, closes, graded_losses, refusal_sets, seats
 from . import probes as P
 from ..boot.realm import COHORT_PREFIX, build_realm
 
@@ -213,6 +212,13 @@ def _depths(acts: dict) -> dict:
             stack.pop()
             on.discard(top)
     return depth
+
+
+def chain_ends(rows: dict, min_depth: int) -> list:
+    """Act ids in `rows` (consequence rows: `read(...)["executed"]` over the cut, or `read`'s `"acts"`) that no other row answers
+    (no row lists them in `cross`) and whose `depth` is at least `min_depth`, in row order."""
+    answered = {b for r in rows.values() for b in r["cross"]}
+    return [aid for aid, r in rows.items() if aid not in answered and r["depth"] >= min_depth]
 
 
 def edge_null(rows: dict, seed: int) -> dict:
@@ -351,7 +357,7 @@ def null_scenes(w, n: int, scope=None, rows=None, graded=None) -> dict:
 
     An act's Events are those that name it in `causes[]` and, for a claim deposit, those caused by one of
     them (`loop/witness.py` gives a deposit the witnessed Event as its cause, not the act). A Receipt is
-    read as the cell it wrote by `arc._Records.of`, the one reader of that, and a seat Receipt on a
+    read as the cell it wrote by `corpus_run._Records.of`, the one reader of that, and a seat Receipt on a
     `tenure.closed` Event is skipped as `arc.read_arcs` skips it. The deposit's holder is read off the
     ledgers as the world ends, so a claim evicted from its ledger has no holder and does not count.
     The counterparty is `subject_of(act)` when it is a person, or the live holder of the office it names.
@@ -604,8 +610,8 @@ def _fmt_situations(r: dict) -> list:
 
 def turns(w, act_of: dict) -> dict:
     """B36.11, THE TURN (an ending one person brings on what another began): `{"by_subject", "by_another", "by_clock", "deaths_by_act"}` over every
-    non-`contain` Tenure the world holds closed. Its closing Event is the last Event naming it that `arc.closed_by` reads as an ending, the
-    one owner `arc.closes` aggregates, so a clock's closes (`term`, `threshold`) are `by_clock` as `closes` counts them and an act's are
+    non-`contain` Tenure the world holds closed. Its closing Event is the last Event naming it that `corpus_run.closed_by` reads as an ending, the
+    one owner `corpus_run.closes` aggregates, so a clock's closes (`term`, `threshold`) are `by_clock` as `closes` counts them and an act's are
     split here: `deaths_by_act` when the closing act also emitted a `person.died` for the Tenure's subject or its object (a death is
     no revocation); `by_subject` when that act's actor is the Tenure's own subject; `by_another` otherwise. The OPENING act is not read:
     a Tenure is owned by its subject (S15.1), so "another" is any actor but him, whoever opened it. A Tenure closed at no Event of the
@@ -1106,7 +1112,7 @@ def _fmt_exec(r: dict) -> str:
 
 def _fmt_closes(s: int, c: dict) -> str:
     """`closes season=<s> by_act=<n> by_clock=<n> (term=<n> threshold=<n>) | <kind=n, ...>` (B36.04): the endings of
-    season `s` by whether an act or the season's clock made them (`arc.closes`, the one owner)."""
+    season `s` by whether an act or the season's clock made them (`corpus_run.closes`, the one owner)."""
     kinds = Counter(c["by_act"]) + Counter(c["by_clock"])
     tail = ", ".join(f"{k}={n}" for k, n in sorted(kinds.items())) or "none"
     return (f"closes season={s} by_act={sum(c['by_act'].values())} by_clock={sum(c['by_clock'].values())} "

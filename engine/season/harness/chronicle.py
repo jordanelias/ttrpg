@@ -13,7 +13,7 @@ imports this module). `tests/test_in37_chronicle.py` observes this -- the World'
 length and write list are unchanged by a render, and the module's AST names no write call.
 
 THE PICK (pure over its arguments; B36.06). `--pick close` is the DEFAULT, `--pick depth` the pick before it. THE END of a closing pick
-is an act whose own Event writes a closing cell (`arc.closed_by`, over `arc.CLOSE_CELLS`, in the closing direction; `closing_chain` is handed
+is an act whose own Event writes a closing cell (`corpus_run.closed_by`, over `corpus_run.CLOSE_CELLS`, in the closing direction; `closing_chain` is handed
 that map because it needs the `World` the pure function does not hold): when several do, the one whose closing Event kind is RAREST in the
 seed's log wins, then the latest season, then log order (first logged). The chain is then walked BACK: from an act of depth d, its
 antecedent is the act among its `cross` antecedents whose depth is d - 1 (because depth is `1 + max(depth of cross antecedents)`, one always
@@ -123,7 +123,7 @@ from ..state.attribution import causing_act, event_by_id
 from ..state.carriers import subject_of
 from . import arc as ARC
 from . import storybar as SB
-from .corpus_run import emits_and_writes_nothing
+from .corpus_run import closed_by, emits_and_writes_nothing
 from ..boot.realm import build_realm
 
 
@@ -153,7 +153,7 @@ def deepest_chain(rows: dict) -> list:
 
 
 def closing_ends(rows: dict, log, act_of: dict, closed: dict) -> dict:
-    """`{act id: rarity}` for each act in `rows` whose OWN Event is one `closed` names as made by an act (`arc.closed_by`'s `"act"`), in row order;
+    """`{act id: rarity}` for each act in `rows` whose OWN Event is one `closed` names as made by an act (`corpus_run.closed_by`'s `"act"`), in row order;
     `rarity` is the least count, over the log, of the Event kind of those closing Events (the rarest one an act wrote). Pure."""
     kinds = Counter(e.kind for e in log)
     out: dict = {}
@@ -165,7 +165,7 @@ def closing_ends(rows: dict, log, act_of: dict, closed: dict) -> dict:
 
 
 def closing_chain(rows: dict, log, act_of: dict, closed: dict) -> list:
-    """B36.06 -- the chain that ENDS ON A CLOSE, root first (`--pick close`). `closed` is `arc.closed_by(w, act_of)`: handed in, because which
+    """B36.06 -- the chain that ENDS ON A CLOSE, root first (`--pick close`). `closed` is `corpus_run.closed_by(w, act_of)`: handed in, because which
     Events close something reads the World's records and tenures. The end is the act of `closing_ends` whose closing Event kind is rarest in the
     log, then the one of the latest season, then the first logged. Walking back, an act's antecedent is the act among its `cross` antecedents at
     depth - 1 whose verb is rarest among the acts of `act_of`, then the first logged. `deepest_chain(rows)` where no act closed anything. Pure."""
@@ -369,11 +369,7 @@ def focus_tags(log, act_of: dict, account_rows) -> dict:
 EDGE_NULL_SEEDS = tuple(range(5))
 
 
-def chain_ends(rows: dict, min_depth: int) -> list:
-    """Act ids in `rows` (consequence rows: `read(...)["executed"]` over the cut) that no other row answers
-    (no row lists them in `cross`) and whose `depth` is at least `min_depth`, in row order."""
-    answered = {b for r in rows.values() for b in r["cross"]}
-    return [aid for aid, r in rows.items() if aid not in answered and r["depth"] >= min_depth]
+chain_ends = SB.chain_ends          # moved to `storybar` (it and `arc` must not import this module)
 
 
 def consequence_chains(w, act_of: dict, bounds: list, min_depth: int, log=None, null_seeds: tuple = ()) -> dict:
@@ -701,7 +697,7 @@ def main(argv=None) -> int:
     rows = res["acts"] if args.all_acts and args.focus is None else res["executed"]
     picked = "depth"
     if args.pick == "close":
-        closed = ARC.closed_by(w, d.act_of)
+        closed = closed_by(w, d.act_of)
         picked = "close" if closing_ends(rows, w.log, d.act_of, closed) else "depth(no-act-closed-anything)"
         chain = closing_chain(rows, w.log, d.act_of, closed)
     else:
