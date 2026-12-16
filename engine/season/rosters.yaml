@@ -2340,7 +2340,11 @@ rosters:
     # shipped `build` (`works_verbs` maps `build` to this roster, `works_cost` prices each) and is where `craft` makes goods from goods (`recipes`, below). They wear (`wear_per_season`
     # 10, `harbour`'s) and carry no band floor (`band_floors` `{}`, `dwelling`'s empty cell on purpose: the floor a craft needs is the recipe's own). [ASSUMPTION; medium; Jordan to correct;
     # revert: drop both members and their rows in `wear_per_season`, `capacity_floor`, `works_cost`, `band_floors`, then `recipes` and `craft`.]
-    values: [harbour, seam, body, dwelling, garrison, barracks, archery_range, stable, siege_workshop, field, smithy, mint]
+    # B11F1.01 (CR-106 (a)): THREE KINDS FOR THE CHURCH'S BUILDINGS, `worship`, `templar_quarters`, `school` ("schools/monasteries" is one function). SCALE is the Site's `condition`
+    # against ONE three-floor `band_floors` ladder per kind (chapel, church, cathedral are bands of `worship`), so an upgrade needs no new verb. They take `garrison`'s treatment: nothing wears
+    # them (`wear_per_season` 0, the control arm), `capacity_floor` 0, `works_cost` `{timber: 10}`, no `site_yield` row. WHO OWNS THEM is `site_owner`'s cell, not a kind literal in code.
+    # [ASSUMPTION; medium; Jordan to correct; revert: rename the three rows (`H-1342`).]
+    values: [harbour, seam, body, dwelling, garrison, barracks, archery_range, stable, siege_workshop, field, smithy, mint, worship, templar_quarters, school]
 
   matter_kinds:
     source: "#353 §10.4 VERBATIM: *It is a type parameter, not an enumeration. Grain, salt, timber, ore and coin are rows in a registry, not members of a closed set in a source file.*"
@@ -2464,6 +2468,9 @@ rosters:
       archery_range:  0
       stable:         0
       siege_workshop: 0
+      worship:          0   # [ASSUMPTION; medium; Jordan to correct] B11F1.01: the control arm, as `dwelling` and `garrison` (nothing wears a Church building)
+      templar_quarters: 0
+      school:           0
       field:          10
       smithy:         10    # [ASSUMPTION; medium; Jordan to correct] B12c.25: a workshop wears as a harbour does (H-561)
       mint:           10
@@ -2562,6 +2569,9 @@ rosters:
       archery_range:  0
       stable:         0
       siege_workshop: 0
+      worship:          0   # [ASSUMPTION; medium; Jordan to correct] B11F1.01: a Church building houses nobody
+      templar_quarters: 0
+      school:           0
       field:          0     # [ASSUMPTION; JQ-6] B12a.51: a field holds no housing floor, `dwelling`'s is the only one
       smithy:         0     # B12c.25: a workshop houses nobody; the cell is here because the table is keyed on the whole roster
       mint:           0
@@ -2613,6 +2623,9 @@ rosters:
       field:     {timber: 10}      # [ASSUMPTION; JQ-6] B12a.51: the one number every fabric row holds
       smithy:    {timber: 10, ore: 10}   # [ASSUMPTION; medium; Jordan to correct] B12c.25 (H-561): a workshop costs the military works' price
       mint:      {timber: 10, ore: 10}
+      worship:          {timber: 10}   # [ASSUMPTION; medium; Jordan to correct] B11F1.01: priced like every fabric, `H-166`'s one magnitude
+      templar_quarters: {timber: 10}
+      school:           {timber: 10}
 
   recipes:
     source: "CP-T08-04 (AM-E-15; `proposals/2026-11-12-subsystem-audit-suite/proposals/07_SE_ground_and_granaries.md`'s `craft` card), as B12c.25 builds it: goods made from goods."
@@ -5374,6 +5387,34 @@ tables:
       field: {}          # [ASSUMPTION; JQ-6] B12a.51: `dwelling`'s empty control cell -- no floor, no band edge, no crossing Event
       smithy: {}         # B12c.25: a workshop's floor is its recipe's own (`recipes`), not a band edge, so no crossing Event fires at its wear
       mint: {}
+      # [ASSUMPTION; medium; Jordan to correct] B11F1.01: one three-floor ladder per Church kind, the shape of `body`'s (800/500/100); the floor names are the building's scale
+      worship:                    # chapel / church / cathedral are bands of ONE Site's condition
+        chapel:     100
+        church:     500
+        cathedral:  800
+      templar_quarters:
+        station:    100
+        house:      500
+        chapter:    800
+      school:
+        school:     100
+        monastery:  500
+        university: 800
+
+  site_owner:
+    source: "CR-106 (b), B11F1.01: WHO OWNS A SITE is its KIND's cell, `faction_q.owner_of`'s one table."
+    row: H-1342
+    default_cell: null
+    keys: [site_kinds]
+    note: >-
+      A non-null cell names the owning institution, a `factions` member (`data/rosters.py::SITE_OWNER` refuses any other at load); null (every
+      kind not listed) means the Site is owned through its rung, the faction holding it (`world_q.holder_faction_of`). The Church's exclusive
+      buildings are DATA on the kind row: no branch on a name exists in code, and any institution with exclusive buildings uses the same cell.
+      [ASSUMPTION; medium; Jordan to correct; revert: delete the three cells, and every Site reads its rung's holder again (`H-1342`).]
+    cells:
+      worship:          Church of Solmund
+      templar_quarters: Church of Solmund
+      school:           Church of Solmund
 
   # v10 CR-33 -- THE 34 LIFEPATHS AS CREATION TEMPLATES: WHICH CAPABILITY KEYS A LIFEPATH'S STARTING SKILLS NAME.
   # A cast row's `lifepath:` key is expanded by `data/cast.py::capability_of` into `Person.capability` entries

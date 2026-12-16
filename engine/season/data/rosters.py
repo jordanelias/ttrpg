@@ -2421,6 +2421,34 @@ for _hf, _hs in HEAD_SEAT.items():
     require_member(_hs, SEAT_ROW_BY_ID, f"`factions.head_seat` names the seat {_hs!r}, which no row of offices.yaml authors",
                    "rosters.yaml -- factions", law="CR-86 -- a head seat is an `offices.yaml` seat",
                    needs="a seat id from `offices.yaml: seats`")
+
+
+def _load_site_owner() -> dict:
+    """B11F1.01 (CR-106 (b)): `{site kind: faction Proposition id | None}`, one entry per `site_kinds` member, from `rosters.yaml: tables.site_owner`. A non-null cell
+    names a `factions` member (the `HEAD_SEAT` precedent: refused at load, `require_member`), and is read as that faction's Proposition id (`faction_prop_id`), the
+    shape `holder_faction_of` answers in, so `faction_q.owner_of` returns one kind of value from either source. A kind the table does not list reads `default_cell` (null:
+    owned through its rung). A key that is no `site_kinds` member is refused."""
+    where = "rosters.yaml -- tables.site_owner"
+    t = _TABLES.get("site_owner")
+    if not isinstance(t, dict) or not isinstance(t.get("cells"), dict):
+        raise Unspecified("`tables.site_owner` is absent or has no `cells:` mapping", where,
+                          needs="a `site_owner:` table with `default_cell: null` and a `cells:` mapping (`{}` for none)",
+                          law="CR-106 (b) -- WHO OWNS A SITE is its kind's cell, and an absent table cannot be read as `owned through the rung` for every kind")
+    kinds, cells, default = roster("site_kinds"), t["cells"], t.get("default_cell")
+    out = {k: default for k in kinds}
+    for k, v in cells.items():
+        require_member(k, kinds, f"`site_owner` keys {k!r}, which is not a site kind", where,
+                       law="CR-106 (b) -- the table is keyed on `site_kinds`", needs="a `site_kinds` member")
+        if v is not None:
+            require_member(v, FACTIONS, f"`site_owner[{k}]` names {v!r}, which is not a faction", where,
+                           law="CR-106 (b) -- a non-null owner is a `factions` member", needs="a `token_class: faction` name, or null")
+            v = faction_prop_id(v)
+        out[k] = v
+    return out
+
+
+#: `{site kind: owning faction Proposition id | None}`. `faction_q.owner_of` is its one reader (CR-106 (c)).
+SITE_OWNER = _load_site_owner()
 #: `{faction name: [faction names]}` -- B21.63 (`16_PESSIMIST_FA_B` edit 3): the EXCEPTIONS to the default below, and the only data the
 #: rule carries (`04` PART D 27a: a proper noun in the content layer is a declaration, never a rule). Shipped empty.
 COMPATIBLE_WITH = roster_map("factions", "compatible_with")

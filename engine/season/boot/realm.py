@@ -31,7 +31,7 @@ from ..data.fixtures import DEFAULT_FIXTURES, REALM_SWEEP, SITE_YIELD, endowment
 from ..data.rosters import (BODY_FACTION, CHANNEL_CLAIM_SOURCE, FACTION_BY_PROP, FACTION_CREED, FACTIONS, FOREIGN_CAST, FOREIGN_SEATS, OFFICES_BY_HOLDER,
                             OFFICES_SEATS, PURSUITS, ROLE_TEMPLATE_OF, RUNG_KINDS, SELF_BELIEVED, authored_remit,
                             faction_prop_id, load_yaml, refuse_a_titled_post_off_its_rung,
-                            remit_or_default, settlement_rung_id, slug, territory_id_of, territory_rung_id, title_domain)
+                            remit_or_default, roster as site_roster, settlement_rung_id, slug, territory_id_of, territory_rung_id, title_domain)
 from ..data.geography import geography
 from ..data.pursuits import temperament_pursuits
 from ..loop.effects import EFFECTS
@@ -1673,6 +1673,17 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
             s_id = f"s_{_slug(sid)}_{b['slug']}_dwelling"
             w.sites[s_id] = Site(s_id, bid, "dwelling",
                                  condition=w.fixtures.get("condition_scale"))
+            # B11F1.01 (CR-106 (d)): a building row MAY carry `site: {kind, condition}` (a `site_kinds` member and its starting condition; one key, because the
+            # starting condition differs by row). Uniform: any row, no `serves` tag and no name read. No shipped row carries it yet, so no Site is minted here.
+            if "site" in b:
+                spec = b["site"]
+                if not isinstance(spec, dict) or set(spec) != {"kind", "condition"} or spec["kind"] not in site_roster("site_kinds") \
+                        or isinstance(spec["condition"], bool) or not isinstance(spec["condition"], int):
+                    raise Unspecified(f"venues.yaml building {sid}:{b['slug']} carries `site: {spec!r}`", "engine/season/venues.yaml -- buildings",
+                                      needs="`site: {kind: <a site_kinds member>, condition: <an int>}`",
+                                      law="CR-106 (d) -- a venue row's `site:` is exactly a site kind and its starting condition")
+                k_id = f"s_{_slug(sid)}_{b['slug']}_{spec['kind']}"
+                w.sites[k_id] = Site(k_id, bid, spec["kind"], spec["condition"])
 
     # -- a garrison per settlement, at the settlement (M4, `ED-IN-0279` clause (a)) --------------
     # Jordan ruled WHAT garrison strength is (2026-09-28, M4 planning round 2): a Site's own

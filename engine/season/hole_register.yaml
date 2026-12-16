@@ -9258,6 +9258,19 @@ rows:
     cite:      "B22.13 (`FORK:81e389745:workplans/valoria_master_workplan_v12_part33.md#B22.13`); B22.09 (dropped, `62c7dbbce`); H-950."
     source:    "R04.c6/1 B22.13 realm gate, read once on its own tree"
 
+  - id:        H-1342
+    tier:      1
+    hole:      "THE CHURCH'S BUILDINGS, FIRST READING (B11F1.01, CR-106 (a)-(d)): THREE SITE KINDS, `worship`, `templar_quarters`, `school` (\"schools/monasteries\" is one function; chapel/church/cathedral are bands of one Site's `condition`), an owner table `site_owner` whose non-null cell names the owning faction (the Church of Solmund for all three) and whose null cell means owned through the rung's holder, and an optional `site:` {kind, condition} on a venues.yaml building row. The names, the null-cell rule and the first-reading rows are all invented: every cell (wear 0, capacity floor 0, works_cost {timber: 10}, the one 100/500/800 band ladder per kind, the band names, the owner cells) is an assumption read from the content draft, none ruled. No venues row carries `site:` yet, so no Site of these kinds is minted and no hash moves."
+    kind:      "RULING"
+    owner:     "Jordan: the three names, the null-cell rule (a null `site_owner` cell reads `holder_faction_of`) and the first-reading rows"
+    grade:     "assumption"
+    default:   "the three kinds, `site_owner` cells naming the Church of Solmund, one 100/500/800 ladder each, wear 0, floor 0, {timber: 10}; no row carries `site:`"
+    site:      "`engine/season/rosters.yaml` (`site_kinds`, `wear_per_season`, `capacity_floor`, `works_cost`, `band_floors`, `site_owner`); `engine/season/data/rosters.py::SITE_OWNER`; `engine/season/queries/faction_q.py::owner_of`; `engine/season/boot/realm.py` (the `site:` step in the dwelling loop)"
+    sweep:     ["three kinds, `site_owner` naming the Church (SHIPPED)", "`site_owner` cells all null (the control: every Site owned through its rung)", "one `church` kind with all nine floors in one ladder"]
+    unblocks:  "B11F1.02 (the Church's buildings placed in every settlement's venues)"
+    cite:      "`engine/season/tests/test_cr106_church_sites.py`: (1) a planted worship Site on a rung another faction holds reads the Church, and with its cell null reads the holder; (2) a consistent rename changes no reading; (4) no row carrying `site:` mints none. Revert: rename the three rows (a wholesale rename is one edit to `site_kinds` and each table's keys); delete the cells and every Site reads its rung's holder."
+    source:    "workplan v12 B11F1.01 (CR-106); proposals/2026-11-08-flow-conditioning/content_church_sites.yaml PART 1"
+
   - id:        H-950
     tier:      1
     hole:      "B25.19 WAS BUILT PAST A STOPS IF THAT LITERALLY HELD. Its instruction 0 reads: *B11's close reads two-hop told chains at 0 at two or more of three seeds ... the item stops (`STOPPED`) with the reading, and the row stays declined.* `test_rumour.reading(seed, arm)[\"two_hop\"]`, realm seeds 0-2, two seasons, `PYTHONHASHSEED=0`, reads 0 / 0 / 0 under both arms (the control and `said_slant: unshared_first` with `telling_hearers: seen_since_move`) on the batch's open tree `cfa3252` and on the closing tree. The item's first BUILD NOTE said the stop cleared on a test that does not exist; the Phase 2 close found it. B25.19 (the `tie` / `knot` split, `tie` drawn and individual), B25.20 (`tie_gain` 0.5, `tied()`) and B25.28 (`untied`, `individual`) stand on it. What the stop guarded is that the relation term has chained claims to read; it reads none, so `tie_gain` is inert in the realm, and the verb itself executes only in hand-built worlds and at one seed (H-948). The alternative is to revert the three items, restoring the declined `tie / knot` row."
