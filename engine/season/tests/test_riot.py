@@ -94,3 +94,23 @@ def test_the_walls_of_the_place_weigh_on_the_riot(monkeypatch):
     bare = _town()
     bare.sites.clear()
     assert _fold(bare, "Success", monkeypatch) == ["riot.refused"]
+
+
+def test_a_riot_under_a_governing_seat_wears_a_site_beneath_its_place(monkeypatch):
+    """The built realm's seats sit on territories and its Sites on the hearths and settlements beneath them (build_realm(0): 0 of 34 offices have a Site at their own
+    rung): a Success at the place wears the Site of a rung CONTAINED in it, not `riot.refused`. Control: with the same Site on a rung not contained in the place it is refused."""
+    from ..state.carriers import Tenure as _T
+    seen = 0
+    for contained in (True, False):
+        w = _town()
+        w.sites.clear()
+        w.sites["s_hearth"] = Site("s_hearth", "r_hearth", "dwelling", condition=500)
+        if contained:
+            w.add_tenure(_T("t_contain_hearth", "r_hearth", S.HUNGRY, "contain", 0))
+        kinds = _fold(w, "Success", monkeypatch)
+        if contained:
+            assert w.sites["s_hearth"].condition < 500 and "riot.made" in kinds, (w.sites["s_hearth"].condition, kinds)
+        else:
+            assert w.sites["s_hearth"].condition == 500 and "riot.refused" in kinds, (w.sites["s_hearth"].condition, kinds)
+        seen += 1
+    assert seen == 2

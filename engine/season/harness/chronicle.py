@@ -106,6 +106,7 @@ from ..data.rosters import MARGIN_ENDING
 from ..data.rosters import PERSON_DIED
 from ..data.verbs import VERB_TABLE
 from ..loop.effects_combat import FIGHT_ROUNDS, FIRST_BLOOD, LEAD_CHANGES
+from ..loop.matter import TERM_LAPSED
 from ..queries.cache import deposit_index
 from ..queries.person_q import regard_parts
 from ..state.attribution import causing_act, event_by_id
@@ -355,7 +356,7 @@ TENURE_CAUSES = ("death", "term", "revocation", "claim", "conquest", "other")
 
 #: The Event kinds that change who holds what. A reading of Events, so a change a verb makes without
 #: one of these kinds is not here.
-TENURE_EVENT_KINDS = ("tenure.opened", "tenure.closed", "succession.claimed")
+TENURE_EVENT_KINDS = ("tenure.opened", "tenure.closed", TERM_LAPSED, "succession.claimed")      # S-R01.motion.04: a matured duty term closes as `duty.lapsed`
 
 #: The acts whose Events name their own cause, by verb row (`verb_table.yaml`). An act with another
 #: verb is read `term` when its `tenure.closed` came later than the act (MATTER's maturing of a term it declared),
@@ -439,9 +440,9 @@ def tenure_changes_by_cause(w) -> dict:
             cause = "death"
         elif a is not None:
             cause = TENURE_CAUSE_OF_VERB.get(a.verb) or (
-                "term" if e.kind == "tenure.closed" and e.emitted_at > first_at[a.id] else "other")
+                "term" if e.kind in ("tenure.closed", TERM_LAPSED) and e.emitted_at > first_at[a.id] else "other")
         else:
-            cause = "term" if e.kind == "tenure.closed" else "other"
+            cause = "term" if e.kind in ("tenure.closed", TERM_LAPSED) else "other"
         out[cause] += 1
     return out
 

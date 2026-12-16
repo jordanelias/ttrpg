@@ -61,6 +61,7 @@ from ..queries.world_q import RESIDE_KIND, questions_for
 from ..state.carriers import (Act, Event, Office, Person, Proposition, Receipt, Rung, Site, Tenure,
                               generated_attributes)
 from ..state.attribution import causing_act
+from ..loop.matter import TERM_LAPSED
 from ..state.gate import TENURE_CLOSED
 from ..state.ids import H, ROOT, draw_factory
 from ..state.world import World
@@ -1396,7 +1397,7 @@ def closed_by(w, log=None) -> dict:
             if ends:
                 a = causing_act(w, ev)
                 out[ev.id] = ("act" if a is not None and ev.emitted_at == first_at[a.id]
-                              else "term" if a is not None and ev.kind == TENURE_CLOSED else "threshold")
+                              else "term" if a is not None and ev.kind in (TENURE_CLOSED, TERM_LAPSED) else "threshold")
                 break
     return out
 

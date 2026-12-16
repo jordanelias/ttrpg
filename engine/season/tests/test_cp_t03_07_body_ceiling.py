@@ -208,6 +208,9 @@ _BODY_WRITES = {
     # `loop/matter.py`'s road fall (B12b.11, a Failure on the road): `max(0, was - road_step)`, a LOWERING write -- it can only hold
     # or lower a body.
     'lambda traveller=traveller, after=max(0, was - road_step): setattr(traveller, "body", after),': "lowers",
+    # `loop/effects_economy.py::_eff_riot` (B38.84), a Failure: the rioter's own body lowered to the next `band_floors.body` floor BENEATH it
+    # (`after = max(f for f in floors if f < p.body)`, no write where none lies beneath), so it can only lower a body.
+    "p.body = after": "lowers",
 }
 
 _ASSIGN = re.compile(r'^\s*(?:if [^:]+:\s*)?(?:[^;#]*;\s*)*([A-Za-z_][\w.\[\]]*\.body\s*(?:=|-=|\+=)[^=].*?)\s*(?:#.*)?$')
