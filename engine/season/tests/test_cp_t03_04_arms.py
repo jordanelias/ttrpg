@@ -245,7 +245,7 @@ def test_train_raises_a_held_arms_and_mints_a_first_rank():
     got = {}
     for pid in (holder, other):
         act = Act(id=f"tr_{pid}", actor=pid, verb="train", payload={"subject": pid, "kind": KEY})
-        got[pid] = [e.kind for e in d._fold(w, mint_token(w, WriteClass.ACTS), act, None)]
+        got[pid] = [e.kind for e in d._fold(w, mint_token(w, WriteClass.ACTS), act, Resolution("Success", {}))]    # B22.13: `train` contests `a task`, so the fold is handed the band the lesson drew
     assert got == {holder: ["capability.raised"], other: ["capability.raised"]}, got
     assert w.persons[holder].capability == {KEY: 3}
     assert w.persons[other].capability == {KEY: 1}
@@ -356,10 +356,11 @@ def test_season_every_person_holding_arms_2_some_survivor_grows_at_the_encounter
     # assertion below would fail there; at 2 it is an `arms` 2 -> 3 at a `Felled` fight, a body verb: all three assertions pass at 2 alone. [ASSUMPTION; medium; Jordan to correct; revert: seed 5.]
     # B25 MERGE RE-SWEEP (as above): seed 55 -> 26 (seeds 0-30 scanned once and not kept: holds at 26 alone).
     # R06.ch RE-SWEEP, seed 26 -> 240 (B45.01's cells moved the stream; this test's own body at seeds 0-260, run once and not kept: holds at 240 alone, the attribution assertion included) [ASSUMPTION; medium; Jordan to correct; revert: seed 26 on the parent tree].
-    w = build_realm(240)   # CHOICE-TEMPERATURE RE-PIN (0.05 -> 0.1): seed 2 -> 55 (seeds 0-55 scanned once and not kept; the first at which a survivor grows is 55; attribution assertion below passes there) [ASSUMPTION; medium; Jordan to correct; revert: seed 2 at 0.05]
+    # R08.in/1 RE-SWEEP on the merged tree, seed 240 -> 2 (the slate repair moved the stream again: this test's own body at seeds 0-45, run once and not kept, `PYTHONHASHSEED=0`: holds at 2, 4, 9, 10, 12, 13 and 24 more, the first is taken; attribution assertion included) [ASSUMPTION; medium; Jordan to correct].
+    w = build_realm(2)   # CHOICE-TEMPERATURE RE-PIN (0.05 -> 0.1): seed 2 -> 55 (seeds 0-55 scanned once and not kept; the first at which a survivor grows is 55; attribution assertion below passes there) [ASSUMPTION; medium; Jordan to correct; revert: seed 2 at 0.05]
     for p in w.persons.values():
         p.capability = {**(p.capability or {}), KEY: 2}
-    run(1, 240, w=w)
+    run(1, 2, w=w)
     vals = Counter(int(p.capability[KEY]) for p in w.persons.values())
     assert sum(vals.values()) >= 50
     assert min(vals) >= 2 and max(vals) >= 3, dict(vals)

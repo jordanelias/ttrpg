@@ -1,0 +1,7 @@
+# SCN-13 -- this overlay carries only the case's integer span (B39.14); the case has no `exercises:` rows yet.
+case: SCN-13
+# B39.14 (`CORE_case` edit 5): the case's span as a whole number of seasons; the source states it as prose ('n/a — resolves within a single scene/contact window').
+# A span-only `setup:` names the `template` base and states no delta, so the world is `build_at`'s, unchanged.
+setup:
+  base: template                  # status: seed [ASSUMPTION; drafted for Jordan's correction] -- a span-only row: `build_at`'s world, no delta
+  span_seasons: 1                 # status: seed [ASSUMPTION; drafted for Jordan's correction] -- the source names no in-fiction span longer than one sitting, so one season, the fewest the loader admits

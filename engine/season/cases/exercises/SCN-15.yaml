@@ -8,3 +8,8 @@ scale:
     and the institution''s own reach is realm-wide): `who_acts` names ''the strategic-mode order''s controller''
     -- ''strategic-scale'' is this corpus''s own name for the faction/realm layer the personal-scale roll
     is held against.'
+# B39.14 (`CORE_case` edit 5): the case's span as a whole number of seasons; the source states it as prose ("n/a — resolves within a single round's shared phase, though downstream drift effects pe...").
+# A span-only `setup:` names the `template` base and states no delta, so the world is `build_at`'s, unchanged.
+setup:
+  base: template                  # status: seed [ASSUMPTION; drafted for Jordan's correction] -- a span-only row: `build_at`'s world, no delta
+  span_seasons: 1                 # status: seed [ASSUMPTION; drafted for Jordan's correction] -- the source names no in-fiction span longer than one sitting, so one season, the fewest the loader admits

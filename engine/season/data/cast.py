@@ -34,7 +34,7 @@ import re
 from typing import Optional
 
 from . import files
-from .rosters import FACTION_ALIAS, FACTIONS, LIFEPATH_RANKS, LIFEPATH_TEMPLATES, MANNER_OFFSET_AXES, RELATION_GROUNDS, SELF_BELIEVED, STANCE_VALENCE_SCALE, load_yaml, roster
+from .rosters import FACTION_ALIAS, FACTIONS, KIN_ROLES, LIFEPATH_RANKS, LIFEPATH_TEMPLATES, MANNER_OFFSET_AXES, RELATION_GROUNDS, SELF_BELIEVED, STANCE_VALENCE_SCALE, load_yaml, roster
 from ..gaps import Unspecified
 from ...substrate.descriptors import (
     ATTRIBUTE_CEILING, ATTRIBUTE_FLOOR, ATTRIBUTES, CAPABILITIES, HERITAGES, PRACTITIONER_STATS, TRAIT_BY_SEATING,
@@ -120,7 +120,16 @@ def _rows() -> dict:
                 law="a cast read from nothing is a cast invented from a hash, which is the "
                     "behaviour this loader replaces") from exc
         data = load_yaml(text) or {}
-        rows = {str(r["id"]): r for r in (data.get("characters") or []) if r.get("id")}
+        rows: dict = {}
+        for n, r in enumerate(data.get("characters") or []):
+            cid = str((r or {}).get("id") or "")
+            if not cid:
+                raise Unspecified(f"cast row #{n} carries no `id`", "references/npc_registry.yaml", needs="an `id` on every row",
+                                  law="AUD-L05a-05 -- an id-less row was dropped in silence, and a person authored there never reached the world")
+            if cid in rows:
+                raise Unspecified(f"cast row {cid} is authored twice", "references/npc_registry.yaml", needs="one row per id",
+                                  law="AUD-L05a-05 -- a duplicate id overwrote the first row in silence")
+            rows[cid] = r
         allowed = row_keys(data) | set(UNREAD_KEYS)
         for cid, r in rows.items():
             stray = [k for k in r if k not in allowed]
@@ -141,8 +150,17 @@ def _rows() -> dict:
 
 
 def load() -> dict:
-    """`data.load_all`'s handle on this loader: read the registry now. The same cache `row()` fills."""
-    return _rows()
+    """`data.load_all`'s handle on this loader: read the registry now, then run every per-row `*_of` validator over every row, so a malformed
+    authored value refuses at load and not at the first build that reads it (AUD-L05a-05). A duplicate or id-less row refuses in `_rows`.
+    The same cache `row()` fills. The two validators that take a bound are handed the shipped fixture's (`data/fixtures.py` imports this
+    module, so it is read here and not at import)."""
+    from .fixtures import DEFAULT_FIXTURES
+    rows = _rows()
+    bound, pool = DEFAULT_FIXTURES.get("manner_offset_bound"), DEFAULT_FIXTURES.get("pool_default")
+    for r in rows.values():
+        faction_of(r), pursuits_of(r), conviction_of(r), thread_sensitivity_of(r), attributes_of(r), heritage_of(r), traits_of(r)
+        manner_offset_of(r, bound), relations_of(r), kin_of(r), unaware_of(r), capabilities_of(r), capability_of(r, pool), title_of(r)
+    return rows
 
 
 def row(case_id: str) -> Optional[dict]:
@@ -497,6 +515,45 @@ def relations_of(r: dict) -> tuple:
                               needs="one entry per (to, ground): the bond claim `c_bond_{holder}_{other}_{ground}` is minted once",
                               law="B10.62 -- a repeated pair would mint the one claim id twice")
         out.append((to, ground, valence, weight))
+    return tuple(out)
+
+
+KIN_FIELDS = frozenset({"to", "as"})   # [JUSTIFIED: B37p.01 -- the two fields the entry names: `{to: NPC-nnn, as: <kin_role>}`]
+
+
+def kin_of(r: dict) -> tuple:
+    """The row's authored `kin:` (B37p.01), as a tuple of `(to, role)` -- `to` still a registry CASE id, which `boot/realm.py::build_realm` maps to the
+    seated person id by the one `_slug` mapping -- or `()` where nothing is authored: the key absent, `kin: null`, or no row at all. A kin tie is
+    authored on the side that holds it (`relations_of`'s rule): a spouse is two rows. A `kin:` that is no list, an entry that is no mapping of exactly
+    `KIN_FIELDS`, a `to` the registry carries no row for or that is the row's own id, an `as` outside `rosters.yaml: kin_roles` and a repeated `to` REFUSE,
+    naming the row (`relations_of`'s shape)."""
+    raw = (r or {}).get("kin")
+    if raw is None:
+        return ()
+    who = (r or {}).get("id", "?")
+    if not isinstance(raw, list):
+        raise Unspecified(f"cast row {who}: kin {raw!r} is no list", "references/npc_registry.yaml", needs="a list of `{to, as}` entries, or null",
+                          law="B37p.01 -- an authored value this reader cannot parse refuses")
+    known = _rows()
+    out = []
+    for e in raw:
+        if not isinstance(e, dict) or set(e) != KIN_FIELDS:
+            raise Unspecified(f"cast row {who}: kin entry {e!r} is not a mapping of exactly {sorted(KIN_FIELDS)}", "references/npc_registry.yaml",
+                              needs="`{to, as}`", law="B37p.01 -- a kin entry names its two fields and no other")
+        to, role = e["to"], e["as"]
+        if not isinstance(to, str) or to not in known:
+            raise Unspecified(f"cast row {who}: kin `to: {to!r}` is no case id this registry carries", "references/npc_registry.yaml",
+                              needs="a registry case id (`NPC-050`)", law="B37p.01 -- a kin tie names a person the cast seats")
+        if to == who:
+            raise Unspecified(f"cast row {who}: kin `to: {to!r}` is the row's own id", "references/npc_registry.yaml",
+                              needs="a case id other than the holder's own", law="B37p.01 -- a kin tie is what ANOTHER person is to the holder")
+        if not isinstance(role, str) or role not in KIN_ROLES:
+            raise Unspecified(f"cast row {who}: kin `as: {role!r}` is none of {sorted(KIN_ROLES)}", "rosters.yaml",
+                              needs=f"one of {sorted(KIN_ROLES)}", law="B37p.01 -- a role is a `kin_roles` member")
+        if any(o[0] == to for o in out):
+            raise Unspecified(f"cast row {who}: kin `to: {to!r}` is authored twice", "references/npc_registry.yaml",
+                              needs="one entry per `to`", law="B37p.01 -- a repeated pair would mint the one edge id twice")
+        out.append((to, role))
     return tuple(out)
 
 

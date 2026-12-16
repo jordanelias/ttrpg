@@ -36,7 +36,15 @@ from engine.season.queries import world_q
 from engine.season.seam.contest import Resolution
 from engine.season.state.carriers import Act, Claim
 
+from ._gov_fixtures import commit as _commit
+from engine.season.data.rosters import faction_prop_id
+
 SEAT = "off_duke"
+
+
+def _of_its_faction(w, pid, seat=SEAT):
+    """R08.in/1 (S-R08.02): `oblige` forms only on a told-of seat of a faction he is in (`world_q.faction_seats`), so the person joins the seat's faction first."""
+    _commit(w, pid, faction_prop_id(w.offices[seat].faction))
 
 
 def _world():
@@ -100,6 +108,8 @@ def test_in10a_a_seat_he_was_told_of_forms_an_oblige_that_executes():
     w, d = _world()
     assert _oblige_formed(w, "p_mid") == [], "an `oblige` formed with no seat named"
     _told(w, "p_mid", SEAT)
+    assert _oblige_formed(w, "p_mid") == [], "R08.in/1 control: told of the seat but in none of its faction, no `oblige` forms"
+    _of_its_faction(w, "p_mid")
     got = _oblige_formed(w, "p_mid")
     assert [(c.subject, c.operands) for c in got] == [(SEAT, {"subject": SEAT})], got
     a = Act(id="ob_in10a", actor="p_mid", verb="oblige", payload=_payload_of(got[0]))
@@ -121,6 +131,7 @@ def test_in10a_a_conferrers_vacancy_is_a_seat_he_was_told_of():
     p = w.persons["p_king"]
     assert world_q.questions_for(w, p) == [], "control: he has heard nothing of the seat, so it is no occasion"
     hears_of(p, "off_reeve", "p_gone", kind="tenure.closed", when=-2)
+    _of_its_faction(w, "p_king", "off_reeve")
     (q,) = world_q.questions_for(w, p)
     assert ("off_reeve", "Office") in q.classes, q
     got = opening_set(p, assemble(p, q, 12), q, w.fixtures)
@@ -133,12 +144,59 @@ def test_in10a_the_seat_holder_is_offered_his_own_seat_and_the_fold_refuses_it()
     of his own seat forms the Candidate and `_req_oblige` clause 3 refuses it (`duty.refused`)."""
     w, d = _world()
     _told(w, "p_high", SEAT)
+    _of_its_faction(w, "p_high")
     got = _oblige_formed(w, "p_high")
     assert [c.subject for c in got] == [SEAT]
     a = Act(id="ob_in10a_self", actor="p_high", verb="oblige", payload=_payload_of(got[0]))
     out = d.resolve(mint_token(w, WriteClass.ACTS), [a],
                     contest_max_depth=w.fixtures.get("contest_max_depth"))
     assert [e.kind for e in out] == ["duty.own_seat"], [e.kind for e in out]      # B21.83: the `own_seat` clause's kind
+
+
+def test_in10a_a_precondition_refusal_closes_the_seat_for_the_season_and_a_lost_contest_does_not(monkeypatch):
+    """S-R03.01 through the DRIVER (the unit test hand-builds `_refused`): the duke offered his own seat every lap is refused `duty.own_seat`
+    (no degree: a precondition) in lap 0 and the seat is closed to him for the rest of the season -- one refusal, not one per lap. THE CONTROLS:
+    with the closure disabled the same chooser is refused every lap (the count can see a re-formation); and a refusal AT a band (a lost
+    contest, `degree` set) is not recorded, so the same seat is offered and refused again."""
+    from engine.season.data.fixtures import DEFAULT_FIXTURES
+    from engine.season.harness.play_surface import dispatching_chooser
+    from engine.season.loop import deliberate as DEL
+    from engine.season.state.carriers import Scene
+
+    real_closed = DEL._closed_by_refusal
+
+    def season(closure=True, band=None):
+        w = P.tiny_world(DEFAULT_FIXTURES.sweep("scene_budget", 5))
+        d = SeasonDriver(w)
+        _told(w, "p_high", SEAT)
+        _of_its_faction(w, "p_high")
+        got = _oblige_formed(w, "p_high")
+        n = [0]
+
+        def choose(p, v, s, ask_budget, auto):
+            n[0] += 1
+            a = Act(id=f"ob_{n[0]}", actor=p.id, verb="oblige", payload=_payload_of(got[0]))
+            return [Scene(f"sc_{n[0]}", p.id, [a])]
+        # set on EVERY call (not only to disable it): a patch left from the control season would otherwise stay on for the band season,
+        # which would then pass with the `degree is None` bar removed, because no closure would be running to be tested.
+        monkeypatch.setattr(DEL, "_closed_by_refusal", real_closed if closure else (lambda p, refused: set()))
+        if band is not None:
+            orig = d.resolve
+
+            def banded(token, acts, *a, **k):
+                out = orig(token, acts, *a, **k)
+                for e in out:
+                    e.degree = band
+                return out
+            d.resolve = banded
+        d.season(dispatching_chooser(P.NOCHOOSE, {"p_high": choose}), question=None,
+                 contest_max_depth=w.fixtures.get("contest_max_depth"))
+        return [e for e in w.log if e.kind == "duty.own_seat"]
+
+    closed = season()
+    assert len(closed) == 1, [e.kind for e in closed]
+    assert len(season(closure=False)) >= 2, "control: without the closure the refused seat is offered every lap"
+    assert len(season(band="Failure")) >= 2, "a refusal at a band is a lost contest, and is retried"
 
 
 @pytest.mark.parametrize("verb,value,match", [
@@ -166,6 +224,8 @@ def test_in10a_the_partition_moves_no_other_rows_formations():
     for i, pid in enumerate(w.persons):
         for j, o in enumerate(sorted(w.offices)):
             _told(w, pid, o, n=f"{i}_{j}")
+        for fac in sorted({o.faction for o in w.offices.values()}):
+            _commit(w, pid, faction_prop_id(fac))      # R08.in/1: a member of every faction, so every told-of seat is one of his own
     checked = 0
     for pid, p in w.persons.items():
         for q in world_q.questions_for(w, p):

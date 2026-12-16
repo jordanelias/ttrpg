@@ -94,7 +94,7 @@ SUBSYSTEM_FILES = {
         r"^test_(axis_roster|balance_oracle|conviction_roster|explain$|export_season_registries|import_cycle|m1_acceptance|"
         r"module_registrar|modules_reachable|season_)"),
     "engine": re.compile(
-        r"^test_(degree_|descriptor|engine_does_not_import|engine_params|export_(game_constants|mb_contact|sim_params|troops)|"
+        r"^test_(degree_|descriptor|engine_does_not_import|engine_params|export_(game_constants|mb_contact|sim_params|troops)|oracle_pins|"
         r"field_golden|fmath_|names_chain|per_die|wiring)"),
     "process": re.compile(
         r"^test_(claim_provenance|design_prose|module_shape|references_yaml|names$|no_polling|pathres|stubwire)"),
@@ -147,7 +147,10 @@ def _flat_fold_arm(request):
         from engine.season.data.fixtures import DEFAULT_FIXTURES
         from engine.season.harness.flat_fold import ARM
         DEFAULT_FIXTURES.get(ARM)      # a renamed arm raises `Ungraded` here instead of setting a dead key and leaving the draw on
-        request.getfixturevalue("monkeypatch").setitem(DEFAULT_FIXTURES._v, ARM, "off")
+        mp = request.getfixturevalue("monkeypatch")
+        mp.setitem(DEFAULT_FIXTURES._v, ARM, "off")
+        from engine.season.harness.flat_fold import journeys_arrive    # B22.08: `move` and `migrate` contest `a task`, which no arm turns off; a flat-fold test's journeys arrive
+        journeys_arrive(mp)
 
 
 @pytest.fixture(autouse=True)

@@ -40,3 +40,31 @@ rows:
   from: An offer that is categorically not a bribe or a threat -- a verifiable path to recall -- is a
     `petition` to the office that could recall him, formed because a question reached him. `H-04` is the
     producer.
+# B39.14 (`CORE_case` edit 5) -- HIS CASE ON THE REALM. `setup:` is the delta on `build_realm(seed)`, `beats:` what the gate reads,
+# `off_arm:` the element whose removal must remove them. The closed key sets admit no `status:` key, so each authored value carries its
+# status as the comment beside it (as `NPC-088.yaml` does).
+# The delta is his homesickness made his ruling motive: his `one_line` ("homesickness has been unconsciously steering ... toward the one
+# outcome -- Valorian stability -- that would let him go home") names two weights, home (`family`) and the outcome (`stability`); the
+# registry gives each .08 and .30. Row d42ea0c1c1ae asks that the motive bias what he does in office; his office output is his
+# recommendations, which are Records he makes (`stability` favours `create_record`, `data/pursuits.py`).
+# MEASURED BEFORE THE BEAT WAS CHOSEN (seed 0, two seasons, B39.14's scratch run): on the bare realm he obliges, commits, surveys and
+# interviews and makes no record; with the delta he makes records on b_s_001_townhouse, p_npc_020 and off_lord_terr_T7.
+# ⚠ ROW 640a78d18813's `petition` to the office that could recall him is not chosen in either arm, so it has no beat here.
+setup:
+  base: realm                     # status: seed [ASSUMPTION; drafted for Jordan's correction] -- he is a realm person (`p_npc_012`)
+  span_seasons: 2                 # status: seed [ASSUMPTION; drafted for Jordan's correction] -- the source's span is prose ("ongoing, bounded by a possible recall ..."); two seasons is D-17's gate horizon
+  ongoing: true                   # status: seed [ASSUMPTION; drafted for Jordan's correction] -- the source says "ongoing"
+  cast:
+  - who: p_npc_012
+    pursuits:
+      family: 1.0                 # status: seed [ASSUMPTION; drafted for Jordan's correction] -- home, the half of his motive he does not see (registry .08)
+      stability: 1.0              # status: seed [ASSUMPTION; drafted for Jordan's correction] -- the outcome that would send him home (registry .30)
+beats:
+# b1: he makes a record -- a recommendation his motive bends, which row d42ea0c1c1ae needs to be made before it can be biased.
+- id: b1                          # status: seed [ASSUMPTION; drafted for Jordan's correction]
+  kind: record.created
+  actor: p_npc_012
+  needs: [d42ea0c1c1ae]
+off_arm:
+  # status: seed [ASSUMPTION; drafted for Jordan's correction] -- the gate's off-arm: his motive at the realm's own weights
+  withhold: "cast[0].pursuits"

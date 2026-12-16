@@ -110,7 +110,11 @@ rosters:
       ISSUED the warrant), so `detain`'s derived openers are `arrest` and `determine`; and `pardon`
       is the CLOSER of both (`domain: [detain, ban]`, the loader's closer clause), through the seat
       that is the edge's object, under the gate's `determination` basis.
-    values: [hold, contain, commit, oblige, succeed, tie, knot, reside, detain, ban]
+      ⚠ `kin` (Person -> Person, directed) IS THE ELEVENTH: a family tie, its content one of `kin_roles` (the role the OBJECT is to the
+      subject, held as the edge's `payload`). Unlike `detain`/`ban` it IS in `release`'s domain: divorce or disowning is the owner's own
+      `release` of his own directed edge, one-sided (`loop/effects_governance.py::_eff_release` closes only edges whose subject is the
+      actor, so the other's edge stays live). Opened only by `boot/realm.py` from a cast row's `kin:` (`data/cast.py::kin_of`).
+    values: [hold, contain, commit, oblige, succeed, tie, knot, reside, detain, ban, kin]
     # ⚠ LOADER INVARIANT 6's SECOND HALF (`04 §B.13 #6`, `04:466-467`, `ID-14`): every kind's OPENER
     # set is declared, and it is DERIVED, not written here: `data/verbs.py`'s
     # `_derive_openers_from_effects()` walks `effects.py`'s own source (an AST scan for `Tenure(...)`
@@ -1687,7 +1691,6 @@ rosters:
       surveil:  {provider: "social_contest", module_entry: "social_contest.roll", form: inquiry}
       reconstruct: {provider: "social_contest", module_entry: "social_contest.roll", form: inquiry, armed_by: task_draw_arm}
       tend:        {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
-      train:       {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
       recruit:     {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
       work:        {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
       craft:       {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
@@ -1699,8 +1702,6 @@ rosters:
       conceal:     {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
       survey:      {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
       thread_read: {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
-      move:        {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
-      migrate:     {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
       carry:       {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
       marshal:     {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
       # B28.05 (S1-D §2): letting a wrong go is drawn (shape (a): one mark, its factor the band's). Armed as every task row is [ASSUMPTION: the key -- basis: B07.01's rule, every task route carries it until B98].
@@ -2113,8 +2114,8 @@ rosters:
       well is noticed less often.
       B12c.12 adds `distance` (host, last; OBS §2 member 20, U5c C-21; `14_VERBS_MATERIAL_B` §2 [ASSUMPTION; medium; Jordan to correct; revert: the member, its `bound:` cell and `distance_step`]): how far
       a store has to be carried -- `distance_step` x the count of `contain` edges on the ladder path from the giving rung to the receiving one (`world_q.ladder_distance`), listed only where it weighs
-      (`distance_step` ships 0, the control). Read by ONE host function (`sigma.py::_distance_term`), for the row offered to `Needy` (`_carries_a_store`): `transfer`'s first, and `comply`, `move`
-      and `migrate` name the same member when their lanes land.
+      (`distance_step` ships 0, the control). Read by ONE host function (`sigma.py::_distance_term`), for the row offered to `Needy` (`_carries_a_store`): `transfer`'s first; `comply`, `move`
+      and `migrate` do not yet name it (H-1343).
       B28.02 adds `unwelcome` (host, last; OBS §2 member 19, S1-B §1; the name is the source's): how ill the receiver of a tendered document takes its
       terms -- `unwelcome_step x` the hostile half of the receiver's own valuation of the document's terms against his pursuits (`sigma.py::_unwelcome_of`,
       read from the receiver's side), for a row this roster's `delivery_sourced` names (`give`), and listed only where it weighs (`unwelcome_step` ships 0,
@@ -2378,7 +2379,11 @@ rosters:
     # shipped `build` (`works_verbs` maps `build` to this roster, `works_cost` prices each) and is where `craft` makes goods from goods (`recipes`, below). They wear (`wear_per_season`
     # 10, `harbour`'s) and carry no band floor (`band_floors` `{}`, `dwelling`'s empty cell on purpose: the floor a craft needs is the recipe's own). [ASSUMPTION; medium; Jordan to correct;
     # revert: drop both members and their rows in `wear_per_season`, `capacity_floor`, `works_cost`, `band_floors`, then `recipes` and `craft`.]
-    values: [harbour, seam, body, dwelling, garrison, barracks, archery_range, stable, siege_workshop, field, smithy, mint]
+    # B11F1.01 (CR-106 (a)): THREE KINDS FOR THE CHURCH'S BUILDINGS, `worship`, `templar_quarters`, `school` ("schools/monasteries" is one function). SCALE is the Site's `condition`
+    # against ONE three-floor `band_floors` ladder per kind (chapel, church, cathedral are bands of `worship`), so an upgrade needs no new verb. They share `garrison`'s `wear_per_season` 0 (the control arm:
+    # nothing wears them), `capacity_floor` 0 and absent `site_yield` row, and differ from it in two cells: `works_cost` `{timber: 10}` (no `ore`) and a three-floor `band_floors` ladder (a garrison's is `{}`). WHO OWNS THEM is `site_owner`'s cell, not a kind literal in code.
+    # [ASSUMPTION; medium; Jordan to correct; revert: rename the three rows (`H-1342`).]
+    values: [harbour, seam, body, dwelling, garrison, barracks, archery_range, stable, siege_workshop, field, smithy, mint, worship, templar_quarters, school]
 
   matter_kinds:
     source: "#353 §10.4 VERBATIM: *It is a type parameter, not an enumeration. Grain, salt, timber, ore and coin are rows in a registry, not members of a closed set in a source file.*"
@@ -2502,6 +2507,9 @@ rosters:
       archery_range:  0
       stable:         0
       siege_workshop: 0
+      worship:          0   # [ASSUMPTION; medium; Jordan to correct] B11F1.01: the control arm, as `dwelling` and `garrison` (nothing wears a Church building)
+      templar_quarters: 0
+      school:           0
       field:          10
       smithy:         10    # [ASSUMPTION; medium; Jordan to correct] B12c.25: a workshop wears as a harbour does (H-561)
       mint:           10
@@ -2534,10 +2542,9 @@ rosters:
       it already reads. A kind with no row here spoils at 0; a row naming a kind that is not a `matter_kinds` member is refused where it is read, and so is a
       rate that is not an integer from 0 to 1000. The loss is MATTER's own sink and one-sided (nothing is credited), as `build`'s cost is, so
       `effects_economy.py`'s conservation check is not asked of it.
-      GRAIN SHIPS AT 5, THE REST AT 0 `[ASSUMPTION; JQ-6's family]`: the card sets no magnitude; 5 per-mille is the mildest rate MEASURED (rates 1 to 4 were not run; with the round-up any positive rate takes a unit off a stock of up to 200) (premise check, `populated.run`, seed 0, three seasons: seed 0, 3 seasons, hungry settlements 12 to 9 and starving 2 to 5 at 5; to 3 and 11 at 10; to 0 and 14 at 20 and at 50), so any rate worth shipping moves famine. Jordan to
-      correct; revert: every rate 0.
+      GRAIN SHIPS AT 50, THE REST AT 0 `[ASSUMPTION; JQ-6's family; Jordan to correct]`: the card sets no magnitude; 50 per-mille is the first of {50, 100, 200} at which realm grain at season 2 sits below the zero arm at seeds 0 to 2 and at most 80 % of the rungs that held grain at build are empty (B98.33; the earlier 5 was the mildest rate measured by the premise check, `populated.run`, seed 0); revert: every rate 0.
     rates:
-      grain:  5     # [ASSUMPTION; JQ-6; 5 per-mille of a granary a season: the mildest rate measured]
+      grain:  50    # [ASSUMPTION; Jordan to correct; 50 per-mille of a granary a season, the first of {50, 100, 200} at which realm grain at season 2 sits below the zero arm at seeds 0-2 and at most 80 % of the grain-holding rungs are empty (B98.33)]
       salt:   0     # [ASSUMPTION; JQ-6]
       timber: 0     # [ASSUMPTION; JQ-6]
       ore:    0     # [ASSUMPTION; JQ-6]
@@ -2600,6 +2607,9 @@ rosters:
       archery_range:  0
       stable:         0
       siege_workshop: 0
+      worship:          0   # [ASSUMPTION; medium; Jordan to correct] B11F1.01: a Church building houses nobody
+      templar_quarters: 0
+      school:           0
       field:          0     # [ASSUMPTION; JQ-6] B12a.51: a field holds no housing floor, `dwelling`'s is the only one
       smithy:         0     # B12c.25: a workshop houses nobody; the cell is here because the table is keyed on the whole roster
       mint:           0
@@ -2651,6 +2661,9 @@ rosters:
       field:     {timber: 10}      # [ASSUMPTION; JQ-6] B12a.51: the one number every fabric row holds
       smithy:    {timber: 10, ore: 10}   # [ASSUMPTION; medium; Jordan to correct] B12c.25 (H-561): a workshop costs the military works' price
       mint:      {timber: 10, ore: 10}
+      worship:          {timber: 10}   # [ASSUMPTION; medium; Jordan to correct] B11F1.01: priced like every fabric, `H-166`'s one magnitude
+      templar_quarters: {timber: 10}
+      school:           {timber: 10}
 
   recipes:
     source: "CP-T08-04 (AM-E-15; `proposals/2026-11-12-subsystem-audit-suite/proposals/07_SE_ground_and_granaries.md`'s `craft` card), as B12c.25 builds it: goods made from goods."
@@ -4018,7 +4031,7 @@ rosters:
       midpoint: G1's regard with `+` on every row, so the sweep separates what regard adds from
       what the sign adds.
       `beneficiary` (B10.69, `17_CENSUS_C1A_02` W4) is `declared` with the regard read toward the person the act is done FOR (`choose.beneficiary_of`)
-      in place of its subject; a row with no such person reads the subject. Not shipped: `declared` is.
+      in place of its subject; a row with no such person reads the subject. Not shipped: `declared` is (B98.16 read it and withheld the flip).
     values: [legacy, regard, declared, beneficiary]
 
   held_readings:
@@ -4126,6 +4139,35 @@ rosters:
       set of names read by a loader; Jordan to correct.]
     values: [rigid_flexible, grandiose_humble, deontological_instrumental]
 
+  kin_roles:
+    source: >-
+      B37p.01 (CP-T10-06, AM-F-01): the four family ties of a `kin` Tenure, as plain words.
+    note: >-
+      THE ROLES A `kin` TENURE'S CONTENT MAY BE (`Tenure.payload`: what the OBJECT is to the subject), and what a cast row's `kin:` entry's `as:` may name
+      (`data/cast.py::kin_of`, which refuses any other). A family tie: spouse, parent, child or sibling. Distinct from `relation_grounds: kin`, which is a
+      bond CLAIM a person holds about another; this is the edge itself.
+    values: [spouse, parent, child, sibling]
+
+  estate_object_kinds:
+    source: >-
+      B37p.03 (CP-T10-07, AM-F-02): what a dead man held that his heir may claim -- a Record or a Rung (a landholding). Offices stay on IN-61's
+      `successions` route; Propositions are excluded.
+    note: >-
+      THE CLASSES (`World.class_of`) OF THE OBJECTS OF A DEAD MAN'S LIVE `hold`s THAT `state/world.py::remove_person` RECORDS IN `World.estates`, before his
+      own edges leave. An empty list writes no estate and forms no estate claim (the control). [ASSUMPTION; medium; Jordan to correct.]
+    values: [Record, Rung]
+
+  estate_heir_order:
+    source: >-
+      B37p.03 (CP-T10-07): the heir's precedence, spouse, then child, then sibling, then parent.
+    note: >-
+      ORDERED. WHO INHERITS, read by `queries/world_q.py::heir_of` off the HEIR'S OWN `kin` edge naming the dead man, so each member is that edge's
+      `payload` -- WHAT THE DEAD MAN IS TO THE HEIR (`kin_roles`' sense): `spouse` (his widow), `parent` (his child: her edge names him her parent),
+      `sibling`, `child` (his parent). The source's order spouse-child-sibling-parent, spelt from the heir's side. Each member is a `kin_roles`
+      member. [ASSUMPTION; medium; Jordan to correct -- basis: the heir's edge is the one read (a released edge forfeits his claim, AM-F-01),
+      and it names the dead man's role, not his own.]
+    values: [spouse, parent, sibling, child]
+
   relation_grounds:
     source: >-
       B10.62 (`IS-B2-CHAR-03`): the six edge types of the archived relational-graph design, as plain words (CHAR addendum B).
@@ -4218,6 +4260,16 @@ rosters:
     note: >-
       THE ARMS OF `Fixtures.told_pairing` (`H-495`), read by `queries/person_q.py::told_pairing_on` (`said_of`'s pool and pairing). `off` is the CONTROL (the revert):
       a paired deed heard second-hand names nobody. `on` is SHIPPED and carries the hand: the deed's pairing rides the telling and is deposited as a told `seen` claim.
+    values: ["off", "on"]    # quoted: bare `off` and `on` are YAML 1.1 booleans
+
+  deposit_holders:
+    source: >-
+      v16 B38.05 (`20_NARRATIVE_C` edit 2): *"Behind `Fixtures deposit_holder` (`off` control / `on`)"*.
+      [ASSUMPTION: the source states the two values and no roster; "a declared mover with its control" is read as shipped `on` -- basis: "What it changes" 2 counts this commit a mover "in any season where such a hold changes", which it cannot be at `off`]
+    note: >-
+      THE ARMS OF `Fixtures.deposit_holder` (`H-1582`), read by `epistemic.py::deposit_holder_on` (`loop/witness.py::witness`, once per barrier) and refused outside this set. `off` is the CONTROL: a change of
+      holder deposits the hold's two ends only, as before the item. `on` is SHIPPED: each recipient of the deposit of an Event whose changes open or close a `hold` on an Office or a Rung also holds
+      `(the object, "held_by", the live holder after the Event or None)`, at the Event's own source and confidence.
     values: ["off", "on"]    # quoted: bare `off` and `on` are YAML 1.1 booleans
 
   notice_arms:
@@ -5076,6 +5128,41 @@ rosters:
       whatever it governs).
     values: [Altonia, Schoenland]
 
+  era_rule_standings:
+    source: >-
+      v16 B38.57 (`30_WR_A_the_era_is_a_named_period`, "The resolution, decided" 1): who rules, as the era reads it. Read by `data/rosters.py::ERA_RULE_STANDINGS`.
+    cite: "ED-WR-0066"
+    note: >-
+      THE FOUR STANDINGS OF THE REALM'S HEAD SEAT, one per era (`queries/world_q.py::Era.rule`, `(standing, holder)`): `held` (someone holds it and is free),
+      `vacant` (nobody holds it), `captive` (its holder stands in a live `detain`), `minority` (its holder is under `majority_age`; read once B39's
+      `23_STORY_B` lands, no emitter before it). `world_q._turns` reads the first three off the log by replay; a change of standing or of holder is a rule turn.
+      [ASSUMPTION; medium; Jordan to correct; revert: rule turns on tenure Events only (drop `captive`).]
+    values: [held, vacant, minority, captive]
+
+  era_conditions:
+    source: >-
+      v16 B38.57 (`30_WR_A_the_era_is_a_named_period`, "The resolution, decided" 2): what is the matter with the realm, as the era reads it. Read by
+      `data/rosters.py::ERA_CONDITIONS`.
+    cite: "ED-WR-0066"
+    note: >-
+      THE SEVEN CONDITIONS an era may stand under (`queries/world_q.py::Era.conditions`). `troubled` is read off the strands (a realm-rung strand with an
+      opening other than a content opener, until it concludes); four of the other six (`contested`, `civil_war`, `foreign_war`, `occupation`) are read by their own row of `world_q.ERA_CONDITION_READERS`; `schism` (no `influence_rung` until R01.era/2) and `dearth` (no emitter until R04.c6's B98.29) have none, and a
+      condition with no reader or whose Event kind no row emits reads `n/a` in the instrument, never absent. A condition opening while none stood ends the
+      era, a further opening while one stands is of the era, and the last one closing ends it (R11).
+    values: [troubled, contested, civil_war, foreign_war, occupation, schism, dearth]
+
+  strand_link_rules:
+    source: >-
+      v16 B38.62 (`30_WR_C_strands_open_grow_join_conclude`, "Instructions to code" commit 1a step 2): which rule links a move to a strand. Read by
+      `data/rosters.py::STRAND_LINK_RULES`; refused outside it where read (`queries/world_q.py::link_rule`).
+    cite: "ED-WR-0067"
+    note: >-
+      THE ARMS OF `Fixtures.strand_links`. `all` is the CONTROL and what shipped: a move joins a strand it shares ANY referent with, ever, or one rung
+      step from one. `subject_recent` bounds it (A-45): the strand's SUBJECT (the referents of its opening moves) and the referents of its last
+      `STRAND_RECENT` moves, so a referent named once, long ago, no longer merges two strands. Both readings (`flows_in`, `flows_known`) read it
+      through `_links`, the one owner. [ASSUMPTION; medium; Jordan to correct; revert: `strand_links: all`.]
+    values: [all, subject_recent]
+
   # ── v9 IN-27 (END-VICTORY; H-176, GD-1): THE ENDING VOCABULARY ────────────────────────────────────
   # A closed set of definitions the loop reads is a roster (this file's header), and `modules:` is
   # the sibling row shape (`members:` keyed by identity, each row refused by name at load).
@@ -5289,7 +5376,7 @@ rosters:
   # D-8: an occasion whose worth regard already carries (`disputes_held`, `plot_targets`, `wounded_with`, and any later accusable stamp) is answered
   # through `regard_sign`, never rostered here. D-6: a producer is rostered only if its ids come from his own ledger or his own edges (the store
   # asked only to class or gate an id); the producers that name ids by reading the world's stores (`recalls`, `challenges_heard`,
-  # `works_sites`, `war_fields`, `grievance_creeds`, `claim_creeds`, `detainees_held`, and, read by the step-0 critic, `matters_awaiting` (the docket's
+  # `works_sites` (R08.in/1 gives `challenges_heard`, `works_sites` and the works records the rows `challenge` and `works`, drafted: the exceptions to this rule), `war_fields`, `grievance_creeds`, `claim_creeds`, `detainees_held`, and, read by the step-0 critic, `matters_awaiting` (the docket's
   # "no date yet" test) and `war_targets` (`opinion_of` folds other persons' commit edges)) have no row, and are L1-R1 instances (B48.02's step-0 table).
   # [ASSUMPTION; medium; Jordan to correct; revert: delete a row; the block's absence is `{}`.]
   occasion_answers:
@@ -5303,6 +5390,18 @@ rosters:
     # petition's terms. [ASSUMPTION; content; Jordan to correct: `transfer` grants a shortfall (its `subject` is the short rung), `open_case` an accusation (its
     # `subject` the accused); `requisition` is NOT listed -- its `subject` is the rung taken FROM, so on the short town it is a levy on the petitioners, not relief.]
     petition_held: {answered_by: [transfer, open_case]}
+    # v16 S-R04.c2.01 (`fable_rewrite.md` §F add (3)): a man a seat of his granting `dispatch` may order, where his own ledger holds a place in that seat's purview in need
+    # (`queries/world_q.py::errands`); `dispatch`'s `subject` is the man. [ASSUMPTION; Jordan to correct; revert: delete this row and the `errand` term.]
+    errand:      {answered_by: [dispatch]}
+    # R08.in/1 (S-R08.02, S-R08.03, B51.17; ED-IN-0482): each row is `[ASSUMPTION; medium; Jordan to correct; revert: delete the row]`.
+    # `faction_seat`: the seats he was told of that belong to a faction he is in (`world_q.faction_seats`); `oblige` FORMS only on these (`narrows: true`), not on every seat his ledger names (H-493).
+    faction_seat: {answered_by: [oblige], narrows: true, steps: 0}   # steps 0: the row narrows `oblige` and adds no worth to it (the slate repair must not lift the verb it thins)
+    # `challenge`: a challenge addressed to him that he has heard of; `accept` answers it (its effect is S-R04.c5.01's).
+    challenge:   {answered_by: [accept], steps: 6}      # the ONE repair round (plan 1.2 pt 4): at the shipped 4.5 `accept` ranked 10th to 25th of ~500 (seed 1, probe) and was never reached; at 6 it is attempted 0 / 2 / 2 (seeds 0 1 2, two seasons)
+    # `works`: a works he holds that is not yet made; the three verbs that make one answer it.
+    works:       {answered_by: [found, build, work], steps: 6}      # the ONE repair round: at 4.5 `found` ranked 121st to 134th of ~1,000 (seed 1, probe) and was never reached; at 6 it is attempted 2 / 1 / 2
+    # `larder` (B51.17): a stocked larder in the purview of a seat he holds whose grant carries `issue` (`world_q.larders_in_purview`, the `larder` term; `larders_to_requisition` the class `requisition` forms on); `requisition` answers it. No dearth tie: `needs: none`.
+    larder:      {answered_by: [requisition], slot: subject, needs: none, steps: null}
 
 tables:
 
@@ -5452,6 +5551,34 @@ tables:
       field: {}          # [ASSUMPTION; JQ-6] B12a.51: `dwelling`'s empty control cell -- no floor, no band edge, no crossing Event
       smithy: {}         # B12c.25: a workshop's floor is its recipe's own (`recipes`), not a band edge, so no crossing Event fires at its wear
       mint: {}
+      # [ASSUMPTION; medium; Jordan to correct] B11F1.01: one three-floor ladder per Church kind, the shape of `body`'s (800/500/100); the floor names are the building's scale
+      worship:                    # chapel / church / cathedral are bands of ONE Site's condition
+        chapel:     100
+        church:     500
+        cathedral:  800
+      templar_quarters:
+        station:    100
+        house:      500
+        chapter:    800
+      school:
+        school:     100
+        monastery:  500
+        university: 800
+
+  site_owner:
+    source: "CR-106 (b), B11F1.01: WHO OWNS A SITE is its KIND's cell, `faction_q.owner_of`'s one table."
+    row: H-1342
+    default_cell: null
+    keys: [site_kinds]
+    note: >-
+      A non-null cell names the owning institution, a `factions` member (`data/rosters.py::SITE_OWNER` refuses any other at load); null (every
+      kind not listed) means the Site is owned through its rung, the faction holding it (`world_q.holder_faction_of`). The Church's exclusive
+      buildings are DATA on the kind row: no branch on a name exists in code, and any institution with exclusive buildings uses the same cell.
+      [ASSUMPTION; medium; Jordan to correct; revert: delete the three cells, and every Site reads its rung's holder again (`H-1342`).]
+    cells:
+      worship:          Church of Solmund
+      templar_quarters: Church of Solmund
+      school:           Church of Solmund
 
   # v10 CR-33 -- THE 34 LIFEPATHS AS CREATION TEMPLATES: WHICH CAPABILITY KEYS A LIFEPATH'S STARTING SKILLS NAME.
   # A cast row's `lifepath:` key is expanded by `data/cast.py::capability_of` into `Person.capability` entries
@@ -5529,7 +5656,7 @@ tables:
       3-CF6: {holds: [], ground: "★ Opportunist '(once/scene ... +2D on next roll exploiting outcome)' and ★ Slippery '(Escape -1 Ob; +1D pursuit evasion in urban)' name no key (:382)"}
 
   # IN-08 H10 -- WHICH AFFILIATIONS STRAIN WHEN HELD TOGETHER (ED-IN-0251 R1: confliction is DERIVED
-  # from this relation and never stored; `queries/person_q.py::confliction`). A HALF-MATRIX: each
+  # from this relation and never stored; its readers). A HALF-MATRIX: each
   # unordered pair is keyed ONCE, under either order, and `data/affiliations.py::_load_incompatible`
   # refuses an unrostered name, a self-pair and a pair keyed twice. `true` = holding both puts the
   # person in confliction; `false` = compatible; `null` = considered, no source either way (read as

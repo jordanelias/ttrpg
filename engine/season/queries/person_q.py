@@ -47,7 +47,7 @@ from ..data import verbs as _verbs
 from ..data import affiliations as _aff
 from ..data.fixtures import DEFAULT_FIXTURES
 from ..data.affiliations import AFFILIATION_CEILING, AFFILIATION_FLOOR, conviction_map, engagement
-from ..data.rosters import STANCE_MAX, require_member, roster
+from ..data.rosters import ERA_HELD, ERA_TROUBLED, ERA_UNKNOWN, ERA_VACANT, STANCE_MAX, STRIFE_KINDS, require_member, roster
 from ..data.pursuits import _AXES, pursuit_cosine_axes, to_axes   # `_AXES`: the sorted axis order, owned once
 from ..data.requires import (
     CELL_STEMS, KNOWN_PERSON_CLAIM, OWN_STATE_STEMS, Observation, REQUIRES_OPERANDS, REQUIRES_STEMS, SHORTFALL_PREDICATE,
@@ -875,14 +875,19 @@ def _bond(p: Person, counterparty: str, lean: float, sworn_bond: float = 0.0, ki
     half exactly.
     THE KIN ARM (B42.12, `kin_bond`, H-942): for a judge whose own ledger holds a `bond:kin` claim of the counterparty (`BOND_STEM`, B10.62's ground),
     `kin_bond` is ADDED to `a` before the clamp, exactly as the oath's is. `0.0` (the control) reads no ledger. A TOLD `bond:kin` claim (a `chain`)
-    is the teller's bond, not the judge's (as the rivalry ground's reader separates them), and is not read."""
+    is the teller's bond, not the judge's (as the rivalry ground's reader separates them), and is not read.
+    THE KIN EDGE (B37p.02, CP-T10-09, AM-F-03): the same arm reads a live `kin` Tenure of the judge's whose object is the counterparty
+    (`p.tenures`: a Person carries every Tenure whose subject he is; B37p.01's edges), beside the `bond:kin` claim -- one term, added once
+    whichever of the two holds, so kinship has one ladder. At `kin_bond` 1.0 a kinsman of the patient weighs the deed as one done to himself
+    (`a = 1`, AM-F-03's reading); a released edge is not live and reads nothing."""
     if counterparty == p.id:
         a = 1.0
     else:
         a = stance_toward(p, counterparty) / STANCE_MAX
         if sworn_bond and sworn_to_holder(p, counterparty):
             a += sworn_bond
-        if kin_bond and any(c.subject == counterparty and c.predicate == BOND_STEM + "kin" and c.value is True and not c.chain for c in p.ledger):
+        if kin_bond and (any(t.kind == "kin" and t.live and t.object == counterparty for t in p.tenures)
+                         or any(c.subject == counterparty and c.predicate == BOND_STEM + "kin" and c.value is True and not c.chain for c in p.ledger)):
             a += kin_bond
         a = max(-1.0, min(1.0, a))
     return 1.0 - a if lean > 0 else 1.0 + a
@@ -986,14 +991,47 @@ def _lean(axis_w: dict, kind: str) -> float:
 
 
 class RegardParts(NamedTuple):
-    """THE ADDENDS OF `regard`, in its addition order: `stored` (his own stance rows), `judged` and `told` (`deeds_judged`'s first two halves, each
+    """THE ADDENDS OF `regard`, in its addition order (six): `stored` (his own stance rows), `judged` and `told` (`deeds_judged`'s first two halves, each
     at its own gain), `sentenced` (its third, B27.04, at `sentence_gain`: the sentences he holds of the referent) and `heritage` (the caste estimate).
-    `regard` is their sum, `(((stored + judged) + told) + sentenced) + heritage`, and nothing else; `sentenced` is last in the tuple so a four-addend reader is unmoved."""
+    `regard` is their sum, `((((stored + judged) + told) + sentenced) + dues) + heritage` (`dues`, B38.07: `-dues_valence x dues_unmet`), and nothing else; `sentenced` and `dues` follow in the tuple so a four-addend reader is unmoved."""
     stored: float
     judged: float
     told: float
     heritage: float
     sentenced: float = 0.0     # B27.04: `sentence_gain x sentenced_deeds`, added after `told` where non-zero (the control reads 0.0 and adds nothing)
+    dues: float = 0.0          # B38.07: `-dues_valence x dues_unmet`, added after `sentenced` where non-zero (the control reads 0.0 and adds nothing)
+
+
+def dues_unmet(p: Person, x: str, window: int) -> int:
+    """HOW MANY OF `p`'S OWN DUES LAPSED UNMET AT `x`'S DOOR, INSIDE THE ESTIMATE WINDOW (B38.07): his own `oblige` edges (`p.tenures`, an oath he swore, not
+    an `imposed` sentence) that carry a `term` and ended at or after it (`until >= term.matures_at`: MATTER's closure; a `release` ends an edge before its term
+    and is his own act, not a due unmet) with `until` inside the last `window` seasons (anchored on the newest claim his ledger holds, as `recent_claims`
+    is), whose seat he BELIEVED `x` held when it lapsed (`believed_holder` at `until`), LESS one lapse for each newer `oblige` edge of his to the same seat that
+    is live or was ended by his own `release` before its term (the tie renewed; an ended edge with no term is no release: each renewal nets the latest lapse before it, whoever the seat's holder was believed to be: the source's own test, two lapses and one renewal count one, fixes the pairing, and `until >= matures_at` reads a release made on the due tick as a lapse, as the source's does). Never below 0. 0 for a seat he holds no such
+    belief of: a man who does not know who failed him blames no one. Person-side, own state and own ledger only (AX-2); nothing is stored.
+    [ASSUMPTION; medium; Jordan to correct; revert: count every lapse.]"""
+    by_seat: dict = {}
+    for t in p.tenures:
+        if t.kind == "oblige" and not t.imposed:
+            by_seat.setdefault(t.object, []).append(t)
+    if not by_seat:
+        return 0                                           # no oath of his own: nothing to lapse, and no ledger scan
+    newest = _window_anchor(p.ledger, window)
+    count = 0
+    for seat, edges in by_seat.items():
+        events = []                                        # (tick, order, kind, edge): at a shared tick a lapse is read before the edge that renews it
+        for t in edges:
+            events.append((t.since, 1, "open", t))
+            if t.until is not None and t.term is not None and t.until >= t.term.matures_at and newest - t.until < window:
+                events.append((t.until, 0, "lapse", t))
+        lapses: list = []
+        for _, _, what, t in sorted(events, key=lambda e: (e[0], e[1])):
+            if what == "lapse":
+                lapses.append(t)
+            elif lapses and (t.until is None or (t.term is not None and t.until < t.term.matures_at)):
+                lapses.pop()                               # a live or released edge renews the tie: it nets the latest lapse before it
+        count += sum(1 for t in lapses if believed_holder(p, seat, t.until) == x)
+    return count
 
 
 def regard_parts(p: Person, referent: str, fx=None) -> RegardParts:
@@ -1024,9 +1062,13 @@ def regard_parts(p: Person, referent: str, fx=None) -> RegardParts:
             judged, told = jg * raw_judged, tg * raw_told
         if sg:
             sentenced = sg * sentenced_deeds(p, referent, fx.get("regard_gain"))
+    dv = float(fx.get("dues_valence"))
+    if dv < 0:
+        raise ValueError(f"dues_valence {dv} must be >= 0 (B38.07)")
+    dues = 0.0 - dv * dues_unmet(p, referent, fx.get("estimate_window_seasons")) if dv else 0.0     # `0.0 -`, not `-`: no lapse reads 0.0, never -0.0
     # v11 CR-31: the caste estimate, `heritage_regard`, a third term at its own gain (0 reads nothing: the control). It reads `p`'s own ledger and
     # own convictions only.
-    return RegardParts(stored, judged, told, heritage_regard(p, referent, fx), sentenced)
+    return RegardParts(stored, judged, told, heritage_regard(p, referent, fx), sentenced, dues)
 
 
 def regard(p: Person, referent: str, fx=None) -> float:
@@ -1034,10 +1076,10 @@ def regard(p: Person, referent: str, fx=None) -> float:
     spine):
 
         regard = stance_toward(p, x) + judged_gain · judged + told_valence_gain · told
-                 + sentence_gain · sentenced + heritage_regard(p, x)
+                 + sentence_gain · sentenced - dues_valence · dues_unmet(p, x) + heritage_regard(p, x)
 
     the stored half (`stance_toward`, the person's own stance rows) plus `deeds_judged`'s two
-    halves (v9 IN-18 `G1`) plus the sentences he holds of `x` (B27.04, `sentenced_deeds`, at `sentence_gain`, shipped 0.0) plus the caste estimate (v11 CR-31,
+    halves (v9 IN-18 `G1`) plus the sentences he holds of `x` (B27.04, `sentenced_deeds`, at `sentence_gain`, shipped 1.0) plus the dues unmet at his door (B38.07, `dues_unmet`, at `dues_valence`, shipped 2.0) plus the caste estimate (v11 CR-31,
     `heritage_regard`, at `heritage_gain`). With no `fx`, or with every gain 0 -- the CONTROL (the first two ship live at 0.5,
     `H-192`/`H-193`) -- it is the stored half exactly and reads no ledger. ⚠ `judged_gain` IS NOT
     `regard_gain`: the shape row spells `regard_gain · judged`, but `regard_gain` is `teller_weight`'s
@@ -1045,11 +1087,12 @@ def regard(p: Person, referent: str, fx=None) -> float:
     claim's weight -- two decisions on one fixture, `H-121`'s defect. A second name for one sum is
     deliberate: `queries/person_q.py::teller_weight` asks for REGARD, so when the gains move, the
     reader does not.
-    THE SUM OF `regard_parts`, left to right (B10.55): the four addends live there once, so the split a player's surface or the chronicle reads
+    THE SUM OF `regard_parts`, left to right (B10.55): the addends live there once, so the split a player's surface or the chronicle reads
     cannot disagree with the number a choice scores."""
-    stored, judged, told, h, sentenced = regard_parts(p, referent, fx)
+    stored, judged, told, h, sentenced, dues = regard_parts(p, referent, fx)
     total = stored + judged + told
     total += sentenced
+    total += dues
     return total + h if h else total
 
 
@@ -1233,9 +1276,18 @@ def refusal_memory_claim(p: Person, kinds: tuple, subject: str, tick: int = 0, d
     if not refused:
         return None
     newest = max(refused, key=lambda c: (c.when, c.lap, present_confidence(c.confidence, c.when, tick, decay)))
-    if any(c.subject == subject and (c.when, c.lap) > (newest.when, newest.lap) for c in p.ledger):
+    if news_since(p, subject, newest.when, newest.lap):
         return None
     return newest
+
+
+def news_since(p: Person, subject: str, when: int, lap: int, *, at_or_after: bool = False, ignore: tuple = ()) -> bool:
+    """WHETHER `p`'S LEDGER HOLDS A CLAIM ABOUT `subject` NEWER THAN `(when, lap)`. THE ONE OWNER of "news of the subject": it supersedes a refusal memory
+    (`refusal_memory_claim`, the ranking factor: strictly newer, a refusal's own deposits share its `(when, lap)`) and lifts a refusal's bar on a retry
+    (`loop/deliberate.py::_closed_by_refusal`: `at_or_after`, with the refusal's own kinds in `ignore`, because a refusal can TEACH its actor about an
+    operand in the lap it is made, and that is what makes a retry worth trying)."""
+    return any(c.subject == subject and ((c.when, c.lap) >= (when, lap) if at_or_after else (c.when, c.lap) > (when, lap))
+               and c.predicate not in ignore for c in p.ledger)
 
 
 def conviction_stand(p: Person, affiliation: str) -> float:
@@ -1256,7 +1308,7 @@ def stands_for(p: Person, reading: str) -> tuple:
     if it is not (never read as another): `stands` -- those he stands for, `conviction_stand(p, a) > 0`, so above the scale's midpoint
     (intensity 3 or more of 5; an absent key stands neither way, a stored 0 stands against); `any` -- the CONTROL, every key stored
     above zero, the reading before this function (`Fixtures.held_reading`'s shipped value). The one owner of what "holds" means,
-    composed on `conviction_stand`, so no second threshold is written beside it; `world_q._held`, `confliction`, `broken_by`,
+    composed on `conviction_stand`, so no second threshold is written beside it; `world_q._held`, `broken_by`,
     `conviction_after_crisis` and `loop/resolve.py::_crisis_obstacle` ask it. The YES/NO readers only: `care` (here) and
     `seam/wrappers/sigma.py::_holds` read an intensity's MAGNITUDE and keep their own `> 0`. Person-side, no World (AX-2)."""
     require_member(reading, HELD_READINGS, f"held reading {reading!r} is not in the roster", "B38.01",
@@ -1330,13 +1382,48 @@ def recent_claims(ledger, window) -> list:
     about their own standing* in time as well as in content [ASSUMPTION; medium; Jordan to correct;
     revert: the caller passes `World.tick` as the anchor]. `window` is a whole number of seasons
     >= 1 (`Fixtures.estimate_window_seasons`, H-224); anything else raises."""
-    if isinstance(window, bool) or not isinstance(window, int) or window < 1:
-        raise ValueError(f"estimate window {window!r} is not a whole number of seasons >= 1 (H-224)")
-    newest = max((c.when for c in ledger), default=0)
+    newest = _window_anchor(ledger, window)
     return [c for c in ledger if newest - c.when < window]
 
 
-def legitimacy(p: Person, holder: str, window, scar_shift: float = 0.0, hold: str = _CONTROL_SCAR_HOLD, mass: float = _CONTROL_SCAR_MASS) -> float:
+def _window_anchor(ledger, window) -> int:
+    """THE TICK AN ESTIMATE WINDOW IS COUNTED BACK FROM: the newest claim `ledger` holds (0 for none). The one owner of the window rule `recent_claims` and
+    `dues_unmet` share; `window` is a whole number of seasons >= 1 (H-224), anything else raises."""
+    if isinstance(window, bool) or not isinstance(window, int) or window < 1:
+        raise ValueError(f"estimate window {window!r} is not a whole number of seasons >= 1 (H-224)")
+    return max((c.when for c in ledger), default=0)
+
+
+def prior_holders(ledger, seat: str, holder: str) -> tuple:
+    """THE PERSONS WHOSE `hold` ON `seat` CLOSED BEFORE `holder`'S OPENED, IN `ledger`'S OWN `tenure.opened` / `tenure.closed` CLAIMS NAMING THE SEAT, newest
+    first (B32.07). `holder`'s opening is the newest `(when, lap)` at which a `HOLD_OPEN_KINDS` claim of the seat and a claim of the same kind naming `holder` sit
+    together (the pairing key `holders_named` reads); each person a `HOLD_CLOSE_KINDS` claim of the seat names at the same key or an older one (`confer` closes the incumbent at
+    the key it opens the heir) is a prior holder, at the newest such key, once. A predecessor the holder of `ledger` never heard close is not named: the ledger is
+    the whole of the read, never the world's Tenures. `()` for a holder whose opening `ledger` does not hold. Over-inclusive as `holders_named` is
+    (a closing claim names every other subject of its Event). World-free."""
+    opens = {(c.when, c.lap) for c in ledger if c.subject == seat and c.predicate in HOLD_OPEN_KINDS}
+    opened = [(c.when, c.lap) for c in ledger
+              if c.subject == holder and c.predicate in HOLD_OPEN_KINDS and (c.when, c.lap) in opens]
+    if not opened:
+        return ()
+    at = max(opened)
+    closes = sorted({(c.when, c.lap) for c in ledger if c.subject == seat and c.predicate in HOLD_CLOSE_KINDS and (c.when, c.lap) <= at}, reverse=True)
+    out: list = []
+    for key in closes:
+        for who in sorted({c.subject for c in ledger if (c.when, c.lap) == key and c.predicate in HOLD_CLOSE_KINDS}):
+            if who not in (seat, holder) and who not in out:
+                out.append(who)
+    return tuple(out)
+
+
+def took_by_force(ledger, person: str, seat: str) -> bool:
+    """DOES `ledger` HOLD A COERCIVE DEED OF `person`'S (`DOMINANCE_KINDS`, `rosters.yaml: standing_routes.kinds.dominance`) WHOSE SUBJECT IS `seat` (B32.07): the holder of
+    `ledger` believes `person` seized it. Only the seat itself is read: the person side holds no map from a seat to its rung's id. World-free."""
+    return any(c.predicate in DOMINANCE_KINDS and c.subject == seat for c in attributed_deeds(ledger, person))
+
+
+def legitimacy(p: Person, holder: str, window, scar_shift: float = 0.0, hold: str = _CONTROL_SCAR_HOLD, mass: float = _CONTROL_SCAR_MASS,
+               seat: Optional[str] = None, fx=None) -> float:
     """HOW `p` READS `holder`'s STANDING -- the legitimacy of a seat-holder as one person estimates it
     (R7: a Query over stance; v9 IN-23). Computed when read and never written:
 
@@ -1360,6 +1447,18 @@ def legitimacy(p: Person, holder: str, window, scar_shift: float = 0.0, hold: st
     axis_w = projected_axes(p, scar_shift, hold=hold, mass=mass)
     for c in deeds:
         total += deed_term(p, axis_w, c)
+    # B32.07: with a `seat` and `fx`, standing passes down the seat at `presumption_gain` per holder (`Fixtures.presumption_gain`, H-1221; 0, the control, adds nothing).
+    # The earlier holders are `p`'s own reading (`prior_holders`); a holder `p` believes took the seat by force passes nothing from before him; their deeds are not windowed
+    # (a claim's age is its own fade).
+    g = float(fx.get("presumption_gain")) if (seat is not None and fx is not None) else 0.0
+    if g:
+        weight, successor = g, holder
+        for prior in prior_holders(p.ledger, seat, holder):
+            if took_by_force(p.ledger, successor, seat):
+                break
+            for c in attributed_deeds(p.ledger, prior):
+                total += weight * deed_term(p, axis_w, c)
+            weight, successor = weight * g, prior
     return total
 
 
@@ -1613,28 +1712,6 @@ def upheld_by(p: Person, upheld: frozenset, hold: str, mass: float) -> tuple:
     return _held(p.pursuits, upheld, _primary_of(p, hold, mass))
 
 
-def confliction(p: Person, reading: str = "any") -> int:
-    """HOW FAR `p`'s RELIGIOUS AFFILIATIONS STRAIN AGAINST EACH OTHER -- IN-08 H10, `12b`'s derived
-    Query (ED-IN-0251 R1: *confliction is DERIVED from an `incompatible` relation and never stored*).
-
-    `Σ over the incompatible pairs {a, b} of min(conviction[a], conviction[b])`: a pair strains as
-    far as the WEAKER of its two holdings, so it is 0 unless both are held, and a person holding
-    both at full intensity is in confliction at the ceiling. [ASSUMPTION; Jordan to correct] No source
-    states the magnitude -- the draft gives only *"holding BOTH at high intensity"*; `min` is chosen
-    because it stays an int on the intensity's own 0-5 spine (the alternative the draft names, a
-    product of the two, leaves the scale). Composes on `data/affiliations.py::INCOMPATIBLE`, the one
-    loaded relation. Person-side, no World (AX-2).
-
-    Its caller is IN-08 6f: `decision/choose.py`'s `make_chooser` damps the pursuit dot by it, at
-    the swept `confliction_weight` arm (H-188; control 0, shipped).
-
-    B38.01: `reading` (`Fixtures.held_reading`, passed by `deliberation_memo`) is which affiliations count as held (`stands_for`): the sum runs
-    over the incompatible pairs both of whose members `p` holds under it. At `any` it is the sum above exactly (a pair with a member at 0
-    adds `min` 0 either way)."""
-    held, stood = p.conviction or {}, frozenset(stands_for(p, reading))
-    return sum(min(held.get(a, 0), held.get(b, 0)) for a, b in _aff.INCOMPATIBLE if a in stood and b in stood)
-
-
 # `ED-IN-0261`'s scar thresholds are 1 (destabilise), 2 (weight shifts, the others gain
 # proportionally) and 3+ (crisis, terminal). IN-08 H9 reads THRESHOLD 2 ONLY: threshold 1 has no
 # mechanism anywhere, and 3 is H13's (G-Q6, `conviction_after_crisis` below). Each count is the
@@ -1643,7 +1720,7 @@ SCAR_WEIGHT_SHIFT_AT = 2  # [JUSTIFIED: the ruled threshold, not a swept value -
 SCAR_CRISIS_AT = 3  # [JUSTIFIED: the ruled threshold, not a swept value -- `ED-IN-0261` rules 3+ as the terminal crisis; the draft's G-Q6 gives the mechanism]
 
 
-#: v9 IN-71 (H-188, Jordan 2026-09-27: *"faith as a pursuit is strongly modulated by religious
+#: v9 IN-71 (H-188, deleted at R02.ch; read at `71db060bc`; Jordan 2026-09-27: *"faith as a pursuit is strongly modulated by religious
 #: conviction"*): THE PURSUIT THE CONVICTION SCALES (`faith` is `doctrine`, RS-2) and THE CONCERNS
 #: WHOSE MEMBERS ARE RELIGIOUS (`AFFILIATION_CONCERNS`, IN-64's key; `altonia` is civic, not a
 #: theology, ED-IN-0293). Names of a pursuit and of two concerns -- each checked against its roster
@@ -1670,7 +1747,7 @@ def religious_intensity(p: Person) -> float:
 
 def crisis_weights(p: Person, shift: float = 0.0, hold: str = _CONTROL_SCAR_HOLD, mass: float = _CONTROL_SCAR_MASS) -> dict:
     """`p`'s pursuit weights as the chooser should read them: the threshold-2 scar shift below, THEN
-    `doctrine` scaled by religious conviction (v9 IN-71, H-188; the one site every reader projects).
+    `doctrine` scaled by religious conviction (v9 IN-71, H-188 at `71db060bc`; the site every reader projects).
     `choose`'s pursuit dot, `deeds_judged` and the telling weights all read this vector.
 
     `doctrine` is multiplied by `religious_intensity(p)` -- `w_doctrine * intensity * row_doctrine`
@@ -1680,7 +1757,7 @@ def crisis_weights(p: Person, shift: float = 0.0, hold: str = _CONTROL_SCAR_HOLD
     untouched. A person whose `conviction` is `{}` has no religious content recorded -- ABSENT IS NOT
     HELD, never 0 (IN-63) -- so his `doctrine` is read unscaled, as before IN-71 [ASSUMPTION; medium;
     Jordan to correct -- found at the v9 B-X close: as first built, `{}` read intensity 0 and ZEROED
-    `doctrine` for every corpus (`build_at`) world, the very hazard H-188's `cite:` named; revert: scale
+    `doctrine` for every corpus (`build_at`) world, the very hazard H-188's `cite:` (at `71db060bc`) named; revert: scale
     a conviction-less person by 0]. A STORED 0 on every religious member is a held rejection and does
     zero it.
     """
@@ -1726,8 +1803,7 @@ def _scar_shifted(p: Person, shift: float, hold: str = _CONTROL_SCAR_HOLD, mass:
 
     Person-side, no World (AX-2). Keys keep `p.pursuits`' own order, which `to_axes` sums in."""
     # `shift` is a FRACTION of a weight: past 1 a crisis pursuit's weight goes negative and the
-    # heirs gain more than was given up. `not 0 <= shift <= 1` also refuses a NaN (cf. the
-    # `confliction_weight` check in `decision/choose.py::make_chooser`).
+    # heirs gain more than was given up. `not 0 <= shift <= 1` also refuses a NaN.
     if not 0 <= shift <= 1:
         raise ValueError(f"scar_weight_shift {shift} is not in [0, 1]: it is the fraction of a "
                          f"weight given up, and outside that range a weight goes negative (H-187)")
@@ -2818,6 +2894,42 @@ def known_persons(claims, actor) -> tuple:
     out.discard(actor)
     out.discard(None)
     return tuple(sorted(out))
+
+
+HELD_BY_PREDICATE = "held_by"      # the stem a `requires` cell reads (`data/requires.py`), and the one an Observation of a rung's holder is deposited under
+
+
+def believed_holder(p: Person, x: str, at: Optional[int] = None) -> Optional[str]:
+    """WHO `p` BELIEVES HOLDS the seat or rung `x` (B38.04, `20_NARRATIVE_C`): the value of his newest `held_by` claim on `x` (by
+    `(when, lap)`, the later append breaking a tie, with `when <= at` when `at` is given), or `None` -- he has no belief, or
+    believes it vacant. His ledger only (AX-2, AX-7): it may be wrong, and stays wrong until a claim lands. A claim of a holder's
+    DEATH is no `held_by` claim (A-33: a death is learned apart, by presence, trail and telling), so a man who has not heard of it
+    still names the dead holder."""
+    best = None
+    for c in p.ledger:
+        if c.subject == x and c.predicate == HELD_BY_PREDICATE and (at is None or c.when <= at):
+            if best is None or (c.when, c.lap) >= (best.when, best.lap):
+                best = c
+    return None if best is None else best.value
+
+
+def era_known(p: Person, head_seats: tuple, open_kinds: tuple = ()) -> tuple:
+    """WHAT `p` BELIEVES THE ERA TO BE (B38.58, `30_WR_A`): `(believed holder or None, standing, conditions)`, from his own ledger alone, no World (AX-2).
+    The holder and standing are those of the first of `head_seats` (the caller's: the realm's head seat, as `legitimacy` takes `holder`) he has
+    a `held_by` claim on: `held` when his newest names a holder (`believed_holder`), `vacant` when it names none, and `unknown` with `None`
+    when he has heard of none (a dead king is still served by a man no claim has reached, A-33). `open_kinds` are the kinds of his own open
+    realm-placed strand claims, passed by the caller who read them (`world_q.flows_known`); he reads the realm `troubled` when one is a kind
+    that alone opens a strand (`rosters.yaml: strife_kinds` `opens`). `[ASSUMPTION; medium; Jordan to correct; revert: conditions always `()`]`:
+    the source names no rule for the third member; a march or a death that opens by side or verb is not read here."""
+    for seat in head_seats:
+        if any(c.subject == seat and c.predicate == HELD_BY_PREDICATE for c in p.ledger):
+            holder = believed_holder(p, seat)
+            return holder, (ERA_HELD if holder is not None else ERA_VACANT), _era_conditions_known(open_kinds)
+    return None, ERA_UNKNOWN, _era_conditions_known(open_kinds)
+
+
+def _era_conditions_known(open_kinds: tuple) -> tuple:
+    return (ERA_TROUBLED,) if any(k in STRIFE_KINDS["opens"] for k in open_kinds) else ()
 
 
 def _emitted_by(verbs) -> frozenset:

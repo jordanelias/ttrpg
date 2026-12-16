@@ -268,7 +268,7 @@ def pair_profile(seqs, shuffles: int = 200, seed: int = 0) -> list:
 
 
 # the study's window: `b` within the next 3 coded moves after `a` (its Method, 'Links'; the study is not in the repo)
-LINK_WINDOW = 3  # [JUSTIFIED: the study's own window for a windowed link, inherited and not fitted; magnitude is the study's]
+LINK_WINDOW = world_q.STRAND_RECENT  # [JUSTIFIED: the study's own window for a windowed link, inherited and not fitted; magnitude is the study's] -- one owner, `world_q`
 # `pair_profile`'s shuffle count, shared by the two link readings
 CONTROL_SHUFFLES = 200  # [JUSTIFIED: the shuffle count pair_profile already uses; a mean over seeded permutations, not a rule parameter]
 
@@ -419,6 +419,12 @@ def strand_shape(strands, done: dict, earlier=None, how=None) -> dict:
     return out
 
 
+def turn_of(event_id, log_ix: dict, rd: Readers) -> str:
+    """The turn that opened or closed an era as `<kind>/<code>`: the Event's kind and its strife codes (`move_codes`, `-` for none), or `None`."""
+    e = log_ix.get(event_id)
+    return "None" if e is None else f"{e.kind}/{'-'.join(move_codes(e, rd)) or '-'}"
+
+
 def strands_block(w, seed: int, resolvable=None, earlier=None) -> list:
     """The shipped-realm reading of CR-76 for one world. Prints; writes nothing; a reading, never a bar (V2).
 
@@ -429,6 +435,9 @@ def strands_block(w, seed: int, resolvable=None, earlier=None) -> list:
     log_ix = {e.id: e for e in w.log}
     codes = {m.event: move_codes(log_ix[m.event], rd) for s in fl.strands for m in s.moves}
     done = {s.id: world_q.concluded(w, s) for s in fl.strands}
+    known = {pid: world_q.flows_known(w, p) for pid, p in w.persons.items()}         # B38.64: each person's own reading, once per block
+    memo = world_q._StrifeReading(w)
+    state = {s.id: world_q.strand_state(w, s, known, memo) for s in fl.strands}
     out = [f"STRANDS (seed {seed}): {len(fl.strands)} strands, {len(fl.eras)} era(s)"]
     by_kind = Counter((w.rungs[s.rung].kind if s.rung in w.rungs else None) for s in fl.strands)
     out.append("  per rung kind: " + ", ".join(f"{k} {n}" for k, n in sorted(by_kind.items(), key=str)))
@@ -441,12 +450,16 @@ def strands_block(w, seed: int, resolvable=None, earlier=None) -> list:
         inside = set(era.strands)
         cats = sorted({opened_on(s) for s in fl.strands if s.id in inside})
         out.append(f"  era {era.id}: {len(era.moves)} moves, {len(era.strands)} strands, "
-                   f"{'concluded' if era.concluded else 'OPEN'}; opening kinds beneath: {', '.join(cats) or 'none'}")
+                   f"{'concluded' if era.concluded else 'OPEN'}; rule={era.rule[0]} holder={era.rule[1]} "
+                   f"conditions={','.join(era.conditions) or 'none'} opened_by={turn_of(era.opened_by, log_ix, rd)} "
+                   f"closed_by={turn_of(era.closed_by, log_ix, rd)}; opening kinds beneath: {', '.join(cats) or 'none'}")
+    out.append("  conditions n/a (no reader or no emitting row): " + (", ".join(world_q.era_condition_na()) or "none"))
     for s in fl.strands:
         kind = w.rungs[s.rung].kind if s.rung in w.rungs else None
         seq = "-".join("/".join(codes[m.event]) or "?" for m in s.moves)
         out.append(f"    {s.id[:12]:<12} {str(kind):<10} {s.rung or '-':<20} moves {len(s.moves):>3} "
                    f"opening {opened_on(s):<18} {'concluded' if done[s.id] else 'open':<9} "
+                   f"state={state[s.id]:<9} subject={len(s.subject)} "
                    f"incompatible-span {world_q.incompatible_span(w, s)}  {seq[:60]}")
     arms = Counter(r[0] for s in fl.strands for r in world_q.open_referents(w, s.parties, s.referents))
     out.append("  open referents over the strands, by arm (an arm at 0 is vacuous in this world): "
