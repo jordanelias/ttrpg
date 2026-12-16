@@ -135,7 +135,7 @@ class DevelopmentSheet:
     season remainder (`ask_budget()`). The own-field copies are the inputs `make_chooser` admits
     (`pursuits`, `stance`, `conviction`, `scar`) plus `body` and `capability`, and (B04.13) `attributes`, `thread_sensitivity`, `heritage` and `tenures` (his live edges as
     `(kind, object)`: seats, oaths, commits, residence); derived lines
-    (`confliction`, `crisis_weights`' shifted weights) stay derived and are not stored here, with one line SHOWN
+    (`crisis_weights`' shifted weights) stay derived and are not stored here, with one line SHOWN
     that the person does not hold: `decisiveness`, `person_q.decisiveness(p, scar_weight_shift)` read once when the
     sheet is built -- how firmly his pursuits point one way, the length of his projected pursuit vector, which the
     draw's temperature is read against. The person stores nothing."""
