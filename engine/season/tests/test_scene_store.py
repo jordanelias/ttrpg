@@ -176,16 +176,14 @@ def test_scene_decided_counts_equal_decision_spread():
     try:
         for _label, ref in DS.common_referents(w):
             q = DS.decision_question(ref)
-            formed = {pid: DS.formed_set(w, p, q, foldable) for pid, p in sorted(w.persons.items())}
-            keyed = {pid: {(c.verb, c.subject, DS.is_self_plea(c, pid)): c for c in cs} for pid, cs in formed.items() if cs}
-            common = set.intersection(*(set(k) for k in keyed.values())) if keyed else set()
-            order = sorted(common, key=lambda k: (k[0], k[1] or ""))
-            for pid in keyed:
-                held[pid] = [keyed[pid][k] for k in order]
-                p = w.persons[pid]
-                view = assemble(p, q, fx.get("view_k"), odds=believed_odds_query(w, p))
-                scenes = chooser(p, view, None, lambda: 99)
-                stamped[scenes[0].decided if scenes else "none"] += 1
+            for stratum in DS.STRATA:                        # the common set is taken per stratum, as `--decisions` takes it
+                _handed, keyed, order = DS.common_set(w, ref, foldable, stratum)
+                for pid in keyed:
+                    held[pid] = [keyed[pid][k] for k in order]
+                    p = w.persons[pid]
+                    view = assemble(p, q, fx.get("view_k"), odds=believed_odds_query(w, p))
+                    scenes = chooser(p, view, None, lambda: 99)
+                    stamped[scenes[0].decided if scenes else "none"] += 1
     finally:
         CH.opening_set = real_opening_set
     assert sum(spread.values()) >= 200, f"only {sum(spread.values())} readings: the claim is vacuous"

@@ -303,6 +303,21 @@ def test_in62_under_the_null_every_realm_top_is_draw_or_tiebreak_and_the_shipped
         f"{_pursuit_tops(null)}: the null assertion could not have failed")
 
 
+def test_in62_decisions_cast_stratum_pursuit_share_falls_under_control():
+    """S-R06.ch.03: R-06.d's failing arm. The common set is taken per stratum, so the cast's is more than the 2 verbs one intersection
+    over cohorts and guards left; the cast's pursuit-decided tops over the referents are more under the shipped arm than under
+    `--control` (pursuits = realm mean). Read at seed 0: 146 shipped against 120 of 276; unstratified it was 367 against 357 of 516."""
+    shipped = DS.read_decisions(build_realm(0))
+    with DS.no_goals():
+        control = DS.read_decisions(DS._build(0, True))
+    cast = lambda read: [row for row in read["rows"] if row["stratum"] == "cast"]
+    assert all(row["common"] > 2 for row in cast(shipped) + cast(control)), "the cast's common set is back to the cohorts' narrow one"
+    n = sum(sum(row["deciders"].values()) for row in cast(shipped))
+    assert n >= 200, n
+    ship_p, ctl_p = (sum(k for row in cast(r) for d, k in row["deciders"].items() if "pursuit" in d) for r in (shipped, control))
+    assert ship_p > ctl_p, (ship_p, ctl_p, n)
+
+
 def test_in62_arm_0_holds_one_vector_one_conviction_and_reads_no_goals_file():
     """The control the close review found leaking: every holder of a vector holds the SAME vector and the
     SAME conviction (the score projects `crisis_weights`, which scales `doctrine` by conviction), a person

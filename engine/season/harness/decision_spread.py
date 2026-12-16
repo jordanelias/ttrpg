@@ -428,13 +428,19 @@ def is_self_plea(c, actor: str) -> bool:
     return c.subject == actor and row is not None and subject_is_opponent(row)
 
 
-def common_set(w, ref: str, foldable=None) -> tuple:
-    """`(handed, keyed, order)` for the `claim_landed`-shaped question about `ref` handed to every person: `handed` the number of
-    persons handed it, `keyed` `{pid: {(verb, subject, is_self_plea): candidate}}` for the persons who form any candidate, and
+STRATA = ("cast", "cohorts")
+
+
+def common_set(w, ref: str, foldable=None, stratum: Optional[str] = None) -> tuple:
+    """`(handed, keyed, order)` for the `claim_landed`-shaped question about `ref` handed to every person of `stratum`: `handed` the
+    number of persons handed it, `keyed` `{pid: {(verb, subject, is_self_plea): candidate}}` for the persons who form any candidate, and
     `order` the keys of the COMMON set (the intersection of those) sorted as `read_decisions` hands them to the chooser's ordering.
-    `--decisions` and `--retest` read one common set."""
+    `stratum` is `None` (every person: `--retest` and `--signatures`), `cast` or `cohorts` (`STRATA`, by `Person.is_cohort`): one
+    intersection over everyone is cut to nothing by the persons whose sets are narrowest (the vectorless guard cohorts), so
+    `--decisions` takes each stratum's own."""
     q = decision_question(ref)
-    formed = {pid: formed_set(w, p, q, foldable) for pid, p in sorted(w.persons.items())}
+    formed = {pid: formed_set(w, p, q, foldable) for pid, p in sorted(w.persons.items())
+              if stratum is None or p.is_cohort == (stratum == "cohorts")}
     keyed = {pid: {(c.verb, c.subject, is_self_plea(c, pid)): c for c in cs} for pid, cs in formed.items() if cs}
     common = set.intersection(*(set(k) for k in keyed.values())) if keyed else set()
     return len(formed), keyed, sorted(common, key=lambda k: (k[0], k[1] or ""))
@@ -477,8 +483,9 @@ def read_decisions(w) -> dict:
     total = new_split()
     pairwise = {b: [0, 0, 0] for b in COSINE_BINS}
     for label, ref in common_referents(w):
+      for stratum in STRATA:
         split = new_split()
-        handed, keyed, order = common_set(w, ref, foldable)
+        handed, keyed, order = common_set(w, ref, foldable, stratum)
         tops: dict = {}
         score_tops: dict = {}
         deciders: Counter = Counter()
@@ -502,7 +509,7 @@ def read_decisions(w) -> dict:
             fac = world_q.faction_holding(w, pid)
             if fac is not None and top is not None:
                 by_faction.setdefault(fac, set()).add(top)
-        rows.append({"referent": label, "handed": handed, "forming": len(keyed),
+        rows.append({"referent": label, "stratum": stratum, "handed": handed, "forming": len(keyed),
                      "common": len(order), "distinct_tops": len({t for t in tops.values() if t is not None}),
                      "faction_tops": sum(len(v) for v in by_faction.values()),
                      "deciders": dict(deciders), "tops": tops, "split": split_figures(split)})
@@ -860,14 +867,19 @@ def print_persons(r: dict, arm: str) -> None:
 
 def print_decisions(r: dict, arm: str) -> None:
     print(f"--decisions [{arm}]  BUILT REALM, NO SEASON PLAYED")
-    print("  referent                         handed forming common distinct-tops faction-tops  deciding term (persons)")
+    print("  the common set is taken per stratum (cast, cohorts); `common` is its size, beside `distinct-tops`")
+    print("  referent                         stratum handed forming common distinct-tops faction-tops  deciding term (persons)")
     for row in r["rows"]:
         dec = ", ".join(f"{k} {v}" for k, v in sorted(row["deciders"].items()))
-        print(f"  {row['referent']:32} {row['handed']:5} {row['forming']:7} {row['common']:6} "
+        print(f"  {row['referent']:32} {row['stratum']:7} {row['handed']:5} {row['forming']:7} {row['common']:6} "
               f"{row['distinct_tops']:13} {row['faction_tops']:12}  {dec}")
-    tot = _decider_total(r)
-    print(f"  all referents: {dict(sorted(tot.items()))}; distinct tops {sum(r_['distinct_tops'] for r_ in r['rows'])}"
-          f"; distinct tops within a faction, summed over its factions {sum(r_['faction_tops'] for r_ in r['rows'])}")
+    print(f"  all referents: {_decider_total(r)}")      # the line R-06.d's reading names
+    for s in STRATA:
+        tot = _decider_total(r, s)
+        mine = [r_ for r_ in r["rows"] if r_["stratum"] == s]
+        print(f"  {s}: {dict(sorted(tot.items()))}; common set {sorted({r_['common'] for r_ in mine})}; "
+              f"distinct tops {sum(r_['distinct_tops'] for r_ in mine)}; "
+              f"distinct tops within a faction, summed over its factions {sum(r_['faction_tops'] for r_ in mine)}")
     print_split(r["split"], r["tau"])
     print("  pairs of cast persons taking a different top, by the cosine of their projected vectors:  "
           "pairs  score top  sampled top")
@@ -914,10 +926,11 @@ def print_season(r: dict, arm: str) -> None:
     print(f"  content_hash {r['hash']}")
 
 
-def _decider_total(r: dict) -> dict:
+def _decider_total(r: dict, stratum: Optional[str] = None) -> dict:
     tot: Counter = Counter()
     for row in r["rows"]:
-        tot.update(row["deciders"])
+        if stratum is None or row["stratum"] == stratum:
+            tot.update(row["deciders"])
     return dict(sorted(tot.items()))
 
 
