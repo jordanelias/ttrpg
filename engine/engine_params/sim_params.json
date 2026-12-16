@@ -54691,7 +54691,7 @@
       "kind": "scalar",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "`H-1302`, swept None (control) / -5.0 (SHIPPED) / -2.0",
+      "note": "`H-1302`, run at -5.0 (SHIPPED) and None (control); -2.0 declared, not run",
       "citation": null,
       "citation_grade": null
     },

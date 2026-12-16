@@ -46,6 +46,7 @@ the control that stops it passing vacuously:
 """
 
 import random
+from dataclasses import replace
 from types import SimpleNamespace
 
 from engine.season.data.matrix import Step, WriteClass
@@ -54,6 +55,7 @@ from engine.season.decision.choose import make_chooser
 from engine.season.decision.options import opening_set
 from engine.season.loop.driver import SeasonDriver, mint_token
 from engine.season.loop.effects import EFFECTS
+from engine.season.loop.effects_information import seats_on
 from engine.season.queries.world_q import occupying_faction
 from engine.season.loop.matter import _die
 from engine.season.queries import person_q as PQ
@@ -1598,7 +1600,6 @@ def test_a_won_field_eases_one_grudge_off_each_winner():
 
 def _anchor_seat_on_the_town(w, seat="off_legal_advisor_hm", town="set_s_016", revocation="holder_of_rung"):
     """B23.02's fixture: one Hafenmark seat re-anchored on the Hafenmark-held town the Crown then occupies, its basis as given."""
-    from dataclasses import replace
     w.offices[seat] = replace(w.offices[seat], rung=town, revocation=revocation)
     _occupy(w, town, "p_npc_033", "off_spymaster")
     holders = [t for t in w.tenures if t.kind == "hold" and t.object == seat and t.live]
@@ -1628,8 +1629,6 @@ def test_seize_closes_a_seat_anchored_on_the_rung_with_holder_of_rung():
 def test_a_duchy_seat_never_passes_by_a_seizure():
     """B23.02 arm (e): `seats_on` reads only the seized rung itself (the gate's `holder_of_rung` reads the exact rung), so a seat on the duchy above is not
     carried even when it declares `holder_of_rung` and its faction is the dispossessed holder's. Control: a seat on the territory itself is."""
-    from dataclasses import replace
-    from engine.season.loop.effects_information import seats_on
     w = build_realm(0)
     w.offices["off_duchess_hafenmark"] = replace(w.offices["off_duchess_hafenmark"], revocation="holder_of_rung")
     assert w.offices["off_duchess_hafenmark"].rung != "terr_T7" and w.offices["off_duchess_hafenmark"].faction == "Hafenmark"

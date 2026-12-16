@@ -851,7 +851,7 @@ rosters:
       `Held` (B23.17, H-229 limit 1 [ASSUMPTION: the name; medium; Jordan to correct; revert: drop the value, the `held` term in `queries/world_q.py::questions_for` and
       `opening_set`'s ceding lines]): A RUNG THE ASKER HOLDS, every rung a live `hold` of his names (`state/gate.py::holdings_of`, the one owner; a man knows his own lands, so no
       ledger gate), stamped onto the question he answers, `Founder`'s shape (no collection; named by `data/verbs.py::HELD_CLASS`). No row declares it: `opening_set` offers
-      the unclassed `give` (`data/verbs.py::CEDING_VERB`) on it beside its plain referents, so a holder may give a place he holds and `give` still forms on a Record as before.
+      the unclassed `give` (`class_sourced`) on it beside its plain referents, so a holder may give a place he holds and `give` still forms on a Record as before.
       A class of its own and not `Rung`, which is shared: stamped as `Rung`, `move`, `convene`, `seize` and every other `Rung` row would form on his own lands.
     values: [Office, Record, Rung, Site, Proposition, Person, Detainee, Enemy, Disputant, Holding, Founder, Target, Worn, Unfinished, Resented, Wounded, Needy, Larder, Market, Settlement, Field, Occupied, Complaint, Governor, Matter, Asker, Accusable, Held]
 
@@ -3818,6 +3818,21 @@ rosters:
       left out of what the verb forms on, because releasing it is leaving the faction; the verb forms on a commit to a Proposition that is no faction.
     values:
       release: commit
+
+  class_sourced:
+    source: >-
+      B23.17 (H-229 limit 1): a holder may give a place he holds; `give` is an unclassed row that forms on a Record through
+      its plain referents, so the held rung is offered beside them rather than through the row's class partition.
+      `held_edge_sourced`' shape.
+    note: >-
+      WHICH UNCLASSED VERBS FORM, BESIDE THEIR OWN REFERENTS, ON EACH REFERENT HIS QUESTION STAMPS WITH THE NAMED CLASS --
+      `verb: referent class`. Read in `decision/options.py::opening_set`, off the stamp, World-free. ONE LOADER,
+      `data/verbs.py::CLASS_SOURCED`, refused at import when a line names a verb the table lacks, a verb whose row declares
+      a class of its own (it would read the class through its own column or not at all), or a class `referent_classes`
+      does not carry. [ASSUMPTION; medium; Jordan to correct; revert: drop the line, the `Held` stamp in
+      `queries/world_q.py::questions_for`, and `give` forms on its plain referents only.]
+    values:
+      give: Held
 
   violence_contexts:
     source: >-

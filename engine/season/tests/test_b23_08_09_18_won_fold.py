@@ -75,7 +75,7 @@ def test_seize_place_is_offered_on_an_aggression_and_not_on_a_trespass():
     """game-state. One unopposed entry on the Hafenmark town at world seeds 0-39 (the entry draw is shipped on). The marshal is offered
     `seize_place` on the town exactly when the arrival was read as aggression, and both readings land."""
     base = build_realm(0)
-    offered, checked = set(), 0
+    offered = set()
     for seed in range(40):
         w = _copy(base)
         w.world_seed = seed
@@ -84,8 +84,6 @@ def test_seize_place_is_offered_on_an_aggression_and_not_on_a_trespass():
         assert world_q.mustered(w, TOWN, CROWN), seed
         assert (TOWN in _formed(w)) == (reading == world_q.ENTRY_AGGRESSION), (seed, reading)
         offered.add(reading)
-        checked += 1
-    assert checked == 40
     assert offered == {world_q.ENTRY_AGGRESSION, world_q.ENTRY_TRESPASS}, offered
 
 
@@ -180,7 +178,7 @@ def test_a_real_battle_of_several_bouts_folds_one_end_state(monkeypatch):
             return entry, refusal
         return SimpleNamespace(fn=lambda *a, **k: seen.append(entry.fn(*a, **k)) or seen[-1]), None
     monkeypatch.setattr(MB, "entry_for", recording)
-    multi, checked = 0, 0
+    multi = 0
     for seed in range(12):
         w = _contested(build_realm(0), attacker_weight=2, defender_weight=6)
         w.world_seed = seed
@@ -192,8 +190,6 @@ def test_a_real_battle_of_several_bouts_folds_one_end_state(monkeypatch):
         if ends[0].degree == "Drawn":
             assert _holds(w) == before, seed
         multi += seen[0].bouts > 1
-        checked += 1
-    assert checked == 12
     assert multi >= 1, "no field ran more than one bout; this test can no longer see the bout loop"
 
 

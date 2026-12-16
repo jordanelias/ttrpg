@@ -10,10 +10,11 @@ from engine.season.boot.realm import build_realm
 from engine.season.data.matrix import Step, WriteClass
 from engine.season.loop.driver import SeasonDriver, mint_token
 from engine.season.queries import world_q
-from engine.season.state.carriers import Act, Event, Proposition
+from engine.season.state.carriers import Act, Event, Proposition, Tenure
 
 from .test_b23_04_seize_place import _copy, _planted
 from .test_in12_raze import ACTOR, CROWN, SEAT, TOWN, _occupy
+from .test_march import _fold_one, _patch_won, _station
 
 HAFENMARK = "fac_hafenmark"
 DUCHESS, DUCHY_SEAT = "p_npc_050", "off_duchess_hafenmark"     # the Hafenmark seat granting `issue`: she grants the leave
@@ -67,12 +68,12 @@ def test_entry_draw_off_writes_no_ending_and_every_entry_occupies():
     occupies and licenses `seize`, today's behaviour. `on` (shipped): every arrival carries one reading, both readings land, an aggression occupies and
     licenses, a trespass does neither while the army stands there. Pinning the band at Success makes the spread assertion red."""
     base = build_realm(0)
-    readings, checked = {}, 0
+    readings = set()
     for seed in range(40):
         off = _copy(base)
         off.world_seed = seed
         off.fixtures = off.fixtures.sweep("entry_draw", "off")
-        arrived = _march(off)
+        _march(off)
         assert all(e.ending == () for e in off.log if e.causes and e.causes[0] == "m1"), seed
         assert world_q.occupies(off, TOWN, CROWN) and world_q.occupying_faction(off, SEAT, TOWN) == CROWN, seed
         on = _copy(base)
@@ -84,10 +85,8 @@ def test_entry_draw_off_writes_no_ending_and_every_entry_occupies():
         aggression = reading == world_q.ENTRY_AGGRESSION
         assert world_q.occupies(on, TOWN, CROWN) == aggression, (seed, reading)
         assert (world_q.occupying_faction(on, SEAT, TOWN) == CROWN) == aggression, (seed, reading)
-        readings.setdefault(reading, set()).add(dict(arrived.ending)["band"])
-        checked += 1
-    assert checked == 40
-    assert set(readings) == {world_q.ENTRY_AGGRESSION, world_q.ENTRY_TRESPASS}, readings
+        readings.add(reading)
+    assert readings == {world_q.ENTRY_AGGRESSION, world_q.ENTRY_TRESPASS}, readings
 
 
 def test_parliament_sits_reads_a_realm_bench_determined_within_the_year():
@@ -131,7 +130,6 @@ def test_a_won_field_where_the_army_stands_clears_an_older_trespass(monkeypatch)
     """game-state. The Crown's army stands in the Hafenmark town on a trespass reading (no occupation). A Hafenmark defender is stationed there and the
     marshal marches on the town again; the field is won by an army that makes no journey, so the fold publishes `field.won` and no `army.arrived`. The
     won field reads no trespass: the Crown occupies the town and holds the licence. CONTROL: before the field it did neither."""
-    from .test_march import _fold_one, _patch_won, _station
     w = _trespassed()
     assert world_q.occupying_faction(w, SEAT, TOWN) is None
     _station(w, [DUCHESS], TOWN, "t_f1_def")
@@ -150,7 +148,6 @@ def test_a_trespass_reading_does_not_count_against_a_new_holder():
     """game-state. The Crown's army stands in the Hafenmark town on a trespass reading, drawn against Hafenmark. The territory it is held through passes
     to a Church person: the trespass was read against the old holder, so the Crown now occupies the town against the new one. CONTROL: before the
     title moved, it did not."""
-    from engine.season.state.carriers import Tenure
     w = _trespassed()
     held = world_q.governing_hold(w, TOWN)
     held.until = w.tick
@@ -180,7 +177,6 @@ def test_an_open_strand_and_a_war_raise_the_entry_draws_aggression_count(monkeyp
     Hafenmark town, which opens one strife strand naming both factions and keeps it open (the war); CONTROL: the same realm with neither. For 40 act ids the
     entry draw onto the town (`entry_ending`, the one reader `_eff_march` calls) carries the `strands` and `war` levels on the treated world and neither on
     the control, and reads aggression strictly more often on the treated world."""
-    from .test_march import _fold_one, _patch_won, _station
     treated = build_realm(0)
     assert _fold(treated, Act(id="d1", actor=ACTOR, verb="declare", payload={"subject": HAFENMARK}, via=SEAT)) == ["war.declared"]
     _station(treated, [DUCHESS], TOWN, "t_f8_def")
@@ -190,13 +186,11 @@ def test_an_open_strand_and_a_war_raise_the_entry_draws_aggression_count(monkeyp
     control = build_realm(0)
     assert world_q.open_strands_between(control, CROWN, HAFENMARK) == 0 and not world_q.at_war(control, CROWN, HAFENMARK)
     lv = treated.fixtures.get("entry_draw_levels")
-    counts, checked = {"treated": 0, "control": 0}, 0
+    counts = {"treated": 0, "control": 0}
     for i in range(40):
         for name, w in (("treated", treated), ("control", control)):
             ending = dict(world_q.entry_ending(w, f"e{i}", ACTOR, TOWN, CROWN, HAFENMARK))
             levels = dict(ending["levels"])
             assert (levels["strands"], levels["war"]) == ((lv["strands"], lv["war"]) if name == "treated" else (0, 0)), (name, levels)
             counts[name] += ending[world_q.ENTRY_TAG] == world_q.ENTRY_AGGRESSION
-        checked += 1
-    assert checked >= 40
     assert counts["treated"] > counts["control"], counts

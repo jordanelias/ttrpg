@@ -16,6 +16,7 @@ from engine.season.data.verbs import HELD_CLASS
 from engine.season.decision.options import opening_set
 from engine.season.queries.world_q import hold_force, questions_for
 from engine.season.state.carriers import Tenure
+from engine.season.tests.test_give import GIVER as G0, RECEIVER as R0, _at_resolve, _give as _g, _give_candidates
 from engine.season.tests.test_in10_record_operands import _knows
 from engine.season.tests.test_in12_give_rung import GIVER, OTHER, RECEIVER, RUNG, _give, _world
 from engine.season.decision import assemble
@@ -99,7 +100,6 @@ def test_give_of_a_rung_passes_no_anchored_seat():
 def test_control_give_of_a_record_unchanged():
     """CONTROL: the Record half of the same unclassed row -- a held Record its question names still forms and still earns
     `record.given`; a man who holds no rung carries no `Held` pair."""
-    from engine.season.tests.test_give import GIVER as G0, RECEIVER as R0, _at_resolve, _give as _g, _give_candidates
     w, d, rid = _at_resolve()
     p = w.persons[G0]
     assert not [pc for q in questions_for(w, p) for pc in q.classes if pc[1] == HELD_CLASS]

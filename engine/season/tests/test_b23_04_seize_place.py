@@ -14,7 +14,7 @@ from engine.season.data.matrix import Step, WriteClass
 from engine.season.decision import assemble
 from engine.season.decision import options as O
 from engine.season.loop.driver import SeasonDriver, mint_token
-from engine.season.loop.effects_information import seats_on
+from engine.season.loop.effects_information import _eff_seize_place, seats_on
 from engine.season.queries import world_q
 from engine.season.seam.contest import Resolution
 from engine.season.state.carriers import Act
@@ -63,9 +63,10 @@ def _seated_town(revocation="holder_of_rung"):
     return w
 
 
-def _formed(w, pid=ACTOR):
+def _formed(w, pid=ACTOR, verb="seize_place"):
+    """The subjects `pid`'s real opening sets form `verb` on, over every question he answers."""
     p = w.persons[pid]
-    return [c.subject for q in world_q.questions_for(w, p) for c in O.opening_set(p, assemble(p, q, 12), q, w.fixtures) if c.verb == "seize_place"]
+    return {c.subject for q in world_q.questions_for(w, p) for c in O.opening_set(p, assemble(p, q, 12), q, w.fixtures) if c.verb == verb}
 
 
 def test_seize_place_after_a_won_march():
@@ -94,15 +95,13 @@ def test_seize_place_bands_spread():
     """game-state. One occupation, the real draw at world seeds 0-39 (the draw is keyed on the seed): at least two bands land, and the Partial and Failure bands
     write no title (a resisted seizure). Pinning the degree at Success makes this red."""
     base = _occupy(build_realm(0))
-    bands, checked = {}, 0
+    bands = {}
     for seed in range(40):
         w = _copy(base)
         w.world_seed = seed
         (kind, band), = _drawn(w)
         bands.setdefault(band, set()).add(kind)
         assert (world_q.holder_faction_of(w, TOWN) == CROWN) == (band in ("Overwhelming", "Success")), (seed, band, kind)
-        checked += 1
-    assert checked >= 40
     assert len(bands) >= 2, bands
     assert all(k == {"seize.resisted"} for b, k in bands.items() if b in ("Partial", "Failure")), bands
 
@@ -142,7 +141,6 @@ def test_an_occupied_territory_outside_purview_is_not_offered_and_a_town_held_th
     a = w2.acts.append(Act(id="sp_t", actor=ACTOR, verb="seize_place", payload={"subject": terr}, via=SEAT))
     assert [e.kind for e in SeasonDriver(w2).resolve(mint_token(w2, WriteClass.ACTS), [a], w2.fixtures.get("contest_max_depth"))] == ["seize.unauthorized"]
     # The effect's own Partial band, past the precondition (which now refuses it first): the change it would write is applied, and lowers nothing.
-    from engine.season.loop.effects_information import _eff_seize_place
     _eff_seize_place(w, Act(id="sp_p", actor=ACTOR, verb="seize_place", payload={"subject": terr}, via=SEAT), Resolution("Partial", {})).apply()
     assert {s.id: s.condition for s in world_q.garrison_sites(w, terr)} == before
     assert _planted(w, "Success") == ["rung.seized"] and world_q.holder_faction_of(w, town) == CROWN

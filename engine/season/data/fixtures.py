@@ -995,8 +995,8 @@ DEFAULT_FIXTURES = Fixtures(
     # march_occasions`' `grievance`, read by `world_q.field_occasions`), in `person_q.regard`'s unit (valence x weight summed, plus the judged terms). It opens the occasion
     # and decides nothing: whether he marches is his choice, and what the march comes to is the field's. `None` is the control: the reader answers false. SHIPPED ON (v16
     # §1.2 pt 1): -5.0, one full conviction against him (valence -5 at weight 1), or five lost fields' grudges at the shipped `field_grudge_weight`.
-    # [JUSTIFIED: engine/season/hole_register.yaml H-1302 -- site: Fixtures march_grievance_regard, graded `assumption`; IS-B3-FA-04 names the setting and no value; swept None (control) / -5.0 (SHIPPED) / -2.0]
-    march_grievance_regard=-5.0,       # `H-1302`, swept None (control) / -5.0 (SHIPPED) / -2.0
+    # [JUSTIFIED: engine/season/hole_register.yaml H-1302 -- site: Fixtures march_grievance_regard, graded `assumption`; IS-B3-FA-04 names the setting and no value; tests run -5.0 (SHIPPED) and the None control only; the -2.0 sweep point is declared, not run]
+    march_grievance_regard=-5.0,       # `H-1302`, run at -5.0 (SHIPPED) and None (control); -2.0 declared, not run
     # B23.05 (U5d-LAND D7; A-76 (B)): WHAT "THE REALM'S PARLIAMENT IS WORKING" READS. `bench` (SHIPPED): any working realm bench stands in
     # (`world_q.parliament_sits`). `body`: the Court Parliament's own working state (H-90), which is unbuilt, so the arm reads the same interim bench
     # [ASSUMPTION: the `body` arm's reader is B21c's CR-38 bench state -- basis: D7's "until the Court Parliament (H-90) is built"]. `PARLIAMENT_READINGS` closes the arm.
@@ -2273,7 +2273,7 @@ LABOUR_ARMS = ("off", "on")
 LABOUR_OFF, LABOUR_ON = LABOUR_ARMS
 #: B23.05: `entry_draw`'s two arms, the control first (`off` reads every unopposed entry as aggression; `on` draws, `world_q.entry_ending`).
 ENTRY_DRAW_ARMS = ("off", "on")
-ENTRY_DRAW_OFF, ENTRY_DRAW_ON = ENTRY_DRAW_ARMS
+ENTRY_DRAW_ON = ENTRY_DRAW_ARMS[1]
 #: B23.05 (A-76 (B)): `parliament_reading`'s two arms, the shipped first (`bench` any working realm bench; `body` the Court Parliament's, H-90, unbuilt).
 PARLIAMENT_READINGS = ("bench", "body")
 CLOSED_ARMS = {"evidence_from": EVIDENCE_ARMS, "route_pricing": ROUTE_PRICING_ARMS, "road_hazard": ROAD_HAZARD_ARMS, "hunger_loss": HUNGER_LOSS_ARMS, "labour_mode": LABOUR_ARMS, "utter_content": UTTER_CONTENT_ARMS,

@@ -23,12 +23,13 @@ from ..data.rosters import (
     DECLARED, DRAWN, ENDING_FELLED, ENDING_LEFT_FOR_DEAD, ENDING_PREVAILED, ENDING_SPARED, ENDING_UNDECIDED, ENDING_YIELDED, FELLED, FIELD_AFTERMATHS, FIELD_CASUALTY_MODELS, FIELD_WINNER_CASUALTY_ARMS, INVESTED, LOST, SUBTREE_OCCUPATION_KINDS, UNOPPOSED, UNTOUCHED, WON,
     WOUND_HARM_MODELS, BODY_MARK_MODELS, require_member,
 )
+from ..data.fixtures import ENTRY_DRAW_ON
 from ..data.matrix import matrix_row
 from ..data.requires import Observation
 from ..data.verbs import VERB_CAPABILITY, VERB_TABLE, VOCATION_SOURCED, VOCATIONS
 from ..gaps import Unspecified
 from ..queries.person_q import HAND_PREDICATE, held_against, holds_dispute
-from ..queries.world_q import BODY_STEM, DETAIN_KIND, ancestry, army_commander, entry_draw_on, entry_ending, faction_holding, field_defender, garrison_sites, withdrawal_rung, holder_faction_of, home_of, passage_granted, restrained
+from ..queries.world_q import BODY_STEM, DETAIN_KIND, ancestry, army_commander, entry_ending, faction_holding, field_defender, garrison_sites, withdrawal_rung, holder_faction_of, home_of, passage_granted, restrained
 from ..seam.ladder import party_degree
 from ..seam.wrappers.pool import pool_pair, untrained
 from ..seam.wrappers.sigma import ADVANTAGE_SOURCES, WOUNDS
@@ -701,9 +702,7 @@ def _eff_march(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     legs under its `muster` basis (`state/gate.py::may_muster`). The winner's STANCE is
     never written (his BODY is, under CR-24's `engine` arm, above), and no `hold` moves (R-6, β: title moves by `seize`, `give`, `release` or
     death). `Lost` is unchanged: a routed army stays at its origin (R-7).
-    B23.09 (AGG, C3-L12): THE ORDER INSIDE THE `Won` FOLD is casualties (the chase's losses ride the part's share), then the arrival (the army on the ground,
-    occupying), then the beaten's withdrawal and the ration; no title write: the aggressor's scene continues with `seize_place`, occupy or withdraw (A-9, A-66).
-    Which end state is a win is `seam/ladder.py::field_degree`'s table.
+    B23.09: the `Won` fold runs casualties, the arrival, then the beaten's withdrawal and the ration, and writes no title; the end-state rule is `seam/ladder.py::field_degree`'s.
 
     ⚠ `Won`/`Lost` NAME THE ATTACKER'S OWN OUTCOME (`seam/ladder.py::field_degree`), NOT WHICH
     SIDE THIS WRITE LANDS ON. `Won` means the DEFENDERS lost; `Lost` means the ATTACKER'S OWN
@@ -807,11 +806,11 @@ def _eff_march(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     # moves here. `entry_draw: off` (the control) draws nothing and every such entry is aggression, as before. An entry the holder's leave covers
     # (`world_q.passage_granted`) is no entry onto another's land against his will: no draw is taken and no reading is carried.
     entry = ()
-    if res.degree == UNOPPOSED and movers and entry_draw_on(w):
-        _holder, _entrant = holder_faction_of(w, target), seat_faction(w, a.via)
-        if (_holder is not None and _entrant is not None and _holder != _entrant
-                and not passage_granted(w, _entrant, _holder, target)):
-            entry = entry_ending(w, a.id, a.actor, target, _entrant, _holder)
+    if res.degree == UNOPPOSED and movers and w.fixtures.get("entry_draw") == ENTRY_DRAW_ON:
+        holder_fac, entrant_fac = holder_faction_of(w, target), seat_faction(w, a.via)
+        if (holder_fac is not None and entrant_fac is not None and holder_fac != entrant_fac
+                and not passage_granted(w, entrant_fac, holder_fac, target)):
+            entry = entry_ending(w, a.id, a.actor, target, entrant_fac, holder_fac)
     attacker_lost = res.degree == LOST
     drawn_field = res.degree == DRAWN
     losers = [] if res.degree in (UNOPPOSED, DRAWN) else (attackers if attacker_lost else defenders)
@@ -907,10 +906,9 @@ def _eff_march(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     if not touched and not movers and not debits and not win_share and not retreat and not eased:
         return NO_CHANGE
     attacker_faction = seat_faction(w, a.via)
-    # B23.10 (RES-V §2 Falsifier: *`sides_of` and the title tail naming different defenders for one act*): the defending faction is `field_defender`'s, the one
-    # owner `loop/sides.py::sides_of` mustered the defence by -- a relief on ground the holder gave leave over, or the marcher holds, is the relief's, never the holder's.
-    defender_faction = field_defender(w, a.via, target)
+    defender_faction = field_defender(w, a.via, target)          # B23.10: `sides_of`'s one owner of the defence, so the title tail names the defender it mustered
     winner_faction = defender_faction if attacker_lost else attacker_faction
+    winning_side = defenders if attacker_lost else attackers
     loser_faction = attacker_faction if attacker_lost else defender_faction
     if model == "none" and winner_faction is None and loser_faction is None:
         touched = []
@@ -921,7 +919,7 @@ def _eff_march(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     # B23.18 (H-342, CF-E8-6; A-2, A-59): THE LOSER'S GRUDGE NAMES THE VICTOR -- the person who holds the winning army's command (`world_q.army_commander`,
     # the army Record's holder, when he stood on the winning side), and the winning faction only when the winning side fought under no such army. The morale
     # row toward the loser's own faction is unchanged. [ASSUMPTION; medium; Jordan to correct; revert: `grudge_at = winner_faction`.]
-    grudge_at = army_commander(w, winner_faction, defenders if attacker_lost else attackers)[1] or winner_faction
+    grudge_at = army_commander(w, winner_faction, winning_side)[1] or winner_faction
     # The fold emits the kinds its subjects EARN (`loop/resolve.py`: an empty `earned` set means
     # *every* declared kind, a non-empty one means *only* those). So the kinds are earned as a whole:
     # with an army that moves, the band publishes both its kind and the arrival; with nobody moving

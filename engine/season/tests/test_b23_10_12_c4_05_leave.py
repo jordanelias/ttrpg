@@ -13,8 +13,6 @@ from __future__ import annotations
 
 from engine.season.boot.realm import build_realm as shipped_realm
 from engine.season.data.matrix import Step, WriteClass
-from engine.season.decision import assemble
-from engine.season.decision import options as O
 from engine.season.loop.driver import SeasonDriver, mint_token
 from engine.season.queries import world_q
 from engine.season.seam.contest import Resolution
@@ -22,17 +20,13 @@ from engine.season.harness.probes import apparatus_receipt
 from engine.season.state.carriers import Act, Claim, Event, Proposition, Tenure
 from engine.season.state.gate import may_muster
 
+from .test_b23_04_seize_place import _formed
 from .test_b23_08_09_18_won_fold import FIELD, MARCHER, MARCHER_SEAT, _patch_field, _seated_field, _seize, _won_outcomes
 from .test_b23_land import DUCHESS, DUCHY_SEAT, HAFENMARK, _fold
 from .test_in12_raze import ACTOR, CROWN, ORIGIN, SEAT, TOWN
 from .test_march import CHURCH, _contested, _fold_one, _lap_end, _march_act, _patch_lost, build_realm
 
 END_STATES = ("field.won", "field.lost", "field.drawn")
-
-
-def _formed(w, pid, verb):
-    p = w.persons[pid]
-    return {c.subject for q in world_q.questions_for(w, p) for c in O.opening_set(p, assemble(p, q, 12), q, w.fixtures) if c.verb == verb}
 
 
 def _won(monkeypatch):
@@ -196,6 +190,5 @@ def test_the_beaten_side_withdraws_by_its_own_move(monkeypatch):
     _lap_end(lost, _fold_one(lost, Act(id="m1", actor=ACTOR, verb="march", payload={"subject": TOWN}, via=SEAT)))
     assert all(world_q.withdrawals(lost, lost.persons[g]) == () for g in guards), "a withdrawal offered after a field the defender won"
 
-    _patch_field(monkeypatch, _won_outcomes()["conceded"])
     church = _won(monkeypatch)
     assert all(world_q.withdrawals(church, church.persons[m]) == () for m in world_q.mustered(church, FIELD, CHURCH))

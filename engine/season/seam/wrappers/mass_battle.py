@@ -580,9 +580,7 @@ def resolve(w: Any, claimants: list, causes: list, prize: Any, *,
     B17.04: a field the module refuses (`resolve_field` returns a dict: `SCALE-GAP`, or `PARTY-GAP` for two sides of nobody) is
     that dict with this provider named, a refusal `seam/contest.py` folds and not a result.
 
-    B23.09 (AGG section 1 and its `resolve` row): ONE END STATE PER BATTLE. The module is called once per scene and its bout loop is inside it
-    (`massbattle._run_and_grade`), so a field of several bouts returns one `FieldOutcome` graded on its last bout. The module is handed no holder, no
-    purpose and no leave, and its result carries none; who holds the ground is the season's to read."""
+    B23.09: one call, one `FieldOutcome` (the bout loop is `massbattle._run_and_grade`'s); the end-state rule is `seam/ladder.py::field_degree`'s."""
     if not claimants:
         return dict(status="PARTY-GAP", why="a field battle needs at least one claimant",
                     module=_PROVIDER)

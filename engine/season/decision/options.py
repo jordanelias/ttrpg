@@ -40,7 +40,7 @@ from ..data.verbs import (
     DOCKETING_KINDS, FIRED_KIND, CHOICE_RANGES, CHOICE_SOURCED, DELIVERY_SOURCED, CITED_KEY, CITES_KEY, CONTEXT_KEY, CONTEXT_TERMS, CONCLUDED_KEY, CONCLUDED_RANK_KEY, CONCLUDING_VERBS, DETAINEE_CLASS, DISPOSAL_EVENTS, ELIGIBILITY_KINDS, ENEMY_CLASS, FILING_VERBS, FOUNDER_CLASS, FOUNDING_VERB, HELD_DOCUMENT_DECLINES, HELD_EDGE_DECLINES, HELD_EDGE_SOURCED, LEDGER_RANGES, LIE_VERBS,
     OPPOSED_WITHOUT_PRIZE, OWN_EDGE_DECLINES, OWN_STANCE_DECLINES, RIGGED_VERBS, SAID_KEY, SAID_RANK_KEY, OWN_TITLE_DECLINES, RECORD_SUBKINDS_BY_VERB, RECORD_SUBKINDS_HELD,
     TERMS_SOURCED, VERB_TABLE, VIOLENCE_CONTEXTS, VIOLENT_VERBS, VOCATION_SOURCED, VOCATIONS, WARRANT_SOURCED,
-    CEDING_VERB, HELD_CLASS,      # B23.17: the held-rung occasion `give` is offered on
+    CLASS_SOURCED,      # B23.17: the stamped-class occasions an unclassed row is offered on (`give` on `Held`)
     align,
 )
 from ..data.verbs import ASKED_KIND, ASKER_CLASS, KIND_VERB, TOPIC_OPERAND   # v12 B25.14: the topic an interview carries; the asked question's fan
@@ -277,11 +277,12 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
         founding = verb == FOUNDING_VERB and p.id in q.referents_for(FOUNDER_CLASS)
         if founding and p.id not in refs:
             refs = tuple(refs) + (p.id,)
-        # B23.17 (H-229 limit 1; `rosters.yaml: referent_classes` `Held`; [ASSUMPTION; medium; Jordan to correct; revert: drop these lines]): THE CEDING VERB ALSO
-        # FORMS ON EACH RUNG HIS QUESTION STAMPS `Held` (`world_q.questions_for`: the rungs he holds), beside its plain referents -- `founding`'s shape, so the row
-        # stays unclassed and its Record half forms exactly as before. Off the stamp, no World; whether he still holds it is the `held_by` reading below and the fold's.
-        if verb == CEDING_VERB:
-            refs = tuple(refs) + tuple(r for r in q.referents_for(HELD_CLASS) if r not in refs)
+        # B23.17 (H-229 limit 1; `rosters.yaml: class_sourced`, `give: Held`): A VERB NAMED THERE ALSO FORMS ON EACH REFERENT HIS QUESTION STAMPS WITH ITS CLASS
+        # (`Held`: `world_q.questions_for`'s rungs he holds), beside its plain referents -- `founding`'s shape, so the row stays unclassed and its Record half forms
+        # exactly as before. Off the stamp, no World; whether he still holds it is the `held_by` reading below and the fold's.
+        sourced_class = CLASS_SOURCED.get(verb)
+        if sourced_class is not None:
+            refs = tuple(refs) + tuple(r for r in q.referents_for(sourced_class) if r not in refs)
         # v12 B11.72 (`08_FI_07` §2 (a); `rosters.yaml: choice_sourced`'s `ledger_ranges`): A VERB WHOSE `site` IS CHOICE-SOURCED (`examine`) ALSO FORMS ON EACH ID HIS
         # OWN LEDGER PRESENTS AS A SITE (`person_q.ledger_range`) -- the place he has heard of, which is not what any question is about. His own claims and no
         # World; it ADDS referents and nothing else, `site` binds the referent as ever (`_derive_operand`), and whether the id is a Site and whether he
