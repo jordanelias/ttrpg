@@ -432,8 +432,9 @@ def _reeve_world(monkeypatch):
     from ..queries import world_q as Q
     from ..state.carriers import Tenure
     from .test_g3_not_yours import _gov_world
-    from .test_in27_endings import CHURCH, CROWN, REEVE_ROW, _fold
+    from .test_in27_endings import CHURCH, CROWN, REEVE_ROW, _control, _fold
     w, d = _gov_world()
+    _control(w)                       # eligibility is read, not the draw (B98.24 ships `ending_draw` on)
     monkeypatch.setattr(Q, "ENDINGS", {"crowned_reeve": dataclasses.replace(REEVE_ROW["crowned_reeve"], victory=True)})
     w.add_tenure(Tenure("t_mid_crown", "p_mid", CROWN, "commit", 0))
     w.add_tenure(Tenure("t_other_crown", "p_other", CROWN, "commit", 0))

@@ -30,14 +30,14 @@ from typing import Optional
 from . import files, rosters as _rosters
 from ...substrate.descriptors import ATTRIBUTES, CAPABILITIES
 from ..gaps import Forbidden, InstrumentDefect, Ungraded, Unspecified
-from .arrangements import ARRANGEMENTS, _DISPOSES_LITERALS, kinds_of
+from .arrangements import ARRANGEMENTS, CONTEXT, _DISPOSES_LITERALS, kinds_of
 from .matrix import MATRIX, Step
 from .requires import (
     CELL_STEMS, KNOWN_PERSON_OPERANDS, RECORD_SOURCED_OPERANDS, REQUIRES_OPERANDS, SHORTFALL_SOURCED_OPERANDS, STOCK_SOURCED_OPERANDS, VIA, AllOf, Basis, Existence, Relation,
     ScalarThreshold, TypedRequires, WITH_STEM, build_typed_requires,
 )
 from .rosters import (
-    AMOUNT_SHARE_KEY, AMOUNT_SHARES, COMMANDER_ACTION_KEY, COUNTERPARTY_KINDS, COVERT_KINDS, DONE_TO_HOLDER, DEGREE_BANDS, DOER_SUBJECT_KINDS, DIFFICULTY_LEVELS, LOOK_READS, DOMINANCE_KINDS, BOOKKEEPING_VERBS, CONTEST_OWED, FOLD_KINDS, MANAGEMENT_ORDERS, LOGGED_KINDS, GRADED_TASKS, MARCH_POSTURE_KEY, MARCH_POSTURES, PROCEEDING_MOVES, ORDER_RETREAT_AT, ORDER_RETREAT_KEY, ORDER_ROLE_KEY, ORDER_ROLES, PERSON_DEMANDED, PROCLAIMED, PURSUIT_AXES, WINDOW_KINDS, PURSUITS, READ_TO_ADDRESSEE, RECORD_KINDS, REFERENT_CLASSES, RELEASABLE_KINDS,
+    AMOUNT_SHARE_KEY, AMOUNT_SHARES, COHORT_MOVES, COMMANDER_ACTION_KEY, COUNTERPARTY_KINDS, COVERT_KINDS, DONE_TO_HOLDER, DEGREE_BANDS, DOER_SUBJECT_KINDS, DIFFICULTY_LEVELS, LOOK_READS, DOMINANCE_KINDS, BOOKKEEPING_VERBS, CONTEST_OWED, FOLD_KINDS, MANAGEMENT_ORDERS, LOGGED_KINDS, GRADED_TASKS, MARCH_POSTURE_KEY, MARCH_POSTURES, PROCEEDING_MOVES, ORDER_RETREAT_AT, ORDER_RETREAT_KEY, ORDER_ROLE_KEY, ORDER_ROLES, PERSON_DEMANDED, PROCLAIMED, PURSUIT_AXES, WINDOW_KINDS, PURSUITS, READ_TO_ADDRESSEE, RECORD_KINDS, REFERENT_CLASSES, RELEASABLE_KINDS,
     RESTRAINT_KINDS, FABRIC_NEWS, STANDING_OCCASION_OPENED_BY, STRIFE_KINDS, TALLY_AXES,
     SCRUPLE_OVERRIDDEN, check_clock_kinds, is_event_kind, refusing_pole,
     RECORD_CLASS, STRATA, TENURE_KINDS, THREAD_OPERATIONS, UNDEPOSITED_KINDS, WORKS_VERBS, collection_class, load_yaml, record_qualifier, require_member, roster,
@@ -774,7 +774,8 @@ def _check_resolution_classes(rows: dict) -> None:
     findings = frozenset(roster_map("inquiry_modules", "findings"))
     bad = [f"`{name}` names {v!r}, which is no verb row"
            for name, members in (("bookkeeping_verbs", BOOKKEEPING_VERBS), ("contest_owed", CONTEST_OWED),
-                             ("management_orders", MANAGEMENT_ORDERS))     # B34.10 (A-104): a management order is a verb row
+                             ("management_orders", MANAGEMENT_ORDERS),     # B34.10 (A-104): a management order is a verb row
+                             ("cohort_moves", COHORT_MOVES))                # B38.82 (A-56): a heavy move of the common people is a verb row
            for v in members if v not in rows]
     bad += [f"`bookkeeping_verbs` {v!r} has no `why:` line" for v, r in BOOKKEEPING_VERBS.items()
             if not (isinstance(r, dict) and str(r.get("why") or "").strip())]
@@ -3199,6 +3200,13 @@ if HOLDING_CLASS not in REFERENT_CLASSES:
     raise Forbidden(f"{HOLDING_CLASS!r} is not a `rosters.yaml: referent_classes` value", "rosters.yaml",
                     needs="the founding-holding class in the closed roster",
                     law="B21.08 -- a class stamped by name must be one the roster declares")
+# v16 B38.84 (B38.51 D2 [ASSUMPTION; medium; Jordan to correct; revert: drop the value, the `restive` term and `riot`'s row]): THE PLACE A PERSON SHORT WHERE HE STANDS
+# MAY RISE AT, `Holding`'s shape -- no collection, stamped by name by `queries/world_q.py::riot_place` (through `questions_for`'s `restive` term), refused at import
+# off `rosters.yaml: referent_classes`. `riot` declares it.
+RESTIVE_CLASS = "Restive"
+if RESTIVE_CLASS not in REFERENT_CLASSES:
+    raise Forbidden(f"{RESTIVE_CLASS!r} is not a `rosters.yaml: referent_classes` value", "rosters.yaml",
+                    needs="the riot-place class in the closed roster", law="B38.84 -- a class stamped by name must be one the roster declares")
 
 # v11 CR-25 ([ASSUMPTION; medium; Jordan to correct; revert: drop `holdings_to_found` and the derivation]): THE
 # REMIT ACTS A SEAT FOUNDS AN OFFICE THROUGH -- `establish`'s own `remit:` alternatives (`confer` today), read off

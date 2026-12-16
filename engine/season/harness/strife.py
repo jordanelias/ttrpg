@@ -19,7 +19,9 @@ hide which owner closed it:
 A code with a signature is graded on signature matches alone. A code with a `dark` switch and no
 signature is DARK: its kinds are shared with other codes (`march.declared` is also an ordinary march),
 so a kind count cannot show the switch has been thrown. A code whose row says it needs side, office
-or context and has no signature is KIND-ONLY: the count is an UPPER BOUND. A code with no kind is GAP.
+or context and has no signature is KIND-ONLY: the count is an UPPER BOUND. A code with no kind is GAP, unless its row states a
+`reading` (SH: `natural_shocks`), which is graded on that reading's count alone. A signature may carry `via` (CH, B21s.02): the role template of the
+seat the causing act was exercised through (`act_template`); an arrest through a seat of another template is residue, labelled as such in the report.
 
 THE STRANDS BLOCK (CR-76, behind `--strands`; off, the report is byte-identical to the one before it). It reads
 `world_q.flows_in` with this module's code-level terminal test (`terminal_for`: a kind with signatures is
@@ -54,13 +56,14 @@ import sys
 from collections import Counter
 from typing import Callable, NamedTuple
 
-from ..data.rosters import BAN_KIND, DETAIN_KIND
+from ..data.requires import SHORTFALL_PREDICATE
+from ..data.rosters import BAN_KIND, DETAIN_KIND, ROLE_TEMPLATE_OF, office_faction
 from ..data.verbs import VERB_TABLE
 from ..loop.driver import resolvable_verbs
 from ..queries import world_q
 from ..state.attribution import causing_act
 from . import populated
-from .corpus_run import attempts, closed_by
+from .corpus_run import attempts, closed_by, death_seats
 from ..boot.realm import build_realm
 from .strife_data import LINKS, MOVES, SIGNATURES, STUDY_FLOW, base_code
 
@@ -69,10 +72,22 @@ class Readers(NamedTuple):
     """What a signature needs to know about an Event, as functions, so a planted test can stand in
     for a World. `cause_verb` is the verb of the act that caused the Event, or `None` when no act did.
     `attacker_side` is `A`, `R` or `O` (a foreign faction) for a march and `None` otherwise or when it cannot be told.
-    `victim_held` is true when the person the Event reports dead held a live `detain` tenure at its tick."""
+    `victim_held` is true when the person the Event reports dead held a live `detain` tenure at its tick.
+    `via_template` is the role template of the seat the causing act was exercised through (`act_template`), or `None`.
+    `seat_held` is true when the death the Event reports emptied a seat (B21s.04: DN is a LEADER dying), read off the log (`corpus_run.death_seats`)."""
     cause_verb: Callable
     attacker_side: Callable
     victim_held: Callable = staticmethod(lambda e: False)
+    via_template: Callable = staticmethod(lambda e: None)
+    seat_held: Callable = staticmethod(lambda e: False)
+
+
+def act_template(w, a):
+    """B21s.02 (CR-74): THE ROLE TEMPLATE OF THE SEAT THE ACT `a` WAS EXERCISED THROUGH, or `None` (no act, no seat, a seat of a faction with no template):
+    `ROLE_TEMPLATE_OF` of the seat's faction (`office_faction`, the one owner of seat -> faction). A church seat is one whose template is `ecclesiastical`,
+    so a second church is covered by its roster row and a signature never names a faction."""
+    seat = w.offices.get(a.via) if a is not None and a.via else None
+    return ROLE_TEMPLATE_OF.get(office_faction(seat.body, seat.faction)) if seat is not None else None
 
 
 def readers_for(w) -> Readers:
@@ -83,12 +98,27 @@ def readers_for(w) -> Readers:
     def attacker_side(e):
         return world_q.march_side(w, causing_act(w, e))     # the side read's one owner (CR-76)
 
-    def victim_held(e):
+    def held(e, kind):
         victims = {c.subject for c in e.changes if c.field in ("exists", "body")}
-        return any(t.kind == DETAIN_KIND and t.subject in victims and t.since <= e.emitted_at
+        return any(t.kind == kind and t.subject in victims and t.since <= e.emitted_at
                    and (t.until is None or t.until >= e.emitted_at) for t in w.tenures)
 
-    return Readers(cause_verb, attacker_side, victim_held)
+    def victim_held(e):
+        return held(e, DETAIN_KIND)
+
+    seats: dict = {}
+
+    def seat_held(e):
+        # B21s.04: read off the LOG (`corpus_run.death_seats`), never `w.tenures`: a death pops the dead man and his seat `hold`s
+        # with him (`World.remove_person`), so after a real death no live or closed seat of his is left in the store to find.
+        if seats.get("n") != len(w.log):
+            seats.update(n=len(w.log), by=death_seats(w))
+        return bool(seats["by"].get(e.id))
+
+    def via_template(e):
+        return act_template(w, causing_act(w, e))
+
+    return Readers(cause_verb, attacker_side, victim_held, via_template, seat_held)
 
 
 def classify(e, rd: Readers, signatures=SIGNATURES) -> list:
@@ -110,6 +140,10 @@ def classify(e, rd: Readers, signatures=SIGNATURES) -> list:
             continue
         if "victim_held" in g and bool(rd.victim_held(e)) != g["victim_held"]:
             continue
+        if "via" in g and rd.via_template(e) != g["via"]:
+            continue
+        if "office" in g and bool(rd.seat_held(e)) != g["office"]:
+            continue
         out.append((g["code"], side))
     return out
 
@@ -127,8 +161,29 @@ def route(row: dict, resolvable=None) -> list:
     return out
 
 
+def natural_shocks(w) -> frozenset:
+    """B21s.01 (SH, CR-73): THE `(territory, tick)` PAIRS OF `w`'S LOG THAT ARE A NATURAL SHOCK, A LOW DRAW THAT BITES. A pair is one when the larder
+    pass logged a `shortfall:<kind>` Observation (`SHORTFALL_PREDICATE`) at a `settlement` rung of that territory at `tick`, AND the territory's weather
+    draw of the season BEFORE (`world_q.season_band_of(w, territory, tick - 1)`, recomputed from its key: nothing was recorded during the run) is among
+    the lowest bands of `world_q.SEASON_BAND_FACTORS`. THE LAG IS MATTER'S ORDER (`loop/matter.py`, "LARDERS, THEN YIELD"): a season's larder is drawn
+    against last season's stores and the yield replenishes afterwards, so a shortfall at `tick` is what the draw of `tick - 1` (and earlier) left, never
+    `tick`'s own. [ASSUMPTION; Jordan to correct; revert: same-tick reading, the draw at `tick` itself, which is the row's literal text]. A shortfall
+    after a middle or high draw is a bad season with no shock, and a low draw with a fed larder is weather alone. Bands tied at the lowest factor all
+    count; with every band at one factor (or no draw: `season_factor_draw` at `()`) nothing is low, so nothing is a shock. Reads the log and the draw and
+    writes nothing, so it moves no hash and adds no Event kind."""
+    factors = world_q.SEASON_BAND_FACTORS
+    low = {b for b, f in factors.items() if f == min(factors.values())} if len(set(factors.values())) > 1 else set()
+    if not low:
+        return frozenset()
+    seen = {(world_q.enclosing_territory(w, o.subject), e.emitted_at)
+            for e in w.log for o in e.observed
+            if str(o.predicate).partition(":")[0] == SHORTFALL_PREDICATE
+            and o.subject in w.rungs and w.rungs[o.subject].kind == "settlement"}
+    return frozenset(p for p in seen if p[1] >= 1 and world_q.season_band_of(w, p[0], p[1] - 1) in low)
+
+
 def grade(row: dict, seen: Counter, act: Counter, has_sig: bool) -> tuple:
-    """`(status, count)` for one row. See the module docstring for the five cases."""
+    """`(status, count)` for one row. See the module docstring for the five cases (`has_sig` is also true for a row with a `reading`)."""
     if has_sig:
         n = sum(v for (c, _), v in act.items() if c == row["code"])
         return ("OBSERVED" if n else "UNOBSERVED"), n
@@ -194,7 +249,11 @@ for _r in MOVES:
     for _k in _r["kinds"]:
         _KIND_CODES.setdefault(_k, set()).add(_r["code"])
 del _r, _k
-_SIG_KINDS = frozenset(g["kind"] for g in SIGNATURES)
+# A kind read BY SIGNATURE ALONE (`_SIG_KINDS`): one with a signature that does not carry `via`. A `via` signature (CH) LAYERS a code over a kind's kind-only
+# codes (`_VIA_KINDS`: `arrest.made` is CH through a church seat and still BR, CA and PU by kind), so the strand reading keeps those codes (B21s.02).
+_SIG_KINDS = frozenset(g["kind"] for g in SIGNATURES if "via" not in g)
+_VIA_KINDS = frozenset(g["kind"] for g in SIGNATURES if "via" in g)
+_VIA_CODES = frozenset(g["code"] for g in SIGNATURES if "via" in g)
 
 
 def _reachable_codes() -> frozenset:
@@ -217,7 +276,10 @@ def move_codes(e, rd: Readers) -> list:
     code its kind maps to (one code only when the kind is unambiguous)."""
     if e.kind in _SIG_KINDS:
         return sorted({c for c, _ in classify(e, rd)})
-    return sorted(_KIND_CODES.get(e.kind, ()))
+    codes = set(_KIND_CODES.get(e.kind, ()))
+    if e.kind in _VIA_KINDS:                                        # B21s.02: the layered code only where its seat is read
+        codes = (codes - _VIA_CODES) | {c for c, _ in classify(e, rd)}
+    return sorted(codes)
 
 
 def terminal_for(w) -> Callable:
@@ -225,11 +287,11 @@ def terminal_for(w) -> Callable:
     already resolved: a kind with signatures is terminal when a code it matches is terminal (`terminal_codes`:
     `ends` above 0 and `terminal` not false), read through `a`'s verb and march side; any other kind when every
     code it maps to is (`world_q.CONCLUDING_KINDS`)."""
-    held = readers_for(w).victim_held
+    base = readers_for(w)
 
     def terminal(e, a) -> bool:
         if e.kind in _SIG_KINDS:
-            rd = Readers(lambda _: a.verb if a is not None else None, lambda _: world_q.march_side(w, a), held)
+            rd = Readers(lambda _: a.verb if a is not None else None, lambda _: world_q.march_side(w, a), base.victim_held, seat_held=base.seat_held)
             return any(c in _TERMINAL for c, _ in classify(e, rd))
         return e.kind in world_q.CONCLUDING_KINDS
     return terminal
@@ -513,17 +575,32 @@ def measure(seasons: int, seeds: tuple, strands: bool = False) -> dict:
         rd = readers_for(w)
         for e in w.log:
             count_event(e, rd, seen, act, residue)
+        act[("SH", None)] += len(natural_shocks(w))       # B21s.01: the one reading no Event carries
         if strands:
             block += strands_block(w, s)
     sig_codes = {g["code"] for g in SIGNATURES}
     rows = []
     for r in MOVES:
-        st, n = grade(r, seen, act, r["code"] in sig_codes)
+        st, n = grade(r, seen, act, r["code"] in sig_codes or "reading" in r)
         rows.append((r, st, n, route(r)))
     m = {"seasons": seasons, "seeds": tuple(seeds), "seen": seen, "act": act, "residue": residue, "rows": rows}
     if strands:
         m["strands"] = block
     return m
+
+
+_VIA_WORD = {"ecclesiastical": "church"}      # a template's plain word, for the label only
+
+
+def _via_label(kind: str) -> str:
+    """B21s.02 (CR-74 side effect): a residue Event whose kind carries a `via` signature (CH on `arrest.made`) is one NOT through such a seat, and says so
+    beside the codes that still count it by kind alone, so it is not read as an unexplained mover. Empty for any other kind."""
+    vias = sorted({g["via"] for g in SIGNATURES if g["kind"] == kind and "via" in g})
+    if not vias:
+        return ""
+    kind_only = sorted(r["code"] for r in MOVES if kind in r["kinds"] and r["code"] not in {g["code"] for g in SIGNATURES})
+    seats = " or ".join(_VIA_WORD.get(v, v) for v in vias)
+    return f"  <- {kind.partition('.')[0]}, not through a {seats} seat ({', '.join(kind_only)} kind-only)"
 
 
 def report(m: dict) -> str:
@@ -542,7 +619,7 @@ def report(m: dict) -> str:
     out.append("No verb route (a condition of possibility is missing):")
     for r, st, n, rt in m["rows"]:
         if not rt:
-            why = r.get("gap") or r.get("dark") or "kinds come from matter or the gate, not a verb"
+            why = r.get("gap") or r.get("reading") or r.get("dark") or "kinds come from matter or the gate, not a verb"
             out.append(f"  {r['code']:<3} {r['name']:<22} {why}")
     rows = [r for r, _, _, _ in m["rows"]]
     term, bare = terminal_codes(rows), routeless_terminals(rows)
@@ -552,7 +629,7 @@ def report(m: dict) -> str:
     out.append("Residue: Events of a kind some signature names that matched NO signature, by (kind, cause verb, side):")
     res = m.get("residue", Counter())
     for (kind, verb, side), n in sorted(res.items(), key=lambda kv: (-kv[1], str(kv[0]))):
-        out.append(f"  {n:>5}  {kind:<16} cause={verb}  side={side}")
+        out.append(f"  {n:>5}  {kind:<16} cause={verb}  side={side}" + _via_label(kind))
     if not res:
         out.append("  none")
     if "strands" in m:

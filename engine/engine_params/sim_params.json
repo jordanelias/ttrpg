@@ -3,11 +3,11 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 124,
-    "total": 606,
-    "uncited": 482,
+    "total": 617,
+    "uncited": 493,
     "of_which_assumption_grade": 7
   },
-  "count": 606,
+  "count": 617,
   "by_module": {
     "engine.dice_engine": 13,
     "engine.season": 61,
@@ -16,7 +16,7 @@
     "fieldwork": 15,
     "overview": 5,
     "threadwork": 28,
-    "engine.season.settings": 306,
+    "engine.season.settings": 317,
     "engine.season.realm": 11
   },
   "params": [
@@ -54176,11 +54176,11 @@
     {
       "key": "engine.season.settings.rival_precedence",
       "name": "rival_precedence",
-      "value": "draw",
+      "value": "hash",
       "kind": "other",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "swept hash (control; revert) / draw (SHIPPED)",
+      "note": "swept hash (SHIPPED; control) / draw",
       "citation": null,
       "citation_grade": null
     },
@@ -54498,11 +54498,33 @@
     {
       "key": "engine.season.settings.ending_draw",
       "name": "ending_draw",
-      "value": false,
+      "value": true,
       "kind": "scalar",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "`H-524`, swept False (control, SHIPPED) / True (pool step 6, ob 0) / True (pool step 3, ob 1)",
+      "note": "`H-524`, swept False (control) / True (pool step 6, ob 2.4, SHIPPED)",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.ending_draw_pool_step",
+      "name": "ending_draw_pool_step",
+      "value": 6.0,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "[JUSTIFIED: hole_register.yaml H-524, swept on test_in27_endings' planted world] `H-524`, `pool_add` dice per season stood, read only under `ending_draw` True",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.ending_draw_ob",
+      "name": "ending_draw_ob",
+      "value": 2.4,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "[JUSTIFIED: hole_register.yaml H-524, swept on test_in27_endings' planted world] `H-524`, the even line of a `pool_add` pool (`sigma_leverage.even_line`), read only under `ending_draw` True",
       "citation": null,
       "citation_grade": null
     },
@@ -57125,6 +57147,50 @@
       "citation_grade": null
     },
     {
+      "key": "engine.season.settings.grievance_fades",
+      "name": "grievance_fades",
+      "value": true,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-40`, swept False (control; revert) / True (SHIPPED, B51.08)",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.aggrieved_threshold",
+      "name": "aggrieved_threshold",
+      "value": 1.0,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-1141`, swept None (control; revert) / 1.0 (SHIPPED, B51.04) / 2.0",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.strife_reach",
+      "name": "strife_reach",
+      "value": true,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-1143`, swept False (control; revert) / True (SHIPPED, B51.12)",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.cohort_moves_on",
+      "name": "cohort_moves_on",
+      "value": true,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-1145`, swept False (control; revert) / True (SHIPPED, B38.88's flip)",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
       "key": "engine.season.settings.ci_pursuit_gain_on",
       "name": "ci_pursuit_gain_on",
       "value": false,
@@ -57198,6 +57264,61 @@
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
       "note": "`H-636`, swept False (control, SHIPPED) / True",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.default_constitution",
+      "name": "default_constitution",
+      "value": "crown",
+      "kind": "other",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-1146`, swept crown (SHIPPED) / theocracy / commune",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.court_reads_strife",
+      "name": "court_reads_strife",
+      "value": true,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-1148`, swept False (control; revert) / True (SHIPPED, B51.06)",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.garrison_step",
+      "name": "garrison_step",
+      "value": 1.0,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "[JUSTIFIED: hole_register.yaml H-1150, B38.84 -- the design drafts 1.0 and no document derives it; swept 0 (control, revert) / 0.5 / 1 (SHIPPED)]",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.gathering_join",
+      "name": "gathering_join",
+      "value": 0.5,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "[JUSTIFIED: hole_register.yaml H-1152, B51.11 (read only while `gathering_band` is set) -- half a deed step, below the 1.0 a petition needs (H-1141): a man joins a gathering on less than he files on; swept 0.25 / 0.5 (SHIPPED) / 1.0]",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.gathering_floor",
+      "name": "gathering_floor",
+      "value": 3,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "[JUSTIFIED: hole_register.yaml H-1153, B51.11 (read only while `gathering_band` is set) -- three distinct ledgers, so one heavy cohort alone is no gathering; the design's draft; swept 2 / 3 (SHIPPED) / 5]",
       "citation": null,
       "citation_grade": null
     },

@@ -19,7 +19,7 @@
 #   case         the NPC case this person is  (`engine/season/cases/NPC*.yaml`)
 #   name         the person's name, from the case
 #   institution  which body they answer to, or null for an unaffiliated life
-#   age_years    how old they are, in whole years (R04.c2d B37.09: drafted from role; no source authors one). Hand-authored: `--build` does not write it and would drop it
+#   age_years    how old they are, in whole years (R04.c2d B37.09: drafted from role; canon's text authors two, the King and Torben, per PROVISIONAL-CONTENT H-1656). Hand-authored: `--build` does not write it and would drop it
 #   home         the building they are seated in  (`engine/season/venues.yaml`, canonical settlement)
 #   want         what they want, in the case's own words
 #   concerns     the case id of the person their want is about
@@ -200,7 +200,7 @@ npcs:
   tie: named
 - case: NPC-020
   name: Almud Almqvist
-  age_years: 58   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: King
+  age_years: 52   # PROVISIONAL-CONTENT H-1656 [ASSUMPTION; medium; Jordan to correct; revert: `age_years: 58`, the R04.c2d B37.09 draft] canon/03_canonical_timeline.md:138 gives the King "Early 50s" at game start (245 AG); the role draft read 58, outside canon
   institution: null
   home: b_s_002_cottage
   want: A single leader must be able to face several independent, ongoing pressure sources in one season
@@ -272,7 +272,7 @@ npcs:
   tie: neighbour
 - case: NPC-031
   name: Torben Almqvist
-  age_years: 28   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Prince
+  age_years: 13   # PROVISIONAL-CONTENT H-1656 [ASSUMPTION; medium; Jordan to correct; revert: `age_years: 28`, the R04.c2d B37.09 draft] canon/03_canonical_timeline.md:141 gives Prince Torben "Early teens" at game start; the role draft read 28, outside canon
   institution: court
   home: b_s_001_court
   want: A minor political heir must be able to start with no fixed ideological alignment, such that his

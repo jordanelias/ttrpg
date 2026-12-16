@@ -225,7 +225,7 @@ def deeds_judged_steps(p: Person, referent: str, scar_shift: float = 0.0, sworn_
 
 
 def holds_dispute(p: Person, referent: str, scar_shift: float = 0.0, sworn_bond: float = 0.0, counterparty_arm: Optional[str] = None,
-                  hold: str = _CONTROL_SCAR_HOLD, mass: float = _CONTROL_SCAR_MASS, kin_bond: float = 0.0) -> bool:
+                  hold: str = _CONTROL_SCAR_HOLD, mass: float = _CONTROL_SCAR_MASS, kin_bond: float = 0.0, fade: tuple = (0, 0)) -> bool:
     """v11 CR-87 (the DISPUTE, `challenge`'s conjunct; `data/requires.py`'s `dispute` stem): DOES `p` HOLD A WRONG `referent` DID HIM --
     the deed half of `grievance_against` above zero (B21d.05, CR-88 (4): re-pointed from `deeds_judged`' net sum below zero). AGAINST ONLY: a
     deed he approves cancels none he condemns, and one deed counts once however often it is told (`_deed_grievance`). The deed half and not
@@ -234,24 +234,27 @@ def holds_dispute(p: Person, referent: str, scar_shift: float = 0.0, sworn_bond:
     the same at any positive `confidence_default`. Person-side; the fold asks it of the actor's own ledger. [ASSUMPTION; medium; Jordan to
     correct; revert: drop the conjunct from `challenge`'s cell.] `counterparty_arm` is `Fixtures deed_counterparty`, passed as `regard`
     passes it, so the dispute and the regard weigh the same deeds by one rule (B10.20, H-474; `None` is the control). It reads `p.tenures`
-    too (a deed on a seat he holds is done to him: `harness/loops.py`'s `dispute` row declares it)."""
-    return _deed_grievance(p, referent, scar_shift, sworn_bond, counterparty_arm, hold, mass, _CONTROL_CONFIDENCE, kin_bond) > 0.0
+    too (a deed on a seat he holds is done to him: `harness/loops.py`'s `dispute` row declares it). B51.08: `fade` is `grievance_fade(fx, tick)`,
+    the `(tick, decay)` his claims are read at when `Fixtures grievance_fades` is on; the default `(0, 0)` reads them as stored."""
+    return _deed_grievance(p, referent, scar_shift, sworn_bond, counterparty_arm, hold, mass, _CONTROL_CONFIDENCE, kin_bond, *fade) > 0.0
 
 
 _CONTROL_CONFIDENCE = DEFAULT_FIXTURES.get("confidence_default")     # [canonical: engine/season/data/fixtures.py §confidence_default]
 
 
 def _deed_grievance(p: Person, referent: str, scar_shift: float, sworn_bond: float, counterparty_arm: Optional[str], hold: str, mass: float,
-                    confidence_default: float, kin_bond: float = 0.0) -> float:
+                    confidence_default: float, kin_bond: float = 0.0, tick: int = 0, decay: int = 0) -> float:
     """B21d.05 (CR-88 (2), the deed half of `grievance_against`): `Σ over DISTINCT deed triples t of max(0, -steps(t)) · support(t)`, in stance steps.
 
     A triple is `(subject, predicate, value)` among `attributed_deeds(p.ledger, referent)`, in ledger order. `steps` is `deed_steps` (B10.09's
     unit), its worst claim; a paired deed whose patient is an object of `p`'s own live `hold` is read with `p` as its patient (`_bond`'s self
     rule), so a condemned seizure of his seat weighs double. `support` is `LedgerReader._support` over the triple's claims at the weigh
-    `min(1, stored confidence / confidence_default)`: a noisy-OR over DISTINCT origins (`claim_origin`), one origin once at its highest weight
-    (ED-IN-0322: corroboration firms one deed toward its full step and stops there; only distinct deeds add up). The STORED confidence, never
-    the faded one or `teller_weight`: no fade is decided here (CR-83's measurement). LIMIT, inherited (B11.02 §10 (4)): two deeds of one kind
-    by `referent` are one triple.
+    `min(1, confidence / confidence_default)`: a noisy-OR over DISTINCT origins (`claim_origin`), one origin once at its highest weight
+    (ED-IN-0322: corroboration firms one deed toward its full step and stops there; only distinct deeds add up). `confidence` is read at `tick`
+    less `decay` per season elapsed (`state/ledgers.py::present_confidence`, the one owner of the fade; B51.08, ED-IN-0408 overwriting ED-IN-0322's
+    stored-confidence reading, CR-83's measurement being that grievance then only rises). The caller hands `(tick, decay)` from `grievance_fade`:
+    `(0, 0)` while `Fixtures grievance_fades` is off, where `present_confidence` is the stored value, so there is no second branch here. Never
+    `teller_weight`. LIMIT, inherited (B11.02 §10 (4)): two deeds of one kind by `referent` are one triple.
     B28.05 (S1-D §2): a claim's wrong is multiplied by its forgiveness factor (`attributed_deeds`' `mark`, as `deeds_judged` reads it), so a deed
     forgiven at an ending band is no wrong and the dispute ends, and a deed of the same kind done after the mark is a wrong in full."""
     groups: dict = {}
@@ -264,7 +267,7 @@ def _deed_grievance(p: Person, referent: str, scar_shift: float, sworn_bond: flo
     axis_w = projected_axes(p, scar_shift, hold=hold, mass=mass)
     seen_of = functools.cache(lambda: _seen_index(p.ledger))
     held = {t.object for t in p.tenures if t.kind == "hold" and t.live}
-    reader = LedgerReader(p.ledger, lambda c: min(1.0, c.confidence / confidence_default))
+    reader = LedgerReader(p.ledger, lambda c: min(1.0, present_confidence(c.confidence, c.when, tick, decay) / confidence_default))
     total = 0.0
     for (subject, kind, _value), claims in groups.items():
         patient = p.id if kind in PAIRED_KINDS and subject in held else None
@@ -282,7 +285,14 @@ class GrievanceParts(NamedTuple):
     total: float
 
 
-def grievance_against(p: Person, q: str, fx=None) -> GrievanceParts:
+def grievance_fade(fx, tick: int) -> tuple:
+    """B51.08: `(tick, decay)`, what a grievance reader (`_deed_grievance`, `holds_dispute`, `grievance_against`) reads his claims at: `tick` and
+    `Fixtures.claim_decay()` while `Fixtures grievance_fades` is on, else `(0, 0)` (a claim reads as deposited, the control and the revert).
+    `fx` `None` reads the control."""
+    return (tick, fx.claim_decay()) if fx is not None and fx.get("grievance_fades") else (0, 0)
+
+
+def grievance_against(p: Person, q: str, fx=None, tick: Optional[int] = None) -> GrievanceParts:
     """THE BETRAYAL READING (B21d.05, CR-88 (2); ED-IN-0322, ED-IN-0335): the wrongs `p` holds `q` did him, computed when read and stored nowhere.
 
       * `deeds` -- `_deed_grievance`: each distinct deed of `q`'s his pursuits, kin and holdings score against him, firmed by its distinct origins;
@@ -295,10 +305,12 @@ def grievance_against(p: Person, q: str, fx=None) -> GrievanceParts:
     (`decision/options.py`), so a betrayal needs deeds. NOT BUILT, the gap recorded: deeds by F's officers acting through `q`'s seat (no carrier
     says a deed was done through another man's seat; `Seen.why` ships at chance 0.0). `fx` supplies the readers' fixtures as `regard_parts`
     reads them (`scar_weight_shift`, `sworn_bond`, `kin_bond`, `deed_counterparty`, `scar_hold`, `scar_primary_mass`) and `confidence_default`; `None`
-    reads the controls. Person-side, no World (AX-2)."""
+    reads the controls. Person-side, no World (AX-2). B51.08: `tick` is what the deeds are read at when `Fixtures grievance_fades` is on (`grievance_fade`);
+    omitted, an interior's own (`carriers.fade_of`), so a caller holding a stored `Person` (a world reader) passes `w.tick`."""
     get = (lambda k: DEFAULT_FIXTURES.get(k)) if fx is None else fx.get
     shift, sworn, arm, kin = (0.0, 0.0, None, 0.0) if fx is None else (fx.get("scar_weight_shift"), fx.get("sworn_bond"), fx.get("deed_counterparty"), fx.get("kin_bond"))
-    deeds = _deed_grievance(p, q, shift, sworn, arm, get("scar_hold"), get("scar_primary_mass"), get("confidence_default"), kin)
+    deeds = _deed_grievance(p, q, shift, sworn, arm, get("scar_hold"), get("scar_primary_mass"), get("confidence_default"), kin,
+                            *grievance_fade(fx, fade_of(p)[0] if tick is None else tick))
     stance = min(0.0 - MEMBER_BAND, max(0.0, 0.0 - stance_toward(p, q)))
     creed = 0.0
     shared = officers_named(p, office_factions(p)).get(q)
@@ -306,6 +318,36 @@ def grievance_against(p: Person, q: str, fx=None) -> GrievanceParts:
                       for t in p.tenures):
         creed = CREED_STEP
     return GrievanceParts(deeds, stance, creed, (deeds + stance) + creed)
+
+
+def names_holder(p: Person, holder: str) -> bool:
+    """B51.04: DOES `p`'S OWN LEDGER NAME `holder` AS HOLDING A SEAT OR RUNG: `holders_named` (the claims of a `hold` opening) or `believed_holder` (the
+    `held_by` claim B38.04/B38.05 deposit, which is all a commoner holds of the seat over him), over each object his ledger says something of. His ledger only
+    (AX-2); over-inclusive as `holders_named` is, so the caller that knows the seats (`world_q.aggrieved_at`) gives the holders it asks about."""
+    for x in {c.subject for c in p.ledger if c.predicate == HELD_BY_PREDICATE or c.predicate in HOLD_OPEN_KINDS}:
+        if holder in holders_named(p.ledger, x) or believed_holder(p, x) == holder:
+            return True
+    return False
+
+
+def aggrieved_toward(p: Person, holder: str, bar: Optional[float], fx=None, tick: Optional[int] = None, named: bool = False) -> bool:
+    """B51.04 (J-4; R-1, R-15): IS `p` AGGRIEVED TOWARD `holder`, the ONE predicate (`world_q.aggrieved_at` and B51.11's gathering call it): his own ledger names
+    `holder` as holding a seat (`names_holder`) and `grievance_against(p, holder, fx).deeds >= bar`, the wrongs his own ledger attributes to him, read at
+    `tick` (a caller holding a stored `Person` passes `w.tick`, as `grievance_against` asks). For a holder whose faction `p` shares by seat
+    (`officers_named`) the bar is `Fixtures betrayal_band` where it is set (the side gate, its one owner: he who must be loyal is aggrieved only past `betrayal_band`, read here as `deeds >= band` on the raw fixture; the
+    duty decline `decision/options.py` reads `total > band` after `betrayal_band(fx)`'s own floor check, so the two bars are the same fixture, not the same comparison). `bar` `None` is the control and the revert: nobody is aggrieved. Computed when read, stored nowhere; person-side, no World (AX-2).
+    A bar that is not a positive number is refused, since `deeds >= 0` would aggrieve everyone toward everyone he names. `named=True` is the caller's word that it read `holder` off
+    the claims `names_holder` reads (`world_q.aggrieved_at` does, from `holders_named` and `believed_holder`), so the ledger is not walked a second time for it."""
+    if bar is None:
+        return False
+    if not bar > 0:
+        raise ValueError(f"aggrieved_threshold {bar} is not a positive number: a person with no wrong done him would read aggrieved (B51.04)")
+    if holder == p.id or not (named or names_holder(p, holder)):
+        return False
+    band = None if fx is None else fx.get("betrayal_band")
+    if band is not None and holder in officers_named(p, office_factions(p)):
+        bar = band
+    return grievance_against(p, holder, fx, tick).deeds >= bar
 
 
 #: B21d.05: what a commitment to a rival creed adds to `grievance_against`: one valence step, the unit every addend is read on.
@@ -2236,7 +2278,8 @@ class OwnStateReader:
                     if arg == me else UNKNOWN)
         if stem == "dispute":       # `WorldReader.read`'s own call, from the same `Fixtures`
             return (holds_dispute(self._p, subject, self._fx.get("scar_weight_shift"), self._fx.get("sworn_bond"),
-                                  self._fx.get("deed_counterparty"), self._fx.get("scar_hold"), self._fx.get("scar_primary_mass"), self._fx.get("kin_bond"))
+                                  self._fx.get("deed_counterparty"), self._fx.get("scar_hold"), self._fx.get("scar_primary_mass"), self._fx.get("kin_bond"),
+                                  grievance_fade(self._fx, fade_of(self._p)[0]))     # B51.08: faded as `WorldReader.read`'s own call reads it
                     if arg == me else UNKNOWN)
         if stem == "individual":    # `Person.is_cohort`, the carrier's own predicate, asked of the actor
             return (not self._p.is_cohort) if subject == me else UNKNOWN
@@ -2591,8 +2634,9 @@ def addressed_to(said, pid) -> bool:
 
 
 #: THE TWO ANSWERS TO A WRIT, as the kinds `comply` and `evade / defy` emit (the claims a witness of the answer holds). The one home:
-#: `world_q.WRIT_ANSWERED_KINDS` is these two.
+#: `WRIT_ANSWERED_KINDS`, just below, is these two as a set.
 COMPLIANCE_GIVEN, COMPLIANCE_WITHHELD = "compliance.given", "compliance.withheld"
+WRIT_ANSWERED_KINDS = frozenset({COMPLIANCE_GIVEN, COMPLIANCE_WITHHELD})      # the one spelling of the pair: `world_q` (the net) and `decision/choose.py::ANSWER_VERBS` import it
 
 
 def suspicions(p: Person, admit=None) -> dict:
@@ -3012,7 +3056,7 @@ def telling_hearers(claims, actor, fx) -> tuple:
 
 def belief_contradicts(p: Person, row: "VerbRow", subject: str, operands: dict,
                        via: "str | None" = None, weigh=None,
-                       actor: "str | None" = None, tick: int = 0, decay: int = 0) -> bool:
+                       actor: "str | None" = None, tick: int = 0, decay: int = 0, fades: bool = False) -> bool:
     """§F1 clause 4 -- is `requires(verb)` KNOWN-FALSE from `p`'s OWN claims?
 
     ⚠ THE ASYMMETRY IS THE WHOLE POINT AND MUST NOT BE SOFTENED TO "requires holds". This returns
@@ -3068,10 +3112,15 @@ def belief_contradicts(p: Person, row: "VerbRow", subject: str, operands: dict,
 
     ⚠ B09.01: `tick` AND `decay` ARE WHAT HE READS HIS CLAIMS AT (`LedgerReader`'s; `state/ledgers.py::present_confidence`):
     a stored `confidence` is what a claim was deposited at, and its fade is computed here, where it is read. Omitted, a
-    hand-built ledger reads as deposited."""
+    hand-built ledger reads as deposited.
+
+    ⚠ B51.08 (ED-IN-0408): `fades` (`Fixtures grievance_fades`, the caller's) DROPS A CLAIM READ AT PRESENT CONFIDENCE 0: a memory that has faded
+    to nothing contradicts nothing, and no longer shadows an older claim the comparator would have read (`LedgerReader._best` ranks `when` first).
+    `False` is the reading above, exactly."""
     if (row.requires or "").strip() in NO_PRECONDITION:
         return False
-    return evaluate(row.requires_typed, LedgerReader(p.ledger, weigh, tick=tick, decay=decay),
+    ledger = [c for c in p.ledger if present_confidence(c.confidence, c.when, tick, decay) > 0] if fades else p.ledger
+    return evaluate(row.requires_typed, LedgerReader(ledger, weigh, tick=tick, decay=decay),
                     binding_of(p.id if actor is None else actor, operands, via)).value is False
 
 
@@ -3239,7 +3288,7 @@ def ledger_weigh(p: Person, fx: "Fixtures", tick: int = 0):
     return None
 
 
-def dissents(p: Person, c: Claim, act=None, weigh=None, decay: int = 0) -> bool:
+def dissents(p: Person, c: Claim, act=None, weigh=None, decay: int = 0, fades: bool = False) -> bool:
     """DOES WHAT `p` ALREADY HOLDS DISAGREE WITH `c`? REFRACTION's prior-belief term.
 
     `c` is a claim about to land in `p`'s ledger and not yet in it. Two priors, either of which
@@ -3282,7 +3331,7 @@ def dissents(p: Person, c: Claim, act=None, weigh=None, decay: int = 0) -> bool:
         return False
     pay = act.payload if isinstance(act.payload, dict) else {}
     return belief_contradicts(p, row, pay.get("subject"), pay, act.via, weigh=weigh,
-                              actor=act.actor, tick=tick, decay=decay)
+                              actor=act.actor, tick=tick, decay=decay, fades=fades)     # B51.08: as `opening_set` reads a claim faded to 0
 
 
 def _judgement_rows(use: str) -> list:
@@ -3340,7 +3389,7 @@ def refracted_confidence(p: Person, c: Claim, channel: str, gain: float,
         raise ValueError(f"refraction_gain {gain!r} is outside [0, 1] (H-199): a factor below 0 "
                          "would turn a deposit's confidence negative")
     decay = 0 if fx is None else fx.claim_decay()
-    factor = (1.0 - gain * channel_remove(channel)) * (1.0 - gain * dissents(p, c, act, weigh, decay))
+    factor = ((1.0 - gain * channel_remove(channel)) * (1.0 - gain * dissents(p, c, act, weigh, decay, bool(fx is not None and fx.get("grievance_fades")))))
     return int(c.confidence * factor + 0.5)
 
 

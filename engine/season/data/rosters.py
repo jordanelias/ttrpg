@@ -967,6 +967,9 @@ MANAGEMENT_ORDERS = frozenset(roster_list("management_orders", "orders"))
 UNDEPOSITED_KINDS = roster("undeposited_kinds")
 # ED-IN-0306 phase 2: the verbs that change an `army` Record (`loop/effects_army.py`); `data/fixtures.py` withholds them from formation.
 ARMY_VERBS = roster("army_verbs")
+# B38.82 (A-56): the heavy moves of the common people (`rosters.yaml: cohort_moves`), read by `decision/options.py::_opening_set` (B38.83: a cohort forms only these while `cohort_moves_on`, ON since B38.88). A member that is no
+# `verb_table.yaml` row is refused at load by `data/verbs.py::_check_resolution_classes`. Read as a list: `roster()` refuses an empty set.
+COHORT_MOVES = roster("cohort_moves")
 # v9 SE-01 (`24g`) / `H-51`: the refusal kind a row (`dispatch`) declares and the fold keeps ONLY when
 # the act earns it (`loop/resolve.py::_demand_earned`: from the precondition refusal of an act naming
 # nobody the world holds). ONE OWNER, read by the fold and by the loader's flat-row rule (`data/verbs.py`,
@@ -1663,20 +1666,23 @@ REACH_ROOM = "room"
 REACH_FROM_STRATUM = "from_stratum"
 #: The key of an `event_reach` entry that names ONE reach for the unrest kinds (`DOMINANCE_KINDS` less `PERSON_DIED`, A-33).
 REACH_FROM_UNREST = "from_unrest"
+#: The key of an `event_reach` entry that names ONE reach for the strife openers (`STRIFE_KINDS["opens"]`, B51.12), read only while
+#: `Fixtures strife_reach` is on (`epistemic._reach_of`).
+REACH_FROM_STRIFE = "from_strife"
 
 
 def check_event_reach(mapping: dict, rung_kinds, strata) -> dict:
     """CR-29 (`rosters.yaml: witness_channels.event_reach`): THE `reach` CHANNEL'S KIND -> REACH MAP, held to its closed
     sets at import or refused naming the row. A key is an event kind (`is_event_kind`'s spelling; that it is one the loop
     declares is `epistemic.py`'s check, where `EVENT_KINDS` is bound) or `from_stratum`, whose value is `{stratum: reach}`
-    over `strata`, or `from_unrest` whose value is one reach; a reach is `room` or a member of `rung_kinds`. A function,
+    over `strata`, or `from_unrest` / `from_strife` whose value is one reach; a reach is `room` or a member of `rung_kinds`. A function,
     so a test can plant a bad row. Returns it."""
     reaches = {REACH_ROOM, *rung_kinds}
     bad = []
     for k, v in mapping.items():
         if k == REACH_FROM_STRATUM:
             ok = isinstance(v, dict) and all(s in strata and r in reaches for s, r in v.items())
-        elif k == REACH_FROM_UNREST:
+        elif k in (REACH_FROM_UNREST, REACH_FROM_STRIFE):
             ok = v in reaches
         else:
             ok = is_event_kind(k) and v in reaches

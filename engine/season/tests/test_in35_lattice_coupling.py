@@ -392,11 +392,11 @@ def _realm_yield(w: World) -> int:
     return sum(sum((r.__dict__.get("yield") or {}).values()) for r in w.rungs.values())
 
 
-def _strained_realm(seed: int, weight: int) -> World:
+def _strained_realm(seed: int, weight: int, cohort_moves_on: bool = True) -> World:
     """`build_realm` with the wound planted (B12a.07) and, at season 0, every Site of the wound's bordering territories below its kind's lowest
     floor (an empty cell's, `rupture_band`), the first four of each territory broken."""
     from ..boot.realm import build_realm
-    w = build_realm(seed, cap=5, wound=True, fixtures=DEFAULT_FIXTURES.sweep("lattice_coupling", weight))
+    w = build_realm(seed, cap=5, wound=True, fixtures=DEFAULT_FIXTURES.sweep("lattice_coupling", weight).sweep("cohort_moves_on", cohort_moves_on))
     floors = w.fixtures.get("band_floors")
     for t in sorted(adjacent_territories()[SOURCE]):
         mine = sorted((s for s in w.sites.values() if world_q.enclosing_territory(w, s.rung) == t), key=lambda s: s.id)
@@ -554,7 +554,7 @@ def test_restore_or_mend_attempted_at_a_crossed_site():
     from ..state.attribution import anchor_of
     attempts, checked = [], 0
     for seed in (0, 1):
-        w = _strained_realm(seed, 250)
+        w = _strained_realm(seed, 250, cohort_moves_on=False)     # B38.88: a cohort forms only the heavy moves (A-56), and `restore` is none, so the control arm reads who may repair
         run(2, seed, w=w)
         crossed = {anchor_of(w, e) for e in w.log if e.kind in ("condition.band_crossed", "site.ruptured")}
         crossed = {s for s in crossed if s in w.sites}

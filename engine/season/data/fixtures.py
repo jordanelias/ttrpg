@@ -21,6 +21,7 @@ from typing import Any
 from engine.dice_engine.dice_engine import MU_PER_DIE
 
 from ..gaps import Forbidden, Ungraded, Unspecified
+from .arrangements import CONTEXT      # B51.01: the keys of `context.constitutions` are `default_constitution`'s arms
 from .geography import geography
 from .rosters import ARMY_VERBS, CRISIS_ARMS, DIFFICULTY_LEVELS, MORTAL_CAUSES, STANCE_MAX, roster, roster_list, roster_map, table
 
@@ -609,9 +610,9 @@ DEFAULT_FIXTURES = Fixtures(
     # gets the seat, the Record or the last of a larder is a fixed function of the acts' content (`loop/resolve.py::_canonical_order`, today's
     # order). `draw`: each group of acts by different persons sharing a rivalry key (`loop/resolve.py::rival_key`) is re-ordered among the positions
     # it already holds by a keyed draw per act, its odds the rivals' own pools (`seam/wrappers/pool.py::faculty`); no act outside a group moves.
-    # [JUSTIFIED: engine/season/hole_register.yaml H-30 -- `site: Fixtures rival_precedence`, graded measured; the mechanism (a draw, the odds the rivals' skills) is the source's (`proposals/2026-11-12-subsystem-audit-suite/proposals/18_DETERMINISM_rival_acts_in_one_fold.md` "The resolution, decided"), the CONTROL and the REVERT are `hash` (today's order, which `engine/season/tests/test_rival_precedence.py` pins at seeds 0-2)]
-    # [ASSUMPTION; medium; Jordan to correct; revert: rival_precedence hash] the SHIPPED value `draw` is the plan's (B08 UNDECIDED (3)): the only arm that moves a world with a rivalry group
-    rival_precedence="draw",           # swept hash (control; revert) / draw (SHIPPED)
+    # [JUSTIFIED: engine/season/hole_register.yaml H-30 -- `site: Fixtures rival_precedence`, graded measured; the mechanism (a draw, the odds the rivals' skills) is the source's (`proposals/2026-11-12-subsystem-audit-suite/proposals/18_DETERMINISM_rival_acts_in_one_fold.md` "The resolution, decided"), the CONTROL is `hash` (the content-hash order)]
+    # [RULED: Jordan, 2026-12-16, "Approve rulings", ED-IN-0405 call (1), B47.04; revert: rival_precedence draw on his word] the SHIPPED value is `hash`, the tie order the tree has run since B08.03; `draw` (B08 UNDECIDED (3)'s first shipping) is the swept arm, the only one that moves a world with a rivalry group
+    rival_precedence="hash",           # swept hash (SHIPPED; control) / draw
     extended_scene_cost=2,             # `H-77`, swept 1 / 2 / 3
     scene_packing_rule="greedy",       # `H-78`, swept greedy / one_per_scene / by_subject
     # `U2` / `H-124`. HOW MANY OF THE FIVE A PERSON MAY SPEND IN ONE LAP of the scene tick.
@@ -802,16 +803,23 @@ DEFAULT_FIXTURES = Fixtures(
     wear_draw=False,                   # `H-523`, swept False (control, SHIPPED) / True (pool 4, step 0.12) / True (pool 6, step 0.08)
     wear_draw_pool=None,               # `H-523`, [CALIBRATE: the wear pool], read only under `wear_draw` True; `None` refuses
     wear_draw_ob_step=None,            # `H-523`, [CALIBRATE: the obstacle's per-point size], read only under `wear_draw` True; `None` refuses
-    # B12a.12 (`09_WR_B_draws_not_thresholds` edit 3): ENDINGS ARE REACHED BY A DRAW. `False` is THE CONTROL, SHIPPED: today's reaching (an eligible
-    # row is reached), `endings_near` answers `[]`. `True` is the arm: an eligible row (`world_q._ending_edges` and an act among its antecedents)
+    # B12a.12 (`09_WR_B_draws_not_thresholds` edit 3): ENDINGS ARE REACHED BY A DRAW. `False` is THE CONTROL: today's reaching (an eligible
+    # row is reached), `endings_near` answers `[]`. `True` (SHIPPED, B98.24) is the arm: an eligible row (`world_q._ending_edges` and an act among its antecedents)
     # takes one keyed draw `(world_seed, tick, "realm", "ending:<name>")` in `world_q.endings_reached` / `endings_near`, the pool `ending_draw_pool_step`
     # per season the condition has stood (read off the opening Events' ticks) times the share of the edges it reads that an act opened, the
     # obstacle `ending_draw_ob` plus one per edge it reads that no act opened; Success or Overwhelming reaches it, Partial reports it `near`, Failure
-    # neither. The two `[CALIBRATE]` rows ship `None` (E-14; B98 sets them): the arm REFUSES with `Unspecified` naming the row while either is unset.
+    # neither. The arm REFUSES with `Unspecified` naming the row while either `[CALIBRATE]` row is `None`.
     # [JUSTIFIED: engine/season/hole_register.yaml H-524 -- `site: Fixtures ending_draw`, graded `assumption`; the source draws the ending and sizes neither the pool per season stood nor the obstacle's base, so the arm and both rows are injected and swept False / True with two planted calibrations]
-    ending_draw=False,                 # `H-524`, swept False (control, SHIPPED) / True (pool step 6, ob 0) / True (pool step 3, ob 1)
-    ending_draw_pool_step=None,        # `H-524`, [CALIBRATE: the pool per season stood], read only under `ending_draw` True; `None` refuses
-    ending_draw_ob=None,               # `H-524`, [CALIBRATE: the obstacle's base], read only under `ending_draw` True; `None` refuses
+    # B98.24 SETS THE ARM ON AND BOTH ROWS, read at the planted world of `test_in27_endings.py` (one hold opened by an act and one commit inherited, so the acted
+    # share is 1/2 and one unacted edge enters the obstacle), 200 seeds, the condition having stood 1 to 4 seasons. The carried sweep (a step of 0.5 / 1.0 / 2.0
+    # against the even line plus a difficulty level) reached the row at NO seed at standing 1 in all twelve pairs (a pool of at most 1 dice cannot clear an even line
+    # of 2.4 plus the unacted edge), so the row fell back to its premise: the arm must fire in play, which needs the pool step at the pool rule's base `pool_add`
+    # (6, one base pool per season stood, scaled by the acted share) and the obstacle at the even line `even_line(pool_add)` (0.4 a die, 2.4), the highest of the
+    # `difficulty_ob` ladder. Reached at 3 / 32 / 79 / 123 of 200 seeds at standing 1 / 2 / 3 / 4, near at 7 / 26 / 33 / 27.
+    # [ASSUMPTION; medium; Jordan to correct; revert: `ending_draw` False and both rows `None`] for all three values.
+    ending_draw=True,                  # `H-524`, swept False (control) / True (pool step 6, ob 2.4, SHIPPED)
+    ending_draw_pool_step=6.0,         # [JUSTIFIED: hole_register.yaml H-524, swept on test_in27_endings' planted world] `H-524`, `pool_add` dice per season stood, read only under `ending_draw` True
+    ending_draw_ob=2.4,                # [JUSTIFIED: hole_register.yaml H-524, swept on test_in27_endings' planted world] `H-524`, the even line of a `pool_add` pool (`sigma_leverage.even_line`), read only under `ending_draw` True
     # B12b.05 (`09_WR_B_weather_with_memory_and_the_year` edit 4): THE POOL SCALE OF AN ENDING OVER THE CONDITION OF SITES (`rosters.yaml: endings`' `site_band`
     # selector). The row's pool is the count of its selected Sites still above the band times this, through the one pool rule (`pool_of`, the shared `pool_add`
     # and `pool_floor`), so a realm with every Site fallen still rolls. Read only by a `site_band` row, and none ships. 1.0 is the unscaled count.
@@ -2203,6 +2211,34 @@ DEFAULT_FIXTURES = Fixtures(
     betrayal_band=2.0,                # `H-635`, swept None (control, revert) / 2.0 (the floor, SHIPPED) / 3.0 / +inf (total)
     # [JUSTIFIED: engine/season/hole_register.yaml H-635 -- the weight of the office's binding; no document gives one, so it is injected and swept 0 / 0.5 / 1.0 / 2.0, aim_gain's points]
     duty_weight=1.0,                  # `H-635`, swept 0 (control, revert) / 0.5 / 1.0 (SHIPPED) / 2.0
+    # v14 B51.08 (R-4; ED-IN-0408 overwriting ED-IN-0322's stored-confidence reading): A GRIEVANCE FADES THROUGH THE ONE OWNER OF FADING. On, the deed half of
+    # `person_q.grievance_against` (`_deed_grievance`, so `holds_dispute` and the betrayal band's reading) weighs each claim at `state/ledgers.py::present_confidence` (the
+    # deposit less `claim_decay_per_season` per season elapsed) and `person_q.belief_contradicts` drops a claim faded to 0, so an unrepeated wrong falls and
+    # nothing ratchets; the rate is `H-40`'s, none is added. `False` is the CONTROL and the REVERT (every claim read as deposited). SHIPS `True` on the
+    # v16 R01.motion card's "built on".
+    # [ASSUMPTION; medium; Jordan to correct; shipped `True`; revert: `False`, the control.]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-40 -- the fade rate it reads is `claim_decay_per_season`, H-40's; this switch only routes the grievance readers through it]
+    grievance_fades=True,             # `H-40`, swept False (control; revert) / True (SHIPPED, B51.08)
+    # v14 B51.04 (J-4, J-5; R-1, R-3, R-24): A PERSON'S OWN GRIEVANCE IS AN OCCASION. A holder his own ledger names over where he stands (`world_q.aggrieved_at`) is put
+    # before him as a matter to petition (`Complaint`, the class `petition` forms on; `rosters.yaml: occasion_answers.aggrieved`) once the wrongs his own ledger attributes to
+    # that holder (`person_q.grievance_against(...).deeds`, read faded when `grievance_fades` is on) reach this bar, in stance steps; for a holder whose faction he shares by seat the
+    # bar is `betrayal_band`'s. `None` is the CONTROL and the REVERT (no one is aggrieved, the occasion is empty); it opens a question and decides nothing (T-b).
+    # SHIPS 1.0 on the v16 R01.motion card's "built on", the unit a deed's step is read on (`MEMBER_BAND`'s), above which the wrong is one the person holds more than a grudge of.
+    # [ASSUMPTION; medium; Jordan to correct; shipped 1.0; revert: `None`.]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-1141 -- the bar on a grievance, drafted 1.0 (one stance step of wrongs); injected and swept None (control, revert) / 1.0 (SHIPPED) / 2.0]
+    aggrieved_threshold=1.0,          # `H-1141`, swept None (control; revert) / 1.0 (SHIPPED, B51.04) / 2.0
+    # v14 B51.12 (R-23 part 3): WHETHER A STRIFE OPENER IS KNOWN IN THE SETTLEMENT WHERE IT HAPPENED. `True` gives the kinds of `rosters.yaml: strife_kinds.opens` the reach
+    # `witness_channels.event_reach: from_strife` names (`settlement`), through the `reach` channel (`epistemic._reach_of`), so the residents hold a claim of a refusal, a damaged site, an
+    # arrest; `False` is the CONTROL and the REVERT, those kinds known by presence and telling alone. A switch, not a number. SHIPS ON on the v16 R01.motion card's "built on".
+    # [ASSUMPTION; medium; Jordan to correct; shipped True; revert: `False`.]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-1143 -- a reach, shipped on; a switch, not a number, swept False (control, revert) / True (SHIPPED)]
+    strife_reach=True,                # `H-1143`, swept False (control; revert) / True (SHIPPED, B51.12)
+    # v16 B38.83 (`U5d_SE` edit 2; A-56): WHETHER A COHORT FORMS ONLY THE HEAVY MOVES. `True`: an actor for whom `Person.is_cohort` holds is offered only the verbs of
+    # `rosters.yaml: cohort_moves` (`decision/options.py::_opening_set`, the one formation site); `False` is the CONTROL and the REVERT: a cohort is offered the whole table, as before.
+    # A switch, not a number. B38.88 flipped it: SHIPPED True, its own declared hash mover (every seeded realm run); the sweep's False is the control.
+    # [ASSUMPTION; medium; Jordan to correct; shipped False at B38.83, flipped True at B38.88; revert: `False`.]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-1145 -- a formation restriction on cohorts; two defensible games (a cohort forging a document or not), so it is injected and swept False (control, revert) / True]
+    cohort_moves_on=True,             # `H-1145`, swept False (control; revert) / True (SHIPPED, B38.88's flip)
     # v12 B21d.06 (CR-89 commit (3); A-47, A-103; ED-IN-0343, ED-IN-0345): EACH CLOCK BAND'S TRIGGER, ONE SWITCH EACH, ALL SHIPPED OFF. A switch off reads
     # nothing and moves nothing (every hash is what it was); on, the band it names is read off the PERSON'S OWN BELIEVED clock (`person_q.believed_clock`),
     # never the true one, through a term that already exists. The bands' thresholds are B21d.02's fixtures above (`ci_*`, `turmoil_*`, H-633). "The Church"
@@ -2210,10 +2246,10 @@ DEFAULT_FIXTURES = Fixtures(
     # on CR-90's reading (B21d.07 to B21d.09; the four CI bands are B98's). [ASSUMPTION; medium; Jordan to correct; revert: each switch False]
     #   `ci_pursuit_gain_on`        CI >= assertive: a Church member's `seize`, `establish`, `open_case` gain, in the `pursuit` term, the row read as aligned one step on every axis he weighs (`decision/choose.py::band_pursuit_gain`).
     #   `ci_mu_shift_on`            CI >= reach: the Church side of a social roll against a non-Church party takes one named level (`advantage_sources: church_reach`, a mu-shift; never an Ob term).
-    #   `ci_theocratic_occasion_on` CI >= mass_seizure: the Church head's next question carries the sovereign's creed (`declare`'s referent) and is mandatory (B10.71); he decides.
+    #   `ci_theocratic_occasion_on` CI >= mass_seizure: the Church head's next question carries the sovereign's creed (`declare`'s referent); he decides.
     #   `ci_church_decline_on`      CI >= dominant, >= ascendant: a non-Church man's opponent-rule verb on a Church officer his ledger names loses one valence step per band (`stance`).
     #   `turmoil_violence_relief_on` Turmoil >= tension: on a violent row the restraint of regard (a NEGATIVE stance term) is relieved by one share per Turmoil band of the row's bands (CR-87's cost).
-    #   `turmoil_vassal_war_on`     believed breakdown (Turmoil >= crisis and failed sittings): a vassal head's next question carries the sovereign's creed, no claim needed, and is mandatory.
+    #   `turmoil_vassal_war_on`     believed breakdown (Turmoil >= crisis and failed sittings): a vassal head's next question carries the sovereign's creed, no claim needed.
     #   `nation_functions_on`       every head seat carries the `goals.yaml` row `nation_functions` (seeded at build only while on: `data/goals.py::switched`), its question raised at Turmoil >= tension.
     # [JUSTIFIED: engine/season/hole_register.yaml H-636 -- a band's trigger, shipped off (CR-89 commit (3): "each shipped off"); a switch, not a number, swept False (SHIPPED, the control) / True]
     ci_pursuit_gain_on=False,         # `H-636`, swept False (control, SHIPPED) / True
@@ -2229,6 +2265,30 @@ DEFAULT_FIXTURES = Fixtures(
     turmoil_vassal_war_on=False,      # `H-636`, swept False (control, SHIPPED) / True
     # [JUSTIFIED: engine/season/hole_register.yaml H-636 -- the head seats' `nation_functions` goal row, shipped off (CR-89: "revert: no row"); swept False (SHIPPED) / True]
     nation_functions_on=False,        # `H-636`, swept False (control, SHIPPED) / True
+    # B51.01 (v16 R01.motion, R-5, R-26). THE CONSTITUTION IN FORCE WHEN THE REALM'S HEAD SEAT IS VACANT, a key of `arrangements.yaml: context.constitutions` (a closed arm, `CONSTITUTION_ARMS`).
+    # `world_q.constitution_in_force` reads the faction of the head seat's holder; with no holder it reads this, and only then. A shipped realm's head seat never changes hands, so it reads `crown`.
+    # [ASSUMPTION; medium; Jordan to correct; revert: none needed, it is the reading a vacant seat had before the key existed]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-1146 -- site: Fixtures default_constitution; R-26 gives the third branch and no value, `crown` is the one row every realm has, swept crown (SHIPPED) / theocracy / commune]
+    default_constitution="crown",     # `H-1146`, swept crown (SHIPPED) / theocracy / commune
+    # B51.06 (v16 R01.motion, J-3, R-8). WHETHER A COURT READS THE ERA'S STANDING CONDITIONS. `True`: `seam/wrappers/sigma.py::proceeding_input` reads the `context.strife` row `world_q.strife_in_force` names for the
+    # open era (`arrangements.yaml: context.strife_of`), so a proceeding in a realm at war runs the `war` row's turns, unrest and gravity; `False` is the CONTROL and the REVERT: every proceeding reads `peace`, as before the key.
+    # A switch, not a number. SHIPS ON on the v16 R01.motion card's "built on" (ED-IN-0408's J-3): a realm with a war standing moves play here, a declared mover.
+    # [ASSUMPTION; medium; Jordan to correct; shipped True; revert: `False`.]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-1148 -- a read of the era's conditions by the court, shipped on; a switch, not a number, swept False (control, revert) / True (SHIPPED)]
+    court_reads_strife=True,          # `H-1148`, swept False (control; revert) / True (SHIPPED, B51.06)
+    # v16 B38.84 (B38.51 §1, ruling 3's default). WHAT THE WALLS OF A PLACE WEIGH AGAINST A RIOT IN IT, in obstacle: the term `garrison` is `garrison_step x world_q.fortification_of` of the
+    # subject rung (in [0, 1]; `sigma.py::_garrison_term`, read for the row offered to `Restive`). DRAFTED AT 1.0, NOT SHIPPED AT 0 (CLAUDE.md §0.2: nothing ships inert): a fully walled
+    # place adds one unit of obstacle, an unwalled one none. [ASSUMPTION; medium; CALIBRATE; Jordan to correct; revert: 0, which unlists the term]
+    garrison_step=1.0,                # [JUSTIFIED: hole_register.yaml H-1150, B38.84 -- the design drafts 1.0 and no document derives it; swept 0 (control, revert) / 0.5 / 1 (SHIPPED)]
+    # v14 B51.11 (J-4; R-15, R-16; ED-IN-0408, `holonic` §22.4 clause 4): THE GATHERING. Of the persons standing under one seat's purview, those whose OWN ledger holds its holder past
+    # `gathering_join` (`person_q.aggrieved_toward`, B51.04's predicate) are counted by weight (`world_q.aggrieved_share`); when the counted weigh at least `gathering_band` of all under the seat
+    # and number at least `gathering_floor` distinct persons, each of them, and nobody else, is asked: the holder as a matter to petition and the place to rise at (`occasion_answers.gathering`).
+    # `gathering_band` `None` is the CONTROL and the REVERT (no share is read; the join and the floor are read only when the band is set). SHIPS ON at R-16's ruled 1/3, 0.5 and 3
+    # (`10_design_ruled_part3.md`, ED-WR-0024; Jordan's delegated ruling, 2026-12-16: `None` is the revert value, not ruled content). [ASSUMPTION; medium; Jordan to correct; revert: `gathering_band=None`.]
+    # MEASURED ON at seeds 0 to 2, two seasons, PYTHONHASHSEED=0: 0 stamps at each, the seed-0 hash equal to the control's; nobody under any seat holds a deed past the join (`deeds>0` 0). P8 (plan 1.2 pt 4) deletes it.
+    gathering_band=1 / 3,             # [JUSTIFIED: hole_register.yaml H-1151, B51.11 -- a third of the weight under the seat, the design's draft; no document derives it; swept None (control, revert) / 1/3 (SHIPPED, R-16) / 1/2]
+    gathering_join=0.5,               # [JUSTIFIED: hole_register.yaml H-1152, B51.11 (read only while `gathering_band` is set) -- half a deed step, below the 1.0 a petition needs (H-1141): a man joins a gathering on less than he files on; swept 0.25 / 0.5 (SHIPPED) / 1.0]
+    gathering_floor=3,                # [JUSTIFIED: hole_register.yaml H-1153, B51.11 (read only while `gathering_band` is set) -- three distinct ledgers, so one heavy cohort alone is no gathering; the design's draft; swept 2 / 3 (SHIPPED) / 5]
 )
 
 
@@ -2250,12 +2310,14 @@ UTTER_CONTENT_OFF, UTTER_CONTENT_ON = UTTER_CONTENT_ARMS
 #: B12c.02: `labour_mode`'s two arms, the control first (`off` yields as before; `on` is the hands' ratio, `world_q.labour_ratios`).
 LABOUR_ARMS = ("off", "on")
 LABOUR_OFF, _ = LABOUR_ARMS
+#: B51.01: `default_constitution`'s arms are the keys of `arrangements.yaml: context.constitutions`, read from the loaded table (one owner), the control (`crown`) first.
+CONSTITUTION_ARMS = tuple(CONTEXT["constitutions"])
 #: B23.05: `entry_draw`'s two arms, the control first (`off` reads every unopposed entry as aggression; `on` draws, `world_q.entry_ending`).
 ENTRY_DRAW_ARMS = ("off", "on")
 ENTRY_DRAW_ON = ENTRY_DRAW_ARMS[1]
 #: B23.05 (A-76 (B)): `parliament_reading`'s two arms, the shipped first (`bench` any working realm bench; `body` the Court Parliament's, H-90, unbuilt).
 PARLIAMENT_READINGS = ("bench", "body")
-CLOSED_ARMS = {"evidence_from": EVIDENCE_ARMS, "route_pricing": ROUTE_PRICING_ARMS, "road_hazard": ROAD_HAZARD_ARMS, "hunger_loss": HUNGER_LOSS_ARMS, "labour_mode": LABOUR_ARMS, "utter_content": UTTER_CONTENT_ARMS,
+CLOSED_ARMS = {"default_constitution": CONSTITUTION_ARMS, "evidence_from": EVIDENCE_ARMS, "route_pricing": ROUTE_PRICING_ARMS, "road_hazard": ROAD_HAZARD_ARMS, "hunger_loss": HUNGER_LOSS_ARMS, "labour_mode": LABOUR_ARMS, "utter_content": UTTER_CONTENT_ARMS,
                "entry_draw": ENTRY_DRAW_ARMS, "parliament_reading": PARLIAMENT_READINGS}
 #: B12b.44 (CR-22, `H-11`): `subsistence_weight`'s x1 arm, THE CONTROL, as `DIFFICULTY_OB_CONTROL` is `H-424`'s. The shipped x5 is `rosters.yaml`'s row;
 #: a test whose scenario is sized at grain 2, salt 1 plants this through `DEFAULT_FIXTURES.sweep("subsistence_weight", SUBSISTENCE_X1)`.
