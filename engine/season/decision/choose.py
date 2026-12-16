@@ -1272,7 +1272,7 @@ def make_ranker(fx: "Fixtures", verbs: Optional[frozenset] = None,
         # the seven-axis basis once per deliberation (IN-08 H9's `scar_weight_shift` is read there). It does not depend on `c`; `deliberation_memo` is its owner.
         # v9 IN-18 `G2`: term 2 by the role the subject plays (`stance_term`; `legacy` is the
         # pre-G2 `stance_toward(p, c.subject)`). `memo` holds one regard per subject per call, and
-        # the two hoisted per-deliberation factors under tuple keys (`score_terms`).
+        # the hoisted axis weights and the `_AIM` cache under tuple keys (`score_terms`).
         memo: dict = deliberation_memo(p, fx)
         # CR-17: the person's believed-odds query rides his View (`View.odds`); a View built without one
         # (a test's, a callback's) answers None and the pursuit term stays as it was.

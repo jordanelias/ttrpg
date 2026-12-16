@@ -1643,7 +1643,7 @@ SCAR_WEIGHT_SHIFT_AT = 2  # [JUSTIFIED: the ruled threshold, not a swept value -
 SCAR_CRISIS_AT = 3  # [JUSTIFIED: the ruled threshold, not a swept value -- `ED-IN-0261` rules 3+ as the terminal crisis; the draft's G-Q6 gives the mechanism]
 
 
-#: v9 IN-71 (H-188, Jordan 2026-09-27: *"faith as a pursuit is strongly modulated by religious
+#: v9 IN-71 (H-188, deleted at R02.ch, `71db060bc`; Jordan 2026-09-27: *"faith as a pursuit is strongly modulated by religious
 #: conviction"*): THE PURSUIT THE CONVICTION SCALES (`faith` is `doctrine`, RS-2) and THE CONCERNS
 #: WHOSE MEMBERS ARE RELIGIOUS (`AFFILIATION_CONCERNS`, IN-64's key; `altonia` is civic, not a
 #: theology, ED-IN-0293). Names of a pursuit and of two concerns -- each checked against its roster
@@ -1670,7 +1670,7 @@ def religious_intensity(p: Person) -> float:
 
 def crisis_weights(p: Person, shift: float = 0.0, hold: str = _CONTROL_SCAR_HOLD, mass: float = _CONTROL_SCAR_MASS) -> dict:
     """`p`'s pursuit weights as the chooser should read them: the threshold-2 scar shift below, THEN
-    `doctrine` scaled by religious conviction (v9 IN-71, H-188; the one site every reader projects).
+    `doctrine` scaled by religious conviction (v9 IN-71, H-188 at `71db060bc`; the site every reader projects).
     `choose`'s pursuit dot, `deeds_judged` and the telling weights all read this vector.
 
     `doctrine` is multiplied by `religious_intensity(p)` -- `w_doctrine * intensity * row_doctrine`
@@ -1680,7 +1680,7 @@ def crisis_weights(p: Person, shift: float = 0.0, hold: str = _CONTROL_SCAR_HOLD
     untouched. A person whose `conviction` is `{}` has no religious content recorded -- ABSENT IS NOT
     HELD, never 0 (IN-63) -- so his `doctrine` is read unscaled, as before IN-71 [ASSUMPTION; medium;
     Jordan to correct -- found at the v9 B-X close: as first built, `{}` read intensity 0 and ZEROED
-    `doctrine` for every corpus (`build_at`) world, the very hazard H-188's `cite:` named; revert: scale
+    `doctrine` for every corpus (`build_at`) world, the very hazard H-188's `cite:` (at `71db060bc`) named; revert: scale
     a conviction-less person by 0]. A STORED 0 on every religious member is a held rejection and does
     zero it.
     """
