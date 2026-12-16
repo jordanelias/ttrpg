@@ -9284,6 +9284,19 @@ rows:
     cite:      "`engine/season/tests/test_cr106_church_sites.py`: (1) a planted worship Site on a rung another faction holds reads the Church, and with its cell null reads the holder; (2) a consistent rename changes no reading; (4) no row carrying `site:` mints none. Revert: rename the three rows (a wholesale rename is one edit to `site_kinds` and each table's keys); delete the cells and every Site reads its rung's holder."
     source:    "workplan v12 B11F1.01 (CR-106); proposals/2026-11-08-flow-conditioning/content_church_sites.yaml PART 1"
 
+  - id:        H-1343
+    tier:      1
+    hole:      "A JOURNEY TURNS BACK MORE OFTEN THAN IT ARRIVES. B22.08 draws `move` and `migrate` on the prize `a task` at difficulty `routine`, with every obstacle term (`distance`, `winter`, `body_below_first_band`, ...) shipping 0. Hand-built world, `p_low` from `Hh` to `S`, 200 acts (act id and tick varied): `travel.moved` 71, `travel.turned_back` 129; the realm over two seasons at seeds 0, 1, 2 (`aperture 2`): `travel.moved` 1 / 1 / 1, `travel.turned_back` 2 / 5 / 2. A one-hop trip to an adjacent place fails about two times in three, so a player's expectation that an ordinary short journey mostly arrives is contradicted (premise-check P1, R04.c6/1). The draw is the same pool-against-`routine` composer `found` and `build` use (`opposed_attribute` is read by nothing on an `a task` row); the item names no figure and says `routine` is the control, so nothing here is a code defect: it is the authored difficulty, the pool default and the unwired `distance` member (`seam/wrappers/sigma.py::_carries_a_store` keys on the Needy class). The realm line `move` executed share above the parent's is not met by this build (executed 2 of 82 at seed 0 two seasons before; 3 `travel.moved` over three seeds after)."
+    kind:      "MEASUREMENT"
+    owner:     "S-R04.c6.01 (R04.c6/2): the one reading of why `move` attempts fail, then one edit at the owner; the difficulty level or the pool default is content (D-19) and is Jordan's to correct"
+    grade:     "measured"
+    default:   "built at `routine`, no obstacle terms"
+    site:      "`engine/season/verb_table.yaml` rows `move`, `migrate` (`difficulty`); `engine/season/seam/wrappers/sigma.py` (`_read_social_roll`, `_carries_a_store`); `rosters.yaml: difficulty_levels`"
+    sweep:     ["move from Hh to S, 200 acts, difficulty routine vs plain: bands", "aperture 2 --seeds 0 1 2: travel.moved and travel.turned_back counts"]
+    unblocks:  "the `move` executed-share realm line of R04.c6; `travel.moved` as a witnessed Event"
+    cite:      "B22.08 (`FORK:81e389745:workplans/valoria_master_workplan_v12_part33.md#B22.08`); S-R04.c6.01; H-329."
+    source:    "R04.c6/1 methodology-close Phase 1 (premise-check P1), read on this PR's tree"
+
   - id:        H-950
     tier:      1
     hole:      "B25.19 WAS BUILT PAST A STOPS IF THAT LITERALLY HELD. Its instruction 0 reads: *B11's close reads two-hop told chains at 0 at two or more of three seeds ... the item stops (`STOPPED`) with the reading, and the row stays declined.* `test_rumour.reading(seed, arm)[\"two_hop\"]`, realm seeds 0-2, two seasons, `PYTHONHASHSEED=0`, reads 0 / 0 / 0 under both arms (the control and `said_slant: unshared_first` with `telling_hearers: seen_since_move`) on the batch's open tree `cfa3252` and on the closing tree. The item's first BUILD NOTE said the stop cleared on a test that does not exist; the Phase 2 close found it. B25.19 (the `tie` / `knot` split, `tie` drawn and individual), B25.20 (`tie_gain` 0.5, `tied()`) and B25.28 (`untied`, `individual`) stand on it. What the stop guarded is that the relation term has chained claims to read; it reads none, so `tie_gain` is inert in the realm, and the verb itself executes only in hand-built worlds and at one seed (H-948). The alternative is to revert the three items, restoring the declined `tie / knot` row."
