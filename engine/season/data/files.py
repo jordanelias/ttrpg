@@ -160,9 +160,9 @@ LOOP_DIR = PACKAGE_DIR / "loop"
 def loop_modules() -> tuple:
     """EVERY `.py` UNDER `loop/`, DISCOVERED. The season loop's source corpus.
 
-    ⚠ **`DRIVER_PY` ALONE IS NOT THE LOOP (ED-IN-0206).** `04_CODE_ARCHITECTURE.md` §A.2:134 makes
+    ⚠ **THE DRIVER ALONE IS NOT THE LOOP (ED-IN-0206).** `04_CODE_ARCHITECTURE.md` §A.2:134 makes
     `loop/` *"driver + six steps"*, so the six step bodies live in their own modules, and a guard
-    reading `files.DRIVER_PY` by fixed path would NARROW IN SILENCE over every write site the six
+    reading the driver by fixed path would NARROW IN SILENCE over every write site the six
     steps took with them. The fix is the one `package_modules` states below: **compute the
     corpus, never list it.**
 

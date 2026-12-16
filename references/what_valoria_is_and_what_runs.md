@@ -87,7 +87,7 @@ outcomes back up. No session boundaries, no GM adjudication, no `GameMode` enum.
 - Continuous mode: `Normal(0.40·N, 0.800·√N)`, so pools and obstacles may be fractional.
 - σ-leverage (`sigma_leverage.py`): named advantage levels (minor .25 → major 1.0) become a μ-shift,
   soft-capped at `1.5·tanh(x/1.5)`.
-- **One ladder for every scale.** A subsystem does not vary it (the `BandExtension` veto seam was deleted at R05.del S-R05.03). No
+- **One ladder for every scale.** A subsystem does not vary it: no wrapper passes the `BandExtension` veto seam (ED-SC-0032), which itself leaves at R05.del/2. No
   holdout remains (`tests/valoria/test_degree_ladder_single_owner.py` holds an empty `HELD`).
 
 ---
@@ -153,7 +153,7 @@ Read 2026-09-05 off the campaign driver, which was deleted at `28-iii` (`FORK:5c
 **It ran all fifty seasons and a tiebreak named Crown** (`held×10 + L + len(territories)`), because a
 GD-1 victory cannot fire (§3 row 2). `stub_hits == 100` is two deliberate refusals per season ×50 —
 `generate_npc` and `form_knot`, neither of which has a canon-named trigger or count, both recorded
-through `stubwire` rather than invented. Those two are the stub calls `tools/m1_acceptance.py` reports.
+through `stubwire` rather than invented. (The stub counter and m1_acceptance's stub row were deleted at R05.del/1.)
 
 **So the honest description of the shipped campaign is: four factions take weighted actions for fifty
 seasons, battles resolve properly, and then a tiebreak names someone.** The parts run; the world does

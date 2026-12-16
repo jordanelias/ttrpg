@@ -6,18 +6,18 @@ port to Godot, because the Python sim is the ORACLE the port validates against a
 cannot validate against a gap (CLAUDE.md §7; ED-1050's port-never-corrects-its-oracle
 rule is vacuous where the oracle does not cover the behaviour). Left as a phrase,
 "fully simulatable" is unbounded and becomes the scope problem it was meant to end.
-This file makes it five falsifiable rows.
+This file makes it three falsifiable rows.
 
 WHAT CHANGED (S2, workplans/return_to_game_queue.yaml, ED-IN-0112). The "headless season run
-that does not exist" this file used to name as the blocker for rows 1-2 DID exist —
+that does not exist" this file used to name as the blocker for the determinism row DID exist —
 the old campaign driver's run_campaign (since deleted, 28-iii) ran 50-season campaigns in ~2.5s with a
-deterministic KeyLog hash. Rows 1 and 2 were blocked only because nothing pointed this oracle at it; they
-are now MEASURED from a real headless 1-season probe run (`_run_probe_season` below). Row 5 is
+deterministic KeyLog hash. The determinism row was blocked only because nothing pointed this oracle at it; it
+is now MEASURED from a real headless 1-season probe run (`_run_probe_season` below). The invariant row is
 MEASURED since 2026-09-14: engine/season/harness/invariants.py sweeps eight run-time
 invariants over 24 headless seeds x 4 seasons. Its narrower forerunner,
 tests/valoria/test_dice_engine_properties.py, stands unchanged at the individual-engine
 level. ⚠ Two of that sweep's predicates over-fired before it was right — one invented 136
-violations, one criminalised the probe world's only motive — and row 5's docstring carries
+violations, one criminalised the probe world's only motive — and the invariant row's docstring carries
 that history, because a clean row with no account of how it got clean is the thing this
 file exists not to produce.
 A gate that reports readiness it has not measured is worse than no gate — it is the
@@ -26,10 +26,9 @@ row below reports its real value, pass or fail, never a guess (CLAUDE.md §0.1 p
 
   row                     measurable today?  unblocked by
   ----------------------  -----------------  ---------------------------------------
-  2 determinism           YES (S2)           a headless season run (2 seeds)
-  3 key_log_closure       PARTIAL            static contract check now; full at run
-  4 m1_junctures          YES                the progress board
-  5 invariant_violations  YES                a season-run invariant sweep
+  determinism             YES (S2)           a headless season run (2 seeds)
+  nine requirements       DOC-DERIVED        the requirements register's `status:` strings
+  invariant_violations    YES                a season-run invariant sweep
                                               (engine/season/harness/invariants.py, 8 predicates)
 
 USAGE
@@ -64,7 +63,7 @@ REPO_ROOT = ci_common.REPO   # ONE OWNER (plan G7, ED-IN-0159 §8.3)
 # Jordan ruled 2026-09-07 that **`engine/season/` IS THE HEAD** (`HANDOFF_IN.md`: *"#371 EXISTS.
 # `engine/season/` IS THE HEAD. THE DECOMPOSITION WAS DONE ON THE PROTOTYPE"*), and `ED-IN-0204`
 # adopted the season loop in full. This file went on measuring the prototype for six days, which
-# means the MILESTONE GATE was certifying a model the repository had already replaced — and row 1's
+# means the MILESTONE GATE was certifying a model the repository had already replaced — and the old row 1's
 # two failing stubs were stubs in code nobody is going to ship.
 #
 # That is worse than a stale pointer. `CLAUDE.md` §0.2 makes `m1_acceptance` the one reading it
@@ -72,7 +71,7 @@ REPO_ROOT = ci_common.REPO   # ONE OWNER (plan G7, ED-IN-0159 §8.3)
 # nothing useful: it answers the question it was built to answer, incorrectly, in the direction
 # that looks like progress. Caught by Jordan, 2026-09-13, on being told what row 1 was blocked on.
 #
-# Imported defensively — never fatally — so a broken import degrades rows 1-2 back to `blocked`
+# Imported defensively — never fatally — so a broken import degrades the determination row back to `blocked`
 # with the real exception named, rather than crashing every other row's output.
 sys.path.insert(0, REPO_ROOT)
 try:
@@ -87,7 +86,7 @@ except Exception as _exc:  # pragma: no cover - defensive; surfaced via row deta
     _populated = None
     _ENGINE_IMPORT_ERROR = _exc
 
-#: The N of row 5's "N seeds". 24 headless seasons is ~3s measured (0.13s/season),
+#: The N of the invariant row's "N seeds". 24 headless seasons is ~3s measured (0.13s/season),
 #: which keeps a gate humans run interactively honest without making it a chore.
 M1_SWEEP_SEEDS = 24
 M1_SWEEP_SEASONS = 4
@@ -100,8 +99,8 @@ M1_POP_SEASONS = 1
 REQUIREMENTS = os.path.join('engine', 'season', 'requirements.yaml')
 CONTRACTS = os.path.join('references', 'module_contracts.yaml')
 
-# Fixed probe seed for rows 1-2 (S2). FIXED, not time-derived: CLAUDE.md §0.1 point 4 — "a
-# number without a control is not a measurement" — and the control here is that both rows read
+# Fixed probe seed for the determination row (S2). FIXED, not time-derived: CLAUDE.md §0.1 point 4 — "a
+# number without a control is not a measurement" — and the control here is that the row reads
 # the SAME seed's probe run, so a --summary invocation an hour from now reproduces the same
 # content_hash a reader can independently re-derive. Value
 # is arbitrary (the queue step's authoring date, S2/ED-IN-0112); only its fixedness matters.
@@ -129,9 +128,9 @@ def _run_probe_season(seed):
     Returns a `_Probe`: `(content_hash, events)`.
 
     ⚠ `headless`, NOT `populated`. The 46-person world (`ED-IN-0223`) is the better world and the
-    wrong probe for THESE TWO ROWS: same-seed determinism depends on cast
+    wrong probe for THIS ROW: same-seed determinism depends on cast
     size, and the populated world costs ~10s per season against this one's fraction of a second on
-    a gate that runs on every push. The cast matters to rows 4-5 and to `R-01`..`R-09`, not here.
+    a gate that runs on every push. The cast matters to the invariant row and to `R-01`..`R-09`, not here.
     Stated because "use the better world" is the obvious objection and the answer is a measurement,
     not a preference.
     """
@@ -220,7 +219,7 @@ def row_nine_requirements():
     conjuncts at `holds: yes` beside them (`conjuncts held <h> of <m>`). That is stronger than the
     board it replaces -- `register --requirements` refuses a `met` row any conjunct of which is
     not `yes`, and resolves each read conjunct's `argv` statically -- but nothing here executes the
-    game. Rows 1, 2 and 4 do; this one must not read like them.
+    game. The determinism and invariant rows do; this one must not read like them.
     """
     path = _repo(REQUIREMENTS)
     try:
@@ -358,8 +357,8 @@ def collect():
         'measured': len(measured),
         'blocked': len(blocked),
         'failed': len(failed),
-        'note': ('Rows 1, 2 and 4 are measured from real headless seasons. Row 3 is DOC-DERIVED '
-                 '(the nine requirements) and says so in its own detail. The old row 3 (key_log_closure) was RETIRED with '
+        'note': ('The determinism and invariant rows are measured from real headless seasons. The nine-requirements row is DOC-DERIVED '
+                 '(the nine requirements) and says so in its own detail. The key_log_closure row was RETIRED with '
                  'the Key substrate on 2026-09-16 (ED-IN-0232) rather than left to report a '
                  'vacuous 0 over an emptied registry. This gate reports what it measured and '
                  'never guesses the rest.'),

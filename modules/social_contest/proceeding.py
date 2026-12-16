@@ -300,7 +300,7 @@ def _counted(inp, board) -> tuple:
 
 def _lever(inp, st) -> float:
     """THE BOARD ON THE CLOSING DRAW'S LEVERAGE CHANNEL (HEAR_B "How a sitting runs" 4; A-25): one `proof_level` per whole unit of the standing weight toward
-    `for` (rounded half up) less one per whole unit toward `against` -- `roll.standing_levels`, the same counter the roll's own exhibits are read with (B24.21: the net was once truncated here, two ladders for one quantity) -- The standing weight is the board's items and the matter's filed exhibits together (`_counted`; B24.20: the exhibits' `proofs` levels reach a sitting's
+    `for` (rounded half up) less one per whole unit toward `against` -- `roll.standing_levels`, the same counter the roll's own exhibits are read with (B24.21: the net was once truncated here, two ladders for one quantity). The standing weight is the board's items and the matter's filed exhibits together (`_counted`; B24.20: the exhibits' `proofs` levels reach a sitting's
     close, as they reach the single roll). It reaches the leverage and never the obstacle: nothing favourable is subtracted. `0.0` for an empty board and an empty case file, whatever the settings."""
     D = inp.dials
     n_for, n_against = standing_levels(_counted(inp, st.board), "for")      # the roll's own counter (B24.21): one rounding for one quantity
@@ -790,7 +790,7 @@ def menu(inp, st, mover, turns_left, frames=None, objects=None, acc=1.0) -> tupl
                     mu = mean(lambda h: mu_of(st, h, g, a, rel, pool, 0.0, False, e_drift, over, effect == "answer" and tg.first))
                     if effect == "answer":           # bounded both ways by how far the answered item stands (C1)
                         ev = min(tg.weight, _epos(mu, sd)) - D["flop"] * min(tg.weight, _epos(-mu, sd))
-                    else:                            # a win halves the origin's items, a failure costs a level (HEAR_B's table)
+                    else:                            # a win halves the origin's items (HEAR_B's table); a failure costs nothing since fault_step left
                         p = _p_up(mu, sd)
                         ev = p * _worth(inp, _wsum(i.weight for i in _standing(inp, st.board) if i.origin == tg.origin) / 2.0)
                     out.append((mid, g, tg.id, rel, ev, _p_up(mu, sd), frames.get(g)))

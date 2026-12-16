@@ -18,19 +18,8 @@ same shape as its four sibling exports: the markdown/YAML stays the AUTHORED, re
 code reads the cooked artifact. Emitting a generated `.py` would put executable code in a directory
 whose whole contract is "typed data the Godot port ingests", and would give the port nothing.
 
-WHAT THE `unimplemented` BLOCK RECORDS. This tool does not resolve roster disagreements; it
-RECORDS them in its `unimplemented` block, because each needs a ruling and not a value edit.
-
-ITS LAST ROW, `fac_intel_multiplier`, DIED AT PLAN POSITION `29b` (2026-10-01) with `game_state.py`, the
-`Faction` dataclass and the `fac.*` descriptor block it described; the block is empty again. The two it
-carried before that (the 5-vs-6 faction-stat gap, the unimplemented per-stat floors) closed earlier and
-died with the same block.
-
-An EMPTY `unimplemented` block is the correct state when nothing is outstanding, and it is not a
-licence to keep it empty: `tests/valoria/test_descriptors_runtime.py` pins the exact expected set,
-so a silent addition fails as loudly as an unauthorised deletion. ⚠ AND THE EMPTY STATE IS NOT
-EVIDENCE THE REGISTER IS COMPLETE — it was empty for three weeks while `fac.intel` was
-outstanding. The pin catches what enters this block; nothing catches what never reaches it.
+THERE IS NO `unimplemented` BLOCK: it was empty since `fac_intel_multiplier` died at plan position `29b`,
+nothing but its own pin read it, and it left at R05.del/1.
 
 THE AFFILIATION ROSTER CARRIES ITS `concerns` (v9 IN-64, ED-IN-0293 (2)): the grouping of members
 under the Church, Einhir and Altonia that `engine/season/data/cast.py::conviction_of` refuses a cast
@@ -390,14 +379,6 @@ def build():
         'settlement_stats': _section(reg, 'settlement_stats'),
         'practitioner_stats': _section(reg, 'practitioner_stats'),
         'territory_stats': _section(reg, 'territory_stats'),
-        # ⚠ EMPTY, AND THAT IS A RESULT RATHER THAN A DELETION. This block carries RATIFIED canon decisions
-        # the executable model has not implemented, each naming what it needs. Its last row,
-        # `fac_intel_multiplier` (a multiplier for `fac.intel` in `engine.autoload.game_state.MULTS`), died at plan
-        # position `29b` with `game_state.py`, `Faction` and the `fac.*` descriptor block it described. An empty
-        # register is the correct state when nothing is outstanding and it is NOT a licence to keep it empty:
-        # `tests/valoria/test_descriptors_runtime.py` pins the exact expected set, so an unauthorised deletion AND
-        # a silent addition both fail there. ⚠ The empty state is not evidence the register is complete.
-        'unimplemented': {},
     }
 
 
@@ -412,8 +393,7 @@ def main(argv):
                   f'Run: python3 tools/export_descriptors.py')
             return 1
         d = json.loads(text)
-        print(f'[descriptors] OK — {d["attributes"]["count"]} attribute(s), '
-              f'{len(d["unimplemented"])} unimplemented ratified item(s).')
+        print(f'[descriptors] OK — {d["attributes"]["count"]} attribute(s).')
         return 0
     with open(OUT, 'w') as fh:
         fh.write(text)

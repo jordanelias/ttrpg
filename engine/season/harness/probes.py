@@ -1269,10 +1269,8 @@ def f2():
 @probe("F3", "a faction acts", "S3-L1", by="no-signature",
        tests="a faction must be able to take an action of its own")
 def f3():
-    w = tiny_world()
     from ..state.carriers import Act
     actor_field = Act.__dataclass_fields__["actor"]
-    list(w.propositions) + ["prop_any"]
     raise Forbidden(
         "a faction taking an action of its own", "S3-L1",
         needs="a named person at a venue",
@@ -2730,6 +2728,11 @@ def a37():
     # `U2`: ONE PASS, because the claim is the ORDER of several acts inside one `resolve` — under
     # the shipped `scenes_per_lap = 1` each lap resolves one act and the ordering is trivial.
     w = _one_pass(tiny_world())
+    # Both acts must be ADMITTED, or `resolved` is empty and the order assertion is vacuous: `move`
+    # needs a `contain` path from the mover to `to`, `utter` needs a claim held on its subject.
+    _held_self(w, "p_low")
+    w.add_tenure(Tenure("t_a37_in", "p_low", "Hh", "contain", 0))
+    w.add_tenure(Tenure("t_a37_hh", "Hh", "S", "contain", 0))
     seen = []
     def choose(p, v, s, ask_budget):
         if p.id != "p_low":
@@ -2739,10 +2742,12 @@ def a37():
         # that ACTS sort by their verb's stratum (`stratum_of`); the two verbs are at the two ends of S27's order (`social` 4, `movement` 0).
         # `utter` since v9 SC-01 step 12 (`A28`'s note): a bare `speak` never reaches `resolved`.
         # [JUSTIFIED: stratum 4 is the last of S27's five strata (`STRATA`, 0..4), submitted first so the probe's order is the reverse of the fold's]
-        return [Act_(w, p, "utter", key="s4"),
-                Act_(w, p, "move", key="s0")]
+        return [Act_(w, p, "utter", key="s4", payload={"subject": p.id}),
+                Act_(w, p, "move", key="s0", payload={"to": "S"})]
     # `U2`: the subject is the fold's stratum ORDERING over one submitted set. See `once`.
-    seen.extend((stratum_of(a), a.verb) for a in _run_d(w, once(choose)).resolved)
+    # `utter` is a contested cell, so the fold needs the caller's depth bound (`S39.3`).
+    seen.extend((stratum_of(a), a.verb) for a in _run_d(w, once(choose), contest_max_depth=3).resolved)
+    assert len(seen) == 2, seen
     assert [x[0] for x in seen] == sorted(x[0] for x in seen), seen
     return (f"PASS: submitted reversed, resolved {seen}. S27's FIVE STRATA -- {list(STRATA)} -- "
             "order the fold BEFORE the content-derived key breaks ties within a stratum. Rev 2 "

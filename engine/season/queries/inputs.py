@@ -449,8 +449,7 @@ EXCLUDED_STAGE, EXCLUDED_CELLS = "excluded", 5
 ANSWERED_STAGE, ANSWERED_CELLS = "answered", 6
 
 
-# B24.38 -- THE STAGE A BENCH'S ADJOURNMENT WRITES, beside the exchange stages (the ONE OWNER of the shape; `loop/effects_information.py::_eff_determine` writes it, `queries/world_q.py::adjournments`
-# reads it): `("adjourned", the bench member whose `adjourn` held the sitting)` -- two cells like an exchange's `(kind, item)`, the second a person because an adjournment enters no item.
+# B24.38 -- THE STAGE A BENCH'S ADJOURNMENT WRITES, beside the exchange stages (the ONE OWNER of the shape; `loop/effects_information.py::_eff_determine` writes it; no game reader of the stage yet): `("adjourned", the bench member whose `adjourn` held the sitting)` -- two cells like an exchange's `(kind, item)`, the second a person because an adjournment enters no item.
 # [JUSTIFIED: `adjourned` 2 cells: the cell count of the stage shape written above, a width read to tell one stage from another in a case file's `Record.stages` (B24.38), not a tunable.]
 ADJOURNED_STAGE, ADJOURNED_CELLS = "adjourned", 2
 

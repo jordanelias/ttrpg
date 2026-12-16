@@ -147,18 +147,18 @@ def test_a_partial_notice_names_the_event_and_not_the_hand_and_a_failure_nothing
     assert seen_partial > 0 and seen_failure > 0, (seen_partial, seen_failure)
 
 
-def test_an_overwhelming_notice_is_seen_in_full():
-    """The graded outcomes' last two: a witness (`inquiry` 7) whose draw is Overwhelming holds the deed at `confidence_default`, and one whose draw is a Success holds it at the `off` confidence
-    exactly. Over 40 world seeds both bands are met."""
+def test_an_overwhelming_and_a_success_notice_both_deposit_the_default_confidence():
+    """The graded outcomes' last two: since `competence_gain` left, a witness (`inquiry` 7) whose draw is Overwhelming and one whose draw is a Success both hold the deed at
+    `confidence_default`, the `off` confidence exactly. Over 40 world seeds both bands are met."""
     full = DEFAULT_FIXTURES.get("confidence_default")
     met = Counter()
 
-    def poor_reader(w):
+    def trained_witness(w):
         w.persons["p_mid"].capability["inquiry"] = 7
 
     for seed in range(40):
-        (w_off, _d, e_off), (w_on, _d2, e_on) = (_forged(OFF, seed, plant=poor_reader),
-                                                 _forged(ON.sweep("notice_ob", "plain"), seed, plant=poor_reader))
+        (w_off, _d, e_off), (w_on, _d2, e_on) = (_forged(OFF, seed, plant=trained_witness),
+                                                 _forged(ON.sweep("notice_ob", "plain"), seed, plant=trained_witness))
         w_on.discard_caches()
         band = epistemic.notice(w_on, "p_mid", e_on, HEAD)
         kind_conf = lambda w, e: [c.confidence for c in w.persons["p_mid"].ledger if c.predicate == e.kind]      # noqa: E731

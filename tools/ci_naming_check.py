@@ -92,7 +92,7 @@ EXCLUDE = (
     'references/ci_checks_registry.yaml',
     'references/proper_noun_registry.yaml',
     # generated glossary bundles carry the deprecated aliases AS DATA (the "from"
-    # side of each mapping, generated from alias_registry/names_index) — same
+    # side of each mapping, generated from names_index) — same
     # rationale as the source registries above; a regen must not trip the gate.
     'tools/observability/lexicon',          # lexicon.json, lexicon_data.js
     'tools/observability/console.html',     # embeds window.VALORIA_LEXICON

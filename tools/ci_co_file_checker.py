@@ -7,7 +7,7 @@ Runs in CI. Checks that commits satisfy co-file requirements:
 
 Uses git diff to get changed files. Exits 1 on violation.
 """
-import sys, os, re
+import sys, os
 
 # Shared diff oracle — one definition of "what changed", used by CI, the
 # pre-commit hook, and the tests. (Was previously copy-pasted into this file

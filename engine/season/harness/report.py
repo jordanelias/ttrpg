@@ -1,9 +1,9 @@
 """The run's record: `results.json` and `TRACE.txt`, the SOLE emitter of `runs/` (W15, guardrail G7).
 
 `trace_log.py` is the channel; `run_cases.main()` fills it and returns the report. This writes the report as
-`results.json` (which `harness/delta.py` reads out of git) and the trace as `TRACE.txt`. The eight markdown renderings
-of the report (the decision register, the step sequence, the per-case logs, the probe ledger, the unmapped registers and
-the assumptions table) were deleted at R05.del S-R05.03: `TRACE.txt` and `results.json` carry the same facts.
+`results.json` (which `harness/delta.py` reads out of git) and the trace as `TRACE.txt`. The eight markdown files (the decision register, the step sequence, the two per-case logs, the probe ledger, the two
+unmapped registers and the assumptions table) were deleted at R05.del S-R05.03 (nothing read them; the assumption and
+unmapped-row sources they printed were deleted with them).
 """
 
 from __future__ import annotations

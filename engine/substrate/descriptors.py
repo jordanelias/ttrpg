@@ -224,7 +224,7 @@ HERITAGE_ENGAGES = dict(_DATA['heritage_roster']['engages'])
 #
 #   systems/characters/conviction_taxonomy_v30.md:282
 #       | Reason (legacy tag) | composite — see PP-685 per character |
-#   references/alias_registry.yaml:653-658
+#   references/alias_registry.yaml:653-658 (deleted at R05.del/1; FORK row in references/restructure_ledger.md)
 #       legacy: [... 'Reason (legacy tag)', 'Continuity (legacy tag)'] with NO canonical target,
 #       note: "Per-character migration in PP-685 / conviction_migration_roster_v30."
 #

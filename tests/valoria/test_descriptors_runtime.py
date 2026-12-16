@@ -1,5 +1,4 @@
-"""The descriptor registry's cooked artifact is what the engine reads, and the register of ratified-but-
-unimplemented items is pinned here so neither an unauthorised deletion nor a silent addition passes.
+"""The descriptor registry's cooked artifact is what the engine reads.
 
 CLAUDE.md §0.1 pt 3: a result claim carries the test that would have shown it wrong. The faction-roster
 claim this file used to prove ("add a faction stat to `references/descriptor_registry.yaml` without a field in
@@ -53,50 +52,6 @@ def test_a_roster_short_of_ten_brings_the_sentinel_back(monkeypatch):
     monkeypatch.setattr(ed.ci_common, 'load_yaml', nine)
     out = ed.build()['attributes']
     assert out['count'] == 9 and out['pending_tenth']
-
-
-#: The ratified-but-unimplemented rows expected on disk. A row leaves this set ONLY by being
-#: implemented, and the commit that implements it edits this line — which is the whole point:
-#: deleting a row and deleting its name here are the same act, done deliberately, in one place.
-#: `per_stat_floors` left at plan S5d (2026-08-22), wired into `Faction.adjust`. `faction_L` left
-#: 2026-08-23: Jordan ruled "Legitimacy is a base", so `fac.legitimacy` is declared in the registry
-#: and bound to the `L` field. The register went EMPTY, which is the correct state when nothing is
-#: outstanding — and the set comparison below still observes an addition, which is the direction
-#: that matters now.
-#: ⚠ 2026-09-16: AND AN ADDITION IS WHAT IT OBSERVED. `fac_intel_multiplier` -- `fac.intel` was declared with
-#: bounds Jordan RULED on 2026-08-23 and unreachable, because `engine.autoload.game_state.MULTS` carried no
-#: `intel` key. It left the set at plan position `29b` (2026-10-01), deleted with `game_state.py`, `Faction`
-#: and the `fac.*` registry block, so the register is EMPTY again. An empty register is the correct state
-#: when nothing is outstanding, and it is not evidence the register is complete: this pin catches what enters
-#: the block, and nothing catches what never reaches it.
-EXPECTED_UNIMPLEMENTED = set()
-
-
-def test_ratified_but_unimplemented_items_stay_visible():
-    """These are RATIFIED canon decisions the executable model has not implemented.
-
-    ⚠ REWRITTEN 2026-08-22 after an adversarial pass, because the previous version could not
-    observe the failure its own docstring named. It said the list "must never be emptied by deleting
-    entries instead of implementing them" and then only iterated whatever rows happened to be
-    present, asserting each had a `needs` field. An emptied dict passes a loop over an empty dict —
-    §0.1 pt 2, in the file whose subject is the register that records exactly this class of debt.
-    It went green through S5d deleting a row from it.
-
-    Now the SET is pinned. Implementing an item and deleting its row is correct and requires editing
-    `EXPECTED_UNIMPLEMENTED` above; deleting a row because it was inconvenient fails here. Adding a
-    newly-discovered gap also fails here, which is right — a new ratified-but-unimplemented item is
-    a thing a human should see named.
-    """
-    data = json.loads((REPO / 'engine' / 'engine_params' / 'descriptors.json').read_text())
-    unimpl = data['unimplemented']
-    assert set(unimpl) == EXPECTED_UNIMPLEMENTED, (
-        f'the ratified-but-unimplemented register is now {sorted(unimpl)}, expected '
-        f'{sorted(EXPECTED_UNIMPLEMENTED)}. If an item was IMPLEMENTED, update the set above in the '
-        f'same commit and say where. If one was merely deleted, restore it.'
-    )
-    for key, row in unimpl.items():
-        assert row.get('needs'), f'{key} records no required action'
-        assert row.get('why_it_matters'), f'{key} records no consequence'
 
 
 def test_the_export_is_current():

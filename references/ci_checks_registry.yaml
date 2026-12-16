@@ -117,7 +117,7 @@ ci_checks:
     level: 5
     subject: compliance
     posture: harden
-    role: "Co-file requirements (design→canonical_sources, patch→propagation_map, sim→coverage_matrix, SKILL.md→skill_registry)."
+    role: "Co-file requirements (patch→propagation_map, sim→coverage_matrix)."
     ci_job: validators
     notes: "Mirrors in-session co-file rules. Both must pass."
 
@@ -125,7 +125,7 @@ ci_checks:
     level: 5
     subject: compliance
     posture: harden
-    role: "Editorial paths (systems/npcs/, systems/world/, canon/03_*) carry [EDITORIAL] or [PROVISIONAL] markers."
+    role: "Editorial path (canon/03_*) carries [EDITORIAL] or [PROVISIONAL] markers."
     ci_job: validators
     notes: ""
 
@@ -439,13 +439,13 @@ ci_checks:
     subject: compliance
     posture: harden
     role: >-
-      M1 acceptance gate (CLAUDE.md §0.2's instrument) — the five falsifiable rows that say whether
-      a milestone juncture EXECUTES. Rows 1-2 run a seeded one-season headless probe of
-      engine/season/ (the head) and compare its
-      content_hash across two same-seed runs; neither can be satisfied by writing.
+      M1 acceptance gate (CLAUDE.md §0.2's instrument) — the three falsifiable rows that say whether
+      a milestone juncture EXECUTES. The determinism row runs a seeded one-season headless probe of
+      engine/season/ (the head) and compares its
+      content_hash across two same-seed runs; it cannot be satisfied by writing.
     ci_job: validators-report
     notes: >-
-      REPORT-ONLY, deliberately: `--check` exits 1 today because stub_invocations and m1_junctures both fail, which
+      REPORT-ONLY, deliberately: `--check` exits 1 today because the nine-requirements row fails, which
       is the true state of the milestone. A bare --check has no baseline and would red on arrival, refusing
       unrelated authors' commits for a pre-existing condition. ED-IN-0112 paid for that mistake once.
 

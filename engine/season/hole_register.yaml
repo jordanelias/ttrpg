@@ -9010,11 +9010,11 @@ rows:
 
   - id:        H-554
     tier:      1
-    hole:      "WHAT ONE PRESENCE WATCHING AN ACT WEIGHS AGAINST IT. `Fixtures.watch_step`, the obstacle one counted watcher is worth in the term `watch` (OBS §2 member 22, `U5c_SC_one_obstacle_form.md`: who is there to see or stop it -- the presence at the act's place less the actor, or the sworn weight there where the row says `guard`). The source proposes 0.5, swept 0 / 0.5 / 1, and shipped at its control 0; a member lands with its first reader, which is `sabotage` (B12c.08), and no row names a raw before it."
+    hole:      "WHAT ONE PRESENCE WATCHING AN ACT WEIGHS AGAINST IT. `Fixtures.watch_step`, the obstacle one counted watcher is worth in the term `watch` (OBS §2 member 22, `U5c_SC_one_obstacle_form.md`: who is there to see or stop it -- the presence at the act's place less the actor, or the sworn weight there where the row says `guard`). The source proposes 0.5, swept 0 / 0.5 / 1, and shipped at its control 0 until B98.46; a member lands with its first reader, which is `sabotage` (B12c.08), and no row names a raw before it."
     kind:      "NUMBER"
     owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.watch_step` the one home. READER: `engine/season/seam/wrappers/sigma.py::_watch_term`, the `watch` member of `OBSTACLE_TERMS`"
     grade:     "assumption"
-    default:   "0.5 -- SHIPPED by B98.46 (D2: kept and on) [ASSUMPTION; medium; Jordan to correct; revert: 0]: `sabotage` names the raw (a guarded rung weighs against it); the seeds 0 to 2 two-season executed tallies are equal with it on; 0 is the control (B12c.08) or by B98"
+    default:   "0.5 -- SHIPPED by B98.46 (D2: kept and on) [ASSUMPTION; medium; Jordan to correct; revert: 0]: `sabotage` names the raw (a guarded rung weighs against it); the seeds 0 to 2 two-season executed tallies are equal with it on; 0 is the control (B12c.08)"
     site:      "Fixtures watch_step, read by `seam/wrappers/sigma.py::_watch_term` once per social-roll record; at 0, or with no raw carried, the member is unlisted"
     sweep:     ["0 (the control)", "0.5 (the source's proposal, SHIPPED)", "1"]
     unblocks:  "`sabotage`'s `watch` difficulty (B12c.08); `conceal`, `evade / defy`, `destroy_record` and `seize` of a Rung name the same member"
@@ -9023,11 +9023,11 @@ rows:
 
   - id:        H-555
     tier:      1
-    hole:      "WHAT ONE CONTAIN EDGE OF CARRIAGE WEIGHS AGAINST A STORE MOVE. `Fixtures.distance_step`, the obstacle one `contain` edge on the ladder path from the giving rung to the receiving one is worth in the term `distance` (OBS §2 member 20, `U5c_SC_one_obstacle_form.md` C-21; `14_VERBS_MATERIAL_B` §2). The source proposes 0.5, swept 0 / 0.5 / 1, and shipped at its control 0; a member lands with its first reader, which is `transfer` (B12c.12), and `comply` (B28) and `move` / `migrate` (B22) name the same member."
+    hole:      "WHAT ONE CONTAIN EDGE OF CARRIAGE WEIGHS AGAINST A STORE MOVE. `Fixtures.distance_step`, the obstacle one `contain` edge on the ladder path from the giving rung to the receiving one is worth in the term `distance` (OBS §2 member 20, `U5c_SC_one_obstacle_form.md` C-21; `14_VERBS_MATERIAL_B` §2). The source proposes 0.5, swept 0 / 0.5 / 1, and shipped at its control 0 until B98.46; a member lands with its first reader, which is `transfer` (B12c.12), and `comply` (B28) and `move` / `migrate` (B22) name the same member."
     kind:      "NUMBER"
     owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.distance_step` the one home. READER: `engine/season/seam/wrappers/sigma.py::_distance_term`, the `distance` member of `OBSTACLE_TERMS`"
     grade:     "assumption"
-    default:   "1.0 -- SHIPPED by B98.46 (D2: kept and on) [ASSUMPTION; medium; Jordan to correct; revert: 0]: swept 0 / 0.25 / 0.5 / 1 / 2 against test_transfer_delivers_and_varies_over_seeds: it holds at 0, 0.25 and 1, fails at 0.5 and 2; 0 is the control"
+    default:   "1.0 -- SHIPPED by B98.46 (D2: kept and on) [ASSUMPTION; medium; Jordan to correct; revert: 0]: swept 0 / 0.25 / 0.5 / 1 / 2 against test_transfer_delivers_and_varies_over_seeds: it holds at 0, 0.25 and 1, fails at 0.5 and 2; 0 is the control; the seeds 0 to 2 two-season executed tallies are equal with it on"
     site:      "Fixtures distance_step, read by `seam/wrappers/sigma.py::_distance_term` once per social-roll record; at 0, or with no raw carried, the member is unlisted"
     sweep:     ["0 (the control)", "0.5 (the source's proposal)", "1 (SHIPPED)"]
     unblocks:  "`transfer`'s `distance` difficulty (B12c.12); `comply` (B28) and `move` / `migrate` (B22) name the same member"
