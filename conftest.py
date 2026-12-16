@@ -153,10 +153,10 @@ def _flat_fold_arm(request):
 @pytest.fixture(autouse=True)
 def _notice_off_arm(request):
     """`@pytest.mark.notice_off` (file or test): `Fixtures.notice_arm` reads `off` for the test, so a bystander of a deed deposits as the test reads it (the arm ships `on`,
-    R07.fi B98.18). The same seam as `_flat_fold_arm`: `DEFAULT_FIXTURES` is one shared object, so setting the one value covers every world the test builds; `monkeypatch` undoes it. ⚠ As `_flat_fold_arm`: a MODULE- or SESSION-scoped fixture is set up before this one and sees the arm `on`; and a test that calls `monkeypatch.undo()` takes the arm with it."""
+    R07.fi B98.18). The same seam as `_flat_fold_arm`: `DEFAULT_FIXTURES` is one shared object, so setting the one value covers every world the test builds from it at call time (a copy made at import, as a test module's own `.sweep()` constant, is not covered); `monkeypatch` undoes it. ⚠ As `_flat_fold_arm`: a MODULE- or SESSION-scoped fixture is set up before this one and sees the arm `on`; and a test that calls `monkeypatch.undo()` takes the arm with it."""
     if request.node.get_closest_marker("notice_off") is not None:
-        from engine.season.data.fixtures import DEFAULT_FIXTURES, REALM_FIXTURES      # REALM_FIXTURES is a copy built once at import, so it is set beside
+        from engine.season.data.fixtures import DEFAULT_FIXTURES, REALM_FIXTURES, X1_FIXTURES      # REALM_FIXTURES and X1_FIXTURES are copies built once at import, so they are set beside
         DEFAULT_FIXTURES.get("notice_arm")                                           # a renamed arm raises `Ungraded` here instead of setting a dead key
         monkeypatch = request.getfixturevalue("monkeypatch")
-        for fixtures in (DEFAULT_FIXTURES, REALM_FIXTURES):
+        for fixtures in (DEFAULT_FIXTURES, REALM_FIXTURES, X1_FIXTURES):
             monkeypatch.setitem(fixtures._v, "notice_arm", "off")
