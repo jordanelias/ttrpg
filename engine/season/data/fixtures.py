@@ -753,13 +753,13 @@ DEFAULT_FIXTURES = Fixtures(
     # a season. SHIPPED DARK: both ship at 0, THE CONTROL -- no draw is taken and no body is written,
     # so the season is today's (like `body_step` above and IN-21's `season_factor_draw ()`).
     # ⚠ NONE OF THE THREE NUMBERS IS CHOSEN HERE; ALL ARE JORDAN'S TO SET (#457 D2's gate).
-    # No source authors an age: `references/npc_registry.yaml` carries `age: null [GAP]`
-    # on 29 of its 46 rows and no age key on 17, so `age_at_build` -- the age every person the
-    # realm builds has at tick 0 (`Person.born = -age_at_build`) -- is a declared control default,
-    # not a reading of any source. The tests sweep their own arms and rule on none of them.
+    # R04.c2d B37.08: the 46 cast rows author `age_years` (`npcs.yaml`; B37.09), held as `Person.born` in seasons through `boot/realm.py::age_years_to_born`;
+    # `age_at_build` -- the age any person built WITHOUT one has at tick 0 (`Person.born = -age_at_build`) -- is a declared default: 140 seasons, 35 years, a prime
+    # adult's, so that `age_onset` means something. [ASSUMPTION; medium; Jordan to correct; revert: `age_at_build: 0`]
+    # The tests sweep their own arms and rule on none of them.
     age_step=0.0,                      # v9 IN-34, swept 0 (control, SHIPPED) / test arms only
     illness_rate=0.0,                  # v9 IN-34, swept 0 (control, SHIPPED) / test arms only
-    age_at_build=0,                    # v9 IN-34, a declared default (seasons old at tick 0)
+    age_at_build=140,                  # v9 IN-34, B37.08: a declared default (seasons old at tick 0) -- 35 years, a prime adult's; the 46 cast rows author `age_years`
     # R04.c2d B37.01 (`HAP_A` edit 5): THE SPELL OF ILLNESS' FIXTURES. Durations are in seasons (the year is `rosters.yaml: seasons_of_year`). All four are inert while both rates above are 0, so each lands at
     # its "proposed when on" value; B37.10 re-sets them from its two-season calibration.
     # [ASSUMPTION; medium; Jordan to correct; revert: the value in the row's `default:`]

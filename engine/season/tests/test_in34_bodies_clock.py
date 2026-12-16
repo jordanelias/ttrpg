@@ -91,6 +91,12 @@ def _age_to_certain(w, pid, arm):
         w.fixtures = fixtures
 
 
+def _young(w):
+    """R04.c2d B37.08: every person is built `age_at_build` old, so a test about ONE old person makes the rest newborn first."""
+    for p in w.persons.values():
+        p.born = w.tick
+
+
 def _lethal(w, pids=None):
     """R04.c2d B37.04: A STRIKE KILLS ONLY ON A FAILING ROLL OF A BODY UNDER THE TOP FLOOR, so a test that wants a death pins the spell's roll to Failure
     (`mortal_wound_ob["spell"]` 99, a test arm) and puts the bodies it wants killed below the top floor (100)."""
@@ -103,6 +109,7 @@ def _realm_with_an_old_holder(arm, **build):
     """`build_realm(0, **build)` with its first seat-holder who has company (found by the realm, not named) aged
     to certain death at `age_step = arm`; the world's `age_step` is left at the shipped control."""
     w = build_realm(0, **build)
+    _young(w)
     seats = _seats(w)
     assert seats, "nobody is seated on the realm; the falsifier is vacuous"
     home = world_q.home_of(w)
@@ -114,7 +121,7 @@ def _realm_with_an_old_holder(arm, **build):
 
 def test_in34_the_shipped_rates_are_the_control_and_the_test_arms_are_live():
     """The parametrizations below cannot be vacuous, and the shipped values are the control."""
-    for key in ("age_step", "illness_rate", "age_at_build"):
+    for key in ("age_step", "illness_rate"):
         assert P.DEFAULT_FIXTURES.get(key) == 0, f"shipped `{key}` is no longer the control arm"
     assert all(0 < a <= 1 for a in AGE_ARMS + ILL_ARMS)
 
@@ -259,6 +266,7 @@ def test_in34_a_seat_holder_old_enough_dies_at_matter_and_his_seat_falls_vacant(
     the office has no live holder. A write that removed the person without the cascade leaves the seat
     held by a dead man."""
     w = build_realm(0)
+    _young(w)
     w.fixtures = w.fixtures.sweep("age_step", arm).sweep("age_onset", 0)
     seats = _seats(w)
     assert seats, "nobody is seated on the realm; the falsifier is vacuous"
@@ -641,8 +649,33 @@ def test_dearth_raises_the_spell_share():
 
 # R04.c2d B37.19 (GOVERN-020): the injection point of an age sweep reaches the persons the builder places.
 def test_a_swept_age_at_build_reaches_born():
+    """The persons the builder places with no authored age (the cohorts; the cast rows author `age_years`, B37.08) are `age_at_build` old, read from the WORLD's fixtures."""
     swept = build_realm(0, fixtures=DEFAULT_FIXTURES.sweep("age_at_build", 200))
     plain = build_realm(0)
-    people = _individuals(swept)
-    assert people and {swept.persons[p].born for p in people} == {-200}, "a swept `age_at_build` did not reach `Person.born`"
-    assert {plain.persons[p].born for p in _individuals(plain)} == {0}
+    cohorts = sorted(pid for pid, p in swept.persons.items() if p.is_cohort)
+    assert cohorts and {swept.persons[p].born for p in cohorts} == {-200}, "a swept `age_at_build` did not reach `Person.born`"
+    assert {plain.persons[p].born for p in cohorts} == {-DEFAULT_FIXTURES.get("age_at_build")}
+
+
+# R04.c2d B37.08 (`HAP_A` edit 1): an age is authored in years and held as `Person.born`, in seasons of the year's one owner.
+def test_age_years_converts_through_the_year_roster(tmp_path, monkeypatch):
+    import yaml
+    from ..boot import realm as R
+    from ..gaps import Forbidden
+    rows = yaml.safe_load(open(R.ROSTER, encoding="utf-8"))
+    rows["npcs"][0]["age_years"] = 50
+    path = tmp_path / "npcs.yaml"
+    path.write_text(yaml.safe_dump(rows), encoding="utf-8")
+    monkeypatch.setattr(R, "ROSTER", str(path))
+    pid = f"p_{R._slug(rows['npcs'][0]['case'])}"
+    year = len(R.SEASONS_OF_YEAR)
+    w = build_realm(0)
+    assert world_q.age_of(w, pid) == 50 * year and R.age_years_to_born(50) == -50 * year
+    other = next(p for p in _individuals(w) if p != pid)
+    assert w.persons[other].born == -w.fixtures.get("age_at_build"), "a row with no age_years keeps age_at_build"
+    monkeypatch.setattr(R, "SEASONS_OF_YEAR", ("a", "b", "c", "d", "e"))
+    assert R.age_years_to_born(50) == -250, "the year is read from its roster, not a literal 4"
+    for bad in (-1, "fifty", True, 1.5):
+        with pytest.raises(Forbidden):
+            R._authored_age({"case": "NPC-X", "age_years": bad})
+    assert R._authored_age({"case": "NPC-X"}) is None
