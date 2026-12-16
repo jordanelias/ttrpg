@@ -6,6 +6,8 @@ A computed `create_record` carries the `said` its named `holds` conjunct copied 
 (`loop/witness.py`, the told channel's account case)."""
 from __future__ import annotations
 
+import pytest
+
 from ..boot.realm import build_realm
 from ..harness import probes as P
 from ..loop.driver import SeasonDriver, resolvable_verbs
@@ -13,6 +15,8 @@ from ..queries import world_q
 from ..queries.person_q import said_of
 from ..state.carriers import Act, Claim, Said
 from .test_playable_inquiry import _look
+
+pytestmark = pytest.mark.notice_off      # R07.fi B98.18: `notice_arm` ships `on`; this file reads what a bystander deposits
 
 WRITER, READER = "p_low", "p_mid"          # both stand at `Hh` in `tiny_world`
 GRAIN = ("Hh", "stores:grain")

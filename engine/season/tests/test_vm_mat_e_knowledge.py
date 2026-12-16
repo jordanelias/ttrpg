@@ -4,11 +4,15 @@
 the look the row's `observes:` takes (`loop/witness.py`) then deposits the paper's `content:<kind>` as its holder would hold it, WITHOUT the hold."""
 from __future__ import annotations
 
+import pytest
+
 from ..harness import probes as P
 from ..loop.driver import SeasonDriver
 from ..queries import world_q
 from ..state.carriers import Act, Claim, Said
 from .test_playable_inquiry import _look
+
+pytestmark = pytest.mark.notice_off      # R07.fi B98.18: `notice_arm` ships `on`; this file reads what a bystander deposits
 
 WRITER, READER = "p_low", "p_mid"          # both stand at `Hh` in `tiny_world`; `p_high` stands at `S`
 GRAIN = ("Hh", "stores:grain")
