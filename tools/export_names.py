@@ -44,9 +44,10 @@ These five are that rule with a falsifier -- see `tests/valoria/test_names_chain
 each one and asserts the refusal.
 
 A SIXTH REFUSAL IS COMPLETENESS, NOT IDEMPOTENCE (workplan v16 B41.11): every verb of
-`verb_table.yaml` has an `act.<verb>` entry and every derived Event kind
-(`engine/season/data/verbs.py::EMITTED_KINDS`) an `event.<kind>` entry, and no entry under either
-prefix names a key that is neither. The port reads these display strings from `names.json`.
+`verb_table.yaml` has an `act.<verb>` entry, every derived Event kind
+(`engine/season/data/verbs.py::EVENT_KINDS`) an `event.<kind>` entry and every band of
+`rosters.yaml: hunger_bands` a `hunger.<band>` entry, and no entry under those prefixes names a key
+that is none. The port reads these display strings from `names.json`.
 
 Usage:
     python3 tools/export_names.py           # write the artifact
@@ -71,24 +72,28 @@ def _fail(msg):
 
 
 #: The vocabulary classes' key prefixes: `act.<verb>` for every verb of `verb_table.yaml`, and
-#: `event.<kind>` for every member of the derived Event-kind roster (`data/verbs.py::EMITTED_KINDS`).
-VERB_PREFIX, EVENT_PREFIX = 'act.', 'event.'
+#: `event.<kind>` for every member of the derived Event-kind roster (`data/verbs.py::EVENT_KINDS`, the
+#: union of every emission column), and `hunger.<band>` for every band of `rosters.yaml: hunger_bands`.
+VERB_PREFIX, EVENT_PREFIX, HUNGER_PREFIX = 'act.', 'event.', 'hunger.'
 
 
-def vocabulary_gaps(keys, verbs, kinds):
-    """`(missing, stray)`: the vocabulary keys a verb or Event kind has no entry for, and the
-    `act.`/`event.` entries that name neither. Pure; the caller supplies the three sets."""
-    required = {VERB_PREFIX + v for v in verbs} | {EVENT_PREFIX + k for k in kinds}
-    present = {k for k in keys if k.startswith((VERB_PREFIX, EVENT_PREFIX))}
+def vocabulary_gaps(keys, verbs, kinds, bands=()):
+    """`(missing, stray)`: the vocabulary keys a verb, Event kind or hunger band has no entry for, and
+    the `act.`/`event.`/`hunger.` entries that name none. Pure; the caller supplies the sets."""
+    required = ({VERB_PREFIX + v for v in verbs} | {EVENT_PREFIX + k for k in kinds}
+                | {HUNGER_PREFIX + b for b in bands})
+    present = {k for k in keys if k.startswith((VERB_PREFIX, EVENT_PREFIX, HUNGER_PREFIX))}
     return sorted(required - present), sorted(present - required)
 
 
-def _verbs_and_kinds():
-    """The two key sets, read from their one owner at call time (the loaded verb table)."""
+def _verbs_kinds_bands():
+    """The three key sets, read from their owners at call time: the loaded verb table, the derived
+    Event-kind roster and the hunger-band roster."""
     if REPO not in sys.path:
         sys.path.insert(0, REPO)
     from engine.season.data import verbs as V
-    return set(V.VERB_TABLE), set(V.EMITTED_KINDS)
+    from engine.season.data.rosters import HUNGER_BANDS
+    return set(V.VERB_TABLE), set(V.EVENT_KINDS), set(HUNGER_BANDS)
 
 
 def build():
@@ -173,10 +178,10 @@ def build():
     # kind has a display string, and no `act.`/`event.` entry names a key that is neither -- this
     # exporter's own round-trip for its own chain, so a verb row or a new Event kind lands with its
     # word in the same commit.
-    missing, stray = vocabulary_gaps(entries, *_verbs_and_kinds())
+    missing, stray = vocabulary_gaps(entries, *_verbs_kinds_bands())
     if missing or stray:
-        _fail(f'vocabulary out of step with the verb table: no entry for {missing}; entries naming '
-              f'no verb or Event kind {stray}. Add or delete the `names_index.yaml` row.')
+        _fail(f'vocabulary out of step with its rosters: no entry for {missing}; entries naming '
+              f'no verb, Event kind or hunger band {stray}. Add or delete the `names_index.yaml` row.')
 
     return {
         '_generated': 'tools/export_names.py — do not hand-edit; edit references/names_index.yaml',
@@ -210,9 +215,10 @@ def main(argv):
         amb = len(d['ambiguous'])
         n_verb = sum(k.startswith(VERB_PREFIX) for k in d['canonical'])
         n_event = sum(k.startswith(EVENT_PREFIX) for k in d['canonical'])
+        n_band = sum(k.startswith(HUNGER_PREFIX) for k in d['canonical'])
         print(f'[names] OK — {d["count"]} names, {len(d["aliases"])} aliases, '
               f'4 idempotence checks passed, {amb} display collision(s) recorded ({classes}); '
-              f'vocabulary complete: {n_verb} verbs, {n_event} Event kinds.')
+              f'vocabulary complete: {n_verb} verbs, {n_event} Event kinds, {n_band} hunger bands.')
         return 0
     with open(OUT, 'w', encoding='utf-8') as fh:
         fh.write(text)

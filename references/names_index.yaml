@@ -60,8 +60,8 @@
 #   ppt.       social-contest pressure point (the 4-axis class)                     [NEW 2026-07-21]
 #   mech.      strategic-layer mechanic (Disposition/Standing/Stability/Mandate/…)  [NEW 2026-07-22]
 #   act.       a verb of engine/season/verb_table.yaml (key: act.<verb>)            [used 2026-12-16]
-#   event.     an Event kind of data/verbs.py::EMITTED_KINDS (key: event.<kind>)    [NEW 2026-12-16]
-#              tools/export_names.py refuses a verb or kind with no entry, and an act./event. entry naming neither.
+#   event.     an Event kind of data/verbs.py::EVENT_KINDS   (key: event.<kind>)    [NEW 2026-12-16]
+#              tools/export_names.py refuses a verb, kind or band with no entry, and an act./event./hunger. entry naming none.
 #   hunger.    a hunger band of engine/season/rosters.yaml: hunger_bands           [NEW 2026-12-16]
 # An entry MAY also carry `token_class: <cls>` (audit vocabulary class) distinct from its naming
 # `category` — e.g. a world.* proper_noun tagged `token_class: faction`, or a mech.* tagged
@@ -440,11 +440,15 @@ entries:
   act.utter: {canonical: "say something aloud", category: verb, enforce: warn}
   act.work: {canonical: "labour on a site", category: verb, enforce: warn}
 
-  # ── EVENT KINDS (workplan v16 B41.11): one display string per member of data/verbs.py::EMITTED_KINDS ──
+  # ── EVENT KINDS (workplan v16 B41.11): one display string per member of data/verbs.py::EVENT_KINDS ──
   # [ASSUMPTION; drafted for Jordan's correction] Each string is drafted from the verb row and band
   # (or refusal clause) that emits the kind, in ordinary words. The port reads these from names.json.
+  # The kinds with no verb row (`act.*` of the fold, `*.changed`, `*.worn`, `*.taken` ...) are drafted from
+  # the `write_matrix.yaml` row, `rosters.yaml: fold_kinds` or `logged_kinds` that emits them.
   event.accept.declared: {canonical: "challenge accepted", category: event_kind, enforce: warn}
   event.accept.refused: {canonical: "acceptance refused", category: event_kind, enforce: warn}
+  event.act.ineligible: {canonical: "act ruled out", category: event_kind, enforce: warn}
+  event.act.refused: {canonical: "act refused", category: event_kind, enforce: warn}
   event.appointment.resisted: {canonical: "appointment resisted", category: event_kind, enforce: warn}
   event.argument.held: {canonical: "argument held its ground", category: event_kind, enforce: warn}
   event.argument.lost: {canonical: "argument lost", category: event_kind, enforce: warn}
@@ -480,6 +484,8 @@ entries:
   event.case.unauthorized: {canonical: "case without authority", category: event_kind, enforce: warn}
   event.challenge.issued: {canonical: "challenge issued", category: event_kind, enforce: warn}
   event.challenge.refused: {canonical: "challenge refused", category: event_kind, enforce: warn}
+  event.claim.deposited: {canonical: "claim recorded", category: event_kind, enforce: warn}
+  event.coherence.changed: {canonical: "coherence changed", category: event_kind, enforce: warn}
   event.commitment.ended: {canonical: "commitment ended", category: event_kind, enforce: warn}
   event.commitment.made: {canonical: "commitment made", category: event_kind, enforce: warn}
   event.commitment.refused: {canonical: "commitment refused", category: event_kind, enforce: warn}
@@ -489,6 +495,9 @@ entries:
   event.conceal.failed: {canonical: "cover failed", category: event_kind, enforce: warn}
   event.conceal.refused: {canonical: "cover refused", category: event_kind, enforce: warn}
   event.conclusion.reached: {canonical: "conclusion reached", category: event_kind, enforce: warn}
+  event.condition.attached: {canonical: "condition attached to a sitting", category: event_kind, enforce: warn}
+  event.condition.band_crossed: {canonical: "site condition crossed a band", category: event_kind, enforce: warn}
+  event.condition.worn: {canonical: "site wore down", category: event_kind, enforce: warn}
   event.confer.across_chains: {canonical: "appointment across chains refused", category: event_kind, enforce: warn}
   event.confer.bad_conferee: {canonical: "appointee unfit", category: event_kind, enforce: warn}
   event.confer.bad_term: {canonical: "appointment term invalid", category: event_kind, enforce: warn}
@@ -508,12 +517,14 @@ entries:
   event.construal.impossible: {canonical: "reinterpretation not possible", category: event_kind, enforce: warn}
   event.contest.undecided: {canonical: "fight undecided", category: event_kind, enforce: warn}
   event.convene.refused: {canonical: "sitting refused", category: event_kind, enforce: warn}
+  event.conviction.moved: {canonical: "conviction shifted", category: event_kind, enforce: warn}
   event.covenant.offered: {canonical: "covenant offered", category: event_kind, enforce: warn}
   event.covenant.refused: {canonical: "covenant refused", category: event_kind, enforce: warn}
   event.cover.assumed: {canonical: "cover assumed", category: event_kind, enforce: warn}
   event.craft.failed: {canonical: "crafting failed", category: event_kind, enforce: warn}
   event.craft.refused: {canonical: "crafting refused", category: event_kind, enforce: warn}
   event.create_record.refused: {canonical: "record writing refused", category: event_kind, enforce: warn}
+  event.date.fired: {canonical: "appointed date fell due", category: event_kind, enforce: warn}
   event.date.scheduled: {canonical: "sitting scheduled", category: event_kind, enforce: warn}
   event.declare.refused: {canonical: "declaration of war refused", category: event_kind, enforce: warn}
   event.destroy.refused: {canonical: "record destruction refused", category: event_kind, enforce: warn}
@@ -525,6 +536,7 @@ entries:
   event.dispatch.refused: {canonical: "errand refused", category: event_kind, enforce: warn}
   event.dispensation.ignored: {canonical: "a decree that carried no force", category: event_kind, enforce: warn}
   event.dispensation.issued: {canonical: "decree issued", category: event_kind, enforce: warn}
+  event.docket.formed: {canonical: "docket formed", category: event_kind, enforce: warn}
   event.duel.yielded: {canonical: "duel yielded", category: event_kind, enforce: warn}
   event.duty.already: {canonical: "duty already taken", category: event_kind, enforce: warn}
   event.duty.bad_binds: {canonical: "not eligible for this duty", category: event_kind, enforce: warn}
@@ -556,6 +568,7 @@ entries:
   event.finding.none: {canonical: "nothing found", category: event_kind, enforce: warn}
   event.forge.failed: {canonical: "forgery failed", category: event_kind, enforce: warn}
   event.forge.refused: {canonical: "forgery refused", category: event_kind, enforce: warn}
+  event.forgive.failed: {canonical: "could not forgive", category: event_kind, enforce: warn}
   event.forgive.refused: {canonical: "forgiveness refused", category: event_kind, enforce: warn}
   event.form_unit.refused: {canonical: "forming a unit refused", category: event_kind, enforce: warn}
   event.found.failed: {canonical: "founding fell short", category: event_kind, enforce: warn}
@@ -581,6 +594,7 @@ entries:
   event.matter.determined: {canonical: "matter decided", category: event_kind, enforce: warn}
   event.matter.dismissed: {canonical: "matter dismissed", category: event_kind, enforce: warn}
   event.matter.held: {canonical: "matter held over", category: event_kind, enforce: warn}
+  event.matter.lapsed: {canonical: "matter lapsed", category: event_kind, enforce: warn}
   event.matter.turned: {canonical: "matter turned against the speaker", category: event_kind, enforce: warn}
   event.matter.undetermined: {canonical: "matter undecided", category: event_kind, enforce: warn}
   event.matter.voided: {canonical: "matter voided", category: event_kind, enforce: warn}
@@ -596,6 +610,7 @@ entries:
   event.person.captured: {canonical: "taken captive", category: event_kind, enforce: warn}
   event.person.demanded: {canonical: "person demanded", category: event_kind, enforce: warn}
   event.person.died: {canonical: "died", category: event_kind, enforce: warn}
+  event.person.individuated: {canonical: "person singled out of the crowd", category: event_kind, enforce: warn}
   event.petition.carried: {canonical: "petition carried", category: event_kind, enforce: warn}
   event.petition.filed: {canonical: "petition filed", category: event_kind, enforce: warn}
   event.petition.ignored: {canonical: "petition ignored", category: event_kind, enforce: warn}
@@ -613,7 +628,9 @@ entries:
   event.record.destroyed: {canonical: "record destroyed", category: event_kind, enforce: warn}
   event.record.forged: {canonical: "record forged", category: event_kind, enforce: warn}
   event.record.given: {canonical: "record given", category: event_kind, enforce: warn}
+  event.record.protested: {canonical: "gift taken over a protest", category: event_kind, enforce: warn}
   event.record.seized: {canonical: "record seized", category: event_kind, enforce: warn}
+  event.record.staged: {canonical: "record moved to its next stage", category: event_kind, enforce: warn}
   event.recruit.failed: {canonical: "recruiting failed", category: event_kind, enforce: warn}
   event.recruit.refused: {canonical: "recruiting refused", category: event_kind, enforce: warn}
   event.release.refused: {canonical: "release refused", category: event_kind, enforce: warn}
@@ -643,6 +660,8 @@ entries:
   event.rung.seized: {canonical: "holding seized", category: event_kind, enforce: warn}
   event.sabotage.refused: {canonical: "sabotage refused", category: event_kind, enforce: warn}
   event.sabotage.seen: {canonical: "sabotage seen", category: event_kind, enforce: warn}
+  event.scar.healed: {canonical: "scar healed", category: event_kind, enforce: warn}
+  event.scar.taken: {canonical: "scar taken", category: event_kind, enforce: warn}
   event.scruple.overridden: {canonical: "scruple overridden", category: event_kind, enforce: warn}
   event.seize.refused: {canonical: "seizure refused", category: event_kind, enforce: warn}
   event.seize.unauthorized: {canonical: "seizure without authority", category: event_kind, enforce: warn}
@@ -650,9 +669,12 @@ entries:
   event.site.built: {canonical: "site built", category: event_kind, enforce: warn}
   event.site.damaged: {canonical: "site damaged", category: event_kind, enforce: warn}
   event.site.restored: {canonical: "site restored", category: event_kind, enforce: warn}
+  event.site.ruptured: {canonical: "site ruptured", category: event_kind, enforce: warn}
   event.site.worked: {canonical: "site laboured on", category: event_kind, enforce: warn}
   event.speech.unheard: {canonical: "speech unheard", category: event_kind, enforce: warn}
   event.stance.moved: {canonical: "grudge set aside", category: event_kind, enforce: warn}
+  event.standing.band_crossed: {canonical: "standing crossed a band", category: event_kind, enforce: warn}
+  event.stores.changed: {canonical: "stores changed", category: event_kind, enforce: warn}
   event.succession.claimed: {canonical: "succession claimed", category: event_kind, enforce: warn}
   event.succession.contested: {canonical: "succession contested", category: event_kind, enforce: warn}
   event.succession.refused: {canonical: "succession refused", category: event_kind, enforce: warn}
@@ -664,8 +686,10 @@ entries:
   event.tend.failed: {canonical: "tending failed", category: event_kind, enforce: warn}
   event.tend.refused: {canonical: "tending refused", category: event_kind, enforce: warn}
   event.tenure.closed: {canonical: "tenure ended", category: event_kind, enforce: warn}
+  event.tenure.graded: {canonical: "tenure graded", category: event_kind, enforce: warn}
   event.tenure.opened: {canonical: "tenure begun", category: event_kind, enforce: warn}
   event.tenure.payload_set: {canonical: "tenure terms set", category: event_kind, enforce: warn}
+  event.term.matured: {canonical: "term reached its end", category: event_kind, enforce: warn}
   event.term.renewed: {canonical: "term renewed", category: event_kind, enforce: warn}
   event.terms.construed: {canonical: "terms reinterpreted", category: event_kind, enforce: warn}
   event.terms.distorted: {canonical: "terms distorted", category: event_kind, enforce: warn}
@@ -677,17 +701,29 @@ entries:
   event.transfer.made: {canonical: "transfer made", category: event_kind, enforce: warn}
   event.transfer.refused: {canonical: "transfer refused", category: event_kind, enforce: warn}
   event.travel.blocked: {canonical: "travel blocked", category: event_kind, enforce: warn}
+  event.travel.delayed: {canonical: "travel delayed", category: event_kind, enforce: warn}
+  event.travel.ended: {canonical: "journey ended", category: event_kind, enforce: warn}
   event.travel.failed: {canonical: "travel failed", category: event_kind, enforce: warn}
   event.travel.moved: {canonical: "travelled", category: event_kind, enforce: warn}
   event.travel.ordered: {canonical: "travel ordered", category: event_kind, enforce: warn}
   event.utter.refused: {canonical: "speaking refused", category: event_kind, enforce: warn}
   event.utterance.empty: {canonical: "nothing to say", category: event_kind, enforce: warn}
   event.war.declared: {canonical: "war declared", category: event_kind, enforce: warn}
+  event.weight.changed: {canonical: "headcount changed", category: event_kind, enforce: warn}
   event.work.failed: {canonical: "labour came to nothing", category: event_kind, enforce: warn}
   event.work.unavailable: {canonical: "labour not possible", category: event_kind, enforce: warn}
+  event.yield.taken: {canonical: "yield taken", category: event_kind, enforce: warn}
 
   # ── HUNGER BAND (workplan v16 B41.11; band ids unchanged, `rosters.yaml: hunger_bands`) ──
   # [ASSUMPTION; drafted for Jordan's correction] `starving` is `unmet > 0` in `queries/world_q.py::hunger`:
   # the next larder draw leaves part of the need under the settlement unmet. It is not a count of people
   # already short (`census`'s `eaters_short`), so the word says what the band computes.
   hunger.starving: {canonical: "short of food at the next draw", category: hunger_band, enforce: warn}
+  # The other four bands, in the roster's order. `hungry` and `lean` are the FLOOR bands: the settlement's
+  # stores A against D, what its people need this season, under that band's floor (`A < floor * D`, the
+  # floors being `Fixtures.hunger_band_floors`, a swept assumption, so the words name no number of seasons).
+  # `fed` is under no floor, also when D = 0 while a cohort lives there; `empty` is D = 0 and no cohort resides.
+  hunger.hungry: {canonical: "stores below the hungry floor", category: hunger_band, enforce: warn}
+  hunger.lean: {canonical: "stores below the lean floor", category: hunger_band, enforce: warn}
+  hunger.fed: {canonical: "well enough fed", category: hunger_band, enforce: warn}
+  hunger.empty: {canonical: "no one living there to feed", category: hunger_band, enforce: warn}
