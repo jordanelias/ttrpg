@@ -2004,9 +2004,8 @@ def mortal_terms(w: World, pid: str, cause: str, endurance: float) -> tuple:
     the one owner of how hard a body is to kill, so a wound and an illness are one ladder for one quantity.
 
     `pool` is the one pool rule on the untrained default (A-6): `sigma_leverage.pool_of(pool_default, 0, pool_add,
-    pool_floor)` (no addends: the rolled addends are the caller's). `obstacle` is `Fixtures.mortal_wound_ob[cause]`. A `cause` outside `rosters.yaml: mortal_causes` is
-    refused by `data/rosters.py::require_mortal_cause`; `spell` is a member whose obstacle is B37's (`HAP_A` edits 4 and 5),
-    so it raises the closed refusal and the fight's draw never passes it.
+    pool_floor)` (no addends: the rolled addends are the caller's). `obstacle` is `Fixtures.mortal_wound_ob[cause]`, and for `spell` that plus one step per `spell_age_every` seasons
+    past `age_onset` of `pid`'s age (B37.03). A `cause` outside `rosters.yaml: mortal_causes` is refused by `data/rosters.py::require_mortal_cause`.
 
     ⚠ `endurance` IS AN OPERAND OF NEITHER NUMBER. It is the caller's `party_end(person, fixtures)` -- the governing attribute
     the caller turns into a level (A-7) and adds where it rolls -- computed there because this module may import neither
@@ -2015,14 +2014,11 @@ def mortal_terms(w: World, pid: str, cause: str, endurance: float) -> tuple:
     operand -- basis: PHY_A "Standing (R4 7b.0 (4))": "the governing attribute as levels (A-7)"]. `pid` is likewise the
     caller's: the untrained default reads no one's body. Called by `seam/wrappers/combat.py::_mortal_operands` (B15.07)."""
     require_mortal_cause(cause)
-    if cause == "spell":
-        raise Unspecified(
-            "no obstacle for `spell` until HAP_A edit 5 lands", "queries/world_q.py::mortal_terms",
-            needs="B37 writes the spell branch (`spell_age_every` seasons past `age_onset`) and the fixtures it reads",
-            law="HAP_A \"Lands in batch\": edits 1, 2, 4, 5, 6 in B37; the fight's draw never passes `spell`")
     fx = w.fixtures
-    return (_sigma_leverage.pool_of(fx.get("pool_default"), 0, fx.get("pool_add"), fx.get("pool_floor")),
-            fx.get("mortal_wound_ob")[cause])
+    pool = _sigma_leverage.pool_of(fx.get("pool_default"), 0, fx.get("pool_add"), fx.get("pool_floor"))
+    if cause == "spell":      # R04.c2d B37.03 (`HAP_A` edit 3): one step of obstacle per `spell_age_every` seasons past `age_onset`
+        return pool, fx.get("mortal_wound_ob")["spell"] + max(0, age_of(w, pid) - fx.get("age_onset")) // fx.get("spell_age_every")
+    return pool, fx.get("mortal_wound_ob")[cause]
 
 
 def subsistence_draw(w: World) -> dict:

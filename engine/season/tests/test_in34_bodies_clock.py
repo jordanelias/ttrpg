@@ -417,18 +417,13 @@ def test_h129_a_wounded_then_starved_person_chains_to_the_wound_that_wrote_him_a
 
 # B15.06 (`HAP_A` edit 3): `world_q.mortal_terms`, the one owner of how hard a body is to kill.
 def test_mortal_terms_refuses_an_unknown_cause():
-    """A cause outside `mortal_causes` is refused, naming the roster; `spell` is a member whose obstacle is B37's, so it
-    raises the closed refusal and not the roster's."""
+    """A cause outside `mortal_causes` is refused, naming the roster."""
     from ..gaps import Unspecified
     w = build_realm(0)
     pid = _individuals(w)[0]
     with pytest.raises(Unspecified) as unknown:
         world_q.mortal_terms(w, pid, "plague", 3)
     assert "mortal_causes" in str(unknown.value)
-    with pytest.raises(Unspecified) as spell:
-        world_q.mortal_terms(w, pid, "spell", 3)
-    assert "until HAP_A edit 5 lands" in str(spell.value)
-    assert "mortal_causes" not in str(spell.value)
 
 
 # -- B12b.38 (`07_SE_population_regrowth_B` (a)-(c)): A FED, HOUSED, QUIET COHORT REGROWS, behind `regrow_seasons` ------------
@@ -531,3 +526,16 @@ def test_body_hazard_reads_season_want_and_age_past_onset(monkeypatch):
     assert world_q.body_hazard(w, pid) == pytest.approx(0.02), "twenty seasons past onset at 0.001 a season"
     w.persons[pid].weight = 2
     assert world_q.body_hazard(w, pid) == 0.0, "a cohort has no hazard"
+
+
+# R04.c2d B37.03 (`HAP_A` edit 3): the spell's obstacle steps with age past onset.
+def test_mortal_terms_spell_obstacle_steps_with_age_past_onset():
+    w = build_realm(0)
+    pid = _individuals(w)[0]
+    fx = w.fixtures
+    base = fx.get("mortal_wound_ob")["spell"]
+    for age, steps in ((0, 0), (fx.get("age_onset"), 0), (fx.get("age_onset") + fx.get("spell_age_every"), 1),
+                       (fx.get("age_onset") + 2 * fx.get("spell_age_every") + 1, 2)):
+        w.persons[pid].born = w.tick - age
+        assert world_q.mortal_terms(w, pid, "spell", 3)[1] == base + steps, (age, steps)
+    assert world_q.mortal_terms(w, pid, "death", 3)[1] == fx.get("mortal_wound_ob")["death"], "a wound's obstacle took an age step"
