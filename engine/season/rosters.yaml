@@ -2093,8 +2093,8 @@ rosters:
       well is noticed less often.
       B12c.12 adds `distance` (host, last; OBS §2 member 20, U5c C-21; `14_VERBS_MATERIAL_B` §2 [ASSUMPTION; medium; Jordan to correct; revert: the member, its `bound:` cell and `distance_step`]): how far
       a store has to be carried -- `distance_step` x the count of `contain` edges on the ladder path from the giving rung to the receiving one (`world_q.ladder_distance`), listed only where it weighs
-      (`distance_step` ships 0, the control). Read by ONE host function (`sigma.py::_distance_term`), for the row offered to `Needy` (`_carries_a_store`): `transfer`'s first, and `comply`, `move`
-      and `migrate` name the same member when their lanes land.
+      (`distance_step` ships 0, the control). Read by ONE host function (`sigma.py::_distance_term`), for the row offered to `Needy` (`_carries_a_store`): `transfer`'s first; `comply`, `move`
+      and `migrate` do not yet name it (H-1343).
       B28.02 adds `unwelcome` (host, last; OBS §2 member 19, S1-B §1; the name is the source's): how ill the receiver of a tendered document takes its
       terms -- `unwelcome_step x` the hostile half of the receiver's own valuation of the document's terms against his pursuits (`sigma.py::_unwelcome_of`,
       read from the receiver's side), for a row this roster's `delivery_sourced` names (`give`), and listed only where it weighs (`unwelcome_step` ships 0,
@@ -2359,8 +2359,8 @@ rosters:
     # 10, `harbour`'s) and carry no band floor (`band_floors` `{}`, `dwelling`'s empty cell on purpose: the floor a craft needs is the recipe's own). [ASSUMPTION; medium; Jordan to correct;
     # revert: drop both members and their rows in `wear_per_season`, `capacity_floor`, `works_cost`, `band_floors`, then `recipes` and `craft`.]
     # B11F1.01 (CR-106 (a)): THREE KINDS FOR THE CHURCH'S BUILDINGS, `worship`, `templar_quarters`, `school` ("schools/monasteries" is one function). SCALE is the Site's `condition`
-    # against ONE three-floor `band_floors` ladder per kind (chapel, church, cathedral are bands of `worship`), so an upgrade needs no new verb. They take `garrison`'s treatment: nothing wears
-    # them (`wear_per_season` 0, the control arm), `capacity_floor` 0, `works_cost` `{timber: 10}`, no `site_yield` row. WHO OWNS THEM is `site_owner`'s cell, not a kind literal in code.
+    # against ONE three-floor `band_floors` ladder per kind (chapel, church, cathedral are bands of `worship`), so an upgrade needs no new verb. They share `garrison`'s `wear_per_season` 0 (the control arm:
+    # nothing wears them), `capacity_floor` 0 and absent `site_yield` row, and differ from it in two cells: `works_cost` `{timber: 10}` (no `ore`) and a three-floor `band_floors` ladder (a garrison's is `{}`). WHO OWNS THEM is `site_owner`'s cell, not a kind literal in code.
     # [ASSUMPTION; medium; Jordan to correct; revert: rename the three rows (`H-1342`).]
     values: [harbour, seam, body, dwelling, garrison, barracks, archery_range, stable, siege_workshop, field, smithy, mint, worship, templar_quarters, school]
 
@@ -2521,8 +2521,7 @@ rosters:
       it already reads. A kind with no row here spoils at 0; a row naming a kind that is not a `matter_kinds` member is refused where it is read, and so is a
       rate that is not an integer from 0 to 1000. The loss is MATTER's own sink and one-sided (nothing is credited), as `build`'s cost is, so
       `effects_economy.py`'s conservation check is not asked of it.
-      GRAIN SHIPS AT 50, THE REST AT 0 `[ASSUMPTION; JQ-6's family; Jordan to correct]`: the card sets no magnitude; 50 per-mille is the first of {50, 100, 200} at which realm grain at season 2 sits below the zero arm at seeds 0 to 2 and at most 80 % of the rungs that held grain at build are empty (B98.33; the earlier 5 was the mildest rate measured by the premise check, `populated.run`, seed 0).
-      correct; revert: every rate 0.
+      GRAIN SHIPS AT 50, THE REST AT 0 `[ASSUMPTION; JQ-6's family; Jordan to correct]`: the card sets no magnitude; 50 per-mille is the first of {50, 100, 200} at which realm grain at season 2 sits below the zero arm at seeds 0 to 2 and at most 80 % of the rungs that held grain at build are empty (B98.33; the earlier 5 was the mildest rate measured by the premise check, `populated.run`, seed 0); revert: every rate 0.
     rates:
       grain:  50    # [ASSUMPTION; Jordan to correct; 50 per-mille of a granary a season, the first of {50, 100, 200} at which realm grain at season 2 sits below the zero arm at seeds 0-2 and at most 80 % of the grain-holding rungs are empty (B98.33)]
       salt:   0     # [ASSUMPTION; JQ-6]

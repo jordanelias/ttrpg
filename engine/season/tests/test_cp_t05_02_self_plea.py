@@ -9,8 +9,8 @@ Part (i) (`hearing`, `hearing_step`) is HELD on SC-02's design and is not built 
     capability 0. CONTROL: the same person as someone ELSE's subject opposes at his capability (the guard does not
     swallow the opposed case). PLANTED FAILURE (run 2026-11-08, reverted): the guard's condition made `False` (the
     score read for a self-subject) -> the capability-3 pleader's `opposition` reads 3.0 and the first test reds.
-  * (iii) THE SELF-PLEA -- the row column `subject_may_be_self` on `speak` ALONE waives `opening_set`'s self-subject
-    decline for the row declaring it: a person docketed, holding the docketing claim, forms `speak {subject: himself}`
+  * (iii) THE SELF-PLEA -- the row column `subject_may_be_self` (on `speak`, and on `utter` (B25.06) and `train` (B22.13) for their own
+    reasons) waives `opening_set`'s self-subject decline for the row declaring it: a person docketed, holding the docketing claim, forms `speak {subject: himself}`
     and forms none with the column removed. PLANTED FAILURE (run 2026-11-08, reverted): the waiver
     `and not row.subject_may_be_self` dropped from `opening_set` -> the formation test reds.
   * THE LOADER admits the column only on a row contested against its subject (`VerbRow.opponent_operand() ==
@@ -114,7 +114,8 @@ def test_a_docketed_party_forms_the_self_plea_under_the_column_and_none_without_
 
 
 def test_the_column_is_on_speak_and_utter_alone_and_confers_own_column_is_another():
-    # v12 B25.06: `utter` is the second row (the founder's creed names its own maker as the subject: `subject_may_be_self` is the one column a self-subject act needs).
+    # v12 B25.06: `utter` is the second row (the founder's creed names its own maker as the subject: `subject_may_be_self` is the one column a self-subject act needs); B22.13: `train` the third (a man may teach himself).
+    # The name says `speak and utter alone` from before `train`; the assertion below is the roster.
     assert [v for v, r in VERB_TABLE.items() if r.subject_may_be_self] == ["speak", "train", "utter"]
     assert [v for v, r in VERB_TABLE.items() if r.counterparty_may_be_self] == ["confer"]
 

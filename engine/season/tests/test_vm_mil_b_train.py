@@ -85,6 +85,48 @@ def test_a_new_rank_widens_the_next_pool():
     assert seen_up and seen_partial, (seen_up, seen_partial)
 
 
+def test_a_liked_pupil_draws_the_lesson_and_a_fellow_officer_is_no_opponent(monkeypatch):
+    """B22.13 close (C1): the row's authored `regard_sign: 1` -- a teacher's liking for his pupil RAISES the lesson's score (with the loader's default `-1`, which the
+    prize `a task` with no counterparty selects, it lowered it), and the duty decline, which asks `regard_sign == -1`, no longer declines a lesson for a fellow officer
+    at the shipped `betrayal_band`. GAME-STATE, lane in_season. FALSIFIER: the cell deleted -> the liked score is below the neutral one and the officer's lesson is declined."""
+    from dataclasses import replace
+    from ..data.verbs import VERB_TABLE
+    from ..decision import choose as CH
+    from ..decision import options as O
+    from ..state.carriers import Candidate
+    from .test_cr88_duty_of_office import B, _formed, _fx, _officer_and_head, _war_q
+    w = P.tiny_world()
+    p, fx, c = w.persons["p_low"], w.fixtures, Candidate("train", "p_other")
+    def total():
+        return CH.score_total(CH.score_terms(p, c, fx, CH.deliberation_memo(p, fx)))
+    p.stance = []
+    neutral = total()
+    p.stance = [("p_other", 1, 5)]
+    assert total() > neutral, (total(), neutral)
+    w2, a = _officer_and_head("Valorsmark")
+    assert _formed(a, _war_q(B), _fx(band=2.0), "train", B), "a lesson for a fellow officer was declined as an act against him"
+    monkeypatch.setattr(CH, "VERB_TABLE", {**VERB_TABLE, "train": replace(VERB_TABLE["train"], regard_sign=-1)})
+    monkeypatch.setattr(O, "VERB_TABLE", CH.VERB_TABLE)
+    assert total() < neutral, "control failed -- at the default sign the liking does not lower the lesson"
+    assert not _formed(a, _war_q(B), _fx(band=2.0), "train", B), "control failed -- at the default sign the decline does not reach a lesson"
+
+
+def test_the_teacher_believes_the_odds_his_lesson_is_dealt():
+    """B22.13 close (C2): the teacher's own believed odds for a lesson (`sigma.odds_of` mode (b), what the chooser prices it by) read the pool the dealt roll reads --
+    the skill the act carries, nobody opposite -- so at ranks 0 and 5 they equal the dealt record's odds (mode (a)), and the rank moves them. GAME-STATE, lane in_season.
+    FALSIFIER: mode (b) reading `faculty(w, believer, 'train')` and the pupil as opposition -> one believed figure at both ranks, off the dealt one."""
+    from ..seam.wrappers.sigma import odds_of
+    got = {}
+    for teacher_rank in (0, 5):
+        w = P.tiny_world()
+        if teacher_rank:
+            w.persons["p_low"].capability = {KIND: teacher_rank}
+        a = Act(id="tr_odds", actor="p_low", verb="train", payload={"subject": "p_other", "kind": KIND})
+        got[teacher_rank] = odds_of(w, a, believer=w.persons["p_low"])
+        assert got[teacher_rank] == odds_of(w, a), (teacher_rank, got[teacher_rank], odds_of(w, a))
+    assert got[0] != got[5], got
+
+
 # `argue` is the skill; `argue` the verb proceeds and is never pooled (`pool.governing_score`), so the pool a pupil would roll in his next argument is read through `construe`, the verb whose `capability` is `argue` and which is pooled.
 KIND_VERB = "construe"
 DEFAULT_POOL = int(P.tiny_world().fixtures.get("pool_default"))

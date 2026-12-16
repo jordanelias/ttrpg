@@ -9079,13 +9079,13 @@ rows:
 
   - id:        H-553
     tier:      1
-    hole:      "HOW MUCH OF A RUNG'S STOCK SPOILS EACH SEASON. CP-T08-03 (AM-E-14): `rosters.yaml: store_spoil.rates`, per matter kind, the per-mille of the stock lost per season; MATTER's wear step lowers each rung's stock of the kind by `ceil(stock x rate / 1000)` through the existing `stores` write and its `stores.changed` kind. The card sets no magnitude, so grain ships at 5 per-mille and every other kind at 0 (the B12c premise check: Jordan's direction not to ship it inert); a storehouse Site kind that halves spoilage is cut, not proposed."
+    hole:      "HOW MUCH OF A RUNG'S STOCK SPOILS EACH SEASON. CP-T08-03 (AM-E-14): `rosters.yaml: store_spoil.rates`, per matter kind, the per-mille of the stock lost per season; MATTER's wear step lowers each rung's stock of the kind by `ceil(stock x rate / 1000)` through the existing `stores` write and its `stores.changed` kind. The card sets no magnitude, so grain ships at 50 per-mille and every other kind at 0 (B98.33; B12c shipped grain at 5, the B12c premise check's reading of Jordan's direction not to ship it inert); a storehouse Site kind that halves spoilage is cut, not proposed."
     kind:      "NUMBER"
-    owner:     "Jordan, who corrects the values (content, D-19: listed in the PR body; JQ-6's family); B12c ships grain at 5"
+    owner:     "Jordan, who corrects the values (content, D-19: listed in the PR body; JQ-6's family); B98.33 ships grain at 50 (B12c shipped 5)"
     grade:     "assumption"
-    default:   "grain 5, salt 0, timber 0, ore 0, coin 0 [ASSUMPTION; JQ-6; Jordan to correct; revert: every rate 0]; measured at seed 0, three seasons, `populated.run`: hungry/starving settlements 12/2 at 0, 9/5 at 5, 3/11 at 10, 0/14 at 20 and 50 per-mille (any rate that bites moves famine; rates 1 to 4 were not run)"
+    default:   "grain 50, salt 0, timber 0, ore 0, coin 0 (B98.33; B12c shipped grain 5) [ASSUMPTION; JQ-6; Jordan to correct; revert: every rate 0]; the B12c reading, taken when grain shipped 5, measured at seed 0, three seasons, `populated.run`: hungry/starving settlements 12/2 at 0, 9/5 at 5, 3/11 at 10, 0/14 at 20 and 50 per-mille (any rate that bites moves famine; rates 1 to 4 were not run)"
     site:      "`engine/season/rosters.yaml: store_spoil` (`rates:`); read by `loop/matter.py::_spoilage`, written in MATTER's wear step"
-    sweep:     ["every rate 0 (the control)", "grain 5, the rest 0 (SHIPPED)", "grain 100 per-mille, the rest 0", "every kind 100 per-mille"]
+    sweep:     ["every rate 0 (the control)", "grain 5, the rest 0 (B12c's shipped value)", "grain 50, the rest 0 (SHIPPED, B98.33)", "grain 100 per-mille, the rest 0", "every kind 100 per-mille"]
     unblocks:  "REM-50's `hunger`, which sees a spoiled larder through the stock it already reads; a famine that does not need a bad harvest"
     cite:      "B12c.03. CONTROL and FALSIFIER: `engine/season/tests/test_store_spoil.py::test_grain_at_100_per_mille_loses_a_tenth` and `::test_a_zero_rate_kind_is_unchanged`; the planted mutation (the rate applied to `yield` instead of `stores`) reds the first; every rate 0 reproduces the pre-B12c.03 season; `test_store_spoil.py::test_a_small_stock_still_spoils` pins the round-up."
     source:    "workplan v12 B12c.03 (B12c's H block slot 3; H-551 and H-552 were slots 1 and 2)"

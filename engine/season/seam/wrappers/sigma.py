@@ -119,8 +119,7 @@ from ...state.ledgers import present_confidence
 from ._entry import entry_for, played_by
 from .pool import (POOL_ADDENDS, _capability, faculty, governing_attribute, governing_score, rank, opposing_attribute, pool_pair, register_pool_addend,  # noqa: F401  (moved: see pool.py)
                    score, untrained)
-from .pool import addends_of, attribute_midpoint
-from engine.dice_engine.sigma_leverage import pool_of
+from .pool import attribute_midpoint
 
 # The prize rows' `provider:` string (`rosters.yaml` `contest_subsystems`): the module's one identity
 # (A-25), so the row says the social contest module runs its own prizes. Reached by that string only.
@@ -672,7 +671,7 @@ def _read_social_roll(w: Any, claimants: list, *, verb: str = "",
     opposition = None
     if "opposes" in roles and subject != claimants[0] and skill is None:
         opposition = _opposing(w, opposite, verb)
-    pool = (faculty(w, actor, verb) if skill is None else pool_of(governing_score(w, actor, verb) + int((actor.capability or {}).get(skill, 0)), addends_of(w, actor, verb), *pool_pair(fx))) if "dice" in roles else 0
+    pool = faculty(w, actor, verb, skill) if "dice" in roles else 0
     # THE `capability` SOURCE'S ROWS (B05.10): each `edge` row of the site whose `when` holds, with the value its side holds. A subject
     # who is the actor, or is no person, is read for nothing (nobody opposes himself).
     other = w.persons.get(opposite) if opposite and opposite != claimants[0] else None
@@ -719,7 +718,7 @@ def _read_social_roll(w: Any, claimants: list, *, verb: str = "",
                  docketed=docketed, heard=room is not None, regard=regard, bodies=bodies, counts=counts,
                  exhibits=_exhibits_of(w, case) if case is not None else (), side=_side_of(claimants[0], subject), reach=reach)
     levels = _levels_count(advantage_levels(fx, _advantage_operands(effort, edge, room_terms, office, regard, *bodies, reach=reach)))     # the same sources `leverage` summed (OBS §5)
-    read = {"dice": governing_score(w, actor, verb) + (rank(actor, verb) if skill is None else int((actor.capability or {}).get(skill, 0))) if "dice" in roles else None, "opposes": opposition}   # the pool's own base (B05.25), not `score`
+    read = {"dice": governing_score(w, actor, verb) + rank(actor, verb, skill) if "dice" in roles else None, "opposes": opposition}   # the pool's own base (B05.25), not `score`
     chosen = {id(r): (value, levels_to_net_sigma(*_edge_levels(r, key, value))) for r, key, value in edge}
     chosen.update({id(r): (value, _circumstance_ob(fx, r, value)) for r, key, value in circumstance})
     return inp, tuple((r, *chosen[id(r)]) if id(r) in chosen else (r, read[r.role], None)
@@ -1770,9 +1769,10 @@ def odds_of(w: Any, act: Any, *, believer: Any = None,
     # B25.04: AN ACT ON A SEAT IS OPPOSED BY THE HOLDER THE BELIEVER'S OWN LEDGER NAMES (`_opposite_of`, as the dealt roll reads it), so his estimate opposes by that man's skill as he
     # holds it, not by the stand-in alone; an utterance's (`None`) and any other subject's stay the subject.
     opposite = _opposite_of(w, believer.id, subject, act.verb, believed=True) or subject
+    skill = _skill_carried(act.verb, act)       # B22.13 close: the skill the ACT carries, as the dealt roll reads it, and then nobody opposite (`_read_social_roll`)
     inp = believed_input(believer, act.verb, opposite, w.fixtures,
-                         pool=faculty(w, believer, act.verb),
-                         person_subject=bool(opposite) and opposite in w.persons,
+                         pool=faculty(w, believer, act.verb, skill),
+                         person_subject=skill is None and bool(opposite) and opposite in w.persons,
                          examined_record=examined is not None and examined in w.records,
                          room=believed_room if case is None or believed_room is None else {**believed_room, "proofs": 0.0},
                          heard=room is not None, effort=effort, office=_seat_modifier(w, act.via, room),
