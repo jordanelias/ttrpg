@@ -2073,7 +2073,7 @@ DEFAULT_FIXTURES = Fixtures(
     grievance_step=0.0,               # `H-1262`, swept 0 (control, SHIPPED) / 0.25 / 0.5 / 1
     # B28.05 (S1-D §2, "Exact edits" 3). HOW MUCH OF A WRONG A FORGIVENESS LEAVES, BY BAND: the factor the FORGIVENESS MARK carries (`loop/effects_combat.py::_eff_forgive`), at which
     # the deeds of the forgiven he held before it count (`person_q.forgiven_since`, `attributed_deeds`' `mark`) and to which each of his rows against him is kept (0 removes it).
-    # A factor on one field, not a share table (`task_fraction` is the share of an amount); Failure is the draw's (`task_share` 0 folds to `forgive.refused` at degree `Failure` before the effect), so it
+    # A factor on one field, not a share table (`task_fraction` is the share of an amount); Failure is the draw's (`task_share` 0 folds to `forgive.failed` before the effect), so it
     # carries no factor, and a band the table names none for declines. THE CONTROL is 0 at the three winning bands (every forgiveness whole, the effect before B28.05); shipped at the source's
     # `{Overwhelming 0, Success 0, Partial 0.5}`. [ASSUMPTION; medium; Jordan to correct; revert: the control.]
     # [JUSTIFIED: engine/season/hole_register.yaml H-1263 -- site: Fixtures forgive_factor_by_band, graded `assumption`; S1-D proposes the table and no document derives it, so it is injected at the proposal and swept against the control, Partial 0 / 0.5 / 1]

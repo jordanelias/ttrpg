@@ -6301,6 +6301,7 @@ tables:
         build:          null
         give:           null
         forgive:         0.6    # B28.05 [ASSUMPTION; content; Jordan to correct; revert: the cell null and `forgive` back in `uncelled:` with its old reason]: reasoned -- a wrong let go is a claim on the other given up for nothing in return; the row writes nothing to the forgiver's gain
+        "deed:forgive.failed": 0.0   # B28.05 [ASSUMPTION; medium; Jordan to correct; revert: delete this cell and its two twins] `deed:matter.undetermined`'s reason: a lost forgiveness writes nothing, so WITNESS lands its claim on the one named, and with no cell `align_kind` falls back to `forgive`'s own -- the one he could not forgive judged as having forgiven. A forgiveness that did not take is no one's deed; numeric, not null, for that reason.
         issue:          null
         fight:          -0.3    # v11 CR-87 (ED-IN-0340): violence costs on every axis; was null
         requisition:           null
@@ -6423,6 +6424,7 @@ tables:
         survey:          0.2    # reasoned: a private act -- it emits a kind neither broadcast channel reads (its `emits_note`)
         give:           null    # reasoned: one-to-one in presence, and broadcast by neither channel -- `tell`'s reading, not a display
         forgive:         0.5    # B28.05 [ASSUMPTION; content; Jordan to correct; revert: the cell null and `forgive` back in `uncelled:` with its old reason]: reasoned -- to forgive is to forgo the standing a wrong done to you gives you over the wrongdoer; a private act (`public: false`), no display
+        "deed:forgive.failed": 0.0   # as `selfish_selfless`'s cell above: same reason, revert together
         migrate:        null    # reasoned: the row records a change of residence, not a showing
         # no source (draft §3.6, "the other 35"; `tell` is in `uncelled:`)
         carry:          null
@@ -6493,6 +6495,7 @@ tables:
         "deed:body.changed":  0.3   # derived: `fight`'s attempt landed short of death -- `fight`'s own cell
         give:           -0.2    # reasoned: the row writes no return to the giver -- the non-ledger counterpart of `exchange` and `transfer`; mild
         forgive:        -0.3    # B28.05 [ASSUMPTION; content; Jordan to correct; revert: the cell null and `forgive` back in `uncelled:` with its old reason]: reasoned -- `give`'s reading, larger: the row writes no return to the forgiver at all, so it is done because it is right and for no end it buys
+        "deed:forgive.failed": 0.0   # as `selfish_selfless`'s cell above: same reason, revert together
         march:           0.4    # reasoned: `fight`'s attempt, larger because the casualties land on many others -- defenders and one's own claimants -- for the outcome
         declare:        0.3     # B21b.11 [ASSUMPTION; content, Jordan to correct]: a war opened as the means to an end, smaller than `march`'s 0.4 because no casualty is yet caused
         conspire:        0.5    # B21b.18 [ASSUMPTION; content, Jordan to correct]: men gathered as the means to a holder's fall -- `retain`'s 0.3, the outcome over a scruple, larger because the end is a man's seat

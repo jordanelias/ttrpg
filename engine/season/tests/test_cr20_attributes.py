@@ -127,9 +127,9 @@ def test_a_verb_naming_no_skill_still_rolls_its_governing_attributes():
     assert sigma.faculty(w, w.persons[MID], "conceal") == _pool(w, 2.0) == 8.0
     assert sigma._opposition_of(w, HIGH, "conceal") == float(w.fixtures.get("pool_default"))   # no skill: the untrained score
     assert verb.opposed_attribute is None and sigma._opposing(w, HIGH, "conceal") == float(w.fixtures.get("pool_default"))   # no opposing attribute: the score alone
-    assert VERB_TABLE["forgive"].brute                                 # B28.02: `give` is drawn now; `forgive` is the brute case
+    assert VERB_TABLE["release"].brute                                 # B28.05: `forgive` is drawn now; `release` is the brute case (B28.02: was `give`)
     with pytest.raises(Forbidden):
-        sigma.faculty(w, w.persons[HIGH], "forgive")
+        sigma.faculty(w, w.persons[HIGH], "release")
 
 
 # ======================================================================================

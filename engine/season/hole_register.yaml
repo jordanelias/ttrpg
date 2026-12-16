@@ -9473,7 +9473,7 @@ rows:
     owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.forgive_factor_by_band` the one home. READER: `engine/season/loop/effects_combat.py::_eff_forgive`"
     grade:     "assumption"
     default:   "{Overwhelming 0, Success 0, Partial 0.5} -- SHIPPED, the source's proposal [ASSUMPTION; medium; Jordan to correct; revert: 0 at every band, the control]"
-    site:      "Fixtures forgive_factor_by_band, read once per drawn `forgive` at a winning band by `loop/effects_combat.py::_eff_forgive`; a band it names no factor for declines (`forgive.refused`); Failure folds to `forgive.refused` at degree `Failure` before the effect"
+    site:      "Fixtures forgive_factor_by_band, read once per drawn `forgive` at a winning band by `loop/effects_combat.py::_eff_forgive`; a band it names no factor for declines (`forgive.refused`); Failure folds to `forgive.failed` before the effect"
     sweep:     ["Partial 0 (the control: every forgiveness whole)", "Partial 0.5 (SHIPPED)", "Partial 1 (a Partial forgives nothing)"]
     unblocks:  "a grudging forgiveness that leaves half the wrong standing (S1-D's gate: after Partial the judged sum halves)"
     cite:      "B28.05; S1-D §2. CONTROL: at 0 every winning band leaves the dispute ended and the rows against him gone."

@@ -1182,7 +1182,7 @@ def _eff_forgive(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
     DECLINES (`NO_CHANGE` -> `forgive.refused`): an actor who is no person; nothing held against the
     referent (#453: *'no negative row -> `NO_CHANGE`'*).
 
-    B28.05 (S1-D §2): THE DRAWN MARK. The act is a `graded_tasks` row, so its band arrives on `res` (a lost draw folds to `forgive.refused` at degree `Failure` before
+    B28.05 (S1-D §2): THE DRAWN MARK. The act is a `graded_tasks` row, so its band arrives on `res` (a lost draw folds to `forgive.failed` before
     this effect, `loop/resolve.py::_fold`). The band names a FACTOR (`Fixtures.forgive_factor_by_band`): each of his rows against `subject` is kept
     at that factor of its weight (0 removes it, 0.5 halves it), and the FORGIVENESS MARK `(subject, 0.0, 0.0, tick, factor)` is appended, which
     `queries/person_q.py::forgiven_since` reads so the deeds of `subject` he held before it count at the factor (`deeds_judged`, `holds_dispute`,

@@ -77,7 +77,7 @@ def test_forgive_resolves_at_three_bands_and_ending_bands_clear_the_dispute():
         elif band == BANDS[Degree.PARTIAL]:
             assert person_q.deeds_judged(p, OTHER)[0] == judged * 0.5, (seed, judged, person_q.deeds_judged(p, OTHER))
         else:
-            assert [e.kind for e in out] == ["forgive.refused"], (seed, [e.kind for e in out])
+            assert [e.kind for e in out] == ["forgive.failed"], (seed, [e.kind for e in out])
             assert person_q.deeds_judged(p, OTHER)[0] == judged and person_q.holds_dispute(p, OTHER), seed
             assert person_q.forgiven_since(p, OTHER) is None, seed
         # A LATER DEED is no deed forgiven: done after the mark, it is judged in full.

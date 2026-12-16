@@ -199,8 +199,8 @@ def test_none_without_a_capability_note_is_refused():
 
 
 def test_a_capability_on_a_row_that_neither_contests_nor_is_graded_is_refused():
-    msg = _planted_verb_load(lambda doc: _row(doc, "forgive").update(capability="argue"))   # B28.02: `give` is drawn now
-    assert msg is not None and "forgive" in msg and "neither contests nor is graded" in msg, msg
+    msg = _planted_verb_load(lambda doc: _row(doc, "release").update(capability="argue"))   # B28.05: `forgive` is drawn now (B28.02: `give`)
+    assert msg is not None and "release" in msg and "neither contests nor is graded" in msg, msg
 
 
 # ======================================================================================
