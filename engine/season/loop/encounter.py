@@ -140,7 +140,7 @@ def _access(self, w, token: Token, a: Act, row) -> list:
         self.act_of[e.id] = a
     guard = guards_at(w, place, besides=a.actor)[0]
     formed = Act(H(w.world_seed, w.tick, guard, f"act:{GUARD_VERB}:{a.id}"), guard, GUARD_VERB,
-                 payload={"subject": a.actor}, via=guard_post(w, place, guard))
+                 payload={"subject": a.actor}, via=guard_post(w, place, guard, besides=a.actor))
     caught = self._fold(w, token, formed, Resolution(UNTOUCHED, {SURRENDER_KEY: {"by": a.actor}, STOPPED_KEY: a.actor}), formed=a.id)
     for e in caught:
         self.act_of[e.id] = formed

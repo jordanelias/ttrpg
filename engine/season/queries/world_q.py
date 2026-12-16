@@ -2397,23 +2397,25 @@ def guards_at(w: World, rung_id: str, *, besides: Optional[str] = None) -> list[
     seat]; the two readings agree wherever one present seat is sworn to. The first member is the guard who acts
     (edit 4). `[]` where nobody stands. It writes no trace row; `guard_weight` writes its own.
     `besides`: a person left off the roster, order kept -- the attacker an access draw is taken against (`loop/encounter.py::_access`,
-    `sigma.py::access_margin`), who is no guard against himself even where he is sworn to a seat present there. `None`: everyone."""
-    return [p for p in _guard_posts(w, rung_id) if p != besides]
+    `sigma.py::access_margin`), who is no guard against himself even where he is sworn to a seat present there, and whose own seats
+    are guarded by nobody against him (a man sworn only to the attacker's seat is his retainer, not his target's guard). `None`: everyone."""
+    return [p for p in _guard_posts(w, rung_id, besides) if p != besides]
 
 
-def guard_post(w: World, rung_id: str, pid: str) -> Optional[str]:
+def guard_post(w: World, rung_id: str, pid: str, *, besides: Optional[str] = None) -> Optional[str]:
     """B37.14 (`HAP_C` edit 4): THE SEAT A GUARD STANDS FOR AT A PLACE -- the present seat at which `guards_at` first lists him
-    (the walk's own order), or `None` for a man who guards nothing there. The formed `capture`'s `via`: the seat he is sworn to."""
-    return _guard_posts(w, rung_id).get(pid)
+    (the walk's own order, `besides` as there), or `None` for a man who guards nothing there. The formed `capture`'s `via`: the seat he is sworn to."""
+    return _guard_posts(w, rung_id, besides).get(pid)
 
 
-def _guard_posts(w: World, rung_id: str) -> dict:
-    """`{guard: the seat he was first listed at}`, in `guards_at`'s order (the one walk both readers share)."""
+def _guard_posts(w: World, rung_id: str, besides: Optional[str] = None) -> dict:
+    """`{guard: the seat he was first listed at}`, in `guards_at`'s order (the one walk both readers share). A seat `besides` holds is
+    no seat guarded against him, so it is not walked."""
     here = set(presence(w, rung_id))
     if not here:                       # nobody stands there: no seat to read, no oath to walk
         return {}
     seats = dict.fromkeys(t.object for t in w.tenures
-                          if t.kind == "hold" and t.live and t.subject in here and t.object in w.offices)
+                          if t.kind == "hold" and t.live and t.subject in here and t.subject != besides and t.object in w.offices)
     out: dict = {}
     for s in seats:
         for t in sworn_to(w, s):
