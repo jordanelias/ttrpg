@@ -19,20 +19,23 @@ from ..loop.effects_shared import EFFECTS
 from ..queries import world_q
 from ..state.carriers import Claim, View
 from ..state.gate import NO_CHANGE
+from engine.dice_engine.dice_engine import DEGREE_LABEL, Degree
 
 SEEDS = (0, 1, 2)
+_FAILURE = DEGREE_LABEL[Degree.FAILURE]
 
 
 @functools.lru_cache(maxsize=None)
 def _moves(seed: int) -> tuple:
-    """`((actor, rung he stood in, `to`, executed), ...)` for every `move` that reached its effect over `aperture 2 <seed>`; the spy reads the mover's own home before the effect runs."""
+    """`((actor, rung he stood in, `to`, executed), ...)` for every `move` that reached its effect over `aperture 2 <seed>`; the spy reads the mover's own home before the effect runs.
+    EXECUTED is a journey made: the effect changed something AND the draw was not Failure (a Failure-band move returns a Change too, `_turned_back`, and goes nowhere)."""
     seen: list = []
     real = EFFECTS["move"]
 
     def spy(w, a, res=None):
         before = world_q.home_of(w).get(a.actor)
         ch = real(w, a, res)
-        seen.append((a.actor, before, (a.payload or {}).get("to"), ch is not NO_CHANGE))
+        seen.append((a.actor, before, (a.payload or {}).get("to"), ch is not NO_CHANGE and getattr(res, "degree", None) != _FAILURE))
         return ch
     with mock.patch.dict(EFFECTS, {"move": spy}):
         w = build_realm(seed)
@@ -44,8 +47,10 @@ def _moves(seed: int) -> tuple:
 
 
 def test_moves_go_to_another_rung_and_none_to_the_same():
-    """(i) Over `aperture 2 s`, s = 0, 1, 2: no move EXECUTES aimed at the rung the mover stands in (H-329; a formed one is declined at the effect, B12c's H-140 backstop, and B22.08's Partial `migrate` now lodges a man where he does not live, so one is formed), and moves executed to a rung other than the mover's own are above 0 over the
-    three seeds pooled. ⚠ NOT PER SEED, as the item's gate reads: at seed 2 every one of the 32 moves that reach the effect is refused (aimed at territories), at the base commit as after B22.06."""
+    """(i) Over `aperture 2 s`, s = 0, 1, 2: no move EXECUTES (a journey made: not declined and not turned back) aimed at the rung the mover stands in (H-329). Such a move is still
+    formed -- B22.08's Partial `migrate` lodges a man where he does not live, so his home rung is a place to go back to -- and B12c's H-140 backstop declines it at the effect. And moves
+    executed to a rung other than the mover's own are above 0 over the three seeds pooled. ⚠ POOLED, NOT PER SEED, as the item's gate reads (B22.06 measured seed 2 with every move refused).
+    At the B22 close, one non-Failure move per seed executed (seeds 0, 1, 2). GAME-STATE, lane in_season."""
     executed = 0
     for seed in SEEDS:
         seen, _persons, _records = _moves(seed)
@@ -79,8 +84,7 @@ def test_no_move_attempted_on_a_person_or_record():
 
 def test_a_traveller_is_believed_at_his_destination():
     """B22.07 (14-VM-A Edit 3): after one `move` through the fold, the `travel.moved` Event carries `(mover, "at", dest)` and a witness holds that claim -- the claim `whereabouts_named` reads back.
-    Hand-built world (`observation_deposit_mode: total`, so the bystander who is no actor is deposited to). FALSIFIER: a `travel.moved` Event with no `at` Observation; a mover who is not believed at `dest`;
-   ."""
+    Hand-built world (`observation_deposit_mode: total`, so the bystander who is no actor is deposited to). FALSIFIER: a `travel.moved` Event with no `at` Observation; a mover who is not believed at `dest`."""
     from ..harness.scenarios import step
     from ..state.carriers import Act
     from .test_fi03_trail import tiny
@@ -125,14 +129,42 @@ def test_each_band_of_move_occurs():
 
 def test_a_partial_migrate_lodges_and_does_not_house():
     """B22.08 (14-VM-A Edit 5, reading (iv)): a `migrate` that draws Partial makes the journey (`travel.moved`, he stands in the destination `S`, two legs) and leaves his `reside` edge
-    where it was; Overwhelming and Success settle him (`residence.changed`, residence moved); Failure turns him back. GAME-STATE, lane in_season."""
+    where it was; Overwhelming and Success settle him (`residence.changed`, residence moved); Failure turns him back. Act ids are drawn until all four bands have occurred. GAME-STATE, lane in_season."""
     seen: dict = {}
-    for n in range(80):
+    n = 0
+    while len(seen) < 4 and n < 400:
         _w, e, legs, at, home = _journey("migrate", n, mover="p_other", dest="S")
         seen.setdefault(e.degree, []).append((e.kind, legs, at, home))
-    assert {"Partial", "Success", "Failure"} <= set(seen), {b: len(v) for b, v in seen.items()}
+        n += 1
+    assert set(seen) == {"Overwhelming", "Success", "Partial", "Failure"}, {b: len(v) for b, v in seen.items()}
     assert set(seen["Partial"]) == {("travel.moved", 2, "S", "Hh")}, seen["Partial"]
     assert set(seen["Success"]) == {("residence.changed", 1, "S", "S")}, seen["Success"]
     assert set(seen["Failure"]) == {("travel.turned_back", 1, "Hh", "Hh")}, seen["Failure"]
-    if "Overwhelming" in seen:
-        assert set(seen["Overwhelming"]) == {("residence.changed", 0, "S", "S")}, seen["Overwhelming"]
+    assert set(seen["Overwhelming"]) == {("residence.changed", 0, "S", "S")}, seen["Overwhelming"]
+
+
+def test_a_lodged_migrant_settles_without_a_second_journey():
+    """B22.08 close (`H-140`, `_eff_move`'s backstop on `_eff_migrate`): a Partial `migrate` lodges `p_other` in `S`; a Success `migrate` to `S` from there settles him (his
+    `reside` edge opens on `S`, `residence.changed`) and makes no second journey -- his `contain` edge is the one the Partial opened and `travel_leg` is unchanged. Both acts are
+    folded at a fixed band (`d._fold`, `scenarios.hand_over`'s shape). GAME-STATE, lane in_season. FALSIFIER: the backstop removed -> a new `contain` id and one more leg."""
+    from ..data.matrix import Step, WriteClass
+    from ..loop.driver import mint_token
+    from ..seam import Resolution
+    from ..state.carriers import Act
+    from engine.dice_engine.dice_engine import DEGREE_LABEL, Degree
+    w = P.tiny_world()
+    d = SeasonDriver(w)
+
+    def fold(n: int, degree) -> list:
+        w.step = Step.RESOLVE
+        out = d._fold(w, mint_token(w, WriteClass.ACTS), Act(id=f"mg_{n}", actor="p_other", verb="migrate", payload={"to": "S"}), Resolution(DEGREE_LABEL[degree], {}))
+        w.log.extend(out)
+        return out
+    contain = lambda: [t.id for t in w.tenures if t.subject == "p_other" and t.kind == "contain" and t.until is None]
+    fold(1, Degree.PARTIAL)
+    assert world_q.place_of(w, "p_other") == "S" and world_q.residence_of(w).get("p_other") == "Hh", "control failed -- the Partial did not lodge him"
+    edge, legs = contain(), list(w.persons["p_other"].travel_leg)
+    out = fold(2, Degree.SUCCESS)
+    assert [e.kind for e in out] == ["residence.changed"], [e.kind for e in out]
+    assert world_q.residence_of(w).get("p_other") == "S"
+    assert contain() == edge and w.persons["p_other"].travel_leg == legs, (edge, contain(), legs, w.persons["p_other"].travel_leg)

@@ -6365,6 +6365,11 @@ def home_when_away(w: World, p: Person) -> tuple:
     return (home,)
 
 
+# B22.07: THE PREDICATE OF A CLAIM SAYING WHERE A PERSON IS -- `(mover, AT_STEM, dest)`, which a journey's Event carries (`loop/effects_migration.py::at_observed`) and
+# `whereabouts_named` reads back. One owner, read by both.
+AT_STEM = "at"
+
+
 def whereabouts_named(w: World, p: Person, persons: tuple) -> tuple:
     """FOR EACH PERSON ID IN `persons` (the question's own Person referents): THE VALUE OF THE NEWEST `at` CLAIM ABOUT HIM IN `p`'S OWN LEDGER, IF IT IS A RUNG THE LADDER WOULD SEAT `p` IN
     (`contain_ascends`) AND `p` IS NOT ALREADY THERE (14-VM-A, B22.06; [ASSUMPTION; medium; Jordan to correct; revert: drop the term in `questions_for`]), sorted, each once. *Go to where I
@@ -6375,7 +6380,7 @@ def whereabouts_named(w: World, p: Person, persons: tuple) -> tuple:
     want = set(persons)
     newest: dict = {}
     for i, c in enumerate(p.ledger):
-        if c.predicate == "at" and c.subject in want:
+        if c.predicate == AT_STEM and c.subject in want:
             key = (c.when, c.lap, i)
             if c.subject not in newest or key > newest[c.subject][0]:
                 newest[c.subject] = (key, c.value)
@@ -7930,6 +7935,9 @@ def practice(w: World, p: Person, verb: str) -> int:
     `tell` and `speak` (`copying`) count toward each other; a verb that names no key has none to practise, and
     answers 0 (`research`, `surveil`, `examine` and `argue` name none until REM-30 lands their rows).
     "Success or better" is `DEGREE_STEP` at or above the `Success` band's, read off the ladder's owner.
+
+    THE LESSON BRANCH (B22.13): a `train` that only PRACTISED (its Partial emit, `_LESSON_KINDS`) is a good result credited to the LEARNER, the
+    lesson's `subject`, in the skill the act carried (`rosters.yaml: vocation_sourced`), never to its teacher; it is read by kind, since its band is below Success.
 
     ⚠ ONLY SEASONS BEFORE `w.tick` COUNT, so a pool is a function of the closed past: an act resolved earlier
     in THIS barrier does not raise the pool of one resolved later in it, so THIS ADDEND does not move between a

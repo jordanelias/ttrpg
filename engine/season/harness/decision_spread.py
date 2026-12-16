@@ -420,9 +420,10 @@ def formed_set(w, p, q, foldable=None) -> list:
 
 def is_self_plea(c, actor: str) -> bool:
     """WHETHER CANDIDATE `c` IS A SELF-PLEA by `actor`: an act contested against its subject (`options.subject_is_opponent`)
-    whose subject is the actor himself. `opening_set` forms one only on a row declaring `subject_may_be_self` (`speak`);
+    whose subject is the actor himself. `opening_set` forms one only on a row declaring `subject_may_be_self` (`speak`, `utter`,
+    `train`; ⚠ a self-taught `train` is contested against its subject since B22.13, so it reads as a self-plea here);
     `choose.py`'s polarity (`subject != p.id`) reads the same split. A candidate whose subject is the actor on a row NOT
-    contested against its subject (the referent's own `move`, `train`, ...) is no plea, so the key does not split it: a bare
+    contested against its subject (the referent's own `tend`, ...) is no plea, so the key does not split it: a bare
     `c.subject == actor` marks every row the referent himself forms and leaves the common set empty."""
     row = V.VERB_TABLE.get(c.verb)
     return c.subject == actor and row is not None and subject_is_opponent(row)

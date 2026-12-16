@@ -232,7 +232,7 @@ def test_in12_5_the_party_gap_emits_the_counterparty_kind_not_the_union():
     for pool, refused in ((0, True), (30, False)):
         w, d = _world()
         _warrant_to_watchman(w, d)
-        mp.setattr(sigma, "faculty", lambda w_, p, verb, _pool=pool: _pool if p.id == WATCHMAN else real(w_, p, verb))
+        mp.setattr(sigma, "faculty", lambda w_, p, verb, skill=None, _pool=pool: _pool if p.id == WATCHMAN else real(w_, p, verb, skill=skill))
         try:
             out = _fold(w, d, _act("a1", "arrest", WATCHMAN, WATCH, subject=PRISONER))
         finally:

@@ -9079,13 +9079,13 @@ rows:
 
   - id:        H-553
     tier:      1
-    hole:      "HOW MUCH OF A RUNG'S STOCK SPOILS EACH SEASON. CP-T08-03 (AM-E-14): `rosters.yaml: store_spoil.rates`, per matter kind, the per-mille of the stock lost per season; MATTER's wear step lowers each rung's stock of the kind by `ceil(stock x rate / 1000)` through the existing `stores` write and its `stores.changed` kind. The card sets no magnitude, so grain ships at 5 per-mille and every other kind at 0 (the B12c premise check: Jordan's direction not to ship it inert); a storehouse Site kind that halves spoilage is cut, not proposed."
+    hole:      "HOW MUCH OF A RUNG'S STOCK SPOILS EACH SEASON. CP-T08-03 (AM-E-14): `rosters.yaml: store_spoil.rates`, per matter kind, the per-mille of the stock lost per season; MATTER's wear step lowers each rung's stock of the kind by `ceil(stock x rate / 1000)` through the existing `stores` write and its `stores.changed` kind. The card sets no magnitude, so grain ships at 50 per-mille and every other kind at 0 (B98.33; B12c shipped grain at 5, the B12c premise check's reading of Jordan's direction not to ship it inert); a storehouse Site kind that halves spoilage is cut, not proposed."
     kind:      "NUMBER"
-    owner:     "Jordan, who corrects the values (content, D-19: listed in the PR body; JQ-6's family); B12c ships grain at 5"
+    owner:     "Jordan, who corrects the values (content, D-19: listed in the PR body; JQ-6's family); B98.33 ships grain at 50 (B12c shipped 5)"
     grade:     "assumption"
-    default:   "grain 5, salt 0, timber 0, ore 0, coin 0 [ASSUMPTION; JQ-6; Jordan to correct; revert: every rate 0]; measured at seed 0, three seasons, `populated.run`: hungry/starving settlements 12/2 at 0, 9/5 at 5, 3/11 at 10, 0/14 at 20 and 50 per-mille (any rate that bites moves famine; rates 1 to 4 were not run)"
+    default:   "grain 50, salt 0, timber 0, ore 0, coin 0 (B98.33; B12c shipped grain 5) [ASSUMPTION; JQ-6; Jordan to correct; revert: every rate 0]; the B12c reading, taken when grain shipped 5, measured at seed 0, three seasons, `populated.run`: hungry/starving settlements 12/2 at 0, 9/5 at 5, 3/11 at 10, 0/14 at 20 and 50 per-mille (any rate that bites moves famine; rates 1 to 4 were not run)"
     site:      "`engine/season/rosters.yaml: store_spoil` (`rates:`); read by `loop/matter.py::_spoilage`, written in MATTER's wear step"
-    sweep:     ["every rate 0 (the control)", "grain 5, the rest 0 (SHIPPED)", "grain 100 per-mille, the rest 0", "every kind 100 per-mille"]
+    sweep:     ["every rate 0 (the control)", "grain 5, the rest 0 (B12c's shipped value)", "grain 50, the rest 0 (SHIPPED, B98.33)", "grain 100 per-mille, the rest 0", "every kind 100 per-mille"]
     unblocks:  "REM-50's `hunger`, which sees a spoiled larder through the stock it already reads; a famine that does not need a bad harvest"
     cite:      "B12c.03. CONTROL and FALSIFIER: `engine/season/tests/test_store_spoil.py::test_grain_at_100_per_mille_loses_a_tenth` and `::test_a_zero_rate_kind_is_unchanged`; the planted mutation (the rate applied to `yield` instead of `stores`) reds the first; every rate 0 reproduces the pre-B12c.03 season; `test_store_spoil.py::test_a_small_stock_still_spoils` pins the round-up."
     source:    "workplan v12 B12c.03 (B12c's H block slot 3; H-551 and H-552 were slots 1 and 2)"
@@ -9296,6 +9296,19 @@ rows:
     unblocks:  "the `move` executed-share realm line of R04.c6; `travel.moved` as a witnessed Event"
     cite:      "B22.08 (`FORK:81e389745:workplans/valoria_master_workplan_v12_part33.md#B22.08`); S-R04.c6.01; H-329."
     source:    "R04.c6/1 methodology-close Phase 1 (premise-check P1), read on this PR's tree"
+
+  - id:        H-1344
+    tier:      1
+    hole:      "R04.c6/1 CARRIES FIVE READINGS THAT ARE NOT BUILT, FOUND BY ITS CLOSE (methodology-close Phase 2, read and traced, four of them not run). (1) B22.06's gate reads 'above 0 at every seed'; the test pools seeds 0-2, and seed 2 executes no `move` (32 reach the effect, all refused), before and after; the corrected count of executed non-Failure moves reads 1 / 1 / 1 at seeds 0 / 1 / 2 (3 pooled), so the per-seed gate holds at seeds 0 and 1 and the realm holds one journey each. (2) B22.07's `(mover, at, dest)` is deposited to the actor alone at the shipped `observation_deposit_mode: actor` (`loop/witness.py` deposit loop), and `whereabouts_named` reads `at` claims about OTHER persons, so in the shipped realm the stamp term is empty and R-05's 'a witness knows where a traveller now is' is not advanced; it holds only under `total` (the test sweeps it). (3) A turned-back traveller lays a `travel_leg` and no `contain` edge, so MATTER's travel pass (`loop/matter.py`, `travel.ended`) names his PREVIOUS `travel.moved` (or ROOT) as the cause even with `road_hazard` off, and with it on `road_input` would re-draw the previous journey; the fix needs a log position the World does not keep for last-emission ids, and moves `content_hash` through Event `causes` wherever a traveller turns back. (4) A Failure-band `migrate` for a man already standing in his destination lays a leg and emits `travel.turned_back` while he is already there (Partial is declined; Failure is not): what a lesson that did not take or a journey that failed means for a man already there is a design question. (5) `trained_at` has no reader in `engine/season` or `modules` (the item mandates the column; the `no_training_place` term is not built) and its shipped content `copying: [archive]` names no `site_kinds` member, so the exporter cannot validate it against a roster without rejecting Jordan's own row; `harness/decision_spread.py::is_self_plea` also now reads a self-taught `train` as a self-plea (it is contested against its subject)."
+    kind:      "MEASUREMENT"
+    owner:     "R04.c6/2 (S-R04.c6.01 for the journey readings); the `trained_at` content is Jordan's"
+    grade:     "measured"
+    default:   "built as described, none of the five fixed"
+    site:      "`engine/season/tests/test_vm_mil_a_movement.py`; `engine/season/loop/witness.py`; `engine/season/queries/world_q.py::whereabouts_named`; `engine/season/loop/matter.py`; `engine/season/loop/effects_migration.py::_eff_migrate`; `references/descriptor_registry.yaml` capabilities `trained_at`"
+    sweep:     ["observation_deposit_mode actor vs total: whereabouts_named non-empty count at seeds 0-2", "turned-back traveller with road_hazard on: the road draw's cause"]
+    unblocks:  "R-05 (a witness knows where a traveller is); the `move` realm line"
+    cite:      "B22.06, B22.07, B22.08, B22.13; H-1341; H-1343; methodology-close Phase 2 rulings 3, 4, 5, 6, 11."
+    source:    "R04.c6/1 methodology-close Phase 2 (antagonist rulings), read on this PR's tree"
 
   - id:        H-950
     tier:      1

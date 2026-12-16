@@ -167,7 +167,7 @@ def test_mode_a_has_no_odds_where_s27_4_refuses_and_resolve_refuses_the_same_pai
     # gives a pool of 0) and B05.23 ships `pool_floor` 5, so no shipped person rolls under one die: the pool of 0 is PLANTED at
     # the one pool reader the record reads (`faculty`), for the speaker alone. (Was: the `untrained: none` non-holder's 0.)
     real_faculty = sigma.faculty
-    monkeypatch.setattr(sigma, "faculty", lambda w_, p, verb: 0 if p.id == "p_low" else real_faculty(w_, p, verb))
+    monkeypatch.setattr(sigma, "faculty", lambda w_, p, verb, skill=None: 0 if p.id == "p_low" else real_faculty(w_, p, verb, skill=skill))
     assert sigma.odds_of(w, act) is None
     refused = sigma.resolve(w, ["p_low", "p_mid"], ["root"], prize, **claim())
     assert refused["status"] == "REFUSED" and refused["why"] == "S27.4" and refused["pool"] == 0, refused
