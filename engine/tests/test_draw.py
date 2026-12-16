@@ -21,6 +21,7 @@ are excluded. `test_rngsource_refuses_outside_a_block`: the mass-battle draw sou
 """
 import ast
 import hashlib
+import json
 import math
 import pathlib
 import struct
@@ -106,50 +107,13 @@ _REF = {"below": ref_below, "die": ref_die, "normal": ref_normal, "beta": ref_be
 # --- REFERENCE END
 
 
-# twelve (key, n) -> u vectors, u as IEEE-754 binary64 hex: n = 0 (the key itself), n = 1 (one re-mix), later n, and
-# keys at or above 2**63.
-U_VECTORS = [
-    ("0000000000000000", 0, "0000000000000000"),
-    ("0000000000000001", 0, "0000000000000000"),
-    ("0123456789abcdef", 0, "3f723456789abc80"),
-    ("8000000000000000", 0, "3fe0000000000000"),
-    ("ffffffffffffffff", 0, "3fefffffffffffff"),
-    ("9e3779b97f4a7c15", 0, "3fe3c6ef372fe94f"),
-    ("0000000000000000", 1, "3f9b5fec957df0a0"),
-    ("0123456789abcdef", 1, "3fd363ce7c4624b4"),
-    ("8000000000000000", 1, "3fee2fcc61f6470e"),
-    ("ffffffffffffffff", 1, "3feecb108b34ec0d"),
-    ("9e3779b97f4a7c15", 2, "3fd0cb1475b468ea"),
-    ("c2b2ae3d27d4eb4f", 1000000, "3fd469e086983a0c"),
-]
-
-# per sampler: (key, n0, method, args, uniforms consumed, output) -- output IEEE-754 hex for a float, an int for an int.
-SAMPLER_VECTORS = [
-    ('0123456789abcdef', 0, 'below', (10,), 1, 0),
-    ('0123456789abcdef', 3, 'die', (-3, 3), 1, 0),
-    ('0123456789abcdef', 0, 'beta', (2.5, 1.5), 6, '3fe07816de10b907'),
-    ('0123456789abcdef', 3, 'beta', (0.5, 0.5), 8, '3f7016ca45a2124d'),
-    ('0123456789abcdef', 0, 'beta', (3.0, 4.0), 6, '3fd5e6cbe17ac49c'),
-    ('0123456789abcdef', 0, 'beta', (8.0, 0.3), 7, '3fefffe8d5c1ab83'),
-    ('fedcba9876543210', 3, 'die', (1, 10), 1, 5),
-    ('fedcba9876543210', 0, 'normal', (50.0, 12.5), 2, '40271fefc5c757b8'),
-    ('fedcba9876543210', 0, 'beta', (0.5, 0.5), 11, '3fd3725da2dadf16'),
-    ('9e3779b97f4a7c15', 3, 'below', (1099511627783,), 1, 709316490898),
-    ('9e3779b97f4a7c15', 0, 'normal', (0.0, 1.0), 2, '3ff29dd826949407'),
-    ('9e3779b97f4a7c15', 3, 'beta', (1.0, 1.0), 6, '3fe4372e82af5925'),
-    ('c2b2ae3d27d4eb4f', 3, 'below', (10,), 1, 5),
-    ('c2b2ae3d27d4eb4f', 0, 'die', (-3, 3), 1, 2),
-    ('c2b2ae3d27d4eb4f', 3, 'beta', (2.5, 1.5), 6, '3fe09fe27f367ed1'),
-    ('8000000000000000', 0, 'die', (1, 10), 1, 6),
-    ('8000000000000000', 3, 'normal', (50.0, 12.5), 2, '40521432ddfb0c46'),
-    ('8000000000000000', 3, 'beta', (1.0, 1.0), 9, '3fe6a8e74095ee50'),
-    ('243f6a8885a308d3', 0, 'below', (1099511627783,), 1, 155682769030),
-    ('243f6a8885a308d3', 3, 'normal', (0.0, 1.0), 2, 'bfb1d4ecb5047fc2'),
-    ('243f6a8885a308d3', 3, 'beta', (3.0, 4.0), 6, '3fe5950c6feb5645'),
-    ('a4093822299f31d0', 0, 'normal', (50.0, 12.5), 2, '404a5df0073dd969'),
-    ('a4093822299f31d0', 0, 'beta', (0.5, 0.5), 8, '3feab1246926a46b'),
-    ('a4093822299f31d0', 3, 'beta', (8.0, 0.3), 7, '3fefffe7b46b850f'),
-]
+# The vectors are data: `engine/engine_params/kernel_vectors.json`, written by `tools/export_kernel_vectors.py` (GO.03), which a
+# port reads too. Twelve (key, n) -> u vectors (u as IEEE-754 binary64 hex): n = 0 (the key itself), n = 1 (one re-mix), later
+# n, and keys at or above 2**63. Per sampler: (key, n0, method, args, uniforms consumed, output), the output IEEE-754 hex for a
+# float, an int for an int.
+_KV = json.loads((_ROOT / "engine" / "engine_params" / "kernel_vectors.json").read_text(encoding="utf-8"))
+U_VECTORS = [(v["key"], v["n"], v["bits"]) for v in _KV["u"]]
+SAMPLER_VECTORS = [(v["key"], v["n0"], v["method"], tuple(v["args"]), v["consumed"], v["out"]) for v in _KV["samplers"]]
 
 
 def test_u_is_a_function_of_the_key():
