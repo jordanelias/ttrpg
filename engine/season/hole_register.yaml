@@ -9463,6 +9463,18 @@ rows:
     unblocks:  "rival_gain: a producer of a told `bond:rivalry` claim; stance_polarity: regard read toward who an act is done for"
     cite:      "READ by the orchestrator of R07.ch, PYTHONHASHSEED=0, in-process, a watcher on `boot/chooser.chooser`, `SeasonDriver` over `build_realm(s)`, two seasons. [ASSUMPTION: `k` counted on the first pick of each deliberation, the aperture rows of executed verbs read as per-verb executed counts of `d.resolved`, not the `formed / offered / att` table.] Not read: `test_governance_build.py::test_24d_i_a_dwelling_is_silent_again_at_b0921`, red on the open sha as well."
     source:    "workplan v16 R07.ch, B98.16; `FORK:81e389745:workplans/valoria_master_workplan_v12_part44.md#B98.16`"
+  - id:        H-1443
+    tier:      1
+    hole:      "S-R07.02 -- THERE IS NO WOUNDED SURVIVOR TO MEASURE B42.13's STAGE 2 ON, SO NONE IS BUILT (R07.ch). On `build_realm(s)`, seeds 0 to 2, two seasons, no person holds a `body.changed` claim about himself (0 wounds at each seed), and at seed 0 the resolved acts include no `capture`, `accept` or `fight` (4 `challenge` acts only). The reading B15.14 took on tree `083cece` (12 survivors, 8 with no doer attributed) cannot be repeated on this tree: the realm resolves no fight in two seasons. Stage 2's deposit rule and the `_bond` edit that §11 C8's ruling allows (a patient is not his own full ally) have no observer here, so neither is built."
+    kind:      "MECHANISM"
+    owner:     "`engine/season/queries/person_q.py` (`deed_doer`, `_bond`); `engine/season/loop/effects_combat.py::hand_observed`"
+    grade:     "measured"
+    default:   "none"
+    site:      ""
+    sweep:     []
+    unblocks:  "the survivor's grudge (CP-T03-06, `proposals/2026-11-24-b15-14-survivors-grudge.md`): re-read at the close's four seasons, or once a fight resolves in the realm"
+    cite:      "READ by the orchestrator of R07.ch, PYTHONHASHSEED=0, in-process, `SeasonDriver` over `build_realm(s)`, two seasons, ledgers scanned for `body.changed` with `subject == holder`. [ASSUMPTION: the claim's name and subject are the ones `person_q.BODY_KIND` and `deed_doer` read; a positive control (a hand-built fight with one wounded survivor) was not run, so a scan that cannot see a wound is not excluded: `test_cp_t03_08_tend_on_the_wounded.py` is the file that builds one.]"
+    source:    "workplan v16 R07.ch, S-R07.02; `registers/handoffs/HANDOFF_PC.md:15`"
 
 discharges:
   D1:   "row:H-01"
