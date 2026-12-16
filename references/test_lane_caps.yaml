@@ -273,6 +273,9 @@ lanes:
       - batch: R04.c7-B26.15
         added: 4
         behaviour: 'test_vm_phy_c_looking.py (B26.15, H-1362 surveil_watch_rate): in the tiny world a man who has heard of two places is offered surveil only on the rung he stands in (place_here, own_presence_declines; each emptied widens or empties it); a watch of the settlement at Success admits the watcher, whom presence does not, to a gift in the hearth under it, firsthand and with the hand, at Partial without the hand, with no watch to nothing; a failed watch deposits watcher.seen naming the watcher with the bystander beside him; at the shipped rates the Success admission is a share over 12 world seeds (pinned) and at 1.0 every seed'
+      - batch: R04.c7-B26.18
+        added: 1
+        behaviour: 'test_fi03_trail.py (B26.18): in the tiny world a man holding a wound whose hand no sighting names carries its patient under the occasion lead on his head question, and the interview of him that question forms is matched to it by the chooser''s occasion_of, where a wound whose hand he saw, his own act and a wound only another man holds are not leads; a sighting naming the hand ends the lead'
       - batch: v16-T0.obs
         added: 1
         behaviour: 'test_strife_credit.py::test_commensurate_takes_three_values_only_at_stands (B38.01): over every pair of convinced persons of build_realm(0), commensurate takes {-1, 1} at held_reading any and {-1, 0, 1} at stands; B38.03 flips the shipped value and reads it'

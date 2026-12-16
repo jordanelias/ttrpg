@@ -6328,6 +6328,15 @@
               "transfer",
               "open_case"
             ]
+          },
+          "lead": {
+            "answered_by": [
+              "research",
+              "examine",
+              "reconstruct",
+              "surveil",
+              "interview"
+            ]
           }
         },
         "forgeable_kinds": {
