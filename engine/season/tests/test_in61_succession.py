@@ -455,3 +455,66 @@ def test_a_confirmed_writ_is_his_and_an_unconfirmed_one_has_no_holder():
     assert held(HEIR_OF_DUCHY) == {new}
     assert world_q.issuing_seat(w, new) == SEAT
     assert world_q.writs_inherited(w, w.persons[HEIR_OF_DUCHY]) == (rid,), "his own writ is listed as inherited, or the old one was passed on"
+
+
+# --- B32.33: A LANDED CLAIM LEAVES ITS BEATEN RIVALS A GRUDGE ------------------------------------
+
+def _grudges(w, winner):
+    """`{pid: rows}` of every living person's stance rows on `winner` at the field's grudge weight."""
+    gw = w.fixtures.get("field_grudge_weight")
+    return {p.id: rows for p in w.persons.values()
+            for rows in ([r for r in p.stance if r[0] == winner and r[1] == -1.0 and r[2] == gw],) if rows}
+
+
+def _at_failure(monkeypatch):
+    from engine.dice_engine.dice_engine import DEGREE_LABEL, Degree
+    from ..seam import Resolution
+    from ._seat_at_success import SEAT as PRIZE
+    drawn = SeasonDriver._contest
+
+    def at_failure(self, w, token, a, contests, contest_max_depth, host=None):
+        if contests and contests[0] == PRIZE:
+            return self._fold(w, token, a, Resolution(DEGREE_LABEL[Degree.FAILURE], {}))
+        return drawn(self, w, token, a, contests, contest_max_depth, host)
+    monkeypatch.setattr(SeasonDriver, "_contest", at_failure)
+
+
+def test_a_landed_claim_leaves_the_other_title_holders_a_grudge(seat_at_success):
+    """B32.33 (v14 D-26; c_succ BS-6 (a)): the throne vacated, the heir's claim lands; every OTHER living holder of a `successions` title of the
+    throne holds one grudge row `(heir, -1.0, field_grudge_weight)` and his regard of the heir is below 0. CONTROL: before the claim nobody holds
+    one; the King (alive, titleless once he released) and every untitled seat-holder get none; the winner none on himself."""
+    w, d, king, heir = _realm()
+    _vacate_by_release(w, d, king)
+    rivals = sorted({t.subject for t in w.tenures if t.kind == "hold" and t.live and t.object in SUCCESSIONS[THRONE]
+                     and t.subject != heir and t.subject in w.persons})
+    assert len(rivals) >= 2, rivals
+    assert _grudges(w, heir) == {}                                                       # CONTROL: no claim, no row
+    w.step = Step.RESOLVE
+    w.frozen = False
+    out = d.resolve(mint_token(w, WriteClass.ACTS), [Act(id="in61_grudge", actor=heir, verb="succeed", payload={"subject": THRONE})],
+                    contest_max_depth=w.fixtures.get("contest_max_depth"))
+    kinds = [e.kind for e in out]
+    assert _holder(w, THRONE) == heir and "succession.claimed" in kinds, kinds
+    # the grudge names no rival on the Event: a person on a Change is deposited as `(person, succession.claimed)` and read as a holder of the seat
+    from .. import epistemic
+    named = {s for e in out if e.kind == "succession.claimed" for s in epistemic.claim_subjects(w, e, w.fixtures.get("claim_subject_rule"))}
+    assert named and not (named & set(rivals)), (named, rivals)           # `named` non-empty: the reader saw the Event's subjects
+    got = _grudges(w, heir)
+    assert sorted(got) == rivals and all(len(r) == 1 for r in got.values()), (got, rivals)
+    fx = w.fixtures
+    from ..queries import person_q as PQ
+    for pid in rivals:
+        assert PQ.regard(w.persons[pid], heir, fx) < 0, pid
+    assert king not in got and heir not in got
+
+
+def test_a_failed_claim_leaves_no_grudge(monkeypatch):
+    """B32.33's falsifier, the other half: a claim that does not land (the Failure band: `succession.contested`, the seat stays vacant) and a
+    refused one (a non-title-holder's) write no grudge row."""
+    _at_failure(monkeypatch)
+    w, d, king, heir = _realm()
+    _vacate_by_release(w, d, king)
+    assert _act(w, d, heir, "succeed", "fails", subject=THRONE) == ["succession.contested"]
+    assert _holder(w, THRONE) is None and _grudges(w, heir) == {}
+    assert _act(w, d, king, "succeed", "refused", subject=THRONE) == ["succession.refused"]
+    assert _grudges(w, king) == {}
