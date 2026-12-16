@@ -997,13 +997,12 @@ DEFAULT_FIXTURES = Fixtures(
     # among their other held pursuits in proportion to those weights (total weight conserved).
     # Injection site: this line, read by `decision/choose.py`'s `make_chooser` -> `options.project`
     # -> `queries/person_q.py::crisis_weights`. A READER: it writes nothing and `Person.pursuits`
-    # is untouched. `0` is the CONTROL and is SHIPPED [ASSUMPTION]: the plan names the arm "control
-    # `0`, swept" and is silent on shipping it ON, and a non-zero value moves every outcome, so
-    # arming it is a design choice (the sign test that feeds the counts is itself a candidate
-    # reading; see `H-128`). At `0` the chooser reads `p.pursuits` itself, so the hash and the
+    # is untouched. `0.5` SHIPS (v16 R02.ch, [ASSUMPTION; medium; Jordan to correct; revert `0`, the control]):
+    # it moves every outcome of a person at a count of 2, and the sign test that feeds the counts is itself a candidate
+    # reading (see `H-128`). At `0` the chooser reads `p.pursuits` itself, so the hash and the
     # fork divergence are those of the tree without the arm.
     # [JUSTIFIED: engine/season/hole_register.yaml H-187 -- the threshold-2 weight shift; ED-IN-0261 rules THAT the weight shifts and the others gain proportionally, and states no magnitude]
-    scar_weight_shift=0,               # `H-187`, swept 0 (control, SHIPPED) / 0.5 / 1
+    scar_weight_shift=0.5,             # `H-187`, swept 0 (control) / 0.5 (SHIPPED, R02.ch) / 1
     # IN-08 6f: HOW HARD RELIGIOUS STRAIN DAMPS A PERSON'S PURSUIT PULL. `make_chooser` reads the
     # pursuit dot at `1 / (1 + k * confliction(p))` (`queries/person_q.py::confliction`, the derived
     # Query 6f is the caller of). Injection site: this line, read by `decision/choose.py`'s
@@ -1011,7 +1010,7 @@ DEFAULT_FIXTURES = Fixtures(
     # Query's caller and states neither the form nor shipping it on; at `0` the factor is exactly
     # 1.0. Must be >= 0 (a negative `k` could invert the pull or divide by zero; `make_chooser` raises).
     # [JUSTIFIED: engine/season/hole_register.yaml H-188 -- the confliction term; ED-IN-0251 R1 rules confliction derived and states no effect on the score]
-    confliction_weight=0,              # `H-188`, swept 0 (control, SHIPPED) / 0.2 / 1
+    confliction_weight=0,              # `H-188`, swept 0 (control, SHIPPED) / 0.2 / 1; NOT flipped by R02.ch: at 0.2 two entries of one field world print two hashes and `test_scruple`'s forgone oracle breaks (undiagnosed)
     # v9 IN-23 (CARRY-STABILITY, ruling R7): HOW MANY SEASONS OF HIS OWN LEDGER A PERSON'S ESTIMATE
     # OF A HOLDER'S LEGITIMACY OR A RUNG'S STABILITY READS (`queries/person_q.py::recent_claims`,
     # anchored on his newest claim). 20 is `confidence_default` / `claim_decay_per_season`, 100 / 5
@@ -1631,31 +1630,30 @@ DEFAULT_FIXTURES = Fixtures(
     stance_scale=STANCE_MAX,           # `H-464`, swept 25 = STANCE_MAX (control, SHIPPED) / 0.2 / 0.4 / 0.8
     # `H-465` (B10.06; `02_CHAR_scar_cap_and_regard_unit` edit 1, `02_CHAR_scar_is_a_wound` row 3). THE SCAR'S RATE: `loop/resolve.py::_scar_witnesses` drops, before
     # its write, every count an observer already took this season: `element` keeps one count per person per element, `person` one count per person, on the element
-    # he holds most violated (largest weight x |lean|, ties by name). `None` is the CONTROL and SHIPS: uncapped, today's counts exactly, and every content hash
-    # is the one before B10.06 (the flip to `person` is B98's). A value outside `rosters.yaml: scar_season_caps` is refused where it is read.
+    # he holds most violated (largest weight x |lean|, ties by name). `element` SHIPS (v16 R02.ch; `None` is the CONTROL: uncapped, the counts before B10.06; `person` was read beside it at two seasons and left, see H-465). A value outside `rosters.yaml: scar_season_caps` is refused where it is read.
     # [ASSUMPTION; medium; Jordan to correct; revert: `None`, the control.]
-    # [JUSTIFIED: engine/season/hole_register.yaml H-465 -- site: Fixtures scar_season_cap, graded `assumption`; the sources give the domain and not a live value, so it is injected at the control and swept None / element / person]
-    scar_season_cap=None,              # `H-465`, swept None (control, SHIPPED) / element / person
-    # `H-466` (B10.07; `02_CHAR_scar_is_a_wound` row 1). WHO CAN BE SCARRED: `person_q.broken_by` reads it. `any` is the CONTROL and SHIPS: every held element
+    # [JUSTIFIED: engine/season/hole_register.yaml H-465 -- site: Fixtures scar_season_cap, graded `assumption`; the sources give the domain and not a live value, so it is swept None / element / person and `element` ships]
+    scar_season_cap="element",         # `H-465`, swept None (control) / element (SHIPPED, R02.ch) / person
+    # `H-466` (B10.07; `02_CHAR_scar_is_a_wound` row 1). WHO CAN BE SCARRED: `person_q.broken_by` reads it. `primary` SHIPS (v16 R02.ch, the repair round); `any` is the CONTROL: every held element
     # an act violates is counted, today's rule exactly. `primary` counts only a person's primary elements: the fewest top-weighted pursuits whose weights
     # sum to `scar_primary_mass`, and the affiliations he stands for (`person_q.stands_for`, intensity 3 or more of 5). A value outside `rosters.yaml: scar_holds` is refused where
     # it is read. [ASSUMPTION; medium; Jordan to correct; revert: `any`, the control.]
-    # [JUSTIFIED: engine/season/hole_register.yaml H-466 -- site: Fixtures scar_hold, graded `assumption`; the source proposes `primary` and no derivation of the arm, so it is injected at the control and swept any / primary]
-    scar_hold="any",                   # `H-466`, swept any (control, SHIPPED) / primary (proposed)
+    # [JUSTIFIED: engine/season/hole_register.yaml H-466 -- site: Fixtures scar_hold, graded `assumption`; the source proposes `primary` and no derivation of the arm, so it is swept any / primary and `primary` ships]
+    scar_hold="primary",               # `H-466`, swept any (control) / primary (SHIPPED, R02.ch: the repair round of B98.08)
     # `H-469` (B10.07). HOW MUCH OF A PERSON'S WEIGHT HIS PRIMARY PURSUITS MAKE UP: read only at `scar_hold: primary`, by `person_q.broken_by` and `upheld_by`. 0.6 is PP-684's
-    # lower bound for the primary band, so it SHIPS (it moves nothing while `scar_hold` is `any`). [ASSUMPTION; medium; Jordan to correct; revert: none, it is inert at the control.]
+    # lower bound for the primary band, so it SHIPS (it is read only at `scar_hold` `primary`, which now ships, so it is live). [ASSUMPTION; medium; Jordan to correct; revert: none.]
     # [JUSTIFIED: engine/season/hole_register.yaml H-469 -- site: Fixtures scar_primary_mass, graded `assumption`; PP-684's lower bound is the one value the source gives; the sweep points 0.4 and 0.8 are an assumption (a step of 0.2 either side), swept 0.4 / 0.6 / 0.8]
     scar_primary_mass=0.6,             # `H-469`, swept 0.4 / 0.6 (SHIPPED, PP-684's lower bound) / 0.8
     # `H-467` (B10.07). HOW FAR AN ACT MUST POINT AGAINST A PURSUIT TO VIOLATE IT (and for the vindication, how far it must point with one to honour it): `person_q._pursuits_violated_by`
-    # counts a pursuit violated only when `pursuit_lean(verb, e) < -floor`, and `_pursuits_upheld_by` honoured when the lean is above `+floor`. `0.0` is the CONTROL and SHIPS: the
+    # counts a pursuit violated only when `pursuit_lean(verb, e) < -floor`, and `_pursuits_upheld_by` honoured when the lean is above `+floor`. `0.2` SHIPS (v16 R02.ch); `0.0` is the CONTROL: the
     # sign test, today's. [ASSUMPTION; medium; Jordan to correct; revert: `0.0`, the control.]
-    # [JUSTIFIED: engine/season/hole_register.yaml H-467 -- site: Fixtures scar_lean_floor, graded `assumption`; the source proposes 0.2, swept 0 / 0.2 / 0.4, so it is injected at the control]
-    scar_lean_floor=0.0,               # `H-467`, swept 0.0 (control, SHIPPED) / 0.2 (proposed) / 0.4
+    # [JUSTIFIED: engine/season/hole_register.yaml H-467 -- site: Fixtures scar_lean_floor, graded `assumption`; the source proposes 0.2, swept 0 / 0.2 / 0.4, so 0.2 ships]
+    scar_lean_floor=0.2,               # `H-467`, swept 0.0 (control) / 0.2 (SHIPPED, R02.ch) / 0.4
     # `H-468` (B10.07). WHETHER SEEING A THING ONE LIVES FOR HONOURED TAKES A SCAR AWAY: under `on`, `loop/resolve.py::_scar_witnesses` writes `-1` on the primary pursuit an act upholds
-    # most (above `+scar_lean_floor`) that the observer holds a count on, never below 0, at most once per person per season, before the act's own violations. `off` is the CONTROL and
-    # SHIPS: no count ever falls. A value outside `rosters.yaml: scar_vindications` is refused where it is read. [ASSUMPTION; medium; Jordan to correct; revert: `off`, the control.]
-    # [JUSTIFIED: engine/season/hole_register.yaml H-468 -- site: Fixtures scar_vindication, graded `assumption`; the source proposes `on`, so it is injected at the control and swept off / on]
-    scar_vindication="off",            # `H-468`, swept off (control, SHIPPED) / on (proposed)
+    # most (above `+scar_lean_floor`) that the observer holds a count on, never below 0, at most once per person per season, before the act's own violations. `on` SHIPS (v16 R02.ch); `off` is the CONTROL:
+    # no count ever falls. A value outside `rosters.yaml: scar_vindications` is refused where it is read. [ASSUMPTION; medium; Jordan to correct; revert: `off`, the control.]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-468 -- site: Fixtures scar_vindication, graded `assumption`; the source proposes `on`, so it is swept off / on and `on` ships]
+    scar_vindication="on",             # `H-468`, swept off (control) / on (SHIPPED, R02.ch)
     # `H-471` (B10.10; `U5a_CHAR_owed_amendments` §2). WHETHER THE STANCE TERM'S REGARD IS BOUND TO THE ROW TYPE'S OWN BOUND: `decision/choose.py::_stance_arm` clamps the
     # value it reads (`regard`, and `legacy`'s `stance_toward`) to `+-STANCE_MAX` (`data/rosters.py`) before the polarity sign, so B10.04's `stance_scale` factor in `stance_term`
     # reads the clamped value. `False` is the CONTROL: today's unbounded sum; `True` SHIPS (v14 B49.01).
@@ -1685,10 +1683,10 @@ DEFAULT_FIXTURES = Fixtures(
     # `H-477` (B10.30; `02_CHAR_goal_lean_on_its_own_question` edit 3). THE GAIN ON `aim`, THE SCORE TERM THAT IS THE GOAL'S OWN LEAN ON THE QUESTION IT RAISED:
     # `decision/choose.py::score_terms` adds `aim_gain * damp * Σ_axis to_axes(goal.pursuits)[axis] * align(verb, axis) * odds_weight` on a `need` question whose
     # `about` is a goal in `goals.yaml` that the person holds a live `commit` to, and 0.0 on every other question. Must be >= 0 (a negative gain would
-    # score a goal's business AGAINST the goal). `0` is the CONTROL and SHIPS: `aim` is exactly 0.0 for every candidate and the query is never asked. The flip is B98's.
+    # score a goal's business AGAINST the goal). `2` SHIPS (v16 R02.ch); `0` is the CONTROL: `aim` is exactly 0.0 for every candidate and the query is never asked.
     # [ASSUMPTION; medium; Jordan to correct; revert: 0, the control.]
-    # [JUSTIFIED: engine/season/hole_register.yaml H-477 -- site: Fixtures aim_gain, graded `assumption`; the design ships no live value, so it is injected at the control and swept 0 / 0.5 / 1 / 2]
-    aim_gain=0.0,                      # `H-477`, swept 0 (control, SHIPPED) / 0.5 / 1 / 2
+    # [JUSTIFIED: engine/season/hole_register.yaml H-477 -- site: Fixtures aim_gain, graded `assumption`; the design ships no live value, so it is swept 0 / 0.5 / 1 / 2 and 2 ships]
+    aim_gain=2.0,                      # `H-477`, swept 0 (control) / 0.5 / 1 / 2 (SHIPPED, R02.ch)
     # `H-478` (B10.31; `02_CHAR_what_an_act_risks` edit 4). THE GAIN ON `risk`, THE SCORE TERM FOR WHAT AN ACT MIGHT COST THE PERSON WHO DOES IT IN BODY OR FIELD:
     # `decision/choose.py::score_terms` adds `- risk_gain * exposed * (1 - chance) * (1 + body_band_penalty) * nerve` on a candidate whose row contests a prize
     # `rosters.yaml: bodily_prizes` lists, and 0.0 on every other. Must be >= 0 (a negative gain would pull a person toward danger). `0` is the CONTROL and SHIPS:
