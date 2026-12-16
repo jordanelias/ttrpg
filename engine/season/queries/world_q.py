@@ -6331,6 +6331,38 @@ def settlements_named(w: World, p: Person, named: Optional[frozenset] = None) ->
     return tuple(r for r in places_named(w, p, named) if w.rungs[r].kind in SETTLING_KINDS)
 
 
+def home_when_away(w: World, p: Person) -> tuple:
+    """`(reside object,)` WHEN `p`'S LIVE `contain` OBJECT IS ANOTHER RUNG (14-VM-A, B22.06; [ASSUMPTION; medium; Jordan to correct; revert: drop the term in `questions_for` and
+    `move`'s two stamp terms]): a man away from the rung he lives in is offered it as a place to go to, as `Rung`, which `move` forms on. Resolver-side and read-only, `larders_in_purview`'s shape:
+    his OWN edges alone (`p.tenures`: his live `contain` is where he stands, his live `reside` is `lives_in`'s rung); `()` for a man of no fixed abode, a man standing in his own residence,
+    or one standing nowhere."""
+    home = lives_in(p)
+    stood = [t.object for t in p.tenures if t.kind == "contain" and t.live]
+    if home is None or not stood or stood[-1] == home or w.class_of(home) != "Rung":
+        return ()
+    return (home,)
+
+
+def whereabouts_named(w: World, p: Person, persons: tuple) -> tuple:
+    """FOR EACH PERSON ID IN `persons` (the question's own Person referents): THE VALUE OF THE NEWEST `at` CLAIM ABOUT HIM IN `p`'S OWN LEDGER, IF IT IS A RUNG THE LADDER WOULD SEAT `p` IN
+    (`contain_ascends`) AND `p` IS NOT ALREADY THERE (14-VM-A, B22.06; [ASSUMPTION; medium; Jordan to correct; revert: drop the term in `questions_for`]), sorted, each once. *Go to where I
+    heard he is*: the destination `move` forms on is the PLACE the claim gives, never the person (H-329). `p`'s own ledger and own edges only; a claim naming no Rung (a value that is no rung id)
+    is no place. Newest is `(when, lap, ledger index)`, `markets_known`'s order."""
+    if not persons:
+        return ()
+    want = set(persons)
+    newest: dict = {}
+    for i, c in enumerate(p.ledger):
+        if c.predicate == "at" and c.subject in want:
+            key = (c.when, c.lap, i)
+            if c.subject not in newest or key > newest[c.subject][0]:
+                newest[c.subject] = (key, c.value)
+    stood = [t.object for t in p.tenures if t.kind == "contain" and t.live]
+    here = stood[-1] if stood else None
+    return tuple(sorted({v for _k, v in newest.values()
+                         if isinstance(v, str) and v != here and w.class_of(v) == "Rung" and w.contain_ascends(p.id, v)}))
+
+
 #: THE KIND A PAYMENT OF UPKEEP RENEWS BY, as `transfer`'s row emits it beside `transfer.made` (`loop/effects_economy.py::_eff_transfer`, one per edge it renews).
 TERM_RENEWED = VERB_TABLE["transfer"].emits[1]
 
@@ -6639,7 +6671,8 @@ OCCASION_TERMS = (
     "grievance_creed", "war_field", "claim_creed", "occasion_referent", "declare", "tally", "heir",
     "detainee", "dispute", "accusable", "plot_target", "founder", "enemy",
     "fabric", "resented", "needy", "upkeep", "market", "settlement",
-    "complaint", "governor", "petition_held")      # B12c: the classed terms the material verbs added (each name its producer's noun); B25.05: the petition's matter, its addressees, and a petition held by its addressee
+    "complaint", "governor", "petition_held",
+    "home_away", "whereabouts")      # B12c: the classed terms the material verbs added (each name its producer's noun); B25.05: the petition's matter, its addressees, and a petition held by its addressee
 # v14 B48.02: the roster `rosters.yaml: rosters.occasion_answers` names occasions by these terms, so a key that names none is refused at import.
 _OCCASION_TERM_SET = frozenset(OCCASION_TERMS)
 if set(OCCASION_ANSWERS) - _OCCASION_TERM_SET:
@@ -7292,7 +7325,13 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
     terms = (("vacancy", vacancies(w, p)), ("recall", recalls(w, p)), ("seat", seats_named(w, p, told)), ("writ", writs_addressed(w, p)),
              ("challenge", challenges_heard(w, p, told)), ("warrant", warrants_heard(w, p)),
              ("record", records_held_for_holding_rows(w, p)),
-             ("place", places_named(w, p, told)), ("matter", matters_awaiting(w, p)), ("larder", larders_in_purview(w, p, told)),
+             ("place", places_named(w, p, told)),
+             # B22.06 (14-VM-A Edit 2; [ASSUMPTION; medium; Jordan to correct; revert: drop these two terms and their names in `OCCASION_TERMS`]): BESIDE THE PLACES, THE RUNG HE LIVES IN WHILE HE IS AWAY FROM IT
+             # (`home_when_away`) AND THE RUNGS HIS OWN LEDGER'S NEWEST `at` CLAIM GIVES FOR THE PERSONS THE QUESTION NAMES (`whereabouts_named`), as `Rung` -- `move` forms on them. They are `Rung`, never
+             # `Settlement`: `migrate`'s settlement-only restriction is `settlements_named`, read off `places_named` alone, and sits at its own stamp below.
+             ("home_away", home_when_away(w, p)),
+             ("whereabouts", whereabouts_named(w, p, tuple(r for r in out[0].referents if r in w.persons) if out else ())),
+             ("matter", matters_awaiting(w, p)), ("larder", larders_in_purview(w, p, told)),
              ("holding", founding),
              ("territory", uncontrolled_in_purview(w, p)),
              ("own_referent", own_referents_of_class(w, out[0]) if out else ()),
