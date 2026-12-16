@@ -87,9 +87,9 @@ from ...queries.person_q import telling_hearers                          # B25.0
 from ...data.rosters import mints_what_it_says                            # B25.06: a row that mints what it says is opposed by the room
 from ...data.requires import READS_OTHERWISE_STEM                       # B25.16: the stem a reading of a writ's terms asks (`_construes`)
 from ...data.rosters import (AUTHORITY_BY_FACTION, DIFFICULTY_LEVELS, GROUNDS, ISSUE_RUNGS, MATTERS, PROCEEDING_ENDS, PROCEEDING_MOVES,
-                             RUNG_KINDS, matter_of_record)
+                             RUNG_KINDS, STAKES_KEY, matter_of_record)
 from ...data.rosters import ACT_WHEN_KEYS, FACTION_BY_PROP, capability_rows, obstacle_bound, require_use_site, roster, when_holds
-from ...data.verbs import DELIVERY_SOURCED, OWN_STANCE_DECLINES, BACKED_VERBS, FORM_INQUIRY, LARDER_CLASS, NEEDY_CLASS, PROCEEDS_DOCKET, RESENTED_CLASS, SAID_KEY, SOCIAL_ROLL_PROVIDER, VERB_CAPABILITY, VERB_TABLE, WORN_CLASS, WOUNDED_CLASS, _OPENERS_FROM_EFFECTS
+from ...data.verbs import CHOICE_SOURCED, DELIVERY_SOURCED, OWN_STANCE_DECLINES, BACKED_VERBS, FORM_INQUIRY, LARDER_CLASS, NEEDY_CLASS, PROCEEDS_DOCKET, RESENTED_CLASS, SAID_KEY, SOCIAL_ROLL_PROVIDER, VERB_CAPABILITY, VERB_TABLE, WORN_CLASS, WOUNDED_CLASS, _OPENERS_FROM_EFFECTS
 from ...epistemic import NOTICE_ROLL, trail_concealment
 from .edge import CAPABILITY, EDGE, _capability_levels, _edge_levels  # (moved: see edge.py)
 from ...gaps import InstrumentDefect, Unspecified
@@ -673,6 +673,8 @@ def _read_social_roll(w: Any, claimants: list, *, verb: str = "",
         room_terms = dict(reception=reception(w, subject if toward == TOWARD_TO else claimants[0], audience, claimants[0]),
                           reception_gain=fx.get("reception_gain"),
                           proofs=0.0 if case is not None else proofs(w, claimants[0], subject, audience, admitted=_admitted_proofs(fx, docketed)))
+    if room is None and _calls_out(verb):                                       # B28.06 (S1-D §3; C3-C10, A-25): the witnesses' favourable regard of a challenger is `favour`
+        room_terms = dict(reception=reception(w, claimants[0], _witnesses_of(w, claimants[0], subject), claimants[0]), reception_gain=fx.get("reception_gain"))
     doc = w.records.get(examined) if examined is not None else None
     # NOBODY OPPOSES HIMSELF (v10 CP-T05-02 (ii), AM-D-02): a subject who IS the actor (the self-plea,
     # `speak {subject: himself}`) brings no opposition -- his own score is not an obstacle to himself --
@@ -1386,6 +1388,19 @@ def _deference_term(fx: Any, facts: dict) -> dict:
     issuer in the clamp unit (`facts["deference"]`, `_deference_of`; 0 where the record's builder read none). Not listed at `deference_step` 0 (the control) or where he holds the
     issuer at or below indifference."""
     return _weighing("deference", float(facts.get("deference") or 0.0), fx.get("deference_step"))
+
+
+def _calls_out(verb: str) -> bool:
+    """DOES AN ACT OF `verb` CALL A MAN OUT BEFORE WITNESSES (B28.06, S1-D §3)? -- a row whose act names a duel's stakes (`rosters.yaml: choice_sourced`'s `stakes`,
+    `data/verbs.py::CHOICE_SOURCED`), read off the roster and never a verb's name, so the witnesses' `favour` is a source of its roll and no other row's."""
+    return STAKES_KEY in CHOICE_SOURCED.get(verb, ())
+
+
+def _witnesses_of(w: Any, actor: str, subject: Optional[str]) -> tuple:
+    """THE PERSONS WHO SEE A MAN CALLED OUT (B28.06, S1-D §3; C3-C10): those present where the challenger stands (`world_q.presence` at his `place_of`), less the
+    challenger and the challenged -- the one is the target of their reception, the other's regard is the roll's own `regard` term, read once. `()` for a man with no place."""
+    at = place_of(w, actor)
+    return () if at is None else tuple(dict.fromkeys(x for x in presence(w, at) if x not in (actor, subject) and x in w.persons))
 
 
 def _tenders_a_document(verb: str) -> bool:

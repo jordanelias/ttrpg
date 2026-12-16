@@ -225,7 +225,9 @@ rosters:
       # `record_sourced_operands` maps it, so the `names:` stem (`data/requires.py`) reads `challenger`
       # for `to` and `terms` for `actor` and `subject`. [ASSUMPTION; medium; Jordan to correct; revert:
       # drop the kind, `challenge` writes nothing and `accept` takes a person as its subject.]
-      challenge:    [terms, to, stakes, challenger]
+      # B28.06 (S1-D §3; W3-4a: a document's band is `force`, U1 §3): `force` is the band the issue reached, written by `_eff_challenge` alone, the
+      # writ's key and spelling (`dispensation`'s `force`, `_eff_issue`); `None` on an undrawn (hand-folded) challenge.
+      challenge:    [terms, to, stakes, challenger, force]
       # A STANDING ORDER (B10-12, `marshal`), minted by `marshal`
       # (`loop/effects_information.py::_eff_marshal`) into the marshal's hand through `_mint_document`, the one mint. `at`
       # is the settlement the order is read about (the side's place: the attacker's origin, the defender's target),
@@ -1753,7 +1755,7 @@ rosters:
       surrender: "14_VERBS_BINDING_E_war_seats"
       seize:     "14_VERBS_BINDING_E_war_seats"
       covenant:  "14_VERBS_SOCIAL1_A_formation"
-      challenge: "14_VERBS_SOCIAL1_D_grievance_and_settlement"
+      # `challenge` left this roster at B28.06 (S1-D §3, U-6): whether the call-out stands is drawn (`contests: "a standing"`).
       # `interview` left this roster at B25.14 (S2C §3, U-6): whether the questioned man engages is drawn (`contests: "a standing"`).
 
   # B34.10 (`IS-B3-GO-07`, A-104): THE ORDERS A SEAT GIVES FROM ITS DESK, WHICH COST NO SCENE. A closed set of verb names, each a
@@ -3473,6 +3475,10 @@ rosters:
       the speech that cites ALL of them, each with the `Said` it carries for the told deposit (`cited`, `CITED_KEY`). The carrier is the stage a `speak` files (`Record.stages`). The
       answering variant (a held item that contradicts one already filed against his side, EVID_B's third shape) is NOT formed: it needs the filed stage's place (`answers`), which no
       person-side reading gives, and a deed claim cannot contradict another by value. [ASSUMPTION; medium; Jordan to correct; revert: delete the `speak` line and the variant is the one speech.]
+      B28.06 (S1-D §3; C3-L10): `challenge` CARRIES `stakes`, RANGED OVER `challenge_terms` (`data/verbs.py::CHOICE_RANGES`), so one Candidate per term is formed and none with
+      `stakes: None`; the three are ranked by the choice score (`challenge`'s alignment cells and his stance toward the challenged) and where they tie the draw's tie-break picks. The choice is
+      the challenger's; the duel's outcome stays the duel's draw. The carrier is the Record the row mints (`Record.exists`). [ASSUMPTION; medium; Jordan to correct; revert: delete the
+      `challenge` line, and a computed challenge carries no stakes (`duel_terms`' `accept` line, `blood`).]
     values:
       marshal: [role, retreat_at]
       march: [posture]
@@ -3482,6 +3488,7 @@ rosters:
       utter: [cites]
       reconstruct: [concluded]
       speak: [cites]
+      challenge: [stakes]
       requisition: [amount_share]
       transfer: [amount_share]
     # A KEY RANGED OVER THE ACTOR'S OWN LEDGER (`data/verbs.py::LEDGER_RANGES`): `key: [predicate, ...]` -- an id is in the range when a claim he holds about it
@@ -3585,8 +3592,14 @@ rosters:
       B10.61 READING, KEPT: `conceal`'s cell asks `individual` of the actor and no stem reads a held cover, so `OwnStateReader`
       cannot decline it. Without the roster `conceal` forms again while he holds a cover, in 596, 333 and 0 (person, question)
       pairs at seeds 0-2, none at lap 0 (a cover is held only once a lap has run).
+      B28.06 (S1-D §3: *a second challenge on the same `to` while one is live is declined person-side*): `challenge` is not formed while
+      he holds a `challenge` Record whose content names him -- his own, minted into his hand until he serves it, or one served on him.
+      THE SHAPE IS PER VERB, NOT PER `to`, so it is wider than the source's sentence: a man holding a live challenge calls out nobody
+      else either, and a man holding one served on him answers it before he calls out another. [ASSUMPTION; medium; Jordan to
+      correct; revert: delete the `challenge` line, or narrow the read to the held challenge's `to` in `decision/options.py`.]
     values:
       conceal: cover
+      challenge: challenge
 
   own_stance_declines:
     source: >-
@@ -6186,6 +6199,8 @@ tables:
         release:         0.3    # carried: the un-binding -- runs opposite `tie / knot`
         construe:        0.5    # derived: a deliberate reading of the terms for THIS case rather than as they have been read
         challenge:      -0.3    # derived (weak): the duel pair is a formal, established form (ED-IN-0261)
+        "deed:challenge.declined": 0.3   # B28.06 [ASSUMPTION; content; Jordan to correct; revert: delete this cell and its two twins] the challenged lets the formal answer lapse -- the established form not kept, `challenge`'s cell turned over; doer the challenged (`world_q.challenge_declined_by`); without a cell it would read `challenge`'s own
+        "deed:challenge.failed": 0.0   # B28.06 [ASSUMPTION; content; Jordan to correct; revert: delete this cell and its two twins] a call-out laughed off completes no form -- without this cell it would read `challenge`'s -0.3 as though the duel's form had been kept
         build:           0.2    # reasoned: the row's fabric "begins at NOTHING" -- something new in the world; mild, because it carries out a works already recorded
         found:           0.3    # reasoned: a new place where there was none -- the unprecedented made
         migrate:         0.3    # reasoned: leaves where one has lived for a place one has not -- the answer sought in a new situation
@@ -6409,6 +6424,8 @@ tables:
         restore:        null    # CR-21 (M14): considered, no source and no lean -- a repair done where one stands is no showing
         seize:          null    # reasoned (IN-12 step 6): done between the seat and the holder, and broadcast to the seat's obligees only (`record.seized` rides `post_remit`) -- no lean as a display
         challenge:      -0.6    # derived: the public challenge -- putting oneself forward before witnesses
+        "deed:challenge.declined": 0.3   # B28.06 [ASSUMPTION; content; Jordan to correct] as `precedent_substantive`'s cell: refusing the display a challenge demands -- the man who prized the display reads it against the one who stood down
+        "deed:challenge.failed": 0.3   # B28.06 [ASSUMPTION; content; Jordan to correct] as `precedent_substantive`'s cell: a call-out laughed off before witnesses humbles the man who made it -- those who prize standing think less of him (S1-D: judged against the challenger)
         speak:          -0.4    # derived: presses a docketed matter before a convened body (SC-01 step 12: each band emits `matter.*`, writes nothing) -- its whole content is being heard
         fight:          -0.3    # derived: as `challenge`, without the declaration
         establish:      -0.3    # derived: founding a new office-seat -- adding a seat to the world
@@ -6496,6 +6513,8 @@ tables:
         knot:           -0.4    # B25.19: the `tie / knot` cell, carried to each half of the split
         fight:          -0.3    # v11 CR-87 (ED-IN-0340): violence costs on every axis; was +0.3, "derived: the attempt (ED-IN-0261)"
         challenge:      -0.3    # derived: honour's act -- issued regardless of outcome
+        "deed:challenge.declined": 0.3   # B28.06 [ASSUMPTION; content; Jordan to correct] as `precedent_substantive`'s cell: honour's call left unanswered for what answering would cost -- `challenge`'s cell turned over
+        "deed:challenge.failed": 0.0   # B28.06 [ASSUMPTION; content; Jordan to correct] as `precedent_substantive`'s cell: no act of honour is completed by a call-out laughed off; without this cell it would read `challenge`'s -0.3
         accept:         -0.3    # v11 CR-87: `fight`'s cell (accepting is fighting); was -0.4, "accepting regardless of odds"
         # v9 IN-58 (RS-29) [ASSUMPTION; medium; Jordan to correct]: read for the doer only, as above.
         "deed:person.died":   0.6   # derived: `fight`'s attempt (+0.3) carried to its end -- the disagreeable act done for the outcome, twice the attempt

@@ -94,7 +94,7 @@ def test_a_role_template_naming_a_retired_pursuit_refuses_at_load():
 def test_the_split_adds_challenge_and_accept_and_no_kill_or_wound_row():
     assert "challenge" in V.VERB_TABLE and "accept" in V.VERB_TABLE
     assert V.VERB_TABLE["accept"].contests == "the body"
-    assert not V.VERB_TABLE["challenge"].contests
+    assert V.VERB_TABLE["challenge"].contests == "a standing"   # B28.06: the issue is drawn (S1-D §3); the duel is still `accept`'s alone
     # `accept` carries `fight`'s degree-keyed writes and emits by hand (the YAML has no inheritance)
     fight, accept = V.VERB_TABLE["fight"], V.VERB_TABLE["accept"]
     assert accept.writes == fight.writes

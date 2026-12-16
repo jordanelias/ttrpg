@@ -298,8 +298,8 @@ def test_a_person_holding_a_cover_forms_no_conceal():
 
 
 def test_a_held_document_declines_line_naming_no_verb_or_no_record_kind_is_refused_at_load():
-    assert VERBS._load_held_document_declines({"conceal": "cover"}) == VERBS.HELD_DOCUMENT_DECLINES
-    assert VERBS.HELD_DOCUMENT_DECLINES == {"conceal": "cover"}
+    assert VERBS._load_held_document_declines({"conceal": "cover", "challenge": "challenge"}) == VERBS.HELD_DOCUMENT_DECLINES
+    assert VERBS.HELD_DOCUMENT_DECLINES == {"conceal": "cover", "challenge": "challenge"}   # B28.06: a second challenge while one is held (S1-D §3)
     for planted in ({"conceal": "no_such_kind"}, {"no_such_verb": "cover"}, {"conceal": ""}):
         with pytest.raises(Forbidden, match="held_document_declines"):
             VERBS._load_held_document_declines(planted)

@@ -5248,12 +5248,58 @@ def served(w: World, rid, pid) -> bool:
     addressee key, read off the Record's own `subject_matter`) and his own ledger holds a FIRSTHAND claim of a tender of it: a claim on `rid` of a `TENDER_KINDS` kind, which
     WITNESS deposits to whoever stood by the hand-over as for any Event naming the Record. Whether he took it does not matter: at Failure the hold does not move and the claim of the
     declined tender is service all the same. The answer windows (a challenge's, a writ's evasion) start from it. A told copy is not service (the paper was not put before him), nor is
-    a claim held by a man the paper does not name. `False` for a Record the store lacks."""
+    a claim held by a man the paper does not name. `False` for a Record the store lacks. B28.06: `served_at`'s answer, not `None`."""
+    return served_at(w, rid, pid) is not None
+
+
+def served_at(w: World, rid, pid) -> Optional[int]:
+    """THE TICK THE DOCUMENT `rid` WAS FIRST SERVED ON `pid` (B28.06, S1-D §3: the answer window starts from it), or `None` where it is not served (`served`'s reading,
+    of which this is the one body): the earliest `when` among his firsthand claims of a tender of it."""
     rec = w.records.get(rid) if isinstance(rid, str) else None
     p = w.persons.get(pid) if isinstance(pid, str) else None
     if rec is None or p is None or pid not in addressees_of(rec.subject_matter):
-        return False
-    return any(c.subject == rid and c.predicate in TENDER_KINDS and c.firsthand for c in p.ledger)
+        return None
+    return min((c.when for c in p.ledger if c.subject == rid and c.predicate in TENDER_KINDS and c.firsthand), default=None)
+
+
+#: B28.06 (S1-D §3): THE KINDS THAT ANSWER A CHALLENGE -- every kind a row classed on a held `challenge` Record emits at any band (`accept`, `referent_class:
+#: Record.challenge`), derived off the rows and never spelt here, as `TENDER_KINDS` is.
+CHALLENGE_ANSWER_KINDS = frozenset(k for v, r in VERB_TABLE.items() if r.referent_class == f"Record.{CHALLENGE_KIND}" for k in r.emits)
+if not CHALLENGE_ANSWER_KINDS:
+    raise Unspecified(f"no verb row forms on a held {CHALLENGE_KIND!r} Record", "verb_table.yaml -- accept",
+                      needs="the row a challenge is answered by (`referent_class: Record.challenge`)",
+                      law="B28.06 -- a challenge reads as declined only against what would have answered it")
+
+
+#: B28.06: the kind a challenge nobody accepted is read as (`verb_table.yaml: challenge`'s `emits_note`), deposited by WITNESS (`loop/witness.py`). Refused at import
+#: unless some verb row declares it, so it is a deed kind (`data/verbs.py::DEED_KINDS`), `PETITION_IGNORED_KIND`'s shape.
+CHALLENGE_DECLINED_KIND = "challenge.declined"
+if not any(CHALLENGE_DECLINED_KIND in r.emits for r in VERB_TABLE.values()):
+    raise Unspecified(f"no verb row declares {CHALLENGE_DECLINED_KIND!r}", "verb_table.yaml -- challenge", needs="the kind in `challenge`'s `emits:`",
+                      law="B28.06 -- a decline read as a deed is a kind the table declares")
+
+
+def challenge_declined_by(w: World, rid: str) -> Optional[str]:
+    """THE CHALLENGED MAN WHOSE CHALLENGE `rid` NOW READS AS DECLINED (B28.06, S1-D §3; C3-C7: declined is computed when read, D-48's precedent), or `None`. Asked by WITNESS
+    when MATTER ripens a stage of the Record (`term.matured`), so the reading is stored nowhere but in the ledgers it reaches. All four must hold: `rid` is a `challenge`
+    Record; it was served on its addressee (`served_at`) at least `Fixtures.challenge_answer_ticks` ticks ago; his own ledger holds no claim of his own doing about it of
+    a kind that answers it (`CHALLENGE_ANSWER_KINDS`: he never accepted); and no earlier ripening of it at or after that due tick has already read it (a ripening of
+    an earlier tick in the log; one decline per challenge). Resolver-side and read-only."""
+    rec = w.records.get(rid) if isinstance(rid, str) else None
+    if rec is None or rec.kind != CHALLENGE_KIND:
+        return None
+    for pid in addressees_of(rec.subject_matter):
+        at = served_at(w, rid, pid)
+        if at is None:
+            continue
+        due = at + w.fixtures.get("challenge_answer_ticks")
+        p = w.persons.get(pid)
+        if p is None or due > w.tick or any(c.doer == pid and c.subject == rid and c.predicate in CHALLENGE_ANSWER_KINDS for c in p.ledger):
+            continue
+        if any(x.kind == STAGE_MATURED_KIND and due <= x.emitted_at < w.tick and any(c.subject == rid for c in x.changes) for x in w.log):
+            continue
+        return pid
+    return None
 
 
 def writs_inherited(w: World, p: Person) -> tuple:

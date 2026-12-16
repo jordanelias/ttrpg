@@ -67,7 +67,8 @@ ROLLED = ("tell", "lie", "argue", "speak", "determine", "arrest", "interrogate",
           "found", "build",
           "oblige", "utter", "interview", "tie",
           "construe",                                                                                                             # B25.16: drawn (`contests: "a proposition"`)                    # B12c.21: the prize `a task`
-          "give")                                                                                                                 # B28.02: drawn (`contests: "a standing"`)
+          "give",                                                                                                                 # B28.02: drawn (`contests: "a standing"`)
+          "challenge")                                                                                                            # B28.06: drawn (`contests: "a standing"`)
 #: The rolled rows still on the single roll: since B24p.19 (and B24.08, `determine`) the six that open a proceeding (`VerbRow.proceeds`) are pooled by no `governing:` and
 #: refuse `contest_input` (`Forbidden`), so the host's obstacle is read through these alone (B24p.99).
 SINGLE = tuple(v for v in ROLLED if not V.VERB_TABLE[v].proceeds)
@@ -175,7 +176,7 @@ def test_the_difficulty_levels_are_sized_and_closed():
     assert tuple(sizes) == levels, (sizes, levels)
     assert list(sizes.values()) == sorted(sizes.values()) and min(sizes.values()) == 0 and len(set(sizes.values())) == len(levels)
     assert ({v: r.difficulty for v, r in V.VERB_TABLE.items() if v in ROLLED}                     # T13 edit 7 (commit 2, B05.23): `interrogate`
-            == {v: ("demanding" if v in ("interrogate", "establish", "sabotage", "found", "build") else "plain" if v == "give" else "routine") for v in ROLLED})   # B28.02: `give` `plain` (S1-B §1)   # and `establish` (B21.09) `demanding`, and `sabotage` (B12c.08), `found` and `build` (B12c.21), every other rolled row `routine`
+            == {v: ("demanding" if v in ("interrogate", "establish", "sabotage", "found", "build") else "plain" if v in ("give", "challenge") else "routine") for v in ROLLED})   # B28.02: `give` `plain` (S1-B §1); B28.06: `challenge` `plain` (S1-D §3)   # and `establish` (B21.09) `demanding`, and `sabotage` (B12c.08), `found` and `build` (B12c.21), every other rolled row `routine`
 
 
 # ---------------------------------------------------------------------------------------------------------------------

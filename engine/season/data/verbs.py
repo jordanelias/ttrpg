@@ -38,6 +38,7 @@ from .requires import (
     ScalarThreshold, TypedRequires, WITH_STEM, build_typed_requires,
 )
 from .rosters import (
+    CHALLENGE_TERMS, STAKES_KEY,                    # B28.06: `challenge`'s `stakes` choice (`CHOICE_RANGES`)
     AMOUNT_SHARE_KEY, AMOUNT_SHARES, COMMANDER_ACTION_KEY, CONTEXT_KEY, COUNTERPARTY_KINDS, COVERT_KINDS, DONE_TO_HOLDER, DEGREE_BANDS, DOER_SUBJECT_KINDS, DIFFICULTY_LEVELS, LOOK_READS, DOMINANCE_KINDS, BOOKKEEPING_VERBS, CONTEST_OWED, FOLD_KINDS, MANAGEMENT_ORDERS, LOGGED_KINDS, GRADED_TASKS, MARCH_POSTURE_KEY, MARCH_POSTURES, PROCEEDING_MOVES, ORDER_RETREAT_AT, ORDER_RETREAT_KEY, ORDER_ROLE_KEY, ORDER_ROLES, PERSON_DEMANDED, PROCLAIMED, PURSUIT_AXES, WINDOW_KINDS, PURSUITS, READ_TO_ADDRESSEE, RECORD_KINDS, REFERENT_CLASSES, RELEASABLE_KINDS,
     RESTRAINT_KINDS, FABRIC_NEWS, STANDING_OCCASION_OPENED_BY, STRIFE_KINDS, TALLY_AXES,
     SCRUPLE_OVERRIDDEN, check_clock_kinds, is_event_kind, refusing_pole,
@@ -2460,7 +2461,9 @@ CHOICE_RANGES = {ORDER_ROLE_KEY: tuple(ORDER_ROLES), ORDER_RETREAT_KEY: tuple(OR
                  # B20.19 (`IS-MB-03` step 2): A CHOICE MADE INSIDE A BATTLE, NOT AT DELIBERATE -- the commander's action at a window, a pointer at the module's closed kinds
                  # (`rosters.yaml: window_kinds`). It is listed under NO verb in `choice_sourced` (nothing fans it) and has no `CHOICE_CARRIER` (no act writes it): it is
                  # scored by `decision/decider.py::make_decider` at the window, and by a cell of `tables.alignment`'s `choices: commander_action:` block, which `_check_choice_cells` admits.
-                 COMMANDER_ACTION_KEY: tuple(WINDOW_KINDS)}
+                 COMMANDER_ACTION_KEY: tuple(WINDOW_KINDS),
+                 # B28.06 (S1-D §3): A CHALLENGE NAMES ITS STAKES -- the duel's term, over `challenge_terms` (`data/rosters.py::CHALLENGE_TERMS`), a pointer at the roster.
+                 STAKES_KEY: tuple(CHALLENGE_TERMS)}
 SITE_KEY = "site"
 # v12 B11.74 (R-19-03, FRES §7 (3)): `CITES_KEY` IS A CHOICE WHOSE RANGE IS NOT A ROSTER -- the claim ids and Record ids the utterer HOLDS and cites for what he
 # asserts, a pick of held ids (`11_GO_player_surface_contract_B.md` §5), carried on the act's payload under its own name and stored by `_eff_utter` as
@@ -2481,7 +2484,7 @@ ANSWERS_KEY = "answers"
 NEW_ITEMS_KEY = "new_items"
 CHOICE_CARRIER = {ORDER_ROLE_KEY: "Record.exists", ORDER_RETREAT_KEY: "Record.exists", MARCH_POSTURE_KEY: "Site.condition", AMOUNT_SHARE_KEY: "Rung.stores",
                   SAID_KEY: "news.told", IN_CONFIDENCE_KEY: "news.told", SITE_KEY: "finding.made", CITES_KEY: ("Proposition.exists", "Record.stages"),
-                  CONCLUDED_KEY: CONCLUSION_KIND}
+                  CONCLUDED_KEY: CONCLUSION_KIND, STAKES_KEY: "Record.exists"}
 # v12 B11.72 (`08_FI_07` §2 (a)): `SITE_KEY` IS A CHOICE WHOSE RANGE IS THE ACTOR'S OWN LEDGER -- the ids his claims present as a Site
 # (`rosters.yaml: choice_sourced`'s `ledger_ranges`, read by `queries/person_q.py::ledger_range`), so it has no `CHOICE_RANGES` entry (`SAID_KEY`'s
 # shape). The carrier is the kind the look emits (`finding.made`), as a telling's is its deposit.
@@ -2945,13 +2948,14 @@ BODILY_PRIZES = _load_bodily_prizes(roster("bodily_prizes"))
 
 
 def _load_bodily_licensing(verbs) -> frozenset:
-    """`rosters.yaml: bodily_prizes`' `licensing_verbs` (v14 B49.06 (c)): rows that contest no prize and are exposed all the same, because they license a
-    bodily contest. Refused at import for a verb the table lacks or one that already contests a prize (it would be exposed twice over)."""
+    """`rosters.yaml: bodily_prizes`' `licensing_verbs` (v14 B49.06 (c)): rows that contest no BODILY prize and are exposed all the same, because they license a
+    bodily contest. Refused at import for a verb the table lacks or one that already contests a listed prize (it would be exposed twice over). B28.06: a row
+    contesting a prize that is not bodily (`challenge`, drawn on `a standing`) may be listed -- its own draw is no bodily contest (`choose.risk_term`)."""
     out = frozenset(verbs)
-    bad = sorted(v for v in out if v not in VERB_TABLE or VERB_TABLE[v].contests)
+    bad = sorted(v for v in out if v not in VERB_TABLE or VERB_TABLE[v].contests in BODILY_PRIZES)
     if bad:
-        raise Forbidden(f"`rosters.yaml: bodily_prizes` `licensing_verbs` names {bad}: no such verb, or one that already contests a prize",
-                        "rosters.yaml", needs="verbs of the table that contest no prize",
+        raise Forbidden(f"`rosters.yaml: bodily_prizes` `licensing_verbs` names {bad}: no such verb, or one that already contests a bodily prize",
+                        "rosters.yaml", needs="verbs of the table that contest no bodily prize",
                         law="v14 B49.06 (c) -- an exposed candidate is one whose row contests a listed prize, or licenses a bodily contest")
     return out
 

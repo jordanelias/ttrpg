@@ -77,3 +77,28 @@ def give_at_success(monkeypatch):
 
     monkeypatch.setattr(SeasonDriver, "_contest", at_success)
     monkeypatch.setattr(SeasonDriver, "_fold", fold)
+
+
+# B28.06 (S1-D §3): `challenge` contests `a standing` against the challenged, so the seam's draw decides whether the call-out stands (a Failure, laughed off,
+# mints nothing and emits `challenge.failed`). A test whose question is what follows the issue -- the Record, its stakes, `accept` on it, the duel -- and not the
+# draw asks for `challenge_at_success`: every `challenge` is folded at Success through the real `_fold`, by either road (`give_at_success`'s shape). Keyed on the
+# VERB. The draw's own tests are `test_vm_s1_d_grievance.py`, which must NOT use it.
+CHALLENGE = "challenge"
+assert VERB_TABLE[CHALLENGE].contests, CHALLENGE
+
+
+@pytest.fixture
+def challenge_at_success(monkeypatch):
+    drawn, folded = SeasonDriver._contest, SeasonDriver._fold
+    success = Resolution(DEGREE_LABEL[Degree.SUCCESS], {})
+
+    def at_success(self, w, token, a, contests, contest_max_depth, host=None):
+        if a.verb == CHALLENGE:
+            return folded(self, w, token, a, success)
+        return drawn(self, w, token, a, contests, contest_max_depth, host)
+
+    def fold(self, w, token, a, resolution=None):
+        return folded(self, w, token, a, success if resolution is None and a.verb == CHALLENGE else resolution)
+
+    monkeypatch.setattr(SeasonDriver, "_contest", at_success)
+    monkeypatch.setattr(SeasonDriver, "_fold", fold)
