@@ -1757,7 +1757,11 @@ def _derive_operand(p: Person, name: str, q: "Question", subject, fx: "Fixtures"
     # the document supplies. See `containing_rung_of`, and register row `H-94`. THROUGH A SEAT the
     # actor's position is the seat's, so `from` is its rung (`treasury_of`, `H-160` limit 1).
     if name == "from":
-        return treasury_of(p, seat) if seat is not None else containing_rung_of(p)
+        src = treasury_of(p, seat) if seat is not None else containing_rung_of(p)
+        # B11F1.09: A ROW THAT SOURCES ITS `kind` OFF A SHORTFALL GIVES ONLY FROM A RUNG HIS OWN LEDGER HOLDS A POSITIVE `stores:<kind>` CLAIM OF -- else no candidate, not one the fold refuses (`transfer.refused`, stores).
+        if shortfall_sourced and src is not None and _newest_stores(p, src).get(_derive_operand(p, "kind", q, subject, fx, seat, held, on_referent, shortfall_sourced, stock_sourced), 0) <= 0:
+            return None
+        return src
     # Values the design states no number for. `H-94`, declared / defaulted / swept.
     if name == "kind":
         return (store_kind_of(p, q) if on_referent else None) or fx.get("default_store_kind")
