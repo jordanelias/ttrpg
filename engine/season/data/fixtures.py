@@ -724,7 +724,7 @@ DEFAULT_FIXTURES = Fixtures(
     # upward `condition.band_crossed`. The fall stays B12a's drawn loss (UNDECIDED (6) reading (a)). The flip is B37p's.
     # [ASSUMPTION; medium; Jordan to correct; revert: `body_mend: False`]
     # [JUSTIFIED: engine/season/hole_register.yaml H-211 -- `site: Fixtures body_mend`; the source ships the arm `False` and the signed step's form, so the arm is injected at the control and swept False / True]
-    body_mend=False,                   # `H-211`, swept False (control, SHIPPED) / True
+    body_mend=True,                    # `H-211`, swept False (control) / True (SHIPPED, R04.c2d B37p.05)
     # B12b.35 (`07_SE_population_census` §4 (a), closes H-305): THE BODY LOSS IS PER HEAD. `"per_cohort"` is THE CONTROL, SHIPPED: `subsist`'s loss is today's
     # `body_step x units short` (the Partial band's magnitude), however heavy the cohort. `"per_head"` is the arm: that magnitude is divided by the eater's
     # weight (`body_step x units // weight`), so a weight-20 cohort short the same per head loses what a weight-2 one does. At the shipped weight 2 the arm
@@ -775,6 +775,10 @@ DEFAULT_FIXTURES = Fixtures(
     # [ASSUMPTION; medium; Jordan to correct; revert: `tend_share: 1.0`]
     # [JUSTIFIED: engine/season/hole_register.yaml H-1245 -- `site: Fixtures tend_share`, graded `assumption`; the source gives 0.5 and no rule]
     tend_share=0.5,                    # `H-1245`, swept 0.25 / 0.5 / 1.0 (control)
+    # R04.c2d B37p.05 (CP-T10-04 item 1): HOW MUCH A NAMED PERSON MENDS A SEASON, toward his own `body_ceiling` (`loop/matter.py`'s body pass, under `body_mend`). A cohort mends by its ration instead.
+    # [ASSUMPTION; medium; Jordan to correct; revert: `body_mend: False`]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-1246 -- `site: Fixtures recovery_step`, graded `assumption`; the source gives 50 a season and no rule]
+    recovery_step=50,                  # `H-1246`, swept 25 / 50 / 100
     # v9 IN-35 FORCE-HAZARD (#457 `:123-143`): THE LATTICE COUPLING WEIGHT -- the share, on
     # `condition_scale`, of a Site's gap down to a BROKEN Site (condition 0) in its own or a bordering territory (B12a.63: it pulls toward a broken neighbour only) that
     # it loses PER SEASON (SEAM-CLOCK, #457 `:174`: one unit, the season), added to its kind's wear in

@@ -31,6 +31,7 @@ from ..gaps import Unspecified
 from ..queries import world_q
 from ..queries.person_q import LedgerReader
 from ..seam.wrappers.combat import party_end
+from .effects_combat import body_observed
 from ..seam.wrappers.pool import faculty
 from ..state.carriers import Event, is_clock_stage
 from ..state.gate import PERSON_DIED, Change, Token, death_subjects
@@ -847,6 +848,19 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
             mended = _write_body(w, token, row.pid, person, after)
             emitted.extend(_crossings(w, row.pid, floors_body, was, person.body,
                                       mended.id if mended else None, rising=True))
+        # R04.c2d B37p.05 (CP-T10-04 items 0-2; `U5d_WR_owed_edits` §3's recovery half): A NAMED PERSON BELOW HIS CEILING MENDS. He eats no larder (ED-IN-0255), so the ration step
+        # above never reaches him; he gains `recovery_step` a season, to his own `body_ceiling` and no further (so a fight's lasting mark is never healed away), under the
+        # same `body_mend` switch, and the same upward predicate reads the write. The write carries the `(pid, "body", v)` Observation `_eff_kill` and `tend` write, so a witness's
+        # claim of the wound is superseded by a claim of the mended body.
+        recovery = int(w.fixtures.get("recovery_step"))
+        for pid in sorted(w.persons):
+            person = w.persons[pid]
+            if person.is_cohort or person.body >= person.body_ceiling:
+                continue
+            was = person.body
+            after = min(person.body_ceiling, was + recovery)
+            mended = _write_body(w, token, pid, person, after, body_observed(pid, after))
+            emitted.extend(_crossings(w, pid, floors_body, was, person.body, mended.id if mended else None, rising=True))
 
     # -- A FED, HOUSED, QUIET COHORT REGROWS (B12b.38, `07_SE_population_regrowth_B` (a)-(c); closes CR-08's rising half) ----------
     # `regrow_seasons` 0 is THE CONTROL: no read, no write. Otherwise a cohort at full body (`condition_scale`), housed (`residence_of`), fed in full this season (not in

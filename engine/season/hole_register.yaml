@@ -9505,6 +9505,19 @@ rows:
     cite:      "`engine/season/tests/test_recovery.py` (tend at 250 under ceiling 1000 reads 625; under ceiling 799, 524; never 1000)"
     source:    "workplan v16 R04.c2d, B37p.04 (`FORK:81e389745:workplans/valoria_master_workplan_v12_part34_cont.md#B37p.04`); id block H-1241..1260"
 
+  - id:        H-1246
+    tier:      1
+    hole:      "HOW MUCH A NAMED PERSON MENDS A SEASON (R04.c2d, B37p.05; CP-T10-04 item 1). `Fixtures recovery_step`, read by `loop/matter.py`'s body pass only, under `body_mend`: a living individual below his own `body_ceiling` gains it, capped at the ceiling. A cohort mends by its ration (B12b.14). The source gives 50 and no rule for it."
+    kind:      "NUMBER"
+    owner:     "Jordan (the pace of mending)"
+    grade:     "assumption"
+    default:   "50 -- SHIPPED ON with `body_mend` True, the source's value"
+    site:      "Fixtures recovery_step, read by `engine/season/loop/matter.py`'s body pass"
+    sweep:     ["25", "50 (SHIPPED)", "100"]
+    unblocks:  "the wounded named person who mends over seasons, and a mend that is news (`world_q.wounded_with`)"
+    cite:      "`engine/season/tests/test_recovery.py` (a named person at 450 reads 500 then 550; a marked person at 799 gains nothing past it)"
+    source:    "workplan v16 R04.c2d, B37p.05 (`FORK:81e389745:workplans/valoria_master_workplan_v12_part34_cont.md#B37p.05`); id block H-1241..1260"
+
 discharges:
   D1:   "row:H-01"
   D2:   "row:H-04"

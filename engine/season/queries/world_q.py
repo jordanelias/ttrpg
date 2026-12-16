@@ -6184,10 +6184,10 @@ def wounded_with(w: World, p: Person) -> tuple:
     where the others stand. So it does not repeat the AX-7 tension `vacancies` carries (H-207): a wounded man whom
     nobody saw hurt is stamped only for himself. Ceiling, not scale, for himself (he knows his own mark); scale for
     another (a believed value names no ceiling).
-    ⚠ STATED LIMIT -- A TEND CLEARS A BELIEVED WOUND AND MATTER'S RECOVERY DOES NOT YET. `_eff_kill` and (B12a.69,
+    ⚠ A TEND CLEARS A BELIEVED WOUND, AND SO DOES MATTER'S RECOVERY (R04.c2d B37p.05). `_eff_kill` and (B12a.69,
     U5d_WR §3) `_eff_tend` write a `(pid, "body", v)` Observation, a tend's `v` the MENDED body, so the tender's claim of
-    the wound is superseded by a claim of the mended body (newest by `(when, lap)`); a recovery MATTER writes (CP-T10-04,
-    unbuilt) writes none. A MARKED survivor sitting at his ceiling stays stamped for his believers (his written body is
+    the wound is superseded by a claim of the mended body (newest by `(when, lap)`); the named person's recovery at MATTER
+    writes the same Observation on its rising write. STATED LIMIT: A MARKED survivor sitting at his ceiling stays stamped for his believers (his written body is
     clamped at or under the mark while this comparison is against `condition_scale`): `tend` forms on him and is refused at
     its write as a no-op (`_eff_tend`'s `NoOpReceipt`) each season. Carrying the ceiling with the body Observation is the
     repair, deferred. [GAP: a believed ceiling is not carried] MEASURED (realm, seeds 0 to 2, PYTHONHASHSEED=0), `tend`

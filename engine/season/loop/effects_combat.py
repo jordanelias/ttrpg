@@ -1120,7 +1120,7 @@ def _eff_tend(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     `v` the MENDED body written (`whole`, a marked man's ceiling), never `p.body` read here (the pre-tend body). It rides the
     `body.tended` Event, which WITNESS deposits to the tender, so his claim of the wound is superseded by a claim of the mended
     body (`world_q.wounded_with`: newest claim wins) and the healed man stops drawing `tend`. A refused tend (no person; a body already
-    whole, `NoOpReceipt`) writes nothing and so deposits nothing. MATTER's recovery writes none yet (CP-T10-04)."""
+    whole, `NoOpReceipt`) writes nothing and so deposits nothing. MATTER's recovery writes it too (B37p.05, `loop/matter.py`)."""
     who = _operand(a, "subject")
     p = w.persons.get(who)
     if p is None:
