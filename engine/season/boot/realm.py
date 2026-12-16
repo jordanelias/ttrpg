@@ -620,7 +620,7 @@ def place_person(w: World, pid: str, name: str, rung: str, *, home: str | None =
     the `reside` Tenure `t_<pid>_home` at `home` (default `rung`), written in that order. The word is
     *place*, not *seat*: a seat is an office in this tree. `fields` are `Person` fields (`pursuits`,
     `attributes`, ...). A tenure after these four (a guard's `oblige`) is the caller's own write."""
-    fields.setdefault("born", -w.fixtures.get("age_at_build"))      # R04.c2d B37.19: the WORLD's `age_at_build`, as `loop/census.py` reads it -- not the carrier default's module binding
+    fields.setdefault("born", w.tick - w.fixtures.get("age_at_build"))      # R04.c2d B37.19: the WORLD's `age_at_build`, as `loop/census.py` reads it -- not the carrier default's module binding
     w.persons[pid] = p = Person(pid, name, weight=weight, **fields)
     w.rungs[pid] = Rung(pid, "person")
     w.add_tenure(Tenure(f"t_{pid}_in", pid, rung, "contain", 0))
