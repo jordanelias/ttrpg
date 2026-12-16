@@ -1297,14 +1297,14 @@ def _wound_term(fx: Any, facts: dict) -> dict:
 
 def _watch_term(fx: Any, facts: dict) -> dict:
     """`watch`: who is there to see or stop it (OBS §2 member 22; B12c.04, row 6; `sabotage`'s first; [ASSUMPTION; medium; Jordan to correct; revert: drop the member from
-    `rosters.yaml: obstacle_terms`]): `watch_step x` the count the row reads, `facts["watch"]` (0 where the builder read none). Not listed at `watch_step` 0 (the control, shipped)."""
+    `rosters.yaml: obstacle_terms`]): `watch_step x` the count the row reads, `facts["watch"]` (0 where the builder read none). Not listed at `watch_step` 0 (the control; 0.5 ships, B98.46)."""
     return _weighing("watch", float(facts.get("watch") or 0), fx.get("watch_step"))
 
 
 def _distance_term(fx: Any, facts: dict) -> dict:
     """`distance`: the farther a store is carried, the likelier it fails to arrive (OBS §2 member 20, U5c C-21; B12c.12, `14_VERBS_MATERIAL_B` §2, `transfer`'s; [ASSUMPTION; medium; Jordan to
     correct; revert: drop the member from `rosters.yaml: obstacle_terms` and `distance_step`]): `distance_step x` the count of `contain` edges on the ladder path from the giving rung to the
-    receiving one, `facts["distance"]` (0 where the builder read none). Not listed at `distance_step` 0 (the control, shipped)."""
+    receiving one, `facts["distance"]` (0 where the builder read none). Not listed at `distance_step` 0 (the control; 1.0 ships, B98.46)."""
     return _weighing("distance", float(facts.get("distance") or 0), fx.get("distance_step"))
 
 

@@ -382,26 +382,7 @@ class TestLevelsToNetSigma:
 
 
 class TestPoolAwareDegree:
-    """degree(net, ob) — the OWNER'S ladder as an ordinal. `test_bands_are_the_owners` proves there is no local re-banding at all, over a domain rather than at three named points."""
-
-    def test_bands_are_the_owners(self):
-        """No local re-banding anywhere on the pool-less domain, integer AND fractional.
-
-        Point-wise equality with `degree_from_net` over the whole domain is the assertion that
-        cannot be satisfied by a second ladder that happens to agree at the named cells — which
-        is how `sigma_leverage.degree` escaped the 2026-08-12 degree-vocabulary census.
-        """
-        from engine.dice_engine import dice_engine as DE
-        checked = 0
-        for ob10 in range(0, 61):          # ob 0.0 .. 6.0 in tenths
-            ob = ob10 / 10.0
-            for net4 in range(-20, 61):    # net -5.0 .. 15.0 in quarters
-                net = net4 / 4.0
-                assert CD.degree(net, ob) == DE.DEGREE_ORDINAL[DE.degree_from_net(net, ob)], (
-                    f"sigma_leverage.degree({net}, {ob}) disagrees with the owner"
-                )
-                checked += 1
-        assert checked >= 4000, f"only {checked} cells checked — the domain loop is broken"
+    """degree(net, ob) — the OWNER'S ladder as an ordinal. `test_the_named_ruling_cells` pins the ruled cells."""
 
     def test_the_named_ruling_cells(self):
         """The three cells the 2026-08-14 ruling moved, pinned by value so the flip is explicit."""

@@ -1990,8 +1990,8 @@ DEFAULT_FIXTURES = Fixtures(
     # [JUSTIFIED: v12 B12b.02 (CP-T10-01) -- the card ships route pricing off and rules no flip, so both arms are declared and swept off (the control, SHIPPED) / on]
     route_pricing="off",              # B12b.02, swept off (control, SHIPPED) / on
     # B12c.04 (`14_VERBS_MATERIAL_A` §2 row 2; OBS §2 member 22's fixture). WHAT ONE PRESENCE WATCHING AN ACT WEIGHS AGAINST IT, in obstacle: the term `watch` is `watch_step x` the count the row reads
-    # (the presence at the act's place less the actor, or the sworn weight there where the row says `guard`; `sigma.py::_watch_term`). `0` is the CONTROL; 0.5 is SHIPPED (B98.46, D2: kept and on). No row names a raw until
-    # `sabotage`'s lands (B12c.08), so the term reads nothing until then.
+    # (the presence at the act's place less the actor, or the sworn weight there where the row says `guard`; `sigma.py::_watch_term`). `0` is the CONTROL; 0.5 is SHIPPED (B98.46, D2: kept and on). `sabotage` (B12c.08) names the raw, so a guarded rung weighs
+    # against it; the 3-seed two-season tallies are equal with it on.
     # [ASSUMPTION; medium; Jordan to correct; revert: `0`.]
     # [JUSTIFIED: engine/season/hole_register.yaml H-554 -- site: Fixtures watch_step, graded `assumption`; the source proposes 0.5 and no document derives it; shipped by B98.46 and swept 0 / 0.5 / 1]
     watch_step=0.5,                   # `H-554`, swept 0 (control) / 0.5 (SHIPPED, B98.46) / 1

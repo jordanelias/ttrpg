@@ -9001,7 +9001,7 @@ rows:
     kind:      "NUMBER"
     owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.watch_step` the one home. READER: `engine/season/seam/wrappers/sigma.py::_watch_term`, the `watch` member of `OBSTACLE_TERMS`"
     grade:     "assumption"
-    default:   "0.5 -- SHIPPED by B98.46 (D2: kept and on) [ASSUMPTION; medium; Jordan to correct; revert: 0]: no row names a raw until `sabotage`'s lands, so the term reads nothing yet; 0 is the control (B12c.08) or by B98"
+    default:   "0.5 -- SHIPPED by B98.46 (D2: kept and on) [ASSUMPTION; medium; Jordan to correct; revert: 0]: `sabotage` names the raw (a guarded rung weighs against it); the seeds 0 to 2 two-season executed tallies are equal with it on; 0 is the control (B12c.08) or by B98"
     site:      "Fixtures watch_step, read by `seam/wrappers/sigma.py::_watch_term` once per social-roll record; at 0, or with no raw carried, the member is unlisted"
     sweep:     ["0 (the control)", "0.5 (the source's proposal, SHIPPED)", "1"]
     unblocks:  "`sabotage`'s `watch` difficulty (B12c.08); `conceal`, `evade / defy`, `destroy_record` and `seize` of a Rung name the same member"
