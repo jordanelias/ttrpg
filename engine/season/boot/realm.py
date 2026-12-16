@@ -1685,6 +1685,9 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
                                       needs="`site: {kind: <a site_kinds member>, condition: <an int>}`",
                                       law="CR-106 (d) -- a venue row's `site:` is exactly a site kind and its starting condition")
                 k_id = f"s_{_slug(sid)}_{b['slug']}_{spec['kind']}"
+                if k_id in w.sites:
+                    raise Unspecified(f"venues.yaml building {sid}:{b['slug']} carries `site: {spec!r}`, whose Site id {k_id!r} is already minted", "engine/season/venues.yaml -- buildings",
+                                      needs="a `site:` kind other than the building's own dwelling", law="CR-106 (d) -- a venue row's `site:` mints a second Site, never replaces one")
                 w.sites[k_id] = Site(k_id, bid, spec["kind"], spec["condition"])
 
     # -- a garrison per settlement, at the settlement (M4, `ED-IN-0279` clause (a)) --------------

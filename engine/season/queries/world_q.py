@@ -6377,7 +6377,7 @@ def whereabouts_named(w: World, p: Person, persons: tuple) -> tuple:
     is no place. Newest is `(when, lap, ledger index)`, `markets_known`'s order."""
     if not persons:
         return ()
-    want = set(persons)
+    want = set(persons) - {p.id}          # his own ledger's `at` claims about HIMSELF are his own journeys, stale once anything else moves him (`comply`, a march): never a place to go to
     newest: dict = {}
     for i, c in enumerate(p.ledger):
         if c.predicate == AT_STEM and c.subject in want:
