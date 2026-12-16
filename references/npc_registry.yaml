@@ -628,7 +628,7 @@ characters:
       einhir_restoration: 2
       altonian_civics: 1
     relations: [{to: NPC-032, ground: kin, valence: 1, weight: 4}, {to: NPC-050, ground: rivalry, valence: -1, weight: 3}]  # IS-A-11 draft (d), BA1.08; [ASSUMPTION; low; Jordan to correct]
-    kin:  # PROVISIONAL-CONTENT H-1658 [ASSUMPTION; medium; Jordan to correct; revert: delete this `kin:` key] canon/03_canonical_timeline.md:119 ("Almud marries Lenneth. Two children follow: Princess Elske and Prince Torben"); the edges `world_q.heir_of` reads when a holder dies (B37p.03's estate claim). Authored on both sides (`kin_of`'s rule)
+    kin:  # PROVISIONAL-CONTENT H-1658 [ASSUMPTION; medium; Jordan to correct; revert: delete this `kin:` key, then re-run `python tools/export_season_registries.py`] canon/03_canonical_timeline.md:119 ("Almud marries Lenneth. Two children follow: Princess Elske and Prince Torben"); the edges `world_q.heir_of` reads when a holder dies (B37p.03's estate claim). Authored on both sides (`kin_of`'s rule)
       - {to: NPC-032, as: spouse}
       - {to: NPC-030, as: child}
       - {to: NPC-031, as: child}
@@ -717,7 +717,7 @@ characters:
       altonian_civics: 2
     kin:  # B37p.01: this row's own `role:` states "married to Doux Alexios Laskaris" (NPC-011); the tie is authored on both sides (`kin_of`)
       - {to: NPC-011, as: spouse}
-      # PROVISIONAL-CONTENT H-1658 [ASSUMPTION; medium; Jordan to correct; revert: delete the three entries below] canon/03_canonical_timeline.md:119: daughter of Almud and Lenneth, sister of Torben
+      # PROVISIONAL-CONTENT H-1658 [ASSUMPTION; medium; Jordan to correct; revert: delete the three entries below, then re-run `python tools/export_season_registries.py`] canon/03_canonical_timeline.md:119: daughter of Almud and Lenneth, sister of Torben
       - {to: NPC-020, as: parent}
       - {to: NPC-032, as: parent}
       - {to: NPC-031, as: sibling}
@@ -759,7 +759,7 @@ characters:
       solmund_orthodoxy: 2
       einhir_restoration: 1
       altonian_civics: 1
-    kin:  # PROVISIONAL-CONTENT H-1658 [ASSUMPTION; medium; Jordan to correct; revert: delete this `kin:` key] canon/03_canonical_timeline.md:119: son of Almud and Lenneth, brother of Elske
+    kin:  # PROVISIONAL-CONTENT H-1658 [ASSUMPTION; medium; Jordan to correct; revert: delete this `kin:` key, then re-run `python tools/export_season_registries.py`] canon/03_canonical_timeline.md:119: son of Almud and Lenneth, brother of Elske
       - {to: NPC-020, as: parent}
       - {to: NPC-032, as: parent}
       - {to: NPC-030, as: sibling}
@@ -802,7 +802,7 @@ characters:
       einhir_restoration: 5
       altonian_civics: 1
     relations: [{to: NPC-020, ground: kin, valence: 1, weight: 4}]  # IS-A-11 draft (d), BA1.08; [ASSUMPTION; low; Jordan to correct]
-    kin:  # PROVISIONAL-CONTENT H-1658 [ASSUMPTION; medium; Jordan to correct; revert: delete this `kin:` key] canon/03_canonical_timeline.md:119: wife of Almud, mother of Elske and Torben
+    kin:  # PROVISIONAL-CONTENT H-1658 [ASSUMPTION; medium; Jordan to correct; revert: delete this `kin:` key, then re-run `python tools/export_season_registries.py`] canon/03_canonical_timeline.md:119: wife of Almud, mother of Elske and Torben
       - {to: NPC-020, as: spouse}
       - {to: NPC-030, as: child}
       - {to: NPC-031, as: child}

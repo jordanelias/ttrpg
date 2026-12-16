@@ -573,8 +573,7 @@ goal_stages:
   # duty is never believed met): the first stage is passed when his own ledger holds that the named seat-holder EXISTS (an
   # `exists:Person` claim, which the boot deposits for the persons he knows), so a member who knows his faction's named rival
   # answers the goal before the season's news. Basis: canon/03_canonical_timeline.md (the Church against the Einhir revival and
-  # the Restoration evading the Inquisition is the realm's founding conflict at game start); P-08/P-09 (persons act from what they
-  # hold); precedent `stages_lowenritter_throne_security` (this file). The lean of the last stage moves toward the pursuit the
+  # the Restoration evading the Inquisition is the realm's founding conflict at game start); precedent `stages_lowenritter_throne_security` (this file). The lean of the last stage moves toward the pursuit the
   # goal is most about (liberty for the hunted, doctrine for the hunter, justice for the constitutional rival).
   - id: stages_restoration_evade_capture
     for: [goal_restoration_evade_capture]

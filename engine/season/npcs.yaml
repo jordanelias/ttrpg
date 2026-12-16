@@ -19,7 +19,7 @@
 #   case         the NPC case this person is  (`engine/season/cases/NPC*.yaml`)
 #   name         the person's name, from the case
 #   institution  which body they answer to, or null for an unaffiliated life
-#   age_years    how old they are, in whole years (R04.c2d B37.09: drafted from role; no source authors one). Hand-authored: `--build` does not write it and would drop it
+#   age_years    how old they are, in whole years (R04.c2d B37.09: drafted from role; canon's text authors two, the King and Torben, per PROVISIONAL-CONTENT H-1656). Hand-authored: `--build` does not write it and would drop it
 #   home         the building they are seated in  (`engine/season/venues.yaml`, canonical settlement)
 #   want         what they want, in the case's own words
 #   concerns     the case id of the person their want is about
