@@ -21,6 +21,7 @@ def _mended(body, ceiling, seasons=1, **sweeps):
     from ..data.matrix import Step, WriteClass
     from ..loop.driver import SeasonDriver, mint_token
     w = build_realm(0)
+    w.fixtures = w.fixtures.sweep("illness_rate", 0.0).sweep("age_step", 0.0)      # the mend alone: no spell strikes (B37.10 ships natural death on)
     for key, value in sweeps.items():
         w.fixtures = w.fixtures.sweep(key, value)
     pid = next(p for p, q in sorted(w.persons.items()) if not q.is_cohort)

@@ -70,11 +70,12 @@ WEIGHTS = P.DEFAULT_FIXTURES.get("subsistence_weight")
 # B12a.54: the shipped realm is `endowment_mode` `ground`, where the harbour towns hold stock at build and only the others are short at the first draw.
 # A test whose assertion is the `uniform` arm's world-gen artefact (EVERY larder empty at build, so EVERY cohort short at the first draw, none in
 # surplus at the second) builds its realm with this fixture: the arm is named at each of them.
-UNIFORM = P.DEFAULT_FIXTURES.sweep("endowment_mode", "uniform")
+# R04.c2d: these read the hunger fall and the lord who does not eat, so the spell, the mend and the tend share are at their controls
+UNIFORM = P.DEFAULT_FIXTURES.sweep("endowment_mode", "uniform").sweep("illness_rate", 0.0).sweep("age_step", 0.0).sweep("body_mend", False)
 # B12a.55: the shipped realm seeds each seat rung with `granary_seasons` 4 of the deficit, so NO cohort is short at the first draw. A test whose
 # assertion is the `granary_seasons` 0 arm's world-gen artefact (the highland and other cohorts short at season 0 under `ground`, B12a.54's realm) builds
 # its realm with this fixture: the arm is named at each of them.
-NO_GRANARY = P.DEFAULT_FIXTURES.sweep("granary_seasons", 0)
+NO_GRANARY = P.DEFAULT_FIXTURES.sweep("granary_seasons", 0).sweep("illness_rate", 0.0).sweep("age_step", 0.0).sweep("body_mend", False)
 # B12a.62: the shipped realm is `hunger_severity_draw` True, where each short cohort's fall is a drawn multiple of `body_step x units short`. A test whose
 # assertion is the `False` arm's arithmetic (every short cohort falls by exactly `body_step x its shortfall`) builds its realm with these two (the control
 # arm of the draw swept onto `UNIFORM` / `NO_GRANARY`): the arm is named at each of them.

@@ -196,9 +196,11 @@ def test_h129_a_killer_who_later_dies_at_matter_chains_to_his_own_death_not_his_
     assert victim_death and anchor_of(w, victim_death[0]) == "p_near", (
         "fixture: the victim's death is not anchored on the killer")
     w.step = Step.MATTER
-    w.fixtures = w.fixtures.sweep("illness_rate", 1.0)
+    # R04.c2d B37.04: a spell kills only on a failing roll of a body under the top floor, and the death cites the body write that carries it
+    w.fixtures = w.fixtures.sweep("illness_rate", 1.0).sweep("mortal_wound_ob", {**w.fixtures.get("mortal_wound_ob"), "spell": 99.0})
+    w.persons["p_near"].body = 100
     out = SeasonDriver(w).matter(mint_token(w, WriteClass.MATTER), [])
     mine = [e for e in out if e.kind == "person.died" and any(c.subject == "p_near" for c in e.changes)]
     assert len(mine) == 1 and "p_near" not in w.persons, "the killer did not die of illness at MATTER"
-    assert mine[0].causes == [ROOT], (
+    assert victim_death[0].id not in mine[0].causes and [e.kind for e in out if e.id in mine[0].causes] == ["body.changed"], (
         f"the killer's death cites {mine[0].causes}; his victim's death is {victim_death[0].id}")
