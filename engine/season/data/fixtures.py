@@ -1990,17 +1990,16 @@ DEFAULT_FIXTURES = Fixtures(
     # [JUSTIFIED: v12 B12b.02 (CP-T10-01) -- the card ships route pricing off and rules no flip, so both arms are declared and swept off (the control, SHIPPED) / on]
     route_pricing="off",              # B12b.02, swept off (control, SHIPPED) / on
     # B12c.04 (`14_VERBS_MATERIAL_A` §2 row 2; OBS §2 member 22's fixture). WHAT ONE PRESENCE WATCHING AN ACT WEIGHS AGAINST IT, in obstacle: the term `watch` is `watch_step x` the count the row reads
-    # (the presence at the act's place less the actor, or the sworn weight there where the row says `guard`; `sigma.py::_watch_term`). `0` is the CONTROL and is SHIPPED: the term reads nothing and is not
-    # listed, and no row names a raw until `sabotage`'s lands (B12c.08), so the proposed 0.5 is a sweep arm and not the shipped value.
+    # (the presence at the act's place less the actor, or the sworn weight there where the row says `guard`; `sigma.py::_watch_term`). `0` is the CONTROL; 0.5 is SHIPPED (B98.46, D2: kept and on). No row names a raw until
+    # `sabotage`'s lands (B12c.08), so the term reads nothing until then.
     # [ASSUMPTION; medium; Jordan to correct; revert: `0`.]
-    # [JUSTIFIED: engine/season/hole_register.yaml H-554 -- site: Fixtures watch_step, graded `assumption`; the source proposes 0.5 and no document derives it, so it is injected at the control and swept 0 / 0.5 / 1]
-    watch_step=0.0,                   # `H-554`, swept 0 (control, SHIPPED) / 0.5 (proposed) / 1
+    # [JUSTIFIED: engine/season/hole_register.yaml H-554 -- site: Fixtures watch_step, graded `assumption`; the source proposes 0.5 and no document derives it; shipped by B98.46 and swept 0 / 0.5 / 1]
+    watch_step=0.5,                   # `H-554`, swept 0 (control) / 0.5 (SHIPPED, B98.46) / 1
     # B12c.12 (`14_VERBS_MATERIAL_B` §2; OBS §2 member 20's fixture). WHAT ONE `contain` EDGE OF CARRIAGE WEIGHS AGAINST A STORE MOVE, in obstacle: the term `distance` is `distance_step x` the count of `contain`
-    # edges on the ladder path from the giving rung to the receiving one (`world_q.ladder_distance`; `sigma.py::_distance_term`, read for the row offered to `Needy`). `0` is the CONTROL and is SHIPPED:
-    # the term reads nothing and is not listed, so a `transfer` is the plain draw the item ships; the proposed 0.5 is a sweep arm, set by B98.
+    # edges on the ladder path from the giving rung to the receiving one (`world_q.ladder_distance`; `sigma.py::_distance_term`, read for the row offered to `Needy`). `0` is the CONTROL; 1.0 is SHIPPED (B98.46, D2: kept and on; 0.5 breaks the seeds-0-to-19 variation line), so a `transfer` to a Needy store a rung away is heavier by a step per edge.
     # [ASSUMPTION; medium; Jordan to correct; revert: `0`.]
-    # [JUSTIFIED: engine/season/hole_register.yaml H-555 -- site: Fixtures distance_step, graded `assumption`; the source proposes 0.5 and no document derives it, so it is injected at the control and swept 0 / 0.5 / 1]
-    distance_step=0.0,                # `H-555`, swept 0 (control, SHIPPED) / 0.5 (proposed) / 1
+    # [JUSTIFIED: engine/season/hole_register.yaml H-555 -- site: Fixtures distance_step, graded `assumption`; the source proposes 0.5 and no document derives it; shipped by B98.46 and swept 0 / 0.5 / 1]
+    distance_step=1.0,                # `H-555`, swept 0 (control) / 0.5 / 1.0 (SHIPPED, B98.46: at 0.5 the seeds-0-to-19 variation line of test_vm_mat_b_stores fails)
     # B12c.14 (`14_VERBS_MATERIAL_B` §3, CR-49). THE TERMS OF AN EXCHANGE BY BAND: per-mille of par (B12c.16: the other side's prices' `a2`; B12c.14 read `return_amount`) the actor receives for his `amount`, rounded up, at least 1 and never more than the other side holds
     # (`loop/effects_economy.py::_eff_exchange`). It scales the RATE of return, a different quantity from `task_fraction`'s share of an amount, so it is the row's own content table and no second share table.
     # `1000` at every winning band is par and THE CONTROL (the swept arm); Failure is the draw's (`task_share` 0 folds to `exchange.failed` before the effect), so it carries no terms. Shipped at the source's
