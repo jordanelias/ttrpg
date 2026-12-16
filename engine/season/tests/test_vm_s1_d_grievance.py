@@ -11,17 +11,32 @@ and the real effect (`loop/effects_combat.py::_eff_forgive`).
      done AFTER the mark is judged in full, so the dispute comes back (S1-D "Gate" bullet 1; its falsifier: an ending band after
      which `holds_dispute` still reads True).
   2. THE MARK IS NO STANCE: the row it leaves contributes nothing to `stance_toward` or `held_against` (rows of length >= 3).
+
+B28.06 (S1-D §3) -- A CHALLENGE IS DRAWN, NAMES ITS STAKES, AND IS ANSWERED OR READS AS DECLINED. The same world: the Duke's dispute with the
+King is the `challenge` row's `dispute` conjunct.
+
+  3. THE DRAW AND THE STAKES: the Duke forms one `challenge` per `challenge_terms` member and none without stakes; over 20 seeds the drawn
+     issue mints a Record carrying the act's stakes and the band as its `force` (two or more bands), and a Failure (laughed off) mints nothing.
+  4. THE DECLINE: a challenge served on the King (a `give` at its drawn band; a refused tender is service) and not accepted reads as declined
+     at the first ripening of its Record at or after the due tick: every holder of a claim of it takes `(King, challenge.declined)` at the
+     force's share of full confidence, MATTER writes no stage, a later ripening deposits no second one, and the Duke -- whose planted wrong
+     is gone -- now holds a dispute and forms `forgive` on the King. CONTROL: where the King's own ledger holds his `accept` of it, nothing
+     is deposited and no dispute comes back (S1-D's falsifier: a challenge that is served and never declines).
 """
 
 from __future__ import annotations
 
-from engine.dice_engine.dice_engine import DEGREE_LABEL, Degree
+import pytest
+
+from engine.dice_engine.dice_engine import DEGREE_LABEL, DEGREE_ORDINAL, Degree
 
 from ..data.matrix import WriteClass
+from ..data.rosters import CHALLENGE_TERMS
+from ..data.verbs import VERB_TABLE
 from ..decision import assemble
 from ..decision.options import opening_set
 from ..loop.driver import SeasonDriver, mint_token
-from ..queries import person_q
+from ..queries import person_q, world_q
 from ..seam import Resolution
 from ..state.carriers import Act, Claim, Question
 from .test_in10_record_operands import _resolve
@@ -108,3 +123,103 @@ def test_the_mark_leaves_stance_toward_unchanged(monkeypatch):
     assert person_q.held_against(p, "p_low") == low, "a row against another referent moved"
     assert (person_q.stance_toward(other, DUKE), person_q.held_against(other, DUKE)) == other_before
     assert person_q.forgiven_since(other, DUKE) is None
+
+
+# ======================================================================================
+# B28.06 -- THE CHALLENGE
+# ======================================================================================
+
+DISPUTANT = VERB_TABLE["challenge"].referent_class
+
+
+def _challenges(w):
+    """The Duke's `challenge` Candidates on a question carrying the King as a `Disputant` (the stamp `world_q.disputes_held` gives)."""
+    p = w.persons[DUKE]
+    q = Question("q:b28.06", "claim_landed", (OTHER,), None, ((OTHER, DISPUTANT),))
+    return [c for c in opening_set(p, assemble(p, q, 12), q, w.fixtures) if c.verb == "challenge"]
+
+
+def _act(w, d, verb, payload, key):
+    out = _resolve(w, d, Act(id=key, actor=DUKE, verb=verb, payload=payload))
+    d.witness(mint_token(w, WriteClass.INTERIOR), out)
+    return out
+
+
+def _ripen(w, d):
+    """The next season's MATTER barrier and its WITNESS: a stage of the challenge's Record ripens (`term.matured`)."""
+    w.tick += 1
+    out = d.matter(mint_token(w, WriteClass.MATTER), [])
+    d.witness(mint_token(w, WriteClass.INTERIOR), out)
+    return out
+
+
+def test_challenges_carry_two_or_more_force_values_and_a_stakes():
+    stakes = sorted(c.operands.get("stakes") for c in _challenges(_scene()[0]))
+    assert stakes == sorted(CHALLENGE_TERMS), stakes          # one Candidate per term, none with `stakes: None`
+    forces, checked = set(), 0
+    for seed in range(20):
+        w, d = _scene(seed)
+        term = CHALLENGE_TERMS[seed % len(CHALLENGE_TERMS)]
+        out = _act(w, d, "challenge", {"subject": OTHER, "stakes": term}, "b28_c")
+        band, rec = out[0].degree, w.records.get("rec:b28_c")
+        if band == BANDS[Degree.FAILURE]:
+            assert [e.kind for e in out] == ["challenge.failed"] and rec is None, (seed, [e.kind for e in out])
+        else:
+            assert [e.kind for e in out] == ["challenge.issued"], (seed, [e.kind for e in out])
+            assert rec.subject_matter["stakes"] == term and rec.subject_matter["force"] == band, (seed, rec.subject_matter)
+            forces.add(band)
+        checked += 1
+    assert checked >= 20
+    assert len(forces) >= 2, forces
+
+
+@pytest.fixture
+def challenge_at(monkeypatch):
+    """Pins the band of a `challenge` (the question here is what follows the issue, not its draw); every other contest is drawn as shipped."""
+    drawn, pinned = SeasonDriver._contest, {}
+
+    def at_band(self, w, token, a, contests, contest_max_depth, host=None):
+        if a.verb == "challenge":
+            return self._fold(w, token, a, Resolution(pinned["band"], {}))
+        return drawn(self, w, token, a, contests, contest_max_depth, host)
+
+    monkeypatch.setattr(SeasonDriver, "_contest", at_band)
+    return pinned
+
+
+def test_an_unaccepted_served_challenge_reads_declined_after_its_due_tick_with_no_matter_write(challenge_at):
+    issued = [BANDS[Degree.OVERWHELMING], BANDS[Degree.SUCCESS], BANDS[Degree.PARTIAL]]
+    full = _scene()[0].fixtures.get("confidence_default")
+    declined_seeds = accepted_seeds = checked = 0
+    for seed in range(20):
+        w, d = _scene(seed)
+        challenge_at["band"] = band = issued[seed % 3]
+        rid = "rec:b28_c"
+        _act(w, d, "challenge", {"subject": OTHER, "stakes": "blood"}, "b28_c")
+        _act(w, d, "give", {"subject": rid, "to": OTHER}, "b28_g")            # drawn: a refused tender is service all the same
+        assert world_q.served(w, rid, OTHER), seed
+        duke, king = w.persons[DUKE], w.persons[OTHER]
+        duke.ledger[:] = [c for c in duke.ledger if c.id != "c_b28_0"]       # the planted wrong is gone: only the decline can leave one
+        assert not person_q.holds_dispute(duke, OTHER) and not _forms(w), seed
+        accepted = seed % 2 == 1
+        if accepted:                                                          # CONTROL: his own answer of it is in his ledger
+            king.ledger.append(Claim("c_b28_acc", OTHER, rid, "accept.declared", True, w.tick, "firsthand", full, "own", doer=OTHER))
+        stages = list(w.records[rid].stages)
+        out = _ripen(w, d)
+        assert any(e.kind == "term.matured" and any(c.subject == rid for c in e.changes) for e in out), seed
+        assert w.records[rid].stages == stages, (seed, "MATTER wrote a stage")
+        held = {pid: [c for c in w.persons[pid].ledger if c.predicate == "challenge.declined"] for pid in (DUKE, OTHER)}
+        if accepted:
+            assert held == {DUKE: [], OTHER: []}, (seed, held)
+            assert not person_q.holds_dispute(duke, OTHER), seed
+            accepted_seeds += 1
+        else:
+            share = round(full * DEGREE_ORDINAL[next(d for d in Degree if DEGREE_LABEL[d] == band)] / DEGREE_ORDINAL[Degree.OVERWHELMING])
+            assert [(c.subject, c.confidence) for c in held[DUKE]] == [(OTHER, share)], (seed, band, held)
+            assert [(c.subject, c.confidence, c.doer) for c in held[OTHER]] == [(OTHER, share, OTHER)], (seed, band, held)
+            assert person_q.holds_dispute(duke, OTHER) and _forms(w), (seed, band, "the decline left the challenger no grievance")
+            _ripen(w, d)                                                      # the second stage ripens: one decline per challenge
+            assert len([c for c in duke.ledger if c.predicate == "challenge.declined"]) == 1, seed
+            declined_seeds += 1
+        checked += 1
+    assert checked >= 20 and declined_seeds >= 10 and accepted_seeds >= 10, (checked, declined_seeds, accepted_seeds)

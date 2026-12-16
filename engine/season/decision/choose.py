@@ -589,7 +589,9 @@ def risk_term(p: Person, c: Candidate, fx: "Fixtures", odds: Optional[Callable])
     row = VERB_TABLE.get(c.verb)
     if row is None or (row.contests not in BODILY_PRIZES and c.verb not in BODILY_LICENSING_VERBS):
         return 0.0
-    chance = None if odds is None else _believed_chance(p, c, odds)
+    # B28.06: ONLY A BODILY PRIZE'S OWN ODDS PRICE THE BODILY RISK. A licensing row's own draw (`challenge` on `a standing`) is the call-out's chance, not
+    # the duel's, so it reads `risk_unknown_chance`, as it did while it drew nothing.
+    chance = None if odds is None or row.contests not in BODILY_PRIZES else _believed_chance(p, c, odds)
     if chance is None:
         chance = fx.get("risk_unknown_chance")
         if not 0.0 <= chance <= 1.0:

@@ -371,6 +371,11 @@ def _eff_conceal(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
     return _mint_document(w, a, COVER_KIND, content, d.get("rung") or a.actor, forgery_quality=quality)
 
 
+#: B28.06: the one kind a challenge's mint earns -- the first of the row's Success band (`challenge.issued`), read off the table, never spelt; the band's other
+#: kind (`challenge.declined`) is WITNESS's reading, never the mint's.
+_CHALLENGE_ISSUED = VERB_TABLE["challenge"].emits_at(DEGREE_LABEL[Degree.SUCCESS])[0]
+
+
 @effect_for("challenge")
 def _eff_challenge(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     """v10 PC-10b (RS-25; H-240 route (1)): A CHALLENGE IS A `Record` OF KIND `challenge`, minted with the
@@ -384,7 +389,13 @@ def _eff_challenge(w: "World", a: "Act", res: "Resolution | None" = None) -> Cha
 
     ⚠ A `stakes` OUTSIDE `challenge_terms` IS REFUSED BEFORE ANYTHING IS WRITTEN, naming the roster -- a hand-built
     act's caller defect, as `duel_terms_of` refuses a roster term the engine does not name. `challenge_terms` is
-    held equal to the engine's `DUEL_TERMS` by a test, never imported here."""
+    held equal to the engine's `DUEL_TERMS` by a test, never imported here.
+
+    B28.06 (S1-D §3): THE ISSUE IS DRAWN (`contests: "a standing"`, against the challenged). Failure never reaches this body (the row writes
+    nothing there and the fold emits `challenge.failed`: he laughed it off); every other band mints, and the band is written into the content as
+    `force` (`FORCE_KEY`, the writ's key and spelling, `_eff_issue`'s), `None` for an undrawn fold. A computed challenge now carries its `stakes`
+    (`rosters.yaml: choice_sourced`). The mint earns `challenge.issued` alone: `challenge.declined` is read at WITNESS when a stage of the Record
+    ripens (`queries/world_q.py::challenge_declined_by`), off the clock the mint winds (`_declared_stages`), as `petition.ignored` is."""
     d = a.payload if isinstance(a.payload, dict) else {}
     stakes = d.get(STAKES_KEY)
     if stakes is not None and stakes not in CHALLENGE_TERMS:
@@ -399,8 +410,8 @@ def _eff_challenge(w: "World", a: "Act", res: "Resolution | None" = None) -> Cha
     content = {key: _operand(a, src) for key, src in read_from.items()
                if key in RECORD_KIND_KEYS[CHALLENGE_KIND]}
     content.update({RECORD_CONTENT.get("addressee"): _operand(a, "subject"),
-                    STAKES_KEY: stakes, CHALLENGER_KEY: a.actor})
-    return _mint_document(w, a, CHALLENGE_KIND, content, d.get("rung") or a.actor)
+                    STAKES_KEY: stakes, CHALLENGER_KEY: a.actor, FORCE_KEY: None if res is None else res.degree})
+    return _mint_document(w, a, CHALLENGE_KIND, content, d.get("rung") or a.actor, earns=_CHALLENGE_ISSUED)
 
 
 @effect_for("marshal")
