@@ -81,7 +81,6 @@ ROSTERS_YAML = files.ROSTERS_YAML
 
 
 def _load_rosters() -> tuple:
-    import yaml as _y
     if not ROSTERS_YAML.exists():
         raise SystemExit(f"rosters.yaml not found at {ROSTERS_YAML}")
     doc = load_yaml(ROSTERS_YAML.read_text()) or {}
@@ -1241,21 +1240,6 @@ ARMS_AT_BUILD = _check_arms_at_build(roster_map("arms_at_build", "kinds"), RUNG_
 REMIT_ACTS = roster("remit_acts")
 # B24.03: the faults a sitting records (`rosters.yaml: proceeding_faults`), a tuple in the file's order beside the charge ladder.
 PROCEEDING_FAULTS = roster("proceeding_faults", ordered=True)
-
-
-def _load_fault_levels(levels: dict, faults) -> dict:
-    """`rosters.yaml: proceeding_faults.levels`: one cell for each `proceeding_faults` member and none for any other, each a whole number of levels (`0` costs none). Refused naming the fault. A function, so a test can plant a bad cell."""
-    missing, extra = sorted(set(faults) - set(levels)), sorted(set(levels) - set(faults))
-    bad = sorted(f for f, n in levels.items() if isinstance(n, bool) or not isinstance(n, int) or n < 0)
-    if missing or extra or bad:
-        raise Unspecified(f"`proceeding_faults.levels` leaves {missing} without a level, names {extra}, and gives {bad} a level that is no whole number >= 0", "rosters.yaml -- proceeding_faults",
-                          needs="one `levels:` cell per fault, a whole number of `fault_step` levels (0 where the fault costs none)",
-                          law="B24.03 -- a fault is a cost on the closing draw; a cell the code lacks would cost it nothing silently, which is a decision made nowhere")
-    return {f: levels[f] for f in faults}
-
-
-#: What each fault costs the side at fault on the closing draw, in `fault_step` levels; handed to the proceeding module in `Input.dials["fault_levels"]` (`sigma.proceeding_dials`).
-FAULT_LEVELS = _load_fault_levels(roster_map("proceeding_faults", "levels"), PROCEEDING_FAULTS)
 
 
 def _roster_rows(name: str):
@@ -2912,7 +2896,6 @@ def _load_capability_uses(rows, fixtures) -> tuple:
 #: `{field a role requires: the roles that require it}` -- the one field each of these roles exists to carry.
 _CAPABILITY_REQUIRED = {"gain": ("judgement", "gate"), "level": ("edge",)}
 
-CAPABILITY_ROLES = roster("capability_roles", ordered=True)
 CAPABILITY_USE_SITES = _capability_use_sites()
 _CAPABILITY_USES: Optional[tuple] = None
 

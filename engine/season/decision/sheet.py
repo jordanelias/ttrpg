@@ -177,7 +177,7 @@ def development_space(fx: Any, mint: Callable[[str, str, str], str],
 
     `pick(sheet)` returns INDICES into `sheet.candidates`, in the order the player would spend his
     budget. The space refuses an index out of range or repeated (`Forbidden`), then packs the picked
-    candidates through `release` -- the same step, the same `fx`/`mint`/`draw` the automated chooser
+    candidates through `release` -- the same step, the same `fx`/`mint` the automated chooser
     uses -- so a player's act has the automated act's shape. `auto` (the delegate) is not called: the
     sheet already carries what it would rank. Build it with the arguments the caller gave
     `make_chooser`; a different `verbs` or `draw` is a different candidate set, not this space's control.
@@ -216,7 +216,7 @@ def development_space(fx: Any, mint: Callable[[str, str, str], str],
         # automated chooser's does; `decide` stays off (a pick is no sampled order, `Ranked`'s note).
         picked = Ranked(cands[i] for i in chosen)
         picked.forgone_of = getattr(cands, "forgone_of", None)
-        return release(p, picked, n, fx, mint, q, draw, geo)
+        return release(p, picked, n, fx, mint, q, geo)
     return space
 
 

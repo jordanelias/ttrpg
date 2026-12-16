@@ -22,7 +22,6 @@ from modules.mass_battle.equipment._base import Registry
 # Descriptive vocabulary (intentionally aligned in SPIRIT with the personal-combat head/material model so
 # the future mapping is short, but kept as plain provisional tags — no cross-engine binding yet):
 DAMAGE_TYPES = ("cut", "blunt", "pierce")   # personal combat: head -> {shear, percussion, puncture}
-WEIGHT_CLASSES = ("light", "heavy")          # personal combat: a continuous mass/heft; here a 2-band tag
 REACHES = ("melee", "ranged")
 
 ARSENAL = Registry("weapon")

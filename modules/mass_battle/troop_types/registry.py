@@ -13,7 +13,7 @@ from modules.mass_battle.equipment import loadout_for
 from modules.mass_battle.troop_types import table as _table
 
 __all__ = ['MOUNTED_TYPES', 'is_mounted', 'roles_for', 'role_allowed', 'TROOP_TYPE_STATS', 'stats_for',
-           'REACH_SHORT', 'REACH_MELEE_DEFAULT', 'reach_for', 'charge_for', 'wheels_fast', 'default_role_for',
+           'REACH_MELEE_DEFAULT', 'reach_for', 'charge_for', 'wheels_fast', 'default_role_for',
            'support_ranks_for', 'support_weight',
            'unit_type_for']
 
@@ -55,19 +55,11 @@ def stats_for(troop_type):
 
 
 # ─── REACH (Stage A — true-adjacency stand-off primitive) ───────────────────
-# [canonical: params/core.md §Reach Terminology (PP-290) — "Short Reach: melee contact (<=1 metre).
-#  Applies to most melee weapons." / "Long Reach: extended melee (polearms, spears; <=3 metres)."]
-# The 3x ratio is applied to the movement lattice's own pitch (the formation pitch, 1.0: CELL_RADIUS x 2, geometry.py)
-# rather than injecting an unratified meters-per-lattice-unit conversion.
-REACH_SHORT = 0.5  # [canonical: params/core.md §Reach Terminology (PP-290) — "Short Reach... <=1 metre"]
-
 # [v2 Stage E, ED-MB-0014, Jordan P-DEC-1 2026-07-22] FRONT-FACE weapon reach, in lattice units (the formation pitch, 1.0), feeding the front-reach body (hierarchy/units.cell_bodies_for -> geometry.reach_reaches). The Jordan-ruled
 # weapon-class map is the troop file's `classes` (non-pole melee 0.1, pole/spear 0.2, PIKE 0.3, a missile arm used hand
 # to hand 0.1; a missile troop's projectile band is its arm's `range`, handled separately); [B17.11] a troop
 # type's reach is that of the class of the arm in hand, read through the loader, not kept per type. NOTE (flagged for
-# Jordan): the 0.1/0.2/0.3 scale is a FINER differentiation than PP-290's Short<=1m (0.5) / Long<=3m (1.5)
-# meter-grounding above -- P-DEC-1 is the newer, explicit ruling and governs the field OBB model; whether the two scales
-# coexist or one re-grounds the other is open (REACH_SHORT/REACH_LONG stay defined + exported for any PP-290 consumer).
+# Jordan): P-DEC-1 is the newer, explicit ruling and governs the field OBB model.
 # [canonical: audit/2026-07-22-mass-battle-stress-test/spatial_model_v2_plan.md §9 P-DEC-1 — weapon-class reach map (ED-MB-0014)]
 REACH_MELEE_DEFAULT = 0.1   # non-pole melee (P-DEC-1); the fallthrough for unmapped/bare 'infantry'
 

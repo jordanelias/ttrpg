@@ -142,26 +142,23 @@ def test_a_partial_notice_names_the_event_and_not_the_hand_and_a_failure_nothing
     assert seen_partial > 0 and seen_failure > 0, (seen_partial, seen_failure)
 
 
-def test_an_overwhelming_notice_is_seen_in_full():
-    """The graded outcomes' last two: a witness (`inquiry` 7) whose draw is Overwhelming holds the deed at `confidence_default`, where the same deposit at `off` is refracted below it
-    (the receiver is a poor reader, Attunement 1 at a live `competence_gain`, the one factor a presence deposit meets), and one whose draw is a Success holds it at the `off` confidence
-    exactly. Over 40 world seeds both bands are met."""
+def test_an_overwhelming_and_a_success_notice_both_deposit_the_default_confidence():
+    """The graded outcomes' last two: since `competence_gain` left, a witness (`inquiry` 7) whose draw is Overwhelming and one whose draw is a Success both hold the deed at
+    `confidence_default`, the `off` confidence exactly. Over 40 world seeds both bands are met."""
     full = DEFAULT_FIXTURES.get("confidence_default")
     met = Counter()
-    attuned = lambda fx: fx.sweep("competence_gain", 0.5)                                              # noqa: E731
 
-    def poor_reader(w):
+    def trained_witness(w):
         w.persons["p_mid"].capability["inquiry"] = 7
-        w.persons["p_mid"].attributes["attr.social.attunement"] = 1
 
     for seed in range(40):
-        (w_off, _d, e_off), (w_on, _d2, e_on) = (_forged(attuned(OFF), seed, plant=poor_reader),
-                                                 _forged(attuned(ON).sweep("notice_ob", "plain"), seed, plant=poor_reader))
+        (w_off, _d, e_off), (w_on, _d2, e_on) = (_forged(OFF, seed, plant=trained_witness),
+                                                 _forged(ON.sweep("notice_ob", "plain"), seed, plant=trained_witness))
         w_on.discard_caches()
         band = epistemic.notice(w_on, "p_mid", e_on, HEAD)
         kind_conf = lambda w, e: [c.confidence for c in w.persons["p_mid"].ledger if c.predicate == e.kind]      # noqa: E731
         if band == "Overwhelming":
-            assert kind_conf(w_on, e_on) and set(kind_conf(w_on, e_on)) == {full} and kind_conf(w_off, e_off) and all(c < full for c in kind_conf(w_off, e_off)), seed
+            assert kind_conf(w_on, e_on) and set(kind_conf(w_on, e_on)) == {full} and kind_conf(w_off, e_off) and set(kind_conf(w_off, e_off)) == {full}, seed
         elif band == "Success":
             assert kind_conf(w_on, e_on) == kind_conf(w_off, e_off) and kind_conf(w_on, e_on), seed
         met[band] += 1

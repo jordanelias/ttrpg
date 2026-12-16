@@ -1121,7 +1121,7 @@ rosters:
       `("beat", ...)` per beat (a `Beat`'s fields in declared order, `terms` left out, `mood` replaced by its stance, `stance_bands`), one
       `("sitting", n, issue, points, live, tracks, cond, used, last_voice, ended)` and one `("verdict", id, band)` per verdict, every real a whole number of
       milli-units. Written by `loop/resolve.py::_proceeding_ending` from the outcome and the result `seam/wrappers/sigma.py::_resolve_proceeding` returned;
-      read by `queries/world_q.py::ending_beats`, `ending_sitting`, `ending_verdicts`, `ending_rattles`. It names no `Claim`'s predicate. An ending of a
+      read by `queries/world_q.py::ending_beats`, `ending_sitting`, `ending_rattles`. It names no `Claim`'s predicate. An ending of a
       single roll (`margin_endings`) holds none of these tags.
       B24p.22: the LAST tag is `("card", decided_by, arranged_by, tilt, tilted_against, ruled)`, the public cells of the card (who decides, who tilted the
       forum, how far and against which side) and a played adjudicator's departures (`Outcome.ruled`, `((decider, departure), ...)`), every real in
@@ -1972,9 +1972,7 @@ rosters:
     social_roll: seam/wrappers/sigma.py::contest_input
     fight: "seam/wrappers/combat.py::combat_input -> PersonalCombatInput (applied by the module: the fight's attribute input is the six attributes on `PersonalCombatInput.attributes`, sigma-assembled in `modules/combat`, so the site carries no host-side `edge` row and `advantage_sigma` adds no second attribute term to a fight)"
     kit: "combat_systems.act_cost's caller -- no reader of this row on this tree; B05 (CAP B1, B7) builds it"
-    told_claim_credit: queries/person_q.py::competence
     choice_temper: decision/choose.py::temper
-    choice_exposure: decision/choose.py::nerve     # B10.31: `nerve`, how far a person's Spirit lets him bear a danger, on the `risk` element; no row ships
     own_state_gate: queries/person_q.py::OwnStateReader
     crisis: loop/resolve.py::_crisis_net_sigma   # B10.15: the crisis of faith's roll, read only at `Fixtures.crisis_arm: drawn`
     notice: epistemic.py::notice   # B11.66: whether a bystander sees a deed done in front of him, read only at `Fixtures.notice_arm: on`; the pool and the edge are built at the barrier (`queries/cache.py::notice_pools`, `notice_edges`)
@@ -2132,7 +2130,7 @@ rosters:
       well is noticed less often.
       B12c.12 adds `distance` (host, last; OBS §2 member 20, U5c C-21; `14_VERBS_MATERIAL_B` §2 [ASSUMPTION; medium; Jordan to correct; revert: the member, its `bound:` cell and `distance_step`]): how far
       a store has to be carried -- `distance_step` x the count of `contain` edges on the ladder path from the giving rung to the receiving one (`world_q.ladder_distance`), listed only where it weighs
-      (`distance_step` ships 0, the control). Read by ONE host function (`sigma.py::_distance_term`), for the row offered to `Needy` (`_carries_a_store`): `transfer`'s first; `comply`, `move`
+      (`distance_step` ships 0.5, B98.46; 0 is the control). Read by ONE host function (`sigma.py::_distance_term`), for the row offered to `Needy` (`_carries_a_store`): `transfer`'s first; `comply`, `move`
       and `migrate` do not yet name it (H-1343).
       B28.02 adds `unwelcome` (host, last; OBS §2 member 19, S1-B §1; the name is the source's): how ill the receiver of a tendered document takes its
       terms -- `unwelcome_step x` the hostile half of the receiver's own valuation of the document's terms against his pursuits (`sigma.py::_unwelcome_of`,
@@ -4005,27 +4003,6 @@ rosters:
       seen_term: who
     values: [to]
 
-  intent_claim:
-    source: >-
-      v9 IN-16, telling `T7` (G9, declared intent; `workplans/valoria_master_workplan_v9_part4.md`,
-      `ED-IN-0282`): *"a teller may tell a hearer an act they have CHOSEN-AND-NOT-YET-DONE, as a
-      position and a claim kind"*.
-    note: >-
-      THE CLAIM KIND A DECLARED INTENT IS. `decision/choose.py::declare_intents` mints it at CHOOSE,
-      through `queries/person_q.py::intent_said`, onto a telling's `said`, so the told deposit lands
-      it in each hearer's ledger as `(teller, <stem>:<verb>, ((name, id), ...))`: `claim.predicate`
-      is the STEM, the intended act's verb its argument, and `values` are the operand names of the
-      intended act whose ids the value carries, in this order. `queries/world_q.py::named` reads
-      those ids back (through `person_q.intent_named`), so a hearer whose reach covers a person or
-      place the intent names is raised a `claim_landed` question about the teller. ⚠ NOT A CELL:
-      the stem is refused at import if it is a `requires` grammar stem (it would read as a world
-      fact and `record` would pair it), the `seen` predicate, the `content:` predicate or an emitted
-      event kind (`person_q._check_intent_claim`). Whether the act was later done is not read by
-      anything (`hole_register.yaml` `H-191`).
-    claim:
-      predicate: intent
-    values: [subject, to]
-
   absence_claim:
     source: >-
       B11.83 (`U5c_VERBS_residue` §3 steps 1 and 3; SOCIAL1 D2, decision register D-46: a man who seeks someone who is not there is refused,
@@ -4038,7 +4015,7 @@ rosters:
       value is the place, so a reader can ask whether the absence was HERE. A bare stem, held by the checks at the
       predicate's reader: not a `requires` grammar stem, not the `seen` or `content:` predicate, not an emitted event kind (`loop/witness.py`).
       No roster of claim predicates existed for it to join: the deposits' predicates are declared one roster each (`observation_terms.deposit`,
-      `record_content`, `intent_claim`), and so is this one. `queries/person_q.py::present_persons` reads it back (B11.84): a person the holder's newest `absent` claim names is left out until a newer firsthand sighting.
+      `record_content`), and so is this one. `queries/person_q.py::present_persons` reads it back (B11.84): a person the holder's newest `absent` claim names is left out until a newer firsthand sighting.
     claim:
       predicate: absent
 
@@ -4700,22 +4677,13 @@ rosters:
     cite: "B24.03"
     note: >-
       THE FAULTS A SITTING RECORDS, in the order HEAR_B states them; a rite lists those that apply. Each is a condition on
-      the board and a cost on the closing draw, never a verdict: no row names a winner or a side, and the bench may still find for the
-      party at fault. `self_contradiction` -- two standing items of one side disagree: the lighter is struck, one level against that side.
-      `silence` -- the bearing side rests with nothing standing on the rung, or the other side rests under an unanswered standing item: two
-      levels against that side on the closing draw, never an automatic concession. `forgery_found` -- recorded only by an `answer` graded
+      the board, never a verdict: no row names a winner or a side, and the bench may still find for the
+      party at fault. `self_contradiction` -- two standing items of one side disagree: the lighter is struck.
+      `silence` -- the bearing side rests with nothing standing on the rung, or the other side rests under an unanswered standing item. `forgery_found` -- recorded only by an `answer` graded
       Overwhelming: every item of the forged Record's origin is struck. `irrelevance` -- an item entered off the rung tried enters at half
       weight and counts the fault. The conditions are read by the sitting's code by id.
       [ASSUMPTION; Jordan to correct: the four ids and the order -- basis: HEAR_B's "Faults" paragraph, which is design intent, not code.]
     values: [self_contradiction, silence, forgery_found, irrelevance]
-    levels:
-      # THE LEVELS EACH FAULT COSTS THE SIDE AT FAULT on the closing draw, in `fault_step` levels, one cell per fault (a fault with none is refused at load,
-      # `data/rosters.py::_load_fault_levels`; `0` is a fault that costs no level), handed to the module through `Input.dials["fault_levels"]` (`sigma.proceeding_dials`).
-      # [canonical: HEAR_B "Faults" -- one level against the side at fault, and two for silence; `forgery_found` and `irrelevance` cost what they strike or turn away.]
-      self_contradiction: 1
-      silence: 2
-      forgery_found: 0
-      irrelevance: 0
 
   proceeding_ends:
     source: "V2 p2 §C.5 -- the three ends of a sitting."
@@ -5460,7 +5428,6 @@ tables:
       - {use: fight,             role: opposes,   key: verb, side: each}
       - {use: fight,             role: resource,  key: attr.body.endurance, side: each}
       - {use: kit,               role: threshold, key: attr.body.strength,  side: each}
-      - {use: told_claim_credit, role: judgement, key: attr.social.attunement,  side: actor, gain: competence_gain}
       - {use: choice_temper,     role: judgement, key: attr.mind.focus,         side: actor, gain: temper_gain}
       - {use: own_state_gate,    role: gate,      key: prac.thread_sensitivity, side: actor, gain: thread_sensitivity_gate}
       # B10.15 (`16_PESSIMIST_CHAR_A` "The resolution, decided" 2, A-7): the attribute that governs a crisis of faith, read by `loop/resolve.py::_crisis_net_sigma`
@@ -5490,8 +5457,7 @@ tables:
       - {use: mortal,            role: edge,      key: healing,          side: tender, level: minor, per: rank}
       # B19.70 (`27_MB_A` §1, 27A-6): WHAT A COMMANDER BRINGS TO GETTING AN ORDER CARRIED OUT, read by `seam/wrappers/mass_battle.py::command_record` for the commander and for each unit's
       # officer: the `dice` row keys the learned skill `command` (the pool is `pool_of(score, addends, pool_add, pool_floor)` on the field's own pair, carried raw on the input), the two `edge`
-      # rows key Presence and Reason, read by the one `edge` reader (`edge.site_net_sigma`) as the crisis row is. The source's `level: attribute_level` is not a `LEVEL_SIGMA` name the loader
-      # takes (the fixture is read by a planted row only), so both rows say `minor`, the fixture's live value: one cell each to move.
+      # rows key Presence and Reason, read by the one `edge` reader (`edge.site_net_sigma`) as the crisis row is. Both rows say `minor`: one cell each to move.
       # [ASSUMPTION; medium; Jordan to correct: both attributes govern command at one `minor` step a point -- basis: `27_MB_A` §1 ladder step 4 (the level table has no step below `minor`, so the
       # 2026-06-02 directive's 2 : 1 ratio is not reproduced; the Presence row at `moderate` restores it, and the calibration reads both); revert: delete the three rows, and the record reads the
       # untrained score and no level.]

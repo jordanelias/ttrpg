@@ -503,7 +503,6 @@ def verify_citations(reg: dict) -> list:
         return [f"#353 not found at {SOURCE_353} -- citations cannot be verified, which is a "
                 "FAILURE and not a pass (§42.2's polarity rule)"]
     src = SOURCE_353.read_text().splitlines()
-    flat = [_cite_norm(ln) for ln in src]
     bad, checked = [], 0
 
     def sources_named(cite: str) -> dict:

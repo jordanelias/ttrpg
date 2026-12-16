@@ -50,8 +50,7 @@ from ..data.rosters import (
     ESTATE_HEIR_ORDER,
 )
 from ..data.rosters import clocks as clock_rows         # B21d.02: the clock rows `clock` and `clock_events_by_claim` fold
-from .clock import ClockEvent, clock_fold                # B21d.02: the one fold, and the Event as it reads one
-from .clock import SittingEvent, sittings_failed_of      # B21d.03: the breaking point's count, and the Event as it reads one
+from .clock import ClockEvent, SittingEvent, clock_fold  # B21d.02/.03: the one fold, and the two Events as they read one
 from ..data.verbs import DISPOSAL_EVENTS                 # B21d.03: the determination's kind, `determine`'s disposal
 from ..data.rosters import FABRIC_NEWS, PERSON_SIDE_TRIGGERS, TRIGGER_BANDS, band_reached, church_faction, is_season_count   # B21d.06: the bands the triggers read, and the Church
 from ..data.rosters import RECORD_CLASS, record_subclass      # v12 B25.15: the qualified Record class `_stamped` stamps beside the bare one
@@ -75,10 +74,9 @@ from ..data.verbs import (
 from ..data.verbs import DELIVERY_SOURCED          # B28.02: the rows a document is tendered by (`served`'s kinds)
 from ..data.verbs import ASKED_KIND, ASKED_SOURCE, ASKER_CLASS, TOPIC_OPERAND   # v12 B25.14: the asked question (`asked_questions`)
 from ..gaps import Forbidden, InstrumentDefect, Unspecified
-# Telling `T7` (v9 IN-16): the declared-intent claim's stem and its value's reader, owned once in
-# the asker-first module (which may not import this one; this edge runs the other way).
+# The asker-first module's readers (it may not import this one; this edge runs the other way).
 from .person_q import (
-    COMPLIANCE_GIVEN, COMPLIANCE_WITHHELD, LedgerReader, OwnStateReader, addressed_to, content_said, content_value, intent_named, ledger_names,
+    COMPLIANCE_GIVEN, COMPLIANCE_WITHHELD, LedgerReader, OwnStateReader, addressed_to, content_said, content_value, ledger_names,
     suspicions)
 # v9 IN-57: `attention_key`'s tier 2 scores a deed claim by `deed_valence`, one owner per factor.
 from .person_q import (
@@ -142,7 +140,7 @@ from ..trace_log import TRACE
 # v9 IN-07 E1: the `settlements` module's records (the one host leaf a module imports) and the
 # role-string resolver its entries are reached through. Neither pulls in module code at import.
 from .inputs import (Beat, Cond, DrawRecord, DrawRow, Eater, FabricInput, FortInput, HousingInput, LarderInput, Point,
-                     ProduceInput, RoadInput, Sitting, SpellInput, SubsistInput, Under, is_adjourned, is_dismissed, is_excluded, is_failed, is_filed, is_first, is_voided, written)
+                     ProduceInput, RoadInput, Sitting, SpellInput, SubsistInput, Under, is_dismissed, is_excluded, is_failed, is_filed, is_first, is_voided, written)
 from ..data.fixtures import LABOUR_OFF, PARLIAMENT_READINGS, SITE_YIELD, check_season_weather
 from engine.substrate import combat_kit as _combat_kit, composition
 
@@ -623,57 +621,34 @@ def filings(w: World, a) -> Filings:
     return Filings(case, side, tuple(items), tuple(marked), None)
 
 
-def answers_first(w: World, a) -> bool:
-    """B24.26 (ADM edit 4) -- DOES THIS ACT ANSWER AN ITEM THE ROOM HEARD FIRST: a filing verb's act whose `answers` name a filed stage that carries the first-heard mark (`is_first`), read through
-    `filings`, the one reader of what an answering act answers, so a refused act (which is never drawn) and an act that answers nothing read `False`. The answering `speak`'s host builder reads it
-    into the `first_heard` term of the speech's obstacle (`Input.first_heard`)."""
-    return a.verb in FILING_VERBS and _first_heard(w, filings(w, a))
+def hearing_terms(w: World, a) -> tuple:
+    """`(first_heard, cited, answered_over)` OF ONE ACT FROM ONE `filings` READ (B24.26, B24.35, B24.43): what the proceeding's host (`seam/contest.py`) and the chooser's
+    believed odds (`sigma._believed_proceeding_chance`) hand a hearing's builder together. A refused act (never drawn) reads `False`, `()` and `None`.
 
-
-def _first_heard(w: World, f: Filings) -> bool:
-    """`answers_first`'s reading of one `Filings`: it is not refused, names a case file and answers a stage carrying the first-heard mark."""
-    return f.refused is None and f.case is not None and any(is_first(w.records[f.case].stages[i]) for i, _ in f.answers)
-
-
-def answered_over(w: World, a) -> Optional[float]:
-    """B24.43 (EVID_B "The answer's odds") -- THE WEIGHT THE ITEM AN ACT ANSWERS HOLDS OVER ITS ANSWER, or `None` for an act that answers nothing (and for one `filings` refuses, which is never drawn). Read through
-    `filings`, the one reader of what an answering act answers and cites, as `answers_first` is. For each stage the act answers: the stage's weight less the heaviest of the act's own cited claims that
-    contradicts it (`contradicts`, the pairing the host's relations read; none, when the answer is a finding that the Record is forged), floored at 0; the greatest of them where it answers several.
-    It is the board's `proceeding._answerable` `over`, read at the speech: the abridged speech's difficulty is `answer_ob`, and it meets the `answer` term on this weight. [ASSUMPTION; Jordan to correct;
-    revert: the plain speech's difficulty -- basis: the answering act's own weights stand in for the board's, which the speech has none of: an answered stage's `weight` is what it was filed at, an answer's is its derived weight before the band's share]"""
-    return _answer_over(w, filings(w, a)) if a.verb in FILING_VERBS else None
-
-
-def _answer_over(w: World, f: Filings) -> Optional[float]:
-    """`answered_over`'s reading of one `Filings`: `None` where it is refused, names no case file or answers nothing."""
-    if f.refused is not None or f.case is None or not f.answers:
-        return None
+      * `first_heard` -- a filing verb's act whose `answers` name a filed stage carrying the first-heard mark (`is_first`); the answering `speak`'s host builder reads it into the
+        `first_heard` term of the speech's obstacle (`Input.first_heard`).
+      * `cited` -- the `matters` kinds of the items its `cites` file, in the order cited, each once; the proceeding's host reads it into `Present.backed`'s `cites` condition.
+      * `answered_over` -- the weight the item the act answers holds over its answer, `None` for an act that answers nothing: for each stage the act answers, the stage's weight less the
+        heaviest of the act's own cited claims that contradicts it (`contradicts`; none, when the answer is a finding that the Record is forged), floored at 0; the greatest where it
+        answers several. It is the board's `proceeding._answerable` `over`, read at the speech: the abridged speech's difficulty is `answer_ob`, and it meets the `answer` term on this
+        weight. [ASSUMPTION; Jordan to correct; revert: the plain speech's difficulty -- basis: the answering act's own weights stand in for the board's, which the speech has none of: an
+        answered stage's `weight` is what it was filed at, an answer's is its derived weight before the band's share]"""
+    f = filings(w, a)
+    if f.refused is not None:
+        return False, (), None
+    kinds = tuple(dict.fromkeys(i.kind for i in f.items))
+    if a.verb not in FILING_VERBS or f.case is None:
+        return False, kinds, None
     stages = w.records[f.case].stages
+    first = any(is_first(stages[i]) for i, _ in f.answers)
+    if not f.answers:
+        return first, kinds, None
 
     def over(idx: int) -> float:
         target = stages[idx]
         answer = max((i.weight for i in f.items if isinstance(target[4], Said) and isinstance(i.ref, Said) and contradicts(i.ref, target[4])), default=0.0)
         return max(0.0, float(target[5]) - answer)
-    return max(over(idx) for idx, _ in f.answers)
-
-
-def cited_kinds(w: World, a) -> tuple:
-    """B24.35 -- THE PROOF KINDS AN ACT CITES: the `matters` members of the items its `cites` file (`filings`, the one reader of what a citing act files), in the order cited, each once; `()`
-    for an act that cites nothing and for one that `filings` refuses (it is never drawn). Read by the proceeding's host into `Present.backed`'s `cites` condition."""
-    return _kinds_cited(filings(w, a))
-
-
-def _kinds_cited(f: Filings) -> tuple:
-    """`cited_kinds`'s reading of one `Filings`."""
-    return () if f.refused is not None else tuple(dict.fromkeys(i.kind for i in f.items))
-
-
-def hearing_terms(w: World, a) -> tuple:
-    """`(answers_first, cited_kinds, answered_over)` OF ONE ACT FROM ONE `filings` READ: what the proceeding's host (`seam/contest.py`) and the chooser's believed odds
-    (`sigma._believed_proceeding_chance`) hand a hearing's builder together, each equal to the single reader of its own name."""
-    f = filings(w, a)
-    filing = a.verb in FILING_VERBS
-    return filing and _first_heard(w, f), _kinds_cited(f), _answer_over(w, f) if filing else None
+    return first, kinds, max(over(idx) for idx, _ in f.answers)
 
 
 def slot_venue(w: World, item: dict) -> Optional[str]:
@@ -1008,11 +983,6 @@ def ending_sitting(event) -> Optional[Sitting]:
                    used=tuple(used), last_voice=tuple(last_voice), ended=ended)
 
 
-def ending_verdicts(event) -> tuple:
-    """`((person, band), ...)`: each verdict of the sitting, graded on the one ladder when it was written."""
-    return tuple((x[1], x[2]) for x in _tagged(event, ENDING_VERDICT))
-
-
 #: The card's public cells a sitting's Event holds (B24p.22): who decided, who tilted the forum, how far (a real again) and against which side, and a played
 #: adjudicator's departures `((decider, how far his ruling departed from his own track), ...)`.
 EndedCard = namedtuple("EndedCard", ["decided_by", "arranged_by", "tilt", "tilted_against", "ruled"])
@@ -1039,13 +1009,6 @@ def adjourned_by(beats) -> Optional[str]:
     `loop/effects_information.py::_eff_determine` writes the stage by it and `harness/governance_spine.py::hearing_ending` reads the ending by it."""
     last = beats[-1] if beats else None
     return last.mover if last is not None and PROCEEDING_MOVES[last.move]["effect"] == EFFECT_ADJOURN else None
-
-
-def adjournments(w: World, case: str) -> int:
-    """B24.38 -- HOW MANY TIMES THE BENCH HELD THIS CASE FILE'S MATTER OVER: the `adjourned` stages on the Record `case` (`inputs.ADJOURNED_STAGE`), 0 for a file that is not one. What the
-    next sitting of the matter finds on its file."""
-    rec = w.records.get(case)
-    return 0 if rec is None else sum(1 for st in rec.stages if is_adjourned(st))
 
 
 def ending_bench(event) -> tuple:
@@ -1780,17 +1743,7 @@ def named(c) -> tuple:
     `()` -- never `None`, so a bare caller need not guard -- for a claim whose `predicate` does
     not start `content:`, or whose `value` names nobody. Takes a `Claim`, not a `World`: it reads
     one object already in hand, the same shape as `place_of(w, c.subject)` beside it in `Q2`, and
-    is not a second read of `p.ledger` (`AX-2` stays satisfied by the caller's own loop).
-
-    ⚠ A SECOND KIND OF CONTENT NAMES SOMEBODY: A DECLARED INTENT (telling `T7`, G9; v9 IN-16). A
-    hearer told that the teller will do an act holds `(teller, intent:<verb>, ((name, id), ...))`
-    (`rosters.yaml: intent_claim`), and the ids it carries are whom the intent is aimed at. Read
-    through `person_q.intent_named`, the one owner of that value's shape, so a hearer whose reach
-    covers the act's target is asked about the teller -- *the realm hears what A means to do to B*.
-    No intent claim exists while `intent_disclosure` is 0, so the branch reads nothing there."""
-    got = intent_named(c)            # `()` unless the stem is the intent's, which is never `content:`
-    if got:                          # (`person_q._check_intent_claim`'s `taken` refuses that at import)
-        return got
+    is not a second read of `p.ledger` (`AX-2` stays satisfied by the caller's own loop)."""
     said = content_said(c)           # `person_q`'s one reader of the content claim's shape
     if said is None:
         return ()
@@ -4469,23 +4422,6 @@ def believed_met(w: World, p: Person, ambition) -> bool:
     return any(r is not None for r in goal_referents(w, p, prop)) and current_stage(w, p, ambition) is None
 
 
-def commitment_kept(w: World, tenure) -> bool:
-    """B10.72 (U5a `CHAR` owed amendments §3 (b), the D-48 precedent: a reading computed where read, never a second
-    emission): WAS THE WANT HE LAID DOWN KEPT -- the closed `commit` `tenure`'s Proposition content (the goal's `goal_stages`
-    row) held true in the RELEASER'S OWN ledger at the tick the edge closed (`Tenure.until`)? It is `believed_met` over the
-    ledger as it stood then: a claim that reached him after he let the want go does not count, and neither does the world's
-    own state or another person's ledger. A want with no stage row has no content a ledger can read and reads `False`,
-    `believed_met`'s refusal; a live edge reads at the world's tick. Read at the world's tick for confidence (the one reader
-    `current_stage` builds), and `goal_referents`' read of a seat's holder is his ledger's (`holders_named`, v12 B11.08), here the ledger truncated
-    to what he held at the closing tick, so as it stood.
-    Stored nowhere; the person closed his own edge (T-m), and nothing here closes it."""
-    p = w.persons.get(tenure.subject)
-    if p is None or tenure.kind != "commit":
-        return False
-    at = w.tick if tenure.until is None else tenure.until
-    return believed_met(w, replace(p, ledger=[c for c in p.ledger if c.when <= at]), tenure.object)
-
-
 def opens_mandatory(w: World, p: Person, ambition) -> bool:
     """B10.71 (A-47): IS `p`'S QUESTION ON THIS AMBITION ONE HE MAY NOT PASS OVER FOR ANOTHER -- its `goal_stages` row says
     `opens: mandatory` and, for some referent, the stage `current_stage` stands him on is the row's LAST. `False` for an
@@ -5014,13 +4950,6 @@ def sitting_events(w: World, events) -> list:
         if row is not None and e.causes:
             out.append(SittingEvent(e.id, e.causes[0], e.emitted_at, e.kind, row, e.kind == _DETERMINATION))
     return out
-
-
-def sittings_failed(w: World, arrangement: str, window: int) -> int:
-    """OF THE LAST `window` SITTINGS OF `arrangement` IN THE LOG, HOW MANY DISPOSED OF NOTHING (`queries/clock.py::sittings_failed_of` over
-    `sitting_events(w, w.log)`). Computed when asked, stored nowhere."""
-    TRACE.query("sittings_failed", "resolver")
-    return sittings_failed_of(sitting_events(w, w.log), arrangement, window)
 
 
 def sitting_events_by_claim(w: World) -> dict:

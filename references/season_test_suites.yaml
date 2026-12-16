@@ -157,7 +157,6 @@ suites:
     - claim_fade_as_read
     - conclusion
     - cp_t05_03_tell_refused
-    - cr19_competence_gain
     - cr27_lie
     - cr28_propositions_heard
     - cr81_realm_acquaintances

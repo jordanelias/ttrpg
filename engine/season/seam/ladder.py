@@ -4,7 +4,7 @@
 Everything that turns a subsystem's return into the token `writes_at` / `emits_at` key on:
 `degree_of` (the dispatcher, which decides nothing), `combat_degree` (the fight's band read off the
 scene, the worst over its parties) and `party_degree` (one party's band, the walk both read),
-and the tree's single-owner ladder -- `_LADDER`, `degree_ladder()`, `ladder_error()`.
+and the tree's single-owner ladder -- `_LADDER`, `degree_ladder()`.
 
 ⚠ **`_LADDER` IS NOT RE-EXPORTED FROM `seam/__init__.py`, AND THAT IS DELIBERATE.** `degree_ladder()` reads
 it as this module's global, so a re-export would bind a snapshot in the package namespace that goes stale
@@ -81,11 +81,6 @@ _LADDER: tuple = (degree_from_net, DEGREE_LABEL)
 def degree_ladder() -> tuple:
     """`(degree_from_net, DEGREE_LABEL)` from the tree's owner (read at call time, so a test may swap `_LADDER`)."""
     return _LADDER
-
-
-def ladder_error() -> str:
-    """Why the ladder is unavailable: `""`, always (the owner is imported above). Kept for the callers that import it."""
-    return ""
 
 
 def party_degree(st: Optional[dict], wounded_above=None) -> str:

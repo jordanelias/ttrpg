@@ -7,7 +7,7 @@
 # Lanes are assigned in conftest.py; `process` is the leftover lane and is meant to reach zero.
 lanes:
   season_loop:
-    base: 3743
+    base: 3720
     warrants:
       - {batch: R04.c2d-bodies, added: 15, behaviour: "natural death is a graded spell: the hazard reads the season, the dearth at home and age past onset; a strike rolls four bands and only a failing roll on a body under its own ceiling kills; the spell obstacle steps with age past onset; Success and Partial never kill; no spell term is deposited as a claim; the control rates draw nothing; age_years and age_at_build set Person.born and the cast authors an age; the death census names cause, warning and refill; tend heals a share of the headroom to the ceiling; a named person mends recovery_step a season to his own ceiling and the mend is news (test_in34_bodies_clock.py, test_recovery.py)"}
       - {batch: R02.ch, added: 1, behaviour: "at the shipped scar arms and one violating sight a season, three seasons leave a count of 3 on exactly the persons who chiefly live for what the act violates and on no one else, so the share at 3 or more is strictly between 0 and 1"}
@@ -60,7 +60,7 @@ lanes:
         added: 1
         behaviour: "test_cl_thrust_b01_arc_reader.py: one argue that moves one hearer's pursuit names that person, the field, the Event kinds and the verb behind it; no act names nobody and zero seasons reads zero changed"
   engine:
-    base: 1049
+    base: 1048
     warrants:
       - batch: R04.c1-1
         added: 10
@@ -81,11 +81,11 @@ lanes:
     base: 22
     warrants: []
   process:
-    base: 8
+    base: 5
     warrants: []
 tools:
   files:
-    base: 58
+    base: 53
     warrants:
       - batch: R04.c1-1
         added: 1

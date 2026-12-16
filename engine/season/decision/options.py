@@ -10,11 +10,6 @@ this returns, so the filename is idiomatic rather than coined (`CLAUDE.md` §4).
 `containing_rung_of`, `store_kind_of`, `_from_content_claim`, `_from_shortfall_claim`), the
 eligibility predicate, and the two agreement/standing readers.
 
-⚠ `entrenchment` SITS HERE PROVISIONALLY AND L3 RE-ADJUDICATES IT. `budget` and `opening_set` are
-named by §A.2 (the `decision/` row) as `decision/` MEMBERS and cannot move to `queries/person_q`.
-`entrenchment` is the one function here that §A.2 does not name, so it is the only real
-`queries/person_q` candidate in this file, and L3 owns that call.
-
 AX-2 binds every file under `decision/`: no `World`, as an import, a name, an attribute or a
 string. Enforced BY PATH over this directory (`04 §E.1`).
 """
@@ -31,13 +26,13 @@ from ..data.requires import (
     SHORTFALL_SOURCED_OPERANDS, STOCK_PREDICATE, VIA, ScalarThreshold, binding_of, evaluate,
 )
 from ..data.rosters import (
-    CHALLENGE_KIND, COVERT_KINDS, OCCASION_NARROWS, PURSUIT_AXES, SUCCESSIONS,
+    CHALLENGE_KIND, CONTEXT_KEY, COVERT_KINDS, OCCASION_NARROWS, PURSUIT_AXES, SUCCESSIONS,
     FACTION_BY_PROP, refusable, refusing_pole, require_member,
 )
 # `align` is imported, never `ALIGNMENT`: the table's one binding is `data.verbs.ALIGNMENT`, which the
 # `H-66` sweep rebinds, and `align` reads it there.
 from ..data.verbs import (
-    DOCKETING_KINDS, FIRED_KIND, CHOICE_RANGES, CHOICE_SOURCED, DELIVERY_SOURCED, CITED_KEY, CITES_KEY, CONTEXT_KEY, CONTEXT_TERMS, CONCLUDED_KEY, CONCLUDED_RANK_KEY, CONCLUDING_VERBS, DETAINEE_CLASS, DISPOSAL_EVENTS, ELIGIBILITY_KINDS, ENEMY_CLASS, FILING_VERBS, FOUNDER_CLASS, FOUNDING_VERB, HELD_DOCUMENT_DECLINES, HELD_EDGE_DECLINES, HELD_EDGE_SOURCED, LEDGER_RANGES, LIE_VERBS,
+    DOCKETING_KINDS, FIRED_KIND, CHOICE_RANGES, CHOICE_SOURCED, DELIVERY_SOURCED, CITED_KEY, CITES_KEY, CONTEXT_TERMS, CONCLUDED_KEY, CONCLUDED_RANK_KEY, CONCLUDING_VERBS, DETAINEE_CLASS, DISPOSAL_EVENTS, ELIGIBILITY_KINDS, ENEMY_CLASS, FILING_VERBS, FOUNDER_CLASS, FOUNDING_VERB, HELD_DOCUMENT_DECLINES, HELD_EDGE_DECLINES, HELD_EDGE_SOURCED, LEDGER_RANGES, LIE_VERBS,
     OPPOSED_WITHOUT_PRIZE, OWN_EDGE_DECLINES, OWN_STANCE_DECLINES, RIGGED_VERBS, SAID_KEY, SAID_RANK_KEY, OWN_TITLE_DECLINES, RECORD_SUBKINDS_BY_VERB, RECORD_SUBKINDS_HELD,
     TERMS_SOURCED, VERB_TABLE, VIOLENCE_CONTEXTS, VIOLENT_VERBS, VOCATION_SOURCED, VOCATIONS, WARRANT_SOURCED,
     CLASS_SOURCED,      # B23.17: the stamped-class occasions an unclassed row is offered on (`give` on `Held`)
@@ -51,7 +46,7 @@ from ..queries.person_q import addressees_of                    # B28.02: the on
 from ..queries.person_q import containing_rung_of      # moved to person_q at the B25 close (one owner: `world_q` reads it too); re-bound here for its importers
 from ..queries.person_q import (
     BOND_STEM, PAIRED_KINDS, LedgerReader, OwnStateReader, addressed_to, agreement, attackers_of, belief_contradicts, channel_remove,
-    cited_said, commanded_read, contradicts, competence, conclusion_cites, content_kind, content_said, decisiveness, dissents, held_against, known_persons, ledger_names, ledger_range,
+    cited_said, commanded_read, contradicts, conclusion_cites, content_kind, content_said, decisiveness, dissents, held_against, known_persons, ledger_names, ledger_range,
     held_cites, is_cell as _is_cell, ledger_weigh, lie_said_of, projected_axes, rank, record, refracted_confidence, regard, said_of, said_set,
     teller_weight, telling_hearers, petition_addressee, vacant_named,
     _judgement_factor, _judgement_rows,
@@ -722,7 +717,7 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                         cand_ops = {**cand_ops, MOOD_OPERAND: mood}
                         # B25 close (H-947; the `CITES_KEY` comment of `data/verbs.py`): AN UTTERANCE CITES WHAT IT IS UTTERED FROM -- the claims of his OWN ledger that hold the very cell he
                         # says (`said`'s subject, predicate and value), read off the row's `choice_sourced` line (`cites`) and no verb name, never a filing variant (`cites_of`: `utter` is no
-                        # speech to a bench). `_eff_utter` stores them as `Proposition.support` (`_held_cites` checks he holds each). No claim of his holds it (a said of a refracted value): none cited. NOT AT THE `utter_content` CONTROL (that arm mints the word as before B25.06, so its act ids and support are the parent's) and NOT ON THE FOUNDER'S CREED (`FACTION_CREED` replaces the cell below, so the claims of the cell he said are not the creed's).
+                        # speech to a bench). `_eff_utter` refuses any he does not hold (`_held_cites`). No claim of his holds it (a said of a refracted value): none cited. NOT AT THE `utter_content` CONTROL (that arm mints the word as before B25.06, so its act ids and support are the parent's) and NOT ON THE FOUNDER'S CREED (`FACTION_CREED` replaces the cell below, so the claims of the cell he said are not the creed's).
                         if said is not None and CITES_KEY in CHOICE_SOURCED.get(verb, ()) and verb not in FILING_VERBS and fx.get("utter_content") == UTTER_CONTENT_ON and not (founding and subject == p.id):
                             held_for_said = tuple(c.id for c in p.ledger if c.subject == said.subject and c.predicate == said.predicate and c.value == said.value)
                             if held_for_said:

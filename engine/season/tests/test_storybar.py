@@ -154,12 +154,9 @@ def test_two_draw_seeds_give_at_least_one_differing_chain_and_the_world_is_untou
 
 
 def test_a_chooser_that_ignores_its_draw_gives_no_difference_across_draw_seeds():
-    """tau = 0 by fixture short-circuits the sampler to the score order, so the draw is never read;
-    `declare_intents`' own draw is inert at `intent_disclosure` 0.0. Any difference left is a leak of
+    """tau = 0 by fixture short-circuits the sampler to the score order, so the draw is never read. Any difference left is a leak of
     the draw seed into something it must not reach (an id-keying leak): the plan's STOP-IF."""
     base = _small_world(choice_temperature=0)
-    assert base.fixtures.get("intent_disclosure") == 0.0, (
-        "the tau = 0 control holds only at intent_disclosure 0.0 (residue 2 of `draw_seed_arm`)")
     res = SB.draw_seed_arm(base, SEASONS, DRAWS)
     runs = [res["runs"][d] for d in DRAWS]
     assert runs[0]["acts"] > 0 and sum(runs[0]["chains"].values()) > 0
