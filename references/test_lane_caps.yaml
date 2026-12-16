@@ -234,6 +234,12 @@ lanes:
       - batch: v16-T0.obs
         added: 1
         behaviour: 'test_strife_credit.py::test_commensurate_takes_three_values_only_at_stands (B38.01): over every pair of convinced persons of build_realm(0), commensurate takes {-1, 1} at held_reading any and {-1, 0, 1} at stands; B38.03 flips the shipped value and reads it'
+      - batch: v16-R06.ch
+        added: 2
+        behaviour: 'test_in62_decision_spread.py::test_in62_decisions_cast_stratum_pursuit_share_falls_under_control (S-R06.ch.03): read at seed 0 the cast stratum attributes more tops to pursuit under the shipped arm than under --control by at least a twentieth of the readings (146 against 120 of 276), the only reading that can fail R-06.d on a margin, which the unstratified common set of 2 could not; and test_territorial_subsistence.py::test_se06_a_guard_holds_the_temperament_of_the_territory_it_lives_in (S-R06.ch.04): each of the three guard cohorts of build_realm holds its territory temperament vector, the behaviour that took every candidate slate of the guards off a zero tie (11 of 305 readings).'
+      - {batch: R04.c3/1, added: 4, behaviour: "a give of a held Record to its addressee alone resolves at three or more bands over twenty seeds, a refused tender is service, a taking band moves the hold and a Failure deposits the tender, and the holder forms a give of a writ to its addressee only"}
+      - {batch: R04.c3/1, added: 2, behaviour: "a forgive forms on a dispute and resolves at three bands, the ending bands clear holds_dispute, Partial halves the judged sum, Failure changes nothing and a later planted deed revives it; the mark leaves stance_toward and held_against unchanged"}
+      - {batch: R04.c3/1, added: 1, behaviour: "a spoken lie run through the season seats the liar's sincere-false testimony in the sitting's room and a tell seats none"}
       - batch: v16-R04.c2
         added: 17
         behaviour: 'R04.c2 (governance at a seat), each game-state and the only observer of its behaviour in the lane: test_kin (the Princess-Doux kin edges at build, a kin: row naming an absent id refuses at load, release of a spouse edge is one-sided); test_estate (an estate passes to its heir only, a released edge forfeits, the estate is in the content hash and survives seasons, empty estate_object_kinds writes none); test_deeds_to_me (harm to a kinsman weighs as harm to himself, a stranger does not); test_inst_byz_e (the claim room and the title term, and the recall room, move the bands over 400 seeds); test_inst_syn_b_deed_ledger (legitimacy at gain 0 is today and the chain reads at 0.5); test_dispatch_sends (a need heard of in his purview is the errand dispatch answers); test_fa_dismissal (revoke forms only where the seats own rule reaches); test_in61_succession (a landed claim leaves the other title-holders a grudge and names none of them on the Event; a failed claim leaves none)'
@@ -320,3 +326,8 @@ tools:
         behaviour: >-
           tools/export_mb_contact.py (blocking in tools/valoria_local.py; registered in ci_checks_registry.yaml) and
           tools/calibrate_mb_contact.py (run by hand at a calibration pass; imported by the exporter for the grid and the engine fingerprint).
+      - batch: R09.engine
+        added: 1
+        behaviour: >-
+          tools/export_kernel_vectors.py (blocking in tools/valoria_local.py; registered in ci_checks_registry.yaml; its artifact
+          engine/engine_params/kernel_vectors.json is read by engine/tests/test_draw.py and test_fmath.py and by the Godot kernel port).

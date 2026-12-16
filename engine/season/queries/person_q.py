@@ -1255,14 +1255,15 @@ def conviction_stand(p: Person, affiliation: str) -> float:
     return (v - (AFFILIATION_FLOOR + half)) / half
 
 
-def stands_for(p: Person, reading: str = "stands") -> tuple:
+def stands_for(p: Person, reading: str) -> tuple:
     """THE AFFILIATIONS `p` HOLDS, sorted by name, for every yes/no question (is he commensurate with another, does his own set
     strain, can this act scar him, which creed can a crisis fold into). `reading` is a member of `rosters.yaml: held_readings`, refused
     if it is not (never read as another): `stands` -- those he stands for, `conviction_stand(p, a) > 0`, so above the scale's midpoint
     (intensity 3 or more of 5; an absent key stands neither way, a stored 0 stands against); `any` -- the CONTROL, every key stored
     above zero, the reading before this function (`Fixtures.held_reading`'s shipped value). The one owner of what "holds" means,
-    composed on `conviction_stand`, so no second threshold is written beside it; `world_q._held`, `confliction`,
-    `conviction_after_crisis` and `loop/resolve.py::_crisis_obstacle` ask it. Person-side, no World (AX-2)."""
+    composed on `conviction_stand`, so no second threshold is written beside it; `world_q._held`, `confliction`, `broken_by`,
+    `conviction_after_crisis` and `loop/resolve.py::_crisis_obstacle` ask it. The YES/NO readers only: `care` (here) and
+    `seam/wrappers/sigma.py::_holds` read an intensity's MAGNITUDE and keep their own `> 0`. Person-side, no World (AX-2)."""
     require_member(reading, HELD_READINGS, f"held reading {reading!r} is not in the roster", "B38.01",
                    law="an unknown reading silently read as `any` would make the control and the live arm one")
     conviction = p.conviction or {}
@@ -1634,15 +1635,21 @@ def _primary_of(p: Person, hold: str, mass: float) -> Optional[frozenset]:
     return primary_pursuits(p.pursuits, mass) | frozenset(stands_for(p, "stands"))
 
 
-def broken_by(p: Person, violated: tuple, hold: str, mass: float) -> tuple:
+def broken_by(p: Person, violated: tuple, hold: str, mass: float, reading: str = "any") -> tuple:
     """The elements `p` holds that `violated` (an `elements_violated_by` answer) names: the held
     pursuits, then the held affiliations, each sorted. "Held" is `_held`'s sense (a weight above
     zero); the sign test is not re-asked, `violated` already carries it. `hold` and `mass` are
     `Fixtures.scar_hold` and `scar_primary_mass`, REQUIRED (no default is held here, so no second copy of `scar_primary_mass` exists):
-    at `primary` only his primary elements count (`_primary_of`)."""
+    at `primary` only his primary elements count (`_primary_of`). `reading` (B38.01, `Fixtures.held_reading`) is which affiliations are
+    held (`stands_for`): at `any`, the default and the shipped value, every affiliation above zero, the test `_held` always made; at
+    `stands`, only those he stands for, so a creed he holds below the midpoint is neither scarred nor in crisis (`conviction_after_crisis`)."""
     only = _primary_of(p, hold, mass)
     pursuits, affiliations = violated
-    return _held(p.pursuits, pursuits, only) + _held(p.conviction, affiliations, only)
+    held_affiliations = _held(p.conviction, affiliations, only)
+    if reading != "any":                     # at `any` the filter would be `_held`'s own `> 0`: no second pass on the shipped path
+        stood = frozenset(stands_for(p, reading))
+        held_affiliations = tuple(a for a in held_affiliations if a in stood)
+    return _held(p.pursuits, pursuits, only) + held_affiliations
 
 
 def upheld_by(p: Person, upheld: frozenset, hold: str, mass: float) -> tuple:

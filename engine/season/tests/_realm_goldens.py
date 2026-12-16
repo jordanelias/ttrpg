@@ -89,6 +89,11 @@ RE-PINNED AT B21b.99 (every `SHIPPED` and `CENSUS` value; BUILD unmoved, `bc0df8
 RE-PINNED AT B16.99 (every `SHIPPED` and `CENSUS` value; `BUILD` unmoved), ONCE MORE, on the tree after B24's merge (`fdfd350b6`): the first re-pin of the batch (#640) was taken on B21b's tree and B24 was merged into the branch without the realm being re-read, so `main` carried pins that read red. The movers are B16.03 (PB step 2, A-30: every fight's rounds draw from `H2(fight_key, "round:<r>")`) and, together with it, B24's hearing, which meets fights at seed 0 and 1 too; B16.01, B16.02 and B16.04 read equal. Read once on this tree (`PYTHONHASHSEED=0`), one season: seed 0 `bd82f41c..` -> `2bd6991c..`, seed 1 `891221f8..` -> `b1e29963..`, seed 2 `4eb478f8..` -> `4ffb39de..`; two seasons: seed 0 `709bcbbb..` -> `661aa7a5..`, seed 1 `b9e5f6e5..` -> `1418e4e9..`, seed 2 `3af84a38..` -> `d5c594ce..`. The earlier of each is #640's.
 
 RE-PINNED AT THE B12b PARTIAL CLOSE (`BUILD` and every `SHIPPED` and `CENSUS` hash and census digest; acts and log lengths UNMOVED, read on the tree merged with main's B16.99, `PYTHONHASHSEED=0`): B12b.18 (`Rung.envelope` deleted, an encoding mover: every world's encoding moves, no act: BUILD seed 0 `bc0df867..` -> `5f180996..`) and B12b.42 (every `tend` fold carries the two `ration.*` Observations in `Event.observed`: the Event log's bytes move, its count does not). One season, seed 0 `2bd6991c..` -> `ccf4a237..`, seed 1 `b1e29963..` -> `18daa0b6..`, seed 2 `4ffb39de..` -> `fcf104d5..`; two seasons, seed 0 `661aa7a5..` -> `c3c4330a..`, seed 1 `1418e4e9..` -> `8440fd10..`, seed 2 `d5c594ce..` -> `bd5115ce..`. The control: acts 417, 896, 465, 928, 439, 965 and log lengths 9460, 21553, 10170, 25520, 9746, 21909 equal main's pins cell for cell. The B12b movers that read hash-equal at the shipped realm (B12b.25, .28, .33, .40, .41, .47) moved no pin.
+
+RE-RECORDED ONCE AT B52.01 (workplan v16, track T0.in/1; every value below: BUILD, SHIPPED, CENSUS, ARM_OFF, ONE_INTERACTION_SEASON_1; `ARM_OFF` and `ONE_INTERACTION_SEASON_1` moved here from
+`test_task_draw.py` and `test_scene_sequence.py`), read on the adopting commit `74607db` plus the hole-id fix, at `PYTHONHASHSEED=0` under PYTHON 3.11, the interpreter CI pins. The seed-0 hashes of SHIPPED and ARM_OFF at one and two seasons
+read differently under 3.13 (BUILD, every CENSUS value, seeds 1 and 2 and `results.json` read the same under both). The movers since the last re-record (`8f317ec02`, 2026-11-27) are the game-code PRs
+#647, #652, #653, #654, #656, #657, #659, #662, #663, #664, #665, #671, #672, #673, #675, #677, #682 and the B18 batch; which of them moved which pin was NOT bisected one by one. The values these replace are in `git log`.
 """
 
 BUILD = {0: "5f86aba75bf929b0e879554ec4fabe5c"}                      # build_realm(seed), unplayed
@@ -98,7 +103,7 @@ SHIPPED = {(0, 1): "e0de1d83b128c6d8f0611a7f97528746",
            (1, 1): "c70d20d717b23eded0b2a75caa7bb8d8",
            (1, 2): "841bbb1788a21b90fe0639b714d71980",
            (2, 1): "c70f97d5dcd3fd69343b5a027cb5a0a8",
-           (2, 2): "eabe5135e1e101515edc8d1d4ccd3c02"}    # B21b.99 re-record (the docstring); the earlier values are in `git log`
+           (2, 2): "eabe5135e1e101515edc8d1d4ccd3c02"}    # B52.01 re-record (python 3.11, `PYTHONHASHSEED=0`); the earlier values are in `git log`
 
 #: What the run leaves, beside its hash: `acts` is `populated.run`'s act count, `log` the
 #: length of the world's Event log, `census` the sha256 of `populated.run`'s return value as sorted

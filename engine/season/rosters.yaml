@@ -2823,7 +2823,10 @@ rosters:
     # mints each rostered faction's creed in it, and `queries/world_q.py::faction_props` (the one owner of "is this a faction") reads
     # every Proposition of this shape as a faction: so a person who `utter`s one about himself and `commit`s to it founds a faction
     # (an EMERGED faction), with no threshold, counter or stored entity; membership is the existing `commit`. Loaded by
-    # `data/rosters.py::FACTION_CREED`, which refuses any key but these two.
+    # `data/rosters.py::FACTION_CREED`, which refuses any key but these two and an optional third. B38.14 (`20_NARRATIVE_D` edit 1):
+    # `poles: {<faction>: {<affiliation>: -1 | 1}}` -- the affiliation poles a faction's creed stands on (sign only, the `affiliation_engagement`
+    # cells' own rule), loaded and refused beside `head_seat`; `queries/world_q.py::engaged_poles` appends them to the goal pairs. This file
+    # writes no content: no faction carries one yet. [ASSUMPTION; medium; Jordan to correct; revert: drop the `poles` key, the goal pairs alone]
     creed: {mood: OUGHT, predicate: "carries the creed of"}
 
   role_templates:
@@ -6015,23 +6018,6 @@ tables:
         on any axis. It scores 0.0 on every axis until a cell is authored. Its second emission,
         `pursuit.moved`, reads the authored `deed:pursuit.moved` cells (held at 0.0), not these.
         Revert: the seven cells, IN-08's method.
-      sabotage: >-
-        v9 IN-12 step 9: NOT CELLED BY THE PRODUCER (`covenant`'s reason, above); #453 §9.3 gives the
-        row no lean on any axis. It scores 0.0 on every axis until a cell is authored, so no witness
-        is scarred by a sabotage. Revert: the seven cells, IN-08's method.
-      tend: >-
-        v9 IN-12 step 9: NOT CELLED BY THE PRODUCER (`covenant`'s reason, above); #453 §9.4 gives the
-        row no lean on any axis. It scores 0.0 on every axis until a cell is authored. Revert: the
-        seven cells, IN-08's method.
-      train: >-
-        v9 IN-12 step 9: NOT CELLED BY THE PRODUCER (`covenant`'s reason, above); #453 §9.4 gives the
-        row no lean on any axis. It scores 0.0 on every axis until a cell is authored. Revert: the
-        seven cells, IN-08's method.
-      conceal: >-
-        v9 IN-12 step 10: NOT CELLED BY THE PRODUCER (`covenant`'s reason, above); #453 §9.3 gives the
-        row no lean on any axis. It scores 0.0 on every axis until a cell is authored, so no witness
-        is scarred by a cover taken, and what a covered act's witnesses are scarred by is that act's
-        own cell. Revert: the seven cells, IN-08's method.
       # `forgive` left `uncelled:` at B28.05 (v14 D-23): its cells are drafted on three axes (`selfish_selfless`, `grandiose_humble`,
       # `deontological_instrumental`) and considered null on four, so temperament decides whether a man lets a wrong go and the
       # `pursuit_signatures` floor holds for `love` and `virtue`. Its old reason, for the revert: "v9 IN-12 step 13: NOT CELLED BY THE
@@ -6198,6 +6184,10 @@ tables:
         succeed:        null
         examine:        null
         thread_read:    null    # CR-21 (M14): considered, null -- the old table gave `thread_read` no cell on any axis, and its row (a Thread Sensitivity gate that writes nothing) names no lean on this one; its moral weight is single-owned in `affiliation_engagement`, so a pursuit cell would be a second copy
+        conceal:        null
+        sabotage:       null
+        tend:           null
+        train:           0.3    # B45.01 [ASSUMPTION; content; Jordan to correct; revert: the cell null (and, for the four, the verb back in `uncelled:` with its old reason)]: reasoned -- raising another's capability narrows the gap between them (`writes: Person.capability`, `beneficiary: subject`); `surveil`'s magnitude
         interview:      null
         research:       null
         reconstruct:    null
@@ -6257,7 +6247,11 @@ tables:
         speak:          null
         examine:        null
         thread_read:    null
-        interview:      null
+        conceal:        null
+        sabotage:        0.4    # B45.01 [ASSUMPTION; content; Jordan to correct; revert: the cell null (and, for the four, the verb back in `uncelled:` with its old reason)]: reasoned -- unmaking what stands (`writes: Site.condition`, `emits: site.damaged`); `reconstruct`'s -0.4 mirrored
+        tend:           -0.2    # B45.01 [ASSUMPTION; content; Jordan to correct; revert: the cell null (and, for the four, the verb back in `uncelled:` with its old reason)]: reasoned -- returns a body toward what it was (`writes: Person.body`); `restore`'s -0.2, the same reading for a person
+        train:          -0.3    # B45.01 [ASSUMPTION; content; Jordan to correct; revert: the cell null (and, for the four, the verb back in `uncelled:` with its old reason)]: reasoned -- a craft handed on as it is held; `oblige`'s -0.3, `research`'s direction
+        interview:      -0.3    # B45.01 [ASSUMPTION; content; Jordan to correct; revert: the cell null (and, for the four, the verb back in `uncelled:` with its old reason)]: reasoned -- an answer sought in what a witness remembers (`emits: finding.made`); `research`'s -0.7 direction, smaller: one person, not the archive
         surveil:        null
         transfer:       null
         utter:          null
@@ -6312,7 +6306,11 @@ tables:
         succeed:        null
         examine:        null
         thread_read:    null
-        interview:      null
+        conceal:        -0.3    # B45.01 [ASSUMPTION; content; Jordan to correct; revert: the cell null (and, for the four, the verb back in `uncelled:` with its old reason)]: reasoned -- a cover taken for one's own advantage (`beneficiary: actor`); `forge`'s -0.5, smaller: nothing counterfeit is made
+        sabotage:       -0.4    # B45.01 [ASSUMPTION; content; Jordan to correct; revert: the cell null (and, for the four, the verb back in `uncelled:` with its old reason)]: reasoned -- harm done for one's side (`beneficiary: actor`); between `forge`'s -0.5 and `conceal`'s -0.3
+        tend:           null
+        train:          null
+        interview:       0.3    # B45.01 [ASSUMPTION; content; Jordan to correct; revert: the cell null (and, for the four, the verb back in `uncelled:` with its old reason)]: reasoned -- an inquiry hears the other's account; the impartial pole, at the smallest magnitude the table uses
         research:       null
         surveil:        null
         reconstruct:    null
@@ -6370,6 +6368,10 @@ tables:
         survey:         null
         examine:        null
         thread_read:    null
+        conceal:        null
+        sabotage:       null
+        tend:           null
+        train:          null
         interview:      null
         research:       null
         surveil:        null
@@ -6436,6 +6438,10 @@ tables:
         succeed:        null
         examine:        null
         thread_read:    null
+        conceal:        null
+        sabotage:       null
+        tend:           null
+        train:          null
         interview:      null
         research:       null
         surveil:        null
@@ -6499,6 +6505,10 @@ tables:
         succeed:        null
         examine:        null
         thread_read:    null
+        conceal:         0.5    # B45.01 [ASSUMPTION; content; Jordan to correct; revert: the cell null (and, for the four, the verb back in `uncelled:` with its old reason)]: reasoned -- the act is not to be seen: the direct opposite of putting oneself forward before witnesses; `speak`'s -0.4 mirrored
+        sabotage:        0.3    # B45.01 [ASSUMPTION; content; Jordan to correct; revert: the cell null (and, for the four, the verb back in `uncelled:` with its old reason)]: reasoned -- done unseen (`eligibility: presence:<site>`, no announcement); smaller than `conceal`, the act itself leaves a mark
+        tend:            0.4    # B45.01 [ASSUMPTION; content; Jordan to correct; revert: the cell null (and, for the four, the verb back in `uncelled:` with its old reason)]: reasoned -- care given at a bedside, broadcast by no channel; `conceal`'s direction, smaller
+        train:          null
         interview:      null
         research:       null
         surveil:        null
@@ -6551,6 +6561,10 @@ tables:
         migrate:         0.4    # reasoned: `move`'s journey (`_relocate`, one body for both) and `move`'s reason, smaller for a settled choice than for flight
         survey:          0.3    # reasoned: intelligence before action -- `research`'s calculated route to a finding
         surveil:        null    # CONFLICT resolved to null: the old -0.8 was a COST (fieldwork_v30 §4.2's Surveil +2 Exposure) wearing an axis cell
+        conceal:         0.4    # B45.01 [ASSUMPTION; content; Jordan to correct; revert: the cell null (and, for the four, the verb back in `uncelled:` with its old reason)]: reasoned -- concealment as a means to an end; `lie`'s 0.5, smaller: nothing false is told
+        sabotage:        0.6    # B45.01 [ASSUMPTION; content; Jordan to correct; revert: the cell null (and, for the four, the verb back in `uncelled:` with its old reason)]: reasoned -- damage as a means; `transfer`'s 0.6 and below `forge`'s 0.8
+        tend:           null
+        train:          null
         interview:      null    # CONFLICT resolved to null: the old -0.3 was a price ("the hand-revealing cost"), the same defect
         build:          null    # reasoned: the row weighs no outcome against a scruple; its yield arrives through `work`, which carries its own cell
         found:          null    # reasoned: as `build`

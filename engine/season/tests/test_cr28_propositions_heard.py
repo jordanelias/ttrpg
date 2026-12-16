@@ -18,6 +18,7 @@ What each test can see fail:
 The realm readings (HR-9 controls (2) and (4), `aperture 3 0`) are commit-body readings, never
 assertions here.
 """
+from engine.season.tests._gov_fixtures import see
 from engine.season.decision.choose import _payload_of
 from engine.season.decision.options import seat_of
 from engine.season.queries import world_q
@@ -83,7 +84,8 @@ def test_cr28_b_the_heard_proposition_rides_the_answered_question_and_commit_for
 def test_cr28_c_a_cause_he_already_holds_forms_no_commit_and_argue_still_forms():
     w, d = _world()
     _utter_witnessed(w, PRESENT)
-    _know(w, PRESENT, ABSENT)                   # `argue` fans its `to` over the persons he knows
+    _know(w, PRESENT, ABSENT)                   # `argue` fans its `to` over the persons he has seen since he moved (v14 B49.04: `telling_hearers` `seen_since_move`), who are known
+    see(w, PRESENT, ABSENT, when=1)
     p = w.persons[PRESENT]
     q = _question(w, PRESENT)
     (c,) = _commits(w, PRESENT, q)
