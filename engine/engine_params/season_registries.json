@@ -975,6 +975,7 @@
               "off_king"
             ]
           },
+          "axis": "political_authority",
           "stance": 1,
           "pursuits": {
             "stability": 0.4,
@@ -1014,6 +1015,7 @@
               "off_king"
             ]
           },
+          "axis": "political_authority",
           "stance": 1,
           "pursuits": {
             "honour": 0.5,
@@ -1040,6 +1042,7 @@
               "off_princess"
             ]
           },
+          "axis": "political_authority",
           "stance": 1,
           "pursuits": {
             "stability": 0.5,
@@ -1106,6 +1109,7 @@
             "kind": "deed_doers",
             "engaging": "einhir_restoration"
           },
+          "axis": "uphold_church",
           "pursuits": {
             "doctrine": 0.6,
             "justice": 0.2,
@@ -1230,6 +1234,7 @@
             "kind": "deed_doers",
             "engaging": "einhir_restoration"
           },
+          "axis": "uphold_church",
           "pursuits": {
             "doctrine": 0.7,
             "justice": 0.2,
@@ -1249,6 +1254,7 @@
               "off_restoration_leader"
             ]
           },
+          "axis": "suppress_einhir_revival",
           "stance": -1,
           "pursuits": {
             "doctrine": 0.6,
@@ -1597,6 +1603,7 @@
             "kind": "rung",
             "rung": "r_valoria"
           },
+          "axis": "altonian_ascendancy",
           "stance": -1,
           "pursuits": {
             "honour": 0.4,
@@ -1615,6 +1622,7 @@
             "kind": "rung",
             "rung": "set_s_001"
           },
+          "axis": "altonian_ascendancy",
           "pursuits": {
             "honour": 0.5,
             "reputation": 0.3,
@@ -7190,10 +7198,6 @@
             "discharge_troops": "ED-IN-0306 phase 2: NOT CELLED BY THE PRODUCER (`covenant`'s reason, above), and no person forms it (`Fixtures withheld_verbs`): it is a menu command on the army record, whose alignment lean nothing yet reads. It scores 0.0 on every axis. Revert: the seven cells, IN-08's method.",
             "covenant": "v9 IN-12 step 7: NOT CELLED BY THE PRODUCER -- authoring an alignment cell is a judgment the build position does not own (the plan's CLAUDE.md \u00a70 note on IN-08's cells), and #453 \u00a79.2 gives the row no lean on any axis. It scores 0.0 on every axis until a cell is authored, so `corpus_run`'s RANKING counts no covenant Candidate as a tie or a discrimination. Revert: the seven cells, IN-08's method.",
             "argue": "v9 IN-12 step 9: NOT CELLED BY THE PRODUCER -- authoring an alignment cell is a judgment the build position does not own (`covenant`'s reason, above), and #453 \u00a79.4 gives the row no lean on any axis. It scores 0.0 on every axis until a cell is authored. Its second emission, `pursuit.moved`, reads the authored `deed:pursuit.moved` cells (held at 0.0), not these. Revert: the seven cells, IN-08's method.",
-            "sabotage": "v9 IN-12 step 9: NOT CELLED BY THE PRODUCER (`covenant`'s reason, above); #453 \u00a79.3 gives the row no lean on any axis. It scores 0.0 on every axis until a cell is authored, so no witness is scarred by a sabotage. Revert: the seven cells, IN-08's method.",
-            "tend": "v9 IN-12 step 9: NOT CELLED BY THE PRODUCER (`covenant`'s reason, above); #453 \u00a79.4 gives the row no lean on any axis. It scores 0.0 on every axis until a cell is authored. Revert: the seven cells, IN-08's method.",
-            "train": "v9 IN-12 step 9: NOT CELLED BY THE PRODUCER (`covenant`'s reason, above); #453 \u00a79.4 gives the row no lean on any axis. It scores 0.0 on every axis until a cell is authored. Revert: the seven cells, IN-08's method.",
-            "conceal": "v9 IN-12 step 10: NOT CELLED BY THE PRODUCER (`covenant`'s reason, above); #453 \u00a79.3 gives the row no lean on any axis. It scores 0.0 on every axis until a cell is authored, so no witness is scarred by a cover taken, and what a covered act's witnesses are scarred by is that act's own cell. Revert: the seven cells, IN-08's method.",
             "interrogate": "v10 IN-12 step 5: NOT CELLED BY THE PRODUCER (`covenant`'s reason, above); #453 \u00a79.1 gives the row no lean on any axis. It scores 0.0 on every axis until a cell is authored, so no witness is scarred by an interrogation and the four `confession.*` kinds judge as no deed. Revert: the seven cells, IN-08's method.",
             "arrest": "v9 IN-12 step 5: NOT CELLED BY THE PRODUCER (`covenant`'s reason, above); #453 \u00a79.1 gives the row no lean on any axis. It scores 0.0 on every axis until a cell is authored, so no witness is scarred by an arrest and `arrest.made` judges as no deed. Revert: the seven cells, IN-08's method.",
             "capture": "v10 CP-T03-09: NOT CELLED BY THE PRODUCER (`covenant`'s reason, above); a lean on seven axes is authored content (IN-08's method), and `capture` is `fight`'s fold with a different ending, not a new lean. It scores 0.0 on every axis until a cell is authored, so no witness is scarred by a capture and `person.captured` judges as no deed (a wound beside it is still `fight`'s `body.changed`). Revert: the seven cells, IN-08's method.",
@@ -7274,6 +7278,10 @@
               "succeed": null,
               "examine": null,
               "thread_read": null,
+              "conceal": null,
+              "sabotage": null,
+              "tend": null,
+              "train": 0.3,
               "interview": null,
               "research": null,
               "reconstruct": null,
@@ -7331,7 +7339,11 @@
               "speak": null,
               "examine": null,
               "thread_read": null,
-              "interview": null,
+              "conceal": null,
+              "sabotage": 0.4,
+              "tend": -0.2,
+              "train": -0.3,
+              "interview": -0.3,
               "surveil": null,
               "transfer": null,
               "utter": null,
@@ -7384,7 +7396,11 @@
               "succeed": null,
               "examine": null,
               "thread_read": null,
-              "interview": null,
+              "conceal": -0.3,
+              "sabotage": -0.4,
+              "tend": null,
+              "train": null,
+              "interview": 0.3,
               "research": null,
               "surveil": null,
               "reconstruct": null,
@@ -7438,6 +7454,10 @@
               "survey": null,
               "examine": null,
               "thread_read": null,
+              "conceal": null,
+              "sabotage": null,
+              "tend": null,
+              "train": null,
               "interview": null,
               "research": null,
               "surveil": null,
@@ -7496,6 +7516,10 @@
               "succeed": null,
               "examine": null,
               "thread_read": null,
+              "conceal": null,
+              "sabotage": null,
+              "tend": null,
+              "train": null,
               "interview": null,
               "research": null,
               "surveil": null,
@@ -7553,6 +7577,10 @@
               "succeed": null,
               "examine": null,
               "thread_read": null,
+              "conceal": 0.5,
+              "sabotage": 0.3,
+              "tend": 0.4,
+              "train": null,
               "interview": null,
               "research": null,
               "surveil": null,
@@ -7598,6 +7626,10 @@
               "migrate": 0.4,
               "survey": 0.3,
               "surveil": null,
+              "conceal": 0.4,
+              "sabotage": 0.6,
+              "tend": null,
+              "train": null,
               "interview": null,
               "build": null,
               "found": null,
@@ -11274,7 +11306,7 @@
           "eligibility": [
             "own"
           ],
-          "eligibility_note": "B21b.18 (CP-T09-09, AM-F-17; `FA \u00a73.3` S7): `own` -- *\"any person\"*: a plot is a man's, and he sits in no seat for it. A guard cohort holds no pursuit and forms no choice, and the cell refuses a cohort on either side. [ASSUMPTION; medium; Jordan to correct; revert: delete the row.]",
+          "eligibility_note": "B21b.18 (CP-T09-09, AM-F-17; `FA \u00a73.3` S7): `own` -- *\"any person\"*: a plot is a man's, and he sits in no seat for it. A guard cohort holds its territory's temperament (S-R06.ch.04) and forms no choice, and the cell refuses a cohort on either side. [ASSUMPTION; medium; Jordan to correct; revert: delete the row.]",
           "beneficiary": "actor",
           "beneficiary_note": "THE PLOTTER: the plot is his ambition (`world_q.ambitions`). The invitee's gain is his own commit.",
           "governing": [
@@ -13855,6 +13887,9 @@
             "einhir_restoration": 1,
             "altonian_civics": 1
           },
+          "manner": {
+            "rigid_flexible": -0.1
+          },
           "source": "systems/npcs/reference/edeyja_npc.md, npc_roster_v30 \u00a71",
           "notes": "Highest TS of any living practitioner. Survived proximity to a major Gap/tear."
         },
@@ -13951,6 +13986,9 @@
             "thread_truth": 2,
             "einhir_restoration": 4,
             "altonian_civics": 1
+          },
+          "manner": {
+            "deontological_instrumental": 0.1
           },
           "source": "npc_roster_v30 \u00a72",
           "notes": "Vaynard's intelligence operative. Thread-sensitive. RM-adjacent targets consistently 1 season behind. Southern Einhir solidarity."
@@ -14150,6 +14188,10 @@
           "unaware": [
             "prac.thread_sensitivity"
           ],
+          "manner": {
+            "rigid_flexible": -0.15,
+            "deontological_instrumental": -0.1
+          },
           "source": "npc_roster_v30 \u00a74",
           "notes": "TS 15. Attributes Thread perception to investigative instinct. Field Inquisitor, NOT Cardinal. Savonarola archetype."
         },
@@ -14532,6 +14574,9 @@
             "einhir_restoration": 0,
             "altonian_civics": 2
           },
+          "manner": {
+            "rigid_flexible": -0.15
+          },
           "source": "npc_roster_v30 \u00a78"
         },
         {
@@ -14626,6 +14671,9 @@
             "solmund_orthodoxy": 2,
             "einhir_restoration": 1,
             "altonian_civics": 1
+          },
+          "manner": {
+            "deontological_instrumental": 0.1
           },
           "source": "npc_roster_v30 \u00a79"
         },
@@ -14818,6 +14866,9 @@
             "solmund_orthodoxy": 1,
             "einhir_restoration": 1,
             "altonian_civics": 3
+          },
+          "manner": {
+            "rigid_flexible": 0.1
           },
           "source": "npc_roster_v30 \u00a711"
         },
@@ -15012,6 +15063,9 @@
             "solmund_orthodoxy": 3,
             "einhir_restoration": 1,
             "altonian_civics": 1
+          },
+          "manner": {
+            "deontological_instrumental": 0.1
           },
           "source": "npc_roster_v30 \u00a713, npc_character_analyses_v30_infill"
         },
@@ -16532,6 +16586,10 @@
               "weight": 4
             }
           ],
+          "manner": {
+            "deontological_instrumental": 0.15,
+            "grandiose_humble": -0.1
+          },
           "source": "npc_behavior_v30 \u00a72.4, npc_character_analyses_infill \u00a75, faction_canon_v30",
           "notes": "PP-650 STRUCK on Cultural Reformation + VTM associations; character active. Reinhardt von Lohengramm archetype per Jordan."
         },
@@ -17064,6 +17122,9 @@
             "einhir_restoration": 2,
             "altonian_civics": 1
           },
+          "manner": {
+            "rigid_flexible": -0.1
+          },
           "source": "arc_expansion_v30"
         },
         {
@@ -17151,6 +17212,10 @@
             "solmund_orthodoxy": 3,
             "einhir_restoration": 1,
             "altonian_civics": 1
+          },
+          "manner": {
+            "rigid_flexible": -0.1,
+            "deontological_instrumental": -0.1
           },
           "source": "proposed"
         },
