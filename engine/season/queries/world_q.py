@@ -4970,8 +4970,14 @@ def _is_person_subject(w: World, subject, known: frozenset) -> bool:
     Site, Record or Proposition, or as nothing and he knows no person by it (a date, a Tenure's own id, a document destroyed), is a thing,
     and `reach` and `place_of` admit it as before. ⚠ BOUND: a person deleted with no Event whom the asker holds claims of but no
     acquaintance, sighting or teller for reads as a thing, so what the old clauses admitted of him is all he is admitted by."""
-    cls = w.class_of(subject)
-    return cls == Person.__name__ if cls is not None else subject in known
+    return _class_as_asker_holds(w, subject, known) == Person.__name__
+
+
+def _class_as_asker_holds(w: World, ref, known: frozenset):
+    """THE COLLECTION `ref` IS IN AS THE ASKER HOLDS IT: `World.class_of`, or `Person` where the world holds nothing under the id and the asker's own ledger holds a person by it
+    (`known`, his `person_q.known_persons`) -- the one reading `_is_person_subject` and `_of_stamped_class` share (B44.03, H-492). An id nobody holds and he knows no person by is `None`."""
+    cls = w.class_of(ref)
+    return Person.__name__ if cls is None and ref in known else cls
 
 
 def _believed_gone(ledger) -> frozenset:
@@ -6087,7 +6093,7 @@ def enemies_heard(w: World, p: Person) -> tuple:
     return tuple(sorted(q for q in w.persons if q != p.id and faction_holding(w, q) in foes))
 
 
-def own_referents_of_class(w: World, q: Question, classes: Optional[frozenset] = None) -> tuple:
+def own_referents_of_class(w: World, q: Question, classes: Optional[frozenset] = None, known: frozenset = frozenset()) -> tuple:
     """THE QUESTION'S OWN REFERENTS OF A STAMPED CLASS (v10 REM-21, AM-A-06, [ASSUMPTION; medium;
     Jordan to correct]): the plain `referents` of `q` -- the question the person answers, `out[0]`
     in `questions_for` -- whose collection (`World.class_of`) is in `classes`, in their order. One
@@ -6108,21 +6114,23 @@ def own_referents_of_class(w: World, q: Question, classes: Optional[frozenset] =
     skipped, so he is offered none, and no row forms on a writ for a non-addressee. The petition and
     works kinds are NOT skipped: `carry`, `found` and `build` form on an unheld one and the fold refuses
     it on `held_by`, REM-2C's shared-class cost. REVERT: drop the term in `questions_for`
-    (or, for the writ alone, the `RECORD_REFERENT_KINDS` test below)."""
-    return _of_stamped_class(w, q.referents, classes)
+    (or, for the writ alone, the `RECORD_REFERENT_KINDS` test below).
+    `known` is the asker's own `person_q.known_persons` (B44.03, H-492): a referent the world holds as nothing (a person deleted with no Event) that he still holds as a person is
+    stamped `Person`, so what he is offered does not depend on a death he has not been told of; the fold's `existence` conjunct then refuses and teaches him."""
+    return _of_stamped_class(w, q.referents, classes, known)
 
 
-def _of_stamped_class(w: World, referents: tuple, classes: Optional[frozenset] = None) -> tuple:
+def _of_stamped_class(w: World, referents: tuple, classes: Optional[frozenset] = None, known: frozenset = frozenset()) -> tuple:
     """`own_referents_of_class`'s body over a bare `referents` tuple (CL-THRUST B3.2 reads a stage's referents
     through it, so a stage referent meets the SAME class test and the SAME writ skip as a question's own, never
     a second copy of them): those of `referents` whose collection is in `classes` (default: every class a row
-    declares less `occasion_only_classes`) and that are no writ."""
+    declares less `occasion_only_classes`) and that are no writ. `known` (default none) is the asker's own persons: see `own_referents_of_class`."""
     if classes is None:
         classes = DECLARED_CLASSES - OCCASION_ONLY_CLASSES
     if not classes:
         return ()
     return tuple(r for r in referents
-                 if w.class_of(r) in classes
+                 if _class_as_asker_holds(w, r, known) in classes
                  and not (r in w.records and w.records[r].kind in RECORD_REFERENT_KINDS))
 
 
@@ -6670,7 +6678,7 @@ if set(OCCASION_ANSWERS) - _OCCASION_TERM_SET:
                       law="v14 B48.02 (D-5) -- an occasion row answers a name some producer writes")
 
 
-def _stamped(q: Question, added: tuple, w: World, classed: tuple = (), named: tuple = ()) -> Question:
+def _stamped(q: Question, added: tuple, w: World, classed: tuple = (), named: tuple = (), known: frozenset = frozenset()) -> Question:
     """`q` carrying the ids in `added` as CLASSED referents (IN-53, DECISION 2026-10-13 D1) -- the
     one stamp site. Each id's class is the collection the World holds it in (`World.class_of`:
     `Office` for a seat in `w.offices`, `Record` for a document in `w.records` since IN-09), never a
@@ -6684,21 +6692,22 @@ def _stamped(q: Question, added: tuple, w: World, classed: tuple = (), named: tu
     pair that can overlap filters by hand again.
     `classed` (v10 IN-12): `(id, class)` pairs whose class is NO collection (`Detainee`), appended after
     `added`; the class is the term's, since `class_of` cannot answer it. Empty: the stamp is unchanged.
+    `known` (B44.03): the asker's own persons, so an id the world holds as nothing that he holds as a person is stamped `Person` (`_class_as_asker_holds`).
     `named` (v14 B48.01): `(id, name)` pairs, each id the `OCCASION_TERMS` term that named it; the stamp now keeps which producer named each id
     (`Question.occasions`, the same first-position dedup, so an id two terms name keeps both pairs), and nothing reads it while `occasion_steps` is 0."""
     if named and {n for _, n in named} - _OCCASION_TERM_SET:        # a splice literal no term of the tuple spells would match no roster row for ever
         raise Unspecified(f"`_stamped` was given occasion names {sorted({n for _, n in named} - _OCCASION_TERM_SET)!r}, which `OCCASION_TERMS` does not list",
                           "queries/world_q.py -- OCCASION_TERMS", needs="the splice's names and the tuple's, spelled once each", law="v14 B48.01 -- an occasion name is one a roster row can match")
     return replace(q, classes=tuple(dict.fromkeys(
-        q.classes + tuple(pair for o in added for pair in _class_pairs(w, o)) + tuple(classed))),
+        q.classes + tuple(pair for o in added for pair in _class_pairs(w, o, known)) + tuple(classed))),
         occasions=tuple(dict.fromkeys(q.occasions + tuple(named))))
 
 
-def _class_pairs(w: World, o: str) -> tuple:
+def _class_pairs(w: World, o: str, known: frozenset = frozenset()) -> tuple:
     """THE CLASS PAIRS ONE STAMPED ID CARRIES (v12 B25.15, S2A edit 2; C-19, C-28): `(o, <its collection>)`, and for a Record the pair BESIDE it, `(o, Record.<its kind>)` -- the kind the
     WORLD's own record says (`w.records[o].kind`; `opening_set` still never asks, L2), so a row declaring `Record.<kind>` forms on the documents of that kind and no other, and the rows
     that keep the bare `Record` (`research`) form on every Record as before. Bare first: `loop/resolve.py` reads the first class an id is carried as."""
-    cls = w.class_of(o)
+    cls = _class_as_asker_holds(w, o, known)         # `known`: the asker's own persons (B44.03), so the stamp and `_of_stamped_class` read one class
     if cls == RECORD_CLASS:
         return ((o, cls), (o, record_subclass(w.records[o].kind)))
     return ((o, cls),)
@@ -7317,7 +7326,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
              ("place", places_named(w, p, told)), ("matter", matters_awaiting(w, p)), ("larder", larders_in_purview(w, p, told)),
              ("holding", founding),
              ("territory", uncontrolled_in_purview(w, p)),
-             ("own_referent", own_referents_of_class(w, out[0]) if out else ()),
+             ("own_referent", own_referents_of_class(w, out[0], known=known) if out else ()),
              ("works", tuple(rid for rid, _plan in works)),      # B12c.19: the works he holds that are not yet made, as `Record` (their plan rides `Question.works`)
              ("crossed", crossed_sites(w, p, since)), ("joinable", joinable(w, p, heard_props)),
              ("war_target", war_targets(w, p, heard_props)), ("inherited", inherited_terms(w, p)), ("standing", tuple(standing)),
@@ -7422,7 +7431,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
         first = added[0] if added else held[0][0]
         head = out[0] if out else Question(f"q:need:{first}", "need", (), first)
         stamped = _stamped(head, added, w, held,
-                           tuple((i, n) for n, ids in terms for i in ids) + tuple((i, n) for n, pcs in held_terms for i, _ in pcs))
+                           tuple((i, n) for n, ids in terms for i in ids) + tuple((i, n) for n, pcs in held_terms for i, _ in pcs), known)
         out[:1] = [replace(stamped, mandatory=True) if reached or occasion else stamped]
     # v12 B21d.06: AND THE BANDS HE BELIEVES THE REALM IN ride the question he answers (`Question.bands`), only while a trigger reading them person-side is on.
     if out and any(w.fixtures.get(s) for s in PERSON_SIDE_TRIGGERS):
