@@ -5211,7 +5211,7 @@ rows:
     site:      ""
     sweep:     []
     unblocks:  "a record that says why an inquiry or conversation did not yield"
-    cite:      "MEASURED by six agents, not re-run by the author. Neighbours: H-111 (a refusal propagates as news; a failure leaves no trace), H-269 (a Partial argue logged as won), H-33 and H-75 (the `presence` alternative always declines), H-284 (a social contest's event omits the margin and inputs). [T0.03: H-269 left the register as closed; see git history]"
+    cite:      "CLOSED AT R04.c7 (S-R04.c7.02, ladder steps 1 and 4): refusals and failures emit different kinds (inquiry.refused against finding.none; tell.refused against news.untold; argument.moot split from argument.refused; interview no longer emits finding.made; reconstruct emits conclusion.reached, 43c3727cb). What is not split, a pool of 0 against a too-hard task, falls at one band: a naming point. See proposals/2026-12-16-fi-orphans-d10.md. || PRIOR CITE: MEASURED by six agents, not re-run by the author. Neighbours: H-111 (a refusal propagates as news; a failure leaves no trace), H-269 (a Partial argue logged as won), H-33 and H-75 (the `presence` alternative always declines), H-284 (a social contest's event omits the margin and inputs). [T0.03: H-269 left the register as closed; see git history]"
     source:    "premise-check run over the fieldwork / investigation / exploration subsystem, 2026-11-07, branch ccr-6c82ac30-bmifse (no PR number yet), slice S1, S2, S3, S5, S6, S8; the premise sentences are the author's rendering of the subject name [ASSUMPTION]. MEASURED by read-only agent runs; the author re-ran only: nothing (the agents' figures). Reproduce by the call described, not by any scratch script."
   - id:        H-319
     tier:      1
@@ -5247,7 +5247,7 @@ rows:
     site:      ""
     sweep:     []
     unblocks:  "a telling that reaches the person it was addressed to, or a ruling that it reaches the room"
-    cite:      "MEASURED by the agent (slice S5), not re-run by the author. Neighbours: H-197 (confidences), H-204 (the break path)."
+    cite:      "CLOSED AT R04.c7 (S-R04.c7.02, steps 1 and 4): superseded: loop/witness.py::_circle_of reads in_confidence as the teller's own choice (B11.10, 3293e09fe); hearing by presence is the ruled shape. See proposals/2026-12-16-fi-orphans-d10.md. || PRIOR CITE: MEASURED by the agent (slice S5), not re-run by the author. Neighbours: H-197 (confidences), H-204 (the break path)."
     source:    "premise-check run over the fieldwork / investigation / exploration subsystem, 2026-11-07, branch ccr-6c82ac30-bmifse (no PR number yet), slice S5; the premise sentences are the author's rendering of the subject name [ASSUMPTION]. MEASURED by read-only agent runs; the author re-ran only: nothing (the agent's figures). Reproduce by the call described, not by any scratch script."
   - id:        H-324
     tier:      1
@@ -5259,7 +5259,7 @@ rows:
     site:      ""
     sweep:     []
     unblocks:  "a hiding that can be found, or a name that says it is an alias"
-    cite:      "MEASURED by the agent (slice S5), not re-run by the author. No neighbour row found by keyword search of the register."
+    cite:      "CLOSED AT R04.c7 (S-R04.c7.02, step 1): the premise is stale: cover.assumed is in covert_kinds (8142371d0), so trail_of finds a cover; the opposite act is an examination of the cover Record (obstacle: its forgery_quality); S-R04.c7.05 (dd4619bda) made a cover concludable of its object (its unmet realm line is H-1363's). See proposals/2026-12-16-fi-orphans-d10.md. || PRIOR CITE: MEASURED by the agent (slice S5), not re-run by the author. No neighbour row found by keyword search of the register."
     source:    "premise-check run over the fieldwork / investigation / exploration subsystem, 2026-11-07, branch ccr-6c82ac30-bmifse (no PR number yet), slice S5; the premise sentences are the author's rendering of the subject name [ASSUMPTION]. MEASURED by read-only agent runs; the author re-ran only: nothing (the agent's figures). Reproduce by the call described, not by any scratch script."
   - id:        H-325
     tier:      1
@@ -5379,7 +5379,7 @@ rows:
     site:      ""
     sweep:     []
     unblocks:  "a persuasion that spends something"
-    cite:      "MEASURED by the agent (slice S8), not re-run by the author. Neighbours: H-63, H-215, H-219, H-269. [T0.03: H-269 left the register as closed; see git history]"
+    cite:      "CLOSED AT R04.c7 (S-R04.c7.02, steps 1 and 4): the measurement predates B27.07: a lost argue backsteps the arguer (argue_backstep 1.0), an argument that changes nothing is argument.moot, repetition converges and stops. See proposals/2026-12-16-fi-orphans-d10.md. || PRIOR CITE: MEASURED by the agent (slice S8), not re-run by the author. Neighbours: H-63, H-215, H-219, H-269. [T0.03: H-269 left the register as closed; see git history]"
     source:    "FILED UNDER SC (B11.07; the register carries no `lane:` key; filed by path under FI, re-filed as the first FI audit's §6a lists it). premise-check run over the fieldwork / investigation / exploration subsystem, 2026-11-07, branch ccr-6c82ac30-bmifse (no PR number yet), slice S8; the premise sentences are the author's rendering of the subject name [ASSUMPTION]. MEASURED by read-only agent runs; the author re-ran only: nothing (the agent's figures). Reproduce by the call described, not by any scratch script."
   - id:        H-336
     tier:      1
@@ -5391,7 +5391,7 @@ rows:
     site:      ""
     sweep:     []
     unblocks:  "a conversation in which what one says opens or shuts what the other may say"
-    cite:      "MEASURED by the agent (slice S8) by search, not re-run by the author. An absence claim. Neighbours: H-267, H-179, H-218."
+    cite:      "CLOSED AT R04.c7 (S-R04.c7.02, steps 4 and 5): answered by precedent: B26.01 (8f5e2631a) built the one exchange this tree has (calm or press, a regard cost, the question deposited, disclosed or declined by band); multi-turn state lives in the ledger. See proposals/2026-12-16-fi-orphans-d10.md. || PRIOR CITE: MEASURED by the agent (slice S8) by search, not re-run by the author. An absence claim. Neighbours: H-267, H-179, H-218."
     source:    "FILED UNDER SC (B11.07; the register carries no `lane:` key; filed by path under FI, re-filed as the first FI audit's §6a lists it). premise-check run over the fieldwork / investigation / exploration subsystem, 2026-11-07, branch ccr-6c82ac30-bmifse (no PR number yet), slice S8; the premise sentences are the author's rendering of the subject name [ASSUMPTION]. MEASURED by read-only agent runs; the author re-ran only: nothing (the agent's figures). Reproduce by the call described, not by any scratch script."
   - id:        H-337
     tier:      1
