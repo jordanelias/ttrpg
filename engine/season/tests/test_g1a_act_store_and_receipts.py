@@ -172,7 +172,7 @@ def test_receipt_delta_decodes_before_after_for_fields_subject():
     Falsifier: a fields-naming receipt with `delta is None`, which is what the gate minted before.
     Controls: the receipt still names the field and mode `set`; a whole-entity subject's delta stays
     `None` (no named attribute to decode); and the delta is encodable, so the Event carrying it
-    folds into `content_hash` (the first reading of the delta was bytes, which `_canonical` refuses)."""
+    folds into `content_hash` (the first reading of the delta was bytes, which `canonical` refuses)."""
     from engine.season.data.matrix import Step
     from engine.season.data.verbs import EVENT_KINDS
     from engine.season.harness import probes as P

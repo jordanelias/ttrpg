@@ -3,14 +3,14 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 125,
-    "total": 597,
-    "uncited": 472,
+    "total": 602,
+    "uncited": 477,
     "of_which_assumption_grade": 7
   },
-  "count": 597,
+  "count": 602,
   "by_module": {
     "engine.dice_engine": 13,
-    "engine.season": 54,
+    "engine.season": 59,
     "mass_battle": 163,
     "characters": 5,
     "fieldwork": 15,
@@ -358,6 +358,28 @@
       "citation_grade": null
     },
     {
+      "key": "engine.season.NULL_DRAWS",
+      "name": "NULL_DRAWS",
+      "value": 5,
+      "kind": "scalar",
+      "module": "engine.season",
+      "file": "engine/season/harness/corpus_run.py",
+      "note": "[GROUNDED: an instrument budget, odd so that no draw count ties; a null is one more shuffle of the same log, in-process and cheap]",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.SHUFFLES",
+      "name": "SHUFFLES",
+      "value": 5,
+      "kind": "scalar",
+      "module": "engine.season",
+      "file": "engine/season/harness/corpus_run.py",
+      "note": "",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
       "key": "engine.season.COSINE_HIGH",
       "name": "COSINE_HIGH",
       "value": 0.99,
@@ -509,6 +531,39 @@
       "note": "[canonical: engine/season/harness/pairs.py §ROOMS -- the onlookers the instrument seats (none, two, one cohort of weight 30); an instrument choice, no game meaning]",
       "citation": "engine/season/harness/pairs.py §ROOMS -- the onlookers the instrument seats (none, two, one cohort of weight 30); an instrument choice, no game meaning",
       "citation_grade": "source"
+    },
+    {
+      "key": "engine.season.SEASONS",
+      "name": "SEASONS",
+      "value": 2,
+      "kind": "scalar",
+      "module": "engine.season",
+      "file": "engine/season/harness/port_oracle.py",
+      "note": "[GROUNDED: A-114, the two-season cap on every instrument run here; four in the source]",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.SURFACE_COHORTS",
+      "name": "SURFACE_COHORTS",
+      "value": 2,
+      "kind": "scalar",
+      "module": "engine.season",
+      "file": "engine/season/harness/port_oracle.py",
+      "note": "[GROUNDED: the same rule: the first two cohorts by id]",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.SURFACE_NAMED",
+      "name": "SURFACE_NAMED",
+      "value": 6,
+      "kind": "scalar",
+      "module": "engine.season",
+      "file": "engine/season/harness/port_oracle.py",
+      "note": "[GROUNDED: B41.07's rule, `16_PESSIMIST_GO_surface_pins` section 2: the first six named persons by id]",
+      "citation": null,
+      "citation_grade": null
     },
     {
       "key": "engine.season.SWEEP_POINTS",

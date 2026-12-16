@@ -39,7 +39,7 @@ from ..boot.realm import build_realm
 from ..state.carriers import Event, Rung, Site, StateChange, Tenure, Term
 from ..state.gate import Subject
 from ..data.fixtures import DEFAULT_FIXTURES
-from ..state.world import SnapshotRefused, World, _canonical, _entity_digest, decode, encode
+from ..state.world import SnapshotRefused, World, canonical, _entity_digest, decode, encode
 from ._realm_goldens import BUILD, CENSUS, SHIPPED
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -128,7 +128,7 @@ def test_go07_a_copied_unknown_is_still_unknown():
     SECOND instance and an identity test misses it. A world copied after a run (`test_person_projection`,
     `storybar.fork`) must hash as the original, and its UNKNOWN-valued observations must not raise."""
     assert copy.deepcopy(UNKNOWN) is not UNKNOWN, "the premise: a deep copy is a second instance"
-    assert _canonical(copy.deepcopy(UNKNOWN)) == b"U"
+    assert canonical(copy.deepcopy(UNKNOWN)) == b"U"
     assert _entity_digest(copy.deepcopy(Observation("p_x", "condition", UNKNOWN))) == OBSERVATION_VECTOR
     w = _tiny_world()
     w.log[0].observed = (Observation("s_fix", "condition", UNKNOWN),)
@@ -143,42 +143,42 @@ def test_go07_the_world_hash_is_blake2b_over_the_committed_frames():
 
 
 def test_go07_a_float_encodes_as_its_ieee754_bit_pattern():
-    assert _canonical(0.1) == b"f3fb999999999999a"
-    assert _canonical(1.0) == b"f3ff0000000000000"
+    assert canonical(0.1) == b"f3fb999999999999a"
+    assert canonical(1.0) == b"f3ff0000000000000"
     # `repr` would write `0.0` and `-0.0`; the bit patterns differ in the sign bit, and neither is text.
-    assert _canonical(-0.0) == b"f8000000000000000" and _canonical(0.0) == b"f" + b"0" * 16
+    assert canonical(-0.0) == b"f8000000000000000" and canonical(0.0) == b"f" + b"0" * 16
     enc = _entity_digest(_tenure())
     assert b"s1:wf3fb999999999999a" in enc, "the fixture's float field is not its bit pattern"
     assert repr(0.1).encode() not in enc, "a float reached the encoding as its `repr`"
-    assert _canonical(0.1 + 0.2) != _canonical(0.3)
+    assert canonical(0.1 + 0.2) != canonical(0.3)
 
 
 def test_go07_length_prefixing_separates_adjacent_strings():
-    assert _canonical(("ab", "c")) == b"t2:s2:abs1:c"
-    assert _canonical(("a", "bc")) == b"t2:s1:as2:bc"
+    assert canonical(("ab", "c")) == b"t2:s2:abs1:c"
+    assert canonical(("a", "bc")) == b"t2:s1:as2:bc"
     # The old log fold wrote `causes` as `','.join(e.causes)`, so these two cause lists collided.
     assert ",".join(("a,b",)) == ",".join(("a", "b"))
-    assert _canonical(("a,b",)) != _canonical(("a", "b"))
-    assert len({_canonical(("",)), _canonical(()), _canonical([])}) == 3
+    assert canonical(("a,b",)) != canonical(("a", "b"))
+    assert len({canonical(("",)), canonical(()), canonical([])}) == 3
 
 
 def test_go07_mapping_and_set_order_cannot_reach_the_encoding():
-    assert _canonical({"b": 1, "a": 2, 3: None}) == _canonical({3: None, "a": 2, "b": 1})
-    assert _canonical({"b": 1, "a": 2}) == b"m2:s1:ai2;s1:bi1;"
-    assert _canonical({"x", "y", "z"}) == b"u3:s1:xs1:ys1:z"
-    assert _canonical(frozenset({"y", "x"})) == b"z2:s1:xs1:y" != _canonical({"x", "y"})
+    assert canonical({"b": 1, "a": 2, 3: None}) == canonical({3: None, "a": 2, "b": 1})
+    assert canonical({"b": 1, "a": 2}) == b"m2:s1:ai2;s1:bi1;"
+    assert canonical({"x", "y", "z"}) == b"u3:s1:xs1:ys1:z"
+    assert canonical(frozenset({"y", "x"})) == b"z2:s1:xs1:y" != canonical({"x", "y"})
     # A set sorts by its ENCODED items (`s1:b` before `s2:aa`), not by the raw `str` (`aa` before `b`).
-    assert _canonical({"b", "aa"}) == b"u2:s1:bs2:aa"
-    assert len({_canonical(1), _canonical(True), _canonical(1.0)}) == 3
-    assert _canonical((True, False)) == b"t2:TF"
+    assert canonical({"b", "aa"}) == b"u2:s1:bs2:aa"
+    assert len({canonical(1), canonical(True), canonical(1.0)}) == 3
+    assert canonical((True, False)) == b"t2:TF"
 
     class _E(Enum):
         A = "a"
-    assert _canonical(_E.A) == b"es1:a"
+    assert canonical(_E.A) == b"es1:a"
     # A set of strings iterates in a per-process order; its encoding must not.
     prog = ("import sys; sys.path.insert(0, sys.argv[1]); "
-            "from engine.season.state.world import _canonical; "
-            "s = {f'id_{i}' for i in range(40)}; print(list(s)[:3], _canonical(s).hex())")
+            "from engine.season.state.world import canonical; "
+            "s = {f'id_{i}' for i in range(40)}; print(list(s)[:3], canonical(s).hex())")
     outs = [subprocess.run([sys.executable, "-c", prog, str(ROOT)], capture_output=True,
                            text=True, check=True,
                            env={**os.environ, "PYTHONHASHSEED": seed}).stdout.strip()
@@ -192,8 +192,8 @@ def test_go07_a_named_tuple_encodes_as_an_object_in_field_order():
     class _P(NamedTuple):
         x: int
         y: str
-    assert _canonical(_P(1, "a")) == b"os2:_P2:s1:xi1;s1:ys1:a"
-    assert _canonical(_P(1, "a")) != _canonical((1, "a"))
+    assert canonical(_P(1, "a")) == b"os2:_P2:s1:xi1;s1:ys1:a"
+    assert canonical(_P(1, "a")) != canonical((1, "a"))
 
 
 def test_go07_a_subclass_of_a_scalar_or_sequence_encodes_as_its_base():
@@ -207,8 +207,8 @@ def test_go07_a_subclass_of_a_scalar_or_sequence_encodes_as_its_base():
     class _T(tuple): pass
     for sub, base in ((_I(-7), -7), (_F(0.1), 0.1), (_S("p_a"), "p_a"),
                       (_L([1, "x"]), [1, "x"]), (_T((1, "x")), (1, "x"))):
-        assert _canonical(sub) == _canonical(base), (type(sub), _canonical(sub), _canonical(base))
-    assert _canonical(_L([1])) != _canonical(_T((1,))), "list and tuple must stay distinct"
+        assert canonical(sub) == canonical(base), (type(sub), canonical(sub), canonical(base))
+    assert canonical(_L([1])) != canonical(_T((1,))), "list and tuple must stay distinct"
 
 
 def test_go07_a_fields_reading_is_the_canonical_encoding_not_repr():
@@ -272,7 +272,7 @@ def test_go07_a_type_with_no_rule_raises_rather_than_guessing():
     probes = (object(), Fraction(1, 3), 1j, lambda: 0, types.SimpleNamespace(a=1), _Plain())
     for v in probes:
         with pytest.raises(TypeError, match="GO-07: no canonical encoding"):
-            _canonical(v)
+            canonical(v)
     assert len(probes) == 6
 
 

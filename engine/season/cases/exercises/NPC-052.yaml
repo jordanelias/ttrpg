@@ -5,3 +5,9 @@ scale:
   is: duchy
   why: '`one_line` names Vaynard ''a revolutionary duke... whose fall could split his domain in two''
     -- his own domain (a duchy), the same sub-realm reach NPC-050''s Duchess Baralta case is scaled to.'
+# B39.14 (`CORE_case` edit 5): the case's span as a whole number of seasons; the source states it as prose ('ongoing').
+# A span-only `setup:` names the `template` base and states no delta, so the world is `build_at`'s, unchanged.
+setup:
+  base: template                  # status: seed [ASSUMPTION; drafted for Jordan's correction] -- a span-only row: `build_at`'s world, no delta
+  span_seasons: 2                 # status: seed [ASSUMPTION; drafted for Jordan's correction] -- the source's span has no end; two seasons is D-17's gate horizon, an observation window
+  ongoing: true                   # status: seed [ASSUMPTION; drafted for Jordan's correction] -- the source says the case does not end
