@@ -925,14 +925,14 @@ def test_a_task_row_declaring_magnitude_rate_is_refused_at_load():
             except SystemExit as e:
                 return None, str(e)
 
-    assert "work" in V.GRADED_TASKS and "give" not in V.GRADED_TASKS
+    assert "work" in V.GRADED_TASKS and "release" not in V.GRADED_TASKS
     _, msg = loads("work", magnitude="rate")
     assert msg and "`magnitude: rate`" in msg and "graded_tasks" in msg, msg
-    table, msg = loads("give", capability="arms", magnitude="rate")
-    assert msg is None and table["give"].magnitude == "rate" and table["give"].capability == "arms", msg
-    _, msg = loads("give", capability="arms")
+    table, msg = loads("release", capability="arms", magnitude="rate")
+    assert msg is None and table["release"].magnitude == "rate" and table["release"].capability == "arms", msg
+    _, msg = loads("release", capability="arms")
     assert msg and "neither contests nor is graded, and declares no `magnitude: rate`" in msg, msg
-    _, msg = loads("give", magnitude="rate")
+    _, msg = loads("release", magnitude="rate")
     assert msg and "name a skill" in msg, msg
-    _, msg = loads("give", capability="arms", magnitude="scale")
+    _, msg = loads("release", capability="arms", magnitude="scale")
     assert msg and "not one of" in msg, msg

@@ -269,7 +269,7 @@ def contest(w: World, rung: Optional[str], prize: Any, claimants: list[str],
                 try:
                     row = proceeding_row(w, act)
                     first_heard, cited, over = hearing_terms(w, act)
-                    proceeds = dict(proceeds=row, topic=topic, arranger=arranger, rig=rig, first_heard=first_heard, cited=cited, answered_over=over)
+                    proceeds = dict(proceeds=row, topic=topic, arranger=arranger, rig=rig, first_heard=first_heard, cited=cited, answered_over=over, act=act)
                 except Unspecified as no_row:
                     if no_row.where != "world_q.proceeding_row":
                         raise

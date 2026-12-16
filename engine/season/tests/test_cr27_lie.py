@@ -25,6 +25,7 @@ from ..data.fixtures import DEFAULT_FIXTURES
 from ..data.verbs import LIE_VERBS, VERB_TABLE
 from ..decision import options as OPT
 from ..decision.options import opening_set, record
+from ..epistemic import Seen
 from ..harness import probes as P
 from ..harness.play_surface import dispatching_chooser
 from ..loop import witness as W
@@ -59,8 +60,11 @@ def _world(lie_offered=True, record_gain=None):
     for pid in (T, HOLDER):
         w.persons[pid].ledger.append(Claim(f"c_held_{pid}", pid, *CELL, TRUE_VALUE, 0, "firsthand", 80, "own"))
     assert not [c for c in w.persons[KNOWNOT].ledger if c.subject == "Hh"], "fixture: K must hold nothing on Hh"
-    for pid in (HOLDER, KNOWNOT):         # T knows both hearers (`known_persons`), so `opening_set` forms a `to` for each
+    for pid in (HOLDER, KNOWNOT):         # T knows both hearers (`known_persons`) and has seen each since he moved (`present_persons`, the shipped
+                                          # `telling_hearers` arm `seen_since_move`), so `opening_set` forms a `to` for each
         w.persons[T].ledger.append(Claim(f"c_knows_{pid}", T, pid, PQ.KNOWN_PERSON_CLAIM["predicate"], True, 0,
+                                         "firsthand", 80, "own"))
+        w.persons[T].ledger.append(Claim(f"c_sees_{pid}", T, "Hh", PQ.SEEN_PREDICATE, Seen(who=pid), 0,
                                          "firsthand", 80, "own"))
     return w
 
@@ -153,6 +157,26 @@ def test_a_lie_to_a_hearer_who_holds_the_cell_firsthand_lowers_the_liars_record_
     honest = _world(record_gain=0.5)
     _season(monkeypatch, honest, "tell", HOLDER)
     assert record(honest.persons[HOLDER], T, honest.fixtures) >= 1.0
+
+
+def _room_items(monkeypatch, verb):
+    """Every item `_items_of` seats in a sitting the one act of `verb` opens (S-R04.c3.07's observer: the real sitting, not a call of the seam)."""
+    seen, real = [], sigma._items_of
+
+    def spy(*a, **k):
+        out = real(*a, **k)
+        seen.extend(out)
+        return out
+    monkeypatch.setattr(sigma, "_items_of", spy)
+    _season(monkeypatch, _world(), verb, KNOWNOT)
+    return seen
+
+
+def test_a_spoken_lie_brings_its_false_word_to_the_sitting_and_a_tell_does_not(monkeypatch):
+    lied = _room_items(monkeypatch, "lie")
+    assert any(i.sincere is False and i.kind == "testimony" and i.source == T for i in lied), lied
+    told = _room_items(monkeypatch, "tell")
+    assert not any(i.sincere is False for i in told), told
 
 
 def test_the_control_tell_to_the_same_hearer_deposits_the_true_value(monkeypatch):
