@@ -5,7 +5,6 @@
 ## Open
 | item | where it lives | next step |
 |---|---|---|
-| Track T0.obs — IN FLIGHT | `workplans/valoria_workplan_v16.md` §7.2 card `T0.obs`; id blocks §4.5; open 74607db | built B36.01 B36.02 B36.04 B36.16 T0.02 T0.04 B36.17 B38.01 B38.02 · close none · session session_01Ub36iNZPLmgCWULjefND6T: the session writes its own id here in its first commit, stops if another session's is here · its first commit names the functions and keys it edits (§1.4.9) |
 | Track R01.readers — IN FLIGHT | `workplans/valoria_workplan_v16.md` §7.2 card `R01.readers`; id blocks §4.5; open `none yet` | built none · close none · session none: the session writes its own id here in its first commit, stops if another session's is here · its first commit names the functions and keys it edits (§1.4.9) |
 | Track R01.era — IN FLIGHT | `workplans/valoria_workplan_v16.md` §7.2 card `R01.era`; id blocks §4.5; open `74607db` (PR 1) | built B38.04 B38.05 · close none · session session_01Ub36iQfx3HMCVkfG1LwcGe: the session writes its own id here in its first commit, stops if another session's is here · its first commit names the functions and keys it edits (§1.4.9) |
 | Track R01.motion — IN FLIGHT | `workplans/valoria_workplan_v16.md` §7.2 card `R01.motion`; id blocks §4.5; open `none yet` | built none · close none · session none: the session writes its own id here in its first commit, stops if another session's is here · its first commit names the functions and keys it edits (§1.4.9) |

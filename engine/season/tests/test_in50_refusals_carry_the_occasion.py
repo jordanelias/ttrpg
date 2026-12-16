@@ -36,6 +36,10 @@ from engine.season.harness import probes as P
 from engine.season.state.carriers import Act, Event, Question, Scene, StateChange
 from engine.season.state.ids import H, ROOT, draw_factory
 
+import pytest
+
+pytestmark = pytest.mark.notice_off      # R07.fi B98.18: `notice_arm` ships `on`; this file reads what a bystander deposits
+
 ACTOR = "p_npc_033"          # Crown, seated in `build_realm(0)` (test_march.py's attacker)
 SCENE = "sc_in50"
 
