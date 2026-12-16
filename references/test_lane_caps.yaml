@@ -43,6 +43,7 @@ lanes:
       - batch: R04.c1-1
         added: 1
         behaviour: "test_staged_goals.py: ARC-47 on the realm, where she has heard who holds the seat the on-arm and the planted-lie arm stand on resolve with the need question first and one mark and the off-arm on watch with nothing marked, at the seed where she has not heard nothing is marked, and the docket names the king on the on-arm only"
+      - {batch: R07.fi-followup-notice, added: 1, behaviour: "the addressee of a Success give is served at every seed with notice_arm on, as the verb row's counterparty skips the notice draw"}
 
   engine:
     base: 1049
