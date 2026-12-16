@@ -9099,6 +9099,57 @@ rows:
     unblocks:  "a death of the Duchess opens a contested succession instead of a permanently vacant duchy. Revert: `conferral: null` on the row and delete the `successions` row"
     cite:      "[ASSUMPTION; medium; Jordan to correct]. Precedent: `off_duke_valorsmark`'s B21.51 `successions` row. BUILD-VERIFICATION (run once, not kept), seed 0: a planted death of p_npc_050 then WITNESS: `claimable_seats` names the seat for all three councillors (p_npc_071, p_npc_072, p_npc_081), and none of them holds it empty (`vacant_named` false: they stand at b_s_002_inn, b_s_014_barracks, b_s_006_cottage, she died at b_s_001_court); two seasons on no tell has reached them, so no `succeed` forms (`heirs_named` reads the claimant's own ledger, world_q.py heirs_named). The claim waits on the news, which is R07.fi's lane."
     source:    "provisional content pass (Jordan, 2026-12-16), lane L2; block P.content H-1641..1700"
+  - id:        H-1671
+    tier:      1
+    hole:      "PROVISIONAL-CONTENT: A SMITHY PLANNED AT SCHMIEDHOF (S-025), THE GUILD'S, so `build` reaches its effect in the shipped `ground` world. The one shipped `build` works (`works_dwelling_court`) is paid by S-001, which under `endowment_mode: ground` is a harbour alone and holds no timber, so every `build` was `build.refused` (`clause:write`, H-1481's cite). S-025's two seams yield ore 100 and timber 20 a season, which pays `works_cost.smithy` `{timber: 10, ore: 10}`. The built Site is the realm's first workshop (`recipes.arms` reads a `smithy`), so `craft` has somewhere to make goods once it leaves `withheld_verbs` (R04.c6's B98.35, not this row)."
+    kind:      "CONTENT"
+    owner:     "`engine/season/venues.yaml` (`planned_works`, row `works_smithy_schmiedhof`)"
+    grade:     "assumption"
+    default:   "none"
+    site:      "venues.yaml planned_works"
+    sweep:     []
+    unblocks:  "`build` executes (`site.built`, and `build.failed` on a lost draw); `work` forms on the built smithy (`works_sites`) and advances it toward the works' ceiling; `craft`'s workshop precondition (`world_q.makeable`) can be met"
+    cite:      "[ASSUMPTION; medium; Jordan to correct; revert: delete the row `works_smithy_schmiedhof` from `venues.yaml: planned_works`]. Premise: geography S-025 'Smithing village', T17 'Northern mines. Iron and copper. Guild operations.' (`systems/settlements/valoria_geography_v30.yaml`); precedent `works_dwelling_court` / `works_hearth_auerheim` (IN-45 M5 option (B)). P-01..P-15 govern no material economy; none is touched."
+    source:    "content lane L3 (economy, places, roads), 2026-12-16"
+
+  - id:        H-1672
+    tier:      1
+    hole:      "PROVISIONAL-CONTENT: A GRANARY HEARTH FOUNDED AT FELDMARK (S-009) BY THE GUILD COMPTROLLER. The model has no store-bearing Site kind (stores live on a Rung, never a Site), and nothing seeds a building's (`hearth`'s) stores as data (`venues.yaml` building rows take only `site:`; `arms_at_build` takes only arms kinds), so the one data route to a hearth that HOLDS grain is `found`, which moves the plan's stake (`works_cost.hearth` `{grain: 10}`) two-sided out of the paying rung into the hearth it founds. S-009's two fields yield grain 80 a season."
+    kind:      "CONTENT"
+    owner:     "`engine/season/venues.yaml` (`planned_works`, row `works_granary_feldmark`)"
+    grade:     "assumption"
+    default:   "none"
+    site:      "venues.yaml planned_works"
+    sweep:     []
+    unblocks:  "a second `found` occasion whose success writes an act-caused `Rung.stores` move (the stake), a stocked hearth at the realm's breadbasket"
+    cite:      "[ASSUMPTION; medium; Jordan to correct; revert: delete the row `works_granary_feldmark` from `venues.yaml: planned_works`]. Premise: geography T5 Feldmark 'Crown breadbasket. Hafenmark food dependency anchor.'; precedent `works_hearth_auerheim` (a founded hearth paid in grain)."
+    source:    "content lane L3 (economy, places, roads), 2026-12-16"
+
+  - id:        H-1673
+    tier:      1
+    hole:      "PROVISIONAL-CONTENT: LODGINGS AT THE CATHEDRAL OF HIMMELENGER (S-036), a `dwelling` works mastered by the Cardinal of Temperance and paid in timber by Himmelenger's own seam. Seven seated persons lodge in `b_s_036_cathedral` at `build_realm(0)`, which holds one dwelling (`world_q.capacity` counts dwelling Sites, `ED-SE-0051`)."
+    kind:      "CONTENT"
+    owner:     "`engine/season/venues.yaml` (`planned_works`, row `works_dwelling_himmelenger`)"
+    grade:     "assumption"
+    default:   "none"
+    site:      "venues.yaml planned_works"
+    sweep:     []
+    unblocks:  "a payable `build` of a dwelling (the court works' shape, which S-001 cannot pay), a second dwelling under the cathedral hearth and Himmelenger"
+    cite:      "[ASSUMPTION; medium; Jordan to correct; revert: delete the row `works_dwelling_himmelenger` from `venues.yaml: planned_works`]. Premise: geography S-036 'Sovereign ecclesiastical city-state'; precedent `works_dwelling_court`. Not the Church's buildings themselves (worship, templar_quarters, school), which are R04.c6/2's B11F1.02 content row."
+    source:    "content lane L3 (economy, places, roads), 2026-12-16"
+
+  - id:        H-1674
+    tier:      1
+    hole:      "PROVISIONAL-CONTENT: `copying`'s `trained_at` reads `[school]`, was `[archive]`, which is no `site_kinds` member and no venue slug. `school` is B11F1.01's kind (H-1342, 'schools/monasteries'). The column still has no reader in `engine/season` or `modules` (H-row of R04.c6/1's close, reading (5)): the edit makes the value nameable, it moves no game state."
+    kind:      "CONTENT"
+    owner:     "`references/descriptor_registry.yaml` (`capabilities.rows.copying.trained_at`), exported by `tools/export_descriptors.py` to `engine/engine_params/descriptors.json`"
+    grade:     "assumption"
+    default:   "none"
+    site:      "references/descriptor_registry.yaml capabilities.rows.copying"
+    sweep:     []
+    unblocks:  "a `no_training_place` reader, when one is built, can validate `trained_at` against `site_kinds` without rejecting this row"
+    cite:      "[ASSUMPTION; medium; Jordan to correct; revert: set `trained_at: [archive]` and re-run `python tools/export_descriptors.py`]. Precedent: `arms`'s `trained_at: [barracks, garrison]`, both `site_kinds` members."
+    source:    "content lane L3 (economy, places, roads), 2026-12-16"
 
 discharges:
   D1:   "row:H-01"
