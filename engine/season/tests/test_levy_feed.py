@@ -137,8 +137,8 @@ def _recording(monkeypatch):
         seen.append((tuple(sum(s) for s in inp.weights), kw))
         return real.fn(inp, rng, **kw)
     monkeypatch.setattr(MB, "entry_for", lambda prize, module: (SimpleNamespace(fn=fn), None))
-    # B30.05: two against six single persons route to the squad entry. A levy ration is `resolve_field`'s arm (`troops_a`/`troops_b`), and a person who is no cohort is exempt from the
-    # larder draw (`world_q.subsistence_draw`, ED-IN-0255), so these tests read the arm on the headcount entry they record.
+    # B30.05: two against six single persons route to the squad entry. A levy ration is `resolve_field`'s arm (`troops_a`/`troops_b`), and the squad entry reads neither, so
+    # these tests read the arm on the headcount entry they record. (The squad route still debits the ration: `test_a_squad_field_still_debits_the_ration_it_does_not_field_by`.)
     monkeypatch.setattr(MB, "squad_field", lambda w, inp: False)
     return seen
 

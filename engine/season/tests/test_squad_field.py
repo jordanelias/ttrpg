@@ -3,8 +3,7 @@
 Lane: mass_battle (`modules/mass_battle/squad.py::resolve_squad` and the scale rule in `seam/wrappers/mass_battle.py::resolve`). Class: game state throughout (a field the entry
 fought: its parts' shares, its pairings, its trace; the world a march folded).
 
-GATE 1 READING. `build_realm(2)` at one season fights NO field (nothing is pinned here for that: `engine/season/hole_register.yaml` H-581's neighbour records that the realm fights none at
-one or two seasons), so no squad field forms there and gate 1 is read on a HAND-BUILT three-against-two world folded through the real driver (`test_march.py`'s `_fold_one`).
+GATE 1 READING. `build_realm(2)` at one season fights NO field (nothing is pinned here for that: `engine/season/hole_register.yaml` H-943 (B20's close reading) records that the realm fights none at one season; at two seasons seeds 0 and 2 each fire one squad field, H-1621), so no squad field forms there and gate 1 is read on a HAND-BUILT three-against-two world folded through the real driver (`test_march.py`'s `_fold_one`).
 """
 from __future__ import annotations
 

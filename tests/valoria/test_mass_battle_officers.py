@@ -338,8 +338,8 @@ def test_a_felled_officer_falls_once_though_his_unit_is_in_contact_with_two_offi
     assert not any(m for n, m in moved.items() if n != 'a1'), moved
 
 
-def test_a_fall_is_kept_by_side_and_unit_name_since_two_armies_may_name_a_unit_alike():
-    """Unit names repeat across armies (`line`, `line_2`, ...). A's `u` officer falls in his pair with B's `u`; A's other unit `w` is in contact with that same B `u`, whose officer has NOT
+def test_a_fall_is_kept_by_person_since_unit_names_repeat_and_one_officer_may_command_two_units():
+    """The fall is kept by officer, not by unit name: unit names repeat across armies (`line`, `line_2`, ...), and one officer may command two units. A's `u` officer falls in his pair with B's `u`; A's other unit `w` is in contact with that same B `u`, whose officer has NOT
     fallen, so that pair still fights its round. Both pairs are asked of the `duel` (counted), and only A's `u` loses morale."""
     from modules.mass_battle.core.contact import find_contacts
     from modules.mass_battle.massbattle import _window_hook
@@ -362,3 +362,15 @@ def test_a_fall_is_kept_by_side_and_unit_name_since_two_armies_may_name_a_unit_a
         on_window(6)
     assert sorted(asked) == [('oa', 'oc'), ('ow', 'oc')], asked
     assert a.units[0].eff_morale < before[(0, 'u')] and a.units[1].eff_morale == before[(0, 'w')] and b.units[0].eff_morale == before[(1, 'u')]
+    # one person officering BOTH of A's units: he falls in his first pair and fights no second pair, and his second unit loses nothing
+    a2 = army('A', ((20, 'oa', 'u'), (24, 'oa', 'w')), 1)
+    b2 = army('B', ((22, 'oc', 'u'),), -1)
+    asked.clear()
+    inputs2 = tuple(((ua.name, ub.name), PersonalCombatInput(claimants=(ua.officer_record.person, ub.officer_record.person), ends=(4, 4), wound_quantities=("felled",)))
+                    for ua in a2.units for ub in b2.units)
+    w_before = a2.units[1].eff_morale
+    on_window2, _t2, _u2 = _window_hook(None, (), a2, b2, 100, duel=duel, duel_inputs=inputs2)
+    with rngsource.using(draw.seeded(draw.H2("b30_03_one_officer_two_units", 1))):
+        on_window2(6)
+    assert asked == [('oa', 'oc')], asked
+    assert a2.units[1].eff_morale == w_before
