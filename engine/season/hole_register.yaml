@@ -9446,12 +9446,12 @@ rows:
     kind:      "NUMBER"
     owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.enmity_floor` the one home. READER: `engine/season/decision/options.py::_enmity_context` (`VIOLENCE_CONTEXT_READERS['enmity']`)"
     grade:     "assumption"
-    default:   "-2.0 -- SHIPPED, the control [ASSUMPTION; medium; Jordan to correct; revert: -2.0]: below the clamp's -1, so no stance reaches it, `enmity` never holds and no `fight` forms under it"
+    default:   "-0.08 -- SHIPPED (B98.50) [ASSUMPTION; medium; Jordan to correct; revert: -2.0, the control: below the clamp's -1, so no stance reaches it and `enmity` never holds]: the most hostile of the realm's own hostile `held_against` shares at build (seeds 0-7: -0.2, -0.16, -0.12, -0.08, -0.04, 0) at which the shipped realm's band holds"
     site:      "Fixtures enmity_floor, read by `decision/options.py::_enmity_context` once per (actor, subject) pair that `fight`'s earlier contexts did not admit and the actor holds a row against"
-    sweep:     ["-2 (the control, SHIPPED: unreachable)", "-1 (full enmity only)", "-0.5", "0 (every hostile stance: the falsifier, the realm band's upper bound fails)"]
+    sweep:     ["-2 (the control: unreachable)", "-0.12 (forms none at seeds 0-7, two seasons: the band's lower bound fails)", "-0.08 (SHIPPED)", "0 (every hostile stance: the source's falsifier; at two seasons it reads the same count as -0.08, so its upper bound is not observed failing)"]
     unblocks:  "B37.14's access draw (an own-motive attack that reaches a guarded target), and B98.50's flip into the realm's band"
-    cite:      "B37.13. CONTROL: at -2.0 the seed-0 one-season realm hash is B37.12's. `engine/season/tests/test_cr87_violence_contexts.py::test_enmity_forms_only_with_both_conjuncts` and `::test_rival_title_holder_with_hostile_stance_forms_it` plant the floor reachable (-0.5) and read the context form with both conjuncts and not with either alone."
-    source:    "workplan v12 B37.13 (R04.c5's H block slot 1)"
+    cite:      "B98.50 READING (the shipped realm, `build_realm(seed)`, seeds 0-7, two seasons, in-process): `fight` formed under `enmity` per seed [1,0,0,0,0,0,0,0] at -0.08 and at 0 (the one: p_npc_013 at seed 0), [0]*8 at -0.12; no seat-holder at build dies in season 0 at any of the three. No person holds a dispute at build, so the source's list (`held_against` over the dispute holders) is empty; it was widened to every hostile pair's share (a context nobody can reach ships inert). HASH(0, 2): bdd3f78322d6184fb3c89bd56d50bb99 at -2.0 (the control) -> a2135546eeb5c1f1d18b49310b8b346e at -0.08; seeds 1-7 unmoved. B37.13: CONTROL: at -2.0 the seed-0 one-season realm hash is B37.12's. `engine/season/tests/test_cr87_violence_contexts.py::test_enmity_forms_only_with_both_conjuncts` and `::test_rival_title_holder_with_hostile_stance_forms_it` plant the floor reachable (-0.5) and read the context form with both conjuncts and not with either alone."
+    source:    "workplan v12 B37.13 (R04.c5's H block slot 1); B98.50 (the flip)"
 
   - id:        H-1322
     tier:      1
@@ -9472,12 +9472,12 @@ rows:
     kind:      "NUMBER"
     owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.surprise_level` the one home. READER: `engine/season/seam/wrappers/combat.py::combat_input`"
     grade:     "assumption"
-    default:   "None -- SHIPPED, the control [ASSUMPTION; medium; Jordan to correct; revert: None]: no edge, `expected_by` not asked, every hash stands"
+    default:   "moderate -- SHIPPED (B98.51, the source's reading arm, once B98.50 gave an own-motive attack a context) [ASSUMPTION; medium; Jordan to correct; revert: None, the control: no edge, `expected_by` not asked]"
     site:      "Fixtures surprise_level, read once per `combat_input` call (every dealt fight and every estimate); refused at load outside None and `LEVEL_SIGMA`"
-    sweep:     ["None (the control, SHIPPED)", "minor", "moderate"]
+    sweep:     ["None (the control)", "minor", "moderate (SHIPPED, B98.51)"]
     unblocks:  "B98.51's flip: an ambush is not a fair duel, once `enmity` (B37.13) forms an attack its target did not expect"
     cite:      "B37.15. CONTROL: at None the seed-0 one-season realm hash is B37.14's (11e6600a...). MODULE GATE: `systems/combat/combat_engine_v1/workbench/opener_edge_probe.py`, 6,000 fights per arm, mirror pair at the class defaults: the opener felled 0.3457 at None and 0.3160 at `moderate` (difference 0.0297 +/- 0.0168). SEASON READING: at `moderate` the seed-0 season-1 realm's 18 `combat_input` calls all carry None (every target expected his attacker: no own-motive context is on), so the hash is unmoved there too. `engine/season/tests/test_season_opener_edge.py` plants `moderate`."
-    source:    "workplan v12 B37.15 (R04.c5's H block, the next free id; the plan named slot 8)"
+    source:    "workplan v12 B37.15 (R04.c5's H block, the next free id; the plan named slot 8); B98.51 (the flip)"
 
 discharges:
   D1:   "row:H-01"

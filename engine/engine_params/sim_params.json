@@ -3,11 +3,11 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 125,
-    "total": 586,
-    "uncited": 461,
+    "total": 587,
+    "uncited": 462,
     "of_which_assumption_grade": 7
   },
-  "count": 586,
+  "count": 587,
   "by_module": {
     "engine.dice_engine": 13,
     "engine.season": 52,
@@ -16,7 +16,7 @@
     "fieldwork": 15,
     "overview": 5,
     "threadwork": 28,
-    "engine.season.settings": 295,
+    "engine.season.settings": 296,
     "engine.season.realm": 10
   },
   "params": [
@@ -54479,11 +54479,11 @@
     {
       "key": "engine.season.settings.body_mark_model",
       "name": "body_mark_model",
-      "value": "deepest_gate",
+      "value": "drawn",
       "kind": "other",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "`H-258`, swept none (control) / deepest_gate (SHIPPED) / drawn (B14.23, flipped by B15)",
+      "note": "`H-258`, swept none (control) / deepest_gate / drawn (SHIPPED, B98.04)",
       "citation": null,
       "citation_grade": null
     },
@@ -56933,11 +56933,11 @@
     {
       "key": "engine.season.settings.enmity_floor",
       "name": "enmity_floor",
-      "value": -2.0,
+      "value": -0.08,
       "kind": "scalar",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "`H-1321`, swept -2 (control, SHIPPED: unreachable) / -1 (full enmity only) / -0.5 / 0 (every hostile stance)",
+      "note": "`H-1321`, swept -2 (control: unreachable) / -0.12 (forms none: the band's lower bound fails) / -0.08 (SHIPPED) / 0 (every hostile stance)",
       "citation": null,
       "citation_grade": null
     },
@@ -56949,6 +56949,17 @@
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
       "note": "`H-1322`, swept plain / routine (SHIPPED) / demanding / hard",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.surprise_level",
+      "name": "surprise_level",
+      "value": "moderate",
+      "kind": "other",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-1323`, swept None (control) / minor / moderate (SHIPPED, B98.51)",
       "citation": null,
       "citation_grade": null
     },

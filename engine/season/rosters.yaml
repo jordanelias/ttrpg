@@ -3778,7 +3778,7 @@ rosters:
       dispute against the subject (`person_q.holds_dispute`, the reader `challenge` uses), or the subject holds a seat a title he holds may
       claim (`SUCCESSIONS`' list form: a rival for the seat, by his own ledger's `holders_named`) -- and (2) hostility -- his own rows against
       the subject (`person_q.held_against`, the reader `own_stance_declines` uses), as a share of `STANCE_MAX`, at or below `Fixtures
-      enmity_floor`, whose shipped value no stance reaches (H-1321). No new relation is stored. The doer's side of ED-IN-0337's criminal
+      enmity_floor` (H-1321: shipped -0.08 by B98.50; -2.0, which no stance reaches, is the control). No new relation is stored. The doer's side of ED-IN-0337's criminal
       context (HAPPENINGS-C) [ASSUMPTION; medium; Jordan to correct; revert: drop the member].
       B10.61 READING, KEPT: it reads the world's contexts (a war, a warrant, a deed done to him), none of them his own
       state, so `OwnStateReader` cannot answer it. Without it `fight` forms on 4170, 4049 and 4344 more
