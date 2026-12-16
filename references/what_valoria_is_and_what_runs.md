@@ -87,7 +87,7 @@ outcomes back up. No session boundaries, no GM adjudication, no `GameMode` enum.
 - Continuous mode: `Normal(0.40·N, 0.800·√N)`, so pools and obstacles may be fractional.
 - σ-leverage (`sigma_leverage.py`): named advantage levels (minor .25 → major 1.0) become a μ-shift,
   soft-capped at `1.5·tanh(x/1.5)`.
-- **One ladder for every scale.** A subsystem does not vary it: no wrapper passes the `BandExtension` veto seam (ED-SC-0032), which itself leaves at R05.del/2. No
+- **One ladder for every scale.** A subsystem does not vary it: no wrapper passes the `BandExtension` veto seam (ED-SC-0032), which is slated to leave at R05.del/2, listed for Jordan's overrule. No
   holdout remains (`tests/valoria/test_degree_ladder_single_owner.py` holds an empty `HELD`).
 
 ---
