@@ -32,7 +32,7 @@
 #             faction; a faction goal derives only from a faction goal. Acyclic.
 #   axis:     optional (CL-THRUST B2.1): a `rosters.yaml: thrust_axes` member, the line this goal's thrust runs
 #             along. Refused on an `orientation` row -- it mints no Proposition, so no one can be committed to
-#             it. B38.52 drafts one on each non-orientation row whose aim a `thrust_axes` member names (`# axis: seed (D-19)`).
+#             it. B38.52 drafts one on each non-orientation row whose aim a `thrust_axes` member names (`# axis: seed (D-19)`). No code reads `Goal.axis` yet (premise-check, R06.ch: stripping all eight changes no hash): the values are drafted content that waits for its reader.
 #   source:   a provenance string (`offices.yaml`'s `source:` precedent).
 #   switch:   (v12 B21d.06) a `Fixtures` bool, carried by every row of the top-level `switched_goals:` and by no row of `goals:`.
 #             The row is SHIPPED OFF: held apart from the realm's goals and seeded only while the switch is on (`data/goals.py::switched`).
