@@ -148,6 +148,7 @@ suites:
     - cr81_realm_acquaintances
     - cr82_ledger_retention
     - deed_trail_at_place
+    - doubted_paper
     - fi01_graded_inquiries
     - fi03_trail
     - fi_evidence_interface

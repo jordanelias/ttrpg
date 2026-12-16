@@ -234,6 +234,9 @@ lanes:
       - batch: R04.c7-B26.01
         added: 3
         behaviour: 'test_questioning.py (B26.01): a press brings the questioner one level in his engagement draw with the roll''s obstacle terms equal to a calm one''s and a share that is neither zero nor one; the man an interview questions holds (questioner, questioned_about, topic) firsthand after any admitted interview, and none after a refused one or with the deposit off; and a press that engages him lowers his regard of the questioner by one step where a calm one lowers none'
+      - batch: R04.c7-B26.02
+        added: 1
+        behaviour: 'test_doubted_paper.py (B26.02): person_q.doubted names the subject of a held claim whose predicate is a covert kind with a true value, and nothing for a false value, a non-covert predicate or an empty ledger'
   engine:
     base: 1043
     warrants:
