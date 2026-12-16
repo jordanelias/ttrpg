@@ -1984,8 +1984,9 @@ def opportunity_key(verb: str, subject, operands) -> Optional[tuple]:
     # (ids must stay distinct), but an opportunity is the verb on the subject (and counterparty) for
     # the ACTOR, however many seats could have done it: the key's shape must not depend on how many
     # seats the person holds at the moment, or a seat gained or lost mid-season would let one
-    # realised act be realised again. A refused act through the wrong seat is never recorded (the
-    # driver records REALISED acts only), so it does not bar the same act through the right seat.
+    # realised act be realised again. A refused act through the wrong seat is never in the REALISED set (the
+    # driver records realised acts only), and a PRECONDITION refusal is closed per seat by `refusal_key` below, so neither bars the same act
+    # through the right seat.
     # Two seat-acts formed in ONE deliberation share this key and BOTH survive: `loop/deliberate.py`
     # filters only against what EARLIER laps realised (`_drop_what_was_already_done`, one call
     # site) and a queued scene is released without re-filtering, so the key bars a twin only across
@@ -1993,6 +1994,14 @@ def opportunity_key(verb: str, subject, operands) -> Optional[tuple]:
     if other is None or other == subject:
         return (verb, subject)
     return (verb, subject, other)
+
+
+def refusal_key(verb: str, subject, operands, via) -> Optional[tuple]:
+    """WHAT A PRECONDITION REFUSAL CLOSES (S-R03.01): `(opportunity_key, via)`, the opportunity through the SEAT that was refused, `None` where it names no opportunity.
+    The seat is here, and not in `opportunity_key`, because a refusal through one seat says nothing of another, while a realised act is the actor's whatever the seat.
+    ONE OWNER, BOTH SITES: `loop/driver.py` (writes it) and `loop/deliberate.py` (reads it)."""
+    key = opportunity_key(verb, subject, operands)
+    return None if key is None else (key, via)
 
 
 def _check_sparse_table(name: str, cells: dict, rows: "set|tuple", row_what: str,

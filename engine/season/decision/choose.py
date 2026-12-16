@@ -479,7 +479,7 @@ def goal_lean(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Optiona
         return 0.0
     lean = memo[_AIM]
     if q.about not in lean:
-        goal = goals_data.goal(q.about)
+        goal = goals_data.goal(q.about, fx)          # B47.08: the world's own rows ride the `fx` it handed down (a drawn Tension's), no World
         live = goal is not None and any(t.kind == "commit" and t.live and t.object == q.about for t in p.tenures)
         lean[q.about] = to_axes(goal.pursuits) if live else None
     axes = lean[q.about]
@@ -521,7 +521,7 @@ def duty_term(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Optiona
     out = 0.0
     # His office first: a man who holds no seat of a faction reads no question here (the question is asked only of an officer).
     if memo[_DUTY] and q is not None and q.source == "need":
-        goal = goals_data.goal(q.about)
+        goal = goals_data.goal(q.about, fx)          # B47.08, as `goal_lean`
         if goal is not None and goals_data.org_faction(goal.org_kind, goal.org) in memo[_DUTY]:
             out = goal_lean(p, c, fx, memo, odds, q, weight)
     if answers_challenge(c):

@@ -8,6 +8,8 @@ A draw is keyed `H(world_seed, tick, actor, "roll:reconstruct:<act id>")`, so th
 """
 from __future__ import annotations
 
+import pytest
+
 from unittest import mock
 
 from engine.season.data.fixtures import DEFAULT_FIXTURES
@@ -17,7 +19,7 @@ from engine.season.harness.scenarios import hear, step
 from engine.season.loop.driver import SeasonDriver
 from engine.season.state.attribution import live_cover
 from engine.season.state.carriers import Act, Site
-from engine.season.harness.flat_fold import flat_fold
+from engine.season.harness.flat_fold import flat_fold, journeys_arrive
 
 DOER, FINDER, BYSTANDER = "p_other", "p_high", "p_low"
 DEED, SITE, COVER = "site.damaged", "site_x", "rec:cv"
@@ -40,9 +42,11 @@ def _deed(fixtures, seed: int = 1, cover=None, bystander: bool = False):
         assert [e.kind for e in step(w, d, Act(id="cv", actor=DOER, verb="conceal", payload={"subject": DOER}))] == ["cover.assumed"]
         assert live_cover(w, DOER) == COVER
         w.records[COVER].forgery_quality = cover
-    if bystander:
-        assert [e.kind for e in step(w, d, Act(id="by_mv", actor=BYSTANDER, verb="move", payload={"to": "D"}))] == ["travel.moved"]
-    assert [e.kind for e in step(w, d, Act(id="mv", actor=DOER, verb="move", payload={"to": "D"}))] == ["travel.moved"]
+    with pytest.MonkeyPatch.context() as mp:                                           # B22.08: a journey is drawn (`a task`); the walk to the Site is planted to arrive, the question is the find
+        journeys_arrive(mp)
+        if bystander:
+            assert [e.kind for e in step(w, d, Act(id="by_mv", actor=BYSTANDER, verb="move", payload={"to": "D"}))] == ["travel.moved"]
+        assert [e.kind for e in step(w, d, Act(id="mv", actor=DOER, verb="move", payload={"to": "D"}))] == ["travel.moved"]
     with mock.patch.object(_resolve_mod, "degree_of", lambda *a, **k: "Success"):       # B12c.08: `sabotage` is drawn (`a task`); the deed is planted at Success, the question is the find
         assert [e.kind for e in step(w, d, Act(id="sab", actor=DOER, verb="sabotage", payload={"site": SITE}))] == [DEED]
     w.tick += 1
