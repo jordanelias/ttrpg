@@ -7493,6 +7493,10 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
     # `found` and `build` form only on those whose plan their `works_verbs` roster holds. `()` for every man who holds no unmade works.
     if out and works:
         out[:1] = [replace(out[0], works=works)]
+    # v14 B51.02 (R-6, AX-7's scope clause): THE VERBS THE CONSTITUTION IN FORCE MAKES UNLAWFUL RIDE EVERY QUESTION he answers, so `decision/options.py` -- which holds no World -- forms none of them. `()` as shipped,
+    # and then no question is touched; the fold's `lawful` is the backstop for an act formed anyway.
+    if out and (unlawful := verbs_unlawful(w)):
+        out = [replace(q, unlawful=unlawful) for q in out]
     return out
 
 
@@ -9230,3 +9234,24 @@ def constitution_in_force(w: World) -> str:
         return w.fixtures.get("default_constitution")
     authority = AUTHORITY_BY_FACTION.get(FACTION_BY_PROP.get(faction_holding(w, t.subject)))
     return next((rid for rid, row in CONTEXT["constitutions"].items() if authority is not None and own_authority(row) == authority), next(iter(CONTEXT["constitutions"])))
+
+
+def verbs_unlawful(w: World, in_force: Optional[str] = None) -> tuple:
+    """B51.02 (J-1, J-5): THE VERBS THE CONSTITUTION IN FORCE MAKES UNLAWFUL -- its `arrangements.yaml: context.constitutions` row's `unlawful_verbs`. A Query computed when read, the one
+    reader of the list: `lawful` (the fold's backstop and a proceeding's refusal) and `questions_for` (the slot `decision/options.py` declines on) both ask it. `()` without reading the head
+    seat where no row lists a verb, as shipped. `in_force` is the constitution a caller has read already (`proceeding_input`), so the seat is read once."""
+    if not any(c["unlawful_verbs"] for c in CONTEXT["constitutions"].values()):
+        return ()
+    return tuple(CONTEXT["constitutions"][in_force or constitution_in_force(w)]["unlawful_verbs"])
+
+
+def lawful(w: World, verb: str, row: Optional[dict] = None, in_force: Optional[str] = None) -> bool:
+    """B51.02 (J-1, J-5; R-6): IS THE ACT LAWFUL UNDER THE CONSTITUTION IN FORCE -- false where its row names `verb` unlawful (`verbs_unlawful`), or, for a proceeding's arrangement `row`, where its
+    `unlawful` names the row's id, or the row's rite and the row is not of the constitution's own authority (`own_authority`: the one it weighs most; a rite it names stays lawful in a row of
+    that authority, V2 p4 §L 12). It never reads `consented`: the licence is B24a.01's, and both are conjuncts of one admission. `in_force` as `verbs_unlawful`'s."""
+    if verb in verbs_unlawful(w, in_force):
+        return False
+    if row is None:
+        return True
+    c = CONTEXT["constitutions"][in_force or constitution_in_force(w)]
+    return row["id"] not in c["unlawful"] and not (row["rite"] in c["unlawful"] and row["authority"] != own_authority(c))

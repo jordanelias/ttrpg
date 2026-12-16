@@ -9559,6 +9559,19 @@ rows:
     cite:      "`engine/season/tests/test_constitution.py::test_a_vacant_head_seat_reads_the_authored_default` (each arm read of a vacant seat; a holder no row names reads the first row, never the default). A shipped realm's head seat is held in every season at seeds 0 and 1 (v14 B51.01 SOURCE), so the default is read by no shipped play and the hash is what it was."
     source:    "workplan v16 B51.01 (v14 B51.01; R01.motion's H block, slot 6)"
 
+  - id:        H-1147
+    tier:      1
+    hole:      "WHICH VERBS EACH CONSTITUTION MAKES UNLAWFUL -- `arrangements.yaml: context.constitutions.<row>.unlawful_verbs` (v16 B51.02; J-1 'may make acts available or unavailable', J-5, R-6). `world_q.lawful` reads the list of the constitution in force: the verbs it names are not formed (`Question.unlawful`, declined in `decision/options.py`) and are refused at the fold (`loop/resolve.py::_admits`, the `lawful` clause; a keyed row's key `<verb>.unlawful` is written by the loader from the lists). The cells are Jordan's authored content and no document names a verb for any constitution."
+    kind:      "RULING"
+    owner:     "Jordan, who authors the lists; `engine/season/arrangements.yaml: context.constitutions` the one home (`data/arrangements.py::_CONSTITUTION_KEYS`; `data/verbs.py` refuses a member that is no verb row). READER: `engine/season/queries/world_q.py::verbs_unlawful`, through `lawful` and `questions_for`"
+    grade:     "assumption"
+    default:   "`[]` on every row, SHIPPED, the control (`[ASSUMPTION; Jordan to correct; revert: none needed, it is the world before the key existed]`): no verb is declined or refused, and the key `<verb>.unlawful` is written for no row"
+    site:      "`unlawful_verbs` of each of `crown`, `theocracy`, `commune`, read by `world_q.verbs_unlawful` only after the head seat's constitution is read, and not read at all while every list is empty; a member that names no row of `verb_table.yaml` refuses the load of the verb table"
+    sweep:     ["[] (the control, SHIPPED)", "[requisition] on crown (hand-built, `test_constitution.py`)", "[tell] on crown (hand-built: a listed verb the person is not formed on changes nothing but the list on his question)"]
+    unblocks:  "a constitution that forbids an act outright (a theocracy that forbids `challenge`), so that the person does not form it and the fold would refuse it once; B51.52's Record that changes the law then moves which list is read"
+    cite:      "`engine/season/tests/test_constitution.py::test_an_unlawful_verb_is_not_offered` (the list stamped on the question and the verb dropped from the opening set) and `::test_an_unlawful_act_formed_anyway_is_refused_at_the_fold` (the fold's refusal, in the kind the loader derived). The shipped lists are empty, so no shipped play reads a list and the hash is what it was."
+    source:    "workplan v16 B51.02 (v14 B51.02; R01.motion's H block)"
+
   - id:        H-1261
     tier:      1
     hole:      "HOW ILL A TENDERED DOCUMENT'S TERMS SIT WITH ITS RECEIVER. `Fixtures.unwelcome_step`, the obstacle one unit of the receiver's hostile valuation of a document's terms against his own pursuits is worth in the term `unwelcome` (OBS §2 member 19; S1-B §1, `give`'s draw). S1-B names the member and the fixture and no value, so it ships at its control 0."

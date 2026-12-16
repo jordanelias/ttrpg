@@ -92,7 +92,7 @@ _RITE_KEYS = frozenset({"id", "genre", "live", "bears", "reply", "silence", "iss
 _RITE_HEARING_KEYS = frozenset({"faults", "disclosed"})
 _BENCH = "bench"       # the third key of a rite's `moves:` (the bench's own moves); `SIDES` are the two a room's speakers take
 # the context tables' own field names (V2 p2 §I); an age's fields are the `GROUNDS`, a constitution's `power` the `AUTHORITIES`
-_CONSTITUTION_KEYS = frozenset({"unlawful", "gravity", "standard", "reason_lean", "admits_add", "admits_drop", "power", "silence", "floor"})
+_CONSTITUTION_KEYS = frozenset({"unlawful", "unlawful_verbs", "gravity", "standard", "reason_lean", "admits_add", "admits_drop", "power", "silence", "floor"})
 _STRIFE_KEYS = frozenset({"turns", "unrest", "gravity", "care_want"})
 _CONTEXT_TABLES = ("ages", "constitutions", "strife")
 
@@ -276,6 +276,7 @@ def _load_context(ctx) -> dict:
             row[k] = tuple(row[k] or ())
             _refuse_any_not_in(name, "context row", f"`{k}` kind(s)", row[k], MATTERS, "`rosters.yaml: matters`")
         row["unlawful"] = tuple(row["unlawful"] or ())
+        row["unlawful_verbs"] = tuple(row["unlawful_verbs"] or ())     # B51.02: verb rows; `data/verbs.py` refuses a member that is no row (this module cannot import it)
         power = row["power"]
         if not isinstance(power, dict) or set(power) != set(AUTHORITIES) or not all(is_number(w) and w >= 0 for w in power.values()):
             raise SystemExit(f"arrangements.yaml: `context` row {name!r} has `power: {power!r}`, not a weight of 0 or more for each of "

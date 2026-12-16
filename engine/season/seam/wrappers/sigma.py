@@ -2083,14 +2083,6 @@ def _power(w: Any, pid: str, regime: dict) -> tuple:
     return rank + modifier + regime["power"].get(AUTHORITY_BY_FACTION.get(top.faction), 0.0), rank
 
 
-def _lawful(regime: dict, row: dict) -> bool:
-    """A regime's `unlawful` names rites or rows; it is keyed on the row requested, and a rite it names stays lawful in a row of the regime's
-    own authority (the one it weighs most; none where it weighs two alike) (V2 p4 §L 12)."""
-    top = max(regime["power"].values())
-    own = [a for a, x in regime["power"].items() if x == top]
-    return row["id"] not in regime["unlawful"] and not (row["rite"] in regime["unlawful"] and row["authority"] != (own[0] if len(own) == 1 else None))
-
-
 def _rite_of(fx: Any, verb: str, row: dict, effort: int, regime: dict, strife: dict) -> Rite:
     """The rite's cells with the row's, then the context's deltas (V2 p2 §B, §I). Every number here is a cell of a table or a setting.
 
@@ -2310,7 +2302,7 @@ def proceeding_input(w: Any, claimants: list, *, verb: str, subject: Optional[st
     gone = [x for x in (fid, aid, arranger) if x is not None and x not in w.persons]
     if gone:
         _refuse("absent", f"{gone[0]} is not in the world (a party or arranger who is gone)")
-    if not _lawful(regime, row):
+    if not _world_q.lawful(w, verb, row, in_force):      # B51.02: the one owner of what a constitution forbids (a verb, a rite, a row); the refusal's text is unchanged
         _refuse("unlawful", f"{row['id']} is not lawful under {in_force}")
     venue = place_of(w, topic) or place_of(w, fid)         # [ASSUMPTION; Jordan to correct: the matter's place, not the actor's (the seam's own rule is the act's venue: loop/sides.py); basis: B24p.13's builder reads the matter's venue]
     floor = row["floor"] if regime["floor"] is None else regime["floor"]

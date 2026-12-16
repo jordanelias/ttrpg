@@ -224,7 +224,7 @@ rites:
 # The constitution's `gravity` delta is V2 p2 §I's (theocracy +0.5, crown and commune 0). A constitution's `power` is the model's `power` dict: the weight of
 # each authority it names, and 0 for each it does not (the model reads `.get(auth, 0.0)`, as `_power` does), so a crown weighs the polity and
 # no other seat, a theocracy the church at 2.0, a commune the guild; the loader takes a weight of 0 or more. `ages`: a weight for each ground
-# (`rosters.yaml: grounds`). `constitutions`: `unlawful` names rites or arrangement ids; `standard` and `reason_lean` are deltas on the row's;
+# (`rosters.yaml: grounds`). `constitutions`: `unlawful` names rites or arrangement ids (a proceeding's row, refused at `proceeding_input`); `unlawful_verbs` names verb rows (`verb_table.yaml`), neither offered nor admitted under it (`world_q.lawful`, B51.02: content, shipped empty on every row); `standard` and `reason_lean` are deltas on the row's;
 # `admits_add`/`admits_drop` are `matters` members; `power` weighs each `authorities` member; `silence`/`floor` override the rite's and the
 # row's. `strife`: `turns` (whole, added to the row's), `unrest`, `gravity`, `care_want`. [ASSUMPTION; Jordan to correct: the table's key
 # set and every control value.]
@@ -237,9 +237,9 @@ context:
     age_of_faith: {evidence: 1.0, consequence: 0.8, authority: 1.4, solidarity: 1.0}
     mercantile:   {evidence: 1.0, consequence: 1.4, authority: 0.8, solidarity: 1.0}
   constitutions:
-    crown:     {unlawful: [], gravity: 0, standard: 0, reason_lean: 0, admits_add: [], admits_drop: [], power: {parties: 0.0, polity: 1.0, church: 0.0, guild: 0.0, none: 0.0}, silence: null, floor: null}
-    theocracy: {unlawful: [debate, parliamentary_debate, council_of_state], gravity: 0.5, standard: 1, reason_lean: -0.1, admits_add: [confession, oath], admits_drop: [precedent], power: {parties: 0.0, polity: 0.0, church: 2.0, guild: 0.0, none: 0.0}, silence: admits, floor: null}
-    commune:   {unlawful: [inquisition, inquisition_hearing, examination], gravity: 0, standard: -1, reason_lean: 0, admits_add: [rumour], admits_drop: [], power: {parties: 0.0, polity: 0.0, church: 0.0, guild: 1.0, none: 0.0}, silence: null, floor: open}
+    crown:     {unlawful: [], unlawful_verbs: [], gravity: 0, standard: 0, reason_lean: 0, admits_add: [], admits_drop: [], power: {parties: 0.0, polity: 1.0, church: 0.0, guild: 0.0, none: 0.0}, silence: null, floor: null}   # [JUSTIFIED: hole_register.yaml H-1147, `unlawful_verbs: []` is the control, the verbs are Jordan's content]
+    theocracy: {unlawful: [debate, parliamentary_debate, council_of_state], unlawful_verbs: [], gravity: 0.5, standard: 1, reason_lean: -0.1, admits_add: [confession, oath], admits_drop: [precedent], power: {parties: 0.0, polity: 0.0, church: 2.0, guild: 0.0, none: 0.0}, silence: admits, floor: null}   # [JUSTIFIED: hole_register.yaml H-1147, `unlawful_verbs: []` is the control, the verbs are Jordan's content]
+    commune:   {unlawful: [inquisition, inquisition_hearing, examination], unlawful_verbs: [], gravity: 0, standard: -1, reason_lean: 0, admits_add: [rumour], admits_drop: [], power: {parties: 0.0, polity: 0.0, church: 0.0, guild: 1.0, none: 0.0}, silence: null, floor: open}   # [JUSTIFIED: hole_register.yaml H-1147, `unlawful_verbs: []` is the control, the verbs are Jordan's content]
   strife:
     peace:  {turns: 0, unrest: 0, gravity: 0, care_want: 0}
     war:    {turns: -1, unrest: 0.5, gravity: 0.5, care_want: 0}
