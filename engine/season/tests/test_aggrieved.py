@@ -17,9 +17,14 @@ from ..decision.choose import occasion_of
 from ..decision.options import opening_set
 from ..harness import probes as P
 from ..harness import scarce as S
+import pytest
+
 from ..queries import person_q, world_q
-from ..queries.person_q import belief_contradicts, grievance_fade, holds_dispute
-from ..state.carriers import Claim, Office, Person, Site, Tenure
+from ..queries.person_q import OwnStateReader, belief_contradicts, grievance_fade, holds_dispute
+from ..queries.world_q import WorldReader
+from ..state.carriers import Claim, Office, Person, Site, Tenure, interior_of
+from .test_cr88_duty_of_office import _FACTIONS, _news, _seat, _seats
+from ..data.rosters import HEAD_SEAT
 
 _WRONGS = ("record.forged", "exchange.made", "transfer.made")     # the deed kinds `test_cr88_duty_of_office.py` plants (each scores against `doctrine`)
 _ON, _OFF = DEFAULT_FIXTURES.sweep("grievance_fades", True), DEFAULT_FIXTURES.sweep("grievance_fades", False)
@@ -61,6 +66,54 @@ def test_a_claim_at_present_confidence_zero_contradicts_nothing():
     assert belief_contradicts(p, row, site, ops, tick=1, decay=decay, fades=True), "a live memory still rules the act out"
     assert belief_contradicts(p, row, site, ops, tick=full, decay=decay, fades=False), "the control: read as deposited it rules it out"
     assert not belief_contradicts(p, row, site, ops, tick=full, decay=decay, fades=True)
+
+
+def test_a_faded_wrong_ends_the_dispute_for_the_person_as_for_the_fold():
+    """B51.08, the person-side `dispute` stem: `OwnStateReader` (what `opening_set` asks of the person forming, an interior at the barrier's tick) and the fold's
+    `WorldReader` read one dispute from one ledger, faded or not. GAME-STATE, lane season loop. Falsifier: `OwnStateReader.read`'s `holds_dispute` call
+    without `grievance_fade` reads True at the faded arm, where the fold reads False."""
+    full, checked = DEFAULT_FIXTURES.get("confidence_default") // DEFAULT_FIXTURES.claim_decay(), 0
+    for fx, held in ((_ON, False), (_OFF, True)):
+        w = P.tiny_world(fx)
+        p = w.persons["p_mid"]
+        p.pursuits = {"doctrine": 5}
+        for n, kind in enumerate(_WRONGS):
+            p.ledger.append(Claim(f"c_{n}", p.id, "p_king", kind, True, 0, "firsthand", fx.get("confidence_default"), "own", 0))
+        stem = f"dispute:{p.id}"
+        at0 = interior_of(p, 0, fx.claim_decay())
+        assert OwnStateReader(at0, fx).read("p_king", stem) is True and WorldReader(w, p.id).read("p_king", stem) is True, "control failed -- the wrongs read live at tick 0"
+        w.tick = full + 1
+        person = OwnStateReader(interior_of(p, w.tick, fx.claim_decay()), fx).read("p_king", stem)
+        assert person is WorldReader(w, p.id).read("p_king", stem) is held, (fx.get("grievance_fades"), person)
+        checked += 1
+    assert checked >= 2
+
+
+def test_a_holder_of_a_shared_faction_is_aggrieved_only_past_the_betrayal_band():
+    """B51.04's side gate, `person_q.aggrieved_toward`: a man who holds a seat of F and whose ledger names another holder of F needs `Fixtures betrayal_band`, not the caller's
+    bar, to be aggrieved toward him; a holder of another faction is at the caller's bar. A bar of 0 is refused. GAME-STATE, lane season loop. Falsifier: the `betrayal_band`
+    branch deleted, or `betrayal_band` None, reads the shared-faction holder at the bar and True."""
+    f, g = _FACTIONS[:2]
+    w = P.tiny_world()
+    a = w.persons["p_mid"]
+    a.pursuits = {"doctrine": 5}
+    _seat(a, min(set(_seats(f)) - {HEAD_SEAT[f]}))
+    _news(a, "p_low", HEAD_SEAT[f])         # a holder of F's head seat: the faction A shares by seat
+    _news(a, "p_other", HEAD_SEAT[g])       # a holder of G's: a faction A holds no seat of
+    for who in ("p_low", "p_other"):
+        for n, kind in enumerate(_WRONGS[:2]):      # two wrongs read about 1.8, between the bar and the band (all three read past it)
+            a.ledger.append(Claim(f"c_{who}_{n}", a.id, who, kind, True, 0, "firsthand", DEFAULT_FIXTURES.get("confidence_default"), "own", 0))
+    fx = DEFAULT_FIXTURES
+    band = fx.get("betrayal_band")
+    for who in ("p_low", "p_other"):
+        deeds = person_q.grievance_against(a, who, fx, 0).deeds
+        assert 1.0 <= deeds < band, (who, deeds, band)
+    assert set(person_q.officers_named(a, person_q.office_factions(a))) == {"p_low"}, "control failed -- only the F holder is shared by seat"
+    assert not person_q.aggrieved_toward(a, "p_low", 0.5, fx, 0), "a shared-faction holder is at the band, above his deeds"
+    assert person_q.aggrieved_toward(a, "p_other", 0.5, fx, 0), "a holder of another faction is at the caller's bar"
+    assert person_q.aggrieved_toward(a, "p_low", 0.5, fx.sweep("betrayal_band", None), 0), "the control: with no band the shared-faction holder is at the bar"
+    with pytest.raises(ValueError):
+        person_q.aggrieved_toward(a, "p_low", 0, fx, 0)
 
 
 # ---- B51.04: a person's own grievance is an occasion ----------------------------------------------------------------------------------------------------------
