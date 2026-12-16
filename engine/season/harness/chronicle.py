@@ -612,7 +612,7 @@ def main(argv=None) -> int:
     if not rows and res["acts"]:
         print("no consequence act in the log; --all-acts renders over every act")
     else:
-        print(render(w.log, d.act_of, rows, w.persons, w.acts, w.propositions))
+        print(render(w.log, d.act_of, rows, w.persons, w.acts, getattr(w, "propositions", None)))
     if args.chains:
         if chain:                       # B09.16: what each act of the printed chain was for, read off the act store
             print(render_for(w, chain))
