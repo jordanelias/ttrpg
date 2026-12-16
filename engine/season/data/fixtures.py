@@ -1614,10 +1614,10 @@ DEFAULT_FIXTURES = Fixtures(
     sentence_gain=1.0,                 # `H-694`, swept 0 (control) / 1 (SHIPPED, B98.48) / 2
     # `H-1444` (B38.07; `20_NARRATIVE_B`). HOW FAR A LAPSED, UNPAID DUE LOWERS A MAN'S REGARD FOR WHO HE BELIEVED HELD THE SEAT: `person_q.regard_parts` adds
     # `-dues_valence x dues_unmet(p, x, estimate_window_seasons)` (`dues_unmet`: his own termed `oblige` edges that ran out unpaid inside the window, net of a renewed tie,
-    # at a seat he believed `x` held). `0.0` is the CONTROL (the addend reads nothing); a stance row's valence is -5 to +5 at weight 1, so 2 is a moderate grievance per lapsed oath.
+    # at a seat he believed `x` held). `0.0` is the CONTROL (the addend reads nothing); SHIPPED AT 2 (B98.71); a stance row's valence is -5 to +5 at weight 1, so 2 is a moderate grievance per lapsed oath.
     # [ASSUMPTION; medium; Jordan to correct; revert: 0.0, the control.]
     # [JUSTIFIED: engine/season/hole_register.yaml H-1444 -- site: Fixtures dues_valence, graded `assumption`; no document gives how heavy a lapsed due weighs, so it is swept 0 / 2 / 4]
-    dues_valence=0.0,                  # `H-1444`, swept 0 (control, SHIPPED here; B98.71 flips it) / 2 / 4
+    dues_valence=2.0,                  # `H-1444`, swept 0 (control) / 2 (SHIPPED, B98.71) / 4
     # `H-464` (B10.04; `U5a_CHAR_owed_amendments` §2). HOW MUCH A FULL REGARD WEIGHS IN THE STANCE TERM: `decision/choose.py::stance_term` reads the arm's
     # value times `stance_scale / STANCE_MAX`, before either gain, so regard counts as a share of the stance bound. `STANCE_MAX` (25) is the CONTROL and
     # SHIPS: the quotient is exactly 1.0 and the term is today's. Swept 0.2 / 0.4 / 0.8, so that a full loyalty sits 4, 8 and 16 temperatures from zero at

@@ -9507,11 +9507,11 @@ rows:
     kind:      "NUMBER"
     owner:     "`engine/season/queries/person_q.py` (`dues_unmet`, `regard_parts`); `engine/season/data/fixtures.py` (`dues_valence`)"
     grade:     "assumption"
-    default:   "0.0 (control) at B38.07; 2 at B98.71 [ASSUMPTION; medium; Jordan to correct; revert: 0.0]"
+    default:   "2 -- SHIPPED at B98.71 [ASSUMPTION; medium; Jordan to correct; revert: 0.0, the control]"
     site:      "Fixtures dues_valence"
     sweep:     ["0 (control)", "2", "4"]
     unblocks:  "an unmet due as a reason regard moves (R-07.c)"
-    cite:      "`20_NARRATIVE_B_what_he_was_owed.md` via `FORK:81e389745:workplans/valoria_master_workplan_v12_part40.md#B38.07`"
+    cite:      "READ at B98.71, `build_realm(s)`, seeds 0-2, two seasons, dues_valence 2: 0 persons blame anyone and 0 lapses are counted (termed `oblige` edges held: 98, 75, 68), as the source predicted for today's content: the seats sworn to have no believed holder when an oath lapses, so the term is silent and the seed-0 hash is unchanged (9212f3004ce00b4317404021582a1774). Gate 4 (executed verbs differ against 0) is therefore unread in the realm. `20_NARRATIVE_B_what_he_was_owed.md` via `FORK:81e389745:workplans/valoria_master_workplan_v12_part40.md#B38.07`"
     source:    "workplan v16 R07.ch, B38.07, B98.71"
 
 discharges:
