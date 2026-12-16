@@ -60,6 +60,7 @@ from ..loop.driver import resolvable_verbs
 from ..queries import world_q
 from ..state.attribution import causing_act
 from . import populated
+from .corpus_run import attempts
 from ..boot.realm import build_realm
 from .strife_data import LINKS, MOVES, SIGNATURES, STUDY_FLOW, base_code
 
@@ -387,8 +388,42 @@ def opened_on(s) -> str:
     return next(m.kind for m in s.moves if m.opens)
 
 
-def strands_block(w, seed: int, resolvable=None) -> list:
-    """The shipped-realm reading of CR-76 for one world. Prints; writes nothing; a reading, never a bar (V2)."""
+def strand_shape(strands, done: dict, earlier=None, how=None) -> dict:
+    """`{"opened", "escalated", "closed", "stayed"}` over `strands` (B36.02), `done` being `{strand id: concluded}`.
+    *opened*: the strand holds an `opens` move (true of every strand `flows_in` returns; printed as the denominator's check).
+    *escalated*: it holds a move by a doer other than the doer of its first opening move, later in the log than that opening.
+    *closed*: its latest move (largest `index`) is terminal, is not an opening move, and the strand is concluded.
+    *stayed* (`earlier`, a set of strand ids concluded at the previous season boundary; `None` reads one season only, and
+    then the value is `None`): how many of those are still concluded strands now. It reads `Move` fields that exist
+    (`doer`, `opens`, `terminal`, `index`) and adds no roster.
+
+    `how` (B36.04), `{Event id: "act" | "term" | "threshold"}` as `arc.closed_by` gives it, splits `closed` by how the
+    closing move's Event ended something: the return gains `"by_act"`, `"by_clock"` and `"other"` (a closed strand whose
+    last move writes no closing cell; the three sum to `closed`). The split is `arc`'s, never re-derived here."""
+    opened = escalated = closed = by_act = by_clock = 0
+    for s in strands:
+        first = min((m for m in s.moves if m.opens), key=lambda m: m.index, default=None)
+        opened += first is not None
+        escalated += first is not None and any(m.index > first.index and m.doer is not None and m.doer != first.doer
+                                               for m in s.moves)
+        last = max(s.moves, key=lambda m: m.index)
+        if last.terminal and not last.opens and done[s.id]:
+            closed += 1
+            if how is not None:
+                by_act += how.get(last.event) == "act"
+                by_clock += how.get(last.event) in ("term", "threshold")
+    stayed = None if earlier is None else sum(1 for s in strands if s.id in earlier and done[s.id])
+    out = {"opened": opened, "escalated": escalated, "closed": closed, "stayed": stayed}
+    if how is not None:
+        out.update(by_act=by_act, by_clock=by_clock, other=closed - by_act - by_clock)
+    return out
+
+
+def strands_block(w, seed: int, resolvable=None, earlier=None) -> list:
+    """The shipped-realm reading of CR-76 for one world. Prints; writes nothing; a reading, never a bar (V2).
+
+    `earlier` (B36.02), `None` by default, is the set of strand ids `concluded` at the previous season boundary: given,
+    the `shape:` line also reports closed-and-stayed (`strand_shape`)."""
     rd = readers_for(w)
     fl = world_q.flows_in(w, terminal_for(w))
     log_ix = {e.id: e for e in w.log}
@@ -398,6 +433,12 @@ def strands_block(w, seed: int, resolvable=None) -> list:
     by_kind = Counter((w.rungs[s.rung].kind if s.rung in w.rungs else None) for s in fl.strands)
     out.append("  per rung kind: " + ", ".join(f"{k} {n}" for k, n in sorted(by_kind.items(), key=str)))
     out.append(f"  concluded {sum(done.values())} of {len(fl.strands)}")
+    from .arc import closed_by              # lazy: `arc` reads `soak`, which reads this module's neighbours
+    from .chronicle import _act_of
+    sh = strand_shape(fl.strands, done, earlier, closed_by(w, _act_of(w)))
+    stayed = "" if sh["stayed"] is None else f" · closed-and-stayed {sh['stayed']}"
+    out.append(f"  shape: opened {sh['opened']} · escalated {sh['escalated']} · closed {sh['closed']} "
+               f"(by act {sh['by_act']} · by clock {sh['by_clock']} · other {sh['other']}){stayed} (of {len(fl.strands)} strands)")
     for era in fl.eras:
         inside = set(era.strands)
         cats = sorted({opened_on(s) for s in fl.strands if s.id in inside})
@@ -428,6 +469,13 @@ def strands_block(w, seed: int, resolvable=None) -> list:
                f"pairs have no act route")
     for k, c in bare:
         out.append(f"    NO ROUTE  {k:<20} -> {c}")
+    taken = Counter(a.verb for a, made, refused in attempts(w, w.tick) if made and not refused)
+    ends = {c: t for (_k, c), (_o, t) in routes.items()}
+    for c in sorted(ends):
+        if ends[c]:
+            n = {v: taken[v] for v in ends[c]}
+            out.append(f"    route taken  {c:<3} " + " · ".join(f"{v} {k}" for v, k in n.items())
+                       + ("  ROUTE, NEVER TAKEN" if not any(n.values()) else ""))
     return out
 
 
