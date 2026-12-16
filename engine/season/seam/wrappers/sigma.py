@@ -97,6 +97,10 @@ from ...loop.sides import _contests_of, seat_named_by, sides_of
 from ...queries.person_q import (BEARING_PARTS, OPINION_MAX, believed_capability, believes, bearing, claim_origin, conflict, contradicts, false_items, held_cites, holds_dispute, proof_kind, stance_toward,
                                  strain_carried, takes_side, tie)
 from ...queries.person_q import care as person_care
+from ...queries.person_q import HOLD_CLOSE_KINDS, HOLD_OPEN_KINDS, legitimacy      # B32.14: a claim's room reads `legitimacy`; a recall is a row that only closes a hold
+from ...data.rosters import SUCCESSIONS, roster_map                                # B32.14: the claim's first listed title; the prize rows' `opposed_by:`
+from ...state.containment import parent_of                                         # B32.14: the rungs directly beneath a claimed seat's
+from ...state.gate import sworn_to                                                 # B32.14: the persons sworn to a claimed seat
 # ⚠ THE LEAF, NOT THE PACKAGE'S RE-EXPORT. `manifest/providers.py` imports nothing, so no import
 # here closes a loop back into this package (`_entry.py` says the same of the entry lookup);
 # `manifest/registry.py` imports only `data/` and `gaps` and `queries/` is below `seam/`, so the
@@ -332,6 +336,117 @@ if set(_AUDIENCES) != HEARD_BY_ROOMS:
 def audience_of(w: Any, act: HeardAct, room: str) -> tuple:
     """The persons who hear `act` in `room`: the one reader of what a room name means, by room alone."""
     return _AUDIENCES[room](w, act)
+
+
+# ---------------------------------------------------------------------------------------------
+# B32.14 (BYZ_E edits 1 and 3; HAP_B edit 4): A CLAIM AND A RECALL READ THEIR OWN ROOM. The prize `a seat` is heard by `seat_body` (B21.14's
+# interim audience: the body of the seat the act is EXERCISED through, so a claim, exercised through none, heard nobody). Two rows of that prize are
+# read here instead, each picked off its own columns, never by a verb's name (`_mends_a_body`'s shape): a row taken by the actor's own right
+# (`_claims_a_seat`) is received by the seat's three audiences reading his `legitimacy`; a row that only closes the seat's hold (`_strips_a_seat`)
+# is resisted by the men sworn to the stripped seat, by their regard for its holder. `reception` stays the one signed operand both halves read
+# (`_reception_term` its hostile half, `_favour_levels` its favourable half), so the obstacle and the levels compose as for every room.
+# ---------------------------------------------------------------------------------------------
+_PRIZE_ROWS = dict(roster_map("contest_subsystems", "prizes"))
+
+
+def _seat_prize(row: Any) -> bool:
+    """Does `row` contest a prize held by its seat's live holder (`rosters.yaml: contest_subsystems.prizes`, `opposed_by: holder`: `a seat`)?"""
+    prize = _PRIZE_ROWS.get(row.contests) if row is not None and row.contests else None
+    return prize is not None and prize.get("opposed_by") == "holder"
+
+
+def _claims_a_seat(verb: str) -> bool:
+    """IS AN ACT OF `verb` A CLAIM TO A SEAT BY THE ACTOR'S OWN RIGHT (B32.14)? Read off the row: it contests a holder's prize and is exercised through
+    no seat (`eligibility: own`). `succeed` alone today; `confer` and `establish` are exercised through a remit."""
+    row = VERB_TABLE.get(verb)
+    return _seat_prize(row) and tuple(row.eligibility) == ("own",)
+
+
+def _strips_a_seat(verb: str) -> bool:
+    """DOES AN ACT OF `verb` ONLY STRIP A SEAT'S HOLDER (B32.14)? Read off the row: it contests a holder's prize and every won band emits a kind that
+    closes a `hold` (`person_q.HOLD_CLOSE_KINDS`) and none that opens one (`HOLD_OPEN_KINDS`). `revoke` alone today (`confer` and `succeed` open one)."""
+    row = VERB_TABLE.get(verb)
+    if not _seat_prize(row):
+        return False
+    won = [row.emits_by_degree.get(DEGREE_LABEL[d], ()) for d in (Degree.OVERWHELMING, Degree.SUCCESS, Degree.PARTIAL)]
+    return all(any(k in HOLD_CLOSE_KINDS for k in ks) and not any(k in HOLD_OPEN_KINDS for k in ks) for ks in won)
+
+
+def _claim_audience(w: Any, seat: str) -> tuple:
+    """THE ROOM A CLAIM TO `seat` IS HEARD IN (BYZ_E edit 1), each person once, in this order: (1) the live holders of the seats on the seat's rung and on the
+    rungs directly beneath it (`containment.parent_of`); (2) the persons sworn to the seat (`gate.sworn_to`); (3) the persons residing (`world_q.residence_of`)
+    where the seat's last holder last resided -- the newest closed `hold` on the seat, and his newest `reside` edge, live or closed. An empty audience adds
+    nobody. `()` for a seat with none of the three."""
+    off = w.offices[seat]
+    out: list = []
+    if off.rung is not None:
+        for oid, o in w.offices.items():
+            if o.rung is not None and (o.rung == off.rung or parent_of(w, o.rung) == off.rung):
+                t = hold_force(w, oid)
+                if t is not None and t.subject in w.persons:
+                    out.append(t.subject)
+    out.extend(t.subject for t in sworn_to(w, seat) if t.subject in w.persons)
+    last = max((t for t in w.tenures if t.kind == "hold" and t.object == seat and not t.live and t.subject in w.persons),
+               key=lambda t: (t.until if t.until is not None else t.since, t.since), default=None)
+    if last is not None:
+        homes = [t for t in w.tenures if t.kind == "reside" and t.subject == last.subject]
+        home = max(homes, key=lambda t: t.since).object if homes else None
+        if home is not None:
+            out.extend(p for p, at in residence_of(w).items() if at == home)
+    return tuple(dict.fromkeys(out))
+
+
+def _claim_received(w: Any, claimant: str, seat: str, audience: tuple) -> float:
+    """HOW THE CLAIM'S ROOM RECEIVES `claimant` (BYZ_E edit 1): `Σ_q weight(q) x person_q.legitimacy(q, claimant, window, ..., seat=seat, fx=)` over the
+    audience but the claimant himself, a cohort counted by its weight, at the realm's own window and scar fixtures (`world_q.plot_targets`' five). Signed, the
+    unit `reception` is in. ⚠ F8 (`04` §B.2: the fold asks the ACTOR'S OWN ledger and no other): each member is asked as a copy carrying the CLAIMANT'S
+    ledger -- his stance rows and his pursuits judge, his own ledger is never opened (`_when_consequence_held`'s precedent). [ASSUMPTION; medium; Jordan to
+    correct -- basis: BYZ_E names "his own ledger", which F8 forbids the fold; revert: each member's own ledger.] The chain `legitimacy` passes down the seat
+    (`prior_holders`) is read with it, and is empty for a man who has not yet opened the seat."""
+    fx = w.fixtures
+    window, shift, hold, mass = fx.get("estimate_window_seasons"), fx.get("scar_weight_shift"), fx.get("scar_hold"), fx.get("scar_primary_mass")
+    ledger = w.persons[claimant].ledger
+    total = 0.0
+    for qid in audience:
+        if qid == claimant or qid not in w.persons:
+            continue
+        q = copy.copy(w.persons[qid])
+        q.ledger = ledger
+        total += q.weight * legitimacy(q, claimant, window, shift, hold, mass, seat=seat, fx=fx)
+    return total
+
+
+def _recall_resisted(w: Any, holder: Optional[str], audience: tuple) -> float:
+    """HOW THE MEN SWORN TO A STRIPPED SEAT RECEIVE ITS RECALL (BYZ_E edit 3): `-Σ_q max(0, clamp(stance_toward(q, holder) / STANCE_MAX, -1, 1))`, the
+    hostile half alone (each man's regard for the holder, his interior: `_regard_of`'s clamp), so a held holder makes the recall harder and a hated one
+    brings the revoker no favour (his levels are `proofs`). `0.0` for no person holder."""
+    if holder not in w.persons:
+        return 0.0
+    return -ltr_sum(max(0.0, min(1.0, stance_toward(w.persons[q], holder) / STANCE_MAX)) for q in audience if q in w.persons and q != holder)
+
+
+def _turnover_room(w: Any, verb: str, actor: str, seat: Optional[str], holder: Optional[str]) -> Optional[tuple]:
+    """`(audience, reception)` of a claim or a recall of `seat` -- the seat the act names (`loop/sides.py::seat_named_by`) -- (B32.14), or `None`, the
+    prize row's own room, for any other act or no seat. `holder` is who stands opposite (`_opposite_of`). The proofs stay against the roll's own opponent."""
+    if seat not in getattr(w, "offices", ()):
+        return None
+    if _claims_a_seat(verb):
+        audience = _claim_audience(w, seat)
+        return audience, _claim_received(w, actor, seat, audience)
+    if _strips_a_seat(verb):
+        audience = tuple(p for p in dict.fromkeys(_world_q.establishment_of(w, seat)) if p in w.persons)
+        return audience, _recall_resisted(w, holder, audience)
+    return None
+
+
+def _title_modifier(w: Any, actor: str, seat: Optional[str]) -> Optional[str]:
+    """THE `office` LEVEL OF A CLAIM (BYZ_E edit 1 with HAP_B edit 4): the `Office.modifier` of the FIRST title `successions` lists for `seat`, where the
+    claimant holds it live; a later listed title earns no step. `None` for no such title held, or a title declaring none (none ships)."""
+    first = (SUCCESSIONS.get(seat) or (None,))[0]
+    off = w.offices.get(first) if first is not None else None
+    if off is None or not any(t.object == first for t in w.seat_holds(actor)):
+        return None
+    return off.modifier
 
 
 # ---------------------------------------------------------------------------------------------
@@ -640,7 +755,14 @@ def _read_social_roll(w: Any, claimants: list, *, verb: str = "",
     # B24.21 (EVID_B edit 5): WHERE THE PROOFS COME FROM. At `evidence_from: case_file` a matter whose docket item names a case file in the world has its exhibits filed there as its proofs, so the ledger is read for
     # it by nothing (`proofs` 0.0: `_proof_levels` brings no level, and the exhibits' levels are the roll's own, `roll.proof_levels`); at `ledger` (the control) and for a matter with no case file, `world_q.proofs` as before.
     case = _filed_case(w, room, subject)
-    if room is not None:
+    opposite = _opposite_of(w, claimants[0], subject, verb)                     # B25.04: an act on a SEAT is opposed by the holder the actor's ledger names, else by the stand-in; B25.06: an utterance by the room
+    named = seat if seat is not None else subject                               # the seat the act names; a hand-built roll may name it as its subject
+    turnover = _turnover_room(w, verb, claimants[0], named, opposite) if room is not None else None     # B32.14: a claim or a recall reads its own room
+    if turnover is not None:
+        audience, received = turnover
+        room_terms = dict(reception=received, reception_gain=fx.get("reception_gain"),
+                          proofs=0.0 if case is not None else proofs(w, claimants[0], subject, audience, admitted=_admitted_proofs(fx, docketed)))
+    elif room is not None:
         audience = audience_of(w, HeardAct(claimants[0], via, room), heard_by)
         # `toward: to` (U5c §2 edit 4): the room is asked about the receiver, here the act's person counterparty [ASSUMPTION: `to` is the roll's `subject`; no row declares it until `a holding`'s verb lands].
         room_terms = dict(reception=reception(w, subject if toward == TOWARD_TO else claimants[0], audience, claimants[0]),
@@ -657,7 +779,6 @@ def _read_social_roll(w: Any, claimants: list, *, verb: str = "",
     actor = w.persons[claimants[0]]
     rows = _social_rows()
     roles = {r.role for r in rows}
-    opposite = _opposite_of(w, claimants[0], subject, verb)                     # B25.04: an act on a SEAT is opposed by the holder the actor's ledger names, else by the stand-in; B25.06: an utterance by the room
     opposition = None
     if "opposes" in roles and subject != claimants[0]:
         opposition = _opposing(w, opposite, verb)
@@ -669,6 +790,8 @@ def _read_social_roll(w: Any, claimants: list, *, verb: str = "",
     edge = _edge_reads(verb, actor, subject_read)
     circumstance = _edge_reads(verb, actor, subject_read, CIRCUMSTANCE)         # the `capability` obstacle term's rows (B05.15)
     office = _seat_modifier(w, via, room)                                       # the seat's own level, where its bench is over the room (B05.20)
+    if room is not None and _claims_a_seat(verb):                               # B32.14 (HAP_B edit 4): a claim's level is its first listed title's, held
+        office = _title_modifier(w, claimants[0], named)
     regard = _regard_of(w, claimants[0], opposite, room)                         # the counterparty's stance toward the actor, signed, in the clamp unit (B05.21)
     if _takes_from_a_larder(verb):                                              # B12c.13: a requisition's counterparty is the one cohort that lives at the larder (OBS member 7)
         regard = _residents_regard(w, claimants[0], subject)

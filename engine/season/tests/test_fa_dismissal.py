@@ -142,7 +142,7 @@ def test_dismiss_then_pardon_through_the_ducal_seat():
                                          payload={"subject": MARSHAL, "office": MARSHAL, "to": marshal}))
             if refused != ["appointment.resisted"]:
                 break
-        assert refused == ["confer.refused"] and _holder(w, MARSHAL) is None, refused    # the ban bars the reappointment
+        assert refused == ["confer.banned"] and _holder(w, MARSHAL) is None, refused    # the ban bars the reappointment
         kinds = _resolve(w, d, Act(id=f"fa_pardon_{seed}", actor=king, verb="pardon", via=DUCHY, payload={"subject": marshal}))
         assert kinds == ["ban.ended"], kinds
         pardoned += 1
