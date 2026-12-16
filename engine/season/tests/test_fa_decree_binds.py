@@ -146,15 +146,17 @@ def test_an_addressee_takes_one_answer_to_a_writ():
     w, d = _issue_scene()
     rec = w.persons[OTHER]
     rid = w.records["rec:fa_is"].id
-    whole = settled = None
+    answers, checked = {"comply", "evade / defy"}, 0
     for q in world_q.questions_for(w, rec):
         ranked = make_ranker(w.fixtures, draw=lambda pid, purpose: Random(0))(rec, assemble(rec, q, 12))
-        if any(c.subject == rid and c.verb in THREE for c in ranked):
-            whole = [c.verb for c in ranked if c.subject == rid and c.verb in THREE]
-            settled = [c.verb for c in settle_answers(ranked) if c.subject == rid and c.verb in THREE]
-    answers = {"comply", "evade / defy"}
-    assert set(whole) == set(THREE), whole
-    assert [v for v in settled if v in answers] == [next(v for v in whole if v in answers)] and "construe" in settled, (whole, settled)
+        whole = [c.verb for c in ranked if c.subject == rid and c.verb in THREE]
+        if not whole:
+            continue
+        settled = [c.verb for c in settle_answers(ranked) if c.subject == rid and c.verb in THREE]
+        assert set(whole) == set(THREE), whole
+        assert [v for v in settled if v in answers] == [next(v for v in whole if v in answers)] and "construe" in settled, (whole, settled)
+        checked += 1
+    assert checked >= 1
 
 
 def test_an_addressee_is_offered_comply_defy_construe():
