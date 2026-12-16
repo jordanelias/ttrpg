@@ -76,7 +76,7 @@ def _canonical_order(w: "World", acts: list) -> list:
     (`a.scene is None`, a bare Act: every existing probe) is its own one-act scene, and so is a scene holding ONE act:
     each is keyed `(stratum_of(a), H(seed, tick, actor, "order:<verb>:<act id>"))` as before, so one interaction per
     scene reproduces today's order.
-    B08.05 (`Fixtures rival_precedence: draw`, shipped): AFTER that sort, scenes whose acts want one exclusive thing
+    B08.05 (`Fixtures rival_precedence: draw`, shipped at B08.05 and reverted by B47.04 to `hash`): AFTER that sort, scenes whose acts want one exclusive thing
     (`rival_key`: a seat, a Record, the stores of a larder beyond its stock), by two or more persons, are re-ordered among the
     positions they already hold by a keyed draw per scene, the highest net first (`_precedence_order`); `hash` stops at the sort.
     Extracted from `resolve()`'s own sort (M4, `ED-IN-0279` clause (a)) so `loop/encounter.py` can fold a

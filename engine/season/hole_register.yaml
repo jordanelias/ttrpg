@@ -327,7 +327,7 @@ rows:
     grade:     "measured"
     default:   "composite key `(stratum, actor-hash, intra-person position)` — honours both"
     site:      "loop/resolve.py::_canonical_order; Fixtures rival_precedence (B08.05, `hash` | `draw`: the order inside a group of rivals for one exclusive thing)"
-    sweep:     ["hash (control, revert)", "draw (shipped)"]
+    sweep:     ["hash (shipped since B47.04; the control)", "draw (the first shipping, B08.05)"]
     unblocks:  "2"
     cite:      "REGRADED `assumption` -> `measured` AT B03.51 (`U5a_CORE_owed_edits` §A row 2; audit res. 9, F-PES-CORE-09). THE KEY THE TREE RUNS is `(stratum, H(seed, tick, actor, \"order:verb:id\"))` -- `loop/resolve.py::_canonical_order` sorts on `(stratum_of(a), H(w.world_seed, w.tick, a.actor, f\"order:{a.verb}:{a.id}\"))`, and `loop/encounter.py` calls the same function, so the order lives once. THE READING, the audit's (`16_PESSIMIST_CORE.md` E-07, `ordp.py 0 1`, realm, seed 0), quoted as such and not re-run here: reversing the hash order inside each stratum flips 1 of 175 lap-0 acts and 6 of 774 common acts in a season. (The audit says \"round-0\"; corrected to lap, A-101. The code's key keeps the tree's `round` until B04.) The `default:` above is V2's cell as transcribed and is left so (`--verify-transcription` pins it); the key the code runs is the one this cite gives. SINCE B08.03 (APPENDED PER R0): a scene of two or more acts is keyed `order:scene:<scene id>` and a one-act scene as its act is (`loop/resolve.py::_canonical_order`), so the key above is the one-act case; B08.05's precedence draw (`Fixtures rival_precedence`) re-orders rivalry groups of SCENES among the positions they hold."
     source:    "ARCHITECTURE_V2.md §VII.2, transcribed verbatim | V2's grade cell: **assumption**"
@@ -8015,7 +8015,7 @@ rows:
     site:      "`modules/social_contest/roll.py::obstacle` (the hard and soft ceiling arms, `obstacle_ceiling` 2, `ceiling_per_pool`)"
     sweep:     ["the ceiling on the whole sum (SHIPPED)", "the ceiling on the opposing score only, operands added after it", "no ceiling"]
     unblocks:  "B24a.06 (a plea's concession reward through the obstacle; its dominance sweep), and any later operand that must survive a small pool"
-    cite:      "MEASURED at B24a.06's gate on the head after B24a.05: a +0.5 operand through `obstacle()` moves the roll by 0.500 at 2D at an opposing score of 0, then 0.063 at 4, 0.000 at 8 and 12; at 5D 0.500, 0.500, 0.500, 0.000; at 12D 0.500 throughout. The closed form `sigma_leverage.p_success` itself held (2D Ob 1.0 0.4298 against the sampler's 0.4329; 12D Ob 3.0 0.742 against 0.7373)."
+    cite:      "MEASURED at B24a.06's gate on the head after B24a.05: a +0.5 operand through `obstacle()` moves the roll by 0.500 at 2D at an opposing score of 0, then 0.063 at 4, 0.000 at 8 and 12; at 5D 0.500, 0.500, 0.500, 0.000; at 12D 0.500 throughout. The closed form `sigma_leverage.p_success` itself held (2D Ob 1.0 0.4298 against the sampler's 0.4329; 12D Ob 3.0 0.742 against 0.7373). READ AT R08.in/2 (S-R08.05, 2026-12-16; the ceiling STAYS on the whole sum, no code change; the later-operand question this row opened with is not closed, only today's operands read): READ in the realm, `roll.obstacle` counted on every call at PYTHONHASHSEED=0, two seasons, on the B47.04 tree: the ceiling acted on 10 of 78,576 calls at seed 0, 150 of 63,328 at seed 1, 18 of 60,602 at seed 2 (0.01% to 0.24%), each clip between 0.07 and 0.82 of one Ob (the clipped rolls carried `deed_band`, `forgery`, `rank_gap`, `establishment`, `invitee_tie_to_target` operands). THE SIBLING PLACEMENT: `modules/combat/wrapper.py:418,425` caps the riposte chance AFTER the add-on (`min(RIPOSTE_CAP, base + overcommit_exposure)`), a cap on the whole sum of a chance, not of an obstacle, so a match on cap-after-add-on and no more; the one sibling that bends instead is `sigma_leverage.saturate` on the net, which is `ceiling_form` `soft`, and that switch is B98.92's (R04.c3: `soft` only if the social calibration grid reads green). `resolution-diagnostic`'s Phases 0 to 6 were not run: this reading is a count of where the ceiling acts, not a stress test of a draw, and no arm was changed that a draw would need one for. B24a.06 stays STOPPED at its gate, and a later operand that must survive a small pool names its own placement."
     source:    "workplan v12 B24a.06 (the item's first-step gate; the batch's H slot, H-676); needs_jordan false (the composition is the B05-ruled one; changing it is a design choice the plan holds back)"
 
   - id:        H-941
@@ -8944,6 +8944,19 @@ rows:
     unblocks:  "the invariant the test states (every genuine sheet's holder holds a claim equal to what it says) at every seed, so the test need not choose its seed"
     cite:      "MEASURED 2026-12-16 on this branch: seed 1 fails the test's own assertion (`has no live hold and its maker {'cohort_set_s_035'} is alive`); on the tree after the second merge seeds 0, 1 and 3 fail the same way and 2, 4, 5 hold. Not traced past that."
     source:    "workplan v16 R08.in/1 (open 74607db), Phase 4 critique"
+
+  - id:        H-1484
+    tier:      1
+    hole:      "A WRIT'S ADDRESSEE HAS NO ISSUER TO REGARD (R08.in/2, B43.11): who defies a writ is decided by the answers' score and the draw alone, never by how he regards the one who ordered him. The card's remedy for a dead arm (a regard-toward-issuer term on the two answers) cannot be built from what a person holds: a `dispensation`'s content is `{terms, to, at, force}` and the addressee's `content:dispensation` claim of a proclaimed writ carries no teller, so nothing person-side names who ordered him. Not needed to keep defiance alive (it is alive, below), so it is not built."
+    kind:      "MECHANISM"
+    owner:     "`engine/season/loop/effects_information.py::_mint_dispensation` and `rosters.yaml: record_kinds.dispensation` (the content keys) or `queries/world_q.py::_stamped` (a stamp on `Question`); `decision/choose.py::stance_referent`"
+    grade:     "measured"
+    default:   "one answer per writ, the first in his sampled order (`settle_answers`, in `release`); the occasion row `writ` keeps both answers"
+    site:      "decision/choose.py release"
+    sweep:     []
+    unblocks:  "a defiance that follows how a man regards the one who ordered him, not only how the answer scores"
+    cite:      "MEASURED 2026-12-16 on this branch (PYTHONHASHSEED=0, two seasons): compliance.given / compliance.withheld at realm seed 0, seed 1: base 4 / 4 and 7 / 3 (the writs answered both ways); argmax settle with the row narrowed to `comply` 4 / 0 and 8 / 0; settle in the sampled order (the shipped mechanism) with the row whole 2 / 2, 7 / 1 and 5 / 0 at seeds 0, 1, 2, and with the row narrowed to `comply` 4 / 0, 8 / 0 and 5 / 0. Spine `order` world, seeds 0 to 39, sampled-order settle: row whole 15 given and 25 withheld, row narrowed 40 given and 0 withheld; 0 worlds with both either way. (Seed 2's base was not read.)"
+    source:    "workplan v16 R08.in/2 (open b9f4ecf28), B43.11"
 
   - id:        H-1181
     tier:      1
