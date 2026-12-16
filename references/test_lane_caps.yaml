@@ -237,6 +237,7 @@ lanes:
       - {batch: R03.in, added: 1, behaviour: "a Date whose due tick has passed unfired fires at the next CALENDAR barrier once, a Date due later waits, and a Date already fired is not fired again"}
       - {batch: R03.in, added: 1, behaviour: "a refused opportunity stays closed to the same actor through the same seat until a claim about its subject newer than the refusal, or about its counterparty at or after it, reaches his ledger; another seat is not closed and a lifted bar is dropped"}
       - {batch: R03.in, added: 1, behaviour: "through the driver, a degree-less precondition refusal closes the seat for the rest of the season (one refusal, not one per lap) and a refusal at a band, a lost contest, is retried"}
+      - {batch: R03.in, added: 1, behaviour: "an interaction hung on the band of a lead the refusal closure drops is dropped with it, and one hung on a lead realised in an earlier lap runs as a lead"}
   engine:
     base: 1043
     warrants:

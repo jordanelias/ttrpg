@@ -44,6 +44,7 @@ from typing import Any, Callable, Optional
 from .. import decision
 from ..data.matrix import Step
 from ..data import rosters
+from ..data.rosters import ABSENT_PREDICATE
 from ..data.verbs import VERB_TABLE, act_key, opportunity_key, refusal_key
 from ..decision import aggregate_questions
 from ..gaps import Forbidden, Ungraded
@@ -277,10 +278,10 @@ def deliberate(self, choose: Callable[..., list[Act]], question: Any,
 def _closed_by_refusal(p: Person, refused: Optional[dict]) -> set:
     """S-R03.01 (H-952's ruling): THE `refusal_key` PAIRS (opportunity key, seat) `p` WAS REFUSED THIS SEASON ON A PRECONDITION AND HAS HEARD NOTHING NEW ABOUT SINCE.
     A refusal is a DELAY while the world can change and a DENIAL while it cannot: the opportunity stays closed to the same person through the same seat
-    until a claim about its subject newer than the refusal, or about its counterparty made at or after it (not the refusal's own claim: a refusal can TEACH its actor who the counterparty is, and that is what makes a retry worth trying), lands in his ledger (`person_q.news_since`; the ranking factor's `refusal_memory_claim` applies its strict subject leg, H-456, and not the counterparty leg), and the filter then lets the attempt through again. A refusal event AT a band (a lost contest) is never recorded: the driver's `_refused` holds degree-less refusals of acts that were not hung on another's band. A lost task draw is realised, as before."""
+    until a claim about its subject newer than the refusal, or about its counterparty made at or after it (not the refusal's own claim, nor the `absent` claim a refused `with` leaves, which is the reason for the refusal and no news: a refusal can TEACH its actor who the counterparty is, and that is what makes a retry worth trying), lands in his ledger (`person_q.news_since`; the ranking factor's `refusal_memory_claim` applies its strict subject leg, H-456, and not the counterparty leg), and the filter then lets the attempt through again. A refusal event AT a band (a lost contest) is never recorded: the driver's `_refused` holds degree-less refusals of acts that were not hung on another's band. A lost task draw is realised, as before."""
     lifted = [k for k, (subject, other, tick, lap) in (refused or {}).items()
               if news_since(p, subject, tick, lap)
-              or (other and news_since(p, other, tick, lap, at_or_after=True, ignore=VERB_TABLE[k[0][0]].emits_on_refusal or ()))]
+              or (other and news_since(p, other, tick, lap, at_or_after=True, ignore=(*(VERB_TABLE[k[0][0]].emits_on_refusal or ()), ABSENT_PREDICATE)))]
     for k in lifted:
         del refused[k]          # a lifted bar stays lifted: a claim evicted from a capped ledger must not close it again
     return set(refused or ())
@@ -346,10 +347,12 @@ def _drop_what_was_already_done(scenes: list, taken: set, closed: set = frozense
         return scenes
     out = []
     for sc in scenes:
-        keep, before_kept = [], True
+        keep, before_kept, prev_closed = [], True, False
         for a in sc.acts:
             key = opportunity_key(a.verb, _subject_of(a), a.payload)
-            kept = key is None or (key not in taken and refusal_key(a.verb, _subject_of(a), a.payload, a.via) not in closed)
+            shut = key is not None and refusal_key(a.verb, _subject_of(a), a.payload, a.via) in closed
+            # an interaction hung on the band of a predecessor CLOSED by its refusal (S-R03.01) reads a band that predecessor will never reach: it is dropped with it
+            kept = key is None or (key not in taken and not shut and not (prev_closed and a.after is not None))
             if kept:
                 if not before_kept:
                     # B08.04: AN INTERACTION HUNG ON THE BAND OF THE ONE BEFORE (`Act.after`, `pack_scenes`) whose predecessor was
@@ -357,7 +360,7 @@ def _drop_what_was_already_done(scenes: list, taken: set, closed: set = frozense
                     # more -- so it is attempted as a lead is (`None`), never read against another interaction's bands.
                     a.after = None
                 keep.append(a)
-            before_kept = kept
+            before_kept, prev_closed = kept, shut or (prev_closed and not kept and a.after is not None)
         if keep:
             sc.acts = keep
             out.append(sc)

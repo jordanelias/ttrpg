@@ -4,12 +4,10 @@
 counts an act realised when none of its Events is on the row's `emits_on_refusal` (`loop/driver.py`), and
 `loop/deliberate.py::_drop_what_was_already_done` drops a realised opportunity until the next season. So a LOST
 telling (the contest ran and went against the teller) stops re-forming within the season, as a lost `argue` does,
-and a REFUSED one (an absent hearer) still re-forms, because a later round's world may have made its precondition
-true.
+and a REFUSED one (an absent hearer) stays closed until news (S-R03.01): `_refused`, `loop/deliberate.py::_closed_by_refusal`.
 
   * FALSIFIER: one teller, one claim, one present hearer, the roll forced to Failure: the telling is attempted once
-    in the season. CONTROL: an absent hearer is refused as `tell.refused` and the same Candidate is formed again in
-    a later round (the refusal is not realised).
+    in the season. CONTROL: an absent hearer is refused as `tell.refused`, the same Candidate is offered again every round, and the closure holds it to one refusal.
   * PLANTED FAILURE (run 2026-11-08, reverted): the row's refusal kind put back to `news.untold` (`revert_cp_t05_03`)
     -- the lost telling re-forms every round and the first test reds on its own count. That arm is also run in the
     suite, as the control that the count can see a re-formation.
@@ -64,10 +62,10 @@ def test_a_lost_telling_is_not_formed_again_in_the_season(monkeypatch):
     assert [(e.kind, e.degree) for e in evs] == [("news.untold", "Failure")], [(e.kind, e.degree) for e in evs]
 
 
-def test_a_refused_telling_to_an_absent_hearer_is_refused_and_re_forms_next_round(monkeypatch):
+def test_a_refused_telling_to_an_absent_hearer_is_refused_once_and_stays_closed_until_news(monkeypatch):
+    # S-R03.01: a precondition refusal (no degree) closes the opportunity for the season; the `absent` claim the refusal leaves is its reason, not news.
     w, evs = _season(monkeypatch, ABSENT, 0)
-    assert len(evs) >= 2, [(e.kind, e.degree) for e in evs]
-    assert {e.kind for e in evs} == {"tell.refused"} and all(e.degree is None for e in evs), evs
+    assert [(e.kind, e.degree) for e in evs] == [("tell.refused", None)], [(e.kind, e.degree) for e in evs]
 
 
 def test_a_won_telling_is_unchanged_and_realised(monkeypatch):

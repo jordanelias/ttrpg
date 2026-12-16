@@ -263,3 +263,17 @@ def test_a_refused_opportunity_stays_closed_until_news_reaches_the_ledger():
     assert kept(act, q, closed_for(q, "p_third")) == []
     q.ledger.append(_claim(4, ME, "p_third", "exists:Person", 3, 0))
     assert kept(act, q, closed_for(q, "p_third")) == ["a1"], "a refusal that taught its actor the counterparty reopens it"
+
+
+def test_an_interaction_hung_on_a_closed_lead_is_dropped_with_it_and_one_hung_on_a_realised_lead_runs_as_a_lead():
+    from ..loop.deliberate import _drop_what_was_already_done
+    from ..state.carriers import Act, Scene
+    from ..data.verbs import opportunity_key, refusal_key
+    lead = Act(id="l", actor=ME, verb="oblige", via=None, payload={"subject": SUBJECT})
+    hung = Act(id="h", actor=ME, verb="argue", via=None, payload={"subject": SUBJECT, "to": "p_x"}, after=("Success",))
+    closed = {refusal_key("oblige", SUBJECT, lead.payload, None)}
+    out = _drop_what_was_already_done([Scene(id="s", actor=ME, acts=[lead, hung])], set(), closed)
+    assert out == [], "the hung interaction reads a band its lead will never reach: dropped with it"
+    hung.after = ("Success",)
+    out = _drop_what_was_already_done([Scene(id="s", actor=ME, acts=[lead, hung])], {opportunity_key("oblige", SUBJECT, lead.payload)})
+    assert [a.id for sc in out for a in sc.acts] == ["h"] and hung.after is None, "a lead realised in an earlier lap: the hung act runs as a lead (B08.04)"
