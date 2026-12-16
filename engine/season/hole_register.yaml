@@ -4231,7 +4231,7 @@ rows:
     kind:      "MECHANISM"
     owner:     "loop/effects_founding.py -- `_eff_raze` (limits 1, 2); a re-homing of what stood in the razed place needs a gate basis beside `cascade` (`state/gate.py`) and a Layer 1 amendment to §B.8 (limit 1); the Site half is a second effect branch and `site.razed` (limit 2); limit 3 is H-149/H-175's (where a realm `march` is aimed)"
     grade:     "measured"
-    default:   "the cascade only: the Rung is deleted, every live Tenure naming it closes (`cascade`; the razer's own `contain` there under `T-m`), nothing re-homed, no Site ended [ASSUMPTION; medium; Jordan to correct; revert: re-home every `contain` that ended at the razed place into its parent, and end its Sites, in the same write]"
+    default:   "the cascade only: the Rung is deleted, every live Tenure naming it closes (`cascade`; the razer's own `contain` there under `T-m`), nothing re-homed; since B22.31 the Sites whose `rung` is the razed place end in the same write (`site.razed`) [ASSUMPTION; medium; Jordan to correct; revert: re-home every `contain` that ended at the razed place into its parent, and end its Sites, in the same write]"
     site:      "`engine/season/loop/effects_founding.py::_eff_raze`; `engine/season/verb_table.yaml` the `raze` row"
     sweep:     ["cascade only (shipped)", "re-home: every `contain` closed because its object was razed reopens on the razed place's parent (a new gate basis, the mirror of `founding`)", "end the Sites whose `rung` is the razed place in the same write (`Site.exists`, `site.razed`)"]
     unblocks:  "a razed town's people and fabric with a place to be; #453 §9.2's Site half; `raze`'s R-05 execution once a realm march reaches a foreign settlement (H-149/H-175) [T0.03: H-175 left the register as closed; see git history]"
@@ -8383,6 +8383,19 @@ rows:
     unblocks:  "a test of the shipped arm: each file with the mark reads a bystander's deposit at the control; a file that should read the draw drops the mark and sets its own arm"
     cite:      "MEASURED at v16 R07.fi: lane run `tests_for_diff.py --base 74607db51 --run` (season_loop) with both flips: 151 reds against 48 carried at 6b5199efb; with `notice_arm` off in the 41 files 1 new red (`test_t4`, said_choices, fixed)"
     source:    "workplan v16 R07.fi (registers/handoffs/HANDOFF_FI.md; PR of this track)"
+
+  - id:        H-1281
+    tier:      1
+    hole:      "HOW MUCH OF A RAZED TOWN'S STORES THE RAZER CARRIES OFF, BY BAND. `Fixtures.raze_sack_share`, per mille of each store of the town moved to the exercised seat's rung (`14_VERBS_PHYSICAL_B` B2 grading, `U5b_VERBS_military_physical_residue` §1 shape (b)): Overwhelming 1000, Success 500, Partial 250, no Failure row. At Overwhelming and Success the town is then ended and the rest goes with it; at Partial it stands and its Sites fall."
+    kind:      "NUMBER"
+    owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.raze_sack_share` the one home. READER: `engine/season/loop/effects_founding.py::_eff_raze`, through the band `Resolution.degree` of the drawn `raze`"
+    grade:     "assumption"
+    default:   "{Overwhelming: 1000, Success: 500, Partial: 250} -- SHIPPED [ASSUMPTION; medium; Jordan to correct; revert: no row, so no sack is carried and the town's stores go with it]"
+    site:      "Fixtures raze_sack_share, read by `_eff_raze` once per executed raze: per kind `moved = stores x share // 1000`, shifted to the seat's rung (`_shift`); a band with no row moves nothing"
+    sweep:     ["no row (nothing carried)", "the proposal (SHIPPED)", "each share at the control in turn"]
+    unblocks:  "`raze` drawn (B22.31): a sacking that pays the army, a partial raid that leaves the town standing"
+    cite:      "B22.31; `14_VERBS_PHYSICAL_B` B2. CONTROL: `engine/season/tests/test_v14_raze_after_occupation.py` (the seat's treasury rises by the band's share of the town's prior stores)."
+    source:    "workplan v16 R04.c4/1, B22.31 (H block H-1281..1300)"
 
   - id:        H-1161
     tier:      1

@@ -2119,6 +2119,10 @@ DEFAULT_FIXTURES = Fixtures(
     works_outlay={"found": {"Overwhelming": 0,   "Success": 350,  "Partial": 700,  "Failure": 350},
                   # [JUSTIFIED: engine/season/hole_register.yaml H-560 -- the `build` row of the same table, the source's proposal, swept against the control 1000/1000/1000 and Failure refused]
                   "build": {"Overwhelming": 700, "Success": 1000, "Partial": 1350, "Failure": 500}},   # `H-560`, swept the control (found 0, build 1000, Failure refused) / the proposal (SHIPPED) / each band at the control in turn
+    # B22.31 (`14_VERBS_PHYSICAL_B` B2 grading). HOW MUCH OF A RAZED TOWN'S STORES THE RAZER CARRIES OFF, BY BAND: per mille of each store of the town, moved to the exercised seat's rung (`loop/effects_founding.py::_eff_raze`,
+    # the one reader); at Overwhelming and Success the town is then ended and the rest goes with it, at Partial the town stands and its Sites fall. No `Failure` row: nothing is written. [ASSUMPTION; medium; Jordan to correct; revert: no row.]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-1281 -- site: Fixtures raze_sack_share, graded `assumption`; the source proposes the three shares and no document derives them]
+    raze_sack_share={"Overwhelming": 1000, "Success": 500, "Partial": 250},    # `H-1281`
     # B12c.26 (`07_SE_capability_rate_B` §4 (c)). HOW MUCH A HELD SKILL MOVES AN UNTESTED MAGNITUDE: the `gain` of `descriptors.about_mid` that `seam/wrappers/pool.py::rate` reads for a verb row declaring
     # `magnitude: rate` -- factor `1 + gain x (score - mid) / (mid - floor)` over the skill's own scale, EXACTLY 1 at `0`. `0` is the CONTROL and is SHIPPED: every factor is 1, so nothing moves and every
     # hash is as before (no shipped row declares a rate; nothing yet multiplies by one). A number, at least 0 (a negative gain would pay the untrained more than the trained); the flip is B98's.
