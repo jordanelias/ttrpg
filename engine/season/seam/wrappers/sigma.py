@@ -95,6 +95,8 @@ from ...epistemic import NOTICE_ROLL, trail_concealment
 from .edge import CAPABILITY, EDGE, _capability_levels, _edge_levels  # (moved: see edge.py)
 from ...gaps import InstrumentDefect, Unspecified
 from ...loop.sides import _contests_of, seat_named_by, sides_of
+from ...data.verbs import CITES_KEY, CONCLUDED_KEY                         # B26.13: the conclusion an act carries and the claims it cites (`proofs` from its roots)
+from ...queries.person_q import cited_roots                               # B26.13: the independent roots among a conclusion's cites
 from ...queries.person_q import (BEARING_PARTS, OPINION_MAX, believed_capability, believes, bearing, claim_origin, conflict, contradicts, false_items, held_cites, holds_dispute, proof_kind, stance_toward,
                                  strain_carried, takes_side, tie)
 from ...queries.person_q import care as person_care
@@ -677,6 +679,10 @@ def _read_social_roll(w: Any, claimants: list, *, verb: str = "",
         room_terms = dict(reception=reception(w, subject if toward == TOWARD_TO else claimants[0], audience, claimants[0]),
                           reception_gain=fx.get("reception_gain"),
                           proofs=0.0 if case is not None else proofs(w, claimants[0], subject, audience, admitted=_admitted_proofs(fx, docketed)))
+    elif act is not None and isinstance(act.payload, dict) and act.payload.get(CONCLUDED_KEY) is not None:
+        # v12 B26.13 (`14_VERBS_MATERIAL_E` §3 step 3): A CONCLUSION'S CORROBORATION IS LEVERAGE. An act carrying a conclusion (`CONCLUDED_KEY`, fixed at CHOOSE) brings one `proofs`
+        # unit per independent root beyond the first among the claims it cites (`person_q.cited_roots`, the actor's OWN ledger, F8), through the one `proofs` source, never the obstacle.
+        room_terms = dict(proofs=float(max(0, cited_roots(w.persons[claimants[0]].ledger, claimants[0], act.payload.get(CITES_KEY)) - 1)))
     doc = w.records.get(examined) if examined is not None else None
     # NOBODY OPPOSES HIMSELF (v10 CP-T05-02 (ii), AM-D-02): a subject who IS the actor (the self-plea,
     # `speak {subject: himself}`) brings no opposition -- his own score is not an obstacle to himself --
