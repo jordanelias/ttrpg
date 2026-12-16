@@ -109,7 +109,7 @@ from ..loop.effects_combat import FIGHT_ROUNDS, FIRST_BLOOD, LEAD_CHANGES
 from ..state.attribution import causing_act
 from . import arc as ARC
 from . import storybar as SB
-from .corpus_run import emits_and_writes_nothing
+from .corpus_run import act_first_tick, emits_and_writes_nothing
 from ..boot.realm import build_realm
 
 
@@ -406,10 +406,7 @@ def tenure_changes_by_cause(w) -> dict:
     made itself; with no act at all a `tenure.closed` is `term` too); else `other`."""
     died = {(tuple(e.causes), e.emitted_at) for e in w.log if e.kind == PERSON_DIED}
     act_of = _act_of(w)
-    first_at: dict = {}
-    for e in w.log:
-        if (a := act_of.get(e.id)) is not None:
-            first_at[a.id] = min(first_at.get(a.id, e.emitted_at), e.emitted_at)
+    first_at = act_first_tick(w, w.log)
     out = {c: 0 for c in TENURE_CAUSES}
     for e in w.log:
         if e.kind not in TENURE_EVENT_KINDS:

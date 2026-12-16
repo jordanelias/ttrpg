@@ -20,7 +20,7 @@ from ..loop.driver import mint_token
 from ..queries import person_q
 from .test_u7_remit import DUKE, JUDGE, PARTY, SEAT, _determine, _fold, _kinds, _open, _petition, _ready, _row_disposing, _world
 
-pytestmark = pytest.mark.flat_fold
+pytestmark = [pytest.mark.flat_fold, pytest.mark.notice_off]
 
 DISPOSALS = ("oblige", "ban", "detain")        # the three kinds a determination may open (`state/gate.py::DISPOSABLE_KINDS`)
 SIGHTED = ("p_low", "p_other", "p_king")       # the witnesses a test plants into the Duke's settlement, where they SEE the act

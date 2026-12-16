@@ -34,6 +34,10 @@ from ..seam.wrappers import combat as C
 from ..seam.wrappers import pool, sigma
 from ._fresh_process import entry_target
 
+import pytest
+
+pytestmark = pytest.mark.notice_off      # R07.fi B98.18: `notice_arm` ships `on`; this file reads what a bystander deposits
+
 
 # ⚠ A FIXTURE, NOT A MODULE-LEVEL `skipif(C.engine() is None)` (`test_combat_band_edges.py`'s precedent):
 # `test_importing_every_engine_module_pulls_in_no_subsystem` imports this module, and `C.engine()` at import loads

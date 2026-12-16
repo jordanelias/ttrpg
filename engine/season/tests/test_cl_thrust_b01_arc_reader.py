@@ -37,6 +37,10 @@ from ..state.carriers import Act, Claim, Event, Question, Receipt, Scene, StateC
 from ..state.ids import H, ROOT
 from .test_g3_not_yours import _gov_world
 
+import pytest
+
+pytestmark = pytest.mark.notice_off      # R07.fi B98.18: `notice_arm` ships `on`; this file reads what a bystander deposits
+
 THRUST = "th_planted"
 CLAIM_LEDGER, TRAVEL_LEG = ("Person", "claim_ledger"), ("Person", "travel_leg")
 

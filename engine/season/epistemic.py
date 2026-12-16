@@ -856,8 +856,8 @@ def observers_for(w: "World", e: "Event", mode: str, everyone: list) -> list:
 # ---------------------------------------------------------------------------
 # B11.66 (`18_DETERMINISM_notice_is_a_draw`, A-24, A-30; closes C-02) -- WHETHER A BYSTANDER NOTICES A DEED IS A DRAW.
 #
-# `observers_for` says who a channel ADMITS to an Event; at `notice_arm: on` an admitted bystander of a DEED then draws once whether he saw it, and what he saw. THE ARM SHIPS `off`
-# (the control): nothing below is read, the fan is the channels' alone. The odds are state: his pool is the `notice` site's `dice` row (his `inquiry` skill through the one pool rule,
+# `observers_for` says who a channel ADMITS to an Event; at `notice_arm: on` an admitted bystander of a DEED then draws once whether he saw it, and what he saw. THE ARM SHIPS `on` (R07.fi, B98.18);
+# at `off` (the control) nothing below is read, the fan is the channels' alone. The odds are state: his pool is the `notice` site's `dice` row (his `inquiry` skill through the one pool rule,
 # `queries/cache.py::notice_pools`), his Perception is its `edge` row (`notice_edges`), and the obstacle is the one composer's (`social_contest.roll`'s own `obstacle`). The draw is the
 # one sampler on a stream keyed to the pair, so it moves no other draw and does not depend on deposit order.
 # ---------------------------------------------------------------------------

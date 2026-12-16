@@ -36,6 +36,10 @@ from ..state.attribution import anchor_of
 from ..state.carriers import Act, Event, Person, Rung, Tenure
 from ..state.ids import ROOT
 
+import pytest
+
+pytestmark = pytest.mark.notice_off      # R07.fi B98.18: `notice_arm` ships `on`; this file reads what a bystander deposits
+
 HOLDER, OFFICE = "p_high", "off_duke"
 _OLD_PLACE = lambda w, e, homes=None: world_q.place_of(w, anchor_of(w, e))       # `event_place` before H-206
 NEAR, FAR = ("p_near",), ("p_low", "p_mid", "p_other", "p_king")     # S is where p_high stands

@@ -37,6 +37,10 @@ from ..queries.person_q import said_of
 from ..state.carriers import Act, Claim, Event, Said, Tenure
 from ..state.ids import H
 
+import pytest
+
+pytestmark = pytest.mark.notice_off      # R07.fi B98.18: `notice_arm` ships `on`; this file reads what a bystander deposits
+
 ACTOR = "p_other"
 
 

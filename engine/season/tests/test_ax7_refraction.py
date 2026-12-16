@@ -35,6 +35,10 @@ from ..state.carriers import Act, Claim, Event, Tenure
 from ..state.ids import H
 from .test_told_by_channel import _transfer_into_hh
 
+import pytest
+
+pytestmark = pytest.mark.notice_off      # R07.fi B98.18: `notice_arm` ships `on`; this file reads what a bystander deposits
+
 TELLER, NEAR, KNOTTED, HELD_CONF = "p_low", "p_mid", "p_king", 37
 
 
