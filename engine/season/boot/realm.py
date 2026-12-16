@@ -609,6 +609,13 @@ def place_person(w: World, pid: str, name: str, rung: str, *, home: str | None =
     return p
 
 
+def _temperament_vectors(temperaments: list | None) -> dict | None:
+    """`cohorts.yaml: temperaments` rows -> `{territory: its pursuit vector}`, once per seating; None (the control) where there are none."""
+    if temperaments is None:
+        return None
+    return {r["territory"]: temperament_pursuits(r["alpha"], r["beta"]) for r in temperaments}
+
+
 def _temperament_of(w, place, who: str, pid: str, vector_of) -> dict:
     """SE-06: the pursuit vector of the territory enclosing `place`, as a COPY (`{}` where `vector_of` is None, the control). A territory
     with no `cohorts.yaml: temperaments` row is refused, not left uniform. The one owner of that lookup for cohorts and guards."""
@@ -661,8 +668,7 @@ def seat_cohorts(w: World, rows: list, names: dict | None = None, temperaments: 
     Valorsplatz"*; a rung it does not name is named by its id. Display only: nothing resolves on a
     `Person.name`."""
     names = names or {}
-    vector_of = ({r["territory"]: temperament_pursuits(r["alpha"], r["beta"]) for r in temperaments}
-                 if temperaments is not None else None)      # territory -> its vector, once; a cohort takes a COPY
+    vector_of = _temperament_vectors(temperaments)      # territory -> its vector, once; a cohort takes a COPY
     out: list = []
     for row in rows:
         rung, wt = row["rung"], row["weight"]
@@ -1052,8 +1058,7 @@ def seat_guards(w: World, rows: list, authored: dict, partial: bool = False,
     A seat this world did not seat, or one nobody holds, REFUSES -- unless `partial` (a `cap` dropped the
     cast), where the row is skipped as the per-case loops skip their absent. The holder of a seat held by two
     persons posts the guard at the FIRST (`w.tenures` order)."""
-    vector_of = ({r["territory"]: temperament_pursuits(r["alpha"], r["beta"]) for r in temperaments}
-                 if temperaments is not None else None)      # territory -> its vector, once; a guard takes a COPY
+    vector_of = _temperament_vectors(temperaments)      # territory -> its vector, once; a guard takes a COPY
     where = home_of_q(w)
     for row in rows:
         oid = authored.get(row["seat"])
