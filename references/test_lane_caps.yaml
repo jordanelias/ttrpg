@@ -237,6 +237,9 @@ lanes:
       - batch: R04.c1-1
         added: 3
         behaviour: "test_surface_trace.py: the traced run's hash equals the plain run's at seed 0 (hash seeds 0-2), a pick that truncates the offer changes every seated person's digest and not the hash, and one seat taking a different row moves the hash"
+      - batch: R04.c1-1
+        added: 2
+        behaviour: "test_play_surface_stdio.py: a scripted client over the stdio entry point's pipe, taking every row of each offer, reaches the realm hash of surface_trace's in-process take_ranked run and is asked once per deliberation it records; a client taking another row at one seat reaches another hash"
   engine:
     base: 1043
     warrants:

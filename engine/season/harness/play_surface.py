@@ -41,6 +41,13 @@ since. `--scenario NAME` resolves through `scenarios.SCENARIOS` and the run is `
 with no `--scenario` the row is `life`, the realm as built. The line `content_hash <hash>` is the hash of the plain run on the same seed (the transcript reads and writes nothing); where the run ended on a realm ending it is followed by
 `ENDING <name> <kind>`, the last line.
 
+THE STDIO ENTRY POINT (GO.07e, `evidence/2026-12-14-state-of-the-union/godot_decision.md` §7 step 7) -- the same loop as a process a client that is not Python can drive:
+
+    python -m engine.season.harness.play_surface --stdio --seed S --seasons K --seat P [--seat Q ...]
+
+is `serve`: JSON lines on stdout, one per deliberation of a seated person (`deliberation_message`: the `Situation` and `Offer` as `wire` of the dataclasses, each row with its `index`, and
+`canonical`'s digest of both), and one line back on stdin, `{"pick": [index, ...]}`; the last line out is `{"end": true, "content_hash": ...}`. It is `surface_trace`'s loop with the pick on the pipe.
+
 ⚠ **A PLAYER-FACING PRESENTATION IS TRIGGERED BY AN `AccountRow` OF THE SEATED PERSON, NEVER BY A LOG EVENT.** The log is the whole world; his
 ledger is what he is entitled to. A port that hangs a cutscene on `scar.taken` in the log shows the player a scar he has not heard of (GO-B §7).
 
@@ -52,8 +59,10 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import json
 import sys
-from dataclasses import dataclass
+from dataclasses import dataclass, fields, is_dataclass
+from enum import Enum
 from typing import Any, Callable, MutableMapping, Mapping, Optional, Sequence
 
 from ..boot.chooser import chooser
@@ -275,6 +284,82 @@ def surface_trace(seed: int, seasons: int, seats: Sequence[str], pick: Callable[
     return tuple(rows)
 
 
+# ---------------------------------------------------------------------------------------------------
+# THE STDIO ENTRY POINT (GO.07e, `godot_decision` §7 step 7) -- the loop's own way in, for a client that is not Python.
+# ---------------------------------------------------------------------------------------------------
+
+def wire(v: Any) -> Any:
+    """`v` as JSON-able values, derived from the dataclasses and no field list of its own: a dataclass is a mapping of its declared fields, a mapping with string keys is an object (any
+    other keys, a list of `[key, value]` pairs), a sequence or a set (sorted by `canonical`, as the hash sorts it) a list, an `Enum` its value. The type table is `state/world.py::canonical`'s
+    and a type that has no row in it is refused as it is (`TypeError`), so a new carrier field reaches the wire by being declared and nowhere else."""
+    if v is None or isinstance(v, (str, bool, int, float)):
+        return v
+    if is_dataclass(v) and not isinstance(v, type):
+        return {f.name: wire(getattr(v, f.name)) for f in fields(v)}
+    if isinstance(v, Mapping):
+        return ({k: wire(x) for k, x in v.items()} if all(isinstance(k, str) for k in v)
+                else [[wire(k), wire(x)] for k, x in v.items()])
+    if isinstance(v, Enum):
+        return wire(v.value)
+    if isinstance(v, (set, frozenset)):
+        return [wire(x) for x in sorted(v, key=canonical)]
+    if isinstance(v, (list, tuple)):
+        return [wire(x) for x in v]
+    raise TypeError(f"no wire encoding for a {type(v).__module__}.{type(v).__qualname__} ({v!r}); `wire` follows `state/world.py::canonical`'s table")
+
+
+def deliberation_message(n: int, w: Any, sheet: Any, verbs: Optional[frozenset] = None) -> dict:
+    """The line the process writes at one deliberation of a seated person: `{"deliberation": n, "tick", "person", "situation", "offer", "digest"}`. `situation` and `offer` are `wire` of the
+    `Situation` and `Offer` `seen_at` reads (the transcript's and `surface_trace`'s one pair of readers); each `offer.rows` entry also carries its `index`, the number a pick names (the
+    sheet's own order). `digest` is the blake2b-128 hex of `canonical` over the wired pair, so a client that re-encodes what it received can see it is the offer the oracle formed."""
+    _, s, off = seen_at(w, sheet, verbs)
+    pair = wire((s, off))
+    offered = dict(pair[1], rows=[{"index": i, **r} for i, r in enumerate(pair[1]["rows"])])
+    return {"deliberation": n, "tick": w.tick, "person": sheet.person_id, "situation": pair[0], "offer": offered,
+            "digest": hashlib.blake2b(canonical(pair), digest_size=16).hexdigest()}
+
+
+def serve(seed: int, seasons: int, seats: Sequence[str], rin: Any = None, wout: Any = None) -> Optional[str]:
+    """Run `surface_trace(seed, seasons, seats, pick)` with the pick on a pipe: for each deliberation of a seated person write one JSON line (`deliberation_message`) to `wout` and read one
+    from `rin`, `{"pick": [row index, ...]}` in the order he would spend his budget (`[]` takes nothing), the `pick(sheet)` of `development_space`, which refuses an index outside the offer or
+    repeated as it always does. The run ends with `{"end": true, "content_hash", "seasons", "tick", "deliberations"}`; `content_hash` is the realm's, so a client that always sends every
+    index in order reaches `take_ranked`'s. A refusal (`Forbidden`, an index past the offer, a reply that is no pick, or an input that ends first) ends the run with `{"refused": reason}` and returns `None`;
+    nothing here validates a pick itself. Returns the hash."""
+    rin, wout = sys.stdin if rin is None else rin, sys.stdout if wout is None else wout
+    built: list = []
+    count = [0]
+
+    def emit(msg: dict) -> None:
+        wout.write(json.dumps(msg, separators=(",", ":"), allow_nan=False) + "\n")
+        wout.flush()
+
+    def pick(sheet: Any) -> Sequence[int]:
+        count[0] += 1
+        emit(deliberation_message(count[0], built[0], sheet))
+        line = rin.readline()
+        try:
+            reply = json.loads(line)
+            chosen = reply["pick"]
+            if not isinstance(chosen, list) or not all(type(i) is int for i in chosen):
+                raise ValueError(f"`pick` is not a list of row indices: {chosen!r}")
+        except (ValueError, KeyError, TypeError) as e:
+            raise Forbidden(f"deliberation {count[0]}: no pick came back ({line.strip()!r}: {e})", "harness/play_surface.py::serve",
+                            needs='one JSON line `{"pick": [row index, ...]}` per deliberation', law="GO.07e -- one pick in for each deliberation out") from None
+        return chosen
+
+    try:
+        surface_trace(seed, seasons, seats, pick=pick, on_build=built.append)
+    except Forbidden as e:
+        emit({"refused": str(e)})
+        return None
+    except IndexError:             # `surface_trace` reads the kept rows before `development_space` checks the indices: the same refusal, from the other side
+        emit({"refused": f"deliberation {count[0]}: the pick names a row the offer does not hold"})
+        return None
+    h = built[0].content_hash()
+    emit({"end": True, "content_hash": h, "seasons": seasons, "tick": built[0].tick, "deliberations": count[0]})
+    return h
+
+
 def faction_line(w: Any, pid: Optional[str]) -> Optional[str]:
     """THE HOST'S LINE (resolver-side, never his belief): where the faction `pid` coheres under stands at the realm rung, `faction_q.standing`'s record and no reading of
     this file's own. `None` for a person the world no longer holds or a world with no realm rung."""
@@ -377,11 +462,17 @@ def _parse(argv: Sequence[str]) -> argparse.Namespace:
     ap.add_argument("--seasons", type=int, default=1)
     ap.add_argument("--question", type=int, default=0, help="which of the questions asked of him he answers (an index in attention order; 0, the default, is the shipped ranking)")
     ap.add_argument("--scenario", default="life", help="a name in `scenarios.SCENARIOS` (default `life`: the realm as built)")
+    ap.add_argument("--stdio", action="store_true", help="the loop as a process on JSON lines: one deliberation out, one pick in (`serve`); needs --seat, and reads --seed and --seasons")
+    ap.add_argument("--seat", action="append", default=[], help="with --stdio, a person id to seat on the pipe (repeat for more)")
     return ap.parse_args(argv)
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
     a = _parse(sys.argv[1:] if argv is None else argv)
+    if a.stdio:
+        if not a.seat:
+            raise SystemExit("--stdio needs at least one --seat")
+        return 0 if serve(a.seed, a.seasons, a.seat) is not None else 2
     from . import scenarios as SC                      # lazy: scenarios imports this module
     if a.scenario not in SC.SCENARIOS:
         raise SystemExit(f"no scenario {a.scenario!r}; registered: {sorted(SC.SCENARIOS)}")
