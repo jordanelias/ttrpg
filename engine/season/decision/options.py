@@ -1497,7 +1497,10 @@ def holds_own_document(p: Person, kind: str) -> bool:
 
 def _challenge_answered(p: Person, read: Claim, said: dict) -> bool:
     """IS THE HELD DOCUMENT `p` READ AS `read` (a `content:<kind>` claim) AN ANSWERED CHALLENGE, by his own ledger (`holds_own_document`'s B28.06
-    step 4)? `False` for any other kind: only a challenge is answered."""
+    step 4)? `False` for any other kind: only a challenge is answered.
+
+    LIMIT (Phase 3 review): a `challenge.declined` claim is about the challenged MAN, not the Record (the plan's deposit: doer the challenged), so declining one challenge
+    read after another's first read also reads a second open challenge to him as answered. One live challenge per pair is the usual case; a Record id on the claim would close it."""
     if content_kind(read) != CHALLENGE_KIND:
         return False
     to = set(addressees_of(said))
