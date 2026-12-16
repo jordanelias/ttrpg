@@ -234,6 +234,9 @@ lanes:
       - batch: v16-T0.obs
         added: 1
         behaviour: 'test_strife_credit.py::test_commensurate_takes_three_values_only_at_stands (B38.01): over every pair of convinced persons of build_realm(0), commensurate takes {-1, 1} at held_reading any and {-1, 0, 1} at stands; B38.03 flips the shipped value and reads it'
+      - {batch: R04.c3/1, added: 4, behaviour: "a give of a held Record to its addressee alone resolves at three or more bands over twenty seeds, a refused tender is service, a taking band moves the hold and a Failure deposits the tender, and the holder forms a give of a writ to its addressee only"}
+      - {batch: R04.c3/1, added: 2, behaviour: "a forgive forms on a dispute and resolves at three bands, the ending bands clear holds_dispute, Partial halves the judged sum, Failure changes nothing and a later planted deed revives it; the mark leaves stance_toward and held_against unchanged"}
+      - {batch: R04.c3/1, added: 1, behaviour: "a spoken lie run through the season seats the liar's sincere-false testimony in the sitting's room and a tell seats none"}
   engine:
     base: 1043
     warrants:
@@ -317,3 +320,8 @@ tools:
         behaviour: >-
           tools/export_mb_contact.py (blocking in tools/valoria_local.py; registered in ci_checks_registry.yaml) and
           tools/calibrate_mb_contact.py (run by hand at a calibration pass; imported by the exporter for the grid and the engine fingerprint).
+      - batch: R09.engine
+        added: 1
+        behaviour: >-
+          tools/export_kernel_vectors.py (blocking in tools/valoria_local.py; registered in ci_checks_registry.yaml; its artifact
+          engine/engine_params/kernel_vectors.json is read by engine/tests/test_draw.py and test_fmath.py and by the Godot kernel port).
