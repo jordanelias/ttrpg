@@ -7580,6 +7580,8 @@ def test_wc_no_operand_is_defaulted_by_a_get_or_setdefault_in_shape_py_outside_e
     v = View(p.id, [], w.fixtures.get("view_k"), q)
     # B10.60 typed `create_record` (one `individual` conjunct), so it carries operands now (`subject`, `to`) and is no longer in the untyped set. The collision
     # this arm guards is `kind` reaching it, so that is asserted of `create_record` directly, beside the untyped set that still carries nothing.
+    # B26.07: `create_record` forms only on a subject its writer holds a claim on (its named `holds` conjunct), so he holds one on `Hh`.
+    p.ledger.append(Claim("c_wc_held", p.id, "Hh", "stores:grain", 3, 0, "firsthand", 80, "own"))
     cands_wc = decision.opening_set(p, v, q, w.fixtures)
     untyped = [c for c in cands_wc if VERB_TABLE[c.verb].requires_typed is None]
     assert untyped, "no untyped verb is in the option set; re-derive this arm"
@@ -8552,8 +8554,10 @@ def test_we_event_degree_is_assigned_and_stays_none_where_nothing_graded_it():
     # THE UNCONTESTED PATH. `utter` declares no `contests:`, so nothing graded it. ⚠ It was `speak`
     # until v9 SC-01 step 12 made `speak` contested (`contests: "a matter"`); `utter` executes here
     # (asserted), so the `None` is read off an act that RAN, not off a refusal. B25.06 made `utter` contested (`contests: "a standing"`, S2B §1), so the
-    # uncontested act that runs here is `create_record` (a person writes his own record: `bookkeeping_verbs`, no prize).
-    w = _w(); w.step = Step.RESOLVE
+    # uncontested act that runs here is `create_record` (a person writes his own record: `bookkeeping_verbs`, no prize). B26.07 made it a drawn `task` row,
+    # so it runs at the flat fold (`harness/flat_fold.py`: the question is the fold's ungraded path, not the draw).
+    from ..harness.flat_fold import flat_fold
+    w = flat_fold(_w()); w.step = Step.RESOLVE
     d = SeasonDriver(w)
     assert not VERB_TABLE["create_record"].contests
     evs = d.resolve(mint_token(d.w, WriteClass.ACTS), [Act(id="we_sp", actor="p_low", verb="create_record", payload={"subject": "Hh"})], 2)

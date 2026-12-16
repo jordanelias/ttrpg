@@ -817,6 +817,14 @@ CASE_KIND = "case"
 if CASE_KIND not in RECORD_KIND_KEYS:
     raise Unspecified(f"`rosters.yaml: record_kinds` has no {CASE_KIND!r}", "rosters.yaml -- record_kinds",
                       needs=f"a `{CASE_KIND}: []` row, or `open_case`, `forge` and `determine`'s `case` conjunct retired", law="v12 B24a.05 (CR-61) -- the case file is a Record of kind `case`")
+# v12 B26.07 (`14_VERBS_MATERIAL_D` §2): THE `record_kinds` MEMBER A WRITTEN ACCOUNT IS, and the key its `Said` rides under -- named once for the mint
+# (`loop/effects_information.py::_eff_create_record`) and its holder's told deposit (`loop/witness.py`). Refused at import if the roster stops carrying it.
+ACCOUNT_KIND = "account"
+ACCOUNT_SAID_KEY = "said"
+if ACCOUNT_SAID_KEY not in RECORD_KIND_KEYS.get(ACCOUNT_KIND, ()):
+    raise Unspecified(f"`rosters.yaml: record_kinds` has no {ACCOUNT_KIND!r} carrying {ACCOUNT_SAID_KEY!r}", "rosters.yaml -- record_kinds",
+                      needs=f"an `{ACCOUNT_KIND}: [terms, {ACCOUNT_SAID_KEY}]` row, or `create_record`'s account branch retired",
+                      law="v12 B26.07 -- an account is a paper that says what its writer held")
 # THE TWO ROSTERS OF WHO LEARNS A DOCUMENT'S CONTENT WITHOUT HOLDING IT, one shape: `{record_kinds member: verbs whose mint of
 # that kind the roster covers}`. `read_to_addressee` (B11 lane A) is "put to the addressee's face": the content reaches a witness
 # the document is ADDRESSED TO. `proclaimed` (B21.17, A-21) is "made public": the content reaches EVERYONE who learns of the

@@ -2347,6 +2347,28 @@ def drifted(before, band: float, sel: int, whole_band: bool = False):
     return after
 
 
+def lossy_copy(value, stem: str, sel: int, band: float, spare: Optional[str] = None):
+    """v12 B26.07: A COPY MADE AT `Partial`, BY EXACTLY ONE OF TWO MECHANISMS AND NEVER BOTH -- the shape dispatch of `loop/witness.py::
+    _told_value` (v10 `15b`, r2 `02` §A.10), moved here so a told copy and a written one (`create_record`'s `account`,
+    `loop/effects_information.py`) are ONE rule. (1) A `content:<kind>` value whose addressee list holds more than one id loses exactly
+    one, picked by `sel`, never `spare` (the hearer: a rumour never relieves him of a duty) and never the last (§A.10.1). (2) An AMOUNT
+    (`value` a number on a `data/verbs.py: QUANTITY_STEMS` stem) moves within `band` (`drifted`, §A.10.2). Anything else is copied
+    verbatim. Spends no draw: `sel` is the caller's hash."""
+    if stem == RECORD_CONTENT.get("predicate") and isinstance(value, tuple):
+        addressee = RECORD_CONTENT.get("addressee")
+        to_ids = dict(value).get(addressee)
+        if isinstance(to_ids, tuple) and len(to_ids) > 1:
+            candidates = [i for i, tid in enumerate(to_ids) if tid != spare]
+            if candidates:
+                drop = candidates[sel % len(candidates)]
+                new_to = tuple(tid for i, tid in enumerate(to_ids) if i != drop)
+                return tuple((k, new_to if k == addressee else v) for k, v in value)
+        return value
+    if isinstance(value, (int, float)) and not isinstance(value, bool) and stem in _verbs.QUANTITY_STEMS:
+        return drifted(value, band, sel)
+    return value
+
+
 def is_cell(c) -> bool:
     """Is `c` a claim on a CELL -- a slot that holds one value (`data/requires.py: CELL_STEMS`)? The one owner,
     read by `lie_said_of` and `queries/person_q.py::record`'s pairing."""

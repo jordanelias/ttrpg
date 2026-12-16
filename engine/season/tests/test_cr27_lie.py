@@ -259,14 +259,13 @@ def test_a_cell_is_lied_about_even_when_a_deed_is_the_teller_s_newest_claim():
 
 
 def test_the_liars_number_and_the_channels_lossy_copy_are_one_rule(monkeypatch):
-    """No second copy of `_told_value`'s clauses: both call `person_q.drifted`. Pinned by replacing the one owner."""
+    """No second copy of `_told_value`'s clauses: both call `person_q.drifted` (the told copy through `person_q.lossy_copy` since B26.07). Pinned by replacing the one owner."""
     assert drifted(8, 0.5, 0, whole_band=True) == 12
     held = Claim("c_h", "x", "S", "stores:grain", 8, 0, "firsthand", 70, "own")
     w = P.tiny_world()
     ev = Event("ev_x", "news.told", [], ["a_x"], 0, "Partial", ())
     assert W._told_value(w, "p_mid", ev, held) != 8, "the lossy copy at Partial drifts a number"
-    monkeypatch.setattr(W, "drifted", lambda *a, **k: "owner")
-    monkeypatch.setattr(PQ, "drifted", lambda *a, **k: "owner")
+    monkeypatch.setattr(PQ, "drifted", lambda *a, **k: "owner")      # B26.07: `_told_value` reaches it through `person_q.lossy_copy`
     assert W._told_value(w, "p_mid", ev, held) == "owner"
     assert [s.value for s in lie_said_of([held], "S", DEFAULT_FIXTURES)] == ["owner"]
 

@@ -481,7 +481,8 @@ def _admits(self, w: "World", a: Act, row: "VerbRow") -> tuple:
             try:
                 # B27.01 (PRES §4.5): an act that BRINGS SOMETHING NEW to a matter a dismissal or lapse bars is read with the `fresh` conjunct waived (`something_new`: a typed cell cannot ask about the
                 # act's own payload, `04` §F.24a, so the waiver is the reader's, and the rest of the cell is asked as it was).
-                verdict = evaluate(row.requires_typed, WorldReader(w, a.actor, something_new(w, a)),
+                # v12 B26.07: `admitting_cell` -- the row's cell, less its `own_ledger` conjuncts for an `admits_unsaid` row's act carrying no `said`.
+                verdict = evaluate(row.admitting_cell(a.payload), WorldReader(w, a.actor, something_new(w, a)),
                                    binding_from_act(a))
             except Unspecified as e:
                 if e.where != "S12.1":
