@@ -14,7 +14,7 @@ an act's, folded at RESOLVE (and the fold's two post-outcome writes, `_scar_witn
                      `seat(rows, person_id, space)` is the player's pick, returned as the `overrides`
                      mapping `harness/play_surface.py::dispatching_chooser` reads -- the playable
                      `choose` dispatches on `p.id`. **No act, no write.** There is no cast-entry arm:
-                     the corpus cast shape is closed (`corpus_run.CAST_KEYS`, no `pursuits` key), so
+                     the corpus cast shape is closed (`corpus_run.TEMPLATE_CAST_KEYS`, no `pursuits` key), so
                      C1 is the review's fallback. `person_id=None` is THE ARM SWITCHED OFF and ships:
                      the mapping is `{}` and the run is the automated run (the control).
                      Arm C2 (a mid-campaign person) is CENSUS's `(Person, exists)` and is not built here.

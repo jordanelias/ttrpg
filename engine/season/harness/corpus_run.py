@@ -131,7 +131,7 @@ def cast_overlay() -> dict:
     per-case files `rescales()` already reads `scale:`/`office:` from, rather than inventing a
     second directory or a second per-case file convention.
 
-    ⚠ EACH ENTRY IS `{who, role, capability?, office?, ought?}` (`CAST_KEYS`, the closed set).
+    ⚠ EACH ENTRY IS `{who, role, capability?, office?, ought?}` (`TEMPLATE_CAST_KEYS`, the closed set).
     `who` names a cast member — the case's own PROTAGONIST is its `name:` field, never retyped
     independently (a second copy of a fact the case already owns is the hazard `CLAUDE.md` §0.05
     cl.3 names); another entry is a person the case's own `who_acts`/`one_line` names. `role`
@@ -160,7 +160,7 @@ def cast_overlay() -> dict:
     the silent no-op that makes an author believe a belief was seated.
 
     ⚠ A MALFORMED ENTRY REFUSES AT LOAD (a world is never built from it), by `_check_cast`: not a
-    mapping, no `who`, a key outside `CAST_KEYS`, a bad `office:` (`_check_office`'s own errors), an
+    mapping, no `who`, a key outside `TEMPLATE_CAST_KEYS`, a bad `office:` (`_check_office`'s own errors), an
     `ought:` that is not exactly `{about, predicate}` or whose `about` names no OTHER seated entry
     (or names two), a `capability:` that is not a mapping, names a key no skill row defines
     (`cast.capabilities_of`), or carries a magnitude that is not a whole number, a WAITS-ON-PLAYER entry carrying
@@ -209,7 +209,6 @@ def cast_overlay() -> dict:
 
 # `17-cast`: THE KEYS A `cast:` ENTRY MAY CARRY. Closed on purpose: an entry key nothing reads is an
 # author's belief that something was seated, so an unknown key refuses (`_check_cast`).
-CAST_KEYS = ("who", "role", "capability", "office", "ought", "pursuits", "holds")
 # B39.11: the closed set is ONE tuple and each of the two places a cast is written reads the part of it its builder reads. The top-level
 # `cast:` seats the template's people (`build_at`, which reads `role` and `ought`); a `setup: cast:` entry is a DELTA on a person a world
 # already holds (`apply_setup`, which reads `pursuits` and `holds`). A key outside the scope's own part refuses at load: a field that
@@ -344,7 +343,7 @@ def _check_cast(where: str, entries: list, setup: bool = False) -> None:
 
 CAST = cast_overlay()
 
-# B12b.21 (`07_SE_arc_needs` (a)): THE KEYS A CASE FILE'S `world:` BLOCK MAY CARRY. Closed, like `CAST_KEYS`.
+# B12b.21 (`07_SE_arc_needs` (a)): THE KEYS A CASE FILE'S `world:` BLOCK MAY CARRY. Closed, like `TEMPLATE_CAST_KEYS`.
 WORLD_KEYS = ("cohort", "stores", "sites")
 COHORT_KEYS = ("weight",)
 COUNTED_SITE_KEYS = ("kind", "count")
@@ -548,7 +547,7 @@ def build_at(case: dict, seed: int = 0) -> World:
         # person and attribute, the same owner `build_realm` seats). KEYED ON THE CASE AND THE PERSON, as `seed_pursuits`
         # below is: every case runs at one seed and seat ids repeat (`p_a`, `p_b`, `p_c`), so a key on the seat id alone
         # gave every case's first seat one sheet (B01a terminal critique, finding 1); a named seat keys on who it is, so
-        # reordering a cast does not move a sheet. No cast entry authors `stats:` (`CAST_KEYS` refuses it), so there is
+        # reordering a cast does not move a sheet. No cast entry authors `stats:` (`TEMPLATE_CAST_KEYS` refuses it), so there is
         # nothing to lay over the draw.
         w.persons[pid] = Person(pid, str(entry["who"]) if entry else pid,
                                 attributes=generated_attributes(
