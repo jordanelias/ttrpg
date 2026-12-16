@@ -5457,6 +5457,14 @@ def sites_here(w: World, p: Person) -> tuple:
     return tuple(sorted(s.id for s in w.sites.values() if s.rung == here))
 
 
+def place_here(w: World, p: Person) -> tuple:
+    """THE RUNG `p` STANDS IN, as a one-tuple, or `()` where he stands nowhere (v12 B26.15, `14_VERBS_PHYSICAL_C` C2 [ASSUMPTION; medium; Jordan to correct; revert: drop the term in
+    `questions_for` and `OCCASION_TERMS`, and `surveil`'s `referent_class`]): `place_of(w, p.id)`. Stamped by `questions_for` as its own class (`Rung`), so `surveil` (a Rung inquiry,
+    which asks that the watcher be present at the place) forms on the place where he stands. `sites_here`' shape: rides a question he already has and never raises one."""
+    here = place_of(w, p.id)
+    return () if here is None else (here,)
+
+
 def papers_warranted(w: World, p: Person) -> tuple:
     """THE PAPERS A WARRANT `p` HOLDS REACHES, sorted by id (v12 B26.11, `14_VERBS_MATERIAL_D` §6, the Record half [ASSUMPTION; medium; Jordan to correct; revert: drop the term in
     `questions_for`, the `Warranted` class and `seize`'s `referent_class`]): for each `seize` warrant on his own live `hold` edge (`rosters.yaml: warrant_sourced`, its about-key
@@ -6739,7 +6747,7 @@ OCCASION_TERMS = (
     "grievance_creed", "war_field", "claim_creed", "occasion_referent", "declare", "tally", "heir",
     "detainee", "dispute", "accusable", "plot_target", "founder", "enemy",
     "fabric", "resented", "needy", "upkeep", "market", "settlement",
-    "complaint", "governor", "petition_held", "paper", "damning", "warranted", "consulted", "site")      # B12c: the classed terms the material verbs added (each name its producer's noun); B25.05: the petition's matter, its addressees, and a petition held by its addressee
+    "complaint", "governor", "petition_held", "paper", "damning", "warranted", "consulted", "site", "here")      # B12c: the classed terms the material verbs added (each name its producer's noun); B25.05: the petition's matter, its addressees, and a petition held by its addressee
 # v14 B48.02: the roster `rosters.yaml: rosters.occasion_answers` names occasions by these terms, so a key that names none is refused at import.
 _OCCASION_TERM_SET = frozenset(OCCASION_TERMS)
 if set(OCCASION_ANSWERS) - _OCCASION_TERM_SET:
@@ -7510,6 +7518,9 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
         # v12 B26.14 (`14_VERBS_PHYSICAL_C` C1; [ASSUMPTION; medium; Jordan to correct; revert: drop this line]): AND THE SITES WHERE HE STANDS (`sites_here`), as `Site`, which `examine` declares
         # (`restore` and `sabotage` form on them too, REM-2C's shared-class cost). `Paper`'s shape: rides a question he already has and never raises one.
         held_terms.append(("site", tuple((s, w.class_of(s)) for s in sites_here(w, p))))
+        # v12 B26.15 (`14_VERBS_PHYSICAL_C` C2; [ASSUMPTION; medium; Jordan to correct; revert: drop this line]): AND THE PLACE WHERE HE STANDS (`place_here`), as its own class (`Rung`), which `surveil`
+        # declares (`convene`, `march`, `marshal`, `surrender` and `move` share the class: REM-2C's shared-class cost). `Paper`'s shape: rides a question he already has and never raises one.
+        held_terms.append(("here", tuple((r, w.class_of(r)) for r in place_here(w, p))))
     held = tuple(pc for _, pcs in held_terms for pc in pcs)
     if added or held:
         first = added[0] if added else held[0][0]

@@ -2700,6 +2700,8 @@ verbs:
     capability:  "inquiry"
     capability_note: "[ASSUMPTION; medium; Jordan to correct; revert: Jordan names the skill] carried over from `rosters.yaml: verb_capability` (REM-30, B10-10)."
     eligibility: ["own", "presence:<rung>"]
+    referent_class: Rung
+    referent_class_note: "v12 B26.15 (`14_VERBS_PHYSICAL_C` C2) [ASSUMPTION; medium; Jordan to correct; revert: drop this column, `rosters.yaml: own_presence_declines` and `queries/world_q.py::place_here`'s term]: FORMED ONLY ON A `Rung`-CLASSED REFERENT, and (`own_presence_declines`, `decision/options.py::opening_set`) only on the one he stands in -- `place_here` stamps it onto the question he answers. Before the class the row formed on the question's plain referents, mostly persons, and the fold refused them for presence and for the `Rung` kind."
     beneficiary: "actor"
     governing:   [attr.mind.perception, attr.mind.focus]
     governing_note: "B05.25 (`proposals/2026-11-13-verb-governing-attributes.md` §2) [ASSUMPTION; medium; Jordan to correct at BA1.13]."
@@ -2722,8 +2724,8 @@ verbs:
       Overwhelming: ["finding.made"]
       Success:      ["finding.made"]
       Partial:      ["finding.made"]
-      Failure:      ["finding.none"]
-    emits_note: "v9 FI-01 (`ED-FI-0009`, J-22 (A)): degree-keyed, graded by the `graded_tasks` route (`rosters.yaml`), not a prize. `Failure` emits `finding.none` and a refusal `inquiry.refused`, kinds in `undeposited_kinds`: WITNESS makes no event-kind claim of either (B11.61) and deposits the rest as for any Event; the three finding bands differ only in `Event.degree` -- depth has no carrier and none is built."
+      Failure:      ["finding.none", "watcher.seen"]
+    emits_note: "v9 FI-01 (`ED-FI-0009`, J-22 (A)): degree-keyed, graded by the `graded_tasks` route (`rosters.yaml`), not a prize. `Failure` emits `finding.none` and a refusal `inquiry.refused`, kinds in `undeposited_kinds`: WITNESS makes no event-kind claim of either (B11.61) and deposits the rest as for any Event; the three finding bands differ only in `Event.degree` -- depth has no carrier and none is built. `watcher.seen` (14_VERBS_PHYSICAL_C C2; v12 B26.15 [ASSUMPTION; medium; Jordan to correct; revert: drop the kind]): the Exposure half of canon carried as a deed anchored on the watcher and witnessed by those present (no aggregate on a Rung, 04:260). A finding band admits the watcher to what happens at the place (`rosters.yaml: witness_channels`' `surveil`, `epistemic._ch_surveil`)."
     emits_on_refusal: ["inquiry.refused"]
     grade:       "assumption"
     observes:

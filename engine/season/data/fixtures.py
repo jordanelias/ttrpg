@@ -2036,6 +2036,11 @@ DEFAULT_FIXTURES = Fixtures(
     # [ASSUMPTION; Jordan to correct; revert: `None`. The shipped first value is the smallest name -- no source sizes it; the sweep's points are `None` and `LEVEL_SIGMA`'s two smallest.]
     # [JUSTIFIED: engine/season/hole_register.yaml H-1361 -- `site: Fixtures press_level`, graded `assumption`; no document derives the level of one press, so it is injected at `minor` and swept None / minor / moderate]
     press_level="minor",              # `H-1361`, swept None (control) / minor (SHIPPED) / moderate
+    # `surveil_watch_rate`: the chance, by the band his `surveil` of a Rung drew this season, that the watcher is admitted to an Event at that Rung or under it (v12 B26.15, `14_VERBS_PHYSICAL_C` C2;
+    # `epistemic._ch_surveil`, one keyed draw per (Event, watcher)). A band it names no rate for admits nobody (Failure: no finding). 1.0 at every band is the control at which the band alone admits.
+    # [ASSUMPTION: not decidable from the repository -- basis: R4 7b.5; swept {0.25, 0.5, 1.0}; Jordan to correct; revert: drop the channel (`rosters.yaml: witness_channels`).]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-1362 -- `site: Fixtures surveil_watch_rate`, graded `assumption`; no document derives how much of a place one watch sees, so it is injected at the row's table and swept against 1.0 at every band]
+    surveil_watch_rate={"Overwhelming": 1.0, "Success": 0.5, "Partial": 0.25},   # `H-1362`, swept the table (SHIPPED) / 1.0 at every band (control) / each band at 0.25, 0.5, 1.0
     # `evidence_cap`: the ceiling on the weight of one corroborated cell (B24.17; EVID_B `standing` rule 4): the same cell, same value, same side, from distinct origins is one item of weight `1 - Prod(1 - w_i)` (FI's
     # noisy-OR, `ED-IN-0322`), capped at `evidence_cap`; the same origin twice counts once. `evidence.standing` reads it through `Input.dials`; noisy-OR never exceeds 1.0, so a cap >= 1.0 never binds.
     # [ASSUMPTION; Jordan to correct; revert: none named, EVID_B gives it no control (the sweep's other points are the alternatives). EVID_B proposes 2.0 -- basis: none; the sweep's points are the proposed value +/- 1.]

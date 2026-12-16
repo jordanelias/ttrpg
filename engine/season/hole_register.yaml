@@ -8347,6 +8347,19 @@ rows:
     cite:      "`19_LACUNA_questioning_has_an_approach_and_a_cost` R-19-10, R-19-11; rulings A-25. [ASSUMPTION: the first value `minor` and the sweep `None` / `minor` / `moderate` -- basis: `LEVEL_SIGMA`'s smallest names; no source states them]. CONTROL: `None` -- a press brings no level. FALSIFIER: `engine/season/tests/test_questioning.py` -- a pressed interview's engagement share is above a calm one's and below 1 (a share, not a lock), and `calm` and `press` carry equal obstacle terms."
     source:    "workplan v16 R04.c7 (B26.01), H-1361..1380"
 
+  - id:        H-1362
+    tier:      1
+    hole:      "HOW MUCH OF A PLACE ONE WATCH SEES -- `surveil_watch_rate`, by the band a watcher's `surveil` of a Rung drew this season (`14_VERBS_PHYSICAL_C` C2): the chance he is admitted, through the `surveil` witness channel, to an Event at that Rung or under it, one keyed draw per (Event, watcher). What he sees of it is `finding_terms[band]` (a Partial withholds the hand). No document sizes the rate."
+    kind:      "NUMBER"
+    owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.surveil_watch_rate` the one home. READER: `engine/season/epistemic.py::_ch_surveil` (through `_surveil_band`), the draw `state/ids.py::draw_factory` keyed `(event id, \"surveil.watch:<watcher>\")`"
+    grade:     "assumption"
+    default:   "{Overwhelming: 1.0, Success: 0.5, Partial: 0.25} -- SHIPPED at B26.15 [ASSUMPTION; Jordan to correct; revert: drop the channel from `rosters.yaml: witness_channels`]. Moves the realm hash wherever a `surveil` reaches a finding band"
+    site:      "Fixtures surveil_watch_rate, read by `epistemic._surveil_band`: one draw per (Event, watcher) at the rate of his best band"
+    sweep:     ["the table", "1.0 at every band", "0.25 / 0.5 / 1.0 at each band"]
+    unblocks:  "R-05 (`surveil` built out: a watch sees what happens at the place) and R-08 (watching has a risk: a failed watch is seen, `watcher.seen`)"
+    cite:      "`14_VERBS_PHYSICAL_C` C2. [ASSUMPTION: not decidable from the repository -- basis: R4 7b.5; swept {0.25, 0.5, 1.0}]. CONTROL: 1.0 at every band, at which the band alone admits. FALSIFIER: `engine/season/tests/test_vm_phy_c_looking.py` -- a watcher at Success holds the deed done under the watched rung where no other channel admits him, at Partial without the hand, and without the watch nothing; at rate 1.0 every such Event admits him; the admission draw is pinned."
+    source:    "workplan v16 R04.c7 (B26.15), H-1361..1380"
+
   - id:        H-1261
     tier:      1
     hole:      "HOW ILL A TENDERED DOCUMENT'S TERMS SIT WITH ITS RECEIVER. `Fixtures.unwelcome_step`, the obstacle one unit of the receiver's hostile valuation of a document's terms against his own pursuits is worth in the term `unwelcome` (OBS §2 member 19; S1-B §1, `give`'s draw). S1-B names the member and the fixture and no value, so it ships at its control 0."

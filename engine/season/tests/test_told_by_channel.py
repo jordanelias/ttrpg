@@ -87,7 +87,9 @@ def test_15d_the_map_is_total_over_the_channels_and_the_precedence_puts_presence
     assert CHANNEL_CLAIM_SOURCE[head] == "firsthand", (
         f"the precedence head is {head!r}, sourcing {CHANNEL_CLAIM_SOURCE[head]!r} -- a person in "
         "the room would be credited to a weaker channel whenever that one also admits them")
-    assert [c for c in WITNESS_CHANNELS if CHANNEL_CLAIM_SOURCE[c] == "firsthand"] == [head]
+    # B26.15: the watch channel (`surveil`) is firsthand too, ranked second; the firsthand channels head the precedence, so no weaker source outranks one.
+    firsthand = [c for c in WITNESS_CHANNELS if CHANNEL_CLAIM_SOURCE[c] == "firsthand"]
+    assert firsthand == list(WITNESS_CHANNELS[:len(firsthand)]) and firsthand[0] == head, firsthand
 
 
 def test_15d_observers_for_reports_one_channel_per_person_the_strongest():

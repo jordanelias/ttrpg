@@ -955,7 +955,7 @@ def surveil_forging_place(n, at="Hh"):
     w, d, _ = trail_world()
     if at != "S":
         assert [e.kind for e in step(w, d, Act(id="sv_mv", actor=INVESTIGATOR, verb="move", payload={"to": at}))] == ["travel.moved"]
-    (e,) = step(w, d, Act(id=f"sv_{n}", actor=INVESTIGATOR, verb="surveil", payload={"subject": at}))
+    e = step(w, d, Act(id=f"sv_{n}", actor=INVESTIGATOR, verb="surveil", payload={"subject": at}))[0]     # B26.15: a Failure also emits `watcher.seen`
     return w, e
 
 
