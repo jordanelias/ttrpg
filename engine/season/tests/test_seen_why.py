@@ -32,7 +32,7 @@ import pytest
 
 pytestmark = pytest.mark.notice_off      # R07.fi B98.18: `notice_arm` ships `on`; this file reads what a bystander deposits
 
-CHANCE = 0.6                  # the on-arm's own value; the shipped one is 0.0
+CHANCE = 0.6                  # `connection_chance`'s on-arm value (not the notice arm); the shipped one is 0.0
 SEASONS = 1                   # the fewest that give `checked >= 100` (CLAUDE.md §0.4 pt 6)
 SEED = 1                     # re-picked from 0: B27's declared movers left seed 0 at 97 eligible deposits, under the floor (precedent 1fbd72039)
 

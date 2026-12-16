@@ -30,6 +30,8 @@ Correction to the row's text: the row says the teller is written "in `_ch_reach`
 
 **Named risk, readers of a bare `not c.chain`:** `Claim.firsthand` is `not chain and source == "firsthand"` (`state/carriers.py`), and `person_q.py` (~`:411, 467, 515-519, 630, 843, 1046, 1124, 1243`) and `witness.py:424, 1316` use an empty chain to mean "his own observation". A chained reach deposit moves into the told index (deed pairing, the told-branch dedup `_origin`, the `told` counts). The build must read each of these sites and show the pairing and counts at the arm; this is the design's largest cost, not a detail.
 
+**A feedback the build must price (second critic pass):** `person_q.known_persons` counts `chain[-1]` as a known person, so a named teller makes the hearer acquainted with a man he never met; that widens the `known` set `world_q.questions_for` stamps classes from (B44.03) and the offers he forms. The AX-2 reading above (the teller as a fact of his own ledger) holds only once the deposit is written; the choice of whom to name reads other ledgers, which the build must keep inside the resolver.
+
 **Limits stated by the critic and kept:** no Act of telling exists, so the teller is an inferred mouth, not a speaker with a confidence and circle (R is met only in part: the claim is attributed, not narrated); and a settlement-bound teller will be absent for most wide-reach hearsay, so the supply gate in (5) may fail and then the design reopens rather than widening the radius by tuning.
 
 ## (2) The draw
