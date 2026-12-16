@@ -43,6 +43,11 @@ reads it instead of in a docstring nothing opens.
 These five are that rule with a falsifier -- see `tests/valoria/test_names_chain.py`, which plants
 each one and asserts the refusal.
 
+A SIXTH REFUSAL IS COMPLETENESS, NOT IDEMPOTENCE (workplan v16 B41.11): every verb of
+`verb_table.yaml` has an `act.<verb>` entry and every derived Event kind
+(`engine/season/data/verbs.py::EMITTED_KINDS`) an `event.<kind>` entry, and no entry under either
+prefix names a key that is neither. The port reads these display strings from `names.json`.
+
 Usage:
     python3 tools/export_names.py           # write the artifact
     python3 tools/export_names.py --check   # re-derive and diff (exit 1 on drift)
@@ -63,6 +68,27 @@ OUT = os.path.join(REPO, 'engine', 'engine_params', 'names.json')
 
 def _fail(msg):
     raise SystemExit(f'[names] {msg}')
+
+
+#: The vocabulary classes' key prefixes: `act.<verb>` for every verb of `verb_table.yaml`, and
+#: `event.<kind>` for every member of the derived Event-kind roster (`data/verbs.py::EMITTED_KINDS`).
+VERB_PREFIX, EVENT_PREFIX = 'act.', 'event.'
+
+
+def vocabulary_gaps(keys, verbs, kinds):
+    """`(missing, stray)`: the vocabulary keys a verb or Event kind has no entry for, and the
+    `act.`/`event.` entries that name neither. Pure; the caller supplies the three sets."""
+    required = {VERB_PREFIX + v for v in verbs} | {EVENT_PREFIX + k for k in kinds}
+    present = {k for k in keys if k.startswith((VERB_PREFIX, EVENT_PREFIX))}
+    return sorted(required - present), sorted(present - required)
+
+
+def _verbs_and_kinds():
+    """The two key sets, read from their one owner at call time (the loaded verb table)."""
+    if REPO not in sys.path:
+        sys.path.insert(0, REPO)
+    from engine.season.data import verbs as V
+    return set(V.VERB_TABLE), set(V.EMITTED_KINDS)
 
 
 def build():
@@ -143,6 +169,15 @@ def build():
               f'engine/substrate/names.py checks legacy before canonical, so this would refuse a '
               f'live name as deprecated. Rename the legacy tag, or retire the row that claims it.')
 
+    # (6) THE VOCABULARY'S COMPLETENESS (workplan v16 B41.11). Every verb and every emitted Event
+    # kind has a display string, and no `act.`/`event.` entry names a key that is neither -- this
+    # exporter's own round-trip for its own chain, so a verb row or a new Event kind lands with its
+    # word in the same commit.
+    missing, stray = vocabulary_gaps(entries, *_verbs_and_kinds())
+    if missing or stray:
+        _fail(f'vocabulary out of step with the verb table: no entry for {missing}; entries naming '
+              f'no verb or Event kind {stray}. Add or delete the `names_index.yaml` row.')
+
     return {
         '_generated': 'tools/export_names.py — do not hand-edit; edit references/names_index.yaml',
         'schema_version': 1,
@@ -173,8 +208,11 @@ def main(argv):
         d = json.loads(text)
         classes = ', '.join(f'{k}={len(v)}' for k, v in d['by_class'].items())
         amb = len(d['ambiguous'])
+        n_verb = sum(k.startswith(VERB_PREFIX) for k in d['canonical'])
+        n_event = sum(k.startswith(EVENT_PREFIX) for k in d['canonical'])
         print(f'[names] OK — {d["count"]} names, {len(d["aliases"])} aliases, '
-              f'4 idempotence checks passed, {amb} display collision(s) recorded ({classes}).')
+              f'4 idempotence checks passed, {amb} display collision(s) recorded ({classes}); '
+              f'vocabulary complete: {n_verb} verbs, {n_event} Event kinds.')
         return 0
     with open(OUT, 'w', encoding='utf-8') as fh:
         fh.write(text)

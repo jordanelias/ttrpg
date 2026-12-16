@@ -229,6 +229,52 @@ def test_the_exporter_refuses_a_legacy_tag_that_shadows_a_canonical(tmp_path):
     assert "canonical name" in (r.stdout + r.stderr)
 
 
+# ---------------------------------------------------------------------------
+# THE VOCABULARY'S COMPLETENESS RULE (workplan v16 B41.11). Every verb and every emitted Event kind
+# has a word (`act.<verb>`, `event.<kind>`), and no `act.`/`event.` entry names a key that is
+# neither. The verb row is planted in the LOADED table, not the YAML: a bare row added to
+# `verb_table.yaml` is refused by the loader itself (alignment cells, capability), so the YAML
+# route never reaches the exporter.
+# ---------------------------------------------------------------------------
+
+def _run_exporter_with_verb(tmp_path: Path, extra_verb, extra_lines: str) -> subprocess.CompletedProcess:
+    """The exporter on a copy of the index with `extra_lines` appended under `entries:`, after
+    `extra_verb` (if any) is added as a row of the loaded `VERB_TABLE`."""
+    src = (REPO / "references" / "names_index.yaml").read_text(encoding="utf-8")
+    copy = tmp_path / "names_index.yaml"
+    copy.write_text(src.rstrip("\n") + "\n" + extra_lines, encoding="utf-8")
+    plant = (f"V.VERB_TABLE[{extra_verb!r}] = V.VERB_TABLE['work'];" if extra_verb else "")
+    code = (
+        f"import sys; sys.path.insert(0, {str(REPO)!r}); sys.path.insert(0, {str(REPO / 'tools')!r});"
+        "from engine.season.data import verbs as V;" + plant +
+        f"import export_names as E; E.SRC = {str(copy)!r};"
+        "import json; print(json.dumps(E.build())[:40])"
+    )
+    return subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, cwd=REPO)
+
+
+def test_a_verb_row_with_no_entry_reds_check_and_its_entry_clears_it(tmp_path):
+    """Gate 3: a verb with no word reds the exporter; adding its entry clears it."""
+    r = _run_exporter_with_verb(tmp_path, "zz_probe", "")
+    assert r.returncode != 0, f"exporter accepted a verb with no entry: {r.stdout}"
+    assert "act.zz_probe" in (r.stdout + r.stderr), r.stdout + r.stderr
+    r = _run_exporter_with_verb(
+        tmp_path, "zz_probe", '  act.zz_probe: {canonical: "probe verb", category: verb, enforce: warn}\n')
+    assert r.returncode == 0, f"the entry did not clear it: {r.stdout}{r.stderr}"
+
+
+def test_an_entry_naming_no_verb_or_kind_reds_check(tmp_path):
+    """An `act.`/`event.` entry whose key is no verb and no emitted Event kind reds the exporter."""
+    checked = 0
+    for key in ("act.zz_not_a_verb", "event.zz.not_a_kind"):
+        r = _run_exporter_with_verb(
+            tmp_path, None, f'  {key}: {{canonical: "stray {checked}", category: verb, enforce: warn}}\n')
+        assert r.returncode != 0, f"exporter accepted {key}: {r.stdout}"
+        assert key in (r.stdout + r.stderr), r.stdout + r.stderr
+        checked += 1
+    assert checked == 2
+
+
 def test_the_shipped_artifact_matches_the_authored_index():
     """`--check`'s round trip, asserted here too so a stale artifact fails the unit suite and not
     only the CI step -- the artifact is read at IMPORT by the leaf, so staleness is a wrong value at

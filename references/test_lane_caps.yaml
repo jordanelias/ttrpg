@@ -257,6 +257,9 @@ lanes:
       - batch: R04.c1-1
         added: 10
         behaviour: "tests/valoria/test_oracle_pins.py (B41.06 and .07; the surface block's content hash equals slice 2's and its seats are the declared rule): the committed oracle pins round-trip against the game (slices 1 and 2, the surface block and its seat rule, the integer vectors past 2^63), and the exporter's blocking --check reds on a hand-edited pin, vector, slice or registry row and on a moved game with unmoved pins"
+      - batch: R04.c1-1
+        added: 2
+        behaviour: "test_names_chain.py: export_names --check reds on a verb of the engine's table with no word and clears when the entry is added, and on an entry naming no verb or Event kind (the vocabulary the port reads from names.json)"
   combat:
     base: 497
     warrants:
