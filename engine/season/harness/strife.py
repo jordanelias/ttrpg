@@ -629,7 +629,7 @@ def move_rows(w, strands, log_ix=None) -> list:
             rows.append({"event": m.event, "act": a is not None, "via": via,
                          "seat_kind": _kind_of(w, seat.rung) if seat is not None else None,
                          "held_kind": held_kind(w, a.actor) if a is not None else None,
-                         "influence_kind": _kind_of(w, reach.setdefault(via, faction_q.influence_rung(w, via))) if seat is not None else None})
+                         "influence_kind": _kind_of(w, reach[via] if via in reach else reach.setdefault(via, faction_q.influence_rung(w, via))) if seat is not None else None})
     return rows
 
 
@@ -889,8 +889,8 @@ def strife_guard(off: dict, on: dict) -> tuple:
     each map a seed to that seed's terminal-code histogram (code -> count of strand endings). Returns `(verdict, codes_off)`:
     `codes_off` is the count of distinct codes the off arm reached; `verdict` is
       FAIL   a code reached off is not reached on (a route closed), OR some code's POOLED share on is above its pooled share
-             off by more than the off arm's seed-to-seed spread of that code's share (max minus min over the off seeds, a
-             seed that reached no terminal reading 0), so a concentration is seen where reachability alone is blind;
+             off by more than the off arm's seed-to-seed spread of that code's share (max minus min over the off seeds that reached a
+             terminal, so an empty seed does not widen it), so a concentration is seen where reachability alone is blind;
       BLIND  fewer than two codes reached off and no route closed (a guard that saw one code, or none, cannot judge a concentration: it replaces PASS, never the closed-route FAIL);
       PASS   neither clause fires, with a non-blind off arm.
     The spread comes from the off arm, no number is set here. A reading, never a bar on the realm: only the arms handed in are judged."""
@@ -905,7 +905,7 @@ def strife_guard(off: dict, on: dict) -> tuple:
         return "FAIL", codes_off
     if codes_off < 2:
         return "BLIND", codes_off     # a closed route is seen with one code; a concentration is not (its spread is trivially 0)
-    per_seed = [_shares(h) for h in off.values()]
+    per_seed = [sh for sh in (_shares(h) for h in off.values()) if sh]    # a seed that reached no terminal has no share, so it does not widen the spread
     off_sh, on_sh = _shares(off_p), _shares(on_p)
     for c, share_on in on_sh.items():
         vals = [sh.get(c, 0.0) for sh in per_seed]

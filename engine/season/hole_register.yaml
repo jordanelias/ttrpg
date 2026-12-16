@@ -8911,10 +8911,10 @@ rows:
     kind:      "LOOP"
     sign:      "+"
     owner:     "`engine/season/loop/resolve.py::_scar_witnesses` (the write) and `engine/season/decision/sheet.py` (the chooser's reading of `Person.scar`)"
-    grade:     "measured"
+    grade:     "assumption"
     default:   "BOUNDED BY `scar_season_cap` (`Fixtures`, `H-465`), which SHIPS `element`: one count per observer per violated element per season (`person` is the tighter arm; `None` the control, uncapped, the counts before B10.06). The cap is a season's bound and no ceiling on the count across seasons, which `scar_hold` and the stock's two ends (B10.07) only partly return. Where the cap is `None` this loop is unbounded."
     site:      "`Fixtures scar_season_cap` (`H-465`), refused outside `rosters.yaml: scar_season_caps` where it is read"
-    sweep:     []
+    sweep:     ["scar_season_cap element (shipped)", "scar_season_cap off (the cap lifted)", "scar_weight_shift 0 (the shift off: the cycle has no reader and the row reads underived)"]
     unblocks:  "B98's flip of `crisis_arm` to `drawn`, whose reset of the creed's count is a second bound"
     cite:      "WHAT IS MEASURED IS THE EXISTENCE OF THE CYCLE, DERIVED BY `python -m engine.season.harness.loops` (the quantity cycle `Act[].returned -> Person.scar`), NOT A GAIN. THE SIGN OF THE CHOOSER'S SCAR READ IS THE ONE HAND-TYPED POLARITY BEHIND IT (`harness/loops.py`, `STEP_READS`); pursuits, stance, capability and conviction are read unsigned there, so their cycles stay untyped. CR-97's FIRST READING IS THE UNMEASURED-SIGN BASELINE (B11F2.03, OFF, `harness.strife 2 0 1 2 --strands`, two seasons, seeds 0, 1, 2): strands 2, 4, 3 and moves 4, 4, 4 per seed; plots, turns and plot_share 0 on every seed; g_stamp_share 0.1047, 0.2791, 0.1628 (spread 0.1744). No gain is read off a two-season run in which nothing turns, so every sign below is a claim about TOPOLOGY, as `H-102`'s is."
     source:    "v12 B11F2.05 (CR-98; `ID-16`; `U5a_CORE_owed_edits.md` section D; track R01.era's H block)"

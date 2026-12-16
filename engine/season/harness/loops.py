@@ -215,7 +215,7 @@ STEP_READS = (
     Process("ENCOUNTER fold: capability grown", ((ACTS, "+"),), (("Person.capability", "+"), (EVENT, "+")), "ENC"),
     # B11F2.07 (CR-100): THE WITHIN-STAMP AS A READER. `queries/world_q.py::flow_stakes_within` reads the log through `flows_in` (a strand is read off it and stored nowhere: T-a) and
     # stamps what is at stake onto the question a person answers, so more moves is more stamped stakes is more acts: `+`, a topology claim as `H-102`'s is [ASSUMPTION; medium; Jordan to correct;
-    # revert: delete this row and the L5 key, and `compare` lists L5 under `UNMAPPED`]. It reads no ledger, so it is not one of `QUESTION_SOURCE_READS`; it is read here as
+    # revert: delete this row, and L5 reads underived and `equal` is false until L5 is listed under `UNMAPPED`, which an amplifying row may not be]. It reads no ledger, so it is not one of `QUESTION_SOURCE_READS`; it is read here as
     # SHIPPED OFF (`Fixtures stamp_flow_within`), the topology a switch-on gives, which is what ID-16 asks be declared before the amplifier is turned on.
     Process("DELIBERATE: the within-stamp", ((EVENT, "+"),), ((ACTS, "+"),), "DEL"),
     # queries/world_q.py::practice -- the dice a person's own Success-or-better results in a key bought him, read off the log and stored nowhere
@@ -428,7 +428,7 @@ def compare(derived: list, loop_rows: dict, declared: dict, unmapped_ok: dict | 
             "underived": sorted((k, r) for k, r in want.items() if k not in got)}
     amp = by_sign["+"]
     equal = (not amp["undeclared"] and not amp["underived"]
-             and not [r for r in unmapped if loop_rows[r] == "+"] and not stale)
+             and not [r for r in list(unmapped) + list(ok) if loop_rows.get(r) == "+"] and not stale)   # an amplifier is derived or the verdict fails, reason or none
     return {"by_sign": by_sign, "unmapped": unmapped, "stale": stale, "equal": equal}
 
 

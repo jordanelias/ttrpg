@@ -303,6 +303,7 @@ def test_guard_reads_fail_on_a_planted_concentrator():
     assert H.strife_guard(off3, {0: {_A: 3, _B: 3, _C: 1}, 1: {_A: 3, _B: 3, _C: 1}})[0] == "PASS"            # control: a nonzero count of every code reached off is no closed route
     # a closed route is seen even by a one-code off arm, which cannot judge a concentration (BLIND replaces PASS, never FAIL)
     assert H.strife_guard({0: {_A: 10}}, {0: {_B: 10}}) == ("FAIL", 1)
+    assert H.strife_guard({0: {_A: 5, _B: 5}, 1: {}}, {0: {_A: 100, _B: 1}}) == ("FAIL", 2)      # a seed that reached no terminal does not widen the spread and hide a concentrator
 
 
 def test_guard_reads_blind_on_a_one_code_off_arm():
