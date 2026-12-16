@@ -239,8 +239,9 @@ def _occasion_of(asked: Sequence[Question], subject: Optional[str]) -> Optional[
 
 def _asked_on(v: View, q: Question) -> View:
     """`v` rebuilt on the question `q` (one of `v.questions`): `View` is a slotted class, not a dataclass, and `opening_set` reads the referents from `View.question`,
-    so a pick of a later question ranks on this View. Same holder, ids, questions and odds query; `k` is the ids it already holds."""
-    return View(v.holder, list(v.claim_ids), max(len(v.claim_ids), 1), q, v.questions, v.odds)
+    so a pick of a later question ranks on this View. Same holder, ids, questions, odds query and handed-down surfaces (`strands`, `calendar`, `head_seats`, `circle`); `k` is the ids it already holds."""
+    return View(v.holder, list(v.claim_ids), max(len(v.claim_ids), 1), q, v.questions, v.odds,
+                v.strands, v.calendar, v.head_seats, v.circle)
 
 
 @dataclass(frozen=True)

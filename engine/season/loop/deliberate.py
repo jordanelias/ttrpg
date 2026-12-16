@@ -44,10 +44,11 @@ from typing import Any, Callable, Optional
 from .. import decision
 from ..data.matrix import Step
 from ..data import rosters
-from ..data.rosters import ABSENT_PREDICATE
+from ..data.rosters import ABSENT_PREDICATE, HEAD_SEAT, SEASONS_OF_YEAR
 from ..data.verbs import VERB_TABLE, act_key, opportunity_key, refusal_key
 from ..decision import aggregate_questions
 from ..gaps import Forbidden, Ungraded
+from ..queries import world_q
 from ..queries.person_q import news_since
 from ..seam.wrappers.sigma import believed_odds_query
 from ..state.carriers import Act, Person, interior_of
@@ -134,7 +135,13 @@ def deliberate(self, choose: Callable[..., list[Act]], question: Any,
         # `ledger`, `tenures` and `stance` share the LIVE carriers, so a write THROUGH them lands on the store. `sense`, `believed_odds_query` and the act-actor check
         # below keep `p`: they are the host's, not `decision/`'s.
         me = interior_of(p, w.tick, w.fixtures.claim_decay())
-        v = decision.assemble(me, q_p, k_view, questions=qs, odds=believed_odds_query(w, p))
+        # B38.74 (`30_GO_F` instruction 1): what the surfaces read, computed here beside the odds query (the World half) and handed to `assemble`:
+        # the strands his ledger holds, `(year, season_of_year)` (`year = tick // len(SEASONS_OF_YEAR)`, `season_term`'s and `season_spell`'s reading),
+        # and the head seats. None is read by `choose`.
+        v = decision.assemble(me, q_p, k_view, questions=qs, odds=believed_odds_query(w, p),
+                              strands=world_q.flows_known(w, p),
+                              calendar=(w.tick // len(SEASONS_OF_YEAR), world_q.season_of_year(w)),
+                              head_seats=tuple(sorted(set(HEAD_SEAT.values()))))
         # S26.3: the PERSON asks their own budget. `choose` receives the QUERY, not the answer.
         # ⚠ `U2`: THE REMAINDER, NOT THE WHOLE. The budget is the SEASON's and the season is now
         # several laps, so what a person has left to spend is what they were given minus what

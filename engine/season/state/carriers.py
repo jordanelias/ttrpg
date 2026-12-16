@@ -476,10 +476,11 @@ class View:
     # class's own attributes and the interpreter reads it, so changing it changes how the code
     # works, never what the game is. The guard counts the tuple once, as one declared site
     # (`EXEMPT_CEILING` in `test_season_shape.py`).
-    __slots__ = ("holder", "claim_ids", "question", "questions", "odds")
+    __slots__ = ("holder", "claim_ids", "question", "questions", "odds", "strands", "calendar", "head_seats", "circle")
 
     def __init__(self, holder: str, claim_ids: list[str], k: int, question: Any = None,
-                 questions: tuple = (), odds: Any = None):
+                 questions: tuple = (), odds: Any = None, strands: tuple = (), calendar: tuple = (),
+                 head_seats: tuple = (), circle: tuple = ()):
         if len(claim_ids) > k:
             raise Forbidden(f"View built with {len(claim_ids)} ids against cap K={k}", "S18",
                             law="S18 -- at most K claim ids from the holder's OWN ledger")
@@ -512,6 +513,14 @@ class View:
         # built by hand, a test, a seated person's callback -- is "he cannot say", and the chooser then
         # leaves the pursuit term as it was (`Fixtures.odds_weighting`, H-248).
         object.__setattr__(self, "odds", odds)
+        # B38.74 (`30_GO_F` instruction 1): WHAT THE SURFACES READ, handed down as `View.odds` is -- ids and plain values, never a
+        # World (S18.1). `strands`: the `Strand`s (ids) his own ledger holds (`world_q.flows_known`); `calendar`: `(year,
+        # season_of_year)`; `head_seats`: the sorted head-seat ids (`rosters.HEAD_SEAT`); `circle`: the confidence circle (`30_WR_G`; nothing
+        # fills it yet). `()` is "not handed": a View built by hand reads as it did before these slots, and the chooser reads none of them.
+        object.__setattr__(self, "strands", tuple(strands))
+        object.__setattr__(self, "calendar", tuple(calendar))
+        object.__setattr__(self, "head_seats", tuple(head_seats))
+        object.__setattr__(self, "circle", tuple(circle))
 
     def __getattr__(self, name: str) -> Any:
         raise Forbidden(
