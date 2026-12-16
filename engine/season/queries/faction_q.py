@@ -53,7 +53,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, fields
 
-from .world_q import at_war, establishment_of, members  # noqa: F401 -- v11 CR-87: the first two MOVED to `world_q` (the war context's `enemies_heard` reads `at_war`, and this module imports `world_q`, so the reverse import would be a cycle); re-exported so every `faction_q.at_war` caller reads the one owner
+from .world_q import at_war, establishment_of, members  # noqa: F401 -- v11 CR-87: the first MOVED to `world_q` (the war context's `enemies_heard` reads `at_war`, and this module imports `world_q`, so the reverse import would be a cycle); re-exported so every `faction_q.at_war` caller reads the one owner
 from .world_q import density, enclosing_territory, footprint, provinces_of, residence_of, sovereign_fraction
 from .world_q import head  # noqa: F401 -- B21.65: MOVED to `world_q` (`opinion_of` regards the present head and this module imports `world_q`, so a definition here is a cycle); re-exported, the `at_war` precedent above, so `faction_q.head` is the one owner's function object
 from ..data.rosters import RECORD_KIND_KEYS, territory_id_of, territory_weight_of

@@ -4,7 +4,7 @@
   * `person_q`  -- the asker-first family: `LedgerReader` and its readers.
   * `cache`     -- the barrier indexes, single-owned.
   * `faction_q` -- `resolve, subordinates, at_war, head`. §B.6.1's
-    one constructor for the five-field governance VIEW plus the four Queries plan position
+    one constructor for the five-field governance VIEW plus the three Queries plan position
     `20-ii` (U9/R-04) completed, and §C.5.1's roster contract calls `resolve` by that dotted name;
     `04 §A.2:132` names the module. It also names `SHEET_KIND`, the `record_kinds` member a `survey`
     freezes one `Faction` into (plan position `20-iii`), and re-exports `at_war`, whose body lives in `world_q` -- and refuses at import if

@@ -13591,6 +13591,11 @@
       "retired": [
         "Person.marks",
         {
+          "name": "Act[].returned",
+          "reason": "RETIRED AT R05.del/1 (ED-IN-0453): no producer or reader; `04` \u00a7A.2 gives `loop/deliberate` no write, which governs over ARCHITECTURE_V2.md \u00a7D3's `(Act[], returned)` row (listed for overrule)",
+          "needs": "nothing -- do not re-add this row or a carrier field for it"
+        },
+        {
           "name": "Person.axis_count",
           "reason": "RETIRED AT IN-08 H3 (`workplans/valoria_master_workplan_v9_part5.md`: *\"Retire the `(Person, axis_count)` row or give it the field -- never both\"*). The row never had a carrier field, producer or reader (`unproduced:` H-62), and the count it named -- L3 clause 1's per-AXIS counter -- is the per-element COUNT `(Person, scar)` now carries per pursuit (`ED-IN-0261`'s scar model: *\"key per-element ... type COUNT\"*). A per-axis count beside it would be a second home for the same tally, projected.",
           "needs": "nothing -- a per-axis reading of the scar is `data/pursuits.py::to_axes` over `Person.scar` when a reader wants one; do not re-add this row or a carrier field for it"

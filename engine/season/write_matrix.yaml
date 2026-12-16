@@ -383,7 +383,7 @@ rows:
     class:   "ACTS"
     social:  "true"
     by:      "D7 — §13.1: terms are act-declared, never MATTER-advanced"
-    emits:   "—"
+    emits:   "—"   # R05.del/1 (ED-IN-0453): `record.staged` had no producer and left; departs from ARCHITECTURE_V2.md §D3, listed for overrule
   - kind:    "Record"
     field:   "subject_matter"
     steps:   [RES]
@@ -449,7 +449,7 @@ rows:
     class:   "ACTS"
     social:  "true"
     by:      "DR-2. ⚠ PRODUCED SINCE v9 SC-03b (H-162): the CONTESTED `determine` (`verb_table.yaml`, `loop/effects_information.py::_eff_determine`) opens the disposal edge graded at the band its contest decided; the `unproduced:` cell is deleted in the same commit, as loader invariant 2 requires"
-    emits:   "—"
+    emits:   "—"   # R05.del/1 (ED-IN-0453): `tenure.graded` had no producer and left; departs from ARCHITECTURE_V2.md §D3, listed for overrule
   - kind:    "Tenure"
     field:   "payload"
     steps:   [RES]
@@ -499,6 +499,12 @@ rows:
 retired:
   # `Person.capability` CAME BACK AT v9 IN-12 STEP 9 WITH ITS PRODUCER, `train` (K-21) -- the row is above.
   - "Person.marks"
+  - name: "Act[].returned"
+    reason: >-
+      RETIRED AT R05.del/1 (ED-IN-0453): no producer or reader; `04` §A.2 gives `loop/deliberate` no write, which
+      governs over ARCHITECTURE_V2.md §D3's `(Act[], returned)` row (listed for overrule)
+    needs: >-
+      nothing -- do not re-add this row or a carrier field for it
   - name: "Person.axis_count"
     reason: >-
       RETIRED AT IN-08 H3 (`workplans/valoria_master_workplan_v9_part5.md`: *"Retire the `(Person,
