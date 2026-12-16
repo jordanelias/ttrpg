@@ -200,3 +200,55 @@ def test_a_proceeding_row_reads_the_same_owner(monkeypatch):
             refused += not ok
             excepted += ok and row["rite"] in c["unlawful"]
     assert checked >= 9 and refused >= 2 and excepted >= 1, (checked, refused, excepted)
+
+
+# ======================================================================================================================================
+# B51.06 (J-3, R-8) -- the court reads the era's standing conditions. A war is planted by hand (a WAR Proposition and the declarer's commit, as `declare` writes them).
+# ======================================================================================================================================
+
+def _plant_war(w, pid, a, b, tick=1):
+    """A WAR Proposition between factions `a` and `b`, the declarer's commit edge and the Event, as `declare` writes them: `civil_war` where both are domestic, else `foreign_war`."""
+    from ..state.carriers import Act, Event, Proposition
+    from ..harness import probes as P
+    w.propositions[pid] = Proposition(pid, world_q.WAR_MOOD, a, "war", b, 0)
+    w.add_tenure(Tenure(f"t_{pid}", "p_king", pid, "commit", tick))
+    w.acts.append(Act(id=f"a_{pid}", actor="p_king", verb="declare", payload={"subject": a, "value": b}))
+    w.log.append(Event(f"e_{pid}", "war.declared", [P.apparatus_receipt(w, pid, "set", "Event", "exists"), P.apparatus_receipt(w, f"t_{pid}", "set", "Event", "exists")], [f"a_{pid}"], tick))
+
+
+def _sitting(w):
+    """The strife cells a proceeding is built under: `(turns, unrest, gravity)` of the sitting's rite, at an effort the row's turn range does not clamp."""
+    rite = _build(w, row=ROWS[ROW], effort=2)[0].rite
+    return rite.turns, rite.unrest, rite.gravity
+
+
+def test_a_court_in_a_realm_at_war_reads_the_war_row(monkeypatch):
+    """A realm with a `civil_war` or `foreign_war` standing is tried under the `war` row with `court_reads_strife` on and under `peace` off; one with no condition mapped reads `peace` on;
+    a `dearth` and a `schism` read their own rows; two conditions read the row of the higher `unrest`. FALSIFIER: the map read with the switch off reddens the off arm (a mutation run once)."""
+    from ..data.rosters import FOREIGN_FACTION_IDS, faction_prop_id
+    cells = A.CONTEXT["strife"]
+    peace = _sitting(_realm(court_reads_strife=False))
+    assert peace[0] + cells["war"]["turns"] >= 1                           # the clamp leaves room for the war row's turn
+    war = tuple(p + cells["war"][k] - cells["peace"][k] for p, k in zip(peace, ("turns", "unrest", "gravity")))
+    assert war != peace
+    checked = 0
+    for on in (False, True):
+        w = _realm(court_reads_strife=on)
+        assert world_q.strife_in_force(w) is None and _sitting(w) == peace, on                          # no condition mapped: `peace`, either arm
+        checked += 1
+    for cond, b in (("civil_war", faction_prop_id("Hafenmark")), ("foreign_war", sorted(FOREIGN_FACTION_IDS)[0])):
+        for on in (False, True):
+            w = _realm(court_reads_strife=on)
+            _plant_war(w, "war_x", faction_prop_id(POLITY), b)
+            assert world_q.open_era(world_q.flows_in(w)).conditions[-1] == cond, cond
+            assert _sitting(w) == (war if on else peace), (cond, on)
+            checked += 1
+    for cond, row in (("dearth", "famine"), ("schism", "schism")):                                    # no emitter yet: the reader is handed the conditions
+        monkeypatch.setattr(world_q, "open_era", lambda fl, c=cond: type("E", (), {"conditions": (c,)})())
+        assert world_q.strife_in_force(_realm()) == row, cond
+        checked += 1
+    monkeypatch.setattr(world_q, "open_era", lambda fl: type("E", (), {"conditions": ("civil_war", "dearth", "schism")})())
+    assert world_q.strife_in_force(_realm()) == "famine"                                               # `famine` has the highest `unrest` of the three rows
+    monkeypatch.setitem(A.CONTEXT["strife_of"], "dearth", "peace")
+    assert world_q.strife_in_force(_realm()) == "war"                                                  # the highest of what is left
+    assert checked >= 4

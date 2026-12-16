@@ -2273,6 +2273,12 @@ DEFAULT_FIXTURES = Fixtures(
     # [ASSUMPTION; medium; Jordan to correct; revert: none needed, it is the reading a vacant seat had before the key existed]
     # [JUSTIFIED: engine/season/hole_register.yaml H-1146 -- site: Fixtures default_constitution; R-26 gives the third branch and no value, `crown` is the one row every realm has, swept crown (SHIPPED) / theocracy / commune]
     default_constitution="crown",     # `H-1146`, swept crown (SHIPPED) / theocracy / commune
+    # B51.06 (v16 R01.motion, J-3, R-8). WHETHER A COURT READS THE ERA'S STANDING CONDITIONS. `True`: `seam/wrappers/sigma.py::proceeding_input` reads the `context.strife` row `world_q.strife_in_force` names for the
+    # open era (`arrangements.yaml: context.strife_of`), so a proceeding in a realm at war runs the `war` row's turns, unrest and gravity; `False` is the CONTROL and the REVERT: every proceeding reads `peace`, as before the key.
+    # A switch, not a number. SHIPS ON on the v16 R01.motion card's "built on" (ED-IN-0408's J-3): a realm with a war standing moves play here, a declared mover.
+    # [ASSUMPTION; medium; Jordan to correct; shipped True; revert: `False`.]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-1148 -- a read of the era's conditions by the court, shipped on; a switch, not a number, swept False (control, revert) / True (SHIPPED)]
+    court_reads_strife=True,          # `H-1148`, swept False (control; revert) / True (SHIPPED, B51.06)
 )
 
 

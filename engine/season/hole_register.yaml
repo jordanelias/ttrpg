@@ -9572,6 +9572,32 @@ rows:
     cite:      "`engine/season/tests/test_constitution.py::test_an_unlawful_verb_is_not_offered` (the list stamped on the question and the verb dropped from the opening set) and `::test_an_unlawful_act_formed_anyway_is_refused_at_the_fold` (the fold's refusal, in the kind the loader derived). The shipped lists are empty, so no shipped play reads a list and the hash is what it was."
     source:    "workplan v16 B51.02 (v14 B51.02; R01.motion's H block)"
 
+  - id:        H-1148
+    tier:      1
+    hole:      "WHETHER A COURT READS THE ERA'S STANDING CONDITIONS -- `Fixtures court_reads_strife` (v16 B51.06; J-3 'the court context [is] affected'; R-8, ED-IN-0408). On, `seam/wrappers/sigma.py::proceeding_input` reads `world_q.strife_in_force` once per call and builds the sitting under that `arrangements.yaml: context.strife` row (`turns`, `unrest`, `gravity`, `care_want`); off, every sitting reads the `peace` row (`sigma.STRIFE`), as before the key. Today every proceeding read `peace`; with a war standing in the realm the sitting is shorter and graver. Whether a court is moved by the realm's war is a design choice; no document gives it."
+    kind:      "RULING"
+    owner:     "`engine/season/data/fixtures.py::Fixtures.court_reads_strife` the one switch. READER: `engine/season/seam/wrappers/sigma.py::proceeding_input`, once per call"
+    grade:     "assumption"
+    default:   "`court_reads_strife: True`, SHIPPED on the v16 R01.motion card's 'built on' (`[ASSUMPTION; medium; Jordan to correct; revert: court_reads_strife False]`); False is the CONTROL and the REVERT: every proceeding reads `peace`. A DECLARED MOVER wherever an era condition the map names stands (a war standing in a built realm), not a hash-equal flip"
+    site:      "Fixtures court_reads_strife, read ONLY by `proceeding_input`; the era's flows are read (`world_q.flows_in`) only while it is on"
+    sweep:     [false, true]
+    unblocks:  "J-3's court context; B51.06's realm line (a proceeding resolved under a strife row other than `peace`), read once a B38.59 condition can open (R04.c6's B98.29, B38.59's own war reader)"
+    cite:      "`engine/season/tests/test_constitution.py::test_a_court_in_a_realm_at_war_reads_the_war_row`. MEASURED at the item's build: the hash and the count of proceedings under a row other than `peace`, seed 0, two seasons, the control and the shipped arm (the reading is in its commit body)."
+    source:    "workplan v16 B51.06 (v14 B51.06; R01.motion's H block)"
+
+  - id:        H-1149
+    tier:      1
+    hole:      "WHICH STRIFE ROW EACH STANDING ERA CONDITION READS, AND WHICH ONE WHEN SEVERAL STAND -- `arrangements.yaml: context.strife_of` (v16 B51.06; R-8). `civil_war` and `foreign_war` read `war`, `dearth` reads `famine`, `schism` reads `schism`; `troubled`, `contested` and `occupation` are named by no row and read nothing, none mapped reads `peace`; where several map, the row with the highest `unrest` (the first in `rosters.yaml: era_conditions`' order on a tie). The cells are `[ASSUMPTION; medium; Jordan to correct; revert: the first standing]`: no document says a foreign war weighs on a court as a civil one does, or an occupation not at all."
+    kind:      "RULING"
+    owner:     "`engine/season/arrangements.yaml: context.strife_of` the one home (`data/arrangements.py::_load_context` refuses a key that is no `era_conditions` member and a value that is no `context.strife` row). READER: `engine/season/queries/world_q.py::strife_in_force`"
+    grade:     "assumption"
+    default:   "the four rows above, SHIPPED; the tie-break is the highest `unrest`"
+    site:      "`strife_of` read ONLY by `world_q.strife_in_force`, and only while `Fixtures court_reads_strife` is on"
+    sweep:     ["the four rows above (SHIPPED)", "`occupation: war` added (an occupier on a rung a court sits in)", "the first standing instead of the highest `unrest`"]
+    unblocks:  "B51.06's reading of a realm at war; the `dearth` and `schism` rows read once their conditions can open (R04.c6's B98.29, B11F2's `influence_rung`)"
+    cite:      "`engine/season/tests/test_constitution.py::test_a_court_in_a_realm_at_war_reads_the_war_row` (each condition's row, none standing, two conditions reading the higher-`unrest` row)."
+    source:    "workplan v16 B51.06 (v14 B51.06; R01.motion's H block)"
+
   - id:        H-1261
     tier:      1
     hole:      "HOW ILL A TENDERED DOCUMENT'S TERMS SIT WITH ITS RECEIVER. `Fixtures.unwelcome_step`, the obstacle one unit of the receiver's hostile valuation of a document's terms against his own pursuits is worth in the term `unwelcome` (OBS §2 member 19; S1-B §1, `give`'s draw). S1-B names the member and the fixture and no value, so it ships at its control 0."

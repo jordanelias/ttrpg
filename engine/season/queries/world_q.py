@@ -9255,3 +9255,13 @@ def lawful(w: World, verb: str, row: Optional[dict] = None, in_force: Optional[s
         return True
     c = CONTEXT["constitutions"][in_force or constitution_in_force(w)]
     return row["id"] not in c["unlawful"] and not (row["rite"] in c["unlawful"] and row["authority"] != own_authority(c))
+
+
+def strife_in_force(w: World) -> Optional[str]:
+    """B51.06 (J-3; R-8): THE STRIFE ROW A COURT READS -- the `arrangements.yaml: context.strife` key of the era's standing conditions, or `None` where none of them is mapped (the caller's
+    own `peace`). A Query computed when read, nothing stored (T-a): the conditions the realm's open era (B38.57) has stood under, `Era.conditions`, each mapped by
+    `context.strife_of` (a condition the map does not name, `troubled`, `contested`, `occupation`, reads nothing); where several map, the row with the highest `unrest`, the first in the
+    roster's order on a tie `[ASSUMPTION; medium; Jordan to correct; revert: the first standing]`. `Era.conditions` is every condition that stood at any point inside the era, so one that
+    closed while another still stood is read with it. The age is not read here: it stays `plain` (R-7)."""
+    rows = [CONTEXT["strife_of"][c] for c in open_era(flows_in(w)).conditions if c in CONTEXT["strife_of"]]
+    return max(rows, key=lambda r: CONTEXT["strife"][r]["unrest"]) if rows else None

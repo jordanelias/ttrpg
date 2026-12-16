@@ -245,6 +245,14 @@ context:
     war:    {turns: -1, unrest: 0.5, gravity: 0.5, care_want: 0}
     famine: {turns: 0, unrest: 0.75, gravity: 0.25, care_want: 0.3}
     schism: {turns: 0, unrest: 0.25, gravity: 0.5, care_want: 0}
+  # B51.06 (J-3; R-8): WHICH `strife` ROW EACH OF THE ERA'S STANDING CONDITIONS (`rosters.yaml: era_conditions`, B38.59) READS, `world_q.strife_in_force`. A condition not named reads nothing
+  # (`troubled`, `contested`, `occupation`); none named standing reads `peace`; where several stand, the row with the highest `unrest` (the first in the roster's order on a tie).
+  # [ASSUMPTION; medium; Jordan to correct; revert: the first standing] [JUSTIFIED: hole_register.yaml H-1149, the map's cells are a ruling no document gives, and `Fixtures court_reads_strife` (H-1148) is its switch]
+  strife_of:
+    civil_war:   war
+    foreign_war: war
+    dearth:      famine
+    schism:      schism
 
 # ══════════════════════════════════════════════════════════════════════════════════════════════════════════
 # B24p.03: DISPOSAL (V2 p2 §J) -- `(what a row disposes, band) -> typed writes`; the fold performs every one (B24p.20, B24p.22, B27.28,
