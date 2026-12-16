@@ -699,18 +699,20 @@ def test_g6_counts_a_conviction_moved_event_only_with_a_deposit_in_another_ledge
 
 
 def test_class_with_no_reader_prints_na(driven, monkeypatch):
-    """On a driven run G1 to G4 are `None` and print `n/a (no reader)` (the symbols of `READERS` do not import), G5 and G6 print a count. Planting a reader symbol
-    makes the class raise instead of reading as `n/a` or as a zero."""
-    from ..queries import person_q
+    """A class whose reader symbol (`READERS`) does not import is `None` and prints `n/a (no reader)`; one whose symbol imports prints `COUNT_NOT_BUILT`, never `n/a`
+    and never a zero; G5 and G6 print a count. Planting a reader symbol moves its class from the first to the second."""
+    from ..queries import world_q
     w, d, bounds = driven
     res = SB.overlaps(w, d, bounds, [{}] * len(bounds))
     lines = SB.overlap_lines(res)
-    assert [res[c] for c in ("G1", "G2", "G3", "G4")] == [None] * 4
-    assert [l for l in lines if "n/a (no reader)" in l] == [f"  G{i}: n/a (no reader)" for i in (1, 2, 3, 4)], lines
+    for cls in SB.READERS:
+        expect = SB.COUNT_NOT_BUILT if SB.reader_landed(cls) else None
+        assert res[cls] == expect, (cls, res[cls])
+        assert any(l == f"  {cls}: " + ("n/a (no reader)" if expect is None else expect) for l in lines), (cls, lines)
     assert any("G5" in l and "n/a" not in l for l in lines) and any("G6" in l and "n/a" not in l for l in lines)
-    monkeypatch.setattr(person_q, "dues_unmet", lambda *a: 0, raising=False)
-    with pytest.raises(NotImplementedError):
-        SB.overlaps(w, d, bounds, [{}] * len(bounds))
+    if not SB.reader_landed("G2"):
+        monkeypatch.setattr(world_q, "own_side", lambda *a: 0, raising=False)
+        assert SB.overlaps(w, d, bounds, [{}] * len(bounds))["G2"] == SB.COUNT_NOT_BUILT
 
 
 def test_overlaps_block_moves_no_hash():

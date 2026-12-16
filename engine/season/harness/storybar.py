@@ -529,6 +529,11 @@ READERS = {"G1": ("queries.person_q", "dues_unmet"),            # 20_NARRATIVE_B
 STRIFE_VERBS = ("march", "challenge", "seize", "raze", "arrest", "petition", "oblige", "release")
 
 
+#: What a class prints once its reader has landed and its count has not been built here: neither `n/a (no reader)` nor a zero. Its proposal (B38) replaces this with a count.
+#: [ASSUMPTION; medium; Jordan to correct: a marker, not a raise, so that a reader landing on `main` cannot break `--overlaps`; revert: raise `NotImplementedError` here.]
+COUNT_NOT_BUILT = "reader landed; count not built"
+
+
 def reader_landed(cls: str) -> bool:
     """Whether class `cls`'s reader symbol (`READERS`) imports. An absent reading is not a zero: a class whose symbol does not import prints `n/a (no reader)`."""
     import importlib
@@ -566,8 +571,8 @@ def overlaps(w, d, bounds: list, snaps: list, reigns: list = None) -> dict:
     (`corpus_run.attempts`, the one owner of made and refused). `snaps[s]` is `told_snapshot(w)` taken at the end of season `s`; `reigns[s]` is `reign(w)` at
     the same point (the reign line prints nothing without it).
 
-    A class whose reader has not landed (`READERS`, `reader_landed`) is `None` and prints `n/a (no reader)`; a class whose reader HAS landed raises until its
-    count is built with that proposal (B38), so a landed reader cannot read as an absent one or as a zero.
+    A class whose reader has not landed (`READERS`, `reader_landed`) is `None` and prints `n/a (no reader)`; a class whose reader HAS landed prints `COUNT_NOT_BUILT` until
+    its count is built with that proposal (B38), so a landed reader cannot read as an absent one or as a zero.
     G1, A DUE UNMET, ANSWERED: an act by `p` whose subject is `x`, within two seasons of a snapshot in which `dues_unmet(p, x) > 0` (`20_NARRATIVE_B`).
     G2, A STAND AGAINST HIS OWN SIDE: an `argue`, `release` or `commit` by `p` whose subject is his own faction's creed (or, for `commit`, another
     faction's) while `opinion_of(w, p, own) < 0` in the last snapshot (`20_NARRATIVE_D`).
@@ -598,9 +603,7 @@ def overlaps(w, d, bounds: list, snaps: list, reigns: list = None) -> dict:
     done = {a.id for a, made, refused in seen_acts if made and not refused}
     out = {}
     for cls in READERS:
-        if reader_landed(cls):
-            raise NotImplementedError(f"{cls}'s reader {READERS[cls][1]} has landed: build its count here with its proposal (B38); it is not read as n/a or as 0")
-        out[cls] = None
+        out[cls] = COUNT_NOT_BUILT if reader_landed(cls) else None
     g5 = {sign: {"acts": 0, "confidence": 0, "convinced": 0} for sign in (-1, 0, 1)}
     apart = {"not_told": 0, "no_teller": 0, "gone": 0}
     first: dict = {}                                         # {class label: the first executed act id counted under it}
@@ -1778,7 +1781,7 @@ def main(argv=None) -> int:
     ap.add_argument("--cap", type=int, default=None,
                     help="build_realm's cast cap; omitted = build_realm's own None, the full realm")
     ap.add_argument("--overlaps", action="store_true",
-                    help="after each seed print the overlaps block (`overlaps`, B36.13): G1 to G4 `n/a (no reader)` until their readers land, G5 (executed acts whose "
+                    help="after each seed print the overlaps block (`overlaps`, B36.13): G1 to G4 `n/a (no reader)` until their readers land (then `reader landed; count not built` until B38 counts them), G5 (executed acts whose "
                          "occasion is a told claim, by commensurate(hearer, last teller) as the season stood), G6 (conviction.moved Events seen in another's ledger), "
                          "closes by act and by clock, then the occasion of the strife verbs, world Event -> executed act and the reign; a reading, no bar. Takes --n and --arms")
     ap.add_argument("--situations", action="store_true",
