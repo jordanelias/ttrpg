@@ -1093,7 +1093,7 @@ DEFAULT_FIXTURES = Fixtures(
     # AN INTENT: the chance that a telling whose teller has CHOSEN a later act naming the telling's
     # topic (in a later scene of the same `choose` return) passes on that intent instead of what the
     # teller holds about the topic (`decision/choose.py::declare_intents`, one keyed draw per telling).
-    # `0` is the CONTROL and is SHIPPED [ASSUMPTION], on `H-187`/`H-188`'s precedent (H-188 deleted at R02.ch, `71db060bc`): the plan names
+    # `0` is the CONTROL and is SHIPPED [ASSUMPTION], on `H-187`/`H-188`'s precedent (H-188 deleted at R02.ch; read at `71db060bc`): the plan names
     # "control 0" and is silent on shipping it on, and a non-zero value moves the realm's outcome.
     # At 0 no draw is taken and no `said` is touched, so the season is the pre-`T7` tree exactly.
     # [JUSTIFIED: engine/season/hole_register.yaml H-190 -- the disclosure rate; no document gives how often a person tells what they mean to do, so it is injected and swept 0 / 0.5 / 1.0]
