@@ -2080,6 +2080,12 @@ DEFAULT_FIXTURES = Fixtures(
     # [ASSUMPTION; medium; Jordan to correct; revert: `0`.]
     # [JUSTIFIED: engine/season/hole_register.yaml H-555 -- site: Fixtures distance_step, graded `assumption`; the source proposes 0.5 and no document derives it, so it is injected at the control and swept 0 / 0.5 / 1]
     distance_step=0.0,                # `H-555`, swept 0 (control, SHIPPED) / 0.5 (proposed) / 1
+    # B28.02 (S1-B §1, "Exact edits, by owner" 2; OBS §2 member 19's fixture). HOW ILL A TENDERED DOCUMENT'S TERMS SIT WITH ITS RECEIVER, in obstacle: the term `unwelcome` is
+    # `unwelcome_step x` the hostile half of the receiver's own valuation of the terms against his pursuits (`sigma.py::_unwelcome_of`, read from the receiver's side, for a row
+    # `rosters.yaml: delivery_sourced` names). `0` is the CONTROL and is SHIPPED: the term reads nothing and is not listed, so a hand-over draws on `plain` and `regard` alone.
+    # [ASSUMPTION; medium; Jordan to correct; revert: `0`.]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-1261 -- site: Fixtures unwelcome_step, graded `assumption`; S1-B names the member and no value, so it is injected at the control and swept 0 / 0.25 / 0.5 / 1]
+    unwelcome_step=0.0,               # `H-1261`, swept 0 (control, SHIPPED) / 0.25 / 0.5 / 1
     # B12c.14 (`14_VERBS_MATERIAL_B` §3, CR-49). THE TERMS OF AN EXCHANGE BY BAND: per-mille of par (B12c.16: the other side's prices' `a2`; B12c.14 read `return_amount`) the actor receives for his `amount`, rounded up, at least 1 and never more than the other side holds
     # (`loop/effects_economy.py::_eff_exchange`). It scales the RATE of return, a different quantity from `task_fraction`'s share of an amount, so it is the row's own content table and no second share table.
     # `1000` at every winning band is par and THE CONTROL (the swept arm); Failure is the draw's (`task_share` 0 folds to `exchange.failed` before the effect), so it carries no terms. Shipped at the source's

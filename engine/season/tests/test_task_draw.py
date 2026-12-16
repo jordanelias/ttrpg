@@ -107,13 +107,22 @@ def test_task_draw_arm_off_reproduces_the_pinned_hash():
 def test_bookkeeping_row_that_writes_a_body_is_refused_at_load():
     """Plant `tend` (writes `Person.body`) into `bookkeeping_verbs`: the load refuses, naming `tend` and the cell. And the
     falsifier's other half: a `bookkeeping` row that writes another's holding or stores loads only behind `brute:` --
-    strip `give`'s and the load refuses naming it."""
+    plant `give` back in the class with no `brute:` and the load refuses naming it (B28.02: `give` is drawn now)."""
     assert _load() is None                                                     # CONTROL: the shipped table loads
     msg = _load(BOOKKEEPING_VERBS={**BOOKKEEPING_VERBS, "tend": {"why": "planted"}})
     assert msg is not None and "'tend'" in msg and "Person.body" in msg, msg
     assert "'tend' is in 2 classes" in msg, msg                                # a task row planted there is in two classes too
-    msg = _load(lambda doc: [_row(doc, "give").pop(k, None) for k in ("brute", "brute_note")])
+    msg = _load(_undrawn_give, BOOKKEEPING_VERBS={**BOOKKEEPING_VERBS, "give": {"why": "planted"}})
     assert msg is not None and "'give'" in msg and "Tenure." in msg, msg
+
+
+def _undrawn_give(doc: dict) -> None:
+    """B28.02: `give` is drawn now, and no shipped bookkeeping row writes another's holding; planted back into the class as its pre-B28 row with no
+    `brute:` -- the hand-over undrawn (the band-keyed cells flat, the prize, attributes, level and skill gone) -- it is the falsifier's case again."""
+    row = _row(doc, "give")
+    for k in ("brute", "brute_note", "contests", "contests_note", "governing", "opposed_attribute", "difficulty", "capability", "capability_note", "draw_note"):
+        row.pop(k, None)
+    row["writes"], row["emits"] = ["Tenure.until", "Tenure.since"], ["record.given", "rung.ceded"]
 
 
 def test_task_row_without_a_route_is_refused_at_load():
