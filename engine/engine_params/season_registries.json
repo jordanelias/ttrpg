@@ -6255,6 +6255,12 @@
               "transfer",
               "open_case"
             ]
+          },
+          "complaint": {
+            "answered_by": [
+              "petition"
+            ],
+            "needs": "shortfall"
           }
         }
       },

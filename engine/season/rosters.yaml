@@ -5229,6 +5229,12 @@ rosters:
     # petition's terms. [ASSUMPTION; content; Jordan to correct: `transfer` grants a shortfall (its `subject` is the short rung), `open_case` an accusation (its
     # `subject` the accused); `requisition` is NOT listed -- its `subject` is the rung taken FROM, so on the short town it is a levy on the petitioners, not relief.]
     petition_held: {answered_by: [transfer, open_case]}
+    # S-R01.motion.03 (R-S-R01-7): HUNGER BECOMES A PETITION. `complaint` is `world_q.complaints_held`'s term (`petition`'s own `referent_class`: the town he stands in once his ledger
+    # holds a shortfall claim about it, and the doers of covert deeds he holds), and `needs: shortfall` counts the occasion only where his OWN ledger holds a live shortfall claim about
+    # the id (`choose.py::occasion_of`), so the row answers a need and leaves an accusation unanswered; B21s.03 stamped the `governor` (the addressee) alone, which no verb answers. No
+    # `steps:`, so the occasion is worth `Fixtures.occasion_steps` (shipped 4.5); `narrows` stays false (`petition` forms on a complaint he holds anyway).
+    # [ASSUMPTION; medium; Jordan to correct: a short town's people petition it, at the shipped worth -- basis: c_famine BS-6 (a), the term's own producer; revert: delete this row]
+    complaint:   {answered_by: [petition], needs: shortfall}
 
 tables:
 
