@@ -133,7 +133,7 @@ def _short_town(seed: int = 0, petitioning: bool = False):
     from engine.season.boot.chooser import chooser
     from engine.season.boot.realm import seed_seat_news
     from engine.season.harness import scarce as S
-    w = S.governed(seed, S.DEFAULT_FIXTURES.sweep("hunger_loss", "per_head"))
+    w = S.governed(seed, S.DEFAULT_FIXTURES.sweep("hunger_loss", "per_head").sweep("larder_walk", "first"))   # S-R04.c6.03: `governed` takes the fixtures it is handed; this town is short at the old walk
     w.persons[S.POPULACE].weight = 2
     seed_seat_news(w)
     d = SeasonDriver(w)

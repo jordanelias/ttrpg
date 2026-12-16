@@ -52,7 +52,8 @@ GOVERNORS = (S.REEVE, S.FAR_REEVE)
 
 
 # B12b.44: `scarce.governed` is sized at the x1 arm (grain 2, salt 1), so every world in this file plants it.
-X1 = X1_FIXTURES
+# S-R04.c6.03: `scarce.governed` takes the fixtures it is handed, so the chain this file measures (the cohort's draw stops at the nearest rung holding any, leaving `set_hungry` short) is read at its own arm: `larder_walk` `first`
+X1 = X1_FIXTURES.sweep("larder_walk", "first")
 
 
 def _recorded(w) -> dict:
@@ -528,3 +529,23 @@ def test_rem52_the_shipped_arm_narrows_the_short_cohorts_budget_by_the_bands_its
     assert _budget_of(shipped, S.POPULACE) == _budget_of(zero, S.POPULACE) - crossed, (
         f"budget {_budget_of(zero, S.POPULACE)} -> {_budget_of(shipped, S.POPULACE)} at body {body}; "
         f"the bands crossed are {crossed}")
+
+
+def _town_fate(walk=None):
+    """One season on `scarce.governed`: the march's treasury, the hungry cohort's body (`None` once it is gone) and what was recorded short. `walk` None is the fixtures as shipped."""
+    w = S.governed(fixtures=DEFAULT_FIXTURES if walk is None else DEFAULT_FIXTURES.sweep("larder_walk", walk), steward_holds=False)
+    _season(w)
+    populace = w.persons.get(S.POPULACE)
+    return w.rungs[S.MARCH].stores.get("grain", 0), populace.body if populace else None, _recorded(w)
+
+
+def test_governed_at_the_shipped_fixtures_reads_the_shipped_larder_walk():
+    """S-R04.c6.03: `governed` takes the fixtures it is handed, so the hungry town's fate at the shipped fixtures is its fate at the walk they name. The walk is a
+    reach: `first` stops at the nearest rung holding any (the treasury stays, the cohort is left short), `through` goes on up the ladder (the treasury is drawn). The
+    control is that the two arms differ here; a pinned `first` would read the shipped town as `first`'s whatever ships. Re-read when the shipped walk moves (S-R04.c6.05)."""
+    arms = {walk: _town_fate(walk) for walk in ("first", "through")}
+    assert arms["first"] != arms["through"], "the control: the walk moves this town"
+    assert arms["first"][0] > arms["through"][0], "`first` leaves the march's treasury in place, `through` draws it"
+    shipped = DEFAULT_FIXTURES.get("larder_walk")
+    assert shipped in arms, f"the shipped walk {shipped!r} has no arm here: add it"
+    assert _town_fate() == arms[shipped]

@@ -25,9 +25,13 @@ from .test_demand_delivery import _season
 FED, FAR, FAR_TOWN = "p_fed", "p_far", "set_far"
 
 
+# S-R04.c6.03: `governed` takes the fixtures it is handed; the shortfall these tests read is the one the old walk leaves (`larder_walk` `first`), so the arm is swept here
+X1_FIRST = X1_FIXTURES.sweep("larder_walk", "first")
+
+
 def _world():
     """`governed` at the x1 arm, three dwellings at the granary, a fed cohort at the granary and a cohort at a stocked town of the far territory."""
-    w = S.governed(fixtures=X1_FIXTURES, steward_holds=False)
+    w = S.governed(fixtures=X1_FIRST, steward_holds=False)
     for i in range(3):
         w.sites[f"s_dw_{i}"] = Site(f"s_dw_{i}", S.GRANARY, world_q.DWELLING_KIND, condition=w.fixtures.get("condition_scale"))
     place_person(w, FED, "the fed cohort", S.GRANARY, weight=2)
@@ -99,7 +103,7 @@ def _relief(steps, rows=True, monkeypatch=None):
     if not rows:
         for name in _NEED_ROWS:
             monkeypatch.delitem(OCCASION_ANSWERS, name)
-    w = S.governed(fixtures=X1_FIXTURES.sweep("occasion_steps", steps), steward_holds=False)
+    w = S.governed(fixtures=X1_FIRST.sweep("occasion_steps", steps), steward_holds=False)
     d = SeasonDriver(w)
     d.season(P.chooser(w, verbs=resolvable_verbs()), None, contest_max_depth=w.fixtures.get("contest_max_depth"))
     made = [(a.actor, (a.payload or {}).get("to"), (a.payload or {}).get("amount")) for a in d.resolved
@@ -109,7 +113,7 @@ def _relief(steps, rows=True, monkeypatch=None):
 
 def test_a_short_towns_governor_sends_relief_carrying_the_claims_amount(monkeypatch):
     """WT-5: the governor whose ledger holds the town's shortfall claim has the town's need as an occasion for `transfer`, carrying the claim's amount; the far reeve, who holds none, has none."""
-    w = S.governed(fixtures=X1_FIXTURES, steward_holds=False)
+    w = S.governed(fixtures=X1_FIRST, steward_holds=False)
     _season(w)
     claims = {c.value for c in w.persons[S.REEVE].ledger if c.subject == S.HUNGRY and str(c.predicate) == "shortfall:grain"}
     assert claims, "the premise: the governor holds the short town's grain shortfall claim"
