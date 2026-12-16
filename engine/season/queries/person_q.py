@@ -991,14 +991,47 @@ def _lean(axis_w: dict, kind: str) -> float:
 
 
 class RegardParts(NamedTuple):
-    """THE ADDENDS OF `regard`, in its addition order: `stored` (his own stance rows), `judged` and `told` (`deeds_judged`'s first two halves, each
+    """THE ADDENDS OF `regard`, in its addition order (six): `stored` (his own stance rows), `judged` and `told` (`deeds_judged`'s first two halves, each
     at its own gain), `sentenced` (its third, B27.04, at `sentence_gain`: the sentences he holds of the referent) and `heritage` (the caste estimate).
-    `regard` is their sum, `(((stored + judged) + told) + sentenced) + heritage`, and nothing else; `sentenced` is last in the tuple so a four-addend reader is unmoved."""
+    `regard` is their sum, `((((stored + judged) + told) + sentenced) + dues) + heritage` (`dues`, B38.07: `-dues_valence x dues_unmet`), and nothing else; `sentenced` and `dues` follow in the tuple so a four-addend reader is unmoved."""
     stored: float
     judged: float
     told: float
     heritage: float
     sentenced: float = 0.0     # B27.04: `sentence_gain x sentenced_deeds`, added after `told` where non-zero (the control reads 0.0 and adds nothing)
+    dues: float = 0.0          # B38.07: `-dues_valence x dues_unmet`, added after `sentenced` where non-zero (the control reads 0.0 and adds nothing)
+
+
+def dues_unmet(p: Person, x: str, window: int) -> int:
+    """HOW MANY OF `p`'S OWN DUES LAPSED UNMET AT `x`'S DOOR, INSIDE THE ESTIMATE WINDOW (B38.07): his own `oblige` edges (`p.tenures`, an oath he swore, not
+    an `imposed` sentence) that carry a `term` and ended at or after it (`until >= term.matures_at`: MATTER's closure; a `release` ends an edge before its term
+    and is his own act, not a due unmet) with `until` inside the last `window` seasons (anchored on the newest claim his ledger holds, as `recent_claims`
+    is), whose seat he BELIEVED `x` held when it lapsed (`believed_holder` at `until`), LESS one lapse for each newer `oblige` edge of his to the same seat that
+    is live or was ended by his own `release` before its term (the tie renewed; an ended edge with no term is no release: each renewal nets the latest lapse before it, whoever the seat's holder was believed to be: the source's own test, two lapses and one renewal count one, fixes the pairing, and `until >= matures_at` reads a release made on the due tick as a lapse, as the source's does). Never below 0. 0 for a seat he holds no such
+    belief of: a man who does not know who failed him blames no one. Person-side, own state and own ledger only (AX-2); nothing is stored.
+    [ASSUMPTION; medium; Jordan to correct; revert: count every lapse.]"""
+    by_seat: dict = {}
+    for t in p.tenures:
+        if t.kind == "oblige" and not t.imposed:
+            by_seat.setdefault(t.object, []).append(t)
+    if not by_seat:
+        return 0                                           # no oath of his own: nothing to lapse, and no ledger scan
+    newest = _window_anchor(p.ledger, window)
+    count = 0
+    for seat, edges in by_seat.items():
+        events = []                                        # (tick, order, kind, edge): at a shared tick a lapse is read before the edge that renews it
+        for t in edges:
+            events.append((t.since, 1, "open", t))
+            if t.until is not None and t.term is not None and t.until >= t.term.matures_at and newest - t.until < window:
+                events.append((t.until, 0, "lapse", t))
+        lapses: list = []
+        for _, _, what, t in sorted(events, key=lambda e: (e[0], e[1])):
+            if what == "lapse":
+                lapses.append(t)
+            elif lapses and (t.until is None or (t.term is not None and t.until < t.term.matures_at)):
+                lapses.pop()                               # a live or released edge renews the tie: it nets the latest lapse before it
+        count += sum(1 for t in lapses if believed_holder(p, seat, t.until) == x)
+    return count
 
 
 def regard_parts(p: Person, referent: str, fx=None) -> RegardParts:
@@ -1029,9 +1062,13 @@ def regard_parts(p: Person, referent: str, fx=None) -> RegardParts:
             judged, told = jg * raw_judged, tg * raw_told
         if sg:
             sentenced = sg * sentenced_deeds(p, referent, fx.get("regard_gain"))
+    dv = float(fx.get("dues_valence"))
+    if dv < 0:
+        raise ValueError(f"dues_valence {dv} must be >= 0 (B38.07)")
+    dues = 0.0 - dv * dues_unmet(p, referent, fx.get("estimate_window_seasons")) if dv else 0.0     # `0.0 -`, not `-`: no lapse reads 0.0, never -0.0
     # v11 CR-31: the caste estimate, `heritage_regard`, a third term at its own gain (0 reads nothing: the control). It reads `p`'s own ledger and
     # own convictions only.
-    return RegardParts(stored, judged, told, heritage_regard(p, referent, fx), sentenced)
+    return RegardParts(stored, judged, told, heritage_regard(p, referent, fx), sentenced, dues)
 
 
 def regard(p: Person, referent: str, fx=None) -> float:
@@ -1039,10 +1076,10 @@ def regard(p: Person, referent: str, fx=None) -> float:
     spine):
 
         regard = stance_toward(p, x) + judged_gain · judged + told_valence_gain · told
-                 + sentence_gain · sentenced + heritage_regard(p, x)
+                 + sentence_gain · sentenced - dues_valence · dues_unmet(p, x) + heritage_regard(p, x)
 
     the stored half (`stance_toward`, the person's own stance rows) plus `deeds_judged`'s two
-    halves (v9 IN-18 `G1`) plus the sentences he holds of `x` (B27.04, `sentenced_deeds`, at `sentence_gain`, shipped 0.0) plus the caste estimate (v11 CR-31,
+    halves (v9 IN-18 `G1`) plus the sentences he holds of `x` (B27.04, `sentenced_deeds`, at `sentence_gain`, shipped 1.0) plus the dues unmet at his door (B38.07, `dues_unmet`, at `dues_valence`, shipped 2.0) plus the caste estimate (v11 CR-31,
     `heritage_regard`, at `heritage_gain`). With no `fx`, or with every gain 0 -- the CONTROL (the first two ship live at 0.5,
     `H-192`/`H-193`) -- it is the stored half exactly and reads no ledger. ⚠ `judged_gain` IS NOT
     `regard_gain`: the shape row spells `regard_gain · judged`, but `regard_gain` is `teller_weight`'s
@@ -1050,11 +1087,12 @@ def regard(p: Person, referent: str, fx=None) -> float:
     claim's weight -- two decisions on one fixture, `H-121`'s defect. A second name for one sum is
     deliberate: `queries/person_q.py::teller_weight` asks for REGARD, so when the gains move, the
     reader does not.
-    THE SUM OF `regard_parts`, left to right (B10.55): the four addends live there once, so the split a player's surface or the chronicle reads
+    THE SUM OF `regard_parts`, left to right (B10.55): the addends live there once, so the split a player's surface or the chronicle reads
     cannot disagree with the number a choice scores."""
-    stored, judged, told, h, sentenced = regard_parts(p, referent, fx)
+    stored, judged, told, h, sentenced, dues = regard_parts(p, referent, fx)
     total = stored + judged + told
     total += sentenced
+    total += dues
     return total + h if h else total
 
 
@@ -1335,10 +1373,16 @@ def recent_claims(ledger, window) -> list:
     about their own standing* in time as well as in content [ASSUMPTION; medium; Jordan to correct;
     revert: the caller passes `World.tick` as the anchor]. `window` is a whole number of seasons
     >= 1 (`Fixtures.estimate_window_seasons`, H-224); anything else raises."""
+    newest = _window_anchor(ledger, window)
+    return [c for c in ledger if newest - c.when < window]
+
+
+def _window_anchor(ledger, window) -> int:
+    """THE TICK AN ESTIMATE WINDOW IS COUNTED BACK FROM: the newest claim `ledger` holds (0 for none). The one owner of the window rule `recent_claims` and
+    `dues_unmet` share; `window` is a whole number of seasons >= 1 (H-224), anything else raises."""
     if isinstance(window, bool) or not isinstance(window, int) or window < 1:
         raise ValueError(f"estimate window {window!r} is not a whole number of seasons >= 1 (H-224)")
-    newest = max((c.when for c in ledger), default=0)
-    return [c for c in ledger if newest - c.when < window]
+    return max((c.when for c in ledger), default=0)
 
 
 def prior_holders(ledger, seat: str, holder: str) -> tuple:
