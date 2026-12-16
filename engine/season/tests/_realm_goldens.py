@@ -117,3 +117,10 @@ CENSUS = {
     (2, 2): dict(acts=977, log=22156,
                  census="b1f3b26b6c4f19d8302f2094b2e6075c871aa458bfbef90fa168b4294f67f875"),
 }
+
+#: The world with `task_draw_arm: off` (`test_task_draw.py`), per (seed, seasons): the arm-off realm, a stored realm pin beside `SHIPPED`.
+ARM_OFF = {(0, 1): "c1a3e633b2524643d05c33653cb69d17", (1, 1): "4c139dd407e8e92c0135ee59eea1d901", (2, 1): "22c278489088afb1229cde3b665f85d0",
+                (0, 2): "98df56bec2bdd062fe57da0ffc0238e4", (1, 2): "e52846f85a9a95f4ad2d3d9581f1ba89", (2, 2): "b839b3dcc3649c0f1c13c52f05901dca"}
+
+#: `build_realm(0, fixtures=DEFAULT_FIXTURES.sweep("interactions_per_scene", 1))` after one season (`test_scene_sequence.py`), `PYTHONHASHSEED=0`.
+ONE_INTERACTION_SEASON_1 = "899e49cca74a6595ba69779fa91e696f"
