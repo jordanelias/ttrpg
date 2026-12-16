@@ -3,11 +3,11 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 125,
-    "total": 584,
-    "uncited": 459,
+    "total": 586,
+    "uncited": 461,
     "of_which_assumption_grade": 7
   },
-  "count": 584,
+  "count": 586,
   "by_module": {
     "engine.dice_engine": 13,
     "engine.season": 52,
@@ -16,7 +16,7 @@
     "fieldwork": 15,
     "overview": 5,
     "threadwork": 28,
-    "engine.season.settings": 293,
+    "engine.season.settings": 295,
     "engine.season.realm": 10
   },
   "params": [
@@ -56927,6 +56927,28 @@
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
       "note": "`H-636`, swept False (control, SHIPPED) / True",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.enmity_floor",
+      "name": "enmity_floor",
+      "value": -2.0,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-1321`, swept -2 (control, SHIPPED: unreachable) / -1 (full enmity only) / -0.5 / 0 (every hostile stance)",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.guard_ob",
+      "name": "guard_ob",
+      "value": "routine",
+      "kind": "other",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-1322`, swept plain / routine (SHIPPED) / demanding / hard",
       "citation": null,
       "citation_grade": null
     },

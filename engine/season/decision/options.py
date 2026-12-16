@@ -50,6 +50,7 @@ from ..queries.person_q import containing_rung_of      # moved to person_q at th
 from ..queries.person_q import (
     BOND_STEM, PAIRED_KINDS, LedgerReader, OwnStateReader, addressed_to, agreement, attackers_of, belief_contradicts, channel_remove,
     cited_said, commanded_read, contradicts, competence, conclusion_cites, content_kind, content_said, decisiveness, dissents, held_against, known_persons, ledger_names, ledger_range,
+    holders_named, holds_dispute,      # B37.13: the `enmity` context's two reasons
     held_cites, is_cell as _is_cell, ledger_weigh, lie_said_of, projected_axes, rank, record, refracted_confidence, regard, said_of, said_set,
     teller_weight, telling_hearers, petition_addressee, vacant_named,
     _judgement_factor, _judgement_rows,
@@ -290,7 +291,7 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
         if contexts and refs:
             if records is None:
                 records = held_record_claims(p, tick, decay)
-            memo: dict = {"fade": (tick, decay)}   # what a reader derives from the actor alone, once per call, not once per referent (`fade`: his claims' reading, B29.02)
+            memo: dict = {"fade": (tick, decay), "fx": fx}   # what a reader derives from the actor alone, once per call, not once per referent (`fade`: his claims' reading, B29.02; `fx`: the params registry `enmity` reads, B37.13)
             # B15.08 (PHY_A A3): THE CONTEXT THAT ADMITTED A REFERENT RIDES ITS CANDIDATE (`CONTEXT_KEY`), the first of the line that holds
             # (`violence_context_of`, the one reader), for `combat_input` to read the fight's terms by (`rosters.yaml: context_terms`).
             context_of = {r: violence_context_of(p, q, r, contexts, records, memo) for r in refs}
@@ -850,6 +851,30 @@ def _defence_context(p: Person, q: Question, r: str, records: list, memo: dict) 
     if "attackers" not in memo:        # depends on the actor alone, never on `r`: one ledger pass per call
         memo["attackers"] = attackers_of(p.ledger, p.id, _OPPONENT_DEED_KINDS, strata=_OPPONENT_STRATA)
     return r in memo["attackers"]
+
+
+@_context("enmity")
+def _enmity_context(p: Person, q: Question, r: str, records: list, memo: dict) -> bool:
+    """ENMITY (v12 B37.13, A-16; the doer's side of ED-IN-0337's criminal context) [ASSUMPTION; medium; Jordan to correct; revert: drop
+    `enmity` from `fight`'s line]: BOTH (1) A REASON -- he holds a dispute against `r` (`person_q.holds_dispute`, read at the same
+    fixtures as `challenge`'s `dispute` stem, `OwnStateReader.read`), or `r` is a RIVAL for a seat: his own ledger names `r` holding a
+    seat (`person_q.holders_named`, inheriting its over-inclusion) that a title he himself holds may claim (`SUCCESSIONS`, list form);
+    and (2) HOSTILITY -- his own rows against `r` (`person_q.held_against`, `own_stance_declines`' reader), summed as `stance_toward`
+    sums (valence x weight) and read as a share of `STANCE_MAX` clamped at -1, at or below `Fixtures enmity_floor`. No new relation is
+    stored. The clamp makes any floor below -1 unreachable: that is the shipped control (H-1321), so the context never holds."""
+    against = held_against(p, r)
+    if not against:
+        return False
+    fx = memo["fx"]
+    if max(-1.0, sum(float(row[1]) * float(row[2]) for row in against) / STANCE_MAX) > fx.get("enmity_floor"):
+        return False
+    if "rivals" not in memo:           # depends on the actor alone, never on `r`: one pass over the successions per call
+        held = _held_objects(p)
+        memo["rivals"] = frozenset(h for seat, titles in SUCCESSIONS.items() if held.intersection(titles)
+                                   for h in holders_named(p.ledger, seat) if h != p.id)
+    return r in memo["rivals"] or holds_dispute(
+        p, r, fx.get("scar_weight_shift"), fx.get("sworn_bond"), fx.get("deed_counterparty"), fx.get("scar_hold"),
+        fx.get("scar_primary_mass"), fx.get("kin_bond"))
 
 
 # The deed kinds a DEFENCE reads: the paired kinds (a patient on the claim) emitted by a VIOLENT opponent-rule row

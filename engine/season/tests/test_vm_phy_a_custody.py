@@ -232,7 +232,7 @@ def test_a3_fight_terms_follow_the_context(monkeypatch):
         O._check_context_terms({"no_such_context": "yield"})
     with pytest.raises(Forbidden):
         V._load_context_terms({"crime": ""})
-    assert V.CONTEXT_TERMS == {"war": "death", "crime": "yield", "defence": "yield"}
+    assert V.CONTEXT_TERMS == {"war": "death", "crime": "yield", "defence": "yield", "enmity": "death"}   # B37.13: the own-motive context is lethal
 
 
 # ---------------------------------------------------------------------------------------------------------------------

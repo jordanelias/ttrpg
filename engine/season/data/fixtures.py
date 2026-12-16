@@ -2195,6 +2195,18 @@ DEFAULT_FIXTURES = Fixtures(
     turmoil_vassal_war_on=False,      # `H-636`, swept False (control, SHIPPED) / True
     # [JUSTIFIED: engine/season/hole_register.yaml H-636 -- the head seats' `nation_functions` goal row, shipped off (CR-89: "revert: no row"); swept False (SHIPPED) / True]
     nation_functions_on=False,        # `H-636`, swept False (control, SHIPPED) / True
+    # v12 B37.13 (`22_HAPPENINGS_C` edit 5; A-16). HOW HOSTILE A MAN WITH A REASON MUST BE BEFORE HE MAY TRY TO KILL OF HIS OWN MOTIVE: the `enmity` context
+    # (`decision/options.py::_enmity_context`) holds only where his rows against the subject (`person_q.held_against`), read as a share of `STANCE_MAX` clamped at -1,
+    # are at or below this. `-2.0` is THE CONTROL and is SHIPPED: below the clamp, so no stance reaches it, the context never holds and every hash stands; `0` admits
+    # every hostile stance (the falsifier: the realm band's upper bound fails, B37.14). B98.50 sets it inside the realm's band.
+    # [ASSUMPTION; medium; Jordan to correct; revert: -2.0]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-1321 -- site: Fixtures enmity_floor, graded `assumption`; no document gives the threshold, so it is injected at the control and swept -2 / -1 / -0.5 / 0]
+    enmity_floor=-2.0,                # `H-1321`, swept -2 (control, SHIPPED: unreachable) / -1 (full enmity only) / -0.5 / 0 (every hostile stance)
+    # v12 B37.13 (`22_HAPPENINGS_C` edit 5). HOW HARD IT IS TO GET PAST A PLACE'S GUARD TO A MAN THERE: a member of `rosters.yaml: difficulty_levels`, sized by
+    # `difficulty_ob`, the level of the access draw B37.14 lands (`22_HAPPENINGS_C` "Getting to him is a draw"); nothing reads it before B37.14.
+    # [ASSUMPTION; medium; Jordan to correct; revert: `routine`]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-1322 -- site: Fixtures guard_ob, graded `assumption`; the source names `routine` and no document derives it, so it is injected and swept over the four levels]
+    guard_ob="routine",               # `H-1322`, swept plain / routine (SHIPPED) / demanding / hard
 )
 
 

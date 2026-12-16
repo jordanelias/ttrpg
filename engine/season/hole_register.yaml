@@ -9440,6 +9440,32 @@ rows:
     cite:      "RECORDED, not re-run for this row: the commit bodies of `f681ef56b` (Phase 2: A1, A2, A10, A12/B3/C4, B1, C5 and the two observations) and `667585495` (Phase 4: (a), (b), (c) = the A12/B3/C4 sites named). Each was read by the close's critic against the working tree; none was fixed because none changes a seeded run."
     source:    "workplan v12 B27-sc-proceedings partial close (open 6a0af8592; `git log 6a0af8592..HEAD`)"
 
+  - id:        H-1321
+    tier:      1
+    hole:      "HOW HOSTILE A MAN WITH A REASON MUST BE BEFORE HE MAY TRY TO KILL OF HIS OWN MOTIVE. `Fixtures.enmity_floor`, the threshold the `enmity` context of violence (A-16; `22_HAPPENINGS_C` edits 1-5) reads his own rows against the subject at (`person_q.held_against`, valence x weight summed, as a share of `STANCE_MAX` clamped at -1): the context holds where he has a reason (a dispute, or the subject holds a seat a title of his may claim) and that share is at or below the floor. No document gives the threshold; the source ships it where no stance reaches it, so the context lands dormant, and B98.50 sets it inside the realm's band (fewer than one attempt per seed-season, more than none across seeds 0 to 7)."
+    kind:      "NUMBER"
+    owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.enmity_floor` the one home. READER: `engine/season/decision/options.py::_enmity_context` (`VIOLENCE_CONTEXT_READERS['enmity']`)"
+    grade:     "assumption"
+    default:   "-2.0 -- SHIPPED, the control [ASSUMPTION; medium; Jordan to correct; revert: -2.0]: below the clamp's -1, so no stance reaches it, `enmity` never holds and no `fight` forms under it"
+    site:      "Fixtures enmity_floor, read by `decision/options.py::_enmity_context` once per (actor, subject) pair that `fight`'s earlier contexts did not admit and the actor holds a row against"
+    sweep:     ["-2 (the control, SHIPPED: unreachable)", "-1 (full enmity only)", "-0.5", "0 (every hostile stance: the falsifier, the realm band's upper bound fails)"]
+    unblocks:  "B37.14's access draw (an own-motive attack that reaches a guarded target), and B98.50's flip into the realm's band"
+    cite:      "B37.13. CONTROL: at -2.0 the seed-0 one-season realm hash is B37.12's. `engine/season/tests/test_cr87_violence_contexts.py::test_enmity_forms_only_with_both_conjuncts` and `::test_rival_title_holder_with_hostile_stance_forms_it` plant the floor reachable (-0.5) and read the context form with both conjuncts and not with either alone."
+    source:    "workplan v12 B37.13 (R04.c5's H block slot 1)"
+
+  - id:        H-1322
+    tier:      1
+    hole:      "HOW HARD IT IS TO GET PAST A PLACE'S GUARD TO A MAN THERE. `Fixtures.guard_ob`, the `difficulty_levels` member the access draw (`22_HAPPENINGS_C` 'Getting to him is a draw', B37.14) is rolled at where the target's place has a guard (`world_q.guard_weight` above 0). The source names `routine`; no document derives the level."
+    kind:      "NUMBER"
+    owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.guard_ob` the one home. READER: none at B37.13; the access draw B37.14 lands"
+    grade:     "assumption"
+    default:   "routine -- SHIPPED [ASSUMPTION; medium; Jordan to correct; revert: routine]: read by nothing until B37.14, so no record changes"
+    site:      "Fixtures guard_ob, sized by `Fixtures.difficulty_ob`; read once per access draw from B37.14"
+    sweep:     ["plain", "routine (SHIPPED)", "demanding", "hard"]
+    unblocks:  "B37.14's access draw on a guarded target"
+    cite:      "B37.13; `22_HAPPENINGS_C` edit 5. No reader at this item, so it moves no hash."
+    source:    "workplan v12 B37.13 (R04.c5's H block slot 2)"
+
 discharges:
   D1:   "row:H-01"
   D2:   "row:H-04"

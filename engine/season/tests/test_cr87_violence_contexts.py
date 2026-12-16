@@ -2,7 +2,7 @@
 
 Six parts, each read here through the code that carries it:
   (1) `rosters.yaml: violence_contexts` -- a person-side formation decline: `fight` forms on a subject only where the actor
-      holds a context against him (`decision/options.py::violence_context_of`: war, crime, duel, defence);
+      holds a context against him (`decision/options.py::violence_context_of`: war, crime, duel, defence, enmity (B37.13));
   (2) `fight`'s alignment cells -0.3 on all seven axes, `accept` takes `fight`'s, `challenge` keeps its own;
   (3) the grudge's bound: `decision/choose.py::stance_term` reads `Fixtures hostile_stance_gain` on a violent opponent row;
   (4) a computed duel is fought to `blood` (`rosters.yaml: duel_terms`' `accept` line), and `challenge` asks a DISPUTE
@@ -29,7 +29,7 @@ from ..data import verbs as V
 from ..data.cast import MEMBER_BAND, loyalty_in_band
 from ..data.fixtures import DEFAULT_FIXTURES
 from ..data.requires import WORLD_ONLY_STEMS, AllOf, TypedRequires
-from ..data.rosters import PURSUIT_AXES, roster_map
+from ..data.rosters import PURSUIT_AXES, SUCCESSIONS, roster_map
 from ..decision import choose as CH
 from ..decision import options as O
 from ..decision.options import opening_set
@@ -425,3 +425,67 @@ def test_guard_weight_is_the_sum_over_guards_at():
         assert first == sorted(first)
         checked += 1
     assert checked >= 1
+
+
+# ------------------------------------------------------------------------------------------------
+# B37.13 (HAP_C edits 1, 2, 3, 5; A-16): THE `enmity` CONTEXT -- A REASON JOINED TO HOSTILITY
+
+
+def _reachable_floor(monkeypatch, floor: float = -0.5) -> None:
+    """`Fixtures enmity_floor` planted reachable (the shipped value is the control, which no stance reaches): `tiny_world`'s
+    fixtures are `DEFAULT_FIXTURES`, which `opening_set` hands the reader."""
+    monkeypatch.setitem(DEFAULT_FIXTURES._v, "enmity_floor", floor)
+
+
+def _enmity_fights(w, q) -> list:
+    return [c for c in _fights(w, q) if c.operands.get(O.CONTEXT_KEY) == "enmity"]
+
+
+def _dispute(w) -> None:
+    """A wrong B did A, by A's own pursuits (`test_the_dispute_is_a_world_only_stem_answered_off_the_actors_own_judgement`'s deed)."""
+    p = w.persons[A]
+    p.ledger.append(Claim("c_b3713_deed", A, B, "fight.declared", True, 0, "firsthand", 100, "own"))
+    p.pursuits = {"liberty": 1.0}
+
+
+def test_enmity_forms_only_with_both_conjuncts(monkeypatch):
+    """A dispute joined to a hostile stance at or below the floor forms `fight` on its subject under `enmity`; the dispute alone,
+    the hostile stance alone, and a stance above the floor each form none. At the SHIPPED floor (the control) the same man forms none.
+    FALSIFIER: drop either conjunct from the reader and the matching negative arm reads red."""
+    w = P.tiny_world()
+    _dispute(w)
+    assert person_q.holds_dispute(w.persons[A], B)
+    assert not _fights(w, _q()), "the control: at the shipped floor no stance reaches it, so a dispute and a grudge form nothing"
+    _reachable_floor(monkeypatch)
+    assert not _fights(w, _q()), "a dispute with no hostile stance is no enmity"
+    _grudge(w, valence=-1, weight=4)                                  # -4 of STANCE_MAX 25: above the planted -0.5
+    assert not _fights(w, _q()), "a hostile stance above the floor is no enmity"
+    _grudge(w, valence=-5, weight=5)                                  # the rows sum below the floor
+    assert len(_enmity_fights(w, _q())) == 1
+    w2 = P.tiny_world()
+    _grudge(w2, valence=-5, weight=5)
+    assert person_q.held_against(w2.persons[A], B) and not person_q.holds_dispute(w2.persons[A], B)
+    assert not _fights(w2, _q()), "a hostile stance with no reason is no enmity"
+
+
+def _rival(w) -> None:
+    """A holds one of the titles that may claim a seat (`SUCCESSIONS`' list form, its last listed title), and his own ledger
+    names B holding the seat (`person_q.holders_named`)."""
+    seat = next(s for s, titles in SUCCESSIONS.items() if len(titles) > 1)
+    w.add_tenure(Tenure("t_b3713_title", A, SUCCESSIONS[seat][-1], "hold", since=0))
+    led = w.persons[A].ledger
+    led.append(Claim("c_b3713_seat", A, seat, "tenure.opened", True, 0, "firsthand", 100, "own"))
+    led.append(Claim("c_b3713_holder", A, B, "tenure.opened", True, 0, "firsthand", 100, "own"))
+    assert person_q.holders_named(led, seat) == (B,)
+
+
+def test_rival_title_holder_with_hostile_stance_forms_it(monkeypatch):
+    """A man holding a title that may claim the seat his ledger names B holding, hostile to B at or below the floor, forms `fight`
+    on B under `enmity` with no dispute; the same man with no stance row toward B forms none."""
+    _reachable_floor(monkeypatch)
+    w = P.tiny_world()
+    _rival(w)
+    assert not person_q.holds_dispute(w.persons[A], B)
+    assert not _fights(w, _q()), "a rival with no hostile stance is no enmity"
+    _grudge(w, valence=-5, weight=5)
+    assert len(_enmity_fights(w, _q())) == 1

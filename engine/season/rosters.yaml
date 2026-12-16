@@ -1190,8 +1190,8 @@ rosters:
       `seam/wrappers/combat.py::combat_input` fills `PersonalCombatInput.terms` by ONE path: a challenge's `stakes`, else
       `duel_terms[verb]`, else THIS roster's line for the act's `context`, else the engine's lethal default (`death`).
       `war` is lethal; a `crime` or a `defence` fight ends when a party yields (a warrant is served, a blow is answered; neither
-      is a licence to kill). `duel` has no line: it is no context of `fight`, a duel is `accept`'s. An own-motive context joins
-      this roster with its reader (A-16, B37). REFUSED AT IMPORT: a key that is no context reader (`options.py`), a term that is
+      is a licence to kill). `duel` has no line: it is no context of `fight`, a duel is `accept`'s. `enmity`, the own-motive
+      context (A-16, B37.13), is lethal: a man who hates enough to attack of his own motive means to kill. REFUSED AT IMPORT: a key that is no context reader (`options.py`), a term that is
       not a non-empty string (`data/verbs.py`). REFUSED AT CALL TIME, AND ONLY WHERE THE ENGINE IS PRESENT: a term outside the
       engine's closed set (`seam/wrappers/combat.py::duel_terms_of`).
       [ASSUMPTION; medium; Jordan to correct; revert: drop this roster and every `fight` is lethal, as before B15.08.]
@@ -1199,6 +1199,7 @@ rosters:
       war: death
       crime: yield
       defence: yield
+      enmity: death
 
   challenge_terms:
     source: "v10 PC-10b (RS-25, Jordan 2026-10-14: *a duel doesn't have to be lethal*; H-240 route (1)): the terms a challenge may name."
@@ -3773,11 +3774,17 @@ rosters:
       `capture` (14_VERBS_PHYSICAL_A A2, B29.02): ED-IN-0337 applied to the second violent row; no `duel` (a duel is `accept`'s), no `defence`
       (a man defending himself does not take prisoners). [ASSUMPTION; medium; Jordan to correct; revert: drop the `capture` line, and `capture`
       forms on every person a question names, as before.]
+      `enmity` on `fight` (v12 B37.13, `22_HAPPENINGS_C` edits 1-2, A-16): a man's own motive, holding when BOTH (1) a reason -- he holds a
+      dispute against the subject (`person_q.holds_dispute`, the reader `challenge` uses), or the subject holds a seat a title he holds may
+      claim (`SUCCESSIONS`' list form: a rival for the seat, by his own ledger's `holders_named`) -- and (2) hostility -- his own rows against
+      the subject (`person_q.held_against`, the reader `own_stance_declines` uses), as a share of `STANCE_MAX`, at or below `Fixtures
+      enmity_floor`, whose shipped value no stance reaches (H-1321). No new relation is stored. The doer's side of ED-IN-0337's criminal
+      context (HAPPENINGS-C) [ASSUMPTION; medium; Jordan to correct; revert: drop the member].
       B10.61 READING, KEPT: it reads the world's contexts (a war, a warrant, a deed done to him), none of them his own
       state, so `OwnStateReader` cannot answer it. Without it `fight` forms on 4170, 4049 and 4344 more
       (person, question) pairs at seeds 0-2, 252 of them at lap 0.
     values:
-      fight: [war, crime, defence]
+      fight: [war, crime, defence, enmity]
       capture: [war, crime]
 
   opposed_without_prize:
