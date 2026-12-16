@@ -88,3 +88,47 @@ def test_a_partial_account_drifts_its_amount_and_a_success_copies_it():
         d = SeasonDriver(w)
         values[band] = _write(w, d, band, _writer_holds(w)).subject_matter["said"]["value"]
     assert values["Success"] == 40 and values["Partial"] != 40 and values["Partial"] > 0, values
+
+
+# ---- B26.08: `survey` can come back thin -----------------------------------------------------------------------------------------------------------
+
+SURVEYOR, FACTION = "p_npc_030", "fac_valorsmark"
+
+
+def _survey(band, key="sv"):
+    w = build_realm(0)
+    d = SeasonDriver(w)
+    w.persons[SURVEYOR].ledger.append(Claim("c_heard", SURVEYOR, FACTION, "exists:Proposition", 1, 0, "firsthand", 90, "own"))
+    out = _look(w, d, Act(id=key, actor=SURVEYOR, verb="survey", payload={"subject": FACTION}), band)
+    assert [e.kind for e in out] == ["faction.surveyed"], [e.kind for e in out]
+    return w, w.records[f"rec:{key}"].subject_matter
+
+
+def test_a_partial_survey_is_a_thin_sheet_and_a_success_is_the_full_one():
+    """Surveying one faction at `Partial` keeps its Proposition and head and leaves `members`, `holdings` and `seats` empty (the key set stays exact);
+    at `Success` the same survey writes the full sheet, and the thin one is that sheet with those three emptied. CONTROL: the full arm is non-empty,
+    so the empty lists are the branch and not a faction with nothing."""
+    _, full = _survey("Success")
+    _, thin = _survey("Partial")
+    assert full["members"] and full["holdings"] and full["seats"], full
+    assert set(thin) == set(full) and thin["proposition"] == full["proposition"] and thin["head"] == full["head"], (thin, full)
+    assert thin["members"] == thin["holdings"] == thin["seats"] == [], thin
+    assert {k: v for k, v in full.items() if k not in ("members", "holdings", "seats")} == {k: v for k, v in thin.items() if k not in ("members", "holdings", "seats")}
+
+
+def test_survey_forms_only_where_the_surveyors_own_claims_name_one_faction():
+    """Realm seed 0, two seasons through the real chooser: every candidate `survey` the formation offered answers `faction_named` (the decline), and
+    the realm both surveys and refuses fewer than it surveys. CONTROL: `faction_named` answers for the faction's own Proposition and
+    answers `None` for a person the surveyor's ledger pairs with no faction."""
+    from ..queries.person_q import faction_named
+    w = build_realm(0)
+    d = SeasonDriver(w)
+    for _ in range(2):
+        d.season(P.chooser(w, verbs=resolvable_verbs()), question=None, contest_max_depth=w.fixtures.get("contest_max_depth"))
+    surveys = [a for a in w.acts if a.verb == "survey"]
+    assert surveys
+    for a in surveys:
+        assert faction_named(w.persons[a.actor].ledger, a.payload["subject"]) is not None, a
+    kinds = [e.kind for e in w.log]
+    assert kinds.count("survey.refused") <= kinds.count("faction.surveyed") + kinds.count("survey.failed")
+    assert faction_named([], FACTION) == FACTION and faction_named([], "p_npc_001") is None

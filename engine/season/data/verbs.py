@@ -2715,6 +2715,22 @@ def _load_own_stance_declines(values) -> frozenset:
 OWN_STANCE_DECLINES = _load_own_stance_declines(roster("own_stance_declines"))
 
 
+# v12 B26.08: the verbs a person forms only on a referent his own claims give exactly one faction (`rosters.yaml: own_faction_declines`, read in
+# `opening_set` through `person_q.faction_named`; `survey`). Refused at import when a member names a verb the table lacks. When CHAR's single
+# own-state decline lands this line folds into it.
+def _load_own_faction_declines(values) -> frozenset:
+    """`rosters.yaml: own_faction_declines`' `values`, checked and frozen -- refused per member (above)."""
+    out = frozenset(str(v or "") for v in (values or ()))
+    for v in sorted(out):
+        if v not in VERB_TABLE:
+            raise Forbidden(f"`rosters.yaml: own_faction_declines` names {v!r}, and the verb table carries no such verb", "rosters.yaml",
+                            needs="a `verb_table.yaml` verb", law="B26.08 -- an own-state decline narrows a verb the table carries")
+    return out
+
+
+OWN_FACTION_DECLINES = _load_own_faction_declines(roster("own_faction_declines"))
+
+
 # v11 CR-27 (M9 taken (a)): the verbs that say a FALSE value of a claim the speaker holds
 # (`rosters.yaml: lie_verbs`, read in `opening_set`; `lie`). Refused at import when a member names a verb the
 # table lacks or one whose typed cell names no `own_ledger` conjunct -- `opening_set` carries `said` only off

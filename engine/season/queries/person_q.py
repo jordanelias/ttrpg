@@ -60,7 +60,7 @@ from ..data.rosters import (
 )
 from ..data.rosters import band_reached, clocks            # B21d.02: the clock rows `believed_clock` folds
 from ..data.rosters import DONE_TO_HOLDER                    # v12 B25.23: the kinds whose untold claim is a deed done to its holder (`done_to_holder`)
-from ..data.rosters import FACTION_BY_PROP, HEAD_SEAT, RUNG_KINDS, SEAT_ROW_BY_ID     # B21d.05: the seats, their faction and rank (`grievance_against`, `officers_named`)
+from ..data.rosters import FACTION_BY_PROP, HEAD_SEAT, faction_prop_id, is_faction_proposition, RUNG_KINDS, SEAT_ROW_BY_ID     # B21d.05: the seats, their faction and rank (`grievance_against`, `officers_named`)
 from ..data.goals import org_faction         # B21d.05: a seat's faction, the one rule (`office_factions`)
 from ..data.cast import MEMBER_BAND          # B21d.05: CR-87's one-step bound on a build-time disaffection (`grievance_against`'s grudge)
 from .clock import clock_fold                # B21d.02: the one fold of a clock
@@ -2875,6 +2875,37 @@ def holders_named(ledger, obj) -> tuple:
             if h.subject not in named or key > named[h.subject]:
                 named[h.subject] = key
     return tuple(sorted(named, key=lambda x: (-named[x][0], -named[x][1], x)))
+
+
+#: THE KINDS A CLAIM CARRIES WHEN SOMEBODY CAME TO COMMIT: what the `commit` openers emit (`_kinds_of_tenure`, derived, never spelt).
+_COMMIT_OPEN_KINDS = _kinds_of_tenure("commit")[0]
+
+
+def _factions_named(ledger, who, held) -> frozenset:
+    """THE FACTION PROPOSITIONS THE HOLDER'S OWN CLAIMS GIVE `who`: those paired with him by a claim of a kind a `commit` opener emits (the subjects of
+    the claims of that kind deposited at his claim's `(when, lap)` that are rostered factions, `is_faction_proposition`: an emerged creed is not
+    recognised by its id alone), and the faction of each rostered seat the claims name him holding (`holders_named`, `org_faction`'s rule through
+    `SEATS_OF_FACTION`: a seat founded in play has no row, a stated limit). `held` is `{seat: holders_named(ledger, seat)}`, read once by the caller."""
+    keys = {(c.when, c.lap, c.predicate) for c in ledger if c.subject == who and c.predicate in _COMMIT_OPEN_KINDS}
+    out = {c.subject for c in ledger if c.predicate in _COMMIT_OPEN_KINDS and (c.when, c.lap, c.predicate) in keys
+           and c.subject != who and is_faction_proposition(c.subject)}
+    out |= {faction_prop_id(f) for f, seats in SEATS_OF_FACTION.items() if any(who in held[s] for s in seats)}
+    return frozenset(out)
+
+
+def faction_named(ledger, subject) -> Optional[str]:
+    """THE ONE FACTION THE HOLDER'S OWN CLAIMS GIVE `subject` (v12 B26.08; `survey`'s person-side decline, `rosters.yaml: own_faction_declines`): the
+    Proposition itself where it is a rostered faction; a person's, the one faction `_factions_named` gives him; a rung's, the one faction its named
+    holders (`holders_named`) are given. `None` for none or for two -- canon states no precedence, as `faction_holding`'s. World-free: whether the
+    world agrees stays the fold's (`world_q.faction_of`)."""
+    if is_faction_proposition(subject):
+        return subject
+    held = {s: holders_named(ledger, s) for seats in SEATS_OF_FACTION.values() for s in seats}
+    facs = set(_factions_named(ledger, subject, held))
+    if not facs:
+        for h in holders_named(ledger, subject):
+            facs |= _factions_named(ledger, h, held)
+    return next(iter(facs)) if len(facs) == 1 else None
 
 
 def petition_addressee(lords, matter) -> Optional[str]:

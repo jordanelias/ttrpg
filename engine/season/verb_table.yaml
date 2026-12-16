@@ -2265,14 +2265,16 @@ verbs:
     beneficiary_note: "the sheet is minted into the SURVEYOR's hand, and its content lands in HIS ledger at WITNESS (the content deposit, `rosters.yaml: record_kinds.content`) -- the investigation acts' shape: a finding is the actor's."
     requires:    "the actor has heard of what he surveys, and it coheres under one faction"
     requires_typed:
-      form:      own_ledger
-      of:        subject
+      all:
+        - {form: own_ledger, of: subject}
+        - {form: relation, of: actor, relation: individual, conjunct: individual}
     requires_typed_note: "PLAN POSITION `20-iii`. ONE CONJUNCT TYPES AND ONE CANNOT. `own_ledger` of `subject` -- `reconstruct`'s and `tell`'s cell: a claim on the subject in the actor's OWN ledger, the one ledger the fold may read (`04 §B.2`, F8's carve-out). It is the epistemic half of commissioning -- nobody surveys a faction he has never heard of -- and it is what carries `subject` onto a computed act (an UNTYPED row carries nothing: `decision/options.py::operands_for`). *It coheres under one faction* has no stem in `data/requires.py: REQUIRES_STEMS`, so it is `loop/effects_information.py::_eff_survey`'s decline, through `world_q.faction_of` (`_resolved_sheet`) -- the one dispatch on `World.class_of` over `world_q.faction_holding`, which answers for a faction's own Proposition and for a person, and, for a RUNG subject (v9 IN-12, `H-169` limit 6), `world_q.holder_faction_of`, the owner of *which faction holds this rung*. The cell is unchanged: a rung is already a referent the surveyor can have heard of. ⚠ `existence` of `subject`, kind `Proposition` (`commit`'s cell) WAS REJECTED: no computed act's referent is a Proposition, so it would be formed on every referent and refused on every one (`H-156`'s scene tax); the effect's docstring gives the measurement."
     writes:      ["Record.exists"]
     writes_note: "`issue`'s and `petition`'s column: one `(Record, exists)` write through `_mint_document`, the one mint, with the surveyor's `hold` riding on the Record's receipt (admitted as `T-m`, `create_record`'s). The content is `faction_q.resolve`'s view AT THE MOMENT OF WRITING (`asdict`, fresh lists), keyed as `rosters.yaml: record_kinds.faction_sheet`, which `faction_q.py` checks against `Faction`'s fields at import. No `write_matrix.yaml` row is added; `faction.surveyed` joins `(Record, exists)`'s `emits:` in the same commit."
     emits:       ["faction.surveyed"]
     emits_note: "A KIND OF ITS OWN, NOT `record.created`: a survey is a private act (`own`, `uncontested_material`), and neither broadcast channel reads it -- `_ch_reach` reads the kinds `binding_decision` rows emit (`event_reach`) and `_ch_post_remit` those of `remit:`-eligible rows (`give`'s `emits_note` gives the reason in full). Witnesses learn THAT a survey was made of the subject, by the channels that admit them; only the holder learns what it says."
     emits_on_refusal:
+      individual:  ["survey.refused"]
       write:       ["survey.refused"]
       draw:        ["survey.failed"]
       sequence:    ["survey.refused"]

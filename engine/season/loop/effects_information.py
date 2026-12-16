@@ -1185,7 +1185,7 @@ def _eff_survey(w: "World", a: "Act", res: "Resolution | None" = None) -> Change
 
     G3 -- THE `hold` IS THE SURVEYOR'S OWN, `T-m`, exactly `create_record`'s. G4 -- WHAT IT NAMES: THE
     RECORD, whole, earning `faction.surveyed`; a new id always moves (absent -> present)."""
-    return _mint_sheet(w, a)
+    return _mint_sheet(w, a, res=res)
 
 
 def _mint_sheet(w: "World", a: "Act", forged: bool = False, res: "Resolution | None" = None) -> Change:
@@ -1202,8 +1202,15 @@ def _mint_sheet(w: "World", a: "Act", forged: bool = False, res: "Resolution | N
         return NO_CHANGE
     if forged:
         sheet[_FORGED_SHEET_KEY] = a.actor
+    elif task_share(None if res is None else res.degree) < 1:     # v12 B26.08: a share short of whole (`Partial`) draws up a THIN SHEET -- the faction and its head, the
+        for key in _THIN_SHEET_LISTS:                              # lists of who it has, what it holds and what it seats left empty (the key set stays exact)
+            sheet[key] = []
     return _mint_document(w, a, faction_q.SHEET_KIND, sheet, place_of(w, a.actor) or a.actor,
                           forgery_quality=quality)
+
+
+#: THE SHEET KEYS A THIN SURVEY LEAVES EMPTY (B26.08): `Faction`'s three lists; `proposition` and `head` are what the surveyor names it by.
+_THIN_SHEET_LISTS = ("members", "holdings", "seats")
 
 
 def _resolved_sheet(w: "World", a: "Act") -> Optional[dict]:
