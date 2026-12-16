@@ -243,8 +243,17 @@ def attribute_top(p, cands: list, fx, draw=None, odds=None, q=None) -> dict:
     if not cands:
         return CH.deciding_term([], [], None, 0.0)
     terms, by_id, ranked = _scored(p, cands, fx, odds, q)
+    # R08.in/1: THE CHOOSER SETTLES EFFORT BEFORE IT SAMPLES (`choose.settle_efforts`, `npc_effort`), so a contested candidate may lead at the effort that out-scores it; a
+    # reading that samples the bare candidates reads a top the chooser never held. `terms` stay parallel to `cands` (the kept variant stands in its base's place, in order).
+    memo = CH.deliberation_memo(p, fx)
+    score = lambda c: CH.score_total(CH.score_terms(p, c, fx, memo, odds, q))
+    kept, kept_scores = CH.settle_efforts(cands, by_id, score, fx)
+    if kept is not cands:
+        scored = {id(c): t for c, t in zip(cands, terms)}
+        terms = [scored[id(c)] if id(c) in scored else CH.score_terms(p, c, fx, memo, odds, q) for c in kept]      # only an effort variant is scored again
+        by_id, ranked = kept_scores, CH.score_order(kept, kept_scores)
     actual = CH.sample_order(ranked, lambda c: by_id[id(c)], p, fx, draw)[0]
-    return CH.deciding_term(cands, terms, actual, CH.own_temperature(p, fx))
+    return CH.deciding_term(kept, terms, actual, CH.own_temperature(p, fx))
 
 
 def _scored(p, cands: list, fx, odds=None, q=None) -> tuple:

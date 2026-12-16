@@ -36,7 +36,15 @@ from engine.season.queries import world_q
 from engine.season.seam.contest import Resolution
 from engine.season.state.carriers import Act, Claim
 
+from ._gov_fixtures import commit as _commit
+from engine.season.data.rosters import faction_prop_id
+
 SEAT = "off_duke"
+
+
+def _of_its_faction(w, pid, seat=SEAT):
+    """R08.in/1 (S-R08.02): `oblige` forms only on a told-of seat of a faction he is in (`world_q.faction_seats`), so the person joins the seat's faction first."""
+    _commit(w, pid, faction_prop_id(w.offices[seat].faction))
 
 
 def _world():
@@ -100,6 +108,8 @@ def test_in10a_a_seat_he_was_told_of_forms_an_oblige_that_executes():
     w, d = _world()
     assert _oblige_formed(w, "p_mid") == [], "an `oblige` formed with no seat named"
     _told(w, "p_mid", SEAT)
+    assert _oblige_formed(w, "p_mid") == [], "R08.in/1 control: told of the seat but in none of its faction, no `oblige` forms"
+    _of_its_faction(w, "p_mid")
     got = _oblige_formed(w, "p_mid")
     assert [(c.subject, c.operands) for c in got] == [(SEAT, {"subject": SEAT})], got
     a = Act(id="ob_in10a", actor="p_mid", verb="oblige", payload=_payload_of(got[0]))
@@ -121,6 +131,7 @@ def test_in10a_a_conferrers_vacancy_is_a_seat_he_was_told_of():
     p = w.persons["p_king"]
     assert world_q.questions_for(w, p) == [], "control: he has heard nothing of the seat, so it is no occasion"
     hears_of(p, "off_reeve", "p_gone", kind="tenure.closed", when=-2)
+    _of_its_faction(w, "p_king", "off_reeve")
     (q,) = world_q.questions_for(w, p)
     assert ("off_reeve", "Office") in q.classes, q
     got = opening_set(p, assemble(p, q, 12), q, w.fixtures)
@@ -133,6 +144,7 @@ def test_in10a_the_seat_holder_is_offered_his_own_seat_and_the_fold_refuses_it()
     of his own seat forms the Candidate and `_req_oblige` clause 3 refuses it (`duty.refused`)."""
     w, d = _world()
     _told(w, "p_high", SEAT)
+    _of_its_faction(w, "p_high")
     got = _oblige_formed(w, "p_high")
     assert [c.subject for c in got] == [SEAT]
     a = Act(id="ob_in10a_self", actor="p_high", verb="oblige", payload=_payload_of(got[0]))
@@ -166,6 +178,8 @@ def test_in10a_the_partition_moves_no_other_rows_formations():
     for i, pid in enumerate(w.persons):
         for j, o in enumerate(sorted(w.offices)):
             _told(w, pid, o, n=f"{i}_{j}")
+        for fac in sorted({o.faction for o in w.offices.values()}):
+            _commit(w, pid, faction_prop_id(fac))      # R08.in/1: a member of every faction, so every told-of seat is one of his own
     checked = 0
     for pid, p in w.persons.items():
         for q in world_q.questions_for(w, p):
