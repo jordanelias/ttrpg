@@ -108,3 +108,20 @@ def test_the_mark_leaves_stance_toward_unchanged(monkeypatch):
     assert person_q.held_against(p, "p_low") == low, "a row against another referent moved"
     assert (person_q.stance_toward(other, DUKE), person_q.held_against(other, DUKE)) == other_before
     assert person_q.forgiven_since(other, DUKE) is None
+
+
+def test_a_larger_grudge_is_harder_to_let_go_and_only_while_the_step_is_on():
+    """S1-D's falsifier on the SHIPPED step: the Failure count over 60 seeds rises from one wrong held to four (a band distribution that does not move when
+    `grievance` moves is the failure); the control, `grievance_step` 0, reads the same count at both sizes."""
+    def failures(deeds, step=None):
+        n = 0
+        for seed in range(60):
+            w, d = _scene(seed)
+            if step is not None:
+                w.fixtures = w.fixtures.sweep("grievance_step", step)
+            for i in range(1, deeds):
+                _deed(w.persons[DUKE], i, w.tick)
+            n += _forgive(w, d)[0].degree == BANDS[Degree.FAILURE]
+        return n
+    assert failures(4) > failures(1), "the grudge's size moved nothing"
+    assert failures(4, 0.0) == failures(1, 0.0), "the control must not move with the size"
