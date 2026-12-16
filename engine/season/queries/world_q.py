@@ -1944,20 +1944,27 @@ def age_of(w: World, pid: str) -> int:
     return w.tick - w.persons[pid].born
 
 
+def home_settlement(w: World, pid: str) -> Optional[str]:
+    """R04.c2d B37.02: THE SETTLEMENT `pid` STANDS IN -- the first rung of kind `HUNGER_KIND` on the walk up from his own live `contain` rung, or `None` when he has none."""
+    home = containing_rung_of(w.persons[pid])
+    return next((r for r in ancestry(w, home) if r in w.rungs and w.rungs[r].kind == HUNGER_KIND), None) if home is not None else None
+
+
 def body_hazard(w: World, pid: str) -> float:
-    """v9 IN-34 FORCE-BODIES: THE CHANCE `pid` DIES OF AGE OR ILLNESS THIS SEASON. The one owner of
-    the term MATTER's bodies pass draws against; a Query over `Person.born` (ID-13: a hazard is a
-    reader over a field, never a stored value).
+    """v9 IN-34 FORCE-BODIES, R04.c2d B37.02 (`HAP_A` edit 2): THE CHANCE A SPELL STRIKES `pid` THIS SEASON. The one owner of the term MATTER's bodies pass draws
+    against; a Query over `Person.born` (ID-13: a hazard is a reader over a field, never a stored value).
 
-    `illness_rate + age_step * age`, capped at 1. Both rates ship at 0, the control, so this returns
-    0 and MATTER takes no draw. A rate outside [0, 1] raises (`telling_privacy`'s rule, `H-190`): a
-    NaN or a negative chance must refuse, not answer.
+        min(1, illness_rate x season_term x want_term  +  age_step x max(0, age_of - age_onset))
 
-    ⚠ A COHORT HAS NO HAZARD, AND THAT IS THE RECORDED POPULATION BOUND, NOT A SPECIAL CASE. A
-    cohort is a population (S9, `Person.is_cohort`; `ED-IN-0255`), and what bounds a population is
-    E-1's answer as recorded -- matter plus hearth capacity (`ED-SE-0051`, RR-2) -- not one
-    person's old age. It is `SE-01`'s split from the other side: only a cohort goes hungry, only an
-    individual ages."""
+    `season_term` is `season_term(w, 'illness')`, the one read of `rosters.yaml: season_terms`. `want_term` is `Fixtures.spell_want_factor[band]` for `hunger` of the
+    person's home settlement (the rung of kind `HUNGER_KIND` in the ancestry of his `home_of` rung); a band the factor omits, and `{}`, are 1 (the control), and a
+    person with no such settlement reads 1. Sickness follows dearth in the town though a named person does not eat from the larder (ED-IN-0255 stands). Below `age_onset`
+    age adds nothing. Both rates at 0 return 0 and MATTER takes no draw. A rate outside [0, 1] raises (`telling_privacy`'s rule, `H-190`): a NaN or a negative chance
+    must refuse, not answer.
+
+    ⚠ A COHORT HAS NO HAZARD, AND THAT IS THE RECORDED POPULATION BOUND, NOT A SPECIAL CASE. A cohort is a population (S9, `Person.is_cohort`; `ED-IN-0255`), and what
+    bounds a population is E-1's answer as recorded -- matter plus hearth capacity (`ED-SE-0051`, RR-2) -- not one person's old age. It is `SE-01`'s split from the
+    other side: only a cohort goes hungry, only an individual ages."""
     age_step = float(w.fixtures.get("age_step"))
     illness = float(w.fixtures.get("illness_rate"))
     for name, rate in (("age_step", age_step), ("illness_rate", illness)):
@@ -1966,7 +1973,14 @@ def body_hazard(w: World, pid: str) -> float:
     p = w.persons[pid]
     if p.is_cohort or (age_step == 0 and illness == 0):
         return 0.0
-    return min(1.0, illness + age_step * max(0, age_of(w, pid)))
+    want = w.fixtures.get("spell_want_factor")
+    want_term = 1
+    if illness and want:
+        settlement = home_settlement(w, pid)
+        if settlement is not None:
+            want_term = want.get(hunger(w, settlement)[0], 1)
+    age = max(0, age_of(w, pid) - w.fixtures.get("age_onset"))
+    return min(1.0, illness * season_term(w, "illness") * want_term + age_step * age)
 
 
 def quiet_since(w: World, pid: str, kinds: tuple) -> int:

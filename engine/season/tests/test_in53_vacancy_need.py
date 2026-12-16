@@ -497,7 +497,7 @@ def _the_king_dies(route):
     if route == "hazard":
         from engine.season.harness import populated as POP
         w.persons[king].born = w.tick - 101
-        w.fixtures = w.fixtures.sweep("age_step", 0.01)
+        w.fixtures = w.fixtures.sweep("age_step", 0.01).sweep("age_onset", 0)
         assert world_q.body_hazard(w, king) == 1.0
         POP.run(seasons=1, seed=0, w=w)
     else:

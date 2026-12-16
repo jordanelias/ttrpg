@@ -84,7 +84,7 @@ def _age_to_certain(w, pid, arm):
     float rounding cannot leave it short. Only `born` moves; the world's own rates are left as they are."""
     w.persons[pid].born = w.tick - (math.ceil(1 / arm) + 1)
     fixtures = w.fixtures
-    w.fixtures = fixtures.sweep("age_step", arm)
+    w.fixtures = fixtures.sweep("age_step", arm).sweep("age_onset", 0)
     try:
         assert world_q.body_hazard(w, pid) == 1.0
     finally:
@@ -124,7 +124,7 @@ def test_in34_age_is_read_off_the_clock_and_the_hazard_is_a_query_over_it():
     assert world_q.age_of(w, pid) == 5
     assert world_q.body_hazard(w, pid) == 0.0, "the shipped rates read a hazard"
     age_step, ill = AGE_ARMS[0], ILL_ARMS[0]
-    w.fixtures = w.fixtures.sweep("age_step", age_step).sweep("illness_rate", ill)
+    w.fixtures = w.fixtures.sweep("age_step", age_step).sweep("age_onset", 0).sweep("illness_rate", ill)
     assert world_q.body_hazard(w, pid) == ill + age_step * 5
     w.tick = 3
     assert world_q.body_hazard(w, pid) == ill + age_step * 6, (
@@ -132,7 +132,7 @@ def test_in34_age_is_read_off_the_clock_and_the_hazard_is_a_query_over_it():
     p.weight = 2
     assert world_q.body_hazard(w, pid) == 0.0, "a cohort read an individual's hazard"
     for bad in (-0.1, 1.5, float("nan")):
-        w.fixtures = w.fixtures.sweep("age_step", bad)
+        w.fixtures = w.fixtures.sweep("age_step", bad).sweep("age_onset", 0)
         with pytest.raises(ValueError):
             world_q.body_hazard(w, pid)
 
@@ -187,7 +187,7 @@ def test_in34_a_seat_holders_death_by_age_deposits_claims_naming_him_where_he_st
     # claim naming him (`populated.seed_acquaintances`). That claim is no news of the death; the reach asserted below is
     # what the SEASON deposited, so the claims held at build are set aside (`acquaintances=False` reads 0 of them).
     at_build = {c.id for p in w.persons.values() for c in p.ledger}
-    w.fixtures = w.fixtures.sweep("age_step", arm)
+    w.fixtures = w.fixtures.sweep("age_step", arm).sweep("age_onset", 0)
     here = {p for p in w.persons if p != holder and home.get(p) == place}
     away = {p for p in w.persons if p != holder and home.get(p) != place}
     assert len(here) >= 1 and len(away) >= 1
@@ -246,7 +246,7 @@ def test_in34_a_seat_holder_old_enough_dies_at_matter_and_his_seat_falls_vacant(
     the office has no live holder. A write that removed the person without the cascade leaves the seat
     held by a dead man."""
     w = build_realm(0)
-    w.fixtures = w.fixtures.sweep("age_step", arm)
+    w.fixtures = w.fixtures.sweep("age_step", arm).sweep("age_onset", 0)
     seats = _seats(w)
     assert seats, "nobody is seated on the realm; the falsifier is vacuous"
     holder, office = seats[0]
@@ -274,7 +274,7 @@ def test_in34_born_has_a_reader_the_older_person_dies_and_the_younger_lives():
     w = build_realm(0)
     old, new = _individuals(w)[:2]
     arm = AGE_ARMS[1]
-    w.fixtures = w.fixtures.sweep("age_step", arm)
+    w.fixtures = w.fixtures.sweep("age_step", arm).sweep("age_onset", 0)
     w.persons[old].born = w.tick - 10
     w.persons[new].born = w.tick
     assert world_q.body_hazard(w, old) == 1.0 and world_q.body_hazard(w, new) == 0.0
@@ -332,7 +332,7 @@ def test_in34_one_persons_missing_draw_moves_nobody_elses_the_draws_are_keyed_no
     would differ. He is chosen so that a death in the base sorts after him -- the one the shift reaches."""
     def run(skip):
         w = build_realm(0)
-        w.fixtures = w.fixtures.sweep("age_step", 0.05)
+        w.fixtures = w.fixtures.sweep("age_step", 0.05).sweep("age_onset", 0)
         for pid in _individuals(w):
             w.persons[pid].born = w.tick - 10
         if skip is not None:
@@ -505,3 +505,29 @@ def test_a_starved_cohort_thins_then_regrows_once_it_is_fed_and_whole():
     w.persons[scarce.POPULACE].body = w.fixtures.get("condition_scale")
     assert _run(w, 1) == [6], "the cohort did not return one head once fed"
     assert len(_rises(w)) == 2
+
+
+# R04.c2d B37.02 (`HAP_A` edit 2 with `WR_C`'s exposure terms): `body_hazard` reads the season, the dearth at home, and age past onset.
+def test_body_hazard_reads_season_want_and_age_past_onset(monkeypatch):
+    w = build_realm(0)
+    pid = next(p for p in _individuals(w) if world_q.home_settlement(w, p) is not None)
+    w.fixtures = w.fixtures.sweep("illness_rate", 0.1)
+    assert world_q.season_term(w, "illness") == 1.0, "the shipped season terms are not all 1.0"
+    assert world_q.body_hazard(w, pid) == pytest.approx(0.1)
+    terms = world_q.SEASON_TERMS[world_q.SEASONS_OF_YEAR[world_q.season_of_year(w)]]
+    monkeypatch.setitem(terms, "illness", 2.0)
+    assert world_q.body_hazard(w, pid) == pytest.approx(0.2), "a season term of 2 did not double the illness arm"
+    monkeypatch.setitem(terms, "illness", 1.0)
+    band = world_q.hunger(w, world_q.home_settlement(w, pid))[0]
+    w.fixtures = w.fixtures.sweep("spell_want_factor", {band: 3})
+    assert world_q.body_hazard(w, pid) == pytest.approx(0.3), "a want factor of 3 at his home's band did not triple the illness arm"
+    w.fixtures = w.fixtures.sweep("spell_want_factor", {"no-such-band": 3})
+    assert world_q.body_hazard(w, pid) == pytest.approx(0.1), "a band the factor omits is 1"
+    w.fixtures = w.fixtures.sweep("spell_want_factor", {}).sweep("illness_rate", 0.0).sweep("age_step", 0.001)
+    onset = w.fixtures.get("age_onset")
+    w.persons[pid].born = w.tick - onset
+    assert world_q.body_hazard(w, pid) == 0.0, "age at onset adds nothing"
+    w.persons[pid].born = w.tick - onset - 20
+    assert world_q.body_hazard(w, pid) == pytest.approx(0.02), "twenty seasons past onset at 0.001 a season"
+    w.persons[pid].weight = 2
+    assert world_q.body_hazard(w, pid) == 0.0, "a cohort has no hazard"
