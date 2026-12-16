@@ -33,6 +33,11 @@ def _capability(entity: Any, verb: str):
     key = VERB_CAPABILITY.get(verb)
     if not key:
         return None
+    return _held(entity, key)
+
+
+def _held(entity: Any, key: str):
+    """What `entity` holds under capability `key`, or `None`: the one read of an entity's capability dict."""
     return (getattr(entity, "capability", None) or {}).get(key)
 
 
@@ -124,7 +129,7 @@ def rank(p: Any, verb: str, skill: "str | None" = None) -> int:
     man rolls on his attributes alone, and a first rank always adds a die. B22.13: `skill`, where the ACT carries one (`sigma._skill_carried`:
     `train`'s `kind`), is read in place of the verb's own, `0` where he holds none of it."""
     if skill is not None:
-        return int((p.capability or {}).get(skill, 0))
+        return int(_held(p, skill) or 0)
     have = _capability(p, verb)
     return 0 if have is None else have
 

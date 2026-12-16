@@ -46,31 +46,17 @@ def journeys_arrive(monkeypatch) -> None:
     monkeypatch.setattr(R, "degree_of", degree_of)
 
 
-class _Undoable:
-    """The one method `journeys_arrive` asks of a monkeypatch (`setattr`), with the undo, for harness code that holds no pytest fixture."""
-
-    def __init__(self):
-        self.undo = []
-
-    def setattr(self, target, name, value):
-        self.undo.append((target, name, getattr(target, name)))
-        setattr(target, name, value)
-
-    def restore(self):
-        for target, name, old in reversed(self.undo):
-            setattr(target, name, old)
-
-
 def journeys_arrive_here():
     """A context manager: `journeys_arrive` for the length of a `with`, for a scenario's premise (a journey it plays to set the world up, not to be drawn)."""
     from contextlib import contextmanager
+    from .heir_hears import Patch                    # the harness's own `pytest.MonkeyPatch` stand-in: one owner of the undo idiom
 
     @contextmanager
     def _cm():
-        patch = _Undoable()
+        patch = Patch()
         journeys_arrive(patch)
         try:
             yield
         finally:
-            patch.restore()
+            patch.undo()
     return _cm()
