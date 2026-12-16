@@ -3,11 +3,11 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 125,
-    "total": 603,
-    "uncited": 478,
+    "total": 605,
+    "uncited": 480,
     "of_which_assumption_grade": 7
   },
-  "count": 603,
+  "count": 605,
   "by_module": {
     "engine.dice_engine": 13,
     "engine.season": 55,
@@ -16,7 +16,7 @@
     "fieldwork": 15,
     "overview": 5,
     "threadwork": 28,
-    "engine.season.settings": 308,
+    "engine.season.settings": 310,
     "engine.season.realm": 11
   },
   "params": [
@@ -57133,6 +57133,28 @@
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
       "note": "[JUSTIFIED: hole_register.yaml H-1150, B38.84 -- the design drafts 1.0 and no document derives it; swept 0 (control, revert) / 0.5 / 1 (SHIPPED)]",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.gathering_join",
+      "name": "gathering_join",
+      "value": 0.5,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "[JUSTIFIED: hole_register.yaml H-1152, B51.11 -- half a deed step, below the 1.0 a petition needs (H-1141): a man joins a gathering on less than he files on; swept 0.25 / 0.5 (SHIPPED) / 1.0]",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.gathering_floor",
+      "name": "gathering_floor",
+      "value": 3,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "[JUSTIFIED: hole_register.yaml H-1153, B51.11 -- three distinct ledgers, so one heavy cohort alone is no gathering; the design's draft; swept 2 / 3 (SHIPPED) / 5]",
       "citation": null,
       "citation_grade": null
     },

@@ -9611,6 +9611,45 @@ rows:
     cite:      "`engine/season/tests/test_riot.py` (the garrison term listed at a walled place and not at an unwalled one). B38.84; B38.51 §1."
     source:    "workplan v16 B38.84 (v12 B38.84; R01.motion's H block)"
 
+  - id:        H-1151
+    tier:      1
+    hole:      "WHAT SHARE OF THE PEOPLE UNDER A SEAT, BY WEIGHT, MUST BE AGGRIEVED TOWARD ITS HOLDER BEFORE THEY ARE ASKED TOGETHER -- `Fixtures gathering_band` (v16 B51.11; J-4 'weighted aggregated held states'; R-15, R-16; ED-IN-0408, `holonic` §22.4 clause 4). `world_q.aggrieved_share(w, seat)` is the weight of the persons under the seat's purview whose own `person_q.aggrieved_toward` holds toward its holder, over the weight of all under it; at or above the band (and with `gathering_floor` counted), each counted person carries the occasion `gathering`. The design drafted a third and no source gives one."
+    kind:      "NUMBER"
+    owner:     "`engine/season/data/fixtures.py::Fixtures.gathering_band` the one home. READER: `engine/season/queries/world_q.py::_gathered_at`, the splice's half of `questions_for`, once per person per barrier"
+    grade:     "assumption"
+    default:   "1/3, SHIPPED on the v16 R01.motion card's 'built on' (`[ASSUMPTION; medium; Jordan to correct; revert: None]`); `None` is the CONTROL and the revert: no share is read and no one carries `gathering`"
+    site:      "Fixtures gathering_band, read ONLY by `queries/world_q.py::_gathered_at`; `aggrieved_share` is read only for a seat over a person who is himself aggrieved at `gathering_join`"
+    sweep:     [null, 0.333, 0.5]
+    unblocks:  "a wronged village asked together (J-4), the `riot` and `petition` it can answer by; B51.15's defiance (it reads `gathering_floor`); B51.07's dose reading"
+    cite:      "The design measured (four seasons, seeds 0 to 3) 0 to 2 seats past a third with three ledgers at season 2 and 1 to 2 at season 4 (v14 part 4's B51.11 SOURCE, carried); the reading at the build is in its receipt. FALSIFIER `engine/season/tests/test_gathering.py::test_six_wronged_of_ten_are_asked_and_five_of_twenty_are_not`."
+    source:    "workplan v16 B51.11 (v14 B51.11; R01.motion's H block)"
+
+  - id:        H-1152
+    tier:      1
+    hole:      "HOW MUCH WRONG A PERSON MUST HOLD AGAINST THE HOLDER OVER HIM TO BE COUNTED IN A GATHERING -- `Fixtures gathering_join` (v16 B51.11; R-15). The bar `person_q.aggrieved_toward` is read at for the gathering, in stance steps of `grievance_against(...).deeds`, beside the 1.0 a person's own petition needs (`aggrieved_threshold`, H-1141): a man joins with others on less than he files on alone. Drafted, not read from a document."
+    kind:      "NUMBER"
+    owner:     "`engine/season/data/fixtures.py::Fixtures.gathering_join` the one home. READER: `engine/season/queries/world_q.py::aggrieved_share` and `_gathered_at`, read only while `gathering_band` is set"
+    grade:     "assumption"
+    default:   "0.5, SHIPPED (`[ASSUMPTION; medium; Jordan to correct; revert: gathering_band None]`); a bar that is not a positive number is refused where read (`aggrieved_toward`)"
+    site:      "Fixtures gathering_join, read by `aggrieved_share` once per person under a seat it is asked of, and by `_gathered_at` once per seat over the asker"
+    sweep:     [0.25, 0.5, 1.0]
+    unblocks:  "B51.11's count; the design measured no cohort past 1.0 toward anyone in any arm, so a join at the petition's own bar would count almost nobody"
+    cite:      "v14 part 4's B51.11 SOURCE (bar 0.5, carried). FALSIFIER `engine/season/tests/test_gathering.py::test_aggrieved_share_falls`."
+    source:    "workplan v16 B51.11 (v14 B51.11; R01.motion's H block)"
+
+  - id:        H-1153
+    tier:      1
+    hole:      "HOW MANY DISTINCT PERSONS A GATHERING MUST COUNT -- `Fixtures gathering_floor` (v16 B51.11; R-15). Weight alone would let one heavy cohort under a light seat read a share past the band; the floor asks for distinct ledgers. Drafted at 3, not read from a document; B51.15's defiance reads the same floor."
+    kind:      "NUMBER"
+    owner:     "`engine/season/data/fixtures.py::Fixtures.gathering_floor` the one home. READER: `engine/season/queries/world_q.py::_gathered_at`, read only while `gathering_band` is set"
+    grade:     "assumption"
+    default:   "3, SHIPPED (`[ASSUMPTION; medium; Jordan to correct; revert: gathering_band None]`)"
+    site:      "Fixtures gathering_floor, read by `_gathered_at` once per seat over a person aggrieved at `gathering_join`"
+    sweep:     [2, 3, 5]
+    unblocks:  "B51.11 (one cohort alone opens nothing), B51.15's defiance floor"
+    cite:      "v14 part 4's B51.11 SOURCE (25 of 38 places a single ledger, carried). FALSIFIER `engine/season/tests/test_gathering.py::test_cloning_the_people_leaves_the_share_unchanged` (one cohort of weight 4 under a seat of weight 8 reads 0.5 and opens nothing)."
+    source:    "workplan v16 B51.11 (v14 B51.11; R01.motion's H block)"
+
   - id:        H-1261
     tier:      1
     hole:      "HOW ILL A TENDERED DOCUMENT'S TERMS SIT WITH ITS RECEIVER. `Fixtures.unwelcome_step`, the obstacle one unit of the receiver's hostile valuation of a document's terms against his own pursuits is worth in the term `unwelcome` (OBS §2 member 19; S1-B §1, `give`'s draw). S1-B names the member and the fixture and no value, so it ships at its control 0."

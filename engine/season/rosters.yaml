@@ -5375,6 +5375,11 @@ rosters:
     # [ASSUMPTION; medium; Jordan to correct: a wronged person weighs petitioning the holder at 2.0 steps, below the common 4.5 -- basis: ED-WR-0025 (b); revert: delete the `steps` key (the row then
     # reads `occasion_steps`), or delete the row.]
     aggrieved:   {answered_by: [petition], steps: 2.0}
+    # v14 B51.11 (J-4; R-15, R-16; ED-IN-0408): THE GATHERING. `gathering` is `world_q.questions_for`'s term for a person `world_q.aggrieved_share` counted under a seat whose share passed
+    # `Fixtures gathering_band` (`_gathered_at`): the holder, stamped as `Complaint` (`petition`'s subject), and the one place he may rise at, stamped as `Restive` (`riot`'s subject, `riot_place`'s
+    # owner). Both answer it; which he takes is his own choice. No `steps:`, so the occasion is worth `Fixtures.occasion_steps`; `narrows` stays false. `riot` is in the row because B38.84 is built.
+    # [ASSUMPTION; medium; Jordan to correct: the counted are asked to petition or rise, at the common worth -- basis: v14 B51.11 (3), B38.51 §3; revert: delete this row]
+    gathering:   {answered_by: [petition, riot]}
 
 tables:
 

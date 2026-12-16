@@ -2283,6 +2283,14 @@ DEFAULT_FIXTURES = Fixtures(
     # subject rung (in [0, 1]; `sigma.py::_garrison_term`, read for the row offered to `Restive`). DRAFTED AT 1.0, NOT SHIPPED AT 0 (CLAUDE.md §0.2: nothing ships inert): a fully walled
     # place adds one unit of obstacle, an unwalled one none. [ASSUMPTION; medium; CALIBRATE; Jordan to correct; revert: 0, which unlists the term]
     garrison_step=1.0,                # [JUSTIFIED: hole_register.yaml H-1150, B38.84 -- the design drafts 1.0 and no document derives it; swept 0 (control, revert) / 0.5 / 1 (SHIPPED)]
+    # v14 B51.11 (J-4; R-15, R-16; ED-IN-0408, `holonic` §22.4 clause 4): THE GATHERING. Of the persons standing under one seat's purview, those whose OWN ledger holds its holder past
+    # `gathering_join` (`person_q.aggrieved_toward`, B51.04's predicate) are counted by weight (`world_q.aggrieved_share`); when the counted weigh at least `gathering_band` of all under the seat
+    # and number at least `gathering_floor` distinct persons, each of them, and nobody else, is asked: the holder as a matter to petition and the place to rise at (`occasion_answers.gathering`).
+    # `gathering_band` `None` is the CONTROL and the REVERT (no share is read; the join and the floor are read only when the band is set). SHIPS ON on the v16 R01.motion card's "built on".
+    # [ASSUMPTION; medium; Jordan to correct; shipped 1/3, 0.5 and 3; revert: `gathering_band` `None`.]
+    gathering_band=1 / 3,             # [JUSTIFIED: hole_register.yaml H-1151, B51.11 -- a third of the weight under the seat, the design's draft; no document derives it; swept None (control, revert) / 1/3 (SHIPPED) / 1/2]
+    gathering_join=0.5,               # [JUSTIFIED: hole_register.yaml H-1152, B51.11 -- half a deed step, below the 1.0 a petition needs (H-1141): a man joins a gathering on less than he files on; swept 0.25 / 0.5 (SHIPPED) / 1.0]
+    gathering_floor=3,                # [JUSTIFIED: hole_register.yaml H-1153, B51.11 -- three distinct ledgers, so one heavy cohort alone is no gathering; the design's draft; swept 2 / 3 (SHIPPED) / 5]
 )
 
 
