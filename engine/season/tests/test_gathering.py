@@ -15,7 +15,8 @@ from ..boot.realm import place_person, seed_seat_news
 from ..data.fixtures import DEFAULT_FIXTURES
 
 #: B51.11's drafted arm: the gathering SHIPS OFF (`gathering_band` None) since the merged-tree reading of its line was 0 (plan 1.2 pt 4, P8; H-1155), so the tests read the arm on.
-GATHERING_ON = DEFAULT_FIXTURES.sweep("gathering_band", 1 / 3)
+GATHERING_ON = DEFAULT_FIXTURES.sweep("gathering_band", 1 / 3)       # the shipped arm (R-16)
+GATHERING_OFF = DEFAULT_FIXTURES.sweep("gathering_band", None)  # the control and the revert
 from ..decision import assemble
 from ..decision.choose import occasion_of
 from ..decision.options import opening_set
@@ -77,7 +78,7 @@ def test_six_wronged_of_ten_are_asked_and_five_of_twenty_are_not():
         checked += 1
     assert not _gathered(_town(20, 5)) and world_q.aggrieved_share(_town(20, 5), SEAT)[0] == 0.25
     checked += 1
-    off = DEFAULT_FIXTURES
+    off = GATHERING_OFF
     assert not _gathered(_town(10, 6, off)) and not _gathered(_town(20, 5, off))
     assert checked >= 2 + 1
 
@@ -114,7 +115,7 @@ def test_aggrieved_share_falls():
 def test_gathering_reaches_only_the_counted():
     """Past the band, the questions of every person not counted -- the mayor and the lord among them -- are equal object for object with the band set and `None`; a
     counted person's differ by the classed referents and the occasions only. The mayor never reads the share."""
-    on, off = _town(10, 6), _town(10, 6, DEFAULT_FIXTURES)
+    on, off = _town(10, 6), _town(10, 6, GATHERING_OFF)
     counted = set(world_q.aggrieved_share(on, SEAT)[1])
     assert len(counted) == 6, counted
     checked = 0
@@ -139,7 +140,7 @@ def test_gathering_writes_nothing():
             asked.add(p.id)
         return []
     hashes = []
-    for fx in (GATHERING_ON, DEFAULT_FIXTURES):
+    for fx in (GATHERING_ON, GATHERING_OFF):
         w = _town(10, 6, fx)
         SeasonDriver(w).season(holding, question=None, contest_max_depth=w.fixtures.get("contest_max_depth"))
         hashes.append(w.content_hash())

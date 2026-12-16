@@ -28,7 +28,7 @@ from ..data.rosters import (CONVICTION_MOVED, CRISIS_ARMS, DECLARED, SCRUPLE_OVE
 from typing import Any, Optional
 from ..data.matrix import Step, matrix_row
 from ..data.requires import CLAUSE_STEM, PRECEDENCE_STEM, UNKNOWN, AllOf, Observation, ScalarThreshold, Verdict, binding_from_act, evaluate
-from ..data.verbs import (COUNTERPARTY_CLAUSE, DRAW_CLAUSE, ELIGIBILITY_CLAUSE, EVENT_KINDS, FILING_VERBS, FORM_TASK, LAWFUL_CLAUSE, SEQUENCE_CLAUSE,
+from ..data.verbs import (COUNTERPARTY_CLAUSE, DRAW_CLAUSE, ELIGIBILITY_CLAUSE, EVENT_KINDS, FILING_VERBS, FORM_TASK, SEQUENCE_CLAUSE,
                           VERB_TABLE, WRITE_CLAUSE, WRITE_OPTIONAL, VerbRow, _OPENERS_FROM_EFFECTS, social_roll_verbs)
 from ..gaps import Forbidden, Refusal, Unspecified, refusal_of
 from ..loop.effects import EFFECTS
@@ -46,7 +46,7 @@ from ..queries.inputs import Beat, Outcome, Sitting, exchanges, written
 from ..queries.person_q import (stands_for, broken_by, confided_outside, conviction_after_crisis,
                                  elements_violated_by, pursuit_lean, skill_shown_observed, upheld_by, _pursuits_upheld_by)
 from engine.substrate.descriptors import AFFILIATION_CEILING
-from ..queries.world_q import CITES_CLAUSE, WorldReader, ceiling, demanded_person, filings, lawful, occasioned_by, something_new
+from ..queries.world_q import CITES_CLAUSE, WorldReader, ceiling, demanded_person, filings, occasioned_by, something_new
 from ..seam import ContestError, ContestRefused, Resolution, contest, degree_of, find_trail, grade
 from ..seam.ladder import is_margin_result
 from ..state.carriers import Act, Event, StateChange, effort_of, operand_of, subject_of
@@ -445,13 +445,6 @@ def _admits(self, w: "World", a: Act, row: "VerbRow") -> tuple:
                        chose="emit the refusal", alternatives=["raise", "silently drop"])
         return (False, _demand_earned(w, a, row.refusal_for(ELIGIBILITY_CLAUSE), False)
                 or (FOLD_INELIGIBLE,), _names_clause(Verdict(UNKNOWN, ()), a, ELIGIBILITY_CLAUSE))
-    # B51.02 (R-6; J-1, J-5): THE BACKSTOP FOR THE FORMATION DECLINE (`decision/options.py`, `Question.unlawful`) -- a verb the constitution in force makes unlawful is refused here, after eligibility
-    # and before `requires`, whoever formed it, so it is refused once and not weighed as a failure of the world (`refusal_memory`). `world_q.lawful`, the one owner; it never reads the licence.
-    if not lawful(w, a.verb):
-        TRACE.decision(f"{a.verb} by {a.actor}: unlawful under the constitution in force", "B51.02",
-                       chose="emit the refusal", alternatives=["admit an act the constitution forbids"])
-        return (False, _demand_earned(w, a, row.refusal_for(LAWFUL_CLAUSE), False) or (FOLD_REFUSED,),
-                _names_clause(Verdict(UNKNOWN, ()), a, LAWFUL_CLAUSE))
     verdict = Verdict(UNKNOWN, ())
     if row.has_precondition:
         if row.requires_typed is not None:

@@ -2467,7 +2467,7 @@ def proceeding_input(w: Any, claimants: list, *, verb: str, subject: Optional[st
     gone = [x for x in (fid, aid, arranger) if x is not None and x not in w.persons]
     if gone:
         _refuse("absent", f"{gone[0]} is not in the world (a party or arranger who is gone)")
-    if not _world_q.lawful(w, verb, row, in_force):      # B51.02: the one owner of what a constitution forbids (a verb, a rite, a row); the refusal's text is unchanged
+    if not _world_q.lawful(w, row, in_force):      # B51.02: the one owner of what a constitution forbids (a rite, a row); the refusal's text is unchanged
         _refuse("unlawful", f"{row['id']} is not lawful under {in_force}")
     strife = CONTEXT["strife"][(_world_q.strife_in_force(w) if fx.get("court_reads_strife") else None) or STRIFE]      # B51.06: the era's conditions, read once, after the refusals that need no era (`flows_in` replays the log); off, the constant
     venue = place_of(w, topic) or place_of(w, fid)         # [ASSUMPTION; Jordan to correct: the matter's place, not the actor's (the seam's own rule is the act's venue: loop/sides.py); basis: B24p.13's builder reads the matter's venue]
