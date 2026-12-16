@@ -121,9 +121,12 @@ def test_a_verdict_can_be_lost_on_the_shipped_hearing():
 # RE-PICKED AT B25.09, seeds [1, 4] -> [2, 4]: the case file now carries its opener's charge (`open_case`'s named `charge` conjunct), the hearing's courses moved, and at seed 1 the sitting no longer binds.
 # THE SWEEP, `_hearing(s)` and `_determinations`, seeds 0 to 11, `PYTHONHASHSEED=0`, run once and not kept: a sitting binds at 2, 4, 5, 6, 7 and 9 (before, at 1, 2, 4, 5, 6, 7 and 9); 4 is kept and the
 # first new one, 2, replaces 1. A selected-seed existence claim, not a rate. [ASSUMPTION; medium; Jordan to correct; revert: seed 1, with B25.09 undone.]
-@pytest.mark.parametrize("seed", [2, 4])
+# RE-PICKED AGAIN at the B25 merge (#677), seeds [2, 4] -> [2, 9]: B25's later items (the docket's Matter class, the petition's seat-holder, `utter` typed) moved the hearing's courses and at seed 4 the sitting no longer binds.
+# THE SWEEP, as above (`_hearing(s)` and `_determinations`, seeds 0 to 11, `PYTHONHASHSEED=0`, run once and not kept): a sitting binds at 2, 9 and 11; 2 is kept and the first new one, 9, replaces 4.
+# A selected-seed existence claim, not a rate. [ASSUMPTION; medium; Jordan to correct; revert: seed 4, with B25 undone.]
+@pytest.mark.parametrize("seed", [2, 9])
 def test_the_hearing_with_zero_authored_acts_runs_twice_byte_identical(seed):
-    """Two runs of the same seeded hearing, every act the chooser's, hash the same (seeds 2 and 4 are two whose sitting binds, so the run reaches an edge)."""
+    """Two runs of the same seeded hearing, every act the chooser's, hash the same (seeds 2 and 9 are two whose sitting binds, so the run reaches an edge)."""
     hashes = []
     for _ in range(2):
         w, chosen, premise = _hearing(seed)

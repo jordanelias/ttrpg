@@ -3,14 +3,14 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 125,
-    "total": 597,
-    "uncited": 472,
+    "total": 596,
+    "uncited": 471,
     "of_which_assumption_grade": 7
   },
-  "count": 597,
+  "count": 596,
   "by_module": {
     "engine.dice_engine": 13,
-    "engine.season": 55,
+    "engine.season": 54,
     "mass_battle": 163,
     "characters": 5,
     "fieldwork": 15,
@@ -597,28 +597,24 @@
       "citation_grade": "source"
     },
     {
-      "key": "engine.season._BODIES",
-      "name": "_BODIES",
+      "key": "engine.season.ARMS",
+      "name": "ARMS",
       "value": {
-        "age_step": 0.01
+        "off": {},
+        "weather": {
+          "season_factor_draw": []
+        },
+        "bodies": {
+          "age_step": 0.01
+        },
+        "lattice": {
+          "lattice_coupling": 250
+        }
       },
       "kind": "table",
       "module": "engine.season",
       "file": "engine/season/harness/storybar.py",
-      "note": "H-208's own test arm (its `sweep:`)",
-      "citation": null,
-      "citation_grade": null
-    },
-    {
-      "key": "engine.season._LATTICE",
-      "name": "_LATTICE",
-      "value": {
-        "lattice_coupling": 250
-      },
-      "kind": "table",
-      "module": "engine.season",
-      "file": "engine/season/harness/storybar.py",
-      "note": "H-235's swept arm",
+      "note": "",
       "citation": null,
       "citation_grade": null
     },
