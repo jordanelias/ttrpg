@@ -4538,6 +4538,9 @@ rosters:
     values:
       off_king: [off_heir, off_widow_regent, off_princess, off_duchess_hafenmark, off_duke_varfell]
       off_duke_valorsmark: [off_heir, off_widow_regent, off_princess, off_duchess_hafenmark, off_duke_varfell]
+      # PROVISIONAL-CONTENT H-1659 [ASSUMPTION; medium; Jordan to correct; revert: delete this row and set `offices.yaml: off_duchess_hafenmark` `conferral: null`, then re-run `python tools/export_season_registries.py`]
+      # The heirless Duchess (canon/03_canonical_timeline.md:143): her Inner Council's three titles may claim the duchy, a contested race and no order (this roster's note).
+      off_duchess_hafenmark: [off_legal_advisor_hm, off_military_commander_hm, off_commune_rep_hm]
 
   continuation_ties:
     source: >-
@@ -5461,6 +5464,18 @@ rosters:
     # owner). Both answer it; which he takes is his own choice. No `steps:`, so the occasion is worth `Fixtures.occasion_steps`; `narrows` stays false. `riot` is in the row because B38.84 is built.
     # [ASSUMPTION; medium; Jordan to correct: the counted are asked to petition or rise, at the common worth -- basis: v14 B51.11 (3), B38.51 §3; revert: delete this row]
     gathering:   {answered_by: [petition, riot]}
+    # L1 PROVISIONAL-CONTENT (forces, war and duels; H-1641, H-1642) [ASSUMPTION; medium; Jordan to correct; revert: delete the row]. Precedent: the
+    # R08.in/1 rows above (`challenge`, `works`, H-1481), the same shape and the same one-step worth: a circumstance the world already stamps on a man's
+    # question that no row answered, so the chooser saw it at the bare `occasion_steps` and never reached it. Like `challenge` and `works` these are
+    # D-6 EXCEPTIONS: `field`'s ids include `war_fields`' (enemy towns read off the world's stores, named by a war he committed to).
+    # `field` (B22.29's `fields_in_reach`): a place his `dispatch` seat may march on -- an enemy's town in a war he knows of, or unheld land in purview.
+    # Premise: `canon/04_game_design_constraints.md` GD-3 (a holder invades through the mass-battle pipeline with no player consent) and
+    # `canon/03_canonical_timeline.md:120-121` (238-245 AG: militarised routes, arms sold to all sides); the P-01..P-15 rows are silent on war.
+    # Measured shipped: `march` formed 4, offered 4, attempted 0 (seed 0, two seasons).
+    field:       {answered_by: [march], steps: 6}
+    # `occupation` (B23.04's `places_occupied`): a place his seat's men stand in after a field; `seize_place` takes title to it. Measured shipped:
+    # `seize_place` formed 15, offered 15, attempted 0. Precedent: the same as `field`'s.
+    occupation:  {answered_by: [seize_place], steps: 6}
 
 tables:
 
@@ -5818,6 +5833,17 @@ tables:
         surveil:         null   # struck by R-C4.1: covert watching is worldly craft, a cost and not a creed
       solmund_orthodoxy:
         thread_read:    -1      # derived, sign only: witnessed threadwork violates orthodoxy -- the Church's theology is "an anti-threadwork formation" (canon/philosophy/08_history.md §8.8, §8.10)
+        # PROVISIONAL-CONTENT H-1686 [ASSUMPTION; medium; Jordan to correct; revert: delete the two lines below and the `altonian_civics:` column]:
+        # a plot against a seated holder and a spoken falsehood violate the orthodox creed. Basis: the Church's game-start strategy is order by
+        # accommodation, "hospitals, charities, dispute resolution" (canon/03_canonical_timeline.md:68), which a plot repudiates; the lie is the
+        # false-witness shape the shared column already condemns in `forge` (this table, `sacred: forge`). Sign only. DEPARTS FROM R-C4.2 (a per-creed cell only where canon says the affiliation condemns the act's kind): no canon line says so for these two acts, so they are the provisional drafts' own reading and the first thing to ratify or strike.
+        conspire:       -1
+        lie:            -1
+      # PROVISIONAL-CONTENT H-1686 [ASSUMPTION; medium; Jordan to correct; revert: delete this column]: the Altonian imperial order is "the
+      # political structure one wants" (references/descriptor_registry.yaml affiliation_roster, ED-IN-0293), so a plot against a seated holder
+      # violates it. Sign only.
+      altonian_civics:
+        conspire:       -1
       inner_tradition:
         thread_read:     1      # derived, sign only: the inner tradition IS practised technique (canon/philosophy/05_confrontation_and_sensitivity.md §5.7)
       thread_truth:

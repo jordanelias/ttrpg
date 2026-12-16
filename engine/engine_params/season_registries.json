@@ -1720,6 +1720,113 @@
               }
             }
           ]
+        },
+        {
+          "id": "stages_restoration_evade_capture",
+          "for": [
+            "goal_restoration_evade_capture"
+          ],
+          "opens": "mandatory",
+          "stages": [
+            {
+              "id": "know_the_hunter",
+              "term": "short",
+              "predicate": {
+                "form": "existence",
+                "of": "subject",
+                "kind": "Person"
+              },
+              "pursuits": {
+                "liberty": 0.7,
+                "individuality": 0.3
+              }
+            },
+            {
+              "id": "stay_free",
+              "term": "medium",
+              "predicate": {
+                "form": "relation",
+                "of": "subject",
+                "relation": "held_by"
+              },
+              "pursuits": {
+                "liberty": 0.8,
+                "individuality": 0.2
+              }
+            }
+          ]
+        },
+        {
+          "id": "stages_church_suppress_restoration",
+          "for": [
+            "goal_church_suppress_restoration"
+          ],
+          "opens": "mandatory",
+          "stages": [
+            {
+              "id": "know_the_heresiarch",
+              "term": "short",
+              "predicate": {
+                "form": "existence",
+                "of": "subject",
+                "kind": "Person"
+              },
+              "pursuits": {
+                "doctrine": 0.6,
+                "stability": 0.4
+              }
+            },
+            {
+              "id": "bring_him_down",
+              "term": "medium",
+              "predicate": {
+                "form": "relation",
+                "of": "subject",
+                "relation": "held_by"
+              },
+              "pursuits": {
+                "doctrine": 0.7,
+                "stability": 0.3
+              }
+            }
+          ]
+        },
+        {
+          "id": "stages_hafenmark_church_influence_suppressed",
+          "for": [
+            "goal_hafenmark_church_influence_suppressed"
+          ],
+          "opens": "mandatory",
+          "stages": [
+            {
+              "id": "know_the_confessor",
+              "term": "short",
+              "predicate": {
+                "form": "existence",
+                "of": "subject",
+                "kind": "Person"
+              },
+              "pursuits": {
+                "liberty": 0.4,
+                "justice": 0.3,
+                "stewardship": 0.3
+              }
+            },
+            {
+              "id": "curb_the_confessor",
+              "term": "medium",
+              "predicate": {
+                "form": "relation",
+                "of": "subject",
+                "relation": "held_by"
+              },
+              "pursuits": {
+                "justice": 0.5,
+                "liberty": 0.3,
+                "stewardship": 0.2
+              }
+            }
+          ]
         }
       ]
     },
@@ -1944,7 +2051,7 @@
             "convene",
             "dispatch"
           ],
-          "conferral": null,
+          "conferral": "inheritance",
           "revocation": "rung_above_in_holdings",
           "holder": "NPC-050",
           "obligees": [],
@@ -5436,6 +5543,11 @@
               "off_princess",
               "off_duchess_hafenmark",
               "off_duke_varfell"
+            ],
+            "off_duchess_hafenmark": [
+              "off_legal_advisor_hm",
+              "off_military_commander_hm",
+              "off_commune_rep_hm"
             ]
           }
         },
@@ -6451,6 +6563,18 @@
               "petition",
               "riot"
             ]
+          },
+          "field": {
+            "answered_by": [
+              "march"
+            ],
+            "steps": 6
+          },
+          "occupation": {
+            "answered_by": [
+              "seize_place"
+            ],
+            "steps": 6
           }
         }
       },
@@ -6911,7 +7035,12 @@
               "surveil": null
             },
             "solmund_orthodoxy": {
-              "thread_read": -1
+              "thread_read": -1,
+              "conspire": -1,
+              "lie": -1
+            },
+            "altonian_civics": {
+              "conspire": -1
             },
             "inner_tradition": {
               "thread_read": 1
@@ -15662,6 +15791,20 @@
               "weight": 3
             }
           ],
+          "kin": [
+            {
+              "to": "NPC-032",
+              "as": "spouse"
+            },
+            {
+              "to": "NPC-030",
+              "as": "child"
+            },
+            {
+              "to": "NPC-031",
+              "as": "child"
+            }
+          ],
           "source": "faction_canon_v30 \u00a7Crown",
           "notes": "TS 28 per character_canon \u2014 no threshold crossing. Honor enters via valorian_court cultural template."
         },
@@ -15847,6 +15990,18 @@
             {
               "to": "NPC-011",
               "as": "spouse"
+            },
+            {
+              "to": "NPC-020",
+              "as": "parent"
+            },
+            {
+              "to": "NPC-032",
+              "as": "parent"
+            },
+            {
+              "to": "NPC-031",
+              "as": "sibling"
             }
           ],
           "source": "faction_canon_v30 \u00a7Crown",
@@ -15936,6 +16091,20 @@
             "einhir_restoration": 1,
             "altonian_civics": 1
           },
+          "kin": [
+            {
+              "to": "NPC-020",
+              "as": "parent"
+            },
+            {
+              "to": "NPC-032",
+              "as": "parent"
+            },
+            {
+              "to": "NPC-030",
+              "as": "sibling"
+            }
+          ],
           "source": "faction_canon_v30 \u00a7Crown",
           "notes": "Heir apparent. Convictions intentionally undefined at game start \u2014 emerge during play."
         },
@@ -16039,6 +16208,20 @@
               "ground": "kin",
               "valence": 1,
               "weight": 4
+            }
+          ],
+          "kin": [
+            {
+              "to": "NPC-020",
+              "as": "spouse"
+            },
+            {
+              "to": "NPC-030",
+              "as": "child"
+            },
+            {
+              "to": "NPC-031",
+              "as": "child"
             }
           ],
           "source": "npc_character_analyses \u00a72, faction_canon_v30 \u00a7Crown",
