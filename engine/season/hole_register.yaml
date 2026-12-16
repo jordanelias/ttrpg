@@ -9441,15 +9441,15 @@ rows:
     source:    "workplan v12 B27-sc-proceedings partial close (open 6a0af8592; `git log 6a0af8592..HEAD`)"
   - id:        H-1441
     tier:      1
-    hole:      "B98.07 -- NO ACT AGAINST A STRONGLY REGARDED MAN IS TAKEN AT ANY `stance_scale` THE SWEEP NAMES, SO THE SCALE'S RESTRAINT CANNOT BE SEEN (R07.ch). On `build_realm(s)`, seeds 0 to 2, two seasons, at 25, 0.2, 0.4 and 0.8, the resolved acts whose subject the actor regards at 10 or more (n, read at the end of the run) number 3 to 11 per run and NONE is an act the verb row treats as against its subject, at every value, at every seed, 25 included. The rule's clause (a) (k at least 1 at one seed and different from k at 25) therefore fails at every value, and by B98.07's own rule it ships nothing: `stance_scale` stays at STANCE_MAX."
-    kind:      "MECHANISM"
-    owner:     "`engine/season/data/fixtures.py` (`stance_scale`); `engine/season/decision/choose.py::stance_term`"
+    hole:      "B98.07 -- `stance_scale` PASSES ITS RULE AT 0.2 AND IS NOT SHIPPED, BECAUSE THE SCALE ALSO SHRINKS THE OCCASION TERM AND WT-4 TURNS RED (R07.ch). On `build_realm(s)`, seeds 0 to 2, two seasons, read at the chooser (the first pick of each deliberation, subject through `stance_referent`, regard of 10 or more at the choice): at 25 (the control) the picks against such a subject are 7 of 9, 6 of 15 and 5 of 12 (18 of 36, half: clause (b) fails); at 0.2 they are 1 of 4, 0 of 6 and 0 of 8 (clauses (a) and (b) pass); at 0.4, 5 of 8, 1 of 9, 1 of 9; at 0.8, 3 of 8, 4 of 11, 5 of 15. The smallest passing value is 0.2. At 0.2, `test_regard_unit.py::test_stance_term_is_clamped` reads its hard-coded 200 and 50 at the control scale (a test written at 25) and `test_occasion.py::test_a_warrant_addressed_to_an_officer_lifts_arrest_on_its_man_to_the_top_of_his_slate` (WT-4) fails: the occasion term passes through the same scale (f5 D-7), so a heard warrant's `arrest` no longer ranks within the top three of an officer's slate. WT-8 (the ratio) stays green. The flip is withheld; `stance_scale` stays 25."
+    kind:      "NUMBER"
+    owner:     "`engine/season/data/fixtures.py` (`stance_scale`, `occasion_steps`); `engine/season/decision/choose.py::stance_term`"
     grade:     "measured"
     default:   "25 (= STANCE_MAX), the control, unchanged"
     site:      "Fixtures stance_scale (H-464)"
-    sweep:     ["25 (control, shipped)", "0.2", "0.4", "0.8"]
-    unblocks:  "B98.07's flip, and a reading of how rare an act against a loved man is"
-    cite:      "READ by the orchestrator of R07.ch, PYTHONHASHSEED=0, in-process, `SeasonDriver` over `build_realm(s)`, two seasons. [ASSUMPTION: the instrument reads the actor's regard at the END of the run, not at the choice, and counts a resolved act (not a chosen candidate) through `decision/options.py::subject_is_opponent`; the chooser's `watch` hook was not used] n at 25: 4, 7, 10 (seeds 0, 1, 2); at 0.2: 3, 5, 6; at 0.4: 7, 5, 7; at 0.8: 7, 7, 11; k 0 in all twelve runs. `oblige`'s share of resolved acts at 25: 0.50, 0.63, 0.54; at 0.2: 0.57, 0.65, 0.67. Not read: the source's clause (b), `test_a_strong_loyalty_makes_acting_against_rare_not_impossible`, and WT-8 (they are conditional on (a))."
+    sweep:     ["25 (control, shipped)", "0.2 (passes the rule, withheld)", "0.4", "0.8"]
+    unblocks:  "B98.07's flip, once the occasion worth is retuned on the scaled ladder (a ruling for the owner of `occasion_steps`, B48) or the warrant ranking is read at the scaled value; it is a design choice, not a code fix"
+    cite:      "READ by the orchestrator of R07.ch, PYTHONHASHSEED=0, in-process, a watcher on `boot/chooser.chooser`, `SeasonDriver` over `build_realm(s)`, two seasons, 12 runs. [CORRECTION: an earlier form of this row read resolved acts at the END of the run, found no act against a regarded man at any value, and withheld the flip for that reason; the instrument was wrong (the chooser's own picks show them).] Not read: regard at the choice for a man regarded 10 or more only at the end; `oblige`'s share of executed acts."
     source:    "workplan v16 R07.ch, B98.07; `FORK:81e389745:workplans/valoria_master_workplan_v12_part44.md#B98.07`"
 
 discharges:
