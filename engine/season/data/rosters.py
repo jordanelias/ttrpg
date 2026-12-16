@@ -1919,6 +1919,15 @@ if not MANNER_OFFSET_AXES <= PURSUIT_AXES:
                       law="B10.58 (A-108) -- a stored offset is added to a projected axis, so it can sit only on one the projection has")
 # B10.62. THE GROUNDS A CAST ROW'S `relations:` MAY NAME (`data/cast.py::relations_of`), bound at import; each is the suffix of a `bond:<ground>` claim.
 RELATION_GROUNDS = roster("relation_grounds")
+# B37p.01. THE ROLES A `kin` TENURE MAY HOLD AND A CAST ROW'S `kin:` ENTRY MAY NAME (`data/cast.py::kin_of`), bound at import.
+KIN_ROLES = roster("kin_roles")
+# B37p.03. THE CLASSES OF A DEAD MAN'S HELD OBJECTS THAT PASS AS HIS ESTATE (`World.remove_person`), and THE HEIR'S PRECEDENCE by the payload of
+# his own `kin` edge naming the dead man (`queries/world_q.py::heir_of`), ordered; each a `kin_roles` member, refused at import otherwise.
+ESTATE_OBJECT_KINDS = roster("estate_object_kinds")
+ESTATE_HEIR_ORDER = roster("estate_heir_order", ordered=True)
+if not set(ESTATE_HEIR_ORDER) <= KIN_ROLES:
+    raise Unspecified(f"`rosters.yaml: estate_heir_order` names {sorted(set(ESTATE_HEIR_ORDER) - KIN_ROLES)!r}, no `kin_roles` member", "rosters.yaml",
+                      needs=f"members of {sorted(KIN_ROLES)}", law="B37p.03 -- the heir's precedence is read off a kin edge's role")
 # B10.64. THE KEYS A CAST ROW MAY MARK `unaware:` (`data/cast.py::unaware_of`): the roster's own members and the pursuit roster, joined here, once.
 SELF_BELIEVED = roster("self_believed") | roster("pursuits")
 # `R8.1`. THE `seen` CLAIM -- its four terms (ordered: they are the struct's fields), the one
