@@ -8623,6 +8623,45 @@ rows:
     cite:      "B28.05; S1-D §2. CONTROL: at 0 every winning band leaves the dispute ended and the rows against him gone."
     source:    "workplan v12 B28.05 (track R04.c3's H block, slot 3: H-1263)"
 
+  - id:        H-1481
+    tier:      1
+    hole:      "THE OCCASION ROWS OF THE SLATE REPAIR ARE DRAFTED CONTENT (R08.in/1: S-R08.02, S-R08.03, B51.17): `faction_seat` (`oblige` answers the told-of seats of a faction he is in, and forms only on them), `challenge` (`accept`), `works` (`found`, `build`, `work`), `larder` (`requisition`). Each is a drafted value, shipped on, not a ruled one."
+    kind:      "CONTENT"
+    owner:     "`engine/season/rosters.yaml` (`occasion_answers`; `tables.alignment`); `engine/season/queries/world_q.py::faction_seats`"
+    grade:     "assumption"
+    default:   "none"
+    site:      "rosters.yaml occasion_answers"
+    sweep:     []
+    unblocks:  "Jordan's correction of any row; a row's revert is deleting it (the `faction_seat` row returns `oblige` to every seat told of)"
+    cite:      "[ASSUMPTION; medium; Jordan to correct]. Read at two seasons, seeds 0 1 2, parent 74607db against this tree: `oblige` attempted 513 / 654 / 544 of 1,063 / 1,081 / 1,090 acts -> 36 / 42 / 43 of 1,043 / 1,038 / 1,004; distinct verbs attempted 36 / 36 / 36 -> 41 / 44 / 40; `requisition` attempted 0 -> 44 / 49 / 45; `build` 0 -> 2 / 2 / 2; `work` 0 -> 4 / 2 / 2; `found` 0 -> 2 / 1 / 2; `accept` 0 -> 0 / 2 / 2; `move` 82 / 12 / 70 -> 261 / 113 / 305 attempted. THE ONE REPAIR ROUND (plan 1.2 pt 4): at the shipped 4.5 steps `accept` and `found` read 0 / 0 / 0 (probe, seed 1: `accept` ranked 10th to 25th of about 500 at 8.55 to 8.68 against a top of 8.83 to 8.87; `found` 121st to 134th of about 1,000 at 8.9 against 10.9, so neither was reached); the rows `challenge` and `works` now carry `steps: 6`. `chronicle --seed 0 --seasons 2 --chains --min-depth 2`: `duty.*` ends 44 of 50 -> 0 of 9 (read before the repair round). WHAT THE LIFTED VERBS DO ONCE ATTEMPTED (same run, executed of attempted): `requisition` 0 of 44, 2 of 49, 0 of 45 (refused `requisition.unlicensed`, `clause:licence`: the computed licence route is B50.02's, unbuilt); `build` 0 of 2 each seed (refused `build.refused`, `clause:write`); `work` 0 of 4 / 2 / 2 (`work.unavailable`, `clause:write`); `found` 2 of 2, 1 of 1, 2 of 2; `accept` 0 of 0, 2 of 2, 2 of 2. So the rows move attempts, and only `found` and `accept` reach an effect; the card's line asks only for attempts. RESIDUE THE `challenge` ROW MAKES MORE REACHABLE: `challenges_heard` has no answered filter (unlike `petitions_held`'s `_answered`), so a challenge already accepted is an occasion again at 6 steps, and `verb_table.yaml:1283` records a challenge fought three times at seed 1; its owner is R04.c5 (no plan row names the reuse). CONSEQUENCE OF `faction_seat`: nobody can choose `oblige` on a seat of a faction he is not in, and a man in no faction cannot choose it at all; and 39 of the 85 persons who held a formed first slate at build before the repair hold none after it (the others are offered nothing at build: guards and set-holders, a population that now waits for the world to give it an occasion; reader: a one-off over `questions_for` and `decision_spread.formed_set`, not kept, a different count from `fixtures.py`'s 46 persons holding a question at round 0); a sworn man outside the seat's faction (`may_muster`, `sigma._rival_tie_of`) is reachable only through `retain`."
+    source:    "workplan v16 R08.in/1 (open 74607db)"
+
+  - id:        H-1482
+    tier:      1
+    hole:      "NO VALUE OF H-96's GRID IS GREEN ON THE REPAIRED SLATE (R08.in/1, S-R08.04): `choice_temperature` STAYS 0.1. Read two ways at the built realm, seeds 0 1 2. The common set (`decision_spread.read_decisions`, the `test_cr17` instrument; it excludes `oblige`, so the repair cannot move it) reads the same as before the repair: strict-top-decided of 498 at 0.1 / 0.25 / 0.5 / 1.0 = 367 / 301 / 268 / 257 (seed 0), 369 / 306 / 288 / 268 (seed 1), 359 / 285 / 258 / 244 (seed 2), against a half of 249: every value of the grid reads above a half but 1.0 at seed 2, so the test's `largest` clause is red at every shipped value at seeds 0 and 1. Each person's own first slate (a one-off reader over `questions_for` and `formed_set`, run once and not kept): 85 readings before the repair, 46 after (the others are offered nothing at build); strict-top-decided at 0.1 = 9 / 3 / 12 of 85 before, 11 / 9 / 14 of 46 after; ties at 0.1 = 50 / 52 / 51 of 85 (59%, 60%, 60%) before, 9 / 13 / 12 of 46 (20%, 28%, 26%) after; at 0.0 every reading is decided and from 0.01 on a half or fewer are, so the rule's `largest value above one half` is 0.0 on the first-slate reader; on the common set (the test's own instrument, whose figures `attribute_top`'s effort settling leaves unmoved: re-read on the merged tree) it is 1.0, 1.0 and 0.5 at seeds 0, 1 and 2, so no single value is green at all three seeds."
+    kind:      "MECHANISM"
+    owner:     "`engine/season/data/fixtures.py` (`choice_temperature`); `engine/season/tests/test_cr17_odds_weighting.py::test_tau_is_the_largest_grid_value_above_one_half_strict_top_decided_and_zero_is_the_argmax` (red on the base; unchanged by this PR)"
+    grade:     "measured"
+    default:   "none"
+    site:      ""
+    sweep:     []
+    unblocks:  "a ruling on H-96's rule (on the first-slate reader it picks 0.0, the argmax whose alphabetical tie-break is the defect it remedies; on the common set it picks 1.0, 1.0 and 0.5 at seeds 0, 1 and 2); until then 0.1 ships and the `test_cr17` clause stays on the named-reds list"
+    cite:      "MEASURED 2026-12-16 on this branch's tree and on 74607db: the 9-value grid at seeds 0 1 2 through `decision_spread.read_decisions` (the test's own instrument) and, as a one-off, over each person's first slate. The tie and outvoted split of `Scene.decided` is not read here (no season was played for it)."
+    source:    "workplan v16 R08.in/1 (open 74607db); S-R08.04's own rule: if no grid value reads green the temperature stays 0.1 and the grid reading goes to section 11"
+
+  - id:        H-1483
+    tier:      1
+    hole:      "A SURVEY SHEET OF `cohort_set_s_035` HAS NO LIVE HOLD WHILE ITS MAKER IS ALIVE, AT SEED 1, ONE SEASON, `uniform` ENDOWMENT (R08.in/1). `test_information_cluster.py::test_20iii_every_sheet_the_populated_realm_makes_says_what_its_holder_holds` allows an unheld sheet only where its maker died in the season; at seed 1 this sheet's hold is closed at tick 0 (`since 0 until 0`) and the maker lives. Its own notes record the same case at the B12c merge; the test has been moved off seed 1 each time (here seed 1 to 0) and the defect was never filed."
+    kind:      "MECHANISM"
+    owner:     "`engine/season/loop/effects_information.py` (`_eff_survey`, the mint of the sheet's `hold`); `engine/season/tests/test_information_cluster.py`"
+    grade:     "measured"
+    default:   "none"
+    site:      ""
+    sweep:     []
+    unblocks:  "the invariant the test states (every genuine sheet's holder holds a claim equal to what it says) at every seed, so the test need not choose its seed"
+    cite:      "MEASURED 2026-12-16 on this branch: seed 1 fails the test's own assertion (`has no live hold and its maker {'cohort_set_s_035'} is alive`); on the tree after the second merge seeds 0, 1 and 3 fail the same way and 2, 4, 5 hold. Not traced past that."
+    source:    "workplan v16 R08.in/1 (open 74607db), Phase 4 critique"
+
 discharges:
   D1:   "row:H-01"
   D2:   "row:H-04"

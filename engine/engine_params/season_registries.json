@@ -6365,6 +6365,35 @@
             "answered_by": [
               "dispatch"
             ]
+          },
+          "faction_seat": {
+            "answered_by": [
+              "oblige"
+            ],
+            "narrows": true,
+            "steps": 0
+          },
+          "challenge": {
+            "answered_by": [
+              "accept"
+            ],
+            "steps": 6
+          },
+          "works": {
+            "answered_by": [
+              "found",
+              "build",
+              "work"
+            ],
+            "steps": 6
+          },
+          "larder": {
+            "answered_by": [
+              "requisition"
+            ],
+            "slot": "subject",
+            "needs": "none",
+            "steps": null
           }
         }
       },
