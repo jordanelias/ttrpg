@@ -21,8 +21,6 @@ from __future__ import annotations
 
 import collections
 
-import pytest
-
 from ..boot.realm import build_realm
 from ..data import rosters as R
 from ..queries import faction_q

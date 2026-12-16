@@ -325,7 +325,6 @@ def pair_profile(seqs, shuffles: int = 200, seed: int = 0) -> list:
     within a run of single-code moves (`_single_code_runs`), against a SHUFFLED-ORDER CONTROL (each run's order
     permuted `shuffles` times with a seeded `random.Random`): `[(pair, observed, control mean), ...]`, most observed
     first. A pair above its control is one the order produces, not the mix of codes."""
-    import random
     rng = random.Random(seed)
     obs, ctl = Counter(), Counter()
     for s in (run for seq in seqs for run in _single_code_runs(seq)):
@@ -369,7 +368,6 @@ def link_profile(seqs, links=LINKS, shuffles: int = CONTROL_SHUFFLES, seed: int 
     moves in SHUFFLED ORDER (`shuffles` permutations with a seeded `random.Random`), as a mean number of strands: a
     link above its control is one the order produces, not the mix of codes. A side-suffixed link is read at its base
     code, so its count is an UPPER BOUND (see the module docstring)."""
-    import random
     rng = random.Random(seed)
     by_pair = _by_pair(links)
     obs, ctl = [0] * len(links), [0] * len(links)
@@ -622,6 +620,7 @@ def move_rows(w, strands, log_ix=None) -> list:
     `held_kind` (c)(ii) the highest rung kind among the doer's live `hold` tenures, `influence_kind` (c)(iii) the rung kind of `faction_q.influence_rung` of the seat."""
     log_ix = {e.id: e for e in w.log} if log_ix is None else log_ix
     rows = []
+    reach: dict = {}
     for s in strands:
         for m in s.moves:
             a = causing_act(w, log_ix[m.event])
@@ -630,7 +629,7 @@ def move_rows(w, strands, log_ix=None) -> list:
             rows.append({"event": m.event, "act": a is not None, "via": via,
                          "seat_kind": _kind_of(w, seat.rung) if seat is not None else None,
                          "held_kind": held_kind(w, a.actor) if a is not None else None,
-                         "influence_kind": _kind_of(w, faction_q.influence_rung(w, via)) if seat is not None else None})
+                         "influence_kind": _kind_of(w, reach.setdefault(via, faction_q.influence_rung(w, via))) if seat is not None else None})
     return rows
 
 
@@ -689,11 +688,10 @@ def matched_holders(holders, acts) -> dict:
 def emergence_row(w) -> list:
     """(h) `[(person id, name)]`, sorted: the persons holding a head seat (`faction_q.HEAD_SEAT`) whose `influence_rung` is of the realm or the duchy kind (the two
     highest of `RUNG_KINDS`). A result row, read by nothing."""
-    top = len(RUNG_KINDS) - 1
     out: set = set()
     for seat in sorted({x for x in faction_q.HEAD_SEAT.values() if x in w.offices}):
         kind = _kind_of(w, faction_q.influence_rung(w, seat))
-        if kind is not None and world_q.rung_ordinal(kind) >= top:
+        if _top(kind):
             out |= {t.subject for t in w.tenures if t.kind == "hold" and t.live and t.object == seat and t.subject in w.persons}
     return [(pid, w.persons[pid].name) for pid in sorted(out)]
 
@@ -711,8 +709,9 @@ def field_dose(w, fl, pid, memo=None, done=None, shown=None) -> dict:
     anc = set(memo.ancestry(pid))
     within = [s for s in fl.strands if not done[s.id] and s.rung in anc]
     seen = [s for s in world_q.within_stamped(w, memo, fl, pid, shown) if not done[s.id]]
-    return {"open_within": len(within), "presented_within": len(seen), "stamp": world_q._stakes_of(w, w.persons[pid], seen, lambda s: False, FLOW_STAKE_CLASSES),
-            "realm_stamp": world_q._stakes_of(w, w.persons[pid], [s for s in seen if _kind_of(w, s.rung) == world_q.REALM_KIND], lambda s: False, FLOW_STAKE_CLASSES)}
+    stake = lambda ss: world_q._stakes_of(w, w.persons[pid], ss, lambda s: False, FLOW_STAKE_CLASSES)   # noqa: E731
+    return {"open_within": len(within), "presented_within": len(seen), "stamp": stake(seen),
+            "realm_stamp": stake([s for s in seen if _kind_of(w, s.rung) == world_q.REALM_KIND])}
 
 
 def _share(a, b) -> float:
@@ -741,7 +740,10 @@ def columns(w, fl, done, memo, seed: int) -> tuple:
     out.append("  (a') CLOSURE CLASS (latest terminal move): " + ", ".join(f"{c} {classes[c]}" for c in CLOSURE_CLASSES) + f" (of {n} strands)")
     rows_c, paths = chain_paths(w, act_of)
     moves = {m.event for s in strands for m in s.moves}
-    acts_in = {c: {eid for eid, a in act_of.items() if a.id == c} for p in paths for c in p}
+    by_act: dict = {}
+    for eid, a in act_of.items():
+        by_act.setdefault(a.id, set()).add(eid)
+    acts_in = {c: by_act.get(c, set()) for p in paths for c in p}
     events = [set().union(*(acts_in[c] for c in p)) for p in paths]
     verbs = {a.id: a.verb for a in act_of.values()}
     shapes = SB.chains(SB.read(w.log, act_of, [0])["acts"], verbs)
