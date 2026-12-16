@@ -240,7 +240,7 @@ def test_train_raises_a_held_arms_and_mints_a_first_rank():
     got = {}
     for pid in (holder, other):
         act = Act(id=f"tr_{pid}", actor=pid, verb="train", payload={"subject": pid, "kind": KEY})
-        got[pid] = [e.kind for e in d._fold(w, mint_token(w, WriteClass.ACTS), act, None)]
+        got[pid] = [e.kind for e in d._fold(w, mint_token(w, WriteClass.ACTS), act, Resolution("Success", {}))]    # B22.13: `train` contests `a task`, so the fold is handed the band the lesson drew
     assert got == {holder: ["capability.raised"], other: ["capability.raised"]}, got
     assert w.persons[holder].capability == {KEY: 3}
     assert w.persons[other].capability == {KEY: 1}

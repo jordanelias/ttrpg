@@ -2801,8 +2801,10 @@ verbs:
     source:      "ARCHITECTURE_V2.md §E3, transcribed (the `tie / knot` row, split at B25.19)"
   - verb:        "train"
     public:      false
-    difficulty:  "plain"
-    difficulty_note: "B07.01 (18-A, The resolution, decided, 3): `plain`, 18-A's default where the owning verb lane has stated no level; read by the draw only (`task_draw_arm` `on`)."
+    contests:    "a task"        # shape (b): three kinds across the bands (VRES §1)
+    contests_note: "B22.13 (14-VM-B Edit 1; VRES §1 shape (b); [ASSUMPTION; medium; Jordan to correct; revert: `contests:` out, the flat `writes:`/`emits:`, `plain`, the `draw` clause and its note]): `a task` is the prize of a drawn act with nobody opposite whose bands write different things: a lesson that may or may not take. The teacher's pool is rolled on the skill the act carries (`rosters.yaml: vocation_sourced`; `seam/wrappers/sigma.py::_read_social_roll`), never on a skill the verb names (`capability: none`). `routine` alone: the four terms of the source (`learner_rank`, `self_taught`, `no_training_place`, `teacher_no_better`) and the leverage `learner_regards_teacher` ship absent (0) until B22.01's design names them, so the draw is the control. The row has no `graded_tasks` route (a route beside `contests:` is refused at load)."
+    difficulty:  "routine"
+    difficulty_note: "B22.13 (14-VM-B Edit 1): `routine`, the source's level for a lesson [ASSUMPTION; medium; Jordan to correct; revert: `plain`, B07.01's default]."
     capability:  "none"
     capability_note: "B07.01 (workplan v12 B07-task-draw UNDECIDED (11) (iv)) [ASSUMPTION; Jordan to correct]: no skill of `descriptor_registry.yaml: capabilities` (argue, arms, copying, inquiry, law) covers `train`, so the draw rolls the untrained `pool_default` (`seam/wrappers/pool.py::faculty`) until a skill is defined for it."
     stratum:     "uncontested_material"
@@ -2828,17 +2830,29 @@ verbs:
           relation:  individual
           conjunct:  individual
     requires_typed_note: "B10.60 (`proposals/02_CHAR_offer_what_can_be_done.md` edit 3; [ASSUMPTION; medium; Jordan to correct; revert: drop the `individual` conjunct and its refusal key): a population does not take an individual's acts (A-56), so a cohort forms no `train`; a hand-built cohort act is refused with the row's one kind. v9 IN-12 step 9 -- #453 §9.4's cell, verbatim in shape and `tend`'s: *`existence` of `subject` kind Person ∧ `relation` of `subject`, `with` (the pupil present, as `tend`'s cell)*. Two existing forms on existing stems (`with` is `ED-IN-0282`'s, world-only, so the person forms the Candidate and the fold refuses an absent pupil). A person stands with himself (`world_q.place_of` answers one place for both sides), so self-practice is admitted by the same cell."
-    writes:      ["Person.capability"]
-    writes_note: "v9 IN-12 step 9 (#453 §9.4; K-20, K-21): `loop/effects_combat.py::_eff_train` (beside `tend`, the person's other raiser, G15) RAISES ONE CAPABILITY OF THE SUBJECT BY ONE WHOLE POINT -- the vocation the act carries as `kind` (`rosters.yaml: vocation_sourced`, read in `decision/options.py::opening_set`: one Candidate per vocation in `verb_capability`'s values). ⚠ J-13 ANSWERED (iii) AS THE INTERIM (`workplans/valoria_master_workplan_v9_part5.md` §J.1, RS-21 item 10) [medium; Jordan to correct]: `train` WRITES `Person.capability` ONLY WHERE A CASE NAMES A VOCATION -- the subject must ALREADY hold the key to be raised in it (a pupil holding none is declined at the effect, `train.refused`), so no key is ever minted below `pool_default` (a minted `{copying: 1}` would replace the default 2 and LOWER the pupil's pool) and `pool_default` holds everywhere a case names none. ⚠ THE PLAN'S *'forms ... only where'* HALF IS NOT BUILT: a formation read of the actor's capability is a capability gate, which #353 §9.2 and probe P11 (`harness/probes.py`) refuse [ASSUMPTION; medium; Jordan to correct; revert: the formation decline, once P11 is re-ruled for `train`]. ONE point: `capability` is a whole-number dice count (`harness/corpus_run.py::_check_capability`), and one is its unit [ASSUMPTION; medium; Jordan to correct; revert: a swept fixture step]. THE RANGE IS `verb_capability`'s VALUES (K-20; `copying`, `argue` and `inquiry`): Thread Sensitivity has no carrier (H-85) and so is structurally outside it -- P-08 forbids non-sensitives gaining Thread-level capability by study (`canon/02_canon_constraints.md:49`). `(Person, capability)` is UN-RETIRED in the same commit, with this producer (K-21; `write_matrix.yaml`'s own rule, *'a row exists because a producer produces it'*)."
-    emits:       ["capability.raised"]
+    referent_class: Person
+    referent_class_note: "14-VM-B: FORMED ONLY ON A `Person`-CLASSED REFERENT -- the person the question he answers is about, himself included (`queries/world_q.py::own_referents_of_class`). The class removes the 39-of-85 formations on a Record, a place or a Proposition and claims no execution. The teacher's own skill is NOT read here: skill gates nothing (#353 §9.2, probe P11). REVERT: delete this column."
+    opposed_attribute: attr.spirit.will
+    opposed_note: "B22.13: named because the loader asks it of every row on a `pool` prize (`data/verbs.py::_check_governing_attributes`); nobody stands opposite a lesson (`a task`), so it is read by nothing [ASSUMPTION; medium; Jordan to correct; basis: `move`'s, B22.08]."
+    subject_may_be_self: true
+    subject_may_be_self_note: "B22.13 [ASSUMPTION; medium; Jordan to correct; revert: remove the column]. The row is contested against its `subject` by the loader's test (`contests:` and no `counterparty:`), but the subject of a lesson is the one TAUGHT, not an opponent, and a person may teach himself (`self_taught`, the source's obstacle term): the self-subject decline of `decision/options.py::opening_set` is waived."
+    writes:
+      Overwhelming: ["Person.capability"]
+      Success:      ["Person.capability"]
+      Partial:      []
+      Failure:      []
+    writes_note: "B22.13 (14-VM-B Edit 1; v9 IN-12 step 9's `_eff_train`, #453 §9.4, K-20, K-21, kept): ONE RANK ON THE TWO UPPER BANDS (`raised_capability`, minting per `01_CORE_capability_authoring_surface.md` Edit 9): `loop/effects_combat.py::_eff_train` raises ONE skill of the subject by ONE whole point -- the skill the act carries as `kind` (`rosters.yaml: vocation_sourced`) -- and does not read the actor's own skill (#353 §9.2). Partial writes nothing and emits `training.practised`, a kind `queries/world_q.py::practice` counts as a good result for the LEARNER in the skill carried (CR-18's addend), so a lesson that did not take still leaves him readier. Failure: `training.fruitless`. At the ceiling of the skill's scale the effect declines (`train.refused`, the `write` clause). [ASSUMPTION; medium; Jordan to correct; revert: the flat write.]"
+    emits:
+      Overwhelming: ["capability.raised"]
+      Success:      ["capability.raised"]
+      Partial:      ["training.practised"]
+      Failure:      ["training.fruitless"]
     emits_on_refusal:
       exists:      ["train.refused"]
       with:        ["train.refused"]
       individual:  ["train.refused"]
       write:       ["train.refused"]
-      draw:        ["train.failed"]
       sequence:    ["train.refused"]
-    draw_note:   "B07.01 (18-A item 4; A-81): the `draw` clause's Event reports a LOST DRAW, not a refusal (04 §C.4: a refusal is a precondition failed, a loss an outcome that went against you) -- emitted at the Failure band once `task_draw_arm` is `on` (B07.05), with no typed write; its durable write is the Event and the claims WITNESS deposits of it. Kept out of the refusal union (`data/verbs.py::VerbRow.draw_kinds`)."
     refusal_note: "v9 IN-12 step 9, #453 §9.4: *'refusal `train.refused`'* -- one flat kind: the subject is no person, is not with the actor, or holds no capability in the vocation the act carries (the effect's decline, J-13 (iii)'s write clause)."
     grade:       "assumption"
     grade_note:  "an argued addition (#453 §10.4 step 9): the row, its magnitude and the J-13 (iii) interim are v9 IN-12's, on #453 §9.4 `:1943-1968`, K-20 `:2729-2735`, K-21 `:2737-2742`."

@@ -102,7 +102,7 @@ from ..data import goals as _goals
 from .person_q import _KIND_STRATA, deed_doers, stance_toward   # `stance_toward`: B43.09, a faction id's own stance row in `opinion_of`'s regard
 # v9 IN-70: a person's opinion of a faction -- the formula person-side, membership and the faction's
 # expectations here; the doer of a paired deed is the pairing rule's (IN-58).
-from ..data.verbs import DEED_KINDS, VERB_CAPABILITY
+from ..data.verbs import DEED_KINDS, VERB_CAPABILITY, VOCATION_SOURCED
 from .person_q import PAIRED_KINDS, opinion
 from ..state.attribution import (  # noqa: F401 -- re-exported
     a_stage_unmatured, anchor_of, causing_act, event_by_id, matured_terms)
@@ -7893,6 +7893,10 @@ class WorldReader:
 # CP-T01-02 (B10-08): THE PRACTICE ADDEND -- doing well makes you better, for a while.
 # ---------------------------------------------------------------------------
 
+#: B22.13 (14-VM-B Edit 4): THE KINDS A LESSON LEAVES BEHIND THAT COUNT AS A GOOD RESULT FOR THE LEARNER -- `train`'s `Partial` emit (`verb_table.yaml`), read off its row and never spelt.
+_LESSON_KINDS = frozenset(VERB_TABLE["train"].emits_at("Partial"))
+
+
 def practice(w: World, p: Person, verb: str) -> int:
     """Whole dice `p` has earned in `verb`'s capability key from what he did: the number of his own acts in
     that key that resolved at Success or better in the last `practice_window` CLOSED seasons, divided by
@@ -7930,9 +7934,18 @@ def practice(w: World, p: Person, verb: str) -> int:
             law="ID-5 -- refuse, don't default: a zero step divides and a zero window is the arm off "
                 "under another name, which is `practice_cap` 0's to say")
     first, good = w.tick - window, DEGREE_STEP["Success"]
+    lessons = _LESSON_KINDS                              # B22.13 (14-VM-B Edit 4): the lesson that did not take, read off `train`'s own Partial emit
     acts: set = set()
     for e in w.log:
-        if not first <= e.emitted_at < w.tick or e.kind == CONVICTION_MOVED or DEGREE_STEP.get(e.degree, 0) < good:
+        if not first <= e.emitted_at < w.tick or e.kind == CONVICTION_MOVED:
+            continue
+        if e.kind in lessons:
+            # THE LEARNER'S CREDIT, in the skill the causing act carried: the subject of the lesson, not its teacher.
+            a = causing_act(w, e)
+            if a is not None and (a.payload or {}).get("subject") == p.id and (a.payload or {}).get(VOCATION_SOURCED.get(a.verb)) == key:
+                acts.add(a.id)
+            continue
+        if DEGREE_STEP.get(e.degree, 0) < good:
             continue
         a = causing_act(w, e)
         if a is not None and a.actor == p.id and VERB_CAPABILITY.get(a.verb) == key:

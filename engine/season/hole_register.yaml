@@ -9245,6 +9245,19 @@ rows:
     cite:      "H-80, H-277, H-493, H-943, H-946, H-947, H-948, H-950; `engine/season/hole_register.yaml` H-948's figures; B21.54, B29.01, B43.01 (the budget)."
     source:    "workplan v12 B25.99 gate, re-opened 2026-12-13 at the user's direction ('work until completion of entire batch'); needs_jordan: true -- every option leads to a different game"
 
+  - id:        H-1341
+    tier:      2
+    hole:      "`train` EXECUTES ALMOST NEVER IN THE REALM: THE PUPIL IS NOT WITH THE TEACHER. After B22.13 (R04.c6/1), `aperture 2 --seeds 0 1 2` at PYTHONHASHSEED=0 reads `train` attempted 8 / 3 / 13, executed 0 / 0 / 1 (seed 2 inferred from the pooled total), refused 8 / 3 / 13 by the `with` clause (pupil absent from the actor; seed 1 spy: `with:p_npc_088`, `with:p_npc_087` False); the one executed lesson was `training.fruitless`; `capability.raised` reads 0 at every seed, so B22.13's realm gate (`capability.raised` out of the never-emitted list at one seed) is NOT met. The bands themselves read on hand-built worlds (200 acts: Failure 129, Success 37, Partial 28, Overwhelming 6 with the teacher at rank 0; upper-band share .215 against .50 at rank 5). B22.09 (a `with` refusal teaches the actor) was dropped because B11.83/.84's `absent` claim already does it and ED-IN-0282 T4 rules `with` observed, never deposited; the same absence-refusal shape is H-950's (`tie` refused for absence 274 of 278)."
+    kind:      "MEASUREMENT"
+    owner:     "S-R04's closer (reads R-04.c1's `train` half); the repair is a formation question, not a draw question: who a person chooses to teach"
+    grade:     "measured"
+    default:   "built, executing on hand-built worlds only"
+    site:      "`engine/season/verb_table.yaml` row `train`; `engine/season/decision/options.py::opening_set` (the pupil referent); `engine/season/tests/test_vm_mil_b_train.py` (the band, teacher and pool readings)"
+    sweep:     ["aperture 2 --seeds 0 1 2: train attempted/executed/refused per seed, capability.raised count"]
+    unblocks:  "R-04.c1's `train` reading; the L and D depth rows that read a person's skill gained"
+    cite:      "B22.13 (`FORK:81e389745:workplans/valoria_master_workplan_v12_part33.md#B22.13`); B22.09 (dropped, `62c7dbbce`); H-950."
+    source:    "R04.c6/1 B22.13 realm gate, read once on its own tree"
+
   - id:        H-950
     tier:      1
     hole:      "B25.19 WAS BUILT PAST A STOPS IF THAT LITERALLY HELD. Its instruction 0 reads: *B11's close reads two-hop told chains at 0 at two or more of three seeds ... the item stops (`STOPPED`) with the reading, and the row stays declined.* `test_rumour.reading(seed, arm)[\"two_hop\"]`, realm seeds 0-2, two seasons, `PYTHONHASHSEED=0`, reads 0 / 0 / 0 under both arms (the control and `said_slant: unshared_first` with `telling_hearers: seen_since_move`) on the batch's open tree `cfa3252` and on the closing tree. The item's first BUILD NOTE said the stop cleared on a test that does not exist; the Phase 2 close found it. B25.19 (the `tie` / `knot` split, `tie` drawn and individual), B25.20 (`tie_gain` 0.5, `tied()`) and B25.28 (`untied`, `individual`) stand on it. What the stop guarded is that the relation term has chained claims to read; it reads none, so `tie_gain` is inert in the realm, and the verb itself executes only in hand-built worlds and at one seed (H-948). The alternative is to revert the three items, restoring the declined `tie / knot` row."
