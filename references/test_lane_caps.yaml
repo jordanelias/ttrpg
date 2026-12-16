@@ -234,6 +234,9 @@ lanes:
       - batch: v16-T0.obs
         added: 1
         behaviour: 'test_strife_credit.py::test_commensurate_takes_three_values_only_at_stands (B38.01): over every pair of convinced persons of build_realm(0), commensurate takes {-1, 1} at held_reading any and {-1, 0, 1} at stands; B38.03 flips the shipped value and reads it'
+      - batch: R08.in-1
+        added: 3
+        behaviour: 'test_authority_occasions.py (R08.in/1): on the built realm oblige forms only on a told-of seat of a faction he is a member of, read off his own commit tenures, with a control that most persons were told of seats outside their faction; a told larder carries the larder occasion on requisition, and with the larder row removed it carries none; a later batch (B98 flips, THE COUNT, the faction rows) could silently move the slate this reads.'
   engine:
     base: 1043
     warrants:
