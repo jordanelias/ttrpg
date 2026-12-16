@@ -240,6 +240,9 @@ lanes:
       - batch: R04.c7-B26.04
         added: 1
         behaviour: 'test_doubted_paper.py (B26.04): a name a holder knows only from a held paper he doubts is not among the names ledger_names gives, the same paper undoubted names it, and doubting another paper leaves it heard'
+      - batch: R04.c7-B26.05
+        added: 1
+        behaviour: 'test_doubted_paper.py (B26.05): a held faction sheet whose head is empty answers no `to` operand, so no bag forms on the Record id, and the same sheet naming a head answers it'
   engine:
     base: 1043
     warrants:

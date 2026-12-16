@@ -32,3 +32,24 @@ def test_ledger_names_skips_a_doubted_paper():
     assert "man_x" not in ledger_names([paper, forged])
     # control: doubting another paper leaves this one's name heard
     assert "man_x" in ledger_names([paper, _claim(2, "rec_b", "record.forged", True)])
+
+
+def test_empty_sheet_key_forms_no_bag():
+    """B26.05: a surveyed genuine sheet whose `head` is `None` answers `to` with nothing, so no bag forms on the Record's own id; a sheet that names a head answers it."""
+    from ..decision.options import _derive_operand
+    from ..harness import probes as P
+    from ..loop.witness import content_value
+    from ..state.carriers import Question
+
+    w = P.tiny_world()
+    p = next(iter(w.persons.values()))
+    q = Question("q:other", "claim_landed", ("S",), None)
+
+    def sheet(head):
+        sm = {"proposition": "prop_crown", "members": ["p_mid"], "holdings": [], "seats": [], "head": head}
+        return Claim("c_s", p.id, "rec_s", "content:faction_sheet", content_value(sm), 0, "firsthand", 100, "own")
+
+    assert _derive_operand(p, "to", q, "S", w.fixtures, held=sheet(None)) is None
+    assert _derive_operand(p, "to", q, "S", w.fixtures, held=sheet(())) is None
+    # control: the same sheet with a head answers it
+    assert _derive_operand(p, "to", q, "S", w.fixtures, held=sheet("p_other")) == "p_other"

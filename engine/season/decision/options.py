@@ -1628,6 +1628,11 @@ def _derive_operand(p: Person, name: str, q: "Question", subject, fx: "Fixtures"
         v = _content_answer(held, name)
         if v is not None:
             return v
+        # v16 B26.05 (`16_PESSIMIST_FI_B` edit 4): A KEY THE KIND MAPS FOR `name` WHOSE VALUE IS EMPTY (`None` or no ids -- a sheet with no `head`) IS A
+        # PAPER SAYING NOTHING THERE, so this person cannot supply it and no bag forms; it never falls through to the Record's own id below.
+        key = RECORD_SOURCED_OPERANDS.get(content_kind(held), {}).get(name)
+        if key is not None and not (content_said(held) or {}).get(key):
+            return None
     # What the act is ABOUT, on a question: the referent, even when the question is about a
     # document -- the act is then about the document itself (`give` it, answer it), so the
     # document's own `terms` never re-aims it here. Only a HELD Record does, above.
