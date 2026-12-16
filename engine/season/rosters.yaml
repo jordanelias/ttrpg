@@ -5409,6 +5409,18 @@ rosters:
     works:       {answered_by: [found, build, work], steps: 6}      # the ONE repair round: at 4.5 `found` ranked 121st to 134th of ~1,000 (seed 1, probe) and was never reached; at 6 it is attempted 2 / 1 / 2
     # `larder` (B51.17): a stocked larder in the purview of a seat he holds whose grant carries `issue` (`world_q.larders_in_purview`, the `larder` term; `larders_to_requisition` the class `requisition` forms on); `requisition` answers it. No dearth tie: `needs: none`.
     larder:      {answered_by: [requisition], slot: subject, needs: none, steps: null}
+    # L1 PROVISIONAL-CONTENT (forces, war and duels; H-1641, H-1642) [ASSUMPTION; medium; Jordan to correct; revert: delete the row]. Precedent: the
+    # R08.in/1 rows above (`challenge`, `works`, H-1481), the same shape and the same one-step worth: a circumstance the world already stamps on a man's
+    # question that no row answered, so the chooser saw it at the bare `occasion_steps` and never reached it. Like `challenge` and `works` these are
+    # D-6 EXCEPTIONS: `field`'s ids include `war_fields`' (enemy towns read off the world's stores, named by a war he committed to).
+    # `field` (B22.29's `fields_in_reach`): a place his `dispatch` seat may march on -- an enemy's town in a war he knows of, or unheld land in purview.
+    # Premise: `canon/04_game_design_constraints.md` GD-3 (a holder invades through the mass-battle pipeline with no player consent) and
+    # `canon/03_canonical_timeline.md:120-121` (238-245 AG: militarised routes, arms sold to all sides); the P-01..P-15 rows are silent on war.
+    # Measured shipped: `march` formed 4, offered 4, attempted 0 (seed 0, two seasons).
+    field:       {answered_by: [march], steps: 6}
+    # `occupation` (B23.04's `places_occupied`): a place his seat's men stand in after a field; `seize_place` takes title to it. Measured shipped:
+    # `seize_place` formed 15, offered 15, attempted 0. Precedent: the same as `field`'s.
+    occupation:  {answered_by: [seize_place], steps: 6}
 
 tables:
 

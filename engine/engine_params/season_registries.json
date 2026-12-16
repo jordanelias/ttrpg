@@ -6393,6 +6393,18 @@
             "slot": "subject",
             "needs": "none",
             "steps": null
+          },
+          "field": {
+            "answered_by": [
+              "march"
+            ],
+            "steps": 6
+          },
+          "occupation": {
+            "answered_by": [
+              "seize_place"
+            ],
+            "steps": 6
           }
         }
       },

@@ -8786,6 +8786,32 @@ rows:
     cite:      "MEASURED 2026-12-16 on a scratch worktree of main (a296f60ab) with the confliction fixture line at 0.2, `PYTHONHASHSEED=0`, seed 0, one season: `SC.run('field', 0, 1, pick=None)` and `SC.run` with `take_ranked` both 831edd02; `field_scene.main(--policy auto)` 9d120e8d; `play_surface.main(--scenario field)` 831edd02, and 9d120e8d inside `FS._both_postures()`."
     source:    "v16 R02.ch follow-up (coordinator's ruling for B98.08's confliction_weight)"
 
+  - id:        H-1641
+    tier:      1
+    hole:      "PROVISIONAL-CONTENT (lane L1, forces and war): THE `field` OCCASION ROW IS DRAFTED CONTENT. `rosters.yaml: occasion_answers` gains `field: {answered_by: [march], steps: 6}`: a place a `dispatch` seat may march on (`world_q.fields_in_reach`, B22.29: an enemy town in a war he knows of, or unheld land in purview) is now worth the R08.in/1 repair step to `march`, so a lord at war takes the field. It is a D-6 EXCEPTION as `challenge` and `works` are (its ids include `war_fields`', read off the world's stores). A drafted value, shipped on, not a ruled one."
+    kind:      "CONTENT"
+    owner:     "`engine/season/rosters.yaml` (`occasion_answers`); `engine/season/queries/world_q.py::fields_in_reach`"
+    grade:     "assumption"
+    default:   "none"
+    site:      "rosters.yaml occasion_answers.field"
+    sweep:     []
+    unblocks:  "a fought field in the shipped realm at two seasons (H-943 (1)), so mass battle's seam (`mass_battle.resolve_field`) runs on the realm and not only on hand-built worlds; R04.c4's realm line (`field.won + field.lost` above 0) and R04.c4w's lines conditioned on a Won field. Revert: delete the `field` row; `march` returns to formed and never attempted at seed 0"
+    cite:      "[ASSUMPTION; medium; Jordan to correct; revert: delete the row]. Premise: `canon/04_game_design_constraints.md` GD-3 (a holder invades through the mass-battle pipeline, no player consent); `canon/03_canonical_timeline.md:120-121` (238-245 AG, militarised routes, arms sold to all sides). Precedent: H-1481's rows and their `steps: 6`. MEASURED, `aperture 2 --seeds N`, PYTHONHASHSEED=0, this row and H-1642's together against the parent 73e6a4c0d: `march` attempted/executed seed 0 0/0 -> 19/19, seed 1 0/0 -> 16/15, seed 2 1/1 -> 15/13; fought fields (won+lost+drawn) 0 -> 4 (2 won, 2 lost), 0 -> 1, 0 -> 1; unopposed arrivals 0 -> 14, 0 -> 11, 0 -> 7; `mass_battle.resolve_field` entered 0 -> 5, 0 -> 2, 1 -> 3; no death at seed 0. ⚠ The unopposed arrivals outnumber the fields (unheld land in purview, `uncontrolled_in_purview`): if that reads as too restless, lower `steps` before deleting the row."
+    source:    "provisional content pass, lane L1 (P.content block, `references/id_reservations.yaml`); Jordan 2026-12-16: provisional content for the areas the realm lacks"
+
+  - id:        H-1642
+    tier:      1
+    hole:      "PROVISIONAL-CONTENT (lane L1, forces and war): THE `occupation` OCCASION ROW IS DRAFTED CONTENT. `rosters.yaml: occasion_answers` gains `occupation: {answered_by: [seize_place], steps: 6}`: a place his seat's men stand in after a field (`world_q.places_occupied`, B23.04) is worth the repair step to `seize_place`, so land changes hands after a march. A drafted value, shipped on, not a ruled one."
+    kind:      "CONTENT"
+    owner:     "`engine/season/rosters.yaml` (`occasion_answers`); `engine/season/queries/world_q.py::places_occupied`"
+    grade:     "assumption"
+    default:   "none"
+    site:      "rosters.yaml occasion_answers.occupation"
+    sweep:     []
+    unblocks:  "R04.c4w's realm line (`seize_place` executed above 0 after a won field); `rung.seized` in the shipped realm. Revert: delete the `occupation` row"
+    cite:      "[ASSUMPTION; medium; Jordan to correct; revert: delete the row]. Premise and precedent as H-1641. MEASURED (same runs as H-1641): `seize_place` attempted/executed seed 0 0/0 -> 6/5, seed 1 0/0 -> 7/5, seed 2 1/1 -> 2/2; refusals are `seize.unauthorized` (`clause:authority`), 1 and 2. `rung.seized` seed 0 0 -> 5. Most seizures follow an UNOPPOSED arrival, not a won field (seed 0: 2 won fields, 5 seizures)."
+    source:    "provisional content pass, lane L1 (P.content block, `references/id_reservations.yaml`); Jordan 2026-12-16: provisional content for the areas the realm lacks"
+
 discharges:
   D1:   "row:H-01"
   D2:   "row:H-04"
