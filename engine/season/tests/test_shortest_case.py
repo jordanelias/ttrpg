@@ -131,7 +131,7 @@ def test_every_claim_appears_in_one_board_group():
         weigh = ledger_weigh(p, w.fixtures, tick)
         for x in rows:
             same = [c for c in p.ledger if (c.subject, c.predicate, c.value) == (x.claim.subject, x.claim.predicate, x.claim.value)]
-            assert x.support == LedgerReader(p.ledger, weigh, tick=tick, decay=decay)._support(same)[0], x.claim
+            assert x.support == LedgerReader(p.ledger, weigh or (lambda c: 1.0), tick=tick, decay=decay)._support(same)[0], x.claim   # `ledger_weigh` is None for a ledger holding no told or faded claim, which weighs every claim 1.0 (`_support` is the weighed form only)
         suspects = [x for x in board(p, w.fixtures) if x["kind"] == "suspects"]
         assert [x["doers"] for x in suspects] == [deed_doers(p.ledger, goal, p.id)]
         return rows, suspects[0]["doers"]

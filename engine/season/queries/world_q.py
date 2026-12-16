@@ -106,7 +106,7 @@ from ..data import goals as _goals
 from .person_q import _KIND_STRATA, deed_doers, stance_toward   # `stance_toward`: B43.09, a faction id's own stance row in `opinion_of`'s regard
 # v9 IN-70: a person's opinion of a faction -- the formula person-side, membership and the faction's
 # expectations here; the doer of a paired deed is the pairing rule's (IN-58).
-from ..data.verbs import DEED_KINDS, EVENT_KINDS, VERB_CAPABILITY
+from ..data.verbs import DEED_KINDS, EVENT_KINDS, VERB_CAPABILITY, VOCATION_SOURCED
 from .person_q import PAIRED_KINDS, opinion
 from ..state.attribution import (  # noqa: F401 -- re-exported
     a_stage_unmatured, anchor_of, causing_act, event_by_id, matured_terms)
@@ -4170,7 +4170,7 @@ def goal_referents(w: World, p: Person, prop) -> tuple:
     nothing of the world either.
 
     No TRACE row is written (`ambitions`' reason): Q4 calls this once per ambition per person."""
-    goal = _goals.goal(prop.id)
+    goal = _goals.goal(prop.id, w.fixtures)
     if goal is None:
         return (prop.subject,)
     return _goal_referents(w, p, goal, prop, frozenset())
@@ -4203,7 +4203,7 @@ def _goal_referents(w: World, p: Person, goal, prop, path: frozenset) -> tuple:
         return ()
     against = ()
     if "against" in obj:
-        target = _goals.goal(obj["against"])
+        target = _goals.goal(obj["against"], w.fixtures)
         if target is not None:
             against = _goal_referents(w, p, target, w.propositions.get(target.id), path | {goal.id})
     return deed_doers(p.ledger, obj, p.id, against)
@@ -4243,7 +4243,7 @@ def current_stage(w: World, p: Person, ambition, weigh=None) -> Optional[dict]:
     answers a stem from a claim whose predicate IS that stem and WITNESS deposits no `claim.held` claim
     (`LEDGER_DERIVED_STEMS`): it reads UNKNOWN for everyone, and so does not pass. The loader
     (`data/goals.py::_predicate`) therefore refuses the form, so no stage can be authored over it."""
-    goal = _goals.goal(ambition)
+    goal = _goals.goal(ambition, w.fixtures)
     prop = w.propositions.get(ambition)
     if goal is None or goal.stages is None or prop is None:
         return None
@@ -4267,7 +4267,7 @@ def believed_met(w: World, p: Person, ambition) -> bool:
     so does one naming no referent (nothing is passed on nobody). Person-side (`current_stage`'s reader), so a want he
     believes met that the world does not hold met reads `True`: a false belief at work, which the source intends. It
     stands BESIDE `aim_state`, which reads the world (a rung its org holds), and neither reads the other. Stored nowhere."""
-    goal = _goals.goal(ambition)
+    goal = _goals.goal(ambition, w.fixtures)
     prop = w.propositions.get(ambition)
     if goal is None or goal.stages is None or prop is None:
         return False
@@ -4296,7 +4296,7 @@ def opens_mandatory(w: World, p: Person, ambition) -> bool:
     `opens: mandatory` and, for some referent, the stage `current_stage` stands him on is the row's LAST. `False` for an
     ambition with no row, a row that opens `ordinary`, a person who has not reached the last stage, and one who has passed
     it (that is `believed_met`: no question is raised). It reads where he stands and chooses no act."""
-    goal = _goals.goal(ambition)
+    goal = _goals.goal(ambition, w.fixtures)
     if goal is None or goal.stages is None or goal.stages.opens != _goals.OPENS_MANDATORY:
         return False
     cur = current_stage(w, p, ambition)
@@ -4352,7 +4352,7 @@ def aim_state(w: World, p: Person, prop) -> str:
     no TRACE row is written
     (Q4 asks once per ambition per person, `goal_referents`' reason). AX-6 clause 3: the rule reads live edges and
     is undone by an act (a rung lost), so it is not monotone in the ended-edge set. An unknown rule name REFUSES."""
-    goal = _goals.goal(prop.id)
+    goal = _goals.goal(prop.id, w.fixtures)
     if goal is None:
         return "open"
     rule = roster_map("goal_object_kinds", "aim").get(goal.object["kind"])
@@ -4375,7 +4375,7 @@ def aim_state(w: World, p: Person, prop) -> str:
 _DEED_DOERS_SIDE = -1
 
 
-def engaged_poles(faction: str) -> tuple:
+def engaged_poles(faction: str, fx=None) -> tuple:
     """THE AFFILIATION POLES A FACTION'S OWN GOALS ENGAGE, and the side each takes: `((affiliation,
     sign), ...)` in `goals.yaml` order, one pair per goal (v9 IN-70's affiliation term). A goal engages
     a pole when its `object:` is a `deed_doers` naming it (`engaging: <affiliation>`, IN-67's form); its
@@ -4384,9 +4384,10 @@ def engaged_poles(faction: str) -> tuple:
     seats' goals are theirs, not the faction's (`expected`'s scope). Then the faction's creed poles
     (`rosters.yaml: factions.creed.poles`, B38.14), in roster order, each pair not already present; a faction
     with none reads the goal pairs alone. [ASSUMPTION; medium; Jordan to correct; revert: drop the `creed`
-    pairs, the goal pairs alone]. Reads the one goals loader; no World."""
+    pairs, the goal pairs alone]. Reads the one goals loader; no World. `fx` (B47.08): the world's `Fixtures`, whose drawn Tension rows are its goals too
+    (`data/goals.py::world_rows`)."""
     pairs = tuple((g.object["engaging"], g.stance if g.stance is not None else _DEED_DOERS_SIDE)
-                  for g in _goals.goals()
+                  for g in _goals.world_rows(fx)
                   if (g.org_kind, g.org) == ("faction", faction)
                   and g.object["kind"] == "deed_doers" and "engaging" in g.object)
     return pairs + tuple(pair for pair in (FACTION_CREED.get("poles") or {}).get(faction, {}).items() if pair not in pairs)
@@ -4433,7 +4434,7 @@ def opinion_of(w: World, p: Person, faction: str) -> float:
                           needs="a faction Proposition id (`faction_props`)",
                           law="v9 IN-70 -- an opinion is of a faction")
     # an EMERGED creed (B21b.08; `faction_props`) has no roster name, so it expects nothing and engages no pole: its opinion is the regard term alone
-    expected, poles = (_goals.expected("faction", name), engaged_poles(name)) if name is not None else ({}, ())
+    expected, poles = (_goals.expected("faction", name, w.fixtures), engaged_poles(name, w.fixtures)) if name is not None else ({}, ())
     # B43.09 (WAR-054, c_war BS-2): A nonzero NET stance `p` holds on the faction's OWN id (rows that cancel read as none) counts in the regard mean beside the persons -- a lost field's grudge
     # (`field_grudge_weight`), a loser's own-faction morale row (`loop/effects_combat.py`) and the build's creed-loyalty row (`boot/realm.py`) alike -- one more regarded
     # referent, read by `regard` like each of them. The ADMISSION test reads the stored stance alone (`stance_toward`), but `regard` then reads all four of its addends for the faction id
@@ -4903,7 +4904,7 @@ def _sworn_to_sovereign(w: World, p: Person) -> bool:
 def occasion_open(w: World, p: Person, ambition) -> bool:
     """IS THE AMBITION'S QUESTION RAISED NOW (B21d.06, a goal row's `occasion: {clock, band}`): `p`'s believed fold of the clock at or above the band.
     `True` for every goal that carries no `occasion:` (every row but the switched `nation_functions`), so Q4 is unchanged for them."""
-    goal = _goals.goal(ambition)
+    goal = _goals.goal(ambition, w.fixtures)
     if goal is None or goal.occasion is None:
         return True
     name, band = goal.occasion
@@ -4916,7 +4917,7 @@ def occasion_referents(w: World, p: Person, standing: list) -> tuple:
     raised a question (their `occasion_open` already held). `()` where none carries one -- every shipped world."""
     out = []
     for pid in standing:
-        goal = _goals.goal(pid)
+        goal = _goals.goal(pid, w.fixtures)
         if goal is not None and goal.occasion is not None:
             out.extend(r for r in goal_referents(w, p, w.propositions[pid]) if r is not None)
     return tuple(dict.fromkeys(out))
@@ -6508,6 +6509,45 @@ def settlements_named(w: World, p: Person, named: Optional[frozenset] = None) ->
     return tuple(r for r in places_named(w, p, named) if w.rungs[r].kind in SETTLING_KINDS)
 
 
+def home_when_away(w: World, p: Person) -> tuple:
+    """`(reside object,)` WHEN `p`'S LIVE `contain` OBJECT IS ANOTHER RUNG (14-VM-A, B22.06; [ASSUMPTION; medium; Jordan to correct; revert: drop the term in `questions_for` and
+    `move`'s two stamp terms]): a man away from the rung he lives in is offered it as a place to go to, as `Rung`, which `move` forms on. Resolver-side and read-only, `larders_in_purview`'s shape:
+    his OWN edges alone (`p.tenures`: his live `contain` is where he stands, his live `reside` is `lives_in`'s rung); `()` for a man of no fixed abode, a man standing in his own residence,
+    or one standing nowhere."""
+    home = lives_in(p)
+    stood = [t.object for t in p.tenures if t.kind == "contain" and t.live]
+    if home is None or not stood or stood[-1] == home or w.class_of(home) != "Rung":
+        return ()
+    return (home,)
+
+
+# B22.07: THE PREDICATE OF A CLAIM SAYING WHERE A PERSON IS -- `(mover, AT_STEM, dest)`, which a journey's Event carries (`loop/effects_migration.py::at_observed`) and
+# `whereabouts_named` reads back. One owner, read by both.
+AT_STEM = "at"
+
+
+def whereabouts_named(w: World, p: Person, persons: tuple) -> tuple:
+    """FOR EACH PERSON ID IN `persons` (the question's own Person referents): THE VALUE OF THE NEWEST `at` CLAIM ABOUT HIM IN `p`'S OWN LEDGER, IF IT IS A RUNG THE LADDER WOULD SEAT `p` IN
+    (`contain_ascends`) AND `p` IS NOT ALREADY THERE (14-VM-A, B22.06; [ASSUMPTION; medium; Jordan to correct; revert: drop the term in `questions_for`]), sorted, each once. *Go to where I
+    heard he is*: the destination `move` forms on is the PLACE the claim gives, never the person (H-329). `p`'s own ledger and own edges only; a claim naming no Rung (a value that is no rung id)
+    is no place. Newest is `(when, lap, ledger index)`, `markets_known`'s order."""
+    if not persons:
+        return ()
+    want = set(persons) - {p.id}          # his own ledger's `at` claims about HIMSELF are his own journeys, stale once anything else moves him (`comply`, a march): never a place to go to
+    if not want:
+        return ()
+    newest: dict = {}
+    for i, c in enumerate(p.ledger):
+        if c.predicate == AT_STEM and c.subject in want:
+            key = (c.when, c.lap, i)
+            if c.subject not in newest or key > newest[c.subject][0]:
+                newest[c.subject] = (key, c.value)
+    stood = [t.object for t in p.tenures if t.kind == "contain" and t.live]
+    here = stood[-1] if stood else None
+    return tuple(sorted({v for _k, v in newest.values()
+                         if isinstance(v, str) and v != here and w.class_of(v) == "Rung" and w.contain_ascends(p.id, v)}))
+
+
 #: THE KIND A PAYMENT OF UPKEEP RENEWS BY, as `transfer`'s row emits it beside `transfer.made` (`loop/effects_economy.py::_eff_transfer`, one per edge it renews).
 TERM_RENEWED = VERB_TABLE["transfer"].emits[1]
 
@@ -6855,7 +6895,8 @@ OCCASION_TERMS = (
     "fabric", "resented", "needy", "upkeep", "market", "settlement",
     "complaint", "governor", "petition_held", "field", "occupied",
     "estate",                                      # B37p.03: a dead kinsman's estate object he is heir to (`estates_named`)
-    "errand", "faction_seat")                      # R08.in (S-R08.02): the seats of a faction he belongs to (`faction_seats`); v16 S-R04.c2.01: v16 S-R04.c2.01: `errands`, `dispatch`'s occasion
+    "errand", "faction_seat",                      # R08.in (S-R08.02): the seats of a faction he belongs to (`faction_seats`); v16 S-R04.c2.01: v16 S-R04.c2.01: `errands`, `dispatch`'s occasion
+    "home_away", "whereabouts")                    # B22.06: where a man stands when away from home, and where his ledger puts a person he was told of
     # B22.29: the places he may march on (`fields_in_reach`); B12c: the classed terms the material verbs added (each name its producer's noun); B25.05: the petition's matter, its addressees, and a petition held by its addressee
 # v14 B48.02: the roster `rosters.yaml: rosters.occasion_answers` names occasions by these terms, so a key that names none is refused at import.
 _OCCASION_TERM_SET = frozenset(OCCASION_TERMS)
@@ -7041,9 +7082,9 @@ def attention_key(w: World, p: Person, ambs: Optional[list] = None,
         `expected(org) + goal.pursuits`, a faction's creed against `expected(faction)`, `p`'s own want
         (any other ambition) `0.0` -- indifference, the cosine's midpoint. `pursuit_cosine_axes` is `None` for an
         organization expecting nothing (no template, no goal) and for a `p` with no pursuits: `0.0`."""
-        goal = _goals.goal(pid)
+        goal = _goals.goal(pid, w.fixtures)
         if goal is not None:
-            target = _goals.expected(goal.org_kind, goal.org)
+            target = _goals.expected(goal.org_kind, goal.org, w.fixtures)
             for name, wt in goal.pursuits.items():
                 target[name] = target.get(name, 0.0) + float(wt)
             # CL-THRUST B3.2 (R2): the stages he has not passed weigh in as the goal's own pursuits do, each
@@ -7053,7 +7094,7 @@ def attention_key(w: World, p: Person, ambs: Optional[list] = None,
                 for name, wt in stage.pursuits.items():
                     target[name] = target.get(name, 0.0) + float(wt)
         elif pid in FACTION_BY_PROP:
-            target = _goals.expected("faction", FACTION_BY_PROP[pid])
+            target = _goals.expected("faction", FACTION_BY_PROP[pid], w.fixtures)
         else:
             return 0.0
         cosine = pursuit_cosine_axes(axis_w(), to_axes(target))
@@ -7529,7 +7570,13 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
     terms = (("vacancy", vacancies(w, p)), ("recall", recalls(w, p)), ("seat", seats), ("writ", writs_addressed(w, p)),
              ("challenge", challenges_heard(w, p, told)), ("warrant", warrants_heard(w, p)),
              ("record", records_held_for_holding_rows(w, p)),
-             ("place", places_named(w, p, told)), ("matter", matters_awaiting(w, p)), ("larder", larders_in_purview(w, p, told)),
+             ("place", places_named(w, p, told)),
+             # B22.06 (14-VM-A Edit 2; [ASSUMPTION; medium; Jordan to correct; revert: drop these two terms and their names in `OCCASION_TERMS`]): BESIDE THE PLACES, THE RUNG HE LIVES IN WHILE HE IS AWAY FROM IT
+             # (`home_when_away`) AND THE RUNGS HIS OWN LEDGER'S NEWEST `at` CLAIM GIVES FOR THE PERSONS THE QUESTION NAMES (`whereabouts_named`), as `Rung` -- `move` forms on them. They are `Rung`, never
+             # `Settlement`: `migrate`'s settlement-only restriction is `settlements_named`, read off `places_named` alone, and sits at its own stamp below.
+             ("home_away", home_when_away(w, p)),
+             ("whereabouts", whereabouts_named(w, p, tuple(r for r in out[0].referents if r in w.persons) if out else ())),
+             ("matter", matters_awaiting(w, p)), ("larder", larders_in_purview(w, p, told)),
              ("holding", founding),
              ("territory", uncontrolled_in_purview(w, p)),
              ("own_referent", own_referents_of_class(w, out[0], known=known) if out else ()),
@@ -8106,6 +8153,10 @@ class WorldReader:
 # CP-T01-02 (B10-08): THE PRACTICE ADDEND -- doing well makes you better, for a while.
 # ---------------------------------------------------------------------------
 
+#: B22.13 (14-VM-B Edit 4): THE KINDS A LESSON LEAVES BEHIND THAT COUNT AS A GOOD RESULT FOR THE LEARNER -- `train`'s `Partial` emit (`verb_table.yaml`), read off its row and never spelt.
+_LESSON_KINDS = frozenset(VERB_TABLE["train"].emits_at("Partial"))
+
+
 def practice(w: World, p: Person, verb: str) -> int:
     """Whole dice `p` has earned in `verb`'s capability key from what he did: the number of his own acts in
     that key that resolved at Success or better in the last `practice_window` CLOSED seasons, divided by
@@ -8117,6 +8168,9 @@ def practice(w: World, p: Person, verb: str) -> int:
     `tell` and `speak` (`copying`) count toward each other; a verb that names no key has none to practise, and
     answers 0 (`research`, `surveil`, `examine` and `argue` name none until REM-30 lands their rows).
     "Success or better" is `DEGREE_STEP` at or above the `Success` band's, read off the ladder's owner.
+
+    THE LESSON BRANCH (B22.13): a `train` that only PRACTISED (its Partial emit, `_LESSON_KINDS`) is a good result credited to the LEARNER, the
+    lesson's `subject`, in the skill the act carried (`rosters.yaml: vocation_sourced`), never to its teacher; it is read by kind, since its band is below Success.
 
     ⚠ ONLY SEASONS BEFORE `w.tick` COUNT, so a pool is a function of the closed past: an act resolved earlier
     in THIS barrier does not raise the pool of one resolved later in it, so THIS ADDEND does not move between a
@@ -8143,9 +8197,18 @@ def practice(w: World, p: Person, verb: str) -> int:
             law="ID-5 -- refuse, don't default: a zero step divides and a zero window is the arm off "
                 "under another name, which is `practice_cap` 0's to say")
     first, good = w.tick - window, DEGREE_STEP["Success"]
+    lessons = _LESSON_KINDS                              # B22.13 (14-VM-B Edit 4): the lesson that did not take, read off `train`'s own Partial emit
     acts: set = set()
     for e in w.log:
-        if not first <= e.emitted_at < w.tick or e.kind == CONVICTION_MOVED or DEGREE_STEP.get(e.degree, 0) < good:
+        if not first <= e.emitted_at < w.tick or e.kind == CONVICTION_MOVED:
+            continue
+        if e.kind in lessons:
+            # THE LEARNER'S CREDIT, in the skill the causing act carried: the subject of the lesson, not its teacher.
+            a = causing_act(w, e)
+            if a is not None and (a.payload or {}).get("subject") == p.id and (a.payload or {}).get(VOCATION_SOURCED.get(a.verb)) == key:
+                acts.add(a.id)
+            continue
+        if DEGREE_STEP.get(e.degree, 0) < good:
             continue
         a = causing_act(w, e)
         if a is not None and a.actor == p.id and VERB_CAPABILITY.get(a.verb) == key:
