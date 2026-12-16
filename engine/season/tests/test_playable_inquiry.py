@@ -240,11 +240,15 @@ def test_a_winning_reconstruct_deposits_a_concluded_claim_by_band():
         if want is not None:
             (claim,) = [x for x in w.persons[CONCLUDER].ledger if (x.subject, x.predicate) == cell]
             assert claim.source == "inferred" and not claim.firsthand, claim
-    for sighted, want in ((None, {}), (OTHER, {cell: OTHER})):
-        w, d = _concluder(sighted)
-        _, act = _reconstruct(w)
-        _look(w, d, act, "Success")
-        assert _concluded(w) == want, (sighted, _concluded(w))
+    # v12 B26.13: with no sighting his ledger names nobody, and the act is declined at formation (nothing to conclude), so no conclusion can be deposited
+    w, _d = _concluder(None)
+    p = w.persons[CONCLUDER]
+    q = Question("q_b1173", "claim_landed", (VICTIM,), "")
+    assert not [c for c in opening_set(p, View(p.id, [], w.fixtures.get("view_k"), q), q, w.fixtures) if c.verb == "reconstruct"]
+    w, d = _concluder(OTHER)
+    _, act = _reconstruct(w)
+    _look(w, d, act, "Success")
+    assert _concluded(w) == {cell: OTHER}, _concluded(w)
 
 
 # ======================================================================================

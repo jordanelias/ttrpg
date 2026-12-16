@@ -6664,6 +6664,9 @@ def test_wa_an_empty_ledger_is_unknown_for_every_form_and_the_candidate_still_fo
     # v12 B26.08: a row formed only on a referent the person's own claims give one faction (`rosters.yaml: own_faction_declines`; `p_low` holds no claims).
     from ..data.verbs import OWN_FACTION_DECLINES
     needs_held |= set(OWN_FACTION_DECLINES)
+    # v12 B26.13: a row that reports a conclusion (`CONCLUDING_VERBS`, read off its `emits:`) forms only where his own claims name a doer of a deed done to the subject (`p_low` holds no claims).
+    from ..data.verbs import CONCLUDING_VERBS
+    needs_held |= set(CONCLUDING_VERBS)
     # v9 PC-06 K-3: a row whose cell asks the actor's OWN STATE (`SENSITIVITY_STEMS`, `thread_read`'s
     # Thread Sensitivity) is declined by that state, not by clause 4 -- `p_low` carries no sensitivity.
     # DERIVED FROM THE CELL'S STEMS; its control, below, is the same person once his own state admits it.
