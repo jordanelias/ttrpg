@@ -3,7 +3,7 @@
 A READING, NEVER A GUARD: these tests pin the reader's contract on planted worlds (a known number of chains),
 never a run's numbers. The falsifier and the control the plan names, observed rather than assumed:
   * a planted world with a KNOWN number of consequence chains reads that number, and moves with `--min-depth`;
-  * the same world with its `causes` shuffled (`arc.shuffled_causes`, the one null; not a second) reads lower;
+  * the same world with its cross antecedents re-drawn (`storybar.edge_null`, B36.01) reads lower;
   * the same seed twice reads identically (the planted world, and a real seeded run);
   * PLANTED FAILURES redden the first: a predicate that counts every act, and a reader that ignores `min_depth`;
   * the kinds histogram is read off the log: a planted kind nobody listed appears, a kind of an act that is not a
@@ -96,27 +96,23 @@ def test_the_kinds_are_read_off_the_log_and_only_over_the_chain_ends():
     assert res3["chain_ends"] == KNOWN and res3["kinds"] == {"heir.named": 2, "late.write": 1, "war.ended": 1}, res3
 
 
-def test_the_shuffled_causes_null_reads_below_the_linked_log():
+def test_the_edge_null_reads_below_the_linked_log_on_average():
+    """The plant is 14 acts, so one re-draw reads 4 or more about two seeds in five (measured over 200 seeds: mean 3.3,
+    4 or more at 81); the claim that survives is the mean over many seeds. An `edge_null` that returned its rows
+    unchanged reads 4 at every seed and fails here."""
     events, act_of = _plant()
     w = _world(events)
-    real = CH.consequence_chains(w, act_of, [0], 3)["chain_ends"]
-    assert real == KNOWN
-    below = 0
-    for seed in range(8):
-        shuffled = ARC.shuffled_causes(events, seed)
-        assert any(s.causes != e.causes for s, e in zip(shuffled, events))       # the null moved something
-        null = CH.consequence_chains(w, act_of, [0], 3, log=shuffled)["chain_ends"]
-        assert null < real, (seed, null)
-        below += 1
-    assert below == 8
+    assert CH.consequence_chains(w, act_of, [0], 3)["chain_ends"] == KNOWN
+    nulls = CH.consequence_chains(w, act_of, [0], 3, null_seeds=tuple(range(50)))["null_chain_ends"]
+    assert len(nulls) == 50 and sum(nulls) / 50 < KNOWN - 0.3, nulls
 
 
 def test_the_same_world_read_twice_reads_identically():
     assert _read(3) == _read(3)
     events, act_of = _plant()
     w = _world(events)
-    a = CH.consequence_chains(w, act_of, [0], 3, log=ARC.shuffled_causes(events, 3))
-    b = CH.consequence_chains(w, act_of, [0], 3, log=ARC.shuffled_causes(events, 3))
+    a = CH.consequence_chains(w, act_of, [0], 3, null_seeds=(3,))
+    b = CH.consequence_chains(w, act_of, [0], 3, null_seeds=(3,))
     assert a == b
 
 
@@ -143,7 +139,7 @@ def test_chains_prints_its_own_block_and_without_the_flag_nothing_is_added(monke
     assert fors and all(" | for: " in l for l in fors), fors
     assert len(fors) == len([l for l in plain if l[:1].isdigit()]), (fors, plain)
     assert block == [
-        "chains seed=0 min_depth=3 consequence_acts=14 chain_ends=4",
+        "chains seed=0 min_depth=3 consequence_acts=14 chain_ends=4 (edge null: mean 3.4, range 3..4)",
         "kinds on the ends' consequence Events: heir.named=2, war.ended=2"], block
 
 
@@ -162,10 +158,12 @@ def test_the_reader_on_a_real_seed_writes_nothing_and_reads_identically():
     before = (w.content_hash(), len(w.log), list(w.writes))
     a = CH.consequence_chains(w, d.act_of, bounds, 1)
     b = CH.consequence_chains(w, d.act_of, bounds, 1)
-    null = CH.consequence_chains(w, d.act_of, bounds, 1, log=ARC.shuffled_causes(w.log, 0))
+    rows = SB.read(w.log, d.act_of, bounds, frozenset())["acts"]
+    nulled = SB.edge_null(rows, 0)
     after = (w.content_hash(), len(w.log), list(w.writes))
     assert a == b and before == after
     assert a["consequence_acts"] > 0 and a["chain_ends"] > 0, "the real run read no chain; the check is vacuous"
-    assert null["chain_ends"] != a["chain_ends"] or null["kinds"] != a["kinds"], "the null moved nothing"
+    assert sum(len(r["cross"]) for r in nulled.values()) == sum(len(r["cross"]) for r in rows.values())   # the edge count is kept exactly
+    assert any(nulled[k]["cross"] != rows[k]["cross"] for k in rows), "the null moved nothing"
     # the consequence reader's own predicate is unchanged in result: the acts are the keys of the kinds
     assert ARC.consequence_acts(w, d.act_of) == frozenset(ARC.consequence_kinds(w, d.act_of))

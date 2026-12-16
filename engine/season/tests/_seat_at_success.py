@@ -51,3 +51,29 @@ def writ_at_success(monkeypatch):
         return drawn(self, w, token, a, contests, contest_max_depth, host)
 
     monkeypatch.setattr(SeasonDriver, "_contest", at_success)
+
+
+# B28.02 (S1-B §1): `give` contests `a standing` against its receiver, so the seam's draw decides whether the hand-over takes (a Failure writes nothing and
+# emits the declined tender). A test whose question is the hand-over's FOLD -- its clauses, the gate's `handover`, the effect, what it emits and who comes to
+# hold or read the paper -- and not the draw asks for `give_at_success`: every `give` is folded at Success through the real `_fold`, whether it reaches the fold
+# through the seam (`_contest`) or a test folds it by hand with no band (`_fold(w, token, act)`, which a band-keyed row refuses). Keyed on the VERB, as
+# `writ_at_success` is. The draw's own tests are `test_vm_s1_b_documents.py`, which must NOT use it.
+GIVE = "give"
+assert VERB_TABLE[GIVE].contests, GIVE
+
+
+@pytest.fixture
+def give_at_success(monkeypatch):
+    drawn, folded = SeasonDriver._contest, SeasonDriver._fold
+    success = Resolution(DEGREE_LABEL[Degree.SUCCESS], {})
+
+    def at_success(self, w, token, a, contests, contest_max_depth, host=None):
+        if a.verb == GIVE:
+            return folded(self, w, token, a, success)
+        return drawn(self, w, token, a, contests, contest_max_depth, host)
+
+    def fold(self, w, token, a, resolution=None):
+        return folded(self, w, token, a, success if resolution is None and a.verb == GIVE else resolution)
+
+    monkeypatch.setattr(SeasonDriver, "_contest", at_success)
+    monkeypatch.setattr(SeasonDriver, "_fold", fold)
