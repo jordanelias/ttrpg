@@ -465,6 +465,8 @@ def test_shipped_arm_reads_below_fed_after_season_one():
 
 # B12b.47 (IN-52's flip, DEF-7): THE SHIPPED REALM TURNS THE SUPPLY ARM ON (`build_realm` reads `REALM_FIXTURES`, `field_provisioning` True, when it is handed no fixtures and no cap;
 # the class default and every hand-built world stay OFF). The field is the adapter's, called as `test_levy_feed.py` calls it, on the BARE realm.
+# B30.05: two persons against six on the bare realm now route to the SQUAD entry, which reads no `troops_a`/`troops_b`; `_shipped_field` forces the headcount entry so these two tests read
+# the levy arm's bound on it, as the module's own rule. What the shipped route does with the ration is `test_levy_feed.py`'s squad-route test.
 def _shipped_field(stores: dict, fixtures=None):
     """The bare `build_realm(0)` (no fixtures handed in), the march seat's treasury PLANTED at `stores`, one field's troops as the adapter hands them."""
     from types import SimpleNamespace

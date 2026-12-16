@@ -84,6 +84,7 @@ lanes:
         added: 1
         behaviour: "test_go07_canonical_digest.py (B12b close, the life save): a game saved from the shipped realm (built under REALM_FIXTURES, the supply arm on) resumes through scenarios.resume without the client naming its fixtures, where it came back SnapshotRefused(fixtures_digest) before; the control is that decode under other fixtures still refuses."
       - {batch: R04.c5g-squad-grid, added: 15, behaviour: "a nested contest entry returns the combat round at depth 1 and the typed refusal at the cap and draws nothing; an officers' duel runs one round a window per officered pair in contact, takes its draws from a keyed source so the field's own draws do not move, leaves a cap refusal unresolved, erodes only the felled officer's own unit once, and a squad field of named persons fights on a formation of places where a rear member is struck only past an empty front place or by a reaching arm, ends at the exchange cap, is the same round as a duel called directly at the same key, reads its formation from the data, and goes to the headcount entry when a cohort stands in a side"}
+      - {batch: R04.c5g-squad-grid, added: 1, behaviour: "a field of single persons with no order of battle goes to the squad entry on the real route and the levy ration it was computed for is still debited from the treasury, with nothing consumed at the arm off"}
 
       - batch: B21d-fa-arc
         added: 20
