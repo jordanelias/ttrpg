@@ -963,7 +963,7 @@ def dues_unmet(p: Person, x: str, window: int) -> int:
     an `imposed` sentence) that carry a `term` and ended at or after it (`until >= term.matures_at`: MATTER's closure; a `release` ends an edge before its term
     and is his own act, not a due unmet) with `until` inside the last `window` seasons (anchored on the newest claim his ledger holds, as `recent_claims`
     is), whose seat he BELIEVED `x` held when it lapsed (`believed_holder` at `until`), LESS one lapse for each newer `oblige` edge of his to the same seat that
-    is live or was ended by his own `release` (the tie renewed: each renewal nets the latest lapse before it, whoever the seat's holder was believed to be: the source's own test, two lapses and one renewal count one, fixes the pairing, and `until >= matures_at` reads a release made on the due tick as a lapse, as the source's does). Never below 0. 0 for a seat he holds no such
+    is live or was ended by his own `release` before its term (the tie renewed; an ended edge with no term is no release: each renewal nets the latest lapse before it, whoever the seat's holder was believed to be: the source's own test, two lapses and one renewal count one, fixes the pairing, and `until >= matures_at` reads a release made on the due tick as a lapse, as the source's does). Never below 0. 0 for a seat he holds no such
     belief of: a man who does not know who failed him blames no one. Person-side, own state and own ledger only (AX-2); nothing is stored.
     [ASSUMPTION; medium; Jordan to correct; revert: count every lapse.]"""
     by_seat: dict = {}
@@ -984,7 +984,7 @@ def dues_unmet(p: Person, x: str, window: int) -> int:
         for _, _, what, t in sorted(events, key=lambda e: (e[0], e[1])):
             if what == "lapse":
                 lapses.append(t)
-            elif lapses and (t.until is None or t.term is None or t.until < t.term.matures_at):
+            elif lapses and (t.until is None or (t.term is not None and t.until < t.term.matures_at)):
                 lapses.pop()                               # a live or released edge renews the tie: it nets the latest lapse before it
         count += sum(1 for t in lapses if believed_holder(p, seat, t.until) == x)
     return count
@@ -1032,7 +1032,7 @@ def regard(p: Person, referent: str, fx=None) -> float:
     spine):
 
         regard = stance_toward(p, x) + judged_gain · judged + told_valence_gain · told
-                 + sentence_gain · sentenced + heritage_regard(p, x)
+                 + sentence_gain · sentenced - dues_valence · dues_unmet(p, x) + heritage_regard(p, x)
 
     the stored half (`stance_toward`, the person's own stance rows) plus `deeds_judged`'s two
     halves (v9 IN-18 `G1`) plus the sentences he holds of `x` (B27.04, `sentenced_deeds`, at `sentence_gain`, shipped 1.0) plus the dues unmet at his door (B38.07, `dues_unmet`, at `dues_valence`, shipped 2.0) plus the caste estimate (v11 CR-31,

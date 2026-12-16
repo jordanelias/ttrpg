@@ -67,7 +67,7 @@ def test_the_count_is_never_negative_and_never_above_his_termed_edges():
     p.tenures[:] = []
     for n in range(3):
         _edge(p, 20 + n, since=n, until=n + 1, matures=n + 1)
-    assert 0 <= PQ.dues_unmet(p, HOLDER, WINDOW) <= len(p.tenures)
+    assert PQ.dues_unmet(p, HOLDER, WINDOW) == 3                  # three lapses, no renewal among them: all three count, and never more than his edges
 
 
 def test_no_belief_about_the_holder_reads_zero_and_a_release_is_no_lapse():
