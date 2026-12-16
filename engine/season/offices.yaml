@@ -332,7 +332,7 @@ seats:
     faction:    "Valorsmark"
     remit_acts: [issue]
     conferral:  appointed
-    revocation: holder_of_rung   # B23.02 (A-58, C3-L7): anchored on `T1`, the seized rung's own seat of the faction; a seizure of T1 closes it
+    revocation: rung_above_same_faction
     holder:     "NPC-033"
     obligees:   []
     source:     "systems/factions/reference/faction_politics_v30.md:196; cases/exercises/NPC-033.yaml (authored office overlay)"
@@ -361,7 +361,7 @@ seats:
     faction:    "Valorsmark"
     remit_acts: [dispatch]
     conferral:  appointed
-    revocation: holder_of_rung   # B23.02 (A-58, C3-L7): anchored on `T1`, the seized rung's own seat of the faction; a seizure of T1 closes it
+    revocation: rung_above_same_faction
     holder:     "NPC-035"
     obligees:   []
     source:     "faction_canon_v30.md; draft `Captain of the Royal Guard / Löwenritter Liaison`"
@@ -374,7 +374,7 @@ seats:
     faction:    "Valorsmark"
     remit_acts: [issue]
     conferral:  appointed
-    revocation: holder_of_rung   # B23.02 (A-58, C3-L7): anchored on `T1`, the seized rung's own seat of the faction; a seizure of T1 closes it
+    revocation: rung_above_same_faction
     holder:     "NPC-009"
     obligees:   []
     source:     "faction_canon_v30.md -- Crown \"Member NPCs\""
