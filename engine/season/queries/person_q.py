@@ -47,7 +47,7 @@ from ..data import verbs as _verbs
 from ..data import affiliations as _aff
 from ..data.fixtures import DEFAULT_FIXTURES
 from ..data.affiliations import AFFILIATION_CEILING, AFFILIATION_FLOOR, conviction_map, engagement
-from ..data.rosters import STANCE_MAX, require_member, roster
+from ..data.rosters import ERA_HELD, ERA_TROUBLED, ERA_UNKNOWN, ERA_VACANT, STANCE_MAX, STRIFE_KINDS, require_member, roster
 from ..data.pursuits import _AXES, pursuit_cosine_axes, to_axes   # `_AXES`: the sorted axis order, owned once
 from ..data.requires import (
     CELL_STEMS, KNOWN_PERSON_CLAIM, OWN_STATE_STEMS, Observation, REQUIRES_OPERANDS, REQUIRES_STEMS, SHORTFALL_PREDICATE,
@@ -2925,6 +2925,25 @@ def believed_holder(p: Person, x: str, at: Optional[int] = None) -> Optional[str
             if best is None or (c.when, c.lap) >= (best.when, best.lap):
                 best = c
     return None if best is None else best.value
+
+
+def era_known(p: Person, head_seats: tuple, open_kinds: tuple = ()) -> tuple:
+    """WHAT `p` BELIEVES THE ERA TO BE (B38.58, `30_WR_A`): `(believed holder or None, standing, conditions)`, from his own ledger alone, no World (AX-2).
+    The holder and standing are those of the first of `head_seats` (the caller's: the realm's head seat, as `legitimacy` takes `holder`) he has
+    a `held_by` claim on: `held` when his newest names a holder (`believed_holder`), `vacant` when it names none, and `unknown` with `None`
+    when he has heard of none (a dead king is still served by a man no claim has reached, A-33). `open_kinds` are the kinds of his own open
+    realm-placed strand claims, passed by the caller who read them (`world_q.flows_known`); he reads the realm `troubled` when one is a kind
+    that alone opens a strand (`rosters.yaml: strife_kinds` `opens`). `[ASSUMPTION; medium; Jordan to correct; revert: conditions always `()`]`:
+    the source names no rule for the third member; a march or a death that opens by side or verb is not read here."""
+    for seat in head_seats:
+        if any(c.subject == seat and c.predicate == HELD_BY_PREDICATE for c in p.ledger):
+            holder = believed_holder(p, seat)
+            return holder, (ERA_HELD if holder is not None else ERA_VACANT), _era_conditions_known(open_kinds)
+    return None, ERA_UNKNOWN, _era_conditions_known(open_kinds)
+
+
+def _era_conditions_known(open_kinds: tuple) -> tuple:
+    return (ERA_TROUBLED,) if any(k in STRIFE_KINDS["opens"] for k in open_kinds) else ()
 
 
 def _emitted_by(verbs) -> frozenset:

@@ -917,31 +917,29 @@ def seed_seat_news(w: World) -> list:
     return written
 
 
-def seed_held_by(w: World) -> list:
+def seed_held_by(w: World) -> None:
     """WHO HOLDS WHAT IS SOMETHING PEOPLE KNOW, FROM THE START (B38.04, `20_NARRATIVE_C` edit 1; A-32): FOR EVERY PERSON AND EVERY SEAT WITH A LIVE HOLDER,
     ONE CLAIM `(seat, "held_by", holder)` WHEN THE PERSON'S HOME IS WITHIN THE SEAT'S PURVIEW (`state/gate.py::purview_reaches`, the one owner of that walk)
     OR HE IS SWORN TO IT (`is_sworn_to`); AND ONE `(rung, "held_by", holder)` FOR EACH RUNG ON HIS HOME'S ANCESTRY THAT A LIVE `hold` GOVERNS
     (`world_q.governing_hold`, the holder of the nearest held rung at or above it). `person_q.believed_holder` reads it back, and it may be stale once a
-    holder changes and he is not told (AX-7). The same predicate a look at a rung deposits (`Observation(rung, "held_by", holder)`), so one belief has
-    one shape however he came by it.
+    holder changes and he is not told (AX-7). The same CLAIM a look at a rung matches in meaning (`loop/matter.py` reads the governing holder);
+    the look itself also deposits an `Observation` of `held_by:<holder>`, which `believed_holder` does not read.
 
     `seed_seat_news`' shape and reasons: source the `reach` channel's (`told_by`, an empty chain), `confidence_default`, and `when` ONE SEASON BEFORE THE
     FIRST DELIBERATION'S FLOOR (the plan's `-1` is the floor itself, `landing_floor`, and a claim there is NEW to every person in season one: a question
-    on every seat he lives under); no draw. A seat whose holder is no person (a hand-built world's) is not seeded. Returns the claim ids written, in
-    seat then person order, then rung then person order.
+    on every seat he lives under); no draw. A seat whose holder is no person (a hand-built world's) is not seeded. Writes in seat then person order,
+    then rung then person order.
     [ASSUMPTION; medium; Jordan to correct; revert: `build_realm(seed_holders=False)`] the seat's own holder holds the claim too (he is within his own purview)."""
     conf = w.fixtures.get("confidence_default")
     when = landing_floor(w)[0] - 1
     source = CHANNEL_CLAIM_SOURCE["reach"]
     homes = home_of_q(w)
-    written = []
     held = {t.object: t.subject for t in w.tenures if t.kind == "hold" and t.live and t.subject in w.persons}
     for seat in sorted(o for o in w.offices if o in held):
         for pid in sorted(w.persons):
             if purview_reaches(w, w.offices[seat], homes.get(pid)) or is_sworn_to(w, pid, seat):
                 cid = f"c_held_{pid}_{seat}"
                 w.persons[pid].ledger.append(Claim(cid, pid, seat, HELD_BY_PREDICATE, held[seat], when, source, conf, "own"))
-                written.append(cid)
     for pid in sorted(w.persons):
         home = homes.get(pid)
         for rung in (ancestry(w, home) if home is not None else ()):
@@ -949,8 +947,6 @@ def seed_held_by(w: World) -> list:
             if t is not None and t.subject in w.persons:
                 cid = f"c_held_{pid}_{rung}"
                 w.persons[pid].ledger.append(Claim(cid, pid, rung, HELD_BY_PREDICATE, t.subject, when, source, conf, "own"))
-                written.append(cid)
-    return written
 
 
 def seed_creed_news(w: World) -> list:
@@ -1500,7 +1496,7 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
     `seed_holders` (B38.04, `20_NARRATIVE_C` edit 1) seeds who holds each seat and rung as the person's own `held_by` claims (`seed_held_by`): every person whose
     home lies in a held seat's purview, or who is sworn to it, and the governing hold of each rung on his home's ancestry. `True` ships: a declared mover of the build
     and of every season (a ledger is state). `False` is the CONTROL ARM: no `held_by` claim is written, and the world is the build without the step.
-    [ASSUMPTION; medium; Jordan to correct; revert: `seed_holders=False` the default, and the realm hashes re-recorded.]
+    [ASSUMPTION; medium; Jordan to correct; revert: default `seed_holders=False`, and the realm hashes re-recorded.]
 
     `wound` (B12a.07) mints the Calamity's source: the one Site `valoria_geography_v30.yaml` T15's `wound:` row names
     (`kind`, `condition`), on `terr_T15`, its id built as the producing Sites' are (`s_` + the place's key + `_` + kind).
