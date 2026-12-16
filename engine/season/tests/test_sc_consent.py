@@ -22,6 +22,10 @@ from ..state.carriers import Act, Event, Record, Tenure, View
 from ..decision import opening_set
 from .test_cr56_matter_stamped import _witnessed
 from .test_u7_remit import DUKE, OUTSIDER, _fold, _kinds, _requisition, _world
+import pytest
+from ._seat_at_success import give_at_success  # noqa: F401  (the fixture; its reason is in its module)
+
+pytestmark = pytest.mark.usefixtures("give_at_success")   # B28.02: the hand-over's fold is the question here, not its draw (`_seat_at_success.py`)
 
 RECEIVER = "p_other"
 COUNCIL_SEAT = "off_dicastery"          # a seat other than the owner's (`confirming_resolutions`' two-seat clause); it need not sit
