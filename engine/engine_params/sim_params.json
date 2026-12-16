@@ -3,11 +3,11 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 125,
-    "total": 584,
-    "uncited": 459,
+    "total": 586,
+    "uncited": 461,
     "of_which_assumption_grade": 7
   },
-  "count": 584,
+  "count": 586,
   "by_module": {
     "engine.dice_engine": 13,
     "engine.season": 52,
@@ -16,7 +16,7 @@
     "fieldwork": 15,
     "overview": 5,
     "threadwork": 28,
-    "engine.season.settings": 293,
+    "engine.season.settings": 295,
     "engine.season.realm": 10
   },
   "params": [
@@ -54320,11 +54320,33 @@
     {
       "key": "engine.season.settings.ending_draw",
       "name": "ending_draw",
-      "value": false,
+      "value": true,
       "kind": "scalar",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "`H-524`, swept False (control, SHIPPED) / True (pool step 6, ob 0) / True (pool step 3, ob 1)",
+      "note": "`H-524`, swept False (control) / True (pool step 6, ob 2.4, SHIPPED)",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.ending_draw_pool_step",
+      "name": "ending_draw_pool_step",
+      "value": 6.0,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-524`, `pool_add` dice per season stood, read only under `ending_draw` True",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.ending_draw_ob",
+      "name": "ending_draw_ob",
+      "value": 2.4,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-524`, the even line of a `pool_add` pool (`sigma_leverage.even_line`), read only under `ending_draw` True",
       "citation": null,
       "citation_grade": null
     },
