@@ -22,6 +22,10 @@ from engine.season.queries.person_q import known_persons
 from engine.season.tests._gov_fixtures import see
 from engine.season.state.carriers import Claim
 
+import pytest
+
+pytestmark = pytest.mark.notice_off      # R07.fi B98.18: `notice_arm` ships `on`; this file reads what a bystander deposits
+
 
 @pytest.fixture
 def realm():
