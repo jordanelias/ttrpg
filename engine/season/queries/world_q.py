@@ -4319,14 +4319,15 @@ def engaged_poles(faction: str) -> tuple:
     a pole when its `object:` is a `deed_doers` naming it (`engaging: <affiliation>`, IN-67's form); its
     side is the goal's `stance:` where authored, else `_DEED_DOERS_SIDE`. `faction` is the faction's
     NAME, as `goals.yaml`'s `org: {faction: ...}` and `data/goals.py::expected` key it; its bodies' and
-    seats' goals are theirs, not the faction's (`expected`'s scope). The creed engages no pole: it names
-    a leader, not an affiliation [ASSUMPTION; medium; Jordan to correct; revert: the creed's engagement
-    (`data/affiliations.py::engagement`) joins the pairs, signed by it; the entry's text names "goals
-    or creed"]. Reads the one goals loader; no World."""
-    return tuple((g.object["engaging"], g.stance if g.stance is not None else _DEED_DOERS_SIDE)
-                 for g in _goals.goals()
-                 if (g.org_kind, g.org) == ("faction", faction)
-                 and g.object["kind"] == "deed_doers" and "engaging" in g.object)
+    seats' goals are theirs, not the faction's (`expected`'s scope). Then the faction's creed poles
+    (`rosters.yaml: factions.creed.poles`, B38.14), in roster order, each pair not already present; a faction
+    with none reads the goal pairs alone. [ASSUMPTION; medium; Jordan to correct; revert: drop the `creed`
+    pairs, the goal pairs alone]. Reads the one goals loader; no World."""
+    pairs = tuple((g.object["engaging"], g.stance if g.stance is not None else _DEED_DOERS_SIDE)
+                  for g in _goals.goals()
+                  if (g.org_kind, g.org) == ("faction", faction)
+                  and g.object["kind"] == "deed_doers" and "engaging" in g.object)
+    return pairs + tuple(pair for pair in (FACTION_CREED.get("poles") or {}).get(faction, {}).items() if pair not in pairs)
 
 
 #: B21b.08 (CP-T09-01): THE INDIFFERENCE POINT, NAMED ONCE -- `opinion_of`'s zero, every term's midpoint (`person_q.opinion`). The one sign test
