@@ -9,13 +9,16 @@ loader (`cohort_rows`, `seat_cohorts`) and the real readers (`world_q.commensura
     that is not one word, a heritage that is no member, a creed that is no affiliation and a `faction:` key (CR-107b, HELD) refuse.
 (5) rename every label: the readings are the same (no label is branched on).
 (4), "a `faction:` row mints exactly one `commit` Tenure", is CR-107b's and is not written while it is HELD.
+
+B11F1.04, the shipped rows: the realm seats one cohort per `cohorts.yaml` row, each carrying its row's heritage and creeds, and no
+rung's summed weight is over `capacity`. The counts are read from the file, never a literal.
 """
 
 from __future__ import annotations
 
 import pytest
 
-from ..boot.realm import COHORT_PREFIX, cohort_rows, seat_cohorts
+from ..boot.realm import COHORT_PREFIX, build_realm, cohort_rows, seat_cohorts
 from ..gaps import Forbidden, Unspecified
 from ..harness import probes as P
 from ..loop import witness as WIT
@@ -104,3 +107,19 @@ def test_cr107_5_renaming_every_label_changes_no_reading():
     a, b = _readings("orthodox", "revival", "devout"), _readings("x1", "y2", "z3")
     assert a["ids"] != b["ids"] and all(i.startswith(COHORT_PREFIX + "S_") for i in a["ids"] + b["ids"])
     assert {k: v for k, v in a.items() if k != "ids"} == {k: v for k, v in b.items() if k != "ids"}
+
+
+def test_cr107_the_shipped_rows_seat_one_cohort_per_row_and_none_over_capacity():
+    rows = cohort_rows()
+    assert len({r["rung"] for r in rows}) < len(rows), "no settlement holds more than one row: the shipped file is not several cohorts a settlement"
+    assert all(r.get("heritage") and r.get("conviction") for r in rows), "a shipped row carries no descent or no creeds"
+    assert not any("faction" in r for r in rows), "a shipped row carries `faction:` (CR-107b, HELD)"
+    w = build_realm(0)
+    seated = {pid: p for pid, p in w.persons.items() if p.is_cohort and not pid.startswith(COHORT_PREFIX + "guard_")}
+    ids = [f"{COHORT_PREFIX}{r['rung']}" + (f"_{r['label']}" if r.get("label") else "") for r in rows]
+    assert len(seated) == len(rows) and set(seated) == set(ids), "the realm's cohorts are not the file's rows"
+    held = {}
+    for r, pid in zip(rows, ids):
+        assert (seated[pid].heritage, seated[pid].conviction, seated[pid].weight) == (r["heritage"], r["conviction"], r["weight"]), pid
+        held[r["rung"]] = held.get(r["rung"], 0) + r["weight"]
+    assert len(held) >= 1 and all(held[rung] <= world_q.capacity(w, rung) for rung in held), "a rung's summed cohort weight is over capacity"

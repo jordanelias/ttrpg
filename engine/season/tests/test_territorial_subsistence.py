@@ -107,6 +107,11 @@ def _cohorts(w) -> dict:
     return {pid: p for pid, p in w.persons.items() if p.is_cohort}
 
 
+def _row_id(r) -> str:
+    """A `cohorts.yaml` row's cohort id: `cohort_<rung>`, with `_<label>` for a second cohort in a settlement (CR-107)."""
+    return f"{COHORT_PREFIX}{r['rung']}" + (f"_{r['label']}" if r.get("label") else "")
+
+
 def _population_cohorts(w) -> dict:
     """The settlement cohorts, `cohorts.yaml`'s population rows: the guard cohorts (B21b.02: `guards` ships on) are posted beside a principal
     and are not the population file's rows (S-R06.ch.04: they hold their home territory's temperament, read by its own test below)."""
@@ -141,12 +146,12 @@ def test_24f_the_realm_seats_exactly_the_authored_rows_beside_an_unchanged_cast(
     rows = cohort_rows()
     cohorts = _population_cohorts(realm)
     assert rows, "the file is empty; every assertion below would pass over nothing"
-    assert set(cohorts) == {f"{COHORT_PREFIX}{r['rung']}" for r in rows}, (
+    assert set(cohorts) == {_row_id(r) for r in rows}, (
         "the world's cohorts are not the file's rows -- something minted one, or dropped one")
     lives = world_q.residence_of(realm)
     stands = world_q.home_of(realm)
     for r in rows:
-        pid = f"{COHORT_PREFIX}{r['rung']}"
+        pid = _row_id(r)
         assert cohorts[pid].weight == r["weight"], f"{pid}: weight is not the authored one"
         assert lives[pid] == stands[pid] == r["rung"], (
             f"{pid} lives at {lives.get(pid)!r} and stands at {stands.get(pid)!r}, not at its row's "
@@ -748,7 +753,8 @@ def test_se06_a_cohort_at_lowenskyst_holds_what_the_rule_yields_from_t3s_row(rea
     assert _agree(cohort.pursuits, _expected(0.5, 0.5)), cohort.pursuits
     assert abs(sum(cohort.pursuits.values()) - 1.0) < 1e-12
     assert cohort.pursuits["family"] == 0.0 and cohort.pursuits["individuality"] == 0.0
-    assert cohort.conviction == {}, "a cohort was given a creed nobody wrote"
+    row = next(r for r in cohort_rows() if _row_id(r) == cohort.id)
+    assert cohort.conviction == row["conviction"], "a cohort holds a creed other than its row's"
 
 
 def test_se06_the_poles_are_not_interchangeable_alpha_is_read_on_the_instrumental_pole(realm):
@@ -770,10 +776,10 @@ def test_se06_every_cohort_holds_a_vector_and_two_of_one_territory_are_identical
     by_terr: dict = {}
     for pid, p in cohorts.items():
         assert p.pursuits and set(p.pursuits) == set(PURSUITS), f"{pid} holds {p.pursuits!r}"
-        assert p.conviction == {}, f"{pid} holds a creed"
+        assert p.conviction == next(r["conviction"] for r in cohort_rows() if _row_id(r) == pid), f"{pid} holds a creed other than its row's"
         by_terr.setdefault(world_q.parent_of(realm, world_q.residence_of(realm)[pid]), []).append(p.pursuits)
         checked += 1
-    assert checked >= 37, f"only {checked} cohorts were checked; the file has 37 rows"
+    assert checked == len(cohort_rows()), f"only {checked} cohorts were checked; the file has {len(cohort_rows())} rows"
     assert any(len(v) > 1 for v in by_terr.values()), "no territory holds two cohorts; the identity claim is vacuous"
     assert all(v == [v[0]] * len(v) for v in by_terr.values()), "two cohorts of one territory differ"
     rows = temperament_rows()
@@ -849,7 +855,7 @@ def test_se06_control_without_the_block_the_realm_is_the_uniform_one(tmp_path, m
     _planted(tmp_path, monkeypatch, text[:text.index("temperaments:\n")] + text[text.index("# THE GUARD COHORTS"):])
     assert temperament_rows() is None
     uniform = build_realm(0)
-    assert len(_cohorts(uniform)) >= 37 and all(not p.pursuits and not p.conviction for p in _cohorts(uniform).values())
+    assert len(_cohorts(uniform)) >= len(cohort_rows()) and all(not p.pursuits for p in _cohorts(uniform).values())
     assert uniform.content_hash() != realm.content_hash(), "the block moved nothing"
     monkeypatch.undo()
     shipped = build_realm(0)
