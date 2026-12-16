@@ -809,6 +809,40 @@ def strands_block(w, seed: int, resolvable=None, earlier=None, numbers=None) -> 
     return out + more
 
 
+def _shares(hist: dict) -> dict:
+    """One histogram's code -> share of its terminal moves; an empty histogram has no shares."""
+    n = sum(hist.values())
+    return {c: v / n for c, v in hist.items() if v} if n else {}
+
+
+def strife_guard(off: dict, on: dict) -> tuple:
+    """THE STRIFE GUARD as a function over two arms (strife-flows `00_MASTER` section 6, v11 head section 7): `off` and `on`
+    each map a seed to that seed's terminal-code histogram (code -> count of strand endings). Returns `(verdict, codes_off)`:
+    `codes_off` is the count of distinct codes the off arm reached; `verdict` is
+      BLIND  fewer than two codes reached off (a guard that saw one code, or none, observes nothing: it never reads PASS);
+      FAIL   a code reached off is not reached on (a route closed), OR some code's POOLED share on is above its pooled share
+             off by more than the off arm's seed-to-seed spread of that code's share (max minus min over the off seeds, a
+             seed that reached no terminal reading 0), so a concentration is seen where reachability alone is blind;
+      PASS   neither clause fires, with a non-blind off arm.
+    The spread comes from the off arm, no number is set here. A reading, never a bar on the realm: only the arms handed in are judged."""
+    off_p, on_p = Counter(), Counter()
+    for pool, arm in ((off_p, off), (on_p, on)):
+        for h in arm.values():
+            pool.update(h)
+    codes_off = sum(1 for v in off_p.values() if v)
+    if codes_off < 2:
+        return "BLIND", codes_off
+    if any(c not in on_p for c in off_p):
+        return "FAIL", codes_off
+    per_seed = [_shares(h) for h in off.values()]
+    off_sh, on_sh = _shares(off_p), _shares(on_p)
+    for c, share_on in on_sh.items():
+        vals = [sh.get(c, 0.0) for sh in per_seed]
+        if share_on - off_sh.get(c, 0.0) > max(vals) - min(vals):
+            return "FAIL", codes_off
+    return "PASS", codes_off
+
+
 def count_event(e, rd: Readers, seen: Counter, act: Counter, residue: Counter, signatures=SIGNATURES) -> None:
     """Count one Event once: `seen` by kind; `act` by each signature it matches; and, when its kind is named by
     some signature but it matched none, `residue` by `(kind, cause_verb, side)`. The signatures for one kind are

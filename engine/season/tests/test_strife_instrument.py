@@ -279,3 +279,34 @@ def test_cr97_the_block_prints_columns_a_to_h_and_the_spread_and_writes_nothing(
     assert nums["strands"] == 3 and nums["plot_share"] == 1.0
     spread = "\n".join(H.spread_lines({0: nums, 1: {**nums, "plot_share": 0.5}}))
     assert "plot_share" in spread and "min 0.5" in spread and "max 1" in spread and "spread 0.5" in spread
+<<<<<<< HEAD
+=======
+
+
+# B11F2.06 (CR-99): the strife guard as a function over two arms' per-seed terminal-code histograms. The arms are PLANTED
+# (the source: "only the planted arms are asserted"; the realm's own reading stays a reading, never a test of a count);
+# the codes are the instrument's own terminal codes, not literals.
+_A, _B, _C = sorted(H.terminal_codes(H.MOVES))[:3]
+
+
+def test_guard_reads_fail_on_a_planted_concentrator():
+    off = {0: {_A: 5, _B: 5}, 1: {_A: 6, _B: 4}, 2: {_A: 5, _B: 5}}
+    spread = {0: {_A: 6, _B: 4}, 1: {_A: 5, _B: 5}}
+    assert H.strife_guard(off, spread)[0] == "PASS" and H.strife_guard(off, spread)[1] == 2   # control: movement inside the off arm's own spread
+    lost = {s: {_A: 10} for s in off}                                                       # clause 1: a code reached off is not reached on
+    assert H.strife_guard(off, lost) == ("FAIL", 2)
+    conc = {s: {_A: 9, _B: 1} for s in off}                                                 # every off code still reached; one code's share rises past the spread
+    assert H.strife_guard(off, conc) == ("FAIL", 2)
+
+
+def test_guard_reads_blind_on_a_one_code_off_arm():
+    off = {0: {_A: 10}, 1: {_A: 8}}
+    assert H.strife_guard(off, {s: dict(h) for s, h in off.items()}) == ("BLIND", 1)        # identical arms, but a guard that saw one code saw nothing
+    assert H.strife_guard(off, {0: {_A: 5, _B: 5}, 1: {_A: 5, _B: 5}}) == ("BLIND", 1)      # an on arm that concentrates nothing and spreads out is still unread
+    assert H.strife_guard({0: {}, 1: {}}, {0: {_A: 1}}) == ("BLIND", 0)                      # no terminal at all in the off arm
+
+
+def test_guard_reads_pass_on_two_identical_arms():
+    off = {0: {_A: 4, _B: 3, _C: 1}, 1: {_A: 2, _B: 4, _C: 2}}
+    assert H.strife_guard(off, {s: dict(h) for s, h in off.items()}) == ("PASS", 3)
+>>>>>>> b3f2f2e9c ([simulation] WIP checkpoint: B11F2.06 [skip ci])
