@@ -2194,6 +2194,14 @@ DEFAULT_FIXTURES = Fixtures(
     betrayal_band=2.0,                # `H-635`, swept None (control, revert) / 2.0 (the floor, SHIPPED) / 3.0 / +inf (total)
     # [JUSTIFIED: engine/season/hole_register.yaml H-635 -- the weight of the office's binding; no document gives one, so it is injected and swept 0 / 0.5 / 1.0 / 2.0, aim_gain's points]
     duty_weight=1.0,                  # `H-635`, swept 0 (control, revert) / 0.5 / 1.0 (SHIPPED) / 2.0
+    # v14 B51.08 (R-4; ED-IN-0408 overwriting ED-IN-0322's stored-confidence reading): A GRIEVANCE FADES THROUGH THE ONE OWNER OF FADING. On, the deed half of
+    # `person_q.grievance_against` (`_deed_grievance`, so `holds_dispute` and the betrayal band's reading) weighs each claim at `state/ledgers.py::present_confidence` (the
+    # deposit less `claim_decay_per_season` per season elapsed) and `person_q.belief_contradicts` drops a claim faded to 0, so an unrepeated wrong falls and
+    # nothing ratchets; the rate is `H-40`'s, none is added. `False` is the CONTROL and the REVERT (every claim read as deposited). SHIPS `True` on the
+    # v16 R01.motion card's "built on".
+    # [ASSUMPTION; medium; Jordan to correct; shipped `True`; revert: `False`, the control.]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-40 -- the fade rate it reads is `claim_decay_per_season`, H-40's; this switch only routes the grievance readers through it]
+    grievance_fades=True,             # `H-40`, swept False (control; revert) / True (SHIPPED, B51.08)
     # v12 B21d.06 (CR-89 commit (3); A-47, A-103; ED-IN-0343, ED-IN-0345): EACH CLOCK BAND'S TRIGGER, ONE SWITCH EACH, ALL SHIPPED OFF. A switch off reads
     # nothing and moves nothing (every hash is what it was); on, the band it names is read off the PERSON'S OWN BELIEVED clock (`person_q.believed_clock`),
     # never the true one, through a term that already exists. The bands' thresholds are B21d.02's fixtures above (`ci_*`, `turmoil_*`, H-633). "The Church"

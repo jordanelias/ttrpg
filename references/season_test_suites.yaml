@@ -213,6 +213,7 @@ suites:
     - route_leg
     - travel
     - thread_operations
+    - aggrieved
   ch:
     - attention_key
     - b01a_generated_attributes

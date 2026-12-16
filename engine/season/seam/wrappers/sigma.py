@@ -94,7 +94,7 @@ from ...epistemic import NOTICE_ROLL, trail_concealment
 from .edge import CAPABILITY, EDGE, _capability_levels, _edge_levels  # (moved: see edge.py)
 from ...gaps import InstrumentDefect, Unspecified
 from ...loop.sides import _contests_of, seat_named_by, sides_of
-from ...queries.person_q import (BEARING_PARTS, OPINION_MAX, believed_capability, believes, bearing, claim_origin, conflict, contradicts, false_items, held_cites, holds_dispute, proof_kind, stance_toward,
+from ...queries.person_q import (BEARING_PARTS, grievance_fade, OPINION_MAX, believed_capability, believes, bearing, claim_origin, conflict, contradicts, false_items, held_cites, holds_dispute, proof_kind, stance_toward,
                                  strain_carried, takes_side, tie)
 from ...queries.person_q import care as person_care
 # ⚠ THE LEAF, NOT THE PACKAGE'S RE-EXPORT. `manifest/providers.py` imports nothing, so no import
@@ -506,7 +506,7 @@ def _when_consequence_held(w: Any, ctx: Any, hearer: Any, want: bool) -> bool:
     judge.ledger = arguer.ledger
     fx = w.fixtures
     return holds_dispute(judge, subject, fx.get("scar_weight_shift"), fx.get("sworn_bond"), fx.get("deed_counterparty"), fx.get("scar_hold"),
-                         fx.get("scar_primary_mass"), fx.get("kin_bond")) == want
+                         fx.get("scar_primary_mass"), fx.get("kin_bond"), grievance_fade(fx, w.tick)) == want
 
 
 def _when_creed_committed(w: Any, ctx: Any, hearer: Any, want: bool) -> bool:
