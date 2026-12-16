@@ -31,27 +31,6 @@ REPO_ROOT = ci_common.REPO
 _IGNORE_DIRS = {'.git'}
 
 
-def _gate_jobs():
-    """No longer parsed. Returns [] — deliberately, and permanently.
-
-    This used to import `tools/ci_gate_coverage.py`, the single owner of workflow parsing, so
-    that path references inside CI job bodies were checked too. `ci_gate_coverage.py` was
-    RETIRED 2026-08-21 (culling wave 3, ED-IN-0194): its subject was this repository's own gate
-    wiring, not the game, which is what `CLAUDE.md` §0.1 pt 5's load-bearing predicate excludes.
-
-    WHAT IS LOST, said plainly rather than left for the next reader to discover: path references
-    that appear ONLY inside a `.github/workflows/*.yml` job body are no longer resolved by this
-    checker. Everything else it checks — ledger entries, registry rows, doc cross-references —
-    is unaffected, and a dead tool path in a workflow now fails the obvious way instead, by the
-    workflow step erroring on a missing file.
-
-    The function is kept rather than inlined because its two callers already handle an empty
-    result, and a stub that documents a deliberate gap is more honest than a silently deleted
-    branch.
-    """
-    return []
-
-
 def get_all_repo_files():
     """Return the set of all repo-relative file paths in the working tree."""
     files = set()
@@ -323,9 +302,8 @@ def check_ci_registry_coverage(all_files):
 
     Three checks:
       (a) every registry `path:` exists on disk;
-      (b) every non-empty `ci_job:` names a real job id in valoria-ci.yml, AND that job
-          actually invokes the tool (b2) -- a row recording intent rather than fact is
-          worse than no row, because it is read as evidence of coverage;
+      (b) every non-empty `ci_job:` names a real job id in valoria-ci.yml, (whether
+          that job invokes the tool is not checked: the workflow is the authority on what runs);
       (c) every `python[3] tools/X.py` invocation anywhere in valoria-ci.yml has a
           corresponding `path: tools/X.py` entry somewhere in the registry.
 
@@ -358,80 +336,6 @@ def check_ci_registry_coverage(all_files):
         if path and path not in all_files:
             violations.append(f"ci_checks_registry.yaml: path does not exist on disk: {path}")
         ci_job = e['ci_job']
-        # (b2) THE JOB MUST ACTUALLY INVOKE THE TOOL, not merely exist. Checking only that the
-        # job id is real let `scope_ratchet.py` carry `ci_job: validators-report` for the whole
-        # period in which NO workflow invoked it — its notes said it "rides valoria_local", and
-        # nothing runs valoria_local in CI either (only py_compile), so ED-IN-0112's design lost
-        # its CI half in the 2026-08-01 job collapse with the registry still asserting otherwise.
-        # A registry that records intent rather than fact is worse than none: it is read as
-        # evidence of coverage. ED-IN-0118.
-        if ci_job and ci_job in job_ids and path:
-            parsed = _gate_jobs()
-            if not parsed:
-                # NEVER SILENT. If workflow parsing is unavailable this sub-check cannot run, and a
-                # blocking gate whose sub-check evaporates without a word is the "clean over
-                # nothing" class this file exists to detect. Recorded once, as check (d) does.
-                if "ci_job invocation join RETIRED" not in " ".join(errors):
-                    errors.append(
-                        "ci_job invocation join RETIRED 2026-08-21 (culling wave 3, ED-IN-0194): "
-                        "tools/ci_gate_coverage.py owned workflow parsing and is gone, so a "
-                        "registry row's `ci_job:` claim is no longer cross-checked against the "
-                        "workflow that would run it. This is a DELIBERATE GAP, not a fixable "
-                        "import failure — do not restore the parser to close it. The rows are "
-                        "documentation now; the workflow itself is the authority on what runs, "
-                        "and a row naming a dead job costs a stale comment rather than a missed "
-                        "gate."
-                    )
-            else:
-                job = next((j for j in parsed if j['id'] == ci_job), None)
-                invoked = {c['script'] for c in (job.get('tool_commands') or [])} if job else set()
-                if job is None:
-                    # TWO PARSERS, TWO GRAMMARS. `job_ids` above accepts `[a-zA-Z][\w-]*` while
-                    # ci_gate_coverage's JOB_RE accepts only `[a-z0-9][a-z0-9-]*` — so a job named
-                    # with an underscore or a capital (`my_job`, `Unit_Tests`) is a real job id here
-                    # and invisible there. Without this branch the row would skip BOTH checks below
-                    # and pass in silence, which is precisely the defect this join was added to
-                    # close, reproduced inside the fix. Latent today (every job name is
-                    # lowercase-hyphen) and reported rather than fatal, because the divergence is
-                    # the parsers' fault and not the registry's.
-                    errors.append(
-                        f"ci_job invocation join SKIPPED for {path}: job {ci_job!r} exists in the "
-                        f"workflow but tools/ci_gate_coverage.py did not parse it (its JOB_RE takes "
-                        f"only lowercase/digit/hyphen names). Coverage for this row is UNVERIFIED."
-                    )
-                elif job.get('compiles_only'):
-                    # COMPILING A TOOL IS NOT RUNNING IT. This is the precise laundering path the
-                    # emptiness guard below left open: scope_ratchet's row claimed coverage via
-                    # valoria_local, which CI only ever py_compile's, so pointing the row at
-                    # `syntax-check` would have satisfied a check that merely required the job to
-                    # exist. Narrow on purpose — an earlier, broader version of this branch ("no
-                    # tools/ script and no pytest root") false-positived on `lanchester-signature`,
-                    # which legitimately invokes its script as a MODULE (`python3 -m
-                    # mass_battle.lanchester_signature`) and so parses to no tool_commands at all.
-                    violations.append(
-                        f"ci_checks_registry.yaml: {path} declares ci_job {ci_job!r}, which only "
-                        f"COMPILES sources (py_compile) — compiling a tool is not running it, so "
-                        f"the row claims coverage that job does not provide"
-                    )
-                elif invoked and path not in invoked:
-                    violations.append(
-                        f"ci_checks_registry.yaml: {path} declares ci_job {ci_job!r}, but that job "
-                        f"never invokes it — the row claims CI coverage the workflow does not provide"
-                    )
-                elif not invoked and os.path.splitext(os.path.basename(path))[0] \
-                        not in (job.get('runnable') or ''):
-                    # THE SAFE HARBOR. A job with no PARSED tools/ command used to pass any row
-                    # unchallenged — so `ci_job: unit-tests` (pytest only) laundered a false claim
-                    # exactly as `ci_job: syntax-check` did before the compiles-only branch closed
-                    # that one. But "no parsed commands" is not "covers nothing":
-                    # lanchester-signature runs its script as a MODULE (`python3 -m
-                    # mass_battle.lanchester_signature`), which TOOL_CMD_RE cannot see. The stem
-                    # test separates them — it appears in that job's text and not in unit-tests'.
-                    violations.append(
-                        f"ci_checks_registry.yaml: {path} declares ci_job {ci_job!r}, and that job "
-                        f"neither invokes it nor mentions it anywhere — the row claims coverage no "
-                        f"command in that job provides"
-                    )
         if ci_job and ci_job not in job_ids:
             violations.append(
                 f"ci_checks_registry.yaml: ci_job {ci_job!r} (path={path}) is not a job id "

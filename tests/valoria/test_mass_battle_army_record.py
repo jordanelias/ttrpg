@@ -189,7 +189,7 @@ def test_commander_post_naming_no_unit_is_refused():
 def _field(oob_a, oob_b, seed=7):
     return massbattle.resolve_field(MassBattleInput(
         weights=((10,), (10,)), territory=None, fort_level=0.0, stances=(0.0, 0.0), walls_dr=None, origin=None,
-        loyalties=(0.0, 0.0), loyalty_gain=0, geography={}, condition_scale=FULL,
+        geography={}, condition_scale=FULL,
         orders_of_battle=(oob_a, oob_b)), draw.seeded(draw.H2("test_mass_battle_army_record", seed)))
 
 

@@ -24,8 +24,8 @@ separately below, matching that job's own internal grouping.
 |---|---|---|---|
 | `ci_register_size_check.py` | `register-sizes` | blocking | Token-threshold enforcement on governed files (session log, ledgers, registers, canonical_sources) |
 | `ci_hooks_verifier.py` | `hooks-verifier` | blocking | Enforcement architecture intact: hooks wired, skeleton limits |  **[RETIRED 2026-08-21 — culling waves 1-3, ED-IN-0194; at `FORK:1e4c6f4`]**
-| `ci_co_file_checker.py` | `co-file-check` | blocking | Co-file requirements (design→canonical_sources, patch→propagation_map, sim→coverage_matrix) |
-| `ci_editorial_checker.py` | `editorial-check` | blocking | Editorial paths carry `[EDITORIAL]`/`[PROVISIONAL]` markers |
+| `ci_co_file_checker.py` | `co-file-check` | blocking | Co-file requirements (patch→propagation_map, sim→coverage_matrix) |
+| `ci_editorial_checker.py` | `editorial-check` | blocking | The editorial path (`canon/03_`) carries `[EDITORIAL]`/`[PROVISIONAL]` markers |
 | `ci_naming_check.py` | `naming-check` | blocking | Naming invariant gate over `enforce: block` entries in `references/names_index.yaml` |
 | `ci_names_consistency.py` | `names-consistency` | blocking | descriptor/proper-noun registry mirrors agree with `names_index.yaml` |
 | `ci_naming_check.py --warn` | `validators-report` | report-only | Naming-drift lint over every `enforce: warn` entry in `names_index.yaml` (merged in from `ci_names_check.py`, 2026-08-23) |

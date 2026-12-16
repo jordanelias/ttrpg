@@ -19,6 +19,7 @@
 #   case         the NPC case this person is  (`engine/season/cases/NPC*.yaml`)
 #   name         the person's name, from the case
 #   institution  which body they answer to, or null for an unaffiliated life
+#   age_years    how old they are, in whole years (R04.c2d B37.09: drafted from role; no source authors one). Hand-authored: `--build` does not write it and would drop it
 #   home         the building they are seated in  (`engine/season/venues.yaml`, canonical settlement)
 #   want         what they want, in the case's own words
 #   concerns     the case id of the person their want is about
@@ -31,6 +32,7 @@ meta:
 npcs:
 - case: NPC-088
   name: Carin Vedel
+  age_years: 29   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Copyist
   institution: Einhir
   home: b_s_026_workshop
   want: A person holding no office, post, or command must be able to perform a repeated, multi-week task
@@ -40,6 +42,7 @@ npcs:
   tie: institution
 - case: NPC-087
   name: Uwe Askeland
+  age_years: 53   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Buditel
   institution: Einhir
   home: b_s_026_workshop
   want: A person with no office must be able to run a recurring, location-bound activity whose ongoing
@@ -48,6 +51,7 @@ npcs:
   tie: institution
 - case: NPC-086
   name: Joren Bergvall
+  age_years: 41   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Guild Surveyor
   institution: Guild
   home: b_s_006_guildhall
   want: A technical specialist's field data must be able to exist as a persistent evidence object with
@@ -57,6 +61,7 @@ npcs:
   tie: institution
 - case: NPC-075
   name: Orm
+  age_years: 59   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Second Senior Warden
   institution: null
   home: b_s_001_market
   want: A person's decision to continue an exhausting, unrewarded maintenance labor (repairing breaches
@@ -66,6 +71,7 @@ npcs:
   tie: neighbour
 - case: NPC-005
   name: Sigrid Torsvald
+  age_years: 34   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: TS Riskbreaker
   institution: Crown
   home: b_s_001_court
   want: An act she performs must be able to leave no attributable trace back to her, her order, or her
@@ -74,6 +80,7 @@ npcs:
   tie: roof
 - case: NPC-010
   name: Dalla Virke
+  age_years: 44   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Syndicate Broker
   institution: Guild
   home: b_s_006_guildhall
   want: A non-faction, non-institutional actor must be able to hold and trade a resource (information,
@@ -83,6 +90,7 @@ npcs:
   tie: institution
 - case: NPC-012
   name: Rikard Solberg
+  age_years: 48   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Schoenland Factor
   institution: null
   home: b_s_001_townhouse
   want: A single office-holder's personal, unstated motive must be able to measurably bias every decision
@@ -92,6 +100,7 @@ npcs:
   tie: neighbour
 - case: NPC-002
   name: Maret Uln
+  age_years: 36   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Practitioner / Succession Fallback
   institution: null
   home: b_s_002_market
   want: Performing a Thread operation as part of ordinary intelligence work must cost the practitioner
@@ -101,6 +110,7 @@ npcs:
   tie: neighbour
 - case: NPC-004
   name: Sæmund Haelgrund
+  age_years: 43   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Field Inquisitor
   institution: Church
   home: b_s_036_cathedral
   want: A completed investigation must be able to produce a plausible-but-wrong conclusion that its holder
@@ -110,6 +120,7 @@ npcs:
   tie: named
 - case: NPC-033
   name: Kolbrun Thale
+  age_years: 45   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Spymaster
   institution: Löwenritter
   home: b_s_014_barracks
   want: An office must be able to be the sole official channel between an institution and an entire class
@@ -119,6 +130,7 @@ npcs:
   tie: named
 - case: NPC-083
   name: Hedda Kronvald
+  age_years: 48   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Governor of Ehrenfeld
   institution: Crown
   home: b_s_001_court
   want: A governor must be able to spend a limited, renewing per-season budget across a menu of distinct
@@ -128,6 +140,7 @@ npcs:
   tie: institution
 - case: NPC-008
   name: Peder Almstedt
+  age_years: 51   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Ministry Bureaucrat
   institution: Parliament
   home: b_s_018_hall
   want: A bureaucratic office-holder must be able to make any action that changes how the governing body
@@ -137,6 +150,7 @@ npcs:
   tie: named
 - case: NPC-038
   name: Arnlod Olafsson
+  age_years: 64   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Cardinal Justice
   institution: Church
   home: b_s_036_cathedral
   want: An institution's investigative-and-punitive branch must have a single named superior whose sponsorship,
@@ -146,6 +160,7 @@ npcs:
   tie: named
 - case: NPC-013
   name: Aldric Tormann
+  age_years: 59   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Fourth Cardinal
   institution: Church
   home: b_s_036_cathedral
   want: An office-holder must be able to take a repeatable seasonal action that reliably improves one
@@ -155,6 +170,7 @@ npcs:
   tie: named
 - case: NPC-007
   name: Annika Feldhaus
+  age_years: 42   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Guilds Representative
   institution: Guild
   home: b_s_006_guildhall
   want: A faction representative must be able to repeatedly grow one faction stat at the direct, automatic
@@ -164,6 +180,7 @@ npcs:
   tie: named
 - case: NPC-071
   name: Torvi Heljason
+  age_years: 37   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Legal Advisor to Baralta
   institution: Hafenmark
   home: b_s_002_inn
   want: A ruler's formal legal advisor must be able to give her frank counsel without that act of advising
@@ -173,6 +190,7 @@ npcs:
   tie: named
 - case: NPC-034
   name: Gustav Linder
+  age_years: 47   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Archbishop's Representative / Father
   institution: Church
   home: b_s_036_cathedral
   want: A person embedded in one institution's inner circle must be able to be the single necessary formal
@@ -182,6 +200,7 @@ npcs:
   tie: named
 - case: NPC-020
   name: Almud Almqvist
+  age_years: 58   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: King
   institution: null
   home: b_s_002_cottage
   want: A single leader must be able to face several independent, ongoing pressure sources in one season
@@ -191,6 +210,7 @@ npcs:
   tie: neighbour
 - case: NPC-021
   name: Arne Himlensendt
+  age_years: 66   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Confessor
   institution: null
   home: b_s_003_market
   want: A leader whose personal faith is intact must be able to have that faith privately challenged by
@@ -200,6 +220,7 @@ npcs:
   tie: neighbour
 - case: NPC-050
   name: Inge Baralta
+  age_years: 49   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Duchess
   institution: Crown
   home: b_s_001_court
   want: A leader must be able to build a multi-season positioning campaign toward a higher seat that only
@@ -210,6 +231,7 @@ npcs:
   tie: roof
 - case: NPC-052
   name: Magnus Vaynard
+  age_years: 61   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Duke
   institution: null
   home: b_s_003_inn
   want: A leader's personal, private research into a dangerous or forbidden knowledge domain must be able
@@ -219,6 +241,7 @@ npcs:
   tie: neighbour
 - case: NPC-070
   name: Lisbeth Ehrenwall
+  age_years: 57   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Grandmaster
   institution: null
   home: b_s_003_cottage
   want: A standing military institution nominally loyal to a ruler must be able to progressively reassess
@@ -228,6 +251,7 @@ npcs:
   tie: neighbour
 - case: NPC-003
   name: Yrsa Vossen
+  age_years: 52   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: RM Leader
   institution: null
   home: b_s_004_market
   want: A person recognized as a movement's leader must be able to exert real influence and be targeted
@@ -238,6 +262,7 @@ npcs:
   tie: neighbour
 - case: NPC-032
   name: Lenneth Almqvist
+  age_years: 54   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Queen
   institution: null
   home: b_s_004_inn
   want: A person with a genuine political programme and real institutional standing must be able to have
@@ -247,6 +272,7 @@ npcs:
   tie: neighbour
 - case: NPC-031
   name: Torben Almqvist
+  age_years: 28   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Prince
   institution: court
   home: b_s_001_court
   want: A minor political heir must be able to start with no fixed ideological alignment, such that his
@@ -256,6 +282,7 @@ npcs:
   tie: institution
 - case: NPC-030
   name: Elske Almqvist
+  age_years: 26   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Princess
   institution: court
   home: b_s_001_court
   want: A person with no independent action economy, off the primary board entirely, must still be able
@@ -265,6 +292,7 @@ npcs:
   tie: institution
 - case: NPC-001
   name: Edeyja
+  age_years: 63   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Warden-Chief
   institution: null
   home: b_s_004_cottage
   want: The single most capable person in a specialized domain must be structurally unable to communicate
@@ -274,6 +302,7 @@ npcs:
   tie: neighbour
 - case: NPC-006
   name: Halvar Brandt
+  age_years: 38   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Officer
   institution: Löwenritter
   home: b_s_014_barracks
   want: A person holding a seat on a faction's collective decision-making body must be able to have his
@@ -283,6 +312,7 @@ npcs:
   tie: named
 - case: NPC-009
   name: Gerik Strand
+  age_years: 60   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Crown Minister
   institution: court
   home: b_s_001_court
   want: A person holding a formal administrative post must be able to personally perform, and be credited
@@ -292,6 +322,7 @@ npcs:
   tie: institution
 - case: NPC-011
   name: Alexios Laskaris
+  age_years: 31   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Doux
   institution: Altonian
   home: b_s_007_barracks
   want: A foreign noble holding a governing title in another realm's territory must be able to periodically
@@ -301,6 +332,7 @@ npcs:
   tie: neighbour
 - case: NPC-035
   name: Theodor Kreutz
+  age_years: 41   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Royal Guard Captain
   institution: Löwenritter
   home: b_s_014_barracks
   want: A person holding a formal military post must be able to have his loyalty specifically bound to
@@ -310,6 +342,7 @@ npcs:
   tie: institution
 - case: NPC-036
   name: Wilhelm Voss
+  age_years: 53   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Royal Marshal
   institution: Crown
   home: b_s_001_court
   want: A person holding a specific named Crown command post must be able to exist as more than an identity
@@ -319,6 +352,7 @@ npcs:
   tie: institution
 - case: NPC-037
   name: Annalie Reichard
+  age_years: 50   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Lord Treasurer
   institution: Church
   home: b_s_036_cathedral
   want: A named character's faction affiliation, once established in one source document, must be able
@@ -329,6 +363,7 @@ npcs:
   tie: institution
 - case: NPC-039
   name: Magnus Klapp
+  age_years: 55   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Cardinal
   institution: Church
   home: b_s_036_cathedral
   want: A Church figure must be able to be one of several standing candidates for a specific high ecclesiastical
@@ -338,6 +373,7 @@ npcs:
   tie: institution
 - case: NPC-040
   name: Osten Jarnstal
+  age_years: 61   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Cardinal
   institution: Church
   home: b_s_036_cathedral
   want: A Church figure must be able to be a standing candidate for a specific named virtue-seat, distinct
@@ -346,6 +382,7 @@ npcs:
   tie: institution
 - case: NPC-041
   name: Aldric Hann
+  age_years: 46   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: RM Visible Leadership
   institution: Church
   home: b_s_036_cathedral
   want: A faction operating partly underground must be able to have leadership that operates in a visible,
@@ -355,6 +392,7 @@ npcs:
   tie: named
 - case: NPC-072
   name: Olaf Geirson
+  age_years: 52   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Military Commander
   institution: Löwenritter
   home: b_s_014_barracks
   want: A named military commander sitting on a faction's inner governing council must be able to exercise
@@ -364,6 +402,7 @@ npcs:
   tie: institution
 - case: NPC-073
   name: Björn Holdar
+  age_years: 62   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Senior Jarl of the Western Highlands
   institution: null
   home: b_s_005_croft
   want: A named seat on a faction's ruling council must be able to cast a distinct position on faction-wide
@@ -372,6 +411,7 @@ npcs:
   tie: named
 - case: NPC-074
   name: Ingrid Stenskald
+  age_years: 55   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Skald-Chief
   institution: null
   home: b_s_006_market
   want: A council seat tied to a cultural or historical-keeper role must be able to cast a position on
@@ -381,6 +421,7 @@ npcs:
   tie: named
 - case: NPC-080
   name: Vidar Haldorsen
+  age_years: 40   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Riskbreaker
   institution: null
   home: b_s_006_inn
   want: A person must be able to hold a hard floor of zero in a perceptual capacity that governs whether
@@ -390,6 +431,7 @@ npcs:
   tie: neighbour
 - case: NPC-081
   name: Uta Falkenrath
+  age_years: 39   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Commune Representative
   institution: null
   home: b_s_006_cottage
   want: A polity's highest office must be able to become vacant through its sitting holder's fall (defeat,
@@ -398,6 +440,7 @@ npcs:
   tie: neighbour
 - case: NPC-082
   name: Njal Torberg
+  age_years: 49   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Military Jarl
   institution: null
   home: b_s_008_croft
   want: A subordinate's loyalty must be able to attach to an abstract cause or identity rather than to
@@ -407,6 +450,7 @@ npcs:
   tie: neighbour
 - case: NPC-084
   name: Frieda Kessler
+  age_years: 56   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Zunftmeisterin
   institution: null
   home: b_s_009_market
   want: An internal faction leader must be able to hold and publicly argue a position that runs contrary
@@ -417,6 +461,7 @@ npcs:
   tie: neighbour
 - case: NPC-085
   name: Nessa Grindvold
+  age_years: 33   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Guild Advocate
   institution: court
   home: b_s_001_court
   want: A guild's autonomy or privileges must be able to be formally challenged by the ruling authority's
@@ -426,6 +471,7 @@ npcs:
   tie: institution
 - case: NPC-089
   name: Zoe Palaiologina
+  age_years: 38   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Katepano
   institution: null
   home: b_s_009_inn
   want: A foreign power's posture toward a neighboring territory must be selectable, on a recurring basis,
@@ -436,6 +482,7 @@ npcs:
   tie: neighbour
 - case: NPC-090
   name: Stephanos Doukas
+  age_years: 45   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Kommerkiarios
   institution: null
   home: b_s_009_cottage
   want: A trade relationship between two polities must be able to be governed by a specific pre-existing

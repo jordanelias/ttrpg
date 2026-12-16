@@ -19,7 +19,7 @@ from ..data.requires import binding_from_act
 from ..data.verbs import DISPOSAL_EVENTS
 from ..data.rosters import (BINDS_BASES, FOUNDED_CONFERRAL, FOUNDED_REVOCATION, FOUNDER_KEEPS, RELEASABLE_KINDS,
                             RUNG_KINDS, is_season_count)
-from ..gaps import Forbidden, Unowned, Unspecified
+from ..gaps import Forbidden, Refusal, Unowned, Unspecified, refusal_of
 from ..queries.person_q import ABOUT_KEYS
 from ..queries.world_q import (BAN_KIND, DETAIN_KIND, DOCKET_CASE, DOCKET_PETITION, WAR_MOOD, commands, docketed, founded_office_id,
                                founded_post, founds_over, members, opened_by_acts, place_of, restrained)
@@ -28,6 +28,7 @@ from ..queries.world_q import CLAIM_MOOD, casus_ground, faction_props
 # v12 B24a.01: CR-36's reader of a held `resolution` lives in `queries/world_q.py` (the `consent` stem reads it too, and `queries/` may not import
 # `loop/`); asked here by `_req_confer` and `_req_revoke`.
 from ..queries.world_q import confirming_resolutions
+from ..queries.world_q import inherited_from      # B37p.03: the estate claim's one predicate, asked again by `_eff_succeed`
 from ..data.rosters import CASUS_GROUNDS     # the trace's list of the grounds asked; which holds is `casus_ground`'s
 from ..state.carriers import Office, operand_of, subject_of
 from ..trace_log import TRACE
@@ -117,7 +118,7 @@ def _refuse_at(clause: str, ids: str, said: Optional[str] = None) -> Answer:
 
 
 @requires_predicate("confer", clauses=("office", "basis", "term", "conferee", "purview", "nomination", "self_across_chains", "held",
-                                       "displacement"))
+                                       "displacement", "banned"))
 def _req_confer(w: "World", a: "Act") -> Answer:
     """Part E, IN FULL: *"the office's **conferral basis**, and 1-per-object: no live `hold` on the
     object, **or** the holder-Proposition has zero live `commit` (§54 it. 20)"*.
@@ -144,7 +145,7 @@ def _req_confer(w: "World", a: "Act") -> Answer:
     `term` (B21.01: the act declares a term that is no positive whole number), `conferee`, `purview` (G3's `may_fill`), `nomination` (v11 CR-36,
     B21c.04: a `nominated` seat with no confirming resolution held, `confirming_resolutions`), `self_across_chains`
     (B21.61: the conferrer seats himself on a seat of another faction than the seat he exercises), `held` (1-per-object: the seat is held and the conferral is to its own holder or
-    displaces one who carries a live `commit`) and `displacement` (T-o over the incumbent). The trace phrase beside each is the
+    displaces one who carries a live `commit`), `displacement` (T-o over the incumbent) and `banned` (S-R04.c2.04: the conferee holds a live `ban` reaching the seat's rung). The trace phrase beside each is the
     sentence the REM-14 rows have always carried."""
     obj = office_named_by(a)
     if not obj or not isinstance(obj, str) or obj not in w.offices:
@@ -169,6 +170,10 @@ def _req_confer(w: "World", a: "Act") -> Answer:
                           "a confer on a conferee who is no living person the world holds")
     if not may_sit(w, conferee):           # B21.60: a seat is held by an individual -- the gate's own `may_sit`, asked early
         return _refuse_at("conferee", f"{a.actor} to {conferee!r}", "a confer on a conferee who is a cohort, not an individual")
+    if restrained(w, conferee, BAN_KIND, at=off.rung):
+        # S-R04.c2.04: A MAN BARRED FROM THE SEAT IS NOT RE-CONFERRED -- the ban `_eff_confer` declines on, asked here as `_req_succeed` asks
+        # it, so the refusal names its clause (`confer.banned`) where the fold's own decline left `confer.refused` with nothing observed.
+        return _refuse_at("banned", f"{a.actor} to {conferee!r} on {obj!r}", "a confer on a man a live ban bars from the seat's rung")
     if not may_fill(w, a.actor, a.via, off):
         # G3: the seat exercised does not reach the seat conferred
         return _refuse_at("purview", f"{a.actor} via {a.via!r} on {obj!r}",
@@ -232,6 +237,12 @@ def _req_succeed(w: "World", a: "Act") -> Answer:
     name and which now leaves its trace row like every other refusing branch."""
     seat = subject_of(a)                   # a non-string `subject` (a list is unhashable) reads as "": refused, never raised
     if seat not in w.offices:
+        # B37p.03 (CP-T10-07, AM-F-02): AN ESTATE OBJECT, a Record or a Rung a dead man left (`World.estates`), under the `inheritance` basis --
+        # admitted for exactly its heir while nobody holds it (`world_q.inherited_from`, which `_eff_succeed` asks again); anybody else's is `claim`.
+        if seat and any(seat in e["objects"] for e in w.estates.values()):
+            if inherited_from(w, a.actor, seat) is not None:
+                return ADMITTED
+            return _refuse_at("claim", f"{a.actor} on {seat!r}", "an estate claim by one who is not its heir")
         return _refuse_at("operand", f"{a.actor} on {seat!r}")
     if restrained(w, a.actor, BAN_KIND, at=w.offices[seat].rung):
         # a banned man is seated by no route within the banning seat's reach (`confer` declines him, `_req_oblige` 5)
@@ -414,10 +425,11 @@ def _req_establish(w: "World", a: "Act") -> Answer:
     `office resolves` (clause 1: the constructor's refusals, an overlay act `founds_over` refuses, an operand missing),
     `rung held` (2), `conferral basis` (3), `filler`, `re-founding` (4: a different belonging, and an id some other class
     holds, which clause 4's *the id is new* also refuses), `may fill` (5) and `reduction is revocation`."""
-    try:
-        off = office_founded_by(w, a)      # v11 CR-25: the overlay keys, else the derivation from subject and via
-    except (Unowned, Unspecified, Forbidden):
-        # the constructor refused it: translated, never filled
+    # v11 CR-25: the overlay keys, else the derivation from subject and via. GO-10 (B41.03): the constructor's refusal comes back as a
+    # `Refusal` value (`gaps.py::refusal_of`) and is translated, never filled.
+    off = refusal_of(lambda: office_founded_by(w, a),
+                     (Unowned, "office refused"), (Unspecified, "office refused"), (Forbidden, "office refused"))
+    if isinstance(off, Refusal):
         return _refuse_at("office resolves", f"{a.actor} via {a.via!r}", "an establish the office's constructor refused")
     if off is None:
         described = office_described_by(a)

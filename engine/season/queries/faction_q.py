@@ -53,10 +53,11 @@ from __future__ import annotations
 
 from dataclasses import dataclass, fields
 
-from .world_q import WAR_MOOD, at_war, establishment_of, members  # noqa: F401 -- v11 CR-87: the first two MOVED to `world_q` (the war context's `enemies_heard` reads `at_war`, and this module imports `world_q`, so the reverse import would be a cycle); re-exported so every `faction_q.at_war` caller reads the one owner
+from .world_q import at_war, establishment_of, members  # noqa: F401 -- v11 CR-87: the first MOVED to `world_q` (the war context's `enemies_heard` reads `at_war`, and this module imports `world_q`, so the reverse import would be a cycle); re-exported so every `faction_q.at_war` caller reads the one owner
 from .world_q import density, enclosing_territory, footprint, provinces_of, residence_of, sovereign_fraction
 from .world_q import head  # noqa: F401 -- B21.65: MOVED to `world_q` (`opinion_of` regards the present head and this module imports `world_q`, so a definition here is a cycle); re-exported, the `at_war` precedent above, so `faction_q.head` is the one owner's function object
-from ..data.rosters import RECORD_KIND_KEYS, territory_id_of, territory_weight_of
+from ..data.rosters import RECORD_KIND_KEYS, SITE_OWNER, territory_id_of, territory_weight_of
+from .world_q import holder_faction_of
 from ..gaps import Unspecified
 # B21b.13 (CR-91 (4)): `civil_war` reads the sovereign's seats (the realm's rung kind) and the vassal oaths sworn to them.
 from .world_q import REALM_KIND
@@ -77,6 +78,13 @@ class Faction:
     holdings: list
     seats: list
     head: "str | None"
+
+
+def owner_of(w: World, site) -> "str | None":
+    """B11F1.01 (CR-106 (c)): THE ONE OWNER OF OWNERSHIP -- the faction Proposition id a Site belongs to: its KIND's `site_owner` cell where one is set, else the faction
+    holding its rung (`world_q.holder_faction_of`; `None` where nobody does). There is no `Site.owner` field and no `hold` on a Site: the kind row decides the first, and
+    the rung's holder the second, so neither has a second home to drift from. No kind and no faction is named here; the exception is data on the kind row."""
+    return SITE_OWNER[site.kind] or holder_faction_of(w, site.rung)
 
 
 def resolve(w: World, prop: str) -> Faction:
@@ -139,13 +147,6 @@ def standing(w: World, prop: str, rung_id: str) -> FactionStanding:
     return FactionStanding(footprint=fp, present=present, persons=persons,
                            sovereign_share=share, undetermined=undetermined,
                            provinces=tuple(provinces_of(w, rung_id).get(prop, ())))
-
-
-def holdings(w: World, prop: str) -> list:
-    """The standalone Query `20-ii`'s instruction names (`faction_q.{holdings, ...}`) -- §B.6.1's
-    `holdings` field, over `resolve` rather than re-derived: `resolve(w, prop).holdings` IS this
-    answer, and duplicating the walk here would be `CLAUDE.md` §8's second copy of one rule."""
-    return resolve(w, prop).holdings
 
 
 def subordinates(w: World, seat: str) -> list:

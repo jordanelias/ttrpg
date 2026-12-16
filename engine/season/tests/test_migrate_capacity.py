@@ -217,7 +217,8 @@ def test_19c_a_migrate_from_chain_a_to_chain_b_changes_residence_and_a_move_does
     ended = [t for t in w.tenures if t.subject == who and t.kind == world_q.RESIDE_KIND
              and not t.live]
     assert [(t.object, t.until) for t in ended] == [(home, w.tick)], ended
-    assert w.persons[who].travel_leg == [there, there], "a migration is a journey too"
+    # B22.08 close (`H-140`, `_eff_migrate`'s backstop): the `move` already stood him in `there`, so the `migrate` settles him and makes no second journey (one leg, the move's).
+    assert w.persons[who].travel_leg == [there], "a migrant already standing in his destination made a second journey"
 
 
 def test_19c_a_migrate_declines_where_it_changes_no_residence_and_where_the_ladder_refuses():

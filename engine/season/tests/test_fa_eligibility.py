@@ -10,6 +10,8 @@ from __future__ import annotations
 
 import pytest
 
+from engine.substrate import composition
+
 from ..data.matrix import WriteClass
 from ..data.verbs import VERB_TABLE
 from ..boot.realm import build_realm
@@ -77,7 +79,7 @@ def _confer_terms(w, seat, to):
     row = manifest.resolve("contest", prize)
     inp = sigma.contest_input(w, parties, verb="confer", subject=subject, room=rung, via=VIA, heard_by=row["heard_by"],
                               seat=seat_named_by(w, act, prize))
-    return dict(sigma._composed_terms(inp))
+    return dict(composition.require(sigma.OBSTACLE_ROLE)(inp)[1])
 
 
 def test_cross_chain_term_reads_zero_at_control():

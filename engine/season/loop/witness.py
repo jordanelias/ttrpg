@@ -45,10 +45,10 @@ from ..data.verbs import EVENT_KINDS
 # `decision/` (`refracted_confidence` takes no world-derived number: `decision/` stays an island, AX-2).
 # CONVENTION, no scan reads this step's person reads; AX-7's governors are widened by hunk H-L0-11.
 from ..epistemic import (SEEN_PREDICATE, _public_edge_ends, act_refs, changes_only_held_claims,
-                         claim_subjects, deposit_anchor, held_claim_ids, holds_trail, live_channels,
+                         claim_subjects, deposit_anchor, deposit_holder_on, held_claim_ids, hold_holder_news, holds_trail, live_channels,
                          non_anchor_subjects, notice, notice_on, observers_for, seen_of, seen_showing, seen_subject)
 from ..queries import cache, world_q
-from ..queries.person_q import LedgerReader, addressed_to, addressees_of, conflict, content_value, drifted, ledger_weigh, refracted_confidence   # `content_value`: moved to person_q at B11.71, still importable from here
+from ..queries.person_q import HELD_BY_PREDICATE, LedgerReader, addressed_to, addressees_of, conflict, content_value, drifted, ledger_weigh, refracted_confidence   # `content_value`: moved to person_q at B11.71, still importable from here
 from ..queries.world_q import hold_force
 from ..state.attribution import event_by_id, actor_of, anchor_of, causing_act
 from ..state.carriers import Claim, Event, Said
@@ -71,7 +71,7 @@ NOTICE_FAILURE, NOTICE_PARTIAL, NOTICE_OVERWHELMING = (DEGREE_LABEL[d] for d in 
 FINDING_NONE_DEPOSIT_ARMS = roster("finding_none_deposit_arms")
 
 # B11.83: THE `absent` PREDICATE (`rosters.yaml: absence_claim`) is one predicate with one meaning: it is no `requires` grammar stem (a world fact `record`
-# would pair), no `seen` or `content:` predicate and no emitted event kind (`person_q._check_intent_claim`'s refusal, for the same reason).
+# would pair), no `seen` or `content:` predicate and no emitted event kind.
 if ABSENT_PREDICATE in REQUIRES_STEMS or ABSENT_PREDICATE in EMITTED_KINDS or ABSENT_PREDICATE in (SEEN_PREDICATE, RECORD_CONTENT.get("predicate")):
     raise SystemExit(f"rosters.yaml: absence_claim.claim.predicate {ABSENT_PREDICATE!r} is already a predicate another reader answers")
 
@@ -309,8 +309,8 @@ def _refract(c: Claim, p, channel: str, gain: float, act=None, weigh=None,
     decides WHETHER to refract (the gain is live and the witness is not the act's own actor); this
     decides HOW MUCH, and only the confidence moves -- id, value, source and chain are `c`'s.
     `act`/`weigh` reach `dissents`' act-level term (`H-201`): passed by the two deposits that report
-    an act happening (event-kind and `seen`), `None` from the other three. `fx` is the world's Fixtures, whose
-    `told_claim_credit` row names `H-200`'s gain (CR-19), passed by the caller to every site alike."""
+    an act happening (event-kind and `seen`), `None` from the other three. `fx` is the world's Fixtures (the claim decay
+    `refracted_confidence` reads), passed by the caller to every site alike."""
     return replace(c, confidence=refracted_confidence(p, c, channel, gain, act, weigh, fx))
 
 
@@ -650,9 +650,6 @@ def witness(self, token: Token, events: list[Event]) -> int:
     # is. `0` is the control (0.5 ships, H-199): no deposit is refracted and the barrier is the
     # pre-IN-15 one exactly (no `actor_of` call, no ledger scan).
     gain = w.fixtures.get("refraction_gain")
-    # v10 CR-19 / `H-200`: THE COMPETENCE GAIN is the `told_claim_credit` row's Fixture (`competence_gain`), read through the
-    # world's Fixtures at each `_refract` (a sweep overrides it as any other). `0` is the control and SHIPS: the receiver's
-    # Attunement scales nothing.
     cfx = w.fixtures
     # v11 CR-79 / `H-275`: THE CREDIT GAIN, read and range-checked once per barrier beside `gain`, for
     # the same reason; `_credit` (its docstring) owns what it does. `0` is the control: no told deposit
@@ -873,6 +870,9 @@ def witness(self, token: Token, events: list[Event]) -> int:
         h = hold_force(w, rec.id)
         if h is not None:
             neglected[e.id] = (h.subject, lord)
+    # B38.05 (`20_NARRATIVE_C` edit 2): WHO HOLDS THE SEAT OR RUNG AN EVENT'S `hold` CHANGE OPENED OR CLOSED, per Event, read once before the parallel map (it reads `w.tenures`). `{}` at
+    # `deposit_holder off` (the control): nothing below deposits a holder.
+    held_news = {e.id: hold_holder_news(w, e) for e in events} if deposit_holder_on(w) else {}
     w._in_parallel_map = True
     told: dict = {}                    # Event id -> `_told_items` of it, read at the first hearer who needs it
     for pid, e, channel in fan:
@@ -963,6 +963,16 @@ def witness(self, token: Token, events: list[Event]) -> int:
             # witnessed`, which is what #353 §19.4 means by the substrate of the emergent-narrative
             # claim.
             _deposit(p, c, e)
+        # B38.05: A CHANGE OF HOLDER REACHES EVERYONE THE EVENT'S DEPOSIT REACHES, AS A CLAIM. Each recipient of the deposit above also holds `(object, "held_by", the live holder after
+        # the Event, or None)` for each seat or rung a `hold` change of it opened or closed (`epistemic.hold_holder_news`), at the Event's own source, refraction and confidence -- so a told
+        # succession is hearsay and can be disbelieved, and a person the Event's deposit does not reach (`fan`, the notice draw's Failure among them) keeps the holder he had until a claim lands
+        # (`person_q.believed_holder`, AX-7). A governor reached by purview for a read (`only`) gets the reads alone.
+        if only is None:
+            for n, (obj, holder) in enumerate(held_news.get(e.id, ())):
+                hc = Claim(H(w.world_seed, w.tick, pid, f"held_by:{e.id}:{n}"), pid, obj, HELD_BY_PREDICATE, holder, w.tick, src, conf, "own", self.lap, doer=doer)
+                if refracting:
+                    hc = _refract(hc, p, channel, gain, prior_act, prior_weigh, cfx)
+                _deposit(p, hc, e)
         # B11.60 (`16_PESSIMIST_FI_C` edit 3, R-02): A WITNESS OF AN ENDING HOLDS IT IN THE WORDS A REQUIREMENT READS. For each entity
         # this Event ended (`_ended_entities`, keyed on the receipt the gate minted, never on an event kind or a verb) the witness
         # holds `(entity, exists:<Kind>, 0)` beside the event-kind claim -- one fact, so a belief that a man is dead declines the

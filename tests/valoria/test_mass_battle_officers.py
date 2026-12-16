@@ -149,7 +149,7 @@ def _field_input(a_oob, b_oob, bouts=1, scale=100, interventions=()):
     with open(files.GEOGRAPHY_YAML, encoding='utf-8') as f:
         geo = yaml.safe_load(f)
     inp = MassBattleInput(weights=((1.0,), (1.0,)), territory=None, fort_level=0.0, stances=(0.0, 0.0), walls_dr=None, origin=None,
-                          loyalties=(0.0, 0.0), loyalty_gain=0, geography=geo, condition_scale=scale, members=(('a',), ('b',)), max_bouts=bouts,
+                          geography=geo, condition_scale=scale, members=(('a',), ('b',)), max_bouts=bouts,
                           interventions=interventions)
     return replace(inp, orders_of_battle=(a_oob, b_oob))
 

@@ -183,7 +183,10 @@ def _cohorts(w: World, faction: str) -> list:
 def build(seed: int = 0) -> World:
     """THE `field` ROW'S BUILDER: see the module docstring. Deterministic in `seed` (it draws nothing of its own)."""
     from . import scenarios                                      # lazy: `scenarios` registers this module's row at its own import
-    fixtures = REALM_FIXTURES.sweep("withheld_verbs", tuple(v for v in REALM_FIXTURES.get("withheld_verbs") if v not in UNWITHHELD))
+    # R04.c2d B37.10: a scenario's `hurt` is what a FIELD did to a body, so the spell of illness (natural death) , the mend (B37p.05) and the tend share (B37p.04), all shipped on, are held at their controls here: a body that fell to a
+    # spell, or rose by a mend, would read as hurt (or not) by the field, and the two entries' choosers (`play_surface`, `field_scene`) would see different believed wounds.
+    fixtures = (REALM_FIXTURES.sweep("withheld_verbs", tuple(v for v in REALM_FIXTURES.get("withheld_verbs") if v not in UNWITHHELD))
+                .sweep("illness_rate", 0.0).sweep("age_step", 0.0).sweep("body_mend", False).sweep("tend_share", 1.0))
     w = build_realm(seed, fixtures=fixtures)
     scale = w.fixtures.get("condition_scale")
     for faction, home in ((PLAYED, HOME), (FOE, TARGET)):
@@ -359,9 +362,8 @@ def play(seed: int, policy: Policy, seasons: int = 2) -> Report:
         apply_orders(w, policy)         # a WRITE, the one `on_build` makes: the standing orders are the army's own record, given before any season as `install` raised it
         held.update(w=w, tick0=w.tick, asked=set(), named=_named(w))
         held["before"] = _row(w, held["named"])
-    with _both_postures():
-        out = scenarios.run("field", seed, seasons, pick=None if policy.march is None else pick, on_build=on_build,
-                            host=PlayHost(playing, deciders={FIELD_ROLE: window_decider(policy)} if policy.march is not None else {}))
+    out = scenarios.run("field", seed, seasons, pick=None if policy.march is None else pick, on_build=on_build,      # the `field` row's `scope` widens `march_postures` (`_both_postures`)
+                        host=PlayHost(playing, deciders={FIELD_ROLE: window_decider(policy)} if policy.march is not None else {}))
     w, named = out["world"], held["named"]
     before, after = held["before"], _row(w, named)
     fields = _records(w, held["tick0"])

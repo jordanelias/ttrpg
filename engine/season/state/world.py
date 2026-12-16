@@ -39,7 +39,7 @@ from ..data.matrix import Step, WriteClass, matrix_row, partition_lookup
 from ..data.requires import UNKNOWN, Observation
 from ..data.verbs import EVENT_KINDS
 from ..data.rosters import (
-    COVERT_KINDS, HOLD_OBJECT_KINDS, HOLD_SUBJECT_KINDS, RUNG_KINDS, TENURE_KINDS, ladder_stamp)
+    COVERT_KINDS, ESTATE_OBJECT_KINDS, HOLD_OBJECT_KINDS, HOLD_SUBJECT_KINDS, RUNG_KINDS, TENURE_KINDS, ladder_stamp)
 from ..gaps import Forbidden, InstrumentDefect, NoProducer, ShapeGap, Unowned, Unspecified
 from ..trace_log import TRACE
 from .attribution import actor_of, anchor_of, cover_at_logging
@@ -297,7 +297,7 @@ def _encode_into(v: Any, out: bytearray, ordered: bool = False) -> None:
                 _encode_into(x, out, True)
         else:
             out += b"m%d:" % len(v)
-            for kb, vb in sorted((_canonical(k), _canonical(x)) for k, x in v.items()):
+            for kb, vb in sorted((canonical(k), canonical(x)) for k, x in v.items()):
                 out += kb
                 out += vb
     elif t is _UNKNOWN_TYPE:
@@ -319,7 +319,7 @@ def _encode_into(v: Any, out: bytearray, ordered: bool = False) -> None:
         _encode_into(list(v) if isinstance(v, list) else tuple(v), out, ordered)
     elif isinstance(v, (set, frozenset)):
         out += (b"z%d:" if isinstance(v, frozenset) else b"u%d:") % len(v)
-        for b in sorted(_canonical(x, ordered) for x in v):
+        for b in sorted(canonical(x, ordered) for x in v):
             out += b
     elif getattr(t, "_DECLARED", None) is not None:
         _encode_object(v, sorted(t._DECLARED), out, ordered)
@@ -329,7 +329,7 @@ def _encode_into(v: Any, out: bytearray, ordered: bool = False) -> None:
             f"`state/world.py`'s encoding table has no rule for this type")
 
 
-def _canonical(v: Any, ordered: bool = False) -> bytes:
+def canonical(v: Any, ordered: bool = False) -> bytes:
     """`v`'s canonical, language-neutral encoding (the GO-07 table above `_OBJECT_HEADS`)."""
     out = bytearray()
     _encode_into(v, out, ordered)
@@ -347,7 +347,7 @@ def _entity_digest(obj: Any) -> bytes:
     makes the order structural rather than `Rung.__init__`'s insertion order. `dates` and `docket`
     hold PLAIN DICTS, encoded as mappings sorted by encoded key, so insertion order cannot reach the
     digest either (R4)."""
-    return _canonical(obj)
+    return canonical(obj)
 
 
 _FIELD_NAMES: dict = {}     # class -> its declared field names, read once (a class's fields do not move)
@@ -437,10 +437,14 @@ class SnapshotRefused:
     found: str
 
 
+def digest128(b: bytes) -> str:
+    """The blake2b-128 hex of `b`: the one width every digest of a canonical encoding reads (`World.content_hash`, the fixtures' digest, the offer digests, the pins)."""
+    return hashlib.blake2b(b, digest_size=16).hexdigest()      # [JUSTIFIED: 16 bytes = the 128-bit digest the world's own `content_hash` reads]
+
+
 def fixtures_digest(fixtures: Fixtures) -> str:
     """The blake2b-128 hex of the canonical encoding of every value `fixtures` holds (a swept value moves it)."""
-    # [JUSTIFIED: 16 bytes = the 128-bit digest the world's own `content_hash` already reads]
-    return hashlib.blake2b(_canonical(fixtures._v), digest_size=16).hexdigest()
+    return digest128(canonical(fixtures._v))
 
 
 def encode(w: "World", scenario: "str | None" = None) -> bytes:
@@ -451,7 +455,7 @@ def encode(w: "World", scenario: "str | None" = None) -> bytes:
               ("places_logged", w._places_logged), ("subsistence_shortfall", w._subsistence_shortfall)]
     frames += [(n, getattr(w, n)) for n in w._STATE_COLLECTIONS]
     frames += [(n, list(getattr(w, n))) for n in w._STATE_SEQUENCES]
-    return _canonical((_SNAPSHOT_TAG, tuple(frames)), ordered=True)
+    return canonical((_SNAPSHOT_TAG, tuple(frames)), ordered=True)
 
 
 def register_snapshot_type(cls: type) -> type:
@@ -697,6 +701,12 @@ class World:
         # column declares passes `event_kinds=EVENT_KINDS | {...}` here.
         self.log = EventLog(self.gate, event_kinds, lambda: self.acts.ids(), self._on_logged)
         self.dates: dict[str, dict] = {}
+        # B37p.03 (CP-T10-07, AM-F-02): WHAT EACH DEAD MAN LEFT, `{dead id: {"tick": t, "objects": (sorted ids)}}` -- the objects of his live `hold`s
+        # whose class is in `rosters.yaml: estate_object_kinds`, recorded by `remove_person` before his own edges leave (they leave with him). A NEW OWNER:
+        # no other store keeps which objects a dead man held. Written once per death and only where he held one, never cleared, never rewritten;
+        # game state, so in `_STATE_COLLECTIONS` (a dict entry, `dates`' shape, so the entity snapshot reads it). Nothing is deposited by it.
+        # 'Unclaimed' is read, not stored: an object is claimable while `world_q.hold_force(obj)` is `None`. Read by `world_q.heir_of`.
+        self.estates: dict[str, dict] = {}
         self.docket: list[dict] = []
         self.manifest: dict[str, str] = {}      # S43 -- role -> provider, resolved AT BOOT
         self.step: Optional[Step] = None
@@ -1122,7 +1132,7 @@ class World:
                 return (False,)
             if fields is None:
                 return (True, _entity_digest(obj))
-            return (True,) + tuple(_canonical(getattr(obj, f)) for f in fields)
+            return (True,) + tuple(canonical(getattr(obj, f)) for f in fields)
         if tag == STAGED:
             return sum(d for _, d in self._staged.get(s.ref[1], ()))
         raise InstrumentDefect(f"`state_of` has no reader for a {tag!r} subject ({s.id!r}); an "
@@ -1339,6 +1349,11 @@ class World:
                 "is a CALL-SITE BUG, exactly `NoToken`'s reasoning (`state/gate.py`): whoever called "
                 "this was never handed an open write to mutate inside of.")
         seats = self.seat_holds(who)
+        # B37p.03: HIS ESTATE, read before the closures below (his own edges leave `tenures` with him), written once, beside `_departed`.
+        estate = sorted({t.object for t in self.tenures if t.subject == who and t.kind == "hold" and t.live
+                         and self.class_of(t.object) in ESTATE_OBJECT_KINDS})
+        if estate and who not in self.estates:
+            self.estates[who] = {"tick": self.tick, "objects": tuple(estate)}
         for t in list(self.tenures):
             if (t.subject == who or t.object == who) and t.live:
                 if t.kind == "contain" and t.subject == who:
@@ -1911,7 +1926,7 @@ class World:
     # the tuple is a hash ORDER and not a definition. Moving it to data would invite someone to
     # edit how the hash works while believing they were editing the game.
     _STATE_COLLECTIONS = ("persons", "rungs", "offices", "sites", "records", "propositions",
-                          "dates")
+                          "dates", "estates")
     # roster-exempt: MECHANISM, as `_STATE_COLLECTIONS` directly above -- the one state field that
     # is a LIST rather than a mapping, split out because its order is semantic (S31's queue) and
     # it is therefore folded positionally rather than sorted.
@@ -1947,28 +1962,28 @@ class World:
         for name in self._STATE_COLLECTIONS:
             coll = getattr(self, name, {}) or {}
             for k in sorted(coll):
-                h.update(_canonical((name, k, coll[k])))
+                h.update(canonical((name, k, coll[k])))
         for name in self._STATE_SEQUENCES:
             for n, item in enumerate(getattr(self, name, ()) or ()):
-                h.update(_canonical((name, n, item)))
+                h.update(canonical((name, n, item)))
         for t in sorted(self.tenures, key=lambda t: t.id):
-            h.update(_canonical(("T", t.id, t)))
+            h.update(canonical(("T", t.id, t)))
         for e in self.log:
             # `Event.subject` does not exist, so it is not folded. The
             # written thing is folded as `changes[]` below; an act's actor is not folded
             # as a name, only through the ids it was minted into (`e.id`, `causes[]`).
-            h.update(_canonical(("E", e.id, e.kind, e.emitted_at, e.degree, tuple(e.causes))))
+            h.update(canonical(("E", e.id, e.kind, e.emitted_at, e.degree, tuple(e.causes))))
             for c in e.changes:
-                h.update(_canonical(("~", c.subject, c.mode, c.driver, c.field, c.delta)))
+                h.update(canonical(("~", c.subject, c.mode, c.driver, c.field, c.delta)))
             # `Event.observed` is folded here. The `getattr` default is not a claim that the
             # field is absent -- it is on `Event` since `W-B` -- it keeps this callable on an
             # Event a test has stripped, which `test_wb_the_carrier_moves_the_seeded_hash` does.
             for o in (getattr(e, "observed", None) or []):
-                h.update(_canonical(("^", o)))
+                h.update(canonical(("^", o)))
             # CP-T03-02: a fight band's per-party ending. Folded only where non-empty, so a log with
             # no Felled/Wounded fight hashes as it did before the field existed.
             if getattr(e, "ending", None):
-                h.update(_canonical(("!", e.ending)))
+                h.update(canonical(("!", e.ending)))
         return h.hexdigest()
 
     # -- S43: resolution AT BOOT, by string. A missing provider is a STARTUP FAILURE WITH A

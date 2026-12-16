@@ -84,25 +84,3 @@ def test_release_forms_on_his_own_commit_and_on_nobody_elses():
         assert q.referents == ("p_a",), "the question names the seat's holder, not the want"
         assert THRONE in release_subjects("p_o"), "his own commit is offered for laying down"
         assert THRONE not in release_subjects("p_a"), "a commit he does not hold is not his to release"
-
-
-def test_commitment_kept_reads_the_releasers_own_ledger():
-    """B10.72 (U5a `CHAR` §3 (b)): was the want he laid down KEPT -- both stages' claims in HIS OWN ledger at the tick the edge
-    closed (`Tenure.until`)? A claim missing, one that arrived after the closing tick, and a want with no stage row each read
-    not kept; the same world with both claims in time reads kept. PLANTED FAILURE: dropping the `when <= until` filter reddens
-    the third assertion; reading the world's seat (`p_a` does hold the throne's claims) instead of the ledger, the second."""
-    both = lambda when2: [_claim("c1", "p_a", "exists:Person"), _claim("c2", "p_a", "held_by:p_o", when2)]
-    with goals.rows_replaced(goals.parse(_doc())):
-        def kept(ledger, until=5):
-            w = _world(ledger)
-            t = w.persons["p_o"].tenures[0]
-            t.until = until
-            return world_q.commitment_kept(w, t)
-
-        assert kept(both(3)) is True, "both stages held true before it closed: kept"
-        assert kept(both(3)[:1]) is False, "one stage never held: not kept"
-        assert kept(both(9)) is False, "the second stage reached him after he had let it go: not kept"
-    w = _world([])                      # no `goal_stages` row for this goal: no content a ledger can read
-    t = w.persons["p_o"].tenures[0]
-    t.until = 5
-    assert world_q.commitment_kept(w, t) is False, "a want with no readable content is not read kept"

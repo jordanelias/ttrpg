@@ -67,7 +67,6 @@ def standing(presented: tuple, findings: tuple = (), cap: Optional[float] = None
     third band), so the side that bore the matter has nothing left and the sitting cannot lawfully decide: the host writes a `voided` stage, `standing` only says so. `False` where no
     `for` item was shown, or one was struck any other way. Pure: the same board gives the same answer, so a caller
     recomputes it at every change rather than keeping what a past change left."""
-    by_id = {it.id: it for it in presented}
     forged = frozenset(findings)
     struck, halved, faults, wide = set(), set(), [], set()
     for it in presented:                                                         # 1. forgery

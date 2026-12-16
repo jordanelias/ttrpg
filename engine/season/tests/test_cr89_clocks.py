@@ -14,7 +14,7 @@ from engine.season.boot.realm import build_realm
 from engine.season.data.rosters import ENDING_HEAD, clocks
 from engine.season.harness.probes import apparatus_receipt
 from engine.season.queries import world_q as Q
-from engine.season.queries.clock import ClockEvent, clock_fold
+from engine.season.queries.clock import ClockEvent, clock_fold, sittings_failed_of
 from engine.season.queries.person_q import believed_breakdown, believed_clock, believed_sittings_failed
 from engine.season.state.carriers import Act, Claim, Event
 from engine.season.state.ids import ROOT
@@ -96,8 +96,8 @@ def test_an_event_with_no_causing_act_is_not_counted():
 
 # v12 B21d.03 (CR-89 commit (2); ED-IN-0341): THE BREAKING POINT. A sitting is one act a proceeding resolved, written on every Event the act emits
 # (`Event.ending`'s head names the arrangement, `loop/resolve.py::_proceeding_ending`); it disposes nothing when none of its Events is the
-# determination (`data/verbs.py::DISPOSAL_EVENTS["determine"]`). `world_q.sittings_failed` counts those among an arrangement's last `window` sittings
-# in the log; `person_q.believed_sittings_failed` the same over the sittings `p` holds a claim of; `person_q.believed_breakdown` is the conjunction.
+# determination (`data/verbs.py::DISPOSAL_EVENTS["determine"]`). `clock.sittings_failed_of` (over `world_q.sitting_events`) and `person_q.believed_sittings_failed` count those among an arrangement's last `window` sittings
+# over the sittings `p` holds a claim of; `person_q.believed_breakdown` is the conjunction.
 ROW = "parliamentary_debate"
 
 
@@ -113,22 +113,27 @@ def _sit(w, n, kinds, arrangement=ROW, tick=None):
     return out
 
 
+def _failed(w, arrangement, window):
+    """The world's failed sittings of `arrangement`: the pure fold over the sittings the log holds."""
+    return sittings_failed_of(Q.sitting_events(w, w.log), arrangement, window)
+
+
 def test_three_planted_sittings_that_dispose_nothing_read_three_and_one_determination_makes_two():
     """Three sittings of one arrangement, each ending `matter.undetermined`, read 3 of the last 3; a `matter.determined` in the second sitting makes it
     2; a sitting of another arrangement and an Event with no proceeding move neither; a fourth sitting that determined pushes the first out of the window
     (1). The person twin: `HEARER` holding claims of sittings 1 and 3 believes 2, of 1 only believes 1, and a man holding none believes 0."""
     w = build_realm(0)
-    assert Q.sittings_failed(w, ROW, 3) == 0, "a built realm with no sitting read a failed one"
+    assert _failed(w, ROW, 3) == 0, "a built realm with no sitting read a failed one"
     s1, s2, s3 = (_sit(w, i, ["matter.undetermined"]) for i in range(3))
     _sit(w, 9, ["matter.undetermined"], arrangement="council_of_state")
     _plant(w, 9, "matter.undetermined")                       # act-caused, but no proceeding wrote it: no sitting
-    assert Q.sittings_failed(w, ROW, 3) == 3
+    assert _failed(w, ROW, 3) == 3
     w.log.append(Event("ev_sit_1_det", "matter.determined", [], list(s2[0].causes), w.tick, ending=s2[0].ending))
-    assert Q.sittings_failed(w, ROW, 3) == 2, "a determination in the sitting did not dispose of it"
-    assert Q.sittings_failed(w, "council_of_state", 3) == 1
+    assert _failed(w, ROW, 3) == 2, "a determination in the sitting did not dispose of it"
+    assert _failed(w, "council_of_state", 3) == 1
     _sit(w, 4, ["matter.determined"], tick=w.tick + 1)
-    assert Q.sittings_failed(w, ROW, 3) == 1, "the window did not drop the oldest sitting"
-    assert Q.sittings_failed(w, ROW, 4) == 2
+    assert _failed(w, ROW, 3) == 1, "the window did not drop the oldest sitting"
+    assert _failed(w, ROW, 4) == 2
     _hold(HEARER, s1[0], w, 10)
     _hold(HEARER, s3[0], w, 11)
     _hold(CLERIC, s1[0], w, 12)
@@ -215,7 +220,7 @@ def _head(w, faction):
 
 def _check_ci_pursuit_gain_on():
     """CI >= assertive: a Church member's `seize` scores more in the `pursuit` term by the row read as aligned one step on every axis he weighs
-    (`damp * Σ|axis_w|`, his term's own unit); a non-Church man's does not move."""
+    (`Σ|axis_w|`, his term's own unit); a non-Church man's does not move."""
     read = {}
     for on in (False, True):
         for pid in (CLERIC, KING):
@@ -223,7 +228,7 @@ def _check_ci_pursuit_gain_on():
             _believe(w, pid, CI, 40)
             me, q = w.persons[pid], Q.questions_for(w, w.persons[pid])[0]
             memo = deliberation_memo(me, w.fixtures)
-            unit = memo[("damp",)] * ltr_sum(abs(memo[("axis_w",)][ax]) for ax in _AXES)
+            unit = ltr_sum(abs(memo[("axis_w",)][ax]) for ax in _AXES)
             read[(on, pid)] = (score_terms(me, Candidate("seize", "terr_T1"), w.fixtures, memo, None, q)[0], unit)
     assert read[(True, CLERIC)][1] > 0
     assert read[(True, CLERIC)][0] == read[(False, CLERIC)][0] + read[(True, CLERIC)][1], read

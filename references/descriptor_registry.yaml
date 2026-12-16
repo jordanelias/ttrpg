@@ -75,10 +75,10 @@ capabilities:
   grows_by: [train, practice, use]                # closed; each names a rule the engine implements
   untrained: [default, none]                      # closed; what a non-holder brings (U1 §4)
   rows:
-    copying: {kind: skill, gloss: "Carries a text or a message on exactly as it was given.", untrained: default, grows_by: [train, practice],      scale: [0, 7], source: "rosters.yaml vocation_attribute (CR-20)"}
+    copying: {kind: skill, gloss: "Carries a text or a message on exactly as it was given.", untrained: default, grows_by: [train, practice],      scale: [0, 7], trained_at: [archive], source: "rosters.yaml vocation_attribute (CR-20)"}
     argue:   {kind: skill, gloss: "Makes a case to someone's face and moves them by it.", untrained: default, grows_by: [train, practice],      scale: [0, 7], source: "rosters.yaml vocation_attribute (CR-20); ED-IN-0350"}
     inquiry: {kind: skill, gloss: "Finds things out: from a record, a place or a watched person.", untrained: default, grows_by: [train, practice],      scale: [0, 7], source: "rosters.yaml vocation_attribute (CR-20)"}
-    arms:    {kind: skill, gloss: "Fights with a weapon in hand.", untrained: default, grows_by: [train, practice, use], scale: [0, 7], source: "rosters.yaml vocation_attribute (CR-20); CP-T03-04 (iv)"}
+    arms:    {kind: skill, gloss: "Fights with a weapon in hand.", untrained: default, grows_by: [train, practice, use], scale: [0, 7], trained_at: [barracks, garrison], source: "rosters.yaml vocation_attribute (CR-20); CP-T03-04 (iv)"}
     # `law` is the one social skill defined (B04.18, ED-IN-0378): `insight` and `deception` are not created, `rhetoric` is not created (D-U1-03).
     law:     {kind: skill, gloss: "Knows and applies the rules of a forum: procedure, definition, precedent.", untrained: default, grows_by: [train, practice], scale: [0, 7], source: "05_SC_hearing_capabilities (SC-B3); D-U1-03; U1 §5 (FA's `judgment` is `law`)"}
     # `healing` (B15.07, U1-C item 3: the row lands with its first use, a co-located ally's level FOR the mortal-wound draw, `rosters.yaml:
@@ -242,7 +242,7 @@ axis_roster:
 # RS-1, ED-IN-0291). `Person.conviction` is a vector over THESE: a religious affiliation held at an
 # INTENSITY on `scale:`. A person may hold two at full intensity at once (R2: the old Truth pole's two
 # ends became two affiliations); `engine/season/rosters.yaml: tables.incompatible` says which pairs
-# strain, and `queries/person_q.py::confliction` derives the strain, never stored (R1).
+# strain, and the `INCOMPATIBLE` readers derive the strain, never stored (R1).
 # ⚠ An affiliation is a DOCTRINE HELD, not membership of the faction `Church of Solmund` (an office is a
 # `hold` Tenure), and not the pursuit `doctrine` above (that is the MAGNITUDE of religious concern; this
 # is the SIDE). The four names are the source draft's recommended roster (§1.3), its two renames taken

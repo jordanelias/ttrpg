@@ -50,7 +50,7 @@ from .data.rosters import (
     REACH_FROM_STRATUM, REACH_FROM_UNREST, REACH_ROOM, RESTRAINT_KINDS, RUNG_KINDS, SEAT_NEWS_ARMS, SEAT_NEWS_KINDS, SEEN_PREDICATE, TERMS_SUPPLIED_BY,
     WITNESS_CHANNELS, require_member, roster, shown_post)
 from .data.rosters import deed_band_operands
-from .data.verbs import DEED_KINDS, EVENT_KINDS, VERB_TABLE, VIOLENT_DECLARED_KINDS
+from .data.verbs import DEED_KINDS, EVENT_KINDS, VERB_TABLE, VIOLENT_DECLARED_KINDS, counterparty_of
 from .gaps import Unspecified
 from .state.attribution import event_by_id, actor_of, anchor_of, causing_act, live_cover
 from .state.containment import ancestry
@@ -84,7 +84,7 @@ def _tenure_by_id(w: "World", tid: str):
     precedent `state/attribution.py::event_by_id` states for the log: a lookup that is not hot
     does not earn a second structure to keep in step with `w.tenures`. Not called on a hot path
     (`ED-IN-0267`); `loop/witness.py`'s deposit trigger also reads every change of every Event
-    through `_public_edge_ends`, which is not enough to earn an index either."""
+    through `_public_edge_ends`, and `hold_holder_news` makes the same lookup once more per change; two scans of a few hundred tenures per hold change, which is not enough to earn an index either."""
     for t in w.tenures:
         if t.id == tid:
             return t
@@ -113,6 +113,35 @@ def _public_edge_ends(w: "World", subject: str) -> tuple:
     if t is not None and (t.kind == "hold" or t.kind in RESTRAINT_KINDS or t.imposed):
         return (subject,) if t.subject == t.object else (t.subject, t.object)
     return (subject,)
+
+
+DEPOSIT_HOLDERS = roster("deposit_holders")
+
+
+def deposit_holder_on(w: "World") -> bool:
+    """IS `Fixtures.deposit_holder` `on` (B38.05, `H-1582`), held to `rosters.yaml: deposit_holders`: an unknown arm raises, as `notice_on` does, so a misspelt arm cannot read as the control."""
+    arm = w.fixtures.get("deposit_holder")
+    require_member(arm, DEPOSIT_HOLDERS, f"deposit_holder {arm!r} is not in the roster", "H-1582",
+                   law="`notice_on`'s precedent: an unrecognised arm silently reading `off` would make a sweep of the arm report the control twice")
+    return arm == "on"
+
+
+def hold_holder_news(w: "World", e: "Event") -> tuple:
+    """B38.05 (`20_NARRATIVE_C` edit 2), THE `hold` BRANCH'S OTHER HALF: `((object, holder), ...)`, one per Office or Rung that a `hold` Tenure named in `e.changes` is on, in
+    change order -- WHO HOLDS IT AFTER THE EVENT (`world_q.hold_force` for a seat; for a rung `world_q.governing_hold`, the nearest held rung at or above it, the meaning `seed_held_by` seeds; a rung BELOW a changed one is not touched here), or `None` where the hold closed and nobody holds it now. `claim_subjects` reads such a
+    change as its two ends (`_public_edge_ends`: the holder and the thing held); this is the one claim those two do not say, that THE HOLDER OF THE THING IS THIS MAN, which a witness
+    deposits beside them as `(object, "held_by", holder)` (`loop/witness.py`), the shape `seed_held_by` seeds and `person_q.believed_holder` reads. A death is not read here: it names the seat
+    and not the edge (`Subject.seat`), so no belief is corrected on it (A-33). A STATED LIMIT: `w.tenures` is read once per witness barrier (`loop/witness.py`), so two Events of one barrier that change one seat both deposit the holder as the barrier leaves it, as `witness.py` says of a Record's custody. `()` for an Event that opens or closes no `hold` on a seat or a rung (a Record's custody is no holder of a place)."""
+    news: dict = {}
+    for c in e.changes:
+        t = _tenure_by_id(w, c.subject) if c.subject else None
+        if t is None or t.kind != "hold" or t.object in news:
+            continue
+        rung = w.rungs.get(t.object)
+        if t.object in w.offices or (rung is not None and rung.kind != "person"):
+            h = world_q.hold_force(w, t.object) if t.object in w.offices else world_q.governing_hold(w, t.object)   # a rung's belief is its GOVERNING holder, as `seed_held_by` seeds it
+            news[t.object] = None if h is None else h.subject
+    return tuple(news.items())
 
 
 def claim_subjects(w: "World", e: "Event", rule: str, refs: Optional[list] = None,
@@ -877,7 +906,7 @@ def notice(w: "World", pid: str, e: "Event", ch: str, trail: Optional[dict] = No
     """THE BAND OF `pid`'s NOTICE OF `e`, admitted by channel `ch` -- a label of the one ladder -- or `None` where the pair is out of scope and deposits as the channel gives it.
 
     SCOPE. A pair draws iff `e` is a deed (`DEED_KINDS`, the kinds a deed Event deposits) and `pid` is neither the doer of the act that caused `e` (read from the act store through
-    `e.causes`; an Event carries no actor) nor a subject of its changes. A `public` verb row's deed deposits to the co-present, those the PRECEDENCE HEAD channel (`WITNESS_CHANNELS[0]`,
+    `e.causes`; an Event carries no actor), nor the person that act is aimed at (the operand its verb row names as `counterparty`), nor a subject of its changes. A `public` verb row's deed deposits to the co-present, those the PRECEDENCE HEAD channel (`WITNESS_CHANNELS[0]`,
     presence) admitted, without a draw: the act's publicity is the channel's eligibility. [ASSUMPTION; medium; Jordan to correct: a public deed still draws for a person a later channel
     admitted -- basis: the source says "to the co-present", and a seat or a document is not presence.]
 
@@ -895,10 +924,12 @@ def notice(w: "World", pid: str, e: "Event", ch: str, trail: Optional[dict] = No
     if e.kind not in DEED_KINDS:
         return None
     act = causing_act(w, e)
-    if (act is not None and act.actor == pid) or any(c.subject == pid for c in e.changes):
+    row = VERB_TABLE.get(act.verb) if act is not None else None
+    # THE PERSON THE ACT IS AIMED AT is a party, not a bystander: the operand the verb row names as its `counterparty` (`data/verbs.py::counterparty_of`; `give`'s `to`, `challenge`'s `subject`) holds the deed as the doer does
+    aimed = act is not None and counterparty_of(act.verb, act.payload) == pid
+    if (act is not None and act.actor == pid) or aimed or any(c.subject == pid for c in e.changes):
         return None
     head = ch == WITNESS_CHANNELS[0]
-    row = VERB_TABLE.get(act.verb) if act is not None else None
     if head and row is not None and row.public:
         return None
     from .seam.wrappers.pool import pool_pair, untrained       # at the call: `seam/` imports this module
@@ -1071,8 +1102,7 @@ def _term_why(w: "World", e: "Event", act, pid: str) -> Optional[str]:
 
     ⚠ WHETHER HE CONNECTS THEM IS ONE KEYED DRAW, AND ONLY FOR A WITNESS WHO HOLDS AN ANTECEDENT. His channel supplying the term
     (`supplied_by`: `co_located`, `witness_key`, never `document_key`) makes him eligible, holding the antecedent makes the draw
-    worth taking, and `draw(pid, "why:<event id>")` decides it, keyed so that no other stream moves (`intent_disclosure`'s
-    precedent, `H-190`). A well-placed witness still misses it sometimes. ⚠ THE ACTOR IS NOT DRAWN FOR: *a person always knows his own
+    worth taking, and `draw(pid, "why:<event id>")` decides it, keyed so that no other stream moves. A well-placed witness still misses it sometimes. ⚠ THE ACTOR IS NOT DRAWN FOR: *a person always knows his own
     act* (`state/carriers.py::Claim.doer`) is an eligibility fact and not an outcome, so where `pid` is the actor the answer is the
     claim his Scene's question rode on (`_occasion_claim`), at any chance above 0. The chance is range-checked here, whenever the
     term is read, and a value outside [0, 1] raises."""

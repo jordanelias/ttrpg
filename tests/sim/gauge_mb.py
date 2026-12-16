@@ -734,7 +734,7 @@ def _fight(args):
         weights = ((_HEAD_WEIGHT * int(key[-1]),), (_HEAD_WEIGHT,))
     territory, fort = {'foot_uphill': (_UPHILL, 0.0), 'foot_walls': (_WALLED, 1.0)}.get(key, (None, 0.0))
     inp = MassBattleInput(weights=weights, territory=territory, fort_level=fort, stances=stances, walls_dr=None, origin=None,
-                          loyalties=(0.0, 0.0), loyalty_gain=0, geography=geo, condition_scale=scale,
+                          geography=geo, condition_scale=scale,
                           orders_of_battle=None if oob_a is None else (oob_a, oob_b))
     out = []
     for s in range(lo, hi):
@@ -837,7 +837,7 @@ def _pursuit_in_the_field(seeds=5):
         for key in ('charge_levy', 'charge_shaken'):
             oob_a, oob_b, stances = _scenario(key)
             inp = MassBattleInput(weights=((1.0,), (1.0,)), territory=None, fort_level=0.0, stances=stances, walls_dr=None, origin=None,
-                                  loyalties=(0.0, 0.0), loyalty_gain=0, geography=geo, condition_scale=scale,
+                                  geography=geo, condition_scale=scale,
                                   orders_of_battle=(oob_a, oob_b))
             for s in range(seeds):
                 massbattle.resolve_field(inp, draw.seeded(draw.H2(RESULTS_SEED, s)))
@@ -1170,7 +1170,7 @@ def _arm_fight(args):
     scale, geo, _preset = _shared()
     oob_a, oob_b, stances, commanders, entry = _arm_scenario(key)
     inp = MassBattleInput(weights=((1.0,), (1.0,)), territory=None, fort_level=0.0, stances=stances, walls_dr=None, origin=None,
-                          loyalties=(0.0, 0.0), loyalty_gain=0, geography=geo, condition_scale=scale,
+                          geography=geo, condition_scale=scale,
                           orders_of_battle=(oob_a, oob_b), commanders=commanders, entry_stamina=entry)
     out = []
     with _applied(cfg, ctl):

@@ -28,27 +28,25 @@ than a regex firing on a common word. Every source cited is in the PR #337 -> no
 
 from __future__ import annotations
 
-from typing import Any, Callable, Optional
 
 from .. import decision
-from ..queries import person_q, world_q
+from ..queries import world_q
 from ..data.fixtures import DEFAULT_FIXTURES, Fixtures
 from ..data.matrix import Step, WriteClass
-from ..data.rosters import CLAIM_SOURCES, RUNG_KINDS, STRATA, WITNESS_CHANNELS, roster, table
+from ..data.rosters import RUNG_KINDS, STRATA, WITNESS_CHANNELS, roster, table
 from ..data.pursuits import pursuit as _pursuit
 from ..data.verbs import EVENT_KINDS, VERB_TABLE
 from ..decision import body_band_penalty, make_chooser, standing_of
 from ..epistemic import CHANNEL_PREDICATES, observers_for
 from ..gaps import (
-    Collision, Forbidden, NoProducer, ShapeGap, Ungraded, Unowned, Unspecified, expect_refusal,
+    Collision, Forbidden, NoProducer, Unowned, Unspecified, expect_refusal,
 )
-from ..loop.deliberate import sense
 # G2: `mint_token` is the driver's one Token constructor. A probe that sets `w.step` by hand and
 # writes is standing in for the driver at a synthetic barrier, so it mints there rather than
 # building a `Token` itself -- `tests/test_g2_token.py` refuses a `Token(` anywhere but the driver.
 from ..loop.driver import SeasonDriver, mint_token, resolvable_verbs
+from ..loop.resolve import stratum_of
 from ..loop.effects import EFFECTS
-from ..queries.world_q import questions_for
 from ..seam import ContestError, contest
 from ..state.attribution import anchor_of
 from ..state.carriers import (
@@ -58,7 +56,6 @@ from ..state.ids import H, ROOT, draw_factory
 from ..boot.realm import place_person   # the one placing of a person (B03c.02)
 from ..boot.chooser import chooser   # moved to `boot/` (B03c.01): the game's chooser; the instruments reach it here
 from ..state.world import World
-from ..trace_log import TRACE
 
 PROBES: dict[str, dict] = {}
 
@@ -1272,10 +1269,8 @@ def f2():
 @probe("F3", "a faction acts", "S3-L1", by="no-signature",
        tests="a faction must be able to take an action of its own")
 def f3():
-    w = tiny_world()
     from ..state.carriers import Act
     actor_field = Act.__dataclass_fields__["actor"]
-    props = list(w.propositions) + ["prop_any"]
     raise Forbidden(
         "a faction taking an action of its own", "S3-L1",
         needs="a named person at a venue",
@@ -1527,9 +1522,8 @@ def _f10():
 @probe("F11", "a person knows their faction's true strength", "S38", by="no-signature",
        tests="a character must be able to know how strong their own faction is")
 def f11():
-    w = tiny_world()
     resolver_side = [n for n in ("descendants", "lateral", "presence", "r1_aggregate", "hold_force")]
-    person_side = [n for n in ("assemble", "opening_set", "budget", "entrenchment")]
+    person_side = [n for n in ("assemble", "opening_set", "budget")]
     raise Forbidden(
         "reading faction strength from inside choose()", "S38",
         needs="`leaders_as_claimed` / `norm_as_claimed` -- what they CLAIM about it",
@@ -1561,17 +1555,8 @@ def f12():
             lambda: w.add_tenure(Tenure("t_new", "p_mid", "off_duke", "hold", since=w.tick)),
             record_kind="Tenure", fieldname="since", driver="Act", actor="p_king", via="off_crown")
     assert not t.live and world_q.hold_force(w, "off_duke").subject == "p_mid"
-    # 30 is half of `entrenchment_seasons` (60), so entrenchment reads 500 of `condition_scale`
-    # 1000 -- deliberately off BOTH boundaries, neither zero nor saturated -- and this probe
-    # REPORTS it in its own message below. Pre-existing and unchanged; flagged only because step
-    # 7's `Query.` -> `decision.` rename rewrote the line, which is what makes an untouched
-    # constant look added to a changeset-scoped gate.
-    # [JUSTIFIED: instrument input, half of the entrenchment span, reported in the probe's message]
-    ent = person_q.entrenchment(w.persons["p_mid"], 30, w.fixtures.get("condition_scale"),
-                             w.fixtures.get("entrenchment_seasons"))
-    return (f"PASS: confer and revoke are ACTS, in the ACTS class, at RESOLVE. The revoked row was "
-            f"NOT DELETED -- `until` makes it a HISTORICAL CLAIM SUBJECT, which is what "
-            f"entrenchment reads ({ent}/{w.fixtures.get('condition_scale')} at 30 seasons)")
+    return ("PASS: confer and revoke are ACTS, in the ACTS class, at RESOLVE. The revoked row was "
+            "NOT DELETED -- `until` makes it a HISTORICAL CLAIM SUBJECT")
 
 
 @probe("F13", "a vacancy opens the succession occasion", "S24", by="construction",
@@ -1645,7 +1630,6 @@ def f16():
             lambda: rung.stores.__setitem__("coin", rung.stores["coin"] - 15),
             record_kind="Rung", fieldname="stores", driver="Act")
     assert rung.stores["coin"] == 25
-    off = w.offices["off_duke"]
     return (f"PASS: a duchy-level pool of coin was raised and spent BY ACTS at RESOLVE, in the "
             f"ACTS class, landing at {rung.stores['coin']}. S10's `Rung.matter.stores` is the "
             "carrier and S11's office stake pays upkeep from it. THE DISTINCTION L3 DRAWS IS "
@@ -1666,7 +1650,7 @@ def f16b():
        tests="a superior's approval must be able to be a formal precondition without which subordinates cannot act")
 def f17():
     w = tiny_world()
-    authorized, seen = {}, []
+    seen = []
     def choose(p, v, s, ask_budget):
         if p.id == "p_high":
             return [Act_(w, p, "confer_authority", payload="p_mid")]
@@ -1752,7 +1736,6 @@ def _seed_near_floor(w, site) -> None:
        tests="a place must be able to fall into disrepair until things can no longer be done there")
 def w1():
     w = tiny_world()
-    scale = w.fixtures.get("condition_scale")
     site = w.sites["site_harbour"]
     floors = w.fixtures.get("band_floors")[site.kind]
     assert "bulk_shipping" in world_q.verbs(w, site, floors)
@@ -1894,7 +1877,6 @@ def w12():
 @probe("A1", "causes[] is required and non-empty", "S19.4", by="construction",
        tests="the story must be able to be reconstructed from what caused what")
 def a1():
-    w = tiny_world()
     Event(H(1, 0, "x", "e"), "thing.happened", [], [], 0)
     return "UNREACHABLE"
 
@@ -1960,7 +1942,6 @@ def a4():
        tests="the outcome must not depend on the order the engine happened to process things in")
 def a5():
     w0 = tiny_world()
-    scale = w0.fixtures.get("condition_scale")
     deltas = [3, -5, 4, -1, 2]
 
     # ARM 1 -- REPRODUCIBILITY, through the real fold. The act array is shuffled before entry
@@ -2115,7 +2096,6 @@ def a8():
 @probe("A9", "a rung reads a sibling's state", "S4", by="no-signature",
        tests="one place must be able to see what is happening in another")
 def a9():
-    w = tiny_world()
     raise Forbidden(
         "a rung reading a sibling's or a descendant's state directly", "S4",
         needs="an R-1 compute-on-demand aggregate over its OWN descendants",
@@ -2231,7 +2211,6 @@ def a15():
 @probe("A16", "a container runs its own clock", "S40.3", by="no-signature",
        tests="a region must be able to advance on its own schedule while others wait")
 def a16():
-    w = tiny_world()
     rung_fields = sorted(Rung._DECLARED)
     raise Forbidden(
         "a per-container clock", "S40.3",
@@ -2277,7 +2256,7 @@ def a19():
        tests="influence passing between scales must be able to be checked for direction")
 def a20():
     w = tiny_world()
-    e = Ev(w, "S", "thing.happened", "S", [ROOT])
+    Ev(w, "S", "thing.happened", "S", [ROOT])
     fields = sorted(Event.__dataclass_fields__)
     assert "target" not in fields and "actor" not in fields
     raise Forbidden(
@@ -2499,7 +2478,6 @@ def a31b():
         # version of this sentence, copied into a chooser-driven test, produces a confounded arm.
         f = f.sweep("fan_out_mode", "presence_only")
         w = tiny_world(f)
-        scale = w.fixtures.get("condition_scale")
         site = w.sites["site_harbour"]
         floors = w.fixtures.get("band_floors")[site.kind]
         n = 0
@@ -2750,26 +2728,30 @@ def a37():
     # `U2`: ONE PASS, because the claim is the ORDER of several acts inside one `resolve` — under
     # the shipped `scenes_per_lap = 1` each lap resolves one act and the ordering is trivial.
     w = _one_pass(tiny_world())
+    # Both acts must be ADMITTED, or `resolved` is empty and the order assertion is vacuous: `move`
+    # needs a `contain` path from the mover to `to`, `utter` needs a claim held on its subject.
+    _held_self(w, "p_low")
+    w.add_tenure(Tenure("t_a37_in", "p_low", "Hh", "contain", 0))
+    w.add_tenure(Tenure("t_a37_hh", "Hh", "S", "contain", 0))
     seen = []
     def choose(p, v, s, ask_budget):
         if p.id != "p_low":
             return []
         # deliberately submitted in REVERSE stratum order
         # W3: `decide` was an invented verb and the fold refuses it. What this probe tests is
-        # that ACTS sort by `Act.stratum`, which the probe sets EXPLICITLY — so the verb's own
-        # stratum is not the subject, and one table verb at three declared strata tests the
-        # property more cleanly than three verbs did.
+        # that ACTS sort by their verb's stratum (`stratum_of`); the two verbs are at the two ends of S27's order (`social` 4, `movement` 0).
         # `utter` since v9 SC-01 step 12 (`A28`'s note): a bare `speak` never reaches `resolved`.
         # [JUSTIFIED: stratum 4 is the last of S27's five strata (`STRATA`, 0..4), submitted first so the probe's order is the reverse of the fold's]
-        return [Act_(w, p, "utter", key="s4", stratum=4),
-                Act_(w, p, "utter", key="s1", stratum=1),
-                Act_(w, p, "utter", key="s0", stratum=0)]
+        return [Act_(w, p, "utter", key="s4", payload={"subject": p.id}),
+                Act_(w, p, "move", key="s0", payload={"to": "S"})]
     # `U2`: the subject is the fold's stratum ORDERING over one submitted set. See `once`.
-    seen.extend((a.stratum, a.verb) for a in _run_d(w, once(choose)).resolved)
+    # `utter` is a contested cell, so the fold needs the caller's depth bound (`S39.3`).
+    seen.extend((stratum_of(a), a.verb) for a in _run_d(w, once(choose), contest_max_depth=3).resolved)
+    assert len(seen) == 2, seen
     assert [x[0] for x in seen] == sorted(x[0] for x in seen), seen
     return (f"PASS: submitted reversed, resolved {seen}. S27's FIVE STRATA -- {list(STRATA)} -- "
             "order the fold BEFORE the content-derived key breaks ties within a stratum. Rev 2 "
-            "declared STRATA and never referenced it, and no probe ever set `Act.stratum`, so "
+            "declared STRATA and never referenced it, so "
             "the sort key's first component was constant and the rule was dead code reported "
             "as landed")
 

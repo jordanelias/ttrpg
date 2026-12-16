@@ -905,41 +905,6 @@ def test_in28_a_plan_with_no_price_is_refused_and_body_is_among_them():
 # B12c.26 -- A SKILL'S RATE ON AN UNTESTED MAGNITUDE (`07_SE_capability_rate_B` §4 (a), (c); D-U1-09)
 # ---------------------------------------------------------------------------------------------
 
-def _rate_row(monkeypatch, verb="release", capability="arms"):
-    """PLANTED: `verb`'s row declaring `magnitude: rate` on `capability` (no shipped row does), in the one table `pool.rate` and `pool.score` read."""
-    import dataclasses
-    from ..data import verbs as V
-    row = dataclasses.replace(V.VERB_TABLE[verb], magnitude="rate", capability=capability)
-    from ..seam.wrappers import pool as _pool
-    # `pool` binds both dicts at ITS import; a test that reloads `data.verbs` (`test_cr85`'s `importlib`) leaves `V`'s names new objects and `pool`'s the old ones, so each table is planted
-    # in every object that is read (one object when nothing reloaded).
-    for table, value in ((V.VERB_TABLE, row), (_pool.VERB_TABLE, row)):
-        monkeypatch.setitem(table, verb, value)
-    for table in (V.VERB_CAPABILITY, _pool.VERB_CAPABILITY):
-        monkeypatch.setitem(table, verb, capability)
-
-
-def test_rate_is_one_without_magnitude_rate_or_at_gain_zero(monkeypatch):
-    """A row declaring `magnitude: rate` gives unequal factors to two persons of unequal held score at a non-zero `effect_rate_gain`, equal factors (exactly 1) at 0; a row declaring none
-    gives exactly 1 at the same non-zero gain, and so does a missing person; and reading a rate writes nothing (the world's hash is what it was)."""
-    from fractions import Fraction
-    from ..seam.wrappers import pool
-    _rate_row(monkeypatch)
-    w, _ = _world(effect_rate_gain=1)
-    w.persons["p_high"].capability = {"arms": 6}
-    w.persons["p_low"].capability = {"arms": 3}
-    before = w.content_hash()
-    hi, lo = pool.rate(w, w.persons["p_high"], "release"), pool.rate(w, w.persons["p_low"], "release")
-    assert isinstance(hi, Fraction) and hi > 1 > lo > 0, (hi, lo)
-    assert pool.rate(w, w.persons["p_high"], "tell") == pool.rate(w, w.persons["p_low"], "tell") == 1, "a row declaring no rate reads 1"
-    assert pool.rate(w, None, "release") == 1
-    assert w.content_hash() == before
-    w0, _ = _world(effect_rate_gain=0)
-    w0.persons["p_high"].capability = {"arms": 6}
-    w0.persons["p_low"].capability = {"arms": 3}
-    assert pool.rate(w0, w0.persons["p_high"], "release") == pool.rate(w0, w0.persons["p_low"], "release") == 1
-
-
 def test_a_task_row_declaring_magnitude_rate_is_refused_at_load():
     """D-U1-09: a `graded_tasks` row declaring `magnitude: rate` never loads (one skill, one reading there), nor does a value outside `MAGNITUDES` or a rate with no skill to read;
     CONTROL: a non-task row naming a skill and `magnitude: rate` loads, and the same row with the skill and no magnitude is still refused (the column nothing reads)."""

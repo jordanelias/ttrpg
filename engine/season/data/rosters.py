@@ -81,7 +81,6 @@ ROSTERS_YAML = files.ROSTERS_YAML
 
 
 def _load_rosters() -> tuple:
-    import yaml as _y
     if not ROSTERS_YAML.exists():
         raise SystemExit(f"rosters.yaml not found at {ROSTERS_YAML}")
     doc = load_yaml(ROSTERS_YAML.read_text()) or {}
@@ -1243,21 +1242,6 @@ REMIT_ACTS = roster("remit_acts")
 PROCEEDING_FAULTS = roster("proceeding_faults", ordered=True)
 
 
-def _load_fault_levels(levels: dict, faults) -> dict:
-    """`rosters.yaml: proceeding_faults.levels`: one cell for each `proceeding_faults` member and none for any other, each a whole number of levels (`0` costs none). Refused naming the fault. A function, so a test can plant a bad cell."""
-    missing, extra = sorted(set(faults) - set(levels)), sorted(set(levels) - set(faults))
-    bad = sorted(f for f, n in levels.items() if isinstance(n, bool) or not isinstance(n, int) or n < 0)
-    if missing or extra or bad:
-        raise Unspecified(f"`proceeding_faults.levels` leaves {missing} without a level, names {extra}, and gives {bad} a level that is no whole number >= 0", "rosters.yaml -- proceeding_faults",
-                          needs="one `levels:` cell per fault, a whole number of `fault_step` levels (0 where the fault costs none)",
-                          law="B24.03 -- a fault is a cost on the closing draw; a cell the code lacks would cost it nothing silently, which is a decision made nowhere")
-    return {f: levels[f] for f in faults}
-
-
-#: What each fault costs the side at fault on the closing draw, in `fault_step` levels; handed to the proceeding module in `Input.dials["fault_levels"]` (`sigma.proceeding_dials`).
-FAULT_LEVELS = _load_fault_levels(roster_map("proceeding_faults", "levels"), PROCEEDING_FAULTS)
-
-
 def _roster_rows(name: str):
     """The `rows:` list of a row roster, the one reader (`roster_map`'s refusal for a name the file does not carry)."""
     if name not in _ROSTERS:
@@ -1919,6 +1903,15 @@ if not MANNER_OFFSET_AXES <= PURSUIT_AXES:
                       law="B10.58 (A-108) -- a stored offset is added to a projected axis, so it can sit only on one the projection has")
 # B10.62. THE GROUNDS A CAST ROW'S `relations:` MAY NAME (`data/cast.py::relations_of`), bound at import; each is the suffix of a `bond:<ground>` claim.
 RELATION_GROUNDS = roster("relation_grounds")
+# B37p.01. THE ROLES A `kin` TENURE MAY HOLD AND A CAST ROW'S `kin:` ENTRY MAY NAME (`data/cast.py::kin_of`), bound at import.
+KIN_ROLES = roster("kin_roles")
+# B37p.03. THE CLASSES OF A DEAD MAN'S HELD OBJECTS THAT PASS AS HIS ESTATE (`World.remove_person`), and THE HEIR'S PRECEDENCE by the payload of
+# his own `kin` edge naming the dead man (`queries/world_q.py::heir_of`), ordered; each a `kin_roles` member, refused at import otherwise.
+ESTATE_OBJECT_KINDS = roster("estate_object_kinds")
+ESTATE_HEIR_ORDER = roster("estate_heir_order", ordered=True)
+if not set(ESTATE_HEIR_ORDER) <= KIN_ROLES:
+    raise Unspecified(f"`rosters.yaml: estate_heir_order` names {sorted(set(ESTATE_HEIR_ORDER) - KIN_ROLES)!r}, no `kin_roles` member", "rosters.yaml",
+                      needs=f"members of {sorted(KIN_ROLES)}", law="B37p.03 -- the heir's precedence is read off a kin edge's role")
 # B10.64. THE KEYS A CAST ROW MAY MARK `unaware:` (`data/cast.py::unaware_of`): the roster's own members and the pursuit roster, joined here, once.
 SELF_BELIEVED = roster("self_believed") | roster("pursuits")
 # `R8.1`. THE `seen` CLAIM -- its four terms (ordered: they are the struct's fields), the one
@@ -2152,6 +2145,18 @@ def _load_strife_kinds(lists: dict) -> dict:
 #: person reading may count as a strife move, and which may conclude a strand at that reading. Nothing in the
 #: loop reads it yet; `data/verbs.py::_check_strife_kinds` holds it to `EVENT_KINDS` at import.
 STRIFE_KINDS = _load_strife_kinds(roster_map("strife_kinds", "lists"))
+#: B38.57: who rules (`standing`) and what is the matter with the realm (`condition`), the two closed sets an era reads, in roster order.
+ERA_RULE_STANDINGS = roster("era_rule_standings", ordered=True)
+ERA_CONDITIONS = roster("era_conditions", ordered=True)
+#: B38.62: the linking rules of `Fixtures strand_links` (`queries/world_q.py::link_rule`), `all` first (the control).
+STRAND_LINK_RULES = roster("strand_link_rules", ordered=True)
+#: The members the era code names, checked against the rosters at import (a member renamed in the data refuses here, never reads as another), and the one
+#: standing a PERSON reads that the world does not: `unknown`, he has heard nothing of the seat (`person_q.era_known`; no roster member).
+ERA_HELD, ERA_VACANT, ERA_CAPTIVE, ERA_TROUBLED, ERA_UNKNOWN = "held", "vacant", "captive", "troubled", "unknown"
+for _s in (ERA_HELD, ERA_VACANT, ERA_CAPTIVE):
+    require_member(_s, ERA_RULE_STANDINGS, f"era rule standing {_s!r} is not in the roster", "B38.57", law="rosters.yaml -- era_rule_standings")
+require_member(ERA_TROUBLED, ERA_CONDITIONS, f"era condition {ERA_TROUBLED!r} is not in the roster", "B38.57", law="rosters.yaml -- era_conditions")
+del _s
 
 
 def _load_fabric_news(lists: dict) -> dict:
@@ -2332,6 +2337,9 @@ FIELD_CASUALTY_MODELS = roster("field_casualty_models")
 FIELD_WINNER_CASUALTY_ARMS = roster("field_winner_casualty_arms")     # CR-24 (`H-360`)
 FIELD_AFTERMATHS = roster("field_aftermaths")     # B20.14 (SCN section G)
 MARCH_TARGET_KINDS = roster("march_target_kinds")
+#: B23.12 (IS-B3-FA-04 (1); A-74, A-103): the occasions a march is formed on, in the order they are asked. ORDERED: the first that holds names the occasion.
+#: What each member means is `queries/world_q.py::MARCH_OCCASION_READERS`, which refuses an unknown member at import.
+MARCH_OCCASIONS = roster("march_occasions", ordered=True)
 #: v12 B21b.13 (CR-91 (1), A-103): the grounds a claim to a territory may be uttered on, in the order they are asked. ORDERED: the first that
 #: holds is the claim's ground. What each member means is `queries/world_q.py::CASUS_GROUND_READERS`, which refuses an unknown member at import.
 CASUS_GROUNDS = roster("casus_grounds", ordered=True)
@@ -2421,6 +2429,34 @@ for _hf, _hs in HEAD_SEAT.items():
     require_member(_hs, SEAT_ROW_BY_ID, f"`factions.head_seat` names the seat {_hs!r}, which no row of offices.yaml authors",
                    "rosters.yaml -- factions", law="CR-86 -- a head seat is an `offices.yaml` seat",
                    needs="a seat id from `offices.yaml: seats`")
+
+
+def _load_site_owner() -> dict:
+    """B11F1.01 (CR-106 (b)): `{site kind: faction Proposition id | None}`, one entry per `site_kinds` member, from `rosters.yaml: tables.site_owner`. A non-null cell
+    names a `factions` member (the `HEAD_SEAT` precedent: refused at load, `require_member`), and is read as that faction's Proposition id (`faction_prop_id`), the
+    shape `holder_faction_of` answers in, so `faction_q.owner_of` returns one kind of value from either source. A kind the table does not list reads `default_cell` (null:
+    owned through its rung). A key that is no `site_kinds` member is refused."""
+    where = "rosters.yaml -- tables.site_owner"
+    t = _TABLES.get("site_owner")
+    if not isinstance(t, dict) or not isinstance(t.get("cells"), dict):
+        raise Unspecified("`tables.site_owner` is absent or has no `cells:` mapping", where,
+                          needs="a `site_owner:` table with `default_cell: null` and a `cells:` mapping (`{}` for none)",
+                          law="CR-106 (b) -- WHO OWNS A SITE is its kind's cell, and an absent table cannot be read as `owned through the rung` for every kind")
+    kinds, cells, default = roster("site_kinds"), t["cells"], t.get("default_cell")
+    out = {k: default for k in kinds}
+    for k, v in cells.items():
+        require_member(k, kinds, f"`site_owner` keys {k!r}, which is not a site kind", where,
+                       law="CR-106 (b) -- the table is keyed on `site_kinds`", needs="a `site_kinds` member")
+        if v is not None:
+            require_member(v, FACTIONS, f"`site_owner[{k}]` names {v!r}, which is not a faction", where,
+                           law="CR-106 (b) -- a non-null owner is a `factions` member", needs="a `token_class: faction` name, or null")
+            v = faction_prop_id(v)
+        out[k] = v
+    return out
+
+
+#: `{site kind: owning faction Proposition id | None}`. `faction_q.owner_of` is its one reader (CR-106 (c)).
+SITE_OWNER = _load_site_owner()
 #: `{faction name: [faction names]}` -- B21.63 (`16_PESSIMIST_FA_B` edit 3): the EXCEPTIONS to the default below, and the only data the
 #: rule carries (`04` PART D 27a: a proper noun in the content layer is a declaration, never a rule). Shipped empty.
 COMPATIBLE_WITH = roster_map("factions", "compatible_with")
@@ -2860,7 +2896,6 @@ def _load_capability_uses(rows, fixtures) -> tuple:
 #: `{field a role requires: the roles that require it}` -- the one field each of these roles exists to carry.
 _CAPABILITY_REQUIRED = {"gain": ("judgement", "gate"), "level": ("edge",)}
 
-CAPABILITY_ROLES = roster("capability_roles", ordered=True)
 CAPABILITY_USE_SITES = _capability_use_sites()
 _CAPABILITY_USES: Optional[tuple] = None
 
