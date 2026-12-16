@@ -99,7 +99,7 @@ from ...queries.person_q import (BEARING_PARTS, OPINION_MAX, believed_capability
 from ...queries.person_q import care as person_care
 from ...queries.person_q import HOLD_CLOSE_KINDS, HOLD_OPEN_KINDS, legitimacy      # B32.14: a claim's room reads `legitimacy`; a recall is a row that only closes a hold
 from ...data.rosters import SUCCESSIONS, roster_map                                # B32.14: the claim's first listed title; the prize rows' `opposed_by:`
-from ...state.containment import parent_of                                         # B32.14: the rungs directly beneath a claimed seat's
+from ...state.gate import seat_on_parent_of                                        # B32.14: the rungs directly beneath a claimed seat's (the gate's one owner of the test)
 from ...state.gate import sworn_to                                                 # B32.14: the persons sworn to a claimed seat
 from ...queries.person_q import _lean, projected_axes                        # B28.02: the one scoring of a deed kind by a person's pursuits (`unwelcome`)
 from ...queries.person_q import deeds_judged                                 # B28.05: the one judge of a person's deeds (`grievance`, `scar`)
@@ -383,7 +383,7 @@ def _claim_audience(w: Any, seat: str) -> tuple:
     out: list = []
     if off.rung is not None:
         for oid, o in w.offices.items():
-            if o.rung is not None and (o.rung == off.rung or parent_of(w, o.rung) == off.rung):
+            if o.rung is not None and (o.rung == off.rung or seat_on_parent_of(w, off, o.rung)):
                 t = hold_force(w, oid)
                 if t is not None and t.subject in w.persons:
                     out.append(t.subject)
