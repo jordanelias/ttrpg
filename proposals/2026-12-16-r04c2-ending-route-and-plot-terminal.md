@@ -24,7 +24,7 @@ no Fixtures setting. T-b (an act among the crossing's antecedents) keeps its mea
 
 **Falsifier a build would carry.** Planted: a hand-built world where one faction holds every settlement of every settled territory: `endings_reached`
 returns `peninsular_sovereignty`; control: the same world with one settlement held by another faction returns `[]`. Realm line: none expected above 0 at
-two or four seasons in the shipped realm (no faction can hold all fifteen); the design claims reachability, not frequency.
+two or four seasons in the shipped realm (no faction holds every settled territory); the design claims reachability, not frequency.
 
 **B44.R2** (a life won or lost, and a realm ending, read at the narrative horizon) is a reading and waits on this route and on `determine` in the inquiry
 row (B44.02); it reads, it builds nothing.
@@ -42,7 +42,7 @@ row (B44.02); it reads, it builds nothing.
 
 **Design.**
 1. A plot is laid for a seat (`plot:<seat>`, `target_seat`). Its end is not a new verb: the plotter ends it by an ordinary act on that seat.
-   - the seat is held by the target, and the plotter holds the authority to strip it: `revoke` (`_recall_resisted` sums the regard of the persons sworn to the stripped seat; the addition in 2 below makes backers count);
+   - the seat is held by the target, and the plotter holds the authority to strip it: `revoke` (`_recall_resisted` sums the regard of the persons sworn to the stripped seat; the addition in 2 below makes backers count in the CLAIM room; for `revoke` it would have to add them to the recall room, which is not designed here);
    - the seat is vacant (the target died or was stripped) and the plotter holds a `successions` title: `succeed` (B32.14's claim room reads the holders
      on the rung and the sworn men; the plotter's backers who hold seats there add their regard).
 2. What the rooms read today is not the plot's commits. B32.14's claim room sums `legitimacy` over holders, sworn men and residents and its recall room

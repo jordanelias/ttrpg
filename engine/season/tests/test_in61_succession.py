@@ -498,7 +498,7 @@ def test_a_landed_claim_leaves_the_other_title_holders_a_grudge(seat_at_success)
     # the grudge names no rival on the Event: a person on a Change is deposited as `(person, succession.claimed)` and read as a holder of the seat
     from .. import epistemic
     named = {s for e in out if e.kind == "succession.claimed" for s in epistemic.claim_subjects(w, e, w.fixtures.get("claim_subject_rule"))}
-    assert not (named & set(rivals)), (named, rivals)
+    assert named and not (named & set(rivals)), (named, rivals)           # `named` non-empty: the reader saw the Event's subjects
     got = _grudges(w, heir)
     assert sorted(got) == rivals and all(len(r) == 1 for r in got.values()), (got, rivals)
     fx = w.fixtures
