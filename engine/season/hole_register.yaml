@@ -9453,6 +9453,19 @@ rows:
     cite:      "RECORDED, not re-run for this row: the commit bodies of `f681ef56b` (Phase 2: A1, A2, A10, A12/B3/C4, B1, C5 and the two observations) and `667585495` (Phase 4: (a), (b), (c) = the A12/B3/C4 sites named). Each was read by the close's critic against the working tree; none was fixed because none changes a seeded run."
     source:    "workplan v12 B27-sc-proceedings partial close (open 6a0af8592; `git log 6a0af8592..HEAD`)"
 
+  - id:        H-1201
+    tier:      1
+    hole:      "TWO OF B34'S GATE ARMS STILL READ UNMET ON TODAY'S TREE: a person unheard at build of a goal-named seat's holder never learns it in two seasons (gate 3, 'learns later'), and persons are still named through a classed referent outside the closure, each on a `need` question (gate 1)."
+    kind:      "MECHANISM"
+    owner:     "`engine/season/boot/realm.py::seed_seat_news` and the `need` referent source (`questions_for`); readers: `harness/play_surface.py::holder_news`, `::outside_closure`"
+    grade:     "measured"
+    default:   "none"
+    site:      ""
+    sweep:     []
+    unblocks:  "R-08 and R-05's no-player half: news of a seat reaching those who had not heard"
+    cite:      "MEASURED 2026-12-16 at R04.c1/1 (S-R04.c1.02), PYTHONHASHSEED=0, two seasons. GATE 3: unheard (person, seat) pairs at build 298/300/296/308/311/297/323/291/325/305 at seeds 0-9 (seeds 0-2 equal B34's 291-325); 0 of them gain a holder claim and no goal-named seat's hold opens or closes at any seed; the reader's control (one heard person's claims planted into an unheard ledger) reads learned 1. The only route by which a holder reaches a ledger after build is a seat change, and none happens in two seasons. GATE 1: out-of-closure occurrences 51/25/38 at seeds 0-2, from the same two askers at every seed (p_npc_011, p_npc_075), every one on a `need` question; the reader's closure is wider than B34's scratch one (B34 read 4/6/5 persons), observer hash equals plain run. Neither is repaired: each needs a game change (a producer of seat news after build; the `need` referent source), which this row does not make."
+    source:    "workplan v16 S-R04.c1.02 (B34's close body, `git show dd2333bd8`; H-758's cite)"
+
 discharges:
   D1:   "row:H-01"
   D2:   "row:H-04"

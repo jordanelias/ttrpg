@@ -741,18 +741,27 @@ def _removing(who, when, stamps: dict, fired: list):
     return wrap
 
 
-def _removal_run(base, seasons: int, who, when, draw_seed=None) -> tuple:
+def _removal_run(base, seasons: int, who, when, draw_seed=None, inner=None) -> tuple:
     """`(multiset, fired, end_hash)` of ONE copy of `base` run `seasons` seasons with `who`'s choice
     suppressed at `when`. The multiset is over EVERY person's attempted acts (the act store), keyed
     `(actor, tick, lap, verb, opportunity, "executed" | "refused")`, the tick and lap being those the
     act was CHOSEN at; a refusal is `corpus_run.attempts`' (the one owner of the made/refused rule).
     `fired` is how many times the wrapper suppressed a call: 0 means the removal never happened and the
-    reading is a replay's, not a removal's."""
+    reading is a replay's, not a removal's. `inner` (`None`: the chooser as `drive` builds it) is a
+    `wrap_chooser` applied BENEATH the stamping one, handed the chooser with `.driver` and returning one
+    (`play_surface.seat_impact`'s seat, R04.c1): the multiset then reads the run the seat played."""
     stamps: dict = {}
     fired: list = []
     w = fork(base)
-    w, _d, bounds = drive(w.world_seed, seasons, "off", world=w, draw_seed=draw_seed,
-                          wrap_chooser=_removing(who, when, stamps, fired))
+    stamp = _removing(who, when, stamps, fired)
+
+    def wrap(ch):
+        if inner is None:
+            return stamp(ch)
+        seated = inner(ch)
+        seated.driver = ch.driver
+        return stamp(seated)
+    w, _d, bounds = drive(w.world_seed, seasons, "off", world=w, draw_seed=draw_seed, wrap_chooser=wrap)
     read_ = Counter()
     for a, _made, refused in attempts(w, len(bounds)):
         (tick, lap), _a = stamps[id(a)]
