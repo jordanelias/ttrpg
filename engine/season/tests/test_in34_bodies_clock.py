@@ -574,7 +574,7 @@ def _spell_run(seed, body=None):
     return w.fixtures, out
 
 
-def test_on_arm_a_hale_person_never_dies_in_a_season_and_all_four_bands_occur():
+def test_no_individual_dies_in_a_season_entered_at_full_body_and_all_four_bands_occur():
     checked, bands = 0, {"shrugged": 0, "ailed": 0, "grave": 0, "low": 0}
     for seed in range(8):
         fx, out = _spell_run(seed)
@@ -620,3 +620,20 @@ def test_death_census_names_cause_warning_and_refill():
     assert row["refilled"] == {office: (other, w.tick)}
     # a hunger death, and one with no earlier write, read otherwise
     assert A._death_cause(SimpleNamespace(act_of={}), SimpleNamespace(causes=[]), None, {}) == "none"
+
+
+# R04.c2d B37.06 (`WR_C`'s dearth reading): sickness follows dearth in the town.
+def test_dearth_raises_the_spell_share():
+    def fallen(factor):
+        n = 0
+        for seed in range(4):
+            w = build_realm(seed)
+            w.fixtures = w.fixtures.sweep("illness_rate", 0.2).sweep("spell_want_factor", factor)
+            top = max(w.fixtures.get("band_floors")["body"].values())
+            people = _individuals(w)
+            _matter(w)
+            n += sum(1 for pid in people if pid not in w.persons or w.persons[pid].body < top)
+        return n
+    fed, hungry = fallen({}), fallen({"lean": 3, "hungry": 3})   # the built realm's persons read `lean` (27 of 46 at seed 0) and `hungry` (14)
+    assert fed > 0, "no one fell at the control factor; the instrument cannot see a strike"
+    assert hungry > 1.5 * fed, f"a want factor of 3 on the lean and hungry bands raised the fallen only from {fed} to {hungry}"
