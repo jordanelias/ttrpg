@@ -387,7 +387,7 @@ def field_input(w: Any, claimants: list, other: list, rung: str,
         max_bouts=_troops.MAX_BOUTS)
 
 
-_SQUAD_ROLE = "mass_battle.resolve_squad"     # the composition row whose entry a squad field is handed to (B30.05); reached by role, it carries no `entry:` (see its row)
+_SQUAD_ROLE = "mass_battle.resolve_squad"     # the composition row whose entry a squad field is handed to (B30.05); reached by role through `composition.require`, an `entry: query` row (see its row for why it is not a `verb_call`)
 
 
 def squad_field(w: Any, inp: MassBattleInput) -> bool:
@@ -715,7 +715,7 @@ def resolve(w: Any, claimants: list, causes: list, prize: Any, *,
     if squad:
         # B30.05: a field of named persons only is the squad entry's, on the one `duel` built above; no troops are fed to it and no decider is named for it (no shipped host has one).
         squad_inp = squad_input(w, inp, rung, act.actor if act is not None else None)
-        result = squad_inp if isinstance(squad_inp, dict) else composition.require(_SQUAD_ROLE)(squad_inp, rng, duel=duel)
+        result = composition.require(_SQUAD_ROLE)(squad_inp, rng, duel=duel)
     else:
         handed = {} if duel is None else dict(duel=duel)        # a field with no officers' pairs is called as it always was
         result = (entry.fn(inp, rng, troops_a=fed[0].troops, troops_b=fed[1].troops, **handed) if decide is None
@@ -803,8 +803,6 @@ def field_estimate(w: Any, actor: str, via: Optional[str], target: Optional[str]
     rng = rng_of(w, actor, "estimate" if believed is None else "estimate.field")
     tally = dict.fromkeys(ESTIMATE_BANDS, 0)
     squad_inp = squad_input(w, inp, rung, actor) if believed is None and squad_field(w, inp) else None
-    if isinstance(squad_inp, dict):
-        return squad_inp
     squad_duel = nested_entry("combat.round", 1, w.fixtures) if squad_inp is not None else None      # once, as `resolve` builds it
     for i in range(n):
         # B30.05 (A-30): a squad field is the same entry sampled, each sample on a draw keyed from the estimate's private stream and its index, so no two samples are one field.
