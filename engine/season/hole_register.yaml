@@ -9546,6 +9546,19 @@ rows:
     cite:      "`proposals/U5d_SE_cohort_heavy_moves_and_caste.md` \"Exact edits\" 2 (the control arm is a fixture, so the flip is its own declared mover). FALSIFIER `engine/season/tests/test_cohort_moves.py::test_a_cohort_forms_only_the_roster` (off: a cohort forms verbs outside the roster; on: only roster members) and `::test_a_named_person_is_unrestricted`."
     source:    "workplan v16 B38.83 (`U5d_SE` edit 2; R01.motion's H block)"
 
+  - id:        H-1146
+    tier:      1
+    hole:      "WHICH CONSTITUTION A PROCEEDING IS TRIED UNDER WHEN THE REALM'S HEAD SEAT IS HELD BY NOBODY -- `Fixtures default_constitution` (v16 B51.01; R-5, R-26). `world_q.constitution_in_force` reads the authority of the faction the head seat's holder answers to and takes the `context.constitutions` row that is its own; with no holder there is nothing to read, and R-26 gives the authored default (it supersedes R-5's 'a vacancy reads the last holder's'). No document names which constitution that is."
+    kind:      "RULING"
+    owner:     "`engine/season/data/fixtures.py::Fixtures.default_constitution` the one home, a closed arm (`CONSTITUTION_ARMS`, the keys of `arrangements.yaml: context.constitutions`). READER: `engine/season/queries/world_q.py::constitution_in_force`, once per `seam/wrappers/sigma.py::proceeding_input`"
+    grade:     "assumption"
+    default:   "`crown`, SHIPPED (`[ASSUMPTION; medium; Jordan to correct; revert: none needed, it is what a vacant seat read before the key existed]`): the polity's row, the realm's own, and the first row of the table"
+    site:      "Fixtures default_constitution, read ONLY by `queries/world_q.py::constitution_in_force`, and only when `hold_force` of the head seat is `None`; a value outside `context.constitutions` is refused where shipped and where swept (`CLOSED_ARMS`)"
+    sweep:     ["crown", "theocracy", "commune"]
+    unblocks:  "a realm whose head seat falls vacant (a death, a deposition) being tried under a law the design names rather than the last holder's; B51.02's `unlawful_verbs` (content), B51.52's Record that changes the law"
+    cite:      "`engine/season/tests/test_constitution.py::test_a_vacant_head_seat_reads_the_authored_default` (each arm read of a vacant seat; a holder no row names reads the first row, never the default). A shipped realm's head seat is held in every season at seeds 0 and 1 (v14 B51.01 SOURCE), so the default is read by no shipped play and the hash is what it was."
+    source:    "workplan v16 B51.01 (v14 B51.01; R01.motion's H block, slot 6)"
+
   - id:        H-1261
     tier:      1
     hole:      "HOW ILL A TENDERED DOCUMENT'S TERMS SIT WITH ITS RECEIVER. `Fixtures.unwelcome_step`, the obstacle one unit of the receiver's hostile valuation of a document's terms against his own pursuits is worth in the term `unwelcome` (OBS §2 member 19; S1-B §1, `give`'s draw). S1-B names the member and the fixture and no value, so it ships at its control 0."

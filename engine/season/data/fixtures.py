@@ -21,6 +21,7 @@ from typing import Any
 from engine.dice_engine.dice_engine import MU_PER_DIE
 
 from ..gaps import Forbidden, Ungraded, Unspecified
+from .arrangements import CONTEXT      # B51.01: the keys of `context.constitutions` are `default_constitution`'s arms
 from .geography import geography
 from .rosters import ARMY_VERBS, CRISIS_ARMS, DIFFICULTY_LEVELS, MORTAL_CAUSES, STANCE_MAX, roster, roster_list, roster_map, table
 
@@ -2267,6 +2268,11 @@ DEFAULT_FIXTURES = Fixtures(
     turmoil_vassal_war_on=False,      # `H-636`, swept False (control, SHIPPED) / True
     # [JUSTIFIED: engine/season/hole_register.yaml H-636 -- the head seats' `nation_functions` goal row, shipped off (CR-89: "revert: no row"); swept False (SHIPPED) / True]
     nation_functions_on=False,        # `H-636`, swept False (control, SHIPPED) / True
+    # B51.01 (v16 R01.motion, R-5, R-26). THE CONSTITUTION IN FORCE WHEN THE REALM'S HEAD SEAT IS VACANT, a key of `arrangements.yaml: context.constitutions` (a closed arm, `CONSTITUTION_ARMS`).
+    # `world_q.constitution_in_force` reads the faction of the head seat's holder; with no holder it reads this, and only then. A shipped realm's head seat never changes hands, so it reads `crown`.
+    # [ASSUMPTION; medium; Jordan to correct; revert: none needed, it is the reading a vacant seat had before the key existed]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-1146 -- site: Fixtures default_constitution; R-26 gives the third branch and no value, `crown` is the one row every realm has, swept crown (SHIPPED) / theocracy / commune]
+    default_constitution="crown",     # `H-1146`, swept crown (SHIPPED) / theocracy / commune
 )
 
 
@@ -2289,7 +2295,9 @@ UTTER_CONTENT_OFF, UTTER_CONTENT_ON = UTTER_CONTENT_ARMS
 #: B12c.02: `labour_mode`'s two arms, the control first (`off` yields as before; `on` is the hands' ratio, `world_q.labour_ratios`).
 LABOUR_ARMS = ("off", "on")
 LABOUR_OFF, LABOUR_ON = LABOUR_ARMS
-CLOSED_ARMS = {"evidence_from": EVIDENCE_ARMS, "route_pricing": ROUTE_PRICING_ARMS, "road_hazard": ROAD_HAZARD_ARMS, "hunger_loss": HUNGER_LOSS_ARMS, "labour_mode": LABOUR_ARMS, "utter_content": UTTER_CONTENT_ARMS}
+#: B51.01: `default_constitution`'s arms are the keys of `arrangements.yaml: context.constitutions`, read from the loaded table (one owner), the control (`crown`) first.
+CONSTITUTION_ARMS = tuple(CONTEXT["constitutions"])
+CLOSED_ARMS = {"default_constitution": CONSTITUTION_ARMS, "evidence_from": EVIDENCE_ARMS, "route_pricing": ROUTE_PRICING_ARMS, "road_hazard": ROAD_HAZARD_ARMS, "hunger_loss": HUNGER_LOSS_ARMS, "labour_mode": LABOUR_ARMS, "utter_content": UTTER_CONTENT_ARMS}
 #: B12b.44 (CR-22, `H-11`): `subsistence_weight`'s x1 arm, THE CONTROL, as `DIFFICULTY_OB_CONTROL` is `H-424`'s. The shipped x5 is `rosters.yaml`'s row;
 #: a test whose scenario is sized at grain 2, salt 1 plants this through `DEFAULT_FIXTURES.sweep("subsistence_weight", SUBSISTENCE_X1)`.
 SUBSISTENCE_X1 = {"grain": 2, "salt": 1}

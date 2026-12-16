@@ -33,6 +33,8 @@ from engine.dice_engine.fmath import ltr_sum
 
 from ..data import geography as geo_data                    # B12b.02: `route`'s settlement graph and its pure shortest path
 from ..data.arrangements import ARRANGEMENTS, in_form      # B24p.16: `proceeding_row`
+from ..data.arrangements import CONTEXT, own_authority   # B51.01: `constitution_in_force`'s rows and the authority each is of
+from ..data.rosters import AUTHORITY_BY_FACTION           # B51.01: a faction's authority, the key a holder's faction reaches a constitution by
 from ..data.requires import (
     KNOWN_PERSON_CLAIM, RECORD_SOURCED_OPERANDS, SENSITIVITY_STEMS, SHORTFALL_PREDICATE, STOCK_PREDICATE, UNKNOWN, Observation, binding_from_act, binding_of, evaluate,
 )
@@ -9213,3 +9215,18 @@ def flow_stakes(w: World, p: Person, classes: frozenset = FLOW_STAKE_CLASSES) ->
             continue
         out.extend(x for x in sorted(s.referents | s.parties) if x != p.id)
     return _of_stamped_class(w, tuple(dict.fromkeys(out)), classes)
+
+
+def constitution_in_force(w: World) -> str:
+    """B51.01 (R-5, R-26): THE CONSTITUTION IN FORCE -- the `arrangements.yaml: context.constitutions` key the proceeding is tried under. A Query
+    computed when read: no stored field, no map from a faction to a constitution, no token. In one fixed order: the authority of the faction the
+    head seat's holder answers to (`realm_head_seat`, `hold_force`, `faction_holding`, `AUTHORITY_BY_FACTION`) selects the row whose own
+    authority (`own_authority`) it is, and the first row where no row's authority is his (a holder of no faction, or of one a row does not
+    name); else, the head seat held by nobody (or the realm having none), `Fixtures default_constitution`, which no held seat reads. A first
+    branch, a Record that changes the law, is B51.52's to add before these two; nothing is read for it here."""
+    seat = realm_head_seat(w)
+    t = hold_force(w, seat) if seat is not None else None
+    if t is None:
+        return w.fixtures.get("default_constitution")
+    authority = AUTHORITY_BY_FACTION.get(FACTION_BY_PROP.get(faction_holding(w, t.subject)))
+    return next((rid for rid, row in CONTEXT["constitutions"].items() if authority is not None and own_authority(row) == authority), next(iter(CONTEXT["constitutions"])))

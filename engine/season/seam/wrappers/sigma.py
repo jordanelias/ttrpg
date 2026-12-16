@@ -2006,10 +2006,11 @@ def proceeding_dials(fx: Any) -> Any:
 # (the precedent `contest_input` sets: F8). `resolve(proceeds=...)` calls it, for a verb row that carries `proceeds:` (B24p.19).
 # ---------------------------------------------------------------------------------------------------------------------
 
-#: `[HOOK]` THE CONTEXT'S THREE CARRIERS (V2 p2 §A.3's rule: a layer with no carrier is a key of the context table read as its control
-#: until one exists). No tree field names an era of faith or trade, the regime in force, or the kind of an open strife flow
-#: (`world_q.open_era` names the flow, not its kind `[UNVERIFIED]`), so each reads its plain row; `arrangements.yaml: context` holds the rest.
-ERA, REGIME, STRIFE = "plain", "crown", "peace"
+#: `[HOOK]` THE CONTEXT'S CARRIERS (V2 p2 §A.3's rule: a layer with no carrier is a key of the context table read as its control
+#: until one exists). The constitution in force is read, not carried: `world_q.constitution_in_force` (B51.01). No tree field names an age of faith or
+#: trade (R-7: no emitter exists for `age_of_faith` or `mercantile`) or the kind of an open strife flow (`world_q.open_era` names the flow, not its
+#: kind `[UNVERIFIED]`; B51.06 reads it), so each reads its plain row; `arrangements.yaml: context` holds the rest.
+AGE, STRIFE = "plain", "peace"
 
 _SIX = ("focus", "reason", "attunement", "presence", "grace", "will")      # the six attributes a `Present` carries, by the module's names
 
@@ -2296,7 +2297,8 @@ def proceeding_input(w: Any, claimants: list, *, verb: str, subject: Optional[st
     sitting no act opened (a hand-built room), which brings none.
     """
     fx = w.fixtures
-    era, regime, strife = CONTEXT["eras"][ERA], CONTEXT["regimes"][REGIME], CONTEXT["strife"][STRIFE]
+    in_force = _world_q.constitution_in_force(w)
+    era, regime, strife = CONTEXT["ages"][AGE], CONTEXT["constitutions"][in_force], CONTEXT["strife"][STRIFE]
     if not claimants:
         _refuse("absent", "a proceeding needs a bearer")
     fid = claimants[0]
@@ -2309,7 +2311,7 @@ def proceeding_input(w: Any, claimants: list, *, verb: str, subject: Optional[st
     if gone:
         _refuse("absent", f"{gone[0]} is not in the world (a party or arranger who is gone)")
     if not _lawful(regime, row):
-        _refuse("unlawful", f"{row['id']} is not lawful under {REGIME}")
+        _refuse("unlawful", f"{row['id']} is not lawful under {in_force}")
     venue = place_of(w, topic) or place_of(w, fid)         # [ASSUMPTION; Jordan to correct: the matter's place, not the actor's (the seam's own rule is the act's venue: loop/sides.py); basis: B24p.13's builder reads the matter's venue]
     floor = row["floor"] if regime["floor"] is None else regime["floor"]
     # B24.10, the engagement read (HEAR_B edit 6): until Batch B28 (`28_CORE_scene_access_A`) lands it, every attendee at the venue is present and free to

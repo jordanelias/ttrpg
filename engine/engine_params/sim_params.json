@@ -3,11 +3,11 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 125,
-    "total": 600,
-    "uncited": 475,
+    "total": 601,
+    "uncited": 476,
     "of_which_assumption_grade": 7
   },
-  "count": 600,
+  "count": 601,
   "by_module": {
     "engine.dice_engine": 13,
     "engine.season": 55,
@@ -16,7 +16,7 @@
     "fieldwork": 15,
     "overview": 5,
     "threadwork": 28,
-    "engine.season.settings": 305,
+    "engine.season.settings": 306,
     "engine.season.realm": 11
   },
   "params": [
@@ -57100,6 +57100,17 @@
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
       "note": "`H-636`, swept False (control, SHIPPED) / True",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.default_constitution",
+      "name": "default_constitution",
+      "value": "crown",
+      "kind": "other",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-1146`, swept crown (SHIPPED) / theocracy / commune",
       "citation": null,
       "citation_grade": null
     },

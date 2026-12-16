@@ -241,6 +241,7 @@ lanes:
       - {batch: B51-wr-context-inputs, added: 2, behaviour: "test_strife_reach.py (B51.12): a refusal, a damaged site and an arrest are known to every resident of the settlement they happened in and to nobody in another settlement while strife_reach is on, and to nobody with it off; a strife opener the unrest row already carries (field.won) reaches the same persons with the switch on or off"}
       - {batch: B51-wr-context-inputs, added: 1, behaviour: "test_cr89_clocks.py (B51.16): an open refusal (compliance.withheld) of either faction raises the world's Turmoil reading by one and the reading of a person holding a claim of it, while compliance.given and requisition.taken leave it"}
       - {batch: B38-wr-strife-grammar, added: 2, behaviour: "test_cohort_moves.py (B38.83): in the hungry town whose populace is one cohort, the populace forms only members of the cohort_moves roster once cohort_moves_on is set and forms verbs outside it at the control, and the steward, the reeve and the lord (weight 1) form the same set on or off"}
+      - {batch: B51-wr-context-inputs, added: 2, behaviour: "test_constitution.py (B51.01): the law a proceeding is tried under follows who holds the realm head seat: a polity-faction holder reads crown and the debate row is tried, a Church-faction holder reads theocracy and the same row is refused unlawful, back again it is tried, under renamed ids alike; a vacant seat reads the authored default, a holder no row names the first row, never the default"}
   engine:
     base: 1043
     warrants:

@@ -378,7 +378,7 @@
         }
       ],
       "context": {
-        "eras": {
+        "ages": {
           "plain": {
             "evidence": 1.0,
             "consequence": 1.0,
@@ -398,7 +398,7 @@
             "solidarity": 1.0
           }
         },
-        "regimes": {
+        "constitutions": {
           "crown": {
             "unlawful": [],
             "gravity": 0,
