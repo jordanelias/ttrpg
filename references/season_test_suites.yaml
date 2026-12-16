@@ -141,6 +141,11 @@ suites:
     - in30_faction_props
     - in40_oblige_purview
     - in48_delegation
+    - inst_syn_b_deed_ledger
+    - inst_byz_e
+    - kin
+    - deeds_to_me
+    - estate
   fi:
     - arcs_possession_found
     - arrival_report

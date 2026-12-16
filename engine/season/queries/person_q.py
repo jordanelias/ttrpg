@@ -47,7 +47,7 @@ from ..data import verbs as _verbs
 from ..data import affiliations as _aff
 from ..data.fixtures import DEFAULT_FIXTURES
 from ..data.affiliations import AFFILIATION_CEILING, AFFILIATION_FLOOR, conviction_map, engagement
-from ..data.rosters import STANCE_MAX, require_member, roster
+from ..data.rosters import ERA_HELD, ERA_TROUBLED, ERA_UNKNOWN, ERA_VACANT, STANCE_MAX, STRIFE_KINDS, require_member, roster
 from ..data.pursuits import _AXES, pursuit_cosine_axes, to_axes   # `_AXES`: the sorted axis order, owned once
 from ..data.requires import (
     CELL_STEMS, KNOWN_PERSON_CLAIM, OWN_STATE_STEMS, Observation, REQUIRES_OPERANDS, REQUIRES_STEMS, SHORTFALL_PREDICATE,
@@ -875,14 +875,19 @@ def _bond(p: Person, counterparty: str, lean: float, sworn_bond: float = 0.0, ki
     half exactly.
     THE KIN ARM (B42.12, `kin_bond`, H-942): for a judge whose own ledger holds a `bond:kin` claim of the counterparty (`BOND_STEM`, B10.62's ground),
     `kin_bond` is ADDED to `a` before the clamp, exactly as the oath's is. `0.0` (the control) reads no ledger. A TOLD `bond:kin` claim (a `chain`)
-    is the teller's bond, not the judge's (as the rivalry ground's reader separates them), and is not read."""
+    is the teller's bond, not the judge's (as the rivalry ground's reader separates them), and is not read.
+    THE KIN EDGE (B37p.02, CP-T10-09, AM-F-03): the same arm reads a live `kin` Tenure of the judge's whose object is the counterparty
+    (`p.tenures`: a Person carries every Tenure whose subject he is; B37p.01's edges), beside the `bond:kin` claim -- one term, added once
+    whichever of the two holds, so kinship has one ladder. At `kin_bond` 1.0 a kinsman of the patient weighs the deed as one done to himself
+    (`a = 1`, AM-F-03's reading); a released edge is not live and reads nothing."""
     if counterparty == p.id:
         a = 1.0
     else:
         a = stance_toward(p, counterparty) / STANCE_MAX
         if sworn_bond and sworn_to_holder(p, counterparty):
             a += sworn_bond
-        if kin_bond and any(c.subject == counterparty and c.predicate == BOND_STEM + "kin" and c.value is True and not c.chain for c in p.ledger):
+        if kin_bond and (any(t.kind == "kin" and t.live and t.object == counterparty for t in p.tenures)
+                         or any(c.subject == counterparty and c.predicate == BOND_STEM + "kin" and c.value is True and not c.chain for c in p.ledger)):
             a += kin_bond
         a = max(-1.0, min(1.0, a))
     return 1.0 - a if lean > 0 else 1.0 + a
@@ -1336,7 +1341,36 @@ def recent_claims(ledger, window) -> list:
     return [c for c in ledger if newest - c.when < window]
 
 
-def legitimacy(p: Person, holder: str, window, scar_shift: float = 0.0, hold: str = _CONTROL_SCAR_HOLD, mass: float = _CONTROL_SCAR_MASS) -> float:
+def prior_holders(ledger, seat: str, holder: str) -> tuple:
+    """THE PERSONS WHOSE `hold` ON `seat` CLOSED BEFORE `holder`'S OPENED, IN `ledger`'S OWN `tenure.opened` / `tenure.closed` CLAIMS NAMING THE SEAT, newest
+    first (B32.07). `holder`'s opening is the newest `(when, lap)` at which a `HOLD_OPEN_KINDS` claim of the seat and a claim of the same kind naming `holder` sit
+    together (the pairing key `holders_named` reads); each person a `HOLD_CLOSE_KINDS` claim of the seat names at the same key or an older one (`confer` closes the incumbent at
+    the key it opens the heir) is a prior holder, at the newest such key, once. A predecessor the holder of `ledger` never heard close is not named: the ledger is
+    the whole of the read, never the world's Tenures. `()` for a holder whose opening `ledger` does not hold. Over-inclusive as `holders_named` is
+    (a closing claim names every other subject of its Event). World-free."""
+    opens = {(c.when, c.lap) for c in ledger if c.subject == seat and c.predicate in HOLD_OPEN_KINDS}
+    opened = [(c.when, c.lap) for c in ledger
+              if c.subject == holder and c.predicate in HOLD_OPEN_KINDS and (c.when, c.lap) in opens]
+    if not opened:
+        return ()
+    at = max(opened)
+    closes = sorted({(c.when, c.lap) for c in ledger if c.subject == seat and c.predicate in HOLD_CLOSE_KINDS and (c.when, c.lap) <= at}, reverse=True)
+    out: list = []
+    for key in closes:
+        for who in sorted({c.subject for c in ledger if (c.when, c.lap) == key and c.predicate in HOLD_CLOSE_KINDS}):
+            if who not in (seat, holder) and who not in out:
+                out.append(who)
+    return tuple(out)
+
+
+def took_by_force(ledger, person: str, seat: str) -> bool:
+    """DOES `ledger` HOLD A COERCIVE DEED OF `person`'S (`DOMINANCE_KINDS`, `rosters.yaml: standing_routes.kinds.dominance`) WHOSE SUBJECT IS `seat` (B32.07): the holder of
+    `ledger` believes `person` seized it. Only the seat itself is read: the person side holds no map from a seat to its rung's id. World-free."""
+    return any(c.predicate in DOMINANCE_KINDS and c.subject == seat for c in attributed_deeds(ledger, person))
+
+
+def legitimacy(p: Person, holder: str, window, scar_shift: float = 0.0, hold: str = _CONTROL_SCAR_HOLD, mass: float = _CONTROL_SCAR_MASS,
+               seat: Optional[str] = None, fx=None) -> float:
     """HOW `p` READS `holder`'s STANDING -- the legitimacy of a seat-holder as one person estimates it
     (R7: a Query over stance; v9 IN-23). Computed when read and never written:
 
@@ -1360,6 +1394,18 @@ def legitimacy(p: Person, holder: str, window, scar_shift: float = 0.0, hold: st
     axis_w = projected_axes(p, scar_shift, hold=hold, mass=mass)
     for c in deeds:
         total += deed_term(p, axis_w, c)
+    # B32.07: with a `seat` and `fx`, standing passes down the seat at `presumption_gain` per holder (`Fixtures.presumption_gain`, H-1221; 0, the control, adds nothing).
+    # The earlier holders are `p`'s own reading (`prior_holders`); a holder `p` believes took the seat by force passes nothing from before him; their deeds are not windowed
+    # (a claim's age is its own fade).
+    g = float(fx.get("presumption_gain")) if (seat is not None and fx is not None) else 0.0
+    if g:
+        weight, successor = g, holder
+        for prior in prior_holders(p.ledger, seat, holder):
+            if took_by_force(p.ledger, successor, seat):
+                break
+            for c in attributed_deeds(p.ledger, prior):
+                total += weight * deed_term(p, axis_w, c)
+            weight, successor = weight * g, prior
     return total
 
 
@@ -2818,6 +2864,42 @@ def known_persons(claims, actor) -> tuple:
     out.discard(actor)
     out.discard(None)
     return tuple(sorted(out))
+
+
+HELD_BY_PREDICATE = "held_by"      # the stem a `requires` cell reads (`data/requires.py`), and the one an Observation of a rung's holder is deposited under
+
+
+def believed_holder(p: Person, x: str, at: Optional[int] = None) -> Optional[str]:
+    """WHO `p` BELIEVES HOLDS the seat or rung `x` (B38.04, `20_NARRATIVE_C`): the value of his newest `held_by` claim on `x` (by
+    `(when, lap)`, the later append breaking a tie, with `when <= at` when `at` is given), or `None` -- he has no belief, or
+    believes it vacant. His ledger only (AX-2, AX-7): it may be wrong, and stays wrong until a claim lands. A claim of a holder's
+    DEATH is no `held_by` claim (A-33: a death is learned apart, by presence, trail and telling), so a man who has not heard of it
+    still names the dead holder."""
+    best = None
+    for c in p.ledger:
+        if c.subject == x and c.predicate == HELD_BY_PREDICATE and (at is None or c.when <= at):
+            if best is None or (c.when, c.lap) >= (best.when, best.lap):
+                best = c
+    return None if best is None else best.value
+
+
+def era_known(p: Person, head_seats: tuple, open_kinds: tuple = ()) -> tuple:
+    """WHAT `p` BELIEVES THE ERA TO BE (B38.58, `30_WR_A`): `(believed holder or None, standing, conditions)`, from his own ledger alone, no World (AX-2).
+    The holder and standing are those of the first of `head_seats` (the caller's: the realm's head seat, as `legitimacy` takes `holder`) he has
+    a `held_by` claim on: `held` when his newest names a holder (`believed_holder`), `vacant` when it names none, and `unknown` with `None`
+    when he has heard of none (a dead king is still served by a man no claim has reached, A-33). `open_kinds` are the kinds of his own open
+    realm-placed strand claims, passed by the caller who read them (`world_q.flows_known`); he reads the realm `troubled` when one is a kind
+    that alone opens a strand (`rosters.yaml: strife_kinds` `opens`). `[ASSUMPTION; medium; Jordan to correct; revert: conditions always `()`]`:
+    the source names no rule for the third member; a march or a death that opens by side or verb is not read here."""
+    for seat in head_seats:
+        if any(c.subject == seat and c.predicate == HELD_BY_PREDICATE for c in p.ledger):
+            holder = believed_holder(p, seat)
+            return holder, (ERA_HELD if holder is not None else ERA_VACANT), _era_conditions_known(open_kinds)
+    return None, ERA_UNKNOWN, _era_conditions_known(open_kinds)
+
+
+def _era_conditions_known(open_kinds: tuple) -> tuple:
+    return (ERA_TROUBLED,) if any(k in STRIFE_KINDS["opens"] for k in open_kinds) else ()
 
 
 def _emitted_by(verbs) -> frozenset:

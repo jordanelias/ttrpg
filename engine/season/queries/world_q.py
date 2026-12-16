@@ -47,6 +47,7 @@ from ..data.rosters import (
     CASUS_GROUNDS, SEAT_ROW_BY_ID,
     remove_distance, require_member, require_mortal_cause,
     roster, roster_map, table_meta, CONSENT_RUNG_KINDS, OCCASION_ANSWERS, COVERT_KINDS,
+    ESTATE_HEIR_ORDER,
 )
 from ..data.rosters import clocks as clock_rows         # B21d.02: the clock rows `clock` and `clock_events_by_claim` fold
 from .clock import ClockEvent, clock_fold                # B21d.02: the one fold, and the Event as it reads one
@@ -55,6 +56,7 @@ from ..data.verbs import DISPOSAL_EVENTS                 # B21d.03: the determin
 from ..data.rosters import FABRIC_NEWS, PERSON_SIDE_TRIGGERS, TRIGGER_BANDS, band_reached, church_faction, is_season_count   # B21d.06: the bands the triggers read, and the Church
 from ..data.rosters import RECORD_CLASS, record_subclass      # v12 B25.15: the qualified Record class `_stamped` stamps beside the bare one
 from ..data.arrangements import determining_arrangement                # B21d.06: the sittings breakdown counts
+from .person_q import commanded_read      # v16 S-R04.c2.01: the men a seat of his may order, as his own state names them (`errands`)
 from .person_q import DUTY_OATHS, DUTY_PROBATION, SOVEREIGN_FACTION, TIE_KIND, containing_rung_of, believed_breakdown, believed_clock   # B21d.06: the sovereign's faction; the believed folds; B12c.18: the oath's kind
 # IN-09: the Record kinds a held document is an occasion for, derived off the verb table's rows;
 # v9 IN-49: the remit acts a seat exercises on a `Rung`-classed referent, the same way.
@@ -104,7 +106,7 @@ from ..data import goals as _goals
 from .person_q import _KIND_STRATA, deed_doers, stance_toward   # `stance_toward`: B43.09, a faction id's own stance row in `opinion_of`'s regard
 # v9 IN-70: a person's opinion of a faction -- the formula person-side, membership and the faction's
 # expectations here; the doer of a paired deed is the pairing rule's (IN-58).
-from ..data.verbs import DEED_KINDS, VERB_CAPABILITY
+from ..data.verbs import DEED_KINDS, EVENT_KINDS, VERB_CAPABILITY
 from .person_q import PAIRED_KINDS, opinion
 from ..state.attribution import (  # noqa: F401 -- re-exported
     a_stage_unmatured, anchor_of, causing_act, event_by_id, matured_terms)
@@ -6795,6 +6797,43 @@ def heirs_named(w: World, p: Person) -> tuple:
     return tuple(s for s in claimable_seats(w, p.id, titles) if vacant_named(p.ledger, s))
 
 
+def heir_of(w: World, dead: str, obj: str) -> Optional[str]:
+    """WHO INHERITS `obj` FROM `dead` (B37p.03, CP-T10-07, AM-F-02): the first living person, by `rosters.yaml: estate_heir_order`, among those who
+    OWN a `kin` edge naming `dead` that closed AT HIS DEATH (`World.remove_person`'s cascade, the tick `World.estates` records); ties by id.
+    `None` where `obj` is not in his estate or no such person lives. It reads HEIR-OWNED edges only: the dead man's own left with him, and an edge
+    its owner `release`d before the death closed earlier, so he forfeits (AM-F-01, one-sided). The order is read off the edge's payload, what the
+    dead man is to the heir (`estate_heir_order`'s note)."""
+    entry = w.estates.get(dead)
+    if entry is None or obj not in entry["objects"]:
+        return None
+    rank = {role: i for i, role in enumerate(ESTATE_HEIR_ORDER)}
+    kin = sorted((rank[t.payload], p.id) for p in w.persons.values() for t in p.tenures
+                 if t.kind == "kin" and t.object == dead and t.until == entry["tick"] and t.payload in rank)
+    return kin[0][1] if kin else None
+
+
+def inherited_from(w: World, actor: Optional[str], obj: str) -> Optional[str]:
+    """THE DEAD MAN WHOSE ESTATE `actor` MAY TAKE `obj` FROM BY THE `inheritance` CLAIM (B37p.03), or `None`: `obj` lies in a recorded estate
+    (`World.estates`), nobody holds it (`hold_force` is `None`: 'unclaimed' is read, not stored) and `actor` is its `heir_of`. ONE PREDICATE, TWO
+    READERS, `may_claim`'s shape: `loop/predicates.py::_req_succeed` asks it before the write and `_eff_succeed` again inside it, so the two cannot
+    disagree. The gate's own `T-m` admits a person opening his own `hold` on a non-seat object; this is what makes the estate his to open."""
+    if actor is None or hold_force(w, obj) is not None:
+        return None
+    return next((dead for dead in sorted(w.estates) if heir_of(w, dead, obj) == actor), None)
+
+
+def estates_named(w: World, p: Person) -> tuple:
+    """THE ESTATE OBJECTS `p` MAY CLAIM AND KNOWS OF (B37p.03, AM-F-02), sorted: each object of a recorded estate (`World.estates`) whose
+    `inherited_from` is `p` AND whose dead man `p`'s OWN LEDGER holds a `person.died` claim of, from any source (`places_named`' `told` shape). The
+    kin channel is cut (AM-F-01), so a far heir waits for a `tell`. Stamped by `questions_for` as the occasion `estate`, each as the class
+    `World.class_of` gives it (`Record` or `Rung`). `()` for nearly everyone: nobody's estate names him heir."""
+    if not w.estates:
+        return ()
+    heard = {c.subject for c in p.ledger if c.predicate == PERSON_DIED and c.value is True}
+    return tuple(sorted(o for dead, entry in w.estates.items() if dead in heard for o in entry["objects"]
+                        if inherited_from(w, p.id, o) == dead))
+
+
 # v14 B48.01: THE NAME OF EACH TERM OF `questions_for`'s SPLICE, in the order the splice reads them for a person (the `added` terms, then the classed `held` terms; only membership is read): the
 # fourteen producers B48.02's step 0 considered (the rostered ones are the rows of `rosters.yaml: rosters.occasion_answers`) -- `vacancy`, `recall`, `writ`, `challenge`, `warrant`, `matter`, `works`, `crossed`, `holding`, `war_field`, `war_target`,
 # `grievance_creed`, `claim_creed`, `detainee` -- and every other term by its producer's noun in the singular. `Question.occasions` carries these.
@@ -6804,7 +6843,10 @@ OCCASION_TERMS = (
     "grievance_creed", "war_field", "claim_creed", "occasion_referent", "declare", "tally", "heir",
     "detainee", "dispute", "accusable", "plot_target", "founder", "enemy",
     "fabric", "resented", "needy", "upkeep", "market", "settlement",
-    "complaint", "governor", "petition_held", "field", "occupied")      # B22.29: the places he may march on (`fields_in_reach`); B12c: the classed terms the material verbs added (each name its producer's noun); B25.05: the petition's matter, its addressees, and a petition held by its addressee
+    "complaint", "governor", "petition_held", "field", "occupied",
+    "estate",                                      # B37p.03: a dead kinsman's estate object he is heir to (`estates_named`)
+    "errand")                                      # v16 S-R04.c2.01: `errands`, `dispatch`'s occasion
+    # B22.29: the places he may march on (`fields_in_reach`); B12c: the classed terms the material verbs added (each name its producer's noun); B25.05: the petition's matter, its addressees, and a petition held by its addressee
 # v14 B48.02: the roster `rosters.yaml: rosters.occasion_answers` names occasions by these terms, so a key that names none is refused at import.
 _OCCASION_TERM_SET = frozenset(OCCASION_TERMS)
 if set(OCCASION_ANSWERS) - _OCCASION_TERM_SET:
@@ -7505,7 +7547,13 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
              # v12 B25.05 (v14 D-21 (d) [ASSUMPTION; medium; Jordan to correct; revert: drop the term and its `occasion_answers` row]), APPENDED LAST: THE PETITIONS
              # ADDRESSED TO HIM THAT HE HOLDS AND HAS NOT ANSWERED (`petitions_held`), each as its terms, as the class `World.class_of` gives it -- the occasion
              # `petition_held`, which `transfer` (on a short rung) and `open_case` (on an accused man) answer. `()` for a man who holds no petition.
-             ("petition_held", petitions_held(w, p)))
+             ("petition_held", petitions_held(w, p)),
+             # B37p.03 (CP-T10-07, AM-F-02; [ASSUMPTION; medium; Jordan to correct; revert: drop the term]), APPENDED LAST: THE ESTATE OBJECTS OF A DEAD
+             # KINSMAN HE IS HEIR TO AND HAS HEARD DEAD (`estates_named`), as the class `World.class_of` gives each. `()` while nobody's estate names him.
+             ("estate", estates_named(w, p)),
+             # v16 S-R04.c2.01 ([ASSUMPTION; Jordan to correct; revert: drop the term and its `occasion_answers` row]), APPENDED LAST: THE MEN A SEAT OF HIS
+             # GRANTING `dispatch` MAY ORDER, WHERE HIS OWN LEDGER HOLDS A PLACE IN ITS PURVIEW IN NEED (`errands`), as `Person` -- the occasion `errand`, which `dispatch` answers.
+             ("errand", errands(w, p)))
     added = tuple(i for _, ids in terms for i in ids)
     # v10 IN-12 step 5 ([ASSUMPTION; medium; Jordan to correct]): AND, LAST, THE PRISONERS HIS SEATS HOLD
     # (`detainees_held`), as `Detainee` -- the restrained-persons class, named here because it is no
@@ -8108,7 +8156,8 @@ def practice(w: World, p: Person, verb: str) -> int:
 
 from ..data import affiliations as _aff
 from .person_q import ABOUT_KEYS
-from ..data.rosters import FLOW_STAKE_CLASSES, FOREIGN_FACTION_IDS, RECORD_KIND_KEYS, STRIFE_KINDS
+from ..data.rosters import ERA_CAPTIVE, ERA_CONDITIONS, ERA_HELD, ERA_TROUBLED, ERA_VACANT, FLOW_STAKE_CLASSES, FOREIGN_FACTION_IDS, RECORD_KIND_KEYS, STRAND_LINK_RULES, STRIFE_KINDS
+from ..state.gate import TENURE_CLOSED
 from ..state.containment import home_map
 from ..state.gate import PERSON_DIED
 
@@ -8163,6 +8212,11 @@ CONTENT_OPENING_KINDS = tuple(_MATTER)
 OPENS_KINDS = STRIFE_KINDS["opens"]
 MOVE_KINDS = OPENS_KINDS | STRIFE_KINDS["joins"]
 CONCLUDING_KINDS = STRIFE_KINDS["concludes"]
+# B38.60 (`09_WR_B_draws_not_thresholds` edit 4): the drawn degrees a closing move may conclude its strand on. `concludes` kinds are only ELIGIBLE: an
+# Event of one concludes a strand when the roll that resolved it (`Event.degree`) was a Success or an Overwhelming; a Partial leaves the strand open (a
+# contested settlement, which a later act may reopen), a Failure is no terminal move, and a kind whose verb resolves with no roll (`degree` `None`)
+# concludes nothing and is the verb owner's to make roll.
+CONCLUDING_DEGREES = (DEGREE_LABEL[Degree.SUCCESS], DEGREE_LABEL[Degree.OVERWHELMING])
 # Every kind a strand can open on in the world reading, one list: the `opens` kinds, then the openers above (the
 # harness's route check reads it, so an opener added here cannot be left out of the check).
 OPENING_KINDS = (*sorted(OPENS_KINDS), OPENING_MARCH_KIND, OPENING_DEATH_KIND, *CONTENT_OPENING_KINDS)
@@ -8258,6 +8312,19 @@ def flow_capacity(kind: str) -> int:
     return len(order) - order.index(kind)
 
 
+# B38.62 (`30_WR_C` commit 1a): how many of a strand's LAST moves a joining move may share a referent with, besides its subject. The study's own window for a
+# windowed link, inherited and not fitted (`harness/strife.py::LINK_WINDOW` is this name).
+STRAND_RECENT = 3  # [JUSTIFIED: the study's window for a windowed link, inherited, not fitted]
+
+
+def link_rule(w: World) -> str:
+    """WHICH LINKING RULE THE READINGS USE: `Fixtures strand_links`, a member of `rosters.yaml: strand_link_rules` (`all`, the control; `subject_recent`),
+    refused outside it. Read once per reading by `flows_in` and `flows_known`."""
+    rule = w.fixtures.get("strand_links")
+    require_member(rule, STRAND_LINK_RULES, f"strand link rule {rule!r} is not in the roster", "B38.62", law="rosters.yaml -- strand_link_rules")
+    return rule
+
+
 class Move(NamedTuple):
     """One strife move as a reading reads it. `index` is its position in claim order (the log's, or his landing
     order's among his move claims)."""
@@ -8282,15 +8349,21 @@ class Strand(NamedTuple):
     moves: tuple
     referents: frozenset
     parties: frozenset     # the persons among its referents, and its doers
+    subject: frozenset = frozenset()   # B38.62: what it is ABOUT, the referents of its opening moves (`_Chain.take`, `mv.opens`); a non-opening move that joins never changes it
 
 
 class Era(NamedTuple):
-    """The realm's one flow: a SCOPE over every move from the first strife move until a terminal move at the
-    realm rung meets the open-referent test (A10), not a connected component (R4, R11). Its rung is the realm."""
-    id: str                # the Event id of its first move
+    """THE ERA (B38.57, `30_WR_A`): a named period of the realm, a SCOPE over the strand moves between two turns, not a connected
+    component (R4, R11). Its rung is the realm. It is cut by a RULE TURN (the head seat changes hands, `_rule_replay`) and by a CONDITION
+    TURN under the turn rule (`_eras`); there is always one, the first opening at the built realm (`opened_by` `None`)."""
+    id: str                # the Event id of its first move, else of the turn that opened it, else `ERA_BUILT`
     moves: tuple
     strands: tuple         # ids of the strands with a move inside it
-    concluded: bool
+    concluded: bool        # a turn ended it (`closed_by`); the last era reads `False`
+    rule: tuple = ()       # `(standing, holder)`: a `rosters.yaml: era_rule_standings` member and the head seat's holder as the replay stood
+    conditions: tuple = () # the `rosters.yaml: era_conditions` members that stood at any point inside it, in roster order
+    opened_by: Optional[str] = None   # the Event id of the turn that opened it; `None` for the first
+    closed_by: Optional[str] = None   # the Event id of the turn that ended it; `None` while it stands
 
 
 class Flows(NamedTuple):
@@ -8306,6 +8379,7 @@ class _StrifeReading:
         self.w = w
         self.realm = frozenset(r for r, g in w.rungs.items() if g.kind == REALM_KIND)
         self._anc: dict = {}
+        self.memo: dict = {}           # what `ERA_CONDITION_READERS` carry from one Event to the next (B38.59): a local of the reading, as the rest
 
     @functools.cached_property
     def homes(self) -> dict:
@@ -8314,6 +8388,11 @@ class _StrifeReading:
     @functools.cached_property
     def tenures(self) -> dict:
         return {t.id: t for t in self.w.tenures}
+
+    @functools.cached_property
+    def head_seat(self) -> Optional[str]:
+        """`realm_head_seat`, read once for the reading (B38.57)."""
+        return realm_head_seat(self.w)
 
     @functools.cached_property
     def prisoners(self) -> frozenset:
@@ -8428,15 +8507,24 @@ class _Chain:
         self.parents: set = set()
         self.doers: set = set()
         self.openers: set = set()      # the doers of its opening moves (`opened_by`)
+        self.subject: set = set()      # B38.62: the referents of its opening moves, and the rungs one step above them
+        self.subject_parents: set = set()
 
     def take(self, rd: "_StrifeReading", mv: Move) -> None:
         self.moves.append(mv)
         self.refs |= mv.referents
         self.parents |= _parents(rd, mv.referents)
+        if mv.opens:
+            self.subject |= mv.referents
+            self.subject_parents |= _parents(rd, mv.referents)
         if mv.doer is not None:
             self.doers.add(mv.doer)
             if mv.opens:
                 self.openers.add(mv.doer)
+
+    def recent(self, n: int) -> set:
+        """The referents of its last `n` moves by `index` (B38.62)."""
+        return set().union(*(m.referents for m in sorted(self.moves, key=lambda m: m.index)[-n:]))
 
     def opened_by(self, doer: str) -> bool:
         """True when `doer` did one of the chain's opening moves (A-45: the same-doer link is bounded by it)."""
@@ -8448,9 +8536,11 @@ class _Chain:
         self.parents |= other.parents
         self.doers |= other.doers
         self.openers |= other.openers
+        self.subject |= other.subject
+        self.subject_parents |= other.subject_parents
 
 
-def _links(m: Move, up: set, s: _Chain) -> bool:
+def _links(m: Move, up: set, s: _Chain, rule: str) -> bool:
     """`strife-00` §4's linking rule (A9), ONE OWNER FOR BOTH READINGS: a shared referent; a referent the parent
     or child of one of the strand's, one rung step apart (`up` is the move's `_parents`, read once per move by the
     caller); or the same doer (`Move.doer`), bounded (A-45): the doer must have opened the strand, or the move must
@@ -8463,9 +8553,19 @@ def _links(m: Move, up: set, s: _Chain) -> bool:
     of his own deeds, and reaches no act store (`04` §B.9). No parameter is needed to drop it. A witness's
     claims of two acts by one stranger still link, through the SHARED-REFERENT clause: each act-caused Event's
     deposit names its actor, so both claims carry the actor's id as a referent -- a lawful same-doer effect
-    from what he saw, not a read of the act store."""
-    if m.referents & s.refs or up & s.refs or m.referents & s.parents:
-        return True
+    from what he saw, not a read of the act store.
+
+    B38.62 (`30_WR_C` 1a, `rule`): at `all` the clauses above are the rule, every referent the strand has ever named; at `subject_recent` a move
+    links when it shares a referent with the strand's SUBJECT (the referents of its opening moves) or one rung step from it, or with one of its last
+    `STRAND_RECENT` moves, so a referent named once long ago no longer merges two strands; the same-doer clause is unchanged.
+    `[ASSUMPTION; medium; Jordan to correct; revert: `strand_links: all`]`."""
+    if rule == "all":
+        if m.referents & s.refs or up & s.refs or m.referents & s.parents:
+            return True
+    else:
+        near = s.subject | s.recent(STRAND_RECENT)
+        if m.referents & near or up & near or m.referents & s.subject_parents:
+            return True
     return m.doer is not None and m.doer in s.doers and (m.kind in OPENS_KINDS or s.opened_by(m.doer))
 
 
@@ -8477,13 +8577,13 @@ def _merge(live: list, s0: _Chain, others) -> _Chain:
     return s0
 
 
-def _attach(rd: _StrifeReading, live: list, m: Move) -> Optional[_Chain]:
+def _attach(rd: _StrifeReading, live: list, m: Move, rule: str) -> Optional[_Chain]:
     """THE LINKING STEP, one owner for both readings: the chain `m` belongs to, or `None`. A move linking to one or
     more live chains joins them (merged into the oldest, `_merge`) and that one is returned; a move linking to
     none starts a new chain only if it opens (`m.opens`), else `None`. The caller takes the move into the chain
     (`_Chain.take`), so the world reading can take a content opener's earlier moves with it."""
     up = _parents(rd, m.referents)
-    hit = [s for s in live if _links(m, up, s)]
+    hit = [s for s in live if _links(m, up, s, rule)]
     if hit:
         return _merge(live, hit[0], hit[1:])
     if not m.opens:
@@ -8508,7 +8608,7 @@ def _strand_of(rd: _StrifeReading, s: _Chain, known_only: bool = False) -> Stran
     moves = tuple(sorted((m._replace(place=_move_place(rd, m, known_only)) for m in s.moves),
                          key=lambda m: m.index))
     return Strand(moves[0].event, rd.lowest_covering(m.place for m in moves), moves, frozenset(s.refs),
-                  _parties(rd.w, s.refs, s.doers))
+                  _parties(rd.w, s.refs, s.doers), frozenset(s.subject))
 
 
 def default_terminal(e, a) -> bool:
@@ -8575,15 +8675,11 @@ def flows_in(w: World, terminal: Optional[Callable] = None) -> Flows:
     from the LIVE tenures at reading time, not as they stood at the move's tick, so a seizure after a march
     changes how the march reads (whether it opens, what it links to). The real fix is a read at the log tick.
 
-    THE ERA. Every strand move whose place lies under the realm, in log order (a move on the foreign root, or with
-    no place, is never within an era, `strife-00` §4): the first opens the era; a terminal move at the realm rung
-    (its place is the realm) that is not the era's first move and leaves no open referent among the era's
-    realm-rung moves concludes it, freeing the realm's one slot; the next move opens a new era. `[ASSUMPTION;
-    medium; revert: in `_eras`, read the open-referent test over `cur` (the era's every move) instead of `top`
-    (its realm-rung moves)]`: the open-referent test reads the realm-rung moves only, the era being read
-    generally."""
+    THE ERA. Cut by `_eras` (B38.57): the built era, then each rule turn and condition turn `_turns` reads; the strand moves under the realm
+    fall in the era they stand in. `Flows.eras` is that reading; the old rule (a first move opens an era, a realm terminal concludes it) is gone."""
     rd = _StrifeReading(w)
     term = terminal or default_terminal
+    rule = link_rule(w)
     live: list = []
     held: set = set()
     earlier: dict = {}
@@ -8600,8 +8696,8 @@ def flows_in(w: World, terminal: Optional[Callable] = None) -> Flows:
         content_opens = bool(prior)
         opening = opens or content_opens
         m = Move(e.id, i, e.kind, a.actor if a is not None else None, refs, None, opening,
-                 bool(term(e, a)) and not opening)
-        s0 = _attach(rd, live, m)
+                 bool(term(e, a)) and not opening and e.degree in CONCLUDING_DEGREES)
+        s0 = _attach(rd, live, m, rule)
         if s0 is None:
             if prior is not None:
                 prior.append(m)
@@ -8613,38 +8709,335 @@ def flows_in(w: World, terminal: Optional[Callable] = None) -> Flows:
             held.add(mv.event)
         for p in pulled:
             up = _parents(rd, p.referents)
-            _merge(live, s0, [s for s in live if s is not s0 and _links(p, up, s)])
+            _merge(live, s0, [s for s in live if s is not s0 and _links(p, up, s, rule)])
         if prior is not None:
             prior.append(m)
     strands = tuple(sorted((_strand_of(rd, s) for s in live), key=lambda s: s.moves[0].index))
     return Flows(strands, _eras(w, rd, strands))
 
 
+# The opened twin of `state/gate.py::TENURE_CLOSED` (the gate spells only the closing kind), and the custody kinds a rule turn reads.
+TENURE_OPENED = "tenure.opened"
+# A SEAT IS TAKEN BY AN OPENING (`confer`'s `tenure.opened`) OR BY AN HEIR'S CLAIM (`_eff_succeed` opens its `hold` under `succession.claimed`, never `tenure.opened`).
+SEAT_OPENING_KINDS = (TENURE_OPENED, "succession.claimed")
+ARREST_KIND, DETENTION_ENDED_KIND = "arrest.made", "detention.ended"
+ERA_BUILT = "era@built"            # the id of the first era while it holds no move (every other id is an Event's)
+
+
+class Turn(NamedTuple):
+    """One turn of the era: the Event that turned it, its log position, WHAT turned (`"rule"` or an `era_conditions` member), and the value
+    before and after (`(standing, holder)` for the rule; a `bool` for a condition, `True` standing)."""
+    event: str
+    index: int
+    fact: str
+    before: object
+    after: object
+
+
+def realm_head_seat(w: World) -> Optional[str]:
+    """THE HEAD SEAT OF THE FACTION THAT RULES THE REALM, as an Office id, or `None`. The faction that holds the realm rung
+    (`governing_hold`, then `faction_holding`) reads its seat off `HEAD_SEAT`, the roster `faction_q.head` reads; where the realm rung
+    is unheld (the built realm: its King holds `off_king`, no rung) the sovereign's faction answers (`person_q.SOVEREIGN_FACTION`).
+    The seat is read from the live tenures once per reading; who holds it is not (`_rule_replay`). `[ASSUMPTION; medium; Jordan to
+    correct; revert: the realm-rung hold only, which reads `None` in the built realm]`: the source reads the realm-rung hold alone."""
+    realm = sorted(r for r, g in w.rungs.items() if g.kind == REALM_KIND)
+    t = governing_hold(w, realm[0]) if realm else None
+    if t is None:
+        return HEAD_SEAT.get(SOVEREIGN_FACTION)
+    return HEAD_SEAT.get(FACTION_BY_PROP.get(faction_holding(w, t.subject)))      # a holder of no rostered faction has no head seat to read
+
+
+def _seat_named(rd: _StrifeReading, e, seat: str) -> tuple:
+    """`(named, tenure)`: whether `e` has a change naming `seat` (a death's `Subject.seat` receipt) or a `hold` Tenure on it, and that Tenure."""
+    named, held = False, None
+    for c in e.changes:
+        named = named or c.subject == seat
+        t = rd.tenures.get(c.subject)
+        if t is not None and t.kind == "hold" and t.object == seat:
+            named, held = True, t
+    return named, held
+
+
+def _rule_replay(w: World, rd: _StrifeReading) -> tuple:
+    """`((standing, holder), [Turn, ...])`: the head seat's rule as the LOG says it stood at the start, and each turn of it, by one replay (the
+    holder is a local; the Tenures an Event names are read from the live store, so a holder who has since DIED is not found (`state/world.py` drops a dead person's tenures): A STATED LIMIT, instrument-only, nothing in the loop reads an era). A turn is an Event of `tenure.opened` or `tenure.closed` naming the seat, or an `arrest.made` /
+    `detention.ended` whose `detain` edge's subject is the seat's holder at that point of the replay; a closing and an opening of one act
+    (a conferral) are ONE turn, at the later Event. The start is the seat's `hold` Tenure no log Event opened, else vacant, else, when the
+    first Event on the seat is a closing, a holder the log never names. `[ASSUMPTION; medium; Jordan to correct; revert: rule turns on
+    tenure Events only]` for the two custody kinds. A-86's conversion turn is B38.17's (`creed_bodies`) and not built here."""
+    seat = realm_head_seat(w)
+    if seat is None:
+        return (ERA_VACANT, None), []
+    seen = {c.subject for e in w.log if e.kind in SEAT_OPENING_KINDS for c in e.changes}
+    built = min((t for t in rd.tenures.values() if t.kind == "hold" and t.object == seat and t.id not in seen),
+                key=lambda t: (t.since, t.id), default=None)
+    first = next((e.kind for e in w.log if e.kind in (*SEAT_OPENING_KINDS, TENURE_CLOSED) and _seat_named(rd, e, seat)[0]), None)
+    holder, held, captive = (built.subject if built is not None else None), built is not None or first == TENURE_CLOSED, False
+
+    def standing() -> tuple:
+        return (ERA_VACANT if not held else ERA_CAPTIVE if captive else ERA_HELD), holder
+
+    start = before = standing()
+    turns: list = []
+    last = None
+    for i, e in enumerate(w.log):
+        if e.kind in (*SEAT_OPENING_KINDS, TENURE_CLOSED):
+            named, t = _seat_named(rd, e, seat)
+            if not named:
+                continue
+            if e.kind == TENURE_CLOSED and t is not None and holder is not None and t.subject != holder:
+                continue                                     # the closing of a hold the replay's holder does not hold (a conferral's displaced one, named after the new opening)
+            held, captive = e.kind != TENURE_CLOSED, False
+            holder = t.subject if held and t is not None else None
+        elif e.kind in (ARREST_KIND, DETENTION_ENDED_KIND):
+            t = next((rd.tenures[c.subject] for c in e.changes if c.subject in rd.tenures and rd.tenures[c.subject].kind == DETAIN_KIND
+                      and holder is not None and rd.tenures[c.subject].subject == holder), None)
+            if t is None or not held:
+                continue
+            captive = e.kind == ARREST_KIND
+        else:
+            continue
+        after = standing()
+        if turns and turns[-1].event == last.id and e.causes != [ROOT] and (last.causes, last.emitted_at) == (e.causes, e.emitted_at):
+            before = turns.pop().before                      # one act's closing and opening: one turn
+        if after != before:
+            turns.append(Turn(e.id, i, "rule", before, after))
+        before, last = after, e
+    return start, turns
+
+
+def _troubled_turns(w: World, rd: _StrifeReading, strands: tuple) -> list:
+    """`troubled`: each realm-rung strand is a condition that stands from its first non-content opening move until a terminal move after which no
+    open referent remains (`_concluded`, read over the strand's moves up to that index), and again from a later move that reopens it. The
+    open referents are read once, from the world as it stands at the reading: A STATED LIMIT, as `open_referents` says, so a past strand is
+    judged by today's restraints and war. One Turn per change of a strand's standing; the era walk counts the strands standing."""
+    out: list = []
+    for s in strands:
+        if s.rung not in rd.realm:
+            continue
+        began, up, opens = False, False, None
+        for k, m in enumerate(s.moves):
+            began = began or (m.opens and m.kind not in CONTENT_OPENING_KINDS)
+            if not began:
+                continue
+            ended = False
+            if k >= 1 and m.terminal:
+                opens = open_referents(w, s.parties, s.referents) if opens is None else opens
+                ended = not opens
+            if up == ended:                                  # standing flips: it was up and ended, or was down and a move reopens it
+                out.append(Turn(m.event, m.index, ERA_TROUBLED, up, not up))
+                up = not up
+    return out
+
+
+# --- B38.59: the era's named conditions, one reader row each ---------------------------------------------------------------------
+WAR_DECLARED_KIND, COMMITMENT_MADE_KIND, ARMY_ARRIVED_KIND, SEIZED_KIND = "war.declared", "commitment.made", "army.arrived", "rung.seized"
+
+
+def _claims_standing(rd: _StrifeReading) -> list:
+    return rd.memo.setdefault("claims", [])
+
+
+def _contested_opens(e, a, rd: _StrifeReading) -> bool:
+    """`contested` opens on the SECOND `succession.claimed` on the head seat (`_claimed_seat`, `_content_matter`'s reader): one claim is a claim."""
+    if e.kind != "succession.claimed" or rd.head_seat is None:
+        return False
+    hit = _claimed_seat(rd, e, a)
+    if hit is None or hit[1] != rd.head_seat:
+        return False
+    _claims_standing(rd).append(e.id)
+    return len(_claims_standing(rd)) == 2
+
+
+def _contested_closes(e, a, rd: _StrifeReading) -> bool:
+    """`contested` closes when a holder is seated on the head seat (`SEAT_OPENING_KINDS`: a conferral's `tenure.opened`, or an heir's `succession.claimed`), so no claim stands."""
+    if e.kind not in SEAT_OPENING_KINDS or rd.head_seat is None or not _seat_named(rd, e, rd.head_seat)[0]:
+        return False
+    claims = _claims_standing(rd)
+    was, claims[:] = len(claims) >= 2, []
+    return was
+
+
+def _war_commit(rd: _StrifeReading, e) -> Optional[tuple]:
+    """`(commit Tenure, WAR Proposition)` a `war.declared` or `commitment.made` Event names (the edge `declare` writes beside the Proposition), else `None`."""
+    for c in e.changes:
+        t = rd.tenures.get(c.subject)
+        p = rd.w.propositions.get(t.object) if t is not None and t.kind == "commit" else None
+        if p is not None and p.mood == WAR_MOOD:
+            return t, p
+    return None
+
+
+def _war_side(p) -> str:
+    """The war's side by `FOREIGN_FACTION_IDS`: a party that is a foreign faction makes it `foreign_war`, two domestic parties `civil_war`.
+    A-103: no claim is read -- a foreign march is occasioned by a claim, war or grievance like anyone's and needs none to be admitted."""
+    return "foreign_war" if any(f in FOREIGN_FACTION_IDS for f in (p.subject, p.value)) else "civil_war"
+
+
+def _war_opens(side: str) -> Callable:
+    def opens(e, a, rd: _StrifeReading) -> bool:
+        """A commit to a WAR Proposition opens the war it is: the declarer's own, as `declare` writes it (`war.declared`, whose act the gate held to
+        a seat that wages), or a `commitment.made` by a member who `may_wage` NOW (a stated live-state limit). Counted once per edge."""
+        if e.kind not in (WAR_DECLARED_KIND, COMMITMENT_MADE_KIND):
+            return False
+        hit = _war_commit(rd, e)
+        if hit is None or _war_side(hit[1]) != side or hit[0].id in rd.memo.setdefault("wars", {}):
+            return False
+        t, p = hit
+        if e.kind == COMMITMENT_MADE_KIND and not any(t.subject in members(rd.w, f) and may_wage(rd.w, t.subject, f) for f in (p.subject, p.value)):
+            return False
+        rd.memo["wars"][t.id] = side
+        return True
+    return opens
+
+
+def _war_closes(side: str) -> Callable:
+    def closes(e, a, rd: _StrifeReading) -> bool:
+        """The closing of a counted commit (`commitment.ended`, the owner's own `until`): the war stands while any one does."""
+        if e.kind != CREED_RELEASE_KIND:
+            return False
+        wars = rd.memo.setdefault("wars", {})
+        gone = [c.subject for c in e.changes if wars.get(c.subject) == side]
+        for g in gone:
+            del wars[g]
+        return bool(gone)
+    return closes
+
+
+def _occupation_opens(e, a, rd: _StrifeReading) -> bool:
+    """`occupation` opens on an army's arrival (`army.arrived`) at a rung held by a faction other than its own commander's. The rung is the arrival
+    act's `subject` operand, as `march_side` reads it; the holder is read from the live holds (the stated limit of `holder_faction_of`)."""
+    if e.kind != ARMY_ARRIVED_KIND or a is None or not isinstance(a.payload, dict) or a.payload.get("subject") not in rd.w.rungs:
+        return False
+    rung = a.payload["subject"]
+    holder, mine = holder_faction_of(rd.w, rung), faction_of(rd.w, a.actor)
+    if holder is None or mine is None or holder == mine or rd.memo.get("occupying", {}).get(a.actor) == rung:
+        return False                                          # a repeat arrival at the rung he already stands on opens nothing: the one closing would leave it standing
+    rd.memo.setdefault("occupying", {})[a.actor] = rung
+    return True
+
+
+def _occupation_closes(e, a, rd: _StrifeReading) -> bool:
+    """`occupation` closes when the occupier leaves (his army arrives at another rung) or a `rung.seized` names the rung he stands on."""
+    occ = rd.memo.setdefault("occupying", {})
+    if e.kind == ARMY_ARRIVED_KIND and a is not None and isinstance(a.payload, dict) and occ.get(a.actor) not in (None, a.payload.get("subject")):
+        del occ[a.actor]
+        return True
+    if e.kind == SEIZED_KIND:
+        named = {c.subject for c in e.changes} | ({a.payload.get("subject")} if a is not None and isinstance(a.payload, dict) else set())
+        gone = [who for who, r in occ.items() if r in named]
+        for who in gone:
+            del occ[who]
+        return bool(gone)
+    return False
+
+
+#: B38.59: THE ONE TABLE OF THE ERA'S NAMED CONDITIONS, `{condition: (opens(e, a, rd) -> bool, closes(e, a, rd) -> bool)}`, read by `_reader_turns` over the log
+#: in order (`rd.memo` carries what a row remembers). `troubled` is read off the strands (`_troubled_turns`) and has no row. `schism` has none
+#: until `faction_q.influence_rung` (B11F2) and `dearth` none until the year's spell is an Event (R04.c6's B98.29): each reads `n/a`, never absent
+#: (`era_condition_na`). `minority` is a rule standing, B39's. A-86's conversion turn needs B38.17's `creed_bodies` and is not read here.
+ERA_CONDITION_READERS = {
+    "contested": (_contested_opens, _contested_closes),
+    "civil_war": (_war_opens("civil_war"), _war_closes("civil_war")),
+    "foreign_war": (_war_opens("foreign_war"), _war_closes("foreign_war")),
+    "occupation": (_occupation_opens, _occupation_closes),
+}
+for _c in ERA_CONDITION_READERS:
+    require_member(_c, ERA_CONDITIONS, f"era condition reader {_c!r} is not in the roster", "B38.59", law="rosters.yaml -- era_conditions")
+del _c
+#: The Event kinds each row reads, so `era_condition_na` can say a kind no verb row or MATTER pass emits (`data/verbs.py::EVENT_KINDS`).
+_ERA_EMITS = {
+    "contested": ("succession.claimed", TENURE_OPENED),
+    "civil_war": (WAR_DECLARED_KIND, COMMITMENT_MADE_KIND, CREED_RELEASE_KIND),
+    "foreign_war": (WAR_DECLARED_KIND, COMMITMENT_MADE_KIND, CREED_RELEASE_KIND),
+    "occupation": (ARMY_ARRIVED_KIND, SEIZED_KIND),
+}
+
+
+def era_condition_na() -> tuple:
+    """The era conditions the instrument reads `n/a`: a roster member with no reader row, or whose row reads a kind no verb row or MATTER pass emits."""
+    return tuple(c for c in ERA_CONDITIONS if c != ERA_TROUBLED
+                 and (c not in ERA_CONDITION_READERS or any(k not in EVENT_KINDS for k in _ERA_EMITS.get(c, ("<no kind>",)))))
+
+
+def _reader_turns(w: World, rd: _StrifeReading) -> list:
+    """Each `ERA_CONDITION_READERS` row over the log, in order: a closing then an opening per Event, as `Turn`s of the row's condition."""
+    kinds = frozenset(k for c in ERA_CONDITION_READERS for k in _ERA_EMITS.get(c, ()))
+    out: list = []
+    for i, e in enumerate(w.log):
+        if e.kind not in kinds:
+            continue
+        a = causing_act(w, e)
+        for cond, (opens, closes) in ERA_CONDITION_READERS.items():
+            if closes(e, a, rd):
+                out.append(Turn(e.id, i, cond, True, False))
+            if opens(e, a, rd):
+                out.append(Turn(e.id, i, cond, False, True))
+    return out
+
+
+def _turns(w: World, rd: _StrifeReading, strands: tuple) -> tuple:
+    start, rule = _rule_replay(w, rd)
+    return start, sorted([*rule, *_troubled_turns(w, rd, strands), *_reader_turns(w, rd)], key=lambda t: t.index)
+
+
 def _eras(w: World, rd: _StrifeReading, strands: tuple) -> tuple:
+    """THE ERAS (B38.57): the strand moves within the realm in log order, cut by `_turns` under the turn rule. A turn that CLOSES a condition
+    (or the last of them) leaves its own move in the era it ends; a turn that OPENS one, and every rule turn, starts the next era with it.
+    The first era opens at the built realm and there is always one. A condition standing at a rule turn stands on into the next era.
+    `[ASSUMPTION; medium; Jordan to correct; revert: any strife move under the realm, today's rule]` for `troubled`."""
     owner = {m.event: s.id for s in strands for m in s.moves}
-    out, cur = [], []
+    rule, turns = _turns(w, rd, strands)
+    moves = sorted((m for s in strands for m in s.moves if m.place is not None and rd.realm & set(rd.ancestry(m.place))),
+                   key=lambda m: m.index)
+    # one item per position: a turn that closes a condition sits after its move (`index + 0.5`), any other turn before it
+    ruled = {t.index for t in turns if t.fact == "rule"}      # a closing at a rule turn's own Event is part of that turn's cut
+    items = sorted([(t.index + (0.5 if t.fact != "rule" and t.before and t.index not in ruled else 0), 0, t) for t in turns]
+                   + [(m.index, 1, m) for m in moves], key=lambda x: x[:2])
+    out: list = []
+    cur: list = []
+    stood: dict = {}                      # condition -> strands or readings standing now
+    seen: set = set()                     # the conditions that stood inside the era being read
+    opened_by = None
 
-    def close(done: bool) -> None:
-        out.append(Era(cur[0].event, tuple(cur), tuple(dict.fromkeys(owner[m.event] for m in cur)), done))
+    def close(by: str, carried: set) -> None:
+        nonlocal cur, seen, opened_by
+        out.append(_era(cur, owner, rule, seen, opened_by, by))
+        cur, seen, opened_by = [], set(carried), by
 
-    for m in sorted((m for s in strands for m in s.moves), key=lambda m: m.index):
-        if m.place is None or not rd.realm & set(rd.ancestry(m.place)):
-            continue                   # outside the realm (the foreign root) or placeless: never within an era
-        cur.append(m)
-        if len(cur) > 1 and m.terminal and m.place in rd.realm:
-            top = [x for x in cur if x.place in rd.realm]
-            refs = frozenset().union(*(x.referents for x in top))
-            if not open_referents(w, _parties(w, refs, (x.doer for x in top)), refs):
-                close(True)
-                cur = []
-    if cur:
-        close(False)
-    return tuple(out)
+    pos = 0
+    while pos < len(items):
+        at, kind, x = items[pos]
+        if kind == 1:
+            cur.append(x)
+            pos += 1
+            continue
+        group = []
+        while pos < len(items) and items[pos][0] == at and items[pos][1] == 0:
+            group.append(items[pos][2])
+            pos += 1
+        now = dict(stood)
+        for t in group:
+            if t.fact != "rule":
+                now[t.fact] = max(0, now.get(t.fact, 0) + (1 if t.after else -1))
+        new_rule = next((t.after for t in group if t.fact == "rule"), None)
+        if new_rule is not None or any(stood.values()) != any(now.values()):
+            close(group[0].event, {c for c, n in now.items() if n > 0})
+            rule = new_rule if new_rule is not None else rule
+        else:
+            seen |= {c for c, n in now.items() if n > 0}
+        stood = now
+    return (*out, _era(cur, owner, rule, seen, opened_by, None))
 
 
-def open_era(flows: Flows) -> Optional[Era]:
-    """The era holding the realm's slot now, or `None` when the slot is free."""
-    return flows.eras[-1] if flows.eras and not flows.eras[-1].concluded else None
+def _era(cur: list, owner: dict, rule: tuple, seen: set, opened_by: Optional[str], closed_by: Optional[str]) -> Era:
+    return Era(cur[0].event if cur else (opened_by or ERA_BUILT), tuple(cur), tuple(dict.fromkeys(owner[m.event] for m in cur)),
+               closed_by is not None, rule, tuple(c for c in ERA_CONDITIONS if c in seen), opened_by, closed_by)
+
+
+def open_era(flows: Flows) -> Era:
+    """The era the realm is in now: the last of `flows.eras`, which always holds one (B38.57)."""
+    return flows.eras[-1]
 
 
 def slot_rank(s: Strand) -> tuple:
@@ -8658,12 +9051,12 @@ def presented(w: World, flows: Flows) -> tuple:
     """`(slots, grouped)`: which OPEN strands a reading presents at each rung, and where each other open strand is
     grouped (A1, A2; `strife-00` §4 "identity and presentation"). `slots` is `{rung id: (strand id, ...)}`;
     `grouped` is `{strand id: host}`, the host the nearest ancestor rung presenting a flow, else the open era's id
-    (`None` when no era is open). A strand at the realm rung is of the era and grouped under it. At a duchy the
+    (there is always one: `open_era` answers the built era when no turn has cut it). A strand at the realm rung is of the era and grouped under it. At a duchy the
     two slots are typed: a TRIBUTARY (shares a referent with the era's realm-rung moves) and an ISOLATE (does not).
     Ranking decides presentation only; a strand's rung and moves are untouched."""
     rd = _StrifeReading(w)
     era = open_era(flows)
-    era_refs = frozenset().union(*(m.referents for m in era.moves if m.place in rd.realm)) if era else frozenset()
+    era_refs = frozenset().union(*(m.referents for m in era.moves if m.place in rd.realm))
     by_rung: dict = {}
     for s in flows.strands:
         if s.rung is not None and not concluded(w, s):
@@ -8686,7 +9079,7 @@ def presented(w: World, flows: Flows) -> tuple:
             if s.id in slots.get(rung, ()):
                 continue
             host = next((r for r in rd.ancestry(rung)[1:] if slots.get(r)), None)
-            grouped[s.id] = host if host is not None else (era.id if era else None)
+            grouped[s.id] = host if host is not None else era.id
     return slots, grouped
 
 
@@ -8866,9 +9259,10 @@ def flows_known(w: World, p: Person) -> tuple:
     landing order and linked by `_attach`/`_links`, the world reading's step and rule. Open or concluded is
     `concluded_known`'s. An empty ledger, or one holding no `opens` claim, reads `()`."""
     rd = _StrifeReading(w)
+    rule = link_rule(w)
     live: list = []
     for m in _known_moves(rd, p):
-        s0 = _attach(rd, live, m)
+        s0 = _attach(rd, live, m, rule)
         if s0 is not None:
             s0.take(rd, m)
     return tuple(sorted((_strand_of(rd, s, known_only=True) for s in live), key=lambda s: s.moves[0].index))
@@ -8913,6 +9307,31 @@ def concluded_known(w: World, p: Person, strand: Strand, rd: Optional[_StrifeRea
     return _concluded(strand, lambda: open_referents_known(w, p, strand.referents, rd))
 
 
+# B38.64 (`30_WR_C` commit 2): a strand's STATE in the world reading. Landed here, not in the harness, so a loop step may read it (B51.05's lapse).
+STRAND_OPEN, STRAND_CONCLUDED, STRAND_DORMANT = "open", "concluded", "dormant"
+
+
+def held_by_anyone(w: World, strand: Strand, known: dict, rd: Optional[_StrifeReading] = None) -> bool:
+    """IS A STRAND OF THE WORLD READING HELD OPEN BY SOME LIVING PERSON: does any person in `known` (`{person id: flows_known(w, p)}`, computed once per
+    reading by the caller) have a strand of his own reading that he does not read concluded (`concluded_known`) and whose referents meet `strand.subject`?
+    `known` names only persons the world holds, so a dead man's reading is not asked. `rd` is one reading's memo (`concluded_known`'s)."""
+    rd = rd if rd is not None else _StrifeReading(w)
+    for pid, strands in known.items():
+        p = w.persons.get(pid)
+        if p is not None and any(s.referents & strand.subject and not concluded_known(w, p, s, rd) for s in strands):
+            return True
+    return False
+
+
+def strand_state(w: World, strand: Strand, known: dict, rd: Optional[_StrifeReading] = None) -> str:
+    """`concluded` (the world reading's `concluded`); else `open` when some living person holds an open strand sharing its subject (`held_by_anyone`);
+    else `dormant`: open in the world and held by no one, as a dormant volcano is still there and quiet. A strand that was dormant and gains a move in
+    a later season is REVIVED, a reading across seasons that the instrument takes (`harness/storybar.py::life_summary`), not a state."""
+    if concluded(w, strand):
+        return STRAND_CONCLUDED
+    return STRAND_OPEN if held_by_anyone(w, strand, known, rd) else STRAND_DORMANT
+
+
 def flow_stakes(w: World, p: Person, classes: frozenset = FLOW_STAKE_CLASSES) -> tuple:
     """WHAT IS AT STAKE IN THE FLOWS `p` HOLDS OPEN (v11 CR-78, `strife-00` §5 "the stamp" [ASSUMPTION; medium;
     Jordan to correct; revert: ship off, `Fixtures stamp_flow_stakes`]), as ids `questions_for` stamps onto the
@@ -8946,3 +9365,31 @@ def flow_stakes(w: World, p: Person, classes: frozenset = FLOW_STAKE_CLASSES) ->
             continue
         out.extend(x for x in sorted(s.referents | s.parties) if x != p.id)
     return _of_stamped_class(w, tuple(dict.fromkeys(out)), classes)
+
+
+
+def errands(w: World, p: Person) -> tuple:
+    """THE MEN `p` HAS AN ERRAND FOR (v16 S-R04.c2.01, `dispatch`'s occasion; `vacancies`' and `heirs_named`' shape), sorted, each once: for each seat of
+    his own live `hold`s whose grant carries `dispatch` (`Tenure.granted_acts`, the one owner of the grant's shape) and whose purview reaches a place his OWN
+    ledger holds in need (`places_in_need`, the one reader of a known shortfall), the men that seat may order -- those he reads as commanded through it
+    (`person_q.commanded_read(p, seat)`: his sworn men and the holders he names of other seats, his own ledger) and that the fold's own basis admits
+    (`commands`, the rule `_req_dispatch` asks, so no man is named whom the order would be refused for). The ids come from his own ledger; the store is
+    asked only to gate them (`purview_reaches`, `commands`), D-6. `()` for a man granted no `dispatch`, or who has heard of no need in its purview.
+
+    IT OPENS THE QUESTION AND DECIDES NOTHING (A-47): `questions_for` stamps the men as `Person` (`dispatch`'s class) under the occasion `errand`
+    (`rosters.yaml: rosters.occasion_answers`: `dispatch` answers it), and whether he sends one is his draw. ⚠ TWO LIMITS, STATED: (1) the order names no
+    destination (`dispatch`'s `dest` is formed by nothing), so the errand is the need's occasion and not its route; (2) a SHARED-CLASS COST, `recalls`'
+    precedent: the other `Person`-classed rows (`capture`, `retain`, `interview`, `tie`) form on the stamped men too, and the fold disposes.
+    [ASSUMPTION; Jordan to correct; revert: drop the `errand` term in `questions_for`, its `occasion_answers` row and its `OCCASION_TERMS` member.]
+    Resolver-side and read-only."""
+    seats = [t.object for t in p.tenures if t.kind == "hold" and t.live and t.object in w.offices and "dispatch" in t.granted_acts]
+    if not seats:
+        return ()
+    needy = places_in_need(w, p)
+    if not needy:
+        return ()
+    out: set = set()
+    for s in seats:
+        if any(purview_reaches(w, w.offices[s], r) for r in needy):
+            out.update(x for x in commanded_read(p, s) if x in w.persons and commands(w, p.id, s, x))
+    return tuple(sorted(out))
