@@ -21,3 +21,14 @@ def test_doubted_reads_covert_kind_claims():
     # controls: a false value, a non-covert predicate and an empty ledger doubt nothing
     assert doubted([_claim(1, "rec_b", "record.forged", False), _claim(2, "rec_c", "seen", True)]) == frozenset()
     assert doubted([]) == frozenset()
+
+
+def test_ledger_names_skips_a_doubted_paper():
+    """B26.04: a name known only from a paper the holder knows is false is not a name heard; the same paper undoubted names it."""
+    from ..queries.person_q import ledger_names
+    paper = Claim("c_doc", "p_holder", "rec_a", "content:dispensation", (("terms", "man_x"), ("to", ("p_y",)), ("at", None)), 0, "seen", 100, "own")
+    assert "man_x" in ledger_names([paper])
+    forged = _claim(1, "rec_a", "record.forged", True)
+    assert "man_x" not in ledger_names([paper, forged])
+    # control: doubting another paper leaves this one's name heard
+    assert "man_x" in ledger_names([paper, _claim(2, "rec_b", "record.forged", True)])

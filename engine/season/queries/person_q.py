@@ -2606,11 +2606,15 @@ def ledger_names(claims) -> frozenset:
     `content:<kind>` claim's value: a held writ's `terms`, a sheet's `proposition`). An addressee is not what a document is
     about, so a writ's `to` is not read. The ONE owner of "named by a held Record or a deposit":
     `world_q.seats_named` keeps the seats among it, and `decision/options.py::opening_set` asks it of
-    a row declaring `referent_named` -- one rule for the source and the formation."""
+    a row declaring `referent_named` -- one rule for the source and the formation.
+
+    B26.04: a paper this holder `doubted` names nothing -- the content branch skips a claim whose subject is in `doubted(claims)`, so a name he knows only
+    from a paper he knows is false is not a name he has heard (the subject itself is still a claim he holds)."""
     out = set()
+    bad = doubted(claims)
     for c in claims:
         out.add(c.subject)
-        said = content_said(c)
+        said = content_said(c) if c.subject not in bad else None
         if said is not None:
             v = said.get(ABOUT_KEYS.get(content_kind(c)))
             if isinstance(v, str):
