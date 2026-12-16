@@ -8799,6 +8799,19 @@ rows:
     cite:      "MEASURED 2026-12-16 on a scratch worktree of main (a296f60ab) with the confliction fixture line at 0.2, `PYTHONHASHSEED=0`, seed 0, one season: `SC.run('field', 0, 1, pick=None)` and `SC.run` with `take_ranked` both 831edd02; `field_scene.main(--policy auto)` 9d120e8d; `play_surface.main(--scenario field)` 831edd02, and 9d120e8d inside `FS._both_postures()`."
     source:    "v16 R02.ch follow-up (coordinator's ruling for B98.08's confliction_weight)"
 
+  - id:        H-1601
+    tier:      1
+    hole:      "THE COURT CHAIN IS NOT FED IN THE REALM, SO SEVEN ROWS OF R04.c3j/2 STOP ON THEIR OWN STOPS IF. `open_case` is attempted once at seed 0 in two seasons and refused `case.unauthorized`; no matter reaches the docket and `determine` forms 0 at seeds 0, 1 and 2. STOPPED, nothing built: B27.13 (`reverse`: needs a disposal, only `determine` makes one), B27.18 (STOPS IF holds: determine executes 0), B27.26 (falsifier holds: no disposal opens), B33.51 (every live path needs a sitting), B98.93 (`sworn_bond` 0.0 and 0.5 give equal hashes at seeds 0-2), B44.02 (20 inquiry runs hold no `open_case`, `petition` or docket item: `{None: 20}`), B27.28 (a `bounded` with no caller would ship inert; not scoped). The row-level tests of B27.29, .32, .33, .34 and S-R04.c3.02, .04 are hand-built, since the realm docket is empty."
+    kind:      "MECHANISM"
+    owner:     "R04.c3j (the open_case scope: `decision/options.py::opening_set` and `accusables_held`, S-R04.c3.06 declines at formation and does not widen); the card's realm line `case.opened` above 0 in 2 of 3 is unmet"
+    grade:     "measured"
+    default:   "none"
+    site:      "`engine/season/decision/options.py::opening_set`; `engine/season/loop/effects_information.py::_eff_open_case`"
+    sweep:     []
+    unblocks:  "B27.13, B27.18, B27.26, B33.51, B44.02, B27.28 and the realm lines of R04.c3j"
+    cite:      "MEASURED 2026-12-16 at R04.c3j/2 on 64d3c1d..d70eaa3, PYTHONHASHSEED=0, `aperture 2 --seeds 0 1 2`: `determine elig 8/0 formed 0`; event kinds containing matter/docket/ruling/case/disposal: one `case.unauthorized` at seed 0, none at seeds 1 and 2."
+    source:    "workplan v16 R04.c3j/2 producers' receipts; needs_jordan: false until the owner answer below is chosen"
+
 discharges:
   D1:   "row:H-01"
   D2:   "row:H-04"
