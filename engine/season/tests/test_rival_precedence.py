@@ -199,9 +199,10 @@ def test_two_heirs_each_reign_in_some_seeds():
 
 
 def test_two_seizures_of_one_record_keep_hash_order_and_do_not_abort_resolve():
-    """C1: two persons each `seize` one Record. `seize` opens a hold and so reads as a rivalry key, but it carries no `difficulty:` (the social
-    roll does not deal it), so the precedence draw has no roll to make: `rival_key` is None for it, RESOLVE does not raise, and the two keep the
-    content-hash order, with no `precedence` read on either Event. (Before the fix: `Unspecified` out of `precedence_net`, RESOLVE aborted.)"""
+    """C1: two persons each `seize` one Record. `seize` opens a hold and so reads as a rivalry key; RESOLVE does not raise and both acts resolve.
+    (Before the C1 fix, a rival row with no `difficulty:` raised `Unspecified` out of `precedence_net` and RESOLVE aborted.) RE-PINNED AT v12 B26.11:
+    `seize` is now drawn and carries `difficulty: routine`, so under `draw` each seizure carries a `precedence` read and under `hash` none; the
+    no-difficulty path C1 fixed is no longer this row's."""
     checked = 0
     for seed in range(20):
         orders = {}
@@ -211,10 +212,10 @@ def test_two_seizures_of_one_record_keep_hash_order_and_do_not_abort_resolve():
             acts = [Act(id="sz_a", actor=HIGH, verb="seize", via="off_duke", payload={"subject": "rec_pet"}),
                     Act(id="sz_b", actor=MID, verb="seize", via="off_duke2", payload={"subject": "rec_pet"})]
             out = _fold(w, d, *acts)
-            assert not _precedence_of(out, d), (seed, "a seizure carries a precedence read")
+            # B26.11: `seize` is drawn (`contests: "a task"`, `difficulty: routine`), so it now has a roll: under `draw` each seizure carries its precedence read, under `hash` none
+            assert set(_precedence_of(out, d)) == ({"sz_a", "sz_b"} if arm == "draw" else set()), (seed, arm, _precedence_of(out, d))
             orders[arm] = [d.act_of[e.id].id for e in out]
-        assert sorted(set(orders["draw"])) == ["sz_a", "sz_b"], (seed, orders)
-        assert orders["draw"] == orders["hash"], (seed, orders)
+        assert sorted(set(orders["draw"])) == sorted(set(orders["hash"])) == ["sz_a", "sz_b"], (seed, orders)
         checked += 1
     assert checked >= 20
 

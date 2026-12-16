@@ -270,3 +270,67 @@ def test_a_paper_is_not_destroyed_at_failure():
         assert any(c.predicate == "seen" and getattr(c.value, "who", None) == WRITER for c in led), band     # present at every band: he holds who did it (no masking rule)
         checked += 1
     assert checked == 4
+
+
+# ---- B26.11: `seize` takes a warranted person's papers (the Record half) ----------------------------------------------------------------------------
+
+def _warranted_hearing():
+    """The hearing world: the accused holds an account about himself (`rec:acct_on`) and a second paper (`rec:acct_other`); the accuser, the Magistrate
+    (`lo_accuser`, grant `issue` over the accused's settlement), holds a warrant (`dispensation`) naming the ACCUSED, not the paper, and his ledger holds the
+    `record.given` that put the account in the accused's hand (`person_q.holders_named`'s reading)."""
+    from ..harness import governance_spine as G
+    from .test_in10_record_operands import _hold_document
+    from .test_sc_hearing_admission import hearing
+    w, d, _case = hearing(0)
+    rid = _plant_account_on(w, G.ACCUSED, G.ACCUSED)
+    other = _plant_account_on(w, G.ACCUSED, G.ACCUSED, rid="rec:acct_other")
+    _hold_document(w, w.persons[G.ACCUSER], "dispensation", {"terms": G.ACCUSED, "to": [G.ACCUSER], "at": None, "force": None}, rec_id="rec:warrant")
+    for i, subj in enumerate((rid, G.ACCUSED)):
+        w.persons[G.ACCUSER].ledger.append(Claim(f"c_given_{i}", G.ACCUSER, subj, "record.given", True, 0, "firsthand", 90, "own"))
+    return w, d, rid, other
+
+
+def _seize_act(key, rid):
+    from ..harness import governance_spine as G
+    return Act(id=key, actor=G.ACCUSER, verb="seize", via="lo_accuser", payload={"subject": rid})
+
+
+def test_a_seized_account_is_cited_by_the_seizer():
+    """FI-05-B's hearing: the Magistrate holds a warrant on the accused, not on his paper. Seizing the accused's account at `Success` moves it into the
+    Magistrate's hand (`record.seized`), and then he may cite it before the bench (`world_q.filings` admits it); before the seizure he could not. At
+    `Overwhelming` the taking also names where the accused's OTHER paper lies (a `held_by` Observation on the Event), and at `Success` it does not.
+    CONTROLS: at `Partial` and `Failure` the paper stays with the accused, nothing is written, and the act is `seize.resisted`."""
+    from ..data.requires import Observation
+    from ..harness import governance_spine as G
+    cite = lambda key, rid: Act(id=key, actor=G.ACCUSER, verb="speak", payload={"subject": G.ACCUSED, "cites": (rid,)})
+    checked = 0
+    for band in ("Overwhelming", "Success", "Partial", "Failure"):
+        w, d, rid, other = _warranted_hearing()
+        assert world_q.filings(w, cite("sp_before", rid)).refused is not None, "control: he could cite a paper he does not hold"
+        out = _look(w, d, _seize_act("sz", rid), band)
+        taken = band in ("Overwhelming", "Success")
+        assert [e.kind for e in out] == (["record.seized"] if taken else ["seize.resisted"]), (band, [e.kind for e in out])
+        assert world_q.hold_force(w, rid).subject == (G.ACCUSER if taken else G.ACCUSED), band
+        assert (world_q.filings(w, cite("sp_after", rid)).refused is None) == taken, band
+        named_other = Observation(other, "held_by", G.ACCUSED) in tuple(out[0].observed)
+        assert named_other == (band == "Overwhelming"), (band, out[0].observed)
+        checked += 1
+    assert checked == 4
+
+
+def test_no_seize_candidate_has_a_person_subject():
+    """The Magistrate's warrant names a PERSON. Through the real formation (`questions_for`, `opening_set`), `seize` forms on the paper his ledger says that
+    person holds (stamped `Warranted`) and on no person; `arrest`, which reads the same warrant and declares no class, forms on the man. CONTROL: with the
+    ledger's `record.given` gone he knows of no paper the man holds, and `seize` forms on nothing."""
+    from ..decision.options import opening_set
+    from ..harness import governance_spine as G
+    from ..state.carriers import View
+    w, _d, rid, _other = _warranted_hearing()
+    p = w.persons[G.ACCUSER]
+    formed = lambda verb: [c.operands.get("subject") for q in world_q.questions_for(w, p)
+                           for c in opening_set(p, View(p.id, [], w.fixtures.get("view_k")), q, w.fixtures) if c.verb == verb]
+    seized = formed("seize")
+    assert rid in seized and not any(w.class_of(s) == "Person" for s in seized), seized
+    assert G.ACCUSED in formed("arrest"), formed("arrest")
+    p.ledger[:] = [c for c in p.ledger if c.predicate != "record.given"]
+    assert formed("seize") == [], formed("seize")

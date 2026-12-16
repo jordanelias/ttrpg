@@ -67,7 +67,7 @@ from ..data.verbs import (
     RECORD_REFERENT_KINDS, RECORD_SUBKINDS_BY_VERB, RUNG_REMIT_ACTS, SEIZE_REMIT_ACTS, WAR_REMIT_ACTS, LARDER_CLASS, LARDER_REMIT_ACTS, MARKET_CLASS,
     NEEDY_CLASS, NEEDY_REMIT_ACTS, RESENTED_CLASS, SETTLEMENT_CLASS, UNFINISHED_CLASS, VERB_TABLE, WARRANT_SOURCED, WORN_CLASS, WOUNDED_CLASS,
     _OPENERS_FROM_EFFECTS, UNLICENSED_KINDS, COMPLAINT_CLASS, GOVERNOR_CLASS, MATTER_CLASS,
-    NEW_ITEMS_KEY, ACCUSABLE_CLASS, PAPER_CLASS, DAMNING_CLASS,
+    NEW_ITEMS_KEY, ACCUSABLE_CLASS, PAPER_CLASS, DAMNING_CLASS, WARRANTED_CLASS,
     DOCKET_KIND, DOCKET_PETITION, DOCKETING_KINDS, FIRED_KIND,       # B27.31: moved to `data/verbs.py`, re-bound by name
 )
 from ..data.verbs import DELIVERY_SOURCED          # B28.02: the rows a document is tendered by (`served`'s kinds)
@@ -5432,6 +5432,31 @@ def papers_damning(w: World, p: Person) -> tuple:
     return tuple(sorted(out))
 
 
+def papers_warranted(w: World, p: Person) -> tuple:
+    """THE PAPERS A WARRANT `p` HOLDS REACHES, sorted by id (v12 B26.11, `14_VERBS_MATERIAL_D` §6, the Record half [ASSUMPTION; medium; Jordan to correct; revert: drop the term in
+    `questions_for`, the `Warranted` class and `seize`'s `referent_class`]): for each `seize` warrant on his own live `hold` edge (`rosters.yaml: warrant_sourced`, its about-key
+    `person_q.ABOUT_KEYS`), the Record it names, and, where it names a PERSON, the Records his own ledger says that person holds (`person_q.holders_named`, the one reader of who holds
+    a thing as a person believes it). A paper he holds himself is none. Stamped by `questions_for` as `Warranted` (`data/verbs.py::WARRANTED_CLASS`), which `seize` alone declares; the
+    effect (`_eff_seize`, through `_held_warrant_names`) reads the same licence world-side. His own edges and his own ledger, the store for the warrant's content as `warrants_for`
+    reads it. `()` for nearly everyone."""
+    kind = WARRANT_SOURCED["seize"]
+    key = ABOUT_KEYS[kind]
+    named_ids = {w.records[t.object].subject_matter.get(key) for t in p.tenures
+                 if t.kind == "hold" and t.live and t.subject == p.id and t.object in w.records
+                 and w.records[t.object].kind == kind and isinstance(w.records[t.object].subject_matter, dict)}
+    named_ids.discard(None)
+    if not named_ids:
+        return ()
+    mine = {t.object for t in p.tenures if t.kind == "hold" and t.live and t.subject == p.id}
+    out = {n for n in named_ids if n in w.records}
+    persons = {n for n in named_ids if w.class_of(n) == "Person" and n != p.id}
+    if persons:
+        for rid in dict.fromkeys(c.subject for c in p.ledger if c.subject in w.records):
+            if persons & set(holders_named(p.ledger, rid)):
+                out.add(rid)
+    return tuple(sorted(out - mine))
+
+
 def works_unmade(w: World, p: Person) -> tuple:
     """`((works id, plan kind), ...)` FOR THE WORKS RECORDS ON `p`'S OWN LIVE `hold` EDGES WHOSE MADE THING (`made_id`) IS NOT YET IN `w.rungs` / `w.sites` (B12c.19,
     `14_VERBS_MATERIAL_C` §3 (a); [ASSUMPTION; medium; Jordan to correct; revert: `records_held_for_holding_rows` stamps the works kind again, drop this term in `questions_for` and
@@ -6689,7 +6714,7 @@ OCCASION_TERMS = (
     "grievance_creed", "war_field", "claim_creed", "occasion_referent", "declare", "tally", "heir",
     "detainee", "dispute", "accusable", "plot_target", "founder", "enemy",
     "fabric", "resented", "needy", "upkeep", "market", "settlement",
-    "complaint", "governor", "petition_held", "paper", "damning")      # B12c: the classed terms the material verbs added (each name its producer's noun); B25.05: the petition's matter, its addressees, and a petition held by its addressee
+    "complaint", "governor", "petition_held", "paper", "damning", "warranted")      # B12c: the classed terms the material verbs added (each name its producer's noun); B25.05: the petition's matter, its addressees, and a petition held by its addressee
 # v14 B48.02: the roster `rosters.yaml: rosters.occasion_answers` names occasions by these terms, so a key that names none is refused at import.
 _OCCASION_TERM_SET = frozenset(OCCASION_TERMS)
 if set(OCCASION_ANSWERS) - _OCCASION_TERM_SET:
@@ -7451,6 +7476,9 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
         # v12 B26.10 (`14_VERBS_MATERIAL_D` §5; [ASSUMPTION; medium; Jordan to correct; revert: drop this line and withhold `destroy_record` again]): AND THE PAPERS HE HOLDS THAT NAME
         # HIM (`papers_damning`), as `Damning`, which `destroy_record` alone declares. `Paper`'s shape: rides a question he already has and never raises one.
         held_terms.append(("damning", tuple((r, DAMNING_CLASS) for r in papers_damning(w, p))))
+        # v12 B26.11 (`14_VERBS_MATERIAL_D` §6; [ASSUMPTION; medium; Jordan to correct; revert: drop this line, `seize` declares no class]): AND THE PAPERS A WARRANT HE HOLDS
+        # REACHES (`papers_warranted`), as `Warranted`, which `seize` alone declares. `Paper`'s shape: rides a question he already has and never raises one.
+        held_terms.append(("warranted", tuple((r, WARRANTED_CLASS) for r in papers_warranted(w, p))))
     held = tuple(pc for _, pcs in held_terms for pc in pcs)
     if added or held:
         first = added[0] if added else held[0][0]

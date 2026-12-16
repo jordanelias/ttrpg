@@ -68,6 +68,7 @@ ROLLED = ("tell", "lie", "argue", "speak", "determine", "arrest", "interrogate",
           "oblige", "utter", "interview", "tie",
           "construe",                                                                                                             # B25.16: drawn (`contests: "a proposition"`)
           "destroy_record",                                                                                                       # B26.10: the prize `a task`
+          "seize",                                                                                                                # B26.11: the prize `a task`
           "give")                                                                                                                 # B28.02: drawn (`contests: "a standing"`)
 #: The rolled rows still on the single roll: since B24p.19 (and B24.08, `determine`) the six that open a proceeding (`VerbRow.proceeds`) are pooled by no `governing:` and
 #: refuse `contest_input` (`Forbidden`), so the host's obstacle is read through these alone (B24p.99).

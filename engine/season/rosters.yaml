@@ -844,7 +844,10 @@ rosters:
       v12 B26.10 (`14_VERBS_MATERIAL_D` §5 [ASSUMPTION; medium; Jordan to correct; revert: drop the value, and `destroy_record` back into `Fixtures withheld_verbs`]): `Damning` -- A PAPER
       THAT NAMES ITS HOLDER (`queries/world_q.py::papers_damning`; `data/verbs.py::DAMNING_CLASS`): a Record on his own live hold whose content, as his own content claim holds it, names him (its
       addressee, `world_q.named`, or what it is about, `person_q.ABOUT_KEYS`), what `destroy_record` is formed on. Occasion-only and no collection, `Paper`'s shape; the paper is not also stamped `Record`.
-    values: [Office, Record, Rung, Site, Proposition, Person, Detainee, Enemy, Disputant, Holding, Founder, Target, Worn, Unfinished, Resented, Wounded, Needy, Larder, Market, Settlement, Complaint, Governor, Matter, Asker, Accusable, Paper, Damning]
+      v12 B26.11 (`14_VERBS_MATERIAL_D` §6, the Record half [ASSUMPTION; medium; Jordan to correct; revert: drop the value, `seize` declares no class and keeps `warrant_sourced`'s
+      narrowing]): `Warranted` -- A PAPER A WARRANT THE ASKER HOLDS REACHES (`queries/world_q.py::papers_warranted`; `data/verbs.py::WARRANTED_CLASS`): a Record a held warrant names, or one his
+      own ledger says a person a held warrant names holds (`person_q.holders_named`), what `seize` is formed on. Occasion-only and no collection, `Paper`'s shape; the paper is not also stamped `Record`.
+    values: [Office, Record, Rung, Site, Proposition, Person, Detainee, Enemy, Disputant, Holding, Founder, Target, Worn, Unfinished, Resented, Wounded, Needy, Larder, Market, Settlement, Complaint, Governor, Matter, Asker, Accusable, Paper, Damning, Warranted]
 
   occasion_only_classes:
     source: "v10 REM-21 (B10-05, AM-A-06's exclusion)"
@@ -875,7 +878,7 @@ rosters:
       `Detainee`, `Enemy`, `Disputant`, `Target` and `Accusable` are members because only their standing occasions
       (`detainees_held`, `enemies_heard`, `disputes_held`, `plot_targets`, `accusables_held`) stamp them: no collection is named so, so
       the own-referent term could never match them. `Worn`, `Unfinished`, `Resented` and `Wounded` (B12c.04) are members for the same reason, and `Needy` (B12c.12) and `Larder` (B12c.13), `Market` and `Settlement` (B12c.14).
-    values: [Office, Rung, Detainee, Enemy, Disputant, Target, Worn, Unfinished, Resented, Wounded, Needy, Larder, Market, Settlement, Accusable, Paper, Damning]
+    values: [Office, Rung, Detainee, Enemy, Disputant, Target, Worn, Unfinished, Resented, Wounded, Needy, Larder, Market, Settlement, Accusable, Paper, Damning, Warranted]
 
   question_own_classes:
     source: "v12 B25.03 (`14_VERBS_SOCIAL2_A` edits 1 and 3; the `Matter` class)"
@@ -1777,10 +1780,10 @@ rosters:
       pardon:    "14_VERBS_BINDING_B_sittings"
       release:   "14_VERBS_BINDING_A_formation"
       surrender: "14_VERBS_BINDING_E_war_seats"
-      seize:     "14_VERBS_BINDING_E_war_seats"
       covenant:  "14_VERBS_SOCIAL1_A_formation"
       challenge: "14_VERBS_SOCIAL1_D_grievance_and_settlement"
       # `interview` left this roster at B25.14 (S2C §3, U-6): whether the questioned man engages is drawn (`contests: "a standing"`).
+      # `seize` left this roster at B26.11 (`14_VERBS_MATERIAL_D` §6, P-12; the roster had it under `14_VERBS_BINDING_E_war_seats`): whether a warranted paper is taken is drawn (`contests: "a task"`).
 
   # B34.10 (`IS-B3-GO-07`, A-104): THE ORDERS A SEAT GIVES FROM ITS DESK, WHICH COST NO SCENE. A closed set of verb names, each a
   # `verb_table.yaml` row (refused at load by `data/verbs.py::_check_resolution_classes`). `Scene.cost` prices a scene whose every act is
@@ -3334,6 +3337,11 @@ rosters:
       (`_eff_arrest`) reads the same warrant world-side (`world_q.warrants_for`, `seize`'s reading
       shared) and opens the `detain` on the seat that ISSUED it. H-94's "a Person (warrant) term has
       no route" is answered for `arrest` by this line.
+      v12 B26.11 (`14_VERBS_MATERIAL_D` §6) [ASSUMPTION; medium; Jordan to correct; revert: `seize` drops its `referent_class`]: `seize`
+      now declares `referent_class: Warranted`, and `opening_set` applies this roster's narrowing only to a row declaring no
+      class, so `seize` forms on the papers `world_q.papers_warranted` stamps (a Record a held warrant names, or one his ledger
+      says a person it names holds) and its Rung half forms nowhere person-side; the line stays because the effect's licence
+      (`_held_warrant_names`, now true also for a warrant naming the paper's holder) reads this roster's kind.
     values:
       seize: dispensation
       arrest: dispensation

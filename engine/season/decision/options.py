@@ -405,7 +405,10 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
         # the person's own Tenures and own ledger and no World. It NARROWS the referents the question
         # carries and narrows (§F1 clause 3 stands; B29.01 adds, below, the persons a warrant addressed to him names, for `arrest` only), so `seize` is never formed for a seat that
         # holds no warrant naming what it was asked about.
-        warrant_kind = WARRANT_SOURCED.get(verb)
+        # v12 B26.11 (`14_VERBS_MATERIAL_D` §6 [ASSUMPTION; medium; Jordan to correct; revert: drop the `referent_class` test]): A ROW THAT DECLARES A CLASS TAKES ITS WARRANT
+        # FROM THE STAMP, NOT FROM HERE -- `seize` forms on `Warranted` (`world_q.papers_warranted`: the papers a held warrant reaches), so the stamp is the narrowing, and the
+        # heard-persons widening below never puts a man under it. `arrest` declares no class and keeps both.
+        warrant_kind = WARRANT_SOURCED.get(verb) if not row.referent_class else None
         warranted = None
         if warrant_kind is not None:
             if records is None:

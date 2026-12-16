@@ -3182,7 +3182,9 @@ MARKET_CLASS, SETTLEMENT_CLASS = "Market", "Settlement"
 PAPER_CLASS = "Paper"
 # v12 B26.10 (`14_VERBS_MATERIAL_D` §5): `Damning` -- a paper he holds that names him (`queries/world_q.py::papers_damning`), `destroy_record`'s class, `Paper`'s shape.
 DAMNING_CLASS = "Damning"
-for _cls in (WORN_CLASS, UNFINISHED_CLASS, RESENTED_CLASS, WOUNDED_CLASS, NEEDY_CLASS, LARDER_CLASS, MARKET_CLASS, SETTLEMENT_CLASS, PAPER_CLASS, DAMNING_CLASS):
+# v12 B26.11 (`14_VERBS_MATERIAL_D` §6, the Record half): `Warranted` -- a paper a warrant he holds reaches (`queries/world_q.py::papers_warranted`), `seize`'s class, `Paper`'s shape.
+WARRANTED_CLASS = "Warranted"
+for _cls in (WORN_CLASS, UNFINISHED_CLASS, RESENTED_CLASS, WOUNDED_CLASS, NEEDY_CLASS, LARDER_CLASS, MARKET_CLASS, SETTLEMENT_CLASS, PAPER_CLASS, DAMNING_CLASS, WARRANTED_CLASS):
     if _cls not in REFERENT_CLASSES:
         raise Forbidden(f"{_cls!r} is not a `rosters.yaml: referent_classes` value", "rosters.yaml",
                         needs="the material acts' class in the closed roster",

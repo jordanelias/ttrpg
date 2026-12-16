@@ -258,6 +258,9 @@ lanes:
       - batch: R04.c7-B26.10
         added: 2
         behaviour: 'test_vm_mat_d_paper.py (B26.10): in the hearing world the accused is offered destroy_record only on the account that names him (Damning), and once he burns it no person of the world may cite it before the bench (world_q.filings refuses it for every speaker); a burning at Overwhelming or Success leaves record.destroyed alone, at Partial also destroy.seen, at Failure the paper and its hold stand and destroy.seen is emitted, and the person standing by holds who did it at every band'
+      - batch: R04.c7-B26.11
+        added: 2
+        behaviour: 'test_vm_mat_d_paper.py (B26.11): in the hearing world a Magistrate holding a warrant on the accused (not on his paper) seizes the account the accused holds and may then cite it before the bench, where before he could not; at Overwhelming the taking names the holder''s other paper (a held_by Observation) and at Success it does not; at Partial and Failure the paper stays and the act is seize.resisted; through the real formation seize forms on the Warranted paper and on no person, arrest forms on the man, and with the ledger''s record.given gone seize forms on nothing'
       - batch: v16-T0.obs
         added: 1
         behaviour: 'test_strife_credit.py::test_commensurate_takes_three_values_only_at_stands (B38.01): over every pair of convinced persons of build_realm(0), commensurate takes {-1, 1} at held_reading any and {-1, 0, 1} at stands; B38.03 flips the shipped value and reads it'

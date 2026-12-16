@@ -21,7 +21,7 @@ from engine.substrate import composition
 
 from ..data.arrangements import ARRANGEMENTS, RITES, kind_at, kinds_of
 from ..data.matrix import matrix_row
-from ..data.requires import RECORD_SOURCED_OPERANDS, REQUIRES_OPERANDS
+from ..data.requires import RECORD_SOURCED_OPERANDS, REQUIRES_OPERANDS, Observation
 from ..data.rosters import (
     DEGREE_STEP, MATTERS, task_share,
     ACCOUNT_KIND, ACCOUNT_SAID_KEY, CASE_KIND, CHALLENGE_KIND, FORGEABLE_KINDS, FORGED_KEY, CHALLENGE_TERMS, CHALLENGER_KEY, COVER_AS, COVER_KEY, COVER_KIND, FACTION_BY_PROP, ORDER_AT_KEY, ORDER_KIND,
@@ -1344,14 +1344,18 @@ def _eff_give(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
 # owner of "what a document is about"), never spelt here. v9 IN-12 step 5: `arrest` reads the same map as `seize`; B29.01: the one reading is
 # `world_q.warrants_for`, the Records the actor HOLDS naming it or that are ADDRESSED TO HIM and heard of (`14_VERBS_PHYSICAL_A_custody_and_force` A1).
 def _held_warrant_names(w: "World", actor: str, rid: str) -> bool:
-    """DOES A WARRANT THE ACTOR HOLDS, OR ONE ADDRESSED TO HIM THAT HE HAS HEARD OF, NAME RECORD `rid`? -- `seize`'s licence (IN-12 step 6),
-    read through `warrants_for`, the one reading `arrest` shares (`14_VERBS_PHYSICAL_A_custody_and_force` A1)."""
-    return bool(warrants_for(w, actor, rid, "seize"))
+    """DOES A WARRANT THE ACTOR HOLDS, OR ONE ADDRESSED TO HIM THAT HE HAS HEARD OF, NAME RECORD `rid` -- OR THE PERSON WHO HOLDS IT (`hold_force`)? -- `seize`'s
+    licence (IN-12 step 6; v12 B26.11, `14_VERBS_MATERIAL_D` §6: a warrant on a man reaches his papers [ASSUMPTION; medium; Jordan to correct; revert: the
+    Record alone]), read through `warrants_for`, the one reading `arrest` shares (`14_VERBS_PHYSICAL_A_custody_and_force` A1)."""
+    held = hold_force(w, rid)
+    return bool(warrants_for(w, actor, rid, "seize")) or (held is not None and bool(warrants_for(w, actor, held.subject, "seize")))
 
 
-# The kind each half earns: the `seize` row's `emits:` in its declared order (`verb_table.yaml`, Record
-# then Rung), read off the table so neither kind is spelt here.
-_SEIZED_RECORD, _SEIZED_RUNG = VERB_TABLE["seize"].emits
+# The kind each half earns: the `seize` row's Success band in its declared order (`verb_table.yaml`, Record
+# then Rung), read off the table so neither kind is spelt here. B26.11: the row is band-keyed (`give`'s shape, B28.02), and
+# the Overwhelming band is the one whose taking names the holder's other papers (`_eff_seize`).
+_SEIZE_TAKES, _SEIZE_CLEAN = DEGREE_LABEL[Degree.SUCCESS], DEGREE_LABEL[Degree.OVERWHELMING]
+_SEIZED_RECORD, _SEIZED_RUNG = VERB_TABLE["seize"].emits_at(_SEIZE_TAKES)
 
 
 def _take_hold(w: "World", a: "Act", obj: str, held: Optional[Tenure], earns: str,
@@ -1411,7 +1415,17 @@ def _eff_seize(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
         return NO_CHANGE
     if not _held_warrant_names(w, a.actor, rid) or not may_seize(w, a.actor, a.via, held.subject):
         return NO_CHANGE
-    return _take_hold(w, a, rid, held, _SEIZED_RECORD)
+    taken = _take_hold(w, a, rid, held, _SEIZED_RECORD)
+    if res is None or res.degree != _SEIZE_CLEAN:
+        return taken
+    # B26.11 (`14_VERBS_MATERIAL_D` §6 step 5 [ASSUMPTION; medium; Jordan to correct; revert: return `taken`]): AN OVERWHELMING TAKING TURNS UP THE HOLDER'S OTHER PAPERS -- one
+    # `held_by` Observation per other Record the dispossessed man holds, riding the opened edge, so whoever witnesses the seizure holds where they lie (WITNESS's mode).
+    others = tuple(Observation(t.object, "held_by", held.subject) for t in w.tenures
+                   if t.kind == "hold" and t.live and t.subject == held.subject and t.object in w.records and t.object != rid)
+    if not others:
+        return taken
+    first, *rest = taken.subjects
+    return Change((replace(first, observed=tuple(first.observed) + others), *rest), taken.apply)
 
 
 def _seize_rung(w: "World", a: "Act", rid: str) -> Change:
