@@ -528,3 +528,41 @@ def test_main_focus_renders_only_what_the_focalizer_holds(monkeypatch, capsys):
     assert CH.main(["--seed", "0", "--seasons", "1"]) == 0
     whole = capsys.readouterr().out.splitlines()
     assert len(whole) == 4 and "focus=" not in whole[0] and not any("[saw]" in l for l in whole), whole       # the omniscient render is unchanged
+
+
+# ---- B36.07: the case thread ---------------------------------------------------------------------
+
+def test_case_thread_render_moves_no_hash():
+    """B36.07 (game-state, `season_loop`), on `build_hearing`'s real fold over ten seeds: the accuser's own `speak` cites a claim he holds (the deed claim `c_deed`, planted, and
+    the `case.opened` claim the opening deposited), and a Record; his `determine` follows, whatever band either draws. `case_thread` of the file names the Event that ended the
+    matter and the act that caused it, has one line for EACH `filed` stage the file holds, and for each filed claim the claim and where it walks back to (a deposited claim: the deed
+    Event, `open_case` here; the planted one: that no Event deposited it). The content hash, log length and write list are equal after the render, and so is B36.06's render of the
+    same world (the control). `--focus`'s telling is a subset of the thread, each act line tagged."""
+    from ..queries.inputs import is_filed
+    from ..state.carriers import Act
+    from .test_sc_hearing_admission import G, cite, fold_and_witness, hearing, records_of
+    from .test_u7_remit import _fold
+    checked = filed_total = walked = 0
+    for seed in range(10):
+        w, d, case = hearing(seed, "case_file")
+        opened = next(c for c in w.persons[G.ACCUSER].ledger if c.predicate == "case.opened" and c.subject == case)
+        fold_and_witness(w, d, cite(w, ("c_deed", opened.id, records_of(w, G.ACCUSER)[0])))
+        ended = [e.kind for e in _fold(w, d, Act(id="dt", actor=G.ACCUSER, verb="determine", via=G.ACCUSER_SEAT, payload={"subject": G.ACCUSED})) if e.kind.startswith("matter.")]
+        act_of = CH._act_of(w)
+        rendered = lambda: CH.render(w.log, act_of, SB.read(w.log, act_of, [0])["acts"], w.persons, w.acts, w.propositions)
+        before, control = (w.content_hash(), len(w.log), list(w.writes)), rendered()
+        thread = CH.case_thread(w, case)
+        told = CH.case_thread(w, case, focus=G.ACCUSER)
+        assert (w.content_hash(), len(w.log), list(w.writes)) == before and rendered() == control, seed
+        filed = [(i, st) for i, st in enumerate(w.records[case].stages) if is_filed(st)]
+        held = [l for l in thread if l.startswith("held")]
+        assert len(ended) == 1 and len(held) == 1 and "determine the accused" in held[0] and ended[0] in held[0], (seed, ended, held)
+        assert [l.split(" filed ")[0].strip() for l in thread if " filed on the " in l] == [f"{i}." for i, _ in reversed(filed)], (seed, thread)
+        for _i, st in filed:
+            if hasattr(st[4], "predicate"):
+                assert any(l.strip().startswith("item: ") and st[4].predicate in l for l in thread), (seed, st[4], thread)
+        deed = [l for l in thread if "first deed" in l]
+        assert all("case.opened" in l and "open_case" in l for l in deed), (seed, deed)
+        assert told[0].endswith(f"focus={G.ACCUSER}") and all(l.rsplit(" [", 1)[0] in thread for l in told[1:-1]) and told[-1].endswith(f"not held by {G.ACCUSER})"), (seed, told)
+        filed_total, walked, checked = filed_total + len(filed), walked + len(deed), checked + 1
+    assert checked == 10 and filed_total >= 10 and walked >= 1, (checked, filed_total, walked)

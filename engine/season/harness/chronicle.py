@@ -118,9 +118,12 @@ from ..data.verbs import VERB_TABLE
 from ..loop.effects_combat import FIGHT_ROUNDS, FIRST_BLOOD, LEAD_CHANGES
 from ..decision.sheet import account
 from ..queries.cache import deposit_index
+from ..queries.inputs import (DISMISSED_STAGE, EXCHANGE_CELLS, FAILED_STAGE, VOIDED_KIND, is_adjourned, is_answered, is_dismissed, is_excluded, is_failed,
+                              is_filed, is_first, is_voided)
 from ..queries.person_q import regard_parts
+from ..queries.world_q import LAPSED_KIND
 from ..state.attribution import causing_act, event_by_id
-from ..state.carriers import subject_of
+from ..state.carriers import is_clock_stage, subject_of
 from . import arc as ARC
 from . import storybar as SB
 from .corpus_run import closed_by, emits_and_writes_nothing
@@ -358,6 +361,165 @@ def focus_tags(log, act_of: dict, account_rows) -> dict:
             if a is not None and _TAG_RANK[tag] < _TAG_RANK.get(out.get(a.id), 9):
                 out[a.id] = tag
     return out
+
+
+# ---------------------------------------------------------------------------------------------
+# THE CASE THREAD (B36.07, R-19-09). A reading of ONE case file, composed on `lines`/`render` and `focus_tags`; writes nothing.
+# ---------------------------------------------------------------------------------------------
+
+def _stage_act(st):
+    """The id of the act a case-file stage names, by its shape (`queries/inputs.py`'s one owner of each), else `None` (a rite's declared stage, an exchange, an adjournment)."""
+    if is_filed(st):
+        return st[7]
+    if is_excluded(st):
+        return st[4]
+    if is_answered(st):
+        return st[5]
+    if is_failed(st) or is_dismissed(st):
+        return st[2]
+    return st[3] if is_voided(st) else None
+
+
+def _said_text(persons, said) -> str:
+    """A `Said` (or a case file's `charge`, which is its `_asdict`) as a deed claim reads: `<subject> <predicate>=<value>`."""
+    d = said._asdict() if hasattr(said, "_asdict") else said
+    return f"{_name(persons, d['subject'])} {d['predicate']}={d['value']!r}"
+
+
+def _stage_text(w, st, idx: int) -> str:
+    """One case-file stage as a line's head, by its shape. A stage of no shape this module knows prints as the tuple (nothing is dropped for being unknown)."""
+    P = w.persons
+    if is_filed(st):
+        what = _said_text(P, st[4]) if hasattr(st[4], "_asdict") else (f"record {st[4]} ({w.records[st[4]].kind})" if st[4] in w.records else f"{st[4]}")
+        return f"{idx}. filed on the {st[2]} side, {what} (weight {st[5]:.3g}, rung {st[3]}{', first heard' if is_first(st) else ''})"
+    if is_excluded(st):
+        what = _said_text(P, st[3]) if hasattr(st[3], "_asdict") else f"{st[3]}"
+        return f"{idx}. excluded on the {st[2]} side: {what}"
+    if is_answered(st):
+        return f"{idx}. answered stage {st[2]} at {st[3]}{', calling it forged' if st[4] else ''}"
+    if is_failed(st):
+        return f"{idx}. the bench heard {_name(P, st[3])}'s matter and did not carry it ({FAILED_STAGE})"
+    if is_dismissed(st):
+        return f"{idx}. the matter of {_name(P, st[3])} was dismissed ({DISMISSED_STAGE})"
+    if is_voided(st):
+        return f"{idx}. the sitting could not decide: voided ({st[2]})"
+    if is_adjourned(st):
+        return f"{idx}. adjourned by {_name(P, st[1])}"
+    if isinstance(st, tuple) and len(st) == 2 and st[0] in EXCHANGE_CELLS:
+        return f"{idx}. the sitting {st[0]} {st[1]}"
+    if is_clock_stage(st):
+        return f"{idx}. rite stage {st[1]} (due {st[0]})"
+    return f"{idx}. {st!r}"
+
+
+def case_thread(w, case_file_id: str, focus=None) -> list:
+    """B36.07 -- HOW THE REALM RETELLS A CASE: the lines of `case_file_id`, from how the matter ended back through the case file's stages to the first deed claim
+    each filed item cites; who did it, who said so, on what, what the bench held. A list of text lines (an act's line is `render`'s, minus its chain framing); reads only.
+
+      * the HELD lines: the Events that ended the matter (`determine`'s `matter.*` kinds -- determined, undetermined, dismissed, voided -- and `matter.lapsed`), newest first,
+        from the window that opens at the file's first Event and closes at the next case of the same party; each as the act that caused it, said as `render` says an act;
+      * the STAGES, last first, one line each by its shape (`_stage_text`; a stage of no known shape prints raw), so a filed item the file holds is a line here. A stage that
+        names an act gives the act's line beneath it; a FILED item that is a claim gives the claim, then walks it back: where the holder's own ledger holds it and a
+        `claim.deposited` Event carried it, the Event it was deposited from -- the deed itself when the holder saw it, the telling when he was told, and then the teller's own
+        claim (`chain[-1]`), until the chain's root. Where no Event deposited a claim (a planted one) or a ledger no longer holds it, the line says so and the walk stops;
+      * the OPENING: the act that opened the file, and the charge it carries.
+    `focus` (a person id; the B36.06 `--focus` selection, `focus_tags` over `account`) keeps only the lines that name an act the focalizer's own ledger holds a claim of,
+    tagged as a chain line is, and the last line counts those not told. Stages that do not exist in this tree and so are not threaded: `reversed`, `remitted`, `affirmed`
+    (R-19-08, no `reverse` row). [ASSUMPTION; medium; Jordan to correct; revert: delete the function]"""
+    rec = w.records.get(case_file_id)
+    if rec is None:
+        return [f"case thread {case_file_id}: the world holds no such case file"]
+    P = w.persons
+    log, act_of = list(w.log), _act_of(w)
+    by_id = {e.id: e for e in log}
+    acts = {a.id: a for a in act_of.values()}
+    on = lambda e: any(c.subject == case_file_id for c in e.changes)
+    subj = lambda e: subject_of(act_of[e.id]) if e.id in act_of else ""
+    party = rec.subject_matter.get("terms") if isinstance(rec.subject_matter, dict) else None
+    first = next((i for i, e in enumerate(log) if on(e)), None)
+    opening = None if first is None else log[first]
+    end = len(log) if opening is None else next((i for i in range(first + 1, len(log)) if log[i].kind == opening.kind and not on(log[i]) and subj(log[i]) == party), len(log))
+    closing = {k for ks in VERB_TABLE["determine"].emits_by_degree.values() for k in ks if k.startswith("matter.")} | {VOIDED_KIND, LAPSED_KIND}
+    ended = [e for e in log[first:end] if e.kind in closing and (on(e) or (opening.id in e.causes if e.kind == LAPSED_KIND else
+                                                                           getattr(act_of.get(e.id), "verb", None) == "determine" and subj(e) == party))] if opening is not None else []
+    deposits: dict = {}
+    for e in log:
+        if e.kind == "claim.deposited" and e.changes:
+            deposits.setdefault(e.changes[0].subject, e)
+    tags = None if focus is None else focus_tags(log, act_of, account(P[focus], since=(0, 0)))
+    first_at: dict = {}
+    for e in log:
+        if e.id in act_of:
+            first_at.setdefault(act_of[e.id].id, e.emitted_at)
+    told: dict = {}                                                       # act id -> its line, said once
+
+    def act_line(aid) -> str:
+        if aid not in told:
+            if aid not in acts:
+                told[aid] = f"act {aid} (no Event of it is in the log)"
+            else:
+                rows = {aid: {"season": first_at[aid], "actor": acts[aid].actor}}
+                text = render(log, act_of, rows, P, w.acts, getattr(w, "propositions", None), [aid], tags).splitlines()[-1]
+                told[aid] = text.split(". ", 1)[1].rsplit(" | opens the chain", 1)[0]
+        return told[aid]
+
+    out, held, withheld = [], [], 0
+
+    def put(indent: int, head: str, aid=None, tail: str = "", gate=None) -> None:
+        nonlocal withheld
+        gate = aid if gate is None else gate              # under a viewpoint a line is told when the act it names (or the act of the stage it sits under) is held
+        if tags is not None and (gate is None or gate not in tags):
+            withheld += 1
+            return
+        out.append("  " * indent + head + (f" <- {act_line(aid)}" if aid is not None else "") + tail)
+
+    def walk(holder: str, said, indent: int, gate) -> None:
+        """The claim `said` as `holder` holds it, back through each telling to the deed: one line per hop."""
+        cell, chain = (said.subject, said.predicate, said.value), tuple(said.chain)
+        for _hop in range(len(chain) + 1):
+            c = next((c for c in getattr(P.get(holder), "ledger", ()) if (c.subject, c.predicate, c.value) == cell and tuple(c.chain) == chain), None)
+            if c is None:
+                put(indent, f"{_name(P, holder)} no longer holds the claim", gate=gate)
+                return
+            dep = deposits.get(c.id)
+            src = by_id.get(dep.causes[0]) if dep is not None and dep.causes else None
+            if src is None:
+                put(indent, f"{_name(P, holder)} holds it {c.source}; no Event deposited it", gate=gate)
+                return
+            a = act_of.get(src.id)
+            if not chain:
+                put(indent, f"first deed, held by {_name(P, holder)} ({c.source}): {src.kind}", a.id if a is not None else None,
+                    "" if a is not None else f" (season {src.emitted_at}; no act caused it)", gate if a is None else None)
+                return
+            put(indent, f"told to {_name(P, holder)} by {_name(P, chain[-1])}: {src.kind}", a.id if a is not None else None, gate=gate if a is None else None)
+            holder, chain = chain[-1], chain[:-1]
+
+    for e in reversed(ended):
+        a = act_of.get(e.id)
+        if a is None:
+            put(0, f"held: {e.kind} (season {e.emitted_at}; no act caused it)")
+        elif a.id not in held:
+            held.append(a.id)
+            put(0, "held", a.id)
+    for i in reversed(range(len(rec.stages))):
+        st = rec.stages[i]
+        aid = _stage_act(st)
+        put(1, _stage_text(w, st, i), aid)
+        if is_filed(st) and hasattr(st[4], "_asdict"):
+            put(2, f"item: {_said_text(P, st[4])}, from {_name(P, st[6])}", gate=aid)
+            if aid in acts:
+                walk(acts[aid].actor, st[4], 3, aid)
+            else:
+                put(3, "the speech that filed it has no Event in the log: nobody to walk the claim back from", gate=aid)
+        elif is_filed(st):
+            maker = next((e for e in log if st[4] in [c.subject for c in e.changes]), None)
+            if maker is not None and maker.id in act_of:
+                put(2, "made by", act_of[maker.id].id, gate=aid)
+    if opening is not None:
+        charge = rec.subject_matter.get("charge") if isinstance(rec.subject_matter, dict) else None
+        put(0, "opened" + (f", charging {_said_text(P, charge)}" if charge else ""), getattr(act_of.get(opening.id), "id", None))
+    head = f"case thread {case_file_id}: {_name(P, party) if party else '(no party)'}, {len(rec.stages)} stages" + ("" if focus is None else f", focus={focus}")
+    return [head] + out + ([f"({withheld} lines not held by {focus})"] if tags is not None else [])
 
 
 # ---------------------------------------------------------------------------------------------
