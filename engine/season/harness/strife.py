@@ -68,16 +68,21 @@ from ..boot.realm import build_realm
 from .strife_data import LINKS, MOVES, SIGNATURES, STUDY_FLOW, base_code
 
 
+HOLD_KIND = "hold"      # the Tenure kind of a seat held, as `world_q` reads it (`t.kind == "hold"`)
+
+
 class Readers(NamedTuple):
     """What a signature needs to know about an Event, as functions, so a planted test can stand in
     for a World. `cause_verb` is the verb of the act that caused the Event, or `None` when no act did.
     `attacker_side` is `A`, `R` or `O` (a foreign faction) for a march and `None` otherwise or when it cannot be told.
     `victim_held` is true when the person the Event reports dead held a live `detain` tenure at its tick.
-    `via_template` is the role template of the seat the causing act was exercised through (`act_template`), or `None`."""
+    `via_template` is the role template of the seat the causing act was exercised through (`act_template`), or `None`.
+    `seat_held` is true when the person the Event reports dead held a live `hold` tenure (a seat) at its tick (B21s.04: DN is a LEADER dying)."""
     cause_verb: Callable
     attacker_side: Callable
     victim_held: Callable = staticmethod(lambda e: False)
     via_template: Callable = staticmethod(lambda e: None)
+    seat_held: Callable = staticmethod(lambda e: False)
 
 
 def act_template(w, a):
@@ -96,15 +101,21 @@ def readers_for(w) -> Readers:
     def attacker_side(e):
         return world_q.march_side(w, causing_act(w, e))     # the side read's one owner (CR-76)
 
-    def victim_held(e):
+    def held(e, kind):
         victims = {c.subject for c in e.changes if c.field in ("exists", "body")}
-        return any(t.kind == DETAIN_KIND and t.subject in victims and t.since <= e.emitted_at
+        return any(t.kind == kind and t.subject in victims and t.since <= e.emitted_at
                    and (t.until is None or t.until >= e.emitted_at) for t in w.tenures)
+
+    def victim_held(e):
+        return held(e, DETAIN_KIND)
+
+    def seat_held(e):
+        return held(e, HOLD_KIND)
 
     def via_template(e):
         return act_template(w, causing_act(w, e))
 
-    return Readers(cause_verb, attacker_side, victim_held, via_template)
+    return Readers(cause_verb, attacker_side, victim_held, via_template, seat_held)
 
 
 def classify(e, rd: Readers, signatures=SIGNATURES) -> list:
@@ -127,6 +138,8 @@ def classify(e, rd: Readers, signatures=SIGNATURES) -> list:
         if "victim_held" in g and bool(rd.victim_held(e)) != g["victim_held"]:
             continue
         if "via" in g and rd.via_template(e) != g["via"]:
+            continue
+        if "office" in g and bool(rd.seat_held(e)) != g["office"]:
             continue
         out.append((g["code"], side))
     return out
@@ -271,11 +284,11 @@ def terminal_for(w) -> Callable:
     already resolved: a kind with signatures is terminal when a code it matches is terminal (`terminal_codes`:
     `ends` above 0 and `terminal` not false), read through `a`'s verb and march side; any other kind when every
     code it maps to is (`world_q.CONCLUDING_KINDS`)."""
-    held = readers_for(w).victim_held
+    base = readers_for(w)
 
     def terminal(e, a) -> bool:
         if e.kind in _SIG_KINDS:
-            rd = Readers(lambda _: a.verb if a is not None else None, lambda _: world_q.march_side(w, a), held)
+            rd = Readers(lambda _: a.verb if a is not None else None, lambda _: world_q.march_side(w, a), base.victim_held, seat_held=base.seat_held)
             return any(c in _TERMINAL for c, _ in classify(e, rd))
         return e.kind in world_q.CONCLUDING_KINDS
     return terminal

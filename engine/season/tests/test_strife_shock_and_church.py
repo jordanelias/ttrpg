@@ -142,3 +142,65 @@ def test_the_strand_reading_keeps_the_kind_only_codes_of_an_arrest_and_adds_ch_o
     church, secular = (_arrest_through(f) for f in (CHURCH, SECULAR))
     assert H.move_codes(secular[1], H.readers_for(secular[0])) == ["BR", "CA", "PU"]
     assert H.move_codes(church[1], H.readers_for(church[0])) == ["BR", "CA", "CH", "PU"]
+
+
+# ---- B21s.04: the kinds the game emits, a leader dying, and a closing read by the verb that closed it ----------------------------------------
+# Hand-built: one Event per world, planted through the act that caused it, counted by the instrument's own `count_event` and graded by its own
+# `grade`, so a row that names a kind but never counts it is red. The reading writes nothing.
+
+from ..data.verbs import VERB_TABLE  # noqa: E402
+from ..harness.strife_data import MOVES, SIGNATURES  # noqa: E402
+from ..state.carriers import Tenure  # noqa: E402
+from ..state.ids import ROOT  # noqa: E402
+
+# the eight kinds the game emits that no row named, each with the verb that emits it and the row it reads under
+EMITTED = (("person.captured", "capture", "CA"), ("place.surrendered", "surrender", "SB"), ("war.declared", "declare", "XA"),
+           ("plot.laid", "conspire", "OP"), ("plot.joined", "conspire", "SP"), ("order.marshaled", "marshal", "MO"),
+           ("siege.pressed", "march", "WN"), ("field.drawn", "march", "WN"))
+
+
+def _plant(kind: str, verb=None, victim=None, seat=False):
+    """A tiny world holding one Event of `kind` caused by an act of `verb` (or by no act), reporting `victim` changed; `seat` gives `victim` a live seat."""
+    w = P.tiny_world()
+    cause = ROOT
+    if verb is not None:
+        w.acts.append(Act(id="a_x", actor="p_mid", verb=verb, payload={}))
+        cause = "a_x"
+    if seat:
+        w.add_tenure(Tenure("t_seat", victim, "off_duke", "hold", 0))
+    e = Event("e_x", kind, [P.apparatus_receipt(w, victim, "set", "Event", "exists")] if victim else [], [cause], 2)
+    w.log.append(e)
+    return w, e
+
+
+def _rows_reading(w, e) -> set:
+    """The codes of the rows that count `e` (or its kind), as the instrument's table grades them, and the residue."""
+    seen, act, residue = Counter(), Counter(), Counter()
+    H.count_event(e, H.readers_for(w), seen, act, residue)
+    sig = {g["code"] for g in SIGNATURES}
+    return {r["code"] for r in MOVES if H.grade(r, seen, act, r["code"] in sig or "reading" in r)[1]}, residue
+
+
+def test_each_emitted_conflict_kind_reads_under_a_row_and_not_the_residue():
+    for kind, verb, code in EMITTED:
+        assert verb in VERB_TABLE and kind in VERB_TABLE[verb].emits, (kind, verb)     # the control: the game emits it, by that verb
+        w, e = _plant(kind, verb)
+        codes, residue = _rows_reading(w, e)
+        assert code in codes and not residue, (kind, code, codes, dict(residue))
+
+
+def test_a_death_reads_as_a_leader_dying_only_for_a_seat_holder():
+    held, e = _plant("person.died", None, victim="p_low", seat=True)
+    commoner, c = _plant("person.died", None, victim="p_low", seat=False)
+    assert [code for code, _ in H.classify(e, H.readers_for(held))] == ["DN"]
+    assert H.classify(c, H.readers_for(commoner)) == []                  # a cohort's famine death is neither DN ...
+    codes, residue = _rows_reading(commoner, c)
+    assert "DN" not in codes and residue == {("person.died", None, None): 1}
+
+
+def test_a_closing_reads_as_a_revocation_only_when_a_revoke_closed_it():
+    revoked, a = _plant("tenure.closed", "revoke")
+    released, b = _plant("tenure.closed", "release")
+    assert H.move_codes(a, H.readers_for(revoked)) == ["RV"]
+    assert H.move_codes(b, H.readers_for(released)) == []                # ... and the holder's own release is neither breach nor revocation
+    assert _rows_reading(released, b)[0] == {"BR"}                       # the table's BR row stays a kind-only upper bound (it names the kind)

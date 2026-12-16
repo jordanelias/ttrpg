@@ -6084,7 +6084,9 @@
               "rung.founded",
               "army.recruited",
               "army.formed",
-              "army.assigned"
+              "army.assigned",
+              "plot.laid",
+              "plot.joined"
             ],
             "never": [
               "argument.lost",
@@ -6101,7 +6103,13 @@
               "residence.changed",
               "stance.moved",
               "travel.moved",
-              "travel.ordered"
+              "travel.ordered",
+              "war.declared",
+              "person.captured",
+              "place.surrendered",
+              "order.marshaled",
+              "siege.pressed",
+              "field.drawn"
             ],
             "concludes": [
               "army.arrived",
