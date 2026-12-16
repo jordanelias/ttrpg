@@ -51,20 +51,26 @@ and is never handed to `decision/`; it defines no footprint, density or province
 from __future__ import annotations
 
 import argparse
+import hashlib
 import sys
+from dataclasses import dataclass
 from typing import Any, Callable, MutableMapping, Mapping, Optional, Sequence
 
+from ..boot.chooser import chooser
+from ..boot.realm import build_realm
 from ..data import goals as goals_data
+from ..data.geography import geography
 from ..decision.choose import TERM_NAMES
 from ..decision.options import seat_of
-from ..decision.sheet import account, chronicle, creation_sheet, offer, situation, take_ranked
+from ..decision.sheet import account, chronicle, creation_sheet, development_space, offer, situation, take_ranked
 from ..gaps import Forbidden
-from ..loop.driver import resolvable_verbs
+from ..loop.driver import SeasonDriver, resolvable_verbs
 from ..queries import faction_q, world_q
 from ..queries.person_q import content_kind, content_said, deed_doer_claims, deed_doers, dossier
 from ..queries.world_q import continuations
 from ..state.carriers import interior_of
-from ..state.ids import draw_factory
+from ..state.ids import H, draw_factory
+from ..state.world import canonical
 
 # `(p, v, s, ask_budget) -> list[Act | Scene]` — DELIBERATE's call, the delegate's shape.
 Chooser = Callable[..., list]
@@ -177,15 +183,22 @@ def account_lines(p: Any, since: tuple, known: frozenset = frozenset()) -> list:
     return out
 
 
+def seen_at(w: Any, sheet: Any, verbs: Optional[frozenset] = None) -> tuple:
+    """`(p, s, off)` of one deliberation: the person as the chooser ranked him (`loop/deliberate.py`: a stored `Person` reads his claims unfaded, so `interior_of` at the
+    tick), his `Situation` and his `Offer` over the `fx` and `draw` the chooser was built with, rows in the sheet's own order (`DevelopmentSheet.asked_index`). The one place
+    the transcript and `surface_trace` read the two readers, so they cannot show different things. Reads `w`, writes nothing."""
+    p = interior_of(w.persons[sheet.person_id], w.tick, w.fixtures.claim_decay())
+    v = sheet.view
+    return (p, situation(p, v, lambda: sheet.budget),
+            offer(p, v, w.fixtures, resolvable_verbs() if verbs is None else verbs, draw_factory(w.world_seed, lambda: w.tick), sheet.asked_index))
+
+
 def deliberation_lines(w: Any, sheet: Any, verbs: Optional[frozenset] = None) -> list:
     """The `Situation` and the `Offer` of the seated person at one deliberation, as printed lines. `sheet` is the `DevelopmentSheet` `development_space` hands `pick`
     (its `view` and `budget` are the deliberation's own); `w` is read only to find the person's own record (`w.persons[...]`) and the `fx` and `draw` the chooser was
     built with. The offer rows are the sheet's own order (`make_ranker`'s, the picked question's occasions first when he picked a later one, B34.16), so `[i]` is the
     index a pick names."""
-    p = interior_of(w.persons[sheet.person_id], w.tick, w.fixtures.claim_decay())     # what the chooser ranked (`loop/deliberate.py`): a stored `Person` reads his claims unfaded
-    v = sheet.view
-    s = situation(p, v, lambda: sheet.budget)
-    off = offer(p, v, w.fixtures, resolvable_verbs() if verbs is None else verbs, draw_factory(w.world_seed, lambda: w.tick), sheet.asked_index)
+    p, s, off = seen_at(w, sheet, verbs)
     lines = [f"   situation · body {s.body} · budget {s.budget} · holds {list(s.holdings)} · pursuits {dict(s.pursuits)} · stance {list(s.stance)}"]
     for a in s.asked:
         lines.append(f"   asked {a.question.id} · {a.question.source} · about {a.question.about}"
@@ -202,6 +215,64 @@ def deliberation_lines(w: Any, sheet: Any, verbs: Optional[frozenset] = None) ->
     for x in off.withheld:
         lines.append(f"   withheld {x.verb} {x.subject if x.subject is not None else ''}".rstrip() + f" · unmet {x.unmet}")
     return lines
+
+
+# ---------------------------------------------------------------------------------------------------
+# THE SURFACE TRACE (B41.05, `16_PESSIMIST_GO_surface_pins` §1) -- what a seated person was offered, as a value a port can be checked against.
+# ---------------------------------------------------------------------------------------------------
+
+@dataclass(frozen=True)
+class SurfaceRow:
+    """One deliberation of one seated person (a harness record: never in `World`, never hashed). `tick` and `lap` are the driver's (`SeasonDriver.lap`); `budget` his season
+    remainder; `questions` the ids of `View.questions` in the order carried (`attention_key`'s); `rows` the length of the offer he was handed; `digest` the blake2b-128 hex of
+    `canonical` (GO-07's encoding) over `(asked, kept)`: `asked` is `Situation.asked` as `(question id, source, about, his claim's id or None)` per row, and `kept` is, for
+    each row of the `Offer` the pick took in the order it took them, `(verb, subject, sorted operands, occasion, terms, odds)`. With the control pick (`take_ranked`) `kept` is
+    the whole offer in `make_ranker`'s order."""
+    tick: int
+    lap: int
+    person: str
+    budget: int
+    questions: tuple
+    rows: int
+    digest: str
+
+
+def surface_trace(seed: int, seasons: int, seats: Sequence[str], pick: Callable[[Any], Sequence[int]] = take_ranked,
+                  on_build: Optional[Callable[[Any], None]] = None) -> tuple:
+    """Seat each of `seats` on `development_space(..., pick)` (default `take_ranked`, the control: the run is then the automated run, its hash the plain run's) over
+    `build_realm(seed)` for `seasons` seasons, and record one `SurfaceRow` per deliberation of a seated person, in the order they happened. It forms nothing and ranks
+    nothing: the rows are the `Offer` and `Situation` `seen_at` reads (`decision/sheet.py`'s readers) and the encoder is `state/world.py::canonical`, the one the world hash uses.
+    `pick` is what a seated person takes; it sees the sheet only, and the digest is of the rows it keeps, so a pick that keeps fewer rows than `take_ranked` moves the
+    digest and not the hash (`World.content_hash` folds no offer). `on_build(w)` is handed the built world before any season, as `scenarios.run`'s is, for the caller that reads
+    `w.content_hash()` afterwards. A seat the world does not hold is refused (`Forbidden`)."""
+    w = build_realm(seed)
+    if on_build is not None:
+        on_build(w)
+    missing = [pid for pid in seats if pid not in w.persons]
+    if missing:
+        raise Forbidden(f"{missing!r} are not persons the realm built", "harness/play_surface.py::surface_trace",
+                        needs="seats among `w.persons`", law="IN-47 C1 -- a seat is a person the builder already seated")
+    verbs = resolvable_verbs()
+    mint = lambda who, verb, subj: H(w.world_seed, w.tick, who, f"act:{verb}:{subj}")      # `boot/chooser.py::chooser`'s own mint and draw
+    draw = draw_factory(w.world_seed, lambda: w.tick)
+    d = SeasonDriver(w)
+    rows: list = []
+
+    def seated(sheet: Any) -> Sequence[int]:
+        taken = pick(sheet)
+        p, s, off = seen_at(w, sheet, verbs)
+        asked = tuple((a.question.id, a.question.source, a.question.about, None if a.claim is None else a.claim.id) for a in s.asked)
+        kept = tuple((r.candidate.verb, r.candidate.subject, tuple(sorted(r.candidate.operands.items())), r.occasion, tuple(r.terms), r.odds)
+                     for r in (off.rows[i] for i in taken))
+        rows.append(SurfaceRow(w.tick, d.lap, sheet.person_id, sheet.budget, tuple(q.id for q in sheet.view.questions), len(sheet.candidates),
+                               hashlib.blake2b(canonical((asked, kept)), digest_size=16).hexdigest()))
+        return taken
+
+    space = development_space(w.fixtures, mint, seated, verbs=verbs, draw=draw, geo=geography())
+    choose = dispatching_chooser(chooser(w, verbs=verbs), {pid: space for pid in seats})
+    for _ in range(seasons):
+        d.season(choose, None, contest_max_depth=w.fixtures.get("contest_max_depth"))
+    return tuple(rows)
 
 
 def faction_line(w: Any, pid: Optional[str]) -> Optional[str]:
