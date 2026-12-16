@@ -1251,7 +1251,6 @@ def match_beats(w, driver, beats, log=None) -> list:
     [ASSUMPTION; medium; Jordan to correct: the FIRST Event that fits, not the best; a beat `after` another is read after the earlier beat's first
     fit, so a later fit of the earlier beat that would let this one hold is not tried]"""
     log = list(w.log if log is None else log)
-    place = {e.id: i for i, e in enumerate(log)}
     found: dict = {}
     out: list = []
 
@@ -1327,9 +1326,11 @@ def _read_beats(case: dict, seed: int, n: int, a: Authored, w: World, d: SeasonD
         d_off = play(w_off, case_chooser(w_off, withheld(a.setup, paths)), n)
         off = match_beats(w_off, d_off, a.beats)
         flagged += [b["id"] for b, r in zip(a.beats, off) if r.held and not b.get("absent")]
-    cause_beats = [b for b in a.beats if b.get("caused_by")]
-    nulled = match_beats(w, d, a.beats, log=shuffled_causes(w.log, seed))
-    null = [b["id"] for b, r in zip(a.beats, nulled) if r.held and b.get("caused_by")]
+    caused = sum(1 for b in a.beats if b.get("caused_by"))
+    null: list = []
+    if caused:                      # the null reads only `caused_by` beats: no pass over a shuffled log without one
+        nulled = match_beats(w, d, a.beats, log=shuffled_causes(w.log, seed))
+        null = [b["id"] for b, r in zip(a.beats, nulled) if r.held and b.get("caused_by")]
     flagged += null
     shuffled: dict = {}
     keyed = [b for b, r in zip(a.beats, on) if r.held and not b.get("absent") and any("actor" in alt for alt in _alternatives(b))]
@@ -1341,7 +1342,7 @@ def _read_beats(case: dict, seed: int, n: int, a: Authored, w: World, d: SeasonD
             held.update(b["id"] for b, r in zip(a.beats, match_beats(w_k, d_k, a.beats)) if r.held and b in keyed)
         shuffled = {b["id"]: held[b["id"]] for b in keyed}
         flagged += [bid for bid, k in shuffled.items() if 2 * k >= permutations]
-    return dict(on=on, off=off, null=null, shuffled=shuffled, permutations=permutations if shuffled else 0, caused=len(cause_beats),
+    return dict(on=on, off=off, null=null, shuffled=shuffled, permutations=permutations if shuffled else 0, caused=caused,
                 uncontrolled=sorted(set(flagged), key=[b["id"] for b in a.beats].index))
 
 

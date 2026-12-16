@@ -26,7 +26,6 @@ commit that carries the pins); `--check` holds its shape and not its value, whic
 """
 from __future__ import annotations
 
-import hashlib
 import json
 import struct
 import subprocess
@@ -58,7 +57,8 @@ def _from_bits(h: str) -> float:
 
 
 def _digest(b: bytes) -> str:
-    return hashlib.blake2b(b, digest_size=16).hexdigest()    # [JUSTIFIED: the 128-bit digest `World.content_hash` compares as]
+    from engine.season.state.world import digest128          # the one owner of the width: the pin must not hold a private copy of the algorithm it pins
+    return digest128(b)
 
 
 # ---------------------------------------------------------------------------------------------------------------

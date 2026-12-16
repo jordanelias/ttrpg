@@ -114,10 +114,7 @@ def test_arc47_on_arm_off_arm_and_lie_arm():
     for seed in range(3):
         on = C.build_case(case, seed, a)
         off = C.build_case(case, seed, a, withhold=paths)
-        lie = C.build_case(case, seed, a, withhold=paths)
         heir, king = "p_npc_031", "p_npc_020"
-        lie.persons[EHRENWALL].ledger.append(Claim("c_arc47_lie", EHRENWALL, king, "exists:DocketItem", True, lie.tick, "told_by", 100, "own", 0,
-                                                    chain=(heir,)))
         seeds += 1
 
         def reading(w):
@@ -126,9 +123,13 @@ def test_arc47_on_arm_off_arm_and_lie_arm():
             qs = world_q.questions_for(w, p)
             return {k: s.id for k, s in (cur or {}).items()}, [q for q in qs if q.mandatory], qs
 
-        r_on, r_off, r_lie = reading(on), reading(off), reading(lie)
+        r_on, r_off = reading(on), reading(off)
         docketed = lambda w: any(c.subject == king and c.predicate == "exists:DocketItem" for c in w.persons[EHRENWALL].ledger)
         assert docketed(on) and not docketed(off), "the docket names the king on the on-arm only (her ledger holds the claim only where the acts were folded)"
+        lie = off                                  # the lie arm IS the off-arm world with the claim a lie's told deposit would leave planted after it was read
+        lie.persons[EHRENWALL].ledger.append(Claim("c_arc47_lie", EHRENWALL, king, "exists:DocketItem", True, lie.tick, "told_by", 100, "own", 0,
+                                                    chain=(heir,)))
+        r_lie = reading(lie)
         if not r_on[0]:
             assert seed == 0 and all(not marked and not stages for stages, marked, _ in (r_on, r_off, r_lie)), \
                 "only seed 0 may read unarmed (she has not heard who holds the throne), and then nothing is marked on any arm"

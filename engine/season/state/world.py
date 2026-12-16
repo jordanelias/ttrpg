@@ -437,10 +437,14 @@ class SnapshotRefused:
     found: str
 
 
+def digest128(b: bytes) -> str:
+    """The blake2b-128 hex of `b`: the one width every digest of a canonical encoding reads (`World.content_hash`, the fixtures' digest, the offer digests, the pins)."""
+    return hashlib.blake2b(b, digest_size=16).hexdigest()      # [JUSTIFIED: 16 bytes = the 128-bit digest the world's own `content_hash` reads]
+
+
 def fixtures_digest(fixtures: Fixtures) -> str:
     """The blake2b-128 hex of the canonical encoding of every value `fixtures` holds (a swept value moves it)."""
-    # [JUSTIFIED: 16 bytes = the 128-bit digest the world's own `content_hash` already reads]
-    return hashlib.blake2b(canonical(fixtures._v), digest_size=16).hexdigest()
+    return digest128(canonical(fixtures._v))
 
 
 def encode(w: "World", scenario: "str | None" = None) -> bytes:

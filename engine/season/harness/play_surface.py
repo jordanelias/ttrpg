@@ -63,7 +63,6 @@ and is never handed to `decision/`; it defines no footprint, density or province
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import sys
 from dataclasses import dataclass, fields, is_dataclass
@@ -84,7 +83,7 @@ from ..queries.person_q import content_kind, content_said, deed_doer_claims, dee
 from ..queries.world_q import continuations
 from ..state.carriers import interior_of
 from ..state.ids import H, draw_factory
-from ..state.world import canonical
+from ..state.world import canonical, digest128
 
 def carry_on(w: Any, overrides: MutableMapping[str, Callback], pid: str, last: Sequence,
              pick: Callable[[Sequence], Any]) -> tuple:
@@ -257,7 +256,7 @@ def surface_trace(seed: int, seasons: int, seats: Sequence[str], pick: Callable[
         kept = tuple((r.candidate.verb, r.candidate.subject, tuple(sorted(r.candidate.operands.items())), r.occasion, tuple(r.terms), r.odds)
                      for r in (off.rows[i] for i in taken))
         rows.append(SurfaceRow(w.tick, d.lap, sheet.person_id, sheet.budget, tuple(q.id for q in sheet.view.questions), len(sheet.candidates),
-                               hashlib.blake2b(canonical((asked, kept)), digest_size=16).hexdigest()))
+                               digest128(canonical((asked, kept)))))
         return taken
 
     space = seat_space(w, seated, verbs)
@@ -273,8 +272,9 @@ def surface_trace(seed: int, seasons: int, seats: Sequence[str], pick: Callable[
 
 def wire(v: Any) -> Any:
     """`v` as JSON-able values, derived from the dataclasses and no field list of its own: a dataclass is a mapping of its declared fields, a mapping with string keys is an object (any
-    other keys, a list of `[key, value]` pairs), a sequence or a set (sorted by `canonical`, as the hash sorts it) a list, an `Enum` its value. The type table is `state/world.py::canonical`'s
-    and a type that has no row in it is refused as it is (`TypeError`), so a new carrier field reaches the wire by being declared and nowhere else."""
+    other keys, a list of `[key, value]` pairs), a sequence or a set (sorted by `canonical`, as the hash sorts it) a list, an `Enum` its value. It covers the types the offer and the situation hold (dataclasses,
+    enums, mappings, sequences, sets, scalars): a type with no row here is refused (`TypeError`), including the `_DECLARED` carriers `canonical` encodes (a `Rung`, say), which no
+    offer or situation carries today; a new field of a covered type reaches the wire by being declared and nowhere else."""
     if v is None or isinstance(v, (str, bool, int, float)):
         return v
     if is_dataclass(v) and not isinstance(v, type):
@@ -299,7 +299,7 @@ def deliberation_message(n: int, w: Any, sheet: Any, verbs: Optional[frozenset] 
     pair = wire((s, off))
     offered = dict(pair[1], rows=[{"index": i, **r} for i, r in enumerate(pair[1]["rows"])])
     return {"deliberation": n, "tick": w.tick, "person": sheet.person_id, "situation": pair[0], "offer": offered,
-            "digest": hashlib.blake2b(canonical(pair), digest_size=16).hexdigest()}
+            "digest": digest128(canonical(pair))}
 
 
 class PickRefused(Forbidden):
@@ -315,6 +315,7 @@ def serve(seed: int, seasons: int, seats: Sequence[str], rin: Any = None, wout: 
     rin, wout = sys.stdin if rin is None else rin, sys.stdout if wout is None else wout
     built: list = []
     count = [0]
+    verbs = resolvable_verbs()          # once: `seen_at` would scan the verb table on every deliberation
 
     def emit(msg: dict) -> None:
         wout.write(json.dumps(msg, separators=(",", ":"), allow_nan=False) + "\n")
@@ -322,7 +323,7 @@ def serve(seed: int, seasons: int, seats: Sequence[str], rin: Any = None, wout: 
 
     def pick(sheet: Any) -> Sequence[int]:
         count[0] += 1
-        emit(deliberation_message(count[0], built[0], sheet))
+        emit(deliberation_message(count[0], built[0], sheet, verbs))
         line = rin.readline()
         try:
             reply = json.loads(line)

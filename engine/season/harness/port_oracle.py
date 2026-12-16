@@ -25,14 +25,13 @@ state: both slices only read the world they build.
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import sys
 from pathlib import Path
 
 from ..boot.realm import COHORT_PREFIX, build_realm
 from ..loop.driver import SeasonDriver, resolvable_verbs
-from ..state.world import World, canonical
+from ..state.world import World, canonical, digest128 as digest
 from ..trace_log import TRACE
 from . import probes as P
 from .play_surface import surface_trace
@@ -44,11 +43,6 @@ REPO = Path(__file__).resolve().parents[3]
 PINS = REPO / "engine" / "engine_params" / "oracle_pins.json"
 SEASONS = 2            # [GROUNDED: A-114, the two-season cap on every instrument run here; four in the source]
 TRACED_ROOTS = ("engine/", "modules/")
-
-
-def digest(b: bytes) -> str:
-    """The blake2b-128 hex of `b`: the width `World.content_hash` reads."""
-    return hashlib.blake2b(b, digest_size=16).hexdigest()    # [JUSTIFIED: 16 bytes = the 128-bit digest `content_hash` compares as]
 
 
 def list_digest(items) -> str:
