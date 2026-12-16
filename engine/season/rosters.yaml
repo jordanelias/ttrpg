@@ -4921,8 +4921,7 @@ rosters:
       WITNESS'S anchor claim is NOT masked: a witness admitted by any channel holds `(actor, kind,
       True)` under `claim_subject_rule: both` whatever its channel shows of `who`. So the two
       quantities differ BY DESIGN -- a finder's knowledge of a hand is graded, a witness's event-kind
-      claim is not. `why` is never shown to a finder: no band lists it (`epistemic._term_why`'s antecedent is a witness's). The
-      better bands are identical: depth has no carrier (FI-01's own note on the finding bands).
+      claim is not. `why` is shown to a finder at Overwhelming alone (S-R04.c7.01, below); the lower bands list none.
       ⚠ `bands:`, NOT `values:`: the mapping's keys are the ladder's labels, which this file does not
       own, and a `values:` row is read as a roster of its keys (`test_season_shape.py`'s duplicate-roster
       scan), so the ladder would have read as declared twice.
@@ -4937,8 +4936,13 @@ rosters:
       RECORD IN HIS KEEPING, as a claim about the holder -- is listed at EVERY finding band, `Partial` included: the finder learns the person even
       where `held_by`, the same fact said of the Record, is withheld. That is two bands for one fact, kept because ARCS's gate reads `Partial` and the
       B11.71 withholding is its own assumption.
+      S-R04.c7.01 (`01_RECONCILED_PLAN.md` S10; [ASSUMPTION; medium; Jordan to correct -- the card says only that the Overwhelming band's writes differ from Success's;
+      revert: drop `why` from the Overwhelming row]): THE TOP BAND ALSO SHOWS `why`, the one `observation_terms` member no other band lists. A finder at Overwhelming
+      holds, in the `seen` claim he deposits, the antecedent claim of his own he connects the deed to (`epistemic._term_why`: eligible by holding one, the connection one keyed
+      draw at `connection_chance`, which ships 0.0, so no deposit carries it until H-458 is raised; a finder never reads it at any lower band). The earlier "better bands are
+      identical" is struck.
     bands:
-      Overwhelming: [stratum, marks, who, condition, stores, held_by, content, holds]
+      Overwhelming: [stratum, marks, who, why, condition, stores, held_by, content, holds]
       Success:      [stratum, marks, who, condition, stores, held_by, content, holds]
       Partial:      [stratum, marks, condition, stores, content, holds]
 

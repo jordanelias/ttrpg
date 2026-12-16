@@ -23,6 +23,7 @@ import pytest
 from .. import epistemic
 from ..boot.realm import build_realm
 from ..data.fixtures import DEFAULT_FIXTURES
+from ..data.rosters import FINDING_TERMS
 from ..decision.sheet import chronicle
 from ..harness import probes as P
 from ..loop.driver import SeasonDriver, resolvable_verbs
@@ -195,3 +196,34 @@ def test_chronicle_threads_empty_at_control(control, on_arm):
             assert claim_id in held and why_id in held, "a thread names a claim he no longer holds"
             assert held[claim_id].predicate == epistemic.SEEN_PREDICATE and held[claim_id].value.why == why_id
     assert threaded > 0, "no person's chronicle holds a thread on-arm: the control's emptiness is unobserved"
+
+
+def test_the_overwhelming_finding_shows_why_and_success_does_not(on_arm):
+    """S-R04.c7.01: the finder's mask is `finding_terms[band]`, read through `seen_showing` as `loop/witness.py::_found_claims` reads it. At the chance 1.0 at
+    which every eligible witness connects, a finder holding an antecedent of a deed carries `why` at Overwhelming and carries none at Success or Partial, the other
+    terms of the two upper bands being the same. CONTROL: the same finders at the shipped chance 0.0 carry none at any band (the knob is the whole of the difference)."""
+    _, w = on_arm
+    fx = w.fixtures
+    w.fixtures = fx.sweep("connection_chance", 1.0)
+    try:
+        w.discard_caches()
+        checked = 0
+        for pid, eid in _antecedent_pairs(on_arm[0]):
+            e = event_by_id(w, eid)
+            act = causing_act(w, e) if e is not None else None
+            if act is None or pid not in w.persons or actor_of(w, e) == pid or epistemic._antecedent_claim(w, e, pid) is None:
+                continue
+            shown = {b: epistemic.seen_showing(w, e, act, pid, set(FINDING_TERMS[b])) for b in ("Overwhelming", "Success", "Partial")}
+            assert shown["Overwhelming"].why is not None and shown["Success"].why is None and shown["Partial"].why is None, (pid, eid)
+            assert shown["Overwhelming"].who == shown["Success"].who
+            checked += 1
+            if checked >= 20:
+                break
+        assert checked >= 20, f"{checked} finders hold an antecedent: too few for the claim to be observable"
+        w.fixtures = fx.sweep("connection_chance", 0.0)
+        w.discard_caches()
+        e = event_by_id(w, eid)
+        assert epistemic.seen_showing(w, e, act, pid, set(FINDING_TERMS["Overwhelming"])).why is None, "at chance 0.0 `why` is still read"
+    finally:
+        w.fixtures = fx
+        w.discard_caches()
