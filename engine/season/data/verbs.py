@@ -3003,6 +3003,23 @@ if DETAINEE_CLASS not in REFERENT_CLASSES:
 # (`interrogate`: `determine`), so the stamp offers a prisoner only to a holder of a seat granting one.
 DETAINEE_REMIT_ACTS = _remit_acts_of_class(DETAINEE_CLASS)
 
+# B32.24 (VB-B commit B2 [ASSUMPTION; medium; Jordan to correct; revert: `determine`'s `referent_class: Matter` alone, drop the term in `questions_for` and the roster value]): A PERSON ON THE DOCKET OF A FIRED SITTING
+# BEFORE THE ASKER'S BENCH, `Detainee`'s shape -- no collection, stamped by name by `queries/world_q.py::parties_before`, refused at import off `rosters.yaml: referent_classes`. `determine` declares it.
+PARTY_CLASS = "Party"
+if PARTY_CLASS not in REFERENT_CLASSES:
+    raise Forbidden(f"{PARTY_CLASS!r} is not a `rosters.yaml: referent_classes` value", "rosters.yaml",
+                    needs="the sitting-party class in the closed roster",
+                    law="B32.24 -- a class stamped by name must be one the roster declares")
+# B32.25 (VB-B commit B3 [ASSUMPTION; medium; Jordan to correct; revert: `pardon`'s `referent_class` back to none, drop the term and the roster value]): A PERSON UNDER A LIVE RESTRAINT ON A SEAT THE ASKER HOLDS,
+# stamped by name by `queries/world_q.py::restrained_on_seats`; `pardon` declares it. `Detainee` stays `detain`-only, for `interrogate`.
+RESTRAINED_CLASS = "Restrained"
+if RESTRAINED_CLASS not in REFERENT_CLASSES:
+    raise Forbidden(f"{RESTRAINED_CLASS!r} is not a `rosters.yaml: referent_classes` value", "rosters.yaml",
+                    needs="the restrained-on-a-seat class in the closed roster",
+                    law="B32.25 -- a class stamped by name must be one the roster declares")
+# The remit acts a seat exercises on a `Restrained` person: the union over the rows declaring the class (`pardon`: `determine`), so the stamp offers him only to a holder of a seat granting one.
+RESTRAINED_REMIT_ACTS = _remit_acts_of_class(RESTRAINED_CLASS)
+
 # v11 CR-87 (the WAR context of `rosters.yaml: violence_contexts`): A PERSON OF A FACTION AT WAR WITH THE ASKER'S,
 # `Detainee`'s shape -- no collection, stamped by name by the standing occasion `queries/world_q.py::enemies_heard`,
 # and refused at import off `rosters.yaml: referent_classes`. No row declares it; the `fight` decline reads it.

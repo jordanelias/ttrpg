@@ -410,8 +410,8 @@ def test_determine_forms_only_on_a_matter_the_judge_holds_docketed():
     """B27.31 (c_justice BS-2b, `walk.py` W3): `determine` is formed only on a matter whose docketing the judge holds a claim of in his own ledger (a `case.opened` or `petition.carried` claim, or the sitting he was
     asked to sit on). W3's world, the crime arm, nothing docketed: no seat-holder or witness is offered `determine` on anybody (before the read the Duke was offered it on the clerk, the King, the watch, the copyist and
     the forged record, each only because a question named them; CONTROL, so the loop observes formation: the Duke is still offered the case on the clerk). THEN THE DUKE OPENS THE CASE through the real fold (the
-    docket names the clerk): the Duke is offered `determine` on the clerk (the planted docketed matter forms it, as at the parent commit), and every `determine` anybody is offered names a matter the docket holds; the
-    King, whose ledger holds no docketing claim, is offered none. `checked` counts the offers read."""
+    docket names the clerk): the item is dateless, so B32.24's `Party` class offers `determine` to nobody (it offered the Duke the clerk before); the
+    King, whose ledger holds no docketing claim, is offered none."""
     from ..harness.flat_fold import flat_fold_fixtures
     from ..harness.scenarios import step
     from ..loop.driver import SeasonDriver
@@ -429,12 +429,9 @@ def test_determine_forms_only_on_a_matter_the_judge_holds_docketed():
     finally:
         w.fixtures = played
     assert [i["matter"] for i in w.docket] == [_CJ_CLERK]
-    assert [s for s, _ in _case_offers(w, _CJ_DUKE, "determine")] == [_CJ_CLERK], "the Duke holds the docketing and is offered the determination"
-    checked = 0
-    for pid in people:
-        for subject, _referents in _case_offers(w, pid, "determine"):
-            checked += 1
-            assert world_q.docketed(w, subject), f"{pid} is offered `determine` on {subject}, whom no docket item names"
-    assert checked >= 1
+    # B32.24: `determine` forms only on a `Party` -- a person on the docket of a FIRED sitting before the asker's bench -- and the clerk's item is dateless (no sitting convened), so the docketing the Duke holds
+    # a claim of no longer offers the determination (it did, on the `Matter` class, before B32.24); the sitting's own formation is `test_vb_b_sittings.py::test_b2_determine_forms_only_on_a_party`.
+    assert world_q.docketed(w, _CJ_CLERK) and world_q.parties_before(w, w.persons[_CJ_DUKE]) == ()
+    assert all(_case_offers(w, pid, "determine") == [] for pid in people), "a dateless item is no sitting: no determination is offered on it"
     held = {pid: [c.predicate for c in w.persons[pid].ledger if c.predicate in world_q.DOCKETING_KINDS] for pid in people}
     assert not held[_CJ_KING] and _case_offers(w, _CJ_KING, "determine") == [], held
