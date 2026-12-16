@@ -39,7 +39,7 @@ from ..data.requires import (
 from ..data.rosters import (
     ABSENT_PREDICATE, CASE_KIND, CONTINUATION_TIES, EFFECT_ADJOURN, PROCEEDING_MOVES, SUCCESSIONS,
     ARMS_KINDS, CONVICTION_MOVED, BAN_KIND, CHALLENGE_KIND, DEGREE_STEP, DETAIN_KIND, DOMINANCE_KINDS, ENDING_ALL_KINDS, ENDING_ANY_ONE, ENDING_BEAT, ENDING_BENCH, ENDING_CARD, ENDING_EXCHANGE, ENDING_HEAD, ENDING_SITTING, ENDING_VERDICT, ENDINGS, FACTION_BY_PROP, HEAD_SEAT, HUNGER_BANDS,
-    DECLARED, GROWN_KINDS, INVESTED, SEASONS_OF_YEAR, WON, SEASON_BAND_FACTORS, SEASON_TERMS,
+    DECLARED, GROWN_KINDS, INVESTED, SEASONS_OF_YEAR, UNOPPOSED, WON, SEASON_BAND_FACTORS, SEASON_TERMS,
     MARCH_TARGET_KINDS, RAZE_TARGET_KINDS, MATTERS, PROPOSITION_MATTER, matter_of_record, OCCASION_ONLY_CLASSES, ORDER_AT_KEY, ORDER_KIND, PROCLAIMED, QUESTION_SOURCES, RECORD_CONTENT, RECORD_KINDS,
     RESOLUTION_KIND, RESOLUTION_SEAT_KEY, SEAT_LARDER_REACH,
     RECIPES, RESTRAINT_KINDS, RUNG_KINDS, SITE_KINDS, STAKES_KEY, STANDING_CROSSED, SUBTREE_OCCUPATION_KINDS, TALLY_AXES, TENURE_KINDS, TITLE_DOMAINS,
@@ -82,6 +82,7 @@ from .person_q import (
     _seen_index, deed_valence, paired_deed_term, projected_axes)
 # v9 SC-02 `22a`: `reception` and `proofs` read which claims record a person's deeds, what each is worth
 # to its holder, and which deeds were done TO him, off the same person-side owners `regard` reads.
+from .person_q import regard   # B23.05: D6's regard level (the holder's regard for the entrant)
 from .person_q import attributed_deeds, deed_term, holds_dispute, known_persons, suffered_deeds   # `holds_dispute`: v11 CR-87, the `dispute` stem's one owner
 # v12 B11.08: who holds a seat, and whether it is empty, as the ASKER's own claims say (`08_FI_01`); and the existence reading `questions_for` asks of a person subject.
 from .person_q import held_against, holders_named, vacant_named, addressees_of, content_kind, petition_addressee, recent_claims
@@ -139,7 +140,7 @@ from ..trace_log import TRACE
 # role-string resolver its entries are reached through. Neither pulls in module code at import.
 from .inputs import (Beat, Cond, DrawRecord, DrawRow, Eater, FabricInput, FortInput, HousingInput, LarderInput, Point,
                      ProduceInput, RoadInput, Sitting, SubsistInput, Under, is_adjourned, is_dismissed, is_excluded, is_failed, is_filed, is_first, is_voided, written)
-from ..data.fixtures import LABOUR_OFF, SITE_YIELD, check_season_weather
+from ..data.fixtures import ENTRY_DRAW_ON, LABOUR_OFF, PARLIAMENT_READINGS, SITE_YIELD, check_season_weather
 from engine.substrate import combat_kit as _combat_kit, composition
 
 
@@ -3119,19 +3120,147 @@ def occupies(w: World, rung_id: str, faction: str) -> bool:
       * any other `march_target_kinds` kind (a territory): the faction has people standing AT the rung itself, which
         a `march` that arrived there puts them (a `move` onto it does as well: presence is presence, as for a
         settlement). Standing in one of its towns is not occupying it.
-    A rung of no march-target kind is never occupied (occupation is defined where a march can arrive)."""
+    A rung of no march-target kind is never occupied (occupation is defined where a march can arrive).
+    B23.05 (U5d-LAND edit 3; A-68, A-70): on land ANOTHER faction holds, presence is not occupation when the faction stands there by the
+    holder's leave (`passage_granted`) or when its latest arrival there was read as a trespass (`entry_reading`, the entry draw's). Unheld
+    land and the faction's own are read as before."""
     TRACE.query("occupies", "resolver")
     rung = w.rungs.get(rung_id)
     if rung is None or rung.kind not in MARCH_TARGET_KINDS:
         return False
     if rung.kind in SUBTREE_OCCUPATION_KINDS:
-        if mustered(w, rung_id, faction):
+        if mustered(w, rung_id, faction) and _not_by_leave_or_trespass(w, rung_id, faction):
             return True
         # An army that has taken a territory has taken the settlements held THROUGH it. A settlement with a hold of
         # its own (a seizure, a founding) stands on its own and is occupied only by standing in it.
         held = governing_hold(w, rung_id)
         return held is not None and held.object != rung_id and occupies(w, held.object, faction)
-    return bool(standing_at(w, rung_id, faction))
+    return bool(standing_at(w, rung_id, faction)) and _not_by_leave_or_trespass(w, rung_id, faction)
+
+
+def _not_by_leave_or_trespass(w: World, rung_id: str, faction: str) -> bool:
+    """`occupies`' two B23.05 conjuncts, asked only of a faction PRESENT at `rung_id`: True unless another faction holds it and `faction` is there by
+    its leave (`passage_granted`) or arrived there last on a trespass reading (`entry_reading`)."""
+    holder = holder_faction_of(w, rung_id)
+    if holder is None or holder == faction:
+        return True
+    return not passage_granted(w, faction, holder, rung_id) and entry_reading(w, rung_id, faction) != ENTRY_TRESPASS
+
+
+def passage_granted(w: World, faction: str, holder_faction: str, rung: str) -> bool:
+    """B23.05 (U5d-LAND D5, A-70's plain reading [ASSUMPTION, reversible]): IS `faction` ON `holder_faction`'S LAND BY LEAVE? True when a live `covenant`
+    stands between a seat of each: a `dispensation` Record `covenant` minted (`minting_verb`), its issuing seat (`issuing_seat`) of one of the two
+    factions and an addressee committed to the other, whose `terms` Proposition names `faction` or `rung` (its `subject` or `value`; CP-T09-03's alliance
+    and passage shape), in force while the maker and that addressee both hold a live `commit` to the terms (`_eff_covenant`: "in force when both holders
+    are committed"); either's `release` closes it. Computed when asked, stored nowhere; False in every world no covenant has been made in."""
+    TRACE.query("passage_granted", "resolver")
+    pair = {faction, holder_faction}
+    for rid in sorted(w.records):
+        rec = w.records[rid]
+        content = rec.subject_matter
+        if rec.kind != "dispensation" or not isinstance(content, dict):
+            continue
+        terms = w.propositions.get(content.get("terms"))
+        if terms is None or not ({terms.subject, terms.value} & {faction, rung}):
+            continue
+        maker = _creating_act(w, rid)
+        if getattr(maker, "verb", None) != "covenant":
+            continue
+        seat = issuing_seat(w, rid)
+        mine = seat_faction(w, seat) if seat is not None else None
+        if mine not in pair:
+            continue
+        committed = {t.subject for t in w.tenures if t.kind == "commit" and t.object == terms.id and t.live}
+        if maker.actor in committed and any(pid in committed and faction_of(w, pid) in pair - {mine}
+                                            for pid in addressees_of(content)):
+            return True
+    return False
+
+
+#: B23.05 (U5d-LAND D6, A-68): THE TWO READINGS OF AN UNOPPOSED ENTRY ONTO HELD LAND and the tag `Event.ending` carries the reading under, beside the
+#: draw's `band`, its pool `levels` and its obstacle `terms` (the margin shape, `rosters.yaml: margin_endings`). One owner.
+ENTRY_TAG, ENTRY_AGGRESSION, ENTRY_TRESPASS = "entry", "aggression", "trespass"
+#: D6's band map [ASSUMPTION; medium; Jordan to correct]: Overwhelming and Success read aggression; Partial (a trespass the holder may cite) and Failure (a tolerated one) trespass.
+ENTRY_AGGRESSION_BANDS = frozenset((DEGREE_LABEL[Degree.OVERWHELMING], DEGREE_LABEL[Degree.SUCCESS]))
+
+
+def entry_reading(w: World, rung_id: str, faction: str) -> Optional[str]:
+    """B23.05 (U5d-LAND edit 3): the reading `ENTRY_TAG` on `faction`'s LATEST `march` arrival at `rung_id` (the arrival kind is the last of `march`'s
+    `Unopposed` kinds; the act's `subject` is the place and its seat's faction the marcher's), or `None` where it has none or the arrival carries no
+    reading (a `Won` field's, or one taken at `entry_draw: off`). Read off `w.log`, latest first."""
+    arrived = VERB_TABLE["march"].emits_at(UNOPPOSED)[-1]
+    for e in reversed(w.log):
+        if e.kind != arrived:
+            continue
+        a = causing_act(w, e)
+        if (a is None or a.verb != "march" or a.via is None or not isinstance(a.payload, dict) or a.payload.get("subject") != rung_id
+                or seat_faction(w, a.via) != faction):
+            continue
+        return next((x[1] for x in _tagged(e, ENTRY_TAG)), None)
+    return None
+
+
+def open_strands_between(w: World, a: str, b: str) -> int:
+    """D6's first level: how many strife strands of the world reading (`flows_in`) are open (not `concluded`) and have a party of each faction among
+    their parties (`faction_of`). Computed when asked."""
+    TRACE.query("open_strands_between", "resolver")
+    return sum(1 for s in flows_in(w).strands
+               if {a, b} <= {faction_of(w, p) for p in s.parties} and not concluded(w, s))
+
+
+def entry_ending(w: World, act_id: str, entrant: str, target: str, entrant_faction: str, holder_faction: str) -> tuple:
+    """B23.05 (U5d-LAND D6, A-68 (2), (3)): THE ONE GRADED DRAW AN UNOPPOSED ENTRY ONTO `holder_faction`'S LAND TAKES, as the `Event.ending` the arrival
+    carries: `((ENTRY_TAG, reading), ("band", band), ("levels", ((name, n), ...)), ("terms", ((name, n), ...)))`. Keyed on the act
+    (`draw_factory(...)(act_id, "entry")`), rolled by the one roller and graded on the one ladder (`_site_band_degree`'s precedent).
+    POOL (tension), each a named level of `Fixtures entry_draw_levels`: `strands` per open strand naming both factions (`open_strands_between`), `regard`
+    when the place's holder (`governing_hold`) regards the entrant below zero (`person_q.regard`), `war` when the two are `at_war` (a large level, not a
+    bypass); summed through the one pool rule (`pool_of`). D6's fourth level, the realm's strife (A-85), is NOT BUILT: it reads nothing until B38.
+    OBSTACLE (peace), the terms of `Fixtures entry_draw_ob`: `base`, `parliament` while `parliament_sits`, `peace` while no war stands.
+    Every level, term and the band map (`ENTRY_AGGRESSION_BANDS`) is [ASSUMPTION; medium; Jordan to correct] (H-1301). Writes nothing."""
+    TRACE.query("entry_ending", "resolver")
+    fx = w.fixtures
+    lv, ob = fx.get("entry_draw_levels"), fx.get("entry_draw_ob")
+    war = at_war(w, entrant_faction, holder_faction)
+    held = governing_hold(w, target)
+    holder = w.persons.get(held.subject) if held is not None else None
+    levels = (("strands", lv["strands"] * open_strands_between(w, entrant_faction, holder_faction)),
+              ("regard", lv["regard"] if holder is not None and regard(holder, entrant, fx) < 0 else 0),
+              ("war", lv["war"] if war else 0))
+    terms = (("base", ob["base"]), ("parliament", ob["parliament"] if parliament_sits(w) else 0), ("peace", 0 if war else ob["peace"]))
+    pool = _sigma_leverage.pool_of(sum(n for _, n in levels), 0, fx.get("pool_add"), fx.get("pool_floor"))
+    net = _sigma_leverage.roll_net_continuous(pool, rng=draw_factory(w.world_seed, lambda: w.tick)(act_id, "entry"))
+    band = DEGREE_LABEL[degree_from_net(net, sum(n for _, n in terms))]
+    return ((ENTRY_TAG, ENTRY_AGGRESSION if band in ENTRY_AGGRESSION_BANDS else ENTRY_TRESPASS), ("band", band), ("levels", levels), ("terms", terms))
+
+
+def entry_draw_on(w: World) -> bool:
+    """`Fixtures entry_draw`, refused outside `ENTRY_DRAW_ARMS` (`data/fixtures.py::load` refuses the shipped value, `Fixtures.sweep` a swept one)."""
+    return w.fixtures.get("entry_draw") == ENTRY_DRAW_ON
+
+
+def parliament_sits(w: World) -> bool:
+    """B23.05 (U5d-LAND D7; A-76 (B), ruled): "THE KINGDOM PARLIAMENT IS FUNCTIONAL". True when a matter was determined (`DISPOSAL_EVENTS["determine"]`)
+    within the last declared year (`SEASONS_OF_YEAR`'s length, this season included) through a seat scoped on a `realm` rung, whose bench there
+    (`judging_set`) has at least `bench_quorum` live members now. Reads acts, stores nothing; False in a world where no realm bench has determined.
+    `parliament_reading: bench` (SHIPPED) is A-76's stand-in, any working realm bench; `body` is the Court Parliament's own state (H-90), unbuilt, so it
+    reads the same bench [ASSUMPTION: the `body` arm's reader is B21c's CR-38 bench state -- basis: D7's "until the Court Parliament (H-90) is built"].
+    [ASSUMPTION; medium; Jordan to correct: D7's "an arrangement of `disposal_reach: realm`" -- the key was deleted (B27.16), so the realm reach is read
+    off the determining seat's `scope_rung`.]"""
+    TRACE.query("parliament_sits", "resolver")
+    require_member(w.fixtures.get("parliament_reading"), PARLIAMENT_READINGS, "`Fixtures parliament_reading` is not a reading", "B23.05",
+                   law="A-76 (B) -- an unknown reading would read the stand-in silently")
+    since = w.tick - len(SEASONS_OF_YEAR)
+    quorum = w.fixtures.get("bench_quorum")
+    for e in reversed(w.log):
+        if e.emitted_at <= since:
+            break
+        if e.kind != _DETERMINATION:
+            continue
+        off = w.offices.get(getattr(causing_act(w, e), "via", None))
+        venue = getattr(off, "scope_rung", None)
+        if venue in w.rungs and w.rungs[venue].kind == REALM_KIND and len(set(judging_set(w, venue))) >= quorum:
+            return True
+    return False
 
 
 def standing_at(w: World, rung_id: str, faction: str) -> list:
@@ -3237,8 +3366,8 @@ def occupying_faction(w: World, via: str, rid: str, unheld: bool = False) -> Opt
     no faction, a place nobody holds (H-166: who holds an unheld place is unruled; passed when `unheld`) or the seat's own
     faction holds, or a faction that does not occupy it. A defended territory therefore stays its holder's AGAINST A
     MARCH: one that lost never arrived, so nothing occupies and nothing is seized. Occupation is PRESENCE (R-6, ruled
-    for settlements at #453), so people placed on a territory by other means (a `move`) occupy it as well; that is the
-    settlement rule's own weakness carried to the larger prize, named in `HANDOFF_MB.md`, not closed here. A held TOWN taken
+    for settlements at #453), but not presence by the holder's leave nor presence an entry draw read as a trespass (`occupies`, B23.05; A-68,
+    A-70); people placed on a territory by a `move` occupy it as presence does. A held TOWN taken
     without a won field this lap goes to the faction with strictly more persons mustered there (CP-T09-04 (b), Pax Pamir's rule);
     after a won field the licence is unchanged; a territory's is `occupies` alone. An UNHELD town (`unheld=True`) has no holder to outnumber, so the seat's
     people there must be strictly more than EVERY other faction's `mustered` there (B21b.06, CP-T09-04 (a); HR-4's first residue: every mustered faction counts;
@@ -3259,7 +3388,8 @@ def occupying_faction(w: World, via: str, rid: str, unheld: bool = False) -> Opt
     # (`world_q.seat_people_at`); a territory is occupied by standing AT it, which the union does not widen.
     town = rung.kind in SUBTREE_OCCUPATION_KINDS
     people = seat_people_at(w, via, rid) if town else []
-    if not (occupies(w, rid, mine) or people):
+    # B23.05: the sworn men's presence is presence, so it too is no licence on land held by leave or entered on a trespass reading (`occupies`' conjuncts).
+    if not (occupies(w, rid, mine) or (people and _not_by_leave_or_trespass(w, rid, mine))):
         return None
     # B21b.04, a TOWN: the plurality is read at the town and, for a town held only THROUGH a taken territory (`occupies`' held-through limb), also at that
     # territory, where the army stands; either place licenses, so more presence never revokes a licence. A won field at either place exempts it. The count at

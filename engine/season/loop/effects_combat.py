@@ -29,7 +29,7 @@ from ..data.verbs import VERB_CAPABILITY, VERB_TABLE, VOCATION_SOURCED, VOCATION
 from ..gaps import Unspecified
 from ..queries.person_q import HAND_PREDICATE, held_against
 from ..queries import faction_q
-from ..queries.world_q import BODY_STEM, DETAIN_KIND, ancestry, faction_holding, garrison_sites, governing_hold, holder_faction_of, home_of, restrained
+from ..queries.world_q import BODY_STEM, DETAIN_KIND, ancestry, entry_draw_on, entry_ending, faction_holding, garrison_sites, governing_hold, holder_faction_of, home_of, restrained
 from ..seam.ladder import party_degree
 from ..seam.wrappers.pool import pool_pair, untrained
 from ..seam.wrappers.sigma import ADVANTAGE_SOURCES, WOUNDS
@@ -791,7 +791,7 @@ def _eff_march(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     # states that a routed army arrives, and `test_march.py`'s exit (i) Lost arm is re-pinned]: A
     # ROUTED ARMY STAYS AT ITS ORIGIN. And R-6, carried: a won field writes PRESENCE, never title --
     # β, occupation then `seize` (`_eff_seize`'s Rung half), not α (a won field transferring the
-    # hold) [ASSUMPTION; medium; Jordan to correct; revert: Jordan states α, and title moves here].
+    # hold): ruled, A-66 (presence, then the victor's choice), A-58, A-68, A-70.
     arrive = res.degree in (WON, UNOPPOSED)
     # ⚠ THE MOVERS ARE THE CLAIMANTS THE GATE'S `muster` BASIS WILL ADMIT (`state/gate.py::may_muster`
     # and `refuse_unauthored`'s `rehomed`), asked HERE so an act the precondition admitted is never
@@ -800,6 +800,14 @@ def _eff_march(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     # the seat may not muster, or one with no home to re-home from, is reachable only through a
     # hand-built `Resolution`; he stays where he is. The actor's own legs are `T-m`'s.
     movers = (_not_yet_under(w, attackers, target, a.actor, a.via) if arrive else [])
+    # B23.05 (U5d-LAND edit 4; A-68, A-70): AN UNOPPOSED ENTRY ONTO LAND ANOTHER FACTION HOLDS takes D6's one draw (`world_q.entry_ending`, keyed on the act) and
+    # its Events carry the reading (`Change.ending`): `aggression` occupies, `trespass` does not (`world_q.occupies`). The army arrives either way; title never
+    # moves here. `entry_draw: off` (the control) draws nothing and every such entry is aggression, as before.
+    entry = ()
+    if res.degree == UNOPPOSED and movers and entry_draw_on(w):
+        _holder, _entrant = holder_faction_of(w, target), seat_faction(w, a.via)
+        if _holder is not None and _entrant is not None and _holder != _entrant:
+            entry = entry_ending(w, a.id, a.actor, target, _entrant, _holder)
     attacker_lost = res.degree == LOST
     drawn_field = res.degree == DRAWN
     losers = [] if res.degree in (UNOPPOSED, DRAWN) else (attackers if attacker_lost else defenders)
@@ -998,7 +1006,8 @@ def _eff_march(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
                                       for pid in movers)
                               + tuple(Subject.entity("rungs", rid, earns=loser_earns, fields=("stores",))
                                       for rid in dict.fromkeys(rid for rid, _ in debits)),
-                              phase_summary_observed(target, None if outcome is None else outcome.report) + orders_observed(target, outcome) + draws_observed(target, outcome)), perform)
+                              phase_summary_observed(target, None if outcome is None else outcome.report) + orders_observed(target, outcome) + draws_observed(target, outcome)), perform,
+                  ending=entry)
 
 
 def _withdrawal(w: "World", target: str, pid: str, home: "str | None") -> "str | None":

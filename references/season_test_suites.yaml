@@ -112,6 +112,7 @@ suites:
     - in12_interrogate
     - in12_seize
     - b23_04_seize_place
+    - b23_land
     - in31_revocation_cost
     - in36_foreign
     - in53_vacancy_need

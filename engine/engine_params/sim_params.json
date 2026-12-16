@@ -3,11 +3,11 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 125,
-    "total": 584,
-    "uncited": 459,
+    "total": 589,
+    "uncited": 464,
     "of_which_assumption_grade": 7
   },
-  "count": 584,
+  "count": 589,
   "by_module": {
     "engine.dice_engine": 13,
     "engine.season": 52,
@@ -16,7 +16,7 @@
     "fieldwork": 15,
     "overview": 5,
     "threadwork": 28,
-    "engine.season.settings": 293,
+    "engine.season.settings": 298,
     "engine.season.realm": 10
   },
   "params": [
@@ -54611,6 +54611,58 @@
       "citation_grade": null
     },
     {
+      "key": "engine.season.settings.entry_draw",
+      "name": "entry_draw",
+      "value": "on",
+      "kind": "other",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-1301`, swept off (control) / on (SHIPPED) / on with `entry_draw_levels` doubled",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.entry_draw_levels",
+      "name": "entry_draw_levels",
+      "value": {
+        "strands": 2,
+        "regard": 2,
+        "war": 4
+      },
+      "kind": "table",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-1301`, swept as `entry_draw`",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.entry_draw_ob",
+      "name": "entry_draw_ob",
+      "value": {
+        "base": 2,
+        "parliament": 1,
+        "peace": 1
+      },
+      "kind": "table",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-1301`, swept as `entry_draw`",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.parliament_reading",
+      "name": "parliament_reading",
+      "value": "bench",
+      "kind": "other",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "A-76 (B), bench (SHIPPED) / body (H-90 unbuilt: reads the bench)",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
       "key": "engine.season.settings.scar_excludes_actor",
       "name": "scar_excludes_actor",
       "value": false,
@@ -56641,6 +56693,21 @@
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
       "note": "",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.raze_sack_share",
+      "name": "raze_sack_share",
+      "value": {
+        "Overwhelming": 1000,
+        "Success": 500,
+        "Partial": 250
+      },
+      "kind": "table",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-1281`",
       "citation": null,
       "citation_grade": null
     },

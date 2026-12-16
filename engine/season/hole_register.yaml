@@ -9453,6 +9453,19 @@ rows:
     cite:      "B22.31; `14_VERBS_PHYSICAL_B` B2. CONTROL: `engine/season/tests/test_v14_raze_after_occupation.py` (the seat's treasury rises by the band's share of the town's prior stores)."
     source:    "workplan v16 R04.c4/1, B22.31 (H block H-1281..1300)"
 
+  - id:        H-1301
+    tier:      1
+    hole:      "THE ENTRY DRAW'S LEVELS AND BAND MAP (A-68: an unopposed entry onto held land is graded; the ruling names the inputs, not the numbers). One keyed draw `(world_seed, tick, act id, \"entry\")` on the one roller and ladder. POOL, each a named level of `Fixtures.entry_draw_levels`: `strands` 2 per open strife strand naming both factions, `regard` 2 when the holder regards the entrant below zero, `war` 4 when the two are at war; summed through `pool_of` (`pool_add`, `pool_floor`). OBSTACLE, `Fixtures.entry_draw_ob`: `base` 2, `parliament` 1 while `parliament_sits`, `peace` 1 while no war stands. BANDS: Overwhelming and Success read aggression (the entrant occupies), Partial and Failure trespass (he does not). D6's fourth level, the realm's strife (A-85), is not built (it reads nothing until B38). B23.01's own levels file was not in the tree: every level, term and the band map is U5d-LAND D6's reading, Jordan to correct."
+    kind:      "NUMBER"
+    owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py` the one home of `entry_draw`, `entry_draw_levels`, `entry_draw_ob`; READER: `engine/season/queries/world_q.py::entry_ending` (the band map `ENTRY_AGGRESSION_BANDS`), called by `engine/season/loop/effects_combat.py::_eff_march`'s `Unopposed` band; `world_q.occupies` reads the reading back"
+    grade:     "assumption"
+    default:   "entry_draw on -- SHIPPED (v16 §1.2 pt 1) with the levels and terms above [ASSUMPTION; medium; Jordan to correct; revert: `entry_draw: off`, every unopposed entry aggression, no draw taken]"
+    site:      "Fixtures entry_draw, entry_draw_levels, entry_draw_ob, read ONLY by `world_q.entry_ending` (through `_eff_march`, at an `Unopposed` arrival on land another faction holds)"
+    sweep:     ["off (the control: every unopposed entry aggression, no draw)", "on with the levels above (SHIPPED)", "on with `entry_draw_levels` doubled (a test arm, not a chosen value)"]
+    unblocks:  "U5d-LAND gate arms (g), (h) (B23.07): an entry at peace with a sitting parliament reads trespass in most seeds and not all; with a strand and a war, aggression in most and not all"
+    cite:      "B23.05; U5d-LAND D6 (`proposals/2026-11-12-subsystem-audit-suite/proposals/U5d_FA_land_and_seats_pass_on_a_won_march.md`). Draw read at B23.05 over 400 keys: pool 6 / ob 4 (peace, a sitting parliament) aggression 37, trespass 363; pool 6 / ob 3 (peace, no parliament) 78 / 322; pool 12 / ob 3 (a strand and a war) 231 / 169. CONTROL and FALSIFIER: `engine/season/tests/test_b23_land.py` (at off no ending and every entry occupies; at on both readings over 40 seeds, a trespass neither occupies nor licenses `seize`)."
+    source:    "workplan v16 R04.c4w, B23.05 (H block H-1301..1320, slot 1)"
+
 discharges:
   D1:   "row:H-01"
   D2:   "row:H-04"
