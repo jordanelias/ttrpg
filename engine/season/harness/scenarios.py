@@ -39,8 +39,8 @@ takes the shipped ranking whole (`decision/sheet.py::take_ranked`), which is the
 from __future__ import annotations
 
 import argparse
-import sys
 import contextlib
+import sys
 from dataclasses import dataclass, field
 from typing import Callable, Mapping, Optional
 
@@ -86,6 +86,7 @@ class Scenario:
     unreached: frozenset = frozenset()
     reading: Optional[Callable[[World, Optional[str]], str]] = None
     answer: Optional[Callable[[World, Optional[str]], str]] = None
+    scope: Optional[Callable[[], contextlib.AbstractContextManager]] = None      # a context the row's run is played inside, whichever entry reaches it (`field`: `field_scene._both_postures`)
 
     def __post_init__(self):
         object.__setattr__(self, "kinds", dict(self.kinds))
@@ -169,9 +170,7 @@ def run(name: str, seed: int, seasons: int, pick: Optional[Callable[[Development
     w = row.build(seed)
     if on_build is not None:
         on_build(w)
-    # R08.in/1: the `field` scenario is played on the roster `field_scene` plays it on (`march_postures` widened to [storm, besiege] for the run, `field_scene._both_postures`), whichever
-    # entry reaches it: `play_surface --scenario field` used to play the shipped `[storm]` and so printed another hash whenever the commander's draw reached `besiege`.
-    with (field_scene._both_postures() if name == "field" else contextlib.nullcontext()):
+    with (row.scope() if row.scope is not None else contextlib.nullcontext()):
         return _play(name, row, w, seasons, pick, host, person, tie, ask)
 
 
@@ -597,7 +596,7 @@ SCENARIOS["hearing"] = Scenario(build=build_hearing, seat=lambda w: ACCUSER, end
 # ======================================================================================
 from . import field_scene       # after `Scenario` and `SCENARIOS`: `field_scene` reaches this module only inside its functions
 
-SCENARIOS["field"] = Scenario(build=field_scene.build, seat=field_scene.seat, ending=field_scene.field_ending, role="mass_battle.resolve_field", kinds=field_scene.FIELD_KINDS)
+SCENARIOS["field"] = Scenario(scope=field_scene._both_postures, build=field_scene.build, seat=field_scene.seat, ending=field_scene.field_ending, role="mass_battle.resolve_field", kinds=field_scene.FIELD_KINDS)
 
 
 # ======================================================================================

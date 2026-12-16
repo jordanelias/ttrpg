@@ -249,7 +249,8 @@ def attribute_top(p, cands: list, fx, draw=None, odds=None, q=None) -> dict:
     score = lambda c: CH.score_total(CH.score_terms(p, c, fx, memo, odds, q))
     kept, kept_scores = CH.settle_efforts(cands, by_id, score, fx)
     if kept is not cands:
-        terms = [CH.score_terms(p, c, fx, memo, odds, q) for c in kept]
+        scored = {id(c): t for c, t in zip(cands, terms)}
+        terms = [scored[id(c)] if id(c) in scored else CH.score_terms(p, c, fx, memo, odds, q) for c in kept]      # only an effort variant is scored again
         by_id, ranked = kept_scores, CH.score_order(kept, kept_scores)
     actual = CH.sample_order(ranked, lambda c: by_id[id(c)], p, fx, draw)[0]
     return CH.deciding_term(kept, terms, actual, CH.own_temperature(p, fx))

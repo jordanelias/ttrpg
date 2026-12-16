@@ -353,9 +353,8 @@ def play(seed: int, policy: Policy, seasons: int = 2) -> Report:
         apply_orders(w, policy)         # a WRITE, the one `on_build` makes: the standing orders are the army's own record, given before any season as `install` raised it
         held.update(w=w, tick0=w.tick, asked=set(), named=_named(w))
         held["before"] = _row(w, held["named"])
-    with _both_postures():
-        out = scenarios.run("field", seed, seasons, pick=None if policy.march is None else pick, on_build=on_build,
-                            host=PlayHost(playing, deciders={FIELD_ROLE: window_decider(policy)} if policy.march is not None else {}))
+    out = scenarios.run("field", seed, seasons, pick=None if policy.march is None else pick, on_build=on_build,      # the `field` row's `scope` widens `march_postures` (`_both_postures`)
+                        host=PlayHost(playing, deciders={FIELD_ROLE: window_decider(policy)} if policy.march is not None else {}))
     w, named = out["world"], held["named"]
     before, after = held["before"], _row(w, named)
     fields = _records(w, held["tick0"])
