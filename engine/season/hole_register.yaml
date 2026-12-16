@@ -9246,7 +9246,7 @@ rows:
     source:    "workplan v12 B25.99 gate, re-opened 2026-12-13 at the user's direction ('work until completion of entire batch'); needs_jordan: true -- every option leads to a different game"
 
   - id:        H-1341
-    tier:      2
+    tier:      1
     hole:      "`train` EXECUTES ALMOST NEVER IN THE REALM: THE PUPIL IS NOT WITH THE TEACHER. After B22.13 (R04.c6/1), `aperture 2 --seeds 0 1 2` at PYTHONHASHSEED=0 reads `train` attempted 8 / 3 / 13, executed 0 / 0 / 1 (seed 2 inferred from the pooled total), refused 8 / 3 / 13 by the `with` clause (pupil absent from the actor; seed 1 spy: `with:p_npc_088`, `with:p_npc_087` False); the one executed lesson was `training.fruitless`; `capability.raised` reads 0 at every seed, so B22.13's realm gate (`capability.raised` out of the never-emitted list at one seed) is NOT met. The bands themselves read on hand-built worlds (200 acts: Failure 129, Success 37, Partial 28, Overwhelming 6 with the teacher at rank 0; upper-band share .215 against .50 at rank 5). B22.09 (a `with` refusal teaches the actor) was dropped because B11.83/.84's `absent` claim already does it and ED-IN-0282 T4 rules `with` observed, never deposited; the same absence-refusal shape is H-950's (`tie` refused for absence 274 of 278)."
     kind:      "MEASUREMENT"
     owner:     "S-R04's closer (reads R-04.c1's `train` half); the repair is a formation question, not a draw question: who a person chooses to teach"

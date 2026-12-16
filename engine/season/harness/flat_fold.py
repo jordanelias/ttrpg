@@ -44,3 +44,33 @@ def journeys_arrive(monkeypatch) -> None:
         return "Success" if isinstance(r, dict) and r.get("_journey_arrives") else real_degree(r, *args, **kw)
     monkeypatch.setattr(R, "contest", contest)
     monkeypatch.setattr(R, "degree_of", degree_of)
+
+
+class _Undoable:
+    """The one method `journeys_arrive` asks of a monkeypatch (`setattr`), with the undo, for harness code that holds no pytest fixture."""
+
+    def __init__(self):
+        self.undo = []
+
+    def setattr(self, target, name, value):
+        self.undo.append((target, name, getattr(target, name)))
+        setattr(target, name, value)
+
+    def restore(self):
+        for target, name, old in reversed(self.undo):
+            setattr(target, name, old)
+
+
+def journeys_arrive_here():
+    """A context manager: `journeys_arrive` for the length of a `with`, for a scenario's premise (a journey it plays to set the world up, not to be drawn)."""
+    from contextlib import contextmanager
+
+    @contextmanager
+    def _cm():
+        patch = _Undoable()
+        journeys_arrive(patch)
+        try:
+            yield
+        finally:
+            patch.restore()
+    return _cm()
