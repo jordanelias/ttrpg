@@ -61,12 +61,37 @@ def test_the_null_matches_no_caused_by_beat(tmp_path, monkeypatch):
     assert reading["null"] == [] and reading["caused"] == 1 and reading["uncontrolled"] == []
 
 
+def _kinds_by(w, who: str) -> set:
+    out = set()
+    for e in w.log:
+        try:
+            if actor_of(w, e) == who:
+                out.add(e.kind)
+        except Exception:                                   # an Event with no resolvable doer is nobody's
+            continue
+    return out
+
+
 def test_a_cast_shuffle_fails_an_actor_keyed_beat_in_most_permutations(tmp_path, monkeypatch):
-    # on seed 0, two seasons, the template's p_a is refused a forgery when his own creed is his own (b1: none of six shuffles gives it him) and fails a training either way (b2)
-    doc = {"setup": _template(), "beats": [{"id": "b1", "kind": "forge.refused", "actor": "p_a"}, {"id": "b2", "kind": "train.failed", "actor": "p_a"}]}
+    # The two beat kinds are READ OFF the template world as the game plays it now (the template's `p_a`, seed 0, two seasons), not named, so a change to the game that
+    # moves what he does cannot turn this red for want of an example: b1 is a kind he does on the arm and in NONE of the six creed shuffles (the creed's own), b2 one he
+    # does under every creed (the control that CAN fail: a beat that holds under every creed was never about him).
+    probe = _overlay(tmp_path, monkeypatch, {"setup": _template()})[CASE]
+    case = _case()
+    w0 = C.build_case(case, 0, probe)
+    C.play(w0, C.case_chooser(w0, probe.setup), 2)
+    on_kinds = _kinds_by(w0, "p_a")
+    shuffled = []
+    for k in range(6):
+        wk = C.build_case(case, 0, probe, shuffle=(k, ("p_a",)))
+        C.play(wk, C.case_chooser(wk, probe.setup), 2)
+        shuffled.append(_kinds_by(wk, "p_a"))
+    own = sorted(kd for kd in on_kinds if not any(kd in ks for ks in shuffled))
+    every = sorted(kd for kd in on_kinds if all(kd in ks for ks in shuffled))
+    assert own and every, (sorted(on_kinds), [sorted(ks) for ks in shuffled])        # the world still offers both examples
+    doc = {"setup": _template(), "beats": [{"id": "b1", "kind": own[0], "actor": "p_a"}, {"id": "b2", "kind": every[0], "actor": "p_a"}]}
     a = _overlay(tmp_path, monkeypatch, doc)[CASE]
     monkeypatch.setitem(C.AUTHORED, CASE, a)
-    case = _case()
     w = C.build_case(case, 0, a)
     d = C.play(w, C.case_chooser(w, a.setup), 2)
     reading = C._read_beats(case, 0, 2, a, w, d, permutations=6)

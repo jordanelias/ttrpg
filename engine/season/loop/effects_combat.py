@@ -29,7 +29,7 @@ from ..data.verbs import VERB_CAPABILITY, VERB_TABLE, VOCATION_SOURCED, VOCATION
 from ..gaps import Unspecified
 from ..queries.person_q import HAND_PREDICATE, held_against, holds_dispute
 from ..queries import faction_q
-from ..queries.world_q import BODY_STEM, DETAIN_KIND, ancestry, faction_holding, garrison_sites, governing_hold, holder_faction_of, home_of, restrained
+from ..queries.world_q import BODY_STEM, DETAIN_KIND, ancestry, faction_holding, field_defender, garrison_sites, governing_hold, home_of, restrained
 from ..seam.ladder import party_degree
 from ..seam.wrappers.pool import pool_pair, untrained
 from ..seam.wrappers.sigma import ADVANTAGE_SOURCES, WOUNDS
@@ -41,7 +41,7 @@ from ..state.ids import H, draw_factory
 
 from .effects_economy import _fall
 from .effects_information import _may_close_custody, _warrant_custody_seat
-from .effects_migration import _relocate
+from .effects_migration import _relocate, at_observed
 from .effects_shared import _debit, _operand, _scaled, effect_for
 
 
@@ -734,7 +734,7 @@ def _eff_march(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     not swept) and a WEIGHT that is (`field_morale_weight`/`field_grudge_weight`, `H-148`,
     swept `0`/`1`/`3`). The grudge targets the WINNING faction; the morale hit targets the
     LOSER'S OWN faction -- both re-derived from `a.via` (the office the act was exercised
-    through, `seat_of`'s own field) and `world_q.holder_faction_of` on the target rung,
+    through, `seat_of`'s own field) and `world_q.field_defender` on the target rung,
     exactly as `loop/sides.py::sides_of` derives them, because both are facts about the ACT and
     re-deriving them here is cheaper and safer than threading a third value through `Resolution`
     for one reader.
@@ -894,7 +894,7 @@ def _eff_march(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     if not touched and not movers and not debits and not win_share and not retreat and not eased:
         return NO_CHANGE
     attacker_faction = seat_faction(w, a.via)
-    defender_faction = holder_faction_of(w, target)
+    defender_faction = field_defender(w, a.via, target)       # B22.29: the one owner of who defends, as `sides_of` read it (a relief is no holder)
     winner_faction = defender_faction if attacker_lost else attacker_faction
     loser_faction = attacker_faction if attacker_lost else defender_faction
     if model == "none" and winner_faction is None and loser_faction is None:
@@ -981,7 +981,8 @@ def _eff_march(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
         for s in (death_subjects(w, pid, loser_earns, fields=fields) if dies
                   else (Subject.entity("persons", pid, earns=loser_earns, fields=None if pid in retreat else fields,     # B20.14: a retreater is WHOLE, as a mover is
                                        observed=broke_observed(pid, side_broke[loser_side])
-                                       + (field_observed(pid, part_of(loser_side, pid), scale) if sides[loser_side] is not None else ())),)))
+                                       + (field_observed(pid, part_of(loser_side, pid), scale) if sides[loser_side] is not None else ())
+                                       + (at_observed(pid, retreat[pid]) if pid in retreat else ())),)))      # B22.07: a retreater went somewhere too
     # CR-24: a winner who also moves is ONE Subject -- the mover's, whole-entity -- so only a winner who stays is named
     # here, by `body` alone (the field he is written by); under `total` a dying winner is named by his death.
     # B20.14: and a winner whose row is eased is one Subject too, `stance` beside the `body` he may be written by; one who is only eased carries no `broke` Observation.
@@ -994,7 +995,7 @@ def _eff_march(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
                                        observed=broke_observed(pid, side_broke[win_side[pid]]) if pid in win_share else ()),)))
     # B20.05: the field's report rides the band Event, once (`carry_scene`): what each phase cost each side.
     return Change(carry_scene(losers_named + winners_named
-                              + tuple(Subject.entity("persons", pid, earns=own, observed=broke_observed(pid, side_broke[0]))
+                              + tuple(Subject.entity("persons", pid, earns=own, observed=broke_observed(pid, side_broke[0]) + at_observed(pid, target))
                                       for pid in movers)
                               + tuple(Subject.entity("rungs", rid, earns=loser_earns, fields=("stores",))
                                       for rid in dict.fromkeys(rid for rid, _ in debits)),
@@ -1152,12 +1153,13 @@ def _eff_train(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     who = _operand(a, "subject")
     key = _operand(a, VOCATION_SOURCED[a.verb])
     p = w.persons.get(who)
-    raised = raised_capability(p, key) if p is not None and key in VOCATIONS else None
-    # B07.02: the ONE whole point is `_scaled` by the band, so a band short of the full effect lands no point (floor of one half is
-    # nothing). [ASSUMPTION: 18-A's "a `practice` mark the practice addend already reads" is not written -- `train` names no skill
-    # (`capability: none`), so `world_q.practice` keys nothing on it; basis: `VERB_CAPABILITY['train']` is empty]
-    if raised is None or not _scaled(1, res):
+    if p is None or key not in VOCATIONS:
         return NO_CHANGE
+    raised = raised_capability(p, key)                  # mints per CORE Edit 9; None at the ceiling
+    if raised is None:
+        return NO_CHANGE
+    # B22.13 (14-VM-B Edit 3): `train` contests `a task` and writes only at Overwhelming and Success (`loop/resolve.py` calls an effect only for a band whose writes are non-empty), so the ONE whole
+    # point lands whole where the effect is reached: a Partial lesson emits `training.practised` and a Failure `training.fruitless`, and neither runs this body.
 
     def perform() -> None:
         p.capability = raised

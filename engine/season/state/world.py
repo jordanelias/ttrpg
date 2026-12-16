@@ -39,7 +39,7 @@ from ..data.matrix import Step, WriteClass, matrix_row, partition_lookup
 from ..data.requires import UNKNOWN, Observation
 from ..data.verbs import EVENT_KINDS
 from ..data.rosters import (
-    COVERT_KINDS, HOLD_OBJECT_KINDS, HOLD_SUBJECT_KINDS, RUNG_KINDS, TENURE_KINDS, ladder_stamp)
+    COVERT_KINDS, ESTATE_OBJECT_KINDS, HOLD_OBJECT_KINDS, HOLD_SUBJECT_KINDS, RUNG_KINDS, TENURE_KINDS, ladder_stamp)
 from ..gaps import Forbidden, InstrumentDefect, NoProducer, ShapeGap, Unowned, Unspecified
 from ..trace_log import TRACE
 from .attribution import actor_of, anchor_of, cover_at_logging
@@ -701,6 +701,12 @@ class World:
         # column declares passes `event_kinds=EVENT_KINDS | {...}` here.
         self.log = EventLog(self.gate, event_kinds, lambda: self.acts.ids(), self._on_logged)
         self.dates: dict[str, dict] = {}
+        # B37p.03 (CP-T10-07, AM-F-02): WHAT EACH DEAD MAN LEFT, `{dead id: {"tick": t, "objects": (sorted ids)}}` -- the objects of his live `hold`s
+        # whose class is in `rosters.yaml: estate_object_kinds`, recorded by `remove_person` before his own edges leave (they leave with him). A NEW OWNER:
+        # no other store keeps which objects a dead man held. Written once per death and only where he held one, never cleared, never rewritten;
+        # game state, so in `_STATE_COLLECTIONS` (a dict entry, `dates`' shape, so the entity snapshot reads it). Nothing is deposited by it.
+        # 'Unclaimed' is read, not stored: an object is claimable while `world_q.hold_force(obj)` is `None`. Read by `world_q.heir_of`.
+        self.estates: dict[str, dict] = {}
         self.docket: list[dict] = []
         self.manifest: dict[str, str] = {}      # S43 -- role -> provider, resolved AT BOOT
         self.step: Optional[Step] = None
@@ -1343,6 +1349,11 @@ class World:
                 "is a CALL-SITE BUG, exactly `NoToken`'s reasoning (`state/gate.py`): whoever called "
                 "this was never handed an open write to mutate inside of.")
         seats = self.seat_holds(who)
+        # B37p.03: HIS ESTATE, read before the closures below (his own edges leave `tenures` with him), written once, beside `_departed`.
+        estate = sorted({t.object for t in self.tenures if t.subject == who and t.kind == "hold" and t.live
+                         and self.class_of(t.object) in ESTATE_OBJECT_KINDS})
+        if estate and who not in self.estates:
+            self.estates[who] = {"tick": self.tick, "objects": tuple(estate)}
         for t in list(self.tenures):
             if (t.subject == who or t.object == who) and t.live:
                 if t.kind == "contain" and t.subject == who:
@@ -1915,7 +1926,7 @@ class World:
     # the tuple is a hash ORDER and not a definition. Moving it to data would invite someone to
     # edit how the hash works while believing they were editing the game.
     _STATE_COLLECTIONS = ("persons", "rungs", "offices", "sites", "records", "propositions",
-                          "dates")
+                          "dates", "estates")
     # roster-exempt: MECHANISM, as `_STATE_COLLECTIONS` directly above -- the one state field that
     # is a LIST rather than a mapping, split out because its order is semantic (S31's queue) and
     # it is therefore folded positionally rather than sorted.

@@ -501,6 +501,7 @@ entries:
   event.confer.across_chains: {canonical: "appointment across chains refused", category: event_kind, enforce: warn}
   event.confer.bad_conferee: {canonical: "appointee unfit", category: event_kind, enforce: warn}
   event.confer.bad_term: {canonical: "appointment term invalid", category: event_kind, enforce: warn}
+  event.confer.banned: {canonical: "conferral refused: the post is barred to him", category: event_kind, enforce: warn}
   event.confer.displacement_unauthorized: {canonical: "unseating the holder not authorised", category: event_kind, enforce: warn}
   event.confer.held: {canonical: "office already held", category: event_kind, enforce: warn}
   event.confer.no_basis: {canonical: "no grounds for appointment", category: event_kind, enforce: warn}
@@ -623,8 +624,8 @@ entries:
   event.proposition.believed: {canonical: "claim believed", category: event_kind, enforce: warn}
   event.proposition.uttered: {canonical: "claim spoken", category: event_kind, enforce: warn}
   event.pursuit.moved: {canonical: "pursuits shifted", category: event_kind, enforce: warn}
-  event.raze.failed: {canonical: "razing failed", category: event_kind, enforce: warn}
   event.raze.refused: {canonical: "razing refused", category: event_kind, enforce: warn}
+  event.raze.resisted: {canonical: "razing resisted", category: event_kind, enforce: warn}
   event.record.created: {canonical: "record written", category: event_kind, enforce: warn}
   event.record.destroyed: {canonical: "record destroyed", category: event_kind, enforce: warn}
   event.record.forged: {canonical: "record forged", category: event_kind, enforce: warn}
@@ -669,6 +670,8 @@ entries:
   event.siege.pressed: {canonical: "siege pressed", category: event_kind, enforce: warn}
   event.site.built: {canonical: "site built", category: event_kind, enforce: warn}
   event.site.damaged: {canonical: "site damaged", category: event_kind, enforce: warn}
+  event.site.ravaged: {canonical: "site ravaged", category: event_kind, enforce: warn}
+  event.site.razed: {canonical: "site razed", category: event_kind, enforce: warn}
   event.site.restored: {canonical: "site restored", category: event_kind, enforce: warn}
   event.site.ruptured: {canonical: "site ruptured", category: event_kind, enforce: warn}
   event.site.worked: {canonical: "site laboured on", category: event_kind, enforce: warn}
@@ -696,17 +699,18 @@ entries:
   event.terms.distorted: {canonical: "terms distorted", category: event_kind, enforce: warn}
   event.thread_read.failed: {canonical: "thread reading failed", category: event_kind, enforce: warn}
   event.tie.refused: {canonical: "tie refused", category: event_kind, enforce: warn}
-  event.train.failed: {canonical: "training failed", category: event_kind, enforce: warn}
   event.train.refused: {canonical: "training refused", category: event_kind, enforce: warn}
+  event.training.fruitless: {canonical: "training came to nothing", category: event_kind, enforce: warn}
+  event.training.practised: {canonical: "training practised", category: event_kind, enforce: warn}
   event.transfer.failed: {canonical: "transfer failed", category: event_kind, enforce: warn}
   event.transfer.made: {canonical: "transfer made", category: event_kind, enforce: warn}
   event.transfer.refused: {canonical: "transfer refused", category: event_kind, enforce: warn}
   event.travel.blocked: {canonical: "travel blocked", category: event_kind, enforce: warn}
   event.travel.delayed: {canonical: "travel delayed", category: event_kind, enforce: warn}
   event.travel.ended: {canonical: "journey ended", category: event_kind, enforce: warn}
-  event.travel.failed: {canonical: "travel failed", category: event_kind, enforce: warn}
   event.travel.moved: {canonical: "travelled", category: event_kind, enforce: warn}
   event.travel.ordered: {canonical: "travel ordered", category: event_kind, enforce: warn}
+  event.travel.turned_back: {canonical: "journey turned back", category: event_kind, enforce: warn}
   event.utter.refused: {canonical: "speaking refused", category: event_kind, enforce: warn}
   event.utterance.empty: {canonical: "nothing to say", category: event_kind, enforce: warn}
   event.war.declared: {canonical: "war declared", category: event_kind, enforce: warn}

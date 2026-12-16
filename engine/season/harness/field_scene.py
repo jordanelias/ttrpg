@@ -50,7 +50,8 @@ from ..loop.driver import SeasonDriver
 from ..queries import world_q
 from ..queries.inputs import PlayHost
 from ..seam.wrappers.mass_battle import field_estimate
-from ..state.carriers import Site, Tenure
+from ..state.carriers import Act, Site, Tenure
+from ..state.gate import MUSTER_ACT, seat_faction
 from ..state.world import World
 from . import military_menu
 from .flat_fold import flat_fold_fixtures
@@ -200,6 +201,11 @@ def build(seed: int = 0) -> World:
         w.fixtures = played
     scenarios.hear(w, _army_holder(w, PLAYED), TARGET)
     scenarios.hear(w, _army_holder(w, FOE), HOME)
+    # B22.29: `march` forms only on a `Field`, against a faction its marcher knows he is at war with, so the played faction's commander declares on the foe through the real fold.
+    commander = _army_holder(w, PLAYED)
+    seat = next(t.object for t in w.persons[commander].tenures if t.kind == "hold" and t.live and t.object in w.offices
+                and MUSTER_ACT in t.granted_acts and seat_faction(w, t.object) == PLAYED)
+    scenarios.step(w, SeasonDriver(w), Act("a_field_war", commander, "declare", payload={"subject": FOE}, via=seat))
     return w
 
 
@@ -353,9 +359,8 @@ def play(seed: int, policy: Policy, seasons: int = 2) -> Report:
         apply_orders(w, policy)         # a WRITE, the one `on_build` makes: the standing orders are the army's own record, given before any season as `install` raised it
         held.update(w=w, tick0=w.tick, asked=set(), named=_named(w))
         held["before"] = _row(w, held["named"])
-    with _both_postures():
-        out = scenarios.run("field", seed, seasons, pick=None if policy.march is None else pick, on_build=on_build,
-                            host=PlayHost(playing, deciders={FIELD_ROLE: window_decider(policy)} if policy.march is not None else {}))
+    out = scenarios.run("field", seed, seasons, pick=None if policy.march is None else pick, on_build=on_build,      # the `field` row's `scope` widens `march_postures` (`_both_postures`)
+                        host=PlayHost(playing, deciders={FIELD_ROLE: window_decider(policy)} if policy.march is not None else {}))
     w, named = out["world"], held["named"]
     before, after = held["before"], _row(w, named)
     fields = _records(w, held["tick0"])
