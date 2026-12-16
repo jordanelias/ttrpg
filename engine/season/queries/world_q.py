@@ -67,7 +67,7 @@ from ..data.verbs import (
     RECORD_REFERENT_KINDS, RECORD_SUBKINDS_BY_VERB, RUNG_REMIT_ACTS, SEIZE_REMIT_ACTS, WAR_REMIT_ACTS, LARDER_CLASS, LARDER_REMIT_ACTS, MARKET_CLASS,
     FIELD_CLASS, NEEDY_CLASS, OCCUPIED_CLASS, NEEDY_REMIT_ACTS, RESENTED_CLASS, SETTLEMENT_CLASS, UNFINISHED_CLASS, VERB_TABLE, WARRANT_SOURCED, WORN_CLASS, WOUNDED_CLASS,
     _OPENERS_FROM_EFFECTS, UNLICENSED_KINDS, COMPLAINT_CLASS, GOVERNOR_CLASS, MATTER_CLASS,
-    NEW_ITEMS_KEY, ACCUSABLE_CLASS,
+    NEW_ITEMS_KEY, ACCUSABLE_CLASS, HELD_CLASS,
     DOCKET_KIND, DOCKET_PETITION, DOCKETING_KINDS, FIRED_KIND,       # B27.31: moved to `data/verbs.py`, re-bound by name
 )
 from ..data.verbs import DELIVERY_SOURCED          # B28.02: the rows a document is tendered by (`served`'s kinds)
@@ -7098,7 +7098,7 @@ OCCASION_TERMS = (
     "grievance_creed", "war_field", "claim_creed", "occasion_referent", "declare", "tally", "heir",
     "detainee", "dispute", "accusable", "plot_target", "founder", "enemy",
     "fabric", "resented", "needy", "upkeep", "market", "settlement",
-    "complaint", "governor", "petition_held", "field", "occupied", "occupation", "withdrawal")      # S-R04.c4.05: the place a beaten man withdraws to (`withdrawals`); B23.04: the places his seat occupies (`places_occupied`); B22.29: the places he may march on (`fields_in_reach`); B12c: the classed terms the material verbs added (each name its producer's noun); B25.05: the petition's matter, its addressees, and a petition held by its addressee
+    "complaint", "governor", "petition_held", "field", "occupied", "occupation", "withdrawal", "held")      # B23.17: the rungs he holds (`holdings_of`), which he may give; S-R04.c4.05: the place a beaten man withdraws to (`withdrawals`); B23.04: the places his seat occupies (`places_occupied`); B22.29: the places he may march on (`fields_in_reach`); B12c: the classed terms the material verbs added (each name its producer's noun); B25.05: the petition's matter, its addressees, and a petition held by its addressee
 # v14 B48.02: the roster `rosters.yaml: rosters.occasion_answers` names occasions by these terms, so a key that names none is refused at import.
 _OCCASION_TERM_SET = frozenset(OCCASION_TERMS)
 if set(OCCASION_ANSWERS) - _OCCASION_TERM_SET:
@@ -7860,6 +7860,11 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
     complaints = complaints_held(w, p)
     held_terms.append(("complaint", tuple((x, COMPLAINT_CLASS) for x in complaints)))
     held_terms.append(("governor", tuple((g, GOVERNOR_CLASS) for g in governors_named(w, p)) if complaints else ()))
+    # B23.17 (H-229 limit 1; [ASSUMPTION; medium; Jordan to correct; revert: drop this line, `Held` and `opening_set`'s ceding lines]): AND THE RUNGS HE HOLDS
+    # (`holdings_of`, the one owner: every rung a live `hold` of his names; a man knows his own lands, so no ledger gate), as `Held` -- no collection, `Founder`'s shape;
+    # no row declares it, and `decision/options.py::opening_set` offers the unclassed `give` on it, so a holder may give a place he holds. Not `Rung`: every `Rung` row
+    # would form on his own lands. Empty for a man who holds no rung, and then the output is byte-identical.
+    held_terms.append(("held", tuple((r, HELD_CLASS) for r in holdings_of(w, p.id))))
     # B21b.08 (IN-30's occasion; CP-T09-01): AND, LAST, HIMSELF AS A FOUNDER where he has left a faction and holds a seat or land (`creed_occasion`), as `Founder` --
     # no collection, `Detainee`'s shape; `decision/options.py::opening_set` offers the creed `utter` on it. REVERT: drop these two lines.
     if creed_occasion(w, p):

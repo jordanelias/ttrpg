@@ -116,6 +116,7 @@ suites:
     - b23_land
     - b23_08_09_18_won_fold
     - b23_10_12_c4_05_leave
+    - h229_give_rung
     - in31_revocation_cost
     - in36_foreign
     - in53_vacancy_need

@@ -3029,6 +3029,20 @@ if FOUNDING_VERB not in VERB_TABLE:
     raise Forbidden(f"the founding verb {FOUNDING_VERB!r} is no verb-table row", "verb_table.yaml",
                     needs="the row a creed is founded by (B21b.05)", law="B21b.08 -- the occasion offers a verb the table has")
 
+# B23.17 (H-229 limit 1; [ASSUMPTION; medium; Jordan to correct; revert: drop the value, the `held` stamp and `opening_set`'s ceding lines]): A RUNG THE ASKER
+# HOLDS, as a referent of his own question -- `Founder`'s shape (no collection, stamped by name in `queries/world_q.py::questions_for` off `state/gate.py::holdings_of`,
+# refused at import off `rosters.yaml: referent_classes`). No row declares it: `CEDING_VERB`, an UNCLASSED row (it forms on a Record through its plain referents),
+# is offered on it beside them, so a holder may give a place he holds without the row's class partition taking the Record half away.
+HELD_CLASS = "Held"
+if HELD_CLASS not in REFERENT_CLASSES:
+    raise Forbidden(f"{HELD_CLASS!r} is not a `rosters.yaml: referent_classes` value", "rosters.yaml",
+                    needs="the held-rung class in the closed roster", law="B23.17 -- a class stamped by name must be one the roster declares")
+CEDING_VERB = "give"
+if CEDING_VERB not in VERB_TABLE or VERB_TABLE[CEDING_VERB].referent_class:
+    raise Forbidden(f"the ceding verb {CEDING_VERB!r} is no unclassed verb-table row", "verb_table.yaml",
+                    needs="the unclassed row a place is given by (v9 IN-12, #453 §9.6)",
+                    law="B23.17 -- the occasion widens an unclassed row; a classed one would read `Held` through its own column or not at all")
+
 # v11 CR-56 (reasons-to-convene RL1 [ASSUMPTION; medium; Jordan to correct; revert: drop with
 # `queries/world_q.py::matters_awaiting`]): THE REMIT ACTS A SEAT CONVENES A SITTING THROUGH -- the `remit:`
 # alternatives of every row that writes a Date's `due_at` (`convene`'s, today `convene`), read off the rows'
