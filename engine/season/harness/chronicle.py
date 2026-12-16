@@ -112,7 +112,7 @@ from ..queries.person_q import regard_parts
 from ..state.attribution import causing_act, event_by_id
 from . import arc as ARC
 from . import storybar as SB
-from .corpus_run import act_first_tick, emits_and_writes_nothing
+from .corpus_run import act_first_tick, death_key, emits_and_writes_nothing
 from ..boot.realm import build_realm
 
 
@@ -423,12 +423,12 @@ def _projection(w) -> dict:
 def tenure_changes_by_cause(w) -> dict:
     """`{cause: count}` over `TENURE_CAUSES`: the tenure Events (`TENURE_EVENT_KINDS`) in `w.log`, each read
     once. DEATH: a `tenure.closed` whose Events were written with a `person.died` (same `causes`, same
-    tick: the gate's one write for a death, `loop/matter.py::_die` and the fold's kill). Else the act that
+    tick, `corpus_run.death_key`: the gate's one write for a death, `loop/matter.py::_die` and the fold's kill). Else the act that
     caused it, by verb (`TENURE_CAUSE_OF_VERB`); else a `tenure.closed` is TERM when it came LATER than
     the act it names (MATTER's maturing of a declared term closes with `causes=[term.declared_by]`, the
     declaring act's id, so `_act_of` ties it to that act and only its tick tells it from a close the act
     made itself; with no act at all a `tenure.closed` is `term` too); else `other`."""
-    died = {(tuple(e.causes), e.emitted_at) for e in w.log if e.kind == PERSON_DIED}
+    died = {death_key(e) for e in w.log if e.kind == PERSON_DIED}
     act_of = _act_of(w)
     first_at = act_first_tick(w, w.log)
     out = {c: 0 for c in TENURE_CAUSES}
@@ -436,7 +436,7 @@ def tenure_changes_by_cause(w) -> dict:
         if e.kind not in TENURE_EVENT_KINDS:
             continue
         a = act_of.get(e.id)
-        if e.kind == "tenure.closed" and (tuple(e.causes), e.emitted_at) in died:
+        if e.kind == "tenure.closed" and death_key(e) in died:
             cause = "death"
         elif a is not None:
             cause = TENURE_CAUSE_OF_VERB.get(a.verb) or (

@@ -63,12 +63,9 @@ from ..loop.driver import resolvable_verbs
 from ..queries import world_q
 from ..state.attribution import causing_act
 from . import populated
-from .corpus_run import attempts, closed_by
+from .corpus_run import attempts, closed_by, death_seats
 from ..boot.realm import build_realm
 from .strife_data import LINKS, MOVES, SIGNATURES, STUDY_FLOW, base_code
-
-
-HOLD_KIND = "hold"      # the Tenure kind of a seat held, as `world_q` reads it (`t.kind == "hold"`)
 
 
 class Readers(NamedTuple):
@@ -77,7 +74,7 @@ class Readers(NamedTuple):
     `attacker_side` is `A`, `R` or `O` (a foreign faction) for a march and `None` otherwise or when it cannot be told.
     `victim_held` is true when the person the Event reports dead held a live `detain` tenure at its tick.
     `via_template` is the role template of the seat the causing act was exercised through (`act_template`), or `None`.
-    `seat_held` is true when the person the Event reports dead held a live `hold` tenure (a seat) at its tick (B21s.04: DN is a LEADER dying)."""
+    `seat_held` is true when the death the Event reports emptied a seat (B21s.04: DN is a LEADER dying), read off the log (`corpus_run.death_seats`)."""
     cause_verb: Callable
     attacker_side: Callable
     victim_held: Callable = staticmethod(lambda e: False)
@@ -109,8 +106,14 @@ def readers_for(w) -> Readers:
     def victim_held(e):
         return held(e, DETAIN_KIND)
 
+    seats: dict = {}
+
     def seat_held(e):
-        return held(e, HOLD_KIND)
+        # B21s.04: read off the LOG (`corpus_run.death_seats`), never `w.tenures`: a death pops the dead man and his seat `hold`s
+        # with him (`World.remove_person`), so after a real death no live or closed seat of his is left in the store to find.
+        if seats.get("n") != len(w.log):
+            seats.update(n=len(w.log), by=death_seats(w))
+        return bool(seats["by"].get(e.id))
 
     def via_template(e):
         return act_template(w, causing_act(w, e))

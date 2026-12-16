@@ -69,7 +69,7 @@ from ..state.carriers import (Act, Event, Office, Person, Proposition, Receipt, 
                               generated_attributes)
 from ..state.attribution import actor_of, causing_act
 from ..loop.matter import TERM_CLOSE_KINDS
-from ..state.gate import TENURE_CLOSED
+from ..state.gate import PERSON_DIED, TENURE_CLOSED
 from ..state.ids import H, ROOT, draw_factory
 from ..state.world import World
 from . import probes as P
@@ -2093,6 +2093,31 @@ def act_first_tick(w, log) -> dict:
         if (a := causing_act(w, ev)) is not None:
             first_at[a.id] = min(first_at.get(a.id, ev.emitted_at), ev.emitted_at)
     return first_at
+
+
+def death_key(e) -> tuple:
+    """`(causes, tick)`: what a death write stamps alike on its `person.died` and the `tenure.closed` carrying the seats it empties
+    (`state/gate.py::death_subjects`: one write, so one `causes` and one tick). The one pairing of a death with its closings, read by
+    `chronicle.tenure_changes_by_cause` and `death_seats`."""
+    return (tuple(e.causes), e.emitted_at)
+
+
+def death_seats(w, log=None) -> dict:
+    """`{person.died Event id: frozenset of Office ids}` over `log` (default `w.log`): the seats each death emptied, read off the LOG,
+    because a dead man's `hold` Tenures leave `w.tenures` with him (`World.remove_person`). A `tenure.closed` is a death's when it shares
+    the death's `death_key`, and its seats are the receipts that name an Office (`Subject.seat`, minted by a death write alone). Two deaths
+    may share a key (MATTER's bodies clock writes `causes=[ROOT]` for each); a write emits its `person.died` before its `tenure.closed`
+    (`World.write`), so a closing belongs to the LATEST death of its key before it in the log. [ASSUMPTION; medium; Jordan to correct;
+    revert: any death of the key, which reads a commoner dying beside a lord at one tick as a leader]. Reads only."""
+    latest: dict = {}
+    out: dict = {}
+    for e in (w.log if log is None else log):
+        if e.kind == PERSON_DIED:
+            latest[death_key(e)] = e.id
+            out[e.id] = set()
+        elif e.kind == TENURE_CLOSED and (d := latest.get(death_key(e))) is not None:
+            out[d] |= {c.subject for c in e.changes if c.subject in w.offices}
+    return {d: frozenset(s) for d, s in out.items()}
 
 
 def closed_by(w, log=None) -> dict:

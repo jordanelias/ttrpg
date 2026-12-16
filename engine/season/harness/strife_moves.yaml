@@ -47,7 +47,7 @@ signature_keys: [kind, cause_verb, attacker, victim_held, office, via, code]
 # `victim_held` is true when the person who died held a live `detain` tenure at the Event's tick. A death by
 # `fight` of a held person is an execution (XE, master §9: a sentence determined, then carried out through
 # the combat seam, as Jordan's 2026-09-02 ruling on kills requires); a death by `fight` of anyone else is KL.
-# `office` is true when the person who died held a live `hold` tenure (a seat) at the Event's tick: a LEADER dying, not a cohort of the
+# `office` is true when the death emptied a seat (the `tenure.closed` its write carries names an Office): a LEADER dying, not a cohort of the
 # common people (B21s.04; DN is `office: true`, so a famine death of a commoner matches no signature and reads as residue).
 # `via` is the role template of the seat the causing act was exercised through (`Act.via`): `ROLE_TEMPLATE_OF` of the seat's faction
 # (`rosters.yaml: role_templates.by_faction`), so `via: ecclesiastical` is every church, whatever its name, and no faction is named (B21s.02, CR-74).

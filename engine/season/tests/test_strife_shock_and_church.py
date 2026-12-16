@@ -145,12 +145,14 @@ def test_the_strand_reading_keeps_the_kind_only_codes_of_an_arrest_and_adds_ch_o
 
 
 # ---- B21s.04: the kinds the game emits, a leader dying, and a closing read by the verb that closed it ----------------------------------------
-# Hand-built: one Event per world, planted through the act that caused it, counted by the instrument's own `count_event` and graded by its own
+# Hand-built: one Event per world, planted through the act that caused it (a death, through MATTER's own death write), counted by the instrument's own `count_event` and graded by its own
 # `grade`, so a row that names a kind but never counts it is red. The reading writes nothing.
 
+from ..data.matrix import Step, WriteClass  # noqa: E402
 from ..data.verbs import VERB_TABLE  # noqa: E402
 from ..harness.strife_data import MOVES, SIGNATURES  # noqa: E402
-from ..state.carriers import Tenure  # noqa: E402
+from ..loop.driver import mint_token  # noqa: E402
+from ..loop.matter import _die  # noqa: E402
 from ..state.ids import ROOT  # noqa: E402
 
 # the eight kinds the game emits that no row named, each with the verb that emits it and the row it reads under
@@ -159,16 +161,14 @@ EMITTED = (("person.captured", "capture", "CA"), ("place.surrendered", "surrende
            ("siege.pressed", "march", "WN"), ("field.drawn", "march", "WN"))
 
 
-def _plant(kind: str, verb=None, victim=None, seat=False):
-    """A tiny world holding one Event of `kind` caused by an act of `verb` (or by no act), reporting `victim` changed; `seat` gives `victim` a live seat."""
+def _plant(kind: str, verb=None):
+    """A tiny world holding one Event of `kind` caused by an act of `verb` (or by no act)."""
     w = P.tiny_world()
     cause = ROOT
     if verb is not None:
         w.acts.append(Act(id="a_x", actor="p_mid", verb=verb, payload={}))
         cause = "a_x"
-    if seat:
-        w.add_tenure(Tenure("t_seat", victim, "off_duke", "hold", 0))
-    e = Event("e_x", kind, [P.apparatus_receipt(w, victim, "set", "Event", "exists")] if victim else [], [cause], 2)
+    e = Event("e_x", kind, [], [cause], 2)
     w.log.append(e)
     return w, e
 
@@ -190,12 +190,26 @@ def test_each_emitted_conflict_kind_reads_under_a_row_and_not_the_residue():
 
 
 def test_a_death_reads_as_a_leader_dying_only_for_a_seat_holder():
-    held, e = _plant("person.died", None, victim="p_low", seat=True)
-    commoner, c = _plant("person.died", None, victim="p_low", seat=False)
-    assert [code for code, _ in H.classify(e, H.readers_for(held))] == ["DN"]
-    assert H.classify(c, H.readers_for(commoner)) == []                  # a cohort's famine death is neither DN ...
-    codes, residue = _rows_reading(commoner, c)
-    assert "DN" not in codes and residue == {("person.died", None, None): 1}
+    """Both men die through MATTER's own death write (`loop/matter.py::_die`), the Duke first, at one tick and with one `causes`
+    (`[ROOT]`: neither has a prior death), so the reading must tell the two deaths apart by more than their write's key. The real
+    cascade pops the Duke and his seat, so nothing of his `hold` is left in `w.tenures` to find: the seat is read off the log.
+    MUTATION, run once: reading the seat from `w.tenures` (the pre-fix `held(e, "hold")`) reads the Duke's death as residue."""
+    w = P.tiny_world()
+    w.step = Step.MATTER
+    for who in ("p_high", "p_low"):                                       # p_high holds off_duke; p_low holds no seat
+        _die(w, mint_token(w, WriteClass.MATTER), who)
+    duke, commoner = (e for e in w.log if e.kind == "person.died")
+    assert [c.subject for c in duke.changes] == ["p_high"] and [c.subject for c in commoner.changes] == ["p_low"]
+    assert duke.causes == commoner.causes and duke.emitted_at == commoner.emitted_at, "the two deaths must share a key"
+    assert [[c.subject for c in e.changes] for e in w.log if e.kind == "tenure.closed"] == [["off_duke"]]
+    assert "p_high" not in w.persons and not [t for t in w.tenures if t.kind == "hold" and t.object == "off_duke"]
+    rd = H.readers_for(w)
+    assert [code for code, _ in H.classify(duke, rd)] == ["DN"]
+    assert H.classify(commoner, rd) == []                                 # a commoner's death is neither DN ...
+    seen, act, residue = Counter(), Counter(), Counter()
+    for e in (duke, commoner):
+        H.count_event(e, rd, seen, act, residue)
+    assert act == {("DN", None): 1} and residue == {("person.died", None, None): 1}
 
 
 def test_a_closing_reads_as_a_revocation_only_when_a_revoke_closed_it():
