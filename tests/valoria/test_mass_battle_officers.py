@@ -336,3 +336,29 @@ def test_a_felled_officer_falls_once_though_his_unit_is_in_contact_with_two_offi
     moved = {u.name: before[u.name] - u.eff_morale for u in (*a.units, *b.units)}
     assert abs(moved['a1'] - ROUT_CONTAGION_MORALE_HIT / 2) < 1e-9, moved
     assert not any(m for n, m in moved.items() if n != 'a1'), moved
+
+
+def test_a_fall_is_kept_by_side_and_unit_name_since_two_armies_may_name_a_unit_alike():
+    """Unit names repeat across armies (`line`, `line_2`, ...). A's `u` officer falls in his pair with B's `u`; A's other unit `w` is in contact with that same B `u`, whose officer has NOT
+    fallen, so that pair still fights its round. Both pairs are asked of the `duel` (counted), and only A's `u` loses morale."""
+    from modules.mass_battle.core.contact import find_contacts
+    from modules.mass_battle.massbattle import _window_hook
+    from engine.season.queries.inputs import PersonalCombatInput
+
+    def army(faction, spec, adv):
+        units = [Unit(shape='Line', troop_type='infantry', tier=2, starting_position=(25, y), advance_dir=adv, stance='balanced', unit_type='melee',
+                      officer_record=_rec(o), name=n, discipline=2) for y, o, n in spec]
+        return Army(name=faction, faction=faction, power=4, command=4, discipline=5, discipline_start=5, morale=6, morale_start=6, units=units)
+    a = army('A', ((20, 'oa', 'u'), (24, 'ow', 'w')), 1)
+    b = army('B', ((22, 'oc', 'u'),), -1)
+    assert sorted((c['atom_a'].name, c['atom_b'].name) for c in find_contacts(a, b)) == [('u', 'u'), ('w', 'u')]
+    asked, real = [], _duel_stub(felled='oa')
+    duel = lambda inp, rng: asked.append(inp.fighters.claimants) or real(inp, rng)
+    inputs = tuple(((ua.name, ub.name), PersonalCombatInput(claimants=(ua.officer_record.person, ub.officer_record.person), ends=(4, 4), wound_quantities=("felled",)))
+                   for ua in a.units for ub in b.units)
+    before = {(0, 'u'): a.units[0].eff_morale, (0, 'w'): a.units[1].eff_morale, (1, 'u'): b.units[0].eff_morale}
+    on_window, _t, _u = _window_hook(None, (), a, b, 100, duel=duel, duel_inputs=inputs)
+    with rngsource.using(draw.seeded(draw.H2("b30_03_fell_by_side", 1))):
+        on_window(6)
+    assert sorted(asked) == [('oa', 'oc'), ('ow', 'oc')], asked
+    assert a.units[0].eff_morale < before[(0, 'u')] and a.units[1].eff_morale == before[(0, 'w')] and b.units[0].eff_morale == before[(1, 'u')]

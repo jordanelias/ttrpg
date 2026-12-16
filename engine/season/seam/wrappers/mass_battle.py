@@ -393,23 +393,29 @@ _SQUAD_ROLE = "mass_battle.resolve_squad"     # the composition row whose entry 
 def squad_field(w: Any, inp: MassBattleInput) -> bool:
     """B30.05 (THE SCALE RULE, the squad proposal section 1; routing between two entries of one module, on the `Unopposed` and `Invested` branches' precedent): a side is a SQUAD iff it
     has no order of battle and none of its members is a cohort; a field is a SQUAD FIELD iff both sides are. Any other field is `resolve_field`'s, a squad facing troops fighting as the
-    persons it is (the `person` arm). A member id `World` does not hold (a believed defender, `field_estimate`) is no person and no squad."""
-    return inp.orders_of_battle is None and all(p in w.persons and not w.persons[p].is_cohort for side in inp.members for p in side)
+    persons it is (the `person` arm). A member id `World` does not hold (a believed defender, `field_estimate`) is no person and no squad. A side of more persons than the formation
+    has places is no squad either: it is `resolve_field`'s person arm, as it was before the squad entry existed (the formation is `squad_places`)."""
+    return (inp.orders_of_battle is None and all(len(side) <= len(squad_places()) for side in inp.members)
+            and all(p in w.persons and not w.persons[p].is_cohort for side in inp.members for p in side))
+
+
+def squad_places() -> tuple:
+    """The formation's places, `(row, file)` labels, front row first: `deployment.rows` by `deployment.files` (`engine/substrate/troops.py`), enumerated and never measured. `rows` is
+    read against the closed set of row names (`SQUAD_ROWS`); a data value past it is refused by name, not cut to fit."""
+    if not 1 <= _troops.ROWS <= len(SQUAD_ROWS):
+        raise ValueError(f"deployment.rows is {_troops.ROWS}; the squad's rows are {SQUAD_ROWS} (queries/inputs.py::SQUAD_ROWS)")
+    return tuple((row, n) for row in SQUAD_ROWS[:_troops.ROWS] for n in range(1, _troops.FILES + 1))
 
 
 def squad_input(w: Any, inp: MassBattleInput, rung: str, actor: Optional[str]) -> Any:
-    """B30.05: `World` -> the `SquadInput` of a squad field (`squad_field`), or the typed refusal dict of a side the formation cannot place. THE PLACES ARE LABELS laid in claimant order,
-    front row first (the squad proposal section 2): the formation is `deployment.rows` by `deployment.files` (`engine/substrate/troops.py`), enumerated, never measured. A side of more
-    members than places is REFUSED BY NAME (`SCALE-GAP`), not fought. Each member's `standing_orders` is `()`, the empty sheet (fight the one opposite at the `normal` approach): no
+    """B30.05: `World` -> the `SquadInput` of a squad field (`squad_field`: no side outnumbers the formation). THE PLACES ARE LABELS laid in claimant order,
+    front row first (the squad proposal section 2): the formation is `squad_places`. Each member's `standing_orders` is `()`, the empty sheet (fight the one opposite at the `normal` approach): no
     realm writer of a person's standing orders exists yet, so the sheet is the typed `SquadMember`'s and nothing reads it off a Record. His `combat` is his half, `combat_input` of
     the person against himself for the verb `fight`. The leaders are the acting person for the attackers (the first claimant where he is not among them) and the holder of the target for
     the defenders (the first defender where he is not among them). Reads `World`; writes nothing."""
-    places = tuple((row, n) for row in SQUAD_ROWS[:_troops.ROWS] for n in range(1, _troops.FILES + 1))
+    places = squad_places()
     sides = []
     for who in inp.members:
-        if len(who) > len(places):
-            return dict(status="SCALE-GAP", module=_PROVIDER,
-                        why=f"a squad side of {len(who)} persons is past the formation's {len(places)} places ({_troops.ROWS} rows of {_troops.FILES}): {', '.join(who)}")
         sides.append(tuple(SquadMember(person=p, row=row, file=n, combat=combat_input(w, [p, p], "fight", mortal_keyed=False))
                            for p, (row, n) in zip(who, places)))
     held = world_q.governing_hold(w, rung)

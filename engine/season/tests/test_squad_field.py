@@ -10,6 +10,8 @@ from __future__ import annotations
 
 import importlib
 
+import pytest
+
 from dataclasses import replace
 
 from engine.dice_engine import draw
@@ -194,20 +196,26 @@ def test_a_pairing_refused_at_the_depth_cap_is_reported_unfought():
     assert not _fight(_input(attackers, defenders), 0).unresolved_contacts
 
 
-def test_the_formation_is_read_from_the_data_and_an_overflow_is_refused_by_name(monkeypatch):
-    """The formation of places is `deployment.rows` by `deployment.files`: planted at one row of two, three attackers are refused by name (`SCALE-GAP`, naming the persons) and
-    two are laid on two front places in claimant order; at the shipped two by three the same three are placed, front row first."""
+def test_the_formation_is_read_from_the_data_and_a_side_past_it_is_no_squad(monkeypatch):
+    """The formation of places is `deployment.rows` by `deployment.files`: planted at one row of two, three attackers are no squad (the field is `resolve_field`'s person arm, as before the
+    squad entry) and two are laid on two front places in claimant order; at the shipped two by three the same three are placed, front row first. A `rows` value past the closed set of row
+    names is refused by name."""
     w, attackers, defenders = _three_against_two()
     from engine.season.seam.wrappers.mass_battle import field_input
     inp = field_input(w, attackers, defenders, "set_s_036", factions=(CROWN, CHURCH), actor="p_npc_033", via="off_spymaster")
+    assert MB.squad_field(w, inp)
     placed = MB.squad_input(w, inp, "set_s_036", "p_npc_033")
     assert [(m.person, m.row, m.file) for m in placed.sides[0]] == [(attackers[0], "front", 1), (attackers[1], "front", 2), (attackers[2], "front", 3)]
     monkeypatch.setattr(MB._troops, "ROWS", 1)
     monkeypatch.setattr(MB._troops, "FILES", 2)
-    refused = MB.squad_input(w, inp, "set_s_036", "p_npc_033")
-    assert refused["status"] == "SCALE-GAP" and all(p in refused["why"] for p in attackers)
-    two = MB.squad_input(w, replace(inp, members=(inp.members[0][:2], inp.members[1])), "set_s_036", "p_npc_033")
+    assert not MB.squad_field(w, inp)                       # three against two places: the person arm's, not the squad's
+    two_v_two = replace(inp, members=(inp.members[0][:2], inp.members[1]))
+    assert MB.squad_field(w, two_v_two)
+    two = MB.squad_input(w, two_v_two, "set_s_036", "p_npc_033")
     assert [(m.row, m.file) for m in two.sides[0]] == [("front", 1), ("front", 2)]
+    monkeypatch.setattr(MB._troops, "ROWS", 3)
+    with pytest.raises(ValueError, match="deployment.rows is 3"):
+        MB.squad_places()
 
 
 def test_the_estimate_of_a_squad_field_samples_the_same_entry_on_a_private_stream():

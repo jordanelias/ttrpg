@@ -168,7 +168,7 @@ deployment:
   max_bouts: 6
   # B30.04 (the squad's row rule, `proposals/.../04_MB_squad_row_rule.md` (2), (3)): the formation of places one side may hold, `rows` front-to-rear
   # by `files` across, and the most pairing rounds one squad field runs. Each is `{value: whole number >= 1, status}`. Seeds [ASSUMPTION; Jordan to correct].
-  # Read by B30.05's `resolve_squad` (through the module's table): `rows`, `files` and `field_exchanges`.
+  # Read by B30.05: the squad host (`squad_input`) reads `rows` and `files`, `resolve_squad` reads `field_exchanges`.
   rows: {value: 2, status: seed}
   files: {value: 3, status: seed}
   field_exchanges: {value: 3, status: seed}
