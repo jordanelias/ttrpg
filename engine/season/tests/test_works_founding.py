@@ -905,7 +905,7 @@ def test_in28_a_plan_with_no_price_is_refused_and_body_is_among_them():
 # B12c.26 -- A SKILL'S RATE ON AN UNTESTED MAGNITUDE (`07_SE_capability_rate_B` §4 (a), (c); D-U1-09)
 # ---------------------------------------------------------------------------------------------
 
-def _rate_row(monkeypatch, verb="give", capability="arms"):
+def _rate_row(monkeypatch, verb="forgive", capability="arms"):
     """PLANTED: `verb`'s row declaring `magnitude: rate` on `capability` (no shipped row does), in the one table `pool.rate` and `pool.score` read."""
     import dataclasses
     from ..data import verbs as V
@@ -929,15 +929,15 @@ def test_rate_is_one_without_magnitude_rate_or_at_gain_zero(monkeypatch):
     w.persons["p_high"].capability = {"arms": 6}
     w.persons["p_low"].capability = {"arms": 3}
     before = w.content_hash()
-    hi, lo = pool.rate(w, w.persons["p_high"], "give"), pool.rate(w, w.persons["p_low"], "give")
+    hi, lo = pool.rate(w, w.persons["p_high"], "forgive"), pool.rate(w, w.persons["p_low"], "forgive")
     assert isinstance(hi, Fraction) and hi > 1 > lo > 0, (hi, lo)
     assert pool.rate(w, w.persons["p_high"], "tell") == pool.rate(w, w.persons["p_low"], "tell") == 1, "a row declaring no rate reads 1"
-    assert pool.rate(w, None, "give") == 1
+    assert pool.rate(w, None, "forgive") == 1
     assert w.content_hash() == before
     w0, _ = _world(effect_rate_gain=0)
     w0.persons["p_high"].capability = {"arms": 6}
     w0.persons["p_low"].capability = {"arms": 3}
-    assert pool.rate(w0, w0.persons["p_high"], "give") == pool.rate(w0, w0.persons["p_low"], "give") == 1
+    assert pool.rate(w0, w0.persons["p_high"], "forgive") == pool.rate(w0, w0.persons["p_low"], "forgive") == 1
 
 
 def test_a_task_row_declaring_magnitude_rate_is_refused_at_load():
@@ -960,14 +960,14 @@ def test_a_task_row_declaring_magnitude_rate_is_refused_at_load():
             except SystemExit as e:
                 return None, str(e)
 
-    assert "work" in V.GRADED_TASKS and "give" not in V.GRADED_TASKS
+    assert "work" in V.GRADED_TASKS and "forgive" not in V.GRADED_TASKS
     _, msg = loads("work", magnitude="rate")
     assert msg and "`magnitude: rate`" in msg and "graded_tasks" in msg, msg
-    table, msg = loads("give", capability="arms", magnitude="rate")
-    assert msg is None and table["give"].magnitude == "rate" and table["give"].capability == "arms", msg
-    _, msg = loads("give", capability="arms")
+    table, msg = loads("forgive", capability="arms", magnitude="rate")
+    assert msg is None and table["forgive"].magnitude == "rate" and table["forgive"].capability == "arms", msg
+    _, msg = loads("forgive", capability="arms")
     assert msg and "neither contests nor is graded, and declares no `magnitude: rate`" in msg, msg
-    _, msg = loads("give", magnitude="rate")
+    _, msg = loads("forgive", magnitude="rate")
     assert msg and "name a skill" in msg, msg
-    _, msg = loads("give", capability="arms", magnitude="scale")
+    _, msg = loads("forgive", capability="arms", magnitude="scale")
     assert msg and "not one of" in msg, msg
