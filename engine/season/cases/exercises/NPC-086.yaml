@@ -91,3 +91,33 @@ rows:
     binds `exists:Site` and no question these worlds raise refers to a site -- the same fact that keeps
     `work` refused. Declared anyway: a token may name a real thing that is not yet REACHED, and that is
     the instrument working rather than an authoring error.'
+# B39.14 (`CORE_case` edit 5) -- HIS CASE ON THE REALM. `01_CORE_audit.md` S13 puts him among the cases that need the PLAYER PROXY
+# ("NPC-002, -075, -086 need the player proxy"; gate: "beat present with the proxy, absent with the echo policy"): his `who_acts` names
+# "the player". So the delta is a named pick over his own sheet, and the off-arm withholds it. The top-level `cast:` above is the
+# template's and seats nothing on the realm. The closed key sets admit no `status:` key, so each authored value carries its status as the
+# comment beside it.
+# MEASURED BEFORE THE BEAT WAS CHOSEN (seed 0, two seasons, B39.14's scratch run): on the bare realm he obliges, makes a record on
+# p_npc_010, is declined an interview by her and utters to her, and does no research; under the `reversed` pick he researches a record
+# (`finding.none`) in season 0. A held survey Record (alone, and with `scholastics: 1.0`) moved nothing he did, and nobody touched it.
+# ⚠ ROW ce801d93e2ca ASKS FOR A THIRD PARTY's fieldwork; the beat reads HIS, the half of the row the run reaches.
+setup:
+  base: realm                     # status: seed [ASSUMPTION; drafted for Jordan's correction] -- he is a realm person (`p_npc_086`)
+  span_seasons: 2                 # status: seed [ASSUMPTION; drafted for Jordan's correction] -- the source's span is prose ("ongoing until his finding is publicly resolved ..."); two seasons is D-17's gate horizon
+  ongoing: true                   # status: seed [ASSUMPTION; drafted for Jordan's correction] -- the source says "ongoing"
+  cast:
+  - who: p_npc_086                # status: seed [ASSUMPTION; drafted for Jordan's correction] -- named so `player:` can seat on him; no delta to his person
+  player:
+    who: p_npc_086                # status: seed [ASSUMPTION; drafted for Jordan's correction] -- the proxy plays his own seat: the engine supplies no separate player person
+    policy: reversed              # status: seed [ASSUMPTION; drafted for Jordan's correction] -- another player's season over the same sheet (`play_surface.take_reversed`)
+beats:
+# b1: he does fieldwork that ends in a finding or in none (`research`, `examine`, `surveil`, `reconstruct` emit these) -- row ce801d93e2ca.
+- id: b1                          # status: seed [ASSUMPTION; drafted for Jordan's correction]
+  any_of:
+  - kind: finding.made
+    actor: p_npc_086
+  - kind: finding.none
+    actor: p_npc_086
+  needs: [ce801d93e2ca]
+off_arm:
+  # status: seed [ASSUMPTION; drafted for Jordan's correction] -- the audit's control: the echo policy, i.e. no player pick
+  withhold: player

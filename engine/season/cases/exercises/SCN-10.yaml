@@ -1,0 +1,8 @@
+# SCN-10 -- this overlay carries only the case's integer span (B39.14); the case has no `exercises:` rows yet.
+case: SCN-10
+# B39.14 (`CORE_case` edit 5): the case's span as a whole number of seasons; the source states it as prose ("n/a within a scene for the countdown; the entity's overall existence spans indefinite s...").
+# A span-only `setup:` names the `template` base and states no delta, so the world is `build_at`'s, unchanged.
+setup:
+  base: template                  # status: seed [ASSUMPTION; drafted for Jordan's correction] -- a span-only row: `build_at`'s world, no delta
+  span_seasons: 1                 # status: seed [ASSUMPTION; drafted for Jordan's correction] -- the countdown resolves within a scene, so one season holds it
+  ongoing: true                   # status: seed [ASSUMPTION; drafted for Jordan's correction] -- the source says the case does not end

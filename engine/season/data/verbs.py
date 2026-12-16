@@ -1954,7 +1954,7 @@ def act_key(verb: str, subject, operands) -> str:
 
 def counterparty_of(verb: str, operands) -> Optional[str]:
     """THE OPERAND A VERB'S ROW NAMES AS ITS `counterparty:`, or `None` where the verb has no row, the row names none, or `operands` is not a
-    dict. The one read `opportunity_key` (identity of an opportunity) and `decision/choose.py::hangs_on` (a hang only on the same counterparty) share."""
+    dict. The one read of it: `opportunity_key` (identity of an opportunity), `decision/choose.py` (`hangs_on`, a hang only on the same counterparty) and `epistemic.notice` (the person an act is aimed at is a party) share it."""
     row = VERB_TABLE.get(verb)
     return operands.get(row.counterparty) if row is not None and row.counterparty and isinstance(operands, dict) else None
 

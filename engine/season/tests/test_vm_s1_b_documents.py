@@ -18,6 +18,7 @@ import pytest
 
 from engine.dice_engine.dice_engine import DEGREE_LABEL, Degree
 
+from ..data.fixtures import DEFAULT_FIXTURES
 from ..data.matrix import WriteClass
 from ..decision import assemble
 from ..decision.options import opening_set
@@ -110,6 +111,19 @@ def test_a_taking_band_moves_the_hold_and_a_failure_deposits_the_tender(give_at)
         assert (moved > 0) == (deg == Degree.OVERWHELMING), (band, moved)
         seen[band] = kinds
     assert len(seen) == 4, seen
+
+
+def test_a_taking_tender_serves_its_addressee_at_every_seed_under_the_shipped_notice_arm(give_at):
+    """R07.fi: the person a `give` is aimed at is a party, not a bystander, so the notice draw (`notice_arm` ships `on`) never costs him the claim of the tender:
+    at a pinned Success, over 40 seeds, the addressee is served at every one (it read 9 of 40 while he drew like a bystander)."""
+    assert DEFAULT_FIXTURES.get("notice_arm") == "on", "the shipped arm is the one this reads"
+    give_at["band"] = BANDS[Degree.SUCCESS]
+    served = 0
+    for seed in range(40):
+        w, d = _scene(seed)
+        _tender(w, d)
+        served += bool(world_q.served(w, RID, OTHER))
+    assert served == 40, served
 
 
 def test_the_holder_forms_a_give_of_the_writ_to_its_addressee_alone():
