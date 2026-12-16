@@ -47,13 +47,14 @@ otherwise 1 + the largest depth among its cross-person antecedent acts. An act b
 which its first Event entered the log; a season's row reads the acts first logged in it, and the
 cumulative row every act logged up to and including it.
 
-FORCING ARMS. `ARMS` holds every forcing setting this tree can run, and today that is ONE: `off`, the
-shipped season loop with no outside forcing input. No forcing source is built yet (the `FORCE-*`
-positions IN-21/34, IN-35, IN-36 build them), so there is no `on` arm and this module invents none.
-The comparison already takes two arms so its control exists before its subject: `--arms off off` is
-the forcing-off control, and the two arms must read equal. A forcing position adds its arm name here
-and applies it to the freshly built World before the chooser is made, the idiom `harness/arms.py` and
-`harness/soak.py` use for a fixture sweep.
+FORCING ARMS. `ARMS` maps each arm to the fixture values it sets on the freshly built World before the chooser is made
+(`w.fixtures.get(name)`, then `w.fixtures.sweep(name, value)`, the idiom `harness/arms.py` and `harness/soak.py` use).
+Every value is a member of that fixture's own declared `sweep:` in `hole_register.yaml`, never a number invented here.
+`off` is the shipped loop and sets nothing, so `--arms off off` is the control and must read EQUAL. `weather` sets
+`season_factor_draw` to `()`, H-26's control, which differs from the shipped table; `bodies` and `lattice` raise a
+dark switch (`age_step`, H-208; `lattice_coupling`, H-235); `all` is the union of the three. An arm that reads EQUAL to
+`off` on every pooled season reading is a fixture the loop does not read, a finding about the fixture. A new forcing
+position adds its arm to the mapping; `drive` refuses a name not in it.
 
 THE COMPOSITION is `populated.run`'s (`build_realm`, `SeasonDriver`, `probes.chooser` over
 `resolvable_verbs()`, the caller-passed `contest_max_depth`),
@@ -85,6 +86,7 @@ from __future__ import annotations
 import argparse
 import copy
 import os
+import random
 import sys
 from collections import Counter, defaultdict
 
@@ -100,9 +102,18 @@ from .corpus_run import attempts, graded_losses, refusal_sets, seats
 from . import probes as P
 from ..boot.realm import COHORT_PREFIX, build_realm
 
-#: Every forcing setting this tree can run. `off` is the shipped loop; no `on` is built (see the
-#: module docstring). A forcing position adds its own arm here.
-ARMS = ("off",)
+#: arm name -> {fixture name: value}; each value is a member of that fixture's own declared `sweep:`
+#: (hole_register H-26, H-208, H-235), never a number invented here. `off` is the shipped loop.
+_WEATHER = {"season_factor_draw": ()}            # H-26's control arm: the constant factor, nothing drawn (the shipped table differs)
+_BODIES = {"age_step": 0.01}                     # H-208's own test arm (its `sweep:`)
+_LATTICE = {"lattice_coupling": 250}             # H-235's swept arm
+ARMS = {
+    "off": {},
+    "weather": _WEATHER,
+    "bodies": _BODIES,
+    "lattice": _LATTICE,
+    "all": {**_WEATHER, **_BODIES, **_LATTICE},  # the union of the three
+}
 
 #: What `--remove` with no person names: the sentinel `main` swaps for `most_cited`'s person. Not a
 #: person id of any realm (a person is `p_...`).
@@ -194,6 +205,31 @@ def _depths(acts: dict) -> dict:
             stack.pop()
             on.discard(top)
     return depth
+
+
+def edge_null(rows: dict, seed: int) -> dict:
+    """`rows` (as `read` returns them: `"acts"` or `"executed"`) with each act's cross antecedents RE-DRAWN: the same
+    number, chosen uniformly among earlier-logged acts by another actor (`random.Random(seed)`). Depth is recomputed
+    by `_depths`. A reading that does not exceed this is what any log with that many cross edges would show.
+
+    Defined for an empty log and for a log with no cross edge (it returns the rows, copied). An act with fewer
+    earlier-logged other-actor acts than it has cross antecedents (an antecedent logged after its first Event) keeps
+    those of its own that the draw did not take, so the number of edges is preserved exactly."""
+    rng = random.Random(seed)
+    order = list(rows)
+    out: dict = {}
+    for i, aid in enumerate(order):
+        row = dict(rows[aid])
+        k = len(row["cross"])
+        if k:
+            pool = [b for b in order[:i] if rows[b]["actor"] != row["actor"]]
+            drawn = rng.sample(pool, min(k, len(pool)))
+            row["cross"] = sorted(drawn + [b for b in row["cross"] if b not in drawn][:k - len(drawn)])
+        out[aid] = row
+    depth = _depths(out)
+    for aid, row in out.items():
+        row["depth"] = depth[aid]
+    return out
 
 
 def _executed_rows(acts: dict, refused) -> dict:
@@ -445,8 +481,11 @@ def drive(seed: int, seasons: int, arm: str, cap=None, on_season=None, world=Non
     lap`, a driver local by D-21), so when a wrapper is given the chooser it receives carries the
     driver as `.driver`; with `None` the chooser is handed to the loop untouched."""
     if arm not in ARMS:
-        raise ValueError(f"forcing arm {arm!r} is not built; this tree runs {ARMS}")
+        raise ValueError(f"forcing arm {arm!r} is not built; this tree runs {tuple(ARMS)}")
     w = build_realm(seed, cap) if world is None else world
+    for name, value in ARMS[arm].items():
+        w.fixtures.get(name)                                     # refuses an unregistered name before the sweep
+        w.fixtures = w.fixtures.sweep(name, value)
     d = SeasonDriver(w)
     ch = P.chooser(w, verbs=resolvable_verbs(), draw_seed=draw_seed)
     if wrap_chooser is not None:

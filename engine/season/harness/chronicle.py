@@ -261,6 +261,10 @@ def render(log, act_of: dict, rows: dict, persons, acts=None) -> str:
 # `arc.shuffled_causes(...)`.
 # ---------------------------------------------------------------------------------------------
 
+#: The seeds of the edge null `--chains` prints beside the real count.
+EDGE_NULL_SEEDS = tuple(range(5))
+
+
 def chain_ends(rows: dict, min_depth: int) -> list:
     """Act ids in `rows` (consequence rows: `read(...)["executed"]` over the cut) that no other row answers
     (no row lists them in `cross`) and whose `depth` is at least `min_depth`, in row order."""
@@ -268,20 +272,25 @@ def chain_ends(rows: dict, min_depth: int) -> list:
     return [aid for aid, r in rows.items() if aid not in answered and r["depth"] >= min_depth]
 
 
-def consequence_chains(w, act_of: dict, bounds: list, min_depth: int, log=None) -> dict:
+def consequence_chains(w, act_of: dict, bounds: list, min_depth: int, log=None, null_seeds: tuple = ()) -> dict:
     """CR-69 -- `{"consequence_acts": n, "chain_ends": m, "kinds": {Event kind: ends carrying it}}`.
 
     The ends are `chain_ends` over the rows `storybar.read` gives with every NON-consequence act cut (and
     the edges into it, depth recomputed, as the pick does); `kinds` counts, per kind, the ends whose
     consequence-making Events (`arc.consequence_kinds`) include it, sorted by kind. `log` defaults to
-    `w.log`; the control `arc.shuffled_causes(w.log, seed)` breaks only the links. Reads only."""
+    `w.log`. `null_seeds` (B36.01), empty by default and then the return is exactly the one above, adds
+    `"null_chain_ends": [m_s, ...]`, one per seed: the same rows with their cross antecedents re-drawn by
+    `storybar.edge_null` (the control: the same number of edges, other acts). Reads only."""
     log = list(w.log if log is None else log)
     made = ARC.consequence_kinds(w, act_of, log)
     cut = frozenset(a.id for a in act_of.values() if a.id not in made)
     rows = SB.read(log, act_of, bounds, cut)["executed"]
     ends = chain_ends(rows, min_depth)
     hist = Counter(k for aid in ends for k in made[aid])
-    return {"consequence_acts": len(made), "chain_ends": len(ends), "kinds": dict(sorted(hist.items()))}
+    out = {"consequence_acts": len(made), "chain_ends": len(ends), "kinds": dict(sorted(hist.items()))}
+    if null_seeds:
+        out["null_chain_ends"] = [len(chain_ends(SB.edge_null(rows, s), min_depth)) for s in null_seeds]
+    return out
 
 
 def present_at(w, event_id: str) -> tuple:
@@ -330,8 +339,10 @@ def render_for(w, act_ids) -> str:
 def render_chains(seed, min_depth: int, res: dict) -> str:
     """The reading as a two-line block."""
     kinds = ", ".join(f"{k}={n}" for k, n in res["kinds"].items()) or "(none)"
+    nulls = res.get("null_chain_ends")
+    null = (f" (edge null: mean {sum(nulls) / len(nulls):.1f}, range {min(nulls)}..{max(nulls)})") if nulls else ""
     return (f"chains seed={seed} min_depth={min_depth} consequence_acts={res['consequence_acts']} "
-            f"chain_ends={res['chain_ends']}\nkinds on the ends' consequence Events: {kinds}")
+            f"chain_ends={res['chain_ends']}{null}\nkinds on the ends' consequence Events: {kinds}")
 
 
 # ---------------------------------------------------------------------------------------------
@@ -535,7 +546,7 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--seed", type=int, required=True)
     ap.add_argument("--seasons", type=int, required=True)
-    ap.add_argument("--arm", choices=SB.ARMS, default=SB.ARMS[0],
+    ap.add_argument("--arm", choices=SB.ARMS, default="off",
                     help=f"forcing arm; built: {', '.join(SB.ARMS)}")
     ap.add_argument("--cap", type=int, default=None,
                     help="build_realm's cast cap; omitted = build_realm's own None, the full realm")
@@ -584,7 +595,7 @@ def main(argv=None) -> int:
         if chain:                       # B09.16: what each act of the printed chain was for, read off the act store
             print(render_for(w, chain))
         print(render_chains(args.seed, args.min_depth,
-                            consequence_chains(w, d.act_of, bounds, args.min_depth)))
+                            consequence_chains(w, d.act_of, bounds, args.min_depth, null_seeds=EDGE_NULL_SEEDS)))
     return 0
 
 
