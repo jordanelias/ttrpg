@@ -65,7 +65,7 @@ KINDS = {"emptied": "lost", "unseated": "lost", "held": "won", "time": "drawn"}
 # a sixth `mass_battle` role, `settlements.exposure` and `social_contest.bench_read`. `test_valley_unreached_roles_match_the_entry_counts` re-reads them.
 UNREACHED: frozenset = frozenset({
     "combat.fight", "combat.resolve", "combat.round", "mass_battle.army", "mass_battle.army_options", "mass_battle.army_order", "mass_battle.army_preset",
-    "mass_battle.resolve_field", "mass_battle.terrain_type_at", "settlements.exposure", "settlements.fortification", "settlements.provision", "social_contest.bench_read"})
+    "mass_battle.resolve_field", "mass_battle.resolve_squad", "mass_battle.terrain_type_at", "settlements.exposure", "settlements.fortification", "settlements.provision", "social_contest.bench_read"})
 # The people whose acts a season's report names, in report order: the steward (the seat), the reeve and the miller (the residents).
 STEWARD, REEVE, MILLER = "p_steward", "p_reeve", "p_miller"
 # The verbs whose candidate RELIEVES a hungry place (`transfer` and `requisition` move stores; the item's two).

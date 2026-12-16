@@ -105,6 +105,7 @@ composition_roles:
 
   mass_battle.resolve_squad:
     target: "modules.mass_battle.squad:resolve_squad"
+    entry: query      # the registrar binds one `verb_call` per verb and `march` is resolve_field's; a `query` entry is called by role through `composition.require` by its host, and is a module entry for the closure walk
     needed_by: "engine/season/seam/wrappers/mass_battle.py::resolve (the scale rule, B30.05): a field of two sides of named persons (no army Record, no cohort) is handed to this entry instead of `mass_battle.resolve_field`, with `duel`, the `combat.round` role nested at depth 1 through `seam/contest.py::nested_entry`. `(inp: SquadInput, rng, *, duel, deciders=None) -> FieldOutcome`: the pairing policy and the exchange loop of the squad proposal's section 3, one `DuelState` a person held in the entry's own frame; it reads no `World` and calls no resolver but `duel`. It carries no `entry:`, as `combat.round` carries none: the registrar binds ONE `verb_call` row to a verb (`registrar.py`, one entry per verb) and `march` is `mass_battle.resolve_field`'s, so this row is reached by role through `engine.substrate.composition.require`, as the `mass_battle` field's other callables are. The scale rule is routing between two entries of one module, not a second engine (A-1)."
 
   settlements.larder_draw:

@@ -171,7 +171,7 @@ def test_decision_spread_counts_equal_through_hook_and_wrapper():
         return old
 
     _play(0, 1, watch=watch, wrap=wrap)
-    assert len(hooked) == len(wrapped) > 300, (len(hooked), len(wrapped))
+    assert len(hooked) == len(wrapped) > 250, (len(hooked), len(wrapped))      # the count itself is the vacuity floor: 296 at B30.05 (the squad field moved the realm; it was above 300 before), equal through both routes
 
     def key(r):
         return (r["decider"], r["margin"], r["draw_kind"], r["field_zero"],
