@@ -838,7 +838,10 @@ rosters:
       PLACE HE HAS BEEN TOLD OF THAT IS OF THE SETTLEMENT'S SCALE OR BELOW (`queries/world_q.py::settlements_named`, `places_named` read to the rung kinds up to `settlement`; `data/verbs.py::SETTLEMENT_CLASS`), what
       `migrate` is formed on, so a cohort is no longer offered a territory, a province, a duchy or the realm to settle in. Both occasion-only and no collection, `Larder`'s shape: the same rung is ALSO stamped `Rung` as before,
       so `move`, `march` and `convene` gain no formations.
-    values: [Office, Record, Rung, Site, Proposition, Person, Detainee, Enemy, Disputant, Holding, Founder, Target, Worn, Unfinished, Resented, Wounded, Needy, Larder, Market, Settlement, Complaint, Governor, Matter, Asker, Accusable]
+      v12 B26.09 (`14_VERBS_MATERIAL_D` §3 [ASSUMPTION; medium; Jordan to correct; revert: drop the value and `forge` declares `Record`]): `Paper` -- A PAPER OF A FORGEABLE KIND THE ASKER HOLDS
+      (`queries/world_q.py::papers_held`; `data/verbs.py::PAPER_CLASS`), what `forge` is formed on. Occasion-only and no collection, `Market`'s shape; the paper is NOT also stamped `Record`, so `comply`, `carry` and `research`
+      gain no formation on a writ or sheet he merely holds (`test_in09_dispensation_answer.py`: a held writ is stamped by `writs_held`'s addressee test alone).
+    values: [Office, Record, Rung, Site, Proposition, Person, Detainee, Enemy, Disputant, Holding, Founder, Target, Worn, Unfinished, Resented, Wounded, Needy, Larder, Market, Settlement, Complaint, Governor, Matter, Asker, Accusable, Paper]
 
   occasion_only_classes:
     source: "v10 REM-21 (B10-05, AM-A-06's exclusion)"
@@ -869,7 +872,7 @@ rosters:
       `Detainee`, `Enemy`, `Disputant`, `Target` and `Accusable` are members because only their standing occasions
       (`detainees_held`, `enemies_heard`, `disputes_held`, `plot_targets`, `accusables_held`) stamp them: no collection is named so, so
       the own-referent term could never match them. `Worn`, `Unfinished`, `Resented` and `Wounded` (B12c.04) are members for the same reason, and `Needy` (B12c.12) and `Larder` (B12c.13), `Market` and `Settlement` (B12c.14).
-    values: [Office, Rung, Detainee, Enemy, Disputant, Target, Worn, Unfinished, Resented, Wounded, Needy, Larder, Market, Settlement, Accusable]
+    values: [Office, Rung, Detainee, Enemy, Disputant, Target, Worn, Unfinished, Resented, Wounded, Needy, Larder, Market, Settlement, Accusable, Paper]
 
   question_own_classes:
     source: "v12 B25.03 (`14_VERBS_SOCIAL2_A` edits 1 and 3; the `Matter` class)"
@@ -5271,6 +5274,26 @@ rosters:
     # petition's terms. [ASSUMPTION; content; Jordan to correct: `transfer` grants a shortfall (its `subject` is the short rung), `open_case` an accusation (its
     # `subject` the accused); `requisition` is NOT listed -- its `subject` is the rung taken FROM, so on the short town it is a levy on the petitioners, not relief.]
     petition_held: {answered_by: [transfer, open_case]}
+
+  # v12 B26.09 (`14_VERBS_MATERIAL_D` §3): WHICH PAPERS A `forge` COPIES, and WHICH KEY OF EACH THE COPY FALSIFIES. Read by `data/rosters.py` (`FORGEABLE_KINDS`, `FORGED_KEY`, refused at
+  # import against `record_kinds`' key lists), by `queries/world_q.py::papers_held` (the held papers `forge` forms on) and by `loop/effects_information.py::_eff_forge` (the key set to `to`).
+  # `case` is kept from CR-61 (B24a.05: forge accepted a held case file); it joined here with `terms`, the party the case is opened on.
+  # [ASSUMPTION; medium; Jordan to correct; revert: drop a kind from both blocks, and a paper of it is no forgery's exemplar.]
+  forgeable_kinds:
+    source: >-
+      v12 B26.09 (`14_VERBS_MATERIAL_D` §3): `forge` is a false copy of a paper the forger holds.
+    values: [dispensation, petition, faction_sheet, account, case]
+
+  forged_key:
+    source: >-
+      v12 B26.09: the one key of each forgeable kind the copy lies about -- the person it NAMES (`to`, the act's operand). A sheet lies about its `head` (the key the sheet consumer
+      reads a holder's addressee off, `record_sourced_operands`), a writ, a petition, an account and a case file about their `terms`.
+    values:
+      dispensation: terms
+      petition:     terms
+      faction_sheet: head
+      account:      terms
+      case:         terms
 
 tables:
 

@@ -38,7 +38,7 @@ from ..data.requires import (
 )
 from ..data.rosters import (
     ABSENT_PREDICATE, CASE_KIND, CONTINUATION_TIES, EFFECT_ADJOURN, PROCEEDING_MOVES, SUCCESSIONS,
-    ARMS_KINDS, CONVICTION_MOVED, BAN_KIND, CHALLENGE_KIND, DEGREE_STEP, DETAIN_KIND, DOMINANCE_KINDS, ENDING_ALL_KINDS, ENDING_ANY_ONE, ENDING_BEAT, ENDING_BENCH, ENDING_CARD, ENDING_EXCHANGE, ENDING_HEAD, ENDING_SITTING, ENDING_VERDICT, ENDINGS, FACTION_BY_PROP, HEAD_SEAT, HUNGER_BANDS,
+    FORGEABLE_KINDS, ARMS_KINDS, CONVICTION_MOVED, BAN_KIND, CHALLENGE_KIND, DEGREE_STEP, DETAIN_KIND, DOMINANCE_KINDS, ENDING_ALL_KINDS, ENDING_ANY_ONE, ENDING_BEAT, ENDING_BENCH, ENDING_CARD, ENDING_EXCHANGE, ENDING_HEAD, ENDING_SITTING, ENDING_VERDICT, ENDINGS, FACTION_BY_PROP, HEAD_SEAT, HUNGER_BANDS,
     DECLARED, GROWN_KINDS, INVESTED, SEASONS_OF_YEAR, SEASON_BAND_FACTORS, SEASON_TERMS,
     MARCH_TARGET_KINDS, MATTERS, PROPOSITION_MATTER, matter_of_record, OCCASION_ONLY_CLASSES, ORDER_AT_KEY, ORDER_KIND, PROCLAIMED, QUESTION_SOURCES, RECORD_CONTENT, RECORD_KINDS,
     RESOLUTION_KIND, RESOLUTION_SEAT_KEY, SEAT_LARDER_REACH,
@@ -67,7 +67,7 @@ from ..data.verbs import (
     RECORD_REFERENT_KINDS, RECORD_SUBKINDS_BY_VERB, RUNG_REMIT_ACTS, SEIZE_REMIT_ACTS, WAR_REMIT_ACTS, LARDER_CLASS, LARDER_REMIT_ACTS, MARKET_CLASS,
     NEEDY_CLASS, NEEDY_REMIT_ACTS, RESENTED_CLASS, SETTLEMENT_CLASS, UNFINISHED_CLASS, VERB_TABLE, WARRANT_SOURCED, WORN_CLASS, WOUNDED_CLASS,
     _OPENERS_FROM_EFFECTS, UNLICENSED_KINDS, COMPLAINT_CLASS, GOVERNOR_CLASS, MATTER_CLASS,
-    NEW_ITEMS_KEY, ACCUSABLE_CLASS,
+    NEW_ITEMS_KEY, ACCUSABLE_CLASS, PAPER_CLASS,
     DOCKET_KIND, DOCKET_PETITION, DOCKETING_KINDS, FIRED_KIND,       # B27.31: moved to `data/verbs.py`, re-bound by name
 )
 from ..data.verbs import ASKED_KIND, ASKED_SOURCE, ASKER_CLASS, TOPIC_OPERAND   # v12 B25.14: the asked question (`asked_questions`)
@@ -5382,6 +5382,15 @@ def records_held_for_holding_rows(w: World, p: Person) -> tuple:
                          and w.records[t.object].kind in HOLDING_RECORD_KINDS and w.records[t.object].kind != WORKS_KIND}))
 
 
+def papers_held(w: World, p: Person, kinds) -> tuple:
+    """THE RECORDS ON `p`'S OWN LIVE `hold` EDGES WHOSE KIND IS IN `kinds`, sorted by id (v12 B26.09, `14_VERBS_MATERIAL_D` §3 [ASSUMPTION; medium; Jordan to correct; revert: drop the term in `questions_for`,
+    the `Paper` class and `forge`'s `referent_class`]). Stamped by `questions_for` over `rosters.yaml: forgeable_kinds` as `Paper` (`data/verbs.py::PAPER_CLASS`, no collection, `Market`'s shape): `forge`
+    alone declares it, so a held writ, sheet, account or case file is a thing he may copy and no other row forms on it (the Record is NOT also stamped `Record`: a held writ is `comply`'s only by
+    `writs_held`'s addressee test). A STANDING OCCASION: resolver-side and read-only, his own edges and the store for the kinds; the fold's `existence` and `held_by` stay the checks. `()` for nearly everyone."""
+    return tuple(sorted({t.object for t in p.tenures
+                         if t.kind == "hold" and t.live and t.object in w.records and w.records[t.object].kind in kinds}))
+
+
 def works_unmade(w: World, p: Person) -> tuple:
     """`((works id, plan kind), ...)` FOR THE WORKS RECORDS ON `p`'S OWN LIVE `hold` EDGES WHOSE MADE THING (`made_id`) IS NOT YET IN `w.rungs` / `w.sites` (B12c.19,
     `14_VERBS_MATERIAL_C` §3 (a); [ASSUMPTION; medium; Jordan to correct; revert: `records_held_for_holding_rows` stamps the works kind again, drop this term in `questions_for` and
@@ -6639,7 +6648,7 @@ OCCASION_TERMS = (
     "grievance_creed", "war_field", "claim_creed", "occasion_referent", "declare", "tally", "heir",
     "detainee", "dispute", "accusable", "plot_target", "founder", "enemy",
     "fabric", "resented", "needy", "upkeep", "market", "settlement",
-    "complaint", "governor", "petition_held")      # B12c: the classed terms the material verbs added (each name its producer's noun); B25.05: the petition's matter, its addressees, and a petition held by its addressee
+    "complaint", "governor", "petition_held", "paper")      # B12c: the classed terms the material verbs added (each name its producer's noun); B25.05: the petition's matter, its addressees, and a petition held by its addressee
 # v14 B48.02: the roster `rosters.yaml: rosters.occasion_answers` names occasions by these terms, so a key that names none is refused at import.
 _OCCASION_TERM_SET = frozenset(OCCASION_TERMS)
 if set(OCCASION_ANSWERS) - _OCCASION_TERM_SET:
@@ -7395,6 +7404,9 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
         held_terms.append(("founder", ((p.id, FOUNDER_CLASS),)))
     if out or added or any(pcs for _, pcs in held_terms):
         held_terms.append(("enemy", tuple((e, ENEMY_CLASS) for e in enemies_heard(w, p))))
+        # v12 B26.09 (`14_VERBS_MATERIAL_D` §3; [ASSUMPTION; medium; Jordan to correct; revert: drop this line and `forge`'s `referent_class` to `Record`]): AND THE PAPERS OF A FORGEABLE KIND HE HOLDS (`papers_held`), as `Paper`, which `forge`
+        # alone declares. Rides a question he already has, as `Enemy` does, and never raises one (a held paper is a thing to copy, not an occasion to ask). The Record is not also stamped `Record`.
+        held_terms.append(("paper", tuple((r, PAPER_CLASS) for r in papers_held(w, p, FORGEABLE_KINDS))))
     held = tuple(pc for _, pcs in held_terms for pc in pcs)
     if added or held:
         first = added[0] if added else held[0][0]

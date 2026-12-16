@@ -825,6 +825,17 @@ if ACCOUNT_SAID_KEY not in RECORD_KIND_KEYS.get(ACCOUNT_KIND, ()):
     raise Unspecified(f"`rosters.yaml: record_kinds` has no {ACCOUNT_KIND!r} carrying {ACCOUNT_SAID_KEY!r}", "rosters.yaml -- record_kinds",
                       needs=f"an `{ACCOUNT_KIND}: [terms, {ACCOUNT_SAID_KEY}]` row, or `create_record`'s account branch retired",
                       law="v12 B26.07 -- an account is a paper that says what its writer held")
+# v12 B26.09 (`14_VERBS_MATERIAL_D` §3): THE PAPERS A `forge` COPIES (`rosters.yaml: forgeable_kinds`) AND THE KEY OF EACH THE COPY LIES ABOUT (`forged_key`: the person it names, the act's `to`).
+# Read by `queries/world_q.py::papers_held` (what `forge` forms on) and `loop/effects_information.py::_eff_forge` (the key it sets). Refused at import where a forgeable kind is no
+# `record_kinds` member, has no forged key, or its forged key is none of the kind's keys: the copy would be refused by `Record.__post_init__`, or lie about nothing.
+FORGEABLE_KINDS = roster("forgeable_kinds")
+FORGED_KEY = roster_map("forged_key", "values")
+_forge_bad = sorted(k for k in FORGEABLE_KINDS if k not in RECORD_KIND_KEYS or FORGED_KEY.get(k) not in RECORD_KIND_KEYS.get(k, ())) \
+    + sorted(k for k in FORGED_KEY if k not in FORGEABLE_KINDS)
+if _forge_bad:
+    raise Unspecified(f"`rosters.yaml: forgeable_kinds` / `forged_key` disagree with `record_kinds` on {_forge_bad!r}", "rosters.yaml -- forgeable_kinds, forged_key",
+                      needs="each forgeable kind a `record_kinds` member whose `forged_key` row names one of its keys, and no `forged_key` row for a kind not forgeable",
+                      law="v12 B26.09 -- a forgery lies about one key the kind carries")
 # THE TWO ROSTERS OF WHO LEARNS A DOCUMENT'S CONTENT WITHOUT HOLDING IT, one shape: `{record_kinds member: verbs whose mint of
 # that kind the roster covers}`. `read_to_addressee` (B11 lane A) is "put to the addressee's face": the content reaches a witness
 # the document is ADDRESSED TO. `proclaimed` (B21.17, A-21) is "made public": the content reaches EVERYONE who learns of the

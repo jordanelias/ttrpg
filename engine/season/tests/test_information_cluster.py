@@ -244,8 +244,7 @@ def test_in12_a_survey_of_a_rung_mints_the_sheet_of_the_faction_that_holds_it(mo
     """`:3391`, *a `faction_sheet` minted on a Rung subject*: a survey of `S` writes Hafenmark's
     sheet (its holder's faction), not the Crown's (whose man stands there); a survey of `Hh` writes
     the Crown's (its own holder's, the nearest held rung at or above it). The expectations are
-    written out from the planted edges, not read back through `resolve`. `forge` reads WHICH faction
-    through the same helper, so a forged sheet on `S` is Hafenmark's too, with the forger as head.
+    written out from the planted edges, not read back through `resolve`. A forged copy of the sheet on `S` is Hafenmark's too (B26.09: it copies the held sheet), with the forger as head.
     THE MUTATION, in place: the rung lookup swapped back to `faction_holding` (`20-iii`'s reading,
     which takes a holder and not a held thing) -- the same survey of `S` is `survey.refused` and
     mints nothing, so the sheet is the lookup's and not the verb's."""
@@ -261,7 +260,7 @@ def test_in12_a_survey_of_a_rung_mints_the_sheet_of_the_faction_that_holds_it(mo
     assert w.records["rec:s_Hh"].subject_matter["proposition"] == FAC, w.records["rec:s_Hh"]
     assert world_q.hold_force(w, "rec:s_S").subject == "p_low"
     assert _kinds(_fold(w, d, Act(id="f_S", actor="p_low", verb="forge",
-                                  payload={"subject": "S"}))) == ["record.forged"]
+                                  payload={"subject": "rec:s_S", "to": "p_low"}))) == ["record.forged"]       # B26.09: `forge` copies the held sheet
     assert w.records["rec:f_S"].subject_matter == {
         **w.records["rec:s_S"].subject_matter, "head": "p_low"}, w.records["rec:f_S"]
     # THE MUTATION: the pre-IN-12 lookup for a rung
@@ -416,14 +415,8 @@ def test_20iii_a_false_sheet_is_a_lawful_record_and_reads_exactly_like_a_true_on
     _hear(w, "p_low", "p_high")
     _hear(w, "p_other", "p_high")
 
-    def season_one(p, v, s, ask_budget):
-        if p.id == "p_low":
-            return [P.Act_(w, p, "survey", payload={"subject": "p_high"})]
-        if p.id == "p_other":
-            return [P.Act_(w, p, "forge", payload={"subject": "p_high"})]
-        return []
-    P._run_d(w, season_one)
-    (forged,) = [r for r in _sheets(w) if world_q.hold_force(w, r.id).subject == "p_other"]
+    forged, _ = _hold_sheet(w, "p_other", verb="forge")       # B26.09: he surveys, then forges the sheet he holds
+    P._run_d(w, lambda p, v, s, b: ([P.Act_(w, p, "survey", payload={"subject": "p_high"})] if p.id == "p_low" else []))
     (true_sheet,) = [r for r in _sheets(w) if world_q.hold_force(w, r.id).subject == "p_low"]
     P._run_d(w, lambda p, v, s, b: ([P.Act_(w, p, "give", payload={"subject": forged.id,
                                                                     "to": "p_mid"})]
@@ -482,7 +475,11 @@ def _hold_sheet(w, holder, verb="survey", subject="p_high"):
     fold and, at WITNESS, holds what it says. Returns the Record and the content claim."""
     _hear(w, holder, subject)
     before = set(w.records)
-    P._run_d(w, lambda p, v, s, b: ([P.Act_(w, p, verb, payload={"subject": subject})]
+    payload = {"subject": subject}
+    if verb == "forge":       # v12 B26.09: `forge` copies a paper he holds -- he surveys the subject's faction, then forges the sheet naming himself
+        seed, _ = _hold_sheet(w, holder, "survey", subject)
+        before, payload = set(w.records), {"subject": seed.id, "to": holder}
+    P._run_d(w, lambda p, v, s, b: ([P.Act_(w, p, verb, payload=payload)]
                                     if p.id == holder else []))
     (rid,) = set(w.records) - before
     (c,) = _content_claims(w.persons[holder], rid)
@@ -579,7 +576,7 @@ def test_in45_forge_mints_a_sheet_true_but_for_its_head_into_the_forgers_hand():
     _hear(w, "p_other", "p_low")
     before = dict(w.records)
     assert _kinds(_fold(w, d, Act(id="f0", actor="p_other", verb="forge",
-                                  payload={"subject": "p_low"}))) == ["forge.refused"]
+                                  payload={"subject": "p_low", "to": "p_other"}))) == ["forge.refused"]       # B26.09: a person is no paper he holds
     assert w.records == before, "a refused forge left a document behind"
     rec, _ = _hold_sheet(w, "p_other", verb="forge")
     truth = dataclasses.asdict(faction_q.resolve(w, FAC))

@@ -3157,7 +3157,9 @@ LARDER_CLASS = "Larder"
 # B12c.14 (`14_VERBS_MATERIAL_B` §3, `U5d_SE_owed_edits` §2): `Market` -- a rung he has heard holds stores, `exchange`'s class (`queries/world_q.py::markets_known`) -- and `Settlement` -- a place he has been
 # told of that is a settlement rung, `migrate`'s (`queries/world_q.py::settlements_named`). `Larder`'s shape: the same rung is also stamped `Rung`.
 MARKET_CLASS, SETTLEMENT_CLASS = "Market", "Settlement"
-for _cls in (WORN_CLASS, UNFINISHED_CLASS, RESENTED_CLASS, WOUNDED_CLASS, NEEDY_CLASS, LARDER_CLASS, MARKET_CLASS, SETTLEMENT_CLASS):
+# v12 B26.09 (`14_VERBS_MATERIAL_D` §3): `Paper` -- a paper of a forgeable kind he holds (`queries/world_q.py::papers_held`), `forge`'s class, `Market`'s shape: no collection, the Record is not also stamped `Record`.
+PAPER_CLASS = "Paper"
+for _cls in (WORN_CLASS, UNFINISHED_CLASS, RESENTED_CLASS, WOUNDED_CLASS, NEEDY_CLASS, LARDER_CLASS, MARKET_CLASS, SETTLEMENT_CLASS, PAPER_CLASS):
     if _cls not in REFERENT_CLASSES:
         raise Forbidden(f"{_cls!r} is not a `rosters.yaml: referent_classes` value", "rosters.yaml",
                         needs="the material acts' class in the closed roster",

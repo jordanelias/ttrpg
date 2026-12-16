@@ -24,7 +24,7 @@ from engine.season.loop import resolve as R, witness as W
 from engine.season.loop.driver import SeasonDriver
 from engine.season.queries import cache
 from engine.season.state.attribution import live_cover
-from engine.season.state.carriers import Act, Event, Proposition, StateChange, Tenure
+from engine.season.state.carriers import Act, Event, Proposition, Record, StateChange, Tenure
 from engine.season.harness.flat_fold import flat_fold
 from engine.season.tests._realm_goldens import SHIPPED
 from engine.season.tests.test_u1_capability_surface import _planted_verb_load, _refused, _row, _shipped_rows
@@ -63,7 +63,10 @@ def _forged(fixtures, seed: int = 1, covered: bool = False, plant=None):
     hear(w, FORGER, ABOUT)
     if covered:
         conceal_forger(w, d)
-    (e,) = step(w, d, Act(id=FORGE_ID, actor=FORGER, verb="forge", payload={"subject": ABOUT}))
+    # v12 B26.09: `forge` copies a paper he holds -- a sheet planted in his hand (a survey would be an Event of its own, noticed by the same witnesses, and the counts below are the forging's)
+    w.records["rec:fi03_seed"] = Record("rec:fi03_seed", "Hh", "faction_sheet", subject_matter={"proposition": FAC, "members": [], "holdings": [], "seats": [], "head": None}, stages=[])
+    w.add_tenure(Tenure("t_hold_fi03_seed", FORGER, "rec:fi03_seed", "hold", since=0))
+    (e,) = step(w, d, Act(id=FORGE_ID, actor=FORGER, verb="forge", payload={"subject": "rec:fi03_seed", "to": FORGER}))
     assert e.kind == "record.forged"
     return w, d, e
 

@@ -41,7 +41,8 @@ def test_accounts_have_content_and_no_cohort_writes_one():
     w = build_realm(0)
     d = SeasonDriver(w)
     d.season(P.chooser(w, verbs=resolvable_verbs()), question=None, contest_max_depth=w.fixtures.get("contest_max_depth"))
-    accounts = [r for r in w.records.values() if r.kind == "account"]
+    forged = {f"rec:{a.id}" for a in w.acts if a.verb == "forge"}
+    accounts = [r for r in w.records.values() if r.kind == "account" and r.id not in forged]       # B26.09: a forged copy's `terms` is the person it names, not its `said`'s subject
     assert accounts, sorted({r.kind for r in w.records.values()})
     checked = 0
     for r in accounts:
@@ -132,3 +133,74 @@ def test_survey_forms_only_where_the_surveyors_own_claims_name_one_faction():
     kinds = [e.kind for e in w.log]
     assert kinds.count("survey.refused") <= kinds.count("faction.surveyed") + kinds.count("survey.failed")
     assert faction_named([], FACTION) == FACTION and faction_named([], "p_npc_001") is None
+
+
+# ---- B26.09: `forge` is a false copy of a held paper -------------------------------------------------------------------------------------------------
+
+def _plant_paper(w, kind, holder=WRITER):
+    """A paper of `kind` the holder holds, its every key a plain id so the copy's falsified key is the only difference (the addressee key a one-id list)."""
+    from ..data.rosters import RECORD_CONTENT, RECORD_KIND_KEYS
+    addr = RECORD_CONTENT.get("addressee")
+    content = {k: ([f"x_{kind}_{k}"] if k == addr else f"x_{kind}_{k}") for k in RECORD_KIND_KEYS[kind]}
+    from ..state.carriers import Record, Tenure
+    rid = f"rec:paper_{kind}"
+    w.records[rid] = Record(rid, "Hh", kind, subject_matter=content, stages=[])
+    w.add_tenure(Tenure(f"t_hold_{rid}", holder, rid, "hold", since=0))
+    return rid, content
+
+
+def test_a_forge_copies_a_held_paper_and_lies_about_the_one_key_it_names():
+    """Every forgeable kind: the writer holds a paper of it and forges it naming `READER` -- a Record of the same kind, in his hand, the exemplar's content
+    whole but for the kind's forged key (`rosters.yaml: forged_key`), carrying the Success band's quality, the exemplar untouched. CONTROLS (each refused,
+    nothing minted): a paper he does not hold, a paper of a kind not forgeable (a `text`), a `to` that already is the key's true value; and the Failure
+    band makes no paper."""
+    from ..data.rosters import FORGEABLE_KINDS, FORGED_KEY, forge_quality_at
+    checked = 0
+    for kind in sorted(FORGEABLE_KINDS):
+        w = P.tiny_world()
+        d = SeasonDriver(w)
+        rid, content = _plant_paper(w, kind)
+        out = _look(w, d, Act(id="fg", actor=WRITER, verb="forge", payload={"subject": rid, "to": READER}), "Success")
+        assert [e.kind for e in out] == ["record.forged"], (kind, [e.kind for e in out])
+        copy = w.records["rec:fg"]
+        assert copy.kind == kind and copy.subject_matter == {**content, FORGED_KEY[kind]: READER}, (kind, copy.subject_matter)
+        assert copy.forgery_quality == forge_quality_at("Success") and w.records[rid].subject_matter == content and w.records[rid].forgery_quality == 0
+        assert world_q.hold_force(w, copy.id).subject == WRITER
+        # CONTROLS
+        before = set(w.records)
+        true_to = content[FORGED_KEY[kind]]
+        for act in (Act(id="c_same", actor=WRITER, verb="forge", payload={"subject": rid, "to": true_to}),
+                    Act(id="c_unheld", actor=READER, verb="forge", payload={"subject": rid, "to": WRITER})):
+            assert [e.kind for e in _look(w, d, act, "Success")] == ["forge.refused"], (kind, act.id)
+        assert set(w.records) == before, kind
+        w2 = P.tiny_world()
+        d2 = SeasonDriver(w2)
+        rid2, _ = _plant_paper(w2, kind)
+        assert [e.kind for e in _look(w2, d2, Act(id="fg", actor=WRITER, verb="forge", payload={"subject": rid2, "to": READER}), "Failure")] == ["forge.failed"]
+        assert "rec:fg" not in w2.records
+        checked += 1
+    assert checked == len(FORGEABLE_KINDS) >= 4
+    w = P.tiny_world()
+    d = SeasonDriver(w)
+    from ..state.carriers import Record, Tenure
+    w.records["rec:txt"] = Record("rec:txt", "Hh", "text", subject_matter=None, stages=[])
+    w.add_tenure(Tenure("t_hold_txt", WRITER, "rec:txt", "hold", since=0))
+    assert [e.kind for e in _look(w, d, Act(id="fg", actor=WRITER, verb="forge", payload={"subject": "rec:txt", "to": READER}), "Success")] == ["forge.refused"]
+
+
+def test_forge_forms_only_on_a_held_paper_naming_a_person_he_knows_or_himself():
+    """A holder of a forgeable paper is offered `forge` on it, one Candidate per person his ledger names and one with himself as the name, and on no paper he
+    does not hold; the paper is stamped `Paper` and not `Record`, so `comply` is not offered his held writ. CONTROL: the same world with the paper held by
+    another forms no `forge` for him."""
+    from ..decision.options import opening_set
+    from ..state.carriers import Question, View
+    w = P.tiny_world()
+    rid, _ = _plant_paper(w, "dispensation")
+    w.persons[WRITER].ledger.append(Claim("c_knows_reader", WRITER, READER, "exists:Person", 1, 0, "firsthand", 90, "own"))
+    qs = world_q.questions_for(w, w.persons[WRITER])
+    assert any((rid, "Paper") in q.classes for q in qs) and not any((rid, "Record") in q.classes for q in qs), [q.classes for q in qs]
+    forged = [c.operands for q in qs for c in opening_set(w.persons[WRITER], View(WRITER, [], w.fixtures.get("view_k")), q, w.fixtures) if c.verb == "forge"]
+    assert {o["to"] for o in forged} == {READER, WRITER} and all(o["subject"] == rid for o in forged), forged
+    w2 = P.tiny_world()
+    _plant_paper(w2, "dispensation", holder=READER)
+    assert not any(("rec:paper_dispensation", "Paper") in q.classes for q in world_q.questions_for(w2, w2.persons[WRITER]))

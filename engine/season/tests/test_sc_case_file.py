@@ -111,9 +111,10 @@ def test_forge_accepts_a_case():
     rid = _file_of(w)
     w.persons[DUKE].ledger.append(Claim("c_knows_file", DUKE, rid, "exists:case", 1, 0, "firsthand", 100, "own"))
     before = dict(w.records)
-    out = _fold(w, d, Act(id="fg", actor=DUKE, verb="forge", via=None, payload={"subject": rid}))
+    out = _fold(w, d, Act(id="fg", actor=DUKE, verb="forge", via=None, payload={"subject": rid, "to": DUKE}))     # B26.09: the copy names the forger as the party
     assert _kinds(out) == ["record.forged"], _kinds(out)
     made, = [r for k, r in w.records.items() if k not in before]
     assert made.kind == "case" and made.forgery_quality >= 1 and made.rung == w.records[rid].rung
+    assert made.subject_matter == {**w.records[rid].subject_matter, "terms": DUKE} != w.records[rid].subject_matter
     assert any(t.subject == DUKE and t.object == made.id and t.kind == "hold" and t.live for t in w.tenures)
     assert w.records[rid] is before[rid] and w.records[rid].forgery_quality == 0

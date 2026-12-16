@@ -105,8 +105,8 @@ def test_14_every_counterparty_row_is_refused_at_the_fold_when_the_act_names_no_
         assert ok is True and not kinds, (row.verb, kinds)
         checked += 1
     assert checked == len(rows) >= 1
-    # IN-53 D2: exactly one row waives the self half, so every other row above was refused on it
-    assert [r.verb for r in rows if r.counterparty_may_be_self] == ["confer"]
+    # IN-53 D2 (and v12 B26.09's `forge`: the forger may be whom the false paper names): exactly these rows waive the self half, so every other row above was refused on it
+    assert [r.verb for r in rows if r.counterparty_may_be_self] == ["confer", "forge"]
 
 
 # ======================================================================================

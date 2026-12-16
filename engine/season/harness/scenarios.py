@@ -313,11 +313,16 @@ def trail_world(verb="forge", kind="record.forged", second=None, fixtures=None, 
     hear(w, FORGER, ABOUT)
     if covered:
         conceal_forger(w, d)
-    out = step(w, d, Act(id=FORGE_ID, actor=FORGER, verb=verb, payload={"subject": ABOUT}))
+    # v12 B26.09: `forge` COPIES A HELD PAPER, so the forger first holds one -- his own survey of `ABOUT`'s faction -- and forges it with himself the name it lies about; `survey` is the control and mints directly.
+    payload = {"subject": ABOUT}
+    if verb == "forge":
+        (seed,) = [e for e in step(w, d, Act(id="fi03_seed", actor=FORGER, verb="survey", payload={"subject": ABOUT})) if e.kind == "faction.surveyed"]
+        payload = {"subject": seed.changes[0].subject, "to": FORGER}
+    out = step(w, d, Act(id=FORGE_ID, actor=FORGER, verb=verb, payload=payload))
     assert [e.kind for e in out] == [kind], [e.kind for e in out]
     (rid,) = [c.subject for c in out[0].changes]
     if second is not None:
-        out = step(w, d, Act(id=second, actor=FORGER, verb=verb, payload={"subject": ABOUT}))
+        out = step(w, d, Act(id=second, actor=FORGER, verb=verb, payload=payload))
         assert [e.kind for e in out] == [kind], [e.kind for e in out]
     w.tick += 1
     assert [e.kind for e in step(w, d, Act(id="fi03_move", actor=FORGER, verb="move",
@@ -387,7 +392,8 @@ def inquiry_world(seed: int = 0) -> World:
     played, w.fixtures = w.fixtures, flat_fold_fixtures(w.fixtures)   # the PREMISE is folded with the task draw off (a forging that failed leaves no sheet); the world plays at its own arm
     try:
         d = SeasonDriver(w)
-        (sheet,) = [e for e in step(w, d, Act(id=FORGE_ID, actor="p_forger", verb="forge", payload={"subject": FAC}))
+        (seed,) = [e for e in step(w, d, Act(id="inq_seed", actor="p_forger", verb="survey", payload={"subject": FAC})) if e.kind == "faction.surveyed"]   # v12 B26.09: the paper he copies
+        (sheet,) = [e for e in step(w, d, Act(id=FORGE_ID, actor="p_forger", verb="forge", payload={"subject": seed.changes[0].subject, "to": "p_forger"}))
                     if e.kind == "record.forged"]
         (rid,) = [c.subject for c in sheet.changes]
         w.tick += 1

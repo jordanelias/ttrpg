@@ -712,20 +712,34 @@ verbs:
     governing:   [attr.body.agility, attr.mind.focus]
     governing_note: "B05.25 (`proposals/2026-11-13-verb-governing-attributes.md` §2) [ASSUMPTION; medium; Jordan to correct at BA1.13]."
     beneficiary_note: "the forgery is minted into the FORGER's hand (`_mint_document`'s maker's `hold`), `survey`'s carrier: he holds it to plant it (`give`)."
-    requires:    "the forger has heard of what he forges a sheet on, it coheres under one faction and the forger is an individual"
+    referent_class: Paper
+    referent_class_note: "v12 B26.09 (`14_VERBS_MATERIAL_D` §3) [ASSUMPTION; medium; Jordan to correct; revert: the `own_ledger` cell and `referent_class: Record`]: FORMED ONLY ON A PAPER OF A FORGEABLE KIND HE HOLDS (`rosters.yaml: forgeable_kinds`; `queries/world_q.py::papers_held` stamps it as `Paper`, `data/verbs.py::PAPER_CLASS`, and NOT also as `Record`, so a writ he merely holds is no `comply`'s -- the card said `Record`, whose class is shared with `comply`, `carry`, `research`). The fold's `existence` and `held_by` stay the checks."
+    requires:    "the forger holds the paper he copies, knows the person it will name (or is that person), and is one person"
     requires_typed:
       all:
-        - form:      own_ledger
+        - form:      existence
           of:        subject
+          kind:      Record
+        - form:      relation
+          of:        subject
+          relation:  held_by
+        - form:      existence
+          of:        to
+          kind:      Person
         - form:      relation
           of:        actor
           relation:  individual
-    requires_typed_note: "B10.60 (`proposals/02_CHAR_offer_what_can_be_done.md` edit 3; [ASSUMPTION; medium; Jordan to correct; revert: drop the second conjunct, `relation` `individual` of `actor`, which is `fight`'s spelling): a population does not forge (A-56's heavy moves are petition, migrate, work, tend, comply or refuse and riot); a cohort forms none and a hand-built cohort act is refused with the row's one refusal kind, unnamed as the first conjunct is. v9 IN-45: `survey`'s cell, for `survey`'s reasons (its `requires_typed_note:`) -- #453's row for the verb, *'a faction the forger holds a claim on (`survey`'s cell)'*. `own_ledger` of `subject` carries `subject` onto a computed act, which is what makes the row TYPED: an untyped row carries nothing, so a computed `forge` would have no faction to forge a sheet on. THE KIND IS THE VERB'S, NOT AN OPERAND: a forgery is a `faction_sheet` (`loop/effects_information.py::_eff_forge`), supplied by the verb that knows it as `issue`, `petition` and `survey` supply theirs -- `requires_operands`' `kind` is a MATTER kind and is not bound, and no ninth operand is coined. *It coheres under one faction* is the effect's decline, `survey`'s."
+    requires_typed_note: "v12 B26.09 (`14_VERBS_MATERIAL_D` §3) [ASSUMPTION; medium; Jordan to correct; revert: v9 IN-45's `own_ledger` cell and sheet-only body]: A FALSE COPY OF A HELD PAPER. `subject` is a Record he holds (`existence` of kind `Record`, `held_by`: `give`'s and `carry`'s reading); `to` is whom the false paper names (`existence` of kind `Person`). Binding `to` beside `subject` puts `to` in `known_person_operands`, so `operand_bags` forms one Candidate per person the forger knows, himself included (`counterparty_may_be_self`: the old forgery's whole point was the forger as head). `individual` of `actor` is B10.60's: a population does not forge. The kind is the exemplar's, `rosters.yaml: forgeable_kinds`; the falsified key is `forged_key`'s; `_eff_forge` declines an exemplar gone, a kind not forgeable, or a `to` that is already the true value. NOT BUILT: the card's `Fixtures forge_names` bound on the fan (the newest N known persons): `known_persons` is a sorted id set with no recency."
     writes:      ["Record.exists", "Record.forgery_quality"]
     writes_note: "one mint, `survey`'s: `_mint_document` writes the Record whole -- the sheet `faction_q.resolve` gives, with the forger as its `head` -- with the forger's `hold` riding on its receipt (`T-m`). `Record.forgery_quality` (check-only, the same mint), declared with its reader (`H-210`, v9 SC-02 `22b` step 25): the Record carries `rosters.yaml: forge_quality`'s value for its band (B07.02; `Fixtures.default_forgery_quality` is retired), and an inquiry examining it carries that quality into its roll's obstacle (`seam/wrappers/sigma.py::contest_input` -> `modules/social_contest/roll.py::obstacle`). A pair written and read by nothing is `ID-13`'s defect, so the pair, its writer and its reader stand or go together. [ASSUMPTION; medium; Jordan to correct; revert: drop the pair, the writer and the reader together.]"
     emits:       ["record.forged", "scruple.overridden"]
     emits_note: "v9 IN-45: `record.forged`, the kind the matrix names for a forgery (`write_matrix.yaml`'s `(Record, forgery_quality)` row), so the row and the matrix agree; it joins `(Record, exists)`'s `emits:` as `faction.surveyed` did for `survey`. Its own kind for `survey`'s reason (`faction.surveyed`'s `emits_note:`): a forgery is a private act, and neither broadcast channel reads it. Witnesses learn THAT a document was made; that it is false, nobody learns from the Event."
+    counterparty: to
+    counterparty_note: "v12 B26.09: `to` is whom the false paper names; the fan reads it off the persons the forger knows and himself (`counterparty_may_be_self`), and the fold's counterparty clause refuses a hand-built act with none."
+    counterparty_may_be_self: true
+    counterparty_may_be_self_note: "v12 B26.09 [ASSUMPTION; medium; Jordan to correct; revert: drop the column, and a forger forges no paper naming himself]: the forger may be the person the false paper names -- the false head of a sheet, the party of a forged writ -- `confer`'s precedent (IN-53 D2)."
     emits_on_refusal:
+      counterparty: ["forge.refused"]
       write:       ["forge.refused"]
       draw:        ["forge.failed"]
       sequence:    ["forge.refused"]

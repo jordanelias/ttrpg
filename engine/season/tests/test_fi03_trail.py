@@ -834,7 +834,9 @@ def covered_forging(covered=True, document_holder=None):
     if covered:
         conceal_forger(w, d)
     w.step = Step.RESOLVE
-    out = d.resolve(mint_token(w, WriteClass.ACTS), [Act(id=FORGE_ID, actor=FORGER, verb="forge", payload={"subject": ABOUT})],
+    w.log.extend(d.resolve(mint_token(w, WriteClass.ACTS), [Act(id="fi03_seed", actor=FORGER, verb="survey", payload={"subject": ABOUT})],
+                           contest_max_depth=w.fixtures.get("contest_max_depth")))        # v12 B26.09: the paper he forges is his own survey
+    out = d.resolve(mint_token(w, WriteClass.ACTS), [Act(id=FORGE_ID, actor=FORGER, verb="forge", payload={"subject": "rec:fi03_seed", "to": FORGER})],
                     contest_max_depth=w.fixtures.get("contest_max_depth"))
     w.log.extend(out)
     (e,) = out
