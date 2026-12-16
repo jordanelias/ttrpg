@@ -102,7 +102,7 @@ from collections import Counter, defaultdict
 
 from ..data.matrix import MATRIX, Step
 from ..queries import world_q
-from ..state.carriers import Receipt
+from ..state.carriers import Receipt, subject_of
 from ..state.gate import PERSON_DIED, TENURE_CLOSED
 from ..state.ids import ROOT
 from .corpus_run import CLOSE_CELLS, _Records, refusal_sets
@@ -378,13 +378,13 @@ def read_arcs(w, d, on_thrust=None, *, n=None, refused=None, log=None, unrestric
 
 #: The Event kinds a "closing" is counted in (L4), and the kinds of memory written (D, "memory written"). Names of
 #: Event kinds the log carries, read as data by this one reading; they grade nothing.
-L4_KINDS = (("deaths", ("person.died",)), ("verdicts", ("matter.determined",)),
+L4_KINDS = (("deaths", (PERSON_DIED,)), ("verdicts", ("matter.determined",)),
             ("fields fought", ("field.won", "field.lost", "field.drawn")))
 MEMORY_KINDS = ("scar.taken", "pursuit.moved", "stance.moved", "conviction.moved")
 
 #: The class of a record a chain's acts name, mapped to the four subject kinds L6 counts. A class in none is not counted.
 SUBJECT_KINDS = {"Person": "person", "Office": "office", "Rung": "place", "Site": "place",
-                 "Record": "idea", "Proposition": "idea", "Claim": "idea"}
+                 "Record": "idea", "Proposition": "idea"}
 
 #: `chain_min_depth`: the cross-person depth from which an act ends a "chain" in L2, L3, L5, L6.
 CHAIN_MIN_DEPTH = 3
@@ -429,10 +429,10 @@ def own_continuations(d, read: ArcReading, log) -> int:
 
 def _deepest_path(rows: dict, end: str) -> list:
     """The act ids of the longest cross-person path ending at `end`, first act first: at each step the antecedent of
-    greatest depth (ties to the smallest id)."""
+    greatest depth (ties to the LARGEST id; an act already on the path is not taken twice, so a cross cycle ends the path)."""
     path = [end]
     while rows[path[-1]]["cross"]:
-        ants = [b for b in rows[path[-1]]["cross"] if b in rows]
+        ants = [b for b in rows[path[-1]]["cross"] if b in rows and b not in path]
         if not ants:
             break
         path.append(max(ants, key=lambda b: (rows[b]["depth"], b)))
@@ -462,7 +462,7 @@ def ld_tables(w, d, bounds: list, picks=()) -> dict:
     rows = SB.read(w.log, d.act_of, bounds)["acts"]
     verb_of = {a.id: a.verb for a in d.act_of.values()}
     actor_of = {a.id: a.actor for a in d.act_of.values()}
-    subject_of_act = {a.id: (a.payload.get("subject") if isinstance(a.payload, dict) else None) for a in d.act_of.values()}
+    subject_of_act = {a.id: subject_of(a) for a in d.act_of.values()}
     n = len(rows)
     cls = Counter(r["cls"] for r in rows.values())
     ends = SB.chain_ends(rows, CHAIN_MIN_DEPTH)

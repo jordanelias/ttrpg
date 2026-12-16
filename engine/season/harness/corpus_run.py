@@ -1298,9 +1298,6 @@ def parse_argv(argv: list[str]) -> tuple[list[int], int | None]:
     return ([] if ns.seed is None else [ns.seed]), ns.seasons
 
 
-if __name__ == "__main__":
-    args, cap = parse_argv(sys.argv[1:])
-    raise SystemExit(main(*args, seasons_cap=cap))
 
 
 # ---------------------------------------------------------------------------------------------
@@ -1352,50 +1349,56 @@ CLOSE_CELLS = frozenset({("Tenure", "until"), ("Person", "exists"), ("DocketItem
                          ("Rung", "exists"), ("Office", "exists")})
 
 
-def closed_by(w, act_of=None, log=None) -> dict:
+def closed_by(w, log=None) -> dict:
     """`{Event id: "act" | "term" | "threshold"}` over the Events of `log` (default `w.log`) that END something: an Event
-    one of whose Receipts writes a `CLOSE_CELLS` cell IN THE CLOSING DIRECTION. By act iff the Event's id is in `act_of`
-    (an act emitted it); else by clock, `term` when its causes name the act that declared a Tenure's `term`
-    (a declared end maturing, bookkeeping the rule permits), `threshold` otherwise (a matter lapsing, a body falling).
-    DIRECTION, by cell (the cell alone cannot say): an existence cell (`Person`, `Office`, `Rung`) closes when the
-    Receipt's `mode` is `delete`; a Tenure's `until` closes when the Tenure, as the world ends, is closed on the
-    Event's own tick (`until == emitted_at`; a Tenure the world no longer holds died with its holder, which only a
-    close does); a `DocketItem` write closes when the Event's kind is in the `matter.` family (`matter.lapsed`,
-    `matter.determined`; `docket.formed` opens). [ASSUMPTION; medium; Jordan to correct: the docket test is by kind
-    family because the gate's Receipt carries no direction for that cell (`delta` is `None`); the Tenure test reads
-    the world's end state, so a close and a reopening of one edge on one tick reads as a close.] Reads only."""
+    one of whose Receipts writes a `CLOSE_CELLS` cell IN THE CLOSING DIRECTION. ONE RULE for who ended it, read off the log
+    through `attribution.causing_act` (the driver's `act_of` is the same act on a played run): by ACT when the Event names an
+    act and falls on the tick of that act's first Event (the act made it); by TERM when it is a `tenure.closed` that names an
+    act on a LATER tick (MATTER's maturing of a declared term closes with `causes=[term.declared_by]`, the declaring act's
+    id, so only the tick tells it from a close the act made itself, as `chronicle.tenure_changes_by_cause` reads it); else by
+    THRESHOLD (a matter lapsing, a body falling).
+    DIRECTION, by cell (the cell alone cannot say): an existence cell (`Person`, `Office`, `Rung`) closes when the Receipt's
+    `mode` is `delete`; a Tenure's `until` closes unless the Event is of the kind the write matrix gives the Tenure's OPENING
+    (`MATRIX[("Tenure", "since")].emits`, `tenure.opened`: a conferral writes `until` on the edge it opens); a `DocketItem`
+    write closes when the Event's kind is in the `matter.` family (`matter.lapsed`, `matter.determined`; `docket.formed`
+    opens). [ASSUMPTION; medium; Jordan to correct: the docket test is by kind family because the gate's Receipt carries no
+    direction for that cell (`delta` is `None`).] Reads only."""
     records = _Records(w)
-    acted = (lambda ev: ev.id in act_of) if act_of is not None else (lambda ev: causing_act(w, ev) is not None)
-    tenures = {t.id: t for t in w.tenures}
-    term_acts = {t.term.declared_by for t in w.tenures if getattr(t, "term", None) is not None}
+    opening = frozenset(MATRIX[("Tenure", "since")].emits)
+    log = list(w.log if log is None else log)
+    first_at: dict = {}
+    for ev in log:
+        if (a := causing_act(w, ev)) is not None:
+            first_at[a.id] = min(first_at.get(a.id, ev.emitted_at), ev.emitted_at)
     out: dict = {}
-    for ev in (w.log if log is None else log):
+    for ev in log:
         for r in ev.changes:
             if not isinstance(r, Receipt) or (ev.kind == TENURE_CLOSED and r.subject in w.offices):
                 continue
             pair, _owner = records.of(r, ev)
             if pair not in CLOSE_CELLS:
                 continue
-            kind, field = pair
+            kind, _field = pair
             if kind == "Tenure":
-                t = tenures.get(r.subject)
-                ends = t is None or (t.until is not None and t.until == ev.emitted_at)
+                ends = ev.kind not in opening
             elif kind == "DocketItem":
                 ends = ev.kind.startswith("matter.")
             else:
                 ends = r.mode == "delete"
             if ends:
-                out[ev.id] = ("act" if acted(ev) else "term" if term_acts & set(ev.causes) else "threshold")
+                a = causing_act(w, ev)
+                out[ev.id] = ("act" if a is not None and ev.emitted_at == first_at[a.id]
+                              else "term" if a is not None and ev.kind == TENURE_CLOSED else "threshold")
                 break
     return out
 
 
-def closes(w, act_of: dict, bounds: list, log=None) -> list:
+def closes(w, bounds: list, log=None) -> list:
     """Per season: `{"by_act": Counter(Event kind), "by_clock": Counter(Event kind), "term": n, "threshold": n}` over the
     Events `closed_by` names; `bounds[s]` is the log index at which season `s` begins (`storybar.drive`'s).
     `term + threshold == sum(by_clock.values())`. Reads only."""
     log = list(w.log if log is None else log)
-    by = closed_by(w, act_of, log)
+    by = closed_by(w, log)
     seasons = [{"by_act": defaultdict(int), "by_clock": defaultdict(int), "term": 0, "threshold": 0}
                for _ in bounds]
     season = 0
@@ -1412,3 +1415,8 @@ def closes(w, act_of: dict, bounds: list, log=None) -> list:
             row["by_clock"][ev.kind] += 1
             row[how] += 1
     return [{**r, "by_act": Counter(r["by_act"]), "by_clock": Counter(r["by_clock"])} for r in seasons]
+
+
+if __name__ == "__main__":
+    args, cap = parse_argv(sys.argv[1:])
+    raise SystemExit(main(*args, seasons_cap=cap))

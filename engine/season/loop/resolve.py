@@ -1082,7 +1082,7 @@ def _scar_witnesses(w: "World", token: Token, a: Act, events: list, tally: set) 
     if not any(violated) and not upheld:
         return
     everyone = list(w.persons)
-    broken_of = {pid: broken_by(w.persons[pid], violated, hold, mass) for pid in everyone}
+    broken_of = {pid: broken_by(w.persons[pid], violated, hold, mass, w.fixtures.get("held_reading")) for pid in everyone}
     # A person can be vindicated only on a primary pursuit the act honours that he already holds a count on.
     healable_of = {pid: tuple(e for e in upheld_by(w.persons[pid], upheld, hold, mass) if w.persons[pid].scar.get(e, 0) > 0)
                    for pid in everyone} if upheld else {}

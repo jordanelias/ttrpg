@@ -5533,7 +5533,7 @@ rows:
 
   - id:        H-1561
     tier:      1
-    hole:      "WHICH TEST OF A STORED AFFILIATION INTENSITY COUNTS AS HOLDING IT (B38.01, `20_NARRATIVE_A` edit 1). Four readers asked 'is this affiliation held' with the same test, an intensity above 0 (`world_q._held` for `commensurate` and `incompatible_span`, `person_q.confliction`, `conviction_after_crisis`, `resolve._crisis_obstacle`), so a person who holds an affiliation at 1 of 5 strains against its opposite and is credited as commensurate with a co-religionist as a person who stands for it at 5 does. They now ask one owner, `person_q.stands_for`, at `Fixtures held_reading`."
+    hole:      "WHICH TEST OF A STORED AFFILIATION INTENSITY COUNTS AS HOLDING IT (B38.01, `20_NARRATIVE_A` edit 1). Five yes/no readers asked 'is this affiliation held' with the same test, an intensity above 0 (`world_q._held` for `commensurate` and `incompatible_span`, `person_q.confliction`, `broken_by` (the scar writer), `conviction_after_crisis`, `resolve._crisis_obstacle`), so a person who holds an affiliation at 1 of 5 strains against its opposite and is credited as commensurate with a co-religionist as a person who stands for it at 5 does. They now ask one owner, `person_q.stands_for`, at `Fixtures held_reading`; `care` and `sigma._holds` read a magnitude and are outside it, and the primary-hold scar test (`_primary_of`) names `stands` itself."
     kind:      "RULING"
     owner:     "`engine/season/queries/person_q.py::stands_for`, the one owner; read through `world_q._held`, `confliction`, `conviction_after_crisis` and `loop/resolve.py::_crisis_obstacle`; B38.03 flips the shipped value"
     grade:     "assumption"
