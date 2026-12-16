@@ -1735,7 +1735,9 @@ DEFAULT_FIXTURES = Fixtures(
     # quality. An arm outside `rosters.yaml: notice_arms` is refused at read; a level outside the roster is refused at load. B11.67 flips the arm when the gate reads; B98 sets the level.
     # [ASSUMPTION; medium; Jordan to correct: the starting level `routine` -- basis: OBS's control arm uses `routine`; revert: `notice_arm: off`, the control.]
     # [JUSTIFIED: engine/season/hole_register.yaml H-496 -- site: Fixtures notice_ob and notice_arm, graded `assumption`; the source gives the obstacle's member as "set at calibration" and the arm as `off` until its gate reads, so both are injected, the arm at the control and the level swept over B05's four difficulty levels]
-    notice_arm="off",                  # `H-496`, swept off (control, SHIPPED) / on
+    # Shipped `on` by v16 R07.fi (B98.18), after the gate read (seeds 0 to 2, one season: all four bands drawn; claims deposited to non-parties fall from 10124-12275 to 3258-5108 and stay above 0; the doer's ledger equal across arms in `test_party_deposits_equal_across_arms`).
+    # [ASSUMPTION; medium; Jordan to correct: the arm shipped `on` -- basis: B98.18's gate read; revert: `notice_arm: off`]
+    notice_arm="on",                   # `H-496`, swept off (control) / on (SHIPPED, R07.fi B98.18)
     notice_ob="routine",               # `H-496`, swept plain / routine (SHIPPED) / demanding / hard
     # B24p.04 (V2 p2 §K): THE PROCEEDING'S OWN FIFTY-FOUR SETTINGS, each `[ASSUMPTION; Jordan to correct]`, read through `seam/wrappers/sigma.py::proceeding_dials`.
     # Every setting ships V2's value. B24p.04 left fifteen at the CONTROL (the levels `fit_level` and `answer_level` None; `repeat_step`, `esteem_step`, `off_step`,
