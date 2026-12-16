@@ -402,6 +402,7 @@ def test_an_examine_finds_the_hand(monkeypatch):
     assert "Success" in HAND_BANDS
     monkeypatch.setattr(_resolve_mod, "degree_of", lambda *a, **k: "Success")
     w, d = _resented_world()
+    w.fixtures = w.fixtures.sweep("strife_reach", False)   # B51.12 ships `strife_reach` on: a strife opener is told in the settlement, `site.damaged` among them (H-1158); this test reads the hand at the control arm
     finder = "p_other"
     out = step(w, d, *_sabotage_on_wall(w))
     assert [e.kind for e in out] == ["site.damaged"] and w.sites[WALL].condition == 0

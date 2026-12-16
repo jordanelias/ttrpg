@@ -566,3 +566,48 @@ goal_stages:
         term: medium
         predicate: {form: relation, of: subject, relation: held_by}
         pursuits: {honour: 0.7, stability: 0.3}
+
+  # PROVISIONAL-CONTENT H-1688 [ASSUMPTION; medium; Jordan to correct; revert: delete the three rows below (to the end of this file)]:
+  # THE THREE STANDING ENMITIES OF THE REALM ARE DUTIES A MEMBER MAY NOT PASS OVER ONCE HE KNOWS WHOM THEY NAME. Each row is the
+  # Loewenritter row's shape (above: `opens: mandatory`, a last stage over `held_by`, which no claim about a person deposits, so the
+  # duty is never believed met): the first stage is passed when his own ledger holds that the named seat-holder EXISTS (an
+  # `exists:Person` claim, which the boot deposits for the persons he knows), so a member who knows his faction's named rival
+  # answers the goal before the season's news. Basis: canon/03_canonical_timeline.md (the Church against the Einhir revival and
+  # the Restoration evading the Inquisition is the realm's founding conflict at game start); precedent `stages_lowenritter_throne_security` (this file). The lean of the last stage moves toward the pursuit the
+  # goal is most about (liberty for the hunted, doctrine for the hunter, justice for the constitutional rival).
+  - id: stages_restoration_evade_capture
+    for: [goal_restoration_evade_capture]
+    opens: mandatory
+    stages:
+      - id: know_the_hunter
+        term: short
+        predicate: {form: existence, of: subject, kind: Person}
+        pursuits: {liberty: 0.7, individuality: 0.3}
+      - id: stay_free
+        term: medium
+        predicate: {form: relation, of: subject, relation: held_by}
+        pursuits: {liberty: 0.8, individuality: 0.2}
+  - id: stages_church_suppress_restoration
+    for: [goal_church_suppress_restoration]
+    opens: mandatory
+    stages:
+      - id: know_the_heresiarch
+        term: short
+        predicate: {form: existence, of: subject, kind: Person}
+        pursuits: {doctrine: 0.6, stability: 0.4}
+      - id: bring_him_down
+        term: medium
+        predicate: {form: relation, of: subject, relation: held_by}
+        pursuits: {doctrine: 0.7, stability: 0.3}
+  - id: stages_hafenmark_church_influence_suppressed
+    for: [goal_hafenmark_church_influence_suppressed]
+    opens: mandatory
+    stages:
+      - id: know_the_confessor
+        term: short
+        predicate: {form: existence, of: subject, kind: Person}
+        pursuits: {liberty: 0.4, justice: 0.3, stewardship: 0.3}
+      - id: curb_the_confessor
+        term: medium
+        predicate: {form: relation, of: subject, relation: held_by}
+        pursuits: {justice: 0.5, liberty: 0.3, stewardship: 0.2}

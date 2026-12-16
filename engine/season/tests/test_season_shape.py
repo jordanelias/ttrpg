@@ -7221,7 +7221,8 @@ def test_wc_the_fold_binds_what_the_person_bound(monkeypatch):
                           ("p_mid", "Wounded"), ("site_harbour", "Worn"), ("site_harbour", "Resented"), ("site_harbour", "Unfinished"), ("S", "Needy"),
                           ("S", "Market"), ("S", "Settlement"), ("S", "Larder"),
                           ("p_mid", "Complaint"), ("p_high", "Governor"), ("p_mid", "Matter"), ("p_mid", "Accusable"),
-                          ("p_mid", "Party"), ("p_mid", "Restrained")))   # v12 B25.05, B25.03: `petition` forms on a `Complaint` beside a `Governor`; `speak` on a `Matter` (the docketed party); B32.24, B32.25: `determine` on a `Party`, `pardon` on a `Restrained`
+                          ("S", "Restive"),
+                          ("p_mid", "Party"), ("p_mid", "Restrained")))   # v16 B38.84: `riot` forms on a `Restive` place alone (`world_q.riot_place`'s stamp). v12 B25.05, B25.03: `petition` forms on a `Complaint` beside a `Governor`; `speak` on a `Matter` (the docketed party)
     # B12c.22: AND `site_harbour` RIDES AS `Unfinished` (`work`, formed on that class alone since the item; main's merge dropped the `Site` stamp it used to ride on).
     # B12c.13: AND `S` RIDES AS `Larder` (`requisition`, formed on that class alone since the item), the one a seat granting its own act reaches.
     # B12c.14: AND `S` RIDES AS `Market` (`exchange`) AND AS `Settlement` (`migrate`), each formed on its own stamped class alone since the item, on the same ground as `Needy`.
@@ -8800,6 +8801,8 @@ def test_a_verb_is_graded_by_a_contest_or_by_its_task_draw_and_by_nothing_else()
                          "oblige": "a standing", "utter": "a standing", "interview": "a standing", "tie": "a standing",
                          # v12 B25.16: `construe` IS contested (`a proposition`: whether his reading of a writ takes, against the stand-in)
                          "construe": "a proposition",
+                         # v16 B38.84: `riot` IS contested (`a task`: shape (b), Success wears a Site of the place and Failure the rioter's body)
+                         "riot": "a task",
                          # R04.c3/1 B28.02 (PR #711): `give` IS contested (`a standing`: a document reaches its addressee, a tender is service), drawn
                          "give": "a standing",
                          # B32.26 (VB-B commit B4): `pardon` IS contested (`a matter`: whether the bench grants it), measured by `test_vb_b_sittings.py::test_b4_pardon_bands` over 40 seeds

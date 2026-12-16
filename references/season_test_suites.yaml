@@ -40,6 +40,7 @@ suites:
     - b11a_scores_and_obstacle
     - cp_t05_02_self_plea
     - cr34_declared_disposal
+    - constitution
     - cr56_matter_stamped
     - docket_names_its_case_file
     - in45_carry
@@ -227,6 +228,8 @@ suites:
     - route_leg
     - travel
     - thread_operations
+    - aggrieved
+    - gathering
   ch:
     - narrative_dues
     - attention_key

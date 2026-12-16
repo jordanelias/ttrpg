@@ -170,7 +170,7 @@ def test_the_rig_tilts_the_room_and_never_the_turns():
     built = {rig: _build(w, row=row, arranger="p_king", rig=rig) for rig in (0.0, 0.5, 1.0)}
     base, base_card = built[0.0]
     assert (base_card.tilt, base_card.arranged_by, base_card.tilted_against) == (0.0, None, None)
-    power = RUNG_KINDS.index("realm") + A.CONTEXT["regimes"]["crown"]["power"]["polity"]      # his seat's rung and the regime's weight; the weak party holds none
+    power = RUNG_KINDS.index("realm") + A.CONTEXT["constitutions"]["crown"]["power"]["polity"]      # his seat's rung and the constitution's weight; the weak party holds none
     for rig in (0.5, 1.0):
         inp, card = built[rig]
         tilt = rig * fmath.tanh(power / fx.get("power_scale"))
@@ -325,20 +325,20 @@ def test_the_card_promises_what_the_sitting_does():
 
 
 def test_the_dice_weights_come_from_the_rows(monkeypatch):
-    """The built `grounds`' `reason` is the roster's, `rite.reason_lean` the row's plus the regime's, an era's weight is the context
+    """The built `grounds`' `reason` is the roster's, `rite.reason_lean` the row's plus the constitution's, an age's weight is the context
     table's, and the card shows Reason's share of the dice from them; an edit planted in a copy of each moves the built value."""
     w = _world()
     row = ROWS["legal_trial"]
     inp, card = _build(w, row=row)
     assert [(g, r) for g, r, _ in inp.grounds] == [(g, GROUNDS[g]["reason"]) for g in GROUNDS]
-    crown = A.CONTEXT["regimes"]["crown"]
+    crown = A.CONTEXT["constitutions"]["crown"]
     assert inp.rite.reason_lean == row["reason_lean"] + crown["reason_lean"]
     assert dict(inp.dials["moves"]) == {m: (r["effect"], r["draw"]) for m, r in PROCEEDING_MOVES.items()}
     assert dict(inp.dials["reads"]) == {g: r["reads"] for g, r in GROUNDS.items()}
     grounds, ctx = copy.deepcopy(GROUNDS), copy.deepcopy(A.CONTEXT)
     grounds["evidence"]["reason"] = 0.3
-    ctx["regimes"]["crown"]["reason_lean"] = 0.1
-    ctx["eras"]["plain"]["evidence"] = 1.4
+    ctx["constitutions"]["crown"]["reason_lean"] = 0.1
+    ctx["ages"]["plain"]["evidence"] = 1.4
     monkeypatch.setattr(S, "GROUNDS", grounds)
     monkeypatch.setattr(S, "CONTEXT", ctx)
     moved, moved_card = _build(w, row=row)
