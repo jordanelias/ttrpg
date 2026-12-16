@@ -1343,10 +1343,15 @@ verbs:
     # BAND (H-98): a yielder stands, `Wounded` off his own tracker. LIMIT, stated: a yield with no wound (`Untouched`) writes
     # nothing, so no effect runs to earn the kind and it reports `contest.undecided`, `capture`'s stated limit; under
     # `blood` the yielder is wounded by construction (the stop is the first wound).
+    # B28.37 (v14 D-23, D-37): `Felled` and `Wounded` gain `Person.stance` -- a duel whose ending is decided leaves each party
+    # standing B28.05's forgiveness mark toward the other (`_eff_kill`); the kind it earns, `stance.moved`, is not declared here,
+    # so the mark rides no Event. `Untouched` runs no effect and settles nothing.
+    # B28.07 (S1-D edit 6a): and `Record.stages` -- the challenge the duel answered is SPENT (`world_q.SPENT_STAGE`, written by
+    # `_eff_kill` at either band), so `world_q.challenges_heard` no longer hears it and no second `accept` forms on it.
     writes:
       Declared:     []
-      Felled:       ["Person.body", "Person.exists", "Tenure.until", "Person.capability", "Person.body_ceiling"]
-      Wounded:      ["Person.body", "Person.capability", "Person.body_ceiling"]
+      Felled:       ["Person.body", "Person.exists", "Tenure.until", "Person.capability", "Person.body_ceiling", "Person.stance", "Record.stages"]
+      Wounded:      ["Person.body", "Person.capability", "Person.body_ceiling", "Person.stance", "Record.stages"]
       Untouched:    []
     emits:
       Declared:    ["accept.declared"]

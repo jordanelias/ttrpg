@@ -185,7 +185,8 @@ def test_a_challenge_mints_a_record_whose_stakes_hold_the_term_and_whose_terms_h
     w, _ = _challenged("blood")
     rec = w.records["rec:ch0"]
     assert rec.kind == "challenge"
-    assert rec.subject_matter == {"terms": ACC, "to": [ACC], "stakes": "blood", "challenger": CHAL, "force": "Success"}   # B28.06: the issue's band (`challenge_at_success`)
+    assert rec.subject_matter == {"terms": ACC, "to": [ACC], "stakes": "blood", "challenger": CHAL, "force": "Success",   # B28.06: the issue's band (`challenge_at_success`)
+                                  "grounds": []}            # B28.38: the dispute is answered by hand here (`_a_dispute_behind_every_challenge`), so no wrong grounds it
     assert world_q.stakes_of(w, rec.id) == "blood" != rec.subject_matter["terms"]     # the key split
     assert any(t.kind == "hold" and t.subject == CHAL and t.object == rec.id and t.live for t in w.tenures)
 

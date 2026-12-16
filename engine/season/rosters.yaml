@@ -227,7 +227,10 @@ rosters:
       # drop the kind, `challenge` writes nothing and `accept` takes a person as its subject.]
       # B28.06 (S1-D §3; W3-4a: a document's band is `force`, U1 §3): `force` is the band the issue reached, written by `_eff_challenge` alone, the
       # writ's key and spelling (`dispensation`'s `force`, `_eff_issue`); `None` on an undrawn (hand-folded) challenge.
-      challenge:    [terms, to, stakes, challenger, force]
+      # B28.38 (v14 D-23; c_feud BS-8): `grounds` is the list of the challenger's deed-claim ids his dispute with the challenged rests on
+      # (`queries/person_q.py::dispute_grounds`, one per distinct deed), written by `_eff_challenge`, so wrong -> challenge -> accept is read
+      # off the Record. [ASSUMPTION; medium; Jordan to correct; revert: drop the key and its write.]
+      challenge:    [terms, to, stakes, challenger, force, grounds]
       # A STANDING ORDER (B10-12, `marshal`), minted by `marshal`
       # (`loop/effects_information.py::_eff_marshal`) into the marshal's hand through `_mint_document`, the one mint. `at`
       # is the settlement the order is read about (the side's place: the attacker's origin, the defender's target),
