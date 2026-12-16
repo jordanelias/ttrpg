@@ -388,19 +388,17 @@ def test_swapping_bears_moves_p_carried_over_200_seeds():
     assert free["for"] == free["against"]
 
 
-def test_silence_adds_levels_only_where_the_row_lists_it():
+def test_silence_is_recorded_only_where_the_row_lists_it():
     """KERN_B check 5 (silence is a fault where the row lists it): one sitting, the other side (`against`) presenting its item, the bearer (`for`) holding one in the
     room and resting both rounds, so the bearer rests twice with nothing of his standing on the rung. The rite's `faults` is the row's list (`sigma._rite_of` stores
-    it) and the module records only what it lists: with `faults=()` nothing is recorded and no level is owed; with `("silence",)` the bearer's side owes two levels
-    for each silence; with all four the sitting is the same as with silence alone (no other fault's condition holds here). At the shipped dials `fault_step` is nil
-    and a level costs nothing on the draw, so the closing draw is read with `fault_step` set: the net falls under silence by the levels owed and not at all under
-    `faults=()`, on the same key. FALSIFIER: a module that records a fault its rite does not list gives `faults=()` the silence levels. CONTROL: the arms differ in
-    one cell, the rite's list; the room, the decider, the keys and the dials are the same."""
+    it) and the module records only what it lists: with `faults=()` nothing is recorded; with `("silence",)` the sitting records silence for each rest; with all four the
+    sitting is the same as with silence alone (no other fault's condition holds here). FALSIFIER: a module that records a fault its rite does not list gives `faults=()`
+    the silence. CONTROL: the arms differ in one cell, the rite's list; the room, the decider and the keys are the same."""
     from dataclasses import replace
 
     from ..data.rosters import PROCEEDING_FAULTS
     from ..queries.inputs import Choice, Item
-    from .test_sc_proceeding_module import P, _bench, _dials, _key, _pick
+    from .test_sc_proceeding_module import P, _bench, _key, _pick
 
     rest = _pick("none")
 
@@ -413,16 +411,12 @@ def test_silence_adds_levels_only_where_the_row_lists_it():
     for name, listed in arms.items():
         inp = _bench("bench", 1, turns=2, faults=listed, admits=("record",))
         room = tuple(replace(p, items=(Item(f"i_{p.id}", "record", 1.0),)) if p.side else p for p in inp.room)
-        assert inp.rite.bears == "for" and inp.rite.faults == listed and inp.dials["fault_step"] is None
-        priced = replace(inp, room=room, dials=_dials(fault_step="minor"))
-        ran[name] = [(P.proceed(replace(inp, room=room), _key("silence", i), decide=decide), P.proceed(priced, _key("silence", i), decide=decide)) for i in range(20)]
+        assert inp.rite.bears == "for" and inp.rite.faults == listed
+        ran[name] = [P.proceed(replace(inp, room=room), _key("silence", i), decide=decide) for i in range(20)]
     checked = 0
-    for (n0, p0), (n1, p1), (n4, p4) in zip(ran["none"], ran["silence"], ran["all"]):
-        assert (n0.faults, n0.state.levels) == ((), ()) == (p0.faults, p0.state.levels)
-        assert (n1.faults, n1.state.levels) == (("silence",) * 2, (("for", 2),) * 2) == (n4.faults, n4.state.levels)
-        (_, m0), (_, m1), (_, m4) = p0.verdicts[0], p1.verdicts[0], p4.verdicts[0]
-        assert m0.ob == m1.ob == m4.ob and m1.net < m0.net and m1.net == m4.net, (m0, m1, m4)      # levels owed are leverage taken from `for`, never an obstacle term
-        assert n0.verdicts[0][1] == n1.verdicts[0][1]                       # the control: at the shipped nil `fault_step` the levels owed cost the draw nothing
+    for n0, n1, n4 in zip(ran["none"], ran["silence"], ran["all"]):
+        assert n0.faults == ()
+        assert n1.faults == ("silence",) * 2 == n4.faults
         checked += 1
     assert checked >= 20
 

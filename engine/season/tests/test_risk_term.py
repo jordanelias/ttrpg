@@ -1,11 +1,10 @@
 """B10.31 (`02_CHAR_what_an_act_risks` edits 1-5) -- WHAT AN ACT RISKS: `decision/choose.py::score_terms`' `risk`, the tuple's fifth element
 (`(pursuit, stance, fit, aim, risk, duty)`), on a candidate whose row contests a prize `rosters.yaml: bodily_prizes` lists. Lane: the season loop.
 
-    risk = - risk_gain * exposed * (1 - chance) * (1 + body_band_penalty) * nerve
+    risk = - risk_gain * exposed * (1 - chance) * (1 + body_band_penalty)
 
 THE FALSIFIERS: a candidate whose row contests no bodily prize changing score at any gain (the term leaked); a wounded person ranking an exposed
-act no lower than a whole one (the body does not reach the term); a low-Spirit person ranking an exposed act no lower than a high-Spirit one at a
-non-zero `nerve_gain` (the uses row does not reach the term). The realm-hash half (`risk_gain` 0: `build_realm(0)` one-season hash equal to the
+act no lower than a whole one (the body does not reach the term). The realm-hash half (`risk_gain` 0: `build_realm(0)` one-season hash equal to the
 tree before) is a reading recorded at the commit, not pinned here.
 """
 from __future__ import annotations
@@ -15,7 +14,6 @@ from types import SimpleNamespace
 import pytest
 
 from engine.substrate.descriptors import PURSUITS
-from ..data import rosters as R
 from ..data.fixtures import DEFAULT_FIXTURES
 from ..data.verbs import VERB_TABLE
 from ..decision import choose as CH
@@ -26,20 +24,18 @@ _SUBJECT = "p_risk_x"            # the one referent: a person no one holds a sta
 _VERBS = sorted(VERB_TABLE)
 
 
-def _fx(gain, nerve=0.0):
+def _fx(gain):
     """Temperature 0 (the score order alone) and the believed-odds factor off, so a chance is asked only by the risk term."""
     return (DEFAULT_FIXTURES.sweep("choice_temperature", 0).sweep("odds_weighting", "none")
-            .sweep("risk_gain", gain).sweep("nerve_gain", nerve))
+            .sweep("risk_gain", gain))
 
 
-def _person(pid, body=1000, spirit=None):
+def _person(pid, body=1000):
     """A person holding one pursuit (so the field's scores spread across the verb table, which is what lets a drop in one term change a RANK)
-    and, where given, a Spirit. Two persons built with the same arguments but one are identical but for it."""
+    and a body. Two persons built with the same arguments but one are identical but for it."""
     p = Person(id=pid, name=pid)
     p.pursuits = {PURSUITS[0]: 5.0}
     p.body = body
-    if spirit is not None:
-        p.attributes = {"attr.spirit.will": spirit}
     return p
 
 
@@ -52,14 +48,14 @@ def _unexposed(verb):
     return not VERB_TABLE[verb].contests and verb not in CH.BODILY_LICENSING_VERBS
 
 
-def _rank(p, gain, monkeypatch, nerve=0.0):
+def _rank(p, gain, monkeypatch):
     """`make_ranker`'s real order of one candidate per verb of the table, on `_SUBJECT`."""
     monkeypatch.setattr(CH, "opening_set", lambda person, view, question, fx: [Candidate(v, _SUBJECT) for v in _VERBS])
-    return [c.verb for c in CH.make_ranker(_fx(gain, nerve))(p, SimpleNamespace(question=SimpleNamespace(occasions=()), odds=None))]
+    return [c.verb for c in CH.make_ranker(_fx(gain))(p, SimpleNamespace(question=SimpleNamespace(occasions=()), odds=None))]
 
 
-def _terms(p, verb, gain, nerve=0.0, odds=None):
-    fx = _fx(gain, nerve)
+def _terms(p, verb, gain, odds=None):
+    fx = _fx(gain)
     return CH.score_terms(p, Candidate(verb, _SUBJECT), fx, CH.deliberation_memo(p, fx), odds)
 
 
@@ -106,22 +102,6 @@ def test_an_uncontested_candidate_is_unchanged_at_any_gain(gain):
         assert _terms(p, v, gain) == _terms(p, v, 0.0), f"{v} contests no bodily prize and scored differently at risk_gain {gain}"
         checked += 1
     assert checked >= 20
-
-
-def test_spirit_moves_exposed_acts_through_the_uses_row(monkeypatch):
-    row = R.CapabilityUse(use="choice_exposure", role="judgement", key="attr.spirit.will", side="actor", gain="nerve_gain")
-    shipped = R.capability_uses()
-    low, high = _person("p_risk_lo", spirit=1), _person("p_risk_hi", spirit=7)
-    exposed = [v for v in _VERBS if _bodily(v)]
-    # no row ships: with none planted the two read alike whatever Spirit they hold
-    assert [_terms(low, v, 1.0, -0.5)[4] for v in exposed] == [_terms(high, v, 1.0, -0.5)[4] for v in exposed]
-    monkeypatch.setattr(R, "capability_uses", lambda: shipped + (row,))
-    rl, rh = _rank(low, 1.0, monkeypatch, -0.5), _rank(high, 1.0, monkeypatch, -0.5)
-    for v in exposed:
-        assert rl.index(v) > rh.index(v), f"{v}: the low-Spirit person did not rank it lower ({rh.index(v)} vs {rl.index(v)})"
-        assert _terms(low, v, 1.0, -0.5)[4] < _terms(high, v, 1.0, -0.5)[4] < 0.0
-        assert _terms(low, v, 1.0, 0.0)[4] == _terms(high, v, 1.0, 0.0)[4]       # at nerve_gain 0 the row reads 1.0 for both
-    assert all(_terms(low, v, 1.0, -0.5)[4] == 0.0 for v in _VERBS if _unexposed(v))
 
 
 def test_a_better_believed_chance_lowers_the_risk():

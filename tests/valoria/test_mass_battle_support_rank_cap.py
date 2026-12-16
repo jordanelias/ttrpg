@@ -204,7 +204,7 @@ def _engaged_by_resolve_field(monkeypatch, weight):
     monkeypatch.setattr(massbattle, '_run_and_grade', lambda unit_a, unit_b, *a, **k: seen.append(unit_a) or {})
     massbattle.resolve_field(MassBattleInput(
         weights=((weight,), (10,)), territory=None, fort_level=0.0, stances=(0.0, 0.0), walls_dr=None, origin=None,
-        loyalties=(0.0, 0.0), loyalty_gain=0, geography={}, condition_scale=SCALE), draw.seeded(draw.H2("test_mass_battle_support_rank_cap", 1)))
+        geography={}, condition_scale=SCALE), draw.seeded(draw.H2("test_mass_battle_support_rank_cap", 1)))
     assert len(seen) == 1
     atom = seen[0].units[0]
     ids = atom.cell_ids()

@@ -3683,9 +3683,7 @@
           "social_roll": "seam/wrappers/sigma.py::contest_input",
           "fight": "seam/wrappers/combat.py::combat_input -> PersonalCombatInput (applied by the module: the fight's attribute input is the six attributes on `PersonalCombatInput.attributes`, sigma-assembled in `modules/combat`, so the site carries no host-side `edge` row and `advantage_sigma` adds no second attribute term to a fight)",
           "kit": "combat_systems.act_cost's caller -- no reader of this row on this tree; B05 (CAP B1, B7) builds it",
-          "told_claim_credit": "queries/person_q.py::competence",
           "choice_temper": "decision/choose.py::temper",
-          "choice_exposure": "decision/choose.py::nerve",
           "own_state_gate": "queries/person_q.py::OwnStateReader",
           "crisis": "loop/resolve.py::_crisis_net_sigma",
           "notice": "epistemic.py::notice",
@@ -4981,20 +4979,9 @@
             "to"
           ]
         },
-        "intent_claim": {
-          "source": "v9 IN-16, telling `T7` (G9, declared intent; `workplans/valoria_master_workplan_v9_part4.md`, `ED-IN-0282`): *\"a teller may tell a hearer an act they have CHOSEN-AND-NOT-YET-DONE, as a position and a claim kind\"*.",
-          "note": "THE CLAIM KIND A DECLARED INTENT IS. `decision/choose.py::declare_intents` mints it at CHOOSE, through `queries/person_q.py::intent_said`, onto a telling's `said`, so the told deposit lands it in each hearer's ledger as `(teller, <stem>:<verb>, ((name, id), ...))`: `claim.predicate` is the STEM, the intended act's verb its argument, and `values` are the operand names of the intended act whose ids the value carries, in this order. `queries/world_q.py::named` reads those ids back (through `person_q.intent_named`), so a hearer whose reach covers a person or place the intent names is raised a `claim_landed` question about the teller. \u26a0 NOT A CELL: the stem is refused at import if it is a `requires` grammar stem (it would read as a world fact and `record` would pair it), the `seen` predicate, the `content:` predicate or an emitted event kind (`person_q._check_intent_claim`). Whether the act was later done is not read by anything (`hole_register.yaml` `H-191`).",
-          "claim": {
-            "predicate": "intent"
-          },
-          "values": [
-            "subject",
-            "to"
-          ]
-        },
         "absence_claim": {
           "source": "B11.83 (`U5c_VERBS_residue` \u00a73 steps 1 and 3; SOCIAL1 D2, decision register D-46: a man who seeks someone who is not there is refused, learns nothing and forms the same act again).",
-          "note": "THE CLAIM A REFUSAL ON THE `with` CONJUNCT TEACHES ITS ACTOR: `(<the person sought>, absent, <the rung the refused act stood at>)`, firsthand, deposited by `loop/witness.py::witness` to the ACTOR ALONE (whatever `observation_deposit_mode`: the claim is his reading, not an Event's public payload) when the read that decided the refusal is a `with` read the world answered False. A `with` read is observed and never deposited (`WORLD_ONLY_STEMS`: the person side cannot answer it), so this is the one claim the refusal leaves of it; a read the world could not answer (UNKNOWN: no place) teaches nothing. The value is the place, so a reader can ask whether the absence was HERE. A bare stem, held by the checks at the predicate's reader: not a `requires` grammar stem, not the `seen` or `content:` predicate, not an emitted event kind (`loop/witness.py`). No roster of claim predicates existed for it to join: the deposits' predicates are declared one roster each (`observation_terms.deposit`, `record_content`, `intent_claim`), and so is this one. `queries/person_q.py::present_persons` reads it back (B11.84): a person the holder's newest `absent` claim names is left out until a newer firsthand sighting.",
+          "note": "THE CLAIM A REFUSAL ON THE `with` CONJUNCT TEACHES ITS ACTOR: `(<the person sought>, absent, <the rung the refused act stood at>)`, firsthand, deposited by `loop/witness.py::witness` to the ACTOR ALONE (whatever `observation_deposit_mode`: the claim is his reading, not an Event's public payload) when the read that decided the refusal is a `with` read the world answered False. A `with` read is observed and never deposited (`WORLD_ONLY_STEMS`: the person side cannot answer it), so this is the one claim the refusal leaves of it; a read the world could not answer (UNKNOWN: no place) teaches nothing. The value is the place, so a reader can ask whether the absence was HERE. A bare stem, held by the checks at the predicate's reader: not a `requires` grammar stem, not the `seen` or `content:` predicate, not an emitted event kind (`loop/witness.py`). No roster of claim predicates existed for it to join: the deposits' predicates are declared one roster each (`observation_terms.deposit`, `record_content`), and so is this one. `queries/person_q.py::present_persons` reads it back (B11.84): a person the holder's newest `absent` claim names is left out until a newer firsthand sighting.",
           "claim": {
             "predicate": "absent"
           }
@@ -5512,19 +5499,13 @@
         "proceeding_faults": {
           "source": "HEAR_B (`05_SC_playable_hearing_B.md`) \"Faults\": a fault is a condition on the typed board, and none names a winner.",
           "cite": "B24.03",
-          "note": "THE FAULTS A SITTING RECORDS, in the order HEAR_B states them; a rite lists those that apply. Each is a condition on the board and a cost on the closing draw, never a verdict: no row names a winner or a side, and the bench may still find for the party at fault. `self_contradiction` -- two standing items of one side disagree: the lighter is struck, one level against that side. `silence` -- the bearing side rests with nothing standing on the rung, or the other side rests under an unanswered standing item: two levels against that side on the closing draw, never an automatic concession. `forgery_found` -- recorded only by an `answer` graded Overwhelming: every item of the forged Record's origin is struck. `irrelevance` -- an item entered off the rung tried enters at half weight and counts the fault. The conditions are read by the sitting's code by id. [ASSUMPTION; Jordan to correct: the four ids and the order -- basis: HEAR_B's \"Faults\" paragraph, which is design intent, not code.]",
+          "note": "THE FAULTS A SITTING RECORDS, in the order HEAR_B states them; a rite lists those that apply. Each is a condition on the board, never a verdict: no row names a winner or a side, and the bench may still find for the party at fault. `self_contradiction` -- two standing items of one side disagree: the lighter is struck. `silence` -- the bearing side rests with nothing standing on the rung, or the other side rests under an unanswered standing item. `forgery_found` -- recorded only by an `answer` graded Overwhelming: every item of the forged Record's origin is struck. `irrelevance` -- an item entered off the rung tried enters at half weight and counts the fault. The conditions are read by the sitting's code by id. [ASSUMPTION; Jordan to correct: the four ids and the order -- basis: HEAR_B's \"Faults\" paragraph, which is design intent, not code.]",
           "values": [
             "self_contradiction",
             "silence",
             "forgery_found",
             "irrelevance"
-          ],
-          "levels": {
-            "self_contradiction": 1,
-            "silence": 2,
-            "forgery_found": 0,
-            "irrelevance": 0
-          }
+          ]
         },
         "proceeding_ends": {
           "source": "V2 p2 \u00a7C.5 -- the three ends of a sitting.",
@@ -6297,13 +6278,6 @@
               "role": "threshold",
               "key": "attr.body.strength",
               "side": "each"
-            },
-            {
-              "use": "told_claim_credit",
-              "role": "judgement",
-              "key": "attr.social.attunement",
-              "side": "actor",
-              "gain": "competence_gain"
             },
             {
               "use": "choice_temper",
@@ -9695,7 +9669,7 @@
               }
             ]
           },
-          "requires_typed_note": "PLAN POSITION IN-10 (#453 \u00a710.1, *`issue` joins the known-person fan for `to`*): `terms` IS THE CELL'S THIRD CONJUNCT (with `executors` and `authority`, below), AND ITS JOB IS TO BIND `subject`. A computed `issue` would otherwise bind `subject` and `to` to the question's ONE referent, so every writ's `terms` would name its own executor (`loop/effects_information.py::_eff_issue`) -- and a warrant read off such a writ would have the holder arrest himself. A cell binding `subject` beside `to` puts `to` in `TypedRequires.known_person_operands` (`data/requires.py`: the fan is empty for a cell binding `to` alone), so `decision/options.py::operand_bags` forms one `issue` per person the issuer knows and `data/verbs.py::act_key` keys each act by `subject>to`: the referent is the writ's `terms`, a known person its executor. [ASSUMPTION; medium; Jordan to correct; revert: an unpriced `terms` clause, which the grammar cannot write (a keyed row names every conjunct, and no form holds of every referent)] WHAT THE CONJUNCT ASKS: the issuer HOLDS A CLAIM ON THE TERMS (`own_ledger`, \u00a7F.24a form 6, `tell`'s form) -- a writ is about something its issuer knows of. It is the weakest clause the grammar can write on a referent of any class: a `claim_landed` referent is a claim the issuer holds, so it never refuses one. Refused, it is `issue.refused` -- the issuer, not the seat, said no. \u26a0 TWO SHAPES CONSIDERED AND NOT TAKEN: the seat's purview over the terms (`Basis` `purview`) REFUSES A PROPOSITION, which has no place -- so a covenant dispensation, whose `terms` is a Proposition (#453 K-54, `commit`'s route), could never be issued; and r2 `02` \u00a7A.6's `existence of subject kind Proposition` refuses a warrant, whose `terms` is a person (#453 \u00a710.1, `arrest`/`seize`). \u26a0 A NAMED `own_ledger` CONJUNCT CARRIES `said` (`decision/options.py::opening_set`, telling `T4`), and a Candidate with nothing to say is declined: an `issue` act's payload holds the issuer's newest claim on the terms. Nothing reads it off an `issue` -- WITNESS reads `said` on `news.told` only, and the mint reads the kind's keys -- except `decision/choose.py::declare_intents`, which treats any act carrying `said` as a telling at a swept `intent_disclosure` > 0 (shipped 0). The Person clause stays on the executor alone: `terms` may name a person, a Record, a place or a Proposition. THE OTHER TWO CONJUNCTS, which the fold refuses (\u00a7F.24a calls this cell *'a constraint on the well-formedness of the Act'*). `executors` -- *scope enumerates EXECUTORS, not places*: the addressee (`to`, the dispensation's addressee key) exists and is a PERSON, so a writ addressed to a rung is refused. `authority` -- `Basis` (\u00a7F.24a form 7) with the `command` rule (B21.20, `16_PESSIMIST_FA_C` edit 2, A-22): the issuing seat COMMANDS the executor (`queries/world_q.py::commands`: sworn to the seat, the holder of a seat it may revoke, or unseated in its land), asked of the seat exercised, not whoever lives in its land. REVERT: `basis: purview`, the issuing seat's purview reaching where the executor lives (`04:330`). \u26a0 ONE EXECUTOR PER ACT: `existence` reads one id, and `decision/options.py::_from_content_claim` collapses a held writ's addressee list to its one member or declines; a hand-built act naming several is outside what this cell can ask.",
+          "requires_typed_note": "PLAN POSITION IN-10 (#453 \u00a710.1, *`issue` joins the known-person fan for `to`*): `terms` IS THE CELL'S THIRD CONJUNCT (with `executors` and `authority`, below), AND ITS JOB IS TO BIND `subject`. A computed `issue` would otherwise bind `subject` and `to` to the question's ONE referent, so every writ's `terms` would name its own executor (`loop/effects_information.py::_eff_issue`) -- and a warrant read off such a writ would have the holder arrest himself. A cell binding `subject` beside `to` puts `to` in `TypedRequires.known_person_operands` (`data/requires.py`: the fan is empty for a cell binding `to` alone), so `decision/options.py::operand_bags` forms one `issue` per person the issuer knows and `data/verbs.py::act_key` keys each act by `subject>to`: the referent is the writ's `terms`, a known person its executor. [ASSUMPTION; medium; Jordan to correct; revert: an unpriced `terms` clause, which the grammar cannot write (a keyed row names every conjunct, and no form holds of every referent)] WHAT THE CONJUNCT ASKS: the issuer HOLDS A CLAIM ON THE TERMS (`own_ledger`, \u00a7F.24a form 6, `tell`'s form) -- a writ is about something its issuer knows of. It is the weakest clause the grammar can write on a referent of any class: a `claim_landed` referent is a claim the issuer holds, so it never refuses one. Refused, it is `issue.refused` -- the issuer, not the seat, said no. \u26a0 TWO SHAPES CONSIDERED AND NOT TAKEN: the seat's purview over the terms (`Basis` `purview`) REFUSES A PROPOSITION, which has no place -- so a covenant dispensation, whose `terms` is a Proposition (#453 K-54, `commit`'s route), could never be issued; and r2 `02` \u00a7A.6's `existence of subject kind Proposition` refuses a warrant, whose `terms` is a person (#453 \u00a710.1, `arrest`/`seize`). \u26a0 A NAMED `own_ledger` CONJUNCT CARRIES `said` (`decision/options.py::opening_set`, telling `T4`), and a Candidate with nothing to say is declined: an `issue` act's payload holds the issuer's newest claim on the terms. Nothing reads it off an `issue` -- WITNESS reads `said` on `news.told` only, and the mint reads the kind's keys. The Person clause stays on the executor alone: `terms` may name a person, a Record, a place or a Proposition. THE OTHER TWO CONJUNCTS, which the fold refuses (\u00a7F.24a calls this cell *'a constraint on the well-formedness of the Act'*). `executors` -- *scope enumerates EXECUTORS, not places*: the addressee (`to`, the dispensation's addressee key) exists and is a PERSON, so a writ addressed to a rung is refused. `authority` -- `Basis` (\u00a7F.24a form 7) with the `command` rule (B21.20, `16_PESSIMIST_FA_C` edit 2, A-22): the issuing seat COMMANDS the executor (`queries/world_q.py::commands`: sworn to the seat, the holder of a seat it may revoke, or unseated in its land), asked of the seat exercised, not whoever lives in its land. REVERT: `basis: purview`, the issuing seat's purview reaching where the executor lives (`04:330`). \u26a0 ONE EXECUTOR PER ACT: `existence` reads one id, and `decision/options.py::_from_content_claim` collapses a held writ's addressee list to its one member or declines; a hand-built act naming several is outside what this cell can ask.",
           "counterparty": "to",
           "counterparty_note": "PLAN POSITION `19`: THE EXECUTOR IS THE SECOND SIDE, AND AN ISSUER IS NOT HIS OWN. `petition`'s precedent exactly: its typed cell binds `to`, and `opening_set` forms no Candidate whose `to` is the person -- a writ a man addresses to himself would EXECUTE (he is a person, and his seat's purview reaches his own home) and mint a document that orders nobody, a constant scene tax the fold could never refuse.",
           "writes": {

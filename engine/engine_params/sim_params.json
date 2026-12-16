@@ -3,11 +3,11 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 125,
-    "total": 584,
-    "uncited": 459,
+    "total": 576,
+    "uncited": 451,
     "of_which_assumption_grade": 7
   },
-  "count": 584,
+  "count": 576,
   "by_module": {
     "engine.dice_engine": 13,
     "engine.season": 52,
@@ -16,7 +16,7 @@
     "fieldwork": 15,
     "overview": 5,
     "threadwork": 28,
-    "engine.season.settings": 293,
+    "engine.season.settings": 285,
     "engine.season.realm": 10
   },
   "params": [
@@ -53760,17 +53760,6 @@
       "citation_grade": null
     },
     {
-      "key": "engine.season.settings.entrenchment_seasons",
-      "name": "entrenchment_seasons",
-      "value": 60,
-      "kind": "scalar",
-      "module": "engine.season.settings",
-      "file": "engine/season/data/fixtures.py",
-      "note": "",
-      "citation": null,
-      "citation_grade": null
-    },
-    {
       "key": "engine.season.settings.pool_default",
       "name": "pool_default",
       "value": 2,
@@ -54532,17 +54521,6 @@
       "citation_grade": null
     },
     {
-      "key": "engine.season.settings.field_morale_loyalty_gain",
-      "name": "field_morale_loyalty_gain",
-      "value": 0,
-      "kind": "scalar",
-      "module": "engine.season.settings",
-      "file": "engine/season/data/fixtures.py",
-      "note": "`H-148`, swept 0 (control, SHIPPED) / 0.4 / 1",
-      "citation": null,
-      "citation_grade": null
-    },
-    {
       "key": "engine.season.settings.field_walls_dr",
       "name": "field_walls_dr",
       "value": 3,
@@ -54750,17 +54728,6 @@
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
       "note": "B25.20, swept 0 (control) / 0.5 (SHIPPED) / 1.0",
-      "citation": null,
-      "citation_grade": null
-    },
-    {
-      "key": "engine.season.settings.intent_disclosure",
-      "name": "intent_disclosure",
-      "value": 0.0,
-      "kind": "scalar",
-      "module": "engine.season.settings",
-      "file": "engine/season/data/fixtures.py",
-      "note": "`H-190`, swept 0 (control, SHIPPED) / 0.5 / 1.0",
       "citation": null,
       "citation_grade": null
     },
@@ -54978,17 +54945,6 @@
       "citation_grade": null
     },
     {
-      "key": "engine.season.settings.record_concluders",
-      "name": "record_concluders",
-      "value": 0,
-      "kind": "scalar",
-      "module": "engine.season.settings",
-      "file": "engine/season/data/fixtures.py",
-      "note": "B11.75, swept 0 (control, SHIPPED) / 1",
-      "citation": null,
-      "citation_grade": null
-    },
-    {
       "key": "engine.season.settings.telling_privacy",
       "name": "telling_privacy",
       "value": 0.0,
@@ -55007,17 +54963,6 @@
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
       "note": "`H-199`, swept 0 (control) / 0.5 (SHIPPED) / 1.0",
-      "citation": null,
-      "citation_grade": null
-    },
-    {
-      "key": "engine.season.settings.competence_gain",
-      "name": "competence_gain",
-      "value": 0.0,
-      "kind": "scalar",
-      "module": "engine.season.settings",
-      "file": "engine/season/data/fixtures.py",
-      "note": "`H-200`, swept 0 (control, SHIPPED) / 0.5 / 1.0",
       "citation": null,
       "citation_grade": null
     },
@@ -55139,17 +55084,6 @@
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
       "note": "`H-421`, swept 0 (control) / 3 / 5 (live, SHIPPED)",
-      "citation": null,
-      "citation_grade": null
-    },
-    {
-      "key": "engine.season.settings.attribute_level",
-      "name": "attribute_level",
-      "value": "minor",
-      "kind": "other",
-      "module": "engine.season.settings",
-      "file": "engine/season/data/fixtures.py",
-      "note": "`H-422`, swept None (control) / minor (live, SHIPPED) / moderate",
       "citation": null,
       "citation_grade": null
     },
@@ -55513,17 +55447,6 @@
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
       "note": "`H-479`, swept 0.25 / 0.5 (SHIPPED) / 0.75",
-      "citation": null,
-      "citation_grade": null
-    },
-    {
-      "key": "engine.season.settings.nerve_gain",
-      "name": "nerve_gain",
-      "value": 0.0,
-      "kind": "scalar",
-      "module": "engine.season.settings",
-      "file": "engine/season/data/fixtures.py",
-      "note": "`H-480`, swept 0 (control, SHIPPED) / -0.25 / -0.5",
       "citation": null,
       "citation_grade": null
     },
@@ -56641,17 +56564,6 @@
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
       "note": "",
-      "citation": null,
-      "citation_grade": null
-    },
-    {
-      "key": "engine.season.settings.effect_rate_gain",
-      "name": "effect_rate_gain",
-      "value": 0,
-      "kind": "scalar",
-      "module": "engine.season.settings",
-      "file": "engine/season/data/fixtures.py",
-      "note": "`H-562`, swept 0 (control, SHIPPED) / 0.5 / 1",
       "citation": null,
       "citation_grade": null
     },

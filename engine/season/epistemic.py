@@ -1071,8 +1071,7 @@ def _term_why(w: "World", e: "Event", act, pid: str) -> Optional[str]:
 
     ⚠ WHETHER HE CONNECTS THEM IS ONE KEYED DRAW, AND ONLY FOR A WITNESS WHO HOLDS AN ANTECEDENT. His channel supplying the term
     (`supplied_by`: `co_located`, `witness_key`, never `document_key`) makes him eligible, holding the antecedent makes the draw
-    worth taking, and `draw(pid, "why:<event id>")` decides it, keyed so that no other stream moves (`intent_disclosure`'s
-    precedent, `H-190`). A well-placed witness still misses it sometimes. ⚠ THE ACTOR IS NOT DRAWN FOR: *a person always knows his own
+    worth taking, and `draw(pid, "why:<event id>")` decides it, keyed so that no other stream moves. A well-placed witness still misses it sometimes. ⚠ THE ACTOR IS NOT DRAWN FOR: *a person always knows his own
     act* (`state/carriers.py::Claim.doer`) is an eligibility fact and not an outcome, so where `pid` is the actor the answer is the
     claim his Scene's question rode on (`_occasion_claim`), at any chance above 0. The chance is range-checked here, whenever the
     term is read, and a value outside [0, 1] raises."""

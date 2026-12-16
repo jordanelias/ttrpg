@@ -48,7 +48,7 @@ from ..data.matrix import Step
 # imports `person_q` and `data/`); `_stance_arm` calls it, and `confliction` (IN-08 6f,
 # the derived Query's caller, ID-13).
 from ..queries.person_q import (
-    believed_capability, cited_support, confliction, deed_align, intent_named, intent_said, ledger_weigh, recent_claims, refused_before, regard, stance_toward,
+    believed_capability, cited_support, confliction, deed_align, ledger_weigh, recent_claims, refused_before, regard, stance_toward,
     named_station, office_factions, own_station,     # B21d.05: `duty_term`'s office and station readers
     officers_named,                                  # B21d.06: the Church officers his own ledger names (`band_stance`)
     holders_named,                                   # v14 B49.03: who his own ledger names as holding a seat (`_stance_arm`'s Office subject)
@@ -65,7 +65,7 @@ from ..trace_log import TRACE
 # `seat_of` is `options.py`'s own G3 helper (`via=seat_of(...)`, below).
 from .options import VIOLENT_OPPONENT_VERBS, containing_rung_of, opening_set, project, refusal_tolerance, scruple, seat_of
 from .options import subject_is_opponent     # B21d.06: the opponent rule `band_stance`'s Church decline reads
-# `options.py`'s one reader of a `judgement` row (`competence` is its other caller), under public names here: a call, not a copy (B10.28; CR-93 premise correction 2).
+# `options.py`'s one reader of a `judgement` row, under public names here: a call, not a copy (B10.28; CR-93 premise correction 2).
 from .options import _judgement_factor as judgement_factor, _judgement_rows as judgement_rows
 # B21d.05: the war context's one reader (`duty_term`'s waiver of the price of `accept`), under a public name here, as the two above.
 from .options import _war_context as war_context
@@ -77,8 +77,6 @@ NPC_EFFORTS = roster("npc_efforts")
 # B10.28: the use row that carries a person's own factor on the choice temperature (`rosters.yaml: tables.capability_uses`); a site
 # renamed there refuses here at import, so `temper` cannot read no row and pass silently as 1.0.
 CHOICE_TEMPER = require_use_site("choice_temper")
-# B10.31: the use row that carries a person's own factor on the `risk` term (`nerve`); no row ships, and a site renamed there refuses here at import.
-CHOICE_EXPOSURE = require_use_site("choice_exposure")
 
 
 _STANCE_SCALE_LOW = 0.2   # [canonical: engine/season/data/fixtures.py §stance_scale (H-464): the gentlest swept value; 0 and STANCE_MAX are the arm's off and its control]
@@ -542,29 +540,10 @@ def duty_term(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Optiona
     return out
 
 
-def nerve(p: Person, fx: "Fixtures") -> float:
-    """HOW FAR A PERSON'S SPIRIT LETS HIM BEAR A DANGER (B10.31; `H-480`): his own factor on `risk`, the `judgement` rows of site `choice_exposure` read by
-    `person_q._judgement_factor` as `temper` and `competence` read theirs: `about_mid(held, floor, ceiling, nerve_gain)`, exactly 1 at the scale's mid-point and at
-    gain 0, and 1.0 where no row is authored (none ships) or `p` holds no value at the row's key (a READ, never a default). `decision/` names no attribute (U1 §8):
-    the key is the row's.
-
-    ⚠ THE SIGN, as `temper`'s. `about_mid` RISES with the attribute, so a danger that weighs LESS on the high-Spirit person needs a NEGATIVE `nerve_gain`; a gain
-    above 0 would make the bold fear more, and below -1 the factor goes negative at the top of the scale and `risk` becomes a pull toward danger. Both are refused
-    where read."""
-    rows = judgement_rows(CHOICE_EXPOSURE)
-    for row in rows:
-        gain = fx.get(row.gain)
-        if not -1.0 <= gain <= 0.0:
-            raise ValueError(f"{row.gain} {gain!r} is outside [-1, 0] (H-480): above 0 the bold fear more, and below -1 the factor is negative at the "
-                             "scale's ceiling and `risk` would pull toward danger")
-    factor = judgement_factor(p, rows, fx)
-    return 1.0 if factor is None else factor
-
-
 def risk_term(p: Person, c: Candidate, fx: "Fixtures", odds: Optional[Callable]) -> float:
     """WHAT AN ACT MIGHT COST THE PERSON WHO DOES IT, IN BODY OR IN THE FIELD (B10.31; `H-478`, `H-479`, `H-480`):
 
-        risk = - risk_gain * exposed * (1 - chance) * (1 + body_band_penalty) * nerve
+        risk = - risk_gain * exposed * (1 - chance) * (1 + body_band_penalty)
 
       * `exposed` -- 1 where the candidate's row contests a prize `rosters.yaml: bodily_prizes` lists (`BODILY_PRIZES`), or is one of that roster's
         `licensing_verbs` (`BODILY_LICENSING_VERBS`: a row that names no prize and licenses a bodily contest; v14 B49.06 (c)), else 0. Read off the row's
@@ -577,7 +556,6 @@ def risk_term(p: Person, c: Candidate, fx: "Fixtures", odds: Optional[Callable])
         nearest figure the one query carries for his chance of coming through, not that chance [ASSUMPTION; low; Jordan to correct: H-478's cite]. A row whose
         provider has none (`march`, the field's) answers `None` and reads `risk_unknown_chance`;
       * `body_band_penalty` -- `decision/budget.py`'s count of the bands his body has fallen below the top: 0 at full health, so `1 + 0` is 1;
-      * `nerve` -- `nerve(p, fx)`, his Spirit's factor; 1.0 where no row ships.
 
     Exactly `0.0` at `risk_gain` 0, the CONTROL, and nothing is read there: the odds query is not asked. The gain is refused below 0 (a negative gain would pull a
     person toward danger), and `risk_unknown_chance` outside [0, 1] where it is read."""
@@ -594,7 +572,7 @@ def risk_term(p: Person, c: Candidate, fx: "Fixtures", odds: Optional[Callable])
         chance = fx.get("risk_unknown_chance")
         if not 0.0 <= chance <= 1.0:
             raise ValueError(f"risk_unknown_chance {chance} is not in [0, 1]: it stands for a chance (H-479)")
-    return 0.0 - gain * (1.0 - float(chance)) * (1 + body_band_penalty(p, fx)) * nerve(p, fx)     # `0.0 -`: a sure chance reads 0.0, not -0.0
+    return 0.0 - gain * (1.0 - float(chance)) * (1 + body_band_penalty(p, fx))     # `0.0 -`: a sure chance reads 0.0, not -0.0
 
 
 def occasion_of(p: Person, c: Candidate, q: Optional[Question], fx: "Fixtures") -> Optional[tuple]:
@@ -925,8 +903,8 @@ def beneficiary_of(p: Person, c: Candidate) -> Optional[str]:
 
 def temper(p: Person, fx: "Fixtures") -> float:
     """THE PERSON'S OWN FACTOR ON THE CHOICE TEMPERATURE (B10.28; CR-93 item 2, AR-23: a high-Focus person is less distracted, so
-    his draw strays less from what he most values). The `judgement` rows of site `choice_temper`, read by `person_q._judgement_factor`
-    as `competence` reads its own: `about_mid(held, floor, ceiling, gain)`, exactly 1 at the scale's mid-point and at gain 0, and
+    his draw strays less from what he most values). The `judgement` rows of site `choice_temper`, read by `person_q._judgement_factor`:
+    `about_mid(held, floor, ceiling, gain)`, exactly 1 at the scale's mid-point and at gain 0, and
     1.0 where no row is authored or `p` holds no value at the row's key (a READ, never a default). `decision/` names no attribute
     (U1 §8): the key is the row's.
 
@@ -1205,7 +1183,7 @@ def make_chooser(fx: "Fixtures", mint: Callable[[str, str, str], str],
         q = getattr(v, "question", None)
         if q is None:
             return []
-        return release(p, rank(p, v), ask_budget(), fx, mint, q, draw, geo)
+        return release(p, rank(p, v), ask_budget(), fx, mint, q, geo)
     return choose
 
 
@@ -1346,9 +1324,8 @@ def make_ranker(fx: "Fixtures", verbs: Optional[frozenset] = None,
 
 
 def release(p: Person, ranked: list, n_scenes: int, fx: "Fixtures", mint, q: "Question",
-            draw=None, geo: Optional[dict] = None) -> list:
-    """A person's ORDERED candidates, as the scenes they spend a budget of `n_scenes` on, with any intent
-    a telling declares (`declare_intents`). The one owner of that step for both choosers: the automated
+            geo: Optional[dict] = None) -> list:
+    """A person's ORDERED candidates, as the scenes they spend a budget of `n_scenes` on. The one owner of that step for both choosers: the automated
     (`make_chooser`, over `make_ranker`'s order) and the player's (`decision/sheet.py`, over the player's).
     `pack_scenes` is read BY BARE NAME here, so a rebind of `decision.choose.pack_scenes` reaches both."""
     # §26.3: the PERSON triages. The slice is the person's own choice of what to leave
@@ -1362,71 +1339,10 @@ def release(p: Person, ranked: list, n_scenes: int, fx: "Fixtures", mint, q: "Qu
     # driver releases `scenes_per_lap` of it per lap (`H-124`). Nothing is discarded, so S26.3's
     # *the engine never truncates* is untouched -- what the lap bounds is WHEN a chosen scene
     # runs, not WHETHER.
-    # Telling `T7` (G9): what the person has chosen is known HERE, whole, before any of it runs,
-    # so this is where a telling may declare a later chosen act. `intent_disclosure` 0 returns
-    # the scenes untouched.
     # B12b.04: `geo`, the loaded geography the host hands the chooser beside `fx`, reaches the packer only when `route_pricing` is `on`, so at `off`
     # (the control) the call is the one it was.
     legs = {"geo": geo} if geo is not None and fx.get("route_pricing") == ROUTE_PRICING_ON else {}
-    return declare_intents(p, pack_scenes(p, ranked, n_scenes, fx, mint, occasion=q, **legs), fx, draw)
-
-
-def declare_intents(p: Person, scenes: list, fx: "Fixtures", draw=None) -> list:
-    """TELLING `T7` (G9, declared intent; v9 IN-16, `ED-IN-0282`): A TELLER MAY TELL A HEARER AN ACT
-    THEY HAVE CHOSEN AND NOT YET DONE.
-
-    `scenes` is the person's own triage, in the order the driver releases it (`pack_scenes`; the
-    driver runs at most `scenes_per_lap` of it per lap and queues the rest). An act in a LATER
-    scene than a telling is one the person has chosen and that has not run when the telling does.
-    For each act carrying a `said` (a telling: the payload key `opening_set` sets on a NAMED
-    own-ledger conjunct, never a verb name), the first act in a later scene that NAMES THE TELLING'S
-    TOPIC -- the topic is the teller (a self-telling, Decision 3), or one of the ids the act binds
-    under `rosters.yaml: intent_claim` -- is the intent it may declare. With chance
-    `intent_disclosure` (`H-190`; one draw keyed by the telling's own id, so no other stream moves)
-    the telling's `said` becomes `person_q.intent_said(...)`, and the told deposit lands
-    `(teller, intent:<verb>, ((name, id), ...))` in each hearer's ledger. What the teller held about
-    the topic is not told by THAT telling; nothing is deleted from anybody's ledger.
-
-    ⚠ `0` RETURNS `scenes` UNTOUCHED AND TAKES NO DRAW: the control is the pre-`T7` chooser by
-    construction, and the realm test observes it. ⚠ NOTHING CHECKS THAT THE ACT IS LATER DONE: the
-    driver may re-deliberate and replace the queue, the fold may refuse the act, or the act may be
-    one the driver drops as already realised this season (`loop/deliberate.py::
-    _drop_what_was_already_done`, which this person-side function cannot see, AX-2). Reconciling a
-    declared intent against what was done is `H-191`, absent. A missing `draw` at a non-zero rate
-    RAISES rather than declaring every intent or none (`_sample_order`'s precedent).
-
-    ⚠ *not yet done* holds at `scenes_per_lap` 1 (shipped, H-124); at 2 or 5 a later scene can
-    release in the telling's own lap."""
-    rate = float(fx.get("intent_disclosure"))
-    if not 0 <= rate <= 1:           # `not ... <=`, so a NaN is refused too
-        raise ValueError(f"intent_disclosure {rate} is not a chance in [0, 1] (H-190)")
-    if rate == 0:
-        return scenes
-    conf = fx.get("confidence_default")
-    for i, sc in enumerate(scenes):
-        for a in sc.acts:
-            pay = a.payload if isinstance(a.payload, dict) else None
-            if pay is None or pay.get("said") is None:
-                continue
-            topic = pay.get("subject")
-            intent = None
-            for later in (b for s in scenes[i + 1:] for b in s.acts):
-                said = intent_said(p.id, later.verb, later.payload, conf)
-                if topic == p.id or topic in intent_named(said):
-                    intent = said
-                    break
-            if intent is None:
-                continue
-            if draw is None:
-                raise Unspecified(
-                    "the intent-disclosure draw", "H-190",
-                    needs=f"`make_chooser(fx, mint, verbs, draw)` with a draw at "
-                          f"intent_disclosure={rate}",
-                    law="T7/H-190 -- whether a telling declares an intent is a CHANCE; a chooser "
-                        "with no draw would answer every telling alike")
-            if draw(p.id, f"intent:{a.id}").random() < rate:
-                a.payload = {**pay, "said": intent}
-    return scenes
+    return pack_scenes(p, ranked, n_scenes, fx, mint, occasion=q, **legs)
 
 
 def _payload_of(c: "Candidate") -> Optional[dict]:

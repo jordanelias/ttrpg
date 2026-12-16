@@ -9,8 +9,6 @@ precedent): `dials["moves"]` is `{move id: (effect, draw)}` (`rosters.yaml: proc
 (`rosters.yaml: grounds`, `reads` in `item | want | hold | bond`). `want | hold | bond` are also the channel names of `Present.holds` and
 `Input.frames`, and the order of `Present.care` and `.stake`. [ASSUMPTION: `proceeding_dials` does not name them (B24p.04 landed 61 names); B24p.13's
 builder adds the two keys -- basis: the record has no field for a roster and this item may not edit it.]
-`dials["fault_levels"]` is `{fault id: levels}` (`rosters.yaml: proceeding_faults.levels`): what a recorded fault costs the side at fault on the closing draw, in `fault_step` levels; `proceeding_dials` carries it.
-
 DRAWS: every exchange takes `DRAWS_PER_EXCHANGE(G)` normals however it goes, in this order: `view` takes all but the last two, `exchange`
 takes the hold and then the speech. `exchange` asserts its two and, given `mark` (`rng.n` before the view), the whole count; the sitting
 (B24p.11's `proceed`) passes it.
@@ -27,9 +25,9 @@ party's accept (an act, nothing drawn), or under `exchange` the one speech's mar
 
 THE BOARD (B24.06; HEAR_B): `Sitting.board` holds the `Item`s entered (`exhibit`), the band drawn against each (`answer`: filed on the item, never decided here), halved
 or turned on (`impugn`); which of them count, at what weight, and what the sitting owes for them is `evidence.standing`'s alone (B24.19), re-read at every change.
-`Sitting.faults`/`.levels` hold what the sitting owes. A `rule` or an `adjourn` is the bench's. The board reaches the close as LEVERAGE ONLY (`_lever`: one
-`proof_level` per whole unit of net standing weight, `fault_step` levels per level owed): nothing favourable lowers an obstacle (A-25), and a fault is
-a cost on the draw, never a verdict. THE MATTER'S FILED EXHIBITS (`Input.exhibits`, B24.20) count with the board's standing items on that leverage (`_counted`) and are never
+`Sitting.faults` holds what the sitting owes. A `rule` or an `adjourn` is the bench's. The board reaches the close as LEVERAGE ONLY (`_lever`: one
+`proof_level` per whole unit of net standing weight): nothing favourable lowers an obstacle (A-25), and a fault is
+a condition on the board, never a verdict. THE MATTER'S FILED EXHIBITS (`Input.exhibits`, B24.20) count with the board's standing items on that leverage (`_counted`) and are never
 on the board; an abridged speech, which is its own close, carries the same leverage toward its speaker. With no item on the board and none filed the close is what it was.
 """
 from __future__ import annotations
@@ -43,7 +41,7 @@ from engine.dice_engine.sigma_leverage import (M_MAX, MU_PER_DIE, SD_PER_DIE, ba
                                                phi, roll_net_continuous, weighted_tenth)
 from engine.season.queries.inputs import (SIDE_SIGN, Beat, Choice, Cond, Input, JudgeView, Margin, Option, Outcome, Point, Sitting,
                                           SocialContestInput, View, other_side as _other)
-from .evidence import CONTRADICTS, FAILURE, band_of, newly_owed, pair_of, standing
+from .evidence import CONTRADICTS, band_of, newly_owed, pair_of, standing
 from .roll import obstacle, standing_levels
 
 
@@ -282,7 +280,7 @@ def _answerable(inp, st, mover, effect) -> list:
 
 
 def _track(inp, dial, n) -> float:
-    """`n` levels of the `dial` (`proof_level`, `fault_step`) in TRACK units, read through the close's own slope (`track_step`); `0.0` where there is none."""
+    """`n` levels of the `dial` (`proof_level`) in TRACK units, read through the close's own slope (`track_step`); `0.0` where there is none."""
     D = inp.dials
     return n * _lv(D[dial]) / D["track_step"] if D["track_step"] else 0.0
 
@@ -291,11 +289,6 @@ def _worth(inp, w) -> float:
     """`w` of standing weight as the closing draw's leverage, read in TRACK units through the close's own slope (`track_step`): what the menu prices an
     exhibit at. [ASSUMPTION; Jordan to correct: this price is the menu's only -- the NPC decider's cost terms are B24.12's, which replaces it]"""
     return _track(inp, "proof_level", w)
-
-
-def _cost(inp, n) -> float:
-    """`n` levels owed, in track units, the same way (`fault_step`)."""
-    return _track(inp, "fault_step", n)
 
 
 def _counted(inp, board) -> tuple:
@@ -307,13 +300,11 @@ def _counted(inp, board) -> tuple:
 
 def _lever(inp, st) -> float:
     """THE BOARD ON THE CLOSING DRAW'S LEVERAGE CHANNEL (HEAR_B "How a sitting runs" 4; A-25): one `proof_level` per whole unit of the standing weight toward
-    `for` (rounded half up) less one per whole unit toward `against` -- `roll.standing_levels`, the same counter the roll's own exhibits are read with (B24.21: the net was once truncated here, two ladders for one quantity) -- less `fault_step` levels per level owed against `for` (toward it, per level
-    owed against `against`). The standing weight is the board's items and the matter's filed exhibits together (`_counted`; B24.20: the exhibits' `proofs` levels reach a sitting's
+    `for` (rounded half up) less one per whole unit toward `against` -- `roll.standing_levels`, the same counter the roll's own exhibits are read with (B24.21: the net was once truncated here, two ladders for one quantity) -- The standing weight is the board's items and the matter's filed exhibits together (`_counted`; B24.20: the exhibits' `proofs` levels reach a sitting's
     close, as they reach the single roll). It reaches the leverage and never the obstacle: nothing favourable is subtracted. `0.0` for an empty board and an empty case file, whatever the settings."""
     D = inp.dials
     n_for, n_against = standing_levels(_counted(inp, st.board), "for")      # the roll's own counter (B24.21): one rounding for one quantity
-    owed = _wsum(_sg(side) * n for side, n in st.levels)
-    return _lv(D["proof_level"]) * (n_for - n_against) - _lv(D["fault_step"]) * owed
+    return _lv(D["proof_level"]) * (n_for - n_against)
 
 
 def mood(inp, st, viewer=None) -> float:
@@ -801,7 +792,7 @@ def menu(inp, st, mover, turns_left, frames=None, objects=None, acc=1.0) -> tupl
                         ev = min(tg.weight, _epos(mu, sd)) - D["flop"] * min(tg.weight, _epos(-mu, sd))
                     else:                            # a win halves the origin's items, a failure costs a level (HEAR_B's table)
                         p = _p_up(mu, sd)
-                        ev = p * _worth(inp, _wsum(i.weight for i in _standing(inp, st.board) if i.origin == tg.origin) / 2.0) - (1.0 - p) * _cost(inp, 1)
+                        ev = p * _worth(inp, _wsum(i.weight for i in _standing(inp, st.board) if i.origin == tg.origin) / 2.0)
                     out.append((mid, g, tg.id, rel, ev, _p_up(mu, sd), frames.get(g)))
         elif effect in ("rule", "adjourn"):
             continue                                 # the bench's moves: a seat that decides without a side takes no turn in `proceed` (the order is the host's, B24.10)
@@ -912,19 +903,17 @@ def _exchange(inp, st, mover, ch, rng, tag) -> tuple:
     evaded = (evade_a or evade_b) and r.silence != "free"
     moved, margins, margin, rattled, target, closed, pid, insinc, terms, ended, caught = [], [], 0.0, None, None, None, None, 0.0, (), None, []
     issue, obj = _issue(inp, st), tag
-    board, faults, levels, entered, struck, flagged = list(st.board), list(st.faults), list(st.levels), [], [], []
+    board, faults, entered, struck, flagged = list(st.board), list(st.faults), [], [], []
 
     def move(h, d):
         moved.append((h.id, d))
         tracks[h.id] += d
 
-    def fault(name, who):                                 # a condition on the board, and a cost on the closing draw (`Input.dials["fault_levels"]`, `rosters.yaml: proceeding_faults`), never a verdict
-        if name not in inp.rite.faults:                   # B24.32: a rite lists the faults that apply (`Rite.faults`); one it does not list is not recorded and costs no level
+    def fault(name, who):                                 # a condition on the board (`rosters.yaml: proceeding_faults`), never a verdict
+        if name not in inp.rite.faults:                   # B24.32: a rite lists the faults that apply (`Rite.faults`); one it does not list is not recorded
             return
         faults.append((name, who))
         flagged.append(name)
-        if inp.dials["fault_levels"][name]:               # a fault that costs no level (`0`) writes none
-            levels.append((who, inp.dials["fault_levels"][name]))
 
     def put(iid, how=None, w=None, band=None):            # one item's row on the board: a status, a weight where it changes, the best band drawn against it
         k = _at(board, iid)
@@ -1036,13 +1025,11 @@ def _exchange(inp, st, mover, ch, rng, tag) -> tuple:
                 move(h, sg * (min(tg.weight, m) if m > 0 else -D["flop"] * min(tg.weight, -m)))
         margin = tot / W if W else 0.0
         degree = dice_engine.degree_from_net(margin, 0.0)           # graded on the one ladder owner, in the module (HEAR_B)
-        if effect == "impugn":                          # Success or better halves every item of that origin; Failure is a level against the mover
+        if effect == "impugn":                          # Success or better halves every item of that origin
             if dice_engine.DEGREE_ORDINAL[degree] >= CARRIED:
                 for o, s_ in list(board):
                     if s_ not in (STRUCK, WITHDRAWN) and o.origin == tg.origin:
                         put(o.id, None, o.weight / 2.0)
-            elif dice_engine.DEGREE_ORDINAL[degree] == FAILURE:
-                levels.append((side, 1))                # the `impugn` row's own level (a failed impugnment costs its mover one); a fault's levels are `fault_levels`, this one is a move's and no roster column carries it
         else:                                           # the answering act's band is the item's own, and `evidence.standing` reads it: nothing is decided here
             put(tg.id, None, None, dice_engine.DEGREE_LABEL[degree])
     elif effect in ("rule", "adjourn"):                 # the bench's: close on what was said now, or hold the stage to the next sitting (resumable)
@@ -1072,7 +1059,7 @@ def _exchange(inp, st, mover, ch, rng, tag) -> tuple:
         lv[side] = voice.id
     new = replace(st, n=st.n + 1, issue=st.issue + (1 if (closed and ended is None) else 0), points=tuple(points), live=tuple(live.items()),
                   tracks=tuple(tracks.items()), cond=tuple(cond.items()), used=tuple(used.items()), last_voice=tuple(lv.items()), ended=ended,
-                  board=tuple(board), faults=tuple(faults), levels=tuple(levels))
+                  board=tuple(board), faults=tuple(faults))
     beat = Beat(st.n + 1, mover.id, voice.id, side, ch.move, relation, issue, ch.ground, ch.item, pid, target, margin, drift, evaded,
                 lt if unanswered else None, insinc, tuple(caught), rattled,
                 (tag if effect == "track" else obj if effect == "strike" else None), relevance(inp, voice), heard(inp, voice),

@@ -148,7 +148,7 @@ def _oob(*rows):
 def _field(a, b, stances, seed, key):
     """One field of order `a` (the attacker) against `b`, drawn from `H2(key, seed)` so every arm of a test shares its seeds."""
     inp = MassBattleInput(weights=((1.0,), (1.0,)), territory=None, fort_level=0.0, stances=stances, walls_dr=None, origin=None,
-                          loyalties=(0.0, 0.0), loyalty_gain=0, geography=_GEO, condition_scale=_SCALE, orders_of_battle=(a, b))
+                          geography=_GEO, condition_scale=_SCALE, orders_of_battle=(a, b))
     out = massbattle.resolve_field(inp, _draw.seeded(_draw.H2(key, seed)))
     assert isinstance(out, FieldOutcome), f'the field was refused, not fought: {out!r}'
     return out

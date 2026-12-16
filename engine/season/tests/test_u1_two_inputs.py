@@ -222,7 +222,7 @@ def test_combat_receives_score_plus_addends_not_faculty():
 # (CAP B3 and gate (3), as reconciled 2026-11-13 at B05.25: the roller's attributes are in his dice, averaged, so no `side: actor`
 # `edge` row ships; the opponent's attribute is the verb row's `opposed_attribute:` and enters the opposition, never as levels.)
 # FALSIFIER: a `side: actor` or `side: subject` `edge` row on `verb.base` shipped in `tables.capability_uses`, or a reader that
-# turns an attribute into levels with none: `leverage` would then differ from 0.0 here with `attribute_level` at `minor`.
+# turns an attribute into levels with none: `leverage` would then differ from 0.0 here.
 # ---------------------------------------------------------------------------------------------------------------------
 
 def _argued(w, actor, subject):
@@ -234,8 +234,7 @@ def _argued(w, actor, subject):
 
 def test_the_opponent_attribute_raises_the_opposition():
     """Two rollers differing only in a `governing` attribute read different pools and the same leverage (no level); two opponents
-    differing only in the verb's `opposed_attribute` read different oppositions and the same pool. `attribute_level` is `minor`
-    (live) in the test's fixtures: it changes nothing, since no row reads it at the social roll."""
+    differing only in the verb's `opposed_attribute` read different oppositions and the same pool."""
     from ..data.verbs import VERB_TABLE
     from ..seam.wrappers import sigma
     verb = VERB
@@ -243,7 +242,7 @@ def test_the_opponent_attribute_raises_the_opposition():
     opposed = row.opposed_attribute
     governing = next(g for g in row.governing if g != opposed)             # B24.10: `arrest` is resisted by Strength, one of its two governing attributes; the other is the one that gives dice here
     assert governing and opposed and governing != opposed
-    w = _world(attribute_level="minor")
+    w = _world()
     SeasonDriver(w)                                                          # the registrar fills the module entries
     lo, hi, other = w.persons["p_low"], w.persons["p_high"], w.persons["p_other"]
     for p in (lo, hi, other, w.persons["p_mid"]):
@@ -252,7 +251,7 @@ def test_the_opponent_attribute_raises_the_opposition():
     pools = [pool.faculty(w, p, verb) for p in (lo, hi)]
     assert pools[0] < pools[1], pools                                        # the governing attribute gives dice
     leverage = [sigma.contest_input(w, [p.id, "p_mid"], verb=verb, subject="p_mid").leverage for p in (lo, hi)]
-    assert leverage == [0.0, 0.0], leverage                                  # and gives no level, with `attribute_level` live
+    assert leverage == [0.0, 0.0], leverage                                  # and gives no level
     w.persons["p_mid"].attributes, other.attributes = {opposed: 3}, {opposed: 6}
     (a, ta), (b, tb) = _argued(w, "p_low", "p_mid"), _argued(w, "p_low", "p_other")
     assert a.pool == b.pool and a.leverage == b.leverage == 0.0              # the roller is unchanged
@@ -281,7 +280,7 @@ def test_an_unauthored_person_reads_zero_attribute_levels():
     row = VERB_TABLE[verb]
     opposed, governing = row.opposed_attribute, row.governing[0]
     mid = (descriptors.ATTRIBUTE_FLOOR + descriptors.ATTRIBUTE_CEILING) / 2
-    w = _world(attribute_level="minor")
+    w = _world()
     SeasonDriver(w)
     default = w.fixtures.get("pool_default")
     assert mid != default                                                    # the two readings differ here, so the test can tell them apart
@@ -299,7 +298,7 @@ def test_an_unauthored_person_reads_zero_attribute_levels():
     assert read["below"] < read["unheld"] < read["above"], read              # an authored character is easier or harder, not the unheld one
     p.attributes = {}
     other.attributes = {}
-    assert sigma.contest_input(w, [p.id, other.id], verb=verb, subject=other.id).leverage == 0.0     # zero levels, `attribute_level` live
+    assert sigma.contest_input(w, [p.id, other.id], verb=verb, subject=other.id).leverage == 0.0     # zero levels
     other.attributes = {governing: descriptors.ATTRIBUTE_CEILING}
     assert sigma.contest_input(w, [p.id, other.id], verb=verb, subject=other.id).leverage == 0.0     # and an authored value gives none either
     p.attributes = {governing: 1}                                            # CONTROL: the dice side still counts an unheld attribute at the untrained score

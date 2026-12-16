@@ -1529,7 +1529,7 @@ def _f10():
 def f11():
     w = tiny_world()
     resolver_side = [n for n in ("descendants", "lateral", "presence", "r1_aggregate", "hold_force")]
-    person_side = [n for n in ("assemble", "opening_set", "budget", "entrenchment")]
+    person_side = [n for n in ("assemble", "opening_set", "budget")]
     raise Forbidden(
         "reading faction strength from inside choose()", "S38",
         needs="`leaders_as_claimed` / `norm_as_claimed` -- what they CLAIM about it",
@@ -1561,17 +1561,8 @@ def f12():
             lambda: w.add_tenure(Tenure("t_new", "p_mid", "off_duke", "hold", since=w.tick)),
             record_kind="Tenure", fieldname="since", driver="Act", actor="p_king", via="off_crown")
     assert not t.live and world_q.hold_force(w, "off_duke").subject == "p_mid"
-    # 30 is half of `entrenchment_seasons` (60), so entrenchment reads 500 of `condition_scale`
-    # 1000 -- deliberately off BOTH boundaries, neither zero nor saturated -- and this probe
-    # REPORTS it in its own message below. Pre-existing and unchanged; flagged only because step
-    # 7's `Query.` -> `decision.` rename rewrote the line, which is what makes an untouched
-    # constant look added to a changeset-scoped gate.
-    # [JUSTIFIED: instrument input, half of the entrenchment span, reported in the probe's message]
-    ent = person_q.entrenchment(w.persons["p_mid"], 30, w.fixtures.get("condition_scale"),
-                             w.fixtures.get("entrenchment_seasons"))
-    return (f"PASS: confer and revoke are ACTS, in the ACTS class, at RESOLVE. The revoked row was "
-            f"NOT DELETED -- `until` makes it a HISTORICAL CLAIM SUBJECT, which is what "
-            f"entrenchment reads ({ent}/{w.fixtures.get('condition_scale')} at 30 seasons)")
+    return ("PASS: confer and revoke are ACTS, in the ACTS class, at RESOLVE. The revoked row was "
+            "NOT DELETED -- `until` makes it a HISTORICAL CLAIM SUBJECT")
 
 
 @probe("F13", "a vacancy opens the succession occasion", "S24", by="construction",

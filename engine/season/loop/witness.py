@@ -71,7 +71,7 @@ NOTICE_FAILURE, NOTICE_PARTIAL, NOTICE_OVERWHELMING = (DEGREE_LABEL[d] for d in 
 FINDING_NONE_DEPOSIT_ARMS = roster("finding_none_deposit_arms")
 
 # B11.83: THE `absent` PREDICATE (`rosters.yaml: absence_claim`) is one predicate with one meaning: it is no `requires` grammar stem (a world fact `record`
-# would pair), no `seen` or `content:` predicate and no emitted event kind (`person_q._check_intent_claim`'s refusal, for the same reason).
+# would pair), no `seen` or `content:` predicate and no emitted event kind.
 if ABSENT_PREDICATE in REQUIRES_STEMS or ABSENT_PREDICATE in EMITTED_KINDS or ABSENT_PREDICATE in (SEEN_PREDICATE, RECORD_CONTENT.get("predicate")):
     raise SystemExit(f"rosters.yaml: absence_claim.claim.predicate {ABSENT_PREDICATE!r} is already a predicate another reader answers")
 
@@ -309,8 +309,8 @@ def _refract(c: Claim, p, channel: str, gain: float, act=None, weigh=None,
     decides WHETHER to refract (the gain is live and the witness is not the act's own actor); this
     decides HOW MUCH, and only the confidence moves -- id, value, source and chain are `c`'s.
     `act`/`weigh` reach `dissents`' act-level term (`H-201`): passed by the two deposits that report
-    an act happening (event-kind and `seen`), `None` from the other three. `fx` is the world's Fixtures, whose
-    `told_claim_credit` row names `H-200`'s gain (CR-19), passed by the caller to every site alike."""
+    an act happening (event-kind and `seen`), `None` from the other three. `fx` is the world's Fixtures (the claim decay
+    `refracted_confidence` reads), passed by the caller to every site alike."""
     return replace(c, confidence=refracted_confidence(p, c, channel, gain, act, weigh, fx))
 
 
@@ -650,9 +650,6 @@ def witness(self, token: Token, events: list[Event]) -> int:
     # is. `0` is the control (0.5 ships, H-199): no deposit is refracted and the barrier is the
     # pre-IN-15 one exactly (no `actor_of` call, no ledger scan).
     gain = w.fixtures.get("refraction_gain")
-    # v10 CR-19 / `H-200`: THE COMPETENCE GAIN is the `told_claim_credit` row's Fixture (`competence_gain`), read through the
-    # world's Fixtures at each `_refract` (a sweep overrides it as any other). `0` is the control and SHIPS: the receiver's
-    # Attunement scales nothing.
     cfx = w.fixtures
     # v11 CR-79 / `H-275`: THE CREDIT GAIN, read and range-checked once per barrier beside `gain`, for
     # the same reason; `_credit` (its docstring) owns what it does. `0` is the control: no told deposit

@@ -299,8 +299,7 @@ def emit(rep: dict, trace_rows: list) -> None:
         out.append(f"| `({k[0]}, {k[1]})` | {social} | {why} | {'yes' if k in used else 'no'} |")
     out += ["", "## Harness fixtures — every number this instrument used", "",
             "| fixture | value | in chain? |", "|---|---|---|"]
-    inchain = {"entrenchment_seasons": "yes — §15.2",
-               "obstacle_refusal_multiple": "yes — §27.4"}
+    inchain = {"obstacle_refusal_multiple": "yes — §27.4"}
     for k, v in DEFAULT_FIXTURES._v.items():
         out.append(f"| `{k}` | `{v}` | {inchain.get(k, 'no — a harness fixture')} |")
     (RUNS / "ASSUMPTIONS.md").write_text("\n".join(out))

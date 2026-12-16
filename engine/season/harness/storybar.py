@@ -557,22 +557,15 @@ def draw_seed_arm(base, seasons: int, draw_seeds) -> dict:
     chooser's draw alone moves: the world, the act-id mint and `w.world_seed` are the same in every
     copy, and `base` itself is never run.
 
-    Returns `{"base_hash_before", "base_hash_after", "fixtures": {"choice_temperature",
-    "intent_disclosure"}, "runs": {draw_seed: {"start_hash", "acts", "depth", "chains"}}}`: `start_hash` is the copy's `content_hash()` before it runs (equal across
+    Returns `{"base_hash_before", "base_hash_after", "fixtures": {"choice_temperature"}, "runs": {draw_seed: {"start_hash", "acts", "depth", "chains"}}}`: `start_hash` is the copy's `content_hash()` before it runs (equal across
     copies and to `base_hash_before`); `base_hash_after` is `base`'s after every copy has run (a copy
     that shared state with `base` would move it); `depth` is `summarise`'s distribution over every
     act; `chains` is `chains`' multiset.
 
-    TWO RESIDUES, so a difference is read as the chooser's draw on THIS arm and not as the whole of
-    the world's stochasticity:
-      1. EVERY DRAW OUTSIDE THE CHOOSER'S FACTORY STAYS KEYED TO `w.world_seed`: the contest draws
-         and the weather draws read the world's seed, not the draw seed, so they are identical
-         across draw seeds and are not varied here.
-      2. `declare_intents` CONSUMES THE CHOOSER'S DRAW TOO (`decision/choose.py`: one draw keyed by
-         the person and `intent:<act id>`), so a draw seed also moves which intents are declared;
-         but that branch is INERT while `intent_disclosure` is 0.0 (its shipped value), so at that
-         value the draw seed reaches the run only through the choice order. Under a fixture that
-         raises `intent_disclosure` the arm varies both."""
+    ONE RESIDUE, so a difference is read as the chooser's draw on THIS arm and not as the whole of
+    the world's stochasticity: EVERY DRAW OUTSIDE THE CHOOSER'S FACTORY STAYS KEYED TO `w.world_seed`:
+    the contest draws and the weather draws read the world's seed, not the draw seed, so they are
+    identical across draw seeds and are not varied here."""
     out = {"base_hash_before": base.content_hash(), "runs": {}}
     for ds in draw_seeds:
         w = fork(base)
@@ -583,9 +576,8 @@ def draw_seed_arm(base, seasons: int, draw_seeds) -> dict:
                            "depth": summarise(r["acts"].values())["depth"],
                            "chains": chains(r["acts"], {a.id: a.verb for a in d.act_of.values()})}
     out["base_hash_after"] = base.content_hash()
-    # The two fixtures the residues below turn on, read AFTER the hash so the read cannot move it: the
-    # arm records the values it ran at.
-    out["fixtures"] = {k: base.fixtures.get(k) for k in ("choice_temperature", "intent_disclosure")}
+    # The fixture the arm turns on, read AFTER the hash so the read cannot move it: the arm records the value it ran at.
+    out["fixtures"] = {k: base.fixtures.get(k) for k in ("choice_temperature",)}
     return out
 
 

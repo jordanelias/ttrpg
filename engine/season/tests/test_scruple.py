@@ -112,8 +112,8 @@ def test_forgone_scores_exceed_released_lead(monkeypatch):
         scored.append((p.id, c.verb, c.subject or "", (c.operands or {}).get("effort", 0), _choose.score_total(t)))
         return t
 
-    def spy_release(p, ranked, n_scenes, fx, mint, q, draw=None, geo=None):
-        scenes = inner_release(p, ranked, n_scenes, fx, mint, q, draw)
+    def spy_release(p, ranked, n_scenes, fx, mint, q, geo=None):
+        scenes = inner_release(p, ranked, n_scenes, fx, mint, q, geo)
         # B25.04: a drawn act is scored once per effort it may spend and the Scene's lead is the settled one, so the oracle keys a score by (verb, subject, effort), as the act carries it
         seg, scored[:] = dict(((v, s, e), sc) for _, v, s, e, sc in scored), []
         margin = _options.scruple(planted, axis, _options.refusal_tolerance(p, axis))

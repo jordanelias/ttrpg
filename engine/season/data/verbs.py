@@ -237,7 +237,7 @@ class VerbRow:
     # skill nor `none`, and refuses `none` with no `capability_note:` saying why nobody has a skill there.
     capability: str = ""
     # B12c.26 (`07_SE_capability_rate_B` §4 (a); D-U1-09): WHETHER A HELD SKILL SETS THE ROW'S UNTESTED MAGNITUDE -- a member of `MAGNITUDES`: `""`, the declared absence (every row today), or
-    # `rate`, where the skill the row names (`capability:`) scales how much the act makes without a test (`seam/wrappers/pool.py::rate`; a factor of exactly 1 at `Fixtures effect_rate_gain` 0).
+    # `rate`, where the skill the row names (`capability:`) scales how much the act makes without a test (nothing reads it yet: `pool.rate` and its gain were deleted).
     # The loader admits `capability:` on a row that neither contests nor is graded only when this is `rate`, and refuses `rate` on a `graded_tasks` row (one skill, one reading there: the pool
     # the task's draw already rolls, so a second factor on its effect would be a second ladder for the one skill). ⚠ LAYER 1, NAMED AT THE SITE, as `public` below: `04` §B.13 inv. 10 admits the key once the loader knows it; `04` is not edited.
     magnitude: str = ""

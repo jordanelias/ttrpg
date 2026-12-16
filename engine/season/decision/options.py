@@ -10,11 +10,6 @@ this returns, so the filename is idiomatic rather than coined (`CLAUDE.md` §4).
 `containing_rung_of`, `store_kind_of`, `_from_content_claim`, `_from_shortfall_claim`), the
 eligibility predicate, and the two agreement/standing readers.
 
-⚠ `entrenchment` SITS HERE PROVISIONALLY AND L3 RE-ADJUDICATES IT. `budget` and `opening_set` are
-named by §A.2 (the `decision/` row) as `decision/` MEMBERS and cannot move to `queries/person_q`.
-`entrenchment` is the one function here that §A.2 does not name, so it is the only real
-`queries/person_q` candidate in this file, and L3 owns that call.
-
 AX-2 binds every file under `decision/`: no `World`, as an import, a name, an attribute or a
 string. Enforced BY PATH over this directory (`04 §E.1`).
 """
@@ -49,7 +44,7 @@ from ..gaps import Forbidden
 from ..queries.person_q import containing_rung_of      # moved to person_q at the B25 close (one owner: `world_q` reads it too); re-bound here for its importers
 from ..queries.person_q import (
     BOND_STEM, PAIRED_KINDS, LedgerReader, OwnStateReader, addressed_to, agreement, attackers_of, belief_contradicts, channel_remove,
-    cited_said, commanded_read, contradicts, competence, conclusion_cites, content_kind, content_said, decisiveness, dissents, held_against, known_persons, ledger_names, ledger_range,
+    cited_said, commanded_read, contradicts, conclusion_cites, content_kind, content_said, decisiveness, dissents, held_against, known_persons, ledger_names, ledger_range,
     held_cites, is_cell as _is_cell, ledger_weigh, lie_said_of, projected_axes, rank, record, refracted_confidence, regard, said_of, said_set,
     teller_weight, telling_hearers, petition_addressee, vacant_named,
     _judgement_factor, _judgement_rows,
