@@ -1132,7 +1132,7 @@ DEFAULT_FIXTURES = Fixtures(
     # and IN-25's gain (`stance_gain`, below) is inert at `legacy`. `legacy` is the CONTROL, the
     # pre-G2 term verbatim, and stays selectable.
     # [JUSTIFIED: engine/season/hole_register.yaml H-194 -- the polarity arm; §F2 gives the term and no sign by role, so the readings are declared and swept legacy / regard / declared]
-    stance_polarity="declared",        # `H-194`, swept legacy (control) / regard / declared (SHIPPED, CR-16)
+    stance_polarity="beneficiary",     # `H-194`, swept legacy (control) / regard / declared (CR-16) / beneficiary (SHIPPED, B98.16)
     # `H-248` (v10 CR-17; M1, AQ-X1 (b)). WHETHER A PERSON'S CHANCE OF SUCCEEDING ENTERS THE RANKING: the pursuit term of
     # a CONTESTED candidate is multiplied by the person's own believed chance of the bands that write what the
     # term prices (`decision/choose.py::odds_weight`; the chance is `seam/wrappers/sigma.py::believed_chance`, CP-T01-03's

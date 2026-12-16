@@ -9451,6 +9451,18 @@ rows:
     unblocks:  "B98.07's flip, once the occasion worth is retuned on the scaled ladder (a ruling for the owner of `occasion_steps`, B48) or the warrant ranking is read at the scaled value; it is a design choice, not a code fix"
     cite:      "READ by the orchestrator of R07.ch, PYTHONHASHSEED=0, in-process, a watcher on `boot/chooser.chooser`, `SeasonDriver` over `build_realm(s)`, two seasons, 12 runs. [CORRECTION: an earlier form of this row read resolved acts at the END of the run, found no act against a regarded man at any value, and withheld the flip for that reason; the instrument was wrong (the chooser's own picks show them).] Not read: regard at the choice for a man regarded 10 or more only at the end; `oblige`'s share of executed acts."
     source:    "workplan v16 R07.ch, B98.07; `FORK:81e389745:workplans/valoria_master_workplan_v12_part44.md#B98.07`"
+  - id:        H-1442
+    tier:      1
+    hole:      "B98.16 -- `rival_gain` HAS NO RIVAL TELLER TO DISCOUNT, SO IT STAYS 0.0; `stance_polarity` SHIPS `beneficiary` (R07.ch). On `build_realm(s)`, seeds 0 to 2, two seasons: no person holds a told `bond:rivalry` claim at any seed (0 of 0 rival tellers; told claims held 12, 6, 2 at 0.2 and 35, 8, 22 at the control scale), so B98.16's step 1 finds n = 0 and by its STOPS IF ships nothing; `rival_gain` stays 0.0 and its only holder is a setting no run reads (S-R05's closing group takes it unless a slice admits a rival teller). Step 2: the first picks of each deliberation whose stance term differs between `declared` and `beneficiary` are 25 of 639, 30 of 610 and 24 of 615 (about 4 %, inside the rule's 0.8 bound), and no verb executed at `declared` executes at 0 under `beneficiary` at any seed (seed 0: 937 against 932 resolved acts; seed 1: 974 against 973; seed 2: 973 against 970; both arms at `stance_scale` 0.2, read before that flip was withheld)."
+    kind:      "NUMBER"
+    owner:     "`engine/season/data/fixtures.py` (`rival_gain`, `stance_polarity`); `engine/season/queries/person_q.py::teller_weight`; `engine/season/decision/choose.py::stance_referent`"
+    grade:     "assumption"
+    default:   "rival_gain 0.0 (control, unchanged); stance_polarity beneficiary [ASSUMPTION; medium; Jordan to correct; revert: declared]"
+    site:      "Fixtures rival_gain (H-180); Fixtures stance_polarity (H-194)"
+    sweep:     ["rival_gain 0.0 / 0.5 / 1.0", "stance_polarity declared / beneficiary"]
+    unblocks:  "rival_gain: a producer of a told `bond:rivalry` claim; stance_polarity: regard read toward who an act is done for"
+    cite:      "READ by the orchestrator of R07.ch, PYTHONHASHSEED=0, in-process, a watcher on `boot/chooser.chooser`, `SeasonDriver` over `build_realm(s)`, two seasons. [ASSUMPTION: `k` counted on the first pick of each deliberation, the aperture rows of executed verbs read as per-verb executed counts of `d.resolved`, not the `formed / offered / att` table.] Not read: `test_governance_build.py::test_24d_i_a_dwelling_is_silent_again_at_b0921`, red on the open sha as well."
+    source:    "workplan v16 R07.ch, B98.16; `FORK:81e389745:workplans/valoria_master_workplan_v12_part44.md#B98.16`"
 
 discharges:
   D1:   "row:H-01"
