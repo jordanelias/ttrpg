@@ -290,3 +290,29 @@ def test_a_grid_attack_is_the_duel_round_at_the_same_key():
         moved += other != direct
         checked += 1
     assert checked >= 20 and moved >= 1, (checked, moved)
+
+
+def test_a_side_with_no_person_and_a_played_party_are_not_squad_fields(monkeypatch):
+    """Two reasons a field of persons is NOT the squad's, each against the control that it is. (1) A side whose claimants hold no `World` person has `members == ()`: `all(...)` over it is
+    vacuously true, and `squad_input` would take `members[0][0]` of nothing; `squad_field` refuses it, so it reaches `resolve_field` as before the squad entry. (2) A field whose party the host
+    plays keeps its decider's windows (REM-31) on `resolve_field`, which the squad entry cannot give: the stand-in headcount entry is the one called, handed the `decide` it was built with."""
+    from engine.season.seam.wrappers.mass_battle import field_input
+    w, attackers, defenders = _three_against_two()
+    inp = field_input(w, attackers, defenders, "set_s_036", factions=(CROWN, CHURCH), actor="p_npc_033", via="off_spymaster")
+    assert MB.squad_field(w, inp)                                                    # control
+    assert not MB.squad_field(w, replace(inp, members=((), inp.members[1])))
+    assert not MB.squad_field(w, replace(inp, members=(inp.members[0], ())))
+    seen, squad_calls = [], []
+    from types import SimpleNamespace
+    from ._field_outcomes import field_outcome
+
+    def headcount(inp_, rng, **kw):
+        seen.append(kw)
+        return field_outcome(1.0, 0.5, defender_out=True)
+    monkeypatch.setattr(MB, "entry_for", lambda prize, module: (SimpleNamespace(fn=headcount), None))
+    real_squad = importlib.import_module("modules.mass_battle.squad").resolve_squad
+    monkeypatch.setattr(importlib.import_module("modules.mass_battle.squad"), "resolve_squad", lambda *a, **k: squad_calls.append(1) or real_squad(*a, **k))
+    sentinel = lambda *a, **k: None
+    monkeypatch.setattr(MB, "_field_decider", lambda *a, **k: sentinel)
+    _fold_one(w, _march_act("p_npc_033", "set_s_036", "off_spymaster"))
+    assert seen and seen[0].get("decide") is sentinel and not squad_calls, (seen, squad_calls)

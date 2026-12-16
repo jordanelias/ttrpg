@@ -125,7 +125,7 @@ ORDER_TRIGGER_TEXT = {
 #: B30.04 (the squad's row rule (4)): a squad member's standing-order row is `(condition, response)`; these are the two closed sets, exported as `conditions` and
 #: `responses` by `tools/export_battle_orders.py`. A condition reads the duel round's view (own wounds, the opponent's, the round, whether the measure is closed) and the
 #: formation (`front_empty`: nobody stands before me; `leader_down`: my side's leader is felled or yielded). A response is an approach, a target word or `withdraw`.
-#: Read by B30.05's `resolve_squad`; nothing reads them yet. [ASSUMPTION: drafted wording, as `ORDER_TRIGGER_TEXT`.]
+#: Read by `resolve_squad` (`modules/mass_battle/squad.py`) and, for the closed sets, by `queries/inputs.py::SquadMember`. [ASSUMPTION: drafted wording, as `ORDER_TRIGGER_TEXT`.]
 SQUAD_CONDITIONS = ('own_wounds', 'opponent_wounds', 'round', 'measure_closed', 'front_empty', 'leader_down')
 SQUAD_APPROACHES = ('aggressive', 'normal', 'defensive')
 SQUAD_TARGET_WORDS = ('opposite', 'weakest', 'leader')

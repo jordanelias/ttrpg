@@ -395,7 +395,7 @@ def squad_field(w: Any, inp: MassBattleInput) -> bool:
     has no order of battle and none of its members is a cohort; a field is a SQUAD FIELD iff both sides are. Any other field is `resolve_field`'s, a squad facing troops fighting as the
     persons it is (the `person` arm). A member id `World` does not hold (a believed defender, `field_estimate`) is no person and no squad. A side of more persons than the formation
     has places is no squad either: it is `resolve_field`'s person arm, as it was before the squad entry existed (the formation is `squad_places`)."""
-    return (inp.orders_of_battle is None and all(len(side) <= len(squad_places()) for side in inp.members)
+    return (inp.orders_of_battle is None and all(side and len(side) <= len(squad_places()) for side in inp.members)
             and all(p in w.persons and not w.persons[p].is_cohort for side in inp.members for p in side))
 
 
@@ -710,7 +710,7 @@ def resolve(w: Any, claimants: list, causes: list, prize: Any, *,
     # B20.19 (`IS-MB-03` step 4): a commander the host does not play is decided by `make_decider` where `npc_decider_roles` names this role (shipped `()`: the line below is the call).
     decide = _field_decider(w, inp, rung, factions, (claimants, other), host, played_by(host, _FIELD_ROLE, [*claimants, *other]))
     # B30.03: the duel is handed to the module beside `decide` (the docstring's class); only a field with officers' pairs gets one, and a depth-cap refusal comes back typed from the call.
-    squad = squad_field(w, inp)
+    squad = decide is None and squad_field(w, inp)      # a field whose party the host plays keeps its decider's windows (REM-31): the squad entry takes none
     duel = nested_entry("combat.round", 1, w.fixtures) if (inp.duel_inputs or squad) else None
     if squad:
         # B30.05: a field of named persons only is the squad entry's, on the one `duel` built above; no troops are fed to it and no decider is named for it (no shipped host has one).
