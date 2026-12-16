@@ -2066,6 +2066,25 @@ DEFAULT_FIXTURES = Fixtures(
     # [ASSUMPTION; medium; Jordan to correct; revert: `0`.]
     # [JUSTIFIED: engine/season/hole_register.yaml H-555 -- site: Fixtures distance_step, graded `assumption`; the source proposes 0.5 and no document derives it, so it is injected at the control and swept 0 / 0.5 / 1]
     distance_step=0.0,                # `H-555`, swept 0 (control, SHIPPED) / 0.5 (proposed) / 1
+    # B28.02 (S1-B §1, "Exact edits, by owner" 2; OBS §2 member 19's fixture). HOW ILL A TENDERED DOCUMENT'S TERMS SIT WITH ITS RECEIVER, in obstacle: the term `unwelcome` is
+    # `unwelcome_step x` the hostile half of the receiver's own valuation of the terms against his pursuits (`sigma.py::_unwelcome_of`, read from the receiver's side, for a row
+    # `rosters.yaml: delivery_sourced` names). `0` is the CONTROL and is SHIPPED: the term reads nothing and is not listed, so a hand-over draws on `plain` and `regard` alone.
+    # [ASSUMPTION; medium; Jordan to correct; revert: `0`.]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-1261 -- site: Fixtures unwelcome_step, graded `assumption`; S1-B names the member and no value, so it is injected at the control and swept 0 / 0.25 / 0.5 / 1]
+    unwelcome_step=0.0,               # `H-1261`, swept 0 (control, SHIPPED) / 0.25 / 0.5 / 1
+    # B28.05 (S1-D §2, "Exact edits" 3; OBS §2 members 16, 17). HOW HARD A WRONG IS TO LET GO, in obstacle: the terms `grievance` and `scar` are `grievance_step x` the size of
+    # what the forgiver holds against the referent (`|judged + told|` of `person_q.deeds_judged`, unscarred) and of what his scars add to it (`sigma.py::_grievance_of`), for a row
+    # `rosters.yaml: own_stance_declines` names. `0` is the CONTROL and is SHIPPED: neither term reads anything or is listed, so a forgiveness draws on `routine` alone.
+    # [ASSUMPTION; medium; Jordan to correct; revert: `0`.]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-1262 -- site: Fixtures grievance_step, graded `assumption`; S1-D names the members and the fixture and no value, so it is injected at the control and swept 0 / 0.25 / 0.5 / 1]
+    grievance_step=0.0,               # `H-1262`, swept 0 (control, SHIPPED) / 0.25 / 0.5 / 1
+    # B28.05 (S1-D §2, "Exact edits" 3). HOW MUCH OF A WRONG A FORGIVENESS LEAVES, BY BAND: the factor the FORGIVENESS MARK carries (`loop/effects_combat.py::_eff_forgive`), at which
+    # the deeds of the forgiven he held before it count (`person_q.forgiven_since`, `attributed_deeds`' `mark`) and to which each of his rows against him is kept (0 removes it).
+    # A factor on one field, not a share table (`task_fraction` is the share of an amount); Failure is the draw's (`task_share` 0 folds to `forgive.failed` before the effect), so it
+    # carries no factor, and a band the table names none for declines. THE CONTROL is 0 at the three winning bands (every forgiveness whole, the effect before B28.05); shipped at the source's
+    # `{Overwhelming 0, Success 0, Partial 0.5}`. [ASSUMPTION; medium; Jordan to correct; revert: the control.]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-1263 -- site: Fixtures forgive_factor_by_band, graded `assumption`; S1-D proposes the table and no document derives it, so it is injected at the proposal and swept against the control, Partial 0 / 0.5 / 1]
+    forgive_factor_by_band={"Overwhelming": 0.0, "Success": 0.0, "Partial": 0.5},   # `H-1263`, swept Partial 0 (the control) / 0.5 (SHIPPED) / 1
     # B12c.14 (`14_VERBS_MATERIAL_B` §3, CR-49). THE TERMS OF AN EXCHANGE BY BAND: per-mille of par (B12c.16: the other side's prices' `a2`; B12c.14 read `return_amount`) the actor receives for his `amount`, rounded up, at least 1 and never more than the other side holds
     # (`loop/effects_economy.py::_eff_exchange`). It scales the RATE of return, a different quantity from `task_fraction`'s share of an amount, so it is the row's own content table and no second share table.
     # `1000` at every winning band is par and THE CONTROL (the swept arm); Failure is the draw's (`task_share` 0 folds to `exchange.failed` before the effect), so it carries no terms. Shipped at the source's
