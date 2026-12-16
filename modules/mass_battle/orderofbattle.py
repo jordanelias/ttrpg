@@ -127,7 +127,10 @@ ORDER_TRIGGER_TEXT = {
 #: formation (`front_empty`: nobody stands before me; `leader_down`: my side's leader is felled or yielded). A response is an approach, a target word or `withdraw`.
 #: Read by B30.05's `resolve_squad`; nothing reads them yet. [ASSUMPTION: drafted wording, as `ORDER_TRIGGER_TEXT`.]
 SQUAD_CONDITIONS = ('own_wounds', 'opponent_wounds', 'round', 'measure_closed', 'front_empty', 'leader_down')
-SQUAD_RESPONSES = ('aggressive', 'normal', 'defensive', 'opposite', 'weakest', 'leader', 'withdraw')
+SQUAD_APPROACHES = ('aggressive', 'normal', 'defensive')
+SQUAD_TARGET_WORDS = ('opposite', 'weakest', 'leader')
+SQUAD_WITHDRAW = 'withdraw'
+SQUAD_RESPONSES = SQUAD_APPROACHES + SQUAD_TARGET_WORDS + (SQUAD_WITHDRAW,)
 SQUAD_CONDITION_TEXT = {
     'own_wounds': "When my own wounds reach a set level.",
     'opponent_wounds': "When my opponent's wounds reach a set level.",

@@ -740,3 +740,17 @@ def support_ranks_of(troop_type) -> Optional[int]:
     read; the floor of one is `registry.support_ranks_for`'s."""
     cls = _class_row(troop_type)
     return cls['support_ranks'] if cls is not None else None
+
+
+def reaches_behind(weapon_key) -> bool:
+    """B30.05 (the squad's row rule (1)): whether a blow of the weapon record `weapon_key` (a duel kit record, `DuelState.form`'s kind) reaches past a standing front place.
+    The troop file's `duel_key` READ IN REVERSE: the arm whose `duel_key` is the key, an `exact` arm before a `proxy` one and the file's order between equals, names the class; the
+    class reaches behind when it is the missile class or its `support_ranks` is more than one (the same column `support_ranks_of` reads for a troop type). A key no arm
+    carries is no class, and reaches no further than the front."""
+    arms = _data()['arms']
+    held = [a for a in arms.values() if a['duel_key'] is not None and a['duel_key'] == weapon_key]
+    held.sort(key=lambda a: a['duel_key_status'] != 'exact')   # stable: the file's order stays between equals
+    if not held:
+        return False
+    cls = held[0]['class']
+    return cls == MISSILE_CLASS or _data()['classes'][cls]['support_ranks'] > 1
