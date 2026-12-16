@@ -15,6 +15,8 @@ and the real effect (`loop/effects_combat.py::_eff_forgive`).
 
 from __future__ import annotations
 
+import dataclasses
+
 from engine.dice_engine.dice_engine import DEGREE_LABEL, Degree
 
 from ..data.matrix import WriteClass
@@ -80,12 +82,19 @@ def test_forgive_resolves_at_three_bands_and_ending_bands_clear_the_dispute():
             assert [e.kind for e in out] == ["forgive.failed"], (seed, [e.kind for e in out])
             assert person_q.deeds_judged(p, OTHER)[0] == judged and person_q.holds_dispute(p, OTHER), seed
             assert person_q.forgiven_since(p, OTHER) is None, seed
-        # A LATER DEED is no deed forgiven: done after the mark, it is judged in full.
+        # A LATER DEED is no deed forgiven: done after the mark, it is judged in full -- in a later lap of the SAME season too (the mark's reach is the landing
+        # order `(when, lap)` of what he held, not the season tick alone).
+        if band in ENDING:
+            _deed(p, 2, w.tick)
+            p.ledger[-1] = dataclasses.replace(p.ledger[-1], lap=1)
+            assert person_q.holds_dispute(p, OTHER), (seed, band, "a wrong done later in the same season was forgiven")
+            p.ledger.pop()
         _deed(p, 1, w.tick + 1)
         assert person_q.holds_dispute(p, OTHER), (seed, band, "a deed after the mark was forgiven too")
         checked += 1
     assert checked >= 20
     assert len(bands) >= 3, bands
+    assert BANDS[Degree.PARTIAL] in bands, (bands, "the halving assertion above never ran")
 
 
 def test_the_mark_leaves_stance_toward_unchanged(monkeypatch):
@@ -101,9 +110,9 @@ def test_the_mark_leaves_stance_toward_unchanged(monkeypatch):
     other_before = (person_q.stance_toward(other, DUKE), person_q.held_against(other, DUKE))
     out = _forgive(w, d, "b28_m")
     assert [e.kind for e in out] == ["stance.moved"], [e.kind for e in out]
-    marks = [row for row in p.stance if len(row) == 5]
-    assert marks == [(OTHER, 0.0, 0.0, w.tick, 0.0)], p.stance
-    assert [row for row in p.stance if len(row) != 5] == rows_before, "the mark moved a row it does not own"
+    marks = [row for row in p.stance if len(row) >= 5]
+    assert marks == [(OTHER, 0.0, 0.0, w.tick, 0.0, 0)], p.stance      # (when, lap) of the newest deed he held: the planted one
+    assert [row for row in p.stance if len(row) < 5] == rows_before, "the mark moved a row it does not own"
     assert person_q.stance_toward(p, OTHER) == toward and person_q.held_against(p, OTHER) == against == ()
     assert person_q.held_against(p, "p_low") == low, "a row against another referent moved"
     assert (person_q.stance_toward(other, DUKE), person_q.held_against(other, DUKE)) == other_before

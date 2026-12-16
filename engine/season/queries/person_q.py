@@ -109,27 +109,33 @@ def held_against(p: Person, referent: str) -> tuple:
     in order (v9 IN-12 step 13, #453 §9.4 `forgive`). A stance row is `(referent, valence, weight)` and
     carries no kind (K-49), so a field's grudge, a lost field's morale row toward one's own faction and a
     seeded disloyalty are alike here. One owner for two readers: `forgive`'s effect
-    (`loop/effects_combat.py::_eff_forgive`, which removes exactly these rows) and its person-side
+    (`loop/effects_combat.py::_eff_forgive`, which removes these rows, or at Partial keeps them at half their weight) and its person-side
     decline (`decision/options.py::opening_set`, `rosters.yaml: own_stance_declines`, which forms the verb
-    only where this is non-empty)."""
+    where this is non-empty or `holds_dispute` holds)."""
     return tuple(row for row in p.stance
                  if len(row) >= 3 and row[0] == referent and float(row[1]) < 0)
+
+
+def _is_mark(row) -> bool:
+    """A FORGIVENESS MARK: the one stance row of length >= 5 (`forgiven_since`); every other row is `(referent, valence, weight)`."""
+    return len(row) >= 5
 
 
 def forgiven_since(p: Person, referent: str, every: bool = False):
     """THE FORGIVENESS MARK `p` HOLDS TOWARD `referent` (B28.05, S1-D §2): `(tick, factor)` of the newest, or `None` where he has forgiven him nothing.
 
-    The mark is the stance row a drawn `forgive` leaves (`loop/effects_combat.py::_eff_forgive`): `(referent, 0.0, 0.0, tick, factor)`. Every other
-    reader of `Person.stance` takes rows of length >= 3 and reads its valence and weight, 0 x 0, so it moves nothing there (`stance_toward`,
-    `held_against`); this function alone reads a row of length 5. [ASSUMPTION; convention: a row read by its length; the alternative, a
-    `Person.forgiven` field, would add a field to `04` §B.2's `Person` and is not taken.] `every` answers EVERY mark, oldest first, as a tuple
-    (empty where none): `attributed_deeds`' `mark`, so a deed forgiven twice is held at the product of the two factors and a later, grudging
-    forgiveness never revives what an earlier one ended [ASSUMPTION: the product -- S1-D reads the newest; revert: pass `forgiven_since(p, r)` alone].
-    Person-side (AX-2)."""
-    marks = tuple((int(row[3]), float(row[4])) for row in p.stance if len(row) >= 5 and row[0] == referent)
+    The mark is the stance row a drawn `forgive` leaves (`loop/effects_combat.py::_eff_forgive`): `(referent, 0.0, 0.0, when, factor, lap)`, where `(when, lap)` is
+    the landing order (`Claim.when`, `Claim.lap`) of the newest deed of the referent he held when he forgave, so a wrong that lands after it, in a later lap of the
+    same season, is no wrong forgiven. `stance_toward` and `held_against` read a row's valence and weight, 0 x 0, and move nothing; `care` skips it (`_is_mark`);
+    this function alone reads its tail. [ASSUMPTION; convention: a row read by its length; the alternative, a `Person.forgiven` field, would add a field to `04`
+    §B.2's `Person` and is not taken.] `every` answers EVERY mark, oldest first, as a tuple of `((when, lap), factor)` (empty where none): `attributed_deeds`' `mark`,
+    so a deed forgiven twice is held at the product of the two factors and a later, grudging forgiveness never revives what an earlier one ended [ASSUMPTION:
+    the product -- S1-D reads the newest; revert: pass `((key, factor),)` of the newest alone, or `()`]. A deed first HEARD after the mark (a told copy is stamped
+    with the tick of its deposit) is a later claim and counts in full: the one-triple limit `_deed_grievance` already states. Person-side (AX-2)."""
+    marks = tuple(((int(row[3]), int(row[5]) if len(row) > 5 else -1), float(row[4])) for row in p.stance if _is_mark(row) and row[0] == referent)
     if every:
         return marks
-    return marks[-1] if marks else None
+    return (marks[-1][0][0], marks[-1][1]) if marks else None
 
 
 def deeds_judged(p: Person, referent: str, scar_shift: float = 0.0, sworn_bond: float = 0.0, counterparty_arm: Optional[str] = None,
@@ -400,10 +406,11 @@ def attributed_deeds(ledger, referent: str, mark=_UNMARKED):
     is paired with the sighting told on its own chain at its own deposit (B11.22), so a deed heard second-hand
     names a doer only where the telling carried the hand (`Fixtures.told_pairing` `on`). Person-side (AX-2).
     B28.05 (S1-D §2): `mark`, where the caller passes it, is the holder's FORGIVENESS MARKS toward `referent` (`forgiven_since(p, referent,
-    every=True)`), and each claim is yielded as `(claim, factor)`: the product of the factors of every mark whose tick is at or after the claim's
-    `when` (a deed done before he forgave it), 1.0 for a deed done since. Its readers are the sums of a judge's own valuation of the deeds --
-    `deeds_judged` (and `holds_dispute`, its grievance half, which reads the same mark) and `world_q.reception`'s own term -- each multiplying a
-    claim's term by its factor. Every other reader passes nothing and gets bare claims. [ASSUMPTION; medium: a signature change to a shared
+    every=True)`), and each claim is yielded as `(claim, factor)`: the product of the factors of every mark whose `(when, lap)` is at or after the claim's
+    (a deed HELD before he forgave it; a claim that lands later, in a later lap of the same season too, is 1.0). Its readers are the sums of a judge's own valuation
+    of the deeds -- `deeds_judged` and `deeds_judged_steps` (regard's stance arm: both through `_split_deeds`), `holds_dispute` and `grievance_against` (the duty
+    decline) through `_deed_grievance`, `world_q.reception`'s own term and `explain` -- each multiplying a claim's term by its factor. `legitimacy` reads the bare claims
+    (a public standing over a window, not his own valuation). Every other reader passes nothing and gets bare claims. [ASSUMPTION; medium: a signature change to a shared
     owner, its summing callers edited in the same commit; revert: a `Person.forgiven` dict.]"""
     seen = functools.cache(lambda: _seen_index(ledger))
     for c in ledger:
@@ -418,8 +425,8 @@ def attributed_deeds(ledger, referent: str, mark=_UNMARKED):
             yield c
         else:
             factor = 1.0
-            for tick, f in mark:
-                if c.when <= tick:
+            for key, f in mark:
+                if (c.when, c.lap) <= key:
                     factor *= f
             yield c, factor
 
@@ -3624,7 +3631,7 @@ def care(p) -> tuple:
     the ceiling, his strongest tie in either direction over the stance bound; each 0.5 where he holds none (V2 p2 §A.2)."""
     pursuits = [float(w) for w in p.pursuits.values() if w > 0]
     held = [c for c in p.conviction.values() if c > 0]
-    ties = [abs(stance_toward(p, ref)) / STANCE_MAX for ref in {row[0] for row in p.stance if len(row) >= 3}]
+    ties = [abs(stance_toward(p, ref)) / STANCE_MAX for ref in {row[0] for row in p.stance if len(row) >= 3 and not _is_mark(row)}]
     return (_clip(max(pursuits), 0.0, 1.0) if pursuits else 0.5,
             _clip(max(held) / AFFILIATION_CEILING, 0.0, 1.0) if held else 0.5,
             _clip(max(ties), 0.0, 1.0) if ties else 0.5)
@@ -3685,7 +3692,7 @@ def false_items(p, matter: str, side: str, fx, tick: int, *, said=None) -> tuple
         return (Item(f"word:{p.id}:{matter}", "testimony", _clip(hit.confidence / fx.get("confidence_default"), 0.0, 1.0),
                      source=p.id, about=matter, sincere=False),)
     b = believes(p, matter, fx, tick)
-    if SIDE_SIGN[side] * b >= 0 or lie_said_of(p.ledger, matter, fx, p, tick=tick) is None:
+    if SIDE_SIGN[side] * b >= 0 or not lie_said_of(p.ledger, matter, fx, p, tick=tick):
         return ()
     return (Item(f"word:{p.id}:{matter}", "testimony", abs(b), source=p.id, about=matter, sincere=False),)
 
@@ -3763,7 +3770,7 @@ def explain(p: PersonInterior, v: Value) -> Derivation:
     if v.kind == "stance":
         axis_w = projected_axes(p)
         seen_of = functools.cache(lambda: _seen_index(ledger))
-        fed = [(c, deed_term(p, axis_w, c, seen_of=seen_of)) for c in attributed_deeds(ledger, v.subject)]
+        fed = [(c, deed_term(p, axis_w, c, seen_of=seen_of) * f) for c, f in attributed_deeds(ledger, v.subject, forgiven_since(p, v.subject, every=True))]
     elif v.kind == "pursuit":
         row = VERB_TABLE.get(v.predicate)
         c = refusal_memory_claim(p, row.emits_on_refusal, v.subject, tick, decay) if row is not None and row.emits_on_refusal and v.subject else None

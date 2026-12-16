@@ -9455,7 +9455,7 @@ rows:
 
   - id:        H-1261
     tier:      1
-    hole:      "HOW ILL A TENDERED DOCUMENT'S TERMS SIT WITH ITS RECEIVER. `Fixtures.unwelcome_step`, the obstacle one unit of the receiver's hostile valuation of a document's terms against his own pursuits is worth in the term `unwelcome` (OBS §2 member 19; S1-B §1, `give`'s draw). S1-B names the member and the fixture and no value, so it ships at its control 0."
+    hole:      "HOW ILL A TENDERED DOCUMENT'S TERMS SIT WITH ITS RECEIVER. `Fixtures.unwelcome_step`, the obstacle one unit of the receiver's hostile valuation of a document's terms against his own pursuits is worth in the term `unwelcome` (OBS §2 member 19; S1-B §1, `give`'s draw). S1-B names the member and the fixture and no value, so it ships at the middle of its sweep, 0.5 (control 0)."
     kind:      "NUMBER"
     owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.unwelcome_step` the one home. READER: `engine/season/seam/wrappers/sigma.py::_unwelcome_term`, the `unwelcome` member of `OBSTACLE_TERMS`"
     grade:     "assumption"
@@ -9468,7 +9468,7 @@ rows:
 
   - id:        H-1262
     tier:      1
-    hole:      "HOW HARD A WRONG IS TO LET GO. `Fixtures.grievance_step`, the obstacle one unit of the size of what a forgiver holds against the referent (`|judged + told|` of `deeds_judged`, unscarred) is worth in the term `grievance`, and one unit of what his scars add to that size in the term `scar` (OBS §2 members 16, 17; S1-D §2, `forgive`'s draw). S1-D names the members and the fixture and no value, so it ships at its control 0."
+    hole:      "HOW HARD A WRONG IS TO LET GO. `Fixtures.grievance_step`, the obstacle one unit of the size of what a forgiver holds against the referent (`|judged + told|` of `deeds_judged`, unscarred) is worth in the term `grievance`, and one unit of what his scars add to that size in the term `scar` (OBS §2 members 16, 17; S1-D §2, `forgive`'s draw). S1-D names the members and the fixture and no value, so it ships at the middle of its sweep, 0.5 (control 0)."
     kind:      "NUMBER"
     owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.grievance_step` the one home. READER: `engine/season/seam/wrappers/sigma.py::_grievance_term` and `::_scar_term`, the `grievance` and `scar` members of `OBSTACLE_TERMS`"
     grade:     "assumption"

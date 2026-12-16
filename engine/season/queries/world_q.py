@@ -5220,7 +5220,7 @@ def served(w: World, rid, pid) -> bool:
     """IS THE DOCUMENT `rid` SERVED ON `pid` (B28.02, S1-B §1; the glossary's *service*) -- `pid` is among its addressees (`person_q.addressees_of`, the one owner of the
     addressee key, read off the Record's own `subject_matter`) and his own ledger holds a FIRSTHAND claim of a tender of it: a claim on `rid` of a `TENDER_KINDS` kind, which
     WITNESS deposits to whoever stood by the hand-over as for any Event naming the Record. Whether he took it does not matter: at Failure the hold does not move and the claim of the
-    declined tender is service all the same. The answer windows (a challenge's, a writ's evasion) start from it. A told copy is not service (the paper was not put before him), nor is
+    declined tender is service all the same. The answer windows (a challenge's, a writ's evasion) will start from it (B28.04, `R04.c3/2`: no reader yet). It is no finer than its claim: a `TENDER_KINDS` claim carries neither its degree nor the person tendered to, so any refusal of a `give` of the Record (`give.refused` is the kind of every clause refusal too) that `pid` stood by counts. A told copy is not service (the paper was not put before him), nor is
     a claim held by a man the paper does not name. `False` for a Record the store lacks."""
     rec = w.records.get(rid) if isinstance(rid, str) else None
     p = w.persons.get(pid) if isinstance(pid, str) else None

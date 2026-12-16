@@ -1387,7 +1387,7 @@ def _unwelcome_of(w: Any, receiver: Optional[str], act: Any) -> float:
 
 def _unwelcome_term(fx: Any, facts: dict) -> dict:
     """`unwelcome`: a document whose terms the receiver takes ill is harder to hand him (OBS §2 member 19; B28.02, S1-B §1): `unwelcome_step x` the hostile half of his valuation
-    (`facts["unwelcome"]`, `_unwelcome_of`; 0 where the record's builder read none). Not listed at `unwelcome_step` 0 (the control, shipped)."""
+    (`facts["unwelcome"]`, `_unwelcome_of`; 0 where the record's builder read none). Not listed at `unwelcome_step` 0 (the control; 0.5 ships)."""
     return _weighing("unwelcome", float(facts.get("unwelcome") or 0.0), fx.get("unwelcome_step"))
 
 
@@ -1417,13 +1417,13 @@ def _grievance_of(w: Any, actor: Optional[str], referent: Optional[str]) -> tupl
 
 def _grievance_term(fx: Any, facts: dict) -> dict:
     """`grievance`: a large wrong is harder to let go (OBS §2 member 16; B28.05, S1-D §2): `grievance_step x` the size of what he holds against the referent (`facts["grievance"]`,
-    `_grievance_of`; 0 where the record's builder read none). Not listed at `grievance_step` 0 (the control, shipped)."""
+    `_grievance_of`; 0 where the record's builder read none). Not listed at `grievance_step` 0 (the control; 0.5 ships)."""
     return _weighing("grievance", float(facts.get("grievance") or 0.0), fx.get("grievance_step"))
 
 
 def _scar_term(fx: Any, facts: dict) -> dict:
     """`scar`: a wrong his scars sharpen is harder still (OBS §2 member 17; B28.05, S1-D §2): `grievance_step x` what his scars add to the size of the wrong (`facts["scar"]`,
-    `_grievance_of`). ONE STEP FOR BOTH MEMBERS: they part one quantity. Not listed at `grievance_step` 0, nor at `scar_weight_shift` 0 (both the control, shipped)."""
+    `_grievance_of`). ONE STEP FOR BOTH MEMBERS: they part one quantity. Not listed at `grievance_step` 0, nor at `scar_weight_shift` 0 (the control, which ships; `grievance_step` ships 0.5)."""
     return _weighing("scar", float(facts.get("scar") or 0.0), fx.get("grievance_step"))
 
 
@@ -2186,9 +2186,9 @@ def _false_word(w: Any, p: Any, act: Any) -> Any:
     """S-R04.c3.07 (PR #687 SCPC-2): THE FALSE WORD `p` BRINGS TO THE SITTING HIS ACT OPENED -- the `Said` the act carries (`Act.payload["said"]`, fixed at
     CHOOSE, `loop/witness.py::_told_content`'s read) where `p` is its actor and the entry it proceeds under names item `false` (`world_q.proceeding_row`,
     the one reader of which entry holds), else `None` (`false_items` then reads his `believes`). Read-only."""
-    if act is None or p.id != act.actor or not isinstance(act.payload, dict) or act.payload.get("said") is None:
+    if act is None or p.id != act.actor or not isinstance(act.payload, dict) or act.payload.get(SAID_KEY) is None:
         return None
-    return act.payload["said"] if _world_q.proceeding_row(w, act)[3] == "false" else None
+    return act.payload[SAID_KEY] if _world_q.proceeding_row(w, act)[3] == "false" else None
 
 
 def _ballot_start(fx: Any, signed: int, modifier: Optional[str]) -> float:
