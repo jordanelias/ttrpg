@@ -5292,6 +5292,15 @@ rosters:
     # `steps:`, so the occasion is worth `Fixtures.occasion_steps` (shipped 4.5); `narrows` stays false (`petition` forms on a complaint he holds anyway).
     # [ASSUMPTION; medium; Jordan to correct: a short town's people petition it, at the shipped worth -- basis: c_famine BS-6 (a), the term's own producer; revert: delete this row]
     complaint:   {answered_by: [petition], needs: shortfall}
+    # v14 B51.04 (J-4, J-5; R-1, R-3, R-10, R-23): A PERSON'S OWN GRIEVANCE BECOMES A PETITION. `aggrieved` is `world_q.aggrieved_at`'s term: the holders his OWN ledger says wronged him
+    # past `Fixtures aggrieved_threshold` (`person_q.aggrieved_toward`), stamped as `Complaint`, `petition`'s class, so the row answers a wrong done him by a holder over where he stands.
+    # D-6: the producer reads his own ledger and his own edges (the store asked only to class an id and gate a seat); D-8: `conspire` is not rostered (`plot_targets` already carries the
+    # holder as `Target`), `evade / defy` is not (its subject is the order, a `Record`), `riot` answers the gathering (B51.11), `sabotage` is not added. `steps: 2.0` is the worth of THIS
+    # occasion in place of `Fixtures.occasion_steps` (shipped 4.5): the drafted, ruled-on-delegation value (ED-WR-0025 (b); the parity round read resist share 0.68 -> 0.35 and 0.17 -> 0.05 at
+    # 2.0). `narrows` stays false (`petition` forms on a complaint he holds anyway). H-1142.
+    # [ASSUMPTION; medium; Jordan to correct: a wronged person weighs petitioning the holder at 2.0 steps, below the common 4.5 -- basis: ED-WR-0025 (b); revert: delete the `steps` key (the row then
+    # reads `occasion_steps`), or delete the row.]
+    aggrieved:   {answered_by: [petition], steps: 2.0}
 
 tables:
 

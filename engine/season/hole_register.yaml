@@ -9481,6 +9481,32 @@ rows:
     cite:      "`proposals/2026-11-12-subsystem-audit-suite/proposals/30_WR_C_strands_open_grow_join_conclude.md` \"The resolution, decided\" 1 and \"Instructions to code\" commit 1a (STRAND_RECENT 3; `[ASSUMPTION; medium; Jordan to correct; revert: strand_links: all]`). FALSIFIER `engine/season/tests/test_strife_flows.py::test_a_referent_named_long_ago_does_not_merge_two_strands` (one strand at `all`, two at `subject_recent`) and `::test_links_all_is_byte_identical`."
     source:    "workplan v16 B38.62 (`30_WR_C` commit 1a; R01.era's H block, slot 3)"
 
+  - id:        H-1141
+    tier:      1
+    hole:      "HOW MUCH WRONG A PERSON MUST HOLD AGAINST THE HOLDER OVER HIM BEFORE HE IS AGGRIEVED -- `aggrieved_threshold` (v16 B51.04; J-4, J-5; R-1, R-24). `person_q.aggrieved_toward(p, H, bar, fx)` is true when p's own ledger names H as holding a seat and `grievance_against(p, H).deeds >= bar`, the wrongs his own ledger attributes to H in stance steps (read faded while `grievance_fades` is on); for a holder whose faction p shares by seat the bar is `betrayal_band`'s (the side gate). The design drafted a bar and no source gives one: a deed's step is the unit `deeds` is read on, so 1.0 is one wrong of full weight, distinct deeds adding up and corroboration not."
+    kind:      "NUMBER"
+    owner:     "`engine/season/data/fixtures.py::Fixtures.aggrieved_threshold` the one home. READER: `engine/season/queries/world_q.py::aggrieved_at`, which hands it to `person_q.aggrieved_toward` once per person per barrier"
+    grade:     "assumption"
+    default:   "1.0, SHIPPED on the v16 R01.motion card's 'built on' (`[ASSUMPTION; medium; Jordan to correct; revert: None]`); `None` is the CONTROL and the revert: no one is aggrieved and `aggrieved_at` is `()` before any ledger is read"
+    site:      "Fixtures aggrieved_threshold, read ONLY by `queries/world_q.py::aggrieved_at`, once per person per `questions_for` call; a bar that is not a positive number is refused where read (`person_q.aggrieved_toward`)"
+    sweep:     [null, 1.0, 2.0]
+    unblocks:  "B51.04's occasion (a wronged person is put before the holder who wronged him as a matter to petition: the world generates a petition from a wrong with no player in it), B51.11's gathering (the same predicate at `gathering_join`) and B51.15's defiance"
+    cite:      "MEASURED at the item's build, seed 0, two seasons, the control arm (`aggrieved_threshold` None): persons whose own ledger names a holder over their home at a `.deeds` of at least 0.5 / 1.0 / 2.0: 16 / 7 / 0 (cohorts 2 / 1 / 0); every one of them names at least one governor, so the petition has an addressee. The design measured 6, 6, 6 and 9 persons at 1.0 in seeds 0 to 3 (four seasons) and reads a bar below 0 of `legitimacy` as a mood (R-24). Falsifier `engine/season/tests/test_aggrieved.py::test_only_the_aggrieved_carry_the_holder`."
+    source:    "workplan v16 B51.04 (v14 B51.04; R01.motion's H block, slot 1)"
+
+  - id:        H-1142
+    tier:      1
+    hole:      "HOW MUCH ANSWERING A GRIEVANCE IS WORTH TO THE PERSON WHO HOLDS IT -- the `steps` of `rosters.yaml: occasion_answers.aggrieved` (v16 B51.04; ED-WR-0025 (b), UNDECIDED (8)). An occasion row's own `steps:` is its worth in place of `Fixtures.occasion_steps` (shipped 4.5), in valence steps on the stance ladder (`decision/choose.py::occasion_term`). The drafted worth of the aggrieved occasion is 2.0, below the common worth: a wronged person weighs petitioning the holder as a thing worth doing, not as the first thing."
+    kind:      "NUMBER"
+    owner:     "`engine/season/rosters.yaml: rosters.occasion_answers.aggrieved.steps` the one home. READER: `engine/season/decision/choose.py::occasion_of`, which returns it for the candidate that answers the occasion, and `occasion_term`, which prices it"
+    grade:     "assumption"
+    default:   "2.0, the ruled draft (ED-WR-0025 (b): 'ships `steps` 2.0, drafted per D-19'; `[ASSUMPTION; medium; Jordan to correct; revert: delete the `steps` key, and the row reads `occasion_steps`]`)"
+    site:      "rosters.yaml occasion_answers.aggrieved.steps, read ONLY by `decision/choose.py::occasion_of`, once per candidate that answers an `aggrieved` id the question carries"
+    sweep:     [0.0, 2.0, 4.5]
+    unblocks:  "B51.04's dose reading at B51.07 (resist share against the row absent); a person answers the grievance by `petition` at a worth Jordan chooses between two games, never a decision made for him: 2.0 or the shipped 4.5"
+    cite:      "The parity round of the design of record (four seasons, seeds 0 and 1, the occasion live with the row absent against present): resist share 0.68 -> 0.35 and 0.17 -> 0.05 at 2.0; at 4.5, 0.26 and 0.03; placebo tolerance 0.12 and 0.00 (v14 part 4's B51.04 SOURCE, carried; NOT re-run for this row)."
+    source:    "workplan v16 B51.04 (v14 B51.04; R01.motion's H block, slot 2)"
+
 discharges:
   D1:   "row:H-01"
   D2:   "row:H-04"
