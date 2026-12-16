@@ -1298,6 +1298,8 @@ def run_seed(seed: int, seasons: int, arm: str, cap=None, executed: bool = False
         if with_situations:
             sits.append((situations(w), sorted(w.persons)))
     if world == "valley":
+        if control != "none":
+            raise ValueError("world valley takes no control (the flat control rebuilds the realm)")
         from . import valley
         w, d, bounds = drive(seed, seasons, arm, cap, on_season=on_season, world=valley.build(seed))
     else:
