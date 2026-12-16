@@ -13,6 +13,8 @@ def _cases():
 def _shipped(case: dict) -> int:
     t = case.get("temporal")
     span = t.get("span_seasons") if isinstance(t, dict) else None
+    if case.get("id") in C.AUTHORED:          # B39.14: a prose span is authored as an integer in the case's `setup:`, which is the span then
+        span = C.AUTHORED[case["id"]].setup["span_seasons"]
     if isinstance(span, int) and span > 0:
         return min(span, C.MAX_SEASONS)
     return C.DEFAULT_SEASONS

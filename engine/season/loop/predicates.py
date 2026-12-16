@@ -19,7 +19,7 @@ from ..data.requires import binding_from_act
 from ..data.verbs import DISPOSAL_EVENTS
 from ..data.rosters import (BINDS_BASES, FOUNDED_CONFERRAL, FOUNDED_REVOCATION, FOUNDER_KEEPS, RELEASABLE_KINDS,
                             RUNG_KINDS, is_season_count)
-from ..gaps import Forbidden, Unowned, Unspecified
+from ..gaps import Forbidden, Refusal, Unowned, Unspecified, refusal_of
 from ..queries.person_q import ABOUT_KEYS
 from ..queries.world_q import (BAN_KIND, DETAIN_KIND, DOCKET_CASE, DOCKET_PETITION, WAR_MOOD, commands, docketed, founded_office_id,
                                founded_post, founds_over, members, opened_by_acts, place_of, restrained)
@@ -425,10 +425,11 @@ def _req_establish(w: "World", a: "Act") -> Answer:
     `office resolves` (clause 1: the constructor's refusals, an overlay act `founds_over` refuses, an operand missing),
     `rung held` (2), `conferral basis` (3), `filler`, `re-founding` (4: a different belonging, and an id some other class
     holds, which clause 4's *the id is new* also refuses), `may fill` (5) and `reduction is revocation`."""
-    try:
-        off = office_founded_by(w, a)      # v11 CR-25: the overlay keys, else the derivation from subject and via
-    except (Unowned, Unspecified, Forbidden):
-        # the constructor refused it: translated, never filled
+    # v11 CR-25: the overlay keys, else the derivation from subject and via. GO-10 (B41.03): the constructor's refusal comes back as a
+    # `Refusal` value (`gaps.py::refusal_of`) and is translated, never filled.
+    off = refusal_of(lambda: office_founded_by(w, a),
+                     (Unowned, "office refused"), (Unspecified, "office refused"), (Forbidden, "office refused"))
+    if isinstance(off, Refusal):
         return _refuse_at("office resolves", f"{a.actor} via {a.via!r}", "an establish the office's constructor refused")
     if off is None:
         described = office_described_by(a)

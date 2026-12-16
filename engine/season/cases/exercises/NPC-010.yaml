@@ -62,3 +62,29 @@ rows:
   - H-79
   from: A past judgment discoverable later and attributable specifically to her is a Record of the transaction
     (`H-22`, `ruled`) plus a claim about it whose subject is the goods rather than the actor -- `H-79`.
+# B39.14 (`CORE_case` edit 5) -- HER CASE ON THE REALM. `setup:` is the delta on `build_realm(seed)`, `beats:` what the gate reads,
+# `off_arm:` the element whose removal must remove them. The closed key sets admit no `status:` key, so each authored value carries its
+# status as the comment beside it (as `NPC-088.yaml` does).
+# The delta is her profit motive made her ruling one: her `one_line` ("profits from relationships no institution can requisition") and
+# row 265d3faf4743 ("her incentive to fabricate must rise specifically when honest demand for information falls") make gain the
+# motive that turns a broker into a fabricator; the registry gives `wealth` .30.
+# MEASURED BEFORE THE BEAT WAS CHOSEN (seed 0, two seasons, B39.14's scratch run): on the bare realm she obliges, argues and fails one
+# forgery (`forge.failed` on p_npc_007); with `wealth: 1.0` (and a held text Record, since dropped: nothing touched it) she forges a
+# sheet on p_npc_052 in season 0.
+setup:
+  base: realm                     # status: seed [ASSUMPTION; drafted for Jordan's correction] -- she is a realm person (`p_npc_010`)
+  span_seasons: 2                 # status: seed [ASSUMPTION; drafted for Jordan's correction] -- the source's span is prose ("ongoing"); two seasons is D-17's gate horizon
+  ongoing: true                   # status: seed [ASSUMPTION; drafted for Jordan's correction] -- the source says "ongoing"
+  cast:
+  - who: p_npc_010
+    pursuits:
+      wealth: 1.0                 # status: seed [ASSUMPTION; drafted for Jordan's correction] -- gain as her ruling motive (registry .30)
+beats:
+# b1: a forged sheet of hers holds -- fabricated information, which row 265d3faf4743 needs to be possible at all.
+- id: b1                          # status: seed [ASSUMPTION; drafted for Jordan's correction]
+  kind: record.forged
+  actor: p_npc_010
+  needs: [265d3faf4743]
+off_arm:
+  # status: seed [ASSUMPTION; drafted for Jordan's correction] -- the gate's off-arm: her motive at the realm's own weight
+  withhold: "cast[0].pursuits"

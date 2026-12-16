@@ -1954,7 +1954,7 @@ def act_key(verb: str, subject, operands) -> str:
 
 def counterparty_of(verb: str, operands) -> Optional[str]:
     """THE OPERAND A VERB'S ROW NAMES AS ITS `counterparty:`, or `None` where the verb has no row, the row names none, or `operands` is not a
-    dict. The one read `opportunity_key` (identity of an opportunity) and `decision/choose.py::hangs_on` (a hang only on the same counterparty) share."""
+    dict. The one read of it: `opportunity_key` (identity of an opportunity), `decision/choose.py` (`hangs_on`, a hang only on the same counterparty) and `epistemic.notice` (the person an act is aimed at is a party) share it."""
     row = VERB_TABLE.get(verb)
     return operands.get(row.counterparty) if row is not None and row.counterparty and isinstance(operands, dict) else None
 
@@ -3037,6 +3037,34 @@ FOUNDING_VERB = "utter"
 if FOUNDING_VERB not in VERB_TABLE:
     raise Forbidden(f"the founding verb {FOUNDING_VERB!r} is no verb-table row", "verb_table.yaml",
                     needs="the row a creed is founded by (B21b.05)", law="B21b.08 -- the occasion offers a verb the table has")
+
+# B23.17 (H-229 limit 1; [ASSUMPTION; medium; Jordan to correct; revert: drop the value, the `held` stamp and the `rosters.yaml: class_sourced` roster]): A RUNG THE ASKER
+# HOLDS, as a referent of his own question -- `Founder`'s shape (no collection, stamped by name in `queries/world_q.py::questions_for` off `state/gate.py::holdings_of`,
+# refused at import off `rosters.yaml: referent_classes`). No row declares it: the UNCLASSED row `rosters.yaml: class_sourced` maps to it (`give`, which forms on a
+# Record through its plain referents) is offered on it beside them, so a holder may give a place he holds without the row's class partition taking the Record half away.
+HELD_CLASS = "Held"
+if HELD_CLASS not in REFERENT_CLASSES:
+    raise Forbidden(f"{HELD_CLASS!r} is not a `rosters.yaml: referent_classes` value", "rosters.yaml",
+                    needs="the held-rung class in the closed roster", law="B23.17 -- a class stamped by name must be one the roster declares")
+
+
+# B23.17: `{verb: referent class}` -- the UNCLASSED verbs that also form on each referent the question stamps with that class (`rosters.yaml: class_sourced`,
+# read in `opening_set`; `give` on `Held`). `held_edge_sourced`' shape. REFUSED AT IMPORT for a verb the table lacks, a classed row (it would read the class
+# through its own column or not at all) or a class `referent_classes` does not carry: each would form for nobody.
+def _load_class_sourced(values: dict) -> dict:
+    """`rosters.yaml: class_sourced`' `values`, checked and frozen -- refused per line (above)."""
+    out = {v: str(k or "") for v, k in (values or {}).items()}
+    for v, k in out.items():
+        if v not in VERB_TABLE or VERB_TABLE[v].referent_class or k not in REFERENT_CLASSES:
+            raise Forbidden(
+                f"`rosters.yaml: class_sourced` names {v!r}: {k!r}, and the verb table carries no such unclassed verb, "
+                f"or {k!r} is no `referent_classes` value", "rosters.yaml",
+                needs="an unclassed `verb_table.yaml` row, and a class the closed roster declares",
+                law="B23.17 -- the occasion widens an unclassed row by a class a question can stamp")
+    return out
+
+
+CLASS_SOURCED = _load_class_sourced(roster_map("class_sourced", "values"))
 
 # v11 CR-56 (reasons-to-convene RL1 [ASSUMPTION; medium; Jordan to correct; revert: drop with
 # `queries/world_q.py::matters_awaiting`]): THE REMIT ACTS A SEAT CONVENES A SITTING THROUGH -- the `remit:`

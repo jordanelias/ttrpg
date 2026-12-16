@@ -930,7 +930,7 @@ class Person:
     # world build from the cast's authored `affiliations:` (`data/cast.py::conviction_of`); its
     # `write_matrix.yaml` row admits a RESOLVE/ENCOUNTER write, made only by the crisis at scar
     # threshold 3 (`loop/resolve.py::_conviction_crisis`, IN-08 H13). Confliction is DERIVED
-    # from it (`queries/person_q.py::confliction`), never stored here.
+    # from it (`INCOMPATIBLE`'s readers), never stored here.
     conviction: dict = field(default_factory=dict)
     # v9 PC-06 K-3 (`H-85`): THREAD SENSITIVITY, the design's one class-shaped gate (#353 §9.2), as a
     # per-person whole number. Filled ONCE at world build from the cast's authored `ts:` key

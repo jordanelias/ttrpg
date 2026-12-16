@@ -220,14 +220,6 @@ def command_record(w: Any, person: Optional[str], via: Optional[str] = None, pos
                          levels=site_net_sigma(w, p, FIELD_SITE) + levels_to_net_sigma(office), post=post, fed_by=tuple(fed))
 
 
-def _army_commander(w: Any, faction: Optional[str], side: list) -> tuple:
-    """`(army Record id, its commander's person id)` for `faction`'s army when its commander is among `side`, else `(None, None)`. AN ARMY IS WHERE ITS COMMANDER IS:
-    the Record's holder is its commander (`_order_of_battle`'s docstring); the one place that reads the pair."""
-    rid = world_q.army_of(w, faction) if faction is not None else None
-    held = world_q.hold_force(w, rid) if rid is not None else None
-    return (rid, held.subject) if held is not None and held.subject in side else (None, None)
-
-
 def _order_of_battle(w: Any, faction: Optional[str], side: list, actor: Optional[str] = None, via: Optional[str] = None) -> Any:
     """ED-IN-0306 phases 3 and 5. The order of battle `faction`'s army Record fights this field with, or `None` -- the
     side as it always fought, one headcount line. `None` for no faction, a faction with no army Record, an army whose
@@ -246,7 +238,7 @@ def _order_of_battle(w: Any, faction: Optional[str], side: list, actor: Optional
     B19.70: the order the module hands back carries no person, so the host names them: `commander` is the holder's `command_record` (through the seat `via` when he is
     the marching `actor`, the seat being his march's), each unit's `officer` the record of the person its Record row's `officer` column names (`None` for a row naming none or
     a person `World` does not hold). The unit rows are matched by name."""
-    rid, commander = _army_commander(w, faction, side)
+    rid, commander = world_q.army_commander(w, faction, side)
     if rid is None:
         return None
     full = w.fixtures.get("condition_scale")
@@ -549,7 +541,7 @@ def _field_decider(w: Any, inp: MassBattleInput, rung: str, factions: tuple, sid
             deciders.append(hosted)                 # the host plays him: its decider for the role, or none (a client may play fights and leave this to the engine)
         else:
             holders = {}
-            rid, _who = _army_commander(w, faction, list(side))
+            rid, _who = world_q.army_commander(w, faction, list(side))
             if rosters.WINDOW_RESPONSES and rid is not None and inp.orders_of_battle is not None and inp.orders_of_battle[i] is not None:
                 holders = _module_of(world_q.ARMY_ORDER).post_holders(w.records[rid].subject_matter)
             deciders.append(_npc_window_decider(w, person, rung, holders))
@@ -586,7 +578,9 @@ def resolve(w: Any, claimants: list, causes: list, prize: Any, *,
     `result` is the module's frozen `FieldOutcome` (B17.03), or `None` where no field was fought (`Unopposed`, `Invested`); the
     four `FIELD_FLAGS` are lifted from its two sides to the top level for `degree_of`, and `field_degree` grades the outcome.
     B17.04: a field the module refuses (`resolve_field` returns a dict: `SCALE-GAP`, or `PARTY-GAP` for two sides of nobody) is
-    that dict with this provider named, a refusal `seam/contest.py` folds and not a result."""
+    that dict with this provider named, a refusal `seam/contest.py` folds and not a result.
+
+    B23.09: one call, one `FieldOutcome` (the bout loop is `massbattle._run_and_grade`'s); the end-state rule is `seam/ladder.py::field_degree`'s."""
     if not claimants:
         return dict(status="PARTY-GAP", why="a field battle needs at least one claimant",
                     module=_PROVIDER)
