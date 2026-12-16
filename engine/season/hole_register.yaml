@@ -8107,6 +8107,19 @@ rows:
     cite:      "B11F1.03; CR-107 (the loader); `engine/season/tests/test_cr107_cohort_identity.py` (2): rows of weight 2 and 3 at capacity 4 refuse, and seat at 5."
     source:    "workplan B11F1.03, read on its own tree"
 
+  - id:        H-1346
+    tier:      1
+    hole:      "B11F1.08 SHIPS ONE OF ITS THREE NEED-GATED ROWS. The `needy` row (`transfer`, slot `to`, `needs: shortfall`) is in `occasion_answers`; the `place` row (`migrate`, `move`) is not, because it values going TO the short town: the governor's `move` to it rose from 0 to 6 in six seasons at seed 0, the inverse of c_famine BS-5 and CHOOSER-034, adds no relief (`transfer.made` 4 and 3 with it against 4 and 4 without) and turns `test_19d_the_next_season_delivers_more...` (seed 9) red. The `requisition` row is not added: B51.17's `larder` row already holds that key with `needs: none`, since a larder in purview is a stocked place and no dearth claim is about it. D-9 (b)'s own-referent read is built as written."
+    kind:      "RULING"
+    owner:     "Jordan: whether `migrate` and `move` toward a short town are occasions for its governor (one line: `place: {answered_by: [migrate, move], slot: to, needs: shortfall}`)"
+    grade:     "assumption"
+    default:   "only the `needy` row [ASSUMPTION; medium; Jordan to correct; revert: add the `place` row]"
+    site:      "`engine/season/rosters.yaml::occasion_answers`; `engine/season/tests/test_need_occasions.py`"
+    sweep:     ["`occasion_steps` 0, 4.5, 8 inside the first test; the row removed at 0 reads the same hash as with it"]
+    unblocks:  "B11F1.08's relief by `transfer`"
+    cite:      "B11F1.08; c_famine BS-5; CHOOSER-034; `engine/season/tests/test_need_occasions.py`"
+    source:    "workplan B11F1.08, read on its own tree (producer's six-season readings, seeds 0 and 1)"
+
   - id:        H-950
     tier:      1
     hole:      "B25.19 WAS BUILT PAST A STOPS IF THAT LITERALLY HELD. Its instruction 0 reads: *B11's close reads two-hop told chains at 0 at two or more of three seeds ... the item stops (`STOPPED`) with the reading, and the row stays declined.* `test_rumour.reading(seed, arm)[\"two_hop\"]`, realm seeds 0-2, two seasons, `PYTHONHASHSEED=0`, reads 0 / 0 / 0 under both arms (the control and `said_slant: unshared_first` with `telling_hearers: seen_since_move`) on the batch's open tree `cfa3252` and on the closing tree. The item's first BUILD NOTE said the stop cleared on a test that does not exist; the Phase 2 close found it. B25.19 (the `tie` / `knot` split, `tie` drawn and individual), B25.20 (`tie_gain` 0.5, `tied()`) and B25.28 (`untied`, `individual`) stand on it. What the stop guarded is that the relation term has chained claims to read; it reads none, so `tie_gain` is inert in the realm, and the verb itself executes only in hand-built worlds and at one seed (H-948). The alternative is to revert the three items, restoring the declined `tie / knot` row."
