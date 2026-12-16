@@ -603,7 +603,7 @@ def test_no_individual_dies_in_a_season_entered_at_full_body_and_all_four_bands_
                     continue
                 drop = was - end[pid]
                 band = ("shrugged" if drop == 0 else "ailed" if drop == step else "grave" if drop == 2 * step
-                        else "low" if end[pid] == low else "other")
+                        else "low" if end[pid] == low else "ailed" if end[pid] == 1 else "other")      # a fall from under `spell_step` stops at 1 (only a failing roll kills)
                 bands[band] = bands.get(band, 0) + 1
     assert checked >= 40 * 8, "the loop asserted nothing"
     assert all(bands[b] > 0 for b in ("shrugged", "ailed", "grave", "low")), f"a band never occurred: {bands}"
@@ -701,3 +701,30 @@ def test_every_cast_row_authors_an_age():
         assert world_q.age_of(w, f"p_{R._slug(row['case'])}") == R.SEASONS_OF_YEAR.__len__() * row["age_years"]
         checked += 1
     assert checked == len(rows) >= 46
+
+
+# R04.c2d close: only a FAILING roll kills, and a spell's terms are no claim in anyone's ledger.
+def test_a_success_or_partial_never_kills_however_low_the_body_and_the_terms_are_no_claim():
+    from ..data.verbs import VERB_TABLE  # noqa: F401  (import keeps the lane's world fully loaded)
+    from ..loop import matter as M
+    deaths, struck = 0, 0
+    for seed in range(3):
+        w = _build(seed)
+        w.fixtures = w.fixtures.sweep("illness_rate", 1.0).sweep("body_mend", False)
+        for pid in _individuals(w):
+            w.persons[pid].body = 120                      # under both falls: Success (-200) and Partial (-400) would clamp to 0
+        evs = _matter(w)
+        deaths += len(_died(evs))
+        struck += sum(1 for e in evs if e.kind == "body.changed" and any(str(o.predicate).startswith("spell:") for o in e.observed))
+        assert not [c for p in w.persons.values() for c in p.ledger if str(c.predicate).startswith("spell")], "a spell term was deposited as a claim"
+    assert struck >= 40 and 0 < deaths < struck, (struck, deaths)      # Failure kills some; the other bands left a body at 1 at the least
+
+
+# R04.c2d B37.04 arm (a): at the control rates the pass takes no strike and writes no spell.
+def test_control_both_rates_zero_takes_no_strike_and_writes_no_spell():
+    w = _build(0)
+    assert w.fixtures.get("illness_rate") == 0 and w.fixtures.get("age_step") == 0
+    before = {pid: p.body for pid, p in w.persons.items()}
+    evs = _matter(w)
+    assert not [e for e in evs if any(str(o.predicate).startswith("spell:") for o in (e.observed or ()))], "a spell was written at the control"
+    assert not [pid for pid in _individuals(w) if w.persons[pid].body != before[pid]], "an individual's body moved with the spell off"

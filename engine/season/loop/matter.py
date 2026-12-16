@@ -438,8 +438,8 @@ def _die(w: "World", token: Token, pid: str, cause: Optional[str] = None) -> Non
     `World.remove_person` is `_eff_kill`'s cascade, factored. Chained to the death WRITTEN about
     `pid` (`written=True`, H-129): a RESOLVE `person.died` anchors on the killer, so the anchor read
     would hand a killer who later dies here his victim's death as his cause.
-    B12b.41: `cause` is the Event that brought the death where the caller has one (the hunger pass passes the fall that took the body to 0); the bodies clock
-    passes none and is unchanged (the prior death written about `pid`, else the seed)."""
+    B12b.41: `cause` is the Event that brought the death where the caller has one (the hunger pass passes the fall that took the body to 0); the bodies clock's
+    spell passes its own `body.changed` (R04.c2d B37.04); a caller that passes none chains to the prior death written about `pid`, else the seed."""
     prior_d = w.last_emission_of(PERSON_DIED, pid, written=True)
     # CP-T02-01: THE PER-SUBJECT FORM, `_eff_kill`'s. The write is handed a `Change` naming the person
     # and every seat his death empties (`death_subjects`), so the gate emits `person.died` as before
@@ -896,7 +896,7 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
     # (world_seed, tick, pid, purpose), so the same seed gives one death and no other stream moves).
     # Read AFTER the hunger pass, so a person who starved this barrier is already gone and cannot
     # die twice.
-    # ⚠ THE CONTROL TAKES NO DRAW: both rates ship at 0 and the pass is skipped at the `if` below, so
+    # ⚠ THE CONTROL TAKES NO DRAW: with both rates at 0 (the control; they ship at 0.04 and 0.001 from B37.10) the pass is skipped at the `if` below, so
     # the season is today's. A NaN or negative rate is truthy, enters, and `body_hazard` refuses it.
     # ⚠ WHAT THE DEATH REACHES: an actorless `person.died` is placed where `remove_person` took him
     # out (`world_q.event_place`, H-206), so persons standing there hold claims naming the dead
@@ -922,13 +922,15 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
                 if degree == Degree.OVERWHELMING:
                     continue
                 was = person.body
+                # HALE: at the top floor, or at his own ceiling where a fight's mark has lowered it under the floor (`body_ceiling`): a marked man at his full is not "already weakened".
+                kills = degree == Degree.FAILURE and was < min(top, person.body_ceiling)
                 if degree == Degree.FAILURE:
-                    after = min(was, last - 1) if was >= top else 0
+                    after = 0 if kills else min(was, last - 1)
                 else:
-                    after = max(0, was - step * (2 if degree == Degree.PARTIAL else 1))
+                    after = max(1, was - step * (2 if degree == Degree.PARTIAL else 1))     # only a failing roll kills: Success and Partial leave him at 1 at the least
                 fell = _write_body(w, token, pid, person, after, world_q.spell_terms(w, pid))
                 emitted.extend(_crossings(w, pid, floors_body, was, person.body, fell.id if fell else None))
-                if after == 0:
+                if kills:
                     _die(w, token, pid, cause=fell.id if fell else None)
 
     # ⚠ v9 IN-07 E3: THE YIELD AND CREDIT ARITHMETIC -- per Site whose own

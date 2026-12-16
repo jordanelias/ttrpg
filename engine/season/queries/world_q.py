@@ -1960,7 +1960,7 @@ def body_hazard(w: World, pid: str) -> float:
         min(1, illness_rate x season_term x want_term  +  age_step x max(0, age_of - age_onset))
 
     `season_term` is `season_term(w, 'illness')`, the one read of `rosters.yaml: season_terms`. `want_term` is `Fixtures.spell_want_factor[band]` for `hunger` of the
-    person's home settlement (the rung of kind `HUNGER_KIND` in the ancestry of his `home_of` rung); a band the factor omits, and `{}`, are 1 (the control), and a
+    settlement he stands in (the rung of kind `HUNGER_KIND` in the ancestry of his own `contain` rung, `containing_rung_of`: where he is, not `residence_of`, where he lives); a band the factor omits, and `{}`, are 1 (the control), and a
     person with no such settlement reads 1. Sickness follows dearth in the town though a named person does not eat from the larder (ED-IN-0255 stands). Below `age_onset`
     age adds nothing. Both rates at 0 return 0 and MATTER takes no draw. A rate outside [0, 1] raises (`telling_privacy`'s rule, `H-190`): a NaN or a negative chance
     must refuse, not answer.
