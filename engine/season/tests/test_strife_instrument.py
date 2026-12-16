@@ -279,8 +279,6 @@ def test_cr97_the_block_prints_columns_a_to_h_and_the_spread_and_writes_nothing(
     assert nums["strands"] == 3 and nums["plot_share"] == 1.0
     spread = "\n".join(H.spread_lines({0: nums, 1: {**nums, "plot_share": 0.5}}))
     assert "plot_share" in spread and "min 0.5" in spread and "max 1" in spread and "spread 0.5" in spread
-<<<<<<< HEAD
-=======
 
 
 # B11F2.06 (CR-99): the strife guard as a function over two arms' per-seed terminal-code histograms. The arms are PLANTED
@@ -309,4 +307,3 @@ def test_guard_reads_blind_on_a_one_code_off_arm():
 def test_guard_reads_pass_on_two_identical_arms():
     off = {0: {_A: 4, _B: 3, _C: 1}, 1: {_A: 2, _B: 4, _C: 2}}
     assert H.strife_guard(off, {s: dict(h) for s, h in off.items()}) == ("PASS", 3)
->>>>>>> b3f2f2e9c ([simulation] WIP checkpoint: B11F2.06 [skip ci])
