@@ -123,6 +123,9 @@ STEM_READS = {
     "dispute":      (("Person.claim_ledger", "?"),) + _TENURE,
     "rank":         (("Rung.exists", "?"),),
     "purview":      (("Office.exists", "?"),) + _TENURE,
+    # B23.04: `world_q.place_seizable_by` -- `purview`'s read, OR occupation: who stands at the place (contain, commit), its holds, and the log's march
+    # Events (`entry_reading`, `march_at_band`'s won field) through their causing acts
+    "purview_or_occupation": (("Office.exists", "?"), ("Rung.exists", "?"), (EVENT, "?")) + _TENURE,
     "scope":        (("Office.exists", "?"),) + _TENURE,   # B24a.04: `sits_over`, the bench's ground, over the matter's place
     "command":      (("Office.exists", "?"),) + _TENURE,   # B21.20: `world_q.commands`, over oaths, seat holds and place
     "bench":        (("Office.exists", "?"),) + _TENURE,

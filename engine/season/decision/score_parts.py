@@ -2,7 +2,7 @@
 
 `score_parts` splits `choose.score_terms`' tuple into the parts that own it -- one per held pursuit, one for the stance subject, the
 conferred person, the goal and the prize -- each a `ScorePart`, which the player's surface shows as a "voice". It is an OBSERVER: it calls
-`score_terms` and reads `damp` from the memo `deliberation_memo` built, asks `odds_weight` and `admission_weight` once per candidate (`score_terms` asks `admission_weight` only where a term it prices is non-zero; the values are equal), and re-derives no factor (`CLAUDE.md` §8). `heard` is the curation rule that keeps a voice rare. Nothing here steers
+`score_terms` and reads the weights from the memo `deliberation_memo` built, asks `odds_weight` and `admission_weight` once per candidate (`score_terms` asks `admission_weight` only where a term it prices is non-zero; the values are equal), and re-derives no factor (`CLAUDE.md` §8). `heard` is the curation rule that keeps a voice rare. Nothing here steers
 a choice or is stored: a `watch` (B09.13) may call both and the realm's content hash is equal.
 
 AX-2 binds this directory: no store of the world in scope, as an import, a name, an attribute or a string. Person-side and read at the call.
@@ -18,7 +18,7 @@ from ..data.pursuits import _AXES, to_axes   # the sorted axis order: a sum over
 from ..data.verbs import VERB_TABLE, align, align_kind
 from ..queries.person_q import crisis_weights, is_deed, knows_self, regard_parts
 from ..state.carriers import Candidate, Claim, Question
-from .choose import _DAMP, TERM_NAMES, admission_weight, answers_challenge, choice_lean, chosen_values, occasion_of, odds_weight, score_terms     # `occasion_of` (v14 B48.03): `occasion`'s owner
+from .choose import TERM_NAMES, admission_weight, answers_challenge, choice_lean, chosen_values, occasion_of, odds_weight, score_terms     # `occasion_of` (v14 B48.03): `occasion`'s owner
 from .choose import _AXIS_W, band_pursuit_gain, stance_referent       # B21d.06: the assertive band's gain, owned by the Church
 from ..data.rosters import church_faction
 
@@ -55,7 +55,7 @@ def _order(part: ScorePart) -> tuple:
 
 
 def _pursuit_parts(p, c: Candidate, fx, memo: dict, odds: Optional[Callable], total: float, q: Optional[Question] = None) -> list:
-    """B10.64: a pursuit he does not recognise (`knows_self`) is owned `UNRECOGNISED`; its pull is the same. `damp * Σ_axis to_axes({e: w_e})[axis] * align(c.verb, axis) * odds_weight * admission_weight` for each held pursuit `e`, `w_e` from
+    """B10.64: a pursuit he does not recognise (`knows_self`) is owned `UNRECOGNISED`; its pull is the same. `Σ_axis to_axes({e: w_e})[axis] * align(c.verb, axis) * odds_weight * admission_weight` for each held pursuit `e`, `w_e` from
     `crisis_weights(p, scar_weight_shift, scar_hold, scar_primary_mass)`, the weights `choose.project` reads. The candidate's CHOICE VALUES (`choice_sourced` keys its operands carry,
     B10.56) add their own cells to each pursuit's pull, as `score_terms` adds them to the term. A candidate whose pursuit term is exactly 0.0 is not asked the
     two factors (nor is `score_terms`: the odds query scans the log), so its parts carry none.
@@ -67,13 +67,13 @@ def _pursuit_parts(p, c: Candidate, fx, memo: dict, odds: Optional[Callable], to
     parts = []
     for e in sorted(weights):
         axes = to_axes({e: weights[e]})
-        pull = memo[_DAMP] * ltr_sum(axes[ax] * align(c.verb, ax) for ax in _AXES)
+        pull = ltr_sum(axes[ax] * align(c.verb, ax) for ax in _AXES)
         if chosen:
-            pull += memo[_DAMP] * ltr_sum(axes[ax] * ltr_sum(choice_lean(k, v, ax) for k, v in chosen) for ax in _AXES)
+            pull += ltr_sum(axes[ax] * ltr_sum(choice_lean(k, v, ax) for k, v in chosen) for ax in _AXES)
         if pull != 0.0:
             parts.append(ScorePart("pursuit", e if knows_self(p, e) else UNRECOGNISED, pull * factor_o * factor_a))
     # v12 B21d.06: a Church member's believed assertive band (`choose.band_pursuit_gain`) is owned by the Church, the faction it leans him for.
-    gain = band_pursuit_gain(p, c, fx, q, memo[_AXIS_W], memo[_DAMP]) if getattr(q, "bands", ()) else 0.0
+    gain = band_pursuit_gain(p, c, fx, q, memo[_AXIS_W]) if getattr(q, "bands", ()) else 0.0
     if gain != 0.0:
         parts.append(ScorePart("pursuit", church_faction() or "", gain * factor_o * factor_a))
     return parts

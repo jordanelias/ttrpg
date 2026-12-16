@@ -623,7 +623,7 @@ TENURE_EVENT_KINDS = ("tenure.opened", "tenure.closed", "succession.claimed")
 #: The acts whose Events name their own cause, by verb row (`verb_table.yaml`). An act with another
 #: verb is read `term` when its `tenure.closed` came later than the act (MATTER's maturing of a term it declared),
 #: else `other`; an act-less `tenure.closed` is `term` too.
-TENURE_CAUSE_OF_VERB = {"revoke": "revocation", "succeed": "claim", "seize": "conquest"}
+TENURE_CAUSE_OF_VERB = {"revoke": "revocation", "succeed": "claim", "seize": "conquest", "seize_place": "conquest"}
 
 #: Column 3's terminal Event kinds: what happened to a person, a seat, a field, a matter, a telling or a body.
 TERMINALS = (PERSON_DIED, "tenure.closed", "field.won", "field.lost", "matter.determined",

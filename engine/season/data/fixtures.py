@@ -731,7 +731,7 @@ DEFAULT_FIXTURES = Fixtures(
     # upward `condition.band_crossed`. The fall stays B12a's drawn loss (UNDECIDED (6) reading (a)). The flip is B37p's.
     # [ASSUMPTION; medium; Jordan to correct; revert: `body_mend: False`]
     # [JUSTIFIED: engine/season/hole_register.yaml H-211 -- `site: Fixtures body_mend`; the source ships the arm `False` and the signed step's form, so the arm is injected at the control and swept False / True]
-    body_mend=False,                   # `H-211`, swept False (control, SHIPPED) / True
+    body_mend=True,                    # `H-211`, swept False (control) / True (SHIPPED, R04.c2d B37p.05)
     # B12b.35 (`07_SE_population_census` §4 (a), closes H-305): THE BODY LOSS IS PER HEAD. `"per_cohort"` is THE CONTROL, SHIPPED: `subsist`'s loss is today's
     # `body_step x units short` (the Partial band's magnitude), however heavy the cohort. `"per_head"` is the arm: that magnitude is divided by the eater's
     # weight (`body_step x units // weight`), so a weight-20 cohort short the same per head loses what a weight-2 one does. At the shipped weight 2 the arm
@@ -756,17 +756,38 @@ DEFAULT_FIXTURES = Fixtures(
     # v9 IN-34 FORCE-BODIES (#457 D2, answered [medium; Jordan to correct]: ageing and illness are in
     # scope, a HAZARD READER only, rates swept). The hazard is `world_q.body_hazard`, a Query over
     # `Person.born` (ID-13: never a stored value); MATTER's bodies pass draws against it.
-    # `age_step` is the chance of death added per season of age, `illness_rate` the age-free chance
-    # a season. SHIPPED DARK: both ship at 0, THE CONTROL -- no draw is taken and no body is written,
-    # so the season is today's (like `body_step` above and IN-21's `season_factor_draw ()`).
-    # ⚠ NONE OF THE THREE NUMBERS IS CHOSEN HERE; ALL ARE JORDAN'S TO SET (#457 D2's gate).
-    # No source authors an age: `references/npc_registry.yaml` carries `age: null [GAP]`
-    # on 29 of its 46 rows and no age key on 17, so `age_at_build` -- the age every person the
-    # realm builds has at tick 0 (`Person.born = -age_at_build`) -- is a declared control default,
-    # not a reading of any source. The tests sweep their own arms and rule on none of them.
-    age_step=0.0,                      # v9 IN-34, swept 0 (control, SHIPPED) / test arms only
-    illness_rate=0.0,                  # v9 IN-34, swept 0 (control, SHIPPED) / test arms only
-    age_at_build=0,                    # v9 IN-34, a declared default (seasons old at tick 0)
+    # `age_step` is the chance a spell strikes added per season of age past `age_onset`, `illness_rate` the age-free chance a season (B37.02's `body_hazard`); a strike is a
+    # GRADED roll (`bodies.spell`), not a death. R04.c2d B37.10 (A-15: natural death is on) SHIPPED ON: `illness_rate` 0.04, `age_step` 0.001, `mortal_wound_ob["spell"]` 1,
+    # `spell_want_factor` {hungry 1.5, starving 2.5}, `age_onset` 180, `spell_age_every` 60, `spell_step` 200, picked from a barrier-only calibration (twelve MATTER barriers on
+    # `build_realm` seeds 0 to 7, 46 individuals, `recovery_step` and `tend` as shipped, no chooser): about one struck person in twenty-five a season at 30 to 40, one in
+    # nine at 60, falls 249 and natural deaths 16 over 96 seed-seasons (2 a twelve-season campaign; the source says one to three), none from a body at the top floor.
+    # [ASSUMPTION; medium; Jordan to correct; revert: `illness_rate: 0.0`, `age_step: 0.0`]
+    # R04.c2d B37.08: the 46 cast rows author `age_years` (`npcs.yaml`; B37.09), held as `Person.born` in seasons through `boot/realm.py::age_years_to_born`;
+    # `age_at_build` -- the age any person built WITHOUT one has at tick 0 (`Person.born = -age_at_build`) -- is a declared default: 140 seasons, 35 years, a prime
+    # adult's, so that `age_onset` means something. [ASSUMPTION; medium; Jordan to correct; revert: `age_at_build: 0`]
+    # The tests sweep their own arms and rule on none of them.
+    age_step=0.001,                    # v9 IN-34, B37.10: swept 0 (control) / 0.0005 / 0.001 (SHIPPED) / 0.002
+    illness_rate=0.04,                 # v9 IN-34, B37.10: swept 0 (control) / 0.02 / 0.04 (SHIPPED) / 0.08
+    age_at_build=140,                  # v9 IN-34, B37.08: a declared default (seasons old at tick 0) -- 35 years, a prime adult's; the 46 cast rows author `age_years`
+    # R04.c2d B37.01 (`HAP_A` edit 5): THE SPELL OF ILLNESS' FIXTURES. Durations are in seasons (the year is `rosters.yaml: seasons_of_year`). All four are inert while both rates above are 0, so each lands at
+    # its "proposed when on" value; B37.10 re-sets them from its two-season calibration.
+    # [ASSUMPTION; medium; Jordan to correct; revert: the value in the row's `default:`]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-1241 -- `site: Fixtures age_onset`, graded `assumption`; the source names 45 years and no rule]
+    age_onset=180,                     # `H-1241`, swept 160 / 180 / 200: the age (seasons) below which age adds nothing to a spell's chance or its obstacle
+    # [JUSTIFIED: engine/season/hole_register.yaml H-1242 -- `site: Fixtures spell_age_every`, graded `assumption`; the source names 15 years a step and no rule]
+    spell_age_every=60,                # `H-1242`, swept 40 / 60 / 80: one step of obstacle per this many seasons past `age_onset`
+    # [JUSTIFIED: engine/season/hole_register.yaml H-1243 -- `site: Fixtures spell_step`, graded `assumption`; the source names one band of `band_floors["body"]` and no rule]
+    spell_step=200,                    # `H-1243`, swept 100 / 200 / 300: how far a spell lowers a body, per degree of the draw
+    # [JUSTIFIED: engine/season/hole_register.yaml H-1244 -- `site: Fixtures spell_want_factor`, graded `assumption`; the source says sickness follows dearth and gives no factor]
+    spell_want_factor={"hungry": 1.5, "starving": 2.5},   # `H-1244`, swept {} (control: 1 at every band) / {"starving": 2} / {"hungry": 1.5, "starving": 2.5} (SHIPPED): the multiplier on `illness_rate` by `world_q.hunger`'s band of his home settlement
+    # R04.c2d B37p.04 (CP-T10-04 items 3, 4): HOW MUCH OF A BODY'S HEADROOM TO ITS CEILING ONE `tend` HEALS (`loop/effects_combat.py::_eff_tend`). 1.0 is the control: the whole headroom, as before.
+    # [ASSUMPTION; medium; Jordan to correct; revert: `tend_share: 1.0`]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-1245 -- `site: Fixtures tend_share`, graded `assumption`; the source gives 0.5 and no rule]
+    tend_share=0.5,                    # `H-1245`, swept 0.25 / 0.5 / 1.0 (control)
+    # R04.c2d B37p.05 (CP-T10-04 item 1): HOW MUCH A NAMED PERSON MENDS A SEASON, toward his own `body_ceiling` (`loop/matter.py`'s body pass, under `body_mend`). A cohort mends by its ration instead.
+    # [ASSUMPTION; medium; Jordan to correct; revert: `body_mend: False`]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-1246 -- `site: Fixtures recovery_step`, graded `assumption`; the source gives 50 a season and no rule]
+    recovery_step=50,                  # `H-1246`, swept 25 / 50 / 100
     # v9 IN-35 FORCE-HAZARD (#457 `:123-143`): THE LATTICE COUPLING WEIGHT -- the share, on
     # `condition_scale`, of a Site's gap down to a BROKEN Site (condition 0) in its own or a bordering territory (B12a.63: it pulls toward a broken neighbour only) that
     # it loses PER SEASON (SEAM-CLOCK, #457 `:174`: one unit, the season), added to its kind's wear in
@@ -899,7 +920,7 @@ DEFAULT_FIXTURES = Fixtures(
     # time, one whole obstacle step less lethal a term down the terms' intent (`yield`, then `blood`), on the one sampler and pool the mark roll takes.
     # [ASSUMPTION; medium; Jordan to correct (D-19, in the PR body); revert: 99.0 a cause, the control]
     # [JUSTIFIED: engine/season/hole_register.yaml H-574 -- `site: Fixtures mortal_wound_ob`, graded `assumption`; no document gives how hard a felled body is to kill, so it is injected and swept]
-    mortal_wound_ob={_c: _v for _c, _v in (("death", 3.0), ("yield", 2.0), ("blood", 1.0)) if _c in MORTAL_CAUSES},   # `H-574`, swept 99.0 (control) / 0..4 a cause; death 3 / yield 2 / blood 1 SHIPPED (B15.07)
+    mortal_wound_ob={_c: _v for _c, _v in (("death", 3.0), ("yield", 2.0), ("blood", 1.0), ("spell", 1.0)) if _c in MORTAL_CAUSES},   # `H-574`, swept 99.0 (control) / 0..4 a cause; death 3 / yield 2 / blood 1 SHIPPED (B15.07)
     # `H-184` (split out of `H-98`). WHERE THE `Wounded` BAND STARTS: the threshold `wounds` must be
     # strictly above for a standing subject to read `Wounded` rather than `Untouched`. The edge is
     # `rosters.yaml: combat_band_edges` and `None` MEANS ITS VALUE (`0`, any wound), so the number is
@@ -988,6 +1009,27 @@ DEFAULT_FIXTURES = Fixtures(
     # `loop/effects_combat.py::_eff_march`, which refuses any other string (`rosters.yaml` `field_aftermaths`). The shipped realm fights no field at one season (seeds 0 to 7).
     # [JUSTIFIED: B20.14 (SCN section G, `04_MB_playable_field_scenario.md`) -- the item names this switch (`off` the control, `withdraw` shipped); no document gives the aftermath's magnitude beyond one row a winner, and the destination is the faction's own hold, so the arm is declared and swept off (the control) / withdraw]
     field_aftermath="withdraw",  # B20.14, swept off (control) / withdraw (SHIPPED)
+    # B23.05 (U5d-LAND D6, edit 4; A-68, A-70): AN UNOPPOSED ENTRY ONTO LAND ANOTHER FACTION HOLDS IS READ BY ONE DRAW. `on` (SHIPPED, v16 §1.2 pt 1): `_eff_march`'s
+    # `Unopposed` band takes `world_q.entry_ending`'s keyed draw `(world_seed, tick, act id, "entry")`; Overwhelming and Success read `aggression` (the entrant occupies),
+    # Partial and Failure `trespass` (he does not: `world_q.occupies`). `off` is the control: every unopposed entry is aggression and no draw is taken (today's behaviour).
+    # The levels (the pool) and the obstacle's terms are the two rows below. Read by `loop/effects_combat.py::_eff_march`; `ENTRY_DRAW_ARMS` closes the arm.
+    # [JUSTIFIED: engine/season/hole_register.yaml H-1301 -- `site: Fixtures entry_draw`, graded `assumption`; A-68 rules the entry is graded and names its inputs, not the numbers; swept off / on / on at the levels doubled]
+    entry_draw="on",                   # `H-1301`, swept off (control) / on (SHIPPED) / on with `entry_draw_levels` doubled
+    # [JUSTIFIED: engine/season/hole_register.yaml H-1301 -- D6's pool, each a named level [ASSUMPTION; medium; Jordan to correct]: per open strife strand naming both factions, the holder's regard for the entrant below zero, a standing war between them; summed, then the one pool rule (`pool_of`, `pool_add`, `pool_floor`)]
+    entry_draw_levels={"strands": 2, "regard": 2, "war": 4},   # `H-1301`, swept as `entry_draw`
+    # [JUSTIFIED: engine/season/hole_register.yaml H-1301 -- D6's obstacle [ASSUMPTION; medium; Jordan to correct]: a base, raised when the realm's parliament sits (`world_q.parliament_sits`) and when no war stands between the two]
+    entry_draw_ob={"base": 2, "parliament": 1, "peace": 1},    # `H-1301`, swept as `entry_draw`
+    # B23.12 (IS-B3-FA-04 (3); A-74, A-47): THE REGARD BELOW WHICH A PERSON'S DISLIKE OF THE PERSON HOLDING A PLACE IS AN OCCASION TO THINK OF MARCHING ON IT (`rosters.yaml:
+    # march_occasions`' `grievance`, read by `world_q.field_occasions`), in `person_q.regard`'s unit (valence x weight summed, plus the judged terms). It opens the occasion
+    # and decides nothing: whether he marches is his choice, and what the march comes to is the field's. `None` is the control: the reader answers false. SHIPPED ON (v16
+    # §1.2 pt 1): -5.0, one full conviction against him (valence -5 at weight 1), or five lost fields' grudges at the shipped `field_grudge_weight`.
+    # [JUSTIFIED: engine/season/hole_register.yaml H-1302 -- site: Fixtures march_grievance_regard, graded `assumption`; IS-B3-FA-04 names the setting and no value; tests run -5.0 (SHIPPED) and the None control only; the -2.0 sweep point is declared, not run]
+    march_grievance_regard=-5.0,       # `H-1302`, run at -5.0 (SHIPPED) and None (control); -2.0 declared, not run
+    # B23.05 (U5d-LAND D7; A-76 (B)): WHAT "THE REALM'S PARLIAMENT IS WORKING" READS. `bench` (SHIPPED): any working realm bench stands in
+    # (`world_q.parliament_sits`). `body`: the Court Parliament's own working state (H-90), which is unbuilt, so the arm reads the same interim bench
+    # [ASSUMPTION: the `body` arm's reader is B21c's CR-38 bench state -- basis: D7's "until the Court Parliament (H-90) is built"]. `PARLIAMENT_READINGS` closes the arm.
+    # [JUSTIFIED: A-76 (B), ruled: built switchable, fixture `parliament_reading: bench | body`, shipped `bench`]
+    parliament_reading="bench",        # A-76 (B), bench (SHIPPED) / body (H-90 unbuilt: reads the bench)
     # IN-08 H3 (`ED-IN-0261`'s scar model). The scar is a COUNT per pursuit, one per observer per
     # violated pursuit (`loop/resolve.py::_scar_witnesses`), so it has no magnitude to sweep. What IS open is WHETHER THE ACTOR COUNTS AS AN OBSERVER OF
     # HIS OWN ACT, and that is this arm. Injection site: this line, read by `_scar_witnesses`.
@@ -1010,14 +1052,6 @@ DEFAULT_FIXTURES = Fixtures(
     # fork divergence are those of the tree without the arm.
     # [JUSTIFIED: engine/season/hole_register.yaml H-187 -- the threshold-2 weight shift; ED-IN-0261 rules THAT the weight shifts and the others gain proportionally, and states no magnitude]
     scar_weight_shift=0.5,             # `H-187`, swept 0 (control) / 0.5 (SHIPPED, R02.ch) / 1
-    # IN-08 6f: HOW HARD RELIGIOUS STRAIN DAMPS A PERSON'S PURSUIT PULL. `make_chooser` reads the
-    # pursuit dot at `1 / (1 + k * confliction(p))` (`queries/person_q.py::confliction`, the derived
-    # Query 6f is the caller of). Injection site: this line, read by `decision/choose.py`'s
-    # `make_chooser`. `0` is the CONTROL and is SHIPPED [ASSUMPTION]: the plan names 6f as the
-    # Query's caller and states neither the form nor shipping it on; at `0` the factor is exactly
-    # 1.0. Must be >= 0 (a negative `k` could invert the pull or divide by zero; `make_chooser` raises).
-    # [JUSTIFIED: engine/season/hole_register.yaml H-188 -- the confliction term; ED-IN-0251 R1 rules confliction derived and states no effect on the score]
-    confliction_weight=0,              # `H-188`, swept 0 (control, SHIPPED) / 0.2 / 1; NOT flipped by R02.ch: at 0.2 two entries of one field world print two hashes and `test_scruple`'s forgone oracle breaks (undiagnosed)
     # v9 IN-23 (CARRY-STABILITY, ruling R7): HOW MANY SEASONS OF HIS OWN LEDGER A PERSON'S ESTIMATE
     # OF A HOLDER'S LEGITIMACY OR A RUNG'S STABILITY READS (`queries/person_q.py::recent_claims`,
     # anchored on his newest claim). 20 is `confidence_default` / `claim_decay_per_season`, 100 / 5
@@ -1108,7 +1142,7 @@ DEFAULT_FIXTURES = Fixtures(
     # AN INTENT: the chance that a telling whose teller has CHOSEN a later act naming the telling's
     # topic (in a later scene of the same `choose` return) passes on that intent instead of what the
     # teller holds about the topic (`decision/choose.py::declare_intents`, one keyed draw per telling).
-    # `0` is the CONTROL and is SHIPPED [ASSUMPTION], on `H-187`/`H-188`'s precedent: the plan names
+    # `0` is the CONTROL and is SHIPPED [ASSUMPTION], on `H-187`/`H-188`'s precedent (H-188 deleted at R02.ch; read at `71db060bc`): the plan names
     # "control 0" and is silent on shipping it on, and a non-zero value moves the realm's outcome.
     # At 0 no draw is taken and no `said` is touched, so the season is the pre-`T7` tree exactly.
     # [JUSTIFIED: engine/season/hole_register.yaml H-190 -- the disclosure rate; no document gives how often a person tells what they mean to do, so it is injected and swept 0 / 0.5 / 1.0]
@@ -1140,7 +1174,7 @@ DEFAULT_FIXTURES = Fixtures(
     # [JUSTIFIED: engine/season/hole_register.yaml H-194 -- the polarity arm; §F2 gives the term and no sign by role, so the readings are declared and swept legacy / regard / declared]
     stance_polarity="declared",        # `H-194`, swept legacy (control) / regard / declared (SHIPPED, CR-16) / beneficiary (read at B98.16, withheld)
     # B38.01: which test of a stored affiliation intensity counts as HOLDING it (`person_q.stands_for`, `rosters.yaml: held_readings`), read by `world_q._held`
-    # (`commensurate`, `incompatible_span`), `person_q.confliction` and `conviction_after_crisis`. `any` is every key stored above zero, the reading before the fixture;
+    # (`commensurate`, `incompatible_span`) and `conviction_after_crisis`. `any` is every key stored above zero, the reading before the fixture;
     # `stands` is the affiliations he stands for (an intensity above the scale's midpoint). SHIPPED `any`, the control; the flip is B38.03's.
     # [JUSTIFIED: engine/season/hole_register.yaml H-1561 -- `site: Fixtures held_reading`, graded `assumption`; swept `any` (control, shipped) / `stands` (live)]
     # [ASSUMPTION; medium; Jordan to correct; revert: set it back to `any`]
@@ -1694,7 +1728,7 @@ DEFAULT_FIXTURES = Fixtures(
     # [JUSTIFIED: engine/season/hole_register.yaml H-476 -- site: Fixtures temper_gain, graded `assumption`; the design names no live value to ship, so it is injected at the control and swept 0 / -0.5 / -0.75]
     temper_gain=-0.5,                  # `H-476`, swept 0 (the control) / -0.5 (SHIPPED) / -0.75; # B49.07 [ASSUMPTION; content; Jordan to correct; revert: 0.0]
     # `H-477` (B10.30; `02_CHAR_goal_lean_on_its_own_question` edit 3). THE GAIN ON `aim`, THE SCORE TERM THAT IS THE GOAL'S OWN LEAN ON THE QUESTION IT RAISED:
-    # `decision/choose.py::score_terms` adds `aim_gain * damp * Σ_axis to_axes(goal.pursuits)[axis] * align(verb, axis) * odds_weight` on a `need` question whose
+    # `decision/choose.py::score_terms` adds `aim_gain * Σ_axis to_axes(goal.pursuits)[axis] * align(verb, axis) * odds_weight` on a `need` question whose
     # `about` is a goal in `goals.yaml` that the person holds a live `commit` to, and 0.0 on every other question. Must be >= 0 (a negative gain would
     # score a goal's business AGAINST the goal). `2` SHIPS (v16 R02.ch); `0` is the CONTROL: `aim` is exactly 0.0 for every candidate and the query is never asked.
     # [ASSUMPTION; medium; Jordan to correct; revert: 0, the control.]
@@ -2282,7 +2316,13 @@ UTTER_CONTENT_OFF, UTTER_CONTENT_ON = UTTER_CONTENT_ARMS
 #: B12c.02: `labour_mode`'s two arms, the control first (`off` yields as before; `on` is the hands' ratio, `world_q.labour_ratios`).
 LABOUR_ARMS = ("off", "on")
 LABOUR_OFF, LABOUR_ON = LABOUR_ARMS
-CLOSED_ARMS = {"evidence_from": EVIDENCE_ARMS, "route_pricing": ROUTE_PRICING_ARMS, "road_hazard": ROAD_HAZARD_ARMS, "hunger_loss": HUNGER_LOSS_ARMS, "labour_mode": LABOUR_ARMS, "utter_content": UTTER_CONTENT_ARMS}
+#: B23.05: `entry_draw`'s two arms, the control first (`off` reads every unopposed entry as aggression; `on` draws, `world_q.entry_ending`).
+ENTRY_DRAW_ARMS = ("off", "on")
+ENTRY_DRAW_ON = ENTRY_DRAW_ARMS[1]
+#: B23.05 (A-76 (B)): `parliament_reading`'s two arms, the shipped first (`bench` any working realm bench; `body` the Court Parliament's, H-90, unbuilt).
+PARLIAMENT_READINGS = ("bench", "body")
+CLOSED_ARMS = {"evidence_from": EVIDENCE_ARMS, "route_pricing": ROUTE_PRICING_ARMS, "road_hazard": ROAD_HAZARD_ARMS, "hunger_loss": HUNGER_LOSS_ARMS, "labour_mode": LABOUR_ARMS, "utter_content": UTTER_CONTENT_ARMS,
+               "entry_draw": ENTRY_DRAW_ARMS, "parliament_reading": PARLIAMENT_READINGS}
 #: B12b.44 (CR-22, `H-11`): `subsistence_weight`'s x1 arm, THE CONTROL, as `DIFFICULTY_OB_CONTROL` is `H-424`'s. The shipped x5 is `rosters.yaml`'s row;
 #: a test whose scenario is sized at grain 2, salt 1 plants this through `DEFAULT_FIXTURES.sweep("subsistence_weight", SUBSISTENCE_X1)`.
 SUBSISTENCE_X1 = {"grain": 2, "salt": 1}

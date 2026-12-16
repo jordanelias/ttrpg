@@ -97,7 +97,6 @@ from __future__ import annotations
 
 import copy
 import dataclasses
-import random
 import sys
 from collections import Counter, defaultdict
 
@@ -105,8 +104,7 @@ from ..data.matrix import MATRIX, Step
 from ..queries import world_q
 from ..state.carriers import Receipt, subject_of
 from ..state.gate import PERSON_DIED, TENURE_CLOSED
-from ..state.ids import ROOT
-from .corpus_run import _Records, refusal_sets
+from .corpus_run import _Records, _reach, match_beats, refusal_sets, shuffled_causes   # the beat matcher moved to `corpus_run` (it reads the case builder's beats, and `corpus_run` may not import this module)
 from .soak import _occasion_row
 
 
@@ -209,47 +207,6 @@ class ArcReading:
     def count(self) -> int:
         """Persons with an arc."""
         return sum(1 for pid in self.persons if self.holds(pid))
-
-
-def shuffled_causes(log, seed: int) -> list:
-    """THE SHUFFLED-`causes` NULL: a copy of `log` whose `causes` lists are permuted among its Events
-    (`random.Random(seed)`), every Receipt, id and kind kept. The roster and the writes are as they were;
-    only the links are broken."""
-    events = list(log)
-    lists = [list(e.causes) for e in events]
-    random.Random(seed).shuffle(lists)
-    return [dataclasses.replace(e, causes=c) for e, c in zip(events, lists)]
-
-
-def _reach(log, cand: dict) -> dict:
-    """`{event id: frozenset of the candidate act ids in causes*(event)}`, an iterative memoised walk
-    (cycle-safe: an Event on the current path contributes nothing through itself, which only a
-    `shuffled_causes` log can produce -- the real log's causes all point backward)."""
-    by_id = {e.id: e for e in log}
-    memo: dict = {}
-    for root in by_id:
-        if root in memo:
-            continue
-        stack, on = [root], {root}
-        while stack:
-            top = stack[-1]
-            pending = [c for c in by_id[top].causes
-                       if c in by_id and c not in memo and c not in on]
-            if pending:
-                stack.append(pending[0])
-                on.add(pending[0])
-                continue
-            acc = set()
-            for c in by_id[top].causes:
-                if c == ROOT:
-                    continue
-                if c in cand:
-                    acc.add(c)
-                acc.update(memo.get(c, ()))
-            memo[top] = frozenset(acc)
-            stack.pop()
-            on.discard(top)
-    return memo
 
 
 def consequence_kinds(w, act_of: dict, log=None) -> dict:

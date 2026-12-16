@@ -122,7 +122,7 @@ from typing import Any, Callable
 
 from ...substrate import composition
 from ..data.matrix import MATRIX
-from ..data.requires import UNKNOWN, binding_from_act, evaluate
+from ..data.requires import SPELL_STEM, UNKNOWN, binding_from_act, evaluate
 from ..data.rosters import (CLAIM_SOURCES, GRADED_TASKS, QUESTION_AGGREGATION, QUESTION_SOURCES, RECORD_KINDS,
                             TENURE_KINDS)
 from ..data.verbs import COUNTERPARTY_CLAUSE, EMITTED_KINDS, VERB_TABLE, WRITE_CLAUSE
@@ -442,19 +442,51 @@ def death_census(w, d, marks) -> dict:
     victim held. `marks` is `[(log length, seats(w)), ...]`, one per season, taken at that season's
     START: a death is placed in the season whose log span holds it and its seats are that season's.
     ⚠ A seat gained and lost inside one season is not seen.
-    Returns `{"deaths": [{"victim", "season", "verb", "seats"}], "events": person.died Events}`."""
+    R04.c2d B37.05 (`HAP_A` edit 6) adds three columns: `cause` (the killing act's verb, else the first `causes[]` walk back to a write that names one: `spell`
+    where a `body.changed` carries `spell:` terms, `hunger` where the walk reaches a `stores.changed`, `wound` where it reaches an act, else `none`), `warned` (a
+    `body.changed` naming the victim in an EARLIER season of the watched run) and `refilled` (per seat he held: the other person who then held it and the tick
+    his `hold` began, else `vacant`). Read only: the world and its log are untouched.
+    Returns `{"deaths": [{"victim", "season", "verb", "seats", "cause", "warned", "refilled"}], "events": person.died Events}`."""
     starts = [n for n, _ in marks]
+    by_id = {ev.id: ev for ev in w.log}
     out = []
     for i, e, victim in deaths_of(w, d):
         if not starts or i < starts[0]:
             continue
         s = bisect_right(starts, i) - 1
         a = d.act_of.get(e.id)
-        out.append({"victim": victim, "season": s, "verb": a.verb if a is not None else "no act",
-                    "seats": list(marks[s][1].get(victim, ()))})
+        seats = list(marks[s][1].get(victim, ()))
+        out.append({"victim": victim, "season": s, "verb": a.verb if a is not None else "no act", "seats": seats,
+                    "cause": _death_cause(d, e, a, by_id),
+                    "warned": any(ev.kind == "body.changed" and any(c.subject == victim for c in ev.changes) for ev in w.log[starts[0]:starts[s]]),
+                    "refilled": {seat: _refill(w, seat, victim, e.emitted_at) for seat in seats}})
     return {"deaths": out,
             "events": sum(1 for i, e in enumerate(w.log) if e.kind == DEATH_KIND
                           and starts and i >= starts[0])}
+
+
+def _death_cause(d, e, act, by_id) -> str:
+    """What killed him: the act's verb, else the first of his `causes[]` chain that names a cause (see `death_census`), at most eight hops back."""
+    if act is not None:
+        return act.verb
+    ev = by_id.get(e.causes[0]) if e.causes else None
+    for _ in range(8):
+        if ev is None:
+            break
+        if any(str(o.predicate).startswith(f"{SPELL_STEM}:") for o in _observed_of(ev)):
+            return "spell"
+        if ev.kind == "stores.changed":
+            return "hunger"
+        if d.act_of.get(ev.id) is not None:
+            return "wound"
+        ev = by_id.get(ev.causes[0]) if ev.causes else None
+    return "none"
+
+
+def _refill(w, seat, victim, tick):
+    """`(holder, tick)` of the `hold` on `seat` that began at or after `tick` and is not the victim's, else `vacant`."""
+    later = [t for t in w.tenures if t.kind == "hold" and t.object == seat and t.subject != victim and t.since >= tick]
+    return (later[0].subject, later[0].since) if later else "vacant"
 
 
 def source_key(q, fx=None) -> tuple:
@@ -1207,7 +1239,8 @@ def _death_blocks(m: dict) -> list:
            f"{dict(sorted(by_verb.items(), key=lambda kv: (-kv[1], kv[0]))) or 'none'}"]
     for x in deaths:
         tag = f"seed {x['seed']} " if "seed" in x else ""
-        out.append(f"      {tag}{x['victim']} season {x['season']} by {x['verb']} seats {x['seats'] or 'none'}")
+        out.append(f"      {tag}{x['victim']} season {x['season']} by {x['verb']} seats {x['seats'] or 'none'}"
+                   f" · cause {x['cause']} · warned {'yes' if x['warned'] else 'no'} · refilled {x['refilled'] or 'n/a'}")
     return out
 
 

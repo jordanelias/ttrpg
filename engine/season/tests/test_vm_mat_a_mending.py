@@ -102,6 +102,7 @@ from .test_in10_record_operands import _acts, _resolve
 def _hurt_world(seed: int = 0):
     """`tiny_world` with the patient at a quarter of the scale and the tender holding the Observation of it (the newest `(patient, "body", v)` claim)."""
     w, d = _world()
+    w.fixtures = w.fixtures.sweep("tend_share", 1.0)       # R04.c2d B37p.04: these ask the band and the witness, not the pace; 1.0 is the whole headroom
     w.world_seed = seed
     scale = w.fixtures.get("condition_scale")
     w.persons[PATIENT].body = scale // 4

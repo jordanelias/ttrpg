@@ -1308,7 +1308,7 @@ def stands_for(p: Person, reading: str) -> tuple:
     if it is not (never read as another): `stands` -- those he stands for, `conviction_stand(p, a) > 0`, so above the scale's midpoint
     (intensity 3 or more of 5; an absent key stands neither way, a stored 0 stands against); `any` -- the CONTROL, every key stored
     above zero, the reading before this function (`Fixtures.held_reading`'s shipped value). The one owner of what "holds" means,
-    composed on `conviction_stand`, so no second threshold is written beside it; `world_q._held`, `confliction`, `broken_by`,
+    composed on `conviction_stand`, so no second threshold is written beside it; `world_q._held`, `broken_by`,
     `conviction_after_crisis` and `loop/resolve.py::_crisis_obstacle` ask it. The YES/NO readers only: `care` (here) and
     `seam/wrappers/sigma.py::_holds` read an intensity's MAGNITUDE and keep their own `> 0`. Person-side, no World (AX-2)."""
     require_member(reading, HELD_READINGS, f"held reading {reading!r} is not in the roster", "B38.01",
@@ -1712,28 +1712,6 @@ def upheld_by(p: Person, upheld: frozenset, hold: str, mass: float) -> tuple:
     return _held(p.pursuits, upheld, _primary_of(p, hold, mass))
 
 
-def confliction(p: Person, reading: str = "any") -> int:
-    """HOW FAR `p`'s RELIGIOUS AFFILIATIONS STRAIN AGAINST EACH OTHER -- IN-08 H10, `12b`'s derived
-    Query (ED-IN-0251 R1: *confliction is DERIVED from an `incompatible` relation and never stored*).
-
-    `Σ over the incompatible pairs {a, b} of min(conviction[a], conviction[b])`: a pair strains as
-    far as the WEAKER of its two holdings, so it is 0 unless both are held, and a person holding
-    both at full intensity is in confliction at the ceiling. [ASSUMPTION; Jordan to correct] No source
-    states the magnitude -- the draft gives only *"holding BOTH at high intensity"*; `min` is chosen
-    because it stays an int on the intensity's own 0-5 spine (the alternative the draft names, a
-    product of the two, leaves the scale). Composes on `data/affiliations.py::INCOMPATIBLE`, the one
-    loaded relation. Person-side, no World (AX-2).
-
-    Its caller is IN-08 6f: `decision/choose.py`'s `make_chooser` damps the pursuit dot by it, at
-    the swept `confliction_weight` arm (H-188; control 0, shipped).
-
-    B38.01: `reading` (`Fixtures.held_reading`, passed by `deliberation_memo`) is which affiliations count as held (`stands_for`): the sum runs
-    over the incompatible pairs both of whose members `p` holds under it. At `any` it is the sum above exactly (a pair with a member at 0
-    adds `min` 0 either way)."""
-    held, stood = p.conviction or {}, frozenset(stands_for(p, reading))
-    return sum(min(held.get(a, 0), held.get(b, 0)) for a, b in _aff.INCOMPATIBLE if a in stood and b in stood)
-
-
 # `ED-IN-0261`'s scar thresholds are 1 (destabilise), 2 (weight shifts, the others gain
 # proportionally) and 3+ (crisis, terminal). IN-08 H9 reads THRESHOLD 2 ONLY: threshold 1 has no
 # mechanism anywhere, and 3 is H13's (G-Q6, `conviction_after_crisis` below). Each count is the
@@ -1742,7 +1720,7 @@ SCAR_WEIGHT_SHIFT_AT = 2  # [JUSTIFIED: the ruled threshold, not a swept value -
 SCAR_CRISIS_AT = 3  # [JUSTIFIED: the ruled threshold, not a swept value -- `ED-IN-0261` rules 3+ as the terminal crisis; the draft's G-Q6 gives the mechanism]
 
 
-#: v9 IN-71 (H-188, Jordan 2026-09-27: *"faith as a pursuit is strongly modulated by religious
+#: v9 IN-71 (H-188, deleted at R02.ch; read at `71db060bc`; Jordan 2026-09-27: *"faith as a pursuit is strongly modulated by religious
 #: conviction"*): THE PURSUIT THE CONVICTION SCALES (`faith` is `doctrine`, RS-2) and THE CONCERNS
 #: WHOSE MEMBERS ARE RELIGIOUS (`AFFILIATION_CONCERNS`, IN-64's key; `altonia` is civic, not a
 #: theology, ED-IN-0293). Names of a pursuit and of two concerns -- each checked against its roster
@@ -1769,7 +1747,7 @@ def religious_intensity(p: Person) -> float:
 
 def crisis_weights(p: Person, shift: float = 0.0, hold: str = _CONTROL_SCAR_HOLD, mass: float = _CONTROL_SCAR_MASS) -> dict:
     """`p`'s pursuit weights as the chooser should read them: the threshold-2 scar shift below, THEN
-    `doctrine` scaled by religious conviction (v9 IN-71, H-188; the one site every reader projects).
+    `doctrine` scaled by religious conviction (v9 IN-71, H-188 at `71db060bc`; the site every reader projects).
     `choose`'s pursuit dot, `deeds_judged` and the telling weights all read this vector.
 
     `doctrine` is multiplied by `religious_intensity(p)` -- `w_doctrine * intensity * row_doctrine`
@@ -1779,7 +1757,7 @@ def crisis_weights(p: Person, shift: float = 0.0, hold: str = _CONTROL_SCAR_HOLD
     untouched. A person whose `conviction` is `{}` has no religious content recorded -- ABSENT IS NOT
     HELD, never 0 (IN-63) -- so his `doctrine` is read unscaled, as before IN-71 [ASSUMPTION; medium;
     Jordan to correct -- found at the v9 B-X close: as first built, `{}` read intensity 0 and ZEROED
-    `doctrine` for every corpus (`build_at`) world, the very hazard H-188's `cite:` named; revert: scale
+    `doctrine` for every corpus (`build_at`) world, the very hazard H-188's `cite:` (at `71db060bc`) named; revert: scale
     a conviction-less person by 0]. A STORED 0 on every religious member is a held rejection and does
     zero it.
     """
@@ -1825,8 +1803,7 @@ def _scar_shifted(p: Person, shift: float, hold: str = _CONTROL_SCAR_HOLD, mass:
 
     Person-side, no World (AX-2). Keys keep `p.pursuits`' own order, which `to_axes` sums in."""
     # `shift` is a FRACTION of a weight: past 1 a crisis pursuit's weight goes negative and the
-    # heirs gain more than was given up. `not 0 <= shift <= 1` also refuses a NaN (cf. the
-    # `confliction_weight` check in `decision/choose.py::make_chooser`).
+    # heirs gain more than was given up. `not 0 <= shift <= 1` also refuses a NaN.
     if not 0 <= shift <= 1:
         raise ValueError(f"scar_weight_shift {shift} is not in [0, 1]: it is the fraction of a "
                          f"weight given up, and outside that range a weight goes negative (H-187)")

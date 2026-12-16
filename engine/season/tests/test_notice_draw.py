@@ -210,13 +210,17 @@ def test_a_better_sabotage_is_noticed_less_often():
 
 
 def test_the_scope_of_a_draw():
-    """A pair draws iff the Event is a deed and he is neither its doer nor a subject of its changes; a `public` row's deed deposits without a draw to those presence admitted and still
+    """A pair draws iff the Event is a deed and he is neither its doer, nor the person its act is aimed at (the verb row's `counterparty`), nor a subject of its changes; a `public` row's deed deposits without a draw to those presence admitted and still
     draws for one a later channel did. Each clause beside its control: the same Event asked of a person in scope reads a band."""
     w, _d, e = _forged(ON)
     assert epistemic.notice(w, "p_mid", e, HEAD) in BANDS                                 # control: a non-party at the head channel draws
     assert epistemic.notice(w, FORGER, e, HEAD) is None                                    # the doer
     subject_event = Event("ev_subject", e.kind, [StateChange("p_low", "set", "Event", field="body")], list(e.causes), w.tick)
     assert epistemic.notice(w, "p_low", subject_event, HEAD) is None                       # a subject of the changes (the forger's act caused it; p_low is what it changed)
+    w.acts.append(Act(id="a_aimed", actor=FORGER, verb="give", payload={"to": "p_mid", "subject": "x"}))
+    aimed_event = Event("ev_aimed", e.kind, [], ["a_aimed"], w.tick)
+    assert epistemic.notice(w, "p_mid", aimed_event, HEAD) is None                         # the person the act is aimed at (`give`'s `to`, the row's `counterparty`)
+    assert epistemic.notice(w, "p_low", aimed_event, HEAD) in BANDS                        # control: a bystander of the same act draws
     not_a_deed = Event("ev_plain", "claim.deposited", list(e.changes), list(e.causes), w.tick)
     assert epistemic.notice(w, "p_mid", not_a_deed, HEAD) is None                          # not a deed kind
     w.acts.append(Act(id="a_public", actor=FORGER, verb="petition", payload=None))

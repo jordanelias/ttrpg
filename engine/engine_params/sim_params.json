@@ -3,20 +3,20 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 125,
-    "total": 600,
-    "uncited": 475,
+    "total": 615,
+    "uncited": 490,
     "of_which_assumption_grade": 7
   },
-  "count": 600,
+  "count": 615,
   "by_module": {
     "engine.dice_engine": 13,
-    "engine.season": 56,
+    "engine.season": 61,
     "mass_battle": 163,
     "characters": 5,
     "fieldwork": 15,
     "overview": 5,
     "threadwork": 28,
-    "engine.season.settings": 304,
+    "engine.season.settings": 314,
     "engine.season.realm": 11
   },
   "params": [
@@ -373,6 +373,28 @@
       "citation_grade": null
     },
     {
+      "key": "engine.season.NULL_DRAWS",
+      "name": "NULL_DRAWS",
+      "value": 5,
+      "kind": "scalar",
+      "module": "engine.season",
+      "file": "engine/season/harness/corpus_run.py",
+      "note": "[GROUNDED: an instrument budget, odd so that no draw count ties; a null is one more shuffle of the same log, in-process and cheap]",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.SHUFFLES",
+      "name": "SHUFFLES",
+      "value": 5,
+      "kind": "scalar",
+      "module": "engine.season",
+      "file": "engine/season/harness/corpus_run.py",
+      "note": "",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
       "key": "engine.season.COSINE_HIGH",
       "name": "COSINE_HIGH",
       "value": 0.99,
@@ -524,6 +546,39 @@
       "note": "[canonical: engine/season/harness/pairs.py §ROOMS -- the onlookers the instrument seats (none, two, one cohort of weight 30); an instrument choice, no game meaning]",
       "citation": "engine/season/harness/pairs.py §ROOMS -- the onlookers the instrument seats (none, two, one cohort of weight 30); an instrument choice, no game meaning",
       "citation_grade": "source"
+    },
+    {
+      "key": "engine.season.SEASONS",
+      "name": "SEASONS",
+      "value": 2,
+      "kind": "scalar",
+      "module": "engine.season",
+      "file": "engine/season/harness/port_oracle.py",
+      "note": "[GROUNDED: A-114, the two-season cap on every instrument run here; four in the source]",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.SURFACE_COHORTS",
+      "name": "SURFACE_COHORTS",
+      "value": 2,
+      "kind": "scalar",
+      "module": "engine.season",
+      "file": "engine/season/harness/port_oracle.py",
+      "note": "[GROUNDED: the same rule: the first two cohorts by id]",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.SURFACE_NAMED",
+      "name": "SURFACE_NAMED",
+      "value": 6,
+      "kind": "scalar",
+      "module": "engine.season",
+      "file": "engine/season/harness/port_oracle.py",
+      "note": "[GROUNDED: B41.07's rule, `16_PESSIMIST_GO_surface_pins` section 2: the first six named persons by id]",
+      "citation": null,
+      "citation_grade": null
     },
     {
       "key": "engine.season.SWEEP_POINTS",
@@ -54297,11 +54352,11 @@
     {
       "key": "engine.season.settings.body_mend",
       "name": "body_mend",
-      "value": false,
+      "value": true,
       "kind": "scalar",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "`H-211`, swept False (control, SHIPPED) / True",
+      "note": "`H-211`, swept False (control) / True (SHIPPED, R04.c2d B37p.05)",
       "citation": null,
       "citation_grade": null
     },
@@ -54341,33 +54396,102 @@
     {
       "key": "engine.season.settings.age_step",
       "name": "age_step",
-      "value": 0.0,
+      "value": 0.001,
       "kind": "scalar",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "v9 IN-34, swept 0 (control, SHIPPED) / test arms only",
+      "note": "v9 IN-34, B37.10: swept 0 (control) / 0.0005 / 0.001 (SHIPPED) / 0.002",
       "citation": null,
       "citation_grade": null
     },
     {
       "key": "engine.season.settings.illness_rate",
       "name": "illness_rate",
-      "value": 0.0,
+      "value": 0.04,
       "kind": "scalar",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "v9 IN-34, swept 0 (control, SHIPPED) / test arms only",
+      "note": "v9 IN-34, B37.10: swept 0 (control) / 0.02 / 0.04 (SHIPPED) / 0.08",
       "citation": null,
       "citation_grade": null
     },
     {
       "key": "engine.season.settings.age_at_build",
       "name": "age_at_build",
-      "value": 0,
+      "value": 140,
       "kind": "scalar",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "v9 IN-34, a declared default (seasons old at tick 0)",
+      "note": "v9 IN-34, B37.08: a declared default (seasons old at tick 0) -- 35 years, a prime adult's; the 46 cast rows author `age_years`",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.age_onset",
+      "name": "age_onset",
+      "value": 180,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-1241`, swept 160 / 180 / 200: the age (seasons) below which age adds nothing to a spell's chance or its obstacle",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.spell_age_every",
+      "name": "spell_age_every",
+      "value": 60,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-1242`, swept 40 / 60 / 80: one step of obstacle per this many seasons past `age_onset`",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.spell_step",
+      "name": "spell_step",
+      "value": 200,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-1243`, swept 100 / 200 / 300: how far a spell lowers a body, per degree of the draw",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.spell_want_factor",
+      "name": "spell_want_factor",
+      "value": {
+        "hungry": 1.5,
+        "starving": 2.5
+      },
+      "kind": "table",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-1244`, swept {} (control: 1 at every band) / {\"starving\": 2} / {\"hungry\": 1.5, \"starving\": 2.5} (SHIPPED): the multiplier on `illness_rate` by `world_q.hunger`'s band of his home settlement",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.tend_share",
+      "name": "tend_share",
+      "value": 0.5,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-1245`, swept 0.25 / 0.5 / 1.0 (control)",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.recovery_step",
+      "name": "recovery_step",
+      "value": 50,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-1246`, swept 25 / 50 / 100",
       "citation": null,
       "citation_grade": null
     },
@@ -54687,6 +54811,69 @@
       "citation_grade": null
     },
     {
+      "key": "engine.season.settings.entry_draw",
+      "name": "entry_draw",
+      "value": "on",
+      "kind": "other",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-1301`, swept off (control) / on (SHIPPED) / on with `entry_draw_levels` doubled",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.entry_draw_levels",
+      "name": "entry_draw_levels",
+      "value": {
+        "strands": 2,
+        "regard": 2,
+        "war": 4
+      },
+      "kind": "table",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-1301`, swept as `entry_draw`",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.entry_draw_ob",
+      "name": "entry_draw_ob",
+      "value": {
+        "base": 2,
+        "parliament": 1,
+        "peace": 1
+      },
+      "kind": "table",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-1301`, swept as `entry_draw`",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.march_grievance_regard",
+      "name": "march_grievance_regard",
+      "value": -5.0,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-1302`, run at -5.0 (SHIPPED) and None (control); -2.0 declared, not run",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.parliament_reading",
+      "name": "parliament_reading",
+      "value": "bench",
+      "kind": "other",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "A-76 (B), bench (SHIPPED) / body (H-90 unbuilt: reads the bench)",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
       "key": "engine.season.settings.scar_excludes_actor",
       "name": "scar_excludes_actor",
       "value": false,
@@ -54705,17 +54892,6 @@
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
       "note": "`H-187`, swept 0 (control) / 0.5 (SHIPPED, R02.ch) / 1",
-      "citation": null,
-      "citation_grade": null
-    },
-    {
-      "key": "engine.season.settings.confliction_weight",
-      "name": "confliction_weight",
-      "value": 0,
-      "kind": "scalar",
-      "module": "engine.season.settings",
-      "file": "engine/season/data/fixtures.py",
-      "note": "`H-188`, swept 0 (control, SHIPPED) / 0.2 / 1; NOT flipped by R02.ch: at 0.2 two entries of one field world print two hashes and `test_scruple`'s forgone oracle breaks (undiagnosed)",
       "citation": null,
       "citation_grade": null
     },

@@ -7,6 +7,7 @@ Every `ShapeGap.__init__` writes a `TRACE.gap` row.
 from __future__ import annotations
 
 import contextlib
+from dataclasses import dataclass
 
 from .trace_log import TRACE
 
@@ -76,6 +77,49 @@ class Ungraded(ShapeGap):
     row with no grade FAILS the export; it does not default to `assumption`. This fires
     on an unregistered harness fixture, which is the same polarity applied to a number."""
     kind = "UNGRADED"
+
+
+# GO-10 (B41.03): A REFUSAL IS A TYPED VALUE; A DEFECT STAYS A RAISE. The oracle keeps raising (`World.write`'s `NoOpReceipt` and
+# `NotYours`, a constructor's `Unspecified`): where the fold turns one of those into a game outcome -- the row's refusal Event -- the
+# call is run through `refusal_of`, which hands back a `Refusal` `{code, needs, law}` in place of the raise, and the caller emits the
+# Event from it. A raise no catch names propagates untouched: it is a DEFECT, tagged by the `where` every `ShapeGap` carries, and it
+# ends the run where it is found. `code` is a member of `REFUSAL_CODES`, the codes the converted sites carry:
+#   `wrote nothing` -- the write gate found no named subject moved (`NoOpReceipt`, F9): `loop/resolve.py::_fold`, and the site-sum
+#                      write in `SeasonDriver.resolve` that refuses every act staged on the site;
+#   `not yours`     -- the write gate refused a Tenure change as not the actor's (`NotYours`, F3): the same two writes;
+#   `no band floors`-- `WorldReader.read`'s `floor` stem for a site kind with no registered band floors (`Unspecified` at `S12.1`):
+#                      `_fold`'s typed precondition, which reads it as UNKNOWN and refuses;
+#   `office refused`-- the office's constructor refused an `establish` (`Unowned`, `Unspecified`, `Forbidden`):
+#                      `loop/predicates.py::_req_establish`'s `office resolves` clause.
+REFUSAL_CODES = frozenset({"wrote nothing", "not yours", "no band floors", "office refused"})
+
+
+@dataclass(frozen=True)
+class Refusal:
+    """An act the engine declines, as a value: `code` (a `REFUSAL_CODES` member), and the `needs` and `law` of the raise it replaced.
+    An off-roster code is an `InstrumentDefect`: the call site named a code no reader of the roster knows."""
+    code: str
+    needs: str = ""
+    law: str = ""
+
+    def __post_init__(self):
+        if self.code not in REFUSAL_CODES:
+            raise InstrumentDefect(f"refusal code {self.code!r} is not in REFUSAL_CODES ({sorted(REFUSAL_CODES)})")
+
+
+def refusal_of(call, *catches):
+    """`call()`, or a `Refusal` in place of the raise one of `catches` names. A catch is `(gap class, code)` or `(gap class, code,
+    where)`, the last matching only a raise carrying that `where` tag; the catches are asked in order and the first match answers. Any
+    other raise propagates. Every code is checked against the roster before the call, so a misnamed catch fails whether or not it fires."""
+    for catch in catches:
+        Refusal(catch[1])
+    try:
+        return call()
+    except ShapeGap as gap:
+        for cls, code, *where in catches:
+            if isinstance(gap, cls) and (not where or gap.where == where[0]):
+                return Refusal(code, gap.needs, gap.law)
+        raise
 
 
 @contextlib.contextmanager
