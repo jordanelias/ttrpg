@@ -24,6 +24,10 @@ from ..state.carriers import Act, Event
 from ..state.ids import ROOT
 from ._seat_at_success import seat_at_success  # noqa: F401  (the fixture; its reason is in its module)
 
+import pytest
+
+pytestmark = pytest.mark.notice_off      # R07.fi B98.18: `notice_arm` ships `on`; this file reads what a bystander deposits
+
 
 def _quiet(_line: str) -> None:
     pass

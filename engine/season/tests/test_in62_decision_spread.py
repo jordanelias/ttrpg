@@ -40,6 +40,10 @@ from ..boot.realm import build_realm
 from ..state.carriers import Candidate, Person
 from ..state.ids import draw_factory
 
+import pytest
+
+pytestmark = pytest.mark.notice_off      # R07.fi B98.18: `notice_arm` ships `on`; this file reads what a bystander deposits
+
 _FX0 = DEFAULT_FIXTURES.sweep("choice_temperature", 0)        # no sampler: the score alone orders
 _SUBJECT = "p_in62_x"
 

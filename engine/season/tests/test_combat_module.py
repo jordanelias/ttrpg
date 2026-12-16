@@ -25,6 +25,8 @@ import pytest
 from ._fresh_process import entry_target, probe
 from engine.dice_engine import draw
 
+pytestmark = pytest.mark.notice_off      # R07.fi B98.18: `notice_arm` ships `on`; this file reads what a bystander deposits
+
 _PRIZE = "the body"
 
 
