@@ -8407,7 +8407,7 @@ rows:
     site:      "Fixtures entry_draw, entry_draw_levels, entry_draw_ob, read ONLY by `world_q.entry_ending` (through `_eff_march`, at an `Unopposed` arrival on land another faction holds)"
     sweep:     ["off (the control: every unopposed entry aggression, no draw)", "on with the levels above (SHIPPED)", "on with `entry_draw_levels` doubled (a test arm, not a chosen value)"]
     unblocks:  "U5d-LAND gate arms (g), (h) (B23.07): an entry at peace with a sitting parliament reads trespass in most seeds and not all; with a strand and a war, aggression in most and not all"
-    cite:      "B23.05; U5d-LAND D6 (`proposals/2026-11-12-subsystem-audit-suite/proposals/U5d_FA_land_and_seats_pass_on_a_won_march.md`). Draw read at B23.05 over 400 keys: pool 6 / ob 4 (peace, a sitting parliament) aggression 37, trespass 363; pool 6 / ob 3 (peace, no parliament) 78 / 322; pool 12 / ob 3 (a strand and a war) 231 / 169. CONTROL and FALSIFIER: `engine/season/tests/test_b23_land.py` (at off no ending and every entry occupies; at on both readings over 40 seeds, a trespass neither occupies nor licenses `seize`)."
+    cite:      "B23.05; U5d-LAND D6 (`proposals/2026-11-12-subsystem-audit-suite/proposals/U5d_FA_land_and_seats_pass_on_a_won_march.md`). The readings' rates under each level were measured once at B23.05's build and are not reproduced by a kept test; no rate is quoted here. CONTROL and FALSIFIER: `engine/season/tests/test_b23_land.py` (at off no ending and every entry occupies; at on both readings over 40 seeds, a trespass neither occupies nor licenses `seize`; with an open strand and a war, more of 40 entries read aggression than with neither)."
     source:    "workplan v16 R04.c4w, B23.05 (H block H-1301..1320, slot 1)"
 
   - id:        H-1302

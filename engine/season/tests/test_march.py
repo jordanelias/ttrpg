@@ -1626,7 +1626,7 @@ def test_seize_closes_a_seat_anchored_on_the_rung_with_holder_of_rung():
 
 
 def test_a_duchy_seat_never_passes_by_a_seizure():
-    """B23.02 arm (e): `seats_on` reads only the seized rung and the `march_target_kinds` rungs beneath it, so a seat on the duchy above is not
+    """B23.02 arm (e): `seats_on` reads only the seized rung itself (the gate's `holder_of_rung` reads the exact rung), so a seat on the duchy above is not
     carried even when it declares `holder_of_rung` and its faction is the dispossessed holder's. Control: a seat on the territory itself is."""
     from dataclasses import replace
     from engine.season.loop.effects_information import seats_on

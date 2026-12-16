@@ -26,7 +26,7 @@ from ..data.rosters import (
     DEGREE_STEP, MATTERS, task_share,
     CASE_KIND, CHALLENGE_KIND, CHALLENGE_TERMS, CHALLENGER_KEY, COVER_AS, COVER_KEY, COVER_KIND, FACTION_BY_PROP, ORDER_AT_KEY, ORDER_KIND,
     ORDER_RETREAT_AT, ORDER_RETREAT_KEY, ORDER_ROLE_KEY, ORDER_ROLES, RECORD_CONTENT, RECORD_KIND_KEYS, RESOLUTION_KIND, RESOLUTION_SEAT_KEY,
-    MARCH_TARGET_KINDS, RIG_KEY, RIG_LEVELS, STAKES_KEY, SUBTREE_OCCUPATION_KINDS, forge_quality_at,
+    RIG_KEY, RIG_LEVELS, STAKES_KEY, SUBTREE_OCCUPATION_KINDS, forge_quality_at,
 )
 from ..gaps import Forbidden
 from ..data.verbs import CITES_KEY, CONFESSION_MATTER, DISPOSING_BANDS, VERB_TABLE
@@ -36,7 +36,7 @@ from ..queries.inputs import (ADJOURNED_STAGE, ANSWERED_STAGE, DISMISSED_STAGE, 
 from ..seam.ladder import degree_of
 from ..queries.person_q import ABOUT_KEYS, argued_pursuits, consequence_pursuits
 from ..queries.world_q import (
-    occupying_faction,
+    occupying_faction, place_seizable_by,
     ARMY, BAN_KIND, DETAIN_KIND, DOCKET_ARRANGEMENT, DOCKET_ARRANGER, DOCKET_CASE, DOCKET_PETITION, DOCKET_RIG, army_of, docketed, docketed_under,
     adjourned_by, case_file_for, case_file_held, faction_holding, filings, faction_of, garrison_sites, new_items_malformed, hold_force, holder_faction_of, issuing_seat, place_of, restrained,
      siege_pressed_by, side_of, slot_for, tie_live, warrants_for, works_for, works_target, WAR_MOOD,
@@ -53,8 +53,6 @@ from ..state.gate import (
     may_determine, may_seize,
     may_warrant, may_wage, seat_faction,
 )
-from ..state.containment import descendants
-from engine.dice_engine.dice_engine import DEGREE_LABEL, Degree     # B23.04: `seize_place`'s Partial band, the ladder's own label
 from ..state.ids import H
 
 from .effects_shared import _new_oblige_term, _operand, effect_for
@@ -1343,9 +1341,10 @@ def _take_hold(w: "World", a: "Act", obj: str, held: Optional[Tenure], earns: st
                to: Optional[str] = None, seats: tuple = ()) -> Change:
     """THE TAIL BOTH HALVES OF `seize` SHARE, AND `surrender`'S (CP-T04-07): the actor -- or `to`, when a cession names the
     one who receives it -- OPENS a `hold` on `obj`, and the `hold` it
-    displaces (`held`, or `None` when nobody held it) CLOSES, in ONE write. THE NEW EDGE'S ID carries the
-    act (`hold:<obj>:<act>`), `_eff_give`'s salting. G4 -- WHAT IT NAMES: the two edges, the opened one
-    first, both earning `earns`. The close is written FIRST, then the open.
+    displaces (`held`, or `None` when nobody held it) CLOSES, in ONE write, and so does the live `hold` of each
+    `(office, hold)` in `seats` (B23.02: the seats anchored on a seized place, `seats_on`; empty for a Record and a cession).
+    THE NEW EDGE'S ID carries the act (`hold:<obj>:<act>`), `_eff_give`'s salting. G4 -- WHAT IT NAMES: the opened edge
+    first, then the displaced one and the seats' holds, every one earning `earns`. The closes are written FIRST, then the open.
     ⚠ THE `Tenure` KIND IS A STRING LITERAL HERE ON PURPOSE, NOT A PARAMETER: `data/verbs.py::
     _derive_openers_from_effects` reads which verb opens which kind off that literal, walking same-file
     helpers from the registered effect, so `seize` stays a `hold` opener through this helper (the
@@ -1462,14 +1461,14 @@ _SEIZE_RESISTED, = VERB_TABLE["seize_place"].emits_by_degree[DEGREE_LABEL[Degree
 @effect_for("seize_place")
 def _eff_seize_place(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     """B23.04 (MAT-D §6, the Rung half; A-58, A-66): A SEAT TAKES THE PLACE ITS FACTION OCCUPIES, ONE DRAW OVER FOUR BANDS (`contests: "a task"`, `raze`'s shape). At
-    Overwhelming and Success (and a flat fold, `res` None) it is `_seize_rung`, the one tail: the seizer's `hold` opens, the holder's closes, and each seat on the place
-    whose row carries `revocation: holder_of_rung` closes with it (`seats_on`, B23.02; the seats stand vacant). At Partial each garrison Site of the place
-    (`world_q.garrison_sites`, the one owner) falls by `_fall` (`raze`'s Partial; `_fall` already scales by the band), on the same licence (`occupying_faction`): the
-    place resisted. Failure is the fold's (`seize.resisted`, no Change). A place the seat's faction holds is declined, as `_seize_rung` declines it."""
+    Overwhelming and Success (and a flat fold, `res` None) it is `_seize_rung`, the one tail: the seizer's `hold` opens, the holder's closes, and each seat
+    anchored on the place itself whose row carries `revocation: holder_of_rung` closes with it (`seats_on`, B23.02; the seats stand vacant; a seat on a rung beneath is not carried). At Partial each garrison Site of the place
+    (`world_q.garrison_sites`, the one owner) falls by `_fall` (`raze`'s Partial; `_fall` already scales by the band), on the licence its Success would pass
+    (`place_seizable_by`: an occupier the seat's purview does not carry to a place's own hold is refused title, so it damages nothing either): the place resisted. Failure is the fold's (`seize.resisted`, no Change). A place the seat's faction holds is declined, as `_seize_rung` declines it."""
     rid = _operand(a, "subject")
     if res is None or res.degree != DEGREE_LABEL[Degree.PARTIAL]:
         return _seize_rung(w, a, rid)
-    if occupying_faction(w, a.via, rid, unheld=True) is None:
+    if place_seizable_by(w, a.via, rid) is None:
         return NO_CHANGE
     falls = [(s, n) for s in garrison_sites(w, rid) if (n := _fall(w, s, res)) > 0]
     if not falls:

@@ -112,3 +112,91 @@ def test_parliament_sits_reads_a_realm_bench_determined_within_the_year():
     assert not sat(DUCHY_SEAT), "a duchy's bench is no realm bench"
     assert len(set(world_q.judging_set(build_realm(0), "r_valoria"))) == 4
     assert not sat(KING_SEAT, quorum=5), "a bench below quorum is not working"
+
+
+def _trespassed():
+    """The first world seed (0-39) whose unopposed entry on the Hafenmark town reads as a trespass: the Crown stands there and does not occupy it."""
+    base = build_realm(0)
+    for seed in range(40):
+        w = _copy(base)
+        w.world_seed = seed
+        _march(w)
+        if world_q.entry_reading(w, TOWN, CROWN) == world_q.ENTRY_TRESPASS:
+            break
+    assert world_q.mustered(w, TOWN, CROWN) and not world_q.occupies(w, TOWN, CROWN)
+    return w
+
+
+def test_a_won_field_where_the_army_stands_clears_an_older_trespass(monkeypatch):
+    """game-state. The Crown's army stands in the Hafenmark town on a trespass reading (no occupation). A Hafenmark defender is stationed there and the
+    marshal marches on the town again; the field is won by an army that makes no journey, so the fold publishes `field.won` and no `army.arrived`. The
+    won field reads no trespass: the Crown occupies the town and holds the licence. CONTROL: before the field it did neither."""
+    from .test_march import _fold_one, _patch_won, _station
+    w = _trespassed()
+    assert world_q.occupying_faction(w, SEAT, TOWN) is None
+    _station(w, [DUCHESS], TOWN, "t_f1_def")
+    _patch_won(monkeypatch)
+    w.tick += 1                                          # the next season: one march a season into a territory (`march_cap_per_territory`)
+    a = w.acts.append(Act(id="m2", actor=ACTOR, verb="march", payload={"subject": TOWN}, via=SEAT))
+    out = _fold_one(w, a)
+    w.log.extend(out)
+    kinds = [e.kind for e in out if e.causes and e.causes[0] == "m2"]
+    assert "field.won" in kinds and "army.arrived" not in kinds, kinds
+    assert world_q.entry_reading(w, TOWN, CROWN) is None
+    assert world_q.occupies(w, TOWN, CROWN) and world_q.occupying_faction(w, SEAT, TOWN) == CROWN
+
+
+def test_a_trespass_reading_does_not_count_against_a_new_holder():
+    """game-state. The Crown's army stands in the Hafenmark town on a trespass reading, drawn against Hafenmark. The territory it is held through passes
+    to a Church person: the trespass was read against the old holder, so the Crown now occupies the town against the new one. CONTROL: before the
+    title moved, it did not."""
+    from engine.season.state.carriers import Tenure
+    w = _trespassed()
+    held = world_q.governing_hold(w, TOWN)
+    held.until = w.tick
+    w.add_tenure(Tenure("t_f1_church", "p_npc_004", held.object, "hold", w.tick))
+    assert world_q.holder_faction_of(w, TOWN) == "fac_church_of_solmund"
+    assert world_q.occupies(w, TOWN, CROWN)
+
+
+def test_an_entry_under_the_holders_leave_takes_no_draw():
+    """game-state. The Duchess's passage covenant for the Crown is in force BEFORE the marshal marches on the Hafenmark town: the army arrives, its
+    arrival carries no entry reading, and the Crown, there by leave, does not occupy. CONTROL: the same march with no covenant carries a reading."""
+    control = build_realm(0)
+    assert world_q.ENTRY_TAG in dict(_march(control).ending)
+    w = build_realm(0)
+    w.propositions["prop:pass"] = Proposition(id="prop:pass", mood="OUGHT", subject=CROWN, predicate="passage", value=TOWN, when=w.tick)
+    _fold(w, Act(id="cv1", actor=DUCHESS, verb="covenant", via=DUCHY_SEAT, payload={"subject": "prop:pass", "to": ACTOR}))
+    _fold(w, Act(id="c1", actor=DUCHESS, verb="commit", payload={"subject": "prop:pass"}))
+    _fold(w, Act(id="c2", actor=ACTOR, verb="commit", payload={"subject": "prop:pass"}))
+    assert world_q.passage_granted(w, CROWN, HAFENMARK, TOWN)
+    arrived = _march(w)
+    assert arrived.ending == () and world_q.entry_reading(w, TOWN, CROWN) is None
+    assert world_q.mustered(w, TOWN, CROWN) and not world_q.occupies(w, TOWN, CROWN)
+
+
+def test_an_open_strand_and_a_war_raise_the_entry_draws_aggression_count(monkeypatch):
+    """game-state. D6's levels, read off the draw (H-1301). TREATED: the marshal declares war on Hafenmark and wins a field over the Duchess at the
+    Hafenmark town, which opens one strife strand naming both factions and keeps it open (the war); CONTROL: the same realm with neither. For 40 act ids the
+    entry draw onto the town (`entry_ending`, the one reader `_eff_march` calls) carries the `strands` and `war` levels on the treated world and neither on
+    the control, and reads aggression strictly more often on the treated world."""
+    from .test_march import _fold_one, _patch_won, _station
+    treated = build_realm(0)
+    assert _fold(treated, Act(id="d1", actor=ACTOR, verb="declare", payload={"subject": HAFENMARK}, via=SEAT)) == ["war.declared"]
+    _station(treated, [DUCHESS], TOWN, "t_f8_def")
+    _patch_won(monkeypatch)
+    treated.log.extend(_fold_one(treated, treated.acts.append(Act(id="m0", actor=ACTOR, verb="march", payload={"subject": TOWN}, via=SEAT))))
+    assert world_q.open_strands_between(treated, CROWN, HAFENMARK) == 1 and world_q.at_war(treated, CROWN, HAFENMARK)
+    control = build_realm(0)
+    assert world_q.open_strands_between(control, CROWN, HAFENMARK) == 0 and not world_q.at_war(control, CROWN, HAFENMARK)
+    lv = treated.fixtures.get("entry_draw_levels")
+    counts, checked = {"treated": 0, "control": 0}, 0
+    for i in range(40):
+        for name, w in (("treated", treated), ("control", control)):
+            ending = dict(world_q.entry_ending(w, f"e{i}", ACTOR, TOWN, CROWN, HAFENMARK))
+            levels = dict(ending["levels"])
+            assert (levels["strands"], levels["war"]) == ((lv["strands"], lv["war"]) if name == "treated" else (0, 0)), (name, levels)
+            counts[name] += ending[world_q.ENTRY_TAG] == world_q.ENTRY_AGGRESSION
+        checked += 1
+    assert checked >= 40
+    assert counts["treated"] > counts["control"], counts

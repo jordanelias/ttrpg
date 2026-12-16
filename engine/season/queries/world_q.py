@@ -3145,7 +3145,8 @@ def occupies(w: World, rung_id: str, faction: str) -> bool:
 
 def _not_by_leave_or_trespass(w: World, rung_id: str, faction: str) -> bool:
     """`occupies`' two B23.05 conjuncts, asked only of a faction PRESENT at `rung_id`: True unless another faction holds it and `faction` is there by
-    its leave (`passage_granted`) or arrived there last on a trespass reading (`entry_reading`)."""
+    its leave (`passage_granted`) or its latest march there (an arrival, or a field it won standing there) carries a trespass reading against the
+    place's present holder (`entry_reading`)."""
     holder = holder_faction_of(w, rung_id)
     if holder is None or holder == faction:
         return True
@@ -3185,22 +3186,32 @@ def passage_granted(w: World, faction: str, holder_faction: str, rung: str) -> b
 #: B23.05 (U5d-LAND D6, A-68): THE TWO READINGS OF AN UNOPPOSED ENTRY ONTO HELD LAND and the tag `Event.ending` carries the reading under, beside the
 #: draw's `band`, its pool `levels` and its obstacle `terms` (the margin shape, `rosters.yaml: margin_endings`). One owner.
 ENTRY_TAG, ENTRY_AGGRESSION, ENTRY_TRESPASS = "entry", "aggression", "trespass"
+#: The tag the ending carries the faction the draw was taken against under (the place's holder then; `entry_reading` ignores a reading against another).
+ENTRY_HOLDER = "holder"
 #: D6's band map [ASSUMPTION; medium; Jordan to correct]: Overwhelming and Success read aggression; Partial (a trespass the holder may cite) and Failure (a tolerated one) trespass.
 ENTRY_AGGRESSION_BANDS = frozenset((DEGREE_LABEL[Degree.OVERWHELMING], DEGREE_LABEL[Degree.SUCCESS]))
 
 
 def entry_reading(w: World, rung_id: str, faction: str) -> Optional[str]:
-    """B23.05 (U5d-LAND edit 3): the reading `ENTRY_TAG` on `faction`'s LATEST `march` arrival at `rung_id` (the arrival kind is the last of `march`'s
-    `Unopposed` kinds; the act's `subject` is the place and its seat's faction the marcher's), or `None` where it has none or the arrival carries no
-    reading (a `Won` field's, or one taken at `entry_draw: off`). Read off `w.log`, latest first."""
-    arrived = VERB_TABLE["march"].emits_at(UNOPPOSED)[-1]
+    """B23.05 (U5d-LAND edit 3): the reading `ENTRY_TAG` on `faction`'s LATEST `march` at `rung_id` that arrived there or won a field there (the
+    arrival kind is the last of `march`'s `Unopposed` kinds, the won field's the first of its `Won` kinds; the act's `subject` is the place and its
+    seat's faction the marcher's), or `None` where it has none or that Event carries no reading (a `Won` field's, or an entry at `entry_draw: off`).
+    A won field counts because an army that already stood under the place wins it with no journey, publishing `field.won` and no arrival (`_band_kind`):
+    the field, not an older entry, is then the latest word on how it stands there. A reading drawn against a holder who no longer holds the place
+    (its `ENTRY_HOLDER`, the holder the draw was taken against) reads `None`: it was a trespass on another's land. The LATEST counts, so a later
+    entry's own draw replaces an earlier one (a reinforcement read as a trespass undoes an aggression's occupation, and the reverse): intended.
+    Read off `w.log`, latest first."""
+    kinds = {VERB_TABLE["march"].emits_at(UNOPPOSED)[-1], VERB_TABLE["march"].emits_at(WON)[0]}
     for e in reversed(w.log):
-        if e.kind != arrived:
+        if e.kind not in kinds:
             continue
         a = causing_act(w, e)
         if (a is None or a.verb != "march" or a.via is None or not isinstance(a.payload, dict) or a.payload.get("subject") != rung_id
                 or seat_faction(w, a.via) != faction):
             continue
+        drawn_against = next((x[1] for x in _tagged(e, ENTRY_HOLDER)), None)
+        if drawn_against is not None and drawn_against != holder_faction_of(w, rung_id):
+            return None
         return next((x[1] for x in _tagged(e, ENTRY_TAG)), None)
     return None
 
@@ -3215,7 +3226,7 @@ def open_strands_between(w: World, a: str, b: str) -> int:
 
 def entry_ending(w: World, act_id: str, entrant: str, target: str, entrant_faction: str, holder_faction: str) -> tuple:
     """B23.05 (U5d-LAND D6, A-68 (2), (3)): THE ONE GRADED DRAW AN UNOPPOSED ENTRY ONTO `holder_faction`'S LAND TAKES, as the `Event.ending` the arrival
-    carries: `((ENTRY_TAG, reading), ("band", band), ("levels", ((name, n), ...)), ("terms", ((name, n), ...)))`. Keyed on the act
+    carries: `((ENTRY_TAG, reading), ("band", band), ("levels", ((name, n), ...)), ("terms", ((name, n), ...)), (ENTRY_HOLDER, holder_faction))`. Keyed on the act
     (`draw_factory(...)(act_id, "entry")`), rolled by the one roller and graded on the one ladder (`_site_band_degree`'s precedent).
     POOL (tension), each a named level of `Fixtures entry_draw_levels`: `strands` per open strand naming both factions (`open_strands_between`), `regard`
     when the place's holder (`governing_hold`) regards the entrant below zero (`person_q.regard`), `war` when the two are `at_war` (a large level, not a
@@ -3235,7 +3246,8 @@ def entry_ending(w: World, act_id: str, entrant: str, target: str, entrant_facti
     pool = _sigma_leverage.pool_of(sum(n for _, n in levels), 0, fx.get("pool_add"), fx.get("pool_floor"))
     net = _sigma_leverage.roll_net_continuous(pool, rng=draw_factory(w.world_seed, lambda: w.tick)(act_id, "entry"))
     band = DEGREE_LABEL[degree_from_net(net, sum(n for _, n in terms))]
-    return ((ENTRY_TAG, ENTRY_AGGRESSION if band in ENTRY_AGGRESSION_BANDS else ENTRY_TRESPASS), ("band", band), ("levels", levels), ("terms", terms))
+    return ((ENTRY_TAG, ENTRY_AGGRESSION if band in ENTRY_AGGRESSION_BANDS else ENTRY_TRESPASS), ("band", band), ("levels", levels), ("terms", terms),
+            (ENTRY_HOLDER, holder_faction))
 
 
 def entry_draw_on(w: World) -> bool:
@@ -3414,6 +3426,17 @@ def occupying_faction(w: World, via: str, rid: str, unheld: bool = False) -> Opt
                    for at in places):
             return None
     return mine
+
+
+def place_seizable_by(w: World, via: str, rid: str) -> Optional[str]:
+    """B23.04: THE LICENCE `seize_place` IS STAMPED (`places_occupied`), ADMITTED (`purview_or_occupation`'s occupation arm) AND RESISTED (its Partial band) ON,
+    so each admits exactly what its Success will pass: the occupying faction (`occupying_faction`, `unheld=True` as `_seize_rung` asks it) where the place
+    carries NO hold of its own (a town held through its territory: there is no holder's `hold` for the gate's `seizure` to close) or the seat's purview
+    reaches it (`may_seize`'s third conjunct, which the effect and the gate ask before closing a direct hold; a territory always carries one). `None` otherwise."""
+    mine = occupying_faction(w, via, rid, unheld=True)
+    if mine is None or hold_force(w, rid) is None:
+        return mine
+    return mine if purview_reaches(w, w.offices[via], rid) else None
 
 
 def siege_pressed_by(w: World, place: str):
@@ -5763,16 +5786,16 @@ def fields_in_reach(w: World, p: Person, named: Optional[frozenset] = None) -> t
 
 
 def seats_on(w: World, rid: str, faction: Optional[str]) -> tuple:
-    """B23.02 (U5d-LAND D2): THE SEATS A SEIZED PLACE CARRIES (MOVED here from `loop/effects_information.py` at B23.12, which re-exports it: the march's `claim` occasion reads it too) -- `(office_id, live hold)` for each `Office` anchored on `rid` or on a
-    `march_target_kinds` rung beneath it, whose `revocation:` is `holder_of_rung` and whose `seat_faction` is the dispossessed holder's
-    `faction` (`None` for an unheld place: nobody's seat closes). A seat on a duchy or the realm is no `march_target_kinds` rung, so it is
-    never taken this way."""
+    """B23.02 (U5d-LAND D2): THE SEATS A SEIZED PLACE CARRIES (MOVED here from `loop/effects_information.py` at B23.12, which re-exports it: the march's `claim` occasion reads it too) -- `(office_id, live hold)` for each `Office` anchored on `rid` ITSELF, whose `revocation:` is
+    `holder_of_rung` and whose `seat_faction` is the dispossessed holder's `faction` (`None` for an unheld place: nobody's seat closes). ONLY THE
+    SEIZED RUNG: the gate admits the closure under `holder_of_rung` (`state/gate.py::REVOCATION_RULES`, `in_holdings`) for the EXACT rung the seizer then
+    holds, so a seat on a town beneath a seized territory, carried here, would make the gate refuse the whole write; D2's descent to the rungs beneath is
+    not built. A seat on a duchy or the realm is never taken this way."""
     if faction is None:
         return ()
-    rungs = {rid, *(r for r in descendants(w, rid) if w.rungs.get(r) is not None and w.rungs[r].kind in MARCH_TARGET_KINDS)}
     out = []
     for oid, off in w.offices.items():
-        if off.rung in rungs and off.revocation == "holder_of_rung" and seat_faction(w, oid) == faction:
+        if off.rung == rid and off.revocation == "holder_of_rung" and seat_faction(w, oid) == faction:
             out.extend((oid, t) for t in w.tenures if t.kind == "hold" and t.object == oid and t.live)
     return tuple(out)
 
@@ -5861,8 +5884,8 @@ def field_occasions(w: World, p: Person, named: Optional[frozenset] = None) -> d
 
 
 def withdrawal_rung(w: World, target: str, pid: str, home: Optional[str], enterable: bool = False) -> Optional[str]:
-    """B20.14 (SCN section G), MOVED here from `loop/effects_combat.py::_withdrawal` at S-R04.c4.05 (one owner for the fold's re-home and the beaten man's own
-    `move`): WHERE A BEATEN DEFENDER STANDING AT `home` UNDER THE FIELD `target` GOES, or `None` where he stays. The rung is the nearest one his own faction holds
+    """B20.14 (SCN section G), the one owner (S-R04.c4.05) of the fold's re-home and the beaten man's own
+    `move`: WHERE A BEATEN DEFENDER STANDING AT `home` UNDER THE FIELD `target` GOES, or `None` where he stays. The rung is the nearest one his own faction holds
     ABOVE the field on his own chain (`governing_hold`, read from each rung above `target` in `ancestry(home)`, the first whose hold is his faction's): not one at or
     under `target`, which would leave him on the field. Failing that, a rung one of his faction's seats sits at (the seats its members hold, `faction_q.resolve`'s
     reading; the first by id whose rung is not under `target`). A person committed to no faction, or one with no home, has neither and stays. `enterable`: a rung
@@ -5950,8 +5973,8 @@ def towns_occupied(w: World, p: Person) -> tuple:
 
 def places_occupied(w: World, p: Person) -> tuple:
     """THE PLACES A SEAT OF `p`'S OCCUPIES (B23.04, MAT-D §6; [ASSUMPTION; medium; Jordan to correct; revert: drop the term in `questions_for` and `seize_place`'s
-    `referent_class`]), sorted by id: the `march_target_kinds` Rungs for which `occupying_faction` -- the one owner of occupation, with `unheld=True` as `_seize_rung`
-    asks it -- names the faction of a seat he holds. Stamped by `questions_for` as `Occupied` (B22.30's class, B23.03), occasion-only. `()` for everyone who holds no
+    `referent_class`]), sorted by id: the `march_target_kinds` Rungs for which `place_seizable_by` -- occupation (`occupying_faction`, `unheld=True` as `_seize_rung`
+    asks it), with the seat's purview where the place carries a hold of its own -- names the faction of a seat he holds. Stamped by `questions_for` as `Occupied` (B22.30's class, B23.03), occasion-only. `()` for everyone who holds no
     seat and for every realm in which no army stands on another's land.
     B23.08 (WAR-B edit 6; A-57, A-58, A-66, A-68, A-70, A-85): THE OCCASION OF A-66's TAKING: land the seat's faction occupies by aggression (a won field as
     aggressor, or an entry read as aggression). `occupies` is that restriction: presence by the holder's leave (`passage_granted`) and an entry read as a
@@ -5960,7 +5983,7 @@ def places_occupied(w: World, p: Person) -> tuple:
     if not seats:
         return ()
     return tuple(sorted(r.id for r in w.rungs.values() if r.kind in MARCH_TARGET_KINDS
-                        and any(occupying_faction(w, v, r.id, unheld=True) is not None for v in seats)))
+                        and any(place_seizable_by(w, v, r.id) is not None for v in seats)))
 
 
 def propositions_heard(w: World, p: Person) -> tuple:
@@ -8312,12 +8335,12 @@ class WorldReader:
             seat = w.offices.get(arg)
             return UNKNOWN if seat is None else purview_reaches(w, seat, place_of(w, subject))
         if stem == "purview_or_occupation":
-            # B23.04 (v14 f5 D-18; GOVERN-047): `purview`'s read OR the seat's faction occupies the subject (`occupying_faction`, the one owner,
-            # `unheld=True` as `_seize_rung` asks it) -- `seize_place`'s authority, so the precondition admits what the effect would.
+            # B23.04 (v14 f5 D-18; GOVERN-047): `purview`'s read OR the seat's faction occupies the subject where no direct hold needs the purview
+            # (`place_seizable_by`, the one owner) -- `seize_place`'s authority, so the precondition admits what the effect and the gate would.
             seat = w.offices.get(arg)
             if seat is None:
                 return UNKNOWN
-            return purview_reaches(w, seat, place_of(w, subject)) or occupying_faction(w, arg, subject, unheld=True) is not None
+            return purview_reaches(w, seat, place_of(w, subject)) or place_seizable_by(w, arg, subject) is not None
         if stem == "scope":
             # B24a.04 (CR-60): `purview`'s sibling over the seat's SCOPE -- `sits_over`, the bench's ground (`Office.scope_rung`, which a church seat holds wider
             # than its `rung`), the one test `judging_set` and `may_determine` ask. `open_case` asks it; `arrest`, `seize` and `issue` keep `purview`.

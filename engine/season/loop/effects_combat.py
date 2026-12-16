@@ -28,7 +28,7 @@ from ..data.requires import Observation
 from ..data.verbs import VERB_CAPABILITY, VERB_TABLE, VOCATION_SOURCED, VOCATIONS
 from ..gaps import Unspecified
 from ..queries.person_q import HAND_PREDICATE, held_against, holds_dispute
-from ..queries.world_q import BODY_STEM, DETAIN_KIND, ancestry, army_commander, entry_draw_on, entry_ending, faction_holding, field_defender, garrison_sites, withdrawal_rung, governing_hold, holder_faction_of, home_of, restrained
+from ..queries.world_q import BODY_STEM, DETAIN_KIND, ancestry, army_commander, entry_draw_on, entry_ending, faction_holding, field_defender, garrison_sites, withdrawal_rung, holder_faction_of, home_of, passage_granted, restrained
 from ..seam.ladder import party_degree
 from ..seam.wrappers.pool import pool_pair, untrained
 from ..seam.wrappers.sigma import ADVANTAGE_SOURCES, WOUNDS
@@ -750,7 +750,7 @@ def _eff_march(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     is not removed is re-homed by `_relocate` (`world_q.withdrawal_rung` names where: the nearest rung his own faction holds above the field, else a rung one of the
     faction's seats sits at), and each winner who holds a negative row toward his own faction loses ONE (the newest: a field's morale row is written last). A
     defender is routed when his own part is, else when his side is (the `side` arm names no part), and a side that conceded took all its people off. Title never
-    moves here (R-6): the defenders' faction still holds the town, and the aggressor's own `seize` is what passes it. `off` is the field as it was. [ASSUMPTION;
+    moves here (R-6): the defenders' faction still holds the town, and the aggressor's own `seize` or `seize_place` is what passes it. `off` is the field as it was. [ASSUMPTION;
     medium; Jordan to correct; revert: `field_aftermath = off`. The row `loses one` names no order; the newest is read because it is the one the last field wrote.]
 
     ⚠ B19.60 (`26_MASS_BATTLE_rout_pursuit_and_giving_ground` section 4, "what the season writes"): a loser's body is cut by his part's `share` (its men after the
@@ -804,11 +804,13 @@ def _eff_march(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     movers = (_not_yet_under(w, attackers, target, a.actor, a.via) if arrive else [])
     # B23.05 (U5d-LAND edit 4; A-68, A-70): AN UNOPPOSED ENTRY ONTO LAND ANOTHER FACTION HOLDS takes D6's one draw (`world_q.entry_ending`, keyed on the act) and
     # its Events carry the reading (`Change.ending`): `aggression` occupies, `trespass` does not (`world_q.occupies`). The army arrives either way; title never
-    # moves here. `entry_draw: off` (the control) draws nothing and every such entry is aggression, as before.
+    # moves here. `entry_draw: off` (the control) draws nothing and every such entry is aggression, as before. An entry the holder's leave covers
+    # (`world_q.passage_granted`) is no entry onto another's land against his will: no draw is taken and no reading is carried.
     entry = ()
     if res.degree == UNOPPOSED and movers and entry_draw_on(w):
         _holder, _entrant = holder_faction_of(w, target), seat_faction(w, a.via)
-        if _holder is not None and _entrant is not None and _holder != _entrant:
+        if (_holder is not None and _entrant is not None and _holder != _entrant
+                and not passage_granted(w, _entrant, _holder, target)):
             entry = entry_ending(w, a.id, a.actor, target, _entrant, _holder)
     attacker_lost = res.degree == LOST
     drawn_field = res.degree == DRAWN
