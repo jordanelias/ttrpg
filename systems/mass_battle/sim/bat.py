@@ -499,7 +499,7 @@ EXPECTED = {
     # predicted this breakage; I checked it against the wrapper, saw skip/xfail, and recorded the
     # finding as overturned. It was not. CHECK THE GATE THAT GATES THE THING, not a neighbour.
     # was 0194efcc72118de125ed176b6e6d22d1f56f54dc9c9a76337953b6854d59cf0c
-    'unit_field_mor0': '00684ba5e632ecb94f7e2bb9dd1c94895c8cffa0b745ed083d411449cddec178',   # B06.99 re-pin (B06.04); was a400e6e522bf...; B05.99 re-pin (B05.03) was 674422667b3f...
+    'unit_field_mor0': 'a26fea954bc003431a219a982934cc7503a506eb0cfdf7b0bba6e3a442c9bcec',   # B06.99 re-pin (B06.04); was a400e6e522bf...; B05.99 re-pin (B05.03) was 674422667b3f...  # T0.mb B52.06: re-recorded on python3.11, mover PR #657 (2846ea9dc), was 00684ba5e632...
     # [2026-07-04, re-recorded a second time] cell_field alone moved again after the adversarial-
     # review fixes above (pair_pool_contribution's cell_troops iteration bug; the sibling-morale-pull
     # reorder/snapshot fix) -- unit/cell/unit_field all re-confirmed BYTE-IDENTICAL to their
@@ -595,7 +595,7 @@ EXPECTED = {
     # Verified by direct execution (before/after): OLD digest [BYTE-EXACT FAIL] confirms the move (the
     # falsifier this row's own re-record discipline requires), NEW digest [BYTE-EXACT OK] below.
     # was 41a2e98485f31420d70e248238d93a24695684dde33a04791ffbd2697ecffecd
-    'cell_field_mor0': 'c28b850909c266f076e95eef7b8e3df8b444b41f36ab314b4d77760e74074e63',   # B06.99 re-pin (B06.04); was 70e11b9ba59c...; B05.99 re-pin (B05.03) was 36a330416919...
+    'cell_field_mor0': '541e16eb442cb5132e0b5dcd2a4feeb5de4e8ae7ad8d2c8e9ca2b124e4398a49',   # B06.99 re-pin (B06.04); was 70e11b9ba59c...; B05.99 re-pin (B05.03) was 36a330416919...  # T0.mb B52.06: re-recorded on python3.11, mover PR #657 (2846ea9dc), was c28b850909c2...
     # ─── [ED-MB-0053 / plan-v2 §4a, 2026-07-29] THE FIFTH MODE — freshly recorded ───────────────
     # PER_CELL=1 + MB_CELL_MORALE=1 (grid). The other four all run at MB_CELL_MORALE=0, where the
     # three cell-morale maps are EMPTY, so they verify float-order over every per-cell map EXCEPT
@@ -670,7 +670,7 @@ EXPECTED = {
     # above; this mode's own envelop/cannae/oblique rows trip b_fixed_other/a_fixed_other too. OLD
     # digest verified [BYTE-EXACT FAIL] before this re-record, NEW verified [BYTE-EXACT OK] after.
     # was cc6ab475a5ebedec42d551aae42be77ec3d130a1e3ddd4d2924249cfa2e616df
-    'cell_legacy_mor1': 'd1d886e4ba545f6f4dbf4edd1f2b513597be4a86f5ef43e8d730665e147da3c0',   # B06.99 re-pin (B06.04); was 2d5673aeeec2...; B05.99 re-pin (B05.03) was 4196b47aaee1...
+    'cell_legacy_mor1': '069e4f2542429850d42b06bcfcf3200e69002c46fdce8e85fbcec019640dbb00',   # B06.99 re-pin (B06.04); was 2d5673aeeec2...; B05.99 re-pin (B05.03) was 4196b47aaee1...  # T0.mb B52.06: re-recorded on python3.11, mover PR #657 (2846ea9dc), was d1d886e4ba54...
 }
 
 
