@@ -3,11 +3,11 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 125,
-    "total": 601,
-    "uncited": 476,
+    "total": 602,
+    "uncited": 477,
     "of_which_assumption_grade": 7
   },
-  "count": 601,
+  "count": 602,
   "by_module": {
     "engine.dice_engine": 13,
     "engine.season": 55,
@@ -16,7 +16,7 @@
     "fieldwork": 15,
     "overview": 5,
     "threadwork": 28,
-    "engine.season.settings": 306,
+    "engine.season.settings": 307,
     "engine.season.realm": 11
   },
   "params": [
@@ -57111,6 +57111,17 @@
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
       "note": "`H-1146`, swept crown (SHIPPED) / theocracy / commune",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.court_reads_strife",
+      "name": "court_reads_strife",
+      "value": true,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-1148`, swept False (control; revert) / True (SHIPPED, B51.06)",
       "citation": null,
       "citation_grade": null
     },

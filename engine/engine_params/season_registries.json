@@ -494,6 +494,12 @@
             "gravity": 0.5,
             "care_want": 0
           }
+        },
+        "strife_of": {
+          "civil_war": "war",
+          "foreign_war": "war",
+          "dearth": "famine",
+          "schism": "schism"
         }
       },
       "disposal": {

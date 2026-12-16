@@ -51,7 +51,7 @@ from typing import Any, Optional
 from ..queries.inputs import SIDES   # the stdlib-only record leaf: it imports nothing, so `data/` takes no cycle from it
 from . import files
 from .rosters import (
-    AUTHORITIES, DEGREE_BANDS, DEGREE_STEP, DIFFICULTY_LEVELS, DISPOSAL_WRITES, GROUNDS, ISSUE_RUNGS, LADDERS, MATTERS,
+    AUTHORITIES, DEGREE_BANDS, DEGREE_STEP, DIFFICULTY_LEVELS, DISPOSAL_WRITES, ERA_CONDITIONS, GROUNDS, ISSUE_RUNGS, LADDERS, MATTERS,
     PROCEEDING_FAULTS, PROCEEDING_MOVES, REMIT_ACTS, TENURE_KINDS, in_tenths, is_number, load_yaml, roster,
 )
 
@@ -95,6 +95,7 @@ _BENCH = "bench"       # the third key of a rite's `moves:` (the bench's own mov
 _CONSTITUTION_KEYS = frozenset({"unlawful", "unlawful_verbs", "gravity", "standard", "reason_lean", "admits_add", "admits_drop", "power", "silence", "floor"})
 _STRIFE_KEYS = frozenset({"turns", "unrest", "gravity", "care_want"})
 _CONTEXT_TABLES = ("ages", "constitutions", "strife")
+_STRIFE_OF = "strife_of"     # B51.06: the one map from an era condition to a `strife` row, beside the tables
 
 
 def _refuse_unknown(row: dict, declared: frozenset, name: str, kind: str) -> None:
@@ -239,10 +240,10 @@ def _load_rites(rows) -> dict:
 
 def _load_context(ctx) -> dict:
     """The `context:` block (V2 p2 §I): `ages` (a weight for each ground), `constitutions` and `strife` (the cell deltas), each row stating every
-    key of its table. A key outside a table's set, a ground, authority or matter that does not exist, is refused naming the row. A rite or row
+    key of its table, and `strife_of` (B51.06), the map from an era condition to a `strife` row. A key outside a table's set, a ground, authority or matter that does not exist, is refused naming the row. A rite or row
     named `unlawful` is checked in `_load`, once the rows are read."""
-    if not isinstance(ctx, dict) or set(ctx) != set(_CONTEXT_TABLES):
-        raise SystemExit(f"arrangements.yaml: `context:` must carry exactly {list(_CONTEXT_TABLES)}, not {sorted(ctx) if isinstance(ctx, dict) else ctx!r}.")
+    if not isinstance(ctx, dict) or set(ctx) != set(_CONTEXT_TABLES) | {_STRIFE_OF}:
+        raise SystemExit(f"arrangements.yaml: `context:` must carry exactly {[*_CONTEXT_TABLES, _STRIFE_OF]}, not {sorted(ctx) if isinstance(ctx, dict) else ctx!r}.")
     out: dict = {}
     for table, keys in (("ages", GROUNDS), ("constitutions", _CONSTITUTION_KEYS), ("strife", _STRIFE_KEYS)):
         rows = ctx[table]
@@ -262,6 +263,14 @@ def _load_context(ctx) -> dict:
         for g, w in row.items():
             if not is_number(w) or w <= 0:
                 raise SystemExit(f"arrangements.yaml: `context` row 'ages.{rid}' weighs {g!r} at {w!r}, not a positive number.")
+    strife_of = ctx[_STRIFE_OF]
+    if not isinstance(strife_of, dict) or not strife_of:
+        raise SystemExit("arrangements.yaml: `context.strife_of` carries no rows.")
+    for cond, rid in strife_of.items():
+        if cond not in ERA_CONDITIONS or rid not in out["strife"]:
+            raise SystemExit(f"arrangements.yaml: `context.strife_of` maps {cond!r} to {rid!r}; a key is a `rosters.yaml: era_conditions` member and a value a `context.strife` row "
+                             f"({sorted(out['strife'])}).")
+    out[_STRIFE_OF] = dict(strife_of)
     for rid, row in out["strife"].items():
         for k, v in row.items():
             if not is_number(v) or (k == "turns" and v != int(v)):

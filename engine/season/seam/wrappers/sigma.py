@@ -2007,9 +2007,9 @@ def proceeding_dials(fx: Any) -> Any:
 # ---------------------------------------------------------------------------------------------------------------------
 
 #: `[HOOK]` THE CONTEXT'S CARRIERS (V2 p2 §A.3's rule: a layer with no carrier is a key of the context table read as its control
-#: until one exists). The constitution in force is read, not carried: `world_q.constitution_in_force` (B51.01). No tree field names an age of faith or
-#: trade (R-7: no emitter exists for `age_of_faith` or `mercantile`) or the kind of an open strife flow (`world_q.open_era` names the flow, not its
-#: kind `[UNVERIFIED]`; B51.06 reads it), so each reads its plain row; `arrangements.yaml: context` holds the rest.
+#: until one exists). The constitution in force is read, not carried: `world_q.constitution_in_force` (B51.01), and the strife the era stands under is read at `Fixtures
+#: court_reads_strife` (B51.06, `world_q.strife_in_force`); `STRIFE` is its control and the row where no mapped condition stands. No tree field names an age of faith or
+#: trade (R-7: no emitter exists for `age_of_faith` or `mercantile`), so the age reads its plain row; `arrangements.yaml: context` holds the rest.
 AGE, STRIFE = "plain", "peace"
 
 _SIX = ("focus", "reason", "attunement", "presence", "grace", "will")      # the six attributes a `Present` carries, by the module's names
@@ -2290,7 +2290,8 @@ def proceeding_input(w: Any, claimants: list, *, verb: str, subject: Optional[st
     """
     fx = w.fixtures
     in_force = _world_q.constitution_in_force(w)
-    era, regime, strife = CONTEXT["ages"][AGE], CONTEXT["constitutions"][in_force], CONTEXT["strife"][STRIFE]
+    era, regime = CONTEXT["ages"][AGE], CONTEXT["constitutions"][in_force]
+    strife = CONTEXT["strife"][(_world_q.strife_in_force(w) if fx.get("court_reads_strife") else None) or STRIFE]      # B51.06: the era's conditions, read once; off, the constant
     if not claimants:
         _refuse("absent", "a proceeding needs a bearer")
     fid = claimants[0]
