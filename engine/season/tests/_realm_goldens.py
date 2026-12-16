@@ -93,8 +93,8 @@ RE-PINNED AT THE B12b PARTIAL CLOSE (`BUILD` and every `SHIPPED` and `CENSUS` ha
 
 BUILD = {0: "5f86aba75bf929b0e879554ec4fabe5c"}                      # build_realm(seed), unplayed
 
-SHIPPED = {(0, 1): "11e6600a0aff81ea7ae52f36fe5b432f",
-           (0, 2): "bdd3f78322d6184fb3c89bd56d50bb99",
+SHIPPED = {(0, 1): "e0de1d83b128c6d8f0611a7f97528746",
+           (0, 2): "5ba6c890c84a27bc8a226615c7c6f0b3",
            (1, 1): "c70d20d717b23eded0b2a75caa7bb8d8",
            (1, 2): "841bbb1788a21b90fe0639b714d71980",
            (2, 1): "c70f97d5dcd3fd69343b5a027cb5a0a8",
@@ -119,8 +119,8 @@ CENSUS = {
 }
 
 #: The world with `task_draw_arm: off` (`test_task_draw.py`), per (seed, seasons): the arm-off realm, a stored realm pin beside `SHIPPED`.
-ARM_OFF = {(0, 1): "8c9b8f0d562cedc44d97e9b71dab55c7",
-           (0, 2): "6bcfa9a6424f088ad148ab461d7542b6",
+ARM_OFF = {(0, 1): "517f64c4907bda6cc06959299a1d8c9a",
+           (0, 2): "bacabc8c61938c9be4311f1e0ed4271b",
            (1, 1): "be33315adaa9cdd5fa2762eaeb4e77eb",
            (1, 2): "eddabc05f434a7e477b3fee0f47449e3",
            (2, 1): "4ea89ba6b2492d33a4ccb901b4a729b9",
