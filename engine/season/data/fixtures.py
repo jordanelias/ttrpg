@@ -1011,7 +1011,7 @@ DEFAULT_FIXTURES = Fixtures(
     # Query's caller and states neither the form nor shipping it on; at `0` the factor is exactly
     # 1.0. Must be >= 0 (a negative `k` could invert the pull or divide by zero; `make_chooser` raises).
     # [JUSTIFIED: engine/season/hole_register.yaml H-188 -- the confliction term; ED-IN-0251 R1 rules confliction derived and states no effect on the score]
-    confliction_weight=0.2,            # `H-188`, swept 0 (control) / 0.2 (SHIPPED, R02.ch) / 1; [ASSUMPTION; medium; Jordan to correct; revert: 0, the control]
+    confliction_weight=0,              # `H-188`, swept 0 (control, SHIPPED) / 0.2 / 1; NOT flipped by R02.ch: at 0.2 two entries of one field world print two hashes and `test_scruple`'s forgone oracle breaks (undiagnosed)
     # v9 IN-23 (CARRY-STABILITY, ruling R7): HOW MANY SEASONS OF HIS OWN LEDGER A PERSON'S ESTIMATE
     # OF A HOLDER'S LEGITIMACY OR A RUNG'S STABILITY READS (`queries/person_q.py::recent_claims`,
     # anchored on his newest claim). 20 is `confidence_default` / `claim_decay_per_season`, 100 / 5

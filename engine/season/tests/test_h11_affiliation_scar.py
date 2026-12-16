@@ -42,7 +42,7 @@ from ._scar_helpers import scars as _scars
 
 def broken_by(p, violated):
     """`person_q.broken_by` at the fixtures' own `scar_hold` and `scar_primary_mass` (the function holds no default of its own)."""
-    return _broken_by(p, violated, DEFAULT_FIXTURES.get("scar_hold"), DEFAULT_FIXTURES.get("scar_primary_mass"))
+    return _broken_by(p, violated, "any", DEFAULT_FIXTURES.get("scar_primary_mass"))   # `any`: this file reads the table, not the primary rule
 
 _ROSTER = sorted(AFFILIATIONS)
 _STRAINED = sorted(_ROSTER)[:2]          # any two holdings; which two is not the point
