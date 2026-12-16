@@ -259,3 +259,58 @@ def test_a_forward_post_buys_obedience_and_costs_exposure(monkeypatch):
     print(f"\nB20.17 gate 3, n 400: at once forward {fo}/{fd}, reserve {ro}/{rd} (z {obey_z:.1f}); struck forward {fs}/400, reserve {rs}/400 (z {exposed_z:.1f})")
     assert obey_z > 2, f"forward orders were not obeyed at once more often, beyond two standard errors: z {obey_z:.2f}"
     assert exposed_z > 2, f"the forward commander's unit was not struck in more fields, beyond two standard errors: z {exposed_z:.2f}"
+
+
+# ─── B30.03 (MGR §7): an officer felled or yielded erodes HIS unit's morale, by that unit's own discipline ────────────────────────────
+# Lane: mass_battle. Class: game state (the morale each unit holds after a window's duel contact).
+
+def _duel_stub(felled=None, yielded=None):
+    """A `duel` callable of the module's own shape, `(DuelRoundInput, rng) -> DuelRoundOutcome`: it resolves nothing, it answers that the person
+    `felled` (or `yielded`) fell if he is one of the round's two, and nobody otherwise."""
+    from engine.season.queries.inputs import DuelRoundOutcome
+
+    def duel(inp, _rng):
+        pick = lambda who: who if who in inp.fighters.claimants else None
+        return DuelRoundOutcome(states=inp.states, wounds={}, felled=pick(felled), yielded=pick(yielded), closed=False, trace=(),
+                                ended_by="engagement", exchanges=0, attempts={})
+    return duel
+
+
+def _duel_armies():
+    """Side A's two units are officered ('oa', 'ob'), side B's first is ('oc'), its second is not; the units stand in contact."""
+    def army(faction, y, adv, officers, names):
+        units = [Unit(shape='Line', troop_type='infantry', tier=2, starting_position=(25, y + 8 * i), advance_dir=adv, stance='balanced',
+                      unit_type='melee', officer_record=_rec(o) if o else None, name=n, discipline=2 if n == 'a1' else None)
+                 for i, (o, n) in enumerate(zip(officers, names))]
+        return Army(name=faction, faction=faction, power=4, command=4, discipline=5, discipline_start=5, morale=6, morale_start=6, units=units)
+    return army('A', 20, 1, ('oa', 'ob'), ('a1', 'a2')), army('B', 22, -1, ('oc', None), ('b1', 'b2'))
+
+
+def _duel_inputs(a, b):
+    from engine.season.queries.inputs import PersonalCombatInput
+    return tuple(((ua.name, ub.name), PersonalCombatInput(claimants=(ua.officer_record.person, ub.officer_record.person), ends=(4, 4), wound_quantities=("felled",)))
+                 for ua in a.units for ub in b.units if ua.officer_record and ub.officer_record)
+
+
+def test_officer_duel_moves_only_his_units_morale():
+    """MGR §7 / gate 6: at a window the officers of two units in contact fight one round; the officer felled (then: yielded) erodes HIS unit's morale by
+    `ROUT_CONTAGION_MORALE_HIT / his unit's own discipline` (a1's is 2, its army's 5) and no other unit's, his army's or the foe's. CONTROL: the same window with a round that fells nobody moves
+    no unit's morale (so the erosion is the felling's, not the window's). The windows asked are counted (`checked`): a window with no contact would pass vacuously."""
+    from modules.mass_battle.massbattle import _window_hook
+    from modules.mass_battle.orchestration import ROUT_CONTAGION_MORALE_HIT
+    checked = 0
+    for kind, duel in (('felled', _duel_stub(felled='oa')), ('yielded', _duel_stub(yielded='oa')), ('control', _duel_stub())):
+        a, b = _duel_armies()
+        before = {u.name: u.eff_morale for u in (*a.units, *b.units)}
+        on_window, _taken, _unresolved = _window_hook(None, (), a, b, 100, duel=duel, duel_inputs=_duel_inputs(a, b))
+        assert on_window is not None, "a duel with inputs opens a window"
+        with rngsource.using(draw.seeded(draw.H2("b30_03_officer_morale", 1))):
+            on_window(6)
+        moved = {u.name: before[u.name] - u.eff_morale for u in (*a.units, *b.units)}
+        checked += 1
+        if kind == 'control':
+            assert not any(moved.values()), moved
+        else:
+            assert [n for n, m in moved.items() if m] == ['a1'], moved
+            assert abs(moved['a1'] - ROUT_CONTAGION_MORALE_HIT / 2) < 1e-9, moved      # his unit's discipline (2), not the army's (5)
+    assert checked == 3

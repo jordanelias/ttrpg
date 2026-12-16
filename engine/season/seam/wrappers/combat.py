@@ -558,6 +558,7 @@ def resolve(w: Any, claimants: list, causes: list, prize: Any, *,
 
     ⚠ `host` (v10 REM-31, IN-46) IS A SECOND INPUT BESIDE §A.2's adapter row's "the projection" (the persons it plays and
     a decider), named here as that row's departure (B4, third disposition) and picked for the reason A-25 gives.
+    It is one declared class with `decide`, `duel` and a standing order evaluated into a decider in `seam/wrappers/mass_battle.py::resolve`: callables supplied for persons (A-4).
     IT IS WHERE THE DRIVER SUSPENDS, AND THE ONLY PLACE. `None` -- every RESOLVE
     call, and every season run without a host -- is AUTOMATED, today's call exactly. With a host, the mode
     is a PARTY TEST (A-25, `_entry.py::played_by`, the one place it is made): a fight either of whose claimants the host plays (`PlayHost.persons`)

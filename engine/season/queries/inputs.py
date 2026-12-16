@@ -1144,7 +1144,11 @@ class MassBattleInput:
       * `officer_pools` -- B20.16 (27D-2, 7b-16): `(attacker, defender)`, each `((unit name, pool or None), ...)`, one for each unit of that side's order of battle
                        whose officer carries a `CommandRecord`: the dice of that officer AS THE SIDE'S COMMANDER BELIEVES THEM, built by `seam/wrappers/mass_battle.py::field_input`
                        from the claims in his own ledger, `None` where he holds none. The module copies each into the commander's `FieldWindowView` and never reads the
-                       officer's own record for it. `((), ())`, the default, is a side with none: every `officer_pool` in a view reads `None`, and nothing else reads this."""
+                       officer's own record for it. `((), ())`, the default, is a side with none: every `officer_pool` in a view reads `None`, and nothing else reads this;
+      * `duel_inputs` -- B30.03 (UMR §3, MGR §7): `(((attacker unit name, defender unit name), PersonalCombatInput), ...)`, one for each pair of units whose two officers
+                       could meet, built host-side by `seam/wrappers/combat.py::combat_input` from the two officers' persons (the pair's halves, `claimants` in side order). The module
+                       builds each window's `DuelRoundInput` from it and keeps the two `DuelState`s in its loop's frame; with no `duel` handed to the entry it is not read.
+                       `()`, the default, is a field with no officers' duel: the field as it was."""
     weights: tuple
     territory: Optional[str]
     fort_level: float
@@ -1167,6 +1171,7 @@ class MassBattleInput:
     max_bouts: int = 1
     interventions: tuple = ()
     officer_pools: tuple = ((), ())
+    duel_inputs: tuple = ()
 
 
 # B17.03: THE FIELD'S OUTPUT RECORD, on every arm. `modules/mass_battle/massbattle.py::resolve_field` returns one; the host adapter
@@ -1253,7 +1258,9 @@ class FieldOutcome:
     `interventions` (B20.04, MGR §5, D-U1-11e) is the commander actions taken at the field's windows, `((side, window, CommanderAction), ...)` in the
     order taken, a `none` not listed: a decider's choices, or the listed ones of `MassBattleInput.interventions` that a field with no decider
     applied. `()` is the delegated field. `resolve_field(replace(inp, interventions=out.interventions), rng)` returns `out`.
-    `report` (B20.05, SCN §D, D-U1-11e) is the field's `FieldReport`: what each phase cost each side, read off the engine's own trace."""
+    `report` (B20.05, SCN §D, D-U1-11e) is the field's `FieldReport`: what each phase cost each side, read off the engine's own trace.
+    `unresolved_contacts` (B30.03, PB step 5) is the officers' duel contacts a window could not resolve, `((window, attacker unit, defender unit, refusal), ...)`: the refusal
+    is the typed `ContestError` the nested entry returned at the depth cap, and the contact is left as it was. `()` is none."""
     ended: str
     ticks: int
     attacker: SideOutcome
@@ -1261,6 +1268,7 @@ class FieldOutcome:
     bouts: int = 1
     interventions: tuple = ()
     report: FieldReport = FieldReport()
+    unresolved_contacts: tuple = ()
 
     def __post_init__(self) -> None:
         if self.ended not in FIELD_ENDED:

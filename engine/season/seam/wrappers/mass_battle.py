@@ -92,7 +92,9 @@ from ...state.gate import seat_faction
 import engine.season.seam.wrappers.pool as pool   # the module, not its names: a test replaces `pool.skill_score` under the builder (a `from . import pool` is a package edge, and a cycle)
 from ._entry import entry_for, played_by
 from ._estimate import rng_of, samples_of
+from ..contest import nested_entry
 from ..ladder import FIELD_FLAGS, field_degree, field_flags
+from .combat import combat_input
 from .edge import EDGE, site_edge_reads, site_net_sigma
 from .sigma import ADVANTAGE_SOURCES, CAPABILITY, OFFICE
 
@@ -289,6 +291,17 @@ def _believed_officer_pools(w: Any, oob: Any, pool_add: int, pool_floor: int) ->
     return tuple(pools)
 
 
+def _duel_inputs(w: Any, oobs: tuple) -> tuple:
+    """B30.03 (UMR §3): `(((attacker unit name, defender unit name), PersonalCombatInput), ...)`, one for each pair of units, one from each order of battle, whose two
+    units carry an officer (two different persons): the pair's `combat_input` for the verb `fight`, built here from the world so the module reads no `World`. `()` where either
+    side has no order of battle or no officered unit, so the input of a field with no officers is the input it was."""
+    if None in oobs:
+        return ()
+    return tuple(((ua.name, ub.name), combat_input(w, [ua.officer.person, ub.officer.person], "fight"))
+                 for ua in oobs[0].units if ua.officer is not None for ub in oobs[1].units
+                 if ub.officer is not None and ub.officer.person != ua.officer.person)
+
+
 def _standing_order(w: Any, faction: Optional[str], place: Optional[str]) -> Optional[FieldOrder]:
     """CP-T04-02: the standing order `faction`'s line fights `place` under, as the module reads it, or `None`.
     Which Record is `world_q.standing_order`'s (the newest holder edge among the faction's seats' orders about the place);
@@ -369,6 +382,7 @@ def field_input(w: Any, claimants: list, other: list, rung: str,
         orders=None if orders == (None, None) else orders,
         commanders=commanders, pool_add=pool_add, pool_floor=pool_floor,
         officer_pools=tuple(_believed_officer_pools(w, oob, pool_add, pool_floor) for oob in oobs),
+        duel_inputs=_duel_inputs(w, oobs),
         obey_task=even_line(pool_add) + opposed_ob(pool.untrained(w.fixtures), w.fixtures.get("opposition_rate")) if commanders != (None, None) else 0.0,
         max_bouts=_troops.MAX_BOUTS)
 
@@ -570,6 +584,7 @@ def resolve(w: Any, claimants: list, causes: list, prize: Any, *,
     scene slots to spend. `host` (v10 REM-31) is read by `_entry.py::played_by`, the party test every provider shares (B34.15), and by `_field_decider` (B20.19), which names each
     commander's decider: the host's for one it plays, `make_decider`'s for one nobody plays where `Fixtures npc_decider_roles` names the field's role (shipped `()`). No shipped host has a
     decider for the field's role and none is named, so the call is today's.
+    B30.03 (A-4): the callables supplied for persons -- `decide`, `duel`, a standing order evaluated into a decider -- are ONE declared class of adapter input beside "the projection" (`04` §A.2); `duel` is `nested_entry("combat.round", 1, fx)`.
 
     `claimants`: one side's `PersonId[]`, expected already resolved (§C.5.1) by whoever called
     `contest()`: `loop/sides.py::sides_of` builds them for a `march`.
@@ -658,8 +673,10 @@ def resolve(w: Any, claimants: list, causes: list, prize: Any, *,
     # `decide=`; otherwise nothing is passed and the call is the call before a host existed. `resolve_field` reads the keyword at each window of the field (B20.03): the decider is called once for each side, handed that side's `FieldWindowView`.
     # B20.19 (`IS-MB-03` step 4): a commander the host does not play is decided by `make_decider` where `npc_decider_roles` names this role (shipped `()`: the line below is the call).
     decide = _field_decider(w, inp, rung, factions, (claimants, other), host, played_by(host, _FIELD_ROLE, [*claimants, *other]))
-    result = (entry.fn(inp, rng, troops_a=fed[0].troops, troops_b=fed[1].troops) if decide is None
-              else entry.fn(inp, rng, troops_a=fed[0].troops, troops_b=fed[1].troops, decide=decide))
+    # B30.03: the duel is handed to the module beside `decide` (the docstring's class); only a field with officers' pairs gets one, and a depth-cap refusal comes back typed from the call.
+    duel = nested_entry("combat.round", 1, w.fixtures) if inp.duel_inputs else None
+    result = (entry.fn(inp, rng, troops_a=fed[0].troops, troops_b=fed[1].troops, duel=duel) if decide is None
+              else entry.fn(inp, rng, troops_a=fed[0].troops, troops_b=fed[1].troops, decide=decide, duel=duel))
     if isinstance(result, dict):
         # B17.04: the module's typed refusal (`SCALE-GAP`, or `PARTY-GAP` for two sides of nobody), on `PARTY-GAP`'s shape: handed on
         # whole with this provider named, so `seam/contest.py` folds it as the verb's refusal and no fight was run.
