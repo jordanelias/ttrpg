@@ -5,16 +5,18 @@
 ## 1. S-R04.c2.03: a route to the ending, design first
 
 **What exists** (read, `engine/season/rosters.yaml: endings`, `queries/world_q.py::endings_reached`, `H-176`). The vocabulary and the step are built:
-`peninsular_sovereignty` selects every settled territory under a realm rung and asks that one faction holds all of them; `SeasonDriver.season`
-reports it. No ending is shown reachable in computed play (H-176, graded `absent`). The reason it records: no verb opens a `hold` on a territory
-(`_seize_rung` refuses the territory kind; `march_target_kinds` is `[settlement]`; `confer` names offices only), and `terr_T15`, which has no settlement,
-is unheld at build (H-186).
+`peninsular_sovereignty` selects every settled territory under a realm rung (settled: a settlement among its descendants; not a fixed fifteen) and asks that
+one faction holds all of them; `SeasonDriver.season` reports it. No ending is shown reachable in computed play (H-176, graded `absent`). H-176's own cite
+records that its first reasons are corrected (`march_target_kinds` is `[settlement, territory]` since ED-IN-0306 phase 4; B12a.09 corrects the cite), and
+H-186 records that `march` moves presence and never title: so what is missing is not a verb that can reach a territory but a TITLE change, a faction coming
+to hold the settlements.
 
 **Default by architecture (the plan's own default; ladder step 5).** A territory's holder is DERIVED from who holds its settlements. No new verb, no new
-stored edge. Settlements already change hands by `march` and `seize` (R04.c4w's `seize_place` lands more of it). So:
-- `holder_faction_of(territory)` (read-only, `queries/faction_q.py`) answers the one faction under which every settlement of the territory is held, else none.
+stored edge. Settlements change hands by `seize` (v9 IN-13) and `found`; R04.c4w's `seize_place` adds the war's land half. So:
+- `queries/world_q.py::holder_faction_of` already reads a rung's holder up its ancestry (a settlement hold shadows a territory hold); the design extends
+  that one reader with a downward arm, the one faction under which every settlement of a territory is held, else none: no second reader of "who holds a place".
   The `endings` row's `holds: {rung_kind: territory, settled: true}` reads it instead of a territory `hold` edge.
-- The ending is then reachable by play exactly as far as war and seizure are: a faction that takes every settlement of every settled territory ends the game.
+- The ending is then reachable by play exactly as far as war and seizure are: a faction that holds every settlement of every settled territory ends the game.
 - Nothing is stored; the derivation is a fold of the settlements' holds, so a settlement lost un-holds its territory in the same season.
 
 **What it changes in `engine/season/`:** one reader (`holder_faction_of`'s territory arm) and the `endings` row's selector; no verb, no write class,
@@ -40,13 +42,15 @@ row (B44.02); it reads, it builds nothing.
 
 **Design.**
 1. A plot is laid for a seat (`plot:<seat>`, `target_seat`). Its end is not a new verb: the plotter ends it by an ordinary act on that seat.
-   - the seat is held by the target, and the plotter holds the authority to strip it: `revoke` (the plot's backers are the audience B32.14's `revoke` term
-     reads: `_recall_resisted` sums the regard of the persons sworn to the stripped seat, so a plot with many committed men sworn to the plotter's side
-     is a room that does not resist);
+   - the seat is held by the target, and the plotter holds the authority to strip it: `revoke` (`_recall_resisted` sums the regard of the persons sworn to the stripped seat; the addition in 2 below makes backers count);
    - the seat is vacant (the target died or was stripped) and the plotter holds a `successions` title: `succeed` (B32.14's claim room reads the holders
      on the rung and the sworn men; the plotter's backers who hold seats there add their regard).
-2. The plot's commits are what B32.14's rooms already read as `legitimacy`/stance, so no new term is invented: a plot lays the ground (`commit` edges,
-   attention) and the seat acts resolve on it. A plot whose seat is never stripped or claimed simply lapses with its commits (`commit` has its own close).
+2. What the rooms read today is not the plot's commits. B32.14's claim room sums `legitimacy` over holders, sworn men and residents and its recall room
+   sums the regard of the persons sworn to the stripped seat (stance rows and deeds); the live `commit` edges a plot opens are read only by `world_q.reception`,
+   which the turnover branch of `contest_input` replaces for `succeed` and `revoke`. So the design needs ONE addition, owned by the track that builds it: the
+   plotters' backers (the persons holding a live `commit` to the plot Proposition) enter the claim room as favourable members and the target's seat's
+   sworn men remain the recall room; "committed" and "sworn" are different edges (`commit` and `oblige`) and are not conflated. A plot lays ambitions
+   (`world_q.ambitions`) and attention before any of this; a plot whose seat is never stripped or claimed lapses with its commits.
 3. Nothing is added to `conspire`'s row; its `plot.laid` and `plot.joined` events stay the record that the room was prepared.
 
 **Falsifier a build would carry.** Planted: two worlds identical except that in one the plotter holds a plot with three committed backers sworn to the target's

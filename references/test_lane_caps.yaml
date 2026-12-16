@@ -234,6 +234,9 @@ lanes:
       - batch: v16-T0.obs
         added: 1
         behaviour: 'test_strife_credit.py::test_commensurate_takes_three_values_only_at_stands (B38.01): over every pair of convinced persons of build_realm(0), commensurate takes {-1, 1} at held_reading any and {-1, 0, 1} at stands; B38.03 flips the shipped value and reads it'
+      - batch: v16-R04.c2
+        added: 17
+        behaviour: 'R04.c2 (governance at a seat), each game-state and the only observer of its behaviour in the lane: test_kin (the Princess-Doux kin edges at build, a kin: row naming an absent id refuses at load, release of a spouse edge is one-sided); test_estate (an estate passes to its heir only, a released edge forfeits, the estate is in the content hash and survives seasons, empty estate_object_kinds writes none); test_deeds_to_me (harm to a kinsman weighs as harm to himself, a stranger does not); test_inst_byz_e (the claim room and the title term, and the recall room, move the bands over 400 seeds); test_inst_syn_b_deed_ledger (legitimacy at gain 0 is today and the chain reads at 0.5); test_dispatch_sends (a need heard of in his purview is the errand dispatch answers); test_fa_dismissal (revoke forms only where the seats own rule reaches); test_in61_succession (a landed claim leaves the other title-holders a grudge and names none of them on the Event; a failed claim leaves none)'
   engine:
     base: 1043
     warrants:

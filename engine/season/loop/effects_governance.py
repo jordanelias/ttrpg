@@ -234,11 +234,13 @@ def _eff_succeed(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
             w.add_tenure(nt)
         for pid in rivals:
             w.persons[pid].stance = list(w.persons[pid].stance or []) + [grudge]
+    # ⚠ THE RIVALS' STANCE ROWS ARE WRITTEN IN `perform` AND NAMED BY NO SUBJECT. A person named on a Change earns the Event's kind and WITNESS deposits
+    # `(person, succession.claimed)` for him under `claim_subject_rule: both`, which `holders_named` reads as his opening the seat (measured: the four beaten
+    # rivals were claim subjects of the claimed Event). The grudge is private state, as `_eff_give`'s is not (its stance subject is the patient of a paired kind).
     # `succession.claimed`, the row's own kind, never `confer`'s `tenure.opened` (the row's `emits_note`:
     # a second emitter would dissolve `KIND_VERB["tenure.opened"]` and re-weigh every such claim).
     return Change(tuple(Subject.edge(nt, "succession.claimed") for nt in opened)
-                  + tuple(Subject.edge(t, TENURE_CLOSED) for t in held)
-                  + tuple(Subject.entity("persons", pid, earns="succession.claimed", fields=("stance",)) for pid in rivals), perform)
+                  + tuple(Subject.edge(t, TENURE_CLOSED) for t in held), perform)
 
 
 @effect_for("establish")

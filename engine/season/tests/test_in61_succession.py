@@ -489,8 +489,16 @@ def test_a_landed_claim_leaves_the_other_title_holders_a_grudge(seat_at_success)
                      and t.subject != heir and t.subject in w.persons})
     assert len(rivals) >= 2, rivals
     assert _grudges(w, heir) == {}                                                       # CONTROL: no claim, no row
-    kinds = _act(w, d, heir, "succeed", "grudge", subject=THRONE)
+    w.step = Step.RESOLVE
+    w.frozen = False
+    out = d.resolve(mint_token(w, WriteClass.ACTS), [Act(id="in61_grudge", actor=heir, verb="succeed", payload={"subject": THRONE})],
+                    contest_max_depth=w.fixtures.get("contest_max_depth"))
+    kinds = [e.kind for e in out]
     assert _holder(w, THRONE) == heir and "succession.claimed" in kinds, kinds
+    # the grudge names no rival on the Event: a person on a Change is deposited as `(person, succession.claimed)` and read as a holder of the seat
+    from .. import epistemic
+    named = {s for e in out if e.kind == "succession.claimed" for s in epistemic.claim_subjects(w, e, w.fixtures.get("claim_subject_rule"))}
+    assert not (named & set(rivals)), (named, rivals)
     got = _grudges(w, heir)
     assert sorted(got) == rivals and all(len(r) == 1 for r in got.values()), (got, rivals)
     fx = w.fixtures
