@@ -39,6 +39,9 @@ from engine.season.loop.driver import SeasonDriver, mint_token, resolvable_verbs
 from engine.season.seam.contest import Resolution
 from engine.season.queries.world_q import hold_force
 from engine.season.state.carriers import Act, Claim, Question, View
+from ._seat_at_success import give_at_success  # noqa: F401  (the fixture; its reason is in its module)
+
+pytestmark = pytest.mark.usefixtures("give_at_success")   # B28.02: the hand-over's fold is the question here, not its draw (`_seat_at_success.py`)
 
 # The rows this position DECLINED or STOPPED on, each recorded with its reason in the position's
 # receipt; none may become resolvable without the reason being answered first.
@@ -128,7 +131,8 @@ def test_14_a_give_to_oneself_opens_nothing_and_a_give_to_another_moves_the_hold
     before = [(t.id, t.subject, t.until) for t in w.tenures if t.object == rid]
     d = P._run_d(w, lambda p, v, s, b: ([P.Act_(w, p, "give", payload={"subject": rid, "to": "p_low"})]
                                         if p.id == "p_low" else []))
-    kinds = [e.kind for e in w.log if (e.causes or [None])[0] in {a.id for a in d.resolved}]
+    # B28.02: `give` is contested, and a contested act refused at admission never reaches the fold's `d.resolved`; the act store holds it.
+    kinds = [e.kind for e in w.log if (e.causes or [None])[0] in {a.id for a in w.acts if a.verb == "give"}]
     assert "give.refused" in kinds and "record.given" not in kinds, kinds
     assert [(t.id, t.subject, t.until) for t in w.tenures if t.object == rid] == before, (
         "a give to oneself touched the custody it should have refused")

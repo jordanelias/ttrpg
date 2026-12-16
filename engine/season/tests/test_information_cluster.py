@@ -61,7 +61,9 @@ from ..queries import faction_q, world_q
 from ..state.carriers import Act, Claim, Proposition, Question, Record, Tenure, View
 from ..state.ids import H, draw_factory
 
-pytestmark = pytest.mark.flat_fold
+from ._seat_at_success import give_at_success  # noqa: F401  (the fixture; its reason is in its module)
+
+pytestmark = [pytest.mark.flat_fold, pytest.mark.usefixtures("give_at_success")]   # B28.02: a sheet handed on is folded at Success (`_seat_at_success.py`); the reading is the question
 
 FAC = faction_prop_id("Valorsmark")
 OTHER_FAC = faction_prop_id("Hafenmark")

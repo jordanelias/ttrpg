@@ -74,7 +74,9 @@ from ._fresh_process import probe
 from ..harness.scenarios import (ABOUT, COVER, FAC, FORGE_ID, FORGER, INVESTIGATOR, conceal_forger, hear as _hear, step,
                                  trail_world)
 
-pytestmark = pytest.mark.flat_fold
+from ._seat_at_success import give_at_success  # noqa: F401  (the fixture; its reason is in its module)
+
+pytestmark = [pytest.mark.flat_fold, pytest.mark.usefixtures("give_at_success")]   # B28.02: the plant's hand-over is folded at Success (`_seat_at_success.py`); the find is the question
 
 HAND_BANDS = frozenset(b for b, t in FINDING_TERMS.items() if HAND_TERM in t)
 BLIND_BANDS = frozenset(b for b, t in FINDING_TERMS.items() if t and HAND_TERM not in t)
