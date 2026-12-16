@@ -23,7 +23,7 @@ from __future__ import annotations
 
 import itertools
 from typing import Any, Callable, Optional
-from ..data.rosters import AMOUNT_SHARE_KEY, FACTION_CREED, REVOCATION_BASES, RIG_KEY, RIG_LEVELS, STANCE_MAX, WORKS_VERBS
+from ..data.rosters import AMOUNT_SHARE_KEY, CONCURRING_BODIES, FACTION_CREED, REVOCATION_BASES, SEAT_ROW_BY_ID, RIG_KEY, RIG_LEVELS, STANCE_MAX, WORKS_VERBS
 from ..data.rosters import UTTER_MOOD_BY_SOURCE, collection_class, mints_what_it_says     # B25.06: the mood an utterance is spoken in, by the question's source
 from ..data.fixtures import UTTER_CONTENT_ON      # B25 close: the shipped arm of `utter_content`, which the cites of an utterance follow
 from ..data.requires import (
@@ -535,7 +535,6 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
             # The formation half of `REVOCATION_RULES`, never widening it: rank is not containment and holdings are not read, so the fold still refuses what this
             # over-includes. An unrostered (founded) subject is not narrowed. No World; it NARROWS and widens nothing.
             if "remit:revoke" in row.eligibility:
-                from ..data.rosters import CONCURRING_BODIES, SEAT_ROW_BY_ID
                 o_row, mine = SEAT_ROW_BY_ID.get(subject), _held_objects(p)
                 basis, lo = (o_row or {}).get("revocation"), seat_rank(subject)
 
