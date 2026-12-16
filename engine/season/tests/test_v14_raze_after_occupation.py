@@ -52,7 +52,7 @@ def test_partial_leaves_the_town_standing_lowers_its_sites_and_carries_off_a_qua
     w = _stocked(build_realm(0))
     condition = {s.id: s.condition for s in w.sites.values() if s.rung == TOWN}
     before = dict(_seat_rung(w).stores or {})
-    assert _fold(w, "Partial") == ["site.damaged"]
+    assert _fold(w, "Partial") == ["site.ravaged"]
     assert TOWN in w.rungs and any(w.sites[i].condition < c for i, c in condition.items()), "no Site fell"
     assert _seat_rung(w).stores["grain"] - before.get("grain", 0) == 10
 

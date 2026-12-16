@@ -2125,9 +2125,9 @@ verbs:
     emits:
       Overwhelming: ["rung.razed", "site.razed"]
       Success:      ["rung.razed", "site.razed"]
-      Partial:      ["site.damaged"]
+      Partial:      ["site.ravaged"]
       Failure:      ["raze.resisted"]
-    emits_note:  "B22.31: `rung.razed` is #453 §9.2's kind for the Rung half; `site.razed` (new, `write_matrix.yaml` `(Site, exists)` emits cell) is the Site half; `site.damaged` is `sabotage`'s (a second emitter, so unmapped in `KIND_VERB` for it); `raze.resisted` is the town's: a lost draw, written nothing. Not `rung.seized` -- a taking keeps the place and a razing ends it."
+    emits_note:  "B22.31: `rung.razed` is #453 §9.2's kind for the Rung half; `site.razed` (new, `write_matrix.yaml` `(Site, exists)` emits cell) is the Site half; `site.ravaged` is raze's own (not `sabotage`'s `site.ravaged`: a kind two rows emit maps to no verb, and `covert_kinds` reads `site.ravaged` as sabotage's deed); `raze.resisted` is the town's: a lost draw, written nothing. Not `rung.seized` -- a taking keeps the place and a razing ends it."
     emits_on_refusal:
       eligibility: ["raze.refused"]
       exists:      ["raze.refused"]

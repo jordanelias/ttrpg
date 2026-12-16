@@ -334,7 +334,7 @@ def _eff_raze(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     Rung store. ⚠ NOTHING IS RE-HOMED, AND THAT IS #453's OWN RECORDED GAP (*"persons contained in a razed Rung are left placeless by the cascade"*) and `H-228`'s: a quarter or hearth in the town becomes a
     root of its own, and a person or cohort standing in it is placeless.
 
-    G4 -- WHAT IT NAMES: the Rung (`rung.razed`) and each Site it ends (`site.razed`) on a winning band, each Site it lowers (`site.damaged`) at Partial, and the seat's rung where stores moved."""
+    G4 -- WHAT IT NAMES: the Rung (`rung.razed`) and each Site it ends (`site.razed`) on a winning band, each Site it lowers (`site.ravaged`) at Partial, and the seat's rung where stores moved."""
     rid = _operand(a, "subject")
     # ED-IN-0306 phase 4: a territory is marched on and occupied now, and still not razed (`raze_target_kinds`, `may_ruin`'s own first test). B21b.06 (CP-T09-04 (a)): nobody holds the place -> declined,
     # whatever `occupying_faction`'s `unheld` default is (`may_ruin` reads the holder arm only for a held place).
@@ -363,10 +363,10 @@ def _eff_raze(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
                     t.until = w.tick
         for s, n in falls:
             s.condition = max(0, s.condition - n)
-    earned = "rung.razed" if ends else "site.damaged"      # the sack rides the band's own kind: the razing, or the damage
+    earned = "rung.razed" if ends else "site.ravaged"      # the sack rides the band's own kind: the razing, or the damage
     named = [Subject.entity("rungs", src.id, earned), Subject.entity("rungs", dst.id, earned)] if sacks else []   # the two sides of a sack, `requisition`'s shape
     if ends:
         return Change((Subject.entity("rungs", rid, "rung.razed"),) + tuple(Subject.entity("sites", s.id, "site.razed") for s in sites) + tuple(named[1:]), perform)
     if not (sacks or falls):
         return NO_CHANGE
-    return Change(tuple(Subject.entity("sites", s.id, earns="site.damaged", fields=("condition",)) for s, _ in falls) + tuple(named), perform)
+    return Change(tuple(Subject.entity("sites", s.id, earns="site.ravaged", fields=("condition",)) for s, _ in falls) + tuple(named), perform)
