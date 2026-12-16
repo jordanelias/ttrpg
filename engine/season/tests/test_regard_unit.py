@@ -93,7 +93,7 @@ def _five_sights(cap):
     with everyone an observer (`fan_out_mode: total`), each person holding `stability` 0.2 and `justice` 0.5."""
     w = P.tiny_world()
     w.step = Step.RESOLVE
-    w.fixtures = w.fixtures.sweep("scar_season_cap", cap).sweep("fan_out_mode", "total")
+    w.fixtures = w.fixtures.sweep("scar_season_cap", cap).sweep("fan_out_mode", "total").sweep("scar_hold", "any").sweep("scar_lean_floor", 0.0)   # hold and floor at their controls, the cap swept; vindication and the shift stay at the shipped values (no honouring act, no heir)
     for p in w.persons.values():
         p.pursuits = {pursuit("stability"): 0.2, pursuit("justice"): 0.5}
     d = SeasonDriver(w)
