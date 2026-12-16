@@ -25,7 +25,7 @@ from ..data.rosters import (
     DEGREE_STEP, MATTERS, task_share,
     CASE_KIND, CHALLENGE_KIND, CHALLENGE_TERMS, CHALLENGER_KEY, COVER_AS, COVER_KEY, COVER_KIND, FACTION_BY_PROP, ORDER_AT_KEY, ORDER_KIND,
     ORDER_RETREAT_AT, ORDER_RETREAT_KEY, ORDER_ROLE_KEY, ORDER_ROLES, RECORD_CONTENT, RECORD_KIND_KEYS, RESOLUTION_KIND, RESOLUTION_SEAT_KEY,
-    RIG_KEY, RIG_LEVELS, STAKES_KEY, SUBTREE_OCCUPATION_KINDS, forge_quality_at,
+    MARCH_TARGET_KINDS, RIG_KEY, RIG_LEVELS, STAKES_KEY, SUBTREE_OCCUPATION_KINDS, forge_quality_at,
 )
 from ..gaps import Forbidden
 from ..data.verbs import CITES_KEY, CONFESSION_MATTER, DISPOSING_BANDS, VERB_TABLE
@@ -50,6 +50,7 @@ from ..state.gate import (
     may_determine, may_seize,
     may_warrant, may_wage, seat_faction,
 )
+from ..state.containment import descendants
 from ..state.ids import H
 
 from .effects_shared import _new_oblige_term, _operand, effect_for, occupying_faction
@@ -1314,8 +1315,23 @@ def _held_warrant_names(w: "World", actor: str, rid: str) -> bool:
 _SEIZED_RECORD, _SEIZED_RUNG = VERB_TABLE["seize"].emits
 
 
+def seats_on(w: "World", rid: str, faction: Optional[str]) -> tuple:
+    """B23.02 (U5d-LAND D2): THE SEATS A SEIZED PLACE CARRIES -- `(office_id, live hold)` for each `Office` anchored on `rid` or on a
+    `march_target_kinds` rung beneath it, whose `revocation:` is `holder_of_rung` and whose `seat_faction` is the dispossessed holder's
+    `faction` (`None` for an unheld place: nobody's seat closes). A seat on a duchy or the realm is no `march_target_kinds` rung, so it is
+    never taken this way."""
+    if faction is None:
+        return ()
+    rungs = {rid, *(r for r in descendants(w, rid) if w.rungs.get(r) is not None and w.rungs[r].kind in MARCH_TARGET_KINDS)}
+    out = []
+    for oid, off in w.offices.items():
+        if off.rung in rungs and off.revocation == "holder_of_rung" and seat_faction(w, oid) == faction:
+            out.extend((oid, t) for t in w.tenures if t.kind == "hold" and t.object == oid and t.live)
+    return tuple(out)
+
+
 def _take_hold(w: "World", a: "Act", obj: str, held: Optional[Tenure], earns: str,
-               to: Optional[str] = None) -> Change:
+               to: Optional[str] = None, seats: tuple = ()) -> Change:
     """THE TAIL BOTH HALVES OF `seize` SHARE, AND `surrender`'S (CP-T04-07): the actor -- or `to`, when a cession names the
     one who receives it -- OPENS a `hold` on `obj`, and the `hold` it
     displaces (`held`, or `None` when nobody held it) CLOSES, in ONE write. THE NEW EDGE'S ID carries the
@@ -1331,8 +1347,10 @@ def _take_hold(w: "World", a: "Act", obj: str, held: Optional[Tenure], earns: st
     def perform() -> None:
         if held is not None:
             held.until = w.tick            # the dispossessed holder's hold, FIRST
+        for _, sat in seats:
+            sat.until = w.tick             # the seats the place carries, with it
         w.add_tenure(nt)                   # then the seizer's
-    return Change(tuple(Subject.edge(e, earns=earns) for e in (nt, held) if e is not None), perform)
+    return Change(tuple(Subject.edge(e, earns=earns) for e in (nt, held, *(t for _, t in seats)) if e is not None), perform)
 
 
 @effect_for("seize")
@@ -1425,7 +1443,7 @@ def _seize_rung(w: "World", a: "Act", rid: str) -> Change:
     if held is not None and (held.subject == a.actor
                              or not may_seize(w, a.actor, a.via, held.subject, rid)):
         return NO_CHANGE
-    return _take_hold(w, a, rid, held, _SEIZED_RUNG)
+    return _take_hold(w, a, rid, held, _SEIZED_RUNG, seats=seats_on(w, rid, holder_faction_of(w, rid)))
 
 
 _SURRENDERED = VERB_TABLE["surrender"].emits[0]

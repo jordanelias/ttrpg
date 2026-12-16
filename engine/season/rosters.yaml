@@ -4420,7 +4420,11 @@ rosters:
       revoking one (`queries/world_q.py::confirming_resolutions`, asked by `_req_revoke` and again by `_eff_revoke`; the gate reads no Record,
       K-52). `off_king` declares it (the throne, CR-37); no other shipped row does. [ASSUMPTION; medium; Jordan to correct; revert: drop the
       member, its rule and `concurring_bodies`, `off_king` back to null.]
-    values: [rung_above_same_faction, rung_above_in_holdings, same_rung_same_faction, joint_concurrence]
+      B23.02 (A-58, C3-L7): `holder_of_rung` -- a seat anchored on a place a seizure carries, stripped by whoever holds that place: the actor
+      HOLDS the seat's own rung (`in_holdings`, the second conjunct of `rung_above_in_holdings` alone, since a seizer sits on no seat above a
+      seized territory). It is the rule `_take_hold` closes the seats of a seized place by; no `revoke` reaches a seat by it, the actor holding no
+      seat the rung above. [ASSUMPTION; medium; Jordan to correct; revert: drop the member, its rule, and the three T1 rows back to `rung_above_same_faction`.]
+    values: [rung_above_same_faction, rung_above_in_holdings, same_rung_same_faction, joint_concurrence, holder_of_rung]
 
   concurring_bodies:
     source: "v11 CR-37 (B21c.05; `FORK:ce4117176:workplans/valoria_master_workplan_v12_part25.md` B21c.05 step 2): canon's concurring body in a deposition, the Holy See."
