@@ -400,6 +400,7 @@ def test_a_real_chooser_forms_and_folds_a_march_that_reaches_a_real_field_battle
     """
     _patch_lost(monkeypatch)
     w = _contested(build_realm(0))
+    w.fixtures = w.fixtures.sweep("cohort_moves_on", False)       # B38.88: a cohort forms only the heavy moves (A-56) and `march` is none; this arm reads a chooser unrestricted
     p = w.persons["p_npc_033"]
     q = Question("q:28ii_chooser_march", "need", ("set_s_036",), classes=(("set_s_036", "Field"),))
     v = View(p.id, [], w.fixtures.get("view_k"), q)

@@ -99,7 +99,11 @@ Reversible, because a Query can fall. Composes over **live edges only**, so it i
 > a scene, witnessed**
 
 **So a revolt is ORGANISED, literally.** Somebody uttered the proposition; somebody spent scenes
-recruiting. **There is no ambient anger.**
+recruiting. **There is no ambient anger** — save for the counted, who learn one bit: that they are
+enough. Under `holonic` §22.4 clause 4 (J-4; ED-IN-0408, amended 2026-12-16), `world_q.aggrieved_share`
+counts, under one seat, the weight of persons whose OWN ledger holds the seat's holder past a bar of
+wrongs, and the persons it counted, and no one else, are asked the `gathering` Question when they are
+enough. The holder is never stamped by it and never told; the mayor still does not know how bad it is.
 
 When the share crosses a declared band, the crossing **emits and changes what may be chosen and by
 whom** — acts needing co-committed persons present become formable. ⚠ **It does not cause the revolt.

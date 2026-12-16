@@ -383,6 +383,10 @@ def _stock(p, rung, kind, n, when=0):
     p.ledger.append(Claim(f"cs_{rung}_{kind}_{when}_{len(p.ledger)}", p.id, rung, f"stores:{kind}", n, when, "firsthand", 100, "own"))
 
 
+# B38.88 ships `cohort_moves_on`, and a cohort forms no `exchange` (A-56's heavy moves); this file's subject is `exchange`'s operands, asked of the town's cohort, so its control arm reads them
+_NO_COHORT_RESTRICTION = X1.sweep("cohort_moves_on", False)
+
+
 def _exchanges(w, who, classes):
     q = Question("q:b12c14", "need", (), classes=classes)
     p = w.persons[who]
@@ -555,8 +559,8 @@ def test_a_short_town_asks_for_what_it_lacks(monkeypatch):
     premise): the same cohort without that claim asks timber (so the shortfall moved it, not the stores); the steward at the granary holds the same shortfall about the OTHER town, not his rung, and
     reads his stores; a shortfall kind that is the kind offered is never the return (`kind`, as before), so it falls to the stores."""
     from .test_demand_delivery import _season, _held
-    monkeypatch.setitem(X1._v, "stock_report", "crossing")      # B12c.34: the season report (shipped `season`) would hand the steward the stock claims this test plants and reads; its control arm, the dial not tested here
-    w = S.build(seed=0, fixtures=X1)
+    monkeypatch.setitem(_NO_COHORT_RESTRICTION._v, "stock_report", "crossing")      # B12c.34: the season report (shipped `season`) would hand the steward the stock claims this test plants and reads; its control arm, the dial not tested here
+    w = S.build(seed=0, fixtures=_NO_COHORT_RESTRICTION)
     _season(w)
     pop = w.persons[S.POPULACE]
     short = {k.split(":")[1]: v for k, (v, _) in _held(w, S.POPULACE).items()}
@@ -567,7 +571,7 @@ def test_a_short_town_asks_for_what_it_lacks(monkeypatch):
     got = _exchanges(w, S.POPULACE, ((S.GRANARY, "Market"),))
     assert [(c.operands["from"], c.operands["to"], c.operands["kind"], c.operands["return_kind"]) for c in got] == [(S.HUNGRY, S.GRANARY, "salt", "grain")]
     # CONTROL 1: no shortfall claim of his own about his rung -> the stores reading (timber), not the fixture default
-    bare = S.build(seed=0, fixtures=X1)
+    bare = S.build(seed=0, fixtures=_NO_COHORT_RESTRICTION)
     for k, rung, v in (("salt", S.HUNGRY, 3), ("timber", S.GRANARY, 40), ("grain", S.GRANARY, 6)):
         _stock(bare.persons[S.POPULACE], rung, k, v, when=5)
     (b,) = _exchanges(bare, S.POPULACE, ((S.GRANARY, "Market"),))

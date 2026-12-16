@@ -754,6 +754,7 @@ def test_the_realm_seed_twice_in_one_process_gives_one_hash_and_reaches_no_find(
     seen = count_finds(monkeypatch)
     def realm():
         w = build_realm(0)
+        w.fixtures = w.fixtures.sweep("cohort_moves_on", False)   # B38.88: a cohort forms only the heavy moves (A-56), and `research` is none; this test reads the unrestricted loop
         for _ in range(2):
             POP.run(seasons=1, seed=0, w=w)
         return w
