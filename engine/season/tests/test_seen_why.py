@@ -2,8 +2,8 @@
 
 `why` (`epistemic._term_why`) is the id of a claim the witness HOLDS that was deposited from an antecedent Event of the one he
 witnessed, filled where his channel supplies the term (`rosters.yaml: observation_terms.supplied_by`) and `connection_chance`
-(`data/fixtures.py`, `H-458`) says he connects them. At the shipped 0.0 nothing is read, nothing is drawn, and the realm is today's.
-The on-arm is run here, in the test's own fixtures (`DEFAULT_FIXTURES.sweep("connection_chance", p)`); the shipped value stays 0.0.
+(`data/fixtures.py`, `H-458`) says he connects them. At the control 0.0 nothing is read, nothing is drawn, and the realm is today's.
+The shipped value is 0.6 (B98.06); the CONTROL arm is the sweep to 0.0 (`DEFAULT_FIXTURES.sweep("connection_chance", 0.0)`).
 
 Five claims, each executed and each able to fail:
   1. at 0.0 no draw is taken, no `seen` claim carries `why`, and the hash equals a run whose `why` reader is replaced by `None`;
@@ -29,13 +29,13 @@ from ..harness import probes as P
 from ..loop.driver import SeasonDriver, resolvable_verbs
 from ..state.attribution import actor_of, causing_act, event_by_id
 
-CHANCE = 0.6                  # the on-arm's own value; the shipped one is 0.0
+CHANCE = DEFAULT_FIXTURES.get("connection_chance")   # the shipped on-arm; the control is the sweep to 0.0
 SEASONS = 1                   # the fewest that give `checked >= 100` (CLAUDE.md §0.4 pt 6)
 SEED = 1                     # re-picked from 0: B27's declared movers left seed 0 at 97 eligible deposits, under the floor (precedent 1fbd72039)
 
 
 def _play(chance=None, seasons=SEASONS, seed=SEED):
-    fx = DEFAULT_FIXTURES if chance is None else DEFAULT_FIXTURES.sweep("connection_chance", chance)
+    fx = DEFAULT_FIXTURES.sweep("connection_chance", chance) if chance is not None else DEFAULT_FIXTURES
     w = build_realm(seed, fixtures=fx)
     d = SeasonDriver(w)
     ch = P.chooser(w, verbs=resolvable_verbs())
@@ -94,16 +94,16 @@ def _why_claims(w):
 
 @pytest.fixture(scope="module")
 def control():
-    """The shipped world, tapped, and the same world with the `why` reader replaced by `None`."""
+    """The control (chance swept to 0.0), tapped, and the same world with the `why` reader replaced by `None`."""
     mp = pytest.MonkeyPatch()
     try:
-        tap, w = _tapped(None, mp)
+        tap, w = _tapped(0.0, mp)
     finally:
         mp.undo()
     mp = pytest.MonkeyPatch()
     try:
         mp.setitem(epistemic.TERM_READERS, "why", lambda w, e, act, pid: None)
-        w_none = _play(None)
+        w_none = _play(0.0)
     finally:
         mp.undo()
     return tap, w, w_none
@@ -121,7 +121,7 @@ def on_arm():
 
 def test_control_chance_zero_takes_no_draw_and_hash_equal(control):
     tap, w, w_none = control
-    assert DEFAULT_FIXTURES.get("connection_chance") == 0.0, "the shipped value is the control"
+    assert DEFAULT_FIXTURES.get("connection_chance") == 0.6, "the shipped value is the on-arm"
     assert len(w.log) > 1000, "the control run barely happened: this proves nothing"
     assert tap.draws == 0, "a chance of 0.0 takes no draw"
     assert not _why_claims(w), "no `seen` claim carries `why` at the control"
@@ -201,7 +201,7 @@ def test_chronicle_threads_empty_at_control(control, on_arm):
 def test_the_overwhelming_finding_shows_why_and_success_does_not(on_arm):
     """S-R04.c7.01: the finder's mask is `finding_terms[band]`, read through `seen_showing` as `loop/witness.py::_found_claims` reads it. At the chance 1.0 at
     which every eligible witness connects, a finder holding an antecedent of a deed carries `why` at Overwhelming and carries none at Success or Partial, the other
-    terms of the two upper bands being the same. CONTROL: the same finders at the shipped chance 0.0 carry none at any band (the knob is the whole of the difference)."""
+    terms of the two upper bands being the same. CONTROL: the same finders at the control chance 0.0 carry none at any band (the knob is the whole of the difference)."""
     _, w = on_arm
     fx = w.fixtures
     w.fixtures = fx.sweep("connection_chance", 1.0)

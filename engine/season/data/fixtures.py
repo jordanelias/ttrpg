@@ -1588,12 +1588,12 @@ DEFAULT_FIXTURES = Fixtures(
     # `H-458` (B09.17; `16_PESSIMIST_GO_a_witness_may_connect_what_he_holds`). HOW OFTEN A WITNESS CONNECTS WHAT HE WITNESSED TO WHAT HE ALREADY HOLDS: for a
     # witness whose channel supplies `why` (`rosters.yaml: observation_terms.supplied_by`) who holds a claim deposited from an antecedent Event of the one he
     # witnessed, the chance that `Seen.why` names that claim (`epistemic._term_why`, one draw keyed `(pid, "why:<event id>")`, so no other stream moves);
-    # the actor of the Event is not drawn for (he always knows the occasion he acted on) and reads it at any chance above 0. `0.0` is the CONTROL and SHIPS:
-    # no draw is taken, no `why` is read, and every content hash is the one before B09.17 (the raise is B98's, one commit and one re-pin). The proposed on-value is
-    # 0.6, +0.2 where his claim on the antecedent carries a `who` (the +0.2 half is NOT built here: it has no home but a second fixture, B98's to add).
+    # the actor of the Event is not drawn for (he always knows the occasion he acted on) and reads it at any chance above 0. `0.0` is the CONTROL (the revert):
+    # no draw is taken, no `why` is read, and every content hash is the one before B09.17 (the control, the revert). It SHIPS at 0.6 (B98.06), the source's
+    # proposed on-value; the source's +0.2 where his claim on the antecedent carries a `who` is NOT built (it has no home but a second fixture; listed for Jordan).
     # [ASSUMPTION; medium; Jordan to correct; revert: `0.0`, the control.]
-    # [JUSTIFIED: engine/season/hole_register.yaml H-458 -- site: Fixtures connection_chance, graded `assumption`; the source proposes 0.6 and gives no derivation, so it is injected at the control and swept 0.0 / 0.6 / 1.0]
-    connection_chance=0.0,             # `H-458`, swept 0.0 (control, SHIPPED) / 0.6 (proposed) / 1.0
+    # [JUSTIFIED: engine/season/hole_register.yaml H-458 -- site: Fixtures connection_chance, graded `assumption`; the source proposes 0.6 and gives no derivation, so it is injected at 0.6 and swept 0.0 (control; revert) / 0.6 / 1.0]
+    connection_chance=0.6,             # `H-458`, swept 0.0 (control; revert) / 0.6 (SHIPPED, B98.06) / 1.0
     # `H-459` (B09.20, lane D4; IN-58's sworn-to half). HOW FAR AN OATH TO THE VICTIM'S SEAT BINDS A JUDGE TO THE VICTIM: for a judge who holds a live,
     # un-`imposed` `oblige` to a seat S and whose own ledger holds `(S, hold, patient)` (B09.22's claim: a seat closed by a death names its holder),
     # `queries/person_q.py::_bond` adds this to the allegiance `a` before its clamp, so a sworn judge weighs a deed done to the patient as the patient's ally
