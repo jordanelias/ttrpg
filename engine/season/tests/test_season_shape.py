@@ -5815,7 +5815,9 @@ def test_w9_h79_per_change_changes_what_the_bailiffs_ledger_holds_at_the_shipped
     # (`build_world(seed)`, 2 seasons, the shipped table, run once, not kept; this test's own assertions): seeds 0..5 hold at 1, 2, 3 and 5, fail at 0 and 4
     # (the bailiff under `per_change` too); the first is taken. The default `seed=0` stays for `test_w9_the_sweeps_the_register_declares_are_executed`.
     # [ASSUMPTION; medium; Jordan to correct; revert: seed 0, with B21.54's `issue` class dropped.]
-    s = _h79_bailiff_subjects(seed=1)
+    # R04.c6/1 (B22.08, B22.13: `move`, `migrate` and `train` are drawn, so the act mix moved again) RE-TRACED, seed 1 -> 0, by the same sweep (seeds 0..5, 2 seasons, `PYTHONHASHSEED=0`, run once,
+    # not kept): the existence claim holds at 0, 2, 3, 4 and 5 and fails at 1 (Carin under `per_change` too); the first is taken. [ASSUMPTION; medium; Jordan to correct]
+    s = _h79_bailiff_subjects(seed=0)
     assert {HL.CARIN, HL.BAILIFF} <= s["actor"] - s["per_change"], s
     assert s["per_change"] - s["actor"], s
 
@@ -9003,7 +9005,7 @@ def test_a_verb_is_graded_by_a_contest_or_by_its_task_draw_and_by_nothing_else()
     from ..data.rosters import BOOKKEEPING_VERBS, graded_route
     from .test_task_draw import _load
     armed = {v for v, r in GRADED_TASKS.items() if r.get("armed_by") == "task_draw_arm"}
-    assert len(armed) == 20 and "reconstruct" in armed, sorted(armed)       # R04.c3/1 B28.05 (PR #711): 19 -> 20, `forgive` joined `graded_tasks` (forgiveness is drawn). B12c.25: 18 -> 19, `craft` joined `graded_tasks`. B12c.21: 20 -> 18, `found` and `build` left the roster for the prize `a task`. B12c.14: 19 -> 20, `exchange` joined `graded_tasks`. B12c.12: 18 -> 19, `transfer` joined `graded_tasks`. B12c.08: 19 -> 18, `sabotage` left the roster for the prize `a task` (it is contested above, no route)
+    assert len(armed) == 17 and "reconstruct" in armed, sorted(armed)       # R04.c6/1 B22.08, B22.13: 20 -> 17, `move`, `migrate` and `train` left the roster for the prize `a task` (contested above, no route). R04.c3/1 B28.05 (PR #711): 19 -> 20, `forgive` joined `graded_tasks` (forgiveness is drawn). B12c.25: 18 -> 19, `craft` joined `graded_tasks`. B12c.21: 20 -> 18, `found` and `build` left the roster for the prize `a task`. B12c.14: 19 -> 20, `exchange` joined `graded_tasks`. B12c.12: 18 -> 19, `transfer` joined `graded_tasks`. B12c.08: 19 -> 18, `sabotage` left the roster for the prize `a task` (it is contested above, no route)
     drawn = {v for v in VERB_TABLE if graded_route(v, DEFAULT_FIXTURES)}
     assert not drawn & set(contested), "a routed verb declares `contests:` -- one degree, one source"
     checked = 0
