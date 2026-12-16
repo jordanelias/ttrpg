@@ -1746,6 +1746,12 @@ DEFAULT_FIXTURES = Fixtures(
     # [ASSUMPTION; medium; Jordan to correct; revert: off]
     # [JUSTIFIED: engine/season/hole_register.yaml H-1582 -- site: Fixtures deposit_holder, graded `assumption`; the source states the two values and no roster, and counts the commit a mover "in any season where such a hold changes", which it cannot be at `off`, so it ships `on` and is swept off (control) / on]
     deposit_holder="on",               # `H-1582`, swept off (control) / on (SHIPPED)
+    # B38.62 (`30_WR_C` commit 1a), B38.63 (1b). WHICH RULE LINKS A MOVE TO A STRAND (`world_q._links`, both readings): `all` (the control, the shipped reading through 1a) joins it to a strand it shares any
+    # referent with, ever; `subject_recent` (SHIPPED, flipped at 1b) bounds that to the strand's subject (the referents of its opening moves) and its last `world_q.STRAND_RECENT` moves. Refused outside
+    # `rosters.yaml: strand_link_rules` where read (`world_q.link_rule`).
+    # [ASSUMPTION; medium; Jordan to correct; revert: `all`]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-1583 -- site: Fixtures strand_links, graded `assumption`; swept all (control, SHIPPED at 1a) / subject_recent]
+    strand_links="subject_recent",     # `H-1583`, swept all (control) / subject_recent (SHIPPED, B38.63)
     # B24p.04 (V2 p2 §K): THE PROCEEDING'S OWN FIFTY-FOUR SETTINGS, each `[ASSUMPTION; Jordan to correct]`, read through `seam/wrappers/sigma.py::proceeding_dials`.
     # Every setting ships V2's value. B24p.04 left fifteen at the CONTROL (the levels `fit_level` and `answer_level` None; `repeat_step`, `esteem_step`, `off_step`,
     # `ploy_step`, `grain_strain`, `start_step`, `crowd_lean`, `heckle`, `room_level`, `heard_step`, `gap_step`, `weary_step` and `awe_step` at 0, the model's `CONTROL_ZERO`);

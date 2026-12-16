@@ -9466,6 +9466,19 @@ rows:
     cite:      "`proposals/2026-11-12-subsystem-audit-suite/proposals/20_NARRATIVE_C_who_holds_what.md` What it changes 2 and Exact edits 2 (\"each recipient of the Event's deposit also receives `Claim(subject = the object, predicate = \"held_by\", value = the subject of the live hold after the Event, or None)`\"). [ASSUMPTION; medium; Jordan to correct: that the source's `deposit_holder` (`off` control / `on`) ships `on` -- basis: the source declares the commit a mover in any season where such a hold changes, which it cannot be at `off`; that the claim rides the Event's own deposit (`claim_subjects`' ends are subjects only, so `hold_holder_news` is its sibling and the claim is minted in the deposit loop, beside them).] FALSIFIER `engine/season/tests/test_held_by.py::test_far_person_keeps_the_old_holder_until_told` (a person the Event does not reach holds the old holder until a `tell`) and `::test_conferral_deposits_held_by_to_the_reach` (the control `off` deposits none)."
     source:    "workplan v16 B38.05 (`20_NARRATIVE_C` edit 2; R01.era's H block, slot 2)"
 
+  - id:        H-1583
+    tier:      1
+    hole:      "A STRAND MERGED ON ANY REFERENT IT HAD EVER NAMED, SO ONE NAME LONG AGO FUSED TWO MOVEMENTS (v16 B38.62, `30_WR_C` commit 1a). `world_q._links` joined a move to a strand that shared a referent with ANY move the strand held, or one rung step from one, so a person named once in a strand's second move bound every later strand that named him into it, and a strand grew without bound where it should end (A-45: several strands that can each end). At `Fixtures strand_links: subject_recent` a move links to a strand when it shares a referent with the strand's SUBJECT (`Strand.subject`: the referents of its opening moves) or one rung step from it, or with one of its last `STRAND_RECENT` moves (3, the study's window), else by the unchanged same-doer clause. Both readings (`flows_in`, `flows_known`) read the one rule through `_links`"
+    kind:      "RULING"
+    owner:     "`engine/season/queries/world_q.py::_links`, `::_Chain` (`subject`, `subject_parents`, `recent`) and `::link_rule`; the arm is `Fixtures.strand_links`"
+    grade:     "assumption"
+    default:   "`strand_links: subject_recent`, SHIPPED (flipped at 1b, B38.63); `all` is the CONTROL and the revert (today's reading before the item, byte for byte) [ASSUMPTION; medium; Jordan to correct; revert: `strand_links: all`]"
+    site:      "Fixtures strand_links, refused outside `rosters.yaml: strand_link_rules` at `world_q.link_rule`; read once per reading by `flows_in` and `flows_known`"
+    sweep:     ["all (the control)", "subject_recent (SHIPPED)"]
+    unblocks:  "B38.63 (the bounded rule on, shipped), B38.64 (`Strand.subject`, the join `held_by_anyone` reads) and the stamp's bound on L5 and L1"
+    cite:      "`proposals/2026-11-12-subsystem-audit-suite/proposals/30_WR_C_strands_open_grow_join_conclude.md` \"The resolution, decided\" 1 and \"Instructions to code\" commit 1a (STRAND_RECENT 3; `[ASSUMPTION; medium; Jordan to correct; revert: strand_links: all]`). FALSIFIER `engine/season/tests/test_strife_flows.py::test_a_referent_named_long_ago_does_not_merge_two_strands` (one strand at `all`, two at `subject_recent`) and `::test_links_all_is_byte_identical`."
+    source:    "workplan v16 B38.62 (`30_WR_C` commit 1a; R01.era's H block, slot 3)"
+
 discharges:
   D1:   "row:H-01"
   D2:   "row:H-04"
