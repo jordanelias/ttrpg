@@ -10,8 +10,6 @@ What each test observes, and the failure it can see:
   * the loader refuses a `setup`, `beats`, prehistory-act or record key outside its closed set, and a prehistory act whose verb writes the cell a
     TERMINAL beat reads (a case may not pre-write its own ending), each with a control that LOADS;
   * authoring one case moves that case's world and no other.
-
-`test_npc088_beats_match_on_the_realm` and `test_npc088_off_arm_matches_neither` are B39.13's (they read NPC-088's authored beats, which do not exist yet).
 """
 import pytest
 import yaml

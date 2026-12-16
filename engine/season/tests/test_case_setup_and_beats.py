@@ -21,7 +21,7 @@ from engine.season.harness import probes as P
 from engine.season.harness import run_cases as RC
 from engine.season.loop.driver import SeasonDriver
 
-CASE = "NPC-088"                       # a template case that builds in a second and has persons p_a, p_b, p_c
+CASE = "NPC-088"                       # authored on the realm (B39.13); a test overlay of `base: template` builds it in a second, with p_a, p_b, p_c
 
 
 def _case(cid: str = CASE) -> dict:
@@ -49,7 +49,8 @@ def _hash_after(case: dict, seasons: int, setup=None, authored=None) -> str:
 
 
 def test_an_unauthored_case_hashes_as_before(tmp_path, monkeypatch):
-    sample = [c for c in RC.load_cases("NPC") + RC.load_cases("ARC") if str(c.get("scale")) in set(C.RUNG_KINDS)][::13][:6]
+    sample = [c for c in RC.load_cases("NPC") + RC.load_cases("ARC")
+              if str(c.get("scale")) in set(C.RUNG_KINDS) and c["id"] not in C.AUTHORED][::13][:6]   # B39.13: an authored case is no sample of the unauthored
     checked = 0
     for c in sample:
         assert c["id"] not in C.AUTHORED

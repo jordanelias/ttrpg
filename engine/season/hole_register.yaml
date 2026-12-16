@@ -9466,6 +9466,19 @@ rows:
     cite:      "MEASURED 2026-12-16 at R04.c1/1 (S-R04.c1.02), PYTHONHASHSEED=0, two seasons. GATE 3: unheard (person, seat) pairs at build 298/300/296/308/311/297/323/291/325/305 at seeds 0-9 (seeds 0-2 equal B34's 291-325); 0 of them gain a holder claim and no goal-named seat's hold opens or closes at any seed; the reader's control (one heard person's claims planted into an unheard ledger) reads learned 1. The only route by which a holder reaches a ledger after build is a seat change, and none happens in two seasons. GATE 1: out-of-closure occurrences 51/25/38 at seeds 0-2, from the same two askers at every seed (p_npc_011, p_npc_075), every one on a `need` question; the reader's closure is wider than B34's scratch one (B34 read 4/6/5 persons), observer hash equals plain run. Neither is repaired: each needs a game change (a producer of seat news after build; the `need` referent source), which this row does not make."
     source:    "workplan v16 S-R04.c1.02 (B34's close body, `git show dd2333bd8`; H-758's cite)"
 
+  - id:        H-1202
+    tier:      1
+    hole:      "NPC-088 DOES NOT COPY ON THE REALM: with her `setup:` authored (copying skill, a held exemplar Record) neither `record.created` by her nor `term.matured` follows in two seasons, so her case reads BEATS 0/2 on-arm at seeds 0-2."
+    kind:      "MECHANISM"
+    owner:     "`engine/season/decision/` (the ranking of `create_record` against the stance term) and the question source that would link a held exemplar to `create_record`; case content: `cases/exercises/NPC-088.yaml`"
+    grade:     "measured"
+    default:   "none"
+    site:      ""
+    sweep:     []
+    unblocks:  "R-07 and the no-player half on a case: a person whose vocation is copying choosing to copy"
+    cite:      "MEASURED 2026-12-16 at R04.c1/1 (B39.13), PYTHONHASHSEED=0, `run_case` at two seasons: BEATS 0/2 at seeds 0, 1, 2 (206 s, 145 s, 156 s); off-arm 0 matched. Positive control (scratch): the same two beats keyed to p_npc_011 or p_npc_035 hold on seed 0 (record made in season 0, the same record matures in season 1), so the matcher and the caused_by chain work on the realm; the red is her choices. At seed 0 she forms a `create_record` candidate in every deliberation, ranked 8th to 60th of 45-74; the stance term decides (argue on fac_restoration_movement and conspire on p_npc_038/p_npc_004 score +8.0; `create_record` on her question's referent scores 0 to -8 on stance, its pursuit term at most 0.08). `copying` only affects the dice of tell/speak/forge/carry; `create_record` draws nothing; holding a Record adds referents but does not enter its ranking. Adding `stability: 0.9` (B39.11's example), with and without the Record: still no record.created by her. The realm already gives her copying 5 (`npc_registry.yaml`), so the skill half of the off-arm is a no-op on this base. NOT forced: the authored case stays and reads its truth; the three expected-red tests were not left in the tree. A fix is game code (stance against pursuit in the ranking, or a source linking a held exemplar to create_record) and may need Jordan."
+    source:    "workplan v16 B39.13 (NPC-088.yaml; `git log` of this row's commit)"
+
 discharges:
   D1:   "row:H-01"
   D2:   "row:H-04"
