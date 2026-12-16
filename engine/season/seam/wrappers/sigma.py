@@ -1071,9 +1071,9 @@ def _takes_a_place(verb: str) -> bool:
 
 
 def _fabric_standing(fx: Any, w: Any, rung: Any) -> int:
-    """HOW MUCH OF A TOWN'S FABRIC STANDS (B22.31): over the Sites whose `rung` is `rung`, the `band_floors` floors of each site's kind at or below its condition -- the count `_floors_above` leaves out. 0 for
+    """HOW MUCH OF A TOWN'S FABRIC STANDS (B22.31): over the Sites whose `rung` is `rung`, the `band_floors` floors of each site's kind that `_floors_above` leaves out (the floors at or below its condition). 0 for
     a subject that is no rung with Sites."""
-    return sum(sum(1 for floor in fx.get("band_floors")[s.kind].values() if floor <= s.condition) for s in w.sites.values() if s.rung == rung)
+    return sum(len(fx.get("band_floors")[s.kind]) - _floors_above(fx, s.kind, s.condition) for s in w.sites.values() if s.rung == rung)
 
 
 def _guards_a_fabric(verb: str) -> bool:

@@ -2711,8 +2711,16 @@
               "binding_decision": "realm"
             },
             "from_unrest": "settlement",
-            "duel.yielded": "settlement"
+            "duel.yielded": "settlement",
+            "matter.docketed": "realm"
           }
+        },
+        "matter_docketing_kinds": {
+          "source": "S-R04.c3.01 (workplan v16 \u00a77.3 `R04.c3j/1`; coordinator ruling (ii-a), 2026-12-16)",
+          "note": "THE EVENT KINDS MATTER ITSELF WRITES WHEN A HELD COMPLAINT IS PUT BEFORE A BENCH, beside the kinds an act's row emits (`data/verbs.py::DOCKETING_KINDS` adds them): `matter.docketed`, one gate write of `(DocketItem, matter)` by MATTER (`loop/matter.py::dock_petitions`), `causes[]` the Event that made the petition Record (AX-5: a MATTER Event is never causeless), its anchor the petition (`world_q._docketing_ref` reads it there where no act stands behind the Event). A matter docketed so names its petition under `DOCKET_PETITION`, as `carry`'s does. Each member must be an Event kind (`data/verbs.py` refuses one that is not; that the write matrix's `(DocketItem, matter)` `emits:` names it is the gate's own check at the write). [ASSUMPTION; medium; Jordan to correct; revert: drop the member, the pass and the reach row.]",
+          "values": [
+            "matter.docketed"
+          ]
         },
         "seat_news_kinds": {
           "source": "v11 CR-29, A-32 (one reach row for seat changes)",
@@ -5205,8 +5213,8 @@
           ]
         },
         "notice_arms": {
-          "source": "v12 B11.66 (`18_DETERMINISM_notice_is_a_draw` edit 6): *\"`notice_arm: off | on`\"*; ships `off` (the control) until the gate reads (B11.67).",
-          "note": "THE ARMS OF `Fixtures.notice_arm` (`H-496`), read by `loop/witness.py::witness` (once per barrier) and refused outside this set. `off` is the CONTROL, shipped: every pair `observers_for` admits deposits, as before the item. `on`: a pair `(person, Event)` where the Event is a deed and the person neither its doer nor a subject of its changes draws (`epistemic.py::notice`) -- a Failure deposits nothing, a Partial the deed with the hand withheld, a Success as at `off`, an Overwhelming at the full confidence.",
+          "source": "v12 B11.66 (`18_DETERMINISM_notice_is_a_draw` edit 6): *\"`notice_arm: off | on`\"*; shipped `off` (the control) until the gate read; ships `on` since R07.fi B98.18.",
+          "note": "THE ARMS OF `Fixtures.notice_arm` (`H-496`), read by `loop/witness.py::witness` (once per barrier) and refused outside this set. `off` is the CONTROL: every pair `observers_for` admits deposits, as before the item. `on`: a pair `(person, Event)` where the Event is a deed and the person neither its doer nor a subject of its changes draws (`epistemic.py::notice`) -- a Failure deposits nothing, a Partial the deed with the hand withheld, a Success as at `off`, an Overwhelming at the full confidence.",
           "values": [
             "off",
             "on"
@@ -6044,7 +6052,8 @@
               "arrest.made",
               "compliance.withheld",
               "requisition.taken",
-              "site.damaged"
+              "site.damaged",
+              "site.ravaged"
             ],
             "joins": [
               "march.declared",
@@ -6114,7 +6123,8 @@
             "lowers": [
               "condition.worn",
               "condition.band_crossed",
-              "site.damaged"
+              "site.damaged",
+              "site.ravaged"
             ],
             "raises": [
               "site.restored",
@@ -10315,7 +10325,7 @@
           ],
           "beneficiary": "actor",
           "referent_class": "Field",
-          "referent_class_note": "14_VERBS_PHYSICAL_B B1: FORMED ONLY ON A `Field` (`world_q.fields_in_reach`, over the same `field_defender` `sides_of` reads). A person forms it only against a faction he knows he is at war with (or, A-74, holds a named claim or grievance against); a played or hand-built march onto land another holds is opposed by the holder whether or not a war exists, and is itself the aggression (A-58; residue \u00a72 edit 3). REM-27's measured `fields_named` was unearned because `places_named` stamped the same Rungs under `Rung`; an occasion-only class removes that route. [ASSUMPTION; medium; revert: `referent_class: Rung` and REM-27's note].",
+          "referent_class_note": "14_VERBS_PHYSICAL_B B1: FORMED ONLY ON A `Field` (`world_q.fields_in_reach`, over the same `field_defender` `sides_of` reads). A person forms it against a faction he knows he is at war with (or, A-74, holds a named claim or grievance against), or on unheld land his seat may take (`uncontrolled_in_purview`, IN-30's exit); a played or hand-built march onto land another holds is opposed by the holder whether or not a war exists, and is itself the aggression (A-58; residue \u00a72 edit 3). REM-27's measured `fields_named` was unearned because `places_named` stamped the same Rungs under `Rung`; an occasion-only class removes that route. [ASSUMPTION; medium; revert: `referent_class: Rung` and REM-27's note].",
           "requires": "the subject is an existing Rung",
           "requires_typed": {
             "all": [
@@ -11616,7 +11626,7 @@
           "capability_note": "B22.31: the commander's `command` skill score is the pool, by the one pool rule (D-U1-08; A-59). The army's size against the town is a named level for the roller, a leverage source U1 names, shipped absent until B22.01's design names it.",
           "stratum": "contested_physical",
           "contests": "a task",
-          "contests_note": "B22.31 (`14_VERBS_PHYSICAL_B` B2 grading; `U5b_VERBS_military_physical_residue` \u00a71 shape (b)): `a task` is the prize of a drawn act with nobody opposite whose bands write different cells -- `sabotage`'s shape. Overwhelming and Success sack the town and end it; Partial sacks a quarter and damages its Sites; Failure writes nothing and the town resists. The draw is `H(world_seed, tick, actor, \"raze.task\")` (A-30).",
+          "contests_note": "B22.31 (`14_VERBS_PHYSICAL_B` B2 grading; `U5b_VERBS_military_physical_residue` \u00a71 shape (b)): `a task` is the prize of a drawn act with nobody opposite whose bands write different cells -- `sabotage`'s shape. Overwhelming and Success sack the town and end it; Partial sacks a quarter and damages its Sites; Failure writes nothing and the town resists. The draw is the fold's own (`loop/resolve.py`, keyed on the act id, A-30).",
           "eligibility": [
             "remit:dispatch"
           ],
@@ -11637,7 +11647,7 @@
             "kind": "Rung",
             "conjunct": "exists"
           },
-          "requires_typed_note": "\u26a0 v9 IN-12 step 11 KEEPS THE ROW TYPED, ON `march`'s CELL, WHERE #453 \u00a79.2 SENDS IT UNTYPED. #453: *'untyped -- \"Site or Rung\" is a disjunction ... a registered predicate and a flat `raze.refused`'*. This row ends a RUNG ONLY (the entry's falsifier is `w.rungs` shrinks), so the disjunction is not asked and the one conjunct the grammar can spell is kept: `existence` of `subject` kind `Rung`, `march`'s own cell (`WorldReader.read` answers `exists:Rung` generically). THE SUB-KIND AND THE LICENCE ARE THE EFFECT'S (`loop/effects_founding.py::_eff_raze`): a `march_target_kinds` member (a settlement), and OCCUPATION -- the exercised seat's faction `mustered` there, the place held by another faction -- the read `seize`'s Rung half inlines (`_seize_rung`), copied. A refusal at either is `raze.refused` (the `write` clause). The Site half of #453's row (`Site.exists` -> absent, `site.razed`) is NOT BUILT (`hole_register.yaml` H-228). [ASSUMPTION; medium; Jordan to correct; revert: `requires_typed: none` + a registered predicate asking the same reads, #453's own text.]",
+          "requires_typed_note": "\u26a0 v9 IN-12 step 11 KEEPS THE ROW TYPED, ON `march`'s CELL, WHERE #453 \u00a79.2 SENDS IT UNTYPED. #453: *'untyped -- \"Site or Rung\" is a disjunction ... a registered predicate and a flat `raze.refused`'*. This row ends a RUNG ONLY (the entry's falsifier is `w.rungs` shrinks), so the disjunction is not asked and the one conjunct the grammar can spell is kept: `existence` of `subject` kind `Rung`, `march`'s own cell (`WorldReader.read` answers `exists:Rung` generically). THE SUB-KIND AND THE LICENCE ARE THE EFFECT'S (`loop/effects_founding.py::_eff_raze`): a `march_target_kinds` member (a settlement), and OCCUPATION -- the exercised seat's faction `mustered` there, the place held by another faction -- the read `seize`'s Rung half inlines (`_seize_rung`), copied. A refusal at either is `raze.refused` (the `write` clause). The Site half of #453's row (`Site.exists` -> absent, `site.razed`) was built at B22.31 (H-228's Site half). [ASSUMPTION; medium; Jordan to correct; revert: `requires_typed: none` + a registered predicate asking the same reads, #453's own text.] B22.31: THE LICENCE IS NOW `world_q.may_ruin` (the effect and the `Occupied` formation ask the one function) and the Site half is built: a winning band ends the town's Sites (`site.razed`).",
           "writes": {
             "Overwhelming": [
               "Rung.stores",
@@ -11669,13 +11679,13 @@
               "site.razed"
             ],
             "Partial": [
-              "site.damaged"
+              "site.ravaged"
             ],
             "Failure": [
               "raze.resisted"
             ]
           },
-          "emits_note": "B22.31: `rung.razed` is #453 \u00a79.2's kind for the Rung half; `site.razed` (new, `write_matrix.yaml` `(Site, exists)` emits cell) is the Site half; `site.damaged` is `sabotage`'s (a second emitter, so unmapped in `KIND_VERB` for it); `raze.resisted` is the town's: a lost draw, written nothing. Not `rung.seized` -- a taking keeps the place and a razing ends it.",
+          "emits_note": "B22.31: `rung.razed` is #453 \u00a79.2's kind for the Rung half; `site.razed` (new, `write_matrix.yaml` `(Site, exists)` emits cell) is the Site half; `site.ravaged` is raze's own (not `sabotage`'s `site.damaged`: a kind two rows emit maps to no verb, and `covert_kinds` reads `site.damaged` as sabotage's deed); `raze.resisted` is the town's: a lost draw, written nothing. Not `rung.seized` -- a taking keeps the place and a razing ends it.",
           "emits_on_refusal": {
             "eligibility": [
               "raze.refused"
@@ -11690,9 +11700,9 @@
               "raze.refused"
             ]
           },
-          "refusal_note": "#453 \u00a79.2: *'refusal `raze.refused` (flat)'*, `march`'s shape on a typed row: the subject is no Rung (the `existence` conjunct), or the effect declined -- not a settlement, the seat has no faction, nobody or the seat's own faction holds the place, or the seat's faction is not mustered there (no army).",
+          "refusal_note": "#453 \u00a79.2: *'refusal `raze.refused` (flat)'*, `march`'s shape on a typed row: the subject is no Rung (the `existence` conjunct), or the effect declined -- not a settlement, the seat has no faction, nobody holds the place, the seat's faction does not occupy it and did not take it by `seize`, or its faction is not mustered there (no army). A lost draw is `raze.resisted`, whatever the licence: the effect is never asked at Failure.",
           "grade": "assumption",
-          "grade_note": "an argued addition (#453 \u00a710.4 step 11): the row is v9 IN-12's, on #453 \u00a79.2 `:1800-1822`, K-06 `:2617-2619`; the occupation licence is IN-13's read (`_seize_rung`), copied.",
+          "grade_note": "an argued addition (#453 \u00a710.4 step 11): the row is v9 IN-12's, on #453 \u00a79.2 `:1800-1822`, K-06 `:2617-2619`; the occupation licence is IN-13's read, now `world_q.may_ruin` over `occupying_faction` (B22.30), the one owner.",
           "source": "v9 IN-12 step 11 (`workplans/valoria_master_workplan_v9_part5.md`), on #453 (`proposals/2026-10-03-verb-coverage-and-gap-fill.md`) \u00a79.2 `:1800-1822`"
         },
         {
@@ -13415,8 +13425,8 @@
           ],
           "class": "CALENDAR/MATTER/ACTS",
           "social": "false",
-          "by": "DR-3 \u00b7 \u00a724 *\"dockets form\"*, no actor. \u26a0 V11 CR-55: MAT is the lapse -- MATTER takes an item off the docket (slot and all) once it has been held beyond `Fixtures docket_lapse` seasons, one gate write per item (`loop/matter.py`), `matter.lapsed` its Event; a dead party, a venue that seats no bench and a matter that is no person otherwise hold their item for ever. \u26a0 PLAN POSITION `19`: the RES cell has its first two producers -- `open_case` puts a matter ON the docket and `determine` takes it OFF (the item's `matter` written back to `None`), both through their own effects (`loop/effects_information.py`). CALENDAR still forms the actorless empty slot (`{date, matter: None}`); since v9 SC-01's fired-slot step `open_case` FILLS such a slot where one holds the matter (`world_q.slot_for`, the slot keeps its `date`) and appends a dateless item only where none is open. \u26a0 V11 CR-56: CAL ALSO RE-SLOTS -- after forming slots, CALENDAR moves each undated person-matter into the open slot `world_q.slot_for` finds for it (`loop/calendar.py`, `docket.formed` at the venue), since no act back-fills a matter already waiting. The waiting item TAKES the slot's place dated with its `date` (`_reslot`), moving whole as CR-55's lapse removes one whole. THE SLOT THEREFORE GAINS the `arrangement` and `petition` keys the waiting item carries (RES wrote them on it), through this `matter` cell and not through those RES cells: B10-13's Lens B grades that CONVENTION (a `(DocketItem, date)` CAL row would be the conformant shape, unmeasured against the hash).",
-          "emits": "`docket.formed` \u00b7 `matter.lapsed`"
+          "by": "DR-3 \u00b7 \u00a724 *\"dockets form\"*, no actor. \u26a0 V11 CR-55: MAT is the lapse -- MATTER takes an item off the docket (slot and all) once it has been held beyond `Fixtures docket_lapse` seasons, one gate write per item (`loop/matter.py`), `matter.lapsed` its Event; S-R04.c3.01: MAT also puts a held petition's matter ON it (`loop/matter.py::dock_petitions`), `matter.docketed` its Event; a dead party, a venue that seats no bench and a matter that is no person otherwise hold their item for ever. \u26a0 PLAN POSITION `19`: the RES cell has its first two producers -- `open_case` puts a matter ON the docket and `determine` takes it OFF (the item's `matter` written back to `None`), both through their own effects (`loop/effects_information.py`). CALENDAR still forms the actorless empty slot (`{date, matter: None}`); since v9 SC-01's fired-slot step `open_case` FILLS such a slot where one holds the matter (`world_q.slot_for`, the slot keeps its `date`) and appends a dateless item only where none is open. \u26a0 V11 CR-56: CAL ALSO RE-SLOTS -- after forming slots, CALENDAR moves each undated person-matter into the open slot `world_q.slot_for` finds for it (`loop/calendar.py`, `docket.formed` at the venue), since no act back-fills a matter already waiting. The waiting item TAKES the slot's place dated with its `date` (`_reslot`), moving whole as CR-55's lapse removes one whole. THE SLOT THEREFORE GAINS the `arrangement` and `petition` keys the waiting item carries (RES wrote them on it), through this `matter` cell and not through those RES cells: B10-13's Lens B grades that CONVENTION (a `(DocketItem, date)` CAL row would be the conformant shape, unmeasured against the hash).",
+          "emits": "`docket.formed` \u00b7 `matter.lapsed` \u00b7 `matter.docketed`"
         },
         {
           "kind": "DocketItem",

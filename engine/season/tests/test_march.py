@@ -54,7 +54,7 @@ from engine.season.decision.choose import make_chooser
 from engine.season.decision.options import opening_set
 from engine.season.loop.driver import SeasonDriver, mint_token
 from engine.season.loop.effects import EFFECTS
-from engine.season.loop.effects_shared import occupying_faction
+from engine.season.queries.world_q import occupying_faction
 from engine.season.loop.matter import _die
 from engine.season.queries import person_q as PQ
 from engine.season.queries import world_q

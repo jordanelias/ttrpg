@@ -36,6 +36,7 @@ from ..queries.inputs import (ADJOURNED_STAGE, ANSWERED_STAGE, DISMISSED_STAGE, 
 from ..seam.ladder import degree_of
 from ..queries.person_q import ABOUT_KEYS, argued_pursuits, consequence_pursuits
 from ..queries.world_q import (
+    occupying_faction,
     ARMY, BAN_KIND, DETAIN_KIND, DOCKET_ARRANGEMENT, DOCKET_ARRANGER, DOCKET_CASE, DOCKET_PETITION, DOCKET_RIG, army_of, docketed, docketed_under,
     adjourned_by, case_file_for, case_file_held, faction_holding, filings, faction_of, garrison_sites, new_items_malformed, hold_force, holder_faction_of, issuing_seat, place_of, restrained,
      siege_pressed_by, side_of, slot_for, tie_live, warrants_for, works_for, works_target, WAR_MOOD,
@@ -56,7 +57,7 @@ from ..state.containment import descendants
 from engine.dice_engine.dice_engine import DEGREE_LABEL, Degree     # B23.04: `seize_place`'s Partial band, the ladder's own label
 from ..state.ids import H
 
-from .effects_shared import _new_oblige_term, _operand, effect_for, occupying_faction
+from .effects_shared import _new_oblige_term, _operand, effect_for
 from .effects_economy import _fall                       # B23.04: `seize_place`'s Partial, `raze`'s formula
 
 # v9 SC-02 `22b` step 24: the kind a pursuit write earns, read off its matrix row (`write_matrix.yaml`
@@ -228,7 +229,7 @@ def _determinable(row_id: str) -> bool:
 
 def _docket_item(matter, arrangement, petition, date=None, arranger=None, rig=0.0, case=None) -> dict:
     """ONE DOCKET ITEM AS AN ACT WRITES IT -- `World.docket`'s shape, the one owner for the two
-    acts that put a matter before a room (`open_case` by remit, `carry` by right). `date` is the
+    acts that put a matter before a room (`open_case` by remit, `carry` by right) and for MATTER's `dock_petitions` (S-R04.c3.01). `date` is the
     sitting's Date when the matter fills a slot CALENDAR formed (`_eff_open_case`, v9 SC-01
     fired-slot step), else `None`: no sitting was convened for it. `arranger` and `rig` (B24p.24,
     V2 p2 §H) are who arranged its sitting and how hard, a `rig_levels` member: the builder reads

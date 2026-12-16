@@ -46,7 +46,7 @@ def test_march_forms_on_a_hafenmark_town_only_in_a_war_the_marcher_has_heard_of(
 
 
 def test_no_march_forms_in_the_warless_realm():
-    """The shipped realm at build, no war: nobody forms a `march` (formed 26 over two seasons before this row; `aperture 2 0`)."""
+    """The shipped realm at build, no war: nobody forms a `march` (the plan's figure, 26 formed over two seasons, is the plan's and is not reproduced here)."""
     w = build_realm(0)
     checked = 0
     for pid in sorted(w.persons):
@@ -69,7 +69,7 @@ def test_field_defender_is_the_holder_or_a_relief_and_nobody_elsewhere():
     for t in w.persons[foe].tenures:
         if t.live and t.kind in ("contain", "reside"):
             t.object = own_town
-    assert FOE in {Q.faction_holding(w, p) for p in Q.mustered(w, own_town, FOE)} or Q.mustered(w, own_town, FOE)
+    assert Q.mustered(w, own_town, FOE), "fixture: the foe stands in the Crown's town"
     assert Q.field_defender(w, seat, own_town) is None, "control failed -- a relief with no war"
     _war(w, SeasonDriver(w), OWN, FOE)
     assert Q.field_defender(w, seat, own_town) == FOE

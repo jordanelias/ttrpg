@@ -16,7 +16,6 @@ from typing import Optional
 
 from ..data.rosters import is_season_count, task_share
 from ..gaps import Forbidden, InstrumentDefect
-from ..queries.world_q import occupying_faction     # B22.28: moved to its query owner; re-exported here, where `raze` and `seize` import it
 from ..state.carriers import Term
 from ..state.gate import NO_CHANGE
 from ..trace_log import TRACE

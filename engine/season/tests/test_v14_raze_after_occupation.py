@@ -1,24 +1,16 @@
-"""B22.31 (`14_VERBS_PHYSICAL_B` B2 grading): `raze` IS ONE DRAW OVER FOUR BANDS, folded here at PLANTED bands (the band is the input; whether the draw reaches it is `test_task_draw`'s).
+"""B22.31 (`14_VERBS_PHYSICAL_B` B2 grading): `raze` IS ONE DRAW OVER FOUR BANDS, folded here at PLANTED bands (the band is the input). THAT THE REAL DRAW REACHES MORE THAN ONE BAND was read once and not kept (build_realm seeds 0-13, a real occupation, then the real draw: raze.resisted 12, the Partial band 2, B22.31's commit body); `test_task_draw` observes only that the row loads in shape (b).
 
 The Crown's army occupies the Hafenmark town by a real `march`; the act is the real `raze`, folded through `SeasonDriver._fold`, the gate and the cascade. CONTROLS: the same act with no occupation.
 """
 from __future__ import annotations
 
 from engine.season.boot.realm import build_realm
-from engine.season.data.matrix import Step, WriteClass
-from engine.season.loop.driver import SeasonDriver, mint_token
-from engine.season.seam.contest import Resolution
-from engine.season.state.carriers import Act
 
-from .test_in12_raze import ACTOR, SEAT, TOWN, _occupy
+from .test_in12_raze import SEAT, TOWN, _occupy, _raze
 
 
 def _fold(w, band):
-    d = SeasonDriver(w)
-    w.step, w.frozen = Step.RESOLVE, False
-    out = d._fold(w, mint_token(w, WriteClass.ACTS), Act(id="rz31", actor=ACTOR, verb="raze", payload={"subject": TOWN}, via=SEAT), Resolution(band, {}))
-    w.log.extend(out)
-    return [e.kind for e in out]
+    return _raze(w, act_id="rz31", band=band)
 
 
 def _seat_rung(w):
@@ -52,7 +44,7 @@ def test_partial_leaves_the_town_standing_lowers_its_sites_and_carries_off_a_qua
     w = _stocked(build_realm(0))
     condition = {s.id: s.condition for s in w.sites.values() if s.rung == TOWN}
     before = dict(_seat_rung(w).stores or {})
-    assert _fold(w, "Partial") == ["site.damaged"]
+    assert _fold(w, "Partial") == ["site.ravaged"]
     assert TOWN in w.rungs and any(w.sites[i].condition < c for i, c in condition.items()), "no Site fell"
     assert _seat_rung(w).stores["grain"] - before.get("grain", 0) == 10
 

@@ -25,6 +25,8 @@ import pytest
 from ._fresh_process import entry_target, probe
 from engine.dice_engine import draw
 
+pytestmark = pytest.mark.notice_off      # R07.fi B98.18: `notice_arm` ships `on`; this file reads what a bystander deposits
+
 _PRIZE = "the body"
 
 
@@ -542,7 +544,7 @@ def _forms_fight(w, monkeypatch) -> bool:
         return []
     monkeypatch.setattr(CH, "pack_scenes", spy)
     odds = sigma.believed_odds_query(w, w.persons[_A])
-    CH.make_chooser(w.fixtures, lambda *a: "act")(person, SimpleNamespace(question=SimpleNamespace(occasions=()), odds=odds), SimpleNamespace(), lambda: 1)
+    CH.make_chooser(w.fixtures, lambda *a: "act")(person, SimpleNamespace(question=SimpleNamespace(occasions=(), source=None), odds=odds), SimpleNamespace(), lambda: 1)
     assert "ranked" in seen, "the chooser never ranked: the falsifier did not run"
     return seen["ranked"][0] == "fight"
 
