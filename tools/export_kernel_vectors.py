@@ -16,7 +16,7 @@ PLATFORM NOTE. The transcendental outputs are `math`'s on the oracle's interpret
 here); a port is held to `ulp_bound` ulp for them and to 0 ulp for `exact` functions and the draw.
 
 Usage:
-    python3 tools/export_kernel_vectors.py           # write engine/engine_params/kernel_vectors.json; refuses to change a recorded output
+    python3 tools/export_kernel_vectors.py           # write engine/engine_params/kernel_vectors.json; refuses to change a recorded output of a kept input
     python3 tools/export_kernel_vectors.py --rerecord  # write it even where a recorded output moves (a deliberate kernel change)
     python3 tools/export_kernel_vectors.py --check   # re-derive and diff vs committed (exit 1 on drift)
 """
@@ -206,7 +206,7 @@ def _changed_outputs(old: dict, new: dict) -> list[str]:
         for v in d.get('fmath', {}).get('vectors', []):
             yield ('fmath', v['fn'], tuple(v['in'])), v['out']
     was = dict(rows(old))
-    return [str(k[:3]) for k, out in rows(new) if k in was and was[k] != out]
+    return [str(k) for k, out in rows(new) if k in was and was[k] != out]
 
 
 def main(argv: list[str]) -> int:
@@ -228,7 +228,7 @@ def main(argv: list[str]) -> int:
         with open(OUT, encoding='utf-8') as fh:
             changed = _changed_outputs(json.load(fh), json.loads(want))
         if changed:
-            print(f'REFUSED: {len(changed)} recorded output(s) would change ({", ".join(changed[:3])}...). A moved vector '
+            print(f'REFUSED: {len(changed)} recorded output(s) would change ({"; ".join(changed[:3])}{"; ..." if len(changed) > 3 else ""}). A moved vector '
                   'is a kernel change, not a refresh: confirm it is intended, then rerun with --rerecord.')
             return 1
     with open(OUT, 'w', encoding='utf-8') as fh:
