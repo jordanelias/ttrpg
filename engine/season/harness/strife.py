@@ -60,7 +60,7 @@ from ..loop.driver import resolvable_verbs
 from ..queries import world_q
 from ..state.attribution import causing_act
 from . import populated
-from .corpus_run import attempts
+from .corpus_run import attempts, closed_by
 from ..boot.realm import build_realm
 from .strife_data import LINKS, MOVES, SIGNATURES, STUDY_FLOW, base_code
 
@@ -397,7 +397,7 @@ def strand_shape(strands, done: dict, earlier=None, how=None) -> dict:
     then the value is `None`): how many of those are still concluded strands now. It reads `Move` fields that exist
     (`doer`, `opens`, `terminal`, `index`) and adds no roster.
 
-    `how` (B36.04), `{Event id: "act" | "term" | "threshold"}` as `arc.closed_by` gives it, splits `closed` by how the
+    `how` (B36.04), `{Event id: "act" | "term" | "threshold"}` as `corpus_run.closed_by` gives it, splits `closed` by how the
     closing move's Event ended something: the return gains `"by_act"`, `"by_clock"` and `"other"` (a closed strand whose
     last move writes no closing cell; the three sum to `closed`). The split is `arc`'s, never re-derived here."""
     opened = escalated = closed = by_act = by_clock = 0
@@ -442,9 +442,7 @@ def strands_block(w, seed: int, resolvable=None, earlier=None) -> list:
     by_kind = Counter((w.rungs[s.rung].kind if s.rung in w.rungs else None) for s in fl.strands)
     out.append("  per rung kind: " + ", ".join(f"{k} {n}" for k, n in sorted(by_kind.items(), key=str)))
     out.append(f"  concluded {sum(done.values())} of {len(fl.strands)}")
-    from .arc import closed_by              # lazy: `arc` reads `soak`, which reads this module's neighbours
-    from .chronicle import _act_of
-    sh = strand_shape(fl.strands, done, earlier, closed_by(w, _act_of(w)))
+    sh = strand_shape(fl.strands, done, earlier, closed_by(w))
     stayed = "" if sh["stayed"] is None else f" · closed-and-stayed {sh['stayed']}"
     out.append(f"  shape: opened {sh['opened']} · escalated {sh['escalated']} · closed {sh['closed']} "
                f"(by act {sh['by_act']} · by clock {sh['by_clock']} · other {sh['other']}){stayed} (of {len(fl.strands)} strands)")

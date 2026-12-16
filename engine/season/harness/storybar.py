@@ -103,8 +103,7 @@ from ..queries.world_q import commensurate
 from ..state.carriers import Receipt, subject_of
 from ..state.gate import TENURE_CLOSED
 from ..state.ids import ROOT
-from .arc import _Records, closes
-from .corpus_run import attempts, graded_losses, refusal_sets, seats
+from .corpus_run import _Records, attempts, closes, graded_losses, refusal_sets, seats
 from . import probes as P
 from ..boot.realm import COHORT_PREFIX, build_realm
 
@@ -211,6 +210,13 @@ def _depths(acts: dict) -> dict:
             stack.pop()
             on.discard(top)
     return depth
+
+
+def chain_ends(rows: dict, min_depth: int) -> list:
+    """Act ids in `rows` (consequence rows: `read(...)["executed"]` over the cut, or `read`'s `"acts"`) that no other row answers
+    (no row lists them in `cross`) and whose `depth` is at least `min_depth`, in row order."""
+    answered = {b for r in rows.values() for b in r["cross"]}
+    return [aid for aid, r in rows.items() if aid not in answered and r["depth"] >= min_depth]
 
 
 def edge_null(rows: dict, seed: int) -> dict:
@@ -349,7 +355,7 @@ def null_scenes(w, n: int, scope=None, rows=None, graded=None) -> dict:
 
     An act's Events are those that name it in `causes[]` and, for a claim deposit, those caused by one of
     them (`loop/witness.py` gives a deposit the witnessed Event as its cause, not the act). A Receipt is
-    read as the cell it wrote by `arc._Records.of`, the one reader of that, and a seat Receipt on a
+    read as the cell it wrote by `corpus_run._Records.of`, the one reader of that, and a seat Receipt on a
     `tenure.closed` Event is skipped as `arc.read_arcs` skips it. The deposit's holder is read off the
     ledgers as the world ends, so a claim evicted from its ledger has no holder and does not count.
     The counterparty is `subject_of(act)` when it is a person, or the live holder of the office it names.
@@ -963,7 +969,7 @@ def _fmt_exec(r: dict) -> str:
 
 def _fmt_closes(s: int, c: dict) -> str:
     """`closes season=<s> by_act=<n> by_clock=<n> (term=<n> threshold=<n>) | <kind=n, ...>` (B36.04): the endings of
-    season `s` by whether an act or the season's clock made them (`arc.closes`, the one owner)."""
+    season `s` by whether an act or the season's clock made them (`corpus_run.closes`, the one owner)."""
     kinds = Counter(c["by_act"]) + Counter(c["by_clock"])
     tail = ", ".join(f"{k}={n}" for k, n in sorted(kinds.items())) or "none"
     return (f"closes season={s} by_act={sum(c['by_act'].values())} by_clock={sum(c['by_clock'].values())} "
