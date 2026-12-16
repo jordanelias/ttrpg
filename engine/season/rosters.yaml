@@ -5228,6 +5228,15 @@ rosters:
     # petition's terms. [ASSUMPTION; content; Jordan to correct: `transfer` grants a shortfall (its `subject` is the short rung), `open_case` an accusation (its
     # `subject` the accused); `requisition` is NOT listed -- its `subject` is the rung taken FROM, so on the short town it is a levy on the petitioners, not relief.]
     petition_held: {answered_by: [transfer, open_case]}
+    # R08.in/1 (S-R08.02, S-R08.03, B51.17; ED-IN-0482): each row is `[ASSUMPTION; medium; Jordan to correct; revert: delete the row]`.
+    # `faction_seat`: the seats he was told of that belong to a faction he is in (`world_q.faction_seats`); `oblige` FORMS only on these (`narrows: true`), not on every seat his ledger names (H-493).
+    faction_seat: {answered_by: [oblige], narrows: true, steps: 0}   # steps 0: the row narrows `oblige` and adds no worth to it (the slate repair must not lift the verb it thins)
+    # `challenge`: a challenge addressed to him that he has heard of; `accept` answers it (its effect is S-R04.c5.01's).
+    challenge:   {answered_by: [accept]}
+    # `works`: a works he holds that is not yet made; the three verbs that make one answer it.
+    works:       {answered_by: [found, build, work]}
+    # `larder` (B51.17): a stocked larder in the purview of a seat he holds whose grant carries `issue`; `requisition` answers it. No dearth tie: `needs: none`.
+    larder:      {answered_by: [requisition], slot: subject, needs: none, steps: null}
 
 tables:
 
@@ -5928,10 +5937,6 @@ tables:
         v9 IN-12 step 9: NOT CELLED BY THE PRODUCER (`covenant`'s reason, above); #453 §9.3 gives the
         row no lean on any axis. It scores 0.0 on every axis until a cell is authored, so no witness
         is scarred by a sabotage. Revert: the seven cells, IN-08's method.
-      tend: >-
-        v9 IN-12 step 9: NOT CELLED BY THE PRODUCER (`covenant`'s reason, above); #453 §9.4 gives the
-        row no lean on any axis. It scores 0.0 on every axis until a cell is authored. Revert: the
-        seven cells, IN-08's method.
       train: >-
         v9 IN-12 step 9: NOT CELLED BY THE PRODUCER (`covenant`'s reason, above); #453 §9.4 gives the
         row no lean on any axis. It scores 0.0 on every axis until a cell is authored. Revert: the
@@ -6087,6 +6092,7 @@ tables:
         declare:        -0.5    # B21b.11 [ASSUMPTION; content, Jordan to correct]: `remit:dispatch`-eligible -- a war opened under an office's remit, `march`'s and `dispatch`'s own cell
         conspire:        0.4    # B21b.18 [ASSUMPTION; content, Jordan to correct]: `own`-eligible, a plot against a seat's holder -- rank defied where `retain`'s and `declare`'s rank is exercised, the opposite lean at a smaller size
         retain:         -0.6    # B21b.16 [ASSUMPTION; content, Jordan to correct]: `remit:confer`-eligible -- a seat taking a man into its service under its own remit, `confer`'s -0.8 and `dispatch`'s -0.5 between: the offer is rank exercised, and the man may refuse it
+        tend:           0.3    # R08.in S-R08.03 [ASSUMPTION; content, Jordan to correct]: `own`-eligible, a hurt man tended by whoever stands beside him -- care between peers, no rank exercised, so a mild lean to the equal pole
         carry:          null    # carried absence: the old table refused this cell as "the lowest-magnitude, weakest-justified cell in the set"
         build:          null    # reasoned: `own`-eligible, and the row names no rank -- a works held by its maker, whoever he is
         give:           null    # reasoned: `own`-eligible, a handover between two persons present together; no remit is exercised
@@ -6145,6 +6151,7 @@ tables:
         declare:        null    # B21b.11 [ASSUMPTION; content, Jordan to correct]: the row says nothing of whether a declaration returns to or breaks a form -- considered, no lean
         conspire:        0.3    # B21b.18 [ASSUMPTION; content, Jordan to correct]: a plot ends a holder by no form -- the end over the way, smaller than `succeed`'s -0.6 the other way
         retain:         null    # B21b.16 [ASSUMPTION; content, Jordan to correct]: the row says nothing of whether an offer of service returns to a form or breaks one -- considered, no lean
+        tend:           null    # R08.in S-R08.03: considered, no source and no lean -- tending raises a body, it neither returns to a past form nor forges a new one
         # no source (draft §3.2, "the other 28")
         carry:          null
         commit:         null
@@ -6190,6 +6197,7 @@ tables:
         declare:        -0.5    # B21b.11 [ASSUMPTION; content, Jordan to correct]: war declared for one's own faction against another, `march`'s -0.4 a notch stronger -- the act names the side before any field is fought
         conspire:       -0.5    # B21b.18 [ASSUMPTION; content, Jordan to correct]: a plot gathers a faction's men against another's holder -- for one's own, `retain`'s -0.5
         retain:         -0.5    # B21b.16 [ASSUMPTION; content, Jordan to correct]: a man bound to one's own seat, and against a rival's tie where he has one -- for one's own, `declare`'s -0.5 (a seat's gain, not a faction's war)
+        tend:           null    # R08.in S-R08.03: considered, no lean -- toward WHOM is the candidate's fact, not the verb's (`give`'s reason)
         build:          null    # reasoned: beneficiary `none` -- who gains from the fabric is a world read (its `beneficiary_note`)
         found:          null    # reasoned: beneficiary `none`, for `build`'s reason
         give:           null    # reasoned: partial toward a person, but toward WHOM is the candidate's fact, not the verb's (§3.3's rule for `transfer` and `tell`)
@@ -6262,6 +6270,7 @@ tables:
         declare:        null    # B21b.11: `null` BY DESIGN (the beneficiary column carries it, `beneficiary: none`)
         conspire:       null    # B21b.18: `null` BY DESIGN (the beneficiary column carries it, `beneficiary: actor`)
         retain:         null    # B21b.16: `null` BY DESIGN (the beneficiary column carries it, `beneficiary: actor`)
+        tend:           null    # R08.in S-R08.03: `null` BY DESIGN (the beneficiary column carries it, `beneficiary: subject`)
         migrate:        null
         move:           null
         oblige:         null
@@ -6315,6 +6324,7 @@ tables:
         declare:        null    # B21b.11 [ASSUMPTION; content, Jordan to correct]: the row records a decision to open a war, not whether the declarer would turn back -- considered, no lean
         conspire:       null    # B21b.18 [ASSUMPTION; content, Jordan to correct]: the row records an invitation made, not whether the plotter would turn back -- considered, no lean
         retain:         null    # B21b.16 [ASSUMPTION; content, Jordan to correct]: the row records an offer made, not whether the offerer would turn back from it -- considered, no lean
+        tend:           null    # R08.in S-R08.03: considered, no lean -- the row says nothing about holding or leaving a course
         survey:         null    # reasoned: gathering a view commits to no course
         # no source (draft §3.5, "the other 34")
         carry:          null
@@ -6373,6 +6383,7 @@ tables:
         declare:        -0.4    # B21b.11 [ASSUMPTION; content, Jordan to correct]: declared before the realm (`war.declared` reaches it), `march`'s own cell
         conspire:       null    # B21b.18 [ASSUMPTION; content, Jordan to correct]: `social`, no reach beyond the place the invitation is made (`emits_note`) -- a secret act, no lean as a display
         retain:         null    # B21b.16 [ASSUMPTION; content, Jordan to correct]: `social`, no reach beyond the place the offer is made (`emits_note`) -- a private offer, no lean as a display
+        tend:           0.3    # R08.in S-R08.03 [ASSUMPTION; content, Jordan to correct]: service to another's body, done without a showing -- mild lean to the humble pole
         survey:          0.2    # reasoned: a private act -- it emits a kind neither broadcast channel reads (its `emits_note`)
         give:           null    # reasoned: one-to-one in presence, and broadcast by neither channel -- `tell`'s reading, not a display
         migrate:        null    # reasoned: the row records a change of residence, not a showing
@@ -6448,6 +6459,7 @@ tables:
         declare:        0.3     # B21b.11 [ASSUMPTION; content, Jordan to correct]: a war opened as the means to an end, smaller than `march`'s 0.4 because no casualty is yet caused
         conspire:        0.5    # B21b.18 [ASSUMPTION; content, Jordan to correct]: men gathered as the means to a holder's fall -- `retain`'s 0.3, the outcome over a scruple, larger because the end is a man's seat
         retain:          0.3    # B21b.16 [ASSUMPTION; content, Jordan to correct]: a man's loyalty sought as the means to a seat's strength -- `declare`'s 0.3, the outcome over a scruple about whose service it is
+        tend:           null    # R08.in S-R08.03: considered, no source and no lean on this axis
         migrate:         0.4    # reasoned: `move`'s journey (`_relocate`, one body for both) and `move`'s reason, smaller for a settled choice than for flight
         survey:          0.3    # reasoned: intelligence before action -- `research`'s calculated route to a finding
         surveil:        null    # CONFLICT resolved to null: the old -0.8 was a COST (fieldwork_v30 §4.2's Surveil +2 Exposure) wearing an axis cell
