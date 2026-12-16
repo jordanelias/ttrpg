@@ -20,7 +20,8 @@ A code with a signature is graded on signature matches alone. A code with a `dar
 signature is DARK: its kinds are shared with other codes (`march.declared` is also an ordinary march),
 so a kind count cannot show the switch has been thrown. A code whose row says it needs side, office
 or context and has no signature is KIND-ONLY: the count is an UPPER BOUND. A code with no kind is GAP, unless its row states a
-`reading` (SH: `natural_shocks`), which is graded on that reading's count alone.
+`reading` (SH: `natural_shocks`), which is graded on that reading's count alone. A signature may carry `via` (CH, B21s.02): the role template of the
+seat the causing act was exercised through (`act_template`); an arrest through a seat of another template is residue, labelled as such in the report.
 
 THE STRANDS BLOCK (CR-76, behind `--strands`; off, the report is byte-identical to the one before it). It reads
 `world_q.flows_in` with this module's code-level terminal test (`terminal_for`: a kind with signatures is
@@ -56,7 +57,7 @@ from collections import Counter
 from typing import Callable, NamedTuple
 
 from ..data.requires import SHORTFALL_PREDICATE
-from ..data.rosters import BAN_KIND, DETAIN_KIND
+from ..data.rosters import BAN_KIND, DETAIN_KIND, ROLE_TEMPLATE_OF, office_faction
 from ..data.verbs import VERB_TABLE
 from ..loop.driver import resolvable_verbs
 from ..queries import world_q
@@ -70,10 +71,20 @@ class Readers(NamedTuple):
     """What a signature needs to know about an Event, as functions, so a planted test can stand in
     for a World. `cause_verb` is the verb of the act that caused the Event, or `None` when no act did.
     `attacker_side` is `A`, `R` or `O` (a foreign faction) for a march and `None` otherwise or when it cannot be told.
-    `victim_held` is true when the person the Event reports dead held a live `detain` tenure at its tick."""
+    `victim_held` is true when the person the Event reports dead held a live `detain` tenure at its tick.
+    `via_template` is the role template of the seat the causing act was exercised through (`act_template`), or `None`."""
     cause_verb: Callable
     attacker_side: Callable
     victim_held: Callable = staticmethod(lambda e: False)
+    via_template: Callable = staticmethod(lambda e: None)
+
+
+def act_template(w, a):
+    """B21s.02 (CR-74): THE ROLE TEMPLATE OF THE SEAT THE ACT `a` WAS EXERCISED THROUGH, or `None` (no act, no seat, a seat of a faction with no template):
+    `ROLE_TEMPLATE_OF` of the seat's faction (`office_faction`, the one owner of seat -> faction). A church seat is one whose template is `ecclesiastical`,
+    so a second church is covered by its roster row and a signature never names a faction."""
+    seat = w.offices.get(a.via) if a is not None and a.via else None
+    return ROLE_TEMPLATE_OF.get(office_faction(seat.body, seat.faction)) if seat is not None else None
 
 
 def readers_for(w) -> Readers:
@@ -89,7 +100,10 @@ def readers_for(w) -> Readers:
         return any(t.kind == DETAIN_KIND and t.subject in victims and t.since <= e.emitted_at
                    and (t.until is None or t.until >= e.emitted_at) for t in w.tenures)
 
-    return Readers(cause_verb, attacker_side, victim_held)
+    def via_template(e):
+        return act_template(w, causing_act(w, e))
+
+    return Readers(cause_verb, attacker_side, victim_held, via_template)
 
 
 def classify(e, rd: Readers, signatures=SIGNATURES) -> list:
@@ -110,6 +124,8 @@ def classify(e, rd: Readers, signatures=SIGNATURES) -> list:
         if "attacker" in g and side != g["attacker"]:
             continue
         if "victim_held" in g and bool(rd.victim_held(e)) != g["victim_held"]:
+            continue
+        if "via" in g and rd.via_template(e) != g["via"]:
             continue
         out.append((g["code"], side))
     return out
@@ -251,7 +267,7 @@ def terminal_for(w) -> Callable:
 
     def terminal(e, a) -> bool:
         if e.kind in _SIG_KINDS:
-            rd = Readers(lambda _: a.verb if a is not None else None, lambda _: world_q.march_side(w, a), held)
+            rd = Readers(lambda _: a.verb if a is not None else None, lambda _: world_q.march_side(w, a), held, lambda _: act_template(w, a))
             return any(c in _TERMINAL for c, _ in classify(e, rd))
         return e.kind in world_q.CONCLUDING_KINDS
     return terminal
@@ -491,6 +507,20 @@ def measure(seasons: int, seeds: tuple, strands: bool = False) -> dict:
     return m
 
 
+_VIA_WORD = {"ecclesiastical": "church"}      # a template's plain word, for the label only
+
+
+def _via_label(kind: str) -> str:
+    """B21s.02 (CR-74 side effect): a residue Event whose kind carries a `via` signature (CH on `arrest.made`) is one NOT through such a seat, and says so
+    beside the codes that still count it by kind alone, so it is not read as an unexplained mover. Empty for any other kind."""
+    vias = sorted({g["via"] for g in SIGNATURES if g["kind"] == kind and "via" in g})
+    if not vias:
+        return ""
+    kind_only = sorted(r["code"] for r in MOVES if kind in r["kinds"] and r["code"] not in {g["code"] for g in SIGNATURES})
+    seats = " or ".join(_VIA_WORD.get(v, v) for v in vias)
+    return f"  <- {kind.partition('.')[0]}, not through a {seats} seat ({', '.join(kind_only)} kind-only)"
+
+
 def report(m: dict) -> str:
     out = [f"strife moves: {len(m['rows'])} codes, {m['seasons']} seasons, seeds {list(m['seeds'])}", ""]
     tally = Counter(st for _, st, _, _ in m["rows"])
@@ -517,7 +547,7 @@ def report(m: dict) -> str:
     out.append("Residue: Events of a kind some signature names that matched NO signature, by (kind, cause verb, side):")
     res = m.get("residue", Counter())
     for (kind, verb, side), n in sorted(res.items(), key=lambda kv: (-kv[1], str(kv[0]))):
-        out.append(f"  {n:>5}  {kind:<16} cause={verb}  side={side}")
+        out.append(f"  {n:>5}  {kind:<16} cause={verb}  side={side}" + _via_label(kind))
     if not res:
         out.append("  none")
     if "strands" in m:

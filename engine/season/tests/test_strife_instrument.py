@@ -82,3 +82,57 @@ def test_season_factor_of_with_no_tick_is_todays_value():
     assert world_q.season_factor_of(w, TERRITORY, 0) == now        # tick 0 asked from tick 1: the draw of the past season
     w.tick = 0
     assert w.content_hash() == before                              # reading draws advances no state
+
+
+# ---- B21s.02 (CR-74, PAP-A edit 5): CH, a religious sanction is a restraint opened through a church seat -----------------------------------------
+# A restraint's causing act names the seat it was exercised through (`Act.via`); the seat is a church's when its faction's role template is
+# `ecclesiastical` (`ROLE_TEMPLATE_OF`), never by a faction's name. Hand-built: one `arrest.made` per world, differing only in the seat.
+
+import pytest  # noqa: E402
+
+from collections import Counter  # noqa: E402
+
+from ..data.rosters import ROLE_TEMPLATE_OF  # noqa: E402
+from ..harness import probes as P  # noqa: E402
+from ..state.carriers import Act, Event, Office  # noqa: E402
+
+CHURCH, SECULAR, SCHISM = "Church of Solmund", "Valorsmark", "Altonia"
+
+
+def _arrest_through(faction: str):
+    """A world holding one `arrest.made`, caused by an `arrest` act exercised through a seat of `faction`: `(world, event)`."""
+    w = P.tiny_world()
+    w.offices["off_watch"] = Office("off_watch", "Watch", "S", ["dispatch"], faction=faction)
+    w.acts.append(Act(id="a_ar", actor="p_mid", verb="arrest", payload={"subject": "p_low"}, via="off_watch"))
+    e = Event("e_ar", "arrest.made", [], ["a_ar"], 1)
+    w.log.append(e)
+    return w, e
+
+
+def _counted(w, e):
+    seen, act, residue = Counter(), Counter(), Counter()
+    H.count_event(e, H.readers_for(w), seen, act, residue)
+    return act, residue
+
+
+def test_a_restraint_through_a_church_seat_reads_ch():
+    w, e = _arrest_through(CHURCH)
+    before = w.content_hash()
+    act, residue = _counted(w, e)
+    assert act == {("CH", None): 1} and not residue
+    assert w.content_hash() == before                                   # the reading writes nothing
+
+
+def test_the_same_restraint_through_a_secular_seat_lands_in_the_labelled_residue():
+    w, e = _arrest_through(SECULAR)
+    act, residue = _counted(w, e)
+    assert not act and residue == {("arrest.made", "arrest", None): 1}
+    m = {"seasons": 0, "seeds": (), "rows": [], "seen": Counter(), "act": act, "residue": residue}
+    assert "arrest, not through a church seat (BR, CA, PU kind-only)" in H.report(m)
+
+
+def test_a_second_ecclesiastical_faction_reads_ch_with_no_edit(monkeypatch):
+    w, e = _arrest_through(SCHISM)
+    assert _counted(w, e)[0] == Counter()                               # not yet a church: Altonia has no template
+    monkeypatch.setitem(ROLE_TEMPLATE_OF, SCHISM, "ecclesiastical")     # a roster row, not a code edit
+    assert _counted(w, e)[0] == {("CH", None): 1}
