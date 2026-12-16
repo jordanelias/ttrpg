@@ -37,6 +37,10 @@ from ..queries.person_q import said_of
 from ..state.carriers import Act, Claim, Event, Said, Tenure
 from ..state.ids import H
 
+import pytest
+
+pytestmark = pytest.mark.notice_off      # R07.fi B98.18: `notice_arm` ships `on`; this file reads what a bystander deposits
+
 ACTOR = "p_other"
 
 
@@ -1854,7 +1858,7 @@ def _g2_ranked(arm, cands, stance, monkeypatch):
         return []
     monkeypatch.setattr(CH, "pack_scenes", spy)
     fx = DEFAULT_FIXTURES.sweep("choice_temperature", 0).sweep("stance_polarity", arm)
-    CH.make_chooser(fx, lambda *a: "act")(p, SimpleNamespace(question=SimpleNamespace(occasions=())),
+    CH.make_chooser(fx, lambda *a: "act")(p, SimpleNamespace(question=SimpleNamespace(occasions=(), source=None)),
                                          SimpleNamespace(), lambda: 1)
     assert "ranked" in seen, "the chooser never ranked: the falsifier did not run"
     return seen["ranked"]

@@ -647,7 +647,7 @@ def occasion_term(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Opt
 
 def score_total(terms: tuple) -> float:
     """A candidate's score from its `score_terms`, the one sum (`make_chooser`, `harness/interactions.py` and
-    `harness/decision_spread.py` read it here), left to right. A `fit`, an `aim`, a `risk`, a `duty` or an `occasion` of `0.0` -- `aim` and `risk` at their shipped gains, `fit` off a seating row, `duty` off a seated
+    `harness/decision_spread.py` read it here), left to right. A `fit`, an `aim`, a `risk`, a `duty` or an `occasion` of `0.0` -- `aim` where the person has no live commit to the goal of the question, `risk` at its shipped gain, `fit` off a seating row, `duty` off a seated
     officer's (B21d.05), `occasion` off an occasion-bearing row or at `occasion_steps` 0 -- adds nothing, not even a sign of zero, so the score is then the two-term sum exactly."""
     s = terms[0] + terms[1]
     if terms[2]:
@@ -676,7 +676,7 @@ def choice_lean(key: str, value, axis: str) -> float:
 
 def score_terms(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Optional[Callable] = None,
                 q: Optional[Question] = None) -> tuple:
-    """§F2's score, term by term: `(pursuit, stance, fit, aim, risk, duty, occasion)`, and `score(c)` is `score_total` of them (IN-62; the sum; `aim` is `0.0` at `aim_gain`'s shipped value and `risk` at `risk_gain`'s, `fit` is non-zero on a seating row at `confer_fit_weight`, `occasion` on an occasion-bearing row at `occasion_steps`). `aim` is appended after `fit`, not set before it:
+    """§F2's score, term by term: `(pursuit, stance, fit, aim, risk, duty, occasion)`, and `score(c)` is `score_total` of them (IN-62; the sum; `aim` is `0.0` off a need question the person holds a live commit on and at `aim_gain` 0, and `risk` at `risk_gain`'s shipped value, `fit` is non-zero on a seating row at `confer_fit_weight`, `occasion` on an occasion-bearing row at `occasion_steps`). `aim` is appended after `fit`, not set before it:
     `fit` was the tuple's third element before `aim` landed (B04.22), and every reader of it by index keeps it. `risk` follows `aim`, fifth, for the same reason
     (the entry's `(pursuit, stance, aim, risk)` cannot hold: slot 3 is `fit`); `TERM_NAMES` is this tuple's names in order.
     The ONE owner of the formula (`CLAUDE.md` §8): `make_chooser`'s `score` calls this and adds, and

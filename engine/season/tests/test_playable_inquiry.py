@@ -27,6 +27,10 @@ from ..queries.person_q import record
 from ..seam import Resolution
 from ..state.carriers import Act, Claim, Proposition, Question, Record, Tenure, View
 
+import pytest
+
+pytestmark = pytest.mark.notice_off      # R07.fi B98.18: `notice_arm` ships `on`; this file reads what a bystander deposits
+
 
 def test_inquiry_world_builds_its_six_parts_and_seeds_one_case_goal():
     """The six persons and the bench exist; the sheet was forged, handed on and is held by the holder; the witness saw the
