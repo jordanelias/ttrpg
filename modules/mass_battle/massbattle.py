@@ -637,7 +637,7 @@ def _scripted_actions(interventions):
     return scripted
 
 
-def _duel_contacts(duel, duel_inputs, window, tick, unit_a, unit_b, frame, unresolved):
+def _duel_contacts(duel, by_pair, window, tick, unit_a, unit_b, frame, unresolved):
     """B30.03 (A-4, MGR §7): THE OFFICERS' DUEL CONTACTS OF ONE WINDOW. Each pair of units in contact whose two units carry an officer, and for which the host handed a
     `PersonalCombatInput` (`duel_inputs`, by the two units' names), fights ONE round, called as `duel(DuelRoundInput, rng)` -- `duel` is the entry `nested_entry` handed the
     host, which this module never names. THE ROUND'S DRAW IS KEYED `H(field_key, window, pair)` (A-30): it takes nothing from the field's stream, so the field's own draws are the
@@ -654,7 +654,7 @@ def _duel_contacts(duel, duel_inputs, window, tick, unit_a, unit_b, frame, unres
             continue
         seen.add((id(atoms[0]), id(atoms[1])))
         pair = (name(unit_a, labels[0], atoms[0]), name(unit_b, labels[1], atoms[1]))
-        fighters = dict(duel_inputs).get(pair)
+        fighters = by_pair.get(pair)
         book = frame.setdefault(pair, dict(states=(DuelState(), DuelState()), round=0, closed=False, over=False))
         fell = frame.setdefault('fell', set())      # (side, unit name) of each officer fallen: one officer, one fall, whatever pairs his unit is in; unit names repeat across armies
         if fighters is None or book['over'] or fell & {(0, pair[0]), (1, pair[1])}:
@@ -692,6 +692,7 @@ def _window_hook(decide, interventions, unit_a, unit_b, scale, officer_pools=(()
     bout and not at a lull, after the commanders' actions); the contacts it could not resolve are the third element returned, `(window, attacker unit, defender unit, refusal)`."""
     taken, unresolved, frame = [], [], {}
     wants_duel = duel is not None and bool(duel_inputs)
+    by_pair = dict(duel_inputs)      # once a field, not once a contact
     if decide is None and not interventions and not wants_duel:
         return None, taken, unresolved
     scripted = {} if decide is not None else _scripted_actions(interventions)
@@ -715,7 +716,7 @@ def _window_hook(decide, interventions, unit_a, unit_b, scale, officer_pools=(()
             if action.kind != 'none':
                 taken.append((side, count[0], action))
         if wants_duel and not lull:
-            _duel_contacts(duel, duel_inputs, count[0], t, unit_a, unit_b, frame, unresolved)
+            _duel_contacts(duel, by_pair, count[0], t, unit_a, unit_b, frame, unresolved)
     return on_window, taken, unresolved
 
 

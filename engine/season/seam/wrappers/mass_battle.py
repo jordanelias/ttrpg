@@ -804,10 +804,11 @@ def field_estimate(w: Any, actor: str, via: Optional[str], target: Optional[str]
     tally = dict.fromkeys(ESTIMATE_BANDS, 0)
     squad_inp = squad_input(w, inp, rung, actor) if believed is None and squad_field(w, inp) else None
     squad_duel = nested_entry("combat.round", 1, w.fixtures) if squad_inp is not None else None      # once, as `resolve` builds it
+    squad_entry = composition.require(_SQUAD_ROLE) if squad_inp is not None else None
     for i in range(n):
         # B30.05 (A-30): a squad field is the same entry sampled, each sample on a draw keyed from the estimate's private stream and its index, so no two samples are one field.
         got = (entry.fn(inp, rng, troops_a=troops[0], troops_b=troops[1]) if squad_inp is None
-               else composition.require(_SQUAD_ROLE)(squad_inp, seeded(H2(rng.key, f"squad.sample|{i}")), duel=squad_duel))
+               else squad_entry(squad_inp, seeded(H2(rng.key, f"squad.sample|{i}")), duel=squad_duel))
         if isinstance(got, dict):
             # B17.04: a field the module refuses is refused every sample alike; `resolve`'s dict, as for any refusal here.
             return dict(got, module=_PROVIDER)
