@@ -83,6 +83,7 @@ lanes:
       - batch: B12b-weather-arcs-population
         added: 1
         behaviour: "test_go07_canonical_digest.py (B12b close, the life save): a game saved from the shipped realm (built under REALM_FIXTURES, the supply arm on) resumes through scenarios.resume without the client naming its fixtures, where it came back SnapshotRefused(fixtures_digest) before; the control is that decode under other fixtures still refuses."
+      - {batch: R04.c5g-squad-grid, added: 15, behaviour: "a nested contest entry returns the combat round at depth 1 and the typed refusal at the cap and draws nothing; an officers' duel runs one round a window per officered pair in contact, takes its draws from a keyed source so the field's own draws do not move, leaves a cap refusal unresolved, erodes only the felled officer's own unit once, and a squad field of named persons fights on a formation of places where a rear member is struck only past an empty front place or by a reaching arm, ends at the exchange cap, is the same round as a duel called directly at the same key, reads its formation from the data, and goes to the headcount entry when a cohort stands in a side"}
 
       - batch: B21d-fa-arc
         added: 20
@@ -244,6 +245,7 @@ lanes:
       - batch: B34-go-surface
         added: 1
         behaviour: "every closed choice set is exported with a name and a line of text, and both exporters refuse a member with none (test_engine_params_bridge.py)"
+      - {batch: R04.c5g-squad-grid, added: 1, behaviour: "the battle-orders artifact carries the squad's closed sets of conditions and responses and round-trips behind its exporter's --check"}
 
       - batch: B25-fi-questioning
         added: 1
@@ -296,6 +298,7 @@ lanes:
       - {batch: B20-mb-orders, added: 5, behaviour: "a relieved unit brings the fresher forward, an enemy-broken order fires in a lull, lull actions are drawn and legal only in a lull, and a feigned flight ends three ways"}
       - {batch: B20-mb-orders, added: 1, behaviour: "the army menu offers the officer and the post from their closed sets"}
       - {batch: B20-mb-orders, added: 1, behaviour: "a commander riding with the front unit has his improvised order obeyed at once more often than one riding behind it, and the unit he rides with struck in more fields, each beyond two standard errors in 400 fields"}
+      - {batch: R04.c5g-squad-grid, added: 2, behaviour: "an officer felled or yielded erodes only his own unit's morale by the amount over that unit's discipline, and once however many pairs his unit is in; the squad scenario ends and two sheets hurt different persons"}
   social_contest:
     base: 0
     warrants: []
