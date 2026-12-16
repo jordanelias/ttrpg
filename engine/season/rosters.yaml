@@ -4031,7 +4031,7 @@ rosters:
       midpoint: G1's regard with `+` on every row, so the sweep separates what regard adds from
       what the sign adds.
       `beneficiary` (B10.69, `17_CENSUS_C1A_02` W4) is `declared` with the regard read toward the person the act is done FOR (`choose.beneficiary_of`)
-      in place of its subject; a row with no such person reads the subject. Not shipped: `declared` is.
+      in place of its subject; a row with no such person reads the subject. Not shipped: `declared` is (B98.16 read it and withheld the flip).
     values: [legacy, regard, declared, beneficiary]
 
   held_readings:
@@ -4260,6 +4260,16 @@ rosters:
     note: >-
       THE ARMS OF `Fixtures.told_pairing` (`H-495`), read by `queries/person_q.py::told_pairing_on` (`said_of`'s pool and pairing). `off` is the CONTROL (the revert):
       a paired deed heard second-hand names nobody. `on` is SHIPPED and carries the hand: the deed's pairing rides the telling and is deposited as a told `seen` claim.
+    values: ["off", "on"]    # quoted: bare `off` and `on` are YAML 1.1 booleans
+
+  deposit_holders:
+    source: >-
+      v16 B38.05 (`20_NARRATIVE_C` edit 2): *"Behind `Fixtures deposit_holder` (`off` control / `on`)"*.
+      [ASSUMPTION: the source states the two values and no roster; "a declared mover with its control" is read as shipped `on` -- basis: "What it changes" 2 counts this commit a mover "in any season where such a hold changes", which it cannot be at `off`]
+    note: >-
+      THE ARMS OF `Fixtures.deposit_holder` (`H-1582`), read by `epistemic.py::deposit_holder_on` (`loop/witness.py::witness`, once per barrier) and refused outside this set. `off` is the CONTROL: a change of
+      holder deposits the hold's two ends only, as before the item. `on` is SHIPPED: each recipient of the deposit of an Event whose changes open or close a `hold` on an Office or a Rung also holds
+      `(the object, "held_by", the live holder after the Event or None)`, at the Event's own source and confidence.
     values: ["off", "on"]    # quoted: bare `off` and `on` are YAML 1.1 booleans
 
   notice_arms:
@@ -5117,6 +5127,41 @@ rosters:
       reads this, through `data/rosters.py::FOREIGN_FACTION_IDS`, for the side rule's `O` (a foreign faction,
       whatever it governs).
     values: [Altonia, Schoenland]
+
+  era_rule_standings:
+    source: >-
+      v16 B38.57 (`30_WR_A_the_era_is_a_named_period`, "The resolution, decided" 1): who rules, as the era reads it. Read by `data/rosters.py::ERA_RULE_STANDINGS`.
+    cite: "ED-WR-0066"
+    note: >-
+      THE FOUR STANDINGS OF THE REALM'S HEAD SEAT, one per era (`queries/world_q.py::Era.rule`, `(standing, holder)`): `held` (someone holds it and is free),
+      `vacant` (nobody holds it), `captive` (its holder stands in a live `detain`), `minority` (its holder is under `majority_age`; read once B39's
+      `23_STORY_B` lands, no emitter before it). `world_q._turns` reads the first three off the log by replay; a change of standing or of holder is a rule turn.
+      [ASSUMPTION; medium; Jordan to correct; revert: rule turns on tenure Events only (drop `captive`).]
+    values: [held, vacant, minority, captive]
+
+  era_conditions:
+    source: >-
+      v16 B38.57 (`30_WR_A_the_era_is_a_named_period`, "The resolution, decided" 2): what is the matter with the realm, as the era reads it. Read by
+      `data/rosters.py::ERA_CONDITIONS`.
+    cite: "ED-WR-0066"
+    note: >-
+      THE SEVEN CONDITIONS an era may stand under (`queries/world_q.py::Era.conditions`). `troubled` is read off the strands (a realm-rung strand with an
+      opening other than a content opener, until it concludes); four of the other six (`contested`, `civil_war`, `foreign_war`, `occupation`) are read by their own row of `world_q.ERA_CONDITION_READERS`; `schism` (no `influence_rung` until R01.era/2) and `dearth` (no emitter until R04.c6's B98.29) have none, and a
+      condition with no reader or whose Event kind no row emits reads `n/a` in the instrument, never absent. A condition opening while none stood ends the
+      era, a further opening while one stands is of the era, and the last one closing ends it (R11).
+    values: [troubled, contested, civil_war, foreign_war, occupation, schism, dearth]
+
+  strand_link_rules:
+    source: >-
+      v16 B38.62 (`30_WR_C_strands_open_grow_join_conclude`, "Instructions to code" commit 1a step 2): which rule links a move to a strand. Read by
+      `data/rosters.py::STRAND_LINK_RULES`; refused outside it where read (`queries/world_q.py::link_rule`).
+    cite: "ED-WR-0067"
+    note: >-
+      THE ARMS OF `Fixtures.strand_links`. `all` is the CONTROL and what shipped: a move joins a strand it shares ANY referent with, ever, or one rung
+      step from one. `subject_recent` bounds it (A-45): the strand's SUBJECT (the referents of its opening moves) and the referents of its last
+      `STRAND_RECENT` moves, so a referent named once, long ago, no longer merges two strands. Both readings (`flows_in`, `flows_known`) read it
+      through `_links`, the one owner. [ASSUMPTION; medium; Jordan to correct; revert: `strand_links: all`.]
+    values: [all, subject_recent]
 
   # ── v9 IN-27 (END-VICTORY; H-176, GD-1): THE ENDING VOCABULARY ────────────────────────────────────
   # A closed set of definitions the loop reads is a roster (this file's header), and `modules:` is
