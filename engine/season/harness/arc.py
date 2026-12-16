@@ -101,7 +101,6 @@ from collections import Counter, defaultdict
 
 from ..data.matrix import MATRIX, Step
 from ..queries import world_q
-from ..state.attribution import actor_of
 from ..state.carriers import Receipt
 from ..state.gate import PERSON_DIED, TENURE_CLOSED
 from .corpus_run import CLOSE_CELLS, _Records, _reach, match_beats, refusal_sets, shuffled_causes   # the beat matcher moved to `corpus_run` (it reads the case builder's beats, and `corpus_run` may not import this module)

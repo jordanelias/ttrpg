@@ -19,6 +19,7 @@ from engine.season.gaps import Forbidden
 from engine.season.harness import arc
 from engine.season.harness import corpus_run as C
 from engine.season.harness import run_cases as RC
+from engine.season.state.attribution import actor_of
 
 CASE = "NPC-088"                       # a case the realm holds as `p_npc_088`, and the template builds in a second
 
@@ -148,7 +149,7 @@ def test_prehistory_goes_through_the_fold_and_a_refusal_fails_the_build(tmp_path
     bare = _overlay(tmp_path, monkeypatch, {"setup": _realm(cast=[{"who": "p_npc_088", "capability": {"copying": 3}}])})[CASE]
     w, control = C.build_case(_case(), 0, a), C.build_case(_case(), 0, bare)
     made = [e for e in w.log if e.kind in {"argument.won", "argument.lost"}]
-    assert len(made) == 1 and arc.actor_of(w, made[0]) == "p_npc_088"        # the Event the real RESOLVE made, caused by the act
+    assert len(made) == 1 and actor_of(w, made[0]) == "p_npc_088"        # the Event the real RESOLVE made, caused by the act
     assert not control.log and held(w) > held(control)                         # WITNESS ran: the engine put claims in the people who saw it
     refused = _overlay(tmp_path, monkeypatch, {"setup": _realm(prehistory=[{"actor": "p_npc_087", "verb": "arrest", "subject": "p_npc_088"}])})[CASE]
     with pytest.raises(Forbidden) as red:

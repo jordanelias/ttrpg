@@ -1177,6 +1177,8 @@ def main(argv=None) -> int:
         if args.remove is not None or args.null_scenes or args.n is not None or args.arms is not None or args.draw_seeds is not None \
                 or args.executed_only:
             ap.error("--seat-impact and --gate-arms take no --remove, --null-scenes, --n, --arms, --draw-seeds or --executed-only")
+        if args.gate_arms and args.cap is not None:
+            ap.error("--gate-arms reads the full realm (B34's gate arms are stated on it): it takes no --cap")
         for seed in args.base_seed:
             if args.seat_impact:
                 base = build_realm(seed, args.cap)

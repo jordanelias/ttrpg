@@ -1083,6 +1083,11 @@ def apply_setup(w: World, case_id, setup: dict) -> None:
         w.dates[d["id"]] = dict(due_at=d["due_at"], holder=pid_of[d["holder"]], fired=False, venue=d["venue"])
 
 
+# The refusal kinds the FOLD itself emits when a verb row declares none (`loop/resolve.py`: an ineligible act, a refused act, a refused attempt): a
+# prehistory act that ends in one of these is refused as surely as one that ends in a row-declared refusal kind (`REFUSAL_KINDS`).
+FOLD_REFUSAL_KINDS = frozenset({"act.ineligible", "act.refused", "attempt.refused"})
+
+
 def fold_prehistory(w: World, case_id, acts) -> list:
     """THE ONE FOLD OF A CASE'S PREHISTORY (B39.12; the further callers, B39.31 and B39.32, call this and keep no second one): each act of `acts`, in
     order, `{actor, verb, subject, payload?}`, goes through the REAL RESOLVE and WITNESS at the world's own tick and seed -- one lap an act, its
@@ -1100,7 +1105,7 @@ def fold_prehistory(w: World, case_id, acts) -> list:
                   payload={"subject": a["subject"], **(a.get("payload") or {})})
         w.step, w.frozen = Step.RESOLVE, False
         events = d.resolve(mint_token(w, WriteClass.ACTS), [act], contest_max_depth=w.fixtures.get("contest_max_depth"))
-        refusals = [e for e in events if e.kind in REFUSAL_KINDS]
+        refusals = [e for e in events if e.kind in REFUSAL_KINDS or e.kind in FOLD_REFUSAL_KINDS]
         if refusals or not events:
             named = ", ".join(e.kind for e in refusals) or "no Event at all"
             raise Forbidden(f"case {case_id!r}: the fold refused prehistory act {i} ({a['verb']} by {pid} on {a['subject']!r}): {named}",
@@ -1297,8 +1302,9 @@ def match_beats(w, driver, beats, log=None) -> list:
 def _check_actors(w: World, case_id, beats) -> None:
     """A beat's `actor` must be a person the built world holds, by id (`_person`'s rule): a beat naming nobody would never match, silently."""
     for b in beats:
-        if "actor" in b:
-            _person(w, case_id, b["actor"])
+        for alt in _alternatives(b):
+            if "actor" in alt:
+                _person(w, case_id, alt["actor"])
 
 
 def _actors_of(beats) -> tuple:
@@ -1718,8 +1724,8 @@ def run_case(case: dict, seed: int = 0, lane: str = "NPC", seasons_cap: int | No
     ok = sorted({a.verb for a, made, _ in attribute(w, d, n) if made})
     no = sorted({a.verb for a, _, refused in attempts(w, n) if refused})
     # ---- `W18`: §6.1's R1/R3/R4/R5 and §6.2's A1, computed. R2/A2/A3 are NOT-COMPUTABLE.
-    before = dict(w.fixtures.reads)          # the fixtures THIS world reads (the realm's are a sweep of the default's, not the default's own)
     w2 = build_case(case, seed)
+    before = dict(w2.fixtures.reads)         # the fixtures the replay world reads (a realm's are a sweep of the default's, with a counter of its own; a template's is the default's, shared)
     d2 = SeasonDriver(w2)
     ch2 = case_chooser(w2, setup)
     try:
@@ -1733,7 +1739,7 @@ def run_case(case: dict, seed: int = 0, lane: str = "NPC", seasons_cap: int | No
         r4 = w2.content_hash() == w.content_hash()
     except Exception:
         r4 = False
-    read = [k for k, c in w.fixtures.reads.items() if c > before.get(k, 0)]
+    read = [k for k, c in w2.fixtures.reads.items() if c > before.get(k, 0)]
     sites = _register_sites()
     checks = {
         "R1": True,

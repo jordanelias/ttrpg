@@ -216,6 +216,8 @@ def validate_status(contracts):
     roster = contracts.get('module_status_roster')
     if not roster:
         return ['module_contracts.yaml: module_status_roster is missing -- the `status:` cell of every `modules:` row has no closed roster.']
+    if not contracts.get('resolve_cells'):
+        return ['module_contracts.yaml: resolve_cells is missing -- `registry.resolve` would return no cell and every reader of one would fail at run time.']
     return [f'module:{row.get("module")} has status {row.get("status")!r}, outside module_status_roster {list(roster)}.'
             for row in contracts.get('modules') or [] if row.get('status') is not None and row.get('status') not in roster]
 
@@ -278,7 +280,7 @@ def build():
         'resolve_cells': list(contracts.get('resolve_cells') or []),
         # GO-05 (B03g.04): the files the targets above name, derived in this same loop so the list cannot
         # disagree with `roles`. The port packs files, and `load()` resolves these by string (SM-13).
-        # No runtime reader: `engine/substrate/composition.py` reads `roles` only.
+        # No runtime reader: `engine/substrate/composition.py` reads `roles`, `provider_list` and `resolve_cells`.
         'module_files': sorted(files),
     }
 
