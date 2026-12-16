@@ -398,8 +398,8 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
         # Candidate per vocation in the RANGE -- `verb_capability`'s values (`data/verbs.py::VOCATIONS`,
         # #453 K-20) -- the key riding on the roster's operand. ⚠ NEVER THE ACTOR'S OWN `capability`:
         # capability GATES NOTHING (#353 §9.2, probe P11, which zeroes it and asks that the option set not
-        # move), so whether a training lands is the effect's (the subject must already hold the key, J-13
-        # (iii)), not a formation the actor's dice decide. A row the roster does not name is untouched.
+        # move), so whether a training lands is decided by the act's draw at the fold (B22.13: `contests: a task`,
+        # the teacher's pool on the skill carried), never by which Candidates form. A row the roster does not name is untouched.
         voc_operand = VOCATION_SOURCED.get(verb)
         vocations = ()
         if voc_operand is not None:
@@ -520,8 +520,10 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
             # keeps only the seats that exempt the act -- a seat of F that outranks him, down its chain (`_duty_exempt`); none, and the candidate is
             # declined and shown with its reason (B34.02's shape). An act done as himself (`seats` empty) is never exempt. His own Tenures and ledger,
             # no World; it NARROWS and widens nothing. `band` None (the control) reads nothing.
+            # B22.13 close: ONLY AN ACT HIS LIKING PUSHES AWAY FROM (the row's own `regard_sign` -1): a row contested against its subject that
+            # authors `+1` (`train`: the subject is the one taught) is done FOR the officer, not against him.
             duty_seats = seats
-            if band is not None and opposes_subject:
+            if band is not None and opposes_subject and row.regard_sign == -1:
                 if duty is None:
                     duty = officers_named(p, office_factions(p))
                 binds = duty.get(subject)

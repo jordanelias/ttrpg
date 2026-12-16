@@ -150,7 +150,7 @@ def board(p: Any, fixtures: Any) -> list:
     Reads `p` alone: no World, no state written, no token."""
     out: list = [{"kind": "claim", "row": row} for row in dossier(p, None, fixtures)]
     for t in p.tenures:
-        goal = goals_data.goal(t.object) if t.kind == "commit" and t.live else None
+        goal = goals_data.goal(t.object, fixtures) if t.kind == "commit" and t.live else None
         if goal is not None and goal.object["kind"] == "deed_doers" and "against" not in goal.object:
             out.append({"kind": "suspects", "goal": goal.id, "doers": deed_doers(p.ledger, goal.object, p.id),
                         "by": deed_doer_claims(p.ledger, goal.object, p.id)})

@@ -237,7 +237,7 @@ def _attribute_glosses(reg):
 #: The row grammar of each defined roster: the keys a row may carry, no others. A stray key (a typo, or a column a producer
 #: dropped, as `lapses_by:`) is refused by name, since the leaf reads only the keys the exporter cooks and a key it does not
 #: would sit in the registry and do nothing.
-CAPABILITY_ROW_KEYS = ('kind', 'gloss', 'untrained', 'grows_by', 'scale', 'source')
+CAPABILITY_ROW_KEYS = ('kind', 'gloss', 'untrained', 'grows_by', 'scale', 'trained_at', 'source')
 TRAIT_ROW_KEYS = ('gloss', 'seated_by')
 
 
@@ -287,7 +287,10 @@ def _capability_roster(reg):
         if (not isinstance(sc, list) or len(sc) != 2
                 or any(isinstance(v, bool) or not isinstance(v, int) for v in sc) or sc[0] > sc[1]):
             raise SystemExit(f'{where}: scale {sc!r} is not [int, int] with floor <= ceiling.')
-        rows[str(name)] = {'kind': 'skill', 'gloss': gloss,
+        at = r.get('trained_at', [])         # B22.13 (14-VM-B Edit 2): OPTIONAL, the site or venue kinds a lesson in this skill is taken at; `[]` where the row names none
+        if not isinstance(at, list) or any(not isinstance(k, str) or not k for k in at) or len(set(at)) != len(at):
+            raise SystemExit(f'{where}: trained_at {at!r} is not a repeat-free list of site or venue kinds.')
+        rows[str(name)] = {'kind': 'skill', 'gloss': gloss, 'trained_at': list(at),
                            'floor': sc[0], 'ceiling': sc[1],
                            'untrained': r['untrained'], 'grows_by': list(grows), 'source': r.get('source')}
     # `names` is DERIVED from the rows, never authored, so `rosters.yaml: capabilities: {from_descriptor: capabilities}`

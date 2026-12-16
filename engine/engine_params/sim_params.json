@@ -3,11 +3,11 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 125,
-    "total": 608,
-    "uncited": 483,
+    "total": 609,
+    "uncited": 484,
     "of_which_assumption_grade": 7
   },
-  "count": 608,
+  "count": 609,
   "by_module": {
     "engine.dice_engine": 13,
     "engine.season": 54,
@@ -16,7 +16,7 @@
     "fieldwork": 15,
     "overview": 5,
     "threadwork": 28,
-    "engine.season.settings": 314,
+    "engine.season.settings": 315,
     "engine.season.realm": 11
   },
   "params": [
@@ -54072,6 +54072,17 @@
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
       "note": "`H-26`, `()` (control, SHIPPED) / a card's `yield_scale` rows",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.tension_goals",
+      "name": "tension_goals",
+      "value": [],
+      "kind": "vector",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-550`, `()` (control, SHIPPED) / the drawn card's goal rows",
       "citation": null,
       "citation_grade": null
     },
