@@ -333,8 +333,9 @@ def trail_world(verb="forge", kind="record.forged", second=None, fixtures=None, 
         out = step(w, d, Act(id=second, actor=FORGER, verb=verb, payload={"subject": ABOUT}))
         assert [e.kind for e in out] == [kind], [e.kind for e in out]
     w.tick += 1
-    assert [e.kind for e in step(w, d, Act(id="fi03_move", actor=FORGER, verb="move",
-                                           payload={"to": "S"}))] == ["travel.moved"]
+    with journeys_arrive_here():                     # B22.08: a journey is drawn whatever the arm reads, and the premise needs the forger THERE
+        assert [e.kind for e in step(w, d, Act(id="fi03_move", actor=FORGER, verb="move",
+                                               payload={"to": "S"}))] == ["travel.moved"]
     assert [e.kind for e in hand_over(w, d, Act(id="fi03_give", actor=FORGER, verb="give",
                                                 payload={"subject": rid, "to": INVESTIGATOR}))] == [
         "record.given"]
