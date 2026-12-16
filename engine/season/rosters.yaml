@@ -857,7 +857,10 @@ rosters:
       ledger gate), stamped onto the question he answers, `Founder`'s shape (no collection; named by `data/verbs.py::HELD_CLASS`). No row declares it: `opening_set` offers
       the unclassed `give` (`class_sourced`) on it beside its plain referents, so a holder may give a place he holds and `give` still forms on a Record as before.
       A class of its own and not `Rung`, which is shared: stamped as `Rung`, `move`, `convene`, `seize` and every other `Rung` row would form on his own lands.
-    values: [Office, Record, Rung, Site, Proposition, Person, Detainee, Enemy, Disputant, Holding, Founder, Target, Worn, Unfinished, Resented, Wounded, Needy, Larder, Market, Settlement, Field, Occupied, Complaint, Governor, Matter, Asker, Accusable, Held]
+      S-R04.c6.01 part 2 (H-1347 [ASSUMPTION; medium; Jordan to correct; revert: drop the value; `move` declares `Rung` again]): `Haven` -- A `Rung`-STAMPED PLACE OF A KIND A PERSON MAY BE PLACED AT BY HIS OWN GOING
+      (`queries/world_q.py::havens_among`: the question's `Rung` stamps less `arrival_only_kinds`; `data/verbs.py::HAVEN_CLASS`), occasion-only and no collection, `Settlement`'s shape: the same rung is ALSO stamped
+      `Rung`, so only `move` (which declares `Haven`) stops forming on a territory.
+    values: [Office, Record, Rung, Site, Proposition, Person, Detainee, Enemy, Disputant, Holding, Founder, Target, Worn, Unfinished, Resented, Wounded, Needy, Larder, Market, Settlement, Haven, Field, Occupied, Complaint, Governor, Matter, Asker, Accusable, Held]
 
   occasion_only_classes:
     source: "v10 REM-21 (B10-05, AM-A-06's exclusion)"
@@ -888,7 +891,7 @@ rosters:
       `Detainee`, `Enemy`, `Disputant`, `Target` and `Accusable` are members because only their standing occasions
       (`detainees_held`, `enemies_heard`, `disputes_held`, `plot_targets`, `accusables_held`) stamp them: no collection is named so, so
       the own-referent term could never match them. `Worn`, `Unfinished`, `Resented` and `Wounded` (B12c.04) are members for the same reason, and `Needy` (B12c.12) and `Larder` (B12c.13), `Market` and `Settlement` (B12c.14).
-    values: [Office, Rung, Detainee, Enemy, Disputant, Target, Worn, Unfinished, Resented, Wounded, Needy, Larder, Market, Settlement, Field, Occupied, Accusable]
+    values: [Office, Rung, Detainee, Enemy, Disputant, Target, Worn, Unfinished, Resented, Wounded, Needy, Larder, Market, Settlement, Haven, Field, Occupied, Accusable]
 
   question_own_classes:
     source: "v12 B25.03 (`14_VERBS_SOCIAL2_A` edits 1 and 3; the `Matter` class)"

@@ -7214,7 +7214,7 @@ def test_wc_the_fold_binds_what_the_person_bound(monkeypatch):
     # v12 B25.05: AND `p_mid` RIDES AS A `Complaint` AND `p_high` AS A `Governor`, for `petition` (formed only on a `Complaint` since that item, its `to`
     # fanned over the `Governor`s) on REM-24's ground: without them `petition` drops out of `cands`.
     q = Question("q:wc_agree", "need", ("S", "Hh"),
-                 classes=(("D", "Rung"), ("site_harbour", "Site"), ("prop_wc", "Proposition"),
+                 classes=(("D", "Rung"), ("D", "Haven"), ("site_harbour", "Site"), ("prop_wc", "Proposition"),
                           ("p_mid", "Person"), ("rec_wc", "Record"), ("rec_wc", "Record.petition"), ("rec_wc", "Record.works"), ("p_mid", "Disputant"),
                           ("p_mid", "Wounded"), ("site_harbour", "Worn"), ("site_harbour", "Resented"), ("site_harbour", "Unfinished"), ("S", "Needy"),
                           ("S", "Market"), ("S", "Settlement"), ("S", "Larder"),
