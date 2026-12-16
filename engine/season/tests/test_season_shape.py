@@ -6672,8 +6672,11 @@ def test_wa_an_empty_ledger_is_unknown_for_every_form_and_the_candidate_still_fo
     # B10.65: the gate reads his OWN claim `self:thread_sensitivity` (`knows_self`), so "his own state passes it" means he holds the gift AND knows he does, as the realm builds him
     from ..boot.realm import seed_self_knowledge
     seed_self_knowledge(w)
+    # B26.06: `thread_read` is withheld by the shipped arm, so it forms for no one there; the control is the sweep arm
+    # with the hold lifted for the own-state rows, where his own state must admit it.
+    open_fx = w.fixtures.sweep("withheld_verbs", tuple(v for v in w.fixtures.get("withheld_verbs") if v not in own_state))
     regained = {c.verb for c in decision.opening_set(
-        p, View(p.id, [], w.fixtures.get("view_k"), q), q, w.fixtures)}
+        p, View(p.id, [], open_fx.get("view_k"), q), q, open_fx)}
     assert own_state <= regained, (
         f"{sorted(own_state - regained)} did not form for a person whose own state passes it -- the "
         "exclusion above is hiding a row that never forms")
