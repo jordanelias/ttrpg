@@ -2686,10 +2686,11 @@
         "witness_channels": {
           "source": "#353 \u00a728 `:1004` \u2014 the five channels the fan-out computes an observer set from \u00b7 order and `claim_source:` from proceedings `19_PLAN.md` step 4 (a)/(b), plan position `15d`",
           "open": true,
-          "note": "The channels are named; their PREDICATES are `H-33` and are graded `assumption` with total fan-out as the default and the control. Naming a channel is not specifying it. \u26a0 ORDER IS SEMANTIC HERE (position `15d`): it is the PRECEDENCE, strongest first. A person admitted to one Event by several channels is credited to the FIRST of them (`epistemic.observers_for`), and that one channel sets the deposit's source through `claim_source:` below. The order follows `19_PLAN.md`'s ordinal of remove (*firsthand > knot-sourced > told*): presence first, so a person who WAS IN THE ROOM is never downgraded to hearsay because they also hold the changed thing or sit in the office whose remit covers it \u2014 which is what `19_PLAN.md` step 4's *breaks if wrong* names. Between the two `told_by` channels the order decides only which channel is reported, never the source: the holder of the changed thing before the public record. Editing the order changes who holds what as hearsay, a game change, which is why it is data. \u26a0 `post_remit` IS LAST, AND THAT IS THE SAME ORDINAL TAKEN ONE STEP FURTHER. `19_PLAN.md`'s ordinal of remove is *firsthand > knot-sourced > told > inferred* in full (`:517`), and `post_remit` mints `inferred`, so it ranks below both `told_by` channels: an obligee who is ALSO admitted by the news of the Event's kind (`reach`, `event_reach` below) holds the Event `told_by`, never downgraded to `inferred`. `claim_source:` is keyed on exactly these five and names only `claim_sources` members (`data/rosters.py` refuses at import otherwise). `reach` is `told_by` on `04_CODE_ARCHITECTURE.md` \u00a7C.6's own row, and so is `post_remit`'s `inferred` (\u00a7C.6: *\"the change claims, `inferred`\"*). `post_remit` is the place-bound remit channel (r2 item 9: *\"the place-blind remit channel -> obligees co-located, minting `inferred`\"*); see `epistemic._ch_post_remit`. \u26a0 `witness_key` ADMITS THE EVENT'S OWN ANCHOR AS WELL AS ITS KNOT PARTNERS (`_ch_witness_key`'s `pid == anchor`), and one channel carries one source. So an actor with NO PLACE -- whom `co_located` cannot admit -- holds their own act `firsthand_via_knot`, under the event id (S28's knot deposit). \u00a7C.6 separates the two (*\"change claims about self; via a knot, the partner's deposits\"*) and one channel cannot. A placed actor is credited first by presence (`co_located`).",
+          "note": "The channels are named; their PREDICATES are `H-33` and are graded `assumption` with total fan-out as the default and the control. Naming a channel is not specifying it. \u26a0 ORDER IS SEMANTIC HERE (position `15d`): it is the PRECEDENCE, strongest first. A person admitted to one Event by several channels is credited to the FIRST of them (`epistemic.observers_for`), and that one channel sets the deposit's source through `claim_source:` below. The order follows `19_PLAN.md`'s ordinal of remove (*firsthand > knot-sourced > told*): presence first, so a person who WAS IN THE ROOM is never downgraded to hearsay because they also hold the changed thing or sit in the office whose remit covers it \u2014 which is what `19_PLAN.md` step 4's *breaks if wrong* names. Between the two `told_by` channels the order decides only which channel is reported, never the source: the holder of the changed thing before the public record. Editing the order changes who holds what as hearsay, a game change, which is why it is data. \u26a0 `post_remit` IS LAST, AND THAT IS THE SAME ORDINAL TAKEN ONE STEP FURTHER. `19_PLAN.md`'s ordinal of remove is *firsthand > knot-sourced > told > inferred* in full (`:517`), and `post_remit` mints `inferred`, so it ranks below both `told_by` channels: an obligee who is ALSO admitted by the news of the Event's kind (`reach`, `event_reach` below) holds the Event `told_by`, never downgraded to `inferred`. `claim_source:` is keyed on exactly these five and names only `claim_sources` members (`data/rosters.py` refuses at import otherwise). `reach` is `told_by` on `04_CODE_ARCHITECTURE.md` \u00a7C.6's own row, and so is `post_remit`'s `inferred` (\u00a7C.6: *\"the change claims, `inferred`\"*). `post_remit` is the place-bound remit channel (r2 item 9: *\"the place-blind remit channel -> obligees co-located, minting `inferred`\"*); see `epistemic._ch_post_remit`. \u26a0 `witness_key` ADMITS THE EVENT'S OWN ANCHOR AS WELL AS ITS KNOT PARTNERS (`_ch_witness_key`'s `pid == anchor`), and one channel carries one source. So an actor with NO PLACE -- whom `co_located` cannot admit -- holds their own act `firsthand_via_knot`, under the event id (S28's knot deposit). \u00a7C.6 separates the two (*\"change claims about self; via a knot, the partner's deposits\"*) and one channel cannot. A placed actor is credited first by presence (`co_located`). `surveil` IS SECOND (v12 B26.15, `14_VERBS_PHYSICAL_C` C2; [ASSUMPTION; medium; Jordan to correct; revert: drop the value and its `claim_source:` and `observation_terms.supplied_by` rows]): a watcher whose `surveil` of a Rung reached a finding band this season is admitted to an Event at that Rung or under it, on a keyed draw at `Fixtures.surveil_watch_rate[band]`, and sees the terms `finding_terms[band]` shows (`epistemic._ch_surveil`, `_terms_surveil`). He watched it himself, so it is `firsthand`, ranked after presence.",
           "ordered": true,
           "values": [
             "co_located",
+            "surveil",
             "witness_key",
             "document_key",
             "reach",
@@ -2697,6 +2698,7 @@
           ],
           "claim_source": {
             "co_located": "firsthand",
+            "surveil": "firsthand",
             "witness_key": "firsthand_via_knot",
             "document_key": "told_by",
             "reach": "told_by",
@@ -3312,6 +3314,11 @@
               "marks",
               "who",
               "why"
+            ],
+            "surveil": [
+              "stratum",
+              "marks",
+              "who"
             ],
             "witness_key": [
               "stratum",
@@ -4873,6 +4880,13 @@
           "note": "WHICH VERBS A PERSON FORMS ONLY ON A REFERENT HIS OWN CLAIMS GIVE EXACTLY ONE FACTION -- a list of verbs, `own_stance_declines`' shape. Read in `decision/options.py::opening_set`, person-side and World-free, through `queries/person_q.py::faction_named` (the Proposition itself where it is a rostered faction; a person's one commit-paired faction; a rung's holders' one). A referent that coheres under none, or under two, forms no Candidate, so no scene is spent on a `survey.refused` he could have known. The loader (`data/verbs.py::OWN_FACTION_DECLINES`) refuses a member the table lacks. When CHAR's single own-state decline lands this line folds into it. [ASSUMPTION; medium; Jordan to correct; revert: drop the line.]",
           "values": [
             "survey"
+          ]
+        },
+        "own_presence_declines": {
+          "source": "v12 B26.15 (`14_VERBS_PHYSICAL_C` C2): `surveil` forms only on the place the watcher stands in.",
+          "note": "WHICH VERBS A PERSON FORMS ONLY ON A REFERENT THAT IS THE OBJECT OF ONE OF HIS OWN LIVE `contain` TENURES -- the rung he stands in, which the row's `present_at` conjunct asks of the world (`presence`, the exact rung). A list of verbs, `own_faction_declines`' shape (the row's `own_hold_declines` sibling was deleted at B10.61). Read in `decision/options.py::opening_set`, person-side and World-free (his own Tenures). It NARROWS the referents and widens nothing, so no scene is spent on a `present_at` refusal he could have known. The loader (`data/verbs.py::OWN_PRESENCE_DECLINES`) refuses a member the table lacks. [ASSUMPTION; medium; Jordan to correct; revert: drop the line.]",
+          "values": [
+            "surveil"
           ]
         },
         "command_declines": {
@@ -12523,6 +12537,8 @@
             "own",
             "presence:<rung>"
           ],
+          "referent_class": "Rung",
+          "referent_class_note": "v12 B26.15 (`14_VERBS_PHYSICAL_C` C2) [ASSUMPTION; medium; Jordan to correct; revert: drop this column, `rosters.yaml: own_presence_declines` and `queries/world_q.py::place_here`'s term]: FORMED ONLY ON A `Rung`-CLASSED REFERENT, and (`own_presence_declines`, `decision/options.py::opening_set`) only on the one he stands in -- `place_here` stamps it onto the question he answers. Before the class the row formed on the question's plain referents, mostly persons, and the fold refused them for presence and for the `Rung` kind.",
           "beneficiary": "actor",
           "governing": [
             "attr.mind.perception",
@@ -12563,10 +12579,11 @@
               "finding.made"
             ],
             "Failure": [
-              "finding.none"
+              "finding.none",
+              "watcher.seen"
             ]
           },
-          "emits_note": "v9 FI-01 (`ED-FI-0009`, J-22 (A)): degree-keyed, graded by the `graded_tasks` route (`rosters.yaml`), not a prize. `Failure` emits `finding.none` and a refusal `inquiry.refused`, kinds in `undeposited_kinds`: WITNESS makes no event-kind claim of either (B11.61) and deposits the rest as for any Event; the three finding bands differ only in `Event.degree` -- depth has no carrier and none is built.",
+          "emits_note": "v9 FI-01 (`ED-FI-0009`, J-22 (A)): degree-keyed, graded by the `graded_tasks` route (`rosters.yaml`), not a prize. `Failure` emits `finding.none` and a refusal `inquiry.refused`, kinds in `undeposited_kinds`: WITNESS makes no event-kind claim of either (B11.61) and deposits the rest as for any Event; the three finding bands differ only in `Event.degree` -- depth has no carrier and none is built. `watcher.seen` (14_VERBS_PHYSICAL_C C2; v12 B26.15 [ASSUMPTION; medium; Jordan to correct; revert: drop the kind]): the Exposure half of canon carried as a deed anchored on the watcher and witnessed by those present (no aggregate on a Rung, 04:260). A finding band admits the watcher to what happens at the place (`rosters.yaml: witness_channels`' `surveil`, `epistemic._ch_surveil`).",
           "emits_on_refusal": [
             "inquiry.refused"
           ],

@@ -767,7 +767,10 @@ def test_the_realm_seed_twice_in_one_process_gives_one_hash_and_reaches_no_find(
     forged = {c.subject for e in a.log if e.kind == "record.forged" for c in e.changes}
     given = [acts[e.causes[0]].payload.get("subject") for e in a.log if e.kind == "record.given"]
     assert forged, "the realm forged nothing: the pin below would hold vacuously"
-    assert not [r for r in given if r in forged], "the realm now gives a forged Record"
+    # B26.15: RE-PINNED TO THE NARROWER REASON. At this file's arm (`give_at_success`) the B26.15 trajectory has a forger hand his own forged Record on (seed 0:
+    # `p_npc_089` to `p_npc_090`, season 1), and no `research` or `examine` names a forged Record, so the trail is still unreached; the assertions below still read no find.
+    assert given, "the realm gives nothing: the pin below would hold vacuously"
+    assert not [x.id for x in a.acts if x.verb in ("research", "examine") and x.payload.get("subject") in forged], "the realm now inquires into a forged Record"
     finds = [e for e in a.log if e.kind == "finding.made" and FINDING_TERMS.get(e.degree)]
     assert finds, "the realm drew no finding band: the entry was never called"
     assert seen and not any(seen), f"the realm's provider calls uncovered items: {seen}"
@@ -955,7 +958,7 @@ def surveil_forging_place(n, at="Hh"):
     w, d, _ = trail_world()
     if at != "S":
         assert [e.kind for e in step(w, d, Act(id="sv_mv", actor=INVESTIGATOR, verb="move", payload={"to": at}))] == ["travel.moved"]
-    (e,) = step(w, d, Act(id=f"sv_{n}", actor=INVESTIGATOR, verb="surveil", payload={"subject": at}))
+    e = step(w, d, Act(id=f"sv_{n}", actor=INVESTIGATOR, verb="surveil", payload={"subject": at}))[0]     # B26.15: a Failure also emits `watcher.seen`
     return w, e
 
 

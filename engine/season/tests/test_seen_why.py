@@ -68,8 +68,13 @@ def _tapped(chance, mp, seasons=SEASONS):
         return res
 
     def draw_factory(*a, **k):
-        tap.draws += 1
-        return real_draw(*a, **k)
+        real = real_draw(*a, **k)
+
+        def draw(subject_id, purpose):          # B26.15: the module draws for the watch channel too; only a `why:` draw is the term's
+            if purpose.startswith("why:"):
+                tap.draws += 1
+            return real(subject_id, purpose)
+        return draw
 
     mp.setitem(epistemic.TERM_READERS, "why", why)
     mp.setattr(epistemic, "_antecedent_claim", ante)

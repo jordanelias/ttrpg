@@ -38,7 +38,7 @@ from ..data.rosters import (
 # `H-66` sweep rebinds, and `align` reads it there.
 from ..data.verbs import (
     DOCKETING_KINDS, FIRED_KIND, CHOICE_RANGES, CHOICE_SOURCED, DELIVERY_SOURCED, CITED_KEY, CITES_KEY, CONTEXT_KEY, CONTEXT_TERMS, CONCLUDED_KEY, CONCLUDED_RANK_KEY, CONCLUDING_VERBS, DETAINEE_CLASS, DISPOSAL_EVENTS, ELIGIBILITY_KINDS, ENEMY_CLASS, FILING_VERBS, FOUNDER_CLASS, FOUNDING_VERB, HELD_DOCUMENT_DECLINES, HELD_EDGE_DECLINES, HELD_EDGE_SOURCED, LEDGER_RANGES, LIE_VERBS,
-    OPPOSED_WITHOUT_PRIZE, OWN_EDGE_DECLINES, OWN_FACTION_DECLINES, OWN_STANCE_DECLINES, RIGGED_VERBS, SAID_KEY, SAID_RANK_KEY, OWN_TITLE_DECLINES, RECORD_SUBKINDS_BY_VERB, RECORD_SUBKINDS_HELD,
+    OPPOSED_WITHOUT_PRIZE, OWN_EDGE_DECLINES, OWN_FACTION_DECLINES, OWN_PRESENCE_DECLINES, OWN_STANCE_DECLINES, RIGGED_VERBS, SAID_KEY, SAID_RANK_KEY, OWN_TITLE_DECLINES, RECORD_SUBKINDS_BY_VERB, RECORD_SUBKINDS_HELD,
     TERMS_SOURCED, VERB_TABLE, VIOLENCE_CONTEXTS, VIOLENT_VERBS, VOCATION_SOURCED, VOCATIONS, WARRANT_SOURCED,
     align,
 )
@@ -305,6 +305,11 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
         # (`person_q.faction_named`, no World). It NARROWS the referents and widens nothing; whether the world agrees stays the fold's.
         if verb in OWN_FACTION_DECLINES:
             refs = tuple(r for r in refs if faction_named(p.ledger, r) is not None)
+        # v12 B26.15 (`rosters.yaml: own_presence_declines`): A VERB A PERSON FORMS ONLY ON THE RUNG HE STANDS IN -- `surveil`, the object of one of his own
+        # live `contain` Tenures (the row's `present_at` conjunct, which asks the exact rung). His own Tenures, no World. It NARROWS and widens nothing.
+        if verb in OWN_PRESENCE_DECLINES and refs:
+            stands = {t.object for t in p.tenures if t.kind == "contain" and t.live}
+            refs = tuple(r for r in refs if r in stands)
         # v12 B21d.05 (CR-88 (1)): THE DUTY DECLINE is of this decline's shape and is read in the subject loop below, per referent and per seat, after
         # every widening (B29.01's heard warrant adds referents below) and where the seat the act goes through is known.
         # v11 CR-87 (`rosters.yaml: violence_contexts`, ED-IN-0337): A VERB A PERSON FORMS ONLY ON A SUBJECT HE

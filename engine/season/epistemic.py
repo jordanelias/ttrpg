@@ -47,7 +47,7 @@ from engine.substrate import composition
 from .data.requires import Observation
 from .data.rosters import (
     CLAIM_SUBJECT_RULES, COVERT_KINDS, DIFFICULTY_LEVELS, DOER_SUBJECT_KINDS, DOMINANCE_KINDS, EVENT_REACH_ROWS, FAN_OUT_MODES, OBSERVATION_TERMS, PERSON_DIED,
-    REACH_FROM_STRATUM, REACH_FROM_UNREST, REACH_ROOM, RESTRAINT_KINDS, RUNG_KINDS, SEAT_NEWS_ARMS, SEAT_NEWS_KINDS, SEEN_PREDICATE, TERMS_SUPPLIED_BY,
+    REACH_FROM_STRATUM, REACH_FROM_UNREST, REACH_ROOM, RESTRAINT_KINDS, RUNG_KINDS, SEAT_NEWS_ARMS, SEAT_NEWS_KINDS, SEEN_PREDICATE, TERMS_SUPPLIED_BY, FINDING_TERMS,
     WITNESS_CHANNELS, require_member, roster, shown_post)
 from .data.rosters import deed_band_operands
 from .data.verbs import DEED_KINDS, EVENT_KINDS, VERB_TABLE, VIOLENT_DECLARED_KINDS
@@ -654,6 +654,75 @@ def _ch_reach(w: "World", e, pid) -> bool:
     return rung is not None and rung in ancestry(w, here)
 
 
+#: v12 B26.15 (`14_VERBS_PHYSICAL_C` C2): THE WATCH CHANNEL IS NAMED FOR THE VERB WHOSE FINDING OPENS IT -- the one place the channel's name is read as a verb.
+#: Refused at import where the roster lacks the channel or the table the verb, so the two cannot drift apart.
+WATCH_CHANNEL = "surveil"
+if WATCH_CHANNEL not in WITNESS_CHANNELS or WATCH_CHANNEL not in VERB_TABLE:
+    raise Unspecified(f"the watch channel {WATCH_CHANNEL!r} must be both a `witness_channels` member and a verb", "rosters.yaml -- witness_channels",
+                      needs="the channel and its verb row together", law="B26.15 -- a watch is opened by the finding of the verb the channel is named for")
+
+
+def _watches(w: "World") -> dict:
+    """`{watcher: ((rung, band), ...)}` -- every finding of the watch verb (`WATCH_CHANNEL`) this season: an Event of this tick whose causing act is of that verb and
+    whose `degree` is a band `Fixtures.surveil_watch_rate` names (Failure names none, a refusal carries no band). The rung is the act's `subject`, read off the act
+    (`causing_act`; no new state). A barrier cache: built at the first ask after a barrier, so a later lap of the season sees the earlier laps' findings."""
+    def build() -> dict:
+        rates = w.fixtures.get("surveil_watch_rate") or {}
+        out: dict = {}
+        for e in reversed(w.log):
+            if e.emitted_at != w.tick:
+                break
+            if e.degree not in rates:
+                continue
+            act = causing_act(w, e)
+            if act is None or act.verb != WATCH_CHANNEL:
+                continue
+            rung = (act.payload or {}).get("subject")
+            if rung in w.rungs:
+                out.setdefault(act.actor, []).append((rung, e.degree))
+        return {pid: tuple(v) for pid, v in out.items()}
+    return w.cache_at_barrier("surveil_watches", build)
+
+
+def _surveil_band(w: "World", e, pid) -> Optional[str]:
+    """THE BAND OF `pid`'s WATCH THAT ADMITS HIM TO `e`, or `None` (v12 B26.15): among his watches this season (`_watches`) whose rung is `e`'s place or lies above it
+    (`ancestry` of the place), the one of the highest rate; then ONE keyed draw, `H(world_seed, tick, e.id, "surveil.watch:<pid>")` through the one draw owner
+    (`state/ids.py::draw_factory`, A-30), below `Fixtures.surveil_watch_rate[band]`. A person who watched nothing is answered without a draw."""
+    mine = _watches(w).get(pid)
+    if not mine:
+        return None
+    at = world_q.event_place(w, e, homes=cache.home_index(w))
+    if at is None:
+        return None
+    above = ancestry(w, at)
+    rates = w.fixtures.get("surveil_watch_rate")
+    held = [(rates[band], band) for rung, band in mine if rung in above]
+    if not held:
+        return None
+    rate, band = max(held)
+    return band if draw_factory(w.world_seed, lambda: w.tick)(e.id, f"surveil.watch:{pid}").random() < rate else None
+
+
+def _ch_surveil(w: "World", e, pid) -> bool:
+    """THE WATCH CHANNEL (v12 B26.15, `14_VERBS_PHYSICAL_C` C2): `pid`'s `surveil` of a Rung reached a finding band this season, `e` happened at that Rung or under it,
+    and his keyed draw at `surveil_watch_rate[band]` admits him (`_surveil_band`). He watched it himself: `firsthand` (`witness_channels.claim_source`)."""
+    return _surveil_band(w, e, pid) is not None
+
+
+def _terms_surveil(w: "World", e, pid) -> tuple:
+    """WHAT A WATCH SHOWS: `finding_terms[band]`'s terms of the band that admitted him (`_surveil_band`), within the channel's `supplied_by` row -- one mask, the
+    finder's. A Partial watch withholds the hand."""
+    band = _surveil_band(w, e, pid)
+    return () if band is None else tuple(t for t in TERMS_SUPPLIED_BY[WATCH_CHANNEL] if t in FINDING_TERMS.get(band, ()))
+
+
+def channel_shows(w: "World", e, pid, ch: str) -> frozenset:
+    """THE TERMS CHANNEL `ch` SHOWS `pid` OF `e` -- `observation_terms.supplied_by[ch]`, narrowed by the channel's own mask where it has one (`_terms_<ch>`, found by
+    derived name; `surveil`'s is its band's). The one owner `seen_of` and `loop/witness.py`'s hand test both ask."""
+    mask = CHANNEL_TERM_MASKS.get(ch)
+    return frozenset(TERMS_SUPPLIED_BY[ch] if mask is None else mask(w, e, pid))
+
+
 def _seat_news(w: "World") -> str:
     """`Fixtures.seat_news`, held to `rosters.yaml: seat_news_arms` (H-214): an unknown arm raises rather than reading as
     `realm`, the control."""
@@ -719,6 +788,8 @@ for _c in sorted(WITNESS_CHANNELS):
                 "absent predicate must REFUSE, never quietly match nobody")
     CHANNEL_PREDICATES[_c] = _fn
 del _c, _fn
+# v12 B26.15: A CHANNEL MAY MASK WHAT IT SHOWS PER WITNESS (`_terms_<channel>`, found by derived name, optional); `channel_shows` reads it.
+CHANNEL_TERM_MASKS = {_c: globals()[f"_terms_{_c}"] for _c in WITNESS_CHANNELS if f"_terms_{_c}" in globals()}
 
 
 def live_channels(mode: str) -> tuple:
@@ -1210,7 +1281,7 @@ def seen_of(w: "World", e: "Event", act, pid: str, mode: str, unseen: frozenset 
         shown = set(OBSERVATION_TERMS)
     else:
         admitted = [c for c in live_channels(mode) if CHANNEL_PREDICATES[c](w, e, pid)]
-        shown = {t for c in admitted for t in TERMS_SUPPLIED_BY[c]}
+        shown = {t for c in admitted for t in channel_shows(w, e, pid, c)}
     return seen_showing(w, e, act, pid, shown - unseen)
 
 

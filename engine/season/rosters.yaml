@@ -404,10 +404,15 @@ rosters:
       the event id (S28's knot deposit). §C.6 separates the two (*"change claims about self; via a
       knot, the partner's deposits"*) and one channel cannot. A placed actor is credited first by
       presence (`co_located`).
+      `surveil` IS SECOND (v12 B26.15, `14_VERBS_PHYSICAL_C` C2; [ASSUMPTION; medium; Jordan to correct; revert: drop the value and its
+      `claim_source:` and `observation_terms.supplied_by` rows]): a watcher whose `surveil` of a Rung reached a finding band this season is
+      admitted to an Event at that Rung or under it, on a keyed draw at `Fixtures.surveil_watch_rate[band]`, and sees the terms
+      `finding_terms[band]` shows (`epistemic._ch_surveil`, `_terms_surveil`). He watched it himself, so it is `firsthand`, ranked after presence.
     ordered: true
-    values: [co_located, witness_key, document_key, reach, post_remit]
+    values: [co_located, surveil, witness_key, document_key, reach, post_remit]
     claim_source:
       co_located:   firsthand
+      surveil:      firsthand
       witness_key:  firsthand_via_knot
       document_key: told_by
       reach:        told_by
@@ -1566,6 +1571,7 @@ rosters:
       predicate: seen
     supplied_by:
       co_located:   [stratum, marks, who, why]
+      surveil:      [stratum, marks, who]    # v12 B26.15: the most a watch shows; `epistemic._terms_surveil` masks it to `finding_terms[band]`
       witness_key:  [stratum, who, why]
       document_key: []
       post_remit:   [stratum]
@@ -3665,6 +3671,17 @@ rosters:
       so no scene is spent on a `survey.refused` he could have known. The loader (`data/verbs.py::OWN_FACTION_DECLINES`) refuses a member the table lacks.
       When CHAR's single own-state decline lands this line folds into it. [ASSUMPTION; medium; Jordan to correct; revert: drop the line.]
     values: [survey]
+
+  own_presence_declines:
+    source: >-
+      v12 B26.15 (`14_VERBS_PHYSICAL_C` C2): `surveil` forms only on the place the watcher stands in.
+    note: >-
+      WHICH VERBS A PERSON FORMS ONLY ON A REFERENT THAT IS THE OBJECT OF ONE OF HIS OWN LIVE `contain` TENURES -- the rung he stands in, which
+      the row's `present_at` conjunct asks of the world (`presence`, the exact rung). A list of verbs, `own_faction_declines`' shape (the row's
+      `own_hold_declines` sibling was deleted at B10.61). Read in `decision/options.py::opening_set`, person-side and World-free (his own Tenures).
+      It NARROWS the referents and widens nothing, so no scene is spent on a `present_at` refusal he could have known. The loader
+      (`data/verbs.py::OWN_PRESENCE_DECLINES`) refuses a member the table lacks. [ASSUMPTION; medium; Jordan to correct; revert: drop the line.]
+    values: [surveil]
 
   command_declines:
     source: >-

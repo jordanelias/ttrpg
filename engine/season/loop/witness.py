@@ -48,7 +48,7 @@ from ..data.rosters import QUESTIONED_ABOUT, QUESTIONING_KEY
 # CONVENTION, no scan reads this step's person reads; AX-7's governors are widened by hunk H-L0-11.
 from ..epistemic import (SEEN_PREDICATE, _public_edge_ends, act_refs, changes_only_held_claims,
                          claim_subjects, deposit_anchor, held_claim_ids, holds_trail, live_channels,
-                         non_anchor_subjects, notice, notice_on, observers_for, seen_of, seen_showing, seen_subject)
+                         non_anchor_subjects, notice, notice_on, observers_for, seen_of, seen_showing, seen_subject, channel_shows)
 from ..queries import cache, world_q
 from ..queries.person_q import LedgerReader, addressed_to, addressees_of, conflict, content_value, ledger_weigh, lossy_copy, refracted_confidence   # `content_value`: moved to person_q at B11.71, still importable from here
 from ..queries.world_q import hold_force
@@ -695,7 +695,12 @@ def witness(self, token: Token, events: list[Event]) -> int:
     # deposited -- *something happened here and I know nothing about it* is `R8.5`'s document
     # holder exactly.
     seen_by: dict = {}
+    # v12 B26.15: WHERE THE CREDITED CHANNEL'S OWN MASK WITHHOLDS THE HAND IT WOULD SUPPLY (`epistemic.channel_shows`: a Partial watch, `_terms_surveil`), the pair is
+    # deposited as a Partial notice is -- the deed and not the hand. Read here, before the parallel map, for `seen_by`'s reason (the mask reads barrier caches).
+    hand_masked: set = set()
     for pid, e, _ch in fan:
+        if mode != "total" and HAND_TERM in TERMS_SUPPLIED_BY[_ch] and HAND_TERM not in channel_shows(w, e, pid, _ch):
+            hand_masked.add((pid, e.id))
         subj = seen_subject(w, e, pid, mode)
         seen_by[(pid, e.id)] = (None if subj is None
                                 else (subj, seen_of(w, e, self.act_of.get(e.id), pid, mode, frozenset((HAND_TERM,)) if noticed.get((pid, e.id)) == NOTICE_PARTIAL else frozenset())))
@@ -923,10 +928,12 @@ def witness(self, token: Token, events: list[Event]) -> int:
         ungraded = _ungraded(VERB_TABLE.get(getattr(self.act_of.get(e.id), "verb", None)))
         # B11.58 (CP-T06-09): a channel that shows `who` files a covered deed under the actor, not the alias (`deposit_anchor`).
         # B11.66: A PARTIAL NOTICE KEEPS THE DEED AND NOT THE HAND (`_found_claims`' Partial shape): the anchor is not filed under the actor and the claim about the anchor is dropped.
-        hand_seen = HAND_TERM in TERMS_SUPPLIED_BY[channel] and noticed.get((pid, e.id)) != NOTICE_PARTIAL
+        # v12 B26.15: AND A CHANNEL WHOSE OWN MASK WITHHELD THE HAND (`hand_masked`, above) keeps the deed and not the hand, the same shape.
+        masked = noticed.get((pid, e.id)) == NOTICE_PARTIAL or (pid, e.id) in hand_masked
+        hand_seen = HAND_TERM in TERMS_SUPPLIED_BY[channel] and not masked
         subjects = (() if only is not None or e.kind in UNDEPOSITED_KINDS else
                     claim_subjects(w, e, claim_rule, act_refs(self.act_of.get(e.id)), deposit_anchor(w, e, hand_seen)))
-        if not hand_seen and noticed.get((pid, e.id)) == NOTICE_PARTIAL:
+        if masked:
             subjects = non_anchor_subjects(subjects, anchor_of(w, e))
         for n, subj in enumerate(subjects):
             if ungraded and _holds_live(w, p, subj, e.kind, True):

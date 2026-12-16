@@ -31,3 +31,118 @@ def test_examine_forms_on_the_site_where_he_stands(monkeypatch):
     monkeypatch.undo()
     other = next(pid for pid, q in w.persons.items() if world_q.place_of(w, pid) != "D")
     assert world_q.sites_here(w, w.persons[other]) == (), "control: another rung, no Site"
+
+
+# ---------------------------------------------------------------------------------------------------------------------------------------------------
+# v12 B26.15 (`14_VERBS_PHYSICAL_C` C2): `surveil` FORMS ON THE PLACE HE STANDS IN, AND A WATCH THAT FINDS ADMITS THE WATCHER, BY A DRAW, TO WHAT HAPPENS THERE.
+# THE WORLD: `tiny_world`; the watcher (`p_high`) stands in the settlement `S`, a bystander is placed beside him, and the giver (`p_low`) and the receiver (`p_mid`)
+# stand in the hearth `Hh` under `S` -- so presence (`co_located`) never admits the watcher to the gift. Each act is folded at a named band through the real `_fold`
+# and witnessed through `SeasonDriver.witness` (`scenarios.hand_over`'s shape, with the band a parameter and the act recorded as `resolve` records it).
+# ---------------------------------------------------------------------------------------------------------------------------------------------------
+from ..boot.realm import place_person
+from ..data.fixtures import DEFAULT_FIXTURES
+from ..data.matrix import Step, WriteClass
+from ..decision import options as O
+from ..harness import probes as P
+from ..harness.flat_fold import flat_fold
+from ..harness.scenarios import hear
+from ..loop.driver import SeasonDriver, mint_token
+from ..seam import Resolution
+from ..state.carriers import Act, Record, Tenure
+
+WATCHER, GIVER, TAKER, BY = "p_high", "p_low", "p_mid", "p_by"
+EVERY_BAND_ONE = {"Overwhelming": 1.0, "Success": 1.0, "Partial": 1.0}     # the control: the band alone admits
+
+
+def _fold(w, d, act, band):
+    w.step = Step.RESOLVE
+    out = d._fold(w, mint_token(w, WriteClass.ACTS), act, Resolution(band, {}))
+    w.log.extend(out)
+    d.act_of.update({e.id: act for e in out})
+    w.step = Step.WITNESS
+    d.witness(mint_token(w, WriteClass.INTERIOR), out)
+    return out
+
+
+def _watched_gift(band, rates=EVERY_BAND_ONE, seed=1):
+    """Lap 1: the watcher's `surveil` of `S` folded at `band` (`None`: no watch). Lap 2, the same season: the giver hands a paper to the receiver in `Hh`."""
+    w = flat_fold(P.tiny_world(DEFAULT_FIXTURES.sweep("surveil_watch_rate", rates)))
+    w.world_seed = seed
+    place_person(w, BY, "a bystander", "S")
+    d = SeasonDriver(w)
+    watch = _fold(w, d, Act(id="watch", actor=WATCHER, verb="surveil", payload={"subject": "S"}), band) if band else []
+    w.records["rec_g"] = Record("rec_g", "Hh", "text")
+    w.add_tenure(Tenure("t_hold_g", GIVER, "rec_g", "hold", since=0))
+    (gift,) = _fold(w, d, Act(id="gift", actor=GIVER, verb="give", payload={"subject": "rec_g", "to": TAKER}), "Success")
+    return w, watch, gift
+
+
+def _of(w, pid, eid_kind):
+    return [c for c in w.persons[pid].ledger if c.predicate == eid_kind]
+
+
+def test_surveil_forms_only_on_the_rung_he_stands_in(monkeypatch):
+    """A man in `S` who has heard of `Hh` and `D` is offered `surveil` on `S` alone, through the real formation (`place_here`'s stamp, `own_presence_declines`).
+    CONTROLS: with the decline emptied he is offered `Hh` too (the place he has heard of, which the fold refuses for presence); with the stamp emptied, not `S`."""
+    w = flat_fold(P.tiny_world())
+    hear(w, WATCHER, "Hh")
+    hear(w, WATCHER, "D")
+    p = w.persons[WATCHER]
+    view = View(p.id, [], w.fixtures.get("view_k"))
+
+    def surveils():
+        return sorted({c.subject for q in world_q.questions_for(w, p) for c in opening_set(p, view, q, w.fixtures) if c.verb == "surveil"})
+    assert surveils() == ["S"]
+    monkeypatch.setattr(O, "OWN_PRESENCE_DECLINES", frozenset())
+    assert surveils() == ["Hh", "S"], "control: the decline is what narrows it"
+    monkeypatch.undo()
+    monkeypatch.setattr(world_q, "place_here", lambda w, p: ())
+    assert surveils() == [], "control: the stamp is what forms it"
+
+
+def test_a_watch_admits_the_watcher_to_the_deed_under_the_place():
+    """At Success the watcher, whom presence does not admit, holds the gift anchored on the giver, firsthand, and sees the giver's hand; at Partial he holds the gift
+    and not the hand (no claim on the giver; his `seen` names no one). CONTROL: with no watch he holds nothing of the gift, so the deposit is the watch's."""
+    w, (made,), gift = _watched_gift("Success")
+    assert made.kind == "finding.made" and made.degree == "Success"
+    assert [(c.subject, c.source) for c in _of(w, WATCHER, gift.kind) if c.subject == GIVER] == [(GIVER, "firsthand")]
+    assert any(c.value.who == GIVER for c in _of(w, WATCHER, "seen") if c.subject == TAKER)
+    w, _, gift = _watched_gift("Partial")
+    held = _of(w, WATCHER, gift.kind)
+    assert held and GIVER not in {c.subject for c in held}, "Partial: the deed and not the hand"
+    assert all(c.value.who is None for c in _of(w, WATCHER, "seen") if c.subject == TAKER)
+    w, _, gift = _watched_gift(None)
+    assert _of(w, WATCHER, gift.kind) == [], "control: without the watch he holds nothing of the gift"
+
+
+def test_a_failed_watch_is_seen_by_those_present():
+    """At Failure the watcher learns nothing of the gift, and the bystander beside him holds `watcher.seen`, whose `seen` names the watcher (`watcher.seen`,
+    the Exposure half). CONTROL: a watch at Success makes no such deposit."""
+    w, watch, gift = _watched_gift("Failure")
+    assert {e.kind for e in watch} == {"finding.none", "watcher.seen"}
+    assert _of(w, WATCHER, gift.kind) == []
+    seen_ev = next(e for e in watch if e.kind == "watcher.seen")
+    assert _of(w, BY, "watcher.seen")
+    assert any(c.value.who == WATCHER for c in _of(w, BY, "seen") if c.when == seen_ev.emitted_at)
+    w, _, _ = _watched_gift("Success")
+    assert _of(w, BY, "watcher.seen") == [], "control: a watch that finds is not seen"
+
+
+def test_the_draw_not_the_band_admits():
+    """At the shipped rates a Success watch admits the watcher to the gift at some world seeds and not at others (a share, not a lock), the admitting seeds pinned
+    (the key is `(event id, "surveil.watch:<watcher>")` at the seed and tick; `04` PART D 35: a new draw moves no other). CONTROL: at 1.0 every seed admits him."""
+    def admitted(rates):
+        out = []
+        for s in range(12):
+            w, _, gift = _watched_gift("Success", rates, s)
+            if any(c.subject == GIVER for c in _of(w, WATCHER, gift.kind)):
+                out.append(s)
+        return out
+    shipped = admitted(DEFAULT_FIXTURES.get("surveil_watch_rate"))
+    assert 0 < len(shipped) < 12, shipped
+    assert shipped == PINNED_ADMITTED, shipped
+    assert admitted(EVERY_BAND_ONE) == list(range(12)), "control: at rate 1.0 the band alone admits"
+
+
+#: The world seeds (of 0..11) at which the shipped Success rate (0.5) admits the watcher to the gift, read at B26.15. A change to the key or the stream moves it.
+PINNED_ADMITTED = [2, 3, 5, 6, 9]
