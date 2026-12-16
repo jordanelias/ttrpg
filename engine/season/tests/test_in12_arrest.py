@@ -232,7 +232,7 @@ def test_in12_5_the_party_gap_emits_the_counterparty_kind_not_the_union():
     for pool, refused in ((0, True), (30, False)):
         w, d = _world()
         _warrant_to_watchman(w, d)
-        mp.setattr(sigma, "faculty", lambda w_, p, verb, _pool=pool: _pool if p.id == WATCHMAN else real(w_, p, verb))
+        mp.setattr(sigma, "faculty", lambda w_, p, verb, skill=None, _pool=pool: _pool if p.id == WATCHMAN else real(w_, p, verb, skill=skill))
         try:
             out = _fold(w, d, _act("a1", "arrest", WATCHMAN, WATCH, subject=PRISONER))
         finally:
@@ -540,7 +540,9 @@ def test_a_witness_holding_a_petition_commits_to_the_charge_it_names():
     assert [a.payload["subject"] for a in acts] == ["prop_charge"], [(a.verb, a.payload) for a in acts]    # on the charge; never on the petition
     assert _kinds(_fold_scenes(w, d, scenes)) == ["commitment.made"]
     w, d, formed = _charge_chain()
-    with mock.patch.object(world_q, "propositions_heard", lambda w_, p_: ()):
+    # B25.05: a held petition is itself an occasion (`petition_held`: `petitions_held` stamps its terms as the class `World.class_of` gives them, here `Proposition`), a second
+    # route the question stamps the charge by; blanked beside `propositions_heard`, so what is left to form the `commit` is `terms_sourced.commit`'s petition route alone.
+    with mock.patch.object(world_q, "propositions_heard", lambda w_, p_: ()), mock.patch.object(world_q, "petitions_held", lambda w_, p_: ()):
         acts, q, scenes = formed(WATCHMAN, "rec:pt1")
         assert "prop_charge" not in [r for r, _k in q.classes], q.classes                   # no other route stamps it: the held petition is the only one left
         assert [a.payload["subject"] for a in acts] == ["prop_charge"], "the held petition alone formed no commit on its charge"

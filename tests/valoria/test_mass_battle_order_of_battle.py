@@ -33,7 +33,7 @@ SEEDS = tuple(range(40, 52))     # twelve: the engine's losses are one-sided per
 
 def _record(oobs=None, **kw):
     base = dict(weights=((10,), (10,)), territory=None, fort_level=0.0, stances=(0.0, 0.0), walls_dr=None,
-                origin=None, loyalties=(0.0, 0.0), loyalty_gain=0, geography={}, condition_scale=SCALE)
+                origin=None, geography={}, condition_scale=SCALE)
     base.update(kw)
     return MassBattleInput(**base, **({} if oobs is None else {'orders_of_battle': oobs}))
 

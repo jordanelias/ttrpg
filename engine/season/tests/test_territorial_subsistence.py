@@ -70,11 +70,12 @@ WEIGHTS = P.DEFAULT_FIXTURES.get("subsistence_weight")
 # B12a.54: the shipped realm is `endowment_mode` `ground`, where the harbour towns hold stock at build and only the others are short at the first draw.
 # A test whose assertion is the `uniform` arm's world-gen artefact (EVERY larder empty at build, so EVERY cohort short at the first draw, none in
 # surplus at the second) builds its realm with this fixture: the arm is named at each of them.
-UNIFORM = P.DEFAULT_FIXTURES.sweep("endowment_mode", "uniform")
+# R04.c2d: these read the hunger fall and the lord who does not eat, so the spell, the mend and the tend share are at their controls
+UNIFORM = P.DEFAULT_FIXTURES.sweep("endowment_mode", "uniform").sweep("illness_rate", 0.0).sweep("age_step", 0.0).sweep("body_mend", False)
 # B12a.55: the shipped realm seeds each seat rung with `granary_seasons` 4 of the deficit, so NO cohort is short at the first draw. A test whose
 # assertion is the `granary_seasons` 0 arm's world-gen artefact (the highland and other cohorts short at season 0 under `ground`, B12a.54's realm) builds
 # its realm with this fixture: the arm is named at each of them.
-NO_GRANARY = P.DEFAULT_FIXTURES.sweep("granary_seasons", 0)
+NO_GRANARY = P.DEFAULT_FIXTURES.sweep("granary_seasons", 0).sweep("illness_rate", 0.0).sweep("age_step", 0.0).sweep("body_mend", False)
 # B12a.62: the shipped realm is `hunger_severity_draw` True, where each short cohort's fall is a drawn multiple of `body_step x units short`. A test whose
 # assertion is the `False` arm's arithmetic (every short cohort falls by exactly `body_step x its shortfall`) builds its realm with these two (the control
 # arm of the draw swept onto `UNIFORM` / `NO_GRANARY`): the arm is named at each of them.
@@ -107,8 +108,8 @@ def _cohorts(w) -> dict:
 
 
 def _population_cohorts(w) -> dict:
-    """The settlement cohorts, `cohorts.yaml`'s population rows: the guard cohorts (B21b.02: `guards` ships on) are posted beside a principal, hold no pursuit
-    vector (`seat_guards`: "a guard is a cohort, not a character") and are not the population file's rows."""
+    """The settlement cohorts, `cohorts.yaml`'s population rows: the guard cohorts (B21b.02: `guards` ships on) are posted beside a principal
+    and are not the population file's rows (S-R06.ch.04: they hold their home territory's temperament, read by its own test below)."""
     return {pid: p for pid, p in _cohorts(w).items() if not pid.startswith(COHORT_PREFIX + "guard_")}
 
 
@@ -779,6 +780,23 @@ def test_se06_every_cohort_holds_a_vector_and_two_of_one_territory_are_identical
     want = len({round(r["alpha"] / (r["alpha"] + r["beta"]), 9) for r in rows})     # equal ratio, equal vector
     got = len({tuple(sorted(v[0].items())) for v in by_terr.values()})
     assert got == want > 1, (got, want)         # as many distinct vectors as the source gives distinct ratios
+
+
+def test_se06_a_guard_holds_the_temperament_of_the_territory_it_lives_in(realm):
+    """S-R06.ch.04: a guard cohort holds a vector (it no longer chooses by the dice alone), and that vector is the one the
+    rule yields from the row of the territory containing the town it RESIDES in, recomputed here, not read off a neighbour."""
+    rows = {f"terr_{r['territory']}": r for r in temperament_rows()}
+    home = world_q.residence_of(realm)
+    checked = 0
+    for pid, p in _cohorts(realm).items():
+        if not pid.startswith(COHORT_PREFIX + "guard_"):
+            continue
+        terr = world_q.parent_of(realm, home[pid])
+        row = rows[terr]
+        assert _agree(p.pursuits, _expected(row["alpha"], row["beta"])), (pid, terr, p.pursuits)
+        assert p.conviction == {}, f"{pid} holds a creed"
+        checked += 1
+    assert checked == 3, f"{checked} guard cohorts were checked; `cohorts.yaml: guards` has 3 rows"
 
 
 def _planted(tmp_path, monkeypatch, text: str) -> None:

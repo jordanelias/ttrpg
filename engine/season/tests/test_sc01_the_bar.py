@@ -32,6 +32,7 @@ import pytest
 
 from ..data import files
 from ..data.arrangements import ARRANGEMENTS
+from ..data.rosters import ENDING_VERDICT
 from ..harness import probes as P
 from ..harness.governance_spine import ACCUSED, ACCUSER, ACCUSER_SEAT, build_hearing
 from ..harness.scenarios import HEARING_VERBS
@@ -100,7 +101,7 @@ def _bar(worlds: list) -> None:
             # THE DETERMINING EVENT CARRIES ITS TERMS: the sitting it was graded by (`ending` holds the arrangement and a verdict) and the edge it opened on the accused,
             # graded the Event's own band, with the term the disposal runs for. (`terms` is no key of a proceeding's `ending`: `queries/inputs.py::UNWRITTEN` keeps the
             # roll's `terms` out of it, and a margin provider's `((key, value), ...)` ending is another shape.)
-            assert world_q.ending_arrangement(e) is not None and world_q.ending_verdicts(e), e.ending
+            assert world_q.ending_arrangement(e) is not None and any(x[0] == ENDING_VERDICT for x in e.ending), e.ending
             opened = [edges[r.subject] for r in e.changes if r.subject in edges]
             termed += any(t.subject == ACCUSED and t.degree == e.degree and t.term is not None for t in opened)
     assert bound > 0 and termed == bound, (bound, termed)
@@ -121,9 +122,13 @@ def test_a_verdict_can_be_lost_on_the_shipped_hearing():
 # RE-PICKED AT B25.09, seeds [1, 4] -> [2, 4]: the case file now carries its opener's charge (`open_case`'s named `charge` conjunct), the hearing's courses moved, and at seed 1 the sitting no longer binds.
 # THE SWEEP, `_hearing(s)` and `_determinations`, seeds 0 to 11, `PYTHONHASHSEED=0`, run once and not kept: a sitting binds at 2, 4, 5, 6, 7 and 9 (before, at 1, 2, 4, 5, 6, 7 and 9); 4 is kept and the
 # first new one, 2, replaces 1. A selected-seed existence claim, not a rate. [ASSUMPTION; medium; Jordan to correct; revert: seed 1, with B25.09 undone.]
-@pytest.mark.parametrize("seed", [2, 4])
+# RE-PICKED AGAIN at the B25 merge (#677), seeds [2, 4] -> [2, 9]: B25's later items (the docket's Matter class, the petition's seat-holder, `utter` typed) moved the hearing's courses and at seed 4 the sitting no longer binds.
+# THE SWEEP, as above (`_hearing(s)` and `_determinations`, seeds 0 to 11, `PYTHONHASHSEED=0`, run once and not kept): a sitting binds at 2, 9 and 11; 2 is kept and the first new one, 9, replaces 4.
+# A selected-seed existence claim, not a rate. [ASSUMPTION; medium; Jordan to correct; revert: seed 4, with B25 undone.]
+# RE-PICKED AT R07.ch's merge, seeds [2, 9] -> [8, 9]: B45.05's cells (R07.ch) are one cause of seed 2 no longer binding (cells reverted, it binds; the other flips were not tried one by one). THE SWEEP, as above, seeds 0 to 11, `PYTHONHASHSEED=0`, run once and not kept: a sitting binds at 8, 9 and 11. [ASSUMPTION; medium; Jordan to correct]
+@pytest.mark.parametrize("seed", [8, 9])
 def test_the_hearing_with_zero_authored_acts_runs_twice_byte_identical(seed):
-    """Two runs of the same seeded hearing, every act the chooser's, hash the same (seeds 2 and 4 are two whose sitting binds, so the run reaches an edge)."""
+    """Two runs of the same seeded hearing, every act the chooser's, hash the same (seeds 8 and 9 are two whose sitting binds, so the run reaches an edge)."""
     hashes = []
     for _ in range(2):
         w, chosen, premise = _hearing(seed)

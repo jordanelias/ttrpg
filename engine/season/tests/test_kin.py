@@ -1,0 +1,49 @@
+"""B37p.01 -- `kin`, a releasable Tenure kind and its authored edges (CP-T10-06, AM-F-01).
+
+Three tests, each observing game state: the realm's two authored Princess-Doux edges, the cast loader's refusal of a `kin:` row naming an absent
+id, and the one-sidedness of `release` on a spouse edge (`loop/effects_governance.py::_eff_release` closes only the actor's own edge).
+"""
+import pytest
+
+from engine.season.boot.realm import build_realm
+from engine.season.data import cast
+from engine.season.data.matrix import WriteClass
+from engine.season.data.rosters import RELEASABLE_KINDS
+from engine.season.gaps import Unspecified
+from engine.season.loop.driver import SeasonDriver, mint_token
+from engine.season.state.carriers import Act
+
+PRINCESS, DOUX = "p_npc_030", "p_npc_011"
+
+
+def _kin(w):
+    return [(t.subject, t.object, t.payload) for p in w.persons.values() for t in p.tenures if t.kind == "kin" and t.live]
+
+
+def test_princess_doux_two_kin_edges_at_build():
+    w = build_realm(0)
+    assert "kin" in RELEASABLE_KINDS
+    assert sorted(_kin(w)) == [(DOUX, PRINCESS, "spouse"), (PRINCESS, DOUX, "spouse")]
+
+
+def test_kin_row_naming_an_absent_id_raises(monkeypatch):
+    rows = {k: dict(v) for k, v in cast.load().items()}
+    rows["NPC-030"]["kin"] = [{"to": "NPC-999", "as": "spouse"}]
+    monkeypatch.setattr(cast, "_CACHE", rows)
+    with pytest.raises(Unspecified):
+        cast.load()
+    rows["NPC-030"]["kin"] = [{"to": "NPC-011", "as": "cousin"}]       # the role is a roster member too
+    with pytest.raises(Unspecified):
+        cast.load()
+
+
+def test_release_of_a_spouse_edge_is_one_sided():
+    w = build_realm(0)
+    d = SeasonDriver(w)
+    mine = next(t for t in w.persons[PRINCESS].tenures if t.kind == "kin" and t.object == DOUX)
+    hers = next(t for t in w.persons[DOUX].tenures if t.kind == "kin" and t.object == PRINCESS)
+    out = d.resolve(mint_token(w, WriteClass.ACTS),
+                    [Act(id="rel", actor=PRINCESS, verb="release", payload={"subject": DOUX})],
+                    contest_max_depth=w.fixtures.get("contest_max_depth"))
+    assert "tenure.closed" in {e.kind for e in out}, [e.kind for e in out]
+    assert not mine.live and hers.live

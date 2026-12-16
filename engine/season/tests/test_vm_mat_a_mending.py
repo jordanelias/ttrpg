@@ -13,11 +13,16 @@ from fractions import Fraction
 
 import pytest
 
+from ..data.fixtures import DEFAULT_FIXTURES
 from ..data import rosters
 from ..loop.effects_economy import _fall, _rise
 from ..loop.effects_shared import _scaled
 from ..seam.contest import Resolution
 from .test_in12_step9 import SITE, _world
+
+import pytest
+
+pytestmark = pytest.mark.notice_off      # R07.fi B98.18: `notice_arm` ships `on`; this file reads what a bystander deposits
 
 WINNING = ("Overwhelming", "Success", "Partial")
 
@@ -86,6 +91,7 @@ from ..data.verbs import VERB_TABLE, WOUNDED_CLASS
 from ..decision import assemble
 from ..decision.options import opening_set
 from ..loop import resolve as _resolve_mod
+from ..harness.flat_fold import journeys_arrive
 from ..queries import world_q
 from ..data.matrix import WriteClass
 from ..loop.driver import mint_token
@@ -96,6 +102,7 @@ from .test_in10_record_operands import _acts, _resolve
 def _hurt_world(seed: int = 0):
     """`tiny_world` with the patient at a quarter of the scale and the tender holding the Observation of it (the newest `(patient, "body", v)` claim)."""
     w, d = _world()
+    w.fixtures = w.fixtures.sweep("tend_share", 1.0)       # R04.c2d B37p.04: these ask the band and the witness, not the pace; 1.0 is the whole headroom
     w.world_seed = seed
     scale = w.fixtures.get("condition_scale")
     w.persons[PATIENT].body = scale // 4
@@ -455,6 +462,8 @@ def test_a_failed_sabotage_is_a_deed_seen(monkeypatch):
     assert any(c.predicate == "sabotage.seen" for c in w.persons[DUKE].ledger)
     # and a man at the Site holds the deed naming him
     monkeypatch.undo()                                                           # his walk to `S` is a task row drawn on its own: the band is planted for the sabotage alone
+    journeys_arrive(monkeypatch)                                                 # B22.08: and so is the walk itself (`move` contests `a task`): planted to arrive
+    monkeypatch.setitem(DEFAULT_FIXTURES._v, "notice_arm", "off")                # `undo` took the file mark's arm with it (R07.fi B98.18)
     w, d = _resented_world()
     acts = _sabotage_on_wall(w)
     assert [e.kind for e in step(w, d, Act(id="by_mv", actor="p_other", verb="move", payload={"to": "S"}))] == ["travel.moved"]
@@ -467,7 +476,7 @@ def test_a_failed_sabotage_is_a_deed_seen(monkeypatch):
 
 def test_watch_is_the_guard_weight_at_the_fabrics_rung():
     """The raw `watch` operand (OBS member 22): `world_q.guard_weight` of the site's rung, for the row offered to `Resented` and no other, listed once `watch_step` weighs it.
-    CONTROL: at `watch_step` 0 (shipped) it is not listed, so the base difficulty reads as before; an unguarded rung weighs nothing even at a step that does."""
+    CONTROL: at `watch_step` 0 it is not listed, so the base difficulty reads as before; an unguarded rung weighs nothing even at a step that does."""
     raw = lambda w, verb="sabotage": dict((n, v) for n, v, _s in contest_input(w, [DUKE], verb=verb, subject=WALL).obstacle_operands).get("watch", 0.0)
     guard = lambda w: (P.plant_cohort(w, "c_guard", "S", weight=3), w.add_tenure(Tenure("t_guard_oath", "c_guard", "off_duke", "oblige", 0)))
     w, _d = _resented_world()
@@ -478,8 +487,9 @@ def test_watch_is_the_guard_weight_at_the_fabrics_rung():
     assert weight > 0 and raw(w) == float(weight)
     assert raw(w, verb="restore") == 0.0 and raw(w, verb="tend") == 0.0      # no other row reads it
     ctl, _d = _resented_world()
+    ctl.fixtures = ctl.fixtures.sweep("watch_step", 0.0)
     guard(ctl)
-    assert world_q.guard_weight(ctl, "S") == weight and raw(ctl) == 0.0       # `watch_step` 0.0 shipped: the term is not listed
+    assert world_q.guard_weight(ctl, "S") == weight and raw(ctl) == 0.0       # `watch_step` swept to 0: the term is not listed
 
 
 def test_a_partial_on_one_unit_of_headroom_still_moves_it(monkeypatch):

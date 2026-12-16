@@ -8,3 +8,8 @@ scale:
     and the institution''s own reach is realm-wide): `one_line` is explicit: the contested action ''automatically
     echoes into faction-scale state on every roll'' -- the case names the faction scale itself as its
     own mechanism.'
+# B39.14 (`CORE_case` edit 5): the case's span as a whole number of seasons; the source states it as prose ('n/a').
+# A span-only `setup:` names the `template` base and states no delta, so the world is `build_at`'s, unchanged.
+setup:
+  base: template                  # status: seed [ASSUMPTION; drafted for Jordan's correction] -- a span-only row: `build_at`'s world, no delta
+  span_seasons: 1                 # status: seed [ASSUMPTION; drafted for Jordan's correction] -- the source names no in-fiction span longer than one sitting, so one season, the fewest the loader admits

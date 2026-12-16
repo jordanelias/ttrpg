@@ -5,7 +5,7 @@ half-matrix loaded and refused at import (ED-IN-0251 R1/R2).
 affiliation_roster`, each intensity an int on that block's `scale:` (the ceiling is full intensity).
 Two affiliations can be held at full intensity at once -- that is R2's point, the old Truth pole's two
 ends become two holdings -- and whether that strains the person is `rosters.yaml: tables.incompatible`,
-read here once. The strain itself is DERIVED where it is asked (`queries/person_q.py::confliction`),
+read here once. The strain itself is DERIVED where it is asked (`queries/person_q.py`'s `INCOMPATIBLE` readers),
 never stored (R1).
 
 ⚠ ONE OWNER PER RULE, COMPOSED RATHER THAN COPIED (`CLAUDE.md` §8): membership is
@@ -44,7 +44,7 @@ def conviction_map(raw, where: str = "Person.conviction") -> dict:
     held fixed-point int on the ruled 0-5 spine. A ZERO IS KEPT (IN-63): on `affiliation_roster`'s
     0-5 scale 0 is the rejected pole -- a position the person has considered and holds against --
     which is not the same as an affiliation never considered (an absent key). Every reader of the
-    mapping asks `queries/person_q.py::stands_for` which positions are HELD (at `Fixtures held_reading`: above 0 under `any`, the shipped
+    mapping asks `queries/person_q.py::stands_for` which positions are HELD (the yes/no readers; `care` and `sigma._holds` read a magnitude) (at `Fixtures held_reading`: above 0 under `any`, the shipped
     control; above the midpoint under `stands`), so a stored 0 strains nothing, is scarred by nothing and receives no
     crisis. A person holding nothing authored still reads `conviction={}`. Keys are sorted, so two
     sources holding the same vector produce the same dict in the same iteration order (the content
@@ -94,7 +94,7 @@ def _load_incompatibility(cells: Optional[dict] = None) -> dict:
     without touching the file. Refused, each because the failure would otherwise be SILENT:
       * an unrostered affiliation on either side -- a pair no person can hold, read by nothing
         (`_check_sparse_table`);
-      * a table with no `true` cell -- every confliction is 0 and the mechanism is inert while
+      * a table with no `true` cell -- every strain is 0 and the mechanism is inert while
         passing every test (`_check_sparse_table`'s all-zero check);
       * a self-pair -- an affiliation cannot strain against itself;
       * a pair keyed under both orders -- a half-matrix keys each pair once, and two cells for one
@@ -112,7 +112,7 @@ def _load_incompatibility(cells: Optional[dict] = None) -> dict:
             if a == b:
                 raise Forbidden(
                     f"incompatible[{a}][{b}] pairs an affiliation with itself", "rosters.yaml",
-                    needs="drop the cell", law="ED-IN-0251 R1 -- confliction is between two holdings")
+                    needs="drop the cell", law="ED-IN-0251 R1 -- strain is between two holdings")
             pair = frozenset((a, b))
             if pair in seen:
                 raise Forbidden(

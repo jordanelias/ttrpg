@@ -644,7 +644,10 @@ REVOCATION_RULES = {"rung_above_same_faction": lambda w, actor, seat, off: seate
                     "same_rung_same_faction": lambda w, actor, seat, off: seated_on_the_same_rung(w, seat, off),
                     # v11 CR-37 (B21c.05) step 3: the revoking seat belongs to a body named in `rosters.yaml: concurring_bodies` (the Holy
                     # See). STRUCTURAL, as ruling (3) is; the motion half is the record conjunct (`CONCURRED_BASES`, below), not here.
-                    "joint_concurrence": lambda w, actor, seat, off: seat.body in CONCURRING_BODIES}
+                    "joint_concurrence": lambda w, actor, seat, off: seat.body in CONCURRING_BODIES,
+                    # B23.02 (A-58, C3-L7): the actor holds the rung the seat is anchored on -- `seated_on_the_rung_above_in_holdings`'s second
+                    # conjunct alone, because a seizer holds no seat above a seized territory.
+                    "holder_of_rung": lambda w, actor, seat, off: in_holdings(w, actor, off.rung)}
 # v11 CR-37 (B21c.05) step 4: THE REVOCATION BASES WHOSE `revoke` NEEDS A CARRIED MOTION -- admitted only where the revoking actor holds a
 # live `resolution` naming the seat and its current holder, made by a determination through a seat other than `via`
 # (`queries/world_q.py::confirming_resolutions`, CR-36's reader, asked by `_req_revoke` and again by `_eff_revoke`). The gate reads Tenures

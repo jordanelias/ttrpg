@@ -60,11 +60,11 @@ from engine.dice_engine import draw
 # morale moved off the base by the stances.
 FIELD = MassBattleInput(weights=((3.0, 2.0), (4.0,)), territory="T9", fort_level=1.0,
                         stances=(-1.0, 0.5), walls_dr=None, origin=None,
-                        loyalties=(1.5, -0.5), loyalty_gain=0.4, geography=GEO, condition_scale=1000)
+                        geography=GEO, condition_scale=1000)
 # A RIVER_CROSSING field (MB-05r): a march from T9 onto T3's open ground crosses the Valoris.
 OTHER = MassBattleInput(weights=((3.0,), (2.0, 1.0)), territory="T3", fort_level=0.0,
                         stances=(0.0, 0.0), walls_dr=1, origin="T9",
-                        loyalties=(0.0, 0.0), loyalty_gain=0, geography=GEO, condition_scale=1000)
+                        geography=GEO, condition_scale=1000)
 stdlib_before = random.getstate()
 out = []
 for seed in (1, 2, 3, 4, 5, 6):
@@ -125,10 +125,10 @@ def _fought(entry, seeds, rng_for):
         geo = yaml.safe_load(f)
     field = MassBattleInput(weights=((3.0, 2.0), (4.0,)), territory="T9", fort_level=1.0,
                             stances=(-1.0, 0.5), walls_dr=None, origin=None,
-                            loyalties=(1.5, -0.5), loyalty_gain=0.4, geography=geo, condition_scale=SCALE)
+                            geography=geo, condition_scale=SCALE)
     other = MassBattleInput(weights=((3.0,), (2.0, 1.0)), territory="T3", fort_level=0.0,
                             stances=(0.0, 0.0), walls_dr=1, origin="T9",
-                            loyalties=(0.0, 0.0), loyalty_gain=0, geography=geo, condition_scale=SCALE)
+                            geography=geo, condition_scale=SCALE)
     return [entry(inp, rng_for(seed)) for seed in seeds for inp in (field, other)]
 
 
@@ -216,8 +216,7 @@ def _headcount_record(weights):
     with open(files.GEOGRAPHY_YAML, encoding="utf-8") as f:
         geo = yaml.safe_load(f)
     return MassBattleInput(weights=((float(weights[0]),), (float(weights[1]),)), territory=None, fort_level=0.0,
-                           stances=(0.0, 0.0), walls_dr=None, origin=None, loyalties=(0.0, 0.0), loyalty_gain=0,
-                           geography=geo, condition_scale=SCALE, members=(("a",), ("b",)))
+                           stances=(0.0, 0.0), walls_dr=None, origin=None, geography=geo, condition_scale=SCALE, members=(("a",), ("b",)))
 
 
 def test_no_share_exceeds_one():

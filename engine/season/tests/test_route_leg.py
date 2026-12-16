@@ -101,7 +101,7 @@ def _journey_scenes(realm, fx, dest, budget=10):
     from ..decision.choose import release
     from ..state.carriers import Candidate, Question
     p, _ = _settler(realm)
-    return release(p, [Candidate("move", dest)], budget, fx, lambda a, b, c: f"{a}:{b}:{c}", Question("q:b12b04", "need", (dest,)), None, geo_data.geography())
+    return release(p, [Candidate("move", dest)], budget, fx, lambda a, b, c: f"{a}:{b}:{c}", Question("q:b12b04", "need", (dest,)), geo_data.geography())
 
 
 def test_leg_price_is_pure_and_equals_route_points(realm):

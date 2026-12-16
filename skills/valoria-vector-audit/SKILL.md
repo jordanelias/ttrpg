@@ -41,7 +41,7 @@ Surface project weaknesses that hand-curation cannot reliably find: implied-but-
 
 **⚠️ What it is BLIND to (state this with every result).** It sees the design **citation/registry STRUCTURE** — not simulation `.py` behaviour, not the typed `engine/engine_params/` **values**, not actual runtime. A wrong number, a mis-tuned formula, or a broken simulation is invisible to it. And **Mode D (cascade sinks)** uses a capped return-path search that trips heavily on a dense corpus — Mode-D findings are UNVERIFIED LEADS carrying their own trip count, not confirmed gaps.
 
-**Five structural graphs:** `cite` (citation), `throughline` + `mu` (throughlines_meta + throughlines_complete), `pp` (patch co-affects), and **`key`** (`build_g_key`, a token projection of `module_contracts.yaml`'s emit→consume flow). ⚠ **`key` is empty since ED-IN-0232** (the emit/consume interface was deleted with the Key substrate), so the triangulation effectively runs on four graphs. A Key-type token left isolated is surfaced, never filtered as an expected false alarm, and its mechanism is NOT assumed — an orphan/dangling emit (`structure_audit`'s `dangling_emit`), an unemitted/unconsumed Key, or a `derivations`-only cross-module flow this graph does not read.
+**Four structural graphs:** `cite` (citation), `throughline` + `mu` (throughlines_meta + throughlines_complete) and `pp` (patch co-affects).
 
 **Scope:** **Analytic instrument only**, never gameplay mechanic. Self-exempting on Ω/Μ vetting (Class A, mu: [], M-ratings ○ across the board) — produces evidence for design decisions but is not itself a design decision. Findings are PROVISIONAL leads, not verdicts; methodology validation outcome must be reported with results.
 
@@ -56,7 +56,6 @@ Read the following files from the working tree (use the Read tool) before procee
 - `references/throughlines_meta.md` — T-NN framework header
 - `references/throughlines_meta_infill.md` — T-NN table (parsed for G_throughline)
 - `registers/patch_register_active.yaml` — PP affects: lists for G_pp
-- `references/module_contracts.yaml` — emit→consume Key flow for G_key (empty since ED-IN-0232)
 
 The pipeline ALWAYS bypasses index routing for content reads — index files lack the body content needed for citation graph extraction; read the full files above.
 

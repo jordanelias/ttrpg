@@ -1,6 +1,5 @@
 """B10.54 (`02_CHAR_voices_and_the_room` edits 1-4) -- A CHOICE READ BACK AS ITS SCORE PARTS, AND WHICH ARE HEARD:
-`decision/score_parts.py`; B10.55 (edit 5) -- THE ROOM A PERSON BELIEVES HE STOOD IN: `person_q.regard_parts`, `room_as_held`,
-`chronicle.present_at`, `witness_regard`. Lane: the season loop.
+`decision/score_parts.py`; B10.55 (edit 5) -- THE ROOM A PERSON BELIEVES HE STOOD IN: `person_q.regard_parts`. Lane: the season loop.
 
 THE FALSIFIER: (a) a `watch` that calls `score_parts` and `heard` on every deliberation moves `World.content_hash()` -- a voice is steering;
 (b) the parts of a candidate do not sum to its `score_terms` -- a player would be shown reasons that did not decide. The realm half
@@ -24,11 +23,9 @@ from ..data.verbs import VERB_TABLE
 from ..decision import choose as CH
 from ..decision import score_parts as SP
 from ..epistemic import Seen
-from ..harness import chronicle
 from ..harness import probes as P
 from ..queries import person_q as PQ
-from ..queries.cache import deposit_index
-from ..state.carriers import Act, Candidate, Claim, Event, Person, Question, Tenure, interior_of
+from ..state.carriers import Candidate, Claim, Person, Question, Tenure
 
 _SUBJECT, _TO = "p_vc_subject", "p_vc_to"
 
@@ -164,25 +161,3 @@ def test_regard_parts_sum_to_regard():
         assert 0.0 not in (parts.stored, parts.judged, parts.told, parts.heritage), (unit, parts)           # every addend is observed carrying something
         assert PQ.regard(p, _SUBJECT, fx) == parts.stored + parts.judged + parts.told + parts.heritage, unit    # exactly, in the one addition order
         assert SP.history(p, SP.ScorePart("stance", _SUBJECT, 1.0), fx) == parts, unit
-
-
-def test_room_as_held_names_only_what_the_actor_holds():
-    w = P.tiny_world()
-    actor, seen_by, unseen = "p_low", "p_mid", "p_other"
-    w.acts.append(Act("a_vc", actor, "petition", payload={}))
-    w.log.append(Event("ev_act", "petition.filed", [], ["a_vc"], 0))
-    for pid in (actor, seen_by, unseen):                                    # each holds a claim deposited from the act's Event
-        w.persons[pid].ledger.append(Claim(f"c_{pid}", pid, actor, "petition.filed", True, 0, "firsthand", 100, "own"))
-        w.log.append(Event(f"ev_dep_{pid}", "claim.deposited", [P.apparatus_receipt(w, f"c_{pid}", "set", "Event")], ["ev_act"], 0))
-    w.persons[unseen].stance.append((actor, -5, 5))                          # a witness the actor holds nothing of, and who holds him hostile
-    w.persons[actor].ledger.append(Claim("c_saw", actor, "site_harbour", SEEN_PREDICATE, Seen(who=seen_by), 0, "firsthand", 100, "own"))
-    deposited = deposit_index(w)["ev_act"]
-    assert chronicle.present_at(w, "ev_act") == tuple(sorted((actor, seen_by, unseen)))        # world truth: all three stood there
-    truth = dict(chronicle.witness_regard(w, "ev_act", DEFAULT_FIXTURES))       # the chronicle's reading: what each present person holds of him
-    assert set(truth) == {seen_by, unseen} and truth[unseen]["stored"] == -25.0 and truth[seen_by]["stored"] == 0.0, truth
-    room = dict(PQ.room_as_held(interior_of(w.persons[actor], 0, 0), "ev_act", DEFAULT_FIXTURES, deposited))
-    assert set(room) == {seen_by} and room[seen_by]["seen"] == 1 and room[seen_by]["told"] == room[seen_by]["bond"] == 0, room   # he holds no claim of `unseen`
-    w.persons[actor].ledger.append(Claim("c_told", actor, actor, "petition.filed", True, 1, "told_by", 100, "own", chain=(unseen,)))
-    told = dict(PQ.room_as_held(interior_of(w.persons[actor], 0, 0), "ev_act", DEFAULT_FIXTURES, deposited))
-    assert set(told) == {seen_by, unseen} and told[unseen]["told"] == 1, told         # the control: once he holds one, he names him
-    assert PQ.room_as_held(interior_of(w.persons[actor], 0, 0), "ev_act", DEFAULT_FIXTURES, ()) == ()          # no claim of his is of that Event: no room

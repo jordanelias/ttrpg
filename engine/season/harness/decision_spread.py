@@ -179,10 +179,10 @@ def apply_control(w) -> dict:
     """ARM 0: every person who HOLDS a pursuit vector gets the realm-mean vector, a COPY each, and the
     realm-mean `conviction` -- the score projects `person_q.crisis_weights`, which scales `doctrine` by the
     person's own conviction (IN-71), so a control that left convictions alone would keep per-person
-    variance in. A person who holds no vector (since SE-06 only a guard cohort, `build_realm(guards=True)`) is left as
-    the tree has them: giving them one would move their tops from draw-decided to pursuit-decided in this arm
-    only. The 37 population cohorts hold their territory's vector, so they are in the mean and flattened to
-    it. Returns the mean."""
+    variance in. A person who holds no vector is left as the tree has them (none is built since S-R06.ch.04:
+    the 37 population cohorts and the three guard cohorts hold their territory's vector, so they are in the mean and
+    flattened to it; a guard's tops were draw-decided before, so this arm is not like-for-like with readings taken then).
+    Returns the mean."""
     mean = realm_mean_pursuits(w)
     conv = realm_mean_conviction(w)
     for p in w.persons.values():
@@ -243,8 +243,17 @@ def attribute_top(p, cands: list, fx, draw=None, odds=None, q=None) -> dict:
     if not cands:
         return CH.deciding_term([], [], None, 0.0)
     terms, by_id, ranked = _scored(p, cands, fx, odds, q)
+    # R08.in/1: THE CHOOSER SETTLES EFFORT BEFORE IT SAMPLES (`choose.settle_efforts`, `npc_effort`), so a contested candidate may lead at the effort that out-scores it; a
+    # reading that samples the bare candidates reads a top the chooser never held. `terms` stay parallel to `cands` (the kept variant stands in its base's place, in order).
+    memo = CH.deliberation_memo(p, fx)
+    score = lambda c: CH.score_total(CH.score_terms(p, c, fx, memo, odds, q))
+    kept, kept_scores = CH.settle_efforts(cands, by_id, score, fx)
+    if kept is not cands:
+        scored = {id(c): t for c, t in zip(cands, terms)}
+        terms = [scored[id(c)] if id(c) in scored else CH.score_terms(p, c, fx, memo, odds, q) for c in kept]      # only an effort variant is scored again
+        by_id, ranked = kept_scores, CH.score_order(kept, kept_scores)
     actual = CH.sample_order(ranked, lambda c: by_id[id(c)], p, fx, draw)[0]
-    return CH.deciding_term(cands, terms, actual, CH.own_temperature(p, fx))
+    return CH.deciding_term(kept, terms, actual, CH.own_temperature(p, fx))
 
 
 def _scored(p, cands: list, fx, odds=None, q=None) -> tuple:
@@ -330,7 +339,7 @@ def profile_key(w, p) -> tuple:
     fac = tuple(o for o in commits if o in w.propositions and o in FACTION_BY_PROP)
     # ORG GOALS ONLY: each cast person's own want (`prop_<cid>`) is unique to them, so counting it would make
     # every two persons with a want differ by construction and the identical-profile reading vacuous.
-    goals = tuple(o for o in commits if o not in fac and goals_data.goal(o) is not None)
+    goals = tuple(o for o in commits if o not in fac and goals_data.goal(o, w.fixtures) is not None)
     return (pur, aff, fac, goals)
 
 
@@ -420,21 +429,28 @@ def formed_set(w, p, q, foldable=None) -> list:
 
 def is_self_plea(c, actor: str) -> bool:
     """WHETHER CANDIDATE `c` IS A SELF-PLEA by `actor`: an act contested against its subject (`options.subject_is_opponent`)
-    whose subject is the actor himself. `opening_set` forms one only on a row declaring `subject_may_be_self` (`speak`);
+    whose subject is the actor himself. `opening_set` forms one only on a row declaring `subject_may_be_self` (`speak`, `utter`,
+    `train`; ⚠ a self-taught `train` is contested against its subject since B22.13, so it reads as a self-plea here);
     `choose.py`'s polarity (`subject != p.id`) reads the same split. A candidate whose subject is the actor on a row NOT
-    contested against its subject (the referent's own `move`, `train`, ...) is no plea, so the key does not split it: a bare
+    contested against its subject (the referent's own `tend`, ...) is no plea, so the key does not split it: a bare
     `c.subject == actor` marks every row the referent himself forms and leaves the common set empty."""
     row = V.VERB_TABLE.get(c.verb)
     return c.subject == actor and row is not None and subject_is_opponent(row)
 
 
-def common_set(w, ref: str, foldable=None) -> tuple:
-    """`(handed, keyed, order)` for the `claim_landed`-shaped question about `ref` handed to every person: `handed` the number of
-    persons handed it, `keyed` `{pid: {(verb, subject, is_self_plea): candidate}}` for the persons who form any candidate, and
+STRATA = ("cast", "cohorts")
+
+
+def common_set(w, ref: str, foldable=None, stratum: Optional[str] = None) -> tuple:
+    """`(handed, keyed, order)` for the `claim_landed`-shaped question about `ref` handed to every person of `stratum`: `handed` the
+    number of persons handed it, `keyed` `{pid: {(verb, subject, is_self_plea): candidate}}` for the persons who form any candidate, and
     `order` the keys of the COMMON set (the intersection of those) sorted as `read_decisions` hands them to the chooser's ordering.
-    `--decisions` and `--retest` read one common set."""
+    `stratum` is `None` (every person), `cast` or `cohorts` (`STRATA`, by `Person.is_cohort`): one intersection over everyone is cut to
+    next to nothing by the persons whose sets are narrowest (the cohorts'), so `--decisions`, `--signatures` and `--retest` take a
+    stratum's own."""
     q = decision_question(ref)
-    formed = {pid: formed_set(w, p, q, foldable) for pid, p in sorted(w.persons.items())}
+    formed = {pid: formed_set(w, p, q, foldable) for pid, p in sorted(w.persons.items())
+              if stratum is None or p.is_cohort == (stratum == "cohorts")}
     keyed = {pid: {(c.verb, c.subject, is_self_plea(c, pid)): c for c in cs} for pid, cs in formed.items() if cs}
     common = set.intersection(*(set(k) for k in keyed.values())) if keyed else set()
     return len(formed), keyed, sorted(common, key=lambda k: (k[0], k[1] or ""))
@@ -477,35 +493,36 @@ def read_decisions(w) -> dict:
     total = new_split()
     pairwise = {b: [0, 0, 0] for b in COSINE_BINS}
     for label, ref in common_referents(w):
-        split = new_split()
-        handed, keyed, order = common_set(w, ref, foldable)
-        tops: dict = {}
-        score_tops: dict = {}
-        deciders: Counter = Counter()
-        for pid in keyed:
-            cands = [keyed[pid][k] for k in order]
-            r = attribute_top(w.persons[pid], cands, fx, draw,
-                              believed_odds_query(w, w.persons[pid]),   # CR-17: the query his View carries
-                              decision_question(ref))                   # B10.30: the question the set was formed on
-            deciders[r["decider"]] += 1
-            tally_split(split, pid, r)
-            tally_split(total, pid, r)
-            tops[pid] = (r["top"].verb, r["top"].subject, is_self_plea(r["top"], pid)) if r["top"] else None
-            if cands:
-                lead = CH.score_order(cands, {id(c): s for c, s in zip(cands, r["scores"])})[0]
-                score_tops[pid] = (lead.verb, lead.subject, is_self_plea(lead, pid))
-        cast = {pid: projected_vector(w.persons[pid], fx) for pid in keyed if not w.persons[pid].is_cohort}
-        for b, row in pairwise_rows(cast, score_tops, tops).items():
-            pairwise[b] = [x + y for x, y in zip(pairwise[b], row)]
-        by_faction: dict = {}
-        for pid, top in tops.items():
-            fac = world_q.faction_holding(w, pid)
-            if fac is not None and top is not None:
-                by_faction.setdefault(fac, set()).add(top)
-        rows.append({"referent": label, "handed": handed, "forming": len(keyed),
-                     "common": len(order), "distinct_tops": len({t for t in tops.values() if t is not None}),
-                     "faction_tops": sum(len(v) for v in by_faction.values()),
-                     "deciders": dict(deciders), "tops": tops, "split": split_figures(split)})
+        for stratum in STRATA:
+            split = new_split()
+            handed, keyed, order = common_set(w, ref, foldable, stratum)
+            tops: dict = {}
+            score_tops: dict = {}
+            deciders: Counter = Counter()
+            for pid in keyed:
+                cands = [keyed[pid][k] for k in order]
+                r = attribute_top(w.persons[pid], cands, fx, draw,
+                                  believed_odds_query(w, w.persons[pid]),   # CR-17: the query his View carries
+                                  decision_question(ref))                   # B10.30: the question the set was formed on
+                deciders[r["decider"]] += 1
+                tally_split(split, pid, r)
+                tally_split(total, pid, r)
+                tops[pid] = (r["top"].verb, r["top"].subject, is_self_plea(r["top"], pid)) if r["top"] else None
+                if cands:
+                    lead = CH.score_order(cands, {id(c): s for c, s in zip(cands, r["scores"])})[0]
+                    score_tops[pid] = (lead.verb, lead.subject, is_self_plea(lead, pid))
+            cast = {pid: projected_vector(w.persons[pid], fx) for pid in keyed if not w.persons[pid].is_cohort}
+            for b, row in pairwise_rows(cast, score_tops, tops).items():
+                pairwise[b] = [x + y for x, y in zip(pairwise[b], row)]
+            by_faction: dict = {}
+            for pid, top in tops.items():
+                fac = world_q.faction_holding(w, pid)
+                if fac is not None and top is not None:
+                    by_faction.setdefault(fac, set()).add(top)
+            rows.append({"referent": label, "stratum": stratum, "handed": handed, "forming": len(keyed),
+                         "common": len(order), "distinct_tops": len({t for t in tops.values() if t is not None}),
+                         "faction_tops": sum(len(v) for v in by_faction.values()),
+                         "deciders": dict(deciders), "tops": tops, "split": split_figures(split)})
     return {"rows": rows, "split": split_figures(total), "tau": float(fx.get("choice_temperature")), "pairwise": pairwise}
 
 
@@ -538,12 +555,13 @@ def read_signatures(seed: int) -> dict:
             p.manner_offset = {}          # a single-pursuit holder: his own manner offset is not part of what the signature reads
         tops: Counter = Counter()
         for _label, ref in common_referents(wk):
-            _handed, keyed, order = common_set(wk, ref, foldable)
-            for pid in keyed:
-                r = attribute_top(wk.persons[pid], [keyed[pid][key] for key in order], fx, draw,
-                                  believed_odds_query(wk, wk.persons[pid]), decision_question(ref))
-                if r["top"] is not None:
-                    tops[r["top"].verb] += 1
+            for stratum in STRATA:
+                _handed, keyed, order = common_set(wk, ref, foldable, stratum)
+                for pid in keyed:
+                    r = attribute_top(wk.persons[pid], [keyed[pid][key] for key in order], fx, draw,
+                                      believed_odds_query(wk, wk.persons[pid]), decision_question(ref))
+                    if r["top"] is not None:
+                        tops[r["top"].verb] += 1
         modal = min(tops, key=lambda v: (-tops[v], v)) if tops else None
         out[k] = {"tops": tops, "modal": modal, "opposed": sorted(v for v in tops if v in rows[k]["opposes"])}
     by_modal: dict = {}
@@ -597,11 +615,9 @@ def read_retest(w, ticks: int = RETEST_TICKS) -> dict:
     foldable = resolvable_verbs()
     self_k = self_n = btw_k = btw_n = readings = 0
     for _, ref in common_referents(w):
-        _, keyed, order = common_set(w, ref, foldable)
+        _, keyed, order = common_set(w, ref, foldable, "cast")
         tops: dict = {}
         for pid in keyed:
-            if w.persons[pid].is_cohort:
-                continue
             p = w.persons[pid]
             cands = [keyed[pid][k] for k in order]
             if len(cands) < 2:
@@ -621,18 +637,18 @@ def read_retest(w, ticks: int = RETEST_TICKS) -> dict:
 # --season
 
 
-def goal_class(q) -> str:
+def goal_class(q, fx=None) -> str:
     """The one classifier of a question's goal class: for a `need` question, `own want` (about a
     `prop_` Proposition), `creed` (about a faction's Proposition), the org goal's id (a goal in
     `goals_data`) or `other need`; `-` for a non-`need` source. `play_season` calls it, and
-    `harness/aperture.py::class_label` calls it. No second classifier is written."""
+    `harness/aperture.py::class_label` calls it. No second classifier is written. `fx` is the world's `Fixtures` (B47.08: its drawn Tension's rows are org goals too)."""
     if q.source != "need":
         return "-"
     if q.about.startswith("prop_"):
         return "own want"
     if q.about in FACTION_BY_PROP:
         return "creed"
-    return q.about if goals_data.goal(q.about) is not None else "other need"   # an org goal, by id
+    return q.about if goals_data.goal(q.about, fx) is not None else "other need"   # an org goal, by id
 
 
 def play_season(w, seasons: int = 1, rebuild=None) -> dict:
@@ -659,7 +675,7 @@ def play_season(w, seasons: int = 1, rebuild=None) -> dict:
         # `make_chooser`'s observer hook: what the chooser itself ranked, scored and sampled (B09.13). Nothing is
         # scored again and nothing is steered; `choose.deciding_term` is the one owner of the attribution rule.
         tally_split(split, p.id, CH.deciding_term(ranked, terms, sampled[0] if sampled else None, CH.own_temperature(p, w.fixtures)))
-        key = (q.source, goal_class(q))
+        key = (q.source, goal_class(q, w.fixtures))
         answered[key] += 1
         heard.append(key)
 
@@ -860,14 +876,19 @@ def print_persons(r: dict, arm: str) -> None:
 
 def print_decisions(r: dict, arm: str) -> None:
     print(f"--decisions [{arm}]  BUILT REALM, NO SEASON PLAYED")
-    print("  referent                         handed forming common distinct-tops faction-tops  deciding term (persons)")
+    print("  the common set is taken per stratum (cast, cohorts); `common` is its size, beside `distinct-tops`")
+    print("  referent                         stratum handed forming common distinct-tops faction-tops  deciding term (persons)")
     for row in r["rows"]:
         dec = ", ".join(f"{k} {v}" for k, v in sorted(row["deciders"].items()))
-        print(f"  {row['referent']:32} {row['handed']:5} {row['forming']:7} {row['common']:6} "
+        print(f"  {row['referent']:32} {row['stratum']:7} {row['handed']:5} {row['forming']:7} {row['common']:6} "
               f"{row['distinct_tops']:13} {row['faction_tops']:12}  {dec}")
-    tot = _decider_total(r)
-    print(f"  all referents: {dict(sorted(tot.items()))}; distinct tops {sum(r_['distinct_tops'] for r_ in r['rows'])}"
-          f"; distinct tops within a faction, summed over its factions {sum(r_['faction_tops'] for r_ in r['rows'])}")
+    print(f"  all referents: {_decider_total(r)}")      # the line R-06.d's reading names
+    for s in STRATA:
+        tot = _decider_total(r, s)
+        mine = [r_ for r_ in r["rows"] if r_["stratum"] == s]
+        print(f"  {s}: {dict(sorted(tot.items()))}; common set {sorted({r_['common'] for r_ in mine})}; "
+              f"distinct tops {sum(r_['distinct_tops'] for r_ in mine)}; "
+              f"distinct tops within a faction, summed over its factions {sum(r_['faction_tops'] for r_ in mine)}")
     print_split(r["split"], r["tau"])
     print("  pairs of cast persons taking a different top, by the cosine of their projected vectors:  "
           "pairs  score top  sampled top")
@@ -914,10 +935,11 @@ def print_season(r: dict, arm: str) -> None:
     print(f"  content_hash {r['hash']}")
 
 
-def _decider_total(r: dict) -> dict:
+def _decider_total(r: dict, stratum: Optional[str] = None) -> dict:
     tot: Counter = Counter()
     for row in r["rows"]:
-        tot.update(row["deciders"])
+        if stratum is None or row["stratum"] == stratum:
+            tot.update(row["deciders"])
     return dict(sorted(tot.items()))
 
 

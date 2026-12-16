@@ -29,7 +29,7 @@ refuse EVERY row this loader could ever carry -- `determine` opens nothing today
 and neither does any verb yet open an `oblige` on a mutual disposal's behalf. Enforcing it would make
 the loader vacuous, contradicting this position's own stated artifact ("twelve rows load"). Built
 instead as a REPORT (`arrangements_without_a_disposal_opener()` (now in `data/verbs.py`)), on the exact precedent
-`tenure_kinds_without_an_opener()` already sets one file over for the identical kind of fact: a kind
+of an unopened tenure kind (`data/verbs.py::_OPENERS_FROM_EFFECTS`), the identical kind of fact: a kind
 with a declared `writes:` cell and no opener is *"a real, disclosed hole, not an absent declaration."*
 A row failing C-1 today is disclosed by that function, not silently admitted and not blocked.
 

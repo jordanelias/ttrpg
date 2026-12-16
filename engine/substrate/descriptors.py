@@ -33,11 +33,6 @@ def _load():
 
 _DATA = _load()
 
-#: Registry version/date the loaded artifact was cooked from — carried so a caller can report
-#: provenance without re-reading the YAML.
-REGISTRY_VERSION = _DATA.get('registry_version', '')
-REGISTRY_RATIFIED = _DATA.get('registry_ratified', '')
-
 #: Character attribute roster, in registry order. Jordan ruled 2026-08-14 that this is ten and named
 #: them in ED-IN-0328 (CR-84). `ATTRIBUTES_PENDING_TENTH` is None at ten; it is non-None whenever the
 #: registry ships fewer, so a reader cannot mistake a short roster for a closed one.
@@ -99,11 +94,12 @@ class CapabilityRow:
     ceiling: int
     untrained: str
     grows_by: Tuple[str, ...]
+    trained_at: Tuple[str, ...] = ()      # B22.13: the site or venue kinds a lesson in this skill is taken at; empty where the row names none (the term reads an empty list)
 
 
 CAPABILITIES: Mapping[str, CapabilityRow] = MappingProxyType({
     name: CapabilityRow(r['kind'], r['gloss'], r['floor'], r['ceiling'],
-                        r['untrained'], tuple(r['grows_by']))
+                        r['untrained'], tuple(r['grows_by']), tuple(r.get('trained_at', ())))
     for name, r in _DATA['capabilities']['rows'].items()})
 
 
@@ -162,8 +158,6 @@ SETTLEMENT_STATS = _DATA['settlement_stats']
 PRACTITIONER_STATS = _DATA['practitioner_stats']
 TERRITORY_STATS = _DATA['territory_stats']
 
-#: Ratified decisions the executable model has not implemented. Each names what it needs.
-UNIMPLEMENTED = _DATA['unimplemented']
 
 
 def block(name: str) -> dict:
@@ -198,10 +192,8 @@ PURSUITS = tuple(_DATA['pursuit_roster']['names'])
 # ---------------------------------------------------------------------------
 # Two literals of the axis roster with nothing comparing them could disagree in either direction
 # with no refusal on either side; this is the PURSUITS shape one level up. Seven bipolar names
-# (IN-08, ED-IN-0261); `AXIS_SCALE` carries the sign convention as data (negative = the
-# first-named pole).
+# (IN-08, ED-IN-0261).
 AXES = tuple(_DATA['axis_roster']['names'])
-AXIS_SCALE = _DATA['axis_roster'].get('scale', '')
 
 # ---------------------------------------------------------------------------
 # AFFILIATIONS — IN-08 H10 (ED-IN-0251 R1/R2). THE ONLY AFFILIATION ROSTER IN THE ENGINE.
@@ -233,7 +225,7 @@ HERITAGE_ENGAGES = dict(_DATA['heritage_roster']['engages'])
 #
 #   systems/characters/conviction_taxonomy_v30.md:282
 #       | Reason (legacy tag) | composite — see PP-685 per character |
-#   references/alias_registry.yaml:653-658
+#   references/alias_registry.yaml:653-658 (deleted at R05.del/1; FORK row in references/restructure_ledger.md)
 #       legacy: [... 'Reason (legacy tag)', 'Continuity (legacy tag)'] with NO canonical target,
 #       note: "Per-character migration in PP-685 / conviction_migration_roster_v30."
 #

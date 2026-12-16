@@ -11,12 +11,13 @@ no act named is not read, so a move on an untouched pair is not seen (a stated l
 
 THE READING: `regard_parts(observer, referent, fx)` for each pair at build and after each season; a season's row is the
 count of pairs whose addends differ from the season before, by addend (`stored`, `judged`, `told`, `heritage`,
-`sentenced`). The pairs are named by a first pass of the same seed and the readings taken by a second, because a pair's
+`sentenced`, `dues`). The pairs are named by a first pass of the same seed and the readings taken by a second, because a pair's
 "before" cannot be read once its season has run; the two passes are the same run (a seed replays exactly).
 
-`parts_between` is the one-pair read a counter calls: R-07.c's, which asks a fought field's LOSER's regard toward the
-VICTOR (the `aperture.py` FOUGHT FIELDS counter reads `Receipt.field == 'stance'` and reads 0 on the one fought field at
-seed 0; that the loser's write is labelled `body` is that counter's reading `[UNVERIFIED: needs a fielded battle]`).
+`parts_between` is the one-pair read a counter would call: R-07.c's, which asks a fought field's LOSER's regard toward the
+VICTOR. NOT YET WIRED: nothing calls it but `snapshot` here, and the `aperture.py` FOUGHT FIELDS counter still reads
+`Receipt.field == 'stance'` (0 on the one fought field at seed 0; that the loser's write is labelled `body` is that counter's
+reading `[UNVERIFIED: needs a fielded battle]`). R07.ch rewires the counter through it.
 """
 
 from __future__ import annotations
@@ -71,7 +72,7 @@ def read_regard(seed: int, seasons: int, arm: str = "off", cap=None) -> list:
     """`[moves(build, season 0), moves(season 0, season 1), ...]`, one row per season, on the pairs the run's acts touched."""
     pairs = touched_pairs(SB.drive(seed, seasons, arm, cap)[0])
     snaps: list = []
-    w0 = SB.build_realm(seed, cap)
+    w0 = SB.drive(seed, 0, arm, cap)[0]            # the built world with the arm's fixtures swept on, no season run
     snaps.append(snapshot(w0, pairs))
     SB.drive(seed, seasons, arm, cap, world=w0, on_season=lambda w, _s, _n: snaps.append(snapshot(w, pairs)))
     return [moves(snaps[i], snaps[i + 1]) for i in range(seasons)]

@@ -23,6 +23,10 @@ from ..loop.driver import SeasonDriver, mint_token
 from ..state.carriers import Act, Claim, Record
 from .test_fi03_trail import FORGER, INVESTIGATOR, forged_event, trail_world
 
+import pytest
+
+pytestmark = pytest.mark.notice_off      # R07.fi B98.18: `notice_arm` ships `on`; this file reads what a bystander deposits
+
 INQUIRIES = ("examine", "interview", "research", "surveil", "thread_read", "reconstruct")
 REC, ACTOR = "rec_b1112", "p_low"
 

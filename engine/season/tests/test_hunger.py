@@ -296,7 +296,7 @@ def test_field_provisioning_refused_on_empty_treasuries():
 
 # B12b.39 (`16_PESSIMIST_SE_A` edit 1, F-PES-SE-01): A SHORT RUNG IS SHARED IN PROPORTION TO WANT. N cohorts of weight 2 (want 6: grain 4, salt 2) in one settlement.
 def _shared_world(stores: dict, cohorts: int = 2, seed: int = 0) -> World:
-    w = World(world_seed=seed, fixtures=_arm(False))          # severity off: the fall is `body_step x units short`, not a drawn multiple
+    w = World(world_seed=seed, fixtures=_arm(False, body_mend=False))          # severity off: the fall is `body_step x units short`, not a drawn multiple; R04.c2d B37p.05: `body_mend` False, so the fall is read alone
     w.rungs["R"], w.rungs["T"], w.rungs["S"] = Rung("R", "realm"), Rung("T", "territory"), Rung("S", "settlement")
     w.add_tenure(Tenure("t_T", "T", "R", "contain", since=0))
     w.add_tenure(Tenure("t_S", "S", "T", "contain", since=0))
@@ -403,7 +403,7 @@ def test_hunger_death_cites_the_fall_and_the_store():
 def _tend(w: World, subject: str):
     """A weight-1 tender at the settlement folds one `tend` on `subject` (the task draw off: a lost draw is `tend.failed`, a different thing from the refusal
     under test): `(the Event kinds it emitted, the subject's body after)`."""
-    w.fixtures = w.fixtures.sweep("task_draw_arm", "off")
+    w.fixtures = w.fixtures.sweep("task_draw_arm", "off").sweep("tend_share", 1.0)      # R04.c2d B37p.04: the whole headroom is the control; the refusal is what is asked
     act = Act(id=f"tend_{subject}", actor="tender", verb="tend", payload={"subject": subject})
     out = SeasonDriver(w).resolve(mint_token(w, WriteClass.ACTS), [act], contest_max_depth=w.fixtures.get("contest_max_depth"))
     return [e.kind for e in out], w.persons[subject].body

@@ -46,6 +46,7 @@ the control that stops it passing vacuously:
 """
 
 import random
+from dataclasses import replace
 from types import SimpleNamespace
 
 from engine.season.data.matrix import Step, WriteClass
@@ -54,7 +55,8 @@ from engine.season.decision.choose import make_chooser
 from engine.season.decision.options import opening_set
 from engine.season.loop.driver import SeasonDriver, mint_token
 from engine.season.loop.effects import EFFECTS
-from engine.season.loop.effects_shared import occupying_faction
+from engine.season.loop.effects_information import seats_on
+from engine.season.queries.world_q import occupying_faction
 from engine.season.loop.matter import _die
 from engine.season.queries import person_q as PQ
 from engine.season.queries import world_q
@@ -399,7 +401,7 @@ def test_a_real_chooser_forms_and_folds_a_march_that_reaches_a_real_field_battle
     _patch_lost(monkeypatch)
     w = _contested(build_realm(0))
     p = w.persons["p_npc_033"]
-    q = Question("q:28ii_chooser_march", "need", ("set_s_036",), classes=(("set_s_036", "Rung"),))
+    q = Question("q:28ii_chooser_march", "need", ("set_s_036",), classes=(("set_s_036", "Field"),))
     v = View(p.id, [], w.fixtures.get("view_k"), q)
 
     cands = opening_set(p, v, q, w.fixtures)
@@ -888,7 +890,7 @@ def test_in13_exit_ii_h151_a_march_on_ones_own_occupied_settlement_is_unopposed(
     present = world_q.mustered(w, "set_s_001", CROWN)
     assert world_q.holder_faction_of(w, "set_s_001") == CROWN and len(present) >= 2, present
     p = w.persons["p_npc_033"]
-    q = Question("q:in13_h151", "need", ("set_s_001",), classes=(("set_s_001", "Rung"),))
+    q = Question("q:in13_h151", "need", ("set_s_001",), classes=(("set_s_001", "Field"),))
     mint = lambda pid, verb, subj: H(w.world_seed, w.tick, pid, f"act:{verb}:{subj}")
     chooser = make_chooser(w.fixtures, mint, verbs=frozenset({"march"}),
                            draw=draw_factory(w.world_seed, lambda: w.tick))
@@ -1594,3 +1596,42 @@ def test_a_won_field_eases_one_grudge_off_each_winner():
     assert morale(won) == morale(lost) + 1, "the eased row is a point of morale on the next field's start"
     _s, _l, kept, _m = run("off")
     assert kept == lost, "control: `off` eased a row"
+
+
+def _anchor_seat_on_the_town(w, seat="off_legal_advisor_hm", town="set_s_016", revocation="holder_of_rung"):
+    """B23.02's fixture: one Hafenmark seat re-anchored on the Hafenmark-held town the Crown then occupies, its basis as given."""
+    w.offices[seat] = replace(w.offices[seat], rung=town, revocation=revocation)
+    _occupy(w, town, "p_npc_033", "off_spymaster")
+    holders = [t for t in w.tenures if t.kind == "hold" and t.object == seat and t.live]
+    assert holders, "fixture: the seat is held"
+    return holders[0]
+
+
+def _seat_holder_live(w, seat):
+    return any(t.kind == "hold" and t.object == seat and t.live for t in w.tenures)
+
+
+def test_seize_closes_a_seat_anchored_on_the_rung_with_holder_of_rung():
+    """B23.02 arm (a): the seizer opens his `hold` on the town and the seat anchored on it closes in the same write, under the gate's `T-o`
+    and the `holder_of_rung` basis (which reads the post-write store: the seizer's own `hold` opened in the same Change); the seat stands vacant. Control, arm (a'): the same seat with `revocation: null` keeps its holder."""
+    w, ctrl = build_realm(0), build_realm(0)
+    _anchor_seat_on_the_town(w)
+    _anchor_seat_on_the_town(ctrl, revocation=None)
+    assert _seat_holder_live(w, "off_legal_advisor_hm")
+    out = _resolve_one(w, _seize_act("set_s_016"))
+    assert [e.kind for e in out] == ["rung.seized"], [e.kind for e in out]
+    assert not _seat_holder_live(w, "off_legal_advisor_hm"), "the seat kept its holder"
+    _resolve_one(ctrl, _seize_act("set_s_016"))
+    assert world_q.holder_faction_of(ctrl, "set_s_016") == CROWN
+    assert _seat_holder_live(ctrl, "off_legal_advisor_hm"), "a seat declaring no basis lost its holder"
+
+
+def test_a_duchy_seat_never_passes_by_a_seizure():
+    """B23.02 arm (e): `seats_on` reads only the seized rung itself (the gate's `holder_of_rung` reads the exact rung), so a seat on the duchy above is not
+    carried even when it declares `holder_of_rung` and its faction is the dispossessed holder's. Control: a seat on the territory itself is."""
+    w = build_realm(0)
+    w.offices["off_duchess_hafenmark"] = replace(w.offices["off_duchess_hafenmark"], revocation="holder_of_rung")
+    assert w.offices["off_duchess_hafenmark"].rung != "terr_T7" and w.offices["off_duchess_hafenmark"].faction == "Hafenmark"
+    assert seats_on(w, "terr_T7", "fac_hafenmark") == ()
+    w.offices["off_legal_advisor_hm"] = replace(w.offices["off_legal_advisor_hm"], rung="terr_T7", revocation="holder_of_rung")
+    assert [o for o, _ in seats_on(w, "terr_T7", "fac_hafenmark")] == ["off_legal_advisor_hm"]

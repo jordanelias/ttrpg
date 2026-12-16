@@ -9,13 +9,14 @@ has a control one change away (no march, so no army), so the cause is the occupa
 
 What is pinned AS IT READS, not as a design (`hole_register.yaml` H-228): the cascade is Layer 1's and
 nothing else (`architecture/meta/04_CODE_ARCHITECTURE.md` §B.8), so what stood in the razed town is left
-placeless and a Site's `rung` field keeps the gone id. Those assertions redden when H-228 closes.
+placeless (the Site half closed at B22.31: a razed town's Sites end with it). Those assertions redden when H-228 closes.
 """
 
 from engine.season import epistemic as EP
 from engine.season.data.matrix import Step, WriteClass
 from engine.season.harness import populated as POP
 from engine.season.boot.realm import build_realm
+from engine.season.seam.contest import Resolution
 from engine.season.loop.driver import SeasonDriver, mint_token
 from engine.season.queries import world_q
 from engine.season.state import gate as G
@@ -43,8 +44,14 @@ def _fold(w, act, encounter=False):
     return [e.kind for e in out]
 
 
-def _raze(w, target=TOWN, act_id="rz1", actor=ACTOR, via=SEAT):
-    return _fold(w, Act(id=act_id, actor=actor, verb="raze", payload={"subject": target}, via=via))
+def _raze(w, target=TOWN, act_id="rz1", actor=ACTOR, via=SEAT, band="Success"):
+    """ONE `raze` folded at a PLANTED band (B22.31: the row is drawn, so a fold through the draw would read the draw and not the licence these tests state)."""
+    d = SeasonDriver(w)
+    w.step = Step.RESOLVE
+    w.frozen = False
+    out = d._fold(w, mint_token(w, WriteClass.ACTS), Act(id=act_id, actor=actor, verb="raze", payload={"subject": target}, via=via), Resolution(band, {}))
+    w.log.extend(out)
+    return [e.kind for e in out]
 
 
 def _occupy(w, town=TOWN):
@@ -76,7 +83,7 @@ def test_in12_11_an_occupied_settlement_is_razed_and_w_rungs_shrinks():
     Tenure names it any more."""
     w = _occupy(build_realm(0))
     n = len(w.rungs)
-    assert _raze(w) == ["rung.razed"]
+    assert _raze(w) == ["rung.razed", "site.razed"]
     assert len(w.rungs) == n - 1 and TOWN not in w.rungs
     razed = [e for e in w.log if e.kind == "rung.razed"]
     assert len(razed) == 1 and any(c.subject == TOWN for c in razed[0].changes), razed
@@ -100,7 +107,7 @@ def test_in12_11_every_closed_edge_is_admitted_under_the_cascade_and_nothing_ope
         seen.append((args[1].id, args[2] is None, out))
         return out
     monkeypatch.setattr(G, "tenure_write_basis", spy)
-    assert _raze(w) == ["rung.razed"]
+    assert _raze(w) == ["rung.razed", "site.razed"]
     assert {tid for tid, _, _ in seen} == set(naming), seen
     assert not any(opened for _, opened, _ in seen), seen
     assert all(basis == (G.T_M if naming[tid] == ACTOR else G.CASCADE) for tid, _, basis in seen), seen
@@ -159,7 +166,7 @@ def test_in12_11_somebody_learns_of_the_razing():
     arrived = [e for e in w.log if e.kind == "army.arrived"][-1]
     w.discard_caches()
     assert EP.observers_for(w, arrived, mode, list(w.persons)), "CONTROL: the arrival fans to nobody"
-    assert _raze(w) == ["rung.razed"]
+    assert _raze(w) == ["rung.razed", "site.razed"]
     ev, = [e for e in w.log if e.kind == "rung.razed"]
     SeasonDriver(w).witness(mint_token(w, WriteClass.INTERIOR), [ev])
     knowers = [p.id for p in w.persons.values() if any(c.predicate == ev.kind for c in p.ledger)]
@@ -169,7 +176,7 @@ def test_in12_11_somebody_learns_of_the_razing():
 def test_in12_11_h228_what_stood_in_the_town_is_left_placeless_pinned_as_it_reads():
     """H-228, PINNED AS IT READS (#453's own recorded GAP): the cascade closes the `contain` of what stood
     in the town and re-homes nothing -- the town's cohort is placeless, its quarters are roots, the
-    occupying army stands nowhere, and its Sites still name the gone id in their `rung` field. Each
+    occupying army stands nowhere. (Its Sites end with it since B22.31: the Site half of H-228 is closed.) Each
     assertion reddens when H-228 closes. And THE SEASON RUNS ON: one season through `populated.run`
     after the razing completes without a raise (the world survives the dangling references)."""
     w = _occupy(build_realm(0))
@@ -177,12 +184,12 @@ def test_in12_11_h228_what_stood_in_the_town_is_left_placeless_pinned_as_it_read
     army = world_q.mustered(w, TOWN, CROWN)
     sites = sorted(s.id for s in w.sites.values() if s.rung == TOWN)
     assert sites and army
-    assert _raze(w) == ["rung.razed"]
+    assert _raze(w) == ["rung.razed", "site.razed"]
     homes = world_q.home_of(w)
     assert world_q.place_of(w, cohort) is None and homes.get(cohort) is None
     assert all(homes.get(p) is None for p in army), [(p, homes.get(p)) for p in army]
     assert not any(t.live and t.kind == "contain" and t.subject == quarter for t in w.tenures)
     assert quarter in w.rungs
-    assert sorted(s.id for s in w.sites.values() if s.rung == TOWN) == sites
+    assert not [s for s in w.sites.values() if s.rung == TOWN], "B22.31 closed H-228's Site half: the razed town's Sites end with it"
     POP.run(seasons=1, seed=0, w=w)
     assert TOWN not in w.rungs

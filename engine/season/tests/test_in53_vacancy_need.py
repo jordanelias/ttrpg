@@ -445,8 +445,9 @@ def test_in53v_f_a_seat_he_heard_empty_is_already_one_he_was_told_of():
     ledger holds of it (`vacant_named` over `ledger_names`), so the seat is ALREADY one he was told of -- `oblige` (`referent_named`) forms on it from
     the claim that made it a vacancy -- and being told of it AGAIN moves no class, no id and no Candidate (it was a told-of term the vacancy
     did not already carry; the two are now one fact). `since` is past the told claim, so Q2 does not admit it as a question of its own."""
-    from .test_in10a_oblige_formable import _told
+    from .test_in10a_oblige_formable import _of_its_faction, _told
     w, _ = _heard_world()
+    _of_its_faction(w, "p_king", "off_reeve")       # R08.in/1: `oblige` forms only on a seat of a faction he is in
     _ambition(w, "p_king", "prop_k", "R")
     since = (w.tick, 1)
     ids0, cls0, sig0 = _classes_and_formed(w, "p_king", since)
@@ -488,7 +489,7 @@ def _holder_of(w, seat):
 
 def _the_king_dies(route):
     """`build_realm(0)` with the throne-holder dead and the heir alive. `hazard`: the bodies pass kills him in one real
-    season (his hazard 1, everyone else's at most 0.01 a season); `plant`: MATTER's own death write, no season."""
+    season (his hazard 1, everyone else newborn); `plant`: MATTER's own death write, no season."""
     from engine.season.boot.realm import build_realm
     from engine.season.loop.matter import _die
     w = build_realm(0)
@@ -496,10 +497,22 @@ def _the_king_dies(route):
     assert king and heir and king != heir, "fixture: no distinct throne-holder and heir"
     if route == "hazard":
         from engine.season.harness import populated as POP
+        # R04.c2d B37.04/.08: the cast is authored 26 to 66 years old and a strike is a graded roll, so the plant makes everyone else newborn, the King old, his body under
+        # the top floor and the spell's roll a certain Failure (`mortal_wound_ob["spell"]` 99), and then one real season kills him.
+        for p in w.persons.values():
+            p.born = w.tick
         w.persons[king].born = w.tick - 101
-        w.fixtures = w.fixtures.sweep("age_step", 0.01)
+        w.persons[king].body = 100
+        w.fixtures = (w.fixtures.sweep("age_step", 0.01).sweep("age_onset", 0)
+                      .sweep("mortal_wound_ob", {**w.fixtures.get("mortal_wound_ob"), "spell": 99.0}))
         assert world_q.body_hazard(w, king) == 1.0
+        # v14 B49.08 SHIPS `occasion_steps` 4.5: in the season that kills him a person answers the vacancy and the throne is filled before this fixture reads it
+        # (measured at `PYTHONHASHSEED=0`: held by the heir at 4.5, vacant at 0.0). This test's premise is a vacant throne after the death, and its claim is the heir's hand-built
+        # `succeed` (the fold reads no `occasion_steps`), so the death season is played at the control arm and the shipped value restored.
+        shipped = w.fixtures.get("occasion_steps")
+        w.fixtures = w.fixtures.sweep("occasion_steps", 0.0)
         POP.run(seasons=1, seed=0, w=w)
+        w.fixtures = w.fixtures.sweep("occasion_steps", shipped)
     else:
         w.step = Step.MATTER
         _die(w, mint_token(w, WriteClass.MATTER), king)          # `World.write` appends its own emission to the log
