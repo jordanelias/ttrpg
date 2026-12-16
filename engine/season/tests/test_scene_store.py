@@ -32,8 +32,8 @@ from ._realm_goldens import SHIPPED
 REALM_PIN_SEED_0_TWO_SEASONS = SHIPPED[(0, 2)]        # the one owner of the realm literals (B21b partial: the copy that sat here is retired)
 
 
-def _play_headless(seasons: int = 2):
-    w = HL.build_world(0)
+def _play_headless(seasons: int = 2, seed: int = 0):
+    w = HL.build_world(seed)
     d = SeasonDriver(w)
     ch = P.chooser(w, verbs=resolvable_verbs())
     for _ in range(seasons):
@@ -41,9 +41,15 @@ def _play_headless(seasons: int = 2):
     return w, d
 
 
+#: THE WORLD THE "PLAYED" CLAIMS READ, PICKED BY WHAT THEY NEED: a season that released at least 25 acts, so that "every stored act" and "the driver holds no scenes" are not vacuous.
+#: `HL.build_world(0)` over two seasons released 22 at v14 B49's merge (#672; the drawn chooser movers, B49.04's counterparty tie draw and `telling_hearers` among them), under the floor;
+#: read at `PYTHONHASHSEED=0` over seeds 0..7: 22, 26, 23, 26, 25, 28, 24, 22. Seed 5 (28) is the one with a margin; the floors below are unchanged.
+PLAYED_SEED = 5
+
+
 @pytest.fixture(scope="module")
 def played():
-    return _play_headless(2)
+    return _play_headless(2, seed=PLAYED_SEED)
 
 
 def test_the_driver_holds_no_scenes(played):

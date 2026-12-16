@@ -20,7 +20,9 @@ assertions here.
 """
 from engine.season.decision.choose import _payload_of
 from engine.season.decision.options import seat_of
+from engine.season.epistemic import Seen
 from engine.season.queries import world_q
+from engine.season.queries.person_q import SEEN_PREDICATE
 from engine.season.state.carriers import Act, Claim, Proposition
 
 from .test_in53_vacancy_need import _formed, _know
@@ -83,7 +85,8 @@ def test_cr28_b_the_heard_proposition_rides_the_answered_question_and_commit_for
 def test_cr28_c_a_cause_he_already_holds_forms_no_commit_and_argue_still_forms():
     w, d = _world()
     _utter_witnessed(w, PRESENT)
-    _know(w, PRESENT, ABSENT)                   # `argue` fans its `to` over the persons he knows
+    _know(w, PRESENT, ABSENT)                   # `argue` fans its `to` over the persons he has seen since he moved (v14 B49.04: `telling_hearers` `seen_since_move`), who are known
+    w.persons[PRESENT].ledger.append(Claim("c_cr28_sees", PRESENT, ABSENT, SEEN_PREDICATE, Seen(stratum="speech", who=ABSENT), 1, "firsthand", 100, "own"))
     p = w.persons[PRESENT]
     q = _question(w, PRESENT)
     (c,) = _commits(w, PRESENT, q)
