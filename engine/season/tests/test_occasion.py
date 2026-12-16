@@ -197,8 +197,8 @@ def test_an_oath_to_a_seat_is_weighed_by_its_believed_holder():
     from ..state.carriers import Candidate
     A, B, C, ha, hb = "off_wt_a", "off_wt_b", "off_wt_c", "p_holder_a", "p_holder_b"
     w = P.tiny_world()
-    fx = w.fixtures.sweep("stance_polarity", "declared")       # the seat's holder is read through the subject's own arm; `beneficiary` (shipped, B98.16) reads `oblige`'s subject too (its row names no other beneficiary)
-    assert fx.get("stance_polarity") == "declared" and CH.VERB_TABLE["oblige"].referent_class == "Office", "fixture: the arm read, and `oblige`'s subject is a seat"
+    fx = w.fixtures
+    assert fx.get("stance_polarity") == "beneficiary" and CH.VERB_TABLE["oblige"].referent_class == "Office", "fixture: the shipped arm (`oblige`'s beneficiary is the actor, which `stance_referent` reads as the subject), and `oblige`'s subject is a seat"
 
     def person(regard_a, regard_b):
         p = w.persons["p_mid"]

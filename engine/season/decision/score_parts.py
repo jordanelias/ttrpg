@@ -125,7 +125,7 @@ def heard(chosen_parts, total: float, floor: float = HEARD_FLOOR, drew_off: Opti
 def history(p, part: ScorePart, fx=None):
     """The history a voice cites, read at the call and stored nowhere. For a pursuit voice, a `Citation`: `p.scar[owner]` and the newest deed claim in
     his ledger whose kind scores (`align_kind`) on an axis the pursuit projects onto -- the deed claims `deeds_judged` scores, by the pursuit's own
-    axes; ties to the later in the ledger. For a stance voice, the `RegardParts` of its subject (`person_q.regard_parts` at `fx`, the four addends
+    axes; ties to the later in the ledger. For a stance voice, the `RegardParts` of its subject (`person_q.regard_parts` at `fx`, the addends
     `regard` sums: B10.55). `None` for any other voice."""
     if part.kind == "stance":
         return regard_parts(p, part.owner, fx)

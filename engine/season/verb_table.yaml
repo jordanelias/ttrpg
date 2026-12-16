@@ -2095,7 +2095,7 @@ verbs:
     source:      "v9 IN-12 step 9 (`workplans/valoria_master_workplan_v9_part5.md`), on #453 (`proposals/2026-10-03-verb-coverage-and-gap-fill.md`) §9.3 `:1865-1890`"
   - verb:        "raze"
     regard_sign: -1
-    regard_sign_note: "B45.05 ([ASSUMPTION; medium; Jordan to correct; revert: delete the cell]): a holding is razed against the party it belongs to, so a grudge toward that party raises the act; the default read +1."
+    regard_sign_note: "B45.05 ([ASSUMPTION; medium; Jordan to correct; revert: delete the cell]): a holding is razed against its owner (its subject is an existing Rung), so a grudge toward the subject's id raises the act where that id carries regard; the default read +1."
     public:      false
     difficulty:  "plain"
     difficulty_note: "B07.01 (18-A, The resolution, decided, 3): `plain`, 18-A's default where the owning verb lane has stated no level; read by the draw only (`task_draw_arm` `on`)."
@@ -2132,7 +2132,7 @@ verbs:
     source:      "v9 IN-12 step 11 (`workplans/valoria_master_workplan_v9_part5.md`), on #453 (`proposals/2026-10-03-verb-coverage-and-gap-fill.md`) §9.2 `:1800-1822`"
   - verb:        "seize"
     regard_sign: -1
-    regard_sign_note: "B45.05 ([ASSUMPTION; medium; Jordan to correct; revert: delete the cell]): a holding is taken from the party that holds it, so a grudge toward that party raises the act; the default read +1."
+    regard_sign_note: "B45.05 ([ASSUMPTION; medium; Jordan to correct; revert: delete the cell]): a holding is taken from whoever holds it (its subject is a Record or a settlement), so a grudge toward the subject's id raises the act where that id carries regard; the default read +1."
     public:      false
     stratum:     "uncontested_material"
     eligibility: ["remit:issue"]
@@ -2615,7 +2615,7 @@ verbs:
     source:      "investigation_systems_v30.md:217; fieldwork_v30.md:295 (§4.2), :319 (§4.3)"
   - verb:        "surveil"
     regard_sign: -1
-    regard_sign_note: "B45.05 ([ASSUMPTION; medium; Jordan to correct; revert: delete the cell]): a watch is set on the man the actor distrusts (the act writes a watch on its `subject`), so a grudge toward him raises the act; the default read +1 and a friend was the likelier object."
+    regard_sign_note: "B45.05 ([ASSUMPTION; medium; Jordan to correct; revert: delete the cell]): a watch is set on a rung the actor distrusts (its subject is a Rung id, the act writes nothing), so a grudge toward whoever the realm names there raises the act where the actor's regard of the subject id is non-zero; the default read +1. The stance term reads regard of the subject id, which is a person only where the question names one."
     public:      false
     difficulty:  "routine"
     stratum:     "contested_physical"
