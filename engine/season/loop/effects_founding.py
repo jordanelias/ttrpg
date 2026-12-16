@@ -323,7 +323,7 @@ def _eff_build(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
 @effect_for("raze")
 def _eff_raze(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     """B22.31 (`14_VERBS_PHYSICAL_B` B2, the grading): `raze` IS ONE DRAW OVER FOUR BANDS (`contests: "a task"`, `sabotage`'s shape; the pool is the commander's `command`, the obstacle `routine` plus the
-    town's standing fabric as the OBS member `ruin`, `seam/wrappers/sigma.py::_ruins_a_town`). THE LICENCE IS `world_q.may_ruin`, the one owner `towns_occupied` forms by: the seat's faction is mustered at a
+    town's standing fabric as the OBS member `ruin`, `seam/wrappers/sigma.py::_occupied_row_writes(verb, "Rung.exists")`). THE LICENCE IS `world_q.may_ruin`, the one owner `towns_occupied` forms by: the seat's faction is mustered at a
     `raze_target_kinds` town and occupies it or took it (B22.30). BY BAND: Overwhelming and Success move `Fixtures raze_sack_share[band]` per mille of each store of the town to the exercised seat's rung (`_shift`,
     `requisition`'s two-sided shape), end every Site naming the town, then delete the Rung as before; Partial moves its share, and lowers each Site's `condition` by `_fall` (`sabotage`'s formula) and the town
     stands; Failure writes nothing (the fold earns `raze.resisted` for the band, no Change is made). A flat fold (`res` None) is a Success. A seat whose rung is no rung takes no sack and the stores go with the town.

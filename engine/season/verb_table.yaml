@@ -2224,7 +2224,7 @@ verbs:
   - verb:        "seize_place"
     public:      false
     difficulty:  "routine"
-    difficulty_note: "B23.04 (MAT-D §6): `routine` plus the sworn weight at the place as the OBS member `watch` (member 22, reused; `seam/wrappers/sigma.py::_takes_a_place`). [ASSUMPTION: the name; not `occupy`, which A-66 uses for holding ground without title; U1 to confirm.]"
+    difficulty_note: "B23.04 (MAT-D §6): `routine` plus the sworn weight at the place as the OBS member `watch` (member 22, reused; `seam/wrappers/sigma.py::_occupied_row_writes(verb, \"Tenure.since\")`). [ASSUMPTION: the name; not `occupy`, which A-66 uses for holding ground without title; U1 to confirm.]"
     capability:  "none"
     capability_note: "B23.04: `seize`'s -- no skill is named for taking title; the army that occupies is the licence, not the pool. [ASSUMPTION; medium; Jordan to correct; revert: `command`, `raze`'s.]"
     stratum:     "contested_physical"

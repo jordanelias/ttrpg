@@ -71,6 +71,25 @@ def test_a_march_under_a_live_covenant_arrives_with_no_field():
     assert "army.arrived" in kinds and not set(kinds) & set(END_STATES), kinds
 
 
+def test_an_unseated_member_cannot_grant_his_factions_leave():
+    """game-state. U5d-LAND D5 (leave is a covenant between a SEAT OF EACH faction): the Crown's marshal covenants passage to the Hafenmark man
+    standing in the Hafenmark town, who holds no seat, and both commit. He is of the holder's faction but no seat of it, so no leave stands: the
+    Hafenmark faction still defends its town and the march folds a field. The seated case (the Duchess's covenant) is the control above."""
+    w = _defended()
+    (guard,) = world_q.mustered(w, TOWN, HAFENMARK)
+    for t in w.seat_holds(guard):
+        t.until = w.tick                                   # he has lost his office; he is still committed to Hafenmark
+    assert w.seat_holds(guard) == [] and world_q.faction_of(w, guard) == HAFENMARK
+    w.propositions["prop:pass"] = Proposition(id="prop:pass", mood="OUGHT", subject=CROWN, predicate="passage", value=TOWN, when=w.tick)
+    assert _fold(w, Act(id="cv1", actor=ACTOR, verb="covenant", via=SEAT, payload={"subject": "prop:pass", "to": guard})) == ["covenant.offered"]
+    assert _fold(w, Act(id="c1", actor=ACTOR, verb="commit", payload={"subject": "prop:pass"})) == ["commitment.made"]
+    assert _fold(w, Act(id="c2", actor=guard, verb="commit", payload={"subject": "prop:pass"})) == ["commitment.made"]
+    assert not world_q.passage_granted(w, CROWN, HAFENMARK, TOWN)
+    assert world_q.field_defender(w, SEAT, TOWN) == HAFENMARK
+    kinds = [e.kind for e in _fold_one(w, Act(id="m1", actor=ACTOR, verb="march", payload={"subject": TOWN}, via=SEAT))]
+    assert set(kinds) & set(END_STATES), kinds
+
+
 def test_after_seize_place_the_victor_may_raze_the_town_he_took(monkeypatch):
     """game-state. RES-V §3 gate: after a won field the victor is offered `raze` on the town by the occupation arm; once his `seize_place` passes it to
     him he is offered `raze` on it by the holder arm (he holds it, so nobody's occupation licenses it). CONTROL: a town his faction holds that no seizure

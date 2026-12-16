@@ -3157,9 +3157,10 @@ def _not_by_leave_or_trespass(w: World, rung_id: str, faction: str) -> bool:
 def passage_granted(w: World, faction: str, holder_faction: str, rung: str) -> bool:
     """B23.05 (U5d-LAND D5, A-70's plain reading [ASSUMPTION, reversible]): IS `faction` ON `holder_faction`'S LAND BY LEAVE? True when a live `covenant`
     stands between a seat of each: a `dispensation` Record `covenant` minted (`minting_verb`), its issuing seat (`issuing_seat`) of one of the two
-    factions and an addressee committed to the other, whose `terms` Proposition names `faction` or `rung` (its `subject` or `value`; CP-T09-03's alliance
-    and passage shape), in force while the maker and that addressee both hold a live `commit` to the terms (`_eff_covenant`: "in force when both holders
-    are committed"); either's `release` closes it. Computed when asked, stored nowhere; False in every world no covenant has been made in."""
+    factions and an addressee who HOLDS A LIVE SEAT OF THE OTHER (`World.seat_holds`, `seat_faction`; membership alone is not a seat, so an unseated
+    member cannot lift his faction's defence of its land), whose `terms` Proposition names `faction` or `rung` (its `subject` or `value`; CP-T09-03's
+    alliance and passage shape), in force while the maker and that addressee both hold a live `commit` to the terms (`_eff_covenant`: "in force when both
+    holders are committed"); either's `release` closes it. Computed when asked, stored nowhere; False in every world no covenant has been made in."""
     TRACE.query("passage_granted", "resolver")
     pair = {faction, holder_faction}
     for rid, rec in w.records.items():          # an any-reading: the order of the records cannot move the answer
@@ -3179,7 +3180,7 @@ def passage_granted(w: World, faction: str, holder_faction: str, rung: str) -> b
         if mine not in pair:
             continue
         committed = {t.subject for t in w.tenures if t.kind == "commit" and t.object == terms.id and t.live}
-        if maker.actor in committed and any(pid in committed and faction_of(w, pid) in pair - {mine}
+        if maker.actor in committed and any(pid in committed and any(seat_faction(w, t.object) in pair - {mine} for t in w.seat_holds(pid))
                                             for pid in addressees_of(content)):
             return True
     return False
@@ -7221,7 +7222,8 @@ OCCASION_TERMS = (
     "complaint", "governor", "petition_held", "field", "occupied",
     "estate",                                      # B37p.03: a dead kinsman's estate object he is heir to (`estates_named`)
     "errand", "faction_seat",                      # R08.in (S-R08.02): the seats of a faction he belongs to (`faction_seats`); v16 S-R04.c2.01: v16 S-R04.c2.01: `errands`, `dispatch`'s occasion
-    "home_away", "whereabouts", "occupation", "withdrawal", "held")                    # B22.06: where a man stands when away from home, and where his ledger puts a person he was told of
+    "home_away", "whereabouts",                    # B22.06: where a man stands when away from home, and where his ledger puts a person he was told of
+    "occupation", "withdrawal", "held")            # B23.04, S-R04.c4.05, B23.17 (below)
     # B22.29: the places he may march on (`fields_in_reach`); B12c: the classed terms the material verbs added (each name its producer's noun); B25.05: the petition's matter, its addressees, and a petition held by its addressee
     # B23.17: the rungs he holds (`holdings_of`), which he may give; S-R04.c4.05: the place a beaten man withdraws to (`withdrawals`); B23.04: the places his seat occupies (`places_occupied`)
 # v14 B48.02: the roster `rosters.yaml: rosters.occasion_answers` names occasions by these terms, so a key that names none is refused at import.
@@ -8021,7 +8023,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
     complaints = complaints_held(w, p)
     held_terms.append(("complaint", tuple((x, COMPLAINT_CLASS) for x in complaints)))
     held_terms.append(("governor", tuple((g, GOVERNOR_CLASS) for g in governors_named(w, p)) if complaints else ()))
-    # B23.17 (H-229 limit 1; [ASSUMPTION; medium; Jordan to correct; revert: drop this line, `Held` and `opening_set`'s ceding lines]): AND THE RUNGS HE HOLDS
+    # B23.17 (H-229 limit 1; [ASSUMPTION; medium; Jordan to correct; revert: drop this line, `Held` and the `rosters.yaml: class_sourced` roster]): AND THE RUNGS HE HOLDS
     # (`holdings_of`, the one owner: every rung a live `hold` of his names; a man knows his own lands, so no ledger gate), as `Held` -- no collection, `Founder`'s shape;
     # no row declares it, and `decision/options.py::opening_set` offers the unclassed `give` on it, so a holder may give a place he holds. Not `Rung`: every `Rung` row
     # would form on his own lands. Empty for a man who holds no rung, and then the output is byte-identical.
