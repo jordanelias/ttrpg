@@ -31,6 +31,7 @@ import dataclasses
 
 import pytest
 
+from engine.season.tests._gov_fixtures import see
 from engine.season.data.verbs import COUNTERPARTY_CLAUSE, VERB_TABLE
 from engine.season.decision.options import opening_set
 from engine.season.harness import probes as P
@@ -69,6 +70,12 @@ DECLINED = ("knot",)
 
 def _view(w, pid):
     return View(pid, [], w.fixtures.get("view_k"))
+
+
+def _sees(w, pid, whom):
+    """The sighting WITNESS deposits where two stand together, planted. `give` fans its `to` over the persons `Fixtures telling_hearers` names, which since v14 B49.04 is
+    `seen_since_move` (`person_q.present_persons`: a firsthand `seen` claim since his newest movement), no longer every person he knows."""
+    see(w, pid, whom, when=1)
 
 
 def _formed(w, pid, verb, referents, fx=None):
@@ -224,6 +231,7 @@ def test_14_give_forms_once_per_known_receiver_and_never_to_the_giver():
     rid = _petition_held_by(w, "p_low")
     w.persons["p_low"].ledger.append(
         Claim("c_u7_k", "p_low", "p_other", "exists:Person", 1, 0, "firsthand", 100, "own"))
+    _sees(w, "p_low", "p_other")
     got = _formed(w, "p_low", "give", (rid,))
     tos = sorted(c.operands.get("to") for c in got)
     assert tos and "p_low" not in tos and "p_other" in tos, tos
