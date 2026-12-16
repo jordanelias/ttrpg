@@ -9479,6 +9479,45 @@ rows:
     cite:      "RECORDED, not re-run for this row: the commit bodies of `f681ef56b` (Phase 2: A1, A2, A10, A12/B3/C4, B1, C5 and the two observations) and `667585495` (Phase 4: (a), (b), (c) = the A12/B3/C4 sites named). Each was read by the close's critic against the working tree; none was fixed because none changes a seeded run."
     source:    "workplan v12 B27-sc-proceedings partial close (open 6a0af8592; `git log 6a0af8592..HEAD`)"
 
+  - id:        H-1261
+    tier:      1
+    hole:      "HOW ILL A TENDERED DOCUMENT'S TERMS SIT WITH ITS RECEIVER. `Fixtures.unwelcome_step`, the obstacle one unit of the receiver's hostile valuation of a document's terms against his own pursuits is worth in the term `unwelcome` (OBS §2 member 19; S1-B §1, `give`'s draw). S1-B names the member and the fixture and no value, so it ships at its control 0."
+    kind:      "NUMBER"
+    owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.unwelcome_step` the one home. READER: `engine/season/seam/wrappers/sigma.py::_unwelcome_term`, the `unwelcome` member of `OBSTACLE_TERMS`"
+    grade:     "assumption"
+    default:   "0 -- SHIPPED, the control [ASSUMPTION; medium; Jordan to correct; revert: 0]: the term is not listed and no record changes"
+    site:      "Fixtures unwelcome_step, read by `seam/wrappers/sigma.py::_unwelcome_term` once per social-roll record of a `delivery_sourced` row; at 0, or with no raw carried, the member is unlisted"
+    sweep:     ["0 (the control, SHIPPED)", "0.25", "0.5", "1"]
+    unblocks:  "a writ, challenge or covenant whose terms cut against the receiver's pursuits being harder to hand him (S1-B's falsifier: a band distribution that does not move when `unwelcome` moves)"
+    cite:      "B28.02; S1-B §1. CONTROL: at 0 no roll's `Margin.terms` lists `unwelcome`."
+    source:    "workplan v12 B28.02 (track R04.c3's H block, slot 1: H-1261)"
+
+  - id:        H-1262
+    tier:      1
+    hole:      "HOW HARD A WRONG IS TO LET GO. `Fixtures.grievance_step`, the obstacle one unit of the size of what a forgiver holds against the referent (`|judged + told|` of `deeds_judged`, unscarred) is worth in the term `grievance`, and one unit of what his scars add to that size in the term `scar` (OBS §2 members 16, 17; S1-D §2, `forgive`'s draw). S1-D names the members and the fixture and no value, so it ships at its control 0."
+    kind:      "NUMBER"
+    owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.grievance_step` the one home. READER: `engine/season/seam/wrappers/sigma.py::_grievance_term` and `::_scar_term`, the `grievance` and `scar` members of `OBSTACLE_TERMS`"
+    grade:     "assumption"
+    default:   "0 -- SHIPPED, the control [ASSUMPTION; medium; Jordan to correct; revert: 0]: neither term is listed and no record changes"
+    site:      "Fixtures grievance_step, read by `seam/wrappers/sigma.py::_grievance_term` and `::_scar_term` once per social-roll record of a row `rosters.yaml: own_stance_declines` names; at 0, or with no raw carried, the members are unlisted"
+    sweep:     ["0 (the control, SHIPPED)", "0.25", "0.5", "1"]
+    unblocks:  "a great wrong being harder to forgive than a small one (S1-D's falsifier: a band distribution that does not move when `grievance` moves)"
+    cite:      "B28.05; S1-D §2. CONTROL: at 0 no roll's `Margin.terms` lists `grievance` or `scar`."
+    source:    "workplan v12 B28.05 (track R04.c3's H block, slot 2: H-1262)"
+
+  - id:        H-1263
+    tier:      1
+    hole:      "HOW MUCH OF A WRONG A FORGIVENESS LEAVES, BY BAND. `Fixtures.forgive_factor_by_band`, the factor the forgiveness mark carries (`loop/effects_combat.py::_eff_forgive`): the deeds of the forgiven held before the mark count at it (`person_q.forgiven_since`, `attributed_deeds`' `mark`) and each row held against him is kept at it (0 removes it). S1-D proposes `{Overwhelming 0, Success 0, Partial 0.5}` and no document derives it."
+    kind:      "NUMBER"
+    owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.forgive_factor_by_band` the one home. READER: `engine/season/loop/effects_combat.py::_eff_forgive`"
+    grade:     "assumption"
+    default:   "{Overwhelming 0, Success 0, Partial 0.5} -- SHIPPED, the source's proposal [ASSUMPTION; medium; Jordan to correct; revert: 0 at every band, the control]"
+    site:      "Fixtures forgive_factor_by_band, read once per drawn `forgive` at a winning band by `loop/effects_combat.py::_eff_forgive`; a band it names no factor for declines (`forgive.refused`); Failure folds to `forgive.failed` before the effect"
+    sweep:     ["Partial 0 (the control: every forgiveness whole)", "Partial 0.5 (SHIPPED)", "Partial 1 (a Partial forgives nothing)"]
+    unblocks:  "a grudging forgiveness that leaves half the wrong standing (S1-D's gate: after Partial the judged sum halves)"
+    cite:      "B28.05; S1-D §2. CONTROL: at 0 every winning band leaves the dispute ended and the rows against him gone."
+    source:    "workplan v12 B28.05 (track R04.c3's H block, slot 3: H-1263)"
+
 discharges:
   D1:   "row:H-01"
   D2:   "row:H-04"

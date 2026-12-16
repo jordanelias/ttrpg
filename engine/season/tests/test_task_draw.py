@@ -105,13 +105,22 @@ def test_task_draw_arm_off_reproduces_the_pinned_hash():
 def test_bookkeeping_row_that_writes_a_body_is_refused_at_load():
     """Plant `tend` (writes `Person.body`) into `bookkeeping_verbs`: the load refuses, naming `tend` and the cell. And the
     falsifier's other half: a `bookkeeping` row that writes another's holding or stores loads only behind `brute:` --
-    strip `give`'s and the load refuses naming it."""
+    plant `give` back in the class with no `brute:` and the load refuses naming it (B28.02: `give` is drawn now)."""
     assert _load() is None                                                     # CONTROL: the shipped table loads
     msg = _load(BOOKKEEPING_VERBS={**BOOKKEEPING_VERBS, "tend": {"why": "planted"}})
     assert msg is not None and "'tend'" in msg and "Person.body" in msg, msg
     assert "'tend' is in 2 classes" in msg, msg                                # a task row planted there is in two classes too
-    msg = _load(lambda doc: [_row(doc, "give").pop(k, None) for k in ("brute", "brute_note")])
+    msg = _load(_undrawn_give, BOOKKEEPING_VERBS={**BOOKKEEPING_VERBS, "give": {"why": "planted"}})
     assert msg is not None and "'give'" in msg and "Tenure." in msg, msg
+
+
+def _undrawn_give(doc: dict) -> None:
+    """B28.02: `give` is drawn now, and no shipped bookkeeping row writes another's holding; planted back into the class as its pre-B28 row with no
+    `brute:` -- the hand-over undrawn (the band-keyed cells flat, the prize, attributes, level and skill gone) -- it is the falsifier's case again."""
+    row = _row(doc, "give")
+    for k in ("brute", "brute_note", "contests", "contests_note", "governing", "opposed_attribute", "difficulty", "capability", "capability_note", "draw_note"):
+        row.pop(k, None)
+    row["writes"], row["emits"] = ["Tenure.until", "Tenure.since"], ["record.given", "rung.ceded"]
 
 
 def test_task_row_without_a_route_is_refused_at_load():
@@ -156,10 +165,10 @@ def test_a_contest_owed_row_that_declares_contests_is_refused():
 def test_loader_accepts_shapes_a_and_b_and_refuses_a_band_keyed_route_row():
     """Every converted row loads in shape (a): a `form: task` route with a flat `writes:` and `emits:` and a `draw` clause, or
     `reconstruct` a `form: inquiry` route. Shape (b) (`contests: "a task"`) is the first such verb's (UNDECIDED (6)): `sabotage`,
-    since B12c.08, carries it and so is no route row here (`TASKS` is 15 since B22.13 moved `train` to the prize: 16 - 1; 16 since B22.08 moved `move` and `migrate` to the prize: 18 - 2; 18 since B12c.25 added `craft`: 17 + 1; 17 since B12c.21 moved `found` and `build` to the prize: 19 - 2; 19 since B12c.14 added `exchange`: 18 + 1; 18 since B12c.12 added `transfer`: 17 + 1); the shipped table loading is its control. Three planted rows are refused, each naming its verb: a
+    since B12c.08, carries it and so is no route row here (`TASKS` is 16 since B22.13 moved `train` to the prize: 17 - 1; 17 since B22.08 moved `move` and `migrate` to the prize: 19 - 2; 19 since B28.05 added `forgive`: 18 + 1; 18 since B12c.25 added `craft`: 17 + 1; 17 since B12c.21 moved `found` and `build` to the prize: 19 - 2; 19 since B12c.14 added `exchange`: 18 + 1; 18 since B12c.12 added `transfer`: 17 + 1); the shipped table loading is its control. Three planted rows are refused, each naming its verb: a
     band-keyed `writes:` on a route row, a flat `writes:` on a `contests:` row, a writing row in no class."""
-    assert len(TASKS) == 15 and set(CONVERTED) - set(TASKS) == {"reconstruct"}, CONVERTED
-    for v in ("sabotage", "found", "build", "move", "migrate"):               # B12c.08, B12c.21, B22.08: shape (b)
+    assert len(TASKS) == 16 and set(CONVERTED) - set(TASKS) == {"reconstruct"}, CONVERTED
+    for v in ("sabotage", "found", "build", "move", "migrate"):                                  # B12c.08, B12c.21, B22.08: shape (b)
         assert VERB_TABLE[v].contests == "a task" and v not in GRADED_TASKS and VERB_TABLE[v].writes_by_degree, v
     checked = 0
     for v in TASKS:
@@ -168,7 +177,7 @@ def test_loader_accepts_shapes_a_and_b_and_refuses_a_band_keyed_route_row():
         assert row.draw_kinds and set(row.draw_kinds).isdisjoint(row.emits_on_refusal), v   # a lost draw is no refusal
         assert row.refusal_for(DRAW_CLAUSE) == row.draw_kinds and row.difficulty and row.capability, v
         checked += 1
-    assert checked == 15
+    assert checked == 16
     assert GRADED_TASKS["reconstruct"]["form"] == "inquiry" and not VERB_TABLE["reconstruct"].writes
     assert _load() is None                                                     # CONTROL: shape (a) rows load as shipped
 

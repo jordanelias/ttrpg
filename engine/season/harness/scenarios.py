@@ -50,6 +50,8 @@ from ..data.fixtures import DEFAULT_FIXTURES, REALM_FIXTURES, Fixtures
 from ..data.matrix import Step, WriteClass
 from ..data.rosters import COVERT_KINDS, SEEN_PREDICATE, faction_prop_id
 from ..data.verbs import CONCLUDED_STEM
+from engine.dice_engine.dice_engine import DEGREE_LABEL, Degree
+from ..seam import Resolution
 from ..decision.sheet import DevelopmentSheet, creation_sheet, development_space, seat as bind_seat, take_ranked
 from ..boot.chooser import chooser
 from ..boot.realm import build_realm, place_person, seed_goals
@@ -274,6 +276,17 @@ def step(w, d, *acts):
     return out
 
 
+def hand_over(w, d, act):
+    """PLANT a hand-over: the `give` of `act` folded at Success, as `step` folds an act but with no draw (B28.02 made `give` a drawn row, so a world that
+    needs the paper in the addressee's hand must not leave it to a band). The Events reach `w.log` and WITNESS as `step`'s do. Returns the Events."""
+    w.step = Step.RESOLVE
+    out = d._fold(w, mint_token(w, WriteClass.ACTS), act, Resolution(DEGREE_LABEL[Degree.SUCCESS], {}))
+    w.log.extend(out)
+    w.step = Step.WITNESS
+    d.witness(mint_token(w, WriteClass.INTERIOR), out)
+    return out
+
+
 COVER = "rec:cv"
 
 
@@ -322,8 +335,8 @@ def trail_world(verb="forge", kind="record.forged", second=None, fixtures=None, 
     w.tick += 1
     assert [e.kind for e in step(w, d, Act(id="fi03_move", actor=FORGER, verb="move",
                                            payload={"to": "S"}))] == ["travel.moved"]
-    assert [e.kind for e in step(w, d, Act(id="fi03_give", actor=FORGER, verb="give",
-                                           payload={"subject": rid, "to": INVESTIGATOR}))] == [
+    assert [e.kind for e in hand_over(w, d, Act(id="fi03_give", actor=FORGER, verb="give",
+                                                payload={"subject": rid, "to": INVESTIGATOR}))] == [
         "record.given"]
     assert world_q.hold_force(w, rid).subject == INVESTIGATOR
     w.tick += 1
@@ -394,8 +407,8 @@ def inquiry_world(seed: int = 0) -> World:
         with journeys_arrive_here():                 # B22.08: a journey is drawn whatever the arm reads, and the premise needs the forger THERE
             for n, to in enumerate((TOWN, HAND_PLACE)):
                 assert [e.kind for e in step(w, d, Act(id=f"inq_move_{n}", actor="p_forger", verb="move", payload={"to": to}))] == ["travel.moved"]
-        assert [e.kind for e in step(w, d, Act(id="inq_give", actor="p_forger", verb="give",
-                                               payload={"subject": rid, "to": "p_holder"}))] == ["record.given"]
+        assert [e.kind for e in hand_over(w, d, Act(id="inq_give", actor="p_forger", verb="give",
+                                                    payload={"subject": rid, "to": "p_holder"}))] == ["record.given"]
     finally:
         w.fixtures = played
     w.tick += 1
