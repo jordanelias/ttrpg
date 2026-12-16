@@ -64,7 +64,7 @@ from ..state.carriers import Act, Claim, Office, Proposition, Question, Rung, Te
 from ..state.gate import DISPOSABLE_KINDS, UNDECLARED_DISPOSAL
 from ..state.ids import H, draw_factory
 from ..state.world import SnapshotRefused, World, decode
-from .flat_fold import flat_fold, flat_fold_fixtures      # the one place a world asks for the flat fold; `trail_world` is built at it
+from .flat_fold import flat_fold, flat_fold_fixtures, journeys_arrive_here      # the one place a world asks for the flat fold; `trail_world` is built at it
 from . import probes as P
 from . import valley                                      # the `valley` row's own module; it reaches `run` below by a function-local import
 from .carin import build_world
@@ -342,8 +342,9 @@ def trail_world(verb="forge", kind="record.forged", second=None, fixtures=None, 
         out = step(w, d, Act(id=second, actor=FORGER, verb=verb, payload={"subject": ABOUT}))
         assert [e.kind for e in out] == [kind], [e.kind for e in out]
     w.tick += 1
-    assert [e.kind for e in step(w, d, Act(id="fi03_move", actor=FORGER, verb="move",
-                                           payload={"to": "S"}))] == ["travel.moved"]
+    with journeys_arrive_here():                     # B22.08: a journey is drawn whatever the arm reads, and the premise needs the forger THERE
+        assert [e.kind for e in step(w, d, Act(id="fi03_move", actor=FORGER, verb="move",
+                                               payload={"to": "S"}))] == ["travel.moved"]
     assert [e.kind for e in hand_over(w, d, Act(id="fi03_give", actor=FORGER, verb="give",
                                                 payload={"subject": rid, "to": INVESTIGATOR}))] == [
         "record.given"]
@@ -413,8 +414,9 @@ def inquiry_world(seed: int = 0) -> World:
                     if e.kind == "record.forged"]
         (rid,) = [c.subject for c in sheet.changes]
         w.tick += 1
-        for n, to in enumerate((TOWN, HAND_PLACE)):
-            assert [e.kind for e in step(w, d, Act(id=f"inq_move_{n}", actor="p_forger", verb="move", payload={"to": to}))] == ["travel.moved"]
+        with journeys_arrive_here():                 # B22.08: a journey is drawn whatever the arm reads, and the premise needs the forger THERE
+            for n, to in enumerate((TOWN, HAND_PLACE)):
+                assert [e.kind for e in step(w, d, Act(id=f"inq_move_{n}", actor="p_forger", verb="move", payload={"to": to}))] == ["travel.moved"]
         assert [e.kind for e in hand_over(w, d, Act(id="inq_give", actor="p_forger", verb="give",
                                                     payload={"subject": rid, "to": "p_holder"}))] == ["record.given"]
     finally:

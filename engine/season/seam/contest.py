@@ -15,7 +15,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from typing import Any, Callable, Optional
-from ..data.verbs import VERB_TABLE
+from ..data.verbs import VERB_TABLE, VOCATION_SOURCED
 from ..gaps import Forbidden, Unspecified
 from ..manifest import resolve as manifest_resolve
 from ..queries.world_q import hearing_terms, proceeding_row
@@ -293,6 +293,8 @@ def contest(w: World, rung: Optional[str], prize: Any, claimants: list[str],
                     if no_row.where != "world_q.proceeding_row":
                         raise
                     return ContestRefused("REFUSED", no_row.what)
+            if act is not None and act.verb in VOCATION_SOURCED:         # B22.13: the roll reads the skill the act carries (`sigma.py::_skill_carried`), so the act rides to the provider that reads it
+                proceeds = dict(proceeds, act=act)
             out = _run(w, claimants, causes, prize, verb=verb, subject=subject, rng=rng, rung=rung,
                        effort=effort, host=host, via=via, seat=seat, **proceeds)
             return _returned(out, f"a contest for {prize!r}", f"contest for {prize!r}")

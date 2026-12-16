@@ -168,9 +168,20 @@ def test_decision_spread_counts_equal_through_hook_and_wrapper():
             scenes = real(p, v, s, ask_budget)
             q = getattr(v, "question", None)
             if q is not None:
-                cands = [c for c in opening_set(p, v, q, w.fixtures) if c.verb in foldable]
+                # THE CHOOSER'S OWN SETTLED SET (`make_ranker`'s chain), not the raw opening set: `settle_efforts` swaps a contested candidate for a higher-effort variant, and the hook is handed
+                # that set. The wrapper used to re-score the raw set and agreed only while no variant decided a deliberation (the premise was already false at 36908b69d: 95 of 305 sets differed).
+                odds, fx = getattr(v, "odds", None), w.fixtures
+                cands = [c for c in opening_set(p, v, q, fx) if c.verb in foldable]
+                memo = CH.deliberation_memo(p, fx)
                 # `q` handed as the chooser hands it (B10.30): B21d.05's `duty` term reads the question at its shipped weight
-                wrapped.append((p.id, DS.attribute_top(p, cands, w.fixtures, draw, getattr(v, "odds", None), q)))
+                sc = lambda c: CH.score_total(CH.score_terms(p, c, fx, memo, odds, q))
+                by = {id(c): sc(c) for c in cands}
+                cands = CH.strike_scruples(p, cands, fx, draw, lambda c: by[id(c)])[0]
+                by = {id(c): by[id(c)] for c in cands}
+                cands, by = CH.settle_confidences(cands, by)
+                cands, by = CH.settle_conclusions(cands, by, p, fx, draw)
+                cands, by = CH.settle_efforts(cands, by, sc, fx)
+                wrapped.append((p.id, DS.attribute_top(p, cands, fx, draw, odds, q)))
             return scenes
         return old
 
