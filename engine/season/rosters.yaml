@@ -110,7 +110,11 @@ rosters:
       ISSUED the warrant), so `detain`'s derived openers are `arrest` and `determine`; and `pardon`
       is the CLOSER of both (`domain: [detain, ban]`, the loader's closer clause), through the seat
       that is the edge's object, under the gate's `determination` basis.
-    values: [hold, contain, commit, oblige, succeed, tie, knot, reside, detain, ban]
+      ⚠ `kin` (Person -> Person, directed) IS THE ELEVENTH: a family tie, its content one of `kin_roles` (the role the OBJECT is to the
+      subject, held as the edge's `payload`). Unlike `detain`/`ban` it IS in `release`'s domain: divorce or disowning is the owner's own
+      `release` of his own directed edge, one-sided (`loop/effects_governance.py::_eff_release` closes only edges whose subject is the
+      actor, so the other's edge stays live). Opened only by `boot/realm.py` from a cast row's `kin:` (`data/cast.py::kin_of`).
+    values: [hold, contain, commit, oblige, succeed, tie, knot, reside, detain, ban, kin]
     # ⚠ LOADER INVARIANT 6's SECOND HALF (`04 §B.13 #6`, `04:466-467`, `ID-14`): every kind's OPENER
     # set is declared, and it is DERIVED, not written here: `data/verbs.py`'s
     # `_derive_openers_from_effects()` walks `effects.py`'s own source (an AST scan for `Tenure(...)`
@@ -4126,6 +4130,35 @@ rosters:
       set of names read by a loader; Jordan to correct.]
     values: [rigid_flexible, grandiose_humble, deontological_instrumental]
 
+  kin_roles:
+    source: >-
+      B37p.01 (CP-T10-06, AM-F-01): the four family ties of a `kin` Tenure, as plain words.
+    note: >-
+      THE ROLES A `kin` TENURE'S CONTENT MAY BE (`Tenure.payload`: what the OBJECT is to the subject), and what a cast row's `kin:` entry's `as:` may name
+      (`data/cast.py::kin_of`, which refuses any other). A family tie: spouse, parent, child or sibling. Distinct from `relation_grounds: kin`, which is a
+      bond CLAIM a person holds about another; this is the edge itself.
+    values: [spouse, parent, child, sibling]
+
+  estate_object_kinds:
+    source: >-
+      B37p.03 (CP-T10-07, AM-F-02): what a dead man held that his heir may claim -- a Record or a Rung (a landholding). Offices stay on IN-61's
+      `successions` route; Propositions are excluded.
+    note: >-
+      THE CLASSES (`World.class_of`) OF THE OBJECTS OF A DEAD MAN'S LIVE `hold`s THAT `state/world.py::remove_person` RECORDS IN `World.estates`, before his
+      own edges leave. An empty list writes no estate and forms no estate claim (the control). [ASSUMPTION; medium; Jordan to correct.]
+    values: [Record, Rung]
+
+  estate_heir_order:
+    source: >-
+      B37p.03 (CP-T10-07): the heir's precedence, spouse, then child, then sibling, then parent.
+    note: >-
+      ORDERED. WHO INHERITS, read by `queries/world_q.py::heir_of` off the HEIR'S OWN `kin` edge naming the dead man, so each member is that edge's
+      `payload` -- WHAT THE DEAD MAN IS TO THE HEIR (`kin_roles`' sense): `spouse` (his widow), `parent` (his child: her edge names him her parent),
+      `sibling`, `child` (his parent). The source's order spouse-child-sibling-parent, spelt from the heir's side. Each member is a `kin_roles`
+      member. [ASSUMPTION; medium; Jordan to correct -- basis: the heir's edge is the one read (a released edge forfeits his claim, AM-F-01),
+      and it names the dead man's role, not his own.]
+    values: [spouse, parent, sibling, child]
+
   relation_grounds:
     source: >-
       B10.62 (`IS-B2-CHAR-03`): the six edge types of the archived relational-graph design, as plain words (CHAR addendum B).
@@ -5303,6 +5336,9 @@ rosters:
     # petition's terms. [ASSUMPTION; content; Jordan to correct: `transfer` grants a shortfall (its `subject` is the short rung), `open_case` an accusation (its
     # `subject` the accused); `requisition` is NOT listed -- its `subject` is the rung taken FROM, so on the short town it is a levy on the petitioners, not relief.]
     petition_held: {answered_by: [transfer, open_case]}
+    # v16 S-R04.c2.01 (`fable_rewrite.md` §F add (3)): a man a seat of his granting `dispatch` may order, where his own ledger holds a place in that seat's purview in need
+    # (`queries/world_q.py::errands`); `dispatch`'s `subject` is the man. [ASSUMPTION; Jordan to correct; revert: delete this row and the `errand` term.]
+    errand:      {answered_by: [dispatch]}
 
 tables:
 
