@@ -3,11 +3,11 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 125,
-    "total": 596,
-    "uncited": 471,
+    "total": 604,
+    "uncited": 479,
     "of_which_assumption_grade": 7
   },
-  "count": 596,
+  "count": 604,
   "by_module": {
     "engine.dice_engine": 13,
     "engine.season": 54,
@@ -16,8 +16,8 @@
     "fieldwork": 15,
     "overview": 5,
     "threadwork": 28,
-    "engine.season.settings": 303,
-    "engine.season.realm": 10
+    "engine.season.settings": 310,
+    "engine.season.realm": 11
   },
   "params": [
     {
@@ -630,17 +630,6 @@
       "citation_grade": null
     },
     {
-      "key": "engine.season.LINK_WINDOW",
-      "name": "LINK_WINDOW",
-      "value": 3,
-      "kind": "scalar",
-      "module": "engine.season",
-      "file": "engine/season/harness/strife.py",
-      "note": "[JUSTIFIED: the study's own window for a windowed link, inherited and not fitted; magnitude is the study's]",
-      "citation": null,
-      "citation_grade": null
-    },
-    {
       "key": "engine.season.HELD_SEASONS",
       "name": "HELD_SEASONS",
       "value": 12,
@@ -783,6 +772,17 @@
       "module": "engine.season",
       "file": "engine/season/queries/world_q.py",
       "note": "",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.STRAND_RECENT",
+      "name": "STRAND_RECENT",
+      "value": 3,
+      "kind": "scalar",
+      "module": "engine.season",
+      "file": "engine/season/queries/world_q.py",
+      "note": "[JUSTIFIED: the study's window for a windowed link, inherited, not fitted]",
       "citation": null,
       "citation_grade": null
     },
@@ -54076,6 +54076,17 @@
       "citation_grade": null
     },
     {
+      "key": "engine.season.settings.tension_goals",
+      "name": "tension_goals",
+      "value": [],
+      "kind": "vector",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-550`, `()` (control, SHIPPED) / the drawn card's goal rows",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
       "key": "engine.season.settings.question_aggregation_rule",
       "name": "question_aggregation_rule",
       "value": "first",
@@ -54726,11 +54737,11 @@
     {
       "key": "engine.season.settings.scar_weight_shift",
       "name": "scar_weight_shift",
-      "value": 0,
+      "value": 0.5,
       "kind": "scalar",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "`H-187`, swept 0 (control, SHIPPED) / 0.5 / 1",
+      "note": "`H-187`, swept 0 (control) / 0.5 (SHIPPED, R02.ch) / 1",
       "citation": null,
       "citation_grade": null
     },
@@ -54741,7 +54752,7 @@
       "kind": "scalar",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "`H-188`, swept 0 (control, SHIPPED) / 0.2 / 1",
+      "note": "`H-188`, swept 0 (control, SHIPPED) / 0.2 / 1; NOT flipped by R02.ch: at 0.2 two entries of one field world print two hashes and `test_scruple`'s forgone oracle breaks (undiagnosed)",
       "citation": null,
       "citation_grade": null
     },
@@ -54895,7 +54906,7 @@
       "kind": "other",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "`H-194`, swept legacy (control) / regard / declared (SHIPPED, CR-16)",
+      "note": "`H-194`, swept legacy (control) / regard / declared (SHIPPED, CR-16) / beneficiary (read at B98.16, withheld)",
       "citation": null,
       "citation_grade": null
     },
@@ -55489,33 +55500,66 @@
     {
       "key": "engine.season.settings.kin_bond",
       "name": "kin_bond",
-      "value": 0.0,
+      "value": 0.5,
       "kind": "scalar",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "`H-942`, swept 0.0 (control, SHIPPED) / 0.5 / 1.0",
+      "note": "`H-942`, swept 0.0 (control) / 0.5 (SHIPPED, B37p.02) / 1.0",
       "citation": null,
       "citation_grade": null
     },
     {
       "key": "engine.season.settings.sentence_gain",
       "name": "sentence_gain",
-      "value": 0.0,
+      "value": 1.0,
       "kind": "scalar",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "`H-694`, swept 0 (control, SHIPPED) / 1 / 2",
+      "note": "`H-694`, swept 0 (control) / 1 (SHIPPED, B98.48) / 2",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.dues_valence",
+      "name": "dues_valence",
+      "value": 2.0,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-1444`, swept 0 (control) / 2 (SHIPPED, B98.71) / 4",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.presumption_gain",
+      "name": "presumption_gain",
+      "value": 0.5,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-1221`, swept 0 (control) / 0.5 (SHIPPED, B98.60) / 0.75 / 1.0",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.scar_season_cap",
+      "name": "scar_season_cap",
+      "value": "element",
+      "kind": "other",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-465`, swept None (control) / element (SHIPPED, R02.ch) / person",
       "citation": null,
       "citation_grade": null
     },
     {
       "key": "engine.season.settings.scar_hold",
       "name": "scar_hold",
-      "value": "any",
+      "value": "primary",
       "kind": "other",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "`H-466`, swept any (control, SHIPPED) / primary (proposed)",
+      "note": "`H-466`, swept any (control) / primary (SHIPPED, R02.ch: the repair round of B98.08)",
       "citation": null,
       "citation_grade": null
     },
@@ -55533,22 +55577,22 @@
     {
       "key": "engine.season.settings.scar_lean_floor",
       "name": "scar_lean_floor",
-      "value": 0.0,
+      "value": 0.2,
       "kind": "scalar",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "`H-467`, swept 0.0 (control, SHIPPED) / 0.2 (proposed) / 0.4",
+      "note": "`H-467`, swept 0.0 (control) / 0.2 (SHIPPED, R02.ch) / 0.4",
       "citation": null,
       "citation_grade": null
     },
     {
       "key": "engine.season.settings.scar_vindication",
       "name": "scar_vindication",
-      "value": "off",
+      "value": "on",
       "kind": "other",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "`H-468`, swept off (control, SHIPPED) / on (proposed)",
+      "note": "`H-468`, swept off (control) / on (SHIPPED, R02.ch)",
       "citation": null,
       "citation_grade": null
     },
@@ -55581,7 +55625,7 @@
       "kind": "other",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "`H-474`, swept paired_only (control, SHIPPED) / person_subject (proposed) / person_subject at regard_unit stance",
+      "note": "`H-474`, swept paired_only (control, SHIPPED) / person_subject (B98.10 read: flip withheld) / person_subject at regard_unit stance",
       "citation": null,
       "citation_grade": null
     },
@@ -55599,11 +55643,11 @@
     {
       "key": "engine.season.settings.aim_gain",
       "name": "aim_gain",
-      "value": 0.0,
+      "value": 2.0,
       "kind": "scalar",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "`H-477`, swept 0 (control, SHIPPED) / 0.5 / 1 / 2",
+      "note": "`H-477`, swept 0 (control) / 0.5 / 1 / 2 (SHIPPED, R02.ch)",
       "citation": null,
       "citation_grade": null
     },
@@ -55714,6 +55758,28 @@
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
       "note": "`H-496`, swept plain (SHIPPED, R07.fi B98.19) / routine / demanding / hard",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.deposit_holder",
+      "name": "deposit_holder",
+      "value": "on",
+      "kind": "other",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-1582`, swept off (control) / on (SHIPPED)",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.strand_links",
+      "name": "strand_links",
+      "value": "subject_recent",
+      "kind": "other",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-1583`, swept all (control) / subject_recent (SHIPPED, B38.63)",
       "citation": null,
       "citation_grade": null
     },
@@ -56795,6 +56861,21 @@
       "citation_grade": null
     },
     {
+      "key": "engine.season.settings.raze_sack_share",
+      "name": "raze_sack_share",
+      "value": {
+        "Overwhelming": 1000,
+        "Success": 500,
+        "Partial": 250
+      },
+      "kind": "table",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-1281`",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
       "key": "engine.season.settings.effect_rate_gain",
       "name": "effect_rate_gain",
       "value": 0,
@@ -57183,6 +57264,17 @@
       "key": "engine.season.realm.tensions",
       "name": "tensions",
       "value": false,
+      "kind": "scalar",
+      "module": "engine.season.realm",
+      "file": "engine/season/boot/realm.py",
+      "note": "",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.realm.seed_holders",
+      "name": "seed_holders",
+      "value": true,
       "kind": "scalar",
       "module": "engine.season.realm",
       "file": "engine/season/boot/realm.py",

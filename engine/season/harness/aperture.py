@@ -489,18 +489,18 @@ def _refill(w, seat, victim, tick):
     return (later[0].subject, later[0].since) if later else "vacant"
 
 
-def source_key(q) -> tuple:
+def source_key(q, fx=None) -> tuple:
     """The `(source, class)` key a question is tabled under in the ANSWERED-BY-SOURCE blocks: `("none", "-")`
-    for a deliberation with no question."""
-    return ("none", "-") if q is None else (q.source, class_label(q))
+    for a deliberation with no question. `fx`: the world's `Fixtures`, handed to `class_label`."""
+    return ("none", "-") if q is None else (q.source, class_label(q, fx))
 
 
-def class_label(q) -> str:
+def class_label(q, fx=None) -> str:
     """A question's goal class as the ANSWERED-BY-SOURCE tables print it: `decision_spread.goal_class`'s
     answer (THE one classifier -- aperture imports it and writes no second), with an org goal's own id
     collapsed to `org goal` (`goal_class` returns the goal's id for one, and returns it for nothing
-    else). A non-`need` question is `-`."""
-    c = goal_class(q)
+    else). A non-`need` question is `-`. `fx`: the world's `Fixtures` (B47.08), handed to `goal_class`."""
+    c = goal_class(q, fx)
     return "org goal" if q.source == "need" and c == q.about else c
 
 
@@ -513,7 +513,7 @@ def scene_sources(d) -> dict:
     rows: Counter = Counter()
     for sc in d.w.acts.scenes():
         q = getattr(sc, "occasion", None)
-        rows[source_key(q)] += 1
+        rows[source_key(q, d.w.fixtures)] += 1
     need = sum(n for (s, _), n in rows.items() if s == "need")
     return {"scenes": sum(rows.values()), "rows": dict(rows), "need": need,
             "need_goal": rows.get(("need", "org goal"), 0)}
@@ -686,7 +686,7 @@ def instrumented_season(w, seasons: int) -> dict:
         q = getattr(v, "question", None)
         real_cands = opening_set(p, v, q, fx) if q is not None else []
         formed[p.id] |= {c.verb for c in real_cands}
-        answered[source_key(q)] += 1
+        answered[source_key(q, fx)] += 1
         qs = delivered.get(p.id) or []
         for rule in QUESTION_AGGREGATION:
             q_r = aggregate_questions(qs, rule)

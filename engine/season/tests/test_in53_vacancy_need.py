@@ -445,8 +445,9 @@ def test_in53v_f_a_seat_he_heard_empty_is_already_one_he_was_told_of():
     ledger holds of it (`vacant_named` over `ledger_names`), so the seat is ALREADY one he was told of -- `oblige` (`referent_named`) forms on it from
     the claim that made it a vacancy -- and being told of it AGAIN moves no class, no id and no Candidate (it was a told-of term the vacancy
     did not already carry; the two are now one fact). `since` is past the told claim, so Q2 does not admit it as a question of its own."""
-    from .test_in10a_oblige_formable import _told
+    from .test_in10a_oblige_formable import _of_its_faction, _told
     w, _ = _heard_world()
+    _of_its_faction(w, "p_king", "off_reeve")       # R08.in/1: `oblige` forms only on a seat of a faction he is in
     _ambition(w, "p_king", "prop_k", "R")
     since = (w.tick, 1)
     ids0, cls0, sig0 = _classes_and_formed(w, "p_king", since)

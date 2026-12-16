@@ -1363,7 +1363,7 @@ def test_sc03b_a_bench_close_reads_no_judges_dice_so_a_judge_of_the_least_is_nev
     def run(pool):
         w, d = _ready("determine", pool_floor=DEFAULT_FIXTURES.get("pool_floor"))
         asked, mp = [], pytest.MonkeyPatch()
-        mp.setattr(sigma, "faculty", lambda w_, p, verb: (asked.append((p.id, verb)), real(w_, p, verb) if pool is None or p.id != DUKE else pool)[1])
+        mp.setattr(sigma, "faculty", lambda w_, p, verb, skill=None: (asked.append((p.id, verb)), real(w_, p, verb, skill=skill) if pool is None or p.id != DUKE else pool)[1])
         try:
             out = _fold(w, d, _determine("zpool"))
         finally:

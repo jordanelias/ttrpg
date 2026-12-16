@@ -16,7 +16,7 @@ from typing import Any, Optional
 
 from ..data import load_all
 from ..data.matrix import WriteClass
-from ..data.verbs import VERB_TABLE, opportunity_key
+from ..data.verbs import VERB_TABLE, counterparty_of, opportunity_key, refusal_key
 from ..gaps import Forbidden, Unspecified
 from ..state.carriers import Act, Event, subject_of
 from ..state.gate import Token
@@ -133,6 +133,13 @@ def resolvable_verbs() -> frozenset:
 # ===========================================================================
 
 
+def _other_of(a) -> Optional[str]:
+    """The operand an act's precondition reads besides its subject, for `_refused`: the row's counterparty, unless it IS the subject or the actor
+    (`oblige`, `determine`; `confer`'s `counterparty_may_be_self`), whose own claims a refusal always leaves in the actor's ledger."""
+    other = counterparty_of(a.verb, a.payload)
+    return None if other in (subject_of(a), a.actor) else other
+
+
 class SeasonDriver:
     """S23. Six steps, four barriers. DELIBERATE is a MAP, not a barrier; CENSUS SHARES
     WITNESS'S JOIN. S40.3/S44.3: NO RUNG GETS A CLOCK -- there is exactly one `season()`."""
@@ -247,8 +254,12 @@ class SeasonDriver:
         # Event was not one of its row's `emits_on_refusal` kinds. Recording the ATTEMPT would bar a
         # refused act from ever being retried, including in a later lap whose world had made its
         # precondition true -- the channel R-03 exists to open. What the budget was spent on and what
-        # may be retried are different sets; only the second is kept.
+        # may be retried are different sets; only the second is kept. (S-R03.01 narrows the retry: `_refused`, below.)
         self._realised: dict = {}
+        # S-R03.01: a PRECONDITION refusal (a refusal event with no degree) closes its opportunity to the same actor through the same
+        # seat until news of its subject or its counterparty reaches his ledger, within the season: `{actor: {`refusal_key`: (subject, counterparty, tick, lap)}}`.
+        # `loop/deliberate.py::_closed_by_refusal` reads it; a refusal event AT a band (a lost contest whose Failure band emits a refusal kind) closes nothing. (A lost task DRAW is `<verb>.failed`, which is realised, as before.)
+        self._refused: dict = {}
 
     # -- the question projection, built at barrier 2 -----------------------
     def _questions_at_barrier(self) -> dict:
@@ -326,7 +337,7 @@ class SeasonDriver:
         self._scar_tally.clear()   # H-465: the season's scar counts already taken (`_scar_witnesses`), per-tick scratch like the line above
         # `U2`: season-local. See `__init__` for why these reset and the three above it do not.
         self.lap = 0
-        self._spent, self._deliberated_at, self._realised = {}, {}, {}
+        self._spent, self._deliberated_at, self._realised, self._refused = {}, {}, {}, {}
         # G2 / `04 §C.1`: ONE TOKEN PER BARRIER, MINTED HERE, PASSED IN, NEVER KEPT. Each is built
         # inline in the call so no local outlives its step -- the pseudocode's `drop` is the end of
         # the expression. DELIBERATE, below, is the one step called with none.
@@ -366,12 +377,14 @@ class SeasonDriver:
             # spent. Whether the act DID anything is the fold's answer, and
             # `_drop_what_was_already_done` must read that: an act attempted and REFUSED in lap 0
             # must be retryable in lap 3, because a later lap's world may have made its
-            # precondition true (R-03's own channel).
+            # precondition true (R-03's own channel) -- once news of what it asked about has reached the
+            # person's ledger (S-R03.01, `_refused`); a refusal at a band (a lost contest) is retryable at once.
             # ⚠ A REFUSAL IS THE ROW'S OWN `emits_on_refusal` KIND, WHICH IS THE ONLY DECLARATION
             # OF WHAT A REFUSAL LOOKS LIKE (§E2: *failure emits, never raises*). An act that emitted
             # nothing at all — eligibility declined before the fold reached the table — is not
             # promoted either, for the same reason: nothing happened.
             _refused_acts = set()
+            _barred_acts = set()
             _acted = set()
             for e in events:
                 a = self.act_of.get(e.id)
@@ -380,6 +393,8 @@ class SeasonDriver:
                 _row = VERB_TABLE.get(a.verb)
                 if _row is not None and e.kind in (_row.emits_on_refusal or ()):
                     _refused_acts.add(a.id)
+                    if e.degree is None and a.after is None:     # a refusal kind AT a band (`Failure`) is a lost contest; an act hung on another's band (`after`) may be only SKIPPED by the sequence clause: neither is a precondition refusal of its own
+                        _barred_acts.add(a.id)
                 else:
                     _acted.add(a.id)
             for a in acts:
@@ -387,6 +402,8 @@ class SeasonDriver:
                     _key = opportunity_key(a.verb, subject_of(a), a.payload)
                     if _key is not None:        # an act that names nothing is never recorded
                         self._realised.setdefault(a.actor, set()).add(_key)
+                elif a.id in _barred_acts and (_rk := refusal_key(a.verb, subject_of(a), a.payload, a.via)) is not None:
+                    self._refused.setdefault(a.actor, {})[_rk] = (subject_of(a), _other_of(a), w.tick, r)
             for e in events:
                 w.log.append(e)              # S19.5 -- ONE LOG, NOT TWO
                 TRACE.event(e.id, e.kind, e.causes)

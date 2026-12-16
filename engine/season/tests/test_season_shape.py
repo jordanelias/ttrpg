@@ -3543,7 +3543,7 @@ def test_calendar_emits_date_fired_with_the_venue_as_subject_and_chains_by_venue
     value they emit under).
 
     CONTROL, FIRST: no date planted at all -- CALENDAR runs and the log gains nothing of this
-    kind. Then a date whose `due_at` is not the tick: nothing fires. Then a date due now: it
+    kind. Then a date whose `due_at` is later than the tick: nothing fires. Then a date due now: it
     fires, and its Event anchors on the venue (`state/attribution.anchor_of`'s tier 2, off the
     minted receipt) with `causes=[ROOT]` -- its GENUINE FIRST emission. A second date, later, at
     the SAME venue: its Event's `causes` names the first one, not `[ROOT]` -- the chain the other
@@ -3560,7 +3560,7 @@ def test_calendar_emits_date_fired_with_the_venue_as_subject_and_chains_by_venue
     # directly, where its control already exists: nothing emitted, nothing returned.
     assert got0 == [], f"calendar() returned {got0!r} with no date planted"
 
-    # a date whose `due_at` is not the current tick: nothing fires. Due far in the future, not
+    # a date whose `due_at` is later than the current tick: nothing fires. Due far in the future, not
     # `tick + 1` -- the chain check below advances the tick by exactly one and a `due_at` this
     # date shares would make it fire there too, which is a fixture bug, not a second finding.
     w.dates["d_future"] = dict(id="d_future", venue="D", due_at=w.tick + 100, holder=None, fired=False)
@@ -5822,7 +5822,9 @@ def test_w9_h79_per_change_changes_what_the_bailiffs_ledger_holds_at_the_shipped
     # (`build_world(seed)`, 2 seasons, the shipped table, run once, not kept; this test's own assertions): seeds 0..5 hold at 1, 2, 3 and 5, fail at 0 and 4
     # (the bailiff under `per_change` too); the first is taken. The default `seed=0` stays for `test_w9_the_sweeps_the_register_declares_are_executed`.
     # [ASSUMPTION; medium; Jordan to correct; revert: seed 0, with B21.54's `issue` class dropped.]
-    s = _h79_bailiff_subjects(seed=1)
+    # R04.c6/1 (B22.08, B22.13: `move`, `migrate` and `train` are drawn, so the act mix moved again) RE-TRACED, seed 1 -> 0, by the same sweep (seeds 0..5, 2 seasons, `PYTHONHASHSEED=0`, run once,
+    # not kept): the existence claim holds at 0, 2, 3, 4 and 5 and fails at 1 (Carin under `per_change` too); the first is taken. [ASSUMPTION; medium; Jordan to correct]
+    s = _h79_bailiff_subjects(seed=0)
     assert {HL.CARIN, HL.BAILIFF} <= s["actor"] - s["per_change"], s
     assert s["per_change"] - s["actor"], s
 
@@ -8776,6 +8778,10 @@ def test_a_verb_is_graded_by_a_contest_or_by_its_task_draw_and_by_nothing_else()
     # nineteenth entry, with its own measurement: `engine/season/tests/test_vm_mat_a_mending.py::test_sabotage_spreads_over_seeds` folds it through the real seam over seeds 0-19.
     # v12 B12c.21 (`14_VERBS_MATERIAL_C` §3 (c)): `found` and `build` ARE contested (`a task`, shape (b): the winning bands make the place, Failure only consumes the stake's share), the
     # twentieth and twenty-first, with their own measurement: `engine/season/tests/test_vm_mat_c_works.py::test_the_payers_stores_spread_over_seeds` folds `build` through the real seam over seeds 0-19.
+    # v12 B22.08 (`14_VERBS_MILITARY_A` Edits 1, 5): `move` and `migrate` ARE contested (`a task`, shape (b): the bands write different cells; Failure turns the traveller back), with their own
+    # measurement: `engine/season/tests/test_vm_mil_a_movement.py::test_each_band_of_move_occurs` folds `move` over 80 act ids (all four bands).
+    # v12 B22.13 (`14_VERBS_MILITARY_B` Edits 1-2): `train` IS contested (`a task`, shape (b): the two upper bands raise a rank, Partial practises, Failure is fruitless), with its own measurement:
+    # `engine/season/tests/test_vm_mil_b_train.py::test_a_lesson_has_four_bands` folds it over 200 act ids (all four bands).
     assert contested == {"fight": "the body", "tell": "a standing", "march": "a field",
                          "accept": "the body", "speak": "a matter",
                          "determine": "a verdict", "argue": "a proposition",
@@ -8783,7 +8789,8 @@ def test_a_verb_is_graded_by_a_contest_or_by_its_task_draw_and_by_nothing_else()
                          "capture": "the body", "lie": "a standing", "establish": "a seat",
                          "confer": "a seat", "revoke": "a seat", "succeed": "a seat",
                          "issue": "a standing", "retain": "a standing", "conspire": "a standing",
-                         "sabotage": "a task", "found": "a task", "build": "a task",
+                         "sabotage": "a task", "found": "a task", "build": "a task", "raze": "a task", "move": "a task", "migrate": "a task", "train": "a task",   # B22.31: `raze` IS contested (`a task`, shape (b): the town resists, is ravaged or is razed by the band)
+                         
                          # v12 B25.04, B25.06, B25.14, B25.19: `oblige`, `utter`, `interview` and `tie` ARE contested (`a standing`: the seat, the room, the man questioned, the partner)
                          "oblige": "a standing", "utter": "a standing", "interview": "a standing", "tie": "a standing",
                          # v12 B25.16: `construe` IS contested (`a proposition`: whether his reading of a writ takes, against the stand-in)
@@ -9006,7 +9013,7 @@ def test_a_verb_is_graded_by_a_contest_or_by_its_task_draw_and_by_nothing_else()
     from ..data.rosters import BOOKKEEPING_VERBS, graded_route
     from .test_task_draw import _load
     armed = {v for v, r in GRADED_TASKS.items() if r.get("armed_by") == "task_draw_arm"}
-    assert len(armed) == 20 and "reconstruct" in armed, sorted(armed)       # R04.c3/1 B28.05 (PR #711): 19 -> 20, `forgive` joined `graded_tasks` (forgiveness is drawn). B12c.25: 18 -> 19, `craft` joined `graded_tasks`. B12c.21: 20 -> 18, `found` and `build` left the roster for the prize `a task`. B12c.14: 19 -> 20, `exchange` joined `graded_tasks`. B12c.12: 18 -> 19, `transfer` joined `graded_tasks`. B12c.08: 19 -> 18, `sabotage` left the roster for the prize `a task` (it is contested above, no route)
+    assert len(armed) == 16 and "reconstruct" in armed, sorted(armed)       # R04.c6/1 B22.08, B22.13 and the merge of B22.31 (`raze` left the roster): 19 -> 16, `move`, `migrate` and `train` left the roster for the prize `a task` (contested above, no route); `move`, `migrate` and `train` left the roster for the prize `a task` (contested above, no route). R04.c3/1 B28.05 (PR #711): 19 -> 20, `forgive` joined `graded_tasks` (forgiveness is drawn). B12c.25: 18 -> 19, `craft` joined `graded_tasks`. B12c.21: 20 -> 18, `found` and `build` left the roster for the prize `a task`. B12c.14: 19 -> 20, `exchange` joined `graded_tasks`. B12c.12: 18 -> 19, `transfer` joined `graded_tasks`. B12c.08: 19 -> 18, `sabotage` left the roster for the prize `a task` (it is contested above, no route)
     drawn = {v for v in VERB_TABLE if graded_route(v, DEFAULT_FIXTURES)}
     assert not drawn & set(contested), "a routed verb declares `contests:` -- one degree, one source"
     checked = 0
