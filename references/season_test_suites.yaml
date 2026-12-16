@@ -225,6 +225,7 @@ suites:
     - travel
     - thread_operations
   ch:
+    - narrative_dues
     - attention_key
     - b01a_generated_attributes
     - choice_alignment

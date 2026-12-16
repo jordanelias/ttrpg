@@ -3,11 +3,11 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 125,
-    "total": 596,
-    "uncited": 471,
+    "total": 597,
+    "uncited": 472,
     "of_which_assumption_grade": 7
   },
-  "count": 596,
+  "count": 597,
   "by_module": {
     "engine.dice_engine": 13,
     "engine.season": 54,
@@ -16,7 +16,7 @@
     "fieldwork": 15,
     "overview": 5,
     "threadwork": 28,
-    "engine.season.settings": 302,
+    "engine.season.settings": 303,
     "engine.season.realm": 11
   },
   "params": [
@@ -54838,7 +54838,7 @@
       "kind": "other",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "`H-194`, swept legacy (control) / regard / declared (SHIPPED, CR-16)",
+      "note": "`H-194`, swept legacy (control) / regard / declared (SHIPPED, CR-16) / beneficiary (read at B98.16, withheld)",
       "citation": null,
       "citation_grade": null
     },
@@ -55443,11 +55443,22 @@
     {
       "key": "engine.season.settings.sentence_gain",
       "name": "sentence_gain",
-      "value": 0.0,
+      "value": 1.0,
       "kind": "scalar",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "`H-694`, swept 0 (control, SHIPPED) / 1 / 2",
+      "note": "`H-694`, swept 0 (control) / 1 (SHIPPED, B98.48) / 2",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.dues_valence",
+      "name": "dues_valence",
+      "value": 2.0,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-1444`, swept 0 (control) / 2 (SHIPPED, B98.71) / 4",
       "citation": null,
       "citation_grade": null
     },
@@ -55546,7 +55557,7 @@
       "kind": "other",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "`H-474`, swept paired_only (control, SHIPPED) / person_subject (proposed) / person_subject at regard_unit stance",
+      "note": "`H-474`, swept paired_only (control, SHIPPED) / person_subject (B98.10 read: flip withheld) / person_subject at regard_unit stance",
       "citation": null,
       "citation_grade": null
     },
