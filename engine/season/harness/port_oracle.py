@@ -201,8 +201,12 @@ def main(argv=None) -> int:
     for name, block in blocks.items():
         pin = pinned(name, args.seed)
         got = lines(name, args.seed, block)
-        want = lines(name, args.seed, pin) if pin is not None else got
         print("\n".join(got))
+        if pin is None:                 # nothing to compare with: a parity run with no pin proves nothing, so it does not pass
+            print(f"no pin for {name} at seed {args.seed} in engine/engine_params/oracle_pins.json", file=sys.stderr)
+            status = 1
+            continue
+        want = lines(name, args.seed, pin)
         if got != want:
             print("\n".join("pin " + w for w in want), file=sys.stderr)
             status = 1

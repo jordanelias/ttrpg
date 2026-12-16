@@ -85,6 +85,7 @@ from __future__ import annotations
 
 import argparse
 import copy
+import json
 import os
 import random
 import sys
@@ -1133,6 +1134,13 @@ def main(argv=None) -> int:
                          "lines, `R-01.c` (the others' acts differing, beside the replay) and "
                          "`R-02.b` (those at a later lap). Takes no --n or --arms; one arm is a "
                          "full copy of the run")
+    ap.add_argument("--seat-impact", action="store_true",
+                    help="the seat-impact reading (S-R04.c1.01): per --base-seed, the most-cited office holder and the most-cited person "
+                         "holding no Office, then `seat_impact` over --seasons seasons (policy A `take_ranked`, policy B `take_reversed` in "
+                         "season 0): the others' later acts differing, beside the same-policy arm (reads 0) and the seatless arm. JSON")
+    ap.add_argument("--gate-arms", action="store_true",
+                    help="B34's two unmet gate arms (S-R04.c1.02) per --base-seed over --seasons seasons: `outside_closure` (gate 1) and "
+                         "`holder_news` (gate 3's 'learns later'). JSON")
     ap.add_argument("--at", type=int, nargs=2, metavar=("SEASON", "LAP"),
                     help="with --remove: the (season index, lap index) whose choice is suppressed")
     ap.add_argument("--null-scenes", action="store_true",
@@ -1146,7 +1154,7 @@ def main(argv=None) -> int:
 
     if args.at is not None and args.remove is None:
         ap.error("--at belongs to --remove")
-    if args.remove is None and not args.null_scenes and len(args.base_seed) != 1:
+    if args.remove is None and not args.null_scenes and not (args.seat_impact or args.gate_arms) and len(args.base_seed) != 1:
         ap.error("several --base-seed values belong to --remove and --null-scenes; every other mode "
                  "takes one")
     if args.null_scenes:
@@ -1164,6 +1172,20 @@ def main(argv=None) -> int:
             for s in range(args.seasons):
                 print(f"[pooled] season {s}: {null_line(pool_null(per[s] for per, _ in got.values()))}")
             print(f"[pooled] all seasons: {null_line(pool_null(whole for _, whole in got.values()))}")
+        return 0
+    if args.seat_impact or args.gate_arms:
+        if args.remove is not None or args.null_scenes or args.n is not None or args.arms is not None or args.draw_seeds is not None \
+                or args.executed_only:
+            ap.error("--seat-impact and --gate-arms take no --remove, --null-scenes, --n, --arms, --draw-seeds or --executed-only")
+        for seed in args.base_seed:
+            if args.seat_impact:
+                base = build_realm(seed, args.cap)
+                seat, control = seat_pair(base)
+                print(json.dumps({"seed": seed, "seat": seat, "control": control,
+                                  "seat_impact": seat_impact(base, seat, control, seasons=args.seasons)}, default=str))
+            if args.gate_arms:
+                print(json.dumps({"seed": seed, "outside_closure": outside_closure(seed, args.seasons),
+                                  "holder_news": holder_news(seed, args.seasons)}, default=str))
         return 0
     if args.remove is not None:
         if args.n is not None or args.arms is not None or args.draw_seeds is not None \

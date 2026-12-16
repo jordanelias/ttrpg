@@ -236,7 +236,7 @@ lanes:
         behaviour: "test_go12_providers.py: the driver refuses at construction a registered provider not on the exported provider list and a listed pair with no provider, the exporter refuses a status outside the head roster and a pair two rows claim, and resolve refuses a role no contract holds"
       - batch: R04.c1-1
         added: 3
-        behaviour: "test_surface_trace.py: the traced run's hash equals the plain run's at seed 0 (hash seeds 0-2), a pick that truncates the offer changes every seated person's digest and not the hash, and one seat taking a different row moves the hash"
+        behaviour: "test_surface_trace.py: the traced run's hash equals the plain run's at seed 0, a pick that truncates the offer changes every seated person's digest and not the hash, and one seat taking a different row moves the hash"
       - batch: R04.c1-1
         added: 2
         behaviour: "test_play_surface_stdio.py: a scripted client over the stdio entry point's pipe, taking every row of each offer, reaches the realm hash of surface_trace's in-process take_ranked run and is asked once per deliberation it records; a client taking another row at one seat reaches another hash"
@@ -273,8 +273,8 @@ lanes:
         added: 10
         behaviour: "tests/valoria/test_oracle_pins.py (B41.06 and .07; the surface block's content hash equals slice 2's and its seats are the declared rule): the committed oracle pins round-trip against the game (slices 1 and 2, the surface block and its seat rule, the integer vectors past 2^63), and the exporter's blocking --check reds on a hand-edited pin, vector, slice or registry row and on a moved game with unmoved pins"
       - batch: R04.c1-1
-        added: 2
-        behaviour: "test_names_chain.py: export_names --check reds on a verb of the engine's table with no word and clears when the entry is added, and on an entry naming no verb or Event kind (the vocabulary the port reads from names.json)"
+        added: 3
+        behaviour: "test_names_chain.py: export_names --check reds on a verb of the engine's table with no word and clears when the entry is added, on a hunger band with no entry, and on an entry naming no verb, Event kind or band (the vocabulary the port reads from names.json)"
   combat:
     base: 497
     warrants:

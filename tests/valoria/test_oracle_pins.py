@@ -1,5 +1,5 @@
 """The oracle pins (GO-08, B41.06): `tools/export_oracle_pins.py` writes `engine/engine_params/oracle_pins.json`, the values a
-port's parity reader compares against, behind a blocking `--check` round trip.
+port's parity reader compares against, behind a `--check` round trip (report-only in `valoria_local.py`; its CI line is held for Jordan). Only the slice-1 pin of seed 0 is recomputed from the game here; the other tests hand `check` the artifact's own blocks or a stub runner, and the full seeded re-derivation is `export_oracle_pins.py --check` itself.
 
 Each test here can observe the failure it excludes (CLAUDE.md section 0.1 pt 2, 3):
 

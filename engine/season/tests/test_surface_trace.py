@@ -3,7 +3,7 @@
 `World.content_hash()` folds the state and the log and no `Offer`, `Situation` or ranking, so a ranker that formed the wrong set for a seated person
 leaves it equal. Three tests, each observing a run:
 
-  * gate 1 -- the trace is a reader: the run it seats persons in has the plain run's hash (run under `PYTHONHASHSEED` 0, 1 and 2).
+  * gate 1 -- the trace is a reader: the run it seats persons in has the plain run's hash. (Hash-seed independence is read by running this test under `PYTHONHASHSEED` 0, 1 and 2 by hand; nothing here sets it.)
   * gate 2 -- a pick that keeps only the first `budget x interactions_per_scene` rows of each offer leaves the hash equal and moves every seated person's digest.
   * the control -- one seat taking one different row (the last, not the first) moves the hash, so the instrument can see a difference in a run.
 """

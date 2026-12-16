@@ -50,7 +50,7 @@ is `serve`: JSON lines on stdout, one per deliberation of a seated person (`deli
 
 THE SEAT'S IMPACT (v16 S-R04.c1.01) is `storybar.seat_impact(base, seat, control)`: two pick policies at one seat, the other persons' later acts compared on
 `storybar`'s `--remove` multiset, against a same-policy arm (must read 0) and a seatless arm (the same two policies at a person who holds no Office);
-`storybar.seat_pair` names the two persons. B34's two unmet gate arms (S-R04.c1.02) are `storybar.outside_closure` (gate 1) and `storybar.holder_news` (gate 3's 'learns later'); they live there because `storybar` reads the corpus runner, which reads this file, so this file may import neither.
+`storybar.seat_pair` names the two persons. B34's two unmet gate arms (S-R04.c1.02) are `storybar.outside_closure` (gate 1) and `storybar.holder_news` (gate 3's 'learns later'); they live there because they compose on `storybar`'s `--remove` reading (`_removal_run`, one owner of the act-multiset key), and this file is a client-side module that the runner cycle (aperture, scenarios, governance_spine) imports: it does not import the instrument layer. The seat's `take_reversed` and `seat_space` live in `boot/chooser.py`, the leaf `corpus_run` and `storybar` can both import.
 Readers over runs of forks; none is wired into a gate.
 
 ⚠ **A PLAYER-FACING PRESENTATION IS TRIGGERED BY AN `AccountRow` OF THE SEATED PERSON, NEVER BY A LOG EVENT.** The log is the whole world; his
@@ -302,12 +302,16 @@ def deliberation_message(n: int, w: Any, sheet: Any, verbs: Optional[frozenset] 
             "digest": hashlib.blake2b(canonical(pair), digest_size=16).hexdigest()}
 
 
+class PickRefused(Forbidden):
+    """A reply on the pipe that is no pick: malformed, repeating a row, or naming one the offer does not hold. The only `Forbidden` `serve` reports to the client as a refusal."""
+
+
 def serve(seed: int, seasons: int, seats: Sequence[str], rin: Any = None, wout: Any = None) -> Optional[str]:
     """Run `surface_trace(seed, seasons, seats, pick)` with the pick on a pipe: for each deliberation of a seated person write one JSON line (`deliberation_message`) to `wout` and read one
     from `rin`, `{"pick": [row index, ...]}` in the order he would spend his budget (`[]` takes nothing), the `pick(sheet)` of `development_space`, which refuses an index outside the offer or
     repeated as it always does. The run ends with `{"end": true, "content_hash", "seasons", "tick", "deliberations"}`; `content_hash` is the realm's, so a client that always sends every
-    index in order reaches `take_ranked`'s. A refusal (`Forbidden`, an index past the offer, a reply that is no pick, or an input that ends first) ends the run with `{"refused": reason}` and returns `None`;
-    nothing here validates a pick itself. Returns the hash."""
+    index in order reaches `take_ranked`'s. A refusal (`PickRefused`: a reply that is no pick, a repeated or out-of-range index, or an input that ends first; or a seat the realm does not hold) ends the run with `{"refused": reason}` and returns `None`;
+    any other engine `Forbidden` propagates as the defect it is. Returns the hash."""
     rin, wout = sys.stdin if rin is None else rin, sys.stdout if wout is None else wout
     built: list = []
     count = [0]
@@ -325,18 +329,19 @@ def serve(seed: int, seasons: int, seats: Sequence[str], rin: Any = None, wout: 
             chosen = reply["pick"]
             if not isinstance(chosen, list) or not all(type(i) is int for i in chosen):
                 raise ValueError(f"`pick` is not a list of row indices: {chosen!r}")
+            if len(set(chosen)) != len(chosen) or not all(0 <= i < len(sheet.candidates) for i in chosen):
+                raise ValueError(f"`pick` repeats a row or names one the offer ({len(sheet.candidates)} rows) does not hold: {chosen!r}")
         except (ValueError, KeyError, TypeError) as e:
-            raise Forbidden(f"deliberation {count[0]}: no pick came back ({line.strip()!r}: {e})", "harness/play_surface.py::serve",
+            raise PickRefused(f"deliberation {count[0]}: no pick came back ({line.strip()!r}: {e})", "harness/play_surface.py::serve",
                             needs='one JSON line `{"pick": [row index, ...]}` per deliberation', law="GO.07e -- one pick in for each deliberation out") from None
         return chosen
 
     try:
         surface_trace(seed, seasons, seats, pick=pick, on_build=built.append)
     except Forbidden as e:
+        if not isinstance(e, PickRefused) and e.where != "harness/play_surface.py::surface_trace":
+            raise                  # an engine refusal no `refusal_of` caught is a defect (gaps.py): it propagates, it is not the client's pick
         emit({"refused": str(e)})
-        return None
-    except IndexError:             # `surface_trace` reads the kept rows before `development_space` checks the indices: the same refusal, from the other side
-        emit({"refused": f"deliberation {count[0]}: the pick names a row the offer does not hold"})
         return None
     h = built[0].content_hash()
     emit({"end": True, "content_hash": h, "seasons": seasons, "tick": built[0].tick, "deliberations": count[0]})

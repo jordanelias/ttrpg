@@ -1118,7 +1118,7 @@ def permute_pursuits(w: World, actors, seed: int, k: int) -> None:
     """THE CAST-SHUFFLE CONTROL's one write (`ARCS_case` 5 (b)): the pursuits of the world's persons PERMUTED among them, permutation `k` of `seed`
     (a keyed shuffle, so `k` and `seed` give the same one every time). Every person who holds pursuits takes another's creed whole; a person in
     `actors` (the ones a beat is keyed to) is guaranteed to end with a creed that is NOT his own, by swapping with the next person whose creed
-    differs -- so the control cannot read as a shuffle that moved nobody. `InstrumentDefect` where no other creed differs from an actor's (every
+    differs (an actor who holds no pursuits is not moved: only persons holding pursuits are permuted) -- so the control cannot read as a shuffle that moved nobody. `InstrumentDefect` where no other creed differs from an actor's (every
     person holds his): the control is then undefined, which is said and not run."""
     ids = sorted(pid for pid, p in w.persons.items() if p.pursuits)
     before = {pid: dict(w.persons[pid].pursuits) for pid in ids}
@@ -2000,7 +2000,7 @@ def main(seed: int = 0, seasons_cap: int | None = None) -> int:
             print(f"     {r['id']:12} {r['status']:20} on-arm {sum(1 for x in on if x.held)}/{len(on)} beats held; "
                   + ("off-arm not stated" if off is None else f"{sum(1 for x in off if x.held)} held in the off-arm")
                   + f"; null (shuffled causes): {len(bt['null'])} of {bt['caused']} `caused_by` beats held"
-                  + (f"; cast shuffle: {dict(bt['shuffled'])} held of {bt['permutations']} permutations" if bt["shuffled"] else "; no actor-keyed beat to shuffle")
+                  + (f"; cast shuffle: {dict(bt['shuffled'])} held of {bt['permutations']} permutations" if bt["shuffled"] else "; the cast shuffle did not run (no actor-keyed beat, or permutations=0)")
                   + (f"; UNCONTROLLED: {bt['uncontrolled']}" if bt["uncontrolled"] else ""))
     b, a = planted_control(seed)
     print(f"\n  CONTROL — planted cross-person edge: R3 {b} -> {a}  "

@@ -26,7 +26,6 @@ commit that carries the pins); `--check` holds its shape and not its value, whic
 """
 from __future__ import annotations
 
-import ast
 import hashlib
 import json
 import struct

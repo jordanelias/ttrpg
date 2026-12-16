@@ -96,18 +96,15 @@ correct.] No stage, deadline, closing, successor or deal is read.
 from __future__ import annotations
 
 import dataclasses
-import random
 import sys
 from collections import Counter, defaultdict
-from typing import Optional
 
 from ..data.matrix import MATRIX, Step
 from ..queries import world_q
-from ..state.attribution import actor_of, causing_act
+from ..state.attribution import actor_of
 from ..state.carriers import Receipt
 from ..state.gate import PERSON_DIED, TENURE_CLOSED
-from ..state.ids import ROOT
-from .corpus_run import CLOSE_CELLS, BeatResult, _Records, _reach, match_beats, refusal_sets, shuffled_causes   # the beat matcher moved to `corpus_run` (it reads the case builder's beats, and `corpus_run` may not import this module)
+from .corpus_run import CLOSE_CELLS, _Records, _reach, match_beats, refusal_sets, shuffled_causes   # the beat matcher moved to `corpus_run` (it reads the case builder's beats, and `corpus_run` may not import this module)
 from .soak import _occasion_row
 
 
