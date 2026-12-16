@@ -36,8 +36,47 @@ rows:
   from: "WRONGLY STATED (`09_WR_audit.md` section 13), RESTATED: a tally is what she still holds. Each deposit adds one claim;
     claims decay and are evicted by design, so a grievance nobody refreshes fades. That replaces the never-decreasing counter
     and is not softened (`09_WR_provided_arcs` edit 1)."
-# B39.14 (`CORE_case` edit 5): the case's span as a whole number of seasons; the source states it as prose ('4-10').
-# A span-only `setup:` names the `template` base and states no delta, so the world is `build_at`'s, unchanged.
+# B39.37 (`CORE_case` edit 5, `ARCS_case`): HER CASE ON THE REALM, THREE-ARM (armed by news, starved of it, armed by a lie). `setup:` is the delta on
+# `build_realm(seed)`: the heir `p_npc_031` holds a petition naming the king and carries it (the king goes on the docket, so a matter naming him is
+# docketed); then Ehrenwall (`p_npc_070`) speaks on the king (`p_npc_020`), which leaves `(king, exists:DocketItem, 1)` firsthand in HER ledger, the
+# claim B10.73's `watch` stage (`goals.yaml: stages_lowenritter_throne_security`) asks for. The off-arm withholds both acts. The lie arm is not folded: the
+# fold cannot deposit a lie (a folded tell or lie raises S19.4), so `tests/test_staged_goals.py` plants the claim a told lie would leave.
+# WHAT THE FOLD COULD NOT DELIVER, AND THE READINGS (hole H-1204, measured 2026-12-16, two seasons, seeds 0-2): the case's seizure and lost-territory
+# claims (`PREHISTORY_KEYS` has no `via`); and the beat itself: on-arm and off-arm BEATS 0/1 at every seed, because `issue` and `petition` are never
+# offered to her toward the king's seat (0 of 20 deliberations on the control pick), so the beat's acts cannot fire. Her stage reads true: on `resolve`
+# with the mandatory need question first where she has heard who holds `off_king` (seeds 1, 2), on `watch` with nothing marked off-arm; at seed 0 she has not
+# heard, and no stage arms on any arm.
+# [ASSUMPTION; drafted for Jordan's correction -- EVERY value below; revert: restore the span-only `setup:` (`base: template`, `span_seasons: 10`).]
 setup:
-  base: template                  # status: seed [ASSUMPTION; drafted for Jordan's correction] -- a span-only row: `build_at`'s world, no delta
+  base: realm                     # status: seed [ASSUMPTION; drafted for Jordan's correction] -- the king and the Loewenritter are realm persons
   span_seasons: 10                # status: seed [ASSUMPTION; drafted for Jordan's correction] -- the source gives a range of 4 to 10 seasons; the upper end is the window its end falls inside
+  cast:
+  - who: p_npc_031                # status: seed [ASSUMPTION; drafted for Jordan's correction] -- the heir
+    holds: [rec_arc47_heir_petition]  # status: seed [ASSUMPTION; drafted for Jordan's correction] -- the petition he carries
+  records:
+  - id: rec_arc47_heir_petition   # status: seed [ASSUMPTION; drafted for Jordan's correction]
+    kind: petition                # status: seed [ASSUMPTION; drafted for Jordan's correction]
+    subject_matter:               # status: seed [ASSUMPTION; drafted for Jordan's correction] -- a petition whose matter is the king
+      terms: p_npc_020            # status: seed [ASSUMPTION; drafted for Jordan's correction]
+      to: [p_npc_020]             # status: seed [ASSUMPTION; drafted for Jordan's correction]
+      from: b_s_001_court         # status: seed [ASSUMPTION; drafted for Jordan's correction]
+  prehistory:
+  - actor: p_npc_031              # status: seed [ASSUMPTION; drafted for Jordan's correction] -- act 0: the heir carries the petition, which puts the king on the docket
+    verb: carry                   # status: seed [ASSUMPTION; drafted for Jordan's correction]
+    subject: rec_arc47_heir_petition  # status: seed [ASSUMPTION; drafted for Jordan's correction]
+  - actor: p_npc_070              # status: seed [ASSUMPTION; drafted for Jordan's correction] -- act 1: Ehrenwall speaks on the king, leaving the docket claim firsthand in her ledger
+    verb: speak                   # status: seed [ASSUMPTION; drafted for Jordan's correction]
+    subject: p_npc_020            # status: seed [ASSUMPTION; drafted for Jordan's correction]
+beats:
+# b1: the Loewenritter act on the king's seat -- an order given, a writ ignored, a petition filed or ignored. The act is not asserted by any test: it never
+# fires on the realm (H-1204).
+- id: b1                          # status: seed [ASSUMPTION; drafted for Jordan's correction]
+  any_of:                         # status: seed [ASSUMPTION; drafted for Jordan's correction]
+  - {kind: dispensation.issued, actor: p_npc_070}
+  - {kind: dispensation.ignored, actor: p_npc_070}
+  - {kind: petition.filed, actor: p_npc_070}
+  - {kind: petition.ignored, actor: p_npc_070}
+  window: {from: 0, to: 1}        # status: seed [ASSUMPTION; drafted for Jordan's correction] -- the first two seasons
+off_arm:
+  # status: seed [ASSUMPTION; drafted for Jordan's correction] -- the gate's off-arm: neither prehistory act, so the docket never names the king
+  withhold: ["prehistory[0]", "prehistory[1]"]

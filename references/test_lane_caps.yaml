@@ -246,6 +246,9 @@ lanes:
       - batch: R04.c1-1
         added: 6
         behaviour: "test_case_on_the_realm.py: a case is a delta on the realm; a null over shuffled causes matches no caused_by beat, a cast shuffle fails an actor-keyed beat in most permutations, unauthored cases hash as before, a setup key outside the closed set and a prehistory act that writes a terminal beat are refused at load, and prehistory goes through the real fold where a refusal fails the build"
+      - batch: R04.c1-1
+        added: 1
+        behaviour: "test_staged_goals.py: ARC-47 on the realm, where she has heard who holds the seat the on-arm and the planted-lie arm stand on resolve with the need question first and one mark and the off-arm on watch with nothing marked, at the seed where she has not heard nothing is marked, and the docket names the king on the on-arm only"
   engine:
     base: 1043
     warrants:
