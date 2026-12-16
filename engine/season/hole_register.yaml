@@ -4335,7 +4335,7 @@ rows:
     kind:      "NUMBER"
     owner:     "`queries/person_q.py::crisis_weights` (the reader), read by `decision/options.py::project` for `decision/choose.py`'s score"
     grade:     "assumption"
-    default:   "0 -- THE CONTROL ARM, SHIPPED [ASSUMPTION]. The plan names the arm 'control 0, swept' and is silent on shipping it ON; a non-zero value moves every outcome (a hash mover by outcome), and the sign test that feeds the counts (`person_q.elements_violated_by`) is a candidate reading under review, so arming the shift waits on that review rather than on this row. At 0 `crisis_weights` returns `Person.pursuits` itself, so the hash (`build_realm(0)` 9f16828e; one season c0c161b8) (measured at H9's base bf3c3810) and the W-D fork pair are those of the tree without the arm"
+    default:   "0 -- THE CONTROL ARM, SHIPPED [ASSUMPTION]. The plan names the arm 'control 0, swept' and is silent on shipping it ON; a non-zero value moves every outcome (a hash mover by outcome), and the sign test that feeds the counts (`person_q.elements_violated_by`) is a candidate reading under review, so arming the shift waits on that review rather than on this row. At 0 `crisis_weights` returns `Person.pursuits` itself, so the hash (`build_realm(0)` 9f16828e; one season c0c161b8) (measured at H9's base bf3c3810) and the W-D fork pair are those of the tree without the arm SHIPPED 0.5 by v16 R02.ch, PROBE (scratch, not kept; build_realm seeds 0 to 2, PYTHONHASHSEED=0): with the cap, hold, floor and vindication arms on, at four seasons the share of 86 cast persons with a count of 3 or more reads 25, 20, 37 (strictly between 0 and 1 at every seed); first picks (one per person per season, score order) re-scored at shift 0 and confliction 0 differ in 9, 10, 15 of 344 [ASSUMPTION; medium; Jordan to correct; revert: 0]."
     site:      "Fixtures scar_weight_shift, read by `engine/season/decision/choose.py`'s `deliberation_memo` (`project(p, fx.get('scar_weight_shift'))`; IN-62 moved it out of `make_chooser`), which calls `queries/person_q.py::crisis_weights`; a pursuit whose `Person.scar` count is >= `person_q.SCAR_WEIGHT_SHIFT_AT` (2) gives up this fraction of its weight to the person's other held pursuits in proportion to their weights"
     sweep:     ["0 (control, SHIPPED -- the unmodified read)", "0.5", "1 (the scarred pursuit's weight is wholly given up)"]
     unblocks:  "`ED-IN-0261`'s only decision-loop closer: *2,403 forks reconverge 100%, later-decision divergence ~4%* is the loop it is aimed at; that instrument was NOT re-run for this arm (see `cite:`), so the arm is not shown to close it. Its reader half: H13 (threshold 3) and H11 (the affiliation table) build on the same `Person.scar` counts"
@@ -4348,7 +4348,7 @@ rows:
     kind:      "NUMBER"
     owner:     "`queries/person_q.py::confliction` (the Query), read by `decision/choose.py`'s `make_chooser`"
     grade:     "assumption"
-    default:   "0 -- THE CONTROL ARM, SHIPPED [ASSUMPTION]. The plan names the caller and is silent on the form and on shipping it on; at 0 the factor is exactly 1.0. It WAS inert in the shipped realm at any value (no cast row carried affiliation content, every `Person.conviction` {}); since v9 IN-64 every cast row holds a member of each concern and `confliction >= 1` for 41 of 83 persons of `build_realm(0)` (MEASURED, seed 0, before any season), so a non-zero arm now moves outcomes; the shipped 0 is still the identity"
+    default:   "0 -- THE CONTROL ARM, SHIPPED [ASSUMPTION]. The plan names the caller and is silent on the form and on shipping it on; at 0 the factor is exactly 1.0. It WAS inert in the shipped realm at any value (no cast row carried affiliation content, every `Person.conviction` {}); since v9 IN-64 every cast row holds a member of each concern and `confliction >= 1` for 41 of 83 persons of `build_realm(0)` (MEASURED, seed 0, before any season), so a non-zero arm now moves outcomes; the shipped 0 is still the identity SHIPPED 0.2 by v16 R02.ch, PROBE (scratch, not kept; build_realm seeds 0 to 2, PYTHONHASHSEED=0), with the scar arms (its picks are read with theirs, not apart) [ASSUMPTION; medium; Jordan to correct; revert: 0]."
     site:      "Fixtures confliction_weight, read by `engine/season/decision/choose.py`'s `deliberation_memo` (`damp = 1.0 / (1.0 + k * confliction(p))`, multiplying the pursuit dot); a negative value raises"
     sweep:     ["0 (control, SHIPPED -- the unmodified dot)", "0.2", "1"]
     unblocks:  "the confliction Query's reader (ID-13), and any affiliation content: the first cast row with two incompatible affiliations makes this arm an outcome mover"
@@ -6981,7 +6981,7 @@ rows:
     kind:      "NUMBER"
     owner:     "loop/resolve.py::_scar_witnesses"
     grade:     "assumption"
-    default:   "None -- THE CONTROL, SHIPPED: uncapped, today (every content hash is the one before B10.06; the flip to `person` is B98's, after a reading) [ASSUMPTION; medium; Jordan to correct; revert: the control]"
+    default:   "None -- THE CONTROL, SHIPPED: uncapped, today (every content hash is the one before B10.06; the flip to `person` is B98's, after a reading) [ASSUMPTION; medium; Jordan to correct; revert: the control] SHIPPED element by v16 R02.ch, PROBE (scratch, not kept; build_realm seeds 0 to 2, PYTHONHASHSEED=0) [ASSUMPTION; medium; Jordan to correct; revert: None]: at element a count cannot pass the seasons played, so the count of 2 is reached by a person scarred in each of two seasons."
     site:      "Fixtures scar_season_cap, read by `loop/resolve.py::_scar_witnesses` once per act whose observers are scarred; a value outside `rosters.yaml: scar_season_caps` raises"
     sweep:     ["None (control, SHIPPED)", "element (one count per person per element per season; the first lane's arm, the middle of the sweep)", "person (one count per person per season, on the element most violated; the proposed live arm)"]
     unblocks:  "B10.07's three fixtures (`scar_hold`, `scar_lean_floor`, `scar_vindication`), which bound the stock at both ends once the rate is bound; B98's flip, so the scar ladder separates persons"
@@ -6994,7 +6994,7 @@ rows:
     kind:      "RULING"
     owner:     "queries/person_q.py::broken_by"
     grade:     "assumption"
-    default:   "any -- THE CONTROL, SHIPPED: every held element an act violates, today's rule exactly (the realm hash is the one before B10.07; the flip to `primary` is B98's, after a reading) [ASSUMPTION; medium; Jordan to correct; revert: the control]"
+    default:   "any -- THE CONTROL, SHIPPED: every held element an act violates, today's rule exactly (the realm hash is the one before B10.07; the flip to `primary` is B98's, after a reading) [ASSUMPTION; medium; Jordan to correct; revert: the control] SHIPPED primary by v16 R02.ch, PROBE (scratch, not kept; build_realm seeds 0 to 2, PYTHONHASHSEED=0), the repair round of B98.08 (at any, 82 of 86 persons held a count of 2 after two seasons, at every seed; at primary 36, 14, 21 of 86 with shift 0.5 on) [ASSUMPTION; medium; Jordan to correct; revert: any]. The premise that a count of 2 stays rare does not hold (at four seasons 50, 35, 58 of 86 hold one); the share at 3 or more is what the gate reads."
     site:      "Fixtures scar_hold, read by `loop/resolve.py::_scar_witnesses` once per act whose observers could be scarred and applied by `person_q.broken_by` and `upheld_by` per person; a value outside `rosters.yaml: scar_holds` raises"
     sweep:     ["any (control, SHIPPED)", "primary at scar_primary_mass 0.6 (the proposed live arm)", "primary at scar_primary_mass 0.8 (a narrower primary set; H-469's sweep)"]
     unblocks:  "B98's flip of the four scar arms together, so the stock of scars is bounded at both ends and the ladder separates persons; `20_NARRATIVE_A_stands_for` edit 1, which adds the other `stands_for` readings"
@@ -7007,7 +7007,7 @@ rows:
     kind:      "NUMBER"
     owner:     "queries/person_q.py::_pursuits_violated_by"
     grade:     "assumption"
-    default:   "0.0 -- THE CONTROL, SHIPPED: the sign test, today's (`lean < -0.0` is `lean < 0` for every float), so the realm hash is the one before B10.07; the flip to 0.2 is B98's [ASSUMPTION; medium; Jordan to correct; revert: the control]"
+    default:   "0.0 -- THE CONTROL, SHIPPED: the sign test, today's (`lean < -0.0` is `lean < 0` for every float), so the realm hash is the one before B10.07; the flip to 0.2 is B98's [ASSUMPTION; medium; Jordan to correct; revert: the control] SHIPPED 0.2 by v16 R02.ch, PROBE (scratch, not kept; build_realm seeds 0 to 2, PYTHONHASHSEED=0) [ASSUMPTION; medium; Jordan to correct; revert: 0.0]."
     site:      "Fixtures scar_lean_floor, read by `loop/resolve.py::_scar_witnesses` once per act and passed to `person_q.elements_violated_by` and `_pursuits_upheld_by`"
     sweep:     ["0.0 (control, SHIPPED)", "0.2 (the proposed live value)", "0.4"]
     unblocks:  "B98's flip of the four scar arms together; `scar_vindication`, which reads the same floor"
@@ -7020,7 +7020,7 @@ rows:
     kind:      "RULING"
     owner:     "loop/resolve.py::_scar_witnesses"
     grade:     "assumption"
-    default:   "off -- THE CONTROL, SHIPPED: no count ever falls, today's rule; every content hash is the one before B10.07 (the flip to `on` is B98's) [ASSUMPTION; medium; Jordan to correct; revert: the control]"
+    default:   "off -- THE CONTROL, SHIPPED: no count ever falls, today's rule; every content hash is the one before B10.07 (the flip to `on` is B98's) [ASSUMPTION; medium; Jordan to correct; revert: the control] SHIPPED on by v16 R02.ch, PROBE (scratch, not kept; build_realm seeds 0 to 2, PYTHONHASHSEED=0); the count falling by vindication is read by `test_scar_stock.py::test_vindication_lowers_a_count_at_least_once` [ASSUMPTION; medium; Jordan to correct; revert: off]."
     site:      "Fixtures scar_vindication, read by `loop/resolve.py::_scar_witnesses` once per act; a value outside `rosters.yaml: scar_vindications` raises"
     sweep:     ["off (control, SHIPPED)", "on at scar_lean_floor 0.2 (the proposed live arm)", "on at scar_lean_floor 0.0 (any honouring lean takes a count away)"]
     unblocks:  "B98's flip of the four scar arms together (the share at 3 or more lying strictly between 0 and 1, and a count falling by vindication at least once); `scar_weight_shift`'s flip (H-187), licensed only after that reading"
