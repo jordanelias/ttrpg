@@ -47,7 +47,7 @@ from ..data.affiliations import AFFILIATION_CEILING, AFFILIATION_FLOOR, convicti
 from ..data.rosters import STANCE_MAX, require_member, roster
 from ..data.pursuits import _AXES, pursuit_cosine_axes, to_axes   # `_AXES`: the sorted axis order, owned once
 from ..data.requires import (
-    CELL_STEMS, KNOWN_PERSON_CLAIM, OWN_STATE_STEMS, Observation, REQUIRES_OPERANDS, REQUIRES_STEMS, SHORTFALL_PREDICATE,
+    CELL_STEMS, KNOWN_PERSON_CLAIM, OWN_STATE_STEMS, Observation, SHORTFALL_PREDICATE,
     UNKNOWN, WORLD_ONLY_STEMS, binding_of, evaluate,
 )
 from ..data.verbs import NO_PRECONDITION, VERB_TABLE

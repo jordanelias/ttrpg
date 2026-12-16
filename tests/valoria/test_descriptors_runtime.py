@@ -8,7 +8,6 @@ are deleted, and so is the faction block (`ID-13`). Its six tests are retired; t
 """
 from __future__ import annotations
 
-import json
 import pathlib
 import subprocess
 import sys

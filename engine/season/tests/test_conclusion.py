@@ -8,7 +8,6 @@ from __future__ import annotations
 
 from ..data.verbs import VERB_TABLE, WRITE_CLAUSE
 
-from ..data.fixtures import DEFAULT_FIXTURES
 from ..data.matrix import Step, WriteClass
 from ..decision.choose import make_ranker
 from ..decision.options import opening_set
