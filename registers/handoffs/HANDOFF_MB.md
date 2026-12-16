@@ -5,7 +5,7 @@
 ## Open
 | item | where it lives | next step |
 |---|---|---|
-| Track T0.mb — IN FLIGHT | `workplans/valoria_workplan_v16.md` §7.5 card `T0.mb`; id blocks §4.5; open `none yet` | built none · close none · session none: the session writes its own id here in its first commit, stops if another session's is here · its first commit names the functions and keys it edits (§1.4.9) |
+| Track T0.mb — IN FLIGHT | `workplans/valoria_workplan_v16.md` §7.5 card `T0.mb`; id blocks §4.5; open `74607db` | built none · close none · session session_01Ub36iPVu2bYdc3zmUo1Cjo (PR 1): the session writes its own id here in its first commit, stops if another session's is here · its first commit names the functions and keys it edits (§1.4.9) |
 | Track R09.mb — IN FLIGHT | `workplans/valoria_workplan_v16.md` §7.5 card `R09.mb`; id blocks §4.5; open `none yet` | built none · close none · session none: the session writes its own id here in its first commit, stops if another session's is here · its first commit names the functions and keys it edits (§1.4.9) |
 | Track R04.c4 — IN FLIGHT | `workplans/valoria_workplan_v16.md` §7.5 card `R04.c4`; id blocks §4.5; open `none yet` | built none · close none · session none: the session writes its own id here in its first commit, stops if another session's is here · its first commit names the functions and keys it edits (§1.4.9) |
 | Track R04.c5g — IN FLIGHT | `workplans/valoria_workplan_v16.md` §7.5 card `R04.c5g`; id blocks §4.5; open `none yet` | built none · close none · session none: the session writes its own id here in its first commit, stops if another session's is here · its first commit names the functions and keys it edits (§1.4.9) |
