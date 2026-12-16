@@ -349,6 +349,18 @@ def test_a_decided_duel_closes_the_dispute_both_ways(challenge_at):
             decided += 1
         checked += 1
     assert checked == DUELS and decided >= 1 and undecided >= 1, (checked, decided, undecided)
+    # R04.c5 (`rosters.yaml: standing_occasion_opened_by`, `Record`): THE ACCEPT CITES THE CHALLENGE. The King's `accept`, formed on the question the world
+    # puts to him (the real stamp), packed by the real packer and released as DELIBERATE releases it (the act stamped with its Scene, the Scene handed to
+    # RESOLVE), folds an `accept.declared` whose `causes[]` is its own id and then the `challenge.issued` Event (`loop/resolve.py::_occasion_ids`).
+    # `notice_arm` off for this world (the `notice_off` mark's reading, `conftest.py::_notice_off_arm`): the King sees the challenge made, and no notice
+    # draw decides whether he heard it. FALSIFIER: `challenge.issued` off the `Record` list, and the accept cites its own id alone.
+    w, d = _feud(0)
+    w.fixtures = w.fixtures.sweep("notice_arm", "off")
+    _act(w, d, "challenge", {"subject": OTHER, "stakes": "blood"}, "b28_cite")
+    assert world_q.challenges_heard(w, w.persons[OTHER]) == ("rec:b28_cite",)
+    (issued,) = [e for e in w.log if e.kind == "challenge.issued"]
+    acc = _accept_released(w, d, "rec:b28_cite")
+    assert [(e.kind, e.causes[1:]) for e in acc if e.kind == "accept.declared"] == [("accept.declared", [issued.id])], [(e.kind, e.causes) for e in acc]
 
 
 # ======================================================================================
@@ -360,6 +372,24 @@ def _accepts(w) -> list:
     king = w.persons[OTHER]
     return [(c.subject, c.operands.get("to")) for q in world_q.questions_for(w, king)
             for c in opening_set(king, assemble(king, q, 12), q, w.fixtures) if c.verb == "accept"]
+
+
+def _accept_released(w, d, rid):
+    """The King's one `accept` of `rid`, formed on the question the world puts to him that carries the Record, packed by the real packer
+    (`decision/choose.py::pack_scenes`), stamped with its Scene and resolved with that Scene as DELIBERATE releases it (`loop/deliberate.py`):
+    the Events of its fold, logged."""
+    from ..decision.choose import pack_scenes
+    from ..state.ids import H
+    king = w.persons[OTHER]
+    (q,) = [q for q in world_q.questions_for(w, king) if any(r == rid for r, _ in q.classes)][:1]
+    cands = [c for c in opening_set(king, assemble(king, q, w.fixtures.get("view_k")), q, w.fixtures) if c.verb == "accept" and c.subject == rid]
+    (sc,) = pack_scenes(king, cands, 99, w.fixtures, lambda p, verb, subj: H(w.world_seed, w.tick, p, f"act:{verb}:{subj}"), occasion=q)
+    for a in sc.acts:
+        a.scene, a.after = sc.id, None
+    w.step, w.frozen = Step.RESOLVE, False
+    out = d.resolve(mint_token(w, WriteClass.ACTS), list(sc.acts), w.fixtures.get("contest_max_depth"), scenes={sc.id: sc})
+    w.log.extend(out)
+    return out
 
 
 def test_an_accepted_challenge_fought_once_forms_no_second_accept(challenge_at):

@@ -5255,7 +5255,7 @@ rosters:
       are the proposal's reading of each source's docstring in `queries/world_q.py::questions_for`.]
     values:
       Office:      [tenure.closed, office.established]
-      Record:      [dispensation.issued, dispensation.ignored, petition.filed, record.created]   # B21.56: a writ exists at every band, so its Failure kind opens it too
+      Record:      [dispensation.issued, dispensation.ignored, petition.filed, record.created, challenge.issued]   # B21.56: a writ exists at every band, so its Failure kind opens it too; B28.06: a challenge is a Record its mint earns `challenge.issued` on, so an `accept` cites the challenge
       Person:      [body.changed]              # `wounded_with`
       Detainee:    [person.captured, arrest.made]
       Rung:        [stores.changed, rung.seized]
