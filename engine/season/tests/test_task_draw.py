@@ -158,10 +158,10 @@ def test_a_contest_owed_row_that_declares_contests_is_refused():
 def test_loader_accepts_shapes_a_and_b_and_refuses_a_band_keyed_route_row():
     """Every converted row loads in shape (a): a `form: task` route with a flat `writes:` and `emits:` and a `draw` clause, or
     `reconstruct` a `form: inquiry` route. Shape (b) (`contests: "a task"`) is the first such verb's (UNDECIDED (6)): `sabotage`,
-    since B12c.08, carries it and so is no route row here (`TASKS` is 18 since B12c.25 added `craft`: 17 + 1; 17 since B12c.21 moved `found` and `build` to the prize: 19 - 2; 19 since B12c.14 added `exchange`: 18 + 1; 18 since B12c.12 added `transfer`: 17 + 1); the shipped table loading is its control. Three planted rows are refused, each naming its verb: a
+    since B12c.08, carries it and so is no route row here (`TASKS` is 16 since B22.08 moved `move` and `migrate` to the prize: 18 - 2; 18 since B12c.25 added `craft`: 17 + 1; 17 since B12c.21 moved `found` and `build` to the prize: 19 - 2; 19 since B12c.14 added `exchange`: 18 + 1; 18 since B12c.12 added `transfer`: 17 + 1); the shipped table loading is its control. Three planted rows are refused, each naming its verb: a
     band-keyed `writes:` on a route row, a flat `writes:` on a `contests:` row, a writing row in no class."""
-    assert len(TASKS) == 18 and set(CONVERTED) - set(TASKS) == {"reconstruct"}, CONVERTED
-    for v in ("sabotage", "found", "build"):                                  # B12c.08, B12c.21: shape (b)
+    assert len(TASKS) == 16 and set(CONVERTED) - set(TASKS) == {"reconstruct"}, CONVERTED
+    for v in ("sabotage", "found", "build", "move", "migrate"):               # B12c.08, B12c.21, B22.08: shape (b)
         assert VERB_TABLE[v].contests == "a task" and v not in GRADED_TASKS and VERB_TABLE[v].writes_by_degree, v
     checked = 0
     for v in TASKS:
@@ -170,7 +170,7 @@ def test_loader_accepts_shapes_a_and_b_and_refuses_a_band_keyed_route_row():
         assert row.draw_kinds and set(row.draw_kinds).isdisjoint(row.emits_on_refusal), v   # a lost draw is no refusal
         assert row.refusal_for(DRAW_CLAUSE) == row.draw_kinds and row.difficulty and row.capability, v
         checked += 1
-    assert checked == 18
+    assert checked == 16
     assert GRADED_TASKS["reconstruct"]["form"] == "inquiry" and not VERB_TABLE["reconstruct"].writes
     assert _load() is None                                                     # CONTROL: shape (a) rows load as shipped
 
@@ -292,72 +292,6 @@ def test_converted_verb_resolves_in_at_least_two_bands():
     assert t["refusals_checked"] >= 1, t["refusals_checked"]                   # B07.10: a task refusal carries no band
     assert not t["banded_refusals"], t["banded_refusals"]
     assert t["success"] and t["graded_success"] >= 0.9 * t["success"], (t["graded_success"], t["success"])
-
-
-def test_a_band_short_of_success_never_seats_a_traveller_where_success_is_refused():
-    """B07.02's `_reached`: a Partial `move` or `migrate` seats the traveller ONE LEG SHORT of `dest`, the rung that contains it. `dest`
-    is refused when it is arrival-only (`rosters.yaml: arrival_only_kinds`: a person seated at a territory walks onto it and seizes it
-    with no field), and so is the rung one leg short of it: every settlement sits directly in a territory (`boot/realm.py`), so a Partial
-    to a settlement would seat the mover at the territory. Every other condition of `_reached` holds for the pair found (the control),
-    so only `_arrival_only` decides; the same band to a hearth, whose container is no territory, still seats him at the container.
-    MUTATION (run, reverted): `_reached` without its `_arrival_only(w, short)` returns the territory and the first assertion reds."""
-    from types import SimpleNamespace
-
-    from ..data.rosters import ARRIVAL_ONLY_KINDS
-    from ..loop.effects_migration import _reached
-    from ..queries.world_q import place_of
-    from ..state.containment import parent_of
-
-    w = build_realm(0)
-    partial = SimpleNamespace(degree="Partial")
-    refused = seated = 0
-    for dest, rung in sorted(w.rungs.items()):
-        short = parent_of(w, dest)
-        if short is None or short not in w.rungs or rung.kind not in ("settlement", "hearth"):
-            continue
-        for pid in sorted(p for p, x in w.persons.items() if not x.is_cohort):
-            act = SimpleNamespace(actor=pid)
-            if short in (dest, place_of(w, pid)) or not w.contain_ascends(pid, short):
-                continue                                      # a pair `_reached` refuses on another ground: not this test's
-            got = _reached(w, act, dest, partial)
-            if w.rungs[short].kind in ARRIVAL_ONLY_KINDS:
-                assert got is None, (pid, dest, short, got)   # the only ground left is `_arrival_only(short)`
-                refused += 1
-            else:
-                assert got == short, (pid, dest, short, got)  # control: any other container still seats him there
-                seated += 1
-            assert _reached(w, act, dest, None) == dest       # no band: `dest`, as before B07
-            break
-    assert refused >= 1 and seated >= 1, (refused, seated)
-
-
-def test_a_band_short_of_success_settles_no_migrant_and_publishes_no_residence_change():
-    """The close's Phase 3 (B07.02): a `migrate` writes one thing, the residence. A Partial that moved the migrant one leg short still
-    emitted `residence.changed` over a residence that did not change (the false success `_fold` calls a defect, H-113 / ID-9; WITNESS
-    deposits it, `strife_moves.yaml` reads it as flight). The effect at Partial is `NO_CHANGE`; with no band it still settles him (control).
-    MUTATION (run, reverted): the effect settling at Partial again returns a `Change` and the first assertion reds."""
-    from types import SimpleNamespace
-
-    from ..loop.effects_migration import _eff_migrate as eff
-    from ..queries.world_q import residence_of
-    from ..state.gate import NO_CHANGE
-
-    w = build_realm(0)
-    full, partial = None, SimpleNamespace(degree="Partial")
-    res_of = residence_of(w)
-    pairs = 0
-    for pid in sorted(p for p, x in w.persons.items() if not x.is_cohort)[:40]:
-        for dest in sorted(r for r, x in w.rungs.items() if x.kind == "hearth" and res_of.get(pid) != r)[:12]:
-            act = SimpleNamespace(id=f"m_{pid}_{dest}", actor=pid, verb="migrate", payload={"to": dest}, via=None)
-            ctrl = eff(w, act, full)
-            if ctrl is NO_CHANGE:
-                continue                                       # a pair the ladder, custody or capacity refuses: not this test's
-            assert eff(w, act, partial) is NO_CHANGE, (pid, dest)   # a band short of the full effect settles nobody
-            pairs += 1
-            break
-        if pairs >= 3:
-            break
-    assert pairs >= 1, pairs
 
 
 def test_a_refused_task_act_carries_no_band():  # [ASSUMPTION: test name]

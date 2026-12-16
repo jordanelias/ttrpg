@@ -8763,6 +8763,8 @@ def test_a_verb_is_graded_by_a_contest_or_by_its_task_draw_and_by_nothing_else()
     # nineteenth entry, with its own measurement: `engine/season/tests/test_vm_mat_a_mending.py::test_sabotage_spreads_over_seeds` folds it through the real seam over seeds 0-19.
     # v12 B12c.21 (`14_VERBS_MATERIAL_C` §3 (c)): `found` and `build` ARE contested (`a task`, shape (b): the winning bands make the place, Failure only consumes the stake's share), the
     # twentieth and twenty-first, with their own measurement: `engine/season/tests/test_vm_mat_c_works.py::test_the_payers_stores_spread_over_seeds` folds `build` through the real seam over seeds 0-19.
+    # v12 B22.08 (`14_VERBS_MILITARY_A` Edits 1, 5): `move` and `migrate` ARE contested (`a task`, shape (b): the bands write different cells; Failure turns the traveller back), with their own
+    # measurement: `engine/season/tests/test_vm_mil_a_movement.py::test_each_band_of_move_occurs` folds `move` over 80 act ids (all four bands).
     assert contested == {"fight": "the body", "tell": "a standing", "march": "a field",
                          "accept": "the body", "speak": "a matter",
                          "determine": "a verdict", "argue": "a proposition",
@@ -8770,7 +8772,7 @@ def test_a_verb_is_graded_by_a_contest_or_by_its_task_draw_and_by_nothing_else()
                          "capture": "the body", "lie": "a standing", "establish": "a seat",
                          "confer": "a seat", "revoke": "a seat", "succeed": "a seat",
                          "issue": "a standing", "retain": "a standing", "conspire": "a standing",
-                         "sabotage": "a task", "found": "a task", "build": "a task",
+                         "sabotage": "a task", "found": "a task", "build": "a task", "move": "a task", "migrate": "a task",
                          # v12 B25.04, B25.06, B25.14, B25.19: `oblige`, `utter`, `interview` and `tie` ARE contested (`a standing`: the seat, the room, the man questioned, the partner)
                          "oblige": "a standing", "utter": "a standing", "interview": "a standing", "tie": "a standing",
                          # v12 B25.16: `construe` IS contested (`a proposition`: whether his reading of a writ takes, against the stand-in)

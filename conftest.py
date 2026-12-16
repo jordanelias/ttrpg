@@ -147,4 +147,7 @@ def _flat_fold_arm(request):
         from engine.season.data.fixtures import DEFAULT_FIXTURES
         from engine.season.harness.flat_fold import ARM
         DEFAULT_FIXTURES.get(ARM)      # a renamed arm raises `Ungraded` here instead of setting a dead key and leaving the draw on
-        request.getfixturevalue("monkeypatch").setitem(DEFAULT_FIXTURES._v, ARM, "off")
+        mp = request.getfixturevalue("monkeypatch")
+        mp.setitem(DEFAULT_FIXTURES._v, ARM, "off")
+        from engine.season.harness.flat_fold import journeys_arrive    # B22.08: `move` and `migrate` contest `a task`, which no arm turns off; a flat-fold test's journeys arrive
+        journeys_arrive(mp)

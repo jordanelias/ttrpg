@@ -86,6 +86,7 @@ from ..data.verbs import VERB_TABLE, WOUNDED_CLASS
 from ..decision import assemble
 from ..decision.options import opening_set
 from ..loop import resolve as _resolve_mod
+from ..harness.flat_fold import journeys_arrive
 from ..queries import world_q
 from ..data.matrix import WriteClass
 from ..loop.driver import mint_token
@@ -455,6 +456,7 @@ def test_a_failed_sabotage_is_a_deed_seen(monkeypatch):
     assert any(c.predicate == "sabotage.seen" for c in w.persons[DUKE].ledger)
     # and a man at the Site holds the deed naming him
     monkeypatch.undo()                                                           # his walk to `S` is a task row drawn on its own: the band is planted for the sabotage alone
+    journeys_arrive(monkeypatch)                                                 # B22.08: and so is the walk itself (`move` contests `a task`): planted to arrive
     w, d = _resented_world()
     acts = _sabotage_on_wall(w)
     assert [e.kind for e in step(w, d, Act(id="by_mv", actor="p_other", verb="move", payload={"to": "S"}))] == ["travel.moved"]
