@@ -1287,7 +1287,36 @@ def recent_claims(ledger, window) -> list:
     return [c for c in ledger if newest - c.when < window]
 
 
-def legitimacy(p: Person, holder: str, window, scar_shift: float = 0.0, hold: str = _CONTROL_SCAR_HOLD, mass: float = _CONTROL_SCAR_MASS) -> float:
+def prior_holders(ledger, seat: str, holder: str) -> tuple:
+    """THE PERSONS WHOSE `hold` ON `seat` CLOSED BEFORE `holder`'S OPENED, IN `ledger`'S OWN `tenure.opened` / `tenure.closed` CLAIMS NAMING THE SEAT, newest
+    first (B32.07). `holder`'s opening is the newest `(when, lap)` at which a `HOLD_OPEN_KINDS` claim of the seat and a claim of the same kind naming `holder` sit
+    together (the pairing key `holders_named` reads); each person a `HOLD_CLOSE_KINDS` claim of the seat names at the same key or an older one (`confer` closes the incumbent at
+    the key it opens the heir) is a prior holder, at the newest such key, once. A predecessor the holder of `ledger` never heard close is not named: the ledger is
+    the whole of the read, never the world's Tenures. `()` for a holder whose opening `ledger` does not hold. Over-inclusive as `holders_named` is
+    (a closing claim names every other subject of its Event). World-free."""
+    opens = {(c.when, c.lap) for c in ledger if c.subject == seat and c.predicate in HOLD_OPEN_KINDS}
+    opened = [(c.when, c.lap) for c in ledger
+              if c.subject == holder and c.predicate in HOLD_OPEN_KINDS and (c.when, c.lap) in opens]
+    if not opened:
+        return ()
+    at = max(opened)
+    closes = sorted({(c.when, c.lap) for c in ledger if c.subject == seat and c.predicate in HOLD_CLOSE_KINDS and (c.when, c.lap) <= at}, reverse=True)
+    out: list = []
+    for key in closes:
+        for who in sorted({c.subject for c in ledger if (c.when, c.lap) == key and c.predicate in HOLD_CLOSE_KINDS}):
+            if who not in (seat, holder) and who not in out:
+                out.append(who)
+    return tuple(out)
+
+
+def took_by_force(ledger, person: str, seat: str) -> bool:
+    """DOES `ledger` HOLD A COERCIVE DEED OF `person`'S (`DOMINANCE_KINDS`, `rosters.yaml: standing_routes.kinds.dominance`) WHOSE SUBJECT IS `seat` (B32.07): the holder of
+    `ledger` believes `person` seized it. Only the seat itself is read: the person side holds no map from a seat to its rung's id. World-free."""
+    return any(c.predicate in DOMINANCE_KINDS and c.subject == seat for c in attributed_deeds(ledger, person))
+
+
+def legitimacy(p: Person, holder: str, window, scar_shift: float = 0.0, hold: str = _CONTROL_SCAR_HOLD, mass: float = _CONTROL_SCAR_MASS,
+               seat: Optional[str] = None, fx=None) -> float:
     """HOW `p` READS `holder`'s STANDING -- the legitimacy of a seat-holder as one person estimates it
     (R7: a Query over stance; v9 IN-23). Computed when read and never written:
 
@@ -1311,6 +1340,18 @@ def legitimacy(p: Person, holder: str, window, scar_shift: float = 0.0, hold: st
     axis_w = projected_axes(p, scar_shift, hold=hold, mass=mass)
     for c in deeds:
         total += deed_term(p, axis_w, c)
+    # B32.07: with a `seat` and `fx`, standing passes down the seat at `presumption_gain` per holder (`Fixtures.presumption_gain`, H-1221; 0, the control, adds nothing).
+    # The earlier holders are `p`'s own reading (`prior_holders`); a holder `p` believes took the seat by force passes nothing from before him; their deeds are not windowed
+    # (a claim's age is its own fade).
+    g = float(fx.get("presumption_gain")) if (seat is not None and fx is not None) else 0.0
+    if g:
+        weight, successor = g, holder
+        for prior in prior_holders(p.ledger, seat, holder):
+            if took_by_force(p.ledger, successor, seat):
+                break
+            for c in attributed_deeds(p.ledger, prior):
+                total += weight * deed_term(p, axis_w, c)
+            weight, successor = weight * g, prior
     return total
 
 

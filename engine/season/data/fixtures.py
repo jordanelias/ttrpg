@@ -1606,6 +1606,11 @@ DEFAULT_FIXTURES = Fixtures(
     # [ASSUMPTION; medium; Jordan to correct -- the sweep's points; basis: no document gives the magnitude, so one valence step at weight 1 on the stance scale is the proposed first live value; revert: 0.0, the control.]
     # [JUSTIFIED: engine/season/hole_register.yaml H-694 -- site: Fixtures sentence_gain, graded `assumption`; no document gives how far a sentence moves regard for the convicted, so it is injected at the control and swept 0 / 1 / 2]
     sentence_gain=0.0,                 # `H-694`, swept 0 (control, SHIPPED) / 1 / 2
+    # `H-1221` (B32.07). HOW MUCH OF A PREDECESSOR'S STANDING PASSES TO THE NEXT HOLDER OF A SEAT: `queries/person_q.py::legitimacy`, asked with a `seat`, adds `g^n` times each deed `p`
+    # holds of the n-th earlier holder (`prior_holders`, `p`'s own claims), stopping at a holder `p` believes took the seat by force (`took_by_force`). `0.0` is the CONTROL; B98.60 SHIPS 0.5.
+    # [ASSUMPTION; Jordan to correct -- the value, one half per holder (a third holder reads a quarter of the founder); basis: SYN_B's proposal, no source gives the discount; revert: 0.0, the control.]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-1221 -- site: Fixtures presumption_gain, graded `assumption`; injected, swept 0 (the control) / 0.5 / 0.75 / 1.0, shipped 0.5]
+    presumption_gain=0.5,              # `H-1221`, swept 0 (control) / 0.5 (SHIPPED, B98.60) / 0.75 / 1.0
     # `H-464` (B10.04; `U5a_CHAR_owed_amendments` §2). HOW MUCH A FULL REGARD WEIGHS IN THE STANCE TERM: `decision/choose.py::stance_term` reads the arm's
     # value times `stance_scale / STANCE_MAX`, before either gain, so regard counts as a share of the stance bound. `STANCE_MAX` (25) is the CONTROL and
     # SHIPS: the quotient is exactly 1.0 and the term is today's. Swept 0.2 / 0.4 / 0.8, so that a full loyalty sits 4, 8 and 16 temperatures from zero at

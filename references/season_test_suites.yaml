@@ -135,6 +135,7 @@ suites:
     - in30_faction_props
     - in40_oblige_purview
     - in48_delegation
+    - inst_syn_b_deed_ledger
   fi:
     - arcs_possession_found
     - arrival_report
