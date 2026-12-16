@@ -31,7 +31,7 @@ row_keys: [code, name, verbs, kinds, needs, dark, gap, reading, ends, terminal]
 study_cases: 102
 drawn_links: 16
 needs_vocabulary: [side, office, context]
-signature_keys: [kind, cause_verb, attacker, victim_held, code]
+signature_keys: [kind, cause_verb, attacker, victim_held, via, code]
 # The side letters of `attacker` are `queries/world_q.py: SIDES`, which `strife_data.py` validates against.
 # The foreign factions (side `O`) are `rosters.yaml: foreign_factions` (CR-75), read by
 # `queries/world_q.py::side_against` through `data/rosters.py::FOREIGN_FACTION_IDS`.
@@ -47,6 +47,8 @@ signature_keys: [kind, cause_verb, attacker, victim_held, code]
 # `victim_held` is true when the person who died held a live `detain` tenure at the Event's tick. A death by
 # `fight` of a held person is an execution (XE, master §9: a sentence determined, then carried out through
 # the combat seam, as Jordan's 2026-09-02 ruling on kills requires); a death by `fight` of anyone else is KL.
+# `via` is the role template of the seat the causing act was exercised through (`Act.via`): `ROLE_TEMPLATE_OF` of the seat's faction
+# (`rosters.yaml: role_templates.by_faction`), so `via: ecclesiastical` is every church, whatever its name, and no faction is named (B21s.02, CR-74).
 # A code with a signature is graded on signature matches alone. An Event matching none is not guessed at.
 # [ASSUMPTION; medium; Jordan to correct; revert: delete `signatures:` and the side-aware grade falls
 # back to kind-only upper bounds.]
@@ -65,6 +67,7 @@ signatures:
   - {kind: march.declared, attacker: A, code: FR}
   - {kind: march.declared, attacker: R, code: WN}
   - {kind: march.declared, attacker: O, code: OW}
+  - {kind: arrest.made,   via: ecclesiastical, code: CH}
 
 moves:
   - {code: SH,   name: Natural shock,           verbs: [],                                kinds: [],                                              reading: "a settlement of a territory logged a `shortfall:<kind>` at a tick and that territory's weather draw (`world_q.season_band_of`, recomputed) of the tick BEFORE was its lowest band (the larder is drawn against last season's stores, so the draw bites a season late); counted once per (territory, tick), from the log and the draw, and no Event is emitted [ASSUMPTION; Jordan to correct; revert: same-tick reading, the draw at the shortfall's own tick]", ends: 0}
@@ -88,7 +91,7 @@ moves:
   - {code: CP,   name: Co-option,               verbs: [transfer, give, confer],          kinds: [transfer.made, record.given, tenure.opened],   needs: [side], ends: 1}
   - {code: RU,   name: Refusal or inaction,     verbs: ["evade / defy", comply],          kinds: [compliance.withheld, duty.refused],               needs: [office], ends: 0}
   - {code: RV,   name: Grant revoked,           verbs: [revoke, destroy_record],          kinds: [tenure.closed, record.destroyed],                  needs: [context], ends: 5}
-  - {code: CH,   name: Religious sanction,      verbs: [],                                kinds: [],                                                 gap: "no verb or Event kind names a church sanction; ban/detain tenures exist but no church seat issues them", ends: 0}
+  - {code: CH,   name: Religious sanction,      verbs: [arrest, determine, revoke],        kinds: [arrest.made],                                    needs: [office], ends: 0}
   - {code: WN,   name: Siege or battle,         verbs: [march, fight, raze],              kinds: [march.declared, field.won, field.lost], ends: 1}
   - {code: WA,   name: Authority wins,          verbs: [march, fight],                    kinds: [field.won, field.lost],                            needs: [side], ends: 7}
   - {code: WR,   name: Rising wins,             verbs: [march, fight],                    kinds: [field.won, field.lost],                            needs: [side], ends: 0}
