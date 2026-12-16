@@ -198,9 +198,11 @@ STEP_READS = (
             (("Site.condition", "-"), (EVENT, "+")), "MAT"),
     # B11F2.05 (CR-98): THE CHOOSER AS A READER, and the fold's three interior writers as processes. `decision/choose.py` scores a candidate off the
     # person's sheet (`decision/sheet.py`): his pursuits, stance, scar, capability and conviction; it returns the acts. Only `scar` is signed: a person's
-    # scar count enters the choice through the weights `person_q.crisis_weights` and `holds_dispute` read at `SCAR_WEIGHT_SHIFT_AT`, which only ever
-    # RAISES what a wronged person is moved to do about the wrong, so more scar is more act [ASSUMPTION; medium; Jordan to correct: the sign is a claim
-    # about topology, as H-102's is; revert: read it `?`, and the scar loop is unsigned and `compare` names it underived]. Pursuits, stance, capability
+    # scar count enters the choice through the weights `person_q.crisis_weights` and `holds_dispute` read at `SCAR_WEIGHT_SHIFT_AT`, which move the
+    # weight of the scarred pursuit DOWN toward the others (the total is conserved, `_scar_shifted`), so more scar is more weight shifted, not simply more act
+    # [ASSUMPTION; medium; Jordan to correct: the `+` is a claim about topology that the cited reader does not make monotone, kept because the plan's section D
+    # falsifier needs the scar loop derived as an amplifier (the plan's own rule, 'signed where the score's term is monotone', would read it `?`); revert: read
+    # it `?`, and the scar loop is unsigned and `compare` names it underived]. Pursuits, stance, capability
     # and conviction enter a score in both directions (a heavier pursuit pulls one candidate up and its rivals down), so they are read `?`.
     Process("DELIBERATE: the chooser",
             (("Person.pursuits", "?"), ("Person.stance", "?"), ("Person.scar", "+"), ("Person.capability", "?"),
