@@ -3,11 +3,11 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 125,
-    "total": 590,
-    "uncited": 465,
+    "total": 591,
+    "uncited": 466,
     "of_which_assumption_grade": 7
   },
-  "count": 590,
+  "count": 591,
   "by_module": {
     "engine.dice_engine": 13,
     "engine.season": 52,
@@ -16,7 +16,7 @@
     "fieldwork": 15,
     "overview": 5,
     "threadwork": 28,
-    "engine.season.settings": 299,
+    "engine.season.settings": 300,
     "engine.season.realm": 10
   },
   "params": [
@@ -56628,6 +56628,17 @@
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
       "note": "`H-1263`, swept Partial 0 (the control) / 0.5 (SHIPPED) / 1",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.challenge_answer_ticks",
+      "name": "challenge_answer_ticks",
+      "value": 1,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-1324`, swept 1 (SHIPPED) / 2 / 3",
       "citation": null,
       "citation_grade": null
     },

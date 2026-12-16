@@ -37,6 +37,10 @@ from engine.substrate.descriptors import attribute_key
 from .test_in10_record_operands import _acts, _resolve
 from .test_in12_step9 import _world
 from .test_pc10b_challenge_record import _run
+from ..data.rosters import CHALLENGE_TERMS
+from ._seat_at_success import challenge_at_success  # noqa: F401  (the fixture; its reason is in its module)
+
+pytestmark = pytest.mark.usefixtures("challenge_at_success")   # B28.06: the duel chain after the issue is the question here, not the issue's draw
 
 A, B = "p_mid", "p_low"            # `tiny_world`: both stand at the hearth (`with` each other)
 FAR = "p_high"                     # elsewhere
@@ -95,7 +99,7 @@ def test_a_grievance_beside_him_is_stamped_and_forms_the_challenge_and_none_with
     assert not _formed(w, A, "challenge"), "CONTROL: no grievance, no challenge"
     _grievance(w)
     assert world_q.disputes_held(w, w.persons[A]) == (B,)
-    assert [c.subject for c in _formed(w, A, "challenge")] == [B]
+    assert sorted((c.subject, c.operands.get("stakes")) for c in _formed(w, A, "challenge")) == sorted((B, t) for t in CHALLENGE_TERMS)   # B28.06: one per stakes term
 
 
 def test_a_grievance_against_a_man_elsewhere_is_not_stamped():
@@ -125,7 +129,7 @@ def test_the_violence_context_roster_lists_no_duel_for_fight():
 def test_falsifier_the_chain_fires_from_a_planted_grievance_and_the_revert_forms_nothing(monkeypatch):
     w, d = _world()
     _grievance(w)
-    (ch,) = _formed(w, A, "challenge")
+    ch, *_ = _formed(w, A, "challenge")                  # B28.06: one Candidate per stakes term; the chain is the same under each
     out = _resolve(w, d, *_acts(w, A, [ch]))
     assert [e.kind for e in out] == ["challenge.issued"], [e.kind for e in out]
     d.witness(mint_token(w, WriteClass.INTERIOR), out)
@@ -144,7 +148,7 @@ def test_falsifier_the_chain_fires_from_a_planted_grievance_and_the_revert_forms
     revert_b11a(monkeypatch)
     w2, d2 = _world()
     _grievance(w2)
-    (ch2,) = [c for c in _formed(w2, A, "challenge") if c.subject == B]
+    ch2, *_ = [c for c in _formed(w2, A, "challenge") if c.subject == B]     # B28.06: one per stakes term
     out2 = _resolve(w2, d2, *_acts(w2, A, [ch2]))
     d2.witness(mint_token(w2, WriteClass.INTERIOR), out2)
     assert O.documents_known_as(w2.persons[B]) == {}
@@ -181,7 +185,7 @@ def test_falsifier_accept_forms_through_opening_set_only_on_a_document_read_as_a
     sources no operand falls through to the bag per person known, where the filter is the only gate."""
     w, d = _world()
     _grievance(w)
-    (ch,) = _formed(w, A, "challenge")
+    ch, *_ = _formed(w, A, "challenge")                  # B28.06: one Candidate per stakes term; the chain is the same under each
     d.witness(mint_token(w, WriteClass.INTERIOR), _resolve(w, d, *_acts(w, A, [ch])))
     (rid,) = [r for r, rec in w.records.items() if rec.kind == "challenge"]
     pb = w.persons[B]
