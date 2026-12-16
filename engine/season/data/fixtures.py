@@ -873,12 +873,13 @@ DEFAULT_FIXTURES = Fixtures(
     # stood before `W-E`. Injection site: this line, read by `_eff_kill`.
     wound_harm_model="scene_fraction",  # `H-123`, swept scene_fraction / total / none
     # v11 CP-T03-07 (P32): WHETHER A FIGHT LEAVES A LASTING MARK on `Person.body_ceiling`
-    # (`rosters.yaml: body_mark_models`). SHIPPED LIVE at `deepest_gate`, on REM-52's precedent for a
-    # harm (`body_step` above: the live arm ships, the control is one named value away)
-    # [ASSUMPTION; medium; Jordan to correct; revert: none]. `none` is the control: no ceiling moves.
+    # (`rosters.yaml: body_mark_models`). SHIPPED LIVE at `drawn` (B98.04: B14.23's roll, `U5b_PC_residue` section 7; over 200
+    # seeded survivors at the limit Failure .44, Partial .165, Success-or-better .395, each above 0, the source's gate), on REM-52's
+    # precedent for a harm (`body_step` above: the live arm ships, `deepest_gate` and the control are one named value away)
+    # [ASSUMPTION; medium; Jordan to correct; revert: deepest_gate]. `none` is the control: no ceiling moves.
     # Injection site: this line, read by `loop/effects_combat.py::_eff_kill`.
     # [JUSTIFIED: engine/season/hole_register.yaml H-258 -- the gate and the ceiling walk are the CP-T03-07 home's; only whether the live arm ships is undocumented, so it is injected and swept none / deepest_gate / drawn]
-    body_mark_model="deepest_gate",    # `H-258`, swept none (control) / deepest_gate (SHIPPED) / drawn (B14.23, flipped by B15)
+    body_mark_model="drawn",           # `H-258`, swept none (control) / deepest_gate / drawn (SHIPPED, B98.04)
     # B14.23 (`H-567`). THE OBSTACLE OF THE LASTING MARK'S ROLL, read only under `body_mark_model` `drawn`: a survivor at his limit rolls once
     # (`loop/effects_combat.py::_marks`, the one pool rule on the untrained default, his body band entering as levels through the `wounds` source,
     # the one sampler) and the net meets this obstacle on the one ladder. Fractional like every obstacle (A-5); under `deepest_gate` and `none`
