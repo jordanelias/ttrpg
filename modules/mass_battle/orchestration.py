@@ -385,7 +385,7 @@ def resolve_engagements(unit_a, unit_b, pairs, t=None,
     if eng_counts is None:
         eng_counts = count_engagements_per_atom(pairs)
     # MULTI-SIDE = the set of DISTINCT octagon SIDES a subunit is struck from, aggregated over its contact
-    # pairs' real attacker-cell BEARINGS (front / left / right / rear, relative to the subunit's own facing),
+    # pairs' real attacker-cell BEARINGS (front / left / right / rear, relative to the struck unit's front),
     # not the arc-blind pair COUNT (`eng_counts`). Only computed under the octagon-damage flag (it drives
     # the graded multi-side shock in the damage block).
     # [B6] MULTI-SIDE = distinct FACES a subunit is struck on (see _compute_atom_sides). Threaded in from

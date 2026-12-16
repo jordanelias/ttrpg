@@ -299,6 +299,7 @@ lanes:
       - {batch: B20-mb-orders, added: 5, behaviour: "a relieved unit brings the fresher forward, an enemy-broken order fires in a lull, lull actions are drawn and legal only in a lull, and a feigned flight ends three ways"}
       - {batch: B20-mb-orders, added: 1, behaviour: "the army menu offers the officer and the post from their closed sets"}
       - {batch: B20-mb-orders, added: 1, behaviour: "a commander riding with the front unit has his improvised order obeyed at once more often than one riding behind it, and the unit he rides with struck in more fields, each beyond two standard errors in 400 fields"}
+      - {batch: R09-mb, added: 1, behaviour: "a body struck on its left and its right is struck on two faces, and a wide body struck head-on across its front by three narrower bodies abreast is struck on one (test_mass_battle_routes.py): the face count the graded multi-side shock reads"}
   social_contest:
     base: 0
     warrants: []

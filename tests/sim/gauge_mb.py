@@ -1415,7 +1415,7 @@ def arms_table(scenarios=None, arms=None, n=RESULTS_N, seed_base=0, jobs=None, o
         for label, shift, band, shows, pc, pm in rows:
             out(f"     {label:36} shift {100 * shift:+6.1f}pp vs band {100 * band:.1f}pp: {'shows' if shows else 'inside the band'}  [n {n}; choice {_pct(pc)}, mirror (control) {_pct(pm)}]")
     out("\n--- reading 5: the ten rows of the calibration table (T-1..T-10) in every arm; scenarios: the cheap ones (the two `combined` armies cost about 20 s a field, T-3 is not run) ---")
-    cheap = set(scenarios) if scenarios else {k for k in SCENARIOS if k not in ('combined', 'combined_nohorse') + _RESULTS_ONLY}
+    cheap = set(scenarios) if scenarios else {k for k in SCENARIOS if k not in ('combined', 'combined_nohorse')}   # reading 5 fights through `run_results`, whose `_fight` carries the results-only scenarios' weights and ground
     for name, cfg in cols:
         buf = []
         with _applied(cfg):

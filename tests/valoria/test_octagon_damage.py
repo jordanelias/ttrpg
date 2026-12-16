@@ -350,7 +350,7 @@ def _pincer_dmgb(orch, contact, attackers, seed=13, t=5):
 
 def test_multi_side_shock_is_face_based_not_pair_count(mb):
     """(3) + balance-critic A1/A1-gap + arch-critic #1: the shock triggers on the number of DISTINCT FACES
-    struck (front/rear/left/right, nearest-perimeter-face of each enemy body), NOT the arc-blind pair count
+    struck (front/rear/left/right, the face its contact cells meet of each enemy body), NOT the arc-blind pair count
     `eng_counts` used before. [test-critic T5] The old test never called the engine (only checked the
     INPUTS existed), so deleting the whole mechanic passed it. Here the shock CONSTANT is toggled on
     IDENTICAL geometry+dice, cleanly isolating (a) that a genuine front+rear pincer IS shocked, and (b)
