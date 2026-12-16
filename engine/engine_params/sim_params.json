@@ -3,11 +3,11 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 125,
-    "total": 595,
-    "uncited": 470,
+    "total": 596,
+    "uncited": 471,
     "of_which_assumption_grade": 7
   },
-  "count": 595,
+  "count": 596,
   "by_module": {
     "engine.dice_engine": 13,
     "engine.season": 55,
@@ -16,7 +16,7 @@
     "fieldwork": 15,
     "overview": 5,
     "threadwork": 28,
-    "engine.season.settings": 300,
+    "engine.season.settings": 301,
     "engine.season.realm": 11
   },
   "params": [
@@ -56964,6 +56964,17 @@
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
       "note": "`H-1141`, swept None (control; revert) / 1.0 (SHIPPED, B51.04) / 2.0",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.strife_reach",
+      "name": "strife_reach",
+      "value": true,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-1143`, swept False (control; revert) / True (SHIPPED, B51.12)",
       "citation": null,
       "citation_grade": null
     },
