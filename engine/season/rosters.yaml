@@ -4510,6 +4510,9 @@ rosters:
     values:
       off_king: [off_heir, off_widow_regent, off_princess, off_duchess_hafenmark, off_duke_varfell]
       off_duke_valorsmark: [off_heir, off_widow_regent, off_princess, off_duchess_hafenmark, off_duke_varfell]
+      # PROVISIONAL-CONTENT H-1659 [ASSUMPTION; medium; Jordan to correct; revert: delete this row and set `offices.yaml: off_duchess_hafenmark` `conferral: null`]
+      # The heirless Duchess (canon/03_canonical_timeline.md:143): her Inner Council's three titles may claim the duchy, a contested race and no order (this roster's note).
+      off_duchess_hafenmark: [off_legal_advisor_hm, off_military_commander_hm, off_commune_rep_hm]
 
   continuation_ties:
     source: >-

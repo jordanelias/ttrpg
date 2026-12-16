@@ -1935,7 +1935,7 @@
             "convene",
             "dispatch"
           ],
-          "conferral": null,
+          "conferral": "inheritance",
           "revocation": "rung_above_in_holdings",
           "holder": "NPC-050",
           "obligees": [],
@@ -5407,6 +5407,11 @@
               "off_princess",
               "off_duchess_hafenmark",
               "off_duke_varfell"
+            ],
+            "off_duchess_hafenmark": [
+              "off_legal_advisor_hm",
+              "off_military_commander_hm",
+              "off_commune_rep_hm"
             ]
           }
         },
@@ -15515,6 +15520,20 @@
               "weight": 3
             }
           ],
+          "kin": [
+            {
+              "to": "NPC-032",
+              "as": "spouse"
+            },
+            {
+              "to": "NPC-030",
+              "as": "child"
+            },
+            {
+              "to": "NPC-031",
+              "as": "child"
+            }
+          ],
           "source": "faction_canon_v30 \u00a7Crown",
           "notes": "TS 28 per character_canon \u2014 no threshold crossing. Honor enters via valorian_court cultural template."
         },
@@ -15700,6 +15719,18 @@
             {
               "to": "NPC-011",
               "as": "spouse"
+            },
+            {
+              "to": "NPC-020",
+              "as": "parent"
+            },
+            {
+              "to": "NPC-032",
+              "as": "parent"
+            },
+            {
+              "to": "NPC-031",
+              "as": "sibling"
             }
           ],
           "source": "faction_canon_v30 \u00a7Crown",
@@ -15789,6 +15820,20 @@
             "einhir_restoration": 1,
             "altonian_civics": 1
           },
+          "kin": [
+            {
+              "to": "NPC-020",
+              "as": "parent"
+            },
+            {
+              "to": "NPC-032",
+              "as": "parent"
+            },
+            {
+              "to": "NPC-030",
+              "as": "sibling"
+            }
+          ],
           "source": "faction_canon_v30 \u00a7Crown",
           "notes": "Heir apparent. Convictions intentionally undefined at game start \u2014 emerge during play."
         },
@@ -15892,6 +15937,20 @@
               "ground": "kin",
               "valence": 1,
               "weight": 4
+            }
+          ],
+          "kin": [
+            {
+              "to": "NPC-020",
+              "as": "spouse"
+            },
+            {
+              "to": "NPC-030",
+              "as": "child"
+            },
+            {
+              "to": "NPC-031",
+              "as": "child"
             }
           ],
           "source": "npc_character_analyses \u00a72, faction_canon_v30 \u00a7Crown",
