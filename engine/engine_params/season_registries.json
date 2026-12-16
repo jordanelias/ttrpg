@@ -2916,13 +2916,14 @@
         "person_predicates": {
           "source": "#353 \u00a714 `:331` \u2014 `marks[]` \u2026 \"heritage \u00b7 grade \u00b7 Church standing \u00b7 office \u00b7 residence\"",
           "open": true,
-          "note": "THE PREDICATE VOCABULARY `standing` NEEDS (PLAN `W5`). A Claim carries `(subject, predicate, value)`; `standing` pairs claims ABOUT ME by predicate, so without a vocabulary \"pairs by predicate\" is pairing on a free string. #353 `:331` supplies one: these are the five things `marks[]` records about a person, which is the corpus's own list of what is readable off someone. Open, because a claim may assert something `marks[]` does not record.",
+          "note": "THE PREDICATE VOCABULARY `standing` NEEDS (PLAN `W5`). A Claim carries `(subject, predicate, value)`; `standing` pairs claims ABOUT ME by predicate, so without a vocabulary \"pairs by predicate\" is pairing on a free string. #353 `:331` supplies one: these are the five things `marks[]` records about a person, which is the corpus's own list of what is readable off someone. Open, because a claim may assert something `marks[]` does not record. B26.01 adds `questioned_about`: the one firsthand claim a questioned man holds of being asked, `(questioner, questioned_about, <the act's question subject>)` (`loop/witness.py`).",
           "values": [
             "heritage",
             "grade",
             "church_standing",
             "office",
-            "residence"
+            "residence",
+            "questioned_about"
           ]
         },
         "view_builder_rules": {
@@ -3208,6 +3209,14 @@
           "note": "THE POSTURE A `march` DECLARES, A PAYLOAD KEY (`posture`) ON `confer`'s `term` PRECEDENT, NOT A `requires_operands` MEMBER: the closed operand vocabulary stays closed. Read by `seam/wrappers/mass_battle.py::resolve`, which answers an opposed `besiege` as `Invested` (no battle, `field_degree_bands`) and an unopposed one as `Unopposed`, as a storm would; `storm` is the default for an act that declares none. `loop/effects_combat.py::_eff_march` writes the wear on the `Invested` band: `condition -= _fall(w, site)` DIRECTLY, for each garrison Site in the target's subtree, because wear staged through `World.stage` at ENCOUNTER is never applied (`loop/encounter.py` has no `take_staged`; the accumulator is RESOLVE-scoped). \u26a0 SHIPPED `[storm]`, AND A ONE-MEMBER ROSTER FANS NOTHING: `rosters.yaml: choice_sourced` ranges the posture, and `decision/options.py::_fanned_choices` skips a key whose range has one member, so no `march` Candidate carries a `posture` and every shipped season is what it was. `besiege` joins this list in its own declared-mover commit, whose body must state that `restore` executed on a garrison Site in a natural run (seeds 0-2) after REM-22: until then besiege-then-storm dominates storm, since the wear is permanent. `share` floors `n` at 1, so at a rung with one person present a single besiege act zeroes the walls. [ASSUMPTION; medium; Jordan to correct; revert: delete the roster, the `choice_sourced` line and the `Invested` band, and a march is a storm.]",
           "values": [
             "storm"
+          ]
+        },
+        "questioning_levels": {
+          "source": "B26.01 (`19_LACUNA_questioning_has_an_approach_and_a_cost` R-19-10, R-19-11; rulings A-25): how hard a questioner presses.",
+          "note": "HOW HARD A QUESTIONER PRESSES, A PAYLOAD KEY (`questioning`) ON `interview` AND `interrogate`, a choice of `choice_sourced` (the key is `questioning`, not `approach`: `approach` is the PC lane's key in the same roster, and the glossary row *approach* is the source's name for the advantage member that reads this one). `calm` is the default and the control: it brings no level. `press` brings one `Fixtures.press_level` for the questioner in his own engagement draw (`seam/wrappers/sigma.py::_approach_levels`), and costs the questioner one step of the questioned man's regard (`loop/effects_information.py`, `_eff_interview` and `_eff_interrogate`). NOTHING LOWERS AN OBSTACLE (A-25): a level is a mu-shift on the roll, never an Ob term. Ordered, because `choice_sourced` fans the Candidates in this order; refused at import for a roster that is not exactly `calm` then `press`. [ASSUMPTION; medium; Jordan to correct; revert: delete this roster, the two `choice_sourced` lines and the `approach` member.]",
+          "values": [
+            "calm",
+            "press"
           ]
         },
         "amount_shares": {
@@ -4782,6 +4791,12 @@
             ],
             "transfer": [
               "amount_share"
+            ],
+            "interview": [
+              "questioning"
+            ],
+            "interrogate": [
+              "questioning"
             ]
           },
           "ledger_ranges": {
@@ -4837,7 +4852,7 @@
         },
         "write_optional": {
           "source": "B21.57 (`IS-B3-FA-05`, CP-T09-08; ruling A-24 -- *the man's going is his own answer*): `comply` is the act that relocates the man a `dispatch` ordered, and it is also the answer to every other writ, which names nothing to perform.",
-          "note": "WHICH VERBS MAY LAWFULLY WRITE NOTHING, AND WHAT THEY EMIT WHEN THEY DO -- a map `verb: [Event kind, ...]`. A writing row whose effect declines (`NO_CHANGE`) is REFUSED at the fold (`loop/resolve.py::_fold`, F9: a success Event for a write that did not happen is `ID-9`); a verb listed here is the one kind of row whose decline is not a failure, because the act it is also is answered without a write: `comply` on a writ that names no place is the answer given, `compliance.given`, with nothing to go to. Read in `_fold` beside the `NoOpReceipt` it catches, which then emits exactly the kinds listed (never the kinds the write earns, which did not happen). ONE LOADER, `data/verbs.py::WRITE_OPTIONAL`, refused at import when a member names a verb the table lacks, a row that writes nothing (it has no write to decline), or a kind the row does not emit. [ASSUMPTION; medium; Jordan to correct; revert: empty `values`, under which a `comply` on a writ naming no place is refused `compliance.impossible`, and `comply`'s write is `[]` again.] B24.25: `speak` is listed beside it, with the four kinds its bands emit. A speech that cites nothing (every computed `speak` until B24.27) files no stage, so its `(Record, stages)` write declines and the speech is answered as it was, by its band's own kind -- `emits_at` still picks the one the band declares.",
+          "note": "WHICH VERBS MAY LAWFULLY WRITE NOTHING, AND WHAT THEY EMIT WHEN THEY DO -- a map `verb: [Event kind, ...]`. A writing row whose effect declines (`NO_CHANGE`) is REFUSED at the fold (`loop/resolve.py::_fold`, F9: a success Event for a write that did not happen is `ID-9`); a verb listed here is the one kind of row whose decline is not a failure, because the act it is also is answered without a write: `comply` on a writ that names no place is the answer given, `compliance.given`, with nothing to go to. Read in `_fold` beside the `NoOpReceipt` it catches, which then emits exactly the kinds listed (never the kinds the write earns, which did not happen). ONE LOADER, `data/verbs.py::WRITE_OPTIONAL`, refused at import when a member names a verb the table lacks, a row that writes nothing (it has no write to decline), or a kind the row does not emit. [ASSUMPTION; medium; Jordan to correct; revert: empty `values`, under which a `comply` on a writ naming no place is refused `compliance.impossible`, and `comply`'s write is `[]` again.] B26.01: `interview` is listed with the three kinds its engaged bands emit: a CALM interview (the default) costs the questioned man no regard, so its `(Person, stance)` write declines and the interview is answered by its band's own kind, as before; only a `press` writes. B24.25: `speak` is listed beside it, with the four kinds its bands emit. A speech that cites nothing (every computed `speak` until B24.27) files no stage, so its `(Record, stages)` write declines and the speech is answered as it was, by its band's own kind -- `emits_at` still picks the one the band declares.",
           "values": {
             "comply": [
               "compliance.given"
@@ -4847,6 +4862,11 @@
               "matter.advanced",
               "matter.held",
               "matter.turned"
+            ],
+            "interview": [
+              "interview.asked",
+              "interview.pressed",
+              "interview.disclosed"
             ]
           }
         },
@@ -6127,7 +6147,7 @@
           "cite": "CP-T01-05",
           "open": true,
           "ordered": true,
-          "note": "THE ONLY DOOR INTO THE SOCIAL ROLL'S SIGMA TERM. `seam/wrappers/sigma.py::contest_input` sums the named levels each member returns for the act and hands the sum to `levels_to_net_sigma`; with no member contributing (the shipped chooser forms no `effort`) the term is 0.0 and the roll is as it was. A later source (a threat, a held secret, a held finding, a bribe) is a ROW HERE plus its function in `sigma.ADVANTAGE_SOURCES`, never a flat bonus on the net and never an inline re-derivation of `net_boost`. `seam/wrappers/sigma.py` refuses at import a member with no function and a function with no member, so the roster is the closed set and the table is its binding. `effort`: an act carrying `effort` e in its payload (0, 1 or 2) contributes e levels named by the `effort_level` fixture (`Fixtures`, shipped `moderate`) and fills `1 + e` of its scene's interaction slots (`state/carriers.py::Scene.slots`), so effort's whole cost is the acts the person does not take in that scene. [ASSUMPTION; medium; Jordan to correct; revert: delete this row and `sigma.ADVANTAGE_SOURCES`' `effort` entry -- the channel then sums to 0.0 and `Scene.slots` counts every act as one slot]. `capability` (B05.10, MAP \u00a7G edit 6): the `edge` rows of `tables.capability_uses` at the act's site, read by ONE function (`sigma._capability_levels`), so a skill, an attribute or a trait becomes a level on the roll by a ROW and never by a function per trait. THE CHANNEL IS SIGNED: each member returns `(levels for the roller, levels against him)`; `levels_to_net_sigma` takes both lists. A row's count is once when held (`per: held`), once per rank (`per: rank`) or the signed steps of the held value from its scale's mid-point (`per: mid`: above counts for the side named, below against; an unauthored value is the mid-point, zero steps); `against: true` flips the sign, so it counts against the ROLLER. No `edge` row ships at the social roll (B05.25: the roller's attributes are in his dice, averaged, and the opponent's is the opposition's), so the member returns no level and the roll is as it was. `proofs` (B05.17, PES-A edit 1): one `proof_level` per whole unit of `world_q.proofs(speaker, opponent, venue)` (the remove-weighted, unmirrored sum, rounded half up). `favour`: one `favour_level` per whole unit of `reception_gain x reception` where that is positive. Both are FOR the roller only (the defender list waits on cited items, B24); a hostile bench is not here but the obstacle's `reception` member. A fixture of None is the control: the source brings no level. `office` (B05.20, U1-D, D-U1-01a): the one level named by the `modifier:` of the seat an act is exercised through (`Act.via`), where the prize row says `heard_by: bench` and that seat sits over the room (`state/gate.py::sits_over`); FOR the roller only (the defender column is struck, OBS \u00a73). A seat declaring none, an act through no seat and a prize no bench hears bring no level; no shipped row authors a `modifier:` (the bench seats' first values land with B05.23). `wounds` (B05.60, ADV Edits B to D; A-8): one `wound_level` AGAINST the roller per `wound_step` of body his person has lost below his `body_ceiling`, and one FOR him per `wound_step` the person he acts on has lost, each side at most `wound_levels_max` (`sigma._wound_levels`); never an obstacle term and never a die. A person subject's body is read only by the true input: a believer's own body is his to know, another's is not (`believed_input`). A `wound_level` of None is the control: the source brings no level. `church_reach` (v12 B21d.06, CR-89 commit (3), CI >= reach; `Fixtures ci_mu_shift_on`, H-636, SHIPPED OFF): one level, the smallest `LEVEL_SIGMA` name, FOR the roller where he is of the Church (`data/rosters.py::church_faction`) against a person who is not, AGAINST him where the person is of the Church and he is not -- each only where that Church party's own BELIEVED CI is at the band (`sigma._church_reach_of`); a believer's estimate counts only his own side. Off, it brings no level and is NOT LISTED among the act's levels (they reach the content hash; `sigma._church_reach_levels` returns `None`), so the record is the one it was. [ASSUMPTION; medium; Jordan to correct; revert: the switch off]",
+          "note": "THE ONLY DOOR INTO THE SOCIAL ROLL'S SIGMA TERM. `seam/wrappers/sigma.py::contest_input` sums the named levels each member returns for the act and hands the sum to `levels_to_net_sigma`; with no member contributing (the shipped chooser forms no `effort`) the term is 0.0 and the roll is as it was. A later source (a threat, a held secret, a held finding, a bribe) is a ROW HERE plus its function in `sigma.ADVANTAGE_SOURCES`, never a flat bonus on the net and never an inline re-derivation of `net_boost`. `seam/wrappers/sigma.py` refuses at import a member with no function and a function with no member, so the roster is the closed set and the table is its binding. `effort`: an act carrying `effort` e in its payload (0, 1 or 2) contributes e levels named by the `effort_level` fixture (`Fixtures`, shipped `moderate`) and fills `1 + e` of its scene's interaction slots (`state/carriers.py::Scene.slots`), so effort's whole cost is the acts the person does not take in that scene. [ASSUMPTION; medium; Jordan to correct; revert: delete this row and `sigma.ADVANTAGE_SOURCES`' `effort` entry -- the channel then sums to 0.0 and `Scene.slots` counts every act as one slot]. `capability` (B05.10, MAP \u00a7G edit 6): the `edge` rows of `tables.capability_uses` at the act's site, read by ONE function (`sigma._capability_levels`), so a skill, an attribute or a trait becomes a level on the roll by a ROW and never by a function per trait. THE CHANNEL IS SIGNED: each member returns `(levels for the roller, levels against him)`; `levels_to_net_sigma` takes both lists. A row's count is once when held (`per: held`), once per rank (`per: rank`) or the signed steps of the held value from its scale's mid-point (`per: mid`: above counts for the side named, below against; an unauthored value is the mid-point, zero steps); `against: true` flips the sign, so it counts against the ROLLER. No `edge` row ships at the social roll (B05.25: the roller's attributes are in his dice, averaged, and the opponent's is the opposition's), so the member returns no level and the roll is as it was. `proofs` (B05.17, PES-A edit 1): one `proof_level` per whole unit of `world_q.proofs(speaker, opponent, venue)` (the remove-weighted, unmirrored sum, rounded half up). `favour`: one `favour_level` per whole unit of `reception_gain x reception` where that is positive. Both are FOR the roller only (the defender list waits on cited items, B24); a hostile bench is not here but the obstacle's `reception` member. A fixture of None is the control: the source brings no level. `office` (B05.20, U1-D, D-U1-01a): the one level named by the `modifier:` of the seat an act is exercised through (`Act.via`), where the prize row says `heard_by: bench` and that seat sits over the room (`state/gate.py::sits_over`); FOR the roller only (the defender column is struck, OBS \u00a73). A seat declaring none, an act through no seat and a prize no bench hears bring no level; no shipped row authors a `modifier:` (the bench seats' first values land with B05.23). `wounds` (B05.60, ADV Edits B to D; A-8): one `wound_level` AGAINST the roller per `wound_step` of body his person has lost below his `body_ceiling`, and one FOR him per `wound_step` the person he acts on has lost, each side at most `wound_levels_max` (`sigma._wound_levels`); never an obstacle term and never a die. A person subject's body is read only by the true input: a believer's own body is his to know, another's is not (`believed_input`). A `wound_level` of None is the control: the source brings no level. `church_reach` (v12 B21d.06, CR-89 commit (3), CI >= reach; `Fixtures ci_mu_shift_on`, H-636, SHIPPED OFF): one level, the smallest `LEVEL_SIGMA` name, FOR the roller where he is of the Church (`data/rosters.py::church_faction`) against a person who is not, AGAINST him where the person is of the Church and he is not -- each only where that Church party's own BELIEVED CI is at the band (`sigma._church_reach_of`); a believer's estimate counts only his own side. Off, it brings no level and is NOT LISTED among the act's levels (they reach the content hash; `sigma._church_reach_levels` returns `None`), so the record is the one it was. [ASSUMPTION; medium; Jordan to correct; revert: the switch off] B26.01 adds `approach` (host, last; the name is the source's [ASSUMPTION; medium; Jordan to correct; revert: the member, `sigma._approach_levels` and `Fixtures.press_level`]): a questioner's `questioning` (`questioning_levels`) at `press` brings one `press_level` FOR him in the engagement draw of his `interview` or `interrogate`. `calm`, `press_level` `None` (the control) and every other act bring no level and are not listed among the act's levels. The level the source's text puts AGAINST the questioned man's answering `lie` is not built: a `lie` proceeds and no source of this roster reaches a proceeding's draw.",
           "values": [
             "effort",
             "capability",
@@ -6135,7 +6155,8 @@
             "favour",
             "office",
             "church_reach",
-            "wounds"
+            "wounds",
+            "approach"
           ]
         },
         "thread_operations": {
@@ -12022,6 +12043,7 @@
           "contests": "a standing",
           "contests_note": "B25.14 (S2C \u00a73; A-30, A-81): A DRAW TO ENGAGE. The prize `a standing` (`rosters.yaml: contest_subsystems.prizes`, `tell`'s, `issue`'s and `oblige`'s; no new prize, no new provider), rolled by the social contest module on the draw key every contested roll takes (`roll:<prize>:<act id>`, `loop/resolve.py::_contest`; the source's `\"interview.standing\"` would be a second key for one prize, B21.56's and B25.04's reading), OPPOSED BY THE PERSON QUESTIONED (`counterparty: subject`). The obstacle is the one composer's: `difficulty` + `opposition` (his `inquiry` score and Will, `sigma.py::_opposing`) + `rank_gap` (member 6, `rank_step`) + `regard` (member 7, his hostile stance toward the asker, `regard_step`). NOT BUILT HERE, NAMED: a `tie` of the asker to him as a `favour` level (OBS \u00a73) -- `sigma.py::_favour_levels` reads no tie (B25.19/B25.20's `tie` row and `tied` term); and the press of `interview.pressed` as the answering act's `approach` source (B26.01). The band says how far he engages; WHAT HE ANSWERS IS HIS OWN ACT (`queries/world_q.py::questions_for`'s `asked` question, `decision/options.py::operand_bags`' fan to the asker). [ASSUMPTION; medium; Jordan to correct; revert: the flat `writes:`/`emits:`, `brute: counterparty`, no `contests:`, `interview` back in `contest_owed`, the row before B25.14.]",
           "requires": "the person questioned exists and the actor is an individual",
+          "requires_note": "B26.01 (`19_LACUNA_questioning_has_an_approach_and_a_cost` R-19-10): THE ROW CARRIES ONE PAYLOAD KEY THE CELL NEVER BINDS, `questioning` (`rosters.yaml: choice_sourced`, over `questioning_levels`: `calm`, the default and the control, or `press`) -- NOT A `requires_operands` MEMBER, the closed operand vocabulary stays closed (`challenge`'s `stakes` is the precedent). It is read by `seam/wrappers/sigma.py::_approach_levels` (the `approach` advantage source: at `press` one `Fixtures.press_level` for the questioner in the engagement draw; the level against the questioned man's answering `lie` is not built, a `lie` proceeds) and by `loop/effects_information.py::_eff_interview` (at `press` one step of the questioned man's regard of the questioner is lost). Nothing lowers an obstacle (A-25). [ASSUMPTION; medium; Jordan to correct; revert: delete the `choice_sourced` lines, the `approach` member and `_eff_interview`.]",
           "referent_class": "Person",
           "referent_class_note": "v12 B25.02 (`14_VERBS_SOCIAL2_A` edit 5; [ASSUMPTION; medium; Jordan to correct; revert: delete this column, `counterparty`, the `present` conjunct and its refusal key]): FORMED ONLY ON A `Person`-CLASSED REFERENT -- a rung, a Record or a Proposition is never questioned (the audit's 14 of 19 refused on a non-person).",
           "counterparty": "subject",
@@ -12050,12 +12072,18 @@
           },
           "requires_typed_note": "B10.60 (`proposals/02_CHAR_offer_what_can_be_done.md` edit 3; [ASSUMPTION; medium; Jordan to correct; revert: drop the second conjunct, `fight`'s `individual` of `actor`): a population does not take an individual's acts (A-56), so a cohort forms no `interview` and a hand-built cohort act is refused with the row's one kind.`fieldwork_v30.md:294` -- *Interview \u00b7 Attunement \u00b7 Question a witness, informant, or subject*. \u26a0 THE PRECONDITION CANON WOULD PREFER IS UNASKABLE BY CONSTRUCTION, and that is worth stating rather than leaving as a thin cell: a witness is someone who HOLDS a claim on the matter, and `04 \u00a7B.2`'s corrected `F8` carve-out admits a resolver-side ledger read for THE ACTOR'S OWN ledger and no other -- *'a Query taking a ledger and an asker who is not its holder still does not exist'*. So `own_ledger` cannot be pointed at the person being questioned, and existence is the strongest clause the grammar admits here. \u26a0 A SECOND CONSEQUENCE, NAMED SO IT IS NOT DISCOVERED AS A SURPRISE: `questions_for`'s Q2 can raise a question whose referent is the asker themselves (`world_q.py:198` -- `c.subject == p.id`), so this cell would admit an act whose subject is its actor; v12 B25.02's `counterparty: subject` excludes it at formation (`opening_set`'s counterparty rule), which needs no eighth form (`rosters.yaml: requires_forms` rules one *'a design change, not a table edit'*).",
           "writes": {
-            "Overwhelming": [],
-            "Success": [],
-            "Partial": [],
+            "Overwhelming": [
+              "Person.stance"
+            ],
+            "Success": [
+              "Person.stance"
+            ],
+            "Partial": [
+              "Person.stance"
+            ],
             "Failure": []
           },
-          "writes_note": "B25.14 (S2C \u00a73): `[]` at every band -- the product is a deposit and a question; no world cell moves (`tell`'s shape, `04 \u00a7C.4`: a band that writes nothing still emits).",
+          "writes_note": "B25.14 (S2C \u00a73): `[]` at every band -- the product is a deposit and a question; no world cell moves (`tell`'s shape, `04 \u00a7C.4`: a band that writes nothing still emits). B26.01: THE ONE WRITE IS THE COST OF A PRESS: at the three engaged bands `loop/effects_information.py::_eff_interview` appends one row against the questioner to the questioned man's stance at `questioning: press`, and at `calm` (the default) declines -- a decline `rosters.yaml: write_optional` answers with the band's own kinds, no refusal -- so a calm interview writes nothing, as before. Failure engages no one and writes nothing.",
           "emits": {
             "Overwhelming": [
               "interview.asked",
@@ -12088,6 +12116,9 @@
             ],
             "sequence": [
               "interview.refused"
+            ],
+            "write": [
+              "interview.refused"
             ]
           },
           "refusal_note": "B25.14 (S2C \u00a73: *`emits_on_refusal: {present: [interview.refused]}`*): the row's ONE refusal kind, keyed on every conjunct the cell declares and the fold's own `counterparty` and `sequence` clauses (the loader asks a key per conjunct; one kind, so the seam's party-gap refusal emits exactly what each conjunct does, `tell`'s rule for a CONTESTED keyed row). In `rosters.yaml: undeposited_kinds` beside `inquiry.refused`, the kind it replaces, so a refused interview makes no event-kind claim, as before.",
@@ -12117,19 +12148,23 @@
           "requires_typed_note": "v10 IN-12 step 5, H-226 ROUTE (a) [ASSUMPTION; medium; Jordan to correct; revert: route (b), `loop/resolve.py::_fold` running an effect on a band whose writes are empty]: `none` FOR THE GRAMMAR'S REASON, on `oblige`'s and `release`'s route -- a prose `requires:` read by the registered predicate `loop/predicates.py::_req_interrogate`. #453 \u00a79.1 types `existence` of `subject` kind Person and reads custody and the charge AT THE EFFECT, but every band writes `[]` and `_fold` runs an effect only for a non-empty `writes_at`, so there is no effect to read them in (H-226); the predicate reads all three in the fold, before the seam is called. Clause 1 would type; the custody clause is a restraint the gate's own reader answers (`world_q.restrained`, the one owner, K-18: not a new stem) and the charge reads a docket item's `petition` key and that Record's `terms` (K-35, K-55), which no stem reads. A typed cell AND a predicate on one row is what `test_wa_one_owner_...` forbids, so the whole cell is the predicate's. THE `HOLDS`-PROPOSITION FORM OF THE CHARGE (the petition's `terms` a `HOLDS` Proposition whose `subject` is the prisoner) WAITS on a `mood` source for a computed `utter` (#453 \u00a714.9).",
           "referent_class": "Detainee",
           "referent_class_note": "v10 IN-12 step 5, THE ELIGIBILITY DECLINE AS A CLASSED REFERENT (H-232's own named shape for a world fact the chooser cannot see, `larders_in_purview`'s and `requisition`'s; [ASSUMPTION; medium; Jordan to correct; revert: `referent_class: Person`, which forms on every person a question names -- MEASURED at the build, `build_realm(0)` two seasons: the hash moved 36d1e6c3 -> 88b0fa47 with 6 `interrogation.refused`]): FORMED ONLY ON A `Detainee`-CLASSED REFERENT -- a person held by a live `detain` whose object is a seat the asker holds granting `determine` (`queries/world_q.py::detainees_held`, stamped onto the question he answers by `questions_for`), IN-53 D1's partition. It REPLACES the plan's `referent_class: Person`: that class is filled with every person a question names (`own_referents_of_class`), so custody cannot be told apart in it, and no person-side read of another man's restraint exists (H-231 limit 3: a custody receipt names only the `detain` Tenure). So formation is declined person-side while no live `detain` names his seat, and the row is never attempted in the realm until B10-11's `capture` makes one live. REVERT: delete the class, the term, and declare `Person`.",
+          "requires_note": "B26.01 (`19_LACUNA_questioning_has_an_approach_and_a_cost` R-19-10): THE ROW CARRIES ONE PAYLOAD KEY THE CELL NEVER BINDS, `questioning` (`rosters.yaml: choice_sourced`, over `questioning_levels`: `calm`, the default and the control, or `press`), `interview`'s: read by `seam/wrappers/sigma.py::_approach_levels` (at `press` one `Fixtures.press_level` for the questioner in his engagement draw; the prisoner answers by no `lie` of his own, so none against) and by `_eff_interrogate`, which at `press` also costs the questioner one step of the prisoner's regard. Nothing lowers an obstacle (A-25). [ASSUMPTION; medium; Jordan to correct; revert: delete the `choice_sourced` line and the stance half of `_eff_interrogate`.]",
           "counterparty": "subject",
           "counterparty_note": "#453 \u00a79.1: *'counterparty `subject`'* -- THE PRISONER IS THE SECOND SIDE, `arrest`'s shape: the contest's opponent (`loop/resolve.py::_contest` reads `row.opponent_operand()`), the man who holds his tongue. On this UNTYPED row the referent is carried on `subject` (`decision/options.py::_operands`, IN-10 (a)'s `counterparty: subject` clause), so the seam has its second claimant, which is the ground on which `loop/driver.py::resolvable_verbs`' contested gate admits it. A self-interrogation is declined person-side (`subject_is_opponent`) and refused by the fold's `counterparty` clause.",
           "contests": "a proposition",
           "contests_note": "#453 \u00a79.1: *'contests: `a proposition` (social_contest, interim `sigma_leverage`)'* -- the charge's disposition, not a finding (the Church Tribunal is accusatorial). The prize `argue` and `determine` already claim (`rosters.yaml: contest_subsystems.prizes`); no new prize, no new provider.",
           "writes": {
             "Overwhelming": [
-              "Record.stages"
+              "Record.stages",
+              "Person.stance"
             ],
             "Success": [
-              "Record.stages"
+              "Record.stages",
+              "Person.stance"
             ],
             "Partial": [
-              "Record.stages"
+              "Record.stages",
+              "Person.stance"
             ],
             "Failure": []
           },

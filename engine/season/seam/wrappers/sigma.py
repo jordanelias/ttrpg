@@ -81,6 +81,7 @@ from ...decision.decider import decides_for, make_decider
 from ...decision.options import containing_rung_of, treasury_of      # B12c.12: where the actor gives from, the two owners `_derive_operand` binds `from` by
 from ...data.arrangements import ARRANGEMENTS, CONTEXT, DISPOSAL, RITES, abridged, in_form
 from ...data.rosters import FAULT_LEVELS, deed_band_operands, GRADED_TASKS, STANCE_MAX
+from ...data.rosters import QUESTIONING_KEY, pressed        # B26.01: the key a questioner's press rides on, and the one reader of it
 from ...data.rosters import TRIGGER_BANDS, band_reached, church_faction    # B21d.06: the band `church_reach` reads, and the Church
 from ...queries.person_q import believed_clock, holders_named                              # B21d.06: the Church party's own believed CI
 from ...queries.person_q import telling_hearers                          # B25.06: the hearers a speaker's own ledger places with him (`dissent`)
@@ -430,6 +431,34 @@ def _church_reach_levels(fx: Any, operands: dict) -> Optional[tuple]:
     return [CHURCH_REACH_LEVEL] * n_for, [CHURCH_REACH_LEVEL] * n_against
 
 
+# ---------------------------------------------------------------------------------------------
+# THE `approach` SOURCE (B26.01, `19_LACUNA_questioning_has_an_approach_and_a_cost` R-19-10; A-25): HOW HARD A QUESTIONER PRESSES. `Fixtures.press_level`, a `LEVEL_SIGMA` name (shipped `minor`,
+# `None` the control), once FOR a questioner whose act carries `questioning: press`, in the engagement draw of his `interview` or `interrogate` (both single rolls: `contests: a standing` /
+# `a proposition`). A level is a mu-shift on the roll and NEVER an obstacle term (A-25): the terms of a pressed roll are the terms of a calm one. The operand is `(levels for, levels against)`
+# as counts; `(0, 0)` for every other act. THE SOURCE'S AGAINST HALF IS NOT BUILT: the row's text puts one level against the questioned man's answering `lie`, but a `lie` proceeds
+# (`VerbRow.proceeds`, B24p.16) and is never pooled here, so no source of this roster reaches its draw; the against list stays empty. [ASSUMPTION; medium; Jordan to correct; revert: the
+# member, `Fixtures.press_level` and this function]
+# ---------------------------------------------------------------------------------------------
+APPROACH = "approach"      # the roster member (`rosters.yaml: advantage_sources`) and its operand key
+
+
+def _approach_of(w: Any, actor: str, act: Any) -> tuple:
+    """`(n for the roller, n against him)` of the `approach` source for `act`: 1 for a pressing act (`pressed`), nothing against. `(0, 0)` for no act, any other act, or `press_level` `None`."""
+    if act is None or w.fixtures.get("press_level") is None:
+        return 0, 0
+    return int(pressed(act.payload)), 0
+
+
+def _approach_levels(fx: Any, operands: dict) -> Optional[tuple]:
+    """THE `approach` SOURCE: `(levels for the roller, levels against him)`, `press_level` once per count of `operands["approach"]` -- or `None`, NOT LISTED, where it brings none (the levels
+    `resolve` returns reach the content hash, so a source is listed only where it weighs: `church_reach`'s precedent)."""
+    n_for, n_against = operands.get(APPROACH, (0, 0))
+    level = fx.get("press_level")
+    if level is None or not (n_for or n_against):
+        return None
+    return [level] * n_for, [level] * n_against
+
+
 # THE ADVANTAGE CHANNEL'S BINDING: each member of `rosters.yaml: advantage_sources` -> the function that
 # returns the named levels it brings to an act, `fn(fixtures, operands) -> (levels for the roller, levels against him)`, each a
 # list of level names. THE ROSTER IS
@@ -451,7 +480,7 @@ def _bound_to(binding: dict, roster_name: str, law: str = "OBS §1 -- the roster
 
 
 ADVANTAGE_SOURCES = _bound_to({EFFORT: _effort_levels, CAPABILITY: _capability_levels, "proofs": _proof_levels, "favour": _favour_levels,
-                               OFFICE: _office_levels, WOUNDS: _wound_levels, CHURCH_REACH: _church_reach_levels}, "advantage_sources",
+                               OFFICE: _office_levels, WOUNDS: _wound_levels, CHURCH_REACH: _church_reach_levels, APPROACH: _approach_levels}, "advantage_sources",
                               law="CP-T01-05 -- the roster is the only door into the social roll's sigma term")
 
 
@@ -540,7 +569,7 @@ def _backed(w: Any, hearer: Any, ctx: Any) -> Optional[tuple]:
 
 
 def _advantage_operands(effort: int, edge: tuple, room_terms: dict, office: Optional[str] = None, regard: Optional[float] = None,
-                        body: Optional[tuple] = None, subject_body: Optional[tuple] = None, reach: tuple = (0, 0)) -> dict:
+                        body: Optional[tuple] = None, subject_body: Optional[tuple] = None, reach: tuple = (0, 0), approach: tuple = (0, 0)) -> dict:
     """WHAT THE ACT BRINGS, named once: `contest_input` and `believed_input` both reach the sources through here, so they cannot diverge.
     `office` is `_seat_modifier`'s answer for the seat the act is exercised through (B05.20), the host's own read, `None` for none. `regard` is
     `_regard_of`'s answer (B05.21), the counterparty's signed stance in the clamp unit, `None` where no one person stands alone opposite.
@@ -550,7 +579,7 @@ def _advantage_operands(effort: int, edge: tuple, room_terms: dict, office: Opti
     body_op = {} if body is None else {"body": body[0], "body_ceiling": body[1]}
     subject_op = {} if subject_body is None else {"subject_body": subject_body[0], "subject_body_ceiling": subject_body[1]}
     return {EFFORT: effort, EDGE: edge, "proofs": room_terms.get("proofs", 0.0), "reception": room_terms.get("reception", 0.0), OFFICE: office,
-            "regard": regard, CHURCH_REACH: reach, **body_op, **subject_op}
+            "regard": regard, CHURCH_REACH: reach, APPROACH: approach, **body_op, **subject_op}
 
 
 def _body_of(person: Any) -> Optional[tuple]:
@@ -674,6 +703,7 @@ def _read_social_roll(w: Any, claimants: list, *, verb: str = "",
         regard = _residents_regard(w, claimants[0], subject)
     bodies = (_body_of(actor), _body_of(other))                                 # the `wounds` source's operands: his own body, and a person subject's (B05.60)
     reach = _church_reach_of(w, claimants[0], subject)                          # the `church_reach` source's counts (B21d.06; `(0, 0)` with the switch off)
+    approach = _approach_of(w, claimants[0], act)                               # the `approach` source's counts (B26.01; `(0, 0)` for an act that presses nobody and answers no press)
     counts = dict(rank_gap=_rank_gap_of(w, via, opposite),                      # the subject's rank above the exercised seat (B21.09)
                   establishment=_sworn_men_of(w, subject),                      # the men already sworn to the seat the act names as its subject (B25.04, member 26)
                   dissent=_dissenters_of(w, claimants[0], subject, verb, act.payload.get(SAID_KEY) if act is not None and isinstance(act.payload, dict) else None),   # the hearers his own ledger holds as believing the contrary of what he says (B25.06, member 13)
@@ -702,8 +732,8 @@ def _read_social_roll(w: Any, claimants: list, *, verb: str = "",
                     trail_concealment(w, examined, claimants[0]) if examined is not None and (GRADED_TASKS.get(verb) or {}).get("form") == FORM_INQUIRY else 0.0)
     inp = _frame(fx, pool, opposition, concealed, room_terms, effort, verb, edge, circumstance, office,
                  docketed=docketed, heard=room is not None, regard=regard, bodies=bodies, counts=counts,
-                 exhibits=_exhibits_of(w, case) if case is not None else (), side=_side_of(claimants[0], subject), reach=reach)
-    levels = _levels_count(advantage_levels(fx, _advantage_operands(effort, edge, room_terms, office, regard, *bodies, reach=reach)))     # the same sources `leverage` summed (OBS §5)
+                 exhibits=_exhibits_of(w, case) if case is not None else (), side=_side_of(claimants[0], subject), reach=reach, approach=approach)
+    levels = _levels_count(advantage_levels(fx, _advantage_operands(effort, edge, room_terms, office, regard, *bodies, reach=reach, approach=approach)))     # the same sources `leverage` summed (OBS §5)
     read = {"dice": governing_score(w, actor, verb) + rank(actor, verb) if "dice" in roles else None, "opposes": opposition}   # the pool's own base (B05.25), not `score`
     chosen = {id(r): (value, levels_to_net_sigma(*_edge_levels(r, key, value))) for r, key, value in edge}
     chosen.update({id(r): (value, _circumstance_ob(fx, r, value)) for r, key, value in circumstance})
@@ -1412,7 +1442,7 @@ def _frame(fx: Any, pool: float, opposition: Optional[float], forgery_quality: f
            room_terms: dict, effort: int, verb: str, edge: tuple = (), circumstance: tuple = (),
            office: Optional[str] = None, docketed: Optional[dict] = None, heard: bool = False,
            regard: Optional[float] = None, bodies: tuple = (None, None), counts: Optional[dict] = None,
-           exhibits: tuple = (), side: str = "for", reach: tuple = (0, 0)) -> SocialContestInput:
+           exhibits: tuple = (), side: str = "for", reach: tuple = (0, 0), approach: tuple = (0, 0)) -> SocialContestInput:
     """THE RECORD, FILLED THE ONE WAY: what `contest_input` (the true input) and `believed_input` (a
     person's) both hand the module. They differ in where the pool's opposition, the forgery quality
     and the room terms COME FROM; the fixtures and the record's shape are this
@@ -1425,7 +1455,7 @@ def _frame(fx: Any, pool: float, opposition: Optional[float], forgery_quality: f
         ceiling_per_pool=fx.get("ceiling_per_pool"),
         ceiling_form=fx.get("ceiling_form"),
         obstacle_refusal_multiple=fx.get("obstacle_refusal_multiple"),
-        leverage=advantage_sigma(fx, _advantage_operands(effort, edge, room_terms, office, regard, *bodies, reach=reach)),      # the one place the operands are named
+        leverage=advantage_sigma(fx, _advantage_operands(effort, edge, room_terms, office, regard, *bodies, reach=reach, approach=approach)),      # the one place the operands are named
         forgery_quality=forgery_quality,
         exhibits=exhibits, proof_level=fx.get("proof_level"), side=side, evidence_cap=fx.get("evidence_cap"),     # B24.21: the four the roll's `proof_levels` reads, carried RAW; leverage, never an obstacle operand
         **obstacle_operands(fx, dict(verb=verb, opposition=opposition, circumstance=circumstance,
@@ -1480,7 +1510,7 @@ def believed_input(p: Any, verb: str, subject: Optional[str], fx: Any, *,
                    pool: float, person_subject: bool, examined_record: bool = False,
                    room: Optional[dict] = None, heard: bool = False,
                    effort: int = 0, office: Optional[str] = None, docketed: Optional[dict] = None,
-                   tick: int = 0, exhibits: tuple = (), reach: tuple = (0, 0)) -> Optional[SocialContestInput]:
+                   tick: int = 0, exhibits: tuple = (), reach: tuple = (0, 0), approach: tuple = (0, 0)) -> Optional[SocialContestInput]:
     """THE PERSON'S RECORD (mode (b)): the same `SocialContestInput`, filled only from what `p` holds.
 
     AX-2: it reads `p` (his own ledger) and the fixtures, never the World; the
@@ -1567,7 +1597,7 @@ def believed_input(p: Any, verb: str, subject: Optional[str], fx: Any, *,
         room_terms = dict(reception=room["reception"], reception_gain=fx.get("reception_gain"), proofs=room["proofs"])
     return _frame(fx, pool if "dice" in roles else 0, opposition, 0.0, room_terms, effort, verb, edge, circumstance, office,
                   docketed=docketed, heard=heard, bodies=(_body_of(p), None), exhibits=exhibits, side=_side_of(p.id, subject),      # his own body is his to know; another person's is not without a claim (B05.60)
-                  reach=reach)      # B21d.06: the caller's `_church_reach_of(own_only=True)` -- his own Church's reach, never the other side's belief
+                  reach=reach, approach=approach)      # B26.01: the caller's `_approach_of` -- his own act's press, and a press he was put to; B21d.06: the caller's `_church_reach_of(own_only=True)` -- his own Church's reach, never the other side's belief
 
 
 def _rolled_as(w: Any, act: Any, owner: str = _PROVIDER) -> Optional[tuple]:
@@ -1699,7 +1729,8 @@ def odds_of(w: Any, act: Any, *, believer: Any = None,
                          heard=room is not None, effort=effort, office=_seat_modifier(w, act.via, room),
                          docketed=_docketed_row(w, subject), tick=w.tick,
                          exhibits=_exhibits_of(w, case, known=believer) if case is not None else (),
-                         reach=_church_reach_of(w, believer.id, subject, own_only=True))
+                         reach=_church_reach_of(w, believer.id, subject, own_only=True),
+                         approach=_approach_of(w, believer.id, act))
     return None if inp is None else _odds_of_input(inp)
 
 

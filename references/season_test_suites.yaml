@@ -162,6 +162,7 @@ suites:
     - notice_draw
     - play_surface_own_outcome
     - playable_inquiry
+    - questioning
     - rival_teller
     - rumour
     - sc02_22b_standing_crossing

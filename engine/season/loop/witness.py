@@ -29,7 +29,8 @@ from ..data.rosters import (
 from ..data.rosters import TOLD_ON_KINDS, check_told_on_kinds     # B25.06: the kinds an act's `said` is told on, beside the telling's own
 from ..data.verbs import (CITED_KEY, CITES_KEY, CONCLUDED_KEY, CONCLUDED_STEM, CONCLUSION_KIND, EMITTED_KINDS, IN_CONFIDENCE_KEY, KIND_VERB, QUANTITY_STEMS,
                           VERB_TABLE)
-from ..data.verbs import EVENT_KINDS
+from ..data.verbs import EVENT_KINDS, CHOICE_SOURCED, TOPIC_OPERAND     # B26.01: which rows carry a questioning, and the topic an interview carries
+from ..data.rosters import QUESTIONED_ABOUT, QUESTIONING_KEY
 # ⚠ `04:178` lists WITNESS's reads as the log, the presence cache, the channel predicates and the act
 # store. Refraction (v9 IN-15, H-201) is asker-first -- it grades what THIS holder believes -- so its rule lives
 # in `queries/person_q.py` (B11.21, D-74: `ledger_weigh` and `refracted_confidence` moved there; this step imports nothing from `decision/`);
@@ -983,6 +984,22 @@ def witness(self, token: Token, events: list[Event]) -> int:
                 if refracting:
                     xc = _refract(xc, p, channel, gain, prior_act, prior_weigh, cfx)
                 _deposit(p, xc, e)
+        # B26.01 (`19_LACUNA_questioning_has_an_approach_and_a_cost` R-19-10; R-08, suspects react with no player present): THE QUESTIONED LEARN THEY WERE ASKED. An admitted act of a row that
+        # carries a `questioning` (`choice_sourced`; read off the row's choices, never a verb name) leaves the man it questioned (the row's `counterparty:` operand) one firsthand claim,
+        # `(questioner, questioned_about, <the question's subject>)`, with the act's own `when`, through the observation deposit (`observation_deposit_mode`: `none` deposits nothing, the control).
+        # The topic is the one the act carried (`on`, as `world_q.asked_questions` reads it), else himself. The general presence deposit already gives him `(his rung, seen, Seen(who=questioner))`
+        # and `(himself, interview.asked, True)`; neither names the question's subject, and the first is about a rung, not the questioner. A refusal deposits nothing (nobody was asked).
+        # De-duplicated on `(questioner, questioned_about)` through `seen_obs`, as every observation is.
+        asking = self.act_of.get(e.id)
+        if (obs_mode != "none" and only is None and asking is not None and QUESTIONING_KEY in CHOICE_SOURCED.get(asking.verb, ())
+                and asking.actor != pid and binding_from_act(asking).get(VERB_TABLE[asking.verb].counterparty) == pid):
+            qrow = VERB_TABLE[asking.verb]
+            refusals = {*qrow.emits_on_refusal, *(k for ks in qrow.refusals_by_clause.values() for k in ks)}
+            seen_obs = seen_obs_by_pid.setdefault(pid, set())
+            if e.kind not in refusals and (asking.actor, QUESTIONED_ABOUT) not in seen_obs:
+                seen_obs.add((asking.actor, QUESTIONED_ABOUT))
+                topic = (asking.payload.get(TOPIC_OPERAND) if isinstance(asking.payload, dict) else None) or pid
+                _deposit(p, Claim(H(w.world_seed, w.tick, pid, f"questioned:{asking.id}"), pid, asking.actor, QUESTIONED_ABOUT, topic, w.tick, src, conf, "own", self.lap), e)
         # `W-B`. THE SECOND DEPOSIT: ONE CLAIM PER READ THE FOLD MADE, IN THE `requires`
         # VOCABULARY. `Observation` is `(subject, predicate, value)` and so is `Claim`; its
         # own docstring says an Observation *"is what a Claim would be if the reader wrote

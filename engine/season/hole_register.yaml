@@ -9440,6 +9440,19 @@ rows:
     cite:      "RECORDED, not re-run for this row: the commit bodies of `f681ef56b` (Phase 2: A1, A2, A10, A12/B3/C4, B1, C5 and the two observations) and `667585495` (Phase 4: (a), (b), (c) = the A12/B3/C4 sites named). Each was read by the close's critic against the working tree; none was fixed because none changes a seeded run."
     source:    "workplan v12 B27-sc-proceedings partial close (open 6a0af8592; `git log 6a0af8592..HEAD`)"
 
+  - id:        H-1361
+    tier:      1
+    hole:      "THE LEVEL ONE PRESS WEIGHS -- `press_level`, a `sigma_leverage.LEVEL_SIGMA` name (`19_LACUNA_questioning_has_an_approach_and_a_cost` R-19-10, R-19-11; A-25): a questioner whose `interview` or `interrogate` carries `questioning: press` rolls with one `press_level` for him (a level against the questioned man's answering `lie` is not built: a `lie` proceeds and no advantage source reaches a proceeding's draw); the press costs the questioner one step of the questioned man's regard. A level is a mu-shift, never an obstacle term. No document sizes the level."
+    kind:      "NUMBER"
+    owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.press_level` the one home. READER: `seam/wrappers/sigma.py::_approach_levels` (the `approach` member of `advantage_sources`), through `advantage_levels`"
+    grade:     "assumption"
+    default:   "minor -- SHIPPED at B26.01 [ASSUMPTION; Jordan to correct; revert: None, under which a press brings no level and `approach` is never listed among an act's levels]. Moves the realm hash wherever an `interview` or `interrogate` is formed (the Candidate carries `questioning`, so the act id carries the choice)"
+    site:      "Fixtures press_level, read by `sigma._approach_levels`: one level for the roller per pressing act"
+    sweep:     [null, "minor", "moderate"]
+    unblocks:  "R-05's `interview` and `interrogate` carrying a choice that moves odds, and R-08's suspects reacting to being asked with no player present"
+    cite:      "`19_LACUNA_questioning_has_an_approach_and_a_cost` R-19-10, R-19-11; rulings A-25. [ASSUMPTION: the first value `minor` and the sweep `None` / `minor` / `moderate` -- basis: `LEVEL_SIGMA`'s smallest names; no source states them]. CONTROL: `None` -- a press brings no level. FALSIFIER: `engine/season/tests/test_questioning.py` -- a pressed interview's engagement share is above a calm one's and below 1 (a share, not a lock), and `calm` and `press` carry equal obstacle terms."
+    source:    "workplan v16 R04.c7 (B26.01), H-1361..1380"
+
 discharges:
   D1:   "row:H-01"
   D2:   "row:H-04"

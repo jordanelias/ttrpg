@@ -2019,6 +2019,11 @@ DEFAULT_FIXTURES = Fixtures(
     # [ASSUMPTION; Jordan to correct; revert: `None`. The shipped first value is the smallest name -- no source sizes it; the sweep's points are `LEVEL_SIGMA`'s two smallest.]
     # [JUSTIFIED: engine/season/hole_register.yaml H-671 -- `site: Fixtures lean_level`, graded `assumption`; no document derives the level of one commit, so it is injected at `minor` and swept None / minor / moderate]
     lean_level="minor",               # `H-671`, swept None (control) / minor (SHIPPED) / moderate
+    # `press_level`: the `LEVEL_SIGMA` name of one press (B26.01; `19_LACUNA_questioning_has_an_approach_and_a_cost` R-19-10): a questioner whose `interview` or `interrogate` carries `questioning: press` rolls with one
+    # of these for him (`advantage_sources: approach`, a mu-shift; nothing lowers an obstacle, A-25; the level against an answering `lie` is not built, a `lie` proceeds). `None` is the control: no press brings a level.
+    # [ASSUMPTION; Jordan to correct; revert: `None`. The shipped first value is the smallest name -- no source sizes it; the sweep's points are `None` and `LEVEL_SIGMA`'s two smallest.]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-1361 -- `site: Fixtures press_level`, graded `assumption`; no document derives the level of one press, so it is injected at `minor` and swept None / minor / moderate]
+    press_level="minor",              # `H-1361`, swept None (control) / minor (SHIPPED) / moderate
     # `evidence_cap`: the ceiling on the weight of one corroborated cell (B24.17; EVID_B `standing` rule 4): the same cell, same value, same side, from distinct origins is one item of weight `1 - Prod(1 - w_i)` (FI's
     # noisy-OR, `ED-IN-0322`), capped at `evidence_cap`; the same origin twice counts once. `evidence.standing` reads it through `Input.dials`; noisy-OR never exceeds 1.0, so a cap >= 1.0 never binds.
     # [ASSUMPTION; Jordan to correct; revert: none named, EVID_B gives it no control (the sweep's other points are the alternatives). EVID_B proposes 2.0 -- basis: none; the sweep's points are the proposed value +/- 1.]

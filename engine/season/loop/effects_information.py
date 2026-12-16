@@ -25,8 +25,7 @@ from ..data.rosters import (
     DEGREE_STEP, MATTERS, task_share,
     CASE_KIND, CHALLENGE_KIND, CHALLENGE_TERMS, CHALLENGER_KEY, COVER_AS, COVER_KEY, COVER_KIND, FACTION_BY_PROP, ORDER_AT_KEY, ORDER_KIND,
     ORDER_RETREAT_AT, ORDER_RETREAT_KEY, ORDER_ROLE_KEY, ORDER_ROLES, RECORD_CONTENT, RECORD_KIND_KEYS, RESOLUTION_KIND, RESOLUTION_SEAT_KEY,
-    RIG_KEY, RIG_LEVELS, STAKES_KEY, SUBTREE_OCCUPATION_KINDS, forge_quality_at,
-)
+    RIG_KEY, RIG_LEVELS, STAKES_KEY, SUBTREE_OCCUPATION_KINDS, forge_quality_at, pressed)
 from ..gaps import Forbidden
 from ..data.verbs import CITES_KEY, CONFESSION_MATTER, DISPOSING_BANDS, VERB_TABLE
 from ..queries import faction_q
@@ -935,10 +934,40 @@ def _eff_interrogate(w: "World", a: "Act", res: "Resolution | None" = None) -> C
     kind = VERB_TABLE[a.verb].emits_at(band)[0]
     said = Said(prisoner, kind, True, w.fixtures.get("confidence_default"))
     stage = (w.tick, FILED_STAGE, side_of(a.actor, prisoner), MATTERS[CONFESSION_MATTER]["bears_on"], said, float(task_share(band)), prisoner, a.id)
+    cost = _press_cost(w, a)                       # B26.01: a press costs the questioner one step of the prisoner's regard, beside the stage
 
     def perform() -> None:
         w.records[case].stages = [*w.records[case].stages, stage]
-    return Change((Subject.entity("records", case, earns=kind, fields=("stages",)),), perform)
+        if cost is not None:
+            cost[0].stance = cost[1]
+    subjects = (Subject.entity("records", case, earns=kind, fields=("stages",)),)
+    if cost is not None:
+        subjects += (Subject.entity("persons", cost[0].id, fields=("stance",)),)
+    return Change(subjects, perform)
+
+
+def _press_cost(w: "World", a: "Act") -> "Optional[tuple]":
+    """B26.01 (R-19-11): THE COST OF A PRESS, `(the questioned person, his stance rows with one more)` or `None`. At `questioning: press` the questioned man's regard of the questioner falls by one
+    step: one stance row `(questioner, -1.0, 1.0)` -- valence times weight is the stored half of `person_q.regard` (`stance_toward`), and a step is one unit of valence (`regard_units`' `stance`). At
+    `calm` (the default), with no questioned person the world holds, or the questioner himself, nothing is written. [ASSUMPTION; medium; Jordan to correct; revert: return `None`.]"""
+    who = w.persons.get(subject_of(a))
+    if who is None or who.id == a.actor or not pressed(a.payload):
+        return None
+    return who, [*who.stance, (a.actor, -1.0, 1.0)]
+
+
+@effect_for("interview")
+def _eff_interview(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
+    """B26.01 (R-19-11) -- A PRESSED INTERVIEW COSTS THE QUESTIONER ONE STEP OF THE QUESTIONED MAN'S REGARD (`_press_cost`). The fold runs this only at a band whose `writes:` is `Person.stance`
+    (Overwhelming, Success, Partial: the man engaged); a `calm` interview declines (`NO_CHANGE`), which `rosters.yaml: write_optional` answers with the band's own kinds and no refusal. The product
+    of the interview is still a deposit and a question (`interview.asked`, B25.14); this is its one write."""
+    cost = _press_cost(w, a)
+    if res is None or cost is None:
+        return NO_CHANGE
+
+    def perform() -> None:
+        cost[0].stance = cost[1]
+    return Change((Subject.entity("persons", cost[0].id, fields=("stance",)),), perform)
 
 
 @effect_for("argue")

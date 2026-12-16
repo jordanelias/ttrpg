@@ -901,7 +901,8 @@ rosters:
       predicate" is pairing on a free string. #353 `:331` supplies one: these are the five things
       `marks[]` records about a person, which is the corpus's own list of what is readable off
       someone. Open, because a claim may assert something `marks[]` does not record.
-    values: [heritage, grade, church_standing, office, residence]
+      B26.01 adds `questioned_about`: the one firsthand claim a questioned man holds of being asked, `(questioner, questioned_about, <the act's question subject>)` (`loop/witness.py`).
+    values: [heritage, grade, church_standing, office, residence, questioned_about]
 
   view_builder_rules:
     source: "#353 §18 `:623` — \"at most K claim ids from the holder's OWN ledger -- built, not filtered\""
@@ -1375,6 +1376,16 @@ rosters:
       person present a single besiege act zeroes the walls. [ASSUMPTION; medium; Jordan to correct; revert: delete the
       roster, the `choice_sourced` line and the `Invested` band, and a march is a storm.]
     values: [storm]
+
+  questioning_levels:
+    source: "B26.01 (`19_LACUNA_questioning_has_an_approach_and_a_cost` R-19-10, R-19-11; rulings A-25): how hard a questioner presses."
+    note: >-
+      HOW HARD A QUESTIONER PRESSES, A PAYLOAD KEY (`questioning`) ON `interview` AND `interrogate`, a choice of `choice_sourced` (the key is `questioning`, not `approach`: `approach` is
+      the PC lane's key in the same roster, and the glossary row *approach* is the source's name for the advantage member that reads this one). `calm` is the default and the control:
+      it brings no level. `press` brings one `Fixtures.press_level` for the questioner in his own engagement draw (`seam/wrappers/sigma.py::_approach_levels`), and costs the questioner one step of the questioned man's regard (`loop/effects_information.py`, `_eff_interview` and
+      `_eff_interrogate`). NOTHING LOWERS AN OBSTACLE (A-25): a level is a mu-shift on the roll, never an Ob term. Ordered, because `choice_sourced` fans the Candidates in this order;
+      refused at import for a roster that is not exactly `calm` then `press`. [ASSUMPTION; medium; Jordan to correct; revert: delete this roster, the two `choice_sourced` lines and the `approach` member.]
+    values: [calm, press]
 
   amount_shares:
     source: "proposals/2026-11-12-subsystem-audit-suite/proposals/07_SE_arc_needs.md (B12b.19; A-56)"
@@ -3465,6 +3476,8 @@ rosters:
       speak: [cites]
       requisition: [amount_share]
       transfer: [amount_share]
+      interview: [questioning]
+      interrogate: [questioning]
     # A KEY RANGED OVER THE ACTOR'S OWN LEDGER (`data/verbs.py::LEDGER_RANGES`): `key: [predicate, ...]` -- an id is in the range when a claim he holds about it
     # carries one of these predicates. `exists:Site` is the existence read the row's cell makes; `condition` the read a look at a Site makes; `condition.worn`
     # `condition.band_crossed` and `site.ruptured` (B12a.64) the kinds the world announces of a Site whose state moved (`write_matrix.yaml`, `Site.condition`).
@@ -3602,11 +3615,14 @@ rosters:
       table lacks, a row that writes nothing (it has no write to decline), or a kind the row does not emit.
       [ASSUMPTION; medium; Jordan to correct; revert: empty `values`, under which a `comply` on a writ naming no place is refused
       `compliance.impossible`, and `comply`'s write is `[]` again.]
+      B26.01: `interview` is listed with the three kinds its engaged bands emit: a CALM interview (the default) costs the questioned man no regard, so its `(Person, stance)` write declines and the
+      interview is answered by its band's own kind, as before; only a `press` writes.
       B24.25: `speak` is listed beside it, with the four kinds its bands emit. A speech that cites nothing (every computed `speak` until B24.27) files no stage, so its
       `(Record, stages)` write declines and the speech is answered as it was, by its band's own kind -- `emits_at` still picks the one the band declares.
     values:
       comply: [compliance.given]
       speak: [matter.carried, matter.advanced, matter.held, matter.turned]
+      interview: [interview.asked, interview.pressed, interview.disclosed]
 
   lie_verbs:
     source: >-
@@ -5122,7 +5138,11 @@ rosters:
       (`sigma._church_reach_of`); a believer's estimate counts only his own side. Off, it brings no level and is NOT LISTED among
       the act's levels (they reach the content hash; `sigma._church_reach_levels` returns `None`), so the record is the one it was.
       [ASSUMPTION; medium; Jordan to correct; revert: the switch off]
-    values: [effort, capability, proofs, favour, office, church_reach, wounds]
+      B26.01 adds `approach` (host, last; the name is the source's [ASSUMPTION; medium; Jordan to correct; revert: the member, `sigma._approach_levels` and `Fixtures.press_level`]): a questioner's
+      `questioning` (`questioning_levels`) at `press` brings one `press_level` FOR him in the engagement draw of his `interview` or `interrogate`. `calm`, `press_level` `None` (the control) and every
+      other act bring no level and are not listed among the act's levels. The level the source's text puts AGAINST the questioned man's answering `lie` is not built: a `lie` proceeds and no source of this
+      roster reaches a proceeding's draw.
+    values: [effort, capability, proofs, favour, office, church_reach, wounds, approach]
 
   # ── B03.68 (`09_WR_threadwork_module` edit 3): THE THREAD OPERATIONS ─────────────────────────────
   thread_operations:

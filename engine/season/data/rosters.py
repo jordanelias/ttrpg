@@ -2353,6 +2353,29 @@ if not AMOUNT_SHARES or any(not (isinstance(s, str) and s.isdigit() and 1 <= int
         f"`amount_shares` is {list(AMOUNT_SHARES)!r}", "rosters.yaml -- amount_shares",
         needs="a non-empty roster of strings, each a whole number of per-mille from 1 to 1000",
         law="B12b.19 -- a share is a part of a stock handed over (A-56); a member no arithmetic can apply would be a choice nothing performs")
+# B26.01 (`19_LACUNA_questioning_has_an_approach_and_a_cost`; A-25): HOW HARD A QUESTIONER PRESSES, a payload key (`QUESTIONING_KEY`) `interview` and `interrogate` carry as a choice.
+# Ordered, because `choice_sourced` fans the Candidates in this order; exactly `calm` (the default and the control: no level) and `press`. Refused at import for any other roster.
+QUESTIONING_LEVELS = roster("questioning_levels", ordered=True)
+QUESTIONING_KEY = "questioning"
+CALM, PRESS = "calm", "press"
+if tuple(QUESTIONING_LEVELS) != (CALM, PRESS):
+    raise Unspecified(
+        f"`questioning_levels` is {list(QUESTIONING_LEVELS)!r}", "rosters.yaml -- questioning_levels",
+        needs=f"exactly [{CALM}, {PRESS}], in that order",
+        law="B26.01 -- the two names are the approach's semantics (a press brings a level and costs regard; a calm brings neither) and the first is the default")
+
+#: B26.01 (R-19-10): the predicate of the one claim a questioned man holds of being asked, `(questioner, questioned_about, <the question's subject>)` (`loop/witness.py`); a `person_predicates` member.
+QUESTIONED_ABOUT = "questioned_about"
+if QUESTIONED_ABOUT not in PERSON_PREDICATES:
+    raise Unspecified(f"`person_predicates` {list(PERSON_PREDICATES)!r} lacks {QUESTIONED_ABOUT!r}", "rosters.yaml -- person_predicates",
+                      needs=f"{QUESTIONED_ABOUT!r} among the members", law="B26.01 -- the deposit's predicate is the roster's, as every claim's vocabulary is")
+
+
+def pressed(payload) -> bool:
+    """WHETHER AN ACT'S PAYLOAD CARRIES `questioning: press` -- the one reader of the key, for the `approach` source, the regard cost and the questioned man's own read."""
+    return isinstance(payload, dict) and payload.get(QUESTIONING_KEY) == PRESS
+
+
 # B15.08 (PHY_A A3): THE PAYLOAD KEY A VIOLENCE DECLINE SETS -- the context of violence that admitted a `fight`'s subject
 # (`decision/options.py::opening_set`), read by `seam/wrappers/combat.py::combat_input` for the terms (`rosters.yaml:
 # context_terms`). Its range is the names of `options.py::VIOLENCE_CONTEXT_READERS` (`data/` imports no `decision/`, so

@@ -231,6 +231,9 @@ lanes:
       - batch: B25-fi-questioning
         added: 1
         behaviour: 'test_vm_s2_b_word.py (H-947, B25 close): the utter the chooser forms cites the claims of his own ledger that hold the cell it says and not another value of it, and the Proposition the fold mints stores them as its support; the same act with its cites taken off mints an empty support'
+      - batch: R04.c7-B26.01
+        added: 3
+        behaviour: 'test_questioning.py (B26.01): a press brings the questioner one level in his engagement draw with the roll''s obstacle terms equal to a calm one''s and a share that is neither zero nor one; the man an interview questions holds (questioner, questioned_about, topic) firsthand after any admitted interview, and none after a refused one or with the deposit off; and a press that engages him lowers his regard of the questioner by one step where a calm one lowers none'
   engine:
     base: 1043
     warrants:
