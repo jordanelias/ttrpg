@@ -483,36 +483,36 @@ def read_decisions(w) -> dict:
     total = new_split()
     pairwise = {b: [0, 0, 0] for b in COSINE_BINS}
     for label, ref in common_referents(w):
-      for stratum in STRATA:
-        split = new_split()
-        handed, keyed, order = common_set(w, ref, foldable, stratum)
-        tops: dict = {}
-        score_tops: dict = {}
-        deciders: Counter = Counter()
-        for pid in keyed:
-            cands = [keyed[pid][k] for k in order]
-            r = attribute_top(w.persons[pid], cands, fx, draw,
-                              believed_odds_query(w, w.persons[pid]),   # CR-17: the query his View carries
-                              decision_question(ref))                   # B10.30: the question the set was formed on
-            deciders[r["decider"]] += 1
-            tally_split(split, pid, r)
-            tally_split(total, pid, r)
-            tops[pid] = (r["top"].verb, r["top"].subject, is_self_plea(r["top"], pid)) if r["top"] else None
-            if cands:
-                lead = CH.score_order(cands, {id(c): s for c, s in zip(cands, r["scores"])})[0]
-                score_tops[pid] = (lead.verb, lead.subject, is_self_plea(lead, pid))
-        cast = {pid: projected_vector(w.persons[pid], fx) for pid in keyed if not w.persons[pid].is_cohort}
-        for b, row in pairwise_rows(cast, score_tops, tops).items():
-            pairwise[b] = [x + y for x, y in zip(pairwise[b], row)]
-        by_faction: dict = {}
-        for pid, top in tops.items():
-            fac = world_q.faction_holding(w, pid)
-            if fac is not None and top is not None:
-                by_faction.setdefault(fac, set()).add(top)
-        rows.append({"referent": label, "stratum": stratum, "handed": handed, "forming": len(keyed),
-                     "common": len(order), "distinct_tops": len({t for t in tops.values() if t is not None}),
-                     "faction_tops": sum(len(v) for v in by_faction.values()),
-                     "deciders": dict(deciders), "tops": tops, "split": split_figures(split)})
+        for stratum in STRATA:
+            split = new_split()
+            handed, keyed, order = common_set(w, ref, foldable, stratum)
+            tops: dict = {}
+            score_tops: dict = {}
+            deciders: Counter = Counter()
+            for pid in keyed:
+                cands = [keyed[pid][k] for k in order]
+                r = attribute_top(w.persons[pid], cands, fx, draw,
+                                  believed_odds_query(w, w.persons[pid]),   # CR-17: the query his View carries
+                                  decision_question(ref))                   # B10.30: the question the set was formed on
+                deciders[r["decider"]] += 1
+                tally_split(split, pid, r)
+                tally_split(total, pid, r)
+                tops[pid] = (r["top"].verb, r["top"].subject, is_self_plea(r["top"], pid)) if r["top"] else None
+                if cands:
+                    lead = CH.score_order(cands, {id(c): s for c, s in zip(cands, r["scores"])})[0]
+                    score_tops[pid] = (lead.verb, lead.subject, is_self_plea(lead, pid))
+            cast = {pid: projected_vector(w.persons[pid], fx) for pid in keyed if not w.persons[pid].is_cohort}
+            for b, row in pairwise_rows(cast, score_tops, tops).items():
+                pairwise[b] = [x + y for x, y in zip(pairwise[b], row)]
+            by_faction: dict = {}
+            for pid, top in tops.items():
+                fac = world_q.faction_holding(w, pid)
+                if fac is not None and top is not None:
+                    by_faction.setdefault(fac, set()).add(top)
+            rows.append({"referent": label, "stratum": stratum, "handed": handed, "forming": len(keyed),
+                         "common": len(order), "distinct_tops": len({t for t in tops.values() if t is not None}),
+                         "faction_tops": sum(len(v) for v in by_faction.values()),
+                         "deciders": dict(deciders), "tops": tops, "split": split_figures(split)})
     return {"rows": rows, "split": split_figures(total), "tau": float(fx.get("choice_temperature")), "pairwise": pairwise}
 
 

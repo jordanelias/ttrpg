@@ -2430,10 +2430,6 @@ for _name in {n for _cf, _others in COMPATIBLE_WITH.items() for n in (_cf, *(_ot
                    needs="a `token_class: faction` name, as key and in each list")
 
 
-#: `{mood, predicate[, poles]}` -- B21b.05 (IN-30): the shape of a creed Proposition (`rosters.yaml: factions.creed`). The realm builder mints
-#: each rostered faction's creed in it; `queries/world_q.py::faction_props` reads every Proposition of this shape as a faction. B38.14 (`20_NARRATIVE_D`
-#: edit 1): the optional `poles: {<faction>: {<affiliation>: -1 | 1}}` names the affiliation poles a faction's creed stands on (sign only, the
-#: `affiliation_engagement` cells' own rule); `queries/world_q.py::engaged_poles` joins them to the goal pairs. No faction need carry one.
 def _check_creed(creed: dict) -> None:
     if not {"mood", "predicate"} <= set(creed) or not set(creed) <= {"mood", "predicate", "poles"} \
             or not all(isinstance(creed[k], str) and creed[k] for k in ("mood", "predicate")):
@@ -2458,6 +2454,10 @@ def _check_creed(creed: dict) -> None:
                                   needs="`-1` or `1`", law="B38.14 -- a creed pole's side is a sign only, as the `affiliation_engagement` cells' own")
 
 
+#: `{mood, predicate[, poles]}` -- B21b.05 (IN-30): the shape of a creed Proposition (`rosters.yaml: factions.creed`). The realm builder mints
+#: each rostered faction's creed in it; `queries/world_q.py::faction_props` reads every Proposition of this shape as a faction. B38.14 (`20_NARRATIVE_D`
+#: edit 1): the optional `poles: {<faction>: {<affiliation>: -1 | 1}}` names the affiliation poles a faction's creed stands on (sign only, the
+#: `affiliation_engagement` cells' own rule); `queries/world_q.py::engaged_poles` joins them to the goal pairs. No faction need carry one.
 FACTION_CREED = roster_map("factions", "creed")
 _check_creed(FACTION_CREED)
 
