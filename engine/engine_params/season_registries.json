@@ -6252,6 +6252,12 @@
               "transfer",
               "open_case"
             ]
+          },
+          "faction_seat": {
+            "answered_by": [
+              "oblige"
+            ],
+            "narrows": true
           }
         }
       },

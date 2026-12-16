@@ -5050,6 +5050,15 @@ def recalls(w: World, p: Person) -> tuple:
     return tuple(out)
 
 
+def faction_seats(w: World, p: Person, seats: tuple) -> tuple:
+    """THE SEATS OF `seats_named` THAT BELONG TO A FACTION `p` IS A MEMBER OF (R08.in, S-R08.02; `own_factions`, `state/gate.py::seat_faction`), in `seats`' order: a man's own
+    cause is the reason to swear to a seat (the occasion `faction_seat`, which `rosters.yaml: occasion_answers` gives `oblige` with `narrows: true`). Without it `oblige` formed
+    on every seat his ledger names (about 28 at build, A-32's seat news told to everyone; H-493: about half of all attempted acts). `()` for a man in no faction.
+    [ASSUMPTION; medium; Jordan to correct -- the content is the faction's seats; revert: delete the `faction_seat` row, and `oblige` forms on every seat told of again.]"""
+    mine = {f for f in own_factions(w, p)}
+    return tuple(s for s in seats if seat_faction(w, s) in mine) if mine else ()
+
+
 def seats_named(w: World, p: Person, named: Optional[frozenset] = None) -> tuple:
     """THE SEATS `p` HAS BEEN TOLD OF (IN-10 (a), #453 K-25 / `:524`), sorted by id: the Offices
     among `person_q.ledger_names(p.ledger)` -- a claim about the seat (chiefly the `tenure.opened`
@@ -6639,7 +6648,7 @@ OCCASION_TERMS = (
     "grievance_creed", "war_field", "claim_creed", "occasion_referent", "declare", "tally", "heir",
     "detainee", "dispute", "accusable", "plot_target", "founder", "enemy",
     "fabric", "resented", "needy", "upkeep", "market", "settlement",
-    "complaint", "governor", "petition_held")      # B12c: the classed terms the material verbs added (each name its producer's noun); B25.05: the petition's matter, its addressees, and a petition held by its addressee
+    "complaint", "governor", "petition_held", "faction_seat")      # R08.in (S-R08.02): the seats of a faction he belongs to; B12c: the classed terms the material verbs added (each name its producer's noun); B25.05: the petition's matter, its addressees, and a petition held by its addressee
 # v14 B48.02: the roster `rosters.yaml: rosters.occasion_answers` names occasions by these terms, so a key that names none is refused at import.
 _OCCASION_TERM_SET = frozenset(OCCASION_TERMS)
 if set(OCCASION_ANSWERS) - _OCCASION_TERM_SET:
@@ -7321,7 +7330,10 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
              # v12 B25.05 (v14 D-21 (d) [ASSUMPTION; medium; Jordan to correct; revert: drop the term and its `occasion_answers` row]), APPENDED LAST: THE PETITIONS
              # ADDRESSED TO HIM THAT HE HOLDS AND HAS NOT ANSWERED (`petitions_held`), each as its terms, as the class `World.class_of` gives it -- the occasion
              # `petition_held`, which `transfer` (on a short rung) and `open_case` (on an accused man) answer. `()` for a man who holds no petition.
-             ("petition_held", petitions_held(w, p)))
+             ("petition_held", petitions_held(w, p)),
+             # R08.in (S-R08.02 [ASSUMPTION; medium; Jordan to correct; revert: drop this term and the `faction_seat` row]), APPENDED LAST: THE SEATS HE WAS TOLD OF THAT ARE HIS OWN FACTION'S
+             # (`faction_seats`), as the class `World.class_of` gives each -- `oblige` forms only on these (`narrows: true`); the id also rides the `seat` term, so `confer` and the rest are unchanged.
+             ("faction_seat", faction_seats(w, p, seats_named(w, p, told))))
     added = tuple(i for _, ids in terms for i in ids)
     # v10 IN-12 step 5 ([ASSUMPTION; medium; Jordan to correct]): AND, LAST, THE PRISONERS HIS SEATS HOLD
     # (`detainees_held`), as `Detainee` -- the restrained-persons class, named here because it is no
