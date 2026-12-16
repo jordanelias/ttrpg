@@ -156,7 +156,7 @@ def test_the_regard_and_declared_arms_read_the_term_and_legacy_does_not():
         fx = _fx(0.5, stance_polarity=arm)
         assert _stance_arm(p, cand, fx, None) == (0.5 * STANCE_MAX if reads else 0.0), arm
         assert _stance_arm(p, cand, _fx(0.0, stance_polarity=arm), None) == 0.0, arm
-    assert DEFAULT_FIXTURES.get("stance_polarity") == "declared" and DEFAULT_FIXTURES.get("heritage_gain") == 0.5
+    assert DEFAULT_FIXTURES.get("stance_polarity") == "beneficiary" and DEFAULT_FIXTURES.get("heritage_gain") == 0.5
 
 
 def test_an_opponent_row_reads_the_term_negated_at_declared_and_not_at_regard():

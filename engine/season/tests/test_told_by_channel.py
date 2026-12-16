@@ -1661,11 +1661,11 @@ def _g1_split():
 
 
 def _g1_fx(judged, told):
-    """G1's two gains; `heritage_gain` (v11 CR-31, `regard`'s third term) is held at its control 0, so a G1
-    control reads the stored half exactly. CR-31 has its own falsifier, `test_cr31_heritage_regard.py`."""
+    """G1's two gains; `heritage_gain` (v11 CR-31, `regard`'s third term), `sentence_gain` (B27.04, B98.48) and `dues_valence` (B38.07, B98.71) are held at their control 0,
+    so a G1 control reads the stored half exactly. CR-31, B27.04 and B38.07 have their own falsifiers (`test_cr31_heritage_regard.py`, `test_verdict_witnessed.py`, `test_narrative_dues.py`)."""
     from ..data.fixtures import DEFAULT_FIXTURES
     return (DEFAULT_FIXTURES.sweep("judged_gain", judged).sweep("told_valence_gain", told)
-            .sweep("heritage_gain", 0.0))
+            .sweep("heritage_gain", 0.0).sweep("sentence_gain", 0.0).sweep("dues_valence", 0.0))
 
 
 def _g1_hearers(kind, pro, con, chain=()):
@@ -1880,7 +1880,7 @@ def test_g2_a_grudge_raises_fight_on_its_object_under_declared_not_legacy(monkey
     from ..decision.options import subject_is_opponent
     from ..state.carriers import Candidate, Person
     # v10 CR-16 shipped `declared` (was `legacy`); every arm below is swept explicitly, so this pins the shipped value only.
-    assert DEFAULT_FIXTURES.get("stance_polarity") == "declared", "the shipped arm moved: restate"
+    assert DEFAULT_FIXTURES.get("stance_polarity") == "beneficiary", "the shipped arm moved: restate (B98.16 shipped `beneficiary`; this test sweeps `declared` and `legacy` itself)"
     assert subject_is_opponent(VERB_TABLE["fight"]) and not subject_is_opponent(VERB_TABLE["tell"])
     grudge = [("p_x", -1.0, 3.0)]
     cands = [Candidate("fight", "p_x"), Candidate("fight", "p_y")]
