@@ -22,6 +22,13 @@ King is the `challenge` row's `dispute` conjunct.
      force's share of full confidence, MATTER writes no stage, a later ripening deposits no second one, and the Duke -- whose planted wrong
      is gone -- now holds a dispute and forms `forgive` on the King. CONTROL: where the King's own ledger holds his `accept` of it, nothing
      is deposited and no dispute comes back (S1-D's falsifier: a challenge that is served and never declines).
+
+B28.37 (v14 D-23, D-37; ED-IN-0336) -- A DECIDED DUEL SETTLES THE DISPUTE IT ANSWERED. The same world, the King holding a wrong of the Duke's too.
+
+  5. The Duke challenges the King (the issue pinned at Success, under `death` so every ending is reachable) and the King accepts through the real
+     fold and ENCOUNTER. Where the scene's `ending` is decided (any party not `undecided`) each party left standing holds B28.05's forgiveness mark
+     toward the other at factor 0 and no dispute with him, and nobody else holds a mark; a deed done after the duel is a wrong again. CONTROL, in
+     the same sweep: an undecided duel leaves both disputes and writes no mark (D-37).
 """
 
 from __future__ import annotations
@@ -30,8 +37,8 @@ import pytest
 
 from engine.dice_engine.dice_engine import DEGREE_LABEL, DEGREE_ORDINAL, Degree
 
-from ..data.matrix import WriteClass
-from ..data.rosters import CHALLENGE_TERMS
+from ..data.matrix import Step, WriteClass
+from ..data.rosters import CHALLENGE_TERMS, ENDING_UNDECIDED
 from ..data.verbs import VERB_TABLE
 from ..decision import assemble
 from ..decision.options import opening_set
@@ -223,3 +230,66 @@ def test_an_unaccepted_served_challenge_reads_declined_after_its_due_tick_with_n
             declined_seeds += 1
         checked += 1
     assert checked >= 20 and declined_seeds >= 10 and accepted_seeds >= 10, (checked, declined_seeds, accepted_seeds)
+
+
+# ======================================================================================
+# B28.37 -- A DECIDED DUEL SETTLES THE DISPUTE
+# ======================================================================================
+
+DUELS = 30          # seeds 0-29 under `death`: scanned at the item's open, 24 decided endings (felled, yielded, left_for_dead, spared) and 6 undecided
+
+
+def _feud(seed: int):
+    """`_scene`, and the King holds a wrong of the Duke's (the same deed, judged by the same creed), so a dispute stands both ways."""
+    w, d = _scene(seed)
+    king = w.persons[OTHER]
+    king.pursuits = {"doctrine": 5}
+    king.ledger.append(Claim("c_b28_k", OTHER, DUKE, WRONG, True, w.tick, "firsthand", 100, "own"))
+    return w, d
+
+
+def _duel(w, d, stakes="death", key="b28_d"):
+    """The Duke challenges the King, and the King accepts: RESOLVE then ENCOUNTER (`the body` is fought there), witnessed."""
+    _act(w, d, "challenge", {"subject": OTHER, "stakes": stakes}, f"{key}_ch")
+    depth = w.fixtures.get("contest_max_depth")
+    w.step, w.frozen = Step.RESOLVE, False
+    out = d.resolve(mint_token(w, WriteClass.ACTS),
+                    [Act(id=f"{key}_acc", actor=OTHER, verb="accept", payload={"subject": f"rec:{key}_ch", "to": DUKE})], depth)
+    out = out + d.encounter(mint_token(w, WriteClass.ACTS), out, depth)
+    w.log.extend(out)
+    d.witness(mint_token(w, WriteClass.INTERIOR), out)
+    return out
+
+
+def _marks(w) -> dict:
+    """Every forgiveness mark in the world, `{holder: [row, ...]}` (rows of length 5, `person_q.forgiven_since`'s)."""
+    return {pid: [row for row in p.stance if len(row) == 5] for pid, p in w.persons.items() if any(len(row) == 5 for row in p.stance)}
+
+
+def test_a_decided_duel_closes_the_dispute_both_ways(challenge_at):
+    challenge_at["band"] = BANDS[Degree.SUCCESS]
+    decided = undecided = checked = 0
+    for seed in range(DUELS):
+        w, d = _feud(seed)
+        pair = {DUKE: OTHER, OTHER: DUKE}
+        assert all(person_q.holds_dispute(w.persons[p], q) for p, q in pair.items()), seed
+        out = _duel(w, d)
+        ending = dict(next(e.ending for e in out if e.ending))
+        standing = [p for p in pair if p in w.persons]
+        if set(ending.values()) == {ENDING_UNDECIDED}:
+            # CONTROL (v14 D-37): an undecided duel settles nothing.
+            assert all(person_q.holds_dispute(w.persons[p], pair[p]) for p in standing), (seed, ending)
+            assert _marks(w) == {}, (seed, _marks(w))
+            undecided += 1
+        else:
+            for p in standing:
+                assert not person_q.holds_dispute(w.persons[p], pair[p]), (seed, ending, p, "the mark is not read")
+                assert person_q.forgiven_since(w.persons[p], pair[p]) == (w.tick, 0.0), (seed, p)
+            assert _marks(w) == {p: [(pair[p], 0.0, 0.0, w.tick, 0.0)] for p in standing}, (seed, _marks(w))   # nobody else, nothing else
+            # A LATER DEED is a wrong again.
+            for p in standing:
+                w.persons[p].ledger.append(Claim(f"c_b28_later_{p}", p, pair[p], WRONG, True, w.tick + 1, "firsthand", 100, "own"))
+                assert person_q.holds_dispute(w.persons[p], pair[p]), (seed, p, "a deed after the duel was settled too")
+            decided += 1
+        checked += 1
+    assert checked == DUELS and decided >= 1 and undecided >= 1, (checked, decided, undecided)

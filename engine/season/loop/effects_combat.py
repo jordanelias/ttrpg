@@ -21,7 +21,7 @@ from engine.substrate import composition, descriptors
 
 from ..data.rosters import (
     DECLARED, DRAWN, ENDING_FELLED, ENDING_LEFT_FOR_DEAD, ENDING_PREVAILED, ENDING_SPARED, ENDING_UNDECIDED, ENDING_YIELDED, FELLED, FIELD_AFTERMATHS, FIELD_CASUALTY_MODELS, FIELD_WINNER_CASUALTY_ARMS, INVESTED, LOST, SUBTREE_OCCUPATION_KINDS, UNOPPOSED, UNTOUCHED, WON,
-    WOUND_HARM_MODELS, BODY_MARK_MODELS, require_member,
+    WOUND_HARM_MODELS, BODY_MARK_MODELS, CHALLENGE_KIND, require_member,
 )
 from ..data.matrix import matrix_row
 from ..data.requires import Observation
@@ -181,8 +181,21 @@ def _eff_kill(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     for pid, ceiling in marks.items():
         bodies[pid] = min(bodies[pid], ceiling)
     grown = _grown(w, a, (a.actor, who), bands, bodies)
+    ending = fight_ending(w, (a.actor, who), res, above)      # read once, before the write: the Change's, `hand_observed`'s and the settlement's
+    # B28.37 (v14 D-23, D-37; ED-IN-0336, "a martial means to resolve a dispute"): A DECIDED DUEL SETTLES THE DISPUTE IT ANSWERED. Where the act
+    # answers a challenge Record (`accept`; `fight` and `capture` answer none) and the scene's ending is decided (a party not `undecided`), each
+    # party left standing appends B28.05's forgiveness mark toward the other at factor 0 -- `_eff_forgive`'s row, `(referent, 0.0, 0.0, tick,
+    # factor)`, which `person_q.forgiven_since` reads -- so `holds_dispute` reads False both ways until a later deed. An undecided duel
+    # settles nothing (D-37). [ASSUMPTION; medium; Jordan to correct; revert: one line, the test below admits `ENDING_UNDECIDED`]
+    answered = w.records.get(d.get("subject")) if isinstance(d.get("subject"), str) else None
+    settled = answered is not None and answered.kind == CHALLENGE_KIND and any(end != ENDING_UNDECIDED for _, end in ending)
+    parties = tuple(dict.fromkeys((a.actor, who)))
+    forgiven = {pid: [*w.persons[pid].stance, *((o, 0.0, 0.0, w.tick, 0.0) for o in parties if o != pid)]
+                for pid in parties if settled and pid in w.persons and bodies.get(pid) != 0}
 
     def perform() -> None:
+        for pid, stance in forgiven.items():
+            w.persons[pid].stance = stance
         for pid, ceiling in marks.items():
             w.persons[pid].body_ceiling = ceiling
         for pid, body in bodies.items():
@@ -223,7 +236,6 @@ def _eff_kill(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     # `Wounded`) would otherwise hand it to every wounded party, a yield nobody made (ID-9). Read off the
     # result, never the verb: a row whose band does not declare the kind emits nothing of it (`_fold`).
     yielder = _yielder(res)
-    ending = fight_ending(w, (a.actor, who), res, above)      # read once, before the write: the Change's and `hand_observed`'s
     named: tuple = ()
     for pid, band in bands.items():
         own = () if band == FELLED else own_kinds(row.emits_at(band))
@@ -251,6 +263,9 @@ def _eff_kill(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     named += tuple(Subject.entity("persons", pid, earns=GROWN_KINDS, fields=("capability",)) for pid in grown)
     # B14.15: THE SCENE'S SHAPE rides each success Event once (`scene_observed`, `carry_scene`).
     named = carry_scene(named, scene_observed(tuple(dict.fromkeys((a.actor, who))), res.result.get("shape")))
+    # B28.37: each settling party is its own subject on `stance`, earning the `(Person, stance)` matrix row's own kind (read off its owner, as
+    # `GROWN_KINDS` is), which `accept` does not declare: the mark rides no Event (`_fold` emits a band's declared kinds only).
+    named += tuple(Subject.entity("persons", pid, earns=matrix_row("Person", "stance").emits, fields=("stance",)) for pid in forgiven)
     return Change(named, perform, ending)
 
 
