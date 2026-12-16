@@ -204,3 +204,69 @@ def test_forge_forms_only_on_a_held_paper_naming_a_person_he_knows_or_himself():
     w2 = P.tiny_world()
     _plant_paper(w2, "dispensation", holder=READER)
     assert not any(("rec:paper_dispensation", "Paper") in q.classes for q in world_q.questions_for(w2, w2.persons[WRITER]))
+
+
+# ---- B26.10: `destroy_record` is released, on a paper that names its holder ---------------------------------------------------------------------------
+
+def _plant_account_on(w, holder, about, rid="rec:acct_on"):
+    """An account about `about` in `holder`'s hand, with the content claim the holder's own deposit gives him (`content:account`, the paper's content frozen)."""
+    from ..state.carriers import Record, Tenure
+    from ..queries.person_q import content_value
+    sm = {"terms": about, "said": {"subject": about, "predicate": "exists:Person", "value": 1, "confidence": 90, "chain": ("p_scribe",)}}
+    w.records[rid] = Record(rid, world_q.place_of(w, holder), "account", subject_matter=sm, stages=[])
+    w.add_tenure(Tenure(f"t_hold_{rid}", holder, rid, "hold", since=0))
+    w.persons[holder].ledger.append(Claim(f"c_content_{rid}", holder, rid, "content:account", content_value(sm), 0, "firsthand", 100, "own"))
+    return rid
+
+
+def test_a_destroyed_account_cannot_be_cited():
+    """The hearing world (`governance_spine.build_hearing`): the accused holds an account about himself. It is `Damning` to him, so he is offered
+    `destroy_record` on it; he burns it (Success), and then NO person of the world may cite it before the bench (`world_q.filings`, the one reader of
+    what a speech may cite, refuses it for every speaker). CONTROL: before the burning his own citing speech is admitted, and the accuser, who holds
+    an account on the same man, is offered no burning of it (it does not name him)."""
+    from ..decision.options import opening_set
+    from ..harness import governance_spine as G
+    from ..state.carriers import View
+    from .test_sc_hearing_admission import hearing
+    w, d, _case = hearing(0)
+    rid = _plant_account_on(w, G.ACCUSED, G.ACCUSED)
+    other = _plant_account_on(w, G.ACCUSER, G.ACCUSED, rid="rec:acct_accuser")
+    cite = lambda who, key: Act(id=key, actor=who, verb="speak", payload={"subject": G.ACCUSED, "cites": (rid,)})
+    assert world_q.papers_damning(w, w.persons[G.ACCUSED]) == (rid,) and world_q.papers_damning(w, w.persons[G.ACCUSER]) == ()
+    burns = lambda who: [c.operands.get("subject") for q in world_q.questions_for(w, w.persons[who])
+                         for c in opening_set(w.persons[who], View(who, [], w.fixtures.get("view_k")), q, w.fixtures) if c.verb == "destroy_record"]
+    assert set(burns(G.ACCUSED)) == {rid} and other not in burns(G.ACCUSER), (burns(G.ACCUSED), burns(G.ACCUSER))
+    assert world_q.filings(w, cite(G.ACCUSED, "sp_before")).refused is None, "control: the held account was not citable before the burning"
+    out = _look(w, d, Act(id="burn", actor=G.ACCUSED, verb="destroy_record", payload={"subject": rid}), "Success")
+    assert [e.kind for e in out] == ["record.destroyed"], [e.kind for e in out]
+    assert rid not in w.records
+    checked = 0
+    for pid in w.persons:
+        assert world_q.filings(w, cite(pid, f"sp_{pid}")).refused is not None, pid
+        checked += 1
+    assert checked == len(w.persons) >= 3
+
+
+def test_a_paper_is_not_destroyed_at_failure():
+    """The holder of an account about himself burns it at each band, `p_mid` standing in the same hearth: Overwhelming and Success burn it unseen
+    (`record.destroyed` alone), Partial burns it and is seen (`destroy.seen` too), Failure leaves the paper and its hold standing and is seen. A seen
+    burning teaches the one standing by the `destroy.seen` deed; at every band he holds who did it (his `seen` names the burner: there is no masking rule).
+    CONTROL: at Success and Overwhelming the bystander holds no `destroy.seen`."""
+    want = {"Overwhelming": ["record.destroyed"], "Success": ["record.destroyed"],
+            "Partial": ["record.destroyed", "destroy.seen"], "Failure": ["destroy.seen"]}
+    checked = 0
+    for band, kinds in want.items():
+        w = P.tiny_world()
+        d = SeasonDriver(w)
+        rid = _plant_account_on(w, WRITER, WRITER)
+        out = _look(w, d, Act(id="burn", actor=WRITER, verb="destroy_record", payload={"subject": rid}), band)
+        assert sorted(e.kind for e in out) == sorted(kinds), (band, [e.kind for e in out])
+        burned = "record.destroyed" in kinds
+        assert (rid not in w.records) == burned, band
+        assert (world_q.hold_force(w, rid) is not None and world_q.hold_force(w, rid).subject == WRITER) == (not burned), band
+        led = w.persons[READER].ledger
+        seen = [c for c in led if c.predicate == "destroy.seen"]
+        assert bool(seen) == ("destroy.seen" in kinds), (band, seen)
+        assert any(c.predicate == "seen" and getattr(c.value, "who", None) == WRITER for c in led), band     # present at every band: he holds who did it (no masking rule)
+        checked += 1
+    assert checked == 4

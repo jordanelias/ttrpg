@@ -7373,7 +7373,8 @@ def test_wc_the_fold_binds_what_the_person_bound(monkeypatch):
     _hold_works(w, p, "works", {"plan": "hearth", "at": "Hh"}, rec_id="rec_wc_hearth")
     _hold_works(w, p, "works", {"plan": "harbour", "at": "Hh"}, rec_id="rec_wc_harbour")
     qh = Question("q:wc_held", "need", ("rec_wc_held", "rec_wc_hearth", "rec_wc_harbour"),
-                  classes=tuple(pair for rid in ("rec_wc_held", "rec_wc_hearth", "rec_wc_harbour") for pair in world_q._class_pairs(w, rid)),      # B25.15: both pairs, `_stamped`'s
+                  classes=tuple(pair for rid in ("rec_wc_held", "rec_wc_hearth", "rec_wc_harbour") for pair in world_q._class_pairs(w, rid))      # B25.15: both pairs, `_stamped`'s
+                  + (("rec_wc_held", "Damning"),),      # v12 B26.10: `destroy_record` forms only on a `Damning` paper (`world_q.papers_damning`); this walk is of BINDING, so the held document rides that class too
                   works=(("rec_wc_harbour", "harbour"), ("rec_wc_hearth", "hearth")))
     held_walk = [c for c in decision.opening_set(p, View(p.id, [], sink.get("view_k"), qh), qh, sink)
                  if c.verb in WALK_HELD]

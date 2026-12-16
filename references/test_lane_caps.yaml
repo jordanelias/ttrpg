@@ -255,6 +255,9 @@ lanes:
       - batch: R04.c7-B26.09
         added: 2
         behaviour: 'test_vm_mat_d_paper.py (B26.09): a forge copies a held paper of each forgeable kind, lying about the one key forged_key names and carrying the band quality, and is refused on a paper not held, a kind not forgeable or a to already the true value; forge forms only on a held forgeable paper (stamped Paper, not Record), one Candidate per known person and himself'
+      - batch: R04.c7-B26.10
+        added: 2
+        behaviour: 'test_vm_mat_d_paper.py (B26.10): in the hearing world the accused is offered destroy_record only on the account that names him (Damning), and once he burns it no person of the world may cite it before the bench (world_q.filings refuses it for every speaker); a burning at Overwhelming or Success leaves record.destroyed alone, at Partial also destroy.seen, at Failure the paper and its hold stand and destroy.seen is emitted, and the person standing by holds who did it at every band'
   engine:
     base: 1043
     warrants:

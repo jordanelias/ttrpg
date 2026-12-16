@@ -841,7 +841,10 @@ rosters:
       v12 B26.09 (`14_VERBS_MATERIAL_D` §3 [ASSUMPTION; medium; Jordan to correct; revert: drop the value and `forge` declares `Record`]): `Paper` -- A PAPER OF A FORGEABLE KIND THE ASKER HOLDS
       (`queries/world_q.py::papers_held`; `data/verbs.py::PAPER_CLASS`), what `forge` is formed on. Occasion-only and no collection, `Market`'s shape; the paper is NOT also stamped `Record`, so `comply`, `carry` and `research`
       gain no formation on a writ or sheet he merely holds (`test_in09_dispensation_answer.py`: a held writ is stamped by `writs_held`'s addressee test alone).
-    values: [Office, Record, Rung, Site, Proposition, Person, Detainee, Enemy, Disputant, Holding, Founder, Target, Worn, Unfinished, Resented, Wounded, Needy, Larder, Market, Settlement, Complaint, Governor, Matter, Asker, Accusable, Paper]
+      v12 B26.10 (`14_VERBS_MATERIAL_D` §5 [ASSUMPTION; medium; Jordan to correct; revert: drop the value, and `destroy_record` back into `Fixtures withheld_verbs`]): `Damning` -- A PAPER
+      THAT NAMES ITS HOLDER (`queries/world_q.py::papers_damning`; `data/verbs.py::DAMNING_CLASS`): a Record on his own live hold whose content, as his own content claim holds it, names him (its
+      addressee, `world_q.named`, or what it is about, `person_q.ABOUT_KEYS`), what `destroy_record` is formed on. Occasion-only and no collection, `Paper`'s shape; the paper is not also stamped `Record`.
+    values: [Office, Record, Rung, Site, Proposition, Person, Detainee, Enemy, Disputant, Holding, Founder, Target, Worn, Unfinished, Resented, Wounded, Needy, Larder, Market, Settlement, Complaint, Governor, Matter, Asker, Accusable, Paper, Damning]
 
   occasion_only_classes:
     source: "v10 REM-21 (B10-05, AM-A-06's exclusion)"
@@ -872,7 +875,7 @@ rosters:
       `Detainee`, `Enemy`, `Disputant`, `Target` and `Accusable` are members because only their standing occasions
       (`detainees_held`, `enemies_heard`, `disputes_held`, `plot_targets`, `accusables_held`) stamp them: no collection is named so, so
       the own-referent term could never match them. `Worn`, `Unfinished`, `Resented` and `Wounded` (B12c.04) are members for the same reason, and `Needy` (B12c.12) and `Larder` (B12c.13), `Market` and `Settlement` (B12c.14).
-    values: [Office, Rung, Detainee, Enemy, Disputant, Target, Worn, Unfinished, Resented, Wounded, Needy, Larder, Market, Settlement, Accusable, Paper]
+    values: [Office, Rung, Detainee, Enemy, Disputant, Target, Worn, Unfinished, Resented, Wounded, Needy, Larder, Market, Settlement, Accusable, Paper, Damning]
 
   question_own_classes:
     source: "v12 B25.03 (`14_VERBS_SOCIAL2_A` edits 1 and 3; the `Matter` class)"
@@ -1746,7 +1749,7 @@ rosters:
       knot:             {why: "declined; owned by the Thread lane (A-28, B35): the row writes `Tenure.since` and no effect opens it, so it never forms [ASSUMPTION: B25.19 reads the loader's refusal, `a row that writes ... and is in none of the classes`, and lists the declined `knot` here]"}
       open_case:        {why: "`brute: seat` -- the row's `brute_note:` says what authorises the write (UNDECIDED (10))"}
       # `issue` left this class at B21.56 (BIND_D commit D3): it is drawn (`contests: "a standing"`), and a row is exactly one class.
-      destroy_record:   {why: "`brute: own` -- the row's `brute_note:` says what authorises the write (UNDECIDED (10))"}
+      # `destroy_record` left this class at B26.10 (`14_VERBS_MATERIAL_D` §5): whether a burning is seen is drawn (`contests: "a task"`), and a row is exactly one class.
 
   # B07.01 (18-A item 1): THE `Person` CELLS A `bookkeeping` ROW MAY NOT WRITE WITHOUT `brute:` -- another's body or being.
   # Read by `data/verbs.py::_bookkeeping_cells_touched` beside the two Tenure cases and `Rung.stores` it reads off the row.
@@ -4889,8 +4892,12 @@ rosters:
       (B11.59, CP-T06-01 with `16_PESSIMIST_FI_C` edits 1-2): `record.forged` (`forge`, v9 IN-45),
       `site.damaged` (`sabotage`, a place), `cover.assumed` (`conceal`, an alias: the cover
       Record), and the deeds done to a person -- `person.died`, `body.changed`, `person.captured`.
-      A covert `destroy_record` (H-75), `arrest` and a costed `surveil` (ED-FI-0009) are unbuilt
-      and belong to their own positions.
+      v12 B26.10 (`14_VERBS_MATERIAL_D` §5, H-75): `record.destroyed` (`destroy_record`, a paper
+      burned) joins: no seat does it, and a burning is found where it happened (`trail_of`'s `at`
+      side, an inquiry about the place). No masking rule exists or is added -- a person present at
+      the burning holds the attribution at every band; what separates a clean burning from a seen
+      one is the `destroy.seen` deed (Partial and Failure). `arrest` and a costed `surveil`
+      (ED-FI-0009) are unbuilt and belong to their own positions.
       THE MEMBERSHIP RULE, so the next member is decided by it and not by taste. A deed kind is
       covert when (i) no `binding_decision` row emits it, so `reach` (`event_reach`) never carries it;
       (ii) its row has no `remit:` eligibility, so it is not done through a seat and `post_remit`
@@ -4907,7 +4914,7 @@ rosters:
       `trail_of` keeps only Events a person did (a MATTER `body.changed`, from hunger, is no
       trail) and `holds_trail` excludes a finder who witnessed the deed.
       Why a trail is reachable only through a plant: see `epistemic.trail_of`.
-    values: ["record.forged", "site.damaged", "cover.assumed", "person.died", "body.changed", "person.captured"]
+    values: ["record.forged", "site.damaged", "cover.assumed", "person.died", "body.changed", "person.captured", "record.destroyed"]
 
   done_to_holder:
     source: >-

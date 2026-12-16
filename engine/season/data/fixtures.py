@@ -1374,16 +1374,16 @@ DEFAULT_FIXTURES = Fixtures(
     # -- `H-156`'s option (a), *hold it out of formation*, as a switch rather than a row edit, so the hold
     # and its release are one value and the hand-built fold is untouched (a withheld verb still executes
     # from an act that names it). Each member must be a `verb_table.yaml` verb (`opening_set` refuses
-    # another). SHIPPED naming `destroy_record` -- THE SINK ARM OFF: since IN-26 its row is formable
-    # (`A-13`'s shape), and withheld it forms for nobody, as before, so every hash is today's. `()` is THE
-    # SINK ARM ON (`H-156` option (b) for that row): a holder may burn what he holds. ED-IN-0306 phase 2 adds the
-    # four army verbs (`loop/effects_army.py`): their command is the act's payload, which no Candidate carries. [ASSUMPTION; medium;
-    # Jordan to correct; the flip ON is a separate, declared hash-moving commit, IN-52's precedent.]
-    # [JUSTIFIED: engine/season/hole_register.yaml H-156 -- the formation-policy row; (a) and (b) are both defensible and lead to different corpora, so the arm ships at (a), today's state, and (b) is the declared second point]
+    # another). v12 B26.10 (`14_VERBS_MATERIAL_D` §5, H-156 OPTION (b) SHIPPED): `destroy_record` LEFT THE TUPLE -- THE SINK ARM ON. It forms
+    # only on a `Damning` paper (a paper he holds whose content, as his own ledger holds it, names him: `queries/world_q.py::papers_damning`)
+    # and is drawn as a task (`contests: "a task"`: Partial and Failure are seen). Adding it back is the control arm (option (a), the
+    # pre-B26.10 state). ED-IN-0306 phase 2 adds the four army verbs (`loop/effects_army.py`): their command is the act's payload, which
+    # no Candidate carries. [ASSUMPTION; medium; Jordan to correct; revert: add `destroy_record` back as the first member.]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-156 -- the formation-policy row; (a) and (b) are both defensible and lead to different corpora; B26.10 ships (b) on the narrow `Damning` stamp, and (a) is the declared control]
     # B26.06 (`16_PESSIMIST_FI_D`, A-81): `reconstruct` and `thread_read` ship withheld because each carries NO typed write at any band (`verb_table.yaml`: `writes: []`), so a formed act leaves a still scene and nothing else.
     # Each product removes its row in the same change that gives it a graded band with a write: `reconstruct` -- B26.13 (the conclusion is a committed assertion); `thread_read` -- B35's `14_VERBS_PHYSICAL_D` (it reads a bond or a hazard).
     # `interview` is NOT withheld: B26.01 gave it a graded band with a write (`Person.stance` at the three engaged bands, the cost of a press).
-    withheld_verbs=("destroy_record", *ARMY_VERBS, "marshal", "surrender", "craft", "reconstruct", "thread_read"),   # `H-156`, swept ("destroy_record", *ARMY_VERBS, "marshal", "surrender", "craft", "reconstruct", "thread_read") (SHIPPED) / ("destroy_record", *ARMY_VERBS, "marshal", "surrender", "craft") (control: the arm without the two inquiry rows, B26.06's predecessor) / (*ARMY_VERBS, "marshal", "surrender", "craft") (the sink arm: it also un-withholds the new verbs, so a destroy_record sink measurement on it carries the marshal fan and `craft`'s formation on every referent, B12c.25); `marshal` (CP-T04-02, `H-361`), `surrender` (CP-T04-07) and `craft` (CP-T08-04, B12c.25: its cell reads UNKNOWN person-side, so it forms on every referent) ship withheld so the season is EQUAL at shipped, each flip a separate declared mover
+    withheld_verbs=(*ARMY_VERBS, "marshal", "surrender", "craft", "reconstruct", "thread_read"),   # `H-156`, swept (*ARMY_VERBS, "marshal", "surrender", "craft", "reconstruct", "thread_read") (SHIPPED, B26.10: the sink arm on) / ("destroy_record", *ARMY_VERBS, "marshal", "surrender", "craft", "reconstruct", "thread_read") (control: the burning held out, B26.09's state) / ("destroy_record", *ARMY_VERBS, "marshal", "surrender", "craft") (control: also the arm without the two inquiry rows, B26.06's predecessor); `marshal` (CP-T04-02, `H-361`), `surrender` (CP-T04-07) and `craft` (CP-T08-04, B12c.25: its cell reads UNKNOWN person-side, so it forms on every referent) ship withheld so the season is EQUAL at shipped, each flip a separate declared mover
     # `H-356` (v11 CR-55). HOW MANY SEASONS AFTER ITS OWN A DOCKET ITEM MAY BE HELD BEFORE MATTER LAPSES IT
     # (`matter.lapsed`, `loop/matter.py`; age read off the item's docketing Event or Date by
     # `queries/world_q.py::lapsing_items`, nothing stored). An item whose party has died, whose venue

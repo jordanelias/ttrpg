@@ -90,7 +90,7 @@ from ...data.requires import READS_OTHERWISE_STEM                       # B25.16
 from ...data.rosters import (AUTHORITY_BY_FACTION, DIFFICULTY_LEVELS, GROUNDS, ISSUE_RUNGS, MATTERS, PROCEEDING_ENDS, PROCEEDING_MOVES,
                              RUNG_KINDS, matter_of_record)
 from ...data.rosters import ACT_WHEN_KEYS, FACTION_BY_PROP, capability_rows, obstacle_bound, require_use_site, roster, when_holds
-from ...data.verbs import BACKED_VERBS, FORM_INQUIRY, LARDER_CLASS, NEEDY_CLASS, PROCEEDS_DOCKET, RESENTED_CLASS, SAID_KEY, SOCIAL_ROLL_PROVIDER, VERB_CAPABILITY, VERB_TABLE, WORN_CLASS, WOUNDED_CLASS, _OPENERS_FROM_EFFECTS
+from ...data.verbs import BACKED_VERBS, DAMNING_CLASS, FORM_INQUIRY, LARDER_CLASS, NEEDY_CLASS, PROCEEDS_DOCKET, RESENTED_CLASS, SAID_KEY, SOCIAL_ROLL_PROVIDER, VERB_CAPABILITY, VERB_TABLE, WORN_CLASS, WOUNDED_CLASS, _OPENERS_FROM_EFFECTS
 from ...epistemic import NOTICE_ROLL, trail_concealment
 from .edge import CAPABILITY, EDGE, _capability_levels, _edge_levels  # (moved: see edge.py)
 from ...gaps import InstrumentDefect, Unspecified
@@ -717,6 +717,9 @@ def _read_social_roll(w: Any, claimants: list, *, verb: str = "",
     if _guards_a_fabric(verb):                                                  # B12c.08: a sabotage is made harder by the sworn weight at the fabric's rung (OBS member 22)
         site = w.sites.get(subject)
         counts.update(watch=0 if site is None else guard_weight(w, site.rung))
+    if _burns_a_paper(verb):                                                    # B26.10: a burning is made harder by who stands by (OBS member 22): the others present at his rung
+        here = place_of(w, claimants[0])
+        counts.update(watch=0 if here is None else max(0, sum(1 for x in dict.fromkeys(presence(w, here)) if x in w.persons) - 1))
     if _carries_a_store(verb):                                                  # B12c.12: a store move is made harder by how far it is carried (OBS member 20)
         counts.update(distance=_carriage_of(w, actor, via, subject))
     if _takes_from_a_larder(verb):                                              # B12c.13: a requisition is made harder by how much of the larder it asks (OBS member 5)
@@ -1079,6 +1082,13 @@ def _guards_a_fabric(verb: str) -> bool:
     `Resented` (`data/verbs.py::RESENTED_CLASS`), so `watch` (OBS member 22, `world_q.guard_weight` of the site's rung) is a term of its obstacle and no other row's."""
     row = VERB_TABLE.get(verb)
     return row is not None and row.referent_class == RESENTED_CLASS
+
+
+def _burns_a_paper(verb: str) -> bool:
+    """DOES AN ACT OF `verb` BURN A PAPER THAT NAMES ITS HOLDER, BEFORE WHOEVER STANDS BY (v12 B26.10)? `_guards_a_fabric`'s shape: read off the row's referent class, never a verb's
+    name -- the row is offered to `Damning` (`data/verbs.py::DAMNING_CLASS`), so `watch` (OBS member 22) is a term of its obstacle, counted as the others present at his rung."""
+    row = VERB_TABLE.get(verb)
+    return row is not None and row.referent_class == DAMNING_CLASS
 
 
 def _carries_a_store(verb: str) -> bool:

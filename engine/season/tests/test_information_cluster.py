@@ -449,8 +449,9 @@ def test_20iii_destroy_ends_a_sheet_and_its_hold_and_the_belief_survives_but_no_
     assert "record.destroyed" not in _kinds(stranger) and rec.id in w.records, _kinds(stranger)
     assert set(_kinds(stranger)) <= set(VERB_TABLE["destroy_record"].emits_on_refusal), _kinds(stranger)
     hold = world_q.hold_force(w, rec.id)
-    out = _fold(w, SeasonDriver(w), Act(id="burn1", actor="p_low", verb="destroy_record",
-                                        payload={"subject": rec.id}))
+    # v12 B26.10: the burning is drawn (`contests: "a task"`), so the holder's act is folded at a planted `Success` (`test_playable_inquiry._look`), the band that burns it unseen.
+    from .test_playable_inquiry import _look
+    out = _look(w, SeasonDriver(w), Act(id="burn1", actor="p_low", verb="destroy_record", payload={"subject": rec.id}), "Success")
     assert "record.destroyed" in _kinds(out), _kinds(out)
     assert rec.id not in w.records and hold.until == w.tick and not hold.live
     assert _content_claims(w.persons["p_low"], rec.id) == belief, "the belief burned with the page"

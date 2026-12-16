@@ -50,8 +50,8 @@
 # naming the row (`data/verbs.py::_load_verb_table`).
 #
 # The flat `emits_on_refusal` rule (invariant 4) covers every failable clause, not only a `requires`.
-# STILL OPEN: eligibility itself can decline -- `destroy_record` declines on BOTH its alternatives (H-75)
-# and can never fire -- and no row declares an eligibility-refusal kind. The fold's `act.ineligible`,
+# STILL OPEN: eligibility itself can decline (`destroy_record` declined on both its placeholder alternatives until
+# v12 B26.10 dropped them, H-75) -- and no row declares an eligibility-refusal kind. The fold's `act.ineligible`,
 # `act.refused` and `attempt.refused` are the declared column `rosters.yaml: fold_kinds` and members of the
 # derived roster (`data/verbs.py::EVENT_KINDS`), which `loop/resolve.py::_act_events` holds the fold to; a
 # flat row with two or more failable clauses may declare ONE refusal kind (`data/rosters.py::PERSON_DEMANDED`,
@@ -435,14 +435,20 @@ verbs:
     source:      "ARCHITECTURE_V2.md §E3, transcribed"
   - verb:        "destroy_record"
     public:      false
+    difficulty:  "plain"
+    difficulty_note: "v12 B26.10 (`14_VERBS_MATERIAL_D` §5): `plain`, PLUS the obstacle's `watch` term (OBS member 22, `sabotage`'s): `Fixtures.watch_step` x (the persons present at his rung - 1) (`seam/wrappers/sigma.py::contest_input`, read for a row offered to `Damning`), so a paper burned before others is harder to burn unseen; `watch_step` ships 0.0 (H-554), so the term weighs nothing until B98 sets it."
+    capability:  "none"
+    capability_note: "v12 B26.10: burning a paper draws on no skill; the draw is whether it is seen (`sabotage`'s untrained `pool_default`)."
     stratum:     "uncontested_material"
-    eligibility: ["own", "hold:<record>", "presence"]
-    eligibility_note: "v9 IN-26 (BOUND-PAPER; `A-13`'s held shape, H-75's re-scoped half): `own` FIRST (`give`'s order; `transfer` lists `remit:issue` before it). §E3's two alternatives stay and still decline (both placeholders, `H-75`); what they meant -- the actor holds the Record -- is the typed cell's `held_by` conjunct below, which binds the act's `subject`, so the placeholder is answered by the cell and not by guessing which object a `hold:<record>` named."
+    contests:    "a task"
+    contests_note: "v12 B26.10 (`14_VERBS_MATERIAL_D` §5; `U5c_VERBS_residue` §1 shape (b), `sabotage`'s precedent): `a task` is the prize of a drawn act with nobody opposite whose bands write different cells -- Overwhelming, Success and Partial burn the paper, Failure does not, and Partial and Failure also emit `destroy.seen` (a deed naming the burner, deposited to those present, A-81). No masking rule: a person present holds the attribution at every band (`04` §C.6, covertness is presence). Not a `graded_tasks` member. [ASSUMPTION; medium; Jordan to correct; revert: `contests:` out, `writes:`/`emits:` flat]"
+    eligibility: ["own"]
+    eligibility_note: "v12 B26.10 (H-156 option (b), H-75): `own` ALONE. §E3's two placeholders (`hold:<record>`, `presence`) left the list: both declined for every actor (H-75); what they meant -- the actor holds the Record -- is the typed cell's `held_by` conjunct below, and who stands by is the witness question the bands answer."
     beneficiary: "actor"
-    brute:       "own"
-    brute_note:  "he holds it (`requires`); what it leaves is a witness question"
-    governing_note: "B05.25 (`proposals/2026-11-13-verb-governing-attributes.md` §2) [ASSUMPTION; medium; Jordan to correct at BA1.13]."
-    requires:    "the subject is a Record, and the actor holds it"
+    governing:   [attr.body.agility, attr.mind.acuity]
+    opposed_attribute: attr.spirit.will
+    governing_note: "B05.25 (`proposals/2026-11-13-verb-governing-attributes.md` §2) [ASSUMPTION; medium; Jordan to correct at BA1.13]. v12 B26.10: `brute: own` (with its note, *he holds it; what it leaves is a witness question*) left the row -- a brute verb never rolls, and the witness question is now the draw; `sabotage`'s pair (a covert hand at a thing), and `opposed_attribute` because the loader asks it of every row on a `pool` prize; nobody stands opposite (`a task`), so it is read by nothing. [ASSUMPTION; medium; Jordan to correct; basis: `sabotage`'s row]"
+    requires:    "the subject is a Record, the actor holds it, and the actor is one person"
     requires_typed:
       all:
         - form:      existence
@@ -451,13 +457,26 @@ verbs:
         - form:      relation
           of:        subject
           relation:  held_by
-    requires_typed_note: "v9 IN-26: `give`'s first two conjuncts, for `give`'s reasons (`A-13`, plan position `14`'s measured shape): `existence` of `subject` kind `Record` (a document, not a seat, a rung or a Proposition -- a Proposition is never destroyed, §14) and `relation` of `subject` `held_by` (the actor holds it). The bound `subject` is what `loop/effects_information.py::_eff_destroy_record` destroys; the `record` payload key it read before is gone, since no Candidate carries it. WHETHER A PERSON FORMS IT is not this cell's: `opening_set` forms it only on a referent the person holds (`OwnStateReader`'s `held_by`, asked of this cell) and not at all while `Fixtures withheld_verbs` names it (H-156 option (a), shipped -- the sink arm OFF)."
-    writes:      ["Record.exists"]
-    emits:       ["record.destroyed"]
+        - form:      relation
+          of:        actor
+          relation:  individual
+    requires_typed_note: "v9 IN-26: `give`'s first two conjuncts, for `give`'s reasons (`A-13`): `existence` of `subject` kind `Record` (a document, not a seat, a rung or a Proposition -- a Proposition is never destroyed, §14) and `relation` of `subject` `held_by` (the actor holds it). The bound `subject` is what `loop/effects_information.py::_eff_destroy_record` destroys. v12 B26.10 adds `fight`'s `individual` conjunct of `actor` (a cohort burns no paper). WHETHER A PERSON FORMS IT is `opening_set`'s: only on a `Damning` referent (`referent_class`, below)."
+    writes:
+      Overwhelming: ["Record.exists"]
+      Success:      ["Record.exists"]
+      Partial:      ["Record.exists"]
+      Failure:      []
+    emits:
+      Overwhelming: ["record.destroyed"]
+      Success:      ["record.destroyed"]
+      Partial:      ["record.destroyed", "destroy.seen"]
+      Failure:      ["destroy.seen"]
     emits_on_refusal: ["destroy.refused"]
+    refusal_note: "One flat kind (a shape-(b) row): the subject is no Record, he does not hold it, he is not one person, or the paper is gone by the write."
+    referent_class: Damning
+    referent_class_note: "v12 B26.10 (`14_VERBS_MATERIAL_D` §5 [ASSUMPTION; medium; Jordan to correct; revert: drop this key and withhold the verb (`Fixtures withheld_verbs`)]): FORMED ONLY ON A PAPER THAT NAMES ITS HOLDER -- the Records `queries/world_q.py::papers_damning` stamps: on his own live hold, whose content as his own content claim holds it names him (its addressee or what it is about). A paper he holds that names somebody else is no reason to burn it."
     grade:       "ruled"
     grade_note:  "`ruled`: W2 landed Part D's five `Record` rows, which are the verb's table (V2 §E3 had a Part B defect id, `D7`, in the grade column)."
-    formation_decline_note: "v9 IN-26 (BOUND-PAPER): THE HOLD IS AN ARM, NOT THE ROW. The row is typed and `own`-eligible (above), so a hand-built `destroy_record` executes through the fold; FORMATION is decided in `decision/options.py::opening_set` by two reads: `OwnStateReader`'s `held_by` (it forms only on a referent the person himself holds -- his own live `hold` edge, never every referent) and `Fixtures withheld_verbs` (H-156 option (a) as a switch: SHIPPED naming this verb, so nobody forms it; `()` is the sink arm, H-156 option (b) for this row). [ASSUMPTION; medium; Jordan to correct; revert: drop the row's `own` and cell, and the fixture's member with them.]"
     source:      "ARCHITECTURE_V2.md §E3, transcribed"
   - verb:        "determine"
     public:      true
