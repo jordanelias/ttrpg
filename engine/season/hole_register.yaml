@@ -9663,6 +9663,19 @@ rows:
     cite:      "MEASURED at B51.06's build, seed 0, `proceeding_input` calls whose strife key was not `peace`: 291/291, 1011/1011, 2740/2740 at one, two and four seasons (the commit body)."
     source:    "workplan v16 B51.06 (v14 B51.06; R01.motion's H block)"
 
+  - id:        H-1155
+    tier:      1
+    hole:      "SHOULD A GATHERING COUNT CO-FACTION OFFICERS AT THE PLAIN JOIN BAR? (v16 B51.04 against B51.11; coordinator ruling 2026-12-16: B51.04's side gate is the one owner of the predicate and B51.11 calls it; a design call for Jordan). B51.04's text makes `betrayal_band` (2.0) the bar for a holder whose faction the person shares by seat; B51.11's SOURCE measured 'small Church seats in the court settlement' firing at bar 0.5, evidently without that gate. Through the one predicate no gathering forms at seeds 0-2, four seasons."
+    kind:      "RULING"
+    owner:     "`engine/season/queries/person_q.py::aggrieved_toward` the one predicate (the side gate); `engine/season/queries/world_q.py::aggrieved_share` and `_gathered_at` call it; `Fixtures.betrayal_band`, `gathering_band`, `gathering_join`, `gathering_floor` (H-1151..H-1153)"
+    grade:     "assumption"
+    default:   "left as built: the side gate stands and the gathering calls it (`[ASSUMPTION; medium; Jordan to correct; revert: gathering_band None]`; the gathering line reads 0 and P8 reverts the mechanism at the slice close if a merged-tree re-read still reads 0)"
+    site:      "person_q.aggrieved_toward's bar choice, read by `_gathered_at` once per seat"
+    sweep:     ["betrayal_band 2.0 (SHIPPED: gate on)", "betrayal_band None (attribution arm only)", "gathering_join 2.0"]
+    unblocks:  "whether the gathering's intended population is the commoners under a seat or also the officers of the holder's own faction (cardinals under a cardinal); until ruled B51.11's line is 0"
+    cite:      "MEASURED at four seasons, seeds 0/1/2: gathering stamps 0/0/0 with the gate, 95/0/99 with `betrayal_band` None (reaching 7/0/6 persons, seats at shares 0.4 to 0.7), riot.made 1/0/2 with it off; control (`gathering_band` None) hash equal to the shipped arm; best seat with 3 or more counted 0.273 (off_guild_comptroller), the king 0.087 (11 of 85); the Church seats at terr_T9 pass 0.5 in numbers but most of the persons past it are co-faction (off_cardinal_prudence 7 of 9 past 0.5, 5 co-faction, 2 counted)."
+    source:    "workplan v16 B51.11 (v14 B51.04, B51.11; R01.motion's H block)"
+
   - id:        H-1261
     tier:      1
     hole:      "HOW ILL A TENDERED DOCUMENT'S TERMS SIT WITH ITS RECEIVER. `Fixtures.unwelcome_step`, the obstacle one unit of the receiver's hostile valuation of a document's terms against his own pursuits is worth in the term `unwelcome` (OBS §2 member 19; S1-B §1, `give`'s draw). S1-B names the member and the fixture and no value, so it ships at its control 0."
