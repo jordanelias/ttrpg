@@ -39,8 +39,8 @@ from ..data.requires import (
 from ..data.rosters import (
     ABSENT_PREDICATE, CASE_KIND, CONTINUATION_TIES, EFFECT_ADJOURN, PROCEEDING_MOVES, SUCCESSIONS,
     ARMS_KINDS, CONVICTION_MOVED, BAN_KIND, CHALLENGE_KIND, DEGREE_STEP, DETAIN_KIND, DOMINANCE_KINDS, ENDING_ALL_KINDS, ENDING_ANY_ONE, ENDING_BEAT, ENDING_BENCH, ENDING_CARD, ENDING_EXCHANGE, ENDING_HEAD, ENDING_SITTING, ENDING_VERDICT, ENDINGS, FACTION_BY_PROP, HEAD_SEAT, HUNGER_BANDS,
-    DECLARED, GROWN_KINDS, INVESTED, SEASONS_OF_YEAR, SEASON_BAND_FACTORS, SEASON_TERMS,
-    MARCH_TARGET_KINDS, MATTERS, PROPOSITION_MATTER, matter_of_record, OCCASION_ONLY_CLASSES, ORDER_AT_KEY, ORDER_KIND, PROCLAIMED, QUESTION_SOURCES, RECORD_CONTENT, RECORD_KINDS,
+    DECLARED, GROWN_KINDS, INVESTED, SEASONS_OF_YEAR, WON, SEASON_BAND_FACTORS, SEASON_TERMS,
+    MARCH_TARGET_KINDS, RAZE_TARGET_KINDS, MATTERS, PROPOSITION_MATTER, matter_of_record, OCCASION_ONLY_CLASSES, ORDER_AT_KEY, ORDER_KIND, PROCLAIMED, QUESTION_SOURCES, RECORD_CONTENT, RECORD_KINDS,
     RESOLUTION_KIND, RESOLUTION_SEAT_KEY, SEAT_LARDER_REACH,
     RECIPES, RESTRAINT_KINDS, RUNG_KINDS, SITE_KINDS, STAKES_KEY, STANDING_CROSSED, SUBTREE_OCCUPATION_KINDS, TALLY_AXES, TENURE_KINDS, TITLE_DOMAINS,
     FACTION_CREED, faction_prop_id, factions_compatible, is_faction_proposition, settlement_rung_id,
@@ -65,7 +65,7 @@ from ..data.verbs import (
     ANSWERS_KEY, CITED_KEY, CITES_KEY, CONCLUDED_STEM, DECLARED_CLASSES, DETAINEE_CLASS, TARGET_CLASS, DETAINEE_REMIT_ACTS, DISPUTANT_CLASS,
     ENEMY_CLASS, FILING_VERBS, FOUNDER_CLASS, FOUNDING_REMIT_ACTS, HOLDING_CLASS, HOLDING_RECORD_KINDS, CONVENING_REMIT_ACTS, PROCEEDS_DOCKET,
     RECORD_REFERENT_KINDS, RECORD_SUBKINDS_BY_VERB, RUNG_REMIT_ACTS, SEIZE_REMIT_ACTS, WAR_REMIT_ACTS, LARDER_CLASS, LARDER_REMIT_ACTS, MARKET_CLASS,
-    NEEDY_CLASS, NEEDY_REMIT_ACTS, RESENTED_CLASS, SETTLEMENT_CLASS, UNFINISHED_CLASS, VERB_TABLE, WARRANT_SOURCED, WORN_CLASS, WOUNDED_CLASS,
+    FIELD_CLASS, NEEDY_CLASS, OCCUPIED_CLASS, NEEDY_REMIT_ACTS, RESENTED_CLASS, SETTLEMENT_CLASS, UNFINISHED_CLASS, VERB_TABLE, WARRANT_SOURCED, WORN_CLASS, WOUNDED_CLASS,
     _OPENERS_FROM_EFFECTS, UNLICENSED_KINDS, COMPLAINT_CLASS, GOVERNOR_CLASS, MATTER_CLASS,
     NEW_ITEMS_KEY, ACCUSABLE_CLASS,
     DOCKET_KIND, DOCKET_PETITION, DOCKETING_KINDS, FIRED_KIND,       # B27.31: moved to `data/verbs.py`, re-bound by name
@@ -121,7 +121,7 @@ from ..state.containment import RESIDE_KIND, _refuse_two_residences, lives_in
 # the seat-authority predicates the `basis` form's stems read (`WorldReader.read`, below).
 from ..state.gate import BENCH_BASIS, CONFIRMED_BASES, SEAT_DISPOSAL, claimable_seats, may_determine, may_dismiss, may_elect, may_fill, may_revoke, purview_of, purview_reaches, scope_reaches, sits_over
 # v11 CR-25: conjuncts (i) and (iv) of a founding, asked by `founds_over` below.
-from ..state.gate import holdings_of, in_holdings, is_sworn_to, seat_faction, seat_on_parent_of
+from ..state.gate import MUSTER_ACT, holdings_of, in_holdings, is_sworn_to, seat_faction, seat_on_parent_of
 # ⚠ AND `sworn_to` BY THE SAME ROUTE (v9 IN-40, `H-101`): THE QUERY OF THE LIVE `oblige` EDGES SWORN
 # TO A SEAT. `purview_reaches`' oblige clause asks it, and the gate may not import this module, so
 # its one body lives in `state/gate.py`; `world_q.sworn_to is gate.sworn_to`. `establishment_of`
@@ -3226,6 +3226,61 @@ def march_at_band(w: World, place: str, band: str):
     return next((a for a, subj in _march_acts_this_tick(w, band) if subj == place), None)
 
 
+def occupying_faction(w: World, via: str, rid: str, unheld: bool = False) -> Optional[str]:
+    """THE LICENCE OF OCCUPATION (#453 §10.4 steps 8 and 11), the one reading `seize` (a Rung) and `raze` share:
+    the faction of the exercised seat `via`, when it OCCUPIES the place `rid` (`world_q.occupies`, the one
+    reading of that: mustered under a settlement, arrived at a territory, and a taken territory's settlements
+    with it) and the place is held by ANOTHER faction (`holder_faction_of`).
+    `unheld=True` (`seize`'s Rung half; `09_WR_world_motion` edit 2) also passes a place NOBODY holds, on the same
+    occupation: the rule for held land is the rule for unheld land. `raze` leaves it `False` and keeps its decline.
+    `None` -- the licence fails -- for a subject that is no Rung or no `march_target_kinds` kind, a seat with
+    no faction, a place nobody holds (H-166: who holds an unheld place is unruled; passed when `unheld`) or the seat's own
+    faction holds, or a faction that does not occupy it. A defended territory therefore stays its holder's AGAINST A
+    MARCH: one that lost never arrived, so nothing occupies and nothing is seized. Occupation is PRESENCE (R-6, ruled
+    for settlements at #453), so people placed on a territory by other means (a `move`) occupy it as well; that is the
+    settlement rule's own weakness carried to the larger prize, named in `HANDOFF_MB.md`, not closed here. A held TOWN taken
+    without a won field this lap goes to the faction with strictly more persons mustered there (CP-T09-04 (b), Pax Pamir's rule);
+    after a won field the licence is unchanged; a territory's is `occupies` alone. An UNHELD town (`unheld=True`) has no holder to outnumber, so the seat's
+    people there must be strictly more than EVERY other faction's `mustered` there (B21b.06, CP-T09-04 (a); HR-4's first residue: every mustered faction counts;
+    its second, two armies arriving at one empty target, is a stated limit -- the licence goes to the one faction that outnumbers). B21b.04, the limit: "a won field" is a `field.won` in `w.log` at this `w.tick` whose causing
+    `march` named the place (`world_q.march_at_band`; an Event carries no payload, the act's `subject` is the field's rung), and the log takes a lap's
+    Events at the lap's END (`loop/driver.py`), so it reads the tick's EARLIER laps, never the lap folding now -- which a `seize` of the same lap precedes,
+    RESOLVE before ENCOUNTER, so it could not have read it either. The seat's side is `seat_people_at` (the faction's members and the seat's sworn there), the
+    holder's `mustered`; for a settlement held through a taken territory the territory is read too (either place licenses). THE WON FIELD IS READ OFF THE SEASON'S EARLIER LAPS: a field won in a season's LAST lap exempts nothing, and the next season's seizure meets the plurality against defenders the win did not remove. Every decline is a `NO_CHANGE` at the effect, so the order of these tests is not observable; a caller adds its own declines (`seize`: the actor must be
+    committed to the seat's faction, and `may_seize` over the hold it replaces)."""
+    rung = w.rungs.get(rid)
+    mine = seat_faction(w, via)
+    if rung is None or rung.kind not in MARCH_TARGET_KINDS or mine is None:
+        return None
+    holder = holder_faction_of(w, rid)
+    if holder == mine or (holder is None and not unheld):
+        return None
+    # B21.79 (CP-T09-07 (b)): the seat's sworn men present at a settlement are presence as its faction's members are
+    # (`world_q.seat_people_at`); a territory is occupied by standing AT it, which the union does not widen.
+    town = rung.kind in SUBTREE_OCCUPATION_KINDS
+    people = seat_people_at(w, via, rid) if town else []
+    if not (occupies(w, rid, mine) or people):
+        return None
+    # B21b.04, a TOWN: the plurality is read at the town and, for a town held only THROUGH a taken territory (`occupies`' held-through limb), also at that
+    # territory, where the army stands; either place licenses, so more presence never revokes a licence. A won field at either place exempts it. The count at
+    # the territory is the subtree's (the holder's people in the territory's other towns count against the army), a harder test than seizing the territory
+    # itself, which `occupies` alone licenses [ASSUMPTION; medium; Jordan to correct; revert: the plurality at every held place, or at the town alone].
+    if town:
+        held = governing_hold(w, rid)
+        places = [rid] + ([held.object] if held is not None and held.object != rid and occupies(w, held.object, mine) else [])
+        # B21b.06 (CP-T09-04 (a), HR-4's first residue; [ASSUMPTION; medium; Jordan to correct; revert: an unheld town's rival count 0, one seat person licenses it]): an
+        # UNHELD town (`unheld`, B12a) has no holder's people to outnumber, so the seat's people there must outnumber EVERY other faction mustered there --
+        # the rival is the most of them (`faction_props`, the one owner of what a faction is); a held town's rival is still the holder's alone.
+        def rivals(at: str) -> int:
+            if holder:
+                return len(mustered(w, at, holder))
+            return max((len(mustered(w, at, f)) for f in faction_props(w) if f != mine), default=0)
+        if not any(march_at_band(w, at, WON) or len(people if at == rid else seat_people_at(w, via, at)) > rivals(at)
+                   for at in places):
+            return None
+    return mine
+
+
 def siege_pressed_by(w: World, place: str):
     """THE THREAT A `surrender` ANSWERS (CP-T04-07, AM-C-12): the `march` Act whose `Invested` band pressed a siege on `place`
     THIS SEASON -- `march_at_band(place, Invested)` -- or `None`. The Act, not its actor: the actor is who receives the place, and `via`
@@ -5500,6 +5555,75 @@ def places_named(w: World, p: Person, named: Optional[frozenset] = None) -> tupl
     return tuple(sorted(r for r in cands if r not in under))
 
 
+def is_field_kind(w: World, rung: str) -> bool:
+    """A RUNG A FIELD CAN BE FOUGHT FOR (B22.29): `rung` exists and is of a `rosters.yaml: march_target_kinds` kind. The one reading of the roster; `field_defender`'s first test and
+    `loop/sides.py::sides_of`'s refusal of a target outside it (H-149) both ask it."""
+    r = w.rungs.get(rung)
+    return r is not None and r.kind in MARCH_TARGET_KINDS
+
+
+def field_defender(w: World, via: str, rung: str) -> Optional[str]:
+    """THE ONE OWNER OF WHO DEFENDS THIS GROUND AGAINST THIS SEAT (B22.29, `14_VERBS_PHYSICAL_B` B1; `U5b_VERBS_military_physical_residue` §2 edit 1), with no war test:
+    `None` unless `rung` is a field kind (`is_field_kind`) and the seat `via` has a faction; the HOLDER faction when it is not the marcher's; when the holder is the marcher's
+    own faction or nobody, the faction MUSTERED there that the marcher's faction is `at_war` with, if any (a relief), else `None`. A holder who has given leave
+    (`passage_granted`, U5d decision 5) is not yet read: that term is B23's, and until it lands no leave stands. `loop/sides.py::sides_of` (who is opposed) and
+    `fields_in_reach` (who may be marched on) both ask this, so a march is formed on exactly the ground it would be opposed on."""
+    mine = seat_faction(w, via)
+    if mine is None or not is_field_kind(w, rung):
+        return None
+    holder = holder_faction_of(w, rung)
+    if holder is not None and holder != mine:
+        return holder
+    return next((f for f in sorted(faction_props(w)) if f != mine and at_war(w, mine, f) and mustered(w, rung, f)), None)
+
+
+def fields_in_reach(w: World, p: Person, named: Optional[frozenset] = None) -> tuple:
+    """THE PLACES `p` MAY MARCH ON (B22.29; [ASSUMPTION; medium; Jordan to correct; revert: `march` declares `Rung` again and drop the term in `questions_for`]), sorted by id: the
+    war's target set (`war_fields`, which names enemy towns his ledger never did, and stays the one owner of them) and the Rungs `places_named` reads from his own ledger for which
+    a live seat of his granting `MUSTER_ACT` gets a `field_defender` who is among the factions he knows he is at war with (`_wars_known`, the knowledge test `enemies_heard`
+    shares). A person forms a march only against a faction he knows he is at war with; A-74's second occasion (a claim or grievance against the holder) reads nothing until FA
+    names the acts that count and gives them a reader. Stamped by `questions_for` as `Field`, occasion-only, so `places_named`' own `Rung` stamp never reaches `march`. `()` in
+    every world with no war Proposition he has heard of or is a party to."""
+    out = set(war_fields(w, p)) | set(uncontrolled_in_purview(w, p))
+    foes = _wars_known(w, p)
+    if foes:
+        seats = [t.object for t in p.tenures if t.kind == "hold" and t.live and t.object in w.offices and MUSTER_ACT in t.granted_acts]
+        out.update(r for r in places_named(w, p, named) if any(field_defender(w, v, r) in foes for v in seats))
+    return tuple(sorted(out))
+
+
+def may_ruin(w: World, via: str, rid: str) -> bool:
+    """THE LICENCE `raze` ASKS, for formation (`towns_occupied`) and, from B22.31, for the effect: one owner (B22.30, `U5b_VERBS_military_physical_residue` §3, A-73). The seat's faction is
+    `mustered` at `rid`, a `raze_target_kinds` kind, AND EITHER it occupies it (`occupying_faction`: another faction holds it) OR it holds it by a hold whose opening Event is a `rung.seized`
+    caused by an act of a seat of that faction (`attribution.causing_act`: *what he took, while it is in his hand*). Once he confers the place onward, or it passes from him, the
+    holder arm closes for him: the hold he holds then was opened by another act. Resolver-side only (`04` §B.9)."""
+    mine = seat_faction(w, via)
+    if mine is None or rid not in w.rungs or w.rungs[rid].kind not in RAZE_TARGET_KINDS or not mustered(w, rid, mine):
+        return False
+    if occupying_faction(w, via, rid) is not None:
+        return True
+    if holder_faction_of(w, rid) != mine:
+        return False
+    held = governing_hold(w, rid)
+    if held is None:
+        return False
+    for e in reversed(w.log):
+        if e.kind == "rung.seized" and any(c.subject == held.id for c in e.changes):
+            a = causing_act(w, e)
+            return a is not None and seat_faction(w, a.via) == mine
+    return False
+
+
+def towns_occupied(w: World, p: Person) -> tuple:
+    """THE TOWNS A SEAT OF `p`'S GRANTING `MUSTER_ACT` MAY RUIN (B22.30; [ASSUMPTION; medium; Jordan to correct; revert: drop the term in `questions_for` and `raze`'s `referent_class`]),
+    sorted by id: the `raze_target_kinds` Rungs for which `may_ruin` holds. Stamped by `questions_for` as `Occupied`, occasion-only. `()` for everyone who holds no such seat and for every
+    realm in which no army stands in a town."""
+    seats = [t.object for t in p.tenures if t.kind == "hold" and t.live and t.object in w.offices and MUSTER_ACT in t.granted_acts]
+    if not seats:
+        return ()
+    return tuple(sorted(r.id for r in w.rungs.values() if r.kind in RAZE_TARGET_KINDS and any(may_ruin(w, v, r.id) for v in seats)))
+
+
 def propositions_heard(w: World, p: Person) -> tuple:
     """THE PROPOSITIONS `p` HAS HEARD OF FROM ANOTHER (v11 CR-28, G-04 (a); CP-T02-05's re-take folded in;
     [ASSUMPTION; medium; Jordan to correct; revert: drop the term in `questions_for`]), sorted by id: the
@@ -6028,6 +6152,31 @@ def matters_awaiting(w: World, p: Person) -> tuple:
     return tuple(out)
 
 
+def _wars_known(w: World, p: Person) -> frozenset:
+    """THE FACTIONS AT WAR WITH `p`'S, OVER A WAR HE KNOWS OF (B22.29, factored out of `enemies_heard`, its one other reader `fields_in_reach`): a `WAR_MOOD`
+    Proposition naming `p`'s faction (`faction_holding`) and another, `at_war` between the two, whose id is among `ledger_names` of his own ledger or on a live edge
+    of his. `frozenset()` for a person in no faction and in every world with no war Proposition."""
+    wars = [x for x in w.propositions.values() if x.mood == WAR_MOOD]
+    if not wars:
+        return frozenset()
+    mine = faction_holding(w, p.id)
+    if mine is None:
+        return frozenset()
+    known = None
+    foes = set()
+    for x in wars:
+        if mine not in (x.subject, x.value):
+            continue
+        other = x.value if x.subject == mine else x.subject
+        if other == mine or not at_war(w, mine, other):
+            continue
+        if known is None:
+            known = ledger_names(p.ledger) | {t.object for t in p.tenures if t.live}
+        if x.id in known:
+            foes.add(other)
+    return frozenset(foes)
+
+
 def enemies_heard(w: World, p: Person) -> tuple:
     """THE PERSONS OF A FACTION AT WAR WITH `p`'s, OVER A WAR HE KNOWS OF (v11 CR-87, the WAR context of
     `rosters.yaml: violence_contexts` [ASSUMPTION; medium; Jordan to correct; revert: `()`, and `war` names
@@ -6042,24 +6191,7 @@ def enemies_heard(w: World, p: Person) -> tuple:
     (`decision/options.py::opening_set`) reads it. `()` for a person in no faction (or two) and in every world
     with no war Proposition -- every world this tree's world-gen builds before CR-91 -- and then
     `questions_for`' output is byte-identical."""
-    wars = [x for x in w.propositions.values() if x.mood == WAR_MOOD]
-    if not wars:
-        return ()
-    mine = faction_holding(w, p.id)
-    if mine is None:
-        return ()
-    known = None
-    foes = set()
-    for x in wars:
-        if mine not in (x.subject, x.value):
-            continue
-        other = x.value if x.subject == mine else x.subject
-        if other == mine or not at_war(w, mine, other):
-            continue
-        if known is None:
-            known = ledger_names(p.ledger) | {t.object for t in p.tenures if t.live}
-        if x.id in known:
-            foes.add(other)
+    foes = _wars_known(w, p)
     if not foes:
         return ()
     return tuple(sorted(q for q in w.persons if q != p.id and faction_holding(w, q) in foes))
@@ -6639,7 +6771,7 @@ OCCASION_TERMS = (
     "grievance_creed", "war_field", "claim_creed", "occasion_referent", "declare", "tally", "heir",
     "detainee", "dispute", "accusable", "plot_target", "founder", "enemy",
     "fabric", "resented", "needy", "upkeep", "market", "settlement",
-    "complaint", "governor", "petition_held")      # B12c: the classed terms the material verbs added (each name its producer's noun); B25.05: the petition's matter, its addressees, and a petition held by its addressee
+    "complaint", "governor", "petition_held", "field", "occupied")      # B22.29: the places he may march on (`fields_in_reach`); B12c: the classed terms the material verbs added (each name its producer's noun); B25.05: the petition's matter, its addressees, and a petition held by its addressee
 # v14 B48.02: the roster `rosters.yaml: rosters.occasion_answers` names occasions by these terms, so a key that names none is refused at import.
 _OCCASION_TERM_SET = frozenset(OCCASION_TERMS)
 if set(OCCASION_ANSWERS) - _OCCASION_TERM_SET:
@@ -7378,6 +7510,12 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
     # alone declares. The `Rung` stamp above is kept, exactly as it was, so `move`, `march` and `convene` form as they did. Each is empty for a man who has heard of no such place, and then the output is byte-identical.
     held_terms.append(("market", tuple((r, MARKET_CLASS) for r in markets_known(w, p))))
     held_terms.append(("settlement", tuple((r, SETTLEMENT_CLASS) for r in settlements_named(w, p, told))))
+    # B22.29 (`14_VERBS_PHYSICAL_B` B1; [ASSUMPTION; medium; Jordan to correct; revert: drop this line and `march`'s `referent_class` to `Rung`]): AND THE PLACES HE MAY MARCH ON (`fields_in_reach`), as `Field`, which `march`
+    # alone declares and `places_named`' `Rung` stamp no longer reaches. Empty for a man who has heard of no war his faction is in, and then the output is byte-identical.
+    held_terms.append(("field", tuple((r, FIELD_CLASS) for r in fields_in_reach(w, p, told))))
+    # B22.30 (`14_VERBS_PHYSICAL_B` B2; [ASSUMPTION; medium; Jordan to correct; revert: drop this line and `raze`'s `referent_class`]): AND THE TOWNS HIS SEAT OCCUPIES OR TOOK (`towns_occupied`), as `Occupied`, which `raze` alone
+    # declares. Empty for a man whose seat grants no muster and for every realm in which no army stands in a town, and then the output is byte-identical.
+    held_terms.append(("occupied", tuple((r, OCCUPIED_CLASS) for r in towns_occupied(w, p))))
     # B21b.18 (CP-T09-09, AM-F-17; [ASSUMPTION; medium; Jordan to correct; revert: drop this line]): AND THE SEAT-HOLDERS HE MAY PLOT AGAINST (`plot_targets`: one he reads
     # below 0 by his own `legitimacy`, or the target of the plot he holds), as `Target` -- `conspire` forms on them. Empty for a man who reads no holder below 0 and holds
     # no plot, and then the output is byte-identical.

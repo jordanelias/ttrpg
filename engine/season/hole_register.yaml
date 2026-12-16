@@ -9440,6 +9440,19 @@ rows:
     cite:      "RECORDED, not re-run for this row: the commit bodies of `f681ef56b` (Phase 2: A1, A2, A10, A12/B3/C4, B1, C5 and the two observations) and `667585495` (Phase 4: (a), (b), (c) = the A12/B3/C4 sites named). Each was read by the close's critic against the working tree; none was fixed because none changes a seeded run."
     source:    "workplan v12 B27-sc-proceedings partial close (open 6a0af8592; `git log 6a0af8592..HEAD`)"
 
+  - id:        H-1281
+    tier:      1
+    hole:      "HOW MUCH OF A RAZED TOWN'S STORES THE RAZER CARRIES OFF, BY BAND. `Fixtures.raze_sack_share`, per mille of each store of the town moved to the exercised seat's rung (`14_VERBS_PHYSICAL_B` B2 grading, `U5b_VERBS_military_physical_residue` §1 shape (b)): Overwhelming 1000, Success 500, Partial 250, no Failure row. At Overwhelming and Success the town is then ended and the rest goes with it; at Partial it stands and its Sites fall."
+    kind:      "NUMBER"
+    owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.raze_sack_share` the one home. READER: `engine/season/loop/effects_founding.py::_eff_raze`, through the band `Resolution.degree` of the drawn `raze`"
+    grade:     "assumption"
+    default:   "{Overwhelming: 1000, Success: 500, Partial: 250} -- SHIPPED [ASSUMPTION; medium; Jordan to correct; revert: no row, so no sack is carried and the town's stores go with it]"
+    site:      "Fixtures raze_sack_share, read by `_eff_raze` once per executed raze: per kind `moved = stores x share // 1000`, shifted to the seat's rung (`_shift`); a band with no row moves nothing"
+    sweep:     ["no row (nothing carried)", "the proposal (SHIPPED)", "each share at the control in turn"]
+    unblocks:  "`raze` drawn (B22.31): a sacking that pays the army, a partial raid that leaves the town standing"
+    cite:      "B22.31; `14_VERBS_PHYSICAL_B` B2. CONTROL: `engine/season/tests/test_v14_raze_after_occupation.py` (the seat's treasury rises by the band's share of the town's prior stores)."
+    source:    "workplan v16 R04.c4/1, B22.31 (H block H-1281..1300)"
+
 discharges:
   D1:   "row:H-01"
   D2:   "row:H-04"
