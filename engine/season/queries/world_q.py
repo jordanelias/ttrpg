@@ -9924,11 +9924,11 @@ def _gathered_at(w: World, p: Person, stakes: tuple = ()) -> tuple:
     he is himself aggrieved toward the holder at `Fixtures gathering_join` (read first, so nothing of the others is read for a man who is not), the seat's `aggrieved_share` is at least
     `gathering_band` and it counted at least `gathering_floor` persons (distinct ledgers: one heavy cohort alone opens nothing). A holder in `stakes` (the ids his own open strands already
     put on his table, `flow_stakes`) is left out: the gathering opens a quarrel, it does not reopen one (T-c). A holder of two seats is named once. `()` while `gathering_band` is `None`
-    (the control and the revert), before any ledger is read. The share is read through the barrier's cache only while the world is frozen at a barrier, outside a parallel map; a
+    (the control and the revert) or `grievance_fades` is off, before any ledger is read. The share is read through the barrier's cache only while the world is frozen at a barrier, outside a parallel map; a
     hand-built world asks afresh. [ASSUMPTION; medium; Jordan to correct; revert: `gathering_band` `None`.]"""
     fx = w.fixtures
     band, here = fx.get("gathering_band"), containing_rung_of(p)
-    if band is None or here is None:
+    if band is None or here is None or not fx.get("grievance_fades"):     # clause 4: only faded confidence is counted, so with the fade off (its control) there is no gathering to read
         return ()
     join, floor, out = fx.get("gathering_join"), fx.get("gathering_floor"), []
     for seat in seats_over(w, here):
