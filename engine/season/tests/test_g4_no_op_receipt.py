@@ -217,6 +217,7 @@ def test_g4_kill_is_judged_on_body_and_existence_and_a_refused_wound_scars_nobod
         write, so a no-op wound between non-holders is no longer a no-op act. The parties are held at the `arms` ceiling,
         where nothing is raised, so `_eff_kill`'s own judgment is what this test reads (B05.99 rewrite)."""
         w = P.tiny_world()
+        w.fixtures = w.fixtures.sweep("scar_hold", "any")        # equal weights: at the shipped `primary` the first few pursuits alone scar, and `fight` need not violate them
         for p in w.persons.values():
             p.pursuits = {e: 0.5 for e in PURSUITS}
             if ceiling:
