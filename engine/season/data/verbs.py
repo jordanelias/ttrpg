@@ -473,6 +473,13 @@ class VerbRow:
         other row."""
         return tuple(self.refusals_by_clause.get(DRAW_CLAUSE, ()))
 
+    @property
+    def access_kinds(self) -> tuple:
+        """B37.14 (`HAP_C` edit 6): the kinds a contested row emits when its attacker's ACCESS DRAW is lost -- its keyed
+        `emits_on_refusal:` clause `access` (`ACCESS_CLAUSE`). Like `draw_kinds`, a lost draw and not a refusal, so not in the
+        refusal union; empty on every other row."""
+        return tuple(self.refusals_by_clause.get(ACCESS_CLAUSE, ()))
+
     def eligibility_kinds(self) -> tuple:
         return tuple(a.split(":")[0].strip() for a in self.eligibility)
 
@@ -570,6 +577,13 @@ COUNTERPARTY_CLAUSE = "counterparty"
 # B07.01 (18-A item 2, item 4): THE FOURTH KEY, AND NOT A REFUSAL -- a `form: task` row's lost draw. A row keys it iff its
 # `graded_tasks` route is `form: task`; its kinds are the row's `draw_kinds`, kept out of the refusal union.
 DRAW_CLAUSE = "draw"
+# B37.14 (`HAP_C` edit 6; A-16, A-96): THE ACCESS DRAW'S CLAUSE, AND NOT A REFUSAL either -- an attacker stopped getting past whoever
+# guards his target (`loop/encounter.py`), as `draw` is a lost task draw: its kinds are the row's `access_kinds`, kept out of the refusal
+# union. A contested row keys it iff its `violence_contexts` line holds a context of `ACCESS_CONTEXTS` (checked once both are loaded).
+ACCESS_CLAUSE = "access"
+# The contexts of violence in which getting to the target is a draw: a man's own motive (A-16). A war, a warrant or a defence is not
+# an approach past a guard. [ASSUMPTION; medium; Jordan to correct; revert: the access draw is taken under every context]
+ACCESS_CONTEXTS = frozenset({"enmity"})
 # B08.02 (`16_PESSIMIST_CORE_a_scene_runs_in_its_own_order.md` edit 3; ruling A-9): THE FIFTH -- an interaction refused
 # because the interaction before it in its scene did not reach a band it names (`Act.after`; `loop/resolve.py::
 # _sequence_refusal`). Declared here, not invented at the fold (`04` §B.13 inv. 4). EVERY keyed row keys it, because every
@@ -578,7 +592,7 @@ SEQUENCE_CLAUSE = "sequence"
 # B09.19: THE CLAUSES THE FOLD OWNS. Any other key of a keyed UNTYPED row with a precondition is a clause its PREDICATE declared
 # (`loop/predicates.py::requires_predicate(clauses=)`), which this loader may not import: `VerbRow.precondition_evaluable` checks
 # those against the predicate table, and the loader below lets them through as keys it cannot judge.
-FOLD_CLAUSES = frozenset({ELIGIBILITY_CLAUSE, WRITE_CLAUSE, COUNTERPARTY_CLAUSE, DRAW_CLAUSE, SEQUENCE_CLAUSE})
+FOLD_CLAUSES = frozenset({ELIGIBILITY_CLAUSE, WRITE_CLAUSE, COUNTERPARTY_CLAUSE, DRAW_CLAUSE, SEQUENCE_CLAUSE, ACCESS_CLAUSE})
 # B07.01 (18-A item 2): THE TWO SHAPES OF A `graded_tasks` ROUTE. `inquiry` keys `emits:` by Degree and writes nothing (FI-01, as
 # before); `task` carries a flat `writes:` and `emits:` and keys `emits_on_refusal:` with `DRAW_CLAUSE`. The loader branches on them.
 FORM_INQUIRY = "inquiry"
@@ -1009,8 +1023,8 @@ def _load_verb_table() -> dict:
         by_clause: dict = {}
         if isinstance(raw_refusals, dict):
             by_clause = {str(k): tuple(v or ()) for k, v in raw_refusals.items()}
-            # B07.01: the `draw` clause's kinds are a lost draw, not a refusal (`VerbRow.draw_kinds`), so not in the union.
-            flat_refusals = tuple(dict.fromkeys(k for c, v in by_clause.items() if c != DRAW_CLAUSE for k in v))
+            # B07.01: the `draw` clause's kinds are a lost draw, not a refusal (`VerbRow.draw_kinds`), so not in the union; B37.14: nor `access`'s.
+            flat_refusals = tuple(dict.fromkeys(k for c, v in by_clause.items() if c not in (DRAW_CLAUSE, ACCESS_CLAUSE) for k in v))
         else:
             flat_refusals = tuple(raw_refusals)
         row = VerbRow(name, r["stratum"], tuple(r["eligibility"]), r["requires"],
@@ -1446,6 +1460,8 @@ def _load_verb_table() -> dict:
                 _expected.add(COUNTERPARTY_CLAUSE)
             if _form == FORM_TASK:
                 _expected.add(DRAW_CLAUSE)      # B07.01: a `task` row's lost draw (18-A item 4)
+            if row.contests and ACCESS_CLAUSE in by_clause:
+                _expected.add(ACCESS_CLAUSE)    # B37.14: a contested row's lost access draw; WHICH rows must key it is `_check_access_clause`'s
             if by_clause:
                 _expected.add(SEQUENCE_CLAUSE)  # B08.02: any keyed row can be a scene's second interaction
             if not by_clause:
@@ -2100,7 +2116,7 @@ def _derive_kind_verb() -> tuple:
     are read off the table once at load -- no kind or verb is listed here."""
     emitters: dict = {}
     for verb, row in VERB_TABLE.items():
-        for kind in set(row.emits) | set(row.emits_on_refusal) | set(row.draw_kinds):   # B07.01: a lost draw is emitted too
+        for kind in set(row.emits) | set(row.emits_on_refusal) | set(row.draw_kinds) | set(row.access_kinds):   # B07.01, B37.14: a lost draw is emitted too
             emitters.setdefault(kind, set()).add(verb)
     kind_verb = {k: next(iter(vs)) for k, vs in emitters.items() if len(vs) == 1}
     return kind_verb, frozenset(emitters)
@@ -2842,6 +2858,22 @@ def _load_violence_contexts(values: dict) -> dict:
 
 
 VIOLENCE_CONTEXTS = _load_violence_contexts(roster_map("violence_contexts", "values"))
+
+
+def _check_access_clause(table: dict, contexts: dict) -> None:
+    """B37.14 (`HAP_C` edit 6): A ROW KEYS `access` IFF ITS `violence_contexts` LINE HOLDS A CONTEXT OF `ACCESS_CONTEXTS` -- the one
+    place both are loaded. A row with such a context and no `access` key would lose its access draw to a raise at the fold
+    (`refusal_for`); a key on a row with none is read by nothing (`ID-13`). Refused at import, naming the row."""
+    bad = sorted(v for v, row in table.items()
+                 if bool(ACCESS_CONTEXTS & set(contexts.get(v, ()))) != (ACCESS_CLAUSE in row.refusals_by_clause))
+    if bad:
+        raise Forbidden(f"verb rows {bad} key `emits_on_refusal: {ACCESS_CLAUSE}` and hold no context of {sorted(ACCESS_CONTEXTS)} "
+                        "on their `violence_contexts` line, or hold one and key no such clause", "verb_table.yaml",
+                        needs=f"the `{ACCESS_CLAUSE}` clause keyed exactly on the rows whose line names an access-drawn context",
+                        law="B37.14 -- a lost access draw is the row's keyed clause (A-16, A-96), as a lost task draw is `draw`")
+
+
+_check_access_clause(VERB_TABLE, VIOLENCE_CONTEXTS)
 
 
 # v11 CR-87: THE VIOLENT ROWS -- every row whose `contests:` prize `rosters.yaml: violent_prizes` lists (`the body`:
