@@ -1247,8 +1247,11 @@ DEFAULT_FIXTURES = Fixtures(
     # v12 B11.10 (`08_FI_02` edit 7). HOW MANY CLAIMS ABOUT A SUBJECT A TELLER MAY CHOOSE AMONG TO PASS ON: the top this many the slant ranks
     # (`queries/person_q.py::said_set`), one Candidate per claim and hearer (`rosters.yaml: choice_sourced`). `1` is the CONTROL and is SHIPPED: the single pick
     # `said_of` made before the choice, so no act is renamed or rescored. A whole number of 1 or more.
-    # [JUSTIFIED: v12 B11.10 (08_FI_02 edit 7) -- no document gives how many claims a teller weighs, so it is injected and swept 1 (control, shipped) / 3; the shipped value is B98's]
-    said_choices=1,                    # B11.10, swept 1 (control, SHIPPED) / 3
+    # Shipped at 2 by v16 R07.fi (B98.17): the smallest of {2, 3} at which a teller tells something but his top claim at one seed or more (the ranked-off tells read 4, 5, 3 of 21, 14, 23 at seeds 0 to 2, two seasons;
+    # the control reads 0 by construction), no verb that executed at 1 reads 0, and `tell` with `lie` stay 1.4% to 2.3% of executed acts.
+    # [ASSUMPTION; medium; Jordan to correct: the probe set {2, 3} and the 80% dominance bound -- basis: the source's test value 3 and the next whole number above the control; revert: 1]
+    # [JUSTIFIED: v12 B11.10 (08_FI_02 edit 7) -- no document gives how many claims a teller weighs, so it is injected and swept 1 (control) / 2 (SHIPPED) / 3]
+    said_choices=2,                    # B11.10, swept 1 (control) / 2 (SHIPPED, R07.fi B98.17) / 3
     # v12 B11.75 (`19_LACUNA` R-19-05). WHETHER `record` GRADES A CONCLUDER: at `1`, what a teller told a holder as a conclusion that names a doer (a told `concluded:<kind>` claim) is
     # paired by `queries/person_q.py::record` against the holder's own reading of who did that deed, as a told cell is (`_pair`), so a concluder caught naming the wrong hand loses his
     # record with that holder. `0` is the CONTROL and is SHIPPED: `record`'s `told` set is the cell predicates alone, so no pair is read and no weight moves. Only a TOLD holder is
