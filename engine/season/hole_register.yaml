@@ -327,7 +327,7 @@ rows:
     grade:     "measured"
     default:   "composite key `(stratum, actor-hash, intra-person position)` — honours both"
     site:      "loop/resolve.py::_canonical_order; Fixtures rival_precedence (B08.05, `hash` | `draw`: the order inside a group of rivals for one exclusive thing)"
-    sweep:     ["hash (control, revert)", "draw (shipped)"]
+    sweep:     ["hash (shipped since B47.04; the control)", "draw (the first shipping, B08.05)"]
     unblocks:  "2"
     cite:      "REGRADED `assumption` -> `measured` AT B03.51 (`U5a_CORE_owed_edits` §A row 2; audit res. 9, F-PES-CORE-09). THE KEY THE TREE RUNS is `(stratum, H(seed, tick, actor, \"order:verb:id\"))` -- `loop/resolve.py::_canonical_order` sorts on `(stratum_of(a), H(w.world_seed, w.tick, a.actor, f\"order:{a.verb}:{a.id}\"))`, and `loop/encounter.py` calls the same function, so the order lives once. THE READING, the audit's (`16_PESSIMIST_CORE.md` E-07, `ordp.py 0 1`, realm, seed 0), quoted as such and not re-run here: reversing the hash order inside each stratum flips 1 of 175 lap-0 acts and 6 of 774 common acts in a season. (The audit says \"round-0\"; corrected to lap, A-101. The code's key keeps the tree's `round` until B04.) The `default:` above is V2's cell as transcribed and is left so (`--verify-transcription` pins it); the key the code runs is the one this cite gives. SINCE B08.03 (APPENDED PER R0): a scene of two or more acts is keyed `order:scene:<scene id>` and a one-act scene as its act is (`loop/resolve.py::_canonical_order`), so the key above is the one-act case; B08.05's precedence draw (`Fixtures rival_precedence`) re-orders rivalry groups of SCENES among the positions they hold."
     source:    "ARCHITECTURE_V2.md §VII.2, transcribed verbatim | V2's grade cell: **assumption**"
@@ -8015,7 +8015,7 @@ rows:
     site:      "`modules/social_contest/roll.py::obstacle` (the hard and soft ceiling arms, `obstacle_ceiling` 2, `ceiling_per_pool`)"
     sweep:     ["the ceiling on the whole sum (SHIPPED)", "the ceiling on the opposing score only, operands added after it", "no ceiling"]
     unblocks:  "B24a.06 (a plea's concession reward through the obstacle; its dominance sweep), and any later operand that must survive a small pool"
-    cite:      "MEASURED at B24a.06's gate on the head after B24a.05: a +0.5 operand through `obstacle()` moves the roll by 0.500 at 2D at an opposing score of 0, then 0.063 at 4, 0.000 at 8 and 12; at 5D 0.500, 0.500, 0.500, 0.000; at 12D 0.500 throughout. The closed form `sigma_leverage.p_success` itself held (2D Ob 1.0 0.4298 against the sampler's 0.4329; 12D Ob 3.0 0.742 against 0.7373)."
+    cite:      "MEASURED at B24a.06's gate on the head after B24a.05: a +0.5 operand through `obstacle()` moves the roll by 0.500 at 2D at an opposing score of 0, then 0.063 at 4, 0.000 at 8 and 12; at 5D 0.500, 0.500, 0.500, 0.000; at 12D 0.500 throughout. The closed form `sigma_leverage.p_success` itself held (2D Ob 1.0 0.4298 against the sampler's 0.4329; 12D Ob 3.0 0.742 against 0.7373). READ AT R08.in/2 (S-R08.05, 2026-12-16; the ceiling STAYS on the whole sum, no code change; the later-operand question this row opened with is not closed, only today's operands read): READ in the realm, `roll.obstacle` counted on every call at PYTHONHASHSEED=0, two seasons, on the B47.04 tree: the ceiling acted on 10 of 78,576 calls at seed 0, 150 of 63,328 at seed 1, 18 of 60,602 at seed 2 (0.01% to 0.24%), each clip between 0.07 and 0.82 of one Ob (the clipped rolls carried `deed_band`, `forgery`, `rank_gap`, `establishment`, `invitee_tie_to_target` operands). THE SIBLING PLACEMENT: `modules/combat/wrapper.py:418,425` caps the riposte chance AFTER the add-on (`min(RIPOSTE_CAP, base + overcommit_exposure)`), a cap on the whole sum of a chance, not of an obstacle, so a match on cap-after-add-on and no more; the one sibling that bends instead is `sigma_leverage.saturate` on the net, which is `ceiling_form` `soft`, and that switch is B98.92's (R04.c3: `soft` only if the social calibration grid reads green). `resolution-diagnostic`'s Phases 0 to 6 were not run: this reading is a count of where the ceiling acts, not a stress test of a draw, and no arm was changed that a draw would need one for. B24a.06 stays STOPPED at its gate, and a later operand that must survive a small pool names its own placement."
     source:    "workplan v12 B24a.06 (the item's first-step gate; the batch's H slot, H-676); needs_jordan false (the composition is the B05-ruled one; changing it is a design choice the plan holds back)"
 
   - id:        H-941
@@ -8932,6 +8932,19 @@ rows:
     cite:      "MEASURED 2026-12-16 on this branch: seed 1 fails the test's own assertion (`has no live hold and its maker {'cohort_set_s_035'} is alive`); on the tree after the second merge seeds 0, 1 and 3 fail the same way and 2, 4, 5 hold. Not traced past that."
     source:    "workplan v16 R08.in/1 (open 74607db), Phase 4 critique"
 
+  - id:        H-1484
+    tier:      1
+    hole:      "A WRIT'S ADDRESSEE HAS NO ISSUER TO REGARD (R08.in/2, B43.11): who defies a writ is decided by the answers' score and the draw alone, never by how he regards the one who ordered him. The card's remedy for a dead arm (a regard-toward-issuer term on the two answers) cannot be built from what a person holds: a `dispensation`'s content is `{terms, to, at, force}` and the addressee's `content:dispensation` claim of a proclaimed writ carries no teller, so nothing person-side names who ordered him. Not needed to keep defiance alive (it is alive, below), so it is not built."
+    kind:      "MECHANISM"
+    owner:     "`engine/season/loop/effects_information.py::_mint_dispensation` and `rosters.yaml: record_kinds.dispensation` (the content keys) or `queries/world_q.py::_stamped` (a stamp on `Question`); `decision/choose.py::stance_referent`"
+    grade:     "measured"
+    default:   "one answer per writ, the first in his sampled order (`settle_answers`, in `release`); the occasion row `writ` keeps both answers"
+    site:      "decision/choose.py release"
+    sweep:     []
+    unblocks:  "a defiance that follows how a man regards the one who ordered him, not only how the answer scores"
+    cite:      "MEASURED 2026-12-16 on this branch (PYTHONHASHSEED=0, two seasons): compliance.given / compliance.withheld at realm seed 0, seed 1: base 4 / 4 and 7 / 3 (the writs answered both ways); argmax settle with the row narrowed to `comply` 4 / 0 and 8 / 0; settle in the sampled order (the shipped mechanism) with the row whole 2 / 2, 7 / 1 and 5 / 0 at seeds 0, 1, 2, and with the row narrowed to `comply` 4 / 0, 8 / 0 and 5 / 0. Spine `order` world, seeds 0 to 39, sampled-order settle: row whole 15 given and 25 withheld, row narrowed 40 given and 0 withheld; 0 worlds with both either way. (Seed 2's base was not read.)"
+    source:    "workplan v16 R08.in/2 (open b9f4ecf28), B43.11"
+
   - id:        H-1181
     tier:      1
     hole:      "AN OVERDUE DATE FIRES (B36.09) BUT ITS BENCH IS NEVER ASKED. `loop/calendar.py` now fires a Date whose `due_at` has passed unfired at the next CALENDAR barrier, and forms its docket slot; `queries/world_q.py::sittings_before` (and `sitting_asked`) keys the bench question on a `date.fired` claim with `c.when == due_at`, and says in its docstring that CALENDAR fires a date only at its `due_at`. The witness claim of a late firing carries `when` = the firing tick, so `when != due_at` and `sittings_before` returns nothing: the sitting forms a slot and no judge on its bench is asked about the docketed matter. REPRODUCTION (hand-built world, a realm holds no overdue Date): plant `w.dates[d] = dict(id=d, venue=V, due_at=1, holder=<a seat id>, fired=False)` at tick 2 with a judge standing at V, run `SeasonDriver.calendar` then `witness`, and read `world_q.sittings_before(w, judge)`: [] where a Date due at the tick returns the sitting. `sitting_asked` would also count failed stages from `due_at` and not from the real firing tick."
@@ -9009,6 +9022,146 @@ rows:
     unblocks:  "one hash for the three field entries at any ranking, not only where the postures change no pick"
     cite:      "MEASURED 2026-12-16 on a scratch worktree of main (a296f60ab) with the confliction fixture line at 0.2, `PYTHONHASHSEED=0`, seed 0, one season: `SC.run('field', 0, 1, pick=None)` and `SC.run` with `take_ranked` both 831edd02; `field_scene.main(--policy auto)` 9d120e8d; `play_surface.main(--scenario field)` 831edd02, and 9d120e8d inside `FS._both_postures()`."
     source:    "v16 R02.ch follow-up (coordinator's ruling for B98.08's confliction_weight)"
+
+  - id:        H-1641
+    tier:      1
+    hole:      "PROVISIONAL-CONTENT (lane L1, forces and war): THE `field` OCCASION ROW IS DRAFTED CONTENT. `rosters.yaml: occasion_answers` gains `field: {answered_by: [march], steps: 6}`: a place a `dispatch` seat may march on (`world_q.fields_in_reach`, B22.29: an enemy town in a war he knows of, or unheld land in purview) is now worth the R08.in/1 repair step to `march`, so a lord at war takes the field. It is a D-6 EXCEPTION as `challenge` and `works` are (its ids include `war_fields`', read off the world's stores). A drafted value, shipped on, not a ruled one."
+    kind:      "CONTENT"
+    owner:     "`engine/season/rosters.yaml` (`occasion_answers`); `engine/season/queries/world_q.py::fields_in_reach`"
+    grade:     "assumption"
+    default:   "none"
+    site:      "rosters.yaml occasion_answers.field"
+    sweep:     []
+    unblocks:  "a fought field in the shipped realm at two seasons (H-943 (1)), so mass battle's seam (`mass_battle.resolve_field`) runs on the realm and not only on hand-built worlds; R04.c4's realm line (`field.won + field.lost` above 0) and R04.c4w's lines conditioned on a Won field. Revert: delete the `field` row; `march` returns to formed and never attempted at seed 0"
+    cite:      "[ASSUMPTION; medium; Jordan to correct; revert: delete the row]. Premise: `canon/04_game_design_constraints.md` GD-3 (a holder invades through the mass-battle pipeline, no player consent); `canon/03_canonical_timeline.md:120-121` (238-245 AG, militarised routes, arms sold to all sides). Precedent: H-1481's rows and their `steps: 6`. MEASURED, `aperture 2 --seeds N`, PYTHONHASHSEED=0, this row and H-1642's together against the parent 73e6a4c0d: `march` attempted/executed seed 0 0/0 -> 19/19, seed 1 0/0 -> 16/15, seed 2 1/1 -> 15/13; fought fields (won+lost+drawn) 0 -> 4 (2 won, 2 lost), 0 -> 1, 0 -> 1; unopposed arrivals 0 -> 14, 0 -> 11, 0 -> 7; `mass_battle.resolve_field` entered 0 -> 5, 0 -> 2, 1 -> 3; no death at seed 0. ⚠ The unopposed arrivals outnumber the fields (unheld land in purview, `uncontrolled_in_purview`): if that reads as too restless, lower `steps` before deleting the row."
+    source:    "provisional content pass, lane L1 (P.content block, `references/id_reservations.yaml`); Jordan 2026-12-16: provisional content for the areas the realm lacks"
+
+  - id:        H-1642
+    tier:      1
+    hole:      "PROVISIONAL-CONTENT (lane L1, forces and war): THE `occupation` OCCASION ROW IS DRAFTED CONTENT. `rosters.yaml: occasion_answers` gains `occupation: {answered_by: [seize_place], steps: 6}`: a place his seat's men stand in after a field (`world_q.places_occupied`, B23.04) is worth the repair step to `seize_place`, so land changes hands after a march. A drafted value, shipped on, not a ruled one."
+    kind:      "CONTENT"
+    owner:     "`engine/season/rosters.yaml` (`occasion_answers`); `engine/season/queries/world_q.py::places_occupied`"
+    grade:     "assumption"
+    default:   "none"
+    site:      "rosters.yaml occasion_answers.occupation"
+    sweep:     []
+    unblocks:  "R04.c4w's realm line (`seize_place` executed above 0 after a won field); `rung.seized` in the shipped realm. Revert: delete the `occupation` row"
+    cite:      "[ASSUMPTION; medium; Jordan to correct; revert: delete the row]. Premise and precedent as H-1641. MEASURED (same runs as H-1641): `seize_place` attempted/executed seed 0 0/0 -> 6/5, seed 1 0/0 -> 7/5, seed 2 1/1 -> 2/2; refusals are `seize.unauthorized` (`clause:authority`), 1 and 2. `rung.seized` seed 0 0 -> 5. Most seizures follow an UNOPPOSED arrival, not a won field (seed 0: 2 won fields, 5 seizures)."
+    source:    "provisional content pass, lane L1 (P.content block, `references/id_reservations.yaml`); Jordan 2026-12-16: provisional content for the areas the realm lacks"
+  - id:        H-1656
+    tier:      1
+    hole:      "PROVISIONAL-CONTENT (lane L2, mortality): TWO CAST AGES CORRECTED TO CANON. `npcs.yaml` `age_years` for NPC-020 (King Almud Almqvist) 58 -> 52 and NPC-031 (Prince Torben) 28 -> 13. R04.c2d B37.09 drafted all 46 ages from role ('no canon or registry age'), but canon/03_canonical_timeline.md:138 and :141 (Key Figures at Game Start, 245 AG) do give these two: 'Early 50s' and 'Early teens'; NPC-031's own case want reads 'A minor political heir'. The other canon-aged rows already sit inside canon's band (Elske 26, '~20s'; the Grandmaster 57, 'Late 50s')."
+    kind:      "CONTENT"
+    owner:     "`engine/season/npcs.yaml` (`age_years`, hand-authored); reader `engine/season/boot/realm.py::age_years_to_born`, then `queries/world_q.py::body_hazard` and `mortal_terms`"
+    grade:     "assumption"
+    default:   "none"
+    site:      "npcs.yaml NPC-020, NPC-031 age_years"
+    sweep:     []
+    unblocks:  "a realm whose King and heir have canon's ages: the King's spell hazard falls (232 -> 208 seasons old, past `age_onset` 52 -> 28 seasons), so the content LOWERS mortality pressure on the throne; a 13-year-old heir makes a throne claim by a minor (the Widow Regent's case, ED-IN-0357) the canon shape. Revert: `age_years: 58` and `age_years: 28`"
+    cite:      "[ASSUMPTION; medium; Jordan to correct; revert: the two prior values]. Canon over draft: CLAUDE.md section 0's ladder step 3 (answered by a design document) -- the draft said no source existed and one does."
+    source:    "provisional content pass (Jordan, 2026-12-16), lane L2; block P.content H-1641..1700"
+
+  - id:        H-1658
+    tier:      1
+    hole:      "PROVISIONAL-CONTENT (lane L2, succession and kin): THE ROYAL FAMILY'S KIN EDGES. `references/npc_registry.yaml` `kin:` on NPC-020 (spouse NPC-032; child NPC-030, NPC-031), NPC-032 (spouse NPC-020; child NPC-030, NPC-031), NPC-030 (parent NPC-020, NPC-032; sibling NPC-031; beside her authored spouse NPC-011) and NPC-031 (parent NPC-020, NPC-032; sibling NPC-030): twelve `kin` Tenures at build where there were two. Before it, `world_q.heir_of` (B37p.03's estate claim) found no heir for any royal: the only authored kin was Elske and Alexios."
+    kind:      "CONTENT"
+    owner:     "`references/npc_registry.yaml` (`kin:`); readers `engine/season/data/cast.py::kin_of`, `boot/realm.py::seed_kin`, `queries/world_q.py::heir_of` (estates), `queries/person_q.py::_bond`'s kin arm (at control while `kin_bond` is 0)"
+    grade:     "assumption"
+    default:   "none"
+    site:      "npc_registry.yaml NPC-020, NPC-030, NPC-031, NPC-032 kin"
+    sweep:     []
+    unblocks:  "a royal death leaves an estate its kin may claim by `succeed` (`estate_heir_order`), and B37p.02's kin weight a referent once `kin_bond` flips. Revert: delete the four `kin:` additions (NPC-030 keeps its NPC-011 spouse entry)"
+    cite:      "[ASSUMPTION; medium; Jordan to correct]. canon/03_canonical_timeline.md:119 ('Almud marries Lenneth. Two children follow: Princess Elske and Prince Torben'); precedent: NPC-030's B37p.01 spouse entry (authored on both sides). The `kin_of` rule 'authored ONLY where the row's own text states the tie' is met by canon's text rather than the row's own. BUILD-VERIFICATION (run once, not kept), seed 0, a planted death of p_npc_020: `world_q.heir_of` over his 7 estate objects names p_npc_032 (the Queen, spouse first in `estate_heir_order`) where the parent tree 73e6a4c0d names nobody (kin Tenures at build 2 -> 14). Two seasons on, the Queen has claimed the throne and the Valorsmark duchy (`succession.claimed` 1, the IN-61 route, unchanged by this row) but no estate: nobody's ledger holds a `person.died` claim of the King after WITNESS (his home is b_s_002_cottage; who stood there was not read), and `estates_named` reads that claim. The estate claim waits on the news (R07.fi's lane)."
+    source:    "provisional content pass (Jordan, 2026-12-16), lane L2; block P.content H-1641..1700"
+
+  - id:        H-1659
+    tier:      1
+    hole:      "PROVISIONAL-CONTENT (lane L2, succession): THE HEIRLESS DUCHY OF HAFENMARK IS CLAIMABLE. `offices.yaml: off_duchess_hafenmark` `conferral: null` -> `inheritance`, and `rosters.yaml: successions` gains `off_duchess_hafenmark: [off_legal_advisor_hm, off_military_commander_hm, off_commune_rep_hm]`. At `null` the seat could never be filled once its holder died: `state/gate.py::may_fill` refuses a seat with no conferral basis and `may_claim` one that is not `inheritance`, so the duchy died with the Duchess. Canon makes her 'Unmarried, childless, heirless' with a 'Deed-family claim from Secession' (canon/03_canonical_timeline.md:143): her succession is the open question canon sets up, so the claim is a race among her Inner Council, decided by `succeed`'s draw, never an order (the roster's own note)."
+    kind:      "CONTENT"
+    owner:     "`engine/season/offices.yaml` (`conferral`), `engine/season/rosters.yaml` (`successions`); readers `data/rosters.py::SUCCESSIONS`, `state/gate.py::may_claim`/`claimable_seats`, `queries/world_q.py::heirs_named`"
+    grade:     "assumption"
+    default:   "none"
+    site:      "offices.yaml off_duchess_hafenmark conferral; rosters.yaml successions"
+    sweep:     []
+    unblocks:  "a death of the Duchess opens a contested succession instead of a permanently vacant duchy. Revert: `conferral: null` on the row and delete the `successions` row"
+    cite:      "[ASSUMPTION; medium; Jordan to correct]. Precedent: `off_duke_valorsmark`'s B21.51 `successions` row. BUILD-VERIFICATION (run once, not kept), seed 0: a planted death of p_npc_050 then WITNESS: `claimable_seats` names the seat for all three councillors (p_npc_071, p_npc_072, p_npc_081), and none of them holds it empty (`vacant_named` false: they stand at b_s_002_inn, b_s_014_barracks, b_s_006_cottage, she died at b_s_001_court); two seasons on no tell has reached them, so no `succeed` forms (`heirs_named` reads the claimant's own ledger, world_q.py heirs_named). The claim waits on the news, which is R07.fi's lane."
+    source:    "provisional content pass (Jordan, 2026-12-16), lane L2; block P.content H-1641..1700"
+  - id:        H-1671
+    tier:      1
+    hole:      "PROVISIONAL-CONTENT: A SMITHY PLANNED AT SCHMIEDHOF (S-025), THE GUILD'S, so `build` reaches its effect in the shipped `ground` world. The one shipped `build` works (`works_dwelling_court`) is paid by S-001, which under `endowment_mode: ground` is a harbour alone and holds no timber, so every `build` was `build.refused` (`clause:write`, H-1481's cite). S-025's two seams yield ore 100 and timber 20 a season, which pays `works_cost.smithy` `{timber: 10, ore: 10}`. The built Site is the realm's first workshop (`recipes.arms` reads a `smithy`), so `craft` has somewhere to make goods once it leaves `withheld_verbs` (R04.c6's B98.35, not this row)."
+    kind:      "CONTENT"
+    owner:     "`engine/season/venues.yaml` (`planned_works`, row `works_smithy_schmiedhof`)"
+    grade:     "assumption"
+    default:   "none"
+    site:      "venues.yaml planned_works"
+    sweep:     []
+    unblocks:  "`build` executes (`site.built`, and `build.failed` on a lost draw); `work` forms on the built smithy (`works_sites`) and advances it toward the works' ceiling; `craft`'s workshop precondition (`world_q.makeable`) can be met"
+    cite:      "[ASSUMPTION; medium; Jordan to correct; revert: delete the row `works_smithy_schmiedhof` from `venues.yaml: planned_works`]. Premise: geography S-025 'Smithing village', T17 'Northern mines. Iron and copper. Guild operations.' (`systems/settlements/valoria_geography_v30.yaml`); precedent `works_dwelling_court` / `works_hearth_auerheim` (IN-45 M5 option (B)). P-01..P-15 govern no material economy; none is touched."
+    source:    "content lane L3 (economy, places, roads), 2026-12-16"
+
+  - id:        H-1672
+    tier:      1
+    hole:      "PROVISIONAL-CONTENT: A GRANARY HEARTH FOUNDED AT FELDMARK (S-009) BY THE GUILD COMPTROLLER. The model has no store-bearing Site kind (stores live on a Rung, never a Site), and nothing seeds a building's (`hearth`'s) stores as data (`venues.yaml` building rows take only `site:`; `arms_at_build` takes only arms kinds), so the one data route to a hearth that HOLDS grain is `found`, which moves the plan's stake (`works_cost.hearth` `{grain: 10}`) two-sided out of the paying rung into the hearth it founds. S-009's two fields yield grain 80 a season."
+    kind:      "CONTENT"
+    owner:     "`engine/season/venues.yaml` (`planned_works`, row `works_granary_feldmark`)"
+    grade:     "assumption"
+    default:   "none"
+    site:      "venues.yaml planned_works"
+    sweep:     []
+    unblocks:  "a second `found` occasion whose success writes an act-caused `Rung.stores` move (the stake), a stocked hearth at the realm's breadbasket"
+    cite:      "[ASSUMPTION; medium; Jordan to correct; revert: delete the row `works_granary_feldmark` from `venues.yaml: planned_works`]. Premise: geography T5 Feldmark 'Crown breadbasket. Hafenmark food dependency anchor.'; precedent `works_hearth_auerheim` (a founded hearth paid in grain)."
+    source:    "content lane L3 (economy, places, roads), 2026-12-16"
+
+  - id:        H-1673
+    tier:      1
+    hole:      "PROVISIONAL-CONTENT: LODGINGS AT THE CATHEDRAL OF HIMMELENGER (S-036), a `dwelling` works mastered by the Cardinal of Temperance and paid in timber by Himmelenger's own seam. Seven seated persons lodge in `b_s_036_cathedral` at `build_realm(0)`, which holds one dwelling (`world_q.capacity` counts dwelling Sites, `ED-SE-0051`)."
+    kind:      "CONTENT"
+    owner:     "`engine/season/venues.yaml` (`planned_works`, row `works_dwelling_himmelenger`)"
+    grade:     "assumption"
+    default:   "none"
+    site:      "venues.yaml planned_works"
+    sweep:     []
+    unblocks:  "a payable `build` of a dwelling (the court works' shape, which S-001 cannot pay), a second dwelling under the cathedral hearth and Himmelenger"
+    cite:      "[ASSUMPTION; medium; Jordan to correct; revert: delete the row `works_dwelling_himmelenger` from `venues.yaml: planned_works`]. Premise: geography S-036 'Sovereign ecclesiastical city-state'; precedent `works_dwelling_court`. Not the Church's buildings themselves (worship, templar_quarters, school), which are R04.c6/2's B11F1.02 content row."
+    source:    "content lane L3 (economy, places, roads), 2026-12-16"
+
+  - id:        H-1674
+    tier:      1
+    hole:      "PROVISIONAL-CONTENT: `copying`'s `trained_at` reads `[school]`, was `[archive]`, which is no `site_kinds` member and no venue slug. `school` is B11F1.01's kind (H-1342, 'schools/monasteries'). The column still has no reader in `engine/season` or `modules` (H-row of R04.c6/1's close, reading (5)): the edit makes the value nameable, it moves no game state."
+    kind:      "CONTENT"
+    owner:     "`references/descriptor_registry.yaml` (`capabilities.rows.copying.trained_at`), exported by `tools/export_descriptors.py` to `engine/engine_params/descriptors.json`"
+    grade:     "assumption"
+    default:   "none"
+    site:      "references/descriptor_registry.yaml capabilities.rows.copying"
+    sweep:     []
+    unblocks:  "a `no_training_place` reader, when one is built, can validate `trained_at` against `site_kinds` without rejecting this row"
+    cite:      "[ASSUMPTION; medium; Jordan to correct; revert: set `trained_at: [archive]` and re-run `python tools/export_descriptors.py`]. Precedent: `arms`'s `trained_at: [barracks, garrison]`, both `site_kinds` members."
+    source:    "content lane L3 (economy, places, roads), 2026-12-16"
+  - id:        H-1686
+    tier:      1
+    hole:      "PROVISIONAL-CONTENT: THREE PER-CREED CELLS SO A HELD CREED CAN BE WOUNDED BY WHAT IS DONE IN FRONT OF ITS HOLDER (H-1421's repair, content half). `affiliation_engagement` gains `solmund_orthodoxy: {conspire: -1, lie: -1}` and a new `altonian_civics: {conspire: -1}` column: a plot against a seated holder breaks the orthodox order of accommodation and the Altonian civic order; a spoken falsehood is the false-witness shape the shared column condemns in `forge`. Each is a drafted value, shipped on, not a ruled one."
+    kind:      "CONTENT"
+    owner:     "`engine/season/rosters.yaml` (`tables.affiliation_engagement.cells`)"
+    grade:     "assumption"
+    default:   "the three cells"
+    site:      "rosters.yaml affiliation_engagement"
+    sweep:     []
+    unblocks:  "Jordan's correction of any cell; R-06's `conviction.moved` realm line once B98.12 flips `crisis_arm` (R06.ch's row, not this one's)"
+    cite:      "[ASSUMPTION; medium; Jordan to correct; revert: delete the two `solmund_orthodoxy` lines and the `altonian_civics` column, then re-run `python tools/export_season_registries.py`]. Basis: canon/03_canonical_timeline.md:68 (the Church's game-start strategy of accommodation), references/descriptor_registry.yaml `affiliation_roster` (altonian_civics, ED-IN-0293), the shared column's `forge` reason (rosters.yaml). READ (session probe, not kept; `crisis_arm=drawn`, `crisis_obstacle=demanding`, four seasons, PYTHONHASHSEED=0): affiliation scar counts summed over persons, seed 0: 8 (max 1 per person and creed) before -> 15 on the final tree (H-1686, H-1688), two persons reaching 3; `conviction.moved` 0 -> 6 Events, persons whose conviction moved 0 -> 2 (at `crisis_arm=rule`, the shipped arm, 0 -> 5 persons moved, silently). Seeds 1 and 2 on the final tree: 0 persons reach 3, so R-06's line (`conviction.moved` above 0 in 2 of 3 at four seasons) reads 1 of 3 (8 and 12 single counts, each on a different observer). WHY SEEDS 1, 2 STAY AT 0 (a finding, not more content): a crisis needs ONE observer to see a violating act in THREE DIFFERENT seasons, because `Fixtures.scar_season_cap` ships `element` (one count per person per creed per season, `loop/resolve.py` `_scar_witnesses`, the `cap` block) and `SCAR_CRISIS_AT` is 3 (`queries/person_q.py:1669`); so no crisis can fire inside two seasons at any content, and at four the conspiracies seeds 1, 2 draw are witnessed by different persons each season."
+    source:    "L4 provisional content (Jordan: provisional content for every area missing it, to be ratified or corrected)"
+
+  - id:        H-1688
+    tier:      1
+    hole:      "PROVISIONAL-CONTENT: THE REALM'S THREE STANDING ENMITIES ARE MANDATORY GOAL STAGES. `goal_stages` gains `stages_restoration_evade_capture`, `stages_church_suppress_restoration` and `stages_hafenmark_church_influence_suppressed`, each the Loewenritter row's shape (`opens: mandatory`; first stage passed when the member's ledger holds the named seat-holder EXISTS, `exists:Person`; last stage over `held_by`, which no claim about a person deposits, so the duty is never believed met). A member who has come to know his faction's named rival answers that goal before the season's news. Each row is a drafted value, shipped on, not a ruled one."
+    kind:      "CONTENT"
+    owner:     "`engine/season/goals.yaml` (`goal_stages`)"
+    grade:     "assumption"
+    default:   "the three rows"
+    site:      "goals.yaml goal_stages"
+    sweep:     []
+    unblocks:  "R-06's goal-driven deliberation; Jordan's correction of which enmities press and what passes the first stage"
+    cite:      "[ASSUMPTION; medium; Jordan to correct; revert: delete the three rows at the end of goals.yaml, then re-run `python tools/export_season_registries.py`]. Basis: canon/03_canonical_timeline.md (the Church against the Einhir revival is the realm's founding conflict); precedent `stages_lowenritter_throne_security`. READ, `aperture 2 --seeds 0`, PYTHONHASHSEED=0, before -> after (with H-1686): ABLATED once on the integrated tree (current main 8be26571e + the pass, seed 0, two seasons, PYTHONHASHSEED=0): WITH this row need-org-goal deliberations 74, scenes about a goal 41, argue 46/38, conspire 57; WITHOUT it (goals.yaml from main) 10, 8, argue 57/46, conspire 73. `move`/`migrate` are the SAME with and without it (6/2 and 94-95/19-20): this row does not cause that shift (main alone reads move 9/2, migrate 81/2 since R04.c6/1). At build no member stands on the last stage (no boot claim names the rivals as existing); the duty presses once play deposits the claim. CONFLICT IT CREATES: NPC-088 is a Restoration member whose ambition is this row's `goal_restoration_evade_capture`, the stance term H-1202 names as what outranks her copying."
+    source:    "L4 provisional content (Jordan: provisional content for every area missing it, to be ratified or corrected)"
 
 discharges:
   D1:   "row:H-01"

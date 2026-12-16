@@ -54176,11 +54176,11 @@
     {
       "key": "engine.season.settings.rival_precedence",
       "name": "rival_precedence",
-      "value": "draw",
+      "value": "hash",
       "kind": "other",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "swept hash (control; revert) / draw (SHIPPED)",
+      "note": "swept hash (SHIPPED; control) / draw",
       "citation": null,
       "citation_grade": null
     },
