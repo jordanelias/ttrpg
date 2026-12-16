@@ -327,20 +327,21 @@ def org_faction(org_kind: str, org: str) -> Optional[str]:
     return office_faction(seat.get("body"), seat.get("faction"))
 
 
-def expected(org_kind: str, org: str) -> dict:
+def expected(org_kind: str, org: str, fx=None) -> dict:
     """WHAT AN ORGANIZATION EXPECTS OF ITS MEMBERS, as a pursuit-weight map (v9 IN-69, ED-IN-0293 (10)):
     its faction's role template (`rosters.yaml: role_templates`, through `verbs.ROLE_TEMPLATE_PURSUITS`;
     a body or a seat takes its faction's) plus the sum of the `pursuits:` of every goal of THIS
     organization -- orientation goals included, which mint no Proposition and are known only here. The
     weights add; `data/pursuits.py::pursuit_cosine` projects, and the projection is linear, so the sum is
-    the same whether taken before or after. `{}` for a faction with no template and no goal."""
+    the same whether taken before or after. `{}` for a faction with no template and no goal. `fx` (B47.08): the world's `Fixtures`, whose drawn
+    Tension rows count as the organization's goals too (`world_rows`)."""
     from .verbs import ROLE_TEMPLATE_PURSUITS
     from .rosters import ROLE_TEMPLATE_OF
     out: dict = {}
     template = ROLE_TEMPLATE_OF.get(str(org_faction(org_kind, org) or ""))
     for name, w in (ROLE_TEMPLATE_PURSUITS.get(template) or {}).items():
         out[name] = out.get(name, 0.0) + float(w)
-    for g in goals():
+    for g in world_rows(fx):
         if (g.org_kind, g.org) == (org_kind, org):
             for name, w in g.pursuits.items():
                 out[name] = out.get(name, 0.0) + float(w)
@@ -705,6 +706,24 @@ def plant(rows: tuple) -> None:
         _SCENARIO_ROWS[g.id] = g
 
 
-def goal(goal_id: str) -> Optional[Goal]:
-    """The goal under `goal_id`: `goals.yaml`'s (a switched row's too, B21d.06), else a scenario world's (`plant`), or `None`."""
-    return next((g for g in _rows() if g.id == goal_id), _SCENARIO_ROWS.get(goal_id))
+def _tension_rows(fx) -> tuple:
+    """The drawn Tension's goal rows a world carries (`Fixtures tension_goals`, B47.08); `()` without `fx`."""
+    return () if fx is None else tuple(fx.get("tension_goals"))
+
+
+def world_rows(fx=None) -> tuple:
+    """B47.08 (H-550): THE GOALS OF THE WORLD WHOSE `Fixtures` IS `fx` -- `goals()` and then the drawn Tension's rows it carries (`Fixtures tension_goals`),
+    so `goal_named_seats`, `expected` and `world_q.engaged_poles` read a world's card where they read `goals.yaml`. Exactly `goals()` without `fx` and at
+    `tensions=False` (the shipped build: nothing drawn)."""
+    extra = _tension_rows(fx)
+    return goals() + extra if extra else goals()
+
+
+def goal(goal_id: str, fx=None) -> Optional[Goal]:
+    """The goal under `goal_id`: `goals.yaml`'s (a switched row's too, B21d.06), else the drawn Tension's of the world whose `Fixtures` is `fx`
+    (`Fixtures tension_goals`, B47.08: a reader that holds a World passes `w.fixtures`, a person-side one the `fx` it was handed), else a scenario
+    world's (`plant`), or `None`."""
+    found = next((g for g in _rows() if g.id == goal_id), None)
+    if found is None:
+        found = next((g for g in _tension_rows(fx) if g.id == goal_id), None)
+    return found if found is not None else _SCENARIO_ROWS.get(goal_id)
