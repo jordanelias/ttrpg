@@ -910,8 +910,8 @@ def seed_held_by(w: World) -> list:
     ONE CLAIM `(seat, "held_by", holder)` WHEN THE PERSON'S HOME IS WITHIN THE SEAT'S PURVIEW (`state/gate.py::purview_reaches`, the one owner of that walk)
     OR HE IS SWORN TO IT (`is_sworn_to`); AND ONE `(rung, "held_by", holder)` FOR EACH RUNG ON HIS HOME'S ANCESTRY THAT A LIVE `hold` GOVERNS
     (`world_q.governing_hold`, the holder of the nearest held rung at or above it). `person_q.believed_holder` reads it back, and it may be stale once a
-    holder changes and he is not told (AX-7). The same predicate a look at a rung deposits (`Observation(rung, "held_by", holder)`), so one belief has
-    one shape however he came by it.
+    holder changes and he is not told (AX-7). The same CLAIM a look at a rung matches in meaning (`loop/matter.py` reads the governing holder);
+    the look itself also deposits an `Observation` of `held_by:<holder>`, which `believed_holder` does not read.
 
     `seed_seat_news`' shape and reasons: source the `reach` channel's (`told_by`, an empty chain), `confidence_default`, and `when` ONE SEASON BEFORE THE
     FIRST DELIBERATION'S FLOOR (the plan's `-1` is the floor itself, `landing_floor`, and a claim there is NEW to every person in season one: a question

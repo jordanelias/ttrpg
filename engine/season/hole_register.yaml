@@ -9478,6 +9478,18 @@ rows:
     unblocks:  "B38.63 (the bounded rule on, shipped), B38.64 (`Strand.subject`, the join `held_by_anyone` reads) and the stamp's bound on L5 and L1"
     cite:      "`proposals/2026-11-12-subsystem-audit-suite/proposals/30_WR_C_strands_open_grow_join_conclude.md` \"The resolution, decided\" 1 and \"Instructions to code\" commit 1a (STRAND_RECENT 3; `[ASSUMPTION; medium; Jordan to correct; revert: strand_links: all]`). FALSIFIER `engine/season/tests/test_strife_flows.py::test_a_referent_named_long_ago_does_not_merge_two_strands` (one strand at `all`, two at `subject_recent`) and `::test_links_all_is_byte_identical`."
     source:    "workplan v16 B38.62 (`30_WR_C` commit 1a; R01.era's H block, slot 3)"
+  - id:        H-1584
+    tier:      1
+    hole:      "SEEDED `held_by` CLAIMS BYPASS THE H-758 'WHO HAS HEARD' DRAW, AND THE HOOK-VERSUS-SECOND-SCORING CONTROL DISAGREES ON THE SEEDED TREE (v16 B38.04, measured). `boot/realm.py::seed_held_by` gates on `purview_reaches` or `is_sworn_to` only; `seed_seat_news` also gates on the `reach` channel or `seat_news: local` and on `Fixtures.holder_known_chance` (`elsewhere 0.5`). `person_q.ledger_names` takes the subject of every claim, so a person whose draw failed is now told of the seat or rung anyway (`test_larder_reach`'s control needed `seed_holders=False`). MEASURED: `test_choose_watch.py::test_decision_spread_counts_equal_through_hook_and_wrapper` passes at `seed_holders=False` and fails with the seeding on and `deposit_holder off`; its first differing deliberation names a different top referent (`oblige off_king` against `off_archbishops_rep`); the cause is not traced."
+    kind:      "RULING"
+    owner:     "`engine/season/boot/realm.py::seed_held_by` (the gate); the plan-owner rules whether it joins `seed_seat_news`'s channel and draw (row text B38.04: purview, no draw)"
+    grade:     "assumption"
+    default:   "`seed_holders` on, purview only, as the row text says [ASSUMPTION; medium; Jordan to correct; revert: `seed_holders=False`]; the control test is pinned to `seed_holders=False`"
+    site:      "`boot/realm.py::seed_held_by`; `engine/season/tests/test_choose_watch.py` (the pin)"
+    sweep:     ["seed_holders False (the control)", "seed_holders True (SHIPPED)"]
+    unblocks:  "a reading of whether a person who has not heard of a seat is offered it (R-01.a's 'everyone under a held seat believes a holder' against H-758's draw)"
+    cite:      "methodology-close, R01.era/1 Phase 2 (agonist A4-1, A1-1; antagonist: UPHOLD, plan-owner)"
+    source:    "workplan v16 B38.04 (R01.era's H block, slot 4)"
   - id:        H-1261
     tier:      1
     hole:      "HOW ILL A TENDERED DOCUMENT'S TERMS SIT WITH ITS RECEIVER. `Fixtures.unwelcome_step`, the obstacle one unit of the receiver's hostile valuation of a document's terms against his own pursuits is worth in the term `unwelcome` (OBS §2 member 19; S1-B §1, `give`'s draw). S1-B names the member and the fixture and no value, so it ships at its control 0."

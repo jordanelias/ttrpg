@@ -128,7 +128,7 @@ def deposit_holder_on(w: "World") -> bool:
 
 def hold_holder_news(w: "World", e: "Event") -> tuple:
     """B38.05 (`20_NARRATIVE_C` edit 2), THE `hold` BRANCH'S OTHER HALF: `((object, holder), ...)`, one per Office or Rung that a `hold` Tenure named in `e.changes` is on, in
-    change order -- WHO HOLDS IT AFTER THE EVENT (`world_q.hold_force`, the one owner of *who holds this*), or `None` where the hold closed and nobody holds it now. `claim_subjects` reads such a
+    change order -- WHO HOLDS IT AFTER THE EVENT (`world_q.hold_force` for a seat; for a rung `world_q.governing_hold`, the nearest held rung at or above it, the meaning `seed_held_by` seeds; a rung BELOW a changed one is not touched here), or `None` where the hold closed and nobody holds it now. `claim_subjects` reads such a
     change as its two ends (`_public_edge_ends`: the holder and the thing held); this is the one claim those two do not say, that THE HOLDER OF THE THING IS THIS MAN, which a witness
     deposits beside them as `(object, "held_by", holder)` (`loop/witness.py`), the shape `seed_held_by` seeds and `person_q.believed_holder` reads. A death is not read here: it names the seat
     and not the edge (`Subject.seat`), so no belief is corrected on it (A-33). `()` for an Event that opens or closes no `hold` on a seat or a rung (a Record's custody is no holder of a place)."""
@@ -139,7 +139,7 @@ def hold_holder_news(w: "World", e: "Event") -> tuple:
             continue
         rung = w.rungs.get(t.object)
         if t.object in w.offices or (rung is not None and rung.kind != "person"):
-            h = world_q.hold_force(w, t.object)
+            h = world_q.hold_force(w, t.object) if t.object in w.offices else world_q.governing_hold(w, t.object)   # a rung's belief is its GOVERNING holder, as `seed_held_by` seeds it
             news[t.object] = None if h is None else h.subject
     return tuple(news.items())
 

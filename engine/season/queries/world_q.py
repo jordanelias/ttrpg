@@ -8137,7 +8137,7 @@ class Strand(NamedTuple):
 
 class Era(NamedTuple):
     """THE ERA (B38.57, `30_WR_A`): a named period of the realm, a SCOPE over the strand moves between two turns, not a connected
-    component (R4, R11). Its rung is the realm. It is cut by a RULE TURN (the head seat changes hands, `era_turns`) and by a CONDITION
+    component (R4, R11). Its rung is the realm. It is cut by a RULE TURN (the head seat changes hands, `_rule_replay`) and by a CONDITION
     TURN under the turn rule (`_eras`); there is always one, the first opening at the built realm (`opened_by` `None`)."""
     id: str                # the Event id of its first move, else of the turn that opened it, else `ERA_BUILT`
     moves: tuple
@@ -8458,13 +8458,8 @@ def flows_in(w: World, terminal: Optional[Callable] = None) -> Flows:
     from the LIVE tenures at reading time, not as they stood at the move's tick, so a seizure after a march
     changes how the march reads (whether it opens, what it links to). The real fix is a read at the log tick.
 
-    THE ERA. Every strand move whose place lies under the realm, in log order (a move on the foreign root, or with
-    no place, is never within an era, `strife-00` §4): the first opens the era; a terminal move at the realm rung
-    (its place is the realm) that is not the era's first move and leaves no open referent among the era's
-    realm-rung moves concludes it, freeing the realm's one slot; the next move opens a new era. `[ASSUMPTION;
-    medium; revert: in `_eras`, read the open-referent test over `cur` (the era's every move) instead of `top`
-    (its realm-rung moves)]`: the open-referent test reads the realm-rung moves only, the era being read
-    generally."""
+    THE ERA. Cut by `_eras` (B38.57): the built era, then each rule turn and condition turn `_turns` reads; the strand moves under the realm
+    fall in the era they stand in. `Flows.eras` is that reading; the old rule (a first move opens an era, a realm terminal concludes it) is gone."""
     rd = _StrifeReading(w)
     term = terminal or default_terminal
     rule = link_rule(w)
@@ -8507,6 +8502,8 @@ def flows_in(w: World, terminal: Optional[Callable] = None) -> Flows:
 RULE_HELD, RULE_VACANT, RULE_CAPTIVE, TROUBLED = ERA_HELD, ERA_VACANT, ERA_CAPTIVE, ERA_TROUBLED     # `data/rosters.py` checks each against its roster
 # The opened twin of `state/gate.py::TENURE_CLOSED` (the gate spells only the closing kind), and the custody kinds a rule turn reads.
 TENURE_OPENED = "tenure.opened"
+# A SEAT IS TAKEN BY AN OPENING (`confer`'s `tenure.opened`) OR BY AN HEIR'S CLAIM (`_eff_succeed` opens its `hold` under `succession.claimed`, never `tenure.opened`).
+SEAT_OPENING_KINDS = (TENURE_OPENED, "succession.claimed")
 ARREST_KIND, DETENTION_ENDED_KIND = "arrest.made", "detention.ended"
 ERA_BUILT = "era@built"            # the id of the first era while it holds no move (every other id is an Event's)
 
@@ -8529,8 +8526,9 @@ def realm_head_seat(w: World) -> Optional[str]:
     correct; revert: the realm-rung hold only, which reads `None` in the built realm]`: the source reads the realm-rung hold alone."""
     realm = sorted(r for r, g in w.rungs.items() if g.kind == REALM_KIND)
     t = governing_hold(w, realm[0]) if realm else None
-    name = FACTION_BY_PROP.get(faction_holding(w, t.subject)) if t is not None else None
-    return HEAD_SEAT.get(name if name is not None else SOVEREIGN_FACTION)
+    if t is None:
+        return HEAD_SEAT.get(SOVEREIGN_FACTION)
+    return HEAD_SEAT.get(FACTION_BY_PROP.get(faction_holding(w, t.subject)))      # a holder of no rostered faction has no head seat to read
 
 
 def _seat_named(rd: _StrifeReading, e, seat: str) -> tuple:
@@ -8554,10 +8552,10 @@ def _rule_replay(w: World, rd: _StrifeReading) -> tuple:
     seat = realm_head_seat(w)
     if seat is None:
         return (RULE_VACANT, None), []
-    seen = {c.subject for e in w.log if e.kind == TENURE_OPENED for c in e.changes}
+    seen = {c.subject for e in w.log if e.kind in SEAT_OPENING_KINDS for c in e.changes}
     built = min((t for t in rd.tenures.values() if t.kind == "hold" and t.object == seat and t.id not in seen),
                 key=lambda t: (t.since, t.id), default=None)
-    first = next((e.kind for e in w.log if e.kind in (TENURE_OPENED, TENURE_CLOSED) and _seat_named(rd, e, seat)[0]), None)
+    first = next((e.kind for e in w.log if e.kind in (*SEAT_OPENING_KINDS, TENURE_CLOSED) and _seat_named(rd, e, seat)[0]), None)
     holder, held, captive = (built.subject if built is not None else None), built is not None or first == TENURE_CLOSED, False
 
     def standing() -> tuple:
@@ -8567,11 +8565,13 @@ def _rule_replay(w: World, rd: _StrifeReading) -> tuple:
     turns: list = []
     last = None
     for i, e in enumerate(w.log):
-        if e.kind in (TENURE_OPENED, TENURE_CLOSED):
+        if e.kind in (*SEAT_OPENING_KINDS, TENURE_CLOSED):
             named, t = _seat_named(rd, e, seat)
             if not named:
                 continue
-            held, captive = e.kind == TENURE_OPENED, False
+            if e.kind == TENURE_CLOSED and t is not None and holder is not None and t.subject != holder:
+                continue                                     # the closing of a hold the replay's holder does not hold (a conferral's displaced one, named after the new opening)
+            held, captive = e.kind != TENURE_CLOSED, False
             holder = t.subject if held and t is not None else None
         elif e.kind in (ARREST_KIND, DETENTION_ENDED_KIND):
             t = next((rd.tenures[c.subject] for c in e.changes if c.subject in rd.tenures and rd.tenures[c.subject].kind == DETAIN_KIND
@@ -8695,8 +8695,8 @@ def _occupation_opens(e, a, rd: _StrifeReading) -> bool:
         return False
     rung = a.payload["subject"]
     holder, mine = holder_faction_of(rd.w, rung), faction_of(rd.w, a.actor)
-    if holder is None or mine is None or holder == mine:
-        return False
+    if holder is None or mine is None or holder == mine or rd.memo.get("occupying", {}).get(a.actor) == rung:
+        return False                                          # a repeat arrival at the rung he already stands on opens nothing: the one closing would leave it standing
     rd.memo.setdefault("occupying", {})[a.actor] = rung
     return True
 
@@ -8716,7 +8716,7 @@ def _occupation_closes(e, a, rd: _StrifeReading) -> bool:
     return False
 
 
-#: B38.59: THE ONE TABLE OF THE ERA'S NAMED CONDITIONS, `{condition: (opens(e, a, rd) -> bool, closes(e, a, rd) -> bool)}`, read by `era_turns` over the log
+#: B38.59: THE ONE TABLE OF THE ERA'S NAMED CONDITIONS, `{condition: (opens(e, a, rd) -> bool, closes(e, a, rd) -> bool)}`, read by `_reader_turns` over the log
 #: in order (`rd.memo` carries what a row remembers). `troubled` is read off the strands (`_troubled_turns`) and has no row. `schism` has none
 #: until `faction_q.influence_rung` (B11F2) and `dearth` none until the year's spell is an Event (R04.c6's B98.29): each reads `n/a`, never absent
 #: (`era_condition_na`). `minority` is a rule standing, B39's. A-86's conversion turn needs B38.17's `creed_bodies` and is not read here.
@@ -8758,13 +8758,6 @@ def _reader_turns(w: World, rd: _StrifeReading) -> list:
             if opens(e, a, rd):
                 out.append(Turn(e.id, i, cond, False, True))
     return out
-
-
-def era_turns(w: World, flows: Flows) -> tuple:
-    """THE TURNS OF THE ERA, one pass over `w.log` (the rule) and over `flows.strands` (the conditions), in log order: `Turn(event, index, fact,
-    before, after)`. A rule turn is `_rule_replay`'s; a condition turn is `troubled`'s and each `ERA_CONDITION_READERS` row's. `_eras` reads the
-    turn rule off them: a rule turn always ends the era; a condition opening ends it only when none stood; a closing only when it was the last."""
-    return tuple(_turns(w, _StrifeReading(w), flows.strands)[1])
 
 
 def _turns(w: World, rd: _StrifeReading, strands: tuple) -> tuple:

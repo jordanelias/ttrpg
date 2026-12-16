@@ -141,3 +141,18 @@ def test_far_person_keeps_the_old_holder_until_told():
     assert believed_holder(far, SEAT) == NEW_HOLDER
     told = max(_held_by(far, SEAT), key=lambda c: (c.when, c.lap))
     assert told.source == "told_by" and told.chain == ("p_king",) and told.confidence <= held.confidence
+
+
+def test_build_seeds_each_rung_on_a_home_ancestry_with_its_governing_holder():
+    """The rung half of `seed_held_by`: every `held_by` claim on a Rung names `world_q.governing_hold`'s holder (the nearest held rung at or above it), the meaning a look at a rung and
+    the rung deposit (`hold_holder_news`) share."""
+    from engine.season.queries import world_q
+    w = build_realm(0)
+    checked = 0
+    for p in w.persons.values():
+        for c in p.ledger:
+            if c.predicate == "held_by" and c.subject in w.rungs:
+                g = world_q.governing_hold(w, c.subject)
+                assert (g.subject if g else None) == c.value, (p.id, c.subject, c.value)
+                checked += 1
+    assert checked >= 50, checked
