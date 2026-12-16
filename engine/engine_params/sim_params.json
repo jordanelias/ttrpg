@@ -3,11 +3,11 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 125,
-    "total": 602,
-    "uncited": 477,
+    "total": 607,
+    "uncited": 482,
     "of_which_assumption_grade": 7
   },
-  "count": 602,
+  "count": 607,
   "by_module": {
     "engine.dice_engine": 13,
     "engine.season": 59,
@@ -16,7 +16,7 @@
     "fieldwork": 15,
     "overview": 5,
     "threadwork": 28,
-    "engine.season.settings": 303,
+    "engine.season.settings": 308,
     "engine.season.realm": 11
   },
   "params": [
@@ -54706,6 +54706,69 @@
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
       "note": "B20.14, swept off (control) / withdraw (SHIPPED)",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.entry_draw",
+      "name": "entry_draw",
+      "value": "on",
+      "kind": "other",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-1301`, swept off (control) / on (SHIPPED) / on with `entry_draw_levels` doubled",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.entry_draw_levels",
+      "name": "entry_draw_levels",
+      "value": {
+        "strands": 2,
+        "regard": 2,
+        "war": 4
+      },
+      "kind": "table",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-1301`, swept as `entry_draw`",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.entry_draw_ob",
+      "name": "entry_draw_ob",
+      "value": {
+        "base": 2,
+        "parliament": 1,
+        "peace": 1
+      },
+      "kind": "table",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-1301`, swept as `entry_draw`",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.march_grievance_regard",
+      "name": "march_grievance_regard",
+      "value": -5.0,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-1302`, run at -5.0 (SHIPPED) and None (control); -2.0 declared, not run",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.parliament_reading",
+      "name": "parliament_reading",
+      "value": "bench",
+      "kind": "other",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "A-76 (B), bench (SHIPPED) / body (H-90 unbuilt: reads the bench)",
       "citation": null,
       "citation_grade": null
     },

@@ -7297,8 +7297,9 @@ def test_wc_the_fold_binds_what_the_person_bound(monkeypatch):
     # v9 IN-12 step 11 ADDED `raze` BESIDE `march`, FOR `march`'s OWN LICENSED REASON: its one
     # `eligibility:` alternative is `remit:dispatch` and `p_low` holds no office (#453 §9.2).
     # v10 CP-T03-09 ADDED `capture` BESIDE THEM, FOR THE SAME REASON: `remit:dispatch` and `p_low` holds no office.
+    # B23.04 ADDED `seize_place` (`remit:issue`, as `seize` is) FOR THE SAME REASON: its one `remit:` alternative and `p_low` holds no office.
     # B21b.11 and B21b.16 ADDED `declare` (`remit:dispatch`) AND `retain` (`remit:confer`) BESIDE THEM, FOR THE SAME REASON: each has one `remit:` alternative and `p_low` holds no office.
-    WALK_EXCLUDES: frozenset = (frozenset({"march", "raze", "capture", "declare", "retain", "conspire"}) | WALK_REMIT | WALK_NAMED | WALK_WARRANT
+    WALK_EXCLUDES: frozenset = (frozenset({"march", "raze", "capture", "declare", "retain", "conspire", "seize_place"}) | WALK_REMIT | WALK_NAMED | WALK_WARRANT
                                 | WALK_HELD)
     cands = [c for c in decision.opening_set(p, v, q, w.fixtures)
              if VERB_TABLE[c.verb].requires_typed is not None]

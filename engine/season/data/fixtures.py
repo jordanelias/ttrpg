@@ -988,6 +988,27 @@ DEFAULT_FIXTURES = Fixtures(
     # `loop/effects_combat.py::_eff_march`, which refuses any other string (`rosters.yaml` `field_aftermaths`). The shipped realm fights no field at one season (seeds 0 to 7).
     # [JUSTIFIED: B20.14 (SCN section G, `04_MB_playable_field_scenario.md`) -- the item names this switch (`off` the control, `withdraw` shipped); no document gives the aftermath's magnitude beyond one row a winner, and the destination is the faction's own hold, so the arm is declared and swept off (the control) / withdraw]
     field_aftermath="withdraw",  # B20.14, swept off (control) / withdraw (SHIPPED)
+    # B23.05 (U5d-LAND D6, edit 4; A-68, A-70): AN UNOPPOSED ENTRY ONTO LAND ANOTHER FACTION HOLDS IS READ BY ONE DRAW. `on` (SHIPPED, v16 §1.2 pt 1): `_eff_march`'s
+    # `Unopposed` band takes `world_q.entry_ending`'s keyed draw `(world_seed, tick, act id, "entry")`; Overwhelming and Success read `aggression` (the entrant occupies),
+    # Partial and Failure `trespass` (he does not: `world_q.occupies`). `off` is the control: every unopposed entry is aggression and no draw is taken (today's behaviour).
+    # The levels (the pool) and the obstacle's terms are the two rows below. Read by `loop/effects_combat.py::_eff_march`; `ENTRY_DRAW_ARMS` closes the arm.
+    # [JUSTIFIED: engine/season/hole_register.yaml H-1301 -- `site: Fixtures entry_draw`, graded `assumption`; A-68 rules the entry is graded and names its inputs, not the numbers; swept off / on / on at the levels doubled]
+    entry_draw="on",                   # `H-1301`, swept off (control) / on (SHIPPED) / on with `entry_draw_levels` doubled
+    # [JUSTIFIED: engine/season/hole_register.yaml H-1301 -- D6's pool, each a named level [ASSUMPTION; medium; Jordan to correct]: per open strife strand naming both factions, the holder's regard for the entrant below zero, a standing war between them; summed, then the one pool rule (`pool_of`, `pool_add`, `pool_floor`)]
+    entry_draw_levels={"strands": 2, "regard": 2, "war": 4},   # `H-1301`, swept as `entry_draw`
+    # [JUSTIFIED: engine/season/hole_register.yaml H-1301 -- D6's obstacle [ASSUMPTION; medium; Jordan to correct]: a base, raised when the realm's parliament sits (`world_q.parliament_sits`) and when no war stands between the two]
+    entry_draw_ob={"base": 2, "parliament": 1, "peace": 1},    # `H-1301`, swept as `entry_draw`
+    # B23.12 (IS-B3-FA-04 (3); A-74, A-47): THE REGARD BELOW WHICH A PERSON'S DISLIKE OF THE PERSON HOLDING A PLACE IS AN OCCASION TO THINK OF MARCHING ON IT (`rosters.yaml:
+    # march_occasions`' `grievance`, read by `world_q.field_occasions`), in `person_q.regard`'s unit (valence x weight summed, plus the judged terms). It opens the occasion
+    # and decides nothing: whether he marches is his choice, and what the march comes to is the field's. `None` is the control: the reader answers false. SHIPPED ON (v16
+    # §1.2 pt 1): -5.0, one full conviction against him (valence -5 at weight 1), or five lost fields' grudges at the shipped `field_grudge_weight`.
+    # [JUSTIFIED: engine/season/hole_register.yaml H-1302 -- site: Fixtures march_grievance_regard, graded `assumption`; IS-B3-FA-04 names the setting and no value; tests run -5.0 (SHIPPED) and the None control only; the -2.0 sweep point is declared, not run]
+    march_grievance_regard=-5.0,       # `H-1302`, run at -5.0 (SHIPPED) and None (control); -2.0 declared, not run
+    # B23.05 (U5d-LAND D7; A-76 (B)): WHAT "THE REALM'S PARLIAMENT IS WORKING" READS. `bench` (SHIPPED): any working realm bench stands in
+    # (`world_q.parliament_sits`). `body`: the Court Parliament's own working state (H-90), which is unbuilt, so the arm reads the same interim bench
+    # [ASSUMPTION: the `body` arm's reader is B21c's CR-38 bench state -- basis: D7's "until the Court Parliament (H-90) is built"]. `PARLIAMENT_READINGS` closes the arm.
+    # [JUSTIFIED: A-76 (B), ruled: built switchable, fixture `parliament_reading: bench | body`, shipped `bench`]
+    parliament_reading="bench",        # A-76 (B), bench (SHIPPED) / body (H-90 unbuilt: reads the bench)
     # IN-08 H3 (`ED-IN-0261`'s scar model). The scar is a COUNT per pursuit, one per observer per
     # violated pursuit (`loop/resolve.py::_scar_witnesses`), so it has no magnitude to sweep. What IS open is WHETHER THE ACTOR COUNTS AS AN OBSERVER OF
     # HIS OWN ACT, and that is this arm. Injection site: this line, read by `_scar_witnesses`.
@@ -2274,7 +2295,13 @@ UTTER_CONTENT_OFF, UTTER_CONTENT_ON = UTTER_CONTENT_ARMS
 #: B12c.02: `labour_mode`'s two arms, the control first (`off` yields as before; `on` is the hands' ratio, `world_q.labour_ratios`).
 LABOUR_ARMS = ("off", "on")
 LABOUR_OFF, LABOUR_ON = LABOUR_ARMS
-CLOSED_ARMS = {"evidence_from": EVIDENCE_ARMS, "route_pricing": ROUTE_PRICING_ARMS, "road_hazard": ROAD_HAZARD_ARMS, "hunger_loss": HUNGER_LOSS_ARMS, "labour_mode": LABOUR_ARMS, "utter_content": UTTER_CONTENT_ARMS}
+#: B23.05: `entry_draw`'s two arms, the control first (`off` reads every unopposed entry as aggression; `on` draws, `world_q.entry_ending`).
+ENTRY_DRAW_ARMS = ("off", "on")
+ENTRY_DRAW_ON = ENTRY_DRAW_ARMS[1]
+#: B23.05 (A-76 (B)): `parliament_reading`'s two arms, the shipped first (`bench` any working realm bench; `body` the Court Parliament's, H-90, unbuilt).
+PARLIAMENT_READINGS = ("bench", "body")
+CLOSED_ARMS = {"evidence_from": EVIDENCE_ARMS, "route_pricing": ROUTE_PRICING_ARMS, "road_hazard": ROAD_HAZARD_ARMS, "hunger_loss": HUNGER_LOSS_ARMS, "labour_mode": LABOUR_ARMS, "utter_content": UTTER_CONTENT_ARMS,
+               "entry_draw": ENTRY_DRAW_ARMS, "parliament_reading": PARLIAMENT_READINGS}
 #: B12b.44 (CR-22, `H-11`): `subsistence_weight`'s x1 arm, THE CONTROL, as `DIFFICULTY_OB_CONTROL` is `H-424`'s. The shipped x5 is `rosters.yaml`'s row;
 #: a test whose scenario is sized at grain 2, salt 1 plants this through `DEFAULT_FIXTURES.sweep("subsistence_weight", SUBSISTENCE_X1)`.
 SUBSISTENCE_X1 = {"grain": 2, "salt": 1}
