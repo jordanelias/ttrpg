@@ -39,6 +39,10 @@ from .test_g3_not_yours import _gov_world
 from .test_in10_record_operands import _resolve
 from .test_in12_step9 import ARGUER, HEARER, _argue, _argue_world
 
+import pytest
+
+pytestmark = pytest.mark.notice_off      # R07.fi B98.18: `notice_arm` ships `on`; this file reads what a bystander deposits
+
 THRUST = "th_planted"
 CLAIM_LEDGER, TRAVEL_LEG = ("Person", "claim_ledger"), ("Person", "travel_leg")
 
