@@ -279,6 +279,9 @@ lanes:
       - batch: R04.c7-S-R04.c7.05
         added: 1
         behaviour: 'test_conclusion.py (S-R04.c7.05, H-497): in the tiny world a witness of a forging concludes the forger of the forged paper (not of the hearth the forger stood in) and is offered reconstruct on the paper carrying that conclusion through the real formation; without the sighting of the paper he concludes nothing and is offered none'
+      - batch: R04.c7-S-R04.c7.01
+        added: 1
+        behaviour: 'test_seen_why.py (S-R04.c7.01): over a played season, at connection_chance 1.0 a finder holding an antecedent of a deed shows why at the Overwhelming band and none at Success or Partial (the hand the same at both upper bands), and at the shipped 0.0 none at any band'
       - batch: v16-T0.obs
         added: 1
         behaviour: 'test_strife_credit.py::test_commensurate_takes_three_values_only_at_stands (B38.01): over every pair of convinced persons of build_realm(0), commensurate takes {-1, 1} at held_reading any and {-1, 0, 1} at stands; B38.03 flips the shipped value and reads it'
