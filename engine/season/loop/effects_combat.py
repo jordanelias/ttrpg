@@ -29,7 +29,7 @@ from ..data.verbs import VERB_CAPABILITY, VERB_TABLE, VOCATION_SOURCED, VOCATION
 from ..gaps import Unspecified
 from ..queries.person_q import HAND_PREDICATE, held_against, holds_dispute
 from ..queries import faction_q
-from ..queries.world_q import BODY_STEM, DETAIN_KIND, ancestry, faction_holding, garrison_sites, governing_hold, holder_faction_of, home_of, restrained
+from ..queries.world_q import BODY_STEM, DETAIN_KIND, SPENT_STAGE, ancestry, faction_holding, garrison_sites, governing_hold, holder_faction_of, home_of, restrained
 from ..seam.ladder import party_degree
 from ..seam.wrappers.pool import pool_pair, untrained
 from ..seam.wrappers.sigma import ADVANTAGE_SOURCES, WOUNDS
@@ -188,12 +188,19 @@ def _eff_kill(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     # factor)`, which `person_q.forgiven_since` reads -- so `holds_dispute` reads False both ways until a later deed. An undecided duel
     # settles nothing (D-37). [ASSUMPTION; medium; Jordan to correct; revert: one line, the test below admits `ENDING_UNDECIDED`]
     answered = w.records.get(d.get("subject")) if isinstance(d.get("subject"), str) else None
-    settled = answered is not None and answered.kind == CHALLENGE_KIND and any(end != ENDING_UNDECIDED for _, end in ending)
+    challenge = answered if answered is not None and answered.kind == CHALLENGE_KIND else None
+    settled = challenge is not None and any(end != ENDING_UNDECIDED for _, end in ending)
     parties = tuple(dict.fromkeys((a.actor, who)))
     forgiven = {pid: [*w.persons[pid].stance, *((o, 0.0, 0.0, w.tick, 0.0) for o in parties if o != pid)]
                 for pid in parties if settled and pid in w.persons and bodies.get(pid) != 0}
+    # B28.07 (S1-D edit 6a; `04` §B.8, what an act can open an act can close): THE CHALLENGE IS SPENT BY THE FIGHT IT LICENSED, at whatever band
+    # the effect runs (`Felled`, `Wounded`): its Record gains `world_q.SPENT_STAGE`, `(tick, "spent", act id, band)`, and `world_q.challenges_heard`
+    # no longer hears it, so no second `accept` forms on it. `Untouched` runs no effect (`_grown`'s note) and spends nothing, a limit stated.
+    spent = None if challenge is None else [*challenge.stages, (w.tick, SPENT_STAGE, a.id, res.degree)]
 
     def perform() -> None:
+        if spent is not None:
+            challenge.stages = spent
         for pid, stance in forgiven.items():
             w.persons[pid].stance = stance
         for pid, ceiling in marks.items():
@@ -266,6 +273,9 @@ def _eff_kill(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     # B28.37: each settling party is its own subject on `stance`, earning the `(Person, stance)` matrix row's own kind (read off its owner, as
     # `GROWN_KINDS` is), which `accept` does not declare: the mark rides no Event (`_fold` emits a band's declared kinds only).
     named += tuple(Subject.entity("persons", pid, earns=matrix_row("Person", "stance").emits, fields=("stance",)) for pid in forgiven)
+    # B28.07: the spent challenge is its own subject on `stages`, earning the `(Record, stages)` row's own kind, undeclared on `accept` alike.
+    if spent is not None:
+        named += (Subject.entity("records", challenge.id, earns=matrix_row("Record", "stages").emits, fields=("stages",)),)
     return Change(named, perform, ending)
 
 

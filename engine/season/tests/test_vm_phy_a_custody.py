@@ -119,6 +119,11 @@ def test_accept_forms_on_a_heard_challenge(monkeypatch, challenge_at_success):  
                 # B28.06: a computed challenge names its stakes (`rosters.yaml: choice_sourced`), so its fight is built under them (was: none named, the `accept` line's `blood`)
                 stakes = w.records[subject_of(act)].subject_matter["stakes"]
                 assert terms and stakes in terms and set(terms) <= set(CHALLENGE_TERMS), (seed, stakes, terms)   # every fight the scene built, not their number: the draw moves how many a seed plays
+                # B28.07: the accept SPENT the Record it answered (`world_q.SPENT_STAGE`), so B forms no second `accept` on it
+                assert subject_of(act) not in {c.subject for c in _accepts_formed(w, B)}, (seed, "a fought challenge forms a second `accept`")
+                for r in w.records.values():                                       # the challenges as they stood before any was fought
+                    if r.kind == CHALLENGE_KIND:
+                        r.stages = [st for st in r.stages if st[1] != world_q.SPENT_STAGE]
                 # CONTROL: B's opening set has `accept` while the stamp stands, and none with the stamp's reader at `()`
                 assert _accepts_formed(w, B), (seed, "the challenged holds an `accept` with the stamp")
                 m.setattr(world_q, "challenges_heard", lambda w, p, named=None: ())

@@ -29,6 +29,11 @@ B28.37 (v14 D-23, D-37; ED-IN-0336) -- A DECIDED DUEL SETTLES THE DISPUTE IT ANS
      fold and ENCOUNTER. Where the scene's `ending` is decided (any party not `undecided`) each party left standing holds B28.05's forgiveness mark
      toward the other at factor 0 and no dispute with him, and nobody else holds a mark; a deed done after the duel is a wrong again. CONTROL, in
      the same sweep: an undecided duel leaves both disputes and writes no mark (D-37).
+
+B28.07 (S1-D edit 6a) -- AN ACCEPTED CHALLENGE IS SPENT BY THE FIGHT IT LICENSED.
+
+  6. The duel writes the Record's `spent` stage (the accept's id and band); the King no longer hears the challenge and forms no second `accept`
+     over every question he is asked. CONTROL: the same world with the stage struck hears it and forms one (the edit reverted).
 """
 
 from __future__ import annotations
@@ -293,3 +298,30 @@ def test_a_decided_duel_closes_the_dispute_both_ways(challenge_at):
             decided += 1
         checked += 1
     assert checked == DUELS and decided >= 1 and undecided >= 1, (checked, decided, undecided)
+
+
+# ======================================================================================
+# B28.07 -- AN ACCEPTED CHALLENGE IS SPENT BY THE FIGHT IT LICENSED
+# ======================================================================================
+
+def _accepts(w) -> list:
+    """The King's `accept` Candidates over every question he is asked (`world_q.questions_for`, the real stamp), each `(subject, to)`."""
+    king = w.persons[OTHER]
+    return [(c.subject, c.operands.get("to")) for q in world_q.questions_for(w, king)
+            for c in opening_set(king, assemble(king, q, 12), q, w.fixtures) if c.verb == "accept"]
+
+
+def test_an_accepted_challenge_fought_once_forms_no_second_accept(challenge_at):
+    challenge_at["band"] = BANDS[Degree.SUCCESS]
+    w, d = _feud(0)
+    rid = "rec:b28_s_ch"
+    out = _duel(w, d, stakes="blood", key="b28_s")
+    king = w.persons[OTHER]
+    band = next(e.degree for e in out if e.kind != "accept.declared")
+    assert band in ("Wounded", "Felled"), [(e.kind, e.degree) for e in out]
+    assert [st for st in w.records[rid].stages if st[1] == world_q.SPENT_STAGE] == [(w.tick, world_q.SPENT_STAGE, "b28_s_acc", band)]
+    assert world_q.challenges_heard(w, king) == () and _accepts(w) == [], _accepts(w)
+    # CONTROL (the edit reverted): the same world with the stage struck hears the challenge again and forms the second `accept`.
+    w.records[rid].stages = [st for st in w.records[rid].stages if st[1] != world_q.SPENT_STAGE]
+    assert world_q.challenges_heard(w, king) == (rid,)
+    assert (rid, DUKE) in _accepts(w), _accepts(w)

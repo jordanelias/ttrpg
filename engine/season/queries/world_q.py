@@ -5355,12 +5355,20 @@ def addressed_records(w: World, p: Person, kind: str, named: Optional[frozenset]
                         if r.kind == kind and rid in told and addressed_to(r.subject_matter, p.id)))
 
 
+#: B28.07 (S1-D edit 6a): THE STAGE A FOUGHT CHALLENGE CARRIES, `(tick, SPENT_STAGE, the accept's act id, the band it was fought to)`, written by
+#: `loop/effects_combat.py::_eff_kill` and read by `challenges_heard`: a challenge already fought licenses no second fight. Four cells, never a
+#: clock's three (`state/carriers.py::is_clock_stage`), so MATTER ripens nothing for it. [ASSUMPTION: the name -- U3 §11 hands it to U1, undecided]
+SPENT_STAGE = "spent"
+
+
 def challenges_heard(w: World, p: Person, named: Optional[frozenset] = None) -> tuple:
     """THE CHALLENGES ADDRESSED TO `p` THAT HE HAS HEARD OF (`addressed_records`, `CHALLENGE_KIND`), the occasion
     `accept` forms on (14_VERBS_PHYSICAL_A A4): a challenge is minted into the challenger's hand and reaches the
     challenged only by a `give`. Stamped by `questions_for` as `Record` (`World.class_of`); `accept`'s cell asks
-    nothing of holding (`names:to`, `names:actor`, `with`, `individual`). `()` for nearly everyone."""
-    return addressed_records(w, p, CHALLENGE_KIND, named)
+    nothing of holding (`names:to`, `names:actor`, `with`, `individual`). `()` for nearly everyone.
+    B28.07 (S1-D edit 6a): a challenge carrying the `SPENT_STAGE` is not heard -- it was fought once, and forms no second `accept`."""
+    return tuple(rid for rid in addressed_records(w, p, CHALLENGE_KIND, named)
+                 if not any(isinstance(st, tuple) and len(st) > 1 and st[1] == SPENT_STAGE for st in w.records[rid].stages))
 
 
 def warrants_for(w: World, actor: str, named: str, verb: str = "arrest") -> tuple:
