@@ -99,9 +99,11 @@ import dataclasses
 import random
 import sys
 from collections import Counter, defaultdict
+from typing import Optional
 
 from ..data.matrix import MATRIX, Step
 from ..queries import world_q
+from ..state.attribution import actor_of, causing_act
 from ..state.carriers import Receipt
 from ..state.gate import PERSON_DIED, TENURE_CLOSED
 from ..state.ids import ROOT
@@ -368,6 +370,76 @@ def read_arcs(w, d, on_thrust=None, *, n=None, refused=None, log=None, unrestric
         deaths[cand[aid].actor].append(aid)
     return ArcReading({p: {t: tuple(sorted(a)) for t, a in ts.items()} for p, ts in arcs.items()},
                       {p: tuple(sorted(a)) for p, a in deaths.items()}, persons)
+
+
+# ---------------------------------------------------------------------------------------------
+# THE BEAT MATCHER (B39.11, `CORE_case` edit 2): what a case expects, read off the log of a run. A pure read.
+# ---------------------------------------------------------------------------------------------
+
+@dataclasses.dataclass(frozen=True)
+class BeatResult:
+    """One beat's reading. `held`: the log holds an Event that fits it. `event`: that Event's id (the FIRST in log order that fits every
+    clause), `None` where none does; `index`: its place in the log the beat was read over."""
+    id: str
+    held: bool
+    event: Optional[str]
+    index: Optional[int]
+
+
+def match_beats(w, driver, beats, log=None) -> list:
+    """`[BeatResult]`, one per beat of `beats` in order, over the Events of `log` (default `w.log`). NO WRITE AND NO NEW EVENT KIND: it reads
+    `w.log`, the act store (`w.acts`, through `state/attribution.py`) and `driver.act_of`, and returns values.
+
+    A beat holds at the first Event, in log order, that fits all of: its `kind` (equality); its `actor` (`state/attribution.py::actor_of`, the
+    act the Event's `causes` name); its `subject` (some Receipt of the Event's `changes` is on that id); `after` (a later place in the log than
+    the Event the earlier beat held at; the earlier beat must hold); `caused_by` (the Event's `causes*`, `_reach`'s walk, includes the act that
+    emitted the earlier beat's Event or that Event itself; never that Event as its own cause).
+
+    ⚠ `actor_of` IS A RESOLVER-SIDE READ -- it walks `causes` into the act store, which no person-side Query may reach (`04` §B.9) -- AND IT IS
+    LAWFUL HERE: a harness is an observer outside the simulation, not a person's reading of it, and this reads after the run and feeds nothing back
+    (`CORE_case`'s `Reconciled:` line, `12_ARCS_case_on_the_realm`'s edits). `driver.act_of` names the act an Event of THIS driver's run emitted;
+    an Event it does not hold (one the case's setup folded before the run) is attributed through the act store, which holds every act that
+    entered RESOLVE.
+
+    [ASSUMPTION; medium; Jordan to correct: the FIRST Event that fits, not the best; a beat `after` another is read after the earlier beat's first
+    fit, so a later fit of the earlier beat that would let this one hold is not tried]"""
+    log = list(w.log if log is None else log)
+    place = {e.id: i for i, e in enumerate(log)}
+    found: dict = {}
+    out: list = []
+
+    def act_of(ev):
+        return driver.act_of.get(ev.id) or causing_act(w, ev)
+
+    for b in beats:
+        floor, reach, cause_at = -1, None, None
+        for key in ("after", "caused_by"):
+            ref = b.get(key)
+            if ref is None:
+                continue
+            prior = found.get(ref)
+            if prior is None or not prior.held:
+                floor, reach = None, None
+                break
+            if key == "after":
+                floor = max(floor, prior.index)
+            else:
+                act = act_of(log[prior.index])
+                reach, cause_at = _reach(log, {prior.event: None, **({act.id: None} if act is not None else {})}), prior.index
+        hit = None
+        if floor is not None:
+            for i in range(floor + 1, len(log)):
+                ev = log[i]
+                if (ev.kind == b["kind"]
+                        and ("actor" not in b or actor_of(w, ev) == b["actor"])
+                        and ("subject" not in b or any(c.subject == b["subject"] for c in ev.changes))
+                        and (reach is None or (i != cause_at and reach.get(ev.id)))):
+                    hit = i
+                    break
+        res = BeatResult(b["id"], hit is not None, None if hit is None else log[hit].id, hit)
+        found[b["id"]] = res
+        out.append(res)
+    return out
 
 
 # ---------------------------------------------------------------------------------------------

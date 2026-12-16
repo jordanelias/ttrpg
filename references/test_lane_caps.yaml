@@ -240,6 +240,9 @@ lanes:
       - batch: R04.c1-1
         added: 2
         behaviour: "test_play_surface_stdio.py: a scripted client over the stdio entry point's pipe, taking every row of each offer, reaches the realm hash of surface_trace's in-process take_ranked run and is asked once per deliberation it records; a client taking another row at one seat reaches another hash"
+      - batch: R04.c1-1
+        added: 5
+        behaviour: "test_case_setup_and_beats.py: an unauthored case's world and run read as before, a beat matches on the arm and not the off-arm and an uncontrolled beat is named, the echo policy leaves the hash equal and another policy moves it, a `knows:` key is refused at load, and `who:` resolves by registry id only"
   engine:
     base: 1043
     warrants:
