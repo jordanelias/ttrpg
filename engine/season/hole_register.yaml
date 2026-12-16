@@ -9479,6 +9479,19 @@ rows:
     cite:      "MEASURED 2026-12-16 at R04.c1/1 (B39.13), PYTHONHASHSEED=0, `run_case` at two seasons: BEATS 0/2 at seeds 0, 1, 2 (206 s, 145 s, 156 s); off-arm 0 matched. Positive control (scratch): the same two beats keyed to p_npc_011 or p_npc_035 hold on seed 0 (record made in season 0, the same record matures in season 1), so the matcher and the caused_by chain work on the realm; the red is her choices. At seed 0 she forms a `create_record` candidate in every deliberation, ranked 8th to 60th of 45-74; the stance term decides (argue on fac_restoration_movement and conspire on p_npc_038/p_npc_004 score +8.0; `create_record` on her question's referent scores 0 to -8 on stance, its pursuit term at most 0.08). `copying` only affects the dice of tell/speak/forge/carry; `create_record` draws nothing; holding a Record adds referents but does not enter its ranking. Adding `stability: 0.9` (B39.11's example), with and without the Record: still no record.created by her. The realm already gives her copying 5 (`npc_registry.yaml`), so the skill half of the off-arm is a no-op on this base. NOT forced: the authored case stays and reads its truth; the three expected-red tests were not left in the tree. A fix is game code (stance against pursuit in the ranking, or a source linking a held exemplar to create_record) and may need Jordan."
     source:    "workplan v16 B39.13 (NPC-088.yaml; `git log` of this row's commit)"
 
+  - id:        H-1203
+    tier:      1
+    hole:      "NPC-087 AND THREE OF THE SEVEN REALM CASES DO NOT SHOW A CLEAN CASE ON THE REALM: NPC-087's beat (`site.worked` by him) never fires (BEATS 0/1); NPC-002, NPC-005 and NPC-075 read BEATS-UNCONTROLLED."
+    kind:      "MECHANISM"
+    owner:     "case content `cases/exercises/NPC-002/-005/-075/-087.yaml`; for NPC-087 the same choice lock as H-1202 (stance against pursuit in the ranking)"
+    grade:     "measured"
+    default:   "none"
+    site:      ""
+    sweep:     []
+    unblocks:  "a case on the realm that reads BEATS n/n and controlled"
+    cite:      "MEASURED 2026-12-16 at R04.c1/1 (B39.14), seed 0, two seasons, `run_case`: NPC-087 0/1 under three deltas tried (stewardship 1.0; community 1.0 with a held Record; scholastics 1.0): he conspires, argues and utters as on the bare realm, the lock H-1202 records for NPC-088 (they share a workshop and a faction). NPC-002, NPC-005, NPC-075 hold their beat on-arm 1/1 with 0 matched off-arm but the cast-shuffle control matches in 3, 3 and 4 of 5 permutations (two of them are the player-proxy cases, where the beat comes from the pick policy while the shuffle permutes creeds): BEATS-UNCONTROLLED, left as measured. NPC-010, -012, -086 read BEATS 1/1, controlled. Not forced; no game code touched."
+    source:    "workplan v16 B39.14 (the commit of this row)"
+
 discharges:
   D1:   "row:H-01"
   D2:   "row:H-04"

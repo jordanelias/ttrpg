@@ -25,3 +25,9 @@ rows:
   from: "WRONGLY STATED (`09_WR_audit.md` section 13), RESTATED: a tally is what the order still holds. Each deposit adds one
     claim; claims decay and are evicted by design, so a failure nobody refreshes fades. That replaces the irreversible counter
     and is not softened (`09_WR_provided_arcs` edit 1)."
+# B39.14 (`CORE_case` edit 5): the case's span as a whole number of seasons; the source states it as prose ('ongoing').
+# A span-only `setup:` names the `template` base and states no delta, so the world is `build_at`'s, unchanged.
+setup:
+  base: template                  # status: seed [ASSUMPTION; drafted for Jordan's correction] -- a span-only row: `build_at`'s world, no delta
+  span_seasons: 2                 # status: seed [ASSUMPTION; drafted for Jordan's correction] -- the source's span has no end; two seasons is D-17's gate horizon, an observation window
+  ongoing: true                   # status: seed [ASSUMPTION; drafted for Jordan's correction] -- the source says the case does not end

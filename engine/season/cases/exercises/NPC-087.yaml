@@ -50,3 +50,30 @@ rows:
   - H-04
   from: 'Reachable despite no Standing, no Duty and no Disposition floor: a person with no office still
     forms candidates (L1), and Q4 `need` is the source that reaches him. `H-04` is that producer.'
+# B39.14 (`CORE_case` edit 5) -- HIS CASE ON THE REALM. `setup:` is the delta on `build_realm(seed)`, `beats:` what the gate reads,
+# `off_arm:` the element whose removal must remove them. The closed key sets admit no `status:` key, so each authored value carries its
+# status as the comment beside it (as `NPC-088.yaml` does).
+# The delta is the keeping of his school made his ruling motive: row f718400c3dd6 ("a recurring, location-bound activity whose ongoing
+# existence ... is itself the thing at stake") binds `work`, and `stewardship` is the pursuit that favours `work` (`data/pursuits.py`);
+# the registry gives it .08.
+# MEASURED BEFORE THE BEAT WAS CHOSEN (seed 0, two seasons, B39.14's scratch run): on the bare realm he conspires (p_npc_004, p_npc_038),
+# argues on `fac_restoration_movement` and utters; NO delta tried moved him to a new act -- `stewardship: 1.0` (this one), `community:
+# 1.0` with a held text Record, and `scholastics: 1.0` (which only dropped his utterances). The beat is the row's own, NOT one the run
+# reaches: the case is left to read its truth, the same lock `H-1202` measured for NPC-088, who shares his workshop and his faction.
+setup:
+  base: realm                     # status: seed [ASSUMPTION; drafted for Jordan's correction] -- he is a realm person (`p_npc_087`)
+  span_seasons: 2                 # status: seed [ASSUMPTION; drafted for Jordan's correction] -- the source's span is prose ("ongoing"); two seasons is D-17's gate horizon
+  ongoing: true                   # status: seed [ASSUMPTION; drafted for Jordan's correction] -- the source says "ongoing"
+  cast:
+  - who: p_npc_087
+    pursuits:
+      stewardship: 1.0            # status: seed [ASSUMPTION; drafted for Jordan's correction] -- keeping the school as his ruling motive (registry .08)
+beats:
+# b1: he works a site -- the recurring, location-bound activity row f718400c3dd6 names.
+- id: b1                          # status: seed [ASSUMPTION; drafted for Jordan's correction]
+  kind: site.worked
+  actor: p_npc_087
+  needs: [f718400c3dd6]
+off_arm:
+  # status: seed [ASSUMPTION; drafted for Jordan's correction] -- the gate's off-arm: his motive at the realm's own weight
+  withhold: "cast[0].pursuits"
