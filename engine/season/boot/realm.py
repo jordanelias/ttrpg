@@ -21,6 +21,7 @@ from functools import cache
 from collections import Counter, defaultdict
 
 from ..data import cast, files
+from ..data.affiliations import conviction_map
 from ..data import goals as goals_data
 from ..data import tensions as tensions_data
 from ..queries.person_q import BOND_STEM, DUTY_TAKEN, HELD_BY_PREDICATE, SELF_STEM, holds_self_key, known_persons
@@ -491,15 +492,40 @@ def concerns_of(case: dict, by_name: dict) -> tuple:
 # -- THE POPULATION SYNECDOCHES (`ED-IN-0255`) --------------------------------------------------
 #
 # The row's own field names -- the schema `cohorts.yaml` is checked against, `Rung._DECLARED`'s
-# shape -- not the game's vocabulary.
-COHORT_FIELDS = frozenset({"rung", "weight"})
-# The id a cohort's `Person` (and its `person` rung) is minted under: this prefix and the rung it
-# lives in. One cohort per rung, so the rung id is the whole of what distinguishes two of them.
+# shape -- not the game's vocabulary. `rung` and `weight` are required; the other three are optional, so a row without
+# them reads as it always did (CR-107): `label` (one word), `heritage` (a `Person.heritage` member) and `conviction`
+# (`data/affiliations.py::conviction_map`'s `{affiliation: intensity}`). `faction:` is HELD (CR-107b) and so refused as undeclared.
+COHORT_REQUIRED = frozenset({"rung", "weight"})
+COHORT_FIELDS = COHORT_REQUIRED | {"label", "heritage", "conviction"}
+# The id a cohort's `Person` (and its `person` rung) is minted under: this prefix, the rung it lives in and, where the row
+# carries a `label`, `_<label>`. One cohort per `(rung, label)`, so those two are the whole of what distinguishes two of them.
 COHORT_PREFIX = "cohort_"
+_LABEL = re.compile(r"[a-z][a-z0-9]*")
+
+
+def _cohort_label(row: dict, n: int) -> str | None:
+    """The row's `label:` -- one lowercase word, so it can close an id -- or `None` where the key is absent or null."""
+    v = row.get("label")
+    if v is None:
+        return None
+    if not isinstance(v, str) or not _LABEL.fullmatch(v):
+        raise Unspecified(
+            f"`cohorts.yaml` row {n} ({row['rung']!r}) has label {v!r}", "engine/season/cohorts.yaml",
+            needs="one lowercase word (letters and digits, a letter first), or no label",
+            law="CR-107 -- a label closes the cohort's id, so it is one word and not free text")
+    return v
+
+
+def _cohort_traits(row: dict, n: int) -> tuple:
+    """`(heritage, conviction)` of a row, each through its one owner: `data/cast.py::heritage_of` (a `Person.heritage` member, or
+    `None`) and `data/affiliations.py::conviction_map` (rostered affiliations on the 0-5 spine, `{}` where none)."""
+    where = f"`cohorts.yaml` row {n} ({row['rung']!r})"
+    return (cast.heritage_of({"id": where, "heritage": row.get("heritage")}),
+            conviction_map(row.get("conviction"), f"{where}: conviction"))
 
 
 def cohort_rows(text: str | None = None) -> list:
-    """THE AUTHORED ROWS OF `cohorts.yaml`, schema-checked: `[{rung, weight}, ...]` in file order.
+    """THE AUTHORED ROWS OF `cohorts.yaml`, schema-checked: `[{rung, weight[, label, heritage, conviction]}, ...]` in file order.
     `text` is the file's contents, for a caller that plants rows; `None`
     reads the file through `data/files.py`'s one anchor and `load_yaml`'s duplicate-key refusal.
 
@@ -512,9 +538,12 @@ def cohort_rows(text: str | None = None) -> list:
         be `npcs.yaml`'s schema arriving here, the invented character this file exists not to be.
       * A WEIGHT THAT IS NOT AN INT `> 1`. S9: a person at weight 1 is an individual, and this file
         mints no individuals. `bool` is refused too, because YAML's `yes` would otherwise pass as 1.
-      * THE SAME RUNG TWICE. One cohort per populated rung is the design (item 10's *"one authored
-        `weight > 1` `Person` row per populated rung"*); a second row would quietly double the
-        mouths under one roof, and the minted ids would collide."""
+      * THE SAME `(rung, label)` TWICE. One cohort per rung and label is the design (item 10's *"one authored
+        `weight > 1` `Person` row per populated rung"*, which `label:` widens to several cohorts a settlement); a second
+        row on the pair would quietly double the mouths under one roof, and the minted ids would collide. A row with no
+        `label` is the pair `(rung, None)`, so two unlabelled rows on a rung still refuse.
+      * A `label` THAT IS NOT ONE WORD, A `heritage` THAT IS NO MEMBER, A `conviction` THAT IS NO ROSTERED MAP: each through
+        its owner (`_cohort_label`, `_cohort_traits`), naming the row."""
     if text is None:
         text = files.COHORTS_YAML.read_text(encoding="utf-8")
     rows = (load_yaml(text) or {}).get("cohorts") or []
@@ -527,10 +556,10 @@ def cohort_rows(text: str | None = None) -> list:
     seen: set = set()
     for n, row in enumerate(rows):
         extra = set(row) - COHORT_FIELDS if isinstance(row, dict) else None
-        if extra is None or extra or not COHORT_FIELDS <= set(row):
+        if extra is None or extra or not COHORT_REQUIRED <= set(row):
             raise Unspecified(
                 f"`cohorts.yaml` row {n} is {row!r}", "engine/season/cohorts.yaml",
-                needs=f"exactly the fields {sorted(COHORT_FIELDS)}",
+                needs=f"the fields {sorted(COHORT_REQUIRED)}, and of {sorted(COHORT_FIELDS - COHORT_REQUIRED)} only those",
                 law="plan position `24f` -- a cohort traces to no case, so it carries none of "
                     "`npcs.yaml`'s fields and nothing undeclared")
         wt = row["weight"]
@@ -539,13 +568,16 @@ def cohort_rows(text: str | None = None) -> list:
                 f"`cohorts.yaml` row {n} ({row['rung']!r}) has weight {wt!r}", "S9",
                 law="S9 -- A COHORT IS A PERSON AT weight > 1; a weight-1 row would mint a named "
                     "individual, which this file never does")
-        if row["rung"] in seen:
+        label = _cohort_label(row, n)
+        _cohort_traits(row, n)
+        if (row["rung"], label) in seen:
             raise Unspecified(
-                f"`cohorts.yaml` names {row['rung']!r} twice", "engine/season/cohorts.yaml",
-                needs="one row per populated rung",
-                law="plan position `24f` -- one synecdoche per rung; a second row doubles its "
+                f"`cohorts.yaml` names {row['rung']!r} twice" + (f" with the label {label!r}" if label else " with no label"),
+                "engine/season/cohorts.yaml",
+                needs="one row per populated rung and label",
+                law="plan position `24f`, CR-107 -- one synecdoche per `(rung, label)`; a second row doubles its "
                     "mouths and collides on the minted id")
-        seen.add(row["rung"])
+        seen.add((row["rung"], label))
     return rows
 
 
@@ -657,9 +689,10 @@ def seat_cohorts(w: World, rows: list, names: dict | None = None, temperaments: 
     Each row becomes what every builder mints for a person, and nothing else: a `Person` at the
     row's weight, its `person` rung, a `contain` edge (where it IS) and a `reside` edge (where it
     LIVES, `19c`'s rule) to the row's rung. No `commit`, so it is no faction's member; no `hold`,
-    so it holds nothing; no convictions -- inventing convictions for a population would be authoring a
-    creed nobody wrote, and the conviction half is HELD (`cohorts.yaml: temperaments:` names the residue;
-    `Person.conviction` stays `{}`). Its PURSUITS are its
+    so it holds nothing. Its id is `cohort_<rung>`, or `cohort_<rung>_<label>` where the row names a label (CR-107): several
+    cohorts a settlement. Its `heritage` and `conviction` are the row's, where it authors them, and stay `None` and `{}` where
+    it does not: inventing convictions for a population is authoring a creed nobody wrote, so a creed is a row's and never
+    derived (`cohorts.yaml: temperaments:` names the residue). Its PURSUITS are its
     territory's temperament when `temperaments` is given (SE-06, ED-IN-0293 row 1 reading (b):
     `cohorts.yaml: temperaments:`, translated by `data/pursuits.py::temperament_pursuits`),
     and none when it is `None`, so it ranks by the uniform arm a person with no authored pursuits gets. Two
@@ -669,9 +702,10 @@ def seat_cohorts(w: World, rows: list, names: dict | None = None, temperaments: 
     doing so would be special-casing an entity (`CLAUDE.md` §10's scripting drift).
 
     ⚠ THE CEILING, CHECKED AND NEVER USED AS A SOURCE (`ED-SE-0051`, `ED-WR-0011`). A row whose
-    weight passes `capacity(w, rung)` REFUSES: the synecdoche would stand for more people than the
-    place's dwellings house. It is the COHORT's weight that is checked, not the rung's `population`
-    with it. The case-derived cast can overfill a settlement, and that is `npcs.yaml`'s placement,
+    weight passes `capacity(w, rung)` REFUSES, and so does the SUM of one rung's cohort weights (CR-107: `population` sums
+    residents' weights and `migrate` is throttled on that sum, so two cohorts of weight 2 at a capacity-4 settlement would each
+    pass alone and fill it): the synecdoches would stand for more people than the place's dwellings house. It is the COHORTS'
+    weights that are checked, not the rung's `population` with them. The case-derived cast can overfill a settlement, and that is `npcs.yaml`'s placement,
     not this file's; refusing a cohort for it would leave the court's own town with no people. The
     check reads the Query at build, once, so it sees exactly the dwellings `build_realm` minted.
       * AN UNKNOWN RUNG REFUSES. A row naming a place the builder did not build would otherwise
@@ -689,8 +723,11 @@ def seat_cohorts(w: World, rows: list, names: dict | None = None, temperaments: 
     names = names or {}
     vector_of = _temperament_vectors(temperaments)      # territory -> its vector, once; a cohort takes a COPY
     out: list = []
-    for row in rows:
+    seated: Counter = Counter()      # rung -> the cohort weight seated at it so far, this call
+    for n, row in enumerate(rows):
         rung, wt = row["rung"], row["weight"]
+        label = _cohort_label(row, n)
+        heritage, conviction = _cohort_traits(row, n)
         if rung not in w.rungs:
             raise Unspecified(
                 f"`cohorts.yaml` seats a cohort at {rung!r}, which this world did not build",
@@ -698,20 +735,22 @@ def seat_cohorts(w: World, rows: list, names: dict | None = None, temperaments: 
                 needs="a rung id `build_realm` builds (a settlement is `set_` + its geography id)",
                 law="plan position `24f` -- a cohort at a missing place seats nobody silently")
         room = capacity(w, rung)
-        if wt > room:
+        seated[rung] += wt
+        if seated[rung] > room:
             raise Forbidden(
-                f"`cohorts.yaml` gives {rung!r} a cohort of weight {wt}; its capacity is {room}",
+                f"`cohorts.yaml` gives {rung!r} cohorts of weight {seated[rung]} in all; its capacity is {room}",
                 "ED-SE-0051",
-                law="RR-2 -- capacity bounds POPULATION; an authored cohort may not stand for more "
-                    "people than the rung's dwellings house (checked, never derived)")
-        pid = f"{COHORT_PREFIX}{rung}"
+                law="RR-2 -- capacity bounds POPULATION; the authored cohorts of a rung may not stand for more "
+                    "people than its dwellings house (checked, never derived)")
+        pid = f"{COHORT_PREFIX}{rung}" + (f"_{label}" if label else "")
         if pid in w.persons or pid in w.rungs:
             raise Unspecified(
                 f"cohort id {pid!r} is already taken in this world", "engine/season/cohorts.yaml",
                 needs="a rung whose cohort id no cast member or rung already uses",
                 law="plan position `24f` -- a cohort is seated beside the cast, never over it")
         pursuits = _temperament_of(w, rung, "cohort", pid, vector_of)
-        place_person(w, pid, f"the people of {names.get(rung, rung)}", rung, weight=wt, pursuits=pursuits)
+        place_person(w, pid, f"the people of {names.get(rung, rung)}" + (f" ({label})" if label else ""), rung, weight=wt,
+                     pursuits=pursuits, heritage=heritage, conviction=conviction)
         out.append(pid)
     return out
 

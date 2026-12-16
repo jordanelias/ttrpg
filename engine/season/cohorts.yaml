@@ -20,7 +20,7 @@
 # traces to no case. Kept visibly separate, a reader can tell at a glance that these rows are an
 # authored abstraction and not an invented character wearing a case's clothes. So a row carries no
 # `case`, `want`, `concerns`, `institution` or `tie`, and the reader REFUSES any field it does not
-# declare (`harness/populated.py::cohort_rows`).
+# declare (`boot/realm.py::cohort_rows`).
 #
 # ⚠ AUTHORED AT WORLD-GEN, NEVER MINTED BY A CLOCK OR A FORMULA. `ED-WR-0011` (OI-05, Jordan
 # 2026-09-13) took Option A, *"A CLOSED AUTHORED CAST. World-gen seeds N persons from an authored
@@ -36,7 +36,7 @@
 # axiom, and can be swept"*. `ED-SE-0051` rules capacity a QUERY over the rung's dwelling Sites,
 # *"never a fixture table"*, and *"SCOPED TO POPULATIONS"*. A weight copied from that Query would
 # put a second copy of a fact the Sites carry here (`CLAUDE.md` §0.05 cl.3), so the loader only
-# REFUSES a row whose weight passes `capacity(w, rung)` on the built world. It does not fill one.
+# REFUSES a rung whose cohort weights, summed, pass `capacity(w, rung)` on the built world. It does not fill one.
 # ⚠ EVERY ROW IS AT 2, THE SMALLEST WEIGHT S9 CALLS A COHORT, AND THAT IS A CHOICE AGAINST
 # INVENTING A MAGNITUDE. No document supplies a settlement's population in `capacity`'s units (one
 # dwelling, one weight), and any spread across these rows would be a number nobody chose. `H-170`
@@ -58,8 +58,14 @@
 #   rung    the rung the cohort LIVES in (a live `contain` and `reside` edge are minted to it), as
 #           `build_realm` names it: `set_` + the geography id, slugged. The comment is the place's
 #           canon name, for a reader; the builder takes the name from the geography, not from here.
-#   weight  how many people the cohort stands for, in `capacity`'s units. An int `> 1`, and never
-#           above `capacity(w, rung)`.
+#   weight  how many people the cohort stands for, in `capacity`'s units. An int `> 1`; the SUM of one rung's
+#           cohort weights is never above `capacity(w, rung)` (`seat_cohorts`), as `population` sums residents' weights.
+# OPTIONAL, so a row without them reads as it always did (CR-107; the loader is `boot/realm.py::cohort_rows`):
+#   label       one lowercase word. The cohort's id is `cohort_<rung>_<label>` (`cohort_<rung>` with none), and a
+#               rung and a label name one row: several cohorts a settlement, each with its own label.
+#   heritage    a `Person.heritage` member (`references/descriptor_registry.yaml: heritage_roster`): the cohort's descent.
+#   conviction  `{affiliation: intensity}`, rostered affiliations on the 0-5 spine (`data/affiliations.py::conviction_map`).
+#   (`faction:` is HELD, CR-107b: the loader refuses it as undeclared.)
 
 cohorts:
 - {rung: set_s_001, weight: 2}   # S-001 Valorsplatz (Seat, T1)
@@ -101,7 +107,7 @@ cohorts:
 - {rung: set_s_037, weight: 2}   # S-037 Schoenland (City, T16)
 
 # THE TEMPERAMENTS (v10 SE-06; ED-IN-0293 row 1 reading (b), the pursuit half; read by
-# `harness/populated.py::temperament_rows`, applied by `seat_cohorts`).
+# `boot/realm.py::temperament_rows`, applied by `seat_cohorts`).
 # A cohort's PURSUITS are its TERRITORY'S TEMPERAMENT. Two cohorts of one territory hold the same vector
 # (declared: no spread between them is built), and a cohort gets NO goals and NO convictions
 # (`Person.conviction` stays `{}`: the conviction half is HELD, not decided against. Per-territory Piety Track start

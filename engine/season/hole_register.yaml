@@ -8094,6 +8094,19 @@ rows:
     cite:      "B22.06, B22.07, B22.08, B22.13; H-1341; H-1343; methodology-close Phase 2 rulings 3, 4, 5, 6, 11."
     source:    "R04.c6/1 methodology-close Phase 2 (antagonist rulings), read on this PR's tree"
 
+  - id:        H-1345
+    tier:      1
+    hole:      "A SETTLEMENT'S COHORTS ARE CEILING-CHECKED AS THEIR SUM, NOT ROW BY ROW (CR-107, B11F1.03). `seat_cohorts` read each row's weight against `capacity(w, rung)` alone, while `world_q.population` sums every resident's weight and `has_room` throttles `migrate` on that sum, so two cohorts of weight 2 at a capacity-4 settlement would each have passed and filled it. The reading taken: the SUM of one rung's cohort weights, over the rows of one seating, against `capacity`; the case-derived cast is not in the sum (as before: the court's own town keeps its people). That reading is an assumption: the alternative is the sum with the rung's whole `population` (cast included), which would refuse a cohort wherever the cast already fills the dwellings. `label:` (one lowercase word) joins the rung in the id and the duplicate test, `heritage:` and `conviction:` are the row's own and `None` / `{}` where absent, and `faction:` is held (CR-107b) and refused as undeclared."
+    kind:      "RULING"
+    owner:     "Jordan: whether the cohort ceiling is the cohorts' summed weight alone (built) or the rung's whole population"
+    grade:     "assumption"
+    default:   "the summed weight of the rung's cohorts against `capacity`; the cast is outside it [ASSUMPTION; medium; Jordan to correct; revert: check `population(w, rung) + weight` in `seat_cohorts`, or each row alone, the pre-CR-107 reading]"
+    site:      "`engine/season/boot/realm.py::seat_cohorts`; `engine/season/tests/test_cr107_cohort_identity.py` (2)"
+    sweep:     ["shipped `cohorts.yaml` (one unlabelled row a rung): the check reads the same as the per-row one at every rung"]
+    unblocks:  "B11F1.04's cohort rows (51 rows over 37 settlements), which sit at `capacity` by construction"
+    cite:      "B11F1.03; CR-107 (the loader); `engine/season/tests/test_cr107_cohort_identity.py` (2): rows of weight 2 and 3 at capacity 4 refuse, and seat at 5."
+    source:    "workplan B11F1.03, read on its own tree"
+
   - id:        H-950
     tier:      1
     hole:      "B25.19 WAS BUILT PAST A STOPS IF THAT LITERALLY HELD. Its instruction 0 reads: *B11's close reads two-hop told chains at 0 at two or more of three seeds ... the item stops (`STOPPED`) with the reading, and the row stays declined.* `test_rumour.reading(seed, arm)[\"two_hop\"]`, realm seeds 0-2, two seasons, `PYTHONHASHSEED=0`, reads 0 / 0 / 0 under both arms (the control and `said_slant: unshared_first` with `telling_hearers: seen_since_move`) on the batch's open tree `cfa3252` and on the closing tree. The item's first BUILD NOTE said the stop cleared on a test that does not exist; the Phase 2 close found it. B25.19 (the `tie` / `knot` split, `tie` drawn and individual), B25.20 (`tie_gain` 0.5, `tied()`) and B25.28 (`untied`, `individual`) stand on it. What the stop guarded is that the relation term has chained claims to read; it reads none, so `tie_gain` is inert in the realm, and the verb itself executes only in hand-built worlds and at one seed (H-948). The alternative is to revert the three items, restoring the declined `tie / knot` row."
