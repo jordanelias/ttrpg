@@ -771,6 +771,10 @@ DEFAULT_FIXTURES = Fixtures(
     spell_step=200,                    # `H-1243`, swept 100 / 200 / 300: how far a spell lowers a body, per degree of the draw
     # [JUSTIFIED: engine/season/hole_register.yaml H-1244 -- `site: Fixtures spell_want_factor`, graded `assumption`; the source says sickness follows dearth and gives no factor]
     spell_want_factor={},              # `H-1244`, swept {} (control: 1 at every band) / {"starving": 2} / {"starving": 3, "lean": 2}: the multiplier on `illness_rate` by `world_q.hunger`'s band of his home settlement
+    # R04.c2d B37p.04 (CP-T10-04 items 3, 4): HOW MUCH OF A BODY'S HEADROOM TO ITS CEILING ONE `tend` HEALS (`loop/effects_combat.py::_eff_tend`). 1.0 is the control: the whole headroom, as before.
+    # [ASSUMPTION; medium; Jordan to correct; revert: `tend_share: 1.0`]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-1245 -- `site: Fixtures tend_share`, graded `assumption`; the source gives 0.5 and no rule]
+    tend_share=0.5,                    # `H-1245`, swept 0.25 / 0.5 / 1.0 (control)
     # v9 IN-35 FORCE-HAZARD (#457 `:123-143`): THE LATTICE COUPLING WEIGHT -- the share, on
     # `condition_scale`, of a Site's gap down to a BROKEN Site (condition 0) in its own or a bordering territory (B12a.63: it pulls toward a broken neighbour only) that
     # it loses PER SEASON (SEAM-CLOCK, #457 `:174`: one unit, the season), added to its kind's wear in

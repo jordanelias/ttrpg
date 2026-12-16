@@ -9492,6 +9492,19 @@ rows:
     cite:      "`HAP_A` edit 5's table: spell_want_factor {}, 'by hunger band, 1 to 3'; R04.c2d/1 sets the shipped pick at B37.10"
     source:    "workplan v16 R04.c2d, B37.01 (`FORK:81e389745:workplans/valoria_master_workplan_v12_part32.md#B37.01`); id block H-1241..1260"
 
+  - id:        H-1245
+    tier:      1
+    hole:      "HOW MUCH OF A BODY'S HEADROOM ONE `tend` HEALS (R04.c2d, B37p.04; CP-T10-04 items 3, 4). `Fixtures tend_share`, read by `loop/effects_combat.py::_eff_tend` only: the share of the headroom to the person's own `body_ceiling` that lands, floored, then the band's share of it. 1.0 is the whole headroom (the control, the behaviour before this row). The source gives 0.5 and no rule for it."
+    kind:      "NUMBER"
+    owner:     "Jordan (the pace of mending)"
+    grade:     "assumption"
+    default:   "0.5 -- SHIPPED ON, the source's value"
+    site:      "Fixtures tend_share, read by `engine/season/loop/effects_combat.py::_eff_tend`"
+    sweep:     ["0.25", "0.5 (SHIPPED)", "1.0 (control: the whole headroom)"]
+    unblocks:  "a wound that mends over more than one tend, so the recovery half of the body clock (B37p.05) has something to add to"
+    cite:      "`engine/season/tests/test_recovery.py` (tend at 250 under ceiling 1000 reads 625; under ceiling 799, 524; never 1000)"
+    source:    "workplan v16 R04.c2d, B37p.04 (`FORK:81e389745:workplans/valoria_master_workplan_v12_part34_cont.md#B37p.04`); id block H-1241..1260"
+
 discharges:
   D1:   "row:H-01"
   D2:   "row:H-04"

@@ -79,6 +79,7 @@ def test_tend_declares_wounded():
 
 def test_case_5_a_detained_man_below_his_ceiling_forms_tend_on_himself_and_is_raised_to_it():
     w, d = _world()
+    w.fixtures = w.fixtures.sweep("tend_share", 1.0)      # R04.c2d B37p.04: the whole headroom is the control; the shipped share is test_recovery.py's
     p = w.persons[B]
     seat = next(iter(w.offices))
     w.add_tenure(Tenure("t_det_case5", B, seat, DETAIN_KIND, since=w.tick))
@@ -139,6 +140,7 @@ def test_the_stamper_reads_no_other_persons_true_body():
 
 def test_a_believed_wound_beside_him_forms_tend_on_the_other_through_questions_for():
     w, d = _world()
+    w.fixtures = w.fixtures.sweep("tend_share", 1.0)      # R04.c2d B37p.04: the whole headroom is the control
     scale = w.fixtures.get("condition_scale")
     w.persons[B].body = scale // 4
     assert not [c for c in _tends(w, A) if c.subject == B], "CONTROL: no belief, no tend on another"
