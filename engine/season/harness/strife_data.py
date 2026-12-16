@@ -80,6 +80,8 @@ def load_moves(path=STRIFE_MOVES_YAML) -> tuple:
             raise ValueError(f"strife_moves.yaml: signature {g} names verb {cv!r} not in verb_table.yaml")
         if "victim_held" in g and not isinstance(g["victim_held"], bool):
             raise ValueError(f"strife_moves.yaml: signature {g} has `victim_held` that is not a boolean")
+        if "office" in g and not isinstance(g["office"], bool):
+            raise ValueError(f"strife_moves.yaml: signature {g} has `office` that is not a boolean")
         if "via" in g and g["via"] not in roster("role_templates"):
             raise ValueError(f"strife_moves.yaml: signature {g} has `via` outside the role templates {sorted(roster('role_templates'))}")
         if "attacker" in g and g["attacker"] not in sides:
