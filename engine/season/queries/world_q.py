@@ -84,6 +84,7 @@ from .person_q import (
 # v9 SC-02 `22a`: `reception` and `proofs` read which claims record a person's deeds, what each is worth
 # to its holder, and which deeds were done TO him, off the same person-side owners `regard` reads.
 from .person_q import attributed_deeds, deed_term, holds_dispute, known_persons, suffered_deeds   # `holds_dispute`: v11 CR-87, the `dispute` stem's one owner
+from .person_q import forgiven_since                                                             # B28.05: the forgiveness mark `reception`'s own term reads
 # v12 B11.08: who holds a seat, and whether it is empty, as the ASKER's own claims say (`08_FI_01`); and the existence reading `questions_for` asks of a person subject.
 from .person_q import held_against, holders_named, vacant_named, addressees_of, content_kind, petition_addressee, recent_claims
 # v12 B25.05: the petition's matter and delivery (`complaints_held`, `petitions_held`, `petition_ignored_by`) read the asker's own claims through the person-side owners.
@@ -1450,7 +1451,8 @@ def reception(w: World, target: str, audience: tuple, actor: str) -> float:
                     total += v
             continue
         called = _UNREAD                       # THE OWN TERM: the actor's own ledger. The latest bluff called, read on the first dominance-route deed
-        for c in attributed_deeds(h.ledger, target):
+        # B28.05 (S1-D §2): a deed of the target's the actor has forgiven counts at its mark's factor (`person_q.attributed_deeds`' `mark`, his own marks).
+        for c, factor in attributed_deeds(h.ledger, target, forgiven_since(h, target, every=True)):
             if c.predicate in DOMINANCE_KINDS:
                 if called is _UNREAD:
                     called = max(((s.when, s.lap) for s in suffered_deeds(h.ledger, target)
@@ -1459,7 +1461,7 @@ def reception(w: World, target: str, audience: tuple, actor: str) -> float:
                     continue
             if axis_w is None:
                 axis_w = projected_axes(h, shift, hold=hold, mass=mass)
-            total += remove_weight(c.source) * (present_confidence(c.confidence, c.when, w.tick, decay) / full) * deed_term(h, axis_w, c)
+            total += remove_weight(c.source) * (present_confidence(c.confidence, c.when, w.tick, decay) / full) * deed_term(h, axis_w, c) * factor
     return total
 
 
