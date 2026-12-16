@@ -31,12 +31,12 @@ def test_share_not_projected_weight_is_the_tolerance(seed, monkeypatch):
     cast = [p for p in w.persons.values() if not p.is_cohort]
     assert len(cast) > 1
     for p in cast:
-        v = _options.project(p)
+        v = _options.project(p, manner=False)      # M37: no manner axis feeds the gate (ten cast rows author a manner since S-R06.01)
         norm = math.sqrt(sum(x * x for x in v.values()))
         tol = _options.refusal_tolerance(p, axis)
         assert -1.0 <= tol <= 1.0, f"{p.id}: a tolerance of {tol:+.3f} lies off the cells' ±1 scale"
         assert tol == pytest.approx(v[axis] / norm if norm else 0.0, abs=1e-9)
-    assert any(abs(_options.project(p)[axis]) < abs(_options.refusal_tolerance(p, axis)) for p in cast), (
+    assert any(abs(_options.project(p, manner=False)[axis]) < abs(_options.refusal_tolerance(p, axis)) for p in cast), (
         "no cast member's share differs from his raw weight, so the scale change observes nothing here")
 
     other = next(a for a in sorted(PURSUIT_AXES) if a != axis)
@@ -120,7 +120,10 @@ def test_forgone_scores_exceed_released_lead(monkeypatch):
         seen["struck_persons"] += margin > 0
         for sc in scenes:
             lead = sc.acts[0]
-            lead_score = seg[(lead.verb, subject_of(lead), effort_of(lead))]
+            # R08.in/1: the Scene's lead scored what the chooser SETTLED for it, the kept effort variant's score, though the budget may strip the effort off the act it packs
+            # (`pack_scenes`, "done at effort 0"); the settled candidate is the one `ranked` carries for that (verb, subject)
+            settled = {(c.verb, c.subject): (c.operands or {}).get("effort", 0) for c in ranked}
+            lead_score = seg[(lead.verb, subject_of(lead), settled.get((lead.verb, subject_of(lead)), effort_of(lead)))]
             want = {(planted, s) for (v, s, e) in seg if v == planted and margin > 0 and seg[(v, s, e)] > lead_score}
             assert {(v, s) for v, s, _ in sc.forgone} == want, (p.id, lead.verb, sc.forgone, want)
             assert all(m == margin and m > 0 for _, _, m in sc.forgone)

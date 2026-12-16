@@ -20,7 +20,7 @@ from ..loop.driver import mint_token
 from ..queries import person_q
 from .test_u7_remit import DUKE, JUDGE, PARTY, SEAT, _determine, _fold, _kinds, _open, _petition, _ready, _row_disposing, _world
 
-pytestmark = pytest.mark.flat_fold
+pytestmark = [pytest.mark.flat_fold, pytest.mark.notice_off]
 
 DISPOSALS = ("oblige", "ban", "detain")        # the three kinds a determination may open (`state/gate.py::DISPOSABLE_KINDS`)
 SIGHTED = ("p_low", "p_other", "p_king")       # the witnesses a test plants into the Duke's settlement, where they SEE the act
@@ -151,13 +151,14 @@ def test_sentence_gain_orders_three_planted_hearers():
 
 
 def test_sentence_gain_zero_moves_no_regard():
-    """CONTROL: at the shipped `sentence_gain` (0) no hearer's regard for the convicted carries a `sentenced` addend and `regard` is its other addends' sum exactly, in the same world where gain 1 moves all three
+    """CONTROL: at `sentence_gain` 0 no hearer's regard for the convicted carries a `sentenced` addend and `regard` is its other addends' sum exactly, in the same world where the shipped gain (1) moves all three
     (so the zero is the gain's and not a hearer who holds no sentence: each of them holds the party's `matter.determined` claim, paired with the Duke)."""
     w = _hearers_of_a_sentence()
-    assert DEFAULT_FIXTURES.get("sentence_gain") == 0.0
+    assert DEFAULT_FIXTURES.get("sentence_gain") == 1.0
+    off = w.fixtures.sweep("sentence_gain", 0.0)
     for who in SIGHTED:
-        parts = person_q.regard_parts(w.persons[who], PARTY, w.fixtures)
+        parts = person_q.regard_parts(w.persons[who], PARTY, off)
         assert parts.sentenced == 0.0
-        assert person_q.regard(w.persons[who], PARTY, w.fixtures) == parts.stored + parts.judged + parts.told + parts.heritage, who
+        assert person_q.regard(w.persons[who], PARTY, off) == parts.stored + parts.judged + parts.told + parts.heritage, who
         assert [c for c in person_q.suffered_deeds(w.persons[who].ledger, PARTY) if c.predicate == "matter.determined"], who
         assert _fall(w, who, 1.0) > 0, who

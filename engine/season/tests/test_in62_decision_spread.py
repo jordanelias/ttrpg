@@ -1,7 +1,7 @@
 """v9 IN-62 -- ONE OWNER OF THE SCORE'S TERMS, AND THE READING THAT ATTRIBUTES A DECISION TO ONE OF THEM.
 
 `decision/choose.py::score_terms(p, c, fx, memo) -> (pursuit, stance, fit, aim, risk, duty, occasion)` owns the formula and
-`make_chooser`'s `score` adds its seven terms (`aim` is 0.0 at `aim_gain`'s shipped value and `risk` at `risk_gain`'s; `fit`, `duty` and `occasion` are non-zero only on their own rows); `harness/decision_spread.py::attribute_top` says which
+`make_chooser`'s `score` adds its seven terms (`aim` is non-zero only on a need question the person holds a live commit on, and `risk` is 0.0 at `risk_gain`'s shipped value; `fit`, `duty` and `occasion` are non-zero only on their own rows); `harness/decision_spread.py::attribute_top` says which
 term decided a top. Five claims, each executed and each able to fail:
 
   1. `score(c) == sum(score_terms(...))` for EVERY candidate a seeded realm season forms (observed
@@ -39,6 +39,10 @@ from ..harness import decision_spread as DS
 from ..boot.realm import build_realm
 from ..state.carriers import Candidate, Person
 from ..state.ids import draw_factory
+
+import pytest
+
+pytestmark = pytest.mark.notice_off      # R07.fi B98.18: `notice_arm` ships `on`; this file reads what a bystander deposits
 
 _FX0 = DEFAULT_FIXTURES.sweep("choice_temperature", 0)        # no sampler: the score alone orders
 _SUBJECT = "p_in62_x"
@@ -208,7 +212,7 @@ def test_in62_the_harness_top_is_the_real_choosers_top(monkeypatch):
     for i, name in enumerate(PURSUITS):
         p = _person(f"p_in62_c{i}", **{name: 1.0, PURSUITS[(i + 3) % len(PURSUITS)]: 0.5})
         seen.clear()
-        chooser(p, SimpleNamespace(question=SimpleNamespace(occasions=())), SimpleNamespace(), lambda: 1)
+        chooser(p, SimpleNamespace(question=SimpleNamespace(occasions=(), source="claim_landed")), SimpleNamespace(), lambda: 1)
         assert "ranked" in seen, "the chooser never ranked: the falsifier did not run"
         r = DS.attribute_top(p, cands, DEFAULT_FIXTURES, draw)
         assert r["top"] is seen["ranked"][0], (p.id, r["top"].verb, seen["ranked"][0].verb)
@@ -255,7 +259,6 @@ def season_pairs():
 def test_in62_score_is_the_sum_of_score_terms_for_every_candidate_a_season_forms(season_pairs):
     checked = 0
     for score, (pursuit, stance, fit, aim, risk, duty, occasion) in season_pairs:
-        assert aim == 0.0, aim      # `aim_gain` ships 0 (B10.30)
         assert risk == 0.0, risk    # `risk_gain` ships 0 (B10.31)
         assert occasion >= 0.0, occasion    # `occasion_steps` ships 4.5 (v14 B49.08): the occasion is a worth, never a cost
         # `fit` (B49.07), `duty` (B21d.05) and `occasion` (B49.08) are each 0.0 on most candidates and added only when non-zero: the score is the left-to-right sum
@@ -267,9 +270,9 @@ def test_in62_score_is_the_sum_of_score_terms_for_every_candidate_a_season_forms
         checked += 1
     assert checked >= 1000, f"a seeded realm season formed only {checked} candidates"
     assert any(t[0] != 0 for _, t in season_pairs), "no pursuit term was nonzero: the sum proved nothing"
-    # the sum's added terms are each observed non-zero somewhere in the season, else dropping one from `score_total` would pass (fit 2, occasion 6); `duty` (5) reads 0.0 on
+    # the sum's added terms are each observed non-zero somewhere in the season, else dropping one from `score_total` would pass; `duty` (5) reads 0.0 on
     # every candidate of this season (no seated officer answers a challenge in it), so it is not asserted
-    for slot, name in ((2, "fit"), (6, "occasion")):
+    for slot, name in ((2, "fit"), (3, "aim"), (6, "occasion")):
         assert any(t[slot] != 0 for _, t in season_pairs), f"no {name} term was nonzero in the season: the sum proved nothing about it"
 
 
@@ -303,19 +306,35 @@ def test_in62_under_the_null_every_realm_top_is_draw_or_tiebreak_and_the_shipped
         f"{_pursuit_tops(null)}: the null assertion could not have failed")
 
 
+def test_in62_decisions_cast_stratum_pursuit_share_falls_under_control():
+    """S-R06.ch.03: R-06.d's failing arm. The common set is taken per stratum, so the cast's is more than the 2 verbs one intersection
+    over cohorts and guards left; the cast's pursuit-decided tops over the referents are more under the shipped arm than under
+    `--control` (pursuits = realm mean). Read at seed 0: 146 shipped against 120 of 276; unstratified it was 367 against 357 of 516."""
+    shipped = DS.read_decisions(build_realm(0))
+    with DS.no_goals():
+        control = DS.read_decisions(DS._build(0, True))
+    cast = lambda read: [row for row in read["rows"] if row["stratum"] == "cast"]
+    assert all(row["common"] > 2 for row in cast(shipped) + cast(control)), "the cast's common set is back to the cohorts' narrow one"
+    n = sum(sum(row["deciders"].values()) for row in cast(shipped))
+    assert n >= 200, n
+    ship_p, ctl_p = (sum(k for row in cast(r) for d, k in row["deciders"].items() if "pursuit" in d) for r in (shipped, control))
+    assert ship_p - ctl_p >= n // 20, (ship_p, ctl_p, n)      # a margin of a twentieth of the readings: 146 against 120 of 276 clears it, 367 against 357 did not
+
+
 def test_in62_arm_0_holds_one_vector_one_conviction_and_reads_no_goals_file():
     """The control the close review found leaking: every holder of a vector holds the SAME vector and the
     SAME conviction (the score projects `crisis_weights`, which scales `doctrine` by conviction), a person
     who holds no vector keeps holding none, and `no_goals()` makes the goals FILE read empty for the
     reading and restores it."""
     from ..data import goals as goals_data
-    # v10 SE-06: the 37 population cohorts now hold their territory's vector, so the persons who hold none are
-    # the GUARD cohorts (`guards=True`, which `temperaments:` does not cover); they keep the control's no-vector branch observed.
+    # S-R06.ch.04: every built person now holds a vector (the guard cohorts their home territory's temperament), so the
+    # control's no-vector branch is observed on one guard whose vector is planted empty here.
     w = build_realm(0, goals=False, guards=True)
+    w.persons["cohort_guard_off_king"].pursuits = {}
     before = {pid: bool(p.pursuits) for pid, p in w.persons.items()}
     DS.apply_control(w)
     holders = [p for p in w.persons.values() if before[p.id]]
-    assert len(holders) >= 83 and any(not v for v in before.values()), "control: cast and cohorts hold vectors, guards none"
+    assert len(holders) >= 83 and any(not v for v in before.values()), "control: the built persons hold vectors, the planted guard none"
     assert len({tuple(sorted(p.pursuits.items())) for p in holders}) == 1
     assert len({tuple(sorted(p.conviction.items())) for p in holders}) == 1
     assert all(not p.pursuits for pid, p in w.persons.items() if not before[pid])

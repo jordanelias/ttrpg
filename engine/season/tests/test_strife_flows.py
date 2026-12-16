@@ -1213,6 +1213,33 @@ def test_the_last_condition_closing_ends_the_era():
     assert _eras(w2)[-1].conditions == ("troubled",) and not _eras(w2)[-1].concluded
 
 
+def _act_ev(w, eid, kind, subjects, cause, tick):
+    """An Event caused by one act `cause` (a real emitter's shape: the one act's Events share causes and tick)."""
+    if not any(a.id == cause for a in w.acts):
+        w.acts.append(Act(id=cause, actor="p_king", verb="confer", payload={}))
+    e = Event(eid, kind, [P.apparatus_receipt(w, s, "set", "Event", "exists") for s in subjects], [cause], tick, None)
+    w.log.append(e)
+    return e
+
+
+def test_a_conferral_onto_a_held_seat_hands_the_rule_to_the_new_holder_and_an_heirs_claim_seats_him():
+    """`confer` emits `tenure.opened` (the new hold) THEN `tenure.closed` (the displaced one), as two Events of one act (`verb_table.yaml`, `resolve.py`); `succeed`
+    opens its hold under `succession.claimed`. The rule reading takes the new holder in both and never reads the displaced closing as a vacancy."""
+    w = _crowned()
+    w.add_tenure(Tenure("t_new", "p_other", _SEAT, "hold", 3))
+    _act_ev(w, "e_open", "tenure.opened", ["t_new"], "a_confer", 3)
+    _act_ev(w, "e_close", "tenure.closed", ["t_seat"], "a_confer", 3)
+    eras = _eras(w)
+    assert eras[-1].rule == ("held", "p_other"), [e.rule for e in eras]
+    assert "vacant" not in [e.rule[0] for e in eras]
+    w2 = _crowned()
+    _act_ev(w2, "e_death", "tenure.closed", ["t_seat"], "a_death", 2)
+    w2.add_tenure(Tenure("t_heir", "p_heir", _SEAT, "hold", 3))
+    _act_ev(w2, "e_claim", "succession.claimed", ["t_heir"], "a_succeed", 3)
+    eras2 = _eras(w2)
+    assert eras2[-1].rule == ("held", "p_heir") and [e.rule[0] for e in eras2] == ["held", "vacant", "held"], [e.rule for e in eras2]
+
+
 def test_a_rule_turn_in_a_troubled_era_carries_the_standing_condition():
     w = _crowned()
     ev(w, "e1", "field.lost", ["S", "S2"], tick=1)
@@ -1297,6 +1324,19 @@ def test_a_condition_whose_event_kind_no_row_emits_reads_na(monkeypatch):
     w = _crowned()
     text = "\n".join(H.strands_block(w, 0, resolvable=frozenset()))
     assert "conditions n/a (no reader or no emitting row): " in text and "contested" in text.split("conditions n/a")[1].split("\n")[0]
+
+
+def test_two_heirs_seated_in_turn_never_leave_the_seat_contested():
+    """`succeed` emits `succession.claimed` only when it OPENS a hold, so a claim that lands has seated its maker; a second heir years after the first is no contest and the condition does not stand."""
+    w = _crowned()
+    _act_ev(w, "e_death", "tenure.closed", ["t_seat"], "a_death", 2)
+    w.add_tenure(Tenure("t_h1", "p_h1", _SEAT, "hold", 3))
+    _act_ev(w, "e_h1", "succession.claimed", ["t_h1"], "a_h1", 3)
+    _act_ev(w, "e_h1_end", "tenure.closed", ["t_h1"], "a_h1_end", 5)
+    w.add_tenure(Tenure("t_h2", "p_h2", _SEAT, "hold", 6))
+    _act_ev(w, "e_h2", "succession.claimed", ["t_h2"], "a_h2", 6)
+    eras = _eras(w)
+    assert eras[-1].rule == ("held", "p_h2") and "contested" not in eras[-1].conditions, [(e.rule, e.conditions) for e in eras]
 
 
 def test_a_second_succession_claim_opens_contested():

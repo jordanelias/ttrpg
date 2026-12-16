@@ -64,6 +64,7 @@ ROLLED = ("tell", "lie", "argue", "speak", "determine", "arrest", "interrogate",
           "retain",                                                                                                               # B21b.16
           "conspire",                                                                                                             # B21b.18
           "sabotage",                                                                                                             # B12c.08: the prize `a task`
+          "raze",                                                                                                                 # B22.31: the prize `a task`
           "found", "build",
           "oblige", "utter", "interview", "tie",
           "construe",                                                                                                             # B25.16: drawn (`contests: "a proposition"`)                    # B12c.21: the prize `a task`

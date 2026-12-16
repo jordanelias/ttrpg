@@ -40,9 +40,9 @@ from ._scar_helpers import rebound as _rebound
 from ._scar_helpers import scars as _scars
 
 
-def broken_by(p, violated):
-    """`person_q.broken_by` at the fixtures' own `scar_hold` and `scar_primary_mass` (the function holds no default of its own)."""
-    return _broken_by(p, violated, DEFAULT_FIXTURES.get("scar_hold"), DEFAULT_FIXTURES.get("scar_primary_mass"))
+def broken_by(p, violated, hold="any"):
+    """`person_q.broken_by` at `scar_hold` `hold` (`any` by default: the table tests read the table, not the primary rule; the fold comparison passes the fixtures' own) and the fixtures' `scar_primary_mass` (the function holds no default of its own)."""
+    return _broken_by(p, violated, hold, DEFAULT_FIXTURES.get("scar_primary_mass"))
 
 _ROSTER = sorted(AFFILIATIONS)
 _STRAINED = sorted(_ROSTER)[:2]          # any two holdings; which two is not the point
@@ -114,7 +114,7 @@ def test_h11_an_observed_violation_scars_each_observer_on_his_violated_holdings(
     assert scars, f"{mode}: nobody was scarred, so the assertions below are vacuous"
     assert set(scars) <= seen, f"{mode}: scarred {sorted(set(scars) - seen)}, who did not observe"
     for pid in seen:
-        want = broken_by(w.persons[pid], (frozenset(), elements_violated_by("fight")[1]))
+        want = broken_by(w.persons[pid], (frozenset(), elements_violated_by("fight")[1]), DEFAULT_FIXTURES.get("scar_hold"))
         assert want == tuple(_STRAINED)
         assert not broken_by(w.persons[pid], (elements_violated_by("fight")[0], frozenset()))
         assert scars.get(pid) == {a: 1 for a in want}, (pid, scars.get(pid))

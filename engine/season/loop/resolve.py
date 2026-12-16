@@ -1089,7 +1089,8 @@ def _scar_witnesses(w: "World", token: Token, a: Act, events: list, tally: set) 
     if not any(violated) and not upheld:
         return
     everyone = list(w.persons)
-    broken_of = {pid: broken_by(w.persons[pid], violated, hold, mass) for pid in everyone}
+    reading = w.fixtures.get("held_reading")
+    broken_of = {pid: broken_by(w.persons[pid], violated, hold, mass, reading) for pid in everyone}
     # A person can be vindicated only on a primary pursuit the act honours that he already holds a count on.
     healable_of = {pid: tuple(e for e in upheld_by(w.persons[pid], upheld, hold, mass) if w.persons[pid].scar.get(e, 0) > 0)
                    for pid in everyone} if upheld else {}
@@ -1297,17 +1298,18 @@ def _drawn_crisis(w: "World", token: Token, a: Act, broken_of: dict, events: lis
         raise ValueError("`Fixtures crisis_arm` is 'drawn' and `Fixtures crisis_obstacle` is None: the obstacle of a crisis of faith has no shipped literal, "
                          "set by B98-dials (D-22); sweep it to a level of `rosters.yaml: difficulty_levels`, or set `crisis_arm` to 'rule'")
     shared = a.verb in (_aff.ENGAGEMENT.get(_aff.SHARED_COLUMN) or {})
+    reading = w.fixtures.get("held_reading")
     told = []                                   # (pid, band, vector after, scar_delta)
     for pid, broken in broken_of.items():
         p = w.persons[pid]
         if not p.conviction:                    # no affiliation held, so none can be in crisis
             continue
         among = frozenset(broken)
-        x = _creed_in_crisis(p, among, shared, w.fixtures.get("held_reading"))
+        x = _creed_in_crisis(p, among, shared, reading)
         if x is None:
             continue
         band = _crisis_band(w, pid, a, x)
-        after, delta = conviction_after_crisis(p, among=among, band=band, shared=shared, reading=w.fixtures.get("held_reading"))
+        after, delta = conviction_after_crisis(p, among=among, band=band, shared=shared, reading=reading)
         told.append((pid, band, after, delta))
     if not told:
         return

@@ -111,7 +111,7 @@ from ..queries.person_q import regard_parts
 from ..state.attribution import causing_act, event_by_id
 from . import arc as ARC
 from . import storybar as SB
-from .corpus_run import emits_and_writes_nothing
+from .corpus_run import act_first_tick, emits_and_writes_nothing
 from ..boot.realm import build_realm
 
 
@@ -299,7 +299,7 @@ def present_at(w, event_id: str) -> tuple:
 
 
 def witness_regard(w, event_id: str, fx) -> tuple:
-    """FOR THE CHRONICLE ONLY (B10.55): `(id, {"stored", "judged", "told", "heritage"})` for each person present at `event_id` (`present_at`) other
+    """FOR THE CHRONICLE ONLY (B10.55): `(id, {"stored", "judged", "told", "heritage"})` (the first four addends; `regard_parts` has two more, `sentenced` and `dues`) for each person present at `event_id` (`present_at`) other
     than the act's actor, each his regard for the actor split as `person_q.regard` adds it (`regard_parts`, its one owner). `()` for an Event no
     act caused. THIS IS WORLD TRUTH, the witnesses' own ledgers: never handed to `decision/` or to the player's surface, which read only
     `person_q.room_as_held`."""
@@ -429,10 +429,7 @@ def tenure_changes_by_cause(w) -> dict:
     made itself; with no act at all a `tenure.closed` is `term` too); else `other`."""
     died = {(tuple(e.causes), e.emitted_at) for e in w.log if e.kind == PERSON_DIED}
     act_of = _act_of(w)
-    first_at: dict = {}
-    for e in w.log:
-        if (a := act_of.get(e.id)) is not None:
-            first_at[a.id] = min(first_at.get(a.id, e.emitted_at), e.emitted_at)
+    first_at = act_first_tick(w, w.log)
     out = {c: 0 for c in TENURE_CAUSES}
     for e in w.log:
         if e.kind not in TENURE_EVENT_KINDS:

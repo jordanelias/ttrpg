@@ -27,11 +27,11 @@ from __future__ import annotations
 from typing import Optional
 
 from .. import manifest
-from ..data.rosters import MARCH_TARGET_KINDS, SUBTREE_OCCUPATION_KINDS
+from ..data.rosters import SUBTREE_OCCUPATION_KINDS
 from ..data.verbs import VerbRow
 from ..manifest.registry import OPPOSED_BY_HOLDER
 from ..queries.world_q import (
-    DETAIN_KIND, hold_force, holder_faction_of, march_origin, place_of, restrained, seat_people_at, standing_at,
+    DETAIN_KIND, field_defender, hold_force, is_field_kind, march_origin, place_of, restrained, seat_people_at, standing_at,
 )
 from .predicates import office_named_by
 from ..state.carriers import Act
@@ -81,13 +81,11 @@ def sides_of(w: World, a: Act, target: Optional[str],
       re-derived (at a settlement the army is the seat's PEOPLE, `world_q.seat_people_at`: that faction's members and the
       seat's sworn men present, B21.79), because the chooser already computed which seat granted the act and the fold
       trusts the same value everywhere else it appears (`_eligible`'s `remit:` branch,
-      `loop/resolve.py`). `subject` is the DEFENDING faction -- `world_q.holder_faction_of(w,
-      target)`, which walks `target`'s own ancestry to the nearest HELD rung (a settlement is
-      the object of a `hold` only after a `seize` (v9 IN-13) or a `found` (v9 IN-28), so the walk usually climbs to its
-      territory) and reads that holder's faction.
-      ⚠ SINCE v9 IN-13 (#453 §9.6): `subject` is `None` when the target's holder IS the actor's
-      faction or nobody holds it -- no opposing side, which the provider answers `Unopposed` and
-      the effect answers with the army's arrival -- and a target outside `MARCH_TARGET_KINDS`
+      `loop/resolve.py`). `subject` is the DEFENDING faction -- `world_q.field_defender(w, a.via, target)`, the one owner
+      (B22.29): the holder of the nearest HELD rung when it is another faction's (`holder_faction_of`), else a faction at war with
+      the marcher mustered there.
+      ⚠ SINCE v9 IN-13 (#453 §9.6): `subject` is `None` when no one defends -- no opposing side, which the provider answers `Unopposed` and
+      the effect answers with the army's arrival -- and a target outside `MARCH_TARGET_KINDS` (`world_q.is_field_kind`)
       musters `claimants = []` (H-149's refusal, moved off `subject`).
       `rung` is `target` itself: the place a field battle scopes its defence to
       (`world_q.mustered`, called by the provider). `target` is TRUSTED to be a Rung here --
@@ -107,29 +105,10 @@ def sides_of(w: World, a: Act, target: Optional[str],
     copy of a rule `seam/wrappers/*` already owns (§8)."""
     prize_row = manifest.resolve("contest", prize)
     if prize_row is not None and prize_row.get("module") == "mass_battle":
-        # ⚠ `H-149` (`march_target_kinds`, `[settlement, territory]`) IS ENFORCED HERE, NOT LEFT
-        # DECLARED-AND-UNREAD. `requires_typed` only answers *does a Rung of this id
-        # exist*, never a sub-kind filter (`march`'s own `requires_typed_note` -- a sixth typed
-        # form is the second resolver S27.2 refuses), so the kind check has to live where the
-        # target's Rung object is already in scope.
-        # ⚠ THE KIND CHECK IS INLINE, MARCH-SPECIFIC BUSINESS LOGIC IN A FUNCTION WHOSE OWN
-        # CONTRACT IS "DISPATCH BY THE PRIZE'S SUBSYSTEM, NEVER THE VERB" -- disclosed, not fixed.
-        # `sides_of` takes `prize`, not `verb`,
-        # specifically so it stays verb-agnostic; a second `mass_battle`-routed verb with a
-        # different target-kind rule would have nowhere generic to read one from. The deeper fix
-        # is a target-kind constraint carried as DATA (a manifest or verb-row field, read the way
-        # `manifest.resolve(...)["module"]` already is), not this `target_rung.kind` check --
-        # left for a future session, since `march` is still the only `mass_battle`-routed verb.
-        # ⚠ AGAINST THE ROSTER, NOT A HARDCODED `"settlement"` STRING: a literal would let
-        # extending `march_target_kinds` change nothing here, the declared-but-unread defect this
-        # check exists to close.
-        # v9 IN-13 (#453 §9.6 code edit (iii), §14.8): H-149's REFUSAL NOW RIDES AN EMPTY ARMY, NOT
-        # `subject = None`. A non-settlement target musters nobody, so `_contest`'s empty-`_parties`
-        # PARTY-GAP refusal (`loop/resolve.py`, BEFORE the provider and its `contest()` catch are
-        # reached) answers it as `march.refused`, and `subject = None` comes to mean ONE thing only:
-        # no opposing holder.
-        target_rung = w.rungs.get(target)
-        if target_rung is None or target_rung.kind not in MARCH_TARGET_KINDS:
+        # H-149 (`march_target_kinds`) IS ENFORCED HERE, NOT LEFT DECLARED-AND-UNREAD, through `world_q.is_field_kind`, the one reading of the roster (B22.29). A target outside it
+        # (`requires_typed` only answers *does a Rung of this id exist*) REFUSES ON AN EMPTY ARMY, NOT `subject = None`: `_contest`'s empty-`_parties` PARTY-GAP refusal
+        # (`loop/resolve.py`, before the provider) answers it as `march.refused`, and `subject = None` comes to mean ONE thing only: no opposing holder.
+        if not is_field_kind(w, target):
             # REM-14: the refusal's clause, in the trace. `march.refused` is emitted LATER, by the
             # fold's empty-`_parties` check, which cannot say why the army is empty; this branch can.
             TRACE.decision(f"a march at a target that is not a rung of a marchable kind -> "
@@ -169,9 +148,8 @@ def sides_of(w: World, a: Act, target: Optional[str],
         # unopposed if not (the wrapper's `mustered` read decides which; this function does not
         # call it a second time). So a same-faction target no longer musters the actor's own people
         # as "defenders" (H-151), and its EMPTY case stays `Unopposed` as it always resolved.
-        holder = holder_faction_of(w, target)
-        subject = None if holder is None or holder == faction else holder
-        return (claimants, subject, target)
+        # B22.29: `field_defender`, the one owner of who defends this ground, adds the relief (a faction at war with the marcher mustered on ground he holds or nobody does).
+        return (claimants, field_defender(w, a.via, target), target)
     # EVERY OTHER PRIZE: the pre-M4 fold's claimants and subject. The RUNG is the place the act is
     # made -- the actor's (v9 SC-01 step 13, C-8: *a contested `speak` at a settlement dispatches at
     # the settlement*), read through `world_q.place_of`, the one owner of "where is this thing"; there

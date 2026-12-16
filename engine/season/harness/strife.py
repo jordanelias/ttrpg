@@ -458,7 +458,7 @@ def strand_shape(strands, done: dict, earlier=None, how=None) -> dict:
 
     `how` (B36.04), `{Event id: "act" | "term" | "threshold"}` as `corpus_run.closed_by` gives it, splits `closed` by how the
     closing move's Event ended something: the return gains `"by_act"`, `"by_clock"` and `"other"` (a closed strand whose
-    last move writes no closing cell; the three sum to `closed`). The split is `arc`'s, never re-derived here."""
+    last move writes no closing cell; the three sum to `closed`). The split is `corpus_run.closed_by`'s, never re-derived here."""
     opened = escalated = closed = by_act = by_clock = 0
     for s in strands:
         first = min((m for m in s.moves if m.opens), key=lambda m: m.index, default=None)

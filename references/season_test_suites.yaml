@@ -25,6 +25,9 @@ suites:
     - rem31_grid_suspension
     - vm_phy_a_custody
   mb:
+    - v14_march_on_a_field
+    - v14_raze_after_occupation
+    - vm_phy_b_field_ruin
     - field_scene
     - in36_march_cap
     - levy_feed
@@ -138,6 +141,11 @@ suites:
     - in30_faction_props
     - in40_oblige_purview
     - in48_delegation
+    - inst_syn_b_deed_ledger
+    - inst_byz_e
+    - kin
+    - deeds_to_me
+    - estate
   fi:
     - arcs_possession_found
     - arrival_report
@@ -219,6 +227,7 @@ suites:
     - aggrieved
     - gathering
   ch:
+    - narrative_dues
     - attention_key
     - b01a_generated_attributes
     - choice_alignment

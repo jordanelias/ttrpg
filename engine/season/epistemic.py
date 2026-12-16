@@ -84,7 +84,7 @@ def _tenure_by_id(w: "World", tid: str):
     precedent `state/attribution.py::event_by_id` states for the log: a lookup that is not hot
     does not earn a second structure to keep in step with `w.tenures`. Not called on a hot path
     (`ED-IN-0267`); `loop/witness.py`'s deposit trigger also reads every change of every Event
-    through `_public_edge_ends`, which is not enough to earn an index either."""
+    through `_public_edge_ends`, and `hold_holder_news` makes the same lookup once more per change; two scans of a few hundred tenures per hold change, which is not enough to earn an index either."""
     for t in w.tenures:
         if t.id == tid:
             return t
@@ -128,10 +128,10 @@ def deposit_holder_on(w: "World") -> bool:
 
 def hold_holder_news(w: "World", e: "Event") -> tuple:
     """B38.05 (`20_NARRATIVE_C` edit 2), THE `hold` BRANCH'S OTHER HALF: `((object, holder), ...)`, one per Office or Rung that a `hold` Tenure named in `e.changes` is on, in
-    change order -- WHO HOLDS IT AFTER THE EVENT (`world_q.hold_force`, the one owner of *who holds this*), or `None` where the hold closed and nobody holds it now. `claim_subjects` reads such a
+    change order -- WHO HOLDS IT AFTER THE EVENT (`world_q.hold_force` for a seat; for a rung `world_q.governing_hold`, the nearest held rung at or above it, the meaning `seed_held_by` seeds; a rung BELOW a changed one is not touched here), or `None` where the hold closed and nobody holds it now. `claim_subjects` reads such a
     change as its two ends (`_public_edge_ends`: the holder and the thing held); this is the one claim those two do not say, that THE HOLDER OF THE THING IS THIS MAN, which a witness
     deposits beside them as `(object, "held_by", holder)` (`loop/witness.py`), the shape `seed_held_by` seeds and `person_q.believed_holder` reads. A death is not read here: it names the seat
-    and not the edge (`Subject.seat`), so no belief is corrected on it (A-33). `()` for an Event that opens or closes no `hold` on a seat or a rung (a Record's custody is no holder of a place)."""
+    and not the edge (`Subject.seat`), so no belief is corrected on it (A-33). A STATED LIMIT: `w.tenures` is read once per witness barrier (`loop/witness.py`), so two Events of one barrier that change one seat both deposit the holder as the barrier leaves it, as `witness.py` says of a Record's custody. `()` for an Event that opens or closes no `hold` on a seat or a rung (a Record's custody is no holder of a place)."""
     news: dict = {}
     for c in e.changes:
         t = _tenure_by_id(w, c.subject) if c.subject else None
@@ -139,7 +139,7 @@ def hold_holder_news(w: "World", e: "Event") -> tuple:
             continue
         rung = w.rungs.get(t.object)
         if t.object in w.offices or (rung is not None and rung.kind != "person"):
-            h = world_q.hold_force(w, t.object)
+            h = world_q.hold_force(w, t.object) if t.object in w.offices else world_q.governing_hold(w, t.object)   # a rung's belief is its GOVERNING holder, as `seed_held_by` seeds it
             news[t.object] = None if h is None else h.subject
     return tuple(news.items())
 
@@ -905,8 +905,8 @@ def observers_for(w: "World", e: "Event", mode: str, everyone: list) -> list:
 # ---------------------------------------------------------------------------
 # B11.66 (`18_DETERMINISM_notice_is_a_draw`, A-24, A-30; closes C-02) -- WHETHER A BYSTANDER NOTICES A DEED IS A DRAW.
 #
-# `observers_for` says who a channel ADMITS to an Event; at `notice_arm: on` an admitted bystander of a DEED then draws once whether he saw it, and what he saw. THE ARM SHIPS `off`
-# (the control): nothing below is read, the fan is the channels' alone. The odds are state: his pool is the `notice` site's `dice` row (his `inquiry` skill through the one pool rule,
+# `observers_for` says who a channel ADMITS to an Event; at `notice_arm: on` an admitted bystander of a DEED then draws once whether he saw it, and what he saw. THE ARM SHIPS `on` (R07.fi, B98.18);
+# at `off` (the control) nothing below is read, the fan is the channels' alone. The odds are state: his pool is the `notice` site's `dice` row (his `inquiry` skill through the one pool rule,
 # `queries/cache.py::notice_pools`), his Perception is its `edge` row (`notice_edges`), and the obstacle is the one composer's (`social_contest.roll`'s own `obstacle`). The draw is the
 # one sampler on a stream keyed to the pair, so it moves no other draw and does not depend on deposit order.
 # ---------------------------------------------------------------------------

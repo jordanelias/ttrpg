@@ -23,7 +23,7 @@ from __future__ import annotations
 
 import itertools
 from typing import Any, Callable, Optional
-from ..data.rosters import AMOUNT_SHARE_KEY, FACTION_CREED, RIG_KEY, RIG_LEVELS, STANCE_MAX, WORKS_VERBS
+from ..data.rosters import AMOUNT_SHARE_KEY, CONCURRING_BODIES, FACTION_CREED, REVOCATION_BASES, SEAT_ROW_BY_ID, RIG_KEY, RIG_LEVELS, STANCE_MAX, WORKS_VERBS
 from ..data.rosters import UTTER_MOOD_BY_SOURCE, collection_class, mints_what_it_says     # B25.06: the mood an utterance is spoken in, by the question's source
 from ..data.fixtures import UTTER_CONTENT_ON      # B25 close: the shipped arm of `utter_content`, which the cites of an utterance follow
 from ..data.requires import (
@@ -43,7 +43,7 @@ from ..data.verbs import (
     align,
 )
 from ..data.verbs import ASKED_KIND, ASKER_CLASS, KIND_VERB, TOPIC_OPERAND   # v12 B25.14: the topic an interview carries; the asked question's fan
-from ..gaps import Forbidden
+from ..gaps import Forbidden, Unspecified
 # B11.21: `agreement` .. `teller_weight` and `belief_contradicts` are `queries/person_q.py`'s now (`loop/witness.py` reads two of them and may not
 # import `decision/`); re-bound here by name, as `opening_set` and `standing_of` call them and the tests reach them as `options.<name>`.
 from ..queries.person_q import addressees_of                    # B28.02: the one reader of a document's addressee key (the delivery occasion)
@@ -95,6 +95,13 @@ def own_state_unmet(row: "VerbRow", reader: Any, binding: dict, own_only: bool) 
             name = req.names[i] if i < len(req.names) else None
             return f"{name}: {', '.join(own)}" if name else ", ".join(own)
     return ", ".join(sorted(set(req.stems()) & OWN_STATE_STEMS))
+
+
+# v16 S-R04.c2.02: THE BASES THE REVOKE FORMATION NARROWING READS PERSON-SIDE (`_opening_set`'s `remit:revoke` block), a mirror of `state/gate.py::REVOCATION_RULES`'
+# four, refused at import against `rosters.yaml: revocation_bases` as `state/gate.py` refuses its own table, so a fifth basis cannot be read here as some other one.
+_NARROWED_REVOCATION_BASES = frozenset({"joint_concurrence", "same_rung_same_faction", "rung_above_same_faction", "rung_above_in_holdings"})
+if set(REVOCATION_BASES) != _NARROWED_REVOCATION_BASES:
+    raise Unspecified(f"`decision/options.py` narrows revoke formation by {sorted(_NARROWED_REVOCATION_BASES)}, `rosters.yaml: revocation_bases` holds {sorted(REVOCATION_BASES)}")
 
 
 def opening_set(p: Person, v: View, q: Question, fx: "Fixtures") -> list[Candidate]:
@@ -524,6 +531,34 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                         if declined is not None:
                             declined.append((verb, subject, DUTY_UNMET))
                         continue
+            # v16 S-R04.c2.02 ([ASSUMPTION; Jordan to correct; revert: drop this block]): A ROW ADMITTED BY THE REVOKING REMIT (`remit:revoke`, the grant whose basis
+            # is the seat's own `revocation:`, `state/gate.py::may_revoke`) FORMS ONLY THROUGH A SEAT THE SUBJECT'S RULE REACHES, read off his own state and the static
+            # rows (`SEAT_ROW_BY_ID`): the subject declares a basis, he does not hold it and has not heard it empty (`vacant_named`), and through `st` -- for the two
+            # rung-above bases, `st` outranks it (`seat_rank`) with no seat of his own strictly between (`commanded_read`'s B43.04 reading) and, for the same-faction
+            # basis, shares its faction (`org_faction`); for `same_rung_same_faction`, another seat on its rung and faction; for `joint_concurrence`, a concurring body.
+            # The formation half of `REVOCATION_RULES`, never widening it: rank is not containment and holdings are not read, so the fold still refuses what this
+            # over-includes. An unrostered (founded) subject is not narrowed. No World; it NARROWS and widens nothing.
+            if "remit:revoke" in row.eligibility:
+                o_row, mine = SEAT_ROW_BY_ID.get(subject), _held_objects(p)
+                basis, lo = (o_row or {}).get("revocation"), seat_rank(subject)
+
+                def _reaches(st):
+                    s_row = SEAT_ROW_BY_ID.get(st) or {}
+                    if basis not in _NARROWED_REVOCATION_BASES:       # a basis this block does not read narrows nothing: no fall-through to another's reading
+                        return True
+                    if basis == "joint_concurrence":
+                        return s_row.get("body") in CONCURRING_BODIES
+                    if basis == "same_rung_same_faction":
+                        return st != subject and s_row.get("rung") == o_row.get("rung") and org_faction("seat", st) == org_faction("seat", subject)
+                    hi = seat_rank(st)
+                    return (hi > lo and not any(lo < seat_rank(o) < hi for o in mine if o != st)
+                            and (basis != "rung_above_same_faction" or org_faction("seat", st) == org_faction("seat", subject)))
+                if o_row is not None:
+                    if basis is None or subject in mine or vacant_named(p.ledger, subject):
+                        continue
+                    duty_seats = tuple(st for st in duty_seats if st is not None and _reaches(st))
+                    if not duty_seats:
+                        continue
             # ⚠ OPERANDS BEFORE THE BELIEF TEST, AND THE ORDER IS THE POINT. Clause 4 asks
             # whether the requirement is known-false ABOUT THIS BINDING, so the binding has to
             # exist first -- asking it of an unbound cell is what made the person read a
@@ -699,7 +734,7 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                     if len(seats) > 1:
                         cand_ops = {**cand_ops, VIA: st}
                     if founding and subject == p.id:        # B21b.08: the founder's own `utter` is the creed's (above)
-                        cand_ops = {**cand_ops, **FACTION_CREED, "value": p.id}
+                        cand_ops = {**cand_ops, "mood": FACTION_CREED["mood"], "predicate": FACTION_CREED["predicate"], "value": p.id}
                     # B24p.24: AND HOW HARD HE WOULD RIG THE SITTING, where the act carries a rig and he has the power to work one.
                     if verb in RIGGED_VERBS:
                         cand_ops = rig_offer(p, v, verb, subject, cand_ops, fx)
