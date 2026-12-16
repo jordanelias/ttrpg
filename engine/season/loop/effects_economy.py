@@ -193,7 +193,7 @@ def _eff_riot(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
         `_fall`, `sabotage`'s accumulator (the footroom shared among those standing at the fabric, the band's `task_fraction` share), staged and clamped once by `resolve()`.
       * `Person.body` (Failure): the rioter's own body lowered to the next `band_floors.body` floor beneath it (the ladder the hunger pass's crossings read)
         [ASSUMPTION; CALIBRATE].
-    DECLINES (B38.51 STOPS-IF, reported and not special-cased): a subject rung with no Site, or whose every Site stands at 0, stages nothing and is `riot.refused` at its
+    DECLINES (B38.51 STOPS-IF, reported and not special-cased): a subject rung with no Site at or beneath it, or whose every Site stands at 0, stages nothing and is `riot.refused` at its
     write (`NoOpReceipt`); so is a Failure by a body at or under the lowest floor (no floor lies beneath it), and an actor who is no person."""
     rung = _operand(a, "subject")
     if "Person.body" in VERB_TABLE[a.verb].writes_at(None if res is None else res.degree):

@@ -2310,7 +2310,7 @@ DEFAULT_FIXTURES = Fixtures(
     # [ASSUMPTION; medium; Jordan to correct; drafted 1/3, 0.5 and 3.] SHIPS OFF at the close (plan 1.2 pt 4, P8; coordinator ruling 2026-12-16): its realm line read 0 at seeds 0 to 2, four seasons,
     # on the merged tree after one repair round that found no code defect (H-1155: B51.04's side gate, with `betrayal_band` None the gathering stamps 95 / 0 / 99), so the mechanism is reverted,
     # not tuned, and the row waits on Jordan's ruling in H-1155. Turn it on with `gathering_band=1 / 3`.
-    gathering_band=None,              # [JUSTIFIED: hole_register.yaml H-1151, B51.11 -- a third of the weight under the seat, the design's draft; no document derives it; swept None (control, revert) / 1/3 (SHIPPED) / 1/2]
+    gathering_band=None,              # [JUSTIFIED: hole_register.yaml H-1151, B51.11 -- a third of the weight under the seat, the design's draft; no document derives it; swept None (SHIPPED, off at the close, H-1155) / 1/3 (drafted) / 1/2]
     gathering_join=0.5,               # [JUSTIFIED: hole_register.yaml H-1152, B51.11 (read only while `gathering_band` is set; ships None) -- half a deed step, below the 1.0 a petition needs (H-1141): a man joins a gathering on less than he files on; swept 0.25 / 0.5 (SHIPPED) / 1.0]
     gathering_floor=3,                # [JUSTIFIED: hole_register.yaml H-1153, B51.11 (read only while `gathering_band` is set; ships None) -- three distinct ledgers, so one heavy cohort alone is no gathering; the design's draft; swept 2 / 3 (SHIPPED) / 5]
 )

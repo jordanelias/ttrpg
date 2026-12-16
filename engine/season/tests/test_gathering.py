@@ -7,6 +7,8 @@ to petition (`Complaint`) and the place to rise at (`Restive`, `riot_place`'s ow
 """
 from __future__ import annotations
 
+import pytest
+
 from dataclasses import replace
 
 from ..boot.realm import place_person, seed_seat_news
@@ -92,21 +94,21 @@ def test_cloning_the_people_leaves_the_share_unchanged():
 
 
 def test_aggrieved_share_falls():
-    """Fade on, no new deed: read at each later tick, the share never rises and returns to 0 (the deposit decays away); read at the deposit (fade off, a stored
-    confidence) it never moves -- the reading that would make the share a ratchet."""
+    """Fade on, no new deed: read at each later tick, the share never rises and returns to 0 (the deposit decays away); with fade off (a stored confidence, the reading
+    that would make the share a ratchet) the Query refuses."""
     full = DEFAULT_FIXTURES.get("confidence_default") // DEFAULT_FIXTURES.claim_decay()
     on, off = _town(10, 6), _town(10, 6, GATHERING_ON.sweep("grievance_fades", False))
-    faded, stored = [], []
+    faded = []
     for tick in range(full + 2):
-        on.tick = off.tick = tick
+        on.tick = tick
         faded.append(world_q.aggrieved_share(on, SEAT)[0])
-        stored.append(world_q.aggrieved_share(off, SEAT)[0])
     checked = 0
     for a, b in zip(faded, faded[1:]):
         assert b <= a, faded
         checked += 1
     assert checked >= 3 and faded[0] == 0.6 and faded[-1] == 0.0, faded
-    assert set(stored) == {0.6}, stored
+    with pytest.raises(ValueError):      # read at the deposit it would be the ratchet clause 3 refuses: the Query refuses it (holonic 22.4 clause 4: faded confidence only)
+        world_q.aggrieved_share(off, SEAT)
 
 
 def test_gathering_reaches_only_the_counted():

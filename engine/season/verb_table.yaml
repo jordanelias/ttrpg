@@ -2225,7 +2225,7 @@ verbs:
       Success:      ["Site.condition"]
       Partial:      []
       Failure:      ["Person.body"]
-    writes_note: "B38.84 (`loop/effects_economy.py::_eff_riot`): Overwhelming and Success wear ONE Site whose rung is the subject (the highest condition, ties by id; never a draw) by `_fall`, `sabotage`'s accumulator, staged and clamped once; Partial writes nothing; Failure lowers the rioter's own body to the next `band_floors.body` floor beneath it [ASSUMPTION; CALIBRATE]. A Success at a rung with no wearable Site, and a Failure by a body at or under the lowest floor, write nothing and are refused at the write (B38.51 STOPS-IF; reported, not special-cased)."
+    writes_note: "B38.84 (`loop/effects_economy.py::_eff_riot`): Overwhelming and Success wear ONE Site at the subject rung or beneath it in the containment tree (the highest condition, ties by id; never a draw) by `_fall`, `sabotage`'s accumulator, staged and clamped once; Partial writes nothing; Failure lowers the rioter's own body to the next `band_floors.body` floor beneath it [ASSUMPTION; CALIBRATE]. A Success at a rung with no wearable Site, and a Failure by a body at or under the lowest floor, write nothing and are refused at the write (B38.51 STOPS-IF; reported, not special-cased)."
     emits:
       Overwhelming: ["riot.made"]
       Success:      ["riot.made"]

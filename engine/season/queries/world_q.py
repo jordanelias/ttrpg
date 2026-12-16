@@ -9595,11 +9595,12 @@ def strife_in_force(w: World) -> Optional[str]:
 def aggrieved_share(w: World, seat: str) -> tuple:
     """v14 B51.11 (J-4; R-15, R-16; ED-IN-0408): THE ONE EXCEPTION TO `holonic` §22.4 CLAUSE 2 (clause 4; `04` §B.2's second carve-out). `(share, counted)` for `seat`: of the persons
     standing under its purview (`person_q.containing_rung_of`, `state/gate.py::purview_reaches`, the one owner), `counted` are those, by id, for whom `person_q.aggrieved_toward(q, H,
-    Fixtures gathering_join, ...)` holds toward the seat's present holder `H` (B51.04's one predicate, over each one's OWN ledger, read at present confidence while `grievance_fades` is on,
-    so it is not monotone), and `share` is the weight of the counted over the weight of all under the purview (`Person.weight` in numerator and denominator alike, so cloning the people
+    Fixtures gathering_join, ...)` holds toward the seat's present holder `H` (B51.04's one predicate, over each one's OWN ledger, read at present confidence, so it is not monotone; REFUSED while `grievance_fades` is off, where the stored confidence would make it a ratchet, clause 3), and `share` is the weight of the counted over the weight of all under the purview (`Person.weight` in numerator and denominator alike, so cloning the people
     leaves it unchanged). `(0.0, ())` for a seat no one holds or nobody under. Computed when asked and stored nowhere (the barrier's cache, S4, is discarded at the next barrier); it emits
     nothing and writes nothing. ITS ONLY READER IS `questions_for`'s splice (through `_gathered_at`), which opens a Question for the persons it counted and nobody else; it takes `World`
     first, so `decision/` cannot reach it. NO SECOND SUCH QUERY EXISTS (clause 4's last sentence, held by convention and review)."""
+    if not w.fixtures.get("grievance_fades"):
+        raise ValueError("aggrieved_share reads faded confidence only (holonic 22.4 clause 4): `Fixtures grievance_fades` is off, so the share would be a ratchet")
     off, held = w.offices.get(seat), hold_force(w, seat)
     if off is None or held is None:
         return 0.0, ()
