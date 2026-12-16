@@ -43,6 +43,7 @@ from __future__ import annotations
 import argparse
 import copy
 import dataclasses
+import random
 import re
 import string
 import sys
@@ -51,16 +52,16 @@ from collections import Counter, defaultdict
 from .. import decision
 from ..data import cast as cast_data
 from ..data.fixtures import DEFAULT_FIXTURES, SITE_ENDOWMENT
-from ..data.matrix import MATRIX, Step
+from ..data.matrix import MATRIX, Step, WriteClass
 # `CONVICTIONS` dropped 2026-09-16: `seed_pursuits` moved to `run_cases.py`, which is its
 # single owner, and nothing here reads the roster any more.
 from ..data.rosters import GRADED_TASKS, PURSUIT_AXES, RUNG_KINDS, SITE_KINDS, refuse_a_titled_post_off_its_rung, roster
 from ..data.pursuits import pursuit as _pursuit
-from ..data.verbs import EVENT_KINDS, VERB_TABLE, align, celled_verbs
+from ..data.verbs import EVENT_KINDS, REFUSAL_KINDS, VERB_TABLE, align, celled_verbs
 from ..decision import make_chooser
 from ..decision.sheet import take_ranked
 from ..gaps import Forbidden, InstrumentDefect, NoProducer, ShapeGap, Unowned, Unspecified
-from ..loop.driver import SeasonDriver, resolvable_verbs
+from ..loop.driver import SeasonDriver, mint_token, resolvable_verbs
 from ..loop.effects import EFFECTS
 from ..queries.world_q import RESIDE_KIND, questions_for
 from ..state.carriers import (Act, Event, Office, Person, Proposition, Receipt, Record, Rung, Site, Tenure,
@@ -72,7 +73,7 @@ from ..state.world import World
 from . import probes as P
 from .play_surface import dispatching_chooser, seat_space, take_reversed
 from . import run_cases as R
-from ..boot.realm import _check_office, _exercise_docs, _rescales_once, seat_cohorts, seed_pursuits, wants_of  # moved to `boot/` (B03c.01): the builder reads them too
+from ..boot.realm import _check_office, _exercise_docs, _rescales_once, build_realm, seat_cohorts, seed_pursuits, wants_of  # moved to `boot/` (B03c.01): the builder reads them too
 RESCALES = _rescales_once()   # the one dict the builder reads, read here at import as before the move
 
 # `CLAUDE.md` §0.1 pt 5 / `G1`: declared here with its reason, not a bare literal in a body.
@@ -149,7 +150,8 @@ def cast_overlay() -> dict:
         author's words. It replaces, for that entry only, the rotation default `build_at` writes
         for every seat — same Proposition id, same `commit` edge — so `world_q.ambitions(w, p)`
         finds it with no new reader.
-    ⚠ `knows:` IS REFUSED BY NAME, NOT SEATED. An initial Claim is a `Claim(...)` construction and
+    ⚠ `knows:` IS REFUSED BY NAME, NOT SEATED (B39.11 struck it from `CORE_case`: what a person knows at the start is a `setup: prehistory:` act,
+    folded through the real RESOLVE and WITNESS, `fold_prehistory`). An initial Claim is a `Claim(...)` construction and
     no world builder here has one: the only sites are `loop/witness.py`'s five event-driven deposits
     and `probes.py`'s hand-built fixtures. Adding a sixth in `build_at` is a Layer-1 question
     (`AX-7` limits the sites, and a seeded belief is a deposit nobody witnessed), which this
@@ -707,17 +709,25 @@ def build_at(case: dict, seed: int = 0) -> World:
 # fold does not make; the beats are read off the log by `arc.match_beats` after the run.
 # ===========================================================================
 
-# `setup.base`: which builder a case's delta is applied to. NO DEFAULT: a span-only row (B39.14's integer spans for the prose cases) names
-# `template` and must not move to another world by an omission.
-BASES = ("template",)
-SETUP_KEYS = ("span_seasons", "ongoing", "base", "cast", "records", "dates", "player")
+# `setup.base`: which builder a case's delta is applied to -- `realm` (`boot/realm.py::build_realm`, the world the game builds, for a case whose people
+# are cast members) or `template` (`build_at`, the anonymous three). ONE BUILDER PER BASE, NO THIRD. NO DEFAULT: a span-only row (B39.14's
+# integer spans for the prose cases) names `template` and must not move to another world by an omission.
+BASES = ("realm", "template")
+SETUP_KEYS = ("span_seasons", "ongoing", "base", "cast", "prehistory", "records", "dates", "player")
+PREHISTORY_KEYS = ("actor", "verb", "subject", "payload")
 RECORD_KEYS = ("id", "kind", "subject_matter", "rung")
 DATE_KEYS = ("id", "venue", "due_at", "holder")
 PLAYER_KEYS = ("who", "policy")
-BEAT_KEYS = ("id", "kind", "actor", "subject", "after", "caused_by", "terminal", "needs")
+BEAT_KEYS = ("id", "kind", "any_of", "actor", "subject", "after", "caused_by", "terminal", "needs", "absent", "window")
+ALTERNATIVE_KEYS = ("kind", "actor", "subject")
+WINDOW_KEYS = ("from", "to")
 OFF_ARM_KEYS = ("withhold",)
 # What an `off_arm: withhold:` path may start at: the setup's own elements. `base` and `span_seasons` are the arm's frame, not an element.
-WITHHOLDABLE = ("cast", "records", "dates", "player")
+WITHHOLDABLE = ("cast", "prehistory", "records", "dates", "player")
+# The permutations of creeds the cast-shuffle control (b) runs per authored case. [JUSTIFIED: an INSTRUMENT BUDGET, not a rule of the game -- the control
+# asks whether an actor-keyed beat fails in the MAJORITY of permutations, so the count is odd (no tie), and each permutation is a full run of the case's
+# world (about a minute a season on the realm); five is the fewest that tells a majority from one lucky draw]
+SHUFFLES = 5
 
 
 def _first_offered(sheet) -> list:
@@ -768,6 +778,19 @@ def _check_setup(where: str, setup) -> None:
         raise SystemExit(f"{where}: `setup: cast:` is a {type(cast).__name__}, not a list of entries")
     _check_cast(where, cast, setup=True)
     whos = _whos(setup)
+    prehistory = setup.get("prehistory", [])
+    if not isinstance(prehistory, list):
+        raise SystemExit(f"{where}: `setup: prehistory:` is a {type(prehistory).__name__}, not an ordered list of acts")
+    for i, act in enumerate(prehistory):
+        if not isinstance(act, dict) or set(act) - set(PREHISTORY_KEYS) or not {"actor", "verb", "subject"} <= set(act):
+            raise SystemExit(f"{where}: `setup: prehistory:` act {i} is {{actor, verb, subject, payload?}}, nothing else (no `knows:`: what a person knows is what these acts leave) -- {act!r}")
+        if act["verb"] not in VERB_TABLE:
+            raise SystemExit(f"{where}: `setup: prehistory:` act {i}: `verb:` {act['verb']!r} is no row of the verb table")
+        for key in ("actor", "subject"):
+            if not isinstance(act[key], str) or not act[key].strip():
+                raise SystemExit(f"{where}: `setup: prehistory:` act {i}: `{key}:` is {act[key]!r}, not an id")
+        if "payload" in act and not isinstance(act["payload"], dict):
+            raise SystemExit(f"{where}: `setup: prehistory:` act {i}: `payload:` is {act['payload']!r}, not a mapping of the verb's operands")
     records = setup.get("records", [])
     if not isinstance(records, list):
         raise SystemExit(f"{where}: `setup: records:` is a {type(records).__name__}, not a list")
@@ -814,32 +837,77 @@ def _check_setup(where: str, setup) -> None:
             raise SystemExit(f"{where}: `setup: player:` `policy:` {player['policy']!r} is not a named policy ({sorted(PLAYER_POLICIES)})")
 
 
+def _alternatives(b: dict) -> tuple:
+    """The `{kind, actor?, subject?}` specs a beat is satisfied by: its `any_of:` list, or the beat's own three keys as the one alternative."""
+    return tuple(b["any_of"]) if "any_of" in b else (b,)
+
+
 def _check_beats(where: str, beats, setup: dict) -> None:
-    """A case's `beats:` list, validated AT LOAD: each a mapping over `BEAT_KEYS`, a unique non-blank `id`, a `kind` on the derived Event-kind
-    roster (`data/verbs.py::EVENT_KINDS`), an optional `actor`/`subject` (non-blank text), `after`/`caused_by` naming an EARLIER beat, and
-    `terminal`/`needs` of the right type. An actor is a person id; whether the built world holds it is checked at build (`_check_actors`)."""
+    """A case's `beats:` list, validated AT LOAD: each a mapping over `BEAT_KEYS`, a unique non-blank `id`, a `kind` on the derived Event-kind roster
+    (`data/verbs.py::EVENT_KINDS`) or an `any_of:` of two or more `{kind, actor?, subject?}` alternatives (never both: one of several person-chosen
+    branches), an optional `actor`/`subject` (non-blank text), `after`/`caused_by` naming an EARLIER beat that is not an `absent` one, `terminal`/
+    `absent` booleans, `needs:` a list, and `window: {from, to}` whole seasons with `from` not past `to`. An `absent` beat is what must NOT occur, so
+    it names no `after`/`caused_by` (there is no Event of it to follow). An actor is a person id; whether the built world holds it is checked at
+    build (`_check_actors`)."""
     if not isinstance(beats, list) or not beats:
         raise SystemExit(f"{where}: `beats:` is {beats!r}, not a non-empty list of beats")
     seen: list = []
+    absent: set = set()
     for b in beats:
         if not isinstance(b, dict) or set(b) - set(BEAT_KEYS):
             raise SystemExit(f"{where}: a beat has keys nothing reads: {sorted(set(b) - set(BEAT_KEYS)) if isinstance(b, dict) else b!r} (the closed set is {list(BEAT_KEYS)})")
         bid = b.get("id")
         if not isinstance(bid, str) or not bid.strip() or bid in seen:
             raise SystemExit(f"{where}: a beat's `id:` {bid!r} is blank or used twice")
-        if b.get("kind") not in EVENT_KINDS:
-            raise SystemExit(f"{where}: beat {bid!r}: `kind:` {b.get('kind')!r} is not an Event kind the engine derives (`data/verbs.py::EVENT_KINDS`)")
-        for key in ("actor", "subject"):
-            if key in b and (not isinstance(b[key], str) or not b[key].strip()):
-                raise SystemExit(f"{where}: beat {bid!r}: `{key}:` is {b[key]!r}, not an id")
+        if "any_of" in b:
+            alts = b["any_of"]
+            if {"kind", "actor", "subject"} & set(b):
+                raise SystemExit(f"{where}: beat {bid!r} carries `any_of:` and `kind`/`actor`/`subject` of its own: the alternatives say what the beat is")
+            if not isinstance(alts, list) or len(alts) < 2:
+                raise SystemExit(f"{where}: beat {bid!r}: `any_of:` is a list of two or more alternatives -- {alts!r}")
+            for alt in alts:
+                if not isinstance(alt, dict) or set(alt) - set(ALTERNATIVE_KEYS):
+                    raise SystemExit(f"{where}: beat {bid!r}: an `any_of:` alternative is {{{', '.join(ALTERNATIVE_KEYS)}}} over those keys only -- {alt!r}")
+        for alt in _alternatives(b):
+            if alt.get("kind") not in EVENT_KINDS:
+                raise SystemExit(f"{where}: beat {bid!r}: `kind:` {alt.get('kind')!r} is not an Event kind the engine derives (`data/verbs.py::EVENT_KINDS`)")
+            for key in ("actor", "subject"):
+                if key in alt and (not isinstance(alt[key], str) or not alt[key].strip()):
+                    raise SystemExit(f"{where}: beat {bid!r}: `{key}:` is {alt[key]!r}, not an id")
         for key in ("after", "caused_by"):
-            if b.get(key) is not None and b[key] not in seen:
-                raise SystemExit(f"{where}: beat {bid!r}: `{key}:` {b[key]!r} names no EARLIER beat ({seen})")
-        if "terminal" in b and not isinstance(b["terminal"], bool):
-            raise SystemExit(f"{where}: beat {bid!r}: `terminal:` is {b['terminal']!r}, not true or false")
+            if b.get(key) is not None and (b[key] not in seen or b[key] in absent):
+                raise SystemExit(f"{where}: beat {bid!r}: `{key}:` {b[key]!r} names no EARLIER beat that happens ({[x for x in seen if x not in absent]})")
+        for key in ("terminal", "absent"):
+            if key in b and not isinstance(b[key], bool):
+                raise SystemExit(f"{where}: beat {bid!r}: `{key}:` is {b[key]!r}, not true or false")
+        if b.get("absent") and (b.get("after") is not None or b.get("caused_by") is not None):
+            raise SystemExit(f"{where}: beat {bid!r} is `absent` and names `after:`/`caused_by:`: an Event that must not occur has nothing to follow")
         if "needs" in b and (not isinstance(b["needs"], list) or not all(isinstance(n, str) and n.strip() for n in b["needs"])):
             raise SystemExit(f"{where}: beat {bid!r}: `needs:` is a list of need ids -- {b['needs']!r}")
+        if "window" in b:
+            win = b["window"]
+            if (not isinstance(win, dict) or set(win) != set(WINDOW_KEYS) or not all(_is_int(win[k]) and win[k] >= 0 for k in WINDOW_KEYS)
+                    or win["from"] > win["to"]):
+                raise SystemExit(f"{where}: beat {bid!r}: `window:` is {{from, to}}, whole seasons from 0, `from` not past `to` -- {win!r}")
+        if b.get("absent"):
+            absent.add(bid)
         seen.append(bid)
+
+
+def _check_terminal(where: str, setup: dict, beats) -> None:
+    """THE FALSIFIER OF `ARCS_case`: *a case may not pre-write its own ending.* A beat marked `terminal` names an Event kind (or alternatives); the
+    cells whose write emits that kind are the matrix rows it names (`data/matrix.py::MATRIX`, each row's `emits`); a prehistory act whose verb's row
+    WRITES one of those cells would put the ending in the opening state. Refused at load, naming the act, the verb, the cell and the beat."""
+    for b in beats or ():
+        if not b.get("terminal"):
+            continue
+        kinds = {alt["kind"] for alt in _alternatives(b)}
+        cells = {pair for pair, row in MATRIX.items() if kinds & set(row.emits)}
+        for i, act in enumerate(setup.get("prehistory", [])):
+            hit = sorted({tuple(x.split(".", 1)) for x in VERB_TABLE[act["verb"]].writes} & cells)
+            if hit:
+                raise SystemExit(f"{where}: `setup: prehistory:` act {i} ({act['verb']}) writes {['.'.join(h) for h in hit]}, the cell terminal beat {b['id']!r} "
+                                 f"({sorted(kinds)}) reads: a case may not pre-write its own ending")
 
 
 _GONE = object()
@@ -939,6 +1007,7 @@ def authored_overlay() -> dict:
         beats = doc.get("beats")
         if beats is not None:
             _check_beats(f.name, beats, doc["setup"])
+            _check_terminal(f.name, doc["setup"], beats)
         if "off_arm" in doc:
             _check_off_arm(f.name, doc["off_arm"], doc["setup"], beats)
         out[case] = Authored(doc["setup"], tuple(beats or ()), doc.get("off_arm"))
@@ -1014,17 +1083,76 @@ def apply_setup(w: World, case_id, setup: dict) -> None:
         w.dates[d["id"]] = dict(due_at=d["due_at"], holder=pid_of[d["holder"]], fired=False, venue=d["venue"])
 
 
-def build_case(case: dict, seed: int = 0, authored=None, withhold=()) -> World:
-    """THE ONE DISPATCH on a case's `setup: base:`: a case with no `setup:` is `build_at`'s world, untouched (so every unauthored case hashes as
-    before); a `template` base is `build_at`'s world with the delta applied. `withhold` is the off-arm's paths (`withheld`): the same builder
-    over the setup minus those elements, so the two arms differ in nothing else. `authored` is the case's `Authored` where the caller hands one
-    (a test's), else the overlay's. ONE BUILDER PER BASE: this adds none; it is the dispatch."""
+def fold_prehistory(w: World, case_id, acts) -> list:
+    """THE ONE FOLD OF A CASE'S PREHISTORY (B39.12; the further callers, B39.31 and B39.32, call this and keep no second one): each act of `acts`, in
+    order, `{actor, verb, subject, payload?}`, goes through the REAL RESOLVE and WITNESS at the world's own tick and seed -- one lap an act, its
+    Events logged between the two as `SeasonDriver.season` logs them -- so the claims that result are deposited by the engine and what a person
+    knows at the start is something play could have given him. NO `knows:` KEY EXISTS; there is no Claim construction site here.
+
+    The act's id is `H(seed, tick, actor, "prehistory:<i>:<verb>")`, so a case with the same seed folds the same acts. A refusal (an Event of a
+    kind some row emits on refusal) or an act the fold answered with nothing FAILS THE BUILD, naming it: a prehistory the engine will not form is
+    a case whose opening state is not reachable by play. A graded failure is no refusal (D-08): it is what the dice gave. Returns the Events."""
+    d = SeasonDriver(w)
+    out: list = []
+    for i, a in enumerate(acts):
+        pid = _person(w, case_id, a["actor"])
+        act = Act(id=H(w.world_seed, w.tick, pid, f"prehistory:{i}:{a['verb']}"), actor=pid, verb=a["verb"],
+                  payload={"subject": a["subject"], **(a.get("payload") or {})})
+        w.step, w.frozen = Step.RESOLVE, False
+        events = d.resolve(mint_token(w, WriteClass.ACTS), [act], contest_max_depth=w.fixtures.get("contest_max_depth"))
+        refusals = [e for e in events if e.kind in REFUSAL_KINDS]
+        if refusals or not events:
+            named = ", ".join(e.kind for e in refusals) or "no Event at all"
+            raise Forbidden(f"case {case_id!r}: the fold refused prehistory act {i} ({a['verb']} by {pid} on {a['subject']!r}): {named}",
+                            "harness/corpus_run.py -- fold_prehistory", needs="an act the fold admits, at the world the setup built",
+                            law="`ARCS_case` 3: a prehistory act the fold refuses fails the build, naming the refusal")
+        w.log.extend(events)
+        w.step = Step.WITNESS
+        d.witness(mint_token(w, WriteClass.INTERIOR), events)
+        out.extend(events)
+    return out
+
+
+def permute_pursuits(w: World, actors, seed: int, k: int) -> None:
+    """THE CAST-SHUFFLE CONTROL's one write (`ARCS_case` 5 (b)): the pursuits of the world's persons PERMUTED among them, permutation `k` of `seed`
+    (a keyed shuffle, so `k` and `seed` give the same one every time). Every person who holds pursuits takes another's creed whole; a person in
+    `actors` (the ones a beat is keyed to) is guaranteed to end with a creed that is NOT his own, by swapping with the next person whose creed
+    differs -- so the control cannot read as a shuffle that moved nobody. `InstrumentDefect` where no other creed differs from an actor's (every
+    person holds his): the control is then undefined, which is said and not run."""
+    ids = sorted(pid for pid, p in w.persons.items() if p.pursuits)
+    before = {pid: dict(w.persons[pid].pursuits) for pid in ids}
+    order = list(ids)
+    random.Random(H(seed, k, "creeds", "shuffle")).shuffle(order)
+    new = {pid: before[src] for pid, src in zip(ids, order)}
+    for a in sorted(set(actors) & set(ids)):
+        if new[a] == before[a]:
+            swap = next((q for q in ids[ids.index(a) + 1:] + ids[:ids.index(a)] if before[q] != before[a] and new[q] != before[a]), None)
+            if swap is None:
+                raise InstrumentDefect(f"permute_pursuits: permutation {k} of seed {seed}: no person holds a creed unlike {a}'s, so a shuffle cannot move it")
+            new[a], new[swap] = new[swap], new[a]
+    for pid in ids:
+        w.persons[pid].pursuits = dict(new[pid])
+
+
+def build_case(case: dict, seed: int = 0, authored=None, withhold=(), shuffle=None) -> World:
+    """THE ONE DISPATCH on a case's `setup: base:`. A case with no `setup:` is `build_at`'s world, untouched (so every unauthored case hashes as
+    before). A `template` base is `build_at`'s world and a `realm` base is `build_realm(seed)`'s -- THE SHIPPED REALM, at `prologue=0` (the shipped
+    realm has no prologue; B39.10 re-reads this when it lands) -- each with the delta applied (`apply_setup`) and then the prehistory folded
+    (`fold_prehistory`). ONE BUILDER PER BASE; this adds none.
+
+    `withhold` is the off-arm's paths (`withheld`): the same builder over the setup minus those elements, so the two arms differ in nothing else.
+    `shuffle` is `(k, actors)` for the cast-shuffle control (`permute_pursuits`), applied last. `authored` is the case's `Authored` where the
+    caller hands one (a test's), else the overlay's."""
     a = AUTHORED.get(str(case.get("id"))) if authored is None else authored
     if a is None:
         return build_at(case, seed)
     setup = withheld(a.setup, withhold) if withhold else a.setup
-    w = build_at(case, seed)                      # base: template -- the only base `BASES` holds
+    w = build_realm(seed) if setup["base"] == "realm" else build_at(case, seed)
     apply_setup(w, case.get("id"), setup)
+    if setup.get("prehistory"):
+        fold_prehistory(w, case.get("id"), setup["prehistory"])
+    if shuffle is not None:
+        permute_pursuits(w, shuffle[1], seed, shuffle[0])
     return w
 
 
@@ -1054,22 +1182,48 @@ def _check_actors(w: World, case_id, beats) -> None:
             _person(w, case_id, b["actor"])
 
 
-def _read_beats(case: dict, seed: int, n: int, a: Authored, w: World, d: SeasonDriver) -> dict:
-    """The beat reading of an authored case: the on-arm's beats over the run `(w, d)`, and -- where `off_arm:` is stated -- the off-arm, the same
-    builder over the setup minus the withheld elements, played the same `n` seasons. A beat that holds in the off-arm is no evidence of the
-    setup (`BEATS-UNCONTROLLED`)."""
+def _actors_of(beats) -> tuple:
+    """The person ids the beats are keyed to (an `absent` beat is keyed to nobody: nothing of it occurs), sorted, once each."""
+    return tuple(sorted({alt["actor"] for b in beats if not b.get("absent") for alt in _alternatives(b) if "actor" in alt}))
+
+
+def _read_beats(case: dict, seed: int, n: int, a: Authored, w: World, d: SeasonDriver, permutations: int = SHUFFLES) -> dict:
+    """The beat reading of an authored case, and the THREE CONTROLS (`ARCS_case` 5) that make it evidence of the setup. `on`: the beats over the run
+    `(w, d)`. Then, each naming the beats it flags in `uncontrolled` (`BEATS-UNCONTROLLED`, never a pass):
+      (a) OFF-ARM, where `off_arm:` is stated: the same builder over the setup minus the withheld elements, played the same `n` seasons; a beat
+          that still holds there is no evidence of the setup (`off`);
+      (b) CAST SHUFFLE, where a beat is keyed to an actor: `permutations` runs of the case with every person's creed permuted among them
+          (`permute_pursuits`, the actors' own guaranteed moved); an actor-keyed beat that held on-arm must FAIL in the majority of them, i.e. hold in
+          fewer than half; a beat that holds regardless of the actor's creed was never about him (`shuffled`: `{beat id: permutations it held in}`);
+      (c) NULL: the matcher over `arc.shuffled_causes(w.log, seed)` -- the links broken, every Receipt kept -- must find no `caused_by` beat (`null`)."""
     from . import arc                       # lazy: arc imports this module's `_Records` and `refusal_sets`
     cid = case.get("id")
     _check_actors(w, cid, a.beats)
     on = arc.match_beats(w, d, a.beats)
+    flagged: list = []
     off = None
     if a.off_arm is not None:
         paths = _withhold_paths(a.off_arm)
         w_off = build_case(case, seed, a, withhold=paths)
         d_off = play(w_off, case_chooser(w_off, withheld(a.setup, paths)), n)
         off = arc.match_beats(w_off, d_off, a.beats)
-    uncontrolled = [r.id for r in (off or ()) if r.held]
-    return dict(on=on, off=off, uncontrolled=uncontrolled)
+        flagged += [b["id"] for b, r in zip(a.beats, off) if r.held and not b.get("absent")]
+    cause_beats = [b for b in a.beats if b.get("caused_by")]
+    nulled = arc.match_beats(w, d, a.beats, log=arc.shuffled_causes(w.log, seed))
+    null = [b["id"] for b, r in zip(a.beats, nulled) if r.held and b.get("caused_by")]
+    flagged += null
+    shuffled: dict = {}
+    keyed = [b for b, r in zip(a.beats, on) if r.held and not b.get("absent") and any("actor" in alt for alt in _alternatives(b))]
+    if keyed and permutations:
+        held = Counter()
+        for k in range(permutations):
+            w_k = build_case(case, seed, a, shuffle=(k, _actors_of(keyed)))
+            d_k = play(w_k, case_chooser(w_k, a.setup), n)
+            held.update(b["id"] for b, r in zip(a.beats, arc.match_beats(w_k, d_k, a.beats)) if r.held and b in keyed)
+        shuffled = {b["id"]: held[b["id"]] for b in keyed}
+        flagged += [bid for bid, k in shuffled.items() if 2 * k >= permutations]
+    return dict(on=on, off=off, null=null, shuffled=shuffled, permutations=permutations if shuffled else 0, caused=len(cause_beats),
+                uncontrolled=sorted(set(flagged), key=[b["id"] for b in a.beats].index))
 
 
 # ===========================================================================
@@ -1404,15 +1558,16 @@ def told_redeposits_in(ledger) -> int:
     return sum(1 for key, at in told if key in first_own and first_own[key] <= at)
 
 
-def run_case(case: dict, seed: int = 0, lane: str = "NPC", seasons_cap: int | None = None) -> dict:
+def run_case(case: dict, seed: int = 0, lane: str = "NPC", seasons_cap: int | None = None, permutations: int = SHUFFLES) -> dict:
     case = apply_rescale(case)
     scale, cid = str(case.get("scale")), case["id"]
-    if scale not in set(RUNG_KINDS):
+    authored = AUTHORED.get(str(cid))                # B39.11: a case with a `setup:` is built and played by it (`build_case`, `case_chooser`)
+    setup = authored.setup if authored is not None else None
+    # a `realm` base is no rung chain: the case's `scale:` names the template's ladder and the realm has its own (`build_realm`)
+    if scale not in set(RUNG_KINDS) and (setup is None or setup["base"] != "realm"):
         return dict(id=cid, scale=scale, status="UNREPRESENTABLE", executed=[], refused=[],
                     seasons=0, why=f"`scale: {scale}` is not a rung kind", checks={})
     n = seasons_for(case, seasons_cap)
-    authored = AUTHORED.get(str(cid))                # B39.11: a case with a `setup:` is built and played by it (`build_case`, `case_chooser`)
-    setup = authored.setup if authored is not None else None
     w = build_case(case, seed)
     d = SeasonDriver(w)
     ch = case_chooser(w, setup)
@@ -1443,7 +1598,7 @@ def run_case(case: dict, seed: int = 0, lane: str = "NPC", seasons_cap: int | No
     ok = sorted({a.verb for a, made, _ in attribute(w, d, n) if made})
     no = sorted({a.verb for a, _, refused in attempts(w, n) if refused})
     # ---- `W18`: §6.1's R1/R3/R4/R5 and §6.2's A1, computed. R2/A2/A3 are NOT-COMPUTABLE.
-    before = dict(DEFAULT_FIXTURES.reads)
+    before = dict(w.fixtures.reads)          # the fixtures THIS world reads (the realm's are a sweep of the default's, not the default's own)
     w2 = build_case(case, seed)
     d2 = SeasonDriver(w2)
     ch2 = case_chooser(w2, setup)
@@ -1480,10 +1635,10 @@ def run_case(case: dict, seed: int = 0, lane: str = "NPC", seasons_cap: int | No
         # B39.11: an authored case's status is its BEATS (`R2` is computable for it), and loses `RUNS-UNDECLARED`: a beat the log holds is
         # what a case declares. A beat that also holds in the off-arm is no evidence of the setup: `BEATS-UNCONTROLLED`, not a pass.
         try:
-            beats = _read_beats(case, seed, n, authored, w, d)
+            beats = _read_beats(case, seed, n, authored, w, d, permutations)
         except InstrumentDefect as e:
             return dict(id=cid, scale=scale, status="INSTRUMENT-DEFECT", executed=[], refused=[], seasons=n,
-                        why=f"the off-arm: {type(e).__name__}: {e}", checks={"R1": False})
+                        why=f"the controls: {type(e).__name__}: {e}", checks={"R1": False})
         except (ShapeGap, Unspecified, Forbidden, NoProducer) as e:
             return dict(id=cid, scale=scale, status="DESIGN-GAP", executed=[], refused=[], seasons=n,
                         why=f"the beats: {type(e).__name__}: {e}", checks={"R1": False})
@@ -1721,9 +1876,12 @@ def main(seed: int = 0, seasons_cap: int | None = None) -> int:
     if authored_rows:
         print("\n  AUTHORED CASES — each beat read off the log (`CORE_case`); the off-arm is the same case minus the setup element `off_arm:` names:")
         for r in authored_rows:
-            on, off = r["beats"]["on"], r["beats"]["off"]
+            on, off, bt = r["beats"]["on"], r["beats"]["off"], r["beats"]
             print(f"     {r['id']:12} {r['status']:20} on-arm {sum(1 for x in on if x.held)}/{len(on)} beats held; "
-                  + ("off-arm not stated" if off is None else f"{sum(1 for x in off if x.held)} held in the off-arm"))
+                  + ("off-arm not stated" if off is None else f"{sum(1 for x in off if x.held)} held in the off-arm")
+                  + f"; null (shuffled causes): {len(bt['null'])} of {bt['caused']} `caused_by` beats held"
+                  + (f"; cast shuffle: {dict(bt['shuffled'])} held of {bt['permutations']} permutations" if bt["shuffled"] else "; no actor-keyed beat to shuffle")
+                  + (f"; UNCONTROLLED: {bt['uncontrolled']}" if bt["uncontrolled"] else ""))
     b, a = planted_control(seed)
     print(f"\n  CONTROL — planted cross-person edge: R3 {b} -> {a}  "
           f"{'(the detector works)' if (not b and a) else '⚠ THE CONTROL DID NOT FIRE'}")

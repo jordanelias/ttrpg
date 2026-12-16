@@ -378,8 +378,9 @@ def read_arcs(w, d, on_thrust=None, *, n=None, refused=None, log=None, unrestric
 
 @dataclasses.dataclass(frozen=True)
 class BeatResult:
-    """One beat's reading. `held`: the log holds an Event that fits it. `event`: that Event's id (the FIRST in log order that fits every
-    clause), `None` where none does; `index`: its place in the log the beat was read over."""
+    """One beat's reading. `held`: the beat's expectation holds -- the log holds an Event that fits it, or, for an `absent` beat, holds none.
+    `event`: the id of the Event that fits (the FIRST in log order that fits every clause), `None` where none does and always for an `absent` beat;
+    `index`: its place in the log the beat was read over."""
     id: str
     held: bool
     event: Optional[str]
@@ -390,10 +391,12 @@ def match_beats(w, driver, beats, log=None) -> list:
     """`[BeatResult]`, one per beat of `beats` in order, over the Events of `log` (default `w.log`). NO WRITE AND NO NEW EVENT KIND: it reads
     `w.log`, the act store (`w.acts`, through `state/attribution.py`) and `driver.act_of`, and returns values.
 
-    A beat holds at the first Event, in log order, that fits all of: its `kind` (equality); its `actor` (`state/attribution.py::actor_of`, the
-    act the Event's `causes` name); its `subject` (some Receipt of the Event's `changes` is on that id); `after` (a later place in the log than
-    the Event the earlier beat held at; the earlier beat must hold); `caused_by` (the Event's `causes*`, `_reach`'s walk, includes the act that
-    emitted the earlier beat's Event or that Event itself; never that Event as its own cause).
+    A beat holds at the first Event, in log order, that fits all of: its `kind` (equality), or -- `any_of:` -- the `{kind, actor?, subject?}` of
+    any ONE of its alternatives (one of several person-chosen branches); its `actor` (`state/attribution.py::actor_of`, the act the Event's
+    `causes` name); its `subject` (some Receipt of the Event's `changes` is on that id); `window` (the Event's `emitted_at`, a season, within
+    `{from, to}`); `after` (a later place in the log than the Event the earlier beat held at; the earlier beat must hold); `caused_by` (the
+    Event's `causes*`, `_reach`'s walk, includes the act that emitted the earlier beat's Event or that Event itself; never that Event as its own
+    cause). An `absent` beat holds when NO Event fits its kind, actor, subject and window (a secret kept, a hold maintained).
 
     ⚠ `actor_of` IS A RESOLVER-SIDE READ -- it walks `causes` into the act store, which no person-side Query may reach (`04` §B.9) -- AND IT IS
     LAWFUL HERE: a harness is an observer outside the simulation, not a person's reading of it, and this reads after the run and feeds nothing back
@@ -427,16 +430,22 @@ def match_beats(w, driver, beats, log=None) -> list:
                 act = act_of(log[prior.index])
                 reach, cause_at = _reach(log, {prior.event: None, **({act.id: None} if act is not None else {})}), prior.index
         hit = None
+        win = b.get("window")
         if floor is not None:
             for i in range(floor + 1, len(log)):
                 ev = log[i]
-                if (ev.kind == b["kind"]
-                        and ("actor" not in b or actor_of(w, ev) == b["actor"])
-                        and ("subject" not in b or any(c.subject == b["subject"] for c in ev.changes))
+                if ((win is None or win["from"] <= ev.emitted_at <= win["to"])
+                        and any(ev.kind == alt["kind"]
+                                and ("actor" not in alt or actor_of(w, ev) == alt["actor"])
+                                and ("subject" not in alt or any(c.subject == alt["subject"] for c in ev.changes))
+                                for alt in ((b,) if "any_of" not in b else b["any_of"]))
                         and (reach is None or (i != cause_at and reach.get(ev.id)))):
                     hit = i
                     break
-        res = BeatResult(b["id"], hit is not None, None if hit is None else log[hit].id, hit)
+        if b.get("absent"):
+            res = BeatResult(b["id"], hit is None, None, None)
+        else:
+            res = BeatResult(b["id"], hit is not None, None if hit is None else log[hit].id, hit)
         found[b["id"]] = res
         out.append(res)
     return out

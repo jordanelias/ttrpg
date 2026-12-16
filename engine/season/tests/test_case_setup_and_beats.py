@@ -125,3 +125,12 @@ def test_who_resolves_by_registry_id_only(tmp_path, monkeypatch):
     with pytest.raises(Forbidden) as red:
         C.build_case(case, 0, by_name)
     assert "p_a" in str(red.value) and "NAME" in str(red.value)
+    # on the realm the id is the registry case id's (`p_<slug>`, `boot/realm.py::_slug`), and the realm's person is NAMED for the same man
+    from engine.season.boot.realm import _slug
+    realm = lambda who: _overlay(tmp_path, monkeypatch, {"setup": {"base": "realm", "span_seasons": 1, "cast": [{"who": who, "capability": {"copying": 3}}]}})[CASE]
+    assert f"p_{_slug(CASE)}" == "p_npc_088"
+    assert C.build_case(case, 0, realm("p_npc_088")).persons["p_npc_088"].capability["copying"] == 3
+    for bad in ("Carin Vedel", CASE):
+        with pytest.raises(Forbidden) as red:
+            C.build_case(case, 0, realm(bad))
+        assert "no person id of this world" in str(red.value) and ("p_npc_088" in str(red.value)) == (bad == "Carin Vedel")
