@@ -132,8 +132,7 @@ def _axis_roster(reg):
     block, names = _named_roster(reg, 'axis_roster',
                                  'It is the single owner of the ethical-axis set; the season '
                                  'engine reads it.')
-    return {'source': block.get('source'), 'count': len(names),
-            'scale': block.get('scale'), 'names': names}
+    return {'source': block.get('source'), 'count': len(names), 'names': names}
 
 
 def _affiliation_roster(reg):
@@ -352,8 +351,6 @@ def build():
         ),
         'schema_version': 1,
         'source': 'references/descriptor_registry.yaml',
-        'registry_version': str(reg.get('version', '')),
-        'registry_ratified': str(reg.get('ratified', '')),
         'attributes': {
             'scale': {'floor': a_lo, 'ceiling': a_hi},
             'default': attrs.get('default'),

@@ -90,7 +90,6 @@ THRESHOLDS = {
     "references/id_reservations.yaml":       15_000,  # the ID-allocation source of truth
     # Single-sourced from references/atomization_rules.yaml (MODULE_CONTRACTS_LIMIT) — see above.
     "references/module_contracts.yaml":      MODULE_CONTRACTS_LIMIT,  # the 27-module I/O spine
-    "references/definitions/definitions.yaml": 8_000,  # generated unified definitions store (ED-IN-0077)
     # ── Archives (soft limits — warn when approaching split threshold) ──────
     # These are large by design; alert when year-split is needed
     "registers/patch_register_archive.yaml":     100_000,

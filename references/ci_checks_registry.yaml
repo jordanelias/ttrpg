@@ -381,15 +381,6 @@ ci_checks:
     ci_job: validators
     notes: "BLOCKING, and a RUNTIME INPUT gate: engine/season/data/cast.py resolves NPC faction strings through the leaf, and engine/season/rosters.yaml derives its `factions` roster from it via `from_names:`, so a stale artifact is a cast with unresolvable factions rather than a drifted document. The exporter refuses the three shapes that make a term non-idempotent (ED-IN-0179): an alias resolving to two canonicals, an alias that is also another row's canonical, and a legacy tag that is also a live alias. It RECORDS rather than refuses the two real display collisions (Order = conv.order + set.order; Stability = fac.stability + mech.stability) in an `ambiguous` block, and the leaf raises on them — descriptors.json's `unimplemented` precedent, because merging those rows would delete a real quantity."
 
-  - path: tools/build_identifier_census.py
-    level: 5
-    subject: compliance
-    posture: harden
-    role: "Builds the per-subsystem identifier census (systems/*/_identifier_census.yaml) and its roll-up references/identifier_census.json: what each design doc NAMES, and whether anything in code BUILT it."
-    ci_job: ""
-    notes: "NO LONGER A FRESHNESS GATE (ED-IN-0194): its outputs are UNTRACKED, so there is no committed copy for --check to find drift against. The builder itself is KEPT and is run on demand by the `generated_layer` fixture in tests/valoria/conftest.py, which owns the build order for the whole generated layer. Its hermetic tmp_path falsifiers stay in tests/valoria/test_identifier_census.py."
-
-
   - path: tools/mechanics_index_gen.py
     level: 5
     subject: compliance
