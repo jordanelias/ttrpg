@@ -246,6 +246,9 @@ lanes:
       - batch: R04.c7-B26.06
         added: 2
         behaviour: 'test_withheld_inquiry_rows.py (B26.06): a seeded realm forms no reconstruct or thread_read act while they are withheld and forms reconstruct acts once the hold is lifted; both rows stay in the verb table and the resolvable set'
+      - batch: R04.c7-B26.07
+        added: 3
+        behaviour: 'test_vm_mat_d_paper.py (B26.07): a seeded realm writes accounts that say something, each held by its writer, whose chain ends in him, and none by a cohort; a given account teaches its new holder the claim it carries, told, with the writer on the chain, and gives him it to say, where a paper carrying nothing teaches nothing; an amount written at Partial drifts and at Success is copied as held'
   engine:
     base: 1043
     warrants:

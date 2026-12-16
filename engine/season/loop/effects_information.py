@@ -114,11 +114,11 @@ def _eff_create_record(w: "World", a: "Act", res: "Resolution | None" = None) ->
 
 def _account_of(w: "World", a: "Act", said: Said, res: "Resolution | None") -> dict:
     """v12 B26.07: WHAT AN ACCOUNT SAYS -- `terms` the act's `subject` (`_content_of`, `content.read_from`), `said` the writer's `Said` as a dict
-    (`case`'s `charge` precedent). At `Partial` the value is copied lossily by the told copy's rule (`person_q.lossy_copy`: one dropped addressee
+    (`case`'s `charge` precedent). At a band whose `task_share` is short of whole (`Partial`) the value is copied lossily by the told copy's rule (`person_q.lossy_copy`: one dropped addressee
     or one drifted amount), keyed on a hash of the act and spending no draw; at every other band it is copied as he holds it. ITS `chain` ENDS IN
     THE WRITER: the paper names who wrote it, so its holder's told deposit (`loop/witness.py`) reads the chain off the paper, never off the act store."""
     value = said.value
-    if res is not None and res.degree == "Partial":
+    if task_share(res.degree if res is not None else None) < 1:      # a share short of whole -- `Partial`, read through the one fraction (B07.02)
         sel = int(H(w.world_seed, w.tick, a.actor, f"account:{a.id}"), 16)
         value = lossy_copy(value, str(said.predicate).partition(":")[0], sel, w.fixtures.get("told_drift_band"))
     content = _content_of(a, ACCOUNT_KIND)
