@@ -2199,11 +2199,13 @@ DEFAULT_FIXTURES = Fixtures(
     nation_functions_on=False,        # `H-636`, swept False (control, SHIPPED) / True
     # v12 B37.13 (`22_HAPPENINGS_C` edit 5; A-16). HOW HOSTILE A MAN WITH A REASON MUST BE BEFORE HE MAY TRY TO KILL OF HIS OWN MOTIVE: the `enmity` context
     # (`decision/options.py::_enmity_context`) holds only where his rows against the subject (`person_q.held_against`), read as a share of `STANCE_MAX` clamped at -1,
-    # are at or below this. `-2.0` is THE CONTROL and is SHIPPED: below the clamp, so no stance reaches it, the context never holds and every hash stands; `0` admits
-    # every hostile stance (the falsifier: the realm band's upper bound fails, B37.14). B98.50 sets it inside the realm's band.
+    # are at or below this. `-2.0` is THE CONTROL (the revert): below the clamp, so no stance reaches it and the context never holds; `0` admits every hostile stance.
+    # B98.50 SHIPS -0.08, read off the realm's own shares (the hostile `held_against` shares at build over seeds 0-7: -0.2, -0.16, -0.12, -0.08, -0.04, 0; no
+    # person holds a dispute at build, so the list is every hostile pair's): the most hostile of them at which the shipped realm, seeds 0-7, two seasons, forms
+    # `fight` under `enmity` more than zero and fewer than one time per seed-season (count [1,0,0,0,0,0,0,0]; -0.12 and below form none) and no seat-holder dies in season 0.
     # [ASSUMPTION; medium; Jordan to correct; revert: -2.0]
-    # [JUSTIFIED: engine/season/hole_register.yaml H-1321 -- site: Fixtures enmity_floor, graded `assumption`; no document gives the threshold, so it is injected at the control and swept -2 / -1 / -0.5 / 0]
-    enmity_floor=-2.0,                # `H-1321`, swept -2 (control, SHIPPED: unreachable) / -1 (full enmity only) / -0.5 / 0 (every hostile stance)
+    # [JUSTIFIED: engine/season/hole_register.yaml H-1321 -- site: Fixtures enmity_floor, graded `assumption`; no document gives the threshold, so it is read off the realm's own shares inside the band (B98.50)]
+    enmity_floor=-0.08,               # `H-1321`, swept -2 (control: unreachable) / -0.12 (forms none: the band's lower bound fails) / -0.08 (SHIPPED) / 0 (every hostile stance)
     # v12 B37.13 (`22_HAPPENINGS_C` edit 5). HOW HARD IT IS TO GET PAST A PLACE'S GUARD TO A MAN THERE: a member of `rosters.yaml: difficulty_levels`, sized by
     # `difficulty_ob`, the level of the access draw B37.14 lands (`22_HAPPENINGS_C` "Getting to him is a draw"); nothing reads it before B37.14.
     # [ASSUMPTION; medium; Jordan to correct; revert: `routine`]

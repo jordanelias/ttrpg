@@ -432,7 +432,7 @@ def test_guard_weight_is_the_sum_over_guards_at():
 
 
 def _reachable_floor(monkeypatch, floor: float = -0.5) -> None:
-    """`Fixtures enmity_floor` planted reachable (the shipped value is the control, which no stance reaches): `tiny_world`'s
+    """`Fixtures enmity_floor` planted at `floor` (independent of the shipped value, B98.50's -0.08): `tiny_world`'s
     fixtures are `DEFAULT_FIXTURES`, which `opening_set` hands the reader."""
     monkeypatch.setitem(DEFAULT_FIXTURES._v, "enmity_floor", floor)
 
@@ -450,18 +450,19 @@ def _dispute(w) -> None:
 
 def test_enmity_forms_only_with_both_conjuncts(monkeypatch):
     """A dispute joined to a hostile stance at or below the floor forms `fight` on its subject under `enmity`; the dispute alone,
-    the hostile stance alone, and a stance above the floor each form none. At the SHIPPED floor (the control) the same man forms none.
+    the hostile stance alone, and a stance above the floor each form none. At the control floor (-2.0, the revert) the same man forms none.
     FALSIFIER: drop either conjunct from the reader and the matching negative arm reads red."""
     w = P.tiny_world()
     _dispute(w)
     assert person_q.holds_dispute(w.persons[A], B)
-    assert not _fights(w, _q()), "the control: at the shipped floor no stance reaches it, so a dispute and a grudge form nothing"
     _reachable_floor(monkeypatch)
     assert not _fights(w, _q()), "a dispute with no hostile stance is no enmity"
     _grudge(w, valence=-1, weight=4)                                  # -4 of STANCE_MAX 25: above the planted -0.5
     assert not _fights(w, _q()), "a hostile stance above the floor is no enmity"
     _grudge(w, valence=-5, weight=5)                                  # the rows sum below the floor
     assert len(_enmity_fights(w, _q())) == 1
+    _reachable_floor(monkeypatch, -2.0)
+    assert not _fights(w, _q()), "the control: at -2.0 no stance reaches the floor, so a dispute and a grudge form nothing"
     w2 = P.tiny_world()
     _grudge(w2, valence=-5, weight=5)
     assert person_q.held_against(w2.persons[A], B) and not person_q.holds_dispute(w2.persons[A], B)
@@ -635,21 +636,18 @@ def test_failure_forms_the_guards_capture_on_the_attacker():
     assert checked >= 1, "the reached attack fought no scene"
 
 
-# THE CANDIDATE `enmity_floor` B98 sets (`HAP_C` "Gate", A-16: the gate's count is the first reading) [ASSUMPTION: the candidate value --
-# basis: the source names only the control and the band; on `held_against`'s scale (a share of `STANCE_MAX`, clamped at -1), the hostile
-# shares the realm forms `enmity` at over seeds 0-7, two seasons, are -0.16 and -0.08 (seed 0), so a floor at or below -0.16 forms none
-# and the band's lower bound fails; -0.05 is any hostility at all]. Not shipped: `Fixtures enmity_floor` stays the control (H-1321).
-ENMITY_CANDIDATE = -0.05
+# THE SHIPPED `enmity_floor` (B98.50, H-1321; `HAP_C` "Gate", A-16): the band is read on the shipped realm (`build_realm(seed)`,
+# `REALM_FIXTURES`) at the shipped floor, so a flip of either is what these two tests observe.
 BAND_SEEDS, BAND_SEASONS = tuple(range(8)), 2
 _BAND: dict = {}
 
 
 def _band_run(seed: int) -> tuple:
-    """One guarded realm at the candidate floor, two seasons (A-114), once per seed: (fights formed under `enmity` that were attempted,
+    """One shipped realm at the shipped floor, two seasons (A-114), once per seed: (fights formed under `enmity` that were attempted,
     the seat-holders at build who died in season 0)."""
     if seed not in _BAND:
         from ..harness import populated
-        w = build_realm(seed, fixtures=DEFAULT_FIXTURES.sweep("enmity_floor", ENMITY_CANDIDATE))
+        w = build_realm(seed)
         t0 = w.tick
         seated = {t.subject for t in w.tenures if t.kind == "hold" and t.live and t.object in w.offices}
         populated.run(BAND_SEASONS, seed, w=w)
@@ -662,9 +660,9 @@ def _band_run(seed: int) -> tuple:
 
 @pytest.mark.slow
 def test_realm_band_between_zero_and_one_attempt_per_seed_season():
-    """`HAP_C` "Gate", the realm arm (seeds 0-7, two seasons, A-114), at the candidate floor: the count of `fight` attempted under
+    """`HAP_C` "Gate", the realm arm (seeds 0-7, two seasons, A-114), at the shipped floor: the count of `fight` attempted under
     `enmity` is read per seed, and the band holds -- fewer than one attempt per seed-season on average, more than zero across the
-    eight seeds. READ at B37.14: per seed `[1, 0, 0, 0, 0, 0, 0, 0]` (the same at floor 0, every hostile stance). Zero means the
+    eight seeds. READ at B98.50 (floor -0.08): per seed `[1, 0, 0, 0, 0, 0, 0, 0]`; at -0.12 every seed reads 0. Zero means the
     context is dead at this floor; one a season means the old regicide has returned."""
     counts = [_band_run(s)[0] for s in BAND_SEEDS]
     assert len(counts) == 8
@@ -673,6 +671,6 @@ def test_realm_band_between_zero_and_one_attempt_per_seed_season():
 
 @pytest.mark.slow
 def test_no_seat_holder_dies_in_season_zero():
-    """At the same candidate floor and the same eight seeds, no person holding a seat at build dies in season 0."""
+    """At the same shipped floor and the same eight seeds, no person holding a seat at build dies in season 0."""
     died = {s: _band_run(s)[1] for s in BAND_SEEDS}
     assert len(died) == 8 and not any(died.values()), died

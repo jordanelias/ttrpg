@@ -861,7 +861,8 @@ def _enmity_context(p: Person, q: Question, r: str, records: list, memo: dict) -
     seat (`person_q.holders_named`, inheriting its over-inclusion) that a title he himself holds may claim (`SUCCESSIONS`, list form);
     and (2) HOSTILITY -- his own rows against `r` (`person_q.held_against`, `own_stance_declines`' reader), summed as `stance_toward`
     sums (valence x weight) and read as a share of `STANCE_MAX` clamped at -1, at or below `Fixtures enmity_floor`. No new relation is
-    stored. The clamp makes any floor below -1 unreachable: that is the shipped control (H-1321), so the context never holds."""
+    stored. The clamp makes any floor below -1 unreachable: that is the control (-2.0, H-1321's revert), where the context never holds;
+    B98.50 ships -0.08."""
     against = held_against(p, r)
     if not against:
         return False
