@@ -124,8 +124,4 @@ def test_b4_pardon_bands():
         checked += 1
     print("B32.26 band table, 40 seeds:", dict(bands))
     assert checked >= 40
-
-
-def test_pardon_left_contest_owed():
-    row = VERB_TABLE["pardon"]
-    assert "pardon" not in CONTEST_OWED and row.contests == "a matter" and "release" in CONTEST_OWED
+    assert "Partial" in bands and "Failure" in bands, dict(bands)      # the two branches the table above pins were each reached

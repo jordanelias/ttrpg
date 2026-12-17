@@ -166,7 +166,7 @@ def obstacle(inp: SocialContestInput) -> tuple:
 
 def _units(x: float) -> int:
     """whole units of a weight, a HALF NOT ROUNDED UP (S-R04.c3.03, H-954 (2)): half a proof is not one level. A lone Partial confession, weight 0.5, was one whole level, so the band weights 1.0, 1.0, 0.5, 0 read as
-    the levels 1, 1, 1, 0; rounded to the nearest whole with the exact half going down (`ceil(x - 0.5)`), they read 1, 1, 0, 0, and every other weight rounds as it did (a derived 0.97 is one level, 1.5 is one, 2.5 is two).
+    the levels 1, 1, 1, 0; rounded to the nearest whole with the exact half going down (`ceil(x - 0.5)`), they read 1, 1, 0, 0, and a weight that is not an exact half rounds as it did (a derived 0.97 is one level); an exact half goes down at every size, so 1.5 reads one (it read two) and 2.5 reads two (it read three).
     Two halves still make one, the weights being summed before they are counted. A negative one is no unit. The host's `proofs` source (`sigma._units`) is a different quantity and keeps its own rounding."""
     return max(0, math.ceil(x - 0.5))
 
