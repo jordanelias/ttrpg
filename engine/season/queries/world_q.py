@@ -10361,7 +10361,10 @@ def strand_ended(w: World, strand: Strand, known=None, rd: Optional[_StrifeReadi
         return True
     if not _passed_out_of_use(w, strand):
         return False
-    known = known() if callable(known) else known if known is not None else lazy_known(w)()
+    if known is None:
+        known = lazy_known(w)
+    if callable(known):
+        known = known()
     return not held_by_anyone(w, strand, known, rd)
 
 
@@ -10523,17 +10526,18 @@ def defiance_known(w: World, h: Person) -> tuple:
     ⚠ The refusal is read by its doer, not paired to the writ (the anchor claim names the refuser, not the order), so a man in his purview refusing another seat's order counts.
     [ASSUMPTION; medium; Jordan to correct; revert: `defiance_floor=None`.] Resolver-side and read-only."""
     fx = w.fixtures
-    if fx.get("defiance_floor") is None:
+    if not fx.get("defiance_floor"):
         return ()
     seats = [w.offices[t.object] for t in w.seat_holds(h.id) if t.object in w.offices]
     if not seats:
         return ()
     named = deed_doers(recent_claims(h.ledger, fx.get("estimate_window_seasons")), {"kinds": list(DEFIANCE_KINDS)}, h.id)
     under = lambda rung: rung is not None and any(purview_reaches(w, s, rung) for s in seats)
-    who = [x for x in named if x in w.persons and under(containing_rung_of(w.persons[x]))]
-    if len(who) < fx.get("gathering_floor"):
+    rung = {x: containing_rung_of(w.persons[x]) for x in named if x in w.persons}
+    who = [x for x in named if x in rung and under(rung[x])]
+    if len(who) < (fx.get("gathering_floor") or 1):          # `gathering_floor` is None where a sweep drops it: one defier is then enough
         return ()
-    homes = tuple(dict.fromkeys(containing_rung_of(w.persons[x]) for x in who))
+    homes = tuple(dict.fromkeys(rung[x] for x in who))
     return tuple(who) + homes + tuple(x for x in named if x in w.sites and under(w.sites[x].rung))
 
 def errands(w: World, p: Person) -> tuple:

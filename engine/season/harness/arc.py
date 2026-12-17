@@ -557,7 +557,7 @@ def threads_watch(w, rec: list):
             return
         r = CH.deciding_term(ranked, terms, sampled[0], CH.own_temperature(p, w.fixtures))
         for i, c in enumerate(sampled):     # a deliberation can return several acts (the budget slices `sampled`): each reads the deliberation's decider; only the first is its lead
-            rec.append((p.id, w.tick, c.verb, c.subject, r, (ranked[0].verb, ranked[1].verb), i == 0))
+            rec.append((p.id, w.tick, c.verb, c.subject, {"decider": r["decider"], "margin": r["margin"]}, (ranked[0].verb, ranked[1].verb), i == 0))
     return watch
 
 

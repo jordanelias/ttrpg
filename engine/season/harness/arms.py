@@ -520,7 +520,7 @@ def run_grid(parent, treatment, seeds, mirror, seasons: int, opening=None, rerun
     if void:
         got['void'] = void
     out(f'\n{"RUN VOID: " + void if void else "null arm: hash printed for every seed" + (" and equal to the opening hash" if opening else " (no opening hash given to compare)")}')
-    figs = {k: None for a in arms for v in got[a].values() for k in v[0]}              # every figure any run read, in first-seen order: a kind no run of an arm opened on reads 0 there
+    figs = dict.fromkeys(k for a in arms for v in got[a].values() for k in v[0])              # every figure any run read, in first-seen order: a kind no run of an arm opened on reads 0 there
     keys = [k for k in figs if not any(isinstance(v[0].get(k), str) for a in arms for v in got[a].values())]
     keys.sort(key=lambda k: list(READINGS).index(k.partition('.')[0]))                  # stable: each reading's figures stay together, in first-seen order
     mean = {a: {k: statistics.fmean(v[0].get(k, 0) for v in got[a].values()) for k in keys} for a in arms}
