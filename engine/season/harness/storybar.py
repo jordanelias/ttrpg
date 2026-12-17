@@ -371,9 +371,9 @@ def _seat_holders(w, subject: str) -> frozenset:
     return frozenset()
 
 
-def _named_by_act(w) -> dict:
-    """`{act id: [the Events naming it in `causes[]`, then the claim deposits those Events caused]}` over `w.log`: an act's Events as `null_scenes`'s docstring defines them."""
-    records = _Records(w)
+def _named_by_act(w, records=None) -> dict:
+    """`{act id: [the Events naming it in `causes[]`, then the claim deposits those Events caused]}` over `w.log`: an act's Events as `null_scenes`'s docstring defines them. `records` is the caller's `_Records(w)` where it holds one."""
+    records = _Records(w) if records is None else records
     named: dict = defaultdict(list)    # act id -> the Events naming it in `causes[]`
     by_event: dict = defaultdict(set)  # Event id -> the ids of the acts naming it
     events = list(w.log)
@@ -411,7 +411,8 @@ def _durable(w, a, named: dict, records) -> Any:
 def durable_writes(w, acts) -> dict:
     """`{act id: ("kind:subject", ...)}` for each act of `acts` (Act objects): what the act left, by `null_scenes`'s definition of a durable write (`_durable`, the one predicate), each pair once, in `_named_by_act`'s order (the Events naming the act in log order, then the deposits they caused).
     An act that left nothing maps to `()`: it is a null scene. A sighting in a bystander's ledger alone is no pair. Reads only."""
-    named, records = _named_by_act(w), _Records(w)
+    records = _Records(w)
+    named = _named_by_act(w, records)
     return {a.id: tuple(dict.fromkeys(f"{k}:{s}" for k, s in _durable(w, a, named, records))) for a in acts}
 
 
@@ -444,7 +445,7 @@ def null_scenes(w, n: int, scope=None, rows=None, graded=None) -> dict:
     of `graded_losses(w, n)` where a caller already holds them (`null_by_season` asks once per season over the
     same world); with `None` each is read here. Reads only."""
     records = _Records(w)
-    named = _named_by_act(w)
+    named = _named_by_act(w, records)
     rows = attempts(w, n) if rows is None else rows
     graded = frozenset(a.id for a in graded_losses(w, n)) if graded is None else graded
     total, null = 0, Counter()

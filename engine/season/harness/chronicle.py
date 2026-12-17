@@ -526,11 +526,12 @@ def tell(w, act_of: dict, chain, focus: Optional[str] = None, t: Optional[Tellin
     if not chain:
         return {}
     by_id = {a.id: a for a in act_of.values()}
+    in_chain = frozenset(chain)
     events: dict = {}                                  # act id -> its Events' ids, log order
     first: dict = {}                                   # act id -> (position in the log, tick) of its first Event
     for i, e in enumerate(w.log):
         a = act_of.get(e.id)
-        if a is not None and a.id in chain:
+        if a is not None and a.id in in_chain:
             events.setdefault(a.id, []).append(e.id)
             first.setdefault(a.id, (i, e.emitted_at))
     left = SB.durable_writes(w, [by_id[a] for a in chain if a in by_id])
@@ -599,7 +600,8 @@ def focus_season_lines(w, pid: str, at: int) -> list:
     slate = SHEET.situation(me, v, lambda: 0).asked
     t = telling()
     return [f"  season {at - 1} marker: {era_name(t, mk.standing, mk.conditions, mk.regard, _name(w.persons, mk.holder) if mk.holder else '', mk.year)} "
-            f"(holder {mk.holder}, {mk.standing}, as of {mk.as_of or 'nothing'}, regard {mk.regard})",
+            f"(holder {mk.holder}, {mk.standing}, as of {mk.as_of or 'nothing'}, regard {mk.regard}"
+            + (f", to him {SHEET.standing_to(me, mk.holder)}" if mk.holder and mk.holder != me.id else "") + ")",
             f"    slate: {len(slate)} question(s), {sum(a.mandatory for a in slate)} he may not pass over",
             "    portents: " + (", ".join(f"{r.kind}:{r.subject} ({r.firmness})" for r in SHEET.portents(me, v, fx)) or "none"),
             f"    recap: opened {len(rc.opened)} turned {len(rc.turned)} closed {len(rc.closed)} deaths {len(rc.deaths)} seats {len(rc.seats)} waits {len(rc.waits)} unattributed {rc.unattributed}"]

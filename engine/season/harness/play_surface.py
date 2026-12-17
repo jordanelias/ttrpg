@@ -219,7 +219,7 @@ def held_against_true(w: Any, p: Any, link: Mapping) -> list:
                 out.append(Held(p.id, cid, "doer", by_id[cid].subject, doer, so, doer == so))
     for obj in sorted({c.subject for c in ledger if c.predicate in HOLD_OPEN_KINDS and w.class_of(c.subject) in ("Office", "Rung")}):
         named = tuple(h for h in holders_named(ledger, obj) if is_person(w, h))
-        t = world_q.hold_force(w, obj)
+        t = world_q.governing_hold(w, obj) if w.class_of(obj) == "Rung" else world_q.hold_force(w, obj)     # a rung's holder is the governing hold, as the held_by arm reads it
         so = t.subject if t is not None else None
         out.append(Held(p.id, next(c.id for c in ledger if c.subject == obj and c.predicate in HOLD_OPEN_KINDS), "holder", obj, named, so,
                         (so in named) if so is not None else not named))
