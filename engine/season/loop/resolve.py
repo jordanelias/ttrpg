@@ -482,7 +482,7 @@ def _admits(self, w: "World", a: Act, row: "VerbRow") -> tuple:
             # GO-10 (B41.03): the `S12.1` raise comes back as a `Refusal` (`gaps.py::refusal_of`, matched on its `where`); any other raise propagates.
             # B27.01 (PRES §4.5): an act that BRINGS SOMETHING NEW to a matter a dismissal or lapse bars is read with the `fresh` conjunct waived (`something_new`: a typed cell cannot ask about the
             # act's own payload, `04` §F.24a, so the waiver is the reader's, and the rest of the cell is asked as it was).
-            verdict = refusal_of(lambda: evaluate(row.requires_typed, WorldReader(w, a.actor, something_new(w, a)), binding_from_act(a)),
+            verdict = refusal_of(lambda: evaluate(row.requires_typed, WorldReader(w, a.actor, something_new(w, a), a.via), binding_from_act(a)),
                                  (Unspecified, "no band floors", "S12.1"))
             if isinstance(verdict, Refusal):
                 verdict = Verdict(UNKNOWN, ())

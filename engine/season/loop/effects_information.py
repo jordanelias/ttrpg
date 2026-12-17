@@ -40,7 +40,7 @@ from ..queries.world_q import (
     occupying_faction, place_seizable_by,
     ARMY, BAN_KIND, DETAIN_KIND, DOCKET_ARRANGEMENT, DOCKET_ARRANGER, DOCKET_CASE, DOCKET_PETITION, DOCKET_RIG, army_of, docketed, docketed_under,
     occasioned_by, opening_event_of, adjourned_by, case_file_for, case_file_held, faction_holding, filings, faction_of, garrison_sites, new_items_malformed, hold_force, holder_faction_of, issuing_seat, place_of, restrained,
-     siege_pressed_by, side_of, slot_for, carried_slot, petition_matter, petition_venue, FALLBACK_ROW, tie_live, warrants_for, works_for, works_target, WAR_MOOD,
+     siege_pressed_by, side_of, slot_for, carried_slot, carried_matter, petition_venue, FALLBACK_ROW, tie_live, warrants_for, works_for, works_target, WAR_MOOD,
     CLAIM_MOOD, claim_id, petition_seat, petitioned_seat, plot_held, plot_id, target_seat,
     HOLDS_MOOD, construal,                                 # v12 B25.16: a reading of a writ's terms, the one owner of S2B §2's steps 1-2
     seats_on,                                              # B23.12: MOVED to `world_q` (the march's `claim` occasion reads it); re-exported, `faction_q.head`'s precedent
@@ -518,7 +518,7 @@ def _eff_open_case(w: "World", a: "Act", res: "Resolution | None" = None) -> Cha
         return NO_CHANGE
     # v11 CR-35/CR-36: A ROW THAT FILLS A SEAT OR MINTS A RESOLUTION ABOUT ONE docks only a petition whose `terms` name an Office -- else
     # `_eff_determine` (through `petitioned_seat`) declines the matter forever, the wedge `_determinable`'s docstring promises never to dock.
-    if arrangement is not None and ARRANGEMENTS[arrangement]["disposes"] in PETITIONED_DISPOSALS and petition_seat(w, petition) is None:
+    if arrangement is not None and ARRANGEMENTS[arrangement]["disposes"] in PETITIONED_DISPOSALS and petition_seat(w, petition, ARRANGEMENTS[arrangement]["disposes"]) is None:
         return NO_CHANGE
     # B24p.24: THE OPENER'S ARRANGEMENT -- he arranges the sitting of the case he opens, `rig` a `rig_levels` member (a level outside it, or one that
     # is no number, is declined like a bad arrangement: the item would carry a rig no builder can read).
@@ -646,11 +646,12 @@ def _eff_carry(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     if rec is None or rec.kind != "petition" or new_items_malformed(a):      # B27.01 (PRES §4.5 (b)): a malformed `new_items` is declined like the other payload keys
         return NO_CHANGE
     # What the petition is ABOUT, by `person_q.ABOUT_KEYS`' key for its kind.
-    matter = petition_matter(w, pid)
+    # B50.02 (B50.01 (5.3)): `carried_matter`, the one reader (the draw's room term asks it too): the petition's `terms`, or -- where the room's row makes a disposal off them (a seat filled, a count minted) -- its maker.
+    matter = carried_matter(w, pid)
     if matter is None or docketed(w, matter):
         return NO_CHANGE
     # B28.04: THE ROOM IT IS CARRIED TO, named before anything is written; none up the carrier's chain declines the carriage (`carry.refused`, no room).
-    room = petition_venue(w, a.actor, matter)
+    room = petition_venue(w, a.actor, pid)
     if room is None:
         return NO_CHANGE
     venue, row = room

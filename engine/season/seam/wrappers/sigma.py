@@ -1585,13 +1585,12 @@ def _unwelcome_term(fx: Any, facts: dict) -> dict:
 
 
 def _room_carried_to(w: Any, verb: str, actor: str, petition: Optional[str]) -> Optional[tuple]:
-    """THE ROOM A CARRIED PETITION IS PUT BEFORE, `(venue, arrangement row)` (B28.04, S1-D §1): `world_q.petition_venue` for the matter the petition `petition` is about, for a verb
+    """THE ROOM A CARRIED PETITION IS PUT BEFORE, `(venue, arrangement row)` (B28.04, S1-D §1): `world_q.petition_venue` for the petition `petition`, for a verb
     `rosters.yaml: petition_carried` names (`data/verbs.py::PETITION_CARRIED`), never a verb's name. `None` for any other verb, for no petition and for no room (the effect then declines, so
     the roll is the plain one)."""
     if verb not in PETITION_CARRIED:
         return None
-    matter = _world_q.petition_matter(w, petition)
-    return None if matter is None else _world_q.petition_venue(w, actor, matter)
+    return _world_q.petition_venue(w, actor, petition)           # B50.02: the petition, so the room the draw weighs is the one the effect docks at (`carried_matter`, `carried_row`)
 
 
 def _lets_a_wrong_go(verb: str) -> bool:
