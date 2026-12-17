@@ -40,6 +40,7 @@ from systems.mass_battle.sim.engine import (  # noqa: E402
     resolve_battle)
 from modules.mass_battle.armies import _centered_line_cols  # noqa: E402
 from modules.mass_battle.config import TROOPS_PER_TIER, MB_VOLLEYS_START  # noqa: E402
+from engine.substrate import troops as _troops  # noqa: E402   # `MAX_BOUTS`: the bouts a season field is fought in, which the wrapper hands the module (the input's own default, 1, is the control arm)
 from engine.dice_engine import draw  # noqa: E402
 from modules.mass_battle import rngsource  # noqa: E402
 
@@ -749,7 +750,7 @@ def _fight(args):
     if key.startswith('head_'):
         weights = ((_HEAD_WEIGHT * int(key[-1]),), (_HEAD_WEIGHT,))
     territory, fort = {'foot_uphill': (_UPHILL, 0.0), 'foot_walls': (_WALLED, 1.0)}.get(key, (None, 0.0))
-    inp = MassBattleInput(weights=weights, territory=territory, fort_level=fort, stances=stances, walls_dr=None, origin=None,
+    inp = MassBattleInput(weights=weights, territory=territory, fort_level=fort, stances=stances, walls_dr=None, origin=None, max_bouts=_troops.MAX_BOUTS,
                           geography=geo, condition_scale=scale,
                           orders_of_battle=None if oob_a is None else (oob_a, oob_b))
     out = []
@@ -857,7 +858,7 @@ def _pursuit_in_the_field(seeds=5):
     try:
         for key in ('charge_levy', 'charge_shaken'):
             oob_a, oob_b, stances = _scenario(key)
-            inp = MassBattleInput(weights=((1.0,), (1.0,)), territory=None, fort_level=0.0, stances=stances, walls_dr=None, origin=None,
+            inp = MassBattleInput(weights=((1.0,), (1.0,)), territory=None, fort_level=0.0, stances=stances, walls_dr=None, origin=None, max_bouts=_troops.MAX_BOUTS,
                                   geography=geo, condition_scale=scale,
                                   orders_of_battle=(oob_a, oob_b))
             for s in range(seeds):
@@ -1070,7 +1071,6 @@ _COUNT = collections.Counter()   # the draws this process took under `_applied`:
 def _applied(cfg, ctl=None):
     """Apply one arm in-process and restore it on exit, even on an exception. `ctl` is the instrument's own: `salt` (a purpose whose keys are
     re-keyed; None re-keys nothing), `plant` (one of the three defects)."""
-    import sys
     from modules.mass_battle import config, orchestration, battle_loop
     from modules.mass_battle.core import contact, contact_draw
     ctl = ctl or {}
@@ -1192,7 +1192,7 @@ def _arm_fight(args):
     key, lo, hi, seed_base, cfg, ctl, trace = args
     scale, geo, _preset = _shared()
     oob_a, oob_b, stances, commanders, entry = _arm_scenario(key)
-    inp = MassBattleInput(weights=((1.0,), (1.0,)), territory=None, fort_level=0.0, stances=stances, walls_dr=None, origin=None,
+    inp = MassBattleInput(weights=((1.0,), (1.0,)), territory=None, fort_level=0.0, stances=stances, walls_dr=None, origin=None, max_bouts=_troops.MAX_BOUTS,
                           geography=geo, condition_scale=scale,
                           orders_of_battle=(oob_a, oob_b), commanders=commanders, entry_stamina=entry)
     out = []
@@ -1347,7 +1347,7 @@ def _reading3(name, cfg, n, seed_base, jobs):
     return rows
 
 
-def _fmt_flip(src, sc, r, name):
+def _fmt_flip(src, sc, r):
     if r is None:       # `chase`: asked of a unit ordered `enemy_broken: hold`; no order of battle issues one (`orderofbattle` writes only `own_strength` retreat orders)
         return f"{src:10} no mechanism: no order of battle issues the `enemy_broken` order this draw is asked of (0 `chase` draws in every scenario of this table)"
     if not r['draws']:
@@ -1355,9 +1355,6 @@ def _fmt_flip(src, sc, r, name):
         return f"{src:10} on {sc:14} {base}; control {r['control']}/{r['n']}"
     return (f"{src:10} on {sc:14} F={_share_text(r['flips'], r['n']):>4} ({r['flips']}/{r['n']}), band flips {r['band_flips']}; {r['draws']:.2f} draws a field; "
             f"band 2 SE {100 * _se_band(r['flips'] / r['n'], r['n']):.0f}pp; control {r['control']}/{r['n']}")
-
-
-ARM_FOR = {}
 
 
 def _reading4(cfg, n, seed_base, jobs):
@@ -1378,7 +1375,6 @@ def arms_table(scenarios=None, arms=None, n=RESULTS_N, seed_base=0, jobs=None, o
     jobs = jobs or os.cpu_count() or 1
     cols = _arm_columns(arms)
     t0 = __import__('time').time()
-    ARM_FOR.update({name: name.split('@')[0] for name, _c in cols})
     out(f"\n===== SIX-ARM TABLE (27_MB_C section 4)  n={n} fields per scenario, seeds H2(\"{RESULTS_SEED}\", {seed_base}..{seed_base + n - 1}), the same seeds in every arm =====")
     if n < RESULTS_N:
         out(f"  !! n={n} is below the source's {RESULTS_N}: this table is a sizing run, not the baseline")
@@ -1398,8 +1394,7 @@ def arms_table(scenarios=None, arms=None, n=RESULTS_N, seed_base=0, jobs=None, o
         sigs[name] = (tuple(sorted((k, round(v, 6)) for k, v in counts[name].items())), cfg['fortune_sigma'])
         assert not bad, f"arm {name} did not run what it says: {bad}"
     same = [(a, b) for i, (a, _x) in enumerate(cols) for (b, _y) in cols[i + 1:] if sigs[a] == sigs[b]]
-    out(f"  arms whose draw counts AND values equal another's: {same if same else 'none'}"
-)
+    out(f"  arms whose draw counts AND values equal another's: {same if same else 'none'}")
     assert not same, f"arms {same} are the same arm"
     # one fight of every scenario the readings 1, 2 and 5 read, per arm
     out("\n--- reading 1: NOT CERTAIN (T-7): every scenario's win share strictly inside (0, 1) ---")
@@ -1420,7 +1415,7 @@ def arms_table(scenarios=None, arms=None, n=RESULTS_N, seed_base=0, jobs=None, o
         rows = _reading3(name, cfg, n, seed_base, jobs)
         result[name][3] = rows
         for src, sc, r in rows:
-            out('     ' + _fmt_flip(src, sc, r, name))
+            out('     ' + _fmt_flip(src, sc, r))
     out("\n--- reading 4: DO CHOICES SHOW: win-share shift of A, choice against its mirror (same seeds), against 2 SE of the mirror's share ---")
     for name, cfg in cols:
         out(f"  arm {name}:")
@@ -1433,7 +1428,7 @@ def arms_table(scenarios=None, arms=None, n=RESULTS_N, seed_base=0, jobs=None, o
     for name, cfg in cols:
         buf = []
         with _applied(cfg):
-            got = run_results(n=n, jobs=jobs, out=buf.append, scenarios=cheap)
+            got = run_results(n=n, jobs=jobs, out=buf.append, scenarios=cheap, only={f'T-{i}' for i in range(1, 11)})
         result[name][5] = got
         out(f"  arm {name}: " + ', '.join(f"{rid} {got[rid][0]}" for rid in sorted(got, key=lambda r: int(r.split('-')[1]))))
         for ln in buf:

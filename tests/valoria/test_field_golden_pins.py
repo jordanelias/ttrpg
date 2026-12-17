@@ -129,7 +129,7 @@ def _same(pin, value):
 #
 # ⚠ THIS SET MUST BE EMPTY AFTER THE RE-BASE. It is transition debt with a defined end, not a
 # permanent exemption — that is the whole difference between this and simply deleting the guard.
-# Only the NINE of the fifteen that are actually PINNED can diverge from a pin (the tenth, MB_FRACTIONAL_POOL, was deleted at B19.14). The other five
+# Only the EIGHT of the fifteen that are actually PINNED can diverge from a pin (MB_FRACTIONAL_POOL was deleted at B19.14, MB_FRICTION at B19.68). The other five
 # (MB_FEIGNED_RETREAT, MB_RESERVE_COMMIT, MB_YIELD_EMERGENT/POCKET/RALLY) live in _KNOWN_INERT, and
 # that is its own problem — see test_known_inert_reasons_are_not_self_referential below.
 _PENDING_REBASE = {
@@ -156,8 +156,8 @@ def test_pending_rebase_set_is_exactly_the_transition():
     assert not undeclared, (
         f"pin/default divergence that is NOT declared — a default was flipped without deciding the "
         f"golden question: {sorted(undeclared)}")
-    assert len(_PENDING_REBASE) == 9, (
-        "Jordan's 2026-07-29 ruling flipped 15 flags, but only these NINE are pinned and can therefore "
+    assert len(_PENDING_REBASE) == 8, (
+        "Jordan's 2026-07-29 ruling flipped 15 flags, but only these EIGHT are pinned and can therefore "
         "diverge from a pin. A different size means the transition changed shape and the re-base scope "
         "needs re-deciding, not silent editing.")
 
@@ -198,7 +198,7 @@ def test_no_unclassified_env_reads():
     # and the inert list must not rot: every member is still a field of the config
     ghost = {n for n in _KNOWN_INERT if n not in defaults}
     assert not ghost, f"_KNOWN_INERT members that are no longer config fields (rot): {sorted(ghost)}"
-    assert len(defaults) >= 76 and _KNOWN_INERT <= set(defaults)     # the sweep is not vacuous
+    assert len(defaults) >= 74 and _KNOWN_INERT <= set(defaults)     # the sweep is not vacuous
 
 
 def test_the_engine_reads_no_process_variable():
@@ -242,7 +242,7 @@ def test_an_exported_variable_moves_no_constant():
     assert read == shipped
     seen = variant.cfg_from_environ(flipped)
     moved = [f.name for f in fields(config.EngineConfig) if getattr(seen, f.name) != shipped[f.name]]
-    assert len(moved) == len(shipped) >= 76, "the control: the variant reader takes every variable"
+    assert len(moved) == len(shipped) >= 74, "the control: the variant reader takes every variable"
 
 
 def test_mode_selectors_cover_every_out_of_budget_golden_mode():
