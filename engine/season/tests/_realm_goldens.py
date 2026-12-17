@@ -95,13 +95,9 @@ RE-RECORDED ONCE AT B52.01 (workplan v16, track T0.in/1; every value below: BUIL
 read differently under 3.13 (BUILD, every CENSUS value, seeds 1 and 2 and `results.json` read the same under both). The movers since the last re-record (`8f317ec02`, 2026-11-27) are the game-code PRs
 #647, #652, #653, #654, #656, #657, #659, #662, #663, #664, #665, #671, #672, #673, #675, #677, #682 and the B18 batch; which of them moved which pin was NOT bisected one by one. The values these replace are in `git log`.
 
-RE-RECORDED AT S-R03'S CLOSE (workplan v16 §1.3 (b); BUILD, SHIPPED, CENSUS, ONE_INTERACTION_SEASON_1, and ARM_OFF at seeds 0 and 1) on `main` at `7c628262` under PYTHON 3.11, `PYTHONHASHSEED=0`. Seed 0, one season: BUILD `5f86aba7..` -> `3f30ee6e..`,
-SHIPPED `e0de1d83..` -> `1393a0a6..` (515 acts / 13160 log -> 259 / 7418). The movers since B52.01 (`f8825891`) are the game-code PRs #696 (R07.ch), #697 (R09.engine), #698 (T0.obs), #699 (R04.c5g), #700 (R04.c3j/1), #701 (R04.c4/1), #702 (R07.fi),
-#703 (R02.ch), #704 (R04.c2), #706 (R08.in/1), #707 (R04.c2d/1), #708 (R05.del/1), #709 (R01.era/1), #710 (R04.c4w), #711 (R04.c3/1), #712 (R03.in), #713 (R04.c1/1), #714 (R04.c6/1), #715 (R09.mb), #716 (R01.motion/1), #717 (R04.c5),
-#718 (R01.readers), #722 (T0.mb), #724 (R06.ch), #725 (T0.obs), #729 (R02.ch), #730 (R07.fi), #734 (R01.motion), #735 (R01.era/2), #736 (R08.in/2), #737 (provisional content), #738 (R04.c1/2), #740 (R04.c3j/2), #743 (R04.c6/2), #744 (R09.mb/2),
-#745 (R04.c2d/2), #748 (R01.era/3), #749 (R01.motion/2), #750 (R04.c4/2), #752 (R04.c3/3), and #728, #741, #742, #747, #751 (branch `claude/epic-archimedes-myqiqc`, no track named). Which of them moved which pin was NOT bisected one by one.
-The one mover read alone is R03.in (#712, `5387700b` against its parent `9aa16d6b`, seed 0, four seasons, `PYTHONHASHSEED=0`, python 3.13): hash `9cdfa307..` -> `efa38b35..`, acts resolved 1755 -> 1788.
-ARM_OFF at seed 2 is NOT re-recorded: `task_draw_arm: off` at seed 2 raises in `modules/mass_battle` (hole H-1182), so the two stale values stay until that run completes.
+READ AGAIN AT S-R03'S CLOSE (workplan v16 §1.3 (b)), on `main` at `7c628262`, python 3.11, `PYTHONHASHSEED=0`, each world in its own process: BUILD, SHIPPED, CENSUS and ARM_OFF at seeds 0 and 1 equal the values above, which S-R09's
+close recorded from the same tree. `ARM_OFF` at seed 2 is not read: `task_draw_arm: off` at seed 2 raises in `modules/mass_battle` (hole H-1182), so those two values stay as they were. R03.in (#712), read alone, is a mover:
+`5387700b` against its parent `9aa16d6b`, seed 0, four seasons, `PYTHONHASHSEED=0`, python 3.13, hash `9cdfa307..` -> `efa38b35..`, acts resolved 1755 -> 1788; the other movers since B52.01 (`f8825891`) were not read alone.
 """
 
 BUILD = {0: "3f30ee6e7134d2ef2daf7588464b81bd"}                      # build_realm(seed), unplayed
