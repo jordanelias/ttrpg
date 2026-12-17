@@ -92,6 +92,7 @@ lane_ids:
     # SC next_free 55: the v12 plan's id-block table pre-allocates the SC ED blocks up to here (workplans/valoria_master_workplan_v12_part2_cont2.md, section 9).
     # ED-SC-0056 allocated 2026-12-06 (the v14 adoption, needs_jordan: may a pardon lift a computed sentence). SC number 0055 RESERVED: v13's plan text and ED-IN-0406 name it for J-10 (B45.04), so next_free steps over it. Entry: registers/editorial_ledger_sc.jsonl.
     SC: { name: "Social contest",      next_free: 77 }  # ED-SC-0054 allocated 2026-11-23 inside B24p-sc-proceeding's block 0054..0056 (B24p.16: the rulings the batch builds, RD section D.4's amendment of B05.24, R11's amendment of ED-IN-0350). Entry: registers/editorial_ledger_sc.jsonl. block RELEASED 2026-07-30 (ED-IN-0098): 0017-0020 returned, max allocated ED-SC-0016 at that time. Narrative: id_reservations_history.md#sc, #p2-sc
+    # ED-SC-0067 allocated 2026-12-17 inside the pre-allocated block below next_free (v16 R04.c3 B28.34/B28.35: the persuasion terms and who opposes a self-plea). Entry: registers/editorial_ledger_sc.jsonl.
     # ED-SC-0039 allocated 2026-10-06 at the v9 adoption (status ratified: the proceedings subsystem, AS INTENT ONLY). Entry: registers/editorial_ledger_sc.jsonl.
     # ED-SC-0040 allocated 2026-10-18 at B-P's close (needs_jordan: reception/proofs read other persons' ledgers at RESOLVE vs 04:250). Entry: registers/editorial_ledger_sc.jsonl.
     # FA number 0039 RESERVED 2026-10-15 at the fold of v9 B-X (the goals' content, FA-05/FA-06); its ledger row was written at FA-05's build.

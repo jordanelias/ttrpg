@@ -236,7 +236,7 @@ def test_in10_issue_fans_over_known_persons_so_terms_and_executor_separate():
     _reads_sworn(p, "p_mid", "p_low")
     p.ledger.append(Claim("c_s", p.id, PROP, "exists:Proposition", 1, 0, "firsthand", 100, "own"))
     q = Question("q:s", "claim_landed", (PROP,), None, classes=((PROP, "Proposition"),))
-    got = [c for c in _formed(w, DUKE, q) if c.verb == "issue"]
+    got = [c for c in _formed(w, DUKE, q) if c.verb == "issue" and "form" not in c.operands]     # v12 B32.05: the bare decree (each form is a Candidate beside it, `test_instruments.py`)
     assert sorted(c.operands["to"] for c in got) == ["p_low", "p_mid"], got
     assert all(c.subject == c.operands["subject"] == PROP for c in got)
     assert {act_key("issue", c.subject, c.operands) for c in got} == {f"{PROP}>p_low", f"{PROP}>p_mid"}
@@ -259,7 +259,7 @@ def test_in10_a_fanned_issue_folds_through_its_seat_to_a_writ_whose_terms_is_not
     _reads_sworn(duke, "p_mid")
     duke.ledger.append(Claim("c_s", DUKE, PROP, "exists:Proposition", 1, 0, "firsthand", 100, "own"))
     q = Question("q:s", "claim_landed", (PROP,), None, classes=((PROP, "Proposition"),))
-    (a,) = [a for a in _acts(w, DUKE, _formed(w, DUKE, q)) if a.verb == "issue"]
+    (a,) = [a for a in _acts(w, DUKE, [c for c in _formed(w, DUKE, q) if "form" not in c.operands]) if a.verb == "issue"]     # v12 B32.05: the bare decree
     assert a.via == SEAT, a                                       # the falsifier's `Act.via`
     # CONTROL, FIRST and one change (B-K close, LOG 9): the same act with no seat, folded before the
     # treatment so it shares nothing with it, is refused on the eligibility clause -- the seat is

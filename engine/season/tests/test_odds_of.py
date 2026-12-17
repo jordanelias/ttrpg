@@ -40,6 +40,12 @@ KEY = "arms"          # the capability key `arrest` draws on (`VERB_CAPABILITY`)
 TASK_DIFFICULTY = {"arrest": DEFAULT_FIXTURES.get("difficulty_ob")[VERB_TABLE["arrest"].difficulty]}   # B05.14: `arrest`'s level's size, where lane A's number was
 
 
+def _stakes(fx) -> float:
+    """v16 R04.c3 B98.02: `arrest`'s `stakes` term at the arm `fx` ships -- `stakes_ob` of the kind it opens (`sigma._stakes_kind`, read off the effects:
+    `detain`), which the module folds after the opposition. The closed-form folds below read the SHIPPED arm (B05.23's sizes), so they carry it."""
+    return fx.get("stakes_ob")[sigma._stakes_kind(fx, "arrest", None)]
+
+
 def _world(*, mid=10, other=3):
     w = P.tiny_world(DEFAULT_FIXTURES)
     SeasonDriver(w)                                   # the registrar fills MODULE_ENTRIES
@@ -262,7 +268,7 @@ def test_mode_b_with_a_claim_differs_from_mode_a_where_the_belief_differs_and_eq
     # (the believed skill 1 + the mid-point attribute), against his pool 2 + 4 + 6; was band_odds(4, difficulty + 0.5, 0.0)
     fx = w.fixtures
     ob = 0.0
-    for term in (even_line(fx.get("pool_add")), TASK_DIFFICULTY["arrest"], opposed_ob(1 + pool.attribute_midpoint(), fx.get("opposition_rate"))):
+    for term in (even_line(fx.get("pool_add")), TASK_DIFFICULTY["arrest"], opposed_ob(1 + pool.attribute_midpoint(), fx.get("opposition_rate")), _stakes(fx)):
         ob += term                                                     # the module's fold, left to right
     assert pool.faculty(w, p, "arrest") == 12.0
     assert wrong == band_odds(12.0, ob, 0.0)
@@ -298,7 +304,7 @@ def test_mode_b_for_a_non_person_subject_needs_no_claim_and_a_record_or_room_is_
     inp = sigma.believed_input(p, "arrest", "somewhere", fx, pool=4, person_subject=False)
     assert inp is not None and inp.opposition is None
     ob = 0.0
-    for term in (even_line(fx.get("pool_add")), TASK_DIFFICULTY["arrest"], opposed_ob(fx.get("pool_default"), fx.get("opposition_rate"))):
+    for term in (even_line(fx.get("pool_add")), TASK_DIFFICULTY["arrest"], opposed_ob(fx.get("pool_default"), fx.get("opposition_rate")), _stakes(fx)):
         ob += term
     assert sigma._odds_of_input(inp) == band_odds(4, ob, 0.0)
     # an examined Record's forgery quality, and a bench's terms, are unknown unless he supplies them
@@ -325,7 +331,7 @@ def test_mode_b_pool_is_faculty_and_an_addend_moves_it(monkeypatch):
     # equal to the truth: `p_other` holds no attribute); was band_odds(6, difficulty + 1.5, 0.0)
     fx = w.fixtures
     ob = 0.0
-    for term in (even_line(fx.get("pool_add")), TASK_DIFFICULTY["arrest"], opposed_ob(3 + pool.attribute_midpoint(), fx.get("opposition_rate"))):
+    for term in (even_line(fx.get("pool_add")), TASK_DIFFICULTY["arrest"], opposed_ob(3 + pool.attribute_midpoint(), fx.get("opposition_rate")), _stakes(fx)):
         ob += term
     assert pool.faculty(w, p, "arrest") == 14.0
     assert after == band_odds(14.0, ob, 0.0) == sigma.odds_of(w, act) and after != before

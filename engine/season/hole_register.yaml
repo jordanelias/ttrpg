@@ -4624,28 +4624,28 @@ rows:
 
   - id:        H-267
     tier:      1
-    hole:      "A HEARER'S REGARD FOR THE ARGUER DOES NOT ENTER `argue` (premise-check, persuasion). Sweeping the hearer's stance toward the arguer from -5 to +5 gave identical bands and an identical shift in every arm, while changing the hearer's own Presence did change the record. `SocialContestInput` carries a bench `reception` and `reception_gain` only, and `argue` is not heard by a bench. The premise word trusted speaker has no owner on `argue`; `speak` has one."
+    hole:      "CLOSED (v16 R04.c3 B28.34's row, built at B28.35; ED-SC-0067): the hearer's regard for the arguer enters `argue`. WAS: A HEARER'S REGARD FOR THE ARGUER DOES NOT ENTER `argue` (premise-check, persuasion). Sweeping the hearer's stance toward the arguer from -5 to +5 gave identical bands and an identical shift in every arm, while changing the hearer's own Presence did change the record. `SocialContestInput` carries a bench `reception` and `reception_gain` only, and `argue` is not heard by a bench. The premise word trusted speaker has no owner on `argue`; `speak` has one."
     kind:      "RULING"
-    owner:     "`engine/season/queries/inputs.py` (`SocialContestInput`: `reception`, `reception_gain`); `engine/season/queries/world_q.py` (`reception`); `engine/season/seam/wrappers/sigma.py`; `modules/social_contest/roll.py`"
+    owner:     "`engine/season/queries/person_q.py::tie` (the hearer's regard for each person of the room, `regard(p, q, fx)` since B28.35), read by `::bearing` (his stake's `bond`) and by `engine/season/seam/wrappers/sigma.py::_present` (his `bonds`, his start); `modules/social_contest/proceeding.py::fit` (the `solidarity` ground reads `bonds`)"
     grade:     "measured"
     default:   "none"
     site:      ""
     sweep:     []
-    unblocks:  "either an argument that a trusted speaker wins more often, or a premise narrowed to say trust belongs to `speak` only"
-    cite:      "MEASURED at EXECUTES depth, n=80 per cell. Related, not duplicated: H-215 grades the gain on `reception` for the bench. A design call: route `argue` through a regard term, or narrow the premise."
+    unblocks:  "an argument that a trusted speaker wins more often (built)"
+    cite:      "MEASURED at EXECUTES depth, n=80 per cell. Related, not duplicated: H-215 grades the gain on `reception` for the bench. A design call: route `argue` through a regard term, or narrow the premise. DECIDED (B28.34; ED-SC-0067): SUPERSEDED IN PART by B24p.06 and B24p.16 -- `argue` proceeds (a full `conversation`), and the hearer's `tie` to the arguer enters his stake's `bond`, his start and the `solidarity` ground's fit; the measured gap was the retired `SocialContestInput` route. Re-measured on the tree at 71153dba (`probes.tiny_world`, 60 keyed draws, `p_low` argues to `p_mid` on `m1`, the hearer's stance row `(p_low, v, 5)`): Success or better 16 / 19 / 26 of 60 at v = -5 / 0 / +5. THE RESIDUE, BUILT AT B28.35: `tie` read the stored stance only, while `regard` (the one owner of how he regards a man, which `teller_weight` and `solidarity`'s `backed_by` already read) adds the deeds he judged and was told, the sentences he holds, the dues unmet and the caste estimate -- two readings of one quantity. `tie` now reads `regard(p, q, fx)` inside the hearer's own `Present` (sigma `_present`), sized by regard's own fixtures (no new gain). FALSIFIER: `engine/season/tests/test_vm_s1_c_persuasion.py::test_a_hearers_regard_beyond_his_stance_moves_his_tie_his_start_and_the_argument` (25 told sentences, no stance: `bond` -1 against -0.6, Success or better 12 to 9 of 40 paired draws; CONTROL `sentence_gain` 0 equals the plain hearer), red before the edit. `reception` (the bench's) is not read by a proceeding, so no reading doubles it. The builder's recusal, opposed-man and arranger reads stay on stance: they take `w.persons` on a reader's believed pass, and a ledger read there would leak another man's ledger into his odds (F8)."
     source:    "premise-check run, 2026-11-07, PR 578 (jordanelias/ttrpg), premise: one person argues to persuade another [ASSUMPTION: rendered from the word persuasion]. MEASURED by a read-only agent run; the author re-confirmed only the anchor facts named in the cite. Reproduce by the call described, not by any scratch script."
 
   - id:        H-268
     tier:      1
-    hole:      "A HEARER'S COMMITMENT DOES NOT RESIST AN ARGUMENT, AND A HEARER WITH NONE IS IMMOVABLE (premise-check, persuasion). `Person.conviction` at 0, 1, 3 and 5 changed nothing (identical bands): the record does not read it. The fraction of a hearer's own weight lost was a constant 0.0225 across weights 0.01 to 1.0, so a firmer holder moved more in absolute terms. A hearer at weight 0 on the contested pursuit was never moved: the Success and Overwhelming bands were rolled, then the argument refused (15 of 80)."
+    hole:      "DECIDED, STILL OPEN (v16 R04.c3 B28.34's row; ED-SC-0067): the resistance has an owner, `person_q.bearing`'s `hold` (his convictions over what the matter bears on), and no carrier to read. WAS AND IS: A HEARER'S COMMITMENT DOES NOT RESIST AN ARGUMENT, AND A HEARER WITH NONE IS IMMOVABLE (premise-check, persuasion). `Person.conviction` at 0, 1, 3 and 5 changed nothing (identical bands): the record does not read it. The fraction of a hearer's own weight lost was a constant 0.0225 across weights 0.01 to 1.0, so a firmer holder moved more in absolute terms. A hearer at weight 0 on the contested pursuit was never moved: the Success and Overwhelming bands were rolled, then the argument refused (15 of 80)."
     kind:      "WIRING"
-    owner:     "`engine/season/queries/person_q.py` (the pursuit move); `engine/season/seam/wrappers/sigma.py`; `engine/season/loop/effects_information.py` (`argue` effect)"
+    owner:     "THE RESISTANCE: `engine/season/queries/person_q.py::bearing` (`hold` = conviction x `bears`, and `want` = pursuits x `bears`), whose operand `bears` has no carrier -- MISSING (SC): `engine/season/seam/wrappers/sigma.py::proceeding_input` passes `bears = {}` `[HOOK]` (C(B24p) UNDECIDED (5): what tags a matter bears on). THE MOVE: `engine/season/queries/person_q.py::argued_pursuits` (only held keys move, by a constant share of the gap), written by `engine/season/loop/effects_information.py::_eff_argue`"
     grade:     "measured"
     default:   "none"
     site:      ""
     sweep:     []
     unblocks:  "a persuasion in which a firm believer is harder to move than an undecided hearer, and in which an undecided hearer can be moved"
-    cite:      "MEASURED at EXECUTES depth, n=80 per cell, hand-built `argue` acts on the tiny-world fixture. The direction of both departures is the inverse of the premise words."
+    cite:      "MEASURED at EXECUTES depth, n=80 per cell, hand-built `argue` acts on the tiny-world fixture. The direction of both departures is the inverse of the premise words. DECIDED (B28.34; ED-SC-0067): NO NEW TERM. A commitment's resistance is `hold`, already a term of the hearer's stake and of the `authority` ground's fit; B28.10's `commitment` term (deferred) would read the same conviction a second time and is dropped. `hold` is 0 for every hearer because `bears` is empty, so the half that is the proceeding's waits on that carrier and nothing ships inert for it. Re-measured on the tree at 71153dba (`probes.tiny_world`, 60 keyed draws, `argue` as a full `conversation`, the hearer's conviction on one affiliation at 0 / 1 / 3 / 5): Success or better 21 / 21 / 20 / 21 of 60, his start -0.4 at each (the party's floor; conviction reaches only `care`). The move's half is unchanged: `argued_pursuits` moves held keys only, by `pursuit_shift x DEGREE_STEP` of the gap, its own `[ASSUMPTION]` (revert: Jordan names the direction), outside the proceeding."
     source:    "premise-check run, 2026-11-07, PR 578 (jordanelias/ttrpg), premise: one person argues to persuade another [ASSUMPTION: rendered from the word persuasion]. MEASURED by a read-only agent run; the author re-confirmed only the anchor facts named in the cite. Reproduce by the call described, not by any scratch script."
 
 
@@ -5609,11 +5609,11 @@ rows:
     kind:      "NUMBER"
     owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.stakes_ob` the one home. READER: `engine/season/seam/wrappers/sigma.py::_stakes_term`, the `stakes` member of `OBSTACLE_TERMS`, which reads the kind off `data/verbs.py::_OPENERS_FROM_EFFECTS` and names no verb"
     grade:     "assumption"
-    default:   "0 for every Tenure kind -- SHIPPED, THE CONTROL (OBS §1: control 0): the term is not listed. LIVE `oblige` 0, `detain` 0.5, `ban` 1.0, the rest 0 (T13 T4), set by B05.23 [ASSUMPTION; medium; Jordan to correct; revert: every kind 0]. B12c.13: the verb row `requisition` ships 0.5 (the item's size, `14_VERBS_MATERIAL_B` §4), live, swept 0 / 0.5x / 1x / 2x with the rest [ASSUMPTION; medium; Jordan to correct; revert: 0]"
+    default:   "`oblige` 0, `detain` 0.5, `ban` 1.0, the rest 0 (T13 T4 at 1x) -- SHIPPED by v16 R04.c3 B98.02 [ASSUMPTION; medium; Jordan to correct; revert: every kind 0, THE CONTROL (OBS §1): the term is not listed]. B12c.13: the verb row `requisition` ships 0.5 (the item's size, `14_VERBS_MATERIAL_B` §4), live, swept 0 / 0.5x / 1x / 2x with the rest [ASSUMPTION; medium; Jordan to correct; revert: 0]"
     site:      "Fixtures stakes_ob, read ONLY by `seam/wrappers/sigma.py::_stakes_kind` and `::_stakes_term` (through `obstacle_operands`, from `_frame`, for `contest_input` and `believed_input`)"
-    sweep:     ["every kind 0 (control, SHIPPED)", "the live sizes at 0.5x", "the live sizes at 1x", "the live sizes at 2x"]
+    sweep:     ["every kind 0 (control)", "the live sizes at 0.5x", "the live sizes at 1x (SHIPPED, B98.02)", "the live sizes at 2x"]
     unblocks:  "an arrest or a ban being harder to win than an obligation; the `stakes` member of `obstacle_terms`"
-    cite:      "THE SWEEP IS T13 T4's (0 / 0.5x / 1x / 2x of the live sizes). CONTROL: `PYTHONHASHSEED=0`, `reading @332c2db10` and on the tree with the table added, `build_realm(0)` after one season 73935b81ff9bd2cd98fd8e545d770163 and `harness.headless --seasons 2 --seed 0` CONTENT HASH a18f05a9cc588b8beacbc0b7ef0a7789 are equal before and after. FALSIFIER: `engine/season/tests/test_obstacle_form.py::test_stakes_read_the_tenure_kind_the_act_opens_through_the_docketed_row` (sized 0.5 / 1.0 / 0.25 for `detain` / `ban` / `oblige`, each read for the act that opens it and for no other) and `python tools/ci_sim_fabrication_check.py`. TARGET (B05.22, CAL §2; `engine/season/tests/test_sc_calibration_targets.py`): C2, C3 and C4 (the grid plants no tenure-opening act, so the C-rows read stakes at 0), swept 0 / 0.5x / 1x / 2x in a planted hearing per row (CAL §3 step 2) and set against T4's falsifier above; a re-pin of `stakes_ob` names C2-C4 and T4's falsifier. LEFT AT THE CONTROL BY B05.23 (no edit of T13 ships its first values; the batch's DIALS AT CONTROL line, B98)."
+    cite:      "THE SWEEP IS T13 T4's (0 / 0.5x / 1x / 2x of the live sizes). CONTROL: `PYTHONHASHSEED=0`, `reading @332c2db10` and on the tree with the table added, `build_realm(0)` after one season 73935b81ff9bd2cd98fd8e545d770163 and `harness.headless --seasons 2 --seed 0` CONTENT HASH a18f05a9cc588b8beacbc0b7ef0a7789 are equal before and after. FALSIFIER: `engine/season/tests/test_obstacle_form.py::test_stakes_read_the_tenure_kind_the_act_opens_through_the_docketed_row` (sized 0.5 / 1.0 / 0.25 for `detain` / `ban` / `oblige`, each read for the act that opens it and for no other) and `python tools/ci_sim_fabrication_check.py`. TARGET (B05.22, CAL §2; `engine/season/tests/test_sc_calibration_targets.py`): C2, C3 and C4 (the grid plants no tenure-opening act, so the C-rows read stakes at 0), swept 0 / 0.5x / 1x / 2x in a planted hearing per row (CAL §3 step 2) and set against T4's falsifier above; a re-pin of `stakes_ob` names C2-C4 and T4's falsifier. LEFT AT THE CONTROL BY B05.23; SHIPPED AT 1x BY v16 R04.c3 B98.02: composed on the calibration grid's cell (ranks 0 and 2, `routine`, equals), the obstacle of an act opening `oblige` / `detain` / `ban` reads 4.80 / 5.05 / 5.30 at 0.5x, 4.80 / 5.30 / 5.80 at 1x, 4.80 / 5.80 / 6.80 at 2x (rank 0), P(Failure) 0.624 -> 0.696 (`detain`) and 0.762 (`ban`) at 1x: T4's falsifier false and a band moved at every multiplier, so 1x, the source's; C1-C8 green (the grid plants no stakes). `determine` PROCEEDS (B24p.99): its sitting reads no host obstacle term, so T4's docketed-row half has no reader; the size reaches `arrest`, `capture`, `revoke` and `pardon` (B32.26). Game-state test: `engine/season/tests/test_sc_tuning_tables.py::test_a_restraint_weighs_by_the_kind_it_opens_at_the_shipped_sizes`."
     source:    "workplan v12 B05.21 (T13 edits 1 and 7; OBS §4 step 3; U1-B step 2: hole_register.yaml NUMBER rows)"
 
   - id:        H-430
@@ -7507,7 +7507,7 @@ rows:
     tier:      1
     hole:      "WHETHER THE ATTENDEES AT A SITTING SPEND EXCHANGES -- `sitting_exchanges`, a SWITCH read as 0 or 1 (HEAR_B edit 10): at 0 a sitting holds no exchanges beyond what is filed; at 1 each attendee spends his own act's `effort` as the turns he prepares. No document gives a count."
     kind:      "NUMBER"
-    owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.sitting_exchanges` the one home. READER: `seam/wrappers/sigma.py::_rite_of` (B24.10), which gives a bench's sitting no turns at 0; B24.37 set the shipped value"
+    owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.sitting_exchanges` the one home. READERS: `seam/wrappers/sigma.py::_rite_of` (B24.10), which gives a bench's sitting no turns at 0, and `loop/resolve.py::_sat` (B28.13), which holds no sitting after a drafted covenant at 0 (the act stays its single draw); B24.37 set the shipped value"
     grade:     "assumption"
     default:   "1 -- THE ATTENDEES' EFFORT, SHIPPED at B24.37 [ASSUMPTION; Jordan to correct; revert: 0]: each attendee spends his own act's `effort` (HEAR_B: 'the attendees' effort'; `person_q.effort_of`, B24p.06), so the setting is a switch read as 0 or 1 (1 is the lowest value that is the switch on). 0 is the control (B24.07), under which no sitting spends an exchange"
     site:      "Fixtures sitting_exchanges, read by `sigma._rite_of` (B24.10): a bench's sitting (a row whose close is `bench` or `declared`, full form) has turns (0, 0) at 0"
@@ -9321,7 +9321,7 @@ rows:
     site:      "Fixtures unwelcome_step, read by `seam/wrappers/sigma.py::_unwelcome_term` once per social-roll record of a `delivery_sourced` row; at 0, or with no raw carried, the member is unlisted"
     sweep:     ["0 (the control)", "0.25", "0.5 (SHIPPED)", "1"]
     unblocks:  "a writ, challenge or covenant whose terms cut against the receiver's pursuits being harder to hand him (S1-B's falsifier: a band distribution that does not move when `unwelcome` moves)"
-    cite:      "B28.02; S1-B §1. CONTROL: at 0 no roll's `Margin.terms` lists `unwelcome`."
+    cite:      "B28.02; S1-B §1. CONTROL: at 0 no roll's `Margin.terms` lists `unwelcome`. v16 R04.c3 B98.58 READING (20 seeds, step 0 / 0.5 / 1 / 2, the source's planted world, a paper the receiver condemns): `give` Failure 17 / 19 / 19 / 19, differing from the 0 arm at 2 / 3 / 3 seeds; the 80 % dominance bound is broken AT THE CONTROL (Failure 0.85), so it cannot read this cell. KEPT at 0.5 (B98.46's D2: kept and on). The step also prices `violated` (B28.03, B28.08: no `violated_step` of its own)."
     source:    "workplan v12 B28.02 (track R04.c3's H block, slot 1: H-1261)"
 
   - id:        H-1262
@@ -9334,7 +9334,7 @@ rows:
     site:      "Fixtures grievance_step, read by `seam/wrappers/sigma.py::_grievance_term` and `::_scar_term` once per social-roll record of a row `rosters.yaml: own_stance_declines` names; at 0, or with no raw carried, the members are unlisted"
     sweep:     ["0 (the control)", "0.25", "0.5 (SHIPPED)", "1"]
     unblocks:  "a great wrong being harder to forgive than a small one (S1-D's falsifier: a band distribution that does not move when `grievance` moves)"
-    cite:      "B28.05; S1-D §2. CONTROL: at 0 no roll's `Margin.terms` lists `grievance` or `scar`."
+    cite:      "B28.05; S1-D §2. CONTROL: at 0 no roll's `Margin.terms` lists `grievance` or `scar`. v16 R04.c3 B98.58 READING (20 seeds, step 0 / 0.5 / 1 / 2, the source's planted world, three wrongs held): `forgive` Failure 14 / 19 / 19 / 19, differing at 6 seeds; Failure share 0.70 at the control, 0.85 at 0.25, 0.90 at 0.5 with one wrong held: the 80 % bound fails at every step above 0. KEPT at 0.5 (B98.46's D2) [ASSUMPTION; medium; Jordan to correct: the bound or the step; revert: 0]."
     source:    "workplan v12 B28.05 (track R04.c3's H block, slot 2: H-1262)"
 
   - id:        H-1263
@@ -9356,7 +9356,7 @@ rows:
     owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.challenge_answer_ticks` the one home. READERS: `engine/season/queries/world_q.py::challenge_declined_by`, `engine/season/loop/effects_information.py::_eff_give`"
     grade:     "assumption"
     default:   "1 -- SHIPPED [ASSUMPTION -- UNDECIDED (U-4); medium; Jordan to correct; revert: no reader, and an unaccepted challenge stands forever]"
-    site:      "Fixtures challenge_answer_ticks, read twice: by `loop/effects_information.py::_eff_give`, which winds the challenge's answer stage `(served tick + challenge_answer_ticks, answer, the give)` when a taking hand-over serves it on its addressee, and by `world_q.challenge_declined_by` once per `term.matured` on a `challenge` Record at WITNESS. LIMIT, stated: a REFUSED tender (the `give` row's Failure, which writes nothing) is service but winds no answer stage, so a challenge served ONLY by a refused tender is read only when one of its mint's own stages ripens (`_declared_stages`), and one refused after its last such stage never reads as declined"
+    site:      "Fixtures challenge_answer_ticks, read twice: by `loop/effects_information.py::_eff_give`, which winds the challenge's answer stage `(served tick + challenge_answer_ticks, answer, the give)` when a taking hand-over serves it on its addressee, and by `world_q.challenge_declined_by` once per `term.matured` on a `challenge` Record at WITNESS. LIMIT, stated: a REFUSED tender (the `give` row's Failure, which writes nothing) is service but winds no answer stage, so a challenge served ONLY by a refused tender is read only when one of its mint's own stages ripens (`_declared_stages`), and one refused after its last such stage never reads as declined. v16 R04.c3 B28.33: THE SAME WINDOW serves a CITATION (`world_q.is_citation`: a `dispensation` whose `terms` is a case file), wound by the same `_eff_give` branch and read by `world_q.citation_lapsed_by` (the shared body `_served_unanswered`), which WITNESS deposits as `citation.lapsed` [ASSUMPTION; medium; Jordan to correct; revert: a window of its own]"
     sweep:     ["1 (SHIPPED)", "2", "3"]
     unblocks:  "a challenge nobody accepts resolving (S1-D's falsifier: a challenge that is never served and never declines, the dead end)"
     cite:      "B28.06; S1-D §3 (the answer window; C3-C7: declined is computed when read, MATTER emits `term.matured` only)."
@@ -9385,7 +9385,7 @@ rows:
     site:      "Fixtures backlog_step, read by `seam/wrappers/sigma.py::_backlog_term` once per social-roll record of a row `rosters.yaml: petition_carried` names; at 0, or with no raw carried, the member is unlisted"
     sweep:     ["0 (the control)", "0.25", "0.5 (SHIPPED)", "1"]
     unblocks:  "a crowded court being harder to petition than an idle one (S1-D's falsifier: a band distribution that does not move when `backlog` moves)"
-    cite:      "B28.04; S1-D §1. CONTROL: at 0 no roll's `Margin.terms` lists `backlog`."
+    cite:      "B28.04; S1-D §1. CONTROL: at 0 no roll's `Margin.terms` lists `backlog`. v16 R04.c3 B98.58 READING (20 seeds, step 0 / 0.5 / 1 / 2, the source's planted world, three matters before the room): `carry` Failure 8 / 11 / 13 / 20, differing at 0 / 6 / 12 / 12 seeds, top share 0.40 / 0.55 / 0.65 / 1.00; with no matter before the room every step reads the control. 0.5 is the smallest value passing the rule: KEPT."
     source:    "workplan v12 B28.04 (track R04.c3's H block, slot 4: H-1264)"
 
   - id:        H-1265
@@ -9398,7 +9398,7 @@ rows:
     site:      "Fixtures cross_pressure_step, read by `seam/wrappers/sigma.py::_cross_pressure_term` once per social-roll record of a row `rosters.yaml: pledge_sourced` names; at 0, or with no count read (every world today), the member is unlisted"
     sweep:     ["0 (the control)", "0.25", "0.5 (SHIPPED)", "1"]
     unblocks:  "a man's other pledges making a new one harder to give (S1-D's falsifier names `violated`, the member that does read)"
-    cite:      "B28.08; S1-D §4. CONTROL: at 0 no roll's `Margin.terms` lists `cross_pressure` -- and at every step today, for want of a count."
+    cite:      "B28.08; S1-D §4. CONTROL: at 0 no roll's `Margin.terms` lists `cross_pressure` -- and at every step today, for want of a count. v16 R04.c3 B98.58: no value passes the rule's second clause (the count reads none), so the step is unread; KEPT at 0.5 as B98.46 kept `watch_step` with no raw yet (D2)."
     source:    "workplan v12 B28.08 (track R04.c3's H block: H-1265)"
 
   - id:        H-1266
@@ -9424,7 +9424,7 @@ rows:
     site:      "Fixtures divergence_step, read by `seam/wrappers/sigma.py::_divergence_term` once per social-roll record of a row `rosters.yaml: terms_drafted` names; at 0 the member is unlisted"
     sweep:     ["0 (the control)", "0.25", "0.5 (SHIPPED)", "1"]
     unblocks:  "a covenant whose terms the counterparty condemns failing to be drawn up more often (S1-B's falsifier)"
-    cite:      "B28.09; S1-B §3. CONTROL: at 0 no roll's `Margin.terms` lists `divergence`."
+    cite:      "B28.09; S1-B §3. CONTROL: at 0 no roll's `Margin.terms` lists `divergence`. v16 R04.c3 B98.58 READING (20 seeds, step 0 / 0.5 / 1 / 2, the source's planted world, a predicate the counterparty condemns): `covenant` Failure 7 / 13 / 17 / 20, differing at 9 / 13 / 13 seeds, top share 0.35 / 0.65 / 0.85 / 1.00. 0.5 is the smallest value passing the rule: KEPT."
     source:    "workplan v12 B28.09 (track R04.c3's H block: H-1267)"
 
   - id:        H-1481

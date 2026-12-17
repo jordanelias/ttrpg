@@ -30,7 +30,7 @@ from ..data.rosters import ACCOUNT_KIND, ACCOUNT_SAID_KEY     # B26.07: an accou
 from ..data.rosters import TOLD_ON_KINDS, check_told_on_kinds     # B25.06: the kinds an act's `said` is told on, beside the telling's own
 from ..data.verbs import (CITED_KEY, CITES_KEY, CONCLUDED_KEY, CONCLUDED_STEM, CONCLUSION_KIND, EMITTED_KINDS, IN_CONFIDENCE_KEY, KIND_VERB, QUANTITY_STEMS,
                           VERB_TABLE)
-from ..data.verbs import EVENT_KINDS, CHOICE_SOURCED, PLEDGE_SOURCED, TOPIC_OPERAND     # B26.01: which rows carry a questioning, and the topic an interview carries
+from ..data.verbs import EVENT_KINDS, CHOICE_SOURCED, PLEDGE_SOURCED, TOPIC_OPERAND, WRIT_ANSWERS     # B26.01: which rows carry a questioning, and the topic an interview carries
 from ..data.rosters import QUESTIONED_ABOUT, QUESTIONING_KEY
 # ⚠ `04:178` lists WITNESS's reads as the log, the presence cache, the channel predicates and the act
 # store. Refraction (v9 IN-15, H-201) is asker-first -- it grades what THIS holder believes -- so its rule lives
@@ -60,7 +60,7 @@ from ..state import ledgers
 from ..state.ids import H, draw_factory
 from ..trace_log import TRACE
 from .resolve import _milli
-from ..seam.wrappers.sigma import bench_reading
+from ..seam.wrappers.sigma import bench_reading, topic_of
 from .effects_information import FORCE_KEY        # B28.06: a challenge's `force`, the writ's key (`_eff_issue`, `_eff_challenge`)
 _ORDINAL_OF = {label: DEGREE_ORDINAL[d] for d, label in DEGREE_LABEL.items()}   # B28.06: a band's label -> its ladder ordinal (the ladder owner's two maps, joined)
 
@@ -491,6 +491,8 @@ def _sitting_claims(self, w, e: Event, conf: int) -> list:
         that write's `weight` (`arrangements.yaml: disposal`, `rosters.yaml: disposal_writes`; the `record:confession` stage is B24.14's);
       * `leans` (B24.29) -- of a seat who decides, `±1`, held by each person present who does not decide, as HE reads the sign the sitting wrote of the seat's public
         commits (`world_q.ending_bench`): his own keyed draw (`sigma.bench_reading`), so it is sometimes wrong, and never the seat's true lean to a man who cannot read it.
+      * `accepted` (B28.13) -- of the terms of a `consent` sitting the other side accepted, the accepter as value, held by the whole room: the operand each party's own `commit`
+        forms on (`world_q.propositions_heard`). The terms are the matter of the act that opened the sitting (`causing_act`, `sigma.topic_of`), which the ending does not carry.
 
     A man holds no claim of himself. A claim two beats would both make (one rattle of one man by one speaker) is held once. Deposited in the room's own order."""
     sitting, card = world_q.ending_sitting(e), world_q.ending_card(e)
@@ -539,6 +541,14 @@ def _sitting_claims(self, w, e: Event, conf: int) -> list:
             kind, weight = write.partition(":")[2], DISPOSAL_WRITES[write].get("weight")
             if kind in SITTING_CLAIMS and weight is not None and questioned is not None:
                 facts.append((kind, questioned, beats[-1].issue, (bearer,), int(round(conf * weight))))
+        # B28.13 (`IS-B2-SC-05` step 6): AN AGREEMENT STRUCK -- a `consent` row's sitting whose other side accepted (its last beat that side's `concede`, the rite's `concede:
+        # accepts`, B24.30): the terms (the matter of the act that opened it, `topic_of`) as subject, the accepter as value, held by the whole room. Nothing for a withdrawal.
+        last = beats[-1]
+        if row["close"] == "consent" and sitting.ended == "yielded" and last.side == against_side and PROCEEDING_MOVES[last.move]["effect"] == EFFECT_YIELD:
+            act = causing_act(w, e)
+            terms = topic_of(act, None) if act is not None else None
+            if terms is not None:
+                facts.append(("accepted", terms, last.mover, None, None))
     bench = world_q.ending_bench(e)
     out, held = [], set()
     for who in present:
@@ -858,6 +868,21 @@ def witness(self, token: Token, events: list[Event]) -> int:
             if isinstance(named, str) and named in w.persons and named != act.actor and (named, e.id) not in admitted and CHANNEL_PREDICATES[co_located](w, e, named):
                 admitted.add((named, e.id))
                 fan.append((named, e, co_located))
+    # B28.03 (S1-B §2; v16 R04.c3: "the distant issuer's ledger holds the answer"; `rosters.yaml: writ_answers`): AN ANSWER TO A WRIT REACHES THE MAN WHO ISSUED IT, WHEREVER HE
+    # STANDS. Every Event an act of a verb listed there emits at a band -- the answer (`compliance.given`, `compliance.withheld`) and the lost draw (`compliance.failed`, `compliance.yielded`),
+    # never a precondition refusal, which answers nothing -- joins the fan for the writ's maker (`world_q.issuer_of`) through `DELIVERY_CHANNEL` (`document_key`: he knows it by the
+    # business of his own paper). A person the fan already admitted is skipped. Appended after the pledge block, so every earlier deposit lands as before; not under `total`, where
+    # everyone is in the fan already. [ASSUMPTION; medium; Jordan to correct; revert: drop this block.]
+    if mode != "total":
+        admitted = {(pid, e.id) for pid, e, _ch in fan}
+        for e in events:
+            act = self.act_of.get(e.id)
+            if act is None or act.verb not in WRIT_ANSWERS or e.degree is None:
+                continue
+            issuer = world_q.issuer_of(w, (act.payload or {}).get("subject") if isinstance(act.payload, dict) else None)
+            if issuer is not None and issuer != act.actor and (issuer, e.id) not in admitted:
+                admitted.add((issuer, e.id))
+                fan.append((issuer, e, DELIVERY_CHANNEL))
     # THE CAP, ONE BODY FOR EVERY DEPOSIT THAT CAN FILL A LEDGER: the fan's, and since v9 FI-03 the found
     # deposit after it (one rule, two callers -- the loop below called it inline until then).
     def _cap(p, w=w, token=token, cap=cap) -> None:
@@ -1492,7 +1517,11 @@ def witness(self, token: Token, events: list[Event]) -> int:
         if rec is None or rec.id in read_declined:
             continue
         read_declined.add(rec.id)
-        challenged = world_q.challenge_declined_by(w, rec.id)
+        # v16 R04.c3 B28.33 (CR-61's citation clause): A CITATION SERVED ON ITS PARTY AND UNANSWERED LAPSES IN SIGHT -- the same deposit, of `citation.lapsed`
+        # (`world_q.citation_lapsed_by`, the challenge's reading on a citation), to every holder of a claim of it.
+        challenged, kind, tag = world_q.challenge_declined_by(w, rec.id), world_q.CHALLENGE_DECLINED_KIND, "declined"
+        if challenged is None:
+            challenged, kind, tag = world_q.citation_lapsed_by(w, rec.id), world_q.CITATION_LAPSED_KIND, "lapsed"
         if challenged is None:
             continue
         force = rec.subject_matter.get(FORCE_KEY)
@@ -1501,7 +1530,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
             p = w.persons[pid]
             if not any(c.subject == rec.id for c in p.ledger):
                 continue
-            dc = Claim(H(w.world_seed, w.tick, pid, f"declined:{e.id}"), pid, challenged, world_q.CHALLENGE_DECLINED_KIND, True, w.tick,
+            dc = Claim(H(w.world_seed, w.tick, pid, f"{tag}:{e.id}"), pid, challenged, kind, True, w.tick,
                        CHANNEL_CLAIM_SOURCE[DELIVERY_CHANNEL], held, "own", self.lap, doer=pid if pid == challenged else None)
             _deposit(p, dc, e)
             _cap(p)

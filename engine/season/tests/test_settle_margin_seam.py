@@ -30,7 +30,7 @@ from ..seam.wrappers import sigma
 from ..state.carriers import Act
 from ..data.verbs import VERB_TABLE
 from .test_odds_of import _within_3se
-from .test_sc01_obstacle_ceiling import _module
+from .test_sc01_obstacle_ceiling import STAKES_CONTROL, _module
 
 KEY = "arms"            # B24.10 REPOINT: `arrest`'s skill; the verb was `determine` (the `argue` key), which proceeds now and is never pooled
 
@@ -41,7 +41,8 @@ def _world(opposition):
     # B05.14: read on the form's score/2 ALONE: no difficulty (every level sized 0) and a hearer holding his resisting attribute at 0, so
     # the obstacle is `0.5 x score`. This file is about how the margin is carried at a whole and a fractional Ob, not about the terms
     # (`test_obstacle_form.py`'s).
-    w = P.tiny_world(DEFAULT_FIXTURES.sweep("difficulty_ob", {k: 0 for k in DEFAULT_FIXTURES.get("difficulty_ob")}))
+    # B98.02: and `stakes_ob` at its control (`arrest` opens a `detain`, sized 0.5 shipped), so the obstacle is the even line and the opposition alone.
+    w = P.tiny_world(DEFAULT_FIXTURES.sweep("difficulty_ob", {k: 0 for k in DEFAULT_FIXTURES.get("difficulty_ob")}).sweep("stakes_ob", STAKES_CONTROL))
     SeasonDriver(w)                                   # the registrar fills MODULE_ENTRIES
     # roster-exempt: TEST FIXTURE capabilities -- a speaker at pool 4 and a hearer scoring `opposition`.
     w.persons["p_low"].capability = {KEY: 4}

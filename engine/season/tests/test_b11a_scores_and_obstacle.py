@@ -130,15 +130,19 @@ def test_falsifier_a_believer_weighs_an_arrest_against_a_person_only_on_what_he_
     hearer.attributes = {opposed: 6}
     fx = w.fixtures
     even, routine, rate = even_line(fx.get("pool_add")), fx.get("difficulty_ob")[V.VERB_TABLE["arrest"].difficulty], fx.get("opposition_rate")
+    # v16 R04.c3 B98.02 re-pin: the shipped arm sizes `stakes`, and `arrest` opens a `detain` (`sigma._stakes_kind`, read off the effects), so the
+    # module's fold adds `stakes_ob[detain]` after the opposition, on the dealt and the believed record alike (the act's stakes are no belief of his)
+    stakes = fx.get("stakes_ob")[sigma._stakes_kind(fx, "arrest", None)]
+    assert stakes > 0, "the shipped arm no longer sizes `arrest`'s kind: this re-pin reads nothing"
     dealt = sigma._composed_obstacle(sigma.contest_input(w, [liar.id], verb="arrest", subject="p_low"))
     # B05.99 re-pin (B05.14's even line, B05.23's calibrated arm): even + difficulty + the rate x (his attribute + the untrained
     # score); was 1.0 + 0.5 x (4 + 2) at the control sizes
-    assert dealt == even + routine + opposed_ob(6 + 2, rate), dealt
+    assert dealt == even + routine + opposed_ob(6 + 2, rate) + stakes, dealt
     kw = dict(pool=pool.faculty(w, liar, "arrest"), person_subject=True)
     # B05.62 ships `believed_prior: ordinary`: the believer with no claim takes the hearer for an ordinary person (the mid-point
     # attribute, the untrained score), so he composes a figure, and it is NOT the dealt one (the hearer holds 6, not 4)
     ordinary = sigma.believed_input(liar, "arrest", "p_low", w.fixtures, **kw)
-    assert ordinary is not None and sigma._composed_obstacle(ordinary) == even + routine + opposed_ob(pool.attribute_midpoint() + 2, rate) != dealt
+    assert ordinary is not None and sigma._composed_obstacle(ordinary) == even + routine + opposed_ob(pool.attribute_midpoint() + 2, rate) + stakes != dealt
     shipped = w.fixtures
     w.fixtures = w.fixtures.sweep("believed_prior", "none")                     # the prior's control arm: B05.14's rule
     assert sigma.believed_input(liar, "arrest", "p_low", w.fixtures, **kw) is None          # FALSIFIER: a believer reading the dealt figure unasked
@@ -151,4 +155,4 @@ def test_falsifier_a_believer_weighs_an_arrest_against_a_person_only_on_what_he_
     assert believed is not None and sigma._composed_obstacle(believed) == dealt
     nobody = sigma.believed_input(liar, "arrest", "site_harbour", w.fixtures, pool=kw["pool"], person_subject=False)
     # nobody opposite: the stand-in, `opposed_ob(pool_default)` (was 2.0 at the control sizes)
-    assert nobody is not None and sigma._composed_obstacle(nobody) == even + routine + opposed_ob(fx.get("pool_default"), rate)
+    assert nobody is not None and sigma._composed_obstacle(nobody) == even + routine + opposed_ob(fx.get("pool_default"), rate) + stakes

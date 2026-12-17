@@ -598,8 +598,9 @@ def _req_oblige(w: "World", a: "Act") -> Answer:
     if any(t.kind == "hold" for t in mine):
         # 3. the occupant is not his own seat's obligee
         return _refuse_at("own_seat", f"{a.actor} on {seat!r}")
-    if any(t.kind == "oblige" for t in mine):
-        # 4. one edge per (person, seat)
+    if any(t.kind == "oblige" and not t.obeyed for t in mine):
+        # 4. one edge per (person, seat). B28.03: an obedience to the seat's writ (`Tenure.obeyed`) is no oath and does not bar his swearing one; a sentence bars it as
+        # before (`release` closes every live edge he holds on the seat, so two edges close together). [ASSUMPTION; medium; Jordan to correct; revert: `t.kind == "oblige"`.]
         return _refuse_at("one_edge", f"{a.actor} on {seat!r}")
     if restrained(w, a.actor, BAN_KIND, at=off.rung):
         # 5. v9 SC-03a: a banned man serves no seat

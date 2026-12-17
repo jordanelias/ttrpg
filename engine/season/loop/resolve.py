@@ -16,7 +16,7 @@ from __future__ import annotations
 
 import random
 from dataclasses import fields, is_dataclass, replace
-from engine.dice_engine.dice_engine import DEGREE_LABEL, MARGIN_SCALE, Degree, degree_from_net
+from engine.dice_engine.dice_engine import DEGREE_LABEL, DEGREE_ORDINAL, MARGIN_SCALE, Degree, degree_from_net
 from engine.dice_engine.sigma_leverage import opposed_ob, pool_of
 from engine.substrate import composition
 from ..gaps import InstrumentDefect
@@ -48,7 +48,7 @@ from ..queries.person_q import (stands_for, broken_by, confided_outside, convict
 from engine.substrate.descriptors import AFFILIATION_CEILING
 from ..queries.world_q import CITES_CLAUSE, WorldReader, ceiling, demanded_person, filings, occasioned_by, place_of, something_new
 from ..state.containment import home_of
-from ..seam import ContestError, ContestRefused, Resolution, contest, degree_of, find_trail, grade
+from ..seam import ContestError, ContestRefused, Resolution, contest, degree_of, find_trail, grade, sit
 from ..seam.ladder import is_margin_result
 from ..state.carriers import Act, Event, StateChange, effort_of, operand_of, subject_of
 from ..state.gate import Change, NoOpReceipt, NotYours, Subject, Token, _seat_grants, in_holdings
@@ -800,7 +800,9 @@ def _fold(self, w: "World", token: Token, a: Act,
     # the Failure band's included (`changed` empty there); a scene's own `ending` replaces it in `_apply_write` (a fight's and a march's results are scenes, not margins), and a journey's entry
     # reading (F2, `move`) is APPENDED to the margin: the two share the keys `levels` and `terms`, so `harness/chronicle.py::_rolled` (which wants the key set
     # to equal `MARGIN_ENDING`) skips that act's roll line, and a `dict(event.ending)` read sees the entry's `levels`/`terms`; `entry` is the unique key. `()` for every act no margin graded.
-    _roll = _margin_ending(resolution) or _sitting
+    # B28.13: a drawn task whose sitting followed its draw (`_sat`, `covenant`) carries BOTH -- the sitting APPENDED to the margin, as the journey's entry is (the `_tagged` readers
+    # find the sitting's tuples by tag; `_rolled` skips the act's roll line). Every other act has one of the two or neither, so its ending is what it was.
+    _roll = _margin_ending(resolution) + _sitting
     if _roll:
         carried["ending"] = _roll
     # ⚠ `writes_at(degree)`, NOT `row.writes` (#358 rev.2 §C.4 / invariant 12). An UNCONTESTED verb
@@ -1664,7 +1666,34 @@ def _grade(self, w: "World", token: Token, a: Act, route: dict) -> list:
               effort=effort_of(a), act=a)
     if isinstance(r, ContestRefused):
         return _refuse_party_gap(self, w, a, r)
-    return self._fold(w, token, a, Resolution(degree_of(r, _subject, w.fixtures), r))
+    band = degree_of(r, _subject, w.fixtures)
+    return self._fold(w, token, a, Resolution(band, _sat(w, a, route, r, band)))
+
+
+#: B28.13: the bands at which a drafted task opens the sitting its `proceeds:` names -- "at Success or better" (`IS-B2-SC-05` step 2), read off the one ordinal.
+_SITS_AT = frozenset(DEGREE_LABEL[d] for d in Degree if DEGREE_ORDINAL[d] >= DEGREE_ORDINAL[Degree.SUCCESS])
+
+
+def _sat(w: "World", a: Act, route: dict, r: dict, band: str) -> dict:
+    """B28.13 (`IS-B2-SC-05` steps 2, 3; A-81): THE DRAW'S RESULT, AND THE SITTING IT OPENED WHERE IT OPENED ONE. A row whose sitting follows its draw
+    (`VerbRow.sits_after_draw`: `covenant`), drawn at Success or better, with `Fixtures sitting_exchanges` on, sits the maker and his counterparty under the
+    row its `proceeds:` names (`seam/contest.py::sit`), on the act's own `sitting:<act id>` stream; the provider's sitting keys (`proceeding`, `card`,
+    `arrangement`, `form`, `topic`, `read`, `starts`, `bench`) join the draw's result, which keeps its own margin, so the band stays the draw's and
+    `_proceeding_ending` writes the sitting on the act's Event. `r` unchanged otherwise: every other row, a lower band, the dial at 0 (the control: the single
+    draw B28.09 shipped), or a room the provider refused. [ASSUMPTION; medium; Jordan to correct; revert: return `r` -- basis: the switch is the hearing's
+    (`sigma._rite_of` reads it for a bench), read here as whether attendees at a sitting spend exchanges at all.]"""
+    row = VERB_TABLE.get(a.verb)
+    if row is None or not row.sits_after_draw() or not w.fixtures.get("sitting_exchanges") or band not in _SITS_AT:
+        return r
+    held = sit(w, a, route, rng=draw_factory(w.world_seed, lambda: w.tick)(a.actor, f"sitting:{a.id}"),
+               topic=topic_of(a, (a.payload or {}).get("subject") if isinstance(a.payload, dict) else None), effort=effort_of(a))
+    if held is None:
+        return r
+    return {**r, **{k: held[k] for k in _SITTING_KEYS}}
+
+
+#: the keys of a sitting's result `_proceeding_ending` and the effects read (`sigma._resolve_proceeding`'s `held`), carried onto a drawn task's result by `_sat`.
+_SITTING_KEYS = ("proceeding", "card", "arrangement", "form", "topic", "read", "starts", "bench")
 
 
 def _apply_write(self, w: "World", token: Token, a: Act, kind: str, fld: str, eff=None,

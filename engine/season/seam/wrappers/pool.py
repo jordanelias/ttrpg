@@ -89,7 +89,7 @@ def governing_score(w: Any, p: Any, verb: str) -> float:
         raise Forbidden(f"{verb!r} is a brute verb (`brute: {row.brute}`) and never rolls; it has no governing score",
                         "seam/wrappers/pool.py", needs="a verb row with `governing:`",
                         law="B05.24 -- a brute function is authorised, gated or recorded and does not roll at all")
-    if row is not None and row.proceeds:
+    if row is not None and row.dealt_by_sitting():          # B28.13: a task whose sitting follows its draw (`sits_after_draw`) pools its draw here
         raise Forbidden(f"{verb!r} proceeds (`proceeds:`, B24p.16) and is never pooled here: its dice are the proceeding's own, drawn by "
                         f"`social_contest.proceeding` from the six attributes of the room",
                         "seam/wrappers/pool.py", needs="a verb row with `governing:`",

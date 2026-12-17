@@ -482,7 +482,7 @@ def _renewals(w: "World", a: "Act", src: str, dst: str, amount) -> list:
         return []                         # `H-159`'s control: no term exists to renew
     homes = home_of(w)
     due = sorted((t for t in w.tenures
-                  if t.kind == "oblige" and t.object == seat.id and t.live
+                  if t.kind == "oblige" and not t.obeyed and t.object == seat.id and t.live     # B28.03: an obedience owes a writ its term and upkeep does not extend it; a sentence is renewed as before
                   and t.term is not None and homes.get(t.subject) == dst),
                  key=lambda t: (t.term.matures_at, t.id))
     each = upkeep_of(w, seat.id)

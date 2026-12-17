@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import pytest
 
+from ._commit_helpers import answers_at                  # B28.03: an answer to a writ, folded at a planted band
 from ..data.matrix import WriteClass
 from ..data.rosters import RECORD_CONTENT
 from ..data.verbs import VERB_TABLE
@@ -208,7 +209,8 @@ def test_writs_addressed_nets_an_answered_writ(verb, netted):
     rec, other = w.records["rec:fa_is"], w.persons[OTHER]
     other.ledger.append(Claim("c_seen_answer", OTHER, rec.id, EMITS["comply"], True, w.tick, "firsthand", 100, "own"))
     assert world_q.writs_addressed(w, other) == (rec.id,), "a witnessed answer is not his own"
-    out = _resolve(w, d, Act(id="fa_ans", actor=OTHER, verb=verb, payload={"subject": rec.id}))
+    with answers_at():                     # B28.03: the answer is drawn; the netting is read here, so it folds at Success (`construe` is no writ answer and still draws)
+        out = _resolve(w, d, Act(id="fa_ans", actor=OTHER, verb=verb, payload={"subject": rec.id}))
     # B25.16: `construe` is drawn (S2B §2), so its act's kind is its band's -- the reading taking (`terms.construed`) or not (`construal.failed`), never its refusal
     answered = EMITS[verb] if verb != "construe" else out[0].kind
     assert answered in [e.kind for e in out] and answered in VERB_TABLE[verb].emits, [e.kind for e in out]
@@ -273,7 +275,8 @@ def _season(w, d, season, *answers):
     for n, verb in enumerate(answers):
         key = f"fa_s{season}_{n}"
         rec = _issue(w, d, key=key)
-        out = _resolve(w, d, Act(id=f"{key}_ans", actor=OTHER, verb=verb, payload={"subject": rec.id}))
+        with answers_at():                 # B28.03: the answer is drawn; the suspicion it feeds is read here, so it folds at Success
+            out = _resolve(w, d, Act(id=f"{key}_ans", actor=OTHER, verb=verb, payload={"subject": rec.id}))
         assert EMITS[verb] in [e.kind for e in out], [e.kind for e in out]
         d.witness(mint_token(w, WriteClass.INTERIOR), out)
 

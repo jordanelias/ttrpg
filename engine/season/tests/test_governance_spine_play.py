@@ -9,6 +9,7 @@ where `populated.run` leaves the same world; if it does not, the harness moved t
 from __future__ import annotations
 
 import pytest
+from ._commit_helpers import answers_at                  # B28.03: an answer to a writ, folded at a planted band
 from engine.dice_engine.dice_engine import DEGREE_LABEL
 
 from ..boot.realm import build_realm
@@ -95,10 +96,11 @@ def test_a_defied_writ_met_by_a_revoke_and_a_conferral_closes_the_loop():
             duke = G.default_player(w)
             G.situation(w, "order", duke)
             d = SeasonDriver(w)
-            for act in (Act(id="t:answer", actor=duke, verb=answer, payload={"subject": WRIT}),
-                        Act(id="t:revoke", actor="lp_realm", verb="revoke", via="lo_realm", payload={"subject": "lo_duchy_a"}),
-                        Act(id="t:confer", actor="lp_realm", verb="confer", via="lo_realm", payload={"subject": "lo_duchy_a", "to": "lp_province_a"})):
-                G._open(w, d, act)
+            with answers_at():             # B28.03: the answer is drawn; this reads the loop's links, so the answer folds at Success (the revoke still draws)
+                for act in (Act(id="t:answer", actor=duke, verb=answer, payload={"subject": WRIT}),
+                            Act(id="t:revoke", actor="lp_realm", verb="revoke", via="lo_realm", payload={"subject": "lo_duchy_a"}),
+                            Act(id="t:confer", actor="lp_realm", verb="confer", via="lo_realm", payload={"subject": "lo_duchy_a", "to": "lp_province_a"})):
+                    G._open(w, d, act)
             r = G.loop_closed(w, 0)
             band = next(e.degree for e in w.log if "t:revoke" in e.causes)
             assert r["ordered"] == 1 and r["answered"] == 1, (seed, r)

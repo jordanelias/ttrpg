@@ -287,6 +287,14 @@ rosters:
       # `(record, "content:<kind>", <subject_matter, frozen>)` in their own ledger (r2 §A.9;
       # `loop/witness.py::content_value` owns the frozen shape).
       predicate: content
+    # v12 B32.03 (COL_A edit 3; SYN_A §2 row 1): THE CONTENT KEYS A KIND MAY CARRY BEYOND ITS EXACT SET ABOVE -- `kind: [key, ...]`. A Record of the kind carries every
+    # key of `values` and any of these, never another (`state/carriers.py::Record.__post_init__`, ⊕L35 widened by this list alone), so a document that names none is the
+    # document it always was and its content, and every claim of it, is unchanged. `form` names an `instruments.yaml` form (`data/instruments.py::INSTRUMENTS`), written by
+    # `loop/effects_information.py::_mint_dispensation` from the act's chosen `form` (B32.05); a writ with none is today's bare decree. `data/rosters.py` refuses a key here
+    # that is already the kind's, a kind that is no member, and `form` on any kind but `dispensation`. SYN_A's `amounts` and `recites` (and `resolution`'s `recites`) are NOT
+    # here: no act writes either yet, and a key lands with its writer (B32.09 writes `recites`). [ASSUMPTION; medium; Jordan to correct; revert: delete this block.]
+    optional:
+      dispensation: [form]
 
   rung_kinds:
     source: "#353 §10 — the containment ladder. `contain : Rung → Rung`, one parent"
@@ -1227,10 +1235,15 @@ rosters:
       at `acc` 1 he reads it truly; a wrong sign is possible at every Attunement. [ASSUMPTION; medium; Jordan to correct; basis: the entry's "the chance the deposited sign is
       the true one is `acc`" read for a two-valued sign as the share of the truth `acc` reaches (`_Believed`'s reading of a claim), the rest a guess: read as `acc` itself
       a man of Attunement 2 would be wrong more often than right; revert: the chance is `acc`]
+      B28.13 (`IS-B2-SC-05` step 6): `accepted` -- THE TERMS AN AGREEMENT WAS STRUCK ON, held by each person in the room of a sitting a `consent` row closes whose other side
+      accepted (its last beat a `concede` by the side that does not bear, B24.30's accept), the matter as subject (the act's terms, `sigma.topic_of`: a Proposition for a
+      covenant) and the accepter as value. Naming the terms in his own ledger is what puts them in each party's question (`world_q.propositions_heard`), so each binds himself,
+      if he does, by his own `commit` at a later DELIBERATE; the engine forms no act for him (R-23, R-29). A withdrawal by the bearer, or a sitting nobody accepted, leaves none.
+      [ASSUMPTION; medium; Jordan to correct; revert: drop the member, and the accept reaches nobody's question -- basis: the operand-source channel B28.14's design reads]
     claim:
       predicate: sitting
       source: firsthand
-    values: [rattled, shown, conceded, contumacy, hypocrite, temper, partial, rigged, overruled, heard, yielded, hinted, leans]
+    values: [rattled, shown, conceded, contumacy, hypocrite, temper, partial, rigged, overruled, heard, yielded, hinted, leans, accepted]
 
   duel_terms:
     source: "CP-T03-09 (`-08` AM-C-03; home `proposals/2026-10-23-subsystem-completion/` T03 §2): the terms a verb's fight is fought under."
@@ -1800,6 +1813,11 @@ rosters:
       commit:      {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
       # B28.09 (S1-B §3): drawing up a covenant is drawn (shape (a): one instrument, its `force` the band). Armed as every task row is [ASSUMPTION: the key -- basis: B07.01's rule, every task route carries it until B98].
       covenant:    {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
+      # B28.03 (S1-B §2; W3-4a, C-25: nobody stands opposite the complier): obeying an order is drawn (one obedience edge, its `degree` the band; the writ's term, half at Partial), and so is
+      # refusing it (emission-only: its consequence is the issuer's suspicion, a read). Armed as every task row is [ASSUMPTION: the key -- basis: B07.01's rule, every task route carries it until B98;
+      # revert: drop `armed_by: task_draw_arm` from the two rows below].
+      comply:      {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
+      "evade / defy": {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
 
   # B07.01 (18-A edit 1 item 1, item 5; UNDECIDED (10)): THE `bookkeeping` CLASS -- an act that only records, utters or
   # schedules and changes no one else's body, holding or stores. A row that writes or emits `finding.made` is `contest`
@@ -1823,7 +1841,7 @@ rosters:
       convene:          {why: "a sitting is scheduled; what it decides is its members' acts [ASSUMPTION: the producer's sentence, 18-A gives none]"}
       dispatch:         {why: "an order is sent; its addressee's compliance is his act [ASSUMPTION: the producer's sentence, 18-A gives none]"}
       declare:          {why: "`brute: seat` -- the row's `brute_note:` says what authorises the write; a declaration opens a war and moves no one's body, holding or stores (B21b.11) [ASSUMPTION: the producer's sentence]"}
-      comply:           {why: "`brute: own` -- the man's own going: he moves his own legs and no one else's (B21.57, A-24) [ASSUMPTION: the producer's sentence, 18-A gives none]"}
+      # `comply` left this class at B28.03 (S1-B §2): obeying an order is drawn (a `graded_tasks` route), and a row is exactly one class.
       petition:         {why: "filing; the addressee's answer is his act"}
       # `give` left this class at B28.02 (S1-B §1): the hand-over is drawn (`contests: "a standing"`), and a row is exactly one class.
       # `forgive` left this class at B28.05 (S1-D §2): letting a wrong go is drawn (a `graded_tasks` route), and a row is exactly one class.
@@ -2272,7 +2290,7 @@ rosters:
       scar: host
       garrison: host      # B38.84 (B38.51 §1, ruling 3's default): the walls of the place a riot rises in, `garrison_step x world_q.fortification_of(subject)`, read for the row offered to `Restive` [ASSUMPTION; medium; Jordan to correct; revert: the member and this cell]
       backlog: host       # B28.04 (S1-D §1, OBS §2 member 23): the matters already before the room a petition is carried to, `backlog_step x world_q.venue_backlog`, read for the row `petition_carried` names (`sigma.py::_backlog_term`)
-      violated: host      # B28.08 (S1-D §4, OBS §2 member 14): the Proposition's lean against his own pursuits, `unwelcome_step x` `sigma.py::_violated_of`, read for the row `pledge_sourced` names
+      violated: host      # B28.08 (S1-D §4, OBS §2 member 14): the Proposition's lean against his own pursuits, `unwelcome_step x` `sigma.py::_violated_of`, read for the row `pledge_sourced` names; B28.03: and for an obedience (`writ_answers`, opening an `oblige`), `_unwelcome_of` read of the writ's making against the complier (`sigma.py::_obeys_a_writ`)
       cross_pressure: host    # B28.08 (S1-D §4, OBS §2 member 15): `cross_pressure_step x` his live commits to contrary Propositions; counts nothing (no contrariness owner), never listed
       divergence: host    # B28.09 (S1-B §3, OBS §2 member 18): the terms' lean against the man they bind, `divergence_step x` `sigma.py::_divergence_of`, read for the row `terms_drafted` names
 
@@ -3645,6 +3663,13 @@ rosters:
       challenge: [stakes]
       requisition: [amount_share]
       transfer: [amount_share]
+      # v12 B32.05 (COL_A edit 4; SYN_A §2 `choice_sourced`): `issue` AND `covenant` CARRY `form`, AN `instruments.yaml` FORM, AND ITS RANGE IS FILTERED PER CANDIDATE, NOT A CLOSED SET
+      # (`data/verbs.py::FORM_KEY`, no `CHOICE_RANGES` entry): `decision/options.py::_form_fan` offers each form whose `made_by` is the verb and whose `grantor_act` the exercised
+      # seat's grant carries (`data/instruments.py::forms_made_by`), PLUS the bare decree for `issue` (the bag as it was, no `form`), so every writ formed before is formed
+      # still. A covenant always names a form (COL_A: the empty choice is `issue`'s). The chosen form rides the payload and `loop/effects_information.py::_mint_dispensation`
+      # writes it into the Record's content (`record_kinds.optional`). [ASSUMPTION; medium; Jordan to correct; revert: delete these two lines, and both mint bare.]
+      issue: [form]
+      covenant: [form]
       interview: [questioning]
       interrogate: [questioning]
     # A KEY RANGED OVER THE ACTOR'S OWN LEDGER (`data/verbs.py::LEDGER_RANGES`): `key: [predicate, ...]` -- an id is in the range when a claim he holds about it
@@ -3702,6 +3727,19 @@ rosters:
       nothing, or one with no `draw` clause. [ASSUMPTION; medium; Jordan to correct; revert: `values: []`, and `carry` is priced at `plain` alone and
       writes nothing at a lost draw.]
     values: [carry]
+
+  writ_answers:
+    source: >-
+      B28.03 (S1-B §2; v16 R04.c3's card: "the distant issuer's ledger holds the answer"): an order is obeyed or refused by a draw, and the man who issued it learns which.
+    note: >-
+      THE VERBS THAT ANSWER A WRIT ADDRESSED TO THE ACTOR -- a list. Two reads, one concept (the answer is owed to the writ's issuer): (1) WITNESS (`loop/witness.py`)
+      admits the writ's issuer (`world_q.issuer_of`, its maker) to the fan of every Event the act emits at a band -- the answer and the lost draw, never a
+      precondition refusal -- through `DELIVERY_CHANNEL` (`document_key`: he knows it by the business of his own paper), wherever he stands; (2) the host
+      (`seam/wrappers/sigma.py::_obeys_a_writ`) prices an answer that opens an `oblige` (an obedience) at how far the writ's making leans against the man's own
+      pursuits (`violated`, `_unwelcome_of`'s reading). ONE LOADER, `data/verbs.py::WRIT_ANSWERS`, refused at import for a verb the table lacks, a row not formed
+      on a writ (`referent_class: Record.dispensation`) or one with no `draw` clause.
+      [ASSUMPTION; medium; Jordan to correct; revert: `values: []`, and an answer reaches only those who notice it and obeying is priced at `routine` and `stakes` alone.]
+    values: [comply, "evade / defy"]
 
   pledge_sourced:
     source: >-
@@ -6618,6 +6656,9 @@ tables:
         "deed:impeachment.failed": -0.2   # B27.29 [ASSUMPTION; content; Jordan to correct (D-19); revert: delete this cell and its twin] a failed impeachment, held against the impeacher by the judges who saw it (H-672): it reads as a discredit of him -- an attempt to blacken a witness that did not stand is partisan, and presses down a standing that held; the sign and the axes are content
         confer:         -0.8    # carried: conferral seats an office; the paradigm top-down act
         evade / defy:    0.9    # carried: refusing a demand outright is the direct negation of command
+        "deed:compliance.failed": 0.45   # B28.03 [ASSUMPTION; medium; Jordan to correct; revert: delete this cell and its three twins] S1-B §2: a botched obedience is judged LIGHTLY, at half of `compliance.withheld`'s cell (the `evade / defy` row's, which `align_kind` reads for it); without a cell it would fall back to `comply`'s own and be judged as an obedience
+        "deed:compliance.yielded": 0.0   # B28.03 [ASSUMPTION; medium; Jordan to correct; revert: delete this cell and its twins] `deed:forgive.failed`'s reason: a refusal that did not take writes nothing and is no one's deed; without a cell it would fall back to `evade / defy`'s own and be judged a defiance
+        "deed:citation.lapsed": 0.3   # R04.c3 B28.33 [ASSUMPTION; medium; Jordan to correct; revert: delete this cell and its two twins] the party lets a court's summons lapse unanswered -- a defiance by omission, judged LIGHTLY against him: `deed:challenge.declined`'s 0.3, on the side of `evade / defy`'s cell; doer the party (`world_q.citation_lapsed_by`); without a cell it would read `open_case`'s own and judge him as the man who opened the case
         establish:      -0.7    # carried: founding an office adds a rung to the ladder that was not there
         revoke:         -0.7    # carried: an officeholder unmaking a subordinate's standing; rank exercised
         issue:          -0.6    # carried: a dispensation is a remit reaching the executors named in scope
@@ -6687,6 +6728,8 @@ tables:
         tie:            -0.5    # carried (a weaker fit, the draft flags it): the ancestral social technology
         knot:           -0.5    # B25.19: the `tie / knot` cell, carried to each half of the split
         evade / defy:    0.5    # carried: breaks with the expected, established course
+        "deed:compliance.failed": 0.25   # B28.03: as `hierarchical_equal`'s cell above -- half of `compliance.withheld`'s here
+        "deed:compliance.yielded": 0.0   # B28.03 [ASSUMPTION; medium; Jordan to correct; revert: delete this cell and its twins] `deed:forgive.failed`'s reason: a refusal that did not take writes nothing and is no one's deed; without a cell it would fall back to `evade / defy`'s own and be judged a defiance
         reconstruct:    -0.4    # carried: assembling what stands, not creating what is new
         confer:         -0.4    # carried: office and title pass down established forms of investiture
         open_case:      -0.4    # carried: a case runs the stage-and-terms template -- procedure by precedent
@@ -6696,6 +6739,7 @@ tables:
         challenge:      -0.3    # derived (weak): the duel pair is a formal, established form (ED-IN-0261)
         "deed:challenge.declined": 0.3   # B28.06 [ASSUMPTION; content; Jordan to correct; revert: delete this cell and its two twins] the challenged lets the formal answer lapse -- the established form not kept, `challenge`'s cell turned over; doer the challenged (`world_q.challenge_declined_by`); without a cell it would read `challenge`'s own
         "deed:challenge.failed": 0.0   # B28.06 [ASSUMPTION; content; Jordan to correct; revert: delete this cell and its two twins] a call-out laughed off completes no form -- without this cell it would read `challenge`'s -0.3 as though the duel's form had been kept
+        "deed:citation.lapsed": 0.3   # R04.c3 B28.33: as `hierarchical_equal`'s cell above -- the established form not kept (`deed:challenge.declined`'s reason and value), on the side of `evade / defy`'s cell; revert together
         build:           0.2    # reasoned: the row's fabric "begins at NOTHING" -- something new in the world; mild, because it carries out a works already recorded
         found:           0.3    # reasoned: a new place where there was none -- the unprecedented made
         migrate:         0.3    # reasoned: leaves where one has lived for a place one has not -- the answer sought in a new situation
@@ -6749,6 +6793,7 @@ tables:
         "deed:pursuit.moved": 0.0   # as `hierarchical_equal`'s cell above: same reason, revert together
         "deed:capability.raised": 0.0   # as `hierarchical_equal`'s cell above: same reason, revert together
         "deed:impeachment.failed": -0.4   # B27.29 [ASSUMPTION; content; Jordan to correct (D-19); revert: delete this cell and its twin] a failed impeachment, held against the impeacher by the judges who saw it (H-672): it reads as a discredit of him -- an attempt to blacken a witness that did not stand is partisan, and presses down a standing that held; the sign and the axes are content
+        "deed:citation.lapsed": 0.0   # R04.c3 B28.33: as `hierarchical_equal`'s cell above -- a summons left unanswered leans neither way here (`evade / defy` has no cell); without it `open_case`'s 0.3 would be read; revert together
         construe:       -0.6    # derived: calculated to serve the construer's aim, not to keep the bond
         forge:          -0.5    # derived: counterfeiting a record for advantage
         lie:            null    # CR-27 [ASSUMPTION]: considered, no source and no lean on this axis
@@ -6910,6 +6955,7 @@ tables:
         dispatch:       null
         establish:      null
         evade / defy:   null
+        "deed:compliance.failed": 0.0   # B28.03: as `hierarchical_equal`'s cell above -- half of `compliance.withheld`'s here (it has none: 0.0, so `comply`'s cell is not read for a botch)
         exchange:       null
         forge:          null
         lie:            null    # CR-27 [ASSUMPTION]: considered, no source and no lean on this axis
@@ -7026,6 +7072,8 @@ tables:
         commit:         -0.8    # carried: binds regardless of what later calculation would recommend
         utter:          -0.7    # carried: the uttered word binds the utterer whatever advantage later counsels
         evade / defy:    0.7    # carried: putting your own calculus over a demand
+        "deed:compliance.failed": 0.35   # B28.03: as `hierarchical_equal`'s cell above -- half of `compliance.withheld`'s here
+        "deed:compliance.yielded": 0.0   # B28.03 [ASSUMPTION; medium; Jordan to correct; revert: delete this cell and its twins] `deed:forgive.failed`'s reason: a refusal that did not take writes nothing and is no one's deed; without a cell it would fall back to `evade / defy`'s own and be judged a defiance
         construe:        0.7    # carried: calculated to serve the construer's aim
         exchange:        0.6    # carried: ledger-logic, no oath behind either side
         transfer:        0.6    # carried: bald calculation, stripped of any binding or vow

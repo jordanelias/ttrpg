@@ -40,7 +40,7 @@ from ..harness import probes as P
 from ..loop.driver import SeasonDriver
 from ..queries.inputs import Margin, SocialContestInput
 from ..seam.wrappers import pool, sigma
-from .test_sc01_obstacle_ceiling import _module
+from .test_sc01_obstacle_ceiling import STAKES_CONTROL, _module
 
 
 def _fold(terms):
@@ -82,9 +82,10 @@ ROLLED = ("tell", "lie", "argue", "speak", "determine", "arrest", "interrogate",
 SINGLE = tuple(v for v in ROLLED if not V.VERB_TABLE[v].proceeds)
 #: The control arm, pinned (B05.23 ships the calibrated one): the settings T13 commit 2 and OBS §4 step 5 flipped, each at its control, and
 #: the ceiling's form at its control (`hard`, B05.53), so the arm reads the flat bound whatever form ships (H-213, H-430).
+#: B98.02: `stakes_ob`'s Tenure kinds at their control (`STAKES_CONTROL`, its one home `test_sc01_obstacle_ceiling.py`), the table the conditional members' "unlisted at the control" reads.
 CONTROL_ARM = dict(pool_add=0, pool_floor=0, opposition_rate=0.5, difficulty_ob=DIFFICULTY_OB_CONTROL, regard_step=0,
-                   proof_admission="off", ceiling_form="hard",
-                   watch_step=0)      # `H-554`'s control: B98.46 ships 0.5, and `destroy_record` (B26.10) counts the two others at `Hh` as `watch`
+                   proof_admission="off", ceiling_form="hard", stakes_ob=STAKES_CONTROL,
+                   watch_step=0)      # `H-554`'s control: B98.46 ships 0.5, and `destroy_record` (B26.10) counts the two others at `Hh` as `watch`; B98.02: `stakes` ships sized, read at its control
 
 
 def _inp(**kw) -> SocialContestInput:
@@ -290,7 +291,7 @@ def test_step_1a_composes_todays_obstacle_at_control():
 def test_a_resolved_roll_carries_margin_terms_and_no_ob_terms():
     """The record key lane A added (`ob_terms`, a dict) is replaced by `Margin.terms` (C3-L5): the host's result carries the pair the
     module returned, summing to `ob`, in roster order; the refusal's too."""
-    w = _world()
+    w = _world(stakes_ob=STAKES_CONTROL)                                       # B98.02: `arrest` opens a `detain`, sized 0.5 shipped
     w.persons["p_mid"].capability = {"arms": 3}
     out = sigma.resolve(w, ["p_low"], ["c"], "a standing", verb="arrest", subject="p_mid", rng=draw.seeded(draw.H2("test_obstacle_form", 0)))
     assert out["status"] == "RESOLVED" and "ob_terms" not in out, sorted(out)
@@ -446,7 +447,7 @@ NEW_MEMBERS = CONDITIONAL
 
 def _argue_terms(regard_step, stance):
     """`(terms, levels)` of one `determine` (B24p.99: was `argue`, which proceeds): two NPCs, the hearer (`p_other`) holding the one stance row `stance` toward the arguer (`p_low`)."""
-    w = _world(regard_step=regard_step)
+    w = _world(regard_step=regard_step, stakes_ob=STAKES_CONTROL)              # B98.02: `arrest`'s `detain` read at the control, so the arms differ in `regard` alone
     w.persons["p_other"].stance = [("p_low", *stance)] if stance else []
     out = sigma.resolve(w, ["p_low"], ["c"], "a standing", verb="arrest", subject="p_other", rng=draw.seeded(draw.H2("test_obstacle_form", 0)))
     assert out["status"] in ("RESOLVED", "REFUSED"), out
@@ -481,7 +482,7 @@ def test_the_new_members_are_unlisted_at_the_control_and_the_roster_binds_them()
     what they were. FALSIFIER: a member in the roster with no function (refused at import), or a zero entry listed per act."""
     assert ROSTER[:3] == ("even", "difficulty", "opposition") and "capability" in ROSTER, ROSTER   # the three the module composes first (`roll.py::obstacle`)
     assert tuple(sigma.OBSTACLE_TERMS) == ROSTER
-    w = _world(watch_step=0)      # `watch`'s control (`H-554`; B98.46 ships 0.5): `destroy_record` (B26.10) counts the two others at `Hh`, a non-zero entry, not a listed zero
+    w = _world(stakes_ob=STAKES_CONTROL, watch_step=0)      # B98.02: `stakes` ships sized (`detain` 0.5, `ban` 1.0), read at its control; `watch`'s control (`H-554`; B98.46 ships 0.5): `destroy_record` (B26.10) counts the two others at `Hh`
     checked = 0
     for verb in SINGLE:
         for subject in ("site_harbour", "p_other", None):
@@ -567,10 +568,10 @@ def test_a_standard_outside_the_difficulty_levels_is_refused_at_load():
 
 def test_stakes_read_the_tenure_kind_the_act_opens_through_the_docketed_row():
     """T13 T4 (stakes): `arrest` reads `detain`; `determine` the kind its docketed row `disposes:` (`oblige` where none is docketed, the
-    effect's own reading). A kind sized 0 is not listed; sized above 0 it is the act's `stakes` term. CONTROL: every kind is 0 at the shipped
-    arm. FALSIFIER: a size read for a kind the act does not open."""
+    effect's own reading). A kind sized 0 is not listed; sized above 0 it is the act's `stakes` term. SHIPPED (B98.02): T4's first values, `oblige` 0, `detain` 0.5,
+    `ban` 1.0, every other kind 0. FALSIFIER: a size read for a kind the act does not open."""
     kinds = DEFAULT_FIXTURES.get("stakes_ob")
-    assert set(kinds) == set(roster("tenure_kinds")) | {"requisition"} and {v for k, v in kinds.items() if k != "requisition"} == {0}, kinds       # B12c.13: `requisition` is sized by VERB (0.5)
+    assert set(kinds) == set(roster("tenure_kinds")) | {"requisition"} and {k: v for k, v in kinds.items() if v} == {"detain": 0.5, "ban": 1.0, "requisition": 0.5}, kinds       # B12c.13: `requisition` is sized by VERB (0.5)
     sized = {**kinds, "detain": 0.5, "ban": 1.0, "oblige": 0.25}
     w = _world(stakes_ob=sized)
     arrest = dict(_module().obstacle(sigma.contest_input(w, ["p_low"], verb="arrest", subject="p_other"))[1])

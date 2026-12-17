@@ -30,7 +30,7 @@ from ..data import rosters
 from ..data.fixtures import DEFAULT_FIXTURES
 from ..data.matrix import MATRIX
 from ..data.rosters import (
-    BINDS_BASES, CONFERRAL_BASES, DETAIN_KIND, QUESTION_OWN_CLASSES, QUESTION_SOURCES, RECORD_KIND_KEYS, RECORD_KINDS,
+    BINDS_BASES, CONFERRAL_BASES, DETAIN_KIND, QUESTION_OWN_CLASSES, QUESTION_SOURCES, RECORD_KIND_KEYS, RECORD_KIND_OPTIONAL, RECORD_KINDS,
     REFERENT_CLASSES, REMIT_ACTS, REVOCATION_BASES, RUNG_KINDS, office_faction, require_member,
     title_domain,
 )
@@ -70,6 +70,10 @@ class Term:
 # THE PAYLOAD KEY THAT MARKS A DETERMINATION-IMPOSED `oblige` (`_eff_determine`'s `_disposal` writes it,
 # value the determining act's id): the edge is a SENTENCE, not an OATH. Read through `Tenure.imposed`.
 DETERMINED_BY = "determined_by"
+# B28.03 (S1-B §2): THE PAYLOAD KEY THAT MARKS AN OBEDIENCE -- the `oblige` a won `comply` opens to the seat that issued the writ (`loop/effects_migration.py::_eff_comply`
+# writes it, value the writ's Record id). The edge is an OBEDIENCE, not an OATH: `state/gate.py::sworn_seats` skips it as it skips a sentence, so obeying an order never
+# hands the issuing seat the complier's ground. Read through `Tenure.obeyed`.
+OBEYED_WRIT = "obeyed_writ"
 # THE PAYLOAD KEY THAT NAMES THE `arrangements.yaml` ROW A `detain` OR `ban` WAS OPENED UNDER (`_disposal` writes it, where the docket item named a row;
 # value the row id). The gate's `appeal` basis reads the row's `appeal_to` through `Tenure.arranged_under` (B24a.03, CR-59).
 ARRANGEMENT = "arrangement"
@@ -122,6 +126,18 @@ class Tenure:
     def imposed(self) -> bool:
         """A determination imposed this edge (an `oblige` sentence); it is not an oath the holder swore."""
         return isinstance(self.payload, dict) and DETERMINED_BY in self.payload
+
+    @property
+    def obeyed(self) -> bool:
+        """B28.03 (S1-B §2): a `comply` opened this edge (an `oblige` carrying `OBEYED_WRIT`): an obedience to a writ, not an oath the holder swore."""
+        return isinstance(self.payload, dict) and OBEYED_WRIT in self.payload
+
+    @property
+    def sworn(self) -> bool:
+        """AN OATH: an `oblige` the holder swore -- neither a sentence a determination imposed (`imposed`) nor an obedience a won `comply` owes a writ (`obeyed`).
+        The one predicate every reader that means an oath asks (`state/gate.py::sworn_seats`, `is_sworn_to`, and the readers that route through it); a reader that
+        means any live tie of the seat's -- an obedience owed included -- asks `kind == "oblige"` and says so at its site. Live or not: a reader asks `live` itself."""
+        return self.kind == "oblige" and not self.imposed and not self.obeyed
 
     @property
     def arranged_under(self) -> Optional[str]:
@@ -1141,13 +1157,15 @@ class Record:
                 "⊕L35", needs=f"a mapping over exactly {list(want)}, or None for a kind with none",
                 law="r2 02 §A.5 -- `subject_matter: Any` is a schema hole unless its keys are the "
                     "kind's; a value with no keys cannot be checked against them")
-        have = set(sm or ())
-        if have != set(want):
+        # v12 B32.03: BOTH DIRECTIONS STILL, widened by one list -- the kind's `record_kinds.optional` keys may be present or absent (`form` on a writ that
+        # names one), and nothing else may be.
+        have, optional = set(sm or ()), set(RECORD_KIND_OPTIONAL.get(self.kind, ()))
+        if not set(want) <= have <= set(want) | optional:
             raise Forbidden(
                 f"Record {self.id!r} of kind {self.kind!r} carries subject_matter keys "
                 f"{sorted(have)}", "⊕L35",
-                needs=f"exactly {list(want)} -- missing {sorted(set(want) - have)}, "
-                      f"extra {sorted(have - set(want))}",
+                needs=f"exactly {list(want)}, and any of {sorted(optional)} -- missing {sorted(set(want) - have)}, "
+                      f"extra {sorted(have - set(want) - optional)}",
                 law="r2 05 ⊕L35 -- a document's content is its kind's keys and no others. A missing "
                     "key is an operand no reader can bind; an extra key is a second vocabulary")
 

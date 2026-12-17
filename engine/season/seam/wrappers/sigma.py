@@ -90,7 +90,7 @@ from ...data.requires import READS_OTHERWISE_STEM                       # B25.16
 from ...data.rosters import (AUTHORITY_BY_FACTION, DIFFICULTY_LEVELS, GROUNDS, ISSUE_RUNGS, MATTERS, PROCEEDING_ENDS, PROCEEDING_MOVES,
                              RUNG_KINDS, STAKES_KEY, matter_of_record)
 from ...data.rosters import ACT_WHEN_KEYS, FACTION_BY_PROP, RESTRAINT_KINDS, capability_rows, obstacle_bound, require_use_site, roster, when_holds
-from ...data.verbs import CHOICE_SOURCED, VOCATION_SOURCED, DELIVERY_SOURCED, OWN_STANCE_DECLINES, PETITION_CARRIED, PLEDGE_SOURCED, TERMS_DRAFTED, BACKED_VERBS, DAMNING_CLASS, FORM_INQUIRY, LARDER_CLASS, NEEDY_CLASS, OCCUPIED_CLASS, PROCEEDS_DOCKET, RESENTED_CLASS, SAID_KEY, SOCIAL_ROLL_PROVIDER, VERB_CAPABILITY, VERB_TABLE, WORN_CLASS, WOUNDED_CLASS, _OPENERS_FROM_EFFECTS
+from ...data.verbs import CHOICE_SOURCED, VOCATION_SOURCED, DELIVERY_SOURCED, OWN_STANCE_DECLINES, PETITION_CARRIED, PLEDGE_SOURCED, TERMS_DRAFTED, WRIT_ANSWERS, BACKED_VERBS, DAMNING_CLASS, FORM_INQUIRY, LARDER_CLASS, NEEDY_CLASS, OCCUPIED_CLASS, PROCEEDS_DOCKET, RESENTED_CLASS, SAID_KEY, SOCIAL_ROLL_PROVIDER, VERB_CAPABILITY, VERB_TABLE, WORN_CLASS, WOUNDED_CLASS, _OPENERS_FROM_EFFECTS
 from ...data.verbs import RESTIVE_CLASS                                   # v16 B38.84: the riot-place class `_rises_at_a_place` reads
 from ...epistemic import NOTICE_ROLL, place_concealment, trail_concealment
 from .edge import CAPABILITY, EDGE, _capability_levels, _edge_levels  # (moved: see edge.py)
@@ -920,6 +920,8 @@ def _read_social_roll(w: Any, claimants: list, *, verb: str = "",
         counts.update(unwelcome=_unwelcome_of(w, subject, act))
     if carriage is not None:                                                    # B28.04: a petition is made harder by the matters already before the room (OBS member 23)
         counts.update(backlog=_world_q.venue_backlog(w, carriage[0]))
+    if _obeys_a_writ(verb):                                                     # B28.03: an obedience is made harder by what the writ's making asks against his own pursuits (OBS member 14)
+        counts.update(violated=_unwelcome_of(w, claimants[0], act))
     if _pledges(verb):                                                          # B28.08: a pledge is made harder by what the Proposition asks against his own pursuits (OBS member 14); no contrariness owner, so member 15 reads none
         counts.update(violated=_violated_of(w, claimants[0], subject))
     if _drafts_terms(verb):                                                     # B28.09: a covenant is made harder by terms that lean against the man they bind (OBS member 18), and by his regard for the maker
@@ -1387,8 +1389,9 @@ def _floors_above(fx: Any, kind: str, value: Any) -> int:
 def _swears_to_exercised_seat(verb: str) -> bool:
     """DOES AN ACT OF `verb` BIND ITS COUNTERPARTY BY AN OATH TO THE SEAT IT IS EXERCISED THROUGH (B21b.16)? Read off the effects, never a verb's name, as
     `_stakes_kind` is: the verb opens an `oblige` (`data/verbs.py::_OPENERS_FROM_EFFECTS`). Of the three that do, `oblige` is uncontested and `determine`
-    proceeds, so this is `retain`'s alone to reach the composer today; a later verb that swears a man to a seat reads the same two terms."""
-    return verb in _OPENERS_FROM_EFFECTS.get("oblige", ())
+    proceeds, so this is `retain`'s alone to reach the composer today; a later verb that swears a man to a seat reads the same two terms. B28.03: a WRIT'S ANSWER
+    (`_obeys_a_writ`: `comply`, which opens an `oblige` too) is excluded -- its edge is an obedience the complier opens, not an oath a seat binds him by."""
+    return verb in _OPENERS_FROM_EFFECTS.get("oblige", ()) and not _obeys_a_writ(verb)
 
 
 def _rival_tie_of(w: Any, via: Optional[str], man: Optional[str]) -> int:
@@ -1404,6 +1407,8 @@ def _rival_tie_of(w: Any, via: Optional[str], man: Optional[str]) -> int:
     for t in p.tenures:
         if not t.live or t.object == via:
             continue
+        # B28.03: NOT `Tenure.sworn` -- an OBEDIENCE (`Tenure.obeyed`) to a rival seat's writ ties him elsewhere while its term runs (`_eff_comply`'s "obedience owed").
+        # [ASSUMPTION; medium; Jordan to correct; revert: `t.sworn` for `t.kind == "oblige" and not t.imposed`.]
         if t.kind == "oblige" and not t.imposed and t.object in w.offices and seat_faction(w, t.object) != host:
             return 1
         if t.kind == "commit" and t.object in FACTION_BY_PROP and t.object != host:
@@ -1461,6 +1466,8 @@ def _tie_to_target_of(w: Any, plotter: Optional[str], man: Optional[str]) -> int
         return 0
     seat = str(plot.predicate).partition(":")[2]
     faction = seat_faction(w, seat)
+    # B28.03: NOT `Tenure.sworn` -- an OBEDIENCE (`Tenure.obeyed`) to the target seat's writ binds him to it while its term runs (`_eff_comply`'s "obedience owed"),
+    # as `_rival_tie_of` reads it. [ASSUMPTION; medium; Jordan to correct; revert: `t.sworn` for `t.kind == "oblige" and not t.imposed`.]
     return int(any(t.live and ((t.kind == "oblige" and not t.imposed and t.object == seat) or (t.kind == "commit" and faction is not None and t.object == faction))
                    for t in p.tenures))
 
@@ -1745,6 +1752,14 @@ def _pledges(verb: str) -> bool:
     and `cross_pressure` (OBS members 14, 15) are terms of its obstacle and no other row's. (`_opens_a_commit` is `conspire`'s plot terms: a `commit` to a Proposition names no plot-holder
     as its subject, so both read 0 for it.)"""
     return verb in PLEDGE_SOURCED
+
+
+def _obeys_a_writ(verb: str) -> bool:
+    """DOES AN ACT OF `verb` OBEY A WRIT ADDRESSED TO THE ACTOR (B28.03, S1-B §2)? Read off `rosters.yaml: writ_answers` (`data/verbs.py::WRIT_ANSWERS`) AND the effects (the verb opens an
+    `oblige`, `data/verbs.py::_OPENERS_FROM_EFFECTS`: the obedience owed the issuing seat), never a verb's name, so `violated` (OBS member 14) is a term of an obedience's obstacle and not of a
+    refusal's. Its reading is `_unwelcome_of`'s with the actor as the receiver: the hostile half of his valuation of the deed the writ records, by his own pursuits -- an order against
+    what he holds is the harder to carry out. [ASSUMPTION; medium; Jordan to correct -- basis: S1-B §2, "`violated` ... `violated_pursuits` of the terms' lean, his own"; revert: `False`.]"""
+    return verb in WRIT_ANSWERS and verb in _OPENERS_FROM_EFFECTS.get("oblige", ())
 
 
 def _violated_of(w: Any, actor: Optional[str], prop_id: Optional[str]) -> float:
@@ -2118,8 +2133,8 @@ def odds_of(w: Any, act: Any, *, believer: Any = None,
         if answered:
             return odds
     called = _rolled_as(w, act)
-    if called is None or getattr(VERB_TABLE.get(act.verb), "proceeds", ()):
-        return None                     # a verb that proceeds is dealt by the sitting, not the social roll (`_believed_proceeding_chance` is its odds, `_rolled_as` its room)
+    if called is None or getattr(VERB_TABLE.get(act.verb), "dealt_by_sitting", lambda: False)():
+        return None                     # B28.13: a task whose sitting follows its draw (`VerbRow.sits_after_draw`) is priced by its draw, below; a verb that proceeds is dealt by the sitting, not the social roll (`_believed_proceeding_chance` is its odds, `_rolled_as` its room)
     parties, subject, room, examined, prize, seat = called
     effort = effort_of(act)                 # the act's own, as the fold hands it to `resolve`
     if w.persons.get(parties[0]) is None:
@@ -2177,9 +2192,10 @@ def believed_chance(w: Any, believer: Any, act: Any, bands: Any) -> Optional[flo
 
     A ROW THAT PROCEEDS (B24p.14; `VerbRow.proceeds`, which B24p.16 gives the table) IS ANSWERED BY `_believed_proceeding_chance`, the chooser's
     own odds that the proceeding carries (`view_odds` on a room of himself and ordinary men): the believed odds follow the roll the act actually
-    takes, and since B24p.19 a row that proceeds is dispatched to the proceeding by the seam and pools nothing."""
+    takes, and since B24p.19 a row that proceeds is dispatched to the proceeding by the seam and pools nothing. B28.13: a task whose sitting FOLLOWS its draw
+    (`VerbRow.sits_after_draw`, `covenant`) is priced by its draw, as every task is; the accept that follows is the other man's choice, not the maker's odds."""
     row = VERB_TABLE.get(act.verb)
-    if getattr(row, "proceeds", ()):
+    if row is not None and row.dealt_by_sitting():           # B28.13: a task whose sitting follows its draw is priced by the draw (the accept is the other's choice)
         return _believed_proceeding_chance(w, believer, act, bands)
     believed, claimants, target = _estimating(w, act, BELIEVED_ESTIMATE_ROLE)
     if believed is not None:                # a fight or a field: the believer's own estimate, the resolver sampled over the bands asked (B14.24, B20.13)
@@ -2537,7 +2553,7 @@ def _items_of(w: Any, p: Any, ctx: _Sitting, side: Optional[str], act: Any = Non
             out.append(Item(rec.id, matter_of_record(rec.kind), 1.0, source=p.id, origin=rec.id))     # a Record's origin is itself (`world_q.filings`' rule)
         elif t.kind == "hold" and t.object in w.offices:
             out.append(Item(t.id, "title", 1.0, source=p.id, about=t.object))
-        elif t.kind == "oblige" and not t.imposed and t.subject == p.id:
+        elif t.sworn and t.subject == p.id:                  # `Tenure.sworn`: an oath he swore; nor (B28.03) an obedience to a writ, which is no oath to show
             out.append(Item(t.id, "oath", 1.0, source=p.id, about=t.object))
     if ctx.topic is not None:
         full, decay = ctx.fx.get("confidence_default"), ctx.fx.claim_decay()
@@ -2583,11 +2599,15 @@ def _present(w: Any, p: Any, side: Optional[str], decides: bool, ctx: _Sitting, 
     attr = {k: float(mid if (v := (p.attributes or {}).get(descriptors.ATTRIBUTE_NAMES[k])) is None else v)
             for k in _SIX}
     shares = tuple(x for x in (ctx.for_id, ctx.against_id) if x is not None and ctx.factions[x] is not None and ctx.factions[x] == ctx.factions[p.id])
-    stake = bearing(p, ctx.bears, for_party=ctx.for_id, against_party=ctx.against_id, edges=p.tenures, shares=shares)
+    # B28.35 (ED-SC-0067): HOW HE HEARS reads his REGARD for each person of the room (`tie`'s `fx`), from `p`, the person as this pass sees him (a
+    # reader's `_Believed` shell holds no ledger, so it reads none). The builder's other `tie` reads -- the recusal (`conflict`), the opposed man
+    # and the arranger's lean -- take `w.persons` whoever reads, so they stay on the stored stance: a ledger read there would hand a chooser's
+    # believed odds another man's ledger (F8).
+    stake = bearing(p, ctx.bears, for_party=ctx.for_id, against_party=ctx.against_id, edges=p.tenures, shares=shares, fx=fx)
     care = person_care(p)
     care = (_clip01(care[0] + ctx.strife["care_want"]) if p.pursuits else care[0], care[1], care[2])
     bonds = tuple((q, b) for q in ctx.room if q != p.id
-                  and (b := tie(p, q, edges=p.tenures, shared_faction=ctx.factions[q] is not None and ctx.factions[q] == ctx.factions[p.id])))
+                  and (b := tie(p, q, edges=p.tenures, shared_faction=ctx.factions[q] is not None and ctx.factions[q] == ctx.factions[p.id], fx=fx)))
     start = fx.get("start_step") * (ltr_sum(stake) / BEARING_PARTS) + (ctx.presume if decides and side is None else 0.0)
     if decides and ctx.lean is not None:
         top = _top_seat(w, p.id)
@@ -2637,6 +2657,21 @@ def bench_reading(w: Any, viewer: str, sitting: str, seat: str, sign: int) -> in
     d = draw_factory(w.world_seed, lambda: w.tick)(viewer, f"bench_read:{sitting}:{seat}")
     attunement = (w.persons[viewer].attributes or {}).get(descriptors.ATTRIBUTE_NAMES["attunement"])
     return composition.require(BENCH_READ_ROLE)(proceeding_dials(w.fixtures), attribute_midpoint() if attunement is None else attunement, sign, d)
+
+
+def _accuser(w: Any, matter: str) -> Optional[str]:
+    """B28.35: WHO ACCUSES THE DOCKETED `matter`, a person the world holds, else `None`: the `accuser` its case file names (`world_q.case_file_for`;
+    S-R04.c3.04: `open_case` writes the opener, so the file says whose charge it holds), else, for a carried petition (its own case file, which names
+    no accuser), the person who holds it (`hold_force`: the petitioner holds his petition, #453). A matter on no docket, or a file nobody holds, has none."""
+    filed = _world_q.case_file_for(w, matter)
+    if filed is None:
+        return None
+    said = w.records[filed].subject_matter
+    named = said.get("accuser") if isinstance(said, dict) else None
+    if named is None:
+        held = _world_q.hold_force(w, filed)
+        named = held.subject if held is not None else None
+    return named if named in w.persons else None
 
 
 def proceeding_input(w: Any, claimants: list, *, verb: str, subject: Optional[str], topic: Optional[str], effort: int, row: dict,
@@ -2693,7 +2728,20 @@ def proceeding_input(w: Any, claimants: list, *, verb: str, subject: Optional[st
     rite = _rite_of(fx, verb, row, effort, regime, strife)
     moves, close = dict(rite.moves), rite.close
     bench = _bench_of(w, venue, topic, row["authority"]) if close in ("bench", "declared") else []
-    # a speech put to no man (`speak` at a sitting, a self-plea) is put to the presiding seat of the row's own bench, who is the one addressed
+    # B28.35 (ED-SC-0067): THE SELF-PLEA IS OPPOSED BY ITS ACCUSER. Where the subject is the bearer himself (`speak {subject: himself}`, the row's
+    # `subject_may_be_self`), the other party is his accuser (`_accuser`: whom the docketed matter's case file names, else who holds the carried
+    # petition), else the presiding seat of the row's bench, who is then a party who also decides (V2 p2 §A.1; A-139: being a party is a stake).
+    # He is seated as any other party is (`add`, below: a decider in an `exchange`), so his opposition is his Will plus his rank, as any
+    # listener's (A-137), and his stake is a party's (`bearing`'s floor). `contest_input`'s rule stands: nobody opposes HIMSELF -- an accuser who
+    # is the pleader, or a pleader who is the only seat, is passed over. A reader's believed odds read him as the ordinary man (`_Believed`) unless
+    # the reader is he. [ASSUMPTION; medium; Jordan to correct; revert: delete this block and `_accuser` -- the plea is then put to the presiding
+    # seat as the one addressed, no party (B24p.19); basis: B28.34's row (5), the accuser on `DocketItem.petition`, else the bench; an accuser
+    # need not be at the venue]
+    if aid is None and subject is not None and subject == fid:
+        accuser = _accuser(w, subject)
+        aid = accuser if accuser is not None and accuser != fid else next(
+            (x for x in sorted(_bench_of(w, venue, topic, row["authority"]), key=lambda x: (-_power(w, x, regime)[1], x)) if x != fid), None)
+    # a speech put to no man (`speak` at a sitting on a matter that is no person; a self-plea is opposed, above) is put to the presiding seat of the row's own bench, who is the one addressed
     # [ASSUMPTION; Jordan to correct: B24p.19 -- the abridged row (`abridged()`) keeps its authority but no bench, so the speaker would sit alone (`refused[one_character]`)]
     # he is the one addressed and decides, but he is NOT a party (no side, never `against_id`): a party's stake floor is the party's, not his (V2 p4 §L 2)
     addressed = None

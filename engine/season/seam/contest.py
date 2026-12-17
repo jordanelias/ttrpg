@@ -141,6 +141,26 @@ def grade(w: World, claimants: list[str], causes: list[str], route: dict, *,
     return _returned(out, f"the inquiry {verb!r}", f"inquiry {verb!r}")
 
 
+def sit(w: World, act: Any, route: dict, *, rng: Any, topic: Optional[str], effort: int = 0) -> Optional[dict]:
+    """B28.13 (`IS-B2-SC-05` steps 2, 3): THE SITTING A DRAWN TASK OPENS AFTER ITS DRAW -- the provider's result for the proceeding the act's `proceeds:` cell names
+    (`world_q.proceeding_row`), or `None` where the provider refused the room (`refused[<key>]`: a party gone, a row unlawful under the constitution in force): the act
+    then stands on its draw alone (also for a `PARTY-GAP`). The two sides are the maker (the bearer) and the person on the row's counterparty operand (`VerbRow.opponent_operand`); the matter
+    is `topic`. `route` is the act's `graded_tasks` row, whose `provider:` runs the sitting by the same keyword `contest()` hands it (`proceeds=`), so the sitting is
+    built, called and read by the one owner (`sigma._resolve_proceeding`) and no verb is named here. The caller decides WHETHER to sit (`loop/resolve.py::_sat`);
+    `rng` is the act's own `sitting:<act id>` stream, so the draw it follows does not move."""
+    from ..manifest import call as _provider_for
+    _run = _provider_for("contest", route.get("provider"))
+    if _run is None:
+        raise Unspecified(f"the sitting of {act.verb!r} routes to provider {route.get('provider')!r}, which nobody registered", "S43",
+                          needs="the `graded_tasks` row's `provider:` naming a registered provider", law="S43 -- a missing provider is a startup failure with a name in it")
+    row = VERB_TABLE[act.verb]
+    payload = act.payload if isinstance(act.payload, dict) else {}
+    first_heard, cited, over = hearing_terms(w, act)
+    out = _run(w, [act.actor, payload.get(row.opponent_operand())], [act.id], None, verb=act.verb, subject=payload.get("subject"), rng=rng,
+               effort=effort, proceeds=proceeding_row(w, act), topic=topic, first_heard=first_heard, cited=cited, answered_over=over, act=act)
+    return out if out.get("status") in ("RESOLVED", "IMPASSE") else None      # a sitting held (an accept, a withdrawal, or nobody accepted); any other status held none
+
+
 def find_trail(w: World, a: Any, e: Any) -> tuple:
     """v9 FI-02 + FI-03 (`SM-3`, `ED-FI-0002`): WHAT AN EVENT AN ACT PRODUCED UNCOVERS, through the
     `inquiry` role -- `((trail event id, terms shown), ...)`, or `()`.

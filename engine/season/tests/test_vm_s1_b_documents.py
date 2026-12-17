@@ -279,3 +279,187 @@ def test_terms_that_lean_against_the_man_they_bind_are_harder_to_draw_up_while_t
         return n
     assert lost("record.forged", 1.0) > lost("record.forged", 0.0), "terms the counterparty condemns were no harder to draw up"
     assert lost("keeps the peace", 1.0) == lost("keeps the peace", 0.0), "terms he does not condemn moved with the step"
+
+
+# ======================================================================================
+# B28.03 (S1-B §2) -- an order is obeyed, botched, evaded or defied by a draw; obeying and defying leave different worlds, and the issuer holds the answer
+# ======================================================================================
+from ..queries.world_q import issuer_of, issuing_seat               # noqa: E402
+from ..state.carriers import Event                                  # noqa: E402
+from ..state.gate import is_sworn_to, purview_reaches               # noqa: E402
+from ._commit_helpers import _planted                               # noqa: E402
+
+ORDER = "rec_b28_order"
+OBEY, DEFY = "comply", "evade / defy"
+FAILURE, OVERWHELMING = BANDS[Degree.FAILURE], BANDS[Degree.OVERWHELMING]
+BYSTANDER = "p_low"                                                 # sent to `D` with the Duke: with the issuer, never with the King
+
+
+def _ordered(seed: int = 1, making: str = "dispensation.issued", issuer_away: bool = False):
+    """The King holds a writ addressed to him, its content claim in his ledger and the Duke's own (`doer`: the maker, what `suspicions` pairs an answer with); the log says the Duke
+    made it through his seat (`issuing_seat`, `issuer_of`). With `issuer_away` the
+    Duke and the bystander stand at the duchy's rung `D`, outside the King's settlement `S` (so neither sees him, nor hears of a strife opener there, B51.12). `making` is the kind of the Event that minted it (the deed the complier values)."""
+    from dataclasses import replace
+    from ..harness import probes as P
+    from .test_in10_record_operands import _content_claim
+    w, d = _world()
+    w.world_seed = seed
+    terms = {"terms": "S", "to": [OTHER], "at": None, "force": None}
+    _hold_document(w, w.persons[OTHER], "dispensation", terms, rec_id=ORDER)
+    w.persons[DUKE].ledger.append(replace(_content_claim("c_b28_made", DUKE, ORDER, "dispensation", terms), doer=DUKE))     # his own content claim of the writ he made
+    w.acts.append(Act(id="b28_issue", actor=DUKE, verb="issue", via=SEAT, payload={"subject": "S", "to": OTHER}))
+    w.log.append(Event("ev_b28_issue", making, [P.apparatus_receipt(w, ORDER, "set", "Record")], ["b28_issue"], w.tick))
+    if issuer_away:
+        for t in (*w.persons[DUKE].tenures, *w.persons[BYSTANDER].tenures):
+            if t.live and t.kind in ("contain", "reside"):
+                t.object = "D"
+    assert issuing_seat(w, ORDER) == SEAT and issuer_of(w, ORDER) == DUKE
+    return w, d
+
+
+def _answer(w, d, verb, band=None, monkeypatch=None):
+    if band is not None:
+        monkeypatch.setattr(SeasonDriver, "_grade", _planted(verb, band)[1])
+    out = _resolve(w, d, Act(id="b28_answer", actor=OTHER, verb=verb, payload={"subject": ORDER}))
+    d.witness(mint_token(w, WriteClass.INTERIOR), out)
+    return out
+
+
+def _obediences(w):
+    return [t for t in w.persons[OTHER].tenures if t.kind == "oblige" and t.object == SEAT and t.live]
+
+
+def test_an_order_is_answered_at_three_or_more_bands_over_20_seeds():
+    for verb in (OBEY, DEFY):
+        bands, checked = set(), 0
+        for seed in range(20):
+            w, d = _ordered(seed)
+            out = _answer(w, d, verb)
+            assert out and all(e.degree in BANDS.values() for e in out), (verb, seed, [(e.kind, e.degree) for e in out])
+            bands.add(out[0].degree)
+            checked += 1
+        assert checked >= 20
+        assert len(bands) >= 3, (verb, bands)
+
+
+def test_obeying_and_defying_leave_different_worlds_and_the_distant_issuer_holds_the_answer(monkeypatch):
+    """S1-B §2's falsifier, band by band: a won obedience opens an obedience `oblige` to the issuing seat at the band, for the writ's term (half at Partial); a won defiance opens
+    none and is held against the King by the issuer (`person_q.suspicions`, the read a defiance feeds); a lost draw of either opens nothing and feeds no suspicion. Every answer,
+    and every lost draw, reaches the Duke standing at `D`, out of the King's sight, as a claim about the writ; the bystander standing with the Duke, who is no party, learns none.
+    The writ stays in the King's hand throughout."""
+    seen = 0
+    for verb in (OBEY, DEFY):
+        for deg, band in BANDS.items():
+            w, d = _ordered(issuer_away=True)
+            out = _answer(w, d, verb, band, monkeypatch)
+            kinds = [e.kind for e in out]
+            assert world_q.hold_force(w, ORDER).subject == OTHER, (verb, band, "the writ left his hand")
+            held_against = person_q.suspicions(w.persons[DUKE]).get(OTHER, 0)
+            if deg == Degree.FAILURE:
+                assert kinds == [{OBEY: "compliance.failed", DEFY: "compliance.yielded"}[verb]], (verb, kinds)
+                assert not _obediences(w) and held_against == 0, (verb, band, held_against)
+            elif verb == OBEY:
+                assert kinds == ["compliance.given"], kinds
+                (ob,) = _obediences(w)
+                assert ob.obeyed and ob.degree == band and held_against == 0, (band, ob, held_against)
+                assert ob.term is not None and ob.term.matures_at - w.tick == (w.fixtures.get("oblige_term") // 2 if deg == Degree.PARTIAL else w.fixtures.get("oblige_term")), (band, ob.term)
+            else:
+                assert kinds == ["compliance.withheld"], kinds
+                assert not _obediences(w) and held_against == 1, (band, held_against)
+            assert any(c.subject == ORDER and c.predicate == kinds[0] for c in w.persons[DUKE].ledger), (verb, band, "the distant issuer does not hold the answer")
+            assert not any(c.predicate == kinds[0] for c in w.persons[BYSTANDER].ledger), (verb, band, "a bystander far from the King learned the answer")
+            seen += 1
+    assert seen == 8
+
+
+def test_an_obedience_does_not_widen_the_seats_purview(monkeypatch):
+    """S1-B §2: the King holds a seat at the realm's rung `R`, which the Duke's seat (at `D`) does not reach. Obeying the Duke's writ opens an `oblige` to the Duke's seat, and the seat still
+    does not reach `R`, nor is the King sworn to it. CONTROL: the same edge sworn as an oath (no `OBEYED_WRIT`) does hand the seat the King's ground."""
+    from dataclasses import replace
+    from ..state.carriers import Tenure
+    w, d = _ordered()
+    w.offices["off_b28_k"] = replace(w.offices[SEAT], id="off_b28_k", rung="R")
+    w.add_tenure(Tenure("t_b28_k", OTHER, "off_b28_k", "hold", since=0))
+    duke_seat = w.offices[SEAT]
+    assert not purview_reaches(w, duke_seat, "R")
+    _answer(w, d, OBEY, SUCCESS, monkeypatch)
+    assert len(_obediences(w)) == 1 and _obediences(w)[0].obeyed
+    assert not purview_reaches(w, duke_seat, "R"), "an obedience handed the issuing seat the complier's ground"
+    assert not is_sworn_to(w, OTHER, SEAT), "an obedience reads as an oath"
+    w.add_tenure(Tenure("t_b28_oath", OTHER, SEAT, "oblige", since=w.tick))
+    assert purview_reaches(w, duke_seat, "R") and is_sworn_to(w, OTHER, SEAT), "the control: an oath to the seat does reach his ground"
+
+
+def test_an_order_whose_making_the_complier_condemns_is_harder_to_obey_while_the_step_is_on():
+    """S1-B's `violated` term on the SHIPPED step: the botch count over 60 seeds of an obedience to a writ whose making the King's own pursuits condemn rises with `unwelcome_step`,
+    and does not move with it for a writ he does not condemn; a DEFIANCE of the condemned writ is no harder at any step (the term prices an obedience, `sigma._obeys_a_writ`).
+    The dealt roll must be handed the act, or the term reads 0 whatever the step."""
+    def lost(verb, making, step):
+        n = 0
+        for seed in range(60):
+            w, d = _ordered(seed, making)
+            w.fixtures = w.fixtures.sweep("unwelcome_step", step)
+            w.persons[OTHER].pursuits = {"doctrine": 5}
+            n += _answer(w, d, verb)[0].degree == FAILURE
+        return n
+    assert lost(OBEY, "terms.distorted", 1.0) > lost(OBEY, "terms.distorted", 0.0), "an order he condemns was no harder to obey"
+    assert lost(OBEY, "dispensation.issued", 1.0) == lost(OBEY, "dispensation.issued", 0.0), "an order he does not condemn moved with the step"
+    assert lost(DEFY, "terms.distorted", 1.0) == lost(DEFY, "terms.distorted", 0.0), "a defiance was priced by the obedience's term"
+
+
+# ======================================================================================
+# B28.03, R04.c3/3 review -- an obedience is no oath to the readers that mean one (`state/carriers.py::Tenure.sworn`)
+# ======================================================================================
+from ..loop.effects_economy import _renewals                        # noqa: E402
+from ..state.carriers import Claim, Tenure, Term                    # noqa: E402
+
+
+def _runs_out(monkeypatch, how):
+    """The King, believing the Duke holds the seat, either obeys the Duke's writ (`"obey"`), swears the seat an oath of the obedience's own term (`"swear"`, the
+    control), or does neither (`None`); the season ticks on to that term's end and MATTER runs, closing what matured. Returns the world and the King's edge, if any."""
+    w, d = _ordered()
+    if how == "obey":
+        _answer(w, d, OBEY, SUCCESS, monkeypatch)
+    elif how == "swear":
+        w.acts.append(Act(id="b28_sw", actor=OTHER, verb="oblige", payload={"subject": SEAT}))     # the act that opened the oath, which its lapse names as cause
+        w.add_tenure(Tenure("t_b28_sworn", OTHER, SEAT, "oblige", since=w.tick, term=Term(w.tick + w.fixtures.get("oblige_term"), "b28_sw")))
+    w.persons[OTHER].ledger.append(Claim("c_b28_held", OTHER, SEAT, person_q.HELD_BY_PREDICATE, DUKE, w.tick, "own", 100, "own", 0))
+    edges = [t for t in w.persons[OTHER].tenures if t.kind == "oblige" and t.object == SEAT]
+    w.tick += w.fixtures.get("oblige_term")
+    d.matter(mint_token(w, WriteClass.MATTER), [])
+    return w, edges
+
+
+def test_an_honoured_writ_that_runs_out_is_no_due_unmet_at_the_issuers_door(monkeypatch):
+    """`person_q.dues_unmet` counts an OATH's term lapsing unrenewed against the holder he believed held the seat, and `regard_parts` lowers his regard by it. An OBEDIENCE that
+    runs its writ's term out is the order honoured: the King's regard for the Duke reads exactly as in the world where he never obeyed. CONTROL: an oath of the same term,
+    lapsing the same way, does count, so the reader is not blind to the lapse."""
+    fx = DEFAULT_FIXTURES
+    window = fx.get("estimate_window_seasons")
+    assert fx.get("dues_valence") > 0, "the dues addend is off: nothing below could move"
+    read = {}
+    for how in ("obey", None, "swear"):
+        w, edges = _runs_out(monkeypatch, how)
+        assert len(edges) == (0 if how is None else 1), (how, edges)
+        for t in edges:
+            assert not t.live and t.until >= t.term.matures_at and t.obeyed == (how == "obey"), (how, t)     # the term ran out: MATTER closed it
+        king = w.persons[OTHER]
+        read[how] = (person_q.dues_unmet(king, DUKE, window), person_q.regard_parts(king, DUKE, fx).dues)
+    assert read["swear"][0] == 1 and read["swear"][1] < 0, ("the control: a lapsed oath is no due unmet", read)
+    assert read["obey"] == read[None] == (0, 0.0), ("an honoured writ reads as a due unmet at the issuer's door", read)
+
+
+def test_upkeep_renews_an_oath_to_the_seat_and_never_an_obedience_to_its_writ(monkeypatch):
+    """`_renewals` (a `transfer` through the seat, out of its rung, to where its obligees stand) renews the seat's oaths' terms. The King owes the Duke's seat an obedience
+    (he obeyed its writ) and an oath of the same term; a payment covering both renews the oath alone -- the obedience runs to its writ's term."""
+    w, d = _ordered()
+    _answer(w, d, OBEY, SUCCESS, monkeypatch)
+    (ob,) = _obediences(w)
+    w.acts.append(Act(id="b28_sw", actor=OTHER, verb="oblige", payload={"subject": SEAT}))
+    oath = Tenure("t_b28_sworn", OTHER, SEAT, "oblige", since=w.tick, term=Term(ob.term.matures_at, "b28_sw"))
+    w.add_tenure(oath)
+    src, dst = w.offices[SEAT].rung, world_q.home_of(w)[OTHER]
+    assert src != dst, (src, dst)
+    pay = Act(id="b28_pay", actor=DUKE, verb="transfer", via=SEAT, payload={"from": src, "to": dst, "kind": "grain", "amount": 10})
+    renewed = [t.id for t, _term in _renewals(w, pay, src, dst, 10)]
+    assert renewed == [oath.id], ("upkeep renewed an obedience, or no oath", renewed)

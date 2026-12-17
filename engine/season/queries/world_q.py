@@ -56,6 +56,11 @@ from .clock import ClockEvent, SittingEvent, clock_fold  # B21d.02/.03: the one 
 from ..data.verbs import DISPOSAL_EVENTS                 # B21d.03: the determination's kind, `determine`'s disposal
 from ..data.rosters import FABRIC_NEWS, PERSON_SIDE_TRIGGERS, TRIGGER_BANDS, band_reached, church_faction, is_season_count   # B21d.06: the bands the triggers read, and the Church
 from ..data.rosters import RECORD_CLASS, record_subclass      # v12 B25.15: the qualified Record class `_stamped` stamps beside the bare one
+# v12 B32.04: the readers of an instrument -- the forms, the content key naming one, the deed kind's one verb, and the person-side sides, ground and reading.
+from ..data.instruments import INSTRUMENTS, Form  # noqa: F401  (`Form`: `instrument_of`'s return type)
+from ..data.rosters import FORM_KEY, FORM_KIND, REFERENT_CLASSES, record_qualifier
+from ..data.verbs import KIND_VERB
+from .person_q import instrument_ground, instrument_parties, kept
 from ..data.arrangements import determining_arrangement                # B21d.06: the sittings breakdown counts
 from .person_q import commanded_read      # v16 S-R04.c2.01: the men a seat of his may order, as his own state names them (`errands`)
 from .person_q import DUTY_OATHS, DUTY_PROBATION, SOVEREIGN_FACTION, TIE_KIND, containing_rung_of, believed_breakdown, believed_clock   # B21d.06: the sovereign's faction; the believed folds; B12c.18: the oath's kind
@@ -75,7 +80,7 @@ from ..data.verbs import (
 )
 from ..data.verbs import VANTAGE_CLASS            # B26.15 close: `surveil`'s class
 from ..data.verbs import DELIVERY_SOURCED, TERMS_DRAFTED          # B28.02: the rows a document is tendered by (`served`'s kinds); B28.09: the rows that draw up a covenant's terms
-from ..data.verbs import CHALLENGE_ANSWER_KINDS, CHALLENGE_DECLINED_KIND   # B28.06: what answers a challenge, and what one unanswered reads as; moved to `data/verbs.py`, re-bound by name
+from ..data.verbs import CHALLENGE_ANSWER_KINDS, CHALLENGE_DECLINED_KIND, CITATION_LAPSED_KIND   # B28.33: and what an unanswered citation reads as; B28.06: what answers a challenge, and what one unanswered reads as; moved to `data/verbs.py`, re-bound by name
 from ..data.verbs import RESTIVE_CLASS             # v16 B38.84: the riot-place class the `restive` term stamps
 from ..data.verbs import ASKED_KIND, ASKED_SOURCE, ASKER_CLASS, TOPIC_OPERAND   # v12 B25.14: the asked question (`asked_questions`)
 from ..gaps import Forbidden, InstrumentDefect, Unspecified
@@ -2585,7 +2590,7 @@ def _guard_posts(w: World, rung_id: str, besides: Optional[str] = None) -> dict:
     out: dict = {}
     for s in seats:
         for t in sworn_to(w, s):
-            if not t.imposed and t.subject in here:
+            if t.sworn and t.subject in here:          # `Tenure.sworn`: a guard is a sworn man; a sentence is none, nor (B28.03) an obedience to the seat's writ
                 out.setdefault(t.subject, s)
     return out
 
@@ -2720,7 +2725,8 @@ def admits_audience(w: World, actor: str, rung: str) -> bool:
         return True
     # Limbs 3 and 4 ask `purview_reaches` of ONLY the seats the actor is sworn to / holds a writ from, not of
     # every office in the table (each call walks `w.tenures`, so the all-offices set was offices x tenures).
-    if any(t.kind == "oblige" and t.live and t.subject == actor and not t.imposed
+    # Limb 3 asks an OATH (`Tenure.sworn`): an obedience to the seat's writ (B28.03) is no oath -- the writ he holds is limb 4's.
+    if any(t.sworn and t.live and t.subject == actor
            and t.object in w.offices and purview_reaches(w, w.offices[t.object], rung)
            for t in w.tenures):
         return True
@@ -3308,7 +3314,7 @@ def seat_people_at(w: World, via: str, rid: str) -> list[str]:
     TRACE.query("seat_people_at", "resolver")
     faction = seat_faction(w, via)
     people = mustered(w, rid, faction) if faction else []
-    sworn = [t.subject for t in sworn_to(w, via) if not t.imposed and t.subject in w.persons]    # an IMPOSED oblige (a sentence) is no oath
+    sworn = [t.subject for t in sworn_to(w, via) if t.sworn and t.subject in w.persons]    # `Tenure.sworn`: an IMPOSED oblige (a sentence) is no oath, nor (B28.03) an obedience to the seat's writ
     if sworn:
         present = set(_present_in(w, _subtree(w, rid)))
         people += [p for p in dict.fromkeys(sworn) if p in present and p not in people]
@@ -5781,7 +5787,7 @@ def _sworn_retainers(w: World, p: Person) -> list:
     """`sworn`: the persons with a live, SWORN `oblige` to a seat `p` holds, by `state/gate.py::sworn_to` (the walk
     `establishment_of` composes on). An IMPOSED oblige is a sentence, not an oath (`state/carriers.py` `Tenure.imposed`;
     `state/gate.py` filters it too): a person sentenced to serve a seat is not offered as its holder's continuation."""
-    return [t.subject for s in w.seat_holds(p.id) for t in sworn_to(w, s.object) if not t.imposed]
+    return [t.subject for s in w.seat_holds(p.id) for t in sworn_to(w, s.object) if t.sworn]     # `Tenure.sworn`: nor (B28.03) an obedience to the seat's writ
 
 
 #: One reader per `rosters.yaml: continuation_ties` member: `(w, p) -> [person id]`. The roster fixes WHICH ties
@@ -5930,18 +5936,44 @@ def challenge_declined_by(w: World, rid: str) -> Optional[str]:
     rec = w.records.get(rid) if isinstance(rid, str) else None
     if rec is None or rec.kind != CHALLENGE_KIND:
         return None
+    return _served_unanswered(w, rec, CHALLENGE_ANSWER_KINDS)
+
+
+def _served_unanswered(w: World, rec, answers: frozenset) -> Optional[str]:
+    """THE ONE BODY of `challenge_declined_by` and `citation_lapsed_by`: the first addressee of `rec` it was served on (`served_at`) at least `Fixtures.challenge_answer_ticks`
+    ticks ago whose own ledger holds no claim of his own doing about it of a kind in `answers`, and whose window no earlier ripening of the Record has already read; else `None`."""
+    rid = rec.id
     for pid in addressees_of(rec.subject_matter):
         at = served_at(w, rid, pid)
         if at is None:
             continue
         due = at + w.fixtures.get("challenge_answer_ticks")
         p = w.persons.get(pid)
-        if p is None or due > w.tick or any(c.doer == pid and c.subject == rid and c.predicate in CHALLENGE_ANSWER_KINDS for c in p.ledger):
+        if p is None or due > w.tick or any(c.doer == pid and c.subject == rid and c.predicate in answers for c in p.ledger):
             continue
         if any(x.kind == STAGE_MATURED_KIND and due <= x.emitted_at < w.tick and any(c.subject == rid for c in x.changes) for x in w.log):
             continue
         return pid
     return None
+
+
+def is_citation(w: World, rec) -> bool:
+    """v16 R04.c3 B28.33 (CR-61's citation clause): IS `rec` A CITATION -- a `dispensation` whose `terms` names a case file (a Record of `CASE_KIND`), which `open_case` draws up
+    beside the file, addressed to the party (`loop/effects_information.py::_eff_open_case`). Read off the Record's own content, never off the verb that made it."""
+    content = getattr(rec, "subject_matter", None)
+    terms = content.get("terms") if getattr(rec, "kind", None) == "dispensation" and isinstance(content, dict) else None
+    return isinstance(terms, str) and getattr(w.records.get(terms), "kind", None) == CASE_KIND
+
+
+def citation_lapsed_by(w: World, rid: str) -> Optional[str]:
+    """THE PARTY WHOSE CITATION `rid` NOW READS AS LAPSED (v16 R04.c3 B28.33; CR-61: "an unserved warrant lapses visibly"), or `None` -- `challenge_declined_by`'s reading on a
+    citation (`is_citation`): served on him at least `challenge_answer_ticks` ago, and no answer of his own doing to it (`WRIT_ANSWERED_KINDS`: he neither complied nor
+    evaded or defied it, each of which is a deed already). Asked by WITNESS when MATTER ripens a stage of the Record. [ASSUMPTION; medium; Jordan to correct -- basis: one
+    window for a served paper's answer, the challenge's; revert: a window of its own.]"""
+    rec = w.records.get(rid) if isinstance(rid, str) else None
+    if rec is None or not is_citation(w, rec):
+        return None
+    return _served_unanswered(w, rec, WRIT_ANSWERED_KINDS)
 
 
 def writs_inherited(w: World, p: Person) -> tuple:
@@ -7153,6 +7185,146 @@ def _party_to(w: World, rid, who: str) -> bool:
     return who in ((to,) if isinstance(to, str) else to or ()) or getattr(_creating_act(w, rid), "actor", None) == who
 
 
+# ---------------------------------------------------------------------------
+# v12 B32.04 (COL_A edits 5, 7; SYN_A §4 rows 1-3): THE READERS OF AN INSTRUMENT -- a `dispensation` whose content names an `instruments.yaml` form (`FORM_KEY`).
+# They store nothing. `dues` and `breaches` are standing occasions in `vacancies`' shape, spliced by `questions_for`; each asks `in_force` and nothing else
+# whether the instrument still binds. SYN_A's `owed` (an amount less what was paid) is NOT here: no act writes an amount into an instrument yet (`amounts`),
+# so a due is met by one deed of its kind in its period.
+# ---------------------------------------------------------------------------
+
+def instrument_of(w: World, record_id) -> "Optional[Form]":
+    """THE FORM A DISPENSATION NAMES (COL_A edit 5), or `None` -- no Record, another kind, or content naming no form the registry holds (a bare decree)."""
+    rec = w.records.get(record_id) if isinstance(record_id, str) else None
+    content = getattr(rec, "subject_matter", None)
+    if rec is None or rec.kind != FORM_KIND or not isinstance(content, dict):
+        return None
+    return INSTRUMENTS.get(content.get(FORM_KEY))
+
+
+def made_at(w: World, record_id) -> Optional[int]:
+    """THE TICK AN INSTRUMENT WAS MADE: its creating Event's (`World.first_event_naming`, `issuing_seat`'s read), `None` for a Record no Event made."""
+    e = w.first_event_naming(record_id) if isinstance(record_id, str) else None
+    return e.emitted_at if e is not None else None
+
+
+def clauses_binding(w: World, record_id, pid) -> tuple:
+    """THE `due` CLAUSES OF AN INSTRUMENT THAT BIND `pid` (COL_A edit 5): those whose `by:` side he stands on -- the grantor its maker (`issuer_of`), the grantee
+    each person its `to` names (`person_q.instrument_parties`, the one reading of the sides). `()` for a Record that names no form."""
+    form = instrument_of(w, record_id)
+    if form is None:
+        return ()
+    sides = instrument_parties(w.records[record_id].subject_matter, issuer_of(w, record_id))
+    return tuple(c for c in form.due if pid in sides[c.by])
+
+
+def in_force(w: World, record) -> bool:
+    """DOES THE INSTRUMENT STILL BIND (SYN_A §4 row 2; COL_A edit 7): the one reading `dues` and `breaches` ask.
+      * A covenant-made form binds while its parties keep their word (`covenant_in_force` above 0, B28.09's one reader of *in force*).
+      * Its term: with a `term`, it runs `term` seasons from its making; with none, a covenant runs while the word is kept and a writ while a stage of the
+        Record is unmatured (`a_stage_unmatured`: `Record.stages` is the writ's term, matured at MATTER; no MATTER pass is added).
+      * Once the term has run, a form whose `lapse` is `stands` still binds; one whose `lapse` is `reverts` does not -- re-making it is a new instrument.
+    `False` for a Record that names no form or that no Event made. [ASSUMPTION; medium; Jordan to correct -- basis: SYN_A's "unmatured `Record.stages` for an
+    issue-made one" read as the term of a form that states none; revert: ignore `term`.]"""
+    rec = record if not isinstance(record, str) else w.records.get(record)
+    form = instrument_of(w, getattr(rec, "id", None))
+    made = made_at(w, getattr(rec, "id", None))
+    if form is None or made is None:
+        return False
+    covenant = form.made_by == "covenant"
+    if covenant and covenant_in_force(w, rec.id) <= 0:
+        return False
+    if form.term is not None:
+        running = w.tick < made + form.term
+    else:
+        running = covenant or a_stage_unmatured(w, rec)
+    return running or form.lapse == "stands"
+
+
+def _instruments_known(w: World, p: Person) -> tuple:
+    """THE FORMED INSTRUMENTS `p` KNOWS OF, sorted (FA-P1's `writs_addressed` test, COL_A edit 5): those he holds on a live `hold`, and those whose content claim his
+    own ledger holds."""
+    ids = {t.object for t in p.tenures if t.kind == "hold" and t.live and t.object in w.records}
+    ids |= {c.subject for c in p.ledger if content_kind(c) == FORM_KIND and c.subject in w.records}
+    return tuple(sorted(rid for rid in ids if instrument_of(w, rid) is not None))
+
+
+def _due_place(rec, clause) -> Optional[str]:
+    """THE PLACE A `due` CLAUSE IS DONE TO: `grantor_rung` the rung the instrument was drawn up at (`Record.rung`, the exercised seat's), `grant_ground` the place
+    its `at` names (`person_q.instrument_ground`); `None` where it names none."""
+    if clause.to == "grantor_rung":
+        return rec.rung
+    return next(iter(sorted(instrument_ground(clause.to, rec.subject_matter))), None)
+
+
+def _deed_done(w: World, pid, kind: str, target: str, lo: int, hi) -> bool:
+    """IS THERE A MATCHING DEED (COL_A edit 5): an Event of `kind`, emitted in `[lo, hi)`, whose causing act's actor is `pid` and whose act names `target` among its
+    operands (an act's place is one of its operands -- `transfer`'s `to`, a `found`'s `at` -- so no verb is named here)."""
+    for e in w.log:
+        if e.kind != kind or e.emitted_at < lo or (hi is not None and e.emitted_at >= hi):
+            continue
+        act = causing_act(w, e)
+        if act is not None and act.actor == pid and target in (act.payload or {}).values():
+            return True
+    return False
+
+
+def _due_class(w: World, kind: str, target: str) -> Optional[str]:
+    """THE CLASS A DUE'S PLACE IS STAMPED AS: the class the row that does the deed forms on (`KIND_VERB`'s row's `referent_class`: `Needy` for `transfer.made`, so
+    `transfer` forms on the place he owes), where that is a formation class and not a qualified Record class; else the collection the world holds it in
+    (`World.class_of`). [ASSUMPTION; medium; Jordan to correct -- basis: COL_A's "classed by `referent_classes`" read as the class the performing verb declares,
+    `upkeep_due`'s `Needy` precedent; revert: stamp `World.class_of` alone.]"""
+    row = VERB_TABLE.get(KIND_VERB.get(kind))
+    cls = getattr(row, "referent_class", None)
+    if cls and record_qualifier(cls) is None and cls in REFERENT_CLASSES:
+        return cls
+    return w.class_of(target)
+
+
+def dues(w: World, p: Person) -> tuple:
+    """WHAT `p` OWES AND HAS NOT YET DONE THIS PERIOD (COL_A edit 5; SYN_A §4 row 1), `vacancies`' shape: for each instrument he knows of (`_instruments_known`) that
+    is in force (`in_force`), each `due` clause binding him (`clauses_binding`) with no matching deed of his in its current period -- `[made + k*every,
+    made + (k+1)*every)`, or `[made, ...)` for `once` -- the place it is owed to, as `(id, class)` (`_due_class`). Whether he performs is his own choice;
+    the deed is the performing verb's own draw. `()` for nearly everyone."""
+    out = []
+    for rid in _instruments_known(w, p):
+        rec = w.records[rid]
+        binding = clauses_binding(w, rid, p.id)
+        if not binding or not in_force(w, rec):
+            continue
+        made = made_at(w, rid)
+        for clause in binding:
+            target = _due_place(rec, clause)
+            if target is None or w.class_of(target) is None:
+                continue
+            if clause.every is None:
+                lo, hi = made, None
+            else:
+                lo = made + max(0, w.tick - made) // clause.every * clause.every
+                hi = lo + clause.every
+            if not _deed_done(w, p.id, clause.kind, target, lo, hi):
+                out.append((target, _due_class(w, clause.kind, target)))
+    return tuple(dict.fromkeys(out))
+
+
+def breaches(w: World, p: Person) -> tuple:
+    """THE OTHER PARTY OF EACH INSTRUMENT `p` READS AS BROKEN (COL_A edit 5), sorted: for each instrument in force that he is party to -- its maker, or a person its
+    `to` names -- and whose content claim his own ledger holds, where `person_q.kept` over that claim's content is below 0, the parties on the other side.
+    The judgement is his own ledger's alone (`kept`); the world supplies only who made it and when. A bystander, whatever he has heard, is party to nothing.
+    The conferred seat COL_A also names is not stamped: no form here confers one (`instruments.yaml`'s header)."""
+    out = set()
+    for rid in _instruments_known(w, p):
+        rec = w.records[rid]
+        content = next((content_said(c) for c in reversed(p.ledger) if c.subject == rid and content_kind(c) == FORM_KIND), None)
+        maker = issuer_of(w, rid)
+        if content is None or not in_force(w, rec):
+            continue
+        sides = instrument_parties(content, maker)
+        others = sides["grantee"] if p.id in sides["grantor"] else sides["grantor"] if p.id in sides["grantee"] else ()
+        if others and kept(p, content, maker, made_at(w, rid), w.tick) < 0:
+            out.update(o for o in others if o != p.id and o in w.persons)
+    return tuple(sorted(out))
+
+
 def breach_par(w: World) -> float:
     """THE STRENGTH OF A PLAIN COVENANT (B28.09): an instrument drafted at Success between two men who gave their word at Success. A breach of one weighs in full; of a weaker one, in proportion. [ASSUMPTION; medium; Jordan to correct; revert: the weight is `confidence_default` for every breach.]"""
     return float(_UNDRAWN_FORCE * w.fixtures.get("degree_weight").get(DEGREE_LABEL[Degree.SUCCESS], 1.0))
@@ -7516,8 +7688,9 @@ def places_in_need(w: World, p: Person) -> tuple:
     if seats:
         known = ledger_names(p.ledger)
         homes = home_map(w)
+        # B28.03: NOT an obedience (`Tenure.obeyed`): `_renewals` renews none, so its man's place is no upkeep owed. A sentence stays as it was (`_renewals` clause 4 reads it).
         out.update(homes[t.subject] for t in w.tenures
-                   if t.kind == "oblige" and t.live and t.object in seats and t.subject in known and t.subject in homes)
+                   if t.kind == "oblige" and not t.obeyed and t.live and t.object in seats and t.subject in known and t.subject in homes)
     if not out:
         return ()
     giving = _giving_rungs(w, p, held)
@@ -8059,7 +8232,8 @@ OCCASION_TERMS = (
     "gathering",      # v14 B51.11: the holder enough of the persons under his seat are aggrieved toward, put to the counted only (`_gathered_at`, over `aggrieved_share`)
     "home_away", "whereabouts",                    # B22.06: where a man stands when away from home, and where his ledger puts a person he was told of
     "occupation", "withdrawal", "held",            # B23.04, S-R04.c4.05, B23.17 (below)
-    "party", "restrained", "accused",              # B32.24, B32.25, S-R04.c3.02 (below)
+    "party", "restrained", "accused",              # S-R04.c3.02, B32.24, B32.25 (below)
+    "breach", "due",                               # v12 B32.04: the other party of an instrument he reads as broken (`breaches`), and the places one has him owe a deed (`dues`)
     "defiance")       # v14 B51.15: the persons the holder's own ledger names as refusing or rising under a seat he holds, their rungs and Sites (`defiance_known`)
     # S-R04.c3.02: the accused a docket item names before his bench (`accused_before`); B32.24, B32.25: the persons before his bench (`parties_before`), and those restrained on his seats (`restrained_on_seats`)
     # B22.29: the places he may march on (`fields_in_reach`); B12c: the classed terms the material verbs added (each name its producer's noun); B25.05: the petition's matter, its addressees, and a petition held by its addressee
@@ -8812,6 +8986,9 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None, flows: Opt
              # v14 B21s.03 (D-33; c_famine BS-9 [ASSUMPTION; medium; Jordan to correct; revert: drop the term and `OCCASION_TERMS`' `unrest`]), APPENDED LAST: THE GOVERNORS OF THE TOWN HE
              # HOLDS A SIGN OF UNREST ABOUT (`unrest_governors`: `person_q.stability` below 0 -- the one reader of unrest, fed here), as `Person`; no `occasion_answers` row.
              ("unrest", unrest_governors(w, p)),
+             # v12 B32.04 (COL_A edit 5 [ASSUMPTION; medium; Jordan to correct; revert: drop the term, the `due` term and both `OCCASION_TERMS` names]), APPENDED LAST: THE OTHER PARTY OF
+             # EACH INSTRUMENT HE READS AS BROKEN (`breaches`: `person_q.kept` below 0 over his own ledger), as `Person`. Empty for a man party to no formed instrument, and then the output is byte-identical.
+             ("breach", breaches(w, p)),
              # v14 B51.15 (R-15b [ASSUMPTION; medium; Jordan to correct; revert: `defiance_floor=None`, which empties `defiance_known`; delete this term, its `OCCASION_TERMS` name and its
              # `occasion_answers` row]), APPENDED LAST: THE PERSONS HIS OWN LEDGER NAMES AS REFUSING OR RISING UNDER A SEAT HE HOLDS, past the floor, with their rungs and Sites, as the class
              # `World.class_of` gives each -- the occasion `defiance`, answered by concession or by force. `()` below the floor, and then the output is byte-identical.
@@ -8957,6 +9134,10 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None, flows: Opt
     # may rise at (`riot_place`'s owner, as `Restive`: `riot` forms on it, one id with the `restive` stamp). The holder is never stamped by it. Empty, and the output byte-identical, otherwise.
     rise = riot_place(w, p, gathered=True) if gathered_by else None
     held_terms.append(("gathering", tuple((h, COMPLAINT_CLASS) for h in gathered) + (((rise, RESTIVE_CLASS),) if rise is not None else ())))
+    # v12 B32.04 (COL_A edit 5 [ASSUMPTION; medium; Jordan to correct; revert: drop this line, the `breach` term and both `OCCASION_TERMS` names]), APPENDED LAST: THE PLACES AN
+    # INSTRUMENT HE IS BOUND BY HAS HIM OWE A DEED THIS PERIOD (`dues`), each as the class the performing verb forms on (`_due_class`: `Needy` for a payment, which `transfer`
+    # forms on). No `occasion_answers` row (`upkeep`'s precedent). Empty while he knows of no formed instrument in force that binds him, and then the output is byte-identical.
+    held_terms.append(("due", dues(w, p)))
     held = tuple(pc for _, pcs in held_terms for pc in pcs)
     if added or held:
         first = added[0] if added else held[0][0]

@@ -142,7 +142,10 @@ def test_dismiss_then_pardon_through_the_ducal_seat():
             if refused != ["appointment.resisted"]:
                 break
         assert refused == ["confer.banned"] and _holder(w, MARSHAL) is None, refused    # the ban bars the reappointment
-        for attempt in range(12):                       # B32.26: a pardon is drawn -- a Failure is `pardon.denied` and writes nothing, a Partial ends no ban (a commutation): tried again
+        # v16 R04.c3 B98.02: the pardon weighs the `ban` it ends (`stakes_ob` `ban` 1.0 shipped, `sigma._stakes_term`'s `closes`), so it lands less often: MEASURED once and
+        # not kept, `PYTHONHASHSEED=0`, seeds 0-7, the share that ends the ban per try is about 0.06 at seed 1 (0.12 at the control table) and it lands on the 15th try
+        # there; 12 -> 24 tries. [ASSUMPTION; medium; Jordan to correct; revert: 12, with `stakes_ob` `ban` back at 0]
+        for attempt in range(24):                       # B32.26: a pardon is drawn -- a Failure is `pardon.denied` and writes nothing, a Partial ends no ban (a commutation): tried again
             kinds = _resolve(w, d, Act(id=f"fa_pardon_{seed}_{attempt}", actor=king, verb="pardon", via=DUCHY, payload={"subject": marshal}))
             assert kinds in (["ban.ended"], ["pardon.denied"], ["pardon.refused"]), kinds
             if kinds == ["ban.ended"]:

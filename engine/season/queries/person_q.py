@@ -45,6 +45,8 @@ from ..data import affiliations as _aff
 from ..data.fixtures import DEFAULT_FIXTURES
 from ..data.affiliations import AFFILIATION_CEILING, AFFILIATION_FLOOR, conviction_map, engagement
 from ..data.rosters import ERA_HELD, ERA_TROUBLED, ERA_UNKNOWN, ERA_VACANT, STANCE_MAX, STRIFE_KINDS, require_member, roster
+from ..data.rosters import FORM_KEY                          # v12 B32.03: the content key naming an instrument's form (`kept`)
+from ..data.instruments import INSTRUMENTS                   # v12 B32.01: the forms `kept` reads an instrument's clauses off
 from ..data.pursuits import _AXES, pursuit_cosine_axes, to_axes   # `_AXES`: the sorted axis order, owned once
 from ..data.requires import (
     CELL_STEMS, KNOWN_PERSON_CLAIM, OWN_STATE_STEMS, Observation, SHORTFALL_PREDICATE,
@@ -959,7 +961,7 @@ def sworn_to_holder(p: Person, patient: str) -> bool:
     and a `person.died` claim on `patient` that merely share a `when` and `lap` pair nothing (`deed_doer` does not
     guess), and an oath `p` does not hold a claim for names no victim. An `imposed` oblige is a sentence, not an
     oath (`Tenure.imposed`). Person-side, `p.tenures` and `p.ledger` only (AX-2)."""
-    seats = {t.object for t in p.tenures if t.kind == "oblige" and t.live and not t.imposed}
+    seats = {t.object for t in p.tenures if t.sworn and t.live}     # `Tenure.sworn`: nor (B28.03) an obedience to the seat's writ -- allegiance is an oath
     return bool(seats) and any(c.predicate == "hold" and c.value == patient and c.subject in seats
                                for c in p.ledger)
 
@@ -1118,7 +1120,7 @@ def dues_unmet(p: Person, x: str, window: int) -> int:
     [ASSUMPTION; medium; Jordan to correct; revert: count every lapse.]"""
     by_seat: dict = {}
     for t in p.tenures:
-        if t.kind == "oblige" and not t.imposed:
+        if t.sworn:                                        # `Tenure.sworn`: an oath; a sentence is none, nor (B28.03) an obedience -- a writ's term running out is the order honoured, not a due unmet
             by_seat.setdefault(t.object, []).append(t)
     if not by_seat:
         return 0                                           # no oath of his own: nothing to lapse, and no ledger scan
@@ -2766,6 +2768,61 @@ def suspicions(p: Person, admit=None) -> dict:
             for o in sorted(set(given) | set(withheld))}
 
 
+def instrument_parties(content, maker) -> dict:
+    """WHO STANDS ON EACH SIDE OF AN INSTRUMENT SAYING `content` (v12 B32.04; COL_A edit 5): `grantor` its maker, `grantee` each person its addressee key names
+    (`addressees_of`). The one reading of a clause's `by:`, which `kept` and `queries/world_q.py::clauses_binding` both ask."""
+    return {"grantor": (maker,) if maker else (), "grantee": addressees_of(content)}
+
+
+def instrument_ground(over: str, content, maker=None) -> frozenset:
+    """THE IDS A CLAUSE'S PLACE NAMES (v12 B32.04; `instruments.yaml`'s header): `grant_ground` the place the content's `at` names, `grantee` each grantee, and
+    `grantor_rung` nothing here (it is the Record's rung, read world-side by `world_q.dues`). Empty where the content names none: such a clause is owed nowhere."""
+    if over == "grant_ground":
+        at = content.get("at") if isinstance(content, dict) else None
+        return frozenset({at}) if isinstance(at, str) else frozenset()
+    if over == "grantee":
+        return frozenset(addressees_of(content))
+    return frozenset()
+
+
+def kept(p: Person, content, maker, made, now: int) -> int:
+    """HOW WELL AN INSTRUMENT HAS BEEN KEPT, AS `p` READS IT (v12 B32.04; COL_A edit 6, `suspicions`' shape: a fold of his own claims, computed when read,
+    nothing written). `content` is the instrument's content as he holds it (his content claim's value, `content_said`, carrying the `form` it names); `maker`
+    and `made` (the tick of its making) are the World-side facts of its making, passed by the caller as `suspicions`' `admit` is.
+
+      * a `due` clause, for each party it binds and each period of `every` seasons that has ELAPSED since `made`: +1 where `p` holds a claim of that deed by
+        that party inside the period, -1 where he holds none. A `once` clause has one period that never elapses: +1 once he holds the deed, else 0;
+      * a `forbears` clause: -1 for each deed of its kind by the party it binds, from `made` on, that `p` SAW done over the clause's ground (his own firsthand
+        sighting of the doer acting on it, `_seen_index`' acted-on map) -- a claim alone does not say what the deed was done to, so a told breach is not
+        counted [ASSUMPTION; medium; Jordan to correct; revert: count every claim of the kind by the party].
+
+    A deed held from several origins is one deed (ED-IN-0322): the periods are counted, and a forborne deed is its `(when, lap)`. `0` for content naming no
+    form, an instrument with no making, or a form the registry does not hold. Two parties' readings of one instrument differ whenever news of a payment or a
+    breach reached one of them and not the other."""
+    form = INSTRUMENTS.get(content.get(FORM_KEY)) if isinstance(content, dict) else None
+    if form is None or made is None:
+        return 0
+    sides = instrument_parties(content, maker)
+    score = 0
+    for clause in form.due:
+        for party in sides[clause.by]:
+            held = {c.when for c in attributed_deeds(p.ledger, party) if c.predicate == clause.kind and c.when >= made}
+            if clause.every is None:
+                score += 1 if held else 0
+                continue
+            for k in range(max(0, now - made) // clause.every):
+                lo = made + k * clause.every
+                score += 1 if any(lo <= t < lo + clause.every for t in held) else -1
+    if form.forbears:
+        acted_on = _seen_index(p.ledger)[3]
+        for clause in form.forbears:
+            ground = instrument_ground(clause.over, content, maker)
+            for party in sides[clause.by]:
+                score -= len({(c.when, c.lap) for c in attributed_deeds(p.ledger, party) if c.predicate == clause.kind and c.when >= made
+                              and ground & {s for s, _ in acted_on.get((party, c.when, c.lap), ())}})
+    return score
+
+
 #: THE CONTENT KEY THAT SAYS WHAT A DOCUMENT IS ABOUT, PER RECORD KIND -- the key `rosters.yaml:
 #: record_sourced_operands` maps `subject` to for that kind (`terms` for a dispensation or petition,
 #: `proposition` for a faction sheet). The ONE owner of "what a document is
@@ -3760,18 +3817,26 @@ def _debt(p, q: str, edges) -> float:
     """What he OWES `q`, from the `oblige` edges the host passes: each live, un-`imposed` oath he swore to `q` (his `subject`, `q` the
     `object`) is one `OBLIGE_TIE`. An oath sworn TO him is `q`'s debt (a patron's side of it is `[HOOK]`), and a sentence a determination
     imposed (`Tenure.imposed`) is no oath he swore."""
+    # B28.03: NOT `Tenure.sworn` -- an OBEDIENCE (`Tenure.obeyed`) is counted: `_eff_comply` opens it as "an obedience owed" the issuing seat for the writ's term, a live
+    # debt while it stands. [ASSUMPTION; medium; Jordan to correct; revert: `t.sworn` for `t.kind == "oblige" and not t.imposed`.]
     return float(ltr_sum(OBLIGE_TIE for t in edges
                          if t.kind == "oblige" and t.live and not t.imposed and t.subject == p.id and t.object == q))
 
 
-def tie(p, q: Optional[str], *, edges=(), shared_faction: bool = False) -> float:
-    """HOW ANOTHER PERSON BEARS ON HIM, `-1..1`: `clip(stance toward q + debt[q] + 0.3 [a shared faction])` (V2 p2 §A.2). The stance
-    is `stance_toward` over the row type's own bound (`STANCE_MAX`, as `regard_step` reads it), so a relationship is on `-1..1` as the
-    sum is. Kin and patron or client are `[HOOK]` (no carrier), read as 0. `shared_faction` is the host's: whether `q` serves a
-    faction he serves (a man cannot read another's faction, V2 p4 §K C-faction). Himself, and nobody, are 0."""
+def tie(p, q: Optional[str], *, edges=(), shared_faction: bool = False, fx=None) -> float:
+    """HOW ANOTHER PERSON BEARS ON HIM, `-1..1`: `clip(regard of q + debt[q] + 0.3 [a shared faction])` (V2 p2 §A.2). The regard
+    is `regard(p, q, fx)` over the row type's own bound (`STANCE_MAX`, as `regard_step` and `teller_weight` read it), so a relationship is
+    on `-1..1` as the sum is. Kin and patron or client are `[HOOK]` (no carrier), read as 0. `shared_faction` is the host's: whether `q`
+    serves a faction he serves (a man cannot read another's faction, V2 p4 §K C-faction). Himself, and nobody, are 0.
+    B28.35 (B28.34's row for Jordan's *opinion of the teller*; ED-SC-0067; H-267): the regard is `regard`, the one owner of how he regards
+    `q` -- its stored half is `stance_toward`, which this read alone until here, and its computed addends (the deeds he judged and was told,
+    the sentences he holds of `q`, the dues unmet at `q`'s door, the caste estimate) are sized by their own fixtures (`judged_gain`,
+    `told_valence_gain`, `sentence_gain`, `dues_valence`, `heritage_gain`), never by a second gain here (two dials for one quantity, H-121).
+    `fx=None` reads the stored half only (`regard`'s own rule), which is B24p.06's tie exactly. [ASSUMPTION; medium; Jordan to correct;
+    revert: `stance_toward(p, q)` in place of `regard(p, q, fx)`, and the `fx` keyword dropped here, at `bearing` and at `sigma._present`]"""
     if q is None or q == p.id:
         return 0.0
-    x = stance_toward(p, q) / STANCE_MAX + _debt(p, q, edges) + (SHARED_FACTION_TIE if shared_faction else 0.0)
+    x = regard(p, q, fx) / STANCE_MAX + _debt(p, q, edges) + (SHARED_FACTION_TIE if shared_faction else 0.0)
     return _clip(x)
 
 
@@ -3781,7 +3846,7 @@ def _duty_of(duty, bears) -> float:
 
 
 def bearing(p, bears, *, for_party: Optional[str], against_party: Optional[str], edges=(), duty=(), shares=(),
-            party: bool = True) -> tuple:
+            party: bool = True, fx=None) -> tuple:
     """`(want, hold, bond)`, each `-1..1` toward `for`: how the matter bears on `p` (V2 p2 §A.2's three sums).
 
       * `want` -- his pursuits the matter bears on: `sum(pursuits[t] x bears[t])`. Needs, ambitions, goals `[HOOK]`;
@@ -3790,11 +3855,11 @@ def bearing(p, bears, *, for_party: Optional[str], against_party: Optional[str],
 
     `party=True`: where `p` IS a party, his bond is raised as far as it goes until `mean(stake)` is at least `PARTY_STAKE` toward his own
     side -- being a party is a stake (A-139, V2 p4 §K B6, §L 2). This is the floor's one owner. `party=False` reads what the matter
-    touches of his own beyond that."""
+    touches of his own beyond that. `fx` is `tie`'s (his regard's fixtures)."""
     want = _clip(float(ltr_sum(p.pursuits.get(t, 0.0) * w for t, w in bears.items())))
     hold = _clip(float(ltr_sum(p.conviction.get(t, 0) / AFFILIATION_CEILING * w for t, w in bears.items())) + _duty_of(duty, bears))
-    bond = _clip(tie(p, for_party, edges=edges, shared_faction=for_party in shares)
-                 - tie(p, against_party, edges=edges, shared_faction=against_party in shares))
+    bond = _clip(tie(p, for_party, edges=edges, shared_faction=for_party in shares, fx=fx)
+                 - tie(p, against_party, edges=edges, shared_faction=against_party in shares, fx=fx))
     sign = 1.0 if p.id == for_party else -1.0 if p.id == against_party else 0.0
     if party and sign and sign * ltr_sum((want, hold, bond)) < BEARING_PARTS * PARTY_STAKE:
         bond = _clip(sign * BEARING_PARTS * PARTY_STAKE - want - hold)

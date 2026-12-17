@@ -47,7 +47,9 @@ def _dispatch(w, d, key="d1", to=MAN, **payload):
 
 
 def _answer(w, d, verb, rid, key="ans", who=MAN):
-    out = _resolve(w, d, Act(id=key, actor=who, verb=verb, payload={"subject": rid}))
+    from ._commit_helpers import answers_at
+    with answers_at():                     # B28.03: the answer is drawn; this file reads its plumbing, so it folds at Success
+        out = _resolve(w, d, Act(id=key, actor=who, verb=verb, payload={"subject": rid}))
     _witnessed(w, d, out)
     return out
 

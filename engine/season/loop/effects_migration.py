@@ -11,18 +11,22 @@ for `effect_for`, `_operand` and the shared §10-ladder refusal `_decline_ascent
 
 from __future__ import annotations
 
+from typing import Optional
+
 from ..data.fixtures import ROUTE_PRICING_ON
 from ..data.requires import Observation
 from ..data.rosters import JOURNEY_VERBS
 from ..queries.person_q import addressed_to
 from ..queries.world_q import AT_STEM, DETAIN_KIND, ancestry, arrival_entry, arrival_only, bears_arms, faction_holding, holder_faction_of, LIVED_IN_STEM, RESIDE_KIND, SETTLING_KINDS, has_room, home_of, leg_points, order_destination, place_of, residence_of, restrained
-from ..state.carriers import Tenure, subject_of
+from ..queries.world_q import hold_force, issuing_seat                     # B28.03: the seat he may sit in and the seat the writ was issued through
+from ..state.carriers import OBEYED_WRIT, Tenure, Term, is_clock_stage, subject_of
 from ..state.gate import NO_CHANGE, Change, Subject, declined
 from ..state.ids import H
 from engine.dice_engine.dice_engine import DEGREE_LABEL, Degree
 from ..trace_log import TRACE
 
-from .effects_shared import _decline_ascent, _operand, effect_for
+from ..data.verbs import VERB_TABLE, WRITE_OPTIONAL
+from .effects_shared import _decline_ascent, _new_oblige_term, _operand, _share, effect_for
 
 
 # B22.08 (14-VM-A Edits 1, 5): THE BANDS A JOURNEY IS WRITTEN BY, from the ladder's one owner (`dice_engine.DEGREE_LABEL`), never spelt here (`test_no_effect_names_a_band`).
@@ -118,6 +122,12 @@ def _turned_back(w: "World", a: "Act", dest: str) -> Change:
     return Change((Subject.entity("persons", a.actor, fields=("travel_leg",)),), perform)
 
 
+# B28.03: THE KINDS A WON `comply` EARNS, off the row and its roster, never spelt here: the answer (`rosters.yaml: write_optional`'s `comply` line, the kind a decline is also
+# answered by) for the obedience edge, and the journey's own kind beside it only for the traveller (B21.57), so an obedience that sends him nowhere emits no `travel.ordered`.
+_ANSWERED = WRITE_OPTIONAL["comply"]
+_ORDERED = tuple(k for k in VERB_TABLE["comply"].emits if k not in _ANSWERED)
+
+
 @effect_for("comply")
 def _eff_comply(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     """B21.57 (`IS-B3-FA-05`, CP-T09-08; ruling A-24): THE MAN'S GOING IS HIS OWN ANSWER. A `comply` on an ORDER whose content
@@ -133,16 +143,58 @@ def _eff_comply(w: "World", a: "Act", res: "Resolution | None" = None) -> Change
     destination he cannot go to declines the same way (`move`'s own refusals, asked of the same legs): in custody, a rung only
     an arriving army is placed at, one the §10 ladder will not seat him in, or the place he is already at. Declining there
     leaves him complying and staying, which is what a man who cannot go does; the refusal of a place outside the seat's
-    purview is `_req_dispatch`'s, at the sender's act. G4: NAMES THE TRAVELLER, WHOLE, `_eff_move`'s one subject."""
+    purview is `_req_dispatch`'s, at the sender's act. G4: NAMES THE TRAVELLER, WHOLE, `_eff_move`'s one subject.
+
+    B28.03 (S1-B §2): OBEYING IS DRAWN, AND A WON ANSWER IS AN OBEDIENCE OWED. The row is a `graded_tasks` task, so a lost draw folds to `compliance.failed`
+    before this body (`loop/resolve.py::_fold`) and writes nothing: the writ still stands over him. At the three taking bands an `oblige` OPENS from him to the seat that issued it
+    (`world_q.issuing_seat`), carrying `OBEYED_WRIT` (`Tenure.obeyed`: an obedience, not an oath, so `state/gate.py::sworn_seats` gives the seat none of his
+    ground) and the band as `Tenure.degree`, for the writ's own term -- to its last clock stage's due tick, half of it at Partial (`_writ_term`). No edge opens
+    for a seatless writ, a seat he holds himself, or a seat he already owes a live `oblige` (an oath or an obedience: one obedience at a time, and a sworn man owes the seat already). `"oblige"` is
+    a literal here, so the opener walk (`data/verbs.py::_derive_openers_from_effects`) reads `comply` among its openers, and `stakes_ob["oblige"]` prices
+    his draw (`sigma.py::_stakes_kind`). HIS `hold` ON THE WRIT IS NOT CLOSED (S1-B §2 closes it): the writ stays in his hand as the paper of the order, the tree's one owner of
+    "already answered" is `world_q.writs_addressed`'s netting of an answered writ, and MATTER ripens a writ's stages only while someone holds it (`loop/matter.py`, "its winder is
+    gone"), so a closed hold would stop the writ's own clock. [ASSUMPTION; medium; Jordan to correct; revert: this paragraph's writes, and the row back to `brute: own`.]"""
     writ = subject_of(a)
     rec = w.records.get(writ) if isinstance(writ, str) else None
+    subjects: tuple = ()
+    seat = issuing_seat(w, writ) if rec is not None else None
+    sits = hold_force(w, seat) if seat is not None else None
+    owed = (sits is not None and sits.subject == a.actor) or any(
+        t.kind == "oblige" and t.subject == a.actor and t.object == seat and t.live for t in w.tenures)
+    nt = None
+    if seat is not None and not owed:
+        nt = Tenure(H(w.world_seed, w.tick, a.actor, f"oblige:{seat}:{a.id}"), a.actor, seat, "oblige",
+                    since=w.tick, degree=getattr(res, "degree", None), term=_writ_term(w, a, rec, res), payload={OBEYED_WRIT: writ})
+        subjects += (Subject.edge(nt, _ANSWERED),)
     # Only an ADDRESSEE is sent by the order: the fold's `comply` cell asks a claim of the terms in the actor's own ledger, which every
     # witness of a proclaimed `dispatch` holds (B21.18), so the addressee test is asked here, `person_q.addressed_to`'s, the one owner.
     dest = order_destination(w, writ) if rec is not None and addressed_to(rec.subject_matter, a.actor) else None
-    if (dest is None or restrained(w, a.actor, DETAIN_KIND) or _arrival_only(w, dest) or dest == place_of(w, a.actor)
-            or not w.contain_ascends(a.actor, dest)):
+    goes = not (dest is None or restrained(w, a.actor, DETAIN_KIND) or _arrival_only(w, dest) or dest == place_of(w, a.actor)
+                or not w.contain_ascends(a.actor, dest))
+    if goes:
+        subjects += (Subject.entity("persons", a.actor, earns=(*_ANSWERED, *_ORDERED)),)
+    if not subjects:
         return NO_CHANGE
-    return Change((Subject.entity("persons", a.actor),), lambda: _relocate(w, a, dest, mover=a.actor))
+
+    def perform() -> None:
+        if nt is not None:
+            w.add_tenure(nt)               # the obedience he owes the issuing seat
+        if goes:
+            _relocate(w, a, dest, mover=a.actor)
+    return Change(subjects, perform)
+
+
+def _writ_term(w: "World", a: "Act", rec, res: "Resolution | None") -> Optional[Term]:
+    """B28.03 (S1-B §2): THE TERM AN OBEDIENCE IS OWED FOR -- to the writ's last clock stage's due tick (`is_clock_stage`: the stages `issue` winds and MATTER
+    ripens), or HALF the ticks to it, never under one, at Partial (`effects_governance._provisional`'s reading of the band: `task_share` below 1). A writ with
+    no clock stage still due owes the `oblige` term every opener mints (`_new_oblige_term`, `oblige_term`), halved at Partial. [ASSUMPTION: the writ's due
+    ticks are its `stages` entries -- basis: S1-B §2's `evade` stage `(due, "answer:<pid>")` on `Record.stages`; revert: `_new_oblige_term` alone.]"""
+    partial = _share(res) < 1
+    dues = [st[0] for st in (getattr(rec, "stages", None) or ()) if is_clock_stage(st) and st[0] > w.tick]
+    if not dues:
+        return _new_oblige_term(w, a, partial)
+    n = max(dues) - w.tick
+    return Term(w.tick + (max(1, n // 2) if partial else n), a.id)
 
 
 def _arrival_only(w: "World", dest) -> bool:

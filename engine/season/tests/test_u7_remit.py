@@ -43,7 +43,7 @@ from ..data.fixtures import DEFAULT_FIXTURES
 from ..data.matrix import Step, WriteClass
 from ..data.requires import UNKNOWN, binding_from_act, evaluate
 from ..data.rosters import DECLARED, GRADED_TASKS
-from ..data.verbs import (COUNTERPARTY_CLAUSE, DRAW_CLAUSE, ELIGIBILITY_CLAUSE, SEQUENCE_CLAUSE, VERB_TABLE,
+from ..data.verbs import (CITATION_LAPSED_KIND, COUNTERPARTY_CLAUSE, DRAW_CLAUSE, ELIGIBILITY_CLAUSE, SEQUENCE_CLAUSE, VERB_TABLE,
                           WRITE_CLAUSE)
 from ..epistemic import belief_contradicts
 from ..harness import probes as P
@@ -224,6 +224,7 @@ def test_19_none_of_the_four_executes_with_via_none(verb):
     # band also declares `pursuit.moved`, EARNED only when the judge's own pursuits move -- `tiny_world`'s
     # Duke holds none, so it is not published (asserted, so the subtraction cannot hide a move).
     want = list(row.emits_at(seated[0].degree)) if row.contests else list(row.emits)
+    want = [k for k in want if k != CITATION_LAPSED_KIND]          # v16 R04.c3 B28.33: `open_case`'s `citation.lapsed` is WITNESS's reading, never an Event of the fold
     if verb == "determine":
         assert not w.persons[DUKE].pursuits, w.persons[DUKE].pursuits
         want = [k for k in want if k not in (PURSUIT_MOVED, "matter.voided")]      # B27.12: `matter.voided` is earned only by a sitting that could not decide, none here

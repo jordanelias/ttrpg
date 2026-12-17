@@ -54,7 +54,7 @@ def _exempt(row, prizes=PRIZES) -> bool:
 
 def _kinds_of(row, prizes=PRIZES) -> list:
     """(a) brute, (b) governing, (c) an exempt prize, (d) proceeds (B24p.16: a verb that opens a proceeding)."""
-    return [k for k, held in (("a", bool(row.brute)), ("b", bool(row.governing)), ("c", _exempt(row, prizes)), ("d", bool(row.proceeds))) if held]
+    return [k for k, held in (("a", bool(row.brute)), ("b", bool(row.governing)), ("c", _exempt(row, prizes)), ("d", row.dealt_by_sitting())) if held]     # B28.13: a task whose sitting follows its draw (`covenant`) is (b)
 
 
 def _check(rows=None, prizes=None):
@@ -71,8 +71,8 @@ def test_every_verb_row_names_its_attributes_or_its_authority_or_its_subsystem()
         if row.contests and PRIZES[row.contests].get("person_inputs") == "pool" and not row.proceeds:
             assert row.governing and not row.brute, verb                       # a pool-prize row takes (b), or (d) where it proceeds
             assert row.opposed_attribute in descriptors.ATTRIBUTES, verb       # and names who resists it
-        if row.proceeds:
-            assert not row.governing and row.opposed_attribute is None, verb   # a verb that proceeds pools nothing and names no resisting trait
+        if row.dealt_by_sitting():
+            assert not row.governing and row.opposed_attribute is None, verb   # a verb that proceeds pools nothing and names no resisting trait (B28.13: a task that sits after its draw pools its draw)
         if row.brute:
             assert row.brute in BRUTE_KINDS and row.brute_note.strip(), verb
         if row.governing:
@@ -81,7 +81,7 @@ def test_every_verb_row_names_its_attributes_or_its_authority_or_its_subsystem()
         checked += 1
     assert checked == len(VERB_TABLE) == 75, checked      # S-R04.c3.02: `warrant`, 74 -> 75. B23.04: `seize_place`, a (b) row, 73 -> 74. B38.84: `riot`, a (b) row, 72 -> 73. B12c.25: 70 -> 71 (`craft`, a (b) row); B25.19: `tie / knot` split into two (A-28), 71 -> 72
     kinds = [k for r in VERB_TABLE.values() for k in _kinds_of(r)]
-    assert (kinds.count("a"), kinds.count("b"), kinds.count("c"), kinds.count("d")) == (14, 51, 4, 6), kinds   # merge of R04.c7 with main (recomputed on the combined table): B28.06 `challenge`, B28.08 `commit` and B28.09 `covenant` each (a) -> (b) (they are drawn), 17 / 48 -> 14 / 51. S-R04.c3.02: `warrant` joined as a (b) row and B32.26: `pardon` (a) -> (b) (it is drawn), 18 / 46 -> 17 / 48. B23.04: `seize_place` and B38.84: `riot` joined as (b) rows, 44 -> 46. B26.10: `destroy_record` (a) -> (b) (it is drawn), 19 / 43 -> 18 / 44. B26.07: `create_record` (a) -> (b), 20 / 42 -> 19 / 43. B28.05: `forgive` (a) -> (b), 21 / 41 -> 20 / 42 (it is drawn). B28.02: `give` (a) -> (b), 22 / 40 -> 21 / 41 (it is drawn). B25.16: `construe` (a) -> (b), 23 / 39 -> 22 / 40 (it is drawn). v12 B25 merged with B12c: 26 / 35 -> 23 / 39 (B25.04 `oblige`, B25.06 `utter`, B25.14 `interview` each (a) -> (b), B25.19 `tie` and `knot` two (b) rows for one); # B12c.25: `craft` joined as a (b) row, 34 -> 35. B12c.14: `exchange` (a) -> (b), 27 / 33 -> 26 / 34. B12c.12: `transfer` (a) -> (b), 28 / 32 -> 27 / 33. B21b.18: `conspire` (b), 31 -> 32. B21b.11: `declare` (a), B21b.16: `retain` (b), 27 -> 28 and 30 -> 31. B24.08: `determine` moved from (b) to (d). The five that proceed pool nothing; B21.09 moved `establish` from (a) to (b) (it is drawn), B21.14 `confer`, `revoke`, `succeed`, B21.56 `issue`
+    assert (kinds.count("a"), kinds.count("b"), kinds.count("c"), kinds.count("d")) == (7, 58, 4, 6), kinds   # R04.c3/3 merge with main: recomputed on the combined table (main reads 9/56; B28.03 flips `comply` and `evade / defy` (a) -> (b)). merge of R04.c7 with main (recomputed on the combined table): B28.06 `challenge`, B28.08 `commit` and B28.09 `covenant` each (a) -> (b) (they are drawn), 17 / 48 -> 14 / 51. S-R04.c3.02: `warrant` joined as a (b) row and B32.26: `pardon` (a) -> (b) (it is drawn), 18 / 46 -> 17 / 48. B23.04: `seize_place` and B38.84: `riot` joined as (b) rows, 44 -> 46. B26.10: `destroy_record` (a) -> (b) (it is drawn), 19 / 43 -> 18 / 44. B26.07: `create_record` (a) -> (b), 20 / 42 -> 19 / 43. B28.05: `forgive` (a) -> (b), 21 / 41 -> 20 / 42 (it is drawn). B28.02: `give` (a) -> (b), 22 / 40 -> 21 / 41 (it is drawn). B25.16: `construe` (a) -> (b), 23 / 39 -> 22 / 40 (it is drawn). v12 B25 merged with B12c: 26 / 35 -> 23 / 39 (B25.04 `oblige`, B25.06 `utter`, B25.14 `interview` each (a) -> (b), B25.19 `tie` and `knot` two (b) rows for one); # B12c.25: `craft` joined as a (b) row, 34 -> 35. B12c.14: `exchange` (a) -> (b), 27 / 33 -> 26 / 34. B12c.12: `transfer` (a) -> (b), 28 / 32 -> 27 / 33. B21b.18: `conspire` (b), 31 -> 32. B21b.11: `declare` (a), B21b.16: `retain` (b), 27 -> 28 and 30 -> 31. B24.08: `determine` moved from (b) to (d). The five that proceed pool nothing; B21.09 moved `establish` from (a) to (b) (it is drawn), B21.14 `confer`, `revoke`, `succeed`, B21.56 `issue`
     assert _check() is None                                                    # the shipped table passes the loader's own check
 
 

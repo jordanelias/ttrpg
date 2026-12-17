@@ -177,3 +177,40 @@ def test_a_bench_seat_modifier_is_one_level_for_its_own_bench_only():
     room = w.offices[other].scope_rung or w.offices[other].rung
     assert (sigma.contest_input(w, [speaker, party], verb="arrest",subject=party, room=room, via=other).leverage
             == sigma.contest_input(w, [speaker, party], verb="arrest",subject=party, room=room).leverage)
+
+
+def test_a_restraint_weighs_by_the_kind_it_opens_at_the_shipped_sizes():
+    """v16 R04.c3 B98.02 (T4's falsifier; CAL §3 step 2): at the shipped `stakes_ob`, an act on the single roll that opens a `ban` (`revoke`) composes a larger
+    obstacle than one that opens a `detain` (`arrest`), and that a larger one than an act opening an `oblige` (`oblige`, sized 0); and the term is no decoration --
+    each sized kind's obstacle and Failure share differ from the same act's at the control table, at the calibration grid's two lowest pools (ranks 0 and 2).
+    Composed through the host's one composer (`sigma.obstacle_operands`) and the module's `obstacle`, odds in closed form (`record_odds`)."""
+    from engine.dice_engine.sigma_leverage import pool_of, record_odds
+    from ..queries.inputs import SocialContestInput
+    from .test_sc_calibration_targets import ATTRIBUTE
+
+    from .test_sc01_obstacle_ceiling import STAKES_CONTROL
+    control = DEFAULT_FIXTURES.sweep("stakes_ob", STAKES_CONTROL)          # the stakes control arm's one home
+
+    def cell(fx, verb, rank):
+        add, floor = pool.pool_pair(fx)
+        p = pool_of(ATTRIBUTE + rank, 0, add, floor)
+        facts = {"verb": verb, "opposition": rank + ATTRIBUTE, "circumstance": (), "reception": 0.0, "docketed": None, "heard": False, "regard": None}
+        lev = sigma.advantage_sigma(fx, {sigma.EFFORT: 0, sigma.EDGE: (), "proofs": 0.0, "reception": 0.0, sigma.OFFICE: None, "regard": None})
+        inp = SocialContestInput(pool=p, obstacle_ceiling=fx.get("obstacle_ceiling"), ceiling_per_pool=fx.get("ceiling_per_pool"), ceiling_form=fx.get("ceiling_form"),
+                                 obstacle_refusal_multiple=fx.get("obstacle_refusal_multiple"), leverage=lev, difficulty=float(fx.get("difficulty_ob")["routine"]),
+                                 reception=0.0, reception_gain=fx.get("reception_gain"), **{k: v for k, v in sigma.obstacle_operands(fx, facts).items() if k != "difficulty"})
+        ob, _terms = _module().obstacle(inp)
+        return ob, record_odds(inp.pool, ob, inp.leverage)[0]
+
+    kinds = {verb: sigma._stakes_kind(DEFAULT_FIXTURES, verb, None) for verb in ("oblige", "arrest", "revoke")}
+    assert kinds == {"oblige": "oblige", "arrest": "detain", "revoke": "ban"}, kinds
+    checked = 0
+    for rank in (0, 2):
+        ob = {verb: cell(DEFAULT_FIXTURES, verb, rank)[0] for verb in kinds}
+        assert ob["revoke"] > ob["arrest"] > ob["oblige"], (rank, ob)
+        for verb in ("arrest", "revoke"):
+            shipped, held = cell(DEFAULT_FIXTURES, verb, rank), cell(control, verb, rank)
+            assert shipped[0] > held[0] and shipped[1] > held[1], (rank, verb, shipped, held)
+            checked += 1
+        assert cell(DEFAULT_FIXTURES, "oblige", rank) == cell(control, "oblige", rank)
+    assert checked == 4

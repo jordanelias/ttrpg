@@ -491,13 +491,16 @@ entries:
   event.case.unauthorized: {canonical: "case without authority", category: event_kind, enforce: warn}
   event.challenge.issued: {canonical: "challenge issued", category: event_kind, enforce: warn}
   event.challenge.refused: {canonical: "challenge refused", category: event_kind, enforce: warn}
+  event.citation.lapsed: {canonical: "summons left unanswered", category: event_kind, enforce: warn}
   event.claim.deposited: {canonical: "claim recorded", category: event_kind, enforce: warn}
   event.coherence.changed: {canonical: "coherence changed", category: event_kind, enforce: warn}
   event.commitment.ended: {canonical: "commitment ended", category: event_kind, enforce: warn}
   event.commitment.failed: {canonical: "could not keep a word", category: event_kind, enforce: warn}
   event.commitment.made: {canonical: "commitment made", category: event_kind, enforce: warn}
   event.commitment.refused: {canonical: "commitment refused", category: event_kind, enforce: warn}
+  event.compliance.failed: {canonical: "obedience botched", category: event_kind, enforce: warn}
   event.compliance.given: {canonical: "decree obeyed", category: event_kind, enforce: warn}
+  event.compliance.yielded: {canonical: "defiance given up", category: event_kind, enforce: warn}
   event.compliance.impossible: {canonical: "no decree to obey or defy", category: event_kind, enforce: warn}
   event.compliance.withheld: {canonical: "decree defied", category: event_kind, enforce: warn}
   event.conceal.failed: {canonical: "cover failed", category: event_kind, enforce: warn}

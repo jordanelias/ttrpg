@@ -20,6 +20,8 @@ import itertools
 from typing import Any, Callable, Optional
 from ..data.rosters import AMOUNT_SHARE_KEY, CONCURRING_BODIES, FACTION_CREED, REVOCATION_BASES, SEAT_ROW_BY_ID, RIG_KEY, RIG_LEVELS, STANCE_MAX, WORKS_VERBS
 from ..data.rosters import UTTER_MOOD_BY_SOURCE, collection_class, mints_what_it_says     # B25.06: the mood an utterance is spoken in, by the question's source
+from ..data.rosters import FORM_KEY                          # v12 B32.05: the `form` choice `_form_fan` rides on a bag
+from ..data.instruments import forms_made_by                 # v12 B32.05: the forms a verb may name through a grant (`_form_fan`)
 from ..data.fixtures import UTTER_CONTENT_ON      # B25 close: the shipped arm of `utter_content`, which the cites of an utterance follow
 from ..data.requires import (
     OWN_STATE_STEMS, RECORD_SOURCED_OPERANDS, SENSITIVITY_STEMS, SHORTFALL_PREDICATE,
@@ -804,7 +806,7 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
 
 
 #: The stake the arranger reckons a rig on (V2 p2 §H's `2 x stake x P(carried) - price`), in the fold's units: one, the unit V2's own grid of rig levels is
-#: read at ("stakes up to 1"); the matter's worth to him is no number the tree holds (`Fixtures.stakes_ob` ships at its control, 0).
+#: read at ("stakes up to 1"); the matter's worth to him is no number the tree holds (`Fixtures.stakes_ob` sizes the obstacle of the act that opens a kind, not a matter's worth).
 _RIG_STAKE = 1.0       # [canonical: V2 p4 §F 19 / §K C3 -- the rig levels' grid, "the 27-case grid at stakes up to 1"; ASSUMPTION; Jordan to correct]
 
 
@@ -2032,7 +2034,23 @@ def operand_bags(p: Person, row: "VerbRow", q: "Question", subject,
     if ordered is not None and bags:
         commanded = commanded_read(p, seat)
         bags = [b for b in bags if b.get(ordered, subject if ordered == "subject" else None) in commanded]
-    return _amount_of_share(p, row, _fanned_choices(row, bags), fx, tick)
+    return _amount_of_share(p, row, _form_fan(p, row, _fanned_choices(row, bags), seat), fx, tick)
+
+
+def _form_fan(p: Person, row: "VerbRow", bags: list, seat: Optional[str] = None) -> list:
+    """v12 B32.05 (COL_A edit 4): FOR A ROW WHOSE `choice_sourced` LINE NAMES `form` (`issue`, `covenant`), EACH BAG BECOMES ONE PER FORM IT MAY NAME -- the
+    `instruments.yaml` forms the verb makes whose `grantor_act` the exercised seat's grant carries, and the bag as it was for a verb that may make a bare one
+    (`data/instruments.py::forms_made_by`, the one reading). SITE (step 0, recorded): `_fanned_choices` cannot filter a range per candidate -- it fans one
+    closed set (`CHOICE_RANGES`) over every bag alike -- so the filter is here, after it, in its shape: each value rides the bag under its own key, and a bag
+    with no form is the bare decree, keyed as before (`choice_values` reads no `None`).
+    PERSON-SIDE AND WORLD-FREE: the grant is the snapshot on his own `hold` of the seat (`Tenure.granted_acts`), the seat the bag is formed for or, for a
+    Candidate formed without one, the seat the act is exercised through (`exercised_seat`). A row the roster does not fan by `form` returns its bags untouched."""
+    if FORM_KEY not in CHOICE_SOURCED.get(row.verb, ()) or not bags:
+        return bags
+    seat = seat if seat is not None else exercised_seat(p, row)
+    granted = frozenset(a for t in p.tenures if t.kind == "hold" and t.live and t.object == seat for a in t.granted_acts) if seat else frozenset()
+    forms = forms_made_by(row.verb, granted)
+    return [b if f is None else {**b, FORM_KEY: f} for b in bags for f in forms]
 
 
 def _amount_of_share(p: Person, row: "VerbRow", bags: list, fx: "Fixtures", tick: int = 0) -> list:

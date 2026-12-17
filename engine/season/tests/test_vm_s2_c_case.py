@@ -45,7 +45,7 @@ def _case_events(w):
     for e in w.log:
         if e.kind != "case.opened":
             continue
-        (rid,) = [c.subject for c in e.changes if str(c.subject).startswith("rec:") or c.subject in w.records]
+        (rid,) = [c.subject for c in e.changes if getattr(w.records.get(c.subject), "kind", None) == "case"]     # B28.33: the opening also mints the party's citation
         out.append((w.records[rid], e, causing_act(w, e)))
     return out
 
