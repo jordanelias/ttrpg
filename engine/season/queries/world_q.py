@@ -2170,8 +2170,11 @@ def _larder_parts(w: World) -> tuple:
     # `demanded`, `hunger` and MATTER's draw (all read `_larder_parts`) cannot disagree; `larder_draw` and `subsist` are unedited.
     want = season_term(w, "want")
     scaled = tuple(sorted((kind, math.floor(weight * want + 0.5)) for kind, weight in weights.items()))
+    walk = w.fixtures.get("larder_walk")
+    # S-R04.c6.05 (ED-SE-0066, J1 option B): `home_seat` stops each ladder at the nearest seated rung above its home, so the module is handed which rungs are seated, and only then.
+    seated = tuple(sorted(seated_rungs(w))) if walk == "home_seat" else ()
     return (LarderInput(scaled, tuple(eaters), tuple(ladders), tuple(stores),
-                        w.fixtures.get("larder_walk"), _larder_order(w, [e.pid for e in eaters if e.is_cohort])),
+                        walk, _larder_order(w, [e.pid for e in eaters if e.is_cohort]), seated),
             tuple(chains))
 
 
@@ -3896,8 +3899,14 @@ def treasury_above(w: World, rung_id: str) -> Optional[str]:
     owner of *whose treasury relieves this place*; read-only; traces as a resolver. `ancestry` includes `rung_id` itself, so `[1:]` is
     "strictly above". A stock held at a rung no Office names has no keeper (`loop/effects_governance.py`: the treasury is the seat's rung)."""
     TRACE.query("treasury_above", "resolver")
-    seated = {o.rung for o in w.offices.values() if o.rung is not None}
+    seated = seated_rungs(w)
     return next((r for r in ancestry(w, rung_id)[1:] if r in seated), None)
+
+
+def seated_rungs(w: World) -> frozenset:
+    """S-R04.c6.05: the rungs at which some Office sits. The one reading of *a seated rung*: `treasury_above` takes the nearest above a place, and `larder_input`
+    hands the set to the `home_seat` walk, which stops there. A read, traces nothing."""
+    return frozenset(o.rung for o in w.offices.values() if o.rung is not None)
 
 
 def faction_of(w: World, subject: str) -> Optional[str]:
