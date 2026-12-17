@@ -377,6 +377,20 @@ def _cohort_fraction(drawn, fraction, cohort):
     return sum(troops * fraction[unit] for unit, troops in gave) / max(1.0, sum(troops for _unit, troops in gave))
 
 
+def _unit_stamina(army, slot):
+    """B22.03 (`16_PESSIMIST_MB_one_stamina_ledger` step 2, `Army.agg_stamina` taken per unit): the density-weighted mean stamina of the live column blocks of the unit at `slot` of `army`,
+    as a share of `STAMINA_MAX`; 1.0 where the engine keeps no column grid (`PER_CELL` off) or no block of the unit is alive. The ledger is `_ColBlock.stamina`, the one store."""
+    blocks = [b for b in (getattr(army, 'col_grid', None) or ()) if b.col[0] == slot and b.alive()]
+    total = sum(b.density for b in blocks)
+    return 1.0 if total <= 0 else max(0.0, min(1.0, sum(b.stamina * b.density for b in blocks) / total / STAMINA_MAX))
+
+
+def _ended(routed, rallied, withdrew, gave_ground):
+    """B22.03: a part's end state word (`inputs.PART_ENDED`). A part that rallied rallied whatever else it did; one still broken is `routed`; of the rest, `withdrew` (every unit left
+    under its own `retreat_at` order) before `gave_ground` (a stand draw gave it)."""
+    return 'rallied' if rallied else 'routed' if routed else 'withdrew' if withdrew else 'gave_ground' if gave_ground else 'stood'
+
+
 def _captured_of(taken, chased):
     """B19.60: a part's `captured`, the share of the men a chase felled that were taken alive, from the fraction of its men taken and the fraction felled; 0 where none was felled."""
     return min(1.0, taken / chased) if chased > 0 else 0.0
@@ -394,10 +408,13 @@ def _person_namer(members, owners):
             mine = [sub for sub, o in zip(army.units, owners) if o == k]
             start = max(1.0, sum(sub._start_troops for sub in mine))
             chased = sum(sub.pursuit_lost for sub in mine)
-            parts.append(PartOutcome(pid, _share(sum(sub.cur_troops for sub in mine), start, scale),
-                                     all(bool(sub.routed) for sub in mine) or army.rallied, gave_ground=any(sub.gave_ground for sub in mine),
+            routed = all(bool(sub.routed) for sub in mine) or army.rallied
+            held = [(sub, _unit_stamina(army, slot)) for slot, (sub, o) in enumerate(zip(army.units, owners)) if o == k]
+            parts.append(PartOutcome(pid, _share(sum(sub.cur_troops for sub in mine), start, scale), routed, gave_ground=any(sub.gave_ground for sub in mine),
                                      pursuit_loss=chased / start, rallied=army.rallied,
-                                     captured=_captured_of(sum(sub.captured_men for sub in mine), chased)))
+                                     captured=_captured_of(sum(sub.captured_men for sub in mine), chased),
+                                     stamina_left=sum(st * sub._start_troops for sub, st in held) / start,
+                                     ended=_ended(routed, army.rallied, all(bool(sub.conceded) for sub in mine), any(sub.gave_ground for sub in mine))))
         return tuple(parts), tuple(members[o] for o in owners)
     return name
 
@@ -413,11 +430,17 @@ def _cohort_namer(oob):
         gave = {row.name: bool(sub.gave_ground) for row, sub in zip(oob.units, army.units)}   # B19.54: a unit's stand draw gave ground
         chased = {row.name: sub.pursuit_lost / max(1.0, sub._start_troops) for row, sub in zip(oob.units, army.units)}   # B19.58: the fraction a chase felled
         taken = {row.name: sub.captured_men / max(1.0, sub._start_troops) for row, sub in zip(oob.units, army.units)}   # B19.60: the fraction of it taken alive
+        tired = {row.name: _unit_stamina(army, slot) for slot, row in enumerate(oob.units)}                            # B22.03: the share of full stamina each unit ended with
+        conceded = {row.name: bool(sub.conceded) for row, sub in zip(oob.units, army.units)}                          # a unit that left in good order under its own `retreat_at`
         parts = tuple(PartOutcome(c, _cohort_share(oob.drawn, left, c, scale),
                                   all(out[unit] for unit, cohort, _t in oob.drawn if cohort == c) or army.rallied,
                                   gave_ground=any(gave[unit] for unit, cohort, _t in oob.drawn if cohort == c),
                                   pursuit_loss=_cohort_fraction(oob.drawn, chased, c), rallied=army.rallied,
-                                  captured=_captured_of(_cohort_fraction(oob.drawn, taken, c), _cohort_fraction(oob.drawn, chased, c)))
+                                  captured=_captured_of(_cohort_fraction(oob.drawn, taken, c), _cohort_fraction(oob.drawn, chased, c)),
+                                  stamina_left=max(0.0, min(1.0, _cohort_fraction(oob.drawn, tired, c))),
+                                  ended=_ended(all(out[unit] for unit, cohort, _t in oob.drawn if cohort == c) or army.rallied, army.rallied,
+                                               all(conceded[unit] for unit, cohort, _t in oob.drawn if cohort == c),
+                                               any(gave[unit] for unit, cohort, _t in oob.drawn if cohort == c)))
                       for c in oob.cohorts)
         credit = tuple(max((r for r in oob.drawn if r[0] == row.name), key=lambda r: r[2], default=(None, None, 0))[1]
                        for row in oob.units)

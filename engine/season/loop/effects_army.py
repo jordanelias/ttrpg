@@ -24,8 +24,9 @@ from __future__ import annotations
 
 from engine.substrate import composition
 
+from ..data.requires import Observation
 from ..queries import world_q
-from ..queries.world_q import faction_holding
+from ..queries.world_q import DESERTED_STEM, faction_holding
 from ..queries.inputs import ArmyCommand
 from ..state.gate import NO_CHANGE, Change, Subject, may_levy
 from .effects_shared import _operand, _scaled, effect_for
@@ -53,16 +54,19 @@ def _apply(w: "World", a: "Act", op: str, args: dict, kind: str) -> Change:
     rec = _army(w, a)
     if rec is None:
         return NO_CHANGE
+    # B22.05: EVERY ARMY VERB THAT WRITES THE RECORD FIRST WRITES WHAT THE READ OF IT SAYS (`world_q.army_read`: the men who came back are put back on their units, the men past their window struck,
+    # the deserted among them an Observation on this act's Event, how many from which unit), and its own command is applied to that. Under `aftermath.recuperation: off` the read is the Record untouched.
+    base, deserted = world_q.army_read(w, rec)
     try:
-        new = composition.require(world_q.ARMY)(ArmyCommand(rec.subject_matter, op, args))
+        new = composition.require(world_q.ARMY)(ArmyCommand(base, op, args))
     except ValueError:
         return NO_CHANGE
-    if new == rec.subject_matter:
+    if new == base:                  # a command that leaves the record as it was is declined, a read's own write beside it or not
         return NO_CHANGE
 
     def perform() -> None:
         rec.subject_matter = new
-    return Change((Subject.entity("records", rec.id, kind),), perform)
+    return Change((Subject.entity("records", rec.id, kind, observed=tuple(Observation(rec.id, f"{DESERTED_STEM}{unit}", n) for unit, _c, n in deserted)),), perform)
 
 
 @effect_for("recruit")

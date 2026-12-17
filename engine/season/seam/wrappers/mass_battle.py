@@ -220,14 +220,39 @@ def _order_of_battle(w: Any, faction: Optional[str], side: list, actor: Optional
     if rid is None:
         return None
     full = w.fixtures.get("condition_scale")
-    fit = tuple((pid, max(0.0, min(1.0, p.body / full))) for pid, p in w.persons.items() if p.is_cohort)
-    record = w.records[rid].subject_matter
+    # B22.04: where a battle's loss is written on the unit row (`aftermath.recuperation: on`), the loss is already in `assigned` and the cohort's body is not read for it (every cohort fit 1.0): a body scaled
+    # as well would count the loss twice. B22.05: the row is the row AS READ at this season (`world_q.army_read`: the men who came back added); off, it is the Record's own, as it was.
+    on = _troops.aftermath()["recuperation"] == "on"
+    fit = tuple((pid, 1.0 if on else max(0.0, min(1.0, p.body / full))) for pid, p in w.persons.items() if p.is_cohort)
+    record = world_q.army_read(w, w.records[rid])[0]
     oob = composition.require(world_q.ARMY_ORDER)(ArmyMuster(record, fit))
     if oob is None:
         return None
     named = {row["name"]: row.get("officer") for row in record["units"]}
     return replace(oob, commander=command_record(w, commander, via if commander == actor else None, post=oob.commander_post),
                    units=tuple(replace(u, officer=command_record(w, named.get(u.name))) for u in oob.units))
+
+
+def _entry_stamina(w: Any, oobs: tuple, factions: tuple, sides: tuple) -> tuple:
+    """B22.03 (`27_MB_E` 27E-2, step 4): `MassBattleInput.entry_stamina`, `(attacker, defender)`: under `fatigue.carry: on`, each unit of a side's order of battle whose army row holds a `last_field`
+    `(tick, stamina_left)` no more than `fatigue.carry_laps` seasons old is entered at `armyrecord.rested(stamina_left)` (what it ended its last field with plus one lull's recovery); every
+    other unit, a unit with no row, and a side with no army, at 1.0, the fallback (`26_MASS_BATTLE_movement_and_fatigue_as_data` section 3's flat second-field seed is B31's; until it lands the
+    entry of a unit with no record is the field's own, full). A side whose every unit is at 1.0 is `1.0`, as the input has it by default. `carry: off` (shipped, the control) asks nothing of the
+    world and returns the default. The lap a field is fought in is a driver local the World does not hold, so the unit's season is the measure (`carry_laps`)."""
+    fat = _troops.fatigue()
+    if fat["carry"] != "on":
+        return (1.0, 1.0)
+    rested = _module_of(world_q.ARMY_ORDER).rested
+    out = []
+    for oob, faction, side in zip(oobs, factions, sides):
+        rid = world_q.army_commander(w, faction, side)[0] if oob is not None else None
+        if rid is None:
+            out.append(1.0)
+            continue
+        rows = {sf["name"]: sf for sf in w.records[rid].subject_matter["units"]}
+        shares = tuple(rested(lf[1]) if (lf := rows[u.name].get("last_field")) is not None and 0 <= w.tick - lf[0] <= fat["carry_laps"] else 1.0 for u in oob.units)
+        out.append(1.0 if all(x == 1.0 for x in shares) else shares)
+    return tuple(out)
 
 
 def _side_commander(w: Any, oob: Any, side: list, actor: Optional[str], via: Optional[str]) -> Optional[CommandRecord]:
@@ -305,6 +330,7 @@ def field_input(w: Any, claimants: list, other: list, rung: str,
     ED-IN-0306 phase 3: `factions` is `(attacker, defender)`, each side's faction Proposition id or `None`;
     each side whose faction holds an army Record fights as that Record's order of battle
     (`_order_of_battle`). Neither side having one leaves `orders_of_battle` `None`, the record exactly as it was.
+    B22.03: `entry_stamina` is `_entry_stamina`'s: full unless `fatigue.carry` is on and a unit's row says it fought lately.
     B19.22: `max_bouts` is the troop file's `deployment.max_bouts` (`engine/substrate/troops.py`), the bouts the entry fights the field in.
     B17.03: `condition_scale` is the `condition_scale` fixture, the body scale the module quantises each survivor share onto.
     CP-T04-02 (`H-361`): `orders` is each side's STANDING ORDER (`_standing_order`): the attacker's about
@@ -348,6 +374,7 @@ def field_input(w: Any, claimants: list, other: list, rung: str,
         officer_pools=tuple(_believed_officer_pools(w, oob, pool_add, pool_floor) for oob in oobs),
         duel_inputs=_duel_inputs(w, oobs),
         obey_task=even_line(pool_add) + opposed_ob(pool.untrained(w.fixtures), w.fixtures.get("opposition_rate")) if commanders != (None, None) else 0.0,
+        entry_stamina=_entry_stamina(w, oobs, factions, (claimants, other)),
         max_bouts=_troops.MAX_BOUTS)
 
 

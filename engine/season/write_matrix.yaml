@@ -386,7 +386,9 @@ rows:
     emits:   "—"   # R05.del/1 (ED-IN-0453): `record.staged` had no producer and left; departs from ARCHITECTURE_V2.md §D3, listed for overrule
   - kind:    "Record"
     field:   "subject_matter"
-    steps:   [RES]
+    # `ENC` ADDED AT B22.04 (`27_MB_E` 27E-3): `march`'s fold, at ENCOUNTER, writes what a battle took from each unit of the armies it fought (`armyrecord.lose`) under `aftermath.recuperation: on`, and the unit's `last_field` under
+    # `fatigue.carry: on`; neither is written at the shipped arms.
+    steps:   [RES, ENC]
     class:   "ACTS"
     social:  "true"
     by:      "ED-IN-0306 phase 2 -- AN ARMY IS WRITTEN AFTER ITS MINT, the one Record kind that is. `recruit`, `form_unit`, `assign_troops` and `order_unit` (`loop/effects_army.py`) replace an `army` Record's content with the one `modules/mass_battle/armyrecord.py` returns for that command, so the row that said `subject_matter` is written once, inside `(Record, exists)`'s gate, no longer holds for this kind. Every other kind stays write-once: each effect declines a Record that is not an `army`. [ASSUMPTION; medium; Jordan to correct; revert: delete this row and the four verbs, and mint an army afresh for every change.]"

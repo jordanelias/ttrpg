@@ -138,7 +138,7 @@ def menu(w, actor: str) -> MilitaryMenu:
     if rid is None:
         return MilitaryMenu(actor, faction, None, False, _army_mintable(w, actor, _empty_army(faction)))
     held = hold_force(w, rid)
-    rec = w.records[rid].subject_matter
+    rec = world_q.army_read(w, w.records[rid])[0]       # B22.05: the army as read this season (the men who came back, the struck), the Record's own at the shipped arm
     commands = held is not None and held.subject == actor
     if not commands:
         return MilitaryMenu(actor, faction, rid, False, False)

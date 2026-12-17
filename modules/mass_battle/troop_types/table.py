@@ -46,7 +46,7 @@ COMBAT_EXPORT_PATH = os.path.join(_REPO, 'engine', 'engine_params', 'combat_engi
 
 #: The keys the exporter adds to the file's own; the loader accepts and ignores them.
 META_KEYS = ('_generated', 'schema_version', 'source')
-HEADER_KEYS = ('site_kinds', 'armour_tiers', 'default_roles', 'role_specs', 'arms', 'classes', 'contact', 'matchups', 'fatigue', 'deployment', 'formations', 'stand', 'armour', 'captured', 'doctrines', 'troops')
+HEADER_KEYS = ('site_kinds', 'armour_tiers', 'default_roles', 'role_specs', 'arms', 'classes', 'contact', 'matchups', 'fatigue', 'deployment', 'formations', 'stand', 'armour', 'captured', 'aftermath', 'doctrines', 'troops')
 ROLE_COLUMNS = ('shape', 'instructions')
 ARM_COLUMNS = ('class', 'mass_kg', 'duel_key', 'duel_key_status', 'sidearm', 'range', 'range_stated', 'volleys')
 #: (B19.21) The columns a MISSILE arm (an arm of the `classes` row `MISSILE_CLASS`) must carry, and no other arm may: its volley's `range` (the
@@ -92,8 +92,21 @@ NULLABLE_VALUE = 'contact.exposure.base'
 TROOP_COLUMNS = ('skill', 'discipline', 'morale', 'strength', 'mounted', 'charge', 'wheel', 'default_role', 'cell_cap',
                  'depth', 'primary', 'secondary', 'armour', 'roles', 'training_site', 'min_site_condition', 'upkeep')
 STAT_COLUMNS = ('skill', 'discipline', 'morale')
-#: The `fatigue` rows (B19.28: `lull_recover` only; B31.06 adds the rest). Each is a bare number, never null.
-FATIGUE_COLUMNS = ('lull_recover',)
+#: The `fatigue` rows (B19.28: `lull_recover`; B22.03: `carry` and `carry_laps`; B31.06 adds the rest). Each is a bare number, never null, but `carry`: one of `FATIGUE_CARRY`
+#: (`off`, the control, a field is always entered at full stamina; `on`, a unit that fought lately is entered at what it ended with, `world_q`'s `entry_stamina`). `carry_laps` is how many
+#: seasons after a unit's last field the carry still reads (0: the season it fought in only); the season's pass, `lap`, is a driver local the World does not hold, so the season is its measure.
+FATIGUE_COLUMNS = ('lull_recover', 'carry', 'carry_laps')
+FATIGUE_CARRY = ('off', 'on')
+#: The `aftermath` block (B22.04, 27E-3): what a battle's losses become on a unit row and how they come back. `recuperation` (`off`: today's loop, the control, the body alone carries a loss; `on`:
+#: `_eff_march` writes each part's loss by kind on the row, `armyrecord.lose`), `return` (`unprompted`: absent men may return of themselves, A-78; `off`: nobody does, the test's control), four tables of a share (0..1) by the band of a draw, `window` (the seasons absent men are drawn for before the
+#: injured are struck and the fled read as deserted), and `terms`: the obstacle each odds term of a draw adds (`AFTERMATH_TERMS`; `fled_rally`, the band the part's last rally draw landed in).
+#: Every value but the two words is null until it is set, and `recuperation: on` with any null is REFUSED, here and where the host reads the block (`engine/substrate/troops.py`).
+AFTERMATH_COLUMNS = ('recuperation', 'return', 'injured_share', 'fled_share', 'recover_share', 'regroup_share', 'window', 'terms')
+AFTERMATH_TABLES = ('injured_share', 'fled_share', 'recover_share', 'regroup_share')
+AFTERMATH_BANDS = ('Overwhelming', 'Success', 'Partial', 'Failure')
+AFTERMATH_TERMS = ('injured_held', 'injured_pursued', 'fled_rally', 'injured_routed', 'fled_far', 'fled_hostile')
+AFTERMATH_BAND_TERMS = ('fled_rally',)        # the terms that are a table by band, not a number
+AFTERMATH_WORDS = {'recuperation': ('off', 'on'), 'return': ('unprompted', 'off')}
 #: The `deployment` rows (B19.17): `cell_troops`, the troops a cell holds at deployment (a whole number of at least 1), and `arm`, one of
 #: `DEPLOYMENT_ARMS` (`cap` is today's packing and the control; `grid` lays a body as a width x depth grid, `orderofbattle.cells_for`).
 DEPLOYMENT_COLUMNS = ('cell_troops', 'arm', 'scale', 'max_bouts', 'rows', 'files', 'field_exchanges')
@@ -282,6 +295,41 @@ def _check_captured(block: dict) -> None:
             raise TroopFileError(f"captured.share.{band}: a number in 0..1 is required; got {value!r}")
 
 
+def _check_aftermath(block: dict) -> None:
+    """(B22.04) The `aftermath` block: its closed columns, the three words in their sets, each share table over exactly `AFTERMATH_BANDS` (a number in 0..1, or null), `window` (null, or a whole number
+    of at least 1), `terms` over exactly `AFTERMATH_TERMS`; and `recuperation: on` refused while any value is null. (The host's reader of the block, `engine/substrate/troops.py`, a stdlib leaf that cannot
+    import this module, refuses the same one case at the read, so a block a test puts there is held to it too.)"""
+    _columns('aftermath', block, AFTERMATH_COLUMNS, AFTERMATH_COLUMNS)
+    for key, words in AFTERMATH_WORDS.items():
+        _member(f'aftermath.{key}', block[key], words, key, nullable=False)
+
+    def number(where, v, least, greatest):
+        if v is not None and (isinstance(v, bool) or not isinstance(v, (int, float)) or not least <= v <= greatest):
+            raise TroopFileError(f"{where}: null, or a number in {least}..{greatest}, is required; got {v!r}")
+    absent = []
+    for name in AFTERMATH_TABLES:
+        _columns(f'aftermath.{name}', block[name], AFTERMATH_BANDS, AFTERMATH_BANDS)
+        for band, v in block[name].items():
+            number(f'aftermath.{name}.{band}', v, 0, 1)
+            absent += [f'{name}.{band}'] if v is None else []
+    w = block['window']
+    if w is not None and (isinstance(w, bool) or not isinstance(w, int) or w < 1):
+        raise TroopFileError(f"aftermath.window: null, or a whole number of at least 1, is required; got {w!r}")
+    absent += ['window'] if w is None else []
+    _columns('aftermath.terms', block['terms'], AFTERMATH_TERMS, AFTERMATH_TERMS)
+    for name, v in block['terms'].items():
+        if name in AFTERMATH_BAND_TERMS:
+            _columns(f'aftermath.terms.{name}', v, AFTERMATH_BANDS, AFTERMATH_BANDS)
+            for band, x in v.items():
+                number(f'aftermath.terms.{name}.{band}', x, -1000, 1000)
+                absent += [f'terms.{name}.{band}'] if x is None else []
+        else:
+            number(f'aftermath.terms.{name}', v, -1000, 1000)
+            absent += [f'terms.{name}'] if v is None else []
+    if block['recuperation'] == 'on' and absent:
+        raise TroopFileError(f"aftermath.recuperation: on is refused while a value is not set (null: {', '.join(absent)})")
+
+
 def _check_stand(block: dict) -> None:
     """(B19.54) The `stand` block: its two columns, an `arm` in `STAND_ARMS`, an `obstacle` over exactly `STAND_TERMS`, each term a number (`base` at least 0)."""
     _columns('stand', block, STAND_COLUMNS, STAND_COLUMNS)
@@ -409,8 +457,11 @@ def check(data: dict, combat_weapons=None, config_names=()) -> None:
     _check_matchups(data['matchups'])
     _columns('fatigue', data['fatigue'], FATIGUE_COLUMNS, FATIGUE_COLUMNS)
     for key, value in data['fatigue'].items():
-        if isinstance(value, bool) or not isinstance(value, (int, float)) or value < 0:
+        if key == 'carry':
+            _member('fatigue.carry', value, FATIGUE_CARRY, 'carry', nullable=False)
+        elif isinstance(value, bool) or not isinstance(value, (int, float)) or value < 0:
             raise TroopFileError(f"fatigue.{key}: a number of at least 0 is required; got {value!r}")
+    _check_aftermath(data['aftermath'])
     dep = data['deployment']
     _columns('deployment', dep, DEPLOYMENT_COLUMNS, DEPLOYMENT_COLUMNS)
     if isinstance(dep['cell_troops'], bool) or not isinstance(dep['cell_troops'], int) or dep['cell_troops'] < 1:

@@ -146,7 +146,7 @@ from ..trace_log import TRACE
 from .inputs import (Beat, Cond, DrawRecord, DrawRow, Eater, FabricInput, FortInput, HousingInput, LarderInput, Point,
                      ProduceInput, RoadInput, Sitting, SpellInput, SubsistInput, Under, is_dismissed, is_excluded, is_failed, is_filed, is_first, is_voided, written)
 from ..data.fixtures import LABOUR_OFF, PARLIAMENT_READINGS, SITE_YIELD, check_season_weather
-from engine.substrate import combat_kit as _combat_kit, composition
+from engine.substrate import combat_kit as _combat_kit, composition, troops as _troops
 
 
 # ===========================================================================
@@ -3295,6 +3295,17 @@ def entry_ending(w: World, act_id: str, entrant: str, target: str, entrant_facti
             (ENTRY_HOLDER, holder_faction))
 
 
+def aftermath_band(w: World, who: str, purpose: str, obstacle: float, at: Optional[int] = None, levels: float = 0) -> str:
+    """B22.04 and B22.05 (`27_MB_E`): THE BAND ONE AFTERMATH DRAW LANDS IN -- `"Overwhelming"`, `"Success"`, `"Partial"` or `"Failure"`, the key of `references/troops.yaml: aftermath`'s four share
+    tables. The one sampler and the one ladder, as `entry_ending` and `season_band_of` roll them: `levels` through the one pool rule (`pool_of`, on the field's own addition and floor), the net rolled
+    on the stream `draw_factory(world_seed, at)(who, purpose)` -- keyed `(seed, season, who, purpose)`, so asking twice agrees -- and graded against `obstacle`. `at` (default this season) asks a PAST
+    season's draw from its key, as `season_band_of` does. Writes nothing."""
+    TRACE.query("aftermath_band", "resolver")
+    when = w.tick if at is None else at
+    pool = _sigma_leverage.pool_of(levels, 0, w.fixtures.get("pool_add"), w.fixtures.get("pool_floor"))
+    return DEGREE_LABEL[degree_from_net(_sigma_leverage.roll_net_continuous(pool, rng=draw_factory(w.world_seed, lambda: when)(who, purpose)), obstacle)]
+
+
 def parliament_sits(w: World) -> bool:
     """B23.05 (U5d-LAND D7; A-76 (B), ruled): "THE KINGDOM PARLIAMENT IS FUNCTIONAL". True when a matter was determined (`DISPOSAL_EVENTS["determine"]`)
     within the last declared year (`SEASONS_OF_YEAR`'s length, this season included) through a seat scoped on a `realm` rung, whose bench there
@@ -3525,6 +3536,75 @@ def army_commander(w: World, faction: Optional[str], side) -> tuple:
     rid = army_of(w, faction) if faction is not None else None
     held = hold_force(w, rid) if rid is not None else None
     return (rid, held.subject) if held is not None and held.subject in side else (None, None)
+
+
+DESERTED_STEM = "army:deserted:"      # B22.05: the named predicate of the strike (`<stem><unit>`, value the count), `BROKE_STEM`'s precedent: not a member of `observation_terms`, which is `epistemic.Seen`'s field list
+
+
+def army_read(w: World, rec) -> tuple:
+    """B22.05 (`27_MB_E` 27E-4; `U3_CONFLICT_LEDGER` C3-L11: computed when read, no MATTER row, no clock): THE ARMY AS READ AT THIS SEASON, `(subject_matter, deserted)` -- the Record's own
+    `subject_matter` with the men who came back added to their units and the men past their window struck from `absent`, and `deserted`, `((unit, cohort, count), ...)`, the fled among those
+    struck. THE ONE READER every consumer of an army's strength calls (`army_strength`; `seam/wrappers/mass_battle.py::_order_of_battle`; `harness/military_menu.py`; each army verb's write-through,
+    `loop/effects_army.py`, which writes this read before its own command). Under `aftermath.recuperation: off` (shipped) it is the Record untouched, and nothing is read.
+
+    For each absent entry `(cohort, kind, count, tick[, through])` and each season `s` from the one after `through` (the loss's own, else) to this one, no later than `aftermath.window` seasons after the loss, ONE
+    KEYED GRADED DRAW `aftermath_band(rid, "return:unit:cohort:kind:tick", at=s)`, the one sampler and ladder, keyed `(seed, army, loss, season)`: the band selects `recover_share` (the injured) or
+    `regroup_share` (the fled) of the count still absent as returned; the rest stay absent and are drawn again for the next season. The POOL is the season's endurance (`season_endurance`, A-54's pool);
+    the OBSTACLE is the season's `hardship` (`season_term`, and the spell over the world) and, for the injured, `terms.injured_routed` where the unit also lost fled men to the same field; for the fled,
+    `terms.fled_far` where the army's commander stands off the cohort's home (neither's home within the other's ancestry) and `terms.fled_hostile` where the cohort regards him below zero. An entry
+    `aftermath.window` or more seasons old that still holds men is struck: the injured did not mend, the fled are DESERTED. `return: off` returns nobody. It writes nothing: a pure function of the Record, the
+    season and the seed, so a second read at one season is one value, and a read after the same men were written back (`armyrecord.restore`, which stamps `through`) adds nothing new.
+    NOT DONE (their readers are not on this tree): a healer's `tend` on the army as a level of the injured draw; the army's march and a short ration, the unit in arrears and the part ridden down by horse
+    as terms of the obstacle."""
+    TRACE.query("army_read", "resolver")
+    record = rec.subject_matter
+    cfg = _troops.aftermath()
+    if cfg["recuperation"] != "on" or not any(sf.get("absent") for sf in record["units"]):
+        return record, ()
+    armyrecord = _module_of_role(ARMY_ORDER)
+    fx, now, window = w.fixtures, w.tick, cfg["window"]
+    held = hold_force(w, rec.id)
+    commander = held.subject if held is not None else None
+    homes = home_of(w)
+    deserted = []
+    for sf in record["units"]:
+        name, lost_fled = sf["name"], {(e[0], e[3]) for e in sf.get("absent", ()) if e[1] == "fled"}
+        for cohort, kind, count, tick, *rest in tuple(sf.get("absent", ())):
+            through = rest[0] if rest else tick
+            left = count
+            for s in range(through + 1, min(now, tick + window) + 1):
+                if left <= 0 or cfg["return"] != "unprompted":
+                    break
+                if kind == "injured":
+                    ob = season_term(w, "hardship", s) + season_spell(w, None, s) + (cfg["terms"]["injured_routed"] if (cohort, tick) in lost_fled else 0)
+                    table = cfg["recover_share"]
+                else:
+                    far = (cohort in homes and commander in homes and homes[cohort] not in ancestry(w, homes[commander]) and homes[commander] not in ancestry(w, homes[cohort]))
+                    hostile = cohort in w.persons and commander is not None and regard(w.persons[cohort], commander, fx) < 0
+                    ob = season_term(w, "hardship", s) + season_spell(w, None, s) + cfg["terms"]["fled_far"] * far + cfg["terms"]["fled_hostile"] * hostile
+                    table = cfg["regroup_share"]
+                band = aftermath_band(w, rec.id, f"return:{name}:{cohort}:{kind}:{tick}", ob, at=s, levels=fx.get("season_endurance"))
+                left -= round(left * table[band])
+            back = count - left
+            if back:
+                record = armyrecord.restore(record, name, cohort, kind, back, tick, now)
+            if left and now - tick >= window:
+                record = armyrecord.strike(record, name, cohort, kind, left, tick)
+                if kind == "fled":
+                    deserted.append((name, cohort, left))
+    return record, tuple(deserted)
+
+
+def army_strength(w: World, rec, unit: str) -> int:
+    """B22.05: THE MEN OF `unit` THE ARMY `rec` (the Record) HAS AT THIS SEASON -- `assigned` plus the recovered share of each `absent` entry (`army_read`), computed when read. A name that is no unit of the
+    record has none."""
+    return sum(n for sf in army_read(w, rec)[0]["units"] if sf["name"] == unit for _c, n in sf["assigned"])
+
+
+def _module_of_role(role: str):
+    """The module a composition role's callable lives in, found by the role (`engine/` names no subsystem by import)."""
+    import sys
+    return sys.modules[composition.require(role).__module__]
 
 
 def march_origin(w: World, person: str) -> Optional[str]:

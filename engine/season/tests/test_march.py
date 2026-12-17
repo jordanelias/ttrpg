@@ -45,6 +45,9 @@ the control that stops it passing vacuously:
      unrestricted chooser in natural play.
 """
 
+import importlib
+import json
+import pytest
 import random
 from dataclasses import replace
 from types import SimpleNamespace
@@ -1638,3 +1641,242 @@ def test_a_duchy_seat_never_passes_by_a_seizure():
     assert seats_on(w, "terr_T7", "fac_hafenmark") == ()
     w.offices["off_legal_advisor_hm"] = replace(w.offices["off_legal_advisor_hm"], rung="terr_T7", revocation="holder_of_rung")
     assert [o for o, _ in seats_on(w, "terr_T7", "fac_hafenmark")] == ["off_legal_advisor_hm"]
+
+
+# ---- B22.03 to B22.05 (`27_MB_E`): what an army carries back -- stamina, the loss by kind on the unit row, the men who come back -----------------------
+# One hand-built world (the Crown's cohort `c_att` and the Church's `c_def`, one army Record each, one unit `wall` holding the cohort's whole 120), a planted `FieldOutcome` folded through the
+# real driver, the effect, the fold and the gate real. Both arms are SHIPPED OFF (`fatigue.carry`, `aftermath.recuperation`); each test sets the block it needs on `engine.substrate.troops`,
+# the host's reader, as a test sets a fixture. Game state: the `Record.subject_matter`, `Person.body` and the field's input the real fold and builder write and read. Lane: season_loop.
+
+_BANDS = ("Overwhelming", "Success", "Partial", "Failure")
+_AA, _AD, _CA, _CD, _AORIGIN, _ATARGET = "fac_valorsmark", "fac_church_of_solmund", "c_att", "c_def", "set_s_001", "set_s_036"
+
+
+def _aftermath_block(**over):
+    """A set `aftermath` block, `recuperation: on`: every share 0.4 at every band (so the draw's band cannot move a count), the terms 0, a window of 3 seasons."""
+    from engine.substrate import troops
+    block = json.loads(json.dumps(troops.AFTERMATH))
+    block.update(recuperation="on", **{"return": "unprompted"}, window=3, terms={k: dict.fromkeys(_BANDS, 0) if k == "fled_rally" else 0 for k in block["terms"]},
+                 **{k: dict.fromkeys(_BANDS, 0.4) for k in ("injured_share", "fled_share", "recover_share", "regroup_share")})
+    block.update(over)
+    return block
+
+
+def _arms(monkeypatch, *, carry="off", aftermath=None):
+    from engine.substrate import troops
+    monkeypatch.setattr(troops, "FATIGUE", {**troops.FATIGUE, "carry": carry})
+    if aftermath is not None:
+        monkeypatch.setattr(troops, "AFTERMATH", aftermath)
+
+
+def _army_world():
+    from engine.season.boot.realm import build_realm as plain
+    from engine.season.harness import probes as P
+    from engine.season.state.carriers import Record
+    A = importlib.import_module("modules.mass_battle.armyrecord")      # by name, as `engine/` imports no module at call sites
+    w = plain(0)
+    SeasonDriver(w)                                   # registers the module entries the composition rows resolve to
+    for cid, rung, fac in ((_CA, _AORIGIN, _AA), (_CD, _ATARGET, _AD)):
+        P.plant_cohort(w, cid, rung, weight=12)
+        w.add_tenure(Tenure(f"t_{cid}_commit", cid, fac, "commit", since=0))
+        r = A.raised(A.new(fac), cid, "heavy_infantry", 120)
+        rid = "army_a" if cid == _CA else "army_d"
+        w.records[rid] = Record(rid, _ATARGET, "army", subject_matter=A.assign(A.form(r, "wall", "heavy_infantry"), "wall", cid, 120))
+        w.add_tenure(Tenure(f"t_{rid}_hold", world_q.members(w, fac)[0], rid, "hold", since=0))
+    return w
+
+
+def _army_outcome(att, dfn, *, attacker_out=False, defender_out=False):
+    """`att`, `dfn`: `(share left, stamina_left, ended)` of the one part each side names (its cohort); its `fight_loss` is what the share lost."""
+    from dataclasses import replace as rep
+    from ..queries.inputs import PartOutcome
+    out = field_outcome(att[0], dfn[0], attacker_out=attacker_out, defender_out=defender_out)
+    mk = lambda cid, t, out_: tuple([PartOutcome(cid, round(SCALE * t[0]), out_, fight_loss=1.0 - t[0], stamina_left=t[1], ended=t[2])])
+    return rep(out, attacker=rep(out.attacker, parts=mk(_CA, att, attacker_out)), defender=rep(out.defender, parts=mk(_CD, dfn, defender_out)))
+
+
+def _army_fold(w, degree, outcome):
+    attackers, defenders = world_q.mustered(w, _AORIGIN, _AA), world_q.mustered(w, _ATARGET, _AD)
+    assert _CA in attackers and _CD in defenders, "fixture: the planted cohorts are not mustered"
+    d = SeasonDriver(w)
+    w.step, w.frozen = Step.ENCOUNTER, False
+    act = Act(id="m_army", actor="p_npc_036", verb="march", payload={"subject": _ATARGET}, via="off_royal_marshal")
+    parties = {"claimants": attackers, "subject_members": defenders, "fielded": ((_CA,), (_CD,))}
+    return d._fold(w, mint_token(w, WriteClass.ACTS), act, Resolution(degree, {"parties": parties, "result": outcome}))
+
+
+def _unit(w, rid):
+    return w.records[rid].subject_matter["units"][0]
+
+
+def _next_field_troops(w):
+    """The strength the Crown's army would field at once again: its order of battle's one unit, as `field_input` builds it."""
+    from engine.season.seam.wrappers.mass_battle import field_input
+    inp = field_input(w, world_q.mustered(w, _AORIGIN, _AA), world_q.mustered(w, _ATARGET, _AD), _ATARGET, factions=(_AA, _AD))
+    return inp.orders_of_battle[0].units[0].troops, inp
+
+
+def test_recuperation_off_is_the_body_loop_unchanged(monkeypatch):
+    """B22.04's control: at the shipped arms a fought army field cuts the cohort's body by its part's share and writes NOTHING on the army row (no `absent`, no `last_field`) -- the loop as it was.
+    Falsifier: a row written, or a body cut by anything but the share. Control, the same fold with the arm on, writes both."""
+    _arms(monkeypatch)
+    w = _army_world()
+    before = w.persons[_CA].body
+    _army_fold(w, "Lost", _army_outcome((0.5, 0.6, "stood"), (1.0, 1.0, "stood")))
+    assert w.persons[_CA].body == max(1, before * round(SCALE * 0.5) // SCALE)
+    assert set(_unit(w, "army_a")) == set(_unit(_army_world(), "army_a")) and _unit(w, "army_a")["assigned"] == ((_CA, 120),)
+    _arms(monkeypatch, aftermath=_aftermath_block())
+    on = _army_world()
+    _army_fold(on, "Lost", _army_outcome((0.5, 0.6, "stood"), (1.0, 1.0, "stood")))
+    assert _unit(on, "army_a")["absent"] and _unit(on, "army_a")["last_field"][1] == 0.6, "control: the arm on must write the row"
+
+
+def test_a_loss_is_never_counted_in_both_the_body_and_the_row(monkeypatch):
+    """B22.04 gate 2: a unit that lost half its men (fight_loss 0.5, 0.4 of it injured, so 36 dead and 24 injured of 120) holds 120 - 60 = 60 assigned and 24 absent; the cohort's body is cut by the DEAD
+    share alone (0.3), and the army fields exactly `assigned` again at once. Falsifier: a field that scaled the body by the whole share AND lowered `assigned` would field 60 x 0.5 = 30 (here, planted,
+    the old fitness reading: 60 x the body's 0.7 = 42); neither is 60."""
+    _arms(monkeypatch, aftermath=_aftermath_block())
+    w = _army_world()
+    before = w.persons[_CA].body
+    _army_fold(w, "Lost", _army_outcome((0.5, 1.0, "stood"), (1.0, 1.0, "stood")))
+    row = _unit(w, "army_a")
+    assert dict(row["assigned"]) == {_CA: 60} and row["absent"] == ((_CA, "injured", 24, w.tick),), row
+    assert w.persons[_CA].body == max(1, before * (SCALE - round(SCALE * 0.3)) // SCALE), "the body is cut by the dead share only"
+    troops, _inp = _next_field_troops(w)
+    assert troops == 60, f"the army fielded {troops}: the loss was counted in the body as well"
+    assert troops != 60 * w.persons[_CA].body / before, "vacuous: the body-scaled reading equals the row's"
+
+
+def test_a_drawn_field_writes_both_sides_last_field(monkeypatch):
+    """B22.04 step 5: on a stalemate `_casualties` is reached and BOTH sides' unit rows hold `last_field` `(this season, the stamina their part ended with)`, as on `Won` and `Lost`; at the shipped
+    `fatigue.carry: off` and recuperation off neither row is written (control)."""
+    _arms(monkeypatch, carry="on")
+    w = _army_world()
+    events = _army_fold(w, "Drawn", _army_outcome((0.8, 0.4, "stood"), (0.8, 0.7, "stood")))
+    assert ("field.drawn", "Drawn") in [(e.kind, e.degree) for e in events], [e.kind for e in events]
+    assert _unit(w, "army_a")["last_field"] == (w.tick, 0.4) and _unit(w, "army_d")["last_field"] == (w.tick, 0.7)
+    assert "absent" not in _unit(w, "army_a"), "carry alone writes no loss on the row"
+    _arms(monkeypatch)
+    off = _army_world()
+    _army_fold(off, "Drawn", _army_outcome((0.8, 0.4, "stood"), (0.8, 0.7, "stood")))
+    assert "last_field" not in _unit(off, "army_a") and "last_field" not in _unit(off, "army_d")
+
+
+def test_a_second_field_in_one_lap_is_entered_at_the_stamina_left(monkeypatch):
+    """B22.03 gate 6: with `fatigue.carry: on`, the second field's `entry_stamina`, per unit, is the first's `stamina_left` plus one lull's recovery (`fatigue.lull_recover` 30 of `STAMINA_MAX` 100: 0.4 -> 0.7);
+    a side whose unit never fought stays at 1.0; a field a season later (`carry_laps` 0) is entered at full. Falsifier: a second battle entered at full stamina. Controls: `carry: off` reads the input's
+    default whatever the row holds. (The lap is a driver local the World does not hold; the unit's season is the measure.)"""
+    _arms(monkeypatch, carry="on")
+    w = _army_world()
+    _army_fold(w, "Drawn", _army_outcome((0.8, 0.4, "stood"), (1.0, 1.0, "stood")))
+    _t, inp = _next_field_troops(w)
+    assert inp.entry_stamina == ((0.7,), 1.0), inp.entry_stamina
+    w.tick += 1
+    assert _next_field_troops(w)[1].entry_stamina == (1.0, 1.0), "a field a season on is entered at full"
+    w.tick -= 1
+    _arms(monkeypatch, carry="off")
+    assert _next_field_troops(w)[1].entry_stamina == (1.0, 1.0), "the control: carry off enters every field at full"
+
+
+# ---- B22.05: the strength a reader sees adds the men who come back, by a keyed draw ------------------------------------------------------------------
+
+def _hurt_world(seed, w=None, *, dead=20, injured=40, fled=30, taken=10):
+    """The army world (built once and handed back in: a realm build is the cost) with seed `seed` and the Crown's unit holding the loss `lose` writes, at this season."""
+    A = importlib.import_module("modules.mass_battle.armyrecord")      # by name, as `engine/` imports no module at call sites
+    w = w if w is not None else _army_world()
+    w.world_seed = seed
+    rec = w.records["army_a"]
+    rec.subject_matter = A.lose(_fresh_army(), "wall", ((_CA, dead, injured, fled, taken),), tick=w.tick)
+    return w, rec
+
+
+def _fresh_army():
+    A = importlib.import_module("modules.mass_battle.armyrecord")      # by name, as `engine/` imports no module at call sites
+    r = A.raised(A.new(_AA), _CA, "heavy_infantry", 120)
+    return A.assign(A.form(r, "wall", "heavy_infantry"), "wall", _CA, 120)
+
+
+_RETURN = dict(recover_share={"Overwhelming": 1.0, "Success": 0.5, "Partial": 0.25, "Failure": 0.0}, regroup_share={"Overwhelming": 1.0, "Success": 0.5, "Partial": 0.25, "Failure": 0.0})
+
+
+def test_the_strength_read_twice_at_one_tick_is_one_value(monkeypatch):
+    """C3-L11: the strength is computed when read, keyed on (seed, army, loss, season), so two reads at one tick agree and a read changes nothing in the world (`content_hash` equal).
+    Falsifier: a read that draws on the world's own stream or stores the draw. Control: a different season is a different draw (the reads differ somewhere in 40 seeds)."""
+    _arms(monkeypatch, aftermath=_aftermath_block(**_RETURN))
+    seen, w = set(), _army_world()
+    for seed in range(40):
+        w.tick = 0
+        w, rec = _hurt_world(seed, w)
+        w.tick += 1
+        h = w.content_hash()
+        one, two = world_q.army_strength(w, rec, "wall"), world_q.army_strength(w, rec, "wall")
+        assert one == two and w.content_hash() == h
+        seen.add(one)
+    assert len(seen) > 1, "vacuous: the draw never moved"
+
+
+def test_an_act_after_the_read_writes_the_share_and_the_next_read_adds_nothing_new(monkeypatch):
+    """C3-L11's falsifier: an army verb that writes the Record first writes what the read said (the recovered men on `assigned`, the rest still absent), and the read AFTER that write is the Record as
+    written -- no man returned twice. Falsifier: a read of the written Record that draws the same seasons on the smaller absent count again. Control: the verb's own command is applied on top (the new unit)."""
+    from engine.season.loop.effects_army import _eff_form_unit
+    _arms(monkeypatch, aftermath=_aftermath_block(**_RETURN))
+    checked, w = 0, _army_world()
+    for seed in range(40):
+        w.tick = 0
+        w, rec = _hurt_world(seed, w)
+        w.tick += 2
+        read, _gone = world_q.army_read(w, rec)
+        holder = world_q.hold_force(w, rec.id).subject
+        act = Act(id="a_form", actor=holder, verb="form_unit", payload={"subject": rec.id, "name": "extra", "troop_type": "levy"}, via=None)
+        change = _eff_form_unit(w, act)
+        change.apply()
+        written = rec.subject_matter
+        assert [u["name"] for u in written["units"]] == ["wall", "extra"], "the verb's own command was not applied"
+        assert written["units"][0] == read["units"][0], "the write-through is the read"
+        assert world_q.army_read(w, rec)[0] == written, "a read after the write added something new"
+        checked += dict(read["units"][0]["assigned"])[_CA] != 20
+    assert checked >= 20, "vacuous: the read returned nobody in most seeds"
+
+
+def test_a_commander_who_does_nothing_recovers_some_and_not_all(monkeypatch):
+    """B22.05 gates 4 and 5 (A-78): with no act on the army, over 200 seeds, the injured of a lost field come back in part (some returned and some not in most seeds, never all in every seed), the fled
+    do the same, and the fled still absent when the window closes are struck as DESERTED in some seeds. `return: off` returns nobody. Falsifier: a unit whose every loss returns, or none, at every seed."""
+    checked = back_some = not_all = struck = 0
+    w = _army_world()
+    for seed in range(200):
+        _arms(monkeypatch, aftermath=_aftermath_block(window=2, **_RETURN))
+        w.tick = 0
+        w, rec = _hurt_world(seed, w)
+        w.tick += 2
+        read, deserted = world_q.army_read(w, rec)
+        now = dict(read["units"][0]["assigned"])[_CA]
+        checked += 1
+        back_some += now > 20
+        not_all += now < 90
+        struck += bool(deserted)
+        assert now <= 90, "more men than the dead and the taken left alive: the dead came back"
+        _arms(monkeypatch, aftermath=_aftermath_block(window=2, **{**_RETURN, "return": "off"}))
+        assert dict(world_q.army_read(w, rec)[0]["units"][0]["assigned"])[_CA] == 20, "return: off returned somebody"
+    assert checked >= 200 and back_some >= 150 and not_all >= 100 and struck > 0, (back_some, not_all, struck)
+
+
+def test_the_dead_the_captured_and_the_deserted_never_return(monkeypatch):
+    """B22.05 gate 4 and the falsifier: men struck as deserted when the window closes are gone from `absent` and from the army, with the strike an Observation on the verb's Event naming the unit and the count; a
+    read after the strike returns no one of them, and `restore` refuses a kind the row does not hold (the dead, the captured). Falsifier: a deserter back on the row after the strike."""
+    from engine.season.loop.effects_army import _eff_form_unit
+    A = importlib.import_module("modules.mass_battle.armyrecord")      # by name, as `engine/` imports no module at call sites
+    _arms(monkeypatch, aftermath=_aftermath_block(window=1, **{**_RETURN, "regroup_share": dict.fromkeys(_BANDS, 0.0), "recover_share": dict.fromkeys(_BANDS, 0.0)}))
+    w, rec = _hurt_world(3)
+    w.tick += 1                                   # the window (1) is closed, nobody came back: injured struck, the fled deserted
+    holder = world_q.hold_force(w, rec.id).subject
+    change = _eff_form_unit(w, Act(id="a_form", actor=holder, verb="form_unit", payload={"subject": rec.id, "name": "extra", "troop_type": "levy"}, via=None))
+    seen = [(o.predicate, o.value) for s in change.subjects for o in s.observed]
+    assert seen == [(f"{world_q.DESERTED_STEM}wall", 30)], seen
+    change.apply()
+    row = rec.subject_matter["units"][0]
+    assert dict(row["assigned"]) == {_CA: 20} and not row.get("absent"), row
+    w.tick += 5
+    assert world_q.army_strength(w, rec, "wall") == 20, "a struck man came back"
+    for kind in ("dead", "taken", "fled"):
+        with pytest.raises(ValueError):
+            A.restore(rec.subject_matter, "wall", _CA, kind, 1)

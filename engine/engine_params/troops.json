@@ -523,7 +523,9 @@
     }
   ],
   "fatigue": {
-    "lull_recover": 30
+    "lull_recover": 30,
+    "carry": "off",
+    "carry_laps": 0
   },
   "deployment": {
     "cell_troops": 50,
@@ -677,6 +679,48 @@
       "overwhelming": 0.75
     },
     "status": "seed"
+  },
+  "aftermath": {
+    "recuperation": "off",
+    "return": "unprompted",
+    "injured_share": {
+      "Overwhelming": null,
+      "Success": null,
+      "Partial": null,
+      "Failure": null
+    },
+    "fled_share": {
+      "Overwhelming": null,
+      "Success": null,
+      "Partial": null,
+      "Failure": null
+    },
+    "recover_share": {
+      "Overwhelming": null,
+      "Success": null,
+      "Partial": null,
+      "Failure": null
+    },
+    "regroup_share": {
+      "Overwhelming": null,
+      "Success": null,
+      "Partial": null,
+      "Failure": null
+    },
+    "window": null,
+    "terms": {
+      "injured_held": null,
+      "injured_pursued": null,
+      "fled_rally": {
+        "Overwhelming": null,
+        "Success": null,
+        "Partial": null,
+        "Failure": null
+      },
+      "injured_routed": null,
+      "fled_far": null,
+      "fled_hostile": null
+    }
   },
   "doctrines": {
     "balanced": {

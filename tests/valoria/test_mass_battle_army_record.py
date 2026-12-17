@@ -262,6 +262,71 @@ def test_a_cohort_fed_two_units_is_cut_by_the_troop_weighted_mean_of_them():
         ('wall', 'c1', 30.0), ('wall', 'c2', 10.0))
 
 
+# ------------------------------------------------------------------- what an army lost, by kind (B22.02)
+def _manned():
+    return A.assign(A.assign(_army(), 'wall', 'c1', 60), 'wall', 'c2', 40)        # 'wall': c1 60, c2 40
+
+
+def test_lose_lowers_assigned_by_the_four_kinds_and_holds_two():
+    """`lose` takes a unit's four kinds of loss off `assigned` and keeps the injured and the fled in `absent`, as men still the cohort's;
+    the dead and the taken are gone from both. Falsifier: a count that vanished (assigned less the four kinds is not what stayed)."""
+    a = _manned()
+    b = A.lose(a, 'wall', (('c1', 5, 4, 3, 2),), tick=7)                            # c1: dead 5, injured 4, fled 3, taken 2
+    A.validate(b)
+    sf = b['units'][0]
+    assert dict(sf['assigned']) == {'c1': 60 - 14, 'c2': 40}
+    assert sf['absent'] == (('c1', 'injured', 4, 7), ('c1', 'fled', 3, 7)), "only the injured and the fled are held, dead and taken are not"
+    assert a['units'][0].get('absent') is None, "the argument was mutated"
+    assert A.apply(_cmd(a, 'lose', name='wall', losses=(('c1', 5, 4, 3, 2),), tick=7)) == b, "`apply` is the same op"
+    gone = A.lose(a, 'wall', (('c2', 0, 0, 0, 40),), tick=7)                          # a cohort wholly lost leaves no row at all
+    assert dict(gone['units'][0]['assigned']) == {'c1': 60} and not gone['units'][0].get('absent')
+    with pytest.raises(ValueError):
+        A.lose(a, 'wall', (('c1', 30, 20, 11, 0),), tick=7)                           # 61 men from a row of 60
+
+
+def test_restore_returns_absent_men_and_refuses_more_than_are_absent():
+    """`restore` moves a count back from `absent` to `assigned`, oldest loss first. Falsifier: a restore past what is absent, a kind that
+    is not held (the dead), or a cohort with none absent returns men that were never lost."""
+    a = A.lose(A.lose(_manned(), 'wall', (('c1', 0, 4, 0, 0),), tick=3), 'wall', (('c1', 0, 6, 2, 0),), tick=5)
+    b = A.restore(a, 'wall', 'c1', 'injured', 7)
+    A.validate(b)
+    assert dict(b['units'][0]['assigned'])['c1'] == (60 - 12) + 7
+    assert [(k, n, t) for c, k, n, t in b['units'][0]['absent'] if k == 'injured'] == [('injured', 3, 5)], "the older loss returned first"
+    assert A.restore(a, 'wall', 'c1', 'injured', 10)['units'][0]['absent'] == (('c1', 'fled', 2, 5),)
+    for bad in (('c1', 'injured', 11), ('c1', 'fled', 3), ('c1', 'dead', 1), ('c2', 'injured', 1), ('c1', 'injured', 0)):
+        with pytest.raises(ValueError):
+            A.restore(a, 'wall', *bad)
+
+
+def test_absent_men_still_count_against_their_cohort():
+    """Men in `absent` are alive and still the cohort's: they count against what the army may hold of that cohort, in `by_type`,
+    `cohort_claims` and the recruit limit, and `options` reports them. Falsifier: the cap read off `assigned` alone, so a wounded
+    man's place could be recruited twice."""
+    a = _manned()
+    hurt = A.lose(a, 'wall', (('c1', 0, 10, 5, 0),), tick=1)
+    assert A.by_type(hurt, 'c1') == A.by_type(a, 'c1') == {'heavy_infantry': 60, 'archers': 50}
+    assert A.cohort_claims(hurt, (), 'c1') == A.cohort_claims(a, (), 'c1')
+    dead = A.lose(a, 'wall', (('c1', 15, 0, 0, 0),), tick=1)
+    assert A.by_type(dead, 'c1')['heavy_infantry'] == 45, "control: the dead leave the cohort's count"
+    from engine.season.queries.inputs import ArmyOptionsQuery
+    q = lambda r: A.options(ArmyOptionsQuery(r, (('c1', 12, {'barracks': FULL}),), FULL, ()))
+    assert q(hurt)['absent_men'] == 15 and q(a)['absent_men'] == 0 and q(dead)['absent_men'] == 0
+
+
+def test_absent_kinds_are_a_closed_set():
+    """`ABSENT_KINDS` is the two kinds a row holds; `validate` refuses a third, a count that is not positive and a `last_field` that is not
+    a (tick, share) pair. Control: the same record with a well-formed entry validates."""
+    assert A.ABSENT_KINDS == ('injured', 'fled')
+    a = A.lose(_manned(), 'wall', (('c1', 0, 4, 0, 0),), tick=2)
+    A.validate(a)
+    A.validate(A.lose(a, 'wall', (), tick=2, last_field=(2, 0.4)))
+    sf = a['units'][0]
+    for bad in (dict(absent=(('c1', 'dead', 4, 2),)), dict(absent=(('c1', 'injured', 0, 2),)), dict(absent=(('c1', 'injured', 4),)),
+                dict(last_field=(2, 1.5)), dict(last_field=(2,)), dict(last_field='full')):
+        with pytest.raises(ValueError):
+            A.validate({**a, 'units': ({**sf, **bad}, *a['units'][1:])})
+
+
 # ---------------------------------------------------------------------------- the season's one entry, `apply`
 def _cmd(record, op, **args):
     from engine.season.queries.inputs import ArmyCommand

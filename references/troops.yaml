@@ -146,8 +146,37 @@ matchups:
 # What tires a body (`fatigue`, a closed set of rows, each a bare number): `lull_recover` is the stamina a column block regains at
 # each between-turn lull, on the 0..STAMINA_MAX scale (B19.28: `BETWEEN_TURN_STAMINA_RECOVERY`, `orchestration.py`, deleted; its one reader
 # is `modules/mass_battle/orchestration.py::between_turn_recovery`, B19.22, which the lull between two bouts of a field calls). The other rows (`clash_drain`, `rest`, `fast_move_drain`, `entry`) are B31.06's.
+# B22.03: `carry` (`off | on`) is whether a unit that fought lately is entered at the stamina it ended with plus one lull's recovery (`armyrecord.rested`) rather than at full
+# (`seam/wrappers/mass_battle.py::field_input`, which reads the unit row's `last_field`); `off` is the control, every field entered at full. `carry_laps` is how many seasons after its last
+# field a unit still carries it: 0, the season it fought in only (the season's pass, a `lap`, is a driver local the World does not hold, so the season is the measure).
 fatigue:
   lull_recover: 30         # BETWEEN_TURN_STAMINA_RECOVERY (orchestration.py), per lull (today)
+  carry: 'off'                 # quoted: unquoted, YAML reads off and on as booleans and the loader refuses them
+  carry_laps: 0
+
+# B22.04 (`27_MB_E` 27E-3): what a battle's losses become on a unit row, and how they come back. `recuperation` is `off` (today's loop: the body alone carries a loss, the control) or `on`
+# (`loop/effects_combat.py::_eff_march` writes each part's loss by kind on the army row, `armyrecord.lose`, the cohort's body cut by the dead alone, and `world_q.army_strength` reads the
+# men who came back); `return` is `unprompted` (A-78: absent men may return of themselves) or `off` (nobody does: the test's control). Each `*_share` is the share (0..1) a draw's band selects: `injured_share` of a part's fight loss that is injured and not dead, `fled_share` of a routed
+# part's survivors that fled, `recover_share` of the injured and `regroup_share` of the fled that return at each season read. `window` is the seasons absent men are drawn for before the
+# injured are struck and the fled read as deserted. `terms` are the obstacle each odds term adds to its draw, a signed number (the signs are the design, the sizes are parameters):
+# `injured_held` (the side held the field), `injured_pursued` (the part was chased), `fled_rally` (by the band of the part's last rally draw), `injured_routed` (the unit also lost men
+# fled), `fled_far` (the army stands outside the cohort's home territory), `fled_hostile` (the cohort holds a negative regard of the commander). NOT ESTABLISHED: every value is null until
+# it is set, and `recuperation: on` with any of them null is REFUSED (the loader, `table._check_aftermath`, and the host's reader, `engine/substrate/troops.py`).
+aftermath:
+  recuperation: 'off'         # quoted, as `stand.arm` is: YAML reads a bare off and on as booleans
+  return: unprompted
+  injured_share: {Overwhelming: ~, Success: ~, Partial: ~, Failure: ~}
+  fled_share:    {Overwhelming: ~, Success: ~, Partial: ~, Failure: ~}
+  recover_share: {Overwhelming: ~, Success: ~, Partial: ~, Failure: ~}
+  regroup_share: {Overwhelming: ~, Success: ~, Partial: ~, Failure: ~}
+  window: ~
+  terms:
+    injured_held: ~
+    injured_pursued: ~
+    fled_rally: {Overwhelming: ~, Success: ~, Partial: ~, Failure: ~}
+    injured_routed: ~
+    fled_far: ~
+    fled_hostile: ~
 
 # How a body of troops is laid into cells at deployment (B19.17; `orderofbattle.cells_for` is the one function, three callers: an order of
 # battle's units and the two headcount constructors). A cell is the ground fifty men stand in close order on, about six metres square.
