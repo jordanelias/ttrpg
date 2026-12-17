@@ -96,40 +96,40 @@ read differently under 3.13 (BUILD, every CENSUS value, seeds 1 and 2 and `resul
 #647, #652, #653, #654, #656, #657, #659, #662, #663, #664, #665, #671, #672, #673, #675, #677, #682 and the B18 batch; which of them moved which pin was NOT bisected one by one. The values these replace are in `git log`.
 """
 
-BUILD = {0: "5f86aba75bf929b0e879554ec4fabe5c"}                      # build_realm(seed), unplayed
+BUILD = {0: "3f30ee6e7134d2ef2daf7588464b81bd"}                      # build_realm(seed), unplayed
 
-SHIPPED = {(0, 1): "e0de1d83b128c6d8f0611a7f97528746",
-           (0, 2): "5ba6c890c84a27bc8a226615c7c6f0b3",
-           (1, 1): "c70d20d717b23eded0b2a75caa7bb8d8",
-           (1, 2): "841bbb1788a21b90fe0639b714d71980",
-           (2, 1): "c70f97d5dcd3fd69343b5a027cb5a0a8",
-           (2, 2): "eabe5135e1e101515edc8d1d4ccd3c02"}    # B52.01 re-record (python 3.11, `PYTHONHASHSEED=0`); the earlier values are in `git log`
+SHIPPED = {(0, 1): "1393a0a607cfd7f589b799d580e7a2fb",
+           (0, 2): "3650d46f67ddfb785ff89a4047169509",
+           (1, 1): "7e55e668464407bb5a2a573acea33724",
+           (1, 2): "77a0c0555e511fe2a609301136fc06c3",
+           (2, 1): "b4ba83b832eb4b925abc4df133de3252",
+           (2, 2): "4e1a40202e63ae91e4bebaefcee628cb"}    # B52.01 re-record (python 3.11, `PYTHONHASHSEED=0`); the earlier values are in `git log`
 
 #: What the run leaves, beside its hash: `acts` is `populated.run`'s act count, `log` the
 #: length of the world's Event log, `census` the sha256 of `populated.run`'s return value as sorted
 #: JSON (the census plus `acts`, `actors`, `act_subjects` and `claim_sources`).
 CENSUS = {
-    (0, 1): dict(acts=515, log=13160,
-                 census="c377087806e478cad0315435404f9b0797cbffa549cce46eb8f32e923734fd9d"),
-    (0, 2): dict(acts=975, log=30594,
-                 census="9c4a65b13c66e10403b33a82776e868732f2430279339ad93978eebc09866131"),
-    (1, 1): dict(acts=521, log=11081,
-                 census="299c659559131190d30b3f5194ca50eb7e2869e6a62bba1e43b4fa858556b604"),
-    (1, 2): dict(acts=987, log=24337,
-                 census="1a7a8ff9ec14c02b913e197c67d00f894ea1606cececbd218431d2690489acdb"),
-    (2, 1): dict(acts=502, log=10957,
-                 census="724974f72ecb338d60e69d1e92ba46f866dde580eafed7a591b5ed332d1d9cf2"),
-    (2, 2): dict(acts=992, log=23889,
-                 census="347d20ec71c281fb2a2ab0de8aee61be07818132b049ff2450ca3c3873d038b8"),
+    (0, 1): dict(acts=259, log=7418,
+                 census="01a97f77c8613f227dd563bbbba9e5db72b18a17f04d72ff87a3019131eba431"),
+    (0, 2): dict(acts=475, log=14541,
+                 census="8c7d669b7cd73341ef56a896e9503f53d8f98a0cb3b9128e4b4d7213c9fae07d"),
+    (1, 1): dict(acts=259, log=5543,
+                 census="f5308b2aa21a131337ab1b84d0f4e9ac2083957e4e7a2a30559b7bdce88a95ca"),
+    (1, 2): dict(acts=499, log=12103,
+                 census="8046c9faa5ec3dccbd212ef259822a1705696910bd3e3ce7977260c9ac14cd82"),
+    (2, 1): dict(acts=252, log=6422,
+                 census="fdf74c744d7f2417c6051683b15f796e360cc1c4afb2ad150ad83028ab3eb768"),
+    (2, 2): dict(acts=484, log=13510,
+                 census="eab10e08c1896751c4abfb64df99b924537b84bca092d1c8e72bad9b35760aa8"),
 }
 
 #: The world with `task_draw_arm: off` (`test_task_draw.py`), per (seed, seasons): the arm-off realm, a stored realm pin beside `SHIPPED`.
-ARM_OFF = {(0, 1): "517f64c4907bda6cc06959299a1d8c9a",
-           (0, 2): "bacabc8c61938c9be4311f1e0ed4271b",
-           (1, 1): "be33315adaa9cdd5fa2762eaeb4e77eb",
-           (1, 2): "eddabc05f434a7e477b3fee0f47449e3",
+ARM_OFF = {(0, 1): "3c126b4e90205fb4e3d8650cb1429288",
+           (0, 2): "8100624897cd3178f39b163ae2808ad0",
+           (1, 1): "bed48b7449439d7fcb08571b909a64f9",
+           (1, 2): "460d22eccdca42156d38551cdc07d30e",
            (2, 1): "4ea89ba6b2492d33a4ccb901b4a729b9",
            (2, 2): "61790a30dd7ed19e7aba472352e7029b"}
 
 #: `build_realm(0, fixtures=DEFAULT_FIXTURES.sweep("interactions_per_scene", 1))` after one season (`test_scene_sequence.py`), `PYTHONHASHSEED=0`.
-ONE_INTERACTION_SEASON_1 = "1bfb235e58bd3099c5cd500f9a3305d5"
+ONE_INTERACTION_SEASON_1 = "12f98c8d6552a0379d506950b3e0721d"
