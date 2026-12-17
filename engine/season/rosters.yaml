@@ -5738,17 +5738,12 @@ rosters:
     # v14 B51.04 (J-4, J-5; R-1, R-3, R-10, R-23): A PERSON'S OWN GRIEVANCE BECOMES A PETITION. `aggrieved` is `world_q.aggrieved_at`'s term: the holders his OWN ledger says wronged him
     # past `Fixtures aggrieved_threshold` (`person_q.aggrieved_toward`), stamped as `Complaint`, `petition`'s class, so the row answers a wrong done him by a holder over where he stands.
     # D-6: the producer reads his own ledger and his own edges (the store asked only to class an id and gate a seat); D-8: `conspire` is not rostered (`plot_targets` already carries the
-    # holder as `Target`), `evade / defy` is not (its subject is the order, a `Record`), `riot` answers the gathering (B51.11), `sabotage` is not added. `steps: 2.0` is the worth of THIS
+    # holder as `Target`), `evade / defy` is not (its subject is the order, a `Record`), `sabotage` is not added. `steps: 2.0` is the worth of THIS
     # occasion in place of `Fixtures.occasion_steps` (shipped 4.5): the drafted, ruled-on-delegation value (ED-WR-0025 (b); the parity round read resist share 0.68 -> 0.35 and 0.17 -> 0.05 at
     # 2.0). `narrows` stays false (`petition` forms on a complaint he holds anyway). H-1142.
     # [ASSUMPTION; medium; Jordan to correct: a wronged person weighs petitioning the holder at 2.0 steps, below the common 4.5 -- basis: ED-WR-0025 (b); revert: delete the `steps` key (the row then
     # reads `occasion_steps`), or delete the row.]
     aggrieved:   {answered_by: [petition], steps: 2.0}
-    # v14 B51.11 (J-4; R-15, R-16; ED-IN-0408): THE GATHERING. `gathering` is `world_q.questions_for`'s term for a person `world_q.aggrieved_share` counted under a seat whose share passed
-    # `Fixtures gathering_band` (`_gathered_at`): the holder, stamped as `Complaint` (`petition`'s subject), and the one place he may rise at, stamped as `Restive` (`riot`'s subject, `riot_place`'s
-    # owner). Both answer it; which he takes is his own choice. No `steps:`, so the occasion is worth `Fixtures.occasion_steps`; `narrows` stays false. `riot` is in the row because B38.84 is built.
-    # [ASSUMPTION; medium; Jordan to correct: the counted are asked to petition or rise, at the common worth -- basis: v14 B51.11 (3), B38.51 §3; revert: delete this row]
-    gathering:   {answered_by: [petition, riot]}
     # L1 PROVISIONAL-CONTENT (forces, war and duels; H-1641, H-1642) [ASSUMPTION; medium; Jordan to correct; revert: delete the row]. Precedent: the
     # R08.in/1 rows above (`challenge`, `works`, H-1481), the same shape and the same one-step worth: a circumstance the world already stamps on a man's
     # question that no row answered, so the chooser saw it at the bare `occasion_steps` and never reached it. Like `challenge` and `works` these are
@@ -5761,11 +5756,6 @@ rosters:
     # `occupation` (B23.04's `places_occupied`): a place his seat's men stand in after a field; `seize_place` takes title to it. Measured shipped:
     # `seize_place` formed 15, offered 15, attempted 0. Precedent: the same as `field`'s.
     occupation:  {answered_by: [seize_place], steps: 6}
-    # v14 B51.15 (R-15b; ED-WR-0024 rule 4; H-1701): `defiance` is `world_q.defiance_known`'s term: the persons a holder's OWN ledger names as refusing an order or rising under a seat he holds,
-    # past `Fixtures defiance_floor` (which reads `gathering_floor`), with their rungs and Sites. Concession and force alike answer it; which he takes is his own choice. `slot: [subject, to]`:
-    # `give` and `transfer` carry the person in `to`, so without the list the occasion would lean to force. No `steps:`, so it is worth `Fixtures.occasion_steps`; `narrows` stays false.
-    # [ASSUMPTION; medium; Jordan to correct: the governing side answers a defiance by pardon, restoration, release, gift or grant, or by capture, case, arrest, march or levy -- basis: v14 B51.15 (3); revert: delete the row]
-    defiance:    {answered_by: [pardon, restore, release, give, transfer, capture, open_case, arrest, march, requisition], slot: [subject, to]}
     # v12 B26.18 (SOCIAL-026, EPISTEMIC-020): a deed whose doer his own ledger does not name (`queries/world_q.py::leads_named`), its id the one the deed was done to. Every
     # answering row takes it as its `subject`, each on its own class: `interview` the man it was done to (Person), `reconstruct` reasoning about him, `examine` a Site,
     # `research` a Record, `surveil` a Rung. Named only: the lead forms nothing, it is worth answering. [ASSUMPTION; medium; Jordan to correct: the subject as the slot

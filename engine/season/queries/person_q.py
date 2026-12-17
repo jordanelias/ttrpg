@@ -365,7 +365,7 @@ def names_holder(p: Person, holder: str) -> bool:
 
 
 def aggrieved_toward(p: Person, holder: str, bar: Optional[float], fx=None, tick: Optional[int] = None, named: bool = False) -> bool:
-    """B51.04 (J-4; R-1, R-15): IS `p` AGGRIEVED TOWARD `holder`, the ONE predicate (`world_q.aggrieved_at` and B51.11's gathering call it): his own ledger names
+    """B51.04 (J-4; R-1, R-15): IS `p` AGGRIEVED TOWARD `holder`, the ONE predicate (`world_q.aggrieved_at` calls it): his own ledger names
     `holder` as holding a seat (`names_holder`) and `grievance_against(p, holder, fx).deeds >= bar`, the wrongs his own ledger attributes to him, read at
     `tick` (a caller holding a stored `Person` passes `w.tick`, as `grievance_against` asks). For a holder whose faction `p` shares by seat
     (`officers_named`) the bar is `Fixtures betrayal_band` where it is set (the side gate, its one owner: he who must be loyal is aggrieved only past `betrayal_band`, read here as `deeds >= band` on the raw fixture; the

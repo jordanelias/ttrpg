@@ -7103,12 +7103,6 @@
             ],
             "steps": 2.0
           },
-          "gathering": {
-            "answered_by": [
-              "petition",
-              "riot"
-            ]
-          },
           "field": {
             "answered_by": [
               "march"
@@ -7120,24 +7114,6 @@
               "seize_place"
             ],
             "steps": 6
-          },
-          "defiance": {
-            "answered_by": [
-              "pardon",
-              "restore",
-              "release",
-              "give",
-              "transfer",
-              "capture",
-              "open_case",
-              "arrest",
-              "march",
-              "requisition"
-            ],
-            "slot": [
-              "subject",
-              "to"
-            ]
           },
           "lead": {
             "answered_by": [
