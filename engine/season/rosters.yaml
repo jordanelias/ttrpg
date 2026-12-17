@@ -866,6 +866,9 @@ rosters:
       (`queries/world_q.py::fields_in_reach` over `field_defender`; `data/verbs.py::FIELD_CLASS`); occasion-only, so `places_named` never reaches `march`. `march` alone declares it.
       B22.30 (`14_VERBS_PHYSICAL_B` B2 [ASSUMPTION; medium; Jordan to correct; revert: drop the value; `raze` declares no class]): `Occupied` -- A TOWN THE ASKER'S SEAT OCCUPIES OR TOOK (`queries/world_q.py::towns_occupied` over `may_ruin`; `data/verbs.py::OCCUPIED_CLASS`),
       occasion-only; `raze` alone declares it.
+      B23.13 (BIND-E commit E1, `14_VERBS_BINDING_E_war_seats` [ASSUMPTION; medium; Jordan to correct; revert: drop the value; `marshal` declares `Rung` again]): `Front` -- A PLACE A
+      `march.declared` CLAIM IN THE ASKER'S OWN LEDGER NAMES WHERE HIS SIDE MAY FIGHT: the target is held by his seat's faction or the marching side (the claim's `doer`) is his seat's faction, within the
+      purview of a seat he holds granting `dispatch` (`queries/world_q.py::fronts_known`; `data/verbs.py::FRONT_CLASS`); occasion-only, `Field`'s shape. `marshal` alone declares it.
       `Held` (B23.17, H-229 limit 1 [ASSUMPTION: the name; medium; Jordan to correct; revert: drop the value, the `held` term in `queries/world_q.py::questions_for` and
       the `class_sourced` roster]): A RUNG THE ASKER HOLDS, every rung a live `hold` of his names (`state/gate.py::holdings_of`, the one owner; a man knows his own lands, so no
       ledger gate), stamped onto the question he answers, `Founder`'s shape (no collection; named by `data/verbs.py::HELD_CLASS`). No row declares it: `opening_set` offers
@@ -881,7 +884,7 @@ rosters:
       B38.84 (the design B38.51 D2 [ASSUMPTION; medium; Jordan to correct; revert: drop the value, the `restive` term and `riot`'s row]): `Restive` -- THE ONE PLACE A
       PERSON SHORT WHERE HE STANDS MAY RISE AT (`queries/world_q.py::riot_place`; `data/verbs.py::RESTIVE_CLASS`), what `riot` is formed on. Occasion-only and no collection: one stamp
       per (person, place), never the fan-out a `Rung` class would form over every rung a question carries.
-    values: [Office, Record, Rung, Site, Proposition, Person, Detainee, Enemy, Disputant, Holding, Founder, Target, Worn, Unfinished, Resented, Wounded, Needy, Larder, Market, Settlement, Haven, Field, Occupied, Complaint, Governor, Matter, Asker, Accusable, Held, Restive, Party, Restrained, Docketed]
+    values: [Office, Record, Rung, Site, Proposition, Person, Detainee, Enemy, Disputant, Holding, Founder, Target, Worn, Unfinished, Resented, Wounded, Needy, Larder, Market, Settlement, Haven, Field, Occupied, Front, Complaint, Governor, Matter, Asker, Accusable, Held, Restive, Party, Restrained, Docketed]
 
   occasion_only_classes:
     source: "v10 REM-21 (B10-05, AM-A-06's exclusion)"
@@ -912,8 +915,8 @@ rosters:
       `Detainee`, `Enemy`, `Disputant`, `Target` and `Accusable` are members because only their standing occasions
       (`detainees_held`, `enemies_heard`, `disputes_held`, `plot_targets`, `accusables_held`) stamp them: no collection is named so, so
       the own-referent term could never match them. `Worn`, `Unfinished`, `Resented` and `Wounded` (B12c.04) are members for the same reason, and `Needy` (B12c.12) and `Larder` (B12c.13), `Market` and `Settlement` (B12c.14).
-      `Restive` (B38.84) too: only the `restive` term stamps it.
-    values: [Office, Rung, Detainee, Enemy, Disputant, Target, Worn, Unfinished, Resented, Wounded, Needy, Larder, Market, Settlement, Haven, Field, Occupied, Accusable, Restive, Party, Restrained, Docketed]
+      `Restive` (B38.84) too: only the `restive` term stamps it. `Front` (B23.13) is a member as `Field` and `Occupied` are (B22.29, B22.30): only `fronts_known` stamps it [ASSUMPTION: basis the sibling classes; revert: leave it out of the roster].
+    values: [Office, Rung, Detainee, Enemy, Disputant, Target, Worn, Unfinished, Resented, Wounded, Needy, Larder, Market, Settlement, Haven, Field, Occupied, Front, Accusable, Restive, Party, Restrained, Docketed]
 
   question_own_classes:
     source: "v12 B25.03 (`14_VERBS_SOCIAL2_A` edits 1 and 3; the `Matter` class)"

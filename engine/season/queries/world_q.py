@@ -68,7 +68,7 @@ from ..data.verbs import (
     ANSWERS_KEY, CITED_KEY, CITES_KEY, CONCLUDED_STEM, DECLARED_CLASSES, DETAINEE_CLASS, DOCKETED_CLASS, PARTY_CLASS, RESTRAINED_CLASS, RESTRAINED_REMIT_ACTS, TARGET_CLASS, DETAINEE_REMIT_ACTS, DISPUTANT_CLASS,
     ENEMY_CLASS, FILING_VERBS, FOUNDER_CLASS, FOUNDING_REMIT_ACTS, HOLDING_CLASS, HOLDING_RECORD_KINDS, CONVENING_REMIT_ACTS, PROCEEDS_DOCKET,
     RECORD_REFERENT_KINDS, RECORD_SUBKINDS_BY_VERB, RUNG_REMIT_ACTS, SEIZE_REMIT_ACTS, WAR_REMIT_ACTS, LARDER_CLASS, LARDER_REMIT_ACTS, MARKET_CLASS,
-    FIELD_CLASS, HAVEN_CLASS, NEEDY_CLASS, OCCUPIED_CLASS, NEEDY_REMIT_ACTS, RESENTED_CLASS, SETTLEMENT_CLASS, UNFINISHED_CLASS, VERB_TABLE, WARRANT_SOURCED, WORN_CLASS, WOUNDED_CLASS,
+    FIELD_CLASS, FRONT_CLASS, HAVEN_CLASS, NEEDY_CLASS, OCCUPIED_CLASS, NEEDY_REMIT_ACTS, RESENTED_CLASS, SETTLEMENT_CLASS, UNFINISHED_CLASS, VERB_TABLE, WARRANT_SOURCED, WORN_CLASS, WOUNDED_CLASS,
     _OPENERS_FROM_EFFECTS, UNLICENSED_KINDS, COMPLAINT_CLASS, GOVERNOR_CLASS, MATTER_CLASS,
     NEW_ITEMS_KEY, ACCUSABLE_CLASS, HELD_CLASS,
     ACTORLESS_DOCKETING_KINDS, DOCKET_KIND, DOCKET_PETITION, DOCKETING_KINDS, FIRED_KIND,       # B27.31: moved to `data/verbs.py`, re-bound by name
@@ -6232,6 +6232,29 @@ def fields_in_reach(w: World, p: Person, named: Optional[frozenset] = None) -> t
     return tuple(sorted(out))
 
 
+def fronts_known(w: World, p: Person) -> tuple:
+    """THE PLACES WHERE `p`'S SIDE MAY FIGHT, as far as his OWN LEDGER says (B23.13, BIND-E commit E1, `14_VERBS_BINDING_E_war_seats`; [ASSUMPTION; medium; Jordan to correct; revert:
+    `marshal` declares `Rung` again and the `front` term in `questions_for` goes), sorted by id, each once: a place a `march.declared` claim of his ledger names (the claim's subject
+    is the march's target; its `doer`, where the deposit carried one, is the man who marched) such that, for a seat he holds granting `MUSTER_ACT` (`_muster_seats`) whose purview
+    reaches it, the target is HELD BY THE SEAT'S FACTION (`holder_faction_of`) or the MARCHING SIDE is the seat's faction (`faction_holding(doer)`; a claim that names no doer says
+    no side, so only the first arm reads it). It reads no army, no field and no other man's ledger -- what he has heard of marches is what he knows of fronts -- and the purview
+    conjunct is `marshal`'s own `authority` clause, so a front is never offered a place the fold would refuse as `marshal.unauthorized`. `()` for a man who holds no such seat
+    or has heard of no march, and then the output is byte-identical."""
+    kind = VERB_TABLE["march"].emits_at(DECLARED)[0]
+    named = {c.subject: c for c in p.ledger if c.predicate == kind and c.subject in w.rungs}
+    if not named:
+        return ()
+    out: set = set()
+    for oid in _muster_seats(w, p):
+        seat, own = w.offices[oid], seat_faction(w, oid)
+        if own is None:
+            continue
+        for rid, c in named.items():
+            if purview_reaches(w, seat, rid) and (holder_faction_of(w, rid) == own or (c.doer is not None and faction_holding(w, c.doer) == own)):
+                out.add(rid)
+    return tuple(sorted(out))
+
+
 def seats_on(w: World, rid: str, faction: Optional[str]) -> tuple:
     """B23.02 (U5d-LAND D2): THE SEATS A SEIZED PLACE CARRIES (MOVED here from `loop/effects_information.py` at B23.12, which re-exports it: the march's `claim` occasion reads it too) -- `(office_id, live hold)` for each `Office` anchored on `rid` ITSELF, whose `revocation:` is
     `holder_of_rung` and whose `seat_faction` is the dispossessed holder's `faction` (`None` for an unheld place: nobody's seat closes). ONLY THE
@@ -7746,7 +7769,7 @@ OCCASION_TERMS = (
     "grievance_creed", "war_field", "claim_creed", "occasion_referent", "declare", "tally", "heir",
     "detainee", "dispute", "accusable", "plot_target", "founder", "enemy",
     "fabric", "resented", "needy", "upkeep", "market", "settlement", "haven",
-    "complaint", "governor", "petition_held", "field", "occupied",
+    "complaint", "governor", "petition_held", "field", "occupied", "front",   # B23.13: the places his ledger's `march.declared` claims name where his side may fight (`fronts_known`)
     "estate",                                      # B37p.03: a dead kinsman's estate object he is heir to (`estates_named`)
     "errand", "faction_seat",                      # R08.in (S-R08.02): the seats of a faction he belongs to (`faction_seats`); v16 S-R04.c2.01: `errands`, `dispatch`'s occasion
     "unrest",      # B21s.03: the governors of a town he holds a sign of unrest about
@@ -8572,6 +8595,9 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None, flows: Opt
     # B22.30 (`14_VERBS_PHYSICAL_B` B2; [ASSUMPTION; medium; Jordan to correct; revert: drop this line and `raze`'s `referent_class`]): AND THE TOWNS HIS SEAT OCCUPIES OR TOOK (`towns_occupied`), as `Occupied`, which `raze` alone
     # declares. Empty for a man whose seat grants no muster and for every realm in which no army stands in a town, and then the output is byte-identical.
     held_terms.append(("occupied", tuple((r, OCCUPIED_CLASS) for r in towns_occupied(w, p))))
+    # B23.13 (BIND-E commit E1; [ASSUMPTION; medium; Jordan to correct; revert: drop this line and `marshal`'s `referent_class` to `Rung`]): AND THE PLACES HIS LEDGER'S `march.declared` CLAIMS NAME WHERE HIS SIDE MAY FIGHT
+    # (`fronts_known`), as `Front`, which `marshal` alone declares. Empty for a man who holds no seat granting `dispatch` or has heard of no march, and then the output is byte-identical.
+    held_terms.append(("front", tuple((r, FRONT_CLASS) for r in fronts_known(w, p))))
     # B23.04 (MAT-D §6; [ASSUMPTION; medium; Jordan to correct; revert: drop this line and `seize_place`'s `referent_class`]): AND THE PLACES HIS SEAT OCCUPIES (`places_occupied`), under the
     # same class, which `seize_place` declares beside `raze`. Empty for every realm in which no army stands on another's land, and then the output is byte-identical.
     held_terms.append(("occupation", tuple((r, OCCUPIED_CLASS) for r in places_occupied(w, p))))
