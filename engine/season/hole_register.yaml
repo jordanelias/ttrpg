@@ -9492,6 +9492,19 @@ rows:
     cite:      "R03.in PR #712, Phase 4 terminal critique (the third finding); `engine/season/loop/calendar.py` (the due test, B36.09); `engine/season/tests/test_sc01_fired_slot.py::test_due_date_in_the_past_fires_once` (checks flags and event counts only). REPAIR NOTE (R04.c3j/2): `test_sc01_fired_slot.py::test_an_overdue_date_asks_its_bench_on_the_tick_it_fired` plants a convened Date whose barrier never ran, fires it late and reads the bench question -- red with the key `due_at` (run once, the old read restored by monkeypatch), green with `fired_tick`. The realm holds no overdue Date, so no realm hash moves on it. NOT STORED ON THE DATE: the third sweep arm adds a key to every Date in the hash."
     source:    "R03.in close, 2026-12-16; needs_jordan: false (a defect of one reader against a contract it states, closes at CLAUDE.md 0's test 5 for its owner)"
 
+  - id:        H-1182
+    tier:      1
+    hole:      "THE ARM-OFF CONTROL REALM RAISES IN MASS BATTLE AT SEED 2. `build_realm(2, fixtures=DEFAULT_FIXTURES.sweep('task_draw_arm', 'off'))` then `populated.run(1, 2, w=w)` (and at two seasons) raises `ValueError: Unit (shape=Line, tier=3) at anchor (195, 0) places a cell at (195,387) outside the 387x387 battlefield; move the anchor inward so the formation fits.` from `modules/mass_battle/hierarchy/units.py` `__post_init__`, reached through `loop/resolve.py::_contest` -> `seam/wrappers/mass_battle.py::resolve` -> `massbattle.resolve_field` -> `_oob_unit`. The shipped arm at seed 2 (one and two seasons) and the arm-off arm at seeds 0 and 1 complete. `test_task_draw.py::test_task_draw_arm_off_reproduces_the_pinned_hash` iterates the pins in seed order, so it raises at (2, 1) whatever `_realm_goldens.ARM_OFF` holds, and the two seed-2 values were not re-recorded at S-R03's close. REPRODUCTION: `PYTHONHASHSEED=0 python3.11` on `main` at `7c628262` (the realm read at python 3.11, CI's interpreter)."
+    kind:      "MECHANISM"
+    owner:     "R04.c5 / R09.mb (the mass-battle order of battle: `modules/mass_battle/orderofbattle.py` `build_unit`, `armies.py` `build_army`), the likely owner; found at S-R03's close while re-recording the stored realm pins. Not bisected."
+    grade:     "measured"
+    default:   "none: the control arm cannot be read at seed 2, so its two pins there are stale"
+    site:      "`modules/mass_battle/massbattle.py` `_oob_unit`; `modules/mass_battle/hierarchy/units.py` `__post_init__`"
+    sweep:     ["clamp the anchor to the field when an army is mustered", "the order of battle places a Line of tier 3 by its width", "the arm-off realm does not field this army at seed 2"]
+    unblocks:  "`ARM_OFF[(2, 1)]` and `ARM_OFF[(2, 2)]` re-recorded; `test_task_draw_arm_off_reproduces_the_pinned_hash` readable"
+    cite:      "S-R03 close, 2026-12-17: the pin-recording run (`record_pins`, four of the six arm-off worlds complete)."
+    source:    "S-R03 close, 2026-12-17; needs_jordan: false (a defect of the mass-battle muster against the field it places units on)"
+
   - id:        H-1201
     tier:      1
     hole:      "TWO OF B34'S GATE ARMS STILL READ UNMET ON TODAY'S TREE: a person unheard at build of a goal-named seat's holder never learns it in two seasons (gate 3, 'learns later'), and persons are still named through a classed referent outside the closure, each on a `need` question (gate 1)."
@@ -9748,6 +9761,32 @@ rows:
     unblocks:  "B19.69's targets; Jordan's correction of the horse's matchup rows or the stand seeds"
     cite:      "[ASSUMPTION; medium; Jordan to correct; revert: re-measure the contact table (H-1521) and re-run the table]. reading @41eef8b9b, python 3.11 shim; arms R, R0, F@0.25, F@0.5 quoted in ED-MB-0118 (R and F in full; R0 reading 1 5 of 11)."
     source:    "B19.68, ED-MB-0118"
+
+  - id:        H-1524
+    tier:      1
+    hole:      "B19.68'S THREE 27C GATE TESTS AND THREE READINGS ARE OWED, NONE WRITTEN OR RUN IN S-R09'S CLOSE. Owed: the three gate tests (two formations; orders and signals; no side strength); B19.69's closer reading (the targets, read last); LINEAR (`lanchester`, one bout; reported red on main too, not run here); the matchup pytests, which still fight one bout (not run here); and the gauge, which gives obedience no `obey_task` and no `pool_add`. Read at S-R09's close on `main` b0266f15 (python 3.13, `-m 'mass_battle or mb_season and not shipped_pin'`): 533 passed, 8 failed, 2 xfailed; the five partition reds of H-1523 (rows 1 in both roles, 2, 3, 5) and three `test_army_phase5` reds (see H-1525)."
+    kind:      "MECHANISM"
+    owner:     "`tests/sim/gauge_mb.py`, `tests/valoria/test_mass_battle_partition.py`, `modules/mass_battle/config.py` (`ORDER_OBEY`)"
+    grade:     "assumption"
+    default:   "none"
+    site:      "`PYTHONHASHSEED=0 python tests/sim/gauge_mb.py --arms --n 400`"
+    sweep:     []
+    unblocks:  "B19.69's targets; the partition file green"
+    cite:      "[ASSUMPTION; medium; Jordan to correct; revert: none, nothing was changed]. The claims about LINEAR and the matchup pytests are the R09.mb/2 session's, carried unread: [UNVERIFIED]."
+    source:    "S-R09 close (R09.mb/2 handoff, ED-MB-0118)"
+
+  - id:        H-1525
+    tier:      1
+    hole:      "THREE REALM READINGS BROKE AFTER THE SLICE'S BASE, NONE ON S-R09'S CODE. (1) The arm-off world (`task_draw_arm: off`) at seed 2 raises `ValueError: Unit (shape=Line, tier=3) at anchor (195, 0) places a cell at (195,387) outside the 387x387 battlefield` at one season and two: first bad merge ee8fc137 (PR #750, R04.c4/2), its parent 86760467 runs; `_realm_goldens.ARM_OFF[(2, 1)]` and `[(2, 2)]` are therefore unrecorded and `test_task_draw_arm_off_reproduces_the_pinned_hash` (R-09.a gate 2) stays red. (2) `test_vm_phy_a_custody.py::test_accept_forms_on_a_heard_challenge`: the chooser issues a `challenge` at 4 of seeds 0 to 59 (18, 24, 25, 42), where the seed set 36 to 47 all issued; the test's `SEEDS` is not re-pinned. (3) `test_governance_build.py::test_24d_i_a_dwelling_is_silent_again_at_b0921`: the two arms' act counts read (304, 273), 31 apart where the test allows 3. Also: `tests/valoria/test_army_phase5.py` has three reds that pass at c9519aea: `test_the_shipped_realm_can_raise_field_and_win_with_an_army` first fails at 5ddbc7a8 (PR #743, `R04.c6/2`: the shipped cohort set reads 21 where the test expects 15; the other two read the same set, not bisected one by one, and the third is HANDOFF_MB's declared red); and `corpus_run --seasons 2` reads `HALTS 9` of 143 cases on check R5 where the reading at bb7c6456 read none."
+    kind:      "MECHANISM"
+    owner:     "`modules/mass_battle/` army placement (1); the chooser's `challenge` offer (2); `test_governance_build.py` (3); the cohort set `engine/season/cohorts.yaml` (army_phase5)"
+    grade:     "measured"
+    default:   "none"
+    site:      "`PYTHONHASHSEED=0 python -m pytest engine/season/tests/test_task_draw.py::test_task_draw_arm_off_reproduces_the_pinned_hash`"
+    sweep:     []
+    unblocks:  "R-09.a's `holds` flipping back to yes; the 13 `shipped_pin` tests green at THE COUNT"
+    cite:      "reading @b0266f15, python 3.11 (`PYTHONHASHSEED=0`); bisects by first-parent merge, one test each."
+    source:    "S-R09 close"
 
   - id:        H-1621
     tier:      1
