@@ -629,7 +629,20 @@ rows:
           `MAX_SEASONS`, is B99's), or R-05.b for every verb in the last two classes
         argv: ["python", "-m", "engine.season.harness.corpus_run", "--seasons", "2"]
         expects: "`WHERE THE <n> GO: 0 have no predicate/effect · 0 foldable but never even attempted · 0 attempted and always refused`; or R-05.b for every verb in the last two classes"
-        holds: "unread"
+        holds: "no"
+        reading:
+          tree: "d73ca4b87 (git tree of `main`'s tip 6c845228, 2026-12-17; S-R05's close; python 3.11)"
+          date: "2026-12-17"
+          seed: 0
+          seasons: "2 (capped; `temporal.span_seasons` per case), `PYTHONHASHSEED=0`"
+          line: "WHERE THE 75 GO: 1 have no predicate/effect · 31 foldable but never even attempted · 4 attempted and always refused · 39 executed"
+          control: >-
+            the command ran to the end of its output (its exit code was not captured: the wrapper that records it was lost to `exec`). The ARC lane reads
+            check R3 90 of 97: classified an INSTRUMENT ARTIFACT (a one-seed boolean), the command left as written. The 31 never attempted and the
+            4 only refused (`assign_troops`, `fight`, `requisition`, `work`) are the verbs R-05.b reads by execution at four seasons
+          does_not_show: >-
+            that any of the 31 is dead: 21 of them are among the 25 rows whose deletion is withheld pending Jordan (R-05.b's reading); `comply`, `confer`,
+            `form_unit`, `petition`, `recruit` read attempted 0 in the corpus cases and execute at four seasons in the realm
       - id: R-05.b
         text: >-
           every verb is built out in the realm (`aperture 2 --seeds 0 1 2`: two seasons, D-17; the
@@ -644,49 +657,46 @@ rows:
           replaces the clause."
         argv: ["python", "-m", "engine.season.harness.aperture", "2", "--seeds", "0", "1", "2"]
         expects: "the `BUILT OUT` block reads `built out <n> of <n>`, n = `len(VERB_TABLE)` at measurement time"
-        holds: "unread"
-        reading:    # written by B29.99 (IS-A-12); A-114: no `status:` edited; replaces B11.99's `covenant` record (`0160d6ff1`, in the history)
-          tree: "b557cb241 (B29.02, the batch's last code commit when the aperture was read; the close's `b206dd335` then moved the empty-refs guard in `opening_set` and extracted `_warrant_custody_seat`: seed 0's one-season hash read the same after it, the aperture was not re-read)"
-          date: "2026-11-27"
+        holds: "no"
+        reading:
+          tree: "d73ca4b87 (git tree of `main`'s tip 6c845228, 2026-12-17; S-R05's close; python 3.11)"
+          date: "2026-12-17"
           seed: "0, 1, 2"
-          seasons: 2
+          seasons: "2 (this conjunct's argv); the deletion test reads 4"
           line: |-
-            accept            2 of 3 seeds
-            arrest            0 of 3 seeds
-            built out in at least one seed 24 of 67
+            built out 26, 26, 25 of 75 at seeds 0, 1, 2; BUILT OUT, POOLED: built out in at least one seed 30 of 75
+            (expects `built out <n> of <n>`, n = 75)
           control: >-
-            B29'S REQUIREMENT (`IS-A-08`): the pooled `BUILT OUT, POOLED` block of `PYTHONHASHSEED=0 python -m engine.season.harness.aperture 2
-            --seeds 0 1 2`, read on the batch's tree and on its base `70b3b617b`; these three lines and the `BUILT OUT` lines of `accept`, `arrest`, `capture` and
-            `covenant` are the same on both (`capture`'s formed and attempted counts are not: below). `accept` is BUILT OUT at seeds 0 and 2 (clean 1 and 3; kinds yes, wrote yes, one yes) and
-            attempted 0 at seed 1; its 2 refusals at seed 2 read `individual=True`, none read `exists:challenge`. `arrest` is NOT built out at
-            any seed: formed 1, 1, 3, attempted 0, 0, 0, clean 0, kinds no, wrote no. The first missing link is B29.03's finding (`b7d1f0314`): no
-            computed act in the realm minted a dispensation whose terms names a Person (`issue`'s referent_class is Proposition, B21.54;
-            `_eff_dispatch` would mint one, terms = to = the man, but `dispatch` was never attempted), so the arrest has nothing to read
-            there. Whether the `arrest` Candidate, once formed on a Person warrant, is drawn is NOT measured: the formations above are on
-            faction-named Proposition ids; the planted world's chooser formed and did not draw it (a single world, no seed loop). `capture`, the batch's
-            third verb, is not built out at any seed on either tree (clean 0): formed 13, 13, 13 and attempted 0, 0, 4 on the base, formed 0,
-            0, 0 and attempted 0, 0, 0 after B29.02. `covenant` reads 3 of 3 seeds on the same block. The realm's `built out` line reads
-            `23 of 67`, `19 of 67`, `21 of 67` at seeds 0, 1, 2 on both trees; this conjunct is the whole table, so it stays unread
-            ALSO READ BY B21b-fa-war (the batch that adds `march`, `declare`, `covenant`, `retain`, `conspire`; B21b.99 and its close, `PYTHONHASHSEED=0 aperture 2 --seeds 0 1 2`, realm seeds 0, 1, 2, on
-            tree 59af76a70 (B21b.26) plus B21b.99's pin edits and the close's fixes, before the merge with main's B12b and B29; the control line reads `seed 0 EQUAL · seed 1 EQUAL · seed 2 EQUAL`):
-            `covenant` 3 of 3 seeds (clean 53, 107, 97); `march` 0 of 3 (formed 4, 4, 4, attempted 0, 0, 0); `declare` 0 of 3 (formed 11, 13, 12, attempted 0, 0, 0; before the close's
-            `held_edge_declines: declare: commit` it read formed 13, 13, 13 and attempted 13, 10, 11, every one refused on the declarer's own faction); `retain` 0 of 3 (formed 4, 4, 4, attempted 0, 0, 0);
-            `conspire` 0 of 3 (formed 40, 37, 37; attempted 5, 0, 4; clean 2, 0, 2, each `kinds no`: each act earns one of `plot.laid` and `plot.joined` and the Won band declares both, so no one act holds the band
-            the aperture asks of a clean execution). The realm's `built out` read 21, 19, 20 of 70 and 23 of 70 in at least one seed. The gate (`IS-A-08`, part21 UNDECIDED 6) FAILS B21b on the four.
-            RE-OPENED READING, B21b-fa-war (the closing tree of #652, `PYTHONHASHSEED=0 aperture 2 --seeds 0 1 2`, realm seeds 0, 1, 2, every control line `content_hash EQUAL`; `BUILT OUT` read under B21b.28's rule, a band's kinds over the clean acts that folded at it, not R-05.b's per-act text above: the rule alone moved `conspire` at seeds 0 and 2, so these counts and the 21, 19, 20 above differ in instrument as well as behaviour):
-            `conspire` 3 of 3 seeds (clean 30, 22, 24); `covenant` 3 of 3 seeds (clean 59, 102, 100); `declare`, `march` and `retain` 0 of 3 (clean 0 at every seed); the realm's `built out` reads 21, 19, 21 of 70. B21b.29's term (every rostered rival creed read by `war_targets`) was built, its STOPS IF fired (commits naming a creed their committer reads below 0: 9 against 0) and it is not landed. ED-FA-0056's last row (Jordan, 2026-11-28): `declare`, `march` and `retain` leave B21b's R-05.b set for the batches that own their missing links; the gate for B21b is `conspire` and `covenant` BUILT OUT at one seed or more, and it holds. This conjunct is the whole table, so it stays unread
+            `PYTHONHASHSEED=0 python -m engine.season.harness.aperture 2 --seeds 0 1 2`; every seed's CONTROL line reads `content_hash EQUAL`
+            (acts 475, 499, 484). Per verb at four seasons (`aperture 4 --seeds 0 1 2`, acts 953, 929, 949): 52 of 75 rows execute at 2 or
+            3 of 3 seeds; the 25 rows listed below read executed at 0 or 1 seeds, and `convene` and `reconstruct` (LIVE) read executed 0 at all seeds.
           does_not_show: >-
-            that `arrest` is built out (it is not, at any seed: B29.03's STOPS IF, the link is owned by B21.54's class, an
-            [ASSUMPTION] on rulings A-21 and A-22, or by CR-63's custody-to-warrant duty, B24a); that `accept` is built out at seed 1; that the other verbs of the table are (43 of 67 are not built
-            out in any seed); `holds` stays `unread` (A-114: the batch writes the reading, not the verdict), and `status:` is not edited;
-            two seasons, one build per seed
+            THE DELETION RULE'S OUTPUT WAS NOT APPLIED: `ED-IN-0409` (5) deletes a row neither LIVE nor HELD that executes at 0 seeds in 2 of 3
+            at four seasons, and 25 rows meet it (`arrest`, `capture`, `carry`, `construe`, `craft`, `destroy_record`, `determine`, `disband_unit`,
+            `discharge_troops`, `exchange`, `fight`, `forgive`, `give`, `interrogate`, `marshal`, `open_case`, `order_unit`, `raze`, `requisition`,
+            `retain`, `sabotage`, `seize`, `speak`, `transfer`, `warrant`). Their deletion is WITHHELD pending Jordan (the coordinator's order,
+            2026-12-17): the justice, army and duel chains' tracks were built in this plan and a 0 at four seasons reads a missing feed
+            (H-1601, S-R04.c3.06, B22.x stops) as much as a dead verb. The rows stay in the table, so this conjunct stays unmet by its own text.
+            Also withheld: `restore` (executes 0 of 3 at four seasons, where the plan's table read 1, 1, 1: a regression, not a dead row);
+            `pardon`, `surrender`, `succeed`, `revoke` (v14 §8.6 design calls held for Jordan; `revoke` also read attempted 4, 8, 9 earlier).
+            One seed's boolean per verb, read at the realm; `holds: no` because the denominator is the whole table
       - id: R-05.c
         text: >-
           no built-out verb has a band that writes nothing (A-81): the same run as R-05.b, two
           seasons
         argv: ["python", "-m", "engine.season.harness.aperture", "2", "--seeds", "0", "1", "2"]
         expects: "`NULL SCENES` reads 0 for every verb"
-        holds: "unread"
+        holds: "no"
+        reading:
+          tree: "d73ca4b87 (git tree of `main`'s tip 6c845228, 2026-12-17; S-R05's close; python 3.11)"
+          date: "2026-12-17"
+          seed: "0, 1, 2"
+          seasons: 2
+          line: "NULL SCENES null_scenes total=836 null=56 | total=767 null=33 | total=857 null=71 at seeds 0, 1, 2: assign_troops, recruit, create_record, form_unit at every seed"
+          control: "the same `aperture 2 --seeds 0 1 2` run as R-05.b (CONTROL lines `content_hash EQUAL`)"
+          does_not_show: >-
+            that these four verbs' bands write nothing as a rule: `assign_troops` and `recruit` fold 'neither' (no Event) at the army menu, and `create_record`
+            and `form_unit` a few acts each; no cause was attributed here
     blocks: [H-65, IN-09, IN-10, IN-33, IN-45]
     # spent/removed ids (v9 `_part2`, `blocks:` traces): W10-core removed (it gates corpus_run's R2 check, not this row's WHERE THE <n> GO); H-94 is carried by its owners IN-10, IN-09, IN-45, IN-33
 
