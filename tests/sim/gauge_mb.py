@@ -612,6 +612,12 @@ RESULTS = [
      'rises with the ratio; below 1', 'CR D8 [T]', 'ordering'),
     ('T-10', "of men lost in flight under mounted pursuit, the share captured (mean)", 0.2, 0.8,
      '0.2 to 0.8 as a mean, not constant across seeds', 'CR A6, section B', 'flag; three battles'),
+    ('T-2a', "Sabin's bound as a ceiling: an even contact's rounds a tick and the share lost a field, against EXPOSURE_BASE = 1", None, 1.0,
+     'EXPOSURE_BASE well under 1; reported as rounds per tick', 'CR A10 [D] (an upper-bound argument, not a rate)', 'check; none sets a knob'),
+    ('T-6b', "bows against horse in the open v bows against armoured foot: the horse's share lost higher", None, None,
+     'the ordering', 'SQ :129 [T]', 'ordering; control bows against unarmoured foot'),
+    ('T-19', "dominance: no troop type beats every other at equal men (decided fields won to lost above 1 against all)", None, None,
+     'none dominant; a finding, reported', 'the standing rule (no certain matchup)', 'finding; the table is not tuned to remove it'),
 ]
 _BAND = {r[0]: (r[2], r[3]) for r in RESULTS}
 
@@ -702,12 +708,20 @@ def _scenario(key):
         'head_1': (None, None, even), 'head_2': (None, None, even), 'head_3': (None, None, even),
         'foot_uphill': (_spears(_EVEN_FOOT_UNITS), _spears(_EVEN_FOOT_UNITS), even),
         'foot_walls':  (_spears(_EVEN_FOOT_UNITS), _spears(_EVEN_FOOT_UNITS), even),
+        'bow_horse':   (_line('archers', _CHARGE_FOOT), _line('cavalry', _CHARGE_FOOT), even),
+        'bow_heavy':   (_line('archers', _CHARGE_FOOT), _line('heavy_infantry', _CHARGE_FOOT), even),
+        'bow_levy':    (_line('archers', _CHARGE_FOOT), _line('levy', _CHARGE_FOOT), even),
+        **{f'dom_{a}_{b}': (_line(a, _CHARGE_FOOT), _line(b, _CHARGE_FOOT), even) for a, b in _DOM_PAIRS},
     }[key]
 
 
 # per-scenario cost, heaviest first, so the pool is not left waiting on the 20,000-troop armies
 SCENARIOS = ('combined', 'combined_nohorse', 'foot', 'charge_levy', 'charge_pike', 'charge_shaken', 'charge_control',
              'numbers_1', 'numbers_2', 'numbers_3', 'fixed_1', 'fixed_2', 'fixed_3', 'head_1', 'head_2', 'head_3', 'foot_uphill', 'foot_walls')
+_DOM_TYPES = ('levy', 'light_infantry', 'heavy_infantry', 'cavalry', 'spearmen', 'pike', 'skirmishers', 'archers')   # T-19: one 400-man unit of each
+_DOM_PAIRS = tuple((a, b) for i, a in enumerate(_DOM_TYPES) for b in _DOM_TYPES[i + 1:])
+_BOW_SCENARIOS = ('bow_horse', 'bow_heavy', 'bow_levy')   # T-6b: 400 archers against 400 of cavalry, heavy infantry, levy
+_EXTRA_SCENARIOS = _BOW_SCENARIOS + tuple(f'dom_{a}_{b}' for a, b in _DOM_PAIRS)   # fought for T-6b and T-19 only; not T-7's
 _RESULTS_ONLY = ('head_1', 'head_2', 'head_3', 'foot_uphill', 'foot_walls')   # `_fight` carries their weights and ground; `_arm_fight` does not
 # the seats are the two sides: gate 3's control; not foot_uphill or foot_walls, whose ground favours the defender by construction
 EVEN_SCENARIOS = ('foot', 'combined', 'combined_nohorse', 'charge_control', 'numbers_1', 'fixed_1', 'head_1')
@@ -716,6 +730,7 @@ _ROW_SCENARIOS = {
     'T-3': ('combined', 'combined_nohorse'), 'T-4': ('foot', 'combined'),
     'T-6': ('charge_levy', 'charge_pike', 'charge_shaken', 'charge_control'), 'T-7': SCENARIOS,
     'T-9': ('numbers_1', 'numbers_2', 'numbers_3', 'fixed_1', 'fixed_2', 'fixed_3', 'head_1', 'head_2', 'head_3'),
+    'T-2a': ('foot',), 'T-6b': _BOW_SCENARIOS, 'T-19': tuple(f'dom_{a}_{b}' for a, b in _DOM_PAIRS),
 }
 
 import collections
@@ -751,7 +766,7 @@ def _fight_all(keys, n, jobs):
     process count changes the clock and never the table."""
     import multiprocessing
     chunk = 10
-    tasks = [(k, lo, min(n, lo + chunk)) for k in SCENARIOS if k in keys for lo in range(0, n, chunk)]
+    tasks = [(k, lo, min(n, lo + chunk)) for k in SCENARIOS + _EXTRA_SCENARIOS if k in keys for lo in range(0, n, chunk)]
     done = {k: {} for k in keys}
     if jobs <= 1:
         results = map(_fight, tasks)
@@ -784,6 +799,11 @@ def _seat_symmetry(flds):
     a, b, n = _win_share(flds, 'A'), _win_share(flds, 'B'), len(flds)
     band = _SEAT_Z * ((a + b - (a - b) ** 2) / n) ** 0.5
     return a, b, abs(a - b), band, abs(a - b) <= band
+
+
+def _mean_loss(flds):
+    """The mean of both sides' share lost over a scenario's fields (the `Fld` loss fields are shares of each side's men)."""
+    return statistics.mean((f.a_loss + f.b_loss) / 2 for f in flds)
 
 
 def _median(xs):
@@ -858,7 +878,7 @@ def run_results(n=RESULTS_N, only=None, jobs=None, out=print, scenarios=None):
     two `combined` armies (about 20 s a field), prints "not run" without them. Returns {row id: (verdict, reading)} for the caller that wants the numbers."""
     jobs = jobs or os.cpu_count() or 1
     want = set(only) if only else {r[0] for r in RESULTS}
-    have = set(scenarios) if scenarios else set(SCENARIOS)
+    have = set(scenarios) if scenarios else set(SCENARIOS) | set(_EXTRA_SCENARIOS)
     keys = set()
     for rid in want:
         keys |= set(_ROW_SCENARIOS.get(rid, ())) & have
@@ -951,6 +971,35 @@ def run_results(n=RESULTS_N, only=None, jobs=None, out=print, scenarios=None):
             parts.append(f"{label}: 1:1 {_pct(ws[0])}, 2:1 {_pct(ws[1])}, 3:1 {_pct(ws[2])} ({'holds' if held[-1] else 'FAILS'})")
         line('T-9', 'ORDER-HOLDS' if all(held) else 'ORDER-FAILS', "larger side's win share, rises and stays below 1; " + '; '.join(parts),
              'the 1:1 arms are the seat controls: ' + seat_controls(('numbers_1', 'fixed_1', 'head_1'))[0])
+    if 'T-2a' in want and 'foot' in S:
+        from modules.mass_battle.core import contact_draw
+        base = contact_draw.EXPOSURE_BASE
+        shipped = _mean_loss(S['foot'])
+        saved, contact_draw.EXPOSURE_BASE = contact_draw.EXPOSURE_BASE, 1.0
+        try:
+            ctl = _mean_loss(_fight(('foot', 0, n))[2])
+        finally:
+            contact_draw.EXPOSURE_BASE = saved
+        line('T-2a', 'IN-BAND' if base < 1.0 else 'OUT-OF-BAND',
+             f"EXPOSURE_BASE {base:g} rounds a tick (a ceiling of 1); mean share lost a field, even foot: {shipped:.3f} shipped, {ctl:.3f} at EXPOSURE_BASE = 1",
+             f"the EXPOSURE_BASE = 1 arm, read once (n = {n}); the shipped arm shares its seeds")
+    if 'T-6b' in want and all(k in S for k in _BOW_SCENARIOS):
+        sh = {k: statistics.mean(f.b_loss for f in S[k]) for k in _BOW_SCENARIOS}
+        ordering = sh['bow_horse'] > sh['bow_heavy']
+        line('T-6b', 'ORDER-HOLDS' if ordering else 'ORDER-FAILS',
+             f"defender's mean share lost a field under 400 archers: horse {sh['bow_horse']:.3f}, armoured foot {sh['bow_heavy']:.3f}; horse > armoured foot: {'holds' if ordering else 'FAILS'}",
+             f"bows against unarmoured foot (levy) {sh['bow_levy']:.3f}")
+    if 'T-19' in want and all(f'dom_{a}_{b}' in S for a, b in _DOM_PAIRS):
+        from engine.season.data.rosters import LOST, WON
+        wins = collections.Counter()
+        for a, b in _DOM_PAIRS:
+            flds = S[f'dom_{a}_{b}']
+            wins[(a, b)] = sum(f.band == WON for f in flds); wins[(b, a)] = sum(f.band == LOST for f in flds)
+        dominant = [t for t in _DOM_TYPES if all(wins[(t, o)] > wins[(o, t)] for o in _DOM_TYPES if o != t)]
+        text = '; '.join(f"{t} {sum(wins[(t, o)] for o in _DOM_TYPES if o != t)}/{sum(wins[(o, t)] for o in _DOM_TYPES if o != t)}" for t in _DOM_TYPES)
+        line('T-19', 'DOMINANT' if dominant else 'NONE-DOMINANT',
+             f"decided fields won/lost against every other type, equal men (400 a side, one unit): {text}" + (f" -- above 1 against all: {', '.join(dominant)}" if dominant else ''),
+             f"n = {n} per pair, {len(_DOM_PAIRS)} pairs; not tuned to remove a dominant type")
     if 'T-10' in want:
         has = _in_tree('captured')
         line('T-10', 'no mechanism' if not has else 'unread', 'no record of the field carries a captured share' if not has else 'mechanism present, reading not written')

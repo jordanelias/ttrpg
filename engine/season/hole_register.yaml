@@ -9330,6 +9330,32 @@ rows:
     cite:      "[ASSUMPTION; medium; Jordan to correct; revert: delete the three rows at the end of goals.yaml, then re-run `python tools/export_season_registries.py`]. Basis: canon/03_canonical_timeline.md (the Church against the Einhir revival is the realm's founding conflict); precedent `stages_lowenritter_throne_security`. READ, `aperture 2 --seeds 0`, PYTHONHASHSEED=0, before -> after (with H-1686): ABLATED once on the integrated tree (current main 8be26571e + the pass, seed 0, two seasons, PYTHONHASHSEED=0): WITH this row need-org-goal deliberations 74, scenes about a goal 41, argue 46/38, conspire 57; WITHOUT it (goals.yaml from main) 10, 8, argue 57/46, conspire 73. `move`/`migrate` are the SAME with and without it (6/2 and 94-95/19-20): this row does not cause that shift (main alone reads move 9/2, migrate 81/2 since R04.c6/1). At build no member stands on the last stage (no boot claim names the rivals as existing); the duty presses once play deposits the claim. CONFLICT IT CREATES: NPC-088 is a Restoration member whose ambition is this row's `goal_restoration_evade_capture`, the stance term H-1202 names as what outranks her copying."
     source:    "L4 provisional content (Jordan: provisional content for every area missing it, to be ratified or corrected)"
 
+  - id:        H-1521
+    tier:      1
+    hole:      "CALIBRATION: THE CONTACT TABLE R09.MB'S SWEEPS AND B19.68'S TABLE WERE READ ON IS STALE AGAINST THE DUEL ENGINE. `references/mb_contact/duel_grid.json` stores engine fingerprint e3394cacb70c; the engine reads 32c4cee2531c (`tools/calibrate_mb_contact.py::engine_fingerprint`). On Jordan's ruling (relayed: T0.mb ignored) B19.67 and B19.68 were built on it as it stands, with no guard added. Every number they quote moves if a re-measure moves a felling chance."
+    kind:      "CALIBRATION"
+    owner:     "`references/mb_contact/duel_grid.json`, `engine/engine_params/mb_contact.json`, `tools/calibrate_mb_contact.py`"
+    grade:     "assumption"
+    default:   "the table as it stands on main"
+    site:      "`tools/export_mb_contact.py --check` (refuses today)"
+    sweep:     []
+    unblocks:  "a re-measure and re-export, then B19.67's exposure sweep and B19.68's table re-read; B19.69's targets read last"
+    cite:      "[ASSUMPTION; medium; Jordan to correct; revert: `python tools/calibrate_mb_contact.py run references/mb_contact/duel_grid.json --workers 4`, then `export_mb_contact.py` and `export_sim_params.py --build`]. reading @41eef8b9b, python 3.11 shim."
+    source:    "Jordan, relayed by the coordinator, 2026-12-16: T0.mb ignored; build the rest against the existing table"
+
+  - id:        H-1522
+    tier:      1
+    hole:      "THE EXPOSURE BASE CANNOT BE SET BY T-1 AND T-2 ON THE GAUGE'S EVEN SCENARIOS. Five values on even foot (n 400): 0.05, 0.1 and 0.8 decide no field; 0.2 decides 162 (T-1 median 0.215 over its 0.10 flag; T-2 1.13 under 1.7 to 5.2); 0.4 decides 178 (0.229; 1.06). `combined_nohorse`, n 40: none decided at 0.1, 0.2, 0.4. So `contact.exposure.base` stays null (the code seed 0.1) and no status is calibrated; most even fields end drawn at the 18-tick cap, so a win-share reading is blind to terrain and numbers there (T-7 reads 0% on foot, charge_control, orders_mixed, volley_foot)."
+    kind:      "CALIBRATION"
+    owner:     "`modules/mass_battle/core/contact_draw.py` (`EXPOSURE_BASE`, `EXPOSURE_BASE_SEED`), `references/troops.yaml` (`contact.exposure.base`)"
+    grade:     "assumption"
+    default:   "null, the seed 0.1"
+    site:      "`tests/sim/gauge_mb.py --results --only T-1,T-2`, T-2a"
+    sweep:     []
+    unblocks:  "a contact level or an engagement length (max_bouts, ticks) that lets an even field be decided; T-1, T-2, T-7, T-9 reads"
+    cite:      "[ASSUMPTION; medium; Jordan to correct; revert: none needed, the value is unchanged]. Sweep script scratch, not kept; to reproduce, set `contact_draw.EXPOSURE_BASE` before `gauge_mb._fight_all({'foot'}, 400, jobs)`. reading @41eef8b9b."
+    source:    "B19.67, ED-MB-0117"
+
 discharges:
   D1:   "row:H-01"
   D2:   "row:H-04"
