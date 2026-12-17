@@ -275,6 +275,7 @@ derived score, choice score).
 | **strand** | a strife strand (A-45), about a `subject`: the referents its opening moves name | `world_q.Strand` (P; `subject`) | "flow" (strife master's word; code `flows_in` keeps it), "movement" for two petitions → **joined petitions** | `30_WR_A` |
 | **dormant** | a strand open in the world and held by no living person (`held_by_anyone`) | `world_q.strand_state` (P) | "dead", "closed" | `30_WR_C` |
 | **revived** | a strand that was dormant and gains a move in a later season, a reading across seasons and not a state | `harness/storybar.py::life_summary` (P) | "reopened" | `30_WR_C` |
+| **lapsed** | a state of a strand: dormant, no restraint or war among its parties live, and silent for `strand_lapse` seasons: the matter has passed out of use (`strand_ended` reads it, with concluded, as ended); a lapsed strand that gains a move reads `revived_lapsed` | `world_q.strand_state` (P; `Fixtures strand_lapse`) | "expired", "closed" | `30_WR_C` |
 | **census** | the CENSUS loop step (individuation) | `04` §A.2 `loop/census` | the audit family → **reachability audit**; the story instrument → **story count** | `17_CENSUS_*` new text, `23_STORY_D`, A-81's restatements |
 | **crossing** | a recorded change of band (`_crossings`) | `loop/matter.py` (T) | storybar's "crossing" (a person standing on two things) → **overlap** | `23_STORY_*` |
 | **lapse** | a term's end unpaid; a docket matter's end (`matter.lapsed`) | — | an empty founded rung's end → **abandonment** (`rung.abandoned`) | `22_HAPPENINGS_*` |

@@ -1423,6 +1423,12 @@ DEFAULT_FIXTURES = Fixtures(
     # [ASSUMPTION; medium; Jordan to correct; revert: never]
     # [JUSTIFIED: engine/season/hole_register.yaml H-356 -- the docket lapse rule; the observable rules THAT a held matter lapses visibly, and no document gives the number of seasons, so it is injected and swept 2 / 4 / 8]
     docket_lapse=4,                    # `H-356`, swept None (control) / 2 / 4 (SHIPPED) / 8
+    # `H-1159` (v16 B51.05; J-2). HOW MANY SEASONS A STRAND OF THE WORLD READING MAY BE SILENT, HELD BY NO LIVING PERSON AND WITH NO RESTRAINT, WAR OR DOCKETED MATTER AMONG ITS PARTIES LIVE, BEFORE IT
+    # LAPSES: `queries/world_q.py::strand_state` reads `lapsed` and `strand_ended` reads it as ended, beside `concluded`. The count runs from the strand's last move (a person's act: a new move resets it).
+    # `None` is the CONTROL and the REVERT: no strand lapses. `4` is SHIPPED, `docket_lapse`'s own length. A season count, a number of seasons: no unit is hidden in it.
+    # [ASSUMPTION; medium; Jordan to correct; revert: strand_lapse=None]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-1159 -- the strand lapse count; J-2 rules that a strand lapses and no document gives the number of seasons, so it is injected and swept None / 2 / 4 / 8]
+    strand_lapse=4,                    # `H-1159`, swept None (control, the revert) / 2 / 4 (SHIPPED) / 8
     # `H-414` (B04.22). HOW MUCH A CONFERRER'S VIEW OF A CANDIDATE WEIGHS IN WHOM HE SEATS: the weight on the `fit` term
     # `decision/choose.py::score_terms` reads over a seating row's `to` (his regard for the candidate, and the skill his
     # own ledger holds of him where the seat's row names one). `0.0` is the CONTROL (shipped before v14 B49.07): the term is exactly

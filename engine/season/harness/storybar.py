@@ -22,9 +22,9 @@ PERSON it takes `most_cited`'s and prints the name. Each seed's report ends on t
 (`removal_verdict`, which also says what each reading is expected to be). This is the only mode that takes
 several seeds.
 
-`--n N --arms A B --strands-life` (B38.64, `strand_life`, `life_summary`): after each season, per realm, `strands-life season k: revived=<n> dormant=<n>; open per rung
+`--n N --arms A B --strands-life` (B38.64, `strand_life`, `life_summary`): after each season, per realm, `strands-life season k: revived=<n> dormant=<n> revived_lapsed=<n>; open per rung
 kind: ...` -- the strands of the world reading that no living person holds open (`world_q.strand_state`), those dormant a season before that have a new move since,
-and how many strands stand open at each rung kind. A reading, no bar; nothing is written.
+those LAPSED a season before (B51.05) that have a new move since, and how many strands stand open at each rung kind. A reading, no bar; nothing is written.
 
 `--base-seed S [S ...] --seasons K --null-scenes` (`null_scenes`, IS-A-07, A-81): one realm per seed under the
 shipped arm, and per seed, per season and pooled the count of acts that left no durable write, as `null_scenes
@@ -1240,8 +1240,8 @@ def story_pool(per_seed: list, shapes=SHAPES) -> list:
 # ---------------------------------------------------------------------------------------------
 
 def strand_life(w) -> dict:
-    """B38.64: `{strand id: (state, moves, rung kind)}` for the world reading's strands as the world stands (`world_q.strand_state`: open, concluded or
-    dormant), each person's own reading taken once. A harness read: nothing is written. A strand merged into an older one by a later move keeps the
+    """B38.64: `{strand id: (state, moves, rung kind)}` for the world reading's strands as the world stands (`world_q.strand_state`: open, concluded, dormant or
+    lapsed), each person's own reading taken once. A harness read: nothing is written. A strand merged into an older one by a later move keeps the
     older id (`world_q.Strand`), so a strand that merges reads as the older strand moving, never as two."""
     from . import strife as strife_h               # lazy: `strife` reaches `arc`, which reads this module's neighbours
     fl = world_q.flows_in(w, strife_h.terminal_for(w))
@@ -1253,19 +1253,21 @@ def strand_life(w) -> dict:
 
 def life_summary(snaps: list) -> list:
     """One dict per season from `strand_life` snapshots: `dormant` (strands dormant at the season's end), `revived` (dormant at the season before and
-    holding more moves now: a new move on a dormant strand) and `open`, `{rung kind: open strands}`, so several strands at several rungs is read, not assumed."""
+    holding more moves now: a new move on a dormant strand), `revived_lapsed` (B51.05: the same, of a strand LAPSED at the season before -- the XP row's reading, `harness/strife.py`) and `open`,
+    `{rung kind: open strands}`, so several strands at several rungs is read, not assumed."""
     out, prev = [], {}
     for snap in snaps:
         kinds = Counter(str(k) for st, _n, k in snap.values() if st == world_q.STRAND_OPEN)
+        moved = lambda state: sum(1 for i, v in snap.items() if i in prev and prev[i][0] == state and v[1] > prev[i][1])
         out.append({"dormant": sum(1 for v in snap.values() if v[0] == world_q.STRAND_DORMANT),
-                    "revived": sum(1 for i, v in snap.items() if i in prev and prev[i][0] == world_q.STRAND_DORMANT and v[1] > prev[i][1]),
+                    "revived": moved(world_q.STRAND_DORMANT), "revived_lapsed": moved(world_q.STRAND_LAPSED),
                     "open": dict(sorted(kinds.items()))})
         prev = snap
     return out
 
 
 def life_lines(summary: list) -> list:
-    return [f"  strands-life season {k}: revived={r['revived']} dormant={r['dormant']}; open per rung kind: "
+    return [f"  strands-life season {k}: revived={r['revived']} dormant={r['dormant']} revived_lapsed={r['revived_lapsed']}; open per rung kind: "
             + (", ".join(f"{kind} {n}" for kind, n in r["open"].items()) or "none") for k, r in enumerate(summary)]
 
 
