@@ -29,6 +29,8 @@ PLAYABLE off; the mutation is a callback writing shared state, which must red it
 """
 from __future__ import annotations
 
+import importlib
+
 import functools
 import random
 
@@ -320,3 +322,123 @@ def test_a_fight_in_one_call_equals_the_same_fight_as_separate_round_calls_from_
             later += r > 1
     assert recomputed >= 12, f"only {recomputed} rounds were recomputed: the test is not observing a keyed round"
     assert later >= 8, f"only {later} recomputed rounds were a LATER round: a fight that always ends in its first never shows a round independent of the one before"
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# B30.02 -- `seam/contest.py::nested_entry`: one function hands a module a nested entry, under the one depth cap (A-4, A-72)
+# ---------------------------------------------------------------------------------------------------------------------
+
+class _NoDraw:
+    """An rng that fails on any use: a refused nested call must draw nothing."""
+    key = "no-draw"
+
+    def __getattr__(self, name):
+        raise AssertionError(f"the refused nested call touched the rng ({name})")
+
+
+def _round_input():
+    from engine.season.queries.inputs import DuelRoundInput, DuelState
+    from .test_combat_module import _round_inp
+    return DuelRoundInput(fighters=_round_inp(5, kits=(("longsword", "heavy"), ("arming", "light"))),
+                          states=(DuelState(), DuelState()), plans=({}, {}), round=1)
+
+
+def test_nested_entry_at_depth_one_returns_a_round_outcome():
+    """B30.02 (A-4): a duel round nested one deep in a field (depth 1, under `contest_max_depth` 2) runs `combat.round` and returns its typed outcome,
+    equal to calling the composition row directly on the same key. FALSIFIER: a refusal at depth 1, or an outcome that differs from the direct call."""
+    from engine.season.data.fixtures import DEFAULT_FIXTURES as fx
+    from engine.season.queries.inputs import DuelRoundOutcome
+    from engine.season.seam.contest import ContestError, nested_entry
+    from engine.substrate import composition
+    inp = _round_input()
+    out = nested_entry("combat.round", 1, fx)(inp, draw.seeded(draw.H2("b30_02", 1)))
+    assert not isinstance(out, ContestError) and isinstance(out, DuelRoundOutcome)
+    assert out == composition.require("combat.round")(inp, draw.seeded(draw.H2("b30_02", 1)))
+
+
+def test_nested_entry_at_the_cap_returns_the_typed_refusal_and_draws_nothing():
+    """B30.02 (A-4, S39.3): at `depth >= fx.get("contest_max_depth")` the callable returns `ContestError("max_depth reached", depth, cap)` -- returned, never raised --
+    and touches no rng. Depth 3 is refused as depth 2 is. FALSIFIER: an outcome, a raise, or a draw."""
+    from engine.season.data.fixtures import DEFAULT_FIXTURES as fx
+    from engine.season.seam.contest import ContestError, nested_entry
+    cap = fx.get("contest_max_depth")
+    for depth in (cap, cap + 1):
+        out = nested_entry("combat.round", depth, fx)(_round_input(), _NoDraw())
+        assert isinstance(out, ContestError)
+        assert (out.reason, out.depth, out.max_depth) == ("max_depth reached", depth, cap)
+
+
+# ─── B30.03 (A-4, PB step 5, MGR §7): THE FIELD CALLS A DUEL ROUND AT A WINDOW, THROUGH `nested_entry` ────────────────────────────────
+# Lane: mass_battle (the field's window). Class: game state (a field the module fought: its trace's draws, its end state, its unresolved contacts).
+
+def _officered_field(max_bouts=1):
+    """Two single-unit orders of battle in contact, each unit's officer a `CommandRecord`; the pair's `PersonalCombatInput` is the host's half
+    (`MassBattleInput.duel_inputs`), here built by hand: the field's module reads it and no `World`."""
+    import yaml
+    from engine.season.data import files
+    from engine.season.queries.inputs import CommandRecord, MassBattleInput, PersonalCombatInput
+    _mb = importlib.import_module("modules.mass_battle.massbattle")  # by string: `engine/` imports no module code
+    OrderOfBattle, UnitRow = _mb.OrderOfBattle, _mb.UnitRow
+    with open(files.GEOGRAPHY_YAML, encoding="utf-8") as f:
+        geo = yaml.safe_load(f)
+    rec = lambda p: CommandRecord(p, 4, 0, 0.0, None, ())
+    oob = lambda name, officer: OrderOfBattle((UnitRow(name, "heavy_infantry", 300.0, officer=rec(officer)),))
+    pair = PersonalCombatInput(claimants=("oa", "ob"), ends=(4, 4), wound_quantities=("felled", "wounds", "max_wounds", "health_remaining", "health_full"))
+    return MassBattleInput(weights=((1.0,), (1.0,)), territory=None, fort_level=0.0, stances=(0.0, 0.0), walls_dr=None, origin=None,
+                           geography=geo, condition_scale=100000, members=(("a",), ("b",)), max_bouts=max_bouts,
+                           orders_of_battle=(oob("a1", "oa"), oob("b1", "ob")), duel_inputs=((("a1", "b1"), pair),))
+
+
+def _duels(out):
+    return [(bout, tick) for bout, tick, _side, _unit, kind, _band in out.report.draws if kind == "duel"]
+
+
+def test_a_field_contact_runs_one_duel_round_per_window():
+    """A-4, PB §4 / step 5: two officers whose units are in contact fight ONE round at each window of the field, the round called through `nested_entry("combat.round", 1, fx)`
+    and drawn on `H(field_key, window, pair)`. Read off the field's own trace: every `duel` draw sits at a window tick (6, 12), no two at one tick, and some seed
+    fights both windows. CONTROL (A-30): a duel that fells nobody, handed in or withheld, leaves every other draw and the end state of the field as they were (the field's
+    own draws are never taken from for the round). FALSIFIER: a round taken sequentially off the field's stream moves the control's draws."""
+    from dataclasses import replace
+    from engine.dice_engine import draw
+    from engine.season.seam.contest import nested_entry
+    resolve_field = importlib.import_module("modules.mass_battle.massbattle").resolve_field  # by string: `engine/` imports no module code
+    from engine.season.queries.inputs import DuelRoundOutcome
+    fx = {"contest_max_depth": 2}
+    inp = _officered_field()
+    two = 0
+    for seed in range(8):
+        key = draw.H2("b30_03_window_duel", seed)
+        out = resolve_field(inp, draw.seeded(key), duel=nested_entry("combat.round", 1, fx))
+        ticks = [t for _b, t in _duels(out)]
+        assert set(ticks) <= {6, 12} and len(ticks) == len(set(ticks)), (seed, ticks)
+        two += ticks == [6, 12]
+        assert not out.unresolved_contacts, out.unresolved_contacts
+    assert two >= 1, "no seed fought a round at both windows: the one-round-a-window claim was not observed"
+
+    def nobody(i, _rng):
+        return DuelRoundOutcome(states=i.states, wounds={}, felled=None, yielded=None, closed=False, trace=(), ended_by="engagement", exchanges=0, attempts={})
+    stream_w, stream_h = draw.seeded(draw.H2("b30_03_window_duel", 0)), draw.seeded(draw.H2("b30_03_window_duel", 0))
+    withheld = resolve_field(inp, stream_w)
+    handed = resolve_field(inp, stream_h, duel=nobody)
+    assert stream_h.n == stream_w.n, "the round took a position of the field's own stream"
+    assert _duels(handed) == [(1, 6), (1, 12)], _duels(handed)
+    rest = lambda o: [d for d in o.report.draws if d[4] != "duel"]
+    assert rest(handed) == rest(withheld) and replace(handed, report=withheld.report) == withheld
+
+
+def test_cap_zero_leaves_the_contact_unresolved_with_the_typed_refusal():
+    """PB step 5's control: at the cap (`contest_max_depth` 1, so depth 1 is refused) the contact is reported unresolved on the field's outcome, each entry
+    `(window, the two units, ContestError)` and no round run: the same field, the same end state and the same draws as with no `duel` handed in (the field's draw
+    count unchanged). FALSIFIER: a nested round that runs at depth 2 (a `duel` draw in the trace), or a refusal that moves the field."""
+    from dataclasses import replace
+    from engine.dice_engine import draw
+    from engine.season.seam.contest import ContestError, nested_entry
+    resolve_field = importlib.import_module("modules.mass_battle.massbattle").resolve_field  # by string: `engine/` imports no module code
+    inp = _officered_field()
+    key = draw.H2("b30_03_cap_zero", 0)
+    refused = resolve_field(inp, draw.seeded(key), duel=nested_entry("combat.round", 1, {"contest_max_depth": 1}))
+    withheld = resolve_field(inp, draw.seeded(key))
+    assert [(w, a, b) for w, a, b, _why in refused.unresolved_contacts] == [(1, "a1", "b1"), (2, "a1", "b1")], refused.unresolved_contacts
+    assert all(isinstance(why, ContestError) and (why.depth, why.max_depth) == (1, 1) for *_x, why in refused.unresolved_contacts)
+    assert not _duels(refused) and len(refused.report.draws) == len(withheld.report.draws)
+    assert replace(refused, unresolved_contacts=()) == withheld

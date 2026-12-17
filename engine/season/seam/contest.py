@@ -14,7 +14,7 @@ list (`04:135`, ED-IN-0206).
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Any, Optional
+from typing import Any, Callable, Optional
 from ..data.verbs import DELIVERY_SOURCED, VERB_TABLE, VOCATION_SOURCED
 from ..gaps import Forbidden, Unspecified
 from ..manifest import resolve as manifest_resolve
@@ -175,6 +175,25 @@ def find_trail(w: World, a: Any, e: Any) -> tuple:
                           "S39", needs="`Findings`, or the typed `ENGINE-UNAVAILABLE` refusal",
                           law="a finding is found or not; it is never refused as a contest is")
     return tuple(out.found)
+
+
+def nested_entry(role: str, depth: int, fx: Any) -> Callable:
+    """A-4 / A-72: ONE FUNCTION HANDS A MODULE A NESTED ENTRY, under the one depth cap.
+
+    Resolves the composition role (`engine.substrate.composition.require`) and returns a callable
+    `(typed input, rng) -> typed outcome`. When `depth >= fx.get("contest_max_depth")` -- the same test `contest()` makes -- the callable
+    returns the typed refusal `ContestError("max_depth reached", depth, fx.get("contest_max_depth"))` and resolves nothing, draws nothing: a
+    typed result the caller checks with `isinstance`, never a raise (GDScript has no exceptions, S39.3). `depth` and the cap are explicit
+    at every call, no default (D-19). A provider's contest is depth 0, one duel round nested in a field is depth 1, depth 2 is refused,
+    so `contest_max_depth` 2 is A-4's "cap 1". This holds nothing and decides nothing (04 §44.3)."""
+    cap = fx.get("contest_max_depth")
+    if depth >= cap:
+        TRACE.decision("nested entry depth cap reached", "S39.3",
+                       chose="typed error result returned to the caller",
+                       alternatives=["run the nested round (A-72: a duel round calls nothing)"])
+        return lambda *_args, **_kw: ContestError("max_depth reached", depth, cap)
+    from engine.substrate import composition
+    return composition.require(role)
 
 
 def contest(w: World, rung: Optional[str], prize: Any, claimants: list[str],

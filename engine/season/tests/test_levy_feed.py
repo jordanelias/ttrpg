@@ -137,6 +137,9 @@ def _recording(monkeypatch):
         seen.append((tuple(sum(s) for s in inp.weights), kw))
         return real.fn(inp, rng, **kw)
     monkeypatch.setattr(MB, "entry_for", lambda prize, module: (SimpleNamespace(fn=fn), None))
+    # B30.05: two against six single persons route to the squad entry. A levy ration is `resolve_field`'s arm (`troops_a`/`troops_b`), and the squad entry reads neither, so
+    # these tests read the arm on the headcount entry they record. (The squad route still debits the ration: `test_a_squad_field_still_debits_the_ration_it_does_not_field_by`.)
+    monkeypatch.setattr(MB, "squad_field", lambda w, inp: False)
     return seen
 
 
@@ -168,6 +171,23 @@ def test_on_a_short_attacker_treasury_fields_fewer_than_its_weight_and_an_empty_
     assert kw == {"troops_a": 1, "troops_b": 0}, kw
     assert kw["troops_a"] < weights[0], "a short treasury fielded the whole mustered weight"
     assert r["provision"] == ((TREASURY_A, (("grain", 2), ("salt", 1))), (TREASURY_B, ())), r["provision"]
+
+
+def test_a_squad_field_still_debits_the_ration_it_does_not_field_by(monkeypatch):
+    """B30.05, THE REAL ROUTE (no patch): two persons against six, no order of battle, no cohort -- the squad entry fights it, and the entry reads no `troops_a`/`troops_b`. The
+    adapter still computes the levy bound beforehand and the field's `provision` still carries what it consumed, which `_eff_march` debits from the treasury (`_ration_debits`):
+    the ration is eaten and no bound is applied to the fight. This pins that state (a design question, not a ruling: should a squad field be rationed?), so the day the entry reads a
+    bound, or the debit is dropped, this test says so. CONTROL: the arm off consumes nothing on the same route."""
+    from engine.season.seam.wrappers import mass_battle as MB
+    on = _world(True, treasury_a={"grain": 2, "salt": 1})
+    off = _world(False, treasury_a={"grain": 2, "salt": 1})
+    routed, real = [], MB.squad_field
+    monkeypatch.setattr(MB, "squad_field", lambda w, inp: routed.append(real(w, inp)) or routed[-1])
+    r_on, r_off = _provider_field(on, _march_act()), _provider_field(off, _march_act())
+    assert routed == [True, True], routed             # the field really went to the squad entry, both times
+    assert r_on["status"] == "RESOLVED" and r_off["status"] == "RESOLVED"
+    assert r_on["provision"] == ((TREASURY_A, (("grain", 2), ("salt", 1))), (TREASURY_B, ())), r_on["provision"]
+    assert r_off["provision"] == ((TREASURY_A, ()), (TREASURY_B, ())), r_off["provision"]
 
 
 def test_off_the_same_field_is_the_whole_weight_and_consumes_nothing(monkeypatch):
@@ -297,6 +317,7 @@ def _patch_won_recording(monkeypatch):
         seen.append(kw)
         return field_outcome(1.0, 0.5, defender_out=True)
     monkeypatch.setattr(MB, "entry_for", lambda prize, module: (SimpleNamespace(fn=fn), None))
+    monkeypatch.setattr(MB, "squad_field", lambda w, inp: False)      # B30.05, as `_recording`
     return seen
 
 

@@ -39,7 +39,7 @@ from modules.mass_battle.troop_types.registry import default_role_for, is_mounte
 
 __all__ = ['UnitRow', 'OrderOfBattle', 'STRATEGIES', 'POSTURES', 'TARGETINGS', 'class_of', 'build_unit',
            'validate', 'cells_for', 'place_posts', 'formation_of', 'STANDING_ORDER_CAP', 'ORDER_TRIGGERS', 'ORDER_BEHAVIOURS',
-           'ORDER_TRIGGER_TEXT', 'ORDER_BEHAVIOUR_TEXT', 'validate_standing_orders', 'doctrine_orders']
+           'ORDER_TRIGGER_TEXT', 'ORDER_BEHAVIOUR_TEXT', 'SQUAD_CONDITIONS', 'SQUAD_RESPONSES', 'SQUAD_CONDITION_TEXT', 'SQUAD_RESPONSE_TEXT', 'validate_standing_orders', 'doctrine_orders']
 
 #: Postures a unit may be set to (the engine's stances, `config.STANCE_SPEED_MOD`'s keys; 'retreat' is reachable only through
 #: a standing order's row, since a unit that STARTS retreating is not a deployment).
@@ -122,6 +122,33 @@ ORDER_TRIGGER_TEXT = {
     'own_strength': "When the unit is down to a set share of its starting strength.",
     'signal': "When the named signal is fired.",
 }
+#: B30.04 (the squad's row rule (4)): a squad member's standing-order row is `(condition, response)`; these are the two closed sets, exported as `conditions` and
+#: `responses` by `tools/export_battle_orders.py`. A condition reads the duel round's view (own wounds, the opponent's, the round, whether the measure is closed) and the
+#: formation (`front_empty`: nobody stands before me; `leader_down`: my side's leader is felled or yielded). A response is an approach, a target word or `withdraw`.
+#: Read by `resolve_squad` (`modules/mass_battle/squad.py`) and, for the closed sets, by `queries/inputs.py::SquadMember`. [ASSUMPTION: drafted wording, as `ORDER_TRIGGER_TEXT`.]
+SQUAD_CONDITIONS = ('own_wounds', 'opponent_wounds', 'round', 'measure_closed', 'front_empty', 'leader_down')
+SQUAD_APPROACHES = ('aggressive', 'normal', 'defensive')
+SQUAD_TARGET_WORDS = ('opposite', 'weakest', 'leader')
+SQUAD_WITHDRAW = 'withdraw'
+SQUAD_RESPONSES = SQUAD_APPROACHES + SQUAD_TARGET_WORDS + (SQUAD_WITHDRAW,)
+SQUAD_CONDITION_TEXT = {
+    'own_wounds': "When my own wounds reach a set level.",
+    'opponent_wounds': "When my opponent's wounds reach a set level.",
+    'round': "From a set round of the exchange.",
+    'measure_closed': "When the measure between me and my opponent is closed.",
+    'front_empty': "When nobody stands before me.",
+    'leader_down': "When my side's leader is felled or has yielded.",
+}
+SQUAD_RESPONSE_TEXT = {
+    'aggressive': "Fight the one I face at the aggressive approach.",
+    'normal': "Fight the one I face at the normal approach.",
+    'defensive': "Fight the one I face at the defensive approach.",
+    'opposite': "Take the member at the same file across.",
+    'weakest': "Take the most wounded member I can reach.",
+    'leader': "Take the other side's leader, if I can reach him.",
+    'withdraw': "Leave the exchange.",
+}
+
 ORDER_BEHAVIOUR_TEXT = {
     'stance': "Take up a posture: aggressive, balanced, hold or retreat.",
     'target_condition': "Prefer a kind of target.",
