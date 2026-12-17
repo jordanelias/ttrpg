@@ -720,7 +720,7 @@ def _scenario(key):
 SCENARIOS = ('combined', 'combined_nohorse', 'foot', 'charge_levy', 'charge_pike', 'charge_shaken', 'charge_control',
              'numbers_1', 'numbers_2', 'numbers_3', 'fixed_1', 'fixed_2', 'fixed_3', 'head_1', 'head_2', 'head_3', 'foot_uphill', 'foot_walls')
 _DOM_TYPES = ('levy', 'light_infantry', 'heavy_infantry', 'cavalry', 'spearmen', 'pike', 'skirmishers', 'archers')   # T-19: one 400-man unit of each
-_DOM_PAIRS = tuple((a, b) for i, a in enumerate(_DOM_TYPES) for b in _DOM_TYPES[i + 1:])
+_DOM_PAIRS = tuple((a, b) for a in _DOM_TYPES for b in _DOM_TYPES if a != b)   # both seat orders of every pair: the even-foot seats are not equal at 6 bouts (gate 3), so a one-order table would credit the seat
 _BOW_SCENARIOS = ('bow_horse', 'bow_heavy', 'bow_levy')   # T-6b: 400 archers against 400 of cavalry, heavy infantry, levy
 _EXTRA_SCENARIOS = _BOW_SCENARIOS + tuple(f'dom_{a}_{b}' for a, b in _DOM_PAIRS)   # fought for T-6b and T-19 only; not T-7's
 _FIELD_BOUTS = [_troops.MAX_BOUTS]   # the bouts `_fight` allows a field (the shipped value; T-4 sets 1 for its control arm, then restores it)
@@ -985,7 +985,7 @@ def run_results(n=RESULTS_N, only=None, jobs=None, out=print, scenarios=None):
         from modules.mass_battle.core import contact_draw
         base = contact_draw.EXPOSURE_BASE
         shipped = _mean_loss(S['foot'])
-        saved, contact_draw.EXPOSURE_BASE = contact_draw.EXPOSURE_BASE, 1.0
+        saved, contact_draw.EXPOSURE_BASE = contact_draw.EXPOSURE_BASE, 1.0   # the control runs serially, in this process: `_fight` is called directly so the patch is seen
         try:
             ctl = _mean_loss(_fight(('foot', 0, n))[2])
         finally:
@@ -1008,12 +1008,12 @@ def run_results(n=RESULTS_N, only=None, jobs=None, out=print, scenarios=None):
         wins = collections.Counter()
         for a, b in _DOM_PAIRS:
             flds = S[f'dom_{a}_{b}']
-            wins[(a, b)] = sum(f.band == WON for f in flds); wins[(b, a)] = sum(f.band == LOST for f in flds)
+            wins[(a, b)] += sum(f.band == WON for f in flds); wins[(b, a)] += sum(f.band == LOST for f in flds)
         dominant = [t for t in _DOM_TYPES if all(wins[(t, o)] > wins[(o, t)] for o in _DOM_TYPES if o != t)]
         text = '; '.join(f"{t} {sum(wins[(t, o)] for o in _DOM_TYPES if o != t)}/{sum(wins[(o, t)] for o in _DOM_TYPES if o != t)}" for t in _DOM_TYPES)
         line('T-19', 'DOMINANT' if dominant else 'NONE-DOMINANT',
              f"decided fields won/lost against every other type, equal men (400 a side, one unit, the eight types of `_DOM_TYPES`): {text}" + (f" -- above 1 against all: {', '.join(dominant)}" if dominant else ''),
-             f"n = {n} per pair, {len(_DOM_PAIRS)} pairs; not tuned to remove a dominant type")
+             f"n = {n} per seat order, {len(_DOM_PAIRS)} ordered pairs (both seats of each); not tuned to remove a dominant type")
     if 'T-10' in want:
         has = _in_tree('captured')
         line('T-10', 'no mechanism' if not has else 'unread', 'no record of the field carries a captured share' if not has else 'mechanism present, reading not written')
