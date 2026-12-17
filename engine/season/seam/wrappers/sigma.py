@@ -80,7 +80,7 @@ from ...data.fixtures import CASE_FILE_ARM
 from ...decision.decider import decides_for, make_decider
 from ...decision.options import containing_rung_of, treasury_of      # B12c.12: where the actor gives from, the two owners `_derive_operand` binds `from` by
 from ...data.arrangements import ARRANGEMENTS, CONTEXT, DISPOSAL, RITES, abridged, in_form
-from ...data.rosters import deed_band_operands, GRADED_TASKS, STANCE_MAX
+from ...data.rosters import COVERT_KINDS, deed_band_operands, GRADED_TASKS, STANCE_MAX
 from ...data.rosters import TRIGGER_BANDS, band_reached, church_faction    # B21d.06: the band `church_reach` reads, and the Church
 from ...queries.person_q import believed_clock, holders_named                              # B21d.06: the Church party's own believed CI
 from ...queries.person_q import telling_hearers                          # B25.06: the hearers a speaker's own ledger places with him (`dissent`)
@@ -1416,7 +1416,7 @@ def _establishment_term(fx: Any, facts: dict) -> dict:
 def _dissenters_of(w: Any, actor: str, subject: Optional[str], verb: str, said: Any = None) -> int:
     """HOW MANY HEARERS PRESENT THE SPEAKER'S OWN LEDGER HOLDS AS BELIEVING THE CONTRARY (B25.06, OBS §2 member 13, S2B §1; F8: his own ledger, nobody else's). For a row
     that mints what it says (`mints_what_it_says`) and a subject: each person `h` his ledger places with him (`person_q.telling_hearers`, the one reader of whom a speaker
-    speaks before; `known` at the shipped arm) who TOLD him a value of a cell about the subject (`Claim.teller`, the told copy's last hop) that another claim he holds on
+    speaks before; `seen_since_move` at the shipped arm) who TOLD him a value of a cell about the subject (`Claim.teller`, the told copy's last hop) that another claim he holds on
     the same cell contradicts (same subject and predicate, another value). His ledger alone says what `h` believes, and what he says is his own reading of that cell, so
     a hearer on record for another value is one who holds the contrary. WHERE THE ACT CARRIES WHAT IT SAYS (`said`, `Act.payload["said"]`, fixed at CHOOSE), the contrary is read
     against THAT: a hearer who told him a value of the said cell other than the one said (so a hearer who told him the very value he now says dissents from nobody). Without
@@ -1559,14 +1559,14 @@ def _unwelcome_of(w: Any, receiver: Optional[str], act: Any) -> float:
     payload = getattr(act, "payload", None)
     rid = payload.get("subject") if isinstance(payload, dict) else None
     made = w.first_event_naming(rid) if p is not None and isinstance(rid, str) and rid in w.records else None
-    if made is None:
+    if made is None or made.kind in COVERT_KINDS:         # a covert deed (`record.forged`) is one only an inquiry uncovers: the receiver must not price what he cannot know
         return 0.0
     return max(0.0, -_lean(projected_axes(p), made.kind))
 
 
 def _unwelcome_term(fx: Any, facts: dict) -> dict:
     """`unwelcome`: a document whose terms the receiver takes ill is harder to hand him (OBS §2 member 19; B28.02, S1-B §1): `unwelcome_step x` the hostile half of his valuation
-    (`facts["unwelcome"]`, `_unwelcome_of`; 0 where the record's builder read none). Not listed at `unwelcome_step` 0 (the control, shipped)."""
+    (`facts["unwelcome"]`, `_unwelcome_of`; 0 where the record's builder read none). Not listed at `unwelcome_step` 0 (the control; 0.5 ships)."""
     return _weighing("unwelcome", float(facts.get("unwelcome") or 0.0), fx.get("unwelcome_step"))
 
 
@@ -1596,13 +1596,13 @@ def _grievance_of(w: Any, actor: Optional[str], referent: Optional[str]) -> tupl
 
 def _grievance_term(fx: Any, facts: dict) -> dict:
     """`grievance`: a large wrong is harder to let go (OBS §2 member 16; B28.05, S1-D §2): `grievance_step x` the size of what he holds against the referent (`facts["grievance"]`,
-    `_grievance_of`; 0 where the record's builder read none). Not listed at `grievance_step` 0 (the control, shipped)."""
+    `_grievance_of`; 0 where the record's builder read none). Not listed at `grievance_step` 0 (the control; 0.5 ships)."""
     return _weighing("grievance", float(facts.get("grievance") or 0.0), fx.get("grievance_step"))
 
 
 def _scar_term(fx: Any, facts: dict) -> dict:
     """`scar`: a wrong his scars sharpen is harder still (OBS §2 member 17; B28.05, S1-D §2): `grievance_step x` what his scars add to the size of the wrong (`facts["scar"]`,
-    `_grievance_of`). ONE STEP FOR BOTH MEMBERS: they part one quantity. Not listed at `grievance_step` 0, nor at `scar_weight_shift` 0 (both the control, shipped)."""
+    `_grievance_of`). ONE STEP FOR BOTH MEMBERS: they part one quantity. Not listed at `grievance_step` 0, nor at `scar_weight_shift` 0 (the control, which ships; `grievance_step` ships 0.5)."""
     return _weighing("scar", float(facts.get("scar") or 0.0), fx.get("grievance_step"))
 
 
@@ -2361,9 +2361,9 @@ def _false_word(w: Any, p: Any, act: Any) -> Any:
     """S-R04.c3.07 (PR #687 SCPC-2): THE FALSE WORD `p` BRINGS TO THE SITTING HIS ACT OPENED -- the `Said` the act carries (`Act.payload["said"]`, fixed at
     CHOOSE, `loop/witness.py::_told_content`'s read) where `p` is its actor and the entry it proceeds under names item `false` (`world_q.proceeding_row`,
     the one reader of which entry holds), else `None` (`false_items` then reads his `believes`). Read-only."""
-    if act is None or p.id != act.actor or not isinstance(act.payload, dict) or act.payload.get("said") is None:
+    if act is None or p.id != act.actor or not isinstance(act.payload, dict) or act.payload.get(SAID_KEY) is None:
         return None
-    return act.payload["said"] if _world_q.proceeding_row(w, act)[3] == "false" else None
+    return act.payload[SAID_KEY] if _world_q.proceeding_row(w, act)[3] == "false" else None
 
 
 def _ballot_start(fx: Any, signed: int, modifier: Optional[str]) -> float:
