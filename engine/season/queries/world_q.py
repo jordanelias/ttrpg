@@ -7792,7 +7792,7 @@ def attention_key(w: World, p: Person, ambs: Optional[list] = None,
     state against the stores his edges name (AX-2). An org that expects nothing (no template, no goal)
     reads `0.0`.
 
-    A STAKE ORDERS INSIDE TIERS 0, 2 AND 3 (v12 B11F2.08, CR-101; `H-1594`, `Fixtures flow_salience_gain`, SHIPPED 0 [ASSUMPTION; medium; Jordan to correct; revert: tiers 0 and 3 only, which
+    A STAKE ORDERS INSIDE TIERS 0, 2 AND 3 (v12 B11F2.08, CR-101; `H-1594`, `Fixtures flow_salience_gain`, SHIPPED 0.5 [ASSUMPTION; medium; Jordan to correct; revert: tiers 0 and 3 only, which
     leaves the term inert for a stake that is neither an ambition referent nor the need question, or gain 0]): `stakes` is the ids `questions_for` stamps as the `flow_stake` term -- what is at stake
     in the flows he holds open (`flow_stakes`) and, with `Fixtures stamp_flow_within`, in those he lives within (`flow_stakes_within`) -- handed in once, never read again here. A question
     in tier 0, 2 or 3 with a referent among them has the gain subtracted from its second slot (ascending, so it sorts earlier), WITHIN the tier: the first slot is untouched, so a stake
@@ -7823,7 +7823,7 @@ def attention_key(w: World, p: Person, ambs: Optional[list] = None,
     `sittings_before` reads world-side by its own construction (*what is on the room's docket is the room's
     own business, and its bench is told*). And, since B11F2.08, `stakes`, whose within half reads the LOG: `flow_stakes_within` reads the strands off the log through the driver's `flows`
     and no ledger, so an unaware person's order follows a flow he has heard nothing of. That is lawful -- `world_q` reads any store (`04:168`), and `decision/` still receives only the sorted
-    `Question[]` -- but the key is no longer a function of the person alone while the gain is above 0 and `Fixtures stamp_flow_within` is on; shipped, both are off and it is. It is read by
+    `Question[]` -- but the key is no longer a function of the person alone while the gain is above 0 and `Fixtures stamp_flow_within` is on; shipped, both are on and it is not. It is read by
     `questions_for`, which computes `stakes` once for the term and the key, never by the key. Never the log otherwise, never another person EXCEPT through the aim rule of an open stage (B3.2:
     `salience` -> `open_stages` -> `aim_state` reads who holds the rung; dormant while `goal_stages` is empty), never how
     important an event is (intent:

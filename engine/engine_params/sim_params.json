@@ -683,7 +683,8 @@
         },
         "no_calendar": {},
         "noconv": {},
-        "basis_off": {}
+        "basis_off": {},
+        "entrenched": {}
       },
       "kind": "table",
       "module": "engine.season",
@@ -55113,22 +55114,22 @@
     {
       "key": "engine.season.settings.stamp_flow_within",
       "name": "stamp_flow_within",
-      "value": false,
+      "value": true,
       "kind": "scalar",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "`H-1593`, swept False (the control, the revert, SHIPPED) / True / True with `stamp_flow_stakes` False (the within-stamp alone)",
+      "note": "`H-1593`, swept False (the control, the revert) / True (SHIPPED) / True with `stamp_flow_stakes` False (the within-stamp alone)",
       "citation": null,
       "citation_grade": null
     },
     {
       "key": "engine.season.settings.flow_salience_gain",
       "name": "flow_salience_gain",
-      "value": 0.0,
+      "value": 0.5,
       "kind": "scalar",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "`H-1594`, swept 0 (control, SHIPPED) / 0.25 / 0.5 / 1",
+      "note": "`H-1594`, swept 0 (control, the revert) / 0.25 / 0.5 (SHIPPED) / 1",
       "citation": null,
       "citation_grade": null
     },

@@ -1827,7 +1827,7 @@ class Cascade(NamedTuple):
 
 #: THE CASCADES THE CENSUS CAN READ: `{LOOP row id of hole_register.yaml: Cascade}`, an instrument's table as `SHAPES` is, keyed only by a row whose (a, b) pair its own text states in Event kinds the tree emits.
 #: `a` is the loop's first Event and `b` its next; `before` is 0, a fork of the built realm, because each `a` can occur from the first season. The other LOOP rows are not keyed: H-103 and H-104 damp
-#: (a lift above 1 is not their claim) and H-103 is retired; H-112 is a bound written down; H-235 ships at weight 0 and H-1590 ships off (their loops are open); H-1586 reads strands, which are read off the log
+#: (a lift above 1 is not their claim) and H-103 is retired; H-112 is a bound written down; H-235 ships at weight 0 and H-1590's loop is open; H-1586 reads strands, which are read off the log
 #: and no Event; H-1587 and H-1588 are damping rows read off the log. A kind a pair names that `EVENT_KINDS` lacks would make the pair unreadable, and every kind here is emitted.
 CASCADES = {
     "H-102": Cascade(beat_pred(Beat(("claim.deposited",))), beat_pred(Beat(())), 0,
