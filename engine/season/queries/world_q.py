@@ -65,7 +65,7 @@ from .person_q import DUTY_OATHS, DUTY_PROBATION, SOVEREIGN_FACTION, TIE_KIND, c
 # (`OPENERS-DERIVE`); `endings_reached` evaluates the `ENDINGS` vocabulary imported above.
 # v10 REM-21: `DECLARED_CLASSES`, the referent classes some row declares, the same way.
 from ..data.verbs import (
-    ANSWERS_KEY, CITED_KEY, CITES_KEY, CONCLUDED_STEM, DECLARED_CLASSES, DETAINEE_CLASS, TARGET_CLASS, DETAINEE_REMIT_ACTS, DISPUTANT_CLASS,
+    ANSWERS_KEY, CITED_KEY, CITES_KEY, CONCLUDED_STEM, DECLARED_CLASSES, DETAINEE_CLASS, DOCKETED_CLASS, PARTY_CLASS, RESTRAINED_CLASS, RESTRAINED_REMIT_ACTS, TARGET_CLASS, DETAINEE_REMIT_ACTS, DISPUTANT_CLASS,
     ENEMY_CLASS, FILING_VERBS, FOUNDER_CLASS, FOUNDING_REMIT_ACTS, HOLDING_CLASS, HOLDING_RECORD_KINDS, CONVENING_REMIT_ACTS, PROCEEDS_DOCKET,
     RECORD_REFERENT_KINDS, RECORD_SUBKINDS_BY_VERB, RUNG_REMIT_ACTS, SEIZE_REMIT_ACTS, WAR_REMIT_ACTS, LARDER_CLASS, LARDER_REMIT_ACTS, MARKET_CLASS,
     FIELD_CLASS, NEEDY_CLASS, OCCUPIED_CLASS, NEEDY_REMIT_ACTS, RESENTED_CLASS, SETTLEMENT_CLASS, UNFINISHED_CLASS, VERB_TABLE, WARRANT_SOURCED, WORN_CLASS, WOUNDED_CLASS,
@@ -412,16 +412,32 @@ def reopening_barred(w: World, subject) -> bool:
                for e, dock in _lapse_pairs(w))
 
 
+def fired_tick(w: World, date: dict) -> Optional[int]:
+    """H-1181 -- THE TICK A DATE FIRED AT: the `emitted_at` of the first `date.fired` Event about its venue at or after its `due_at` (CALENDAR fires a Date at the first barrier at which it is due, so
+    that Event is the Date's own: another Date of the venue due then fired at the same barrier, one due earlier at an earlier one), read from the log's tail and stopping where the log falls behind `due_at`.
+    `due_at` where the Date has no such Event (a hand-built fired Date) and `None` for a Date with no `due_at`: an on-time firing reads `due_at`, as it did, and an OVERDUE one (B36.09) reads the late barrier it fired at."""
+    due, venue = date.get("due_at"), date.get("venue")
+    if due is None:
+        return None
+    at = due
+    for e in reversed(w.log):
+        if e.emitted_at < due:
+            break
+        if e.kind == FIRED_KIND and anchor_of(w, e) == venue:
+            at = e.emitted_at
+    return at
+
+
 def sitting_asked(w: World, subject) -> bool:
     """B27.01 (PRES §4.4) -- HAS THE BENCH ALREADY FAILED THIS MATTER AT THE SITTING ITS DOCKET ITEM IS HEARD AT: the case file carries a `failed` stage whose tick is at or after the tick the item's Date
-    fired (CALENDAR fires a Date at its `due_at`); an item with no Date has no sitting, so the tick is the present one (a bench asked twice in one fold). The ONE reader of `sitting`: with `ballots` 1 it
+    fired (`fired_tick`: its `due_at` when CALENDAR fired it on time, the late barrier when it fired overdue); an item with no Date has no sitting, so the tick is the present one (a bench asked twice in one fold). The ONE reader of `sitting`: with `ballots` 1 it
     cannot bind (a failure dismisses, and the matter leaves the docket); it is what stops a bench with `ballots` 3 asking three times in one fold."""
     for item in docketed(w, subject):
         rec = w.records.get(case_file_of(w, item))
         if rec is None:
             continue
         date = w.dates.get(item.get("date"))
-        since = date.get("due_at") if date is not None else None
+        since = fired_tick(w, date) if date is not None else None
         if any(is_failed(st) and st[0] >= (w.tick if since is None else since) for st in rec.stages):
             return True
     return False
@@ -734,8 +750,8 @@ def sittings_before(w: World, p: Person) -> list[tuple]:
         and a hand-planted one is skipped here; a date left with no such matter is no sitting);
       * `p` is on the bench at its venue (`judging_set`, the one owner of who sits over a rung);
       * `p`'s OWN ledger holds a `date.fired` claim about that venue made ON THE FIRING'S TICK --
-        CALENDAR's Event, deposited firsthand at WITNESS since IN-29, and CALENDAR fires a date only
-        at its `due_at`. A judge who never heard the sitting fired is not asked; HEARSAY OF A FIRING
+        CALENDAR's Event, deposited firsthand at WITNESS since IN-29, and the tick is `fired_tick`'s:
+        the Date's `due_at`, or the later barrier an overdue Date fired at (H-1181). A judge who never heard the sitting fired is not asked; HEARSAY OF A FIRING
         (a claim landing on a later tick) IS NOT ADMITTED, and a later firing at the same venue does
         not stand for an earlier one. The claim is also what the question cites, so an act formed
         from it walks back to the firing (`occasioned_by`'s `claim_landed` route). Newest such
@@ -751,12 +767,34 @@ def sittings_before(w: World, p: Person) -> list[tuple]:
             by_date.setdefault(item["date"], []).append(matter)
     out = []
     for did, matters in by_date.items():
-        venue, due = w.dates[did]["venue"], w.dates[did].get("due_at")
+        venue, due = w.dates[did]["venue"], fired_tick(w, w.dates[did])
         heard = [c for c in p.ledger if c.subject == venue and c.predicate == FIRED_KIND
                  and c.when == due]
         if heard and p.id in judging_set(w, venue):
             out.append((did, _reader_at(w, heard).belief_among(), tuple(dict.fromkeys(matters))))
     return out
+
+
+def parties_before(w: World, p: Person, sittings: Optional[list] = None) -> tuple:
+    """B32.24 (VB-B) -- THE PERSONS ON THE DOCKET OF THE FIRED SITTINGS BEFORE `p`'s BENCH: the matters of `sittings_before(w, p)` (`sittings` where the caller holds it), in docket order, each once.
+    `questions_for` stamps them as `Party`, the class only `determine` declares, so a bench forms the act on a man who stands before it and on no other person a question names. World-read, as
+    `sittings_before` is. `()` for a man on no fired sitting's bench."""
+    return tuple(dict.fromkeys(m for _did, _claim, matters in (sittings_before(w, p) if sittings is None else sittings) for m in matters))
+
+
+def accused_before(w: World, p: Person) -> tuple:
+    """S-R04.c3.02 (B27.32) -- THE ACCUSED A LIVE DOCKET ITEM NAMES BEFORE A BENCH OF `p`'S: each person `docket_question` reaches for him (a matter whose docketing his own ledger holds a claim of, the one admission) that
+    is a living person other than himself and lies in the place a seat he holds live granting `determine` sits over (`sits_over`, `determine`'s own reach), in docket order, each once. Stamped by `questions_for` as `Docketed`,
+    the class only `warrant` declares. `()` for a man in custody, a man who sits no bench, and one whose ledger holds no docketing."""
+    if in_custody(p.tenures):
+        return ()
+    benches = tuple(w.offices[t.object] for t in p.tenures if t.kind == "hold" and t.live and t.object in w.offices and BENCH_BASIS in t.granted_acts)
+    if not benches:
+        return ()
+    found = {m for _, ms in _docketed_in_ledger(w, p) for m in ms}
+    live = (d["matter"] for d in w.docket if d.get("matter") is not None)
+    return tuple(m for m in dict.fromkeys(live) if m in found and m != p.id and m in w.persons
+                 and any(sits_over(w, seat, place_of(w, m)) for seat in benches))
 
 
 def _docketing_ref(w: World, e) -> Optional[str]:
@@ -842,6 +880,14 @@ def docket_question(w: World, p: Person) -> Optional[Question]:
     about = _reader_at(w, [c for c, _ in reached]).belief_among()
     return Question(f"q:docket:{'|'.join(matters)}", "claim_landed", (), about.id,
                     classes=tuple((m, MATTER_CLASS) for m in matters))
+
+
+def opening_event_of(w: World, case: Optional[str]) -> Optional[str]:
+    """B27.34 -- THE `case.opened` EVENT THAT MINTED THE CASE FILE `case`, or `None`: the latest such Event whose changes name the file. The antecedent a determination of the matter cites, so the chain
+    from `matter.determined` runs through the case to what the case's filed claims were about."""
+    if case is None:
+        return None
+    return next((e.id for e in reversed(w.log) if e.kind == "case.opened" and any(c.subject == case for c in e.changes)), None)
 
 
 def lapsing_items(w: World, lapse: Optional[int]) -> list[tuple]:
@@ -6417,6 +6463,21 @@ def head(w: World, prop: str) -> "str | None":
     return held[-1] if held else None
 
 
+def _restrained_under(w: World, p: Person, acts, kinds) -> tuple:
+    """The one body of `detainees_held` and `restrained_on_seats`: the living persons, sorted by id, who own a live tenure of one of `kinds` whose object is a seat `p` holds a live `hold` on that grants
+    one of `acts`. `()` where `acts` is empty or `p` holds no such seat."""
+    if not acts:
+        return ()
+    seats = {t.object for t in p.tenures
+             if t.kind == "hold" and t.live and t.object in w.offices
+             and not acts.isdisjoint(t.granted_acts)}
+    if not seats:
+        return ()
+    return tuple(sorted({t.subject for t in w.tenures
+                         if t.kind in kinds and t.live and t.object in seats
+                         and t.subject in w.persons and t.subject != p.id}))
+
+
 def detainees_held(w: World, p: Person) -> tuple:
     """THE PRISONERS `p`'s SEATS HOLD (v10 IN-12 step 5, H-226 route (a) with H-232's formation-filter
     shape [ASSUMPTION; medium; Jordan to correct; revert: drop the term in `questions_for`, and
@@ -6434,16 +6495,15 @@ def detainees_held(w: World, p: Person) -> tuple:
     charge). THE SEAT IS THE CUSTODY'S OWN OBJECT: a man detained to another seat is not offered (the
     predicate's custody clause asks the same: the `detain`'s object is the seat the act is exercised through, B25.11). `()` for a person granted no such act, or
     whose seats hold nobody -- every person in the realm while no `detain` is open."""
-    if not DETAINEE_REMIT_ACTS:
-        return ()
-    seats = {t.object for t in p.tenures
-             if t.kind == "hold" and t.live and t.object in w.offices
-             and not DETAINEE_REMIT_ACTS.isdisjoint(t.granted_acts)}
-    if not seats:
-        return ()
-    return tuple(sorted({t.subject for t in w.tenures
-                         if t.kind == DETAIN_KIND and t.live and t.object in seats
-                         and t.subject in w.persons and t.subject != p.id}))
+    return _restrained_under(w, p, DETAINEE_REMIT_ACTS, (DETAIN_KIND,))
+
+
+def restrained_on_seats(w: World, p: Person) -> tuple:
+    """B32.25 (VB-B) -- THE PERSONS HELD UNDER A RESTRAINT ON `p`'s SEATS, sorted by id: `detainees_held`'s body with every restraint kind (`RESTRAINT_KINDS`: a custody and a ban) for the one it reads. A living
+    person with a live restraint whose OBJECT is a seat `p` holds a live `hold` on that grants one of `RESTRAINED_REMIT_ACTS` (the remit acts of the rows declaring `Restrained`: `pardon`'s `determine`).
+    `questions_for` stamps them as `Restrained`, so `pardon` forms on a man restrained on the seat it is exercised through and on no other. World-read and gated on the seat's grant, as `detainees_held` is
+    (the shape it records). `()` while no restraint is live, and then the output is byte-identical."""
+    return _restrained_under(w, p, RESTRAINED_REMIT_ACTS, RESTRAINT_KINDS)
 
 
 def matters_awaiting(w: World, p: Person) -> tuple:
@@ -7267,7 +7327,8 @@ OCCASION_TERMS = (
     "restive",        # v16 B38.84: the one place a man short where he stands may rise at (`riot_place`), as `Restive`
     "gathering",      # v14 B51.11: the holder enough of the persons under his seat are aggrieved toward, put to the counted only (`_gathered_at`, over `aggrieved_share`)
     "home_away", "whereabouts",                    # B22.06: where a man stands when away from home, and where his ledger puts a person he was told of
-    "occupation", "withdrawal", "held")            # B23.04, S-R04.c4.05, B23.17 (below)
+    "occupation", "withdrawal", "held",            # B23.04, S-R04.c4.05, B23.17 (below)
+    "party", "restrained", "accused")              # S-R04.c3.02: the accused a docket item names before his bench (`accused_before`); B32.24, B32.25: the persons before his bench (`parties_before`), and those restrained on his seats (`restrained_on_seats`)
     # B22.29: the places he may march on (`fields_in_reach`); B12c: the classed terms the material verbs added (each name its producer's noun); B25.05: the petition's matter, its addressees, and a petition held by its addressee
     # B23.17: the rungs he holds (`holdings_of`), which he may give; S-R04.c4.05: the place a beaten man withdraws to (`withdrawals`); B23.04: the places his seat occupies (`places_occupied`)
 # v14 B48.02: the roster `rosters.yaml: rosters.occasion_answers` names occasions by these terms, so a key that names none is refused at import.
@@ -8114,6 +8175,12 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None, flows: Opt
     # no collection, `Detainee`'s shape; `decision/options.py::opening_set` offers the creed `utter` on it. REVERT: drop these two lines.
     if creed_occasion(w, p):
         held_terms.append(("founder", ((p.id, FOUNDER_CLASS),)))
+    # B32.24 / B32.25 (VB-B commits B2, B3; [ASSUMPTION; medium; Jordan to correct; revert: drop these two lines, `determine`'s `referent_class` to `Matter`, `pardon`'s to none]): AND THE PERSONS BEFORE HIS BENCH
+    # (`parties_before`), as `Party` -- `determine` forms only on them -- AND THE PERSONS RESTRAINED ON HIS SEATS (`restrained_on_seats`), as `Restrained` -- `pardon` forms only on them. Empty for a man
+    # on no fired sitting's bench and a seat holding nobody, and then the output is byte-identical.
+    held_terms.append(("party", tuple((m, PARTY_CLASS) for m in parties_before(w, p, sittings))))
+    held_terms.append(("restrained", tuple((x, RESTRAINED_CLASS) for x in restrained_on_seats(w, p))))
+    held_terms.append(("accused", tuple((m, DOCKETED_CLASS) for m in accused_before(w, p))))        # S-R04.c3.02: the accused a live docket item names before his bench, as `Docketed`; `warrant` forms only on them
     if out or added or any(pcs for _, pcs in held_terms):
         held_terms.append(("enemy", tuple((e, ENEMY_CLASS) for e in enemies_heard(w, p))))
     held_terms.append(("aggrieved", tuple((h, COMPLAINT_CLASS) for h in aggrieved)))      # v14 B51.04, APPENDED LAST
@@ -9748,7 +9815,8 @@ def incompatible_span(w: World, strand: Strand) -> bool:
 _ARREST = VERB_TABLE.get("arrest")     # `.get`: a lost row reaches `check_restraint_kinds`, not a KeyError
 KNOWN_RESTRAINT_KINDS = frozenset(k for d, ks in (_ARREST.emits_by_degree.items() if _ARREST else ())
                                   if _ARREST.writes_by_degree.get(d) for k in ks)
-KNOWN_RESTRAINT_ENDED_KINDS = frozenset(VERB_TABLE["pardon"].emits if "pardon" in VERB_TABLE else ())
+# B32.26: `pardon`'s `emits:` is keyed by band; the kinds that END a restraint are the widest band's (`Success`), and the Failure band's `pardon.denied` ends nothing.
+KNOWN_RESTRAINT_ENDED_KINDS = frozenset(VERB_TABLE["pardon"].emits_at(DEGREE_LABEL[Degree.SUCCESS]) if "pardon" in VERB_TABLE else ())
 
 
 def check_restraint_kinds(opened, ended, move_kinds=MOVE_KINDS) -> None:

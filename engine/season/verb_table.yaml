@@ -459,8 +459,8 @@ verbs:
     capability_note: "[ASSUMPTION; medium; Jordan to correct; revert: Jordan names the skill] carried over from `rosters.yaml: verb_capability` (lane A's row, D-U1-07)."
     eligibility: ["remit:determine"]
     beneficiary: "none"
-    referent_class: Matter
-    referent_class_note: "v12 B25.03 (`14_VERBS_SOCIAL2_A` edit 3, [ASSUMPTION; medium; Jordan to correct; revert: delete this column and restore plain referents in `world_q.docket_question` and `questions_for`'s sitting loop]): FORMED ONLY ON A `Matter`-CLASSED REFERENT, the docketed matters (`docket_question`, the sitting question); the matter's id is the party, so the `party` conjunct reads `subject` unchanged."
+    referent_class: Party
+    referent_class_note: "v12 B25.03 (`14_VERBS_SOCIAL2_A` edit 3, [ASSUMPTION; medium; Jordan to correct; revert: delete this column and restore plain referents in `world_q.docket_question` and `questions_for`'s sitting loop]): FORMED ONLY ON A `Matter`-CLASSED REFERENT, the docketed matters (`docket_question`, the sitting question); the matter's id is the party, so the `party` conjunct reads `subject` unchanged. B32.24 (VB-B commit B2 [ASSUMPTION; medium; Jordan to correct; revert: delete this column's `Party` for `Matter` and the `party` term in `world_q.questions_for`]): THE CLASS IS NOW `Party` -- a person on the docket of a fired sitting before the asker's bench (`world_q.parties_before`), stamped explicitly, so `determine` forms on no other person a question names. The typed cell is unchanged: `party` and `docket` stay conjuncts, the fold's check against the world it left (a matter disposed earlier in the lap still refuses)."
     proceeds:
       - {row: docket, form: full}
       - {row: arbitration, form: full}
@@ -1033,6 +1033,65 @@ verbs:
       counterparty: ["issue.refused"]
       sequence:    ["issue.refused"]
     refusal_note: "PLAN POSITION `19`: KEYED PER CLAUSE (`04 §B.13` invariant 4's per-conjunct half), BUT ONE KIND: `issue.refused` under every key since B21.56 (edit 8). The row is contested, and the loader refuses a contested row keying more than one refusal kind unless it keys `counterparty` (`data/verbs.py`; `determine`'s v9 SC-03b precedent). `issue.unauthorized` (the SEAT: none exercised grants `issue`, or it does not command the executor, B21.20) is retired into it; the refusal's `observed` reads still say which clause failed -- `eligibility` or `authority` for the seat, `executors` for an addressee who is no person, `terms` for an issuer holding no claim on the terms (plan position IN-10), `write` for a mint that moved nothing. ⚠ PLAN POSITION `14`: `counterparty` -- the writ names no executor or names its issuer -- is the fold's own clause (`loop/resolve.py::_admits`)."
+    grade:       "ruled"
+    writes_note: "B21.56 (edit 8; A-81, C3-C11, THE DURABLE WRITE OF THE FAILURE BAND): THE WRIT EXISTS AT EVERY BAND. The band is not whether a dispensation is made but how strongly it binds: `loop/effects_information.py::_eff_issue` writes it into the Record's content as `force` (`rosters.yaml: record_kinds.dispensation`), and the writ is proclaimed at every band (`rosters.yaml: proclaimed`, A-21), so whoever learns of the issue holds a claim of it and of its `force` -- a dead letter (Failure) is itself a remembered deed against the issuing seat. What answers a writ reading its `force` (the answer rows' obstacles, the source's edit 10) is cross-lane and not edited here.  ||  — (a Dispensation is not a state write — §37.3)  ||  ⚠ W3, ON THE W2 AUDIT: as `petition`. Part E's '(a Dispensation is not a state write)' is the bypass §1.4 hole 4 names, not a licence for one.  ||  ⚠ PLAN POSITION `15`: `Dispensation.exists` -> `Record.exists`. A dispensation is a `Record` of kind `dispensation` (`04_CODE_ARCHITECTURE.md` §B.5, `rosters.yaml: record_kinds`), minted with the issuer's `hold` by `loop/effects.py::_eff_issue`; `(Dispensation, exists)` is deleted from the matrix in the same commit, which the loader requires (an entry naming no row is refused at load)."
+    source:      "ARCHITECTURE_V2.md §E3, transcribed"
+    # S-R04.c3.02 [ASSUMPTION; medium; Jordan to correct; revert: delete this row, its effect, `Docketed` and the `accused` term; H-945's first shape instead -- a list-valued `issue.referent_class`]: THE WARRANT ROW, KEYED ON THE ACCUSED.
+    # `issue`'s row with the one change H-945 names: its `subject` is a man a live docket item names (`Docketed`), not a Proposition, so the writ's `terms` is the accused and `arrest` reads it through `warrants_for`.
+    # The body is `issue`'s (`_mint_dispensation`); the kinds are the row's own, since a kind is one verb's (`data/verbs.py::KIND_VERB`).
+  - verb:        "warrant"
+    public:      true
+    stratum:     "binding_decision"
+    eligibility: ["remit:issue"]
+    beneficiary: "none"
+    governing:   [attr.social.charisma]
+    opposed_attribute: attr.spirit.will
+    governing_note: "B21.56 (14_VERBS_BINDING_D commit D3): the writ is DRAWN, so the row leaves B05.25's `brute: seat` (a brute row never rolls, `data/verbs.py::_check_governing_attributes`) for the efficacy kind, whole, in one commit, and leaves `rosters.yaml: bookkeeping_verbs` (a row is exactly one class; 18-A's UNDECIDED (10) had classed it bookkeeping as a brute row). [ASSUMPTION; medium; Jordan to correct at BA1.13 -- basis: no source names `issue`'s attributes (`proposals/2026-11-05-verb-attribute-map.md` gives `--`); `establish`'s and `confer`'s cells, the other seat-authorised acts drawn on the social roll, are copied: Presence leads a command a man must heed, and his Will (`opposed_attribute`) is what he resists it with, read because a person (`to`) stands opposite. revert: `brute: seat` with its note `remit:issue; execution is each executor's own act`, the row back in `bookkeeping_verbs`, and no `contests:`, `difficulty:` or `capability:`.]"
+    contests:    "a standing"
+    contests_note: "B21.56 (`14_VERBS_BINDING_D_orders.md` commit D3, edit 8; A-21, A-30, A-81): the prize `a standing` (`rosters.yaml: contest_subsystems.prizes`, `tell`'s prize; no new prize, no new provider), rolled by the social contest module (`social_contest.roll`), OPPOSED BY THE EXECUTOR: the row's `counterparty: to` is the opponent operand (`data/verbs.py::VerbRow.opponent_operand`), so the obstacle is the one composer's (`roll.py::obstacle`): `difficulty` `routine`, `opposition` (his skill score plus his Will, `sigma.py::_opposing`), `regard` (his stance toward the issuer, the hostile half, `regard_step`) and `rank_gap` (how far his seats stand above the issuing seat, `rank_step`, at control 0). The pool is the one pool rule (`pool_of`) on the issuer's score, the governing attribute as levels, a wound a level against him, and the exercised seat as the `office` level. THE DRAW KEY IS `_contest`'s, `roll:a standing:<act id>` (`loop/resolve.py`), the shape every contested row draws on, not the source's `H(.., \"issue.standing\")`: a second key for one prize would be a second shape (B21.09's and B21.14's reading). [ASSUMPTION; medium; Jordan to correct; revert: the flat `writes:`/`emits:`, `brute: seat`, no `contests:`, the row before B21.56.]"
+    difficulty:  "routine"
+    capability:  "none"
+    capability_note: "B21.56 [ASSUMPTION; medium; Jordan to correct -- basis: `establish`'s and `confer`'s cell (B21.09, B21.14): no skill of `descriptor_registry.yaml: capabilities` is named for a writ by any source, so the draw rolls on the governing attribute and the untrained skill score (`seam/wrappers/pool.py::faculty`), and the executor opposes at the untrained score plus his Will, until one is; revert: the row with no `capability:`]."
+    referent_class: Docketed
+    referent_class_note: "B21.54 (14_VERBS_BINDING_D commit D1, A-21, A-22; [ASSUMPTION; medium; Jordan to correct; revert: delete this column, and `issue` forms on the question's plain referent again, so a writ's `terms` names a person]): WHAT A WRIT ORDERS IS A PROPOSITION. FORMED ONLY ON A `Proposition`-CLASSED REFERENT -- the plain referent of the question he answers that is a Proposition (`queries/world_q.py::own_referents_of_class`), the Propositions he has heard of (`propositions_heard`) and the Propositions he is committed to as an OUGHT (`ambitions`, stamped by `questions_for` beside them) -- and `decision/options.py::opening_set` then forms on the classed ids alone (IN-53 D1's partition), so `subject` (the writ's `terms`) binds a Proposition and never a person, while `to` still fans over the persons the seat commands (the typed cell is unchanged: `executors`, `authority`, `terms`). THE CLASS REMOVES WRONG-KIND FORMATIONS ONLY: the row's eligibility, its cell and whom a seat may address are unchanged. DECLARED WIDENING, shared with `argue` (the other `Proposition`-classed row): both form on the Propositions their person is committed to; `commit` does not, `rosters.yaml: held_edge_declines` declining a cause he already holds."
+    requires:    "scope enumerates executors, not places (§37.1); the issuing seat commands each executor (A-22)"
+    requires_note: "EVALUABLE (plan position `19`), AND SO `issue` IS RESOLVABLE. r2 `02` §A.6's proposal -- `commit`'s `existence of subject kind Proposition` -- is NOT taken: the prose says nothing about the terms, and a computed act binds `subject` and `to` to the question's ONE referent (`H-94`), so the Proposition conjunct and the executor conjunct could never hold at once and every computed `issue` would refuse -- `confer`'s 100% at `★`, for a clause the row does not state. IN-10 separated the two (`requires_typed_note`: `to` fans over known persons), and the Proposition conjunct is STILL not taken: a writ's `terms` may name a person or a Record (a warrant), not only a Proposition (#453 §10.1)."
+    requires_typed:
+      all:
+        - form:      existence
+          of:        to
+          kind:      Person
+          conjunct:  executors
+        - form:      basis
+          of:        to
+          basis:     command
+          conjunct:  authority
+        - form:      own_ledger
+          of:        subject
+          conjunct:  terms
+    requires_typed_note: "PLAN POSITION IN-10 (#453 §10.1, *`issue` joins the known-person fan for `to`*): `terms` IS THE CELL'S THIRD CONJUNCT (with `executors` and `authority`, below), AND ITS JOB IS TO BIND `subject`. A computed `issue` would otherwise bind `subject` and `to` to the question's ONE referent, so every writ's `terms` would name its own executor (`loop/effects_information.py::_eff_issue`) -- and a warrant read off such a writ would have the holder arrest himself. A cell binding `subject` beside `to` puts `to` in `TypedRequires.known_person_operands` (`data/requires.py`: the fan is empty for a cell binding `to` alone), so `decision/options.py::operand_bags` forms one `issue` per person the issuer knows and `data/verbs.py::act_key` keys each act by `subject>to`: the referent is the writ's `terms`, a known person its executor. [ASSUMPTION; medium; Jordan to correct; revert: an unpriced `terms` clause, which the grammar cannot write (a keyed row names every conjunct, and no form holds of every referent)] WHAT THE CONJUNCT ASKS: the issuer HOLDS A CLAIM ON THE TERMS (`own_ledger`, §F.24a form 6, `tell`'s form) -- a writ is about something its issuer knows of. It is the weakest clause the grammar can write on a referent of any class: a `claim_landed` referent is a claim the issuer holds, so it never refuses one. Refused, it is `issue.refused` -- the issuer, not the seat, said no. ⚠ TWO SHAPES CONSIDERED AND NOT TAKEN: the seat's purview over the terms (`Basis` `purview`) REFUSES A PROPOSITION, which has no place -- so a covenant dispensation, whose `terms` is a Proposition (#453 K-54, `commit`'s route), could never be issued; and r2 `02` §A.6's `existence of subject kind Proposition` refuses a warrant, whose `terms` is a person (#453 §10.1, `arrest`/`seize`). ⚠ A NAMED `own_ledger` CONJUNCT CARRIES `said` (`decision/options.py::opening_set`, telling `T4`), and a Candidate with nothing to say is declined: an `issue` act's payload holds the issuer's newest claim on the terms. Nothing reads it off an `issue` -- WITNESS reads `said` on `news.told` only, and the mint reads the kind's keys. The Person clause stays on the executor alone: `terms` may name a person, a Record, a place or a Proposition. THE OTHER TWO CONJUNCTS, which the fold refuses (§F.24a calls this cell *'a constraint on the well-formedness of the Act'*). `executors` -- *scope enumerates EXECUTORS, not places*: the addressee (`to`, the dispensation's addressee key) exists and is a PERSON, so a writ addressed to a rung is refused. `authority` -- `Basis` (§F.24a form 7) with the `command` rule (B21.20, `16_PESSIMIST_FA_C` edit 2, A-22): the issuing seat COMMANDS the executor (`queries/world_q.py::commands`: sworn to the seat, the holder of a seat it may revoke, or unseated in its land), asked of the seat exercised, not whoever lives in its land. REVERT: `basis: purview`, the issuing seat's purview reaching where the executor lives (`04:330`). ⚠ ONE EXECUTOR PER ACT: `existence` reads one id, and `decision/options.py::_from_content_claim` collapses a held writ's addressee list to its one member or declines; a hand-built act naming several is outside what this cell can ask."
+    counterparty: to
+    counterparty_note: "PLAN POSITION `19`: THE EXECUTOR IS THE SECOND SIDE, AND AN ISSUER IS NOT HIS OWN. `petition`'s precedent exactly: its typed cell binds `to`, and `opening_set` forms no Candidate whose `to` is the person -- a writ a man addresses to himself would EXECUTE (he is a person, and his seat's purview reaches his own home) and mint a document that orders nobody, a constant scene tax the fold could never refuse."
+    writes:
+      Overwhelming: ["Record.exists"]
+      Success:      ["Record.exists"]
+      Partial:      ["Record.exists"]
+      Failure:      ["Record.exists"]
+    emits:
+      Overwhelming: ["warrant.issued"]
+      Success:      ["warrant.issued"]
+      Partial:      ["warrant.issued"]
+      Failure:      ["warrant.ignored"]
+    emits_note:  "B21.56 (edit 8): `warrant.ignored` is the Failure band's kind, emitted by this row alone (`data/verbs.py::KIND_VERB` is derived from the rows' emits) -- the writ was made and its executor is not moved by it, which a witness reads differently from a refusal (`warrant.refused`: the act never reached the draw). It opens a held writ's standing occasion as `dispensation.issued` does (`rosters.yaml: standing_occasion_opened_by`), since the Record exists at every band."
+    emits_on_refusal:
+      eligibility: ["warrant.refused"]
+      executors:   ["warrant.refused"]
+      authority:   ["warrant.refused"]
+      terms:       ["warrant.refused"]
+      write:       ["warrant.refused"]
+      counterparty: ["warrant.refused"]
+      sequence:    ["warrant.refused"]
+    refusal_note: "PLAN POSITION `19`: KEYED PER CLAUSE (`04 §B.13` invariant 4's per-conjunct half), BUT ONE KIND: `warrant.refused` under every key since B21.56 (edit 8). The row is contested, and the loader refuses a contested row keying more than one refusal kind unless it keys `counterparty` (`data/verbs.py`; `determine`'s v9 SC-03b precedent). `issue.unauthorized` (the SEAT: none exercised grants `issue`, or it does not command the executor, B21.20) is retired into it; the refusal's `observed` reads still say which clause failed -- `eligibility` or `authority` for the seat, `executors` for an addressee who is no person, `terms` for an issuer holding no claim on the terms (plan position IN-10), `write` for a mint that moved nothing. ⚠ PLAN POSITION `14`: `counterparty` -- the writ names no executor or names its issuer -- is the fold's own clause (`loop/resolve.py::_admits`)."
     grade:       "ruled"
     writes_note: "B21.56 (edit 8; A-81, C3-C11, THE DURABLE WRITE OF THE FAILURE BAND): THE WRIT EXISTS AT EVERY BAND. The band is not whether a dispensation is made but how strongly it binds: `loop/effects_information.py::_eff_issue` writes it into the Record's content as `force` (`rosters.yaml: record_kinds.dispensation`), and the writ is proclaimed at every band (`rosters.yaml: proclaimed`, A-21), so whoever learns of the issue holds a claim of it and of its `force` -- a dead letter (Failure) is itself a remembered deed against the issuing seat. What answers a writ reading its `force` (the answer rows' obstacles, the source's edit 10) is cross-lane and not edited here.  ||  — (a Dispensation is not a state write — §37.3)  ||  ⚠ W3, ON THE W2 AUDIT: as `petition`. Part E's '(a Dispensation is not a state write)' is the bypass §1.4 hole 4 names, not a licence for one.  ||  ⚠ PLAN POSITION `15`: `Dispensation.exists` -> `Record.exists`. A dispensation is a `Record` of kind `dispensation` (`04_CODE_ARCHITECTURE.md` §B.5, `rosters.yaml: record_kinds`), minted with the issuer's `hold` by `loop/effects.py::_eff_issue`; `(Dispensation, exists)` is deleted from the matrix in the same commit, which the loader requires (an entry naming no row is refused at load)."
     source:      "ARCHITECTURE_V2.md §E3, transcribed"
@@ -1717,9 +1776,19 @@ verbs:
     stratum:     "binding_decision"
     eligibility: ["remit:determine"]
     beneficiary: "subject"
-    brute:       "seat"
-    brute_note:  "the bench seat over him (`requires`)"
-    governing_note: "B05.25 (`proposals/2026-11-13-verb-governing-attributes.md` §2) [ASSUMPTION; medium; Jordan to correct at BA1.13]."
+    referent_class: Restrained
+    referent_class_note: "B32.25 (VB-B commit B3 [ASSUMPTION; medium; Jordan to correct; revert: delete this column, the `restrained` term in `world_q.questions_for` and the roster value]): FORMED ONLY ON A `Restrained`-CLASS REFERENT -- a living person with a live restraint (`RESTRAINT_KINDS`) whose object is a seat the asker holds granting `determine` (`world_q.restrained_on_seats`). `Detainee` stays `detain`-only, for `interrogate`."
+    contests:    "a matter"
+    contests_note: "B32.26 (VB-B commit B4 [ASSUMPTION; medium; Jordan to correct; revert: `brute: seat`, the one-band `writes:` and `emits:`, and `pardon` back in `rosters.yaml: contest_owed`]): WHETHER THE BENCH GRANTS THE PARDON IS DRAWN. The row declares no `counterparty`, so it is contested against its subject (`VerbRow.opponent_operand`), and the man pardoned enters the obstacle as `opposition` (his skill and the row's `opposed_attribute`; MEASURED by reading, not by a test, 2026-12-17: the abler the prisoner, the harder the pardon); the bench hears the matter (`heard_by: bench`), so `reception` reads the seat's bench (`judging_set`)."
+    difficulty:  "routine"
+    difficulty_note: "B32.26: `routine`, the level a bench's grace is asked at; the weight of what is lifted is the `stakes` term (the heaviest live restraint on the seat, `Fixtures.stakes_ob`) and the room's demand the `standard` term, neither a level."
+    capability:  "argue"
+    capability_note: "B32.26 [ASSUMPTION; medium; Jordan to correct; revert: Jordan names the skill]: `determine`'s skill (`argue`), the bench's own; BIND_B names none."
+    governing:   [attr.social.grace]
+    opposed_attribute: attr.spirit.will
+    governing_note: "B05.25 (`proposals/2026-11-13-verb-governing-attributes.md` §2) [ASSUMPTION; medium; Jordan to correct at BA1.13]. B32.26 [ASSUMPTION; medium; Jordan to correct at BA1.13 -- basis: BIND_B names none; `forgive`'s `attr.social.grace` (a mercy is a grace) and `construe`'s opposing `attr.spirit.will`, the attribute the loader asks of a row contested on a `pool` prize]: the man pardoned is no opponent (the row declares no `counterparty`), so `opposed_attribute` is read by no one (`seam/wrappers/sigma.py::contest_input`)."
+    regard_sign: 1
+    regard_sign_note: "B32.26 [ASSUMPTION; medium; Jordan to correct; revert: delete the cell]: `+1`, as the row read before it was drawn. `contests:` with no `counterparty` makes the row contested against its subject (`VerbRow.opposed_to_subject`), whose default sign is `-1`; but a pardon is done FOR the man (`beneficiary: subject`), so the stance arm still reads it toward him."
     beneficiary_note: "#453 §9.1: *'beneficiary `subject`'* -- the man released."
     requires:    "the subject is a person over whom the exercised seat sits as a bench"
     requires_typed:
@@ -1733,9 +1802,17 @@ verbs:
     requires_typed_note: "⚠ v9 IN-12 step 5 KEEPS THE ROW TYPED, ON `seize`'s IN-13 PRECEDENT, WHERE #453 §9.1 SENDS IT UNTYPED. #453: *'a live edge of kind `detain` or `ban` whose object is the exercised seat ... a disjunction over kinds, which the typed grammar does not have, so the row takes `release`'s route: `requires_typed: none` ... and a registered predicate'*. This keeps the TWO conjuncts the grammar CAN spell and moves the disjunction to the effect: `existence` of `subject` kind Person (only a person owns a restraint) and `basis` `bench` of `subject` -- the SAME `state/gate.py::may_determine` the gate's `determination` basis asks to admit the closure (#453: *'under the widened `determination` basis'*), read early, so the fold refuses exactly what the gate would raise on. WHICH EDGE closes -- a live `detain` or `ban` of the subject's whose object is `Act.via` -- is `loop/effects_governance.py::_eff_pardon`'s, which declines a subject holding none (`pardon.refused`, the `write` clause). ⚠ THE CLOSURE BASIS (the entry's): `determination` closes a restraint only THROUGH THE SEAT THAT IS THE EDGE'S OBJECT, by a bench-granted holder -- so a warrant-opened `detain` (object: the ISSUING seat, `arrest`) is pardoned by that seat's bench, and a revocation's `ban` (object: the revoking seat, IN-31) by the revoking seat's. [ASSUMPTION; medium; Jordan to correct; revert: `requires_typed: none` + a registered predicate asking the same two reads and the edge, #453's own text.]"
     domain:      [detain, ban]
     domain_note: "#453 §8.2: THE LOADER'S CLOSER CLAUSE READS THIS COLUMN ON EVERY ROW (`data/verbs.py`, loader invariant 6's closer clause, v9 IN-12 step 5): every Tenure kind outside `RELEASABLE_KINDS` and the two that end by a relocation (`contain`, `reside`) -- `data/rosters.py::RESTRAINT_KINDS` -- must sit in some row's declared `domain:`; the load is red without this row's `[detain, ban]`. `_eff_pardon` closes `RESTRAINT_KINDS`, the gate's closable pair; the loader refuses a domain naming any other kind (a releasable kind is `release`'s)."
-    writes:      ["Tenure.until"]
+    writes:
+      Overwhelming: ["Tenure.until"]
+      Success:      ["Tenure.until"]
+      Partial:      ["Tenure.until"]
+      Failure:      []
     writes_note: "#453 §9.1: *'writes: `Tenure.until`, under the widened `determination` basis (closing `detain` and `ban` only, §8.3)'*. `_eff_pardon` closes EVERY live restraint the subject owns on `Act.via` -- a custody and a ban on one seat both end (*'grant wholly'*) [ASSUMPTION; medium; Jordan to correct; revert: the oldest one only]. Never an `oblige` (D-5: no obligee-side closer of an obligation, §8.3); the gate's `determination` clause closes `RESTRAINT_KINDS` only."
-    emits:       ["detention.ended", "ban.ended"]
+    emits:
+      Overwhelming: ["detention.ended", "ban.ended"]
+      Success:      ["detention.ended", "ban.ended"]
+      Partial:      ["detention.ended"]
+      Failure:      ["pardon.denied"]
     emits_note: "#453 §9.1: *'`detention.ended` / `ban.ended`, per-kind closers on R-3's `commitment.ended` precedent'*. EACH CLOSED EDGE EARNS ITS OWN KIND (`Subject.earns`), so a pardoned custody never publishes an ended ban. ORDER IS READ: `_eff_pardon` unpacks this column `detain` then `ban` (`seize`'s precedent). Two NEW kinds; `binding_decision`, so `reach` carries them at `realm`."
     emits_on_refusal: ["pardon.refused"]
     refusal_note: "#453 §9.1: *'refusal `pardon.refused`'* -- FLAT, one kind for every failable clause: ineligible; no person; the exercised seat does not sit as a bench over him (`bench`); or he holds no live `detain`/`ban` on the exercised seat (the effect's decline)."
@@ -2348,7 +2425,7 @@ verbs:
       Overwhelming: ["matter.carried"]
       Success:      ["matter.advanced"]
       Partial:      ["matter.held"]
-      Failure:      ["matter.turned"]
+      Failure:      ["matter.turned", "impeachment.failed"]      # B27.29: the second kind is the ANSWERING act's, kept only where it answered a stage by a cite impeaching it (`loop/resolve.py::_impeachment_failed`), as `confidence.broken` is `tell`'s
     emits_note: "v9 SC-01 step 12: §B.1's emissions, one per band, keyed on the ladder's own four names (`degree_from_net`'s labels; the design's coined `Carried · Advanced · Held · Turned` keys would raise at the first fold). `Partial`'s second kind, `docket.formed`, is NOT declared: it reports the docket write the row does not make (`writes_note`), and declaring it would publish a docket that did not form (`ID-9`)."
     emits_on_refusal: ["speech.unheard"]
     refusal_note: "v9 SC-01 step 12: §B.1's refusal kind. FLAT, one kind for the one clause, which is also what the party-gap refusal of a contested row emits (`data/verbs.py`, invariant 4's contested half). Refusal conditions: no docket item names the subject; and, on a docketed matter, S27.4 (`Ob > 2 x Pool`): a speaker whose pool is under 1D is refused by the provider and the fold emits this kind rather than aborting the season (`loop/resolve.py::_contest`; `tests/test_sc01_speak.py::test_sc01_s12_a_speaker_under_one_die_is_refused_not_a_crash`)."

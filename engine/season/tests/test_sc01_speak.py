@@ -71,9 +71,10 @@ def test_sc01_s12_speak_is_a_typed_contested_cell_with_four_ladder_bands():
     # The four bands are the ladder's own (`degree_from_net`'s labels), keyed alike on both columns.
     assert set(row.writes_by_degree) == set(row.emits_by_degree) == BANDS, (
         sorted(row.writes_by_degree), sorted(row.emits_by_degree))
-    # Each band reports its own outcome: four bands, four distinct kinds, no kind shared.
+    # Each band reports its own outcome: four bands, four distinct kinds, no kind shared; `Failure` also declares `impeachment.failed` (B27.29), kept only where the act answers a stage by impeaching it.
     kinds = [tuple(row.emits_at(b)) for b in sorted(BANDS)]
-    assert len(set(kinds)) == 4 and all(len(k) == 1 for k in kinds), kinds
+    assert len(set(kinds)) == 4 and all(len(k) == 1 for k in kinds if "impeachment.failed" not in k), kinds
+    assert row.emits_at("Failure")[0] == "matter.turned" and "impeachment.failed" in row.emits_at("Failure")
     # B24.25: `writes:` is the case file's stages at every band (the citing speech files by its band; `Failure` writes the `excluded` stage) and the effect is registered; a speech that cites nothing
     # writes nothing, `write_optional` (`test_sc01_s12_a_speak_writes_nothing_and_leaves_the_docket_as_it_was`).
     assert set(row.writes) == {"Record.stages"} and all(row.writes_by_degree[b] == ["Record.stages"] for b in BANDS) and "speak" in EFFECTS
@@ -148,7 +149,7 @@ def test_sc01_s12_each_band_emits_its_own_kind_and_all_four_occur():
     seen = _bands_seen()
     assert set(seen) == BANDS, sorted(seen, key=str)
     for band, kinds in seen.items():
-        assert kinds == set(row.emits_at(band)), (band, sorted(kinds), row.emits_at(band))
+        assert kinds <= set(row.emits_at(band)) and row.emits_at(band)[0] in kinds, (band, sorted(kinds), row.emits_at(band))
     # Distinct: no kind is reported for two bands.
     assert len({k for ks in seen.values() for k in ks}) == 4, seen
     # The four pairs, literal: the row read back against itself cannot see a swapped pair.

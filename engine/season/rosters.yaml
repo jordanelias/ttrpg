@@ -252,7 +252,8 @@ rosters:
       # (`None` for a computed case, which names none). `record_sourced_operands` maps `subject: terms` (so `person_q.ABOUT_KEYS['case']` is `terms`: `ledger_names` and a speech's cited Records read what a case
       # file is about with no new path). READERS: `determine`'s `case` conjunct (`world_q.case_file_held`: a burned file stalls the matter), `_mint_document`'s decline of an id taken, `forge` (a held case file is copied
       # as a forgery) and `open_case`'s restart of a matter whose file is gone. [ASSUMPTION; medium; Jordan to correct; revert: `case: []` and `open_case` mints no content, as at CR-61.]
-      case:         [terms, charge, arrangement]
+      # S-R04.c3.04: and `accuser`, the person who opened the case (`Act.actor` of the `open_case`), so the file says whose charge it holds.
+      case:         [terms, charge, arrangement, accuser]
     # HOW A MINTED DOCUMENT'S CONTENT IS READ OFF THE ACT, AND WHAT A HOLDER LEARNS FROM IT. One
     # owner for three facts the mint (`loop/effects.py::_mint_document`) and the deposit rule
     # (`loop/witness.py`) both read, so neither spells them.
@@ -865,10 +866,14 @@ rosters:
       ledger gate), stamped onto the question he answers, `Founder`'s shape (no collection; named by `data/verbs.py::HELD_CLASS`). No row declares it: `opening_set` offers
       the unclassed `give` (`class_sourced`) on it beside its plain referents, so a holder may give a place he holds and `give` still forms on a Record as before.
       A class of its own and not `Rung`, which is shared: stamped as `Rung`, `move`, `convene`, `seize` and every other `Rung` row would form on his own lands.
+      `Party` (VB-B): a person on the docket of a fired sitting before the asker's bench (`world_q.sittings_before`); stamped explicitly (`world_q.parties_before`); `determine` declares it.
+      `Docketed` (S-R04.c3.02, B27.32 [ASSUMPTION; medium; Jordan to correct; revert: drop the value, `warrant` and the `accused` term]): a living person a live docket item names, before a bench whose seat the asker holds
+      (`world_q.accused_before`); stamped explicitly, `Party`'s shape (no collection; named by `data/verbs.py::DOCKETED_CLASS`; occasion-only); `warrant` declares it, so a warrant forms on the accused and no other person.
+      `Restrained` (VB-B): a living person with a live restraint (`RESTRAINT_KINDS`) whose object is a seat the asker holds granting `determine`; `pardon` declares it. `Detainee` stays `detain`-only, for `interrogate`.
       B38.84 (the design B38.51 D2 [ASSUMPTION; medium; Jordan to correct; revert: drop the value, the `restive` term and `riot`'s row]): `Restive` -- THE ONE PLACE A
       PERSON SHORT WHERE HE STANDS MAY RISE AT (`queries/world_q.py::riot_place`; `data/verbs.py::RESTIVE_CLASS`), what `riot` is formed on. Occasion-only and no collection: one stamp
       per (person, place), never the fan-out a `Rung` class would form over every rung a question carries.
-    values: [Office, Record, Rung, Site, Proposition, Person, Detainee, Enemy, Disputant, Holding, Founder, Target, Worn, Unfinished, Resented, Wounded, Needy, Larder, Market, Settlement, Field, Occupied, Complaint, Governor, Matter, Asker, Accusable, Held, Restive]
+    values: [Office, Record, Rung, Site, Proposition, Person, Detainee, Enemy, Disputant, Holding, Founder, Target, Worn, Unfinished, Resented, Wounded, Needy, Larder, Market, Settlement, Field, Occupied, Complaint, Governor, Matter, Asker, Accusable, Held, Restive, Party, Restrained, Docketed]
 
   occasion_only_classes:
     source: "v10 REM-21 (B10-05, AM-A-06's exclusion)"
@@ -900,7 +905,7 @@ rosters:
       (`detainees_held`, `enemies_heard`, `disputes_held`, `plot_targets`, `accusables_held`) stamp them: no collection is named so, so
       the own-referent term could never match them. `Worn`, `Unfinished`, `Resented` and `Wounded` (B12c.04) are members for the same reason, and `Needy` (B12c.12) and `Larder` (B12c.13), `Market` and `Settlement` (B12c.14).
       `Restive` (B38.84) too: only the `restive` term stamps it.
-    values: [Office, Rung, Detainee, Enemy, Disputant, Target, Worn, Unfinished, Resented, Wounded, Needy, Larder, Market, Settlement, Field, Occupied, Accusable, Restive]
+    values: [Office, Rung, Detainee, Enemy, Disputant, Target, Worn, Unfinished, Resented, Wounded, Needy, Larder, Market, Settlement, Field, Occupied, Accusable, Restive, Party, Restrained, Docketed]
 
   question_own_classes:
     source: "v12 B25.03 (`14_VERBS_SOCIAL2_A` edits 1 and 3; the `Matter` class)"
@@ -1795,7 +1800,6 @@ rosters:
       only in `_E`; `release` in `_A`, not `_B`); each other verb's file is the one naming it most]
     keys: [verb_table]
     values:
-      pardon:    "14_VERBS_BINDING_B_sittings"
       release:   "14_VERBS_BINDING_A_formation"
       surrender: "14_VERBS_BINDING_E_war_seats"
       seize:     "14_VERBS_BINDING_E_war_seats"
@@ -5062,6 +5066,16 @@ rosters:
       the verb table emits (`data/verbs.py::DEED_KINDS`; refused at import, `data/verbs.py::_check_doer_subject_kinds`).
       [ASSUMPTION; medium; Jordan to correct; revert: delete this roster and its three readers (`PAIRED_KINDS`, `claim_subjects`, the import check); a yield is paired again and its cells are read for the act's actor]
     values: ["duel.yielded"]
+  kinds_about_the_actor:
+    source: >-
+      B27.29 (H-672): the deed kinds an Event writes NOTHING for, whose deposit is nonetheless about the one who ACTED and not about what the act named.
+    cite: "B27.29"
+    note: >-
+      `epistemic.claim_subjects` mints the claim of an Event whose `changes[]` name nothing about WHAT THE ACT NAMED (a telling, a speech: *a claim minted from a telling is about what was told*), so a witness of an
+      answering speech that fell would hold "the accused did" a failed impeachment it was the accuser who attempted. A member is deposited about the actor (the anchor), as a violent row's declared deed is
+      (B42.09, `data/verbs.py::VIOLENT_DECLARED_KINDS`), so the judge who saw it holds the deed of the man who did it and `person_q.deeds_judged` reads it as his. Each member must be a deed kind the verb table emits
+      (`data/verbs.py::_check_actor_deed_kinds`, refused at import). [ASSUMPTION; medium; Jordan to correct; revert: delete this roster, `data/rosters.py::ACTOR_DEED_KINDS`, its check and the exception in `claim_subjects`: the claim is about the accused]
+    values: ["impeachment.failed"]
 
   counterparty_kinds:
     source: >-
@@ -5373,7 +5387,7 @@ rosters:
       are the proposal's reading of each source's docstring in `queries/world_q.py::questions_for`.]
     values:
       Office:      [tenure.closed, office.established]
-      Record:      [dispensation.issued, dispensation.ignored, petition.filed, record.created]   # B21.56: a writ exists at every band, so its Failure kind opens it too
+      Record:      [dispensation.issued, dispensation.ignored, warrant.issued, warrant.ignored, petition.filed, record.created]   # B21.56: a writ exists at every band, so its Failure kind opens it too
       Person:      [body.changed]              # `wounded_with`
       Detainee:    [person.captured, arrest.made]
       Rung:        [stores.changed, rung.seized]
@@ -5456,6 +5470,8 @@ rosters:
     works:       {answered_by: [found, build, work], steps: 6}      # the ONE repair round: at 4.5 `found` ranked 121st to 134th of ~1,000 (seed 1, probe) and was never reached; at 6 it is attempted 2 / 1 / 2
     # `larder` (B51.17): a stocked larder in the purview of a seat he holds whose grant carries `issue` (`world_q.larders_in_purview`, the `larder` term; `larders_to_requisition` the class `requisition` forms on); `requisition` answers it. No dearth tie: `needs: none`.
     larder:      {answered_by: [requisition], slot: subject, needs: none, steps: null}
+    # S-R04.c3.02 (B27.32): the accused a live docket item names before a bench of his (`world_q.accused_before`), answered by the warrant, which FORMS only on him (`narrows`). [ASSUMPTION; medium; Jordan to correct; revert: delete the row]
+    accused:     {answered_by: [warrant], narrows: true}
     # S-R01.motion.03 (R-S-R01-7): HUNGER BECOMES A PETITION. `complaint` is `world_q.complaints_held`'s term (`petition`'s own `referent_class`: the town he stands in once his ledger
     # holds a shortfall claim about it, and the doers of covert deeds he holds), and `needs: shortfall` counts the occasion only where his OWN ledger holds a live shortfall claim about
     # the id (`choose.py::occasion_of`), so the row answers a need and leaves an accusation unanswered; B21s.03 stamped the `governor` (the addressee) alone, which no verb answers. No
@@ -6350,11 +6366,13 @@ tables:
         "deed:matter.dismissed": 0.0   # [ASSUMPTION; medium; Jordan to correct; revert: delete this cell and its twin] B27 close (Phase 2): since B27.01 a Failed `determine` at the last ballot (every shipped row: `ballots` 1) writes the case file's `failed` and `dismissed` stages, so its Event has changes and WITNESS lands the claim on the JUDGE (`epistemic.py` `claim_subjects`), not the party; `matter.dismissed` has one emitting row, so with no cell `align_kind` falls back to `determine`'s own (-1.0 here, +0.6 on `partisan_equitable`) and a witness would credit the judge for a dismissal as for a conviction, the flat credit B27.03 took from convictions (`counterparty_kinds`). Held at 0.0: a hearing that found nothing against the party is not a licensed judgement made. (H-192 (a).)
         "deed:pursuit.moved": 0.0   # [ASSUMPTION; medium; Jordan to correct; revert: delete this cell and its twin] `determine`'s consequence write (v9 SC-02 `22b` step 24) and `argue` (v9 IN-12 step 9) both emit `pursuit.moved`, so the kind is SHARED and absent from `KIND_VERB`; before `argue` it mapped to `determine`, and a null cell would judge the judge's interior shift by `determine`'s alignment, a second time beside `matter.determined`; and `_ch_chronicle` publishes it to everyone (`determine` is a `binding_decision`). A pursuit moving is no one's deed; numeric, not null, for the same reason as `deed:matter.undetermined`. Held at 0.0 it survives the second emitter (`argue`); `train` emits `capability.raised`, not this kind.
         "deed:capability.raised": 0.0   # [ASSUMPTION; medium; Jordan to correct; revert: delete this cell and its twin] v11 CP-T03-04 (iv): `train`'s kind is now SHARED with `fight`/`accept`/`capture` (`loop/effects_combat.py::_grown`), so it is absent from `KIND_VERB` and would read 0.0 by default; held explicitly at 0.0 on `deed:pursuit.moved`'s precedent -- a skill raised is no one's deed, and neither emitter's alignment judges it.
+        "deed:impeachment.failed": -0.2   # B27.29 [ASSUMPTION; content; Jordan to correct (D-19); revert: delete this cell and its twin] a failed impeachment, held against the impeacher by the judges who saw it (H-672): it reads as a discredit of him -- an attempt to blacken a witness that did not stand is partisan, and presses down a standing that held; the sign and the axes are content
         confer:         -0.8    # carried: conferral seats an office; the paradigm top-down act
         evade / defy:    0.9    # carried: refusing a demand outright is the direct negation of command
         establish:      -0.7    # carried: founding an office adds a rung to the ladder that was not there
         revoke:         -0.7    # carried: an officeholder unmaking a subordinate's standing; rank exercised
         issue:          -0.6    # carried: a dispensation is a remit reaching the executors named in scope
+        warrant:         -0.6    # S-R04.c3.02: `issue`'s cell, a writ whose terms is the accused
         comply:         -0.6    # carried: obeying a dispensation's terms is literal deference to the issuer
         requisition:           -0.6    # carried: taking a rung's stores under a remit is rank drawing on subjects
         seize:          -0.6    # reasoned (IN-12 step 6): `requisition`'s reading for a held Record -- taking what a subject holds under a remit, a seat exercising rank over the holder; `remit:issue`-eligible as `requisition` is
@@ -6449,6 +6467,7 @@ tables:
         forge:          null
         lie:            null    # CR-27 [ASSUMPTION]: considered, no source and no lean on this axis
         issue:          null
+        warrant:         null
         fight:          -0.3    # v11 CR-87 (ED-IN-0340): violence costs on every axis; was null
         requisition:           null
         move:           null
@@ -6478,6 +6497,7 @@ tables:
         "deed:matter.dismissed": 0.0   # as `hierarchical_equal`'s cell above: same reason, revert together
         "deed:pursuit.moved": 0.0   # as `hierarchical_equal`'s cell above: same reason, revert together
         "deed:capability.raised": 0.0   # as `hierarchical_equal`'s cell above: same reason, revert together
+        "deed:impeachment.failed": -0.4   # B27.29 [ASSUMPTION; content; Jordan to correct (D-19); revert: delete this cell and its twin] a failed impeachment, held against the impeacher by the judges who saw it (H-672): it reads as a discredit of him -- an attempt to blacken a witness that did not stand is partisan, and presses down a standing that held; the sign and the axes are content
         construe:       -0.6    # derived: calculated to serve the construer's aim, not to keep the bond
         forge:          -0.5    # derived: counterfeiting a record for advantage
         lie:            null    # CR-27 [ASSUMPTION]: considered, no source and no lean on this axis
@@ -6506,6 +6526,7 @@ tables:
         evade / defy:   null
         exchange:       null
         issue:          null
+        warrant:         null
         fight:          -0.3    # v11 CR-87 (ED-IN-0340): violence costs on every axis; was null
         move:           null
         oblige:         null
@@ -6561,6 +6582,7 @@ tables:
         forgive:         0.6    # B28.05 [ASSUMPTION; content; Jordan to correct; revert: the cell null and `forgive` back in `uncelled:` with its old reason]: reasoned -- a wrong let go is a claim on the other given up for nothing in return; the row writes nothing to the forgiver's gain
         "deed:forgive.failed": 0.0   # B28.05 [ASSUMPTION; medium; Jordan to correct; revert: delete this cell and its two twins] `deed:matter.undetermined`'s reason: a lost forgiveness writes nothing, so WITNESS lands its claim on the one named, and with no cell `align_kind` falls back to `forgive`'s own -- the one he could not forgive judged as having forgiven. A forgiveness that did not take is no one's deed; numeric, not null, for that reason.
         issue:          null
+        warrant:         null
         fight:          -0.3    # v11 CR-87 (ED-IN-0340): violence costs on every axis; was null
         requisition:           null
         march:          null
@@ -6641,6 +6663,7 @@ tables:
         forge:          null
         lie:            null    # CR-27 [ASSUMPTION]: considered, no source and no lean on this axis
         issue:          null
+        warrant:         null
         fight:          -0.3    # v11 CR-87 (ED-IN-0340): violence costs on every axis; was null
         requisition:           null
         move:           null
@@ -6709,6 +6732,7 @@ tables:
         forge:          null
         lie:            null    # CR-27 [ASSUMPTION]: considered, no source and no lean on this axis
         issue:          null
+        warrant:         null
         requisition:           null
         move:           null
         oblige:         null
@@ -6793,6 +6817,7 @@ tables:
         dispatch:       null
         establish:      null
         issue:          null
+        warrant:         null
         requisition:           null
         open_case:      null
         petition:       null

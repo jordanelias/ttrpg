@@ -1586,7 +1586,7 @@ rows:
     default:   "none"
     site:      ""
     sweep:     []
-    unblocks:  "nothing today that a season dies on -- the act is refused cleanly (`transfer.refused`), which is F9's own correct behaviour. Reachable as a corpus-quality question the day someone reads `transfer.refused`'s count as evidence about the economy rather than about the operand"
+    unblocks:  "nothing today that a season dies on -- the act is refused cleanly (`transfer.refused`), which is F9's own correct behaviour. Reachable as a corpus-quality question the day someone reads `transfer.refused`'s count as evidence about the economy rather than about the operand [S-R04.c3.05: HOMED to track R04.c3j (SC) -- `transfer`'s self-transfer derivation (`operands_for` `to`) is not built here]"
     cite:      "FOUND BY THE ORCHESTRATOR'S VERIFICATION PASS ON G4 (plan position 7, 2026-09-26), reproducing the producer's corpus-signature claim directly: a `git worktree` at 335d095 (pre-G4) against this tree, `corpus_run.run_case` seed 0 over the same 143-case corpus, both arms -- 628 of 900 `transfer` effect calls have `from == to`, all `r_hearth`. ⚠ CITATION CORRECTED (antagonist pass, 2026-09-27): this row first attributed the quote below to `_eff_transfer`'s own G4 docstring, which says no such thing (`effects_founding.py:109-124` names only the two no-op SHAPES, not the derivation's lane) -- the correct source, verified by grep, is `engine/season/tests/test_season_shape.py`'s own comment above `test_the_corpus_runs_and_the_ranking_cannot_discriminate`'s pin (the comment and the pin have both left that file since). The comment said, in substance, that the derivation naming the giver's own hearth as the receiver is H-94's lane (operands), not the gate's; its words are in no live file, so they are not quoted. This row is that lane's open half, registered rather than re-derived, since H-94 itself is CLOSED and this is a new, distinct manifestation of its documented ASSUMPTION rather than a re-opening of its own text"
     source:    "orchestrator's verification pass on G4, plan position 7, 2026-09-26; citation corrected by an antagonist pass, 2026-09-27"
 
@@ -4658,7 +4658,7 @@ rows:
     default:   "none"
     site:      ""
     sweep:     []
-    unblocks:  "a log in which a refused argument means something"
+    unblocks:  "a log in which a refused argument means something [S-R04.c3.05: HOMED to track R04.c3j (SC) -- `argue`'s co-location refusal at formation is not built here; the sitting question reaches only hearers present]"
     cite:      "MEASURED on build_realm, n=20 seed-seasons. The cause of the formation was not chased: the agent could not reproduce a hand-built Proposition-classed referent forming `argue`, which is a separate gap in the recipe."
     source:    "premise-check run, 2026-11-07, PR 578 (jordanelias/ttrpg), premise: one person argues to persuade another [ASSUMPTION: rendered from the word persuasion]. MEASURED by a read-only agent run; the author re-confirmed only the anchor facts named in the cite. Reproduce by the call described, not by any scratch script."
 
@@ -4853,7 +4853,7 @@ rows:
     default:   "none"
     site:      ""
     sweep:     []
-    unblocks:  "a log from which a contest's winner, margin and deciding inputs can be read"
+    unblocks:  "a log from which a contest's winner, margin and deciding inputs can be read [S-R04.c3.05: HOMED to track R04.c3j (SC) -- the case file now records its accuser (`record_kinds.case`: `accuser`) and `case.opened`/`matter.determined` cite their occasioning Events (B27.34); a contest's margin and pool on its Event are not built]"
     cite:      "RE-CONFIRMED BY THE AUTHOR on the `tiny_world` fixture: one `argue` through the fold gave an Event of kind `argument.lost`, degree Failure, `changes` empty, `causes` the act id and `observed` two preconditions, and no margin, pool or obstacle. The need-sourced cause is the agent's reading of `world_q` and was not re-run. That a Partial `argue` is logged as won is H-269; that a refusal and a resisted telling share `news.untold` is H-111. Neighbour: H-266 (a fight's log names neither winner nor why). [T0.03: H-266, H-269 left the register as closed; see git history]"
     source:    "premise-check run over the Proceedings (social contest) subsystem, 2026-11-07, branch ccr-9207f975-dylpas (jordanelias/ttrpg), slice S2 of a seven-premise run [ASSUMPTION: the premise sentences were rendered from plain words by the author, and the user confirmed the subject is Proceedings and not the legacy kernel]. MEASURED by read-only agents; the author re-confirmed only the anchor facts named in the cite. Reproduce by the call described, not by any scratch script."
 
@@ -4866,7 +4866,7 @@ rows:
     default:   "none"
     site:      ""
     sweep:     []
-    unblocks:  "a won argument that leaves some proposition accepted by someone, or a ruled reading that argument only moves what a hearer wants"
+    unblocks:  "a won argument that leaves some proposition accepted by someone, or a ruled reading that argument only moves what a hearer wants [S-R04.c3.05: HOMED to track R04.c3j (SC) -- the confession half is H-310's `_founded_confession` (a confession now reads the confessor's own claim of his deed); the accepted-proposition write of `argue` and `determine` is not built]"
     cite:      "THE AGENT'S MEASUREMENT (the tenure diffs, the 12-round loop, the 40-of-40 content arms), NOT RE-RUN BY THE AUTHOR, on `tiny_world` fixtures. The author's own look was limited to the verb rows' notes. `interrogate`'s empty write is H-226. A Partial `argue` logged as won is H-269. Neighbours: H-267 (the hearer's regard does not enter `argue`), H-62 (the `argue` row's declared writes). [T0.03: H-269 left the register as closed; see git history]"
     source:    "FILED UNDER SC (B11.07; the register carries no `lane:` key; filed by path under FI, re-filed as the first FI audit's §6a lists it). premise-check run over the Proceedings (social contest) subsystem, 2026-11-07, branch ccr-9207f975-dylpas (jordanelias/ttrpg), slice S3 of a seven-premise run [ASSUMPTION: the premise sentences were rendered from plain words by the author, and the user confirmed the subject is Proceedings and not the legacy kernel]. MEASURED by read-only agents; the author re-confirmed only the anchor facts named in the cite. Reproduce by the call described, not by any scratch script."
 
@@ -5072,7 +5072,7 @@ rows:
     default:   "none"
     site:      ""
     sweep:     []
-    unblocks:  "an interrogation whose result depends on what the subject did, or an explicit ruling that it does not"
+    unblocks:  "an interrogation whose result depends on what the subject did, or an explicit ruling that it does not [S-R04.c3.05: CARRIED AND BUILT by track R04.c3j (SC): `loop/effects_information.py::_founded_confession` -- an interrogation files a confession only where the prisoner's own ledger holds a claim of the deed the case file charges him with (`test_vm_s2_c_case.py::test_a_confession_reads_the_confessors_own_claim_of_his_deed`); a charge that names no deed is graded as it was]"
     cite:      "MEASURED at EXECUTES on the `_world` fixture of `engine/season/tests/test_in12_interrogate.py`, n=200 per pool setting, a fixture and not canon. The agent's own count was 381 of 400 at pool 30. Nearest: H-226 (the row writes nothing at any band; K-56 and P58 name the held-object route and are open). That route would answer this row; this row states the consequence measured. Also related: H-285 (an accepted proposition never reaches the roll)."
     source:    "premise-check run over the fieldwork / investigation / exploration subsystem, 2026-11-07, branch ccr-6c82ac30-bmifse (no PR number yet), slice S4; the premise sentences are the author's rendering of the subject name [ASSUMPTION]. MEASURED by read-only agent runs; the author re-ran only: the n=200 counts at pool 30 and pool 2. Reproduce by the call described, not by any scratch script."
   - id:        H-311
@@ -7676,7 +7676,7 @@ rows:
     default:   "no cost -- TODAY: `reception` reads the judges' commits (SC-02, B24.02), not told claims, and `modules/social_contest/evidence.py::standing` no longer emits `failed_impeachment` (B24.44; `fault()` records only `inp.rite.faults`, `ae8976d07`) [ASSUMPTION; Jordan to correct; revert: the build below not made]"
     site:      "`world_q.reception` and `person_q.deed_valence`, through `deeds_judged`'s judged half of `regard`: no site reads a failed impeachment today"
     sweep:     ["no cost (today)", "a deed valence on the answering speech's Failure kind, moving the witnessing judges' regard of the impeacher", "that valence scaled by a gain"]
-    unblocks:  "B27.29: a lost impeachment felt by those who saw it, the build of this ruling (the plan's position, `workplans/valoria_master_workplan_v12_part31_cont.md`)"
+    unblocks:  "B27.29: a lost impeachment felt by those who saw it, the build of this ruling (the plan's position, `workplans/valoria_master_workplan_v12_part31_cont.md`) [B27.29: BUILT -- `speak`'s Failure band emits `impeachment.failed` for an answering act that impeached (`loop/resolve.py::_impeachment_failed`), scored at `Fixtures impeachment_gain` (H-697) on the `deed:impeachment.failed` cells]"
     cite:      "MEASURED at B24.25's FI (d) reading: a failed impeachment cost the impeacher nothing in 60 of 60 runs. B24.44 took the consequence out of `standing`'s faults, the answering act's Event being what the room witnesses (B24.24, B24.25). RULED by Jordan: the cost falls on the impeacher, in the room, through those who witnessed it."
     source:    "workplan v12 B24.44 (step 3; B24 block slot 12); needs_jordan false (ruled)"
 
@@ -8201,6 +8201,19 @@ rows:
     cite:      "[ASSUMPTION: the range [0, 1] and its three sweep points -- basis: the same bound and scale as `sworn_bond` (`stance_toward` normalised by `STANCE_MAX` is in [-1, 1]; `a` is clamped after the sum), kin ranked beside an oath; the drafted live value is 0.5, so that kin with no stored stance read a condemnation half again as hard (`bond` 1.5 against 1.0) and a kinsman already at full stance gains nothing the clamp does not cap; Jordan to correct.] FALSIFIER `engine/season/tests/test_cp_t03_02_band_ending_and_body.py::test_a_kinsman_judges_a_killing_harder_than_a_stranger` (the bystander's ledger as a stranger and as a kinsman at one seed: at 0.5 and 1.0 the kinsman's regard of the killer is lower and his grievance larger, more so at 1.0; a stranger and a `bond:rivalry` holder read the control); CONTROL the same test swept to 0.0 (the value ships at 0.5 since B37p.02) (all arms equal to the bit), and the realm content hash at seed 0, one season, equal to the reading before B42.12."
     source:    "workplan v13 part 2 B42.12 (`evidence/2026-12-06-v13-review/c_feud.md` BS-7; f5 D-23; the `sworn_bond` precedent, H-459)"
 
+  - id:        H-697
+    tier:      1
+    hole:      "HOW MUCH A FAILED IMPEACHMENT COSTS THE IMPEACHER IN THE ROOM -- `impeachment_gain`, B27.29 (H-672, B24.44 step 3, RULED by Jordan: the judges who witness a failed impeachment hold it against the impeacher). The answering speech that set out to impeach a filed stage and fell emits `impeachment.failed` beside `matter.turned` (`loop/resolve.py::_impeachment_failed`); each witness holds it as a deed claim of the impeacher, scored by the one deed scoring (`person_q.deed_term`, `deed_steps`) on the `deed:impeachment.failed` cells of `rosters.yaml: alignment`, times this gain. The ruling names the cost and no size."
+    kind:      "NUMBER"
+    owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.impeachment_gain` the one home. READER: `engine/season/queries/person_q.py::deed_term` and `::deed_steps`, reached by `deeds_judged` and `deeds_judged_steps` from `regard_parts` with the keyword `impeach_gain`"
+    grade:     "assumption"
+    default:   "1.0 -- SHIPPED (H-193 'Gains are improvements and therefore ship'; B27.04's sweep middle) [ASSUMPTION; Jordan to correct; revert: 0.0, the control: the kind scores nothing at the regard]"
+    site:      "Fixtures impeachment_gain, read ONLY by `person_q.deed_term` and `deed_steps`, per `impeachment.failed` claim a judge holds"
+    sweep:     [0.0, 1.0, 2.0]
+    unblocks:  "H-672: a lost impeachment is felt by those who saw it, and the cells' sign and axes (`deed:impeachment.failed`, content, written [ASSUMPTION; Jordan to correct]) are the content to correct"
+    cite:      "H-672's ruling (B24.44 step 3); B24.25's FI (d) reading (a failed impeachment cost the impeacher nothing: 60 of 60). [ASSUMPTION: the range [0, 2] and its three points -- basis: the same bound as `kin_bond`'s sweep, doubled at the top so a larger cost is read.] READ BY ONE PATH ONLY: `reception`, `legitimacy` and the dispute (`holds_dispute`) read the control 0.0, as they do `sworn_bond`."
+    source:    "workplan v16 R04.c3j/2 B27.29; `engine/season/hole_register.yaml` H-672"
+
   - id:        H-1221
     tier:      1
     hole:      "HOW MUCH OF A PREDECESSOR'S STANDING PASSES DOWN THE SEAT -- `presumption_gain` (B32.07; SYN_B edit 1). `queries/person_q.py::legitimacy`, asked with a `seat` and the fixtures, adds to a holder's reading `presumption_gain^n` times what `p`'s own pursuits make of each deed `p` holds of the n-th earlier holder of the seat (`prior_holders`, read off `p`'s own `tenure.opened` / `tenure.closed` claims of the seat, newest first; the deeds are not windowed, a claim's age is its own fade), and stops at a holder `p` believes took the seat by force (`took_by_force`: a `standing_routes.kinds.dominance` deed of his whose subject is the seat), so nothing from before him passes. An heir of a known predecessor reads his own and a share of the predecessor's; of one `p` never heard of, his own. No document gives the share."
@@ -8301,7 +8314,7 @@ rows:
     default:   "none"
     site:      ""
     sweep:     []
-    unblocks:  "B27.32: a docketed accused as an occasion for a warrant; widening WHERE to `verb_table.yaml` and choosing the shape is what the position needs"
+    unblocks:  "B27.32: a docketed accused as an occasion for a warrant; widening WHERE to `verb_table.yaml` and choosing the shape is what the position needs [S-R04.c3.02: BUILT as the first-named shape's sibling -- a `warrant` row keyed on the accused (`Docketed` class, `world_q.accused_before`, `rosters.yaml: occasion_answers.accused`), not a list-valued `issue.referent_class`]"
     cite:      "MEASURED by the orchestrator at B27.32's attempt (commit @00b42ab15, its body holds the reading); not re-run for this row. See `engine/season/verb_table.yaml` (`issue`) and `engine/season/queries/world_q.py` (`docket_question`)."
     source:    "workplan v12 B27-sc-proceedings partial close (open 6a0af8592); v14 D-22 (3); needs_jordan not asserted: the plan's position names the two options and the choice is a row-table shape"
 
@@ -9088,15 +9101,15 @@ rows:
 
   - id:        H-1181
     tier:      1
-    hole:      "AN OVERDUE DATE FIRES (B36.09) BUT ITS BENCH IS NEVER ASKED. `loop/calendar.py` now fires a Date whose `due_at` has passed unfired at the next CALENDAR barrier, and forms its docket slot; `queries/world_q.py::sittings_before` (and `sitting_asked`) keys the bench question on a `date.fired` claim with `c.when == due_at`, and says in its docstring that CALENDAR fires a date only at its `due_at`. The witness claim of a late firing carries `when` = the firing tick, so `when != due_at` and `sittings_before` returns nothing: the sitting forms a slot and no judge on its bench is asked about the docketed matter. REPRODUCTION (hand-built world, a realm holds no overdue Date): plant `w.dates[d] = dict(id=d, venue=V, due_at=1, holder=<a seat id>, fired=False)` at tick 2 with a judge standing at V, run `SeasonDriver.calendar` then `witness`, and read `world_q.sittings_before(w, judge)`: [] where a Date due at the tick returns the sitting. `sitting_asked` would also count failed stages from `due_at` and not from the real firing tick."
+    hole:      "REPAIRED AT R04.c3j/2: `world_q.fired_tick` reads the tick the Date fired at (the first `date.fired` Event about its venue at or after `due_at`), and `sittings_before` and `sitting_asked` key on it; an on-time Date reads `due_at` as before. AS IT STOOD: AN OVERDUE DATE FIRES (B36.09) BUT ITS BENCH IS NEVER ASKED. `loop/calendar.py` now fires a Date whose `due_at` has passed unfired at the next CALENDAR barrier, and forms its docket slot; `queries/world_q.py::sittings_before` (and `sitting_asked`) keys the bench question on a `date.fired` claim with `c.when == due_at`, and says in its docstring that CALENDAR fires a date only at its `due_at`. The witness claim of a late firing carries `when` = the firing tick, so `when != due_at` and `sittings_before` returns nothing: the sitting forms a slot and no judge on its bench is asked about the docketed matter. REPRODUCTION (hand-built world, a realm holds no overdue Date): plant `w.dates[d] = dict(id=d, venue=V, due_at=1, holder=<a seat id>, fired=False)` at tick 2 with a judge standing at V, run `SeasonDriver.calendar` then `witness`, and read `world_q.sittings_before(w, judge)`: [] where a Date due at the tick returns the sitting. `sitting_asked` would also count failed stages from `due_at` and not from the real firing tick."
     kind:      "MECHANISM"
     owner:     "R04.c3j/2 (the SC lane's bench and docket questions, `queries/world_q.py`), the likely owner; found at R03.in's close (Phase 4), outside R03.in's write set"
     grade:     "measured"
-    default:   "the key stays `c.when == due_at`; an overdue Date's bench is not asked"
+    default:   "the key is `world_q.fired_tick` (the firing tick the `date.fired` Event carries), SHIPPED at R04.c3j/2; it was `c.when == due_at`, and an overdue Date's bench was not asked"
     site:      "`engine/season/queries/world_q.py` `sittings_before`, `sitting_asked`; `engine/season/loop/calendar.py` the due test"
-    sweep:     ["the key `c.when == due_at` (SHIPPED)", "the key read from the firing tick the Date's `date.fired` Event carries", "store the firing tick on the Date"]
+    sweep:     ["the key `c.when == due_at`", "the key read from the firing tick the Date's `date.fired` Event carries (SHIPPED)", "store the firing tick on the Date"]
     unblocks:  "B36.09's overdue firing reaching a bench; a hand-built or future realm source of overdue Dates"
-    cite:      "R03.in PR #712, Phase 4 terminal critique (the third finding); `engine/season/loop/calendar.py` (the due test, B36.09); `engine/season/tests/test_sc01_fired_slot.py::test_due_date_in_the_past_fires_once` (checks flags and event counts only)."
+    cite:      "R03.in PR #712, Phase 4 terminal critique (the third finding); `engine/season/loop/calendar.py` (the due test, B36.09); `engine/season/tests/test_sc01_fired_slot.py::test_due_date_in_the_past_fires_once` (checks flags and event counts only). REPAIR NOTE (R04.c3j/2): `test_sc01_fired_slot.py::test_an_overdue_date_asks_its_bench_on_the_tick_it_fired` plants a convened Date whose barrier never ran, fires it late and reads the bench question -- red with the key `due_at` (run once, the old read restored by monkeypatch), green with `fired_tick`. The realm holds no overdue Date, so no realm hash moves on it. NOT STORED ON THE DATE: the third sweep arm adds a key to every Date in the hash."
     source:    "R03.in close, 2026-12-16; needs_jordan: false (a defect of one reader against a contract it states, closes at CLAUDE.md 0's test 5 for its owner)"
 
   - id:        H-1201
@@ -9163,6 +9176,19 @@ rows:
     unblocks:  "one hash for the three field entries at any ranking, not only where the postures change no pick"
     cite:      "MEASURED 2026-12-16 on a scratch worktree of main (a296f60ab) with the confliction fixture line at 0.2, `PYTHONHASHSEED=0`, seed 0, one season: `SC.run('field', 0, 1, pick=None)` and `SC.run` with `take_ranked` both 831edd02; `field_scene.main(--policy auto)` 9d120e8d; `play_surface.main(--scenario field)` 831edd02, and 9d120e8d inside `FS._both_postures()`."
     source:    "v16 R02.ch follow-up (coordinator's ruling for B98.08's confliction_weight)"
+
+  - id:        H-1601
+    tier:      1
+    hole:      "THE COURT CHAIN IS NOT FED IN THE REALM, SO SEVEN ROWS OF R04.c3j/2 STOP ON THEIR OWN STOPS IF. `open_case` is attempted once at seed 0 in two seasons and refused `case.unauthorized`; no matter reaches the docket and `determine` forms 0 at seeds 0, 1 and 2. STOPPED, nothing built: B27.13 (`reverse`: needs a disposal, only `determine` makes one), B27.18 (STOPS IF holds: determine executes 0), B27.26 (falsifier holds: no disposal opens), B33.51 (every live path needs a sitting), B98.93 (`sworn_bond` 0.0 and 0.5 give equal hashes at seeds 0-2), B44.02 (20 inquiry runs hold no `open_case`, `petition` or docket item: `{None: 20}`), B27.28 (a `bounded` with no caller would ship inert; not scoped). The row-level tests of B27.29, .32, .33, .34 and S-R04.c3.02, .04 are hand-built, since the realm docket is empty."
+    kind:      "MECHANISM"
+    owner:     "R04.c3/3 (B28.36) and R01.motion or R04.c3 (B51.20): in-scope openers never attempt open_case, and no petitions exist to dock (matter.py:478-480). The card's realm line `case.opened` / `matter.determined` above 0 waits on them or on a petition producer, not on R04.c3j; it is reported unmet with that cause"
+    grade:     "measured"
+    default:   "none"
+    site:      "`engine/season/decision/options.py::opening_set`; `engine/season/loop/effects_information.py::_eff_open_case`"
+    sweep:     []
+    unblocks:  "B27.13, B27.18, B27.26, B33.51, B44.02, B27.28 and the realm lines of R04.c3j"
+    cite:      "MEASURED 2026-12-16 at R04.c3j/2 on 64d3c1d..d70eaa3, PYTHONHASHSEED=0, `aperture 2 --seeds 0 1 2`: `determine elig 8/0 formed 0`; event kinds containing matter/docket/ruling/case/disposal: one `case.unauthorized` at seed 0, none at seeds 1 and 2."
+    source:    "workplan v16 R04.c3j/2 producers' receipts; needs_jordan: yes, framed: should one jarl be able to prosecute across the whole of the Western Highlands (a later `scope:` line on offices.yaml:560, as the church seats have): more trials, but one man's reach. Coordinator ruling for the rest: the scope is NOT widened (plan part3:54, part4:230)"
 
   - id:        H-1641
     tier:      1

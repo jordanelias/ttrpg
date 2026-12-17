@@ -15,6 +15,7 @@ import math
 from dataclasses import replace
 from typing import Optional
 
+from engine.dice_engine.dice_engine import DEGREE_LABEL, Degree
 from ..data.rosters import BINDS_BASES, RELEASABLE_KINDS, RESTRAINT_KINDS, RIG_KEY, RIG_LEVELS, SEAT_ROW_BY_ID, SUCCESSIONS
 from ..data.verbs import VERB_TABLE
 from ..gaps import InstrumentDefect
@@ -448,8 +449,10 @@ def _eff_revoke(w: "World", a: "Act", res: "Resolution | None" = None) -> Change
 
 # v9 IN-12 step 5: THE KIND EACH CLOSED RESTRAINT EARNS -- the `pardon` row's `emits:` in its declared
 # order (`detain` then `ban`, `verb_table.yaml`), read off the table so no kind is spelt here (`seize`'s
-# `_SEIZED_RECORD, _SEIZED_RUNG` precedent).
-_DETENTION_ENDED, _BAN_ENDED = VERB_TABLE["pardon"].emits
+# `_SEIZED_RECORD, _SEIZED_RUNG` precedent). B32.26: the row's `emits:` is keyed by band, and the band that closes both (`Success`) is the one read for the pairing; a
+# band's own list (`emits_at`) then says which of the two kinds that band closes.
+_PARDON = VERB_TABLE["pardon"]
+_DETENTION_ENDED, _BAN_ENDED = _PARDON.emits_at(DEGREE_LABEL[Degree.SUCCESS])
 _RESTRAINT_ENDED = {DETAIN_KIND: _DETENTION_ENDED, BAN_KIND: _BAN_ENDED}
 if set(_RESTRAINT_ENDED) != set(RESTRAINT_KINDS):
     raise InstrumentDefect(
@@ -473,6 +476,8 @@ def _eff_pardon(w: "World", a: "Act", res: "Resolution | None" = None) -> Change
     B24a.03 (CR-59, A-39): AND THE APPEAL'S -- a restraint on ANOTHER seat that `gate.may_appeal` admits to this one (its arrangement row's `appeal_to`
     names this seat's faction) ends too, the gate's `appeal` basis; the grounds are not asked here (B27's).
 
+    B32.26: THE BAND DECIDES WHICH RESTRAINTS (see the body): `Partial` closes the `detain` edges only, and a ban stands.
+
     EACH EDGE EARNS ITS OWN KIND (`_RESTRAINT_ENDED`): `detention.ended` for a custody, `ban.ended` for
     an exclusion, so one act ending both publishes both and a custody alone never an ended ban.
     DECLINES (`NO_CHANGE` -> `pardon.refused`, the `write` clause): the subject holds no live restraint
@@ -482,7 +487,10 @@ def _eff_pardon(w: "World", a: "Act", res: "Resolution | None" = None) -> Change
     party, seat = _operand(a, "subject"), a.via
     if seat is None:
         return NO_CHANGE
-    edges = [t for t in w.tenures if t.subject == party and t.kind in RESTRAINT_KINDS and t.live
+    # B32.26: PARDON IS DRAWN, AND THE BAND SAYS HOW MUCH OF IT: a restraint kind closes at a band where the row's `emits:` for it names that kind's ended-kind (`Partial` names `detention.ended`
+    # alone, so a custody ends and a ban stands -- a commutation). `Failure` writes nothing, so this body never runs at it; an undrawn act (no `res`: a hand-built one) closes as `Success` does.
+    declared = _PARDON.emits_at(DEGREE_LABEL[Degree.SUCCESS] if res is None or res.degree is None else res.degree)
+    edges = [t for t in w.tenures if t.subject == party and t.kind in RESTRAINT_KINDS and t.live and _RESTRAINT_ENDED[t.kind] in declared
              and (t.object == seat or may_appeal(w, a.actor, seat, t))]
 
     def perform() -> None:
@@ -515,8 +523,8 @@ def _eff_convene(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
     calendar and stops, which is `L5`: a clock may not produce an outcome. `W7` is the item that
     makes the sitting decide.
 
-    G4 -- WHAT IT NAMES: THE DATE, whole. Its id is `H(seed, tick, actor, venue)`, so a SECOND
-    identical convening by the same person at the same venue in the same season finds the date
+    G4 -- WHAT IT NAMES: THE DATE, whole. Its id is `H(seed, tick, actor, seat, venue)`, so a SECOND
+    identical convening by the same person at the same venue through the same seat in the same season finds the date
     already due when it says and already attached -- it moves nothing, and is `convene.refused`.
     A different `when` moves `due_at` and is a real reschedule.
 
@@ -553,7 +561,7 @@ def _eff_convene(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
     rig = d.get(RIG_KEY, 0)
     if isinstance(rig, bool) or not isinstance(rig, (int, float)) or rig not in RIG_LEVELS:
         return NO_CHANGE
-    did = H(w.world_seed, w.tick, a.actor, f"convene:{venue or '-'}")
+    did = H(w.world_seed, w.tick, a.actor, f"convene:{a.via or '-'}:{venue or '-'}")
     scheduled, voided = VERB_TABLE[a.verb].emits
     unmarked = unvoided_refusals(w, venue)
 

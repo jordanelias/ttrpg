@@ -1621,6 +1621,9 @@ DEFAULT_FIXTURES = Fixtures(
     # H-942's own drafted live value; AM-F-03's "as harm to himself" (`a = 1`) is the sweep's 1.0 point; revert: 0.0, the control.]
     # [JUSTIFIED: engine/season/hole_register.yaml H-942 -- site: Fixtures kin_bond, graded `assumption`; the entry states no value, so it ships its drafted 0.5 and is swept 0.0 / 0.5 / 1.0]
     kin_bond=0.5,                      # `H-942`, swept 0.0 (control) / 0.5 (SHIPPED, B37p.02) / 1.0
+    # [ASSUMPTION; Jordan to correct -- 1.0; basis: H-193 ("Gains are improvements and therefore ship") and B27.04's sweep middle; revert: 0.0, the control, which reads no cost for a failed impeachment.]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-697 -- site: Fixtures impeachment_gain, graded `assumption`; B24.44 step 3 rules the cost and gives no size, so it ships 1.0 and is swept 0.0 / 1.0 / 2.0]
+    impeachment_gain=1.0,              # `H-697`, swept 0.0 (control) / 1.0 (SHIPPED, B27.29) / 2.0
     # `H-694` (B27.04; SC_C edits 3-4, `16_PESSIMIST_SC_C_a_verdict_names_its_party`). HOW FAR A SENTENCE LOWERS A HEARER'S REGARD FOR THE CONVICTED: for each
     # sentence (`rosters.yaml: counterparty_kinds`, a `matter.determined` or `arrest.made` claim) a person holds of `x`, `queries/person_q.py::regard` adds
     # `0 - sentence_gain x relation(p, judge)`, `relation = 1 + regard_gain x clamp(stance_toward(p, judge) / STANCE_MAX, -1, 1)` (the relation `teller_weight`

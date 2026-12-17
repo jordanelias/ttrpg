@@ -17,6 +17,7 @@ from ..data.matrix import WriteClass
 from ..data.pursuits import to_axes
 from ..data.rosters import PURSUIT_AXES, STANCE_MAX
 from ..loop.driver import mint_token
+from engine.substrate.descriptors import PURSUITS
 from ..queries import person_q
 from .test_u7_remit import DUKE, JUDGE, PARTY, SEAT, _determine, _fold, _kinds, _open, _petition, _ready, _row_disposing, _world
 
@@ -162,3 +163,73 @@ def test_sentence_gain_zero_moves_no_regard():
         assert person_q.regard(w.persons[who], PARTY, off) == parts.stored + parts.judged + parts.told + parts.heritage, who
         assert [c for c in person_q.suffered_deeds(w.persons[who].ledger, PARTY) if c.predicate == "matter.determined"], who
         assert _fall(w, who, 1.0) > 0, who
+
+
+# --- B27.29: A FAILED IMPEACHMENT COSTS THE IMPEACHER IN THE ROOM (H-672) ------------------------------------------------------------------------------------------------------
+
+def _impeached(seed):
+    """`test_sc_hearing_evidence`'s impeachment world at `seed`: the accuser answers the accused's filed forgery by citing the finding that it is forged, folded and witnessed. Returns `(world, events)`."""
+    from .test_sc_hearing_admission import G, records_of
+    from .test_sc_hearing_evidence import _answered, _filing_world
+    from ..state.carriers import Claim
+    w0, _d0, _c0 = _filing_world(seed)
+    rec = records_of(w0, G.ACCUSED)[0]
+    planted = [(1, "filed", "against", "fact", rec, 1.0, "o_forger", "a0")]
+    w, _case, out, _items = _answered(seed, (("c_found",), (3,)), planted, [Claim("c_found", G.ACCUSER, rec, "record.forged", True, 0, "firsthand", 100, "own")])
+    return w, out
+
+
+def _without(p, fx, subject, predicate):
+    """`regard` of `subject` by `p` as if his ledger held no `predicate` claim of him: the ledger lent without it and restored."""
+    kept = list(p.ledger)
+    p.ledger[:] = [c for c in kept if not (c.subject == subject and c.predicate == predicate)]
+    try:
+        return person_q.regard(p, subject, fx)
+    finally:
+        p.ledger[:] = kept
+
+
+def test_a_judge_who_witnessed_a_failed_impeachment_holds_it_against_the_impeacher():
+    """B27.29 (H-672): over seeds 0 to 7, the accuser answers the accused's forged filing by citing the finding; where the answer FELL (Failure) each hearer in the room holds an `impeachment.failed` claim of the
+    accuser and reads his regard below the same man's regard with that claim struck from his ledger (a judge of the same pursuits who did not witness it); where it did not fall, no such claim is held. A hearer
+    is made a judge of justice, whose lean on the kind is against it (asserted), so the cost has a sign to take. `assert checked == 8` seeds read, and a Failure among them (`failed >= 1`)."""
+    from .test_sc_hearing_admission import G, hearers
+    checked = failed = judged = 0
+    for seed in range(8):
+        w, out = _impeached(seed)
+        kinds = [e.kind for e in out]
+        held = {h: [c for c in w.persons[h].ledger if c.subject == G.ACCUSER and c.predicate == "impeachment.failed"] for h in hearers(w)}
+        if out[0].degree != "Failure":
+            assert "impeachment.failed" not in kinds and not any(held.values()), (seed, kinds)
+            checked += 1
+            continue
+        assert "impeachment.failed" in kinds and "matter.turned" in kinds, (seed, kinds)
+        failed += 1
+        for h, claims in held.items():
+            assert claims, (seed, h)
+            p = w.persons[h]
+            p.pursuits = {k: (1.0 if k == "justice" else 0.0) for k in PURSUITS}          # a judge of justice: the kind's shipped lean on him is below zero
+            assert person_q.deed_valence(person_q.projected_axes(p, 0.0), claims[0]) < 0, (seed, h)
+            assert person_q.regard(p, G.ACCUSER, w.fixtures) < _without(p, w.fixtures, G.ACCUSER, "impeachment.failed"), (seed, h)
+            judged += 1
+        checked += 1
+    assert checked == 8 and failed >= 1 and judged >= 1, (checked, failed, judged)
+
+
+def test_the_failed_impeachment_cost_is_zero_at_gain_zero():
+    """CONTROL: at `impeachment_gain` 0.0 a hearer who holds the failed impeachment reads the accuser exactly as he does with the claim struck, in the same world where the shipped gain moves him."""
+    from .test_sc_hearing_admission import G, hearers
+    moved = equal = 0
+    for seed in range(8):
+        w, out = _impeached(seed)
+        if out[0].degree != "Failure":
+            continue
+        off = w.fixtures.sweep("impeachment_gain", 0.0)
+        for h in hearers(w):
+            p = w.persons[h]
+            claims = [c for c in p.ledger if c.subject == G.ACCUSER and c.predicate == "impeachment.failed"]
+            p.pursuits = {k: (1.0 if k == "justice" else 0.0) for k in PURSUITS}
+            assert person_q.regard(p, G.ACCUSER, off) == _without(p, off, G.ACCUSER, "impeachment.failed"), (seed, h)
+            equal += 1
+            moved += person_q.regard(p, G.ACCUSER, w.fixtures) != _without(p, w.fixtures, G.ACCUSER, "impeachment.failed")
+    assert equal >= 1 and moved == equal, (equal, moved)

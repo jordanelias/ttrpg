@@ -3,11 +3,11 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 124,
-    "total": 619,
-    "uncited": 495,
+    "total": 620,
+    "uncited": 496,
     "of_which_assumption_grade": 7
   },
-  "count": 619,
+  "count": 620,
   "by_module": {
     "engine.dice_engine": 13,
     "engine.season": 61,
@@ -16,7 +16,7 @@
     "fieldwork": 15,
     "overview": 5,
     "threadwork": 28,
-    "engine.season.settings": 319,
+    "engine.season.settings": 320,
     "engine.season.realm": 11
   },
   "params": [
@@ -55611,6 +55611,17 @@
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
       "note": "`H-942`, swept 0.0 (control) / 0.5 (SHIPPED, B37p.02) / 1.0",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.impeachment_gain",
+      "name": "impeachment_gain",
+      "value": 1.0,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-697`, swept 0.0 (control) / 1.0 (SHIPPED, B27.29) / 2.0",
       "citation": null,
       "citation_grade": null
     },

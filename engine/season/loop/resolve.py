@@ -46,7 +46,8 @@ from ..queries.inputs import Beat, Outcome, Sitting, exchanges, written
 from ..queries.person_q import (stands_for, broken_by, confided_outside, conviction_after_crisis,
                                  elements_violated_by, pursuit_lean, skill_shown_observed, upheld_by, _pursuits_upheld_by)
 from engine.substrate.descriptors import AFFILIATION_CEILING
-from ..queries.world_q import CITES_CLAUSE, WorldReader, ceiling, demanded_person, filings, occasioned_by, something_new
+from ..queries.world_q import CITES_CLAUSE, WorldReader, ceiling, demanded_person, filings, occasioned_by, place_of, something_new
+from ..state.containment import home_of
 from ..seam import ContestError, ContestRefused, Resolution, contest, degree_of, find_trail, grade
 from ..seam.ladder import is_margin_result
 from ..state.carriers import Act, Event, StateChange, effort_of, operand_of, subject_of
@@ -557,6 +558,10 @@ def _admits(self, w: "World", a: Act, row: "VerbRow") -> tuple:
 
 # `G6` (`H-197`): declared on `tell`'s told bands; kept only when `_confidence_broken` says so.
 CONFIDENCE_BROKEN = "confidence.broken"
+# B27.29 (H-672, B24.44 step 3): declared on `speak`'s Failure band beside `matter.turned`; kept only when `_impeachment_failed` says so.
+IMPEACHMENT_FAILED = "impeachment.failed"
+# S-R04.c3.03 (H-954 (1)): `utter`'s `proposition.believed` says the room took the word; with nobody in the room there is none to take it. Declared on the Overwhelming and Success bands, kept only by `_heard`.
+PROPOSITION_BELIEVED = "proposition.believed"
 
 # B10.24: declared on every row `rosters.yaml: pursuit_axes.refusable` lists (`data/verbs.py::check_refusable` refuses a row that does not); kept only when `_scruple_overridden` says so. The kind is `data/rosters.py::SCRUPLE_OVERRIDDEN`.
 
@@ -899,6 +904,10 @@ def _fold(self, w: "World", token: Token, a: Act,
     # B10.24: `scruple.overridden` is the ACT's, not an effect's earning: it leaves the `earned` intersection and is emitted below, graded by no band.
     _gives_way = SCRUPLE_OVERRIDDEN in _declared and _scruple_overridden(w, a)
     _declared = tuple(k for k in _declared if k != SCRUPLE_OVERRIDDEN)
+    # B27.29: `impeachment.failed` is the ACT's, as `scruple.overridden` is: no write earns it (the case file's receipt earns the band's own kind), so it leaves the `earned` intersection and is kept below only where
+    # `_impeachment_failed` says the answering speech set out to impeach.
+    _impeached = IMPEACHMENT_FAILED in _declared and _impeachment_failed(w, a)
+    _declared = tuple(k for k in _declared if k != IMPEACHMENT_FAILED)
     kinds = tuple(k for k in _declared if k in earned) if earned else _declared
     # v9 IN-18 `G6` (`H-197`): `confidence.broken` IS EARNED BY THE ACT, NOT BY THE BAND -- declared on
     # `tell`'s told bands, emitted only when the act breaks a circle (`_confidence_broken`).
@@ -907,6 +916,8 @@ def _fold(self, w: "World", token: Token, a: Act,
     # argument available"; `tell` writes nothing, so no effect runs to earn the kind through `earned`.
     # The fold's own kinds are the declared column `rosters.yaml: fold_kinds` (`act.ineligible`, `act.refused`).
     kinds = tuple(k for k in kinds if k != CONFIDENCE_BROKEN or _confidence_broken(w, a, row))
+    kinds = (*kinds, IMPEACHMENT_FAILED) if _impeached else kinds
+    kinds = tuple(k for k in kinds if k != PROPOSITION_BELIEVED or _heard(w, a))
     # Causes: the act and its occasion, both stamped by `_act_events` (IN-50).
     # ⚠ CP-T03-00 (`-08` AM-C-01), FOLD-WIDE: EACH KIND'S EVENT CARRIES ONLY THE CHANGES OF THE SUBJECTS
     # THAT EARNED IT -- a receipt whose subject named kinds rides only those kinds' Events; one whose
@@ -925,6 +936,7 @@ def _fold(self, w: "World", token: Token, a: Act,
     # the Observation]
     _obs_of = carried.get("observed", {})
     _ending = carried.get("ending", ())
+    _causes = carried.get("causes", ())            # B27.34: an effect's own occasioning Events
     out = []
     for k in kinds:
         riding = [r for r in changed if not earners.get(id(r)) or k in earners[id(r)]]
@@ -932,6 +944,8 @@ def _fold(self, w: "World", token: Token, a: Act,
         for e in ev((k,), list(a.changes) + riding):
             if extra or _ending:
                 e = replace(e, observed=tuple(e.observed) + extra, ending=_ending)
+            if _causes:
+                e = replace(e, causes=list(dict.fromkeys([*e.causes, *_causes])))
             out.append(e)
     # IN-08 H3: THE SCAR, AFTER THE ACT'S EVENTS ARE FORMED, BY THE OUTCOME. `changed` is the
     # gate's own receipts for this act's writes, so it is empty on every path that is not a deed:
@@ -946,6 +960,23 @@ def _fold(self, w: "World", token: Token, a: Act,
     if _gives_way:
         out.extend(_act_events(self, w, a, (SCRUPLE_OVERRIDDEN,), None, None, verdict.observed))
     return out
+
+
+def _heard(w: "World", a: Act) -> bool:
+    """S-R04.c3.03 (H-954 (1): 25 of 53 realm utterances, seeds 0-1, two seasons, had nobody co-located) -- WAS THE WORD SAID BEFORE ANYONE? True where another person stands where the speaker does
+    (`world_q.place_of`), the room that could take it. `proposition.believed` is kept only then; the Proposition is minted either way (`proposition.uttered` stays), but a room of nobody believed nothing and
+    the told deposit it triggers (`rosters.yaml: told_on_kinds`) has no one to land on. [ASSUMPTION; medium; Jordan to correct; revert: return True]"""
+    homes = home_of(w)                                   # one reading of the tenures, not one per person
+    here = place_of(w, a.actor, homes)
+    return here is not None and any(p != a.actor and place_of(w, p, homes) == here for p in w.persons)
+
+
+def _impeachment_failed(w: "World", a: Act) -> bool:
+    """B27.29 (H-672; B24.44 step 3): IS THIS ACT AN ANSWER THAT SET OUT TO IMPEACH? True where it answers a filed stage (`filings`' `answers`, admitted before the draw) by a cite that is a held finding the answered
+    Record is forged (`person_q.impeaches`: the mark `filings` reads `impeached`). The kind is declared on `speak`'s Failure band only, so it is emitted where the answering speech FELL; a plain speech, or an
+    answer that impeaches nothing, emits none. Read off the one reader the host and the effect read, so what was admitted is what is judged."""
+    f = filings(w, a)
+    return f.refused is None and any(impeached for _idx, impeached in f.answers)
 
 
 def _scruple_overridden(w: "World", a: Act) -> bool:
@@ -1702,6 +1733,8 @@ def _apply_write(self, w: "World", token: Token, a: Act, kind: str, fld: str, ef
     # CP-T03-02: the fight's per-party ending (`Change.ending`), for the fold's success Events.
     if carried is not None and change.ending:
         carried["ending"] = change.ending
+    if carried is not None and change.causes:      # B27.34: the Events the write was occasioned by, appended to the success Events' causes
+        carried["causes"] = change.causes
     # G1a -> G4. THE GATE MINTED THESE, INSIDE THE WRITE, FOR THE SUBJECTS THAT MOVED AND NO OTHER:
     # a receipt minted here for every id the effect REPORTED is how a no-op receipt
     # (`before == after`) comes to be admitted by the log.

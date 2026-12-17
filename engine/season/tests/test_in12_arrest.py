@@ -109,6 +109,7 @@ def _fold_at(w, d, band, act):
     """ONE contested act through the fold at a PINNED band -- the same `_fold` body the seam dispatches
     to with the band its contest decided -- so a write-clause decline is observed and never masked by a
     lost roll (`arrest.resisted`, where `_eff_arrest` never runs)."""
+    w.step = Step.RESOLVE      # B32.26: `pardon` closes an edge at RESOLVE, and the gate checks the step; `arrest`'s opener is as admitted at either
     out = R._fold(d, w, mint_token(w, WriteClass.ACTS), act, Resolution(band, {}))
     w.log.extend(out)
     return out
@@ -154,8 +155,9 @@ def test_in12_5_arrest_and_pardon_are_resolvable_typed_uncelled_rows():
     assert a.refusal_for(COUNTERPARTY_CLAUSE) == ("arrest.refused",)
     assert set(a.emits_on_refusal) == {"arrest.unauthorized", "arrest.refused"}, "K-02: two kinds"
     assert "arrest" in _OPENERS_FROM_EFFECTS["detain"], _OPENERS_FROM_EFFECTS["detain"]
-    assert p.eligibility == ("remit:determine",) and not p.contests and p.writes == ("Tenure.until",)
-    assert p.emits == ("detention.ended", "ban.ended") and p.emits_on_refusal == ("pardon.refused",)
+    assert p.eligibility == ("remit:determine",) and p.contests == "a matter" and p.writes_at("Success") == ("Tenure.until",) and p.writes_at("Failure") == ()
+    assert p.emits_at("Success") == ("detention.ended", "ban.ended") and p.emits_at("Partial") == ("detention.ended",)
+    assert p.emits_at("Failure") == ("pardon.denied",) and p.emits_on_refusal == ("pardon.refused",)
     assert p.requires_typed is not None, "typed on seize's precedent"
     cells, uncelled = table("alignment"), table_meta("alignment")["uncelled"]
     for verb in ("arrest", "pardon"):
@@ -283,15 +285,15 @@ def test_in12_5_arrest_opens_custody_on_the_issuing_seat_blocks_move_and_pardon_
     assert _kinds(again) == ["arrest.refused"], _kinds(again)
     assert len(_restraints(w)) == 1
     # CONTROL: the arresting seat cannot pardon -- no bench (no `determine`), and not the edge's object
-    assert _kinds(_fold(w, d, _act("p0", "pardon", WATCHMAN, WATCH, subject=PRISONER))) \
+    assert _kinds(_fold_at(w, d, "Success", _act("p0", "pardon", WATCHMAN, WATCH, subject=PRISONER))) \
         == ["pardon.refused"]
     assert edge.live
     # the issuing seat's bench pardons: `detention.ended`, and the prisoner travels again
-    assert _kinds(_fold(w, d, _act("p1", "pardon", DUKE, SEAT, subject=PRISONER))) == ["detention.ended"]
+    assert _kinds(_fold_at(w, d, "Success", _act("p1", "pardon", DUKE, SEAT, subject=PRISONER))) == ["detention.ended"]
     assert not edge.live and [e for e in w.log if e.kind == "detention.ended"]
     assert _kinds(_fold(w, d, _act("mv2", "move", PRISONER, None, to="S"))) == ["travel.moved"]
     # a pardon with nothing left to end is refused at its write
-    assert _kinds(_fold(w, d, _act("p2", "pardon", DUKE, SEAT, subject=PRISONER))) \
+    assert _kinds(_fold_at(w, d, "Success", _act("p2", "pardon", DUKE, SEAT, subject=PRISONER))) \
         == list(VERB_TABLE["pardon"].refusal_for(WRITE_CLAUSE))
 
 
@@ -338,7 +340,7 @@ def test_in12_5_a_warrant_from_an_issue_only_seat_opens_no_custody():
     assert _kinds(out) == ["arrest.made"], _kinds(out)
     edge, = _restraints(w)
     assert edge.live and edge.object == SEAT, edge
-    assert _kinds(_fold(w, d, _act("p1", "pardon", DUKE, SEAT, subject=PRISONER))) == ["detention.ended"]
+    assert _kinds(_fold_at(w, d, "Success", _act("p1", "pardon", DUKE, SEAT, subject=PRISONER))) == ["detention.ended"]
     assert not edge.live
 
 
@@ -348,7 +350,7 @@ def test_in12_5_pardon_ends_a_revocation_ban_through_the_revoking_seat():
     -- its own kind, so no ended custody is published."""
     w, d = _world()
     w.add_tenure(Tenure("t_ban", PRISONER, SEAT, "ban", since=0))
-    assert _kinds(_fold(w, d, _act("p1", "pardon", DUKE, SEAT, subject=PRISONER))) == ["ban.ended"]
+    assert _kinds(_fold_at(w, d, "Success", _act("p1", "pardon", DUKE, SEAT, subject=PRISONER))) == ["ban.ended"]
     assert not _restraints(w, kind="ban")[0].live
 
 
