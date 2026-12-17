@@ -358,35 +358,35 @@ rows:
         expects: "all pass, the one-lap arm among them"
         holds: "yes"
         reading:
-          tree: "000d1779612c29f594e8c2649a17997c8a5b852e"
-          date: "2026-11-25"
+          tree: "14b4c028e385ab4cfa8eb6e49ae48f15cb3678fa"
+          date: "2026-12-17"
           seed: "per test"
           seasons: "per test"
-          line: "3 passed, 3113 deselected in 457.15s (0:07:37)"
+          line: "3 passed, 4114 deselected in 149.99s (0:02:29), exit 0 (`PYTHONHASHSEED=0`, python 3.13, `-p no:cacheprovider`, one process); tree of `main` at `b0266f15`"
           control: >-
-            the one-lap arm resolves acts (`test_u2_the_one_round_arm_resolves_acts`), one of the three (four at f22b1b6; five at 72c28861;
-            four at efc9eb0, B04's open): the drop from four to three is `43da21c` (the `test_u2_a_deposit_in_one_round_changes_a_later_rounds_candidate_set_in_the_same_season`
-            test is no longer in the tree, which `B08.06` met), and the S13 base `8142371` reads three too, so B08 moved no count; it is no
-            comparison against the pre-tick loop (the census that made it one was deleted, B02.01 D); read on the code tree of `000d177` (B08's close, Phase 1), B08.99 edits
-            test pin literals, `results.json`, `sim_params.json` and this file and `hole_register.yaml` only
+            the three are `test_season_shape.py::test_u2_the_one_round_arm_resolves_acts`, `..._two_acts_by_one_person_on_one_subject_in_two_rounds_have_distinct_ids` and
+            `..._the_round_index_is_a_driver_local_and_no_carrier_but_claim_has_one`; the count is unchanged since `000d177`.
           does_not_show: >-
-            a test reading on corpus-case worlds, not the shipped realm; no test of the three observes order inside a scene (R-03.c does); run with
-            `-p no:cacheprovider` added, one process (no `-n`)
+            THE SUPPORT DIFFERS FROM THE CLAIM: none of the three observes 'a deposit in one lap changes a later lap's candidates'; they read that the one-lap arm
+            resolves acts, that two acts in two rounds have distinct ids, and that the round index is a driver local. The tests that do observe a deposit in one lap changing a later lap's
+            candidates are S-R03's own, in the lane `season_loop` and green at the close: `test_in10a_oblige_formable.py::test_in10a_a_precondition_refusal_closes_the_seat_for_the_season_and_a_lost_contest_does_not`
+            (driven through `SeasonDriver`: a lap-0 refusal removes the opportunity from the same man's later laps, and with the closure disabled the refusal repeats),
+            `test_refusal_memory.py::test_a_refused_opportunity_stays_closed_until_news_reaches_the_ledger` and `test_cp_t05_03_tell_refused.py` (one refusal per season for an absent hearer).
+            The `argv` is not changed (a closer changes only the reading); a test reading on corpus-case worlds, not the shipped realm; run with `-p no:cacheprovider` added, one process (no `-n`)
       - id: R-03.b
         text: "a real case runs its laps (NPC-088, two seasons)"
         argv: ["python", "-m", "engine.season.harness.headless", "--case", "NPC-088", "--seasons", "2", "--seed", "0"]
         expects: "exits 0, prints `rounds=` per season"
         holds: "yes"
         reading:
-          tree: "000d1779612c29f594e8c2649a17997c8a5b852e"
-          date: "2026-11-25"
+          tree: "14b4c028e385ab4cfa8eb6e49ae48f15cb3678fa"
+          date: "2026-12-17"
           seed: 0
           seasons: 2
-          line: "  season 0: rounds=5 acts=18 events=20 deposits=98"
+          line: "  season 0: rounds=5 acts=20 events=26 deposits=114"
           control: >-
-            the run exits 0 (`rc 0`, `PYTHONHASHSEED=0`, 1.2 s) and prints the same key for season 1
-            (`rounds=5 acts=29 events=35 deposits=138`); its last line is `CONTENT HASH: 7c80987c9a24a82cb14778d2267b1672`, and the S13
-            base `8142371` prints the same season lines with `459f6b08c6543257fbeae192e307e0c1` (a case world's hash moved, its acts and Events did not)
+            exit 0 (`PYTHONHASHSEED=0`, python 3.13, 2.5 s) and the same key for season 1 (`rounds=5 acts=18 events=28 deposits=128`); its last line is
+            `CONTENT HASH: 058b4a9e2e1762991d512f5b62540e44` (`7c80987c..` at `000d177`: a case world's hash moved, its round count did not); tree of `main` at `b0266f15`
           does_not_show: >-
             one case, one seed; a printed round count is not a read that a later lap's candidates
             moved (R-03.a); `rounds=` is the tree's key for the lap count; no file pins this hash (nothing to re-pin)
@@ -399,28 +399,21 @@ rows:
         expects: "all pass (the plan wrote five; the file holds seven at the close, B08.02 to B08.04 and the close's ruling having added two); control `interactions_per_scene = 1` reproduces the pre-edit hash"
         holds: "yes"
         reading:
-          tree: "000d1779612c29f594e8c2649a17997c8a5b852e"
-          date: "2026-11-25"
-          seed: "0 (the control: `build_realm(0)`; the four others are hand-built worlds)"
-          seasons: "1 (the control); the four others fold one lap"
-          line: "7 passed (test_scene_sequence.py; the realm arm lives in test_scene_store.py's two-season realm test, which also passed)"
+          tree: "14b4c028e385ab4cfa8eb6e49ae48f15cb3678fa"
+          date: "2026-12-17"
+          seed: "0 (the control: `build_realm(0)`; the others are hand-built worlds)"
+          seasons: "1 (the control); the others fold one lap"
+          line: >-
+            on `main` at `b0266f15` (python 3.13, `PYTHONHASHSEED=0`): 6 passed, 1 failed (46.2 s), the failure `test_one_interaction_per_scene_hash_equals_today` on the stored pin
+            `_realm_goldens.ONE_INTERACTION_SEASON_1`, stale (it reads red at S-R03's parent `9aa16d6b` too, and under python 3.11, CI's interpreter, at `b0266f15`); S-R03's close re-records the pin
+            (`39576a4d..`, python 3.11) and on that tree the same command under python 3.11 reads 7 passed (52.3 s). Under python 3.13 the file still reads 6 passed, 1 failed there, by interpreter
+            (the seed-0 hash differs between the two: `334760b0..`), not by a mover
           control: >-
-            `test_one_interaction_per_scene_hash_equals_today` is one of the seven and passed: `interactions_per_scene = 1` after one season at seed 0 reads the
-            S13 base's own value (`0325a351..`; seeds 1 and 2 `710d4161..`, `e90b1a4f..`, read in a scratch run with `rival_precedence: hash`, equal to the base's), which the file
-            pins as a test-local literal and no B08 item moved. The plan wrote five tests; the file held five at c32da4e and holds seven now (the close's Phase 1
-            split the skip test in two and added the admission-refusal arm; the realm arm is an assertion in `test_scene_store.py::test_the_realm_two_season_hash_is_the_shipped_pin_and_the_run_stores_scenes`, which already runs that realm). THE REALM (seed 0, two
-            seasons, a counter that draws nothing, its hash equal to `_realm_goldens.SHIPPED[(0, 2)]`, `3e017756..`): 371 scenes with two or three folded interactions (314 of three, 57 of two),
-            371 folded in the chooser's own order and contiguous (100 %; 97 of 369, 26.3 %, and 2 contiguous, at `8142371`); acts with `after` set 0 (238 at c32da4e, before the close's ruling
-            that `hangs_on` also requires the same counterparty), so skipped at clause `sequence` 0 (230 at c32da4e: 28 band misses and 202 no-band skips, 192 of those an `argue` refused at
-            admission); band-miss skips 0, no-band skips 0, cross-hearer hangs 0 (`argue` to one hearer no longer hangs on `argue` to another). The refusal-at-`sequence` path is therefore read
-            by `test_second_step_skipped_when_first_misses_band_logs_sequence_refusal` and `test_second_step_skipped_when_first_was_refused_at_admission` on hand-built worlds, not by the realm
+            `interactions_per_scene = 1` after one season at seed 0 is the pinned hash; the pin is the stored literal the closer re-records (§1.3 (b)), so the conjunct's control reads the pin's
+            currency and no behaviour of R-03.c's scene order. THE REALM arm lives in `test_scene_store.py`'s two-season test, which reads `SHIPPED[(0, 2)]` and passes at the re-record
           does_not_show: >-
-            the realm does not exercise `after`: no act in two seasons at seed 0 carries one when it reaches the fold, so "acts with `after` set are skipped when the prior misses its band"
-            is read only on planted scenes (a hand-built `_argue_world`, one arguer, one hearer, a keyed act id), and the realm arm reads the scene ORDER alone;
-            a counter run once at the close read 3 of 761 `pack_scenes` calls in that run holding an act with `after`, none of which reached the fold with it set (observed, cause unread; the counter is not kept);
-            five of the seven read planted scenes ([challenge, fight]; [fight, fight]; two scenes in opposite strata; the two argue arms), one reads the verb table and one the realm at one interaction
-            per scene (the realm's fold order is read by `test_scene_store.py`'s two-season realm test); the realm figures above are one seed, two seasons and a counter run outside the test; whether a skipped second interaction was the better act is not read;
-            `rival_precedence` is read only as a count: no rivalry group forms at seeds 0, 1, 2 in two seasons (0, 0, 0 groups over 11, 10, 11 orderings, re-read on the closing tree with a counter on `_rival_groups`; the run's hashes equal `_realm_goldens.SHIPPED` at (0, 2), (1, 2), (2, 2)); the draw itself is read on hand-built worlds only
+            the realm does not exercise `after` (as at `000d177`); a hash pin read in one interpreter: the file reads red under the container's `python` (3.13) whatever the tree, so a reading under 3.13
+            is a reading of the interpreter; the five hand-built worlds read the order, not the realm
     blocks: []
     # spent/removed ids (v9 `_part2`, `blocks:` traces): W17 spent (the scene landed; this row is met)
 
@@ -1066,19 +1059,19 @@ rows:
           `test_season_shape.py::test_a_verb_is_graded_by_a_contest_or_by_its_task_draw_and_by_nothing_else`
         argv: ["python", "-m", "pytest", "engine/season/tests/test_task_draw.py", "-q"]
         expects: "the test passes"
-        holds: "yes"
+        holds: "no"
         reading:
-          tree: "bb7c6456899576080958a55a49145e722ea4670b"
-          date: "2026-11-21"
-          seed: "per test"
-          seasons: "per test (gate 1 and 5: seeds 0 to 2, two seasons)"
-          line: "12 passed in 251.22s (0:04:11)"
+          tree: "14b4c028e385ab4cfa8eb6e49ae48f15cb3678fa"
+          date: "2026-12-17"
+          seed: "0 to 2 (per test)"
+          seasons: "per test (gates 1 and 5: seeds 0 to 2, two seasons)"
+          line: >-
+            `pytest engine/season/tests/test_task_draw.py -q` on `main` at `b0266f15`: 9 passed, 1 failed in 504 s. The one red is `test_task_draw_arm_off_reproduces_the_pinned_hash` (gate 2): stale at the read
+            (seeds 0 and 1 re-recorded in S-R09's close), and at seed 2 in both horizons the arm-off world raises `ValueError: Unit (shape=Line, tier=3) at anchor (195, 0) places a cell at (195,387) outside the
+            387x387 battlefield`, so `ARM_OFF[(2, 1)]` and `[(2, 2)]` cannot be recorded. First bad merge `ee8fc137` (PR #750, `R04.c4/2`); its parent `86760467` runs
           control: >-
-            gate 2 (the arm `off` reproduces the S9 base's six realm pins, seeds 0 to 2 at one season and at two, each asserted unequal
-            to the arm-on pin so the control is not vacuous); gate 1 read at the arm `off` in a scratch run on the same tree: no converted
-            verb carries a band, `checked` 0, Events carrying a degree 305 of 981 success Events (arm on: 698 of 698), so the test is red
-            with the arm off; the close's planted tests (a Partial `move` never seats a traveller at an arrival-only rung, a Partial
-            `migrate` settles no one) are red when their fix is reverted
+            gate 1, the claim itself (a degree on every converted verb, `checked >= GATE1_VERBS_FLOOR`), is among the nine that pass; the red is gate 2, the control arm. The claim is not shown whole
+            until R04.c4/2 repairs the placement and the two seed-2 pins are recorded; `holds` flips back then, by this row's closer or a later reading
           does_not_show: >-
             that the draw is BALANCED (a verb at two bands and not 100 % one band is not a verb at the right odds; 18-A gate 5's table reads
             throughput, not balance); that any of the nine verbs not built out (`build`, `found`, `marshal`, `recruit`, `restore`, `sabotage`,
@@ -1096,25 +1089,21 @@ rows:
           A-6, A-7), BA1 (the cast's attributes and skill scores; U1-C's check)
         argv: ["python", "-m", "engine.season.harness.aperture", "2", "0"]
         expects: "`POOLS ROLLED` prints `two actors at different pools: yes` on a non-combat verb, beside the default-pool control"
-        holds: "unread"
+        holds: "yes"
         reading:
-          tree: "8d32955b1365decae113b46aad793c82df1d62fe"
-          date: "2026-11-23"
+          tree: "14b4c028e385ab4cfa8eb6e49ae48f15cb3678fa"
+          date: "2026-12-17"
           seed: 0
           seasons: 2
-          line: "    `argue`: pools rolled [9.3, 10.0, 10.7, 11.3, 15.7] over 5 actors · two actors at different pools: yes"
+          line: >-
+            `aperture 2 0`, `POOLS ROLLED` (shipped realm): "two actors at different pools: yes" on 23 of 30 rolled verbs, e.g. `conceal`: pools rolled [7.0, 7.5, 8.0, 9.0, 9.5, 10.0, 10.5, 11.5] over 18 actors
+            (the seven `no`: `argue` [10.0] over 17 actors, `comply`, `establish`, `issue`, `move`, `seize_place`, `give`)
           control: >-
-            the same block reads "yes" on 17 of 18 rolled verbs (`requisition`, one actor, reads "no"); at B10's
-            close (c21e451f1) it read "yes" on 17 of 19 (`determine` and `requisition` read "no"), with
-            `argue` at [8.0, 9.3, 10.0, 10.7] over 4 actors, so the yes predates BA1: B01a's generated
-            attributes already separate persons, and BA1's authored `stats:` and `capabilities:` moved
-            the pools (the `argue` set above; BA1.02's held-back offsets are not in this tree), not the verdict. The conjunct's default-pool control was not
-            run: it is a one-line `measure_world` over a builder with `cast_attributes=False` and the
-            authored `capabilities:` stripped (`build_realm` seats them outside that switch)
+            the default-pool control, run once (S-R09.01): `build_realm(0, cast_attributes=False)` with `cast.capabilities_of` stubbed to `{}`, `measure_world(build, 0, 2)`: "yes" on 1 of 32 rolled verbs
+            (`create_record` [8.0, 9.0]; the lifepath expansion still seats it); every other verb reads one pool (8.0, or 10.0 on `argue`, `lie`, `tell`)
           does_not_show: >-
-            the default-pool control the conjunct names, so `holds` stays `unread` (A-114: the batch writes the reading,
-            not the verdict); that BA1's content, and not B01a's generated
-            attributes, is what makes two actors differ (the pools moved, the verdict did not); one seed
+            that two actors differ by what the cast authors and not by the lifepath alone (the control strips the authored `capabilities:` and the drawn sheet, not the lifepath expansion); seed 0 only, two seasons;
+            `argue` still reads one pool over 17 actors (R04.c3's B28.34 owns it); the exit code of `aperture 2 0` was not captured (its log ran to the end)
       - id: R-09.c
         text: >-
           a non-combat verb besides `tell` resolves at two bands whose writes differ:
@@ -1125,22 +1114,18 @@ rows:
         expects: "a non-combat verb besides `tell` shows two bands whose writes differ in `DEGREES RESOLVED BY VERB`"
         holds: "yes"
         reading:
-          tree: "e075e511b"
-          date: "2026-11-18"
+          tree: "14b4c028e385ab4cfa8eb6e49ae48f15cb3678fa"
+          date: "2026-12-17"
           seed: 0
           seasons: 2
           line: >-
-            DEGREES RESOLVED BY VERB: argue 321 {'Failure': 219, 'Overwhelming': 20, 'Partial': 38, 'Success': 44};
-            BANDS THAT DIFFER argue True (lie False, speak False, tell False)
+            `corpus_run --seasons 2` on `main` at `b0266f15`: `DEGREES RESOLVED BY VERB` reads two or more bands on non-combat verbs besides `tell` (`argue` Failure 746, Success 222, Partial 63, Overwhelming 26;
+            `conceal` 301 / 67 / 105 / 51; `create_record` 235 / 208 / 230 / 52); `BANDS THAT DIFFER` True for `build`, `conspire`, `challenge`, `establish`, `found`, `migrate`, `move`, `oblige` and others, False for `lie`, `speak`, `tell`, `issue`, `utter`, `warrant`
           control: >-
-            the block's own CONTROL line, per-verb sum 1553 vs DEGREES RESOLVED total 1553: equal; the batch's opening
-            reading (74910ca78, same argv) already read argue at four bands with BANDS THAT DIFFER argue True (342:
-            Failure 234, Overwhelming 20, Partial 26, Success 62)
+            the block's own CONTROL line: per-verb sum 10597 against the DEGREES RESOLVED total 10597, equal
           does_not_show: >-
-            seeds 1 and 2; that the two writes differ IN PLAY (BANDS THAT DIFFER reads the row's `writes_at`, a static
-            declaration, beside the resolved tally); the corpus run at `e075e511b` read `HALTS` on 141 of 143 cases on check
-            R5, because no register row's `site:` named `Fixtures ceiling_form`; H-213's `site:` names it from B05.99, and the run at that
-            tree no longer HALTS on R5 (`test_u8_ambitions` and the `W9` fixture-read check pass); run with `PYTHONHASHSEED=0` and the seed positional (`0`)
+            that the two writes differ IN PLAY (`BANDS THAT DIFFER` reads the row's `writes_at`, a static declaration, beside the resolved tally); seed 0 only; the same run reads `HALTS 9` of 143 cases
+            (check R5: NPC-088, NPC-087, NPC-086, NPC-075, NPC-005, NPC-010, NPC-012, NPC-002 and one ARC case), which the reading at `bb7c6456` did not; not this conjunct's, not read further; the exit code was not captured
       - id: R-09.d
         text: >-
           outcomes that could go either way are drawn: for every converted verb with ten or more
@@ -1156,22 +1141,14 @@ rows:
         expects: "the test passes (every converted verb with ten or more resolved acts at two bands or more, none 100 % one band; degrees on at least 90 % of non-bookkeeping success Events)"
         holds: "yes"
         reading:
-          tree: "bb7c6456899576080958a55a49145e722ea4670b"
-          date: "2026-11-21"
-          seed: "0 1 2"
+          tree: "14b4c028e385ab4cfa8eb6e49ae48f15cb3678fa"
+          date: "2026-12-17"
+          seed: "0 to 2"
           seasons: 2
           line: >-
-            gate 1 over seeds 0 to 2: `failures` [], `checked` 9 converted verbs of ten or more resolved acts (carry 11, conceal 88, forge 127,
-            migrate 17, move 51, reconstruct 327, survey 38, tend 168, train 19; floor `GATE1_VERBS_FLOOR` 9, Jordan ruled 2026-11-20), Events
-            carrying a degree 698 of 698 non-bookkeeping success Events of rows outside `contest_owed`, 602 task refusals checked, 0 carrying a band.
-            AS WRITTEN, with the 107 success Events of `contest_owed` rows (none carries a degree: their draw is their owning lane's contest, UNDECIDED
-            (1)) in the denominator, the share is 698 of 805, 86.7 %, below the plan's 90 %: the test leaves them out on UNDECIDED (1) and (4)'s
-            precedent ("their gate is their own batch's"), and that reading is the batch's, named in the PR body
+            `pytest engine/season/tests/test_task_draw.py::test_converted_verb_resolves_in_at_least_two_bands -q` on `main` at `b0266f15`: 1 passed in 407 s, exit 0
           control: >-
-            the arm `off`, scratch run on the same tree: no converted verb carries a band, `checked` 0, 305 of 981 success Events carry a degree: the
-            test is red there; gate 5's rule read on the arm-on and arm-off throughput, seeds 0 to 2, two seasons: no verb with ten or more off-arm
-            successes sits at zero Success-or-better on-arm (Success-or-better on / off successes: reconstruct 104/276, tend 70/114, forge 42/87,
-            conceal 38/82, move 15/35, survey 18/33, migrate 7/15, carry 4/8, thread_read 5/5, train 5/20)
+            the same test passed inside the whole-file run of R-09.a, so two runs agree; its own arm-off control reading stays the one recorded at `bb7c6456`, and the arm-off world is what R-09.a now finds broken at seed 2
           does_not_show: >-
             that the odds are the right odds (R-09.d asks that outcomes can go either way, not how often); that the corpus lane draws the same
             way: `corpus_run --seasons 2` at seed 0 reads `forge` 186 of 186 Failure and `survey` 145 of 145 Failure (`DEGREES RESOLVED BY VERB`,
@@ -1193,19 +1170,14 @@ rows:
         expects: "the test file passes; the same seed twice gives the same hash"
         holds: "yes"
         reading:
-          tree: "38494b4fb (re-pin tree: this commit)"
-          date: "2026-11-18"
+          tree: "14b4c028e385ab4cfa8eb6e49ae48f15cb3678fa"
+          date: "2026-12-17"
           seed: 0
           seasons: 1
           line: >-
-            `pytest engine/tests/test_draw.py -q`: 10 passed in 1.09s; the realm content hash at seed 0 after one season
-            (`populated.run(1, 0, w=build_realm(0))`), run twice under `PYTHONHASHSEED` 0, 1 and 2 (six runs): 7ccf4abe89d508d4221e0a0c7cbcbfaf
-            every time, and the same under `python3.11` and `python3.13`; seeds 1 and 2 read 8c038011362cc69a17e964f0bfd3735f and
-            61af70f40c67f8972a416b8c59612789 in every pair
+            `pytest engine/tests/test_draw.py -q` on `main` at `b0266f15`: 10 passed in 2.82 s; `python tools/export_kernel_vectors.py --check`: OK (GO.03, R09.engine)
           control: >-
-            the hash is the one B06.04, B06.05 and B06.06 each read at their own commits (7ccf4abe89d508d4221e0a0c7cbcbfaf), so it is a
-            function of the key and not of the run; B05's close read ce765e35b9f59de3aa6f3485f0286772 at the same seed (the stream
-            change, re-pinned in `_realm_goldens.py`)
+            a vector edited by hand in `engine/engine_params/kernel_vectors.json` turns `--check` red (exit 1, `differs from what the oracle derives`); run once, the file restored
           does_not_show: >-
             that the stream is a balance-neutral change (the two-arm reading over seeds 0 to 9 is B06.99's other step); a run past one
             season twice (two seasons are pinned in `_realm_goldens.py`, not run twice here); the `random.Random(`

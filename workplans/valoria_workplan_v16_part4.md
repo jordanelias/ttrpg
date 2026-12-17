@@ -171,13 +171,6 @@ The full view by finding. 247 clusters were made from the nine premise-check rep
 | R-02 | IN | H057 | test_at_the_live_arms_the_share_at_three... is absent tree-wide; name the test the gate reads. | B98.08 | planned in `R02.ch` | confirmed 2 |
 | R-02 | IN | H058 | S-R02.02 is a register edit only; mark it so (no behaviour change). | S-R02.02 | planned in `R02.ch` | confirmed 3 |
 | R-02 | IN | H059 | Add the owner files to R02.ch's write set; its line is read after the slate repair (`questions_for` takes appended terms). | S-R02.03 | planned in `R02.ch` | confirmed 1 |
-| R-03 | IN | H063 | 30 copies take 91.9% at zero scores; 44 of 47 slates top <= 0.04 pick oblige; S-R03.01's design decides a pass or verb-level draw. | S-R03.01 | planned in `R03.in` | confirmed 4, unverified 1 |
-| R-03 | IN | H064 | S-R03.01's 0.04 literal changes meaning when S-R08.04 re-derives choice_temperature; state it relative to the temperature. | S-R03.01 | planned in `R03.in` | confirmed 1 |
-| R-03 | IN | H065 | 28 of 47 slates are single-verb; the line reads only multi-verb slates or defines a pass. | S-R03.01 | planned in `R03.in` | confirmed 1 |
-| R-03 | IN | H066 | Retry after a refusal is deliberate (the driver's comment; H-952 is a RULING row) yet the outcome reverses it; S-R03.01's design decides; S-R03.03 carries the renamed row. The per-verb repeat counts are unverified. | S-R03.01, S-R03.02, S-R03.03 | planned in `R03.in` | confirmed 11, unverified 3, wrong 1 (V02-C85) |
-| R-03 | IN | H067 | The loader refuses oblige keying an EMPTY refusal; S-R03.02 needs a new Failure-band kind (tie precedent is not this shape). | S-R03.02 | planned in `R03.in` | confirmed 2 |
-| R-03 | IN | H068 | Removing duty.refused sets oblige's remembered-refusal factor to 1.0; the two cards name each other and choose. | S-R03.02 (with S-R02.02) | planned in `R03.in` | confirmed 1 |
-| R-03 | IN | H069 | B36.09 reaches EXECUTES only; its realm line reads 0 in both arms by construction; read it on a hand-built world (HAND) or name a realm source of overdue Dates. | B36.09 | planned in `R03.in` | confirmed 3 |
 | R-04 | FA | H084 | S-R04.c2.02 reads why, then narrows FORMATION to seats the exercised seat's rule reaches (never widens REVOCATION_RULES); falsifier governance_spine responded above 0, closed. | S-R04.c2.02 | planned in `R04.c2` | confirmed 3 |
 | R-04 | FA | H087 | Ask the ban predicate in _req_confer's declared clauses before may_fill (as _req_succeed does at :221-238), keyed emits_on_refusal. | S-R04.c2.04 | planned in `R04.c2` | confirmed 1 |
 | R-04 | FA | H089 | Waiting position: confer on an elected seat refused by a basis clause once an election executes in 2 of 3; deleted at S-R04's close if unmet. | S-R04.c2.05 (waiting) | planned in `R04.c2` | not re-checked |
@@ -330,7 +323,6 @@ The full view by finding. 247 clusters were made from the nine premise-check rep
 | plan | — | H062 | Own-line has no code owner and no instrument (3.0% vs 2.6%); flagged threadwork. HELD; the clause stays unowned in non-thread terms whatever the ruling. | S-R02 card | held with threadwork (§11 C1) | confirmed 3 |
 | plan | — | H070 | Slates differ in 396 of 478 consecutive pairs; attribution to the prior scene needs a no-act arm; a close reading, no build. | — | reading; no build | confirmed 1 |
 | plan | — | H071 | Documented design (D-21); nothing to build. | — | cut: documented design D-21; nothing to build (ladder 3) | confirmed 1 |
-| plan | — | H072 | The closer names a test that observes the conjunct, or quotes that R-03.a's support differs from its claim. | R-03.a | planned: R03.in (closer) | confirmed 1 |
 | plan | — | H073 | Recorded counts differ from today's runs; amended A-114 already has each closer re-run every conjunct; no separate work. | — | reading; no build | confirmed 6, unverified 1 |
 | plan | — | H074 | `management_orders` is BLOCKED content (CL-MGMT, A-104) with no realm line; v15 listed it as drafted content; v16 neither drafts nor builds it. | — (B98.32 is deferred) | held for Jordan: §11 C10 (v16 neither drafts nor builds it; no row) | confirmed 4, wrong 1 (V03-04) |
 | plan | — | H075 | R-04.a's criterion is unwritten (§1.1 says 2 of 3, conjunct says at least once); the card states it. | R-04.a | planned: S-R04 closer | confirmed 1, wrong 1 (V03-13) |

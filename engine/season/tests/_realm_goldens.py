@@ -95,7 +95,9 @@ RE-RECORDED ONCE AT B52.01 (workplan v16, track T0.in/1; every value below: BUIL
 read differently under 3.13 (BUILD, every CENSUS value, seeds 1 and 2 and `results.json` read the same under both). The movers since the last re-record (`8f317ec02`, 2026-11-27) are the game-code PRs
 #647, #652, #653, #654, #656, #657, #659, #662, #663, #664, #665, #671, #672, #673, #675, #677, #682 and the B18 batch; which of them moved which pin was NOT bisected one by one. The values these replace are in `git log`.
 
-RE-RECORDED AT THE S-R06 CLOSE (plan v16 §1.3 (b); BUILD, SHIPPED, CENSUS, ARM_OFF seeds 0 and 1, ONE_INTERACTION_SEASON_1), read on `main`'s tip `b0266f158fd0` at `PYTHONHASHSEED=0` under python 3.11. The seed-0 BUILD, one-season and two-season hashes were scanned over the first-parent merges since #705 (the one base re-record, which the scan reproduced as a control); the merges that moved them are in that close's commit body.
+READ AGAIN AT S-R03'S CLOSE (workplan v16 §1.3 (b)), on `main` at `7c628262`, python 3.11, `PYTHONHASHSEED=0`, each world in its own process: BUILD, SHIPPED, CENSUS and ARM_OFF at seeds 0 and 1 equal the values above, which S-R09's
+close recorded from the same tree. `ARM_OFF` at seed 2 is not read: `task_draw_arm: off` at seed 2 raises in `modules/mass_battle` (hole H-1182), so those two values stay as they were. R03.in (#712), read alone, is a mover:
+`5387700b` against its parent `9aa16d6b`, seed 0, four seasons, `PYTHONHASHSEED=0`, python 3.13, hash `9cdfa307..` -> `efa38b35..`, acts resolved 1755 -> 1788; the other movers since B52.01 (`f8825891`) were not read alone.
 """
 
 BUILD = {0: "3f30ee6e7134d2ef2daf7588464b81bd"}                      # build_realm(seed), unplayed
@@ -105,7 +107,7 @@ SHIPPED = {(0, 1): "1393a0a607cfd7f589b799d580e7a2fb",
            (1, 1): "7e55e668464407bb5a2a573acea33724",
            (1, 2): "77a0c0555e511fe2a609301136fc06c3",
            (2, 1): "b4ba83b832eb4b925abc4df133de3252",
-           (2, 2): "4e1a40202e63ae91e4bebaefcee628cb"}    # S-R06 close re-record (python 3.11, `PYTHONHASHSEED=0`, tree 14b4c028e385); the earlier values are in `git log`
+           (2, 2): "4e1a40202e63ae91e4bebaefcee628cb"}    # B52.01 re-record (python 3.11, `PYTHONHASHSEED=0`); the earlier values are in `git log`
 
 #: What the run leaves, beside its hash: `acts` is `populated.run`'s act count, `log` the
 #: length of the world's Event log, `census` the sha256 of `populated.run`'s return value as sorted
@@ -126,7 +128,6 @@ CENSUS = {
 }
 
 #: The world with `task_draw_arm: off` (`test_task_draw.py`), per (seed, seasons): the arm-off realm, a stored realm pin beside `SHIPPED`.
-#: S-R06 close: the two seed-2 values are the B52.01 ones, NOT re-recorded: that arm raises at seed 2 on this tree (`ValueError: Unit (shape=Line, tier=3) at anchor (195, 0) places a cell at (195,387) outside the 387x387 battlefield`).
 ARM_OFF = {(0, 1): "3c126b4e90205fb4e3d8650cb1429288",
            (0, 2): "8100624897cd3178f39b163ae2808ad0",
            (1, 1): "bed48b7449439d7fcb08571b909a64f9",
