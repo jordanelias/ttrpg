@@ -9268,6 +9268,19 @@ rows:
     cite:      "MEASURED at the B51.05 build, PYTHONHASHSEED=0, build_realm(0): the content hash after one season (6e08522fb102ca623f6fabe256cb77ae) and after two (3e0b8685a900dd3f12efd6c9b7dd20fa) is the same on the tree before the item, with strand_lapse None and with 4, so the shipped value moves nothing inside two seasons; the lapse is observed on hand-built logs (engine/season/tests/test_strand_lapse.py), and the XP row reads 0 at seed 0, two seasons (a lapse needs the count's seasons of silence). Nothing reads the lapse in a shipped realm run: `presented` and `flow_stakes_within` reach the loop only through `stamp_flow_within`, shipped False."
     source:    "workplan v16 B51.05; J-2; R-14"
 
+  - id:        H-1160
+    tier:      1
+    hole:      "WHICH BODY STANDS LOW ENOUGH THAT A PERSON IS NOT OFFERED A CONTEST HE WOULD START (v16 B51.10; R-12, R-27). A person whose own `body` is at or under `band_floors.body.withdrawal_only` is offered no row contested against its subject (`VerbRow.contested_against_subject`: fight, march and the like; `tell`, contested against its hearer, and the rows with no prize are still offered). A wound already changes how many scenes he gets (`decision/budget.py`); this changes which acts. R-12 rules that a wound narrows the offer and names neither the band nor the rows; the lowest floor of the one body table, and the rows contested against the subject, are the reading taken."
+    kind:      "RULING"
+    owner:     "`engine/season/decision/options.py::_opening_set` (the decline); `engine/season/data/fixtures.py` (`body_band_offers`, the one home); `band_floors.body.withdrawal_only` (the floor)"
+    grade:     "assumption"
+    default:   "True -- SHIPPED. False is the CONTROL and the REVERT: every person is offered the whole table. [ASSUMPTION; medium; Jordan to correct; revert: body_band_offers=False]"
+    site:      "Fixtures body_band_offers, read by `decision/options.py::_opening_set` off the person's own `body`"
+    sweep:     [false, true]
+    unblocks:  "a person at the lowest body band forms no contest of his own; which rows count as one (the prize rows against the subject, or every `contests:` row) and whether the floor itself is in the band are Jordan's"
+    cite:      "MEASURED at the B51.10 build, PYTHONHASHSEED=0, build_realm(0): the content hash after one season is 6e08522fb102ca623f6fabe256cb77ae at False and at True; after two seasons 3e0b8685a900dd3f12efd6c9b7dd20fa at False (the control, the tree before the item) and a2aa871e3116cc3e53fe1635aac2f92b at True. So the switch is a MOVER from the second season: 27 of 100 persons differ in body or ledger length at two seasons, and the event log is 15045 long at False against 15102 at True (a scratch driver, not kept)."
+    source:    "workplan v16 B51.10; R-12, R-27"
+
   - id:        H-1261
     tier:      1
     hole:      "HOW ILL A TENDERED DOCUMENT'S TERMS SIT WITH ITS RECEIVER. `Fixtures.unwelcome_step`, the obstacle one unit of the receiver's hostile valuation of a document's terms against his own pursuits is worth in the term `unwelcome` (OBS §2 member 19; S1-B §1, `give`'s draw). S1-B names the member and the fixture and no value, so it ships at the middle of its sweep, 0.5 (control 0)."

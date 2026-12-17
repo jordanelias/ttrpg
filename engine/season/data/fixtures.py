@@ -1429,6 +1429,12 @@ DEFAULT_FIXTURES = Fixtures(
     # [ASSUMPTION; medium; Jordan to correct; revert: strand_lapse=None]
     # [JUSTIFIED: engine/season/hole_register.yaml H-1159 -- the strand lapse count; J-2 rules that a strand lapses and no document gives the number of seasons, so it is injected and swept None / 2 / 4 / 8]
     strand_lapse=4,                    # `H-1159`, swept None (control, the revert) / 2 / 4 (SHIPPED) / 8
+    # `H-1160` (v16 B51.10; R-12, R-27). A PERSON AT OR UNDER THE LOWEST BODY BAND IS NOT OFFERED A CONTEST HE WOULD START: `decision/options.py::_opening_set` drops every row contested against
+    # its subject (`VerbRow.contested_against_subject`) for a person whose own `body` stands at or under `band_floors.body.withdrawal_only`. A wound already changes how many scenes he gets
+    # (`decision/budget.py`); this changes which acts he is offered. False is the CONTROL and the REVERT: every person is offered the whole table as before.
+    # [ASSUMPTION; medium; Jordan to correct; revert: body_band_offers=False]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-1160 -- the lowest body band's offer; R-12 rules that a wound narrows what is offered and names no band, so the lowest floor of the one body table is read]
+    body_band_offers=True,             # `H-1160`, swept False (control, the revert) / True (SHIPPED)
     # `H-414` (B04.22). HOW MUCH A CONFERRER'S VIEW OF A CANDIDATE WEIGHS IN WHOM HE SEATS: the weight on the `fit` term
     # `decision/choose.py::score_terms` reads over a seating row's `to` (his regard for the candidate, and the skill his
     # own ledger holds of him where the seat's row names one). `0.0` is the CONTROL (shipped before v14 B49.07): the term is exactly

@@ -237,6 +237,7 @@ suites:
     - strand_lapse
   ch:
     - narrative_dues
+    - body_band_offers
     - attention_key
     - b01a_generated_attributes
     - choice_alignment
