@@ -125,7 +125,7 @@ One section per lane, each written to be read alone by a session that opens it. 
 
 ### 7.1 Lane IN: Infrastructure and cross-cutting
 
-**Purpose and scope.** The base every lane builds on (two of the three trunk tracks), the chooser's slate and draw, the scene loop, memory in choice, character, regard, bodies, deletions, and deletions. Closer duties: this lane closes S-R02, S-R04, S-R05, S-R06, S-R07 and S-R08 and takes THE COUNT.
+**Purpose and scope.** The base every lane builds on (two of the three trunk tracks), the chooser's slate and draw, the scene loop, memory in choice, character, regard, bodies, deletions, and deletions. Closer duties: this lane closes S-R02, S-R04, S-R05, S-R06 and S-R08 and takes THE COUNT.
 
 **Tracks** (6): `T0.in`, `R08.in`, `R02.ch`, `R04.c2d`, `R06.ch`, `R05.del`. **Claims and next actions:** `registers/handoffs/HANDOFF_IN.md`, one in-flight row per track. **Ledger:** `registers/editorial_ledger_in.jsonl`. A session of this lane reads this section, §1, its requirement's card in §5 and §4.5; each row's full text is at its pointer (`git show 81e389745:workplans/<file>`).
 
