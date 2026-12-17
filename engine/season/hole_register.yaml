@@ -9060,6 +9060,32 @@ rows:
     cite:      "B28.04; S1-D §1. CONTROL: at 0 no roll's `Margin.terms` lists `backlog`."
     source:    "workplan v12 B28.04 (track R04.c3's H block, slot 4: H-1264)"
 
+  - id:        H-1265
+    tier:      1
+    hole:      "HOW MUCH A CONTRARY PLEDGE WEIGHS AGAINST A NEW ONE. `Fixtures.cross_pressure_step`, the obstacle one live commit to a Proposition contrary to the one he gives his word to is worth in the term `cross_pressure` (OBS §2 member 15; S1-D §4, `commit`'s draw). S1-D names the member and the fixture and no value, so it ships at the middle of its sweep, 0.5 (control 0). THE TERM COUNTS NOTHING TODAY: no owner of 'two Propositions are contrary' exists (`BLOCKED: a carrier is owed -- SC: the test that two Propositions are contrary`, `V12_STRUCTURE_part2.md` §5.7, DEP-NOCARRIER), and none is invented here, so the step has no count to weigh."
+    kind:      "NUMBER"
+    owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.cross_pressure_step` the one home. READER: `engine/season/seam/wrappers/sigma.py::_cross_pressure_term`, the `cross_pressure` member of `OBSTACLE_TERMS`; its count, `facts[\"cross_pressure\"]`, is read by NO host function until SC authors the contrariness test"
+    grade:     "assumption"
+    default:   "0.5 -- SHIPPED, the middle of the sweep [ASSUMPTION; medium; Jordan to correct; revert: 0, the control]: a pledge given against his other pledges draws against a larger obstacle, once a contrariness test exists to count them"
+    site:      "Fixtures cross_pressure_step, read by `seam/wrappers/sigma.py::_cross_pressure_term` once per social-roll record of a row `rosters.yaml: pledge_sourced` names; at 0, or with no count read (every world today), the member is unlisted"
+    sweep:     ["0 (the control)", "0.25", "0.5 (SHIPPED)", "1"]
+    unblocks:  "a man's other pledges making a new one harder to give (S1-D's falsifier names `violated`, the member that does read)"
+    cite:      "B28.08; S1-D §4. CONTROL: at 0 no roll's `Margin.terms` lists `cross_pressure` -- and at every step today, for want of a count."
+    source:    "workplan v12 B28.08 (track R04.c3's H block: H-1265)"
+
+  - id:        H-1266
+    tier:      1
+    hole:      "HOW STRONG A COMMITMENT IS BY THE BAND IT WAS GIVEN AT. `Fixtures.degree_weight`, the weight per band of a `commit` edge's `Tenure.degree` (S1-D §4): `{Overwhelming 1.5, Success 1.0, Partial 0.5}`, read by `queries/world_q.py::commit_weight`, which `faction_q.weight` multiplies each member's weight by; `argue`'s `commitment` term (S1-C, B28.10) and `covenant_in_force` (S1-B, B28.09) read the same. A `commit` with `degree` `None` (a seeded edge) weighs 1.0."
+    kind:      "NUMBER"
+    owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.degree_weight` the one home. READER: `engine/season/queries/world_q.py::commit_weight`"
+    grade:     "assumption"
+    default:   "{Overwhelming 1.5, Success 1.0, Partial 0.5} -- SHIPPED, S1-D's proposal [ASSUMPTION; medium; Jordan to correct; revert: 1.0 at every band, the control]: a commitment's band is the strength of the word given"
+    site:      "Fixtures degree_weight, read by `queries/world_q.py::commit_weight`; at the control every commitment weighs 1.0 and `faction_q.weight` is the unweighted sum it was"
+    sweep:     ["every band 1.0 (the control)", "Overwhelming 1.5, Success 1.0, Partial 0.5 (SHIPPED)", "Overwhelming 2.0, Success 1.0, Partial 0.25"]
+    unblocks:  "a commitment given at a high band counting for more in a faction's weight than one given grudgingly (S1-D's falsifier: every commit Tenure at one degree)"
+    cite:      "B28.08; S1-D §4. CONTROL: at every band 1.0, `faction_q.weight` reads the sum of `Person.weight` alone."
+    source:    "workplan v12 B28.08 (track R04.c3's H block: H-1266)"
+
   - id:        H-1481
     tier:      1
     hole:      "THE OCCASION ROWS OF THE SLATE REPAIR ARE DRAFTED CONTENT (R08.in/1: S-R08.02, S-R08.03, B51.17): `faction_seat` (`oblige` answers the told-of seats of a faction he is in, and forms only on them), `challenge` (`accept`), `works` (`found`, `build`, `work`), `larder` (`requisition`). Each is a drafted value, shipped on, not a ruled one."

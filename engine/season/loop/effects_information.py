@@ -1809,11 +1809,12 @@ def _eff_construe(w: "World", a: "Act", res: "Resolution | None" = None) -> Chan
     return Change((Subject.entity("propositions", pid),), perform)
 
 
-def _commit_edge(w: "World", actor: str, prop_id: str, act_id: str) -> Tenure:
+def _commit_edge(w: "World", actor: str, prop_id: str, act_id: str, degree: Optional[str] = None) -> Tenure:
     """THE `commit` EDGE an act opens, salted on the object and the act (`_eff_commit`'s docstring says why): the one construction `_eff_commit` and
     `_eff_declare` (the declarer's own commit, so a war is never 'of one') share. ⚠ `"commit"` IS A LITERAL HERE: the opener walk
-    (`data/verbs.py::_derive_openers_from_effects`) reads the kind off it through every helper a registered effect calls."""
-    return Tenure(H(w.world_seed, w.tick, actor, f"commit:{prop_id}:{act_id}"), actor, prop_id, "commit", since=w.tick)
+    (`data/verbs.py::_derive_openers_from_effects`) reads the kind off it through every helper a registered effect calls. B28.08: `degree` is the band the word was given at
+    (`Tenure.degree`, read by `world_q.commit_weight`); `None` for a commit no draw gave (`declare`'s, `conspire`'s: an edge written with the act that mints its Proposition, or a plot's own)."""
+    return Tenure(H(w.world_seed, w.tick, actor, f"commit:{prop_id}:{act_id}"), actor, prop_id, "commit", since=w.tick, degree=degree)
 
 
 @effect_for("declare")
@@ -1939,9 +1940,14 @@ def _eff_commit(w: "World", a: "Act", res: "Resolution | None" = None) -> Change
     literal kind (`hold`) inside it; `commit` and `oblige` do not, so nothing here can be factored
     without either losing the literal or hand-editing the derived roster back into a second copy.
     B21b.11: `_commit_edge` is the one construction of THIS row's edge, `"commit"` a literal inside it, so `_eff_declare` shares it and the walk still reads
-    `commit`'s openers (`declare` joins them)."""
+    `commit`'s openers (`declare` joins them).
+
+    B28.08 (S1-D §4): THE WORD IS DRAWN AND ITS BAND IS ITS STRENGTH. The act is a `graded_tasks` row, so its band arrives on `res` (a lost draw folds to `commitment.failed`
+    before this effect, `loop/resolve.py::_fold`, and opens no edge); the edge carries it as `Tenure.degree` (`determine`'s `_disposal` fills the same field), which
+    `queries/world_q.py::commit_weight` reads through `Fixtures.degree_weight`. An act with no band (the arm `off`, a fold by hand) opens an edge with `degree` `None`, which weighs 1.0
+    (the edge as before B28.08). The `"commit"` literal stays in `_commit_edge`, for the opener walk."""
     prop_id = _operand(a, "subject")
-    nt = _commit_edge(w, a.actor, prop_id, a.id)
+    nt = _commit_edge(w, a.actor, prop_id, a.id, None if res is None else res.degree)
     return Change((Subject.edge(nt),), lambda: w.add_tenure(nt))
 
 

@@ -2571,6 +2571,26 @@ def _load_petition_carried(values) -> frozenset:
 PETITION_CARRIED = _load_petition_carried(roster("petition_carried"))
 
 
+# B28.08 (S1-D §4): THE VERBS THAT GIVE ONE'S WORD TO A PROPOSITION (`rosters.yaml: pledge_sourced`, read in `seam/wrappers/sigma.py::_pledges` and `loop/witness.py`; `commit`). REFUSED AT IMPORT for a verb the
+# table lacks, a row that is no `graded_tasks` task or one with no `draw` clause (nothing for the lost draw to emit, and so nothing to deposit to the person the Proposition names).
+def _load_pledge_sourced(values) -> frozenset:
+    """`rosters.yaml: pledge_sourced`'s `values`, checked and frozen -- refused per verb (above)."""
+    from .rosters import GRADED_TASKS
+    out = frozenset(values or ())
+    for v in sorted(out):
+        row = VERB_TABLE.get(v)
+        if row is None or (GRADED_TASKS.get(v) or {}).get("form") != FORM_TASK or not row.draw_kinds:
+            raise Forbidden(
+                f"`rosters.yaml: pledge_sourced` names {v!r}, and the verb table carries no such verb, it is no `graded_tasks` task or it has no `draw` clause",
+                "rosters.yaml",
+                needs="a `verb_table.yaml` task row with an `emits_on_refusal:` clause `draw`",
+                law="B28.08 (S1-D §4) -- a pledge is a drawn task whose lost draw is told to the person the Proposition names")
+    return out
+
+
+PLEDGE_SOURCED = _load_pledge_sourced(roster("pledge_sourced"))
+
+
 def choice_values(verb: str, ops) -> tuple:
     """`(key, value)` for each CHOICE VALUE the operands `ops` carry for `verb` (`rosters.yaml: choice_sourced`, in its order): the one reader, for `act_key`'s
     suffix and the chooser's score (`decision/choose.py::chosen_values`). `said` is a choice only where `opening_set` fanned it over several claims, and
