@@ -8809,6 +8809,8 @@ def test_a_verb_is_graded_by_a_contest_or_by_its_task_draw_and_by_nothing_else()
                          "riot": "a task",
                          # R04.c3/1 B28.02 (PR #711): `give` IS contested (`a standing`: a document reaches its addressee, a tender is service), drawn
                          "give": "a standing",
+                         # R04.c5 B28.06: `challenge` IS contested (`a standing`: a drawn call-out against the challenged man; Failure writes nothing), drawn
+                         "challenge": "a standing",
                          # B32.26 (VB-B commit B4): `pardon` IS contested (`a matter`: whether the bench grants it), measured by `test_vb_b_sittings.py::test_b4_pardon_bands` over 40 seeds
                          "pardon": "a matter", "warrant": "a standing"}, (
         f"the set of contesting verbs moved: {contested}. Every claim `W-E` published about what "

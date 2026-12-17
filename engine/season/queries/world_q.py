@@ -1470,7 +1470,7 @@ def reception(w: World, target: str, audience: tuple, actor: str) -> float:
             continue
         called = _UNREAD                       # THE OWN TERM: the actor's own ledger. The latest bluff called, read on the first dominance-route deed
         # B28.05 (S1-D §2): a deed of the target's the actor has forgiven counts at its mark's factor (`person_q.attributed_deeds`' `mark`, his own marks).
-        for c, factor in attributed_deeds(h.ledger, target, forgiven_since(h, target, every=True)):
+        for c, factor in attributed_deeds(h.ledger, target, forgiven_since(h, target)):
             if c.predicate in DOMINANCE_KINDS:
                 if called is _UNREAD:
                     called = max(((s.when, s.lap) for s in suffered_deeds(h.ledger, target)
@@ -5514,7 +5514,7 @@ def served(w: World, rid, pid) -> bool:
     """IS THE DOCUMENT `rid` SERVED ON `pid` (B28.02, S1-B §1; the glossary's *service*) -- `pid` is among its addressees (`person_q.addressees_of`, the one owner of the
     addressee key, read off the Record's own `subject_matter`) and his own ledger holds a FIRSTHAND claim of a tender of it: a claim on `rid` of a `TENDER_KINDS` kind, which
     WITNESS deposits to whoever stood by the hand-over as for any Event naming the Record. Whether he took it does not matter: at Failure the hold does not move and the claim of the
-    declined tender is service all the same. The answer windows (a challenge's, a writ's evasion) start from it. A told copy is not service (the paper was not put before him), nor is
+    declined tender is service all the same. The answer windows (a challenge's, a writ's evasion) start from it. It is no finer than its claim: a `TENDER_KINDS` claim carries neither its degree nor the person tendered to, so any refusal of a `give` of the Record (`give.refused` is the kind of every clause refusal too) that `pid` stood by counts. A told copy is not service (the paper was not put before him), nor is
     a claim held by a man the paper does not name. `False` for a Record the store lacks. B28.06: `served_at`'s answer, not `None`."""
     return served_at(w, rid, pid) is not None
 

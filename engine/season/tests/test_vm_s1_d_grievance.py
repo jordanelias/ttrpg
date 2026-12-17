@@ -47,6 +47,8 @@ B28.38 (v14 D-23; c_feud BS-8) -- THE CHALLENGE RECORD NAMES ITS GROUNDS.
 
 from __future__ import annotations
 
+import dataclasses
+
 import pytest
 
 from engine.dice_engine.dice_engine import DEGREE_LABEL, DEGREE_ORDINAL, Degree
@@ -60,6 +62,7 @@ from ..loop.driver import SeasonDriver, mint_token
 from ..queries import person_q, world_q
 from ..seam import Resolution
 from ..state.carriers import Act, Claim, Question, is_clock_stage
+from ._gov_fixtures import see
 from .test_in10_record_operands import _resolve
 from .test_in12_covenant import DUKE, OTHER, _world
 
@@ -73,11 +76,12 @@ def _deed(p, n: int, when: int) -> None:
 
 
 def _scene(seed: int = 1):
-    """The Duke, a man of doctrine, saw the King forge a record; the two stand together."""
+    """The Duke, a man of doctrine, who knows the King, saw him forge a record; the two stand together."""
     w, d = _world()
     w.world_seed = seed
     p = w.persons[DUKE]
     p.pursuits = {"doctrine": 5}
+    p.ledger.append(Claim("c_knows_b28", DUKE, OTHER, person_q.KNOWN_PERSON_CLAIM["predicate"], True, 0, "firsthand", 80, "own"))   # he knows the King (`known_persons`)
     _deed(p, 0, w.tick)
     return w, d
 
@@ -109,19 +113,33 @@ def test_forgive_resolves_at_three_bands_and_ending_bands_clear_the_dispute():
         if band in ENDING:
             assert not person_q.holds_dispute(p, OTHER), (seed, band, "the mark is not read")
             assert not _forms(w), (seed, band, "a forgiven wrong still forms a forgiveness")
-            assert person_q.forgiven_since(p, OTHER) == (w.tick, 0.0), (seed, band)
+            assert person_q.forgiven_since(p, OTHER) == (((w.tick, 0), 0.0),), (seed, band)
         elif band == BANDS[Degree.PARTIAL]:
             assert person_q.deeds_judged(p, OTHER)[0] == judged * 0.5, (seed, judged, person_q.deeds_judged(p, OTHER))
         else:
             assert [e.kind for e in out] == ["forgive.failed"], (seed, [e.kind for e in out])
             assert person_q.deeds_judged(p, OTHER)[0] == judged and person_q.holds_dispute(p, OTHER), seed
-            assert person_q.forgiven_since(p, OTHER) is None, seed
-        # A LATER DEED is no deed forgiven: done after the mark, it is judged in full.
+            assert person_q.forgiven_since(p, OTHER) == (), seed
+        # A LATER DEED is no deed forgiven: done after the mark, it is judged in full -- in a later lap of the SAME season too (the mark's reach is the landing
+        # order `(when, lap)` of what he held, not the season tick alone).
+        if band in ENDING:
+            _deed(p, 2, w.tick)
+            p.ledger[-1] = dataclasses.replace(p.ledger[-1], lap=1)
+            assert person_q.holds_dispute(p, OTHER), (seed, band, "a wrong done later in the same season was forgiven")
+            p.ledger.pop()
         _deed(p, 1, w.tick + 1)
         assert person_q.holds_dispute(p, OTHER), (seed, band, "a deed after the mark was forgiven too")
         checked += 1
     assert checked >= 20
     assert len(bands) >= 3, bands
+    assert BANDS[Degree.PARTIAL] in bands, (bands, "the halving assertion above never ran")
+    # NEVER HIMSELF: a wrong of his own in his own ledger is no grudge to let go (`opening_set` offers every person as a referent, himself too).
+    w, d = _scene()
+    p = w.persons[DUKE]
+    p.ledger.append(Claim("c_self", DUKE, DUKE, WRONG, True, w.tick, "firsthand", 100, "own"))
+    assert person_q.holds_dispute(p, DUKE), "fixture: a dispute held against himself"
+    q = Question("q:b28.self", "claim_landed", (DUKE,), None)
+    assert not [c for c in opening_set(p, assemble(p, q, 12), q, w.fixtures) if c.verb == "forgive" and c.subject == DUKE]
 
 
 def test_the_mark_leaves_stance_toward_unchanged(monkeypatch):
@@ -137,13 +155,30 @@ def test_the_mark_leaves_stance_toward_unchanged(monkeypatch):
     other_before = (person_q.stance_toward(other, DUKE), person_q.held_against(other, DUKE))
     out = _forgive(w, d, "b28_m")
     assert [e.kind for e in out] == ["stance.moved"], [e.kind for e in out]
-    marks = [row for row in p.stance if len(row) == 5]
-    assert marks == [(OTHER, 0.0, 0.0, w.tick, 0.0)], p.stance
-    assert [row for row in p.stance if len(row) != 5] == rows_before, "the mark moved a row it does not own"
+    marks = [row for row in p.stance if person_q._is_mark(row)]
+    assert marks == [(OTHER, 0.0, 0.0, w.tick, 0.0, 0)], p.stance      # (when, lap) of the newest deed he held: the planted one
+    assert [row for row in p.stance if not person_q._is_mark(row)] == rows_before, "the mark moved a row it does not own"
     assert person_q.stance_toward(p, OTHER) == toward and person_q.held_against(p, OTHER) == against == ()
     assert person_q.held_against(p, "p_low") == low, "a row against another referent moved"
     assert (person_q.stance_toward(other, DUKE), person_q.held_against(other, DUKE)) == other_before
-    assert person_q.forgiven_since(other, DUKE) is None
+    assert person_q.forgiven_since(other, DUKE) == ()
+
+
+def test_a_larger_grudge_is_harder_to_let_go_and_only_while_the_step_is_on():
+    """S1-D's falsifier on the SHIPPED step: the Failure count over 60 seeds rises from one wrong held to four (a band distribution that does not move when
+    `grievance` moves is the failure); the control, `grievance_step` 0, reads the same count at both sizes."""
+    def failures(deeds, step=None):
+        n = 0
+        for seed in range(60):
+            w, d = _scene(seed)
+            if step is not None:
+                w.fixtures = w.fixtures.sweep("grievance_step", step)
+            for i in range(1, deeds):
+                _deed(w.persons[DUKE], i, w.tick)
+            n += _forgive(w, d)[0].degree == BANDS[Degree.FAILURE]
+        return n
+    assert failures(4) > failures(1), "the grudge's size moved nothing"
+    assert failures(4, 0.0) == failures(1, 0.0), "the control must not move with the size"
 
 
 # ======================================================================================
@@ -175,7 +210,9 @@ def _ripen(w, d):
 
 
 def test_challenges_carry_two_or_more_force_values_and_a_stakes():
-    stakes = sorted(c.operands.get("stakes") for c in _challenges(_scene()[0]))
+    w = _scene()[0]
+    see(w, DUKE, OTHER, w.tick)      # `challenge`'s `with` cell: the King, whom the Duke knows, is offered only once the Duke has seen him
+    stakes = sorted(c.operands.get("stakes") for c in _challenges(w))
     assert stakes == sorted(CHALLENGE_TERMS), stakes          # one Candidate per term, none with `stakes: None`
     forces, checked = set(), 0
     for seed in range(20):
@@ -318,8 +355,8 @@ def _duel(w, d, stakes="death", key="b28_d", serve=False):
 
 
 def _marks(w) -> dict:
-    """Every forgiveness mark in the world, `{holder: [row, ...]}` (rows of length 5, `person_q.forgiven_since`'s)."""
-    return {pid: [row for row in p.stance if len(row) == 5] for pid, p in w.persons.items() if any(len(row) == 5 for row in p.stance)}
+    """Every forgiveness mark in the world, `{holder: [row, ...]}` (`person_q._is_mark`'s rows, `person_q.forgiven_since`'s)."""
+    return {pid: [row for row in p.stance if person_q._is_mark(row)] for pid, p in w.persons.items() if any(person_q._is_mark(row) for row in p.stance)}
 
 
 def test_a_decided_duel_closes_the_dispute_both_ways(challenge_at):
@@ -340,8 +377,8 @@ def test_a_decided_duel_closes_the_dispute_both_ways(challenge_at):
         else:
             for p in standing:
                 assert not person_q.holds_dispute(w.persons[p], pair[p]), (seed, ending, p, "the mark is not read")
-                assert person_q.forgiven_since(w.persons[p], pair[p]) == (w.tick, 0.0), (seed, p)
-            assert _marks(w) == {p: [(pair[p], 0.0, 0.0, w.tick, 0.0)] for p in standing}, (seed, _marks(w))   # nobody else, nothing else
+                assert person_q.forgiven_since(w.persons[p], pair[p]) == (((w.tick, 0), 0.0),), (seed, p)   # (when, lap) of the planted deed
+            assert _marks(w) == {p: [(pair[p], 0.0, 0.0, w.tick, 0.0, 0)] for p in standing}, (seed, _marks(w))   # nobody else, nothing else
             # A LATER DEED is a wrong again.
             for p in standing:
                 w.persons[p].ledger.append(Claim(f"c_b28_later_{p}", p, pair[p], WRONG, True, w.tick + 1, "firsthand", 100, "own"))
