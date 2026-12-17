@@ -115,7 +115,7 @@ def test_a_scaled_territory_reads_base_times_scale_and_an_unscaled_one_its_base(
     for arm in ("drawn", "control"):
         for w in (plain, scaled):
             if arm == "control":
-                w.fixtures = w.fixtures.sweep("season_factor_draw", ())
+                w.fixtures = w.fixtures.sweep("season_factor_draw", ()).sweep("season_spell_draw", ())      # B98.29: the spell needs the table
         for tick in range(4):
             plain.tick = scaled.tick = tick
             base = world_q.season_factor_of(plain, t4)

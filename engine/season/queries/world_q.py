@@ -1781,7 +1781,7 @@ def cohorts_told_of(w: World, o) -> list[str]:
     for an Observation `o` of `stores:<kind>` about a settlement that `requisitionable` (the one owner of the stocked test) reads stocked at the level it reports, every cohort (`Person.is_cohort`)
     living under another settlement of the same territory (`enclosing_territory`), sorted; `[]` for any other read. `loop/witness.py`'s seat-purview deposit adds them to `governors_of`'s, so a
     short cohort holds a claim about a stocked neighbour and `places_named` can name it. STOCKED ONLY, so a fed cohort is never told the short town and offered to settle in the famine (CHOOSER-034's
-    inversion); a rung's own cohorts are in the fan as witnesses already."""
+    inversion); a rung's own cohorts are in the fan as witnesses already. `requisitionable` reads the `default_store_kind`, so only that kind's report ever reaches a sibling cohort."""
     stem, _sep, kind = str(o.predicate).partition(":")
     rung = w.rungs.get(o.subject)
     terr = enclosing_territory(w, o.subject)
@@ -3280,6 +3280,7 @@ def entry_reading(w: World, rung_id: str, faction: str) -> Optional[str]:
             if e.kind not in _MARCH_ENTRY_KINDS or a.via is None or a.payload.get("subject") != rung_id or seat_faction(w, a.via) != faction:
                 continue
         elif a.verb == "move":
+            # the entrant's faction is read NOW (`faction_holding`, the mover's sole commit): a mover who changed faction since the draw no longer matches his reading
             if (e.kind != _MOVE_ARRIVAL or not _tagged(e, ENTRY_TAG) or a.payload.get("to") != rung_id
                     or faction_holding(w, a.actor) != faction):
                 continue
@@ -5841,7 +5842,7 @@ def places_named(w: World, p: Person, named: Optional[frozenset] = None) -> tupl
 
 
 def is_hidden(w: World, rung: str) -> bool:
-    """B12c.10 (`IS-B3-SE-06` (4), `proposals/v12_B11_finding_what_is_hidden.md`): IS THIS RUNG A HIDDEN PLACE -- one of `World.hidden_places`, the authored datum. The ONE reader of it."""
+    """B12c.10 (`IS-B3-SE-06` (4), `proposals/v12_B11_finding_what_is_hidden.md`): IS THIS RUNG A HIDDEN PLACE -- one of `World.hidden_places`, the authored datum. The reader of the datum for the tests and the content item; the witness, epistemic and notice sites read `w.hidden_places` directly (an empty set is their early exit)."""
     return rung in w.hidden_places
 
 

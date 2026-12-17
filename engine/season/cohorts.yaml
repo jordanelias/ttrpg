@@ -177,8 +177,7 @@ cohorts:
 # THE TEMPERAMENTS (v10 SE-06; ED-IN-0293 row 1 reading (b), the pursuit half; read by
 # `boot/realm.py::temperament_rows`, applied by `seat_cohorts`).
 # A cohort's PURSUITS are its TERRITORY'S TEMPERAMENT. Two cohorts of one territory hold the same vector
-# (declared: no spread between them is built), and a cohort gets NO goals and NO convictions
-# (`Person.conviction` stays `{}`: the conviction half is HELD, not decided against. Per-territory Piety Track start
+# (declared: no spread between them is built), and a cohort gets NO goals; its CONVICTIONS are the row's own (`conviction:`, B11F1.03/.04: every shipped row authors all three affiliations, so under `held_reading` `any` every pair of cohorts reads incompatible, H-1360), and before B11F1.04 the conviction half was HELD, not decided against ( Per-territory Piety Track start
 # values exist in quarantined tables (`conviction_track_v30.md`, `peninsular_strain_v30.md`) that disagree on T1, T2,
 # T3, T6, T13 and T14; nothing supplies an `altonia` concern member, a value for T16 (Schoenland, which holds a
 # cohort), the choice between the tables, or the rule that splits one bipolar track into unipolar intensities; and

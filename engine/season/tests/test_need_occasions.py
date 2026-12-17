@@ -122,13 +122,16 @@ def test_a_short_towns_governor_sends_relief_carrying_the_claims_amount(monkeypa
     assert found[0][0].operands["amount"] in claims and found[0][0].operands["kind"] == "grain"
     # CONTROL: the far reeve holds no claim about the town, so no transfer to it forms, let alone an occasion for one
     assert [c for c, q in _candidates(w, S.FAR_REEVE, "transfer") if c.subject == S.HUNGRY] == []
-    # THE SWEEP, and the realm line: relief judged by outcome (made, store total equal) at every worth, the governor alone sending it
+    # THE SWEEP: at every worth the transfer is made, by the governor alone, to the town, carrying the claim's amount
     hashes = {}
     for steps in (0.0, 4.5, 8.0):
         hashes[steps], made = _relief(steps)
         assert made and all(m[0] == S.REEVE and m[1] == S.HUNGRY and m[2] in claims for m in made), (steps, made)
     # CONTROL: at `occasion_steps` 0 the term returns 0.0 first, so the world is the one the parent's roster (no need rows) played
     assert _relief(0.0, rows=False, monkeypatch=monkeypatch)[0] == hashes[0.0]
+    # and at a worth above 0 the row is what moves the world: the same season without the row reads another hash (the row is not inert)
+    monkeypatch.undo()
+    assert _relief(4.5, rows=False, monkeypatch=monkeypatch)[0] != hashes[4.5], "the needy row moved nothing at the shipped worth"
 
 
 def test_the_fed_are_not_offered_migration_into_the_famine():

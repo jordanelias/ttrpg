@@ -229,8 +229,7 @@ def test_a_kept_place_is_found_less_often():
 
 def test_a_deep_search_is_noticed_more_often():
     """A co-located watcher's notice of the search (the notice draw, `epistemic.notice`) rises with the act's `effort`: over 200 world seeds the share of draws that SAW it
-    (any band above Failure) is strictly ordered across effort 0, 1, 2, and at no seed does a deeper search go unseen that a shallower one was seen. The control: at `notice_arm: off`
-    nothing is drawn."""
+    (any band above Failure) is strictly ordered across effort 0, 1, 2, and at no seed does a deeper search go unseen that a shallower one was seen."""
     from engine.season.data.rosters import WITNESS_CHANNELS
     from engine.season import epistemic
     seen = {}

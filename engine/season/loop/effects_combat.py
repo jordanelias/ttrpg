@@ -28,7 +28,7 @@ from ..data.requires import Observation
 from ..data.verbs import VERB_CAPABILITY, VERB_TABLE, VOCATION_SOURCED, VOCATIONS
 from ..gaps import Unspecified
 from ..queries.person_q import HAND_PREDICATE, forgiveness_mark, grievance_fade, held_against, holds_dispute
-from ..queries.world_q import BODY_STEM, DETAIN_KIND, ancestry, army_commander, arrival_entry, faction_holding, field_defender, garrison_sites, withdrawal_rung, holder_faction_of, home_of, passage_granted, restrained
+from ..queries.world_q import BODY_STEM, DETAIN_KIND, ancestry, army_commander, arrival_entry, faction_holding, field_defender, garrison_sites, withdrawal_rung, home_of, restrained
 from ..seam.ladder import party_degree
 from ..seam.wrappers.pool import pool_pair, untrained
 from ..seam.wrappers.sigma import ADVANTAGE_SOURCES, WOUNDS

@@ -75,7 +75,7 @@ def _road_world() -> World:
     with three people: `p_far` who set out from S-001 at tick 2 and stands in S-013, `p_near` who moved inside the first territory, and `p_home` who holds no
     leg. `w.tick` is 3. The weather draw is at its control: `season_factor_draw` swept to `()` (no table; the season factor is 1.0 every season), since
     the shipped table draws a season's factor and the road's odds would otherwise read the weather as well as the road."""
-    w = World(0, DEFAULT_FIXTURES.sweep("road_hazard", "on").sweep("season_factor_draw", ()), event_kinds=EVENT_KINDS)
+    w = World(0, DEFAULT_FIXTURES.sweep("road_hazard", "on").sweep("season_factor_draw", ()).sweep("season_spell_draw", ()), event_kinds=EVENT_KINDS)
     path = [settlement_rung_id(s) for s in geo_data.route_over("S-001", "S-013")[0]]
     assert len(path) == 6 and path[0] == START and path[-1] == STOP
     w.rungs["r_realm"] = Rung("r_realm", "realm", stores=None)

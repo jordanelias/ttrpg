@@ -219,7 +219,7 @@ def test_a_move_of_an_armed_man_into_held_land_takes_the_entry_draw():
     CONTROLS, each one change from the treated arrival: `entry_draw: off` (no ending, every entry occupies), a man who bears no arms, and a destination
     the Crown holds or nobody does: none carries a reading."""
     base = build_realm(0)
-    readings, arrivals = set(), 0
+    readings, arrivals, arrived = set(), 0, {}
     for seed in range(40):
         w = _copy(base)
         w.world_seed = seed
@@ -247,4 +247,8 @@ def test_a_move_of_an_armed_man_into_held_land_takes_the_entry_draw():
             c.world_seed = seed
             cev = _move(c, dest=dest)
             assert not any(world_q._tagged(e, world_q.ENTRY_TAG) for e in cev) and world_q.entry_reading(c, dest, CROWN) is None, (dest, seed)
+            arrived[dest] = arrived.get(dest, 0) + (1 if [e.kind for e in cev] == ["travel.moved"] else 0)
     assert arrivals >= 10 and readings == {world_q.ENTRY_AGGRESSION, world_q.ENTRY_TRESPASS}, (arrivals, readings)
+    # the own-faction control must observe ARRIVALS, not turned-back moves; the unheld town is refused at admission for this mover at every seed (`arrived` reads 0 there), so
+    # its no-draw reading is not evidence about an arrival and is kept only as the refusal's own control (a Failure/blocked move carries no reading)
+    assert arrived.get(OWN_TOWN, 0) >= 5, ("the own-faction control must observe arrivals, not turned-back moves", arrived)

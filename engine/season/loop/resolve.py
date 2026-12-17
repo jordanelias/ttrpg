@@ -786,8 +786,9 @@ def _fold(self, w: "World", token: Token, a: Act,
     # subject's `observed` (by receipt identity) and the fight's `ending` (`_apply_write`).
     carried: dict = {}
     # SC-P1 (B05.18): a margin provider's contest leaves the roll that decided it on EVERY Event the act's loop below stamps,
-    # the Failure band's included (`changed` empty there); a scene's own `ending` replaces it in `_apply_write` (never both:
-    # a result is a scene's or a margin's). `()` for every act no margin graded.
+    # the Failure band's included (`changed` empty there); a scene's own `ending` replaces it in `_apply_write` (a fight's and a march's results are scenes, not margins), and a journey's entry
+    # reading (F2, `move`) is APPENDED to the margin: the two share the keys `levels` and `terms`, so `harness/chronicle.py::_rolled` (which wants the key set
+    # to equal `MARGIN_ENDING`) skips that act's roll line, and a `dict(event.ending)` read sees the entry's `levels`/`terms`; `entry` is the unique key. `()` for every act no margin graded.
     _roll = _margin_ending(resolution) or _sitting
     if _roll:
         carried["ending"] = _roll
@@ -1734,8 +1735,8 @@ def _apply_write(self, w: "World", token: Token, a: Act, kind: str, fld: str, ef
         if carried is not None and s.observed:
             carried.setdefault("observed", {})[id(_r)] = s.observed
     # CP-T03-02: the fight's per-party ending (`Change.ending`), for the fold's success Events.
-    # F2: a journey's entry reading (`world_q.arrival_entry`) rides AFTER the margin the draw left (`_margin_ending`, already in `carried`): a result is a
-    # scene's or a margin's, never both, so every other effect's ending still finds `carried` empty and replaces it as before.
+    # F2: a journey's entry reading (`world_q.arrival_entry`) rides AFTER the margin the draw left (`_margin_ending`, already in `carried`): a fight's or a
+    # march's result is a scene's, not a margin's, so their ending still finds `carried` empty and lands as before; a `move`'s own task draw IS a margin result, so its Event carries both.
     if carried is not None and change.ending:
         carried["ending"] = carried.get("ending", ()) + change.ending
     if carried is not None and change.causes:      # B27.34: the Events the write was occasioned by, appended to the success Events' causes
