@@ -814,6 +814,32 @@ CASE_KIND = "case"
 if CASE_KIND not in RECORD_KIND_KEYS:
     raise Unspecified(f"`rosters.yaml: record_kinds` has no {CASE_KIND!r}", "rosters.yaml -- record_kinds",
                       needs=f"a `{CASE_KIND}: []` row, or `open_case`, `forge` and `determine`'s `case` conjunct retired", law="v12 B24a.05 (CR-61) -- the case file is a Record of kind `case`")
+# v12 B26.07 (`14_VERBS_MATERIAL_D` §2): THE `record_kinds` MEMBER A WRITTEN ACCOUNT IS, and the key its `Said` rides under -- named once for the mint
+# (`loop/effects_information.py::_eff_create_record`) and its holder's told deposit (`loop/witness.py`). Refused at import if the roster stops carrying it.
+ACCOUNT_KIND = "account"
+ACCOUNT_SAID_KEY = "said"
+if ACCOUNT_SAID_KEY not in RECORD_KIND_KEYS.get(ACCOUNT_KIND, ()):
+    raise Unspecified(f"`rosters.yaml: record_kinds` has no {ACCOUNT_KIND!r} carrying {ACCOUNT_SAID_KEY!r}", "rosters.yaml -- record_kinds",
+                      needs=f"an `{ACCOUNT_KIND}: [terms, {ACCOUNT_SAID_KEY}]` row, or `create_record`'s account branch retired",
+                      law="v12 B26.07 -- an account is a paper that says what its writer held")
+# v12 B26.09 (`14_VERBS_MATERIAL_D` §3): THE PAPERS A `forge` COPIES (`rosters.yaml: forgeable_kinds`) AND THE KEY OF EACH THE COPY LIES ABOUT (`forged_key`: the person it names, the act's `to`).
+# Read by `queries/world_q.py::papers_held` (what `forge` forms on) and `loop/effects_information.py::_eff_forge` (the key it sets). Refused at import where a forgeable kind is no
+# `record_kinds` member, has no forged key, or its forged key is none of the kind's keys: the copy would be refused by `Record.__post_init__`, or lie about nothing.
+FORGEABLE_KINDS = roster("forgeable_kinds")
+FORGED_KEY = roster_map("forged_key", "values")
+_forge_bad = sorted(k for k in FORGEABLE_KINDS if k not in RECORD_KIND_KEYS or FORGED_KEY.get(k) not in RECORD_KIND_KEYS.get(k, ())) \
+    + sorted(k for k in FORGED_KEY if k not in FORGEABLE_KINDS)
+if _forge_bad:
+    raise Unspecified(f"`rosters.yaml: forgeable_kinds` / `forged_key` disagree with `record_kinds` on {_forge_bad!r}", "rosters.yaml -- forgeable_kinds, forged_key",
+                      needs="each forgeable kind a `record_kinds` member whose `forged_key` row names one of its keys, and no `forged_key` row for a kind not forgeable",
+                      law="v12 B26.09 -- a forgery lies about one key the kind carries")
+# R04.c7: AND THE KEY IT LIES ABOUT IS ONE A READER READS -- a value of the kind's `record_sourced_operands` row (`data/requires.py::RECORD_SOURCED_OPERANDS`, read here off the raw
+# map because `requires` imports this module), so the false name reaches an operand a holder's act binds; a lie about a key no reader reads moves nothing.
+_forge_unread = sorted(k for k in FORGEABLE_KINDS if FORGED_KEY.get(k) not in set(roster_map("record_sourced_operands", "values").get(k, {}).values()))
+if _forge_unread:
+    raise Unspecified(f"`rosters.yaml: forged_key` names a key no `record_sourced_operands` row reads for {_forge_unread!r}", "rosters.yaml -- forged_key, record_sourced_operands",
+                      needs="each forgeable kind's forged key a value of that kind's `record_sourced_operands` row",
+                      law="R04.c7 -- a forgery lies about the key a reader takes an operand from, or it misleads nobody")
 # THE TWO ROSTERS OF WHO LEARNS A DOCUMENT'S CONTENT WITHOUT HOLDING IT, one shape: `{record_kinds member: verbs whose mint of
 # that kind the roster covers}`. `read_to_addressee` (B11 lane A) is "put to the addressee's face": the content reaches a witness
 # the document is ADDRESSED TO. `proclaimed` (B21.17, A-21) is "made public": the content reaches EVERYONE who learns of the
@@ -2107,6 +2133,12 @@ def forge_quality_at(degree: Optional[str]) -> Optional[int]:
 # v9 FI-03: the deed kinds whose Events an inquiry can uncover (`epistemic.trail_of`). Checked against
 # the verb table's deed kinds at import, in `data/verbs.py::_check_covert_kinds` (the table loads there).
 COVERT_KINDS = roster("covert_kinds")
+# R04.c7: the covert kinds that make a paper FALSE (`queries/person_q.py::doubted`, `impeaches`); a burning is covert and falsifies nothing.
+FALSIFYING_KINDS = roster("falsifying_kinds")
+if not FALSIFYING_KINDS <= COVERT_KINDS:
+    raise Unspecified(f"`rosters.yaml: falsifying_kinds` names {sorted(FALSIFYING_KINDS - COVERT_KINDS)!r}, no `covert_kinds` member", "rosters.yaml",
+                      needs=f"members of {sorted(COVERT_KINDS)}",
+                      law="R04.c7 -- a paper is known false through a covert deed done to it; a kind no trail carries is a falsehood nobody can learn")
 # v12 B25.23: the deed kinds whose untold claim records a deed done to its holder (`queries/person_q.py::done_to_holder`). Checked against the verb
 # table's UNPAIRED deed kinds at import, in `data/verbs.py::_check_done_to_holder` (the table loads there).
 DONE_TO_HOLDER = roster("done_to_holder")
@@ -2375,6 +2407,29 @@ if not AMOUNT_SHARES or any(not (isinstance(s, str) and s.isdigit() and 1 <= int
         f"`amount_shares` is {list(AMOUNT_SHARES)!r}", "rosters.yaml -- amount_shares",
         needs="a non-empty roster of strings, each a whole number of per-mille from 1 to 1000",
         law="B12b.19 -- a share is a part of a stock handed over (A-56); a member no arithmetic can apply would be a choice nothing performs")
+# B26.01 (`19_LACUNA_questioning_has_an_approach_and_a_cost`; A-25): HOW HARD A QUESTIONER PRESSES, a payload key (`QUESTIONING_KEY`) `interview` and `interrogate` carry as a choice.
+# Ordered, because `choice_sourced` fans the Candidates in this order; exactly `calm` (the default and the control: no level) and `press`. Refused at import for any other roster.
+QUESTIONING_LEVELS = roster("questioning_levels", ordered=True)
+QUESTIONING_KEY = "questioning"
+CALM, PRESS = "calm", "press"
+if tuple(QUESTIONING_LEVELS) != (CALM, PRESS):
+    raise Unspecified(
+        f"`questioning_levels` is {list(QUESTIONING_LEVELS)!r}", "rosters.yaml -- questioning_levels",
+        needs=f"exactly [{CALM}, {PRESS}], in that order",
+        law="B26.01 -- the two names are the approach's semantics (a press brings a level and costs regard; a calm brings neither) and the first is the default")
+
+#: B26.01 (R-19-10): the predicate of the one claim a questioned man holds of being asked, `(questioner, questioned_about, <the question's subject>)` (`loop/witness.py`); a `person_predicates` member.
+QUESTIONED_ABOUT = "questioned_about"
+if QUESTIONED_ABOUT not in PERSON_PREDICATES:
+    raise Unspecified(f"`person_predicates` {list(PERSON_PREDICATES)!r} lacks {QUESTIONED_ABOUT!r}", "rosters.yaml -- person_predicates",
+                      needs=f"{QUESTIONED_ABOUT!r} among the members", law="B26.01 -- the deposit's predicate is the roster's, as every claim's vocabulary is")
+
+
+def pressed(payload) -> bool:
+    """WHETHER AN ACT'S PAYLOAD CARRIES `questioning: press` -- the one reader of the key, for the `approach` source, the regard cost and the questioned man's own read."""
+    return isinstance(payload, dict) and payload.get(QUESTIONING_KEY) == PRESS
+
+
 # B15.08 (PHY_A A3): THE PAYLOAD KEY A VIOLENCE DECLINE SETS -- the context of violence that admitted a `fight`'s subject
 # (`decision/options.py::opening_set`), read by `seam/wrappers/combat.py::combat_input` for the terms (`rosters.yaml:
 # context_terms`). Its range is the names of `options.py::VIOLENCE_CONTEXT_READERS` (`data/` imports no `decision/`, so
@@ -3151,7 +3206,7 @@ PERSON_SIDE_TRIGGERS = ("ci_pursuit_gain_on", "ci_church_decline_on", "turmoil_v
 def _load_occasion_answers(raw) -> dict:
     """v14 B48.02 (D-5): `rosters.yaml: rosters.occasion_answers` -> `{occasion: {answered_by, slot, needs, steps, narrows}}`, the defaults applied (`slot` `subject`,
     `needs` `none`, `steps` `None`: the row carries no worth of its own; `narrows` `False`). Refused at load: a row that is no mapping, a key beyond `answered_by`/`slot`/
-    `needs`/`steps`/`narrows`, `answered_by:` that is not a non-empty list of names, `slot:` that is not a string, `needs:` outside `none`/`shortfall`, `steps:` that
+    `needs`/`steps`/`narrows`, `answered_by:` that is not a non-empty list of names, `slot:` that is neither a string nor a non-empty list of strings (B51.15: stored as a tuple of keys, one or several), `needs:` outside `none`/`shortfall`, `steps:` that
     is not a finite number >= 0. Whether each verb is a row is `decision/choose.py`'s, and whether each key names a term `queries/world_q.py`'s (neither
     is read here, `_load_triggers`' rule). `{}` for no block.
     v14 B49.02: `narrows:` (a boolean, default false; any other value is refused, and `true` on a `slot:` other than `subject` is refused, since formation narrows the
@@ -3170,16 +3225,17 @@ def _load_occasion_answers(raw) -> dict:
         narrows = row.get("narrows", False)
         if not (isinstance(vs, list) and vs and all(isinstance(v, str) for v in vs)):
             bad.append(f"{occasion!r}: `answered_by:` {vs!r} is not a list of verb names")
-        elif not isinstance(slot, str):
-            bad.append(f"{occasion!r}: `slot:` {slot!r} is not a slot name")
+        elif not (isinstance(slot, str) or (isinstance(slot, list) and slot and all(isinstance(s, str) for s in slot))):
+            bad.append(f"{occasion!r}: `slot:` {slot!r} is not a slot name or a non-empty list of slot names")
         elif needs not in ("none", "shortfall"):
             bad.append(f"{occasion!r}: `needs:` {needs!r} is not `none` or `shortfall`")
         elif steps is not None and not is_nonneg_number(steps):
             bad.append(f"{occasion!r}: `steps:` {steps!r} is not a finite number >= 0")
-        elif not isinstance(narrows, bool) or (narrows and slot != "subject"):
+        elif not isinstance(narrows, bool) or (narrows and slot not in ("subject", ["subject"])):
             bad.append(f"{occasion!r}: `narrows:` {narrows!r} is not a boolean, or is true on a `slot:` other than `subject`")
         else:
-            out[occasion] = {"answered_by": tuple(vs), "slot": slot, "needs": needs, "steps": None if steps is None else float(steps), "narrows": narrows}
+            out[occasion] = {"answered_by": tuple(vs), "slot": (slot,) if isinstance(slot, str) else tuple(slot), "needs": needs,
+                             "steps": None if steps is None else float(steps), "narrows": narrows}
     if bad:
         raise Unspecified("`rosters.yaml: rosters.occasion_answers` refused: " + "; ".join(bad), "rosters.yaml -- rosters.occasion_answers",
                           needs="`<occasion>: {answered_by: [verb, ...], slot: subject, needs: none, steps: <number >= 0>}`",

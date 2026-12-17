@@ -220,7 +220,13 @@ def _crime(crime: bool, lords: bool = False):
     d = SeasonDriver(w)
     hear(w, "p_mid", FAC)
     verb, kind = ("forge", "record.forged") if crime else ("create_record", "record.created")
-    assert [e.kind for e in step(w, d, Act("deed", "p_mid", verb, payload={"subject": FAC}))] == [kind]
+    payload = {"subject": FAC}
+    if crime:       # v12 B26.09: `forge` copies a paper he holds -- a sheet planted in the clerk's hand
+        from engine.season.state.carriers import Record
+        w.records["rec:deed_seed"] = Record("rec:deed_seed", "Hh", "faction_sheet", subject_matter={"proposition": FAC, "members": [], "holdings": [], "seats": [], "head": None}, stages=[])
+        w.add_tenure(Tenure("t_hold_deed_seed", "p_mid", "rec:deed_seed", "hold", since=0))
+        payload = {"subject": "rec:deed_seed", "to": "p_mid"}
+    assert [e.kind for e in step(w, d, Act("deed", "p_mid", verb, payload=payload))] == [kind]
     w.tick += 1
     return w, d
 

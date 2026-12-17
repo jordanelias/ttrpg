@@ -4129,7 +4129,7 @@ rows:
     site:      "Fixtures estimate_window_seasons, read by `engine/season/harness/storybar.py::estimates` into `queries/person_q.py::recent_claims` (a whole number >= 1, else it raises)"
     sweep:     ["estimate_window_seasons 1 (the newest season only)", "estimate_window_seasons 4", "estimate_window_seasons 20 (SHIPPED)"]
     unblocks:  "R7's explanation surface (§C.11: what a character is shown is his own estimate), read today by the STORY-BAR instrument; stability's inputs about a seat's rung wait on shortfall claims reaching governors (CARRY-SHORTFALL, H-160)"
-    cite:      "MEASURED at v9 IN-23 by the STORY-BAR (`python -m engine.season.harness.storybar --base-seed 0 --n 1 --seasons 2 --arms off off`): legitimacy over 2,028 / 1,776 (person, seat-holder) pairs, mean 0.030 / 0.031, min -4.068 / -4.229, max 5.379 / 5.520, 167 / 158 distinct values; stability over 546 / 518 (person, office rung, vacant offices' included) pairs reads 0 for every pair both seasons -- no person holds a dominance-kind or shortfall claim about any seat's rung in two seasons (every such claim held is about a person-scale rung, 15 of 74 persons hold one), so the stability estimate is DEGENERATE at the seat rungs today. LIMITS, stated: (1) the window anchors on the person's own NEWEST claim, so a person who learns nothing new never ages out, and a told copy is restamped `when = w.tick` at deposit (`loop/witness.py`, the told-claim constructor), so retold old news re-enters the window as fresh; (2) the window arms 4 and 20 were never run in a realm and are identical by construction at <= 3 seasons; the committed instrument is the storybar CLI, which reports spreads only. FALSIFIERS, run: `engine/season/tests/test_in23_legitimacy_stability.py`. THE LADDER (`CLAUDE.md` section 0): not superseded; not irrelevant (#457 CARRY-STABILITY); R7 is the design document and gives no window; precedent `H-40`/`H-09` for the window's derivation; so injected and swept"
+    cite:      "MEASURED at v9 IN-23 by the STORY-BAR (`python -m engine.season.harness.storybar --base-seed 0 --n 1 --seasons 2 --arms off off`): legitimacy over 2,028 / 1,776 (person, seat-holder) pairs, mean 0.030 / 0.031, min -4.068 / -4.229, max 5.379 / 5.520, 167 / 158 distinct values; stability over 546 / 518 (person, office rung, vacant offices' included) pairs reads 0 for every pair both seasons -- no person holds a dominance-kind or shortfall claim about any seat's rung in two seasons (every such claim held is about a person-scale rung, 15 of 74 persons hold one), so the stability estimate is DEGENERATE at the seat rungs today. LIMITS, stated: (1) the window anchors on the person's own NEWEST claim, so a person who learns nothing new never ages out, and a told copy is restamped `when = w.tick` at deposit (`loop/witness.py`, the told-claim constructor), so retold old news re-enters the window as fresh; (2) the window arms 4 and 20 were never run in a realm and are identical by construction at <= 3 seasons; the committed instrument is the storybar CLI, which reports spreads only. FALSIFIERS, run: `engine/season/tests/test_in23_legitimacy_stability.py`. THE LADDER (`CLAUDE.md` section 0): not superseded; not irrelevant (#457 CARRY-STABILITY); R7 is the design document and gives no window; precedent `H-40`/`H-09` for the window's derivation; so injected and swept READ at B44.R1 (R04.c7, `build_realm(s)` two seasons, `PYTHONHASHSEED=0`, `harness/storybar.py::estimates` at `estimate_window_seasons` 1 and 4 by a scratch sweep, run once, not kept; reading @c2e7cd38d): legitimacy pairs 2838 at every seed; w=1 / w=4: seed 0 mean 0.0162 / 0.0201, min -4.9772 / -4.9544, max 10.3232 / 10.3232, distinct 297 / 418; seed 1 mean 0.0214 / 0.0340, min -5.0 / -5.0, max 10.0 / 10.8504, distinct 145 / 266; seed 2 mean 0.0163 / 0.0208, min -5.0 / -5.0, max 10.5763 / 10.5763, distinct 158 / 313. stability pairs 1118 / 1290 / 1118 (seeds 0, 1, 2), mean 0.0, min 0, max 0, distinct 1 at BOTH arms, every seed (H-224's measured degeneracy holds). Legitimacy differs between w=1 and w=4 (distinct values rise 297 to 418, 145 to 266, 158 to 313): some person holds claims from both seasons, so the window arm is not identical by construction at two seasons once the claims span both."
     source:    "v9 IN-23 (`workplans/valoria_master_workplan_v9_part5.md`), #457 `:163` (`proposals/2026-10-04-forcing-churn-and-the-story-bar.md`), ruling R7, batch B-U"
 
   - id:        H-225
@@ -5147,18 +5147,6 @@ rows:
     unblocks:  "a found lead that stays an occasion until acted on or marked cold"
     cite:      "MEASURED: the author re-ran the fixture (0 of 4 seasons; positions by round); the 2 of 6 and 2 of 20 counts are the agents' (slices S2 and S3). Neighbours: H-54 (within-tier hash order), H-122 (what a deposit carries). CARRIER (v16 S-R02.03, row of track R02.ch): the owners `queries/world_q.py::attention_key` and `questions_for` are in R02.ch's write set; the finding-question lapse is read after the slate repair (R08.in/1), as a close reading, and no edit is made to either function by R02.ch."
     source:    "premise-check run over the fieldwork / investigation / exploration subsystem, 2026-11-07, branch ccr-6c82ac30-bmifse (no PR number yet), slice S2, S3; the premise sentences are the author's rendering of the subject name [ASSUMPTION]. MEASURED by read-only agent runs; the author re-ran only: the 4-season fixture run and the per-round positions. Reproduce by the call described, not by any scratch script."
-  - id:        H-318
-    tier:      1
-    hole:      "EVENT KINDS THAT DO NOT SAY WHAT HAPPENED (premise-check, inquiry and conversation). `finding.none` is emitted for a refusal (absent, wrong kind of matter), for a task too hard or a pool of 0, and for a rolled Failure; only `degree` (None versus Failure) and the Observation differ, and a too-hard task shows an empty Observation. `finding.made` states that an inquiry succeeded, not that anything was found: `interview`, `reconstruct` and `thread_read` emit it with no degree. A self-tell is refused as `news.untold` with both conjuncts shown true. `argument.refused` covers four causes under one kind, and a self-argument shows no reason. A reader of the log cannot tell 'looked and found nothing' from 'could not look'."
-    kind:      "NAME"
-    owner:     "the `emits` and `emits_on_refusal` columns of `engine/season/verb_table.yaml` for the inquiry verbs, `tell` and `argue`; the refusal path in `engine/season/loop/resolve.py`"
-    grade:     "measured"
-    default:   "none"
-    site:      ""
-    sweep:     []
-    unblocks:  "a record that says why an inquiry or conversation did not yield"
-    cite:      "MEASURED by six agents, not re-run by the author. Neighbours: H-111 (a refusal propagates as news; a failure leaves no trace), H-269 (a Partial argue logged as won), H-33 and H-75 (the `presence` alternative always declines), H-284 (a social contest's event omits the margin and inputs). [T0.03: H-269 left the register as closed; see git history]"
-    source:    "premise-check run over the fieldwork / investigation / exploration subsystem, 2026-11-07, branch ccr-6c82ac30-bmifse (no PR number yet), slice S1, S2, S3, S5, S6, S8; the premise sentences are the author's rendering of the subject name [ASSUMPTION]. MEASURED by read-only agent runs; the author re-ran only: nothing (the agents' figures). Reproduce by the call described, not by any scratch script."
   - id:        H-319
     tier:      1
     hole:      "`research` AND `interview` DO NOT REQUIRE THE INQUIRER TO BE WHERE THE MATTER IS, AND `interview` HAS NO COUNTERPARTY GATE (premise-check, graded inquiries). `examine` and `surveil` refuse an absent inquirer (40 of 40), but a `research` by someone elsewhere got a finding in 12 of 40 worlds, and `interview` of a person far away, of oneself or of a settlement gave `finding.made` in 40 of 40 and 300 of 300 at pool 2 and at pool 30. In the seeded realm, of 71 interviews over 3 seeds, 11 were with a co-located person and 47 were `finding.none` because the subject was a settlement; interviews made with the subject elsewhere were 5 of 9 in seed 0 and 3 of 5 in seed 1. These counts predate v12 B25.02's `present` conjunct on `interview` (read the row, not these counts)."
@@ -5183,30 +5171,6 @@ rows:
     unblocks:  "offers the resolver would take"
     cite:      "MEASURED by two agents (slices S1 and S5), not re-run by the author. Neighbours: H-270 (`argue` for absent hearers), H-168 (`migrate` formed and always refused), H-300 (`give` of a writ offered to addressees who are elsewhere)."
     source:    "premise-check run over the fieldwork / investigation / exploration subsystem, 2026-11-07, branch ccr-6c82ac30-bmifse (no PR number yet), slice S1, S5; the premise sentences are the author's rendering of the subject name [ASSUMPTION]. MEASURED by read-only agent runs; the author re-ran only: nothing (the agents' figures). Reproduce by the call described, not by any scratch script."
-  - id:        H-323
-    tier:      1
-    hole:      "'TELL SOMEONE' REACHES EVERYONE IN THE ROOM (premise-check, telling). Only the addressee is contested by the roll, but every co-located person gets the same copy: a bystander was told in 18 of 18 (n=60), and 4 to 23 deposit events followed each telling in the realm. At `telling_privacy` 1.0 the bystander also holds the confided copy, and a hand-built retelling to a third person emitted `confidence.broken`. Deliberate (hearing by presence), with no safeguard."
-    kind:      "RULING"
-    owner:     "`engine/season/loop/witness.py` (the told deposit); `witness_channels` in `engine/season/rosters.yaml`"
-    grade:     "measured"
-    default:   "none"
-    site:      ""
-    sweep:     []
-    unblocks:  "a telling that reaches the person it was addressed to, or a ruling that it reaches the room"
-    cite:      "MEASURED by the agent (slice S5), not re-run by the author. Neighbours: H-197 (confidences), H-204 (the break path)."
-    source:    "premise-check run over the fieldwork / investigation / exploration subsystem, 2026-11-07, branch ccr-6c82ac30-bmifse (no PR number yet), slice S5; the premise sentences are the author's rendering of the subject name [ASSUMPTION]. MEASURED by read-only agent runs; the author re-ran only: nothing (the agent's figures). Reproduce by the call described, not by any scratch script."
-  - id:        H-324
-    tier:      1
-    hole:      "`conceal` HIDES WHO ACTS, NOT A THING THE ACTOR KNOWS, AND NO INQUIRY CAN FIND THE COVERED ACTOR (premise-check, secrecy). `_eff_conceal` mints a `cover` Record naming an alias; a chronicle claim for a far witness names the cover, while a present stranger's `seen.who` still names the actor. The act is uncontested (no strength to sweep), and `record.forged` is the only entry in `covert_kinds`, so no graded inquiry can uncover a cover; the opposite act is absent."
-    kind:      "NAME"
-    owner:     "`engine/season/loop/effects_information.py::_eff_conceal`; `covert_kinds` in `engine/season/rosters.yaml`"
-    grade:     "measured"
-    default:   "none"
-    site:      ""
-    sweep:     []
-    unblocks:  "a hiding that can be found, or a name that says it is an alias"
-    cite:      "MEASURED by the agent (slice S5), not re-run by the author. No neighbour row found by keyword search of the register."
-    source:    "premise-check run over the fieldwork / investigation / exploration subsystem, 2026-11-07, branch ccr-6c82ac30-bmifse (no PR number yet), slice S5; the premise sentences are the author's rendering of the subject name [ASSUMPTION]. MEASURED by read-only agent runs; the author re-ran only: nothing (the agent's figures). Reproduce by the call described, not by any scratch script."
   - id:        H-325
     tier:      1
     hole:      "NOTHING IS EXPLORATION: NO ACT GOES TO A PLACE ONE DOES NOT KNOW AND LEARNS WHAT IS THERE (premise-check, exploration). A search of `engine/`, `modules/` and `engine/season` (.py, .yaml, .json) for explor, scout, reconn, unfamiliar, visited, uncharted and undiscovered gave only combat, troop-type and case-file prose; the verb table has 64 verbs and none is explore, scout or discover; `Person` has no known-places field. `move` needs no prior knowledge: it executes to rungs with an empty ledger. The design head's points of interest, discovery procedure and strain at depth have no code owner."
@@ -5313,32 +5277,8 @@ rows:
     site:      ""
     sweep:     []
     unblocks:  "a warm hearer who is told more and a cold one who is told less, or a ruling that regard gates nothing here"
-    cite:      "MEASURED by two agents (slices S8 and S9), not re-run by the author. Neighbours: H-267 (`argue` only), H-179 (the credit weight), H-194."
+    cite:      "MEASURED by two agents (slices S8 and S9), not re-run by the author. Neighbours: H-267 (`argue` only), H-179 (the credit weight), H-194. [R04.c7 close: H-318, H-323, H-324, H-335, H-336, closed by S-R04.c7.02, and H-429, closed by B44.06 (proposals/2026-12-05-b44-inquiry-obstacle.md: its premise is false at this tree), left the register; see git history]"
     source:    "premise-check run over the fieldwork / investigation / exploration subsystem, 2026-11-07, branch ccr-6c82ac30-bmifse (no PR number yet), slice S8, S9; the premise sentences are the author's rendering of the subject name [ASSUMPTION]. MEASURED by read-only agent runs; the author re-ran only: nothing (the agents' figures). Reproduce by the call described, not by any scratch script."
-  - id:        H-335
-    tier:      1
-    hole:      "A SPEECH OR AN ARGUMENT CHANGES NOTHING THAT MAKES THE NEXT ONE HARDER OR EASIER, SO IT CAN BE REPEATED FREE (premise-check, conversation). Forty repeated `argue` acts took a hearer's pursuit from 0.10 to between 0.65 and 0.70 with no change of stance on either side and no fatigue; `speak` writes nothing (H-63); `matter.turned` and `matter.carried` read the same lean (0.16 each); and with the judge placed in the room the speaker's reception stayed 0.00 across 12 speeches because no deed claim reached `attributed_deeds`."
-    kind:      "MECHANISM"
-    owner:     "`engine/season/loop/effects_information.py::_eff_argue`; `engine/season/queries/world_q.py::reception`"
-    grade:     "measured"
-    default:   "none"
-    site:      ""
-    sweep:     []
-    unblocks:  "a persuasion that spends something"
-    cite:      "MEASURED by the agent (slice S8), not re-run by the author. Neighbours: H-63, H-215, H-219, H-269. [T0.03: H-269 left the register as closed; see git history]"
-    source:    "FILED UNDER SC (B11.07; the register carries no `lane:` key; filed by path under FI, re-filed as the first FI audit's §6a lists it). premise-check run over the fieldwork / investigation / exploration subsystem, 2026-11-07, branch ccr-6c82ac30-bmifse (no PR number yet), slice S8; the premise sentences are the author's rendering of the subject name [ASSUMPTION]. MEASURED by read-only agent runs; the author re-ran only: nothing (the agent's figures). Reproduce by the call described, not by any scratch script."
-  - id:        H-336
-    tier:      1
-    hole:      "NO CONVERSATION HAS STATE: NO DODGE, NO TRUST GATE, NO TURN, NO STALL (premise-check, conversation). A search of `engine/season` and `modules` for conversation, dialogue, stall, rapport, dodge, deflect, stonewall and prevaricat matched only case-file need strings. `interview` is a prompt with no reply (K-36); `argue` is lost, won (Partial) or won (Success and above); `speak` has four kinds; there is no refusal by trust and no multi-turn state. The design head's Dialogue Lattice and Response Matrix are design-only (FI-G21)."
-    kind:      "ABSENT_RULE"
-    owner:     "none"
-    grade:     "measured"
-    default:   "none"
-    site:      ""
-    sweep:     []
-    unblocks:  "a conversation in which what one says opens or shuts what the other may say"
-    cite:      "MEASURED by the agent (slice S8) by search, not re-run by the author. An absence claim. Neighbours: H-267, H-179, H-218."
-    source:    "FILED UNDER SC (B11.07; the register carries no `lane:` key; filed by path under FI, re-filed as the first FI audit's §6a lists it). premise-check run over the fieldwork / investigation / exploration subsystem, 2026-11-07, branch ccr-6c82ac30-bmifse (no PR number yet), slice S8; the premise sentences are the author's rendering of the subject name [ASSUMPTION]. MEASURED by read-only agent runs; the author re-ran only: nothing (the agent's figures). Reproduce by the call described, not by any scratch script."
   - id:        H-337
     tier:      1
     hole:      "A GRUDGE MAKES A HOSTILE ACT ON ITS OBJECT LESS LIKELY FOR EVERY ROW BUT SEVEN (premise-check, regard). `decision/choose.py::stance_term` adds the stance toward the act's subject with one sign, negated only for rows where the subject is the act's opponent (`decision/options.py::subject_is_opponent`: arrest, determine, fight, capture, march, speak, interrogate). At stance +25 and -25 the term is +50 and -50 for `challenge`, `forge`, `conceal`, `interview` and `move` (the author re-ran these) and, by the agent, for `tell`, `forgive`, `sabotage`, `seize`, `raze` and `requisition`. A friend is the likelier object of sabotage and a hated person the least."
@@ -5676,19 +5616,6 @@ rows:
     cite:      "THE SWEEP IS T13 T4's (0 / 0.5x / 1x / 2x of the live sizes). CONTROL: `PYTHONHASHSEED=0`, `reading @332c2db10` and on the tree with the table added, `build_realm(0)` after one season 73935b81ff9bd2cd98fd8e545d770163 and `harness.headless --seasons 2 --seed 0` CONTENT HASH a18f05a9cc588b8beacbc0b7ef0a7789 are equal before and after. FALSIFIER: `engine/season/tests/test_obstacle_form.py::test_stakes_read_the_tenure_kind_the_act_opens_through_the_docketed_row` (sized 0.5 / 1.0 / 0.25 for `detain` / `ban` / `oblige`, each read for the act that opens it and for no other) and `python tools/ci_sim_fabrication_check.py`. TARGET (B05.22, CAL §2; `engine/season/tests/test_sc_calibration_targets.py`): C2, C3 and C4 (the grid plants no tenure-opening act, so the C-rows read stakes at 0), swept 0 / 0.5x / 1x / 2x in a planted hearing per row (CAL §3 step 2) and set against T4's falsifier above; a re-pin of `stakes_ob` names C2-C4 and T4's falsifier. LEFT AT THE CONTROL BY B05.23 (no edit of T13 ships its first values; the batch's DIALS AT CONTROL line, B98)."
     source:    "workplan v12 B05.21 (T13 edits 1 and 7; OBS §4 step 3; U1-B step 2: hole_register.yaml NUMBER rows)"
 
-  - id:        H-429
-    tier:      1
-    hole:      "AN UNOPPOSED INQUIRY'S OBSTACLE NEVER VARIES, SO THE REALM READ OF THE CALIBRATED ARM STAYS RED (CAL section 3 step 4's stated content gap; B05.23 step 6). `research` and `surveil` have no person opposite, so `obstacle` composes `even + difficulty + opposed_ob(pool_default, opposition_rate)` every time: 2.4 + 0.8 + 0.8 = 4.0 (research also 5.0 where a forgery adds its quality). `test_sc_calibration_targets.py::test_every_rolled_verb_with_five_rolls_shows_more_than_two_obstacles` (retired) read one value for surveil (15 rolls) and two for research (113 rolls) over `build_realm(0..2)`, one season each, and stays red; no table value in B05.23's sweeps moves it, because no table is read by an act with no counterparty, room, claim or stake. The test is left red, not narrowed."
-    kind:      "ABSENT_RULE"
-    owner:     "`modules/social_contest/roll.py::obstacle` (the composer) and `engine/season/seam/wrappers/sigma.py::obstacle_operands`; what would vary an inquiry's obstacle (the matter examined, its subject's holdings, a forgery's quality already does) is a design choice no source has made"
-    grade:     "measured"
-    default:   "none"
-    site:      ""
-    sweep:     []
-    unblocks:  "an inquiry whose difficulty depends on what it examines; the realm read of OBS gate 4 going green"
-    cite:      "MEASURED by B05.23 (the producer's realm read; the orchestrator re-read the test). `PYTHONHASHSEED=0`, `build_realm(0)`, `(1)`, `(2)`, one season each, at the shipped calibrated arm: argue 9 rolls, 5 obstacle values; lie 9, 5; speak 10, 5; tell 18, 5; surveil 15, one ({4.0}); research 113, two ({4.0: 108, 5.0: 5})."
-    source:    "workplan v12 B05.23 step 6 (CAL section 3 step 4; OBS gate 4); a measured gap, recorded once here because the plan's rule for a gap is one hole_register.yaml row"
-
   - id:        H-430
     tier:      1
     hole:      "THE SOFT CEILING AND THE CALIBRATED ARM DISAGREE, SO B05.55'S FLIP TO `soft` IS HELD (`16_PESSIMIST_DICE_soft_ceiling` edit 5; B05.55). `soft` bends every obstacle past the knee, and the knee is the fixed `obstacle_ceiling` (2), written for whole-dice obstacles where the source counted 10 of 284 graded rolls above it; on the calibrated arm (B05.23: `pool_add` 6, `pool_floor` 5, `opposition_rate` MU_PER_DIE, `difficulty_ob` 0 / 0.8 / 1.6 / 2.4) every graded obstacle is about 4.8 to 9.2, so `soft` bends every roll, and bends the harder and larger-pool ones most. The calibration grid's spread across skill scores widens past what one ladder can hold: C1 (equals, `routine`) wants P(Failure) at most 0.65 at score 0 and P(Success or better) at most 0.30 at score 7, C3 (an opponent four ranks better) wants P(Failure) at least 0.75 at score 7, and C1 and C3 read only the `routine` size, so no size of `routine` (and no shape of the other three levels) lands both. Which target gives, or whether the knee moves (`soft_late`, or a knee read per pool), is a design choice no source has made"
@@ -5812,7 +5739,7 @@ rows:
     kind:      "NUMBER"
     owner:     "`engine/season/data/fixtures.py::Fixtures.connection_chance` the one home. READER: `engine/season/epistemic.py::_term_why` (one draw per eligible (witness, Event), `state/ids.py::draw_factory` keyed `(pid, \"why:<event id>\")`), which finds the antecedent claim through `queries/cache.py::deposit_index` (the `claim.deposited` Events' `causes[0]` and receipt subject) and `Person.ledger`; READ BY `decision/sheet.py::chronicle` (`Chronicle.threads`)"
     grade:     "assumption"
-    default:   "0.0 -- THE CONTROL, SHIPPED (B09.17): no draw is taken, no `why` is read, no deposit carries one, and every content hash is the one before this item. PROPOSED ON-VALUE 0.6, +0.2 where his claim on the antecedent carries a `who` (`[ASSUMPTION; medium; Jordan to correct; revert: 0.0]`; no derivation in the source; the +0.2 half is not built, a second fixture is its only home); raising it is B98's, its own commit and re-pin. REVERT: 0.0"
+    default:   "0.6 -- SHIPPED (B98.06; `[ASSUMPTION; medium; Jordan to correct; revert: 0.0]`, no derivation in the source). 0.0 is THE CONTROL (B09.17): no draw is taken, no `why` is read, no deposit carries one, and every content hash is the one before B09.17. The source's +0.2 where his claim on the antecedent carries a `who` is NOT built (a second fixture is its only home; listed for Jordan). REVERT: 0.0"
     site:      "Fixtures connection_chance, read ONLY by `epistemic._term_why`, per (witness, Event) whose channel supplies `why`"
     sweep:     [0.0, 0.6, 1.0]
     unblocks:  "R-07.a (a relation between memories: a person holds an Event he saw AND that he joins it to another he holds), and the chronicle's `threads` (the reader the term lacked); no choice reads it, so no behaviour moves at any value until a chooser term weighs a connected claim (not proposed)"
@@ -9093,9 +9020,9 @@ rows:
     tier:      1
     hole:      "HOW MANY DISTINCT PERSONS A GATHERING MUST COUNT -- `Fixtures gathering_floor` (v16 B51.11; R-15). Weight alone would let one heavy cohort under a light seat read a share past the band; the floor asks for distinct ledgers. Drafted at 3, not read from a document; B51.15's defiance reads the same floor."
     kind:      "NUMBER"
-    owner:     "`engine/season/data/fixtures.py::Fixtures.gathering_floor` the one home. READER: `engine/season/queries/world_q.py::_gathered_at`, read only while `gathering_band` is set"
+    owner:     "`engine/season/data/fixtures.py::Fixtures.gathering_floor` the one home. READER: `engine/season/queries/world_q.py::_gathered_at` (read only while `gathering_band` is set) and `world_q.defiance_known` (read while `defiance_floor` is set, B51.15)"
     grade:     "assumption"
-    default:   "3, drafted and read only while `gathering_band` is set, which ships None at the close (H-1151, H-1155) (`[ASSUMPTION; medium; Jordan to correct]`)"
+    default:   "3, drafted, read by the gathering only while `gathering_band` is set (it ships 1/3, H-1151) and by the defiance occasion while `defiance_floor` is set (`[ASSUMPTION; medium; Jordan to correct]`)"
     site:      "Fixtures gathering_floor, read by `_gathered_at` once per seat over a person aggrieved at `gathering_join`"
     sweep:     [2, 3, 5]
     unblocks:  "B51.11 (one cohort alone opens nothing), B51.15's defiance floor"
@@ -9306,6 +9233,83 @@ rows:
     unblocks:  "a ruling between the settlement being told the deed (subject the site, the doer withheld) and being told the doer, which decides whether `examine` and the covert `sabotage` still have a game"
     cite:      "MEASURED at the R01.motion/1 close, PYTHONHASHSEED=0, on `test_vm_mat_a_mending.py::_resented_world`: with `strife_reach` True the ledgers holding a `site.damaged` claim after the sabotage are p_high, p_mid and p_other; with it False, p_high only. The claim's subject read from the failing assertion, not from `claim_subjects`' code (not opened for this row). Neighbour: H-1143."
     source:    "workplan v16 R01.motion/1 close (PR #716); B51.12"
+
+  - id:        H-1159
+    tier:      1
+    hole:      "HOW MANY SEASONS A STRAND OF THE WORLD READING MAY BE SILENT BEFORE IT LAPSES (v16 B51.05, J-2). A strand no living person holds open (`held_by_anyone`), with no live restraint, war or docketed matter among its parties (`open_referents`, the test `concluded` applies) and whose last move is `Fixtures strand_lapse` or more seasons old reads `lapsed` (`world_q.strand_state`), and `world_q.strand_ended` (concluded or lapsed) is the one predicate the present-tense readers of a strand's openness call: `presented`'s slot and `flow_stakes_within`'s concluded test. The count starts at the strand's last move, a person's act, and a new move resets it. J-2 rules that a strand lapses; no document gives the number of seasons."
+    kind:      "NUMBER"
+    owner:     "`engine/season/queries/world_q.py::strand_state`, `strand_ended`, `_passed_out_of_use` (the count and the conjuncts); `engine/season/data/fixtures.py` (`strand_lapse`, the one home)"
+    grade:     "assumption"
+    default:   "4 -- SHIPPED, `docket_lapse`'s own length (H-356). `None` is the CONTROL and the REVERT: no strand lapses and `strand_ended` is `concluded`. `2` the harsh point, `8` the patient one. [ASSUMPTION; medium; Jordan to correct; revert: strand_lapse=None]"
+    site:      "Fixtures strand_lapse, read by `world_q._passed_out_of_use`, which `strand_state` and `strand_ended` call; `strand_ended`'s callers are `world_q.presented` and `world_q.flow_stakes_within` (reached from the loop only through `Fixtures stamp_flow_within`, shipped False), `world_q.open_strands_between` (the `strands` level of `entry_ending`'s tension pool, reached from `arrival_entry` with `entry_draw` on, SHIPPED: the one route by which a lapse reaches shipped play, from the first season a strand is `strand_lapse` seasons silent: a MOVER from the fifth season: `World.tick` starts at 0 and rises at a season's end, so a strand last moved at tick 0 first reads four seasons silent in season 5; no instrument capped at four seasons can see it act), and the harness (`harness/strife.py`, `harness/storybar.py::strand_life`, the XP row)"
+    sweep:     [null, 2, 4, 8]
+    unblocks:  "a forgotten matter stops holding a presentation slot and stamping its parties; the strife instrument's XP row (a lapsed strand that moves again) reads a count"
+    cite:      "MEASURED at the B51.05 build, PYTHONHASHSEED=0, build_realm(0): the content hash after one season (6e08522fb102ca623f6fabe256cb77ae) and after two (3e0b8685a900dd3f12efd6c9b7dd20fa) is the same on the tree before the item, with strand_lapse None and with 4, so the shipped value moves nothing inside two seasons; the lapse is observed on hand-built logs (engine/season/tests/test_strand_lapse.py), and the XP row reads 0 at seed 0, two seasons (a lapse needs the count's seasons of silence). Nothing reads the lapse in a shipped realm run: `presented` and `flow_stakes_within` reach the loop only through `stamp_flow_within`, shipped False."
+    source:    "workplan v16 B51.05; J-2; R-14"
+
+  - id:        H-1160
+    tier:      1
+    hole:      "WHICH BODY STANDS LOW ENOUGH THAT A PERSON IS NOT OFFERED A CONTEST HE WOULD START (v16 B51.10; R-12, R-27). A person whose own `body` is STRICTLY UNDER `band_floors.body.withdrawal_only` is offered no row for which `VerbRow.contested_against_subject` holds (the one owner of that test: a row that declares a prize (`contests:`) whose opponent operand is its `subject`, that is, no `counterparty:` OR `counterparty: subject`). That set is wider than `fight` and `march`: it holds `move`, `migrate`, `build`, `found`, `train`, `riot`, `sabotage`, `pardon`, `speak`, `succeed`, `establish`, `revoke`, and the rows that oppose a person by name (`arrest`, `capture`, `challenge`, `oblige`, `interview`, `interrogate`, `determine`); `tell`, contested against its hearer, and the rows with no prize are still offered. So a starving cohort under the floor is no longer offered `riot` or `migrate`, and a wounded holder's `defiance` row (B51.15) loses `arrest`, `capture` and `march`. The narrower reading (the rows that oppose a person only) is one edit to the predicate: Jordan's call. THE BOUNDARY: the card reads `at or under`; the code reads strictly under (`<`), as `loop/matter.py` (the famine's thinning), `decision/budget.py::bands_below` and `budget.py` (a body AT a floor is in that band) do, and because `_eff_riot` puts a failed rioter down onto exactly the floor, so `<=` would bar a put-down rising from ever rising again [ASSUMPTION; medium; Jordan to correct; revert: `<=`]. A wound already changes how many scenes he gets (`decision/budget.py`); this changes which acts. R-12 rules that a wound narrows the offer and names neither the band nor the rows; the lowest floor of the one body table, and the rows contested against the subject, are the reading taken."
+    kind:      "RULING"
+    owner:     "`engine/season/decision/options.py::_opening_set` (the decline); `engine/season/data/fixtures.py` (`body_band_offers`, the one home); `band_floors.body.withdrawal_only` (the floor)"
+    grade:     "assumption"
+    default:   "True -- SHIPPED. False is the CONTROL and the REVERT: every person is offered the whole table. [ASSUMPTION; medium; Jordan to correct; revert: body_band_offers=False]"
+    site:      "Fixtures body_band_offers, read by `decision/options.py::_opening_set` off the person's own `body`"
+    sweep:     [false, true]
+    unblocks:  "a person at the lowest body band forms no contest of his own; which rows count as one (the prize rows against the subject, or every `contests:` row) and whether the floor itself is in the band are Jordan's"
+    cite:      "MEASURED at the B51.10 build, PYTHONHASHSEED=0, build_realm(0): the content hash after one season is 6e08522fb102ca623f6fabe256cb77ae at False and at True; after two seasons 3e0b8685a900dd3f12efd6c9b7dd20fa at False (the control, the tree before the item) and a2aa871e3116cc3e53fe1635aac2f92b at True. So the switch is a MOVER from the second season: 27 of 100 persons differ in body or ledger length at two seasons, and the event log is 15045 long at False against 15102 at True (a scratch driver, not kept). RE-MEASURED at the boundary `<` (body exactly the floor offered), seeds 0 and 1, two seasons: a2aa871e3116cc3e53fe1635aac2f92b and 6913d9e9ac96565fd6eb190f9521f345, the same as at `<=` (no person stood at exactly the floor in two seasons)."
+    source:    "workplan v16 B51.10; R-12, R-27"
+
+  - id:        H-1701
+    tier:      1
+    hole:      "WHETHER, AND AT WHAT FLOOR, A HOLDER IS ASKED TO ANSWER A DEFIANCE (v14 B51.15; R-15b; ED-WR-0024 rule 4). A holder whose OWN ledger, within `estimate_window_seasons`, names at least the floor of distinct persons as the doers of a refusal (`compliance.withheld`) or a rising (`riot.made`) who stand under a seat he holds carries the occasion `defiance` on them, their rungs and the Sites the claims name (`world_q.defiance_known`), answered by concession or by force (`rosters.yaml: occasion_answers.defiance`, `slot: [subject, to]`). The floor is `gathering_floor`'s (H-1153), one value for both sides. Two readings taken, stated: the refusal is read by its doer and not paired to the writ (a man under the seat refusing another seat's order counts), and a rising counts where the riser stands under the seat."
+    kind:      "RULING"
+    owner:     "`engine/season/data/fixtures.py` (`defiance_floor`, the one home of the switch; the floor is `gathering_floor`). READER: `engine/season/queries/world_q.py::defiance_known`, read once per person at `questions_for`'s splice"
+    grade:     "assumption"
+    default:   "True -- SHIPPED, reading `gathering_floor` (3). `None` is the CONTROL and the REVERT: no defiance occasion. [ASSUMPTION; medium; Jordan to correct; revert: defiance_floor=None]"
+    site:      "Fixtures defiance_floor, read by `world_q.defiance_known` before any ledger is read"
+    sweep:     [null, "true at gathering_floor 2", "true at gathering_floor 3 (SHIPPED)", "true at gathering_floor 5"]
+    unblocks:  "the governing side's symmetric occasion (M2 parity); the answer list (pardon, restore, release, give, transfer; capture, open_case, arrest, march, requisition) and the floor are Jordan's. IT FIRES NOWHERE IN A REALM RUN TODAY: a refusal (`compliance.withheld`) or a rising (`riot.made`) is read from the holder's OWN ledger (`recent_claims`), and none reaches a seat-holder's ledger in four seasons at seeds 0 and 1; what carries a deed to the holder (a witness, a report, an errand) is the open work that makes this switch act"
+    cite:      "MEASURED at the B51.15 build, PYTHONHASHSEED=0, build_realm(0): the content hash after one season is 6e08522fb102ca623f6fabe256cb77ae and after two a2aa871e3116cc3e53fe1635aac2f92b at None and at True. At four seasons (seeds 0 and 1) the log holds 3 and 3 `compliance.withheld` and 2 and 0 `riot.made`, yet no seat-holder's own ledger names any defier at the end and no holder carries the occasion: the refusal and the riot do not reach the holder's ledger, so the switch moves nothing yet (a scratch driver, not kept). FALSIFIER `engine/season/tests/test_gathering.py::test_a_holder_who_names_three_refusers_carries_defiance` (three named carry it and form `pardon` and `open_case` on it; two do not; the refusers' questions are equal on and off)."
+    source:    "workplan v14 B51.15 (part 4); R-15b; the v16 card (the floor ships set)"
+  - id:        H-1361
+    tier:      1
+    hole:      "THE LEVEL ONE PRESS WEIGHS -- `press_level`, a `sigma_leverage.LEVEL_SIGMA` name (`19_LACUNA_questioning_has_an_approach_and_a_cost` R-19-10, R-19-11; A-25): a questioner whose `interview` or `interrogate` carries `questioning: press` rolls with one `press_level` for him (a level against the questioned man's answering `lie` is not built: a `lie` proceeds and no advantage source reaches a proceeding's draw); the press costs the questioner one step of the questioned man's regard. A level is a mu-shift, never an obstacle term. No document sizes the level."
+    kind:      "NUMBER"
+    owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.press_level` the one home. READER: `seam/wrappers/sigma.py::_approach_levels` (the `approach` member of `advantage_sources`), through `advantage_levels`"
+    grade:     "assumption"
+    default:   "minor -- SHIPPED at B26.01 [ASSUMPTION; Jordan to correct; revert: None, under which a press brings no level and `approach` is never listed among an act's levels]. Moves the realm hash wherever an `interview` or `interrogate` is formed (the Candidate carries `questioning`, so the act id carries the choice)"
+    site:      "Fixtures press_level, read by `sigma._approach_levels`: one level for the roller per pressing act"
+    sweep:     [null, "minor", "moderate"]
+    unblocks:  "R-05's `interview` and `interrogate` carrying a choice that moves odds, and R-08's suspects reacting to being asked with no player present"
+    cite:      "`19_LACUNA_questioning_has_an_approach_and_a_cost` R-19-10, R-19-11; rulings A-25. [ASSUMPTION: the first value `minor` and the sweep `None` / `minor` / `moderate` -- basis: `LEVEL_SIGMA`'s smallest names; no source states them]. CONTROL: `None` -- a press brings no level. FALSIFIER: `engine/season/tests/test_questioning.py` -- a pressed interview's engagement share is above a calm one's and below 1 (a share, not a lock), and `calm` and `press` carry equal obstacle terms."
+    source:    "workplan v16 R04.c7 (B26.01), H-1361..1380"
+
+  - id:        H-1362
+    tier:      1
+    hole:      "HOW MUCH OF A PLACE ONE WATCH SEES -- `surveil_watch_rate`, by the band a watcher's `surveil` of a Rung drew this season (`14_VERBS_PHYSICAL_C` C2): the chance he is admitted, through the `surveil` witness channel, to an Event at that Rung or under it, one keyed draw per (Event, watcher). What he sees of it is `finding_terms[band]` (a Partial withholds the hand). No document sizes the rate."
+    kind:      "NUMBER"
+    owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.surveil_watch_rate` the one home. READER: `engine/season/epistemic.py::_ch_surveil` (through `_surveil_band`), the draw `state/ids.py::draw_factory` keyed `(event id, \"surveil.watch:<watcher>\")`"
+    grade:     "assumption"
+    default:   "{Overwhelming: 1.0, Success: 0.5, Partial: 0.25} -- SHIPPED at B26.15 [ASSUMPTION; Jordan to correct; revert: drop the channel from `rosters.yaml: witness_channels`]. Moves the realm hash wherever a `surveil` reaches a finding band"
+    site:      "Fixtures surveil_watch_rate, read by `epistemic._surveil_band`: one draw per (Event, watcher) at the rate of his best band"
+    sweep:     ["the table", "1.0 at every band", "0.25 / 0.5 / 1.0 at each band"]
+    unblocks:  "R-05 (`surveil` built out: a watch sees what happens at the place) and R-08 (watching has a risk: a failed watch is seen, `watcher.seen`)"
+    cite:      "`14_VERBS_PHYSICAL_C` C2. [ASSUMPTION: not decidable from the repository -- basis: R4 7b.5; swept {0.25, 0.5, 1.0}]. CONTROL: 1.0 at every band, at which the band alone admits. FALSIFIER: `engine/season/tests/test_vm_phy_c_looking.py` -- a watcher at Success holds the deed done under the watched rung where no other channel admits him, at Partial without the hand, and without the watch nothing; at rate 1.0 every such Event admits him; the admission draw is pinned."
+    source:    "workplan v16 R04.c7 (B26.15), H-1361..1380"
+
+  - id:        H-1363
+    tier:      1
+    hole:      "AN INQUIRY DOES NOT END IN THE REALM -- R04.c7's realm line (a concluded claim above 0 in 2 of 3) reads 0 after S-R04.c7.05. `person_q._concluded` now names the doer of a forging, a cover assumed or a site damaged, and at the seed-0 end state 12 holders hold a conclusion that can be concluded (before: none), but a person deliberates only on his first question (`question_aggregation_rule: first`, `loop/deliberate.py`), and in 97 deliberations by a holder with a conclusion the concludable record is a referent of some question in 33 and the FIRST question in 0. `reconstruct` is attempted 0 times at seeds 0, 1, 2; `conclusion.reached` reads 0 (it read 63 before B26.13 declined a `reconstruct` with nothing to conclude). THE SAME GATE KEEPS THREE OTHER BUILT VERBS FROM FIRING (folded in from H-1364 at the R04.c7 close): after R04.c7, `destroy_record` (B26.10) and `seize` (B26.11) are attempted 0 times at seeds 0, 1, 2 in two seasons, a `survey` thin sheet (B26.08) never occurs (no Partial survey is drawn), and `reconstruct` (B26.13) is attempted 0 times where `main` (before this track) attempted 21, 31 and 28 and reached `conclusion.reached` 8, 10 and 11 times with 0 concluded claims (the decline stops those empty acts: the observable fell, no claim was lost). Each is shown by a hand-built test and by its formation test, not by a realm run. Premise-check readings (two seasons, `PYTHONHASHSEED=0`, attempted/executed on this branch against `main`): research 14/13, 8/7, 12/12 against 5/5 each; examine 4/4, 6/4, 4/4 against 0; surveil 10/10, 4/4, 2/2 against 13/1, 14/1, 13/2; forge 23/12, 21/7, 27/16 against 15/3, 16/4, 21/1; create_record executed 22, 15, 29 of 44, 45, 46 against 54, 44, 60 of 55, 46, 60; interview executed 8, 5, 4 of 17, 16, 15 against 3, 1, 3 of 8, 5, 7; `seen` claims carrying a `why` 532, 498, 525 against 0."
+    kind:      "RULING"
+    owner:     "the design of the first question: `queries/world_q.py::questions_for` and the `occasion_answers` rows of `rosters.yaml`; B26.18's `lead` is the shape (an occasion stamped on the head question) but names a deed whose doer he does NOT know, while `reconstruct` needs one whose doer and patient he holds; and for `destroy_record`, `seize` and `reconstruct` alike, whoever builds the occasion that puts a damning paper, a warranted paper or a concludable deed in front of a person (the chooser's scoring and the first-question gate, not an act a track may script)"
+    grade:     "measured"
+    default:   "none: S-R04.c7.05 ships the owner's reading (EQUAL: seed 0 two seasons ee1c3728931374577bf182eb4e3c1a6c before and after). Plan 1.2 pt 4 gives the line ONE repair round; the candidate is a rostered occasion answered by `reconstruct` that puts a deed whose doer and thing he holds on his first question. Not built here: it is a reason to act on the first question, a design call"
+    site:      "`loop/deliberate.py` (first question), `queries/world_q.py::questions_for`, `rosters.yaml: occasion_answers`, the Damning and Warranted stamps there, `decision/choose.py` (scoring)"
+    sweep:     ["no occasion (today)", "a rostered occasion answered by reconstruct on a held concludable deed", "a rostered occasion per verb (destroy_record, seize, reconstruct)"]
+    unblocks:  "R-04.c7 (an inquiry ends) and the H-497 RULING's reds; R-04.c7's `destroy_record` executed above 0 line and the verb ledger rows of `seize`, `destroy_record`, `reconstruct`"
+    cite:      "S-R04.c7.05 receipt (2026-12-16): conclusion_cites non-empty for 12 holders at seed 0; 0 of 97 deliberations by such a holder open on the record's question; concluded claims 0 at seeds 0, 1, 2; R04.c7 close, Phase 1 premise run (this branch, 65922b03a plus the fix after it, against origin/main at the merge parent 72d57abbb): the counts in `hole:` (the three-verb counts in `hole:`) [R04.c7 close: H-1364 folded into this row and left the register; see git history]"
+    source:    "workplan v16 R04.c7 (S-R04.c7.05), H-1361..1380; R04.c7 (close, Phase 1)"
 
   - id:        H-1261
     tier:      1

@@ -288,7 +288,9 @@ def test_in09_a_witness_who_does_not_hold_the_writ_is_offered_none_of_the_three(
     assert world_q.writs_addressed(w, witness) == (), "fixture: he is the writ's addressee"
     (q, *_) = world_q.questions_for(w, witness)
     assert WRIT in q.referents, "fixture: the question is not about the writ"
-    assert (WRIT, "Record") not in q.classes, q.classes
+    # B26.12: the bare `Record` pair on this question is `research`'s (`papers_consulted`: a paper he has heard of, at his rung); the three rows declare
+    # `Record.dispensation`, which is what the own-referent skip keeps off
+    assert (WRIT, "Record.dispensation") not in q.classes, q.classes
     assert not [c for c in _formed(w, OTHER, q) if c.verb in THREE]
     monkeypatch.setattr(world_q, "RECORD_REFERENT_KINDS", frozenset())
     # B11 lane A: a second decline now covers this witness too -- he holds no reading of the writ, so `opening_set`'s

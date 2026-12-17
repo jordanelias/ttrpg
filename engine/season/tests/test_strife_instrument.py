@@ -54,8 +54,8 @@ def test_a_new_move_on_a_dormant_strand_reads_revived():
     moved = {"a": ("open", 3, "territory"), "b": ("open", 4, "hearth")}
     still = {"a": ("dormant", 2, "territory"), "b": ("open", 3, "hearth")}
     first, second = SB.life_summary([quiet, moved])
-    assert first == {"dormant": 1, "revived": 0, "open": {"hearth": 1}}
-    assert second == {"dormant": 0, "revived": 1, "open": {"hearth": 1, "territory": 1}}   # `b` gained a move but was open: not revived
+    assert first == {"dormant": 1, "revived": 0, "revived_lapsed": 0, "open": {"hearth": 1}}
+    assert second == {"dormant": 0, "revived": 1, "revived_lapsed": 0, "open": {"hearth": 1, "territory": 1}}   # `b` gained a move but was open: not revived
     assert SB.life_summary([quiet, still])[1]["revived"] == 0                              # control: dormant and unmoved
     assert SB.life_summary([quiet, {}])[1]["revived"] == 0                                 # a strand that left the reading is not revived
     lines = SB.life_lines(SB.life_summary([quiet, moved]))

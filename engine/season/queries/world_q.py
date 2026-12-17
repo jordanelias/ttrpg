@@ -40,7 +40,7 @@ from ..data.requires import (SPELL_STEM,
 )
 from ..data.rosters import (
     ABSENT_PREDICATE, CASE_KIND, CONTINUATION_TIES, EFFECT_ADJOURN, PROCEEDING_MOVES, SUCCESSIONS,
-    ARMS_KINDS, CONVICTION_MOVED, BAN_KIND, CHALLENGE_KIND, DEGREE_STEP, DETAIN_KIND, DOMINANCE_KINDS, ENDING_ALL_KINDS, ENDING_ANY_ONE, ENDING_BEAT, ENDING_BENCH, ENDING_CARD, ENDING_EXCHANGE, ENDING_HEAD, ENDING_SITTING, ENDING_VERDICT, ENDINGS, FACTION_BY_PROP, HEAD_SEAT, HUNGER_BANDS,
+    FORGEABLE_KINDS, ARMS_KINDS, CONVICTION_MOVED, BAN_KIND, CHALLENGE_KIND, DEGREE_STEP, DETAIN_KIND, DOMINANCE_KINDS, ENDING_ALL_KINDS, ENDING_ANY_ONE, ENDING_BEAT, ENDING_BENCH, ENDING_CARD, ENDING_EXCHANGE, ENDING_HEAD, ENDING_SITTING, ENDING_VERDICT, ENDINGS, FACTION_BY_PROP, HEAD_SEAT, HUNGER_BANDS,
     DECLARED, GROWN_KINDS, INVESTED, SEASONS_OF_YEAR, UNOPPOSED, WON, SEASON_BAND_FACTORS, SEASON_TERMS,
     MARCH_TARGET_KINDS, RAZE_TARGET_KINDS, MATTERS, PROPOSITION_MATTER, matter_of_record, OCCASION_ONLY_CLASSES, ORDER_AT_KEY, ORDER_KIND, PROCLAIMED, QUESTION_SOURCES, RECORD_CONTENT, RECORD_KINDS,
     RESOLUTION_KIND, RESOLUTION_SEAT_KEY, SEAT_LARDER_REACH,
@@ -70,9 +70,10 @@ from ..data.verbs import (
     RECORD_REFERENT_KINDS, RECORD_SUBKINDS_BY_VERB, RUNG_REMIT_ACTS, SEIZE_REMIT_ACTS, WAR_REMIT_ACTS, LARDER_CLASS, LARDER_REMIT_ACTS, MARKET_CLASS,
     FIELD_CLASS, FRONT_CLASS, HAVEN_CLASS, NEEDY_CLASS, OCCUPIED_CLASS, NEEDY_REMIT_ACTS, RESENTED_CLASS, SETTLEMENT_CLASS, UNFINISHED_CLASS, VERB_TABLE, WARRANT_SOURCED, WORN_CLASS, WOUNDED_CLASS,
     _OPENERS_FROM_EFFECTS, UNLICENSED_KINDS, COMPLAINT_CLASS, GOVERNOR_CLASS, MATTER_CLASS,
-    NEW_ITEMS_KEY, ACCUSABLE_CLASS, HELD_CLASS,
+    NEW_ITEMS_KEY, ACCUSABLE_CLASS, HELD_CLASS, PAPER_CLASS, DAMNING_CLASS, WARRANTED_CLASS,
     ACTORLESS_DOCKETING_KINDS, DOCKET_KIND, DOCKET_PETITION, DOCKETING_KINDS, FIRED_KIND,       # B27.31: moved to `data/verbs.py`, re-bound by name
 )
+from ..data.verbs import VANTAGE_CLASS            # B26.15 close: `surveil`'s class
 from ..data.verbs import DELIVERY_SOURCED, TERMS_DRAFTED          # B28.02: the rows a document is tendered by (`served`'s kinds); B28.09: the rows that draw up a covenant's terms
 from ..data.verbs import CHALLENGE_ANSWER_KINDS, CHALLENGE_DECLINED_KIND   # B28.06: what answers a challenge, and what one unanswered reads as; moved to `data/verbs.py`, re-bound by name
 from ..data.verbs import RESTIVE_CLASS             # v16 B38.84: the riot-place class the `restive` term stamps
@@ -89,6 +90,7 @@ from .person_q import (
 # to its holder, and which deeds were done TO him, off the same person-side owners `regard` reads.
 from .person_q import attributed_deeds, deed_term, grievance_fade, regard, holds_dispute, known_persons, suffered_deeds   # `holds_dispute`: v11 CR-87, the `dispute` stem's one owner
 from .person_q import forgiven_since                                                             # B28.05: the forgiveness mark `reception`'s own term reads
+from .person_q import leads_held                                                                 # v12 B26.18: the deeds whose doer his ledger does not name
 # v12 B11.08: who holds a seat, and whether it is empty, as the ASKER's own claims say (`08_FI_01`); and the existence reading `questions_for` asks of a person subject.
 from .person_q import stands_for, held_against, holders_named, vacant_named, addressees_of, content_kind, petition_addressee, recent_claims, stability   # `stability`: B21s.03, the one reader of unrest
 from .person_q import ABOUT_KEYS, aggrieved_toward, believed_holder   # B51.04: the one predicate of a person's own grievance, and the held_by reader
@@ -3452,11 +3454,12 @@ def arrival_entry(w: World, act_id: str, entrant: str, target: str, entrant_fact
 
 
 def open_strands_between(w: World, a: str, b: str) -> int:
-    """D6's first level: how many strife strands of the world reading (`flows_in`) are open (not `concluded`) and have a party of each faction among
+    """D6's first level: how many strife strands of the world reading (`flows_in`) are open (not ended: `strand_ended`, B51.05) and have a party of each faction among
     their parties (`faction_of`). Computed when asked."""
     TRACE.query("open_strands_between", "resolver")
+    known = lazy_known(w)
     return sum(1 for s in flows_in(w).strands
-               if {a, b} <= {faction_of(w, p) for p in s.parties} and not concluded(w, s))
+               if {a, b} <= {faction_of(w, p) for p in s.parties} and not strand_ended(w, s, known))
 
 
 def entry_ending(w: World, act_id: str, entrant: str, target: str, entrant_faction: str, holder_faction: str) -> tuple:
@@ -6135,9 +6138,100 @@ def records_held_for_holding_rows(w: World, p: Person) -> tuple:
     `docketed` decline refuses a second carry of one matter only while it stays on the docket; a
     `determine` ends the item and the holder may carry again). REVERT: drop the term in
     `questions_for` (and the three rows' `referent_class`)."""
-    return tuple(sorted({t.object for t in p.tenures
-                         if t.kind == "hold" and t.live and t.object in w.records
-                         and w.records[t.object].kind in HOLDING_RECORD_KINDS and w.records[t.object].kind != WORKS_KIND}))
+    return papers_held(w, p, HOLDING_RECORD_KINDS - {WORKS_KIND})
+
+
+def held_record_ids(w: World, p: Person) -> set:
+    """THE RECORDS ON `p`'S OWN LIVE `hold` EDGES, as a set of ids: the one scan `papers_held`, `papers_damning`, `papers_consulted` and `papers_warranted` read
+    (`p.tenures` are his own edges -- a Tenure is homed under its subject -- so no `subject` test is needed)."""
+    return {t.object for t in p.tenures if t.kind == "hold" and t.live and t.object in w.records}
+
+
+def papers_held(w: World, p: Person, kinds) -> tuple:
+    """THE RECORDS ON `p`'S OWN LIVE `hold` EDGES WHOSE KIND IS IN `kinds`, sorted by id (v12 B26.09, `14_VERBS_MATERIAL_D` §3 [ASSUMPTION; medium; Jordan to correct; revert: drop the term in `questions_for`,
+    the `Paper` class and `forge`'s `referent_class`]). Stamped by `questions_for` over `rosters.yaml: forgeable_kinds` as `Paper` (`data/verbs.py::PAPER_CLASS`, no collection, `Market`'s shape): `forge`
+    alone declares it, so a held writ, sheet, account or case file is a thing he may copy and no other row forms on it (the Record is NOT also stamped `Record`: a held writ is `comply`'s only by
+    `writs_held`'s addressee test). A STANDING OCCASION: resolver-side and read-only, his own edges and the store for the kinds; the fold's `existence` and `held_by` stay the checks. `()` for nearly everyone."""
+    return tuple(sorted(rid for rid in held_record_ids(w, p) if w.records[rid].kind in kinds))
+
+
+def papers_damning(w: World, p: Person) -> tuple:
+    """THE PAPERS `p` HOLDS THAT NAME HIM, sorted by id (v12 B26.10, `14_VERBS_MATERIAL_D` §5 [ASSUMPTION; medium; Jordan to correct; revert: drop the term in
+    `questions_for`, the `Damning` class and `destroy_record`'s `referent_class`, and withhold the verb again]): a Record on his own live `hold` edge whose content, AS HIS
+    OWN `content:<kind>` CLAIM ON IT HOLDS IT, names him -- as its addressee (`named`, clause 3 of Q2's reader) or as what it is about (`person_q.ABOUT_KEYS`, the one
+    owner of "what a document is about": an account or a case file on him). A paper whose content he does not hold names nobody to him. Stamped by `questions_for` as
+    `Damning` (`data/verbs.py::DAMNING_CLASS`), which `destroy_record` alone declares, so a man burns only a paper he has read and that names him. A STANDING OCCASION:
+    his own edges and his own ledger; the fold's `existence` and `held_by` stay the checks. `()` for nearly everyone."""
+    held = held_record_ids(w, p)
+    out = set()
+    for c in p.ledger:
+        if c.subject not in held or c.subject in out:
+            continue
+        said = content_said(c)
+        if said is None:
+            continue
+        if p.id in named(c) or said.get(ABOUT_KEYS.get(content_kind(c))) == p.id:
+            out.add(c.subject)
+    return tuple(sorted(out))
+
+
+def papers_consulted(w: World, p: Person, homes: Optional[dict] = None) -> tuple:
+    """THE PAPERS `p` HAS HEARD OF THAT LIE WHERE HE STANDS, sorted by id (v12 B26.12, `14_VERBS_MATERIAL_E` §2 [ASSUMPTION; medium; Jordan to correct; revert: drop the term in
+    `questions_for` and `OCCASION_TERMS`]): a Record he holds a claim about (any claim whose subject it is: a deed that made it, a told `content:<kind>`, a `held_by`), that he does not hold
+    himself, and that is at his own rung (`place_of`: a paper is where its holder is). Stamped by `questions_for` as the bare `Record` and no `Record.<kind>`, which `research` alone keeps
+    (`rosters.yaml: referent_classes`), so he may read a paper he knows of and `comply`, `carry`, `found` and `build` do not form on it. A STANDING OCCASION: his own ledger, the
+    world's record store and its place; the cell's `existence` and `present_at` stay the checks. `()` for nearly everyone. `homes` is `home_map(w)` where the caller already
+    built it (`questions_for`): `place_of` then reads it instead of rebuilding it per call, and still writes the trace row it would have."""
+    here = place_of(w, p.id, homes)
+    if here is None:
+        return ()
+    mine = held_record_ids(w, p)
+    return tuple(sorted({c.subject for c in p.ledger
+                         if c.subject in w.records and c.subject not in mine and place_of(w, c.subject, homes) == here}))
+
+
+def sites_here(w: World, p: Person, homes: Optional[dict] = None) -> tuple:
+    """THE SITES AT THE RUNG `p` STANDS IN, sorted by id (v12 B26.14, `14_VERBS_PHYSICAL_C` C1 [ASSUMPTION; medium; Jordan to correct; revert: drop the term in `questions_for` and
+    `OCCASION_TERMS`]): each Site whose `rung` is `place_of(w, p.id)`. Stamped by `questions_for` as `Site`, so `examine` (a Site inquiry) forms on the place where he stands and may uncover,
+    through `trail_of`'s written side, a deed done TO it (`site.damaged`, `covert_kinds`). `Paper`'s shape: rides a question he already has and never raises one (a place he stands in is
+    no occasion to ask). The world's own sites and where he stands; `()` where he stands at no Site. `homes`: `papers_consulted`'s."""
+    here = place_of(w, p.id, homes)
+    if here is None:
+        return ()
+    return tuple(sorted(s.id for s in w.sites.values() if s.rung == here))
+
+
+def place_here(w: World, p: Person, homes: Optional[dict] = None) -> tuple:
+    """THE RUNG `p` STANDS IN, as a one-tuple, or `()` where he stands nowhere (v12 B26.15, `14_VERBS_PHYSICAL_C` C2 [ASSUMPTION; medium; Jordan to correct; revert: drop the term in
+    `questions_for` and `OCCASION_TERMS`, and `surveil`'s `referent_class`]): `place_of(w, p.id)`. Stamped by `questions_for` as its own class (`Vantage`), so `surveil` (a Rung inquiry,
+    which asks that the watcher be present at the place) forms on the place where he stands. `sites_here`' shape: rides a question he already has and never raises one. `homes`:
+    `papers_consulted`'s."""
+    here = place_of(w, p.id, homes)
+    return () if here is None else (here,)
+
+
+def papers_warranted(w: World, p: Person) -> tuple:
+    """THE PAPERS A WARRANT `p` HOLDS REACHES, sorted by id (v12 B26.11, `14_VERBS_MATERIAL_D` §6, the Record half [ASSUMPTION; medium; Jordan to correct; revert: drop the term in
+    `questions_for`, the `Warranted` class and `seize`'s `referent_class`]): for each `seize` warrant on his own live `hold` edge (`rosters.yaml: warrant_sourced`, its about-key
+    `person_q.ABOUT_KEYS`), the Record it names, and, where it names a PERSON, the Records his own ledger says that person holds (`person_q.holders_named`, the one reader of who holds
+    a thing as a person believes it). A paper he holds himself is none. Stamped by `questions_for` as `Warranted` (`data/verbs.py::WARRANTED_CLASS`), which `seize` alone declares; the
+    effect (`_eff_seize`, through `_held_warrant_names`) reads the same licence world-side. His own edges and his own ledger, the store for the warrant's content as `warrants_for`
+    reads it. `()` for nearly everyone."""
+    kind = WARRANT_SOURCED["seize"]
+    key = ABOUT_KEYS[kind]
+    mine = held_record_ids(w, p)
+    named_ids = {w.records[rid].subject_matter.get(key) for rid in mine
+                 if w.records[rid].kind == kind and isinstance(w.records[rid].subject_matter, dict)}
+    named_ids.discard(None)
+    if not named_ids:
+        return ()
+    out = {n for n in named_ids if n in w.records}
+    persons = {n for n in named_ids if w.class_of(n) == "Person" and n != p.id}
+    if persons:
+        for rid in dict.fromkeys(c.subject for c in p.ledger if c.subject in w.records):
+            if persons & set(holders_named(p.ledger, rid)):
+                out.add(rid)
+    return tuple(sorted(out - mine))
 
 
 def works_unmade(w: World, p: Person) -> tuple:
@@ -7898,6 +7992,16 @@ def heirs_named(w: World, p: Person) -> tuple:
     return tuple(s for s in claimable_seats(w, p.id, titles) if vacant_named(p.ledger, s))
 
 
+def leads_named(p: Person) -> tuple:
+    """WHAT HIS LEADS ARE ABOUT (v12 B26.18; SOCIAL-026, EPISTEMIC-020): the subject of each deed claim his own ledger names no doer for (`person_q.leads_held`), in ledger
+    order, each once -- the one a deed was done to (a `PAIRED_KINDS` claim's subject, its patient), which is what the answering inquiry takes as its `subject`: `interview`
+    asks the man it was done to, `reconstruct` reasons about him, and a lead about a Site, a Record or a Rung is `examine`'s, `research`'s or `surveil`'s (each row forms
+    on its own class only, so one id answers the row of its class). Stamped by `questions_for` as the occasion `lead` (`rosters.yaml: rosters.occasion_answers`), NAMED
+    ONLY: it adds no classed referent, so it forms nothing and is read only by the occasion's worth. Standing, as `vacancies` is, not bounded by `since`: a lead is an
+    occasion while he holds it unanswered (EPISTEMIC-020). His own ledger only (D-6, AX-2); `()` for a man who holds no lead."""
+    return tuple(dict.fromkeys(c.subject for c in leads_held(p.ledger, p.id)))
+
+
 def heir_of(w: World, dead: str, obj: str) -> Optional[str]:
     """WHO INHERITS `obj` FROM `dead` (B37p.03, CP-T10-07, AM-F-02): the first living person, by `rosters.yaml: estate_heir_order`, among those who
     OWN a `kin` edge naming `dead` that closed AT HIS DEATH (`World.remove_person`'s cascade, the tick `World.estates` records); ties by id.
@@ -7945,6 +8049,8 @@ OCCASION_TERMS = (
     "detainee", "dispute", "accusable", "plot_target", "founder", "enemy",
     "fabric", "resented", "needy", "upkeep", "market", "settlement", "haven",
     "complaint", "governor", "petition_held", "field", "occupied", "front",   # B23.13: the places his ledger's `march.declared` claims name where his side may fight (`fronts_known`)
+    "paper", "damning", "warranted", "consulted", "site", "here",   # v12 B26.09-B26.15: the classed terms the material and physical verbs added (each name its producer's noun)
+    "lead",                                        # v12 B26.18: a deed whose doer he does not know, named only (`leads_named`)
     "estate",                                      # B37p.03: a dead kinsman's estate object he is heir to (`estates_named`)
     "errand", "faction_seat",                      # R08.in (S-R08.02): the seats of a faction he belongs to (`faction_seats`); v16 S-R04.c2.01: `errands`, `dispatch`'s occasion
     "unrest",      # B21s.03: the governors of a town he holds a sign of unrest about
@@ -7953,7 +8059,9 @@ OCCASION_TERMS = (
     "gathering",      # v14 B51.11: the holder enough of the persons under his seat are aggrieved toward, put to the counted only (`_gathered_at`, over `aggrieved_share`)
     "home_away", "whereabouts",                    # B22.06: where a man stands when away from home, and where his ledger puts a person he was told of
     "occupation", "withdrawal", "held",            # B23.04, S-R04.c4.05, B23.17 (below)
-    "party", "restrained", "accused")              # S-R04.c3.02: the accused a docket item names before his bench (`accused_before`); B32.24, B32.25: the persons before his bench (`parties_before`), and those restrained on his seats (`restrained_on_seats`)
+    "party", "restrained", "accused",              # B32.24, B32.25, S-R04.c3.02 (below)
+    "defiance")       # v14 B51.15: the persons the holder's own ledger names as refusing or rising under a seat he holds, their rungs and Sites (`defiance_known`)
+    # S-R04.c3.02: the accused a docket item names before his bench (`accused_before`); B32.24, B32.25: the persons before his bench (`parties_before`), and those restrained on his seats (`restrained_on_seats`)
     # B22.29: the places he may march on (`fields_in_reach`); B12c: the classed terms the material verbs added (each name its producer's noun); B25.05: the petition's matter, its addressees, and a petition held by its addressee
     # B23.17: the rungs he holds (`holdings_of`), which he may give; S-R04.c4.05: the place a beaten man withdraws to (`withdrawals`); B23.04: the places his seat occupies (`places_occupied`)
 # v14 B48.02: the roster `rosters.yaml: rosters.occasion_answers` names occasions by these terms, so a key that names none is refused at import.
@@ -8703,7 +8811,11 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None, flows: Opt
              ("withdrawal", withdrawals(w, p)),
              # v14 B21s.03 (D-33; c_famine BS-9 [ASSUMPTION; medium; Jordan to correct; revert: drop the term and `OCCASION_TERMS`' `unrest`]), APPENDED LAST: THE GOVERNORS OF THE TOWN HE
              # HOLDS A SIGN OF UNREST ABOUT (`unrest_governors`: `person_q.stability` below 0 -- the one reader of unrest, fed here), as `Person`; no `occasion_answers` row.
-             ("unrest", unrest_governors(w, p)))
+             ("unrest", unrest_governors(w, p)),
+             # v14 B51.15 (R-15b [ASSUMPTION; medium; Jordan to correct; revert: `defiance_floor=None`, which empties `defiance_known`; delete this term, its `OCCASION_TERMS` name and its
+             # `occasion_answers` row]), APPENDED LAST: THE PERSONS HIS OWN LEDGER NAMES AS REFUSING OR RISING UNDER A SEAT HE HOLDS, past the floor, with their rungs and Sites, as the class
+             # `World.class_of` gives each -- the occasion `defiance`, answered by concession or by force. `()` below the floor, and then the output is byte-identical.
+             ("defiance", defiance_known(w, p)))
     added = tuple(i for _, ids in terms for i in ids)
     # v10 IN-12 step 5 ([ASSUMPTION; medium; Jordan to correct]): AND, LAST, THE PRISONERS HIS SEATS HOLD
     # (`detainees_held`), as `Detainee` -- the restrained-persons class, named here because it is no
@@ -8815,6 +8927,26 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None, flows: Opt
     held_terms.append(("accused", tuple((m, DOCKETED_CLASS) for m in accused_before(w, p))))        # S-R04.c3.02: the accused a live docket item names before his bench, as `Docketed`; `warrant` forms only on them
     if out or added or any(pcs for _, pcs in held_terms):
         held_terms.append(("enemy", tuple((e, ENEMY_CLASS) for e in enemies_heard(w, p))))
+        # v12 B26.09 (`14_VERBS_MATERIAL_D` §3; [ASSUMPTION; medium; Jordan to correct; revert: drop this line and `forge`'s `referent_class` to `Record`]): AND THE PAPERS OF A FORGEABLE KIND HE HOLDS (`papers_held`), as `Paper`, which `forge`
+        # alone declares. Rides a question he already has, as `Enemy` does, and never raises one (a held paper is a thing to copy, not an occasion to ask). The Record is not also stamped `Record`.
+        held_terms.append(("paper", tuple((r, PAPER_CLASS) for r in papers_held(w, p, FORGEABLE_KINDS))))
+        # v12 B26.10 (`14_VERBS_MATERIAL_D` §5; [ASSUMPTION; medium; Jordan to correct; revert: drop this line and withhold `destroy_record` again]): AND THE PAPERS HE HOLDS THAT NAME
+        # HIM (`papers_damning`), as `Damning`, which `destroy_record` alone declares. `Paper`'s shape: rides a question he already has and never raises one.
+        held_terms.append(("damning", tuple((r, DAMNING_CLASS) for r in papers_damning(w, p))))
+        # v12 B26.11 (`14_VERBS_MATERIAL_D` §6; [ASSUMPTION; medium; Jordan to correct; revert: drop this line, `seize` declares no class]): AND THE PAPERS A WARRANT HE HOLDS
+        # REACHES (`papers_warranted`), as `Warranted`, which `seize` alone declares. `Paper`'s shape: rides a question he already has and never raises one.
+        held_terms.append(("warranted", tuple((r, WARRANTED_CLASS) for r in papers_warranted(w, p))))
+        # v12 B26.12 (`14_VERBS_MATERIAL_E` §2; [ASSUMPTION; medium; Jordan to correct; revert: drop this line]): AND THE PAPERS HE HAS HEARD OF THAT LIE WHERE HE STANDS (`papers_consulted`), as the
+        # bare `Record`, which `research` alone keeps. `Paper`'s shape: rides a question he already has and never raises one.
+        homes = home_map(w)       # once for the three readers below: `place_of(w, x)` alone rebuilds it per call; the trace rows are unchanged
+        held_terms.append(("consulted", tuple((r, RECORD_CLASS) for r in papers_consulted(w, p, homes))))
+        # v12 B26.14 (`14_VERBS_PHYSICAL_C` C1; [ASSUMPTION; medium; Jordan to correct; revert: drop this line]): AND THE SITES WHERE HE STANDS (`sites_here`), as `Site`, which `examine` declares
+        # (`examine` alone declares `Site`). `Paper`'s shape: rides a question he already has and never raises one.
+        held_terms.append(("site", tuple((s, w.class_of(s)) for s in sites_here(w, p, homes))))
+        # v12 B26.15 (`14_VERBS_PHYSICAL_C` C2; [ASSUMPTION; medium; Jordan to correct; revert: drop this line]): AND THE PLACE WHERE HE STANDS (`place_here`), as its own class (`Vantage`), which `surveil`
+        # alone declares: NOT `Rung`, which `move`, `convene` and `march` declare, so none of them forms on the rung its asker stands on (H-329; close finding, measured at seed 0: 4 of 9 computed `move` on
+        # the own rung). `Paper`'s shape: rides a question he already has and never raises one.
+        held_terms.append(("here", tuple((r, VANTAGE_CLASS) for r in place_here(w, p, homes))))
     held_terms.append(("aggrieved", tuple((h, COMPLAINT_CLASS) for h in aggrieved)))      # v14 B51.04, APPENDED LAST
     # v16 B38.84 (B38.51 §2 [ASSUMPTION; medium; Jordan to correct; revert: drop these two lines, `OCCASION_TERMS`' `restive` and `riot`'s row]), APPENDED LAST: THE ONE PLACE HE
     # MAY RISE AT where he is short (`riot_place`), as `Restive` -- `riot` forms on it. No `occasion_answers` row (J-6: a stamp is no lean). Empty for a man not short, and then the output is byte-identical.
@@ -8832,6 +8964,11 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None, flows: Opt
         stamped = _stamped(head, added, w, held,
                            tuple((i, n) for n, ids in terms for i in ids) + tuple((i, n) for n, pcs in held_terms for i, _ in pcs), known)
         out[:1] = [stamped]      # v14 B51.04: the post-sort `mandatory` mark of `reached` / `occasion` is deleted -- no reader in `decision/`, `loop/`, `seam/`, `harness/` or `boot/` (the pre-sort `opens_mandatory` stays)
+    # v12 B26.18 (SOCIAL-026, EPISTEMIC-020; [ASSUMPTION; medium; Jordan to correct; revert: drop these lines and the `lead` row of `occasion_answers`]), APPENDED LAST: WHAT HIS LEADS
+    # ARE ABOUT (`leads_named`), as the occasion `lead`, NAMED ONLY: no classed referent is added, so formation is untouched and only the occasion's worth reads it. Rides the question
+    # he answers and never raises one (`Paper`'s shape).
+    if out and (lead := leads_named(p)):
+        out[:1] = [_stamped(out[0], (), w, (), tuple((i, "lead") for i in lead))]
     # v12 B21d.06: AND THE BANDS HE BELIEVES THE REALM IN ride the question he answers (`Question.bands`), only while a trigger reading them person-side is on.
     if out and any(w.fixtures.get(s) for s in PERSON_SIDE_TRIGGERS):
         out[:1] = [replace(out[0], bands=believed_bands(w, p))]
@@ -10304,8 +10441,9 @@ def presented(w: World, flows: Flows) -> tuple:
     era = open_era(flows)
     era_refs = frozenset().union(*(m.referents for m in era.moves if m.place in rd.realm))
     by_rung: dict = {}
+    known = lazy_known(w)                          # B51.05: a strand `strand_ended` reads ended (concluded, or lapsed) holds no slot
     for s in flows.strands:
-        if s.rung is not None and not concluded(w, s):
+        if s.rung is not None and not strand_ended(w, s, known):
             by_rung.setdefault(s.rung, []).append(s)
     slots, grouped = {}, {}
     for rung, ss in by_rung.items():
@@ -10569,7 +10707,7 @@ def concluded_known(w: World, p: Person, strand: Strand, rd: Optional[_StrifeRea
 
 
 # B38.64 (`30_WR_C` commit 2): a strand's STATE in the world reading. Landed here, not in the harness, so a loop step may read it (B51.05's lapse).
-STRAND_OPEN, STRAND_CONCLUDED, STRAND_DORMANT = "open", "concluded", "dormant"
+STRAND_OPEN, STRAND_CONCLUDED, STRAND_DORMANT, STRAND_LAPSED = "open", "concluded", "dormant", "lapsed"
 
 
 def held_by_anyone(w: World, strand: Strand, known: dict, rd: Optional[_StrifeReading] = None) -> bool:
@@ -10586,11 +10724,57 @@ def held_by_anyone(w: World, strand: Strand, known: dict, rd: Optional[_StrifeRe
 
 def strand_state(w: World, strand: Strand, known: dict, rd: Optional[_StrifeReading] = None) -> str:
     """`concluded` (the world reading's `concluded`); else `open` when some living person holds an open strand sharing its subject (`held_by_anyone`);
-    else `dormant`: open in the world and held by no one, as a dormant volcano is still there and quiet. A strand that was dormant and gains a move in
-    a later season is REVIVED, a reading across seasons that the instrument takes (`harness/storybar.py::life_summary`), not a state."""
+    else `lapsed` when `_passed_out_of_use` (B51.05: no open referent and silent for `Fixtures strand_lapse` seasons; never at `None`); else `dormant`: open in the world and held
+    by no one, as a dormant volcano is still there and quiet. A strand that was dormant (or lapsed) and gains a move in a later season is REVIVED, a reading across seasons
+    that the instrument takes (`harness/storybar.py::life_summary`), not a state."""
     if concluded(w, strand):
         return STRAND_CONCLUDED
-    return STRAND_OPEN if held_by_anyone(w, strand, known, rd) else STRAND_DORMANT
+    if held_by_anyone(w, strand, known, rd):
+        return STRAND_OPEN
+    return STRAND_LAPSED if _passed_out_of_use(w, strand) else STRAND_DORMANT
+
+
+def _passed_out_of_use(w: World, strand: Strand) -> bool:
+    """B51.05 (J-2): THE TWO CONJUNCTS OF A LAPSE THAT NEED NO PERSON'S READING -- `Fixtures strand_lapse` is set; the strand has NO OPEN REFERENT (`open_referents`, the test `concluded` applies, called
+    and not copied: no live restraint on a party, no `at_war` among their factions, no docketed matter on its referents); and its LAST MOVE is `strand_lapse` or more seasons old (`Event.emitted_at`
+    against `w.tick`; the count starts at the last move and a new move resets it). `strand` is of the world reading (`flows_in(w)`), whose `Move.index` is a position in `w.log`.
+    A last move the log does not hold at that index (a hand-planted strand) has no beginning to count from and does not lapse: an unknown age is not an old one (`lapsing_items`' precedent).
+    The third conjunct, that no living person holds it (`held_by_anyone`), is the caller's: it is the dear one."""
+    lapse = w.fixtures.get("strand_lapse")
+    if lapse is None:
+        return False
+    last = max(strand.moves, key=lambda m: m.index)
+    if not 0 <= last.index < len(w.log) or w.log[last.index].id != last.event:
+        return False
+    return w.tick - w.log[last.index].emitted_at >= lapse and not open_referents(w, strand.parties, strand.referents)
+
+
+def lazy_known(w: World) -> Callable:
+    """`strand_ended`'s `known` for a loop over strands (B51.05): a zero-argument reader of `{person id: flows_known(w, p)}` that builds it on its first call and keeps it for the loop's own
+    life, so a loop whose strands never reach the held-by-anyone test (none lapsed: always, at `strand_lapse` `None`) reads no person."""
+    box: list = []
+
+    def get() -> dict:
+        if not box:
+            box.append({pid: flows_known(w, p) for pid, p in w.persons.items()})
+        return box[0]
+    return get
+
+
+def strand_ended(w: World, strand: Strand, known=None, rd: Optional[_StrifeReading] = None) -> bool:
+    """B51.05 (J-2): HAS A STRAND OF THE WORLD READING ENDED -- `concluded`, or `lapsed` (`strand_state`'s two ended states): THE ONE PREDICATE THE PRESENT-TENSE READERS OF A STRAND'S OPENNESS CALL
+    (`presented`'s slot, `flow_stakes_within`'s concluded test). `known` is `{person id: flows_known(w, p)}` or a zero-argument reader of it (`lazy_known`); `None` builds it here, when a lapse is
+    reached. Cheap conjuncts first: a strand `concluded`, or one that has not passed out of use, never reads a person. `era_turns` does not call it: it replays by index, and who remembered a
+    strand at a past index has no carrier (the stated limit above `era_turns`)."""
+    if concluded(w, strand):
+        return True
+    if not _passed_out_of_use(w, strand):
+        return False
+    if known is None:
+        known = lazy_known(w)
+    if callable(known):
+        known = known()
+    return not held_by_anyone(w, strand, known, rd)
 
 
 def flow_stakes(w: World, p: Person, classes: frozenset = FLOW_STAKE_CLASSES) -> tuple:
@@ -10643,7 +10827,8 @@ def flow_stakes_within(w: World, p: Person, flows: Flows, classes: frozenset = F
     referents and parties, through `_stakes_of`, as `flow_stakes` reads a strand of his own. Reads the log through `flows` and no ledger, so a person who has heard of nothing
     is stamped what a witness is (the within half of L5). Resolver-side and read-only; applies to every person alike (ID-17): the inputs are containment, the log and the closed class set."""
     rd = _StrifeReading(w)
-    return _stakes_of(w, p, within_stamped(w, rd, flows, p.id), lambda s: concluded(w, s), classes)
+    known = lazy_known(w)                          # B51.05: the concluded test is `strand_ended` (concluded, or lapsed)
+    return _stakes_of(w, p, within_stamped(w, rd, flows, p.id), lambda s: strand_ended(w, s, known), classes)
 
 
 def within_stamped(w: World, rd: "_StrifeReading", flows: Flows, pid: str, shown=None, era=None) -> list:
@@ -10733,6 +10918,36 @@ def _gathered_at(w: World, p: Person, stakes: tuple = ()) -> tuple:
         if share >= band and len(counted) >= floor and p.id in counted:
             out.append(h)
     return tuple(out)
+
+
+#: v14 B51.15: THE DEEDS THAT ARE A DEFIANCE OF A SEAT -- a refusal of a standing order (`compliance.withheld`, the `evade / defy` row's) and a rising (`riot.made`, B38.84's row).
+DEFIANCE_KINDS = (COMPLIANCE_WITHHELD, "riot.made")
+
+
+def defiance_known(w: World, h: Person) -> tuple:
+    """v14 B51.15 (R-15b; ED-WR-0024 rule 4; AX-2): THE HOLDER'S OCCASION, the governing side's symmetric of the gathering. The persons `h`'s OWN ledger, within
+    `recent_claims(h.ledger, Fixtures estimate_window_seasons)`, names as the doers of a `DEFIANCE_KINDS` deed (`person_q.deed_doers`, the one owner of who a ledger names
+    as a deed's doer: the event-kind claim is filed on its actor), each standing in the purview of a seat `h` holds (`state/gate.py::purview_reaches`, the store asked
+    only to gate the id, D-6), then the rungs they stand in (`person_q.containing_rung_of`) and the Sites the same claims name in that purview (a riot's worn Site): ids
+    for the plain `terms`, so `World.class_of` stamps them `Person`, `Rung` and `Site`. It fires only where those distinct persons number at least the floor: `Fixtures
+    defiance_floor` set reads `gathering_floor`, one value for both sides (one ladder for one quantity); `None` (the control and the revert) reads nothing and returns `()`.
+    One holder's own claims, never summed across holders (`tally_reached`'s shape), and windowed, so it falls as his claims age (`holonic` §22.4 clauses 1, 2 not engaged).
+    ⚠ The refusal is read by its doer, not paired to the writ (the anchor claim names the refuser, not the order), so a man in his purview refusing another seat's order counts.
+    [ASSUMPTION; medium; Jordan to correct; revert: `defiance_floor=None`.] Resolver-side and read-only."""
+    fx = w.fixtures
+    if not fx.get("defiance_floor"):
+        return ()
+    seats = [w.offices[t.object] for t in w.seat_holds(h.id) if t.object in w.offices]
+    if not seats:
+        return ()
+    named = deed_doers(recent_claims(h.ledger, fx.get("estimate_window_seasons")), {"kinds": list(DEFIANCE_KINDS)}, h.id)
+    under = lambda rung: rung is not None and any(purview_reaches(w, s, rung) for s in seats)
+    rung = {x: containing_rung_of(w.persons[x]) for x in named if x in w.persons}
+    who = [x for x in named if x in rung and under(rung[x])]
+    if len(who) < (fx.get("gathering_floor") or 1):          # `gathering_floor` is None where a sweep drops it: one defier is then enough
+        return ()
+    homes = tuple(dict.fromkeys(rung[x] for x in who))
+    return tuple(who) + homes + tuple(x for x in named if x in w.sites and under(w.sites[x].rung))
 
 def errands(w: World, p: Person) -> tuple:
     """THE MEN `p` HAS AN ERRAND FOR (v16 S-R04.c2.01, `dispatch`'s occasion; `vacancies`' and `heirs_named`' shape), sorted, each once: for each seat of

@@ -166,6 +166,7 @@ suites:
     - cr81_realm_acquaintances
     - cr82_ledger_retention
     - deed_trail_at_place
+    - doubted_paper
     - fi01_graded_inquiries
     - fi03_trail
     - fi_evidence_interface
@@ -180,6 +181,7 @@ suites:
     - notice_draw
     - play_surface_own_outcome
     - playable_inquiry
+    - questioning
     - rival_teller
     - rumour
     - sc02_22b_standing_crossing
@@ -191,11 +193,15 @@ suites:
     - told_by_channel
     - told_by_counter
     - told_pairing
+    - vm_mat_d_paper
+    - vm_mat_e_knowledge
+    - vm_phy_c_looking
     - vm_s1_a_formation
     - vm_s2_a_formation
     - vm_s2_b_word
     - vm_s2_c_case
     - vm_s2_d_tie
+    - withheld_inquiry_rows
   se:
     - cr08_census_weight
     - craft
@@ -234,8 +240,10 @@ suites:
     - thread_operations
     - aggrieved
     - gathering
+    - strand_lapse
   ch:
     - narrative_dues
+    - body_band_offers
     - attention_key
     - b01a_generated_attributes
     - choice_alignment

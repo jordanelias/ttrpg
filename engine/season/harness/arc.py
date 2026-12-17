@@ -105,6 +105,7 @@ from ..queries import world_q
 from ..state.carriers import Receipt, subject_of
 from ..state.gate import PERSON_DIED, TENURE_CLOSED
 from .corpus_run import _Records, _reach, match_beats, refusal_sets, shuffled_causes   # the beat matcher moved to `corpus_run` (it reads the case builder's beats, and `corpus_run` may not import this module)
+from ..decision.choose import ATTRIBUTION_EPS as EPS_TIE
 from .soak import _occasion_row
 
 
@@ -539,6 +540,101 @@ def who_changed_lines(read: dict, n_persons: int) -> list:
     return rows
 
 
+# ---------------------------------------------------------------------------------------------
+# --threads (B51.14, R-18): the arcs a person's own state carries, read from the score's inputs. Instrument only; nothing stored.
+
+STATE_FREE = frozenset({"draw", "tiebreak", "sole", "none"})   # a decider that is no score term: the draw, the tiebreak, a lone candidate, an empty set
+
+
+def threads_watch(w, rec: list):
+    """The chooser's `watch` hook (B09.13) for `--threads`: appends to `rec`, per deliberation of two or more candidates, `(person, tick, pick verb,
+    pick subject, deciding_term's result, the verbs of the two best candidates)`. The decider and margin are `choose.deciding_term`'s, recomputed
+    from what the chooser scored and sampled (as `decision_spread.play_season` does); it reads and records, steers nothing."""
+    from ..decision import choose as CH
+
+    def watch(p, q, ranked, terms, sampled):
+        if len(ranked) < 2 or not sampled:
+            return
+        r = CH.deciding_term(ranked, terms, sampled[0], CH.own_temperature(p, w.fixtures))
+        for i, c in enumerate(sampled):     # a deliberation can return several acts (the budget slices `sampled`): each reads the deliberation's decider; only the first is its lead
+            rec.append((p.id, w.tick, c.verb, c.subject, {"decider": r["decider"], "margin": r["margin"]}, (ranked[0].verb, ranked[1].verb), i == 0))
+    return watch
+
+
+def threads(w, rec=None) -> dict:
+    """THE THREADS READING over the finished world `w` and the `rec` its `threads_watch` filled (`None`: the structure alone, and every figure that
+    needs a decider reads `n/a`). Per person, a THREAD is the acts he did on one subject in two or more ticks; each step is `(tick, verb, decider,
+    margin, cites)`, `cites` true when an Event of an earlier step is in the `causes*` of an Event this act's id causes. An ARC is a thread of three
+    or more steps, at least two decided by a state term (`decider` not in `STATE_FREE`), each step after the first citing an earlier one.
+    Returns `persons_with_thread` (before the cause link: three steps, two state-decided), `persons_with_arc` (after it), `arcs`, `threads`,
+    `tied_pairs` ({(verb, verb): deliberations whose top two scores were within `EPS`}) and `tied_pairs_rulers` (those of persons holding a seat at the end)."""
+    from ..queries import world_q as WQ
+    from ..state.carriers import subject_of
+    by_key: dict = defaultdict(list)
+    for r in rec or ():
+        by_key[(r[0], r[2], r[3])].append(r)
+    seen: Counter = Counter()
+    steps: dict = defaultdict(lambda: defaultdict(list))        # person -> subject -> [(act, record or None)]
+    for a in w.acts:
+        sub = subject_of(a)
+        if not sub:
+            continue
+        k = (a.actor, a.verb, sub)
+        rs = by_key.get(k)
+        r = rs[min(seen[k], len(rs) - 1)] if rs else None
+        seen[k] += 1
+        steps[a.actor][sub].append((a, r))
+    thread_set = {(p, sub): st for p, subs in steps.items() for sub, st in subs.items()
+                  if rec is None or len({r[1] for _, r in st if r}) >= 2}
+    if rec is None:
+        thread_set = {k: st for k, st in thread_set.items() if len(st) >= 2}
+    events_of: dict = defaultdict(set)
+    acts_in = {a.id for st in thread_set.values() for a, _ in st}
+    for ev in w.log:
+        for c in ev.causes:
+            if c in acts_in:
+                events_of[c].add(ev.id)
+    cand = {e: 1 for evs in events_of.values() for e in evs}
+    reach = _reach(list(w.log), cand) if cand else {}
+    persons, linked, arcs = set(), set(), 0
+    for (p, sub), st in thread_set.items():
+        if rec is None or len(st) < 3 or sum(1 for _, r in st if r and r[4]["decider"] not in STATE_FREE) < 2:
+            continue
+        persons.add(p)
+        cited = [i == 0 or any(reach.get(e, frozenset()) & set().union(*(events_of[b.id] for b, _ in st[:i]))
+                               for e in events_of[a.id]) for i, (a, _) in enumerate(st)]
+        if all(cited):
+            linked.add(p)
+            arcs += 1
+    rulers = {t.subject for s in w.offices if (t := WQ.hold_force(w, s)) is not None}
+    tied: Counter = Counter()
+    tied_rulers: Counter = Counter()
+    for p, _, _, _, r, pair, lead in rec or ():
+        if not lead:
+            continue
+        if r["margin"] is not None and r["margin"] <= EPS_TIE:
+            key = tuple(sorted(pair))
+            tied[key] += 1
+            tied_rulers[key] += p in rulers
+    na = "n/a (no watch)"
+    return {"persons_with_thread": len(persons) if rec is not None else na,
+            "persons_with_arc": len(linked) if rec is not None else na,
+            "arcs": arcs if rec is not None else na, "threads": len(thread_set),
+            "tied_pairs": dict(tied) if rec is not None else na,
+            "tied_pairs_rulers": {k: n for k, n in tied_rulers.items() if n} if rec is not None else na}
+
+
+def threads_lines(res: dict) -> list:
+    """The printable `--threads` reading: the counts, then the tied pairs by (verb, verb), most frequent first."""
+    out = ["  threads: " + "  ".join(f"{k}={res[k]}" for k in ("threads", "persons_with_thread", "persons_with_arc", "arcs"))]
+    for name in ("tied_pairs", "tied_pairs_rulers"):
+        v = res[name]
+        out.append(f"  {name}: " + (v if isinstance(v, str) else f"{sum(v.values())} deliberations, {len(v)} pairs"))
+        if not isinstance(v, str):
+            out += [f"    {a} / {b}  {n}" for (a, b), n in sorted(v.items(), key=lambda kv: (-kv[1], kv[0]))[:12]]
+    return out
+
+
 def main(argv=None) -> int:
     """`python -m engine.season.harness.arc --seed S --seasons N [--tables]`: persons with an arc, by four readings;
     with `--tables`, the L and D tables (`ld_tables`) and `who_changed` after them."""
@@ -550,7 +646,17 @@ def main(argv=None) -> int:
     ap.add_argument("--arm", choices=SB.ARMS, default="off")
     ap.add_argument("--cap", type=int, default=None)
     ap.add_argument("--tables", action="store_true", help="also print the L and D tables (T0.02)")
+    ap.add_argument("--threads", action="store_true", help="the threads reading (B51.14): persons with a thread, arcs, tied pairs; prints it alone")
     args = ap.parse_args(argv)
+    if args.threads:
+        rec: list = []
+        w0 = SB.build_realm(args.seed, args.cap)
+        if args.arm in SB.BUILDS:
+            SB.BUILDS[args.arm](w0)
+        w, d, bounds = SB.drive(args.seed, args.seasons, args.arm, args.cap, world=w0, watch=threads_watch(w0, rec))
+        print(f"threads seed={args.seed} seasons={args.seasons} arm={args.arm} hash={w.content_hash()}")
+        print("\n".join(threads_lines(threads(w, rec))))
+        return 0
     picks: list = []
     w0 = SB.build_realm(args.seed, args.cap) if args.tables else None       # the build, copied for `who_changed`, then run as `drive` would
     if w0 is not None and args.arm in SB.BUILDS:

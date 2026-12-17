@@ -97,7 +97,8 @@ def test_in12_interrogate_row_is_untyped_contested_one_kind_per_band_and_resolva
     assert row.counterparty == "subject" and row.referent_class == DETAINEE_CLASS == "Detainee"
     assert row.eligibility == ("remit:determine",)
     # B25.10 (S2C §5): the three winning bands file the confession on the case file (`Record.stages`), `Failure` writes nothing (H-226 closed for this row, route (b))
-    assert [row.writes_at(b) for b in BANDS] == [("Record.stages",), ("Record.stages",), ("Record.stages",), ()]
+    # B26.01: and a press costs the prisoner's regard of the questioner, `Person.stance`, the second pair of the same three bands
+    assert [row.writes_at(b) for b in BANDS] == [("Record.stages", "Person.stance")] * 3 + [()]
     kinds = [tuple(row.emits_by_degree[b]) for b in BANDS]
     assert all(len(k) == 1 for k in kinds) and len({k[0] for k in kinds}) == 4, kinds
     assert ("confession.made",) in kinds and ("confession.withheld",) in kinds
@@ -129,14 +130,34 @@ def test_in12_interrogate_the_custodian_forms_it_and_the_seam_emits_a_confession
     q = _duke_question(w)
     assert (PRISONER, DETAINEE_CLASS) in q.classes, q.classes
     cands = _interrogations(w, q)
-    assert [c.subject for c in cands] == [PRISONER], [c.subject for c in cands]
-    (act,) = [a for a in _acts(w, DUKE, cands) if a.verb == "interrogate"]
+    assert [c.subject for c in cands] == [PRISONER] * 2, [c.subject for c in cands]    # B26.01: one Candidate per approach, `calm` and `press`
+    assert [c.operands["questioning"] for c in cands] == ["calm", "press"]
+    (act,) = [a for a in _acts(w, DUKE, cands[:1]) if a.verb == "interrogate"]          # the `calm` one is the interrogation this test was written on
     assert act.via == SEAT
     out, draws = _fold_counting(w, d, act)
     row = VERB_TABLE["interrogate"]
     assert len(out) == 1 and out[0].degree in BANDS, (_kinds(out), out[0].degree)
     assert _kinds(out) == list(row.emits_by_degree[out[0].degree]), _kinds(out)
     assert _kinds(out)[0].startswith("confession.") and draws == 1, (_kinds(out), draws)
+
+
+def test_in12_interrogate_a_pressed_interrogation_files_the_stage_and_costs_the_prisoners_regard():
+    """B26.01 close finding: the `press` Candidate's `Change` mixed a named-kind subject (the case file) with a plain one (the prisoner), which the instrument refuses (H-141): a pressed
+    interrogation raised at every engaged band while the `calm` one folded. Folded here at each engaged band; the `calm` fold is the control (it writes no stance row)."""
+    from .test_playable_inquiry import _look
+    for band in ("Overwhelming", "Success", "Partial"):
+        stances = {}
+        for which, name in ((0, "calm"), (1, "press")):
+            w, d = _world(pool_default=30)
+            _custody(w)
+            _charge(w)
+            cands = _interrogations(w, _duke_question(w))
+            (act,) = [a for a in _acts(w, DUKE, cands[which:which + 1]) if a.verb == "interrogate"]
+            before = len(w.persons[PRISONER].stance)
+            out = _look(w, d, act, band)
+            assert _kinds(out)[0].startswith("confession."), (band, name, _kinds(out))
+            stances[name] = len(w.persons[PRISONER].stance) - before
+        assert stances == {"calm": 0, "press": 1}, (band, stances)
 
 
 # ======================================================================================

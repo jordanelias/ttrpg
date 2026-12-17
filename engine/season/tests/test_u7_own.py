@@ -19,9 +19,9 @@ What each block proves, and the control that stops it passing vacuously:
      corpus's always-refused set itself is pinned in `test_season_shape.py` and did not move.
   5. `destroy_record`'s HOLD IS AN ARM (`A-13` landed at v9 IN-26, RE-RECORDED as it flipped: until
      then this block asserted the row unformable, both eligibility alternatives being placeholders,
-     `H-75`). The row is formable now, and `Fixtures withheld_verbs` holds it out of formation (`H-156`
-     option (a), SHIPPED): at the shipped arm the holder forms none; at the sink arm (`()`) he forms it
-     on the Record he holds and on nothing he does not hold (`OwnStateReader`'s `held_by`).
+     `H-75`). v12 B26.10 shipped `H-156` option (b): the verb is no longer withheld, and forms only on a
+     `Damning` paper (`world_q.papers_damning`: one he holds that names him), so a held petition naming
+     another is no referent of it; the positive arm is `test_vm_mat_d_paper.py`'s.
      IN-26's corpus reading at the sink arm: the always-refused set did not move (`release` was not
      crowded out); `engine/season/tests/test_in26_record_sink.py` owns the rest.
   6. `give` IS FORMABLE: one Candidate per known receiver (`test_give.py` owns the fan's detail).
@@ -115,8 +115,8 @@ def test_14_every_counterparty_row_is_refused_at_the_fold_when_the_act_names_no_
         assert ok is True and not kinds, (row.verb, kinds)
         checked += 1
     assert checked == len(rows) >= 1
-    # IN-53 D2: exactly one row waives the self half, so every other row above was refused on it
-    assert [r.verb for r in rows if r.counterparty_may_be_self] == ["confer"]
+    # IN-53 D2 (and v12 B26.09's `forge`: the forger may be whom the false paper names): exactly these rows waive the self half, so every other row above was refused on it
+    assert [r.verb for r in rows if r.counterparty_may_be_self] == ["confer", "forge"]
 
 
 # ======================================================================================
@@ -204,24 +204,21 @@ def test_14_no_declined_row_is_resolvable_and_no_unbindable_counterparty_row_for
 # ======================================================================================
 
 def test_14_destroy_record_is_formed_by_nobody_while_a_13_is_held():
-    """RE-RECORDED at v9 IN-26: the name is kept (the plan cites it), and what it asserts is the hold's
-    new home. At the SHIPPED arm `withheld_verbs` names the verb and nobody forms it -- as before; at
-    the sink arm the holder forms it on his own Record and on no referent he does not hold."""
+    """RE-RECORDED at v12 B26.10 (H-156 option (b) shipped): the name is kept (the plan cites it). The verb is not withheld, and a holder
+    forms it on no paper that does not name him: his own petition, naming another, is stamped no `Damning`, and no question of his forms it."""
+    from engine.season.queries.world_q import questions_for
     w = P.tiny_world()
     rid = _petition_held_by(w, "p_low")
     assert hold_force(w, rid).subject == "p_low", "fixture: the holder must exist for this to mean anything"
-    assert "destroy_record" in w.fixtures.get("withheld_verbs"), "the shipped arm is not the hold"
-    assert not _formed(w, "p_low", "destroy_record", (rid, "Hh", "p_mid")), (
-        "`destroy_record` formed at the shipped arm -- `Fixtures withheld_verbs` no longer holds it, "
-        "so every realm hash moves (IN-26's falsifier: the sink arm off must be today's hash)")
-    # THE SINK ARM: formed, on the held Record ONLY (`OwnStateReader`'s `held_by`), never on the hearth or a person
-    sink = w.fixtures.sweep("withheld_verbs", ())
-    got = _formed(w, "p_low", "destroy_record", (rid, "Hh", "p_mid"), fx=sink)
-    assert [c.subject for c in got] == [rid], got
-    # CONTROL: the same holder forms OTHER verbs on the same referents, so the empty set above is the
-    # arm and not an empty opening set
-    _sees(w, "p_low", "p_other")
-    assert _formed(w, "p_low", "give", (rid,)) or _formed(w, "p_low", "research", (rid,)), (
+    assert "destroy_record" not in w.fixtures.get("withheld_verbs"), "B26.10: the sink arm is shipped"
+    qs = questions_for(w, w.persons["p_low"])
+    assert not any(cls == "Damning" for q in qs for _r, cls in q.classes), [q.classes for q in qs]
+    formed = [c for q in qs for c in opening_set(w.persons["p_low"], _view(w, "p_low"), q, w.fixtures)]
+    assert not any(c.verb == "destroy_record" for c in formed)
+    assert not _formed(w, "p_low", "destroy_record", (rid, "Hh", "p_mid"))
+    # CONTROL: the same questions form another verb on the same held paper (`forge`, on the `Paper` stamp), so the empty set above is the
+    # class and not an empty opening set
+    assert any(c.verb == "forge" and c.operands.get("subject") == rid for c in formed), (
         "the holder forms nothing at all on his own document -- the assertion above is vacuous")
 
 

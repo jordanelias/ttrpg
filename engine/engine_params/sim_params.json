@@ -3,11 +3,11 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 123,
-    "total": 626,
-    "uncited": 503,
+    "total": 631,
+    "uncited": 508,
     "of_which_assumption_grade": 8
   },
-  "count": 626,
+  "count": 631,
   "by_module": {
     "engine.dice_engine": 13,
     "engine.season": 61,
@@ -16,7 +16,7 @@
     "fieldwork": 15,
     "overview": 5,
     "threadwork": 28,
-    "engine.season.settings": 333,
+    "engine.season.settings": 338,
     "engine.season.realm": 11
   },
   "params": [
@@ -4939,13 +4939,13 @@
       "key": "engine.season.settings.withheld_verbs",
       "name": "withheld_verbs",
       "value": [
-        "destroy_record",
-        "craft"
+        "craft",
+        "thread_read"
       ],
       "kind": "vector",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "`H-156`, swept (\"destroy_record\", \"craft\") (SHIPPED) / (\"craft\",) (the sink arm: it also un-withholds `craft`, whose formation is on every referent, B12c.25) / (\"destroy_record\", \"marshal\", \"surrender\", \"craft\") (the control before B22.34); B22.23 and B22.27 took the six army verbs out (a person who holds an army forms them; with `armies_at_build` `off` nobody does) and B22.34 `marshal` (CP-T04-02, `H-361`: it fans `retreat_at` alone, three Candidates, since B22.32) and `surrender` (CP-T04-07); `craft` (CP-T08-04, B12c.25: its cell reads UNKNOWN person-side, so it forms on every referent) stays withheld, a flip of its own",
+      "note": "`H-156`, swept (\"craft\", \"thread_read\") (SHIPPED, B26.13; the army verbs, `marshal` and `surrender` left it at B22.23, B22.27, B22.34 of R04.c4/2) / (\"craft\",) / (\"destroy_record\", \"craft\", \"reconstruct\", \"thread_read\") (control: the burning held out, B26.09's state); `craft` (CP-T08-04, B12c.25: its cell reads UNKNOWN person-side, so it forms on every referent) ships withheld so the season is EQUAL at shipped, each flip a separate declared mover",
       "citation": null,
       "citation_grade": null
     },
@@ -4957,6 +4957,28 @@
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
       "note": "`H-356`, swept None (control) / 2 / 4 (SHIPPED) / 8",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.strand_lapse",
+      "name": "strand_lapse",
+      "value": 4,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-1159`, swept None (control, the revert) / 2 / 4 (SHIPPED) / 8",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.body_band_offers",
+      "name": "body_band_offers",
+      "value": true,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-1160`, swept False (control, the revert) / True (SHIPPED)",
       "citation": null,
       "citation_grade": null
     },
@@ -5194,11 +5216,11 @@
     {
       "key": "engine.season.settings.connection_chance",
       "name": "connection_chance",
-      "value": 0.0,
+      "value": 0.6,
       "kind": "scalar",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "`H-458`, swept 0.0 (control, SHIPPED) / 0.6 (proposed) / 1.0",
+      "note": "`H-458`, swept 0.0 (control; revert) / 0.6 (SHIPPED, B98.06) / 1.0",
       "citation": null,
       "citation_grade": null
     },
@@ -6413,6 +6435,32 @@
       "citation_grade": null
     },
     {
+      "key": "engine.season.settings.press_level",
+      "name": "press_level",
+      "value": "minor",
+      "kind": "other",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-1361`, swept None (control) / minor (SHIPPED) / moderate",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.surveil_watch_rate",
+      "name": "surveil_watch_rate",
+      "value": {
+        "Overwhelming": 1.0,
+        "Success": 0.5,
+        "Partial": 0.25
+      },
+      "kind": "table",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-1362`, swept the table (SHIPPED) / 1.0 at every band (control) / each band at 0.25, 0.5, 1.0",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
       "key": "engine.season.settings.evidence_cap",
       "name": "evidence_cap",
       "value": 2.0,
@@ -7054,6 +7102,17 @@
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
       "note": "[JUSTIFIED: hole_register.yaml H-1153, B51.11 (read only while `gathering_band` is set) -- three distinct ledgers, so one heavy cohort alone is no gathering; the design's draft; swept 2 / 3 (SHIPPED) / 5]",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.defiance_floor",
+      "name": "defiance_floor",
+      "value": true,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "[JUSTIFIED: hole_register.yaml H-1701, B51.15 -- the floor is `gathering_floor`'s (H-1153), one value for both sides; swept None (control, revert) / True (SHIPPED, reads 3)]",
       "citation": null,
       "citation_grade": null
     },

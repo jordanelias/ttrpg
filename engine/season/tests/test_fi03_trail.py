@@ -768,7 +768,16 @@ def test_the_realm_seed_twice_in_one_process_gives_one_hash_and_reaches_no_find(
     forged = {c.subject for e in a.log if e.kind == "record.forged" for c in e.changes}
     given = [acts[e.causes[0]].payload.get("subject") for e in a.log if e.kind == "record.given"]
     assert forged, "the realm forged nothing: the pin below would hold vacuously"
-    assert not [r for r in given if r in forged], "the realm now gives a forged Record"
+    # B26.15: RE-PINNED TO THE NARROWER REASON. At this file's arm (`give_at_success`) the B26.15 trajectory has a forger hand his own forged Record on (seed 0:
+    # `p_npc_089` to `p_npc_090`, season 1), and no `research` or `examine` names a forged Record, so the trail is still unreached; the assertions below still read no find.
+    # R04.c7 MERGE OF MAIN (R07.fi, R04.c4w, R01.era and others): RE-PINNED TO THE BROADER REASON. The merged trajectory, at this file's arms (seed 0), gives NO Record in two
+    # seasons (B26.15's hand-on of `p_npc_089`'s forgery no longer happens), so the reason is CP-T02-01's again: no forged Record is handed on. The two pins below still read.
+    assert not set(given) & forged, f"a forged Record is handed on again ({sorted(set(given) & forged)}): re-read B26.15's narrower reason"
+    # B26.18: RE-PINNED TO THE NARROWER REASON AGAIN. The lead occasion (shipped `occasion_steps`) has the realm research a forged Record (seed 0: `p_npc_089`, its forger,
+    # at Success, and `p_npc_011` at Failure): no inquiry by anyone but the Record's forger draws a finding band on it (`trail_of` keeps no deed of the finder's own).
+    forger = {c.subject: actor_of(a, e) for e in a.log if e.kind == "record.forged" for c in e.changes}
+    assert not [x.id for x in a.acts if x.verb in ("research", "examine") and x.payload.get("subject") in forged and x.actor != forger[x.payload.get("subject")]
+                and any(x.id in e.causes and e.kind == "finding.made" and FINDING_TERMS.get(e.degree) for e in a.log)], "another man's inquiry now draws a finding band on a forged Record"
     finds = [e for e in a.log if e.kind == "finding.made" and FINDING_TERMS.get(e.degree)]
     assert finds, "the realm drew no finding band: the entry was never called"
     assert seen and not any(seen), f"the realm's provider calls uncovered items: {seen}"
@@ -837,7 +846,9 @@ def covered_forging(covered=True, document_holder=None):
     if covered:
         conceal_forger(w, d)
     w.step = Step.RESOLVE
-    out = d.resolve(mint_token(w, WriteClass.ACTS), [Act(id=FORGE_ID, actor=FORGER, verb="forge", payload={"subject": ABOUT})],
+    w.log.extend(d.resolve(mint_token(w, WriteClass.ACTS), [Act(id="fi03_seed", actor=FORGER, verb="survey", payload={"subject": ABOUT})],
+                           contest_max_depth=w.fixtures.get("contest_max_depth")))        # v12 B26.09: the paper he forges is his own survey
+    out = d.resolve(mint_token(w, WriteClass.ACTS), [Act(id=FORGE_ID, actor=FORGER, verb="forge", payload={"subject": "rec:fi03_seed", "to": FORGER})],
                     contest_max_depth=w.fixtures.get("contest_max_depth"))
     w.log.extend(out)
     (e,) = out
@@ -954,7 +965,7 @@ def surveil_forging_place(n, at="Hh"):
     w, d, _ = trail_world()
     if at != "S":
         assert [e.kind for e in step(w, d, Act(id="sv_mv", actor=INVESTIGATOR, verb="move", payload={"to": at}))] == ["travel.moved"]
-    (e,) = step(w, d, Act(id=f"sv_{n}", actor=INVESTIGATOR, verb="surveil", payload={"subject": at}))
+    e = step(w, d, Act(id=f"sv_{n}", actor=INVESTIGATOR, verb="surveil", payload={"subject": at}))[0]     # B26.15: a Failure also emits `watcher.seen`
     return w, e
 
 
@@ -1098,3 +1109,38 @@ def test_a_better_cover_is_harder_to_surveil():
         ob[q] = out["ob"]
         assert sigma.contest_input(w, [INVESTIGATOR], verb="research", subject=COVER).forgery_quality == 0.0
     assert ob[1] == ob[0] + 1 and ob[3] == ob[0] + 3, ob
+
+
+# ---------------------------------------------------------------------------------------------------------------------------------------------------
+def test_a_deed_with_an_unknown_doer_is_a_lead():
+    """v12 B26.18 (SOCIAL-026, EPISTEMIC-020): A DEED WHOSE DOER HE DOES NOT KNOW IS AN OCCASION THE INQUIRY VERBS ANSWER. The investigator holds a wound done to `p_low`
+    that no sighting pairs with a hand, and one done to `p_mid` whose hand he saw (`p_other`): his question carries `p_low` under `lead` and not `p_mid`, and the
+    chooser's one matcher (`choose.occasion_of`) gives the `interview` of `p_low` his head question forms the occasion, and the same act on `p_mid` none. A wound to
+    `p_other` that only `p_king` holds does not reach him (AX-2), nor does his own act. Once he holds a sighting naming `p_low`'s hand, the lead is gone."""
+    import dataclasses
+    from ..decision.choose import occasion_of
+    from ..queries import person_q
+    from ..epistemic import Seen
+    w = flat_fold(P.tiny_world())
+    kind = "body.changed"
+    assert kind in person_q.PAIRED_KINDS
+    stratum = next(iter(person_q._KIND_STRATA[kind]))
+    p = w.persons[INVESTIGATOR]
+    p.ledger.append(Claim("c_a_lead", INVESTIGATOR, "p_low", kind, True, 0, "told_by", 100, "own", chain=("p_king",)))     # its question heads (the `q.id` tiebreak)
+    p.ledger.append(Claim("c_known", INVESTIGATOR, "p_mid", kind, True, 0, "firsthand", 100, "own"))
+    p.ledger.append(Claim("c_known_seen", INVESTIGATOR, "p_mid", "seen", Seen(stratum=stratum, who="p_other"), 0, "firsthand", 100, "own"))
+    p.ledger.append(Claim("c_mine", INVESTIGATOR, "p_king", kind, True, 0, "firsthand", 100, "own", doer=INVESTIGATOR))
+    w.persons["p_king"].ledger.append(Claim("c_theirs", "p_king", "p_other", kind, True, 0, "firsthand", 100, "own"))
+
+    def leads():
+        qs = world_q.questions_for(w, p)
+        return qs, [i for i, name in qs[0].occasions if name == "lead"]
+    qs, named = leads()
+    assert named == ["p_low"], named
+    q = qs[0]                                   # the shipped `first` rule's question
+    view = View(p.id, [], w.fixtures.get("view_k"))
+    ask = next(c for c in opening_set(p, view, q, w.fixtures) if c.verb == "interview" and c.subject == "p_low")
+    assert occasion_of(p, ask, q, w.fixtures)[:2] == ("p_low", "lead")
+    assert occasion_of(p, dataclasses.replace(ask, subject="p_mid"), q, w.fixtures) is None, "a deed whose hand he holds is no lead"
+    p.ledger.append(Claim("c_lead_seen", INVESTIGATOR, "p_low", "seen", Seen(stratum=stratum, who="p_other"), 0, "told_by", 100, "own", chain=("p_king",)))
+    assert leads()[1] == [], "a sighting naming the hand ends the lead"

@@ -259,6 +259,14 @@ rosters:
       # as a forgery) and `open_case`'s restart of a matter whose file is gone. [ASSUMPTION; medium; Jordan to correct; revert: `case: []` and `open_case` mints no content, as at CR-61.]
       # S-R04.c3.04: and `accuser`, the person who opened the case (`Act.actor` of the `open_case`), so the file says whose charge it holds.
       case:         [terms, charge, arrangement, accuser]
+      # v12 B26.07 (`14_VERBS_MATERIAL_D` §2): AN ACCOUNT -- a paper that says what its writer held about something. Minted by a COMPUTED
+      # `create_record` (an act carrying `said` and declaring no `kind`, `loop/effects_information.py::_eff_create_record`): `terms` is the
+      # act's `subject` (`content.read_from`), `said` the `Said` the row's named `holds` conjunct copied out of the writer's ledger at CHOOSE,
+      # as a dict (`case`'s `charge` precedent), drifted at Partial by the told copy's lossy rule, its `chain` ending in the writer -- the
+      # paper names who wrote it, and `loop/witness.py`'s told channel reads the chain off the paper, never off the act store. A hand-built
+      # act still mints `text`. `record_sourced_operands` maps `subject: terms`. [ASSUMPTION; medium; Jordan to correct; revert: drop this
+      # kind, its operand row and the `account` branch.]
+      account:      [terms, said]
     # HOW A MINTED DOCUMENT'S CONTENT IS READ OFF THE ACT, AND WHAT A HOLDER LEARNS FROM IT. One
     # owner for three facts the mint (`loop/effects.py::_mint_document`) and the deposit rule
     # (`loop/witness.py`) both read, so neither spells them.
@@ -406,10 +414,15 @@ rosters:
       the event id (S28's knot deposit). §C.6 separates the two (*"change claims about self; via a
       knot, the partner's deposits"*) and one channel cannot. A placed actor is credited first by
       presence (`co_located`).
+      `surveil` IS SECOND (v12 B26.15, `14_VERBS_PHYSICAL_C` C2; [ASSUMPTION; medium; Jordan to correct; revert: drop the value and its
+      `claim_source:` and `observation_terms.supplied_by` rows]): a watcher whose `surveil` of a Rung reached a finding band this season is
+      admitted to an Event at that Rung or under it, on a keyed draw at `Fixtures.surveil_watch_rate[band]`, and sees the terms
+      `finding_terms[band]` shows (`epistemic._ch_surveil`, `_terms_surveil`). He watched it himself, so it is `firsthand`, ranked after presence.
     ordered: true
-    values: [co_located, witness_key, document_key, reach, post_remit]
+    values: [co_located, surveil, witness_key, document_key, reach, post_remit]
     claim_source:
       co_located:   firsthand
+      surveil:      firsthand
       witness_key:  firsthand_via_knot
       document_key: told_by
       reach:        told_by
@@ -862,6 +875,15 @@ rosters:
       PLACE HE HAS BEEN TOLD OF THAT IS OF THE SETTLEMENT'S SCALE OR BELOW (`queries/world_q.py::settlements_named`, `places_named` read to the rung kinds up to `settlement`; `data/verbs.py::SETTLEMENT_CLASS`), what
       `migrate` is formed on, so a cohort is no longer offered a territory, a province, a duchy or the realm to settle in. Both occasion-only and no collection, `Larder`'s shape: the same rung is ALSO stamped `Rung` as before,
       so `move`, `march` and `convene` gain no formations.
+      v12 B26.09 (`14_VERBS_MATERIAL_D` §3 [ASSUMPTION; medium; Jordan to correct; revert: drop the value and `forge` declares `Record`]): `Paper` -- A PAPER OF A FORGEABLE KIND THE ASKER HOLDS
+      (`queries/world_q.py::papers_held`; `data/verbs.py::PAPER_CLASS`), what `forge` is formed on. Occasion-only and no collection, `Market`'s shape; the paper is NOT also stamped `Record`, so `comply`, `carry` and `research`
+      gain no formation on a writ or sheet he merely holds (`test_in09_dispensation_answer.py`: a held writ is stamped by `writs_held`'s addressee test alone).
+      v12 B26.10 (`14_VERBS_MATERIAL_D` §5 [ASSUMPTION; medium; Jordan to correct; revert: drop the value, and `destroy_record` back into `Fixtures withheld_verbs`]): `Damning` -- A PAPER
+      THAT NAMES ITS HOLDER (`queries/world_q.py::papers_damning`; `data/verbs.py::DAMNING_CLASS`): a Record on his own live hold whose content, as his own content claim holds it, names him (its
+      addressee, `world_q.named`, or what it is about, `person_q.ABOUT_KEYS`), what `destroy_record` is formed on. Occasion-only and no collection, `Paper`'s shape; the paper is not also stamped `Record`.
+      v12 B26.11 (`14_VERBS_MATERIAL_D` §6, the Record half [ASSUMPTION; medium; Jordan to correct; revert: drop the value, `seize` declares no class and keeps `warrant_sourced`'s
+      narrowing]): `Warranted` -- A PAPER A WARRANT THE ASKER HOLDS REACHES (`queries/world_q.py::papers_warranted`; `data/verbs.py::WARRANTED_CLASS`): a Record a held warrant names, or one his
+      own ledger says a person a held warrant names holds (`person_q.holders_named`), what `seize` is formed on. Occasion-only and no collection, `Paper`'s shape; the paper is not also stamped `Record`.
       B22.29 (`14_VERBS_PHYSICAL_B` B1 [ASSUMPTION; medium; Jordan to correct; revert: drop the value; `march` declares `Rung` again]): `Field` -- A Rung on which a seat of the asker may march
       (`queries/world_q.py::fields_in_reach` over `field_defender`; `data/verbs.py::FIELD_CLASS`); occasion-only, so `places_named` never reaches `march`. `march` alone declares it.
       B22.30 (`14_VERBS_PHYSICAL_B` B2 [ASSUMPTION; medium; Jordan to correct; revert: drop the value; `raze` declares no class]): `Occupied` -- A TOWN THE ASKER'S SEAT OCCUPIES OR TOOK (`queries/world_q.py::towns_occupied` over `may_ruin`; `data/verbs.py::OCCUPIED_CLASS`),
@@ -884,7 +906,7 @@ rosters:
       B38.84 (the design B38.51 D2 [ASSUMPTION; medium; Jordan to correct; revert: drop the value, the `restive` term and `riot`'s row]): `Restive` -- THE ONE PLACE A
       PERSON SHORT WHERE HE STANDS MAY RISE AT (`queries/world_q.py::riot_place`; `data/verbs.py::RESTIVE_CLASS`), what `riot` is formed on. Occasion-only and no collection: one stamp
       per (person, place), never the fan-out a `Rung` class would form over every rung a question carries.
-    values: [Office, Record, Rung, Site, Proposition, Person, Detainee, Enemy, Disputant, Holding, Founder, Target, Worn, Unfinished, Resented, Wounded, Needy, Larder, Market, Settlement, Haven, Field, Occupied, Front, Complaint, Governor, Matter, Asker, Accusable, Held, Restive, Party, Restrained, Docketed]
+    values: [Office, Record, Rung, Site, Proposition, Person, Detainee, Enemy, Disputant, Holding, Founder, Target, Worn, Unfinished, Resented, Wounded, Needy, Larder, Market, Settlement, Haven, Field, Occupied, Front, Complaint, Governor, Matter, Asker, Accusable, Held, Restive, Party, Restrained, Docketed, Paper, Damning, Warranted, Vantage]
 
   occasion_only_classes:
     source: "v10 REM-21 (B10-05, AM-A-06's exclusion)"
@@ -916,7 +938,7 @@ rosters:
       (`detainees_held`, `enemies_heard`, `disputes_held`, `plot_targets`, `accusables_held`) stamp them: no collection is named so, so
       the own-referent term could never match them. `Worn`, `Unfinished`, `Resented` and `Wounded` (B12c.04) are members for the same reason, and `Needy` (B12c.12) and `Larder` (B12c.13), `Market` and `Settlement` (B12c.14).
       `Restive` (B38.84) too: only the `restive` term stamps it. `Front` (B23.13) is a member as `Field` and `Occupied` are (B22.29, B22.30): only `fronts_known` stamps it [ASSUMPTION: basis the sibling classes; revert: leave it out of the roster].
-    values: [Office, Rung, Detainee, Enemy, Disputant, Target, Worn, Unfinished, Resented, Wounded, Needy, Larder, Market, Settlement, Haven, Field, Occupied, Front, Accusable, Restive, Party, Restrained, Docketed]
+    values: [Office, Rung, Detainee, Enemy, Disputant, Target, Worn, Unfinished, Resented, Wounded, Needy, Larder, Market, Settlement, Haven, Field, Occupied, Front, Accusable, Restive, Party, Restrained, Docketed, Paper, Damning, Warranted, Vantage]
 
   question_own_classes:
     source: "v12 B25.03 (`14_VERBS_SOCIAL2_A` edits 1 and 3; the `Matter` class)"
@@ -956,7 +978,8 @@ rosters:
       predicate" is pairing on a free string. #353 `:331` supplies one: these are the five things
       `marks[]` records about a person, which is the corpus's own list of what is readable off
       someone. Open, because a claim may assert something `marks[]` does not record.
-    values: [heritage, grade, church_standing, office, residence]
+      B26.01 adds `questioned_about`: the one firsthand claim a questioned man holds of being asked, `(questioner, questioned_about, <the act's question subject>)` (`loop/witness.py`).
+    values: [heritage, grade, church_standing, office, residence, questioned_about]
 
   view_builder_rules:
     source: "#353 §18 `:623` — \"at most K claim ids from the holder's OWN ledger -- built, not filtered\""
@@ -1432,6 +1455,16 @@ rosters:
       roster, the `choice_sourced` line and the `Invested` band, and a march is a storm.]
     values: [storm]
 
+  questioning_levels:
+    source: "B26.01 (`19_LACUNA_questioning_has_an_approach_and_a_cost` R-19-10, R-19-11; rulings A-25): how hard a questioner presses."
+    note: >-
+      HOW HARD A QUESTIONER PRESSES, A PAYLOAD KEY (`questioning`) ON `interview` AND `interrogate`, a choice of `choice_sourced` (the key is `questioning`, not `approach`: `approach` is
+      the name the PC lane's key is reserved under, which is not built (no `approach` key is on the tree; the `choices:` block's note says so), and the glossary row *approach* is the source's name for the advantage member that reads this one). `calm` is the default and the control:
+      it brings no level. `press` brings one `Fixtures.press_level` for the questioner in his own engagement draw (`seam/wrappers/sigma.py::_approach_levels`), and costs the questioner one step of the questioned man's regard (`loop/effects_information.py`, `_eff_interview` and
+      `_eff_interrogate`). NOTHING LOWERS AN OBSTACLE (A-25): a level is a mu-shift on the roll, never an Ob term. Ordered, because `choice_sourced` fans the Candidates in this order;
+      refused at import for a roster that is not exactly `calm` then `press`. [ASSUMPTION; medium; Jordan to correct; revert: delete this roster, the two `choice_sourced` lines and the `approach` member.]
+    values: [calm, press]
+
   amount_shares:
     source: "proposals/2026-11-12-subsystem-audit-suite/proposals/07_SE_arc_needs.md (B12b.19; A-56)"
     open: false
@@ -1562,6 +1595,7 @@ rosters:
     # twice in one file.
     predicates:
       co_located:    "the person shares a live `contain` Tenure with the Event's place -- the presence index S28 already builds and the fan-out never read"
+      surveil:       "the person's own `surveil` of a Rung reached a finding band this season, the Event happened at that Rung or under it, and a keyed draw at `Fixtures.surveil_watch_rate[band]` admits him (v12 B26.15; `epistemic._ch_surveil`, `_watches`)"
       document_key:  "the person holds a live `hold` Tenure over something THIS EVENT CHANGED -- a subject named in `changes[]` (a Record, a store). ⚠ THIS ROW READ *the Event's SUBJECT* until `R8.4`, and that clause is why the channel could not fire on a single act: every fold-emitted Event sets `subject = a.actor` and no `hold` takes a PERSON as object, so the equality held only on `MATTER`/`CALENDAR` kinds, which carry no verb and no actor. The parenthetical was always right and the clause it qualified was wrong. Corrected here in the same change as the predicate, because this row is where the meaning lives (see the note above) and `R5` quotes it verbatim as the channel's definition"
       witness_key:   "the person IS the Event's anchor (`state/attribution.py::anchor_of` -- the actor where one acted, the written thing otherwise; it read the deleted `Event.subject` until G1b), or shares a live `knot` Tenure with it -- S28's knot deposit, which already reuses the Event id"
       post_remit:    "the person is an OBLIGEE of the seat the Event's act was exercised through (`Act.via`) -- a live `oblige` Tenure to it, read through `queries/world_q.py::establishment_of`, the one owner of that set -- AND stands AT that seat: the seat's rung is where they are or above it (`state/gate.py::purview_reaches`). Plan position `17a`, r2 item 9. ⚠ THIS ROW READ *the person holds a live office Tenure whose remit covers the verb that emitted this kind* until `17a` -- a remit-holder learning of every covered act anywhere in the realm, the place-blind broadcast r2 `02` §A.7 and `01` both delete. An Event no act caused, or an act exercised through no seat, admits nobody through this predicate. ONE other admission rides this channel's source (`inferred`) and its live/off switch, in `loop/witness.py` (v9 IN-22): an ACTORLESS Event's observation READS (MATTER's recorded shortfall) go to the holders of a live seat whose purview reaches the read rung (`queries/world_q.py::governors_of`) -- reads only, never an event-kind, `seen` or `content:` claim"
@@ -1597,8 +1631,8 @@ rosters:
       keeps no motive: `Candidate.why` is dropped at `pack_scenes` and `Act` carries none): the id of a claim in the witness's
       OWN ledger that was deposited from an antecedent Event of the one he witnessed (`epistemic._term_why`). A channel that
       supplies `why` (`co_located`, `witness_key`) makes the witness ELIGIBLE; whether he connects them is one keyed draw at
-      `Fixtures connection_chance` (`H-458`), which ships 0.0, so no deposit carries `why` until B98 raises it, and case 4 (*no
-      discernible reason*) is still every deposit. `document_key` never supplies it (`R8.5`, ruled). `Person.heritage` has ONE writer, the
+      `Fixtures connection_chance` (`H-458`), which ships 0.6 (B98.06; 0.0 is the control, at which no deposit carries `why` and case 4 (*no
+      discernible reason*) is every deposit). `document_key` never supplies it (`R8.5`, ruled). `Person.heritage` has ONE writer, the
       world build (`data/cast.py::heritage_of`), and `marks` shows it wherever `who` is shown -- so
       case 2 (*someone looking like y*, `who=None`) is supported by the struct and reached by
       nothing until a recognition producer exists (`R8.2`).
@@ -1607,6 +1641,7 @@ rosters:
       predicate: seen
     supplied_by:
       co_located:   [stratum, marks, who, why]
+      surveil:      [stratum, marks, who]    # v12 B26.15: the most a watch shows; `epistemic._terms_surveil` masks it to `finding_terms[band]`
       witness_key:  [stratum, who, why]
       document_key: []
       post_remit:   [stratum]
@@ -1751,6 +1786,8 @@ rosters:
       thread_read: {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
       carry:       {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
       marshal:     {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
+      # v12 B26.07 (`14_VERBS_MATERIAL_D` §2, A-30): whether a paper comes out right is drawn; it left `bookkeeping_verbs` (a row is exactly one class).
+      create_record: {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
       # B28.05 (S1-D §2): letting a wrong go is drawn (shape (a): one mark, its factor the band's). Armed as every task row is [ASSUMPTION: the key -- basis: B07.01's rule, every task route carries it until B98].
       forgive:     {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
       # B22.21, B22.26 (`14_VERBS_MILITARY_C`, `_D`; D-U1-07): the army's seven are drawn on the row's own `capability: command` cell (shape (a): one cell, the band scales or sets what lands). Armed as every task route is.
@@ -1779,7 +1816,7 @@ rosters:
       are brute rows and join this class). A row's `why:` names what keeps it from moving anyone else.
     keys: [verb_table]
     values:
-      create_record:    {why: "a person writes his own record; nothing of anyone else's moves [ASSUMPTION: the producer's sentence, 18-A gives none]"}
+      # `create_record` left this class at B26.07 (`14_VERBS_MATERIAL_D` §2): whether a paper comes out right is drawn (`graded_tasks`), and a row is exactly one class.
       # `utter` left this class at B25.06 (S2B §1, U-6): whether the room believes a word is drawn (`contests: "a standing"`), and a row is exactly one class.
       # `commit` left this class at B28.08 (S1-D §4): giving one's word is drawn (a `graded_tasks` route), and a row is exactly one class.
       # `oblige` left this class at B25.04 (S2B §4, U-6): swearing to a seat is drawn (`contests: "a standing"`), and a row is exactly one class.
@@ -1794,7 +1831,7 @@ rosters:
       knot:             {why: "declined; owned by the Thread lane (A-28, B35): the row writes `Tenure.since` and no effect opens it, so it never forms [ASSUMPTION: B25.19 reads the loader's refusal, `a row that writes ... and is in none of the classes`, and lists the declined `knot` here]"}
       open_case:        {why: "`brute: seat` -- the row's `brute_note:` says what authorises the write (UNDECIDED (10))"}
       # `issue` left this class at B21.56 (BIND_D commit D3): it is drawn (`contests: "a standing"`), and a row is exactly one class.
-      destroy_record:   {why: "`brute: own` -- the row's `brute_note:` says what authorises the write (UNDECIDED (10))"}
+      # `destroy_record` left this class at B26.10 (`14_VERBS_MATERIAL_D` §5): whether a burning is seen is drawn (`contests: "a task"`), and a row is exactly one class.
 
   # B07.01 (18-A item 1): THE `Person` CELLS A `bookkeeping` ROW MAY NOT WRITE WITHOUT `brute:` -- another's body or being.
   # Read by `data/verbs.py::_bookkeeping_cells_touched` beside the two Tenure cases and `Rung.stores` it reads off the row.
@@ -1819,10 +1856,10 @@ rosters:
     values:
       release:   "14_VERBS_BINDING_A_formation"
       surrender: "14_VERBS_BINDING_E_war_seats"
-      seize:     "14_VERBS_BINDING_E_war_seats"
       # `covenant` left this roster at B28.09 (S1-B §3): drawing it up is drawn (a `graded_tasks` route), and a row is exactly one class.
       # `challenge` left this roster at B28.06 (S1-D §3, U-6): whether the call-out stands is drawn (`contests: "a standing"`).
       # `interview` left this roster at B25.14 (S2C §3, U-6): whether the questioned man engages is drawn (`contests: "a standing"`).
+      # `seize` left this roster at B26.11 (`14_VERBS_MATERIAL_D` §6, P-12; the roster had it under `14_VERBS_BINDING_E_war_seats`): whether a warranted paper is taken is drawn (`contests: "a task"`).
 
   # B34.10 (`IS-B3-GO-07`, A-104): THE ORDERS A SEAT GIVES FROM ITS DESK, WHICH COST NO SCENE. A closed set of verb names, each a
   # `verb_table.yaml` row (refused at load by `data/verbs.py::_check_resolution_classes`). `Scene.cost` prices a scene whose every act is
@@ -3389,6 +3426,8 @@ rosters:
       # v12 B25.09 (S2C §1): A CASE FILE IS ABOUT ITS PARTY -- `subject` is the case's `terms`, the one owner of "what a document is about" (`person_q.ABOUT_KEYS` derives from this row). `to` and `actor` are not
       # mapped: a case file has no addressee and answers no one's act. [ASSUMPTION; medium; Jordan to correct; revert: drop this row.]
       case:         {subject: terms}
+      # v12 B26.07: AN ACCOUNT IS ABOUT WHAT IT SAYS -- `subject` is its `terms`. [ASSUMPTION; medium; Jordan to correct; revert: drop this row.]
+      account:      {subject: terms}
 
   warrant_sourced:
     source: >-
@@ -3425,6 +3464,11 @@ rosters:
       (`_eff_arrest`) reads the same warrant world-side (`world_q.warrants_for`, `seize`'s reading
       shared) and opens the `detain` on the seat that ISSUED it. H-94's "a Person (warrant) term has
       no route" is answered for `arrest` by this line.
+      v12 B26.11 (`14_VERBS_MATERIAL_D` §6) [ASSUMPTION; medium; Jordan to correct; revert: `seize` drops its `referent_class`]: `seize`
+      now declares `referent_class: Warranted`, and `opening_set` applies this roster's narrowing only to a row declaring no
+      class, so `seize` forms on the papers `world_q.papers_warranted` stamps (a Record a held warrant names, or one his ledger
+      says a person it names holds) and its Rung half forms nowhere person-side; the line stays because the effect's licence
+      (`_held_warrant_names`, now true also for a warrant naming the paper's holder) reads this roster's kind.
     values:
       seize: dispensation
       arrest: dispensation
@@ -3601,6 +3645,8 @@ rosters:
       challenge: [stakes]
       requisition: [amount_share]
       transfer: [amount_share]
+      interview: [questioning]
+      interrogate: [questioning]
     # A KEY RANGED OVER THE ACTOR'S OWN LEDGER (`data/verbs.py::LEDGER_RANGES`): `key: [predicate, ...]` -- an id is in the range when a claim he holds about it
     # carries one of these predicates. `exists:Site` is the existence read the row's cell makes; `condition` the read a look at a Site makes; `condition.worn`
     # `condition.band_crossed` and `site.ruptured` (B12a.64) the kinds the world announces of a Site whose state moved (`write_matrix.yaml`, `Site.condition`).
@@ -3781,6 +3827,17 @@ rosters:
       [ASSUMPTION; medium; Jordan to correct; revert: `held_against` alone.]
     values: [forgive]
 
+  own_faction_declines:
+    source: >-
+      v12 B26.08 (`14_VERBS_MATERIAL_D` §4): `survey` forms only on a referent the surveyor's own claims give one faction.
+    note: >-
+      WHICH VERBS A PERSON FORMS ONLY ON A REFERENT HIS OWN CLAIMS GIVE EXACTLY ONE FACTION -- a list of verbs, `own_stance_declines`' shape. Read in
+      `decision/options.py::opening_set`, person-side and World-free, through `queries/person_q.py::faction_named` (the Proposition itself where it is a
+      rostered faction; a person's one commit-paired faction; a rung's holders' one). A referent that coheres under none, or under two, forms no Candidate,
+      so no scene is spent on a `survey.refused` he could have known. The loader (`data/verbs.py::OWN_FACTION_DECLINES`) refuses a member the table lacks.
+      When CHAR's single own-state decline lands this line folds into it. [ASSUMPTION; medium; Jordan to correct; revert: drop the line.]
+    values: [survey]
+
   command_declines:
     source: >-
       B21.55 (`14_VERBS_BINDING_D` commit D2, A-22 *command*; `16_PESSIMIST_FA_C` edits 1-3): a seat's writ or order reaches only the
@@ -3810,11 +3867,14 @@ rosters:
       table lacks, a row that writes nothing (it has no write to decline), or a kind the row does not emit.
       [ASSUMPTION; medium; Jordan to correct; revert: empty `values`, under which a `comply` on a writ naming no place is refused
       `compliance.impossible`, and `comply`'s write is `[]` again.]
+      B26.01: `interview` is listed with the three kinds its engaged bands emit: a CALM interview (the default) costs the questioned man no regard, so its `(Person, stance)` write declines and the
+      interview is answered by its band's own kind, as before; only a `press` writes.
       B24.25: `speak` is listed beside it, with the four kinds its bands emit. A speech that cites nothing (every computed `speak` until B24.27) files no stage, so its
       `(Record, stages)` write declines and the speech is answered as it was, by its band's own kind -- `emits_at` still picks the one the band declares.
     values:
       comply: [compliance.given]
       speak: [matter.carried, matter.advanced, matter.held, matter.turned]
+      interview: [interview.asked, interview.pressed, interview.disclosed]
 
   lie_verbs:
     source: >-
@@ -5093,8 +5153,7 @@ rosters:
       WITNESS'S anchor claim is NOT masked: a witness admitted by any channel holds `(actor, kind,
       True)` under `claim_subject_rule: both` whatever its channel shows of `who`. So the two
       quantities differ BY DESIGN -- a finder's knowledge of a hand is graded, a witness's event-kind
-      claim is not. `why` is never shown to a finder: no band lists it (`epistemic._term_why`'s antecedent is a witness's). The
-      better bands are identical: depth has no carrier (FI-01's own note on the finding bands).
+      claim is not. `why` is shown to a finder at Overwhelming alone (S-R04.c7.01, below); the lower bands list none.
       ⚠ `bands:`, NOT `values:`: the mapping's keys are the ladder's labels, which this file does not
       own, and a `values:` row is read as a roster of its keys (`test_season_shape.py`'s duplicate-roster
       scan), so the ladder would have read as declared twice.
@@ -5109,8 +5168,13 @@ rosters:
       RECORD IN HIS KEEPING, as a claim about the holder -- is listed at EVERY finding band, `Partial` included: the finder learns the person even
       where `held_by`, the same fact said of the Record, is withheld. That is two bands for one fact, kept because ARCS's gate reads `Partial` and the
       B11.71 withholding is its own assumption.
+      S-R04.c7.01 (`01_RECONCILED_PLAN.md` S10; [ASSUMPTION; medium; Jordan to correct -- the card says only that the Overwhelming band's writes differ from Success's;
+      revert: drop `why` from the Overwhelming row]): THE TOP BAND ALSO SHOWS `why`, the one `observation_terms` member no other band lists. A finder at Overwhelming
+      holds, in the `seen` claim he deposits, the antecedent claim of his own he connects the deed to (`epistemic._term_why`: eligible by holding one, the connection one keyed
+      draw at `connection_chance`, which ships 0.6 (B98.06, H-458; at the control 0.0 no deposit carries it); a finder never reads it at any lower band). The earlier "better bands are
+      identical" is struck.
     bands:
-      Overwhelming: [stratum, marks, who, condition, stores, held_by, content, holds]
+      Overwhelming: [stratum, marks, who, why, condition, stores, held_by, content, holds]
       Success:      [stratum, marks, who, condition, stores, held_by, content, holds]
       Partial:      [stratum, marks, condition, stores, content, holds]
 
@@ -5144,8 +5208,12 @@ rosters:
       (B11.59, CP-T06-01 with `16_PESSIMIST_FI_C` edits 1-2): `record.forged` (`forge`, v9 IN-45),
       `site.damaged` (`sabotage`, a place), `cover.assumed` (`conceal`, an alias: the cover
       Record), and the deeds done to a person -- `person.died`, `body.changed`, `person.captured`.
-      A covert `destroy_record` (H-75), `arrest` and a costed `surveil` (ED-FI-0009) are unbuilt
-      and belong to their own positions.
+      v12 B26.10 (`14_VERBS_MATERIAL_D` §5, H-75): `record.destroyed` (`destroy_record`, a paper
+      burned) joins: no seat does it, and a burning is found where it happened (`trail_of`'s `at`
+      side, an inquiry about the place). No masking rule exists or is added -- a person present at
+      the burning holds the attribution at every band; what separates a clean burning from a seen
+      one is the `destroy.seen` deed (Partial and Failure). `arrest` and a costed `surveil`
+      (ED-FI-0009) are unbuilt and belong to their own positions.
       THE MEMBERSHIP RULE, so the next member is decided by it and not by taste. A deed kind is
       covert when (i) no `binding_decision` row emits it, so `reach` (`event_reach`) never carries it;
       (ii) its row has no `remit:` eligibility, so it is not done through a seat and `post_remit`
@@ -5162,7 +5230,19 @@ rosters:
       `trail_of` keeps only Events a person did (a MATTER `body.changed`, from hunger, is no
       trail) and `holds_trail` excludes a finder who witnessed the deed.
       Why a trail is reachable only through a plant: see `epistemic.trail_of`.
-    values: ["record.forged", "site.damaged", "cover.assumed", "person.died", "body.changed", "person.captured"]
+    values: ["record.forged", "site.damaged", "cover.assumed", "person.died", "body.changed", "person.captured", "record.destroyed"]
+
+  falsifying_kinds:
+    source: >-
+      R04.c7 methodology-close (Phase 2): `record.destroyed` joined `covert_kinds`, and `person_q.doubted` and `person_q.impeaches` read the
+      whole covert roster, so a witness who saw a GENUINE paper burned held it false.
+    note: >-
+      THE COVERT DEED KINDS THAT MAKE A PAPER FALSE: a held true claim `(paper, <member>, True)` is a holder who knows the paper lies
+      (`queries/person_q.py::doubted`, so `ledger_names` stops hearing its names) and a filed exhibit with one is impeached
+      (`person_q.impeaches`, read by `world_q.filings`). `record.forged` (`forge`: a false copy) and `cover.assumed` (`conceal`: an alias
+      Record). A burning (`record.destroyed`) ends a paper and says nothing of whether it was true; a damaged site or a death writes no
+      paper. Each member is a `covert_kinds` member, refused at import otherwise (`data/rosters.py`).
+    values: ["record.forged", "cover.assumed"]
 
   done_to_holder:
     source: >-
@@ -5480,7 +5560,11 @@ rosters:
       (`sigma._church_reach_of`); a believer's estimate counts only his own side. Off, it brings no level and is NOT LISTED among
       the act's levels (they reach the content hash; `sigma._church_reach_levels` returns `None`), so the record is the one it was.
       [ASSUMPTION; medium; Jordan to correct; revert: the switch off]
-    values: [effort, capability, proofs, favour, office, church_reach, wounds]
+      B26.01 adds `approach` (host, last; the name is the source's [ASSUMPTION; medium; Jordan to correct; revert: the member, `sigma._approach_levels` and `Fixtures.press_level`]): a questioner's
+      `questioning` (`questioning_levels`) at `press` brings one `press_level` FOR him in the engagement draw of his `interview` or `interrogate`. `calm`, `press_level` `None` (the control) and every
+      other act bring no level and are not listed among the act's levels. The level the source's text puts AGAINST the questioned man's answering `lie` is not built: a `lie` proceeds and no source of this
+      roster reaches a proceeding's draw.
+    values: [effort, capability, proofs, favour, office, church_reach, wounds, approach]
 
   # ── B03.68 (`09_WR_threadwork_module` edit 3): THE THREAD OPERATIONS ─────────────────────────────
   thread_operations:
@@ -5639,6 +5723,36 @@ rosters:
     # `occupation` (B23.04's `places_occupied`): a place his seat's men stand in after a field; `seize_place` takes title to it. Measured shipped:
     # `seize_place` formed 15, offered 15, attempted 0. Precedent: the same as `field`'s.
     occupation:  {answered_by: [seize_place], steps: 6}
+    # v14 B51.15 (R-15b; ED-WR-0024 rule 4; H-1701): `defiance` is `world_q.defiance_known`'s term: the persons a holder's OWN ledger names as refusing an order or rising under a seat he holds,
+    # past `Fixtures defiance_floor` (which reads `gathering_floor`), with their rungs and Sites. Concession and force alike answer it; which he takes is his own choice. `slot: [subject, to]`:
+    # `give` and `transfer` carry the person in `to`, so without the list the occasion would lean to force. No `steps:`, so it is worth `Fixtures.occasion_steps`; `narrows` stays false.
+    # [ASSUMPTION; medium; Jordan to correct: the governing side answers a defiance by pardon, restoration, release, gift or grant, or by capture, case, arrest, march or levy -- basis: v14 B51.15 (3); revert: delete the row]
+    defiance:    {answered_by: [pardon, restore, release, give, transfer, capture, open_case, arrest, march, requisition], slot: [subject, to]}
+    # v12 B26.18 (SOCIAL-026, EPISTEMIC-020): a deed whose doer his own ledger does not name (`queries/world_q.py::leads_named`), its id the one the deed was done to. Every
+    # answering row takes it as its `subject`, each on its own class: `interview` the man it was done to (Person), `reconstruct` reasoning about him, `examine` a Site,
+    # `research` a Record, `surveil` a Rung. Named only: the lead forms nothing, it is worth answering. [ASSUMPTION; medium; Jordan to correct: the subject as the slot
+    # every row reads -- the deed's place and its witness are no id his ledger holds; revert: delete the row and the `lead` term.]
+    lead:        {answered_by: [research, examine, reconstruct, surveil, interview]}
+
+  # v12 B26.09 (`14_VERBS_MATERIAL_D` §3): WHICH PAPERS A `forge` COPIES, and WHICH KEY OF EACH THE COPY FALSIFIES. Read by `data/rosters.py` (`FORGEABLE_KINDS`, `FORGED_KEY`, refused at
+  # import against `record_kinds`' key lists), by `queries/world_q.py::papers_held` (the held papers `forge` forms on) and by `loop/effects_information.py::_eff_forge` (the key set to `to`).
+  # `case` is kept from CR-61 (B24a.05: forge accepted a held case file); it joined here with `terms`, the party the case is opened on.
+  # [ASSUMPTION; medium; Jordan to correct; revert: drop a kind from both blocks, and a paper of it is no forgery's exemplar.]
+  forgeable_kinds:
+    source: >-
+      v12 B26.09 (`14_VERBS_MATERIAL_D` §3): `forge` is a false copy of a paper the forger holds.
+    values: [dispensation, petition, faction_sheet, account, case]
+
+  forged_key:
+    source: >-
+      v12 B26.09: the one key of each forgeable kind the copy lies about -- the person it NAMES (`to`, the act's operand). A sheet lies about its `head` (the key the sheet consumer
+      reads a holder's addressee off, `record_sourced_operands`), a writ, a petition, an account and a case file about their `terms`.
+    values:
+      dispensation: terms
+      petition:     terms
+      faction_sheet: head
+      account:      terms
+      case:         terms
 
 tables:
 

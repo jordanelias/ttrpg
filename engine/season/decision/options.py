@@ -33,7 +33,7 @@ from ..data.rosters import (
 # `H-66` sweep rebinds, and `align` reads it there.
 from ..data.verbs import (
     DOCKETING_KINDS, FIRED_KIND, CHOICE_RANGES, CHOICE_SOURCED, DELIVERY_SOURCED, CITED_KEY, CITES_KEY, CONTEXT_TERMS, CONCLUDED_KEY, CONCLUDED_RANK_KEY, CONCLUDING_VERBS, DETAINEE_CLASS, DISPOSAL_EVENTS, ELIGIBILITY_KINDS, ENEMY_CLASS, FILING_VERBS, FOUNDER_CLASS, FOUNDING_VERB, HELD_DOCUMENT_DECLINES, HELD_EDGE_DECLINES, HELD_EDGE_SOURCED, LEDGER_RANGES, LIE_VERBS,
-    ARMY_ASKS, OPPOSED_WITHOUT_PRIZE, OWN_EDGE_DECLINES, OWN_STANCE_DECLINES, RIGGED_VERBS, SAID_KEY, SAID_RANK_KEY, OWN_TITLE_DECLINES, RECORD_SUBKINDS_BY_VERB, RECORD_SUBKINDS_HELD,
+    ARMY_ASKS, OPPOSED_WITHOUT_PRIZE, OWN_EDGE_DECLINES, OWN_FACTION_DECLINES, OWN_STANCE_DECLINES, RIGGED_VERBS, SAID_KEY, SAID_RANK_KEY, OWN_TITLE_DECLINES, RECORD_SUBKINDS_BY_VERB, RECORD_SUBKINDS_HELD,
     TERMS_SOURCED, VERB_TABLE, VIOLENCE_CONTEXTS, VIOLENT_VERBS, VOCATION_SOURCED, VOCATIONS, WARRANT_SOURCED,
     CLASS_SOURCED,      # B23.17: the stamped-class occasions an unclassed row is offered on (`give` on `Held`)
     align,
@@ -47,7 +47,7 @@ from ..queries.person_q import addressees_of, grievance_fade   # B51.08: the one
 from ..queries.person_q import containing_rung_of      # moved to person_q at the B25 close (one owner: `world_q` reads it too); re-bound here for its importers
 from ..queries.person_q import (
     BOND_STEM, PAIRED_KINDS, LedgerReader, OwnStateReader, addressed_to, agreement, attackers_of, belief_contradicts, belief_denies, channel_remove,
-    cited_said, commanded_read, contradicts, conclusion_cites, content_kind, content_said, decisiveness, dissents, held_against, known_persons, ledger_names, ledger_range,
+    cited_said, commanded_read, contradicts, conclusion_cites, content_kind, content_said, decisiveness, dissents, faction_named, SeatHolders, held_against, known_persons, ledger_names, ledger_range,
     holders_named, holds_dispute,      # B37.13: the `enmity` context's two reasons
     held_cites, is_cell as _is_cell, ledger_weigh, lie_said_of, projected_axes, rank, record, refracted_confidence, regard, said_of, said_set,
     teller_weight, telling_hearers, petition_addressee, vacant_named,
@@ -193,9 +193,17 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
     duty: Optional[dict] = None
     lifted: dict = {}
     memo_duty: dict = {}
+    fac_held = None          # v12 B26.08: `person_q.SeatHolders` over his ledger, built at the first own-faction decline
     # v16 B38.83 (`U5d_SE` edit 2; A-56, `04` §A.1 T-l; `Fixtures cohort_moves_on`): A COHORT FORMS ONLY THE HEAVY MOVES (`rosters.yaml: cohort_moves`) -- `Person.is_cohort`,
     # the one owner of the test, read at its second site: no type test, no person id, no field added. Off (the control) the cohort is offered the whole table.
     cohort_only = bool(fx.get("cohort_moves_on")) and p.is_cohort
+    # v16 B51.10: STRICTLY UNDER the lowest body band's floor (the card reads "at or under"; revert: `<=`) [ASSUMPTION; medium; Jordan to correct]: `loop/matter.py` reads the same floor as
+    # `body < floor` for the famine's thinning, `bands_below` counts floors strictly below, and `budget.py` puts a body AT the floor in the band; and a rioter put down lands exactly on
+    # the floor (`_eff_riot`), so `<=` would bar a put-down rising from rising again.
+    wounded_out = False
+    if fx.get("body_band_offers"):
+        floor = ((fx.get("band_floors") or {}).get("body") or {}).get("withdrawal_only")
+        wounded_out = floor is not None and p.body < floor
     for verb, row in sorted(VERB_TABLE.items()):
         if verb in withheld or (cohort_only and verb not in COHORT_MOVES):
             continue
@@ -205,6 +213,10 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
         if verb in LIE_VERBS and not fx.get("lie_offered"):
             continue
         if not person_side_eligible(p, row):
+            continue
+        # v16 B51.10 (R-12, R-27; `Fixtures body_band_offers`): AT OR UNDER THE LOWEST BODY BAND A PERSON IS NOT OFFERED A CONTEST HE WOULD START -- a row contested against its subject. His own `p.body`
+        # against `band_floors.body.withdrawal_only` (`loop/matter.py`'s label); no World read. Off (the control) the whole table is offered.
+        if wounded_out and row.contested_against_subject():
             continue
         # v9 PC-06 K-3 (`H-85`): A ROW WHOSE CELL ASKS THE ACTOR'S OWN STATE FORMS ONLY WHERE HIS OWN
         # STATE ADMITS IT -- `thread_read`'s Thread Sensitivity gate, read off the cell's stems
@@ -323,6 +335,12 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
             refs = tuple(r for r in refs if held_against(p, r) or (r in known and holds_dispute(
                 p, r, fx.get("scar_weight_shift"), fx.get("sworn_bond"), fx.get("deed_counterparty"), fx.get("scar_hold"),
                 fx.get("scar_primary_mass"), fx.get("kin_bond"), grievance_fade(fx, fade_of(p)[0]))))     # B51.08: faded, as the fold reads it
+        # v12 B26.08 (`rosters.yaml: own_faction_declines`): A VERB A PERSON FORMS ONLY ON A REFERENT HIS OWN CLAIMS GIVE ONE FACTION -- `survey`
+        # (`person_q.faction_named`, no World). It NARROWS the referents and widens nothing; whether the world agrees stays the fold's.
+        if verb in OWN_FACTION_DECLINES:
+            if fac_held is None:
+                fac_held = SeatHolders(p.ledger)      # once per call, filled per seat on first read, shared by every referent
+            refs = tuple(r for r in refs if faction_named(p.ledger, r, fac_held) is not None)
         # v12 B21d.05 (CR-88 (1)): THE DUTY DECLINE is of this decline's shape and is read in the subject loop below, per referent and per seat, after
         # every widening (B29.01's heard warrant adds referents below) and where the seat the act goes through is known.
         # v11 CR-87 (`rosters.yaml: violence_contexts`, ED-IN-0337): A VERB A PERSON FORMS ONLY ON A SUBJECT HE
@@ -423,7 +441,10 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
         # the person's own Tenures and own ledger and no World. It NARROWS the referents the question
         # carries and narrows (§F1 clause 3 stands; B29.01 adds, below, the persons a warrant addressed to him names, for `arrest` only), so `seize` is never formed for a seat that
         # holds no warrant naming what it was asked about.
-        warrant_kind = WARRANT_SOURCED.get(verb)
+        # v12 B26.11 (`14_VERBS_MATERIAL_D` §6 [ASSUMPTION; medium; Jordan to correct; revert: drop the `referent_class` test]): A ROW THAT DECLARES A CLASS TAKES ITS WARRANT
+        # FROM THE STAMP, NOT FROM HERE -- `seize` forms on `Warranted` (`world_q.papers_warranted`: the papers a held warrant reaches), so the stamp is the narrowing, and the
+        # heard-persons widening below never puts a man under it. `arrest` declares no class and keeps both.
+        warrant_kind = WARRANT_SOURCED.get(verb) if not row.referent_class else None
         warranted = None
         if warrant_kind is not None:
             if records is None:
@@ -708,8 +729,7 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                         continue
                 # B11.73 (`08_FI_03` §3 act 1; FRES §7 (1)): A ROW THAT REPORTS A CONCLUSION (`CONCLUDING_VERBS`: `reconstruct`, read off its `emits:`) CARRIES WHAT HIS OWN
                 # LEDGER LETS HIM CONCLUDE of this subject -- `(the one the deed was done to, deed kind, doer)`, `person_q._concluded`, fixed here as `said` is so WITNESS
-                # reads the act and never his live ledger -- under `CONCLUDED_KEY`, and nothing where his ledger names no doer (the key is absent, the act folds as any
-                # reconstruct). It is no operand (`binding_of` drops it) and no part of the act's id (`act_key`). Own ledger only, no World.
+                # reads the act and never his live ledger -- under `CONCLUDED_KEY`. It is no operand (`binding_of` drops it) and no part of the act's id (`act_key`). Own ledger only, no World.
                 # v12 B11.75 (`19_LACUNA` R-19-04, "Which doer"): AND WHERE HIS LEDGER NAMES SEVERAL, THE SUSPECT IS A CHOICE -- ONE CANDIDATE PER `(deed kind, doer)` (`conclusion_cites`,
                 # `_concluded`'s reading in ledger order), each carrying the deed claims that name him under `CITES_KEY` (what a later `utter` of the conclusion cites and what
                 # `settle_conclusions` weighs it by) and, where there is more than one, its place among them (`CONCLUDED_RANK_KEY`, so the acts' ids differ, as `said`'s do).
@@ -719,8 +739,11 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                     if concluded is None:
                         concluded = conclusion_cites(p.ledger, p.id, COVERT_KINDS)
                     named_by = tuple((k, ids) for k, ids in concluded.items() if k[0] == subject)
-                    if named_by:
-                        conclusions = named_by
+                    # v12 B26.13 (`14_VERBS_MATERIAL_E` §3 step 2): AND A SUBJECT HIS LEDGER NAMES NO DOER FOR IS DECLINED -- a reconstruct with nothing to conclude is a still
+                    # scene (B26.06's hold), so the act forms only where it carries a conclusion (it superseded B11.73's keyless reconstruct).
+                    if not named_by:
+                        continue
+                    conclusions = named_by
                 for said_rank, said in enumerate(saids):
                     cand_ops = ops
                     if said is not None:
@@ -1419,6 +1442,12 @@ def _from_content_claim(p: Person, q: "Question", name: str):
     return _content_answer(_claim_by_id(p, q.about), name)
 
 
+def _content_key(c: "Claim", name: str) -> Optional[str]:
+    """THE CONTENT KEY `c`'S KIND MAPS FOR OPERAND `name` (`rosters.yaml: record_sourced_operands`), or `None` where its kind maps nothing for `name`. The one lookup of the map:
+    `_content_answer` reads the key's value, and `_derive_operand`'s held branch asks whether a mapped key is empty (B26.05)."""
+    return RECORD_SOURCED_OPERANDS.get(content_kind(c), {}).get(name)
+
+
 def _content_answer(c: Optional["Claim"], name: str):
     """WHAT A DOCUMENT'S CONTENT CLAIM ANSWERS FOR OPERAND `name`, or `None` -- plan position IN-10
     (#453 §10.1). Read through `rosters.yaml: record_sourced_operands`, PER KIND: the claim's kind
@@ -1430,7 +1459,7 @@ def _content_answer(c: Optional["Claim"], name: str):
     said = None if c is None else content_said(c)   # `person_q`'s one reader of the claim's shape
     if said is None:
         return None
-    key = RECORD_SOURCED_OPERANDS.get(content_kind(c), {}).get(name)
+    key = _content_key(c, name)
     if key is None:
         return None
     v = said.get(key)
@@ -1798,6 +1827,11 @@ def _derive_operand(p: Person, name: str, q: "Question", subject, fx: "Fixtures"
         v = _content_answer(held, name)
         if v is not None:
             return v
+        # v16 B26.05 (`16_PESSIMIST_FI_B` edit 4): A KEY THE KIND MAPS FOR `name` WHOSE VALUE IS EMPTY (`None` or no ids -- a sheet with no `head`) IS A
+        # PAPER SAYING NOTHING THERE, so this person cannot supply it and no bag forms; it never falls through to the Record's own id below.
+        key = _content_key(held, name)
+        if key is not None and not (content_said(held) or {}).get(key):
+            return None
     # What the act is ABOUT, on a question: the referent, even when the question is about a
     # document -- the act is then about the document itself (`give` it, answer it), so the
     # document's own `terms` never re-aims it here. Only a HELD Record does, above.

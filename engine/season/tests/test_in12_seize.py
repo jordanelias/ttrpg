@@ -51,6 +51,7 @@ from ..state import gate as G
 from ..state.carriers import Act, Office, Question, Tenure
 from ..state.gate import SEIZURE, T_M, Change, NotYours, Subject
 from .test_in10_record_operands import _acts, _formed, _hold_document, _resolve
+from .test_playable_inquiry import _look
 
 SEAT, DUKE = "off_duke", "p_high"
 HOLDER, FAR = "p_low", "p_king"            # in the duchy (Hh) / outside it (R)
@@ -104,7 +105,8 @@ def test_seize_is_a_resolvable_celled_verb_that_opens_hold():
     # RE-PINNED AT v9 IN-13: the Rung half adds `rung.seized` and drops the `object` conjunct (a
     # Record-typed existence the Rung half cannot pass; 'Record or Rung' is no grammar form).
     assert row.writes == ("Tenure.until", "Tenure.since")
-    assert row.emits == ("record.seized", "rung.seized")
+    # RE-PINNED AT v12 B26.11: the row is drawn (`contests: "a task"`); the taking bands carry both halves' kinds, the others `seize.resisted`.
+    assert row.emits_at("Success") == ("record.seized", "rung.seized") and row.emits == ("record.seized", "rung.seized", "seize.resisted")
     assert set(row.refusals_by_clause) == {"eligibility", "authority", "write", "sequence"}   # B08.02: every keyed row keys `sequence`
     assert "seize" in resolvable_verbs()
     assert "seize" in _OPENERS_FROM_EFFECTS["hold"], _OPENERS_FROM_EFFECTS["hold"]
@@ -284,8 +286,8 @@ def test_no_seat_exercised_and_a_seat_granting_no_issue_are_refused():
     assert not G.may_seize(w, DUKE, "off_scribe", HOLDER)
     assert _kinds(_resolve(w, d, _seize(via="off_scribe", key="s_scribe"))) == ["seize.unauthorized"]
     assert hold_force(w, "rec_pet").subject == HOLDER
-    # control: through the seat that grants it, the same act executes
-    assert _kinds(_resolve(w, d, _seize(key="s_ok"))) == ["record.seized"]
+    # control: through the seat that grants it, the same act executes (B26.11: the row is drawn, so the control is folded at `Success`)
+    assert _kinds(_look(w, d, _seize(key="s_ok"), "Success")) == ["record.seized"]
 
 
 def test_a_person_acting_as_himself_cannot_close_anothers_hold_at_the_gate():
@@ -306,7 +308,10 @@ def test_a_person_acting_as_himself_cannot_close_anothers_hold_at_the_gate():
 # ======================================================================================
 
 def _seizes(w, referents):
-    q = Question("q:seize", "claim_landed", tuple(referents), None)
+    # B26.11: `seize` forms on the `Warranted` papers `questions_for` stamps (`world_q.papers_warranted`), so the question carries that stamp
+    from ..queries.world_q import papers_warranted
+    q = Question("q:seize", "claim_landed", tuple(referents), None,
+                 classes=tuple((r, "Warranted") for r in papers_warranted(w, w.persons[DUKE])))
     return [c for c in _formed(w, DUKE, q) if c.verb == "seize"]
 
 
@@ -316,7 +321,7 @@ def test_seize_forms_on_a_referent_a_held_warrant_names_and_executes_through_its
     assert cand.subject == "rec_pet"
     (act,) = _acts(w, DUKE, [cand])
     assert act.verb == "seize" and act.via == SEAT, (act.verb, act.via)      # `Act.via`: no seatless act
-    assert _kinds(_resolve(w, d, act)) == ["record.seized"]
+    assert _kinds(_look(w, d, act, "Success")) == ["record.seized"]      # B26.11: the row is drawn; folded at `Success`
     assert hold_force(w, "rec_pet").subject == DUKE
 
 

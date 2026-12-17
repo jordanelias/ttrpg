@@ -94,7 +94,7 @@ def test_surveil_at_the_place_of_a_killing_finds_the_deed_at_partial():
         w, d = killing()
         assert held(w, FINDER, "person.died") == set(), "the finder was admitted to the killing before any inquiry"
         assert [e.kind for e in step(w, d, Act(id="mv", actor=FINDER, verb="move", payload={"to": "Hh"}))] == ["travel.moved"]
-        (e,) = step(w, d, Act(id=f"sv_{n}", actor=FINDER, verb="surveil", payload={"subject": "Hh"}))
+        e = step(w, d, Act(id=f"sv_{n}", actor=FINDER, verb="surveil", payload={"subject": "Hh"}))[0]     # B26.15: a Failure also emits `watcher.seen`
         if e.degree == "Partial":
             break
     else:

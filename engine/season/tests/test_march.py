@@ -534,11 +534,13 @@ def _patch_lost(monkeypatch, attacker_pct=0.4):
 
 
 def _resolve_one(w, act):
-    """Fold ONE uncontested act (here, `seize`) through the real driver's RESOLVE, into `w.log`."""
+    """Fold ONE act (here, `seize`) through the real driver's fold, into `w.log`. B26.11: `seize` is drawn (`contests: "a task"`), and its Rung half
+    (`_seize_rung`, the tail `seize_place` (B23.04) also folds through) is drawn with it, so the act is folded at `Success` -- these tests pin the occupation licence, not the draw."""
     d = SeasonDriver(w)
     w.step = Step.RESOLVE
     w.frozen = False
-    out = d.resolve(mint_token(w, WriteClass.ACTS), [act], w.fixtures.get("contest_max_depth"))
+    w.acts.append(act)
+    out = d._fold(w, mint_token(w, WriteClass.ACTS), act, Resolution("Success", {}))
     w.log.extend(out)
     return out
 

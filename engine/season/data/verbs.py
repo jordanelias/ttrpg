@@ -39,7 +39,7 @@ from .requires import (
 )
 from .rosters import (
     CHALLENGE_TERMS, STAKES_KEY,                    # B28.06: `challenge`'s `stakes` choice (`CHOICE_RANGES`)
-    ACTOR_DEED_KINDS, ARMY_COMMAND_KEYS, ARMY_VERBS, AMOUNT_SHARE_KEY, AMOUNT_SHARES, COHORT_MOVES, COMMANDER_ACTION_KEY, COUNTERPARTY_KINDS, COVERT_KINDS, DONE_TO_HOLDER, DEGREE_BANDS, DOER_SUBJECT_KINDS, DIFFICULTY_LEVELS, LOOK_READS, DOMINANCE_KINDS, BOOKKEEPING_VERBS, CONTEST_OWED, FOLD_KINDS, MANAGEMENT_ORDERS, LOGGED_KINDS, GRADED_TASKS, MARCH_POSTURE_KEY, MARCH_POSTURES, PROCEEDING_MOVES, ORDER_RETREAT_AT, ORDER_RETREAT_KEY, PERSON_DEMANDED, PROCLAIMED, PURSUIT_AXES, WINDOW_KINDS, PURSUITS, READ_TO_ADDRESSEE, RECORD_KINDS, REFERENT_CLASSES, RELEASABLE_KINDS,
+    ACTOR_DEED_KINDS, ARMY_COMMAND_KEYS, ARMY_VERBS, AMOUNT_SHARE_KEY, AMOUNT_SHARES, QUESTIONING_KEY, QUESTIONING_LEVELS, COHORT_MOVES, COMMANDER_ACTION_KEY, COUNTERPARTY_KINDS, COVERT_KINDS, DONE_TO_HOLDER, DEGREE_BANDS, DOER_SUBJECT_KINDS, DIFFICULTY_LEVELS, LOOK_READS, DOMINANCE_KINDS, BOOKKEEPING_VERBS, CONTEST_OWED, FOLD_KINDS, MANAGEMENT_ORDERS, LOGGED_KINDS, GRADED_TASKS, MARCH_POSTURE_KEY, MARCH_POSTURES, PROCEEDING_MOVES, ORDER_RETREAT_AT, ORDER_RETREAT_KEY, PERSON_DEMANDED, PROCLAIMED, PURSUIT_AXES, WINDOW_KINDS, PURSUITS, READ_TO_ADDRESSEE, RECORD_KINDS, REFERENT_CLASSES, RELEASABLE_KINDS,
     RESTRAINT_KINDS, FABRIC_NEWS, STANDING_OCCASION_OPENED_BY, STRIFE_KINDS, TALLY_AXES,
     SCRUPLE_OVERRIDDEN, check_clock_kinds, is_event_kind, refusing_pole,
     RECORD_CLASS, STRATA, TENURE_KINDS, THREAD_OPERATIONS, UNDEPOSITED_KINDS, WORKS_VERBS, collection_class, load_yaml, record_qualifier, require_member, roster,
@@ -221,6 +221,10 @@ class VerbRow:
     # `counterparty_may_be_self`, which waives the COUNTERPARTY operand's self-exclusion (`confer`). The
     # loader admits it only on a row `subject_is_opponent` reads as contested against its subject.
     subject_may_be_self: bool = False
+    # v12 B26.07 (`14_VERBS_MATERIAL_D` §2): IS AN ACT CARRYING NO `said` ADMITTED BY THE CELL LESS ITS `own_ledger` CONJUNCTS? `False` (every row but
+    # one). `True` (`create_record`): a computed act writes from the claim its named `holds` conjunct copies at CHOOSE; a hand-built act carrying
+    # none (a `works`, an `army`) is asked the rest of the cell (`admitting_cell`, read by `loop/resolve.py::_admits`). G-02: no `any:` combinator.
+    admits_unsaid: bool = False
     # v12 B25.05 (S2B §3, v14 D-21 (b)): WHOM THE COUNTERPARTY IS FANNED OVER -- a `rosters.yaml: referent_classes` value. `""` (every row but one) fans the
     # counterparty over the persons the actor knows (`decision/options.py::operand_bags`). Named (`petition`: `Governor`), it fans over the ids the question
     # carries as that class, less the act's own `subject` -- the seat-holders his ledger names over where he stands -- so none, and the act is not formed.
@@ -342,6 +346,22 @@ class VerbRow:
             return ()
         top = req.requirement
         return top.clauses if isinstance(top, AllOf) else (top,)
+
+    def admitting_cell(self, payload) -> Optional[TypedRequires]:
+        """v12 B26.07: THE CELL THE FOLD ASKS OF AN ACT -- the row's own, except on an `admits_unsaid` row for an act whose payload carries no
+        `said`, which is asked the TOP-LEVEL conjuncts that are not `own_ledger` reads, under their own names (a hand-built `create_record` of a
+        `works` is asked whether its writer is one person, never what he holds). Derived from the cell, never stored beside it."""
+        req = self.requires_typed
+        if req is None or not self.admits_unsaid or (isinstance(payload, dict) and payload.get(SAID_KEY) is not None):
+            return req
+        clauses = self._top_clauses()
+        names = req.names or (None,) * len(clauses)
+        kept = [(n, c) for n, c in zip(names, clauses) if not c.own_ledger_operands()]
+        if len(kept) == len(clauses):
+            return req
+        if len(kept) == 1:
+            return TypedRequires(kept[0][1], (kept[0][0],))
+        return TypedRequires(AllOf(tuple(c for _n, c in kept)), tuple(n for n, _c in kept))
 
     def with_operands(self) -> tuple:
         """THE `of:` OPERANDS OF THE ROW'S `relation: with` CONJUNCTS (v12 B11.69, `14_VERBS_SOCIAL1_A` edit 3): the operands the cell asks to
@@ -1045,6 +1065,7 @@ def _load_verb_table() -> dict:
                       counterparty_may_be_self=r.get("counterparty_may_be_self", False),
                       referent_named=r.get("referent_named", False),
                       subject_may_be_self=r.get("subject_may_be_self", False),
+                      admits_unsaid=r.get("admits_unsaid", False),
                       counterparty_class=str(r.get("counterparty_class") or "").strip(),
                       operation=str(r.get("operation") or "").strip(),
                       capability=str(r.get("capability") or "").strip(),
@@ -2469,6 +2490,7 @@ VOCATION_SOURCED = _load_vocation_sourced(roster_map("vocation_sourced", "values
 SAID_KEY, SAID_RANK_KEY, IN_CONFIDENCE_KEY = "said", "said_rank", "in_confidence"
 CHOICE_RANGES = {ORDER_RETREAT_KEY: tuple(ORDER_RETREAT_AT),
                  MARCH_POSTURE_KEY: tuple(MARCH_POSTURES), IN_CONFIDENCE_KEY: (False, True), AMOUNT_SHARE_KEY: tuple(AMOUNT_SHARES),
+                 QUESTIONING_KEY: tuple(QUESTIONING_LEVELS),
                  # B20.19 (`IS-MB-03` step 2): A CHOICE MADE INSIDE A BATTLE, NOT AT DELIBERATE -- the commander's action at a window, a pointer at the module's closed kinds
                  # (`rosters.yaml: window_kinds`). It is listed under NO verb in `choice_sourced` (nothing fans it) and has no `CHOICE_CARRIER` (no act writes it): it is
                  # scored by `decision/decider.py::make_decider` at the window, and by a cell of `tables.alignment`'s `choices: commander_action:` block, which `_check_choice_cells` admits.
@@ -2495,7 +2517,10 @@ ANSWERS_KEY = "answers"
 NEW_ITEMS_KEY = "new_items"
 CHOICE_CARRIER = {ORDER_RETREAT_KEY: "Record.exists", MARCH_POSTURE_KEY: "Site.condition", AMOUNT_SHARE_KEY: "Rung.stores",
                   SAID_KEY: "news.told", IN_CONFIDENCE_KEY: "news.told", SITE_KEY: "finding.made", CITES_KEY: ("Proposition.exists", "Record.stages"),
-                  CONCLUDED_KEY: CONCLUSION_KIND, STAKES_KEY: "Record.exists"}
+                  CONCLUDED_KEY: CONCLUSION_KIND, STAKES_KEY: "Record.exists",
+                  # B26.01: a press is carried by what it writes on the questioned man (`interview`'s `Person.stance`, the cost row at the engaged bands) or files (`interrogate`'s
+                  # `Record.stages`); `interview.pressed` is no carrier: the Overwhelming band emits it whether the act was calm or pressed
+                  QUESTIONING_KEY: ("Person.stance", "Record.stages")}
 # v12 B11.72 (`08_FI_07` §2 (a)): `SITE_KEY` IS A CHOICE WHOSE RANGE IS THE ACTOR'S OWN LEDGER -- the ids his claims present as a Site
 # (`rosters.yaml: choice_sourced`'s `ledger_ranges`, read by `queries/person_q.py::ledger_range`), so it has no `CHOICE_RANGES` entry (`SAID_KEY`'s
 # shape). The carrier is the kind the look emits (`finding.made`), as a telling's is its deposit.
@@ -2817,6 +2842,22 @@ def _load_own_stance_declines(values) -> frozenset:
 
 
 OWN_STANCE_DECLINES = _load_own_stance_declines(roster("own_stance_declines"))
+
+
+# v12 B26.08: the verbs a person forms only on a referent his own claims give exactly one faction (`rosters.yaml: own_faction_declines`, read in
+# `opening_set` through `person_q.faction_named`; `survey`). Refused at import when a member names a verb the table lacks. When CHAR's single
+# own-state decline lands this line folds into it.
+def _load_own_faction_declines(values) -> frozenset:
+    """`rosters.yaml: own_faction_declines`' `values` (a list of verbs), checked and frozen -- refused per member (above)."""
+    out = frozenset(str(v or "") for v in (values or ()))
+    for v in sorted(out):
+        if v not in VERB_TABLE:
+            raise Forbidden(f"`rosters.yaml: own_faction_declines` names {v!r}, and the verb table carries no such verb", "rosters.yaml",
+                            needs="a `verb_table.yaml` verb", law="B26.08 -- an own-state decline narrows a verb the table carries")
+    return out
+
+
+OWN_FACTION_DECLINES = _load_own_faction_declines(roster("own_faction_declines"))
 
 
 # v11 CR-27 (M9 taken (a)): the verbs that say a FALSE value of a claim the speaker holds
@@ -3358,6 +3399,14 @@ LARDER_CLASS = "Larder"
 # B12c.14 (`14_VERBS_MATERIAL_B` §3, `U5d_SE_owed_edits` §2): `Market` -- a rung he has heard holds stores, `exchange`'s class (`queries/world_q.py::markets_known`) -- and `Settlement` -- a place he has been
 # told of that is a settlement rung, `migrate`'s (`queries/world_q.py::settlements_named`). `Larder`'s shape: the same rung is also stamped `Rung`.
 MARKET_CLASS, SETTLEMENT_CLASS = "Market", "Settlement"
+# v12 B26.09 (`14_VERBS_MATERIAL_D` §3): `Paper` -- a paper of a forgeable kind he holds (`queries/world_q.py::papers_held`), `forge`'s class, `Market`'s shape: no collection, the Record is not also stamped `Record`.
+PAPER_CLASS = "Paper"
+# v12 B26.10 (`14_VERBS_MATERIAL_D` §5): `Damning` -- a paper he holds that names him (`queries/world_q.py::papers_damning`), `destroy_record`'s class, `Paper`'s shape.
+DAMNING_CLASS = "Damning"
+# v12 B26.11 (`14_VERBS_MATERIAL_D` §6, the Record half): `Warranted` -- a paper a warrant he holds reaches (`queries/world_q.py::papers_warranted`), `seize`'s class, `Paper`'s shape.
+WARRANTED_CLASS = "Warranted"
+# v12 B26.15 close: `Vantage` -- the place he stands in (`queries/world_q.py::place_here`), `surveil`'s class, `Paper`'s shape: occasion-only, and NOT also `Rung`, which `move`, `convene` and `march` declare (a bare `Rung` stamp made `move` form on the rung its asker stands on, H-329: 4 of 9 computed moves at seed 0).
+VANTAGE_CLASS = "Vantage"
 # B22.29 (`14_VERBS_PHYSICAL_B` B1): `Field` -- a place a seat of the asker may march on and someone would defend (`queries/world_q.py::fields_in_reach`, over `field_defender`), `march`'s class. `Larder`'s shape, but
 # the same rung is NOT also stamped `Rung` for `march`: the class is occasion-only and `march` declares no other.
 FIELD_CLASS = "Field"
@@ -3369,7 +3418,7 @@ FRONT_CLASS = "Front"
 # S-R04.c6.01 part 2 (H-1347): `Haven` -- a `Rung`-stamped place of a kind a person may be placed at by his own going (`queries/world_q.py::havens_among`: the `Rung` stamps less `rosters.yaml: arrival_only_kinds`),
 # `move`'s class; `Settlement`'s shape (the same rung is also stamped `Rung`), occasion-only.
 HAVEN_CLASS = "Haven"
-for _cls in (WORN_CLASS, UNFINISHED_CLASS, RESENTED_CLASS, WOUNDED_CLASS, NEEDY_CLASS, LARDER_CLASS, MARKET_CLASS, SETTLEMENT_CLASS, FIELD_CLASS, OCCUPIED_CLASS, FRONT_CLASS, HAVEN_CLASS):
+for _cls in (WORN_CLASS, UNFINISHED_CLASS, RESENTED_CLASS, WOUNDED_CLASS, NEEDY_CLASS, LARDER_CLASS, MARKET_CLASS, SETTLEMENT_CLASS, PAPER_CLASS, DAMNING_CLASS, WARRANTED_CLASS, VANTAGE_CLASS, FIELD_CLASS, FRONT_CLASS, OCCUPIED_CLASS, HAVEN_CLASS):
     if _cls not in REFERENT_CLASSES:
         raise Forbidden(f"{_cls!r} is not a `rosters.yaml: referent_classes` value", "rosters.yaml",
                         needs="the material acts' class in the closed roster",
