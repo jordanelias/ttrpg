@@ -2534,11 +2534,15 @@ def _present(w: Any, p: Any, side: Optional[str], decides: bool, ctx: _Sitting, 
     attr = {k: float(mid if (v := (p.attributes or {}).get(descriptors.ATTRIBUTE_NAMES[k])) is None else v)
             for k in _SIX}
     shares = tuple(x for x in (ctx.for_id, ctx.against_id) if x is not None and ctx.factions[x] is not None and ctx.factions[x] == ctx.factions[p.id])
-    stake = bearing(p, ctx.bears, for_party=ctx.for_id, against_party=ctx.against_id, edges=p.tenures, shares=shares)
+    # B28.35 (ED-SC-0067): HOW HE HEARS reads his REGARD for each person of the room (`tie`'s `fx`), from `p`, the person as this pass sees him (a
+    # reader's `_Believed` shell holds no ledger, so it reads none). The builder's other `tie` reads -- the recusal (`conflict`), the opposed man
+    # and the arranger's lean -- take `w.persons` whoever reads, so they stay on the stored stance: a ledger read there would hand a chooser's
+    # believed odds another man's ledger (F8).
+    stake = bearing(p, ctx.bears, for_party=ctx.for_id, against_party=ctx.against_id, edges=p.tenures, shares=shares, fx=fx)
     care = person_care(p)
     care = (_clip01(care[0] + ctx.strife["care_want"]) if p.pursuits else care[0], care[1], care[2])
     bonds = tuple((q, b) for q in ctx.room if q != p.id
-                  and (b := tie(p, q, edges=p.tenures, shared_faction=ctx.factions[q] is not None and ctx.factions[q] == ctx.factions[p.id])))
+                  and (b := tie(p, q, edges=p.tenures, shared_faction=ctx.factions[q] is not None and ctx.factions[q] == ctx.factions[p.id], fx=fx)))
     start = fx.get("start_step") * (ltr_sum(stake) / BEARING_PARTS) + (ctx.presume if decides and side is None else 0.0)
     if decides and ctx.lean is not None:
         top = _top_seat(w, p.id)
@@ -2588,6 +2592,21 @@ def bench_reading(w: Any, viewer: str, sitting: str, seat: str, sign: int) -> in
     d = draw_factory(w.world_seed, lambda: w.tick)(viewer, f"bench_read:{sitting}:{seat}")
     attunement = (w.persons[viewer].attributes or {}).get(descriptors.ATTRIBUTE_NAMES["attunement"])
     return composition.require(BENCH_READ_ROLE)(proceeding_dials(w.fixtures), attribute_midpoint() if attunement is None else attunement, sign, d)
+
+
+def _accuser(w: Any, matter: str) -> Optional[str]:
+    """B28.35: WHO ACCUSES THE DOCKETED `matter`, a person the world holds, else `None`: the `accuser` its case file names (`world_q.case_file_for`;
+    S-R04.c3.04: `open_case` writes the opener, so the file says whose charge it holds), else, for a carried petition (its own case file, which names
+    no accuser), the person who holds it (`hold_force`: the petitioner holds his petition, #453). A matter on no docket, or a file nobody holds, has none."""
+    filed = _world_q.case_file_for(w, matter)
+    if filed is None:
+        return None
+    said = w.records[filed].subject_matter
+    named = said.get("accuser") if isinstance(said, dict) else None
+    if named is None:
+        held = _world_q.hold_force(w, filed)
+        named = held.subject if held is not None else None
+    return named if named in w.persons else None
 
 
 def proceeding_input(w: Any, claimants: list, *, verb: str, subject: Optional[str], topic: Optional[str], effort: int, row: dict,
@@ -2644,7 +2663,20 @@ def proceeding_input(w: Any, claimants: list, *, verb: str, subject: Optional[st
     rite = _rite_of(fx, verb, row, effort, regime, strife)
     moves, close = dict(rite.moves), rite.close
     bench = _bench_of(w, venue, topic, row["authority"]) if close in ("bench", "declared") else []
-    # a speech put to no man (`speak` at a sitting, a self-plea) is put to the presiding seat of the row's own bench, who is the one addressed
+    # B28.35 (ED-SC-0067): THE SELF-PLEA IS OPPOSED BY ITS ACCUSER. Where the subject is the bearer himself (`speak {subject: himself}`, the row's
+    # `subject_may_be_self`), the other party is his accuser (`_accuser`: whom the docketed matter's case file names, else who holds the carried
+    # petition), else the presiding seat of the row's bench, who is then a party who also decides (V2 p2 §A.1; A-139: being a party is a stake).
+    # He is seated as any other party is (`add`, below: a decider in an `exchange`), so his opposition is his Will plus his rank, as any
+    # listener's (A-137), and his stake is a party's (`bearing`'s floor). `contest_input`'s rule stands: nobody opposes HIMSELF -- an accuser who
+    # is the pleader, or a pleader who is the only seat, is passed over. A reader's believed odds read him as the ordinary man (`_Believed`) unless
+    # the reader is he. [ASSUMPTION; medium; Jordan to correct; revert: delete this block and `_accuser` -- the plea is then put to the presiding
+    # seat as the one addressed, no party (B24p.19); basis: B28.34's row (5), the accuser on `DocketItem.petition`, else the bench; an accuser
+    # need not be at the venue]
+    if aid is None and subject is not None and subject == fid:
+        accuser = _accuser(w, subject)
+        aid = accuser if accuser is not None and accuser != fid else next(
+            (x for x in sorted(_bench_of(w, venue, topic, row["authority"]), key=lambda x: (-_power(w, x, regime)[1], x)) if x != fid), None)
+    # a speech put to no man (`speak` at a sitting on a matter that is no person; a self-plea is opposed, above) is put to the presiding seat of the row's own bench, who is the one addressed
     # [ASSUMPTION; Jordan to correct: B24p.19 -- the abridged row (`abridged()`) keeps its authority but no bench, so the speaker would sit alone (`refused[one_character]`)]
     # he is the one addressed and decides, but he is NOT a party (no side, never `against_id`): a party's stake floor is the party's, not his (V2 p4 §L 2)
     addressed = None

@@ -3686,14 +3686,20 @@ def _debt(p, q: str, edges) -> float:
                          if t.kind == "oblige" and t.live and not t.imposed and t.subject == p.id and t.object == q))
 
 
-def tie(p, q: Optional[str], *, edges=(), shared_faction: bool = False) -> float:
-    """HOW ANOTHER PERSON BEARS ON HIM, `-1..1`: `clip(stance toward q + debt[q] + 0.3 [a shared faction])` (V2 p2 §A.2). The stance
-    is `stance_toward` over the row type's own bound (`STANCE_MAX`, as `regard_step` reads it), so a relationship is on `-1..1` as the
-    sum is. Kin and patron or client are `[HOOK]` (no carrier), read as 0. `shared_faction` is the host's: whether `q` serves a
-    faction he serves (a man cannot read another's faction, V2 p4 §K C-faction). Himself, and nobody, are 0."""
+def tie(p, q: Optional[str], *, edges=(), shared_faction: bool = False, fx=None) -> float:
+    """HOW ANOTHER PERSON BEARS ON HIM, `-1..1`: `clip(regard of q + debt[q] + 0.3 [a shared faction])` (V2 p2 §A.2). The regard
+    is `regard(p, q, fx)` over the row type's own bound (`STANCE_MAX`, as `regard_step` and `teller_weight` read it), so a relationship is
+    on `-1..1` as the sum is. Kin and patron or client are `[HOOK]` (no carrier), read as 0. `shared_faction` is the host's: whether `q`
+    serves a faction he serves (a man cannot read another's faction, V2 p4 §K C-faction). Himself, and nobody, are 0.
+    B28.35 (B28.34's row for Jordan's *opinion of the teller*; ED-SC-0067; H-267): the regard is `regard`, the one owner of how he regards
+    `q` -- its stored half is `stance_toward`, which this read alone until here, and its computed addends (the deeds he judged and was told,
+    the sentences he holds of `q`, the dues unmet at `q`'s door, the caste estimate) are sized by their own fixtures (`judged_gain`,
+    `told_valence_gain`, `sentence_gain`, `dues_valence`, `heritage_gain`), never by a second gain here (two dials for one quantity, H-121).
+    `fx=None` reads the stored half only (`regard`'s own rule), which is B24p.06's tie exactly. [ASSUMPTION; medium; Jordan to correct;
+    revert: `stance_toward(p, q)` in place of `regard(p, q, fx)`, and the `fx` keyword dropped here, at `bearing` and at `sigma._present`]"""
     if q is None or q == p.id:
         return 0.0
-    x = stance_toward(p, q) / STANCE_MAX + _debt(p, q, edges) + (SHARED_FACTION_TIE if shared_faction else 0.0)
+    x = regard(p, q, fx) / STANCE_MAX + _debt(p, q, edges) + (SHARED_FACTION_TIE if shared_faction else 0.0)
     return _clip(x)
 
 
@@ -3703,7 +3709,7 @@ def _duty_of(duty, bears) -> float:
 
 
 def bearing(p, bears, *, for_party: Optional[str], against_party: Optional[str], edges=(), duty=(), shares=(),
-            party: bool = True) -> tuple:
+            party: bool = True, fx=None) -> tuple:
     """`(want, hold, bond)`, each `-1..1` toward `for`: how the matter bears on `p` (V2 p2 §A.2's three sums).
 
       * `want` -- his pursuits the matter bears on: `sum(pursuits[t] x bears[t])`. Needs, ambitions, goals `[HOOK]`;
@@ -3712,11 +3718,11 @@ def bearing(p, bears, *, for_party: Optional[str], against_party: Optional[str],
 
     `party=True`: where `p` IS a party, his bond is raised as far as it goes until `mean(stake)` is at least `PARTY_STAKE` toward his own
     side -- being a party is a stake (A-139, V2 p4 §K B6, §L 2). This is the floor's one owner. `party=False` reads what the matter
-    touches of his own beyond that."""
+    touches of his own beyond that. `fx` is `tie`'s (his regard's fixtures)."""
     want = _clip(float(ltr_sum(p.pursuits.get(t, 0.0) * w for t, w in bears.items())))
     hold = _clip(float(ltr_sum(p.conviction.get(t, 0) / AFFILIATION_CEILING * w for t, w in bears.items())) + _duty_of(duty, bears))
-    bond = _clip(tie(p, for_party, edges=edges, shared_faction=for_party in shares)
-                 - tie(p, against_party, edges=edges, shared_faction=against_party in shares))
+    bond = _clip(tie(p, for_party, edges=edges, shared_faction=for_party in shares, fx=fx)
+                 - tie(p, against_party, edges=edges, shared_faction=against_party in shares, fx=fx))
     sign = 1.0 if p.id == for_party else -1.0 if p.id == against_party else 0.0
     if party and sign and sign * ltr_sum((want, hold, bond)) < BEARING_PARTS * PARTY_STAKE:
         bond = _clip(sign * BEARING_PARTS * PARTY_STAKE - want - hold)
