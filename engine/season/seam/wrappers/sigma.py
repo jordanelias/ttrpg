@@ -744,6 +744,16 @@ def _skill_carried(verb: str, act: Any) -> "str | None":
     return (act.payload or {}).get(operand) if operand is not None and act is not None and isinstance(act.payload, dict) else None
 
 
+def _corroboration(actor: Any, act: Any) -> Optional[float]:
+    """v12 B26.13 (`14_VERBS_MATERIAL_E` §3 step 3): A CONCLUSION'S CORROBORATION IS LEVERAGE. An act carrying a conclusion (`CONCLUDED_KEY`, fixed at CHOOSE) brings one `proofs`
+    unit per independent root beyond the first among the claims it cites (`person_q.cited_roots`, the actor's OWN ledger, F8), through the one `proofs` source, never the obstacle.
+    `None` for an act carrying none. THE ONE READING of the conclusion's proofs levels: the dealt roll (`_read_social_roll`) and the believed one (`odds_of` -> `believed_input`)
+    both call it, so the actor's own estimate rises with his corroboration as the roll does (his own ledger is his to know, AX-2)."""
+    if act is None or not isinstance(act.payload, dict) or act.payload.get(CONCLUDED_KEY) is None:
+        return None
+    return float(max(0, cited_roots(actor.ledger, actor.id, act.payload.get(CITES_KEY)) - 1))
+
+
 def _read_social_roll(w: Any, claimants: list, *, verb: str = "",
                       subject: Optional[str] = None, room: Optional[str] = None,
                       examined: Optional[str] = None, effort: int = 0, via: Optional[str] = None,
@@ -809,10 +819,8 @@ def _read_social_roll(w: Any, claimants: list, *, verb: str = "",
         room_terms = dict(reception=reception(w, subject if toward == TOWARD_TO else claimants[0], audience, claimants[0]),
                           reception_gain=fx.get("reception_gain"),
                           proofs=0.0 if case is not None else proofs(w, claimants[0], subject, audience, admitted=_admitted_proofs(fx, docketed)))
-    elif act is not None and isinstance(act.payload, dict) and act.payload.get(CONCLUDED_KEY) is not None:
-        # v12 B26.13 (`14_VERBS_MATERIAL_E` §3 step 3): A CONCLUSION'S CORROBORATION IS LEVERAGE. An act carrying a conclusion (`CONCLUDED_KEY`, fixed at CHOOSE) brings one `proofs`
-        # unit per independent root beyond the first among the claims it cites (`person_q.cited_roots`, the actor's OWN ledger, F8), through the one `proofs` source, never the obstacle.
-        room_terms = dict(proofs=float(max(0, cited_roots(w.persons[claimants[0]].ledger, claimants[0], act.payload.get(CITES_KEY)) - 1)))
+    elif (corroborated := _corroboration(w.persons[claimants[0]], act)) is not None:
+        room_terms = dict(proofs=corroborated)                                  # B26.13: the conclusion's proofs levels, `_corroboration`'s one reading
     doc = w.records.get(examined) if examined is not None else None
     # NOBODY OPPOSES HIMSELF (v10 CP-T05-02 (ii), AM-D-02): a subject who IS the actor (the self-plea,
     # `speak {subject: himself}`) brings no opposition -- his own score is not an obstacle to himself --
@@ -843,7 +851,7 @@ def _read_social_roll(w: Any, claimants: list, *, verb: str = "",
         regard = _residents_regard(w, claimants[0], subject)
     bodies = (_body_of(actor), _body_of(other))                                 # the `wounds` source's operands: his own body, and a person subject's (B05.60)
     reach = _church_reach_of(w, claimants[0], subject)                          # the `church_reach` source's counts (B21d.06; `(0, 0)` with the switch off)
-    approach = _approach_of(w, claimants[0], act)                               # the `approach` source's counts (B26.01; `(0, 0)` for an act that presses nobody and answers no press)
+    approach = _approach_of(w, claimants[0], act)                               # the `approach` source's counts (B26.01; `(0, 0)` for an act that presses nobody; the against half, a press he answers, is not built: always 0)
     counts = dict(rank_gap=_rank_gap_of(w, via, opposite),                      # the subject's rank above the exercised seat (B21.09)
                   establishment=_sworn_men_of(w, subject),                      # the men already sworn to the seat the act names as its subject (B25.04, member 26)
                   dissent=_dissenters_of(w, claimants[0], subject, verb, act.payload.get(SAID_KEY) if act is not None and isinstance(act.payload, dict) else None),   # the hearers his own ledger holds as believing the contrary of what he says (B25.06, member 13)
@@ -1761,7 +1769,8 @@ def believed_input(p: Any, verb: str, subject: Optional[str], fx: Any, *,
                    pool: float, person_subject: bool, examined_record: bool = False,
                    room: Optional[dict] = None, heard: bool = False,
                    effort: int = 0, office: Optional[str] = None, docketed: Optional[dict] = None,
-                   tick: int = 0, exhibits: tuple = (), reach: tuple = (0, 0), approach: tuple = (0, 0)) -> Optional[SocialContestInput]:
+                   tick: int = 0, exhibits: tuple = (), reach: tuple = (0, 0), approach: tuple = (0, 0),
+                   corroboration: Optional[float] = None) -> Optional[SocialContestInput]:
     """THE PERSON'S RECORD (mode (b)): the same `SocialContestInput`, filled only from what `p` holds.
 
     AX-2: it reads `p` (his own ledger) and the fixtures, never the World; the
@@ -1793,7 +1802,8 @@ def believed_input(p: Any, verb: str, subject: Optional[str], fx: Any, *,
     person's), so he gets a figure.
     `exhibits` (B24.43) are the items of the matter's case file that HE knows were filed (`_exhibits_of(w, case, known=him)`, which `odds_of` reads: the file is public, the docket's), at
     `evidence_from: case_file`; they reach the record through `_frame` as the dealt record's do, and the `proofs` of `room` are then zero (`odds_of` hands them so), as the dealt record's are:
-    one matter's proofs are never read from both. `()` at `ledger`, where nothing is filed to know."""
+    one matter's proofs are never read from both. `()` at `ledger`, where nothing is filed to know.
+    `corroboration` (R04.c7) is the caller's `_corroboration(p, act)`: an unheard act carrying a conclusion brings its proofs levels as the dealt roll's do, read off his OWN ledger."""
     roles = {r.role for r in _social_rows()}
     decay = fx.claim_decay()        # B09.01: his claims are read at `tick`, faded (`state/ledgers.py::present_confidence`), never as stored
     ordinary = fx.get("believed_prior") == "ordinary"        # B05.62 (H-435): a person he holds no claim about is taken for an ordinary one
@@ -1846,9 +1856,11 @@ def believed_input(p: Any, verb: str, subject: Optional[str], fx: Any, *,
         if room is None:
             return None
         room_terms = dict(reception=room["reception"], reception_gain=fx.get("reception_gain"), proofs=room["proofs"])
+    elif corroboration is not None:
+        room_terms = dict(proofs=corroboration)                         # the dealt roll's unheard conclusion branch (`_read_social_roll`), one reading
     return _frame(fx, pool if "dice" in roles else 0, opposition, 0.0, room_terms, effort, verb, edge, circumstance, office,
                   docketed=docketed, heard=heard, bodies=(_body_of(p), None), exhibits=exhibits, side=_side_of(p.id, subject),      # his own body is his to know; another person's is not without a claim (B05.60)
-                  reach=reach, approach=approach)      # B26.01: the caller's `_approach_of` -- his own act's press, and a press he was put to; B21d.06: the caller's `_church_reach_of(own_only=True)` -- his own Church's reach, never the other side's belief
+                  reach=reach, approach=approach)      # B26.01: the caller's `_approach_of` -- his own act's press (the against half, a press he was put to, is not built: always 0); B21d.06: the caller's `_church_reach_of(own_only=True)` -- his own Church's reach, never the other side's belief
 
 
 def _rolled_as(w: Any, act: Any, owner: str = _PROVIDER) -> Optional[tuple]:
@@ -1982,7 +1994,8 @@ def odds_of(w: Any, act: Any, *, believer: Any = None,
                          docketed=_docketed_row(w, subject), tick=w.tick,
                          exhibits=_exhibits_of(w, case, known=believer) if case is not None else (),
                          reach=_church_reach_of(w, believer.id, subject, own_only=True),
-                         approach=_approach_of(w, believer.id, act))
+                         approach=_approach_of(w, believer.id, act),
+                         corroboration=_corroboration(believer, act))
     return None if inp is None else _odds_of_input(inp)
 
 

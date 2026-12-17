@@ -350,7 +350,7 @@ class VerbRow:
         `said`, which is asked the TOP-LEVEL conjuncts that are not `own_ledger` reads, under their own names (a hand-built `create_record` of a
         `works` is asked whether its writer is one person, never what he holds). Derived from the cell, never stored beside it."""
         req = self.requires_typed
-        if req is None or not self.admits_unsaid or (isinstance(payload, dict) and payload.get("said") is not None):
+        if req is None or not self.admits_unsaid or (isinstance(payload, dict) and payload.get(SAID_KEY) is not None):
             return req
         clauses = self._top_clauses()
         names = req.names or (None,) * len(clauses)
@@ -2500,8 +2500,9 @@ NEW_ITEMS_KEY = "new_items"
 CHOICE_CARRIER = {ORDER_ROLE_KEY: "Record.exists", ORDER_RETREAT_KEY: "Record.exists", MARCH_POSTURE_KEY: "Site.condition", AMOUNT_SHARE_KEY: "Rung.stores",
                   SAID_KEY: "news.told", IN_CONFIDENCE_KEY: "news.told", SITE_KEY: "finding.made", CITES_KEY: ("Proposition.exists", "Record.stages"),
                   CONCLUDED_KEY: CONCLUSION_KIND,
-                  # B26.01: a press is carried by what the row reports of the questioned man (`interview.pressed`, the Overwhelming band's kind) or files (`interrogate`'s `Record.stages`)
-                  QUESTIONING_KEY: ("interview.pressed", "Record.stages")}
+                  # B26.01: a press is carried by what it writes on the questioned man (`interview`'s `Person.stance`, the cost row at the engaged bands) or files (`interrogate`'s
+                  # `Record.stages`); `interview.pressed` is no carrier: the Overwhelming band emits it whether the act was calm or pressed
+                  QUESTIONING_KEY: ("Person.stance", "Record.stages")}
 # v12 B11.72 (`08_FI_07` §2 (a)): `SITE_KEY` IS A CHOICE WHOSE RANGE IS THE ACTOR'S OWN LEDGER -- the ids his claims present as a Site
 # (`rosters.yaml: choice_sourced`'s `ledger_ranges`, read by `queries/person_q.py::ledger_range`), so it has no `CHOICE_RANGES` entry (`SAID_KEY`'s
 # shape). The carrier is the kind the look emits (`finding.made`), as a telling's is its deposit.

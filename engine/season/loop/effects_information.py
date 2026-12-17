@@ -28,7 +28,7 @@ from ..data.rosters import (
     ORDER_RETREAT_AT, ORDER_RETREAT_KEY, ORDER_ROLE_KEY, ORDER_ROLES, RECORD_CONTENT, RECORD_KIND_KEYS, RESOLUTION_KIND, RESOLUTION_SEAT_KEY,
     RIG_KEY, RIG_LEVELS, STAKES_KEY, SUBTREE_OCCUPATION_KINDS, forge_quality_at, pressed)
 from ..gaps import Forbidden
-from ..data.verbs import CITES_KEY, CONFESSION_MATTER, DISPOSING_BANDS, VERB_TABLE
+from ..data.verbs import CITES_KEY, CONFESSION_MATTER, DISPOSING_BANDS, SAID_KEY, VERB_TABLE
 from ..queries import faction_q
 from ..queries.inputs import (ADJOURNED_STAGE, ANSWERED_STAGE, DISMISSED_STAGE, EXCLUDED_STAGE, FAILED_STAGE, FILED_STAGE, STRUCK_CAUSE, VOIDED_KIND, VOIDED_STAGE, ArmyCommand, Outcome, exchanges,
                               is_dismissed, is_failed)
@@ -98,13 +98,15 @@ def _eff_create_record(w: "World", a: "Act", res: "Resolution | None" = None) ->
     fabric, so a works whose `(plan, at)` a live works already plans is `NO_CHANGE` -- the refusal
     the fold emits for any declined mint (`act.refused`, this row declaring no kind of its own;
     `F.20b`). r2 put the guard on `found` as a `cardinality` conjunct; see `works_for` for why it
-    lives at the producer instead. Every other kind, and a computed act (which carries no payload
-    and so always mints `text`), mints as a plain document."""
+    lives at the producer instead. A computed act carrying `said` (its `holds` conjunct copied it at
+    CHOOSE, v12 B26.07) writes an ACCOUNT (below); every other kind, and an act declaring none and
+    carrying no `said`, mints as a plain document (`text`)."""
     d = a.payload if isinstance(a.payload, dict) else {}
     # v12 B26.07 (`14_VERBS_MATERIAL_D` §2): AN ACT THAT DECLARES NO `kind` AND CARRIES `said` -- every computed act, whose named `holds` conjunct
     # copied it at CHOOSE -- WRITES AN ACCOUNT (`_account_of`); a declared kind mints as below. A lost draw never reaches here (the fold's `draw` clause).
-    if d.get("kind") is None and isinstance(d.get(ACCOUNT_SAID_KEY), Said):
-        return _mint_document(w, a, ACCOUNT_KIND, _account_of(w, a, d[ACCOUNT_SAID_KEY], res), d.get("rung") or a.actor)
+    # The PAYLOAD's key is the act's `SAID_KEY` (`data/verbs.py`); `ACCOUNT_SAID_KEY` is the account RECORD's content key (`_account_of`), a different carrier.
+    if d.get("kind") is None and isinstance(d.get(SAID_KEY), Said):
+        return _mint_document(w, a, ACCOUNT_KIND, _account_of(w, a, d[SAID_KEY], res), d.get("rung") or a.actor)
     kind = d.get("kind") or "text"
     plan, at = works_target(kind, d.get("subject_matter"))      # (None, None) for any other kind
     if works_for(w, at, plan):

@@ -835,6 +835,13 @@ if _forge_bad:
     raise Unspecified(f"`rosters.yaml: forgeable_kinds` / `forged_key` disagree with `record_kinds` on {_forge_bad!r}", "rosters.yaml -- forgeable_kinds, forged_key",
                       needs="each forgeable kind a `record_kinds` member whose `forged_key` row names one of its keys, and no `forged_key` row for a kind not forgeable",
                       law="v12 B26.09 -- a forgery lies about one key the kind carries")
+# R04.c7: AND THE KEY IT LIES ABOUT IS ONE A READER READS -- a value of the kind's `record_sourced_operands` row (`data/requires.py::RECORD_SOURCED_OPERANDS`, read here off the raw
+# map because `requires` imports this module), so the false name reaches an operand a holder's act binds; a lie about a key no reader reads moves nothing.
+_forge_unread = sorted(k for k in FORGEABLE_KINDS if FORGED_KEY.get(k) not in set(roster_map("record_sourced_operands", "values").get(k, {}).values()))
+if _forge_unread:
+    raise Unspecified(f"`rosters.yaml: forged_key` names a key no `record_sourced_operands` row reads for {_forge_unread!r}", "rosters.yaml -- forged_key, record_sourced_operands",
+                      needs="each forgeable kind's forged key a value of that kind's `record_sourced_operands` row",
+                      law="R04.c7 -- a forgery lies about the key a reader takes an operand from, or it misleads nobody")
 # THE TWO ROSTERS OF WHO LEARNS A DOCUMENT'S CONTENT WITHOUT HOLDING IT, one shape: `{record_kinds member: verbs whose mint of
 # that kind the roster covers}`. `read_to_addressee` (B11 lane A) is "put to the addressee's face": the content reaches a witness
 # the document is ADDRESSED TO. `proclaimed` (B21.17, A-21) is "made public": the content reaches EVERYONE who learns of the
@@ -2127,6 +2134,12 @@ def forge_quality_at(degree: Optional[str]) -> Optional[int]:
 # v9 FI-03: the deed kinds whose Events an inquiry can uncover (`epistemic.trail_of`). Checked against
 # the verb table's deed kinds at import, in `data/verbs.py::_check_covert_kinds` (the table loads there).
 COVERT_KINDS = roster("covert_kinds")
+# R04.c7: the covert kinds that make a paper FALSE (`queries/person_q.py::doubted`, `impeaches`); a burning is covert and falsifies nothing.
+FALSIFYING_KINDS = roster("falsifying_kinds")
+if not FALSIFYING_KINDS <= COVERT_KINDS:
+    raise Unspecified(f"`rosters.yaml: falsifying_kinds` names {sorted(FALSIFYING_KINDS - COVERT_KINDS)!r}, no `covert_kinds` member", "rosters.yaml",
+                      needs=f"members of {sorted(COVERT_KINDS)}",
+                      law="R04.c7 -- a paper is known false through a covert deed done to it; a kind no trail carries is a falsehood nobody can learn")
 # v12 B25.23: the deed kinds whose untold claim records a deed done to its holder (`queries/person_q.py::done_to_holder`). Checked against the verb
 # table's UNPAIRED deed kinds at import, in `data/verbs.py::_check_done_to_holder` (the table loads there).
 DONE_TO_HOLDER = roster("done_to_holder")

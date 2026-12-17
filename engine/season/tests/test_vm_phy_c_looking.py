@@ -148,3 +148,21 @@ def test_the_draw_not_the_band_admits():
 
 #: The world seeds (of 0..11) at which the shipped Success rate (0.5) admits the watcher to the gift, read at B26.15. A change to the key or the stream moves it.
 PINNED_ADMITTED = [2, 3, 5, 6, 9]
+
+
+def test_a_partial_watch_loses_no_hand_another_channel_shows():
+    """R04.c7: the hand is withheld only where NO admitting channel shows it (`epistemic.shown_terms`). The watcher, holding a Partial watch over the gift's place (the
+    credited channel: `surveil` ranks above `witness_key`), is also the giver's knot partner, which shows the hand: his `seen` names the giver and the claim anchored on the
+    giver is kept. CONTROL: the same Partial watch with no knot withholds both (`test_a_watch_admits_the_watcher_to_the_deed_under_the_place`)."""
+    w = flat_fold(P.tiny_world(DEFAULT_FIXTURES.sweep("surveil_watch_rate", EVERY_BAND_ONE)))
+    w.world_seed = 1
+    place_person(w, BY, "a bystander", "S")
+    w.add_tenure(Tenure("t_knot_wg", WATCHER, GIVER, "knot", since=0))
+    d = SeasonDriver(w)
+    _fold(w, d, Act(id="watch", actor=WATCHER, verb="surveil", payload={"subject": "S"}), "Partial")
+    w.records["rec_g"] = Record("rec_g", "Hh", "text")
+    w.add_tenure(Tenure("t_hold_g", GIVER, "rec_g", "hold", since=0))
+    (gift,) = _fold(w, d, Act(id="gift", actor=GIVER, verb="give", payload={"subject": "rec_g", "to": TAKER}), "Success")
+    assert world_q.place_of(w, WATCHER) != world_q.place_of(w, GIVER), "presence must not be what shows the hand"
+    assert GIVER in {c.subject for c in _of(w, WATCHER, gift.kind)}, "the knot shows the hand: the anchor claim is kept"
+    assert any(c.value.who == GIVER for c in _of(w, WATCHER, "seen")), "his `seen` of the gift names the giver"

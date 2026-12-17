@@ -132,10 +132,9 @@ def deposit_index(w: "World") -> dict:
     # A FINDER'S `why` is read INSIDE the parallel map (`loop/witness.py::_found_claims` -> `epistemic.seen_showing` -> `_term_why`), where
     # `cache_at_barrier` refuses a build and also a read. WITNESS builds this index BEFORE the map whenever `connection_chance` is above 0
     # (B98.06), so a read of the PREBUILT index is not a build: it is returned as it stands. A caller inside the map that finds none built
-    # still reaches `cache_at_barrier`, which raises (S4 is unchanged for every build).
-    if getattr(w, "_in_parallel_map", False) and "deposits" in w._barrier_cache:
-        return w._barrier_cache["deposits"]
-    return w.cache_at_barrier("deposits", build)
+    # still reaches `cache_at_barrier`, which raises (S4 is unchanged for every build). `World.barrier_cache_get` is the read-only look-up.
+    built = w.barrier_cache_get("deposits")
+    return built if built is not None else w.cache_at_barrier("deposits", build)
 
 
 def home_index(w: "World") -> dict:

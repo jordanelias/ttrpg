@@ -1831,6 +1831,12 @@ class World:
             self._barrier_cache[key] = build()
         return self._barrier_cache[key]
 
+    def barrier_cache_get(self, key: str) -> Any:
+        """The barrier cache's value at `key` if one was ALREADY BUILT this barrier, else `None`. READ-ONLY: it builds nothing, so it is
+        answerable inside a parallel map, where `cache_at_barrier` refuses (S4 governs the BUILD, unchanged): a reader inside the map may
+        use an index the barrier prebuilt (`queries/cache.py::deposit_index`)."""
+        return self._barrier_cache.get(key)
+
     def last_emission_of(self, kind: str, subject: str, *, written: bool = False, at: bool = False) -> Optional[str]:
         """The id of the most recent Event of `kind` about `subject`, or None.
 

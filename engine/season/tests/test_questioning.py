@@ -79,6 +79,12 @@ def test_the_questioned_learn_they_were_asked():
     w, d, rid = _built(0, at_town=False)
     assert [e.kind for e in S.step(w, d, _interview(rid, "calm"))] == ["interview.refused"]
     assert not [c for c in w.persons[WHO].ledger if c.predicate == "questioned_about"]
+    # a refused interview with the man CO-PRESENT (he witnesses the refusal; the asker is a cohort, refused at `individual`) still asked nobody: the deposit's refusal guard
+    w, d, rid = _built(0)
+    w.persons[ASKER].weight = 2
+    assert [e.kind for e in S.step(w, d, _interview(rid, "calm"))] == ["interview.refused"]
+    assert any(c.predicate == "seen" and c.value.who == ASKER and c.when == w.tick for c in w.persons[WHO].ledger), "he must witness the refusal, or the guard is not reached"
+    assert not [c for c in w.persons[WHO].ledger if c.predicate == "questioned_about"]
 
 
 def test_press_lowers_regard_one_step_and_calm_does_not():
@@ -96,4 +102,4 @@ def test_press_lowers_regard_one_step_and_calm_does_not():
                 continue
             engaged[q] += 1
             assert after == before - (1.0 if q == "press" else 0.0), (seed, q, before, after)
-    assert engaged["calm"] >= 1 and engaged["press"] >= 1 and declined_press >= 0, (engaged, declined_press)
+    assert engaged["calm"] >= 1 and engaged["press"] >= 1, (engaged, declined_press)

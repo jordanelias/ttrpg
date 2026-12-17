@@ -1442,7 +1442,7 @@ rosters:
     source: "B26.01 (`19_LACUNA_questioning_has_an_approach_and_a_cost` R-19-10, R-19-11; rulings A-25): how hard a questioner presses."
     note: >-
       HOW HARD A QUESTIONER PRESSES, A PAYLOAD KEY (`questioning`) ON `interview` AND `interrogate`, a choice of `choice_sourced` (the key is `questioning`, not `approach`: `approach` is
-      the PC lane's key in the same roster, and the glossary row *approach* is the source's name for the advantage member that reads this one). `calm` is the default and the control:
+      the name the PC lane's key is reserved under, which is not built (no `approach` key is on the tree; the `choices:` block's note says so), and the glossary row *approach* is the source's name for the advantage member that reads this one). `calm` is the default and the control:
       it brings no level. `press` brings one `Fixtures.press_level` for the questioner in his own engagement draw (`seam/wrappers/sigma.py::_approach_levels`), and costs the questioner one step of the questioned man's regard (`loop/effects_information.py`, `_eff_interview` and
       `_eff_interrogate`). NOTHING LOWERS AN OBSTACLE (A-25): a level is a mu-shift on the roll, never an Ob term. Ordered, because `choice_sourced` fans the Candidates in this order;
       refused at import for a roster that is not exactly `calm` then `press`. [ASSUMPTION; medium; Jordan to correct; revert: delete this roster, the two `choice_sourced` lines and the `approach` member.]
@@ -1613,8 +1613,8 @@ rosters:
       keeps no motive: `Candidate.why` is dropped at `pack_scenes` and `Act` carries none): the id of a claim in the witness's
       OWN ledger that was deposited from an antecedent Event of the one he witnessed (`epistemic._term_why`). A channel that
       supplies `why` (`co_located`, `witness_key`) makes the witness ELIGIBLE; whether he connects them is one keyed draw at
-      `Fixtures connection_chance` (`H-458`), which ships 0.0, so no deposit carries `why` until B98 raises it, and case 4 (*no
-      discernible reason*) is still every deposit. `document_key` never supplies it (`R8.5`, ruled). `Person.heritage` has ONE writer, the
+      `Fixtures connection_chance` (`H-458`), which ships 0.6 (B98.06; 0.0 is the control, at which no deposit carries `why` and case 4 (*no
+      discernible reason*) is every deposit). `document_key` never supplies it (`R8.5`, ruled). `Person.heritage` has ONE writer, the
       world build (`data/cast.py::heritage_of`), and `marks` shows it wherever `who` is shown -- so
       case 2 (*someone looking like y*, `who=None`) is supported by the struct and reached by
       nothing until a recognition producer exists (`R8.2`).
@@ -5035,7 +5035,7 @@ rosters:
       S-R04.c7.01 (`01_RECONCILED_PLAN.md` S10; [ASSUMPTION; medium; Jordan to correct -- the card says only that the Overwhelming band's writes differ from Success's;
       revert: drop `why` from the Overwhelming row]): THE TOP BAND ALSO SHOWS `why`, the one `observation_terms` member no other band lists. A finder at Overwhelming
       holds, in the `seen` claim he deposits, the antecedent claim of his own he connects the deed to (`epistemic._term_why`: eligible by holding one, the connection one keyed
-      draw at `connection_chance`, which ships 0.0, so no deposit carries it until H-458 is raised; a finder never reads it at any lower band). The earlier "better bands are
+      draw at `connection_chance`, which ships 0.6 (B98.06, H-458; at the control 0.0 no deposit carries it); a finder never reads it at any lower band). The earlier "better bands are
       identical" is struck.
     bands:
       Overwhelming: [stratum, marks, who, why, condition, stores, held_by, content, holds]
@@ -5095,6 +5095,18 @@ rosters:
       trail) and `holds_trail` excludes a finder who witnessed the deed.
       Why a trail is reachable only through a plant: see `epistemic.trail_of`.
     values: ["record.forged", "site.damaged", "cover.assumed", "person.died", "body.changed", "person.captured", "record.destroyed"]
+
+  falsifying_kinds:
+    source: >-
+      R04.c7 methodology-close (Phase 2): `record.destroyed` joined `covert_kinds`, and `person_q.doubted` and `person_q.impeaches` read the
+      whole covert roster, so a witness who saw a GENUINE paper burned held it false.
+    note: >-
+      THE COVERT DEED KINDS THAT MAKE A PAPER FALSE: a held true claim `(paper, <member>, True)` is a holder who knows the paper lies
+      (`queries/person_q.py::doubted`, so `ledger_names` stops hearing its names) and a filed exhibit with one is impeached
+      (`person_q.impeaches`, read by `world_q.filings`). `record.forged` (`forge`: a false copy) and `cover.assumed` (`conceal`: an alias
+      Record). A burning (`record.destroyed`) ends a paper and says nothing of whether it was true; a damaged site or a death writes no
+      paper. Each member is a `covert_kinds` member, refused at import otherwise (`data/rosters.py`).
+    values: ["record.forged", "cover.assumed"]
 
   done_to_holder:
     source: >-

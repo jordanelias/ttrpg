@@ -8,8 +8,8 @@ The shipped value is 0.6 (B98.06); the CONTROL arm is the sweep to 0.0 (`DEFAULT
 Five claims, each executed and each able to fail:
   1. at 0.0 no draw is taken, no `seen` claim carries `why`, and the hash equals a run whose `why` reader is replaced by `None`;
   2. every `why` read on-arm names a claim the holder held AT THE READ (the barrier before that Event's deposits), `checked >= 100`;
-  3. over the eligible deposits (he holds an antecedent and his channel supplies `why`) the share that connect is inside the
-     binomial 99% band of the fixture's chance, and is neither 0 nor 1 (the draw is a draw, not decoration);
+  3. over the eligible deposits (he holds an antecedent and his channel supplies `why`), pooled over four seeds, the share that connect is
+     inside the binomial 99% band of the fixture's chance, and is neither 0 nor 1 (the draw is a draw, not decoration);
   4. a witness admitted by the document channel alone never carries `why`, and the run holds at least one such witness;
   5. `chronicle(p).threads` is empty for everyone at the control and non-empty on-arm, each thread a `seen` claim and the claim it
      names, both held.
@@ -33,7 +33,8 @@ pytestmark = pytest.mark.notice_off      # R07.fi B98.18: `notice_arm` ships `on
 
 CHANCE = DEFAULT_FIXTURES.get("connection_chance")   # the shipped on-arm; the control is the sweep to 0.0 (not the notice arm)
 SEASONS = 1                   # the fewest that give `checked >= 100` (CLAUDE.md §0.4 pt 6)
-SEED = 0                     # re-picked from 1 at the R04.c7 merge of main: seed 1's keyed draws read 71/147 = 0.483 at 0.6 (z -2.9; at 1.0 all 147 connect), seeds 0 / 2 / 3 read 129/215, 130/214, 111/180. Before: re-picked from 0 when B27's declared movers left seed 0 at 97 eligible deposits, under the floor (precedent 1fbd72039)
+SEED = 0                     # the one-seed fixtures' realm; the band claim (3) is NOT read off one seed: it pools BAND_SEEDS (below)
+BAND_SEEDS = (0, 1, 2, 3)    # R04.c7: one seed's keyed draws are one sample of a draw, and a single-seed band picks its seed (seed 1 read 71/147 = 0.483 at 0.6, z -2.9; seeds 0 / 2 / 3 read 129/215, 130/214, 111/180), so the share is pooled over four (n about 756)
 
 
 def _play(chance=None, seasons=SEASONS, seed=SEED):
@@ -55,7 +56,7 @@ class _Tap:
         self.reads, self.antecedents, self.draws = [], {}, 0
 
 
-def _tapped(chance, mp, seasons=SEASONS):
+def _tapped(chance, mp, seasons=SEASONS, seed=SEED):
     tap = _Tap()
     real_why, real_ante = epistemic.TERM_READERS["why"], epistemic._antecedent_claim
     real_draw = epistemic.draw_factory
@@ -83,7 +84,7 @@ def _tapped(chance, mp, seasons=SEASONS):
     mp.setitem(epistemic.TERM_READERS, "why", why)
     mp.setattr(epistemic, "_antecedent_claim", ante)
     mp.setattr(epistemic, "draw_factory", draw_factory)
-    return tap, _play(chance, seasons)
+    return tap, _play(chance, seasons, seed)
 
 
 def _antecedent_pairs(tap):
@@ -144,13 +145,23 @@ def test_every_why_names_a_claim_in_the_holders_ledger(on_arm):
 
 
 def test_share_with_why_inside_binomial_band(on_arm):
-    tap, _ = on_arm
-    got = {(pid, eid): res for pid, eid, res, _ in tap.reads}
-    eligible = [k for k, a in tap.antecedents.items() if a is not None and k in got]
-    n = len(eligible)
-    assert n >= 100, f"{n} eligible deposits: too few for a band to mean anything"
-    k = sum(1 for key in eligible if got[key] is not None)
-    assert all(got[key] == tap.antecedents[key] for key in eligible if got[key] is not None), "a connection names the antecedent"
+    """The eligible deposits POOLED over `BAND_SEEDS` (seed 0 is the shared on-arm run; the others are tapped here), each seed's realm its own sample."""
+    n = k = 0
+    for seed in BAND_SEEDS:
+        if seed == SEED:
+            tap = on_arm[0]
+        else:
+            mp = pytest.MonkeyPatch()
+            try:
+                tap, _ = _tapped(CHANCE, mp, seed=seed)
+            finally:
+                mp.undo()
+        got = {(pid, eid): res for pid, eid, res, _ in tap.reads}
+        eligible = [key for key, a in tap.antecedents.items() if a is not None and key in got]
+        assert all(got[key] == tap.antecedents[key] for key in eligible if got[key] is not None), f"seed {seed}: a connection names the antecedent"
+        n += len(eligible)
+        k += sum(1 for key in eligible if got[key] is not None)
+    assert n >= 100 * len(BAND_SEEDS), f"{n} eligible deposits over {len(BAND_SEEDS)} seeds: too few for a band to mean anything"
     band = 2.576 * math.sqrt(CHANCE * (1 - CHANCE) / n)           # the 99% band (z = 2.576)
     assert 0 < k < n, f"{k} of {n} eligible witnesses connected: the draw is decoration"
     assert abs(k / n - CHANCE) <= band, f"{k}/{n} = {k / n:.3f} is outside {CHANCE} +/- {band:.3f}"

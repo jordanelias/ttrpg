@@ -75,7 +75,7 @@ def test_research_forms_on_papers_he_has_heard_of_where_he_stands_and_teaches_co
 # ======================================================================================
 # v12 B26.13 (`14_VERBS_MATERIAL_E` §3): `reconstruct` CONCLUDES. It forms only where his own ledger names a doer of a deed done to the subject (`person_q.conclusion_cites`, the value
 # space; a subject with none is declined at formation), it is drawn `demanding` with one `proofs` level per independent root beyond the first among the claims it cites, and at a winning
-# band WITNESS deposits the conclusion to its maker. A hand-built world: the realm's covert deeds are of kinds that conclude nothing yet (`record.forged`; S-R04.c7.05).
+# band WITNESS deposits the conclusion to its maker. A hand-built world, so the deed, its witness and the liar are placed (a forging concludes since S-R04.c7.05, `test_conclusion.py`).
 # ======================================================================================
 VICTIM, KILLER, NAMED_WRONG, LIAR = "p_king", "p_other", "p_high", "p_mid"
 DEED = "person.died"
@@ -162,3 +162,8 @@ def test_two_roots_win_more_often_than_one_at_the_same_pool():
     two = sigma.contest_input(w, [WRITER], verb="reconstruct", subject=VICTIM, examined=VICTIM, act=act2)
     assert (one.proofs, two.proofs) == (0.0, 1.0), (one.proofs, two.proofs)
     assert one.pool == two.pool and two.leverage > one.leverage, (one, two)
+    # THE BELIEVED ODDS RISE TOO (R04.c7): the writer's own estimate (`odds_of` mode (b)) reads the same corroboration off his own ledger (`sigma._corroboration`), so
+    # his believed odds are the dealt ones, and the share at Success or better is larger with two roots.
+    believed = [sigma.odds_of(w, a, believer=w.persons[WRITER]) for a in (act1, act2)]
+    assert believed == [sigma.odds_of(w, a) for a in (act1, act2)], believed
+    assert sum(believed[1][2:]) > sum(believed[0][2:]), believed

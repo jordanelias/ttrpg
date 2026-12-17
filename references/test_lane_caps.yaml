@@ -86,8 +86,8 @@ lanes:
         added: 1
         behaviour: 'test_doubted_paper.py (B26.05): a held faction sheet whose head is empty answers no `to` operand, so no bag forms on the Record id, and the same sheet naming a head answers it'
       - batch: R04.c7-B26.06
-        added: 2
-        behaviour: 'test_withheld_inquiry_rows.py (B26.06): a seeded realm forms no reconstruct or thread_read act while they are withheld and forms reconstruct acts once the hold is lifted; both rows stay in the verb table and the resolvable set'
+        added: 1
+        behaviour: 'test_withheld_inquiry_rows.py (B26.06): at the shipped arm thread_read is withheld and interview and reconstruct are not, and a sensitive person who knows he is forms no thread_read, where the same person with the hold lifted forms it (the second test, which observed only the verb table, retired in the R04.c7 close)'
       - batch: R04.c7-B26.07
         added: 3
         behaviour: 'test_vm_mat_d_paper.py (B26.07): a seeded realm writes accounts that say something, each held by its writer, whose chain ends in him, and none by a cohort; a given account teaches its new holder the claim it carries, told, with the writer on the chain, and gives him it to say, where a paper carrying nothing teaches nothing; an amount written at Partial drifts and at Success is copied as held'
@@ -117,7 +117,7 @@ lanes:
         behaviour: 'test_vm_phy_c_looking.py (B26.14): after a sabotage at an empty place the man who walks there is offered examine on the damaged Site through the real formation (sites_here); with the term emptied he is offered none, and a man standing at another rung is stamped no Site'
       - batch: R04.c7-B26.15
         added: 4
-        behaviour: 'test_vm_phy_c_looking.py (B26.15, H-1362 surveil_watch_rate): in the tiny world a man who has heard of two places is offered surveil only on the rung he stands in (place_here, own_presence_declines; each emptied widens or empties it); a watch of the settlement at Success admits the watcher, whom presence does not, to a gift in the hearth under it, firsthand and with the hand, at Partial without the hand, with no watch to nothing; a failed watch deposits watcher.seen naming the watcher with the bystander beside him; at the shipped rates the Success admission is a share over 12 world seeds (pinned) and at 1.0 every seed'
+        behaviour: 'test_vm_phy_c_looking.py (B26.15, H-1362 surveil_watch_rate): in the tiny world a man who has heard of two places is offered surveil only on the rung he stands in, and no move or convene on it (place_here''s Vantage stamp; emptied, not that rung); a watch of the settlement at Success admits the watcher, whom presence does not, to a gift in the hearth under it, firsthand and with the hand, at Partial without the hand, with no watch to nothing; a failed watch deposits watcher.seen naming the watcher with the bystander beside him; at the shipped rates the Success admission is a share over 12 world seeds (pinned) and at 1.0 every seed'
       - batch: R04.c7-B26.18
         added: 1
         behaviour: 'test_fi03_trail.py (B26.18): in the tiny world a man holding a wound whose hand no sighting names carries its patient under the occasion lead on his head question, and the interview of him that question forms is matched to it by the chooser''s occasion_of, where a wound whose hand he saw, his own act and a wound only another man holds are not leads; a sighting naming the hand ends the lead'
@@ -126,7 +126,13 @@ lanes:
         behaviour: 'test_conclusion.py (S-R04.c7.05, H-497): in the tiny world a witness of a forging concludes the forger of the forged paper (not of the hearth the forger stood in) and is offered reconstruct on the paper carrying that conclusion through the real formation; without the sighting of the paper he concludes nothing and is offered none'
       - batch: R04.c7-S-R04.c7.01
         added: 1
-        behaviour: 'test_seen_why.py (S-R04.c7.01): over a played season, at connection_chance 1.0 a finder holding an antecedent of a deed shows why at the Overwhelming band and none at Success or Partial (the hand the same at both upper bands), and at the shipped 0.0 none at any band'
+        behaviour: 'test_seen_why.py (S-R04.c7.01): over a played season, at connection_chance 1.0 a finder holding an antecedent of a deed shows why at the Overwhelming band and none at Success or Partial (the hand the same at both upper bands), and at 0.0 none at any band'
+      - batch: R04.c7-close-phase2
+        added: 1
+        behaviour: 'test_doubted_paper.py (R04.c7 close): a holder who saw a genuine paper burned still hears the names it carries and holds no impeachment of it, where the same paper seen forged is doubted and impeached (falsifying_kinds, not covert_kinds)'
+      - batch: R04.c7-close-phase2
+        added: 1
+        behaviour: 'test_vm_phy_c_looking.py (R04.c7 close): a watcher whose Partial watch is the credited channel but who is also the giver''s knot partner keeps the claim on the giver and a seen naming him (the hand is masked only where no admitting channel shows it)'
   engine:
     base: 1048
     warrants:

@@ -9,9 +9,21 @@ question, "what would vary an inquiry's obstacle", against the code as it stands
 
 **No further fact is owed, and no member is added.** Both facts the card names are already read at HEAD, each by an
 existing member or operand, so H-429's premise ("an unopposed inquiry's obstacle never varies") was true of the tree
-it measured (B05.23) and is stale for this one. No build item is owed; the row's only remaining work is a re-take of
-its measurement `[UNVERIFIED at HEAD: the value set; no instrument prints obstacle values, so what follows is read
-from code]`.
+it measured (B05.23) and is false for this one. No build item is owed.
+
+**The reading (R04.c7 close, 2026-12-17, tree `75598e558` plus the close's fixes).** The obstacle `modules/social_contest/roll.py::obstacle`
+composes for every `surveil` and `research` record the roll reads (`seam/wrappers/sigma.py::_read_social_roll`, tapped in a scratch script
+not kept; dealt and estimated reads alike), seeds 0, 1, 2, two seasons, `PYTHONHASHSEED=0`, `build_realm(seed)` then
+`engine.season.harness.populated.run(2, seed, None, w)`:
+
+| seed | `surveil` reads / obstacle values | `research` reads / obstacle values |
+|---|---|---|
+| 0 | 11 / {4.25, 4.75} (`rank_gap` 0.25 or 0.75) | 9 / {4.0, 5.0} (`forgery` 1.0 or absent) |
+| 1 | 3 / {4.25} (`rank_gap` 0.25) | 9 / {4.0, 5.0} (`forgery` 1.0 or absent) |
+| 2 | 2 / {4.25} (`rank_gap` 0.25) | 12 / {4.0} |
+
+Both members the conclusion names move the dealt obstacle in the realm: `rank_gap` for a Rung subject, `forgery` for an
+examined Record. The 4.0 H-429 measured is the floor of `research`'s set, not its only value.
 
 ## What the live code reads
 
@@ -64,7 +76,5 @@ is found silent.
 
 ## Row ownership
 
-H-429 is a measured gap whose cause (an unvarying obstacle) no longer holds as written. Closing it needs only a
-re-take of B05.23 step 6 at HEAD; that is a measurement, not a build, and no row is owed. If the re-take still shows
-one value for `surveil`, the defect is in `rank_gap`'s reading for a Rung subject (`via` naming no seat puts the actor
-at rank 0, so a person-rung subject should read above it) and that is a one-site fix, not a member.
+H-429 is a measured gap whose cause (an unvarying obstacle) does not hold at this tree: the reading above shows each
+inquiry's obstacle taking more than one value in the realm, through the existing members. No row is owed.

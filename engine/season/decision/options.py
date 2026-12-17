@@ -705,8 +705,7 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                         continue
                 # B11.73 (`08_FI_03` §3 act 1; FRES §7 (1)): A ROW THAT REPORTS A CONCLUSION (`CONCLUDING_VERBS`: `reconstruct`, read off its `emits:`) CARRIES WHAT HIS OWN
                 # LEDGER LETS HIM CONCLUDE of this subject -- `(the one the deed was done to, deed kind, doer)`, `person_q._concluded`, fixed here as `said` is so WITNESS
-                # reads the act and never his live ledger -- under `CONCLUDED_KEY`, and nothing where his ledger names no doer (the key is absent, the act folds as any
-                # reconstruct). It is no operand (`binding_of` drops it) and no part of the act's id (`act_key`). Own ledger only, no World.
+                # reads the act and never his live ledger -- under `CONCLUDED_KEY`. It is no operand (`binding_of` drops it) and no part of the act's id (`act_key`). Own ledger only, no World.
                 # v12 B11.75 (`19_LACUNA` R-19-04, "Which doer"): AND WHERE HIS LEDGER NAMES SEVERAL, THE SUSPECT IS A CHOICE -- ONE CANDIDATE PER `(deed kind, doer)` (`conclusion_cites`,
                 # `_concluded`'s reading in ledger order), each carrying the deed claims that name him under `CITES_KEY` (what a later `utter` of the conclusion cites and what
                 # `settle_conclusions` weighs it by) and, where there is more than one, its place among them (`CONCLUDED_RANK_KEY`, so the acts' ids differ, as `said`'s do).
@@ -717,7 +716,7 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                         concluded = conclusion_cites(p.ledger, p.id, COVERT_KINDS)
                     named_by = tuple((k, ids) for k, ids in concluded.items() if k[0] == subject)
                     # v12 B26.13 (`14_VERBS_MATERIAL_E` §3 step 2): AND A SUBJECT HIS LEDGER NAMES NO DOER FOR IS DECLINED -- a reconstruct with nothing to conclude is a still
-                    # scene (B26.06's hold), so the act forms only where it carries a conclusion. This supersedes B11.73's "the key is absent, the act folds as any reconstruct".
+                    # scene (B26.06's hold), so the act forms only where it carries a conclusion (it superseded B11.73's keyless reconstruct).
                     if not named_by:
                         continue
                     conclusions = named_by
