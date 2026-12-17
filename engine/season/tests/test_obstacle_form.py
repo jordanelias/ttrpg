@@ -40,7 +40,7 @@ from ..harness import probes as P
 from ..loop.driver import SeasonDriver
 from ..queries.inputs import Margin, SocialContestInput
 from ..seam.wrappers import pool, sigma
-from .test_sc01_obstacle_ceiling import _module
+from .test_sc01_obstacle_ceiling import STAKES_CONTROL, _module
 
 
 def _fold(terms):
@@ -77,8 +77,7 @@ ROLLED = ("tell", "lie", "argue", "speak", "determine", "arrest", "interrogate",
 SINGLE = tuple(v for v in ROLLED if not V.VERB_TABLE[v].proceeds)
 #: The control arm, pinned (B05.23 ships the calibrated one): the settings T13 commit 2 and OBS §4 step 5 flipped, each at its control, and
 #: the ceiling's form at its control (`hard`, B05.53), so the arm reads the flat bound whatever form ships (H-213, H-430).
-#: B98.02: `stakes_ob`'s Tenure kinds at their control (0; `requisition`, sized by verb, as shipped), the table the conditional members' "unlisted at the control" reads.
-STAKES_CONTROL = {k: (0 if k in roster("tenure_kinds") else v) for k, v in DEFAULT_FIXTURES.get("stakes_ob").items()}
+#: B98.02: `stakes_ob`'s Tenure kinds at their control (`STAKES_CONTROL`, its one home `test_sc01_obstacle_ceiling.py`), the table the conditional members' "unlisted at the control" reads.
 CONTROL_ARM = dict(pool_add=0, pool_floor=0, opposition_rate=0.5, difficulty_ob=DIFFICULTY_OB_CONTROL, regard_step=0,
                    proof_admission="off", ceiling_form="hard", stakes_ob=STAKES_CONTROL)
 

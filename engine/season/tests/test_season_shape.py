@@ -4770,7 +4770,10 @@ def test_w8_the_proof_clause_is_still_not_met_and_h94_was_not_the_only_reason(mo
     # B25.14 (S2C §3): `on` is the topic an `interview` carries (`data/verbs.py::TOPIC_OPERAND`), derived at CHOOSE from the asker's question's `about` claim and read by the
     # `asked` question's producer alone (`world_q.asked_questions`), bound by no cell: `said`'s and `mood`'s case again.
     from ..data.verbs import TOPIC_OPERAND
-    carry_ok = {"subject", "said", SAID_RANK_KEY, CONCLUDED_KEY, CONCLUDED_RANK_KEY, CITES_KEY, CITED_KEY, MOOD_OPERAND, TOPIC_OPERAND}
+    # v12 B32.05: `form` is a `choice_sourced` key (`rosters.yaml`: `issue`, `covenant`) whose range is filtered per Candidate (`options.py::_form_fan`), so it has no
+    # `CHOICE_RANGES` entry; read by the mint alone (`_mint_dispensation`), bound by no cell, dropped by `binding_of`: the choice keys' case.
+    from ..data.rosters import FORM_KEY
+    carry_ok = {"subject", "said", SAID_RANK_KEY, CONCLUDED_KEY, CONCLUDED_RANK_KEY, CITES_KEY, CITED_KEY, MOOD_OPERAND, TOPIC_OPERAND, FORM_KEY}
     carried = {k for a in minted for k in (a.payload or {})}
     assert carried <= set(REQUIRES_OPERANDS) | carry_ok | set(CHOICE_RANGES), (
         f"a minted act carries "
@@ -6625,7 +6628,9 @@ def test_wa_an_empty_ledger_is_unknown_for_every_form_and_the_candidate_still_fo
     p0.ledger.append(Claim("c_wa_knows", p0.id, "p_mid", "exists:Person", 1, 0, "firsthand", 100, "own"))
     # B21.55: `issue` forms only on a person he reads as commanded (`commanded_read`: a seat he holds, an untold `duty.taken` claim on the man), so the
     # derivation of the operands sits him in a seat and reads `p_mid` as sworn (the verdicts are still read off `empty`, so the ledger arm is unchanged).
-    p0.tenures.append(Tenure("t_wa_seat", p0.id, "off_wa", "hold", since=0))
+    # v12 B32.05: and the seat's GRANT carries `issue` (`Tenure.granted_acts`): a covenant always names a form, offered only where the exercised seat's grant carries
+    # the form's `grantor_act` (`options.py::_form_fan`), which is `covenant`'s own eligibility (`remit:issue`); a seat granting nothing forms no covenant at all.
+    p0.tenures.append(Tenure("t_wa_seat", p0.id, "off_wa", "hold", since=0, payload={"remit_acts": ("issue",)}))
     p0.ledger.append(Claim("c_wa_sworn", p0.id, "p_mid", "duty.taken", True, 0, "firsthand", 100, "own"))
     # B11F1.09: `transfer`'s `from` is a rung his OWN ledger holds a positive `stores:<kind>` claim of, so a person with no such claim forms no `transfer` Candidate at all. This
     # derivation therefore holds the one stock claim about his hearth (`containing_rung_of`), and the verdicts below are still read off `empty`, so the arm still observes an empty ledger.

@@ -111,6 +111,7 @@ def test_s27_4_refuses_on_the_derived_pair_strictly_above_the_multiple():
     from engine.season.harness import probes as P
     from engine.season.loop.driver import SeasonDriver
     from engine.season.seam.wrappers import sigma
+    from .test_sc01_obstacle_ceiling import STAKES_CONTROL
     SeasonDriver(P.tiny_world(DEFAULT_FIXTURES))      # the registrar fills MODULE_ENTRIES
     # B05.14: the act's obstacle is the level's size plus `opposed_ob(pool_default)` (1.0 here: nobody is opposite): `arrest` (B24.10: `tell` and `determine` proceed) is `routine`,
     # sized 3 here, so the obstacle is 4 == 2 x the pool of 2 (`pool_default` 2: no attribute, no rank), and sized 3.5 it is over it.
@@ -122,7 +123,8 @@ def test_s27_4_refuses_on_the_derived_pair_strictly_above_the_multiple():
                              .sweep("difficulty_ob", dict(zip(roster("difficulty_levels", ordered=True), (0, routine, 2, 3))))
                              .sweep("opposition_rate", 0.5)
                              .sweep("practice_cap", 0)          # `faculty` reads the practice addend (CP-T01-02), which reads this key
-                             .sweep("pool_add", 0).sweep("pool_floor", 0))   # and (B05.09) `pool_of`'s two operands, at control
+                             .sweep("pool_add", 0).sweep("pool_floor", 0)    # and (B05.09) `pool_of`'s two operands, at control
+                             .sweep("stakes_ob", STAKES_CONTROL))            # B98.02: `arrest`'s `detain` (0.5 shipped) at control, so the pair is level + stand-in alone
     person = SimpleNamespace(id="p", capability={}, attributes={}, traits=(), body=1000, body_ceiling=1000)
     w = SimpleNamespace(persons={"p": person}, fixtures=sized(3.0))
     at = sigma.resolve(w, ["p"], ["c"], "a standing", verb="arrest", rng=draw.seeded(draw.H2("test_social_contest_module", 0)))

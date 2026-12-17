@@ -69,6 +69,7 @@ from engine.dice_engine.sigma_leverage import LEVEL_SIGMA, OB_MIN, band_odds, ne
 from engine.substrate import composition
 
 from ..data.fixtures import DEFAULT_FIXTURES
+from ..data.rosters import roster
 from ..data.verbs import VERB_TABLE
 from ..harness import probes as P
 from ..harness import register as REG
@@ -105,8 +106,12 @@ HITS_N = 4000                   # seeded rolls per record in `_hits`
 #: THE CONTROL SIZES these ceiling readings were taken on (B05.99 re-pin): B05.23 ships the calibrated base and rate (`pool_add` 6, which
 #: also lays the even line 2.4 under every obstacle, `pool_floor` 5, `opposition_rate` MU_PER_DIE) and the level ladder; this file reads
 #: WHO bounds the obstacle and HOW, so it reads them at control (base 0, floor 0, rate 0.5, every level 0), where the obstacle is score / 2.
+#: B98.02: `stakes_ob`'s Tenure kinds at their control (0; `requisition`, sized by verb, as shipped). THE ONE HOME of the stakes control arm (moved here from
+#: `test_obstacle_form.py`, which imports this file, so every file that already imports `_module` from here reads it without an import cycle).
+STAKES_CONTROL = {k: (0 if k in roster("tenure_kinds") else v) for k, v in DEFAULT_FIXTURES.get("stakes_ob").items()}
 CONTROL_SIZES = (DEFAULT_FIXTURES.sweep("pool_add", 0).sweep("pool_floor", 0).sweep("opposition_rate", 0.5)
-                 .sweep("difficulty_ob", {k: 0 for k in DEFAULT_FIXTURES.get("difficulty_ob")}))
+                 .sweep("difficulty_ob", {k: 0 for k in DEFAULT_FIXTURES.get("difficulty_ob")})
+                 .sweep("stakes_ob", STAKES_CONTROL))      # B98.02: `arrest` opens a `detain`, sized 0.5 shipped; at control the obstacle is score / 2 again
 
 
 def _hits(mod, rec) -> int:

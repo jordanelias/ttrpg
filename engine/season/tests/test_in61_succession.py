@@ -21,6 +21,7 @@ import copy
 import pytest
 
 from ..data.matrix import Step, WriteClass
+from ..data.instruments import forms_made_by
 from ..data.rosters import CONFERRAL_BASES, SUCCESSIONS
 from ..decision import choose as CH
 from ..gaps import Unspecified
@@ -416,7 +417,11 @@ def test_an_heir_is_asked_about_the_writs_of_the_seat_he_took():
     assert world_q.writs_inherited(w, w.persons[PARTY]) == ()
     formed, classes = _confirming_issues(w, HEIR_OF_DUCHY)
     assert (TERMS, "Proposition") in classes
-    assert formed == [(TERMS, PARTY)], formed
+    # v12 B32.05: `issue` fans one Candidate per form the seat's grant lets it name (`_form_fan`, read through `data/instruments.py::forms_made_by`, the
+    # one reading), the bare decree first; every one is the same confirmation, on the same terms, to the same man.
+    offered = forms_made_by("issue", [a for t in heir.tenures if t.kind == "hold" and t.live and t.object == SEAT for a in t.granted_acts])
+    assert offered[0] is None and len(offered) > 1, offered
+    assert formed == [(TERMS, PARTY)] * len(offered), (formed, offered)
     for t in heir.tenures:
         if t.kind == "hold" and t.object == SEAT:
             t.until = w.tick

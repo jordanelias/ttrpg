@@ -188,7 +188,8 @@ def test_a_restraint_weighs_by_the_kind_it_opens_at_the_shipped_sizes():
     from ..queries.inputs import SocialContestInput
     from .test_sc_calibration_targets import ATTRIBUTE
 
-    control = DEFAULT_FIXTURES.sweep("stakes_ob", {k: (v if k not in roster("tenure_kinds") else 0) for k, v in DEFAULT_FIXTURES.get("stakes_ob").items()})
+    from .test_sc01_obstacle_ceiling import STAKES_CONTROL
+    control = DEFAULT_FIXTURES.sweep("stakes_ob", STAKES_CONTROL)          # the stakes control arm's one home
 
     def cell(fx, verb, rank):
         add, floor = pool.pool_pair(fx)
