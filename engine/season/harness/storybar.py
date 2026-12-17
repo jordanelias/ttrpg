@@ -8,7 +8,7 @@ verdict (`harness/soak.py` now grades; this module does not). The prose that ask
 reference (`CLAUDE.md` §0.05); what this module computes is what the reading IS.
 
 Entry point: `python -m engine.season.harness.storybar --base-seed S --n N --seasons K
---arms ARM ARM [--cap C] [--executed-only]`. Every numeric argument is required and none has a default (the same reason
+--arms ARM ARM [--cap C] [--executed-only] [--situations] [--overlaps] [--control {none,flat}]`. Every numeric argument is required and none has a default (the same reason
 `harness/soak.py` gives: this file is inside `tools/ci_sim_fabrication_check.py`'s blocking scope).
 `--cap` is `build_realm`'s own parameter and defaults to its own `None`, the full realm.
 
@@ -21,6 +21,10 @@ PERSON it takes `most_cited`'s and prints the name. Each seed's report ends on t
 `R-01.c  others' acts differing: <n>  (replay <0>)` and `R-02.b  differing at a later (season, round): <m>`
 (`removal_verdict`, which also says what each reading is expected to be). This is the only mode that takes
 several seeds.
+
+`--n N --arms A B --strands-life` (B38.64, `strand_life`, `life_summary`): after each season, per realm, `strands-life season k: revived=<n> dormant=<n>; open per rung
+kind: ...` -- the strands of the world reading that no living person holds open (`world_q.strand_state`), those dormant a season before that have a new move since,
+and how many strands stand open at each rung kind. A reading, no bar; nothing is written.
 
 `--base-seed S [S ...] --seasons K --null-scenes` (`null_scenes`, IS-A-07, A-81): one realm per seed under the
 shipped arm, and per seed, per season and pooled the count of acts that left no durable write, as `null_scenes
@@ -51,8 +55,9 @@ FORCING ARMS. `ARMS` maps each arm to the fixture values it sets on the freshly 
 (`w.fixtures.get(name)`, then `w.fixtures.sweep(name, value)`, the idiom `harness/arms.py` and `harness/soak.py` use).
 Every value is a member of that fixture's own declared `sweep:` in `hole_register.yaml`, never a number invented here.
 `off` is the shipped loop and sets nothing, so `--arms off off` is the control and must read EQUAL. `weather` sets
-`season_factor_draw` to `()`, H-26's control (H-549's `off ()`), which differs from the shipped table; `bodies` and `lattice` raise a
-dark switch (`age_step`, H-208; `lattice_coupling`, H-235); `all` is the union of the three. An arm that reads EQUAL to
+`season_factor_draw` and `season_spell_draw` to `()` (a spell with no table is refused, B98.29), H-26's control (H-549's `off ()`), which differs from the shipped table; `bodies` and `lattice` raise a
+dark switch (`age_step`, H-208; `lattice_coupling`, H-235); `all` is the union of the three. `noconv` (B36.13) is a BUILD arm: it sets no fixture and `drive` clears every `Person.conviction` on the built World (`BUILDS`); `basis_off` sets none and reads EQUAL to `off` until B38's items add the fixtures of `20_NARRATIVE_A` to `E` at their control. `no_calendar` is a CUT arm (B36.12): it sets no fixture and `drive` makes the driver's CALENDAR step return `[]`
+(`CUTS`), so no `date.fired` or `docket.formed` is emitted and no Date comes due; CALENDAR otherwise stays in the loop. An arm that reads EQUAL to
 `off` on every pooled season reading is a fixture the loop does not read, a finding about the fixture. A new forcing
 position adds its arm to the mapping; `drive` refuses a name not in it.
 
@@ -85,34 +90,60 @@ from __future__ import annotations
 
 import argparse
 import copy
+import json
 import os
 import sys
 from collections import Counter, defaultdict
+from typing import Any, Callable, NamedTuple, Optional, Sequence
 
 from ..data.matrix import MATRIX, Step
 from ..loop.driver import SeasonDriver, resolvable_verbs
-from ..data.verbs import opportunity_key
-from ..queries.person_q import legitimacy, stability
+from ..data.verbs import EVENT_KINDS, VERB_TABLE, opportunity_key
+from ..decision.sheet import take_ranked
+from ..queries import world_q
+from ..queries.person_q import SOVEREIGN_FACTION, holders_named, legitimacy, stability
 from ..queries.world_q import _held, commensurate
 from ..state.carriers import Receipt, subject_of
-from ..state.gate import TENURE_CLOSED
+from ..state.gate import PERSON_DIED, TENURE_CLOSED
 from ..state.ids import H, ROOT
 from engine.dice_engine.draw import seeded
-from .corpus_run import _Records, attempts, closes, graded_losses, refusal_sets, seats
+from ..data.rosters import CONVICTION_MOVED, FOLD_KINDS, HEAD_SEAT, SEASONS_OF_YEAR
+from .corpus_run import _Records, attempts, closed_by, closes, graded_losses, refusal_sets, seats
+from ..boot.chooser import dispatching_chooser, seat_space, take_reversed
 from . import probes as P
+from .soak import _occasion_row
 from ..boot.realm import COHORT_PREFIX, build_realm
 
 #: arm name -> {fixture name: value}; each value is a member of that fixture's own declared `sweep:`
 #: (hole_register H-549 for `weather`'s `()`, H-208, H-235), never a number invented here. `off` is the shipped loop.
 ARMS = {
     "off": {},
-    "weather": {"season_factor_draw": ()},      # H-26's control arm (H-549's `off ()`): the constant factor, nothing drawn; the shipped table differs
+    "weather": {"season_factor_draw": (), "season_spell_draw": ()},      # H-26's control arm (H-549's `off ()`): the constant factor, nothing drawn; the shipped table differs
     # [JUSTIFIED: engine/season/hole_register.yaml H-208 -- `sweep:` names `age_step 0.01 (a test arm, not a chosen value)`; the arm reads it, it chooses nothing]
     "bodies": {"age_step": 0.01},
     # [JUSTIFIED: engine/season/hole_register.yaml H-235 -- `sweep:` names `250 (a test arm, not a chosen value)`; the arm reads it, it chooses nothing]
     "lattice": {"lattice_coupling": 250},
+    "no_calendar": {},                           # a cut arm, not a fixture: it sets none; `CUTS` names the step `drive` cuts
+    "noconv": {},                                # a build arm, not a fixture: it sets none; `BUILDS` names the ablation `drive` applies
+    "basis_off": {},                             # every fixture of `20_NARRATIVE_A` to `E` at its control: none exists before B38, so it sets none and reads EQUAL to `off`; each B38 item adds its fixture here as it lands (UNDECIDED (6))
 }
 ARMS["all"] = {**ARMS["weather"], **ARMS["bodies"], **ARMS["lattice"]}     # the union of the three
+
+#: arm name -> the `SeasonDriver` steps `drive` replaces, on the driver instance, with one that returns `[]` (B36.12). The loop is not
+#: edited: `SeasonDriver.season` calls `self.calendar(token)`, and an instance attribute answers before the class's `calendar`. The cut replaces the WHOLE step
+#: on the instance, so it also skips the real step's `w.step = Step.CALENDAR`, its trace calls and its `w.discard_caches()`, not only the Events it returns.
+CUTS = {"no_calendar": ("calendar",)}
+
+
+def _no_conviction(w) -> None:
+    """`noconv` (B36.13): every `Person.conviction` cleared, the build-time ablation `decision_spread.apply_control` is the precedent for (it sets every
+    conviction to the realm mean; this sets none). Run on the freshly built World, before the driver is made."""
+    for p in w.persons.values():
+        p.conviction = {}
+
+
+#: arm name -> the ablation `drive` runs on the freshly built World (B36.13), after the fixtures are set and before the driver is made.
+BUILDS = {"noconv": _no_conviction}
 
 #: What `--remove` with no person names: the sentinel `main` swaps for `most_cited`'s person. Not a
 #: person id of any realm (a person is `p_...`).
@@ -340,6 +371,50 @@ def _seat_holders(w, subject: str) -> frozenset:
     return frozenset()
 
 
+def _named_by_act(w, records) -> dict:
+    """`{act id: [the Events naming it in `causes[]`, then the claim deposits those Events caused]}` over `w.log`: an act's Events as `null_scenes`'s docstring defines them. `records` is the caller's `_Records(w)`."""
+    named: dict = defaultdict(list)    # act id -> the Events naming it in `causes[]`
+    by_event: dict = defaultdict(set)  # Event id -> the ids of the acts naming it
+    events = list(w.log)
+    for e in events:
+        for c in e.causes:
+            if w.acts.get(c) is not None:
+                named[c].append(e)
+                by_event[e.id].add(c)
+    for e in events:
+        if any(isinstance(r, Receipt) and (records.of(r, e)[0] == CLAIM_CELL) for r in e.changes):
+            for c in e.causes:
+                for aid in by_event.get(c, ()):
+                    if aid not in by_event.get(e.id, ()):
+                        named[aid].append(e)
+    return named
+
+
+def _durable(w, a, named: dict, records) -> Any:
+    """Each durable write of act `a` as `(kind, subject)`, in `_named_by_act`'s order (the Events naming the act, in log order, then the claim deposits they caused), as a generator: the Receipts of its Events (`_named_by_act`) that `null_scenes`'s docstring counts. `kind` is the record
+    kind of the cell the Receipt wrote (`_Records.of`'s first member); `subject` is the Receipt's. The ONE predicate: `null_scenes` asks whether it yields anything, `durable_writes` lists it."""
+    mine = {a.actor} | _seat_holders(w, subject_of(a))
+    for e in named.get(a.id, ()):
+        for r in e.changes:
+            if not isinstance(r, Receipt) or (e.kind == TENURE_CLOSED and r.subject in w.offices):
+                continue
+            pair, owner = records.of(r, e)
+            row = MATRIX.get(pair)
+            if row is None or not (Step.RESOLVE in row.steps or Step.WITNESS in row.steps):
+                continue
+            if pair == CLAIM_CELL and owner not in mine:
+                continue
+            yield pair[0], r.subject
+
+
+def durable_writes(w, acts) -> dict:
+    """`{act id: ("kind:subject", ...)}` for each act of `acts` (Act objects): what the act left, by `null_scenes`'s definition of a durable write (`_durable`, the one predicate), each pair once, in `_named_by_act`'s order (the Events naming the act in log order, then the deposits they caused).
+    An act that left nothing maps to `()`: it is a null scene. A sighting in a bystander's ledger alone is no pair. Reads only."""
+    records = _Records(w)
+    named = _named_by_act(w, records)
+    return {a.id: tuple(dict.fromkeys(f"{k}:{s}" for k, s in _durable(w, a, named, records))) for a in acts}
+
+
 def null_scenes(w, n: int, scope=None, rows=None, graded=None) -> dict:
     """`{"total": int, "null": Counter((verb, cls))}` over `corpus_run.attempts(w, n)`, the one owner of
     made and refused: how many acts there are, and which of them left no durable write.
@@ -369,20 +444,7 @@ def null_scenes(w, n: int, scope=None, rows=None, graded=None) -> dict:
     of `graded_losses(w, n)` where a caller already holds them (`null_by_season` asks once per season over the
     same world); with `None` each is read here. Reads only."""
     records = _Records(w)
-    named: dict = defaultdict(list)    # act id -> the Events naming it in `causes[]`
-    by_event: dict = defaultdict(set)  # Event id -> the ids of the acts naming it
-    events = list(w.log)
-    for e in events:
-        for c in e.causes:
-            if w.acts.get(c) is not None:
-                named[c].append(e)
-                by_event[e.id].add(c)
-    for e in events:
-        if any(isinstance(r, Receipt) and (records.of(r, e)[0] == CLAIM_CELL) for r in e.changes):
-            for c in e.causes:
-                for aid in by_event.get(c, ()):
-                    if aid not in by_event.get(e.id, ()):
-                        named[aid].append(e)
+    named = _named_by_act(w, records)
     rows = attempts(w, n) if rows is None else rows
     graded = frozenset(a.id for a in graded_losses(w, n)) if graded is None else graded
     total, null = 0, Counter()
@@ -391,23 +453,7 @@ def null_scenes(w, n: int, scope=None, rows=None, graded=None) -> dict:
         if scope is not None and not scope(attempt):
             continue
         total += 1
-        mine = {a.actor} | _seat_holders(w, subject_of(a))
-        durable = False
-        for e in named.get(a.id, ()):
-            for r in e.changes:
-                if not isinstance(r, Receipt) or (e.kind == TENURE_CLOSED and r.subject in w.offices):
-                    continue
-                pair, owner = records.of(r, e)
-                row = MATRIX.get(pair)
-                if row is None or not (Step.RESOLVE in row.steps or Step.WITNESS in row.steps):
-                    continue
-                if pair == CLAIM_CELL and owner not in mine:
-                    continue
-                durable = True
-                break
-            if durable:
-                break
-        if not durable:
+        if next(_durable(w, a, named, records), None) is None:
             null[(a.verb, "graded_loss" if a.id in graded else "refused" if refused
                   else "made" if made else "neither")] += 1
     return {"total": total, "null": null}
@@ -490,9 +536,66 @@ def told_snapshot(w) -> dict:
     return out
 
 
-def overlaps(w, d, bounds: list, snaps: list) -> dict:
-    """THE OVERLAPS BLOCK over one played world: `{"G5": {...}}`, each class counted over EXECUTED acts
-    (`corpus_run.attempts`, the one owner of made and refused). `snaps[s]` is `told_snapshot(w)` taken at the end of season `s`.
+#: The classes whose reader a later proposal lands, each as `(module under engine/season, symbol)`: the class reads only once its symbol imports
+#: (`reader_landed`), never because a count came out zero. G5's reader (`world_q.commensurate`) and G6's emitter (`conviction.moved`) are in the tree.
+READERS = {"G1": ("queries.person_q", "dues_unmet"),            # 20_NARRATIVE_B
+           "G2": ("queries.world_q", "own_side"),               # 20_NARRATIVE_D
+           "G3": ("queries.person_q", "believed_holder"),       # 20_NARRATIVE_C
+           "G4": ("queries.person_q", "believed_holder")}       # 20_NARRATIVE_C
+
+#: The verbs the occasion line reads (the strife verbs).
+STRIFE_VERBS = ("march", "challenge", "seize", "raze", "arrest", "petition", "oblige", "release")
+
+
+#: What a class prints once its reader has landed and its count has not been built here: neither `n/a (no reader)` nor a zero. Its proposal (B38) replaces this with a count.
+#: [ASSUMPTION; medium; Jordan to correct: a marker, not a raise, so that a reader landing on `main` cannot break `--overlaps`; revert: raise `NotImplementedError` here.]
+COUNT_NOT_BUILT = "reader landed; count not built"
+
+
+def reader_landed(cls: str) -> bool:
+    """Whether class `cls`'s reader symbol (`READERS`) imports. An absent reading is not a zero: a class whose symbol does not import prints `n/a (no reader)`."""
+    import importlib
+    mod, sym = READERS[cls]
+    return hasattr(importlib.import_module(f"..{mod}", __package__), sym)
+
+
+def reign(w) -> tuple:
+    """`(year, season of the year, believed holder of the realm's head seat)` at the end of the season the world has just closed: the date is
+    `w.tick - 1` (the driver advances the tick at the end of a season) over `rosters.yaml: seasons_of_year`, the holder is read BY PLURALITY OF
+    LEDGERS -- each person votes for the holder his own ledger names newest (`person_q.holders_named`), ties by id -- and no world truth is read; `None` where no
+    ledger names one. The head seat is the sovereign faction's (`person_q.SOVEREIGN_FACTION`, `rosters.HEAD_SEAT`). Reads only."""
+    t, seat = w.tick - 1, HEAD_SEAT.get(SOVEREIGN_FACTION)
+    votes = Counter(named[0] for p in w.persons.values() if (named := holders_named(p.ledger, seat)))
+    top = max(votes.values(), default=0)
+    return (t // len(SEASONS_OF_YEAR), SEASONS_OF_YEAR[t % len(SEASONS_OF_YEAR)],
+            min((h for h, n in votes.items() if n == top), default=None))
+
+
+def _occasion_key(w, d, a) -> tuple:
+    """`(question source, claim predicate)` of act `a`'s occasion: for a `claim_landed` question the predicate of the claim in the actor's own ledger (`?` where
+    it has since been evicted), for a `need` question the predicate of its Proposition, `-` otherwise; `("none", "-")` for an act with no question."""
+    occ = _occasion_row(d, a)
+    if occ is None:
+        return ("none", "-")
+    if occ["source"] == "claim_landed":
+        c = next((c for c in w.persons[a.actor].ledger if c.id == occ["about"]), None) if a.actor in w.persons else None
+        return (occ["source"], "?" if c is None else c.predicate)
+    prop = w.propositions.get(occ["about"]) if occ["source"] == "need" else None
+    return (occ["source"], "-" if prop is None else prop.predicate)
+
+
+def overlaps(w, d, bounds: list, snaps: list, reigns: list = None) -> dict:
+    """THE OVERLAPS BLOCK over one played world: `{"G1".."G6", "closes", ...}`, each class counted over EXECUTED acts
+    (`corpus_run.attempts`, the one owner of made and refused). `snaps[s]` is `told_snapshot(w)` taken at the end of season `s`; `reigns[s]` is `reign(w)` at
+    the same point (the reign line prints nothing without it).
+
+    A class whose reader has not landed (`READERS`, `reader_landed`) is `None` and prints `n/a (no reader)`; a class whose reader HAS landed prints `COUNT_NOT_BUILT` until
+    its count is built with that proposal (B38), so a landed reader cannot read as an absent one or as a zero.
+    G1, A DUE UNMET, ANSWERED: an act by `p` whose subject is `x`, within two seasons of a snapshot in which `dues_unmet(p, x) > 0` (`20_NARRATIVE_B`).
+    G2, A STAND AGAINST HIS OWN SIDE: an `argue`, `release` or `commit` by `p` whose subject is his own faction's creed (or, for `commit`, another
+    faction's) while `opinion_of(w, p, own) < 0` in the last snapshot (`20_NARRATIVE_D`).
+    G3, A NEW HOLDER MEETS AN OLD OATH: an act by `p` on a seat he is sworn to, within two seasons of his `believed_holder` of it changing (`20_NARRATIVE_C`).
+    G4, AN ENEMY WITH A PLACE: a contested act (the row declares `contests:`) by `p` on a seat or rung whose `believed_holder` he regards below 0 (`20_NARRATIVE_C`).
 
     G5, ACROSS A FAULT LINE: an executed act whose occasion is a told claim (`claim_landed`, `q.about` a claim id), split by
     `commensurate(hearer, last teller)` as the end-of-season snapshot of the act's own season has it: -1 (an incompatible
@@ -502,13 +605,27 @@ def overlaps(w, d, bounds: list, snaps: list) -> dict:
     `no_teller` (told, but the deposit names no speaking actor), `gone` (the claim is in no ledger at the end of the act's
     season: evicted, or its hearer died). `commensurate` returns 0 for two persons of whom either holds nothing, so 0 is
     populated at `any` as well. Its reader is `person_q.stands_for` through `world_q.commensurate` (`Fixtures held_reading`).
-    [ASSUMPTION; medium; Jordan to correct: the last teller is `claim.chain[-1]`.]"""
-    from .soak import _occasion_row
+    [ASSUMPTION; medium; Jordan to correct: the last teller is `claim.chain[-1]`.]
+
+    G6, A CONVICTION BROKEN AND SEEN: a `conviction.moved` Event (`16_PESSIMIST_CHAR_A`, the one emitter) caused by an executed act, with at least one deposit
+    in a ledger other than the moved person's: a claim `(that person, conviction.moved)` at the Event's tick. `moved`, the Events; `seen`, those with a deposit.
+    Read off the ledgers as the world ends, so a deposit since evicted is missed (an undercount). At `crisis_arm: rule`, the shipped arm, the Event is never emitted and
+    both are 0.
+    CLOSES: closing Events by act and by clock, summed over `corpus_run.closes` (called, not restated); not restricted to executed acts, a clock's closes being no act's.
+
+    THE THREE LINES. `strife`: for each of `STRIFE_VERBS`, the five commonest `(question source, claim predicate)` of the verb's acts formed (the act store) and
+    executed (`_occasion_key`). `world`: by `(world kind, verb)`, the executed acts one of whose Events names in `causes` an Event no act emitted (a world Event), each
+    act once per kind. `reign`: `reigns`, per season, `(year, season of the year, believed holder by plurality of ledgers)`."""
     rows = read(w.log, d.act_of, bounds)["acts"]
-    done = {a.id for a, made, refused in attempts(w, len(bounds)) if made and not refused}
+    seen_acts = attempts(w, len(bounds))
+    done = {a.id for a, made, refused in seen_acts if made and not refused}
+    out = {}
+    for cls in READERS:
+        out[cls] = COUNT_NOT_BUILT if reader_landed(cls) else None
     g5 = {sign: {"acts": 0, "confidence": 0, "convinced": 0} for sign in (-1, 0, 1)}
     apart = {"not_told": 0, "no_teller": 0, "gone": 0}
-    for aid in done:
+    first: dict = {}                                         # {class label: the first executed act id counted under it}
+    for aid in sorted(done):
         a = w.acts.get(aid)
         occ = _occasion_row(d, a) if a is not None else None
         if occ is None or occ["source"] != "claim_landed" or aid not in rows:
@@ -524,26 +641,633 @@ def overlaps(w, d, bounds: list, snaps: list) -> dict:
             apart["no_teller"] += 1
         else:
             g5[sign]["acts"] += 1
+            first.setdefault(f"G5 {sign:+d}", aid)
             g5[sign]["confidence"] += confidence
             g5[sign]["convinced"] += both
-    return {"G5": {"signs": g5, **apart}}
+    out["G5"] = {"signs": g5, **apart}
+    moved = seen = 0
+    for e in w.log:
+        if e.kind != CONVICTION_MOVED or not any(c in done for c in e.causes):
+            continue
+        moved += 1
+        first.setdefault("G6", next(c for c in e.causes if c in done))
+        who = {getattr(r, "subject", None) for r in e.changes}
+        seen += any(c.predicate == CONVICTION_MOVED and c.subject in who and c.when == e.emitted_at
+                    for p in w.persons.values() if p.id not in who for c in p.ledger)
+    out["G6"] = {"moved": moved, "seen": seen}
+    cl = closes(w, bounds)
+    out["closes"] = {"by_act": sum(sum(c["by_act"].values()) for c in cl), "by_clock": sum(sum(c["by_clock"].values()) for c in cl)}
+    formed, executed = ({v: Counter() for v in STRIFE_VERBS} for _ in range(2))
+    for a, _made, _refused in seen_acts:
+        if a.verb in STRIFE_VERBS:
+            key = _occasion_key(w, d, a)
+            formed[a.verb][key] += 1
+            if a.id in done:
+                executed[a.verb][key] += 1
+    out["strife"] = {v: {"formed": formed[v].most_common(5), "executed": executed[v].most_common(5)} for v in STRIFE_VERBS}
+    kind_of = {e.id: e.kind for e in w.log if e.id not in d.act_of}
+    elicited: dict = {}
+    for e in w.log:
+        a = d.act_of.get(e.id)
+        if a is not None and a.id in done:
+            elicited.setdefault(a.id, (a.verb, set()))[1].update(kind_of[c] for c in e.causes if c in kind_of)
+    out["world"] = Counter((kind, verb) for verb, kinds in elicited.values() for kind in kinds)
+    out["reign"] = list(reigns or ())
+    out["instances"] = {label: _act_text(w, d, rows, [aid]) for label, aid in sorted(first.items()) if aid in rows}
+    return out
 
 
 def overlap_lines(res: dict) -> list:
-    """`overlaps`' return as printed rows."""
+    """`overlaps`' return as printed rows: one per class, `n/a (no reader)` for a class with none, then the three lines."""
     out = []
-    for cls, r in res.items():
-        parts = [f"{sign:+d}: {v['acts']} (mean confidence {v['confidence'] / v['acts']:.1f}, both convinced {v['convinced']})"
-                 if v["acts"] else f"{sign:+d}: 0" for sign, v in r["signs"].items()]
-        out.append(f"  {cls} across a fault line (executed acts whose occasion is a told claim, by commensurate(hearer, last teller)): "
-                   + " | ".join(parts) + f" | not counted: not told {r['not_told']}, told with no teller {r['no_teller']}, "
-                   f"claim gone {r['gone']}")
+    for cls in ("G1", "G2", "G3", "G4"):
+        out.append(f"  {cls}: " + ("n/a (no reader)" if res[cls] is None else str(res[cls])))
+    r = res["G5"]
+    parts = [f"{sign:+d}: {v['acts']} (mean confidence {v['confidence'] / v['acts']:.1f}, both convinced {v['convinced']})"
+             if v["acts"] else f"{sign:+d}: 0" for sign, v in r["signs"].items()]
+    out.append("  G5 across a fault line (executed acts whose occasion is a told claim, by commensurate(hearer, last teller)): "
+               + " | ".join(parts) + f" | not counted: not told {r['not_told']}, told with no teller {r['no_teller']}, "
+               f"claim gone {r['gone']}")
+    out.append(f"  G6 a conviction broken and seen: conviction.moved Events of executed acts {res['G6']['moved']}, deposited in another's ledger {res['G6']['seen']}")
+    for label, text in res.get("instances", {}).items():
+        out.append(f"  instance {label} (the first executed act counted):")
+        out.extend(f"    {l}" for l in text.splitlines())
+    out.append(f"  closes: by act {res['closes']['by_act']}, by clock {res['closes']['by_clock']}")
+    for v, r in res["strife"].items():
+        fmt = lambda rows: ", ".join(f"{src}/{pred}={n}" for (src, pred), n in rows) or "none"
+        out.append(f"  occasion of {v}: formed [{fmt(r['formed'])}] | executed [{fmt(r['executed'])}]")
+    out.append("  world Event -> executed act (world kind, verb): " + (", ".join(f"{k}->{v}={n}" for (k, v), n in sorted(res["world"].items())) or "none"))
+    if res["reign"]:
+        out.append("  the reign (year, season of the year, believed holder of the realm's head seat by plurality of ledgers): "
+                   + " | ".join(f"{y}, {sn}, {h}" for y, sn, h in res["reign"]))
+    return out
+
+
+# ---------------------------------------------------------------------------------------------
+# THE SITUATIONS BLOCK (`--situations`; B36.05). Report-only: a reading, no bar and no threshold.
+# ---------------------------------------------------------------------------------------------
+
+#: The four kinds of open situation, each read off one existing World-first stamper (`situations`).
+SITUATION_KINDS = ("seat", "matter", "custody", "war")
+
+
+def _named_offices(w, prop) -> set:
+    """The Offices a Proposition names: its `subject` or `value`, and the Offices of its `scope` (a `seat_holders` goal's seats)."""
+    scope = prop.scope if isinstance(prop.scope, (tuple, list, set, frozenset)) else (prop.scope,)
+    return {x for x in (prop.subject, prop.value, *scope) if isinstance(x, str) and x in w.offices}
+
+
+def situations(w) -> dict:
+    """At a season boundary: `{kind: frozenset(referent)}` for the four `SITUATION_KINDS`, each a referent stamped for two or more
+    persons by its one World-first stamper (or, for `war`, a pair `at_war` admits among persons present at one rung). Composes on
+    `world_q`'s stampers; reads only; calls no `new_draw`.
+
+    `seat`: an Office id that `world_q.vacancies` stamps for a person, or that a person's `world_q.ambitions` Proposition names
+    (`_named_offices`). `matter`: a rung id `world_q.matters_awaiting` stamps (the tier where an undated matter waits). `custody`: a
+    person id `world_q.detainees_held` stamps (a man held under a seat). `war`: a sorted pair of faction ids `world_q.at_war` admits,
+    both of which have a member (`world_q.own_factions`) at one rung together. A kind with no stamper is not invented: where nobody is
+    stamped (nearly every realm for `custody`, and for `war` until a seated muster-holder declares one) the kind reads empty."""
+    stamped = {k: Counter() for k in ("seat", "matter", "custody")}
+    for pid in sorted(w.persons):
+        p = w.persons[pid]
+        stamped["seat"].update(set(world_q.vacancies(w, p))
+                               | {o for prop_id in world_q.ambitions(w, p) for o in _named_offices(w, w.propositions[prop_id])})
+        stamped["matter"].update(set(world_q.matters_awaiting(w, p)))
+        stamped["custody"].update(set(world_q.detainees_held(w, p)))
+    out = {k: frozenset(r for r, n in c.items() if n >= 2) for k, c in stamped.items()}
+    homes = world_q.home_of(w)
+    at_rung: dict = {}
+    for pid in sorted(w.persons):
+        rung = world_q.place_of(w, pid, homes)
+        if rung is not None:
+            at_rung.setdefault(rung, set()).update(world_q.own_factions(w, w.persons[pid]))
+    pairs = {(a, b) for here in at_rung.values() for a in here for b in here if a < b}
+    out["war"] = frozenset(pair for pair in pairs if world_q.at_war(w, *pair))
+    return out
+
+
+def situation_reading(w, bounds: list, taken: list, executed: dict) -> list:
+    """One dict per season of the situations block: `open` (`{kind: n}` of `situations` as that season ended), `opened` and `gone` (the
+    (kind, referent)s open now and not before, and before and not now; the first season's `opened` is everything open at its end, since
+    nothing is read before it), `motion` (the season's `condition.worn` Events that carry a Receipt, which the gate mints only for a
+    subject whose before and after differ, `aperture._carries_a_receipt`'s reading) and `crossings` (`condition.band_crossed` Events),
+    `idle` and `persons` (the persons at the season's end with no executed act in it, `executed`'s `actor` and `season`), and `idle_two`
+    (those idle this season and the one before, `None` in the first). `taken[s]` is `(situations(w), sorted(w.persons))` taken in
+    `on_season` after season `s`. Reads only."""
+    log = list(w.log)
+    out, before, idle_before = [], set(), None
+    for s, (sit, persons) in enumerate(taken):
+        events = log[bounds[s]:bounds[s + 1] if s + 1 < len(bounds) else len(log)]
+        now = {(k, r) for k, rs in sit.items() for r in rs}
+        acted = {r["actor"] for r in executed.values() if r["season"] == s}
+        idle = {pid for pid in persons if pid not in acted}
+        out.append({"open": {k: len(sit[k]) for k in SITUATION_KINDS}, "opened": len(now - before), "gone": len(before - now),
+                    "motion": sum(1 for e in events if e.kind == "condition.worn" and any(isinstance(c, Receipt) for c in e.changes)),
+                    "crossings": sum(1 for e in events if e.kind == "condition.band_crossed"),
+                    "idle": len(idle), "persons": len(persons),
+                    "idle_two": None if idle_before is None else len(idle & idle_before)})
+        before, idle_before = now, idle
+    return out
+
+
+def _fmt_situations(r: dict) -> list:
+    """`situation_reading`'s season row as its printed lines: `open=<n by kind> opened=<n> gone=<n>`, `motion=<n> crossings=<n>` and
+    `idle=<n> of <persons> idle_two=<n or n/a>`."""
+    return ["open=" + ",".join(f"{k}:{n}" for k, n in r["open"].items()) + f" opened={r['opened']} gone={r['gone']}",
+            f"motion={r['motion']} crossings={r['crossings']}",
+            f"idle={r['idle']} of {r['persons']} idle_two={'n/a' if r['idle_two'] is None else r['idle_two']}"]
+
+
+def turns(w, act_of: dict) -> dict:
+    """B36.11, THE TURN (an ending one person brings on what another began): `{"by_subject", "by_another", "by_clock", "deaths_by_act"}` over every
+    non-`contain` Tenure the world holds closed. Its closing Event is the last Event naming it that `corpus_run.closed_by` reads as an ending, the
+    one owner `corpus_run.closes` aggregates, so a clock's closes (`term`, `threshold`) are `by_clock` as `closes` counts them and an act's are
+    split here: `deaths_by_act` when the closing act also emitted a `person.died` for the Tenure's subject or its object (a death is
+    no revocation; but the dead man's own Tenures leave the store with him (`state/world.py`) and are counted under no key, so in a run only a Tenure whose OBJECT died reaches this key); `by_subject` when that act's actor is the Tenure's own subject; `by_another` otherwise. The OPENING act is not read:
+    a Tenure is owned by its subject (S15.1), so "another" is any actor but him, whoever opened it. A Tenure closed at no Event of the
+    log (planted `until`) is in no key. Reads the Tenure store, the log and `act_of`; grades nothing and stores nothing."""
+    ended = {t.id: t for t in w.tenures if t.kind != "contain" and t.until is not None}
+    by = closed_by(w)
+    closing = {}
+    killed: dict = {}
+    for ev in w.log:
+        if ev.kind == PERSON_DIED and ev.id in act_of:
+            killed.setdefault(act_of[ev.id].id, set()).update(r.subject for r in ev.changes if isinstance(r, Receipt))
+        if ev.id in by:
+            for r in ev.changes:
+                if isinstance(r, Receipt) and r.subject in ended:
+                    closing[r.subject] = ev
+    out = dict.fromkeys(("by_subject", "by_another", "by_clock", "deaths_by_act"), 0)
+    for tid, ev in closing.items():
+        t = ended[tid]
+        if by[ev.id] != "act":
+            out["by_clock"] += 1
+        elif {t.subject, t.object} & killed.get(act_of[ev.id].id, set()):
+            out["deaths_by_act"] += 1
+        elif act_of[ev.id].actor == t.subject:
+            out["by_subject"] += 1
+        else:
+            out["by_another"] += 1
+    return out
+
+
+def _fmt_turns(t: dict) -> str:
+    """`turns by_subject=<n> by_another=<n> by_clock=<n> deaths_by_act=<n>` (B36.11): the per-seed line's reading of `turns`."""
+    return "turns " + " ".join(f"{k}={n}" for k, n in t.items())
+
+
+# ---------------------------------------------------------------------------------------------
+# THE STORY COUNT (B36.14). Report-only: a reading over the log, no bar, no carrier (`ED-IN-0225`).
+# ---------------------------------------------------------------------------------------------
+
+class Beat(NamedTuple):
+    kinds: tuple          # Event kinds, any of; `()` is any kind of an EXECUTED act's Event (a refusal kind of its row and the fold's own kinds do not match)
+    role: str = "any"     # "any" | "other" (actor differs from the opening's) | "same" | "counterparty"
+                          # (the Event's subject is the opening's actor) | "world" (no act emitted it)
+    bands: tuple = ()     # degrees admitted; () is any
+
+
+class Shape(NamedTuple):
+    id: str               # "S-32"
+    name: str
+    opening: Beat
+    turn: Optional[Beat]  # None where the table has no turn ("-"): the close then answers the opening
+    close: Beat
+    cost: tuple           # matrix fields a party must lose on: ("Person.body", "Rung.stores", ...); () = none asked
+    window: int           # seasons from opening to close
+    variant: str          # what the close is read by: "kind" | "band" | "kind+band" | "party"
+
+
+class Instance(NamedTuple):
+    season: int           # the season of the close
+    opening: str          # Event ids
+    turn: Optional[str]
+    close: str
+    parties: tuple        # the persons the three beats name (sorted)
+    variant: object       # the close read as the shape's `variant` says
+    cost: str             # "" where the shape asks none; "held" (a receipt with a `delta` on a named field fell on a party); "unread" (no receipt in the log carries a `delta` on a named field, so the cost cannot be read and the instance is counted without it)
+
+
+#: The seasons in a year (`rosters.yaml: seasons_of_year`). The first table gives no `window` column, so every row's window is a year [ASSUMPTION; medium; Jordan to correct;
+#: revert: a per-row integer in `SHAPES`].
+YEAR = len(SEASONS_OF_YEAR)
+
+
+def _emitted_by(*verbs) -> tuple:
+    """The kinds the named verb rows emit on success, read off `VERB_TABLE` (never a hand list)."""
+    return tuple(dict.fromkeys(k for v in verbs for k in VERB_TABLE[v].emits))
+
+
+#: THE FIRST TABLE, copied row for row from `23_STORY_D` "Exact edits" 2: the control set, and one shape per family. DATA, as `ARMS` is; an instrument's reading table, not a fact
+#: the game reads. A kind the table names that `EVENT_KINDS` does not hold makes its row read `n/a (no emitter)` (`stories`): `dearth.observed` (a dearth Observation is no Event
+#: kind) and `failure.shortfall` (`23_STORY_A`'s Failure Event with `shortfall_step` 3). CONDITIONS THE TABLE STATES THAT NO BEAT FIELD CARRIES ARE NOT READ (the link and the
+#: roles stand in for them): S-32's `body.changed` on a cohort under the same rung and "rising"; S-04's "on a seat"; S-02's holder not present and `told_by` of length 1 or more;
+#: C-c's "naming the store"; S-33's believed holder; S-68's staked row and `shortfall_step`. [ASSUMPTION; medium; Jordan to correct: each reads wider than its row]
+SHAPES = (
+    Shape("C-a", "the petition that lapses (control)", Beat(("petition.filed",)), Beat(("docket.formed",)),
+          Beat(("matter.lapsed",), "world"), (), YEAR, "kind"),
+    Shape("C-b", "the march that meets nobody (control)", Beat(("march.declared",)), None,
+          Beat(("field.unopposed", "field.lost")), (), YEAR, "kind"),
+    Shape("C-c", "a stale store corrected (control)", Beat(("transfer.refused",)), None,
+          Beat(("claim.deposited",), "counterparty"), (), YEAR, "kind"),
+    Shape("S-32", "a famine", Beat(("yield.taken",), "world"), Beat(("stores.changed", "residence.changed"), "other"),
+          Beat(("weight.changed", "body.changed")), ("Person.body", "Person.weight"), YEAR, "kind+band"),
+    Shape("S-04", "a contested succession", Beat(("tenure.closed",)), Beat(("succession.claimed", "succession.contested"), "other"),
+          Beat(("tenure.opened",)), ("Tenure.until",), YEAR, "party"),
+    Shape("S-02", "a death reported", Beat(("person.died",)), Beat(("claim.deposited",)),
+          Beat((), "other"), (), YEAR, "kind"),
+    Shape("S-43/S-44", "a verdict, an acquittal", Beat(("petition.filed", "case.opened")), Beat(("matter.advanced", "matter.turned"), "other"),
+          Beat(("matter.determined", "matter.dismissed")), ("Tenure.since",), YEAR, "kind+band"),
+    Shape("S-27", "a duel", Beat(("challenge.issued",)), Beat(("accept.declared",), "counterparty"),
+          Beat(("duel.yielded", "person.died")), ("Person.body",), YEAR, "kind+band"),
+    Shape("S-33", "blame", Beat(("term.matured", "matter.lapsed", "dearth.observed")), None,
+          Beat(_emitted_by("petition", "speak", "tell", "challenge", "release"), "same"), ("Person.stance",), YEAR, "kind"),
+    Shape("S-68", "the disaster", Beat(()), None,
+          Beat(("failure.shortfall",)), (), YEAR, "kind"),
+)
+
+#: The shapes `story_count` counts as STORIES: a famine, a succession, a verdict, a duel. The three controls stay in `SHAPES` as controls and are never counted as stories.
+REALM_STORIES = ("S-32", "S-04", "S-43/S-44", "S-27")
+
+#: What a shape prints in place of a count when a kind of its beats has no emitter.
+NO_EMITTER = "n/a (no emitter)"
+
+_DEPOSIT = "claim.deposited"
+
+
+def unemitted(shape: Shape) -> tuple:
+    """The kinds of `shape`'s beats that no verb row and no MATTER pass emits, sorted: those `data/verbs.py::EVENT_KINDS` (the roster derived from every emission column) does not hold.
+    A shape with any is `n/a (no emitter)`: an absent emitter is not a zero."""
+    return tuple(sorted({k for b in (shape.opening, shape.turn, shape.close) if b is not None for k in b.kinds if k not in EVENT_KINDS}))
+
+
+def stories(w, d, bounds, shapes=SHAPES, seat=None) -> dict:
+    """{shape id: [Instance(season, opening, turn, close, parties, variant, cost)]} -- pure, over the log,
+    `d.act_of`, the act store and the Tenures. A beat matches an Event of one of its kinds whose role
+    constraint holds. Beats are LINKED: the turn answers the opening and the close answers
+    the turn, one hop each, through `causes[]`, an act and the Events it emitted being one node (`read`'s graph) and
+    a `claim.deposited` Event a pass-through (so 'the news reached him and he acted' is a link).
+    An instance is counted once, at its close. `cost` holds when a receipt with a non-None `delta` on
+    one of the named fields falls on a party between opening and close.
+
+    A STORY (B36.14 is the one owner of the word) is an `Instance` of a `Shape` in `REALM_STORIES` (a famine, a succession, a verdict, a duel); `story_count` counts them. The
+    three control shapes (C-a a petition that lapses, C-b a march that meets nobody, C-c a stale store corrected) are read here and are not stories.
+    THE TWO OLDER READINGS ARE NOT STORY COUNTS. `chronicle --chains` (`consequence_chains`) counts CHAIN ENDS: consequence acts no other consequence act answers whose
+    cross-person depth is at least `--min-depth`; it names no kind of story, so a chain end is at most where one instance's close act stands (an instance's close answers its turn's act),
+    and a chain end that matches no shape is no story. `strife --strands` (`strands_block`) counts STRANDS: runs of strife-coded Events on one rung, opened by an `opens` move; a
+    concluded strand may hold an instance of C-b (a march) or S-27 (a duel), and a strand matching no shape is no story. Neither reading is edited or read from here: they stay the raw
+    readings they were, and this is the only count that is called one.
+
+    `ANCESTORS` ARE DIRECT: a beat Event answers the one before it when that beat's node is among the node-parents of the Event, one hop, an act's earlier Event answered by its later one (one node), a `claim.deposited` parent also lending its own
+    parents; and a deposit answers an act by the claim's holder that cites the Event the claim is about (an act formed from a `claim_landed` question cites that Event and
+    not the deposit, `world_q.occasioned_by`), which is how 'the news reached him and he acted' is a link. [ASSUMPTION; medium; Jordan to correct; revert: the transitive closure of `causes[]`] An instance picks, for a close, the earliest turn, then the earliest opening, that link and whose (opening node, turn node) pair no earlier close has counted; a pair is counted once, at the earliest close that completes it
+    (so one refused transfer that leaves three deposits in his ledger is one instance, not three); the window is read in seasons from `bounds` (`read`'s). A role is read against the opening's actor (`None` for a world opening, for which
+    "other" is any act's actor and "same" and "counterparty" match nothing); an Event's subject is its act's `subject_of`, a deposit's holder, else its receipts' subjects.
+
+    `cost`: the receipts between opening and close whose cell (`corpus_run._Records.of`, the one reader of it) is named and whose `delta` is not None, on a party. Where no receipt in the whole
+    log carries a `delta` on any named cell the cost cannot be read, and the instance is counted marked `cost == "unread"`; where some do and none falls on a party it is not counted.
+    A shape any of whose kinds is in `unemitted` maps to `None` and prints `NO_EMITTER`. `seat` (a person id, `None` for the world's view) keeps a beat only where that person holds a claim
+    deposited from it (or it is a deposit in his ledger): S-73's reading, a story a seat can follow. Reads only; calls no draw.
+
+    Holders are read off the ledgers as the world ends, so a claim a ledger has since evicted, and the dead's claims (a person who died leaves `w.persons`), are lost: an undercount, as G6's reading is."""
+    log = list(w.log)
+    act_of = d.act_of
+    pos = {e.id: i for i, e in enumerate(log)}
+    act_ids = {a.id for a in act_of.values()}
+    season_at, s = [], 0
+    for i in range(len(log)):
+        while s + 1 < len(bounds) and i >= bounds[s + 1]:
+            s += 1
+        season_at.append(s)
+    holder = {c.id: pid for pid, p in w.persons.items() for c in p.ledger}
+
+    def held_by(e):
+        """Whose ledger holds the claim a `claim.deposited` Event deposited (`None` where it holds none, or the Event carries no change)."""
+        return holder.get(e.changes[0].subject) if e.changes else None
+
+    def node(e) -> str:
+        return act_of[e.id].id if e.id in act_of else e.id
+
+    memo: dict = {}
+
+    def parents(e) -> frozenset:
+        got = memo.get(e.id)
+        if got is None:
+            out: set = set()
+            for c in e.causes:
+                if c in act_ids:
+                    out.add(c)
+                elif c in pos:
+                    ev = log[pos[c]]
+                    out.add(node(ev))
+                    if ev.kind == _DEPOSIT:
+                        out |= parents(ev)
+            out.discard(node(e))
+            got = memo[e.id] = frozenset(out)
+        return got
+
+    def subjects(e) -> set:
+        a = act_of.get(e.id)
+        if a is not None:
+            return {subject_of(a)}
+        if e.kind == _DEPOSIT and e.changes:
+            return {held_by(e)}
+        return {r.subject for r in e.changes}
+
+    seen_by: Optional[set] = None
+    if seat is not None:
+        seen_by = {e.causes[0] for e in log if e.kind == _DEPOSIT and e.causes and held_by(e) == seat}
+
+    def fits(beat: Beat, e) -> bool:
+        if beat.kinds and e.kind not in beat.kinds or beat.bands and e.degree not in beat.bands:
+            return False
+        a = act_of.get(e.id)
+        if not beat.kinds:
+            row = VERB_TABLE.get(a.verb) if a is not None else None
+            if a is None or e.kind in FOLD_KINDS.values() or (row is not None and e.kind in row.emits_on_refusal):
+                return False
+        if seat is not None and e.id not in seen_by and not (e.kind == _DEPOSIT and held_by(e) == seat):
+            return False
+        return True
+
+    def playing(beat: Beat, e, ref) -> bool:
+        a = act_of.get(e.id)
+        if beat.role == "world":
+            return a is None
+        if beat.role == "other":
+            return a is not None and (ref is None or a.actor != ref)
+        if beat.role == "same":
+            return a is not None and a.actor == ref
+        if beat.role == "counterparty":
+            return ref is not None and ref in subjects(e)
+        return True
+
+    def answering(e, bucket: dict) -> list:
+        """The Events of `bucket` (`{node: [Event]}`) that `e` answers, earliest first and only those before it: one whose node is a parent of `e`, one of the act that emitted `e` (one fold
+        writes `march.declared` and `field.lost` as one act's Events, which is how the real realm writes C-b), or a deposit of a claim about an Event `e`
+        cites (the news) where `e` is an act by the claim's holder (he heard, and he acted)."""
+        got = {x.id: x for n in (*parents(e), node(e)) for x in bucket.get(n, ()) if pos[x.id] < pos[e.id]}
+        a = act_of.get(e.id)
+        return sorted((x for x in got.values()
+                       if node(x) in parents(e) or node(x) == node(e) or (x.kind == _DEPOSIT and a is not None and a.actor == held_by(x))),
+                      key=lambda x: pos[x.id])
+
+    def bucket(beat: Beat) -> dict:
+        """`{node: [Event]}` over the Events that fit `beat`, each filed under its own node and a deposit also under the node of the Event it is about."""
+        out: dict = defaultdict(list)
+        for e in log:
+            if fits(beat, e):
+                out[node(e)].append(e)
+                if e.kind == _DEPOSIT and e.causes and e.causes[0] in pos:
+                    out[node(log[pos[e.causes[0]]])].append(e)
+        return out
+
+    records = None
+    out: dict = {}
+    for shape in shapes:
+        if unemitted(shape):
+            out[shape.id] = None
+            continue
+        opened, turned = bucket(shape.opening), (bucket(shape.turn) if shape.turn is not None else None)
+        cells = {tuple(c.split(".", 1)) for c in shape.cost}
+        spent: list = []                                     # (log index, owner) of each receipt with a `delta` on a named cell
+        if cells:
+            records = records or _Records(w)
+            for i, e in enumerate(log):
+                for r in e.changes:
+                    if isinstance(r, Receipt) and r.delta is not None:
+                        pair, owner = records.of(r, e)
+                        if pair in cells:
+                            spent.append((i, owner))
+        found: list = []
+        done: set = set()
+        for c in (e for e in log if fits(shape.close, e)):
+            chain = None
+            for t in (answering(c, turned) if turned is not None else (None,)):
+                for o in answering(c if t is None else t, opened):
+                    ref = act_of[o.id].actor if o.id in act_of else None
+                    if (season_at[pos[c.id]] - season_at[pos[o.id]] <= shape.window and playing(shape.close, c, ref)
+                            and (t is None or playing(shape.turn, t, ref))
+                            and (node(o), None if t is None else node(t)) not in done):
+                        chain = (o, t, c, ref)
+                        break
+                if chain:
+                    break
+            if chain is None:
+                continue
+            o, t, c, ref = chain
+            beats = [x for x in (o, t, c) if x is not None]
+            parties = sorted({p for x in beats for p in ({act_of[x.id].actor} if x.id in act_of else set()) | subjects(x) if p in w.persons})
+            cost = ""
+            if cells:
+                lo, hi = pos[o.id], pos[c.id]
+                if any(lo <= i <= hi and owner in parties for i, owner in spent):
+                    cost = "held"
+                elif spent:
+                    continue
+                else:
+                    cost = "unread"
+            if shape.variant == "kind":
+                variant = c.kind
+            elif shape.variant == "band":
+                variant = c.degree
+            elif shape.variant == "kind+band":
+                variant = (c.kind, c.degree)
+            else:
+                records = records or _Records(w)
+                variant = next((records.tenure_subject.get(r.subject, r.subject) for r in c.changes
+                                if records.tenure_subject.get(r.subject, r.subject) in w.persons), None)
+            done.add((node(o), None if t is None else node(t)))
+            found.append(Instance(season_at[pos[c.id]], o.id, None if t is None else t.id, c.id, tuple(parties), variant, cost))
+        out[shape.id] = found
+    return out
+
+
+def story_count(res: dict) -> int:
+    """The stories in `stories`' return: the instances of the shapes in `REALM_STORIES`, a shape that reads `n/a` adding none. The controls are not counted."""
+    return sum(len(res[i]) for i in REALM_STORIES if res.get(i) is not None)
+
+
+def story_lines(res: dict, shapes=SHAPES) -> list:
+    """`stories`' return as printed rows, one per shape in `shapes` order: `<id> <name>: <n> [variants] [(cost unread n)]`, or `<id> <name>: n/a (no emitter) [kinds]` for a shape with a kind
+    no verb row or MATTER pass emits."""
+    out = []
+    for s in shapes:
+        r = res[s.id]
+        if r is None:
+            out.append(f"  {s.id} {s.name}: {NO_EMITTER} [{', '.join(unemitted(s))}]")
+            continue
+        variants = ", ".join(f"{v}={n}" for v, n in sorted(Counter(i.variant for i in r).items(), key=lambda kv: (-kv[1], str(kv[0]))))
+        unread = sum(i.cost == "unread" for i in r)
+        out.append(f"  {s.id} {s.name}: {len(r)}" + (f" [{variants}]" if r else "") + (f" (cost unread {unread})" if unread else ""))
+    return out
+
+
+def redrawn(w, d, seed: int):
+    """`--null`'s reading (B36.15): `w`'s log with every node's causes RE-DRAWN by `edge_null`, as a World stand-in `stories` reads (`log`, `persons`, `tenures`, `class_of`). A node is an
+    act (its Events one node, its actor the act's) or a world Event or deposit (a node of its own, by a pseudo-actor that is no person's); its cross edges are the nodes its Events cite. An
+    Event keeps its own act and takes, for the rest, the first Event of each node its node was re-drawn to cite, so the number of causes per node is the log's and the links are not. Reads only."""
+    import dataclasses
+    from types import SimpleNamespace
+    log = list(w.log)
+    act_of = d.act_of
+    pos = {e.id: i for i, e in enumerate(log)}
+    act_ids = {a.id for a in act_of.values()}
+    node = lambda e: act_of[e.id].id if e.id in act_of else e.id
+    rows: dict = {}
+    first: dict = {}
+    for e in log:
+        n = node(e)
+        first.setdefault(n, e.id)
+        row = rows.setdefault(n, {"actor": act_of[e.id].actor if e.id in act_of else "~" + e.id, "cross": set()})
+        row["cross"] |= {node(log[pos[c]]) for c in e.causes if c in pos and node(log[pos[c]]) != n}
+        row["cross"] |= {c for c in e.causes if c in act_ids and c != n}      # an act id named directly is that act's node, as `stories.parents` reads it
+    for r in rows.values():
+        r["cross"] = {x for x in r["cross"] if x in first}               # an act named that emitted no Event in the log is no node to draw
+    drawn = edge_null({n: {"actor": r["actor"], "cross": sorted(r["cross"])} for n, r in rows.items()}, seed)
+    new = []
+    for e in log:
+        a = act_of.get(e.id)
+        causes = ([a.id] if a is not None else []) + [first[x] for x in drawn[node(e)]["cross"]] or [ROOT]
+        new.append(dataclasses.replace(e, causes=causes))
+    return SimpleNamespace(log=new, persons=w.persons, tenures=w.tenures, class_of=w.class_of)
+
+
+class _Drawn(float):
+    """A float a pinned `Draw.normal` returned (`pin_rolls`): arithmetic with it stays `_Drawn`, so a net built from a draw (the draw plus a boost, less nothing) is still marked when it reaches the ladder."""
+    __slots__ = ()
+
+
+def _op(f):
+    """The `_Drawn` form of float method `f`: its result re-marked as `_Drawn`, `NotImplemented` passed through."""
+    def op(self, other):
+        r = f(self, other)
+        return r if r is NotImplemented else _Drawn(r)
+    return op
+
+
+for _name in ("add", "radd", "sub", "rsub", "mul", "rmul", "truediv", "rtruediv"):
+    setattr(_Drawn, f"__{_name}__", _op(getattr(float, f"__{_name}__")))
+_Drawn.__neg__ = lambda self: _Drawn(float.__neg__(self))
+
+
+def pin_rolls(band: str):
+    """`--pin-rolls BAND` (B36.15, clause C6's planted failure): a context under which every graded draw reads `band` (a label of `DEGREE_LABEL`, `ValueError` for any other). HARNESS ONLY: it
+    patches the tree while the `with` is open and restores it on exit.
+
+    TWO PATCHES, because the `Draw` alone cannot say a band. `Draw` (`engine/dice_engine/draw.py`) is the one owner of the draw and hands out a number; a net is graded against an obstacle the
+    draw never sees, so no value it returns reads as `Success` against every obstacle. (1) `Draw.normal`, the one sampler every graded net comes from, returns a `_Drawn`, a float that stays
+    marked through the arithmetic done on it. (2) The ladder, `dice_engine.degree_from_net`, reads `band` for a `_Drawn` net and as the owner does for any other number: it is a function other
+    code reads edges off (`modules/combat/core.py::band_floor` bisects it), so a ladder that pinned every call would break those reads. The ladder is imported BY NAME into a dozen modules, and
+    into `seam/ladder.py::_LADDER` (a tuple), so every attribute of every loaded module that is the owner's function, or a tuple holding it, is swapped for the pinned one. The pinned function
+    calls the owner first, so a context the owner refuses is refused as before. A module imported after the `with` opens binds the pinned function through the owner's attribute, and the exit sweeps it back to the owner. A net that
+    leaves the draw as a plain number (`int(...)`, `abs`, a stored `float`) is graded as before: the pin tests observe every Event of a run for it."""
+    from contextlib import contextmanager
+    from engine.dice_engine import dice_engine as DE
+    from engine.dice_engine.draw import Draw
+    to = next((m for m, label in DE.DEGREE_LABEL.items() if label == band), None)
+    if to is None:
+        raise ValueError(f"--pin-rolls names no band {band!r}; the ladder's bands are {tuple(DE.DEGREE_LABEL.values())}")
+
+    @contextmanager
+    def pinned():
+        own, sample = DE.degree_from_net, Draw.normal
+
+        def pinned_ladder(net, ob, extension=None, **context):
+            read = own(net, ob, extension, **context)
+            return to if isinstance(net, _Drawn) else read
+        swapped = []
+        try:
+            for mod in list(sys.modules.values()):
+                if mod is None or not hasattr(mod, "__dict__"):
+                    continue
+                for name, v in list(vars(mod).items()):
+                    if v is own:
+                        swapped.append((mod, name, v))
+                        setattr(mod, name, pinned_ladder)
+                    elif isinstance(v, tuple) and any(x is own for x in v):
+                        swapped.append((mod, name, v))
+                        setattr(mod, name, tuple(pinned_ladder if x is own else x for x in v))
+            Draw.normal = lambda self, mu, sigma: _Drawn(sample(self, mu, sigma))
+            yield
+        finally:
+            Draw.normal = sample
+            for mod, name, v in swapped:
+                setattr(mod, name, v)
+            for mod in list(sys.modules.values()):          # a module first imported inside the `with` bound the pinned function by name: put the owner back
+                if mod is None or not hasattr(mod, "__dict__"):
+                    continue
+                for name, v in list(vars(mod).items()):
+                    if v is pinned_ladder:
+                        setattr(mod, name, own)
+                    elif isinstance(v, tuple) and any(x is pinned_ladder for x in v):
+                        setattr(mod, name, tuple(own if x is pinned_ladder else x for x in v))
+    return pinned()
+
+
+def _act_text(w, d, rows: dict, chain: list) -> str:
+    """The acts `chain` (act ids, opening first) as a person reads them: `chronicle.render`, the one route `story_instance_text` and the overlaps instances share."""
+    from . import chronicle
+    return chronicle.render(w.log, d.act_of, rows, w.persons, w.acts, getattr(w, "propositions", None), chain)
+
+
+def story_instance_text(w, d, rows: dict, inst: Instance) -> str:
+    """One instance of a story as a person reads it (B36.15): the acts of its beats, opening first, rendered by `chronicle.render` (so a person can read whether it is that story); `(no act)`
+    where no beat of it was an act's. Reads only."""
+    chain = list(dict.fromkeys(d.act_of[b].id for b in (inst.opening, inst.turn, inst.close) if b is not None and b in d.act_of and d.act_of[b].id in rows))
+    if not chain:
+        return "(no act: the beats are world Events)"
+    return _act_text(w, d, rows, chain)
+
+
+def story_pool(per_seed: list, shapes=SHAPES) -> list:
+    """The pooled rows of `stories`' returns, one per seed in `per_seed`: `<id> <name>: seeds with one or more <k>/<n> · <variant share, ...>`, or `n/a (no emitter)`; a variant's share is its
+    part of the pooled instances of the shape."""
+    out = []
+    for s in shapes:
+        got = [r[s.id] for r in per_seed]
+        if any(g is None for g in got):
+            out.append(f"  {s.id} {s.name}: {NO_EMITTER} [{', '.join(unemitted(s))}]")
+            continue
+        pooled = Counter(i.variant for g in got for i in g)
+        share = ", ".join(f"{v}={100 * n / sum(pooled.values()):.0f}%" for v, n in sorted(pooled.items(), key=lambda kv: (-kv[1], str(kv[0]))))
+        out.append(f"  {s.id} {s.name}: seeds with one or more {sum(bool(g) for g in got)}/{len(got)}" + (f" · {share}" if pooled else ""))
     return out
 
 
 # ---------------------------------------------------------------------------------------------
 # ONE SEEDED REALM, ONE ARM.
 # ---------------------------------------------------------------------------------------------
+
+def strand_life(w) -> dict:
+    """B38.64: `{strand id: (state, moves, rung kind)}` for the world reading's strands as the world stands (`world_q.strand_state`: open, concluded or
+    dormant), each person's own reading taken once. A harness read: nothing is written. A strand merged into an older one by a later move keeps the
+    older id (`world_q.Strand`), so a strand that merges reads as the older strand moving, never as two."""
+    from . import strife as strife_h               # lazy: `strife` reaches `arc`, which reads this module's neighbours
+    fl = world_q.flows_in(w, strife_h.terminal_for(w))
+    known = {pid: world_q.flows_known(w, p) for pid, p in w.persons.items()}
+    memo = world_q._StrifeReading(w)
+    return {s.id: (world_q.strand_state(w, s, known, memo), len(s.moves), w.rungs[s.rung].kind if s.rung in w.rungs else None)
+            for s in fl.strands}
+
+
+def life_summary(snaps: list) -> list:
+    """One dict per season from `strand_life` snapshots: `dormant` (strands dormant at the season's end), `revived` (dormant at the season before and
+    holding more moves now: a new move on a dormant strand) and `open`, `{rung kind: open strands}`, so several strands at several rungs is read, not assumed."""
+    out, prev = [], {}
+    for snap in snaps:
+        kinds = Counter(str(k) for st, _n, k in snap.values() if st == world_q.STRAND_OPEN)
+        out.append({"dormant": sum(1 for v in snap.values() if v[0] == world_q.STRAND_DORMANT),
+                    "revived": sum(1 for i, v in snap.items() if i in prev and prev[i][0] == world_q.STRAND_DORMANT and v[1] > prev[i][1]),
+                    "open": dict(sorted(kinds.items()))})
+        prev = snap
+    return out
+
+
+def life_lines(summary: list) -> list:
+    return [f"  strands-life season {k}: revived={r['revived']} dormant={r['dormant']}; open per rung kind: "
+            + (", ".join(f"{kind} {n}" for kind, n in r["open"].items()) or "none") for k, r in enumerate(summary)]
+
 
 def drive(seed: int, seasons: int, arm: str, cap=None, on_season=None, world=None,
           draw_seed=None, wrap_chooser=None, watch=None) -> tuple:
@@ -572,7 +1296,11 @@ def drive(seed: int, seasons: int, arm: str, cap=None, on_season=None, world=Non
     for name, value in ARMS[arm].items():
         w.fixtures.get(name)                                     # refuses an unregistered name before the sweep
         w.fixtures = w.fixtures.sweep(name, value)
+    if arm in BUILDS:
+        BUILDS[arm](w)
     d = SeasonDriver(w)
+    for step in CUTS.get(arm, ()):
+        setattr(d, step, lambda *_a, **_k: [])                   # the arm's cut step returns no Events (B36.12)
     ch = P.chooser(w, verbs=resolvable_verbs(), draw_seed=draw_seed, watch=watch)
     if wrap_chooser is not None:
         ch.driver = d
@@ -587,55 +1315,140 @@ def drive(seed: int, seasons: int, arm: str, cap=None, on_season=None, world=Non
     return w, d, bounds
 
 
-def run_seed(seed: int, seasons: int, arm: str, cap=None, executed: bool = False, with_overlaps: bool = False) -> dict:
-    """`drive`, then `read`; the result carries the resolved-act count and each season's
-    `estimates` too.
+CONTROLS = ("none", "flat")
+
+
+def drive_control(seed: int, seasons: int, arm: str, cap=None, control: str = "none", on_season=None) -> tuple:
+    """`drive`, under `control` (B36.05, `--control`): `none` is `drive` unchanged; `flat` is the character ablation, `build_realm(seed, cap,
+    goals=False)` with `decision_spread.apply_control` (every person's pursuits and conviction set to the realm mean) run inside
+    `decision_spread.no_goals()` (the goals file read as empty). It changes who the persons are, not what the world does, so it is a control
+    beside the forcing arms and not one of them."""
+    if control not in CONTROLS:
+        raise ValueError(f"control {control!r} is not built; this tree runs {CONTROLS}")
+    if control == "none":
+        return drive(seed, seasons, arm, cap, on_season=on_season)
+    from . import decision_spread as DS
+    w = build_realm(seed, cap, goals=False)
+    DS.apply_control(w)
+    with DS.no_goals():
+        return drive(seed, seasons, arm, cap, on_season=on_season, world=w)
+
+
+def executed_verbs(w, n: int) -> Counter:
+    """`Counter({verb: n})` over the acts of the act store that were not refused (`corpus_run.attempts`' rule, as `refusal_sets` reads it)
+    after `n` seasons (B36.12). Reads only."""
+    return Counter(a.verb for a, _made, refused in attempts(w, n) if not refused)
+
+
+def l1(a: Counter, b: Counter) -> int:
+    """The L1 distance of two verb counts: the sum over verbs of `|a - b|`. Zero exactly when they are equal."""
+    return sum(abs(a.get(k, 0) - b.get(k, 0)) for k in set(a) | set(b))
+
+
+#: The two chooser draw seeds `compare` runs the first arm under to read the NOISE FLOOR (B36.12), never the world's own seed.
+NOISE_DRAWS = (1, 2)
+
+
+def run_seed(seed: int, seasons: int, arm: str, cap=None, executed: bool = False, with_overlaps: bool = False,
+             control: str = "none", with_situations: bool = False, with_stories: bool = False, seat=None, null: bool = False,
+             world: str = "realm", with_hash: bool = True, with_verbs: bool = True, strands_life: bool = False) -> dict:
+    """`drive_control`, then `read`; the result carries the resolved-act count, each season's `estimates` and the world's end `hash`
+    too.
 
     `executed` (CR-15), off by default, adds `"executed"` (`read`'s executed rows over
     `refusal_sets`) and `"items"` (`executed_items`); the default result is the same without them.
+    `with_situations` (B36.05) adds `"situations"` (`situation_reading`, which reads `"executed"` for idleness); it moves nothing.
+    `with_hash` and `with_verbs`, on by default, are the end `"hash"` (`content_hash`) and `"verbs"` (`executed_verbs`) keys; `compare` turns off the one nothing reads (the hash outside the flat control, the verbs outside a two-arm comparison).
+    The result always carries `"turns"` (B36.11, `turns`), printed on the per-seed line; it reads only and moves no hash.
+    `with_stories` (B36.15) adds `"stories"`: `{"res": stories(...), "count": story_count, "seen": {shape id: the first instance rendered by `story_instance_text`}, "null": the shapes counted
+    over `redrawn` (`null`, else `None`)}`; `seat` is `stories`'; `world` is `realm` (`build_realm`) or `valley` (`harness/valley.py::build`, the arm and the chooser unchanged). All read only.
+    `strands_life` (B38.64) adds `"life"` (`life_summary` over a `strand_life` snapshot per season); it reads only.
 
     ⚠ `resolved` IS `len(d.resolved)`, THE FOLD SET, AND KEEPS IT (REM-10 / HR-8): it is the count of
     acts that reached the fold, printed beside the act-store reading CR-15 adds, not instead of it.
     `corpus_run.attempts` counts what was ATTEMPTED (a contested act refused at admission included)."""
-    per, snaps = [], []
+    per, snaps, sits, reigns, life = [], [], [], [], []
 
     def on_season(w, _s, _n):
         per.append(estimates(w))
         if with_overlaps:
             snaps.append(told_snapshot(w))
-    w, d, bounds = drive(seed, seasons, arm, cap, on_season=on_season)
-    if executed:
+            reigns.append(reign(w))
+        if with_situations:
+            sits.append((situations(w), sorted(w.persons)))
+        if strands_life:
+            life.append(strand_life(w))
+    if world == "valley":
+        if control != "none":
+            raise ValueError("world valley takes no control (the flat control rebuilds the realm)")
+        from . import valley
+        w, d, bounds = drive(seed, seasons, arm, cap, on_season=on_season, world=valley.build(seed))
+    else:
+        w, d, bounds = drive_control(seed, seasons, arm, cap, control, on_season=on_season)
+    if executed or with_situations:
         refused, graded = refusal_sets(w, len(bounds))
         out = read(w.log, d.act_of, bounds, refused)
-        out["items"] = executed_items(out["acts"], out["executed"], refused, graded)
+        if executed:
+            out["items"] = executed_items(out["acts"], out["executed"], refused, graded)
     else:
         out = read(w.log, d.act_of, bounds)
     out["resolved"] = len(d.resolved)
     out["estimates"] = per
     out["closes"] = closes(w, bounds)
+    out["turns"] = turns(w, d.act_of)
+    if with_verbs:
+        out["verbs"] = executed_verbs(w, len(bounds))
+    if with_hash:
+        out["hash"] = w.content_hash()
     if with_overlaps:
-        out["overlaps"] = overlaps(w, d, bounds, snaps)
+        out["overlaps"] = overlaps(w, d, bounds, snaps, reigns)
+    if strands_life:
+        out["life"] = life_summary(life)
+    if with_situations:
+        out["situations"] = situation_reading(w, bounds, sits, out["executed"])
+    if with_stories:
+        if seat is not None and seat not in w.persons:
+            raise ValueError(f"--seat {seat!r} is not a person at the end of the run (dead, or never built) from seed {seed}")
+        res = stories(w, d, bounds, seat=seat)
+        out["stories"] = {"res": res, "count": story_count(res),
+                          "seen": {sid: story_instance_text(w, d, out["acts"], found[0]) for sid, found in res.items() if found},
+                          "null": stories(redrawn(w, d, seed), d, bounds, seat=seat) if null else None}
     return out
 
 
-def compare(arms, seeds, seasons: int, cap=None, executed: bool = False, with_overlaps: bool = False) -> list:
-    """`[{"arm", "seeds": {seed: per_season}, "pooled": per_season}]`, one per arm in `arms` order.
+def compare(arms, seeds, seasons: int, cap=None, executed: bool = False, with_overlaps: bool = False,
+            control: str = "none", with_situations: bool = False, with_stories: bool = False, seat=None, null: bool = False,
+            world: str = "realm", with_hash: bool = True, strands_life: bool = False) -> list:
+    """`[{"arm", "seeds": {seed: per_season}, "pooled": per_season}]`, one per arm in `arms` order, every realm run under `control`.
 
     `executed` (CR-15) adds, beside each of those, `"executed_per_season"` and `"executed_total"` on a
     seed's entry and `"executed_pooled"` on the arm's, the `executed_per_season` / `executed_summary`
     readings; every default key is read as before, and the pooled comparison the CLI prints as
-    EQUAL/DIFFER stays the default one."""
+    EQUAL/DIFFER stays the default one. A seed's entry also holds the end `hash` and, under `with_situations`, `situations`; under `with_stories` (B36.15) `stories`
+    (`run_seed`'s, with `seat`, `null`). `world` is `run_seed`'s. `with_hash` (on by default) is whether a seed's entry holds the end `hash`; it also holds `verbs` only for a two-arm comparison, the one reading of them."""
     out = []
     for arm in arms:
         by_seed, pooled_rows, pooled_items = {}, [], []
         for seed in seeds:
-            r = run_seed(seed, seasons, arm, cap, executed, with_overlaps)
+            r = run_seed(seed, seasons, arm, cap, executed=executed, with_overlaps=with_overlaps, control=control, with_situations=with_situations,
+                         with_stories=with_stories, seat=seat, null=null, world=world, with_hash=with_hash, with_verbs=len(arms) == 2,
+                         strands_life=strands_life)
             by_seed[seed] = {"per_season": per_season(r["acts"].values(), seasons),
                              "unread": r["unread"],
                              "resolved": r["resolved"],
-                             "estimates": r["estimates"], "closes": r["closes"]}
+                             "estimates": r["estimates"], "closes": r["closes"], "turns": r["turns"]}
+            if with_hash:
+                by_seed[seed]["hash"] = r["hash"]
+            if len(arms) == 2:
+                by_seed[seed]["verbs"] = r["verbs"]
             if with_overlaps:
                 by_seed[seed]["overlaps"] = r["overlaps"]
+            if with_situations:
+                by_seed[seed]["situations"] = r["situations"]
+            if with_stories:
+                by_seed[seed]["stories"] = r["stories"]
+            if strands_life:
+                by_seed[seed]["life"] = r["life"]
             if executed:
                 by_seed[seed]["executed_per_season"] = executed_per_season(r["items"], seasons)
                 by_seed[seed]["executed_total"] = executed_summary(r["items"])
@@ -645,6 +1458,24 @@ def compare(arms, seeds, seasons: int, cap=None, executed: bool = False, with_ov
         if executed:
             res["executed_pooled"] = executed_per_season(pooled_items, seasons)
         out.append(res)
+    if len(out) == 2:
+        # B36.12: per seed, the L1 distance of the two arms' executed-verb counts, and the NOISE FLOOR -- how far two draws of the same
+        # world lie apart: the first arm's realm built once, forked twice, each fork run under one of `NOISE_DRAWS` (`draw_seed_arm`'s
+        # shape, which returns chains and not verb counts). The arm's distance is read against it.
+        for seed in seeds:
+            dn = {"arms": l1(out[0]["seeds"][seed]["verbs"], out[1]["seeds"][seed]["verbs"])}
+            if control == "none":                     # the noise runs are the shipped realm's; a flattened realm has its own, not built here
+                if world == "valley":
+                    from . import valley
+                    base = valley.build(seed)
+                else:
+                    base = build_realm(seed, cap)
+                drawn = []
+                for ds in NOISE_DRAWS:
+                    w, d, bounds = drive(seed, seasons, arms[0], cap, world=fork(base), draw_seed=ds)
+                    drawn.append(executed_verbs(w, len(bounds)))
+                dn["noise"] = l1(*drawn)
+            out[0].setdefault("distance", {})[seed] = dn
     return out
 
 
@@ -692,22 +1523,15 @@ def draw_seed_arm(base, seasons: int, draw_seeds) -> dict:
     chooser's draw alone moves: the world, the act-id mint and `w.world_seed` are the same in every
     copy, and `base` itself is never run.
 
-    Returns `{"base_hash_before", "base_hash_after", "fixtures": {"choice_temperature",
-    "intent_disclosure"}, "runs": {draw_seed: {"start_hash", "acts", "depth", "chains"}}}`: `start_hash` is the copy's `content_hash()` before it runs (equal across
+    Returns `{"base_hash_before", "base_hash_after", "fixtures": {"choice_temperature"}, "runs": {draw_seed: {"start_hash", "acts", "depth", "chains"}}}`: `start_hash` is the copy's `content_hash()` before it runs (equal across
     copies and to `base_hash_before`); `base_hash_after` is `base`'s after every copy has run (a copy
     that shared state with `base` would move it); `depth` is `summarise`'s distribution over every
     act; `chains` is `chains`' multiset.
 
-    TWO RESIDUES, so a difference is read as the chooser's draw on THIS arm and not as the whole of
-    the world's stochasticity:
-      1. EVERY DRAW OUTSIDE THE CHOOSER'S FACTORY STAYS KEYED TO `w.world_seed`: the contest draws
-         and the weather draws read the world's seed, not the draw seed, so they are identical
-         across draw seeds and are not varied here.
-      2. `declare_intents` CONSUMES THE CHOOSER'S DRAW TOO (`decision/choose.py`: one draw keyed by
-         the person and `intent:<act id>`), so a draw seed also moves which intents are declared;
-         but that branch is INERT while `intent_disclosure` is 0.0 (its shipped value), so at that
-         value the draw seed reaches the run only through the choice order. Under a fixture that
-         raises `intent_disclosure` the arm varies both."""
+    ONE RESIDUE, so a difference is read as the chooser's draw on THIS arm and not as the whole of
+    the world's stochasticity: EVERY DRAW OUTSIDE THE CHOOSER'S FACTORY STAYS KEYED TO `w.world_seed`:
+    the contest draws and the weather draws read the world's seed, not the draw seed, so they are
+    identical across draw seeds and are not varied here."""
     out = {"base_hash_before": base.content_hash(), "runs": {}}
     for ds in draw_seeds:
         w = fork(base)
@@ -718,9 +1542,8 @@ def draw_seed_arm(base, seasons: int, draw_seeds) -> dict:
                            "depth": summarise(r["acts"].values())["depth"],
                            "chains": chains(r["acts"], {a.id: a.verb for a in d.act_of.values()})}
     out["base_hash_after"] = base.content_hash()
-    # The two fixtures the residues below turn on, read AFTER the hash so the read cannot move it: the
-    # arm records the values it ran at.
-    out["fixtures"] = {k: base.fixtures.get(k) for k in ("choice_temperature", "intent_disclosure")}
+    # The fixture the arm turns on, read AFTER the hash so the read cannot move it: the arm records the value it ran at.
+    out["fixtures"] = {k: base.fixtures.get(k) for k in ("choice_temperature",)}
     return out
 
 
@@ -756,18 +1579,27 @@ def _removing(who, when, stamps: dict, fired: list):
     return wrap
 
 
-def _removal_run(base, seasons: int, who, when, draw_seed=None) -> tuple:
+def _removal_run(base, seasons: int, who, when, draw_seed=None, inner=None) -> tuple:
     """`(multiset, fired, end_hash)` of ONE copy of `base` run `seasons` seasons with `who`'s choice
     suppressed at `when`. The multiset is over EVERY person's attempted acts (the act store), keyed
     `(actor, tick, lap, verb, opportunity, "executed" | "refused")`, the tick and lap being those the
     act was CHOSEN at; a refusal is `corpus_run.attempts`' (the one owner of the made/refused rule).
     `fired` is how many times the wrapper suppressed a call: 0 means the removal never happened and the
-    reading is a replay's, not a removal's."""
+    reading is a replay's, not a removal's. `inner` (`None`: the chooser as `drive` builds it) is a
+    `wrap_chooser` applied BENEATH the stamping one, handed the chooser with `.driver` and returning one
+    (`seat_impact`'s seat, R04.c1): the multiset then reads the run the seat played."""
     stamps: dict = {}
     fired: list = []
     w = fork(base)
-    w, _d, bounds = drive(w.world_seed, seasons, "off", world=w, draw_seed=draw_seed,
-                          wrap_chooser=_removing(who, when, stamps, fired))
+    stamp = _removing(who, when, stamps, fired)
+
+    def wrap(ch):
+        if inner is None:
+            return stamp(ch)
+        seated = inner(ch)
+        seated.driver = ch.driver
+        return stamp(seated)
+    w, _d, bounds = drive(w.world_seed, seasons, "off", world=w, draw_seed=draw_seed, wrap_chooser=wrap)
     read_ = Counter()
     for a, _made, refused in attempts(w, len(bounds)):
         (tick, lap), _a = stamps[id(a)]
@@ -922,6 +1754,148 @@ def _print_draw_seeds(base_seed: int, seasons: int, cap, draw_seeds, res: dict) 
                   f"(differing={diff}); depth {'EQUAL' if same_depth else 'DIFFER'}")
 
 
+# ---------------------------------------------------------------------------------------------------
+# THE SEAT'S IMPACT (v16 S-R04.c1.01) -- does what the seated person picks change what OTHER people do in a later season, by more than the
+# same two picks at a person holding no seat? Composed on the `--remove` reading (`_removal_run`'s act multiset, `_others`); no instrument of its own.
+# The pick policies and the seat dispatch are `boot/chooser.py`'s (`take_reversed`, `seat_space`, `dispatching_chooser`).
+# ---------------------------------------------------------------------------------------------------
+
+def for_turns(policy: Callable[[Any], Sequence[int]], turns: int, w: Any) -> Callable[[Any], Sequence[int]]:
+    """`policy` while `w.tick < turns` (his turn), `take_ranked` after it, so two arms differ only in the turn and a later season's differences are its consequences."""
+    return lambda sheet: (policy if w.tick < turns else take_ranked)(sheet)
+
+
+def seat_pair(base: Any, seasons: int = 1) -> tuple:
+    """`(seat, control)` for `seat_impact` on the built world `base`: the person who holds an Office (`corpus_run.seats`) and the person who holds none,
+    each the actor of the most cross-person antecedents of other persons' acts in `seasons` unperturbed season(s) (`citation_counts`, the
+    `--remove` default's reading), cohorts skipped as `most_cited` skips them. So the seatless control is the strongest seatless person, not a quiet one.
+    `None` where a class is empty. `base` is never run."""
+    w, d, bounds = drive(base.world_seed, seasons, "off", world=fork(base))
+    counts = citation_counts(read(w.log, d.act_of, bounds)["acts"])
+    held = seats(base)
+    best = lambda keep: min((p for p in counts if keep(p) and not base.persons[p].is_cohort), key=lambda p: (-counts[p], p), default=None)
+    return best(lambda p: p in held), best(lambda p: p in base.persons and p not in held)
+
+
+def seat_impact(base: Any, seat: str, control: str, seasons: int = 2, turns: int = 1,
+                policies: tuple = (take_ranked, take_reversed)) -> dict:
+    """THE SEAT-IMPACT READING. On ONE built world `base` (never run: every arm is a `fork`), four runs of `seasons` seasons, each read as
+    `_removal_run`'s multiset of every person's attempted acts `(actor, tick, lap, verb, opportunity, executed | refused)`:
+      * `plain` -- nobody seated, the shipped chooser;
+      * `same` -- `seat` seated (`seat_space`) on `policies[0]` (`take_ranked`): the same policy as `plain`, so it MUST read 0 and an equal hash;
+      * `seat` -- `seat` on `policies[1]` for his first `turns` season(s) (`for_turns`), `take_ranked` after;
+      * `seatless` -- the same at `control`, a person who holds no Office (the control arm: any person's other choice moves others' acts).
+    Each arm against `plain`: `differing` the OTHER persons' acts that differ (its seated person's own cut from both sides, `_others`), `later`
+    those chosen at a tick `>= turns` (a season after his turn: consequences, not the turn's own same-season order), `own` his own acts that differ
+    (0 means the policy changed nothing he did, and the arm is a replay), and its end `hash`. Writes nothing to `base`."""
+    runs = {"plain": (None, None)}
+    runs.update({"same": (seat, policies[0]), "seat": (seat, policies[1]), "seatless": (control, policies[1])})
+    got: dict = {}
+    for name, (who, policy) in runs.items():
+        inner = None
+        if who is not None:
+            def inner(ch, who=who, policy=policy):
+                w = ch.driver.w
+                return dispatching_chooser(ch, {who: seat_space(w, for_turns(policy, turns, w))})
+        got[name] = _removal_run(base, seasons, None, None, inner=inner)
+    ref, _f, ref_hash = got["plain"]
+    out = {"seat": seat, "control": control, "seasons": seasons, "turns": turns, "hash": ref_hash, "arms": {}}
+    for name, (who, _p) in runs.items():
+        if who is None:
+            continue
+        acts, _f, h = got[name]
+        a, b = _others(ref, who), _others(acts, who)
+        diff = {k: abs(a[k] - b[k]) for k in set(a) | set(b) if a[k] != b[k]}
+        own = sum(abs(ref[k] - acts[k]) for k in set(ref) | set(acts) if k[0] == who and ref[k] != acts[k])
+        out["arms"][name] = {"who": who, "differing": sum(diff.values()), "later": sum(n for k, n in diff.items() if k[1] >= turns),
+                             "persons": len({k[0] for k in diff}), "own": own, "hash": h}
+    return out
+
+
+# ---------------------------------------------------------------------------------------------------
+# B34's TWO GATE ARMS (v16 S-R04.c1.02; `16_PESSIMIST_GO_the_offer_names_what_is_held` gates 1 and 3, H-758's cite) as readings: what an offer names
+# that its person could not know, and whether a person unheard of a goal-named seat's holder at build learns it later. Readers over the shipped run.
+# ---------------------------------------------------------------------------------------------------
+
+def _ids_named(c: Any) -> set:
+    """The ids a candidate names: its `subject` and every string among its operands (a list's members too)."""
+    out = {c.subject} if c.subject else set()
+    for x in c.operands.values():
+        if isinstance(x, str):
+            out.add(x)
+        elif isinstance(x, (list, tuple, frozenset, set)):
+            out |= {y for y in x if isinstance(y, str)}
+    return out
+
+
+def closure(w: Any, p: Any) -> frozenset:
+    """GATE 1's GENEROUS CLOSURE of what `p` could know (the source's): every id his own claims name (`person_q.ledger_names`, plus a claim's
+    string `value`), both ends of every Tenure he is party to, and both ends of every Tenure on a thing he is party to a Tenure on (his household, his
+    settlement). Closed Tenures included (generous). Observer-side: it reads `w.tenures`, which no person may."""
+    from ..queries.person_q import ledger_names
+    out = set(ledger_names(p.ledger)) | {c.value for c in p.ledger if isinstance(c.value, str)}
+    things = {t.object for t in w.tenures if t.subject == p.id}
+    out |= {x for t in w.tenures if p.id in (t.subject, t.object) or t.object in things for x in (t.subject, t.object)}
+    return frozenset(out)
+
+
+def outside_closure(seed: int, seasons: int = 2) -> dict:
+    """GATE 1: over the shipped run of `build_realm(seed)` (`drive`, observed through `make_chooser`'s `watch`, which changes nothing packed),
+    every offered row (the ranked candidates) naming a PERSON carried among its question's classed referents (`Question.classes`) who is outside the
+    deliberating person's `closure`. Returns `{"rows", "deliberations", "occurrences", "askers", "named", "sources", "hash"}`: `occurrences` the
+    gate's count (it asks 0), `askers`/`named` the distinct persons on each side, `sources` the occurrences by the question's `source`."""
+    w = build_realm(seed)
+    tally = {"rows": 0, "deliberations": 0, "occurrences": 0}
+    askers, named, sources = set(), set(), Counter()
+
+    def watch(p, q, ranked, _terms, _sampled):
+        tally["deliberations"] += 1
+        tally["rows"] += len(ranked)
+        classed = {i for i, _c in getattr(q, "classes", ()) if i in w.persons and i != p.id}
+        hits = [i for c in ranked for i in _ids_named(c) & classed]
+        if not hits:
+            return
+        known = closure(w, p)
+        for i in hits:
+            if i not in known:
+                tally["occurrences"] += 1
+                askers.add(p.id)
+                named.add(i)
+                sources[q.source] += 1
+    drive(seed, seasons, "off", world=w, watch=watch)
+    return {**tally, "askers": sorted(askers), "named": sorted(named), "sources": dict(sources), "hash": w.content_hash()}
+
+
+def holder_news(seed: int, seasons: int = 2) -> dict:
+    """GATE 3's 'LEARNS LATER' HALF: over the shipped run of `build_realm(seed)` (`drive`), the (person, seat) pairs over every seat a loaded
+    goal's `seat_holders` lists (`boot/realm.py::goal_named_seats`) whose person holds no claim naming a holder (`person_q.holders_named`, the reader
+    the goal's referents are) at build, and how many of those whose person still lives hold one after `seasons`; the goal-named seats' `hold`s opened
+    or closed in the run; and the gate's own form, the persons with a live `commit` to a `seat_holders` goal unheard on every seat of it at build,
+    and how many of them have heard by the end."""
+    from ..boot.realm import goal_named_seats
+    from ..queries.person_q import holders_named
+    w = build_realm(seed)
+    named = goal_named_seats(w)
+    heard = lambda pid, seat: bool(holders_named(w.persons[pid].ledger, seat))
+    goals: dict = {}
+    for seat, gids in named.items():
+        for g in gids:
+            goals.setdefault(g, set()).add(seat)
+    askers = lambda: {(t.subject, t.object) for t in w.tenures if t.kind == "commit" and t.live and t.object in goals and t.subject in w.persons}
+    unheard = {(pid, s) for pid in w.persons for s in named if not heard(pid, s)}
+    gate = {(pid, g) for pid, g in askers() if not any(heard(pid, s) for s in goals[g])}
+    holds = {t.id for t in w.tenures if t.kind == "hold" and t.live and t.object in named}
+    pairs = len(w.persons) * len(named)
+    drive(seed, seasons, "off", world=w)
+    living = {(pid, s) for pid, s in unheard if pid in w.persons}
+    now = {t.id for t in w.tenures if t.kind == "hold" and t.live and t.object in named}
+    return {"pairs": pairs, "seats": len(named), "unheard": len(unheard), "living": len(living),
+            "learned": sum(heard(pid, s) for pid, s in living),
+            "opened": len(now - holds), "closed": len(holds - now),
+            "gate_unheard": len(gate), "gate_learned": sum(any(heard(pid, s) for s in goals[g]) for pid, g in gate if pid in w.persons),
+            "hash": w.content_hash()}
+
+
 # ---------------------------------------------------------------------------------------------
 # CLI.
 # ---------------------------------------------------------------------------------------------
@@ -962,14 +1936,29 @@ def main(argv=None) -> int:
                          "printing its own report; every other mode takes exactly one")
     ap.add_argument("--n", type=int, help="seeded realms per arm (required without --draw-seeds)")
     ap.add_argument("--seasons", type=int, required=True)
-    ap.add_argument("--arms", nargs=2, choices=ARMS,
-                    help=f"two forcing arms to compare; built: {', '.join(ARMS)} "
+    ap.add_argument("--arms", nargs="+", choices=ARMS,
+                    help=f"two forcing arms to compare, or one to read alone; built: {', '.join(ARMS)} "
                          f"(required without --draw-seeds)")
     ap.add_argument("--cap", type=int, default=None,
                     help="build_realm's cast cap; omitted = build_realm's own None, the full realm")
     ap.add_argument("--overlaps", action="store_true",
-                    help="after each seed print the overlaps block (G5, B38.02): executed acts whose occasion is a told claim, "
-                         "by commensurate(hearer, last teller) as the season stood; a reading, no bar. Takes --n and --arms")
+                    help="after each seed print the overlaps block (`overlaps`, B36.13): G1 to G4 `n/a (no reader)` until their readers land (then `reader landed; count not built` until B38 counts them), G5 (executed acts whose "
+                         "occasion is a told claim, by commensurate(hearer, last teller) as the season stood), G6 (conviction.moved Events seen in another's ledger), "
+                         "closes by act and by clock, then the occasion of the strife verbs, world Event -> executed act and the reign; a reading, no bar. Takes --n and --arms")
+    ap.add_argument("--situations", action="store_true",
+                    help="after each season's lines print the situations block (B36.05): `open=<n by kind> opened=<n> gone=<n>` "
+                         "(`situations`: seats, matters, custody and wars stamped for two or more persons), `motion=<condition.worn "
+                         "Events that moved a Site> crossings=<condition.band_crossed>` and `idle=<persons with no executed act> of "
+                         "<persons> idle_two=<idle two seasons running>`; a reading, no bar. Takes --n and --arms")
+    ap.add_argument("--control", choices=CONTROLS, default="none",
+                    help="`none` is the shipped realm (today's reading). `flat` (B36.05, the character ablation) runs the realm "
+                         "BESIDE the shipped one with every person flattened to the realm mean and the goals file read as empty "
+                         "(`drive_control`), printing every reading for both and, per seed, whether the two end hashes differ. "
+                         "Takes --n and --arms")
+    ap.add_argument("--strands-life", action="store_true",
+                    help="after each season print `strands-life`: the strands dormant (open in the world, held open by no living person) and revived "
+                         "(dormant a season before, a new move since) and the open strands per rung kind (B38.64, `strand_life`); a reading, no bar. "
+                         "Takes --n and --arms")
     ap.add_argument("--executed-only", action="store_true",
                     help="beside each current line print the executed reading (acts none of whose "
                          "Events is a refusal kind, cross antecedents cut to executed acts, depth "
@@ -994,6 +1983,13 @@ def main(argv=None) -> int:
                          "lines, `R-01.c` (the others' acts differing, beside the replay) and "
                          "`R-02.b` (those at a later lap). Takes no --n or --arms; one arm is a "
                          "full copy of the run")
+    ap.add_argument("--seat-impact", action="store_true",
+                    help="the seat-impact reading (S-R04.c1.01): per --base-seed, the most-cited office holder and the most-cited person "
+                         "holding no Office, then `seat_impact` over --seasons seasons (policy A `take_ranked`, policy B `take_reversed` in "
+                         "season 0): the others' later acts differing, beside the same-policy arm (reads 0) and the seatless arm. JSON")
+    ap.add_argument("--gate-arms", action="store_true",
+                    help="B34's two unmet gate arms (S-R04.c1.02) per --base-seed over --seasons seasons: `outside_closure` (gate 1) and "
+                         "`holder_news` (gate 3's 'learns later'). JSON")
     ap.add_argument("--at", type=int, nargs=2, metavar=("SEASON", "LAP"),
                     help="with --remove: the (season index, lap index) whose choice is suppressed")
     ap.add_argument("--null-scenes", action="store_true",
@@ -1003,11 +1999,33 @@ def main(argv=None) -> int:
                          "total=<n> null=<n> | <verb/class=n, ...>`. A reading, never a threshold. "
                          "Takes no --n, --arms, --draw-seeds, --remove or --executed-only; several "
                          "--base-seed values may be named")
+    ap.add_argument("--stories", action="store_true",
+                    help="after each seed print the story count (B36.14, `stories`): per shape the count and the variants of its instances, the stories counted (`story_count`), and the first instance "
+                         "of each shape rendered by `chronicle.render`; after the seeds the pooled rows (seeds with one or more, variant shares). With two arms, a line saying whether their counts are "
+                         "equal. A reading, no bar; nothing prints without it. Takes --n and --arms")
+    ap.add_argument("--world", choices=("realm", "valley"), default="realm",
+                    help="the world the arms run: `realm` (`build_realm`, the default) or `valley` (`harness/valley.py::build`, a fixture, not canon; --cap is not read). Takes --n and --arms")
+    ap.add_argument("--pin-rolls", metavar="BAND", choices=("Overwhelming", "Success", "Partial", "Failure"),
+                    help="HARNESS ONLY, clause C6's planted failure (`pin_rolls`): every graded draw of the run reads BAND, wrapping the ladder (`degree_from_net`) and not the `Draw`, which never sees an "
+                         "obstacle. Takes --n and --arms")
+    ap.add_argument("--null", action="store_true",
+                    help="with --stories: also count the shapes over the log with every node's causes re-drawn by `edge_null` (`redrawn`, seeded by the world's seed); a shape that reads as often there "
+                         "as on the log is coincidence of kinds, not a link")
+    ap.add_argument("--seat", metavar="PID",
+                    help="with --stories: the same shapes over one person's ledger (`stories`' `seat`): a beat counts only if PID holds a claim deposited from it")
     args = ap.parse_args(argv)
 
     if args.at is not None and args.remove is None:
         ap.error("--at belongs to --remove")
-    if args.remove is None and not args.null_scenes and len(args.base_seed) != 1:
+    if (args.situations or args.control != "none") and (args.null_scenes or args.remove is not None or args.draw_seeds is not None):
+        ap.error("--situations and --control belong to the arm comparison (--n, --arms)")
+    if (args.null or args.seat is not None) and not args.stories:
+        ap.error("--null and --seat belong to --stories")
+    if (args.stories or args.world != "realm" or args.pin_rolls is not None) and (args.null_scenes or args.remove is not None or args.draw_seeds is not None):
+        ap.error("--stories, --world and --pin-rolls belong to the arm comparison (--n, --arms)")
+    if args.world == "valley" and args.control != "none":
+        ap.error("--world valley takes no --control (the flat control rebuilds the realm)")
+    if args.remove is None and not args.null_scenes and not (args.seat_impact or args.gate_arms) and len(args.base_seed) != 1:
         ap.error("several --base-seed values belong to --remove and --null-scenes; every other mode "
                  "takes one")
     if args.null_scenes:
@@ -1025,6 +2043,22 @@ def main(argv=None) -> int:
             for s in range(args.seasons):
                 print(f"[pooled] season {s}: {null_line(pool_null(per[s] for per, _ in got.values()))}")
             print(f"[pooled] all seasons: {null_line(pool_null(whole for _, whole in got.values()))}")
+        return 0
+    if args.seat_impact or args.gate_arms:
+        if args.remove is not None or args.null_scenes or args.n is not None or args.arms is not None or args.draw_seeds is not None \
+                or args.executed_only:
+            ap.error("--seat-impact and --gate-arms take no --remove, --null-scenes, --n, --arms, --draw-seeds or --executed-only")
+        if args.gate_arms and args.cap is not None:
+            ap.error("--gate-arms reads the full realm (B34's gate arms are stated on it): it takes no --cap")
+        for seed in args.base_seed:
+            if args.seat_impact:
+                base = build_realm(seed, args.cap)
+                seat, control = seat_pair(base)
+                print(json.dumps({"seed": seed, "seat": seat, "control": control,
+                                  "seat_impact": seat_impact(base, seat, control, seasons=args.seasons)}, default=str))
+            if args.gate_arms:
+                print(json.dumps({"seed": seed, "outside_closure": outside_closure(seed, args.seasons),
+                                  "holder_news": holder_news(seed, args.seasons)}, default=str))
         return 0
     if args.remove is not None:
         if args.n is not None or args.arms is not None or args.draw_seeds is not None \
@@ -1049,6 +2083,14 @@ def main(argv=None) -> int:
                            removal_report(base, args.seasons, who, when, cohort))
         return 0
 
+    if args.pin_rolls is None:
+        return _compare_cli(ap, args)
+    with pin_rolls(args.pin_rolls):
+        return _compare_cli(ap, args)
+
+
+def _compare_cli(ap, args) -> int:
+    """`main`'s draw-seed arm and arm comparison, run inside `--pin-rolls`' context where it is given."""
     base_seed = args.base_seed[0]
 
     if args.draw_seeds is not None:
@@ -1066,39 +2108,82 @@ def main(argv=None) -> int:
     if missing:
         ap.error(f"the following arguments are required: {', '.join(missing)}")
 
+    if len(args.arms) > 2:
+        ap.error("--arms names one arm or two")
     seeds = list(range(base_seed, base_seed + args.n))
-    res = compare(args.arms, seeds, args.seasons, args.cap, args.executed_only, args.overlaps)
     print(f"storybar seeds={seeds[0]}..{seeds[-1]} seasons={args.seasons} arms={list(args.arms)} "
           f"cap={args.cap} PYTHONHASHSEED={os.environ.get('PYTHONHASHSEED')}")
-    for i, arm_res in enumerate(res):
-        arm = arm_res["arm"]
-        for seed, sr in arm_res["seeds"].items():
-            print(f"[arm {i}:{arm}] seed={seed} resolved={sr['resolved']} unread={sr['unread']}")
-            for s, (this, cum) in enumerate(sr["per_season"]):
-                print(f"  season {s}: {_fmt(this)}")
-                print(f"  through {s}: {_fmt(cum)}")
+    if args.world != "realm" or args.pin_rolls is not None or args.null or args.seat is not None:
+        print(f"storybar world={args.world} pin-rolls={args.pin_rolls} null={args.null} seat={args.seat}")
+    hashes: dict = {}
+    for control in (("none", "flat") if args.control == "flat" else ("none",)):
+        res = compare(args.arms, seeds, args.seasons, args.cap, executed=args.executed_only, with_overlaps=args.overlaps, control=control,
+                      with_situations=args.situations, with_stories=args.stories, seat=args.seat, null=args.null, world=args.world,
+                      with_hash=args.control == "flat", strands_life=args.strands_life)
+        tag = "" if control == "none" else f" {control}"
+        for i, arm_res in enumerate(res):
+            arm = arm_res["arm"]
+            for seed, sr in arm_res["seeds"].items():
+                print(f"[arm {i}:{arm}{tag}] seed={seed} resolved={sr['resolved']} unread={sr['unread']} {_fmt_turns(sr['turns'])}")
+                for s, (this, cum) in enumerate(sr["per_season"]):
+                    print(f"  season {s}: {_fmt(this)}")
+                    print(f"  through {s}: {_fmt(cum)}")
+                    if args.executed_only:
+                        ex_this, ex_cum = sr["executed_per_season"][s]
+                        print(f"  executed season {s}: {_fmt_exec(ex_this)}")
+                        print(f"  executed through {s}: {_fmt_exec(ex_cum)}")
+                    print(f"  estimates {s}: {_fmt_est(sr['estimates'][s])}")
+                    print(f"  {_fmt_closes(s, sr['closes'][s])}")
+                    if args.situations:
+                        print("\n".join(f"  {l}" for l in _fmt_situations(sr["situations"][s])))
+                    if args.strands_life:
+                        print(life_lines(sr["life"])[s])
                 if args.executed_only:
-                    ex_this, ex_cum = sr["executed_per_season"][s]
-                    print(f"  executed season {s}: {_fmt_exec(ex_this)}")
-                    print(f"  executed through {s}: {_fmt_exec(ex_cum)}")
-                print(f"  estimates {s}: {_fmt_est(sr['estimates'][s])}")
-                print(f"  {_fmt_closes(s, sr['closes'][s])}")
-            if args.executed_only:
-                print(f"[arm {i}:{arm}] executed seed={seed} total: {_fmt_exec(sr['executed_total'])}")
-            if args.overlaps:
-                print(f"[arm {i}:{arm}] overlaps seed={seed}")
-                print("\n".join(overlap_lines(sr["overlaps"])))
-        for s, (this, cum) in enumerate(arm_res["pooled"] if len(seeds) > 1 else ()):
-            print(f"[arm {i}:{arm}] pooled season {s}: {_fmt(this)}")
-            if args.executed_only:
-                ex_this, ex_cum = arm_res["executed_pooled"][s]
-                print(f"[arm {i}:{arm}] pooled executed season {s}: {_fmt_exec(ex_this)}")
-            print(f"[arm {i}:{arm}] pooled through {s}: {_fmt(cum)}")
-            if args.executed_only:
-                print(f"[arm {i}:{arm}] pooled executed through {s}: {_fmt_exec(ex_cum)}")
-    equal = res[0]["pooled"] == res[1]["pooled"]
-    print(f"arms {args.arms[0]} vs {args.arms[1]}: "
-          f"{'EQUAL' if equal else 'DIFFER'} on every pooled season reading")
+                    print(f"[arm {i}:{arm}{tag}] executed seed={seed} total: {_fmt_exec(sr['executed_total'])}")
+                if args.overlaps:
+                    print(f"[arm {i}:{arm}{tag}] overlaps seed={seed}")
+                    print("\n".join(overlap_lines(sr["overlaps"])))
+                if args.stories:
+                    sd = sr["stories"]
+                    print(f"[arm {i}:{arm}{tag}] stories seed={seed}{'' if args.seat is None else f' seat={args.seat}'} count={sd['count']}")
+                    print("\n".join(story_lines(sd["res"])))
+                    if sd["null"] is not None:
+                        print(f"[arm {i}:{arm}{tag}] stories null (edge_null, seed {seed}) seed={seed} count={story_count(sd['null'])}")
+                        print("\n".join(story_lines(sd["null"])))
+                    for sid, text in sd["seen"].items():
+                        print(f"[arm {i}:{arm}{tag}] instance {sid} seed={seed}")
+                        print("\n".join(f"    {l}" for l in text.splitlines()))
+                if args.control == "flat":
+                    print(f"[arm {i}:{arm}{tag}] hash seed={seed} {sr['hash']}")
+                    hashes[(control, i, seed)] = sr["hash"]
+            for s, (this, cum) in enumerate(arm_res["pooled"] if len(seeds) > 1 else ()):
+                print(f"[arm {i}:{arm}{tag}] pooled season {s}: {_fmt(this)}")
+                if args.executed_only:
+                    ex_this, ex_cum = arm_res["executed_pooled"][s]
+                    print(f"[arm {i}:{arm}{tag}] pooled executed season {s}: {_fmt_exec(ex_this)}")
+                print(f"[arm {i}:{arm}{tag}] pooled through {s}: {_fmt(cum)}")
+                if args.executed_only:
+                    print(f"[arm {i}:{arm}{tag}] pooled executed through {s}: {_fmt_exec(ex_cum)}")
+            if args.stories and len(seeds) > 1:
+                got = [sr["stories"] for sr in arm_res["seeds"].values()]
+                print(f"[arm {i}:{arm}{tag}] pooled stories seeds={len(seeds)} count={sum(g['count'] for g in got)}")
+                print("\n".join(story_pool([g["res"] for g in got])))
+                if args.null:
+                    print(f"[arm {i}:{arm}{tag}] pooled stories null count={sum(story_count(g['null']) for g in got)}")
+                    print("\n".join(story_pool([g["null"] for g in got])))
+        if len(res) == 2:
+            equal = res[0]["pooled"] == res[1]["pooled"]
+            print(f"arms {args.arms[0]} vs {args.arms[1]}{tag}: "
+                  f"{'EQUAL' if equal else 'DIFFER'} on every pooled season reading")
+            if args.stories:
+                same = all({k: (None if v is None else len(v)) for k, v in res[0]["seeds"][sd_]["stories"]["res"].items()}
+                           == {k: (None if v is None else len(v)) for k, v in res[1]["seeds"][sd_]["stories"]["res"].items()} for sd_ in seeds)
+                print(f"arms {args.arms[0]} vs {args.arms[1]}{tag}: {'EQUAL' if same else 'DIFFER'} on every shape's story count at every seed")
+            for seed, dn in res[0]["distance"].items():
+                print(f"verb-count L1 seed={seed} {args.arms[0]} vs {args.arms[1]}{tag}: distance {dn['arms']}" + (f" · noise {dn['noise']}" if "noise" in dn else ""))
+    for (control, i, seed), h in hashes.items():
+        if control == "flat":
+            print(f"control flat vs none: seed={seed} hash {'EQUAL' if h == hashes[('none', i, seed)] else 'DIFFERS'} (arm {i}:{args.arms[i]})")
     return 0
 
 

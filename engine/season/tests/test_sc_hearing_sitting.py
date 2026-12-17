@@ -385,19 +385,17 @@ def test_swapping_bears_moves_p_carried_over_200_seeds():
     assert free["for"] == free["against"]
 
 
-def test_silence_adds_levels_only_where_the_row_lists_it():
+def test_silence_is_recorded_only_where_the_row_lists_it():
     """KERN_B check 5 (silence is a fault where the row lists it): one sitting, the other side (`against`) presenting its item, the bearer (`for`) holding one in the
     room and resting both rounds, so the bearer rests twice with nothing of his standing on the rung. The rite's `faults` is the row's list (`sigma._rite_of` stores
-    it) and the module records only what it lists: with `faults=()` nothing is recorded and no level is owed; with `("silence",)` the bearer's side owes two levels
-    for each silence; with all four the sitting is the same as with silence alone (no other fault's condition holds here). At the shipped dials `fault_step` is nil
-    and a level costs nothing on the draw, so the closing draw is read with `fault_step` set: the net falls under silence by the levels owed and not at all under
-    `faults=()`, on the same key. FALSIFIER: a module that records a fault its rite does not list gives `faults=()` the silence levels. CONTROL: the arms differ in
-    one cell, the rite's list; the room, the decider, the keys and the dials are the same."""
+    it) and the module records only what it lists: with `faults=()` nothing is recorded; with `("silence",)` the sitting records silence for each rest; with all four the
+    sitting is the same as with silence alone (no other fault's condition holds here). FALSIFIER: a module that records a fault its rite does not list gives `faults=()`
+    the silence. CONTROL: the arms differ in one cell, the rite's list; the room, the decider and the keys are the same."""
     from dataclasses import replace
 
     from ..data.rosters import PROCEEDING_FAULTS
     from ..queries.inputs import Choice, Item
-    from .test_sc_proceeding_module import P, _bench, _dials, _key, _pick
+    from .test_sc_proceeding_module import P, _bench, _key, _pick
 
     rest = _pick("none")
 
@@ -410,16 +408,12 @@ def test_silence_adds_levels_only_where_the_row_lists_it():
     for name, listed in arms.items():
         inp = _bench("bench", 1, turns=2, faults=listed, admits=("record",))
         room = tuple(replace(p, items=(Item(f"i_{p.id}", "record", 1.0),)) if p.side else p for p in inp.room)
-        assert inp.rite.bears == "for" and inp.rite.faults == listed and inp.dials["fault_step"] is None
-        priced = replace(inp, room=room, dials=_dials(fault_step="minor"))
-        ran[name] = [(P.proceed(replace(inp, room=room), _key("silence", i), decide=decide), P.proceed(priced, _key("silence", i), decide=decide)) for i in range(20)]
+        assert inp.rite.bears == "for" and inp.rite.faults == listed
+        ran[name] = [P.proceed(replace(inp, room=room), _key("silence", i), decide=decide) for i in range(20)]
     checked = 0
-    for (n0, p0), (n1, p1), (n4, p4) in zip(ran["none"], ran["silence"], ran["all"]):
-        assert (n0.faults, n0.state.levels) == ((), ()) == (p0.faults, p0.state.levels)
-        assert (n1.faults, n1.state.levels) == (("silence",) * 2, (("for", 2),) * 2) == (n4.faults, n4.state.levels)
-        (_, m0), (_, m1), (_, m4) = p0.verdicts[0], p1.verdicts[0], p4.verdicts[0]
-        assert m0.ob == m1.ob == m4.ob and m1.net < m0.net and m1.net == m4.net, (m0, m1, m4)      # levels owed are leverage taken from `for`, never an obstacle term
-        assert n0.verdicts[0][1] == n1.verdicts[0][1]                       # the control: at the shipped nil `fault_step` the levels owed cost the draw nothing
+    for n0, n1, n4 in zip(ran["none"], ran["silence"], ran["all"]):
+        assert n0.faults == ()
+        assert n1.faults == ("silence",) * 2 == n4.faults
         checked += 1
     assert checked >= 20
 
@@ -524,17 +518,20 @@ def test_every_ending_of_a_sitting_leaves_a_durable_write():
 
 def test_an_adjourned_stage_is_found_on_the_file_by_a_later_sitting():
     """A bench that adjourns (the sitting ends `budget` on the bench member's own `adjourn`) leaves ONE `adjourned` stage on the case file, under the act of the member who adjourned, and
-    the Event reads `adjourned`; the next sitting of the matter on the same file finds it (`world_q.adjournments` reads 1 before it sits, and the stage stays one after it), and its own
+    the Event reads `adjourned`; the next sitting of the matter on the same file finds it (the file holds 1 `adjourned` stage before it sits, and the stage stays one after it), and its own
     ending reads by its band. CONTROL: the same sitting with its last move `rule` writes no `adjourned` stage; a sitting whose item names no case file writes none either."""
     from dataclasses import replace as _replace
 
     from ..data.matrix import WriteClass
     from ..harness import governance_spine as G
     from ..loop.driver import mint_token
-    from ..queries import world_q
+    from ..queries.inputs import is_adjourned
     from ..seam import Resolution
     from .test_sc_proceeding_host import _beat, _planted
     from .test_u7_remit import JUDGE, PARTY, _determine, _fold, _open, _world
+
+    def adjournments(w, case):
+        return sum(1 for st in w.records[case].stages if is_adjourned(st))
 
     def sit(w, d, act_id, last, degree="Success", ended="budget"):
         beats = [_beat(1, "p_low", "for", 0.1), _replace(_beat(2, "p_mid", "against", -0.1), move=last)]
@@ -549,23 +546,23 @@ def test_an_adjourned_stage_is_found_on_the_file_by_a_later_sitting():
     w.tick = G.HEARING_OPENS
     first = [e for e in sit(w, d, "dt1", "adjourn") if e.kind == "matter.determined"]
     w.log.extend(first)
-    assert first and file.stages == before + [("adjourned", "p_mid")] and world_q.adjournments(w, "rec:oc") == 1
+    assert first and file.stages == before + [("adjourned", "p_mid")] and adjournments(w, "rec:oc") == 1
     assert G.hearing_ending(w, PARTY) == "adjourned"
     for item in w.docket:                                           # the matter is back before the room (the disposal took it off), the file the same, the first edge spent
         item["matter"] = PARTY
     for t in w.tenures:
         if t.kind == "oblige" and t.subject == PARTY:
             t.until = w.tick
-    assert world_q.adjournments(w, "rec:oc") == 1                   # what the next sitting reads, before it sits
+    assert adjournments(w, "rec:oc") == 1                   # what the next sitting reads, before it sits
     w.tick += 1
     second = [e for e in sit(w, d, "dt2", "rule") if e.kind == "matter.determined"]
     w.log.extend(second)
-    assert second and world_q.adjournments(w, "rec:oc") == 1 and G.hearing_ending(w, PARTY) == "carried"
+    assert second and adjournments(w, "rec:oc") == 1 and G.hearing_ending(w, PARTY) == "carried"
     # the control: a closing `rule` writes no adjourned stage
     w2, d2 = _world(**JUDGE)
     _fold(w2, d2, _open("oc"))
     w2.tick = G.HEARING_OPENS
-    assert [e for e in sit(w2, d2, "dt1", "rule") if e.kind == "matter.determined"] and world_q.adjournments(w2, "rec:oc") == 0
+    assert [e for e in sit(w2, d2, "dt1", "rule") if e.kind == "matter.determined"] and adjournments(w2, "rec:oc") == 0
 
 
 def test_a_sitting_with_its_case_file_writes_suppressed_counts_zero():

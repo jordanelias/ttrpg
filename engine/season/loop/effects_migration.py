@@ -1,7 +1,8 @@
 """`season.loop.effects_migration` -- travel and settlement: move, migrate.
 
 Holds the presence/residence pair:
-`move` re-homes `contain` alone, `migrate` re-homes `contain` AND `reside` in one write. `_relocate`,
+`move` re-homes `contain` alone; `migrate` re-homes `contain` AND `reside` in one write on its two upper bands, `contain`
+alone on a Partial (he lodges), and `reside` alone for a man already standing in the destination. `_relocate`,
 the journey the two share (the traveller's live `contain` legs close, a new one opens, and `dest` is
 appended to `Person.travel_leg`), stays in this file; `move` and `migrate` call it, and since v9 IN-13
 so does `loop/effects_combat.py::_eff_march`, once per claimant it moves. See `effects_shared.py`
@@ -11,16 +12,29 @@ for `effect_for`, `_operand` and the shared §10-ladder refusal `_decline_ascent
 from __future__ import annotations
 
 from ..data.fixtures import ROUTE_PRICING_ON
-from ..data.rosters import ARRIVAL_ONLY_KINDS, JOURNEY_VERBS
+from ..data.requires import Observation
+from ..data.rosters import JOURNEY_VERBS
 from ..queries.person_q import addressed_to
-from ..queries.world_q import DETAIN_KIND, RESIDE_KIND, has_room, home_of, leg_points, order_destination, place_of, residence_of, restrained
+from ..queries.world_q import AT_STEM, DETAIN_KIND, ancestry, arrival_entry, arrival_only, bears_arms, faction_holding, holder_faction_of, LIVED_IN_STEM, RESIDE_KIND, SETTLING_KINDS, has_room, home_of, leg_points, order_destination, place_of, residence_of, restrained
 from ..state.carriers import Tenure, subject_of
-from ..state.containment import parent_of
-from ..state.gate import NO_CHANGE, Change, Subject
+from ..state.gate import NO_CHANGE, Change, Subject, declined
 from ..state.ids import H
+from engine.dice_engine.dice_engine import DEGREE_LABEL, Degree
 from ..trace_log import TRACE
 
-from .effects_shared import _decline_ascent, _operand, _share, effect_for
+from .effects_shared import _decline_ascent, _operand, effect_for
+
+
+# B22.08 (14-VM-A Edits 1, 5): THE BANDS A JOURNEY IS WRITTEN BY, from the ladder's one owner (`dice_engine.DEGREE_LABEL`), never spelt here (`test_no_effect_names_a_band`).
+_OVERWHELMING, _PARTIAL, _FAILURE = DEGREE_LABEL[Degree.OVERWHELMING], DEGREE_LABEL[Degree.PARTIAL], DEGREE_LABEL[Degree.FAILURE]
+# The times `dest` is appended to `Person.travel_leg` at a band (`_relocate`'s `legs`): Overwhelming costs the journey nothing next season, Partial arrives spent. `None` (no band: a
+# bare call that runs the effect without the fold) and Success are the one leg the journey always laid.
+_LEGS_AT = {_OVERWHELMING: 0, _PARTIAL: 2}
+
+
+def at_observed(mover: str, dest: str) -> tuple:
+    """B22.07: the Observation a journey's Event carries beside what it already carries -- `(mover, "at", dest)`."""
+    return (Observation(mover, AT_STEM, dest),)
 
 
 @effect_for("move")
@@ -71,11 +85,37 @@ def _eff_move(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
         return NO_CHANGE
     # ⚠ PLAN POSITION `19c`: WHAT A `move` LEAVES BEHIND IS THE MOVER'S `reside` EDGE -- it is not
     # touched here, so a traveller still lives where he lived (`_eff_migrate`'s docstring).
-    # B07.02: the band decides how far he gets (`_reached`); no band is `dest`, the move as it was.
-    where = _reached(w, a, dest, res)
-    if where is None:
-        return NO_CHANGE
-    return Change((Subject.entity("persons", a.actor),), lambda: _relocate(w, a, where))
+    # B22.08 (14-VM-A Edit 1): ONE DRAW, WRITTEN BY BAND -- the band decides what the one journey body writes. Failure turns him back
+    # (one leg laid, nothing re-homed); every other band arrives, at the legs the band lays (`_LEGS_AT`).
+    band = None if res is None else res.degree
+    if band == _FAILURE:
+        return _turned_back(w, a, dest)
+    return Change((Subject.entity("persons", a.actor, observed=at_observed(a.actor, dest)),), lambda: _relocate(w, a, dest, legs=_LEGS_AT.get(band, 1)),
+                  ending=_entry_of(w, a, dest))
+
+
+def _entry_of(w: "World", a: "Act", dest: str) -> tuple:
+    """F2 (A-68, A-70; B23.05's draw belongs to the ARRIVAL, not the verb): AN ARMED MAN'S JOURNEY ONTO LAND ANOTHER FACTION HOLDS takes the entry draw
+    `march`'s unopposed entry takes (`world_q.arrival_entry`, the one body, keyed on the act) and its `travel.moved` carries the reading (`Change.ending`):
+    `aggression` occupies, `trespass` does not (`world_q.occupies`, `entry_reading`). He arrives either way. Asked only of a mover who goes armed
+    (`bears_arms`) and is not already beneath `dest` (a march's `_not_yet_under`: a man in the town's own house enters nothing); the entrant is the
+    faction he is committed to (`faction_holding`), none for an uncommitted man. `()` carries no reading, so every Event of such a journey is what it was."""
+    if holder_faction_of(w, dest) is None:                  # the cheap exits first: no holder, no entry; a man already beneath `dest` enters nothing; only then who goes armed (a tenure scan)
+        return ()
+    here = home_of(w).get(a.actor)
+    if dest in ancestry(w, here) or not bears_arms(w, a.actor):
+        return ()
+    return arrival_entry(w, a.id, a.actor, dest, faction_holding(w, a.actor))
+
+
+def _turned_back(w: "World", a: "Act", dest: str) -> Change:
+    """B22.08 (A-81): A JOURNEY THAT FAILED THE DRAW lays one leg and moves nobody -- `travel_leg` is the one cell it writes (the road he walked, which `decision/budget.py` prices), and
+    the Event is `travel.turned_back`, witnessed by those present. No `contain` edge closes or opens, so he stands where he did."""
+    def perform() -> None:
+        traveller = w.persons.get(a.actor)
+        if traveller is not None:
+            traveller.travel_leg = list(traveller.travel_leg) + [dest]
+    return Change((Subject.entity("persons", a.actor, fields=("travel_leg",)),), perform)
 
 
 @effect_for("comply")
@@ -105,24 +145,9 @@ def _eff_comply(w: "World", a: "Act", res: "Resolution | None" = None) -> Change
     return Change((Subject.entity("persons", a.actor),), lambda: _relocate(w, a, dest, mover=a.actor))
 
 
-def _reached(w: "World", a: "Act", dest: str, res: "Resolution | None") -> "str | None":
-    """B07.02 (18-A edit 5): WHERE THE BAND LETS THE TRAVELLER ARRIVE. Share 1 (or no band): `dest`. No share (Failure): `None`, he stays.
-    Between: ONE LEG SHORT -- the rung that contains `dest` (`containment.parent_of`), where the §10 ladder seats him; `None` where
-    `dest` has no container, or he is there already. [ASSUMPTION: "one leg" is one step up the containment tree from `dest`, the
-    only path the tree states; basis: `state/containment.py::parent_of`, `move` being one write to `dest`]"""
-    f = _share(res)
-    if f == 1:
-        return dest
-    short = parent_of(w, dest) if f else None
-    if short is None or short in (dest, place_of(w, a.actor)) or not w.contain_ascends(a.actor, short) or _arrival_only(w, short):
-        return None      # a band short of the full effect never seats him where the full one is refused: `_arrival_only` is read at the rung he lands on
-    return short
-
-
 def _arrival_only(w: "World", dest) -> bool:
     """ED-IN-0306 phase 5: is `dest` a rung only an arriving army is placed at (`rosters.yaml: arrival_only_kinds`)?"""
-    rung = w.rungs.get(dest)
-    return rung is not None and rung.kind in ARRIVAL_ONLY_KINDS
+    return arrival_only(w, dest)
 
 
 def _decline_custody(a: "Act", dest: str) -> Change:
@@ -143,7 +168,7 @@ def _decline_custody(a: "Act", dest: str) -> Change:
     return NO_CHANGE
 
 
-def _relocate(w: "World", a: "Act", dest: str, mover: "str | None" = None) -> None:
+def _relocate(w: "World", a: "Act", dest: str, mover: "str | None" = None, legs: int = 1) -> None:
     """THE JOURNEY, `move`'s and `migrate`'s one body: the actor's live `contain` legs close, a new
     one opens to `dest`, and `dest` is appended to `Person.travel_leg` -- the movement in progress
     (`ARCHITECTURE_V2.md` §D4) that `loop/matter.py`'s travel pass ends at the next MATTER. Called
@@ -156,7 +181,8 @@ def _relocate(w: "World", a: "Act", dest: str, mover: "str | None" = None) -> No
     or unopposed `march` relocates EVERY claimant of its army through this one body (`_eff_march`), so
     the leg id keys on the MOVER (`H(seed, tick, mover, "leg:<act>")`), never the actor: two claimants
     moved by one act get two legs, and a `move`/`migrate` (mover == actor) mints the id it always did.
-    Whose edges a seat may re-home is the gate's `muster` basis, not this function's."""
+    Whose edges a seat may re-home is the gate's `muster` basis, not this function's. B22.07: the rung he now stands in is `dest`, which the callers' Events say (`at_observed`).
+    B22.08: `legs` -- how many times `dest` is appended to `travel_leg` (the journey's band: 0 Overwhelming, 1 Success, 2 Partial); `_eff_march` passes nothing and is unmoved."""
     who = a.actor if mover is None else mover
     # B12b.10 (`16_PESSIMIST_WR_A` edit 6; CP-T10-01): WHERE HE SET OUT FROM is read BEFORE his legs close (`place_of`, the one owner).
     origin = place_of(w, who)
@@ -171,7 +197,7 @@ def _relocate(w: "World", a: "Act", dest: str, mover: "str | None" = None) -> No
     # that HAPPEN.
     traveller = w.persons.get(who)
     if traveller is not None:
-        traveller.travel_leg = list(traveller.travel_leg) + _legs(w, a, origin, dest)
+        traveller.travel_leg = list(traveller.travel_leg) + _legs(w, a, origin, dest) * legs
 
 
 def _legs(w: "World", a: "Act", origin: "str | None", dest: str) -> list:
@@ -220,7 +246,7 @@ def _eff_migrate(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
         (`CLAUDE.md` §0.1 pt 1), and the next effect that re-homes a person would re-home his house.
         So `world_q.residence_of` reads one edge kind and nothing else.
     `move`, `migrate` and MATTER then state the whole of the split: a `move` re-homes `contain` and
-    leaves `reside`; a `migrate` re-homes both; neither is a return, and a leg ends at MATTER either way.
+    leaves `reside`; a `migrate` re-homes both (by band, `_eff_migrate`'s body below); neither is a return, and a leg ends at MATTER either way.
 
     G3 -- EVERY EDGE IS THE ACTOR'S OWN (`T-m`): the `contain` legs and the `reside` edges are the
     migrant's, as subject, so the gate admits all four writes with no seat and NO NEW BASIS -- checked
@@ -249,9 +275,10 @@ def _eff_migrate(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
         settlement, but a settlement's room is its hearths' room summed, and refusing a hearth
         with space because the town above is crowded would make the throttle a second, coarser
         census the ruling did not ask for; and throttling a `move` -- presence fills no house.
-    REJECTED: settling without travelling (no leg) -- a settler makes the journey a traveller makes,
-    and the distance penalty is the journey's, so two verbs pricing one journey two ways would be the
-    S defect (*calculations consistent in methodology*)."""
+    A SETTLER MAKES THE JOURNEY A TRAVELLER MAKES, through `move`'s one body, and the distance penalty is the journey's,
+    so two verbs pricing one journey two ways would be the S defect (*calculations consistent in methodology*). He settles
+    with no leg laid only where no journey is made: an Overwhelming draw (`_LEGS_AT`), or a man already standing in `dest`
+    (lodged there by an earlier Partial; B22.08 close, `H-140`'s backstop)."""
     dest = _operand(a, "to")
     if restrained(w, a.actor, DETAIN_KIND):
         return _decline_custody(a, dest)
@@ -260,6 +287,11 @@ def _eff_migrate(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
     if not w.contain_ascends(a.actor, dest):
         return _decline_ascent(
             f"a migration's destination is not up the §10 ladder -> {a.actor} into {dest!r}")
+    # S-R04.c6.01: A RUNG OF A KIND NOBODY SETTLES IN (`world_q.SETTLING_KINDS`, the roster `migrate`'s `Settlement` class forms on) IS REFUSED, and says so: the row's `room` reads a province's or the
+    # realm's summed dwellings, so a hand-built act into the realm used to settle him there. Asked before `home`, which a computed act never reaches (the class is the stamper's).
+    rung = w.rungs.get(dest)
+    if rung is not None and rung.kind not in SETTLING_KINDS:
+        return declined(Observation(dest, LIVED_IN_STEM, False))
     residence = residence_of(w)
     home = residence.get(a.actor)
     if home == dest:
@@ -278,18 +310,26 @@ def _eff_migrate(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
                        alternatives=["admit him anyway (capacity bounds nothing)",
                                      "refuse at every ancestor as well (a second, coarser census)"])
         return NO_CHANGE
-    # B07.02: a migration writes one thing, the residence, and a settler is settled or he is not. A band short of the full effect lands none
-    # of it, so `residence.changed` is never published over a residence that did not change (the false success `_fold` calls a defect,
-    # H-113 / ID-9); `move` alone has a road to stop on (`_reached`). Close-pass 3: the half-way seating this replaced was a Partial `migrate`
-    # that moved the migrant one leg short and still emitted `residence.changed`. [ASSUMPTION; medium; Jordan to correct; revert: `_reached`]
-    if _share(res) != 1:
-        return NO_CHANGE
+    # B22.08 (14-VM-A Edit 5): ONE DRAW, WRITTEN BY BAND. Failure turns him back, as `move`'s does. Partial LODGES him -- the journey is made (`_relocate`, two legs) and the `reside` edge is
+    # untouched, which is a `move`; he may settle from where he stands next season. Overwhelming and Success settle him (`perform`), Overwhelming at no leg. [ASSUMPTION; medium; Jordan to correct]
+    band = None if res is None else res.degree
+    if band == _FAILURE:
+        return _turned_back(w, a, dest)
     settled = [t for t in w.tenures if t.subject == a.actor and t.kind == RESIDE_KIND and t.live]
+    legs = _LEGS_AT.get(band, 1)
+    # B22.08 close (`H-140`, `_eff_move`'s backstop): A MAN ALREADY STANDING IN `dest` (lodged there by an earlier Partial) MAKES NO JOURNEY -- no leg closes and re-opens, no
+    # `travel_leg` is laid; he only settles. A Partial that would lodge him where he stands is `move`'s no-journey, declined as `_eff_move` declines it.
+    arrived = home_of(w).get(a.actor) == dest
+    if arrived and band == _PARTIAL:
+        return NO_CHANGE
 
     def perform() -> None:
-        _relocate(w, a, dest)
+        if not arrived:
+            _relocate(w, a, dest, legs=legs)
+        if band == _PARTIAL:
+            return
         for t in settled:
             t.until = w.tick
         w.add_tenure(Tenure(H(w.world_seed, w.tick, a.actor, f"reside:{a.id}"),
                             a.actor, dest, "reside", since=w.tick))
-    return Change((Subject.entity("persons", a.actor),), perform)
+    return Change((Subject.entity("persons", a.actor, observed=at_observed(a.actor, dest)),), perform)

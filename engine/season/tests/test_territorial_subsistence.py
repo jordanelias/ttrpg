@@ -70,11 +70,12 @@ WEIGHTS = P.DEFAULT_FIXTURES.get("subsistence_weight")
 # B12a.54: the shipped realm is `endowment_mode` `ground`, where the harbour towns hold stock at build and only the others are short at the first draw.
 # A test whose assertion is the `uniform` arm's world-gen artefact (EVERY larder empty at build, so EVERY cohort short at the first draw, none in
 # surplus at the second) builds its realm with this fixture: the arm is named at each of them.
-UNIFORM = P.DEFAULT_FIXTURES.sweep("endowment_mode", "uniform")
+# R04.c2d: these read the hunger fall and the lord who does not eat, so the spell, the mend and the tend share are at their controls
+UNIFORM = P.DEFAULT_FIXTURES.sweep("endowment_mode", "uniform").sweep("illness_rate", 0.0).sweep("age_step", 0.0).sweep("body_mend", False)
 # B12a.55: the shipped realm seeds each seat rung with `granary_seasons` 4 of the deficit, so NO cohort is short at the first draw. A test whose
 # assertion is the `granary_seasons` 0 arm's world-gen artefact (the highland and other cohorts short at season 0 under `ground`, B12a.54's realm) builds
 # its realm with this fixture: the arm is named at each of them.
-NO_GRANARY = P.DEFAULT_FIXTURES.sweep("granary_seasons", 0)
+NO_GRANARY = P.DEFAULT_FIXTURES.sweep("granary_seasons", 0).sweep("illness_rate", 0.0).sweep("age_step", 0.0).sweep("body_mend", False)
 # B12a.62: the shipped realm is `hunger_severity_draw` True, where each short cohort's fall is a drawn multiple of `body_step x units short`. A test whose
 # assertion is the `False` arm's arithmetic (every short cohort falls by exactly `body_step x its shortfall`) builds its realm with these two (the control
 # arm of the draw swept onto `UNIFORM` / `NO_GRANARY`): the arm is named at each of them.
@@ -104,6 +105,11 @@ def _no_spoilage(monkeypatch):
 
 def _cohorts(w) -> dict:
     return {pid: p for pid, p in w.persons.items() if p.is_cohort}
+
+
+def _row_id(r) -> str:
+    """A `cohorts.yaml` row's cohort id: `cohort_<rung>`, with `_<label>` for a second cohort in a settlement (CR-107)."""
+    return f"{COHORT_PREFIX}{r['rung']}" + (f"_{r['label']}" if r.get("label") else "")
 
 
 def _population_cohorts(w) -> dict:
@@ -140,12 +146,12 @@ def test_24f_the_realm_seats_exactly_the_authored_rows_beside_an_unchanged_cast(
     rows = cohort_rows()
     cohorts = _population_cohorts(realm)
     assert rows, "the file is empty; every assertion below would pass over nothing"
-    assert set(cohorts) == {f"{COHORT_PREFIX}{r['rung']}" for r in rows}, (
+    assert set(cohorts) == {_row_id(r) for r in rows}, (
         "the world's cohorts are not the file's rows -- something minted one, or dropped one")
     lives = world_q.residence_of(realm)
     stands = world_q.home_of(realm)
     for r in rows:
-        pid = f"{COHORT_PREFIX}{r['rung']}"
+        pid = _row_id(r)
         assert cohorts[pid].weight == r["weight"], f"{pid}: weight is not the authored one"
         assert lives[pid] == stands[pid] == r["rung"], (
             f"{pid} lives at {lives.get(pid)!r} and stands at {stands.get(pid)!r}, not at its row's "
@@ -325,7 +331,7 @@ def test_24f_falsifier_in_dearth_the_office_holder_keeps_his_body_and_the_cohort
             f"{cohort}, the population of {rung}, is in the same dearth and its body did not move")
         assert w._subsistence_shortfall[cohort] == _want(w.persons[cohort].weight, w.fixtures), (
             "the cohort's shortfall is not its whole weighted want on an empty ladder")
-        lost = arm * sum(w._subsistence_shortfall[cohort].values())
+        lost = int(arm * sum(w._subsistence_shortfall[cohort].values()) / w.persons[cohort].weight)    # B98.31: `hunger_loss` ships `per_head`, so the cohort's loss is divided by its weight
         assert w.persons[cohort].body == max(0, before[cohort] - lost), (
             f"{cohort} fell {before[cohort]} -> {w.persons[cohort].body} at arm {arm}; the live "
             f"arm's arithmetic says {max(0, before[cohort] - lost)}")
@@ -389,21 +395,24 @@ def test_rem52_the_shipped_arm_falls_every_short_cohort_by_step_times_its_shortf
     short = set(w._subsistence_shortfall) & set(cohorts)
     assert short, "the season recorded no cohort short; the arm has nothing to fall"
     tended = {c.subject for e in w.log if e.kind == "body.tended" for c in e.changes}
+    put_down = {c.subject for e in w.log if e.kind == "riot.put_down" for c in e.changes}   # B38.84: a riot put down wounds the cohort beyond the hunger's fall, so its body is not this arm's arithmetic
     checked, fell = 0, 0
     for pid in sorted(short):
-        lost = SHIPPED_ARM * sum(w._subsistence_shortfall[pid].values())
+        lost = int(SHIPPED_ARM * sum(w._subsistence_shortfall[pid].values()) / w.persons[pid].weight)    # B98.31: `per_head`, divided by the cohort's weight
         body = w.persons[pid].body
         if pid in tended:
             assert body == scale, f"{pid}: tended but at {body}, not whole"
+        elif pid in put_down:
+            assert body < max(0, scale - lost), f"{pid}: put down at {body}, not below the hunger's fall"
         else:
             assert body == max(0, scale - lost), (
                 f"{pid}: body {body}, the shipped arm's arithmetic says {max(0, scale - lost)}")
             fell += 1
         checked += 1
     assert checked == len(short) and fell >= 1, (checked, fell)
-    lowest = min(w.persons[pid].body for pid in cohorts)
+    lowest = min(w.persons[pid].body for pid in cohorts if pid not in put_down)
     # the home's falsifier, re-derived at the shipped step: the lowest cohort stands at scale - step * (its want)
-    assert lowest == scale - SHIPPED_ARM * max(sum(_want(cohorts[pid].weight, w.fixtures).values()) for pid in short), (
+    assert lowest == scale - max(int(SHIPPED_ARM * sum(_want(cohorts[pid].weight, w.fixtures).values()) / cohorts[pid].weight) for pid in short), (   # B98.31: `per_head`
         f"the lowest cohort body is {lowest}")
     assert lowest < scale
 
@@ -430,7 +439,10 @@ def test_24f_drain_guard_a_cohort_draws_stock_on_the_built_realm_and_matter_is_c
     barrier is exactly `before - drawn + produced` -- so the draw moved real units out of real
     larders, not merely a number in a record. PINNED TO `endowment_mode` `uniform` (B12a.54): its first draw finds no stock anywhere and its second is in
     surplus only where every larder began empty."""
-    w = build_realm(0, fixtures=UNIFORM.sweep("subsistence_weight", SUBSISTENCE_X1))   # B12b.44: the second draw's surplus is sized at the x1 arm
+    # B12b.44: the second draw's surplus is sized at the x1 arm. B98.29: and with no year's spell (`season_spell_draw`'s control): the shipped spell draws a regional
+    # hardship for the year, and at seed 0 it lands on s_001..s_003 (six cohorts short, measured; with the spell off none is, at the 54 cohorts the 51 rows and the guards make),
+    # so "the realm is in surplus" is a precondition of this guard's draw and the weather is not what it observes (the drawing, the conservation).
+    w = build_realm(0, fixtures=UNIFORM.sweep("subsistence_weight", SUBSISTENCE_X1).sweep("season_spell_draw", ()))
     _matter(w)
     w.tick += 1
     seen: list = []
@@ -747,7 +759,8 @@ def test_se06_a_cohort_at_lowenskyst_holds_what_the_rule_yields_from_t3s_row(rea
     assert _agree(cohort.pursuits, _expected(0.5, 0.5)), cohort.pursuits
     assert abs(sum(cohort.pursuits.values()) - 1.0) < 1e-12
     assert cohort.pursuits["family"] == 0.0 and cohort.pursuits["individuality"] == 0.0
-    assert cohort.conviction == {}, "a cohort was given a creed nobody wrote"
+    row = next(r for r in cohort_rows() if _row_id(r) == cohort.id)
+    assert cohort.conviction == row["conviction"], "a cohort holds a creed other than its row's"
 
 
 def test_se06_the_poles_are_not_interchangeable_alpha_is_read_on_the_instrumental_pole(realm):
@@ -769,10 +782,10 @@ def test_se06_every_cohort_holds_a_vector_and_two_of_one_territory_are_identical
     by_terr: dict = {}
     for pid, p in cohorts.items():
         assert p.pursuits and set(p.pursuits) == set(PURSUITS), f"{pid} holds {p.pursuits!r}"
-        assert p.conviction == {}, f"{pid} holds a creed"
+        assert p.conviction == next(r["conviction"] for r in cohort_rows() if _row_id(r) == pid), f"{pid} holds a creed other than its row's"
         by_terr.setdefault(world_q.parent_of(realm, world_q.residence_of(realm)[pid]), []).append(p.pursuits)
         checked += 1
-    assert checked >= 37, f"only {checked} cohorts were checked; the file has 37 rows"
+    assert checked == len(cohort_rows()), f"only {checked} cohorts were checked; the file has {len(cohort_rows())} rows"
     assert any(len(v) > 1 for v in by_terr.values()), "no territory holds two cohorts; the identity claim is vacuous"
     assert all(v == [v[0]] * len(v) for v in by_terr.values()), "two cohorts of one territory differ"
     rows = temperament_rows()
@@ -848,7 +861,7 @@ def test_se06_control_without_the_block_the_realm_is_the_uniform_one(tmp_path, m
     _planted(tmp_path, monkeypatch, text[:text.index("temperaments:\n")] + text[text.index("# THE GUARD COHORTS"):])
     assert temperament_rows() is None
     uniform = build_realm(0)
-    assert len(_cohorts(uniform)) >= 37 and all(not p.pursuits and not p.conviction for p in _cohorts(uniform).values())
+    assert len(_cohorts(uniform)) >= len(cohort_rows()) and all(not p.pursuits for p in _cohorts(uniform).values())
     assert uniform.content_hash() != realm.content_hash(), "the block moved nothing"
     monkeypatch.undo()
     shipped = build_realm(0)

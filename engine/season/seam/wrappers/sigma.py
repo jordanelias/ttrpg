@@ -80,21 +80,22 @@ from ...data.fixtures import CASE_FILE_ARM
 from ...decision.decider import decides_for, make_decider
 from ...decision.options import containing_rung_of, treasury_of      # B12c.12: where the actor gives from, the two owners `_derive_operand` binds `from` by
 from ...data.arrangements import ARRANGEMENTS, CONTEXT, DISPOSAL, RITES, abridged, in_form
-from ...data.rosters import FAULT_LEVELS, deed_band_operands, GRADED_TASKS, STANCE_MAX
+from ...data.rosters import COVERT_KINDS, deed_band_operands, GRADED_TASKS, STANCE_MAX
 from ...data.rosters import TRIGGER_BANDS, band_reached, church_faction    # B21d.06: the band `church_reach` reads, and the Church
 from ...queries.person_q import believed_clock, holders_named                              # B21d.06: the Church party's own believed CI
 from ...queries.person_q import telling_hearers                          # B25.06: the hearers a speaker's own ledger places with him (`dissent`)
 from ...data.rosters import mints_what_it_says                            # B25.06: a row that mints what it says is opposed by the room
 from ...data.requires import READS_OTHERWISE_STEM                       # B25.16: the stem a reading of a writ's terms asks (`_construes`)
 from ...data.rosters import (AUTHORITY_BY_FACTION, DIFFICULTY_LEVELS, GROUNDS, ISSUE_RUNGS, MATTERS, PROCEEDING_ENDS, PROCEEDING_MOVES,
-                             RUNG_KINDS, matter_of_record)
-from ...data.rosters import ACT_WHEN_KEYS, FACTION_BY_PROP, capability_rows, obstacle_bound, require_use_site, roster, when_holds
-from ...data.verbs import DELIVERY_SOURCED, OWN_STANCE_DECLINES, BACKED_VERBS, FORM_INQUIRY, LARDER_CLASS, NEEDY_CLASS, OCCUPIED_CLASS, PROCEEDS_DOCKET, RESENTED_CLASS, SAID_KEY, SOCIAL_ROLL_PROVIDER, VERB_CAPABILITY, VERB_TABLE, WORN_CLASS, WOUNDED_CLASS, _OPENERS_FROM_EFFECTS
-from ...epistemic import NOTICE_ROLL, trail_concealment
+                             RUNG_KINDS, STAKES_KEY, matter_of_record)
+from ...data.rosters import ACT_WHEN_KEYS, FACTION_BY_PROP, RESTRAINT_KINDS, capability_rows, obstacle_bound, require_use_site, roster, when_holds
+from ...data.verbs import CHOICE_SOURCED, VOCATION_SOURCED, DELIVERY_SOURCED, OWN_STANCE_DECLINES, BACKED_VERBS, FORM_INQUIRY, LARDER_CLASS, NEEDY_CLASS, OCCUPIED_CLASS, PROCEEDS_DOCKET, RESENTED_CLASS, SAID_KEY, SOCIAL_ROLL_PROVIDER, VERB_CAPABILITY, VERB_TABLE, WORN_CLASS, WOUNDED_CLASS, _OPENERS_FROM_EFFECTS
+from ...data.verbs import RESTIVE_CLASS                                   # v16 B38.84: the riot-place class `_rises_at_a_place` reads
+from ...epistemic import NOTICE_ROLL, place_concealment, trail_concealment
 from .edge import CAPABILITY, EDGE, _capability_levels, _edge_levels  # (moved: see edge.py)
 from ...gaps import InstrumentDefect, Unspecified
 from ...loop.sides import _contests_of, seat_named_by, sides_of
-from ...queries.person_q import (BEARING_PARTS, OPINION_MAX, believed_capability, believes, bearing, claim_origin, conflict, contradicts, false_items, held_cites, holds_dispute, proof_kind, stance_toward,
+from ...queries.person_q import (BEARING_PARTS, grievance_fade, OPINION_MAX, believed_capability, believes, bearing, claim_origin, conflict, contradicts, false_items, held_cites, holds_dispute, proof_kind, stance_toward,
                                  strain_carried, takes_side, tie)
 from ...queries.person_q import care as person_care
 from ...queries.person_q import HOLD_CLOSE_KINDS, HOLD_OPEN_KINDS, legitimacy      # B32.14: a claim's room reads `legitimacy`; a recall is a row that only closes a hold
@@ -600,7 +601,7 @@ def advantage_sigma(fx: Any, operands: dict) -> float:
 # (`rosters.yaml: grounds`). They decide which grounds BACK an act with a hearer (`_backed`, `Present.backed`), where `fit_level` alone sizes what a ground is worth.
 # ---------------------------------------------------------------------------------------------
 def _when_cites(w: Any, ctx: Any, hearer: Any, kind: str) -> bool:
-    """`cites: <matters member>`: the act cites at least one held item of `kind` (`world_q.cited_kinds`, carried as `ctx.cited`)."""
+    """`cites: <matters member>`: the act cites at least one held item of `kind` (`world_q.hearing_terms`, carried as `ctx.cited`)."""
     return kind in ctx.cited
 
 
@@ -623,7 +624,7 @@ def _when_consequence_held(w: Any, ctx: Any, hearer: Any, want: bool) -> bool:
     judge.ledger = arguer.ledger
     fx = w.fixtures
     return holds_dispute(judge, subject, fx.get("scar_weight_shift"), fx.get("sworn_bond"), fx.get("deed_counterparty"), fx.get("scar_hold"),
-                         fx.get("scar_primary_mass"), fx.get("kin_bond")) == want
+                         fx.get("scar_primary_mass"), fx.get("kin_bond"), grievance_fade(fx, w.tick)) == want
 
 
 def _when_creed_committed(w: Any, ctx: Any, hearer: Any, want: bool) -> bool:
@@ -705,6 +706,39 @@ def precedence_net(w: Any, a: Any, rng: Draw) -> float:
     return entry.fn(replace(contest_input(w, [a.actor], verb=a.verb, via=a.via), leverage=0.0), rng).net
 
 
+# B37.14 (`HAP_C` "Getting to him is a draw"): the verb whose pool is the attacker's covert skill, "the skill `conceal` reads".
+COVERT_VERB = "conceal"
+
+
+def access_margin(w: Any, actor: str, rung: str, rng: Draw) -> Margin:
+    """B37.14 (`HAP_C` "Getting to him is a draw", A-16, A-30): THE MARGIN OF ONE ACCESS DRAW -- an attacker getting past whoever
+    guards the man he means to attack, at `rung` (the target's place). Rolled by the module entry `NOTICE_ROLL`, as `precedence_net`
+    rolls, on the input `contest_input` builds for `COVERT_VERB` (his own pool for the skill it reads, `pool.py::faculty`; nobody
+    opposite, so the module's stand-in), with the one obstacle form's member 1 at the level `Fixtures guard_ob` names (sized by
+    `difficulty_ob`) in place of that verb's own level, and member 22 `watch` in its guard reading: `guard_weight` at the place
+    (`_watch_term`: `watch_step x` the weight, not listed at `watch_step` 0), the attacker himself left out (`besides`: he does not
+    guard against himself where he is sworn to a seat present there). `rng` is the caller's keyed `Draw`,
+    `H(seed, tick, actor, "access:" + act id)`; the band is the caller's (`degree_from_net` on the margin). Refused (`Unspecified`)
+    where no driver registered the entry, as `precedence_net` is."""
+    entry, refusal = entry_for(None, _PROVIDER, NOTICE_ROLL)
+    if entry is None:
+        raise Unspecified(f"an access draw reaches {NOTICE_ROLL!r}, which MODULE_ENTRIES does not hold: {refusal['why']}", "S39.4",
+                          needs="a SeasonDriver constructed before the fold (the registrar fills MODULE_ENTRIES)",
+                          law="B37.14 -- the host draws through the module's entry and rolls nothing itself (S27.2)")
+    fx = w.fixtures
+    inp = contest_input(w, [actor], verb=COVERT_VERB)
+    watch = _watch_term(fx, {"watch": guard_weight(w, rung, besides=actor)}).get("obstacle_operands", ())
+    return entry.fn(replace(inp, difficulty=fx.get("difficulty_ob")[fx.get("guard_ob")],
+                            obstacle_operands=tuple(inp.obstacle_operands) + tuple(watch)), rng)
+
+
+def _skill_carried(verb: str, act: Any) -> "str | None":
+    """B22.13: the skill an act carries where its verb's row is one `rosters.yaml: vocation_sourced` names (`data/verbs.py::VOCATION_SOURCED`: the payload operand that holds it), else `None` (the verb's own
+    skill, `faculty`'s read). Read off the roster and never the verb's name."""
+    operand = VOCATION_SOURCED.get(verb)
+    return (act.payload or {}).get(operand) if operand is not None and act is not None and isinstance(act.payload, dict) else None
+
+
 def _read_social_roll(w: Any, claimants: list, *, verb: str = "",
                       subject: Optional[str] = None, room: Optional[str] = None,
                       examined: Optional[str] = None, effort: int = 0, via: Optional[str] = None,
@@ -770,6 +804,8 @@ def _read_social_roll(w: Any, claimants: list, *, verb: str = "",
         room_terms = dict(reception=reception(w, subject if toward == TOWARD_TO else claimants[0], audience, claimants[0]),
                           reception_gain=fx.get("reception_gain"),
                           proofs=0.0 if case is not None else proofs(w, claimants[0], subject, audience, admitted=_admitted_proofs(fx, docketed)))
+    if room is None and _calls_out(verb):                                       # B28.06 (S1-D §3; C3-C10, A-25): the witnesses' favourable regard of a challenger is `favour`
+        room_terms = dict(reception=reception(w, claimants[0], _witnesses_of(w, claimants[0], subject), claimants[0]), reception_gain=fx.get("reception_gain"))
     doc = w.records.get(examined) if examined is not None else None
     # NOBODY OPPOSES HIMSELF (v10 CP-T05-02 (ii), AM-D-02): a subject who IS the actor (the self-plea,
     # `speak {subject: himself}`) brings no opposition -- his own score is not an obstacle to himself --
@@ -781,10 +817,11 @@ def _read_social_roll(w: Any, claimants: list, *, verb: str = "",
     actor = w.persons[claimants[0]]
     rows = _social_rows()
     roles = {r.role for r in rows}
+    skill = _skill_carried(verb, act)                                           # B22.13: a row `vocation_sourced` names is rolled on the skill the ACT carries (`train`'s `kind`), read off the roster, not the verb's own; and the subject of such a row is the one TAUGHT, no party opposite him (the obstacle's terms price the lesson)
     opposition = None
-    if "opposes" in roles and subject != claimants[0]:
+    if "opposes" in roles and subject != claimants[0] and skill is None:
         opposition = _opposing(w, opposite, verb)
-    pool = faculty(w, actor, verb) if "dice" in roles else 0
+    pool = faculty(w, actor, verb, skill=skill) if "dice" in roles else 0
     # THE `capability` SOURCE'S ROWS (B05.10): each `edge` row of the site whose `when` holds, with the value its side holds. A subject
     # who is the actor, or is no person, is read for nothing (nobody opposes himself).
     other = w.persons.get(opposite) if opposite and opposite != claimants[0] else None
@@ -809,15 +846,21 @@ def _read_social_roll(w: Any, claimants: list, *, verb: str = "",
     if _mends_a_fabric(verb):                                                   # B12c.07: a mending is made harder by how far down the fabric stands (OBS member 27)
         site = w.sites.get(subject)
         counts.update(ruin=0 if site is None else _floors_above(fx, site.kind, site.condition))
-    if _ruins_a_town(verb):                                                     # B22.31: a razing is made harder by how much of the town's fabric still stands (OBS member 27, reused)
+    if _occupied_row_writes(verb, "Rung.exists"):                               # B22.31: a razing is made harder by how much of the town's fabric still stands (OBS member 27, reused)
         counts.update(ruin=_fabric_standing(fx, w, subject))
+    if _occupied_row_writes(verb, "Tenure.since"):                              # B23.04: a seizure is made harder by the sworn weight at the place (OBS member 22, reused)
+        counts.update(watch=guard_weight(w, subject) if subject in w.rungs else 0)
     if _guards_a_fabric(verb):                                                  # B12c.08: a sabotage is made harder by the sworn weight at the fabric's rung (OBS member 22)
         site = w.sites.get(subject)
         counts.update(watch=0 if site is None else guard_weight(w, site.rung))
+    if _rises_at_a_place(verb):                                                 # B38.84: a riot is made harder by the walls of the place it rises in (`garrison`)
+        counts.update(garrison=_world_q.fortification_of(w, subject) if subject in w.rungs else 0.0)
     if _carries_a_store(verb):                                                  # B12c.12: a store move is made harder by how far it is carried (OBS member 20)
         counts.update(distance=_carriage_of(w, actor, via, subject))
     if _takes_from_a_larder(verb):                                              # B12c.13: a requisition is made harder by how much of the larder it asks (OBS member 5)
         counts.update(stake_thirds=_stake_thirds_of(w, claimants[0], subject, act))
+    if _ends_a_restraint(verb):                                                 # B32.26: a pardon weighs the heaviest restraint it would end on the seat it is exercised through (`stakes`)
+        counts.update(closes=_restraint_closed(w, subject, via))
     if _construes(verb):                                                        # B25.16: a reading of a writ is made harder by plain terms and an issuer he defers to (OBS members 24, 25)
         counts.update(clarity=_clarity_of(w, subject), deference=_deference_of(w, claimants[0], subject))
     if _tenders_a_document(verb):                                              # B28.02: a tender is made harder by terms the receiver takes ill (OBS member 19)
@@ -829,13 +872,16 @@ def _read_social_roll(w: Any, claimants: list, *, verb: str = "",
     if _opens_a_commit(verb):                                                   # B21b.18: an invitation to a plot is priced by what binds the man to its target
         counts.update(invitee_tie_to_target=_tie_to_target_of(w, claimants[0], subject), regard_of_target=_regard_of_target_of(w, claimants[0], subject))
     # B11.68 (`IS-B2-FI-07` (3)): an INQUIRY about a trail meets its doers' covers -- the strongest, once, beside the examined Record's own quality (the larger of the two).
+    # B12c.10 (`IS-B3-SE-06` (6)): and a SEARCH of a rung meets the covers its keepers hold on the hidden places below it (`epistemic.place_concealment`), the same one term.
+    inquiring = examined is not None and (GRADED_TASKS.get(verb) or {}).get("form") == FORM_INQUIRY
     concealed = max(doc.forgery_quality if doc is not None else 0.0,
-                    trail_concealment(w, examined, claimants[0]) if examined is not None and (GRADED_TASKS.get(verb) or {}).get("form") == FORM_INQUIRY else 0.0)
+                    trail_concealment(w, examined, claimants[0]) if inquiring else 0.0,
+                    place_concealment(w, examined, claimants[0]) if inquiring else 0.0)
     inp = _frame(fx, pool, opposition, concealed, room_terms, effort, verb, edge, circumstance, office,
                  docketed=docketed, heard=room is not None, regard=regard, bodies=bodies, counts=counts,
                  exhibits=_exhibits_of(w, case) if case is not None else (), side=_side_of(claimants[0], subject), reach=reach)
     levels = _levels_count(advantage_levels(fx, _advantage_operands(effort, edge, room_terms, office, regard, *bodies, reach=reach)))     # the same sources `leverage` summed (OBS §5)
-    read = {"dice": governing_score(w, actor, verb) + rank(actor, verb) if "dice" in roles else None, "opposes": opposition}   # the pool's own base (B05.25), not `score`
+    read = {"dice": governing_score(w, actor, verb) + rank(actor, verb, skill) if "dice" in roles else None, "opposes": opposition}   # the pool's own base (B05.25), not `score`
     chosen = {id(r): (value, levels_to_net_sigma(*_edge_levels(r, key, value))) for r, key, value in edge}
     chosen.update({id(r): (value, _circumstance_ob(fx, r, value)) for r, key, value in circumstance})
     return inp, tuple((r, *chosen[id(r)]) if id(r) in chosen else (r, read[r.role], None)
@@ -1080,6 +1126,21 @@ def _stakes_kind(fx: Any, verb: str, docketed: Optional[dict]) -> Optional[str]:
     return disposed if disposed in opened else None
 
 
+def _ends_a_restraint(verb: str) -> bool:
+    """DOES AN ACT OF `verb` END A RESTRAINT (B32.26)? Read off the row, never its name (`_strips_a_seat`'s shape): a won band emits a kind that ends a restraint
+    (`world_q.KNOWN_RESTRAINT_ENDED_KINDS`). `pardon` alone today."""
+    row = VERB_TABLE.get(verb)
+    return row is not None and bool(row.contests) and any(k in _world_q.KNOWN_RESTRAINT_ENDED_KINDS for ks in row.emits_by_degree.values() for k in ks)
+
+
+def _restraint_closed(w: Any, subject: Optional[str], via: Optional[str]) -> Optional[str]:
+    """THE HEAVIEST LIVE RESTRAINT KIND `subject` OWNS ON THE SEAT THE ACT IS EXERCISED THROUGH (B32.26): the kind of `RESTRAINT_KINDS` with the largest `Fixtures.stakes_ob` size, ties by the
+    kind's name; `None` where he owns none (the act then weighs nothing, as an act opening no kind does)."""
+    sized = w.fixtures.get("stakes_ob")
+    held = {t.kind for t in w.tenures if t.subject == subject and t.kind in RESTRAINT_KINDS and t.live and t.object == via}
+    return max(held, key=lambda k: (sized[k], k)) if held else None
+
+
 def _stakes_term(fx: Any, facts: dict) -> dict:
     """`stakes`: the weight of what the act would take or impose (OBS §2 member 5; T13 T4): `Fixtures.stakes_ob` of the Tenure kind the act opens
     (`_stakes_kind`: `arrest` opens `detain`; `determine` the kind its docketed row `disposes:`). Not listed where the act opens no such kind or the
@@ -1087,7 +1148,7 @@ def _stakes_term(fx: Any, facts: dict) -> dict:
     sized = fx.get("stakes_ob")
     if facts["verb"] in sized:     # B12c.13: a verb the table sizes by name weighs it per third of the stock it asks (`stake_thirds`, `_stake_thirds_of`), `requisition`'s
         return _weighing("stakes", float(facts.get("stake_thirds") or 0), float(sized[facts["verb"]]))
-    kind = _stakes_kind(fx, facts["verb"], facts.get("docketed"))
+    kind = facts.get("closes") or _stakes_kind(fx, facts["verb"], facts.get("docketed"))     # B32.26: an act that ends a restraint weighs the kind it ends (`_restraint_closed`)
     return _weighing("stakes", float(sized[kind]) if kind is not None else 0.0, 1.0)
 
 
@@ -1175,12 +1236,15 @@ def _mends_a_fabric(verb: str) -> bool:
     return row is not None and row.referent_class == WORN_CLASS
 
 
-def _ruins_a_town(verb: str) -> bool:
-    """DOES AN ACT OF `verb` RUIN A TOWN (B22.31)? `_mends_a_fabric`'s shape: read off the row's referent class, never a verb's name -- the row is offered to `Occupied`
-    (`data/verbs.py::OCCUPIED_CLASS`), so `ruin` (OBS member 27) is a term of its obstacle for it too, read as the fabric that STANDS ([ASSUMPTION; medium; Jordan to correct; revert: drop the term]:
-    `restore` reads the wear above a site's condition, which for a razing would make a worn town the harder one)."""
+def _occupied_row_writes(verb: str, marker: str) -> bool:
+    """IS `verb`'S ROW OFFERED TO `Occupied` (`data/verbs.py::OCCUPIED_CLASS`) AND DOES IT DECLARE THE WRITE `marker`? `_mends_a_fabric`'s shape: read off the row's class and
+    declared writes, never a verb's name. The class is shared (B23.04), so the write tells the rows apart:
+      * `Rung.exists` -- a RAZING, the row that ends the Rung (B22.31): `ruin` (OBS member 27) is a term of its obstacle, read as the fabric that STANDS
+        ([ASSUMPTION; medium; Jordan to correct; revert: drop the term]: `restore` reads the wear above a site's condition, which for a razing would make a worn town the harder one);
+      * `Tenure.since` -- a TAKING of title to a place its faction occupies (B23.04), the row that opens a `hold`: `watch` (OBS member 22, `world_q.guard_weight` of the place) is a
+        term of its obstacle [ASSUMPTION; medium; Jordan to correct; revert: drop the term]. Shipped at `watch_step` 0, the control, so the term reads 0 until it is tuned."""
     row = VERB_TABLE.get(verb)
-    return row is not None and row.referent_class == OCCUPIED_CLASS
+    return row is not None and row.referent_class == OCCUPIED_CLASS and marker in row.writes
 
 
 def _fabric_standing(fx: Any, w: Any, rung: Any) -> int:
@@ -1194,6 +1258,13 @@ def _guards_a_fabric(verb: str) -> bool:
     `Resented` (`data/verbs.py::RESENTED_CLASS`), so `watch` (OBS member 22, `world_q.guard_weight` of the site's rung) is a term of its obstacle and no other row's."""
     row = VERB_TABLE.get(verb)
     return row is not None and row.referent_class == RESENTED_CLASS
+
+
+def _rises_at_a_place(verb: str) -> bool:
+    """DOES AN ACT OF `verb` RISE AGAINST A PLACE'S WALLS (v16 B38.84; B38.51 §1)? `_guards_a_fabric`'s shape: read off the row's referent class, never a verb's name -- the row is
+    offered to `Restive` (`data/verbs.py::RESTIVE_CLASS`), so `garrison` (`world_q.fortification_of` of the subject rung) is a term of its obstacle and no other row's."""
+    row = VERB_TABLE.get(verb)
+    return row is not None and row.referent_class == RESTIVE_CLASS
 
 
 def _carries_a_store(verb: str) -> bool:
@@ -1376,7 +1447,7 @@ def _establishment_term(fx: Any, facts: dict) -> dict:
 def _dissenters_of(w: Any, actor: str, subject: Optional[str], verb: str, said: Any = None) -> int:
     """HOW MANY HEARERS PRESENT THE SPEAKER'S OWN LEDGER HOLDS AS BELIEVING THE CONTRARY (B25.06, OBS §2 member 13, S2B §1; F8: his own ledger, nobody else's). For a row
     that mints what it says (`mints_what_it_says`) and a subject: each person `h` his ledger places with him (`person_q.telling_hearers`, the one reader of whom a speaker
-    speaks before; `known` at the shipped arm) who TOLD him a value of a cell about the subject (`Claim.teller`, the told copy's last hop) that another claim he holds on
+    speaks before; `seen_since_move` at the shipped arm) who TOLD him a value of a cell about the subject (`Claim.teller`, the told copy's last hop) that another claim he holds on
     the same cell contradicts (same subject and predicate, another value). His ledger alone says what `h` believes, and what he says is his own reading of that cell, so
     a hearer on record for another value is one who holds the contrary. WHERE THE ACT CARRIES WHAT IT SAYS (`said`, `Act.payload["said"]`, fixed at CHOOSE), the contrary is read
     against THAT: a hearer who told him a value of the said cell other than the one said (so a hearer who told him the very value he now says dissents from nobody). Without
@@ -1442,14 +1513,14 @@ def _wound_term(fx: Any, facts: dict) -> dict:
 
 def _watch_term(fx: Any, facts: dict) -> dict:
     """`watch`: who is there to see or stop it (OBS §2 member 22; B12c.04, row 6; `sabotage`'s first; [ASSUMPTION; medium; Jordan to correct; revert: drop the member from
-    `rosters.yaml: obstacle_terms`]): `watch_step x` the count the row reads, `facts["watch"]` (0 where the builder read none). Not listed at `watch_step` 0 (the control, shipped)."""
+    `rosters.yaml: obstacle_terms`]): `watch_step x` the count the row reads, `facts["watch"]` (0 where the builder read none). Not listed at `watch_step` 0 (the control; 0.5 ships, B98.46)."""
     return _weighing("watch", float(facts.get("watch") or 0), fx.get("watch_step"))
 
 
 def _distance_term(fx: Any, facts: dict) -> dict:
     """`distance`: the farther a store is carried, the likelier it fails to arrive (OBS §2 member 20, U5c C-21; B12c.12, `14_VERBS_MATERIAL_B` §2, `transfer`'s; [ASSUMPTION; medium; Jordan to
     correct; revert: drop the member from `rosters.yaml: obstacle_terms` and `distance_step`]): `distance_step x` the count of `contain` edges on the ladder path from the giving rung to the
-    receiving one, `facts["distance"]` (0 where the builder read none). Not listed at `distance_step` 0 (the control, shipped)."""
+    receiving one, `facts["distance"]` (0 where the builder read none). Not listed at `distance_step` 0 (the control; 0.5 ships, B98.46)."""
     return _weighing("distance", float(facts.get("distance") or 0), fx.get("distance_step"))
 
 
@@ -1502,6 +1573,19 @@ def _deference_term(fx: Any, facts: dict) -> dict:
     return _weighing("deference", float(facts.get("deference") or 0.0), fx.get("deference_step"))
 
 
+def _calls_out(verb: str) -> bool:
+    """DOES AN ACT OF `verb` CALL A MAN OUT BEFORE WITNESSES (B28.06, S1-D §3)? -- a row whose act names a duel's stakes (`rosters.yaml: choice_sourced`'s `stakes`,
+    `data/verbs.py::CHOICE_SOURCED`), read off the roster and never a verb's name, so the witnesses' `favour` is a source of its roll and no other row's."""
+    return STAKES_KEY in CHOICE_SOURCED.get(verb, ())
+
+
+def _witnesses_of(w: Any, actor: str, subject: Optional[str]) -> tuple:
+    """THE PERSONS WHO SEE A MAN CALLED OUT (B28.06, S1-D §3; C3-C10): those present where the challenger stands (`world_q.presence` at his `place_of`), less the
+    challenger and the challenged -- the one is the target of their reception, the other's regard is the roll's own `regard` term, read once. `()` for a man with no place."""
+    at = place_of(w, actor)
+    return () if at is None else tuple(dict.fromkeys(x for x in presence(w, at) if x not in (actor, subject) and x in w.persons))
+
+
 def _tenders_a_document(verb: str) -> bool:
     """DOES AN ACT OF `verb` TENDER A HELD DOCUMENT TO ITS ADDRESSEE (B28.02, S1-B §1)? Read off `rosters.yaml: delivery_sourced` (`data/verbs.py::DELIVERY_SOURCED`), never a
     verb's name, so `unwelcome` (OBS member 19) is a term of its obstacle and no other row's."""
@@ -1519,14 +1603,14 @@ def _unwelcome_of(w: Any, receiver: Optional[str], act: Any) -> float:
     payload = getattr(act, "payload", None)
     rid = payload.get("subject") if isinstance(payload, dict) else None
     made = w.first_event_naming(rid) if p is not None and isinstance(rid, str) and rid in w.records else None
-    if made is None:
+    if made is None or made.kind in COVERT_KINDS:         # a covert deed (`record.forged`) is one only an inquiry uncovers: the receiver must not price what he cannot know
         return 0.0
     return max(0.0, -_lean(projected_axes(p), made.kind))
 
 
 def _unwelcome_term(fx: Any, facts: dict) -> dict:
     """`unwelcome`: a document whose terms the receiver takes ill is harder to hand him (OBS §2 member 19; B28.02, S1-B §1): `unwelcome_step x` the hostile half of his valuation
-    (`facts["unwelcome"]`, `_unwelcome_of`; 0 where the record's builder read none). Not listed at `unwelcome_step` 0 (the control, shipped)."""
+    (`facts["unwelcome"]`, `_unwelcome_of`; 0 where the record's builder read none). Not listed at `unwelcome_step` 0 (the control; 0.5 ships)."""
     return _weighing("unwelcome", float(facts.get("unwelcome") or 0.0), fx.get("unwelcome_step"))
 
 
@@ -1556,14 +1640,21 @@ def _grievance_of(w: Any, actor: Optional[str], referent: Optional[str]) -> tupl
 
 def _grievance_term(fx: Any, facts: dict) -> dict:
     """`grievance`: a large wrong is harder to let go (OBS §2 member 16; B28.05, S1-D §2): `grievance_step x` the size of what he holds against the referent (`facts["grievance"]`,
-    `_grievance_of`; 0 where the record's builder read none). Not listed at `grievance_step` 0 (the control, shipped)."""
+    `_grievance_of`; 0 where the record's builder read none). Not listed at `grievance_step` 0 (the control; 0.5 ships)."""
     return _weighing("grievance", float(facts.get("grievance") or 0.0), fx.get("grievance_step"))
 
 
 def _scar_term(fx: Any, facts: dict) -> dict:
     """`scar`: a wrong his scars sharpen is harder still (OBS §2 member 17; B28.05, S1-D §2): `grievance_step x` what his scars add to the size of the wrong (`facts["scar"]`,
-    `_grievance_of`). ONE STEP FOR BOTH MEMBERS: they part one quantity. Not listed at `grievance_step` 0, nor at `scar_weight_shift` 0 (both the control, shipped)."""
+    `_grievance_of`). ONE STEP FOR BOTH MEMBERS: they part one quantity. Not listed at `grievance_step` 0, nor at `scar_weight_shift` 0 (the control, which ships; `grievance_step` ships 0.5)."""
     return _weighing("scar", float(facts.get("scar") or 0.0), fx.get("grievance_step"))
+
+
+def _garrison_term(fx: Any, facts: dict) -> dict:
+    """`garrison`: the walls of the place a riot rises in (v16 B38.84; B38.51 §1, ruling 3's default [ASSUMPTION; medium; Jordan to correct; revert: drop the member from
+    `rosters.yaml: obstacle_terms` and `garrison_step`]): `garrison_step x` `world_q.fortification_of` of the subject rung (`facts["garrison"]`, in [0, 1]; 0 where the builder
+    read none, `contest_input` reading it for the row offered to `Restive`, `_rises_at_a_place`). Not listed at an unwalled place or at `garrison_step` 0."""
+    return _weighing("garrison", float(facts.get("garrison") or 0.0), fx.get("garrison_step"))
 
 
 #: Each member of `rosters.yaml: obstacle_terms` -> the ONE function that reads it: `fn(fixtures, facts) -> {record field: value}`. A member
@@ -1572,7 +1663,8 @@ OBSTACLE_TERMS = _bound_to({fn.__name__[1:-len("_term")]: fn for fn in (
     _even_term, _difficulty_term, _opposition_term, _standard_term, _stakes_term, _rank_gap_term, _regard_term, _reception_term,
     _capability_term, _cross_chain_term, _faction_power_term, _rival_tie_term, _opinion_of_faction_term, _invitee_tie_to_target_term, _regard_of_target_term,
     _ruin_term, _wound_term, _watch_term, _deed_band_term, _distance_term, _establishment_term, _dissent_term,
-    _clarity_term, _deference_term, _unwelcome_term, _grievance_term, _scar_term)},
+    _clarity_term, _deference_term, _unwelcome_term, _grievance_term, _scar_term,
+    _garrison_term)},      # v16 B38.84
                            "obstacle_terms", members=obstacle_bound("host"))
 
 PROCEEDING_ROLE = "social_contest.proceeding"   # the composition row whose module supplies the `bound: module` members (registered at B24p.12)
@@ -1658,11 +1750,6 @@ QUERY_ENTRIES = ((OBSTACLE_ROLE, "query"), (PROOF_LEVELS_ROLE, "query"), (BENCH_
 def _composed_obstacle(inp: SocialContestInput) -> float:
     """The obstacle the module composes for `inp`, reached by the `social_contest.obstacle` composition row (its pair's first)."""
     return composition.require(OBSTACLE_ROLE)(inp)[0]
-
-
-def _composed_terms(inp: SocialContestInput) -> tuple:
-    """The obstacle's named terms for `inp` (`roll.py::obstacle`'s pair's second), reached by the same row as `_composed_obstacle`."""
-    return composition.require(OBSTACLE_ROLE)(inp)[1]
 
 
 def _odds_of_input(inp: SocialContestInput) -> Optional[tuple]:
@@ -1900,9 +1987,10 @@ def odds_of(w: Any, act: Any, *, believer: Any = None,
     # B25.04: AN ACT ON A SEAT IS OPPOSED BY THE HOLDER THE BELIEVER'S OWN LEDGER NAMES (`_opposite_of`, as the dealt roll reads it), so his estimate opposes by that man's skill as he
     # holds it, not by the stand-in alone; an utterance's (`None`) and any other subject's stay the subject.
     opposite = _opposite_of(w, believer.id, subject, act.verb, believed=True) or subject
+    skill = _skill_carried(act.verb, act)       # B22.13 close: the skill the ACT carries, as the dealt roll reads it, and then nobody opposite (`_read_social_roll`)
     inp = believed_input(believer, act.verb, opposite, w.fixtures,
-                         pool=faculty(w, believer, act.verb),
-                         person_subject=bool(opposite) and opposite in w.persons,
+                         pool=faculty(w, believer, act.verb, skill=skill),
+                         person_subject=skill is None and bool(opposite) and opposite in w.persons,
                          examined_record=examined is not None and examined in w.records,
                          room=believed_room if case is None or believed_room is None else {**believed_room, "proofs": 0.0},
                          heard=room is not None, effort=effort, office=_seat_modifier(w, act.via, room),
@@ -1980,7 +2068,7 @@ def resolve(w: Any, claimants: list, causes: list, prize: Any, *, rng: Draw,
     room (`proceeding_input`), calls the entry the composition row `social_contest.proceeding` names, holds its return to an `Outcome` of
     `Margin` verdicts and reads the act's record off it (`act_band`). `prize`, `rung`, `module_entry` and `via` are not read on that path.
     `arranger` and `rig` (B24p.24) are the arrangement the docket gave the sitting (`arranged_by`), read by the builder on that path alone. `first_heard` (B24.26) is
-    `world_q.answers_first` of the act, read on that path alone. `cited` (B24.35) is `world_q.cited_kinds` of the act, read on that path alone. `answered_over` (B24.43) is `world_q.answered_over` of the act, read on that path alone.
+    `world_q.hearing_terms` of the act, read on that path alone. `cited` (B24.35) is `world_q.hearing_terms` of the act, read on that path alone. `answered_over` (B24.43) is `world_q.hearing_terms` of the act, read on that path alone.
 
     `host` (v10 REM-31) is accepted and NOT USED HERE: the seam's call is uniform, and only the
     personal-combat provider has a PLAYABLE mode (`seam/wrappers/combat.py::resolve`).
@@ -2116,11 +2204,11 @@ PROCEEDING_SETTINGS = (
     # the host
     "start_step", "presume_step", "power_scale", "strain_fade", "recuse_at",
 )
-#: THE SIX SETTINGS THE HEARING'S BOARD READS (B24.06, HEAR_B edit 10; `H-216`, `H-662` to `H-664`; B24.19, `H-666`; B24.26, `H-668`), beside the fifty-four: the closing draw's
-#: `proof_level` (one per whole unit of net standing weight) and `fault_step` (one per level owed), an `answer`'s `answer_ob` (its difficulty) and `answer_step`
+#: THE FIVE SETTINGS THE HEARING'S BOARD READS (B24.06, HEAR_B edit 10; `H-216`, `H-663`, `H-664`; B24.19, `H-666`; B24.26, `H-668`), beside the fifty-four: the closing draw's
+#: `proof_level` (one per whole unit of net standing weight), an `answer`'s `answer_ob` (its difficulty) and `answer_step`
 #: (the weight term), `evidence_cap` (what corroboration may gain, read by `evidence.standing`) and `first_heard_ob` (what an answer to an item first heard adds).
 #: Not V2's settings, so not in `PROCEEDING_SETTINGS`; `proceeding_dials` names both tuples.
-HEARING_SETTINGS = ("proof_level", "fault_step", "answer_ob", "answer_step", "evidence_cap", "first_heard_ob")
+HEARING_SETTINGS = ("proof_level", "answer_ob", "answer_step", "evidence_cap", "first_heard_ob")
 
 
 def proceeding_dials(fx: Any) -> Any:
@@ -2129,12 +2217,11 @@ def proceeding_dials(fx: Any) -> Any:
     the `social_roll` site's `dice` row), `pool_default` and `opposition_rate` -- and the attribute scale's three numbers
     (`descriptors.ATTRIBUTE_FLOOR` and `ATTRIBUTE_CEILING`, and `pool.attribute_midpoint()`, the one mid-point), sixty-one names in all,
     as a read-only mapping (sixty-five with B24.06's four). The fold's `fold_*` coefficients are not in it. `proceeding_input` (B24p.13) reads it and adds the two rosters
-    the module is handed (`moves`, `reads`), which are not settings. B24.06 adds the four `HEARING_SETTINGS` the board reads (`Input.dials`, B24.05)."""
+    the module is handed (`moves`, `reads`), which are not settings. B24.06 adds the five `HEARING_SETTINGS` the board reads (`Input.dials`, B24.05)."""
     pool_add, pool_floor = pool_pair(fx)
     d = {name: fx.get(name) for name in PROCEEDING_SETTINGS + HEARING_SETTINGS}
     d.update(pool_add=pool_add, pool_floor=pool_floor, pool_default=fx.get("pool_default"), opposition_rate=fx.get("opposition_rate"),
-             attribute_mid=attribute_midpoint(), attribute_floor=descriptors.ATTRIBUTE_FLOOR, attribute_ceiling=descriptors.ATTRIBUTE_CEILING,
-             fault_levels=FAULT_LEVELS)       # not a setting but a roster the module is handed (`rosters.yaml: proceeding_faults.levels`), as `moves` and `reads` are
+             attribute_mid=attribute_midpoint(), attribute_floor=descriptors.ATTRIBUTE_FLOOR, attribute_ceiling=descriptors.ATTRIBUTE_CEILING)
     return MappingProxyType(d)
 
 
@@ -2145,10 +2232,11 @@ def proceeding_dials(fx: Any) -> Any:
 # (the precedent `contest_input` sets: F8). `resolve(proceeds=...)` calls it, for a verb row that carries `proceeds:` (B24p.19).
 # ---------------------------------------------------------------------------------------------------------------------
 
-#: `[HOOK]` THE CONTEXT'S THREE CARRIERS (V2 p2 §A.3's rule: a layer with no carrier is a key of the context table read as its control
-#: until one exists). No tree field names an era of faith or trade, the regime in force, or the kind of an open strife flow
-#: (`world_q.open_era` names the flow, not its kind `[UNVERIFIED]`), so each reads its plain row; `arrangements.yaml: context` holds the rest.
-ERA, REGIME, STRIFE = "plain", "crown", "peace"
+#: `[HOOK]` THE CONTEXT'S CARRIERS (V2 p2 §A.3's rule: a layer with no carrier is a key of the context table read as its control
+#: until one exists). The constitution in force is read, not carried: `world_q.constitution_in_force` (B51.01), and the strife the era stands under is read at `Fixtures
+#: court_reads_strife` (B51.06, `world_q.strife_in_force`); `STRIFE` is its control and the row where no mapped condition stands. No tree field names an age of faith or
+#: trade (R-7: no emitter exists for `age_of_faith` or `mercantile`), so the age reads its plain row; `arrangements.yaml: context` holds the rest.
+AGE, STRIFE = "plain", "peace"
 
 _SIX = ("focus", "reason", "attunement", "presence", "grace", "will")      # the six attributes a `Present` carries, by the module's names
 
@@ -2177,7 +2265,7 @@ class _Sitting(NamedTuple):
     presume: float
     rank_key: Optional[str]
     lean: Optional[tuple] = None     # B24.11: `((member, signed live commits on the motion), ...)` of a `declared` sitting (`world_q.declared_votes_by_member`), else `None`
-    cited: tuple = ()                # B24.35: the `matters` kinds the act's cited items are (`world_q.cited_kinds`), what `cites` reads
+    cited: tuple = ()                # B24.35: the `matters` kinds the act's cited items are (`world_q.hearing_terms`), what `cites` reads
     verb: str = ""                   # B24.35: the act's verb, which `_backed` asks `rosters.yaml: backed_verbs`
 
 
@@ -2219,14 +2307,6 @@ def _power(w: Any, pid: str, regime: dict) -> tuple:
     rank = _rung_ordinal(w, top)
     modifier = 2.0 * sigma_level(top.modifier) if top.modifier else 0.0
     return rank + modifier + regime["power"].get(AUTHORITY_BY_FACTION.get(top.faction), 0.0), rank
-
-
-def _lawful(regime: dict, row: dict) -> bool:
-    """A regime's `unlawful` names rites or rows; it is keyed on the row requested, and a rite it names stays lawful in a row of the regime's
-    own authority (the one it weighs most; none where it weighs two alike) (V2 p4 §L 12)."""
-    top = max(regime["power"].values())
-    own = [a for a, x in regime["power"].items() if x == top]
-    return row["id"] not in regime["unlawful"] and not (row["rite"] in regime["unlawful"] and row["authority"] != (own[0] if len(own) == 1 else None))
 
 
 def _rite_of(fx: Any, verb: str, row: dict, effort: int, regime: dict, strife: dict) -> Rite:
@@ -2325,9 +2405,9 @@ def _false_word(w: Any, p: Any, act: Any) -> Any:
     """S-R04.c3.07 (PR #687 SCPC-2): THE FALSE WORD `p` BRINGS TO THE SITTING HIS ACT OPENED -- the `Said` the act carries (`Act.payload["said"]`, fixed at
     CHOOSE, `loop/witness.py::_told_content`'s read) where `p` is its actor and the entry it proceeds under names item `false` (`world_q.proceeding_row`,
     the one reader of which entry holds), else `None` (`false_items` then reads his `believes`). Read-only."""
-    if act is None or p.id != act.actor or not isinstance(act.payload, dict) or act.payload.get("said") is None:
+    if act is None or p.id != act.actor or not isinstance(act.payload, dict) or act.payload.get(SAID_KEY) is None:
         return None
-    return act.payload["said"] if _world_q.proceeding_row(w, act)[3] == "false" else None
+    return act.payload[SAID_KEY] if _world_q.proceeding_row(w, act)[3] == "false" else None
 
 
 def _ballot_start(fx: Any, signed: int, modifier: Optional[str]) -> float:
@@ -2423,9 +2503,9 @@ def proceeding_input(w: Any, claimants: list, *, verb: str, subject: Optional[st
 
     `seen` (B24p.14) is the persons as a READER sees them, `{id: Person}`, each `Present` built from his entry where it has one and from the
     world's otherwise: who sits, who is a party and what is public (seats, ties, weight) are the world's either way; the believed odds
-    (`believed_proceeding_odds`) pass the chooser's picture of the others. `first_heard` (B24.26) is `world_q.answers_first` of the act: the speech answers an item the room heard first,
-    and meets the `first_heard` term (`Input.first_heard`). `cited` (B24.35) is `world_q.cited_kinds` of the act: the proof kinds it cites, which `cites` (`WHEN_BACKING`) reads
-    into each hearer's `Present.backed`; the arguer of every speech of the sitting is the bearer, `claimants[0]`. `answered_over` (B24.43) is `world_q.answered_over` of the act: the weight the item it answers
+    (`believed_proceeding_odds`) pass the chooser's picture of the others. `first_heard` (B24.26) is `world_q.hearing_terms` of the act: the speech answers an item the room heard first,
+    and meets the `first_heard` term (`Input.first_heard`). `cited` (B24.35) is `world_q.hearing_terms` of the act: the proof kinds it cites, which `cites` (`WHEN_BACKING`) reads
+    into each hearer's `Present.backed`; the arguer of every speech of the sitting is the bearer, `claimants[0]`. `answered_over` (B24.43) is `world_q.hearing_terms` of the act: the weight the item it answers
     holds over its answer (`Input.answered_over`), which makes the abridged speech the sitting's `answer` (difficulty `answer_ob`, the `answer` term on this weight).
     THE CASE FILE (B24's close, R1; B24.20, B24.21): for a verb heard on the docket (`_heard_on_docket`) at `evidence_from: case_file`, the matter's filed exhibits
     (`_exhibits_of` of `case_file_for(topic)`, the file as `knower` knows it where a reader's odds are built, `believed_proceeding`) are `Input.exhibits`, on the sitting's
@@ -2435,7 +2515,8 @@ def proceeding_input(w: Any, claimants: list, *, verb: str, subject: Optional[st
     sitting no act opened (a hand-built room), which brings none.
     """
     fx = w.fixtures
-    era, regime, strife = CONTEXT["eras"][ERA], CONTEXT["regimes"][REGIME], CONTEXT["strife"][STRIFE]
+    in_force = _world_q.constitution_in_force(w)
+    era, regime = CONTEXT["ages"][AGE], CONTEXT["constitutions"][in_force]
     if not claimants:
         _refuse("absent", "a proceeding needs a bearer")
     fid = claimants[0]
@@ -2447,8 +2528,9 @@ def proceeding_input(w: Any, claimants: list, *, verb: str, subject: Optional[st
     gone = [x for x in (fid, aid, arranger) if x is not None and x not in w.persons]
     if gone:
         _refuse("absent", f"{gone[0]} is not in the world (a party or arranger who is gone)")
-    if not _lawful(regime, row):
-        _refuse("unlawful", f"{row['id']} is not lawful under {REGIME}")
+    if not _world_q.lawful(w, row, in_force):      # B51.02: the one owner of what a constitution forbids (a rite, a row); the refusal's text is unchanged
+        _refuse("unlawful", f"{row['id']} is not lawful under {in_force}")
+    strife = CONTEXT["strife"][(_world_q.strife_in_force(w) if fx.get("court_reads_strife") else None) or STRIFE]      # B51.06: the era's conditions, read once, after the refusals that need no era (`flows_in` replays the log); off, the constant
     venue = place_of(w, topic) or place_of(w, fid)         # [ASSUMPTION; Jordan to correct: the matter's place, not the actor's (the seam's own rule is the act's venue: loop/sides.py); basis: B24p.13's builder reads the matter's venue]
     floor = row["floor"] if regime["floor"] is None else regime["floor"]
     # B24.10, the engagement read (HEAR_B edit 6): until Batch B28 (`28_CORE_scene_access_A`) lands it, every attendee at the venue is present and free to

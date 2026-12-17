@@ -4,7 +4,7 @@
 Everything that turns a subsystem's return into the token `writes_at` / `emits_at` key on:
 `degree_of` (the dispatcher, which decides nothing), `combat_degree` (the fight's band read off the
 scene, the worst over its parties) and `party_degree` (one party's band, the walk both read),
-and the tree's single-owner ladder -- `_LADDER`, `degree_ladder()`, `ladder_error()`.
+and the tree's single-owner ladder -- `_LADDER`, `degree_ladder()`.
 
 ⚠ **`_LADDER` IS NOT RE-EXPORTED FROM `seam/__init__.py`, AND THAT IS DELIBERATE.** `degree_ladder()` reads
 it as this module's global, so a re-export would bind a snapshot in the package namespace that goes stale
@@ -81,11 +81,6 @@ _LADDER: tuple = (degree_from_net, DEGREE_LABEL)
 def degree_ladder() -> tuple:
     """`(degree_from_net, DEGREE_LABEL)` from the tree's owner (read at call time, so a test may swap `_LADDER`)."""
     return _LADDER
-
-
-def ladder_error() -> str:
-    """Why the ladder is unavailable: `""`, always (the owner is imported above). Kept for the callers that import it."""
-    return ""
 
 
 def party_degree(st: Optional[dict], wounded_above=None) -> str:
@@ -195,7 +190,17 @@ def field_degree(result: Any) -> str:
     only `net`/`ob`).
 
     The module returns no verdict and no four-way `degree` (B17.01 deleted that classification, which had no reader here):
-    `march` writes on its graded bands (Won, Lost, Drawn, Unopposed and, CP-T04-06, Invested)."""
+    `march` writes on its graded bands (Won, Lost, Drawn, Unopposed and, CP-T04-06, Invested).
+
+    B23.09 (AGG section 2; A-3, A-57, A-58, A-65 to A-70; C3-L12): WHICH END STATE PASSES THE LAND, read here once so `_eff_march` and `seize_place` agree:
+      * the defender routed and the aggressor did not -> `Won` -> may pass;
+      * the defender conceded (a retreat line reached, a `withdraw`, a surrender) and the aggressor stands -> `Won` (`b_out and not a_out`) -> may pass;
+      * the defender routed and then rallied at the end of the field -> `Won` (a rallied side is still the field's loser: the module grades it routed) -> may pass;
+      * both sides out, or neither, when the bouts run down -> `Drawn` -> stays with the defender (A-58);
+      * the aggressor routed or conceded -> `Lost` -> stays;
+      * several bouts -> the end state of the LAST bout, read once at the scene's end (the bout loop is the module's); a drawn first bout passes nothing;
+      * `besiege` met by a garrison -> `Invested` -> stays; nobody opposed the march -> `Unopposed` -> not a won battle.
+    "May pass" is the aggressor's choice after the field, never the field's write: he forms `seize_place`, occupies without seizing, or withdraws (A-66)."""
     if not isinstance(result, FieldOutcome):
         if result.get("unopposed"):
             return UNOPPOSED

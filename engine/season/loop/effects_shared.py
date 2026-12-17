@@ -3,6 +3,7 @@
 Holds `EFFECTS` itself and its `effect_for` decorator, the one operand reader
 (`_operand`), the shared §10-ladder refusal (`_decline_ascent`, used by `move`/`migrate`/`found`),
 the oblige-term pair (`_oblige_term`/`_new_oblige_term`, used by `oblige`/`determine`/`_renewals`),
+the custody-edge mint (`_detain_edge`, used by `capture`; `arrest` is owed the call),
 and the treasury-move trio (`_shift`/`_debit`/`_exercised_office`: `_shift` is used by `transfer`/`requisition`/`found`,
 `_debit` by `_shift` and `build`, `_exercised_office` by `requisition`/`_renewals`).
 Every domain file imports what it needs from here rather than re-declaring its own copy (CLAUDE.md
@@ -16,8 +17,9 @@ from typing import Optional
 
 from ..data.rosters import is_season_count, task_share
 from ..gaps import Forbidden, InstrumentDefect
-from ..state.carriers import Term
+from ..state.carriers import Tenure, Term
 from ..state.gate import NO_CHANGE
+from ..state.ids import H
 from ..trace_log import TRACE
 
 # ---------------------------------------------------------------------------
@@ -145,6 +147,16 @@ def _provisional_term(w: "World", a: "Act") -> Optional["Term"]:
     if n is None:
         return None
     return Term(w.tick + n, a.id)
+
+
+def _detain_edge(w: "World", a: "Act", prisoner: str, seat: str) -> Tenure:
+    """THE ONE MINT OF A CUSTODY EDGE (AUD-L01a-03): the `detain` Tenure `prisoner -> seat` an act opens, its id
+    `H(seed, tick, prisoner, "detain:<seat>:<act id>")`, open from this tick. `capture` (`effects_combat.py::_eff_capture`) mints
+    through it; `arrest` (`effects_information.py::_eff_arrest`) mints the same id by the same spelling and is owed the call
+    (S-R04.c3.02), which lives here, in the file both import, because `effects_combat` imports `effects_information` at its top.
+    Builds the edge and writes nothing: the caller's `Change` opens it. The kind is a LITERAL, so
+    `data/verbs.py::_derive_openers_from_effects` still reads `capture` as a `detain` opener through this helper."""
+    return Tenure(H(w.world_seed, w.tick, prisoner, f"detain:{seat}:{a.id}"), prisoner, seat, "detain", since=w.tick)
 
 
 def whole_amount(amount) -> bool:

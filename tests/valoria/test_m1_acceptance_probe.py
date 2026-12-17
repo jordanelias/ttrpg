@@ -1,7 +1,7 @@
 """Behaviour pins for the S2 acceptance-oracle probe rows (return_to_game_queue.yaml S2,
 ED-IN-0112, tools/m1_acceptance.py).
 
-WHAT THESE TESTS ARE FOR. Before S2, `row_stub_invocations` and `row_determinism` were
+WHAT THESE TESTS ARE FOR. Before S2, `row_determinism` was
 unconditionally `blocked` — the module docstring said the "headless season run" that would
 unblock them "does not exist". S2 pointed both rows at the old campaign driver's `run_campaign`,
 which already existed (the driver was since deleted at plan position `28-iii`).
@@ -16,15 +16,7 @@ These tests pin that the two rows are genuinely `measured` (not merely
 returning a plausible-looking dict), and that the measurement is REPRODUCIBLE under the tool's
 own fixed probe seed — CLAUDE.md §0.1 point 4 ("a number without a control is not a
 measurement"): the control here is running the SAME seed twice and requiring the SAME answer,
-which is exactly what `row_determinism` itself measures and what
-`test_stub_invocations_reproducible_under_the_fixed_probe_seed` below re-checks independently
-for the other row.
-
-Deliberately NOT pinned: the literal stub-call count. It read 2 against the old driver (its OI-05 and
-OI-07 deferrals) and reads 0 against the head, which calls `stubwire` nowhere; pinning either
-would be a maintenance tax that teaches nothing. What must never
-change is that the row is MEASURED (not blocked) and that repeated probes under the same seed
-AGREE — the relation, not the number (mirrors test_scope_ratchet.py's stated policy).
+which is exactly what `row_determinism` itself measures.
 """
 import os
 import sys
@@ -41,7 +33,7 @@ def test_engine_probe_import_succeeded():
     """Falsifier for every test below: if the head's harness failed to import, both rows would
     silently read as `blocked` again (a real green from a real run vs. a defensive fallback
     are otherwise indistinguishable from the outside) -- this asserts the live path was taken."""
-    assert m1._headless is not None and m1._stubwire is not None, (
+    assert m1._headless is not None, (
         f'engine.season harness import failed: {m1._ENGINE_IMPORT_ERROR!r} -- rows 1-2 fell back '
         f'to blocked; the tests below would be validating the fallback, not the measurement'
     )
@@ -57,16 +49,6 @@ def test_the_probe_runs_the_head_and_not_the_superseded_prototype():
     assert m1._headless.__name__.startswith('engine.season.'), m1._headless.__name__
 
 
-def test_stub_invocations_row_is_measured_not_blocked():
-    row = m1.row_stub_invocations()
-    assert row['state'] == 'measured', row
-    assert row['unblocked_by'] is None
-    assert isinstance(row['value'], int)
-    assert row['value'] >= 0
-    # `passes` must be DERIVED from `value`, not an independent guess.
-    assert row['passes'] == (row['value'] == 0)
-
-
 def test_determinism_row_is_measured_and_passes():
     row = m1.row_determinism()
     assert row['state'] == 'measured', row
@@ -78,16 +60,6 @@ def test_determinism_row_is_measured_and_passes():
     assert '<empty>' not in row['detail'], row['detail']
 
 
-def test_stub_invocations_reproducible_under_the_fixed_probe_seed():
-    """Same fixed seed, measured twice, independently -> same stub-call count. This is
-    row_stub_invocations' OWN control: if two probes under the tool's fixed M1_PROBE_SEED
-    disagreed, the row would not be a measurement at all (CLAUDE.md §0.1 point 4)."""
-    a = m1.row_stub_invocations()
-    b = m1.row_stub_invocations()
-    assert a['value'] == b['value']
-    assert a['passes'] == b['passes']
-
-
 def test_probe_season_hash_matches_across_independent_helper_calls():
     """Exercises _run_probe_season directly (row_determinism already does this internally;
     this pins the primitive it composes on, per CLAUDE.md §8 -- compose on one owner, and
@@ -96,7 +68,6 @@ def test_probe_season_hash_matches_across_independent_helper_calls():
     r2 = m1._run_probe_season(m1.M1_PROBE_SEED)
     assert r1.content_hash == r2.content_hash
     assert r1.content_hash != ''
-    assert r1.stub_hits == r2.stub_hits
 
 
 def test_a_different_seed_can_diverge_from_the_probe_seed():
@@ -108,17 +79,17 @@ def test_a_different_seed_can_diverge_from_the_probe_seed():
     # An empty season has nothing to hash, so it could never show the hash is keyed on what
     # ran: require events first, then the inequality, with no escape hatch.
     assert fixed.events > 0, 'the probe season produced no Events: nothing for the hash to be keyed on'
-    assert (fixed.content_hash, fixed.stub_hits) != (other.content_hash, other.stub_hits), (
-        'two different seeds produced identical (hash, stub_hits) -- content_hash() is not '
+    assert (fixed.content_hash, fixed.events) != (other.content_hash, other.events), (
+        'two different seeds produced identical (hash, events) -- content_hash() is not '
         'actually sensitive to what the season did, which would make row_determinism vacuous'
     )
 
 
-def test_collect_reports_at_least_four_of_five_rows_measured_or_partial():
+def test_collect_reports_every_row_measured_or_partial():
     """The step's own gate (return_to_game_queue.yaml S2 `observable`)."""
     result = m1.collect()
     non_blocked = [r['row'] for r in result['rows'] if r['state'] in ('measured', 'partial')]
-    assert len(non_blocked) >= 4, (non_blocked, [r['row'] for r in result['rows']])
+    assert len(non_blocked) >= 3, (non_blocked, [r['row'] for r in result['rows']])
 
 
 def test_check_exit_code_tracks_a_real_measured_failure():

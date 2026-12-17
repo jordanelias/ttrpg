@@ -92,13 +92,20 @@ def _world():
     return w
 
 
-def ev(w, eid, kind, subjects, actor=None, verb="tell", payload=None, tick=1):
+_DRAWN = object()
+
+
+def ev(w, eid, kind, subjects, actor=None, verb="tell", payload=None, tick=1, degree=_DRAWN):
+    """An Event on the log. B38.60: a kind that may conclude a strand (`W.CONCLUDING_KINDS`) carries a drawn `Success` unless a test says otherwise
+    (`degree=None` is a verb that resolved without a roll; a named degree is the roll's)."""
+    if degree is _DRAWN:
+        degree = "Success" if kind in W.CONCLUDING_KINDS else None
     causes = [ROOT]
     if actor is not None:
         aid = f"a_{eid}"
         w.acts.append(Act(id=aid, actor=actor, verb=verb, payload=payload or {}))
         causes = [aid]
-    e = Event(eid, kind, [P.apparatus_receipt(w, s, "set", "Event", "exists") for s in subjects], causes, tick)
+    e = Event(eid, kind, [P.apparatus_receipt(w, s, "set", "Event", "exists") for s in subjects], causes, tick, degree)
     w.log.append(e)
     return e
 
@@ -127,24 +134,25 @@ def test_two_realm_wide_events_while_an_era_is_open_read_as_one_era():
     fl = W.flows_in(w)
     assert len(fl.strands) == 2, fl.strands                         # they share no referent and no step
     assert all(s.rung == "R" for s in fl.strands)
-    assert len(fl.eras) == 1 and not fl.eras[0].concluded
-    assert set(fl.eras[0].strands) == {s.id for s in fl.strands} == {"e1", "e2"}
-    assert W.open_era(fl) is fl.eras[0]
+    quiet, era = fl.eras                                            # B38.57: the quiet reign before it, then the one troubled era
+    assert quiet.moves == () and era.conditions == ("troubled",) and not era.concluded
+    assert set(era.strands) == {s.id for s in fl.strands} == {"e1", "e2"}
+    assert W.open_era(fl) == era
 
 
 def test_a_terminal_move_with_no_open_referent_concludes_the_era_and_frees_the_slot():
     w = _world()
     ev(w, "e1", "field.lost", ["S", "S2"])
     open_only = W.flows_in(w)
-    assert W.open_era(open_only) is not None                        # the terminal missing: open
+    assert W.open_era(open_only).conditions == ("troubled",)        # the terminal missing: troubled still
     ev(w, "e2", "rung.ceded", ["S", "S2"], tick=2)                  # `concludes` kind, realm-wide, links by S
     fl = W.flows_in(w)
-    assert [e.concluded for e in fl.eras] == [True] and W.open_era(fl) is None
+    assert [e.concluded for e in fl.eras] == [True, True, False] and W.open_era(fl).conditions == ()
     (s,) = fl.strands
     assert W.concluded(w, s)
-    ev(w, "e3", "field.lost", ["S3", "S4"], tick=3)                 # a realm-wide event after: a new era
+    ev(w, "e3", "field.lost", ["S3", "S4"], tick=3)                 # a realm-wide event after: trouble again, a new era
     fl = W.flows_in(w)
-    assert [e.concluded for e in fl.eras] == [True, False]
+    assert [e.concluded for e in fl.eras] == [True, True, True, False] and fl.eras[-1].conditions == ("troubled",)
 
 
 def test_a_strand_never_concludes_on_its_own_opening_move():
@@ -160,10 +168,9 @@ def test_a_move_outside_the_realm_is_within_no_era():
     ev(w, "e1", "field.lost", ["F"])                                # on the foreign root
     fl = W.flows_in(w)
     assert len(fl.strands) == 1 and fl.strands[0].rung == "F"       # a strand of its own
-    assert fl.eras == ()                                            # foreign is never within an era
-    ev(w, "e2", "field.lost", ["S", "S2"], tick=2)                  # control: a realm-wide move opens one
-    (era,) = W.flows_in(w).eras
-    assert [m.event for m in era.moves] == ["e2"]
+    assert [e.moves for e in fl.eras] == [()]                       # foreign is never within an era: the one era holds nothing
+    ev(w, "e2", "field.lost", ["S", "S2"], tick=2)                  # control: a realm-wide move enters the era
+    assert [m.event for m in W.flows_in(w).eras[-1].moves] == ["e2"]
 
 
 def test_a_terminal_at_a_duchy_does_not_conclude_the_era():
@@ -173,7 +180,7 @@ def test_a_terminal_at_a_duchy_does_not_conclude_the_era():
     fl = W.flows_in(w)
     (s,) = fl.strands
     assert s.moves[-1].terminal and s.moves[-1].place != "R" and W.concluded(w, s)
-    assert [e.concluded for e in fl.eras] == [False]                # the strand ends; the era does not
+    assert [e.concluded for e in fl.eras] == [True, True, False]    # B38.57: the realm strand ends where its terminal move lands, so the era does
 
 
 def test_a_one_move_realm_wide_terminal_leaves_the_era_open():
@@ -183,7 +190,7 @@ def test_a_one_move_realm_wide_terminal_leaves_the_era_open():
     ev(w, "e1", "field.lost", ["S", "S2"])
     fl = W.flows_in(w, terminal=lambda e, a: True)
     assert fl.strands[0].moves[0].opens and not fl.strands[0].moves[0].terminal and fl.strands[0].moves[0].place == "R"
-    assert [e.concluded for e in fl.eras] == [False]
+    assert [e.concluded for e in fl.eras] == [True, False] and fl.eras[-1].conditions == ("troubled",)
 
 
 def test_a_later_linked_move_reopens_a_concluded_strand():
@@ -250,7 +257,7 @@ def test_incompatible_span_reads_a_true_pair_among_the_living_parties():
 @pytest.mark.parametrize("arm", ["detain", "docket", "at_war"])
 def test_an_open_referent_keeps_the_era_open(arm, monkeypatch):
     w, _, _ = _ceded_world()
-    assert W.open_era(W.flows_in(w)) is None                        # control: with nothing open it concludes
+    assert W.open_era(W.flows_in(w)).conditions == ()               # control: with nothing open it concludes
     if arm == "detain":
         w.add_tenure(Tenure("t_cr76_held", "p_low", "off_duke", DETAIN_KIND, 0))
     elif arm == "docket":
@@ -258,7 +265,7 @@ def test_an_open_referent_keeps_the_era_open(arm, monkeypatch):
     else:
         _fake_war(monkeypatch)
     fl = W.flows_in(w)
-    assert W.open_era(fl) is not None, arm
+    assert W.open_era(fl).conditions == ("troubled",), arm
     assert W.open_referents(w, fl.strands[0].parties, fl.strands[0].referents), arm
 
 
@@ -335,7 +342,7 @@ def test_a_taken_earlier_move_merges_the_strand_it_links_to():
     out = H.strands_block(w, 0, resolvable=frozenset())
     (line,) = [ln for ln in out if ln.startswith("    e_rec_1 ")]
     assert "opening rung.seized " in line, line
-    (era_line,) = [ln for ln in out if ln.startswith("  era ")]
+    era_line = [ln for ln in out if ln.startswith("  era ")][-1]
     assert era_line.endswith("opening kinds beneath: rung.seized"), era_line
 
 
@@ -371,12 +378,12 @@ def test_a_pulled_earlier_move_is_an_opening_move_and_never_closes_the_era():
     w.records["rec_1"] = Record("rec_1", "S4", "petition", subject_matter={"terms": "S3", "to": "p_high", "from": "S4"})
     ev(w, "e_rec_1", "petition.filed", ["rec_1"], actor="p_low", verb="petition", payload={"subject": "S3"}, tick=2)
     fl = W.flows_in(w)
-    assert len(fl.strands) == 1 and [(e.id, e.concluded) for e in fl.eras] == [("e1", False)]   # p1 parked
+    assert len(fl.strands) == 1 and [(e.id, e.concluded) for e in fl.eras] == [("era@built", True), ("e1", False)]   # p1 parked
     _petition(w, "rec_2", "p_mid", "S3", 3)
     fl = W.flows_in(w)
     (s,) = [s for s in fl.strands if s.id == "e_rec_1"]
     assert [m.event for m in s.moves] == ["e_rec_1", "e_rec_2"] and s.moves[0].place == "R"   # at the realm
-    assert [(e.id, e.concluded) for e in fl.eras] == [("e1", False)]
+    assert [(e.id, e.concluded) for e in fl.eras] == [("era@built", True), ("e1", False)]
     assert not s.moves[0].terminal
 
 
@@ -717,7 +724,7 @@ def test_holding_only_a_non_concluding_kind_he_reads_the_strand_open_while_concl
     code-level terminal is a joining kind outside `concludes` (`detention.ended`, a pardon's code)."""
     w = _world()
     ev(w, "e1", "field.lost", ["S"])
-    ev(w, "e2", "detention.ended", ["S"], tick=2)
+    ev(w, "e2", "detention.ended", ["S"], tick=2, degree="Success")      # B38.60: a drawn Success, the stand-in's terminal kind
     # the world's terminal test is code-level (`harness/strife.py::terminal_for`); a stand-in reads this kind as terminal
     (s,) = W.flows_in(w, terminal=lambda e, a: e.kind == "detention.ended").strands
     assert W.concluded(w, s)
@@ -1093,3 +1100,631 @@ def test_cr78_the_closed_set_stamps_an_office_and_refuses_a_record_a_strand_name
     assert w.class_of("off_duke") == "Office" and w.class_of("rec_1") == "Record"
     assert W.flow_stakes(w, p) == ("off_duke",), W.flow_stakes(w, p)  # ... and only the Office is a stake
     assert "rec_1" in W.flow_stakes(w, p, classes=W.FLOW_STAKE_CLASSES | {"Record"})
+
+
+# --- B38.57: the era -- who rules, whether the realm is troubled, and the turn rule ------------------------------------
+from engine.season.state.carriers import Office
+
+_SEAT = "off_king"                 # `rosters.yaml: factions.head_seat` for Valorsmark: a roster id, never renamed below
+
+
+def _crowned(holder="p_king", pre=""):
+    """`_world()` with `holder` holding the realm rung, committed to Valorsmark and seated on its head seat. `pre` prefixes
+    every id this builds that is not a roster's (the rename falsifier)."""
+    w = _world()
+    w.offices[_SEAT] = Office(_SEAT, "King", "R", ["issue"], faction="Valorsmark")
+    w.add_tenure(Tenure(f"{pre}t_commit", holder, "fac_valorsmark", "commit", 0))
+    w.add_tenure(Tenure(f"{pre}t_realm", holder, "R", "hold", 0))
+    w.add_tenure(Tenure(f"{pre}t_seat", holder, _SEAT, "hold", 0))
+    return w
+
+
+def _eras(w):
+    return W.flows_in(w).eras
+
+
+def _shape(eras):
+    return [(e.rule[0], e.conditions, len(e.moves), e.concluded) for e in eras]
+
+
+def test_there_is_always_one_era():
+    checked = 0
+    bare = _world()                                   # nobody holds the realm: no head seat to read
+    (era,) = _eras(bare)
+    assert era.rule[0] == "vacant" and era.conditions == () and era.opened_by is None and era.closed_by is None
+    assert not era.concluded and W.open_era(W.flows_in(bare)) == era
+    checked += 1
+    w = _crowned()
+    (era,) = _eras(w)
+    assert era.rule == ("held", "p_king") and era.opened_by is None
+    checked += 1
+    for n in range(1, 4):                              # control: a quiet log reads one era at every length
+        ev(w, f"q{n}", "field.lost", ["S"], tick=n)    # a settlement strand: no realm-rung strand, so no trouble
+        assert len(_eras(w)) == 1 and _eras(w)[0].conditions == (), n
+        checked += 1
+    assert checked >= 5
+
+
+def test_an_era_ends_when_the_head_seat_closes():
+    w = _crowned()
+    ev(w, "e_close", "tenure.closed", [_SEAT], tick=2)
+    first, second = _eras(w)
+    assert first.rule == ("held", "p_king") and first.concluded and first.closed_by == "e_close"
+    assert second.rule[0] == "vacant" and second.opened_by == "e_close" and not second.concluded
+    assert second.moves == ()                                       # `tenure.closed` joins a strand and starts none
+    w2 = _crowned()
+    ev(w2, "e_close", "tenure.closed", [_SEAT], tick=2)
+    w2.add_tenure(Tenure("t_new", "p_other", _SEAT, "hold", 3))
+    ev(w2, "e_open", "tenure.opened", ["t_new"], tick=3)
+    eras = _eras(w2)
+    assert [e.rule[0] for e in eras] == ["held", "vacant", "held"] and eras[2].rule == ("held", "p_other")
+    assert eras[2].opened_by == "e_open"
+    # control: a closing on another seat is no rule turn
+    w3 = _crowned()
+    ev(w3, "e_other", "tenure.closed", ["off_duke"], tick=2)
+    assert len(_eras(w3)) == 1
+
+
+def test_a_second_trouble_does_not_end_a_troubled_era():
+    w = _crowned()
+    ev(w, "e1", "field.lost", ["S", "S2"], tick=1)                  # a realm-wide strand opened by force
+    ev(w, "e2", "field.lost", ["S3", "S4"], tick=2)                 # a second, sharing nothing: of the era (R11)
+    quiet, troubled = _eras(w)
+    assert quiet.conditions == () and quiet.moves == () and quiet.closed_by == "e1"
+    assert troubled.conditions == ("troubled",) and troubled.opened_by == "e1"
+    assert [m.event for m in troubled.moves] == ["e1", "e2"] and not troubled.concluded
+
+
+def test_a_quiet_reign_ends_when_a_realm_strand_opens_by_force():
+    w = _crowned()
+    ev(w, "e0", "field.lost", ["S"], tick=1)                        # a settlement's own strand: quiet
+    ev(w, "e1", "field.lost", ["S2", "S3"], tick=2)                 # realm-wide: the realm is troubled
+    quiet, troubled = _eras(w)
+    assert [m.event for m in quiet.moves] == ["e0"] and quiet.conditions == () and quiet.closed_by == "e1"
+    assert troubled.opened_by == "e1" and troubled.conditions == ("troubled",) and troubled.rule == quiet.rule
+
+
+def test_two_petitions_do_not_trouble_the_realm():
+    w = _crowned()
+    _petition(w, "rec_1", "p_low", "S", 1)
+    _petition(w, "rec_2", "p_mid", "S", 2)
+    assert len(W.flows_in(w).strands) == 1                          # control: the movement exists
+    (era,) = _eras(w)
+    assert era.conditions == () and not era.concluded
+
+
+def test_the_last_condition_closing_ends_the_era():
+    """Today's rule, re-pinned: the troubled era ends at the terminal move that leaves no open referent, and that move is
+    the old era's last."""
+    w = _crowned()
+    ev(w, "e1", "field.lost", ["S", "S2"], tick=1)
+    ev(w, "e2", "rung.ceded", ["S", "S2"], tick=2)                  # `concludes`, links by S, nothing open
+    quiet, troubled, after = _eras(w)
+    assert troubled.concluded and troubled.closed_by == "e2" and [m.event for m in troubled.moves] == ["e1", "e2"]
+    assert after.conditions == () and after.opened_by == "e2" and not after.concluded and after.moves == ()
+    assert W.open_era(W.flows_in(w)) == after
+    ev(w, "e3", "field.lost", ["S3", "S4"], tick=3)                 # trouble again: a fourth era
+    assert _shape(_eras(w))[-1][:2] == ("held", ("troubled",))
+    # control: an open referent keeps it troubled (a live `detain`)
+    w2 = _crowned()
+    w2.add_tenure(Tenure("t_held", "p_low", "off_duke", DETAIN_KIND, 0))
+    ev(w2, "e1", "field.lost", ["S", "S2", "p_low"], tick=1)
+    ev(w2, "e2", "rung.ceded", ["S", "S2", "p_low"], tick=2)
+    assert _eras(w2)[-1].conditions == ("troubled",) and not _eras(w2)[-1].concluded
+
+
+def _act_ev(w, eid, kind, subjects, cause, tick):
+    """An Event caused by one act `cause` (a real emitter's shape: the one act's Events share causes and tick)."""
+    if not any(a.id == cause for a in w.acts):
+        w.acts.append(Act(id=cause, actor="p_king", verb="confer", payload={}))
+    e = Event(eid, kind, [P.apparatus_receipt(w, s, "set", "Event", "exists") for s in subjects], [cause], tick, None)
+    w.log.append(e)
+    return e
+
+
+def test_a_conferral_onto_a_held_seat_hands_the_rule_to_the_new_holder_and_an_heirs_claim_seats_him():
+    """`confer` emits `tenure.opened` (the new hold) THEN `tenure.closed` (the displaced one), as two Events of one act (`verb_table.yaml`, `resolve.py`); `succeed`
+    opens its hold under `succession.claimed`. The rule reading takes the new holder in both and never reads the displaced closing as a vacancy."""
+    w = _crowned()
+    w.add_tenure(Tenure("t_new", "p_other", _SEAT, "hold", 3))
+    _act_ev(w, "e_open", "tenure.opened", ["t_new"], "a_confer", 3)
+    _act_ev(w, "e_close", "tenure.closed", ["t_seat"], "a_confer", 3)
+    eras = _eras(w)
+    assert eras[-1].rule == ("held", "p_other"), [e.rule for e in eras]
+    assert "vacant" not in [e.rule[0] for e in eras]
+    w2 = _crowned()
+    _act_ev(w2, "e_death", "tenure.closed", ["t_seat"], "a_death", 2)
+    w2.add_tenure(Tenure("t_heir", "p_heir", _SEAT, "hold", 3))
+    _act_ev(w2, "e_claim", "succession.claimed", ["t_heir"], "a_succeed", 3)
+    eras2 = _eras(w2)
+    assert eras2[-1].rule == ("held", "p_heir") and [e.rule[0] for e in eras2] == ["held", "vacant", "held"], [e.rule for e in eras2]
+
+
+def test_a_rule_turn_in_a_troubled_era_carries_the_standing_condition():
+    w = _crowned()
+    ev(w, "e1", "field.lost", ["S", "S2"], tick=1)
+    ev(w, "e_close", "tenure.closed", [_SEAT], tick=2)
+    _, troubled, vacant = _eras(w)
+    assert troubled.closed_by == "e_close" and vacant.rule[0] == "vacant" and vacant.conditions == ("troubled",)
+    assert not any(a.rule == b.rule and a.conditions == () and b.conditions == () for a, b in zip(_eras(w), _eras(w)[1:]))
+
+
+def test_rename_falsifier_for_the_era():
+    def build(holder, pre):
+        w = _crowned(holder, pre)
+        ev(w, f"{pre}e1", "field.lost", ["S", "S2"], tick=1)
+        ev(w, f"{pre}e2", "tenure.closed", [_SEAT], tick=2)
+        w.add_tenure(Tenure(f"{pre}t_new", "p_other", _SEAT, "hold", 3))
+        ev(w, f"{pre}e3", "tenure.opened", [f"{pre}t_new"], tick=3)
+        return w
+    a, b = build("p_king", ""), build("p_king", "zz_")
+    assert _shape(_eras(a)) == _shape(_eras(b)) and len(_eras(a)) == 4          # control: the planted world turns
+    assert [e.rule for e in _eras(a)] == [e.rule for e in _eras(b)]
+    assert [e.opened_by for e in _eras(b)] == [None, "zz_e1", "zz_e2", "zz_e3"]
+    moved = build("p_low", "")                                                   # the hold moves to another person
+    assert _eras(moved)[0].rule == ("held", "p_low") and _eras(a)[0].rule == ("held", "p_king")
+    assert _eras(moved)[-1].rule == _eras(a)[-1].rule == ("held", "p_other")
+
+
+def test_the_strands_block_names_each_era_s_rule_holder_conditions_and_turns():
+    w = _crowned()
+    ev(w, "e1", "field.lost", ["S", "S2"], tick=1)
+    ev(w, "e_close", "tenure.closed", [_SEAT], tick=2)
+    lines = [ln for ln in H.strands_block(w, 0, resolvable=frozenset()) if ln.startswith("  era ")]
+    assert len(lines) == 3
+    assert "rule=held holder=p_king conditions=none opened_by=None closed_by=field.lost/" in lines[0]
+    assert "rule=held holder=p_king conditions=troubled opened_by=field.lost/" in lines[1] and "closed_by=tenure.closed/" in lines[1]
+    assert "rule=vacant holder=None conditions=troubled opened_by=tenure.closed/" in lines[2] and lines[2].count("closed_by=None") == 1
+
+
+# --- B38.58: what a person believes the era to be ---------------------------------------------------------------------
+
+def test_a_man_who_has_not_heard_still_serves_the_dead_king():
+    from engine.season.queries import person_q as PQ
+    import inspect
+    w = _crowned()
+    heard = lambda who, value: w.persons[who].ledger.append(Claim(f"c_{who}", who, _SEAT, PQ.HELD_BY_PREDICATE, value, 0, "firsthand", 50, "own"))
+    heard("p_low", "p_king")                                          # he knows who holds the seat
+    heard("p_mid", None)                                              # he has heard it is empty
+    ev(w, "e_close", "tenure.closed", [_SEAT], tick=2)                # the King's seat closes; no claim lands in anyone's ledger
+    assert W.flows_in(w).eras[-1].rule[0] == "vacant"
+    checked = 0
+    assert PQ.era_known(w.persons["p_low"], (_SEAT,)) == ("p_king", "held", ()); checked += 1
+    assert PQ.era_known(w.persons["p_mid"], (_SEAT,)) == (None, "vacant", ()); checked += 1
+    assert PQ.era_known(w.persons["p_other"], (_SEAT,)) == (None, "unknown", ()); checked += 1      # nothing heard: nothing believed
+    assert PQ.era_known(w.persons["p_low"], (_SEAT,), ("field.lost",))[2] == ("troubled",); checked += 1
+    assert PQ.era_known(w.persons["p_low"], (_SEAT,), ("petition.filed",))[2] == (); checked += 1    # a content opener troubles no one
+    before = PQ.era_known(w.persons["p_low"], (_SEAT,))
+    w.persons["p_king"].name = "someone else"                         # live state moves with no claim landing
+    assert PQ.era_known(w.persons["p_low"], (_SEAT,)) == before; checked += 1
+    assert "w" not in inspect.signature(PQ.era_known).parameters and checked >= 5
+
+
+# --- B38.59: the era's named conditions, each read as its emitter exists --------------------------------------------------
+
+def _war(w, pid, a, b, declarer="p_king", tick=1, kind="war.declared"):
+    """A WAR Proposition between factions `a` and `b`, its `declare` act and the declarer's own commit edge, as `declare` writes them."""
+    from engine.season.state.carriers import Proposition
+    w.propositions[pid] = Proposition(pid, W.WAR_MOOD, a, "war", b, 0)
+    tid = f"t_{pid}"
+    w.add_tenure(Tenure(tid, declarer, pid, "commit", tick))
+    w.acts.append(Act(id=f"a_{pid}", actor=declarer, verb="declare", payload={"subject": a, "value": b}))
+    e = Event(f"e_{pid}", kind, [P.apparatus_receipt(w, pid, "set", "Event", "exists"), P.apparatus_receipt(w, tid, "set", "Event", "exists")],
+              [f"a_{pid}"], tick)
+    w.log.append(e)
+    return tid
+
+
+def test_a_condition_whose_event_kind_no_row_emits_reads_na(monkeypatch):
+    na = W.era_condition_na()
+    assert set(na) == {"schism", "dearth"}, na              # no reader row yet: no row reads a schism off `influence_rung`, the spell Event is R04.c6's
+    assert all(c in W.ERA_CONDITIONS for c in na) and "contested" not in na
+    monkeypatch.setitem(W._ERA_EMITS, "contested", ("kind.no.row.emits",))
+    assert "contested" in W.era_condition_na()               # control: a kind outside `EVENT_KINDS` reads n/a, never absent
+    w = _crowned()
+    text = "\n".join(H.strands_block(w, 0, resolvable=frozenset()))
+    assert "conditions n/a (no reader or no emitting row): " in text and "contested" in text.split("conditions n/a")[1].split("\n")[0]
+
+
+def test_two_heirs_seated_in_turn_never_leave_the_seat_contested():
+    """`succeed` emits `succession.claimed` only when it OPENS a hold, so a claim that lands has seated its maker; a second heir years after the first is no contest and the condition does not stand."""
+    w = _crowned()
+    _act_ev(w, "e_death", "tenure.closed", ["t_seat"], "a_death", 2)
+    w.add_tenure(Tenure("t_h1", "p_h1", _SEAT, "hold", 3))
+    _act_ev(w, "e_h1", "succession.claimed", ["t_h1"], "a_h1", 3)
+    _act_ev(w, "e_h1_end", "tenure.closed", ["t_h1"], "a_h1_end", 5)
+    w.add_tenure(Tenure("t_h2", "p_h2", _SEAT, "hold", 6))
+    _act_ev(w, "e_h2", "succession.claimed", ["t_h2"], "a_h2", 6)
+    eras = _eras(w)
+    assert eras[-1].rule == ("held", "p_h2") and "contested" not in eras[-1].conditions, [(e.rule, e.conditions) for e in eras]
+
+
+def test_a_second_succession_claim_opens_contested():
+    w = _crowned()
+    ev(w, "e_close", "tenure.closed", [_SEAT], tick=1)
+    ev(w, "c1", "succession.claimed", ["S"], actor="p_low", verb="claim", payload={"subject": _SEAT}, tick=2)
+    assert [e.conditions for e in _eras(w)] == [(), ()]       # one claim is no contest
+    ev(w, "c2", "succession.claimed", ["S"], actor="p_mid", verb="claim", payload={"subject": _SEAT}, tick=3)
+    eras = _eras(w)
+    assert [e.conditions for e in eras] == [(), (), ("contested",)] and eras[-1].opened_by == "c2" and eras[-1].rule[0] == "vacant"
+    w.add_tenure(Tenure("t_new", "p_low", _SEAT, "hold", 4))
+    ev(w, "e_open", "tenure.opened", ["t_new"], tick=4)       # a holder seated, no claim standing: the contest closes
+    eras = _eras(w)
+    assert [e.conditions for e in eras] == [(), (), ("contested",), ()] and eras[-1].rule == ("held", "p_low")
+    assert not any(a.rule == b.rule and not a.conditions and not b.conditions for a, b in zip(eras, eras[1:]))   # no cut without a turn
+    other = _crowned()                                        # control: two claims on another seat contest nothing
+    for n in (1, 2):
+        ev(other, f"o{n}", "succession.claimed", ["S"], actor="p_low", verb="claim", payload={"subject": "off_duke"}, tick=n)
+    assert len(_eras(other)) == 1
+
+
+def test_a_foreign_march_with_no_claim_still_opens_foreign_war():
+    """A-103's falsifier: a WAR commit by a mustering seat opens the war with no claim edge anywhere; side by `FOREIGN_FACTION_IDS`."""
+    from engine.season.data.rosters import FOREIGN_FACTION_IDS, faction_prop_id
+    foreign = sorted(FOREIGN_FACTION_IDS)[0]
+    w = _crowned()
+    tid = _war(w, "war_f", "fac_valorsmark", foreign)
+    eras = _eras(w)
+    assert [e.conditions for e in eras] == [(), ("foreign_war",)] and eras[-1].opened_by == "e_war_f"
+    assert not [x for x in w.log if x.kind == "succession.claimed"]                       # no claim of any kind in the log
+    ev(w, "e_end", "commitment.ended", [tid], actor="p_king", verb="release", tick=3)
+    w.log[-1].changes[0] = P.apparatus_receipt(w, tid, "set", "Tenure", "until")
+    eras = _eras(w)
+    assert [e.conditions for e in eras] == [(), ("foreign_war",), ()] and eras[1].closed_by == "e_end"
+    civil = _crowned()                                                                     # control: two domestic parties read civil_war
+    _war(civil, "war_c", "fac_valorsmark", faction_prop_id("Hafenmark"))
+    assert _eras(civil)[-1].conditions == ("civil_war",)
+
+
+def test_an_occupier_on_a_rung_it_does_not_hold_opens_occupation_until_it_seizes():
+    w = _crowned()
+    w.add_tenure(Tenure("t_haf", "p_other", "fac_hafenmark", "commit", 0))                 # the occupier's faction
+    w.acts.append(Act(id="a_arr", actor="p_other", verb="march", payload={"subject": "D"}))
+    w.log.append(Event("e_arr", "army.arrived", [P.apparatus_receipt(w, "D", "set", "Event", "exists")], ["a_arr"], 2))
+    eras = _eras(w)
+    assert [e.conditions for e in eras] == [(), ("occupation",)] and eras[-1].opened_by == "e_arr"
+    ev(w, "e_seize", "rung.seized", ["D"], actor="p_other", verb="seize", tick=3)
+    assert _eras(w)[-1].conditions == () and _eras(w)[-2].closed_by == "e_seize"
+    own = _crowned()                                                                       # control: his own rung is no occupation
+    own.add_tenure(Tenure("t_val", "p_other", "fac_valorsmark", "commit", 0))
+    own.acts.append(Act(id="a_arr", actor="p_other", verb="march", payload={"subject": "D"}))
+    own.log.append(Event("e_arr", "army.arrived", [P.apparatus_receipt(own, "D", "set", "Event", "exists")], ["a_arr"], 2))
+    assert [e.conditions for e in _eras(own)] == [()]
+
+
+# --- B38.60: a strand concludes on its closing move's drawn degree ----------------------------------------------------------------
+
+def _closing(degree, kind="matter.determined"):
+    """A realm strand (`field.lost` on two settlements) and a terminal-eligible move on it carrying `degree`: `(w, strand)`."""
+    w = _crowned()
+    ev(w, "e1", "field.lost", ["S", "S2"], tick=1)
+    ev(w, "e2", kind, ["S"], tick=2, degree=degree)
+    (s,) = W.flows_in(w).strands
+    return w, s
+
+
+def test_a_strand_ending_on_matter_determined_at_partial_reads_open_and_at_success_concluded():
+    checked = 0
+    for degree, want in (("Success", True), ("Overwhelming", True), ("Partial", False), ("Failure", False)):
+        w, s = _closing(degree)
+        assert W.concluded(w, s) is want, degree
+        assert (not W.open_era(W.flows_in(w)).conditions) is want, degree        # `troubled` closes only when its strand concludes
+        assert s.moves[-1].terminal is want, degree
+        checked += 1
+    assert checked == 4 and set(W.CONCLUDING_DEGREES) == {"Success", "Overwhelming"}
+    w, s = _closing("Partial")                                                    # a contested settlement a later act reopens: the move is recorded
+    assert [m.kind for m in s.moves] == ["field.lost", "matter.determined"]
+    ev(w, "e3", "matter.determined", ["S"], tick=3, degree="Success")             # a later drawn Success on it concludes
+    (s,) = W.flows_in(w).strands
+    assert W.concluded(w, s)
+    assert not W.CONCLUDING_KINDS - W.MOVE_KINDS and W.CONCLUDING_DEGREES == ("Success", "Overwhelming")
+
+
+def test_a_terminal_kind_with_no_degree_concludes_nothing():
+    w, s = _closing(None)
+    assert not s.moves[-1].terminal and not W.concluded(w, s)
+    assert W.open_era(W.flows_in(w)).conditions == ("troubled",)
+    w2, s2 = _closing("Success")                                                  # control: the same strand, drawn, concludes exactly as before
+    assert W.concluded(w2, s2)
+    # eligibility still stands: an opening move is never terminal whatever its degree, and a kind outside `concludes` never is
+    w3 = _crowned()
+    ev(w3, "o1", "rung.seized", ["S", "S2"], tick=1, degree="Success")
+    ev(w3, "o2", "field.lost", ["S", "S2"], tick=2, degree="Success")
+    assert not any(m.terminal for m in W.flows_in(w3).strands[0].moves)
+
+
+# --- B38.62: a strand is about its subject and its recent moves ---------------------------------------------------------------
+
+def _links(w, rule):
+    w.fixtures = w.fixtures.sweep("strand_links", rule)
+    return w
+
+
+def _long_ago():
+    """Strand Y on S3; strand X on S, which names `p_low` once (move 2) and then four more times names only S; then a Y move names `p_low`."""
+    w = _world()
+    ev(w, "y0", "field.lost", ["S3"], tick=1)
+    ev(w, "x1", "field.lost", ["S"], tick=2)
+    ev(w, "x2", "army.recruited", ["S", "p_low"], tick=3)
+    for n in range(3, 7):
+        ev(w, f"x{n}", "army.recruited", ["S"], tick=n + 1)
+    ev(w, "y7", "army.recruited", ["S3", "p_low"], tick=8)
+    return w
+
+
+def _ids(w):
+    fl = W.flows_in(w)
+    return sorted(tuple(m.event for m in s.moves) for s in fl.strands)
+
+
+def test_links_all_is_byte_identical():
+    """The reading before the edit, captured from the tree at the parent commit (`3120d40ac`): one strand of all seven moves."""
+    w = _links(_world(), "all")                                       # the arm read (B38.63 ships `subject_recent`; `all` is the control)
+    ev(w, "e1", "field.lost", ["S", "S2"], tick=1)
+    ev(w, "e2", "rung.seized", ["S3"], actor="p_low", verb="seize", tick=2)
+    ev(w, "e3", "field.lost", ["S3", "Hh"], tick=3)
+    ev(w, "e4", "rung.ceded", ["S2"], tick=4)
+    ev(w, "e5", "field.lost", ["S4"], tick=5)
+    ev(w, "e6", "rung.ceded", ["Hh", "S4"], tick=6)
+    ev(w, "e7", "army.recruited", ["S", "p_low"], tick=7)
+    assert _world().fixtures.get("strand_links") == "subject_recent"  # B38.63: shipped on
+    fl = W.flows_in(w)
+    assert [(s.id, s.rung, tuple(m.event for m in s.moves)) for s in fl.strands] == [("e1", "R", tuple(f"e{i}" for i in range(1, 8)))]
+    assert fl.strands[0].subject == frozenset({"S", "S2", "S3", "Hh", "S4"})      # the referents of its opening moves (e1, e2, e3, e5)
+
+
+def test_a_referent_named_long_ago_does_not_merge_two_strands():
+    assert len(_ids(_links(_long_ago(), "all"))) == 1                  # `p_low` merges them at `all`, however long ago it was named
+    two = _ids(_links(_long_ago(), "subject_recent"))
+    assert two == [("x1", "x2", "x3", "x4", "x5", "x6"), ("y0", "y7")], two
+
+
+def test_capture_then_execution_is_one_strand():
+    checked = 0
+    for rule in ("all", "subject_recent"):
+        w = _links(_world(), rule)
+        w.add_tenure(Tenure("t_det", "p_low", "off_duke", DETAIN_KIND, 0))
+        ev(w, "arrest", "arrest.made", ["t_det"], actor="p_high", verb="arrest", payload={"subject": "p_low"}, tick=1)
+        ev(w, "e2", "field.unopposed", ["S4"], tick=2)
+        ev(w, "e3", "field.unopposed", ["S3"], tick=3)
+        ev(w, "kill", "person.died", ["p_low"], actor="p_high", verb="fight", tick=4)     # a lethal fight on the held man, within three moves
+        (s,) = [s for s in W.flows_in(w).strands if "arrest" in {m.event for m in s.moves}]
+        assert [m.event for m in s.moves if m.event in ("arrest", "kill")] == ["arrest", "kill"], rule
+        checked += 1
+    assert checked == 2
+
+
+def test_a_strand_travels():
+    w = _links(_world(), "subject_recent")
+    ev(w, "e1", "field.lost", ["S", "p_low"], tick=1)
+    ev(w, "e2", "army.recruited", ["p_low", "p_mid"], tick=2)
+    ev(w, "e3", "army.recruited", ["p_mid", "p_other"], tick=3)
+    ev(w, "e4", "army.recruited", ["p_other", "p_high"], tick=4)       # each shares a referent only with the move before it
+    (s,) = W.flows_in(w).strands
+    assert [m.event for m in s.moves] == ["e1", "e2", "e3", "e4"]
+    subject = s.subject
+    ev(w, "e5", "army.recruited", ["p_high", "S3"], tick=5)           # a joining move leaves the subject where it was
+    (s,) = W.flows_in(w).strands
+    assert len(s.moves) == 5 and s.subject == subject == frozenset({"S", "p_low"})
+
+
+def test_the_person_reading_uses_the_same_rule():
+    from engine.season.queries import person_q as PQ
+    checked = 0
+    for rule, want in (("all", [8]), ("subject_recent", [7, 1])):
+        w = _links(_world(), rule)
+        for n, (kind, subject) in enumerate([("field.lost", "S"), ("army.recruited", "Hh"), ("army.recruited", "p_low")]
+                                            + [("army.recruited", "S")] * 4 + [("field.lost", "p_low")], 1):
+            hold(w, "p_other", subject, kind, when=n)
+        got = [len(s.moves) for s in W.flows_known(w, w.persons["p_other"])]
+        assert got == want, (rule, got)
+        checked += 1
+    assert checked == 2
+    assert W.STRAND_RECENT == H.LINK_WINDOW == 3
+    w = _links(_world(), "nonsense")
+    try:
+        W.flows_known(w, w.persons["p_other"])
+    except Exception as ex:
+        assert "strand link rule" in str(ex) or "nonsense" in str(ex)
+    else:
+        raise AssertionError("a rule outside `strand_link_rules` was read")
+
+
+# --- CR-100 (B11F2.07): the unaware's field -- `flow_stakes_within`, behind `Fixtures stamp_flow_within`, shipped OFF ------------
+#
+#  1. Two persons at one settlement under an open strand's rung, one with an EMPTY ledger and one who witnessed every move,
+#     receive the same within-stamped referents (his ledger is not read), through `questions_for` as well as the function.
+#  2. A person outside the strand's rung receives none; a person placed inside it receives them.
+#  3. A concluded strand stamps nothing; a strand `presented` does not hold (grouped under the flow above) stamps nothing.
+#  4. `questions_for(w, p)` with `flows=None` never reads the within term and is byte-identical to the output with the term
+#     present but empty; the driver reads `flows_in` only with the switch on.
+#  5. The rename falsifier: every rung, person and event id renamed consistently reads the same; one seat moved to another rung
+#     (structure) and the reading follows the seat.
+# Each loop asserts that it asserted (`CLAUDE.md` §0.1 pt 2).
+
+WITHIN = "stamp_flow_within"
+
+
+def revert_cr100(monkeypatch, w):
+    """THE REVERT: the within-stamp off, the `Fixtures stamp_flow_within` it ships at (`H-1593`'s False, the control)."""
+    monkeypatch.setitem(w.fixtures._v, WITHIN, False)
+
+
+def _within(monkeypatch, w, on=True):
+    monkeypatch.setitem(w.fixtures._v, WITHIN, on)
+
+
+def _at(w, pid, home, n):
+    """`pid` a person living at `home`: the containment edge and the `reside` edge a built realm gives every person."""
+    w.persons[pid] = Person(pid, "a planted person")
+    w.rungs[pid] = Rung(pid, "person")
+    w.add_tenure(Tenure(f"t_cr100_{n}a", pid, home, "contain", 0))
+    w.add_tenure(Tenure(f"t_cr100_{n}b", pid, home, W.RESIDE_KIND, 0))
+
+
+def _carried(q):
+    """The ids a question carries as within- or own-ledger flow stakes, with their classes: the `flow_stake` occasion pairs."""
+    return {i for i, name in q.occasions if name == "flow_stake"}
+
+
+def test_cr100_arm_1_an_unaware_person_is_stamped_what_the_witness_is(monkeypatch):
+    w = _rising()
+    flows = W.flows_in(w)
+    (s,) = flows.strands
+    assert s.rung == "S" and not W.concluded(w, s)
+    seen, bare, other = (w.persons[x] for x in ("p_low", "p_mid", "p_other"))
+    assert W.flows_known(w, seen) and W.flows_known(w, bare) == () and W.flows_known(w, other) == ()   # his ledger holds none of it
+    want = ("S", "p_high")
+    assert [W.flow_stakes_within(w, p, flows) for p in (seen, bare, other)] == [want] * 3
+    assert W.flow_stakes_within(w, w.persons["p_high"], flows) == ("S",)         # never himself
+    # through the producer: the empty-ledger person's `need` question carries them, the old call carries none
+    _switch(monkeypatch, w, False)
+    assert W.questions_for(w, bare) == []
+    (q,) = W.questions_for(w, bare, flows=flows)[:1]
+    assert {("S", "Rung"), ("p_high", "Person")} <= set(q.classes) and _carried(q) == {"S", "p_high"}
+    # one stamp carried by both stamps is kept once (the witness's own-ledger stamp and the within-stamp name the same ids)
+    _switch(monkeypatch, w, True)
+    both = W.questions_for(w, seen, flows=flows)[0]
+    # S-R04.c6.01 (H-1347): a settlement is ALSO stamped `Haven` (`move`'s class), so `S` appears once PER CLASS; "kept once" is read per (id, class) pair
+    pairs = [c for c in both.classes if c[0] in want]
+    assert len(pairs) == len(set(pairs)) and pairs.count(("S", "Rung")) == 1 and _carried(both) == set(want), pairs
+    revert_cr100(monkeypatch, w)
+
+
+def test_cr100_arm_2_a_person_outside_the_rung_receives_none_and_one_inside_it_receives_them():
+    w = _rising()
+    _at(w, "p_s2", "S2", 1)                                      # a settlement of another duchy
+    flows = W.flows_in(w)
+    checked = 0
+    for pid in ("p_far", "p_s2"):                                # a root outside the realm; a rung beside the strand's, not under it
+        assert "S" not in W._StrifeReading(w).ancestry(pid)
+        assert W.flow_stakes_within(w, w.persons[pid], flows) == (), pid
+        checked += 1
+    assert W.flow_stakes_within(w, w.persons["p_other"], flows) == ("S", "p_high")               # control: the one beside him, inside it
+    _at(w, "p_in", "S", 2)                                                                      # and a person placed inside it is stamped
+    assert W.flow_stakes_within(w, w.persons["p_in"], W.flows_in(w)) == ("S", "p_high")
+    checked += 1
+    assert checked == 3
+
+
+def test_cr100_arm_3_a_concluded_strand_and_a_grouped_strand_stamp_nothing():
+    w = _rising()
+    flows = W.flows_in(w)
+    other = w.persons["p_other"]
+    assert W.flow_stakes_within(w, other, flows) == ("S", "p_high")                              # control: open, it stamps
+    ev(w, "e_cede", "rung.ceded", ["S"], tick=2)
+    flows = W.flows_in(w)
+    (s,) = flows.strands
+    assert W.concluded(w, s)
+    assert W.flow_stakes_within(w, other, flows) == ()
+    # grouped under the flow above: more open strands at one hearth than `flow_capacity` presents; the rest stamp nothing
+    w = _world()
+    cap = W.flow_capacity(w.rungs["Hh"].kind)
+    k = cap + 2
+    for n in range(k):
+        _at(w, f"p_x{n}", "Hh", 10 + n)
+        ev(w, f"e_x{n}", "rung.seized", [f"p_x{n}"], tick=1)
+    flows = W.flows_in(w)
+    slots, grouped = W.presented(w, flows)
+    assert len([x for x in flows.strands if x.rung == "Hh"]) == k and len(slots["Hh"]) == cap and len(grouped) == k - cap
+    seen = W.flow_stakes_within(w, w.persons["p_other"], flows)
+    held = {x.id: x for x in flows.strands}
+    assert set(seen) == {p for sid in slots["Hh"] for p in held[sid].parties}
+    assert len(seen) == cap and not set(seen) & {p for sid in grouped for p in held[sid].parties}
+
+
+def test_cr100_arm_4_the_switch_off_reads_no_flow_and_flows_none_changes_nothing(monkeypatch):
+    w = _rising()
+    flows = W.flows_in(w)
+
+    def refused(*a, **k):
+        raise AssertionError("the within term was read with no flows")
+    monkeypatch.setattr(W, "flow_stakes_within", refused)
+    checked = 0
+    plain = {pid: W.questions_for(w, p) for pid, p in w.persons.items()}
+    for pid, p in w.persons.items():
+        assert W.questions_for(w, p, flows=None) == plain[pid], pid
+        checked += 1
+    monkeypatch.undo()
+    # the term present but empty for a person outside every rung reads as no term at all
+    for pid in ("p_far",):
+        assert W.questions_for(w, w.persons[pid], flows=flows) == plain[pid]
+        checked += 1
+    assert checked == len(w.persons) + 1
+    assert any(W.questions_for(w, p, flows=flows) != plain[pid] for pid, p in w.persons.items())  # control: it can differ
+    # the driver: `flows_in` is read once per barrier and only with the switch on; the unaware person's question carries the stake
+    from engine.season.loop.driver import SeasonDriver
+    reads = []
+    real = W.flows_in
+    monkeypatch.setattr(W, "flows_in", lambda *a, **k: (reads.append(1), real(*a, **k))[1])
+    w.frozen = True
+    revert_cr100(monkeypatch, w)
+    off = SeasonDriver(w)._questions_at_barrier()
+    assert reads == [] and off == {pid: W.questions_for(w, p) for pid, p in w.persons.items()}
+    _within(monkeypatch, w)
+    on = SeasonDriver(w)._questions_at_barrier()
+    assert len(reads) == 1
+    assert _carried(on["p_mid"][0]) == {"S", "p_high"} and on["p_far"] == off["p_far"]
+
+
+def _planted(pre="", away=()):
+    """A realm built here and not from `_world()`, so every rung, person, tenure and event id can carry `pre` (the rename falsifier): a
+    realm R over two duchies, each with a settlement, a hearth under the first, a holder at S, two persons at the hearth (`a` saw
+    the rising, `b` heard nothing) and `c` at S2. `away` names persons placed at S2 instead of where they stand."""
+    from engine.season.data.fixtures import DEFAULT_FIXTURES
+    from engine.season.state.world import World
+    w = World(world_seed=1, fixtures=DEFAULT_FIXTURES, event_kinds=P._PROBE_WORLD_KINDS)
+    for rid, kind in (("R", "realm"), ("D", "duchy"), ("D2", "duchy"), ("S", "settlement"), ("S2", "settlement"), ("Hh", "hearth")):
+        w.rungs[pre + rid] = Rung(pre + rid, kind)
+    for n, (sub, obj) in enumerate((("D", "R"), ("D2", "R"), ("S", "D"), ("S2", "D2"), ("Hh", "S"))):
+        w.add_tenure(Tenure(f"{pre}t{n}", pre + sub, pre + obj, "contain", 0))
+    for pid, home in (("a", "Hh"), ("b", "Hh"), ("c", "S2"), ("h", "S")):
+        home = "S2" if pid in away else home
+        w.persons[pre + pid] = Person(pre + pid, "a planted person")
+        w.rungs[pre + pid] = Rung(pre + pid, "person")
+        w.add_tenure(Tenure(f"{pre}h_{pid}", pre + pid, pre + home, "contain", 0))
+        w.add_tenure(Tenure(f"{pre}r_{pid}", pre + pid, pre + home, W.RESIDE_KIND, 0))
+    assert witness(w, pre + "a", ev(w, pre + "e_rise", "rung.seized", [pre + "S", pre + "h"]))
+    return w
+
+
+def _field(w, pre):
+    """Each person's within-stamp, by the id he carries with `pre` taken off."""
+    flows = W.flows_in(w)
+    return {pid[len(pre):]: tuple(i[len(pre):] for i in W.flow_stakes_within(w, p, flows)) for pid, p in sorted(w.persons.items())}
+
+
+def test_cr100_arm_5_the_rename_falsifier_and_the_field_follows_the_seat():
+    plain, renamed = _field(_planted(), ""), _field(_planted("zz_"), "zz_")
+    assert plain == renamed
+    assert plain == {"a": ("S", "h"), "b": ("S", "h"), "c": (), "h": ("S",)}                  # control: the planted world stamps
+    moved = _field(_planted(away=("b",)), "")                                                  # one seat to another rung
+    assert moved["b"] == () and moved["a"] == plain["a"] and moved != plain
+    assert _field(_planted("zz_", away=("b",)), "zz_") == moved                                # and renaming that changes nothing
+
+
+def test_cr100_arm_6_the_realm_rung_strands_of_the_open_era_are_stamped_whole_and_a_duchy_s_beyond_its_capacity_are_not():
+    """`presented` shows no realm-kind strand (so its capacity of one reaches none), yet the within-stamp reads EVERY strand of the open era at the realm rung (`within_stamped`)."""
+    w = _world()
+    for i in range(6):                                           # six settlements under D: three disjoint duchy-rung strands
+        w.rungs[f"X{i}"] = Rung(f"X{i}", "settlement")
+        w.add_tenure(Tenure(f"t_cr100_x{i}", f"X{i}", "D", "contain", 0))
+    ev(w, "e_r1", "rung.seized", ["S", "S2"], tick=1)            # two realm-rung strands: disjoint referent pairs, no step shared
+    ev(w, "e_r2", "rung.seized", ["S3", "S4"], tick=2)
+    for k, (a, b) in enumerate((("X0", "X1"), ("X2", "X3"), ("X4", "X5"))):
+        ev(w, f"e_d{k}", "rung.seized", [a, b], tick=3 + k)
+    flows = W.flows_in(w)
+    by = {s.id: s for s in flows.strands}
+    realm = {i for i, s in by.items() if s.rung == "R"}
+    duchy = {i for i, s in by.items() if s.rung == "D"}
+    assert realm == {"e_r1", "e_r2"} and duchy == {"e_d0", "e_d1", "e_d2"} and not any(W.concluded(w, s) for s in flows.strands)
+    assert W.flow_capacity(W.REALM_KIND) == 1 and realm <= set(W.open_era(flows).strands)
+    slots, grouped = W.presented(w, flows)
+    assert "R" not in slots and realm <= set(grouped)                       # `presented` shows neither realm strand ...
+    assert len(duchy) > W.flow_capacity("duchy") and len(slots["D"]) < len(duchy)
+    got = set(W.flow_stakes_within(w, w.persons["p_other"], flows))
+    assert {"S", "S2", "S3", "S4"} <= got                                   # ... and the stamp carries the referents of BOTH
+    shown = {x for sid in slots["D"] for x in by[sid].referents}
+    hidden = {x for sid in duchy - set(slots["D"]) for x in by[sid].referents}
+    assert shown and hidden and got - {"S", "S2", "S3", "S4"} == shown      # a duchy strand `presented` does not show is still capped
+    assert not got & hidden

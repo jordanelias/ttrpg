@@ -123,7 +123,7 @@ def test_at_none_the_query_is_never_asked_and_the_score_is_the_old_one(cells):
     odds = _query(0.1)
     scored = CH.score_terms(p, _argue(), _arms("none"), memo, odds)
     assert odds.asked == [] and scored == CH.score_terms(p, _argue(), _arms("none"), memo)
-    assert scored[0] == memo[CH._AXIS_W][AXIS] * 1.0                # alignment 1.0, damp 1.0, factor exactly 1
+    assert scored[0] == memo[CH._AXIS_W][AXIS] * 1.0                # alignment 1.0, factor exactly 1
 
 
 def test_a_believed_input_of_none_ranks_and_scores_exactly_as_at_none(cells, monkeypatch):

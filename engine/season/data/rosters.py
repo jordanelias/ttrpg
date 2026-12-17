@@ -81,7 +81,6 @@ ROSTERS_YAML = files.ROSTERS_YAML
 
 
 def _load_rosters() -> tuple:
-    import yaml as _y
     if not ROSTERS_YAML.exists():
         raise SystemExit(f"rosters.yaml not found at {ROSTERS_YAML}")
     doc = load_yaml(ROSTERS_YAML.read_text()) or {}
@@ -762,13 +761,13 @@ if COVER_AS not in (RECORD_CONTENT.get("read_from") or {}):
 # import if the roster stops carrying either key: the mint would write a key the constructor refuses, and
 # the stakes read would match nothing forever.
 CHALLENGE_KIND = "challenge"
-STAKES_KEY, CHALLENGER_KEY = "stakes", "challenger"
-if not {STAKES_KEY, CHALLENGER_KEY} <= set(RECORD_KIND_KEYS.get(CHALLENGE_KIND, ())):
+STAKES_KEY, CHALLENGER_KEY, GROUNDS_KEY = "stakes", "challenger", "grounds"     # B28.38: `grounds`, the deed claims the challenge answers
+if not {STAKES_KEY, CHALLENGER_KEY, GROUNDS_KEY} <= set(RECORD_KIND_KEYS.get(CHALLENGE_KIND, ())):
     raise Unspecified(
-        f"record kind {CHALLENGE_KIND!r} does not carry {STAKES_KEY!r} and {CHALLENGER_KEY!r} "
+        f"record kind {CHALLENGE_KIND!r} does not carry {STAKES_KEY!r}, {CHALLENGER_KEY!r} and {GROUNDS_KEY!r} "
         f"({RECORD_KIND_KEYS.get(CHALLENGE_KIND)!r})", "rosters.yaml -- record_kinds",
-        needs=f"a `{CHALLENGE_KIND}` row with both keys, or the challenge mint and its stakes read retired",
-        law="PC-10b -- a challenge's term rides `stakes` and its maker `challenger`; the person is `terms`")
+        needs=f"a `{CHALLENGE_KIND}` row with all three keys, or the challenge mint and its stakes read retired",
+        law="PC-10b -- a challenge's term rides `stakes` and its maker `challenger`; the person is `terms`; B28.38 -- its `grounds` the wrongs it answers")
 CHALLENGE_TERMS = roster("challenge_terms", ordered=True)
 # v11 CP-T04-02 (B10-12): THE `record_kinds` MEMBER A STANDING ORDER IS, its three keys, and the two closed sets
 # its `role` and `retreat_at` range over (`order_roles`, `order_retreat_at`: pointers at the mass-battle module's own
@@ -968,6 +967,9 @@ MANAGEMENT_ORDERS = frozenset(roster_list("management_orders", "orders"))
 UNDEPOSITED_KINDS = roster("undeposited_kinds")
 # ED-IN-0306 phase 2: the verbs that change an `army` Record (`loop/effects_army.py`); `data/fixtures.py` withholds them from formation.
 ARMY_VERBS = roster("army_verbs")
+# B38.82 (A-56): the heavy moves of the common people (`rosters.yaml: cohort_moves`), read by `decision/options.py::_opening_set` (B38.83: a cohort forms only these while `cohort_moves_on`, ON since B38.88). A member that is no
+# `verb_table.yaml` row is refused at load by `data/verbs.py::_check_resolution_classes`. Read as a list: `roster()` refuses an empty set.
+COHORT_MOVES = roster("cohort_moves")
 # v9 SE-01 (`24g`) / `H-51`: the refusal kind a row (`dispatch`) declares and the fold keeps ONLY when
 # the act earns it (`loop/resolve.py::_demand_earned`: from the precondition refusal of an act naming
 # nobody the world holds). ONE OWNER, read by the fold and by the loader's flat-row rule (`data/verbs.py`,
@@ -1241,21 +1243,6 @@ ARMS_AT_BUILD = _check_arms_at_build(roster_map("arms_at_build", "kinds"), RUNG_
 REMIT_ACTS = roster("remit_acts")
 # B24.03: the faults a sitting records (`rosters.yaml: proceeding_faults`), a tuple in the file's order beside the charge ladder.
 PROCEEDING_FAULTS = roster("proceeding_faults", ordered=True)
-
-
-def _load_fault_levels(levels: dict, faults) -> dict:
-    """`rosters.yaml: proceeding_faults.levels`: one cell for each `proceeding_faults` member and none for any other, each a whole number of levels (`0` costs none). Refused naming the fault. A function, so a test can plant a bad cell."""
-    missing, extra = sorted(set(faults) - set(levels)), sorted(set(levels) - set(faults))
-    bad = sorted(f for f, n in levels.items() if isinstance(n, bool) or not isinstance(n, int) or n < 0)
-    if missing or extra or bad:
-        raise Unspecified(f"`proceeding_faults.levels` leaves {missing} without a level, names {extra}, and gives {bad} a level that is no whole number >= 0", "rosters.yaml -- proceeding_faults",
-                          needs="one `levels:` cell per fault, a whole number of `fault_step` levels (0 where the fault costs none)",
-                          law="B24.03 -- a fault is a cost on the closing draw; a cell the code lacks would cost it nothing silently, which is a decision made nowhere")
-    return {f: levels[f] for f in faults}
-
-
-#: What each fault costs the side at fault on the closing draw, in `fault_step` levels; handed to the proceeding module in `Input.dials["fault_levels"]` (`sigma.proceeding_dials`).
-FAULT_LEVELS = _load_fault_levels(roster_map("proceeding_faults", "levels"), PROCEEDING_FAULTS)
 
 
 def _roster_rows(name: str):
@@ -1679,20 +1666,23 @@ REACH_ROOM = "room"
 REACH_FROM_STRATUM = "from_stratum"
 #: The key of an `event_reach` entry that names ONE reach for the unrest kinds (`DOMINANCE_KINDS` less `PERSON_DIED`, A-33).
 REACH_FROM_UNREST = "from_unrest"
+#: The key of an `event_reach` entry that names ONE reach for the strife openers (`STRIFE_KINDS["opens"]`, B51.12), read only while
+#: `Fixtures strife_reach` is on (`epistemic._reach_of`).
+REACH_FROM_STRIFE = "from_strife"
 
 
 def check_event_reach(mapping: dict, rung_kinds, strata) -> dict:
     """CR-29 (`rosters.yaml: witness_channels.event_reach`): THE `reach` CHANNEL'S KIND -> REACH MAP, held to its closed
     sets at import or refused naming the row. A key is an event kind (`is_event_kind`'s spelling; that it is one the loop
     declares is `epistemic.py`'s check, where `EVENT_KINDS` is bound) or `from_stratum`, whose value is `{stratum: reach}`
-    over `strata`, or `from_unrest` whose value is one reach; a reach is `room` or a member of `rung_kinds`. A function,
+    over `strata`, or `from_unrest` / `from_strife` whose value is one reach; a reach is `room` or a member of `rung_kinds`. A function,
     so a test can plant a bad row. Returns it."""
     reaches = {REACH_ROOM, *rung_kinds}
     bad = []
     for k, v in mapping.items():
         if k == REACH_FROM_STRATUM:
             ok = isinstance(v, dict) and all(s in strata and r in reaches for s, r in v.items())
-        elif k == REACH_FROM_UNREST:
+        elif k in (REACH_FROM_UNREST, REACH_FROM_STRIFE):
             ok = v in reaches
         else:
             ok = is_event_kind(k) and v in reaches
@@ -2126,6 +2116,8 @@ DONE_TO_HOLDER = roster("done_to_holder")
 # against the verb table's deed kinds at import, in `data/verbs.py::_check_doer_subject_kinds`; read by `queries/person_q.py::PAIRED_KINDS`
 # and `epistemic.claim_subjects`.
 DOER_SUBJECT_KINDS = roster("kinds_whose_subject_is_the_doer")
+# B27.29: the deed kinds an Event that wrote nothing deposits ABOUT THE ACTOR, not about what the act named. Checked against the verb table's deed kinds at import, in `data/verbs.py::_check_actor_deed_kinds`; read by `epistemic.claim_subjects`.
+ACTOR_DEED_KINDS = roster("kinds_about_the_actor")
 # B27.03 (SC_C edit 2): the deed kinds a sentence's Event emits -- the claim's subject may be the one the deed was done TO. Checked against the verb table's deed kinds at import, in
 # `data/verbs.py::_check_counterparty_kinds`; unioned into `queries/person_q.py::PAIRED_KINDS`.
 COUNTERPARTY_KINDS = roster("counterparty_kinds")
@@ -2161,6 +2153,25 @@ def _load_strife_kinds(lists: dict) -> dict:
 #: person reading may count as a strife move, and which may conclude a strand at that reading. Nothing in the
 #: loop reads it yet; `data/verbs.py::_check_strife_kinds` holds it to `EVENT_KINDS` at import.
 STRIFE_KINDS = _load_strife_kinds(roster_map("strife_kinds", "lists"))
+#: B38.57: who rules (`standing`) and what is the matter with the realm (`condition`), the two closed sets an era reads, in roster order.
+ERA_RULE_STANDINGS = roster("era_rule_standings", ordered=True)
+ERA_CONDITIONS = roster("era_conditions", ordered=True)
+#: B38.62: the linking rules of `Fixtures strand_links` (`queries/world_q.py::link_rule`), `all` first (the control).
+STRAND_LINK_RULES = roster("strand_link_rules", ordered=True)
+#: B38.75: the kinds of a portent `decision/sheet.py::portents` reads, in the order it lists them (`rosters.yaml: portent_kinds`).
+PORTENT_KINDS = roster("portent_kinds", ordered=True)
+#: The members `decision/sheet.py::portents` names, each checked against the roster at import (a member renamed in the data refuses here, never reads as another; the ERA_* shape below).
+PORTENT_FAILING, PORTENT_DUE_LAPSING, PORTENT_ENEMY_PLACED, PORTENT_UNREST, PORTENT_GONE_QUIET = "failing", "due_lapsing", "enemy_placed", "unrest", "gone_quiet"
+for _k in (PORTENT_FAILING, PORTENT_DUE_LAPSING, PORTENT_ENEMY_PLACED, PORTENT_UNREST, PORTENT_GONE_QUIET):
+    require_member(_k, PORTENT_KINDS, f"portent kind {_k!r} is not in the roster", "B38.75", law="rosters.yaml -- portent_kinds")
+del _k
+#: The members the era code names, checked against the rosters at import (a member renamed in the data refuses here, never reads as another), and the one
+#: standing a PERSON reads that the world does not: `unknown`, he has heard nothing of the seat (`person_q.era_known`; no roster member).
+ERA_HELD, ERA_VACANT, ERA_CAPTIVE, ERA_TROUBLED, ERA_UNKNOWN = "held", "vacant", "captive", "troubled", "unknown"
+for _s in (ERA_HELD, ERA_VACANT, ERA_CAPTIVE):
+    require_member(_s, ERA_RULE_STANDINGS, f"era rule standing {_s!r} is not in the roster", "B38.57", law="rosters.yaml -- era_rule_standings")
+require_member(ERA_TROUBLED, ERA_CONDITIONS, f"era condition {ERA_TROUBLED!r} is not in the roster", "B38.57", law="rosters.yaml -- era_conditions")
+del _s
 
 
 def _load_fabric_news(lists: dict) -> dict:
@@ -2341,6 +2352,9 @@ FIELD_CASUALTY_MODELS = roster("field_casualty_models")
 FIELD_WINNER_CASUALTY_ARMS = roster("field_winner_casualty_arms")     # CR-24 (`H-360`)
 FIELD_AFTERMATHS = roster("field_aftermaths")     # B20.14 (SCN section G)
 MARCH_TARGET_KINDS = roster("march_target_kinds")
+#: B23.12 (IS-B3-FA-04 (1); A-74, A-103): the occasions a march is formed on, in the order they are asked. ORDERED: the first that holds names the occasion.
+#: What each member means is `queries/world_q.py::MARCH_OCCASION_READERS`, which refuses an unknown member at import.
+MARCH_OCCASIONS = roster("march_occasions", ordered=True)
 #: v12 B21b.13 (CR-91 (1), A-103): the grounds a claim to a territory may be uttered on, in the order they are asked. ORDERED: the first that
 #: holds is the claim's ground. What each member means is `queries/world_q.py::CASUS_GROUND_READERS`, which refuses an unknown member at import.
 CASUS_GROUNDS = roster("casus_grounds", ordered=True)
@@ -2368,6 +2382,16 @@ if not AMOUNT_SHARES or any(not (isinstance(s, str) and s.isdigit() and 1 <= int
 # the registry stays there). Not `choice_sourced`: the decline sets it, the chooser does not choose it, so it is in
 # neither `CHOICE_RANGES` nor `CHOICE_CARRIER`, and no roster names it.
 CONTEXT_KEY = "context"
+# B37.14's band table (`HAP_C`, Partial: "he reaches him and is seen coming: the target fights at no disadvantage"): THE PAYLOAD KEY
+# THE ACCESS DRAW SETS on an act whose draw landed Partial (`loop/encounter.py::_access`), read by `seam/wrappers/combat.py::seen_coming`
+# into `combat_input`, where it withholds the opener's edge as `expected_by` does. Set by the engine, never chosen, like `CONTEXT_KEY`.
+SEEN_COMING_KEY = "seen_coming"
+# B37.12/B37.14 (`HAP_C` edits 4, 8b): THE TWO RESULT KEYS THE FORMED `capture`'s synthetic result carries (`loop/encounter.py::_access`, the
+# writer), each read once in `loop/effects_combat.py`: `STOPPED_KEY` names the man the access draw stopped (`_stopped`, which `_eff_capture`'s
+# licence and the fold's `detention` basis ask); `SURRENDER_KEY` the yield a scene's result carries (`_yielder`; a fought scene's is the combat
+# wrapper's `surrender` field, `queries/inputs.py::CombatOutcome.surrender`, lifted by that name).
+STOPPED_KEY = "stopped"
+SURRENDER_KEY = "surrender"
 STORM = "storm"
 BESIEGE = "besiege"
 if STORM not in MARCH_POSTURES or not set(MARCH_POSTURES) <= {STORM, BESIEGE}:
@@ -2430,6 +2454,58 @@ for _hf, _hs in HEAD_SEAT.items():
     require_member(_hs, SEAT_ROW_BY_ID, f"`factions.head_seat` names the seat {_hs!r}, which no row of offices.yaml authors",
                    "rosters.yaml -- factions", law="CR-86 -- a head seat is an `offices.yaml` seat",
                    needs="a seat id from `offices.yaml: seats`")
+
+
+def seat_rank(seat: str) -> int:
+    """A SEAT'S RANK: the index in the ordered `rung_kinds` roster of its `offices.yaml` row's `rung:` kind (`person` 0 .. `realm`), the reading
+    `seam/wrappers/sigma.py::_rung_rank` makes World-side, here off the static row so a person-side reader holds no World. 0 for a seat with no
+    row (an unrostered or founded seat: a limit, stated). Never the seat's `modifier:` (A-12: it helps a roll and gates nothing)."""
+    rung = (SEAT_ROW_BY_ID.get(seat) or {}).get("rung")
+    kind = next(iter(rung), None) if isinstance(rung, dict) else None
+    return RUNG_KINDS.index(kind) if kind in RUNG_KINDS else 0
+
+
+def _sovereign_faction() -> Optional[str]:
+    """v12 B21d.06 (CR-91's "the sovereign's faction", the target of a vassal's war and the theocratic one): the faction whose head seat stands HIGHEST --
+    the one `HEAD_SEAT` row whose seat's `seat_rank` is greatest, by name -- or `None` where two tie (no one sovereign). Read off the static rows."""
+    ranks = {f: seat_rank(s) for f, s in HEAD_SEAT.items()}
+    top = [f for f, r in ranks.items() if r == max(ranks.values(), default=None)]
+    return top[0] if len(top) == 1 else None
+
+
+#: v12 B21d.06: THE SOVEREIGN'S FACTION, by name (`_sovereign_faction`); `world_q.faction_prop_id` gives its creed.
+SOVEREIGN_FACTION = _sovereign_faction()
+#: THE HEAD SEATS, the realm's FIRST (the sovereign faction's, `world_q.realm_head_seat`'s fallback), then the others sorted: the one tuple a View's `head_seats` carries, in the order
+#: `person_q.era_seat` reads it (the first seat he holds a `held_by` claim on), so a person who believes a Church seat and the throne held reads the realm's head, as the world's own era does. [ASSUMPTION: a person who has heard only of another faction's head seat reads that holder as the era, standing `held` (B38.58's `era_known` contract; narrowing to the realm seat alone would read `unknown` there): kept as built, tagged.]
+HEAD_SEATS = tuple(dict.fromkeys((*([HEAD_SEAT[SOVEREIGN_FACTION]] if SOVEREIGN_FACTION in HEAD_SEAT else []), *sorted(set(HEAD_SEAT.values())))))
+
+
+def _load_site_owner() -> dict:
+    """B11F1.01 (CR-106 (b)): `{site kind: faction Proposition id | None}`, one entry per `site_kinds` member, from `rosters.yaml: tables.site_owner`. A non-null cell
+    names a `factions` member (the `HEAD_SEAT` precedent: refused at load, `require_member`), and is read as that faction's Proposition id (`faction_prop_id`), the
+    shape `holder_faction_of` answers in, so `faction_q.owner_of` returns one kind of value from either source. A kind the table does not list reads `default_cell` (null:
+    owned through its rung). A key that is no `site_kinds` member is refused."""
+    where = "rosters.yaml -- tables.site_owner"
+    t = _TABLES.get("site_owner")
+    if not isinstance(t, dict) or not isinstance(t.get("cells"), dict):
+        raise Unspecified("`tables.site_owner` is absent or has no `cells:` mapping", where,
+                          needs="a `site_owner:` table with `default_cell: null` and a `cells:` mapping (`{}` for none)",
+                          law="CR-106 (b) -- WHO OWNS A SITE is its kind's cell, and an absent table cannot be read as `owned through the rung` for every kind")
+    kinds, cells, default = roster("site_kinds"), t["cells"], t.get("default_cell")
+    out = {k: default for k in kinds}
+    for k, v in cells.items():
+        require_member(k, kinds, f"`site_owner` keys {k!r}, which is not a site kind", where,
+                       law="CR-106 (b) -- the table is keyed on `site_kinds`", needs="a `site_kinds` member")
+        if v is not None:
+            require_member(v, FACTIONS, f"`site_owner[{k}]` names {v!r}, which is not a faction", where,
+                           law="CR-106 (b) -- a non-null owner is a `factions` member", needs="a `token_class: faction` name, or null")
+            v = faction_prop_id(v)
+        out[k] = v
+    return out
+
+
+#: `{site kind: owning faction Proposition id | None}`. `faction_q.owner_of` is its one reader (CR-106 (c)).
+SITE_OWNER = _load_site_owner()
 #: `{faction name: [faction names]}` -- B21.63 (`16_PESSIMIST_FA_B` edit 3): the EXCEPTIONS to the default below, and the only data the
 #: rule carries (`04` PART D 27a: a proper noun in the content layer is a declaration, never a rule). Shipped empty.
 COMPATIBLE_WITH = roster_map("factions", "compatible_with")
@@ -2869,7 +2945,6 @@ def _load_capability_uses(rows, fixtures) -> tuple:
 #: `{field a role requires: the roles that require it}` -- the one field each of these roles exists to carry.
 _CAPABILITY_REQUIRED = {"gain": ("judgement", "gate"), "level": ("edge",)}
 
-CAPABILITY_ROLES = roster("capability_roles", ordered=True)
 CAPABILITY_USE_SITES = _capability_use_sites()
 _CAPABILITY_USES: Optional[tuple] = None
 

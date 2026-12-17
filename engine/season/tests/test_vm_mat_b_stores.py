@@ -101,7 +101,7 @@ def _total(w, kind):
 
 
 def test_transfer_delivers_and_varies_over_seeds(monkeypatch):
-    """`scarce`'s named arm over seeds 0 to 19, three seasons each: grain arrives at the hungry town (a claim-sourced `transfer.made` of grain, `to`'s stores up by what arrived), claim-sourced
+    """`scarce`'s named arm over seeds 0 to 39, three seasons each: grain arrives at the hungry town (a claim-sourced `transfer.made` of grain, `to`'s stores up by what arrived), claim-sourced
     `transfer.made` happens at more than one seed, and what arrives takes more than one value (the band's share of the shortfall: Partial lands half). Before B12c.12 the steward sent salt (8) once
     and grain never (F-SE-04). The arrival is observed at the receiving rung around the effect's own write, never read off the operand."""
     arrived: list = []                                       # (seed, kind, asked, arrived) of each transfer that executed
@@ -120,13 +120,13 @@ def test_transfer_delivers_and_varies_over_seeds(monkeypatch):
         return type(ch)(ch.subjects, apply)
     monkeypatch.setitem(EFFECTS, "transfer", spy)
     checked = claimed_seeds = 0
-    for seed in range(20):
+    for seed in range(40):
         r = S.run(3, w=S.build(seed=seed, fixtures=X1))
         checked += 1
         claimed_seeds += any(t["claim_sourced"] and t["outcome"] == "transfer.made" for s in r["seasons"] for t in s["transfers"])
-    assert checked == 20 and arrived
+    assert checked == 40 and arrived
     grain = [x for x in arrived if x[1] == "grain" and x[3] > 0]
-    assert grain, "no grain arrived at the hungry town at any of 20 seeds"
+    assert grain, "no grain arrived at the hungry town at any of 40 seeds"
     assert claimed_seeds >= 2, claimed_seeds
     assert len({x[3] for x in arrived}) > 1, sorted({x[3] for x in arrived})
     assert all(0 < got <= asked for _s, _k, asked, got in arrived)
@@ -152,16 +152,15 @@ def test_transfer_conserves_at_every_band(band):
 
 
 def test_transfer_at_the_control_arm_delivers_whole_at_every_winning_band(monkeypatch):
-    """CONTROL (`task_fraction` at `1 / 1 / 1 / 0`, `distance_step` shipped at 0): a Partial lands the whole of what was asked, as Overwhelming and Success do, and a Failure none.
+    """CONTROL (`task_fraction` at `1 / 1 / 1 / 0`, `distance_step` swept to 0): a Partial lands the whole of what was asked, as Overwhelming and Success do, and a Failure none.
     The shipped table's Partial (half, floored) is the arm the test above reads."""
     from fractions import Fraction
     for band in ("Overwhelming", "Success", "Partial"):
         monkeypatch.setitem(TASK_FRACTION, band, Fraction(1))
     monkeypatch.setitem(TASK_FRACTION, "Failure", Fraction(0))
-    assert S.build(seed=0, fixtures=X1).fixtures.get("distance_step") == 0.0
     arrived = {}
     for band in ("Overwhelming", "Success", "Partial", "Failure"):
-        w = S.build(seed=0, fixtures=X1)
+        w = S.build(seed=0, fixtures=X1.sweep("distance_step", 0.0))
         act = Act(id="a_t", actor=S.STEWARD, verb="transfer", payload={"from": S.GRANARY, "to": S.HUNGRY, "kind": "grain", "amount": 15})
         before = w.rungs[S.HUNGRY].stores["grain"]
         ch = EFFECTS["transfer"](w, act, Resolution(band, {}))
@@ -220,15 +219,47 @@ def test_a_needy_stamp_on_the_givers_own_rung_forms_no_transfer(monkeypatch):
     assert sorted((c.operands["from"], c.operands["to"]) for c in form()) == [(S.GRANARY, S.GRANARY), (S.GRANARY, S.HUNGRY)]
 
 
+def test_a_computed_transfer_names_a_rung_recipient_and_a_stocked_source():
+    """B11F1.09. FORMATION: the steward is stamped `Needy` on the hungry town; the rung he gives from must be one his OWN ledger holds a positive `stores:<kind>` claim of (`kind` read off the newest
+    shortfall claim about the town), else no candidate. FALSIFIER: with his claims about the granary struck out the candidate still formed before the edit (an empty source the fold then refused, `transfer.refused`).
+    CONTROL: with a positive claim planted, or a claim at 0 replaced by a positive one, it forms as before. THE GAME: every `transfer` the fold resolves over `scarce.governed` (X1), seeds 0 to 7, three seasons
+    each, names a Rung `to` other than its `from`, and a `from` the actor's ledger holds a positive claim of the kind."""
+    w = S.build(seed=0, fixtures=X1)
+    S.run(1, w=w)
+    st = w.persons[S.STEWARD]
+    q = Question("q:b11f109", "need", (), classes=((S.HUNGRY, "Needy"),))
+    form = lambda: [c for c in opening_set(st, View(st.id, [], w.fixtures.get("view_k"), q), q, w.fixtures) if c.verb == "transfer"]
+    assert [(c.operands["from"], c.operands["to"]) for c in form()] == [(S.GRANARY, S.HUNGRY)]                              # CONTROL: a stocked source forms
+    held = [c for c in st.ledger if c.subject == S.GRANARY and str(c.predicate).startswith("stores:")]
+    assert held, "premise: the steward holds a stores claim about his granary after a season"
+    st.ledger = [c for c in st.ledger if c not in held]
+    assert form() == []                                                                                                    # FALSIFIER: no claim of his source, no candidate
+    import dataclasses
+    st.ledger += [dataclasses.replace(c, value=0) for c in held]
+    assert form() == []                                                                                                    # a claim at 0 is not stock either
+    st.ledger += [Claim("c_b11f109", "h", S.GRANARY, "stores:grain", 40, w.tick, "firsthand", 100, "own")]
+    assert [(c.operands["from"], c.operands["to"]) for c in form()] == [(S.GRANARY, S.HUNGRY)]
+    checked = 0
+    for seed in range(8):
+        w = S.governed(seed, X1)
+        r = S.run(3, w=w)
+        for s in r["seasons"]:
+            for t in s["transfers"]:
+                checked += 1
+                assert w.rungs.get(t["to"]) is not None and t["from"] != t["to"], t
+                assert any(c.subject == t["from"] and c.predicate == f"stores:{t['kind']}" and (c.value or 0) > 0 for c in w.persons[t["actor"]].ledger), t
+    assert checked >= 1, "no transfer resolved at seeds 0 to 7: the loop asserted nothing"
+
+
 def test_transfer_distance_is_the_ladder_path_in_contain_edges_priced_by_distance_step():
     """OBS member 20: the raw is the count of `contain` edges between the giving rung and the receiving one (up to the lowest common rung and down), carried for the row offered to `Needy` and no other,
-    and weighs `distance_step` apiece. CONTROL: at the shipped step 0 it is not listed, and the control path (same rung) is 0."""
+    and weighs `distance_step` apiece. CONTROL: at step 0 it is not listed, and the control path (same rung) is 0."""
     w = S.build(seed=0, fixtures=X1)
     assert [world_q.ladder_distance(w, S.GRANARY, S.HUNGRY), world_q.ladder_distance(w, S.GRANARY, "terr_march"), world_q.ladder_distance(w, S.GRANARY, S.GRANARY),
             world_q.ladder_distance(w, S.GRANARY, "r_realm"), world_q.ladder_distance(w, S.GRANARY, "nowhere")] == [2, 1, 0, 2, 0]
     raw = lambda w, verb="transfer": dict((n, v) for n, v, _s in contest_input(w, [S.STEWARD], verb=verb, subject=S.HUNGRY).obstacle_operands).get("distance", 0.0)
-    ctl = S.build(seed=0, fixtures=X1)
-    assert raw(ctl) == 0.0                                                    # `distance_step` 0.0 shipped: unlisted
+    ctl = S.build(seed=0, fixtures=X1.sweep("distance_step", 0.0))
+    assert raw(ctl) == 0.0                                                    # `distance_step` swept to 0: unlisted
     w.fixtures = w.fixtures.sweep("distance_step", 1.0)
     assert raw(w) == 2.0 and raw(w, verb="tend") == 0.0 and raw(w, verb="requisition") == 0.0   # and no other row reads it
 
@@ -382,6 +413,10 @@ def test_a_resisted_requisition_is_a_deed_stability_counts_as_it_counts_a_taking
 
 def _stock(p, rung, kind, n, when=0):
     p.ledger.append(Claim(f"cs_{rung}_{kind}_{when}_{len(p.ledger)}", p.id, rung, f"stores:{kind}", n, when, "firsthand", 100, "own"))
+
+
+# B38.88 ships `cohort_moves_on`, and a cohort forms no `exchange` (A-56's heavy moves); this file's subject is `exchange`'s operands, asked of the town's cohort, so its control arm reads them
+_NO_COHORT_RESTRICTION = X1.sweep("cohort_moves_on", False)
 
 
 def _exchanges(w, who, classes):
@@ -556,8 +591,8 @@ def test_a_short_town_asks_for_what_it_lacks(monkeypatch):
     premise): the same cohort without that claim asks timber (so the shortfall moved it, not the stores); the steward at the granary holds the same shortfall about the OTHER town, not his rung, and
     reads his stores; a shortfall kind that is the kind offered is never the return (`kind`, as before), so it falls to the stores."""
     from .test_demand_delivery import _season, _held
-    monkeypatch.setitem(X1._v, "stock_report", "crossing")      # B12c.34: the season report (shipped `season`) would hand the steward the stock claims this test plants and reads; its control arm, the dial not tested here
-    w = S.build(seed=0, fixtures=X1)
+    monkeypatch.setitem(_NO_COHORT_RESTRICTION._v, "stock_report", "crossing")      # B12c.34: the season report (shipped `season`) would hand the steward the stock claims this test plants and reads; its control arm, the dial not tested here
+    w = S.build(seed=0, fixtures=_NO_COHORT_RESTRICTION)
     _season(w)
     pop = w.persons[S.POPULACE]
     short = {k.split(":")[1]: v for k, (v, _) in _held(w, S.POPULACE).items()}
@@ -568,7 +603,7 @@ def test_a_short_town_asks_for_what_it_lacks(monkeypatch):
     got = _exchanges(w, S.POPULACE, ((S.GRANARY, "Market"),))
     assert [(c.operands["from"], c.operands["to"], c.operands["kind"], c.operands["return_kind"]) for c in got] == [(S.HUNGRY, S.GRANARY, "salt", "grain")]
     # CONTROL 1: no shortfall claim of his own about his rung -> the stores reading (timber), not the fixture default
-    bare = S.build(seed=0, fixtures=X1)
+    bare = S.build(seed=0, fixtures=_NO_COHORT_RESTRICTION)
     for k, rung, v in (("salt", S.HUNGRY, 3), ("timber", S.GRANARY, 40), ("grain", S.GRANARY, 6)):
         _stock(bare.persons[S.POPULACE], rung, k, v, when=5)
     (b,) = _exchanges(bare, S.POPULACE, ((S.GRANARY, "Market"),))

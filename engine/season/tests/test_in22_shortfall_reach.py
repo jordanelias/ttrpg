@@ -43,7 +43,7 @@ from ..loop import resolve as _resolve_mod
 from ..loop.driver import resolvable_verbs
 from ..loop.witness import SEAT_CHANNEL
 from ..queries import world_q
-from ..state.carriers import View
+from ..state.carriers import Claim, View
 from ..state.ids import H, draw_factory
 from .test_demand_delivery import _season
 from .test_territorial_subsistence import CONTROL_ARM, LIVE_ARMS, SHIPPED_ARM
@@ -52,7 +52,8 @@ GOVERNORS = (S.REEVE, S.FAR_REEVE)
 
 
 # B12b.44: `scarce.governed` is sized at the x1 arm (grain 2, salt 1), so every world in this file plants it.
-X1 = X1_FIXTURES
+# S-R04.c6.03: `scarce.governed` takes the fixtures it is handed, so the chain this file measures (the cohort's draw stops at the nearest rung holding any, leaving `set_hungry` short) is read at its own arm: `larder_walk` `first`
+X1 = X1_FIXTURES.sweep("larder_walk", "first").sweep("hunger_loss", "per_cohort")   # B98.31: `hunger_loss` ships `per_head`; this file reads the chain at the body-loss arm it was measured at (the loss is `body_step` times the units short, a weight-10 cohort dying at 67)
 
 
 def _recorded(w) -> dict:
@@ -72,6 +73,11 @@ def _one_season(fixtures=X1):
     w = S.governed(fixtures=fixtures, steward_holds=False)
     _season(w)
     return w
+
+
+def _knows_stock(w, pid, rung, n=500):
+    """B11F1.09: a `transfer` forms only from a rung his own ledger holds a positive `stores:<kind>` claim of; the hearths here hold no stock the report reaches, so the giver is told of it."""
+    w.persons[pid].ledger.append(Claim(f"c_b11f109_{pid}", pid, rung, f"stores:{w.fixtures.get('default_store_kind')}", n, w.tick, "firsthand", 100, "own"))
 
 
 def test_in22_the_world_isolates_purview_as_the_only_difference():
@@ -162,8 +168,9 @@ def test_in22_an_acts_reads_do_not_reach_a_governor():
     steward's (`H-122`'s `actor` arm). Asserted that the transfer EXECUTED, or the absence is vacuous."""
     # B12c.34: the season report (`stock_report`, shipped `season`) deposits `stores:` into every seat over the granary, the reeve's among them; this test asks whether an ACT's reads reach him, so MATTER's
     # report is pinned to its control `crossing`, the dial not tested here
-    w = S.governed(seed=10, fixtures=X1.sweep("stock_report", "crossing"))   # seed re-picked at B06.99 (was 0, then 4) and again at the B12c close: the stream changed (seeds 0..11 scanned; 10 is the one where the steward transfers at every dial arm, spoilage on or off, labour on or off, the draw planted or not)
+    w = S.governed(seed=7, fixtures=X1.sweep("stock_report", "crossing"))   # seed re-picked at B98.46 (was 10: distance_step 1.0 moved the transfer there; seeds 0..12 scanned, 7 is the one that passes), earlier at B06.99 (was 0, then 4) and again at the B12c close: the stream changed (seeds 0..11 scanned; 10 is the one where the steward transfers at every dial arm, spoilage on or off, labour on or off, the draw planted or not)
     d = _season(w)
+    _knows_stock(w, S.STEWARD, S.GRANARY)
     mint = lambda pid, verb, subj: H(w.world_seed, w.tick, pid, f"act:{verb}:{subj}")
     real = make_chooser(w.fixtures, mint, verbs=resolvable_verbs(),
                         draw=draw_factory(w.world_seed, lambda: w.tick))
@@ -174,7 +181,7 @@ def test_in22_an_acts_reads_do_not_reach_a_governor():
     assert [a for a in d.resolved[n:] if a.verb == "transfer" and a.id in made], "no transfer executed"
     assert S.GRANARY in [r for r in world_q.reach(w, w.persons[S.REEVE])]
     steward = [c for c in w.persons[S.STEWARD].ledger
-               if c.subject == S.GRANARY and str(c.predicate).startswith("stores:")]
+               if c.subject == S.GRANARY and str(c.predicate).startswith("stores:") and c.id != f"c_b11f109_{S.STEWARD}"]    # the planted claim is not the fold's read
     reeve = [c for c in w.persons[S.REEVE].ledger
              if c.subject == S.GRANARY and str(c.predicate).startswith("stores:")]
     assert steward and not reeve, (len(steward), [(c.predicate, c.source) for c in reeve])
@@ -290,6 +297,7 @@ def test_in22_a_seat_granting_no_issue_exercises_nothing_and_its_holder_gives_as
     reeve = w.persons[S.REEVE]
     assert exercised_seat(reeve, VERB_TABLE["transfer"]) is None
     _season(w)
+    _knows_stock(w, S.REEVE, S.REEVE_HEARTH)
     q = S.shortfall_question(w, S.REEVE)
     assert q is not None, "the seat channel no longer reaches him; the control observes nothing"
     (cand,) = [c for c in opening_set(reeve, View(reeve.id, [], 99, q), q, w.fixtures)
@@ -349,9 +357,10 @@ def test_in22_a_rungless_issue_seat_is_passed_over_and_via_and_from_agree():
     assert q is not None
     assert exercised_seat(w.persons[S.REEVE], VERB_TABLE["transfer"]) == S.REEVE_SEAT
     _rungless(w)
+    _knows_stock(w, S.REEVE, S.REEVE_HEARTH)
     _gives_as_himself(w, q)
     # THE ACT `pack_scenes` MINTS, in the seeded run of the shipped chooser and fold.
-    w2, _, _acts, events = _paying_run(between=_rungless)
+    w2, _, _acts, events = _paying_run(between=lambda w: (_rungless(w), _knows_stock(w, S.REEVE, S.REEVE_HEARTH)))
     # B12c.12: the act is refused at its `stores` clause and a drawn task refused there is not in the fold set (`SeasonDriver.resolved`), so it is read off the act store by the Events it caused
     mine = list({a.id: a for a in (w2.acts.get(c) for e in events for c in (e.causes or ())) if a is not None
                  and a.actor == S.REEVE and a.verb == "transfer"}.values())
@@ -365,6 +374,7 @@ def test_in22_a_partial_grant_without_a_seat_rung_is_passed_over_too():
     q = S.shortfall_question(w, S.REEVE)
     assert q is not None
     _partial_grant(w)
+    _knows_stock(w, S.REEVE, S.REEVE_HEARTH)
     _gives_as_himself(w, q)
 
 
@@ -519,3 +529,55 @@ def test_rem52_the_shipped_arm_narrows_the_short_cohorts_budget_by_the_bands_its
     assert _budget_of(shipped, S.POPULACE) == _budget_of(zero, S.POPULACE) - crossed, (
         f"budget {_budget_of(zero, S.POPULACE)} -> {_budget_of(shipped, S.POPULACE)} at body {body}; "
         f"the bands crossed are {crossed}")
+
+
+def _town_fate(walk=None):
+    """One season on `scarce.governed`: the march's treasury, the hungry cohort's body (`None` once it is gone) and what was recorded short. `walk` None is the fixtures as shipped."""
+    w = S.governed(fixtures=DEFAULT_FIXTURES if walk is None else DEFAULT_FIXTURES.sweep("larder_walk", walk), steward_holds=False)
+    _season(w)
+    populace = w.persons.get(S.POPULACE)
+    return w.rungs[S.MARCH].stores.get("grain", 0), populace.body if populace else None, _recorded(w)
+
+
+def test_governed_at_the_shipped_fixtures_reads_the_shipped_larder_walk():
+    """S-R04.c6.03: `governed` takes the fixtures it is handed, so the hungry town's fate at the shipped fixtures is its fate at the walk they name. The walk is a
+    reach: `first` stops at the nearest rung holding any (the treasury stays, the cohort is left short), `through` goes on up the ladder (the treasury is drawn). The
+    control is that the two arms differ here; a pinned `first` would read the shipped town as `first`'s whatever ships. Re-read when the shipped walk moves (S-R04.c6.05)."""
+    arms = {walk: _town_fate(walk) for walk in ("first", "through", "home_seat")}
+    assert arms["first"] != arms["through"], "the control: the walk moves this town"
+    assert arms["first"][0] > arms["through"][0], "`first` leaves the march's treasury in place, `through` draws it"
+    shipped = DEFAULT_FIXTURES.get("larder_walk")
+    assert shipped in arms, f"the shipped walk {shipped!r} has no arm here: add it"
+    assert _town_fate() == arms[shipped]
+
+
+# ======================================================================================
+# S-R04.c6.05 -- the `home_seat` walk (ED-SE-0066, J1 option B): the ladder stops at the nearest seated rung above the home
+# ======================================================================================
+
+
+def _drawn_parts(walk, seated=True):
+    """`scarce.governed` with the march's treasury emptied and 50 grain laid on the realm above it: the hungry cohort's `parts` for grain, and the units it is short, at `walk`.
+    `seated` False removes both seats, so no rung on the ladder is one."""
+    w = S.governed(fixtures=DEFAULT_FIXTURES.sweep("larder_walk", walk), steward_holds=False)
+    w.rungs[S.MARCH].stores = {}
+    w.rungs["r_realm"].stores = {"grain": 50}
+    if not seated:
+        w.offices.clear()
+    rows = {r.pid: r for r in world_q._entry(world_q.LARDER_DRAW)(world_q.larder_input(w)).rows}
+    cell = next(c for c in rows[S.POPULACE].cells if c[0] == "grain")
+    return dict(cell[4]), cell[1] - cell[2]
+
+
+def test_home_seat_stops_at_the_nearest_seated_rung_above_the_home():
+    """THE WALK, ONE WORLD, FOUR ARMS. The hungry town holds 5 grain, the seated march above it none, the unseated realm above that 50. `through` goes on to the realm;
+    `home_seat` stops at the march, so the realm's stock is not drawn and the cohort is left short; a ladder with no seated rung is walked whole (the realm is drawn);
+    `first` stops at the town's own. The control is that the arms differ at the realm and agree below it."""
+    through, through_short = _drawn_parts("through")
+    seat, seat_short = _drawn_parts("home_seat")
+    seatless, seatless_short = _drawn_parts("home_seat", seated=False)
+    first, _ = _drawn_parts("first")
+    assert through.get("r_realm", 0) > 0 and through_short < seat_short, "the control: `through` reaches the realm's stock and so is less short"
+    assert "r_realm" not in seat and seat_short > 0, "`home_seat` drew above the nearest seated rung"
+    assert seat == {"set_hungry": through["set_hungry"]} and first == seat, "the rungs at or below the seat are drawn alike"
+    assert seatless == through and seatless_short == through_short, "a seatless ladder is walked whole, as `through`"

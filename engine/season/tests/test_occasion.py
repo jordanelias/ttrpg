@@ -5,7 +5,7 @@ nothing is read at 0.0). Each test walks one occasion to the act that answers it
 (`boot/chooser.py`) narrowed to the one person, with its control at `occasion_steps` 0:
 
   WT-1  a conferrer whose own ledger names a seat vacant attempts `confer` through his seat (`Act.via` set), and no seat is conferred
-        twice through one seat of his in one scene; controls: steps 0 -> none; a seat truly vacant in the World that his ledger does not
+        twice through one seat of his in one scene; controls: steps 0 -> `confer` ranks below the top (read by rank, R08.in/1: the draw control it once was no longer exists); a seat truly vacant in the World that his ledger does not
         name -> no `vacancy` occasion, no `confer`.
   WT-3  a person holding a writ addressed to him attempts `comply` or `evade / defy`; control: steps 0 -> neither.
   WT-4  an officer a warrant is addressed to and has heard of ranks `arrest` on the man it names second on his slate at 8.0 (133rd at the control); a
@@ -14,8 +14,8 @@ nothing is read at 0.0). Each test walks one occasion to the act that answers it
 `occasion_steps` is swept to 8.0, `EV o1.md` X1's arm that clears a stance-led top. The seat and the writ are the shapes of
 `test_in53_vacancy_need.py` and `test_fa_decree_binds.py`. THE DRAW IS PART OF THE WORLD: on these small worlds a person with a handful of
 options draws `confer` or an answer to the writ at the control under some chooser draw seeds, so the term is read over `DRAW_SEEDS` (the
-chooser's own seam, `boot/chooser.py`'s `draw_seed`): attempted under every one at 8.0; and, under `CONTROL_SEED`, whose draw
-attempts neither at 0.0, the same seed at 0.0 against 8.0 differs in `occasion_steps` alone.
+chooser's own seam, `boot/chooser.py`'s `draw_seed`): attempted under every one at 8.0; and, for the writ (WT-3), under `CONTROL_SEED`, whose draw
+attempts neither answer at 0.0, the same seed at 0.0 against 8.0 differs in `occasion_steps` alone.
 """
 from __future__ import annotations
 
@@ -37,7 +37,7 @@ pytestmark = pytest.mark.usefixtures("seat_at_success", "writ_at_success")   # t
 KING, SEAT = "p_king", "off_reeve"
 STEPS = 8.0
 DRAW_SEEDS = range(6)
-CONTROL_SEED = 2        # at 0.0 this draw attempts no `confer` on `off_reeve` and neither answer to the writ; read off the six, and re-read if the fixtures move
+CONTROL_SEED = 2        # at 0.0 this draw attempts neither answer to the writ (WT-3's control; the `confer` half is read by rank, R08.in/1); read off the six, and re-read if the fixtures move
 WRIT_ANSWERS = {"comply", "evade / defy"}
 
 
@@ -72,11 +72,30 @@ def test_a_conferrer_whose_ledger_names_a_seat_vacant_attempts_confer():
     assert checked == len(DRAW_SEEDS)
 
 
-def test_wt1_control_at_zero_steps_he_attempts_no_confer():
-    _, off = _season(_heard_world, KING, 0.0, CONTROL_SEED)
-    assert not _confers(off), "the control formed a confer: this draw is no control, re-read CONTROL_SEED"
-    _, on = _season(_heard_world, KING, STEPS, CONTROL_SEED)
-    assert _confers(on), "the same draw at 8.0 attempted none: the term did not move his choice"
+def _confer_rank(w, pid, seat):
+    """The 0-based rank of `confer` on `seat` among the candidates the person's first question opens, by `score_total`; `None` where none is formed."""
+    from ..decision import choose as CH, options as O
+    from ..decision.questions import assemble
+    p = w.persons[pid]
+    q = next(q for q in world_q.questions_for(w, p) if (seat, "Office") in q.classes)      # the question that carries the seat, not whichever comes first
+    cands = O.opening_set(p, assemble(p, q, w.fixtures.get("view_k")), q, w.fixtures)
+    memo = CH.deliberation_memo(p, w.fixtures)
+    ranked = sorted(((CH.score_total(CH.score_terms(p, c, w.fixtures, memo, None, q)), c.verb, c.subject) for c in cands), reverse=True)
+    at = [i for i, (_, verb, subject) in enumerate(ranked) if verb == "confer" and subject == seat]
+    return at[0] if at else None
+
+
+def test_wt1_control_at_zero_steps_the_vacancy_does_not_lift_confer():
+    """WT-1's control, re-read by RANK (R08.in/1). It was a draw: a `CONTROL_SEED` at which the king attempts no `confer` at 0.0 and does at 8.0. That draw is gone, because the slate
+    repair thins his slate (`oblige` forms only on a faction's seats), so under every one of 40 draws he attempts `confer` at 0.0 too. The premise it observed, that the occasion
+    term and nothing else lifts `confer` on a seat he heard empty, is read where a draw cannot hide it: his rank for it at 0.0 and at 8.0 (`_arrest_rank`'s method, WT-4)."""
+    ranks = {}
+    for steps in (0.0, STEPS):
+        w, _ = _heard_world()
+        w.fixtures = w.fixtures.sweep("occasion_steps", steps)
+        ranks[steps] = _confer_rank(w, KING, SEAT)
+    assert ranks[STEPS] == 0, ranks
+    assert ranks[0.0] is not None and ranks[0.0] > ranks[STEPS], ranks
 
 
 def test_wt1_control_a_seat_vacant_in_the_world_his_ledger_does_not_name_carries_no_occasion():
@@ -113,6 +132,8 @@ def test_a_held_seat_merely_told_of_forms_no_confer():
     assert any((SEAT, "Office") in q.classes for q in world_q.questions_for(w, king)), "fixture: the told-of seat is a referent of his question"
     assert "vacancy" not in named, named
     assert not _formed(w, KING, "confer", SEAT), "a held seat he was merely told of formed a confer"
+    from .test_in10a_oblige_formable import _of_its_faction
+    _of_its_faction(w, KING, SEAT)      # R08.in/1: `oblige` forms only on a told-of seat of a faction he is in
     assert _formed(w, KING, "oblige", SEAT), "control: a verb that answers no occasion forms on the told-of seat as before"
     hears_of(king, SEAT, "p_other", kind="tenure.closed", when=-1)
     assert "vacancy" in {name for q in world_q.questions_for(w, king) for _, name in q.occasions}, "control: heard empty, the question carries the vacancy"

@@ -65,6 +65,8 @@ def _sworn(lead=1, stands=S.HUNGRY, lives=None, treasury=None, **fx):
     w.tick = NOW
     # the reeve's newest claim is the only clock he holds: one landing this season
     w.persons[S.REEVE].ledger.append(Claim("c_now", S.REEVE, S.REEVE_SEAT, "hold", S.REEVE, NOW, "firsthand", 1, "own"))
+    # B11F1.09: a `transfer` gives only from a rung his own ledger holds a positive `stores:<kind>` claim of: the seat's treasury, told to him at the swearing
+    w.persons[S.REEVE].ledger.append(Claim("c_stock", S.REEVE, S.MARCH, f"stores:{w.fixtures.get('default_store_kind')}", 500, SWORN_AT, "firsthand", 1, "own"))
     return w, d
 
 

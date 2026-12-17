@@ -26,8 +26,7 @@ engine with a deterministic RNG, and returns what the engine says. Every combat 
 the engine (`modules/combat/`), which this chain may read and may not edit.
 
 ⚠ THE LOADER: `composition.require("combat.fight")`, the module entry's own row. This module reads it only for
-`engine()`, the availability probe its tests skip on, and `load_error()`, the resolver's raise translated into a
-named reason; the roster check below reads the closed set of terms through the row `combat.duel_terms`. The adapter's typed refusal
+`engine()`, the availability probe its tests skip on; the roster check below reads the closed set of terms through the row `combat.duel_terms`. The adapter's typed refusal
 `ENGINE-UNAVAILABLE` is the unregistered entry's (no driver constructed in the process), as in `sigma.py`.
 ⚠ THE PARTY DISCIPLINE FOLLOWS `combat_bridge.py` AS PRECEDENT (§0:
 *answered by precedent — the tree has already decided this shape somewhere else*): set a field only from
@@ -78,8 +77,9 @@ from typing import Any, Callable, Optional
 from engine.dice_engine.draw import Draw
 from engine.dice_engine.sigma_leverage import levels_to_net_sigma
 
-from ...data.rosters import ESTIMATE_OUTCOMES, FELLED, WOUND_QUANTITIES, capability_rows, require_use_site, when_holds
-from ...data.verbs import CONTEXT_KEY, CONTEXT_TERMS, DUEL_TERMS_BY_VERB
+from ...data.rosters import ESTIMATE_OUTCOMES, FELLED, SEEN_COMING_KEY, WOUND_QUANTITIES, capability_rows, require_use_site, when_holds
+from ...data.rosters import CONTEXT_KEY
+from ...data.verbs import CONTEXT_TERMS, DETAINEE_CLASS, DUEL_TERMS_BY_VERB, ENEMY_CLASS
 from ...decision import body_band_penalty
 from ...gaps import Forbidden, Unspecified
 # ⚠ THE LEAF, NOT THE PACKAGE'S RE-EXPORT. `manifest/providers.py` imports nothing, so no import
@@ -87,7 +87,9 @@ from ...gaps import Forbidden, Unspecified
 from ...manifest.providers import provider
 from ...queries import person_q
 from ...queries.inputs import DECIDE_ROLE, CombatOutcome, MortalResult, PartyWounds, PersonalCombatInput, PlayHost
-from ...queries.world_q import home_of, kit_of, mortal_terms, stakes_of
+from ...queries.world_q import detainees_held, enemies_heard, home_of, kit_of, mortal_terms, stakes_of
+from ...decision.options import expected_by
+from ...state.carriers import Question, interior_of
 from ....substrate import combat_kit, composition
 from ....substrate.descriptors import attribute_key
 from ...state.ids import draw_factory
@@ -109,25 +111,14 @@ _PRIZE = "the body"                 # the prize row this provider deals (`roster
 PROVIDER = _PROVIDER                # the name `odds_of` asks `_rolled_as` for (a prize row's `provider:`)
 
 
-def _probe() -> tuple:
-    """`(entry, "")` or `(None, reason)`: the entry is the module's `fight` callable, which the composition row
-    `combat.fight` resolves; its RAISE is translated to a named reason. `composition.require` caches a success
-    itself, and the resolution is lazy, so the tracer still imports where the engine tree is absent."""
-    try:
-        return composition.require(DECIDE_ROLE), ""
-    except Exception as e:                  # a real load failure is a NAMED gap
-        return None, f"{type(e).__name__}: {e}"
-
-
 def engine() -> Optional[Callable]:
-    """The module's `fight` entry, or `None` when it cannot resolve (`load_error()` says why). An
-    AVAILABILITY PROBE only -- the adapter below never calls the engine through it."""
-    return _probe()[0]
-
-
-def load_error() -> str:
-    """Why `engine()` is `None`, as `ExceptionType: message`; `""` when it loads."""
-    return _probe()[1]
+    """The module's `fight` callable, which the composition row `combat.fight` resolves, or `None` when its resolution RAISES (a load failure
+    is an absent engine). An AVAILABILITY PROBE only -- the adapter below never calls the engine through it. `composition.require` caches a
+    success itself, and the resolution is lazy, so the tracer still imports where the engine tree is absent."""
+    try:
+        return composition.require(DECIDE_ROLE)
+    except Exception:
+        return None
 
 
 _CARRIED_MODELS = ("endurance_cut", "level")      # `Fixtures carried_wound_model`'s two arms (H-434); the control first
@@ -286,6 +277,13 @@ def context_of(act: Any) -> Optional[str]:
     return payload.get(CONTEXT_KEY) if isinstance(payload, dict) else None
 
 
+def seen_coming(act: Any) -> bool:
+    """B37.14 (the band table's Partial): DID THE TARGET SEE THE ACTOR COMING -- its payload's `SEEN_COMING_KEY`, which the access draw
+    (`loop/encounter.py::_access`) sets on a Partial. `False` for every act it did not mark."""
+    payload = getattr(act, "payload", None)
+    return isinstance(payload, dict) and bool(payload.get(SEEN_COMING_KEY))
+
+
 def _cause_act(w: Any, causes: list) -> Any:
     """THE CAUSING ACT, read off the act store (`World.acts`; RESOLVE records the act before it reaches the seam,
     `loop/resolve.py`), or `None` (no cause, a cause the store does not hold, or a world with no store)."""
@@ -331,7 +329,7 @@ def believed_picture(w: Any, believer: Any, pid: str) -> tuple:
 
 def combat_input(w: Any, claimants: list, verb: str, record: Optional[str] = None, *, believer: Any = None,
                  mortal_keyed: bool = True, cause: str = "", context: Optional[str] = None,
-                 terms: Optional[str] = None) -> PersonalCombatInput:
+                 terms: Optional[str] = None, seen: bool = False) -> PersonalCombatInput:
     """THE HOST INPUT BUILDER (plan position `31b`, A-25): `World` -> the frozen record the fight reads.
 
     Reads `w.persons` (the two claimants), `w.records` (a challenge's `stakes`, through `stakes_of`), `w.fixtures`
@@ -354,7 +352,8 @@ def combat_input(w: Any, claimants: list, verb: str, record: Optional[str] = Non
     `yield`, a `war` fight under `death`). The act's payload reaches here as this one argument, from `fight_estimate`'s callers and `resolve`.
 
     `believer` (B14.24), a `Person` who is one of the parties, reads every OTHER party's kit and wounds as `believed_picture` has them (his ledger's,
-    the world's where he has seen him, the default kit and an unhurt body where he knows nothing); his own are the world's. `None` (the dealt fight
+    the world's where he has seen him, the default kit and an unhurt body where he knows nothing); his own are the world's, and a believer other than
+    the target reads no `opener_edge` (what the target expected is the target's). `None` (the dealt fight
     and the display) reads the world's for both, as before.
 
     `verb` also fills the fight's TWO INPUTS (CR-85, ED-IN-0330; B05.57, `UPR` §2): `scores`, each party's skill score (`_fight_score`), and
@@ -373,7 +372,10 @@ def combat_input(w: Any, claimants: list, verb: str, record: Optional[str] = Non
     off its own private stream and its shares are the dealt fight's distribution, the draw included.
 
     `terms` (the random-pairs instrument, `harness/pairs.py`) names the terms outright, in place of the roster's line for `verb`, so `mortal`'s
-    obstacle is read at the terms the pair is fought under; `None` (every other caller) takes `duel_terms_of`'s one path."""
+    obstacle is read at the terms the pair is fought under; `None` (every other caller) takes `duel_terms_of`'s one path.
+
+    `seen` (B37.14's Partial band) is the causing act's `seen_coming`: the target saw the actor coming, so -- `expected_by`'s second
+    source -- the opener has no edge. `False` (every caller but `resolve`, and every act the access draw did not land Partial) reads as before."""
     a_id, b_id = claimants[0], claimants[1]
     terms = terms if terms is not None else duel_terms_of(verb, stakes_of(w, record), context)
     pa, pb = w.persons[a_id], w.persons[b_id]
@@ -381,6 +383,18 @@ def combat_input(w: Any, claimants: list, verb: str, record: Optional[str] = Non
     (ka, ba), (kb, bb) = ((kit_of(w, pid), p) if believer is None or pid == believer.id else believed_picture(w, believer, pid)
                           for pid, p in ((a_id, pa), (b_id, pb)))
     pool_add, pool_floor = pool_pair(w.fixtures, FIGHT_DICE_SITE)      # the fight row's `dice` names the two fixtures, as the social roll's does
+    # B37.15 (`UPR` §6 edit 2; D-41 B, after A-16): THE OPENER'S EDGE -- `Fixtures surprise_level` where the target (`b_id`, the second claimant) did
+    # not expect the actor (`options.expected_by` over his frozen interior: what he expected is his own), else `None`. The `Enemy` and `Detainee`
+    # classes the `war` and `crime` readers read are stamped here as `questions_for` stamps them (`enemies_heard`, `detainees_held`), on a question
+    # that carries nothing else. `None` (the control) reads nothing; B98.51 ships `moderate`.
+    # `seen` (B37.14, a Partial access draw): he saw him coming, which expects him as `expected_by` does.
+    # A `believer` other than the target (B14.24, an estimate on HIS picture) reads no edge: the target's interior is private to the target, no
+    # ledger reader gives the believer it, and `believed_picture`'s rule for what his ledger does not give is the record's own default (`None`).
+    level = w.fixtures.get("surprise_level")
+    opener_edge = None if level is None or seen or (believer is not None and believer.id != b_id) or expected_by(
+        interior_of(pb, w.tick, w.fixtures.claim_decay()), a_id,
+        Question(f"q:expects:{b_id}", "need", (), b_id, classes=tuple((e, ENEMY_CLASS) for e in enemies_heard(w, pb))
+                 + tuple((d, DETAINEE_CLASS) for d in detainees_held(w, pb))), w.fixtures) else level
     return PersonalCombatInput(
         claimants=(a_id, b_id),
         ends=(party_end(ba, w.fixtures), party_end(bb, w.fixtures)),
@@ -406,7 +420,8 @@ def combat_input(w: Any, claimants: list, verb: str, record: Optional[str] = Non
         # PC-06 K-1: the attributes each party HOLDS (authored or drawn), whenever either party holds any -- under the
         # shipped build (`cast_attributes=True`) every person does, so this always passes them; the field's default (the
         # record as it was) is reached only where neither holds one.
-        **({} if not (pa.attributes or pb.attributes) else dict(attributes=(dict(pa.attributes), dict(pb.attributes)))))
+        **({} if not (pa.attributes or pb.attributes) else dict(attributes=(dict(pa.attributes), dict(pb.attributes)))),
+        opener_edge=opener_edge)
 
 
 def _party_gap(a: str, b: str) -> dict:
@@ -558,6 +573,7 @@ def resolve(w: Any, claimants: list, causes: list, prize: Any, *,
 
     ⚠ `host` (v10 REM-31, IN-46) IS A SECOND INPUT BESIDE §A.2's adapter row's "the projection" (the persons it plays and
     a decider), named here as that row's departure (B4, third disposition) and picked for the reason A-25 gives.
+    It is one declared class with `decide`, `duel` and a standing order evaluated into a decider in `seam/wrappers/mass_battle.py::resolve`: callables supplied for persons (A-4).
     IT IS WHERE THE DRIVER SUSPENDS, AND THE ONLY PLACE. `None` -- every RESOLVE
     call, and every season run without a host -- is AUTOMATED, today's call exactly. With a host, the mode
     is a PARTY TEST (A-25, `_entry.py::played_by`, the one place it is made): a fight either of whose claimants the host plays (`PlayHost.persons`)
@@ -608,7 +624,8 @@ def resolve(w: Any, claimants: list, causes: list, prize: Any, *,
     if a_id == b_id:   # `fight_estimate`'s own line: one id as both claimants is refused before the engine is called
         return _party_gap(a_id, b_id)
     act = _cause_act(w, causes)          # v10 PC-10b: the Record the act is about (a `challenge`'s stakes) and, B15.08, the context that formed it
-    inp = combat_input(w, claimants, verb, record_of(act), cause=causes[0] if causes else "", context=context_of(act))
+    inp = combat_input(w, claimants, verb, record_of(act), cause=causes[0] if causes else "", context=context_of(act),
+                       seen=seen_coming(act))
     rng = draw_factory(w.world_seed, lambda: w.tick)(a_id, f"contest:{prize}:{causes[0] if causes else ''}")
     entry, refusal = entry_for(prize, _PROVIDER)
     if entry is None:

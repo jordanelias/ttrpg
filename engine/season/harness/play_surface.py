@@ -41,6 +41,22 @@ since. `--scenario NAME` resolves through `scenarios.SCENARIOS` and the run is `
 with no `--scenario` the row is `life`, the realm as built. The line `content_hash <hash>` is the hash of the plain run on the same seed (the transcript reads and writes nothing); where the run ended on a realm ending it is followed by
 `ENDING <name> <kind>`, the last line.
 
+THE STDIO ENTRY POINT (GO.07e, `evidence/2026-12-14-state-of-the-union/godot_decision.md` §7 step 7) -- the same loop as a process a client that is not Python can drive:
+
+    python -m engine.season.harness.play_surface --stdio --seed S --seasons K --seat P [--seat Q ...]
+
+is `serve`: JSON lines on stdout, one per deliberation of a seated person (`deliberation_message`: the `Situation` and `Offer` as `wire` of the dataclasses, each row with its `index`, and
+`canonical`'s digest of both), and one line back on stdin, `{"pick": [index, ...]}`; the last line out is `{"end": true, "content_hash": ...}`. It is `surface_trace`'s loop with the pick on the pipe.
+
+THE SEAT'S IMPACT (v16 S-R04.c1.01) is `storybar.seat_impact(base, seat, control)`: two pick policies at one seat, the other persons' later acts compared on
+`storybar`'s `--remove` multiset, against a same-policy arm (must read 0) and a seatless arm (the same two policies at a person who holds no Office);
+`storybar.seat_pair` names the two persons. B34's two unmet gate arms (S-R04.c1.02) are `storybar.outside_closure` (gate 1) and `storybar.holder_news` (gate 3's 'learns later'); they live there because they compose on `storybar`'s `--remove` reading (`_removal_run`, one owner of the act-multiset key), and this file is a client-side module that the runner cycle (aperture, scenarios, governance_spine) imports: it does not import the instrument layer. The seat's `take_reversed` and `seat_space` live in `boot/chooser.py`, the leaf `corpus_run` and `storybar` can both import.
+Readers over runs of forks; none is wired into a gate.
+
+THE END REVEAL (B38.77, A-49; `IS-B3-GO-04`): `reveal(w, line, ending, continuation=False)`, below, is the one host-side reading of the world's truth beside what the seated line believed. It is refused
+(`Forbidden`) while the run has no ending and a person of the line lives, whenever the host reports a continuation taken, and for a line that is empty or names an id the world never held. `chronicle`'s omniscient render belongs to the reveal and nothing
+else in this file: it is not imported here, and `Reveal` carries the world's answers, not a render.
+
 ⚠ **A PLAYER-FACING PRESENTATION IS TRIGGERED BY AN `AccountRow` OF THE SEATED PERSON, NEVER BY A LOG EVENT.** The log is the whole world; his
 ledger is what he is entitled to. A port that hangs a cutscene on `scar.taken` in the log shows the player a scar he has not heard of (GO-B §7).
 
@@ -51,40 +67,30 @@ and is never handed to `decision/`; it defines no footprint, density or province
 from __future__ import annotations
 
 import argparse
+import json
 import sys
+from dataclasses import dataclass, fields, is_dataclass
+from enum import Enum
 from typing import Any, Callable, MutableMapping, Mapping, Optional, Sequence
 
+from ..boot.chooser import Callback, Chooser, chooser, dispatching_chooser, seat_space, take_reversed
+from ..boot.realm import build_realm
 from ..data import goals as goals_data
+from ..data.geography import geography
+from ..data.rosters import PERSON_DIED
+from ..data.verbs import DEED_KINDS
 from ..decision.choose import TERM_NAMES
 from ..decision.options import seat_of
-from ..decision.sheet import account, chronicle, creation_sheet, offer, situation, take_ranked
+from ..decision.sheet import account, chronicle, creation_sheet, development_space, offer, situation, take_ranked
 from ..gaps import Forbidden
-from ..loop.driver import resolvable_verbs
+from ..loop.driver import SeasonDriver, resolvable_verbs
 from ..queries import faction_q, world_q
-from ..queries.person_q import content_kind, content_said, deed_doer_claims, deed_doers, dossier
+from ..queries.person_q import HELD_BY_PREDICATE, HOLD_OPEN_KINDS, PAIRED_KINDS, believed_holder, believed_holder_claim, content_kind, content_said, deed_doer_claims, deed_doers, dossier, holders_named, is_deed
 from ..queries.world_q import continuations
+from ..state.attribution import actor_of
 from ..state.carriers import interior_of
-from ..state.ids import draw_factory
-
-# `(p, v, s, ask_budget) -> list[Act | Scene]` — DELIBERATE's call, the delegate's shape.
-Chooser = Callable[..., list]
-# `(p, v, s, ask_budget, auto) -> list[Act | Scene]` — the same four arguments, plus the delegate.
-Callback = Callable[..., list]
-
-
-def dispatching_chooser(auto: Chooser, overrides: Mapping[str, Callback]) -> Chooser:
-    """A `choose(p, v, s, ask_budget)` for `SeasonDriver.season`: person ids in `overrides` go to
-    their callback as `callback(p, v, s, ask_budget, auto)`; every other person goes to `auto`.
-
-    `overrides` is read at each call, not copied, so a client may add or remove a person between
-    seasons. With an empty mapping the returned chooser is `auto` behind one dictionary lookup."""
-    def choose(p: Any, v: Any, s: Any, ask_budget: Callable[[], int]) -> list:
-        cb = overrides.get(p.id)
-        if cb is None:
-            return auto(p, v, s, ask_budget)
-        return cb(p, v, s, ask_budget, auto)
-    return choose
-
+from ..state.ids import H, draw_factory
+from ..state.world import canonical, digest128
 
 def carry_on(w: Any, overrides: MutableMapping[str, Callback], pid: str, last: Sequence,
              pick: Callable[[Sequence], Any]) -> tuple:
@@ -150,13 +156,112 @@ def board(p: Any, fixtures: Any) -> list:
     Reads `p` alone: no World, no state written, no token."""
     out: list = [{"kind": "claim", "row": row} for row in dossier(p, None, fixtures)]
     for t in p.tenures:
-        goal = goals_data.goal(t.object) if t.kind == "commit" and t.live else None
+        goal = goals_data.goal(t.object, fixtures) if t.kind == "commit" and t.live else None
         if goal is not None and goal.object["kind"] == "deed_doers" and "against" not in goal.object:
             out.append({"kind": "suspects", "goal": goal.id, "doers": deed_doers(p.ledger, goal.object, p.id),
                         "by": deed_doer_claims(p.ledger, goal.object, p.id)})
     out += [{"kind": "document", "id": x["row"].record, "of": content_kind(x["row"].claim), "about": content_said(x["row"].claim)}
             for x in out if x["kind"] == "claim" and x["row"].record is not None]
     return out
+
+
+# ---------------------------------------------------------------------------------------------------
+# THE END REVEAL (B38.77, A-49, `IS-B3-GO-04`) -- the one place the world's truth is shown beside what the line held.
+# ---------------------------------------------------------------------------------------------------
+
+@dataclass(frozen=True)
+class Held:
+    """One claim of the line's ledger that names a doer, a holder or a death, beside the world's answer (a harness record: never in `World`, never hashed). `kind` is `doer`, `holder` (a hold opener's claim), `held_by` (what the marker reads: his newest `held_by` claim on a seat or rung, against the live holder, or for a rung the `governing_hold`'s) or `death`.
+    `about` is the claim's subject (a deed's patient, a seat, the one said dead); `believed` is what the ledger says -- the doer's id; the tuple of ids `holders_named` reads off it; `True`
+    for dead -- and `so` what the world answers -- `actor_of`'s actor of the Event the claim was deposited from (`None` where nobody did it); `hold_force`'s holder of the seat (`None` where it
+    stands empty); `True` where the person is gone from `w.persons`. `agrees` is whether the two say one thing (a holder is agreed when the world's holder is among those named)."""
+    holder: str
+    claim: str
+    kind: str
+    about: str
+    believed: Any
+    so: Any
+    agrees: bool
+
+
+@dataclass(frozen=True)
+class Reveal:
+    """What the end of a run shows: `eras` and `strands` are the world's (`world_q.flows_in(w)`, each `Era` carrying `opened_by`, `closed_by`, its `rule` standing and `conditions`), and
+    `held_against_true` one `Held` per claim of the line's living persons that names a doer, a holder or a death."""
+    eras: tuple
+    strands: tuple
+    held_against_true: tuple
+
+
+def is_person(w: Any, x: str) -> bool:
+    """A PERSON, LIVING OR DEAD: `x` is in `w.persons` or the log holds the `person.died` that removed him. `holders_named` and an unpaired deed's subject name ids that are neither, and a reveal of a line none of whose ids is one is no reveal."""
+    return x in w.persons or bool(w.last_emission_of(PERSON_DIED, x, written=True))
+
+
+def _world_holder(w: Any, obj: str) -> Optional[str]:
+    """The world's holder of a seat or rung, as an id or `None`: a rung's is its governing hold, an office's its `hold_force`."""
+    t = world_q.governing_hold(w, obj) if w.class_of(obj) == "Rung" else world_q.hold_force(w, obj)
+    return t.subject if t is not None else None
+
+
+def held_against_true(w: Any, p: Any, link: Mapping) -> list:
+    """The `Held` rows of ONE person's ledger. `link` is `{claim id: the Event it was deposited from}` (`world_q.events_by_claim`, the one Claim-to-Event link). Reads `w` and `p`, writes nothing.
+      * DOER: each deed claim that names a doer other than himself, `person_q.deed_doer_claims` over every deed kind (the one reading of whom a ledger names). Only a `PAIRED_KINDS` claim is a row: its doer is the hand a sighting named (`deed_doer`). An unpaired kind's doer is its
+        subject by [ASSUMPTION; H-192] and not by anything the ledger says (measured at seed 0, one season: `survey.failed`, `forge.failed` and `argument.lost` claims read their subject as doer and the Event's
+        actor is another), so it would show the player a lie he never held; the world's answer is `actor_of` the
+        Event the claim was deposited from. A TOLD claim has no Event of its own to read (its deposit's cause is the telling), so it is left out: no row, not a row that agrees.
+      * HOLDER: each seat or rung a claim of a `hold` opener's kind (`HOLD_OPEN_KINDS`) is about, `person_q.holders_named` (persons only, living or dead);
+        the world's answer is `world_q.hold_force`'s holder. `holders_named` is over-inclusive by its own account (the conferrer beside the man conferred on), so `agrees` is one-sided: the world's holder is among them.
+      * DEATH: each `person.died` deed claim, read as its subject dead as `holders_named` reads it; the world's answer is that he is no longer in `w.persons`. [ASSUMPTION; medium; Jordan to correct;
+        revert: leave the death rows out. A kill's claim may anchor on the killer (`person_q.deed_doer`'s note), who lives: such a row reads `agrees=False` though the ledger lied about nothing.]"""
+    out: list = []
+    ledger = p.ledger
+    by_id = {c.id: c for c in ledger}
+    for doer, ids in deed_doer_claims(ledger, {"kinds": DEED_KINDS}, p.id).items():
+        for cid in ids:
+            ev = None if by_id[cid].chain or by_id[cid].predicate not in PAIRED_KINDS or not is_person(w, doer) else link.get(cid)
+            if ev is not None:
+                so = actor_of(w, ev)
+                out.append(Held(p.id, cid, "doer", by_id[cid].subject, doer, so, doer == so))
+    opener: dict = {}                                  # seat or rung -> the id of the first claim of a hold opener's kind about it
+    for c in ledger:
+        if c.predicate in HOLD_OPEN_KINDS and w.class_of(c.subject) in ("Office", "Rung"):
+            opener.setdefault(c.subject, c.id)
+    for obj in sorted(opener):
+        named = tuple(h for h in holders_named(ledger, obj) if is_person(w, h))
+        so = _world_holder(w, obj)
+        out.append(Held(p.id, opener[obj], "holder", obj, named, so, (so in named) if so is not None else not named))
+    for obj in sorted({c.subject for c in ledger if c.predicate == HELD_BY_PREDICATE and w.class_of(c.subject) in ("Office", "Rung")}):
+        believed, so = believed_holder(p, obj), _world_holder(w, obj)
+        out.append(Held(p.id, believed_holder_claim(p, obj).id, "held_by", obj, believed, so, believed == so))
+    for c in ledger:
+        if is_deed(c) and c.predicate == PERSON_DIED:
+            gone = c.subject not in w.persons
+            out.append(Held(p.id, c.id, "death", c.subject, True, gone, gone))
+    return out
+
+
+def reveal(w: Any, line: "str | Sequence[str]", ending: Optional[str], continuation: bool = False) -> Reveal:
+    """THE END REVEAL (A-49: *shown only after the line ends and no continuation is taken*): the world's eras and strands, and for each claim in the ledgers of `line`'s living persons that names a
+    doer, a holder or a death, the world's answer beside it (`held_against_true`). `line` is the seated person or the persons the seat has been (`scenarios.run`'s `passed`); `ending` is the run's
+    ending as `scenarios.run` returned it (`None` while it goes on). REFUSED (`Forbidden`) when the host reports `continuation` -- he carried on, so the line has not ended -- when `line` is empty or names an id the world never held (neither alive nor dead), and unless `ending` is
+    not `None` or no person of `line` is alive. A person who has died is not in `w.persons` and his ledger went with him: it is read for the living of the line only. Reads `w`, writes nothing.
+    `harness/chronicle.py`'s omniscient render belongs to the reveal and nothing else in a played run: it is not imported here, the host that shows the reveal calls it (`chronicle.main` drives a run of its own)."""
+    ids = (line,) if isinstance(line, str) else tuple(line)
+    if continuation:
+        raise Forbidden("the line took a continuation, so it has not ended", "harness/play_surface.py::reveal",
+                        needs="`continuation=False`: the host reports no continuation taken", law="A-49 -- shown only after the line ends and no continuation is taken")
+    unknown = [i for i in ids if not is_person(w, i)]
+    if not ids or unknown:
+        raise Forbidden(f"the line {list(ids)!r} names {'no one' if not ids else repr(unknown) + ', who is no person this world held'}", "harness/play_surface.py::reveal",
+                        needs="the seated person, or the persons the seat has been, each one the world held (living or dead)", law="A-49 -- the reveal is of the line a player lived")
+    living = [i for i in ids if i in w.persons]
+    if ending is None and living:
+        raise Forbidden(f"the run has no ending and {living!r} of the line live", "harness/play_surface.py::reveal",
+                        needs="an ending the run returned, or no person of the line alive", law="A-49 -- shown only after the line ends and no continuation is taken")
+    flows = world_q.flows_in(w)
+    link = world_q.events_by_claim(w)
+    return Reveal(flows.eras, flows.strands, tuple(h for i in living for h in held_against_true(w, w.persons[i], link)))
 
 
 # ---------------------------------------------------------------------------------------------------
@@ -177,15 +282,22 @@ def account_lines(p: Any, since: tuple, known: frozenset = frozenset()) -> list:
     return out
 
 
+def seen_at(w: Any, sheet: Any, verbs: Optional[frozenset] = None) -> tuple:
+    """`(p, s, off)` of one deliberation: the person as the chooser ranked him (`loop/deliberate.py`: a stored `Person` reads his claims unfaded, so `interior_of` at the
+    tick), his `Situation` and his `Offer` over the `fx` and `draw` the chooser was built with, rows in the sheet's own order (`DevelopmentSheet.asked_index`). The one place
+    the transcript and `surface_trace` read the two readers, so they cannot show different things. Reads `w`, writes nothing."""
+    p = interior_of(w.persons[sheet.person_id], w.tick, w.fixtures.claim_decay())
+    v = sheet.view
+    return (p, situation(p, v, lambda: sheet.budget),
+            offer(p, v, w.fixtures, resolvable_verbs() if verbs is None else verbs, draw_factory(w.world_seed, lambda: w.tick), sheet.asked_index))
+
+
 def deliberation_lines(w: Any, sheet: Any, verbs: Optional[frozenset] = None) -> list:
     """The `Situation` and the `Offer` of the seated person at one deliberation, as printed lines. `sheet` is the `DevelopmentSheet` `development_space` hands `pick`
     (its `view` and `budget` are the deliberation's own); `w` is read only to find the person's own record (`w.persons[...]`) and the `fx` and `draw` the chooser was
     built with. The offer rows are the sheet's own order (`make_ranker`'s, the picked question's occasions first when he picked a later one, B34.16), so `[i]` is the
     index a pick names."""
-    p = interior_of(w.persons[sheet.person_id], w.tick, w.fixtures.claim_decay())     # what the chooser ranked (`loop/deliberate.py`): a stored `Person` reads his claims unfaded
-    v = sheet.view
-    s = situation(p, v, lambda: sheet.budget)
-    off = offer(p, v, w.fixtures, resolvable_verbs() if verbs is None else verbs, draw_factory(w.world_seed, lambda: w.tick), sheet.asked_index)
+    p, s, off = seen_at(w, sheet, verbs)
     lines = [f"   situation · body {s.body} · budget {s.budget} · holds {list(s.holdings)} · pursuits {dict(s.pursuits)} · stance {list(s.stance)}"]
     for a in s.asked:
         lines.append(f"   asked {a.question.id} · {a.question.source} · about {a.question.about}"
@@ -202,6 +314,145 @@ def deliberation_lines(w: Any, sheet: Any, verbs: Optional[frozenset] = None) ->
     for x in off.withheld:
         lines.append(f"   withheld {x.verb} {x.subject if x.subject is not None else ''}".rstrip() + f" · unmet {x.unmet}")
     return lines
+
+
+# ---------------------------------------------------------------------------------------------------
+# THE SURFACE TRACE (B41.05, `16_PESSIMIST_GO_surface_pins` §1) -- what a seated person was offered, as a value a port can be checked against.
+# ---------------------------------------------------------------------------------------------------
+
+@dataclass(frozen=True)
+class SurfaceRow:
+    """One deliberation of one seated person (a harness record: never in `World`, never hashed). `tick` and `lap` are the driver's (`SeasonDriver.lap`); `budget` his season
+    remainder; `questions` the ids of `View.questions` in the order carried (`attention_key`'s); `rows` the length of the offer he was handed; `digest` the blake2b-128 hex of
+    `canonical` (GO-07's encoding) over `(asked, kept)`: `asked` is `Situation.asked` as `(question id, source, about, his claim's id or None)` per row, and `kept` is, for
+    each row of the `Offer` the pick took in the order it took them, `(verb, subject, sorted operands, occasion, terms, odds)`. With the control pick (`take_ranked`) `kept` is
+    the whole offer in `make_ranker`'s order."""
+    tick: int
+    lap: int
+    person: str
+    budget: int
+    questions: tuple
+    rows: int
+    digest: str
+
+
+def surface_trace(seed: int, seasons: int, seats: Sequence[str], pick: Callable[[Any], Sequence[int]] = take_ranked,
+                  on_build: Optional[Callable[[Any], None]] = None) -> tuple:
+    """Seat each of `seats` on `development_space(..., pick)` (default `take_ranked`, the control: the run is then the automated run, its hash the plain run's) over
+    `build_realm(seed)` for `seasons` seasons, and record one `SurfaceRow` per deliberation of a seated person, in the order they happened. It forms nothing and ranks
+    nothing: the rows are the `Offer` and `Situation` `seen_at` reads (`decision/sheet.py`'s readers) and the encoder is `state/world.py::canonical`, the one the world hash uses.
+    `pick` is what a seated person takes; it sees the sheet only, and the digest is of the rows it keeps, so a pick that keeps fewer rows than `take_ranked` moves the
+    digest and not the hash (`World.content_hash` folds no offer). `on_build(w)` is handed the built world before any season, as `scenarios.run`'s is, for the caller that reads
+    `w.content_hash()` afterwards. A seat the world does not hold is refused (`Forbidden`)."""
+    w = build_realm(seed)
+    if on_build is not None:
+        on_build(w)
+    missing = [pid for pid in seats if pid not in w.persons]
+    if missing:
+        raise Forbidden(f"{missing!r} are not persons the realm built", "harness/play_surface.py::surface_trace",
+                        needs="seats among `w.persons`", law="IN-47 C1 -- a seat is a person the builder already seated")
+    verbs = resolvable_verbs()
+    d = SeasonDriver(w)
+    rows: list = []
+
+    def seated(sheet: Any) -> Sequence[int]:
+        taken = pick(sheet)
+        p, s, off = seen_at(w, sheet, verbs)
+        asked = tuple((a.question.id, a.question.source, a.question.about, None if a.claim is None else a.claim.id) for a in s.asked)
+        kept = tuple((r.candidate.verb, r.candidate.subject, tuple(sorted(r.candidate.operands.items())), r.occasion, tuple(r.terms), r.odds)
+                     for r in (off.rows[i] for i in taken))
+        rows.append(SurfaceRow(w.tick, d.lap, sheet.person_id, sheet.budget, tuple(q.id for q in sheet.view.questions), len(sheet.candidates),
+                               digest128(canonical((asked, kept)))))
+        return taken
+
+    space = seat_space(w, seated, verbs)
+    choose = dispatching_chooser(chooser(w, verbs=verbs), {pid: space for pid in seats})
+    for _ in range(seasons):
+        d.season(choose, None, contest_max_depth=w.fixtures.get("contest_max_depth"))
+    return tuple(rows)
+
+
+# ---------------------------------------------------------------------------------------------------
+# THE STDIO ENTRY POINT (GO.07e, `godot_decision` §7 step 7) -- the loop's own way in, for a client that is not Python.
+# ---------------------------------------------------------------------------------------------------
+
+def wire(v: Any) -> Any:
+    """`v` as JSON-able values, derived from the dataclasses and no field list of its own: a dataclass is a mapping of its declared fields, a mapping with string keys is an object (any
+    other keys, a list of `[key, value]` pairs), a sequence or a set (sorted by `canonical`, as the hash sorts it) a list, an `Enum` its value. It covers the types the offer and the situation hold (dataclasses,
+    enums, mappings, sequences, sets, scalars): a type with no row here is refused (`TypeError`), including the `_DECLARED` carriers `canonical` encodes (a `Rung`, say), which no
+    offer or situation carries today; a new field of a covered type reaches the wire by being declared and nowhere else."""
+    if v is None or isinstance(v, (str, bool, int, float)):
+        return v
+    if is_dataclass(v) and not isinstance(v, type):
+        return {f.name: wire(getattr(v, f.name)) for f in fields(v)}
+    if isinstance(v, Mapping):
+        return ({k: wire(x) for k, x in v.items()} if all(isinstance(k, str) for k in v)
+                else [[wire(k), wire(x)] for k, x in v.items()])
+    if isinstance(v, Enum):
+        return wire(v.value)
+    if isinstance(v, (set, frozenset)):
+        return [wire(x) for x in sorted(v, key=canonical)]
+    if isinstance(v, (list, tuple)):
+        return [wire(x) for x in v]
+    raise TypeError(f"no wire encoding for a {type(v).__module__}.{type(v).__qualname__} ({v!r}); `wire` follows `state/world.py::canonical`'s table")
+
+
+def deliberation_message(n: int, w: Any, sheet: Any, verbs: Optional[frozenset] = None) -> dict:
+    """The line the process writes at one deliberation of a seated person: `{"deliberation": n, "tick", "person", "situation", "offer", "digest"}`. `situation` and `offer` are `wire` of the
+    `Situation` and `Offer` `seen_at` reads (the transcript's and `surface_trace`'s one pair of readers); each `offer.rows` entry also carries its `index`, the number a pick names (the
+    sheet's own order). `digest` is the blake2b-128 hex of `canonical` over the wired pair, so a client that re-encodes what it received can see it is the offer the oracle formed."""
+    _, s, off = seen_at(w, sheet, verbs)
+    pair = wire((s, off))
+    offered = dict(pair[1], rows=[{"index": i, **r} for i, r in enumerate(pair[1]["rows"])])
+    return {"deliberation": n, "tick": w.tick, "person": sheet.person_id, "situation": pair[0], "offer": offered,
+            "digest": digest128(canonical(pair))}
+
+
+class PickRefused(Forbidden):
+    """A reply on the pipe that is no pick: malformed, repeating a row, or naming one the offer does not hold. The only `Forbidden` `serve` reports to the client as a refusal."""
+
+
+def serve(seed: int, seasons: int, seats: Sequence[str], rin: Any = None, wout: Any = None) -> Optional[str]:
+    """Run `surface_trace(seed, seasons, seats, pick)` with the pick on a pipe: for each deliberation of a seated person write one JSON line (`deliberation_message`) to `wout` and read one
+    from `rin`, `{"pick": [row index, ...]}` in the order he would spend his budget (`[]` takes nothing), the `pick(sheet)` of `development_space`, which refuses an index outside the offer or
+    repeated as it always does. The run ends with `{"end": true, "content_hash", "seasons", "tick", "deliberations"}`; `content_hash` is the realm's, so a client that always sends every
+    index in order reaches `take_ranked`'s. A refusal (`PickRefused`: a reply that is no pick, a repeated or out-of-range index, or an input that ends first; or a seat the realm does not hold) ends the run with `{"refused": reason}` and returns `None`;
+    any other engine `Forbidden` propagates as the defect it is. Returns the hash."""
+    rin, wout = sys.stdin if rin is None else rin, sys.stdout if wout is None else wout
+    built: list = []
+    count = [0]
+    verbs = resolvable_verbs()          # once: `seen_at` would scan the verb table on every deliberation
+
+    def emit(msg: dict) -> None:
+        wout.write(json.dumps(msg, separators=(",", ":"), allow_nan=False) + "\n")
+        wout.flush()
+
+    def pick(sheet: Any) -> Sequence[int]:
+        count[0] += 1
+        emit(deliberation_message(count[0], built[0], sheet, verbs))
+        line = rin.readline()
+        try:
+            reply = json.loads(line)
+            chosen = reply["pick"]
+            if not isinstance(chosen, list) or not all(type(i) is int for i in chosen):
+                raise ValueError(f"`pick` is not a list of row indices: {chosen!r}")
+            if len(set(chosen)) != len(chosen) or not all(0 <= i < len(sheet.candidates) for i in chosen):
+                raise ValueError(f"`pick` repeats a row or names one the offer ({len(sheet.candidates)} rows) does not hold: {chosen!r}")
+        except (ValueError, KeyError, TypeError) as e:
+            raise PickRefused(f"deliberation {count[0]}: no pick came back ({line.strip()!r}: {e})", "harness/play_surface.py::serve",
+                            needs='one JSON line `{"pick": [row index, ...]}` per deliberation', law="GO.07e -- one pick in for each deliberation out") from None
+        return chosen
+
+    try:
+        surface_trace(seed, seasons, seats, pick=pick, on_build=built.append)
+    except Forbidden as e:
+        if not isinstance(e, PickRefused) and e.where != "harness/play_surface.py::surface_trace":
+            raise                  # an engine refusal no `refusal_of` caught is a defect (gaps.py): it propagates, it is not the client's pick
+        emit({"refused": str(e)})
+        return None
+    h = built[0].content_hash()
+    emit({"end": True, "content_hash": h, "seasons": seasons, "tick": built[0].tick, "deliberations": count[0]})
+    return h
 
 
 def faction_line(w: Any, pid: Optional[str]) -> Optional[str]:
@@ -306,11 +557,17 @@ def _parse(argv: Sequence[str]) -> argparse.Namespace:
     ap.add_argument("--seasons", type=int, default=1)
     ap.add_argument("--question", type=int, default=0, help="which of the questions asked of him he answers (an index in attention order; 0, the default, is the shipped ranking)")
     ap.add_argument("--scenario", default="life", help="a name in `scenarios.SCENARIOS` (default `life`: the realm as built)")
+    ap.add_argument("--stdio", action="store_true", help="the loop as a process on JSON lines: one deliberation out, one pick in (`serve`); needs --seat, and reads --seed and --seasons")
+    ap.add_argument("--seat", action="append", default=[], help="with --stdio, a person id to seat on the pipe (repeat for more)")
     return ap.parse_args(argv)
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
     a = _parse(sys.argv[1:] if argv is None else argv)
+    if a.stdio:
+        if not a.seat:
+            raise SystemExit("--stdio needs at least one --seat")
+        return 0 if serve(a.seed, a.seasons, a.seat) is not None else 2
     from . import scenarios as SC                      # lazy: scenarios imports this module
     if a.scenario not in SC.SCENARIOS:
         raise SystemExit(f"no scenario {a.scenario!r}; registered: {sorted(SC.SCENARIOS)}")

@@ -707,6 +707,10 @@ source in { firsthand, told_by, inferred, firsthand_via_knot }
 - **`witness` is the only minter of a root token.**
 - **Eviction ranks on `confidence_live × recency` only — never on salience.**
 - Claims live in the **holder's own ledger**, cap `L`. Nobody else may read or write it.
+  SECOND CARVE-OUT (J-4): whether a counted person is asked the `gathering` Question may depend on
+  how many others under the same seat pass the same predicate, through `world_q.aggrieved_share`, and
+  on nothing else of theirs. No claim, origin or identity crosses. (⚠ AMENDED 2026-12-16, ED-IN-0408;
+  §22.4 clause 4, `04` §B.2.)
 
 **Five witness channels, no sixth:** `post_remit` · `co_located` · `witness_key` · `document_key` ·
 `chronicle`.
@@ -761,7 +765,7 @@ readers — and fail on a *new* bare assignment.
 stated, the representation is not); the object-side Tenure index (**Nobody, by rule** — a
 barrier-built cache); travel legs (**in the write matrix and the churn ledger, in no ownership row**).
 
-### §22.4 **The aggregation boundary — three clauses**
+### §22.4 **The aggregation boundary — four clauses**
 
 This is L3 completed. **Clause 3 is this document's addition and it closes a hole two clauses left
 open.**
@@ -770,6 +774,13 @@ open.**
 > 2. **No resolver-side Query may aggregate per-person tallies across holders.**
 > 3. ⊕ **An aggregate composes only over LIVE edges (`until == null`). Any Query monotone in the
 >    ENDED-edge set is a ratchet and is refused.**
+> 4. ONE EXCEPTION TO CLAUSE 2 (Jordan, J-4). `world_q.aggrieved_share(w, seat)` may compose, over
+>    the persons under one seat's purview, the weight of those whose OWN `person_q.aggrieved_toward`
+>    is true. It is computed when asked and stored nowhere. Its only reader is the standing-occasion
+>    splice in `questions_for`, which may open a Question for the persons it counted and for no one
+>    else. It emits no Event and writes no state. It reads the faded confidence only, so it is not
+>    monotone. No second such Query exists. ⚠ AMENDED 2026-12-16 (Jordan, J-4; ED-IN-0408, R-15,
+>    v14 B51.11): the clause is new.
 >
 > **Why clause 3 is needed.** Ended Tenures persist as historical claim subjects (§15.2), so
 > `count{ t : kind=commit, object=prop }` over live **and** ended rows is monotone non-decreasing;
@@ -1271,7 +1282,7 @@ politics rather than a work queue.
 |---|---|
 | **a pushed aggregate** | R-1: *"may not receive a pushed aggregate, and may not store one"* |
 | **a stored roll-up at each rung** | L3 and §22: **Nobody owns an aggregate** |
-| **a summation over per-person tallies** | §22.4 clause 2 |
+| **a summation over per-person tallies** | §22.4 clause 2, except clause 4 |
 | **a count over live AND ended edges** | §22.4 **clause 3** — that is a ratchet in disguise |
 | **following `tie`/`knot`/`commit` "up"** | those are lateral edges (§6.2); leaving the subtree makes it a resolver-side Query, not an R-1 aggregate |
 

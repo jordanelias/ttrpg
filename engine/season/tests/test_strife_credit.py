@@ -19,7 +19,6 @@ import pytest
 
 from ..data.fixtures import DEFAULT_FIXTURES
 from ..data.matrix import WriteClass
-from ..data.rosters import capability_uses
 from ..epistemic import observers_for
 from ..harness import populated as POP
 from ..boot.realm import build_realm
@@ -40,19 +39,15 @@ LIVE = 0.5                  # the value given (ED-IN-0316), set in the tests exp
 THREAD, INNER, ORTHO, NONE = {"thread_truth": 3}, {"inner_tradition": 3}, {"solmund_orthodoxy": 3}, {}
 
 
-def _tell(regime: float, refraction: float = 0.0, held: int = HELD_CONF, conviction=None,
-          competence_gain: float = 0.0, attunement=None):
+def _tell(regime: float, refraction: float = 0.0, held: int = HELD_CONF, conviction=None):
     """`TELLER` tells `(Hh, stores:grain, 8)` held firsthand at `held`; `NEAR` and `OTHER` hear it in the
-    room (`co_located`, remove 0), `KNOTTED` through a knot (`witness_key`). `conviction` and `attunement`
-    map a pid to its `Person.conviction` / Attunement. Returns `{hearer: told confidence}`."""
+    room (`co_located`, remove 0), `KNOTTED` through a knot (`witness_key`). `conviction`
+    maps a pid to its `Person.conviction`. Returns `{hearer: told confidence}`."""
     w = P.tiny_world()
-    w.fixtures = (w.fixtures.sweep("regime_gain", regime).sweep("refraction_gain", refraction)
-                  .sweep("competence_gain", competence_gain))
+    w.fixtures = w.fixtures.sweep("regime_gain", regime).sweep("refraction_gain", refraction)
     w.add_tenure(Tenure("t_knot_cr79", TELLER, KNOTTED, "knot", since=0))
     for pid, conv in (conviction or {}).items():
         w.persons[pid].conviction = dict(conv)
-    for pid, a in (attunement or {}).items():
-        w.persons[pid].attributes = {next(r.key for r in capability_uses() if r.use == "told_claim_credit"): a}
     w.persons[TELLER].ledger.append(
         Claim("c_held", TELLER, "Hh", "stores:grain", 8, 0, "firsthand", held, "own"))
     act = Act(id="a_tell_cr79", actor=TELLER, verb="tell",
@@ -128,27 +123,6 @@ def test_a_claim_at_the_ceiling_is_not_raised_past_it():
         assert (got[NEAR], got[OTHER]) == (near, other), (held, got)
         checked += 1
     assert checked == 3
-
-
-def test_a_commensurate_credit_lands_at_or_above_an_unrelated_one_at_any_competence():
-    """The ceiling never lowers a credit. Refraction live (competence is a refraction factor) and
-    `competence_gain` 1.0, so Attunement 1..7 spans the competence factor's whole range (0 to 1); at each,
-    and at a claim below and at the ceiling, `NEAR` (+1) holds at least what `OTHER` (0) holds, and more
-    wherever the uncredited value is strictly between 0 and the ceiling."""
-    conv = {TELLER: THREAD, NEAR: INNER, OTHER: NONE}
-    assert _c(conv)[NEAR] == 1 and _c(conv)[OTHER] == 0
-    top = DEFAULT_FIXTURES.get("confidence_default")
-    checked = strict = 0
-    for held in (HELD_CONF, top):
-        for a in range(1, 8):
-            got = _tell(LIVE, refraction=LIVE, held=held, conviction=conv, competence_gain=1.0,
-                        attunement={NEAR: a, OTHER: a})
-            assert got[NEAR] >= got[OTHER], (held, a, got)
-            if 0 < got[OTHER] < top:
-                assert got[NEAR] > got[OTHER], (held, a, got)
-                strict += 1
-            checked += 1
-    assert checked == 14 and strict >= 5, (checked, strict)
 
 
 def test_the_credit_applies_where_nothing_refracts():

@@ -1,7 +1,7 @@
 """The pair rule's gate (`16_PESSIMIST_MB_partition_and_the_pair_rule` gate rows 1-5; MBA-04's GATE, B19.12): a force's result does
 not depend on how many bodies its cells are grouped into, and no match-up is certain.
 
-Rows 1-4 fight hand-built armies through `run_battle` (the field's own loop; friction off, the per-side log-normal would swamp a
+Rows 1-4 fight hand-built armies through `run_battle` (the field's own loop; no side-wide multiplier to swamp a
 partition effect); row 5 goes through `resolve_field`, shipped configuration. Every loop asserts it counted (`checked >= n`), n 100
 unless said. Footprints are width x depth in cells (S-7: the pair rule's `files`/`ranks`). A side WINS a field when `run_battle`
 names it the winner (the other side routed or conceded), or, when the eighteen ticks ran out with both standing, when it kept the
@@ -18,7 +18,6 @@ import math
 import pytest
 
 from engine.dice_engine import draw
-from modules.mass_battle import orchestration as orch
 from modules.mass_battle import rngsource
 from modules.mass_battle.battle_loop import run_battle
 from modules.mass_battle.hierarchy.units import Army, Unit
@@ -26,11 +25,6 @@ from modules.mass_battle.hierarchy.units import Army, Unit
 N = 100
 A_ROW, B_ROW = 30, 36        # the two deployment rows: A advances +row, B -row; six rows apart, so the bodies close in a few ticks
 TROOP = 'spearmen'           # a pole arm: its support reaches a second rank, so depth is a live quantity in every row
-
-
-@pytest.fixture(autouse=True)
-def _no_friction(monkeypatch):
-    monkeypatch.setattr(orch, 'MB_FRICTION', False)
 
 
 def _body(row, col, adv, width, depth, troops, troop_type=TROOP):
@@ -161,9 +155,10 @@ def _field(oob_a, oob_b, territory, fort_level, seed):
     if _GEO is None:
         with open(files.GEOGRAPHY_YAML, encoding='utf-8') as f:
             _GEO = yaml.safe_load(f)
+    from engine.substrate import troops
     inp = MassBattleInput(weights=((10,), (10,)), territory=territory, fort_level=fort_level, stances=(0.0, 0.0), walls_dr=None,
-                          origin=None, loyalties=(0.0, 0.0), loyalty_gain=0, geography=_GEO, condition_scale=100,
-                          orders_of_battle=(oob_a, oob_b))
+                          origin=None, geography=_GEO, condition_scale=100,
+                          orders_of_battle=(oob_a, oob_b), max_bouts=troops.MAX_BOUTS)   # the bouts a season field is fought in (the input's default, 1, is the control arm)
     return resolve_field(inp, draw.seeded(draw.H2('test_mass_battle_partition|p5', seed)))
 
 
@@ -171,7 +166,7 @@ _GEO = None
 
 
 def test_no_certain_matchup_through_resolve_field():
-    """Row 5, through `resolve_field`, shipped configuration (friction as shipped): 3,000 spearmen against 300 levy behind walls: the
+    """Row 5, through `resolve_field`, shipped configuration (as shipped): 3,000 spearmen against 300 levy behind walls: the
     defender loses somebody in most fields and the attacker's wins are neither 0 nor n; levy against levy on open ground: somebody is
     hurt in most fields."""
     from engine.season.data.rosters import WON

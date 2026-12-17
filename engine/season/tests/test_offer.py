@@ -15,7 +15,7 @@ with and without each decline roster) is in its commit, not kept here."""
 from __future__ import annotations
 
 from ..data.requires import REQUIRES_STEMS, UNKNOWN, Existence
-from ..data.rosters import collection_class, roster_map
+from ..data.rosters import COHORT_MOVES, collection_class, roster_map
 from ..data.verbs import VERB_TABLE
 from ..decision import assemble
 from ..decision.options import opening_set
@@ -44,7 +44,7 @@ def test_a_person_with_no_dispute_forms_no_challenge_and_one_with_it_does():
     p = w.persons[A]
     p.ledger.append(Claim("c_offer_deed", A, B, "fight.declared", True, w.tick, "firsthand", 100, "own"))
     p.pursuits = {"liberty": 1.0}              # the deed is judged against its doer (`test_b11a_duel_reach._grievance`)
-    assert [c.subject for c in _challenges_on(w, A, B)] == [B]
+    assert {c.subject for c in _challenges_on(w, A, B)} == {B}          # B28.06: one Candidate per stakes term, all on him
 
 
 def test_the_reader_answers_what_a_person_holds_and_is_of_himself_and_nobody_elses():
@@ -110,7 +110,8 @@ def test_a_cohort_forms_none_of_the_individual_rows():
     rows = set(_INDIVIDUAL_ROWS) - {"challenge", "sabotage"}
     assert rows <= formed[A], rows - formed[A]
     assert not rows & formed["p_folk"], rows & formed["p_folk"]
-    assert formed[A] - formed["p_folk"] == rows, (formed[A] - formed["p_folk"]) ^ rows
+    # B38.88 (`cohort_moves_on` shipped): a cohort forms only the roster `COHORT_MOVES`, so beside the rows the conjunct refuses it also forms none of the cast's verbs outside that roster
+    assert formed[A] - formed["p_folk"] == rows | (formed[A] - set(COHORT_MOVES)), (formed[A] - formed["p_folk"]) ^ (rows | (formed[A] - set(COHORT_MOVES)))
 
 
 # --- B10.61: the holding rows are declined by the reader, not by a roster ---------------------------------------------

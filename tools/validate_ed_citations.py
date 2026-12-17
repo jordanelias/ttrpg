@@ -105,15 +105,7 @@ WORKING_PREFIXES = ('designs/audit/', 'workplans/')
 # never a canonical-basis claim. Demoted to OPEN_INFO. See _is_provenance.
 PROVENANCE_PATHS = {
     'references/roadmap_state.yaml',
-    'references/synonym_registry.yaml',
     'registers/supersession_register.yaml',
-    # The vocab fold (ED-IN-0078): the source + its generated register views record ED provenance
-    # (authority/patch/source fields) — RECORDS of where an ED applied, not canonical-basis claims,
-    # same rationale as synonym_registry above (already provenance; it is one of the folded views).
-    'references/definitions/vocab_source.yaml',
-    'references/censured_vocabulary.yaml',
-    'references/deprecated_terms_registry.yaml',
-    'references/alias_registry.yaml',
 }
 # ⚠ EMPTY SINCE 2026-08-23 (S6/6f): `references/splits/` held one file,
 # `params_board_game_split.yaml`, which mapped headings of `engine/params/board_game.md` — a file

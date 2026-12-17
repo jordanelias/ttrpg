@@ -23,6 +23,7 @@ world drew. B20.12 adds the closed mapping `POLICIES` of named ones, `ending_kin
 
 THE COMMAND LINE (B20.12, `IS-MB-01` steps 1, 3):
     python -m engine.season.harness.field_scene --seed S --policy NAME [--seasons N]      # prints the Report; its last line names the ending kind
+    python -m engine.season.harness.field_scene --squad --seed S --policy leader_front    # the `squad` scenario (B30.06): three named persons against two
 
 A STANDING ORDER REACHES THE ARMY BY THE VERB THAT SETS IT. A policy's `orders(menu)` names, per unit, the `((trigger, behaviour), ...)` rows of its standing orders;
 `apply_orders` folds each as the hand-built `order_unit` act `military_menu.act_for` builds -- the way `army_presets.install` folds its commands between seasons,
@@ -60,7 +61,8 @@ from .army_presets import _fold, install
 # `CommanderAction` and `FieldWindowView` are the mass-battle module's own types, named in annotations only: `engine/` names no subsystem by import
 # (`tests/valoria/test_engine_does_not_import_systems.py`), and a policy that answers a window builds its `CommanderAction` where it is written.
 __all__ = ["PLAYED", "FOE", "HOME", "TARGET", "FIELD_KINDS", "POLICIES", "Policy", "Sight", "FieldRecord", "PersonRow", "ArmyRow", "Report", "build", "seat", "field_ending",
-           "ending_kind", "apply_orders", "window_decider", "play", "render", "main"]
+           "ending_kind", "apply_orders", "window_decider", "play", "render", "main",
+           "SQUAD_ATTACKERS", "SQUAD_DEFENDERS", "SQUAD_KINDS", "build_squad", "squad_seat", "squad_ending", "play_squad"]
 
 #: The two factions of the scenario, and the settlement each holds and its commander stands in. Ids of this builder's own world (as `scenarios.inquiry_world`'s
 #: are), never game vocabulary: each is a Hafenmark / Varfell cohort town of the realm, 10 cohorts of weight 2 a side, so the armies are the same size.
@@ -104,6 +106,7 @@ class Policy:
     march: Optional[Callable[[Sight], Optional[str]]]
     window: Optional[Callable[["FieldWindowView"], Optional["CommanderAction"]]] = None
     orders: Optional[Callable[[military_menu.MilitaryMenu], tuple]] = None
+    leader: Optional[str] = None            # the `squad` scenario's seat: the person who marches and so leads his side (`SQUAD_LEADERS`); `None` for the `field` scenario's policies
 
 
 @dataclass(frozen=True)
@@ -183,7 +186,10 @@ def _cohorts(w: World, faction: str) -> list:
 def build(seed: int = 0) -> World:
     """THE `field` ROW'S BUILDER: see the module docstring. Deterministic in `seed` (it draws nothing of its own)."""
     from . import scenarios                                      # lazy: `scenarios` registers this module's row at its own import
-    fixtures = REALM_FIXTURES.sweep("withheld_verbs", tuple(v for v in REALM_FIXTURES.get("withheld_verbs") if v not in UNWITHHELD))
+    # R04.c2d B37.10: a scenario's `hurt` is what a FIELD did to a body, so the spell of illness (natural death) , the mend (B37p.05) and the tend share (B37p.04), all shipped on, are held at their controls here: a body that fell to a
+    # spell, or rose by a mend, would read as hurt (or not) by the field, and the two entries' choosers (`play_surface`, `field_scene`) would see different believed wounds.
+    fixtures = (REALM_FIXTURES.sweep("withheld_verbs", tuple(v for v in REALM_FIXTURES.get("withheld_verbs") if v not in UNWITHHELD))
+                .sweep("illness_rate", 0.0).sweep("age_step", 0.0).sweep("body_mend", False).sweep("tend_share", 1.0))
     w = build_realm(seed, fixtures=fixtures)
     scale = w.fixtures.get("condition_scale")
     for faction, home in ((PLAYED, HOME), (FOE, TARGET)):
@@ -239,8 +245,8 @@ FIELD_KINDS = {"holds_both": "won", "loses_both": "lost", "line_extinct": "lost"
 
 
 def ending_kind(report: "Report") -> Optional[str]:
-    """`won`, `lost` or `drawn` for the played faction: the `FIELD_KINDS` row applied to the name `field_ending` gave the run, `None` while the run had not ended."""
-    return FIELD_KINDS.get(report.ending)
+    """`won`, `lost` or `drawn` for the played faction: the `FIELD_KINDS` (or, for the `squad` scenario, `SQUAD_KINDS`) row applied to the name `field_ending` gave the run, `None` while the run had not ended."""
+    return {**FIELD_KINDS, **SQUAD_KINDS}.get(report.ending)
 
 
 # ======================================================================================
@@ -359,9 +365,8 @@ def play(seed: int, policy: Policy, seasons: int = 2) -> Report:
         apply_orders(w, policy)         # a WRITE, the one `on_build` makes: the standing orders are the army's own record, given before any season as `install` raised it
         held.update(w=w, tick0=w.tick, asked=set(), named=_named(w))
         held["before"] = _row(w, held["named"])
-    with _both_postures():
-        out = scenarios.run("field", seed, seasons, pick=None if policy.march is None else pick, on_build=on_build,
-                            host=PlayHost(playing, deciders={FIELD_ROLE: window_decider(policy)} if policy.march is not None else {}))
+    out = scenarios.run("field", seed, seasons, pick=None if policy.march is None else pick, on_build=on_build,      # the `field` row's `scope` widens `march_postures` (`_both_postures`)
+                        host=PlayHost(playing, deciders={FIELD_ROLE: window_decider(policy)} if policy.march is not None else {}))
     w, named = out["world"], held["named"]
     before, after = held["before"], _row(w, named)
     fields = _records(w, held["tick0"])
@@ -370,6 +375,86 @@ def play(seed: int, policy: Policy, seasons: int = 2) -> Report:
         tuple(PersonRow(p, named[p], (before[p][0], after[p][0]), (before[p][1], after[p][1]), (before[p][2], after[p][2])) for p in sorted(before) if p in after),
         frozenset(p for p in before if p in after and after[p][0] < before[p][0]), out["ending"], out["kind"],
         tuple((rung, world_q.holder_faction_of(w, rung)) for rung in (HOME, TARGET)), _armies(w, before, after), out["hash"])
+
+
+# ======================================================================================
+# THE SQUAD SCENARIO (B30.06, `IS-MB-04`): three named persons against two, no army and no cohort, so the scale rule hands the march to the squad entry
+# ======================================================================================
+#: The attackers (Hafenmark, stood at `HOME`, in the id order the places are laid in: files 1, 2, 3 of the front row) and the defenders (Varfell, at `TARGET`). Three against two is
+#: the size of the realm's seed-2 battle the squad proposal's gate 1 reads `[ASSUMPTION: basis the proposal's gate 1]`. Ids of this builder's own world, as `HOME` and `TARGET` are.
+SQUAD_ATTACKERS = ("p_npc_050", "p_npc_071", "p_npc_072")
+SQUAD_DEFENDERS = ("p_npc_052", "p_npc_002")
+#: The two members of the attackers who hold a seat the `march` verb is exercised through (the duchess's, the military commander's): the one who marches is the side's leader
+#: (`seam/wrappers/mass_battle.py::squad_input`), and his place is his order among the claimants, first (`leader_front`) or last (`leader_rear`).
+SQUAD_LEADERS = ("p_npc_050", "p_npc_072")
+#: What each ending is for the seat: the field was fought and the defenders were put out (`foe_out`), the attackers were (`seat_out`), the field stood (`stood`), no march was made (`time`).
+SQUAD_KINDS = {"foe_out": "won", "seat_out": "lost", "stood": "drawn", "line_extinct": "lost", "time": "drawn"}
+_SQUAD_DEGREES = {"Won": "foe_out", "Lost": "seat_out", "Drawn": "stood"}
+
+
+def build_squad(seed: int = 0) -> World:
+    """THE `squad` ROW'S BUILDER: the shipped realm at the seed with `SQUAD_ATTACKERS` stood at `HOME` and `SQUAD_DEFENDERS` at `TARGET`, each a weight-1 person (no army is raised,
+    so no side has an order of battle and none holds a cohort: `seam/wrappers/mass_battle.py::squad_field`), the seat's leader having heard of the foe's settlement and declared war on the foe (B22.29: `march` forms only on a war enemy). A SIDE'S SHEET
+    is what `squad_input` lays: places in claimant order and the empty set of standing orders (no realm writer of a person's standing orders exists yet). Draws nothing of its own."""
+    from . import scenarios
+    w = build_realm(seed)
+    for who, place in ((SQUAD_ATTACKERS, HOME), (SQUAD_DEFENDERS, TARGET)):
+        for pid in who:
+            _station(w, pid, place)
+    held = tuple(tuple(world_q.mustered(w, place, faction)) for place, faction in ((HOME, PLAYED), (TARGET, FOE)))
+    assert held == (SQUAD_ATTACKERS, tuple(sorted(SQUAD_DEFENDERS))), f"the squad world holds {held!r}"
+    for pid in SQUAD_LEADERS:
+        scenarios.hear(w, pid, TARGET)
+    # B22.29: `march` forms only against a faction its marcher knows he is at war with, so the first leader declares on the foe through the real fold, from the seat that musters (as `build` does).
+    seat = next(t.object for t in w.persons[SQUAD_LEADERS[0]].tenures if t.kind == "hold" and t.live and t.object in w.offices
+                and MUSTER_ACT in t.granted_acts and seat_faction(w, t.object) == PLAYED)
+    scenarios.step(w, SeasonDriver(w), Act("a_squad_war", SQUAD_LEADERS[0], "declare", payload={"subject": FOE}, via=seat))
+    return w
+
+
+def squad_seat(w: World) -> str:
+    """The `squad` row's default seat: the first of `SQUAD_LEADERS` (`leader_front`)."""
+    return SQUAD_LEADERS[0]
+
+
+def squad_ending(w: World, pid: Optional[str], seasons_left: int) -> Optional[str]:
+    """THE SQUAD SCENARIO'S ENDING, read off the world: `line_extinct` for a seat with no person; the name of the band of the last field the log holds (`_SQUAD_DEGREES`); `time` when no
+    season is left and none was fought; else `None`."""
+    if pid is None or pid not in w.persons:
+        return "line_extinct"
+    for e in reversed(w.log):
+        if str(e.kind).startswith(FIELD_PREFIX) and str(e.degree) in _SQUAD_DEGREES:
+            return _SQUAD_DEGREES[str(e.degree)]
+    return "time" if seasons_left <= 0 else None
+
+
+def play_squad(seed: int, policy: Policy, seasons: int = 2) -> Report:
+    """Play the `squad` scenario at `seed` under `policy` (`leader_front` or `leader_rear`: who of the attackers marches) for at most `seasons` seasons and report it. The seat's pick is
+    the one `march` on `TARGET` in the `storm` posture, made the first season; the loop is `scenarios.run`'s. The Report holds no army row (there is none)."""
+    from . import scenarios
+    if policy.leader is None:
+        raise ValueError(f"policy {policy.name!r} names no leader: the `squad` scenario is played under {sorted(n for n, p in POLICIES.items() if p.leader)}")
+    held: dict = {}
+
+    def pick(sheet) -> list:
+        for i, c in enumerate(sheet.candidates):
+            if c.verb == "march" and c.subject == TARGET and c.operands.get(rosters.MARCH_POSTURE_KEY, rosters.STORM) == rosters.STORM and not held.get("marched"):
+                held["marched"] = True
+                return [i]
+        return []
+
+    def on_build(w: World) -> None:
+        held.update(w=w, tick0=w.tick, named={p: f for f, who in ((PLAYED, SQUAD_ATTACKERS), (FOE, SQUAD_DEFENDERS)) for p in who})
+        held["before"] = _row(w, held["named"])
+    out = scenarios.run("squad", seed, seasons, pick=pick, on_build=on_build, person=policy.leader)
+    w, named = out["world"], held["named"]
+    before, after = held["before"], _row(w, named)
+    fields = _records(w, held["tick0"])
+    return Report(
+        seed, policy.name, out["seasons"], ((0, TARGET, rosters.STORM),) if held.get("marched") else (), (), fields, tuple((f.season, f.kind, f.degree) for f in fields),
+        tuple(PersonRow(p, named[p], (before[p][0], after[p][0]), (before[p][1], after[p][1]), (before[p][2], after[p][2])) for p in sorted(before) if p in after),
+        frozenset(p for p in before if p in after and after[p][0] < before[p][0]), out["ending"], out["kind"],
+        tuple((rung, world_q.holder_faction_of(w, rung)) for rung in (HOME, TARGET)), (), out["hash"])
 
 
 # ======================================================================================
@@ -415,6 +500,8 @@ POLICIES = {p.name: p for p in (
     Policy("fall_back_early", _storm_at_once, orders=_fall_back_rows),
     Policy("signal_then_hold", _storm_at_once, window=_signal_then_hold),
     Policy("auto", None),
+    Policy("leader_front", _storm_at_once, leader=SQUAD_LEADERS[0]),
+    Policy("leader_rear", _storm_at_once, leader=SQUAD_LEADERS[1]),
 )}
 
 
@@ -440,13 +527,17 @@ def render(r: Report) -> str:
 
 
 def main(argv: Optional[list] = None) -> int:
-    """`python -m engine.season.harness.field_scene --seed S --policy NAME [--seasons N]`: play the `field` scenario under a named policy and print its Report."""
+    """`python -m engine.season.harness.field_scene --seed S --policy NAME [--seasons N] [--squad]`: play the `field` scenario (the `squad` one with --squad) under a named policy and print its Report."""
     ap = argparse.ArgumentParser(prog="field_scene", description=main.__doc__)
     ap.add_argument("--seed", type=int, default=0)
-    ap.add_argument("--policy", choices=sorted(POLICIES), default="storm")
+    ap.add_argument("--policy", choices=sorted(POLICIES), default=None, help="default `storm`; with --squad, `leader_front`")
+    ap.add_argument("--squad", action="store_true", help="play the `squad` scenario (three persons against two) under `leader_front` or `leader_rear`")
     ap.add_argument("--seasons", type=int, default=2, help="the season cap: a run still undecided at it ends `time`, a draw")
     a = ap.parse_args(argv)
-    print(render(play(a.seed, POLICIES[a.policy], a.seasons)))
+    name = a.policy or ("leader_front" if a.squad else "storm")
+    if a.squad != (POLICIES[name].leader is not None):
+        raise SystemExit(f"policy {name!r} is {'not ' if a.squad else ''}a squad policy: " + ("use leader_front or leader_rear" if a.squad else "drop --squad"))
+    print(render((play_squad if a.squad else play)(a.seed, POLICIES[name], a.seasons)))
     return 0
 
 

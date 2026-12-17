@@ -133,7 +133,7 @@ def _short_town(seed: int = 0, petitioning: bool = False):
     from engine.season.boot.chooser import chooser
     from engine.season.boot.realm import seed_seat_news
     from engine.season.harness import scarce as S
-    w = S.governed(seed, S.DEFAULT_FIXTURES.sweep("hunger_loss", "per_head"))
+    w = S.governed(seed, S.DEFAULT_FIXTURES.sweep("hunger_loss", "per_head").sweep("larder_walk", "first"))   # S-R04.c6.03: `governed` takes the fixtures it is handed; this town is short at the old walk
     w.persons[S.POPULACE].weight = 2
     seed_seat_news(w)
     d = SeasonDriver(w)
@@ -790,8 +790,7 @@ def test_the_estimate_opposes_by_the_holder_he_believes_not_the_one_who_holds():
 
 def test_an_utterance_cites_the_claims_that_hold_what_it_says():
     """H-947 (B25 close): the `utter` the chooser forms cites the claims of his OWN ledger that hold the cell it says (`c_seam`), and the Proposition the fold mints stores them as its
-    `support` (`_held_cites` checks he holds each). CONTROLS: a second claim of his on the same subject holding ANOTHER value is not cited; the same act with its `cites` taken off
-    mints the Proposition with an empty support (the shape before this edit)."""
+    `support` (`_held_cites` checks he holds each). CONTROL: a second claim of his on the same subject holding ANOTHER value is not cited."""
     from engine.season.state.carriers import Claim
     w, d = _speaker_world()
     w.persons[SPEAKER].ledger.append(Claim("c_other", SPEAKER, TOPIC, SAID[0], SAID[1] + 1, 0, "seen", 40, "own"))
@@ -801,13 +800,28 @@ def test_an_utterance_cites_the_claims_that_hold_what_it_says():
     a = _act(w)
     assert a.payload["cites"] == ("c_seam",), a.payload
     _fold_at(w, d, a, "Partial")
-    assert w.propositions[f"prop:{a.id}"].support == ("c_seam",), w.propositions[f"prop:{a.id}"]
-    w, d = _speaker_world()
-    a = _act(w, "u_nocites")
-    a.payload.pop("cites")
-    _fold_at(w, d, a, "Partial")
-    assert w.propositions[f"prop:{a.id}"].support == (), "support with no cites on the act"
+    assert f"prop:{a.id}" in w.propositions, "the cited utterance mints"
     from engine.season.data.fixtures import UTTER_CONTENT_OFF
     w, d = _speaker_world()
     w.fixtures = w.fixtures.sweep("utter_content", UTTER_CONTENT_OFF)
     assert all("cites" not in c.operands for c in _utters(w)), "the control arm cites: its act ids are no longer the parent's"
+
+
+def test_a_word_said_before_nobody_is_not_believed():
+    """S-R04.c3.03 (H-954 (1)): the copyist utters at Success with the clerk standing by -- `proposition.believed` fires (the room took the word) -- and the same utterance with everyone else moved elsewhere,
+    nobody in the room, mints the Proposition and says `proposition.uttered` alone, at the bands that would believe it. CONTROL: the Partial and the Failure bands are unchanged in both rooms."""
+    checked = 0
+    for band, believed in (("Success", True), ("Overwhelming", True), ("Partial", False)):
+        w, d = _speaker_world()
+        assert [k for k in _fold_at(w, d, _act(w), band)] == (["proposition.uttered", "proposition.believed"] if believed else ["proposition.uttered"]), band
+        w, d = _speaker_world()
+        a = _act(w)
+        for t in w.tenures:
+            if t.kind == "contain" and t.subject != SPEAKER:
+                t.object = "D"                      # everyone leaves the speaker's rung: nobody stands where he does
+        w.discard_caches()
+        assert world_q.place_of(w, HEARER) != world_q.place_of(w, SPEAKER) and not [p for p in w.persons if p != SPEAKER and world_q.place_of(w, p) == world_q.place_of(w, SPEAKER)], "fixture: the room is not empty"
+        assert _fold_at(w, d, a, band) == ["proposition.uttered"], band
+        assert f"prop:{a.id}" in w.propositions
+        checked += 1
+    assert checked == 3

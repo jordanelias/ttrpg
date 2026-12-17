@@ -45,13 +45,13 @@ from ..data.verbs import (
 from ..gaps import Unspecified
 from ..data.matrix import Step
 # `stance_toward` is the asker-first reader `queries/person_q.py` owns (`04 §C.3`: `decision/`
-# imports `person_q` and `data/`); `_stance_arm` calls it, and `confliction` (IN-08 6f,
-# the derived Query's caller, ID-13).
+# imports `person_q` and `data/`); and `_stance_arm` calls it.
 from ..queries.person_q import (
-    believed_capability, cited_support, confliction, deed_align, intent_named, intent_said, ledger_weigh, recent_claims, refused_before, regard, stance_toward,
+    believed_capability, cited_support, deed_align, ledger_weigh, recent_claims, refused_before, regard, stance_toward,
     named_station, office_factions, own_station,     # B21d.05: `duty_term`'s office and station readers
     officers_named,                                  # B21d.06: the Church officers his own ledger names (`band_stance`)
     holders_named,                                   # v14 B49.03: who his own ledger names as holding a seat (`_stance_arm`'s Office subject)
+    WRIT_ANSWERED_KINDS,                             # B43.11: the kinds that ANSWER a writ (`ANSWER_VERBS`)
 )
 from ..data.rosters import FACTION_BY_PROP, OCCASION_ANSWERS, is_nonneg_number, PERSON_SIDE_TRIGGERS, TRIGGER_BANDS, TRIGGER_VERBS, church_faction     # B21d.06: the bands and rows each trigger reads, and the Church
 from ..data.cast import MEMBER_BAND                                           # B21d.06: one valence step (`VALENCE_STEP`)
@@ -65,7 +65,7 @@ from ..trace_log import TRACE
 # `seat_of` is `options.py`'s own G3 helper (`via=seat_of(...)`, below).
 from .options import VIOLENT_OPPONENT_VERBS, containing_rung_of, opening_set, project, refusal_tolerance, scruple, seat_of
 from .options import subject_is_opponent     # B21d.06: the opponent rule `band_stance`'s Church decline reads
-# `options.py`'s one reader of a `judgement` row (`competence` is its other caller), under public names here: a call, not a copy (B10.28; CR-93 premise correction 2).
+# `options.py`'s one reader of a `judgement` row, under public names here: a call, not a copy (B10.28; CR-93 premise correction 2).
 from .options import _judgement_factor as judgement_factor, _judgement_rows as judgement_rows
 # B21d.05: the war context's one reader (`duty_term`'s waiver of the price of `accept`), under a public name here, as the two above.
 from .options import _war_context as war_context
@@ -77,8 +77,6 @@ NPC_EFFORTS = roster("npc_efforts")
 # B10.28: the use row that carries a person's own factor on the choice temperature (`rosters.yaml: tables.capability_uses`); a site
 # renamed there refuses here at import, so `temper` cannot read no row and pass silently as 1.0.
 CHOICE_TEMPER = require_use_site("choice_temper")
-# B10.31: the use row that carries a person's own factor on the `risk` term (`nerve`); no row ships, and a site renamed there refuses here at import.
-CHOICE_EXPOSURE = require_use_site("choice_exposure")
 
 
 _STANCE_SCALE_LOW = 0.2   # [canonical: engine/season/data/fixtures.py §stance_scale (H-464): the gentlest swept value; 0 and STANCE_MAX are the arm's off and its control]
@@ -182,14 +180,14 @@ def _of_church(p: Person) -> bool:
     return church is not None and any(t.kind == "commit" and t.live and t.object == church for t in p.tenures)
 
 
-def band_pursuit_gain(p: Person, c: Candidate, fx: "Fixtures", q: Optional[Question], axis_w: dict, damp: float) -> float:
+def band_pursuit_gain(p: Person, c: Candidate, fx: "Fixtures", q: Optional[Question], axis_w: dict) -> float:
     """v12 B21d.06 (CR-89 (3); `Fixtures ci_pursuit_gain_on`, H-636): WHAT A CHURCH MEMBER'S BELIEVED ASSERTIVE BAND ADDS TO THE `pursuit` TERM of a row
-    of `CI_GAIN_VERBS` -- the row read as if aligned one step (`+1`, the alignment cells' bound) on every axis he weighs: `damp * Σ_axis |axis_w[axis]|`,
+    of `CI_GAIN_VERBS` -- the row read as if aligned one step (`+1`, the alignment cells' bound) on every axis he weighs: `Σ_axis |axis_w[axis]|`,
     the most his own pursuits can put on any row, so the gain is in his term's own unit. `0.0` off, for a man not of the Church, off those rows, and where
     he does not believe the band (`q.bands`). An input to the drawn choice (A-47). [ASSUMPTION; medium; Jordan to correct; revert: the switch off]"""
     if q is None or c.verb not in CI_GAIN_VERBS or not _in_bands(q, "ci_pursuit_gain_on", fx) or not _of_church(p):
         return 0.0
-    return damp * ltr_sum(abs(axis_w[ax]) for ax in _AXES)
+    return ltr_sum(abs(axis_w[ax]) for ax in _AXES)
 
 
 def band_stance(p: Person, c: Candidate, fx: "Fixtures", q: Question, t: float) -> float:
@@ -284,24 +282,18 @@ def _stance_arm(p: Person, c: Candidate, fx: "Fixtures", memo: Optional[dict]) -
 # IN-62: the keys under which `make_chooser` hoists a deliberation's candidate-independent factors
 # into the `memo` `score_terms` reads. TUPLES, because `_stance_arm` keys the same dict by subject id
 # (a string), so no subject can collide with one of these.
-_AXIS_W, _DAMP, _AIM = ("axis_w",), ("damp",), ("aim",)
+_AXIS_W, _AIM = ("axis_w",), ("aim",)
 _DUTY = ("duty",)       # B21d.05: `person_q.office_factions(p)`, filled by `duty_term` the first time it reads it in a deliberation
 
 
 def deliberation_memo(p: Person, fx: "Fixtures") -> dict:
     """The `memo` `score_terms` reads, built the way `make_chooser` builds it for one deliberation:
-    the projected axis weights (with the swept `scar_weight_shift`) and the `confliction` damp (the
-    swept `confliction_weight`, H-188), hoisted once because neither depends on the candidate.
+    the projected axis weights (with the swept `scar_weight_shift`), hoisted once because they do not depend on the candidate.
     Exists so a reading that scores a person outside `choose` (`harness/decision_spread.py`) takes
-    the SAME two factors from the same arms rather than copying them. A third key, `_AIM`, holds the goal's projected lean for the
+    the SAME weights from the same arms rather than copying them. A second key, `_AIM`, holds the goal's projected lean for the
     question being answered (B10.30): empty here, filled by `aim_term` the first time a candidate is scored on a question, so a
     deliberation projects each goal's pursuits once however many candidates it scores."""
-    k = float(fx.get("confliction_weight"))
-    if not k >= 0:                   # `not >=`, so a NaN is refused too
-        raise ValueError(f"confliction_weight {k} is not >= 0: it would invert, divide by zero "
-                         f"or poison the score (H-188)")
     return {_AXIS_W: project(p, fx.get("scar_weight_shift"), hold=fx.get("scar_hold"), mass=fx.get("scar_primary_mass")),
-            _DAMP: 1.0 if k == 0 else 1.0 / (1.0 + k * confliction(p, fx.get("held_reading"))),
             _AIM: {}}
 
 
@@ -462,7 +454,7 @@ def fit_term(p: Person, c: Candidate, fx: "Fixtures") -> float:
 
 
 def aim_term(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Optional[Callable], q: Optional[Question]) -> float:
-    """THE GOAL'S OWN LEAN ON THE QUESTION IT RAISED (B10.30; `H-477`): `aim_gain * damp * Σ_axis to_axes(goal.pursuits)[axis] *
+    """THE GOAL'S OWN LEAN ON THE QUESTION IT RAISED (B10.30; `H-477`): `aim_gain * Σ_axis to_axes(goal.pursuits)[axis] *
     align(c.verb, axis) * odds_weight`, the pursuit term's own dot over the GOAL's pursuits instead of the person's, in the same
     axis order (`_AXES`), with the same believed-odds factor. The goal is the one `q` is about: it applies where `q.source` is `need`,
     `q.about` is a row of `goals.yaml` and `p` holds a LIVE `commit` to it; otherwise 0.0. A person's own want (`prop_<cid>`) and a
@@ -479,20 +471,20 @@ def aim_term(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Optional
 
 def goal_lean(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Optional[Callable], q: Optional[Question], gain: float) -> float:
     """THE GOAL'S LEAN ON THE QUESTION IT RAISED, AT `gain` (B21d.05: split out of `aim_term`, its one formula, so `aim` reads it at `aim_gain` and
-    `duty` at `duty_weight`): `gain * damp * Σ_axis to_axes(goal.pursuits)[axis] * align(c.verb, axis) * odds_weight`, where `q.source` is `need`,
+    `duty` at `duty_weight`): `gain * Σ_axis to_axes(goal.pursuits)[axis] * align(c.verb, axis) * odds_weight`, where `q.source` is `need`,
     `q.about` is a row of `goals.yaml` and `p` holds a LIVE `commit` to it; 0.0 otherwise, and 0.0 at `gain` 0 with nothing read. The goal's
     projected lean is filled into `memo[_AIM]` once per goal per deliberation, whichever term asks first."""
     if gain == 0.0 or q is None or q.source != "need":
         return 0.0
     lean = memo[_AIM]
     if q.about not in lean:
-        goal = goals_data.goal(q.about)
+        goal = goals_data.goal(q.about, fx)          # B47.08: the world's own rows ride the `fx` it handed down (a drawn Tension's), no World
         live = goal is not None and any(t.kind == "commit" and t.live and t.object == q.about for t in p.tenures)
         lean[q.about] = to_axes(goal.pursuits) if live else None
     axes = lean[q.about]
     if axes is None:
         return 0.0
-    aim = gain * memo[_DAMP] * ltr_sum(axes[ax] * align(c.verb, ax) for ax in _AXES)
+    aim = gain * ltr_sum(axes[ax] * align(c.verb, ax) for ax in _AXES)
     return aim * odds_weight(p, c, fx, odds) if aim != 0.0 else aim
 
 
@@ -528,7 +520,7 @@ def duty_term(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Optiona
     out = 0.0
     # His office first: a man who holds no seat of a faction reads no question here (the question is asked only of an officer).
     if memo[_DUTY] and q is not None and q.source == "need":
-        goal = goals_data.goal(q.about)
+        goal = goals_data.goal(q.about, fx)          # B47.08, as `goal_lean`
         if goal is not None and goals_data.org_faction(goal.org_kind, goal.org) in memo[_DUTY]:
             out = goal_lean(p, c, fx, memo, odds, q, weight)
     if answers_challenge(c):
@@ -542,29 +534,10 @@ def duty_term(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Optiona
     return out
 
 
-def nerve(p: Person, fx: "Fixtures") -> float:
-    """HOW FAR A PERSON'S SPIRIT LETS HIM BEAR A DANGER (B10.31; `H-480`): his own factor on `risk`, the `judgement` rows of site `choice_exposure` read by
-    `person_q._judgement_factor` as `temper` and `competence` read theirs: `about_mid(held, floor, ceiling, nerve_gain)`, exactly 1 at the scale's mid-point and at
-    gain 0, and 1.0 where no row is authored (none ships) or `p` holds no value at the row's key (a READ, never a default). `decision/` names no attribute (U1 §8):
-    the key is the row's.
-
-    ⚠ THE SIGN, as `temper`'s. `about_mid` RISES with the attribute, so a danger that weighs LESS on the high-Spirit person needs a NEGATIVE `nerve_gain`; a gain
-    above 0 would make the bold fear more, and below -1 the factor goes negative at the top of the scale and `risk` becomes a pull toward danger. Both are refused
-    where read."""
-    rows = judgement_rows(CHOICE_EXPOSURE)
-    for row in rows:
-        gain = fx.get(row.gain)
-        if not -1.0 <= gain <= 0.0:
-            raise ValueError(f"{row.gain} {gain!r} is outside [-1, 0] (H-480): above 0 the bold fear more, and below -1 the factor is negative at the "
-                             "scale's ceiling and `risk` would pull toward danger")
-    factor = judgement_factor(p, rows, fx)
-    return 1.0 if factor is None else factor
-
-
 def risk_term(p: Person, c: Candidate, fx: "Fixtures", odds: Optional[Callable]) -> float:
     """WHAT AN ACT MIGHT COST THE PERSON WHO DOES IT, IN BODY OR IN THE FIELD (B10.31; `H-478`, `H-479`, `H-480`):
 
-        risk = - risk_gain * exposed * (1 - chance) * (1 + body_band_penalty) * nerve
+        risk = - risk_gain * exposed * (1 - chance) * (1 + body_band_penalty)
 
       * `exposed` -- 1 where the candidate's row contests a prize `rosters.yaml: bodily_prizes` lists (`BODILY_PRIZES`), or is one of that roster's
         `licensing_verbs` (`BODILY_LICENSING_VERBS`: a row that names no prize and licenses a bodily contest; v14 B49.06 (c)), else 0. Read off the row's
@@ -577,7 +550,6 @@ def risk_term(p: Person, c: Candidate, fx: "Fixtures", odds: Optional[Callable])
         nearest figure the one query carries for his chance of coming through, not that chance [ASSUMPTION; low; Jordan to correct: H-478's cite]. A row whose
         provider has none (`march`, the field's) answers `None` and reads `risk_unknown_chance`;
       * `body_band_penalty` -- `decision/budget.py`'s count of the bands his body has fallen below the top: 0 at full health, so `1 + 0` is 1;
-      * `nerve` -- `nerve(p, fx)`, his Spirit's factor; 1.0 where no row ships.
 
     Exactly `0.0` at `risk_gain` 0, the CONTROL, and nothing is read there: the odds query is not asked. The gain is refused below 0 (a negative gain would pull a
     person toward danger), and `risk_unknown_chance` outside [0, 1] where it is read."""
@@ -589,12 +561,14 @@ def risk_term(p: Person, c: Candidate, fx: "Fixtures", odds: Optional[Callable])
     row = VERB_TABLE.get(c.verb)
     if row is None or (row.contests not in BODILY_PRIZES and c.verb not in BODILY_LICENSING_VERBS):
         return 0.0
-    chance = None if odds is None else _believed_chance(p, c, odds)
+    # B28.06: ONLY A BODILY PRIZE'S OWN ODDS PRICE THE BODILY RISK. A licensing row's own draw (`challenge` on `a standing`) is the call-out's chance, not
+    # the duel's, so it reads `risk_unknown_chance`, as it did while it drew nothing.
+    chance = None if odds is None or row.contests not in BODILY_PRIZES else _believed_chance(p, c, odds)
     if chance is None:
         chance = fx.get("risk_unknown_chance")
         if not 0.0 <= chance <= 1.0:
             raise ValueError(f"risk_unknown_chance {chance} is not in [0, 1]: it stands for a chance (H-479)")
-    return 0.0 - gain * (1.0 - float(chance)) * (1 + body_band_penalty(p, fx)) * nerve(p, fx)     # `0.0 -`: a sure chance reads 0.0, not -0.0
+    return 0.0 - gain * (1.0 - float(chance)) * (1 + body_band_penalty(p, fx))     # `0.0 -`: a sure chance reads 0.0, not -0.0
 
 
 def occasion_of(p: Person, c: Candidate, q: Optional[Question], fx: "Fixtures") -> Optional[tuple]:
@@ -684,10 +658,9 @@ def score_terms(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Optio
     `admission_weight` is read here once per candidate (and again inside `occasion_term`, from the memo's per-subject cache) and prices every value-bearing term exactly once: `pursuit` and `occasion` inside their own formulas, `stance`, `fit`,
     `aim` and `duty` here (B49.05), `risk` never -- a cost is not made smaller by a refusal.
 
-      * `pursuit` -- `damp * Σ_axis axis_w[axis] * (align(c.verb, axis) + Σ_(key, value) choice_lean(key, value, axis)) * odds_weight(...)` (the
+      * `pursuit` -- `Σ_axis axis_w[axis] * (align(c.verb, axis) + Σ_(key, value) choice_lean(key, value, axis)) * odds_weight(...)` (the
         parenthesised sum over the candidate's `choice_sourced` operands, B10.56; empty where no cell is authored), `axis_w` the
-        person's projected pursuits, `damp` the `confliction_weight` arm's factor (exactly 1.0 at 0) and
-        `odds_weight` CR-17's believed-chance factor on a contested candidate (exactly 1.0 at
+        person's projected pursuits, `odds_weight` CR-17's believed-chance factor on a contested candidate (exactly 1.0 at
         `odds_weighting` `none`, for an uncontested candidate, and when `odds` is `None`), and
         `admission_weight` the factor a remembered refusal puts on it (exactly 1.0 at `refusal_memory` `0.0`, B09.03);
       * `stance` -- `stance_term(p, c, fx, memo, q)`, by `Fixtures.stance_polarity`, at gain `1 + g` (and, where `q` carries believed bands, B21d.06's
@@ -707,24 +680,24 @@ def score_terms(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Optio
     without the hoisted factors is refused, not defaulted: a missing factor read as 0 or 1
     would score a different person than the one asked about."""
     try:
-        axis_w, damp, _ = memo[_AXIS_W], memo[_DAMP], memo[_AIM]
+        axis_w, _ = memo[_AXIS_W], memo[_AIM]
     except KeyError:
         raise ValueError("score_terms needs a memo from `deliberation_memo(p, fx)` "
-                         "(or `make_chooser`'s): the pursuit weights and damp are "
+                         "(or `make_chooser`'s): the pursuit weights are "
                          "hoisted per deliberation") from None
-    pursuit = damp * ltr_sum(axis_w[ax] * align(c.verb, ax) for ax in _AXES)
+    pursuit = ltr_sum(axis_w[ax] * align(c.verb, ax) for ax in _AXES)
     # B10.56: the candidate's CHOICE VALUES (`choice_sourced` keys its operands carry), scored by their own alignment cells through the same
-    # weights and damp, so `odds_weight` below prices them with the verb's. Added only where a cell moves it: no cell authored (the shipped
+    # weights, so `odds_weight` below prices them with the verb's. Added only where a cell moves it: no cell authored (the shipped
     # roster) leaves `pursuit` the very float above, not that float plus a signed zero.
     chosen = chosen_values(c)
     if chosen:
-        by_choice = damp * ltr_sum(axis_w[ax] * ltr_sum(choice_lean(k, v, ax) for k, v in chosen) for ax in _AXES)
+        by_choice = ltr_sum(axis_w[ax] * ltr_sum(choice_lean(k, v, ax) for k, v in chosen) for ax in _AXES)
         if by_choice != 0.0:
             pursuit += by_choice
     # v12 B21d.06: a Church member's believed assertive band on a row of `CI_GAIN_VERBS` (`band_pursuit_gain`), priced by `odds_weight` with the verb's own
     # lean; added only where it moves the term, so with the switch off `pursuit` is the very float above.
     if getattr(q, "bands", ()):
-        gain = band_pursuit_gain(p, c, fx, q, axis_w, damp)
+        gain = band_pursuit_gain(p, c, fx, q, axis_w)
         if gain != 0.0:
             pursuit += gain
     stance = stance_term(p, c, fx, memo, q)
@@ -777,6 +750,33 @@ def settle_confidences(cands: list, scores: dict) -> tuple:
     kept = [c for c in cands if (c.operands or {}).get(IN_CONFIDENCE_KEY) is None
             or best[(c.verb, act_key(c.verb, c.subject, {**c.operands, IN_CONFIDENCE_KEY: None}))] is c]
     return kept, {id(c): scores[id(c)] for c in kept}
+
+
+#: B43.11 (ED-FA-0059): THE VERBS THAT ANSWER A WRIT, derived off the rows (the verbs whose `emits` holds a kind of `WRIT_ANSWERED_KINDS`: `comply` and `evade / defy`), never spelt.
+ANSWER_VERBS = frozenset(v for v, row in VERB_TABLE.items() if WRIT_ANSWERED_KINDS & set(row.emits))
+
+
+def settle_answers(ranked: list) -> list:
+    """ONE ANSWER PER WRIT (B43.11, ED-FA-0059): in a person's SAMPLED order, the first Candidate of `ANSWER_VERBS` on a writ stands and a later one on the same writ is dropped, so the
+    drawn order decides which answer he gives, as it decides every other choice. A man answers an order once: `writs_addressed` nets a writ his ledger already holds an answer to, but both
+    answers form in one deliberation, before either is witnessed, so without this he complied and defied the one writ in one scene (8 of 8 spine worlds at two seasons). It is applied
+    by `release`, the one step both choosers share (`make_chooser`'s and the player's `development_space`), NOT inside `make_ranker`: the sheet still OFFERS both answers, and a player who takes both
+    gets the one he named first, so `take_ranked` stays the automated chooser's control.
+    A Candidate that is no answer, or names no writ, passes; a `Ranked` keeps its `decide` and `forgone_of`."""
+    seen: set = set()
+    kept = []
+    for c in ranked:
+        if c.verb in ANSWER_VERBS and c.subject:
+            if c.subject in seen:
+                continue
+            seen.add(c.subject)
+        kept.append(c)
+    if len(kept) == len(ranked):
+        return ranked
+    out = Ranked(kept)
+    out.decide = getattr(ranked, "decide", None)
+    out.forgone_of = getattr(ranked, "forgone_of", None)
+    return out
 
 
 def _gumbel(draw, pid, purpose: str) -> float:
@@ -925,8 +925,8 @@ def beneficiary_of(p: Person, c: Candidate) -> Optional[str]:
 
 def temper(p: Person, fx: "Fixtures") -> float:
     """THE PERSON'S OWN FACTOR ON THE CHOICE TEMPERATURE (B10.28; CR-93 item 2, AR-23: a high-Focus person is less distracted, so
-    his draw strays less from what he most values). The `judgement` rows of site `choice_temper`, read by `person_q._judgement_factor`
-    as `competence` reads its own: `about_mid(held, floor, ceiling, gain)`, exactly 1 at the scale's mid-point and at gain 0, and
+    his draw strays less from what he most values). The `judgement` rows of site `choice_temper`, read by `person_q._judgement_factor`:
+    `about_mid(held, floor, ceiling, gain)`, exactly 1 at the scale's mid-point and at gain 0, and
     1.0 where no row is authored or `p` holds no value at the row's key (a READ, never a default). `decision/` names no attribute
     (U1 §8): the key is the row's.
 
@@ -1173,7 +1173,7 @@ def make_chooser(fx: "Fixtures", mint: Callable[[str, str, str], str],
 
     Four properties, and each is checked by a test rather than asserted here:
       1. EVERY INPUT IS PERSON-SIDE -- `pursuits` (read through `person_q.crisis_weights`,
-         which also reads `scar`), `stance`, `conviction` (read through `person_q.confliction`),
+         which also reads `scar`), `stance`, `conviction`,
          the View, and the Sensation, which no term reads since REM-44. No World, no resolver-side Query. L2 by
          parameter list.
       2. It CONSUMES `pursuits` and `stance`, which #353 declares as fields and no formula in
@@ -1205,7 +1205,7 @@ def make_chooser(fx: "Fixtures", mint: Callable[[str, str, str], str],
         q = getattr(v, "question", None)
         if q is None:
             return []
-        return release(p, rank(p, v), ask_budget(), fx, mint, q, draw, geo)
+        return release(p, rank(p, v), ask_budget(), fx, mint, q, geo)
     return choose
 
 
@@ -1276,13 +1276,10 @@ def make_ranker(fx: "Fixtures", verbs: Optional[frozenset] = None,
         if verbs is not None:
             cands = [c for c in cands if c.verb in verbs]
         # `U3`: the person's pursuits are weights over the FIFTEEN (`ED-IN-0261`), so they are projected into
-        # the seven-axis basis once per deliberation; IN-08 H9's `scar_weight_shift` and IN-08 6f's
-        # `confliction` damp (`confliction_weight`, H-188; damping the pursuit pull, never
-        # inverting it [ASSUMPTION: no source states how strain enters the score]) are hoisted the
-        # same way. None depends on `c`; `deliberation_memo` is their owner.
+        # the seven-axis basis once per deliberation (IN-08 H9's `scar_weight_shift` is read there). It does not depend on `c`; `deliberation_memo` is its owner.
         # v9 IN-18 `G2`: term 2 by the role the subject plays (`stance_term`; `legacy` is the
         # pre-G2 `stance_toward(p, c.subject)`). `memo` holds one regard per subject per call, and
-        # the two hoisted per-deliberation factors under tuple keys (`score_terms`).
+        # the hoisted axis weights and the `_AIM` cache under tuple keys (`score_terms`).
         memo: dict = deliberation_memo(p, fx)
         # CR-17: the person's believed-odds query rides his View (`View.odds`); a View built without one
         # (a test's, a callback's) answers None and the pursuit term stays as it was.
@@ -1346,9 +1343,8 @@ def make_ranker(fx: "Fixtures", verbs: Optional[frozenset] = None,
 
 
 def release(p: Person, ranked: list, n_scenes: int, fx: "Fixtures", mint, q: "Question",
-            draw=None, geo: Optional[dict] = None) -> list:
-    """A person's ORDERED candidates, as the scenes they spend a budget of `n_scenes` on, with any intent
-    a telling declares (`declare_intents`). The one owner of that step for both choosers: the automated
+            geo: Optional[dict] = None) -> list:
+    """A person's ORDERED candidates, as the scenes they spend a budget of `n_scenes` on. The one owner of that step for both choosers: the automated
     (`make_chooser`, over `make_ranker`'s order) and the player's (`decision/sheet.py`, over the player's).
     `pack_scenes` is read BY BARE NAME here, so a rebind of `decision.choose.pack_scenes` reaches both."""
     # §26.3: the PERSON triages. The slice is the person's own choice of what to leave
@@ -1362,71 +1358,10 @@ def release(p: Person, ranked: list, n_scenes: int, fx: "Fixtures", mint, q: "Qu
     # driver releases `scenes_per_lap` of it per lap (`H-124`). Nothing is discarded, so S26.3's
     # *the engine never truncates* is untouched -- what the lap bounds is WHEN a chosen scene
     # runs, not WHETHER.
-    # Telling `T7` (G9): what the person has chosen is known HERE, whole, before any of it runs,
-    # so this is where a telling may declare a later chosen act. `intent_disclosure` 0 returns
-    # the scenes untouched.
     # B12b.04: `geo`, the loaded geography the host hands the chooser beside `fx`, reaches the packer only when `route_pricing` is `on`, so at `off`
     # (the control) the call is the one it was.
     legs = {"geo": geo} if geo is not None and fx.get("route_pricing") == ROUTE_PRICING_ON else {}
-    return declare_intents(p, pack_scenes(p, ranked, n_scenes, fx, mint, occasion=q, **legs), fx, draw)
-
-
-def declare_intents(p: Person, scenes: list, fx: "Fixtures", draw=None) -> list:
-    """TELLING `T7` (G9, declared intent; v9 IN-16, `ED-IN-0282`): A TELLER MAY TELL A HEARER AN ACT
-    THEY HAVE CHOSEN AND NOT YET DONE.
-
-    `scenes` is the person's own triage, in the order the driver releases it (`pack_scenes`; the
-    driver runs at most `scenes_per_lap` of it per lap and queues the rest). An act in a LATER
-    scene than a telling is one the person has chosen and that has not run when the telling does.
-    For each act carrying a `said` (a telling: the payload key `opening_set` sets on a NAMED
-    own-ledger conjunct, never a verb name), the first act in a later scene that NAMES THE TELLING'S
-    TOPIC -- the topic is the teller (a self-telling, Decision 3), or one of the ids the act binds
-    under `rosters.yaml: intent_claim` -- is the intent it may declare. With chance
-    `intent_disclosure` (`H-190`; one draw keyed by the telling's own id, so no other stream moves)
-    the telling's `said` becomes `person_q.intent_said(...)`, and the told deposit lands
-    `(teller, intent:<verb>, ((name, id), ...))` in each hearer's ledger. What the teller held about
-    the topic is not told by THAT telling; nothing is deleted from anybody's ledger.
-
-    ⚠ `0` RETURNS `scenes` UNTOUCHED AND TAKES NO DRAW: the control is the pre-`T7` chooser by
-    construction, and the realm test observes it. ⚠ NOTHING CHECKS THAT THE ACT IS LATER DONE: the
-    driver may re-deliberate and replace the queue, the fold may refuse the act, or the act may be
-    one the driver drops as already realised this season (`loop/deliberate.py::
-    _drop_what_was_already_done`, which this person-side function cannot see, AX-2). Reconciling a
-    declared intent against what was done is `H-191`, absent. A missing `draw` at a non-zero rate
-    RAISES rather than declaring every intent or none (`_sample_order`'s precedent).
-
-    ⚠ *not yet done* holds at `scenes_per_lap` 1 (shipped, H-124); at 2 or 5 a later scene can
-    release in the telling's own lap."""
-    rate = float(fx.get("intent_disclosure"))
-    if not 0 <= rate <= 1:           # `not ... <=`, so a NaN is refused too
-        raise ValueError(f"intent_disclosure {rate} is not a chance in [0, 1] (H-190)")
-    if rate == 0:
-        return scenes
-    conf = fx.get("confidence_default")
-    for i, sc in enumerate(scenes):
-        for a in sc.acts:
-            pay = a.payload if isinstance(a.payload, dict) else None
-            if pay is None or pay.get("said") is None:
-                continue
-            topic = pay.get("subject")
-            intent = None
-            for later in (b for s in scenes[i + 1:] for b in s.acts):
-                said = intent_said(p.id, later.verb, later.payload, conf)
-                if topic == p.id or topic in intent_named(said):
-                    intent = said
-                    break
-            if intent is None:
-                continue
-            if draw is None:
-                raise Unspecified(
-                    "the intent-disclosure draw", "H-190",
-                    needs=f"`make_chooser(fx, mint, verbs, draw)` with a draw at "
-                          f"intent_disclosure={rate}",
-                    law="T7/H-190 -- whether a telling declares an intent is a CHANCE; a chooser "
-                        "with no draw would answer every telling alike")
-            if draw(p.id, f"intent:{a.id}").random() < rate:
-                a.payload = {**pay, "said": intent}
-    return scenes
+    return pack_scenes(p, settle_answers(ranked), n_scenes, fx, mint, occasion=q, **legs)      # B43.11: a writ is answered once, for either chooser
 
 
 def _payload_of(c: "Candidate") -> Optional[dict]:

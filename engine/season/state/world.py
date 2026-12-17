@@ -297,7 +297,7 @@ def _encode_into(v: Any, out: bytearray, ordered: bool = False) -> None:
                 _encode_into(x, out, True)
         else:
             out += b"m%d:" % len(v)
-            for kb, vb in sorted((_canonical(k), _canonical(x)) for k, x in v.items()):
+            for kb, vb in sorted((canonical(k), canonical(x)) for k, x in v.items()):
                 out += kb
                 out += vb
     elif t is _UNKNOWN_TYPE:
@@ -319,7 +319,7 @@ def _encode_into(v: Any, out: bytearray, ordered: bool = False) -> None:
         _encode_into(list(v) if isinstance(v, list) else tuple(v), out, ordered)
     elif isinstance(v, (set, frozenset)):
         out += (b"z%d:" if isinstance(v, frozenset) else b"u%d:") % len(v)
-        for b in sorted(_canonical(x, ordered) for x in v):
+        for b in sorted(canonical(x, ordered) for x in v):
             out += b
     elif getattr(t, "_DECLARED", None) is not None:
         _encode_object(v, sorted(t._DECLARED), out, ordered)
@@ -329,7 +329,7 @@ def _encode_into(v: Any, out: bytearray, ordered: bool = False) -> None:
             f"`state/world.py`'s encoding table has no rule for this type")
 
 
-def _canonical(v: Any, ordered: bool = False) -> bytes:
+def canonical(v: Any, ordered: bool = False) -> bytes:
     """`v`'s canonical, language-neutral encoding (the GO-07 table above `_OBJECT_HEADS`)."""
     out = bytearray()
     _encode_into(v, out, ordered)
@@ -347,7 +347,7 @@ def _entity_digest(obj: Any) -> bytes:
     makes the order structural rather than `Rung.__init__`'s insertion order. `dates` and `docket`
     hold PLAIN DICTS, encoded as mappings sorted by encoded key, so insertion order cannot reach the
     digest either (R4)."""
-    return _canonical(obj)
+    return canonical(obj)
 
 
 _FIELD_NAMES: dict = {}     # class -> its declared field names, read once (a class's fields do not move)
@@ -437,10 +437,14 @@ class SnapshotRefused:
     found: str
 
 
+def digest128(b: bytes) -> str:
+    """The blake2b-128 hex of `b`: the one width every digest of a canonical encoding reads (`World.content_hash`, the fixtures' digest, the offer digests, the pins)."""
+    return hashlib.blake2b(b, digest_size=16).hexdigest()      # [JUSTIFIED: 16 bytes = the 128-bit digest the world's own `content_hash` reads]
+
+
 def fixtures_digest(fixtures: Fixtures) -> str:
     """The blake2b-128 hex of the canonical encoding of every value `fixtures` holds (a swept value moves it)."""
-    # [JUSTIFIED: 16 bytes = the 128-bit digest the world's own `content_hash` already reads]
-    return hashlib.blake2b(_canonical(fixtures._v), digest_size=16).hexdigest()
+    return digest128(canonical(fixtures._v))
 
 
 def encode(w: "World", scenario: "str | None" = None) -> bytes:
@@ -451,7 +455,7 @@ def encode(w: "World", scenario: "str | None" = None) -> bytes:
               ("places_logged", w._places_logged), ("subsistence_shortfall", w._subsistence_shortfall)]
     frames += [(n, getattr(w, n)) for n in w._STATE_COLLECTIONS]
     frames += [(n, list(getattr(w, n))) for n in w._STATE_SEQUENCES]
-    return _canonical((_SNAPSHOT_TAG, tuple(frames)), ordered=True)
+    return canonical((_SNAPSHOT_TAG, tuple(frames)), ordered=True)
 
 
 def register_snapshot_type(cls: type) -> type:
@@ -559,16 +563,31 @@ class Decoded(NamedTuple):
     scenario: "str | None"
 
 
+def _snapshot_frames(data: bytes) -> dict:
+    """The frames of `encode`'s bytes by name, or a raise (`decode`'s catch tells it as `malformed`): the one parse of the top frame."""
+    top, end = _decode_into(data, 0)
+    if end != len(data) or not (isinstance(top, tuple) and len(top) == 2 and top[0] == _SNAPSHOT_TAG):
+        raise _SnapshotError("not one `snapshot` frame")
+    return dict(top[1])
+
+
+def snapshot_world_seed(data: bytes) -> "int | None":
+    """The `world_seed` a snapshot holds, read off its frames and no world built, or `None` for bytes that are not one: what a reader that must pick the fixtures
+    the world was built under (`harness/scenarios.py::resume`, `Fixtures` being held only as a digest) asks first."""
+    try:
+        seed = _snapshot_frames(data)["world_seed"]
+    except (ShapeGap, ValueError, IndexError, KeyError, TypeError, AttributeError, struct.error, RecursionError):
+        return None
+    return seed if isinstance(seed, int) and not isinstance(seed, bool) else None
+
+
 def decode(data: bytes, fixtures: Fixtures = DEFAULT_FIXTURES) -> "Decoded | SnapshotRefused":
     """Rebuild a `Decoded(world, scenario)` from `encode`'s bytes under `fixtures`, the running build's. The name is returned, never looked up. A snapshot written under
     other fixtures, or one this build cannot read, comes back as a `SnapshotRefused` VALUE: nothing is raised
     for it and no world is built. Reading is by class name: a class a snapshot holds outside `carriers`
     (`epistemic.Seen`) is known only once its module is imported, so a process decodes after loading the game."""
     try:
-        top, end = _decode_into(data, 0)
-        if end != len(data) or not (isinstance(top, tuple) and len(top) == 2 and top[0] == _SNAPSHOT_TAG):
-            raise _SnapshotError("not one `snapshot` frame")
-        frames = dict(top[1])
+        frames = _snapshot_frames(data)
         want, found = fixtures_digest(fixtures), frames.get("fixtures")
         if found != want:
             return SnapshotRefused("fixtures_digest", want, str(found))
@@ -697,6 +716,11 @@ class World:
         # column declares passes `event_kinds=EVENT_KINDS | {...}` here.
         self.log = EventLog(self.gate, event_kinds, lambda: self.acts.ids(), self._on_logged)
         self.dates: dict[str, dict] = {}
+        # B12c.10 (`IS-B3-SE-06`, `proposals/v12_B11_finding_what_is_hidden.md` (4)): THE RUNGS NOBODY HAS BEEN TOLD OF EXCEPT THEIR KEEPERS -- a rung id, authored content (the content item
+        # fills it at build from a `hidden:` key; none is authored yet, so it is empty and every reader below is the control). A hidden place is a WITHHELD CLAIM, not a `Rung` field (`04`
+        # bars a social aggregate there): this set only names which rung the channels withhold and which a `surveil` can find (`queries/world_q.py::is_hidden`). Authored once, never
+        # written in play, so it is not game state and not in `_STATE_COLLECTIONS`.
+        self.hidden_places: frozenset = frozenset()
         # B37p.03 (CP-T10-07, AM-F-02): WHAT EACH DEAD MAN LEFT, `{dead id: {"tick": t, "objects": (sorted ids)}}` -- the objects of his live `hold`s
         # whose class is in `rosters.yaml: estate_object_kinds`, recorded by `remove_person` before his own edges leave (they leave with him). A NEW OWNER:
         # no other store keeps which objects a dead man held. Written once per death and only where he held one, never cleared, never rewritten;
@@ -1128,7 +1152,7 @@ class World:
                 return (False,)
             if fields is None:
                 return (True, _entity_digest(obj))
-            return (True,) + tuple(_canonical(getattr(obj, f)) for f in fields)
+            return (True,) + tuple(canonical(getattr(obj, f)) for f in fields)
         if tag == STAGED:
             return sum(d for _, d in self._staged.get(s.ref[1], ()))
         raise InstrumentDefect(f"`state_of` has no reader for a {tag!r} subject ({s.id!r}); an "
@@ -1353,7 +1377,7 @@ class World:
         for t in list(self.tenures):
             if (t.subject == who or t.object == who) and t.live:
                 if t.kind == "contain" and t.subject == who:
-                    self._departed[who] = (t.object, self.tick)        # H-206: where he stood
+                    self._departed[who] = (t.object, self.tick, self.persons[who].is_cohort)        # H-206: where he stood; B11F1.11: and whether he was a cohort
                 t.until = self.tick
         self.persons.pop(who, None)
         self._tenure_version += 1                  # his edges left `tenures` with him
@@ -1380,12 +1404,22 @@ class World:
             self.rungs.pop(who, None)
         return seats
 
+    def _departed_at(self, who: str, tick: int):
+        """`_departed`'s record for `who` -- `(rung, tick, was_a_cohort)` -- only where `remove_person` took him out at `tick` and he is gone (the one guard of both readers)."""
+        at = self._departed.get(who)
+        return at if at is not None and at[1] == tick and who not in self.persons else None
+
     def departed_from(self, who: str, tick: int) -> Optional[str]:
         """The rung `who` stood in when `remove_person` took him out at `tick`, else `None` -- a
         person still here, or one who left at another tick, has no answer. The reader of
         `_departed` (H-206); `world_q.event_place` is its caller."""
-        at = self._departed.get(who)
-        return at[0] if at is not None and at[1] == tick and who not in self.persons else None
+        at = self._departed_at(who, tick)
+        return at[0] if at is not None else None
+
+    def departed_cohort(self, who: str, tick: int) -> bool:
+        """B11F1.11: whether `who`, taken out by `remove_person` at `tick`, was a cohort (`Person.is_cohort`, read before the pop); `False` for anyone else. The reader `loop/witness.py` asks of a death."""
+        at = self._departed_at(who, tick)
+        return bool(at is not None and at[2])
 
     def _rehome(self) -> None:
         """A Tenure added BEFORE its subject existed landed in `_unowned`; move it now.
@@ -1449,7 +1483,8 @@ class World:
               change: Optional[Change] = None,
               matured_term: Optional[str] = None,
               observed: tuple = (),
-              spec: Any = None) -> Any:
+              spec: Any = None,
+              stopped: frozenset = frozenset()) -> Any:
         """`G4`. A WRITE IS HANDED EITHER A CLOSURE (`apply`) OR A `Change` (`change`), NEVER BOTH.
 
         A `Change` is the fold's: the subjects an effect writes, named before it runs, and the
@@ -1513,7 +1548,11 @@ class World:
 
         `spec=` (B12b.25, 25 G-06) IS WHAT THE WRITE WAS OF, carried on the receipt the gate mints at EVERY mint site below (`Receipt.spec`, which
         `Gate.mint` already took): the `yield` write passes its produced map and the band of the season's draw. A RECEIPT FIELD A READER MAY
-        PRINT, NEVER BRANCH ON -- no reader in the loop reads it, and `content_hash` folds `(subject, mode, driver, field, delta)` of a change, not it."""
+        PRINT, NEVER BRANCH ON -- no reader in the loop reads it, and `content_hash` folds `(subject, mode, driver, field, delta)` of a change, not it.
+
+        `stopped=` (B37.12) is the persons whose access draw this same encounter ended in a Failure, which the CALLER knows
+        and the store cannot observe; it is handed to F3 (`refuse_unauthored`) for the `detention` basis alone. Empty by
+        default, so every write that predates it is judged as before."""
         # G2. NO TOKEN, NO WRITE -- and nothing else is consulted first, so the refusal is
         # attributable. `isinstance` rather than duck-typing: a bare `WriteClass` has a `.value`
         # and would otherwise pass straight through to the class check, which is the pre-G2 call
@@ -1691,7 +1730,7 @@ class World:
                     # caller claims neither set; the store's before-and-after is the evidence.
                     born = frozenset().union(*(set(store) - was_ids for was_ids, (_, store)
                                                in zip(existed, self._entity_stores())))
-                    refused = refuse_unauthored(self, changes, actor, via, gone, born)
+                    refused = refuse_unauthored(self, changes, actor, via, gone, born, stopped=stopped)
                     if refused:
                         # THE REFUSAL IS ONLY HONEST IF THE EDGE IS AS IT WAS: the store goes back
                         # first, the trace records a refused write, and the mint window SHUTS -- a
@@ -1958,28 +1997,28 @@ class World:
         for name in self._STATE_COLLECTIONS:
             coll = getattr(self, name, {}) or {}
             for k in sorted(coll):
-                h.update(_canonical((name, k, coll[k])))
+                h.update(canonical((name, k, coll[k])))
         for name in self._STATE_SEQUENCES:
             for n, item in enumerate(getattr(self, name, ()) or ()):
-                h.update(_canonical((name, n, item)))
+                h.update(canonical((name, n, item)))
         for t in sorted(self.tenures, key=lambda t: t.id):
-            h.update(_canonical(("T", t.id, t)))
+            h.update(canonical(("T", t.id, t)))
         for e in self.log:
             # `Event.subject` does not exist, so it is not folded. The
             # written thing is folded as `changes[]` below; an act's actor is not folded
             # as a name, only through the ids it was minted into (`e.id`, `causes[]`).
-            h.update(_canonical(("E", e.id, e.kind, e.emitted_at, e.degree, tuple(e.causes))))
+            h.update(canonical(("E", e.id, e.kind, e.emitted_at, e.degree, tuple(e.causes))))
             for c in e.changes:
-                h.update(_canonical(("~", c.subject, c.mode, c.driver, c.field, c.delta)))
+                h.update(canonical(("~", c.subject, c.mode, c.driver, c.field, c.delta)))
             # `Event.observed` is folded here. The `getattr` default is not a claim that the
             # field is absent -- it is on `Event` since `W-B` -- it keeps this callable on an
             # Event a test has stripped, which `test_wb_the_carrier_moves_the_seeded_hash` does.
             for o in (getattr(e, "observed", None) or []):
-                h.update(_canonical(("^", o)))
+                h.update(canonical(("^", o)))
             # CP-T03-02: a fight band's per-party ending. Folded only where non-empty, so a log with
             # no Felled/Wounded fight hashes as it did before the field existed.
             if getattr(e, "ending", None):
-                h.update(_canonical(("!", e.ending)))
+                h.update(canonical(("!", e.ending)))
         return h.hexdigest()
 
     # -- S43: resolution AT BOOT, by string. A missing provider is a STARTUP FAILURE WITH A

@@ -16,6 +16,7 @@ from ..harness import populated as POP
 from ..boot.realm import build_realm, place_person
 from ..data.fixtures import DEFAULT_FIXTURES, X1_FIXTURES
 from ..data.matrix import WriteClass
+from ..data.requires import SHORTFALL_PREDICATE
 from ..gaps import Unspecified, expect_refusal
 from ..harness import scarce as S
 from ..loop.driver import SeasonDriver, mint_token
@@ -84,7 +85,8 @@ def test_a_saved_world_holds_the_last_barriers_shortfall_that_the_next_barrier_r
     POP.run(1, 0, w=realm)
     held = {pid: dict(kinds) for pid, kinds in realm._subsistence_shortfall.items()}
     assert held and all(held.values()), "no cohort was short: the round trip observed nothing"
-    back = decode(encode(realm), UNIFORM)             # B34.21: `decode` returns `Decoded(world, scenario)`, a refusal as a value
+    # B34.21: `decode` returns `Decoded(world, scenario)`, a refusal as a value. The fixtures are the world's OWN (`UNIFORM` plus the drawn tension's rows, B47.08).
+    back = decode(encode(realm), realm.fixtures)
     assert isinstance(getattr(back, "world", None), World), repr(back)
     assert back.world._subsistence_shortfall == held
 
@@ -154,7 +156,7 @@ def _seasons(w: World, seasons: int) -> dict:
 
 
 def _arm(draw: bool, **rows):
-    f = X1.sweep("hunger_severity_draw", draw)
+    f = X1.sweep("hunger_severity_draw", draw).sweep("hunger_loss", "per_cohort")     # B98.31: these plants read the fall as `body_step x units short`, the control arm
     for name, value in rows.items():
         f = f.sweep(name, value)
     return f
@@ -296,7 +298,7 @@ def test_field_provisioning_refused_on_empty_treasuries():
 
 # B12b.39 (`16_PESSIMIST_SE_A` edit 1, F-PES-SE-01): A SHORT RUNG IS SHARED IN PROPORTION TO WANT. N cohorts of weight 2 (want 6: grain 4, salt 2) in one settlement.
 def _shared_world(stores: dict, cohorts: int = 2, seed: int = 0) -> World:
-    w = World(world_seed=seed, fixtures=_arm(False))          # severity off: the fall is `body_step x units short`, not a drawn multiple
+    w = World(world_seed=seed, fixtures=_arm(False, body_mend=False))          # severity off: the fall is `body_step x units short`, not a drawn multiple; R04.c2d B37p.05: `body_mend` False, so the fall is read alone
     w.rungs["R"], w.rungs["T"], w.rungs["S"] = Rung("R", "realm"), Rung("T", "territory"), Rung("S", "settlement")
     w.add_tenure(Tenure("t_T", "T", "R", "contain", since=0))
     w.add_tenure(Tenure("t_S", "S", "T", "contain", since=0))
@@ -403,7 +405,7 @@ def test_hunger_death_cites_the_fall_and_the_store():
 def _tend(w: World, subject: str):
     """A weight-1 tender at the settlement folds one `tend` on `subject` (the task draw off: a lost draw is `tend.failed`, a different thing from the refusal
     under test): `(the Event kinds it emitted, the subject's body after)`."""
-    w.fixtures = w.fixtures.sweep("task_draw_arm", "off")
+    w.fixtures = w.fixtures.sweep("task_draw_arm", "off").sweep("tend_share", 1.0)      # R04.c2d B37p.04: the whole headroom is the control; the refusal is what is asked
     act = Act(id=f"tend_{subject}", actor="tender", verb="tend", payload={"subject": subject})
     out = SeasonDriver(w).resolve(mint_token(w, WriteClass.ACTS), [act], contest_max_depth=w.fixtures.get("contest_max_depth"))
     return [e.kind for e in out], w.persons[subject].body
@@ -465,6 +467,8 @@ def test_shipped_arm_reads_below_fed_after_season_one():
 
 # B12b.47 (IN-52's flip, DEF-7): THE SHIPPED REALM TURNS THE SUPPLY ARM ON (`build_realm` reads `REALM_FIXTURES`, `field_provisioning` True, when it is handed no fixtures and no cap;
 # the class default and every hand-built world stay OFF). The field is the adapter's, called as `test_levy_feed.py` calls it, on the BARE realm.
+# B30.05: two persons against six on the bare realm now route to the SQUAD entry, which reads no `troops_a`/`troops_b`; `_shipped_field` forces the headcount entry so these two tests read
+# the levy arm's bound on it, as the module's own rule. What the shipped route does with the ration is `test_levy_feed.py`'s squad-route test.
 def _shipped_field(stores: dict, fixtures=None):
     """The bare `build_realm(0)` (no fixtures handed in), the march seat's treasury PLANTED at `stores`, one field's troops as the adapter hands them."""
     from types import SimpleNamespace
@@ -482,6 +486,7 @@ def _shipped_field(stores: dict, fixtures=None):
     mp = pytest.MonkeyPatch()
     try:
         mp.setattr(MB, "entry_for", lambda prize, module: (SimpleNamespace(fn=fn), None))
+        mp.setattr(MB, "squad_field", lambda w, inp: False)      # B30.05, as test_levy_feed.py's `_recording`
         LF._provider_field(w, LF._march_act())
     finally:
         mp.undo()
@@ -509,3 +514,36 @@ def test_empty_treasury_side_fields_fewer_than_a_full_one():
     assert empty_kw["troops_a"] == 0 and full_kw["troops_a"] == weights[0] == 2, (empty_kw, full_kw)
     _, (cweights, ckw) = _shipped_field({}, fixtures=DEFAULT_FIXTURES)
     assert ckw["troops_a"] == cweights[0] == 2, "the control fielded fewer than the whole weight on an empty treasury"
+
+
+def _starved_town():
+    """The short town after one season on the real chooser (`scarce.governed`: the cohort at `set_hungry`, the reeve whose seat reaches it, the far reeve whose seat does not),
+    each man told who holds the seats (`seed_seat_news`) -- so the cohort's own ledger holds a shortfall claim about its town and names its reeve."""
+    from ..boot.chooser import chooser
+    from ..boot.realm import seed_seat_news
+    from ..loop.driver import resolvable_verbs
+    w = S.governed(0, DEFAULT_FIXTURES.sweep("hunger_loss", "per_head").sweep("larder_walk", "first"))      # S-R04.c6.03: this town is short at the old walk
+    w.persons[S.POPULACE].weight = 2
+    seed_seat_news(w)
+    SeasonDriver(w).season(chooser(w, verbs=resolvable_verbs() - {"petition"}), question=None, contest_max_depth=w.fixtures.get("contest_max_depth"))
+    return w
+
+
+def _person_stamped(w, pid) -> set:
+    """The ids the first question `pid` is asked carries as plain `Person`-classed referents."""
+    qs = world_q.questions_for(w, w.persons[pid])
+    return {i for i, c in (qs[0].classes if qs else ()) if c == "Person"}
+
+
+def test_a_starving_towns_resident_is_asked_about_its_governor():
+    """B21s.03 (v14 D-33): a resident who holds a sign of unrest about his own town (`person_q.stability` below 0: here the larder's shortfall claim) is asked about the
+    holder his own ledger names over it -- the reeve, as a `Person` on his head question -- and not about the far reeve, whose seat does not reach it. Controls: a
+    resident of a town with no such sign (the same cohort with its shortfall claims struck from his ledger) is asked about nobody."""
+    from ..queries.person_q import stability
+    w = _starved_town()
+    p = w.persons[S.POPULACE]
+    assert stability(p, S.HUNGRY, w.fixtures.get("estimate_window_seasons")) < 0, "control failed -- the cohort holds no sign of unrest about its town"
+    stamped = _person_stamped(w, S.POPULACE)
+    assert S.REEVE in stamped and S.FAR_REEVE not in stamped, stamped
+    p.ledger[:] = [c for c in p.ledger if str(c.predicate).partition(":")[0] != SHORTFALL_PREDICATE]
+    assert stability(p, S.HUNGRY, w.fixtures.get("estimate_window_seasons")) == 0 and S.REEVE not in _person_stamped(w, S.POPULACE), "a resident with no sign of unrest was asked about his governor"

@@ -909,8 +909,69 @@ def test_sc03a_the_warrant_basis_opens_a_detain_for_a_seat_granted_dispatch_over
     #   and a man does not arrest himself -- the owner (T-m) is refused a restraint of his own
     #   (COR4), and `may_warrant` refuses the prisoner who is the actor.
     assert basis(prisoner=DUKE) is None
+    #   B37.12 (A-97): an OATH is no warrant -- a man sworn to the seat, holding no seat and no `dispatch` grant,
+    #   opens no `detain` under `warrant`; widen `may_warrant` with an oath arm and this goes red.
+    w.add_tenure(Tenure("t_oath", SWORN, SEAT, "oblige", since=w.tick))
+    assert G.is_sworn_to(w, SWORN, SEAT) and G.seat_hold(w, SWORN, SEAT) is None
+    assert basis(actor=SWORN) is None
+    assert not G.may_warrant(w, SWORN, SEAT, PARTY)
     G.seat_hold(w, DUKE, SEAT).payload = {"remit_acts": ("issue", "determine")}
     assert basis() is None
+
+
+SWORN = "p_low"          # B37.12: holds no seat; sworn to SEAT where a test plants his oath
+from ..state.carriers import DETERMINED_BY                        # noqa: E402
+
+
+def test_detention_admits_the_one_detain_of_a_stopped_attacker_and_nothing_else():
+    """B37.12 (`HAP_C` edit 8, A-96/A-97): `detention` -- an OPENED `detain` on a man in `stopped` (his access draw ended in a
+    Failure this encounter), whose object is `via`, by a man sworn to `via` (a live, not imposed `oblige`). The guard holds
+    no seat and no `dispatch` grant, so `may_warrant` stays `False` for him. Each conjunct has its refused twin; with
+    `stopped` omitted the default judges as before (every other write in this file)."""
+    w, _ = _world()
+    w.add_tenure(Tenure("t_oath", SWORN, SEAT, "oblige", since=w.tick))
+
+    def basis(actor=SWORN, via=SEAT, prisoner=PARTY, obj=SEAT, kind=DETAIN_KIND, stopped=frozenset({PARTY})):
+        return G.tenure_write_basis(w, Tenure("t_d", prisoner, obj, kind, since=w.tick),
+                                    None, actor, via, frozenset(), stopped=stopped)
+    assert basis() == G.DETENTION
+    assert not G.may_warrant(w, SWORN, SEAT, PARTY)
+    checked = 0
+    for twin in (dict(stopped=frozenset()),                 # nobody was stopped
+                 dict(stopped=frozenset({OUTSIDER})),       # the subject is not the man stopped
+                 dict(obj="off_dicastery"),                 # the custody is not the seat exercised
+                 dict(via=None, obj=SEAT),                  # no seat exercised
+                 dict(actor="p_other"),                     # the actor is not sworn to via
+                 dict(kind="oblige")):                      # not a detain
+        assert basis(**twin) is None, twin
+        checked += 1
+    live = Tenure("t_d", PARTY, SEAT, DETAIN_KIND, since=w.tick)
+    shut = Tenure("t_d", PARTY, SEAT, DETAIN_KIND, since=w.tick, until=w.tick)
+    assert G.tenure_write_basis(w, shut, live, SWORN, SEAT, frozenset(), stopped=frozenset({PARTY})) is None   # a closure
+    checked += 1
+    w.add_tenure(Tenure("t_sentence", "p_other", SEAT, "oblige", since=w.tick, payload={DETERMINED_BY: "a_judgment"}))
+    assert basis(actor="p_other") is None                   # an imposed oblige (a sentence) is no oath
+    checked += 1
+    assert basis(stopped=frozenset()) is None and G.tenure_write_basis(
+        w, Tenure("t_d", PARTY, SEAT, DETAIN_KIND, since=w.tick), None, SWORN, SEAT, frozenset()) is None   # the default
+    checked += 1
+    w.add_tenure(Tenure("t_duke_oath", DUKE, SEAT, "oblige", since=w.tick))
+    G.seat_hold(w, DUKE, SEAT).payload = {"remit_acts": ("dispatch",)}      # not a bench, so `determination` is not asked first
+    assert basis(actor=DUKE) == G.WARRANT                   # a write `warrant` admits keeps its name (asked first)
+    checked += 1
+    assert checked >= 6, checked
+    # THROUGH THE STORE: `World.write` carries `stopped` to the gate; omitted, the same opening is refused and put back.
+    w.step = Step.RESOLVE
+    for stop, admitted in ((frozenset(), False), (frozenset({PARTY}), True)):
+        d = Tenure(f"t_d_{admitted}", PARTY, SEAT, DETAIN_KIND, since=w.tick)
+        if admitted:
+            w.write("Tenure", mint_token(w, WriteClass.ACTS), lambda d=d: w.add_tenure(d), record_kind="Tenure",
+                    fieldname="since", driver="Act", actor=SWORN, via=SEAT, stopped=stop)
+        else:
+            with pytest.raises(NotYours):
+                w.write("Tenure", mint_token(w, WriteClass.ACTS), lambda d=d: w.add_tenure(d), record_kind="Tenure",
+                        fieldname="since", driver="Act", actor=SWORN, via=SEAT, stopped=stop)
+        assert (d in w.tenures) is admitted, stop
 
 
 def test_sc03a_an_owner_can_neither_open_nor_close_his_own_restraint_at_the_gate():
@@ -1363,7 +1424,7 @@ def test_sc03b_a_bench_close_reads_no_judges_dice_so_a_judge_of_the_least_is_nev
     def run(pool):
         w, d = _ready("determine", pool_floor=DEFAULT_FIXTURES.get("pool_floor"))
         asked, mp = [], pytest.MonkeyPatch()
-        mp.setattr(sigma, "faculty", lambda w_, p, verb: (asked.append((p.id, verb)), real(w_, p, verb) if pool is None or p.id != DUKE else pool)[1])
+        mp.setattr(sigma, "faculty", lambda w_, p, verb, skill=None: (asked.append((p.id, verb)), real(w_, p, verb, skill=skill) if pool is None or p.id != DUKE else pool)[1])
         try:
             out = _fold(w, d, _determine("zpool"))
         finally:

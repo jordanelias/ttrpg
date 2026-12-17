@@ -149,7 +149,7 @@ def _field_input(a_oob, b_oob, bouts=1, scale=100, interventions=()):
     with open(files.GEOGRAPHY_YAML, encoding='utf-8') as f:
         geo = yaml.safe_load(f)
     inp = MassBattleInput(weights=((1.0,), (1.0,)), territory=None, fort_level=0.0, stances=(0.0, 0.0), walls_dr=None, origin=None,
-                          loyalties=(0.0, 0.0), loyalty_gain=0, geography=geo, condition_scale=scale, members=(('a',), ('b',)), max_bouts=bouts,
+                          geography=geo, condition_scale=scale, members=(('a',), ('b',)), max_bouts=bouts,
                           interventions=interventions)
     return replace(inp, orders_of_battle=(a_oob, b_oob))
 
@@ -259,3 +259,118 @@ def test_a_forward_post_buys_obedience_and_costs_exposure(monkeypatch):
     print(f"\nB20.17 gate 3, n 400: at once forward {fo}/{fd}, reserve {ro}/{rd} (z {obey_z:.1f}); struck forward {fs}/400, reserve {rs}/400 (z {exposed_z:.1f})")
     assert obey_z > 2, f"forward orders were not obeyed at once more often, beyond two standard errors: z {obey_z:.2f}"
     assert exposed_z > 2, f"the forward commander's unit was not struck in more fields, beyond two standard errors: z {exposed_z:.2f}"
+
+
+# ─── B30.03 (MGR §7): an officer felled or yielded erodes HIS unit's morale, by that unit's own discipline ────────────────────────────
+# Lane: mass_battle. Class: game state (the morale each unit holds after a window's duel contact).
+
+def _duel_stub(felled=None, yielded=None):
+    """A `duel` callable of the module's own shape, `(DuelRoundInput, rng) -> DuelRoundOutcome`: it resolves nothing, it answers that the person
+    `felled` (or `yielded`) fell if he is one of the round's two, and nobody otherwise."""
+    from engine.season.queries.inputs import DuelRoundOutcome
+
+    def duel(inp, _rng):
+        pick = lambda who: who if who in inp.fighters.claimants else None
+        return DuelRoundOutcome(states=inp.states, wounds={}, felled=pick(felled), yielded=pick(yielded), closed=False, trace=(),
+                                ended_by="engagement", exchanges=0, attempts={})
+    return duel
+
+
+def _duel_armies():
+    """Side A's two units are officered ('oa', 'ob'), side B's first is ('oc'), its second is not; the units stand in contact."""
+    def army(faction, y, adv, officers, names):
+        units = [Unit(shape='Line', troop_type='infantry', tier=2, starting_position=(25, y + 8 * i), advance_dir=adv, stance='balanced',
+                      unit_type='melee', officer_record=_rec(o) if o else None, name=n, discipline=2 if n == 'a1' else None)
+                 for i, (o, n) in enumerate(zip(officers, names))]
+        return Army(name=faction, faction=faction, power=4, command=4, discipline=5, discipline_start=5, morale=6, morale_start=6, units=units)
+    return army('A', 20, 1, ('oa', 'ob'), ('a1', 'a2')), army('B', 22, -1, ('oc', None), ('b1', 'b2'))
+
+
+def _duel_inputs(a, b):
+    from engine.season.queries.inputs import PersonalCombatInput
+    return tuple(((ua.name, ub.name), PersonalCombatInput(claimants=(ua.officer_record.person, ub.officer_record.person), ends=(4, 4), wound_quantities=("felled",)))
+                 for ua in a.units for ub in b.units if ua.officer_record and ub.officer_record)
+
+
+def test_officer_duel_moves_only_his_units_morale():
+    """MGR §7 / gate 6: at a window the officers of two units in contact fight one round; the officer felled (then: yielded) erodes HIS unit's morale by
+    `ROUT_CONTAGION_MORALE_HIT / his unit's own discipline` (a1's is 2, its army's 5) and no other unit's, his army's or the foe's. CONTROL: the same window with a round that fells nobody moves
+    no unit's morale (so the erosion is the felling's, not the window's). The windows asked are counted (`checked`): a window with no contact would pass vacuously."""
+    from modules.mass_battle.massbattle import _window_hook
+    from modules.mass_battle.orchestration import ROUT_CONTAGION_MORALE_HIT
+    checked = 0
+    for kind, duel in (('felled', _duel_stub(felled='oa')), ('yielded', _duel_stub(yielded='oa')), ('control', _duel_stub())):
+        a, b = _duel_armies()
+        before = {u.name: u.eff_morale for u in (*a.units, *b.units)}
+        on_window, _taken, _unresolved = _window_hook(None, (), a, b, 100, duel=duel, duel_inputs=_duel_inputs(a, b))
+        assert on_window is not None, "a duel with inputs opens a window"
+        with rngsource.using(draw.seeded(draw.H2("b30_03_officer_morale", 1))):
+            on_window(6)
+        moved = {u.name: before[u.name] - u.eff_morale for u in (*a.units, *b.units)}
+        checked += 1
+        if kind == 'control':
+            assert not any(moved.values()), moved
+        else:
+            assert [n for n, m in moved.items() if m] == ['a1'], moved
+            assert abs(moved['a1'] - ROUT_CONTAGION_MORALE_HIT / 2) < 1e-9, moved      # his unit's discipline (2), not the army's (5)
+    assert checked == 3
+
+
+def test_a_felled_officer_falls_once_though_his_unit_is_in_contact_with_two_officered_foes():
+    """One officer, one fall: a1 (officer 'oa') touches two officered foes, b1 and b2 (both checked in contact below); the stub fells 'oa' in whichever round he fights, and a1's
+    morale is eroded once, not once a pair, and no other unit moves. The contacts are asserted, so a field without the second pair cannot pass this vacuously."""
+    from modules.mass_battle.core.contact import find_contacts
+    from modules.mass_battle.massbattle import _window_hook
+    from modules.mass_battle.orchestration import ROUT_CONTAGION_MORALE_HIT
+
+    def army(faction, ys, adv, officers, names):
+        units = [Unit(shape='Line', troop_type='infantry', tier=2, starting_position=(25, y), advance_dir=adv, stance='balanced', unit_type='melee',
+                      officer_record=_rec(o), name=n, discipline=2 if n == 'a1' else None) for y, o, n in zip(ys, officers, names)]
+        return Army(name=faction, faction=faction, power=4, command=4, discipline=5, discipline_start=5, morale=6, morale_start=6, units=units)
+    a, b = army('A', (20,), 1, ('oa',), ('a1',)), army('B', (22, 24), -1, ('oc', 'od'), ('b1', 'b2'))
+    assert sorted((c['atom_a'].name, c['atom_b'].name) for c in find_contacts(a, b)) == [('a1', 'b1'), ('a1', 'b2')]
+    before = {u.name: u.eff_morale for u in (*a.units, *b.units)}
+    on_window, _t, _u = _window_hook(None, (), a, b, 100, duel=_duel_stub(felled='oa'), duel_inputs=_duel_inputs(a, b))
+    with rngsource.using(draw.seeded(draw.H2("b30_03_officer_once", 1))):
+        on_window(6)
+    moved = {u.name: before[u.name] - u.eff_morale for u in (*a.units, *b.units)}
+    assert abs(moved['a1'] - ROUT_CONTAGION_MORALE_HIT / 2) < 1e-9, moved
+    assert not any(m for n, m in moved.items() if n != 'a1'), moved
+
+
+def test_a_fall_is_kept_by_person_since_unit_names_repeat_and_one_officer_may_command_two_units():
+    """The fall is kept by officer, not by unit name: unit names repeat across armies (`line`, `line_2`, ...), and one officer may command two units. A's `u` officer falls in his pair with B's `u`; A's other unit `w` is in contact with that same B `u`, whose officer has NOT
+    fallen, so that pair still fights its round. Both pairs are asked of the `duel` (counted), and only A's `u` loses morale."""
+    from modules.mass_battle.core.contact import find_contacts
+    from modules.mass_battle.massbattle import _window_hook
+    from engine.season.queries.inputs import PersonalCombatInput
+
+    def army(faction, spec, adv):
+        units = [Unit(shape='Line', troop_type='infantry', tier=2, starting_position=(25, y), advance_dir=adv, stance='balanced', unit_type='melee',
+                      officer_record=_rec(o), name=n, discipline=2) for y, o, n in spec]
+        return Army(name=faction, faction=faction, power=4, command=4, discipline=5, discipline_start=5, morale=6, morale_start=6, units=units)
+    a = army('A', ((20, 'oa', 'u'), (24, 'ow', 'w')), 1)
+    b = army('B', ((22, 'oc', 'u'),), -1)
+    assert sorted((c['atom_a'].name, c['atom_b'].name) for c in find_contacts(a, b)) == [('u', 'u'), ('w', 'u')]
+    asked, real = [], _duel_stub(felled='oa')
+    duel = lambda inp, rng: asked.append(inp.fighters.claimants) or real(inp, rng)
+    inputs = tuple(((ua.name, ub.name), PersonalCombatInput(claimants=(ua.officer_record.person, ub.officer_record.person), ends=(4, 4), wound_quantities=("felled",)))
+                   for ua in a.units for ub in b.units)
+    before = {(0, 'u'): a.units[0].eff_morale, (0, 'w'): a.units[1].eff_morale, (1, 'u'): b.units[0].eff_morale}
+    on_window, _t, _u = _window_hook(None, (), a, b, 100, duel=duel, duel_inputs=inputs)
+    with rngsource.using(draw.seeded(draw.H2("b30_03_fell_by_side", 1))):
+        on_window(6)
+    assert sorted(asked) == [('oa', 'oc'), ('ow', 'oc')], asked
+    assert a.units[0].eff_morale < before[(0, 'u')] and a.units[1].eff_morale == before[(0, 'w')] and b.units[0].eff_morale == before[(1, 'u')]
+    # one person officering BOTH of A's units: he falls in his first pair and fights no second pair, and his second unit loses nothing
+    a2 = army('A', ((20, 'oa', 'u'), (24, 'oa', 'w')), 1)
+    b2 = army('B', ((22, 'oc', 'u'),), -1)
+    asked.clear()
+    inputs2 = tuple(((ua.name, ub.name), PersonalCombatInput(claimants=(ua.officer_record.person, ub.officer_record.person), ends=(4, 4), wound_quantities=("felled",)))
+                    for ua in a2.units for ub in b2.units)
+    w_before = a2.units[1].eff_morale
+    on_window2, _t2, _u2 = _window_hook(None, (), a2, b2, 100, duel=duel, duel_inputs=inputs2)
+    with rngsource.using(draw.seeded(draw.H2("b30_03_one_officer_two_units", 1))):
+        on_window2(6)
+    assert asked == [('oa', 'oc')], asked
+    assert a2.units[1].eff_morale == w_before

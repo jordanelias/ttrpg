@@ -2,7 +2,7 @@
 
 THE ONE PLACE A PROCESS VARIABLE REACHES THE MASS-BATTLE ENGINE. `modules/mass_battle/` reads no process variable: its
 switches and coefficients are the fields of `config.EngineConfig`, and the shipped values are `config.DEFAULT`. A
-workbench run that wants another set (the byte-exact batteries' pins, a probe that turns friction off, a stress arm)
+workbench run that wants another set (the byte-exact batteries' pins, a probe that turns another flag off, a stress arm)
 states it as `dataclasses.replace(DEFAULT, PER_CELL=False)` or reads it off its own variables with `cfg_from_environ`,
 and builds the engine from it. That is done here and only under `systems/mass_battle/sim/`.
 

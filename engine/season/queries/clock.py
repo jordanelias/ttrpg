@@ -13,7 +13,7 @@ matches (its `kind`; its `actor_faction` unless the feeder's is `None`, "any"; a
 `[row.lo, row.hi]`. An Event counts once per feeder it matches; the caller passes each Event once.
 
 v12 B21d.03 (CR-89 commit (2); ED-IN-0341): THE BREAKING POINT'S COUNT lives beside the fold for the same reason -- both sides read it
-(`world_q.sittings_failed` over the log, `person_q.believed_sittings_failed` over what a person holds), and `person_q` may not import `world_q`.
+(`person_q.believed_sittings_failed` over what a person holds), and `person_q` may not import `world_q`.
 `sittings_failed_of` takes sittings' Events ALREADY READ (`SittingEvent`, `world_q.sitting_events` their one reader) and counts; it reads no world.
 """
 from __future__ import annotations

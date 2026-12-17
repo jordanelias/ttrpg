@@ -36,7 +36,7 @@ POOL = faculty(World(0), Person("p_road", "a traveller"), "move")      # one per
 
 @pytest.fixture(autouse=True)
 def _no_spoilage(monkeypatch):
-    """This file reads exact stocks: grain does not spoil here (`rosters.yaml: store_spoil`'s control, rate 0; B12c premise check shipped grain at 5)."""
+    """This file reads exact stocks: grain does not spoil here (`rosters.yaml: store_spoil`'s control, rate 0; grain ships at 50 since B98.33, B12c's premise check shipped 5)."""
     from engine.season.data import rosters
     monkeypatch.setitem(rosters._ROSTERS["store_spoil"]["rates"], "grain", 0)
 
@@ -75,7 +75,7 @@ def _road_world() -> World:
     with three people: `p_far` who set out from S-001 at tick 2 and stands in S-013, `p_near` who moved inside the first territory, and `p_home` who holds no
     leg. `w.tick` is 3. The weather draw is at its control: `season_factor_draw` swept to `()` (no table; the season factor is 1.0 every season), since
     the shipped table draws a season's factor and the road's odds would otherwise read the weather as well as the road."""
-    w = World(0, DEFAULT_FIXTURES.sweep("road_hazard", "on").sweep("season_factor_draw", ()), event_kinds=EVENT_KINDS)
+    w = World(0, DEFAULT_FIXTURES.sweep("road_hazard", "on").sweep("season_factor_draw", ()).sweep("season_spell_draw", ()), event_kinds=EVENT_KINDS)
     path = [settlement_rung_id(s) for s in geo_data.route_over("S-001", "S-013")[0]]
     assert len(path) == 6 and path[0] == START and path[-1] == STOP
     w.rungs["r_realm"] = Rung("r_realm", "realm", stores=None)
@@ -200,6 +200,7 @@ def test_each_degree_of_the_road_writes_its_own_row():
     """Failure: the body falls by `road_step`, caused by his `travel.moved`, then `travel.ended`. Partial: no `travel.ended`, the leg kept, one `travel.delayed`.
     Overwhelming: `travel.ended` carries the stock of where he stands. A Failure on a body under `road_step` dies through `person.died`, and nothing more is written."""
     w, d, moved = _tiny()
+    w.fixtures = w.fixtures.sweep("arrival_report", "off")   # B98.25 shipped it `on`, where EVERY `travel.ended` carries the place's report; this row is the road's Overwhelming-only news, so it reads the control
     step = w.fixtures.get("road_step")
     w.persons["p_high"].travel_leg, w.persons["p_mid"].travel_leg = ["S"], ["Hh"]
     w.persons["p_other"].travel_leg, w.persons["p_other"].body = ["S"], step // 2

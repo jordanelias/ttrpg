@@ -60,32 +60,42 @@ quarters:
 # assigns a season loop to a place: a loop naming the Church seats its person in a `chapter_house`
 # or `cathedral`, a loop naming the Löwenritter in a `barracks`. A building with `serves: []` is
 # ordinary habitation and takes whoever is left.
+#
+# `site:` (CR-106, B11F1.01 the key and B11F1.02 these rows): a row MAY carry `site: {kind, condition}`, and `boot/realm.py` mints a second Site, of
+# that `site_kinds` member and that starting condition, on the row's hearth. The three Church kinds (`worship`, `templar_quarters`, `school`) are owned
+# by the Church through `rosters.yaml: site_owner`, whoever holds the rung. EVERY `site:` BELOW IS [ASSUMPTION; medium; Jordan to correct] (Jordan 2026-11-08: "the accepted
+# first reading"); source `proposals/2026-11-08-flow-conditioning/content_church_sites.yaml` PART 2, provenance `content_provenance.md` table A.
+# THE CONDITION RULE, one for all three kinds: band by the settlement type's capacity tier (Village/Fortress 4; City/Fortress-City/Cathedral-City 6;
+# Town 7; Seat 9) and start at the MIDPOINT of the band (bands `rosters.yaml: band_floors`: 100/500/800, top to `condition_scale`): bottom band 300,
+# middle band 650, top band 900; the Church's own seat (`seats: Church`) starts at `condition_scale`, 1000. REVERT of any one row: delete its `site:`
+# key (its building stays); of all: delete every `site:` key and the realm is as it was before B11F1.02. `almonry` carries NO `site:` (a charity house is
+# not on Jordan's list: worship, Templar quarters, schools/monasteries).
 # ---------------------------------------------------------------------------
 buildings:
   Seat:
     - {slug: court,        name: "Royal Court",        quarter: precinct,    serves: [Crown, court, Parliament]}
     - {slug: chancery,     name: "Chancery",           quarter: precinct,    serves: [Crown, Guild]}
-    - {slug: cathedral,    name: "Cathedral",          quarter: close,       serves: [Church]}
+    - {slug: cathedral,    name: "Cathedral",          quarter: close,       serves: [Church], site: {kind: worship, condition: 900}}   # cathedral band; [ASSUMPTION; medium; Jordan to correct]
     - {slug: barracks,     name: "Guard Barracks",     quarter: precinct,    serves: ["Löwenritter"]}
     - {slug: guildhall,    name: "Guildhall",          quarter: riverside,   serves: [Guild]}
     - {slug: wharf,        name: "River Wharf",        quarter: riverside,   serves: [Guild]}
     - {slug: market,       name: "Market Hall",        quarter: riverside,   serves: []}
-    - {slug: scriptorium,  name: "Scriptorium",        quarter: close,       serves: [Church, Einhir]}
+    - {slug: scriptorium,  name: "Scriptorium",        quarter: close,       serves: [Church, Einhir], site: {kind: school, condition: 900}}   # university band; [ASSUMPTION; medium; Jordan to correct]
     - {slug: townhouse,    name: "Townhouse",          quarter: precinct,    serves: []}
 
   City:
     - {slug: hall,         name: "City Hall",          quarter: precinct,       serves: [Crown, Parliament, court]}
     - {slug: guildhall,    name: "Guildhall",          quarter: market_quarter, serves: [Guild]}
-    - {slug: chapel,       name: "Chapel",             quarter: precinct,       serves: [Church]}
+    - {slug: chapel,       name: "Chapel",             quarter: precinct,       serves: [Church], site: {kind: worship, condition: 650}}   # church band; [ASSUMPTION; medium; Jordan to correct]
     - {slug: market,       name: "Market",             quarter: market_quarter, serves: []}
     - {slug: warehouse,    name: "Warehouse",          quarter: market_quarter, serves: [Guild]}
     - {slug: townhouse,    name: "Townhouse",          quarter: precinct,       serves: []}
 
   Cathedral-City:
-    - {slug: cathedral,    name: "Cathedral",          quarter: close,           serves: [Church]}
-    - {slug: chapter_house, name: "Chapter House",     quarter: close,           serves: [Church]}
-    - {slug: scriptorium,  name: "Scriptorium",        quarter: close,           serves: [Church, Einhir]}
-    - {slug: almonry,      name: "Almonry",            quarter: pilgrim_quarter, serves: [Church]}
+    - {slug: cathedral,    name: "Cathedral",          quarter: close,           serves: [Church], site: {kind: worship, condition: 1000}}   # cathedral band, the highest worship Site in the realm; [ASSUMPTION; medium; Jordan to correct]
+    - {slug: chapter_house, name: "Chapter House",     quarter: close,           serves: [Church], site: {kind: templar_quarters, condition: 1000}}   # chapter band; [ASSUMPTION; medium; Jordan to correct]
+    - {slug: scriptorium,  name: "Scriptorium",        quarter: close,           serves: [Church, Einhir], site: {kind: school, condition: 1000}}   # university band; [ASSUMPTION; medium; Jordan to correct]
+    - {slug: almonry,      name: "Almonry",            quarter: pilgrim_quarter, serves: [Church]}   # NO `site:` (see the note above)
     - {slug: hostel,       name: "Pilgrim Hostel",     quarter: pilgrim_quarter, serves: []}
     - {slug: market,       name: "Pilgrim Market",     quarter: pilgrim_quarter, serves: []}
 
@@ -94,18 +104,18 @@ buildings:
     - {slug: muster_yard,  name: "Muster Yard",        quarter: muster_field, serves: ["Löwenritter"]}
     - {slug: armoury,      name: "Armoury",            quarter: ward,        serves: ["Löwenritter", Guild]}
     - {slug: keep,         name: "Keep",               quarter: ward,        serves: [Crown, court]}
-    - {slug: chapel,       name: "Garrison Chapel",    quarter: ward,        serves: [Church]}
+    - {slug: chapel,       name: "Garrison Chapel",    quarter: ward,        serves: [Church], site: {kind: worship, condition: 650}}   # church band (tier 6); [ASSUMPTION; medium; Jordan to correct]
     - {slug: quarters,     name: "Officers' Quarters", quarter: muster_field, serves: []}
 
   Fortress:
     - {slug: barracks,     name: "Barracks",           quarter: ward, serves: ["Löwenritter", Altonian]}
     - {slug: armoury,      name: "Armoury",            quarter: ward, serves: [Guild]}
-    - {slug: chapel,       name: "Garrison Chapel",    quarter: ward, serves: [Church]}
+    - {slug: chapel,       name: "Garrison Chapel",    quarter: ward, serves: [Church], site: {kind: worship, condition: 300}}   # chapel band; [ASSUMPTION; medium; Jordan to correct]
     - {slug: gatehouse,    name: "Gatehouse",          quarter: ward, serves: [Altonian]}
 
   Town:
     - {slug: moot_hall,    name: "Moot Hall",          quarter: market_quarter, serves: [Crown, court, Parliament]}
-    - {slug: chapel,       name: "Chapel",             quarter: market_quarter, serves: [Church]}
+    - {slug: chapel,       name: "Chapel",             quarter: market_quarter, serves: [Church], site: {kind: worship, condition: 650}}   # church band (the slug stays `chapel`; the band names its scale); [ASSUMPTION; medium; Jordan to correct]
     - {slug: guildhall,    name: "Guildhall",          quarter: market_quarter, serves: [Guild]}
     - {slug: market,       name: "Market",             quarter: market_quarter, serves: []}
     - {slug: workshop,     name: "Workshop",           quarter: backstreets,    serves: [Guild, Einhir]}
@@ -113,7 +123,7 @@ buildings:
     - {slug: cottage,      name: "Cottage",            quarter: backstreets,    serves: []}
 
   Village:
-    - {slug: chapel,       name: "Chapel",             quarter: common, serves: [Church]}
+    - {slug: chapel,       name: "Chapel",             quarter: common, serves: [Church], site: {kind: worship, condition: 300}}   # chapel band; [ASSUMPTION; medium; Jordan to correct]
     - {slug: mill,         name: "Mill",               quarter: common, serves: [Guild]}
     - {slug: croft,        name: "Croft",              quarter: common, serves: []}
     - {slug: longhouse,    name: "Longhouse",          quarter: common, serves: [Einhir]}
@@ -196,3 +206,32 @@ planned_works:
   # (`b_s_001_court`), builds a dwelling there; Valorsplatz's seam pays the timber UNDER `uniform` ONLY: under the shipped `ground` S-001 is in T1, a harbour alone, and holds no timber, so this works cannot be paid (a content call: an `site_endowment` override for S-001 or another `rung:`; B12a.99 close; test_in45 pins `uniform`).
   - {id: works_dwelling_court, kind: works, plan: dwelling, at: {hearth: "S-001:court"},
      rung: {settlement: "S-001"}, master: off_lord_steward, terms: 3}
+  # ---- PROVISIONAL-CONTENT (lane L3, economy/places/roads; hole rows H-1671 .. H-1673). Three works the shipped `ground`
+  # world CAN PAY: each `rung:` is a settlement whose own Sites (`site_endowment.ground`) yield the plan's `works_cost`
+  # kinds, so `build`/`found` reach their effect instead of `build.refused` (`clause:write`, the unpayable court works
+  # above: S-001 is in T1, a harbour alone, and holds no timber). Rows are appended; the two above are untouched.
+  #
+  # PROVISIONAL-CONTENT [ASSUMPTION; medium; Jordan to correct; revert: delete this row (H-1671)] A SMITHY AT SCHMIEDHOF,
+  # the Guild's. Canon: geography S-025 Schmiedhof *"Smithing village"* in T17 *"Northern mines. Iron and copper. Guild
+  # operations."* (`systems/settlements/valoria_geography_v30.yaml`); `smithy` and its price `{timber: 10, ore: 10}` are
+  # B12c.25's (`rosters.yaml: site_kinds`, `works_cost`), and S-025's two seams yield ore 100 and timber 20 a season
+  # (`site_yield.seam` x 2). The Guild Leader is the master (a seat as master: the rows above). The built
+  # Site is the realm's first workshop, where `craft` makes `arms` (`rosters.yaml: recipes`) once `craft` leaves
+  # `withheld_verbs` (R04.c6's B98.35, not this row).
+  - {id: works_smithy_schmiedhof, kind: works, plan: smithy, at: {settlement: "S-025"},
+     rung: {settlement: "S-025"}, master: off_guild_leader, terms: 3}
+  # PROVISIONAL-CONTENT [ASSUMPTION; medium; Jordan to correct; revert: delete this row (H-1672)] A GRANARY HEARTH AT
+  # FELDMARK, founded by the Guild Comptroller. Canon: T5 Feldmark *"Crown breadbasket. Hafenmark food dependency
+  # anchor."* (geography); the model has no store-bearing Site kind (stores live on a Rung, `Rung.stores`), so a granary
+  # is a HEARTH whose stores are the grain `found` moves into it, two-sided, from the paying rung (`works_cost.hearth`
+  # `{grain: 10}`; `loop/effects_founding.py`'s `_shift`). Precedent: `works_hearth_auerheim` above. S-009's two fields
+  # yield grain 80 a season.
+  - {id: works_granary_feldmark, kind: works, plan: hearth, at: {settlement: "S-009"},
+     rung: {settlement: "S-009"}, master: off_guild_comptroller, terms: 3}
+  # PROVISIONAL-CONTENT [ASSUMPTION; medium; Jordan to correct; revert: delete this row (H-1673)] LODGINGS AT THE
+  # CATHEDRAL OF HIMMELENGER. Seven seated persons lodge in `b_s_036_cathedral` (`build_realm(0)`), which holds one
+  # dwelling; a second dwelling raises its `capacity` (`world_q.capacity`, `ED-SE-0051`). Canon: S-036 *"Sovereign
+  # ecclesiastical city-state"* (geography, T9, a seam: timber 10 a season pays `works_cost.dwelling`). The Cardinal
+  # of Temperance is the master (the Four-Cardinal structure, `offices.yaml`). Precedent: `works_dwelling_court` above.
+  - {id: works_dwelling_himmelenger, kind: works, plan: dwelling, at: {hearth: "S-036:cathedral"},
+     rung: {settlement: "S-036"}, master: off_cardinal_temperance, terms: 3}

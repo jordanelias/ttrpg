@@ -137,9 +137,9 @@ def test_each_valley_ending_kind_is_reached_by_a_planted_policy(monkeypatch):
     assert plant.done == [1] and not V.held_seat(out["world"])
     assert V.sheet(out["world"])["ending"] == out["ending"] == "unseated"
     reached[out["ending"]] = out["kind"]
-    monkeypatch.setattr(V, "HELD_SEASONS", 12)                                     # `emptied` is not two seasons off: the seam's cohort dies in the third
+    monkeypatch.setattr(V, "HELD_SEASONS", 12)                                     # `emptied` is not two seasons off: the seam's cohort dies in the fifth (B98.31: the loss is per head, so a weight-2 cohort dies later: the third before)
     kept: list = []
-    gone = V.run(3, 0, V.policy("hoard", lambda: kept[0]), on_build=kept.append)
+    gone = V.run(5, 0, V.policy("hoard", lambda: kept[0]), on_build=kept.append)
     assert V.sheet(gone["world"])["ending"] == gone["ending"] == "emptied"
     reached[gone["ending"]] = gone["kind"]
     capped = V.run(1, 0)                                                           # none of the three in one season: the count draws it

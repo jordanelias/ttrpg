@@ -84,13 +84,14 @@ THRESHOLDS = {
     # "arcs/registers/arc_register.md" RETIRED 2026-08-12 (plan step G2, §1.6):
     # arcs/ was EVACUATED 2026-08-05 (ED-IN-0145); CLAUDE.md §3 says do not recreate.
     "references/propagation_map.md":         15_000,
-    "references/names_index.yaml":            8_000,  # unified names index (the one place a name lives)
+    # 8,000 -> 18,000 at workplan v16 B41.11: the display words for every verb and Event kind
+    # (315 one-line entries, about 7,500 tokens) live in the index by the item's own rule.
+    "references/names_index.yaml":           18_000,  # unified names index (the one place a name lives)
     # ── Previously-uncapped large registers (added 2026-07-20, ED-IN-0077 data-mgmt review) ──
     # Growth caps with headroom over current size.
     "references/id_reservations.yaml":       15_000,  # the ID-allocation source of truth
     # Single-sourced from references/atomization_rules.yaml (MODULE_CONTRACTS_LIMIT) — see above.
     "references/module_contracts.yaml":      MODULE_CONTRACTS_LIMIT,  # the 27-module I/O spine
-    "references/definitions/definitions.yaml": 8_000,  # generated unified definitions store (ED-IN-0077)
     # ── Archives (soft limits — warn when approaching split threshold) ──────
     # These are large by design; alert when year-split is needed
     "registers/patch_register_archive.yaml":     100_000,

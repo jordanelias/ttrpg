@@ -41,6 +41,10 @@ from ..queries import world_q
 from ..seam.wrappers import combat
 from ..state.carriers import Act, Office, Record, Tenure
 
+from ._seat_at_success import challenge_at_success  # noqa: F401  (the fixture; its reason is in its module)
+
+pytestmark = pytest.mark.usefixtures("challenge_at_success")   # B28.06: the Record, `accept` and the duel are the question here, not the issue's draw
+
 ACC, CHAL, THIRD = "p_low", "p_mid", "p_other"     # tiny_world: all three live at the hearth `Hh`
 TRIES = 80                                            # accept act ids scanned for a scene of a given shape
 
@@ -130,7 +134,7 @@ def _first_wound_not_decisive(trace) -> bool:
 def test_challenge_terms_equal_the_engines_duel_terms():
     """The roster is checked against the engine's closed set by this test alone; that no `engine/season/data` module
     reaches the engine is `tests/valoria/test_engine_does_not_import_systems.py`'s (a file-path subprocess probe)."""
-    assert combat.engine() is not None, combat.load_error()
+    assert combat.engine() is not None
     # by name, inside the function: `test_importing_every_engine_module_pulls_in_no_subsystem` fails on a module-scope import and the ratchet counts a written one
     wrapper = importlib.import_module("modules.combat.wrapper")
     assert set(CHALLENGE_TERMS) == set(wrapper.DUEL_TERMS), (CHALLENGE_TERMS, wrapper.DUEL_TERMS)
@@ -181,7 +185,8 @@ def test_a_challenge_mints_a_record_whose_stakes_hold_the_term_and_whose_terms_h
     w, _ = _challenged("blood")
     rec = w.records["rec:ch0"]
     assert rec.kind == "challenge"
-    assert rec.subject_matter == {"terms": ACC, "to": [ACC], "stakes": "blood", "challenger": CHAL}
+    assert rec.subject_matter == {"terms": ACC, "to": [ACC], "stakes": "blood", "challenger": CHAL, "force": "Success",   # B28.06: the issue's band (`challenge_at_success`)
+                                  "grounds": []}            # B28.38: the dispute is answered by hand here (`_a_dispute_behind_every_challenge`), so no wrong grounds it
     assert world_q.stakes_of(w, rec.id) == "blood" != rec.subject_matter["terms"]     # the key split
     assert any(t.kind == "hold" and t.subject == CHAL and t.object == rec.id and t.live for t in w.tenures)
 

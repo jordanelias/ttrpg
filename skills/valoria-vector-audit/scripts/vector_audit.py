@@ -873,9 +873,8 @@ def derive_tokens(root, record_drops=None):
             + alias_pats(row.get('aliases'), 'descriptor:'+str(row.get('name')))
         add(row['name'], pats, 'primitive', 'derived:descriptor_registry')
 
-    # ── MECHANICS (modules), KEYS (schema names), VALUES (derivations) from module_contracts ──
+    # ── MECHANICS (modules), VALUES (derivations) from module_contracts ──
     mc = _yaml(root, 'references/module_contracts.yaml')
-    keys_seen = set()
     for m in (mc.get('modules', []) or []):
         if not isinstance(m, dict):
             continue
@@ -883,18 +882,11 @@ def derive_tokens(root, record_drops=None):
         if mod:
             add(_humanize_system(mod), _pattern_for(_humanize_system(mod)) + [re.escape(mod)],
                 'mechanic', 'derived:module_contracts')
-        for e in (m.get('emits') or []) + (m.get('consumes') or []):
-            if isinstance(e, dict) and e.get('type') and e['type'] != '*':
-                keys_seen.add(e['type'])
         for d in (m.get('derivations') or []):
             if isinstance(d, dict) and d.get('output'):
                 for out in (s.strip() for s in re.split(r'\s*/\s*', d['output'])):
                     if out:
                         add(out, _pattern_for(out), 'value', 'derived:module_contracts')
-    for ktype in sorted(keys_seen):
-        # a Key like `scene.gossip` — match the identifier and its humanized tail ("gossip")
-        tail = _humanize_system(ktype.split('.')[-1])
-        add(f'Key: {ktype}', [re.escape(ktype)] + _pattern_for(tail), 'key', 'derived:module_contracts')
 
     # ── ACTIONS (performable verbs) — "anything that can be performed in a system is a token" ──
     for act in CLASSES['action']:
@@ -1188,90 +1180,6 @@ def build_g_pp(root, tokens):
     return g
 
 
-def _keytype_token(kt, tokens):
-    """Map a contract Key-TYPE string (e.g. 'mechanical.scene_exited') to the `Key:`-named token that
-    names it, by full-matching the token's patterns. HARDENING (adversarial pass, LOW): restricted to
-    Key-type tokens (name starts with 'Key:') so a future broad SYSTEM-token pattern can't silently
-    steal a key-type mapping — a key type only ever maps to a key token. Deterministic first match."""
-    for name, rec in tokens.items():
-        if not name.startswith('Key:'):
-            continue
-        for pat in rec['patterns']:
-            try:
-                if re.fullmatch(pat, kt):
-                    return name
-            except re.error:
-                continue
-    return None
-
-
-def build_g_key(root, tokens):
-    """G_key — the KEY PROPAGATION graph (Direction #5, 2026-07-22): the engine's IN→resolver→OUT data
-    flow, projected to token level. Two edge kinds:
-      • system↔system: module A emits Key K, module B consumes K → A and B are wired (data flows).
-      • keytype↔system: a Key-TYPE token (e.g. 'Key: mechanical.scene_exited') ↔ every module that
-        emits/consumes it — this is what UN-ISOLATES Key-type tokens (they are absent from the design
-        CITATION graph by construction — prose rarely cites a Key by name — but CENTRAL here).
-    This is the graph the audit was previously BLIND to (it used to filter Key tokens out of Mode-H
-    as 'expected false alarms'); folding it in RESOLVES them for real, and triangulates design intent
-    (cite/tl/mu/pp) against engine wiring. A Key-type token that stays isolated is a real finding —
-    an orphan emit (emitted, unconsumed), an unemitted/unconsumed Key, or a flow declared only via
-    `derivations:` — NOT necessarily "un-emitted"; the register carries the mechanism.
-
-    DRY / SCOPE HONESTY (adversarial pass, §8 'every rule lives once'): this reads the SAME FILE as
-    tools/observability/build_graph.py but is a DELIBERATELY NARROWER projection — typed module-level
-    `emits`/`consumes` only, at TOKEN granularity. build_graph.py is the AUTHORITATIVE, richer engine
-    graph: it additionally folds the Key Type Registry's emitting/consuming_systems, `from:` fields,
-    key-name-drift normalization, and DROP/BROADCAST sentinels, at system/key/scalar granularity. Do
-    NOT treat this token-projection as build_graph's graph. They are DIFFERENT projections by design —
-    build_graph normalizes types via the Key Type Registry + resolve_key, this uses raw types at token
-    granularity — so there is no clean shared kernel to extract without changing outputs. The §8 hazard
-    (silent divergence) is instead pinned by a DRIFT GUARD: test_key_graph_does_not_diverge_from_
-    authoritative_engine_graph asserts this graph's system↔system edges are a SUBSET of build_graph's
-    graph.json — narrower is fine, but it can never claim connectivity the authoritative engine graph
-    denies. If they drift, CI fails and a human reconciles."""
-    fp = root / 'references' / 'module_contracts.yaml'
-    g = {}
-    if not fp.exists():
-        return g
-    try:
-        data = yaml.safe_load(fp.read_text(encoding='utf-8', errors='replace')) or {}
-    except Exception:
-        return g
-    lut, norm = _slug_lookup(tokens)
-    emitters, consumers = defaultdict(set), defaultdict(set)
-    modtok = {}
-    for m in data.get('modules', []) or []:
-        if not isinstance(m, dict):
-            continue
-        name = m.get('module')
-        if name and norm(name) in lut:
-            modtok[name] = lut[norm(name)]
-        for em in m.get('emits') or []:
-            if isinstance(em, dict) and em.get('type'):
-                emitters[em['type']].add(name)
-        for co in m.get('consumes') or []:
-            if isinstance(co, dict) and co.get('type'):
-                consumers[co['type']].add(name)
-    # FULLSTREAM consume ('*' = subscribes to the whole Key stream) is NOT a discriminating edge —
-    # it would connect one module to every emitter, a blob. Excluded (mirrors build_graph's handling).
-    for k in sorted(set(emitters) | set(consumers)):
-        if k == '*':
-            continue
-        es, cs = emitters.get(k, set()), consumers.get(k, set())
-        for a in sorted(es):
-            for b in sorted(cs):
-                if modtok.get(a) and modtok.get(b):
-                    _add_edge(g, modtok[a], modtok[b])
-        ktok = _keytype_token(k, tokens)
-        if ktok:
-            for s in sorted(es | cs):
-                if modtok.get(s):
-                    _add_edge(g, ktok, modtok[s])
-    g.pop(None, None)  # defensive: _add_edge guards a==b but never inserts None (both sides checked)
-    return g
-
-
 # ──────────────────────────── STAGE 3 — TF-IDF (supporting, optional) ────────
 
 def build_g_tfidf(tokens, paras_by_doc):
@@ -1413,10 +1321,8 @@ def _percentile_10_cut(values):
 def diagnostics(tokens, graphs, degs):
     names = list(tokens)
     g_cite = graphs['cite']
-    # The structural graphs, in fixed order. `key` (the engine Key-propagation graph, Direction #5)
-    # is included WHEN PRESENT — diagnostics stays backward-compatible for callers that build only
-    # the design-4. With key, hubs/isolates triangulate design intent AND engine data-flow.
-    dg = {k: degs[k] for k in ('cite', 'throughline', 'mu', 'pp', 'key') if k in degs}
+    # The structural graphs, in fixed order.
+    dg = {k: degs[k] for k in ('cite', 'throughline', 'mu', 'pp') if k in degs}
     out = {}
 
     # A — multi-graph hubs (top quintile in >=3 of the structural graphs)
@@ -1433,8 +1339,7 @@ def diagnostics(tokens, graphs, degs):
     def cite_linked(a, b):
         return b in g_cite.get(a, {}) or a in g_cite.get(b, {})
     # metadata graphs (everything but cite): a pair linked here but NOT cited is implied-missing.
-    # `key` joins when present — "engine-wired but never cited" is a genuine port-relevant gap.
-    meta = tuple(k for k in ('throughline', 'mu', 'pp', 'key') if k in graphs)
+    meta = tuple(k for k in ('throughline', 'mu', 'pp') if k in graphs)
     implied = []
     for a in names:
         for b in names:
@@ -1758,8 +1663,7 @@ def write_outputs(out, tokens, manifest, graphs, degs, validation, diag,
     dump('tokens.json', {'tokens': _clean_tokens(tokens)})
     dump('g_cite.json', graphs['cite'])
     dump('g_metadata.json', {'throughline': graphs['throughline'],
-                             'mu': graphs['mu'], 'pp': graphs['pp'],
-                             'key': graphs.get('key', {})})
+                             'mu': graphs['mu'], 'pp': graphs['pp']})
     dump('degrees.json', degs)
     dump('validation.json', validation)
     diag = dict(diag)
@@ -1808,8 +1712,7 @@ def write_outputs(out, tokens, manifest, graphs, degs, validation, diag,
                     "(calibrated on L0 — the verdict below is NOT re-validated for the L1 corpus)."
                     if _layer == 'L1' else
                     "Directions this tool does not trace at any layer: non-.md content (sim .py, "
-                    "typed engine/params values) and registry-absent tokens. (The engine Key-propagation "
-                    "graph IS traced now — build_g_key, Direction #5 — as a 5th structural graph.)")
+                    "typed engine/params values) and registry-absent tokens.")
     _run_hint = ("" if _layer == 'L1' else
                  " Run `--layer L1` to extend the CITE trace across the whole design tree "
                  "(L0 stays the validated default; L1 does NOT re-validate).")
@@ -1902,21 +1805,20 @@ def run(root, out, layer='L0'):
     print('[stage 2.5] citation graph...')
     g_cite = build_g_cite(tokens, design)
 
-    print('[stage 4] metadata graphs (throughline / mu / pp / key)...')
+    print('[stage 4] metadata graphs (throughline / mu / pp)...')
     rows = parse_throughlines(root)
     g_tl = build_g_throughline(rows, tokens, extra_rows=parse_throughlines_complete(root))
     g_mu = build_g_mu(rows, tokens)
     g_pp = build_g_pp(root, tokens)
-    g_key = build_g_key(root, tokens)   # Direction #5 — the engine Key-propagation graph
 
     print('[stage 3] tf-idf (supporting)...')
     g_tfidf, tfidf_on = build_g_tfidf(tokens, paras_by_doc)
 
     graphs = {'cite': g_cite, 'throughline': g_tl, 'mu': g_mu, 'pp': g_pp,
-              'key': g_key, 'tfidf': g_tfidf}
+              'tfidf': g_tfidf}
     names = list(tokens)
     degs = {k: _degrees(graphs[k], names)
-            for k in ('cite', 'throughline', 'mu', 'pp', 'key', 'tfidf')}
+            for k in ('cite', 'throughline', 'mu', 'pp', 'tfidf')}
 
     print('[stage 5] validation...')
     validation = validate(tokens, degs['cite'], degs['throughline'], g_cite)
@@ -1974,10 +1876,9 @@ def emit_structural_findings(root, out_path, layer='L0'):
     graphs = {'cite': g_cite,
               'throughline': build_g_throughline(rows, tokens,
                                                  extra_rows=parse_throughlines_complete(root)),
-              'mu': build_g_mu(rows, tokens), 'pp': build_g_pp(root, tokens),
-              'key': build_g_key(root, tokens)}   # Direction #5 — engine Key-propagation graph
+              'mu': build_g_mu(rows, tokens), 'pp': build_g_pp(root, tokens)}
     names = list(tokens)
-    degs = {k: _degrees(graphs[k], names) for k in ('cite', 'throughline', 'mu', 'pp', 'key')}
+    degs = {k: _degrees(graphs[k], names) for k in ('cite', 'throughline', 'mu', 'pp')}
     diag = diagnostics(tokens, graphs, degs)
     pdoc = lambda t: (tokens.get(t) or {}).get('primary_doc')
     # SURFACE, NEVER CULL (SKILL.md doctrine). The adversarial pass caught the prior cut DROPPING
@@ -1995,15 +1896,6 @@ def emit_structural_findings(root, out_path, layer='L0'):
         if r['a'] in hubs and r['b'] in hubs:
             return 'both-endpoints-are-multigraph-hubs (lower confidence, not dropped)'
         return None
-    # NOTE (Direction #5): the Mode-H Key-token filter is GONE. It used to flag Key/cross-module
-    # tokens as "expected false alarms" because the audit couldn't see the Key graph. Now it CAN
-    # (build_g_key), so those tokens are genuinely un-isolated when they are wired — and the ones that
-    # REMAIN isolated are real findings we SURFACE, whose mechanism is NOT assumed (an adversarial
-    # pass caught the earlier text calling an orphan-emit "un-emitted"): a still-isolated Key may be a
-    # dangling emit (emitted, unconsumed — structure_audit's `dangling_emit`, e.g. mass_battle's
-    # scene_outcome.battle_concluded), an unemitted/unconsumed Key, or a cross-module `derivations`
-    # flow this typed-emit/consume graph does not read. No isolate is filtered; each is honest.
-    #
     # Modes C–G (added 2026-07-23): the audit computes EIGHT diagnostic modes but the feed used to
     # surface only B + H — the ledger saw ¼ of what the audit knew. Now ALL of them ride the feed
     # (schema 2). F (throughline orphans) and G (vocabulary debt) aren't in `diag` — diagnostics()
@@ -2017,8 +1909,7 @@ def emit_structural_findings(root, out_path, layer='L0'):
                 'context, B implied-missing, C notional, D cascade-sinks, E sparse-context, F '
                 'throughline-orphans, G vocabulary-debt, H isolates), for the Incompleteness Ledger to '
                 'surface. Layer ' + layer + ' (curated slice — not whole-repo). SCOPE: triangulates '
-                'FIVE structural graphs — design cite/throughline/mu/pp AND the engine Key-propagation '
-                'graph (module_contracts emit→consume). B/D/E/F/G/H retain EVERY item (Mode-B hub×hub '
+                'FOUR structural graphs — design cite/throughline/mu/pp. B/D/E/F/G/H retain EVERY item (Mode-B hub×hub '
                 'pairs carry a `filtered`+`filter_reason` flag, not dropped). Mode C is the ONE '
                 'exception — ~14.6k items, so it carries a top-100-by-weight SAMPLE + the true '
                 '`notional_total`; the non-sampled items are reproducible by re-running the (now '
@@ -2030,10 +1921,10 @@ def emit_structural_findings(root, out_path, layer='L0'):
                              'a_doc': pdoc(r['a']), 'b_doc': pdoc(r['b']),
                              'filtered': bool(_im_filter(r)), 'filter_reason': _im_filter(r)}
                             for r in diag.get('B_implied_missing', [])],
-        # H — multi-graph isolates (max degree <=1 across all five graphs)
+        # H — multi-graph isolates (max degree <=1 across all four graphs)
         'isolates': [{'token': r['token'], 'status': r.get('status'), 'doc': pdoc(r['token']),
                       'registry': _source_registry((tokens.get(r['token']) or {}).get('source')),
-                      'max_deg': max(r.get(k, 0) for k in ('cite', 'throughline', 'mu', 'pp', 'key')),
+                      'max_deg': max(r.get(k, 0) for k in ('cite', 'throughline', 'mu', 'pp')),
                       'filtered': False, 'filter_reason': None}
                      for r in diag.get('H_isolates', [])],
         # C — notional citations (cited but NO metadata support): bounded sample + true total

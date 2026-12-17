@@ -208,6 +208,7 @@ def _tend_acts(w, patient=PATIENT):
 
 def test_person_body_rises_under_a_computed_tend():
     w, d = _world()
+    w.fixtures = w.fixtures.sweep("tend_share", 1.0)      # R04.c2d B37p.04: the whole headroom is the control
     scale = w.fixtures.get("condition_scale")
     w.persons[PATIENT].body = scale * 2 // 5
     (act,) = _tend_acts(w)
@@ -466,8 +467,9 @@ def test_a_pupil_whose_vocation_reads_argue_or_inquiry_is_trained_and_faculty_fo
     assert {sigma.faculty(w, p, v) for v in inquiries} == {default + 4 + add}
     # B24.10 REPOINT: `determine` was the `argue` key's pooled roll (B24p.99: `argue` proceeds); it proceeds now, so no pooled verb names `argue`: the rank
     # reaches the dice through the proceeding's `Present.rank` (`sigma._rank_key`), and a pooled verb of another key (`arrest`, `arms`) reads the default
-    # B25.16: `construe` (a reading of a writ, drawn against its plain terms) is the one pooled verb that names `argue`
-    assert [v for v, k in VERB_CAPABILITY.items() if k == "argue" and not VERB_TABLE[v].proceeds] == ["construe"]
+    # B25.16: `construe` (a reading of a writ, drawn against its plain terms) was the one pooled verb that names `argue`; B32.26: `pardon` (drawn, on `determine`'s skill) is the second;
+    # B28.06: `challenge` (the issue, drawn) is the third
+    assert sorted(v for v, k in VERB_CAPABILITY.items() if k == "argue" and not VERB_TABLE[v].proceeds) == ["challenge", "construe", "pardon"]
     assert sigma.faculty(w, p, "arrest") == default + add
     # a verb drawing on no vocation still rolls the untrained man's pool (B05.25: `conceal`, was `lie`; a brute verb like `transfer` rolls nothing)
     assert sigma.faculty(w, p, "conceal") == default + add, "a verb drawing on no vocation still rolls the default"

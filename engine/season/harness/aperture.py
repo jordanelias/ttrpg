@@ -122,7 +122,7 @@ from typing import Any, Callable
 
 from ...substrate import composition
 from ..data.matrix import MATRIX
-from ..data.requires import UNKNOWN, binding_from_act, evaluate
+from ..data.requires import SPELL_STEM, UNKNOWN, binding_from_act, evaluate
 from ..data.rosters import (CLAIM_SOURCES, GRADED_TASKS, QUESTION_AGGREGATION, QUESTION_SOURCES, RECORD_KINDS,
                             TENURE_KINDS)
 from ..data.verbs import COUNTERPARTY_CLAUSE, EMITTED_KINDS, VERB_TABLE, WRITE_CLAUSE
@@ -442,33 +442,65 @@ def death_census(w, d, marks) -> dict:
     victim held. `marks` is `[(log length, seats(w)), ...]`, one per season, taken at that season's
     START: a death is placed in the season whose log span holds it and its seats are that season's.
     ⚠ A seat gained and lost inside one season is not seen.
-    Returns `{"deaths": [{"victim", "season", "verb", "seats"}], "events": person.died Events}`."""
+    R04.c2d B37.05 (`HAP_A` edit 6) adds three columns: `cause` (the killing act's verb, else the first `causes[]` walk back to a write that names one: `spell`
+    where a `body.changed` carries `spell:` terms, `hunger` where the walk reaches a `stores.changed`, `wound` where it reaches an act, else `none`), `warned` (a
+    `body.changed` naming the victim in an EARLIER season of the watched run) and `refilled` (per seat he held: the other person who then held it and the tick
+    his `hold` began, else `vacant`). Read only: the world and its log are untouched.
+    Returns `{"deaths": [{"victim", "season", "verb", "seats", "cause", "warned", "refilled"}], "events": person.died Events}`."""
     starts = [n for n, _ in marks]
+    by_id = {ev.id: ev for ev in w.log}
     out = []
     for i, e, victim in deaths_of(w, d):
         if not starts or i < starts[0]:
             continue
         s = bisect_right(starts, i) - 1
         a = d.act_of.get(e.id)
-        out.append({"victim": victim, "season": s, "verb": a.verb if a is not None else "no act",
-                    "seats": list(marks[s][1].get(victim, ()))})
+        seats = list(marks[s][1].get(victim, ()))
+        out.append({"victim": victim, "season": s, "verb": a.verb if a is not None else "no act", "seats": seats,
+                    "cause": _death_cause(d, e, a, by_id),
+                    "warned": any(ev.kind == "body.changed" and any(c.subject == victim for c in ev.changes) for ev in w.log[starts[0]:starts[s]]),
+                    "refilled": {seat: _refill(w, seat, victim, e.emitted_at) for seat in seats}})
     return {"deaths": out,
             "events": sum(1 for i, e in enumerate(w.log) if e.kind == DEATH_KIND
                           and starts and i >= starts[0])}
 
 
-def source_key(q) -> tuple:
+def _death_cause(d, e, act, by_id) -> str:
+    """What killed him: the act's verb, else the first of his `causes[]` chain that names a cause (see `death_census`), at most eight hops back."""
+    if act is not None:
+        return act.verb
+    ev = by_id.get(e.causes[0]) if e.causes else None
+    for _ in range(8):
+        if ev is None:
+            break
+        if any(str(o.predicate).startswith(f"{SPELL_STEM}:") for o in _observed_of(ev)):
+            return "spell"
+        if ev.kind == "stores.changed":
+            return "hunger"
+        if d.act_of.get(ev.id) is not None:
+            return "wound"
+        ev = by_id.get(ev.causes[0]) if ev.causes else None
+    return "none"
+
+
+def _refill(w, seat, victim, tick):
+    """`(holder, tick)` of the `hold` on `seat` that began at or after `tick` and is not the victim's, else `vacant`."""
+    later = [t for t in w.tenures if t.kind == "hold" and t.object == seat and t.subject != victim and t.since >= tick]
+    return (later[0].subject, later[0].since) if later else "vacant"
+
+
+def source_key(q, fx=None) -> tuple:
     """The `(source, class)` key a question is tabled under in the ANSWERED-BY-SOURCE blocks: `("none", "-")`
-    for a deliberation with no question."""
-    return ("none", "-") if q is None else (q.source, class_label(q))
+    for a deliberation with no question. `fx`: the world's `Fixtures`, handed to `class_label`."""
+    return ("none", "-") if q is None else (q.source, class_label(q, fx))
 
 
-def class_label(q) -> str:
+def class_label(q, fx=None) -> str:
     """A question's goal class as the ANSWERED-BY-SOURCE tables print it: `decision_spread.goal_class`'s
     answer (THE one classifier -- aperture imports it and writes no second), with an org goal's own id
     collapsed to `org goal` (`goal_class` returns the goal's id for one, and returns it for nothing
-    else). A non-`need` question is `-`."""
-    c = goal_class(q)
+    else). A non-`need` question is `-`. `fx`: the world's `Fixtures` (B47.08), handed to `goal_class`."""
+    c = goal_class(q, fx)
     return "org goal" if q.source == "need" and c == q.about else c
 
 
@@ -481,7 +513,7 @@ def scene_sources(d) -> dict:
     rows: Counter = Counter()
     for sc in d.w.acts.scenes():
         q = getattr(sc, "occasion", None)
-        rows[source_key(q)] += 1
+        rows[source_key(q, d.w.fixtures)] += 1
     need = sum(n for (s, _), n in rows.items() if s == "need")
     return {"scenes": sum(rows.values()), "rows": dict(rows), "need": need,
             "need_goal": rows.get(("need", "org goal"), 0)}
@@ -635,11 +667,11 @@ def instrumented_season(w, seasons: int) -> dict:
     pools: dict = defaultdict(lambda: defaultdict(Counter))   # verb -> actor -> Counter((tick, pool))
     base_fold = d._fold
 
-    def watched_fold(w_, token, a, resolution=None):
+    def watched_fold(w_, token, a, resolution=None, *, formed=None):     # `formed`: the engine-formed act's cause (`_fold`'s own keyword)
         rec = getattr(resolution, "result", None)
         if isinstance(rec, dict) and rec.get("pool") is not None:
             pools[a.verb][a.actor][(w_.tick, rec["pool"])] += 1
-        return base_fold(w_, token, a, resolution)
+        return base_fold(w_, token, a, resolution, formed=formed)
     d._fold = watched_fold
 
     shipped = fx.get("question_aggregation_rule")
@@ -654,7 +686,7 @@ def instrumented_season(w, seasons: int) -> dict:
         q = getattr(v, "question", None)
         real_cands = opening_set(p, v, q, fx) if q is not None else []
         formed[p.id] |= {c.verb for c in real_cands}
-        answered[source_key(q)] += 1
+        answered[source_key(q, fx)] += 1
         qs = delivered.get(p.id) or []
         for rule in QUESTION_AGGREGATION:
             q_r = aggregate_questions(qs, rule)
@@ -1207,7 +1239,8 @@ def _death_blocks(m: dict) -> list:
            f"{dict(sorted(by_verb.items(), key=lambda kv: (-kv[1], kv[0]))) or 'none'}"]
     for x in deaths:
         tag = f"seed {x['seed']} " if "seed" in x else ""
-        out.append(f"      {tag}{x['victim']} season {x['season']} by {x['verb']} seats {x['seats'] or 'none'}")
+        out.append(f"      {tag}{x['victim']} season {x['season']} by {x['verb']} seats {x['seats'] or 'none'}"
+                   f" · cause {x['cause']} · warned {'yes' if x['warned'] else 'no'} · refilled {x['refilled'] or 'n/a'}")
     return out
 
 

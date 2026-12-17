@@ -48,7 +48,7 @@ optional argument) and `CombatRoundView` (what its per-round decider reads, hand
 from __future__ import annotations
 
 from dataclasses import dataclass, field, fields
-from typing import Callable, Mapping, NamedTuple, Optional
+from typing import Any, Callable, Mapping, NamedTuple, Optional
 
 # THE MATTER'S TWO SIDES, signed toward `for` (the sign every `stake` and `believes` is read in), and the flip to the other: the one owner
 # the proceeding module, its host adapter, the person reads and the rite loader share.
@@ -206,27 +206,6 @@ class Item:
     first: bool = False
 
 
-@dataclass(frozen=True)
-class Offer:
-    """B24.30 (NEG "Exact edits" 2, as V2 corrects it): the terms a party puts at a negotiation, a typed record and never text.
-
-      * `id`     -- the offer's own id;  `by` -- the party who makes it (his own standing, conditional `oblige`);
-      * `terms`  -- `((term kind, what), ...)`: an `oblige` term (the one kind an offer carries today);
-      * `stores` -- `None`: the DORMANT form of `exchange`'s stores (IS-B2-SC-06, blocked: SE names the act and its operands); an offer carries an obligation term only.
-
-    NO MOVE, NO CLOSING FIELD, NO ACCEPTED FIELD: an offer is a raised point under the `negotiation` rite, whose live thing is an offer, and `item()` is what that point
-    shows (an `oath`, the `matters` kind whose carrier is `Tenure:oblige`; `cell` is the term as filed); an accept is the other side's `concede` (`rites: negotiation`'s
-    `concede: accepts`, effect `yield`), which ends the sitting `yielded` with `Outcome.ended_by` naming the accepter. Under `close: consent` nothing is drawn to close it.
-    [ASSUMPTION; Jordan to correct; revert: `debt`, the other `Tenure:oblige` kind -- basis: an offer is the offerer's own obligation, as an oath is.]"""
-    id: str
-    by: str
-    terms: tuple
-    stores: Optional[tuple] = None
-
-    def item(self) -> Item:
-        return Item(self.id, "oath", 1.0, source=self.by, cell=(self.by, "oblige", self.terms))
-
-
 @dataclass(frozen=True, kw_only=True)
 class Present:
     """Everyone in the room: participant, adjudicator, audience (V2 p2 §A.1). Built by the host from `World`; read-only.
@@ -357,8 +336,7 @@ class Sitting:
 
     B24.06 adds the board (each defaulted, and each in `UNWRITTEN`: carried on the sitting, not written to `Event.ending`): `board` -- `((Item, status), ...)` in the order
     entered, an `Item` carrying the side it stands for and the weight it entered at (what it counts for now is `evidence.standing`'s, B24.19), `status` `stands` |
-    `answered` (stands, an answer tried and failed or halved it) | `struck` (by `standing`) | `withdrawn` (refused at entry, the lighter of two of one side's); `faults` -- `((a `proceeding_faults` member, the side at fault), ...)` in order; `levels` -- `((side, how many), ...)`, each a
-    level against that side on the closing draw (a fault's, or a failed `impugn`'s)."""
+    `answered` (stands, an answer tried and failed or halved it) | `struck` (by `standing`) | `withdrawn` (refused at entry, the lighter of two of one side's); `faults` -- `((a `proceeding_faults` member, the side at fault), ...)` in order."""
     n: int = 0
     issue: int = 0
     points: tuple = ()
@@ -370,7 +348,6 @@ class Sitting:
     ended: Optional[str] = None
     board: tuple = ()
     faults: tuple = ()
-    levels: tuple = ()
 
 
 @dataclass(frozen=True)
@@ -448,9 +425,9 @@ class Beat:
 #: THE CELLS OF A RECORD THE EVENT'S `ending` DOES NOT CARRY AS CELLS, by record name (B24.06; the ONE OWNER, read through `written`): `Beat.terms` (the true
 #: values are never written) and the board's cells (a cell on every beat and every sitting of every proceeding is a hash mover, the realm's own `tell` sittings
 #: among them). B24.14 WRITES `Beat.entered` and `Beat.struck` AS THE EXCHANGE LIST (`exchanges`, one `("exchange", kind, item)` tuple beside the beats, only
-#: where a sitting entered or struck an item), so they stay in this row: they are not a cell of a beat. `Beat.fault` and `Sitting.board`, `.faults`, `.levels`
+#: where a sitting entered or struck an item), so they stay in this row: they are not a cell of a beat. `Beat.fault` and `Sitting.board`, `.faults`
 #: are carried on the sitting, not written to `Event.ending`.
-UNWRITTEN = {"Beat": ("terms", "entered", "struck", "fault"), "Sitting": ("board", "faults", "levels")}
+UNWRITTEN = {"Beat": ("terms", "entered", "struck", "fault"), "Sitting": ("board", "faults")}
 
 #: THE BEAT CELLS THAT ARE THE EXCHANGE LIST, in the order an exchange lists them (B24.14): an item an exchange put on the board, then one it struck. Each
 #: cell's name is the kind of the stage written.
@@ -472,8 +449,7 @@ EXCLUDED_STAGE, EXCLUDED_CELLS = "excluded", 5
 ANSWERED_STAGE, ANSWERED_CELLS = "answered", 6
 
 
-# B24.38 -- THE STAGE A BENCH'S ADJOURNMENT WRITES, beside the exchange stages (the ONE OWNER of the shape; `loop/effects_information.py::_eff_determine` writes it, `queries/world_q.py::adjournments`
-# reads it): `("adjourned", the bench member whose `adjourn` held the sitting)` -- two cells like an exchange's `(kind, item)`, the second a person because an adjournment enters no item.
+# B24.38 -- THE STAGE A BENCH'S ADJOURNMENT WRITES, beside the exchange stages (the ONE OWNER of the shape; `loop/effects_information.py::_eff_determine` writes it; no game reader of the stage yet): `("adjourned", the bench member whose `adjourn` held the sitting)` -- two cells like an exchange's `(kind, item)`, the second a person because an adjournment enters no item.
 # [JUSTIFIED: `adjourned` 2 cells: the cell count of the stage shape written above, a width read to tell one stage from another in a case file's `Record.stages` (B24.38), not a tunable.]
 ADJOURNED_STAGE, ADJOURNED_CELLS = "adjourned", 2
 
@@ -611,8 +587,8 @@ class Input:
       * `state` -- a whole `Sitting` to resume, or `None` (a resume needs no replay);
       * `frames` -- `((channel, tag), ...)`: the wants and convictions a speech here can be framed on;
       * `first_heard` -- B24.26: the act this input is built for answers an item the room heard first (the host's read of the stages its `answers` name,
-        `world_q.answers_first`), so its speech faces the `first_heard` term; `False` for every other act. Inside a sitting the term is the answered `Item.first`'s, never this.
-      * `answered_over` -- B24.43: the weight the item the act answers holds over its answer (`world_q.answered_over`), or `None` for an act that answers nothing. The abridged speech
+        `world_q.hearing_terms`), so its speech faces the `first_heard` term; `False` for every other act. Inside a sitting the term is the answered `Item.first`'s, never this.
+      * `answered_over` -- B24.43: the weight the item the act answers holds over its answer (`world_q.hearing_terms`), or `None` for an act that answers nothing. The abridged speech
         is then the sitting's `answer`: its difficulty is `answer_ob` and it meets the `answer` term on this weight. Inside a sitting the weight is the board's own, never this.
       * `exhibits` -- B24's close (R1; B24.20): the `Item`s filed on the matter's case file (`sigma._exhibits_of`, at `evidence_from: case_file`), each `side` on THIS sitting's axis
         (`for` the bearer's), with their `pairs` to one another and to every item in a hand; `()` where nothing is filed. NEVER ON THE BOARD (nothing enters, answers or strikes
@@ -806,7 +782,11 @@ class PersonalCombatInput:
                        same way); the module reads it, off the `Combatant`, in `combat_systems.act_cost` (fatigue, `ACT_WEIGHT / D_WT`
                        a point) and `close_rate` (`1 / (1 + CARRY_CLOSE_K * short)`), and imports nothing of the carry rule. The default
                        `()` hands none: the Combatant is then short of the harness alone, `max(0, ARMOR_DEMAND[tier] - strength)`, the
-                       charge `act_cost` always made (`combat_systems.carry_short`)."""
+                       charge `act_cost` always made (`combat_systems.carry_short`);
+      * `opener_edge` -- THE OPENER'S EDGE (B37.15, `UPR` §6, D-41 B): a named level of `sigma_leverage.LEVEL_SIGMA`, or `None`. The opener is the
+                       first claimant (the act's actor). The host fills it from `Fixtures surprise_level` where the target did not expect him
+                       (`combat.py::combat_input`, `options.expected_by`); the module adds it to his net sigma on his first exchange of the fight's
+                       first round and on nothing after (`fight.py::fight_round`, `wrapper.engagement`). The default `None` is no edge."""
     claimants: tuple
     ends: tuple
     wound_quantities: tuple
@@ -826,6 +806,7 @@ class PersonalCombatInput:
     mortal: tuple = ()
     decisiveness: tuple = ()
     short: tuple = ()
+    opener_edge: Optional[str] = None
 
 
 @dataclass(frozen=True)
@@ -1086,19 +1067,11 @@ class MassBattleInput:
       * `stances`   -- `(attacker, defender)`: each side's weight-mean stance toward its own faction
                        (`mass_battle.py::_side_stance`), which the module turns into a morale-start. ⚠ Since
                        v11 CR-87 (5) that referent also carries every member's build-time loyalty row (H-256);
-                       the morale-start reads it with no gain;
       * `walls_dr`  -- the `field_walls_dr` fixture (`H-150`); `None` is A.9's own number, which the
                        module reads from its terrain table;
       * `origin`    -- the geography territory id the attacking side marched from, or `None` where it
                        has no one origin (`mass_battle.py::_origin_of`, MB-05r). The module decides from
                        it and `territory` whether the march crossed a river (`terrain.py::river_crossed`);
-      * `loyalties` -- `(attacker, defender)`: each side's weight-mean build-time loyalty row, the
-                       stance toward its faction creed's utterer (`mass_battle.py::_side_stance` with
-                       `_creed_referent`, MB-03), which the module adds to the morale-start at
-                       `loyalty_gain`. ⚠ Since v11 CR-87 (5) no built realm holds such a row (the loyalty row
-                       names the creed Proposition), so this reads 0 whatever `loyalty_gain` is (H-256);
-      * `loyalty_gain` -- the `field_morale_loyalty_gain` fixture (`H-148`'s site); `0` is the control,
-                       battle history only;
       * `members`   -- CP-T04-01: `(attacker, defender)`, each a tuple of person ids, ONE PER ENTRY OF `weights`, in the
                        same order (`field_input` filters both by the same test). Read only on the `person` arm;
                        `((), ())`, the default, names nobody;
@@ -1144,15 +1117,17 @@ class MassBattleInput:
       * `officer_pools` -- B20.16 (27D-2, 7b-16): `(attacker, defender)`, each `((unit name, pool or None), ...)`, one for each unit of that side's order of battle
                        whose officer carries a `CommandRecord`: the dice of that officer AS THE SIDE'S COMMANDER BELIEVES THEM, built by `seam/wrappers/mass_battle.py::field_input`
                        from the claims in his own ledger, `None` where he holds none. The module copies each into the commander's `FieldWindowView` and never reads the
-                       officer's own record for it. `((), ())`, the default, is a side with none: every `officer_pool` in a view reads `None`, and nothing else reads this."""
+                       officer's own record for it. `((), ())`, the default, is a side with none: every `officer_pool` in a view reads `None`, and nothing else reads this;
+      * `duel_inputs` -- B30.03 (UMR §3, MGR §7): `(((attacker unit name, defender unit name), PersonalCombatInput), ...)`, one for each pair of units whose two officers
+                       could meet, built host-side by `seam/wrappers/combat.py::combat_input` from the two officers' persons (the pair's halves, `claimants` in side order). The module
+                       builds each window's `DuelRoundInput` from it and keeps the two `DuelState`s in its loop's frame; with no `duel` handed to the entry it is not read.
+                       `()`, the default, is a field with no officers' duel: the field as it was."""
     weights: tuple
     territory: Optional[str]
     fort_level: float
     stances: tuple
     walls_dr: Optional[int]
     origin: Optional[str]
-    loyalties: tuple
-    loyalty_gain: float
     geography: Mapping = field(repr=False)
     condition_scale: int
     orders_of_battle: Optional[tuple] = None
@@ -1167,6 +1142,53 @@ class MassBattleInput:
     max_bouts: int = 1
     interventions: tuple = ()
     officer_pools: tuple = ((), ())
+    duel_inputs: tuple = ()
+
+
+#: B30.04: the two rows of a squad's grid, front first (the places a side's persons stand in).
+SQUAD_ROWS = ('front', 'rear')
+
+
+@dataclass(frozen=True)
+class SquadMember:
+    """B30.04 (UMR §3 row 2): one person of a squad side. `person` is the person id; `row` is `front` or `rear` and `file` a whole number from 1
+    (the place on the grid, `references/troops.yaml: deployment.rows` and `files`); `standing_orders` is `((condition, response), ...)`, at most
+    `battle_orders.json: standing_order_cap`, in priority order, `()` the empty sheet (fight the one opposite at the `normal` approach); `combat` is
+    this person's half of a `PersonalCombatInput`, held as an opaque value (`engine/` imports no module code)."""
+    person: str
+    row: str
+    file: int
+    standing_orders: tuple = ()
+    combat: Any = None
+
+    def __post_init__(self):
+        from engine.substrate import battle_orders as bo
+        if self.row not in SQUAD_ROWS:
+            raise ValueError(f"squad member {self.person!r}: row {self.row!r} is not one of {SQUAD_ROWS}")
+        if isinstance(self.file, bool) or not isinstance(self.file, int) or self.file < 1:
+            raise ValueError(f"squad member {self.person!r}: file {self.file!r} is not a whole number of at least 1")
+        if len(self.standing_orders) > bo.STANDING_ORDER_CAP:
+            raise ValueError(f"squad member {self.person!r}: {len(self.standing_orders)} standing orders is more than standing_order_cap ({bo.STANDING_ORDER_CAP})")
+        for condition, response in self.standing_orders:
+            if condition not in bo.CONDITIONS:
+                raise ValueError(f"squad member {self.person!r}: condition {condition!r} is not one of {bo.CONDITIONS}")
+            if response not in bo.RESPONSES:
+                raise ValueError(f"squad member {self.person!r}: response {response!r} is not one of {bo.RESPONSES}")
+
+
+@dataclass(frozen=True)
+class SquadInput:
+    """B30.04 (UMR §3 row 2, the squad proposal §2): WHAT `mass_battle.resolve_squad` reads, and nothing else (B30.05 registers it).
+
+      * `sides`   -- `(attacker, defender)`, each a tuple of `SquadMember`, in claimant order, front row first;
+      * `leaders` -- `(attacker leader, defender leader)`, each a person id of that side: the acting person for the attackers, the holder of the target
+                     for the defenders;
+      * `condition_scale` -- B30.05: the body scale (`Fixtures condition_scale`) the entry quantises each member's remaining body onto, as `MassBattleInput.condition_scale`.
+    Built by `seam/wrappers/mass_battle.py::squad_input`. A member's `combat` is his HALF: the `combat_input` of the person against himself, so each per-party tuple of the record
+    holds him at index 0; the entry builds each pairing's record from the two halves."""
+    sides: tuple
+    leaders: tuple
+    condition_scale: int
 
 
 # B17.03: THE FIELD'S OUTPUT RECORD, on every arm. `modules/mass_battle/massbattle.py::resolve_field` returns one; the host adapter
@@ -1234,7 +1256,7 @@ class FieldReport:
     A troop dropped on several ticks is counted on each. `0` is a field no group of which was past the bound.
     `draws` (B20.23, 27_MB_C 27C-1) is `((bout, tick, side, unit, kind, band), ...)`, each named draw the field made, in the order it fell: the bout it fell in
     (counted from 1), then the tick (bout-local; `None` for a draw made outside a tick: the recall, the feint), the side `A` or `B`, the unit, the kind (`stand`,
-    `close`, `obey`, `rally`, `recall`, `feint`, `chase`, `pursuit`, `captured`) and the band the draw graded to. `()` is a field that made none. `minutes` (26 §3) is the
+    `close`, `obey`, `rally`, `recall`, `feint`, `chase`, `pursuit`, `captured`, `shock`, and B30.03's `duel`) and the band the draw graded to. `()` is a field that made none. `minutes` (26 §3) is the
     field's duration, `bouts x deployment.scale.bout_minutes`; `0` where no field was traced."""
     phases: tuple = ()
     orders_fired: tuple = ()
@@ -1253,7 +1275,9 @@ class FieldOutcome:
     `interventions` (B20.04, MGR §5, D-U1-11e) is the commander actions taken at the field's windows, `((side, window, CommanderAction), ...)` in the
     order taken, a `none` not listed: a decider's choices, or the listed ones of `MassBattleInput.interventions` that a field with no decider
     applied. `()` is the delegated field. `resolve_field(replace(inp, interventions=out.interventions), rng)` returns `out`.
-    `report` (B20.05, SCN §D, D-U1-11e) is the field's `FieldReport`: what each phase cost each side, read off the engine's own trace."""
+    `report` (B20.05, SCN §D, D-U1-11e) is the field's `FieldReport`: what each phase cost each side, read off the engine's own trace.
+    `unresolved_contacts` (B30.03, PB step 5) is the officers' duel contacts a window could not resolve, `((window, attacker unit, defender unit, refusal), ...)`: the refusal
+    is the typed `ContestError` the nested entry returned at the depth cap, and the contact is left as it was. `()` is none."""
     ended: str
     ticks: int
     attacker: SideOutcome
@@ -1261,6 +1285,7 @@ class FieldOutcome:
     bouts: int = 1
     interventions: tuple = ()
     report: FieldReport = FieldReport()
+    unresolved_contacts: tuple = ()
 
     def __post_init__(self) -> None:
         if self.ended not in FIELD_ENDED:
@@ -1324,6 +1349,22 @@ class RoadOutcome:
     rows: tuple
 
 
+# R04.c2d B37.04 (`HAP_A` edit 4): the spell's typed pair. Read by `modules/bodies/spell.py`, built by `queries/world_q.py::spell_input`. No `World` crosses.
+
+@dataclass(frozen=True)
+class SpellInput:
+    """What `bodies.spell` reads, and nothing else: `strikes` -- `((pid, pool, obstacle, draw_key), ...)`, one per person the bodies pass's strike draw hit, in `pid` order.
+    `pool` the one pool rule's number, `obstacle` a declared number (`world_q.mortal_terms`' spell obstacle), `draw_key` the 16-hex key of the keyed draw
+    `(world_seed, tick, pid, "spell")` (A-30)."""
+    strikes: tuple
+
+
+@dataclass(frozen=True)
+class SpellOutcome:
+    """What `bodies.spell` returns: `rows`, `((pid, degree), ...)` in the input's order, `degree` a `dice_engine.Degree`."""
+    rows: tuple
+
+
 # ---------------------------------------------------------------------------
 # THE SETTLEMENTS MODULE'S LARDER RECORDS (v9 IN-07 E1; `proposals/2026-10-07-settlements-computation-
 # modules.md` §3 E1, intent only). Read by `modules/settlements/larder.py`'s two `query` entries; built
@@ -1357,7 +1398,10 @@ class LarderInput:
                      so the cohort exemption (`larder_draw`'s) and this projection must agree;
       * `walk`    -- `Fixtures.larder_walk` (B12a.53, `H-528`): `"first"` (the control; `through` ships; the draw is the first
                      stocked rung's alone) or `"through"` (the remainder goes on up the ladder). Last, with a
-                     default, so the positional empty `LarderInput((), (), (), ())` of `_larder_parts`' head builds;
+                     default, so the positional empty `LarderInput((), (), (), ())` of `_larder_parts`' head builds. A third value, `"home_seat"`
+                     (ED-SE-0066, J1 option B): `through` on each ladder cut at the nearest seated rung strictly above the home;
+      * `seated`  -- the rungs at which some Office sits (`world_q.seated_rungs`), read only under `walk == "home_seat"`, else `()` (the other
+                     walks read the ladder uncut);
       * `order`   -- B12b.39: the cohort pids in the season's DRAWN order (`world_q._larder_order`), the order the units a short rung's
                      proportional shares leave over go out in, one each. `()` (the default, the control) is host order."""
     weights: tuple
@@ -1366,6 +1410,7 @@ class LarderInput:
     stores: tuple
     walk: str = "first"
     order: tuple = ()
+    seated: tuple = ()
 
 
 @dataclass(frozen=True)

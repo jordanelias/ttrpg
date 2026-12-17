@@ -25,6 +25,7 @@ from __future__ import annotations
 import pytest
 
 from engine.season.data import rosters as R
+from engine.season.data.fixtures import DEFAULT_FIXTURES
 from engine.season.data.matrix import WriteClass
 from engine.season.gaps import Unspecified
 from engine.season.boot.realm import build_realm
@@ -69,6 +70,12 @@ def _admit(w, joiner, fac, tag):
     assert said == ["proposition.uttered"] and yes == ["commitment.made"], (said, yes)
 
 
+def _control(w):
+    """The world on the control arm (`ending_draw` False): an eligible row is reached outright. The shipped realm draws (B98.24); the eligibility tests read the row, not the draw."""
+    w.fixtures = w.fixtures.sweep("ending_draw", False)
+    return w
+
+
 def _king(w):
     """The King's seat in the built realm and the person on it (`off_<holder>`, not `offices.yaml`'s id)."""
     off = next(o for o in sorted(w.offices) if w.offices[o].post == "King")
@@ -91,7 +98,7 @@ def test_in27_the_king_converts_and_the_realm_reaches_theocracy_by_his_act():
     """THE EXIT. The built realm's King coheres under the Crown; he releases that membership and commits
     to the Church of Solmund, two `own` acts through the real fold. The shipped `theocracy` row is then
     reached, and its antecedents are his `commit` act and the Event it emitted."""
-    w = build_realm(0)
+    w = _control(build_realm(0))
     d = SeasonDriver(w)
     off, king = _king(w)
     assert Q.faction_holding(w, king) == CROWN and CHURCH in w.propositions, "fixture"
@@ -116,6 +123,7 @@ def test_in27_a_confer_opens_the_selected_hold_and_the_report_names_it(monkeypat
     membership it also reads opened by no act."""
     monkeypatch.setattr(Q, "ENDINGS", REEVE_ROW)
     w, d = _gov_world()
+    _control(w)
     w.add_tenure(Tenure("t_mid_crown", "p_mid", CROWN, "commit", 0))
     assert _hold(w, "off_reeve") is None and Q.endings_reached(w) == [], "fixture"
     kinds = _fold(w, d, Act(id="in27_cf", actor="p_king", verb="confer", via="off_crown",
@@ -160,7 +168,7 @@ def test_in27_peninsular_sovereignty_is_reached_by_the_last_holders_act_and_not_
     holder's (by construction) the condition fails; that holder's own `commit` to the Crown reaches the
     row, naming his act. CONTROL: the same membership planted by construction makes the condition true
     and reports nothing."""
-    w = build_realm(0)
+    w = _control(build_realm(0))
     last = _all_but_one_under_the_crown(w)
     row = _row("peninsular_sovereignty")
     assert w.rungs["terr_T16"].kind == "territory" and "terr_T16" not in _realm_territories(w), "fixture"
@@ -213,7 +221,7 @@ def test_peninsular_sovereignty_is_reached_when_every_settled_territory_is_held_
     SETTLED territory is a Crown man's but one holder's, and that holder's own `commit` reaches the shipped
     row, naming his act; the selected holds are the settled territories and no other. FALSIFIER: the row
     reached with a SETTLED territory unheld (the last arm)."""
-    w = build_realm(0)
+    w = _control(build_realm(0))
     last = _settled_all_but_one_under_the_crown(w)
     settled = set(_settled_territories(w))
     assert len(settled) >= 14 and "terr_T15" not in settled, settled
@@ -237,7 +245,7 @@ def test_peninsular_sovereignty_is_reached_when_every_settled_territory_is_held_
 def test_it_is_not_reached_when_one_settled_territory_is_held_by_another_faction():
     """The same planted world, but one settled territory's holder coheres under the Church: not reached; with
     that holder back under the Crown it is (the same act is credited), so the one difference is the holder."""
-    w = build_realm(0)
+    w = _control(build_realm(0))
     last = _settled_all_but_one_under_the_crown(w)
     king = _king(w)[1]
     other = next(Q.governing_hold(w, r).subject for r in sorted(_settled_territories(w))
@@ -366,6 +374,7 @@ def test_in27_nothing_selected_reaches_nothing(monkeypatch):
 def _reached_world(monkeypatch):
     monkeypatch.setattr(Q, "ENDINGS", REEVE_ROW)
     w, d = _gov_world()
+    _control(w)
     w.add_tenure(Tenure("t_mid_crown", "p_mid", CROWN, "commit", 0))
     _fold(w, d, Act(id="in27_cf", actor="p_king", verb="confer", via="off_crown",
                     payload={"subject": "off_reeve", "office": "off_reeve", "to": "p_mid"}))
@@ -494,11 +503,11 @@ def test_in27_a_selector_the_query_cannot_enumerate_is_refused_not_read_as_a_run
 # ======================================================================================
 # (f) B12a.12: AN ENDING IS REACHED BY A DRAW, BEHIND `ending_draw` (`09_WR_B_draws_not_thresholds` edit 3)
 # ======================================================================================
-# The two `[CALIBRATE]` rows ship `None` (H-524), so each arm plants them with `Fixtures.sweep`: test arms, not chosen values.
+# The arms read the two `[CALIBRATE]` rows B98.24 shipped (H-524) from `DEFAULT_FIXTURES`; a refusal arm plants `None` with `Fixtures.sweep`.
 # THE PLANTED WORLD is `_reached_world`'s: a hold opened by a `confer` act and a Crown commit planted by construction, so the condition
 # stands on two edges, one opened by an act and one inherited (a pool share of one half, one unacted edge in the obstacle).
 
-POOL_STEP, ENDING_OB = 6.0, 0.0                    # test arms (H-524's sweep), not chosen values
+POOL_STEP, ENDING_OB = DEFAULT_FIXTURES.get("ending_draw_pool_step"), DEFAULT_FIXTURES.get("ending_draw_ob")     # the shipped rows (B98.24)
 SEEDS = range(200)
 
 
@@ -564,11 +573,12 @@ def _planted_no_act():
 
 def test_it_is_reached_more_often_the_longer_it_has_stood(monkeypatch):
     """The pool grows with the seasons the condition has stood (read off the opening Event's tick; no counter is stored), so over the same 200
-    seeds a condition that has stood 1, 4 and 12 seasons is reached more often at each. FALSIFIER: a draw that ignores the standing time."""
+    seeds a condition that has stood 1, 2, 3 and 4 seasons (the close horizon) is reached more often at each, at some seeds and not others at every
+    standing, and at standing 1 at most 160 of 200 (B98.24's rule). FALSIFIER: a draw that ignores the standing time."""
     w = _drawn(_reached_world(monkeypatch))
-    rates = [_tally(w, s)[0] for s in (1, 4, 12)]
-    assert rates[0] < rates[1] < rates[2] <= len(SEEDS), rates
-    assert rates[0] < len(SEEDS) and rates[2] > rates[0] + 20, rates
+    rates = [_tally(w, s)[0] for s in (1, 2, 3, 4)]
+    assert all(0 < r < len(SEEDS) for r in rates), rates
+    assert rates[0] < rates[1] < rates[2] < rates[3] and rates[0] <= 160, rates
 
 
 def test_the_ending_draw_writes_nothing(monkeypatch):

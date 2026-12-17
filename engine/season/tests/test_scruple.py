@@ -112,15 +112,18 @@ def test_forgone_scores_exceed_released_lead(monkeypatch):
         scored.append((p.id, c.verb, c.subject or "", (c.operands or {}).get("effort", 0), _choose.score_total(t)))
         return t
 
-    def spy_release(p, ranked, n_scenes, fx, mint, q, draw=None, geo=None):
-        scenes = inner_release(p, ranked, n_scenes, fx, mint, q, draw)
+    def spy_release(p, ranked, n_scenes, fx, mint, q, geo=None):
+        scenes = inner_release(p, ranked, n_scenes, fx, mint, q, geo)
         # B25.04: a drawn act is scored once per effort it may spend and the Scene's lead is the settled one, so the oracle keys a score by (verb, subject, effort), as the act carries it
         seg, scored[:] = dict(((v, s, e), sc) for _, v, s, e, sc in scored), []
         margin = _options.scruple(planted, axis, _options.refusal_tolerance(p, axis))
         seen["struck_persons"] += margin > 0
         for sc in scenes:
             lead = sc.acts[0]
-            lead_score = seg[(lead.verb, subject_of(lead), effort_of(lead))]
+            # R08.in/1: the Scene's lead scored what the chooser SETTLED for it, the kept effort variant's score, though the budget may strip the effort off the act it packs
+            # (`pack_scenes`, "done at effort 0"); the settled candidate is the one `ranked` carries for that (verb, subject)
+            settled = {(c.verb, c.subject): (c.operands or {}).get("effort", 0) for c in ranked}
+            lead_score = seg[(lead.verb, subject_of(lead), settled.get((lead.verb, subject_of(lead)), effort_of(lead)))]
             want = {(planted, s) for (v, s, e) in seg if v == planted and margin > 0 and seg[(v, s, e)] > lead_score}
             assert {(v, s) for v, s, _ in sc.forgone} == want, (p.id, lead.verb, sc.forgone, want)
             assert all(m == margin and m > 0 for _, _, m in sc.forgone)

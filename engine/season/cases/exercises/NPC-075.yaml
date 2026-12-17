@@ -71,3 +71,30 @@ rows:
   from: '''The cumulative consequence of every other faction''s activity reaching him personally as an
     accumulating burden'' is a per-`(Person, axis)` counter -- L3 clause 1 exactly. `H-20` is that registry
     and the row admitting the increment, and it is the corpus''s largest non-refusal blocker.'
+# B39.14 (`CORE_case` edit 5) -- HIS CASE ON THE REALM. `01_CORE_audit.md` S13 puts him among the cases that need the PLAYER PROXY
+# ("NPC-002, -075, -086 need the player proxy"; gate: "beat present with the proxy, absent with the echo policy"): his `who_acts`
+# names "the player, if and when access to the outpost is earned", and row 836e8de1391e asks that going on be "a real season-to-season
+# choice, including the possibility that he stops". So the delta is a named pick over his own sheet, and the off-arm withholds it.
+# The closed key sets admit no `status:` key, so each authored value carries its status as the comment beside it.
+# MEASURED BEFORE THE BEAT WAS CHOSEN (seed 0, two seasons, B39.14's scratch run): on the bare realm he obliges and makes one record
+# and releases nothing; under the `reversed` pick he releases his commitment to `prop_npc_075` in season 0. `stewardship: 1.0` as a
+# delta instead moved only a commit, which is no reading of this row.
+# ⚠ `work`, which the row binds, is not chosen in either arm, so the beat reads the STOPPING half of the row, not the going-on half.
+setup:
+  base: realm                     # status: seed [ASSUMPTION; drafted for Jordan's correction] -- he is a realm person (`p_npc_075`)
+  span_seasons: 2                 # status: seed [ASSUMPTION; drafted for Jordan's correction] -- the source's span is prose ("ongoing (decades-long service ...) until death ..."); two seasons is D-17's gate horizon
+  ongoing: true                   # status: seed [ASSUMPTION; drafted for Jordan's correction] -- the source says "ongoing"
+  cast:
+  - who: p_npc_075                # status: seed [ASSUMPTION; drafted for Jordan's correction] -- named so `player:` can seat on him; no delta to his person
+  player:
+    who: p_npc_075                # status: seed [ASSUMPTION; drafted for Jordan's correction] -- the proxy plays his own seat: the engine supplies no separate player person
+    policy: reversed              # status: seed [ASSUMPTION; drafted for Jordan's correction] -- another player's season over the same sheet (`play_surface.take_reversed`)
+beats:
+# b1: he gives up a commitment he holds -- the "he stops" of row 836e8de1391e, chosen by the player's hand.
+- id: b1                          # status: seed [ASSUMPTION; drafted for Jordan's correction]
+  kind: commitment.ended
+  actor: p_npc_075
+  needs: [836e8de1391e]
+off_arm:
+  # status: seed [ASSUMPTION; drafted for Jordan's correction] -- the audit's control: the echo policy, i.e. no player pick
+  withhold: player

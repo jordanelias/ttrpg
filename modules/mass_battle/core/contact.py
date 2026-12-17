@@ -688,18 +688,6 @@ def _find_contacts_adjacent(unit_a, unit_b):
     return pairs
 
 
-def _cell_radius(atom):
-    """Half the max lattice extent of an atom's footprint (min 0.5) — a per-atom contact radius for the
-    FIELD_CONTACT centroid bound. [movement-substrate review 06 — contact cluster]"""
-    op = _oriented(atom)
-    rows = [r for r, c, _o, _p in op]
-    cols = [c for r, c, _o, _p in op]
-    if not rows:
-        return 0.5
-    ext = max(max(rows) - min(rows), max(cols) - min(cols)) + 1
-    return max(0.5, ext / 2.0)
-
-
 def _find_contacts_standoff(unit_a, unit_b):
     """[Stage A] FIELD_MOVEMENT ON: contact fires when `reach_reaches` holds on the cells' true floats (one body's reach meets the other's body, either way round: the bodies the halt stops on)
     (`cells_float()`, no snapping) -- so contact and halt never drift out of sync. Each pair reports, per side, the engaged cell IDS (`a_cells` / `b_cells`,

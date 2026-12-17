@@ -1,0 +1,61 @@
+# THE TELLING -- the names an era and a story are called by in a chronicle line (B38.76, `30_GO_F` instruction 5).
+#
+# `meta.authority` says what this is: AUTHORED FOR PLAY, NOT CANON. It is presentation: a template is text over named fields, read by
+# `harness/chronicle.py::load_telling` (the one loader) and nowhere else; nothing in the engine reads it, so deleting a row changes no game state,
+# only what a line is called. Every template below is neutral and `[ASSUMPTION; low; Jordan to correct -- the wording; revert: edit the row]`;
+# richer text is the names-and-texts lane's (`21_PROCEDURAL_E`).
+#
+# THE LOADER REFUSES (`Unspecified`, by name): a key outside the rosters it is keyed on, a template naming a field its table lacks, a row with a
+# key it does not hold, a key twice, and a table that leaves a reachable key unnamed (every roster combination must resolve, so a line is never
+# nameless). NO TEMPLATE NAMES A PERSON, A SEAT OR A FACTION: a template holds a placeholder (`{holder}`, `{subject}`), and the name is put in
+# at the telling from the world, so a renamed person changes no row here.
+#
+# `era_names` -- keyed `(standing, condition, regard)`, over `{holder}` (who holds the head seat as the telling reads it) and `{year}` (the year of
+# the act's first Event):
+#   standing   a `rosters.yaml: era_rule_standings` member, `unknown` (a focalizer who has heard of no head seat: `person_q.era_known`), or `*`
+#   condition  the FIRST of the era's `rosters.yaml: era_conditions`, `none` where it stands under none, or `*`
+#   regard     a `decision/sheet.py::REGARD_BANDS` member (the focalizer's regard for `{holder}`; the omniscient telling reads `indifferent`), or `*`
+#   A row is found by the first of `(s, c, r)`, `(s, c, *)`, `(*, c, r)`, `(*, c, *)` that exists.
+# `story_names` -- keyed `(opened_on, class)`, over `{subject}` (the first of the strand's subjects, sorted) and `{place}` (the rung it sits at):
+#   opened_on  a `rosters.yaml: strife_kinds` `opens` or `joins` kind (the kind a strand opened on), or `*`
+#   class      the record class of the first subject id (`World.class_of`: a `write_matrix.yaml` record kind), `none` for a subject the world holds
+#              no class of or a strand with no subject, or `*`
+#   A row is found by the first of `(k, c)`, `(k, *)`, `(*, c)`, `(*, *)` that exists.
+meta:
+  authority: "AUTHORED FOR PLAY, NOT CANON. Neutral names for an era and a story in a chronicle line; presentation only, read by harness/chronicle.py."
+
+era_names:
+  # who rules, under no condition
+  - {standing: held,    condition: none, regard: "*", template: "the reign of {holder}, year {year}"}
+  - {standing: vacant,  condition: none, regard: "*", template: "the empty seat, year {year}"}
+  - {standing: minority, condition: none, regard: "*", template: "the minority of {holder}, year {year}"}
+  - {standing: captive, condition: none, regard: "*", template: "{holder} in captivity, year {year}"}
+  - {standing: unknown, condition: none, regard: "*", template: "an era not yet heard of, year {year}"}
+  # what is the matter with the realm, whoever rules
+  - {standing: "*", condition: troubled,    regard: "*", template: "troubled times, year {year}"}
+  - {standing: "*", condition: contested,   regard: "*", template: "the contested seat, year {year}"}
+  - {standing: "*", condition: civil_war,   regard: "*", template: "the civil war, year {year}"}
+  - {standing: "*", condition: foreign_war, regard: "*", template: "the foreign war, year {year}"}
+  - {standing: "*", condition: occupation,  regard: "*", template: "the occupation, year {year}"}
+  - {standing: "*", condition: schism,      regard: "*", template: "the schism, year {year}"}
+  - {standing: "*", condition: dearth,      regard: "*", template: "the dearth, year {year}"}
+  # one that reads the holder: a civil war told by one who regards the holder ill
+  - {standing: held, condition: civil_war, regard: ill, template: "the war against {holder}"}
+
+story_names:
+  - {opened_on: field.won,            class: "*", template: "a battle won, over {subject}"}
+  - {opened_on: field.lost,           class: "*", template: "a battle lost, over {subject}"}
+  - {opened_on: rung.seized,          class: "*", template: "the seizure of {place}"}
+  - {opened_on: rung.razed,           class: "*", template: "the razing of {place}"}
+  - {opened_on: record.seized,        class: "*", template: "a document seized, {subject}"}
+  - {opened_on: arrest.made,          class: "*", template: "an arrest touching {subject}"}
+  - {opened_on: arrest.made,          class: Person, template: "the arrest of {subject}"}
+  - {opened_on: compliance.withheld,  class: "*", template: "an order withheld, {subject}"}
+  - {opened_on: requisition.taken,    class: "*", template: "a requisition at {place}"}
+  - {opened_on: site.damaged,         class: "*", template: "damage at {place}"}
+  - {opened_on: site.ravaged,         class: "*", template: "ravaging at {place}"}
+  - {opened_on: march.declared,       class: "*", template: "a march on {subject}"}
+  - {opened_on: person.died,          class: "*", template: "a death, {subject}"}
+  - {opened_on: person.died,          class: Person, template: "the death of {subject}"}
+  - {opened_on: petition.filed,       class: "*", template: "a petition, {subject}"}
+  - {opened_on: "*",                  class: "*", template: "a matter touching {subject}"}

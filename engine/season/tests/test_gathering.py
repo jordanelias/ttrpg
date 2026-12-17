@@ -1,0 +1,148 @@
+"""v14 B51.11 (J-4; R-15, R-16; ED-IN-0408, `holonic` §22.4 clause 4): THE GATHERING. Lane: the season loop (`world_q.aggrieved_share` and the `gathering` term of
+`questions_for` on a hand-built town, and one season of it).
+
+Of the persons standing under one seat's purview, those whose OWN ledger holds its holder past `Fixtures gathering_join` are counted by weight; when they weigh at least
+`gathering_band` of all under the seat and number at least `gathering_floor`, each counted person, and nobody else, carries the occasion `gathering`: the holder as a matter
+to petition (`Complaint`) and the place to rise at (`Restive`, `riot_place`'s owner). Each test below goes red on one abuse of the exception the clause grants.
+"""
+from __future__ import annotations
+
+import pytest
+
+from dataclasses import replace
+
+from ..boot.realm import place_person, seed_seat_news
+from ..data.fixtures import DEFAULT_FIXTURES
+
+#: B51.11's drafted arm: the gathering SHIPS OFF (`gathering_band` None) since the merged-tree reading of its line was 0 (plan 1.2 pt 4, P8; H-1155), so the tests read the arm on.
+GATHERING_ON = DEFAULT_FIXTURES.sweep("gathering_band", 1 / 3)       # the shipped arm (R-16)
+GATHERING_OFF = DEFAULT_FIXTURES.sweep("gathering_band", None)  # the control and the revert
+from ..decision import assemble
+from ..decision.choose import occasion_of
+from ..decision.options import opening_set
+from ..loop.driver import SeasonDriver
+from ..queries import person_q, world_q
+from ..state.carriers import Claim, Office, Rung, Tenure
+from ..state.world import World
+
+_WRONGS = ("record.forged", "exchange.made", "transfer.made")     # `test_aggrieved.py`'s three deed kinds (each scores against `doctrine`)
+REALM, TOWN, SEAT, LORD_SEAT, MAYOR, LORD = "r_realm", "r_town", "off_town_mayor", "off_realm_lord", "p_mayor", "p_lord"
+
+
+def _town(n: int, wronged: int, fx=GATHERING_ON, weights: dict | None = None) -> World:
+    """`n` persons standing in the town, the first `wronged` of them holding the three wrongs by the mayor at the full confidence at tick 0; the mayor's seat is the town's
+    and he and the lord (whose seat is the realm's, so a petition has a lord to go to) stand in the realm, outside the town's purview. Each man is told who holds the seats."""
+    w = World(world_seed=1, fixtures=fx)
+    w.rungs[REALM], w.rungs[TOWN] = Rung(REALM, "realm"), Rung(TOWN, "settlement")
+    w.add_tenure(Tenure("t_town_in", TOWN, REALM, "contain", 0))
+    w.offices[SEAT] = Office(SEAT, "Mayor of the Town", TOWN, ["issue"], faction="Valorsmark")
+    w.offices[LORD_SEAT] = Office(LORD_SEAT, "Lord of the Realm", REALM, ["issue"], faction="Valorsmark")
+    for pid, seat in ((MAYOR, SEAT), (LORD, LORD_SEAT)):
+        place_person(w, pid, pid, REALM)
+        w.add_tenure(Tenure(f"t_{pid}_seat", pid, seat, "hold", 0))
+    for i in range(n):
+        p = place_person(w, f"p_{i:02d}", f"townsman {i}", TOWN, weight=(weights or {}).get(i, 1))
+        p.pursuits = {"doctrine": 5}
+        if i < wronged:
+            for k, kind in enumerate(_WRONGS):
+                p.ledger.append(Claim(f"c_{i}_{k}", p.id, MAYOR, kind, True, 0, "firsthand", fx.get("confidence_default"), "own", 0))
+    seed_seat_news(w)
+    return w
+
+
+def _gathered(w: World) -> dict:
+    """`{person id: the ids his questions carry under the name `gathering`}`, for every person carrying any."""
+    out = {}
+    for pid, p in w.persons.items():
+        ids = {i for q in world_q.questions_for(w, p) for i, n in q.occasions if n == "gathering"}
+        if ids:
+            out[pid] = ids
+    return out
+
+
+def test_six_wronged_of_ten_are_asked_and_five_of_twenty_are_not():
+    """The dose: ten under one seat, six wronged (share 0.6): the six and only the six carry the occasion, each with the mayor and the town, and `petition` forms on the
+    mayor and `riot` on the town, both answering it; five wronged of twenty (0.25, under the band): none does. With the band `None` nobody does in either town."""
+    checked = 0
+    w = _town(10, 6)
+    assert world_q.aggrieved_share(w, SEAT) == (0.6, tuple(f"p_{i:02d}" for i in range(6)))
+    got = _gathered(w)
+    assert got == {f"p_{i:02d}": {MAYOR, TOWN} for i in range(6)}, got
+    for pid in got:
+        p = w.persons[pid]
+        q = world_q.questions_for(w, p)[0]
+        formed = opening_set(p, assemble(p, q, 12), q, w.fixtures)
+        rises = [c for c in formed if c.verb == "riot" and c.subject == TOWN]
+        assert rises and occasion_of(p, rises[0], q, w.fixtures)[:2] == (TOWN, "gathering"), formed
+        assert any(c.verb == "petition" and c.subject == MAYOR and (c.operands or {}).get("to") == LORD for c in formed), formed
+        checked += 1
+    assert not _gathered(_town(20, 5)) and world_q.aggrieved_share(_town(20, 5), SEAT)[0] == 0.25
+    checked += 1
+    off = GATHERING_OFF
+    assert not _gathered(_town(10, 6, off)) and not _gathered(_town(20, 5, off))
+    assert checked >= 2 + 1
+
+
+def test_cloning_the_people_leaves_the_share_unchanged():
+    """Weight in numerator and denominator alike: doubling every person under the seat leaves the share at 0.6; adding unaggrieved persons lowers it; one cohort of weight
+    4 alone wronged under a seat of weight 8 reads 0.5 and opens nothing (`gathering_floor`: one ledger is no gathering)."""
+    assert world_q.aggrieved_share(_town(10, 6), SEAT)[0] == world_q.aggrieved_share(_town(20, 12), SEAT)[0] == 0.6
+    assert world_q.aggrieved_share(_town(15, 6), SEAT)[0] < 0.6
+    heavy = _town(5, 1, weights={0: 4})
+    share, counted = world_q.aggrieved_share(heavy, SEAT)
+    assert (share, counted) == (0.5, ("p_00",)), (share, counted)
+    assert share >= heavy.fixtures.get("gathering_band") and not _gathered(heavy)
+
+
+def test_aggrieved_share_falls():
+    """Fade on, no new deed: read at each later tick, the share never rises and returns to 0 (the deposit decays away); with fade off (a stored confidence, the reading
+    that would make the share a ratchet) the Query refuses."""
+    full = DEFAULT_FIXTURES.get("confidence_default") // DEFAULT_FIXTURES.claim_decay()
+    on, off = _town(10, 6), _town(10, 6, GATHERING_ON.sweep("grievance_fades", False))
+    faded = []
+    for tick in range(full + 2):
+        on.tick = tick
+        faded.append(world_q.aggrieved_share(on, SEAT)[0])
+    checked = 0
+    for a, b in zip(faded, faded[1:]):
+        assert b <= a, faded
+        checked += 1
+    assert checked >= 3 and faded[0] == 0.6 and faded[-1] == 0.0, faded
+    with pytest.raises(ValueError):      # read at the deposit it would be the ratchet clause 3 refuses: the Query refuses it (holonic 22.4 clause 4: faded confidence only)
+        world_q.aggrieved_share(off, SEAT)
+
+
+def test_gathering_reaches_only_the_counted():
+    """Past the band, the questions of every person not counted -- the mayor and the lord among them -- are equal object for object with the band set and `None`; a
+    counted person's differ by the classed referents and the occasions only. The mayor never reads the share."""
+    on, off = _town(10, 6), _town(10, 6, GATHERING_OFF)
+    counted = set(world_q.aggrieved_share(on, SEAT)[1])
+    assert len(counted) == 6, counted
+    checked = 0
+    for pid in on.persons:
+        a, b = world_q.questions_for(on, on.persons[pid]), world_q.questions_for(off, off.persons[pid])
+        if pid in counted:
+            assert a != b, pid
+            assert [replace(q, classes=(), occasions=()) for q in a] == [replace(q, classes=(), occasions=()) for q in b], pid
+        else:
+            assert a == b, pid
+        checked += 1
+    assert checked >= 12 and MAYOR not in counted and world_q._gathered_at(on, on.persons[MAYOR]) == ()
+
+
+def test_gathering_writes_nothing():
+    """One season of the town past the band in which every person holds (chooses nothing) ends with the content hash of the switch-off arm, and the counted were asked
+    (their views carried the occasion at the barrier): the crossing emits no Event and writes no state."""
+    asked: set = set()
+
+    def holding(p, v, s, ask):
+        if any(n == "gathering" for q in v.questions for _, n in q.occasions):
+            asked.add(p.id)
+        return []
+    hashes = []
+    for fx in (GATHERING_ON, GATHERING_OFF):
+        w = _town(10, 6, fx)
+        SeasonDriver(w).season(holding, question=None, contest_max_depth=w.fixtures.get("contest_max_depth"))
+        hashes.append(w.content_hash())
+    assert asked == {f"p_{i:02d}" for i in range(6)}, asked
+    assert hashes[0] == hashes[1]

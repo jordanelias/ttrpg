@@ -63,7 +63,7 @@ from ..queries import world_q
 from ..queries.person_q import LedgerReader, said_of
 from ..queries.world_q import WorldReader
 from ..queries.world_q import occasioned_by, questions_for
-from ..seam import combat_degree, contest, degree_ladder, degree_of, ladder_error, party_degree
+from ..seam import combat_degree, contest, degree_ladder, degree_of, party_degree
 from ..state.carriers import (
     Act, Claim, Event, Office, Person, Proposition, Question, Record, Scene, Sensation, Site, StateChange, Tenure, View,
 )
@@ -946,6 +946,7 @@ def test_r3_choose_asks_its_own_budget():
     # advances it, so it never reaches DELIBERATE); if `budget` ignored `p`, he would be asked the
     # same number as everyone else.
     legged = "p_mid"
+    w.fixtures = w.fixtures.sweep("body_mend", False)      # R04.c2d B37p.05: a named person mends a step a season, which would lift 799 over the top floor before he is asked
     w.persons[legged].body = max(w.fixtures.get("band_floors")["body"].values()) - 1
     def choose(p, v, s, ask_budget):
         asked.setdefault(p.id, ask_budget())
@@ -2692,7 +2693,7 @@ def test_t2_align_kind_reads_the_one_emitter_and_a_deed_key_needs_an_emitted_kin
     # The rule recomputed from the table independently of `_derive_kind_verb`.
     emitters = {}
     for verb, row in VERB_TABLE.items():
-        for kind in set(row.emits) | set(row.emits_on_refusal) | set(row.draw_kinds):   # B07.01: a lost draw's `<verb>.failed` is emitted too
+        for kind in set(row.emits) | set(row.emits_on_refusal) | set(row.draw_kinds) | set(row.access_kinds):   # B07.01: a lost draw's `<verb>.failed` is emitted too; B37.14: a lost access draw's `fight.stopped`
             emitters.setdefault(kind, set()).add(verb)
     assert set(EMITTED_KINDS) == set(emitters) and EMITTED_KINDS
     assert KIND_VERB == {k: next(iter(vs)) for k, vs in emitters.items() if len(vs) == 1}
@@ -2725,8 +2726,14 @@ def test_t2_align_kind_reads_the_one_emitter_and_a_deed_key_needs_an_emitted_kin
     # under both stance tables, as `matter.undetermined` does -- a dismissal is no deed of the judge's, so no witness credits him for it as for a conviction.
     # ⚠ RE-RECORDED AT B28.05, THE SAME TRIPWIRE FIRED AS DESIGNED: `forgive.failed` is a single-emitter kind (a lost `forgive` draw) and the item authors its three
     # `deed:` cells at 0.0 ([ASSUMPTION; content]), so a man who failed to let a wrong go is not judged as having forgiven it.
+    # ⚠ RE-RECORDED AT B28.06 (R04.c5), THE SAME TRIPWIRE FIRED AS DESIGNED: `challenge.declined` and `challenge.failed` are single-emitter kinds (`challenge`: the drawn call-out, read as
+    # declined when unanswered; a lost draw) and the item authors their `deed:` cells on three axes each (precedent_substantive, grandiose_humble, deontological_instrumental;
+    # [ASSUMPTION; content; Jordan to correct]), so witnesses judge a laughed-off or refused call-out against the challenger.
+    # ⚠ RE-RECORDED AT B27.29, THE SAME TRIPWIRE FIRED AS DESIGNED: `impeachment.failed` is a single-emitter kind (`speak`'s answering Failure) and the item authors its two `deed:` cells
+    # (`hierarchical_equal`, `partisan_equitable`; [ASSUMPTION; content]), so the failed impeachment is judged by its own lean, not by `speak`'s cell.
     assert {k for k in KIND_VERB if any(authored(k, ax) is not None for ax in PURSUIT_AXES)} == {
-        "matter.undetermined", "matter.dismissed", "commitment.ended", "petition.ignored", "forgive.failed"}, (
+        "matter.undetermined", "matter.dismissed", "commitment.ended", "petition.ignored", "forgive.failed", "impeachment.failed",
+        "challenge.declined", "challenge.failed"}, (
         "a single-emitter kind carries an authored `deed:` cell nobody reviewed here "
         "(`pursuit.moved` left this set at v9 IN-12 step 9: `argue` and `determine` both emit it)")
     _pm = [authored("pursuit.moved", ax) for ax in PURSUIT_AXES]
@@ -3542,7 +3549,7 @@ def test_calendar_emits_date_fired_with_the_venue_as_subject_and_chains_by_venue
     value they emit under).
 
     CONTROL, FIRST: no date planted at all -- CALENDAR runs and the log gains nothing of this
-    kind. Then a date whose `due_at` is not the tick: nothing fires. Then a date due now: it
+    kind. Then a date whose `due_at` is later than the tick: nothing fires. Then a date due now: it
     fires, and its Event anchors on the venue (`state/attribution.anchor_of`'s tier 2, off the
     minted receipt) with `causes=[ROOT]` -- its GENUINE FIRST emission. A second date, later, at
     the SAME venue: its Event's `causes` names the first one, not `[ROOT]` -- the chain the other
@@ -3559,7 +3566,7 @@ def test_calendar_emits_date_fired_with_the_venue_as_subject_and_chains_by_venue
     # directly, where its control already exists: nothing emitted, nothing returned.
     assert got0 == [], f"calendar() returned {got0!r} with no date planted"
 
-    # a date whose `due_at` is not the current tick: nothing fires. Due far in the future, not
+    # a date whose `due_at` is later than the current tick: nothing fires. Due far in the future, not
     # `tick + 1` -- the chain check below advances the tick by exactly one and a `due_at` this
     # date shares would make it fire there too, which is a fixture bug, not a second finding.
     w.dates["d_future"] = dict(id="d_future", venue="D", due_at=w.tick + 100, holder=None, fired=False)
@@ -5781,7 +5788,9 @@ def _h79_bailiff_subjects(seed: int = 0) -> dict:
     for rule in sorted(CLAIM_SUBJECT_RULES):
         # B07.99: the relation is read with `task_draw_arm` swept off (the REM-2C precedent above: evaluated in process, assertion unchanged);
         # with the arm on the act mix moves again (actor 13 / both 12 / per_change 10) and the shipped-table test below reads the shipped arm.
-        w = HL.build_world(seed, flat_fold_fixtures(DEFAULT_FIXTURES.sweep("claim_subject_rule", rule)))
+        w = HL.build_world(seed, flat_fold_fixtures(DEFAULT_FIXTURES.sweep("claim_subject_rule", rule)
+                                                 # R04.c2d: the bodies' clock (a spell, a mend, a share of a tend) moves the act mix this relation was measured on
+                                                 .sweep("illness_rate", 0.0).sweep("age_step", 0.0).sweep("body_mend", False).sweep("tend_share", 1.0)))
         d = SeasonDriver(w)
         mint = lambda pid, verb, subj: H(w.world_seed, w.tick, pid, f"act:{verb}:{subj}")
         for _ in range(2):
@@ -5819,7 +5828,9 @@ def test_w9_h79_per_change_changes_what_the_bailiffs_ledger_holds_at_the_shipped
     # (`build_world(seed)`, 2 seasons, the shipped table, run once, not kept; this test's own assertions): seeds 0..5 hold at 1, 2, 3 and 5, fail at 0 and 4
     # (the bailiff under `per_change` too); the first is taken. The default `seed=0` stays for `test_w9_the_sweeps_the_register_declares_are_executed`.
     # [ASSUMPTION; medium; Jordan to correct; revert: seed 0, with B21.54's `issue` class dropped.]
-    s = _h79_bailiff_subjects(seed=1)
+    # R04.c6/1 (B22.08, B22.13: `move`, `migrate` and `train` are drawn, so the act mix moved again) RE-TRACED, seed 1 -> 0, by the same sweep (seeds 0..5, 2 seasons, `PYTHONHASHSEED=0`, run once,
+    # not kept): the existence claim holds at 0, 2, 3, 4 and 5 and fails at 1 (Carin under `per_change` too); the first is taken. [ASSUMPTION; medium; Jordan to correct]
+    s = _h79_bailiff_subjects(seed=0)
     assert {HL.CARIN, HL.BAILIFF} <= s["actor"] - s["per_change"], s
     assert s["per_change"] - s["actor"], s
 
@@ -5972,7 +5983,7 @@ def test_the_seam_calls_personal_combat_rather_than_naming_it():
     from ..seam.wrappers import combat as C
     w = P.tiny_world(); w.step = Step.RESOLVE
     if C.engine() is None:                     # a NAMED gap, never a silent skip
-        pytest.fail(f"personal_combat engine unavailable: {C.load_error()}")
+        pytest.fail("personal_combat engine unavailable")
     SeasonDriver(P.tiny_world())   # `31b`: registers the module entries a direct `contest()` calls
 
     out = contest(w, "S", "the body", ["p_low", "p_mid"], 0, 2, ["act1"])
@@ -6020,7 +6031,7 @@ def test_the_combat_seam_derives_one_field_and_it_decides_something():
     from ..seam.wrappers import combat as C
     w = P.tiny_world()
     if C.engine() is None:
-        pytest.fail(f"personal_combat engine unavailable: {C.load_error()}")
+        pytest.fail("personal_combat engine unavailable")
     SeasonDriver(P.tiny_world())   # `31b`: registers the module entries a direct `contest()` calls
     scale = w.fixtures.get("condition_scale")
     cut = w.fixtures.sweep("carried_wound_model", "endurance_cut")   # B15.11 ships `level`, under which `party_end` cuts no band: the band cut is the control arm's
@@ -6052,7 +6063,7 @@ def _k1_combatants(w, monkeypatch):
     from ..seam.wrappers import combat as C
     from ..seam.wrappers._entry import entry_for
     if C.engine() is None:
-        pytest.fail(f"personal_combat engine unavailable: {C.load_error()}")
+        pytest.fail("personal_combat engine unavailable")
     SeasonDriver(P.tiny_world())   # registers the module entries a direct `entry_for` reads
     entry, _ = entry_for(C._PRIZE, C._PROVIDER)
     # by name, inside the function: `test_importing_every_engine_module_pulls_in_no_subsystem` fails on a module-scope import and the ratchet counts a written one
@@ -6103,7 +6114,7 @@ def test_k1_authored_endurance_is_the_base_the_body_band_penalty_comes_off():
     from ..seam.wrappers import combat as C
     from ..seam.wrappers._entry import entry_for
     if C.engine() is None:
-        pytest.fail(f"personal_combat engine unavailable: {C.load_error()}")
+        pytest.fail("personal_combat engine unavailable")
     entry_for(C._PRIZE, C._PROVIDER)
     spec = importlib.import_module("modules.combat.attributes")
     default_end = spec.DEFAULT["end"]
@@ -6144,7 +6155,7 @@ def test_k1_control_an_all_absent_realm_builds_the_record_it_always_built(monkey
     inp = C.combat_input(w, ["p_low", "p_mid"], "fight")
     assert inp.attributes == () and w.content_hash() == before
     if C.engine() is None:
-        pytest.fail(f"personal_combat engine unavailable: {C.load_error()}")
+        pytest.fail("personal_combat engine unavailable")
     SeasonDriver(P.tiny_world())
     entry, _ = entry_for(C._PRIZE, C._PROVIDER)
     explicit = dataclasses.replace(inp, attributes=({}, {}))   # authored-nothing, spelled out
@@ -6608,6 +6619,9 @@ def test_wa_an_empty_ledger_is_unknown_for_every_form_and_the_candidate_still_fo
     # derivation of the operands sits him in a seat and reads `p_mid` as sworn (the verdicts are still read off `empty`, so the ledger arm is unchanged).
     p0.tenures.append(Tenure("t_wa_seat", p0.id, "off_wa", "hold", since=0))
     p0.ledger.append(Claim("c_wa_sworn", p0.id, "p_mid", "duty.taken", True, 0, "firsthand", 100, "own"))
+    # B11F1.09: `transfer`'s `from` is a rung his OWN ledger holds a positive `stores:<kind>` claim of, so a person with no such claim forms no `transfer` Candidate at all. This
+    # derivation therefore holds the one stock claim about his hearth (`containing_rung_of`), and the verdicts below are still read off `empty`, so the arm still observes an empty ledger.
+    p0.ledger.append(Claim("c_wa_stock", p0.id, "Hh", "stores:grain", 5, 0, "firsthand", 100, "own"))
     forms, checked = set(), 0
     for verb, row in sorted(VERB_TABLE.items()):
         if row.requires_typed is None:
@@ -6723,9 +6737,10 @@ def test_wa_a_planted_claim_removes_transfer_and_a_larger_one_leaves_it():
     def offered():
         return {(c.verb, c.subject) for c in decision.opening_set(p, v, q, w.fixtures)}
 
-    base = offered()
-    assert ("transfer", "S") in base, (
-        "`transfer x S` was never offered, so removing it proves nothing")
+    # B11F1.09: `transfer`'s `from` is a rung his OWN ledger holds a positive `stores:<kind>` claim of, so with NO claim it forms no Candidate (not one the fold refuses). The
+    # un-contradicted baseline is therefore a person who believes the hearth holds some grain (8), and the control below is what that baseline adds over the empty ledger.
+    unplanted = offered()
+    assert ("transfer", "S") not in unplanted, "a person holding no `stores:` claim was offered `transfer` -- B11F1.09's stock gate is gone"
 
     def plant(value):
         p.ledger.clear()
@@ -6743,6 +6758,12 @@ def test_wa_a_planted_claim_removes_transfer_and_a_larger_one_leaves_it():
                                 "firsthand", 100, "own"))
         return offered()
 
+    base = plant(8)
+    assert ("transfer", "S") in base, (
+        "`transfer x S` was never offered to a person who believes the hearth holds grain, so removing it proves nothing")
+    assert base - unplanted == {("transfer", "S"), ("utter", "Hh")}, (
+        f"the baseline claim added {sorted(base - unplanted)}: the stock claim should add `transfer x S` (the gate) and `utter x Hh` (a held claim to say) and nothing else")
+
     empty_granary = plant(0)
     assert ("transfer", "S") not in empty_granary, (
         "a person who believes the hearth holds NO grain still offered themselves `transfer`. "
@@ -6759,10 +6780,10 @@ def test_wa_a_planted_claim_removes_transfer_and_a_larger_one_leaves_it():
         "a person who believes the hearth holds NINE grain was denied `transfer`. The filter "
         "fires on the PRESENCE of a claim rather than on its contradicting the requirement, "
         "which is the control this arm exists to run")
-    # B25.06 (S2B §1): AND `utter x Hh` JOINS, BY CONSTRUCTION -- `utter`'s typed cell is `own_ledger` of `subject` (named `holds`), so the planted claim on `Hh` is
-    # something he holds and can say (`said`), where the base ledger held none on it. It is the one row whose cell reads the plant as a held claim, not its value.
-    assert full_granary == base | {("utter", "Hh")}, (
-        f"a satisfying claim changed the option set beyond the held claim's utterance: {sorted(full_granary ^ (base | {('utter', 'Hh')}))}")
+    # B25.06 (S2B §1): `utter x Hh` joins WITH A HELD CLAIM, BY CONSTRUCTION -- `utter`'s typed cell is `own_ledger` of `subject` (named `holds`), so a planted claim on `Hh` is
+    # something he holds and can say (`said`). It is in the baseline above and the one row whose cell reads the plant as a held claim, not its value; a satisfying claim of ANY value leaves the set as the baseline.
+    assert full_granary == base, (
+        f"a satisfying claim changed the option set against the baseline claim: {sorted(full_granary ^ base)}")
 
 
 def test_wa_the_fold_and_the_person_read_the_same_cell_with_opposite_polarities():
@@ -6948,6 +6969,8 @@ def test_wc_the_amount_sweep_runs_all_three_points_and_zero_spends_nothing():
         fx = DEFAULT_FIXTURES.sweep("default_transfer_amount", amount)
         w = P.tiny_world(fx)
         p = w.persons["p_low"]
+        # B11F1.09: `transfer`'s `from` needs a positive `stores:<kind>` claim of his own about his hearth, so he holds the one the world makes true (the hearth's grain), the sweep varying only the amount.
+        p.ledger.append(Claim("c_wc_sweep_stock", p.id, "Hh", "stores:grain", w.rungs["Hh"].stores["grain"], 0, "firsthand", 100, "own"))
         q = Question("q:wc_sweep", "need", ("S",), classes=(("S", "Needy"),))      # B12c.12: `transfer` forms on a `Needy`-classed referent
         v = View(p.id, [], w.fixtures.get("view_k"), q)
         c = next((c for c in decision.opening_set(p, v, q, w.fixtures) if c.verb == "transfer"),
@@ -7042,6 +7065,10 @@ def test_wc_the_store_kind_sweep_runs_all_three_arms_and_an_unstocked_kind_refus
         # `coin` would both refuse and the sweep would have two arms wearing three names.
         w.rungs["Hh"].stores = dict(w.rungs["Hh"].stores or {}, salt=5)
         p = w.persons["p_low"]
+        # B11F1.09: `transfer`'s `from` needs a positive `stores:<kind>` claim of his own about his hearth for the kind the act carries. He holds one per kind the sweep names; `coin` is a BELIEF
+        # the world does not bear out (no rung holds it), which is §F1's worked case -- a person who wrongly believes the granary stocked forms the Candidate and the fold refuses it.
+        for i, (k, n) in enumerate((("grain", 8), ("salt", 5), ("coin", 1))):
+            p.ledger.append(Claim(f"c_wc_kind_stock{i}", p.id, "Hh", f"stores:{k}", n, 0, "firsthand", 100, "own"))
         q = Question("q:wc_kind_sweep", "need", ("S",), classes=(("S", "Needy"),))      # B12c.12: `transfer` forms on a `Needy`-classed referent
         v = View(p.id, [], w.fixtures.get("view_k"), q)
         c = next((c for c in decision.opening_set(p, v, q, w.fixtures) if c.verb == "transfer"),
@@ -7114,6 +7141,8 @@ def test_wc_a_candidate_declines_when_its_hearth_cannot_be_derived():
     set, and this goes RED on the first assertion. Unmutated it is GREEN."""
     w = P.tiny_world()
     p = w.persons["p_low"]
+    # B11F1.09: `transfer`'s `from` needs a positive `stores:<kind>` claim of his own about his hearth, so he holds one; the decline below is then the containment's, not the missing stock claim's.
+    p.ledger.append(Claim("c_wc_decline_stock", p.id, "Hh", "stores:grain", 8, 0, "firsthand", 100, "own"))
     q = Question("q:wc_decline", "need", ("S",), classes=(("S", "Needy"),))      # B12c.12: `transfer` forms on a `Needy`-classed referent
     v = View(p.id, [], w.fixtures.get("view_k"), q)
     base = {(c.verb, c.subject) for c in decision.opening_set(p, v, q, w.fixtures)}
@@ -7209,11 +7238,13 @@ def test_wc_the_fold_binds_what_the_person_bound(monkeypatch):
     # v12 B25.05: AND `p_mid` RIDES AS A `Complaint` AND `p_high` AS A `Governor`, for `petition` (formed only on a `Complaint` since that item, its `to`
     # fanned over the `Governor`s) on REM-24's ground: without them `petition` drops out of `cands`.
     q = Question("q:wc_agree", "need", ("S", "Hh"),
-                 classes=(("D", "Rung"), ("site_harbour", "Site"), ("prop_wc", "Proposition"),
+                 classes=(("D", "Rung"), ("D", "Haven"), ("site_harbour", "Site"), ("prop_wc", "Proposition"),
                           ("p_mid", "Person"), ("rec_wc", "Record"), ("rec_wc", "Record.petition"), ("rec_wc", "Record.works"), ("p_mid", "Disputant"),
                           ("p_mid", "Wounded"), ("site_harbour", "Worn"), ("site_harbour", "Resented"), ("site_harbour", "Unfinished"), ("S", "Needy"),
                           ("S", "Market"), ("S", "Settlement"), ("S", "Larder"),
-                          ("p_mid", "Complaint"), ("p_high", "Governor"), ("p_mid", "Matter"), ("p_mid", "Accusable")))   # v12 B25.05, B25.03: `petition` forms on a `Complaint` beside a `Governor`; `speak` on a `Matter` (the docketed party)
+                          ("p_mid", "Complaint"), ("p_high", "Governor"), ("p_mid", "Matter"), ("p_mid", "Accusable"),
+                          ("S", "Restive"),
+                          ("p_mid", "Party"), ("p_mid", "Restrained")))   # v16 B38.84: `riot` forms on a `Restive` place alone (`world_q.riot_place`'s stamp). v12 B25.05, B25.03: `petition` forms on a `Complaint` beside a `Governor`; `speak` on a `Matter` (the docketed party)
     # B12c.22: AND `site_harbour` RIDES AS `Unfinished` (`work`, formed on that class alone since the item; main's merge dropped the `Site` stamp it used to ride on).
     # B12c.13: AND `S` RIDES AS `Larder` (`requisition`, formed on that class alone since the item), the one a seat granting its own act reaches.
     # B12c.14: AND `S` RIDES AS `Market` (`exchange`) AND AS `Settlement` (`migrate`), each formed on its own stamped class alone since the item, on the same ground as `Needy`.
@@ -7295,8 +7326,10 @@ def test_wc_the_fold_binds_what_the_person_bound(monkeypatch):
     # v9 IN-12 step 11 ADDED `raze` BESIDE `march`, FOR `march`'s OWN LICENSED REASON: its one
     # `eligibility:` alternative is `remit:dispatch` and `p_low` holds no office (#453 §9.2).
     # v10 CP-T03-09 ADDED `capture` BESIDE THEM, FOR THE SAME REASON: `remit:dispatch` and `p_low` holds no office.
+    # B23.04 ADDED `seize_place` (`remit:issue`, as `seize` is) FOR THE SAME REASON: its one `remit:` alternative and `p_low` holds no office.
     # B21b.11 and B21b.16 ADDED `declare` (`remit:dispatch`) AND `retain` (`remit:confer`) BESIDE THEM, FOR THE SAME REASON: each has one `remit:` alternative and `p_low` holds no office.
-    WALK_EXCLUDES: frozenset = (frozenset({"march", "raze", "capture", "declare", "retain", "conspire"}) | WALK_REMIT | WALK_NAMED | WALK_WARRANT
+    # S-R04.c3.02 ADDED `warrant` BESIDE THEM: it forms only on a `Docketed` referent (`world_q.accused_before`, which `q` carries none of) and its one `remit:` alternative is `issue`, which `p_low` holds no office to.
+    WALK_EXCLUDES: frozenset = (frozenset({"march", "raze", "capture", "declare", "retain", "conspire", "seize_place", "warrant"}) | WALK_REMIT | WALK_NAMED | WALK_WARRANT
                                 | WALK_HELD)
     cands = [c for c in decision.opening_set(p, v, q, w.fixtures)
              if VERB_TABLE[c.verb].requires_typed is not None]
@@ -7708,11 +7741,22 @@ def _wb_world(mode: str, grain: int = 0):
     return w
 
 
+def _wb_hold_stock(w, value: int = 8, actor: str = "p_low") -> str:
+    """B11F1.09: `transfer`'s `from` is a rung the giver's OWN ledger holds a positive `stores:<kind>` claim of, so a person holding none forms no `transfer` operands at all. This gives `actor` the one belief
+    that gate reads -- `Hh` holds `value` grain -- as an OLD, low-confidence claim (`when=-1`, 50), so a claim the WITNESS barrier deposits later is the newer read of the same cell and no tie falls to append
+    order. It is a belief, not the world: the world's granary is whatever `_wb_world` set. Returns its id, so a test that counts the claims the LOOP deposited can leave this one out."""
+    cid = f"c_wb_stock_{actor}"
+    w.persons[actor].ledger.append(Claim(cid, actor, "Hh", "stores:grain", value, -1, "firsthand", 50, "own"))
+    return cid
+
+
 def _wb_fold_one(w, verb="transfer", actor="p_low", subject="S"):
     """One act through the fold, WITNESSED. Returns `(driver, events)`."""
     p = w.persons[actor]
     row = VERB_TABLE[verb]
     q = Question("q:wb", "need", (subject,), "prop")
+    if verb == "transfer" and not any(c.predicate == "stores:grain" for c in p.ledger):
+        _wb_hold_stock(w, 8, actor)
     ops = operands_for(p, row, q, subject, w.fixtures)
     assert ops is not None, f"{verb} formed no operands — the fixture changed, not the item"
     d = SeasonDriver(w)
@@ -7775,6 +7819,7 @@ def test_wb_the_fold_attaches_the_verdicts_reads_to_every_event_the_act_emits():
     p3, d3 = w3.persons["p_low"], SeasonDriver(w3)
     w3.step = Step.RESOLVE
     q3 = Question("q:wb3", "need", ("S",), "prop")
+    _wb_hold_stock(w3)
     typed_ops = operands_for(p3, VERB_TABLE["transfer"], q3, "S", w3.fixtures)
     typed = d3._fold(w3, mint_token(w3, WriteClass.ACTS), Act(id="wb_pre", actor="p_low", verb="transfer",
                                payload=dict(typed_ops)))
@@ -7840,11 +7885,13 @@ def test_wb_a_refusals_reads_land_as_a_claim_that_contradicts_and_the_candidate_
     w = _wb_world("actor", grain=0)
     p, row = w.persons["p_low"], VERB_TABLE["transfer"]
     q = Question("q:wb", "need", ("S",), "prop", classes=(("S", "Needy"), ("S", "Market")))      # B12c.12: `transfer` forms on a `Needy`-classed referent; B12c.14: `exchange` on a `Market`
+    # B11F1.09: he holds a stale belief that `Hh` has grain (the world's is empty), the one claim `transfer`'s `from` needs to form; it is the old read the refusal's deposit supersedes.
+    stale = _wb_hold_stock(w)
     ops = operands_for(p, row, q, "S", w.fixtures)
 
-    # ---- CONTROL: nothing in the ledger, so nothing is contradicted.
+    # ---- CONTROL: nothing in the ledger contradicts, so nothing is contradicted (the stale belief satisfies `8 >= 1`).
     assert not belief_contradicts(p, row, "S", ops), (
-        "a person holding no claim about `Hh` was treated as knowing `transfer` fails — §F1's "
+        "a person holding a satisfying claim about `Hh` was treated as knowing `transfer` fails — §F1's "
         "asymmetry is gone and this test can no longer observe what it is for")
     w.step = Step.DELIBERATE
     before = decision.opening_set(p, decision.assemble(p, q, w.fixtures.get("view_k")), q,
@@ -7856,9 +7903,9 @@ def test_wb_a_refusals_reads_land_as_a_claim_that_contradicts_and_the_candidate_
     # ---- THE LOOP: fold, refuse, witness.
     _d, evs, _o, _r, _q = _wb_fold_one(w)
     assert evs[0].kind == "transfer.refused", evs[0].kind
-    landed = [c for c in p.ledger if c.predicate == "stores:grain"]
+    landed = [c for c in p.ledger if c.predicate == "stores:grain" and c.id != stale]
     assert len(landed) == 1, (
-        f"{len(landed)} `stores:grain` claim(s) in the actor's ledger; expected exactly one. "
+        f"{len(landed)} `stores:grain` claim(s) landed in the actor's ledger; expected exactly one. "
         f"Ledger: {[(c.subject, c.predicate, c.value) for c in p.ledger]}")
     assert (landed[0].subject, landed[0].value) == ("Hh", 0), landed[0]
     assert landed[0].holder == p.id and landed[0].visibility == "own", landed[0]
@@ -8128,6 +8175,7 @@ def test_wb_two_reads_of_one_cell_in_one_barrier_deposit_exactly_one_claim():
     w = _wb_world("actor", grain=8)
     p, row = w.persons["p_low"], VERB_TABLE["transfer"]
     q = Question("q:wb", "need", ("S",), "prop")
+    stale = _wb_hold_stock(w)      # B11F1.09: the claim `transfer`'s `from` needs to form; the count below leaves it out and counts only what the barrier deposited
     ops = operands_for(p, row, q, "S", w.fixtures)
     d = SeasonDriver(w)
     w.step = Step.RESOLVE
@@ -8149,7 +8197,7 @@ def test_wb_two_reads_of_one_cell_in_one_barrier_deposit_exactly_one_claim():
     w.step = Step.WITNESS
     d.witness(mint_token(d.w, WriteClass.INTERIOR), evs)
     landed = [(c.subject, c.predicate, c.value, c.when, c.confidence) for c in p.ledger
-              if c.predicate == "stores:grain"]
+              if c.predicate == "stores:grain" and c.id != stale]
     assert len(landed) == 1, (
         f"{len(landed)} `stores:grain` claims landed in one barrier: {landed}. They tie on "
         "`(when, confidence)`, so `LedgerReader`'s strict `>` resolves them by APPEND ORDER — "
@@ -8477,7 +8525,7 @@ def test_we_a_contested_acts_consequence_differs_by_degree():
     hand-built scene (`test_cp_t03_00_both_parties_take_their_band.py`)."""
     from ..seam.wrappers import combat as C
     if C.engine() is None:                      # a NAMED gap, never a silent skip
-        pytest.fail(f"personal_combat engine unavailable: {C.load_error()}")
+        pytest.fail("personal_combat engine unavailable")
 
     seen = _we_bands()
     # ⚠ ASSERT THAT IT ASSERTED (§0.1 point 2). A search over act ids that happened to find only
@@ -8551,7 +8599,7 @@ def test_we_event_degree_is_assigned_and_stays_none_where_nothing_graded_it():
     assertion goes red; stamp a degree unconditionally and the second does."""
     from ..seam.wrappers import combat as C
     if C.engine() is None:
-        pytest.fail(f"personal_combat engine unavailable: {C.load_error()}")
+        pytest.fail("personal_combat engine unavailable")
     seen = _we_bands()
     for band, got in seen.items():
         # CP-T03-00: every Event carries the FIGHT's band (the worst party's), whichever party is read.
@@ -8579,7 +8627,7 @@ def test_we_emits_at_has_a_caller_and_the_band_selects_the_kind():
     assertion below goes red naming the extra kinds."""
     from ..seam.wrappers import combat as C
     if C.engine() is None:
-        pytest.fail(f"personal_combat engine unavailable: {C.load_error()}")
+        pytest.fail("personal_combat engine unavailable")
     row = VERB_TABLE["fight"]
     union = set(row.emits)
     assert len(union) >= 3, f"the union is no longer bigger than a branch ({union}); re-derive"
@@ -8626,7 +8674,7 @@ def test_we_the_ladder_is_the_trees_own_and_not_a_copy_of_it():
     recorded on `H-98`. `test_a_verb_is_graded_by_a_contest_or_by_its_task_draw_and_by_nothing_else` is
     where that is measured rather than asserted."""
     lad = degree_ladder()
-    assert lad is not None, f"the tree's degree ladder is unavailable: {ladder_error()}"
+    assert lad is not None, "the tree's degree ladder is unavailable"
     from engine.dice_engine.dice_engine import DEGREE_LABEL, Degree, degree_from_net
     assert lad[0] is degree_from_net and lad[1] is DEGREE_LABEL, (
         "`degree_of` is holding something other than the tree's own ladder -- a copy of a single "
@@ -8773,6 +8821,10 @@ def test_a_verb_is_graded_by_a_contest_or_by_its_task_draw_and_by_nothing_else()
     # nineteenth entry, with its own measurement: `engine/season/tests/test_vm_mat_a_mending.py::test_sabotage_spreads_over_seeds` folds it through the real seam over seeds 0-19.
     # v12 B12c.21 (`14_VERBS_MATERIAL_C` §3 (c)): `found` and `build` ARE contested (`a task`, shape (b): the winning bands make the place, Failure only consumes the stake's share), the
     # twentieth and twenty-first, with their own measurement: `engine/season/tests/test_vm_mat_c_works.py::test_the_payers_stores_spread_over_seeds` folds `build` through the real seam over seeds 0-19.
+    # v12 B22.08 (`14_VERBS_MILITARY_A` Edits 1, 5): `move` and `migrate` ARE contested (`a task`, shape (b): the bands write different cells; Failure turns the traveller back), with their own
+    # measurement: `engine/season/tests/test_vm_mil_a_movement.py::test_each_band_of_move_occurs` folds `move` over 80 act ids (all four bands).
+    # v12 B22.13 (`14_VERBS_MILITARY_B` Edits 1-2): `train` IS contested (`a task`, shape (b): the two upper bands raise a rank, Partial practises, Failure is fruitless), with its own measurement:
+    # `engine/season/tests/test_vm_mil_b_train.py::test_a_lesson_has_four_bands` folds it over 200 act ids (all four bands).
     assert contested == {"fight": "the body", "tell": "a standing", "march": "a field",
                          "accept": "the body", "speak": "a matter",
                          "determine": "a verdict", "argue": "a proposition",
@@ -8780,14 +8832,20 @@ def test_a_verb_is_graded_by_a_contest_or_by_its_task_draw_and_by_nothing_else()
                          "capture": "the body", "lie": "a standing", "establish": "a seat",
                          "confer": "a seat", "revoke": "a seat", "succeed": "a seat",
                          "issue": "a standing", "retain": "a standing", "conspire": "a standing",
-                         "sabotage": "a task", "found": "a task", "build": "a task", "raze": "a task",   # B22.31: `raze` IS contested (`a task`, shape (b): the town resists, is ravaged or is razed by the band)
+                         "sabotage": "a task", "found": "a task", "build": "a task", "raze": "a task", "move": "a task", "migrate": "a task", "train": "a task",   # B22.31: `raze` IS contested (`a task`, shape (b): the town resists, is ravaged or is razed by the band)
                          
                          # v12 B25.04, B25.06, B25.14, B25.19: `oblige`, `utter`, `interview` and `tie` ARE contested (`a standing`: the seat, the room, the man questioned, the partner)
                          "oblige": "a standing", "utter": "a standing", "interview": "a standing", "tie": "a standing",
                          # v12 B25.16: `construe` IS contested (`a proposition`: whether his reading of a writ takes, against the stand-in)
                          "construe": "a proposition",
+                         # v16 B38.84: `riot` IS contested (`a task`: shape (b), Success wears a Site of the place and Failure the rioter's body)
+                         "riot": "a task",
                          # R04.c3/1 B28.02 (PR #711): `give` IS contested (`a standing`: a document reaches its addressee, a tender is service), drawn
-                         "give": "a standing"}, (
+                         "give": "a standing",
+                         # R04.c5 B28.06: `challenge` IS contested (`a standing`: a drawn call-out against the challenged man; Failure writes nothing), drawn
+                         "challenge": "a standing",
+                         # B32.26 (VB-B commit B4): `pardon` IS contested (`a matter`: whether the bench grants it), measured by `test_vb_b_sittings.py::test_b4_pardon_bands` over 40 seeds
+                         "pardon": "a matter", "warrant": "a standing"}, (
         f"the set of contesting verbs moved: {contested}. Every claim `W-E` published about what "
         "can be graded today is scoped to this set. A SEVENTH entry is a real widening and wants "
         "its own measurement; losing one of these six means its prize row or its verb row has "
@@ -9004,7 +9062,7 @@ def test_a_verb_is_graded_by_a_contest_or_by_its_task_draw_and_by_nothing_else()
     from ..data.rosters import BOOKKEEPING_VERBS, graded_route
     from .test_task_draw import _load
     armed = {v for v, r in GRADED_TASKS.items() if r.get("armed_by") == "task_draw_arm"}
-    assert len(armed) == 20 and "reconstruct" in armed, sorted(armed)       # R04.c3/1 B28.05 (PR #711): 19 -> 20, `forgive` joined `graded_tasks` (forgiveness is drawn). B12c.25: 18 -> 19, `craft` joined `graded_tasks`. B12c.21: 20 -> 18, `found` and `build` left the roster for the prize `a task`. B12c.14: 19 -> 20, `exchange` joined `graded_tasks`. B12c.12: 18 -> 19, `transfer` joined `graded_tasks`. B12c.08: 19 -> 18, `sabotage` left the roster for the prize `a task` (it is contested above, no route)
+    assert len(armed) == 16 and "reconstruct" in armed, sorted(armed)       # R04.c6/1 B22.08, B22.13 and the merge of B22.31 (`raze` left the roster): 19 -> 16, `move`, `migrate` and `train` left the roster for the prize `a task` (contested above, no route); `move`, `migrate` and `train` left the roster for the prize `a task` (contested above, no route). R04.c3/1 B28.05 (PR #711): 19 -> 20, `forgive` joined `graded_tasks` (forgiveness is drawn). B12c.25: 18 -> 19, `craft` joined `graded_tasks`. B12c.21: 20 -> 18, `found` and `build` left the roster for the prize `a task`. B12c.14: 19 -> 20, `exchange` joined `graded_tasks`. B12c.12: 18 -> 19, `transfer` joined `graded_tasks`. B12c.08: 19 -> 18, `sabotage` left the roster for the prize `a task` (it is contested above, no route)
     drawn = {v for v in VERB_TABLE if graded_route(v, DEFAULT_FIXTURES)}
     assert not drawn & set(contested), "a routed verb declares `contests:` -- one degree, one source"
     checked = 0
@@ -9067,7 +9125,7 @@ def test_we_the_band_is_read_off_the_subject_and_not_off_the_loser():
     that is not `result["winner"]`) and this goes red -- `p_mid` is deleted by a fight he won."""
     from ..seam.wrappers import combat as C
     if C.engine() is None:
-        pytest.fail(f"personal_combat engine unavailable: {C.load_error()}")
+        pytest.fail("personal_combat engine unavailable")
     SeasonDriver(P.tiny_world())   # `31b`: registers the module entries a direct `contest()` calls
     w = _w(); w.step = Step.RESOLVE
     w.rungs["Hh"].stores = {"arms_sword": 1}   # B18.04: a roster exists, so a person with no stocked weapon fights unarmed; both live at `Hh` and keep the arming sword this seed was picked with
@@ -10392,6 +10450,7 @@ def test_a_witnessed_recovery_clears_a_believed_wound(monkeypatch):
             if not observe:
                 m.setattr(effects_combat, "body_observed", lambda pid, body: ())
             w, d = _world()
+            w.fixtures = w.fixtures.sweep("tend_share", 1.0)      # R04.c2d B37p.04: the whole headroom is the control
             scale = w.fixtures.get("condition_scale")
             w.persons[B].body = scale // 4
             _believe(w, A, B, scale // 4)

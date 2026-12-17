@@ -385,7 +385,7 @@ def _headcount_field(standing_orders=()):
     with open(files.GEOGRAPHY_YAML, encoding='utf-8') as f:
         geo = yaml.safe_load(f)
     inp = MassBattleInput(weights=((1.0,), (1.0,)), territory=None, fort_level=0.0, stances=(0.0, 0.0), walls_dr=None, origin=None,
-                          loyalties=(0.0, 0.0), loyalty_gain=0, geography=geo, condition_scale=100, members=(("a",), ("b",)))
+                          geography=geo, condition_scale=100, members=(("a",), ("b",)))
     oob = OrderOfBattle((UnitRow('line', 'heavy_infantry', 300.0, standing_orders=standing_orders),))
     return replace(inp, orders_of_battle=(oob, None))
 

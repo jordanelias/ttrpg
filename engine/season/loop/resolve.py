@@ -30,7 +30,7 @@ from ..data.matrix import Step, matrix_row
 from ..data.requires import CLAUSE_STEM, PRECEDENCE_STEM, UNKNOWN, AllOf, Observation, ScalarThreshold, Verdict, binding_from_act, evaluate
 from ..data.verbs import (COUNTERPARTY_CLAUSE, DRAW_CLAUSE, ELIGIBILITY_CLAUSE, EVENT_KINDS, FILING_VERBS, FORM_TASK, SEQUENCE_CLAUSE,
                           VERB_TABLE, WRITE_CLAUSE, WRITE_OPTIONAL, VerbRow, _OPENERS_FROM_EFFECTS, social_roll_verbs)
-from ..gaps import Forbidden, Unspecified
+from ..gaps import Forbidden, Refusal, Unspecified, refusal_of
 from ..loop.effects import EFFECTS
 from ..loop.predicates import REQUIRES_PREDICATES, office_named_by
 from ..loop.sides import _contests_of, seat_named_by, sides_of    # `_contests_of` lives in sides.py (B10-08 close)
@@ -38,7 +38,7 @@ from .. import manifest
 from ..epistemic import observers_for
 from ..data import affiliations as _aff     # read at call time (`_aff.ENGAGEMENT`, `_aff.INCOMPATIBLE`): a rebound table is what is read
 from ..data.affiliations import engagement
-from .effects_combat import MARK_ROLE
+from .effects_combat import MARK_ROLE, _stopped
 from ..seam.wrappers.pool import faculty, pool_pair
 from ..seam.wrappers.edge import site_net_sigma
 from ..seam.wrappers.sigma import arranged_by, precedence_net, topic_of
@@ -46,7 +46,8 @@ from ..queries.inputs import Beat, Outcome, Sitting, exchanges, written
 from ..queries.person_q import (stands_for, broken_by, confided_outside, conviction_after_crisis,
                                  elements_violated_by, pursuit_lean, skill_shown_observed, upheld_by, _pursuits_upheld_by)
 from engine.substrate.descriptors import AFFILIATION_CEILING
-from ..queries.world_q import CITES_CLAUSE, WorldReader, ceiling, demanded_person, filings, occasioned_by, something_new
+from ..queries.world_q import CITES_CLAUSE, WorldReader, ceiling, demanded_person, filings, occasioned_by, place_of, something_new
+from ..state.containment import home_of
 from ..seam import ContestError, ContestRefused, Resolution, contest, degree_of, find_trail, grade
 from ..seam.ladder import is_margin_result
 from ..state.carriers import Act, Event, StateChange, effort_of, operand_of, subject_of
@@ -76,7 +77,7 @@ def _canonical_order(w: "World", acts: list) -> list:
     (`a.scene is None`, a bare Act: every existing probe) is its own one-act scene, and so is a scene holding ONE act:
     each is keyed `(stratum_of(a), H(seed, tick, actor, "order:<verb>:<act id>"))` as before, so one interaction per
     scene reproduces today's order.
-    B08.05 (`Fixtures rival_precedence: draw`, shipped): AFTER that sort, scenes whose acts want one exclusive thing
+    B08.05 (`Fixtures rival_precedence: draw`, shipped at B08.05 and reverted by B47.04 to `hash`): AFTER that sort, scenes whose acts want one exclusive thing
     (`rival_key`: a seat, a Record, the stores of a larder beyond its stock), by two or more persons, are re-ordered among the
     positions they already hold by a keyed draw per scene, the highest net first (`_precedence_order`); `hash` stops at the sort.
     Extracted from `resolve()`'s own sort (M4, `ED-IN-0279` clause (a)) so `loop/encounter.py` can fold a
@@ -478,14 +479,12 @@ def _admits(self, w: "World", a: Act, row: "VerbRow") -> tuple:
             # propagating. `where == "S12.1"` is this ONE raise's own tag, so a FUTURE raise
             # `WorldReader.read` might grow for a different reason is not silently swallowed with
             # it -- the same discipline `PARTY-GAP`'s own catch states for `ENGINE-UNAVAILABLE`.
-            try:
-                # B27.01 (PRES §4.5): an act that BRINGS SOMETHING NEW to a matter a dismissal or lapse bars is read with the `fresh` conjunct waived (`something_new`: a typed cell cannot ask about the
-                # act's own payload, `04` §F.24a, so the waiver is the reader's, and the rest of the cell is asked as it was).
-                verdict = evaluate(row.requires_typed, WorldReader(w, a.actor, something_new(w, a)),
-                                   binding_from_act(a))
-            except Unspecified as e:
-                if e.where != "S12.1":
-                    raise
+            # GO-10 (B41.03): the `S12.1` raise comes back as a `Refusal` (`gaps.py::refusal_of`, matched on its `where`); any other raise propagates.
+            # B27.01 (PRES §4.5): an act that BRINGS SOMETHING NEW to a matter a dismissal or lapse bars is read with the `fresh` conjunct waived (`something_new`: a typed cell cannot ask about the
+            # act's own payload, `04` §F.24a, so the waiver is the reader's, and the rest of the cell is asked as it was).
+            verdict = refusal_of(lambda: evaluate(row.requires_typed, WorldReader(w, a.actor, something_new(w, a)), binding_from_act(a)),
+                                 (Unspecified, "no band floors", "S12.1"))
+            if isinstance(verdict, Refusal):
                 verdict = Verdict(UNKNOWN, ())
             ok = verdict.value is True
         else:
@@ -559,6 +558,10 @@ def _admits(self, w: "World", a: Act, row: "VerbRow") -> tuple:
 
 # `G6` (`H-197`): declared on `tell`'s told bands; kept only when `_confidence_broken` says so.
 CONFIDENCE_BROKEN = "confidence.broken"
+# B27.29 (H-672, B24.44 step 3): declared on `speak`'s Failure band beside `matter.turned`; kept only when `_impeachment_failed` says so.
+IMPEACHMENT_FAILED = "impeachment.failed"
+# S-R04.c3.03 (H-954 (1)): `utter`'s `proposition.believed` says the room took the word; with nobody in the room there is none to take it. Declared on the Overwhelming and Success bands, kept only by `_heard`.
+PROPOSITION_BELIEVED = "proposition.believed"
 
 # B10.24: declared on every row `rosters.yaml: pursuit_axes.refusable` lists (`data/verbs.py::check_refusable` refuses a row that does not); kept only when `_scruple_overridden` says so. The kind is `data/rosters.py::SCRUPLE_OVERRIDDEN`.
 
@@ -675,7 +678,7 @@ def _refusal_degree(row: "VerbRow", degree):
 
 
 def _fold(self, w: "World", token: Token, a: Act,
-          resolution: "Resolution | None" = None) -> list[Event]:
+          resolution: "Resolution | None" = None, *, formed: Optional[str] = None) -> list[Event]:
     """ONE act through the table: the SAME code for every act and every caller.
 
     ⚠ `resolution` IS WHAT THE SEAM RETURNED. It is
@@ -683,7 +686,14 @@ def _fold(self, w: "World", token: Token, a: Act,
     path nothing below changes: `writes_at(None)` and `emits_at(None)` on a verb with no
     degree map return the same flat tuples the fold has always applied. A CONTESTED act
     arrives here only from `resolve()`'s seam branch, carrying the band the subsystem's own
-    result decided (`degree_of`)."""
+    result decided (`degree_of`).
+
+    `formed` (B37.14, `04` PART D row 52, `L1-A96`): AN ENGINE-FORMED ACT, WHOSE ADMISSION ITS CAUSE SUPPLIED -- the guard's
+    `capture` an access draw's Failure forms (`loop/encounter.py`, the one caller passing it), as RESOLVE's declaration supplies
+    ENCOUNTER's. `_admits` is not asked (`HAP_C` "What the tree forces" 1: a guard holds no seat granting `dispatch` and may be a
+    cohort); its writes still go through the gate, which admits them by their own basis (`detention`) or refuses them. Its value is
+    THE ID OF THE ACT WHOSE OUTCOME FORMED IT (the failed attack), cited on every Event this fold emits right after the formed act's
+    own id (row 52: *"its `causes[]` name the failed act"*); `None`, every chosen act, cites nothing more."""
     # OBSERVATION ONLY, AND DEDUPED BY ID: `w.acts`'s own `append` is deliberately idempotent on a
     # repeated id, because RESOLVE's own Declared fold and ENCOUNTER's real fold both call `_fold`
     # for the SAME deferred act, and `self.resolved` is a plain list with no such guard. A march
@@ -746,18 +756,19 @@ def _fold(self, w: "World", token: Token, a: Act,
     _sitting = _proceeding_ending(resolution)
 
     def ev(kinds, changes=None):
-        return _act_events(self, w, a, kinds, changes, _degree, tuple(verdict.observed) + looked + _shown, _sitting)
+        return _act_events(self, w, a, kinds, changes, _degree, tuple(verdict.observed) + looked + _shown, _sitting, formed_by=formed)
 
-    def refuse(kinds):
+    def refuse(kinds, why=()):
         # B07.10: a refusal is a precondition failed, never an outcome (04 §C.4), so a task act's refusal carries no band.
-        return _act_events(self, w, a, kinds, None, _refusal_degree(row, _degree), verdict.observed, _sitting)
+        # S-R04.c6.01: `why` -- the reads a declined effect gave as its reason (`Change.why`) -- rides the Event after the reads that admitted it.
+        return _act_events(self, w, a, kinds, None, _refusal_degree(row, _degree), tuple(verdict.observed) + tuple(why), _sitting, formed_by=formed)
 
     # §E2's first two steps, THROUGH THE ONE OWNER (`_admits`): `resolve()`'s contest branch never
     # enters this function, so written out here they would be skipped there.
     # ⚠ `verdict` IS REBOUND, and `ev` reads it at CALL time by closing over the NAME -- so a
     # refusal carries the reads that produced it and an ineligibility carries none, which is
     # honest (eligibility reads tenures, not the requirement).
-    _ok, _refusal_kinds, verdict = self._admits(w, a, row)
+    _ok, _refusal_kinds, verdict = (True, (), verdict) if formed else self._admits(w, a, row)
     if not _ok:
         return refuse(_refusal_kinds)
     if row.observes:
@@ -782,8 +793,9 @@ def _fold(self, w: "World", token: Token, a: Act,
     # subject's `observed` (by receipt identity) and the fight's `ending` (`_apply_write`).
     carried: dict = {}
     # SC-P1 (B05.18): a margin provider's contest leaves the roll that decided it on EVERY Event the act's loop below stamps,
-    # the Failure band's included (`changed` empty there); a scene's own `ending` replaces it in `_apply_write` (never both:
-    # a result is a scene's or a margin's). `()` for every act no margin graded.
+    # the Failure band's included (`changed` empty there); a scene's own `ending` replaces it in `_apply_write` (a fight's and a march's results are scenes, not margins), and a journey's entry
+    # reading (F2, `move`) is APPENDED to the margin: the two share the keys `levels` and `terms`, so `harness/chronicle.py::_rolled` (which wants the key set
+    # to equal `MARGIN_ENDING`) skips that act's roll line, and a `dict(event.ending)` read sees the entry's `levels`/`terms`; `entry` is the unique key. `()` for every act no margin graded.
     _roll = _margin_ending(resolution) or _sitting
     if _roll:
         carried["ending"] = _roll
@@ -815,7 +827,7 @@ def _fold(self, w: "World", token: Token, a: Act,
         # The alternative considered and rejected: gate all pairs dry, then apply. That
         # separates the check from the write, which is precisely what §30.2 forbids -- "the
         # gate APPLIES the write".
-        try:
+        def write_pairs():
             for n, pair in enumerate(_pairs):
                 kind, _, fld = pair.partition(".")
                 # The effect runs ONCE, on the first pair: a verb writing three cells is ONE
@@ -824,6 +836,9 @@ def _fold(self, w: "World", token: Token, a: Act,
                                          earned=earned, resolution=resolution, earners=earners,
                                          carried=carried)
                 changed.extend(c for c in made if c not in changed)
+        # GO-10 (B41.03): THE GATE'S TWO REFUSALS COME BACK AS A `Refusal` VALUE (`gaps.py::refusal_of`), and the branches below emit
+        # from its `code` the Events the two `except` clauses emitted; any other raise out of the write is a defect and propagates.
+        written = refusal_of(write_pairs, (NoOpReceipt, "wrote nothing"), (NotYours, "not yours"))
         # ⚠ AN EFFECT THAT TOUCHED NOTHING DID NOT DO THE THING, AND MUST NOT EMIT THE
         # SUCCESS. `kill / wound`'s effect returns early when its payload names no subject --
         # which is every computed act, since §F1's Candidate carries no operands (`H-80`) -- and
@@ -837,7 +852,7 @@ def _fold(self, w: "World", token: Token, a: Act,
         # is `[a.id]` PLUS the act's occasion ids, appended by `_act_events` like every Event an
         # act emits. The WRITE is refused too: the trace records it as refused (`F9`). A refused
         # first pair leaves the later pairs unchecked: a refused write authorizes nothing after it.
-        except NoOpReceipt:
+        if isinstance(written, Refusal) and written.code == "wrote nothing":
             # B21.57 (A-24): A VERB THAT `rosters.yaml: write_optional` NAMES IS ALSO ANSWERED WITHOUT A WRITE (`comply` on a writ
             # naming no place), so its decline is the answer given with nothing to perform: it earns exactly the kinds the roster
             # lists, never the write's, and nothing was changed. Every other row's decline is the refusal below.
@@ -851,7 +866,7 @@ def _fold(self, w: "World", token: Token, a: Act,
                                chose="emit the refusal, not the success",
                                alternatives=["emit `emits:` anyway (publishes an event for a "
                                              "state change that did not happen)"])
-                return refuse(_demand_earned(w, a, row.refusal_for(WRITE_CLAUSE), False) or (FOLD_REFUSED,))
+                return refuse(_demand_earned(w, a, row.refusal_for(WRITE_CLAUSE), False) or (FOLD_REFUSED,), carried.get("why", ()))
         # ⚠ H-143 (B03.76): THE GATE'S REFUSAL EMITS TOO, `04 §C`'s row *"a refusal emits, never
         # raises"* (MECHANICAL). `NotYours` is F3's judgment that the write is not the actor's; a
         # precondition that admitted what the gate then refuses would end the season here, where
@@ -862,7 +877,7 @@ def _fold(self, w: "World", token: Token, a: Act,
         # stand beside an unchanged world. A DIRECT `World.write` outside the fold still raises: the gate is the
         # backstop, and only the fold converts it. A refused first pair leaves the later pairs
         # unchecked, as above.
-        except NotYours:
+        elif isinstance(written, Refusal) and written.code == "not yours":
             TRACE.decision(f"{a.verb}: the gate refused the write", "C.4",
                            chose="emit the refusal, not raise",
                            alternatives=["raise NotYours (ends the season)"])
@@ -898,6 +913,10 @@ def _fold(self, w: "World", token: Token, a: Act,
     # B10.24: `scruple.overridden` is the ACT's, not an effect's earning: it leaves the `earned` intersection and is emitted below, graded by no band.
     _gives_way = SCRUPLE_OVERRIDDEN in _declared and _scruple_overridden(w, a)
     _declared = tuple(k for k in _declared if k != SCRUPLE_OVERRIDDEN)
+    # B27.29: `impeachment.failed` is the ACT's, as `scruple.overridden` is: no write earns it (the case file's receipt earns the band's own kind), so it leaves the `earned` intersection and is kept below only where
+    # `_impeachment_failed` says the answering speech set out to impeach.
+    _impeached = IMPEACHMENT_FAILED in _declared and _impeachment_failed(w, a)
+    _declared = tuple(k for k in _declared if k != IMPEACHMENT_FAILED)
     kinds = tuple(k for k in _declared if k in earned) if earned else _declared
     # v9 IN-18 `G6` (`H-197`): `confidence.broken` IS EARNED BY THE ACT, NOT BY THE BAND -- declared on
     # `tell`'s told bands, emitted only when the act breaks a circle (`_confidence_broken`).
@@ -906,6 +925,8 @@ def _fold(self, w: "World", token: Token, a: Act,
     # argument available"; `tell` writes nothing, so no effect runs to earn the kind through `earned`.
     # The fold's own kinds are the declared column `rosters.yaml: fold_kinds` (`act.ineligible`, `act.refused`).
     kinds = tuple(k for k in kinds if k != CONFIDENCE_BROKEN or _confidence_broken(w, a, row))
+    kinds = (*kinds, IMPEACHMENT_FAILED) if _impeached else kinds
+    kinds = tuple(k for k in kinds if k != PROPOSITION_BELIEVED or _heard(w, a))
     # Causes: the act and its occasion, both stamped by `_act_events` (IN-50).
     # ⚠ CP-T03-00 (`-08` AM-C-01), FOLD-WIDE: EACH KIND'S EVENT CARRIES ONLY THE CHANGES OF THE SUBJECTS
     # THAT EARNED IT -- a receipt whose subject named kinds rides only those kinds' Events; one whose
@@ -924,6 +945,7 @@ def _fold(self, w: "World", token: Token, a: Act,
     # the Observation]
     _obs_of = carried.get("observed", {})
     _ending = carried.get("ending", ())
+    _causes = carried.get("causes", ())            # B27.34: an effect's own occasioning Events
     out = []
     for k in kinds:
         riding = [r for r in changed if not earners.get(id(r)) or k in earners[id(r)]]
@@ -931,6 +953,8 @@ def _fold(self, w: "World", token: Token, a: Act,
         for e in ev((k,), list(a.changes) + riding):
             if extra or _ending:
                 e = replace(e, observed=tuple(e.observed) + extra, ending=_ending)
+            if _causes:
+                e = replace(e, causes=list(dict.fromkeys([*e.causes, *_causes])))
             out.append(e)
     # IN-08 H3: THE SCAR, AFTER THE ACT'S EVENTS ARE FORMED, BY THE OUTCOME. `changed` is the
     # gate's own receipts for this act's writes, so it is empty on every path that is not a deed:
@@ -943,8 +967,25 @@ def _fold(self, w: "World", token: Token, a: Act,
     if changed:
         _scar_witnesses(w, token, a, out, self._scar_tally)
     if _gives_way:
-        out.extend(_act_events(self, w, a, (SCRUPLE_OVERRIDDEN,), None, None, verdict.observed))
+        out.extend(_act_events(self, w, a, (SCRUPLE_OVERRIDDEN,), None, None, verdict.observed, formed_by=formed))
     return out
+
+
+def _heard(w: "World", a: Act) -> bool:
+    """S-R04.c3.03 (H-954 (1): 25 of 53 realm utterances, seeds 0-1, two seasons, had nobody co-located) -- WAS THE WORD SAID BEFORE ANYONE? True where another person stands where the speaker does
+    (`world_q.place_of`), the room that could take it. `proposition.believed` is kept only then; the Proposition is minted either way (`proposition.uttered` stays), but a room of nobody believed nothing and
+    the told deposit it triggers (`rosters.yaml: told_on_kinds`) has no one to land on. [ASSUMPTION; medium; Jordan to correct; revert: return True]"""
+    homes = home_of(w)                                   # one reading of the tenures, not one per person
+    here = place_of(w, a.actor, homes)
+    return here is not None and any(p != a.actor and place_of(w, p, homes) == here for p in w.persons)
+
+
+def _impeachment_failed(w: "World", a: Act) -> bool:
+    """B27.29 (H-672; B24.44 step 3): IS THIS ACT AN ANSWER THAT SET OUT TO IMPEACH? True where it answers a filed stage (`filings`' `answers`, admitted before the draw) by a cite that is a held finding the answered
+    Record is forged (`person_q.impeaches`: the mark `filings` reads `impeached`). The kind is declared on `speak`'s Failure band only, so it is emitted where the answering speech FELL; a plain speech, or an
+    answer that impeaches nothing, emits none. Read off the one reader the host and the effect read, so what was admitted is what is judged."""
+    f = filings(w, a)
+    return f.refused is None and any(impeached for _idx, impeached in f.answers)
 
 
 def _scruple_overridden(w: "World", a: Act) -> bool:
@@ -1680,8 +1721,15 @@ def _apply_write(self, w: "World", token: Token, a: Act, kind: str, fld: str, ef
     # body moved (put back, then `not_yours`); its docstring states the bounds (a value mutated in
     # place escapes; anything moved is refused, lawful or not, since a body is not a write).
     change = w.effect_body_observed(lambda: eff(w, a, resolution), a.actor, a.via, kind, fld)
+    if carried is not None and isinstance(change, Change) and change.why:      # S-R04.c6.01: a decline's reason, for `_fold`'s refusal (before the gate's own type check, which refuses a non-`Change`)
+        carried["why"] = change.why
+    # B37.12 (`HAP_C` edit 8, the hop): WHO THIS ENCOUNTER'S ACCESS DRAW STOPPED reaches the gate through the fold, the one
+    # caller of `World.write` for an effect's `Change`; read off the resolution by `_stopped`, the reader `_eff_capture` asks.
+    # Empty wherever the result carries no `stopped` key -- every resolution until the formed act's synthetic result.
+    _stop = _stopped(resolution)
     got = w.write(fld, token, None, record_kind=kind, fieldname=fld, driver="Act",
-                  actor=a.actor, via=a.via, change=change)
+                  actor=a.actor, via=a.via, change=change,
+                  stopped=frozenset() if _stop is None else frozenset({_stop}))
     # ⚠ AN EFFECT MAY EARN SOME OF ITS DECLARED KINDS AND NOT OTHERS. A subject that earns `None`
     # earns *all* of them (the original plain-list contract); a named kind earns only that one.
     # Otherwise the fold would emit EVERY kind in `emits:` the moment anything changed -- `confer`
@@ -1699,8 +1747,12 @@ def _apply_write(self, w: "World", token: Token, a: Act, kind: str, fld: str, ef
         if carried is not None and s.observed:
             carried.setdefault("observed", {})[id(_r)] = s.observed
     # CP-T03-02: the fight's per-party ending (`Change.ending`), for the fold's success Events.
+    # F2: a journey's entry reading (`world_q.arrival_entry`) rides AFTER the margin the draw left (`_margin_ending`, already in `carried`): a fight's or a
+    # march's result is a scene's, not a margin's, so their ending still finds `carried` empty and lands as before; a `move`'s own task draw IS a margin result, so its Event carries both.
     if carried is not None and change.ending:
-        carried["ending"] = change.ending
+        carried["ending"] = carried.get("ending", ()) + change.ending
+    if carried is not None and change.causes:      # B27.34: the Events the write was occasioned by, appended to the success Events' causes
+        carried["causes"] = change.causes
     # G1a -> G4. THE GATE MINTED THESE, INSIDE THE WRITE, FOR THE SUBJECTS THAT MOVED AND NO OTHER:
     # a receipt minted here for every id the effect REPORTED is how a no-op receipt
     # (`before == after`) comes to be admitted by the log.
@@ -1716,13 +1768,10 @@ def resolve(self, token: Token, acts: list[Act],
 
     # S27: FIVE STRATA, then S32 rest 3's CONTENT-DERIVED canonicalization WITHIN each.
     # This sorts ONE GLOBAL ARRAY, which is exactly why RESOLVE DOES NOT PARTITION (S31).
-    # ⚠ THE STRATUM COMES FROM THE VERB TABLE, NOT FROM THE ACT'S DEFAULT. `VerbRow.stratum` is a
-    # NAME (`social`, `movement`) validated against the roster at load; `Act.stratum` is an INT
-    # defaulting to 4, so without `stratum_of` mapping one onto the other every computed act
-    # would resolve at 4 and §27's five-strata ordering would be INERT (`rosters.yaml` says of
+    # ⚠ THE STRATUM COMES FROM THE VERB TABLE. `VerbRow.stratum` is a
+    # NAME (`social`, `movement`) validated against the roster at load, and `stratum_of` maps it to its index (`rosters.yaml` says of
     # that roster "ORDER IS SEMANTIC HERE... editing the order changes which acts see which
-    # world"). An act that names its own stratum still wins, so a caller can test the ordering
-    # directly (`A37`) -- as the FIRST interaction of its scene or alone: a scene is keyed by its first interaction's stratum (B08.03). `_canonical_order` is shared with `loop/encounter.py`.
+    # world"). A scene is keyed by its first interaction's stratum (B08.03). `_canonical_order` is shared with `loop/encounter.py`.
     ordered, precedence = _canonical_order_with_precedence(w, acts)
     TRACE.decision(f"ordering {len(acts)} acts", "S27/S32",
                    chose="five strata, then a content-derived hash key over one global array",
@@ -1884,18 +1933,19 @@ def resolve(self, token: Token, acts: list[Act],
         def clamp_once(site=site, total=total, hi=hi) -> None:
             if site is not None:
                 site.condition = max(0, min(hi, site.condition + total))
-        try:
-            w.write("condition", token, None,
-                    record_kind="Site", fieldname="condition", driver="Act",
-                    change=Change((Subject.entity("sites", sid),), clamp_once))
-        except NoOpReceipt:
+        # GO-10 (B41.03): the gate's two refusals of the summed write come back as a `Refusal` value (`gaps.py::refusal_of`).
+        summed = refusal_of(lambda: w.write("condition", token, None,
+                                            record_kind="Site", fieldname="condition", driver="Act",
+                                            change=Change((Subject.entity("sites", sid),), clamp_once)),
+                            (NoOpReceipt, "wrote nothing"), (NotYours, "not yours"))
+        if isinstance(summed, Refusal) and summed.code == "wrote nothing":
             TRACE.decision(f"the summed write to a site moved nothing -> {sid}.condition",
                            "S27.3/F9",
                            chose=f"refuse every act that staged on it ({len(contribs)})",
                            alternatives=["let each act's provisional success stand (a success "
                                          "Event for a write that did not happen: F9)"])
             _refuse_after_the_fact(self, w, out, [aid for aid, _d in contribs])
-        except NotYours:
+        elif isinstance(summed, Refusal) and summed.code == "not yours":
             # H-143 (B03.76): the gate's refusal of the summed write refuses the staged acts as a
             # no-op does -- `04 §C`'s "a refusal emits, never raises".
             TRACE.decision(f"the summed write to a site was refused by the gate -> {sid}.condition",
@@ -1911,7 +1961,7 @@ def resolve(self, token: Token, acts: list[Act],
 
 
 def _act_events(self, w: "World", a: Act, kinds, changes=None, degree=None,
-                observed=(), ending=()) -> list:
+                observed=(), ending=(), *, formed_by: Optional[str] = None) -> list:
     """THE ONE SHAPE OF AN ACT'S EMISSION: one Event per kind, its id `H(seed, tick, actor,
     "<kind>:<act id>")`. `_fold`'s `ev` is this with the act's degree and verdict bound; the
     accumulator's after-the-fact refusal (G4) is this with the success Event's, so a `work`
@@ -1925,7 +1975,8 @@ def _act_events(self, w: "World", a: Act, kinds, changes=None, degree=None,
     walk stopping dead at every decision, and `R3` could never fire from a real run (`N3`). A
     REFUSED act chosen from a scene another person's act-Event occasioned keeps the edge to that
     person. `self` is the driver, for `scenes`; an act with no scene has no occasion and cites
-    its own id alone.
+    its own id alone. `formed_by` (`_fold`'s `formed`, `04` PART D row 52): an engine-formed act cites, after its own id, the act
+    whose outcome formed it (the failed attack); its first cause is still its own, so `attribution.actor_of` names the guard.
 
     ⚠ SC-02 `23`, LOADER INVARIANT 7 AT EXECUTION (`04 §B.13 #7`, `F.20b`): *"the log accepts no other
     kind"* -- the fold may mint only a kind the DERIVED roster (`data/verbs.py::EVENT_KINDS`, the
@@ -1940,7 +1991,7 @@ def _act_events(self, w: "World", a: Act, kinds, changes=None, degree=None,
             "declares. 04 §B.13 #7 / F.20b -- the Event-kind roster is derived from every emission "
             "column (verb rows' `emits`/`emits_on_refusal`, `write_matrix.yaml`, `rosters.yaml: "
             "fold_kinds`); a definition living as a literal in a body is what ID-12 refuses.")
-    cited = list(dict.fromkeys([a.id, *self._occasion_ids(w, a)]))
+    cited = list(dict.fromkeys([a.id, *((formed_by,) if formed_by else ()), *self._occasion_ids(w, a)]))
     return [Event(H(w.world_seed, w.tick, a.actor, f"{k}:{a.id}"),
                   k, list(changes or []), list(cited), w.tick,
                   degree=degree, observed=observed, ending=ending)
@@ -1995,12 +2046,9 @@ def _refuse_after_the_fact(self, w: "World", out: list, act_ids: list) -> None:
 def stratum_of(a: "Act") -> int:
     """An Act's resolution stratum: its verb table row's, by index into the `strata` roster.
 
-    `Act.stratum` is an int with a default, and a caller that sets it explicitly is taken at its
-    word -- `A37` exercises the ordering that way. Everything else reads the table, which is
-    where §27 actually puts the answer."""
-    if a.stratum != Act.__dataclass_fields__["stratum"].default:
-        return a.stratum
+    The verb table is where §27 puts the answer; a verb with no row (or none in `STRATA`) is `social`, the
+    last stratum."""
     row = VERB_TABLE.get(a.verb)
     if row is None or row.stratum not in STRATA:
-        return a.stratum
+        return STRATA.index("social")
     return STRATA.index(row.stratum)

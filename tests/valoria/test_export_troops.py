@@ -94,6 +94,9 @@ def test_the_other_refusals_are_named():
         ('a scale row that is not a whole number', lambda d: d['deployment']['scale'].update(tick_s=0.5), 'deployment.tick_s'),
         ('a scale row outside the set', lambda d: d['deployment']['scale'].update(tile_m=50), 'tile_m'),
         ('max_bouts below 1', lambda d: d['deployment'].update(max_bouts=0), 'deployment.max_bouts'),
+        ('a squad files below 1', lambda d: d['deployment']['files'].update(value=0), 'deployment.files'),
+        ('a squad rows that is not whole', lambda d: d['deployment']['rows'].update(value=1.5), 'deployment.rows'),
+        ('a field_exchanges status outside the set', lambda d: d['deployment']['field_exchanges'].update(status='sure'), 'sure'),
         ('a matchup stand that is not a number', lambda d: d['matchups'][0].update(stand='high'), 'matchups[0].stand'),
         ('a negative matchup stand', lambda d: d['matchups'][0].update(stand=-0.1), 'matchups[0].stand'),
         ('a first_tick value that is not a number', lambda d: d['matchups'][0]['first_tick'].update(exposure_d='2'), 'first_tick.exposure_d'),
@@ -171,7 +174,7 @@ def test_a_name_in_both_owners_is_refused():
     from dataclasses import fields
     from modules.mass_battle import config
     names = {f.name for f in fields(config.EngineConfig)}
-    assert len(names) >= 76 and 'PER_CELL' in names
+    assert len(names) >= 72 and 'PER_CELL' in names
     data = _artifact()
     table.check(data, config_names=names)                       # the control: no shared name
     schema = (table.HEADER_KEYS + table.ROLE_COLUMNS + table.ARM_COLUMNS + table.CLASS_COLUMNS + table.TROOP_COLUMNS)

@@ -149,8 +149,7 @@ def _lull_field(a_rows, b_rows, bouts=2, entry=(1.0, 1.0), interventions=(), sca
     from modules.mass_battle.massbattle import OrderOfBattle
     with open(files.GEOGRAPHY_YAML, encoding='utf-8') as f:
         geo = yaml.safe_load(f)
-    inp = MassBattleInput(weights=((1.0,), (1.0,)), territory=None, fort_level=0.0, stances=(0.0, 0.0), walls_dr=None, origin=None, loyalties=(0.0, 0.0),
-                          loyalty_gain=0, geography=geo, condition_scale=scale, members=(('a',), ('b',)), max_bouts=bouts, entry_stamina=entry,
+    inp = MassBattleInput(weights=((1.0,), (1.0,)), territory=None, fort_level=0.0, stances=(0.0, 0.0), walls_dr=None, origin=None, geography=geo, condition_scale=scale, members=(('a',), ('b',)), max_bouts=bouts, entry_stamina=entry,
                           interventions=interventions)
     return replace(inp, orders_of_battle=(OrderOfBattle(tuple(a_rows)), OrderOfBattle(tuple(b_rows))))
 

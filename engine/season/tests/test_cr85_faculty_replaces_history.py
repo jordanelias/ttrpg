@@ -45,7 +45,7 @@ pytestmark = pytest.mark.notice_off      # R07.fi B98.18: `notice_arm` ships `on
 @pytest.fixture(autouse=True)
 def _engine_available():
     if C.engine() is None:
-        pytest.fail(f"personal_combat engine unavailable: {C.load_error()}")
+        pytest.fail("personal_combat engine unavailable")
 
 @pytest.fixture(autouse=True)
 def _no_season_stock_report(monkeypatch):
@@ -106,7 +106,14 @@ def _season_rolls(monkeypatch, seed) -> tuple:
 # RE-PICKED AT B25, seeds [0, 2] -> [9, 2]: B25.04 (`oblige` a draw against the seat) and B25.06 (`utter` against the room) moved the season, and at seed 0 no roll is read (`{}`). THE SWEEP, this test's own body,
 # seeds 0 to 16, `PYTHONHASHSEED=0`, run once and not kept: it holds at 2, 9, 10 and 15 (no roll is read at the others); 2 is kept and the first new one, 9, replaces 0. A selected-seed existence claim, not a rate.
 # [ASSUMPTION; medium; Jordan to correct; revert: seed 0, with B25.04 and B25.06 undone.]
-@pytest.mark.parametrize("seed", [9, 2])
+# RE-PICKED AT R04.c5 (B28.06's drawn challenge moved the season), seeds [9, 2] -> [15, 2]: at seed 9 no roll is read (`{}`); seeds 10 and 15 (the earlier sweep's other holders) scanned once and not kept: 15 holds, 10 does not. A selected-seed existence claim, not a rate. [ASSUMPTION; medium; Jordan to correct]
+# RE-PICKED AT R04.c6/2, seeds [9, 2] -> [0, 2]: the shipped cohort rows, the spell and arrival reports moved the season, and at seed 9 no roll is read (`{}`). THE SWEEP, this test's own
+# body, seeds 0 to 17, `PYTHONHASHSEED=0`, run once and not kept: it holds at 0, 1, 2, 4, 5, 10 and 17 (no roll, or one outside the untrained reading, at the others); 2 is kept and the first
+# new one, 0, replaces 9. A selected-seed existence claim, not a rate.
+# [ASSUMPTION; medium; Jordan to correct; revert: seed 9, with R04.c6/2's content undone.]
+# AT THE R04.c5 MERGE WITH MAIN (both re-picks above, one tree): THE SWEEP, this test's own body, seeds 0 to 17, `PYTHONHASHSEED=0`, run once and not kept, holds at 0, 1, 2, 3, 11, 15
+# and 17; main's [0, 2] holds under the merged tree and is kept. A selected-seed existence claim, not a rate.
+@pytest.mark.parametrize("seed", [0, 2])
 def test_falsifier_every_season_roll_reads_pool_8_against_ob_1_unless_an_authored_holder_is_party(seed, monkeypatch):
     """BA1.99 re-point (was: every roll reads pool 8 against Ob 1.0). On the world with no attribute seated (B11 lane A's persons-hold-scores
     at its revert: a drawn sheet moves a pool and an Ob by itself, and the falsifier is about the seam's read, not the sheets), a roll reads

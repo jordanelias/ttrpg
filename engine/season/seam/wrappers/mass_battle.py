@@ -38,10 +38,8 @@ about the fight off the world and hands them on as plain values -- it decides no
     (the one owner of that id relation, which `boot/realm.py` mints through);
   * its FORTIFICATION, `world_q.fortification_of` at the target;
   * each side's MORALE source, `_side_stance` below;
-and one injected value: the `field_walls_dr` fixture (`H-150`). Two more facts and one more value: the
-attacking side's ORIGIN territory (`_origin_of`), each
-side's build-time LOYALTY row (`_side_stance` with `_creed_referent`), and the
-`field_morale_loyalty_gain` fixture.
+and one injected value: the `field_walls_dr` fixture (`H-150`). One more fact: the
+attacking side's ORIGIN territory (`_origin_of`).
 What a fortification DOES is `massbattle.resolve_field`'s and `terrain.py`'s: any positive value
 makes the field A.9's `WALLS` row, whose one number (defender +3 DR) the engine applies to `Army.dr`
 1:1 (an ASSUMPTION about the unit, `H-150`). The number is canon's, not invented here -- `None` in the
@@ -69,7 +67,7 @@ import sys
 from dataclasses import dataclass, replace
 from typing import Any, Callable, Optional
 
-from engine.dice_engine.draw import Draw
+from engine.dice_engine.draw import H2, Draw, seeded
 from engine.dice_engine.sigma_leverage import even_line, levels_to_net_sigma, opposed_ob, pool_of
 
 # `providers` is imported by module, as combat.py and sigma.py do (see their notes on the manifest
@@ -81,7 +79,7 @@ from ...data import rosters
 from ...data.rosters import BESIEGE, DRAWN, LOST, MARCH_POSTURE_KEY, ORDER_RETREAT_KEY, ORDER_ROLE_KEY, STORM, UNOPPOSED, WON, require_member
 from ...decision.decider import TERM_NAMES, decides_for, make_decider
 from ...loop.sides import sides_of
-from ...queries.inputs import ArmyMuster, CommandRecord, FieldOrder, MassBattleInput, ProvisionInput
+from ...queries.inputs import SQUAD_ROWS, ArmyMuster, CommandRecord, FieldOrder, MassBattleInput, ProvisionInput, SquadInput, SquadMember
 from ...queries import person_q
 from ...queries.person_q import stance_toward
 from ...queries import world_q
@@ -92,7 +90,9 @@ from ...state.gate import seat_faction
 import engine.season.seam.wrappers.pool as pool   # the module, not its names: a test replaces `pool.skill_score` under the builder (a `from . import pool` is a package edge, and a cycle)
 from ._entry import entry_for, played_by
 from ._estimate import rng_of, samples_of
+from ..contest import nested_entry
 from ..ladder import FIELD_FLAGS, field_degree, field_flags
+from .combat import combat_input
 from .edge import EDGE, site_edge_reads, site_net_sigma
 from .sigma import ADVANTAGE_SOURCES, CAPABILITY, OFFICE
 
@@ -121,36 +121,15 @@ def _territory_of(w: Any, rung: str) -> Optional[str]:
     return territory_id_of(world_q.enclosing_territory(w, rung))
 
 
-def _creed_referent(w: Any, fac: str) -> Optional[str]:
-    """Whom a member of faction `fac` holds their build-time LOYALTY row toward: the subject of the
-    faction's creed Proposition when its mood is OUGHT (its authored leader), else `None` (MB-03).
-
-    This is the writer's own rule read back, not a second one: `boot/realm.py::build_realm` appends the
-    row `(prop.subject, *cast.stance_from_loyalty(...))` exactly when the creed's mood is OUGHT, and a
-    HOLDS faction (`Guilds`, `Schoenland`: no leader or template in canon) gets no row and reads `None`
-    here -- `cast.loyalty`'s *"`None` FOR A FACTION WITH NO TEMPLATE, NEVER A DEFAULT"*. ⚠ The row
-    names a PERSON, the creed's utterer, not the faction: that is why the morale row (`_eff_march`,
-    on the faction id) and this one are two referents and are read and handed on separately.
-
-    ⚠ v11 CR-87 (5) BROKE THAT SEPARATION AT THE SHIPPED FIXTURE. With `loyalty_toward_creed` True (the default) the
-    writer puts the build-time row on the creed PROPOSITION, which is the faction's own id, never on its utterer; so
-    in a built realm this reads NO row (`H-256`), and the same row is read by `_side_stance`'s DEFAULT referent (the
-    faction id), i.e. by the morale-start's `stance` term at one point per unit and no gain. Nothing here fixes it:
-    it is H-256's recorded collision, to be settled by a decision on where loyalty is read, not by a patch."""
-    prop = w.propositions.get(fac)
-    return prop.subject if prop is not None and str(prop.mood).upper() == "OUGHT" else None
-
-
-def _side_stance(w: Any, pids: list, referent=lambda w, fac: fac) -> float:
-    """A side's weight-mean stance toward a referent its members' OWN faction names -- by default the
-    faction itself, the season's morale carrier (`massbattle._morale_start`'s docstring says why it is
-    this one); with `referent=_creed_referent`, the creed's utterer, the build-time loyalty row (MB-03).
+def _side_stance(w: Any, pids: list) -> float:
+    """A side's weight-mean stance toward its members' OWN faction, the season's morale carrier
+    (`massbattle._morale_start`'s docstring says why it is this one).
 
     Each member's faction is `world_q.faction_holding`, the one owner of *which faction a person
     coheres under*, and the stance is `queries.person_q.stance_toward`, the one reader of a stance row
     (valence x weight, summed over the rows naming that referent). A member committed to no faction
     or to two reads `None` there and contributes zero -- `faction_holding`'s own *"NONE AND MANY BOTH
-    RETURN None, AND NEITHER IS A DEFAULT"* -- and so does a member whose faction names no referent.
+    RETURN None, AND NEITHER IS A DEFAULT"*.
     Weighted by `Person.weight` because `resolve_field` sizes the side by the same weights: a cohort
     of ten carries ten men's morale. An empty side reads 0."""
     total = 0
@@ -160,8 +139,7 @@ def _side_stance(w: Any, pids: list, referent=lambda w, fac: fac) -> float:
         if p is None:
             continue
         fac = world_q.faction_holding(w, pid)
-        ref = referent(w, fac) if fac is not None else None
-        acc += p.weight * (stance_toward(p, ref) if ref is not None else 0.0)
+        acc += p.weight * (stance_toward(p, fac) if fac is not None else 0.0)
         total += p.weight
     return acc / total if total else 0.0
 
@@ -220,14 +198,6 @@ def command_record(w: Any, person: Optional[str], via: Optional[str] = None, pos
                          levels=site_net_sigma(w, p, FIELD_SITE) + levels_to_net_sigma(office), post=post, fed_by=tuple(fed))
 
 
-def _army_commander(w: Any, faction: Optional[str], side: list) -> tuple:
-    """`(army Record id, its commander's person id)` for `faction`'s army when its commander is among `side`, else `(None, None)`. AN ARMY IS WHERE ITS COMMANDER IS:
-    the Record's holder is its commander (`_order_of_battle`'s docstring); the one place that reads the pair."""
-    rid = world_q.army_of(w, faction) if faction is not None else None
-    held = world_q.hold_force(w, rid) if rid is not None else None
-    return (rid, held.subject) if held is not None and held.subject in side else (None, None)
-
-
 def _order_of_battle(w: Any, faction: Optional[str], side: list, actor: Optional[str] = None, via: Optional[str] = None) -> Any:
     """ED-IN-0306 phases 3 and 5. The order of battle `faction`'s army Record fights this field with, or `None` -- the
     side as it always fought, one headcount line. `None` for no faction, a faction with no army Record, an army whose
@@ -246,7 +216,7 @@ def _order_of_battle(w: Any, faction: Optional[str], side: list, actor: Optional
     B19.70: the order the module hands back carries no person, so the host names them: `commander` is the holder's `command_record` (through the seat `via` when he is
     the marching `actor`, the seat being his march's), each unit's `officer` the record of the person its Record row's `officer` column names (`None` for a row naming none or
     a person `World` does not hold). The unit rows are matched by name."""
-    rid, commander = _army_commander(w, faction, side)
+    rid, commander = world_q.army_commander(w, faction, side)
     if rid is None:
         return None
     full = w.fixtures.get("condition_scale")
@@ -289,6 +259,17 @@ def _believed_officer_pools(w: Any, oob: Any, pool_add: int, pool_floor: int) ->
     return tuple(pools)
 
 
+def _duel_inputs(w: Any, oobs: tuple) -> tuple:
+    """B30.03 (UMR §3): `(((attacker unit name, defender unit name), PersonalCombatInput), ...)`, one for each pair of units, one from each order of battle, whose two
+    units carry an officer (two different persons): the pair's `combat_input` for the verb `fight`, built here from the world so the module reads no `World`. `()` where either
+    side has no order of battle or no officered unit, so the input of a field with no officers is the input it was."""
+    if None in oobs:
+        return ()
+    return tuple(((ua.name, ub.name), combat_input(w, [ua.officer.person, ub.officer.person], "fight"))
+                 for ua in oobs[0].units if ua.officer is not None for ub in oobs[1].units
+                 if ub.officer is not None and ub.officer.person != ua.officer.person)
+
+
 def _standing_order(w: Any, faction: Optional[str], place: Optional[str]) -> Optional[FieldOrder]:
     """CP-T04-02: the standing order `faction`'s line fights `place` under, as the module reads it, or `None`.
     Which Record is `world_q.standing_order`'s (the newest holder edge among the faction's seats' orders about the place);
@@ -310,7 +291,7 @@ def field_input(w: Any, claimants: list, other: list, rung: str,
 
     Reads `w.persons` (each side member's `weight`, and the stances `_side_stance` reads), the rung
     ancestry (`_territory_of`, at the target and at the claimants' homes for `_origin_of`), the
-    target's fortification, the creeds' Propositions (`_creed_referent`) and `w.fixtures`, and nothing
+    target's fortification, and `w.fixtures`, and nothing
     else; the module that consumes the record never sees `World`. Its precondition is the adapter's
     PARTY-GAP checks and a non-empty defending side (`resolve`, below). A member id `World` does not
     hold contributes no weight, as `resolve_field` read it before the split.
@@ -318,8 +299,6 @@ def field_input(w: Any, claimants: list, other: list, rung: str,
     MB-05r: `origin` is the World half of the river-crossing fact; whether the line from it to the
     target crosses a river is the geography's, which the module reads (`terrain.py::river_crossed`) off
     the record's `geography` -- the file `data/geography.py` reads once per process; the module opens none.
-    MB-03: `loyalties` and `loyalty_gain` are the build-time loyalty rows and the fixture gain; what
-    they do to the morale-start is `massbattle._morale_start`'s.
     CP-T04-05: `walls_dr` is the `field_walls_dr` fixture times `fort_level`, floored; `None` stays `None`.
     CP-T04-01: `members` are the person ids beside `weights` (the same test, so they align) and `units` is the
     `field_units` fixture (`H-359`), handed on unread; the module reads them only on its `person` arm.
@@ -359,8 +338,6 @@ def field_input(w: Any, claimants: list, other: list, rung: str,
         # condition, FLOORED (`int`, never `round`: banker's rounding gives 3 x 0.5 -> 2 and 1 x 0.5 -> 0).
         walls_dr=_walls_dr(w, fort),
         origin=_origin_of(w, claimants),
-        loyalties=(_side_stance(w, claimants, _creed_referent), _side_stance(w, other, _creed_referent)),
-        loyalty_gain=w.fixtures.get("field_morale_loyalty_gain"),
         geography=geography(),
         condition_scale=w.fixtures.get("condition_scale"),
         orders_of_battle=None if oobs == (None, None) else oobs,
@@ -369,8 +346,45 @@ def field_input(w: Any, claimants: list, other: list, rung: str,
         orders=None if orders == (None, None) else orders,
         commanders=commanders, pool_add=pool_add, pool_floor=pool_floor,
         officer_pools=tuple(_believed_officer_pools(w, oob, pool_add, pool_floor) for oob in oobs),
+        duel_inputs=_duel_inputs(w, oobs),
         obey_task=even_line(pool_add) + opposed_ob(pool.untrained(w.fixtures), w.fixtures.get("opposition_rate")) if commanders != (None, None) else 0.0,
         max_bouts=_troops.MAX_BOUTS)
+
+
+_SQUAD_ROLE = "mass_battle.resolve_squad"     # the composition row whose entry a squad field is handed to (B30.05); reached by role through `composition.require`, an `entry: query` row (see its row for why it is not a `verb_call`)
+
+
+def squad_field(w: Any, inp: MassBattleInput) -> bool:
+    """B30.05 (THE SCALE RULE, the squad proposal section 1; routing between two entries of one module, on the `Unopposed` and `Invested` branches' precedent): a side is a SQUAD iff it
+    has no order of battle and none of its members is a cohort; a field is a SQUAD FIELD iff both sides are. Any other field is `resolve_field`'s, a squad facing troops fighting as the
+    persons it is (the `person` arm). A member id `World` does not hold (a believed defender, `field_estimate`) is no person and no squad. A side of more persons than the formation
+    has places is no squad either: it is `resolve_field`'s person arm, as it was before the squad entry existed (the formation is `squad_places`)."""
+    return (inp.orders_of_battle is None and all(side and len(side) <= len(squad_places()) for side in inp.members)
+            and all(p in w.persons and not w.persons[p].is_cohort for side in inp.members for p in side))
+
+
+def squad_places() -> tuple:
+    """The formation's places, `(row, file)` labels, front row first: `deployment.rows` by `deployment.files` (`engine/substrate/troops.py`), enumerated and never measured. `rows` is
+    read against the closed set of row names (`SQUAD_ROWS`); a data value past it is refused by name, not cut to fit."""
+    if not 1 <= _troops.ROWS <= len(SQUAD_ROWS):
+        raise ValueError(f"deployment.rows is {_troops.ROWS}; the squad's rows are {SQUAD_ROWS} (queries/inputs.py::SQUAD_ROWS)")
+    return tuple((row, n) for row in SQUAD_ROWS[:_troops.ROWS] for n in range(1, _troops.FILES + 1))
+
+
+def squad_input(w: Any, inp: MassBattleInput, rung: str, actor: Optional[str]) -> Any:
+    """B30.05: `World` -> the `SquadInput` of a squad field (`squad_field`: no side outnumbers the formation). THE PLACES ARE LABELS laid in claimant order,
+    front row first (the squad proposal section 2): the formation is `squad_places`. Each member's `standing_orders` is `()`, the empty sheet (fight the one opposite at the `normal` approach): no
+    realm writer of a person's standing orders exists yet, so the sheet is the typed `SquadMember`'s and nothing reads it off a Record. His `combat` is his half, `combat_input` of
+    the person against himself for the verb `fight`. The leaders are the acting person for the attackers (the first claimant where he is not among them) and the holder of the target for
+    the defenders (the first defender where he is not among them). Reads `World`; writes nothing."""
+    places = squad_places()
+    sides = []
+    for who in inp.members:
+        sides.append(tuple(SquadMember(person=p, row=row, file=n, combat=combat_input(w, [p, p], "fight", mortal_keyed=False))
+                           for p, (row, n) in zip(who, places)))
+    held = world_q.governing_hold(w, rung)
+    leaders = (actor if actor in inp.members[0] else inp.members[0][0], held.subject if held is not None and held.subject in inp.members[1] else inp.members[1][0])
+    return SquadInput(sides=tuple(sides), leaders=leaders, condition_scale=inp.condition_scale)
 
 
 def _causing_act(w: Any, causes: list) -> Any:
@@ -549,7 +563,7 @@ def _field_decider(w: Any, inp: MassBattleInput, rung: str, factions: tuple, sid
             deciders.append(hosted)                 # the host plays him: its decider for the role, or none (a client may play fights and leave this to the engine)
         else:
             holders = {}
-            rid, _who = _army_commander(w, faction, list(side))
+            rid, _who = world_q.army_commander(w, faction, list(side))
             if rosters.WINDOW_RESPONSES and rid is not None and inp.orders_of_battle is not None and inp.orders_of_battle[i] is not None:
                 holders = _module_of(world_q.ARMY_ORDER).post_holders(w.records[rid].subject_matter)
             deciders.append(_npc_window_decider(w, person, rung, holders))
@@ -570,6 +584,7 @@ def resolve(w: Any, claimants: list, causes: list, prize: Any, *,
     scene slots to spend. `host` (v10 REM-31) is read by `_entry.py::played_by`, the party test every provider shares (B34.15), and by `_field_decider` (B20.19), which names each
     commander's decider: the host's for one it plays, `make_decider`'s for one nobody plays where `Fixtures npc_decider_roles` names the field's role (shipped `()`). No shipped host has a
     decider for the field's role and none is named, so the call is today's.
+    B30.03 (A-4): the callables supplied for persons -- `decide`, `duel`, a standing order evaluated into a decider -- are ONE declared class of adapter input beside "the projection" (`04` §A.2); `duel` is `nested_entry("combat.round", 1, fx)`.
 
     `claimants`: one side's `PersonId[]`, expected already resolved (§C.5.1) by whoever called
     `contest()`: `loop/sides.py::sides_of` builds them for a `march`.
@@ -586,7 +601,9 @@ def resolve(w: Any, claimants: list, causes: list, prize: Any, *,
     `result` is the module's frozen `FieldOutcome` (B17.03), or `None` where no field was fought (`Unopposed`, `Invested`); the
     four `FIELD_FLAGS` are lifted from its two sides to the top level for `degree_of`, and `field_degree` grades the outcome.
     B17.04: a field the module refuses (`resolve_field` returns a dict: `SCALE-GAP`, or `PARTY-GAP` for two sides of nobody) is
-    that dict with this provider named, a refusal `seam/contest.py` folds and not a result."""
+    that dict with this provider named, a refusal `seam/contest.py` folds and not a result.
+
+    B23.09: one call, one `FieldOutcome` (the bout loop is `massbattle._run_and_grade`'s); the end-state rule is `seam/ladder.py::field_degree`'s."""
     if not claimants:
         return dict(status="PARTY-GAP", why="a field battle needs at least one claimant",
                     module=_PROVIDER)
@@ -658,8 +675,17 @@ def resolve(w: Any, claimants: list, causes: list, prize: Any, *,
     # `decide=`; otherwise nothing is passed and the call is the call before a host existed. `resolve_field` reads the keyword at each window of the field (B20.03): the decider is called once for each side, handed that side's `FieldWindowView`.
     # B20.19 (`IS-MB-03` step 4): a commander the host does not play is decided by `make_decider` where `npc_decider_roles` names this role (shipped `()`: the line below is the call).
     decide = _field_decider(w, inp, rung, factions, (claimants, other), host, played_by(host, _FIELD_ROLE, [*claimants, *other]))
-    result = (entry.fn(inp, rng, troops_a=fed[0].troops, troops_b=fed[1].troops) if decide is None
-              else entry.fn(inp, rng, troops_a=fed[0].troops, troops_b=fed[1].troops, decide=decide))
+    # B30.03: the duel is handed to the module beside `decide` (the docstring's class); only a field with officers' pairs gets one, and a depth-cap refusal comes back typed from the call.
+    squad = decide is None and squad_field(w, inp)      # a field that has a decider (a party the host plays, or an NPC commander `npc_decider_roles` names) keeps its windows on resolve_field (REM-31): the squad entry takes none
+    duel = nested_entry("combat.round", 1, w.fixtures) if (inp.duel_inputs or squad) else None
+    if squad:
+        # B30.05: a field of named persons only is the squad entry's, on the one `duel` built above; no troops are fed to it and no decider is named for it (no shipped host has one).
+        squad_inp = squad_input(w, inp, rung, act.actor if act is not None else None)
+        result = composition.require(_SQUAD_ROLE)(squad_inp, rng, duel=duel)
+    else:
+        handed = {} if duel is None else dict(duel=duel)        # a field with no officers' pairs is called as it always was
+        result = (entry.fn(inp, rng, troops_a=fed[0].troops, troops_b=fed[1].troops, **handed) if decide is None
+                  else entry.fn(inp, rng, troops_a=fed[0].troops, troops_b=fed[1].troops, decide=decide, **handed))
     if isinstance(result, dict):
         # B17.04: the module's typed refusal (`SCALE-GAP`, or `PARTY-GAP` for two sides of nobody), on `PARTY-GAP`'s shape: handed on
         # whole with this provider named, so `seam/contest.py` folds it as the verb's refusal and no fight was run.
@@ -742,8 +768,13 @@ def field_estimate(w: Any, actor: str, via: Optional[str], target: Optional[str]
     troops = (fed[0].troops, fed[1].troops if believed is None else strength)
     rng = rng_of(w, actor, "estimate" if believed is None else "estimate.field")
     tally = dict.fromkeys(ESTIMATE_BANDS, 0)
-    for _ in range(n):
-        got = entry.fn(inp, rng, troops_a=troops[0], troops_b=troops[1])
+    squad_inp = squad_input(w, inp, rung, actor) if believed is None and squad_field(w, inp) else None
+    squad_duel = nested_entry("combat.round", 1, w.fixtures) if squad_inp is not None else None      # once, as `resolve` builds it
+    squad_entry = composition.require(_SQUAD_ROLE) if squad_inp is not None else None
+    for i in range(n):
+        # B30.05 (A-30): a squad field is the same entry sampled, each sample on a draw keyed from the estimate's private stream and its index, so no two samples are one field.
+        got = (entry.fn(inp, rng, troops_a=troops[0], troops_b=troops[1]) if squad_inp is None
+               else squad_entry(squad_inp, seeded(H2(rng.key, f"squad.sample|{i}")), duel=squad_duel))
         if isinstance(got, dict):
             # B17.04: a field the module refuses is refused every sample alike; `resolve`'s dict, as for any refusal here.
             return dict(got, module=_PROVIDER)

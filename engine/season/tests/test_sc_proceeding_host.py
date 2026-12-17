@@ -16,7 +16,7 @@ from engine.substrate import composition
 
 from ..data import arrangements as A
 from ..data.fixtures import DEFAULT_FIXTURES
-from ..data.rosters import GROUNDS, PROCEEDING_MOVES, RUNG_KINDS
+from ..data.rosters import ENDING_VERDICT, GROUNDS, PROCEEDING_MOVES, RUNG_KINDS
 from ..harness import probes as PR
 from ..gaps import Unspecified
 from ..queries import person_q
@@ -170,7 +170,7 @@ def test_the_rig_tilts_the_room_and_never_the_turns():
     built = {rig: _build(w, row=row, arranger="p_king", rig=rig) for rig in (0.0, 0.5, 1.0)}
     base, base_card = built[0.0]
     assert (base_card.tilt, base_card.arranged_by, base_card.tilted_against) == (0.0, None, None)
-    power = RUNG_KINDS.index("realm") + A.CONTEXT["regimes"]["crown"]["power"]["polity"]      # his seat's rung and the regime's weight; the weak party holds none
+    power = RUNG_KINDS.index("realm") + A.CONTEXT["constitutions"]["crown"]["power"]["polity"]      # his seat's rung and the constitution's weight; the weak party holds none
     for rig in (0.5, 1.0):
         inp, card = built[rig]
         tilt = rig * fmath.tanh(power / fx.get("power_scale"))
@@ -325,20 +325,20 @@ def test_the_card_promises_what_the_sitting_does():
 
 
 def test_the_dice_weights_come_from_the_rows(monkeypatch):
-    """The built `grounds`' `reason` is the roster's, `rite.reason_lean` the row's plus the regime's, an era's weight is the context
+    """The built `grounds`' `reason` is the roster's, `rite.reason_lean` the row's plus the constitution's, an age's weight is the context
     table's, and the card shows Reason's share of the dice from them; an edit planted in a copy of each moves the built value."""
     w = _world()
     row = ROWS["legal_trial"]
     inp, card = _build(w, row=row)
     assert [(g, r) for g, r, _ in inp.grounds] == [(g, GROUNDS[g]["reason"]) for g in GROUNDS]
-    crown = A.CONTEXT["regimes"]["crown"]
+    crown = A.CONTEXT["constitutions"]["crown"]
     assert inp.rite.reason_lean == row["reason_lean"] + crown["reason_lean"]
     assert dict(inp.dials["moves"]) == {m: (r["effect"], r["draw"]) for m, r in PROCEEDING_MOVES.items()}
     assert dict(inp.dials["reads"]) == {g: r["reads"] for g, r in GROUNDS.items()}
     grounds, ctx = copy.deepcopy(GROUNDS), copy.deepcopy(A.CONTEXT)
     grounds["evidence"]["reason"] = 0.3
-    ctx["regimes"]["crown"]["reason_lean"] = 0.1
-    ctx["eras"]["plain"]["evidence"] = 1.4
+    ctx["constitutions"]["crown"]["reason_lean"] = 0.1
+    ctx["ages"]["plain"]["evidence"] = 1.4
     monkeypatch.setattr(S, "GROUNDS", grounds)
     monkeypatch.setattr(S, "CONTEXT", ctx)
     moved, moved_card = _build(w, row=row)
@@ -848,7 +848,7 @@ def test_a_proceedings_event_carries_its_beats_sitting_and_verdicts():
     state = world_q.ending_sitting(e)
     assert (state.n, state.issue, state.ended) == (out.state.n, out.state.issue, out.state.ended)
     assert len(state.tracks) == len(out.state.tracks) and all(abs(a - b) <= 0.001 for (_, a), (_, b) in zip(state.tracks, out.state.tracks))
-    assert world_q.ending_verdicts(e) == tuple((who, degree_of(dict(net=m.net, ob=m.ob, settled_margin=m.net - m.ob))) for who, m in out.verdicts)
+    assert tuple((x[1], x[2]) for x in e.ending if x[0] == ENDING_VERDICT) == tuple((who, degree_of(dict(net=m.net, ob=m.ob, settled_margin=m.net - m.ob))) for who, m in out.verdicts)
     # the control: the one-speech form
     w = _world()
     abridged_inp, _ = _build(w, row=A.abridged(ROWS["conversation"]), effort=0)
@@ -1030,7 +1030,7 @@ def test_a_bystander_holds_heard_and_no_ruling():
     events = _folded(w, _planted([_beat(1, "p_low", "for", 0.0), _beat(2, "p_mid", "against", 0.0)], **_room()), witness=True)
     assert _held(w, "p_other") == [("heard", "p_low", "m1", 100)]
     assert [_held(w, who, "heard") for who in ("p_low", "p_mid")] == [[], []]
-    assert [who for who, _ in world_q.ending_verdicts(events[0])] == ["p_mid"]
+    assert [x[1] for x in events[0].ending if x[0] == ENDING_VERDICT] == ["p_mid"]
 
 
 def test_a_silent_accused_leaves_contumacy_claims():
