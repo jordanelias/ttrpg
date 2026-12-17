@@ -132,8 +132,8 @@ ARM_OFF = {(0, 1): "3c126b4e90205fb4e3d8650cb1429288",
            (0, 2): "8100624897cd3178f39b163ae2808ad0",
            (1, 1): "bed48b7449439d7fcb08571b909a64f9",
            (1, 2): "460d22eccdca42156d38551cdc07d30e",
-           (2, 1): "4ea89ba6b2492d33a4ccb901b4a729b9",
-           (2, 2): "61790a30dd7ed19e7aba472352e7029b"}
+           (2, 1): "e8b1822d3615360dc6499764ad46565b",
+           (2, 2): "6c4a92c0bb21ce3cb620b2245b058b88"}      # seed 2: S-R06 close, on `main` 2311ae7a (#757, `modules/mass_battle/orderofbattle.py`, stopped the arm raising there), python 3.11, `PYTHONHASHSEED=0`
 
 #: `build_realm(0, fixtures=DEFAULT_FIXTURES.sweep("interactions_per_scene", 1))` after one season (`test_scene_sequence.py`), `PYTHONHASHSEED=0`.
 ONE_INTERACTION_SEASON_1 = "39576a4d35db1c4e973ae7c0d101d0bb"

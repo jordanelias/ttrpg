@@ -756,7 +756,7 @@ rows:
         expects: "`RANKING DISCRIMINATION` all carry a nonzero pursuit score, no verb under `RANKING EXCLUDES`"
         holds: "no"
         reading:
-          tree: "14b4c028e385ab4cfa8eb6e49ae48f15cb3678fa (git tree of `main`'s tip b0266f158fd0, 2026-12-17; S-R06's close)"
+          tree: "b9303323eea752643a76ff92517aa16eb35a59f1 (git tree of `main`'s tip 2311ae7ae336, 2026-12-17; S-R06's close)"
           date: "2026-12-17"
           seed: 0
           seasons: "2 (capped; `temporal.span_seasons` per case), 143 cases, `PYTHONHASHSEED=0`, python 3.13"
@@ -777,22 +777,24 @@ rows:
           (`02_CHAR_resolve_and_temper` changes what the departure from the top is)
         argv: ["python", "-m", "engine.season.harness.decision_spread", "--decisions", "--seed", "0"]
         expects: "the strict-top share above one half at the shipped tau at seeds 0, 1, 2, and above the `--control` arm's (pursuits = realm mean) at each seed: one half alone does not separate the two, the flattened arm clears it too"
-        holds: "unread"
+        holds: "yes"
         reading:
-          tree: "14b4c028e385ab4cfa8eb6e49ae48f15cb3678fa (git tree of `main`'s tip b0266f158fd0, 2026-12-17; S-R06's close)"
+          tree: "b9303323eea752643a76ff92517aa16eb35a59f1 (git tree of `main`'s tip 2311ae7ae336, 2026-12-17; S-R06's close)"
           date: "2026-12-17"
-          seed: "0 (`decision_spread --decisions --seed 0`, `PYTHONHASHSEED=0`, python 3.13); seeds 1, 2 and the `--control` arm were not run"
+          seed: "0, 1, 2 (`decision_spread --decisions --seed S` and the same with `--control`, `PYTHONHASHSEED=0`, python 3.13); the built realm, no season played"
           seasons: 0
           line: |-
-            `decision_spread --decisions --seed 0`: all referents: {'sole': 276}; cast: {'sole': 276}; common set [1]; distinct tops 6; the cohorts' stratum forms 0 readings (common set [0])
-            the draw's 0 tops, split: tie 0, outvoted 0; every candidate scores 0: 0 of 276 readings
+            share = pursuit / (pursuit + draw) over `all referents`, shipped | `--control` (pursuits = realm mean):
+            seed 0: {'draw': 80, 'pursuit': 139} 139 of 219, 0.635 | {'draw': 103, 'pursuit': 152} 152 of 255, 0.596
+            seed 1: {'draw': 89, 'pursuit': 130} 130 of 219, 0.594 | {'draw': 107, 'pursuit': 148} 148 of 255, 0.580
+            seed 2: {'draw': 79, 'pursuit': 136} 136 of 215, 0.633 | {'draw': 109, 'pursuit': 146} 146 of 255, 0.573
+            (the other referent readings at seed 0, shipped: stance 7, overdetermined 3, sole 47; cast common set [3, 4], distinct tops 23; the cohorts' stratum forms no reading)
           control: >-
-            the same command at the R06.ch merge (ef37f26a, #724): all referents {'draw': 207, 'pursuit': 309} (309 of 516, 0.599; cast {'draw': 136, 'pursuit': 140}, common set [6], distinct tops 35). Bisected over `main`'s first-parent merges since:
-            the total fell from 516 to 276 readings by #716's merge (R01.motion/1; the cohorts' stratum stopped forming), and every cast reading reads `sole` from #751 (R04.c7, merge 86760467), the first merge that does
+            the same command at the R06.ch merge (ef37f26a, #724): all referents {'draw': 207, 'pursuit': 309} (0.599). Between the two, `main` at b0266f15 read {'sole': 276}: every cast slate one candidate; that was the reader, not the
+            slate (merge 86760467, R04.c7, first read it; #754 fixed the reader and the same tree then reads the line above). The earlier recording (B21d) read 261 of 516, 0.506
           does_not_show: >-
-            a strict-top share: with one candidate in every cast slate at the built realm the draw and the pursuit term decide nothing, so the `expects` (a share above one half, above the control arm's) has no
-            figure to compare; whether the slate is single in PLAY (`arc --tables` at 4 seasons, seeds 0, 1, 2 reads 1,291, 1,412 and 1,345 deliberations with `pursuit` the largest term in 530, 648 and 664 of them, so the chooser sees more than one candidate there; what
-            collapsed is the built-realm slate with no season played); the cause inside #751 is not isolated. `holds` is `unread`, not `no`: the instrument reads no share, which is not a share of one half or less
+            a season played (the built realm); that the cohorts' 54 persons decide anything here (their stratum forms no reading); the margin over the `--control` arm is 0.04 at seed 0, 0.014 at seed 1 and 0.06 at seed 2,
+            and one seed's draw is one sample, so the separation is not shown to be outside noise; `expects` is read at `PYTHONHASHSEED=0`, python 3.13
       - id: R-06.e
         text: >-
           every acting person carries a pursuit vector: `decision_spread --persons`, n of n at the
@@ -801,7 +803,7 @@ rows:
         expects: "n of n persons hold a projected vector"
         holds: "yes"
         reading:
-          tree: "14b4c028e385ab4cfa8eb6e49ae48f15cb3678fa (git tree of `main`'s tip b0266f158fd0, 2026-12-17; S-R06's close)"
+          tree: "b9303323eea752643a76ff92517aa16eb35a59f1 (git tree of `main`'s tip 2311ae7ae336, 2026-12-17; S-R06's close)"
           date: "2026-12-17"
           seed: "0"
           seasons: 0
