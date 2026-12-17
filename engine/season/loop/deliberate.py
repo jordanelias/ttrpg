@@ -44,10 +44,11 @@ from typing import Any, Callable, Optional
 from .. import decision
 from ..data.matrix import Step
 from ..data import rosters
-from ..data.rosters import ABSENT_PREDICATE
+from ..data.rosters import ABSENT_PREDICATE, HEAD_SEATS, SEASONS_OF_YEAR
 from ..data.verbs import VERB_TABLE, act_key, opportunity_key, refusal_key
 from ..decision import aggregate_questions
 from ..gaps import Forbidden, Ungraded
+from ..queries import world_q
 from ..queries.person_q import news_since
 from ..seam.wrappers.sigma import believed_odds_query
 from ..state.carriers import Act, Person, interior_of
@@ -134,7 +135,23 @@ def deliberate(self, choose: Callable[..., list[Act]], question: Any,
         # `ledger`, `tenures` and `stance` share the LIVE carriers, so a write THROUGH them lands on the store. `sense`, `believed_odds_query` and the act-actor check
         # below keep `p`: they are the host's, not `decision/`'s.
         me = interior_of(p, w.tick, w.fixtures.claim_decay())
-        v = decision.assemble(me, q_p, k_view, questions=qs, odds=believed_odds_query(w, p))
+        # B38.74 (`30_GO_F` instruction 1): what the surfaces read, computed here beside the odds query (the World half) and handed to `assemble`:
+        # the strands his ledger holds, `(year, season_of_year)` (`year = tick // len(SEASONS_OF_YEAR)`, `season_term`'s and `season_spell`'s reading),
+        # and the head seats. None is read by `choose`.
+        # B38.75: `strand_facts` beside `strands`, what `StoryRow` and the marker read of them that needs the containment tree (concluded as he reads it, a realm rung, a rung's capacity).
+        # B4, NAMED AT THE SITE (`layer-conformance`): `04` §C.11 says "The `View` is `ClaimId[]`; nothing is added and no resolver-side Query becomes visible" (`04_CODE_ARCHITECTURE.md:454`, :865),
+        # and `strands` and `strand_facts` are added to it, resolver-side readings (`flows_known`, `strand_facts_known`) handed down as plain values. The departure is the same one `odds` declares above.
+        # PICKED: `strands` and `strand_facts` ride the View, computed here from his OWN ledger and the containment tree (a realm placement, a rung's capacity; no World reaches `decision/`), beside `odds`.
+        # Grade: CONVENTION (no scan sees a plain value on a View; `test_season_shape.py`'s AX-2 scans match the token `World` only), columns read: §A.2's `decision/` and `loop/deliberate` may-read cells, §C.11's
+        # two rows. The code-side alternative (a per-person projection at barrier 2) would read the same ledger and tree, and would add a second place a strand is built.
+        # [ASSUMPTION; medium; revert: drop the two slots and the surfaces that read them, no re-pin: `choose` reads neither]
+        rd = world_q._StrifeReading(w)
+        strands = world_q.flows_known(w, p, rd)
+        v = decision.assemble(me, q_p, k_view, questions=qs, odds=believed_odds_query(w, p),
+                              strands=strands,
+                              calendar=(w.tick // len(SEASONS_OF_YEAR), world_q.season_of_year(w)),
+                              head_seats=HEAD_SEATS,
+                              strand_facts=world_q.strand_facts_known(w, p, strands, rd))
         # S26.3: the PERSON asks their own budget. `choose` receives the QUERY, not the answer.
         # ⚠ `U2`: THE REMAINDER, NOT THE WHOLE. The budget is the SEASON's and the season is now
         # several laps, so what a person has left to spend is what they were given minus what

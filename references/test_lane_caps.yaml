@@ -75,6 +75,9 @@ lanes:
       - batch: B36-wr-arc-readers
         added: 1
         behaviour: "test_cl_thrust_b01_arc_reader.py: one argue that moves one hearer's pursuit names that person, the field, the Event kinds and the verb behind it; no act names nobody and zero seasons reads zero changed"
+      - {batch: R04.c1-2-sheet, added: 8, behaviour: "test_rem30_character_sheet.py: the seat's era marker names the holder he believes and not the one who sits and moves only when a claim lands; a death and a vacancy are two recap lines; stories are presented by capacity and the rest grouped; every portent cites a claim he holds and can be false; no reader in sheet.py takes a World; standing_to never reads the other's conviction; the View the loop builds carries the strand facts the story rows read"}
+      - {batch: R04.c1-2-telling, added: 3, behaviour: "test_in37_chronicle.py: a chronicle line carries era, story and left (the focalizer's own era differs from the world's); no telling template names a person, seat or faction of the built realm; left lists a durable write and not a bystander's sighting"}
+      - {batch: R04.c1-2-reveal, added: 3, behaviour: "test_play_surface.py: reveal is refused while a person of the line lives and when a continuation is taken, and after an ending returns what the line believed beside what the world holds, leaving content_hash equal"}
   engine:
     base: 1048
     warrants:

@@ -2156,6 +2156,13 @@ ERA_RULE_STANDINGS = roster("era_rule_standings", ordered=True)
 ERA_CONDITIONS = roster("era_conditions", ordered=True)
 #: B38.62: the linking rules of `Fixtures strand_links` (`queries/world_q.py::link_rule`), `all` first (the control).
 STRAND_LINK_RULES = roster("strand_link_rules", ordered=True)
+#: B38.75: the kinds of a portent `decision/sheet.py::portents` reads, in the order it lists them (`rosters.yaml: portent_kinds`).
+PORTENT_KINDS = roster("portent_kinds", ordered=True)
+#: The members `decision/sheet.py::portents` names, each checked against the roster at import (a member renamed in the data refuses here, never reads as another; the ERA_* shape below).
+PORTENT_FAILING, PORTENT_DUE_LAPSING, PORTENT_ENEMY_PLACED, PORTENT_UNREST, PORTENT_GONE_QUIET = "failing", "due_lapsing", "enemy_placed", "unrest", "gone_quiet"
+for _k in (PORTENT_FAILING, PORTENT_DUE_LAPSING, PORTENT_ENEMY_PLACED, PORTENT_UNREST, PORTENT_GONE_QUIET):
+    require_member(_k, PORTENT_KINDS, f"portent kind {_k!r} is not in the roster", "B38.75", law="rosters.yaml -- portent_kinds")
+del _k
 #: The members the era code names, checked against the rosters at import (a member renamed in the data refuses here, never reads as another), and the one
 #: standing a PERSON reads that the world does not: `unknown`, he has heard nothing of the seat (`person_q.era_known`; no roster member).
 ERA_HELD, ERA_VACANT, ERA_CAPTIVE, ERA_TROUBLED, ERA_UNKNOWN = "held", "vacant", "captive", "troubled", "unknown"
@@ -2435,6 +2442,30 @@ for _hf, _hs in HEAD_SEAT.items():
     require_member(_hs, SEAT_ROW_BY_ID, f"`factions.head_seat` names the seat {_hs!r}, which no row of offices.yaml authors",
                    "rosters.yaml -- factions", law="CR-86 -- a head seat is an `offices.yaml` seat",
                    needs="a seat id from `offices.yaml: seats`")
+
+
+def seat_rank(seat: str) -> int:
+    """A SEAT'S RANK: the index in the ordered `rung_kinds` roster of its `offices.yaml` row's `rung:` kind (`person` 0 .. `realm`), the reading
+    `seam/wrappers/sigma.py::_rung_rank` makes World-side, here off the static row so a person-side reader holds no World. 0 for a seat with no
+    row (an unrostered or founded seat: a limit, stated). Never the seat's `modifier:` (A-12: it helps a roll and gates nothing)."""
+    rung = (SEAT_ROW_BY_ID.get(seat) or {}).get("rung")
+    kind = next(iter(rung), None) if isinstance(rung, dict) else None
+    return RUNG_KINDS.index(kind) if kind in RUNG_KINDS else 0
+
+
+def _sovereign_faction() -> Optional[str]:
+    """v12 B21d.06 (CR-91's "the sovereign's faction", the target of a vassal's war and the theocratic one): the faction whose head seat stands HIGHEST --
+    the one `HEAD_SEAT` row whose seat's `seat_rank` is greatest, by name -- or `None` where two tie (no one sovereign). Read off the static rows."""
+    ranks = {f: seat_rank(s) for f, s in HEAD_SEAT.items()}
+    top = [f for f, r in ranks.items() if r == max(ranks.values(), default=None)]
+    return top[0] if len(top) == 1 else None
+
+
+#: v12 B21d.06: THE SOVEREIGN'S FACTION, by name (`_sovereign_faction`); `world_q.faction_prop_id` gives its creed.
+SOVEREIGN_FACTION = _sovereign_faction()
+#: THE HEAD SEATS, the realm's FIRST (the sovereign faction's, `world_q.realm_head_seat`'s fallback), then the others sorted: the one tuple a View's `head_seats` carries, in the order
+#: `person_q.era_seat` reads it (the first seat he holds a `held_by` claim on), so a person who believes a Church seat and the throne held reads the realm's head, as the world's own era does. [ASSUMPTION: a person who has heard only of another faction's head seat reads that holder as the era, standing `held` (B38.58's `era_known` contract; narrowing to the realm seat alone would read `unknown` there): kept as built, tagged.]
+HEAD_SEATS = tuple(dict.fromkeys((*([HEAD_SEAT[SOVEREIGN_FACTION]] if SOVEREIGN_FACTION in HEAD_SEAT else []), *sorted(set(HEAD_SEAT.values())))))
 
 
 def _load_site_owner() -> dict:

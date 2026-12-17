@@ -122,6 +122,10 @@ GOALS_YAML = PACKAGE_DIR / "goals.yaml"
 # `boot/realm.py::build_realm(tensions=True)`. Read through `data/tensions.py`, the ONE loader, and carried
 # by `tools/export_season_registries.py` (GO-09). Anchored here for the same reason every sibling is.
 TENSIONS_YAML = PACKAGE_DIR / "tensions.yaml"
+# `telling.yaml` -- B38.76: the names an era and a story are called by in a chronicle line, AUTHORED FOR PLAY AND NOT CANON, a presentation table read by
+# `harness/chronicle.py::load_telling` alone. Not carried by `tools/export_season_registries.py` (no exporter is built for it, B38.76). Anchored here for
+# the same reason every sibling is.
+TELLING_YAML = PACKAGE_DIR / "telling.yaml"
 
 # ---------------------------------------------------------------------------
 # THE REPOSITORY. The personal-combat module is NOT anchored here: it is the package `modules.combat`,
