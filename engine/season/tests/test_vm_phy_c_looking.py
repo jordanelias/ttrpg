@@ -27,7 +27,7 @@ def test_examine_forms_on_the_site_where_he_stands(monkeypatch):
     w, _ = sabotaged_site()
     assert world_q.sites_here(w, w.persons[INVESTIGATOR]) == ("site_x",)
     assert "site_x" in _examines(w)
-    monkeypatch.setattr(world_q, "sites_here", lambda w, p: ())
+    monkeypatch.setattr(world_q, "sites_here", lambda w, p, homes=None: ())
     assert _examines(w) == [], "control: the term is what forms it"
     monkeypatch.undo()
     other = next(pid for pid, q in w.persons.items() if world_q.place_of(w, pid) != "D")
@@ -98,7 +98,7 @@ def test_surveil_forms_only_on_the_rung_he_stands_in(monkeypatch):
     assert own == "S", own
     formed = {(c.verb, c.subject) for q in world_q.questions_for(w, p) for c in opening_set(p, view, q, w.fixtures)}
     assert not {("move", own), ("convene", own)} & formed, formed
-    monkeypatch.setattr(world_q, "place_here", lambda w, p: ())
+    monkeypatch.setattr(world_q, "place_here", lambda w, p, homes=None: ())
     assert surveils() == [], "control: the stamp is what forms it"
 
 

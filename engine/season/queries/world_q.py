@@ -5609,9 +5609,13 @@ def records_held_for_holding_rows(w: World, p: Person) -> tuple:
     `docketed` decline refuses a second carry of one matter only while it stays on the docket; a
     `determine` ends the item and the holder may carry again). REVERT: drop the term in
     `questions_for` (and the three rows' `referent_class`)."""
-    return tuple(sorted({t.object for t in p.tenures
-                         if t.kind == "hold" and t.live and t.object in w.records
-                         and w.records[t.object].kind in HOLDING_RECORD_KINDS and w.records[t.object].kind != WORKS_KIND}))
+    return papers_held(w, p, HOLDING_RECORD_KINDS - {WORKS_KIND})
+
+
+def held_record_ids(w: World, p: Person) -> set:
+    """THE RECORDS ON `p`'S OWN LIVE `hold` EDGES, as a set of ids: the one scan `papers_held`, `papers_damning`, `papers_consulted` and `papers_warranted` read
+    (`p.tenures` are his own edges -- a Tenure is homed under its subject -- so no `subject` test is needed)."""
+    return {t.object for t in p.tenures if t.kind == "hold" and t.live and t.object in w.records}
 
 
 def papers_held(w: World, p: Person, kinds) -> tuple:
@@ -5619,8 +5623,7 @@ def papers_held(w: World, p: Person, kinds) -> tuple:
     the `Paper` class and `forge`'s `referent_class`]). Stamped by `questions_for` over `rosters.yaml: forgeable_kinds` as `Paper` (`data/verbs.py::PAPER_CLASS`, no collection, `Market`'s shape): `forge`
     alone declares it, so a held writ, sheet, account or case file is a thing he may copy and no other row forms on it (the Record is NOT also stamped `Record`: a held writ is `comply`'s only by
     `writs_held`'s addressee test). A STANDING OCCASION: resolver-side and read-only, his own edges and the store for the kinds; the fold's `existence` and `held_by` stay the checks. `()` for nearly everyone."""
-    return tuple(sorted({t.object for t in p.tenures
-                         if t.kind == "hold" and t.live and t.object in w.records and w.records[t.object].kind in kinds}))
+    return tuple(sorted(rid for rid in held_record_ids(w, p) if w.records[rid].kind in kinds))
 
 
 def papers_damning(w: World, p: Person) -> tuple:
@@ -5630,7 +5633,7 @@ def papers_damning(w: World, p: Person) -> tuple:
     owner of "what a document is about": an account or a case file on him). A paper whose content he does not hold names nobody to him. Stamped by `questions_for` as
     `Damning` (`data/verbs.py::DAMNING_CLASS`), which `destroy_record` alone declares, so a man burns only a paper he has read and that names him. A STANDING OCCASION:
     his own edges and his own ledger; the fold's `existence` and `held_by` stay the checks. `()` for nearly everyone."""
-    held = {t.object for t in p.tenures if t.kind == "hold" and t.live and t.object in w.records}
+    held = held_record_ids(w, p)
     out = set()
     for c in p.ledger:
         if c.subject not in held or c.subject in out:
@@ -5643,36 +5646,38 @@ def papers_damning(w: World, p: Person) -> tuple:
     return tuple(sorted(out))
 
 
-def papers_consulted(w: World, p: Person) -> tuple:
+def papers_consulted(w: World, p: Person, homes: Optional[dict] = None) -> tuple:
     """THE PAPERS `p` HAS HEARD OF THAT LIE WHERE HE STANDS, sorted by id (v12 B26.12, `14_VERBS_MATERIAL_E` §2 [ASSUMPTION; medium; Jordan to correct; revert: drop the term in
     `questions_for` and `OCCASION_TERMS`]): a Record he holds a claim about (any claim whose subject it is: a deed that made it, a told `content:<kind>`, a `held_by`), that he does not hold
     himself, and that is at his own rung (`place_of`: a paper is where its holder is). Stamped by `questions_for` as the bare `Record` and no `Record.<kind>`, which `research` alone keeps
     (`rosters.yaml: referent_classes`), so he may read a paper he knows of and `comply`, `carry`, `found` and `build` do not form on it. A STANDING OCCASION: his own ledger, the
-    world's record store and its place; the cell's `existence` and `present_at` stay the checks. `()` for nearly everyone."""
-    here = place_of(w, p.id)
+    world's record store and its place; the cell's `existence` and `present_at` stay the checks. `()` for nearly everyone. `homes` is `home_map(w)` where the caller already
+    built it (`questions_for`): `place_of` then reads it instead of rebuilding it per call, and still writes the trace row it would have."""
+    here = place_of(w, p.id, homes)
     if here is None:
         return ()
-    mine = {t.object for t in p.tenures if t.kind == "hold" and t.live and t.subject == p.id}
+    mine = held_record_ids(w, p)
     return tuple(sorted({c.subject for c in p.ledger
-                         if c.subject in w.records and c.subject not in mine and place_of(w, c.subject) == here}))
+                         if c.subject in w.records and c.subject not in mine and place_of(w, c.subject, homes) == here}))
 
 
-def sites_here(w: World, p: Person) -> tuple:
+def sites_here(w: World, p: Person, homes: Optional[dict] = None) -> tuple:
     """THE SITES AT THE RUNG `p` STANDS IN, sorted by id (v12 B26.14, `14_VERBS_PHYSICAL_C` C1 [ASSUMPTION; medium; Jordan to correct; revert: drop the term in `questions_for` and
     `OCCASION_TERMS`]): each Site whose `rung` is `place_of(w, p.id)`. Stamped by `questions_for` as `Site`, so `examine` (a Site inquiry) forms on the place where he stands and may uncover,
     through `trail_of`'s written side, a deed done TO it (`site.damaged`, `covert_kinds`). `Paper`'s shape: rides a question he already has and never raises one (a place he stands in is
-    no occasion to ask). The world's own sites and where he stands; `()` where he stands at no Site."""
-    here = place_of(w, p.id)
+    no occasion to ask). The world's own sites and where he stands; `()` where he stands at no Site. `homes`: `papers_consulted`'s."""
+    here = place_of(w, p.id, homes)
     if here is None:
         return ()
     return tuple(sorted(s.id for s in w.sites.values() if s.rung == here))
 
 
-def place_here(w: World, p: Person) -> tuple:
+def place_here(w: World, p: Person, homes: Optional[dict] = None) -> tuple:
     """THE RUNG `p` STANDS IN, as a one-tuple, or `()` where he stands nowhere (v12 B26.15, `14_VERBS_PHYSICAL_C` C2 [ASSUMPTION; medium; Jordan to correct; revert: drop the term in
     `questions_for` and `OCCASION_TERMS`, and `surveil`'s `referent_class`]): `place_of(w, p.id)`. Stamped by `questions_for` as its own class (`Vantage`), so `surveil` (a Rung inquiry,
-    which asks that the watcher be present at the place) forms on the place where he stands. `sites_here`' shape: rides a question he already has and never raises one."""
-    here = place_of(w, p.id)
+    which asks that the watcher be present at the place) forms on the place where he stands. `sites_here`' shape: rides a question he already has and never raises one. `homes`:
+    `papers_consulted`'s."""
+    here = place_of(w, p.id, homes)
     return () if here is None else (here,)
 
 
@@ -5685,13 +5690,12 @@ def papers_warranted(w: World, p: Person) -> tuple:
     reads it. `()` for nearly everyone."""
     kind = WARRANT_SOURCED["seize"]
     key = ABOUT_KEYS[kind]
-    named_ids = {w.records[t.object].subject_matter.get(key) for t in p.tenures
-                 if t.kind == "hold" and t.live and t.subject == p.id and t.object in w.records
-                 and w.records[t.object].kind == kind and isinstance(w.records[t.object].subject_matter, dict)}
+    mine = held_record_ids(w, p)
+    named_ids = {w.records[rid].subject_matter.get(key) for rid in mine
+                 if w.records[rid].kind == kind and isinstance(w.records[rid].subject_matter, dict)}
     named_ids.discard(None)
     if not named_ids:
         return ()
-    mine = {t.object for t in p.tenures if t.kind == "hold" and t.live and t.subject == p.id}
     out = {n for n in named_ids if n in w.records}
     persons = {n for n in named_ids if w.class_of(n) == "Person" and n != p.id}
     if persons:
@@ -8196,14 +8200,15 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
         held_terms.append(("warranted", tuple((r, WARRANTED_CLASS) for r in papers_warranted(w, p))))
         # v12 B26.12 (`14_VERBS_MATERIAL_E` §2; [ASSUMPTION; medium; Jordan to correct; revert: drop this line]): AND THE PAPERS HE HAS HEARD OF THAT LIE WHERE HE STANDS (`papers_consulted`), as the
         # bare `Record`, which `research` alone keeps. `Paper`'s shape: rides a question he already has and never raises one.
-        held_terms.append(("consulted", tuple((r, RECORD_CLASS) for r in papers_consulted(w, p))))
+        homes = home_map(w)       # once for the three readers below: `place_of(w, x)` alone rebuilds it per call; the trace rows are unchanged
+        held_terms.append(("consulted", tuple((r, RECORD_CLASS) for r in papers_consulted(w, p, homes))))
         # v12 B26.14 (`14_VERBS_PHYSICAL_C` C1; [ASSUMPTION; medium; Jordan to correct; revert: drop this line]): AND THE SITES WHERE HE STANDS (`sites_here`), as `Site`, which `examine` declares
         # (`examine` alone declares `Site`). `Paper`'s shape: rides a question he already has and never raises one.
-        held_terms.append(("site", tuple((s, w.class_of(s)) for s in sites_here(w, p))))
+        held_terms.append(("site", tuple((s, w.class_of(s)) for s in sites_here(w, p, homes))))
         # v12 B26.15 (`14_VERBS_PHYSICAL_C` C2; [ASSUMPTION; medium; Jordan to correct; revert: drop this line]): AND THE PLACE WHERE HE STANDS (`place_here`), as its own class (`Vantage`), which `surveil`
         # alone declares: NOT `Rung`, which `move`, `convene` and `march` declare, so none of them forms on the rung its asker stands on (H-329; close finding, measured at seed 0: 4 of 9 computed `move` on
         # the own rung). `Paper`'s shape: rides a question he already has and never raises one.
-        held_terms.append(("here", tuple((r, VANTAGE_CLASS) for r in place_here(w, p))))
+        held_terms.append(("here", tuple((r, VANTAGE_CLASS) for r in place_here(w, p, homes))))
     held_terms.append(("aggrieved", tuple((h, COMPLAINT_CLASS) for h in aggrieved)))      # v14 B51.04, APPENDED LAST
     # v16 B38.84 (B38.51 §2 [ASSUMPTION; medium; Jordan to correct; revert: drop these two lines, `OCCASION_TERMS`' `restive` and `riot`'s row]), APPENDED LAST: THE ONE PLACE HE
     # MAY RISE AT where he is short (`riot_place`), as `Restive` -- `riot` forms on it. No `occasion_answers` row (J-6: a stamp is no lean). Empty for a man not short, and then the output is byte-identical.

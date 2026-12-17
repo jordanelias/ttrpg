@@ -81,7 +81,7 @@ from ...decision.decider import decides_for, make_decider
 from ...decision.options import containing_rung_of, treasury_of      # B12c.12: where the actor gives from, the two owners `_derive_operand` binds `from` by
 from ...data.arrangements import ARRANGEMENTS, CONTEXT, DISPOSAL, RITES, abridged, in_form
 from ...data.rosters import deed_band_operands, GRADED_TASKS, STANCE_MAX
-from ...data.rosters import QUESTIONING_KEY, pressed        # B26.01: the key a questioner's press rides on, and the one reader of it
+from ...data.rosters import pressed        # B26.01: the one reader of a questioner's press
 from ...data.rosters import TRIGGER_BANDS, band_reached, church_faction    # B21d.06: the band `church_reach` reads, and the Church
 from ...queries.person_q import believed_clock, holders_named                              # B21d.06: the Church party's own believed CI
 from ...queries.person_q import telling_hearers                          # B25.06: the hearers a speaker's own ledger places with him (`dissent`)
@@ -562,7 +562,7 @@ def _church_reach_levels(fx: Any, operands: dict) -> Optional[tuple]:
 APPROACH = "approach"      # the roster member (`rosters.yaml: advantage_sources`) and its operand key
 
 
-def _approach_of(w: Any, actor: str, act: Any) -> tuple:
+def _approach_of(w: Any, act: Any) -> tuple:
     """`(n for the roller, n against him)` of the `approach` source for `act`: 1 for a pressing act (`pressed`), nothing against. `(0, 0)` for no act, any other act, or `press_level` `None`."""
     if act is None or w.fixtures.get("press_level") is None:
         return 0, 0
@@ -851,7 +851,7 @@ def _read_social_roll(w: Any, claimants: list, *, verb: str = "",
         regard = _residents_regard(w, claimants[0], subject)
     bodies = (_body_of(actor), _body_of(other))                                 # the `wounds` source's operands: his own body, and a person subject's (B05.60)
     reach = _church_reach_of(w, claimants[0], subject)                          # the `church_reach` source's counts (B21d.06; `(0, 0)` with the switch off)
-    approach = _approach_of(w, claimants[0], act)                               # the `approach` source's counts (B26.01; `(0, 0)` for an act that presses nobody; the against half, a press he answers, is not built: always 0)
+    approach = _approach_of(w, act)                               # the `approach` source's counts (B26.01; `(0, 0)` for an act that presses nobody; the against half, a press he answers, is not built: always 0)
     counts = dict(rank_gap=_rank_gap_of(w, via, opposite),                      # the subject's rank above the exercised seat (B21.09)
                   establishment=_sworn_men_of(w, subject),                      # the men already sworn to the seat the act names as its subject (B25.04, member 26)
                   dissent=_dissenters_of(w, claimants[0], subject, verb, act.payload.get(SAID_KEY) if act is not None and isinstance(act.payload, dict) else None),   # the hearers his own ledger holds as believing the contrary of what he says (B25.06, member 13)
@@ -1994,7 +1994,7 @@ def odds_of(w: Any, act: Any, *, believer: Any = None,
                          docketed=_docketed_row(w, subject), tick=w.tick,
                          exhibits=_exhibits_of(w, case, known=believer) if case is not None else (),
                          reach=_church_reach_of(w, believer.id, subject, own_only=True),
-                         approach=_approach_of(w, believer.id, act),
+                         approach=_approach_of(w, act),
                          corroboration=_corroboration(believer, act))
     return None if inp is None else _odds_of_input(inp)
 

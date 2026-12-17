@@ -48,7 +48,7 @@ from ..data.rosters import QUESTIONED_ABOUT, QUESTIONING_KEY
 # CONVENTION, no scan reads this step's person reads; AX-7's governors are widened by hunk H-L0-11.
 from ..epistemic import (SEEN_PREDICATE, _public_edge_ends, act_refs, changes_only_held_claims,
                          claim_subjects, deposit_anchor, deposit_holder_on, held_claim_ids, hold_holder_news, holds_trail, live_channels,
-                         non_anchor_subjects, notice, notice_on, observers_for, seen_of, seen_showing, seen_subject, shown_terms)
+                         connects, non_anchor_subjects, notice, notice_on, observers_for, seen_showing, seen_subject, shown_terms)
 from ..queries import cache, world_q
 from ..queries.person_q import HELD_BY_PREDICATE, LedgerReader, addressed_to, addressees_of, conflict, content_value, ledger_weigh, lossy_copy, refracted_confidence   # `content_value`: moved to person_q at B11.71, still importable from here
 from ..queries.world_q import hold_force
@@ -560,9 +560,10 @@ def witness(self, token: Token, events: list[Event]) -> int:
     # Seeds the cache `_ch_co_located` reads; the predicate would otherwise rebuild it per
     # (event, person).
     cache.presence_index(w)
-    # B98.06: a finder's `why` looks the antecedent claim up in the deposit index INSIDE the parallel map, so it is built here, before it
-    # (`cache.deposit_index` returns a prebuilt index in the map). At `connection_chance` 0.0 nothing asks it and nothing is built.
-    if float(w.fixtures.get("connection_chance")) > 0:
+    # B98.06: a finder's `why` looks the antecedent claim up in the deposit index INSIDE the parallel map (`_found_claims`, the one in-map reader), so it is built here,
+    # before it (`cache.deposit_index` returns a prebuilt index in the map) -- only where a finder will run (`self.findings`, the found deposit's own gate below); the fan's
+    # pre-map reads build it lazily. At `connection_chance` 0.0 (`epistemic.connects`) nothing asks it and nothing is built.
+    if self.findings and connects(w):
         cache.deposit_index(w)
     # B11.66 (`18_DETERMINISM_notice_is_a_draw`, D-74 B): THE NOTICE DRAW'S BARRIER MAPS, built here beside the presence index and ONLY AT `notice_arm: on` (at `off` nothing below
     # reads them and the barrier is the one before the item). `notice` (epistemic.py) reads the two maps and computes no pool of its own; WITNESS does not compute them either.
@@ -699,14 +700,17 @@ def witness(self, token: Token, events: list[Event]) -> int:
     # v12 B26.15: WHERE THE CREDITED CHANNEL WOULD SUPPLY THE HAND AND NO ADMITTING CHANNEL SHOWS IT (`epistemic.shown_terms`, the union `seen_of` reads: a Partial watch,
     # `_terms_surveil`, with no other channel naming who), the pair is deposited as a Partial notice is -- the deed and not the hand. R04.c7: decided on the UNION, not
     # the credited channel alone, so a second channel that shows the hand (a knot partner's) is never lost to the credited one's mask. Read here, before the parallel
-    # map, for `seen_by`'s reason (the masks read barrier caches).
+    # map, for `seen_by`'s reason (the masks read barrier caches). The union is computed ONCE per fan entry and serves both reads (`seen_of` is `seen_showing` over it);
+    # no `total` guard is needed: there `shown_terms` returns every `observation_terms` member, and `HAND_TERM` is one (refused at import otherwise).
     hand_masked: set = set()
     for pid, e, _ch in fan:
-        if mode != "total" and HAND_TERM in TERMS_SUPPLIED_BY[_ch] and HAND_TERM not in shown_terms(w, e, pid, mode):
+        shown = shown_terms(w, e, pid, mode)
+        if HAND_TERM in TERMS_SUPPLIED_BY[_ch] and HAND_TERM not in shown:
             hand_masked.add((pid, e.id))
         subj = seen_subject(w, e, pid, mode)
         seen_by[(pid, e.id)] = (None if subj is None
-                                else (subj, seen_of(w, e, self.act_of.get(e.id), pid, mode, frozenset((HAND_TERM,)) if noticed.get((pid, e.id)) == NOTICE_PARTIAL else frozenset())))
+                                else (subj, seen_showing(w, e, self.act_of.get(e.id), pid,
+                                                         shown - (frozenset((HAND_TERM,)) if noticed.get((pid, e.id)) == NOTICE_PARTIAL else frozenset()))))
     # THE DEPOSIT RULE'S TRIGGER (plan position `15`, r2 `02` §A.9): *a held document is a held
     # belief.* A person who COMES TO HOLD a Record this season -- the Record is named in an Event's
     # `changes[]` and its live `hold` opened at this tick -- learns what it says. Resolved per EVENT
@@ -1001,7 +1005,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
         if (obs_mode != "none" and only is None and asking is not None and QUESTIONING_KEY in CHOICE_SOURCED.get(asking.verb, ())
                 and asking.actor != pid and binding_from_act(asking).get(VERB_TABLE[asking.verb].counterparty) == pid):
             qrow = VERB_TABLE[asking.verb]
-            refusals = {*qrow.emits_on_refusal, *(k for ks in qrow.refusals_by_clause.values() for k in ks)}
+            refusals = {*qrow.emits_on_refusal, *qrow.draw_kinds}      # every keyed clause's kinds: `emits_on_refusal` is the union of all but `draw`
             seen_obs = seen_obs_by_pid.setdefault(pid, set())
             if e.kind not in refusals and (asking.actor, QUESTIONED_ABOUT) not in seen_obs:
                 seen_obs.add((asking.actor, QUESTIONED_ABOUT))

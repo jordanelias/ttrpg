@@ -1185,6 +1185,12 @@ def _occasion_claim(w: "World", e: "Event", act, pid: str) -> Optional[str]:
     return occ.about if p is not None and any(c.id == occ.about for c in p.ledger) else None
 
 
+def connects(w: "World") -> bool:
+    """WHETHER ANY WITNESS MAY CONNECT A DEED TO ITS ANTECEDENT AT ALL: `Fixtures connection_chance` above 0 (`H-458`'s control is 0.0). The one gate `_term_why` and
+    `loop/witness.py`'s deposit-index prebuild share."""
+    return float(w.fixtures.get("connection_chance")) > 0
+
+
 def _term_why(w: "World", e: "Event", act, pid: str) -> Optional[str]:
     """`why` -- THE ANTECEDENT HE HOLDS, WHICH HE MAY CONNECT (B09.17; `R8.4` narrowed: not the actor's motive, which the engine does
     not keep, but the link a witness is entitled to draw between two things he has himself seen). The id of a claim in `pid`'s OWN
@@ -1200,7 +1206,7 @@ def _term_why(w: "World", e: "Event", act, pid: str) -> Optional[str]:
     rate = float(w.fixtures.get("connection_chance"))
     if not 0 <= rate <= 1:           # `not ... <=`, so a NaN is refused too
         raise ValueError(f"connection_chance {rate} is not a chance in [0, 1] (H-458)")
-    if rate == 0:
+    if not connects(w):
         return None
     if actor_of(w, e) == pid:
         return _occasion_claim(w, e, act, pid)

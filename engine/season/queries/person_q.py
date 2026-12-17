@@ -3053,14 +3053,28 @@ def _factions_named(ledger, who, held) -> frozenset:
     return frozenset(out)
 
 
-def faction_named(ledger, subject) -> Optional[str]:
+class SeatHolders(dict):
+    """`{seat: holders_named(ledger, seat)}` over `SEATS_OF_FACTION`'s seats, FILLED ON FIRST READ: the `held` `_factions_named` takes. One per ledger, shared by every
+    `faction_named` call over it (`decision/options.py::opening_set`, per referent), so the map is not rebuilt per referent and `any()`'s short circuit still skips the
+    seats nobody touches. World-free, as `holders_named` is."""
+
+    def __init__(self, ledger):
+        super().__init__()
+        self.ledger = ledger
+
+    def __missing__(self, seat):
+        out = self[seat] = holders_named(self.ledger, seat)
+        return out
+
+
+def faction_named(ledger, subject, held: Optional[dict] = None) -> Optional[str]:
     """THE ONE FACTION THE HOLDER'S OWN CLAIMS GIVE `subject` (v12 B26.08; `survey`'s person-side decline, `rosters.yaml: own_faction_declines`): the
     Proposition itself where it is a rostered faction; a person's, the one faction `_factions_named` gives him; a rung's, the one faction its named
     holders (`holders_named`) are given. `None` for none or for two -- canon states no precedence, as `faction_holding`'s. World-free: whether the
-    world agrees stays the fold's (`world_q.faction_of`)."""
+    world agrees stays the fold's (`world_q.faction_of`). `held` is a `SeatHolders(ledger)` the caller shares across referents; `None` builds one."""
     if is_faction_proposition(subject):
         return subject
-    held = {s: holders_named(ledger, s) for seats in SEATS_OF_FACTION.values() for s in seats}
+    held = SeatHolders(ledger) if held is None else held
     facs = set(_factions_named(ledger, subject, held))
     if not facs:
         for h in holders_named(ledger, subject):

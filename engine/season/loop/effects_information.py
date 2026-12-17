@@ -21,7 +21,7 @@ from engine.substrate import composition
 
 from ..data.arrangements import ARRANGEMENTS, RITES, kind_at, kinds_of
 from ..data.matrix import matrix_row
-from ..data.requires import RECORD_SOURCED_OPERANDS, REQUIRES_OPERANDS, Observation
+from ..data.requires import REQUIRES_OPERANDS, Observation
 from ..data.rosters import (
     DEGREE_STEP, MATTERS, task_share,
     ACCOUNT_KIND, ACCOUNT_SAID_KEY, CASE_KIND, CHALLENGE_KIND, FORGEABLE_KINDS, FORGED_KEY, CHALLENGE_TERMS, CHALLENGER_KEY, COVER_AS, COVER_KEY, COVER_KIND, FACTION_BY_PROP, ORDER_AT_KEY, ORDER_KIND,
@@ -977,7 +977,7 @@ def _press_cost(w: "World", a: "Act") -> "Optional[tuple]":
     who = w.persons.get(subject_of(a))
     if who is None or who.id == a.actor or not pressed(a.payload):
         return None
-    return who, [*who.stance, (a.actor, -1.0, 1.0)]
+    return who, [*who.stance, (a.actor, _PRESSED_VALENCE, _PRESSED_WEIGHT)]
 
 
 @effect_for("interview")
@@ -1273,6 +1273,9 @@ _GIVEN_RECORD, _GIVEN_RUNG = VERB_TABLE["give"].emits_at(_GIVE_TAKES)
 # "+1", one step of valence at one of weight -- 1 of `STANCE_MAX` [ASSUMPTION; medium; Jordan to correct -- basis: S1-B says "+1 stance row" and names no weight;
 # revert: no row].
 _WARMED_VALENCE, _WARMED_WEIGHT = 1.0, 1.0
+# B26.01 (R-19-11): THE ROW A PRESS LEAVES IN THE QUESTIONED MAN TOWARD THE QUESTIONER (`_press_cost`), the same shape: one step of valence down at one of weight
+# [ASSUMPTION; medium; Jordan to correct; revert: `_press_cost` returns `None`].
+_PRESSED_VALENCE, _PRESSED_WEIGHT = -1.0, 1.0
 
 
 @effect_for("give")

@@ -57,7 +57,7 @@ def test_research_forms_on_papers_he_has_heard_of_where_he_stands_and_teaches_co
     assert world_q.papers_consulted(w, w.persons[READER]) == ()
     w.persons[READER].ledger.append(Claim("c_heard2", READER, rid, "record.created", True, 0, "told_by", 60, "own", chain=(WRITER,)))
     w.persons[READER].ledger.append(Claim("c_heard3", READER, rid2, "record.created", True, 0, "told_by", 60, "own", chain=(WRITER,)))
-    monkeypatch.setattr(world_q, "papers_consulted", lambda w, p: ())
+    monkeypatch.setattr(world_q, "papers_consulted", lambda w, p, homes=None: ())
     assert _researches(w, READER) == [], "control: the term is what forms it"
     monkeypatch.undo()
     checked = 0
