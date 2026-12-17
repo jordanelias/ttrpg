@@ -27,6 +27,7 @@ from ..queries.person_q import addressed_to, said_of
 from ..state.carriers import Act, Claim, Event, Office, Tenure
 from ..state.ids import H
 from .test_in10_record_operands import _resolve
+from ._seat_at_success import covenant_at_success  # noqa: F401  (the fixture; its reason is in its module)
 from .test_in12_covenant import DUKE, OTHER, SEAT, _covenant, _utter, _world
 from .test_in53_vacancy_need import _formed
 from ._seat_at_success import writ_at_success  # noqa: F401  (the fixture; its reason is in its module)
@@ -73,6 +74,7 @@ def test_a_bystander_who_witnessed_the_issue_holds_its_terms():
     assert checked >= 3
 
 
+@pytest.mark.usefixtures("covenant_at_success")      # B28.09: the instrument's drafting is drawn; this test is about who learns its terms
 def test_a_covenant_counterparty_holds_no_content_claim():
     """D-U1-05's falsifier: `covenant` mints a `dispensation` through `issue`'s body, and its counterparty, who witnesses
     the making and is its addressee, still learns its terms only from the paper (A-21 keeps covenants in person)."""

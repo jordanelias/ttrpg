@@ -98,8 +98,8 @@ def test_a_brute_row_carrying_governing_or_a_difficulty_is_refused():
         _check({**VERB_TABLE, "release": dataclasses.replace(brute, contests="a standing")})
     graded = {**GRADED_TASKS}
     assert "release" not in graded
-    with pytest.raises(Unspecified, match="covenant"):                         # a `brute:` row carrying `opposed_attribute` (B21.56: was `issue`, now drawn)
-        _check({**VERB_TABLE, "covenant": dataclasses.replace(VERB_TABLE["covenant"], opposed_attribute=ACUITY)})
+    with pytest.raises(Unspecified, match="convene"):                          # a `brute:` row carrying `opposed_attribute` (B21.56: was `issue`, now drawn; B28.09: then `covenant`, now drawn)
+        _check({**VERB_TABLE, "convene": dataclasses.replace(VERB_TABLE["convene"], opposed_attribute=ACUITY)})
 
 
 def test_a_brute_verb_twice_on_one_state_is_one_outcome_and_no_draw(monkeypatch):
@@ -189,8 +189,8 @@ def test_a_row_naming_none_is_refused_at_load():
             _check({**VERB_TABLE, "issue": dataclasses.replace(VERB_TABLE["issue"], governing=bad)})
     with pytest.raises(Unspecified, match="issue"):                             # contested against a person with no opposed attribute
         _check({**VERB_TABLE, "issue": dataclasses.replace(VERB_TABLE["issue"], opposed_attribute=None)})
-    with pytest.raises(Unspecified, match="covenant"):                          # `seat` where there is no `remit:` and no Office (B21.56: was `issue`)
-        _check({**VERB_TABLE, "covenant": dataclasses.replace(VERB_TABLE["covenant"], eligibility=("own",), referent_class="")})
+    with pytest.raises(Unspecified, match="convene"):                           # `seat` where there is no `remit:` and no Office (B21.56: was `issue`; B28.09: then `covenant`)
+        _check({**VERB_TABLE, "convene": dataclasses.replace(VERB_TABLE["convene"], eligibility=("own",), referent_class="")})
     with pytest.raises(Unspecified, match="a standing"):                        # a prize row with no `person_inputs`, or another value
         _check(prizes={**PRIZES, "a standing": {k: v for k, v in PRIZES["a standing"].items() if k != "person_inputs"}})
     with pytest.raises(Unspecified, match="a standing"):

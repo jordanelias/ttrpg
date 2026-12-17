@@ -35,6 +35,7 @@ from ..data.cast import faction_leader
 from ..boot.realm import build_realm
 from ..loop import predicates as _preds
 from ..loop.driver import SeasonDriver, mint_token, resolvable_verbs
+from ._commit_helpers import commits_at                   # B28.08: a planted `commit` folds at Success (it is drawn)
 from ..loop.predicates import in_holdings, office_described_by
 from ..queries import world_q
 from ..harness import probes as P
@@ -73,10 +74,11 @@ def test_lb1_commit_opens_a_tenure_and_q4_then_sees_it():
     w.propositions["prop_want"] = Proposition("prop_want", "OUGHT", "p_mid", "wants a raise",
                                               None, 0)
     d = SeasonDriver(w)
-    out = d.resolve(mint_token(w, WriteClass.ACTS),
-                    [Act(id="c_lb1", actor="p_mid", verb="commit",
-                         payload={"subject": "prop_want"})],
-                    contest_max_depth=w.fixtures.get("contest_max_depth"))
+    with commits_at():                                   # B28.08: `commit` is drawn; the test is of the edge it opens, so it folds at Success
+        out = d.resolve(mint_token(w, WriteClass.ACTS),
+                        [Act(id="c_lb1", actor="p_mid", verb="commit",
+                             payload={"subject": "prop_want"})],
+                        contest_max_depth=w.fixtures.get("contest_max_depth"))
     assert [e.kind for e in out] == ["commitment.made"], (
         f"commit on a live Proposition did not report a clean success: {[e.kind for e in out]}")
     nt = next((t for t in w.tenures if t.kind == "commit" and t.object == "prop_want"), None)
