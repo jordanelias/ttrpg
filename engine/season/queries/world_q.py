@@ -6456,6 +6456,21 @@ def head(w: World, prop: str) -> "str | None":
     return held[-1] if held else None
 
 
+def _restrained_under(w: World, p: Person, acts, kinds) -> tuple:
+    """The one body of `detainees_held` and `restrained_on_seats`: the living persons, sorted by id, who own a live tenure of one of `kinds` whose object is a seat `p` holds a live `hold` on that grants
+    one of `acts`. `()` where `acts` is empty or `p` holds no such seat."""
+    if not acts:
+        return ()
+    seats = {t.object for t in p.tenures
+             if t.kind == "hold" and t.live and t.object in w.offices
+             and not acts.isdisjoint(t.granted_acts)}
+    if not seats:
+        return ()
+    return tuple(sorted({t.subject for t in w.tenures
+                         if t.kind in kinds and t.live and t.object in seats
+                         and t.subject in w.persons and t.subject != p.id}))
+
+
 def detainees_held(w: World, p: Person) -> tuple:
     """THE PRISONERS `p`'s SEATS HOLD (v10 IN-12 step 5, H-226 route (a) with H-232's formation-filter
     shape [ASSUMPTION; medium; Jordan to correct; revert: drop the term in `questions_for`, and
@@ -6473,16 +6488,7 @@ def detainees_held(w: World, p: Person) -> tuple:
     charge). THE SEAT IS THE CUSTODY'S OWN OBJECT: a man detained to another seat is not offered (the
     predicate's custody clause asks the same: the `detain`'s object is the seat the act is exercised through, B25.11). `()` for a person granted no such act, or
     whose seats hold nobody -- every person in the realm while no `detain` is open."""
-    if not DETAINEE_REMIT_ACTS:
-        return ()
-    seats = {t.object for t in p.tenures
-             if t.kind == "hold" and t.live and t.object in w.offices
-             and not DETAINEE_REMIT_ACTS.isdisjoint(t.granted_acts)}
-    if not seats:
-        return ()
-    return tuple(sorted({t.subject for t in w.tenures
-                         if t.kind == DETAIN_KIND and t.live and t.object in seats
-                         and t.subject in w.persons and t.subject != p.id}))
+    return _restrained_under(w, p, DETAINEE_REMIT_ACTS, (DETAIN_KIND,))
 
 
 def restrained_on_seats(w: World, p: Person) -> tuple:
@@ -6490,16 +6496,7 @@ def restrained_on_seats(w: World, p: Person) -> tuple:
     person with a live restraint whose OBJECT is a seat `p` holds a live `hold` on that grants one of `RESTRAINED_REMIT_ACTS` (the remit acts of the rows declaring `Restrained`: `pardon`'s `determine`).
     `questions_for` stamps them as `Restrained`, so `pardon` forms on a man restrained on the seat it is exercised through and on no other. World-read and gated on the seat's grant, as `detainees_held` is
     (the shape it records). `()` while no restraint is live, and then the output is byte-identical."""
-    if not RESTRAINED_REMIT_ACTS:
-        return ()
-    seats = {t.object for t in p.tenures
-             if t.kind == "hold" and t.live and t.object in w.offices
-             and not RESTRAINED_REMIT_ACTS.isdisjoint(t.granted_acts)}
-    if not seats:
-        return ()
-    return tuple(sorted({t.subject for t in w.tenures
-                         if t.kind in RESTRAINT_KINDS and t.live and t.object in seats
-                         and t.subject in w.persons and t.subject != p.id}))
+    return _restrained_under(w, p, RESTRAINED_REMIT_ACTS, RESTRAINT_KINDS)
 
 
 def matters_awaiting(w: World, p: Person) -> tuple:
