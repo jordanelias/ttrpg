@@ -101,7 +101,7 @@ One section per lane that still has a track open (SC, FA, PC and SE closed with 
 
 ### 7.1 Lane IN: Infrastructure and cross-cutting
 
-**Purpose and scope.** The base every lane builds on (two of the three trunk tracks), the chooser's slate and draw, memory in choice, character, regard, deletions, and deletions. Closer duties: this lane closes S-R02, S-R05, S-R06 and S-R08 and takes THE COUNT.
+**Purpose and scope.** The base every lane builds on (two of the three trunk tracks), the chooser's slate and draw, memory in choice, character, regard, deletions, and deletions. Closer duties: this lane closes S-R05 and S-R08 and takes THE COUNT.
 
 **Tracks** (5): `T0.in`, `R08.in`, `R05.del`. **Claims and next actions:** `registers/handoffs/HANDOFF_IN.md`, one in-flight row per track. **Ledger:** `registers/editorial_ledger_in.jsonl`. A session of this lane reads this section, §1, its requirement's card in §5 and §4.5; each row's full text is at its pointer (`git show 81e389745:workplans/<file>`).
 
