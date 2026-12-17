@@ -8706,6 +8706,71 @@ rows:
     unblocks:  "the wounded named person who mends over seasons, and a mend that is news (`world_q.wounded_with`)"
     cite:      "`engine/season/tests/test_recovery.py` (a named person at 450 reads 500 then 550; a marked person at 799 gains nothing past it)"
     source:    "workplan v16 R04.c2d, B37p.05 (`FORK:81e389745:workplans/valoria_master_workplan_v12_part34_cont.md#B37p.05`); id block H-1241..1260"
+  - id:        H-1247
+    tier:      1
+    hole:      "S-R04 CLOSE: 82 LANE REDS ARE NOT RED AT THE SLICE BASE. The lanes (`-m \"(combat or pc_season or mass_battle or mb_season or season_loop or social_contest or sc_season) and not shipped_pin\"` over tests/valoria, engine/season/tests, engine/tests, python 3.13) read 89 failed, 5007 passed, 3 xfailed. Run again at 0dff2df0: 7 of the 59 ids that exist there are red (cp_t03_08 tend, cr27_lie numeric, sc_hearing_sitting echo, season_shape task-draw, three mass_battle_partition: the named list); 52 are red only at the tip, and 30 ids do not exist or are parametrised there. NOT bisected, NOT repaired. Clusters read from the failure line: (1) `record.created` expected, `record.spoiled` read: test_vm_mil_c_muster x4, test_vm_mil_d_order_of_battle x3, test_vm_mat_d_paper x3, test_b23_08_09_18_won_fold; (2) `build.refused`/`found.refused`/missing `q:works:wh`: test_vm_mat_a_mending x4, test_vm_mat_c_works x3; (3) stale counts or pins: test_governance_build x3, test_in62_decision_spread x4, test_cr17_odds_weighting x3, test_mass_battle_partition x5, test_in36_foreign, test_u7_remit; (4) other single reds in test_boot_module x2 (boot/realm.py:2546 imports harness), test_import_cycle_game_state_npe (5 cycles, 3 declared), test_sc01_the_bar (scripting drift: effects_combat.py:965 'rally'), test_season_shape, test_in61_succession, test_k3_thread_sensitivity x2, test_self_knowledge x3, test_fa_levy_through_the_seat x2, test_army_phase5 x3, and twenty-odd more. Every one reads red under a re-run at the tip (89 of 89, 244 s)."
+    kind:      "MECHANISM"
+    owner:     "the track of the code each test covers; the last merger of that code until a bisect says otherwise (plan v16 §1.4.7 (e))"
+    grade:     "measured"
+    default:   "none"
+    site:      "engine/season/tests, tests/valoria (the files named)"
+    sweep:     []
+    unblocks:  "a green lane read for the next close and THE COUNT"
+    cite:      "MEASURED 2026-12-17 on the S-R04 close: reds list = every `FAILED` line of the lane run, ids re-run at 0dff2df0 in a detached worktree (59 existing ids: 7 red, 52 pass); the shipped_pin tests are deselected and read separately (10 passed, 3 failed under python 3.11, the same three as H-1525)."
+    source:    "S-R04 close (closer R04.c2d), main b0266f15 (S-R09 close ac88a7aa on it), tree 14b4c028e385ab4cfa8eb6e49ae48f15cb3678fa; id block H-1241..1260"
+
+  - id:        H-1248
+    tier:      1
+    hole:      "S-R04 CLOSE: R04.c4/2 BUILT ITS FIELD AND NOT THE REST (its own STOPS IF). Not built, cut from the plan at S-R04's close, each its reason stated in that PR's receipts: B22.01, B22.11, B22.12, B22.37, B23.14, B98.39, B98.40, B98.44, B98.57, B39.19. The line `army.recruited` is above 0 (17, 9, 37 at four seasons, no act behind it) and `field.won + field.lost` above 0 at three seeds (9, 4, 3), but `person.captured`, `place.surrendered`, `siege.pressed` read 0 at every seed. The leaving clause of R-04.c4 reads 0: every `residence.changed` after the first fought field is a `migrate` (34 of 40, 8 of 31, 23 of 36), none a `move` by the beaten side (S-R04.c4.05's offer)."
+    kind:      "MECHANISM"
+    owner:     "a later plan's track for army and war; S-R05's deletion group deletes a setting still off (plan §1.2 pt 5)"
+    grade:     "measured"
+    default:   "none"
+    site:      "engine/season/loop/effects_combat.py, data/fixtures.py (withheld_verbs)"
+    sweep:     []
+    unblocks:  "R-04.c4 flip (the leaving clause) and the rows named"
+    cite:      "MEASURED 2026-12-17, `aperture 4 --seeds 0 1 2` and a probe of `residence.changed` by acting verb after the first `field.*` Event, PYTHONHASHSEED=0, python 3.13."
+    source:    "S-R04 close (closer R04.c2d), main b0266f15 (S-R09 close ac88a7aa on it), tree 14b4c028e385ab4cfa8eb6e49ae48f15cb3678fa; id block H-1241..1260"
+
+  - id:        H-1249
+    tier:      1
+    hole:      "S-R04 CLOSE: R04.c3/3 AND R04.c3j LEFT THE SOCIAL AND COURT LINES UNMET. `petition.carried` 0 at three seeds (petition.filed 30, 17, 10); `exchange` executed 0 (formed 27, 24, 28; exchange.made 0); B28.14 not built (exchange executes 0), B98.92 not flipped; `record.given` 1, 0, 0 and `covenant.offered` 16, 21, 28 with no covenant in force read; `case.opened` 3, 0, 0, `matter.determined` 0, 0, 0 and `determine` formed 0 at all seeds (matter.docketed 0, 1, 1). S-R04.c3.06 is NOT on main (R04.c3j/1 landed only S-R04.c3.01; #700 reverted it), so B28.36's reading is a PRE-DECLINE reading: in-scope openers 004 and 038 DO attempt `open_case` (8 attempts, 3 executed at seed 0, four seasons), which contradicts H-1601's `never attempt`; the refusals read `case.refused` 5 at seed 0 and `case.unauthorized` 2 at seed 2. S-R04.c3.07's line (a lie's false item reaches a sitting) was not read here."
+    kind:      "MECHANISM"
+    owner:     "SC lane track for the court chain and the social verbs"
+    grade:     "measured"
+    default:   "none"
+    site:      "engine/season/loop/effects_information.py::_eff_open_case; decision/options.py::opening_set"
+    sweep:     []
+    unblocks:  "R-04.c3 beyond the hearing's determinism; R-04.a's open_case and determine; R-07's B98.48"
+    cite:      "MEASURED 2026-12-17, `aperture 4 --seeds 0 1 2`, PYTHONHASHSEED=0, python 3.13, main b0266f15."
+    source:    "S-R04 close (closer R04.c2d), main b0266f15 (S-R09 close ac88a7aa on it), tree 14b4c028e385ab4cfa8eb6e49ae48f15cb3678fa; id block H-1241..1260"
+
+  - id:        H-1250
+    tier:      1
+    hole:      "S-R04 CLOSE: R04.c5 DID NOT MAKE A DUEL RESOLVE. `challenge` executed 0, 5, 2 at two seasons and 3, 7, 2 at four; `accept` executed 0, 1, 0 at two and 1, 1, 0 at four; `fight` executed 0 at every seed at four seasons (attempted 1, 0, 0); `duel.yielded` 0 at all three seeds at four seasons; the funnel stops at the accept and the fight formation (only seed 0 forms a `fight`). Not built: S-R04.c5.02 and .03 (the flee design, design-first, not gating the close). Read now on the integrated tree: B37.18's R2 (aperture 2 --seeds 0 1 2: `combat.fight` entered 360, 361, 360 times; fights by ending kind: none fought through `fight`, 0 at three seeds; challenge refused 7 at seed 1) and S-R04.c5.06 (whether reach decides too many fights): UNREAD, the realm holds no fought duel to count and no hand-built pairwise grid was run. The armour reference golden was re-recorded for B98.38 (CARRY_CLOSE_K 0.05, 18 heavy cells)."
+    kind:      "MECHANISM"
+    owner:     "PC lane track for the duel and the flee design"
+    grade:     "measured"
+    default:   "none"
+    site:      "modules/combat/, engine/season/loop/effects_combat.py"
+    sweep:     []
+    unblocks:  "R-04.c5 (the duel resolves), the realm line `a duel's ending cited by a later Event`"
+    cite:      "MEASURED 2026-12-17, `aperture 2 --seeds 0 1 2` and `aperture 4 --seeds 0 1 2`, PYTHONHASHSEED=0, python 3.13, main b0266f15."
+    source:    "S-R04 close (closer R04.c2d), main b0266f15 (S-R09 close ac88a7aa on it), tree 14b4c028e385ab4cfa8eb6e49ae48f15cb3678fa; id block H-1241..1260"
+
+  - id:        H-1251
+    tier:      1
+    hole:      "S-R04 CLOSE: BODIES AND INQUIRY LINES READ 0 AT FOUR SEASONS. `person.died` 0 at all three seeds (the card's `deaths caused by age or illness above 0` line is UNMET, though body.changed reads 121, 53, 74 and body.tended 7, 0, 4: wounded persons mend, nobody dies; the governance spine at 8 seasons reads one death at seed 0, `vacated 1 (death x1)`); `conclusion.reached` 0 at all three seeds (R04.c7's `an inquiry ends` line UNMET; inquiry.refused 9, 10, 11); `transfer.made` 0, 0, 2; `succession.claimed` 0. R-04.a: of the nine seat-gated verbs, via a seat in 2 of 3 seeds at two seasons: `issue`, `dispatch`, `establish`, `confer` hold; `requisition` (0, 1, 0), `open_case`, `determine`, `convene` and `revoke` read 0. R-04.c2 reads `closed False`, `responded 0` at seeds 0, 1, 2 (`play s 8 --world realm`)."
+    kind:      "MECHANISM"
+    owner:     "the tracks of the verbs named"
+    grade:     "measured"
+    default:   "none"
+    site:      "engine/season/loop/matter.py (the body pass), decision/options.py"
+    sweep:     []
+    unblocks:  "R-04.a, R-04.c2, R-04.c7's claim beyond its tests"
+    cite:      "MEASURED 2026-12-17, `aperture 2 --seeds 0 1 2`, `aperture 4 --seeds 0 1 2`, `governance_spine play s 8 --world realm`, PYTHONHASHSEED=0, python 3.13, main b0266f15."
+    source:    "S-R04 close (closer R04.c2d), main b0266f15 (S-R09 close ac88a7aa on it), tree 14b4c028e385ab4cfa8eb6e49ae48f15cb3678fa; id block H-1241..1260"
+
   - id:        H-1281
     tier:      1
     hole:      "HOW MUCH OF A RAZED TOWN'S STORES THE RAZER CARRIES OFF, BY BAND. `Fixtures.raze_sack_share`, per mille of each store of the town moved to the exercised seat's rung (`14_VERBS_PHYSICAL_B` B2 grading, `U5b_VERBS_military_physical_residue` §1 shape (b)): Overwhelming 1000, Success 500, Partial 250, no Failure row. At Overwhelming and Success the town is then ended and the rest goes with it; at Partial it stands and its Sites fall."
@@ -9577,7 +9642,7 @@ rows:
     owner:     "R04.c3/3 (B28.36) and R01.motion or R04.c3 (B51.20): in-scope openers never attempt open_case, and no petitions exist to dock (matter.py:478-480). The card's realm line `case.opened` / `matter.determined` above 0 waits on them or on a petition producer, not on R04.c3j; it is reported unmet with that cause"
     grade:     "measured"
     default:   "none"
-    site:      "`engine/season/decision/options.py::opening_set`; `engine/season/loop/effects_information.py::_eff_open_case`"
+    site:      "`engine/season/decision/options.py::opening_set`; `engine/season/loop/effects_information.py::_eff_open_case`. UPDATED at the S-R04 close (H-1249): in-scope openers 004 and 038 do attempt `open_case` (8 attempts, 3 executed at seed 0, four seasons); the first clause of this row's owner text, `never attempt`, no longer reads"
     sweep:     []
     unblocks:  "B27.13, B27.18, B27.26, B33.51, B44.02, B27.28 and the realm lines of R04.c3j"
     cite:      "MEASURED 2026-12-16 at R04.c3j/2 on 64d3c1d..d70eaa3, PYTHONHASHSEED=0, `aperture 2 --seeds 0 1 2`: `determine elig 8/0 formed 0`; event kinds containing matter/docket/ruling/case/disposal: one `case.unauthorized` at seed 0, none at seeds 1 and 2."
