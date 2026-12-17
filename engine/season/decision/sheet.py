@@ -634,7 +634,7 @@ class Chronicle:
 
     B09.17: `threads` is, for each `seen` claim he holds whose `why` names a claim he still holds, the pair `(that claim's id,
     the id its `why` names)` -- the reader `Seen.why` lacked, what a person saw of one thing as the answer to another he saw. In
-    ledger order. `()` wherever no `why` was deposited, which is every person at `Fixtures connection_chance` 0.0 (the control, shipped)."""
+    ledger order. `()` wherever no `why` was deposited, which is every person at `Fixtures connection_chance` 0.0 (the control; 0.6 ships, B98.06)."""
     person_id: str
     ledger: tuple
     beliefs: tuple

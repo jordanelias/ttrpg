@@ -178,8 +178,9 @@ def test_in09_the_record_class_is_declared_by_the_three_alone_and_answers_dispen
     # RE-RECORDED AT v12 B25.15 (S2A edit 2): the rows declare `Record.<kind>` (and `research` the bare class), so the rows are read by the collection they qualify; the meaning stands
     # (`_record_subkinds_answered` reads the qualifier, and `RECORD_REFERENT_KINDS` is `dispensation` and `challenge` as before).
     record_rows = {v for v, r in VERB_TABLE.items() if collection_class(r.referent_class) == "Record"}
-    assert record_rows == {*THREE, "carry", "found", "build", "research", "accept"}
-    assert {v for v in record_rows if not _asks_subject_held(VERB_TABLE[v])} == {*THREE, "research", "accept"}
+    ARMY = {"recruit", "discharge_troops", "form_unit", "assign_troops", "disband_unit", "order_unit"}      # B22.21, B22.26: `Record.army` rows (referent_class), the army's seven are task rows on `command`
+    assert record_rows == {*THREE, "carry", "found", "build", "research", "accept", *ARMY}
+    assert {v for v in record_rows if not _asks_subject_held(VERB_TABLE[v])} == {*THREE, "research", "accept"}   # the army rows ask `held_by` of the commander
     assert {v for v in record_rows if "dispensation" in _record_subkinds_answered(VERB_TABLE[v])} == set(THREE)
     assert {v for v in record_rows if "challenge" in _record_subkinds_answered(VERB_TABLE[v])} == {"accept"}
     assert not _record_subkinds_answered(VERB_TABLE["research"])
@@ -287,7 +288,9 @@ def test_in09_a_witness_who_does_not_hold_the_writ_is_offered_none_of_the_three(
     assert world_q.writs_addressed(w, witness) == (), "fixture: he is the writ's addressee"
     (q, *_) = world_q.questions_for(w, witness)
     assert WRIT in q.referents, "fixture: the question is not about the writ"
-    assert (WRIT, "Record") not in q.classes, q.classes
+    # B26.12: the bare `Record` pair on this question is `research`'s (`papers_consulted`: a paper he has heard of, at his rung); the three rows declare
+    # `Record.dispensation`, which is what the own-referent skip keeps off
+    assert (WRIT, "Record.dispensation") not in q.classes, q.classes
     assert not [c for c in _formed(w, OTHER, q) if c.verb in THREE]
     monkeypatch.setattr(world_q, "RECORD_REFERENT_KINDS", frozenset())
     # B11 lane A: a second decline now covers this witness too -- he holds no reading of the writ, so `opening_set`'s

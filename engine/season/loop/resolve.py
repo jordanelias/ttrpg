@@ -482,7 +482,8 @@ def _admits(self, w: "World", a: Act, row: "VerbRow") -> tuple:
             # GO-10 (B41.03): the `S12.1` raise comes back as a `Refusal` (`gaps.py::refusal_of`, matched on its `where`); any other raise propagates.
             # B27.01 (PRES §4.5): an act that BRINGS SOMETHING NEW to a matter a dismissal or lapse bars is read with the `fresh` conjunct waived (`something_new`: a typed cell cannot ask about the
             # act's own payload, `04` §F.24a, so the waiver is the reader's, and the rest of the cell is asked as it was).
-            verdict = refusal_of(lambda: evaluate(row.requires_typed, WorldReader(w, a.actor, something_new(w, a), a.via), binding_from_act(a)),
+            # v12 B26.07: `admitting_cell` -- the row's cell, less its `own_ledger` conjuncts for an `admits_unsaid` row's act carrying no `said`.
+            verdict = refusal_of(lambda: evaluate(row.admitting_cell(a.payload), WorldReader(w, a.actor, something_new(w, a), a.via), binding_from_act(a)),
                                  (Unspecified, "no band floors", "S12.1"))
             if isinstance(verdict, Refusal):
                 verdict = Verdict(UNKNOWN, ())
@@ -1145,6 +1146,7 @@ def _scar_witnesses(w: "World", token: Token, a: Act, events: list, tally: set) 
     # filtered list yields the same persons, in `everyone`'s order, as WITNESS's call would.
     candidates = [pid for pid in everyone
                   if (broken_of[pid] or healable_of.get(pid)) and not (exclude_actor and pid == a.actor)]
+    # A WATCH TAKEN THIS LAP DOES NOT SCAR HERE (R04.c7): `_ch_surveil`'s `_watches` reads `w.log`, which gets this lap's events only after RESOLVE (`loop/driver.py`), so a same-lap watch is read from the next lap.
     seen = {pid for e in events for pid, _ch in observers_for(w, e, mode, candidates)}
     hits = [(pid, broken_of[pid]) for pid in candidates if pid in seen and broken_of[pid]]
     healed = {pid: _most_upheld(w.persons[pid], a.verb, healable_of[pid]) for pid in candidates

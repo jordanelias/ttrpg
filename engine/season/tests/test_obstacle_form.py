@@ -65,13 +65,18 @@ ROLLED = ("tell", "lie", "argue", "speak", "determine", "arrest", "interrogate",
           "conspire",                                                                                                             # B21b.18
           "sabotage",                                                                                                             # B12c.08: the prize `a task`
           "raze",                                                                                                                 # B22.31: the prize `a task`
-          "found", "build",
+          "found", "build",                                                                                                       # B12c.21: the prize `a task`
           "oblige", "utter", "interview", "tie",
-          "construe",
+          "construe",                                                                                                             # B25.16: drawn (`contests: "a proposition"`)
+          "destroy_record",                                                                                                       # B26.10: the prize `a task`
+          "seize",                                                                                                                # B26.11: the prize `a task`
           "move", "migrate", "train",                                                                                           # B22.08, B22.13: the prize `a task`
           "give",                                                                                                                 # B28.02: drawn (`contests: "a standing"`)
           "challenge",                                                                                                            # B28.06: drawn (`contests: "a standing"`)
-          "riot")                                                                                                                 # B38.84: the prize `a task`
+          "riot",                                                                                                                 # B38.84: the prize `a task`
+          "seize_place",                                                                                                          # B23.04: the prize `a task`
+          "pardon",                                                                                                               # B32.26: drawn (`contests: "a matter"`)
+          "warrant")                                                                                                              # S-R04.c3.02: drawn (`contests: "a standing"`)
 #: The rolled rows still on the single roll: since B24p.19 (and B24.08, `determine`) the six that open a proceeding (`VerbRow.proceeds`) are pooled by no `governing:` and
 #: refuse `contest_input` (`Forbidden`), so the host's obstacle is read through these alone (B24p.99).
 SINGLE = tuple(v for v in ROLLED if not V.VERB_TABLE[v].proceeds)
@@ -79,7 +84,8 @@ SINGLE = tuple(v for v in ROLLED if not V.VERB_TABLE[v].proceeds)
 #: the ceiling's form at its control (`hard`, B05.53), so the arm reads the flat bound whatever form ships (H-213, H-430).
 #: B98.02: `stakes_ob`'s Tenure kinds at their control (`STAKES_CONTROL`, its one home `test_sc01_obstacle_ceiling.py`), the table the conditional members' "unlisted at the control" reads.
 CONTROL_ARM = dict(pool_add=0, pool_floor=0, opposition_rate=0.5, difficulty_ob=DIFFICULTY_OB_CONTROL, regard_step=0,
-                   proof_admission="off", ceiling_form="hard", stakes_ob=STAKES_CONTROL)
+                   proof_admission="off", ceiling_form="hard", stakes_ob=STAKES_CONTROL,
+                   watch_step=0)      # `H-554`'s control: B98.46 ships 0.5, and `destroy_record` (B26.10) counts the two others at `Hh` as `watch`; B98.02: `stakes` ships sized, read at its control
 
 
 def _inp(**kw) -> SocialContestInput:
@@ -180,7 +186,7 @@ def test_the_difficulty_levels_are_sized_and_closed():
     assert tuple(sizes) == levels, (sizes, levels)
     assert list(sizes.values()) == sorted(sizes.values()) and min(sizes.values()) == 0 and len(set(sizes.values())) == len(levels)
     assert ({v: r.difficulty for v, r in V.VERB_TABLE.items() if v in ROLLED}                     # T13 edit 7 (commit 2, B05.23): `interrogate`
-            == {v: ("demanding" if v in ("interrogate", "establish", "sabotage", "found", "build", "riot") else "plain" if v in ("give", "challenge") else "routine") for v in ROLLED})   # B28.02: `give` `plain` (S1-B §1); B28.06: `challenge` `plain` (S1-D §3)   # and `establish` (B21.09) `demanding`, and `sabotage` (B12c.08), `found` and `build` (B12c.21), every other rolled row `routine`
+            == {v: ("demanding" if v in ("interrogate", "establish", "sabotage", "found", "build", "riot") else "plain" if v in ("give", "destroy_record", "challenge") else "routine") for v in ROLLED})   # B28.02: `give` `plain` (S1-B §1); B26.10: `destroy_record` `plain`; B28.06: `challenge` `plain` (S1-D §3)   # and `establish` (B21.09) `demanding`, and `sabotage` (B12c.08), `found` and `build` (B12c.21), every other rolled row `routine`
 
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -409,8 +415,8 @@ def test_the_levels_are_the_sources_the_leverage_sums():
     fx = DEFAULT_FIXTURES
     operands = {"proofs": 2.5, "reception": 1.4}
     levels = sigma.advantage_levels(fx, operands)
-    # B21d.06: `church_reach` is listed only where it brings a level (its switch ships off; the levels reach the content hash), so here it is not.
-    assert tuple(n for n, _, _ in levels) == tuple(m for m in roster("advantage_sources", ordered=True) if m != "church_reach") \
+    # B21d.06: `church_reach` is listed only where it brings a level (its switch ships off; the levels reach the content hash), so here it is not; B26.01: nor is `approach` (no pressing act).
+    assert tuple(n for n, _, _ in levels) == tuple(m for m in roster("advantage_sources", ordered=True) if m not in ("church_reach", "approach")) \
         and [n for n, _, _ in levels][-4:] == ["proofs", "favour", "office", "wounds"], levels
     by = {n: (f, a) for n, f, a in levels}
     assert by["proofs"] == (["minor"] * 3, []) and by["favour"] == (["major"] * 1, []), by                  # 2.5 and 1.4 round half up
@@ -476,7 +482,7 @@ def test_the_new_members_are_unlisted_at_the_control_and_the_roster_binds_them()
     what they were. FALSIFIER: a member in the roster with no function (refused at import), or a zero entry listed per act."""
     assert ROSTER[:3] == ("even", "difficulty", "opposition") and "capability" in ROSTER, ROSTER   # the three the module composes first (`roll.py::obstacle`)
     assert tuple(sigma.OBSTACLE_TERMS) == ROSTER
-    w = _world(stakes_ob=STAKES_CONTROL)                                       # B98.02: `stakes` ships sized (`detain` 0.5, `ban` 1.0); read at its control here
+    w = _world(stakes_ob=STAKES_CONTROL, watch_step=0)      # B98.02: `stakes` ships sized (`detain` 0.5, `ban` 1.0), read at its control; `watch`'s control (`H-554`; B98.46 ships 0.5): `destroy_record` (B26.10) counts the two others at `Hh`
     checked = 0
     for verb in SINGLE:
         for subject in ("site_harbour", "p_other", None):

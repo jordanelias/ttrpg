@@ -29,13 +29,13 @@ _WRONGS = ("record.forged", "exchange.made", "transfer.made")     # `test_aggrie
 REALM, TOWN, SEAT, LORD_SEAT, MAYOR, LORD = "r_realm", "r_town", "off_town_mayor", "off_realm_lord", "p_mayor", "p_lord"
 
 
-def _town(n: int, wronged: int, fx=GATHERING_ON, weights: dict | None = None) -> World:
+def _town(n: int, wronged: int, fx=GATHERING_ON, weights: dict | None = None, acts: tuple = ("issue",)) -> World:
     """`n` persons standing in the town, the first `wronged` of them holding the three wrongs by the mayor at the full confidence at tick 0; the mayor's seat is the town's
-    and he and the lord (whose seat is the realm's, so a petition has a lord to go to) stand in the realm, outside the town's purview. Each man is told who holds the seats."""
+    (granting `acts`) and he and the lord (whose seat is the realm's, so a petition has a lord to go to) stand in the realm, outside the town's purview. Each man is told who holds the seats."""
     w = World(world_seed=1, fixtures=fx)
     w.rungs[REALM], w.rungs[TOWN] = Rung(REALM, "realm"), Rung(TOWN, "settlement")
     w.add_tenure(Tenure("t_town_in", TOWN, REALM, "contain", 0))
-    w.offices[SEAT] = Office(SEAT, "Mayor of the Town", TOWN, ["issue"], faction="Valorsmark")
+    w.offices[SEAT] = Office(SEAT, "Mayor of the Town", TOWN, list(acts), faction="Valorsmark")
     w.offices[LORD_SEAT] = Office(LORD_SEAT, "Lord of the Realm", REALM, ["issue"], faction="Valorsmark")
     for pid, seat in ((MAYOR, SEAT), (LORD, LORD_SEAT)):
         place_person(w, pid, pid, REALM)
@@ -146,3 +146,70 @@ def test_gathering_writes_nothing():
         hashes.append(w.content_hash())
     assert asked == {f"p_{i:02d}" for i in range(6)}, asked
     assert hashes[0] == hashes[1]
+
+
+def test_a_list_slot_matches_any_key(monkeypatch):
+    """v14 B51.15 commit 1: a row loaded with `slot: [subject, to]` matches a `give` whose `to` is the occasion's id and a `capture` whose `subject` is; a one-key row
+    (`slot: to`) matches the `give` and not the `capture`, as before; neither matches a candidate on another id."""
+    from ..data.rosters import OCCASION_ANSWERS, _load_occasion_answers
+    from ..state.carriers import Candidate, Question
+    planted = _load_occasion_answers({"planted_any": {"answered_by": ["give", "capture"], "slot": ["subject", "to"]},
+                                      "planted_one": {"answered_by": ["give", "capture"], "slot": "to"}})
+    for name, row in planted.items():
+        monkeypatch.setitem(OCCASION_ANSWERS, name, row)
+    w = _town(1, 0)
+    p, fx = w.persons[MAYOR], w.fixtures
+    give, capture = Candidate("give", "r_store", {"to": "p_00"}), Candidate("capture", "p_00", {})
+    stray = (Candidate("give", "r_store", {"to": "p_xx"}), Candidate("capture", "p_xx", {}))
+    checked = 0
+    for name, matches in (("planted_any", (give, capture)), ("planted_one", (give,))):
+        q = Question("q", "need", ("p_00",), occasions=(("p_00", name),))
+        for c in (give, capture) + stray:
+            got = occasion_of(p, c, q, fx)
+            assert (got is not None and got[:2] == ("p_00", name)) == (c in matches), (name, c, got)
+            checked += 1
+    assert checked >= 8
+
+
+DEFIANCE_OFF = DEFAULT_FIXTURES.sweep("defiance_floor", None)      # B51.15's control and revert
+_DEFIANCES = ("compliance.withheld", "riot.made", "compliance.withheld")      # `world_q.DEFIANCE_KINDS`, a refusal and a rising
+
+
+def _defied(named: int, fx=DEFAULT_FIXTURES) -> World:
+    """The town of four, nobody wronged, the mayor's seat granting `determine` (a bench: `open_case`, `pardon`); the mayor weighs `doctrine` as the townsmen do, his OWN ledger
+    names the first `named` townsmen as the doers of a `_DEFIANCES` deed (told, at tick 0), and townsman 1 is held under a restraint on the mayor's seat (a custody)."""
+    w = _town(4, 0, fx, acts=("issue", "determine"))
+    mayor = w.persons[MAYOR]
+    mayor.pursuits = {"doctrine": 5}
+    for i in range(named):
+        mayor.ledger.append(Claim(f"c_defied_{i}", MAYOR, f"p_{i:02d}", _DEFIANCES[i], True, 0, "told_by", fx.get("confidence_default"), "own"))
+    w.add_tenure(Tenure("t_held_p_01", "p_01", SEAT, "detain", 0))
+    return w
+
+
+def test_a_holder_who_names_three_refusers_carries_defiance():
+    """v14 B51.15: with the floor at `gathering_floor` (3), a holder whose own ledger names three refusers under his seat carries `defiance` on the three and the town
+    they stand in, and forms a concession (`pardon` on the man held on his seat) and a force (`open_case` on a refuser) that answer it; one who names two does not, nor
+    does the holder at `defiance_floor` None. The refusers' own questions are equal object for object with the switch on and off."""
+    w = _defied(3)
+    assert w.fixtures.get("gathering_floor") == 3 and w.fixtures.get("defiance_floor") is not None
+    mayor = w.persons[MAYOR]
+    assert world_q.defiance_known(w, mayor) == ("p_00", "p_01", "p_02", TOWN)
+    answered = set()
+    for q in world_q.questions_for(w, mayor):
+        for c in opening_set(mayor, assemble(mayor, q, 12), q, w.fixtures):
+            got = occasion_of(mayor, c, q, w.fixtures)
+            if got is not None and got[1] == "defiance":
+                answered.add((c.verb, c.subject))
+    assert ("pardon", "p_01") in answered and any(v == "open_case" and s in ("p_00", "p_02") for v, s in answered), answered
+    assert world_q.defiance_known(_defied(2), _defied(2).persons[MAYOR]) == ()
+    off = _defied(3, DEFIANCE_OFF)
+    assert world_q.defiance_known(off, off.persons[MAYOR]) == ()
+    assert not any(n == "defiance" for q in world_q.questions_for(off, off.persons[MAYOR]) for _, n in q.occasions)
+    checked = 0
+    for pid in w.persons:
+        if pid == MAYOR:
+            continue
+        assert world_q.questions_for(w, w.persons[pid]) == world_q.questions_for(off, off.persons[pid]), pid
+        checked += 1
+    assert checked >= 3

@@ -17,7 +17,7 @@ from dataclasses import replace
 
 from engine.dice_engine.dice_engine import Degree, degree_from_net
 from engine.dice_engine.sigma_leverage import levels_to_net_sigma, pool_of
-from engine.substrate import composition, descriptors
+from engine.substrate import composition, descriptors, troops as _troops
 
 from ..data.rosters import (
     DECLARED, DRAWN, ENDING_FELLED, ENDING_LEFT_FOR_DEAD, ENDING_PREVAILED, ENDING_SPARED, ENDING_UNDECIDED, ENDING_YIELDED, FELLED, FIELD_AFTERMATHS, FIELD_CASUALTY_MODELS, FIELD_WINNER_CASUALTY_ARMS, INVESTED, LOST, SUBTREE_OCCUPATION_KINDS, UNOPPOSED, UNTOUCHED, WON,
@@ -27,8 +27,9 @@ from ..data.matrix import matrix_row
 from ..data.requires import Observation
 from ..data.verbs import VERB_CAPABILITY, VERB_TABLE, VOCATION_SOURCED, VOCATIONS
 from ..gaps import Unspecified
+from ..queries.inputs import ArmyCommand
 from ..queries.person_q import HAND_PREDICATE, forgiveness_mark, grievance_fade, held_against, holds_dispute
-from ..queries.world_q import BODY_STEM, DETAIN_KIND, SPENT_STAGE, ancestry, army_commander, arrival_entry, faction_holding, field_defender, garrison_sites, withdrawal_rung, home_of, restrained
+from ..queries.world_q import aftermath_band, ancestry, ARMY, army_commander, army_of, army_read, arrival_entry, BODY_STEM, DESERTED_STEM, DETAIN_KIND, entry_ending, faction_holding, field_defender, garrison_sites, holder_faction_of, home_of, passage_granted, restrained, SPENT_STAGE, withdrawal_rung
 from ..seam.ladder import party_degree
 from ..seam.wrappers.pool import pool_pair, untrained
 from ..seam.wrappers.sigma import ADVANTAGE_SOURCES, WOUNDS
@@ -719,6 +720,73 @@ def _harm(p: "Person", band: str, model: str, st: dict) -> "int | None":
     return max(1, p.body * max(0, left) // full)
 
 
+def _army_aftermath(w: "World", a: "Act", outcome: "object", fielded: tuple, factions: tuple, scale: int, rally_of) -> tuple:
+    """B22.03 and B22.04 (`27_MB_E` 27E-2, 27E-3): WHAT A FIELD WRITES ON THE ARMY ROWS OF THE SIDES THAT FOUGHT AS AN ORDER OF BATTLE, PLANNED BEFORE ANYTHING IS WRITTEN: `(rows, dead_share)`, `rows` the
+    `((army Record id, its new subject_matter, the deserted it struck as Observations), ...)` and `dead_share` `{cohort id: the share of its body that stays on the body scale}` (empty off `aftermath.recuperation`).
+
+    TWO ARMS (`fatigue.carry` ships off, `aftermath.recuperation` on), so the loop is the loop it was where neither is on (`rows` and `dead_share` both empty, no row read): `fatigue.carry: on` writes each fielded unit's `last_field`,
+    `(this season, the stamina its men ended with)`, the one reader of which is `seam/wrappers/mass_battle.py::_entry_stamina`; `aftermath.recuperation: on` writes the loss by kind. A unit is fielded where
+    some cohort of its row has a part in the outcome and a body to field (`fit`, as `_order_of_battle` reads it: 1.0 under recuperation, the loss being already on the row, the body over the scale otherwise).
+
+    THE LOSS OF A PART, per its men at the start (`PartOutcome`): `fight_loss` is injured (the share `injured_share` names at the band of the draw keyed `(field, part, "injured")`, its obstacle the
+    terms `injured_held` where its side held the field and `injured_pursued` where it was chased) or dead; `pursuit_loss` is dead or taken (`captured`), never injured; of the survivors of a part that ENDED
+    `routed` (not rallied, not withdrawn in order) the share `fled_share` names at the band of the draw keyed `(field, part, "fled")` (its obstacle `fled_rally` at the band of its last rally draw) FLED. The
+    dead and the taken are gone from the row, the injured and the fled held on it as `absent`; the body of the cohort is cut by the dead alone, so a loss is counted ONCE (the row's, never the body's too:
+    `armyrecord.to_order_of_battle`'s reading of `assigned` with no fitness). A part's shares are applied to every unit it fed, to each cohort's count in that unit (whole men, never above what it holds).
+    NOT DONE: the fled draw's mounted-pursuit and Discipline terms (a part carries neither, and a unit's pursuer is not named on the outcome)."""
+    cfg, carry = _troops.aftermath(), _troops.fatigue()["carry"] == "on"
+    recup = cfg["recuperation"] == "on"
+    if not (recup or carry) or outcome is None:
+        return (), {}
+    terms, command = cfg["terms"], composition.require(ARMY)
+    rows, dead_share = [], {}
+    for ix, side in enumerate((outcome.attacker, outcome.defender)):
+        faction, drawn = factions[ix], fielded[ix]
+        rid = army_of(w, faction) if faction is not None and drawn is not None else None
+        if rid is None or not side.parts:
+            continue
+        record, deserted = army_read(w, w.records[rid])           # B22.05: the army as the field read it; its write-through is this write
+        parts = {p.id: p for p in side.parts}
+        other = (outcome.defender, outcome.attacker)[ix]
+        held = (other.routed or other.conceded) and not (side.routed or side.conceded)
+        shares = {}
+        for pid, part in parts.items():
+            injured = fled = 0.0
+            if recup:
+                survivors = max(0.0, 1.0 - part.fight_loss - part.pursuit_loss)
+                if part.fight_loss > 0:
+                    band = aftermath_band(w, a.id, f"{pid}:injured", terms["injured_held"] * held + terms["injured_pursued"] * (part.pursuit_loss > 0))
+                    injured = part.fight_loss * cfg["injured_share"][band]
+                if part.ended == "routed" and survivors > 0:
+                    rally = rally_of(ix, pid, record)
+                    band = aftermath_band(w, a.id, f"{pid}:fled", terms["fled_rally"][rally] if rally is not None else 0)
+                    fled = survivors * cfg["fled_share"][band]
+                dead = part.fight_loss - injured + part.pursuit_loss * (1.0 - part.captured)
+                dead_share[pid] = scale - round(scale * min(1.0, dead))
+                shares[pid] = (dead, injured, fled, part.pursuit_loss * part.captured)
+        for sf in record["units"]:
+            losses, weight, tired = [], 0.0, 0.0
+            for cohort, n in sf["assigned"]:
+                part, who = parts.get(cohort), w.persons.get(cohort)
+                fit = 0.0 if who is None or not who.is_cohort else (1.0 if recup else max(0.0, min(1.0, who.body / scale)))
+                if part is None or fit <= 0:
+                    continue
+                weight, tired = weight + n * fit, tired + n * fit * part.stamina_left
+                if recup:
+                    left, counts = n, []
+                    for frac in shares[cohort]:
+                        counts.append(min(left, round(n * frac)))
+                        left -= counts[-1]
+                    losses.append((cohort, *counts))
+            if weight <= 0:
+                continue
+            args = {"name": sf["name"], "losses": tuple(losses), "tick": w.tick, "last_field": (w.tick, tired / weight)}
+            record = command(ArmyCommand(record, "lose", args))
+        if record != w.records[rid].subject_matter:
+            rows.append((rid, record, tuple(Observation(rid, f"{DESERTED_STEM}{unit}", n) for unit, _c, n in deserted)))
+    return tuple(rows), dead_share
+
+
 @effect_for("march")
 def _eff_march(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     """§E3 (M4, `ED-IN-0279` clause (a)): writes `(Person, body)` and `(Person, stance)` -- ON
@@ -888,6 +956,21 @@ def _eff_march(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
         winner_arm, FIELD_WINNER_CASUALTY_ARMS, f"field-winner-casualties arm {winner_arm!r} is not in the roster",
         "H-360", law="`field_casualty_model`'s own precedent -- an unrecognised arm silently falling back would "
         "make every measurement of this switch read the control")
+    fielded = parties.get("fielded") or (None, None)
+    # B22.03, B22.04: what the field writes on the army rows of the sides that fought as an order of battle (`_army_aftermath`; none where `aftermath.recuperation` is off, which reads no row and calls nothing here), and,
+    # under `aftermath.recuperation`, the share of each cohort's body that stays once the dead alone are cut from it (the rest of its loss is on the row, never in the body too).
+    def rally_of(ix: int, pid: str, record: dict):
+        """The band of the last rally draw (`FieldReport.draws`) of a unit the cohort `pid` fed on side `ix`, or None where none was drawn."""
+        units = {sf["name"] for sf in record["units"] if any(c == pid for c, _n in sf["assigned"])}
+        bands = [d[5] for d in outcome.report.draws if d[2] == "AB"[ix] and d[4] == "rally" and d[3] in units]
+        return bands[-1] if bands else None
+    army_rows, dead_share = _army_aftermath(w, a, outcome, fielded, (seat_faction(w, a.via), field_defender(w, a.via, target)) if outcome is not None else (None, None), scale, rally_of) \
+        if (_troops.fatigue()["carry"] == "on" or _troops.aftermath()["recuperation"] == "on") else ((), {})
+
+    def body_share(side_ix: int, pid: str) -> int:
+        """The share of a person's body that stays: his part's dead-only share where the field wrote his loss on his army's row (`dead_share`), else `share_of`."""
+        return dead_share[pid] if pid in dead_share else share_of(side_ix, pid)
+
     # CR-24: THE WINNERS, A SEPARATE LIST -- NEVER `touched` (which feeds the stance rows below), so a winner earns no
     # grudge against his own faction and no morale hit. The winning side is the one `losers` is not; a side that fought as
     # an order of battle bleeds only its drawn cohorts (`fielded`), as the loser does. Each carries his own share: his part's
@@ -895,7 +978,6 @@ def _eff_march(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     # only a winner who took a casualty (his share below the scale) dies.
     win_share: dict = {}                     # pid -> his share; its keys ARE the winners (both sides, on `Drawn`), in side order
     win_side: dict = {}                      # pid -> which side he is on (0 the attacker's, 1 the defender's), for `broke_observed`
-    fielded = parties.get("fielded") or (None, None)
     if drawn_field:
         # B17.01: nobody lost, so both sides are written as a winner is, each by its own share.
         take = ((0, fielded[0] if fielded[0] is not None else attackers),
@@ -912,7 +994,7 @@ def _eff_march(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
             for pid in win_side_pids:
                 if pid not in w.persons or pid in loser_set or pid in win_share:
                     continue
-                mine = share_of(side_ix, pid)
+                mine = body_share(side_ix, pid)
                 if model == "total" and mine >= scale:
                     continue            # under `total` only a winner who took a casualty dies
                 win_share[pid], win_side[pid] = min(scale, max(0, mine)), side_ix
@@ -945,7 +1027,7 @@ def _eff_march(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
             fac = faction_holding(w, pid) if pid in w.persons and not (model == "total" and pid in win_share) else None
             if fac is not None and held_against(w.persons[pid], fac):
                 eased[pid] = fac
-    if not touched and not movers and not debits and not win_share and not retreat and not eased:
+    if not touched and not movers and not debits and not win_share and not retreat and not eased and not army_rows:
         return NO_CHANGE
     attacker_faction = seat_faction(w, a.via)
     defender_faction = field_defender(w, a.via, target)          # B23.10: `sides_of`'s one owner of the defence, so the title tail names the defender it mustered
@@ -1007,7 +1089,7 @@ def _eff_march(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
                 # B17.01: capped as the winner's is, a loss never raises; B17.03: exact integer arithmetic on the body scale
                 # B19.60: the part's own share, its men after the fight and the WHOLE chase: the men taken alive leave the body like the men the chase
                 # felled (custody is not wired, so they are the loser's loss and nobody's gain; the count rides the Event as `field:captured`)
-                p.body = max(1, int(p.body) * min(scale, max(0, share_of(loser_side, pid))) // scale)
+                p.body = max(1, int(p.body) * min(scale, max(0, body_share(loser_side, pid))) // scale)
             # `none`: the control arm -- body is not written at all.
             rows = list(p.stance or [])
             if grudge_at:
@@ -1028,6 +1110,9 @@ def _eff_march(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
             p.body = 0 if model == "total" else max(1, int(p.body) * win_share[pid] // scale)
             if p.body <= 0:
                 w.remove_person(pid)       # the `total` arm's own death rule, as the loser's above
+        # B22.03, B22.04: THE ARMY ROWS, at this same site, on every band that writes a casualty (`Drawn`'s both sides too): the loss by kind and the unit's last field.
+        for rid, new, _seen in army_rows:
+            w.records[rid].subject_matter = new
     fields = ("stance",) if model == "none" else ("body", "stance")
     # G4 -- WHAT IT NAMES: the losers by the fields the casualty writes (earning as above); the movers
     # WHOLE, `move`'s reason (a `contain` leg is stored on its Person, so his digest carries the legs
@@ -1057,7 +1142,8 @@ def _eff_march(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
                               + tuple(Subject.entity("persons", pid, earns=own, observed=broke_observed(pid, side_broke[0]) + at_observed(pid, target))
                                       for pid in movers)
                               + tuple(Subject.entity("rungs", rid, earns=loser_earns, fields=("stores",))
-                                      for rid in dict.fromkeys(rid for rid, _ in debits)),
+                                      for rid in dict.fromkeys(rid for rid, _ in debits))
+                              + tuple(Subject.entity("records", rid, earns=loser_earns, observed=seen) for rid, _new, seen in army_rows),
                               phase_summary_observed(target, None if outcome is None else outcome.report) + orders_observed(target, outcome) + draws_observed(target, outcome)), perform,
                   ending=entry)
 

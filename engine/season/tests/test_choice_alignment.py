@@ -17,13 +17,12 @@ from ..state.carriers import Candidate, Person
 
 _AXIS = "grandiose_humble"
 _SUBJECT = "p_choice_x"
-_ROLE = V.CHOICE_RANGES["role"][0]
 _EARLY, _LATE = V.CHOICE_RANGES["retreat_at"][1], V.CHOICE_RANGES["retreat_at"][2]   # two of the key's closed set, in its order
 
 
 def _rank(p, weights, monkeypatch):
     """`make_ranker`'s real order of the two `marshal` forms (one per `retreat_at` value) for a person whose axis weights are `weights`; temperature 0."""
-    forms = [Candidate("marshal", _SUBJECT, {"role": _ROLE, "retreat_at": v}) for v in (_EARLY, _LATE)]
+    forms = [Candidate("marshal", _SUBJECT, {"retreat_at": v}) for v in (_EARLY, _LATE)]
     monkeypatch.setattr(CH, "opening_set", lambda person, view, question, fx: list(forms))
     monkeypatch.setattr(CH, "project", lambda person, shift=0.0, **read: weights)
     fx = DEFAULT_FIXTURES.sweep("choice_temperature", 0).sweep("odds_weighting", "none")

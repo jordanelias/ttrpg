@@ -9,7 +9,9 @@ from engine.season.boot.realm import build_realm
 from engine.season.loop.driver import SeasonDriver
 from engine.season.queries import world_q as Q
 from engine.season.state import gate
-from engine.season.state.carriers import Claim
+from engine.season.data.rosters import DETAIN_KIND
+from engine.season.seam.wrappers import mass_battle as MB
+from engine.season.state.carriers import Claim, Tenure
 
 from ._dispatch_realm import realm_seating_dispatch
 from .test_cp_t09_declare import FOE, OWN, _war
@@ -85,3 +87,22 @@ def test_a_march_onto_land_another_holds_is_opposed_whether_or_not_a_war_exists(
     own = next(r.id for r in sorted(w.rungs.values(), key=lambda r: r.id) if r.kind == "settlement" and Q.holder_faction_of(w, r.id) == OWN and r.id != "set_s_014")
     out = [e.kind for e in _fold_one(realm_seating_dispatch(0), _march_act("p_npc_033", own, "off_spymaster"))]
     assert "field.unopposed" in out, out
+
+
+def test_a_captured_commander_is_not_mustered():
+    """B22.35 (A-23): a hand-built world with one captured man in a field's muster. `mustered` at his rung excludes him, and the field's sides are built without his weight (the defender's
+    side is `mustered` at the target, so the one owner covers both sides). CONTROL: the same man free is counted, and the other members are untouched."""
+    w = build_realm(0)
+    holder = Q.holder_faction_of(w, TOWN)
+    people = Q.mustered(w, TOWN, holder)
+    assert len(people) >= 2, "fixture: the Church's town musters at least two"
+    captive, others = people[0], people[1:]
+    weight_of = lambda ids: sorted(w.persons[p].weight for p in ids)
+    free = MB.field_input(w, list(Q.mustered(w, "set_s_001", OWN)) or [people[0]], people, TOWN, factions=(OWN, holder))
+    assert tuple(sorted(free.weights[1])) == tuple(weight_of(people)), "control: the free man's weight is in the side"
+    w.add_tenure(Tenure("t_plant_detain_commander", captive, sorted(w.offices)[0], DETAIN_KIND, since=w.tick))
+    assert Q.restrained(w, captive, DETAIN_KIND)
+    held = Q.mustered(w, TOWN, holder)
+    assert captive not in held and held == others, (captive, held)
+    inp = MB.field_input(w, list(Q.mustered(w, "set_s_001", OWN)) or [people[0]], held, TOWN, factions=(OWN, holder))
+    assert tuple(sorted(inp.weights[1])) == tuple(weight_of(others)) and inp.members[1] == tuple(others)

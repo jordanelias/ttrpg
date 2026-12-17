@@ -134,7 +134,7 @@ def test_recruit_refuses_what_is_not_a_cohort_of_the_armys_faction():
 def test_the_holder_alone_commands_and_only_an_army_is_commanded():
     w, d = _armed(*_world())
     out = _do(w, d, "recruit", "r1", actor="p_mid", cohort=COHORT, troop_type="levy", count=5)
-    assert "recruit.refused" in _kinds(out) and _army(w)["trained"] == (), "p_mid does not hold the army"
+    assert _kinds(out) == ["recruit.unauthorized"] and _army(w)["trained"] == (), "p_mid sits in no muster seat (B22.21: the eligibility clause names the seat, and comes first), so he does not hold the army either"
     _fold(w, d, Act(id="mk_text", actor=COMMANDER, verb="create_record",
                     payload={"record": "doc", "kind": "text", "subject_matter": None, "rung": "S"}))
     out = _do(w, d, "recruit", "r2", subject="doc", cohort=COHORT, troop_type="levy", count=5)
@@ -187,12 +187,18 @@ def test_each_menu_refusal_leaves_the_record_as_it_was():
         assert _army(w) == before, (verb, payload)
 
 
-def test_the_army_verbs_are_withheld_from_formation_so_no_person_forms_them():
-    """The command is the act's payload, which no Candidate carries: a computed act could not bind it."""
+def test_the_army_verbs_are_formed_only_on_a_held_army_and_the_realm_holds_none():
+    """B22.23, B22.27: the six verbs are no longer withheld -- a person who holds an army Record is offered them (`HOLDING_RECORD_KINDS` derives `army` off their cell) -- and with
+    `armies_at_build` `off` (the control; the shipped arm is `mustered`, B22.33) the realm holds no army Record, so no person forms one."""
+    from engine.season.boot.realm import build_realm
+    from engine.season.tests._dispatch_realm import armyless_fixtures
     from engine.season.data.rosters import ARMY_VERBS
-    from engine.season.data.verbs import VERB_TABLE
+    from engine.season.data.verbs import HOLDING_RECORD_KINDS, VERB_TABLE
     assert len(ARMY_VERBS) == 6 and set(ARMY_VERBS) <= set(VERB_TABLE), "vacuous unless six real verbs"
-    assert set(ARMY_VERBS) <= set(DEFAULT_FIXTURES.get("withheld_verbs"))
+    assert not set(ARMY_VERBS) & set(DEFAULT_FIXTURES.get("withheld_verbs")) and "army" in HOLDING_RECORD_KINDS
+    w = build_realm(0, fixtures=armyless_fixtures())
+    assert w.fixtures.get("armies_at_build") == "off" and not [r for r in w.records.values() if r.kind == "army"]
+    assert build_realm(0).fixtures.get("armies_at_build") == "mustered", "B22.33: the shipped realm is made with armies, and `off` is the control"
 
 
 # ----------------------------------------------------------------- the close's findings: mint, payload, holder
@@ -240,7 +246,7 @@ def test_an_army_whose_faction_is_no_string_is_refused_not_a_crash():
 
 def test_an_army_whose_holder_is_gone_frees_its_factions_slot():
     """A dead holder strands the army (every verb needs the holder). It must not also lock the faction out of ever
-    minting another."""
+    commanding one: since B22.22 an heir's `create_record` of an army takes up the unheld roll (`record.taken_up`, his `hold` on it) and mints no second."""
     w, d = _armed(*_world())
     assert world_q.army_of(w, FACTION) == "army1"
     for t in w.tenures:                                  # the holder is gone: the hold on the army closed with him
@@ -251,7 +257,8 @@ def test_an_army_whose_holder_is_gone_frees_its_factions_slot():
     w.offices["off_marshal"] = Office("off_marshal", "Marshal", "D", ["dispatch"], faction="Valorsmark")
     w.add_tenure(Tenure("t_heir_seat", "p_mid", "off_marshal", "hold", since=w.tick))    # B21.59: he mints through a muster seat of it
     out = _mint(w, d, key="army2", actor="p_mid")
-    assert _kinds(out) == ["record.created"] and world_q.army_of(w, FACTION) == "army2", _kinds(out)
+    assert _kinds(out) == ["record.taken_up"] and world_q.army_of(w, FACTION) == "army1" and "army2" not in w.records, _kinds(out)
+    assert world_q.hold_force(w, "army1").subject == "p_mid", "the heir holds the old roll"
 
 
 def test_only_a_member_of_the_faction_raises_or_commands_its_army():
@@ -266,12 +273,12 @@ def test_only_a_member_of_the_faction_raises_or_commands_its_army():
             t.until = w.tick
     w.add_tenure(Tenure("t_handed", "p_mid", "army1", "hold", since=w.tick))
     refused = _do(w, d, "recruit", "r_out", actor="p_mid", cohort=COHORT, troop_type="levy", count=5)
-    assert "recruit.refused" in _kinds(refused) and _army(w)["trained"] == (), "a holder who is no member commanded it"
+    assert "recruit.unauthorized" in _kinds(refused) and _army(w)["trained"] == (), "a holder who is no member commanded it (B22.21: the seat clause, which comes first, names it)"
     w.add_tenure(Tenure("t_mid_commit", "p_mid", FACTION, "commit", since=w.tick))
     # B21.59: a member who holds the Record still levies only THROUGH A SEAT: seated in a Crown muster seat over the duchy he does
     w.offices["off_marshal"] = Office("off_marshal", "Marshal", "D", ["dispatch"], faction="Valorsmark")
     unseated = _do(w, d, "recruit", "r_unseated", actor="p_mid", cohort=COHORT, troop_type="levy", count=5)
-    assert "recruit.refused" in _kinds(unseated) and _army(w)["trained"] == (), "a member who sits in no seat levied men"
+    assert "recruit.unauthorized" in _kinds(unseated) and _army(w)["trained"] == (), "a member who sits in no seat levied men"
     w.add_tenure(Tenure("t_mid_seat", "p_mid", "off_marshal", "hold", since=w.tick))
     ok = _do(w, d, "recruit", "r_in", actor="p_mid", via="off_marshal", cohort=COHORT, troop_type="levy", count=5)
     assert "army.recruited" in _kinds(ok), _kinds(ok)

@@ -182,7 +182,7 @@ npcs:
   name: Torvi Heljason
   age_years: 37   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Legal Advisor to Baralta
   institution: Hafenmark
-  home: b_s_002_inn
+  home: b_s_019_moot_hall   # [ASSUMPTION; medium; Jordan to correct; revert: `home: b_s_002_inn`, S-R04.c4.01] lives in a settlement his own faction holds, so a field fought there has a defender to re-home (WAR-006)
   want: A ruler's formal legal advisor must be able to give her frank counsel without that act of advising
     itself exposing her to personal consequence -- advising truthfully must be a protected kind of exchange,
     distinct from ordinary conversation.
@@ -404,7 +404,7 @@ npcs:
   name: Björn Holdar
   age_years: 62   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Senior Jarl of the Western Highlands
   institution: null
-  home: b_s_005_croft
+  home: b_s_027_croft   # [ASSUMPTION; medium; Jordan to correct; revert: `home: b_s_005_croft`, S-R04.c4.01] lives in a settlement his own faction holds, so a field fought there has a defender to re-home (WAR-006)
   want: A named seat on a faction's ruling council must be able to cast a distinct position on faction-wide
     policy decisions, separate from the seat-holder's regional/local authority.
   concerns: NPC-074
@@ -413,7 +413,7 @@ npcs:
   name: Ingrid Stenskald
   age_years: 55   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Skald-Chief
   institution: null
-  home: b_s_006_market
+  home: b_s_032_market   # [ASSUMPTION; medium; Jordan to correct; revert: `home: b_s_006_market`, S-R04.c4.01] lives in a settlement his own faction holds, so a field fought there has a defender to re-home (WAR-006)
   want: A council seat tied to a cultural or historical-keeper role must be able to cast a position on
     faction policy that carries different weight or subject-matter authority than a territorial lord's
     seat on the same council.
@@ -433,7 +433,7 @@ npcs:
   name: Uta Falkenrath
   age_years: 39   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Commune Representative
   institution: null
-  home: b_s_006_cottage
+  home: b_s_020_cottage   # [ASSUMPTION; medium; Jordan to correct; revert: `home: b_s_006_cottage`, S-R04.c4.01] lives in a settlement his own faction holds, so a field fought there has a defender to re-home (WAR-006)
   want: A polity's highest office must be able to become vacant through its sitting holder's fall (defeat,
     death, removal), triggering a competition among multiple named candidates for succession.
   concerns: NPC-010
@@ -442,7 +442,7 @@ npcs:
   name: Njal Torberg
   age_years: 49   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Military Jarl
   institution: null
-  home: b_s_008_croft
+  home: b_s_033_cottage   # [ASSUMPTION; medium; Jordan to correct; revert: `home: b_s_008_croft`, S-R04.c4.01] lives in a settlement his own faction holds, so a field fought there has a defender to re-home (WAR-006)
   want: A subordinate's loyalty must be able to attach to an abstract cause or identity rather than to
     whichever specific leader currently pursues it, such that the leader's material successes do not automatically
     preserve that loyalty if his conduct diverges from the cause.

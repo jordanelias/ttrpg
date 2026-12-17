@@ -110,6 +110,11 @@ STEM_READS = {
                      (EVENT, "?")) + _TENURE,
     # v10 REM-29: `has_room` -- residents' `reside` edges and weight, the dwelling Sites (`capacity`)
     "room":         (("Person.weight", "-"), ("Site.exists", "+")) + _TENURE,
+    # B22.19: `world_q.army_state` -- the army's content, each cohort's weight and training Sites, and the actor's seat (his live `hold` Tenures)
+    "muster_room":  (("Record.subject_matter", "?"), ("Person.weight", "?"), ("Site.condition", "+")) + _TENURE,
+    "surplus":      (("Record.subject_matter", "?"), ("Person.weight", "?"), ("Site.condition", "?")) + _TENURE,
+    # B22.25: the four organising stems read the army's content and, for `off_doctrine`'s footing, whether its faction is at war (`army_state`)
+    **{stem: (("Record.subject_matter", "?"), ("Person.weight", "?"), ("Site.condition", "?")) + _TENURE for stem in ("unformed", "unassigned", "understrength", "off_doctrine")},
     "individual":   (("Person.weight", "-"),),            # v10 CP-T03-01: `Person.is_cohort`, read off `weight`
     # v10 PC-10b: `record_names` -- a Record's content under the key its kind maps for the operand (minted with it)
     "names":        (("Record.exists", "+"), ("Record.subject_matter", "?")),
@@ -216,7 +221,7 @@ STEP_READS = (
     # B11F2.07 (CR-100): THE WITHIN-STAMP AS A READER. `queries/world_q.py::flow_stakes_within` reads the log through `flows_in` (a strand is read off it and stored nowhere: T-a) and
     # stamps what is at stake onto the question a person answers, so more moves is more stamped stakes is more acts: `+`, a topology claim as `H-102`'s is [ASSUMPTION; medium; Jordan to correct;
     # revert: delete this row, and L5 reads underived and `equal` is false until L5 is listed under `UNMAPPED`, which an amplifying row may not be]. It reads no ledger, so it is not one of `QUESTION_SOURCE_READS`; it is read here as
-    # SHIPPED OFF (`Fixtures stamp_flow_within`), the topology a switch-on gives, which is what ID-16 asks be declared before the amplifier is turned on.
+    # SHIPPED ON (`Fixtures stamp_flow_within`), the topology a switch-on gives, which is what ID-16 asks be declared before the amplifier is turned on.
     Process("DELIBERATE: the within-stamp", ((EVENT, "+"),), ((ACTS, "+"),), "DEL"),
     # queries/world_q.py::practice -- the dice a person's own Success-or-better results in a key bought him, read off the log and stored nowhere
     # (`practice_cap` bounds them); and the roll that draws them (`seam/wrappers/sigma.py`'s addend), whose degree is logged

@@ -54,12 +54,12 @@ from ..data.requires import (
 )
 from ..data.verbs import NO_PRECONDITION, VERB_TABLE
 from ..data.rosters import (
-    ABSENT_PREDICATE, AFFILIATIONS, CHANNEL_CLAIM_SOURCE, CLAIM_SOURCES, COUNTERPARTY_KINDS, COVERT_KINDS, DOER_SUBJECT_KINDS, PERSON_PREDICATES, matter_of_record, remove_distance, CRISIS_BANDS, DEGREE_STEP, DOMINANCE_KINDS, MATTERS, PERSON_DIED, PURSUIT_AXES, RECORD_CONTENT, REGARD_UNITS, SCAR_HOLDS, SEEN_PREDICATE, SELF_BELIEVED, capability_rows, require_use_site,
+    ABSENT_PREDICATE, AFFILIATIONS, CHANNEL_CLAIM_SOURCE, CLAIM_SOURCES, COUNTERPARTY_KINDS, COVERT_KINDS, DOER_SUBJECT_KINDS, FALSIFYING_KINDS, PERSON_PREDICATES, matter_of_record, remove_distance, CRISIS_BANDS, DEGREE_STEP, DOMINANCE_KINDS, MATTERS, PERSON_DIED, PURSUIT_AXES, RECORD_CONTENT, REGARD_UNITS, SCAR_HOLDS, SEEN_PREDICATE, SELF_BELIEVED, capability_rows, require_use_site,
     roster, roster_map, task_share, ladder_ordinals, title_ordinal,
 )
 from ..data.rosters import band_reached, clocks            # B21d.02: the clock rows `believed_clock` folds
 from ..data.rosters import DONE_TO_HOLDER                    # v12 B25.23: the kinds whose untold claim is a deed done to its holder (`done_to_holder`)
-from ..data.rosters import FACTION_BY_PROP, HEAD_SEAT, RUNG_KINDS, SEAT_ROW_BY_ID, SOVEREIGN_FACTION, seat_rank     # B21d.05: the seats, their faction and rank (`grievance_against`, `officers_named`)
+from ..data.rosters import FACTION_BY_PROP, HEAD_SEAT, faction_prop_id, is_faction_proposition, RUNG_KINDS, SEAT_ROW_BY_ID, SOVEREIGN_FACTION, seat_rank     # B21d.05: the seats, their faction and rank (`grievance_against`, `officers_named`)
 from ..data.goals import org_faction         # B21d.05: a seat's faction, the one rule (`office_factions`)
 from ..data.cast import MEMBER_BAND          # B21d.05: CR-87's one-step bound on a build-time disaffection (`grievance_against`'s grudge)
 from .clock import clock_fold                # B21d.02: the one fold of a clock
@@ -593,8 +593,10 @@ PERSON_SUBJECT_KINDS = frozenset(k for k in _verbs.DEED_KINDS
                                  if k in _verbs.KIND_VERB and _verbs.VERB_TABLE[_verbs.KIND_VERB[k]].referent_class == _PERSON_CLASS)
 # `Fixtures deed_counterparty`'s arms (`rosters.yaml: deed_counterparties`), checked where `regard` reads the fixture.
 DEED_COUNTERPARTIES = roster("deed_counterparties")
+# v16 S-R04.c7.05 (H-497): EVERY DEED KIND, not only the paired and Person-subject ones, so `deed_counterparty` can read the thing an unpaired deed of
+# another class (a forging, a cover assumed, a site damaged) was done to off the same sightings. A wider key set only: no existing lookup changes.
 _KIND_STRATA = {k: frozenset(r.stratum for r in _verbs.VERB_TABLE.values() if k in r.emits)
-                for k in PAIRED_KINDS | PERSON_SUBJECT_KINDS}
+                for k in _verbs.DEED_KINDS | PAIRED_KINDS | PERSON_SUBJECT_KINDS}
 
 
 def _seen_index(ledger) -> tuple:
@@ -715,7 +717,7 @@ def paired_sighting(c, seen: tuple):
                  if getattr(s.value, "who", None) == doer and getattr(s.value, "stratum", None) in strata), None)
 
 
-def deed_counterparty(c, seen: tuple):
+def deed_counterparty(c, seen: tuple, deeds: Optional[dict] = None):
     """WHO THE DOER OF THE DEED `c` ACTED ON, as the holder saw it, or `None` (B10.20; `deed_doer`'s inverse).
 
     `c` is an untold deed claim `(doer, kind, True)` of a `PERSON_SUBJECT_KINDS` kind (an unpaired kind: its claim's subject is its doer, H-192,
@@ -724,12 +726,32 @@ def deed_counterparty(c, seen: tuple):
     to act on. The ONE such subject is the answer; none, or two, is `None` -- the pairing never guesses, as `deed_doer` does not, so a channel
     that withheld `who`, a told copy (it carries no sighting) and an act seen on two things name nobody. The subject is not checked to be a person
     (a person-side reader holds no World): a rung or a Record names nobody the judge holds a stance toward, so `_bond` reads it as no stance.
-    Holder-side and World-free (AX-2)."""
-    if c.chain or not is_deed(c) or c.predicate not in PERSON_SUBJECT_KINDS:
+    Holder-side and World-free (AX-2).
+
+    v16 S-R04.c7.05 (H-497, the second arm of its sweep): AN UNPAIRED DEED OF ANY OTHER CLASS -- a `forge` (a Record), a `conceal` (its cover Record), a
+    `sabotage` (a place) -- names what it was done to by the same sighting, NARROWED to what the deed's own claims name: `deeds` is the holder's
+    untold deed subjects by `(kind, when, lap)` (`deed_subjects`), and only a subject he holds THIS kind of deed on in THIS lap is the thing done to (the
+    forgery he holds `(rec, record.forged, True)` of, not the rung the forger also stood on). The anchor claim `(doer, kind, True)` is the one read; the
+    thing's own claim `(rec, kind, True)` names no doer seen acting, so it names nothing. Without `deeds` such a kind names nobody, as before."""
+    if c.chain or not is_deed(c) or c.predicate in PAIRED_KINDS:
+        return None
+    if c.predicate not in PERSON_SUBJECT_KINDS and deeds is None:
         return None
     strata = _KIND_STRATA[c.predicate]
     named = {s for s, st in seen[3].get((c.subject, c.when, c.lap), ()) if s != c.subject and st in strata}
+    if c.predicate not in PERSON_SUBJECT_KINDS:
+        named &= deeds.get((c.predicate, c.when, c.lap), frozenset())
     return next(iter(named)) if len(named) == 1 else None
+
+
+def deed_subjects(ledger) -> dict:
+    """`{(deed kind, when, lap): {subject}}` over the holder's own UNTOLD deed claims: what `deed_counterparty` narrows an unpaired deed of a
+    non-Person class to (v16 S-R04.c7.05). Own ledger only, World-free (AX-2)."""
+    out: dict = {}
+    for c in ledger:
+        if not c.chain and is_deed(c):
+            out.setdefault((c.predicate, c.when, c.lap), set()).add(c.subject)
+    return out
 
 
 def _toward_counterparty(p: Person, c, lean: float, counterparty_arm: Optional[str], seen_of=None) -> float:
@@ -810,47 +832,64 @@ def _named_deeds(ledger, spec: dict, holder: str, against=()):
     if form is None or (form == "against" and not against):
         return
     kinds = frozenset(spec["kinds"]) if form == "kinds" else frozenset()
-    seen = None
     engages: dict = {}                     # kind -> bool, per call: the tables are rebound by tests
-    for c in ledger:
-        if not is_deed(c) or c.doer == holder:
-            continue
+
+    def hit(c) -> bool:
         if form == "kinds":
-            hit = c.predicate in kinds
-        elif form == "engaging":
+            return c.predicate in kinds
+        if form == "engaging":
             if c.predicate not in engages:
                 engages[c.predicate] = _kind_engages(c.predicate, spec["engaging"])
-            hit = engages[c.predicate]
-        else:
-            hit = c.predicate in PAIRED_KINDS and c.subject in against
-        if not hit:
+            return engages[c.predicate]
+        return c.predicate in PAIRED_KINDS and c.subject in against
+    for c, doer in _deed_hands(ledger, holder, hit):
+        if doer is not None and doer != holder:
+            yield c, doer
+
+
+def _deed_hands(ledger, holder: str, hit=None):
+    """`(claim, doer or None)` FOR EACH DEED CLAIM OF THE HOLDER'S THAT RECORDS NO ACT OF HIS OWN (`Claim.doer`) and that `hit` selects (every one where `hit` is `None`), in ledger
+    order: the one reading of WHO DID A HELD DEED that `_named_deeds` (a doer named) and `leads_held` (none named) split between them (v12 B26.18). A `PAIRED_KINDS` claim's doer is
+    `deed_doer`'s pairing, `None` where it names nobody; any other deed kind's is its subject (H-192). Own ledger only, World-free (AX-2)."""
+    seen = None
+    for c in ledger:
+        if not is_deed(c) or c.doer == holder or (hit is not None and not hit(c)):
             continue
         if c.predicate in PAIRED_KINDS:
             if seen is None:
                 seen = _seen_index(ledger)
-            doer = deed_doer(c, seen)
+            yield c, deed_doer(c, seen)
         else:
-            doer = c.subject
-        if doer is not None and doer != holder:
-            yield c, doer
+            yield c, c.subject
+
+
+def leads_held(ledger, holder: str) -> tuple:
+    """THE HOLDER'S LEADS (v12 B26.18; SOCIAL-026, EPISTEMIC-020): the deed claims of his own ledger whose doer it does not name, in ledger order -- `deed_doers`' complement
+    over the same reading (`_deed_hands`), so a deed he holds the hand of is no lead, and one whose hand his pairing cannot read is. Only a `PAIRED_KINDS` claim can be one (any
+    other deed kind's subject is its doer, H-192). Never his own act; a deed only another person or the world holds is in no ledger read here (AX-2). A lead lasts while its
+    claim is held: a sighting naming the hand pairs it and it is a lead no more, and an evicted claim leaves with it. [ASSUMPTION; medium; Jordan to correct: the name.]"""
+    return tuple(c for c, doer in _deed_hands(ledger, holder) if doer is None)
 
 
 def _concluded(ledger, holder: str, kinds):
     """`(deed claim, the one it was done to, doer)` FOR EACH DEED OF `kinds` THE LEDGER LETS THE HOLDER CONCLUDE OF, in ledger order (B11.73, FRES §7 (1); `08_FI_03` §3 act 1):
     the value space of `reconstruct`'s conclusion (U-7). `deed_doers`' reading of `kinds` (`_named_deeds`: the doer his ledger names, never himself, never a guess), each
     filed under the one the deed was done to. A `PAIRED_KINDS` claim is about that one (its subject, the patient) and its doer is the sighting's; an unpaired deed of a
-    Person-subject kind is filed under the counterparty `deed_counterparty` reads off his sightings. Any other unpaired kind names no one it was done to (its claim's subject
-    is its doer, H-192) and concludes nothing here -- the pairing never guesses. Nothing wrong is deposited by a roll (K-37): a wrong name is a wrong ledger. Holder-side and
-    World-free (AX-2). A generator, so the readers of a conclusion (`conclusion_cites`) ask the same question of the same claims (B11.75)."""
-    seen = None
+    Person-subject kind is filed under the counterparty `deed_counterparty` reads off his sightings. v16 S-R04.c7.05 (H-497): AND ANY OTHER UNPAIRED KIND (a forging, a cover
+    assumed, a site damaged) is filed under the thing it was done to, `deed_counterparty`'s reading narrowed to what the deed's own claims name (`deed_subjects`) -- so a
+    forgery's doer is concluded of the forged Record, where before B11.73's "names no one it was done to" left `record.forged`, the planted deed, unconcludable. Its claim's
+    subject is still its doer (H-192); the thing's own claim names no doer seen acting, so it concludes nothing. The pairing never guesses. Nothing wrong is deposited by a roll
+    (K-37): a wrong name is a wrong ledger. Holder-side and World-free (AX-2). A generator, so the readers of a conclusion (`conclusion_cites`) ask the same
+    question of the same claims (B11.75)."""
+    seen = deeds = None
     for c, doer in _named_deeds(ledger, {"kinds": kinds}, holder):
         if c.predicate in PAIRED_KINDS:
             to = c.subject
-        elif c.predicate in PERSON_SUBJECT_KINDS:
-            seen = _seen_index(ledger) if seen is None else seen
-            to = deed_counterparty(c, seen)
         else:
-            continue
+            seen = _seen_index(ledger) if seen is None else seen
+            if c.predicate not in PERSON_SUBJECT_KINDS and deeds is None:
+                deeds = deed_subjects(ledger)
+            to = deed_counterparty(c, seen, deeds)
         if to is not None:
             yield c, to, doer
 
@@ -879,6 +918,14 @@ def cited_support(ledger, cites, weigh=None, *, tick: int = 0, decay: int = 0) -
     if weigh is None:
         return 1.0
     return LedgerReader(ledger, weigh, tick=tick, decay=decay)._support(matches)[0]
+
+
+def cited_roots(ledger, holder: str, cites) -> int:
+    """HOW MANY INDEPENDENT ROOTS THE CLAIMS A CONCLUSION CITES HAVE (v12 B26.13, `14_VERBS_MATERIAL_E` §3 step 3): the distinct `claim_origin`s among the cited claims the holder
+    holds -- a firsthand claim is his own root, a told one its chain's first teller -- so one teller repeating himself is one root and two who each told him are two. 0 for cites he
+    does not hold. Read by `reconstruct`'s roll (`seam/wrappers/sigma.py::_read_social_roll`: one `proofs` level per root beyond the first). Holder-side, World-free."""
+    ids = set(cites or ())
+    return len({claim_origin(c.chain, holder) for c in ledger if c.id in ids})
 
 
 def paired_deed_term(p: Person, axis_w: dict, c, seen_of) -> tuple:
@@ -993,10 +1040,11 @@ def proof_kind(c) -> Optional[str]:
 
 
 def impeaches(c, record_id: str) -> bool:
-    """DOES A HELD CLAIM IMPEACH THE DOCUMENT `record_id`? A deed claim (`is_deed`) whose subject is the Record and whose kind is a `rosters.yaml: covert_kinds` member
-    (today `record.forged`, which a finder who graded `Partial` or better deposits, `loop/witness.py::_found_claims`). World-free: it reads the claim and the id. The told
+    """DOES A HELD CLAIM IMPEACH THE DOCUMENT `record_id`? A deed claim (`is_deed`) whose subject is the Record and whose kind is a `rosters.yaml: falsifying_kinds` member
+    (`record.forged`, which a finder who graded `Partial` or better deposits, `loop/witness.py::_found_claims`, and `cover.assumed`): a covert deed that makes the paper
+    false, never a burning (`record.destroyed`), which ends a paper and says nothing of its truth. World-free: it reads the claim and the id. The told
     copy keeps its subject (the kind is unpaired), so a hearer of the finder's telling impeaches too."""
-    return is_deed(c) and c.subject == record_id and c.predicate in COVERT_KINDS
+    return is_deed(c) and c.subject == record_id and c.predicate in FALSIFYING_KINDS
 
 
 def cited_said(c) -> Said:
@@ -2514,6 +2562,28 @@ def drifted(before, band: float, sel: int, whole_band: bool = False):
     return after
 
 
+def lossy_copy(value, stem: str, sel: int, band: float, spare: Optional[str] = None):
+    """v12 B26.07: A COPY MADE AT `Partial`, BY EXACTLY ONE OF TWO MECHANISMS AND NEVER BOTH -- the shape dispatch of `loop/witness.py::
+    _told_value` (v10 `15b`, r2 `02` §A.10), moved here so a told copy and a written one (`create_record`'s `account`,
+    `loop/effects_information.py`) are ONE rule. (1) A `content:<kind>` value whose addressee list holds more than one id loses exactly
+    one, picked by `sel`, never `spare` (the hearer: a rumour never relieves him of a duty) and never the last (§A.10.1). (2) An AMOUNT
+    (`value` a number on a `data/verbs.py: QUANTITY_STEMS` stem) moves within `band` (`drifted`, §A.10.2). Anything else is copied
+    verbatim. Spends no draw: `sel` is the caller's hash."""
+    if stem == RECORD_CONTENT.get("predicate") and isinstance(value, tuple):
+        addressee = RECORD_CONTENT.get("addressee")
+        to_ids = dict(value).get(addressee)
+        if isinstance(to_ids, tuple) and len(to_ids) > 1:
+            candidates = [i for i, tid in enumerate(to_ids) if tid != spare]
+            if candidates:
+                drop = candidates[sel % len(candidates)]
+                new_to = tuple(tid for i, tid in enumerate(to_ids) if i != drop)
+                return tuple((k, new_to if k == addressee else v) for k, v in value)
+        return value
+    if isinstance(value, (int, float)) and not isinstance(value, bool) and stem in _verbs.QUANTITY_STEMS:
+        return drifted(value, band, sel)
+    return value
+
+
 def is_cell(c) -> bool:
     """Is `c` a claim on a CELL -- a slot that holds one value (`data/requires.py: CELL_STEMS`)? The one owner,
     read by `lie_said_of` and `queries/person_q.py::record`'s pairing."""
@@ -2762,6 +2832,14 @@ ABOUT_KEYS = {kind: m["subject"] for kind, m in _requires.RECORD_SOURCED_OPERAND
               if "subject" in m}
 
 
+def doubted(claims) -> frozenset:
+    """THE PAPERS THIS HOLDER KNOWS ARE FALSE (B26.02, `16_PESSIMIST_FI_B` edit 1): the subject of every held claim whose predicate is a `FALSIFYING_KINDS` member
+    (`rosters.yaml: falsifying_kinds`, a subset of `covert_kinds`) with a true value -- `(paper, record.forged, True)` is a holder who saw the forging. A paper he saw
+    burned (`record.destroyed`, covert but not falsifying) is not doubted: he still believes what it said. His own ledger only (AX-2), no World. Read by
+    `ledger_names` (B26.04)."""
+    return frozenset(c.subject for c in claims if c.predicate in FALSIFYING_KINDS and c.value is True)
+
+
 def ledger_names(claims) -> frozenset:
     """EVERY ID THIS HOLDER HAS BEEN TOLD OF, from their OWN claims only (IN-10 (a), AX-2): the
     subject of every claim they hold -- a deposit, chiefly a witness's `tenure.opened` claim about a
@@ -2769,11 +2847,15 @@ def ledger_names(claims) -> frozenset:
     `content:<kind>` claim's value: a held writ's `terms`, a sheet's `proposition`). An addressee is not what a document is
     about, so a writ's `to` is not read. The ONE owner of "named by a held Record or a deposit":
     `world_q.seats_named` keeps the seats among it, and `decision/options.py::opening_set` asks it of
-    a row declaring `referent_named` -- one rule for the source and the formation."""
+    a row declaring `referent_named` -- one rule for the source and the formation.
+
+    B26.04: a paper this holder `doubted` names nothing -- the content branch skips a claim whose subject is in `doubted(claims)`, so a name he knows only
+    from a paper he knows is false is not a name he has heard (the subject itself is still a claim he holds)."""
     out = set()
+    bad = doubted(claims)
     for c in claims:
         out.add(c.subject)
-        said = content_said(c)
+        said = content_said(c) if c.subject not in bad else None
         if said is not None:
             v = said.get(ABOUT_KEYS.get(content_kind(c)))
             if isinstance(v, str):
@@ -3062,6 +3144,51 @@ def holders_named(ledger, obj) -> tuple:
     return tuple(sorted(named, key=lambda x: (-named[x][0], -named[x][1], x)))
 
 
+#: THE KINDS A CLAIM CARRIES WHEN SOMEBODY CAME TO COMMIT: what the `commit` openers emit (`_kinds_of_tenure`, derived, never spelt).
+_COMMIT_OPEN_KINDS = _kinds_of_tenure("commit")[0]
+
+
+def _factions_named(ledger, who, held) -> frozenset:
+    """THE FACTION PROPOSITIONS THE HOLDER'S OWN CLAIMS GIVE `who`: those paired with him by a claim of a kind a `commit` opener emits (the subjects of
+    the claims of that kind deposited at his claim's `(when, lap)` that are rostered factions, `is_faction_proposition`: an emerged creed is not
+    recognised by its id alone), and the faction of each rostered seat the claims name him holding (`holders_named`, `org_faction`'s rule through
+    `SEATS_OF_FACTION`: a seat founded in play has no row, a stated limit). `held` is `{seat: holders_named(ledger, seat)}`, read once by the caller."""
+    keys = {(c.when, c.lap, c.predicate) for c in ledger if c.subject == who and c.predicate in _COMMIT_OPEN_KINDS}
+    out = {c.subject for c in ledger if c.predicate in _COMMIT_OPEN_KINDS and (c.when, c.lap, c.predicate) in keys
+           and c.subject != who and is_faction_proposition(c.subject)}
+    out |= {faction_prop_id(f) for f, seats in SEATS_OF_FACTION.items() if any(who in held[s] for s in seats)}
+    return frozenset(out)
+
+
+class SeatHolders(dict):
+    """`{seat: holders_named(ledger, seat)}` over `SEATS_OF_FACTION`'s seats, FILLED ON FIRST READ: the `held` `_factions_named` takes. One per ledger, shared by every
+    `faction_named` call over it (`decision/options.py::opening_set`, per referent), so the map is not rebuilt per referent and `any()`'s short circuit still skips the
+    seats nobody touches. World-free, as `holders_named` is."""
+
+    def __init__(self, ledger):
+        super().__init__()
+        self.ledger = ledger
+
+    def __missing__(self, seat):
+        out = self[seat] = holders_named(self.ledger, seat)
+        return out
+
+
+def faction_named(ledger, subject, held: Optional[dict] = None) -> Optional[str]:
+    """THE ONE FACTION THE HOLDER'S OWN CLAIMS GIVE `subject` (v12 B26.08; `survey`'s person-side decline, `rosters.yaml: own_faction_declines`): the
+    Proposition itself where it is a rostered faction; a person's, the one faction `_factions_named` gives him; a rung's, the one faction its named
+    holders (`holders_named`) are given. `None` for none or for two -- canon states no precedence, as `faction_holding`'s. World-free: whether the
+    world agrees stays the fold's (`world_q.faction_of`). `held` is a `SeatHolders(ledger)` the caller shares across referents; `None` builds one."""
+    if is_faction_proposition(subject):
+        return subject
+    held = SeatHolders(ledger) if held is None else held
+    facs = set(_factions_named(ledger, subject, held))
+    if not facs:
+        for h in holders_named(ledger, subject):
+            facs |= _factions_named(ledger, h, held)
+    return next(iter(facs)) if len(facs) == 1 else None
+
+
 def petition_addressee(lords, matter) -> Optional[str]:
     """THE ONE LORD A MATTER IS PETITIONED TO (v12 B25.24): the first of `lords` (`world_q.governors_named`, nearest the petitioner's home first) that is not the
     matter itself -- a man is not asked about himself, so the lord next up takes an accusation of the nearest. `None` for none. The one owner: `world_q.complaints_held`
@@ -3196,6 +3323,14 @@ def belief_contradicts(p: Person, row: "VerbRow", subject: str, operands: dict,
     ledger = [c for c in p.ledger if present_confidence(c.confidence, c.when, tick, decay) > 0] if fades else p.ledger
     return evaluate(row.requires_typed, LedgerReader(ledger, weigh, tick=tick, decay=decay),
                     binding_of(p.id if actor is None else actor, operands, via)).value is False
+
+
+def belief_denies(p: Person, subject: str, stem: str, weigh=None, tick: int = 0, decay: int = 0, fades: bool = False) -> bool:
+    """B22.21, B22.25 (`rosters.yaml: army_asks`): DOES `p`'S OWN LEDGER SAY THE ARMY-STATE STEM `stem` IS FALSE OF `subject`? `belief_contradicts`'s polarity and reader, for one named stem rather than the verb's typed cell
+    (G-04: the army stems are no typed conjunct): the newest claim of `(subject, "<stem>:<p>")` he holds, the Observation the Event of his own act deposited (`loop/effects_army.py`), reads `False`. No claim is no denial: a
+    commander who has not read the army forms the verb, and the fold refuses it if it has nothing to do."""
+    ledger = [c for c in p.ledger if present_confidence(c.confidence, c.when, tick, decay) > 0] if fades else p.ledger
+    return LedgerReader(ledger, weigh, tick=tick, decay=decay).read(subject, f"{stem}:{p.id}") is False
 
 
 def agreement(told: list[Claim], own: list[Claim], tick: int = 0, decay: int = 0) -> tuple:

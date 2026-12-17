@@ -317,7 +317,7 @@ def trail_world(verb="forge", kind="record.forged", second=None, fixtures=None, 
     """THE WORLD, built through the fold to the moment the investigator holds the forged Record (tick 2).
     Returns `(w, d, rid)`. `verb`/`kind`: the tick-0 act that mints the Record and the one Event it must
     emit -- `forge` by default; step 3's structural control passes `survey` (`faction.surveyed`), which
-    mints the same Record id (the id is the act's) into the same hand by the same body (`_mint_sheet`).
+    mints the same Record id (the id is the act's) into the same hand (a survey writes the sheet, `forge` copies a held sheet: B26.09, so the forge arm also folds one extra `survey` at tick 0).
     `second`: an act id for a SECOND such act by the same man at tick 0 (its own Record, which stays in
     his hand; `second_record` reads it back) -- the C1 test's second forging. `fixtures`: the arm the
     world is built at (v9 SC-02 `22b` step 25's sweeps), else `tiny_world`'s default AT THE FIXED CEILING
@@ -340,11 +340,16 @@ def trail_world(verb="forge", kind="record.forged", second=None, fixtures=None, 
     hear(w, FORGER, ABOUT)
     if covered:
         conceal_forger(w, d)
-    out = step(w, d, Act(id=FORGE_ID, actor=FORGER, verb=verb, payload={"subject": ABOUT}))
+    # v12 B26.09: `forge` COPIES A HELD PAPER, so the forger first holds one -- his own survey of `ABOUT`'s faction -- and forges it with himself the name it lies about; `survey` is the control and mints directly.
+    payload = {"subject": ABOUT}
+    if verb == "forge":
+        (seed,) = [e for e in step(w, d, Act(id="fi03_seed", actor=FORGER, verb="survey", payload={"subject": ABOUT})) if e.kind == "faction.surveyed"]
+        payload = {"subject": seed.changes[0].subject, "to": FORGER}
+    out = step(w, d, Act(id=FORGE_ID, actor=FORGER, verb=verb, payload=payload))
     assert [e.kind for e in out] == [kind], [e.kind for e in out]
     (rid,) = [c.subject for c in out[0].changes]
     if second is not None:
-        out = step(w, d, Act(id=second, actor=FORGER, verb=verb, payload={"subject": ABOUT}))
+        out = step(w, d, Act(id=second, actor=FORGER, verb=verb, payload=payload))
         assert [e.kind for e in out] == [kind], [e.kind for e in out]
     w.tick += 1
     with journeys_arrive_here():                     # B22.08: a journey is drawn whatever the arm reads, and the premise needs the forger THERE
@@ -415,7 +420,8 @@ def inquiry_world(seed: int = 0) -> World:
     played, w.fixtures = w.fixtures, flat_fold_fixtures(w.fixtures)   # the PREMISE is folded with the task draw off (a forging that failed leaves no sheet); the world plays at its own arm
     try:
         d = SeasonDriver(w)
-        (sheet,) = [e for e in step(w, d, Act(id=FORGE_ID, actor="p_forger", verb="forge", payload={"subject": FAC}))
+        (seed,) = [e for e in step(w, d, Act(id="inq_seed", actor="p_forger", verb="survey", payload={"subject": FAC})) if e.kind == "faction.surveyed"]   # v12 B26.09: the paper he copies
+        (sheet,) = [e for e in step(w, d, Act(id=FORGE_ID, actor="p_forger", verb="forge", payload={"subject": seed.changes[0].subject, "to": "p_forger"}))
                     if e.kind == "record.forged"]
         (rid,) = [c.subject for c in sheet.changes]
         w.tick += 1

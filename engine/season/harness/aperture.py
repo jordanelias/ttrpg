@@ -210,7 +210,7 @@ def _replayed(row, act, observed):
     if row.requires_typed is None or not observed:
         return None
     try:
-        return evaluate(row.requires_typed, _Replay(observed), binding_from_act(act))
+        return evaluate(row.admitting_cell(act.payload), _Replay(observed), binding_from_act(act))      # the cell the fold asked (`resolve._admits`), not the row's whole one
     except Unspecified:
         return None
 

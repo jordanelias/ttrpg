@@ -905,13 +905,15 @@ def p22():
     #
     # The honest verdict is a PASS on what Part D and Part E between them now establish, with the
     # remaining half named as INSTRUMENT work rather than a design gap.
+    # v12 B26.10: the `hold:<record>` placeholder left the row (H-75); the hold gates through the typed cell's `held_by` conjunct, which this now asserts.
     gate = VERB_TABLE.get("destroy_record")
-    assert gate is not None and any(a.startswith("hold:") for a in gate.eligibility), (
-        "Part E no longer gives `destroy_record` a `hold:` eligibility -- if that is deliberate "
+    cell = getattr(getattr(gate, "requires_typed", None), "requirement", None)
+    assert any(getattr(c, "relation", None) == "held_by" and c.of == "subject" for c in getattr(cell, "clauses", (cell,))), (
+        "`destroy_record`'s typed cell no longer gates on `held_by` of its subject -- if that is deliberate "
         "this probe's PASS is void and the row is a real gap again")
     return ("PASS: the `hold` is recorded as `(Tenure, since)` -- Part D's row, the holder's own "
             "Tenure per H-22 -- and Part E gates `destroy_record` through its typed cell's `held_by` conjunct "
-            "(v9 IN-26; `eligibility: hold:<record>` stays as a placeholder that still declines; §E3, §E4). ⚠ THE FOLD THAT EVALUATES IT IS W3's REMAINING HALF: this asserts the "
+            "(v9 IN-26; the `hold:<record>` placeholder left the row at v12 B26.10, H-75; §E3, §E4). ⚠ THIS ASSERTS THE "
             "TABLE carries the gate, not that a resolver has run it")
 
 

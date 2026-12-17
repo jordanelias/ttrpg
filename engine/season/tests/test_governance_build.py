@@ -2471,7 +2471,7 @@ def test_24d_i_the_realm_mint_adds_sites_and_displaces_no_producing_site():
     from ..data.fixtures import DEFAULT_FIXTURES, SITE_ENDOWMENT, SITE_YIELD
     # B12a.99: the shipped realm is `ground` since B12a.54 (a harbour or a seam in some settlements, a `field` in others, none in the rest); the census this test derives is the
     # `uniform` arm's (one of each producing kind in every settlement), so the world is pinned to it (the arm is named in `SITE_ENDOWMENT["uniform"]` below).
-    w = build_realm(0, fixtures=DEFAULT_FIXTURES.sweep("endowment_mode", "uniform"))
+    w = build_realm(0, fixtures=DEFAULT_FIXTURES.sweep("endowment_mode", "uniform").sweep("training_mode", "uniform"))   # no barracks either (B22.17 ships `ground`)
     # ED-IN-0310: the Altonian settlement (`foreign_cast`) sits outside every realm rung and the realm mint gives it no Site of any kind (MEASURED
     # at seed 0, asserted below as a control), so it is not counted here. Schoenland's settlement is outside the realm too and IS minted its Sites,
     # in both arms, so it stays in the count: this excludes the Altonian town by name, not "everything outside the realm".
@@ -2836,8 +2836,8 @@ def test_24d_i_a_dwelling_is_silent_again_at_b0921(monkeypatch):
         qs = []
         inner = driver.questions_for
 
-        def spy(w_, p, since=None):
-            out = inner(w_, p, since)
+        def spy(w_, p, since=None, flows=None):
+            out = inner(w_, p, since, flows)
             qs.extend(out)
             if out:
                 heads[strip].append(out[0])

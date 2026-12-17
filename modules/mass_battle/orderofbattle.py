@@ -6,7 +6,6 @@ An `OrderOfBattle` says what the army actually is: named UNITS (one `UnitRow` ea
 light cavalry, ...), one size, one role, and optionally a posture and a fall-back point; plus one STRATEGY for the
 whole army. `build_unit` constructs the Army through `armies.build_army`, the engine's one multi-subunit
 constructor, so troop-type stats, reach, density, the role -> shape/instruction menu and the UNIT_CAP all come
-import math
 from their existing owners: nothing is re-implemented here.
 
 WHAT IT DECIDES AND WHAT IT DOES NOT. It decides placement (where on the field each unit starts) and which
@@ -27,6 +26,7 @@ stats, reach and roles they refer to are `troop_types/registry.py` and `config.p
 """
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 from typing import Optional, Tuple
 
@@ -241,6 +241,7 @@ class UnitRow:
     depth: Optional[int] = None               # [B19.17] the unit formation's depth in cells (rows); None -> the troop type's `depth` (`cells_for`)
     width: Optional[int] = None               # [B19.17] its width in cells (files); None -> from the troops, the depth and `deployment.cell_troops`
     post: Optional[str] = None                # [B19.18] the post it stands at in the army's formation (a key of `formations.<name>.posts`); None -> its class's `default_post`
+    raw: bool = False                         # [B22.24] a unit newly formed or swollen past its drill: built `drill.raw_discipline_step` less steady (`_spec_for`), floor 1
 
 
 @dataclass(frozen=True)
@@ -356,6 +357,10 @@ def _spec_for(sf: UnitRow, strategy: str) -> dict:
         spec['target_condition'] = sf.target
     if sf.officer is not None:
         spec['officer_record'] = sf.officer
+    if sf.raw:       # B22.24: the unit's Discipline is its type's less the drill step, never below 1 (a type with no preset leaves the army's, which the step is not taken from)
+        preset = stats_for(sf.troop_type)
+        if preset:
+            spec['discipline'] = max(1, preset['discipline'] - _troops.drill()['raw_discipline_step'])
     if sf.standing_orders:
         spec['orders'] = [Order(row[0], dict(row[1]), ally=row[2] if len(row) == 3 else None) for row in sf.standing_orders]   # B20.01: one Order per row, in the row's order; B20.20: a third element is the ally `build_army` resolves
     return spec

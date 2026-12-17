@@ -15,7 +15,7 @@ with and without each decline roster) is in its commit, not kept here."""
 from __future__ import annotations
 
 from ..data.requires import REQUIRES_STEMS, UNKNOWN, Existence
-from ..data.rosters import COHORT_MOVES, collection_class, roster_map
+from ..data.rosters import ARMY_VERBS, COHORT_MOVES, collection_class, roster_map
 from ..data.verbs import VERB_TABLE
 from ..decision import assemble
 from ..decision.options import opening_set
@@ -64,7 +64,7 @@ def test_the_reader_answers_what_a_person_holds_and_is_of_himself_and_nobody_els
 # --- B10.60: a population does not take an individual's acts --------------------------------------------------------
 
 #: item 5's set, each with the payload on which the CAST person is admitted at a hearth `Hh` in `tiny_world`.
-_INDIVIDUAL_ROWS = {"challenge": {"subject": B}, "forge": {"subject": "Valorsmark"}, "sabotage": {"site": "site_harbour"},
+_INDIVIDUAL_ROWS = {"challenge": {"subject": B}, "forge": {"to": B}, "sabotage": {"site": "site_harbour"},
                     "train": {"subject": B}, "create_record": {}, "conceal": {}, "interview": {"subject": B},
                     "surveil": {"subject": "Hh"}, "tie": {"to": B}}      # B25.28: `tie` carries the conjunct too (the ninth row)
 
@@ -72,7 +72,8 @@ _INDIVIDUAL_ROWS = {"challenge": {"subject": B}, "forge": {"subject": "Valorsmar
 def _admitted(w, pid, verb):
     """`(ok, refusal kinds)` the fold's own admission gives `pid` a hand-built `verb` act on `_INDIVIDUAL_ROWS`'s payload."""
     d = SeasonDriver(w)
-    ok, kinds, _verdict = d._admits(w, Act(f"act:{verb}:{pid}", pid, verb, payload=dict(_INDIVIDUAL_ROWS[verb])),
+    payload = {**_INDIVIDUAL_ROWS[verb], **({"subject": f"rec:paper_{pid}"} if verb == "forge" else {})}
+    ok, kinds, _verdict = d._admits(w, Act(f"act:{verb}:{pid}", pid, verb, payload=payload),
                                     VERB_TABLE[verb])
     return ok, tuple(kinds)
 
@@ -85,6 +86,8 @@ def _equipped(pid, w):
     p.ledger.append(Claim(f"c_{pid}_deed", pid, B, "fight.declared", True, w.tick, "firsthand", 100, "own"))
     p.ledger.append(Claim(f"c_{pid}_seat", pid, "Valorsmark", "faction.head", "x", w.tick, "firsthand", 100, "own"))
     p.pursuits = {"liberty": 1.0}
+    w.records[f"rec:paper_{pid}"] = Record(f"rec:paper_{pid}", "Hh", "petition", subject_matter={"terms": B, "to": [B], "from": pid}, stages=[])      # B26.09: `forge`'s exemplar, held
+    w.add_tenure(Tenure(f"t_hold_paper_{pid}", pid, f"rec:paper_{pid}", "hold", since=0))
 
 
 def test_a_cohort_forms_none_of_the_individual_rows():
@@ -103,11 +106,11 @@ def test_a_cohort_forms_none_of_the_individual_rows():
     assert admitted_cohort == set(), admitted_cohort
     # and at formation (B10.59's reader): handed one question about a person, the two differ by exactly the rows
     # carrying the conjunct -- `challenge` is formed only on a `Disputant` referent and (B11.59) `sabotage` only on a `Site`
-    # one, so neither is on this question; their `individual` conjunct is read by the admission half above
+    # one, so neither is on this question (B26.09: nor is `forge`, formed only on a `Paper` the forger holds); their `individual` conjunct is read by the admission half above
     q = Question("q:offer", "claim_landed", (B,), None, ((B, "Person"),))
     formed = {pid: {c.verb for c in opening_set(w.persons[pid], assemble(w.persons[pid], q, 12), q, w.fixtures)}
               for pid in (A, "p_folk")}
-    rows = set(_INDIVIDUAL_ROWS) - {"challenge", "sabotage"}
+    rows = set(_INDIVIDUAL_ROWS) - {"challenge", "sabotage", "forge", "surveil"}   # B26.15 (R04.c7): nor is `surveil`, formed only on a `Vantage` (the place its asker stands in)
     assert rows <= formed[A], rows - formed[A]
     assert not rows & formed["p_folk"], rows & formed["p_folk"]
     # B38.88 (`cohort_moves_on` shipped): a cohort forms only the roster `COHORT_MOVES`, so beside the rows the conjunct refuses it also forms none of the cast's verbs outside that roster
@@ -125,7 +128,7 @@ def test_a_person_forms_a_holding_row_only_on_a_record_he_holds():
             for v, r in VERB_TABLE.items()
             if collection_class(r.referent_class) == "Record" and r.requires_typed is not None and "held_by" in r.requires_typed.stems()
             and v not in set(w.fixtures.get("withheld_verbs") or ())}
-    assert set(rows) == {"carry", "found", "build"}, rows            # the rows the cell reading is asked of
+    assert set(rows) == {"carry", "found", "build", *ARMY_VERBS}, rows            # the rows the cell reading is asked of (B22.23, B22.27: the six army verbs left `withheld_verbs`)
     sm = {kind: {k: "x" for k in roster_map("record_kinds", "values")[kind]} for kind in set(rows.values())}
     held, other = {}, {}
     for kind in sm:
@@ -144,4 +147,7 @@ def test_a_person_forms_a_holding_row_only_on_a_record_he_holds():
     for plan, verb in (("hearth", "found"), ("dwelling", "build")):
         q = Question("q:holding", "need", tuple(ids), None, tuple(pair for rid in ids for pair in world_q._class_pairs(w, rid)), works=tuple((rid, plan) for rid in (held["works"], other["works"])))
         formed = {(c.verb, c.subject) for c in opening_set(p, assemble(p, q, 12), q, w.fixtures)}
-        assert {(v, s) for v, s in formed if v in rows} == {("carry", held["petition"]), (verb, held["works"])}, (plan, formed)
+        # B22.23, B22.27: and the army verbs he may do as himself (`own`: the four organising ones; `recruit` and `discharge_troops` go through a seat he does not sit in) form on the army he holds, never on another's
+        army = {(v, held["army"]) for v in ARMY_VERBS if "own" in VERB_TABLE[v].eligibility}
+        assert len(army) == 4, "vacuous unless the four organising verbs are own-eligible"
+        assert {(v, s) for v, s in formed if v in rows} == {("carry", held["petition"]), (verb, held["works"])} | army, (plan, formed)

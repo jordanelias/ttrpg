@@ -24,24 +24,23 @@ from ..data.arrangements import ARRANGEMENTS, RITES, kind_at, kinds_of
 from ..data.instruments import INSTRUMENTS                  # v12 B32.05: the forms `_mint_dispensation` admits on a writ or a covenant
 from ..data.rosters import FORM_KEY                         # v12 B32.05: the content key naming one
 from ..data.matrix import matrix_row
-from ..data.requires import RECORD_SOURCED_OPERANDS, REQUIRES_OPERANDS
+from ..data.requires import REQUIRES_OPERANDS, Observation
 from ..data.rosters import (
     DEGREE_STEP, MATTERS, task_share,
-    CASE_KIND, CHALLENGE_KIND, CHALLENGE_TERMS, CHALLENGER_KEY, GROUNDS_KEY, COVER_AS, COVER_KEY, COVER_KIND, FACTION_BY_PROP, ORDER_AT_KEY, ORDER_KIND,
-    ORDER_RETREAT_AT, ORDER_RETREAT_KEY, ORDER_ROLE_KEY, ORDER_ROLES, RECORD_CONTENT, RECORD_KIND_KEYS, RESOLUTION_KIND, RESOLUTION_SEAT_KEY,
-    RIG_KEY, RIG_LEVELS, STAKES_KEY, SUBTREE_OCCUPATION_KINDS, forge_quality_at,
-)
+    ACCOUNT_KIND, ACCOUNT_SAID_KEY, CASE_KIND, CHALLENGE_KIND, FORGEABLE_KINDS, FORGED_KEY, CHALLENGE_TERMS, CHALLENGER_KEY, GROUNDS_KEY, COVER_AS, COVER_KEY, COVER_KIND, FACTION_BY_PROP, ORDER_AT_KEY, ORDER_KIND,
+    ORDER_RETREAT_AT, ORDER_RETREAT_KEY, RECORD_CONTENT, RECORD_KIND_KEYS, RESOLUTION_KIND, RESOLUTION_SEAT_KEY,
+    RIG_KEY, RIG_LEVELS, STAKES_KEY, SUBTREE_OCCUPATION_KINDS, forge_quality_at, pressed)
 from ..gaps import Forbidden
-from ..data.verbs import CITES_KEY, CONFESSION_MATTER, DEED_KINDS, DISPOSING_BANDS, VERB_TABLE
+from ..data.verbs import CITES_KEY, CONFESSION_MATTER, DEED_KINDS, DISPOSING_BANDS, SAID_KEY, VERB_TABLE
 from ..queries import faction_q
 from ..queries.inputs import (ADJOURNED_STAGE, ANSWERED_STAGE, DECLINED_STAGE, DISMISSED_STAGE, EXCLUDED_STAGE, FAILED_STAGE, FILED_STAGE, STRUCK_CAUSE, VOIDED_KIND, VOIDED_STAGE, ArmyCommand, Outcome, exchanges,
                               is_dismissed, is_failed)
 from ..seam.ladder import degree_of
-from ..queries.person_q import ABOUT_KEYS, addressees_of, argued_pursuits, attributed_deeds, consequence_pursuits, dispute_grounds, grievance_fade, held_cites
+from ..queries.person_q import ABOUT_KEYS, addressees_of, argued_pursuits, attributed_deeds, consequence_pursuits, dispute_grounds, grievance_fade, held_cites, lossy_copy
 from ..queries.world_q import (
     occupying_faction, place_seizable_by,
     ARMY, BAN_KIND, DETAIN_KIND, DOCKET_ARRANGEMENT, DOCKET_ARRANGER, DOCKET_CASE, DOCKET_PETITION, DOCKET_RIG, army_of, docketed, docketed_under,
-    occasioned_by, opening_event_of, adjourned_by, case_file_for, case_file_held, faction_holding, filings, faction_of, garrison_sites, new_items_malformed, hold_force, holder_faction_of, issuing_seat, place_of, restrained,
+    occasioned_by, opening_event_of, adjourned_by, case_file_for, case_file_held, faction_holding, filings, faction_of, garrison_sites, new_items_malformed, hold_force, army_read, holder_faction_of, issuing_seat, place_of, restrained,
      siege_pressed_by, side_of, slot_for, carried_slot, carried_matter, petition_venue, FALLBACK_ROW, tie_live, warrants_for, works_for, works_target, WAR_MOOD,
     CLAIM_MOOD, claim_id, petition_seat, petitioned_seat, plot_held, plot_id, target_seat,
     HOLDS_MOOD, construal,                                 # v12 B25.16: a reading of a writ's terms, the one owner of S2B §2's steps 1-2
@@ -104,18 +103,62 @@ def _eff_create_record(w: "World", a: "Act", res: "Resolution | None" = None) ->
     fabric, so a works whose `(plan, at)` a live works already plans is `NO_CHANGE` -- the refusal
     the fold emits for any declined mint (`act.refused`, this row declaring no kind of its own;
     `F.20b`). r2 put the guard on `found` as a `cardinality` conjunct; see `works_for` for why it
-    lives at the producer instead. Every other kind, and a computed act (which carries no payload
-    and so always mints `text`), mints as a plain document."""
+    lives at the producer instead. A computed act carrying `said` (its `holds` conjunct copied it at
+    CHOOSE, v12 B26.07) writes an ACCOUNT (below); every other kind, and an act declaring none and
+    carrying no `said`, mints as a plain document (`text`)."""
     d = a.payload if isinstance(a.payload, dict) else {}
+    # v12 B26.07 (`14_VERBS_MATERIAL_D` §2): AN ACT THAT DECLARES NO `kind` AND CARRIES `said` -- every computed act, whose named `holds` conjunct
+    # copied it at CHOOSE -- WRITES AN ACCOUNT (`_account_of`); a declared kind mints as below. A lost draw never reaches here (the fold's `draw` clause).
+    # The PAYLOAD's key is the act's `SAID_KEY` (`data/verbs.py`); `ACCOUNT_SAID_KEY` is the account RECORD's content key (`_account_of`), a different carrier.
+    if d.get("kind") is None and isinstance(d.get(SAID_KEY), Said):
+        return _mint_document(w, a, ACCOUNT_KIND, _account_of(w, a, d[SAID_KEY], res), d.get("rung") or a.actor)
     kind = d.get("kind") or "text"
     plan, at = works_target(kind, d.get("subject_matter"))      # (None, None) for any other kind
     if works_for(w, at, plan):
         return NO_CHANGE
-    if kind == "army" and not _army_mintable(w, a.actor, d.get("subject_matter")):
-        return NO_CHANGE
+    if kind == "army":
+        if not _army_mintable(w, a.actor, d.get("subject_matter")):
+            return NO_CHANGE
+        taken = _army_taken_up(w, a)
+        if taken is not None:
+            return taken
     if kind == ORDER_KIND:      # a standing order is minted by `marshal` alone: its closed role / retreat_at sets, its purview conjunct, its withheld arm
         return NO_CHANGE
-    return _mint_document(w, a, kind, d.get("subject_matter"), d.get("rung") or a.actor)
+    return _mint_document(w, a, kind, d.get("subject_matter"), d.get("rung") or a.actor, earns="record.created")
+
+
+def _army_taken_up(w: "World", a: "Act") -> Optional[Change]:
+    """B22.22 (`14_VERBS_MILITARY_C` Edit 6; A-15): A LEADER OF A FACTION WHOSE ARMY STANDS UNHELD TAKES UP ITS ROLL, and mints nothing. The lowest-id `army` Record of his faction that nobody holds (`army_of` counts the held
+    only, which is why `_army_mintable` admitted him) is the one: his `hold` opens on it and `record.taken_up` is what the act earns. THE WRITE-THROUGH: the Record's `subject_matter` is written as
+    `world_q.army_read` says it stands -- the men who went while it was leaderless, through the module's own `discharge` -- before the hold opens, so the next read starts from the written value and adds nothing
+    (the army is held now, and no season is drawn twice). `None` where no unheld army of his faction exists: the act mints, as it did."""
+    faction = a.payload["subject_matter"]["faction"] if isinstance(a.payload, dict) else None
+    unheld = sorted(r.id for r in w.records.values() if r.kind == "army" and isinstance(r.subject_matter, dict)
+                    and r.subject_matter.get("faction") == faction and hold_force(w, r.id) is None)
+    if not unheld:
+        return None
+    rec = w.records[unheld[0]]
+    read = army_read(w, rec)[0]
+    held = _makers_hold(w, a.actor, rec.id)
+
+    def perform() -> None:
+        rec.subject_matter = read
+        w.add_tenure(held)
+    return Change((Subject.edge(held, earns="record.taken_up"), Subject.entity("records", rec.id, earns="record.taken_up")), perform)       # the hold always moves; the Record only where the roll thinned
+
+
+def _account_of(w: "World", a: "Act", said: Said, res: "Resolution | None") -> dict:
+    """v12 B26.07: WHAT AN ACCOUNT SAYS -- `terms` the act's `subject` (`_content_of`, `content.read_from`), `said` the writer's `Said` as a dict
+    (`case`'s `charge` precedent). At a band whose `task_share` is short of whole (`Partial`) the value is copied lossily by the told copy's rule (`person_q.lossy_copy`: one dropped addressee
+    or one drifted amount), keyed on a hash of the act and spending no draw; at every other band it is copied as he holds it. ITS `chain` ENDS IN
+    THE WRITER: the paper names who wrote it, so its holder's told deposit (`loop/witness.py`) reads the chain off the paper, never off the act store."""
+    value = said.value
+    if task_share(res.degree if res is not None else None) < 1:      # a share short of whole -- `Partial`, read through the one fraction (B07.02)
+        sel = int(H(w.world_seed, w.tick, a.actor, f"account:{a.id}"), 16)
+        value = lossy_copy(value, str(said.predicate).partition(":")[0], sel, w.fixtures.get("told_drift_band"))
+    content = _content_of(a, ACCOUNT_KIND)
+    content[ACCOUNT_SAID_KEY] = said._replace(value=value, chain=tuple(said.chain) + (a.actor,))._asdict()
+    return content
 
 
 def _army_mintable(w: "World", actor: str, content) -> bool:
@@ -456,25 +499,22 @@ def _eff_marshal(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
     """v11 CP-T04-02 (B10-12): A STANDING ORDER IS A `Record` OF KIND `standing_order`, minted with the
     marshal's `hold` through `_mint_document`, the one mint. Its keys (`rosters.yaml: record_kinds`): `at` -- the
     settlement it is read about, the act's `subject` (the side's place when the field is fought: the attacker's origin,
-    the defender's target); `role` -- a `order_roles` member, the shape and instruction package the module maps onto
-    each subunit of the line (`massbattle.resolve_field`); `retreat_at` -- an `order_retreat_at` member, carried for
-    CP-T04-03. ⚠ `role` AND `retreat_at` COME FROM THE PAYLOAD, NOT FROM AN OPERAND (`challenge`'s `stakes` shape): a
-    computed `marshal` carries them because `decision/options.py::operand_bags` ranges them over their closed sets
+    the defender's target); `retreat_at` -- an `order_retreat_at` member, the share of its strength at which each subunit of the line
+    falls back (`massbattle.resolve_field`, CP-T04-03). B22.32 (H-361): THE ORDER CARRIES NO `role` -- a unit's role is its army's (`order_unit`). ⚠ `retreat_at` COMES FROM THE PAYLOAD,
+    NOT FROM AN OPERAND (`challenge`'s `stakes` shape): a computed `marshal` carries it because `decision/options.py::operand_bags` ranges it over its closed set
     (`rosters.yaml: choice_sourced`).
 
     ⚠ A VALUE OUTSIDE ITS CLOSED SET, OR ABSENT, IS REFUSED BEFORE ANYTHING IS WRITTEN, naming the roster -- a hand-built
     act's caller defect, as `_eff_challenge` refuses `stakes`. The Record is written once and never changed: a newer
     order is a second Record, and `field_input` reads the newest per side; this effect deletes and closes nothing."""
     d = a.payload if isinstance(a.payload, dict) else {}
-    for key, roster in ((ORDER_ROLE_KEY, ORDER_ROLES), (ORDER_RETREAT_KEY, ORDER_RETREAT_AT)):
-        if d.get(key) not in roster:
-            raise Forbidden(
-                f"a `marshal` by {a.actor!r} names {key} {d.get(key)!r}, not one of {tuple(roster)}",
-                "rosters.yaml -- order_roles / order_retreat_at",
-                needs=f"a {key} the mass-battle module names (`engine/engine_params/battle_orders.json`)",
-                law="CP-T04-02 -- a standing order names a role and a retreat point from the module's closed sets")
-    content = {ORDER_AT_KEY: _operand(a, "subject"), ORDER_ROLE_KEY: d[ORDER_ROLE_KEY],
-               ORDER_RETREAT_KEY: d[ORDER_RETREAT_KEY]}
+    if d.get(ORDER_RETREAT_KEY) not in ORDER_RETREAT_AT:
+        raise Forbidden(
+            f"a `marshal` by {a.actor!r} names {ORDER_RETREAT_KEY} {d.get(ORDER_RETREAT_KEY)!r}, not one of {tuple(ORDER_RETREAT_AT)}",
+            "rosters.yaml -- order_retreat_at",
+            needs=f"a {ORDER_RETREAT_KEY} the mass-battle module names (`engine/engine_params/battle_orders.json`)",
+            law="CP-T04-02 -- a standing order names a retreat point from the module's closed set")
+    content = {ORDER_AT_KEY: _operand(a, "subject"), ORDER_RETREAT_KEY: d[ORDER_RETREAT_KEY]}
     return _mint_document(w, a, ORDER_KIND, content, _seat_rung(w, a))
 
 
@@ -1067,10 +1107,40 @@ def _eff_interrogate(w: "World", a: "Act", res: "Resolution | None" = None) -> C
     kind = VERB_TABLE[a.verb].emits_at(band)[0]
     said = Said(prisoner, kind, True, w.fixtures.get("confidence_default"))
     stage = (w.tick, FILED_STAGE, side_of(a.actor, prisoner), MATTERS[CONFESSION_MATTER]["bears_on"], said, float(task_share(band)), prisoner, a.id)
+    cost = _press_cost(w, a)                       # B26.01: a press costs the questioner one step of the prisoner's regard, beside the stage
 
     def perform() -> None:
         w.records[case].stages = [*w.records[case].stages, stage]
-    return Change((Subject.entity("records", case, earns=kind, fields=("stages",)),), perform)
+        if cost is not None:
+            cost[0].stance = cost[1]
+    subjects = (Subject.entity("records", case, earns=kind, fields=("stages",)),)
+    if cost is not None:
+        subjects += (Subject.entity("persons", cost[0].id, earns=kind, fields=("stance",)),)      # `earns=kind`: a `Change` may not mix named and plain subjects (H-141)
+    return Change(subjects, perform)
+
+
+def _press_cost(w: "World", a: "Act") -> "Optional[tuple]":
+    """B26.01 (R-19-11): THE COST OF A PRESS, `(the questioned person, his stance rows with one more)` or `None`. At `questioning: press` the questioned man's regard of the questioner falls by one
+    step: one stance row `(questioner, -1.0, 1.0)` -- valence times weight is the stored half of `person_q.regard` (`stance_toward`), and a step is one unit of valence (`regard_units`' `stance`). At
+    `calm` (the default), with no questioned person the world holds, or the questioner himself, nothing is written. [ASSUMPTION; medium; Jordan to correct; revert: return `None`.]"""
+    who = w.persons.get(subject_of(a))
+    if who is None or who.id == a.actor or not pressed(a.payload):
+        return None
+    return who, [*who.stance, (a.actor, _PRESSED_VALENCE, _PRESSED_WEIGHT)]
+
+
+@effect_for("interview")
+def _eff_interview(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
+    """B26.01 (R-19-11) -- A PRESSED INTERVIEW COSTS THE QUESTIONER ONE STEP OF THE QUESTIONED MAN'S REGARD (`_press_cost`). The fold runs this only at a band whose `writes:` is `Person.stance`
+    (Overwhelming, Success, Partial: the man engaged); a `calm` interview declines (`NO_CHANGE`), which `rosters.yaml: write_optional` answers with the band's own kinds and no refusal. The product
+    of the interview is still a deposit and a question (`interview.asked`, B25.14); this is its one write."""
+    cost = _press_cost(w, a)
+    if res is None or cost is None:
+        return NO_CHANGE
+
+    def perform() -> None:
+        cost[0].stance = cost[1]
+    return Change((Subject.entity("persons", cost[0].id, fields=("stance",)),), perform)
 
 
 def _founded_confession(w: "World", prisoner: str, case: str) -> bool:
@@ -1284,32 +1354,30 @@ def _eff_survey(w: "World", a: "Act", res: "Resolution | None" = None) -> Change
 
     G3 -- THE `hold` IS THE SURVEYOR'S OWN, `T-m`, exactly `create_record`'s. G4 -- WHAT IT NAMES: THE
     RECORD, whole, earning `faction.surveyed`; a new id always moves (absent -> present)."""
-    return _mint_sheet(w, a)
+    return _mint_sheet(w, a, res=res)
 
 
-def _mint_sheet(w: "World", a: "Act", forged: bool = False, res: "Resolution | None" = None) -> Change:
-    """THE BODY `survey` AND `forge` SHARE: the resolved sheet (`NO_CHANGE` where the subject coheres
-    under no faction), with one key falsified and the band's `rosters.yaml: forge_quality` written if `forged` (v9
-    SC-02 `22b` step 25; B07.02: the roster replaced `default_forgery_quality`, and an act with no band reads its
-    `Success` row, the shipped 1; a survey's sheet carries `0`; a band with no row, Failure, makes no document), minted
-    through `_mint_document` where the maker stands. `"hold"` still opens inside `_mint_document`, so the opener derivation reaches it."""
+def _mint_sheet(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
+    """THE BODY `survey` MINTS A SHEET WITH: the resolved sheet (`NO_CHANGE` where the subject coheres under no faction), minted through `_mint_document` where the maker stands.
+    A share short of whole (`Partial`, v12 B26.08) draws up a THIN SHEET -- the faction and its head, the lists of who it has, what it holds and what it seats left empty (the key set stays exact).
+    (v12 B26.09: `forge` no longer shares this body; it copies a held paper, `_eff_forge`.) `"hold"` still opens inside `_mint_document`, so the opener derivation reaches it."""
     sheet = _resolved_sheet(w, a)
     if sheet is None:
         return NO_CHANGE
-    quality = forge_quality_at(None if res is None else res.degree) if forged else 0
-    if quality is None:
-        return NO_CHANGE
-    if forged:
-        sheet[_FORGED_SHEET_KEY] = a.actor
-    return _mint_document(w, a, faction_q.SHEET_KIND, sheet, place_of(w, a.actor) or a.actor,
-                          forgery_quality=quality)
+    if task_share(None if res is None else res.degree) < 1:       # v12 B26.08
+        for key in _THIN_SHEET_LISTS:
+            sheet[key] = []
+    return _mint_document(w, a, faction_q.SHEET_KIND, sheet, place_of(w, a.actor) or a.actor)
+
+
+#: THE SHEET KEYS A THIN SURVEY LEAVES EMPTY (B26.08): `Faction`'s three lists; `proposition` and `head` are what the surveyor names it by.
+_THIN_SHEET_LISTS = ("members", "holdings", "seats")
 
 
 def _resolved_sheet(w: "World", a: "Act") -> Optional[dict]:
     """WHAT A SHEET ON THE ACT'S `subject` SAYS TODAY -- `faction_q.resolve`'s view of the one faction
     the subject coheres under, as a fresh mapping (`asdict`), or `None` when it coheres under none.
-    `survey` mints it as it is; `forge` mints it with one key false. The two
-    verbs read WHICH faction one way (`_eff_survey`'s docstring).
+    `survey` mints it as it is. (`forge` no longer reads it, v12 B26.09: it copies a held paper.)
 
     WHICH FACTION: `world_q.faction_of`, the one dispatch by the subject's class (`World.class_of`):
       * a RUNG -- `holder_faction_of`, *who holds this valley*: the faction of the holder of the
@@ -1324,63 +1392,38 @@ def _resolved_sheet(w: "World", a: "Act") -> Optional[dict]:
     return None if prop is None else asdict(faction_q.resolve(w, prop))
 
 
-# THE KEY A FORGED SHEET FALSIFIES: the one its holders' decisions read their addressee from
-# (`rosters.yaml: record_sourced_operands`, the sheet consumer, H-169 limit 5). Read off that map,
-# never spelt here, so the forgery always lies about exactly what a reader acts on -- a perturbation
-# of a key nothing reads would be `ID-13`'s dead carrier -- and a map that drops the sheet fails here
-# at import instead of forging a lie nobody reads.
-_ADDRESSEE_KEY = RECORD_CONTENT.get("addressee")
-_FORGED_SHEET_KEY = RECORD_SOURCED_OPERANDS[faction_q.SHEET_KIND][
-    (RECORD_CONTENT.get("read_from") or {}).get(_ADDRESSEE_KEY, _ADDRESSEE_KEY)]
-
-
 @effect_for("forge")
 def _eff_forge(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
-    """v9 IN-45 -- A FORGED FACTION SHEET: `survey`'s document, minted through the same one mint (r2
-    `02` §A.15's *"the same one-line delegation `issue` gets"*), saying ONE THING FALSE -- that the
-    FORGER heads the faction. #453's row for the verb
-    (`proposals/2026-10-03-verb-coverage-and-gap-fill.md` `:515`): *"a faction the forger holds a
-    claim on (`survey`'s cell); `survey`'s mint with perturbed content"*.
+    """v12 B26.09 (`14_VERBS_MATERIAL_D` §3) -- A FALSE COPY OF A PAPER THE FORGER HOLDS: the exemplar (the act's `subject`) copied whole, its one key `rosters.yaml: forged_key` names set to
+    the act's `to` (the person the false paper names -- a sheet's `head`, a writ's, petition's, account's or case file's `terms`), and the copy minted through `_mint_document`, the one mint, as a Record of
+    the exemplar's own kind, in the forger's hand, carrying the band's `rosters.yaml: forge_quality` (an examination's roll reads it as its obstacle, `seam/wrappers/sigma.py::contest_input`;
+    a better forgery is harder to find). The rest is TRUE AT THE MOMENT OF COPYING: a forgery a reader could check against the world on every key but one is the convincing kind. The copy winds no
+    stage -- a forged paper keeps no clock -- and is no docket item's file (`case_file_of` names only what `open_case` minted).
+    [ASSUMPTION; medium; Jordan to correct; revert: v9 IN-45's sheet-only body (the forger as head) and the case-file branch of v12 B24a.05.]
 
-    WHAT IS FALSE, AND WHY THAT KEY: `_FORGED_SHEET_KEY`, the key the sheet consumer reads a holder's
-    addressee off (`head`). A petition its holder files on the strength of it is addressed to the
-    forger, who then holds the petition (`give` it, sit on it). The rest is TRUE AT THE MOMENT OF
-    WRITING: a forgery a reader could check against the world on every key but one is the
-    convincing kind, and one false key is the least the verb can say and still be a forgery.
-    [ASSUMPTION; medium; Jordan to correct; revert: another key, or the act declaring its lie --
-    which a computed act cannot carry (`H-94`).]
+    DECLINES (`NO_CHANGE` -> `forge.refused`, the `write` clause): the exemplar is gone, is not a Record of a forgeable kind (`rosters.yaml: forgeable_kinds`), is not on the forger's own live `hold` (the cell's
+    `held_by` asks it first; a hand-built act may skip the cell), or `to` already is the value of the key -- a copy that lies about nothing is no forgery. A band with no `forge_quality` row (Failure) makes no paper.
 
-    ⚠ v9 SC-02 `22b` STEP 25: `Record.forgery_quality` IS WRITTEN HERE, WITH ITS READER IN THE SAME
-    CHANGE (`H-210`): the minted sheet carries `rosters.yaml: forge_quality`'s value for its band (`_mint_sheet`, through
-    `_mint_document`), and an EXAMINATION contests it -- an inquiry's roll on the Record (`research`,
-    rolled through `graded_tasks`' route) carries the quality into its obstacle
-    (`seam/wrappers/sigma.py::contest_input` -> `modules/social_contest/roll.py::obstacle`), so a better
-    forgery is harder to find, and what a finding then deposits stays FI-03's (`_found_claims`). A
-    HOLDER still cannot read it -- *"a forged writ and a genuine writ are indistinguishable in every
-    executor's ledger -- by construction, not by a flag"* (r2 §A.15) -- so the content deposit
-    (`loop/witness.py`) hands a holder the same claim either way; what this forgery does downstream is
-    its false `head`, and how hard it is to find out. [ASSUMPTION; medium; Jordan to correct; revert:
-    every `forge_quality` row `0`, the control, and the examination reads every Record alike.]
-
-    DECLINES (`NO_CHANGE` -> `forge.refused`, the `write` clause) exactly where `survey` does: the
-    subject coheres under no single faction. (So a forge on a RUNG mints since v9 IN-12, as a survey
-    does: the two read WHICH faction through one helper, `_resolved_sheet`, by design.)
-    G3 -- THE FORGER'S OWN `hold`, `T-m`, `survey`'s. G4 -- WHAT IT NAMES: THE RECORD, whole,
-    earning `record.forged`; a new id always moves.
-    ⚠ THE FORGER HOLDS IT, SO HE IS ITS FIRST HOLDER and the deposit hands him what it says, as it
-    would any holder: the instrument does not know he wrote it (the deposit carries no attribution,
-    r2 §A.9). His own petition on it would be addressed to himself and is declined person-side
-    (`counterparty:`), so the lie misleads others, not him, on the one decision that reads it.
-
-    v12 B24a.05 (CR-61): FORGE ACCEPTS A CASE FILE -- where the subject is a `case` Record the forger HOLDS, the forgery is a copy of it (B25.09: of its content too, the kind's keys being exact): a new `case` Record at the same rung, in
-    his hand, carrying the band's `forge_quality` and winding no stage (a forged paper keeps no clock), which an examination reads as it reads any forged document's quality. It is
-    no docket item's file (`case_file_of` names only what `open_case` minted). [ASSUMPTION; medium; Jordan to correct; revert: the branch, and a case file is no forgery's subject.]"""
+    ⚠ A HOLDER STILL CANNOT TELL IT: *"a forged writ and a genuine writ are indistinguishable in every executor's ledger -- by construction, not by a flag"* (r2 `02` §A.15), so the content deposit
+    (`loop/witness.py`) hands a holder the same claim either way; what the forgery does downstream is its false key and how hard it is to find out. The forger holds it, so he is its first holder and the
+    deposit hands him what it says (no attribution, r2 §A.9). G3 -- THE FORGER'S OWN `hold`, `T-m`. G4 -- WHAT IT NAMES: THE RECORD, whole, earning `record.forged`; a new id always moves."""
     rec = w.records.get(_operand(a, "subject"))
-    if rec is not None and rec.kind == CASE_KIND and any(
-            t.subject == a.actor and t.object == rec.id and t.kind == "hold" and t.live for t in w.tenures):
-        quality = forge_quality_at(None if res is None else res.degree)
-        return NO_CHANGE if quality is None else _mint_document(w, a, CASE_KIND, deepcopy(rec.subject_matter), rec.rung, forgery_quality=quality, stages=[])
-    return _mint_sheet(w, a, forged=True, res=res)
+    to = _operand(a, "to")
+    if (rec is None or rec.kind not in FORGEABLE_KINDS or not isinstance(rec.subject_matter, dict) or to is None
+            or not any(t.subject == a.actor and t.object == rec.id and t.kind == "hold" and t.live for t in w.tenures)):
+        return NO_CHANGE
+    key = FORGED_KEY[rec.kind]
+    if _as_ids(rec.subject_matter.get(key)) == _as_ids(to):
+        return NO_CHANGE
+    quality = forge_quality_at(None if res is None else res.degree)
+    if quality is None:
+        return NO_CHANGE
+    return _mint_document(w, a, rec.kind, {**deepcopy(rec.subject_matter), key: to}, rec.rung, forgery_quality=quality, stages=[])
+
+
+def _as_ids(v) -> tuple:
+    """A content value as a tuple of ids, so a stored addressee LIST and a bare id compare as the same person (`_addressed`'s shape)."""
+    return tuple(v) if isinstance(v, (list, tuple)) else (v,)
 
 
 # The kind each half of `give` earns: the `give` row's `emits:` in its declared order (`verb_table.yaml`,
@@ -1393,6 +1436,9 @@ _GIVEN_RECORD, _GIVEN_RUNG = VERB_TABLE["give"].emits_at(_GIVE_TAKES)
 # "+1", one step of valence at one of weight -- 1 of `STANCE_MAX` [ASSUMPTION; medium; Jordan to correct -- basis: S1-B says "+1 stance row" and names no weight;
 # revert: no row].
 _WARMED_VALENCE, _WARMED_WEIGHT = 1.0, 1.0
+# B26.01 (R-19-11): THE ROW A PRESS LEAVES IN THE QUESTIONED MAN TOWARD THE QUESTIONER (`_press_cost`), the same shape: one step of valence down at one of weight
+# [ASSUMPTION; medium; Jordan to correct; revert: `_press_cost` returns `None`].
+_PRESSED_VALENCE, _PRESSED_WEIGHT = -1.0, 1.0
 
 
 @effect_for("give")
@@ -1485,14 +1531,18 @@ def _eff_give(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
 # owner of "what a document is about"), never spelt here. v9 IN-12 step 5: `arrest` reads the same map as `seize`; B29.01: the one reading is
 # `world_q.warrants_for`, the Records the actor HOLDS naming it or that are ADDRESSED TO HIM and heard of (`14_VERBS_PHYSICAL_A_custody_and_force` A1).
 def _held_warrant_names(w: "World", actor: str, rid: str) -> bool:
-    """DOES A WARRANT THE ACTOR HOLDS, OR ONE ADDRESSED TO HIM THAT HE HAS HEARD OF, NAME RECORD `rid`? -- `seize`'s licence (IN-12 step 6),
-    read through `warrants_for`, the one reading `arrest` shares (`14_VERBS_PHYSICAL_A_custody_and_force` A1)."""
-    return bool(warrants_for(w, actor, rid, "seize"))
+    """DOES A WARRANT THE ACTOR HOLDS, OR ONE ADDRESSED TO HIM THAT HE HAS HEARD OF, NAME RECORD `rid` -- OR THE PERSON WHO HOLDS IT (`hold_force`)? -- `seize`'s
+    licence (IN-12 step 6; v12 B26.11, `14_VERBS_MATERIAL_D` §6: a warrant on a man reaches his papers [ASSUMPTION; medium; Jordan to correct; revert: the
+    Record alone]), read through `warrants_for`, the one reading `arrest` shares (`14_VERBS_PHYSICAL_A_custody_and_force` A1)."""
+    held = hold_force(w, rid)
+    return bool(warrants_for(w, actor, rid, "seize")) or (held is not None and bool(warrants_for(w, actor, held.subject, "seize")))
 
 
-# The kind each half earns: the `seize` row's `emits:` in its declared order (`verb_table.yaml`, Record
-# then Rung), read off the table so neither kind is spelt here.
-_SEIZED_RECORD, _SEIZED_RUNG = VERB_TABLE["seize"].emits
+# The kind each half earns: the `seize` row's Success band in its declared order (`verb_table.yaml`, Record
+# then Rung), read off the table so neither kind is spelt here. B26.11: the row is band-keyed (`give`'s shape, B28.02), and
+# the Overwhelming band is the one whose taking names the holder's other papers (`_eff_seize`).
+_SEIZE_TAKES, _SEIZE_CLEAN = DEGREE_LABEL[Degree.SUCCESS], DEGREE_LABEL[Degree.OVERWHELMING]
+_SEIZED_RECORD, _SEIZED_RUNG = VERB_TABLE["seize"].emits_at(_SEIZE_TAKES)
 
 
 def _take_hold(w: "World", a: "Act", obj: str, held: Optional[Tenure], earns: str,
@@ -1555,7 +1605,17 @@ def _eff_seize(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
         return NO_CHANGE
     if not _held_warrant_names(w, a.actor, rid) or not may_seize(w, a.actor, a.via, held.subject):
         return NO_CHANGE
-    return _take_hold(w, a, rid, held, _SEIZED_RECORD)
+    taken = _take_hold(w, a, rid, held, _SEIZED_RECORD)
+    if res is None or res.degree != _SEIZE_CLEAN:
+        return taken
+    # B26.11 (`14_VERBS_MATERIAL_D` §6 step 5 [ASSUMPTION; medium; Jordan to correct; revert: return `taken`]): AN OVERWHELMING TAKING TURNS UP THE HOLDER'S OTHER PAPERS -- one
+    # `held_by` Observation per other Record the dispossessed man holds, riding the opened edge, so whoever witnesses the seizure holds where they lie (WITNESS's mode).
+    others = tuple(Observation(t.object, "held_by", held.subject) for t in w.tenures
+                   if t.kind == "hold" and t.live and t.subject == held.subject and t.object in w.records and t.object != rid)
+    if not others:
+        return taken
+    first, *rest = taken.subjects
+    return Change((replace(first, observed=tuple(first.observed) + others), *rest), taken.apply)
 
 
 def _seize_rung(w: "World", a: "Act", rid: str) -> Change:
@@ -1753,7 +1813,8 @@ def _eff_destroy_record(w: "World", a: "Act", res: "Resolution | None" = None) -
     (`existence` kind `Record`, `held_by` the actor) and a computed Candidate carries it; the `record`
     payload key this read before no Candidate carried, so it is gone rather than kept as a second
     spelling. It is the SINK for paper the verb-coverage survey found none for: a holder burns what he holds. Whether anybody FORMS it is `opening_set`'s
-    (`Fixtures withheld_verbs`, `OwnStateReader`'s `held_by`), never this body's. A Proposition
+    (the `Damning` class, v12 B26.10: a paper he holds that names him), never this body's; whether it is SEEN is the row's draw (`contests: "a task"`:
+    Partial and Failure emit `destroy.seen`, Failure writes nothing so this body is not run). A Proposition
     is never a subject here: §14 makes it undestroyable, and the cell's `existence` conjunct refuses
     one before this runs."""
     d = a.payload if isinstance(a.payload, dict) else {}

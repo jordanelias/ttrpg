@@ -138,7 +138,9 @@ def test_two_policies_end_in_different_bands():
     assert a.bands and b.bands and c.bands, "each run drew a field or a siege"
     assert a.bands[0][1:] != b.bands[0][1:], f"season 0 is the policy's alone: storm and besiege drew the same band {a.bands[0]}"
     assert a.bands != b.bands, f"storm and besiege-then-storm ended in the same bands: {a.bands}"
-    assert a.hurt and b.hurt and a.hurt != b.hurt, f"storm and besiege-then-storm hurt the same persons: {sorted(a.hurt)}"
+    # B98.53: recuperation ships on, so a field's loss lands on the unit rows of every cohort the army drew from and the SET of persons hurt is the same under both policies (all four); that policies differ is read
+    # on the bands above and on the world they leave (the hash), the persons hurt only being asserted to exist
+    assert a.hurt and b.hurt and a.hash != b.hash, f"storm and besiege-then-storm left the same world: hurt {sorted(a.hurt)}"
     assert {a.kind, b.kind, c.kind} <= {"won", "lost", "drawn"}
     assert (c.bands, c.hurt) != (a.bands, a.hurt), "the same policy at two seeds drew the same field"
 

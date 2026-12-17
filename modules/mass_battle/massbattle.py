@@ -33,9 +33,7 @@ from modules.mass_battle.troop_types import table as _table
 from modules.mass_battle.orderofbattle import (OrderOfBattle, UnitRow, _SIDE_DIR, _place, cells_for, class_of,
                                                build_unit as _build_oob_unit, validate_standing_orders)
 from modules.mass_battle.troop_types.recruitment import under_arms_cap
-from modules.mass_battle.terrain import (FOREST_BROKEN, RIVER_CROSSING, RIVER_CROSSING_OFF_D,
-                                             SPEED_TIERS, UPHILL, UPHILL_ATTACKER_OFF_D,
-                                             UPHILL_DEFENDER_DEF_D, WALLS, WALLS_DEFENDER_DR,
+from modules.mass_battle.terrain import (TERRAIN_DICE, WALLS, WALLS_DEFENDER_DR,
                                              river_crossed, terrain_row_for_territory)
 
 #: [d.1, ED-MB-0068] Canon's Morale ladder, the range a morale-start must land in:
@@ -377,6 +375,20 @@ def _cohort_fraction(drawn, fraction, cohort):
     return sum(troops * fraction[unit] for unit, troops in gave) / max(1.0, sum(troops for _unit, troops in gave))
 
 
+def _unit_stamina(army, slot):
+    """B22.03 (`16_PESSIMIST_MB_one_stamina_ledger` step 2, `Army.agg_stamina` taken per unit): the density-weighted mean stamina of the live column blocks of the unit at `slot` of `army`,
+    as a share of `STAMINA_MAX`; 1.0 where the engine keeps no column grid (`PER_CELL` off) or no block of the unit is alive. The ledger is `_ColBlock.stamina`, the one store."""
+    blocks = [b for b in (getattr(army, 'col_grid', None) or ()) if b.col[0] == slot and b.alive()]
+    total = sum(b.density for b in blocks)
+    return 1.0 if total <= 0 else max(0.0, min(1.0, sum(b.stamina * b.density for b in blocks) / total / STAMINA_MAX))
+
+
+def _ended(routed, rallied, withdrew, gave_ground):
+    """B22.03: a part's end state word (`inputs.PART_ENDED`). A part that rallied rallied whatever else it did; one still broken is `routed`; of the rest, `withdrew` (every unit left
+    under its own `retreat_at` order) before `gave_ground` (a stand draw gave it)."""
+    return 'rallied' if rallied else 'routed' if routed else 'withdrew' if withdrew else 'gave_ground' if gave_ground else 'stood'
+
+
 def _captured_of(taken, chased):
     """B19.60: a part's `captured`, the share of the men a chase felled that were taken alive, from the fraction of its men taken and the fraction felled; 0 where none was felled."""
     return min(1.0, taken / chased) if chased > 0 else 0.0
@@ -394,10 +406,13 @@ def _person_namer(members, owners):
             mine = [sub for sub, o in zip(army.units, owners) if o == k]
             start = max(1.0, sum(sub._start_troops for sub in mine))
             chased = sum(sub.pursuit_lost for sub in mine)
-            parts.append(PartOutcome(pid, _share(sum(sub.cur_troops for sub in mine), start, scale),
-                                     all(bool(sub.routed) for sub in mine) or army.rallied, gave_ground=any(sub.gave_ground for sub in mine),
+            routed = all(bool(sub.routed) for sub in mine) or army.rallied
+            held = [(sub, _unit_stamina(army, slot)) for slot, (sub, o) in enumerate(zip(army.units, owners)) if o == k]
+            parts.append(PartOutcome(pid, _share(sum(sub.cur_troops for sub in mine), start, scale), routed, gave_ground=any(sub.gave_ground for sub in mine),
                                      pursuit_loss=chased / start, rallied=army.rallied,
-                                     captured=_captured_of(sum(sub.captured_men for sub in mine), chased)))
+                                     captured=_captured_of(sum(sub.captured_men for sub in mine), chased),
+                                     stamina_left=sum(st * sub._start_troops for sub, st in held) / start,
+                                     ended=_ended(routed, army.rallied, all(bool(sub.conceded) for sub in mine), any(sub.gave_ground for sub in mine))))
         return tuple(parts), tuple(members[o] for o in owners)
     return name
 
@@ -413,11 +428,17 @@ def _cohort_namer(oob):
         gave = {row.name: bool(sub.gave_ground) for row, sub in zip(oob.units, army.units)}   # B19.54: a unit's stand draw gave ground
         chased = {row.name: sub.pursuit_lost / max(1.0, sub._start_troops) for row, sub in zip(oob.units, army.units)}   # B19.58: the fraction a chase felled
         taken = {row.name: sub.captured_men / max(1.0, sub._start_troops) for row, sub in zip(oob.units, army.units)}   # B19.60: the fraction of it taken alive
+        tired = {row.name: _unit_stamina(army, slot) for slot, row in enumerate(oob.units)}                            # B22.03: the share of full stamina each unit ended with
+        conceded = {row.name: bool(sub.conceded) for row, sub in zip(oob.units, army.units)}                          # a unit that left in good order under its own `retreat_at`
         parts = tuple(PartOutcome(c, _cohort_share(oob.drawn, left, c, scale),
                                   all(out[unit] for unit, cohort, _t in oob.drawn if cohort == c) or army.rallied,
                                   gave_ground=any(gave[unit] for unit, cohort, _t in oob.drawn if cohort == c),
                                   pursuit_loss=_cohort_fraction(oob.drawn, chased, c), rallied=army.rallied,
-                                  captured=_captured_of(_cohort_fraction(oob.drawn, taken, c), _cohort_fraction(oob.drawn, chased, c)))
+                                  captured=_captured_of(_cohort_fraction(oob.drawn, taken, c), _cohort_fraction(oob.drawn, chased, c)),
+                                  stamina_left=max(0.0, min(1.0, _cohort_fraction(oob.drawn, tired, c))),
+                                  ended=_ended(all(out[unit] for unit, cohort, _t in oob.drawn if cohort == c) or army.rallied, army.rallied,
+                                               all(conceded[unit] for unit, cohort, _t in oob.drawn if cohort == c),
+                                               any(gave[unit] for unit, cohort, _t in oob.drawn if cohort == c)))
                       for c in oob.cohorts)
         credit = tuple(max((r for r in oob.drawn if r[0] == row.name), key=lambda r: r[2], default=(None, None, 0))[1]
                        for row in oob.units)
@@ -716,16 +737,15 @@ def _run_and_grade(unit_a, unit_b, terrain, rng, scale, walls_dr=None, namers=(N
     global `random` module at seven sites, so without that holder a seeded run is unpinnable.
     TERRAIN: UPHILL, RIVER_CROSSING and WALLS are applied (UPHILL's two A.9 clauses fully; NARROW_PASS
     is identified and applies nothing, see below); the attacker is `unit_a`, the defender `unit_b`.
-    FOREST_BROKEN's speed half is INERT -- nothing on this path reads `.speed` (who pursues is `orchestration.may_pursue`'s, B19.56, from the
-    troop registry, not the speed tier; the multi-unit loop of `systems/mass_battle/sim/multi.py` is not reachable from here).
+    FOREST_BROKEN and the speed tier of RIVER_CROSSING apply nothing here: nothing on this path reads `Army.speed` (who pursues is
+    `orchestration.may_pursue`'s, B19.56, from the troop registry, not a speed tier), so neither writes it (AUD-L09b-05).
     WALLS (plan position `20-iv`, the garrisoned march target) sets the DEFENDER's `cover` (B19.12, MBA §1.4: the factor on the
     duel rounds its front men fight a tick, read by the contact draw), scaled by `walls_dr` against `terrain.WALLS_DEFENDER_DR`;
-    mutating it here is the same in-place shape the speed half uses. WALLS' other clauses, "no flanking; Slow cannot
+    WALLS' other clauses, "no flanking; Slow cannot
     advance", are NOT applied: this engine's one-subunit season units have no flank or advance order to
     forbid. UPHILL and RIVER_CROSSING (MB-05) are dice rows: their A.9 dice go onto
     `Army.terrain_off_d`/`terrain_def_d` (`terrain.py`'s constants, which say how a die reaches the
-    engine -- `config.SIGMA_PER_D`, calibrated debt); RIVER_CROSSING also steps the crosser one
-    `SPEED_TIERS` slower (inert, as forest's is). NARROW_PASS is identified and NOT applied, and it is
+    engine -- `config.SIGMA_PER_D`, calibrated debt). NARROW_PASS is identified and NOT applied, and it is
     not a deferral: "1 engagement per side; Fibonacci impossible" restricts how many units engage and
     the Concentration tactic, and a season unit is ONE subunit with no tactic -- both clauses already
     hold on every field this function fights, so applying them would change nothing. NO VERDICT: this returns
@@ -739,12 +759,7 @@ def _run_and_grade(unit_a, unit_b, terrain, rng, scale, walls_dr=None, namers=(N
     B17.03: `scale` is the body scale each share is quantised onto (`_share`). `namers` is `(attacker's, defender's)`, each `None`
     (a headcount side, which names no part) or the side's namer (`_person_namer`, `_cohort_namer`), read off the units AFTER the
     battle; `run_battle`'s `broke` (its order of breaking) names the part that broke first on each side."""
-    if terrain == FOREST_BROKEN:
-        if unit_a.speed == 'Fast':
-            unit_a.speed = 'Standard'
-        if unit_b.speed == 'Fast':
-            unit_b.speed = 'Standard'
-    elif terrain == WALLS:
+    if terrain == WALLS:
         # [B19.12, MBA §1.4] Walls are the defender's COVER on the contact draw's exposure, not armour: "`WALLS_DEFENDER_DR = 3`
         # becomes `cover: 0.5`" (`troops.yaml: contact.exposure.cover.walls`, `contact_draw.COVER_WALLS`). The season's `walls_dr`
         # sweep keeps its arms by scaling the cover's deficit linearly: `walls_dr` 3 (A.9's, the default) is the full cover, 0 is the
@@ -753,12 +768,10 @@ def _run_and_grade(unit_a, unit_b, terrain, rng, scale, walls_dr=None, namers=(N
         # contact draw reads armour from the troop row, never a subtracted DR.
         walls = WALLS_DEFENDER_DR if walls_dr is None else walls_dr
         unit_b.cover = max(0.0, 1.0 - (1.0 - COVER_WALLS) * walls / WALLS_DEFENDER_DR)
-    elif terrain == UPHILL:
-        unit_a.terrain_off_d += UPHILL_ATTACKER_OFF_D
-        unit_b.terrain_def_d += UPHILL_DEFENDER_DEF_D
-    elif terrain == RIVER_CROSSING:
-        unit_a.terrain_off_d += RIVER_CROSSING_OFF_D
-        unit_a.speed = SPEED_TIERS[max(0, SPEED_TIERS.index(unit_a.speed) - 1)]
+    else:
+        off_d, def_d = TERRAIN_DICE.get(terrain, (0, 0))
+        unit_a.terrain_off_d += off_d
+        unit_b.terrain_def_d += def_d
 
     ticks, broke, bouts, dropped = 0, [], 0, 0.0
     on_window, taken, unresolved = _window_hook(decide, interventions, unit_a, unit_b, scale, officer_pools, duel, duel_inputs)    # B20.03/B20.04: no decider and nothing listed, no window
@@ -964,9 +977,8 @@ def resolve_field(inp, rng=None, *, cfg=None, troops_a=None, troops_b=None, deci
     an order of battle, or faces one, is unchanged by it (its units are the order's, not persons': its parts are its cohorts,
     `_cohort_namer`).
 
-    CP-T04-02 (`H-361`): `inp.orders` is `(attacker, defender)`, each a record with `role` (a `ROLE_SPEC` name) and
-    `retreat_at`, or `None`. A side's `role` is the shape and instruction package of every subunit of its headcount line,
-    on either `units` arm (`_role_fields`); a side with `None` is the line it always was, so no order held is today's
+    CP-T04-02 (`H-361`): `inp.orders` is `(attacker, defender)`, each a record with `retreat_at`, or `None` (B22.32: the order carries no
+    `role`; `_role_fields` is the module's, for a caller that names one). A side with `None` is the line it always was, so no order held is today's
     field. A side that holds an army's order of battle, or faces one, fights as that order says and an order of battle
     here is not read. CP-T04-03: a side's `retreat_at` is each of its headcount line's units' `own_strength` retreat Order
     (`_retreat_orders`), on either `units` arm; `'none'`, or no order, is no Order. `_grade` reads the side's concession.
@@ -1007,8 +1019,7 @@ def resolve_field(inp, rng=None, *, cfg=None, troops_a=None, troops_b=None, deci
     armies = oob_a is not None or oob_b is not None
     # CP-T04-02: each side's standing order's role, `None` for a side holding none (`inp.orders` unset is both).
     order_a, order_b = inp.orders or (None, None)
-    role_a = None if order_a is None else order_a.role
-    role_b = None if order_b is None else order_b.role
+    role_a = role_b = None                       # B22.32 (H-361): a standing order carries no role (a unit's is its army's); the vocabulary above is the port's
     retreat_a = None if order_a is None else order_a.retreat_at
     retreat_b = None if order_b is None else order_b.retreat_at
     if inp.units not in SUBUNIT_ARMS:

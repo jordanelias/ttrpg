@@ -22,15 +22,20 @@ PERSON it takes `most_cited`'s and prints the name. Each seed's report ends on t
 (`removal_verdict`, which also says what each reading is expected to be). This is the only mode that takes
 several seeds.
 
-`--n N --arms A B --strands-life` (B38.64, `strand_life`, `life_summary`): after each season, per realm, `strands-life season k: revived=<n> dormant=<n>; open per rung
+`--n N --arms A B --strands-life` (B38.64, `strand_life`, `life_summary`): after each season, per realm, `strands-life season k: revived=<n> dormant=<n> revived_lapsed=<n>; open per rung
 kind: ...` -- the strands of the world reading that no living person holds open (`world_q.strand_state`), those dormant a season before that have a new move since,
-and how many strands stand open at each rung kind. A reading, no bar; nothing is written.
+those LAPSED a season before (B51.05) that have a new move since, and how many strands stand open at each rung kind. A reading, no bar; nothing is written.
 
 `--base-seed S [S ...] --seasons K --null-scenes` (`null_scenes`, IS-A-07, A-81): one realm per seed under the
 shipped arm, and per seed, per season and pooled the count of acts that left no durable write, as `null_scenes
 total=<n> null=<n> | <verb/class=n, ...>`. Report-only: it asserts no zero. Takes no `--n` or `--arms`;
 `harness/aperture.py` prints the same reading as its NULL SCENES block. `null_scenes` owns the definitions of
-a durable write and of a null scene.
+a durable write and of a null scene. With `--n N --arms A B` the same flag instead adds that reading, per arm and seed, to the arm comparison, and clause C9's line reads it (B38.71).
+
+THE CASCADE CENSUS (B38.71, R-05.c's reader). `--stories` also prints shapes E-01 to E-13 (`SHAPES`; E-12 and E-13 are read by `SHAPE_READERS`, being no causal chain of Beats; E-07, E-09, E-10 and E-11 are
+`LISTED`, by reference or `n/a`, never recomputed) and the clauses C7 to C13 (`gate_lines`), each a reading or `n/a` with its reason; a clause line names whether its reading meets the clause's text and
+sets no exit status. `--arms off entrenched` is C8's pair. `--base-seed S --seasons W --draw-seeds D D ... --cascade ID` (`fork_lift`, `CASCADES`): the lift of one LOOP row's first event on its next over
+forks of one history; the window W and the draw seeds are required and have no default.
 
 THE READING (`read`, a pure function over the log and `SeasonDriver.act_of`, so a test can plant on
 it). For each Event in the log its act is `act_of[e.id]`; an act's antecedents are, over every cause
@@ -57,7 +62,9 @@ Every value is a member of that fixture's own declared `sweep:` in `hole_registe
 `off` is the shipped loop and sets nothing, so `--arms off off` is the control and must read EQUAL. `weather` sets
 `season_factor_draw` and `season_spell_draw` to `()` (a spell with no table is refused, B98.29), H-26's control (H-549's `off ()`), which differs from the shipped table; `bodies` and `lattice` raise a
 dark switch (`age_step`, H-208; `lattice_coupling`, H-235); `all` is the union of the three. `noconv` (B36.13) is a BUILD arm: it sets no fixture and `drive` clears every `Person.conviction` on the built World (`BUILDS`); `basis_off` sets none and reads EQUAL to `off` until B38's items add the fixtures of `20_NARRATIVE_A` to `E` at their control. `no_calendar` is a CUT arm (B36.12): it sets no fixture and `drive` makes the driver's CALENDAR step return `[]`
-(`CUTS`), so no `date.fired` or `docket.formed` is emitted and no Date comes due; CALENDAR otherwise stays in the loop. An arm that reads EQUAL to
+(`CUTS`), so no `date.fired` or `docket.formed` is emitted and no Date comes due; CALENDAR otherwise stays in the loop. `entrenched` (B38.71, the cascade census) is a HARNESS arm, `entrenched`'s
+context: every contested draw is pinned to the challenger's Failure (the holder always holds) and every other draw is untouched. It pins what the one ladder grades (a contested act whose provider returns a MARGIN,
+`seam/ladder.py::degree_of`'s third branch); a contested act whose provider returns a scene (`fight`) or a field (`march`) grades its own result and is not reached by it. An arm that reads EQUAL to
 `off` on every pooled season reading is a fixture the loop does not read, a finding about the fixture. A new forcing
 position adds its arm to the mapping; `drive` refuses a name not in it.
 
@@ -94,6 +101,7 @@ import json
 import os
 import sys
 from collections import Counter, defaultdict
+from contextlib import contextmanager, nullcontext
 from typing import Any, Callable, NamedTuple, Optional, Sequence
 
 from ..data.matrix import MATRIX, Step
@@ -106,7 +114,7 @@ from ..queries.world_q import _held, commensurate
 from ..state.carriers import Receipt, subject_of
 from ..state.gate import PERSON_DIED, TENURE_CLOSED
 from ..state.ids import H, ROOT
-from engine.dice_engine.draw import seeded
+from engine.dice_engine.draw import Draw, seeded
 from ..data.rosters import CONVICTION_MOVED, FOLD_KINDS, HEAD_SEAT, SEASONS_OF_YEAR
 from .corpus_run import _Records, attempts, closed_by, closes, graded_losses, refusal_sets, seats
 from ..boot.chooser import dispatching_chooser, seat_space, take_reversed
@@ -126,6 +134,7 @@ ARMS = {
     "no_calendar": {},                           # a cut arm, not a fixture: it sets none; `CUTS` names the step `drive` cuts
     "noconv": {},                                # a build arm, not a fixture: it sets none; `BUILDS` names the ablation `drive` applies
     "basis_off": {},                             # every fixture of `20_NARRATIVE_A` to `E` at its control: none exists before B38, so it sets none and reads EQUAL to `off`; each B38 item adds its fixture here as it lands (UNDECIDED (6))
+    "entrenched": {},                            # a harness arm, not a fixture (B38.71): it sets none; `entrenched` pins every contested draw to the challenger's Failure -- the holder always holds
 }
 ARMS["all"] = {**ARMS["weather"], **ARMS["bodies"], **ARMS["lattice"]}     # the union of the three
 
@@ -884,6 +893,27 @@ SHAPES = (
           Beat(_emitted_by("petition", "speak", "tell", "challenge", "release"), "same"), ("Person.stance",), YEAR, "kind"),
     Shape("S-68", "the disaster", Beat(()), None,
           Beat(("failure.shortfall",)), (), YEAR, "kind"),
+    # B38.71, `30_WR_E` §3: THE CASCADE SHAPES, rows E-01 to E-06, E-08, E-12, E-13 (E-07, E-09, E-10, E-11 are `LISTED`). The same widenings as the first table: a condition no Beat field carries is not read
+    # (E-01's "head seat", E-02's "a second", E-03's "both parties holding under the realm", E-04's "side R or O", E-05's "creed" and "realm-reach holder", E-08's "of it" and "a member"), so each reads wider than its row
+    # [ASSUMPTION; medium; Jordan to correct; revert: a per-beat predicate on `Beat`]. E-03's opening is `war.declared`, the one Event a war's opening emits (`declare` emits no `commitment.made`, B38.59's own reading),
+    # and E-04's close lacks the row's "an occupation" (no Event kind of it) and reads the army sent home as `army.discharged`. A kind a row names that `EVENT_KINDS` lacks makes it `n/a (no emitter)` as above.
+    Shape("E-01", "a reign ends", Beat(("person.died", "tenure.closed")), None,
+          Beat(("tenure.opened",), "other"), (), YEAR, "opening"),
+    Shape("E-02", "a vacancy that is fought over", Beat(("tenure.closed",)), Beat(("succession.claimed",), "other"),
+          Beat(("tenure.opened",)), (), YEAR, "party"),
+    Shape("E-03", "a war inside the realm, with an end", Beat(("war.declared",)), Beat(("field.won", "field.lost", "rung.seized")),
+          Beat(("commitment.ended", "covenant.offered")), (), YEAR, "turn"),
+    Shape("E-04", "a conquest", Beat(("march.declared",)), Beat(("field.won",), "same"),
+          Beat(("rung.seized", "army.discharged")), (), YEAR, "kind"),
+    Shape("E-05", "a schism", Beat(("commitment.ended", "tenure.closed")), Beat(("commitment.ended", "tenure.closed"), "other"),
+          Beat(("office.established", "commitment.made")), (), YEAR, "kind"),
+    Shape("E-06", "a famine's end", Beat(("yield.taken",), "world"), Beat(("stores.changed", "residence.changed"), "other"),
+          Beat(("dearth.observed",)), (), YEAR, "kind"),             # the era condition `dearth` closing has no Event kind: `dearth.observed`, as S-33's, so the row reads `n/a`
+    Shape("E-08", "the side thins", Beat(("commitment.ended",)), Beat(("claim.deposited",)),
+          Beat(("commitment.ended", "argument.won", "argument.lost", "argument.held"), "other"), (), YEAR, "kind"),
+    # E-12 and E-13 are read by `SHAPE_READERS`: a chain of acts by their cells, a second means by the same man. Their Beats say what the row opens and closes on and are not what reads them.
+    Shape("E-12", "a cascade", Beat(()), None, Beat(()), (), YEAR, "cells"),
+    Shape("E-13", "another means", Beat((), "any", ("Failure",)), None, Beat((), "same"), (), 2, "means"),
 )
 
 #: The shapes `story_count` counts as STORIES: a famine, a succession, a verdict, a duel. The three controls stay in `SHAPES` as controls and are never counted as stories.
@@ -895,10 +925,116 @@ NO_EMITTER = "n/a (no emitter)"
 _DEPOSIT = "claim.deposited"
 
 
+def beat_matches(beat: Beat, e, act_of: dict) -> bool:
+    """Whether Event `e` is of `beat`'s kinds and bands (`Beat`'s own reading, the one `stories` and `beat_pred` share): a kind of `beat.kinds`, a degree of `beat.bands`, and, for `()` kinds,
+    an Event of an EXECUTED act (not a refusal kind of its row, not the fold's own kinds). The role and the seat are the caller's."""
+    if beat.kinds and e.kind not in beat.kinds or beat.bands and e.degree not in beat.bands:
+        return False
+    if not beat.kinds:
+        a = act_of.get(e.id)
+        row = VERB_TABLE.get(a.verb) if a is not None else None
+        if a is None or e.kind in FOLD_KINDS.values() or (row is not None and e.kind in row.emits_on_refusal):
+            return False
+    return True
+
+
 def unemitted(shape: Shape) -> tuple:
     """The kinds of `shape`'s beats that no verb row and no MATTER pass emits, sorted: those `data/verbs.py::EVENT_KINDS` (the roster derived from every emission column) does not hold.
     A shape with any is `n/a (no emitter)`: an absent emitter is not a zero."""
     return tuple(sorted({k for b in (shape.opening, shape.turn, shape.close) if b is not None for k in b.kinds if k not in EVENT_KINDS}))
+
+
+#: E-13's six means and the verbs of each (`30_WR_E` §3, copied). An answering act whose verb is in none of them is no `another means` and is not counted. `cite` is a verb the table does not hold: it matches nothing.
+MEANS = {"forum": ("petition", "carry"), "force": ("march", "challenge", "capture"), "paper": ("forge", "cite"), "flight": ("migrate", "release"),
+         "ally": ("covenant", "commit", "oblige"), "claim": ("succeed", "establish")}
+
+#: E-12's depth and cell floors: a consequence chain of at least this many acts, writing at least this many different cells of `arc.ARC_WORLD` (`30_WR_E` §3, copied).
+CASCADE_DEPTH, CASCADE_CELLS = 4, 3
+
+
+def _first_events(log, act_of: dict) -> dict:
+    """`{act id: the id of the first Event of the log that act emitted}`."""
+    out: dict = {}
+    for e in log:
+        a = act_of.get(e.id)
+        if a is not None:
+            out.setdefault(a.id, e.id)
+    return out
+
+
+def _read_cascades(w, act_of: dict, log: list, season_at: list, bounds: list, shape: Shape) -> list:
+    """E-12 (`30_WR_E` §3): each end of a consequence chain (`chronicle.consequence_chains`' ends: `chain_ends` over `read`'s executed rows with every act that left no mark cut, `arc.consequence_kinds` the one owner of
+    the mark) of `CASCADE_DEPTH` acts or more whose acts' Receipts write `CASCADE_CELLS` or more different cells of `arc.ARC_WORLD` on a record that is not the actor's. The chain is walked back from the end by
+    the deepest cross antecedent each step (ties by act id); the variant is the cells in the order the chain wrote them, `Kind.field > ...`. Reads only; calls no draw."""
+    from . import arc as ARC                      # lazy: `arc` imports this module
+    made = ARC.consequence_kinds(w, act_of, log)
+    cut = frozenset(a.id for a in act_of.values() if a.id not in made)
+    rows = read(log, act_of, bounds, cut)["executed"]
+    records = _Records(w)
+    cells: dict = defaultdict(list)
+    for e in log:
+        a = act_of.get(e.id)
+        if a is None or a.id not in made:
+            continue
+        for r in e.changes:
+            if isinstance(r, Receipt) and not (e.kind == TENURE_CLOSED and r.subject in w.offices):
+                pair, owner = records.of(r, e)
+                if pair in ARC.ARC_WORLD and owner != a.actor and pair not in cells[a.id]:
+                    cells[a.id].append(pair)
+    first, who, pos = _first_events(log, act_of), {a.id: a.actor for a in act_of.values()}, {e.id: i for i, e in enumerate(log)}
+    out = []
+    for end in chain_ends(rows, CASCADE_DEPTH):
+        chain, at = [end], end
+        while rows[at]["cross"]:
+            at = min((b for b in rows[at]["cross"] if b in rows), key=lambda b: (-rows[b]["depth"], b), default=None)
+            if at is None:
+                break
+            chain.append(at)
+        chain.reverse()
+        wrote = list(dict.fromkeys(pair for aid in chain for pair in cells.get(aid, ())))
+        if len(wrote) >= CASCADE_CELLS:
+            out.append(Instance(season_at[pos[first[end]]], first[chain[0]], None, first[end], tuple(sorted({who[a] for a in chain})),
+                                " > ".join(f"{k}.{f}" for k, f in wrote), ""))
+    return out
+
+
+def _read_other_means(w, act_of: dict, log: list, season_at: list, bounds: list, shape: Shape) -> list:
+    """E-13 (`30_WR_E` §3): a CONTESTED act (its row declares `contests:`) by A whose Event is at a band of `shape.opening.bands` (its Failure), subject X (`subject_of`); then, within `shape.window` seasons, an
+    EXECUTED act (`beat_matches`' wildcard) by the same A with a DIFFERENT verb whose subject is X and whose verb is one of `MEANS`. The variant is the means. One instance per contested act, at its earliest
+    answer. It is no causal chain: the link is the actor, the subject and the clock, so `edge_null` (which re-draws causes) does not touch it. X's believed holder, which the row also admits, is not read
+    [ASSUMPTION; medium; Jordan to correct; revert: add `believed_holder` to the subject test]. Reads only; calls no draw."""
+    means_of = {v: m for m, vs in MEANS.items() for v in vs}
+    later = [(i, e, act_of[e.id]) for i, e in enumerate(log) if e.id in act_of and beat_matches(Beat(()), e, act_of)]
+    out, counted = [], set()
+    for i, e in enumerate(log):
+        a = act_of.get(e.id)
+        row = VERB_TABLE.get(a.verb) if a is not None else None
+        if row is None or not row.contests or a.id in counted or e.degree not in shape.opening.bands or not subject_of(a):
+            continue
+        for j, e2, a2 in later:
+            if (j > i and a2.actor == a.actor and a2.verb != a.verb and subject_of(a2) == subject_of(a) and a2.verb in means_of
+                    and season_at[j] - season_at[i] <= shape.window):
+                counted.add(a.id)
+                out.append(Instance(season_at[j], e.id, None, e2.id, tuple(sorted(p for p in (a.actor, subject_of(a)) if p in w.persons)), means_of[a2.verb], ""))
+                break
+    return out
+
+
+#: The shapes read by a function, not by linked Beats (`stories`): `{shape id: reader(w, act_of, log, season_at, bounds, shape) -> [Instance]}`.
+SHAPE_READERS = {"E-12": _read_cascades, "E-13": _read_other_means}
+
+#: The rows of `30_WR_E` §3 the census prints by reference or `n/a`, never recomputed: `(id, name, text)`. E-07, E-09 and E-11 are counted by their owning blocks; E-10 reads `30_WR_G`'s custom alignment (B38.23), which is not built.
+LISTED = (
+    ("E-07", "a regime moves", "by reference: `--regimes` counts it (B38.18), which is not built: n/a"),
+    ("E-09", "a strand revived", "by reference: `--strands-life` prints `revived=` per season (B38.64)"),
+    ("E-10", "the man who would not do as his house does", f"{NO_EMITTER}: `30_WR_G`'s custom alignment is not built (B38.23 is deferred)"),
+    ("E-11", "an era turns", "by reference: the eras line of `strife --strands`; `world_q.era_turns` is not in the tree: n/a"),
+)
+
+
+def listed_lines() -> list:
+    """The `LISTED` rows as printed lines, in the shape of `story_lines`'."""
+    return [f"  {i} {name}: {text}" for i, name, text in LISTED]
 
 
 def stories(w, d, bounds, shapes=SHAPES, seat=None) -> dict:
@@ -979,13 +1115,8 @@ def stories(w, d, bounds, shapes=SHAPES, seat=None) -> dict:
         seen_by = {e.causes[0] for e in log if e.kind == _DEPOSIT and e.causes and held_by(e) == seat}
 
     def fits(beat: Beat, e) -> bool:
-        if beat.kinds and e.kind not in beat.kinds or beat.bands and e.degree not in beat.bands:
+        if not beat_matches(beat, e, act_of):
             return False
-        a = act_of.get(e.id)
-        if not beat.kinds:
-            row = VERB_TABLE.get(a.verb) if a is not None else None
-            if a is None or e.kind in FOLD_KINDS.values() or (row is not None and e.kind in row.emits_on_refusal):
-                return False
         if seat is not None and e.id not in seen_by and not (e.kind == _DEPOSIT and held_by(e) == seat):
             return False
         return True
@@ -1025,6 +1156,10 @@ def stories(w, d, bounds, shapes=SHAPES, seat=None) -> dict:
     records = None
     out: dict = {}
     for shape in shapes:
+        if shape.id in SHAPE_READERS:
+            found = SHAPE_READERS[shape.id](w, act_of, log, season_at, bounds, shape)
+            out[shape.id] = found if seen_by is None else [i for i in found if {i.opening, i.close} <= seen_by]
+            continue
         if unemitted(shape):
             out[shape.id] = None
             continue
@@ -1073,6 +1208,10 @@ def stories(w, d, bounds, shapes=SHAPES, seat=None) -> dict:
                 variant = c.degree
             elif shape.variant == "kind+band":
                 variant = (c.kind, c.degree)
+            elif shape.variant == "opening":
+                variant = o.kind
+            elif shape.variant == "turn":
+                variant = (t.kind, t.degree)
             else:
                 records = records or _Records(w)
                 variant = next((records.tenure_subject.get(r.subject, r.subject) for r in c.changes
@@ -1104,7 +1243,7 @@ def story_lines(res: dict, shapes=SHAPES) -> list:
 
 
 def redrawn(w, d, seed: int):
-    """`--null`'s reading (B36.15): `w`'s log with every node's causes RE-DRAWN by `edge_null`, as a World stand-in `stories` reads (`log`, `persons`, `tenures`, `class_of`). A node is an
+    """`--null`'s reading (B36.15): `w`'s log with every node's causes RE-DRAWN by `edge_null`, as a World stand-in `stories` reads (`log`, `persons`, `tenures`, `class_of`, `offices`). A node is an
     act (its Events one node, its actor the act's) or a world Event or deposit (a node of its own, by a pseudo-actor that is no person's); its cross edges are the nodes its Events cite. An
     Event keeps its own act and takes, for the rest, the first Event of each node its node was re-drawn to cite, so the number of causes per node is the log's and the links are not. Reads only."""
     import dataclasses
@@ -1130,7 +1269,7 @@ def redrawn(w, d, seed: int):
         a = act_of.get(e.id)
         causes = ([a.id] if a is not None else []) + [first[x] for x in drawn[node(e)]["cross"]] or [ROOT]
         new.append(dataclasses.replace(e, causes=causes))
-    return SimpleNamespace(log=new, persons=w.persons, tenures=w.tenures, class_of=w.class_of)
+    return SimpleNamespace(log=new, persons=w.persons, tenures=w.tenures, class_of=w.class_of, offices=getattr(w, "offices", {}))
 
 
 class _Drawn(float):
@@ -1151,6 +1290,53 @@ for _name in ("add", "radd", "sub", "rsub", "mul", "rmul", "truediv", "rtruediv"
 _Drawn.__neg__ = lambda self: _Drawn(float.__neg__(self))
 
 
+@contextmanager
+def _swapped(own, new):
+    """Every attribute of every loaded module that IS `own` (by name, or as a member of a tuple) read as `new` while the `with` is open; put back on exit, a module first imported inside the `with` included (it
+    bound `new` by name through the owner's attribute). HARNESS ONLY, the one sweep `pin_rolls` and `entrenched` share: the function is imported BY NAME into many modules, so patching the owner's attribute alone reaches none."""
+    swapped = []
+    try:
+        for mod in list(sys.modules.values()):
+            if mod is None or not hasattr(mod, "__dict__"):
+                continue
+            for name, v in list(vars(mod).items()):
+                if v is own:
+                    swapped.append((mod, name, v))
+                    setattr(mod, name, new)
+                elif isinstance(v, tuple) and any(x is own for x in v):
+                    swapped.append((mod, name, v))
+                    setattr(mod, name, tuple(new if x is own else x for x in v))
+        yield
+    finally:
+        for mod, name, v in swapped:
+            setattr(mod, name, v)
+        for mod in list(sys.modules.values()):          # a module first imported inside the `with` bound `new` by name: put the owner back
+            if mod is None or not hasattr(mod, "__dict__"):
+                continue
+            for name, v in list(vars(mod).items()):
+                if v is new:
+                    setattr(mod, name, own)
+                elif isinstance(v, tuple) and any(x is new for x in v):
+                    setattr(mod, name, tuple(own if x is new else x for x in v))
+
+
+@contextmanager
+def _ladder_pinned(band: str):
+    """The ladder (`dice_engine.degree_from_net`) read as `band` for a `_Drawn` net (a net built from a `_PinnedDraw`/`Draw.normal` the caller marked) and as the owner does for any other number; swapped by `_swapped`.
+    The pinned function calls the owner first, so a context the owner refuses is refused as before. `ValueError` for a `band` that is no label of `DEGREE_LABEL`."""
+    from engine.dice_engine import dice_engine as DE
+    to = next((m for m, label in DE.DEGREE_LABEL.items() if label == band), None)
+    if to is None:
+        raise ValueError(f"no band {band!r}; the ladder's bands are {tuple(DE.DEGREE_LABEL.values())}")
+    own = DE.degree_from_net
+
+    def pinned_ladder(net, ob, extension=None, **context):
+        read = own(net, ob, extension, **context)
+        return to if isinstance(net, _Drawn) else read
+    with _swapped(own, pinned_ladder):
+        yield
+
+
 def pin_rolls(band: str):
     """`--pin-rolls BAND` (B36.15, clause C6's planted failure): a context under which every graded draw reads `band` (a label of `DEGREE_LABEL`, `ValueError` for any other). HARNESS ONLY: it
     patches the tree while the `with` is open and restores it on exit.
@@ -1159,50 +1345,62 @@ def pin_rolls(band: str):
     draw never sees, so no value it returns reads as `Success` against every obstacle. (1) `Draw.normal`, the one sampler every graded net comes from, returns a `_Drawn`, a float that stays
     marked through the arithmetic done on it. (2) The ladder, `dice_engine.degree_from_net`, reads `band` for a `_Drawn` net and as the owner does for any other number: it is a function other
     code reads edges off (`modules/combat/core.py::band_floor` bisects it), so a ladder that pinned every call would break those reads. The ladder is imported BY NAME into a dozen modules, and
-    into `seam/ladder.py::_LADDER` (a tuple), so every attribute of every loaded module that is the owner's function, or a tuple holding it, is swapped for the pinned one. The pinned function
-    calls the owner first, so a context the owner refuses is refused as before. A module imported after the `with` opens binds the pinned function through the owner's attribute, and the exit sweeps it back to the owner. A net that
+    into `seam/ladder.py::_LADDER` (a tuple), so every attribute of every loaded module that is the owner's function, or a tuple holding it, is swapped for the pinned one (`_ladder_pinned`, `_swapped`). A module imported after the `with` opens binds the pinned function through the owner's attribute, and the exit sweeps it back to the owner. A net that
     leaves the draw as a plain number (`int(...)`, `abs`, a stored `float`) is graded as before: the pin tests observe every Event of a run for it."""
-    from contextlib import contextmanager
-    from engine.dice_engine import dice_engine as DE
     from engine.dice_engine.draw import Draw
-    to = next((m for m, label in DE.DEGREE_LABEL.items() if label == band), None)
-    if to is None:
-        raise ValueError(f"--pin-rolls names no band {band!r}; the ladder's bands are {tuple(DE.DEGREE_LABEL.values())}")
+    ladder = _ladder_pinned(band)                                  # refuses an unknown band here, before the `with`
 
     @contextmanager
     def pinned():
-        own, sample = DE.degree_from_net, Draw.normal
-
-        def pinned_ladder(net, ob, extension=None, **context):
-            read = own(net, ob, extension, **context)
-            return to if isinstance(net, _Drawn) else read
-        swapped = []
-        try:
-            for mod in list(sys.modules.values()):
-                if mod is None or not hasattr(mod, "__dict__"):
-                    continue
-                for name, v in list(vars(mod).items()):
-                    if v is own:
-                        swapped.append((mod, name, v))
-                        setattr(mod, name, pinned_ladder)
-                    elif isinstance(v, tuple) and any(x is own for x in v):
-                        swapped.append((mod, name, v))
-                        setattr(mod, name, tuple(pinned_ladder if x is own else x for x in v))
-            Draw.normal = lambda self, mu, sigma: _Drawn(sample(self, mu, sigma))
-            yield
-        finally:
-            Draw.normal = sample
-            for mod, name, v in swapped:
-                setattr(mod, name, v)
-            for mod in list(sys.modules.values()):          # a module first imported inside the `with` bound the pinned function by name: put the owner back
-                if mod is None or not hasattr(mod, "__dict__"):
-                    continue
-                for name, v in list(vars(mod).items()):
-                    if v is pinned_ladder:
-                        setattr(mod, name, own)
-                    elif isinstance(v, tuple) and any(x is pinned_ladder for x in v):
-                        setattr(mod, name, tuple(own if x is pinned_ladder else x for x in v))
+        sample = Draw.normal
+        with ladder:
+            try:
+                Draw.normal = lambda self, mu, sigma: _Drawn(sample(self, mu, sigma))
+                yield
+            finally:
+                Draw.normal = sample
     return pinned()
+
+
+#: The band `entrenched` pins to: the challenger's Failure (the holder always holds), a label of `DEGREE_LABEL`.
+ENTRENCHED_BAND = "Failure"
+
+
+class _PinnedDraw(Draw):
+    """A `Draw` whose `normal` returns a `_Drawn`: the sampler is the owner's and so is every number it hands out; only the mark differs, which `_ladder_pinned` reads."""
+    __slots__ = ()
+
+    def normal(self, mu, sigma):
+        return _Drawn(super().normal(mu, sigma))
+
+
+@contextmanager
+def entrenched(w):
+    """THE ENTRENCHED ARM (B38.71, `30_WR_E` C8): a context under which every contested draw of `w`'s run is pinned to the challenger's Failure -- the holder always holds -- and every other draw is untouched. HARNESS
+    ONLY: `state.ids.draw_factory`, the one place a keyed stream is made, is swapped (`_swapped`) for a wrapper that returns a `_PinnedDraw` for the stream `loop/resolve.py::_contest` keys on
+    `roll:<prize>:<act id>` when that act's row declares `contests:`, and the owner's `Draw` for every other purpose and every other act; the ladder reads a `_Drawn` net as `ENTRENCHED_BAND`
+    (`_ladder_pinned`). It reaches the contests the ladder grades (a provider that returns a margin, `seam/ladder.py::degree_of`); a scene (`fight`) or a field (`march`) is graded from the provider's own
+    result and not from a net, so it is outside the pin. `w` is the world being run: the act store tells which act a roll belongs to. The `Draw` is made, never consumed, by the wrapper, so an uncontested
+    draw reads the number the free arm reads."""
+    from ..state import ids
+    own = ids.draw_factory
+
+    def contested(purpose: str) -> bool:
+        kind, _, rest = purpose.partition(":")
+        act = w.acts.get(rest.rpartition(":")[2]) if kind == "roll" else None
+        row = VERB_TABLE.get(act.verb) if act is not None else None
+        return bool(row is not None and row.contests)
+
+    def wrapped(world_seed, tick_of):
+        made = own(world_seed, tick_of)
+
+        def draw(subject_id, purpose):
+            d = made(subject_id, purpose)
+            return _PinnedDraw(d.key, d.n) if contested(purpose) else d
+        return draw
+
+    with _ladder_pinned(ENTRENCHED_BAND), _swapped(own, wrapped):
+        yield
 
 
 def _act_text(w, d, rows: dict, chain: list) -> str:
@@ -1240,8 +1438,8 @@ def story_pool(per_seed: list, shapes=SHAPES) -> list:
 # ---------------------------------------------------------------------------------------------
 
 def strand_life(w) -> dict:
-    """B38.64: `{strand id: (state, moves, rung kind)}` for the world reading's strands as the world stands (`world_q.strand_state`: open, concluded or
-    dormant), each person's own reading taken once. A harness read: nothing is written. A strand merged into an older one by a later move keeps the
+    """B38.64: `{strand id: (state, moves, rung kind)}` for the world reading's strands as the world stands (`world_q.strand_state`: open, concluded, dormant or
+    lapsed), each person's own reading taken once. A harness read: nothing is written. A strand merged into an older one by a later move keeps the
     older id (`world_q.Strand`), so a strand that merges reads as the older strand moving, never as two."""
     from . import strife as strife_h               # lazy: `strife` reaches `arc`, which reads this module's neighbours
     fl = world_q.flows_in(w, strife_h.terminal_for(w))
@@ -1253,19 +1451,21 @@ def strand_life(w) -> dict:
 
 def life_summary(snaps: list) -> list:
     """One dict per season from `strand_life` snapshots: `dormant` (strands dormant at the season's end), `revived` (dormant at the season before and
-    holding more moves now: a new move on a dormant strand) and `open`, `{rung kind: open strands}`, so several strands at several rungs is read, not assumed."""
+    holding more moves now: a new move on a dormant strand), `revived_lapsed` (B51.05: the same, of a strand LAPSED at the season before -- the XP row's reading, `harness/strife.py`) and `open`,
+    `{rung kind: open strands}`, so several strands at several rungs is read, not assumed."""
     out, prev = [], {}
     for snap in snaps:
         kinds = Counter(str(k) for st, _n, k in snap.values() if st == world_q.STRAND_OPEN)
+        moved = lambda state: sum(1 for i, v in snap.items() if i in prev and prev[i][0] == state and v[1] > prev[i][1])
         out.append({"dormant": sum(1 for v in snap.values() if v[0] == world_q.STRAND_DORMANT),
-                    "revived": sum(1 for i, v in snap.items() if i in prev and prev[i][0] == world_q.STRAND_DORMANT and v[1] > prev[i][1]),
+                    "revived": moved(world_q.STRAND_DORMANT), "revived_lapsed": moved(world_q.STRAND_LAPSED),
                     "open": dict(sorted(kinds.items()))})
         prev = snap
     return out
 
 
 def life_lines(summary: list) -> list:
-    return [f"  strands-life season {k}: revived={r['revived']} dormant={r['dormant']}; open per rung kind: "
+    return [f"  strands-life season {k}: revived={r['revived']} dormant={r['dormant']} revived_lapsed={r['revived_lapsed']}; open per rung kind: "
             + (", ".join(f"{kind} {n}" for kind, n in r["open"].items()) or "none") for k, r in enumerate(summary)]
 
 
@@ -1306,12 +1506,13 @@ def drive(seed: int, seasons: int, arm: str, cap=None, on_season=None, world=Non
         ch.driver = d
         ch = wrap_chooser(ch)
     bounds = []
-    for _ in range(seasons):
-        bounds.append(len(w.log))
-        summary = d.season(ch, question=None,
-                           contest_max_depth=w.fixtures.get("contest_max_depth"))
-        if on_season is not None:
-            on_season(w, summary, len(w.log) - bounds[-1])
+    with (entrenched(w) if arm == "entrenched" else nullcontext()):         # B38.71: a harness arm, the seasons run inside its context
+        for _ in range(seasons):
+            bounds.append(len(w.log))
+            summary = d.season(ch, question=None,
+                               contest_max_depth=w.fixtures.get("contest_max_depth"))
+            if on_season is not None:
+                on_season(w, summary, len(w.log) - bounds[-1])
     return w, d, bounds
 
 
@@ -1351,7 +1552,7 @@ NOISE_DRAWS = (1, 2)
 
 def run_seed(seed: int, seasons: int, arm: str, cap=None, executed: bool = False, with_overlaps: bool = False,
              control: str = "none", with_situations: bool = False, with_stories: bool = False, seat=None, null: bool = False,
-             world: str = "realm", with_hash: bool = True, with_verbs: bool = True, strands_life: bool = False) -> dict:
+             world: str = "realm", with_hash: bool = True, with_verbs: bool = True, strands_life: bool = False, with_null: bool = False) -> dict:
     """`drive_control`, then `read`; the result carries the resolved-act count, each season's `estimates` and the world's end `hash`
     too.
 
@@ -1362,7 +1563,8 @@ def run_seed(seed: int, seasons: int, arm: str, cap=None, executed: bool = False
     The result always carries `"turns"` (B36.11, `turns`), printed on the per-seed line; it reads only and moves no hash.
     `with_stories` (B36.15) adds `"stories"`: `{"res": stories(...), "count": story_count, "seen": {shape id: the first instance rendered by `story_instance_text`}, "null": the shapes counted
     over `redrawn` (`null`, else `None`)}`; `seat` is `stories`'; `world` is `realm` (`build_realm`) or `valley` (`harness/valley.py::build`, the arm and the chooser unchanged). All read only.
-    `strands_life` (B38.64) adds `"life"` (`life_summary` over a `strand_life` snapshot per season); it reads only.
+    `strands_life` (B38.64) adds `"life"` (`life_summary` over a `strand_life` snapshot per season); it reads only. `with_null` (B38.71, clause C9) adds `"null"`, `null_scenes` over the run's own world. The result always carries `"persons"`
+    (the persons at the end), the denominator of C8's executed acts per person-season.
 
     ⚠ `resolved` IS `len(d.resolved)`, THE FOLD SET, AND KEEPS IT (REM-10 / HR-8): it is the count of
     acts that reached the fold, printed beside the act-store reading CR-15 adds, not instead of it.
@@ -1393,6 +1595,9 @@ def run_seed(seed: int, seasons: int, arm: str, cap=None, executed: bool = False
     else:
         out = read(w.log, d.act_of, bounds)
     out["resolved"] = len(d.resolved)
+    out["persons"] = len(w.persons)
+    if with_null:
+        out["null"] = null_scenes(w, len(bounds))
     out["estimates"] = per
     out["closes"] = closes(w, bounds)
     out["turns"] = turns(w, d.act_of)
@@ -1418,24 +1623,25 @@ def run_seed(seed: int, seasons: int, arm: str, cap=None, executed: bool = False
 
 def compare(arms, seeds, seasons: int, cap=None, executed: bool = False, with_overlaps: bool = False,
             control: str = "none", with_situations: bool = False, with_stories: bool = False, seat=None, null: bool = False,
-            world: str = "realm", with_hash: bool = True, strands_life: bool = False) -> list:
+            world: str = "realm", with_hash: bool = True, strands_life: bool = False, with_null: bool = False) -> list:
     """`[{"arm", "seeds": {seed: per_season}, "pooled": per_season}]`, one per arm in `arms` order, every realm run under `control`.
 
     `executed` (CR-15) adds, beside each of those, `"executed_per_season"` and `"executed_total"` on a
     seed's entry and `"executed_pooled"` on the arm's, the `executed_per_season` / `executed_summary`
     readings; every default key is read as before, and the pooled comparison the CLI prints as
     EQUAL/DIFFER stays the default one. A seed's entry also holds the end `hash` and, under `with_situations`, `situations`; under `with_stories` (B36.15) `stories`
-    (`run_seed`'s, with `seat`, `null`). `world` is `run_seed`'s. `with_hash` (on by default) is whether a seed's entry holds the end `hash`; it also holds `verbs` only for a two-arm comparison, the one reading of them."""
+    (`run_seed`'s, with `seat`, `null`), under `with_null` (B38.71) `null` (`null_scenes`), and always `persons`. `world` is `run_seed`'s. `with_hash` (on by default) is whether a seed's entry holds the end `hash`; it also holds `verbs` only for a two-arm comparison, the one reading of them."""
     out = []
     for arm in arms:
         by_seed, pooled_rows, pooled_items = {}, [], []
         for seed in seeds:
             r = run_seed(seed, seasons, arm, cap, executed=executed, with_overlaps=with_overlaps, control=control, with_situations=with_situations,
                          with_stories=with_stories, seat=seat, null=null, world=world, with_hash=with_hash, with_verbs=len(arms) == 2,
-                         strands_life=strands_life)
+                         strands_life=strands_life, with_null=with_null)
             by_seed[seed] = {"per_season": per_season(r["acts"].values(), seasons),
                              "unread": r["unread"],
                              "resolved": r["resolved"],
+                             "persons": r["persons"],
                              "estimates": r["estimates"], "closes": r["closes"], "turns": r["turns"]}
             if with_hash:
                 by_seed[seed]["hash"] = r["hash"]
@@ -1449,6 +1655,8 @@ def compare(arms, seeds, seasons: int, cap=None, executed: bool = False, with_ov
                 by_seed[seed]["stories"] = r["stories"]
             if strands_life:
                 by_seed[seed]["life"] = r["life"]
+            if with_null:
+                by_seed[seed]["null"] = r["null"]
             if executed:
                 by_seed[seed]["executed_per_season"] = executed_per_season(r["items"], seasons)
                 by_seed[seed]["executed_total"] = executed_summary(r["items"])
@@ -1545,6 +1753,106 @@ def draw_seed_arm(base, seasons: int, draw_seeds) -> dict:
     # The fixture the arm turns on, read AFTER the hash so the read cannot move it: the arm records the value it ran at.
     out["fixtures"] = {k: base.fixtures.get(k) for k in ("choice_temperature",)}
     return out
+
+
+# ---------------------------------------------------------------------------------------------
+# THE FORK LIFT (B38.71, `30_WR_E` §2): does a make b likelier, or do both follow from the build?
+# ---------------------------------------------------------------------------------------------
+
+def beat_pred(beat: Beat) -> Callable:
+    """A predicate `(events, act_of) -> bool` from a `Beat`: some Event of `events` is one `beat_matches` reads (its kinds and bands; `()` an Event of an executed act). The role is a link between Beats and
+    a slice has none, so it is not read."""
+    return lambda events, act_of: any(beat_matches(beat, e, act_of) for e in events)
+
+
+def _lift(rows) -> tuple:
+    """`(lift, note)` over `rows`, each `(a, b)` of one fork: `P(b | a) / P(b | not a)`, or `(None, why)` where a group is empty or b never occurs without a."""
+    with_a, without_a = [b for a, b in rows if a], [b for a, b in rows if not a]
+    if not with_a:
+        return None, "a occurs in no fork: a lift is not computed from an empty group (a is impossible from this fork, or too rare for these draw seeds)"
+    if not without_a:
+        return None, "a occurs in every fork: a lift is not computed from an empty group (a is a schedule from this fork, or too common to separate)"
+    p0 = sum(without_a) / len(without_a)
+    if p0 == 0:
+        return None, "b never without a: P(b | not a) is 0, so the lift is unbounded and is not computed (b is read only where a occurred)"
+    return (sum(with_a) / len(with_a)) / p0, ""
+
+
+def fork_lift(base, seasons_before: int, window: int, draw_seeds, a: Callable, b: Callable) -> dict:
+    """THE FORK LIFT (`30_WR_E` §2). `base` (a built World, never run) is forked and the fork run `seasons_before` seasons; that history is the one every draw seed shares. It is then forked once per draw seed
+    (`fork`) and each fork run `window` seasons with ONLY the chooser's draw varied (`drive(draw_seed=...)`: `draw_seed_arm`'s residue, the world's other draws keyed to `w.world_seed` as before). `a` and `b`
+    are predicates `(Events, act_of) -> bool` (`beat_pred` makes one from a `Beat`): `a` is read over the first season of the window, `b` over the seasons AFTER it, so b is read where a could have moved it and
+    `window` is at least 2 (`ValueError` below). Forks group by whether `a` held, and
+
+        lift = P(b | a) / P(b | not a)
+
+    Anything the build wrote into both a and b is in both groups and cancels. Returns `{"with_a", "b_given_a", "without_a", "b_given_not_a", "lift", "range", "note", "forks", "one_history"}`: `lift` is a float or
+    `None` (a group is empty, or b never occurs without a: `note` says which); `range` is the lowest and highest lift over the forks taken one out at a time (the spread across fork groups; `None` when none
+    computes); `note` reads the lift against that range; `one_history` is whether every fork started from one content hash. The base is never run and its hash is not moved. Reads and draws as `drive` does; no default."""
+    if window < 2:
+        raise ValueError(f"fork_lift reads a in the window's first season and b in the seasons after it: window {window} has none")
+    prefix = fork(base)
+    if seasons_before:
+        drive(prefix.world_seed, seasons_before, "off", world=prefix)
+    start = prefix.content_hash()
+    rows, one = [], True
+    for ds in draw_seeds:
+        w = fork(prefix)
+        one = one and w.content_hash() == start
+        w, d, bounds = drive(w.world_seed, window, "off", world=w, draw_seed=ds)
+        log = list(w.log)
+        rows.append((bool(a(log[bounds[0]:bounds[1]], d.act_of)), bool(b(log[bounds[1]:], d.act_of))))
+    lift, note = _lift(rows)
+    out_one = [_lift(rows[:i] + rows[i + 1:])[0] for i in range(len(rows))]
+    out_one = [x for x in out_one if x is not None]
+    spread = (min(out_one), max(out_one)) if out_one else None
+    if lift is not None:
+        if spread is None:
+            note = f"lift {lift:.2f}: no leave-one-fork-out lift computes, so it is not read against a spread"
+        elif spread[0] > 1:
+            note = f"lift {lift:.2f} (leave-one-fork-out {spread[0]:.2f}..{spread[1]:.2f}): above 1 by more than the spread across fork groups"
+        elif spread[1] < 1:
+            note = f"lift {lift:.2f} (leave-one-fork-out {spread[0]:.2f}..{spread[1]:.2f}): below 1 by more than the spread across fork groups"
+        else:
+            note = f"lift {lift:.2f} (leave-one-fork-out {spread[0]:.2f}..{spread[1]:.2f}): within the spread across fork groups"
+    return {"with_a": sum(x for x, _ in rows), "b_given_a": sum(1 for x, y in rows if x and y), "without_a": sum(1 for x, _ in rows if not x),
+            "b_given_not_a": sum(1 for x, y in rows if not x and y), "lift": lift, "range": spread, "note": note, "forks": len(rows), "one_history": one}
+
+
+class Cascade(NamedTuple):
+    """One row of `CASCADES`: `a` and `b` (predicates `(Events, act_of) -> bool`), the seasons run before the fork (`before`), and the row's own words for the pair (`reading`)."""
+    a: Callable
+    b: Callable
+    before: int
+    reading: str
+
+
+#: THE CASCADES THE CENSUS CAN READ: `{LOOP row id of hole_register.yaml: Cascade}`, an instrument's table as `SHAPES` is, keyed only by a row whose (a, b) pair its own text states in Event kinds the tree emits.
+#: `a` is the loop's first Event and `b` its next; `before` is 0, a fork of the built realm, because each `a` can occur from the first season. The other LOOP rows are not keyed: H-103 and H-104 damp
+#: (a lift above 1 is not their claim) and H-103 is retired; H-112 is a bound written down; H-235 ships at weight 0 and H-1590's loop is open; H-1586 reads strands, which are read off the log
+#: and no Event; H-1587 and H-1588 are damping rows read off the log. A kind a pair names that `EVENT_KINDS` lacks would make the pair unreadable, and every kind here is emitted.
+CASCADES = {
+    "H-102": Cascade(beat_pred(Beat(("claim.deposited",))), beat_pred(Beat(())), 0,
+                     "a claim lands in a ledger (`claim.deposited`) -> ... -> becomes an act, emits an Event (an executed act's Event)"),
+    "H-1589": Cascade(beat_pred(Beat(("claim.deposited",))), beat_pred(Beat(("news.told",))), 0,
+                      "a teller's claim lands (`claim.deposited`) -> his claims are acted on, more moves follow, more is told (`news.told`)"),
+    "H-1591": Cascade(beat_pred(Beat(("scar.taken",))), beat_pred(Beat(("scar.taken",))), 0,
+                      "scar (`scar.taken`) -> chooser -> act -> the fold's scar write -> scar (`scar.taken`)"),
+    "H-1592": Cascade(beat_pred(Beat((), "any", ("Success", "Overwhelming"))), beat_pred(Beat((), "any", ("Success", "Overwhelming"))), 0,
+                      "success (an executed act's Event at Success or better) -> a die -> a better result (the same, a season on)"),
+}
+
+
+def cascade_lines(loop: str, base_seed: int, seasons: int, draw_seeds, res: dict) -> list:
+    """`--cascade`'s printed block: the row, its pair in the row's words, the four group counts, the lift against its spread, and the note (a lift that cannot be computed is reported as such, never as 1)."""
+    c = CASCADES[loop]
+    rng = "none" if res["range"] is None else f"{res['range'][0]:.2f}..{res['range'][1]:.2f}"
+    lift = "n/a" if res["lift"] is None else f"{res['lift']:.2f}"
+    return [f"storybar --cascade {loop} base-seed={base_seed} seasons={seasons} before={c.before} draw-seeds={list(draw_seeds)} PYTHONHASHSEED={os.environ.get('PYTHONHASHSEED')}",
+            f"  pair: {c.reading}",
+            f"  forks={res['forks']} one_history={res['one_history']} with_a={res['with_a']} b_given_a={res['b_given_a']} without_a={res['without_a']} b_given_not_a={res['b_given_not_a']}",
+            f"  lift={lift} leave-one-fork-out={rng}",
+            f"  note: {res['note']}"]
 
 
 def chain_difference(a: Counter, b: Counter) -> int:
@@ -1897,6 +2205,70 @@ def holder_news(seed: int, seasons: int = 2) -> dict:
 
 
 # ---------------------------------------------------------------------------------------------
+# THE GATE BLOCK (B38.71, `30_WR_E` §4): clauses C7 to C13 beside C0 to C6. Each line is a reading and whether it meets the clause's text, or `n/a` with its reason.
+# ---------------------------------------------------------------------------------------------
+
+#: C8's ten: E-13's six means, S-33, S-34, E-08 and the petition's intensified stage (`30_WR_E` §4). `S-34` and the petition's stage have no shape in `SHAPES` and read `n/a`; S-33 reads `n/a` while a kind of its
+#: beats has no emitter. THREE of the ten at two seeds or more, and executed acts per person-season at least HALF the free arm's [ASSUMPTION; Jordan to correct: three of ten; a half] (`V12_FOR_JORDAN.md` J-08, the row's own tag).
+C8_ITEMS = tuple(f"E-13/{m}" for m in MEANS) + ("S-33", "S-34", "E-08", "petition-intensified")
+C8_ITEMS_NEEDED, C8_SEEDS_NEEDED, C8_SHARE = 3, 2, 0.5
+#: The story counts that must read 0 in the entrenched arm: C8's control of the control (the pin is real).
+C8_ZERO = ("S-43/S-44", "E-02")
+
+
+def _c8_count(item: str, res: dict) -> Optional[int]:
+    """One C8 item's count over one seed's `stories` return, or `None` where it cannot be read (no shape, or a shape that prints `n/a (no emitter)`)."""
+    if item.startswith("E-13/"):
+        got = res.get("E-13")
+        return None if got is None else sum(1 for i in got if i.variant == item.split("/", 1)[1])
+    got = res.get(item)
+    return None if got is None else len(got)
+
+
+def clause_c8(held: dict, free: dict, seeds, seasons: int) -> str:
+    """C8, a held world still moves (A-80), over `compare`'s two arm results (`held` the entrenched arm, `free` the other): the ITEMS of `C8_ITEMS` above 0 at `C8_SEEDS_NEEDED` seeds or more, executed acts per
+    person-season against the free arm's, and the controls `C8_ZERO` (0 in the held arm). A fail names which part. Reads only."""
+    above, na = [], []
+    for item in C8_ITEMS:
+        counts = [_c8_count(item, held["seeds"][sd]["stories"]["res"]) for sd in seeds]
+        if all(c is None for c in counts):
+            na.append(item)
+        elif sum(1 for c in counts if c) >= C8_SEEDS_NEEDED:
+            above.append(item)
+    rate = lambda r: sum(sum(r["seeds"][sd]["verbs"].values()) for sd in seeds) / (sum(r["seeds"][sd]["persons"] for sd in seeds) * seasons)
+    h, f = rate(held), rate(free)
+    zero = {k: sum(len(held["seeds"][sd]["stories"]["res"].get(k) or ()) for sd in seeds) for k in C8_ZERO}
+    fails = ([f"{len(above)} of {len(C8_ITEMS)} above 0 at {C8_SEEDS_NEEDED}+ seeds (needs {C8_ITEMS_NEEDED})"] if len(above) < C8_ITEMS_NEEDED else []) \
+        + ([f"executed per person-season {h:.3f} under {C8_SHARE} of the free arm's {f:.3f}"] if h < C8_SHARE * f else []) + [f"control {k} reads {n}, not 0" for k, n in zero.items() if n]
+    return (f"C8 a held world still moves ({len(seeds)} seeds): above 0 at {C8_SEEDS_NEEDED}+ seeds {len(above)} of {len(C8_ITEMS)} [{', '.join(above) or 'none'}; n/a: {', '.join(na) or 'none'}]; "
+            f"executed acts per person-season {h:.3f} entrenched, {f:.3f} free (ratio {h / f if f else float('nan'):.2f}, floor {C8_SHARE}); controls {', '.join(f'{k}={n}' for k, n in zero.items())} (must be 0) "
+            f"-> {'FAILS: ' + '; '.join(fails) if fails else 'meets the clause'}")
+
+
+def gate_lines(res: list, arms, seeds, seasons: int, with_null: bool) -> list:
+    """The gate block of `--stories` (B38.71): C7 to C13, one line each, `res` being `compare`'s return. A clause whose input does not exist in the tree prints `n/a` and says which."""
+    out = ["gate (B38.71, clauses C7 to C13 beside C0 to C6):"]
+    out.append(f"C7 it compounds: read per LOOP row by `--cascade <id> --draw-seeds <eight> --seasons 2` (a fork lift needs draw seeds, so it is not run in this block); keyed rows: {', '.join(CASCADES)}")
+    if "entrenched" in arms and len(arms) == 2 and arms[0] != arms[1]:
+        i = arms.index("entrenched")
+        out.append(clause_c8(res[i], res[1 - i], seeds, seasons))
+    else:
+        out.append("C8 a held world still moves: n/a (needs `--arms off entrenched --stories`)")
+    if with_null:
+        reads = [(arm_res["arm"], sum(sum(sd["null"]["null"].values()) for sd in arm_res["seeds"].values()), sum(sd["null"]["total"] for sd in arm_res["seeds"].values())) for arm_res in res]
+        bad = [a for a, n, _ in reads if n]
+        out.append("C9 no scene is still: " + "; ".join(f"arm {a} null={n} of {t} acts" for a, n, t in reads)
+                   + f" -> {'zero asserted: holds' if not bad else 'FAILS the asserted zero on ' + ', '.join(bad) + ' (a count above 0 once the `30_WR_D` section 3 carriers have landed; armed at B38.99)'}")
+    else:
+        out.append("C9 no scene is still: n/a (run with `--null-scenes`)")
+    out.append("C10 the pull is felt and resisted: n/a (arms `custom_off` and `custom_on` and shape E-10 are not built: `30_WR_G`, B38.23 is deferred)")
+    out.append("C11 an era can end, and not on a timer: n/a (E-11 has no reader: `world_q.era_turns` is not in the tree, so a RULE turn cannot be counted)")
+    out.append("C12 strands stay several and conclude: by reference, read by `strife --strands` (its strands block and its `strand_links: all` control); not recomputed here")
+    out.append("C13 regimes are more than one, and move: n/a (`--regimes` is not built: B38.18 is deferred)")
+    return out
+
+
+# ---------------------------------------------------------------------------------------------
 # CLI.
 # ---------------------------------------------------------------------------------------------
 
@@ -1998,11 +2370,12 @@ def main(argv=None) -> int:
                          "durable write (`null_scenes`, which owns the definition): `null_scenes "
                          "total=<n> null=<n> | <verb/class=n, ...>`. A reading, never a threshold. "
                          "Takes no --n, --arms, --draw-seeds, --remove or --executed-only; several "
-                         "--base-seed values may be named")
+                         "--base-seed values may be named. With --n and --arms it is instead the arm comparison's own block: `null_scenes` per arm and seed, read by clause C9 (B38.71)")
     ap.add_argument("--stories", action="store_true",
                     help="after each seed print the story count (B36.14, `stories`): per shape the count and the variants of its instances, the stories counted (`story_count`), and the first instance "
                          "of each shape rendered by `chronicle.render`; after the seeds the pooled rows (seeds with one or more, variant shares). With two arms, a line saying whether their counts are "
-                         "equal. A reading, no bar; nothing prints without it. Takes --n and --arms")
+                         "equal. B38.71 adds shapes E-01 to E-13 (E-07, E-09, E-10 and E-11 listed by reference or `n/a`) to each block and, after the arms, the gate block C7 to C13 (`gate_lines`; C8 needs `--arms off entrenched`, C9 `--null-scenes`). "
+                         "A reading, no bar; nothing prints without it. Takes --n and --arms")
     ap.add_argument("--world", choices=("realm", "valley"), default="realm",
                     help="the world the arms run: `realm` (`build_realm`, the default) or `valley` (`harness/valley.py::build`, a fixture, not canon; --cap is not read). Takes --n and --arms")
     ap.add_argument("--pin-rolls", metavar="BAND", choices=("Overwhelming", "Success", "Partial", "Failure"),
@@ -2011,24 +2384,46 @@ def main(argv=None) -> int:
     ap.add_argument("--null", action="store_true",
                     help="with --stories: also count the shapes over the log with every node's causes re-drawn by `edge_null` (`redrawn`, seeded by the world's seed); a shape that reads as often there "
                          "as on the log is coincidence of kinds, not a link")
+    ap.add_argument("--cascade", metavar="LOOP",
+                    help=f"the fork lift (B38.71, `fork_lift`) of one LOOP row of `hole_register.yaml` keyed in `CASCADES` ({', '.join(CASCADES)}): build --base-seed's realm once, fork it per --draw-seeds D, run each --seasons W seasons "
+                         "(at least 2: a is read in the first, b in the rest), group the forks by whether the row's first Event occurred, and print P(b | a) / P(b | not a) against its leave-one-fork-out spread. "
+                         "--draw-seeds and --seasons are required and have no default; takes no --n or --arms")
     ap.add_argument("--seat", metavar="PID",
                     help="with --stories: the same shapes over one person's ledger (`stories`' `seat`): a beat counts only if PID holds a claim deposited from it")
     args = ap.parse_args(argv)
 
+    standalone_null = args.null_scenes and args.arms is None          # B38.71: with --arms, --null-scenes is the comparison's own block
     if args.at is not None and args.remove is None:
         ap.error("--at belongs to --remove")
-    if (args.situations or args.control != "none") and (args.null_scenes or args.remove is not None or args.draw_seeds is not None):
+    if (args.situations or args.control != "none") and (standalone_null or args.remove is not None or args.draw_seeds is not None):
         ap.error("--situations and --control belong to the arm comparison (--n, --arms)")
     if (args.null or args.seat is not None) and not args.stories:
         ap.error("--null and --seat belong to --stories")
-    if (args.stories or args.world != "realm" or args.pin_rolls is not None) and (args.null_scenes or args.remove is not None or args.draw_seeds is not None):
+    if (args.stories or args.world != "realm" or args.pin_rolls is not None) and (standalone_null or args.remove is not None or args.draw_seeds is not None):
         ap.error("--stories, --world and --pin-rolls belong to the arm comparison (--n, --arms)")
     if args.world == "valley" and args.control != "none":
         ap.error("--world valley takes no --control (the flat control rebuilds the realm)")
-    if args.remove is None and not args.null_scenes and not (args.seat_impact or args.gate_arms) and len(args.base_seed) != 1:
+    if args.pin_rolls is not None and args.arms is not None and "entrenched" in args.arms:
+        ap.error("--pin-rolls and the entrenched arm both pin the ladder: name one")
+    if args.remove is None and not standalone_null and not (args.seat_impact or args.gate_arms) and len(args.base_seed) != 1:
         ap.error("several --base-seed values belong to --remove and --null-scenes; every other mode "
                  "takes one")
-    if args.null_scenes:
+    if args.cascade is not None:
+        if args.cascade not in CASCADES:
+            ap.error(f"--cascade {args.cascade!r} is no keyed LOOP row; keyed: {', '.join(CASCADES)}")
+        if args.draw_seeds is None:
+            ap.error("--cascade needs --draw-seeds: the fork lift has no default for the draw seeds, and none for the window (--seasons)")
+        if args.n is not None or args.arms is not None or args.null_scenes or args.remove is not None or args.executed_only:
+            ap.error("--cascade takes no --n, --arms, --null-scenes, --remove or --executed-only")
+        if len(set(args.draw_seeds)) != len(args.draw_seeds):
+            ap.error("--draw-seeds names a seed twice: the run is keyed by draw seed, so the repeat would silently collapse into one")
+        if args.seasons < 2:
+            ap.error("--cascade reads a in the first season and b in the seasons after it: --seasons is at least 2")
+        c = CASCADES[args.cascade]
+        res = fork_lift(build_realm(args.base_seed[0], args.cap), c.before, args.seasons, args.draw_seeds, c.a, c.b)
+        print("\n".join(cascade_lines(args.cascade, args.base_seed[0], args.seasons, args.draw_seeds, res)))
+        return 0
+    if standalone_null:
         if args.n is not None or args.arms is not None or args.draw_seeds is not None \
                 or args.remove is not None or args.executed_only:
             ap.error("--null-scenes takes no --n, --arms, --draw-seeds, --remove or --executed-only")
@@ -2119,7 +2514,7 @@ def _compare_cli(ap, args) -> int:
     for control in (("none", "flat") if args.control == "flat" else ("none",)):
         res = compare(args.arms, seeds, args.seasons, args.cap, executed=args.executed_only, with_overlaps=args.overlaps, control=control,
                       with_situations=args.situations, with_stories=args.stories, seat=args.seat, null=args.null, world=args.world,
-                      with_hash=args.control == "flat", strands_life=args.strands_life)
+                      with_hash=args.control == "flat", strands_life=args.strands_life, with_null=args.null_scenes)
         tag = "" if control == "none" else f" {control}"
         for i, arm_res in enumerate(res):
             arm = arm_res["arm"]
@@ -2146,13 +2541,15 @@ def _compare_cli(ap, args) -> int:
                 if args.stories:
                     sd = sr["stories"]
                     print(f"[arm {i}:{arm}{tag}] stories seed={seed}{'' if args.seat is None else f' seat={args.seat}'} count={sd['count']}")
-                    print("\n".join(story_lines(sd["res"])))
+                    print("\n".join(story_lines(sd["res"]) + listed_lines()))
                     if sd["null"] is not None:
                         print(f"[arm {i}:{arm}{tag}] stories null (edge_null, seed {seed}) seed={seed} count={story_count(sd['null'])}")
                         print("\n".join(story_lines(sd["null"])))
                     for sid, text in sd["seen"].items():
                         print(f"[arm {i}:{arm}{tag}] instance {sid} seed={seed}")
                         print("\n".join(f"    {l}" for l in text.splitlines()))
+                if args.null_scenes:
+                    print(f"[arm {i}:{arm}{tag}] seed={seed} {null_line(sr['null'])}")
                 if args.control == "flat":
                     print(f"[arm {i}:{arm}{tag}] hash seed={seed} {sr['hash']}")
                     hashes[(control, i, seed)] = sr["hash"]
@@ -2164,10 +2561,12 @@ def _compare_cli(ap, args) -> int:
                 print(f"[arm {i}:{arm}{tag}] pooled through {s}: {_fmt(cum)}")
                 if args.executed_only:
                     print(f"[arm {i}:{arm}{tag}] pooled executed through {s}: {_fmt_exec(ex_cum)}")
+            if args.null_scenes and len(seeds) > 1:
+                print(f"[arm {i}:{arm}{tag}] pooled {null_line(pool_null(sr['null'] for sr in arm_res['seeds'].values()))}")
             if args.stories and len(seeds) > 1:
                 got = [sr["stories"] for sr in arm_res["seeds"].values()]
                 print(f"[arm {i}:{arm}{tag}] pooled stories seeds={len(seeds)} count={sum(g['count'] for g in got)}")
-                print("\n".join(story_pool([g["res"] for g in got])))
+                print("\n".join(story_pool([g["res"] for g in got]) + listed_lines()))
                 if args.null:
                     print(f"[arm {i}:{arm}{tag}] pooled stories null count={sum(story_count(g['null']) for g in got)}")
                     print("\n".join(story_pool([g["null"] for g in got])))
@@ -2181,6 +2580,8 @@ def _compare_cli(ap, args) -> int:
                 print(f"arms {args.arms[0]} vs {args.arms[1]}{tag}: {'EQUAL' if same else 'DIFFER'} on every shape's story count at every seed")
             for seed, dn in res[0]["distance"].items():
                 print(f"verb-count L1 seed={seed} {args.arms[0]} vs {args.arms[1]}{tag}: distance {dn['arms']}" + (f" · noise {dn['noise']}" if "noise" in dn else ""))
+    if args.stories and args.control == "none":
+        print("\n".join(gate_lines(res, list(args.arms), seeds, args.seasons, args.null_scenes)))
     for (control, i, seed), h in hashes.items():
         if control == "flat":
             print(f"control flat vs none: seed={seed} hash {'EQUAL' if h == hashes[('none', i, seed)] else 'DIFFERS'} (arm {i}:{args.arms[i]})")

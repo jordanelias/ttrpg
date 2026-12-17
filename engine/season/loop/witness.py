@@ -26,10 +26,12 @@ from ..data.rosters import (
     PERSON_DIED, PROCEEDING_MOVES, PROCLAIMED, READ_TO_ADDRESSEE, RECORD_CONTENT, SITTING_CLAIMS, SITTING_PREDICATES, SITTING_SOURCE, TERMS_SUPPLIED_BY, UNDEPOSITED_KINDS,
     WITNESS_CHANNELS, require_member, roster,
 )
+from ..data.rosters import ACCOUNT_KIND, ACCOUNT_SAID_KEY     # B26.07: an account's kind and the key its `Said` rides under
 from ..data.rosters import TOLD_ON_KINDS, check_told_on_kinds     # B25.06: the kinds an act's `said` is told on, beside the telling's own
 from ..data.verbs import (CITED_KEY, CITES_KEY, CONCLUDED_KEY, CONCLUDED_STEM, CONCLUSION_KIND, EMITTED_KINDS, IN_CONFIDENCE_KEY, KIND_VERB, QUANTITY_STEMS,
                           VERB_TABLE)
-from ..data.verbs import EVENT_KINDS, PLEDGE_SOURCED, WRIT_ANSWERS
+from ..data.verbs import EVENT_KINDS, CHOICE_SOURCED, PLEDGE_SOURCED, TOPIC_OPERAND, WRIT_ANSWERS     # B26.01: which rows carry a questioning, and the topic an interview carries
+from ..data.rosters import QUESTIONED_ABOUT, QUESTIONING_KEY
 # ⚠ `04:178` lists WITNESS's reads as the log, the presence cache, the channel predicates and the act
 # store. Refraction (v9 IN-15, H-201) is asker-first -- it grades what THIS holder believes -- so its rule lives
 # in `queries/person_q.py` (B11.21, D-74: `ledger_weigh` and `refracted_confidence` moved there; this step imports nothing from `decision/`);
@@ -43,12 +45,14 @@ from ..data.verbs import EVENT_KINDS, PLEDGE_SOURCED, WRIT_ANSWERS
 # and the TELLER'S held affiliations (`Person.conviction`), which the `may read` cell does not list. Read
 # only when `regime_gain` is not 0, so the control reads nothing new. Kept on the WITNESS side, not in
 # `decision/` (`refracted_confidence` takes no world-derived number: `decision/` stays an island, AX-2).
+# v12 B26.07 (the account's told deposit) reads `rec.subject_matter` off the RECORD store, through `newly_held`, beyond "this tick's log, presence cache, channel
+# predicates, the act store" -- the same Record-content read the content deposit already makes (position 15). A CONVENTION exceedance; the deposit still ends in `_deposit`.
 # CONVENTION, no scan reads this step's person reads; AX-7's governors are widened by hunk H-L0-11.
 from ..epistemic import (CHANNEL_PREDICATES, RUNG_EXISTS, SEEN_PREDICATE, found_places, _public_edge_ends, act_refs, changes_only_held_claims,
                          claim_subjects, deposit_anchor, deposit_holder_on, held_claim_ids, hold_holder_news, holds_trail, live_channels,
-                         non_anchor_subjects, notice, notice_on, observers_for, seen_of, seen_showing, seen_subject)
+                         connects, non_anchor_subjects, notice, notice_on, observers_for, seen_showing, seen_subject, shown_terms)
 from ..queries import cache, world_q
-from ..queries.person_q import HELD_BY_PREDICATE, LedgerReader, addressed_to, addressees_of, conflict, content_value, drifted, ledger_weigh, refracted_confidence   # `content_value`: moved to person_q at B11.71, still importable from here
+from ..queries.person_q import HELD_BY_PREDICATE, LedgerReader, addressed_to, addressees_of, conflict, content_value, ledger_weigh, lossy_copy, refracted_confidence   # `content_value`: moved to person_q at B11.71, still importable from here
 from ..queries.world_q import hold_force
 from ..state.attribution import event_by_id, actor_of, anchor_of, causing_act
 from ..state.carriers import Claim, Event, Said
@@ -266,33 +270,16 @@ def _told_value(w, pid: str, e: Event, held, told_hash: str = None, stem: str = 
     sel = int(told_hash, 16)
     if stem is None:
         stem = str(held.predicate).partition(":")[0]
-    if stem == RECORD_CONTENT.get("predicate") and isinstance(held.value, tuple):
-        addressee = RECORD_CONTENT.get("addressee")
-        mapping = dict(held.value)
-        to_ids = mapping.get(addressee)
-        # §A.10.1: exactly one dropped, never the last, never an id that is not there, never
-        # THIS hearer's own id if they are named in `to` -- "a rumour can never relieve you of a
-        # duty, only mislead you about whose company you are in."
-        if isinstance(to_ids, tuple) and len(to_ids) > 1:
-            candidates = [i for i, tid in enumerate(to_ids) if tid != pid]
-            if candidates:
-                drop = candidates[sel % len(candidates)]
-                new_to = tuple(tid for i, tid in enumerate(to_ids) if i != drop)
-                return tuple((k, new_to if k == addressee else v) for k, v in held.value)
-        return held.value  # one addressee, or none at all -- §A.10.1's floor; nothing droppable
+    # v12 B26.07: THE SHAPE DISPATCH -- one dropped `to` id (§A.10.1) or one drifted amount (§A.10.2), else verbatim -- is `person_q.lossy_copy`,
+    # shared with the written copy (`create_record`'s `account`). What is the HEARER'S alone stays here: his own id is never dropped (`spare`),
+    # and B11.55 (`16_PESSIMIST_SC_E` edit 1): A HEARER WHO HOLDS THE FIGURE FIRSTHAND HEARS IT AS HE HOLDS IT (`knower_hears_true`; `False` is
+    # the control, the drifted copy). The copy is then his own claim and the exact-triple guard at the deposit drops it.
     if isinstance(held.value, (int, float)) and not isinstance(held.value, bool) and stem in QUANTITY_STEMS:
-        # §A.10.2's three clauses live once, in `queries/person_q.py::drifted` (v11 CR-27: the liar's false
-        # number is the same rule), and this branch is its caller. ONLY AN AMOUNT IS GARBLED (v12 B11.51, `16_PESSIMIST_FI_A`
-        # edit 2; D-44, D-45: a rumour may lose the doer, not replace him): `data/verbs.py: QUANTITY_STEMS`.
-        # B11.55 (`16_PESSIMIST_SC_E` edit 1): A HEARER WHO HOLDS THE FIGURE FIRSTHAND HEARS IT AS HE HOLDS IT (`knower_hears_true`;
-        # `False` is the control, the drifted copy below). The copy is then his own claim and the exact-triple guard at the deposit drops it.
         own = [c for c in w.persons[pid].ledger
                if c.firsthand and c.subject == held.subject and c.predicate == held.predicate]
         if own and w.fixtures.get("knower_hears_true"):
             return LedgerReader(own).belief_among().value
-        return drifted(held.value, w.fixtures.get("told_drift_band"), sel)
-    # any other numeric value (an existence reading stored as 0/1) falls through and is deposited as held
-    return held.value  # nothing either mechanism can act on -- deposited verbatim, honestly
+    return lossy_copy(held.value, stem, sel, w.fixtures.get("told_drift_band"), pid)
 
 
 def _told_pairing(e: Event, pairing):
@@ -609,6 +596,11 @@ def witness(self, token: Token, events: list[Event]) -> int:
     # Seeds the cache `_ch_co_located` reads; the predicate would otherwise rebuild it per
     # (event, person).
     cache.presence_index(w)
+    # B98.06: a finder's `why` looks the antecedent claim up in the deposit index INSIDE the parallel map (`_found_claims`, the one in-map reader), so it is built here,
+    # before it (`cache.deposit_index` returns a prebuilt index in the map) -- only where a finder will run (`self.findings`, the found deposit's own gate below); the fan's
+    # pre-map reads build it lazily. At `connection_chance` 0.0 (`epistemic.connects`) nothing asks it and nothing is built.
+    if self.findings and connects(w):
+        cache.deposit_index(w)
     # B11.66 (`18_DETERMINISM_notice_is_a_draw`, D-74 B): THE NOTICE DRAW'S BARRIER MAPS, built here beside the presence index and ONLY AT `notice_arm: on` (at `off` nothing below
     # reads them and the barrier is the one before the item). `notice` (epistemic.py) reads the two maps and computes no pool of its own; WITNESS does not compute them either.
     notice_arm = notice_on(w)
@@ -742,10 +734,20 @@ def witness(self, token: Token, events: list[Event]) -> int:
     # deposited -- *something happened here and I know nothing about it* is `R8.5`'s document
     # holder exactly.
     seen_by: dict = {}
+    # v12 B26.15: WHERE THE CREDITED CHANNEL WOULD SUPPLY THE HAND AND NO ADMITTING CHANNEL SHOWS IT (`epistemic.shown_terms`, the union `seen_of` reads: a Partial watch,
+    # `_terms_surveil`, with no other channel naming who), the pair is deposited as a Partial notice is -- the deed and not the hand. R04.c7: decided on the UNION, not
+    # the credited channel alone, so a second channel that shows the hand (a knot partner's) is never lost to the credited one's mask. Read here, before the parallel
+    # map, for `seen_by`'s reason (the masks read barrier caches). The union is computed ONCE per fan entry and serves both reads (`seen_of` is `seen_showing` over it);
+    # no `total` guard is needed: there `shown_terms` returns every `observation_terms` member, and `HAND_TERM` is one (refused at import otherwise).
+    hand_masked: set = set()
     for pid, e, _ch in fan:
+        shown = shown_terms(w, e, pid, mode)
+        if HAND_TERM in TERMS_SUPPLIED_BY[_ch] and HAND_TERM not in shown:
+            hand_masked.add((pid, e.id))
         subj = seen_subject(w, e, pid, mode)
         seen_by[(pid, e.id)] = (None if subj is None
-                                else (subj, seen_of(w, e, self.act_of.get(e.id), pid, mode, frozenset((HAND_TERM,)) if noticed.get((pid, e.id)) == NOTICE_PARTIAL else frozenset())))
+                                else (subj, seen_showing(w, e, self.act_of.get(e.id), pid,
+                                                         shown - (frozenset((HAND_TERM,)) if noticed.get((pid, e.id)) == NOTICE_PARTIAL else frozenset()))))
     # THE DEPOSIT RULE'S TRIGGER (plan position `15`, r2 `02` §A.9): *a held document is a held
     # belief.* A person who COMES TO HOLD a Record this season -- the Record is named in an Event's
     # `changes[]` and its live `hold` opened at this tick -- learns what it says. Resolved per EVENT
@@ -1012,10 +1014,12 @@ def witness(self, token: Token, events: list[Event]) -> int:
         ungraded = _ungraded(VERB_TABLE.get(getattr(self.act_of.get(e.id), "verb", None)))
         # B11.58 (CP-T06-09): a channel that shows `who` files a covered deed under the actor, not the alias (`deposit_anchor`).
         # B11.66: A PARTIAL NOTICE KEEPS THE DEED AND NOT THE HAND (`_found_claims`' Partial shape): the anchor is not filed under the actor and the claim about the anchor is dropped.
-        hand_seen = HAND_TERM in TERMS_SUPPLIED_BY[channel] and noticed.get((pid, e.id)) != NOTICE_PARTIAL
+        # v12 B26.15: AND A CHANNEL WHOSE OWN MASK WITHHELD THE HAND (`hand_masked`, above) keeps the deed and not the hand, the same shape.
+        masked = noticed.get((pid, e.id)) == NOTICE_PARTIAL or (pid, e.id) in hand_masked
+        hand_seen = HAND_TERM in TERMS_SUPPLIED_BY[channel] and not masked
         subjects = (() if only is not None or e.kind in UNDEPOSITED_KINDS else
                     claim_subjects(w, e, claim_rule, act_refs(self.act_of.get(e.id)), deposit_anchor(w, e, hand_seen)))
-        if not hand_seen and noticed.get((pid, e.id)) == NOTICE_PARTIAL:
+        if masked:
             subjects = non_anchor_subjects(subjects, anchor_of(w, e))
         for n, subj in enumerate(subjects):
             if ungraded and _holds_live(w, p, subj, e.kind, True):
@@ -1069,6 +1073,22 @@ def witness(self, token: Token, events: list[Event]) -> int:
                 if refracting:
                     xc = _refract(xc, p, channel, gain, prior_act, prior_weigh, cfx)
                 _deposit(p, xc, e)
+        # B26.01 (`19_LACUNA_questioning_has_an_approach_and_a_cost` R-19-10; R-08, suspects react with no player present): THE QUESTIONED LEARN THEY WERE ASKED. An admitted act of a row that
+        # carries a `questioning` (`choice_sourced`; read off the row's choices, never a verb name) leaves the man it questioned (the row's `counterparty:` operand) one firsthand claim,
+        # `(questioner, questioned_about, <the question's subject>)`, with the act's own `when`, through the observation deposit (`observation_deposit_mode`: `none` deposits nothing, the control).
+        # The topic is the one the act carried (`on`, as `world_q.asked_questions` reads it), else himself. The general presence deposit already gives him `(his rung, seen, Seen(who=questioner))`
+        # and `(himself, interview.asked, True)`; neither names the question's subject, and the first is about a rung, not the questioner. A refusal deposits nothing (nobody was asked).
+        # De-duplicated on `(questioner, questioned_about)` through `seen_obs`, as every observation is.
+        asking = self.act_of.get(e.id)
+        if (obs_mode != "none" and only is None and asking is not None and QUESTIONING_KEY in CHOICE_SOURCED.get(asking.verb, ())
+                and asking.actor != pid and binding_from_act(asking).get(VERB_TABLE[asking.verb].counterparty) == pid):
+            qrow = VERB_TABLE[asking.verb]
+            asked_kinds = {k for ks in qrow.emits_by_degree.values() for k in ks}      # the kinds of an act that was folded and asked him: a refusal, a lost draw or a fold's own `act.ineligible` is none of them
+            seen_obs = seen_obs_by_pid.setdefault(pid, set())
+            if e.kind in asked_kinds and (asking.actor, QUESTIONED_ABOUT) not in seen_obs:
+                seen_obs.add((asking.actor, QUESTIONED_ABOUT))
+                topic = (asking.payload.get(TOPIC_OPERAND) if isinstance(asking.payload, dict) else None) or pid
+                _deposit(p, Claim(H(w.world_seed, w.tick, pid, f"questioned:{asking.id}"), pid, asking.actor, QUESTIONED_ABOUT, topic, w.tick, src, conf, "own", self.lap), e)
         # `W-B`. THE SECOND DEPOSIT: ONE CLAIM PER READ THE FOLD MADE, IN THE `requires`
         # VOCABULARY. `Observation` is `(subject, predicate, value)` and so is `Claim`; its
         # own docstring says an Observation *"is what a Claim would be if the reader wrote
@@ -1428,6 +1448,29 @@ def witness(self, token: Token, events: list[Event]) -> int:
                         if regime:
                             dc = _credit(w, dc, pid, _act.actor, regime, conf)
                         _deposit(p, dc, e)
+        # v12 B26.07 (`14_VERBS_MATERIAL_D` §2): A PERSON WHO CAME TO HOLD AN ACCOUNT LEARNS WHAT IT SAYS WITH ITS WRITER ON THE CHAIN -- the told
+        # channel's case for a paper. The fourth deposit above gave him `content:account` with no attribution, by design; this is the `Said` the
+        # paper carries, as a `told_by` claim whose chain is the paper's own (`_account_of` closed it with the writer), read off the Record and never
+        # off the act store, through the told channel's guard (one origin is one witness), refraction and credit (the teller is the writer, the
+        # chain's last hop). The writer himself, holding his own paper, learns nothing from it. Read as written: no second lossy copy.
+        for holder, rec in ((newly_held.get(e.id) or {}) if only is None else {}).values():
+            _acct = rec.subject_matter.get(ACCOUNT_SAID_KEY) if holder == pid and rec.kind == ACCOUNT_KIND else None
+            if not isinstance(_acct, dict) or not _acct.get("chain") or _acct["chain"][-1] == pid:
+                continue
+            _said = Said(**_acct)
+            if str(_said.predicate).partition(":")[0] in LEDGER_DERIVED_STEMS:
+                continue
+            _chain = tuple(_said.chain)
+            if any(c.subject == _said.subject and c.predicate == _said.predicate and c.value == _said.value
+                   and (not c.chain or c.chain[0] == _chain[0]) for c in p.ledger):
+                continue
+            ac = Claim(H(w.world_seed, w.tick, pid, f"account:{e.id}:{rec.id}"), pid, _said.subject, _said.predicate, _said.value, w.tick,
+                       "told_by", _said.confidence, "own", self.lap, chain=_chain)
+            if refracting:
+                ac = _refract(ac, p, channel, gain, fx=cfx)
+            if regime:
+                ac = _credit(w, ac, pid, _chain[-1], regime, conf)
+            _deposit(p, ac, e)
         if len(p.ledger) > cap:
             _cap(p)
     # B24p.22: A DEPOSIT BESIDE THE FAN'S AND THE FINDER'S -- WHAT A SITTING SHOWED, INTO THE OWN LEDGER OF EACH PERSON IN ITS ROOM (V2 p2 §J). One sitting is read once, off the first of
