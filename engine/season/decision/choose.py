@@ -158,7 +158,7 @@ def _bounded(v: float, clamp: bool) -> float:
 
 
 def stance_referent(p: Person, c: Candidate, fx: "Fixtures", memo: Optional[dict] = None) -> str:
-    """The id `_stance_arm` regards for `c`, the one owner of that substitution (the stance voice in `score_parts` names the same person): the subject, or at
+    """The id `_stance_arm` regards for `c`, the one owner of that substitution: the subject, or at
     `stance_polarity` `beneficiary` the person the act is done FOR, or the first holder of an Office subject, or the second side of a Record subject.
     A `memo` caches the seat's named holders under `("holders", seat)`: they depend on `p`'s ledger and the seat alone, so a fan of candidates on one seat reads them once."""
     own = subject = c.subject or ""
@@ -474,7 +474,7 @@ def duty_term(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Optiona
 
 
 def occasion_of(p: Person, c: Candidate, q: Optional[Question], fx: "Fixtures") -> Optional[tuple]:
-    """THE ONE MATCHER OF A CANDIDATE TO THE OCCASION IT ANSWERS (v14 B48.03; `occasion_term` and `score_parts` both call it): the first `(id, name)` on `q.occasions` whose
+    """THE ONE MATCHER OF A CANDIDATE TO THE OCCASION IT ANSWERS (v14 B48.03; `occasion_term` calls it): the first `(id, name)` on `q.occasions` whose
     `rosters.yaml: rosters.occasion_answers` row lists `c.verb` and whose id sits in the candidate's `slot` (`c.subject` for `subject`, else the operand of that name)
     and, for a row with `needs: shortfall`, about whose id his OWN ledger holds a live shortfall claim (`data/requires.py::SHORTFALL_PREDICATE`, over the window
     `Fixtures.estimate_window_seasons` that `stability`'s callers read: the claim about the candidate's own referent, never the question's). Returns `(id, name, steps)`,
@@ -536,7 +536,7 @@ def score_total(terms: tuple) -> float:
 
 
 def chosen_values(c) -> tuple:
-    """`(key, value)` for each CHOICE VALUE the candidate's operands carry (`choice_sourced` keys, B10.56): the one reader, for `score_terms` and `score_parts`.
+    """`(key, value)` for each CHOICE VALUE the candidate's operands carry (`choice_sourced` keys, B10.56): the one reader, for `score_terms`.
     Read through `data/verbs.py::choice_values`, so a telling's `said` is a choice only where it was fanned over several claims, and its value is then the claim."""
     ops = c.operands or {}
     return tuple((k, ops[SAID_KEY] if k == SAID_KEY else v) for k, v in choice_values(c.verb, ops))
@@ -544,7 +544,7 @@ def chosen_values(c) -> tuple:
 
 def choice_lean(key: str, value, axis: str) -> float:
     """THE LEAN OF ONE CHOICE VALUE ON AN AXIS: a claim a telling passes on (`said`) leans as the deed it is (`person_q.deed_align`, so the teller's weights over it are
-    `deed_valence`); every other value is its `choice:<key>=<value>` cell (`data/verbs.py::align_choice`). The one reader, for `score_terms` and `score_parts`."""
+    `deed_valence`); every other value is its `choice:<key>=<value>` cell (`data/verbs.py::align_choice`). The one reader, for `score_terms`."""
     return deed_align(value, axis) if key == SAID_KEY else align_choice(key, value, axis)
 
 
