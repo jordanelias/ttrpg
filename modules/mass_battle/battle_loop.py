@@ -424,7 +424,7 @@ def run_battle(unit_a, unit_b, max_ticks=18, on_window=None):  # [canonical: mas
         # "checked against Discipline". This is that check, at the scale run_battle already commits damage at
         # (above, dmg_a/dmg_b — NOT the multi-unit loop's cross-pair post-processing (`systems/mass_battle/sim/multi.py`)). A unit flagged shocked
         # this tick (result["shocked_a"/"shocked_b"], OR-accumulated over every engaged pair/sub-phase) rolls
-        # discipline_check_cascade (Ob 1); on FAIL (does not resist), the damage it received this tick erodes
+        # discipline_check_cascade (Ob 1, named in the trace as kind='shock'); on FAIL (does not resist), the damage it received this tick erodes
         # morale by the SAME formula the multi-unit loop's freed_attacker path uses (erosion = dmg /
         # (agg_discipline x command), via cascade_morale_hit). The sibling CHARGE-shock branches in
         # resolve_engagements are a different mechanism. MB_ENVELOP_SHOCK-gated defensively (shocked_a/b can
@@ -435,7 +435,7 @@ def run_battle(unit_a, unit_b, max_ticks=18, on_window=None):  # [canonical: mas
                 if not _shocked or u.routed or u.disordered:
                     continue
                 _sdisc = u.agg_discipline()
-                if _sdisc > 0 and u.command > 0 and not discipline_check_cascade(u):
+                if _sdisc > 0 and u.command > 0 and not discipline_check_cascade(u, tick=t):
                     u.cascade_morale_hit(_dmg / (_sdisc * u.span()))   # the commander's span: the hit is army-wide (27A-5)
 
         # Rout check AFTER both erosions applied — per-subunit, then derive the unit rout

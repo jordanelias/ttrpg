@@ -300,7 +300,7 @@ def _counted(inp, board) -> tuple:
 
 def _lever(inp, st) -> float:
     """THE BOARD ON THE CLOSING DRAW'S LEVERAGE CHANNEL (HEAR_B "How a sitting runs" 4; A-25): one `proof_level` per whole unit of the standing weight toward
-    `for` (rounded half up) less one per whole unit toward `against` -- `roll.standing_levels`, the same counter the roll's own exhibits are read with (B24.21: the net was once truncated here, two ladders for one quantity). The standing weight is the board's items and the matter's filed exhibits together (`_counted`; B24.20: the exhibits' `proofs` levels reach a sitting's
+    `for` (nearest whole, an exact half down) less one per whole unit toward `against` -- `roll.standing_levels`, the same counter the roll's own exhibits are read with (B24.21: the net was once truncated here, two ladders for one quantity). The standing weight is the board's items and the matter's filed exhibits together (`_counted`; B24.20: the exhibits' `proofs` levels reach a sitting's
     close, as they reach the single roll). It reaches the leverage and never the obstacle: nothing favourable is subtracted. `0.0` for an empty board and an empty case file, whatever the settings."""
     D = inp.dials
     n_for, n_against = standing_levels(_counted(inp, st.board), "for")      # the roll's own counter (B24.21): one rounding for one quantity

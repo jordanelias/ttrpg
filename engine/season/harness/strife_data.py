@@ -16,7 +16,7 @@ port, so its path is anchored here from `HARNESS_DIR` and `files.py` does not na
 from __future__ import annotations
 
 from ..data.files import HARNESS_DIR
-from ..data.rosters import load_yaml
+from ..data.rosters import load_yaml, roster
 from ..data.verbs import EVENT_KINDS, VERB_TABLE
 from ..queries import world_q
 
@@ -47,8 +47,8 @@ def load_moves(path=STRIFE_MOVES_YAML) -> tuple:
         bad_needs = set(r.get("needs", ())) - needs_vocabulary
         if bad_needs:
             raise ValueError(f"strife_moves.yaml: {code} has needs {sorted(bad_needs)} outside side/office/context")
-        if not r["kinds"] and not r.get("gap"):
-            raise ValueError(f"strife_moves.yaml: {code} has no kinds and states no gap")
+        if not r["kinds"] and not (r.get("gap") or r.get("reading")):
+            raise ValueError(f"strife_moves.yaml: {code} has no kinds and states neither a gap nor a reading")
         if not isinstance(r.get("ends", 0), int) or r.get("ends", 0) < 0:
             raise ValueError(f"strife_moves.yaml: {code} has `ends` that is not a count")
     total = sum(r.get("ends", 0) for r in rows)
@@ -69,6 +69,10 @@ def load_moves(path=STRIFE_MOVES_YAML) -> tuple:
             raise ValueError(f"strife_moves.yaml: signature {g} names verb {cv!r} not in verb_table.yaml")
         if "victim_held" in g and not isinstance(g["victim_held"], bool):
             raise ValueError(f"strife_moves.yaml: signature {g} has `victim_held` that is not a boolean")
+        if "office" in g and not isinstance(g["office"], bool):
+            raise ValueError(f"strife_moves.yaml: signature {g} has `office` that is not a boolean")
+        if "via" in g and g["via"] not in roster("role_templates"):
+            raise ValueError(f"strife_moves.yaml: signature {g} has `via` outside the role templates {sorted(roster('role_templates'))}")
         if "attacker" in g and g["attacker"] not in sides:
             raise ValueError(f"strife_moves.yaml: signature {g} has attacker outside {sorted(sides)}")
     return tuple(rows), tuple(sigs)

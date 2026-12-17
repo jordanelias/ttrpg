@@ -2140,6 +2140,9 @@ class Change:
     ending: tuple = ()
     # S-R04.c6.01: THE READS A DECLINED CHANGE GIVES AS ITS REASON (`declined`); the fold puts them on the act's refusal Event beside the reads that admitted it. `()` on a change that writes.
     why: tuple = ()
+    # B27.34: THE EVENTS THE WRITE WAS OCCASIONED BY, beyond the act and its scene's occasion -- ids the log already holds, which the fold appends to the success Events' `causes`
+    # (`loop/resolve.py::_fold`). `()` for every effect that cites none, so those Events are byte-identical. The gate does not read it.
+    causes: tuple = ()
 
     def __post_init__(self) -> None:
         # H-141: `_fold` reads an EMPTY `earned` set as "every declared kind", so one named subject

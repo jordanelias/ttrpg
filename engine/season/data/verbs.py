@@ -30,14 +30,14 @@ from typing import Optional
 from . import files, rosters as _rosters
 from ...substrate.descriptors import ATTRIBUTES, CAPABILITIES
 from ..gaps import Forbidden, InstrumentDefect, Ungraded, Unspecified
-from .arrangements import ARRANGEMENTS, _DISPOSES_LITERALS, kinds_of
+from .arrangements import ARRANGEMENTS, CONTEXT, _DISPOSES_LITERALS, kinds_of
 from .matrix import MATRIX, Step
 from .requires import (
     CELL_STEMS, KNOWN_PERSON_OPERANDS, RECORD_SOURCED_OPERANDS, REQUIRES_OPERANDS, SHORTFALL_SOURCED_OPERANDS, STOCK_SOURCED_OPERANDS, VIA, AllOf, Basis, Existence, Relation,
     ScalarThreshold, TypedRequires, WITH_STEM, build_typed_requires,
 )
 from .rosters import (
-    AMOUNT_SHARE_KEY, AMOUNT_SHARES, COMMANDER_ACTION_KEY, COUNTERPARTY_KINDS, COVERT_KINDS, DONE_TO_HOLDER, DEGREE_BANDS, DOER_SUBJECT_KINDS, DIFFICULTY_LEVELS, LOOK_READS, DOMINANCE_KINDS, BOOKKEEPING_VERBS, CONTEST_OWED, FOLD_KINDS, MANAGEMENT_ORDERS, LOGGED_KINDS, GRADED_TASKS, MARCH_POSTURE_KEY, MARCH_POSTURES, PROCEEDING_MOVES, ORDER_RETREAT_AT, ORDER_RETREAT_KEY, ORDER_ROLE_KEY, ORDER_ROLES, PERSON_DEMANDED, PROCLAIMED, PURSUIT_AXES, WINDOW_KINDS, PURSUITS, READ_TO_ADDRESSEE, RECORD_KINDS, REFERENT_CLASSES, RELEASABLE_KINDS,
+    ACTOR_DEED_KINDS, AMOUNT_SHARE_KEY, AMOUNT_SHARES, COHORT_MOVES, COMMANDER_ACTION_KEY, COUNTERPARTY_KINDS, COVERT_KINDS, DONE_TO_HOLDER, DEGREE_BANDS, DOER_SUBJECT_KINDS, DIFFICULTY_LEVELS, LOOK_READS, DOMINANCE_KINDS, BOOKKEEPING_VERBS, CONTEST_OWED, FOLD_KINDS, MANAGEMENT_ORDERS, LOGGED_KINDS, GRADED_TASKS, MARCH_POSTURE_KEY, MARCH_POSTURES, PROCEEDING_MOVES, ORDER_RETREAT_AT, ORDER_RETREAT_KEY, ORDER_ROLE_KEY, ORDER_ROLES, PERSON_DEMANDED, PROCLAIMED, PURSUIT_AXES, WINDOW_KINDS, PURSUITS, READ_TO_ADDRESSEE, RECORD_KINDS, REFERENT_CLASSES, RELEASABLE_KINDS,
     RESTRAINT_KINDS, FABRIC_NEWS, STANDING_OCCASION_OPENED_BY, STRIFE_KINDS, TALLY_AXES,
     SCRUPLE_OVERRIDDEN, check_clock_kinds, is_event_kind, refusing_pole,
     RECORD_CLASS, STRATA, TENURE_KINDS, THREAD_OPERATIONS, UNDEPOSITED_KINDS, WORKS_VERBS, collection_class, load_yaml, record_qualifier, require_member, roster,
@@ -774,7 +774,8 @@ def _check_resolution_classes(rows: dict) -> None:
     findings = frozenset(roster_map("inquiry_modules", "findings"))
     bad = [f"`{name}` names {v!r}, which is no verb row"
            for name, members in (("bookkeeping_verbs", BOOKKEEPING_VERBS), ("contest_owed", CONTEST_OWED),
-                             ("management_orders", MANAGEMENT_ORDERS))     # B34.10 (A-104): a management order is a verb row
+                             ("management_orders", MANAGEMENT_ORDERS),     # B34.10 (A-104): a management order is a verb row
+                             ("cohort_moves", COHORT_MOVES))                # B38.82 (A-56): a heavy move of the common people is a verb row
            for v in members if v not in rows]
     bad += [f"`bookkeeping_verbs` {v!r} has no `why:` line" for v, r in BOOKKEEPING_VERBS.items()
             if not (isinstance(r, dict) and str(r.get("why") or "").strip())]
@@ -2235,6 +2236,14 @@ def _check_doer_subject_kinds(kinds, deed_kinds) -> frozenset:
         "B42.11 -- a kind no row emits is the doer's claim of nothing; the roster would read as built and change no reading")
 
 
+def _check_actor_deed_kinds(kinds, deed_kinds) -> frozenset:
+    """B27.29 (`rosters.yaml: kinds_about_the_actor`): every member is a DEED kind the verb table emits -- a misspelled or refusal kind would leave `claim_subjects` depositing the failed impeachment about the accused."""
+    return _check_deed_kinds(
+        kinds, deed_kinds, "`kinds_about_the_actor` {bad} are not deed kinds the verb table emits",
+        "rosters.yaml -- kinds_about_the_actor",
+        "B27.29 -- a kind no row emits is a deed of nobody; the roster would read as built and change no reading")
+
+
 def _check_counterparty_kinds(kinds, deed_kinds) -> frozenset:
     """B27.03 (`rosters.yaml: counterparty_kinds`): every member is a DEED kind the verb table emits -- a misspelled or refusal kind would leave `PAIRED_KINDS` as it was and the roster as built."""
     return _check_deed_kinds(
@@ -2262,6 +2271,7 @@ def _check_tally_axes(axes, event_kinds) -> dict:
 _check_covert_kinds(COVERT_KINDS, DEED_KINDS)
 _check_done_to_holder(DONE_TO_HOLDER, DEED_KINDS, KIND_VERB)
 _check_doer_subject_kinds(DOER_SUBJECT_KINDS, DEED_KINDS)
+_check_actor_deed_kinds(ACTOR_DEED_KINDS, DEED_KINDS)
 _check_counterparty_kinds(COUNTERPARTY_KINDS, DEED_KINDS)
 _check_tally_axes(TALLY_AXES, EVENT_KINDS)
 _check_strife_kinds(STRIFE_KINDS, EVENT_KINDS)
@@ -3003,6 +3013,30 @@ if DETAINEE_CLASS not in REFERENT_CLASSES:
 # (`interrogate`: `determine`), so the stamp offers a prisoner only to a holder of a seat granting one.
 DETAINEE_REMIT_ACTS = _remit_acts_of_class(DETAINEE_CLASS)
 
+# B32.24 (VB-B commit B2 [ASSUMPTION; medium; Jordan to correct; revert: `determine`'s `referent_class: Matter` alone, drop the term in `questions_for` and the roster value]): A PERSON ON THE DOCKET OF A FIRED SITTING
+# BEFORE THE ASKER'S BENCH, `Detainee`'s shape -- no collection, stamped by name by `queries/world_q.py::parties_before`, refused at import off `rosters.yaml: referent_classes`. `determine` declares it.
+PARTY_CLASS = "Party"
+if PARTY_CLASS not in REFERENT_CLASSES:
+    raise Forbidden(f"{PARTY_CLASS!r} is not a `rosters.yaml: referent_classes` value", "rosters.yaml",
+                    needs="the sitting-party class in the closed roster",
+                    law="B32.24 -- a class stamped by name must be one the roster declares")
+# S-R04.c3.02 (B27.32 [ASSUMPTION; medium; Jordan to correct; revert: delete the value, `warrant` and the term]): A PERSON A LIVE DOCKET ITEM NAMES, BEFORE A BENCH THE ASKER SITS ON, `Party`'s shape -- no collection, stamped by name by
+# `queries/world_q.py::accused_before`, refused at import off `rosters.yaml: referent_classes`. `warrant` declares it.
+DOCKETED_CLASS = "Docketed"
+if DOCKETED_CLASS not in REFERENT_CLASSES:
+    raise Forbidden(f"{DOCKETED_CLASS!r} is not a `rosters.yaml: referent_classes` value", "rosters.yaml",
+                    needs="the docketed-accused class in the closed roster",
+                    law="B27.32 -- a class stamped by name must be one the roster declares")
+# B32.25 (VB-B commit B3 [ASSUMPTION; medium; Jordan to correct; revert: `pardon`'s `referent_class` back to none, drop the term and the roster value]): A PERSON UNDER A LIVE RESTRAINT ON A SEAT THE ASKER HOLDS,
+# stamped by name by `queries/world_q.py::restrained_on_seats`; `pardon` declares it. `Detainee` stays `detain`-only, for `interrogate`.
+RESTRAINED_CLASS = "Restrained"
+if RESTRAINED_CLASS not in REFERENT_CLASSES:
+    raise Forbidden(f"{RESTRAINED_CLASS!r} is not a `rosters.yaml: referent_classes` value", "rosters.yaml",
+                    needs="the restrained-on-a-seat class in the closed roster",
+                    law="B32.25 -- a class stamped by name must be one the roster declares")
+# The remit acts a seat exercises on a `Restrained` person: the union over the rows declaring the class (`pardon`: `determine`), so the stamp offers him only to a holder of a seat granting one.
+RESTRAINED_REMIT_ACTS = _remit_acts_of_class(RESTRAINED_CLASS)
+
 # v11 CR-87 (the WAR context of `rosters.yaml: violence_contexts`): A PERSON OF A FACTION AT WAR WITH THE ASKER'S,
 # `Detainee`'s shape -- no collection, stamped by name by the standing occasion `queries/world_q.py::enemies_heard`,
 # and refused at import off `rosters.yaml: referent_classes`. No row declares it; the `fight` decline reads it.
@@ -3202,6 +3236,13 @@ if HOLDING_CLASS not in REFERENT_CLASSES:
     raise Forbidden(f"{HOLDING_CLASS!r} is not a `rosters.yaml: referent_classes` value", "rosters.yaml",
                     needs="the founding-holding class in the closed roster",
                     law="B21.08 -- a class stamped by name must be one the roster declares")
+# v16 B38.84 (B38.51 D2 [ASSUMPTION; medium; Jordan to correct; revert: drop the value, the `restive` term and `riot`'s row]): THE PLACE A PERSON SHORT WHERE HE STANDS
+# MAY RISE AT, `Holding`'s shape -- no collection, stamped by name by `queries/world_q.py::riot_place` (through `questions_for`'s `restive` term), refused at import
+# off `rosters.yaml: referent_classes`. `riot` declares it.
+RESTIVE_CLASS = "Restive"
+if RESTIVE_CLASS not in REFERENT_CLASSES:
+    raise Forbidden(f"{RESTIVE_CLASS!r} is not a `rosters.yaml: referent_classes` value", "rosters.yaml",
+                    needs="the riot-place class in the closed roster", law="B38.84 -- a class stamped by name must be one the roster declares")
 
 # v11 CR-25 ([ASSUMPTION; medium; Jordan to correct; revert: drop `holdings_to_found` and the derivation]): THE
 # REMIT ACTS A SEAT FOUNDS AN OFFICE THROUGH -- `establish`'s own `remit:` alternatives (`confer` today), read off

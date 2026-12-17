@@ -414,6 +414,7 @@ entries:
   act.open_case: {canonical: "open a case", category: verb, enforce: warn}
   act.order_unit: {canonical: "order a unit", category: verb, enforce: warn}
   act.pardon: {canonical: "pardon someone", category: verb, enforce: warn}
+  act.warrant: {canonical: "issue a warrant", category: verb, enforce: warn}
   act.petition: {canonical: "file a petition", category: verb, enforce: warn}
   act.raze: {canonical: "raze a holding", category: verb, enforce: warn}
   act.reconstruct: {canonical: "piece together what happened", category: verb, enforce: warn}
@@ -424,6 +425,7 @@ entries:
   act.restore: {canonical: "restore a site", category: verb, enforce: warn}
   act.retain: {canonical: "take someone into service", category: verb, enforce: warn}
   act.revoke: {canonical: "remove from office", category: verb, enforce: warn}
+  act.riot: {canonical: "rise against a place", category: verb, enforce: warn}
   act.sabotage: {canonical: "sabotage a site", category: verb, enforce: warn}
   act.seize: {canonical: "seize a record or place", category: verb, enforce: warn}
   act.speak: {canonical: "speak at a sitting", category: verb, enforce: warn}
@@ -542,6 +544,7 @@ entries:
   event.duty.already: {canonical: "duty already taken", category: event_kind, enforce: warn}
   event.duty.bad_binds: {canonical: "not eligible for this duty", category: event_kind, enforce: warn}
   event.duty.banned: {canonical: "barred from duty", category: event_kind, enforce: warn}
+  event.duty.lapsed: {canonical: "duty term lapsed", category: event_kind, enforce: warn}
   event.duty.no_seat: {canonical: "no seat to serve", category: event_kind, enforce: warn}
   event.duty.own_seat: {canonical: "cannot serve one's own seat", category: event_kind, enforce: warn}
   event.duty.probation: {canonical: "duty taken on probation", category: event_kind, enforce: warn}
@@ -609,6 +612,11 @@ entries:
   event.order.marshaled: {canonical: "standing order given", category: event_kind, enforce: warn}
   event.order_unit.refused: {canonical: "unit order refused", category: event_kind, enforce: warn}
   event.pardon.refused: {canonical: "pardon refused", category: event_kind, enforce: warn}
+  event.pardon.denied: {canonical: "pardon denied", category: event_kind, enforce: warn}
+  event.impeachment.failed: {canonical: "impeachment failed", category: event_kind, enforce: warn}
+  event.warrant.issued: {canonical: "warrant issued", category: event_kind, enforce: warn}
+  event.warrant.ignored: {canonical: "warrant ignored", category: event_kind, enforce: warn}
+  event.warrant.refused: {canonical: "warrant refused", category: event_kind, enforce: warn}
   event.person.captured: {canonical: "taken captive", category: event_kind, enforce: warn}
   event.person.demanded: {canonical: "person demanded", category: event_kind, enforce: warn}
   event.person.died: {canonical: "died", category: event_kind, enforce: warn}
@@ -656,6 +664,9 @@ entries:
   event.revoke.no_resolution: {canonical: "removal lacks agreement", category: event_kind, enforce: warn}
   event.revoke.refused: {canonical: "removal refused", category: event_kind, enforce: warn}
   event.revoke.unauthorized: {canonical: "removal without authority", category: event_kind, enforce: warn}
+  event.riot.made: {canonical: "riot made", category: event_kind, enforce: warn}
+  event.riot.put_down: {canonical: "riot put down", category: event_kind, enforce: warn}
+  event.riot.refused: {canonical: "riot refused", category: event_kind, enforce: warn}
   event.rung.ceded: {canonical: "holding ceded", category: event_kind, enforce: warn}
   event.rung.founded: {canonical: "holding founded", category: event_kind, enforce: warn}
   event.rung.razed: {canonical: "holding razed", category: event_kind, enforce: warn}

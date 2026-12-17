@@ -281,42 +281,16 @@ def _cell_shares(pairs):
 
 
 def _compute_atom_sides(pairs):
-    """The set of DISTINCT octagon FACES (F/B/L/R) each defender subunit is struck on this TICK, ONE face per
-    contacting enemy body (its contact-cell centroid -> nearest defender face). Computed ONCE on the FULL
-    tick's pairs (like the cell shares) and threaded into every cascade sub-phase's resolve_engagements, so the
-    graded MULTI-SIDE SHOCK (2 sides x1.5, 3 x2.0) sees every face an enveloped body is struck on."""
-    def _mean_facing(_atom):
-        _fv = getattr(_atom, 'cell_facing_vec', None)
-        if _fv:
-            _rs = sum(v[0] for v in _fv.values()); _cs = sum(v[1] for v in _fv.values())
-            if _rs or _cs:
-                return (_rs, _cs)
-        return (_atom.advance_dir, 0)
-    def _nearest_face(_dcells, _dfac, _acen):
-        _n = len(_dcells)
-        _cr = sum(r for r, c in _dcells) / _n; _cc = sum(c for r, c in _dcells) / _n
-        _fm = (_dfac[0] ** 2 + _dfac[1] ** 2) ** 0.5 or 1.0
-        _fu = (_dfac[0] / _fm, _dfac[1] / _fm)
-        _pu = (-_fu[1], _fu[0])
-        _al = [(r - _cr) * _fu[0] + (c - _cc) * _fu[1] for r, c in _dcells]
-        _pp = [(r - _cr) * _pu[0] + (c - _cc) * _pu[1] for r, c in _dcells]
-        _faces = {
-            'F': (_cr + max(_al) * _fu[0], _cc + max(_al) * _fu[1]),
-            'B': (_cr + min(_al) * _fu[0], _cc + min(_al) * _fu[1]),
-            'L': (_cr + max(_pp) * _pu[0], _cc + max(_pp) * _pu[1]),
-            'R': (_cr + min(_pp) * _pu[0], _cc + min(_pp) * _pu[1]),
-        }
-        return min(_faces, key=lambda k: (_faces[k][0] - _acen[0]) ** 2 + (_faces[k][1] - _acen[1]) ** 2)
+    """The set of DISTINCT octagon FACES (F/L/R/B) each defender subunit is struck on this TICK, ONE face per contacting enemy body, read by
+    `_contact_face` (the reader `_arc_of` also uses) on the two bodies' contact cells. Computed ONCE on the FULL tick's pairs (like the cell
+    shares) and threaded into every cascade sub-phase's resolve_engagements, so the graded MULTI-SIDE SHOCK (2 sides x1.5, 3 x2.0) sees every
+    face an enveloped body is struck on."""
     sides = {}
     for _p in pairs:
-        for _datom, _aatom, _atk_cells in ((_p["atom_b"], _p["atom_a"], _p["a_cells"]), (_p["atom_a"], _p["atom_b"], _p["b_cells"])):
-            _dcells = list(_datom.cells())
-            _apos = _aatom.cell_positions()
-            _acen = _aatom.mean_position(sorted(set(_atk_cells)), _apos)
-            if not _dcells or _acen is None:
-                continue
-            _face = _nearest_face(_dcells, _mean_facing(_datom), _acen)
-            sides.setdefault(id(_datom), set()).add(_face)
+        for _datom, _aatom, _dcells, _acells in ((_p["atom_b"], _p["atom_a"], _p["b_cells"], _p["a_cells"]), (_p["atom_a"], _p["atom_b"], _p["a_cells"], _p["b_cells"])):
+            if not _dcells or not _acells:
+                continue   # a contact with no cells on a side has no bearing, and is no face
+            sides.setdefault(id(_datom), set()).add(_contact_face(_datom, _aatom, _dcells, _acells))
     return sides
 
 
@@ -411,7 +385,7 @@ def resolve_engagements(unit_a, unit_b, pairs, t=None,
     if eng_counts is None:
         eng_counts = count_engagements_per_atom(pairs)
     # MULTI-SIDE = the set of DISTINCT octagon SIDES a subunit is struck from, aggregated over its contact
-    # pairs' real attacker-cell BEARINGS (front / left / right / rear, relative to the subunit's own facing),
+    # pairs' real attacker-cell BEARINGS (front / left / right / rear, relative to the struck unit's front),
     # not the arc-blind pair COUNT (`eng_counts`). Only computed under the octagon-damage flag (it drives
     # the graded multi-side shock in the damage block).
     # [B6] MULTI-SIDE = distinct FACES a subunit is struck on (see _compute_atom_sides). Threaded in from
@@ -963,12 +937,29 @@ STAND_STANDS, STAND_GIVES_GROUND, STAND_BREAKS = 'stands', 'gives_ground', 'brea
 
 
 _ZONE_OF_ARC = {'front': 'GREEN', 'flank': 'YELLOW', 'rear': 'RED'}   # `_arc_of`'s names read as the octagon zones `situation_of` takes
-_ARC_OF_ZONE = {z: a for a, z in _ZONE_OF_ARC.items()}
 
 
 _ABEAM_DEG = 90.0   # [canonical: geometry.octagon_angle: the rear hemisphere begins at 90 degrees, ED-MB-0018 octagon arc partition]
 _ARC_ABEAM_TOL_DEG = 0.01   # [JUSTIFIED: float drift of the contact means is ~5e-5 of a pitch (above units._BODY_TOL, 1e-9); at the contact distances of one to two pitches that is under 0.003 degrees]
 _ARC_COINCIDENT = 1e-6       # [JUSTIFIED: a thousand times units._BODY_TOL (1e-9), far below the 5e-5 drift: two means this close have no bearing]
+
+
+def _contact_face(dfd, atk, dfd_cells, atk_cells):
+    """The face of `dfd` that `atk` strikes, in the struck body's frame: `F` front, `L` or `R` its two flanks, `B` rear. The reader of a
+    contact's face for the arc (`_arc_of`) and for the face count (`_compute_atom_sides`); `_compute_front_fixers` reads whole-body centroids and is a separate reader."""
+    at, by = dfd.mean_position(dfd_cells), atk.mean_position(atk_cells)
+    if at is None or by is None or dfd.cur_troops <= 0 or fmath.hypot(by[0] - at[0], by[1] - at[1]) < _ARC_COINCIDENT:
+        return 'F'   # no bearing (the two contact means coincide): nothing is struck from a side
+    front = dfd.front()
+    zone, angle = octagon_angle(by, at, front)
+    if zone == 'GREEN':
+        return 'F'
+    if zone == 'RED' and angle >= _ABEAM_DEG + _ARC_ABEAM_TOL_DEG:
+        return 'B'   # exactly abeam is the end of its files, a flank: float drift of the means must not tip it into the rear hemisphere
+    return 'L' if front[0] * (by[1] - at[1]) - front[1] * (by[0] - at[0]) > 0 else 'R'
+
+
+_ARC_OF_FACE = {'F': 'front', 'L': 'flank', 'R': 'flank', 'B': 'rear'}
 
 
 def _arc_of(dfd, atk, dfd_cells, atk_cells):
@@ -978,13 +969,7 @@ def _arc_of(dfd, atk, dfd_cells, atk_cells):
     by its wheel). It reads one direction per contact, at the place the two bodies meet, so a corner met across the struck unit's front rank
     is struck in front though the bearing between the two whole bodies is oblique, and a flank or a rear is the end of its files or its back,
     wherever its men happen to be looking (the per-man arc of the damage is `_octagon_cell_mods`', on each cell's facing)."""
-    at, by = dfd.mean_position(dfd_cells), atk.mean_position(atk_cells)
-    if at is None or by is None or dfd.cur_troops <= 0 or fmath.hypot(by[0] - at[0], by[1] - at[1]) < _ARC_COINCIDENT:
-        return 'front'   # no bearing (the two contact means coincide): nothing is struck from a side
-    zone, angle = octagon_angle(by, at, dfd.front())
-    if zone == 'RED' and angle < _ABEAM_DEG + _ARC_ABEAM_TOL_DEG:
-        return 'flank'   # exactly abeam is the end of its files, a flank: float drift of the means must not tip it into the rear hemisphere
-    return _ARC_OF_ZONE[zone]
+    return _ARC_OF_FACE[_contact_face(dfd, atk, dfd_cells, atk_cells)]
 
 
 def _pole_arm(atom):
@@ -1353,12 +1338,14 @@ ROUT_CONTAGION_MORALE_HIT = 1  # [canonical: designs/provincial/mass_battle_v30.
 FREED_ATTACKER_FLANK_PENALTY = 1  # [canonical: §A.4 octagon YELLOW = -1D]
 
 
-def discipline_check_cascade(unit):
+def discipline_check_cascade(unit, tick=None):
     """Discipline check Ob 1 for morale cascade.
-    Returns True if unit PASSES (resists cascade).
+    Returns True if unit PASSES (resists cascade). With `tick` the roll is also named in the trace (`kind='shock'`, as the other named draws are).
     [canonical: designs/provincial/mass_battle_v30.md §A.12 — Ob 1 check]"""
     # [canonical: params/mass_combat.md — roll_pool uses TN 7 default]
     net = roll_pool(unit.discipline)
+    if tick is not None:
+        trace_event('draw', tick=tick, side=getattr(unit, 'faction', '?'), unit=getattr(unit, 'name', '?'), kind='shock', band=degree_label(net, MORALE_CASCADE_OB))
     return net >= MORALE_CASCADE_OB
 
 

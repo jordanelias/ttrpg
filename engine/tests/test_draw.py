@@ -253,6 +253,7 @@ def _runtime_files():
 _SHUFFLE_CONTROLS = {
     ("engine/season/harness/strife.py", "pair_profile"),
     ("engine/season/harness/strife.py", "link_profile"),
+    ("engine/season/harness/strife.py", "redealt"),
     ("engine/season/harness/corpus_run.py", "shuffled_causes"),
     ("engine/season/harness/corpus_run.py", "permute_pursuits"),
 }
@@ -275,7 +276,7 @@ def _enclosing_functions(tree):
 
 def test_no_random_Random_in_runtime_code():
     """Every runtime generator is a keyed `Draw`, so no `random.Random(...)` remains in `engine/season`,
-    `engine/dice_engine`, `modules` (tests excluded) except the four shuffled-order controls of harness instruments
+    `engine/dice_engine`, `modules` (tests excluded) except the five shuffled-order controls of harness instruments
     (`_SHUFFLE_CONTROLS`), excluded by function name."""
     files = _runtime_files()
     assert len(files) > 100, "the scan found too few files to mean anything"

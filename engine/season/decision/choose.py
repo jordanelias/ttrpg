@@ -51,6 +51,7 @@ from ..queries.person_q import (
     named_station, office_factions, own_station,     # B21d.05: `duty_term`'s office and station readers
     officers_named,                                  # B21d.06: the Church officers his own ledger names (`band_stance`)
     holders_named,                                   # v14 B49.03: who his own ledger names as holding a seat (`_stance_arm`'s Office subject)
+    WRIT_ANSWERED_KINDS,                             # B43.11: the kinds that ANSWER a writ (`ANSWER_VERBS`)
 )
 from ..data.rosters import FACTION_BY_PROP, OCCASION_ANSWERS, is_nonneg_number, PERSON_SIDE_TRIGGERS, TRIGGER_BANDS, TRIGGER_VERBS, church_faction     # B21d.06: the bands and rows each trigger reads, and the Church
 from ..data.cast import MEMBER_BAND                                           # B21d.06: one valence step (`VALENCE_STEP`)
@@ -749,6 +750,33 @@ def settle_confidences(cands: list, scores: dict) -> tuple:
     return kept, {id(c): scores[id(c)] for c in kept}
 
 
+#: B43.11 (ED-FA-0059): THE VERBS THAT ANSWER A WRIT, derived off the rows (the verbs whose `emits` holds a kind of `WRIT_ANSWERED_KINDS`: `comply` and `evade / defy`), never spelt.
+ANSWER_VERBS = frozenset(v for v, row in VERB_TABLE.items() if WRIT_ANSWERED_KINDS & set(row.emits))
+
+
+def settle_answers(ranked: list) -> list:
+    """ONE ANSWER PER WRIT (B43.11, ED-FA-0059): in a person's SAMPLED order, the first Candidate of `ANSWER_VERBS` on a writ stands and a later one on the same writ is dropped, so the
+    drawn order decides which answer he gives, as it decides every other choice. A man answers an order once: `writs_addressed` nets a writ his ledger already holds an answer to, but both
+    answers form in one deliberation, before either is witnessed, so without this he complied and defied the one writ in one scene (8 of 8 spine worlds at two seasons). It is applied
+    by `release`, the one step both choosers share (`make_chooser`'s and the player's `development_space`), NOT inside `make_ranker`: the sheet still OFFERS both answers, and a player who takes both
+    gets the one he named first, so `take_ranked` stays the automated chooser's control.
+    A Candidate that is no answer, or names no writ, passes; a `Ranked` keeps its `decide` and `forgone_of`."""
+    seen: set = set()
+    kept = []
+    for c in ranked:
+        if c.verb in ANSWER_VERBS and c.subject:
+            if c.subject in seen:
+                continue
+            seen.add(c.subject)
+        kept.append(c)
+    if len(kept) == len(ranked):
+        return ranked
+    out = Ranked(kept)
+    out.decide = getattr(ranked, "decide", None)
+    out.forgone_of = getattr(ranked, "forgone_of", None)
+    return out
+
+
 def _gumbel(draw, pid, purpose: str) -> float:
     """ONE KEYED GUMBEL DRAW, `-log(-log(u))`, the noise `_sample_order` and `settle_conclusions` rank by. `u` is re-read from the SAME stream while it is
     0.0 (`random()` is [0,1) and log(0) is the one unusable draw): the stream advances, so the loop terminates; re-seeding would return the same value
@@ -1331,7 +1359,7 @@ def release(p: Person, ranked: list, n_scenes: int, fx: "Fixtures", mint, q: "Qu
     # B12b.04: `geo`, the loaded geography the host hands the chooser beside `fx`, reaches the packer only when `route_pricing` is `on`, so at `off`
     # (the control) the call is the one it was.
     legs = {"geo": geo} if geo is not None and fx.get("route_pricing") == ROUTE_PRICING_ON else {}
-    return pack_scenes(p, ranked, n_scenes, fx, mint, occasion=q, **legs)
+    return pack_scenes(p, settle_answers(ranked), n_scenes, fx, mint, occasion=q, **legs)      # B43.11: a writ is answered once, for either chooser
 
 
 def _payload_of(c: "Candidate") -> Optional[dict]:

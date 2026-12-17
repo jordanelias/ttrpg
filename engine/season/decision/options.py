@@ -26,7 +26,7 @@ from ..data.requires import (
     SHORTFALL_SOURCED_OPERANDS, STOCK_PREDICATE, VIA, ScalarThreshold, binding_of, evaluate,
 )
 from ..data.rosters import (
-    CHALLENGE_KIND, CONTEXT_KEY, COVERT_KINDS, OCCASION_NARROWS, PURSUIT_AXES, SUCCESSIONS,
+    CHALLENGE_KIND, COHORT_MOVES, CONTEXT_KEY, COVERT_KINDS, OCCASION_NARROWS, PURSUIT_AXES, SUCCESSIONS,
     FACTION_BY_PROP, refusable, refusing_pole, require_member,
 )
 # `align` is imported, never `ALIGNMENT`: the table's one binding is `data.verbs.ALIGNMENT`, which the
@@ -42,7 +42,7 @@ from ..data.verbs import ASKED_KIND, ASKER_CLASS, KIND_VERB, TOPIC_OPERAND   # v
 from ..gaps import Forbidden, Unspecified
 # B11.21: `agreement` .. `teller_weight` and `belief_contradicts` are `queries/person_q.py`'s now (`loop/witness.py` reads two of them and may not
 # import `decision/`); re-bound here by name, as `opening_set` and `standing_of` call them and the tests reach them as `options.<name>`.
-from ..queries.person_q import addressees_of                    # B28.02: the one reader of a document's addressee key (the delivery occasion)
+from ..queries.person_q import addressees_of, grievance_fade   # B51.08: the one fade tuple (`grievance_fade`); B28.02: the one reader of a document's addressee key (the delivery occasion)
 from ..queries.person_q import containing_rung_of      # moved to person_q at the B25 close (one owner: `world_q` reads it too); re-bound here for its importers
 from ..queries.person_q import (
     BOND_STEM, PAIRED_KINDS, LedgerReader, OwnStateReader, addressed_to, agreement, attackers_of, belief_contradicts, channel_remove,
@@ -166,6 +166,7 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
     out: list[Candidate] = []
     tick, decay = fade_of(p)     # B09.01: his claims are read at his tick, faded (`state/ledgers.py::present_confidence`)
     weigh = ledger_weigh(p, fx, tick)
+    fades = fx.get("grievance_fades")    # B51.08: a claim faded to confidence 0 contradicts nothing (`person_q.belief_contradicts`)
     # Own-ledger reads every row asks alike, computed at most once per call and only when a row
     # needs one: `ledger_names` for a `referent_named` row, `known_persons` for a fanned row's bags.
     named: Optional[frozenset] = None
@@ -190,8 +191,11 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
     duty: Optional[dict] = None
     lifted: dict = {}
     memo_duty: dict = {}
+    # v16 B38.83 (`U5d_SE` edit 2; A-56, `04` §A.1 T-l; `Fixtures cohort_moves_on`): A COHORT FORMS ONLY THE HEAVY MOVES (`rosters.yaml: cohort_moves`) -- `Person.is_cohort`,
+    # the one owner of the test, read at its second site: no type test, no person id, no field added. Off (the control) the cohort is offered the whole table.
+    cohort_only = bool(fx.get("cohort_moves_on")) and p.is_cohort
     for verb, row in sorted(VERB_TABLE.items()):
-        if verb in withheld:
+        if verb in withheld or (cohort_only and verb not in COHORT_MOVES):
             continue
         # v11 CR-27 (M9 taken (a), `rosters.yaml: lie_verbs`): A ROW THAT SAYS A FALSE VALUE IS FORMED ONLY WHILE
         # `Fixtures lie_offered` is True, and the gate is HERE, in formation, not in `loop/driver.py::
@@ -274,8 +278,9 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                 to_of = tuple(t for t in addressees_of(content_said(c)) if t != p.id)
                 if to_of:
                     delivered[c.subject] = to_of
-            plain = frozenset(refs)
-            refs = tuple(refs) + tuple(r for r in delivered if r not in refs)
+            if delivered:                   # `plain` is read only where a paper is held (`delivered` non-empty)
+                plain = frozenset(refs)
+                refs = tuple(refs) + tuple(r for r in delivered if r not in plain)
         # B21b.08 (IN-30's occasion; `rosters.yaml: referent_classes` `Founder`): THE FOUNDING VERB ALSO FORMS ON HIMSELF WHERE HIS QUESTION STAMPS HIM A FOUNDER
         # (`world_q.creed_occasion`: he has left a faction and holds a seat or land), carrying the creed's mood and predicate (`FACTION_CREED`) -- the one
         # `utter` of himself he forms there is the creed's, not an empty one. His own id off the stamp; no World. REVERT: drop these lines.
@@ -308,11 +313,14 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
         # (`person_q.held_against`, the reader the effect reads too), no World. It NARROWS the referents the
         # question carries and widens nothing (§F1 clause 3 stands).
         # B28.05 (S1-D §2): OR A WRONG HE HOLDS AGAINST IT (`person_q.holds_dispute`, the deed half of `grievance_against`, at his question's
-        # fixtures), so the grudge `challenge` reads is one he can let go. `held_against` first: it is the cheaper read.
+        # fixtures), so the grudge `challenge` reads is one he can let go. `held_against` first: it is the cheaper read. Only a PERSON HE KNOWS
+        # (`known_persons`, never himself): `opening_set` offers every referent a question carries, and a deed's doer is read off its claim's subject (H-192), so his own deed of his own
+        # was a wrong he held against himself (a probe formed `forgive` on the Duke by the Duke) and a deed whose subject is a Record id formed one on the Record; a stance row never did.
         if verb in OWN_STANCE_DECLINES:
-            refs = tuple(r for r in refs if held_against(p, r) or holds_dispute(
+            known = frozenset(known_persons(p.ledger, p.id))
+            refs = tuple(r for r in refs if held_against(p, r) or (r in known and holds_dispute(
                 p, r, fx.get("scar_weight_shift"), fx.get("sworn_bond"), fx.get("deed_counterparty"), fx.get("scar_hold"),
-                fx.get("scar_primary_mass"), fx.get("kin_bond")))
+                fx.get("scar_primary_mass"), fx.get("kin_bond"), grievance_fade(fx, fade_of(p)[0]))))     # B51.08: faded, as the fold reads it
         # v12 B21d.05 (CR-88 (1)): THE DUTY DECLINE is of this decline's shape and is read in the subject loop below, per referent and per seat, after
         # every widening (B29.01's heard warrant adds referents below) and where the seat the act goes through is known.
         # v11 CR-87 (`rosters.yaml: violence_contexts`, ED-IN-0337): A VERB A PERSON FORMS ONLY ON A SUBJECT HE
@@ -653,7 +661,7 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                 # onto `Act.via` (`pack_scenes`), so a `basis` conjunct is asked of the same seat both
                 # sides. `st` is the seat this Candidate is formed for.
                 # `T3a`: and the person reads their own ledger WEIGHING hearsay by its teller.
-                if belief_contradicts(p, row, subject, ops, st, weigh=weigh, tick=tick, decay=decay):
+                if belief_contradicts(p, row, subject, ops, st, weigh=weigh, tick=tick, decay=decay, fades=fades):
                     continue
                 # WHAT THE TELLER WILL SAY IS DECIDED HERE, AT CHOOSE, AND RIDES THE ACT (`T1`,
                 # `workplans/2026-10-01-telling-workplan.md`): a row whose typed cell holds a NAMED

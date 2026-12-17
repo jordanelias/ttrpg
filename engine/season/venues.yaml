@@ -206,3 +206,32 @@ planned_works:
   # (`b_s_001_court`), builds a dwelling there; Valorsplatz's seam pays the timber UNDER `uniform` ONLY: under the shipped `ground` S-001 is in T1, a harbour alone, and holds no timber, so this works cannot be paid (a content call: an `site_endowment` override for S-001 or another `rung:`; B12a.99 close; test_in45 pins `uniform`).
   - {id: works_dwelling_court, kind: works, plan: dwelling, at: {hearth: "S-001:court"},
      rung: {settlement: "S-001"}, master: off_lord_steward, terms: 3}
+  # ---- PROVISIONAL-CONTENT (lane L3, economy/places/roads; hole rows H-1671 .. H-1673). Three works the shipped `ground`
+  # world CAN PAY: each `rung:` is a settlement whose own Sites (`site_endowment.ground`) yield the plan's `works_cost`
+  # kinds, so `build`/`found` reach their effect instead of `build.refused` (`clause:write`, the unpayable court works
+  # above: S-001 is in T1, a harbour alone, and holds no timber). Rows are appended; the two above are untouched.
+  #
+  # PROVISIONAL-CONTENT [ASSUMPTION; medium; Jordan to correct; revert: delete this row (H-1671)] A SMITHY AT SCHMIEDHOF,
+  # the Guild's. Canon: geography S-025 Schmiedhof *"Smithing village"* in T17 *"Northern mines. Iron and copper. Guild
+  # operations."* (`systems/settlements/valoria_geography_v30.yaml`); `smithy` and its price `{timber: 10, ore: 10}` are
+  # B12c.25's (`rosters.yaml: site_kinds`, `works_cost`), and S-025's two seams yield ore 100 and timber 20 a season
+  # (`site_yield.seam` x 2). The Guild Leader is the master (a seat as master: the rows above). The built
+  # Site is the realm's first workshop, where `craft` makes `arms` (`rosters.yaml: recipes`) once `craft` leaves
+  # `withheld_verbs` (R04.c6's B98.35, not this row).
+  - {id: works_smithy_schmiedhof, kind: works, plan: smithy, at: {settlement: "S-025"},
+     rung: {settlement: "S-025"}, master: off_guild_leader, terms: 3}
+  # PROVISIONAL-CONTENT [ASSUMPTION; medium; Jordan to correct; revert: delete this row (H-1672)] A GRANARY HEARTH AT
+  # FELDMARK, founded by the Guild Comptroller. Canon: T5 Feldmark *"Crown breadbasket. Hafenmark food dependency
+  # anchor."* (geography); the model has no store-bearing Site kind (stores live on a Rung, `Rung.stores`), so a granary
+  # is a HEARTH whose stores are the grain `found` moves into it, two-sided, from the paying rung (`works_cost.hearth`
+  # `{grain: 10}`; `loop/effects_founding.py`'s `_shift`). Precedent: `works_hearth_auerheim` above. S-009's two fields
+  # yield grain 80 a season.
+  - {id: works_granary_feldmark, kind: works, plan: hearth, at: {settlement: "S-009"},
+     rung: {settlement: "S-009"}, master: off_guild_comptroller, terms: 3}
+  # PROVISIONAL-CONTENT [ASSUMPTION; medium; Jordan to correct; revert: delete this row (H-1673)] LODGINGS AT THE
+  # CATHEDRAL OF HIMMELENGER. Seven seated persons lodge in `b_s_036_cathedral` (`build_realm(0)`), which holds one
+  # dwelling; a second dwelling raises its `capacity` (`world_q.capacity`, `ED-SE-0051`). Canon: S-036 *"Sovereign
+  # ecclesiastical city-state"* (geography, T9, a seam: timber 10 a season pays `works_cost.dwelling`). The Cardinal
+  # of Temperance is the master (the Four-Cardinal structure, `offices.yaml`). Precedent: `works_dwelling_court` above.
+  - {id: works_dwelling_himmelenger, kind: works, plan: dwelling, at: {hearth: "S-036:cathedral"},
+     rung: {settlement: "S-036"}, master: off_cardinal_temperance, terms: 3}

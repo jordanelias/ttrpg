@@ -29,22 +29,22 @@ from ..data.rosters import (
     RIG_KEY, RIG_LEVELS, STAKES_KEY, SUBTREE_OCCUPATION_KINDS, forge_quality_at,
 )
 from ..gaps import Forbidden
-from ..data.verbs import CITES_KEY, CONFESSION_MATTER, DISPOSING_BANDS, VERB_TABLE
+from ..data.verbs import CITES_KEY, CONFESSION_MATTER, DEED_KINDS, DISPOSING_BANDS, VERB_TABLE
 from ..queries import faction_q
 from ..queries.inputs import (ADJOURNED_STAGE, ANSWERED_STAGE, DISMISSED_STAGE, EXCLUDED_STAGE, FAILED_STAGE, FILED_STAGE, STRUCK_CAUSE, VOIDED_KIND, VOIDED_STAGE, ArmyCommand, Outcome, exchanges,
                               is_dismissed, is_failed)
 from ..seam.ladder import degree_of
-from ..queries.person_q import ABOUT_KEYS, argued_pursuits, consequence_pursuits
+from ..queries.person_q import ABOUT_KEYS, argued_pursuits, attributed_deeds, consequence_pursuits, held_cites
 from ..queries.world_q import (
     occupying_faction, place_seizable_by,
     ARMY, BAN_KIND, DETAIN_KIND, DOCKET_ARRANGEMENT, DOCKET_ARRANGER, DOCKET_CASE, DOCKET_PETITION, DOCKET_RIG, army_of, docketed, docketed_under,
-    adjourned_by, case_file_for, case_file_held, faction_holding, filings, faction_of, garrison_sites, new_items_malformed, hold_force, holder_faction_of, issuing_seat, place_of, restrained,
+    occasioned_by, opening_event_of, adjourned_by, case_file_for, case_file_held, faction_holding, filings, faction_of, garrison_sites, new_items_malformed, hold_force, holder_faction_of, issuing_seat, place_of, restrained,
      siege_pressed_by, side_of, slot_for, tie_live, warrants_for, works_for, works_target, WAR_MOOD,
     CLAIM_MOOD, claim_id, petition_seat, petitioned_seat, plot_held, plot_id, target_seat,
     HOLDS_MOOD, construal,                                 # v12 B25.16: a reading of a writ's terms, the one owner of S2B §2's steps 1-2
     seats_on,                                              # B23.12: MOVED to `world_q` (the march's `claim` occasion reads it); re-exported, `faction_q.head`'s precedent
 )
-from ..state.carriers import Proposition, Record, Said, Tenure, is_clock_stage, subject_of
+from ..state.carriers import Proposition, Question, Record, Said, Tenure, is_clock_stage, subject_of
 from ..data.fixtures import UTTER_CONTENT_ON             # B25.06: the shipped arm of `utter_content`
 from .predicates import _req_utter, charged_file         # B25.06: B21.62's and B21b.13's clauses, now this effect's decline; B25.10: the file a charge is on
 from ..state.carriers import ARRANGEMENT, DETERMINED_BY
@@ -328,6 +328,14 @@ def _mint_dispensation(w: "World", a: "Act", force) -> Change:
     return _mint_document(w, a, "dispensation", content, _seat_rung(w, a))
 
 
+@effect_for("warrant")
+def _eff_warrant(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
+    """S-R04.c3.02 (B27.32; H-945, H-951 (a)) -- A WARRANT IS A WRIT WHOSE `terms` IS THE ACCUSED: `issue`'s body exactly (`_mint_dispensation`), drawn at the same standing, the man the act names in `subject`
+    (a `Docketed` referent) the writ's `terms` and `to` the executor. What makes it a warrant rather than a writ is what its `terms` names (`world_q.warrants_for` reads it for `arrest`), not the document; the row
+    is `issue`'s with the class H-945 names and kinds of its own."""
+    return _mint_dispensation(w, a, None if res is None else res.degree)
+
+
 @effect_for("covenant")
 def _eff_covenant(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     """v9 IN-12 step 7 (#453 §9.2, the `covenant` row; K-54): A COVENANT'S INSTRUMENT IS A `Record` OF
@@ -519,8 +527,11 @@ def _eff_open_case(w: "World", a: "Act", res: "Resolution | None" = None) -> Cha
     # v12 B25.09 (S2C §1): THE FILE CARRIES THE CHARGE -- the opener's own claim about the party, the `Said` the row's named `charge` conjunct copied out of his ledger at CHOOSE
     # (`d["said"]`, as a dict; `None` for a hand-built act that carried none), beside the matter and the arrangement the act named (`None` for a computed case).
     said = d.get("said")
-    content = {"terms": matter, "charge": said._asdict() if isinstance(said, Said) else None, "arrangement": arrangement}
-    made = _mint_document(w, a, CASE_KIND, content, _seat_rung(w, a), stages=_declared_stages(w, a, RITES[ARRANGEMENTS[arrangement or _FALLBACK_ROW]["rite"]]["issues"]))
+    # S-R04.c3.04: the file records its accuser, the opener. B27.33: and rests on what he can cite -- his held claims about the accused, entered as `filed` stages by the one filer (`_filed_stages`).
+    content = {"terms": matter, "charge": said._asdict() if isinstance(said, Said) else None, "arrangement": arrangement, "accuser": a.actor}
+    filed, cited = _opener_cites(w, a, matter)
+    made = _mint_document(w, a, CASE_KIND, content, _seat_rung(w, a),
+                          stages=[*_declared_stages(w, a, RITES[ARRANGEMENTS[arrangement or _FALLBACK_ROW]["rite"]]["issues"]), *filed])
     if not made.subjects:             # the id is taken (`_mint_document`'s decline)
         return NO_CHANGE
     case = made.subjects[0].id        # the minted Record's id: the item names the file it was opened with (B24.01, `IS-B2-SC-02`)
@@ -539,7 +550,42 @@ def _eff_open_case(w: "World", a: "Act", res: "Resolution | None" = None) -> Cha
             slot.update(_docket_item(matter, arrangement, petition, slot.get("date"), arranger, level, case))
         else:
             w.docket.append(_docket_item(matter, arrangement, petition, None, arranger, level, case))
-    return Change(made.subjects, perform)
+    return Change(made.subjects, perform, causes=cited)      # B27.34: the Events the filed claims were occasioned by
+
+
+def _opener_cites(w: "World", a: "Act", matter: str) -> tuple:
+    """B27.33 -- WHAT THE OPENER OF A CASE CAN CITE ON ITS ACCUSED: `(stages, causes)`. Each claim `person_q.held_cites` gives from his OWN ledger about `matter` is offered, in ledger order, to `world_q.filings`
+    (the one admission: kind, contradiction) as a `cites` of a would-be speech by him on `matter`, and kept where it is admitted together with those kept before it; the kept items are entered as the
+    `filed` stages `_eff_speak` writes (`_filed_stages`, full share: opening is not drawn). `causes` are the Events that occasioned the kept claims (`world_q.occasioned_by`, B27.34), each once.
+    `([], ())` where he holds no cite, so the file is as it was."""
+    p = w.persons.get(a.actor)
+    if p is None:
+        return [], ()
+    d = a.payload if isinstance(a.payload, dict) else {}
+    kept: list = []
+    for c in held_cites(p.ledger, matter):
+        if filings(w, replace(a, payload={**d, "subject": matter, CITES_KEY: [*kept, c.id]})).refused is None:
+            kept.append(c.id)
+    if not kept:
+        return [], ()
+    f = filings(w, replace(a, payload={**d, "subject": matter, CITES_KEY: kept}))
+    why = (e for cid in kept for e in occasioned_by(w, Question(f"q:cite:{cid}", "claim_landed", (), cid)))
+    return _filed_stages(w, a, f, None), tuple(dict.fromkeys(why))
+
+
+def _filed_stages(w: "World", a: "Act", f, band) -> list:
+    """THE `filed` (OR `excluded`) STAGES OF ONE FILER'S ITEMS AT `band`: `(tick, "filed", side, rung, ref, weight x the band's share, origin, act)`, the ninth cell `True` at the top band (first heard); `excluded`
+    where the band's share is nothing. The one shape `_eff_speak` and `_opener_cites` write, so a cited claim is entered the same way by a speech and by the opening of a case."""
+    share = task_share(band)
+    top = max(DEGREE_STEP, key=DEGREE_STEP.get)
+    new = []
+    for it in f.items:
+        if not share:
+            new.append((w.tick, EXCLUDED_STAGE, f.side, it.ref, a.id))
+        else:
+            st = (w.tick, FILED_STAGE, f.side, it.rung, it.ref, it.weight * float(share), it.origin, a.id)
+            new.append(st + (True,) if band == top else st)
+    return new
 
 
 @effect_for("carry")
@@ -821,7 +867,8 @@ def _eff_determine(w: "World", a: "Act", res: "Resolution | None" = None) -> Cha
             judge.pursuits = moved
         if case is not None:
             w.records[case].stages = [*w.records[case].stages, *listed]
-    return Change(subjects, perform)
+    opened = opening_event_of(w, case_file_for(w, party))          # B27.34: the determination cites the opening of its matter's case
+    return Change(subjects, perform, causes=(opened,) if opened is not None else ())
 
 
 def _failed(w: "World", a: "Act", party: str, rows: set, res: "Resolution") -> Change:
@@ -892,15 +939,7 @@ def _eff_speak(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     if f.refused is not None or f.case is None:
         return NO_CHANGE
     band = res.degree if res is not None else None
-    share = task_share(band)
-    top = max(DEGREE_STEP, key=DEGREE_STEP.get)
-    new = []
-    for it in f.items:
-        if not share:
-            new.append((w.tick, EXCLUDED_STAGE, f.side, it.ref, a.id))
-        else:
-            st = (w.tick, FILED_STAGE, f.side, it.rung, it.ref, it.weight * float(share), it.origin, a.id)
-            new.append(st + (True,) if band == top else st)
+    new = _filed_stages(w, a, f, band)
     if band is not None:
         new.extend((w.tick, ANSWERED_STAGE, idx, band, impeached, a.id) for idx, impeached in f.answers)
     if not new:
@@ -935,6 +974,8 @@ def _eff_interrogate(w: "World", a: "Act", res: "Resolution | None" = None) -> C
     case = charged_file(w, prisoner) if prisoner else None
     if case is None or res is None:
         return NO_CHANGE
+    if not _founded_confession(w, prisoner, case):
+        return NO_CHANGE                # S-R04.c3.05 (H-310): there is nothing to confess, so the dice make no confession of it
     band = res.degree
     kind = VERB_TABLE[a.verb].emits_at(band)[0]
     said = Said(prisoner, kind, True, w.fixtures.get("confidence_default"))
@@ -943,6 +984,20 @@ def _eff_interrogate(w: "World", a: "Act", res: "Resolution | None" = None) -> C
     def perform() -> None:
         w.records[case].stages = [*w.records[case].stages, stage]
     return Change((Subject.entity("records", case, earns=kind, fields=("stages",)),), perform)
+
+
+def _founded_confession(w: "World", prisoner: str, case: str) -> bool:
+    """S-R04.c3.05 (H-310) -- DOES THE PRISONER HOLD, IN HIS OWN LEDGER, A CLAIM OF THE DEED HE IS CHARGED WITH? A confession reads the confessor's OWN claim of his deed: the charge the file carries (the `Said` the
+    opener copied out of his ledger, `charge`; B25.09) names a deed of the accused (`(prisoner, <deed kind>)`), and the confession is founded only where the prisoner's own ledger holds a claim of that deed about
+    himself, as the doer of it (`person_q.attributed_deeds` over his own ledger: the one reading of whose deed a claim is). A file whose charge names no deed (a hand-built file with none, a petition's charge, a
+    kind that is no deed) is founded as it was, so nothing that carried no charge changes. Without his claim the interrogation draws and writes nothing: no confession of a deed he did not do, and none he
+    does not remember. [ASSUMPTION; medium; Jordan to correct; revert: return True, and a confession is graded by the dice alone, H-310's measure]"""
+    rec = w.records.get(case)
+    charge = rec.subject_matter.get("charge") if rec is not None and isinstance(rec.subject_matter, dict) else None
+    p = w.persons.get(prisoner)
+    if p is None or not isinstance(charge, dict) or charge.get("subject") != prisoner or charge.get("predicate") not in DEED_KINDS:
+        return True
+    return any(c.predicate == charge["predicate"] and c.value == charge.get("value") for c in attributed_deeds(p.ledger, prisoner))
 
 
 @effect_for("argue")

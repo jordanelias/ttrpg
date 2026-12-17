@@ -410,8 +410,8 @@ def test_determine_forms_only_on_a_matter_the_judge_holds_docketed():
     """B27.31 (c_justice BS-2b, `walk.py` W3): `determine` is formed only on a matter whose docketing the judge holds a claim of in his own ledger (a `case.opened` or `petition.carried` claim, or the sitting he was
     asked to sit on). W3's world, the crime arm, nothing docketed: no seat-holder or witness is offered `determine` on anybody (before the read the Duke was offered it on the clerk, the King, the watch, the copyist and
     the forged record, each only because a question named them; CONTROL, so the loop observes formation: the Duke is still offered the case on the clerk). THEN THE DUKE OPENS THE CASE through the real fold (the
-    docket names the clerk): the Duke is offered `determine` on the clerk (the planted docketed matter forms it, as at the parent commit), and every `determine` anybody is offered names a matter the docket holds; the
-    King, whose ledger holds no docketing claim, is offered none. `checked` counts the offers read."""
+    docket names the clerk): the item is dateless, so B32.24's `Party` class offers `determine` to nobody (it offered the Duke the clerk before); the
+    King, whose ledger holds no docketing claim, is offered none."""
     from ..harness.flat_fold import flat_fold_fixtures
     from ..harness.scenarios import step
     from ..loop.driver import SeasonDriver
@@ -429,12 +429,94 @@ def test_determine_forms_only_on_a_matter_the_judge_holds_docketed():
     finally:
         w.fixtures = played
     assert [i["matter"] for i in w.docket] == [_CJ_CLERK]
-    assert [s for s, _ in _case_offers(w, _CJ_DUKE, "determine")] == [_CJ_CLERK], "the Duke holds the docketing and is offered the determination"
-    checked = 0
-    for pid in people:
-        for subject, _referents in _case_offers(w, pid, "determine"):
-            checked += 1
-            assert world_q.docketed(w, subject), f"{pid} is offered `determine` on {subject}, whom no docket item names"
-    assert checked >= 1
+    # B32.24: `determine` forms only on a `Party` -- a person on the docket of a FIRED sitting before the asker's bench -- and the clerk's item is dateless (no sitting convened), so the docketing the Duke holds
+    # a claim of no longer offers the determination (it did, on the `Matter` class, before B32.24); the sitting's own formation is `test_vb_b_sittings.py::test_b2_determine_forms_only_on_a_party`.
+    assert world_q.docketed(w, _CJ_CLERK) and world_q.parties_before(w, w.persons[_CJ_DUKE]) == ()
+    assert all(_case_offers(w, pid, "determine") == [] for pid in people), "a dateless item is no sitting: no determination is offered on it"
     held = {pid: [c.predicate for c in w.persons[pid].ledger if c.predicate in world_q.DOCKETING_KINDS] for pid in people}
     assert not held[_CJ_KING] and _case_offers(w, _CJ_KING, "determine") == [], held
+
+
+# --- B27.33, B27.34, S-R04.c3.04: A CASE OPENED BY A WITNESS RESTS ON HIS CITES; THE RECORD LINKS THE VERDICT TO THE CRIME --------------------------------------------------------
+
+def _open_on_clerk(w, key="oc"):
+    """The Duke opens the case on the clerk through the real fold, task draw off as the premise acts were (`flat_fold_fixtures`)."""
+    from ..harness.flat_fold import flat_fold_fixtures
+    from ..harness.scenarios import step
+    played, w.fixtures = w.fixtures, flat_fold_fixtures(w.fixtures)
+    try:
+        return step(w, __import__("engine.season.loop.driver", fromlist=["SeasonDriver"]).SeasonDriver(w),
+                    Act(id=key, actor=_CJ_DUKE, verb="open_case", via="off_duke", payload={"subject": _CJ_CLERK}))
+    finally:
+        w.fixtures = played
+
+
+def test_a_case_opened_by_a_witness_carries_his_cited_claims():
+    """B27.33 (c_justice BS-6 (b), `walk2.py`'s world): the Duke witnessed the forgery and opens the case on the clerk: the case file holds `filed` stages, one for the forgery claim he holds, each citing a claim in
+    HIS ledger and entered on the accused's matter by the one filer (`world_q.filings`). CONTROL: an opener who holds no cite of the accused (the honest record) files none. B27.04 (c3.04): the file records its accuser."""
+    w = _justice_world(True)
+    held = person_q.held_cites(w.persons[_CJ_DUKE].ledger, _CJ_CLERK)
+    assert held, "fixture: the Duke holds no cite of the clerk"
+    assert [e.kind for e in _open_on_clerk(w)] == ["case.opened"]
+    case = world_q.case_file_for(w, _CJ_CLERK)
+    filed = [st for st in w.records[case].stages if st[1] == "filed"]
+    held_pairs = {(c.subject, c.predicate) for c in held}
+    assert filed and len(filed) <= len(held)
+    assert all((st[4].subject, st[4].predicate) in held_pairs and st[2] == "for" for st in filed), filed       # each cites a claim the opener holds, on the accuser's side
+    assert w.records[case].subject_matter["accuser"] == _CJ_DUKE
+    bare = _justice_world(True)           # CONTROL: the same world, the Duke's claims on the clerk struck but the acquaintance (no cite held)
+    bare.persons[_CJ_DUKE].ledger[:] = [c for c in bare.persons[_CJ_DUKE].ledger if c.subject != _CJ_CLERK or c.predicate == "exists:Person"]
+    assert not person_q.held_cites(bare.persons[_CJ_DUKE].ledger, _CJ_CLERK), "fixture: a cite is still held"
+    assert [e.kind for e in _open_on_clerk(bare)] == ["case.opened"]
+    case = world_q.case_file_for(bare, _CJ_CLERK)
+    assert not [st for st in bare.records[case].stages if st[1] == "filed"]
+
+
+def test_a_verdicts_chain_reaches_the_crime():
+    """B27.34 (c_justice BS-9, `walk3.py` (e)): `case.opened`'s causes name the Events that occasioned the claims its file cites, so the chain from it reaches `record.forged`. CONTROL: a case opened on no filed claim
+    cites its own act only."""
+    w = _justice_world(True)
+    out = _open_on_clerk(w)
+    opened = next(e for e in out if e.kind == "case.opened")
+    forged = next(e for e in w.log if e.kind == "record.forged")
+    assert forged.id in opened.causes, opened.causes
+    ch = EI._eff_determine(w, Act(id="dt", actor=_CJ_DUKE, verb="determine", via="off_duke", payload={"subject": _CJ_CLERK}), SimpleNamespace(degree="Success", result={}))
+    assert ch.causes == (opened.id,), ch.causes             # `matter.determined` cites the opening, whose causes reach the crime: the chain runs verdict -> case -> forgery
+    bare = _justice_world(True)           # CONTROL: no cite held, so the case cites its own act only
+    bare.persons[_CJ_DUKE].ledger[:] = [c for c in bare.persons[_CJ_DUKE].ledger if c.subject != _CJ_CLERK or c.predicate == "exists:Person"]
+    opened = next(e for e in _open_on_clerk(bare) if e.kind == "case.opened")
+    assert list(opened.causes) == ["oc"], opened.causes
+
+
+# --- B27.32, S-R04.c3.02: A DOCKETED ACCUSED IS AN OCCASION FOR A WARRANT -------------------------------------------------------------------------------------------------------
+
+def test_after_the_case_the_bench_is_offered_a_warrant_on_the_accused():
+    """B27.32 (`walk3.py` (c)): once the Duke has opened the case on the clerk (the item docketed, his ledger holding its docketing), the real formation path offers him `warrant` naming the clerk, and no one else
+    on that docket; with nothing docketed he is offered none. CONTROLS, each counted: the King, whose ledger holds no docketing, is offered none; nobody is offered a warrant on a man no live docket item names
+    (the Duke himself, the watch, the copyist); and the clerk's own formation holds only his own warrants' subjects."""
+    w = _justice_world(True)
+    from ..state.carriers import Tenure
+    w.persons[_CJ_DUKE].ledger.append(Claim("oath_watch", _CJ_DUKE, _CJ_WATCH, "duty.taken", True, 0, "firsthand", 100, "own"))      # a man sworn to his seat: the executor a writ is addressed to (`commanded_read`)
+    w.add_tenure(Tenure("t_oath", _CJ_WATCH, "off_duke", "oblige", since=0))                                                         # and the oath itself, which the fold's `commands` reads
+    people = (_CJ_DUKE, _CJ_KING, _CJ_WATCH, _CJ_COPYIST)
+    assert {pid: _case_offers(w, pid, "warrant") for pid in people} == {pid: [] for pid in people}, "a warrant was offered with nothing docketed"
+    assert [e.kind for e in _open_on_clerk(w)] == ["case.opened"]
+    assert [i["matter"] for i in w.docket] == [_CJ_CLERK]
+    checked = 0
+    for pid in people + (_CJ_CLERK,):
+        for subject, _referents in _case_offers(w, pid, "warrant"):
+            checked += 1
+            assert pid == _CJ_DUKE and subject == _CJ_CLERK, f"{pid} is offered a warrant on {subject}"
+    assert checked >= 1, "the Duke was offered no warrant on the accused"
+    assert world_q.accused_before(w, w.persons[_CJ_KING]) == ()
+    # THE WARRANT THE OFFER FORMS, FOLDED: its `terms` is the accused, so `arrest`'s reader (`warrants_for`) finds it for the man it is addressed to; a man it names nobody in does not.
+    from ..harness.flat_fold import flat_fold_fixtures
+    from ..harness.scenarios import step
+    from ..loop.driver import SeasonDriver
+    played, w.fixtures = w.fixtures, flat_fold_fixtures(w.fixtures)
+    try:
+        kinds = [e.kind for e in step(w, SeasonDriver(w), Act(id="wr", actor=_CJ_DUKE, verb="warrant", via="off_duke", payload={"subject": _CJ_CLERK, "to": _CJ_WATCH}))]
+    finally:
+        w.fixtures = played
+    assert kinds[0] in ("warrant.issued", "warrant.ignored"), kinds
+    assert world_q.warrants_for(w, _CJ_WATCH, _CJ_CLERK) == ("rec:wr",) and world_q.warrants_for(w, _CJ_WATCH, _CJ_COPYIST) == ()

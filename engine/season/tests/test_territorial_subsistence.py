@@ -395,19 +395,22 @@ def test_rem52_the_shipped_arm_falls_every_short_cohort_by_step_times_its_shortf
     short = set(w._subsistence_shortfall) & set(cohorts)
     assert short, "the season recorded no cohort short; the arm has nothing to fall"
     tended = {c.subject for e in w.log if e.kind == "body.tended" for c in e.changes}
+    put_down = {c.subject for e in w.log if e.kind == "riot.put_down" for c in e.changes}   # B38.84: a riot put down wounds the cohort beyond the hunger's fall, so its body is not this arm's arithmetic
     checked, fell = 0, 0
     for pid in sorted(short):
         lost = SHIPPED_ARM * sum(w._subsistence_shortfall[pid].values())
         body = w.persons[pid].body
         if pid in tended:
             assert body == scale, f"{pid}: tended but at {body}, not whole"
+        elif pid in put_down:
+            assert body < max(0, scale - lost), f"{pid}: put down at {body}, not below the hunger's fall"
         else:
             assert body == max(0, scale - lost), (
                 f"{pid}: body {body}, the shipped arm's arithmetic says {max(0, scale - lost)}")
             fell += 1
         checked += 1
     assert checked == len(short) and fell >= 1, (checked, fell)
-    lowest = min(w.persons[pid].body for pid in cohorts)
+    lowest = min(w.persons[pid].body for pid in cohorts if pid not in put_down)
     # the home's falsifier, re-derived at the shipped step: the lowest cohort stands at scale - step * (its want)
     assert lowest == scale - SHIPPED_ARM * max(sum(_want(cohorts[pid].weight, w.fixtures).values()) for pid in short), (
         f"the lowest cohort body is {lowest}")
