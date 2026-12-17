@@ -112,7 +112,7 @@ from .person_q import _KIND_STRATA, deed_doers, stance_toward   # `stance_toward
 from ..data.verbs import DEED_KINDS, EVENT_KINDS, VERB_CAPABILITY, VOCATION_SOURCED
 from .person_q import PAIRED_KINDS, opinion
 from ..state.attribution import (  # noqa: F401 -- re-exported
-    a_stage_unmatured, anchor_of, causing_act, covers_on, event_by_id, matured_terms)
+    a_stage_unmatured, actor_of, anchor_of, causing_act, covers_on, event_by_id, matured_terms)
 from ..state.carriers import Claim, Person, Proposition, Question, Said, Site, Tenure, in_custody, subject_of
 # ⚠ `parent_of` AND `descendants` ARE RE-EXPORTED, NOT DEFINED HERE. The write gate's F3 clause needs
 # both -- ruling (3)'s parent rung and ruling (4)'s purview subtree -- and the gate is in `state/`,

@@ -218,7 +218,7 @@ def test_plan_is_pure_and_ordered():
     assert verbs == sorted(verbs, key={"recruit": 0, "form_unit": 1, "assign_troops": 2}.get), "recruit, then form, then assign"
     forms = {c["name"]: c for v, c in p1 if v == "form_unit"}
     assert {"heavy_infantry", "crossbow", "cavalry", "levy"} <= set(forms)
-    assert forms["cavalry"]["role"] == "Flanker" and forms["levy"]["role"] == "Hold" and "role" not in forms["heavy_infantry"]
+    assert forms["cavalry"]["role"] == "Flanker" and forms["levy"]["role"] == "Reserve" and "role" not in forms["heavy_infantry"]
 
 
 

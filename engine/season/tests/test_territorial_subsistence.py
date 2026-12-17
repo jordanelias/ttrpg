@@ -853,6 +853,9 @@ def test_se06_the_shipped_block_has_one_row_per_territory_but_askeheim():
     assert sorted(r["territory"] for r in rows) == sorted(f"T{n}" for n in range(1, 18) if n != 15), "T15 holds no cohort"
 
 
+_NO_ARMIES = __import__('engine.season.data.fixtures', fromlist=['DEFAULT_FIXTURES']).DEFAULT_FIXTURES.sweep('armies_at_build', 'off')
+
+
 def test_se06_control_without_the_block_the_realm_is_the_uniform_one(tmp_path, monkeypatch, realm):
     """THE REVERT. The same file less its `temperaments:` block seats every cohort with no pursuits (the pre-SE-06
     shape), and clearing the shipped realm's cohort pursuits by hand reproduces that realm's hash exactly: the block
@@ -860,11 +863,11 @@ def test_se06_control_without_the_block_the_realm_is_the_uniform_one(tmp_path, m
     text = files.COHORTS_YAML.read_text(encoding="utf-8")
     _planted(tmp_path, monkeypatch, text[:text.index("temperaments:\n")] + text[text.index("# THE GUARD COHORTS"):])
     assert temperament_rows() is None
-    uniform = build_realm(0)
+    uniform = build_realm(0, fixtures=_NO_ARMIES)     # armies mustered at build (B22.33) read a cohort's pursuits to pick a leader; the claim here is the pre-army realm's
     assert len(_cohorts(uniform)) >= len(cohort_rows()) and all(not p.pursuits for p in _cohorts(uniform).values())
     assert uniform.content_hash() != realm.content_hash(), "the block moved nothing"
     monkeypatch.undo()
-    shipped = build_realm(0)
+    shipped = build_realm(0, fixtures=_NO_ARMIES)
     from ..queries.person_q import SELF_STEM
     for p in _cohorts(shipped).values():
         p.pursuits = {}

@@ -186,7 +186,7 @@ def build(seed: int = 0) -> World:
     from . import scenarios                                      # lazy: `scenarios` registers this module's row at its own import
     # R04.c2d B37.10: a scenario's `hurt` is what a FIELD did to a body, so the spell of illness (natural death) , the mend (B37p.05) and the tend share (B37p.04), all shipped on, are held at their controls here: a body that fell to a
     # spell, or rose by a mend, would read as hurt (or not) by the field, and the two entries' choosers (`play_surface`, `field_scene`) would see different believed wounds.
-    fixtures = (REALM_FIXTURES.sweep("armies_at_build", "off")
+    fixtures = (REALM_FIXTURES.sweep("armies_at_build", "off").sweep("task_draw_arm", "off")
                 .sweep("illness_rate", 0.0).sweep("age_step", 0.0).sweep("body_mend", False).sweep("tend_share", 1.0))
     w = build_realm(seed, fixtures=fixtures)
     scale = w.fixtures.get("condition_scale")

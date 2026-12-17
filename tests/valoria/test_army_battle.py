@@ -34,6 +34,14 @@ ATTACKER, DEFENDER = "fac_valorsmark", "fac_church_of_solmund"
 CA, CD = "c_att", "c_def"
 
 
+@pytest.fixture(autouse=True)
+def _body_loop_arm(monkeypatch):
+    """This file reads the BODY loop (`march` scales the losers' bodies and the next field is smaller by it, ED-IN-0306 phase 3), which is the `aftermath.recuperation: off` control: shipped on (B98.53) the loss is
+    written on the army row instead (`test_march.py` reads that arm)."""
+    from engine.substrate import troops
+    monkeypatch.setattr(troops, "AFTERMATH", {**troops.AFTERMATH, "recuperation": "off"})
+
+
 @pytest.fixture(autouse=True, scope="module")
 def _module_entries_registered():
     SeasonDriver(build_realm(0))

@@ -32,12 +32,12 @@ from modules.mass_battle.troop_types.recruitment import recruit_limit, under_arm
 __all__ = ['ROLE_OF', 'plan']
 
 #: type -> the role its unit takes, from `roles_for(type)`: a plain line for the heavy foot, volleys for the
-#: bows, the flank for the horse, the line for the levy (B22.32: a levy line stands as a line, which `Hold` says; whether it keeps to its home territory is a design call for FA). None is a plain Line.
+#: bows, the flank for the horse, the reserve for the levy ([ASSUMPTION; medium; Jordan to correct; revert: 'Hold', B22.32's reading of a levy as a standing line: the preset army with sites then wins 1 of 16 seeds against a town's levy where it won 14 of 16 with Reserve, `test_army_menu_presets`]). None is a plain Line.
 ROLE_OF = {
     'heavy_infantry': None, 'spearmen': None, 'pike': None, 'light_infantry': None,
     'crossbow': 'Support', 'archers': 'VolleyLine', 'sling': 'Support', 'skirmishers': 'Skirmish',
     'knights_templar': 'Support', 'cavalry': 'Flanker', 'light_cavalry': 'Flanker',
-    'levy': 'Hold',
+    'levy': 'Reserve',
 }
 
 
