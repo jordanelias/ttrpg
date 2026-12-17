@@ -236,7 +236,6 @@ A track is named for the requirement most of its rows serve. A row on another tr
 | **R-02** Decisions affect subsequent decisions | met (R-02.a, .b `yes`). | `R02.ch` (IN) | — | R02.ch | `R02.ch` |
 | **R-05** All verbs must be built out | not met (R-05.a, .b, .c `unread`; built out reads 20, 18, 23 of 72 at seeds 0, 1, 2 at two seasons and 23, 19, 24 at four, on merged `main`; R-05.a's `corpus_run --seasons 2` ran to exit 0 in 23 min 35 s on the branch tree on 2026-12-15, its output not compared with the conjunct's `expects`; no earlier run of it had finished). | `R05.del` (IN), `R05.thread` (WR) HELD | B38.71 (`R01.era`) | R05.del | `R05.del/1`, `R01.era/3` |
 | **R-06** Characters robustly built: goals, ambitions, convictions, moral values | partial (R-06.a `no`; .b, .c `unread`; .d, .e `yes`). | `R06.ch` (IN) | B38.01, B38.02 (`T0.obs`); B98.14 (`R02.ch`); B39.37 (stub on S-R06's card, §5) | R06.ch | `T0.obs`, `R02.ch`, `R04.c1/1` (`d6a2cdfa`), `R06.ch` |
-| **R-07** Memories, feelings, attitudes, relationships; only imperfect knowledge | partial (R-07.a, .b `yes`; .c, .d `unread`). | `R07.ch` (IN), `R07.fi` (FI) | B32.33, B37p.01, B37p.02, B23.18 (stubs on S-R07's card, §5) | R07.ch | `R04.c2` (`5557c95a`), `R04.c3j/1` (`1d9929e0`), `R07.fi`, `R04.c4w` (`382b7dae`), `R07.ch`, `R04.c4/2` (`ee8fc137`) |
 | **R-08** Decisions not omniscient and not perfectly rational | partial (R-08.a `unread`; .b, .c `yes`). | `R08.in` (IN) | — | R08.in | `R08.in/1`, `R08.in/2` |
 
 THE COUNT (§8) reads all nine after the last close commit. The trunk (§4.2) feeds every requirement: `T0.obs`'s base reading is what each closer quotes its delta against. Close readings run side by side (§1.4.3); only S-R05's commit is ordered, last.
@@ -249,7 +248,6 @@ THE COUNT (§8) reads all nine after the last close commit. The trunk (§4.2) fe
 | IN | `R08.in` | the slate: what a person is offered, and how he draws | R-08 | 8 | 2 | MOVER | 1 to 2 |
 | IN | `R02.ch` | what was done to a person weighs on his later choices | R-02 | 4 | 1 | MOVER | 1 |
 | IN | `R06.ch` | character: a person holds what he stands for and refuses what he holds wrong | R-06 | 11 | 1 | MOVER | 1 |
-| IN | `R07.ch` | regard moves for reasons a reader can name | R-07 | 9 | 1 | MOVER | 2 |
 | IN | `R05.del` | dead settings, fields and code leave | R-05 | 7 (1) | 2 | MOVER | 1 |
 | WR | `T0.obs` | trunk: the readers falsifiers count with, and the base reading | every lane (trunk) | 9 | 1 | EQUAL | 0 |
 | WR | `R01.readers` | the log read as an account | R-01 | 11 | 1 | EQUAL | 1 |
@@ -257,7 +255,6 @@ THE COUNT (§8) reads all nine after the last close commit. The trunk (§4.2) fe
 | WR | `R01.motion` | the world moves when nobody acts: grievance, gathering, defiance, the constitution in force | R-01 | 31 | 2 | MOVER | 2 to 3 |
 | WR | `R05.thread` | threadwork | R-05 | 35 (35) | 0 | n/a | — |
 | MB | `T0.mb` | trunk: the contact table and field goldens | every lane (trunk) | 3 | 1 | MOVER | 1 |
-| FI | `R07.fi` | knowledge stays imperfect: tellers choose, notices are drawn | R-07 | 7 | 1 | MOVER | 1 |
 | GO | `R04.c1g` | the Godot seat (in `valoria-game`) | R-04 | 1 | 1 | n/a | other repository |
 | GO | `R09.kernel` | the kernel in Godot (in `valoria-game`) | R-09 | 2 | 1 | n/a | other repository |
 
@@ -279,7 +276,6 @@ The controlling objective (Jordan, 2026-12-15, relayed: *"plan needs to maximize
 |---|---|---|
 | `R01.era/1` | `R01.era/2` | same track, in order |
 | `R01.era/1` | `R01.motion/1` | B51.01 needs B38.57; B51.04 needs B38.04; B51.06 needs B38.59 (+1) |
-| `R01.era/1` | `R07.ch` | B38.07 needs B38.04 |
 | `R01.era/2` | `R01.era/3` | same track, in order |
 | `R01.era/2` | `R01.motion/2` | B51.05 needs B11F2.07 |
 | `R01.motion/1` | `R01.motion/2` | B51.05 needs B21s.04; B51.05 needs B51.04; B51.05 needs B51.06 (+5) |
@@ -413,9 +409,6 @@ These order a reading, not a merge (§1.1). **Every realm line in this plan is r
 |---|---|---|
 | B38.03 (`R06.ch`) | B11F2.03 (`R01.era/2`) | its gate step 2 reads the span column against CR-97's control (CHALLENGE I6) |
 | B38.03 (`R06.ch`) | B11F2.06 (`R01.era/2`) | CR-99's strife guard, read with the same gate |
-| B98.48 (`R07.ch`) | S-R04.c3.01 (`R04.c3j/1`, `1d9929e0`) | no sentence is pronounced until a matter is docketed |
-| S-R07.01 (`R07.ch`) | B23.18 (`R04.c4w`, `382b7dae`) | R-07.c reads a fought field with the loser's write |
-| S-R07.01 (`R07.ch`) | B22.29 (`R04.c4/1`, `71db060b`) | R-07.c reads a fought field |
 | B38.59 (`R01.era/1`) | B98.29 (`R04.c6/2`, `5ddbc7a8`) | `dearth` has no emitter until the year's spell is drawn |
 | B51.52 (`R01.motion/1`) | B32.01 (`R04.c3/3`, `b0266f15`) | a design file; "through Batch B38"; it reads the registry once merged |
 | B51.52 (`R01.motion/1`) | B32.02 (`R04.c3/3`, `b0266f15`) | a design file; "through Batch B38"; it reads the registry once merged |

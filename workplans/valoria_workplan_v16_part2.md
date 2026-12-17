@@ -38,14 +38,6 @@ One card per requirement: its row today, its outcome, its conjuncts, the tracks 
 **Also moves:** R-08.a (B45.01's cells; the tie measure is S-R08's; S-R06.ch.04 owns the zero ties); R-02. Moved by R02.ch: R-06's aims (B98.14).
 **Closer:** R06.ch. **The close reading waits on:** `T0.obs`, `R02.ch`, `R04.c1/1` (`d6a2cdfa`), `R06.ch`. **Pin boundary:** the union at this close (§1.3 (b)).
 
-### S-R07. Memories, feelings, attitudes, relationships; only imperfect knowledge
-
-**Row today:** partial (R-07.a, .b `yes`; .c, .d `unread`). **Outcome:** regard moves in a realm for reasons a reader can name (regard is computed when read, and 769 of 7,310 pairs already move, seed 0, two seasons; `stance.moved` reads 0 at every seed and is declared only by `forgive`): a beaten rival and a survivor hold a grudge, an unmet due lowers regard, a sentence moves its hearers, harm to kin weighs as harm to oneself; knowledge stays imperfect: a teller chooses what he tells, notices are drawn, a man doubts what a distrusted teller says of him.
-**Realm lines read at the close:** those on the cards of `R07.ch` (§7.1), `R07.fi` (§7.7).
-**Also read here** (rows that serve this requirement on another track; this closer reads their lines): B32.33, B37p.01 and B37p.02 (landed in `R04.c2`, `5557c95a`): a landed claim leaves its beaten rivals a grudge; a releasable `kin` kind and its edges; harm to kin weighs as harm to oneself; their lines are the rival and kin-harm lines of `R07.ch` (§7.1: regard moves in 2 of 3 beside the control that card names). B23.18 (landed in `R04.c4w`, `382b7dae`): the loser's grudge names the victor; line: R-07.c at 4 seasons in 2 of 3, the losers' regard toward the victor (control: the parent sha).
-**Also moves:** R-02 (memory read), R-01 (kin chains).
-**Closer:** R07.ch. **The close reading waits on:** `R04.c2` (`5557c95a`), `R04.c3j/1` (`1d9929e0`), `R07.fi`, `R04.c4w` (`382b7dae`), `R07.ch`, `R04.c4/2` (`ee8fc137`). It waits on no other close (S-R04's has landed); `R04.c3j/1` is on the list because B98.48 reads a pronounced sentence, and `R04.c4/2` because R-07.c reads a fought field. **Pin boundary:** the union at this close (§1.3 (b)).
-
 ### S-R08. Decisions not omniscient and not perfectly rational
 
 **Row today:** partial (R-08.a `unread`; .b, .c `yes`). **Outcome:** people stop spending half their season pressing duties on one another (`oblige`: 48.3%, 60.5% and 49.9% of attempted acts at seeds 0, 1, 2, two seasons: 513 of 1,063, 654 of 1,081, 544 of 1,090; the median worth over its 8,751 candidates is 0.0255, though its picked acts' median is 0.47); the slate offers verbs with a reason; a writ is obeyed or refused, not both; the draw's temperature suits the repaired slate; a tie is between equal, nonzero scores.
@@ -125,11 +117,11 @@ One section per lane that still has a track open (SC, FA, PC and SE closed with 
 
 ### 7.1 Lane IN: Infrastructure and cross-cutting
 
-**Purpose and scope.** The base every lane builds on (two of the three trunk tracks), the chooser's slate and draw, memory in choice, character, regard, deletions, and deletions. Closer duties: this lane closes S-R02, S-R05, S-R06, S-R07 and S-R08 and takes THE COUNT.
+**Purpose and scope.** The base every lane builds on (two of the three trunk tracks), the chooser's slate and draw, memory in choice, character, regard, deletions, and deletions. Closer duties: this lane closes S-R02, S-R05, S-R06 and S-R08 and takes THE COUNT.
 
-**Tracks** (6): `T0.in`, `R08.in`, `R02.ch`, `R06.ch`, `R07.ch`, `R05.del`. **Claims and next actions:** `registers/handoffs/HANDOFF_IN.md`, one in-flight row per track. **Ledger:** `registers/editorial_ledger_in.jsonl`. A session of this lane reads this section, §1, its requirement's card in §5 and §4.5; each row's full text is at its pointer (`git show 81e389745:workplans/<file>`).
+**Tracks** (6): `T0.in`, `R08.in`, `R02.ch`, `R06.ch`, `R05.del`. **Claims and next actions:** `registers/handoffs/HANDOFF_IN.md`, one in-flight row per track. **Ledger:** `registers/editorial_ledger_in.jsonl`. A session of this lane reads this section, §1, its requirement's card in §5 and §4.5; each row's full text is at its pointer (`git show 81e389745:workplans/<file>`).
 
-**Closer duties of this lane.** The closes of S-R08, S-R02, S-R06, S-R07 and S-R05 (S-R04's has landed), each by the track named in §5; and THE COUNT (§8). The trunk has no close of its own: each trunk track closes on its own lanes, and the base reading is T0.obs's (§4.2).
+**Closer duties of this lane.** The closes of S-R08, S-R02, S-R06 and S-R05 (S-R04's has landed), each by the track named in §5; and THE COUNT (§8). The trunk has no close of its own: each trunk track closes on its own lanes, and the base reading is T0.obs's (§4.2).
 
 #### `T0.in` · trunk: the named reds, the pin marker and the register
 
@@ -218,26 +210,6 @@ One section per lane that still has a track open (SC, FA, PC and SE closed with 
 | S-R06.02 | the PC tradition content (13 December's suite) drafted so a practitioner's arc can be followed; thread is one tradition among others (Jordan, 2026-12-14) | `[ENTRY: the suite's owner file]` | `fable_rewrite.md` §H item 3 |
 | S-R06.ch.03 | `decision_spread`'s common set taken per stratum (cast, cohorts), its size printed beside distinct tops, one failing-arm test under `--control` (R-06.d's control sits inside noise on a common set of 2 today: strict-top 367 against the control's 357 of 516, seed 0; the recorded 261 of 516 no longer matches) | `harness/decision_spread.py` | PR #685 W6, D7 |
 | S-R06.ch.04 | the three vectorless guard cohorts get a projected vector or leave the pursuit chooser (today they choose by the dice: all 11 zero-tied slates of 305 first picks, each picking `oblige`, seed 0, one season; R-06.e reads 83 of 86, not n of n) | `boot/realm.py::seat_cohorts` | this row (findings R-S-R06-3, -4; R-S-R08-6) |
-
-#### `R07.ch` · regard moves for reasons a reader can name
-
-- **Lane** IN · **serves** R-07 · **tests** `ch_season` · **hash class** MOVER (behaviour) · **ids** IN-0472..0481; H-1441..1460 · **rows** 9.
-- **PRs.** One PR: all rows, after R01.era/1 (B38.04).
-- **Waits on** (the handle that needs it, and the handle needed):
-  - `R07.ch` waits on `T0.in/1` (it moves a hash: the marker and the one base re-record first); `R01.era/1` (B38.07 needs B38.04). Layer 2.
-- **Provides** (who waits on which row): no other track waits on a row of this one.
-- **Read-gates:** B98.48 is read once S-R04.c3.01 (`R04.c3j/1`, `1d9929e0`) is on `main` (no sentence is pronounced until a matter is docketed); S-R07.01 is read once B23.18 (`R04.c4w`, `382b7dae`) is on `main` (R-07.c reads a fought field with the loser's write); S-R07.01 is read once B22.29 (`R04.c4/1`, `71db060b`) is on `main` (R-07.c reads a fought field). All three are on `main`.
-- **Functions and keys** (owned or shared under §1.4.9): `queries/person_q.py` (`dues_unmet`, `regard`; `_bond` only on the §11 C8 ruling), `Fixtures` `dues_valence`, `stance_scale`, `deed_counterparty`, `rival_gain`, `stance_polarity`, `sentence_gain`; `verb_table.yaml` keys `regard_sign` on hostile rows; the R-07 block of `requirements.yaml` (closer).
-- **Write set** (the files its rows' `WHERE` lines name at `81e389745`, tests and generated exports left out; under `engine/season/` unless rooted): `data/fixtures.py`, `queries/person_q.py`, `requirements.yaml`, `verb_table.yaml`.
-- **Realm lines** (each with its control; FIRES unless marked): Read through T0.04's regard reader (`RegardParts` per pair, season against season), not `stance.moved` (declared only by `forgive`): on the pairs each owner touches, regard moves in 2 of 3 beside its control: a beaten rival toward the victor (B32.33, landed in `R04.c2`, `5557c95a`; B23.18, landed in `R04.c4w`, `382b7dae`), a survivor (S-R07.02), kin harm (B37p.02, `R04.c2`, `5557c95a`), an unmet due (B38.07), a sentence's hearers (B98.48), a distrusted teller (B98.16), a notice drawn (B98.18); R-07.c at 4 seasons in 2 of 3, read once R04.c4's second PR (`ee8fc137`) and R04.c4w (`382b7dae`) are on `main` (the losers' regard toward the victor; control: parent sha; a fought field read 1, 0, 0 at adoption, so the line also needs the fields R04.c4/2 lands). **Re-readings, not falsifiers of slice work:** R-07.d's `argv` (passes today: `-k r07`, 1 passed) and R-07.a, .b, re-run and flipped.
-
-| handle | one line | owner | source pointer |
-|---|---|---|---|
-| B38.07, B98.71 | a lapsed due lowers regard for the believed holder, on (its DEPENDS line is clean: tree symbols and B38.04, which R01.motion carries); the closed-door chain B38.08 to .13 is **deferred** (§9: each depends on B28's deferred scene-access items or the missing `harness/access.py`); B38.07 builds `dues_unmet` and its valence (an unmet due has no code today: `term.matured` carries no alignment cell); B98.71 and B38.04 read it | `queries/person_q.py`, `data/fixtures.py` | `FORK:81e389745:workplans/valoria_master_workplan_v12_part40.md#B38.07`; `FORK:81e389745:workplans/valoria_master_workplan_v12_part44_cont2.md#B98.71` |
-| S-R07.01 | R-07.c's `argv` read at 4 seasons, 2 of 3 (one season today) `[ASSUMPTION; Jordan to correct]`; an edit by S-R07's closer; its counter reads the loser's regard toward the victor through T0.04 | `requirements.yaml` (R-07.c `argv`, `expects` only) | `fable_rewrite.md` §G rules table |
-| S-R07.02 | B42.13's Stage 2 (the survivor's grudge beyond the `struck_by` hand): read whether Stage 1 leaves non-actor patients; build Stage 2 only on a measured residue; the `_bond` ruling it needs is held for Jordan (§11); carried unchanged (§11 C8); the survivor's grudge reads near nil today (fight-caused regard about -0.07) | `queries/person_q.py::_bond` (on the ruling) | `registers/handoffs/HANDOFF_PC.md:15`; `proposals/2026-11-24-b15-14-survivors-grudge.md` |
-| B98.07, .10, .16, .48 | a strong loyalty restrains, rarely not always; what is done to a man orders his regard for the doer; a rival's report discounted; a sentence moves the hearers' regard; B98.16 keeps `rival_gain` (0.0 to 0.5; it leaves S-R05.01's list); B98.48 reads nothing until S-R04.c3.01 dockets (no sentence was pronounced in the realm at adoption): a read-gate on S-R04.c3.01 (`R04.c3j/1`, `1d9929e0`); B98.07 drops its edges to the pointer rows B98.09, .11 (§9.1) | `data/fixtures.py` | `FORK:81e389745:workplans/valoria_master_workplan_v12_part44.md#B98.07`, `#B98.10`, `#B98.16`; `FORK:81e389745:workplans/valoria_master_workplan_v12_part44_cont.md#B98.48` |
-| B45.05 | a grudge pulls toward a hostile act: drafted `regard_sign` cells; flips the four hostile rows (`open_case`, `surveil`, `raze`, `seize` read -50 toward the hated today, inverted, H-337) | `verb_table.yaml` (`regard_sign:` keys) | `FORK:81e389745:workplans/valoria_master_workplan_v13_part5.md#B45.05` |
 
 #### `R05.del` · dead settings, fields and code leave
 

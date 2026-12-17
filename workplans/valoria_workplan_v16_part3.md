@@ -26,29 +26,6 @@
 | B19.71 | the duel table re-measured on the current duel engine: **merged into B52.05**, one measure, one export | `references/mb_contact/duel_grid.json` | `FORK:81e389745:workplans/valoria_master_workplan_v12_part27_cont.md#B19.71` |
 | B52.06 | field goldens: bisect the mover (likely B20's `ee146e678`), confirm declared, re-record | `tools/ci_golden_modes_check.py` | D1 item 6 |
 
-### 7.7 Lane FI: Field investigation
-
-**Purpose and scope.** The telling (what a teller chooses to say). It feeds R-07. Inquiry closed with S-R04.
-
-**Tracks** (1): `R07.fi`. **Claims and next actions:** `registers/handoffs/HANDOFF_FI.md`, one in-flight row per track. **Ledger:** `registers/editorial_ledger_fi.jsonl`. A session of this lane reads this section, §1, its requirement's card in §5 and §4.5; each row's full text is at its pointer (`git show 81e389745:workplans/<file>`).
-
-#### `R07.fi` · knowledge stays imperfect: tellers choose, notices are drawn
-
-- **Lane** FI · **serves** R-07 · **tests** `fi_season` · **hash class** MOVER (behaviour) · **ids** FI-0026..0035; H-1461..1480 · **rows** 7.
-- **PRs.** One PR: all rows.
-- **Waits on** (the handle that needs it, and the handle needed):
-  - `R07.fi` waits on `T0.in/1` (it moves a hash: the marker and the one base re-record first). Layer 1.
-- **Provides** (who waits on which row): no other track waits on a row of this one.
-- **Functions and keys** (owned or shared under §1.4.9): `queries/world_q.py` (`_of_stamped_class`, `own_referents_of_class`), `Fixtures` `said_choices`, `notice_arm`, `self_told_floor`.
-- **Write set** (stated by hand, since some or all of its rows carry no `WHERE` line; under `engine/season/` unless rooted): `data/fixtures.py`, `queries/world_q.py`, `epistemic.py` (`notice`).
-- **From the code audit** (PR #692; the critic's corrected figure and adjusted fix govern; a condition binds only when the row edits that function; §14): `notice_arm` ships `off`; B98.18 switches it on. The audit's other option, deleting the arm, contradicts this row and is not taken (AUD-L02-05).
-- **Realm lines** (each with its control; FIRES unless marked): a teller's choice read in events (`said_choices` is a setting, not an observation) and a told claim that differs from the teller's own, in 2 of 3 (control: `said_choices` 1); a notice drawn (B98.18), read through T0.04.
-
-| handle | one line | owner | source pointer |
-|---|---|---|---|
-| B98.17, .18, .19, .89, .94 | a teller chooses what he tells; `notice_arm` on; the notice obstacle at its gate (its `record_concluders` half is deleted by S-R05.01); the telling ships `unshared_first` and `seen_since_move` if not already; `self_told_floor` at its gate; B98.17's line reads the teller's choice in events; B98.94 is realm-inert by its own STOPS IF (hash equal; 2 of 86 persons marked unaware, by its own reading, seed and horizon not recorded `[UNVERIFIED]`): its gate restated or it is deferred at S-R07's close | `data/fixtures.py` | `FORK:81e389745:workplans/valoria_master_workplan_v12_part44.md#B98.17` … `#B98.19`; `FORK:81e389745:workplans/valoria_master_workplan_v12_part44_cont2.md#B98.89`, `#B98.94` |
-| B44.03, .09 | a man keeps his classed rows on one dead he has not heard of; the named teller on reach, designed first; B44.09 owns the teller chain (99.8% of hearsay named no teller on the 2026-12-06 review's tree: chains {0: 9,088, 1: 20}, seed 1, two seasons `[UNVERIFIED on merged main: a stored reading]`) | `queries/world_q.py`; design file | `FORK:81e389745:workplans/valoria_master_workplan_v13_part4.md#B44.03`, `#B44.09` |
-
 ### 7.9 Lane GO: Godot
 
 **Purpose and scope.** The two tracks in `valoria-game`: the Godot seat and the kernel. They feed R-04.c1's Godot seat and R-09's second implementation; the seat's contract half closed with S-R04.
