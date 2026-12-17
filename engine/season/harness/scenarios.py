@@ -605,6 +605,7 @@ SCENARIOS["hearing"] = Scenario(build=build_hearing, seat=lambda w: ACCUSER, end
 from . import field_scene       # after `Scenario` and `SCENARIOS`: `field_scene` reaches this module only inside its functions
 
 SCENARIOS["field"] = Scenario(scope=field_scene._both_postures, build=field_scene.build, seat=field_scene.seat, ending=field_scene.field_ending, role="mass_battle.resolve_field", kinds=field_scene.FIELD_KINDS)
+SCENARIOS["squad"] = Scenario(build=field_scene.build_squad, seat=field_scene.squad_seat, ending=field_scene.squad_ending, role="mass_battle.resolve_squad", kinds=field_scene.SQUAD_KINDS)
 
 
 # ======================================================================================

@@ -9538,6 +9538,19 @@ rows:
     cite:      "[ASSUMPTION; medium; Jordan to correct; revert: delete the three rows at the end of goals.yaml, then re-run `python tools/export_season_registries.py`]. Basis: canon/03_canonical_timeline.md (the Church against the Einhir revival is the realm's founding conflict); precedent `stages_lowenritter_throne_security`. READ, `aperture 2 --seeds 0`, PYTHONHASHSEED=0, before -> after (with H-1686): ABLATED once on the integrated tree (current main 8be26571e + the pass, seed 0, two seasons, PYTHONHASHSEED=0): WITH this row need-org-goal deliberations 74, scenes about a goal 41, argue 46/38, conspire 57; WITHOUT it (goals.yaml from main) 10, 8, argue 57/46, conspire 73. `move`/`migrate` are the SAME with and without it (6/2 and 94-95/19-20): this row does not cause that shift (main alone reads move 9/2, migrate 81/2 since R04.c6/1). At build no member stands on the last stage (no boot claim names the rivals as existing); the duty presses once play deposits the claim. CONFLICT IT CREATES: NPC-088 is a Restoration member whose ambition is this row's `goal_restoration_evade_capture`, the stance term H-1202 names as what outranks her copying."
     source:    "L4 provisional content (Jordan: provisional content for every area missing it, to be ratified or corrected)"
 
+  - id:        H-1621
+    tier:      1
+    hole:      "A FIELD OF NAMED PERSONS IS DEALT BY THE SQUAD ENTRY AND NOTHING ELSE ON THE FIELD'S PATH KNOWS IT. At EXECUTES the squad entry fights a field of single persons on a formation of places; at FIRES it fights the shipped realm's fields (`resolve_squad` called 1, 0 and 1 times at seeds 0, 1, 2 over two seasons, `resolve_field` 0 times at all three: read by a one-off spy run of this session, no artifact kept). Four consumers still read the headcount entry: (1) a chooser's believed odds (`field_estimate` with `believed=` skips the squad branch, read at `seam/wrappers/mass_battle.py`), so a march is priced on an entry that never deals it; (2) the levy bound: the ration is still computed and debited (pinned by `test_levy_feed.py::test_a_squad_field_still_debits_the_ration_it_does_not_field_by`) but no bound limits the fight; (3) [closed at the close: a field whose party the host plays is no squad field and keeps its decider's windows on `resolve_field`; `test_a_side_with_no_person_and_a_played_party_are_not_squad_fields`]; (4) a refused squad round (`contest_max_depth` below 2) is carried in `unresolved_contacts` but nothing downstream reads that field (only tests do), so the field grades Drawn with no losses and nobody is told. Not measured by a run here: (1), (3), (4) are readings of the call sites."
+    kind:      "WIRING"
+    owner:     "`engine/season/seam/wrappers/mass_battle.py::field_estimate` and `::resolve` (the squad route), `modules/mass_battle/squad.py::resolve_squad` (the refused-round report)"
+    grade:     "measured"
+    default:   "none"
+    site:      ""
+    sweep:     []
+    unblocks:  "a march priced by the entry that deals it; a bounded or unrationed squad field by a ruling; a squad fight a played person can be asked in (the entry takes `deciders`; the wrapper passes none)"
+    cite:      "R04.c5g PR #699 (B30.03, B30.05); `engine/season/seam/wrappers/mass_battle.py::squad_field`, `::field_estimate`; `engine/season/tests/test_levy_feed.py`; `modules/mass_battle/squad.py::resolve_squad`. Neighbours: H-97 (the field a person's condition lands on)."
+    source:    "batch close of R04.c5g, the cross-examiner's and the premise-check's reading, 2026-12-16"
+
 discharges:
   D1:   "row:H-01"
   D2:   "row:H-04"

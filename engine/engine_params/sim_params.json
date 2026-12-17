@@ -51789,7 +51789,19 @@
             "bout_ticks": 18,
             "bout_minutes": 30
           },
-          "max_bouts": 6
+          "max_bouts": 6,
+          "rows": {
+            "value": 2,
+            "status": "seed"
+          },
+          "files": {
+            "value": 3,
+            "status": "seed"
+          },
+          "field_exchanges": {
+            "value": 3,
+            "status": "seed"
+          }
         },
         "formations": {
           "line": {

@@ -80,6 +80,13 @@
       "verb": "march",
       "needed_by": "engine/season/seam/wrappers/mass_battle.py \u2014 the host adapter `@provider(\"contest\", \"mass_battle\")` builds the typed input record (`field_input`) and calls this entry through `manifest.MODULE_ENTRIES` (plan position `31c`, A-25; the `a field` prize's provider since ED-IN-0279, M3). The prize row `a field` (`engine/season/rosters.yaml` `contest_subsystems`) names it in `module_entry:`, and `manifest/registry.py::check_contest_prizes` refuses at driver construction a prize row whose `module_entry:` no composition row declares, or one that disagrees with it. The target moved from `systems/mass_battle/sim/` with the import closure of `massbattle.py` at `31c` (a package: its imports are dotted, so no `PATH_SEAM_ALLOWED` entry)."
     },
+    "mass_battle.resolve_squad": {
+      "target": "modules.mass_battle.squad:resolve_squad",
+      "kind": "callable",
+      "entry": "query",
+      "verb": null,
+      "needed_by": "engine/season/seam/wrappers/mass_battle.py::resolve (the scale rule, B30.05): a field of two sides of named persons (no army Record, no cohort) is handed to this entry instead of `mass_battle.resolve_field`, with `duel`, the `combat.round` role nested at depth 1 through `seam/contest.py::nested_entry`. `(inp: SquadInput, rng, *, duel, deciders=None) -> FieldOutcome`: the pairing policy and the exchange loop of the squad proposal's section 3, one `DuelState` a person held in the entry's own frame; it reads no `World` and calls no resolver but `duel`. It is `entry: query`, not `verb_call`: the registrar binds ONE `verb_call` row to a verb (`registrar.py`, one entry per verb) and `march` is `mass_battle.resolve_field`'s; this row is reached by role through `engine.substrate.composition.require`, as `settlements.provision` is, and is a module entry for the closure walk. The scale rule is routing between two entries of one module, not a second engine (A-1)."
+    },
     "mass_battle.terrain_type_at": {
       "target": "modules.mass_battle.terrain:terrain_type_at",
       "kind": "callable",
@@ -244,6 +251,7 @@
     "modules/fieldwork/find.py",
     "modules/mass_battle/armyrecord.py",
     "modules/mass_battle/massbattle.py",
+    "modules/mass_battle/squad.py",
     "modules/mass_battle/terrain.py",
     "modules/mass_battle/troop_types/presets.py",
     "modules/settlements/exposure.py",
