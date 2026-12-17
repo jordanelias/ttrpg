@@ -403,18 +403,18 @@ def test_guard_weight_is_the_sum_over_guards_at():
     order), and a sentenced man (an imposed `oblige`, no oath).
     FALSIFIER: a person counted twice, or an order other than `sworn_to`'s, reads red."""
     w = build_realm(0, guards=True)
-    court, guard = "b_s_001_court", "cohort_guard_off_duchess_hafenmark"
-    w.add_tenure(Tenure("t_b3711_sworn", "p_npc_083", "off_duchess_hafenmark", "oblige", 0))
+    court, guard = "b_s_001_court", "cohort_guard_off_king"
+    w.add_tenure(Tenure("t_b3711_sworn", "p_npc_083", "off_king", "oblige", 0))
     w.add_tenure(Tenure("t_b3711_twice", guard, "off_princess", "oblige", 0))
-    w.add_tenure(Tenure("t_b3711_sentenced", "p_npc_085", "off_duchess_hafenmark", "oblige", 0,
+    w.add_tenure(Tenure("t_b3711_sentenced", "p_npc_085", "off_king", "oblige", 0,
                         payload={DETERMINED_BY: "a_b3711"}))
     assert world_q.guards_at(w, court) == [guard, "p_npc_083"]
     assert world_q.guard_weight(w, court) == w.persons[guard].weight + w.persons["p_npc_083"].weight
-    # THE ATTACKER'S OWN SEAT: against the Duchess, a man sworn only to her seat is her retainer, not a guard; her guard stays on
+    # THE ATTACKER'S OWN SEAT: against the King, a man sworn only to his seat is his retainer, not a guard; his guard stays on
     # the roster by his second oath, standing for the Princess's seat. FALSIFIER: walk `besides`'s own seats and p_npc_083 is listed.
-    duchess = next(t.subject for t in w.tenures if t.kind == "hold" and t.live and t.object == "off_duchess_hafenmark")
-    assert world_q.guards_at(w, court, besides=duchess) == [guard]
-    assert world_q.guard_post(w, court, guard, besides=duchess) == "off_princess"
+    king = next(t.subject for t in w.tenures if t.kind == "hold" and t.live and t.object == "off_king")
+    assert world_q.guards_at(w, court, besides=king) == [guard]
+    assert world_q.guard_post(w, court, guard, besides=king) == "off_princess"
     checked = 0
     for r in w.rungs:
         guards = world_q.guards_at(w, r)
