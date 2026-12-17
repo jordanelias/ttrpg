@@ -126,6 +126,7 @@ lanes:
       - {batch: R04.c5g-squad-grid, added: 2, behaviour: "an officer felled or yielded erodes only his own unit's morale by the amount over that unit's discipline; the squad scenario ends and two sheets hurt different persons"}
       - {batch: R04.c5g-squad-grid, added: 1, behaviour: "a fallen officer is kept by person: one officer whose units stand in two pairs, or whose unit shares a name with an enemy unit, falls once and blocks only his own pairs"}
       - {batch: R09-mb, added: 1, behaviour: "a body struck on its left and its right is struck on two faces, and a wide body struck head-on across its front by three narrower bodies abreast is struck on one (test_mass_battle_routes.py): the face count the graded multi-side shock reads"}
+      - {batch: R04.c4-pr2, added: 1, behaviour: "a lone side post with no centre unit on its line deploys at the anchor row clear of the field's centre column and does not raise (test_mass_battle_order_of_battle.py: `place_posts`, the one reader of a formation row that every army's deployment calls)"}
   social_contest:
     base: 0
     warrants: []

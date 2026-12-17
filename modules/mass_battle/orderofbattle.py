@@ -6,7 +6,6 @@ An `OrderOfBattle` says what the army actually is: named UNITS (one `UnitRow` ea
 light cavalry, ...), one size, one role, and optionally a posture and a fall-back point; plus one STRATEGY for the
 whole army. `build_unit` constructs the Army through `armies.build_army`, the engine's one multi-subunit
 constructor, so troop-type stats, reach, density, the role -> shape/instruction menu and the UNIT_CAP all come
-import math
 from their existing owners: nothing is re-implemented here.
 
 WHAT IT DECIDES AND WHAT IT DOES NOT. It decides placement (where on the field each unit starts) and which
@@ -27,6 +26,7 @@ stats, reach and roles they refer to are `troop_types/registry.py` and `config.p
 """
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 from typing import Optional, Tuple
 

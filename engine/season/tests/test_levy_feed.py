@@ -255,14 +255,17 @@ def test_the_field_eats_its_ration_from_the_treasury_only_when_on(on, monkeypatc
     assert dict(w.rungs[TREASURY_B].stores or {}) == before_b
 
 
-def test_the_arm_is_off_in_a_hand_built_world_and_on_in_the_shipped_realm():
-    """THE SHIPPED-DEFAULT ASSERTION (`H-241`, B12b.47): the arm is OFF in a hand-built world (`DEFAULT_FIXTURES`, the class default, the
-    control every hand-built, test and case world reads) and ON in the shipped (uncapped) realm (`REALM_FIXTURES`, what `build_realm` reads
-    when handed no fixtures and no cap). The flip moves no pinned hash while the realm fights no field, so this is its observer."""
+def test_the_arm_is_off_in_a_hand_built_world_and_in_the_shipped_realm():
+    """THE SHIPPED-DEFAULT ASSERTION (`H-241`, B22.36): the arm is OFF in a hand-built world (`DEFAULT_FIXTURES`, the class default) and OFF in the shipped
+    (uncapped) realm too (`REALM_FIXTURES`, what `build_realm` reads when handed no fixtures and no cap): the levy decides a field's size, not a
+    treasury's ration. The realm built with no fixtures carries the arm its `REALM_SWEEP` names, and the revert (`REALM_SWEEP = ("field_provisioning", True)`)
+    is the arm the other tests of this file sweep ON."""
     assert DEFAULT_FIXTURES.get("field_provisioning") is False, (
         "the class default moved: the hand-built worlds' arm is its own declared commit; restate this test there")
-    assert REALM_FIXTURES.get("field_provisioning") is True, (
-        "the shipped realm's arm moved: B12b.47's flip is reverted by its own declared commit; restate this test there")
+    assert REALM_FIXTURES.get("field_provisioning") is False, (
+        "the shipped realm's arm moved: B22.36 reverted B12b.47's flip; a new flip is its own declared commit; restate this test there")
+    from engine.season.boot.realm import build_realm as shipped_build
+    assert shipped_build(0).fixtures.get("field_provisioning") is False, "`build_realm` did not read the shipped realm's fixtures"
 
 
 def test_grain_only_treasury_fields_troops(monkeypatch):

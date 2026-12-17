@@ -1581,7 +1581,7 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
     the realm is byte-identical to the build without it. [ASSUMPTION; medium; Jordan to correct (the six cards are D-19 content); revert: default `tensions=False`, and
     the realm hashes and 1-/2-season pins re-recorded.]
 
-    `fixtures` (None: `REALM_FIXTURES`, `field_provisioning` on, when `cap` is None -- the shipped realm; `DEFAULT_FIXTURES` when capped, a reduced harness realm whose
+    `fixtures` (None: `REALM_FIXTURES`, `DEFAULT_FIXTURES.sweep(*REALM_SWEEP)`, when `cap` is None -- the shipped realm; `DEFAULT_FIXTURES` when capped, a reduced harness realm whose
     treasuries are not the shipped ones) is the injection point of a sweep: `fixtures=DEFAULT_FIXTURES.sweep("generated_attribute_range", (2, 2))` builds the world H-856's control reads.
     `cast_attributes` (v10 CR-20) reads each cast row's `stats:` into `Person.attributes`
     (`data/cast.py::attributes_of`), over the sheet `state/carriers.py::generated_attributes` DRAWS (`Fixtures
@@ -1640,12 +1640,10 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
     exist, wearing a schema's clothes"*.
     """
     geo, ven = _load(GEOGRAPHY), _load(VENUES)
-    # B12b.47 (IN-52's flip, `H-241`, DEF-7): THE SHIPPED REALM FIELDS ITS TROOPS BOUNDED BY ITS TREASURY. `Fixtures.field_provisioning` stays False
-    # (every hand-built world, test, harness and case world reads the control and moves no pinned hash); the uncapped realm, which B12a stocks (the
-    # seat rung, `granary_seasons`) so that `SeasonDriver`'s B12b.24 refusal passes, reads `DEFAULT_FIXTURES.sweep(*REALM_SWEEP)`, which is `REALM_FIXTURES` (the one sweep, named once). A capped realm
-    # is a reduced harness realm whose treasuries are not the shipped ones (it would trip that refusal) and reads `DEFAULT_FIXTURES`; a caller that
-    # hands its own `fixtures` (a sweep, a control) is read as handed. [ASSUMPTION; medium; Jordan to correct; revert: `REALM_FIXTURES = DEFAULT_FIXTURES`.]
-    # LF-1 is REVERTIBLE (DEF-7).
+    # `H-241`, B22.36: THE SHIPPED REALM'S FIXTURES are `DEFAULT_FIXTURES.sweep(*REALM_SWEEP)` (`data/fixtures.py`, the one sweep, named once), which is
+    # `REALM_FIXTURES`; since B22.36 its one override is False (the levy decides a field's size, not the treasury's ration). A capped realm is a reduced
+    # harness realm whose treasuries are not the shipped ones and reads `DEFAULT_FIXTURES`; a caller that hands its own `fixtures` (a sweep, a control)
+    # is read as handed. [ASSUMPTION; medium; Jordan to correct; revert: `REALM_SWEEP = ("field_provisioning", True)`.]
     if fixtures is None:
         fixtures = DEFAULT_FIXTURES.sweep(*REALM_SWEEP) if cap is None else DEFAULT_FIXTURES
     w = World(seed, fixtures)

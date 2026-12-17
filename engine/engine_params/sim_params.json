@@ -54926,7 +54926,7 @@
       "kind": "scalar",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "`H-241`, swept False (control, the class default) / True (SHIPPED: `REALM_FIXTURES`, the uncapped `build_realm`) / True on empty treasuries",
+      "note": "`H-241`, swept False (SHIPPED, the control, the class default) / True (the store-fed arm) / True on empty treasuries",
       "citation": null,
       "citation_grade": null
     },

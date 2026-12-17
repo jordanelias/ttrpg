@@ -33,9 +33,7 @@ from modules.mass_battle.troop_types import table as _table
 from modules.mass_battle.orderofbattle import (OrderOfBattle, UnitRow, _SIDE_DIR, _place, cells_for, class_of,
                                                build_unit as _build_oob_unit, validate_standing_orders)
 from modules.mass_battle.troop_types.recruitment import under_arms_cap
-from modules.mass_battle.terrain import (FOREST_BROKEN, RIVER_CROSSING, RIVER_CROSSING_OFF_D,
-                                             SPEED_TIERS, UPHILL, UPHILL_ATTACKER_OFF_D,
-                                             UPHILL_DEFENDER_DEF_D, WALLS, WALLS_DEFENDER_DR,
+from modules.mass_battle.terrain import (TERRAIN_DICE, WALLS, WALLS_DEFENDER_DR,
                                              river_crossed, terrain_row_for_territory)
 
 #: [d.1, ED-MB-0068] Canon's Morale ladder, the range a morale-start must land in:
@@ -739,16 +737,15 @@ def _run_and_grade(unit_a, unit_b, terrain, rng, scale, walls_dr=None, namers=(N
     global `random` module at seven sites, so without that holder a seeded run is unpinnable.
     TERRAIN: UPHILL, RIVER_CROSSING and WALLS are applied (UPHILL's two A.9 clauses fully; NARROW_PASS
     is identified and applies nothing, see below); the attacker is `unit_a`, the defender `unit_b`.
-    FOREST_BROKEN's speed half is INERT -- nothing on this path reads `.speed` (who pursues is `orchestration.may_pursue`'s, B19.56, from the
-    troop registry, not the speed tier; the multi-unit loop of `systems/mass_battle/sim/multi.py` is not reachable from here).
+    FOREST_BROKEN and the speed tier of RIVER_CROSSING apply nothing here: nothing on this path reads `Army.speed` (who pursues is
+    `orchestration.may_pursue`'s, B19.56, from the troop registry, not a speed tier), so neither writes it (AUD-L09b-05).
     WALLS (plan position `20-iv`, the garrisoned march target) sets the DEFENDER's `cover` (B19.12, MBA §1.4: the factor on the
     duel rounds its front men fight a tick, read by the contact draw), scaled by `walls_dr` against `terrain.WALLS_DEFENDER_DR`;
-    mutating it here is the same in-place shape the speed half uses. WALLS' other clauses, "no flanking; Slow cannot
+    WALLS' other clauses, "no flanking; Slow cannot
     advance", are NOT applied: this engine's one-subunit season units have no flank or advance order to
     forbid. UPHILL and RIVER_CROSSING (MB-05) are dice rows: their A.9 dice go onto
     `Army.terrain_off_d`/`terrain_def_d` (`terrain.py`'s constants, which say how a die reaches the
-    engine -- `config.SIGMA_PER_D`, calibrated debt); RIVER_CROSSING also steps the crosser one
-    `SPEED_TIERS` slower (inert, as forest's is). NARROW_PASS is identified and NOT applied, and it is
+    engine -- `config.SIGMA_PER_D`, calibrated debt). NARROW_PASS is identified and NOT applied, and it is
     not a deferral: "1 engagement per side; Fibonacci impossible" restricts how many units engage and
     the Concentration tactic, and a season unit is ONE subunit with no tactic -- both clauses already
     hold on every field this function fights, so applying them would change nothing. NO VERDICT: this returns
@@ -762,12 +759,7 @@ def _run_and_grade(unit_a, unit_b, terrain, rng, scale, walls_dr=None, namers=(N
     B17.03: `scale` is the body scale each share is quantised onto (`_share`). `namers` is `(attacker's, defender's)`, each `None`
     (a headcount side, which names no part) or the side's namer (`_person_namer`, `_cohort_namer`), read off the units AFTER the
     battle; `run_battle`'s `broke` (its order of breaking) names the part that broke first on each side."""
-    if terrain == FOREST_BROKEN:
-        if unit_a.speed == 'Fast':
-            unit_a.speed = 'Standard'
-        if unit_b.speed == 'Fast':
-            unit_b.speed = 'Standard'
-    elif terrain == WALLS:
+    if terrain == WALLS:
         # [B19.12, MBA §1.4] Walls are the defender's COVER on the contact draw's exposure, not armour: "`WALLS_DEFENDER_DR = 3`
         # becomes `cover: 0.5`" (`troops.yaml: contact.exposure.cover.walls`, `contact_draw.COVER_WALLS`). The season's `walls_dr`
         # sweep keeps its arms by scaling the cover's deficit linearly: `walls_dr` 3 (A.9's, the default) is the full cover, 0 is the
@@ -776,12 +768,10 @@ def _run_and_grade(unit_a, unit_b, terrain, rng, scale, walls_dr=None, namers=(N
         # contact draw reads armour from the troop row, never a subtracted DR.
         walls = WALLS_DEFENDER_DR if walls_dr is None else walls_dr
         unit_b.cover = max(0.0, 1.0 - (1.0 - COVER_WALLS) * walls / WALLS_DEFENDER_DR)
-    elif terrain == UPHILL:
-        unit_a.terrain_off_d += UPHILL_ATTACKER_OFF_D
-        unit_b.terrain_def_d += UPHILL_DEFENDER_DEF_D
-    elif terrain == RIVER_CROSSING:
-        unit_a.terrain_off_d += RIVER_CROSSING_OFF_D
-        unit_a.speed = SPEED_TIERS[max(0, SPEED_TIERS.index(unit_a.speed) - 1)]
+    else:
+        off_d, def_d = TERRAIN_DICE.get(terrain, (0, 0))
+        unit_a.terrain_off_d += off_d
+        unit_b.terrain_def_d += def_d
 
     ticks, broke, bouts, dropped = 0, [], 0, 0.0
     on_window, taken, unresolved = _window_hook(decide, interventions, unit_a, unit_b, scale, officer_pools, duel, duel_inputs)    # B20.03/B20.04: no decider and nothing listed, no window
