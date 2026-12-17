@@ -817,12 +817,12 @@ DEFAULT_FIXTURES = Fixtures(
     # and `pool_floor`), so a realm with every Site fallen still rolls. Read only by a `site_band` row, and none ships. 1.0 is the unscaled count.
     # [ASSUMPTION; medium; Jordan to correct; revert: none, no roster row reads it] [CALIBRATE: pool scale and per-Site obstacle, joint calibration, OWED §B]
     site_band_pool_scale=1.0,
-    # B12a.16 (`07_SE_kernel_repairs` D, `H-327`): ARRIVING TEACHES THE TRAVELLER THE PLACE. `off` is THE CONTROL, SHIPPED: MATTER's `travel.ended` write carries nothing,
-    # as before the item. `on`: it carries `loop/matter.py::_arrival_report` -- the stores of the rung he now stands in (`stores:<default_store_kind>`, as `_stock_report`
+    # B12a.16 (`07_SE_kernel_repairs` D, `H-327`): ARRIVING TEACHES THE TRAVELLER THE PLACE. B98.25 FLIPPED IT to `on` (a declared HASH MOVER). `off` is THE CONTROL, the arm
+    # the flip came from: MATTER's `travel.ended` write carries nothing, as before the item. `on` (SHIPPED): it carries `loop/matter.py::_arrival_report` -- the stores of the rung he now stands in (`stores:<default_store_kind>`, as `_stock_report`
     # builds it) and its holder (`held_by`, through `world_q.governing_hold`) -- which WITNESS deposits to the write's witnesses, the traveller among them. An arm outside
-    # `rosters.yaml: arrival_reports` is refused at the barrier. No source names a setter or a calibration: the flip is B98's. Injection site: this line.
+    # `rosters.yaml: arrival_reports` is refused at the barrier. No source names a setter or a calibration: the flip was B98's. Revert: `off`. Injection site: this line.
     # [JUSTIFIED: engine/season/hole_register.yaml H-525 -- `site: Fixtures arrival_report`, graded `assumption`; the source ships the arm `off` and names neither a setter nor a reading that flips it, so it is injected at the control and swept off / on]
-    arrival_report="off",              # `H-525`, swept off (control, SHIPPED) / on
+    arrival_report="on",               # `H-525`, swept off (control) / on (SHIPPED, B98.25's flip)
     # B12a.51 (`07_SE_ground_and_granaries` §4 (b), CP-T08-02): WHICH PRODUCING SITES A SETTLEMENT IS ENDOWED WITH at the world's making
     # (`boot/realm.py::build_realm`'s site loop, through `endowment_for`, which reads `rosters.yaml: site_endowment`). `uniform` places `harbour` and `seam`
     # at every settlement (today's placement, B12a.51's control); `ground` places each territory's own row.

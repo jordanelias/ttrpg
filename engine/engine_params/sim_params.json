@@ -54520,11 +54520,11 @@
     {
       "key": "engine.season.settings.arrival_report",
       "name": "arrival_report",
-      "value": "off",
+      "value": "on",
       "kind": "other",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "`H-525`, swept off (control, SHIPPED) / on",
+      "note": "`H-525`, swept off (control) / on (SHIPPED, B98.25's flip)",
       "citation": null,
       "citation_grade": null
     },

@@ -200,6 +200,7 @@ def test_each_degree_of_the_road_writes_its_own_row():
     """Failure: the body falls by `road_step`, caused by his `travel.moved`, then `travel.ended`. Partial: no `travel.ended`, the leg kept, one `travel.delayed`.
     Overwhelming: `travel.ended` carries the stock of where he stands. A Failure on a body under `road_step` dies through `person.died`, and nothing more is written."""
     w, d, moved = _tiny()
+    w.fixtures = w.fixtures.sweep("arrival_report", "off")   # B98.25 shipped it `on`, where EVERY `travel.ended` carries the place's report; this row is the road's Overwhelming-only news, so it reads the control
     step = w.fixtures.get("road_step")
     w.persons["p_high"].travel_leg, w.persons["p_mid"].travel_leg = ["S"], ["Hh"]
     w.persons["p_other"].travel_leg, w.persons["p_other"].body = ["S"], step // 2
