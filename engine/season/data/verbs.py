@@ -37,7 +37,7 @@ from .requires import (
     ScalarThreshold, TypedRequires, WITH_STEM, build_typed_requires,
 )
 from .rosters import (
-    AMOUNT_SHARE_KEY, AMOUNT_SHARES, QUESTIONING_KEY, QUESTIONING_LEVELS, COHORT_MOVES, COMMANDER_ACTION_KEY, COUNTERPARTY_KINDS, COVERT_KINDS, DONE_TO_HOLDER, DEGREE_BANDS, DOER_SUBJECT_KINDS, DIFFICULTY_LEVELS, LOOK_READS, DOMINANCE_KINDS, BOOKKEEPING_VERBS, CONTEST_OWED, FOLD_KINDS, MANAGEMENT_ORDERS, LOGGED_KINDS, GRADED_TASKS, MARCH_POSTURE_KEY, MARCH_POSTURES, PROCEEDING_MOVES, ORDER_RETREAT_AT, ORDER_RETREAT_KEY, ORDER_ROLE_KEY, ORDER_ROLES, PERSON_DEMANDED, PROCLAIMED, PURSUIT_AXES, WINDOW_KINDS, PURSUITS, READ_TO_ADDRESSEE, RECORD_KINDS, REFERENT_CLASSES, RELEASABLE_KINDS,
+    ACTOR_DEED_KINDS, AMOUNT_SHARE_KEY, AMOUNT_SHARES, QUESTIONING_KEY, QUESTIONING_LEVELS, COHORT_MOVES, COMMANDER_ACTION_KEY, COUNTERPARTY_KINDS, COVERT_KINDS, DONE_TO_HOLDER, DEGREE_BANDS, DOER_SUBJECT_KINDS, DIFFICULTY_LEVELS, LOOK_READS, DOMINANCE_KINDS, BOOKKEEPING_VERBS, CONTEST_OWED, FOLD_KINDS, MANAGEMENT_ORDERS, LOGGED_KINDS, GRADED_TASKS, MARCH_POSTURE_KEY, MARCH_POSTURES, PROCEEDING_MOVES, ORDER_RETREAT_AT, ORDER_RETREAT_KEY, ORDER_ROLE_KEY, ORDER_ROLES, PERSON_DEMANDED, PROCLAIMED, PURSUIT_AXES, WINDOW_KINDS, PURSUITS, READ_TO_ADDRESSEE, RECORD_KINDS, REFERENT_CLASSES, RELEASABLE_KINDS,
     RESTRAINT_KINDS, FABRIC_NEWS, STANDING_OCCASION_OPENED_BY, STRIFE_KINDS, TALLY_AXES,
     SCRUPLE_OVERRIDDEN, check_clock_kinds, is_event_kind, refusing_pole,
     RECORD_CLASS, STRATA, TENURE_KINDS, THREAD_OPERATIONS, UNDEPOSITED_KINDS, WORKS_VERBS, collection_class, load_yaml, record_qualifier, require_member, roster,
@@ -594,16 +594,10 @@ DRAW_CLAUSE = "draw"
 # _sequence_refusal`). Declared here, not invented at the fold (`04` §B.13 inv. 4). EVERY keyed row keys it, because every
 # row can be a second interaction: the rule is per row, not per verb named; a FLAT row answers its flat kind for it already.
 SEQUENCE_CLAUSE = "sequence"
-# B51.02 (R-6; J-1, J-5): THE SIXTH -- an act refused because the constitution in force makes its verb unlawful (`queries/world_q.py::lawful`, asked once in
-# `loop/resolve.py::_admits` after eligibility). Derived from the content, not authored per row: a KEYED row keys it iff some `arrangements.yaml:
-# context.constitutions` row's `unlawful_verbs` names its verb, and the loader writes the key `<verb>.unlawful` (so `EVENT_KINDS` derives it); a FLAT row answers
-# its flat kind for it already. With every list empty, as shipped, no row keys it and nothing is refused.
-LAWFUL_CLAUSE = "lawful"
-UNLAWFUL_VERBS = frozenset(v for c in CONTEXT["constitutions"].values() for v in c["unlawful_verbs"])
 # B09.19: THE CLAUSES THE FOLD OWNS. Any other key of a keyed UNTYPED row with a precondition is a clause its PREDICATE declared
 # (`loop/predicates.py::requires_predicate(clauses=)`), which this loader may not import: `VerbRow.precondition_evaluable` checks
 # those against the predicate table, and the loader below lets them through as keys it cannot judge.
-FOLD_CLAUSES = frozenset({ELIGIBILITY_CLAUSE, WRITE_CLAUSE, COUNTERPARTY_CLAUSE, DRAW_CLAUSE, SEQUENCE_CLAUSE, LAWFUL_CLAUSE})
+FOLD_CLAUSES = frozenset({ELIGIBILITY_CLAUSE, WRITE_CLAUSE, COUNTERPARTY_CLAUSE, DRAW_CLAUSE, SEQUENCE_CLAUSE})
 # B07.01 (18-A item 2): THE TWO SHAPES OF A `graded_tasks` ROUTE. `inquiry` keys `emits:` by Degree and writes nothing (FI-01, as
 # before); `task` carries a flat `writes:` and `emits:` and keys `emits_on_refusal:` with `DRAW_CLAUSE`. The loader branches on them.
 FORM_INQUIRY = "inquiry"
@@ -985,9 +979,6 @@ def _load_verb_table() -> dict:
         raise SystemExit(f"verb_table.yaml not found at {VERB_TABLE_YAML}")
     doc = load_yaml(VERB_TABLE_YAML.read_text())
     out = {}
-    stray = sorted(UNLAWFUL_VERBS - {r["verb"] for r in doc["verbs"]})
-    if stray:                            # B51.02: `arrangements.yaml: context.constitutions.*.unlawful_verbs` names verb rows only
-        raise SystemExit(f"arrangements.yaml: `context.constitutions` outlaws {stray} as verbs, which `verb_table.yaml` has no row for.")
     _release_domain: frozenset = frozenset()
     _closer_domains: dict = {}             # v9 IN-12 step 5: every OTHER row's declared `domain:`
     for r in doc["verbs"]:
@@ -1038,8 +1029,6 @@ def _load_verb_table() -> dict:
         by_clause: dict = {}
         if isinstance(raw_refusals, dict):
             by_clause = {str(k): tuple(v or ()) for k, v in raw_refusals.items()}
-            if name in UNLAWFUL_VERBS:         # B51.02: a verb a constitution makes unlawful keys its refusal for that clause (`LAWFUL_CLAUSE`), the kind spelt once, here
-                by_clause[LAWFUL_CLAUSE] = (f"{name}.unlawful",)
             # B07.01: the `draw` clause's kinds are a lost draw, not a refusal (`VerbRow.draw_kinds`), so not in the union.
             flat_refusals = tuple(dict.fromkeys(k for c, v in by_clause.items() if c != DRAW_CLAUSE for k in v))
         else:
@@ -1480,8 +1469,6 @@ def _load_verb_table() -> dict:
                 _expected.add(DRAW_CLAUSE)      # B07.01: a `task` row's lost draw (18-A item 4)
             if by_clause:
                 _expected.add(SEQUENCE_CLAUSE)  # B08.02: any keyed row can be a scene's second interaction
-            if name in UNLAWFUL_VERBS and by_clause:
-                _expected.add(LAWFUL_CLAUSE)    # B51.02: a constitution may make this verb unlawful
             if not by_clause:
                 _defects.append(f"names conjuncts {list(_names)} and keys no refusal to them")
             # B07.01 (UNDECIDED (11) (ii)): a precondition may stay UNNAMED where the row declares ONE refusal kind -- its
@@ -2270,6 +2257,14 @@ def _check_doer_subject_kinds(kinds, deed_kinds) -> frozenset:
         "B42.11 -- a kind no row emits is the doer's claim of nothing; the roster would read as built and change no reading")
 
 
+def _check_actor_deed_kinds(kinds, deed_kinds) -> frozenset:
+    """B27.29 (`rosters.yaml: kinds_about_the_actor`): every member is a DEED kind the verb table emits -- a misspelled or refusal kind would leave `claim_subjects` depositing the failed impeachment about the accused."""
+    return _check_deed_kinds(
+        kinds, deed_kinds, "`kinds_about_the_actor` {bad} are not deed kinds the verb table emits",
+        "rosters.yaml -- kinds_about_the_actor",
+        "B27.29 -- a kind no row emits is a deed of nobody; the roster would read as built and change no reading")
+
+
 def _check_counterparty_kinds(kinds, deed_kinds) -> frozenset:
     """B27.03 (`rosters.yaml: counterparty_kinds`): every member is a DEED kind the verb table emits -- a misspelled or refusal kind would leave `PAIRED_KINDS` as it was and the roster as built."""
     return _check_deed_kinds(
@@ -2297,6 +2292,7 @@ def _check_tally_axes(axes, event_kinds) -> dict:
 _check_covert_kinds(COVERT_KINDS, DEED_KINDS)
 _check_done_to_holder(DONE_TO_HOLDER, DEED_KINDS, KIND_VERB)
 _check_doer_subject_kinds(DOER_SUBJECT_KINDS, DEED_KINDS)
+_check_actor_deed_kinds(ACTOR_DEED_KINDS, DEED_KINDS)
 _check_counterparty_kinds(COUNTERPARTY_KINDS, DEED_KINDS)
 _check_tally_axes(TALLY_AXES, EVENT_KINDS)
 _check_strife_kinds(STRIFE_KINDS, EVENT_KINDS)
@@ -3057,6 +3053,30 @@ if DETAINEE_CLASS not in REFERENT_CLASSES:
 # The remit acts a seat exercises on a `Detainee`: the union over the rows declaring the class
 # (`interrogate`: `determine`), so the stamp offers a prisoner only to a holder of a seat granting one.
 DETAINEE_REMIT_ACTS = _remit_acts_of_class(DETAINEE_CLASS)
+
+# B32.24 (VB-B commit B2 [ASSUMPTION; medium; Jordan to correct; revert: `determine`'s `referent_class: Matter` alone, drop the term in `questions_for` and the roster value]): A PERSON ON THE DOCKET OF A FIRED SITTING
+# BEFORE THE ASKER'S BENCH, `Detainee`'s shape -- no collection, stamped by name by `queries/world_q.py::parties_before`, refused at import off `rosters.yaml: referent_classes`. `determine` declares it.
+PARTY_CLASS = "Party"
+if PARTY_CLASS not in REFERENT_CLASSES:
+    raise Forbidden(f"{PARTY_CLASS!r} is not a `rosters.yaml: referent_classes` value", "rosters.yaml",
+                    needs="the sitting-party class in the closed roster",
+                    law="B32.24 -- a class stamped by name must be one the roster declares")
+# S-R04.c3.02 (B27.32 [ASSUMPTION; medium; Jordan to correct; revert: delete the value, `warrant` and the term]): A PERSON A LIVE DOCKET ITEM NAMES, BEFORE A BENCH THE ASKER SITS ON, `Party`'s shape -- no collection, stamped by name by
+# `queries/world_q.py::accused_before`, refused at import off `rosters.yaml: referent_classes`. `warrant` declares it.
+DOCKETED_CLASS = "Docketed"
+if DOCKETED_CLASS not in REFERENT_CLASSES:
+    raise Forbidden(f"{DOCKETED_CLASS!r} is not a `rosters.yaml: referent_classes` value", "rosters.yaml",
+                    needs="the docketed-accused class in the closed roster",
+                    law="B27.32 -- a class stamped by name must be one the roster declares")
+# B32.25 (VB-B commit B3 [ASSUMPTION; medium; Jordan to correct; revert: `pardon`'s `referent_class` back to none, drop the term and the roster value]): A PERSON UNDER A LIVE RESTRAINT ON A SEAT THE ASKER HOLDS,
+# stamped by name by `queries/world_q.py::restrained_on_seats`; `pardon` declares it. `Detainee` stays `detain`-only, for `interrogate`.
+RESTRAINED_CLASS = "Restrained"
+if RESTRAINED_CLASS not in REFERENT_CLASSES:
+    raise Forbidden(f"{RESTRAINED_CLASS!r} is not a `rosters.yaml: referent_classes` value", "rosters.yaml",
+                    needs="the restrained-on-a-seat class in the closed roster",
+                    law="B32.25 -- a class stamped by name must be one the roster declares")
+# The remit acts a seat exercises on a `Restrained` person: the union over the rows declaring the class (`pardon`: `determine`), so the stamp offers him only to a holder of a seat granting one.
+RESTRAINED_REMIT_ACTS = _remit_acts_of_class(RESTRAINED_CLASS)
 
 # v11 CR-87 (the WAR context of `rosters.yaml: violence_contexts`): A PERSON OF A FACTION AT WAR WITH THE ASKER'S,
 # `Detainee`'s shape -- no collection, stamped by name by the standing occasion `queries/world_q.py::enemies_heard`,

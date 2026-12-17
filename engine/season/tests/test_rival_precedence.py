@@ -1,4 +1,4 @@
-"""B08.05 (`18_DETERMINISM_rival_acts_in_one_fold.md`, "Gate"; rulings A-5, A-9, A-30): RIVALS FOR ONE EXCLUSIVE THING ARE ORDERED BY A DRAW.
+"""B08.05 (`18_DETERMINISM_rival_acts_in_one_fold.md`, "Gate"; rulings A-5, A-9, A-30): RIVALS FOR ONE EXCLUSIVE THING ARE ORDERED BY A DRAW, WHERE `rival_precedence` IS `draw` (B47.04 ships `hash`, so these tests name the arm).
 
 Two acts by different persons that want one thing only one can have (a vacant seat, a Record held by another, the stores of a
 larder beyond its stock) used to be folded in the canonical content-hash order, so who got the grain was a fixed function of the
@@ -118,7 +118,7 @@ def test_two_requisitions_on_one_larder_each_win_sometimes():
     wins = {"rq_a": 0, "rq_b": 0}
     checked = 0
     for seed in range(SEEDS):
-        w, d = _larder(seed)
+        w, d = _larder(seed, arm="draw")
         out = _fold(w, d, *_two_requisitions())
         took, refused = _taker(out, d, "requisition.taken"), _taker(out, d, "requisition.refused")
         assert len(took) == 1 and len(refused) == 1 and took != refused, (seed, [e.kind for e in out])
@@ -147,13 +147,13 @@ def test_two_requisitions_on_one_larder_each_win_sometimes():
 def test_higher_pool_wins_more_often():
     """Same world, `p_high` at STRONG against `p_mid` untrained: the better pool wins more of 200 seeds, and neither share is 0 or 1. The reason trail
     reads true: each act's Events carry the `precedence` net it drew, the winner's the higher; the group rides the trace."""
-    pools = _larder(0)[0]
+    pools = _larder(0, arm="draw")[0]
     assert (faculty(pools, pools.persons[HIGH], "requisition") > faculty(pools, pools.persons[MID], "requisition")), \
         "the fixture does not give the rivals different pools"
     wins = {HIGH: 0, MID: 0}
     ordered = 0
     for seed in range(SEEDS):
-        w, d = _larder(seed)
+        w, d = _larder(seed, arm="draw")
         with TRACE.recording():
             before = len(TRACE.rows)
             out = _fold(w, d, *_two_requisitions())
@@ -180,7 +180,7 @@ def test_two_heirs_each_reign_in_some_seeds():
     reigns = {HIGH: 0, MID: 0}
     checked = 0
     for seed in range(SEEDS):
-        w, d = _heirs(seed)
+        w, d = _heirs(seed, arm="draw")
         out = _fold(w, d, *_claims())
         holders = [t.subject for t in w.tenures if t.kind == "hold" and t.live and t.object == THRONE]
         assert len(holders) == 1, (seed, holders, [e.kind for e in out])

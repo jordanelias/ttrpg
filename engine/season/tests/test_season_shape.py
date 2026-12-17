@@ -2726,8 +2726,10 @@ def test_t2_align_kind_reads_the_one_emitter_and_a_deed_key_needs_an_emitted_kin
     # under both stance tables, as `matter.undetermined` does -- a dismissal is no deed of the judge's, so no witness credits him for it as for a conviction.
     # ⚠ RE-RECORDED AT B28.05, THE SAME TRIPWIRE FIRED AS DESIGNED: `forgive.failed` is a single-emitter kind (a lost `forgive` draw) and the item authors its three
     # `deed:` cells at 0.0 ([ASSUMPTION; content]), so a man who failed to let a wrong go is not judged as having forgiven it.
+    # ⚠ RE-RECORDED AT B27.29, THE SAME TRIPWIRE FIRED AS DESIGNED: `impeachment.failed` is a single-emitter kind (`speak`'s answering Failure) and the item authors its two `deed:` cells
+    # (`hierarchical_equal`, `partisan_equitable`; [ASSUMPTION; content]), so the failed impeachment is judged by its own lean, not by `speak`'s cell.
     assert {k for k in KIND_VERB if any(authored(k, ax) is not None for ax in PURSUIT_AXES)} == {
-        "matter.undetermined", "matter.dismissed", "commitment.ended", "petition.ignored", "forgive.failed"}, (
+        "matter.undetermined", "matter.dismissed", "commitment.ended", "petition.ignored", "forgive.failed", "impeachment.failed"}, (
         "a single-emitter kind carries an authored `deed:` cell nobody reviewed here "
         "(`pursuit.moved` left this set at v9 IN-12 step 9: `argue` and `determine` both emit it)")
     _pm = [authored("pursuit.moved", ax) for ax in PURSUIT_AXES]
@@ -7286,7 +7288,8 @@ def test_wc_the_fold_binds_what_the_person_bound(monkeypatch):
                           ("p_mid", "Wounded"), ("site_harbour", "Worn"), ("site_harbour", "Resented"), ("site_harbour", "Unfinished"), ("S", "Needy"),
                           ("S", "Market"), ("S", "Settlement"), ("S", "Larder"),
                           ("p_mid", "Complaint"), ("p_high", "Governor"), ("p_mid", "Matter"), ("p_mid", "Accusable"),
-                          ("S", "Restive")))   # v16 B38.84: `riot` forms on a `Restive` place alone (`world_q.riot_place`'s stamp). v12 B25.05, B25.03: `petition` forms on a `Complaint` beside a `Governor`; `speak` on a `Matter` (the docketed party)
+                          ("S", "Restive"),
+                          ("p_mid", "Party"), ("p_mid", "Restrained")))   # v16 B38.84: `riot` forms on a `Restive` place alone (`world_q.riot_place`'s stamp). v12 B25.05, B25.03: `petition` forms on a `Complaint` beside a `Governor`; `speak` on a `Matter` (the docketed party)
     # B12c.22: AND `site_harbour` RIDES AS `Unfinished` (`work`, formed on that class alone since the item; main's merge dropped the `Site` stamp it used to ride on).
     # B12c.13: AND `S` RIDES AS `Larder` (`requisition`, formed on that class alone since the item), the one a seat granting its own act reaches.
     # B12c.14: AND `S` RIDES AS `Market` (`exchange`) AND AS `Settlement` (`migrate`), each formed on its own stamped class alone since the item, on the same ground as `Needy`.
@@ -7375,7 +7378,8 @@ def test_wc_the_fold_binds_what_the_person_bound(monkeypatch):
     # occasion-only class `Vantage` (`surveil`) forms only on the place its asker stands in, which this question does not stamp. DERIVED FROM THE ROWS' OWN COLUMNS, never from a verb name.
     from ..data.verbs import CONCLUDING_VERBS, VANTAGE_CLASS
     WALK_LEDGER: frozenset = frozenset(CONCLUDING_VERBS) | frozenset(v for v, r in VERB_TABLE.items() if r.referent_class == VANTAGE_CLASS)
-    WALK_EXCLUDES: frozenset = (frozenset({"march", "raze", "capture", "declare", "retain", "conspire", "seize_place"}) | WALK_REMIT | WALK_NAMED | WALK_WARRANT
+    # S-R04.c3.02 ADDED `warrant` BESIDE THEM: it forms only on a `Docketed` referent (`world_q.accused_before`, which `q` carries none of) and its one `remit:` alternative is `issue`, which `p_low` holds no office to.
+    WALK_EXCLUDES: frozenset = (frozenset({"march", "raze", "capture", "declare", "retain", "conspire", "seize_place", "warrant"}) | WALK_REMIT | WALK_NAMED | WALK_WARRANT
                                 | WALK_HELD | WALK_LEDGER)
     cands = [c for c in decision.opening_set(p, v, q, w.fixtures)
              if VERB_TABLE[c.verb].requires_typed is not None]
@@ -8881,7 +8885,13 @@ def test_a_verb_is_graded_by_a_contest_or_by_its_task_draw_and_by_nothing_else()
                          # v16 B38.84: `riot` IS contested (`a task`: shape (b), Success wears a Site of the place and Failure the rioter's body)
                          "riot": "a task",
                          # R04.c3/1 B28.02 (PR #711): `give` IS contested (`a standing`: a document reaches its addressee, a tender is service), drawn
-                         "give": "a standing"}, (
+                         "give": "a standing",
+                         # B32.26 (VB-B commit B4): `pardon` IS contested (`a matter`: whether the bench grants it), measured by `test_vb_b_sittings.py::test_b4_pardon_bands` over 40 seeds
+                         "pardon": "a matter", "warrant": "a standing",
+                         # B23.04: `seize_place` IS contested (`a task`: shape (b)), measured by `test_b23_04_seize_place.py::test_seize_place_bands_spread`;
+                         # v12 B26.10, B26.11 (R04.c7): `destroy_record` and `seize` ARE contested (`a task`: shape (b), the paper burned or taken by the band), measured by
+                         # `test_vm_mat_d_paper.py::test_a_paper_is_not_destroyed_at_failure` and `::test_a_seized_account_is_cited_by_the_seizer` at each band
+                         "seize_place": "a task", "destroy_record": "a task", "seize": "a task"}, (
         f"the set of contesting verbs moved: {contested}. Every claim `W-E` published about what "
         "can be graded today is scoped to this set. A SEVENTH entry is a real widening and wants "
         "its own measurement; losing one of these six means its prize row or its verb row has "
@@ -8909,7 +8919,7 @@ def test_a_verb_is_graded_by_a_contest_or_by_its_task_draw_and_by_nothing_else()
     # [JUSTIFIED: the verb count is READ from verb_table.yaml, never chosen]
     # 64 -> 65, `lie` (v11 CR-27, re-recorded at the B10-13 pin commit, P15), contested (`a standing`, `tell`'s prize; the contested
     # set above moves with it), a re-record.
-    assert len(VERB_TABLE) == 72, len(VERB_TABLE)    # B25.19: 71 -> 72 (the `tie / knot` row splits into `tie`, contested, and `knot`, declined; the contested set above gains `tie`). B12c.25: 70 -> 71 (`craft`). B21b.11 -> B21b.18: 67 -> 68 (`declare`, uncontested), 68 -> 69 (`retain`, contested), 69 -> 70 (`conspire`, contested); B10-12 pin commit: 65 -> 67 (`marshal`, `surrender`, both WITHHELD); B10-13 pin commit: 64 -> 65 (`lie`); v10 CP-T03-09: 63 -> 64 (`capture`); IN-12: 62 -> 63 (`interrogate`); ED-IN-0306 phase 5: 60 -> 62
+    assert len(VERB_TABLE) == 75, len(VERB_TABLE)    # S-R04.c3.02: `warrant`, B23.04: `seize_place`, B38.84: `riot`, 72 -> 75. B25.19: 71 -> 72 (the `tie / knot` row splits into `tie`, contested, and `knot`, declined; the contested set above gains `tie`). B12c.25: 70 -> 71 (`craft`). B21b.11 -> B21b.18: 67 -> 68 (`declare`, uncontested), 68 -> 69 (`retain`, contested), 69 -> 70 (`conspire`, contested); B10-12 pin commit: 65 -> 67 (`marshal`, `surrender`, both WITHHELD); B10-13 pin commit: 64 -> 65 (`lie`); v10 CP-T03-09: 63 -> 64 (`capture`); IN-12: 62 -> 63 (`interrogate`); ED-IN-0306 phase 5: 60 -> 62
     # AND THE SIX ARE SIX, not a row that says six. This is the half of the pin that the old
     # count could not express: a table carrying the placeholder passed `== 32` while no act in it
     # could be formed, and `runs/CASELOG_NPC.md:64` reported the same case as a blocked one.
@@ -9098,7 +9108,7 @@ def test_a_verb_is_graded_by_a_contest_or_by_its_task_draw_and_by_nothing_else()
     from ..data.rosters import BOOKKEEPING_VERBS, graded_route
     from .test_task_draw import _load
     armed = {v for v, r in GRADED_TASKS.items() if r.get("armed_by") == "task_draw_arm"}
-    assert len(armed) == 16 and "reconstruct" in armed, sorted(armed)       # R04.c6/1 B22.08, B22.13 and the merge of B22.31 (`raze` left the roster): 19 -> 16, `move`, `migrate` and `train` left the roster for the prize `a task` (contested above, no route); `move`, `migrate` and `train` left the roster for the prize `a task` (contested above, no route). R04.c3/1 B28.05 (PR #711): 19 -> 20, `forgive` joined `graded_tasks` (forgiveness is drawn). B12c.25: 18 -> 19, `craft` joined `graded_tasks`. B12c.21: 20 -> 18, `found` and `build` left the roster for the prize `a task`. B12c.14: 19 -> 20, `exchange` joined `graded_tasks`. B12c.12: 18 -> 19, `transfer` joined `graded_tasks`. B12c.08: 19 -> 18, `sabotage` left the roster for the prize `a task` (it is contested above, no route)
+    assert len(armed) == 17 and "reconstruct" in armed, sorted(armed)       # v12 B26.07 (R04.c7): 16 -> 17, `create_record` joined `graded_tasks` (an account is drawn). R04.c6/1 B22.08, B22.13 and the merge of B22.31 (`raze` left the roster): 19 -> 16, `move`, `migrate` and `train` left the roster for the prize `a task` (contested above, no route); `move`, `migrate` and `train` left the roster for the prize `a task` (contested above, no route). R04.c3/1 B28.05 (PR #711): 19 -> 20, `forgive` joined `graded_tasks` (forgiveness is drawn). B12c.25: 18 -> 19, `craft` joined `graded_tasks`. B12c.21: 20 -> 18, `found` and `build` left the roster for the prize `a task`. B12c.14: 19 -> 20, `exchange` joined `graded_tasks`. B12c.12: 18 -> 19, `transfer` joined `graded_tasks`. B12c.08: 19 -> 18, `sabotage` left the roster for the prize `a task` (it is contested above, no route)
     drawn = {v for v in VERB_TABLE if graded_route(v, DEFAULT_FIXTURES)}
     assert not drawn & set(contested), "a routed verb declares `contests:` -- one degree, one source"
     checked = 0

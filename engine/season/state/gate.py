@@ -2138,6 +2138,9 @@ class Change:
     # CP-T03-02: the per-party ending a fight's band Events carry (`Event.ending`); `()` for every effect
     # that is not a fight's. The gate does not read it -- the fold copies it onto the act's success Events.
     ending: tuple = ()
+    # B27.34: THE EVENTS THE WRITE WAS OCCASIONED BY, beyond the act and its scene's occasion -- ids the log already holds, which the fold appends to the success Events' `causes`
+    # (`loop/resolve.py::_fold`). `()` for every effect that cites none, so those Events are byte-identical. The gate does not read it.
+    causes: tuple = ()
 
     def __post_init__(self) -> None:
         # H-141: `_fold` reads an EMPTY `earned` set as "every declared kind", so one named subject

@@ -408,6 +408,30 @@ def _classify(dfd, drawn, at_draw):
     return 'stood' if not dfd.gave_ground else 'stood_but_marked'
 
 
+def test_a_unit_struck_on_both_flanks_is_struck_on_two_faces():
+    """CLASS game-state, lane mass_battle. `_compute_atom_sides` counts the distinct faces a body is struck on (the graded multi-side shock reads the count):
+    a body struck from its left and its right is struck on two faces, one struck by two bodies abreast ahead of it on one."""
+    def body(row, col, advance):
+        return Unit.of_type('levy', 'Line', 2, (row, col), troops=200, width=4, depth=2, advance_dir=advance)
+    struck = body(40, 40, 1)
+    cells = lambda u: sorted(u.cell_positions())
+    def pair(atk):
+        return {'atom_a': atk, 'a_cells': cells(atk), 'atom_b': struck, 'b_cells': cells(struck)}
+    left, right, ahead, ahead2 = body(42, 48, -1), body(42, 32, -1), body(44, 38, -1), body(44, 42, -1)
+    assert len(_orch._compute_atom_sides([pair(left), pair(right)])[id(struck)]) == 2
+    assert len(_orch._compute_atom_sides([pair(ahead), pair(ahead2)])[id(struck)]) == 1
+    # THE CASE THAT WAS A SIDE STRIKE: a wide body struck head-on by three narrower ones abreast, each on the cells of its front rank they meet
+    wide = Unit.of_type('levy', 'Line', 2, (40, 20), troops=600, width=12, depth=2, advance_dir=1)
+    front_row = max(q[0] for q in wide.cell_positions().values())
+    abreast = [body(46, 20 + 4 * i, -1) for i in range(3)]
+    pairs = []
+    for atk in abreast:
+        cols = [q[1] for q in atk.cell_positions().values()]
+        met = sorted(c for c, q in wide.cell_positions().items() if q[0] == front_row and min(cols) <= q[1] <= max(cols))
+        pairs.append({'atom_a': atk, 'a_cells': cells(atk), 'atom_b': wide, 'b_cells': met})
+    assert len(_orch._compute_atom_sides(pairs)[id(wide)]) == 1, "three bodies met head-on across its front are one face"
+
+
 def test_the_struck_arc_is_read_at_the_unit_from_its_front_vector():
     """CLASS game-state, lane mass_battle. The arc the stand draw reads (`orchestration._arc_of`) is one bearing per contact, from the struck unit's
     contact cells to the attacker's (their live float positions), against the struck unit's front as its block is laid out (`Unit.front`), binned

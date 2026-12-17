@@ -476,10 +476,11 @@ class View:
     # class's own attributes and the interpreter reads it, so changing it changes how the code
     # works, never what the game is. The guard counts the tuple once, as one declared site
     # (`EXEMPT_CEILING` in `test_season_shape.py`).
-    __slots__ = ("holder", "claim_ids", "question", "questions", "odds")
+    __slots__ = ("holder", "claim_ids", "question", "questions", "odds", "strands", "calendar", "head_seats", "strand_facts")
 
     def __init__(self, holder: str, claim_ids: list[str], k: int, question: Any = None,
-                 questions: tuple = (), odds: Any = None):
+                 questions: tuple = (), odds: Any = None, strands: tuple = (), calendar: tuple = (),
+                 head_seats: tuple = (), strand_facts: tuple = ()):
         if len(claim_ids) > k:
             raise Forbidden(f"View built with {len(claim_ids)} ids against cap K={k}", "S18",
                             law="S18 -- at most K claim ids from the holder's OWN ledger")
@@ -512,6 +513,17 @@ class View:
         # built by hand, a test, a seated person's callback -- is "he cannot say", and the chooser then
         # leaves the pursuit term as it was (`Fixtures.odds_weighting`, H-248).
         object.__setattr__(self, "odds", odds)
+        # B38.74 (`30_GO_F` instruction 1): WHAT THE SURFACES READ, handed down as `View.odds` is -- ids and plain values, never a
+        # World (S18.1). `strands`: the `Strand`s (ids) his own ledger holds (`world_q.flows_known`); `calendar`: `(year,
+        # season_of_year)`; `head_seats`: the head-seat ids, the realm's first (`rosters.HEAD_SEATS`).
+        # `()` is "not handed": a View built by hand reads as it did before these slots, and the chooser reads none of them.
+        object.__setattr__(self, "strands", tuple(strands))
+        object.__setattr__(self, "calendar", tuple(calendar))
+        object.__setattr__(self, "head_seats", tuple(head_seats))
+        # B38.75 (`30_GO_F` instruction 1's World half for `StoryRow`, which names `concluded_known` and `flow_capacity`, both of which need the containment tree): `strand_facts` is
+        # `((strand id, he reads it concluded, it sits at a realm rung, how many flows its rung presents), ...)`, one per entry of `strands` in that order, computed by
+        # `world_q.strand_facts_known` beside `strands`. Plain values, as the rest. `()` is "not handed": every story then reads open, in no rung's capacity.
+        object.__setattr__(self, "strand_facts", tuple(strand_facts))
 
     def __getattr__(self, name: str) -> Any:
         raise Forbidden(
@@ -573,11 +585,7 @@ class Question:
     circumstance that gives a person reason to act. Written at the one stamp site (`queries/world_q.py::_stamped`, from `questions_for`'s
     named splice, each name an `OCCASION_TERMS` member) beside `classes`, unioned by `aggregate_questions` as `classes` is, never hashed (a
     Question is not in `World._STATE_COLLECTIONS`); `()` carries none. Read by `decision/choose.py::occasion_of` (B48.03). Its names live in
-    `world_q`, which `state/` does not import, so `__post_init__` checks the pairs' shape and not the names.
-
-    `unlawful` (v14 B51.02, R-6): the verbs the constitution in force makes unlawful, `world_q.verbs_unlawful` (its row's `unlawful_verbs`), stamped by `questions_for` on every question he answers, so
-    `decision/options.py` -- which holds no World -- forms none of them (AX-7's scope clause: a permission is held with certainty, so it arrives as a slot, not a World read). `()` as shipped, so nothing
-    is declined. Not hashed, as the rest of a Question is not."""
+    `world_q`, which `state/` does not import, so `__post_init__` checks the pairs' shape and not the names."""
     id: str
     source: str
     referents: tuple
@@ -588,7 +596,6 @@ class Question:
     owed: tuple = ()
     works: tuple = ()
     occasions: tuple = ()
-    unlawful: tuple = ()
 
     def referents_for(self, cls: Optional[str]) -> tuple:
         """THE REFERENTS A ROW DECLARING `cls` FORMS ON: the plain `referents` for `None` (a row

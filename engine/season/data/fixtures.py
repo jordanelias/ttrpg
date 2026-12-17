@@ -610,9 +610,9 @@ DEFAULT_FIXTURES = Fixtures(
     # gets the seat, the Record or the last of a larder is a fixed function of the acts' content (`loop/resolve.py::_canonical_order`, today's
     # order). `draw`: each group of acts by different persons sharing a rivalry key (`loop/resolve.py::rival_key`) is re-ordered among the positions
     # it already holds by a keyed draw per act, its odds the rivals' own pools (`seam/wrappers/pool.py::faculty`); no act outside a group moves.
-    # [JUSTIFIED: engine/season/hole_register.yaml H-30 -- `site: Fixtures rival_precedence`, graded measured; the mechanism (a draw, the odds the rivals' skills) is the source's (`proposals/2026-11-12-subsystem-audit-suite/proposals/18_DETERMINISM_rival_acts_in_one_fold.md` "The resolution, decided"), the CONTROL and the REVERT are `hash` (today's order, which `engine/season/tests/test_rival_precedence.py` pins at seeds 0-2)]
-    # [ASSUMPTION; medium; Jordan to correct; revert: rival_precedence hash] the SHIPPED value `draw` is the plan's (B08 UNDECIDED (3)): the only arm that moves a world with a rivalry group
-    rival_precedence="draw",           # swept hash (control; revert) / draw (SHIPPED)
+    # [JUSTIFIED: engine/season/hole_register.yaml H-30 -- `site: Fixtures rival_precedence`, graded measured; the mechanism (a draw, the odds the rivals' skills) is the source's (`proposals/2026-11-12-subsystem-audit-suite/proposals/18_DETERMINISM_rival_acts_in_one_fold.md` "The resolution, decided"), the CONTROL is `hash` (the content-hash order)]
+    # [RULED: Jordan, 2026-12-16, "Approve rulings", ED-IN-0405 call (1), B47.04; revert: rival_precedence draw on his word] the SHIPPED value is `hash`, the tie order the tree has run since B08.03; `draw` (B08 UNDECIDED (3)'s first shipping) is the swept arm, the only one that moves a world with a rivalry group
+    rival_precedence="hash",           # swept hash (SHIPPED; control) / draw
     extended_scene_cost=2,             # `H-77`, swept 1 / 2 / 3
     scene_packing_rule="greedy",       # `H-78`, swept greedy / one_per_scene / by_subject
     # `U2` / `H-124`. HOW MANY OF THE FIVE A PERSON MAY SPEND IN ONE LAP of the scene tick.
@@ -1238,6 +1238,18 @@ DEFAULT_FIXTURES = Fixtures(
     # `build_realm(0)` and one-season default runs (seeds 0-2) EQUAL and moves some seeds from two to three seasons on; made on the
     # strife guard and HR-9 controls (2) and (4) holding, on against off (H-274's cite), IN-52's precedent.
     stamp_flow_stakes=True,            # `H-274`, swept False (the control, the revert) / True (SHIPPED, CR-78)
+    # `H-1593` (v12 B11F2.07, CR-100, `strife-00` §5 R9: awareness is not required to be within a flow). WHETHER A FLOW A PERSON LIVES WITHIN IS AMONG HIS OCCASIONS
+    # WHETHER OR NOT HE HOLDS ANY MOVE OF IT: `True` has the driver read the world's strands once per lap (`flows_in`) and `questions_for` append
+    # `queries/world_q.py::flow_stakes_within` to the `flow_stake` term; `False` is the CONTROL and the REVERT, the stamp as it stood. A switch, not a number.
+    # SHIPPED OFF [ASSUMPTION; medium; Jordan to correct; revert: ship off, which it does]: whether it ships on, and at what reach, is CR-103's decision rule over
+    # the arms, which cannot run until the supply batches close; on, it moves every season in which a strand is open. L5 (`H-1590`) is its loop.
+    stamp_flow_within=False,           # `H-1593`, swept False (the control, the revert, SHIPPED) / True / True with `stamp_flow_stakes` False (the within-stamp alone)
+    # `H-1594` (v12 B11F2.08, CR-101). HOW FAR A STAKE ORDERS THE QUESTIONS A PERSON ANSWERS: `queries/world_q.py::attention_key` subtracts `flow_salience_gain` from the salience slot of a
+    # tier 0, 2 or 3 question whose referent is at stake for him (the ids `questions_for` stamps as the `flow_stake` term: his own ledger's `flow_stakes` and, when `stamp_flow_within` is on,
+    # `flow_stakes_within`), so a stake orders questions INSIDE a tier and never lifts one across tiers; a tier-4 own-act echo stays tier 4. `0` is the CONTROL and is SHIPPED: no key moves.
+    # [ASSUMPTION; medium; Jordan to correct; revert: `0`.]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-1594 -- site: Fixtures flow_salience_gain, graded `assumption`; the source gives the term and no value, so it ships at the control 0 and CR-103's decision rule over the arms selects the value, swept 0 / 0.25 / 0.5 / 1]
+    flow_salience_gain=0.0,            # `H-1594`, swept 0 (control, SHIPPED) / 0.25 / 0.5 / 1
     # `H-196` (v9 IN-18 `G3`, slant). WHAT A TELLER PASSES ON ABOUT A SUBJECT: `newest` is the
     # pre-G3 pick; `valence` passes on the deed the teller judges most strongly by their own
     # pursuits, however old (`queries/person_q.py::said_of`; `rosters.yaml: said_slants`). `newest`
@@ -1615,6 +1627,9 @@ DEFAULT_FIXTURES = Fixtures(
     # H-942's own drafted live value; AM-F-03's "as harm to himself" (`a = 1`) is the sweep's 1.0 point; revert: 0.0, the control.]
     # [JUSTIFIED: engine/season/hole_register.yaml H-942 -- site: Fixtures kin_bond, graded `assumption`; the entry states no value, so it ships its drafted 0.5 and is swept 0.0 / 0.5 / 1.0]
     kin_bond=0.5,                      # `H-942`, swept 0.0 (control) / 0.5 (SHIPPED, B37p.02) / 1.0
+    # [ASSUMPTION; Jordan to correct -- 1.0; basis: H-193 ("Gains are improvements and therefore ship") and B27.04's sweep middle; revert: 0.0, the control, which reads no cost for a failed impeachment.]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-697 -- site: Fixtures impeachment_gain, graded `assumption`; B24.44 step 3 rules the cost and gives no size, so it ships 1.0 and is swept 0.0 / 1.0 / 2.0]
+    impeachment_gain=1.0,              # `H-697`, swept 0.0 (control) / 1.0 (SHIPPED, B27.29) / 2.0
     # `H-694` (B27.04; SC_C edits 3-4, `16_PESSIMIST_SC_C_a_verdict_names_its_party`). HOW FAR A SENTENCE LOWERS A HEARER'S REGARD FOR THE CONVICTED: for each
     # sentence (`rosters.yaml: counterparty_kinds`, a `matter.determined` or `arrest.made` claim) a person holds of `x`, `queries/person_q.py::regard` adds
     # `0 - sentence_gain x relation(p, judge)`, `relation = 1 + regard_gain x clamp(stance_toward(p, judge) / STANCE_MAX, -1, 1)` (the relation `teller_weight`
@@ -2299,13 +2314,12 @@ DEFAULT_FIXTURES = Fixtures(
     # v14 B51.11 (J-4; R-15, R-16; ED-IN-0408, `holonic` §22.4 clause 4): THE GATHERING. Of the persons standing under one seat's purview, those whose OWN ledger holds its holder past
     # `gathering_join` (`person_q.aggrieved_toward`, B51.04's predicate) are counted by weight (`world_q.aggrieved_share`); when the counted weigh at least `gathering_band` of all under the seat
     # and number at least `gathering_floor` distinct persons, each of them, and nobody else, is asked: the holder as a matter to petition and the place to rise at (`occasion_answers.gathering`).
-    # `gathering_band` `None` is the CONTROL and the REVERT (no share is read; the join and the floor are read only when the band is set). (The v16 R01.motion card's "built on" shipped it ON; the close reverted it, below.)
-    # [ASSUMPTION; medium; Jordan to correct; drafted 1/3, 0.5 and 3.] SHIPS OFF at the close (plan 1.2 pt 4, P8; coordinator ruling 2026-12-16): its realm line read 0 at seeds 0 to 2, four seasons,
-    # on the merged tree after one repair round that found no code defect (H-1155: B51.04's side gate, with `betrayal_band` None the gathering stamps 95 / 0 / 99), so the mechanism is reverted,
-    # not tuned, and the row waits on Jordan's ruling in H-1155. Turn it on with `gathering_band=1 / 3`.
-    gathering_band=None,              # [JUSTIFIED: hole_register.yaml H-1151, B51.11 -- a third of the weight under the seat, the design's draft; no document derives it; swept None (SHIPPED, off at the close, H-1155) / 1/3 (drafted) / 1/2]
-    gathering_join=0.5,               # [JUSTIFIED: hole_register.yaml H-1152, B51.11 (read only while `gathering_band` is set; ships None) -- half a deed step, below the 1.0 a petition needs (H-1141): a man joins a gathering on less than he files on; swept 0.25 / 0.5 (SHIPPED) / 1.0]
-    gathering_floor=3,                # [JUSTIFIED: hole_register.yaml H-1153, B51.11 (read only while `gathering_band` is set; ships None) -- three distinct ledgers, so one heavy cohort alone is no gathering; the design's draft; swept 2 / 3 (SHIPPED) / 5]
+    # `gathering_band` `None` is the CONTROL and the REVERT (no share is read; the join and the floor are read only when the band is set). SHIPS ON at R-16's ruled 1/3, 0.5 and 3
+    # (`10_design_ruled_part3.md`, ED-WR-0024; Jordan's delegated ruling, 2026-12-16: `None` is the revert value, not ruled content). [ASSUMPTION; medium; Jordan to correct; revert: `gathering_band=None`.]
+    # MEASURED ON at seeds 0 to 2, two seasons, PYTHONHASHSEED=0: 0 stamps at each, the seed-0 hash equal to the control's; nobody under any seat holds a deed past the join (`deeds>0` 0). P8 (plan 1.2 pt 4) deletes it.
+    gathering_band=1 / 3,             # [JUSTIFIED: hole_register.yaml H-1151, B51.11 -- a third of the weight under the seat, the design's draft; no document derives it; swept None (control, revert) / 1/3 (SHIPPED, R-16) / 1/2]
+    gathering_join=0.5,               # [JUSTIFIED: hole_register.yaml H-1152, B51.11 (read only while `gathering_band` is set) -- half a deed step, below the 1.0 a petition needs (H-1141): a man joins a gathering on less than he files on; swept 0.25 / 0.5 (SHIPPED) / 1.0]
+    gathering_floor=3,                # [JUSTIFIED: hole_register.yaml H-1153, B51.11 (read only while `gathering_band` is set) -- three distinct ledgers, so one heavy cohort alone is no gathering; the design's draft; swept 2 / 3 (SHIPPED) / 5]
 )
 
 

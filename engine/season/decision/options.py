@@ -196,7 +196,7 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
     # the one owner of the test, read at its second site: no type test, no person id, no field added. Off (the control) the cohort is offered the whole table.
     cohort_only = bool(fx.get("cohort_moves_on")) and p.is_cohort
     for verb, row in sorted(VERB_TABLE.items()):
-        if verb in withheld or (cohort_only and verb not in COHORT_MOVES) or verb in q.unlawful:      # v14 B51.02: a verb the constitution in force makes unlawful is not offered (`Question.unlawful`)
+        if verb in withheld or (cohort_only and verb not in COHORT_MOVES):
             continue
         # v11 CR-27 (M9 taken (a), `rosters.yaml: lie_verbs`): A ROW THAT SAYS A FALSE VALUE IS FORMED ONLY WHILE
         # `Fixtures lie_offered` is True, and the gate is HERE, in formation, not in `loop/driver.py::

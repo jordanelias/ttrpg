@@ -1317,7 +1317,7 @@ def _war(w, pid, a, b, declarer="p_king", tick=1, kind="war.declared"):
 
 def test_a_condition_whose_event_kind_no_row_emits_reads_na(monkeypatch):
     na = W.era_condition_na()
-    assert set(na) == {"schism", "dearth"}, na              # no reader row yet: `influence_rung` is B11F2's, the spell Event is R04.c6's
+    assert set(na) == {"schism", "dearth"}, na              # no reader row yet: no row reads a schism off `influence_rung`, the spell Event is R04.c6's
     assert all(c in W.ERA_CONDITIONS for c in na) and "contested" not in na
     monkeypatch.setitem(W._ERA_EMITS, "contested", ("kind.no.row.emits",))
     assert "contested" in W.era_condition_na()               # control: a kind outside `EVENT_KINDS` reads n/a, never absent
@@ -1528,3 +1528,201 @@ def test_the_person_reading_uses_the_same_rule():
         assert "strand link rule" in str(ex) or "nonsense" in str(ex)
     else:
         raise AssertionError("a rule outside `strand_link_rules` was read")
+
+
+# --- CR-100 (B11F2.07): the unaware's field -- `flow_stakes_within`, behind `Fixtures stamp_flow_within`, shipped OFF ------------
+#
+#  1. Two persons at one settlement under an open strand's rung, one with an EMPTY ledger and one who witnessed every move,
+#     receive the same within-stamped referents (his ledger is not read), through `questions_for` as well as the function.
+#  2. A person outside the strand's rung receives none; a person placed inside it receives them.
+#  3. A concluded strand stamps nothing; a strand `presented` does not hold (grouped under the flow above) stamps nothing.
+#  4. `questions_for(w, p)` with `flows=None` never reads the within term and is byte-identical to the output with the term
+#     present but empty; the driver reads `flows_in` only with the switch on.
+#  5. The rename falsifier: every rung, person and event id renamed consistently reads the same; one seat moved to another rung
+#     (structure) and the reading follows the seat.
+# Each loop asserts that it asserted (`CLAUDE.md` §0.1 pt 2).
+
+WITHIN = "stamp_flow_within"
+
+
+def revert_cr100(monkeypatch, w):
+    """THE REVERT: the within-stamp off, the `Fixtures stamp_flow_within` it ships at (`H-1593`'s False, the control)."""
+    monkeypatch.setitem(w.fixtures._v, WITHIN, False)
+
+
+def _within(monkeypatch, w, on=True):
+    monkeypatch.setitem(w.fixtures._v, WITHIN, on)
+
+
+def _at(w, pid, home, n):
+    """`pid` a person living at `home`: the containment edge and the `reside` edge a built realm gives every person."""
+    w.persons[pid] = Person(pid, "a planted person")
+    w.rungs[pid] = Rung(pid, "person")
+    w.add_tenure(Tenure(f"t_cr100_{n}a", pid, home, "contain", 0))
+    w.add_tenure(Tenure(f"t_cr100_{n}b", pid, home, W.RESIDE_KIND, 0))
+
+
+def _carried(q):
+    """The ids a question carries as within- or own-ledger flow stakes, with their classes: the `flow_stake` occasion pairs."""
+    return {i for i, name in q.occasions if name == "flow_stake"}
+
+
+def test_cr100_arm_1_an_unaware_person_is_stamped_what_the_witness_is(monkeypatch):
+    w = _rising()
+    flows = W.flows_in(w)
+    (s,) = flows.strands
+    assert s.rung == "S" and not W.concluded(w, s)
+    seen, bare, other = (w.persons[x] for x in ("p_low", "p_mid", "p_other"))
+    assert W.flows_known(w, seen) and W.flows_known(w, bare) == () and W.flows_known(w, other) == ()   # his ledger holds none of it
+    want = ("S", "p_high")
+    assert [W.flow_stakes_within(w, p, flows) for p in (seen, bare, other)] == [want] * 3
+    assert W.flow_stakes_within(w, w.persons["p_high"], flows) == ("S",)         # never himself
+    # through the producer: the empty-ledger person's `need` question carries them, the old call carries none
+    _switch(monkeypatch, w, False)
+    assert W.questions_for(w, bare) == []
+    (q,) = W.questions_for(w, bare, flows=flows)[:1]
+    assert {("S", "Rung"), ("p_high", "Person")} <= set(q.classes) and _carried(q) == {"S", "p_high"}
+    # one stamp carried by both stamps is kept once (the witness's own-ledger stamp and the within-stamp name the same ids)
+    _switch(monkeypatch, w, True)
+    both = W.questions_for(w, seen, flows=flows)[0]
+    assert sorted(i for i, _ in both.classes if i in want).count("S") == 1 and _carried(both) == set(want)
+    revert_cr100(monkeypatch, w)
+
+
+def test_cr100_arm_2_a_person_outside_the_rung_receives_none_and_one_inside_it_receives_them():
+    w = _rising()
+    _at(w, "p_s2", "S2", 1)                                      # a settlement of another duchy
+    flows = W.flows_in(w)
+    checked = 0
+    for pid in ("p_far", "p_s2"):                                # a root outside the realm; a rung beside the strand's, not under it
+        assert "S" not in W._StrifeReading(w).ancestry(pid)
+        assert W.flow_stakes_within(w, w.persons[pid], flows) == (), pid
+        checked += 1
+    assert W.flow_stakes_within(w, w.persons["p_other"], flows) == ("S", "p_high")               # control: the one beside him, inside it
+    _at(w, "p_in", "S", 2)                                                                      # and a person placed inside it is stamped
+    assert W.flow_stakes_within(w, w.persons["p_in"], W.flows_in(w)) == ("S", "p_high")
+    checked += 1
+    assert checked == 3
+
+
+def test_cr100_arm_3_a_concluded_strand_and_a_grouped_strand_stamp_nothing():
+    w = _rising()
+    flows = W.flows_in(w)
+    other = w.persons["p_other"]
+    assert W.flow_stakes_within(w, other, flows) == ("S", "p_high")                              # control: open, it stamps
+    ev(w, "e_cede", "rung.ceded", ["S"], tick=2)
+    flows = W.flows_in(w)
+    (s,) = flows.strands
+    assert W.concluded(w, s)
+    assert W.flow_stakes_within(w, other, flows) == ()
+    # grouped under the flow above: more open strands at one hearth than `flow_capacity` presents; the rest stamp nothing
+    w = _world()
+    cap = W.flow_capacity(w.rungs["Hh"].kind)
+    k = cap + 2
+    for n in range(k):
+        _at(w, f"p_x{n}", "Hh", 10 + n)
+        ev(w, f"e_x{n}", "rung.seized", [f"p_x{n}"], tick=1)
+    flows = W.flows_in(w)
+    slots, grouped = W.presented(w, flows)
+    assert len([x for x in flows.strands if x.rung == "Hh"]) == k and len(slots["Hh"]) == cap and len(grouped) == k - cap
+    seen = W.flow_stakes_within(w, w.persons["p_other"], flows)
+    held = {x.id: x for x in flows.strands}
+    assert set(seen) == {p for sid in slots["Hh"] for p in held[sid].parties}
+    assert len(seen) == cap and not set(seen) & {p for sid in grouped for p in held[sid].parties}
+
+
+def test_cr100_arm_4_the_switch_off_reads_no_flow_and_flows_none_changes_nothing(monkeypatch):
+    w = _rising()
+    flows = W.flows_in(w)
+
+    def refused(*a, **k):
+        raise AssertionError("the within term was read with no flows")
+    monkeypatch.setattr(W, "flow_stakes_within", refused)
+    checked = 0
+    plain = {pid: W.questions_for(w, p) for pid, p in w.persons.items()}
+    for pid, p in w.persons.items():
+        assert W.questions_for(w, p, flows=None) == plain[pid], pid
+        checked += 1
+    monkeypatch.undo()
+    # the term present but empty for a person outside every rung reads as no term at all
+    for pid in ("p_far",):
+        assert W.questions_for(w, w.persons[pid], flows=flows) == plain[pid]
+        checked += 1
+    assert checked == len(w.persons) + 1
+    assert any(W.questions_for(w, p, flows=flows) != plain[pid] for pid, p in w.persons.items())  # control: it can differ
+    # the driver: `flows_in` is read once per barrier and only with the switch on; the unaware person's question carries the stake
+    from engine.season.loop.driver import SeasonDriver
+    reads = []
+    real = W.flows_in
+    monkeypatch.setattr(W, "flows_in", lambda *a, **k: (reads.append(1), real(*a, **k))[1])
+    w.frozen = True
+    revert_cr100(monkeypatch, w)
+    off = SeasonDriver(w)._questions_at_barrier()
+    assert reads == [] and off == {pid: W.questions_for(w, p) for pid, p in w.persons.items()}
+    _within(monkeypatch, w)
+    on = SeasonDriver(w)._questions_at_barrier()
+    assert len(reads) == 1
+    assert _carried(on["p_mid"][0]) == {"S", "p_high"} and on["p_far"] == off["p_far"]
+
+
+def _planted(pre="", away=()):
+    """A realm built here and not from `_world()`, so every rung, person, tenure and event id can carry `pre` (the rename falsifier): a
+    realm R over two duchies, each with a settlement, a hearth under the first, a holder at S, two persons at the hearth (`a` saw
+    the rising, `b` heard nothing) and `c` at S2. `away` names persons placed at S2 instead of where they stand."""
+    from engine.season.data.fixtures import DEFAULT_FIXTURES
+    from engine.season.state.world import World
+    w = World(world_seed=1, fixtures=DEFAULT_FIXTURES, event_kinds=P._PROBE_WORLD_KINDS)
+    for rid, kind in (("R", "realm"), ("D", "duchy"), ("D2", "duchy"), ("S", "settlement"), ("S2", "settlement"), ("Hh", "hearth")):
+        w.rungs[pre + rid] = Rung(pre + rid, kind)
+    for n, (sub, obj) in enumerate((("D", "R"), ("D2", "R"), ("S", "D"), ("S2", "D2"), ("Hh", "S"))):
+        w.add_tenure(Tenure(f"{pre}t{n}", pre + sub, pre + obj, "contain", 0))
+    for pid, home in (("a", "Hh"), ("b", "Hh"), ("c", "S2"), ("h", "S")):
+        home = "S2" if pid in away else home
+        w.persons[pre + pid] = Person(pre + pid, "a planted person")
+        w.rungs[pre + pid] = Rung(pre + pid, "person")
+        w.add_tenure(Tenure(f"{pre}h_{pid}", pre + pid, pre + home, "contain", 0))
+        w.add_tenure(Tenure(f"{pre}r_{pid}", pre + pid, pre + home, W.RESIDE_KIND, 0))
+    assert witness(w, pre + "a", ev(w, pre + "e_rise", "rung.seized", [pre + "S", pre + "h"]))
+    return w
+
+
+def _field(w, pre):
+    """Each person's within-stamp, by the id he carries with `pre` taken off."""
+    flows = W.flows_in(w)
+    return {pid[len(pre):]: tuple(i[len(pre):] for i in W.flow_stakes_within(w, p, flows)) for pid, p in sorted(w.persons.items())}
+
+
+def test_cr100_arm_5_the_rename_falsifier_and_the_field_follows_the_seat():
+    plain, renamed = _field(_planted(), ""), _field(_planted("zz_"), "zz_")
+    assert plain == renamed
+    assert plain == {"a": ("S", "h"), "b": ("S", "h"), "c": (), "h": ("S",)}                  # control: the planted world stamps
+    moved = _field(_planted(away=("b",)), "")                                                  # one seat to another rung
+    assert moved["b"] == () and moved["a"] == plain["a"] and moved != plain
+    assert _field(_planted("zz_", away=("b",)), "zz_") == moved                                # and renaming that changes nothing
+
+
+def test_cr100_arm_6_the_realm_rung_strands_of_the_open_era_are_stamped_whole_and_a_duchy_s_beyond_its_capacity_are_not():
+    """`presented` shows no realm-kind strand (so its capacity of one reaches none), yet the within-stamp reads EVERY strand of the open era at the realm rung (`within_stamped`)."""
+    w = _world()
+    for i in range(6):                                           # six settlements under D: three disjoint duchy-rung strands
+        w.rungs[f"X{i}"] = Rung(f"X{i}", "settlement")
+        w.add_tenure(Tenure(f"t_cr100_x{i}", f"X{i}", "D", "contain", 0))
+    ev(w, "e_r1", "rung.seized", ["S", "S2"], tick=1)            # two realm-rung strands: disjoint referent pairs, no step shared
+    ev(w, "e_r2", "rung.seized", ["S3", "S4"], tick=2)
+    for k, (a, b) in enumerate((("X0", "X1"), ("X2", "X3"), ("X4", "X5"))):
+        ev(w, f"e_d{k}", "rung.seized", [a, b], tick=3 + k)
+    flows = W.flows_in(w)
+    by = {s.id: s for s in flows.strands}
+    realm = {i for i, s in by.items() if s.rung == "R"}
+    duchy = {i for i, s in by.items() if s.rung == "D"}
+    assert realm == {"e_r1", "e_r2"} and duchy == {"e_d0", "e_d1", "e_d2"} and not any(W.concluded(w, s) for s in flows.strands)
+    assert W.flow_capacity(W.REALM_KIND) == 1 and realm <= set(W.open_era(flows).strands)
+    slots, grouped = W.presented(w, flows)
+    assert "R" not in slots and realm <= set(grouped)                       # `presented` shows neither realm strand ...
+    assert len(duchy) > W.flow_capacity("duchy") and len(slots["D"]) < len(duchy)
+    got = set(W.flow_stakes_within(w, w.persons["p_other"], flows))
+    assert {"S", "S2", "S3", "S4"} <= got                                   # ... and the stamp carries the referents of BOTH
+    shown = {x for sid in slots["D"] for x in by[sid].referents}
+    hidden = {x for sid in duchy - set(slots["D"]) for x in by[sid].referents}
+    assert shown and hidden and got - {"S", "S2", "S3", "S4"} == shown      # a duchy strand `presented` does not show is still capped
+    assert not got & hidden

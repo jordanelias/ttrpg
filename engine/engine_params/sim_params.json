@@ -3,11 +3,11 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 124,
-    "total": 619,
-    "uncited": 495,
+    "total": 622,
+    "uncited": 498,
     "of_which_assumption_grade": 7
   },
-  "count": 619,
+  "count": 622,
   "by_module": {
     "engine.dice_engine": 13,
     "engine.season": 61,
@@ -16,7 +16,7 @@
     "fieldwork": 15,
     "overview": 5,
     "threadwork": 28,
-    "engine.season.settings": 319,
+    "engine.season.settings": 322,
     "engine.season.realm": 11
   },
   "params": [
@@ -54176,11 +54176,11 @@
     {
       "key": "engine.season.settings.rival_precedence",
       "name": "rival_precedence",
-      "value": "draw",
+      "value": "hash",
       "kind": "other",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "swept hash (control; revert) / draw (SHIPPED)",
+      "note": "swept hash (SHIPPED; control) / draw",
       "citation": null,
       "citation_grade": null
     },
@@ -55149,6 +55149,28 @@
       "citation_grade": null
     },
     {
+      "key": "engine.season.settings.stamp_flow_within",
+      "name": "stamp_flow_within",
+      "value": false,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-1593`, swept False (the control, the revert, SHIPPED) / True / True with `stamp_flow_stakes` False (the within-stamp alone)",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.flow_salience_gain",
+      "name": "flow_salience_gain",
+      "value": 0.0,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-1594`, swept 0 (control, SHIPPED) / 0.25 / 0.5 / 1",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
       "key": "engine.season.settings.said_slant",
       "name": "said_slant",
       "value": "newest",
@@ -55589,6 +55611,17 @@
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
       "note": "`H-942`, swept 0.0 (control) / 0.5 (SHIPPED, B37p.02) / 1.0",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.impeachment_gain",
+      "name": "impeachment_gain",
+      "value": 1.0,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-697`, swept 0.0 (control) / 1.0 (SHIPPED, B27.29) / 2.0",
       "citation": null,
       "citation_grade": null
     },
@@ -57333,7 +57366,7 @@
       "kind": "scalar",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "[JUSTIFIED: hole_register.yaml H-1152, B51.11 (read only while `gathering_band` is set; ships None) -- half a deed step, below the 1.0 a petition needs (H-1141): a man joins a gathering on less than he files on; swept 0.25 / 0.5 (SHIPPED) / 1.0]",
+      "note": "[JUSTIFIED: hole_register.yaml H-1152, B51.11 (read only while `gathering_band` is set) -- half a deed step, below the 1.0 a petition needs (H-1141): a man joins a gathering on less than he files on; swept 0.25 / 0.5 (SHIPPED) / 1.0]",
       "citation": null,
       "citation_grade": null
     },
@@ -57344,7 +57377,7 @@
       "kind": "scalar",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "[JUSTIFIED: hole_register.yaml H-1153, B51.11 (read only while `gathering_band` is set; ships None) -- three distinct ledgers, so one heavy cohort alone is no gathering; the design's draft; swept 2 / 3 (SHIPPED) / 5]",
+      "note": "[JUSTIFIED: hole_register.yaml H-1153, B51.11 (read only while `gathering_band` is set) -- three distinct ledgers, so one heavy cohort alone is no gathering; the design's draft; swept 2 / 3 (SHIPPED) / 5]",
       "citation": null,
       "citation_grade": null
     },
