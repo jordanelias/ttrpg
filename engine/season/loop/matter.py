@@ -1137,7 +1137,7 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
     # counts only this season's legs (the list would still grow without bound, and `budget` is
     # person-side and reads no clock); a guard over `travel_leg` (`CLAUDE.md` §0.1 pt 5 -- a one-off
     # defect, fixed at its one missing writer; the plan says *"No guard"*).
-    # B12a.16 (`H-525`): THE ARRIVAL'S REPORT rides each `travel.ended` write below, `off` (the control, shipped) carrying nothing.
+    # B12a.16 (`H-525`): THE ARRIVAL'S REPORT rides each `travel.ended` write below, `off` (the control) carrying nothing; `on` ships since B98.25.
     arrival_mode = w.fixtures.get("arrival_report")
     require_member(arrival_mode, ARRIVAL_REPORTS, f"arrival report {arrival_mode!r} is not in the roster", "H-525",
                    law="`stock_report`'s precedent: an unknown arm silently reading `off` would make a sweep of the arm report the control twice")

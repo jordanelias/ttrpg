@@ -18,10 +18,18 @@ from __future__ import annotations
 from ..data.requires import SHORTFALL_PREDICATE
 from ..harness import strife as H
 from ..queries import world_q
-from .test_season_weather import TOWN, UNIT, _matter, _no_spoilage, _town  # noqa: F401  (`_no_spoilage` is the file's autouse fixture)
+from .test_season_weather import TOWN, UNIT, _matter, _no_spoilage, _town as _weather_town  # noqa: F401  (`_no_spoilage` is the file's autouse fixture)
 
 TERRITORY = "terr_town"
 FULL = {"grain": 10_000, "salt": 10_000}
+
+
+def _town(table, seed: int = 0):
+    """`test_season_weather._town` at `hunger_loss: per_cohort` (B98.31 ships `per_head`; `per_cohort` is the arm it flipped from): the reading is a shortfall a season
+    after a draw, and the per-head loss leaves a weight-15 cohort nearly whole, so no non-lowest draw logs a tick-1 shortfall at all (measured: 0 of 40 seeds, 17 of 40 at the control)."""
+    w = _weather_town(table, seed)
+    w.fixtures = w.fixtures.sweep("hunger_loss", "per_cohort")
+    return w
 
 
 def _lowest_bands() -> set:

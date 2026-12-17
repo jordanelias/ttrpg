@@ -141,7 +141,9 @@ def test_army_presets_mint_three_armies_by_seated_leaders():
         assert sorted(raised) == every, (f, commander, sorted(set(every) - raised))
         counts[f] = len(raised)
     # B21b.02 (the guards ship on): the three guard cohorts are governed by the Crown's holdings, 15 -> 18 (`_governed_cohorts`' reading)
-    assert counts == {HAFEN: 10, CROWN: 18, VARFELL: 10}, counts
+    # B11F1.04 (51 authored cohort rows, 14 settlements now hold two cohorts): the Crown's holdings hold 6 more and Varfell's 8 more, 18 -> 24 and 10 -> 18; Hafenmark's
+    # settlements take none. The raised set is still compared with the faction's raisable cohorts, by name, above: that is what this test observes; the count only pins the realm.
+    assert counts == {HAFEN: 10, CROWN: 24, VARFELL: 18}, counts
     assert "heavy_infantry" in foot_seen, "vacuous unless some faction's cohorts reach a fortress's barracks"
 
 

@@ -563,16 +563,31 @@ class Decoded(NamedTuple):
     scenario: "str | None"
 
 
+def _snapshot_frames(data: bytes) -> dict:
+    """The frames of `encode`'s bytes by name, or a raise (`decode`'s catch tells it as `malformed`): the one parse of the top frame."""
+    top, end = _decode_into(data, 0)
+    if end != len(data) or not (isinstance(top, tuple) and len(top) == 2 and top[0] == _SNAPSHOT_TAG):
+        raise _SnapshotError("not one `snapshot` frame")
+    return dict(top[1])
+
+
+def snapshot_world_seed(data: bytes) -> "int | None":
+    """The `world_seed` a snapshot holds, read off its frames and no world built, or `None` for bytes that are not one: what a reader that must pick the fixtures
+    the world was built under (`harness/scenarios.py::resume`, `Fixtures` being held only as a digest) asks first."""
+    try:
+        seed = _snapshot_frames(data)["world_seed"]
+    except (ShapeGap, ValueError, IndexError, KeyError, TypeError, AttributeError, struct.error, RecursionError):
+        return None
+    return seed if isinstance(seed, int) and not isinstance(seed, bool) else None
+
+
 def decode(data: bytes, fixtures: Fixtures = DEFAULT_FIXTURES) -> "Decoded | SnapshotRefused":
     """Rebuild a `Decoded(world, scenario)` from `encode`'s bytes under `fixtures`, the running build's. The name is returned, never looked up. A snapshot written under
     other fixtures, or one this build cannot read, comes back as a `SnapshotRefused` VALUE: nothing is raised
     for it and no world is built. Reading is by class name: a class a snapshot holds outside `carriers`
     (`epistemic.Seen`) is known only once its module is imported, so a process decodes after loading the game."""
     try:
-        top, end = _decode_into(data, 0)
-        if end != len(data) or not (isinstance(top, tuple) and len(top) == 2 and top[0] == _SNAPSHOT_TAG):
-            raise _SnapshotError("not one `snapshot` frame")
-        frames = dict(top[1])
+        frames = _snapshot_frames(data)
         want, found = fixtures_digest(fixtures), frames.get("fixtures")
         if found != want:
             return SnapshotRefused("fixtures_digest", want, str(found))
@@ -701,6 +716,11 @@ class World:
         # column declares passes `event_kinds=EVENT_KINDS | {...}` here.
         self.log = EventLog(self.gate, event_kinds, lambda: self.acts.ids(), self._on_logged)
         self.dates: dict[str, dict] = {}
+        # B12c.10 (`IS-B3-SE-06`, `proposals/v12_B11_finding_what_is_hidden.md` (4)): THE RUNGS NOBODY HAS BEEN TOLD OF EXCEPT THEIR KEEPERS -- a rung id, authored content (the content item
+        # fills it at build from a `hidden:` key; none is authored yet, so it is empty and every reader below is the control). A hidden place is a WITHHELD CLAIM, not a `Rung` field (`04`
+        # bars a social aggregate there): this set only names which rung the channels withhold and which a `surveil` can find (`queries/world_q.py::is_hidden`). Authored once, never
+        # written in play, so it is not game state and not in `_STATE_COLLECTIONS`.
+        self.hidden_places: frozenset = frozenset()
         # B37p.03 (CP-T10-07, AM-F-02): WHAT EACH DEAD MAN LEFT, `{dead id: {"tick": t, "objects": (sorted ids)}}` -- the objects of his live `hold`s
         # whose class is in `rosters.yaml: estate_object_kinds`, recorded by `remove_person` before his own edges leave (they leave with him). A NEW OWNER:
         # no other store keeps which objects a dead man held. Written once per death and only where he held one, never cleared, never rewritten;
@@ -1357,7 +1377,7 @@ class World:
         for t in list(self.tenures):
             if (t.subject == who or t.object == who) and t.live:
                 if t.kind == "contain" and t.subject == who:
-                    self._departed[who] = (t.object, self.tick)        # H-206: where he stood
+                    self._departed[who] = (t.object, self.tick, self.persons[who].is_cohort)        # H-206: where he stood; B11F1.11: and whether he was a cohort
                 t.until = self.tick
         self.persons.pop(who, None)
         self._tenure_version += 1                  # his edges left `tenures` with him
@@ -1384,12 +1404,22 @@ class World:
             self.rungs.pop(who, None)
         return seats
 
+    def _departed_at(self, who: str, tick: int):
+        """`_departed`'s record for `who` -- `(rung, tick, was_a_cohort)` -- only where `remove_person` took him out at `tick` and he is gone (the one guard of both readers)."""
+        at = self._departed.get(who)
+        return at if at is not None and at[1] == tick and who not in self.persons else None
+
     def departed_from(self, who: str, tick: int) -> Optional[str]:
         """The rung `who` stood in when `remove_person` took him out at `tick`, else `None` -- a
         person still here, or one who left at another tick, has no answer. The reader of
         `_departed` (H-206); `world_q.event_place` is its caller."""
-        at = self._departed.get(who)
-        return at[0] if at is not None and at[1] == tick and who not in self.persons else None
+        at = self._departed_at(who, tick)
+        return at[0] if at is not None else None
+
+    def departed_cohort(self, who: str, tick: int) -> bool:
+        """B11F1.11: whether `who`, taken out by `remove_person` at `tick`, was a cohort (`Person.is_cohort`, read before the pop); `False` for anyone else. The reader `loop/witness.py` asks of a death."""
+        at = self._departed_at(who, tick)
+        return bool(at is not None and at[2])
 
     def _rehome(self) -> None:
         """A Tenure added BEFORE its subject existed landed in `_unowned`; move it now.
@@ -1453,7 +1483,8 @@ class World:
               change: Optional[Change] = None,
               matured_term: Optional[str] = None,
               observed: tuple = (),
-              spec: Any = None) -> Any:
+              spec: Any = None,
+              stopped: frozenset = frozenset()) -> Any:
         """`G4`. A WRITE IS HANDED EITHER A CLOSURE (`apply`) OR A `Change` (`change`), NEVER BOTH.
 
         A `Change` is the fold's: the subjects an effect writes, named before it runs, and the
@@ -1517,7 +1548,11 @@ class World:
 
         `spec=` (B12b.25, 25 G-06) IS WHAT THE WRITE WAS OF, carried on the receipt the gate mints at EVERY mint site below (`Receipt.spec`, which
         `Gate.mint` already took): the `yield` write passes its produced map and the band of the season's draw. A RECEIPT FIELD A READER MAY
-        PRINT, NEVER BRANCH ON -- no reader in the loop reads it, and `content_hash` folds `(subject, mode, driver, field, delta)` of a change, not it."""
+        PRINT, NEVER BRANCH ON -- no reader in the loop reads it, and `content_hash` folds `(subject, mode, driver, field, delta)` of a change, not it.
+
+        `stopped=` (B37.12) is the persons whose access draw this same encounter ended in a Failure, which the CALLER knows
+        and the store cannot observe; it is handed to F3 (`refuse_unauthored`) for the `detention` basis alone. Empty by
+        default, so every write that predates it is judged as before."""
         # G2. NO TOKEN, NO WRITE -- and nothing else is consulted first, so the refusal is
         # attributable. `isinstance` rather than duck-typing: a bare `WriteClass` has a `.value`
         # and would otherwise pass straight through to the class check, which is the pre-G2 call
@@ -1695,7 +1730,7 @@ class World:
                     # caller claims neither set; the store's before-and-after is the evidence.
                     born = frozenset().union(*(set(store) - was_ids for was_ids, (_, store)
                                                in zip(existed, self._entity_stores())))
-                    refused = refuse_unauthored(self, changes, actor, via, gone, born)
+                    refused = refuse_unauthored(self, changes, actor, via, gone, born, stopped=stopped)
                     if refused:
                         # THE REFUSAL IS ONLY HONEST IF THE EDGE IS AS IT WAS: the store goes back
                         # first, the trace records a refused write, and the mint window SHUTS -- a

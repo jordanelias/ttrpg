@@ -85,14 +85,11 @@ def _fight(inp, seed):
 
 
 def test_entry_stamina_half_loses_more(monkeypatch):
-    """A side entered at half stamina loses a mirror field more often than the side entered fresh (`CR D3`). 100 seeds, friction pinned
-    off (`MB_FRICTION`: the per-side log-normal draw would otherwise swamp a stamina share of this size), the attacker's entry the one
+    """A side entered at half stamina loses a mirror field more often than the side entered fresh (`CR D3`). 100 seeds, the attacker's entry the one
     thing that differs. `lost` is the attacker ending below the defender's share. The gap must clear twice the standard error of the
     difference of two shares of 100, and the loop asserts it fought every seed."""
     import dataclasses
     import modules.mass_battle.config
-    import modules.mass_battle.orchestration as orch
-    monkeypatch.setattr(orch, "MB_FRICTION", False)
     monkeypatch.setitem(modules.mass_battle.config.STAND, 'arm', 'off')   # the stand coin of a struck column would swamp the stamina signal
     n, tired, fresh, checked = 100, 0, 0, 0
     for seed in range(n):
@@ -107,11 +104,9 @@ def test_entry_stamina_half_loses_more(monkeypatch):
     assert tired - fresh > sampling_band, (tired, fresh, sampling_band)
 
 
-def test_default_equals_omitted(monkeypatch):
+def test_default_equals_omitted():
     """`entry_stamina=(1.0, 1.0)` is the field with the argument omitted, field for field: the whole `FieldOutcome` equal, seed for seed (12 seeds: the arms are one code path, and a fight is 0.2 s)."""
     import dataclasses
-    import modules.mass_battle.orchestration as orch
-    monkeypatch.setattr(orch, "MB_FRICTION", False)
     checked = 0
     for seed in range(12):
         omitted = _fight(_mirror(), seed)

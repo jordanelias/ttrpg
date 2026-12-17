@@ -297,6 +297,7 @@ heritage_roster:
   engages:
     southern_einhir: einhir
     altonian: altonia
+    schoenlander: altonia   # CR-107 (v11 part 16 head item 4, RATIFIED): the Schoenland heritage engages Altonian civics, as the altonian does
 
 # ============================================================================
 # REGISTERED BY REFERENCE -- authoritative content stays in the source doc (no re-transcription).

@@ -126,12 +126,18 @@ def test_ground_reaches_produce_the_settlements_do_not_share_one_band():
     """THE SOURCE'S FALSIFIER: under `ground`, after the first yield, the realm's settlements sit in more than one hunger band (a
     territory of fields yields grain and a territory of seams yields none); under `uniform` they still share one."""
     x1 = ("subsistence_weight", SUBSISTENCE_X1)                         # B12b.44: the one-band uniform realm is sized at the x1 arm
-    ground, uniform = (build_realm(0, fixtures=GROUND.sweep(*x1).sweep("labour_mode", "off")),     # the hands are not what separates the bands here (`labour_mode`'s control)
-                        build_realm(0, fixtures=UNIFORM.sweep(*x1).sweep("labour_mode", "off")))
+    # the hands are not what separates the bands here (`labour_mode`'s control), nor is a year's weather (`season_spell_draw`'s control, B98.29: a regional spell lowers one
+    # settlement's yield under either arm, which is a band the ground did not make)
+    ground, uniform = (build_realm(0, fixtures=GROUND.sweep(*x1).sweep("labour_mode", "off").sweep("season_spell_draw", ())),
+                        build_realm(0, fixtures=UNIFORM.sweep(*x1).sweep("labour_mode", "off").sweep("season_spell_draw", ())))
     run(1, 0, w=ground)
     run(1, 0, w=uniform)
     g, u = _bands(ground), _bands(uniform)
-    assert sum(g.values()) == sum(u.values()) >= 30
+    # B11F1.04: cohorts now migrate within the season, and a hungry arm empties a different number of settlements than a fed one, so the arms no longer hold the SAME number of
+    # POPULATED settlements (36 against 35, measured). What stays comparable is the census's cover: each arm reads every settlement of the realm once, `empty` ones included.
+    covered = [sum(POP.census(w)["hunger_by_settlement"].values()) for w in (ground, uniform)]
+    assert covered[0] == covered[1] == sum(1 for r in ground.rungs.values() if r.kind == "settlement") >= 30, covered
+    assert sum(g.values()) >= 30 and sum(u.values()) >= 30, (g, u)
     assert len(g) >= 2, g
     assert len(u) == 1, u
 

@@ -85,7 +85,8 @@ def test_a_saved_world_holds_the_last_barriers_shortfall_that_the_next_barrier_r
     POP.run(1, 0, w=realm)
     held = {pid: dict(kinds) for pid, kinds in realm._subsistence_shortfall.items()}
     assert held and all(held.values()), "no cohort was short: the round trip observed nothing"
-    back = decode(encode(realm), UNIFORM)             # B34.21: `decode` returns `Decoded(world, scenario)`, a refusal as a value
+    # B34.21: `decode` returns `Decoded(world, scenario)`, a refusal as a value. The fixtures are the world's OWN (`UNIFORM` plus the drawn tension's rows, B47.08).
+    back = decode(encode(realm), realm.fixtures)
     assert isinstance(getattr(back, "world", None), World), repr(back)
     assert back.world._subsistence_shortfall == held
 
@@ -155,7 +156,7 @@ def _seasons(w: World, seasons: int) -> dict:
 
 
 def _arm(draw: bool, **rows):
-    f = X1.sweep("hunger_severity_draw", draw)
+    f = X1.sweep("hunger_severity_draw", draw).sweep("hunger_loss", "per_cohort")     # B98.31: these plants read the fall as `body_step x units short`, the control arm
     for name, value in rows.items():
         f = f.sweep(name, value)
     return f
@@ -521,7 +522,7 @@ def _starved_town():
     from ..boot.chooser import chooser
     from ..boot.realm import seed_seat_news
     from ..loop.driver import resolvable_verbs
-    w = S.governed(0, DEFAULT_FIXTURES.sweep("hunger_loss", "per_head"))
+    w = S.governed(0, DEFAULT_FIXTURES.sweep("hunger_loss", "per_head").sweep("larder_walk", "first"))      # S-R04.c6.03: this town is short at the old walk
     w.persons[S.POPULACE].weight = 2
     seed_seat_news(w)
     SeasonDriver(w).season(chooser(w, verbs=resolvable_verbs() - {"petition"}), question=None, contest_max_depth=w.fixtures.get("contest_max_depth"))

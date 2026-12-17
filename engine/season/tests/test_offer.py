@@ -44,7 +44,7 @@ def test_a_person_with_no_dispute_forms_no_challenge_and_one_with_it_does():
     p = w.persons[A]
     p.ledger.append(Claim("c_offer_deed", A, B, "fight.declared", True, w.tick, "firsthand", 100, "own"))
     p.pursuits = {"liberty": 1.0}              # the deed is judged against its doer (`test_b11a_duel_reach._grievance`)
-    assert [c.subject for c in _challenges_on(w, A, B)] == [B]
+    assert {c.subject for c in _challenges_on(w, A, B)} == {B}          # B28.06: one Candidate per stakes term, all on him
 
 
 def test_the_reader_answers_what_a_person_holds_and_is_of_himself_and_nobody_elses():
