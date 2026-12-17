@@ -421,15 +421,6 @@ def _causing_act(w: Any, causes: list) -> Any:
     return next((w.acts.get(c) for c in causes if w.acts.get(c) is not None), None)
 
 
-def _seat_treasury(w: Any, via: Optional[str]) -> Optional[str]:
-    """v9 IN-52: THE ATTACKER'S TREASURY -- the rung of the office a marching act is exercised through (`Act.via`),
-    the treasury `requisition` fills (`loop/effects_governance.py::_eff_requisition`'s `seat.rung`), or
-    `None` for an act exercising no seat or a rungless seat."""
-    office = w.offices.get(via) if via else None
-    rid = office.rung if office is not None else None
-    return rid if rid in w.rungs else None
-
-
 def _defender_treasury(w: Any, rung: str) -> Optional[str]:
     """v9 IN-52 [ASSUMPTION LF-2, delegated-ruled]: THE DEFENDER'S TREASURY -- the nearest held rung at or
     above the target, the walk `world_q.holder_faction_of` makes (`world_q.governing_hold`, its one owner;
@@ -438,7 +429,7 @@ def _defender_treasury(w: Any, rung: str) -> Optional[str]:
     return t.object if t is not None and t.object in w.rungs else None
 
 
-def provision_input(w: Any, weight: int, treasury: Optional[str], eaten: tuple = ()) -> ProvisionInput:
+def provision_input(w: Any, weight: int, treasury: Optional[str], eaten: tuple = (), standing: bool = False) -> ProvisionInput:
     """THE PROJECTION `settlements.provision` reads (v9 IN-52), for one side: its Σ weight, its treasury's
     `Rung.stores` in their own order (`()` for no treasury rung), the field's ration (`world_q.field_ration`: `subsistence_weight` cut to
     `field_ration_kinds`) sorted by kind, and the `field_provisioning` fixture (`H-241`; `False` is the control arm, OFF in a hand-built world; ON in the
@@ -447,13 +438,16 @@ def provision_input(w: Any, weight: int, treasury: Optional[str], eaten: tuple =
     `eaten`: `((kind, units), ...)` another side has already consumed from THIS treasury in the same field
     (the defender's treasury when it is the attacker's own rung), subtracted from the projected stores so one
     store is never eaten twice. No floor is applied (the entry fields 0 on a non-positive store); `()` leaves
-    the projection exactly as it was."""
+    the projection exactly as it was.
+
+    `standing` (B22.16, `loop/matter.py`'s standing-ration pass, the second caller of this entry on the one stock): the entry is on because `standing_ration` is, whatever
+    `field_provisioning` reads, so an army abroad is never fed by nobody."""
     stores = tuple((w.rungs[treasury].stores or {}).items()) if treasury is not None else ()
     if eaten:
         less = dict(eaten)
         stores = tuple((kind, units - less.get(kind, 0)) for kind, units in stores)
     ration = tuple(sorted(world_q.field_ration(w).items()))
-    return ProvisionInput(weight, stores, ration, bool(w.fixtures.get("field_provisioning")))
+    return ProvisionInput(weight, stores, ration, standing or bool(w.fixtures.get("field_provisioning")))
 
 
 def _fielded_by(inp: MassBattleInput) -> tuple:
@@ -696,7 +690,7 @@ def resolve(w: Any, claimants: list, causes: list, prize: Any, *,
         # everybody mustered, as it always did.
         parties = {**parties, "fielded": _fielded_by(inp)}
     # v9 IN-52, THE LEVY-TO-FIELD FEED: `_fed` (above), the one place a side's fielded troops are read.
-    treasuries = (_seat_treasury(w, act.via if act is not None else None), _defender_treasury(w, rung))
+    treasuries = (world_q.seat_treasury(w, act.via if act is not None else None), _defender_treasury(w, rung))
     fed = _fed(w, inp, treasuries)
     # B34.15: THE PARTY TEST, ONCE (`_entry.py::played_by`): a host playing a person on either side, with a decider for this entry's role, hands it down as
     # `decide=`; otherwise nothing is passed and the call is the call before a host existed. `resolve_field` reads the keyword at each window of the field (B20.03): the decider is called once for each side, handed that side's `FieldWindowView`.
@@ -791,7 +785,7 @@ def field_estimate(w: Any, actor: str, via: Optional[str], target: Optional[str]
                       fort_level=walls, walls_dr=_walls_dr(w, walls))
     if order is not None:
         inp = replace(inp, orders=(order, inp.orders[1] if inp.orders is not None else None))
-    fed = _fed(w, inp, (_seat_treasury(w, via), _defender_treasury(w, rung) if believed is None else None))
+    fed = _fed(w, inp, (world_q.seat_treasury(w, via), _defender_treasury(w, rung) if believed is None else None))
     troops = (fed[0].troops, fed[1].troops if believed is None else strength)
     rng = rng_of(w, actor, "estimate" if believed is None else "estimate.field")
     tally = dict.fromkeys(ESTIMATE_BANDS, 0)

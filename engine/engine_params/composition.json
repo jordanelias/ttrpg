@@ -94,6 +94,13 @@
       "verb": null,
       "needed_by": "engine/season/queries/world_q.py \u2014 `route` (B12b.02, CP-T10-01) reads the terrain `type:` at each settlement's `coords` by role string through `engine.substrate.composition.require`, to price the leg it enters from `terrain_cost_matrix`; `(point, *, geography) -> type or None`, the one owner of terrain at a point, which `terrain_row_for_territory` also calls. Declared in `world_q.QUERY_ENTRIES` and held by `manifest/registrar.py::require_entries`, as `mass_battle.army` is."
     },
+    "mass_battle.under_arms": {
+      "target": "modules.mass_battle.armyrecord:under_arms",
+      "kind": "callable",
+      "entry": "query",
+      "verb": null,
+      "needed_by": "engine/season/queries/world_q.py \u2014 `under_arms` and `away` (B22.14, `07_SE_campaign_supply_and_muster` (a), (b)) hand it every army Record's `subject_matter` as `army_read` reads it (in id order; `away` hands one Record at a time) and read back `((cohort id, weight units), ...)`: the troops each cohort has trained or assigned, rounded up to whole weight units by the module's own `TROOPS_PER_WEIGHT`. `labour` (B22.15) and `_larder_parts` (B22.16) read the host's two readers. Declared in `world_q.QUERY_ENTRIES` and held by `manifest/registrar.py::require_entries`, as `mass_battle.army` is."
+    },
     "settlements.drawn_under": {
       "target": "modules.settlements.larder:drawn_under",
       "kind": "callable",

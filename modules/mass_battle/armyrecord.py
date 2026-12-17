@@ -43,12 +43,12 @@ from modules.mass_battle.config import BLOCK_SIZE, CELL_FLOOR, MIN_ARMY_TROOPS, 
 from modules.mass_battle.orderofbattle import (POSTURES, TARGETINGS, OrderOfBattle, UnitRow, _posts_for, class_of, formation_of,
                                                validate_standing_orders)
 from modules.mass_battle.troop_types import table as _troops
-from modules.mass_battle.troop_types.recruitment import TRAINING_SITE, recruit_limit
+from modules.mass_battle.troop_types.recruitment import TRAINING_SITE, TROOPS_PER_WEIGHT, recruit_limit
 from modules.mass_battle.troop_types.registry import TROOP_TYPE_STATS, roles_for, stats_for
 
 __all__ = ['KEYS', 'new', 'raised', 'by_type', 'unassigned', 'form', 'assign', 'release', 'order', 'set_strategy', 'set_commander_post',
            'validate', 'to_order_of_battle', 'apply', 'OPS', 'fielded', 'disband', 'discharge', 'cohort_claims', 'options', 'post_holders',
-           'commander_unit_for', 'window_odds', 'ABSENT_KINDS', 'LOSS_KINDS', 'lose', 'restore', 'strike', 'rested']
+           'commander_unit_for', 'window_odds', 'ABSENT_KINDS', 'LOSS_KINDS', 'lose', 'restore', 'strike', 'rested', 'under_arms']
 
 #: `subject_matter`'s exact key set. `engine/season/rosters.yaml: record_kinds.values.army` mirrors it and a test pins
 #: the two equal.
@@ -607,6 +607,22 @@ def options(q) -> dict:
                                  for t in sorted(TROOP_TYPE_STATS)),
             'absent_men': sum(e[2] for sf in r['units'] for e in sf.get('absent', ())),
             'raise': tuple(rows), 'advisories': tuple(notes)}
+
+
+def under_arms(records) -> tuple:
+    """B22.14 (`07_SE_campaign_supply_and_muster` (a); THE FOURTH ENTRY THE SEASON CALLS, `mass_battle.under_arms`, a `query` composition row): HOW MANY WEIGHT UNITS OF EACH COHORT
+    STAND UNDER ARMS. `records` is the `subject_matter` of every army Record, as the host reads them (`world_q.army_read`: the losses a field wrote are out, the
+    recoverable share is back), in id order. The answer is `((cohort id, weight units), ...)` sorted by cohort: the troops the cohort has trained or assigned across all of them
+    (`trained` and every unit's `assigned`; an absent man is out of the line, so not under arms), rounded UP to whole weight units by `TROOPS_PER_WEIGHT`, so a single man is a unit.
+    A cohort with no troops is not named. The record's shape and the constant stay here: the host learns neither."""
+    held: dict = {}
+    for r in records:
+        for c, _t, n in r['trained']:
+            held[c] = held.get(c, 0) + n
+        for sf in r['units']:
+            for c, n in sf['assigned']:
+                held[c] = held.get(c, 0) + n
+    return tuple((c, -(-n // TROOPS_PER_WEIGHT)) for c, n in sorted(held.items()) if n > 0)
 
 
 def fielded(muster) -> Optional[OrderOfBattle]:

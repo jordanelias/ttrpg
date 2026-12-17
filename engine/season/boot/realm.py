@@ -27,7 +27,7 @@ from ..queries.person_q import BOND_STEM, DUTY_TAKEN, HELD_BY_PREDICATE, SELF_ST
 from ..queries.world_q import (RESIDE_KIND, WORKS_KIND, ancestry, capacity, demanded, enclosing_territory, governing_hold,
                                home_of as home_of_q, landing_floor, members, subsistence_draw, treasury_above)
 from ..gaps import Forbidden, Unowned, Unspecified
-from ..data.fixtures import DEFAULT_FIXTURES, REALM_SWEEP, SITE_YIELD, endowment_for
+from ..data.fixtures import DEFAULT_FIXTURES, REALM_SWEEP, SITE_YIELD, endowment_for, training_for
 from ..data.rosters import (SEASONS_OF_YEAR, BODY_FACTION, CHANNEL_CLAIM_SOURCE, FACTION_BY_PROP, FACTION_CREED, FACTIONS, FOREIGN_CAST, FOREIGN_SEATS, OFFICES_BY_HOLDER,
                             OFFICES_SEATS, PURSUITS, ROLE_TEMPLATE_OF, RUNG_KINDS, SELF_BELIEVED, authored_remit,
                             faction_prop_id, load_yaml, refuse_a_titled_post_off_its_rung,
@@ -1795,6 +1795,13 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
         s_id = f"s_{_slug(sid)}_garrison"
         w.sites[s_id] = Site(s_id, settlement_rung_id(sid), "garrison",
                              condition=w.fixtures.get("condition_scale"))
+        # B22.17 (`07_SE_campaign_supply_and_muster` (f)): THE TRAINING SITES A SETTLEMENT OF THIS TYPE IS GIVEN, `training_for`'s answer under `training_mode` (none at `uniform`, the control; shipped is `ground`), at the full
+        # scale. ONE PLACE IS ONE THING (`U5b_MB_residue` §3): where the settlement's venue already carries the kind's name as a building (`b_s_014_barracks`), the Site stands at THAT building and takes
+        # the venue-Site id; else at the settlement, `s_<slug>_<kind>`.
+        for kind in training_for(w.fixtures, geo["settlements"][sid].get("type")):
+            venue = next((bid for bid, b in buildings_at[sid] if b["slug"] == kind), None)
+            s_id = f"s_{_slug(sid)}_{kind}" if venue is None else f"s_{_slug(sid)}_{kind}_{kind}"
+            w.sites[s_id] = Site(s_id, venue or settlement_rung_id(sid), kind, condition=w.fixtures.get("condition_scale"))
 
     # -- the wound (B12a.07; `wound=True` only) ---------------------------------------------------
     # One Site per province whose geography row carries a `wound:` (Askeheim, T15, at shipped content). Off, nothing here runs.

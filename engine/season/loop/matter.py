@@ -32,11 +32,13 @@ from ..queries import world_q
 from ..queries.person_q import LedgerReader
 from ..seam.wrappers.combat import party_end
 from .effects_combat import body_observed
+from ..seam.wrappers.mass_battle import provision_input
 from ..seam.wrappers.pool import faculty
 from ..state.carriers import Event, is_clock_stage
 from ..state.gate import PERSON_DIED, TENURE_CLOSED, Change, Token, death_subjects
 from ..state.ids import H, ROOT, draw_factory
 from ..trace_log import TRACE
+from engine.substrate import composition
 
 
 #: v9 IN-07 E2: the module entries MATTER calls, `(role, entry kind)` -- the host's half of *"two owners
@@ -509,6 +511,36 @@ def dock_petitions(w: "World", token: Token) -> None:
                 emits="matter.docketed", subject=rid, causes=[first.id if first is not None else ROOT])
 
 
+def _standing_ration(w: "World", larder_after: dict, short_seen: dict) -> bool:
+    """B22.16 (`07_SE_campaign_supply_and_muster` (e); `standing_ration`): AN ARMY ABROAD EATS FROM ITS HOLDER'S TREASURY. Group `world_q.away` (the only reading of the army
+    Records and the march MATTER makes) by the treasury of the march; for each, `settlements.provision` -- the field's own entry, on the same stock -- feeds the group's
+    weight units and what it consumes is taken off the treasury's stores AFTER the larder's own draw this barrier (`larder_after`, the entry sees the stock net of it), by merging
+    into `larder_after[treasury]`, which the debit loop below writes through the one `stores.changed` write. Where it fed fewer than the group's units, the write carries a
+    `shortfall:<kind>` Observation exactly as a drained larder's does (`short_seen`). Nothing else is written: the occupied settlement is read nowhere. Returns whether any treasury
+    was debited, so the yield is credited on the stores as this left them."""
+    if not w.fixtures.get("standing_ration"):
+        return False
+    units_at: dict = {}
+    for _pid, (units, treasury) in sorted(world_q.away(w).items()):
+        units_at[treasury] = units_at.get(treasury, 0) + units
+    prov, debited = composition.require(world_q.PROVISION), False
+    for treasury, units in sorted(units_at.items()):
+        now = dict(w.rungs[treasury].stores or {})
+        post = {**now, **larder_after.get(treasury, {})}
+        eaten = tuple((k, now.get(k, 0) - post.get(k, 0)) for k in sorted(now) if now.get(k, 0) != post.get(k, 0))
+        inp = provision_input(w, units, treasury, eaten, standing=True)
+        fed = prov(inp)
+        if fed.troops < units:
+            gaps = tuple(Observation(treasury, f"{SHORTFALL_PREDICATE}:{k}", r * (units - fed.troops)) for k, r in inp.ration if r > 0)
+            short_seen[treasury] = short_seen.get(treasury, ()) + gaps
+        if fed.consumed:
+            for k, n in fed.consumed:
+                post[k] = post.get(k, 0) - n
+            larder_after[treasury] = post
+            debited = True
+    return debited
+
+
 def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[Event]:
     w = self.w
     w.step = Step.MATTER
@@ -822,6 +854,8 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
     # debit write this barrier if it was already empty (or never stocked), so its Observation rides the `body.changed` write of the first short cohort homed under it
     # (the falls loop below, `observed=`). `unridden` is those, rung -> Observations. With `body_step` 0 there is no fall and so no such write: the crossing is then
     # unreported, which is the control arm's note. WITNESS routes it to the rung's governors by `Observation.subject` (`world_q.governors_of`), no edit there.
+    # B22.16: the standing ration, after the larder's own draw and before the yield; `produced_on` is what the yield is credited on.
+    produced_on = tuple((rid, tuple(kinds.items())) for rid, kinds in sorted(larder_after.items())) if _standing_ration(w, larder_after, short_seen) else sub.larder_after
     unridden = {rid: seen for rid, seen in short_seen.items() if not larder_after.get(rid)}
     chain_of = dict(sub_in.chains)
     home_of_row = {row.pid: row.home for row in sub.draw.rows}
@@ -1016,7 +1050,7 @@ def matter(self, token: Token, actorless: Optional[list[Event]] = None) -> list[
     # B12c.02: the hands ratio, ONE per rung (`world_q.labour_ratios`), read here and handed down unchanged; `()` at `labour_mode: off`, which
     # `settlements.produce` reads as 1. It is read AFTER this season's body pass above, so a cohort that starved to its death this MATTER does not
     # work this MATTER's yield, and a body it lost counts at what it was left.
-    prod = _step_call(PRODUCE)(world_q.produce_input(w, scale_, factor, sub.larder_after, world_q.labour_ratios(w)))
+    prod = _step_call(PRODUCE)(world_q.produce_input(w, scale_, factor, produced_on, world_q.labour_ratios(w)))
     yielded = {row.rung: (dict(row.produced), dict(row.credited)) for row in prod.rows}
 
     for rid in sorted(w.rungs):
