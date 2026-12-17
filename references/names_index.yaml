@@ -489,6 +489,7 @@ entries:
   event.claim.deposited: {canonical: "claim recorded", category: event_kind, enforce: warn}
   event.coherence.changed: {canonical: "coherence changed", category: event_kind, enforce: warn}
   event.commitment.ended: {canonical: "commitment ended", category: event_kind, enforce: warn}
+  event.commitment.failed: {canonical: "could not keep a word", category: event_kind, enforce: warn}
   event.commitment.made: {canonical: "commitment made", category: event_kind, enforce: warn}
   event.commitment.refused: {canonical: "commitment refused", category: event_kind, enforce: warn}
   event.compliance.given: {canonical: "decree obeyed", category: event_kind, enforce: warn}
@@ -521,6 +522,7 @@ entries:
   event.contest.undecided: {canonical: "fight undecided", category: event_kind, enforce: warn}
   event.convene.refused: {canonical: "sitting refused", category: event_kind, enforce: warn}
   event.conviction.moved: {canonical: "conviction shifted", category: event_kind, enforce: warn}
+  event.covenant.failed: {canonical: "covenant not drawn up", category: event_kind, enforce: warn}
   event.covenant.offered: {canonical: "covenant offered", category: event_kind, enforce: warn}
   event.covenant.refused: {canonical: "covenant refused", category: event_kind, enforce: warn}
   event.cover.assumed: {canonical: "cover assumed", category: event_kind, enforce: warn}

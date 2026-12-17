@@ -33,6 +33,7 @@ from engine.season.harness import probes as P
 from engine.season.loop import driver as DRV
 from engine.season.decision import make_chooser
 from engine.season.loop.driver import SeasonDriver, mint_token, resolvable_verbs
+from ._commit_helpers import commits_at                   # B28.08: a planted `commit` folds at Success (it is drawn)
 from engine.season.queries import world_q as Q
 from engine.season.state import gate
 from engine.season.state.carriers import Act, Event, Tenure
@@ -52,8 +53,9 @@ REEVE_ROW = {"crowned_reeve": R.EndingRow(False, ("post", "Reeve"), "Valorsmark"
 def _fold(w, d, *acts):
     """Fold hand-built acts through the shipped `SeasonDriver.resolve` and log what it emits, as
     `season()` does (S19.5 -- one log)."""
-    out = d.resolve(mint_token(w, WriteClass.ACTS), list(acts),
-                    contest_max_depth=w.fixtures.get("contest_max_depth"))
+    with commits_at():                                   # B28.08: `commit` is drawn; a planted commit is plumbing here, so it folds at Success
+        out = d.resolve(mint_token(w, WriteClass.ACTS), list(acts),
+                        contest_max_depth=w.fixtures.get("contest_max_depth"))
     w.log.extend(out)
     return [e.kind for e in out]
 
