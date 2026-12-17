@@ -7317,7 +7317,7 @@ _SOURCE_ORDER = {src: i for i, src in enumerate(QUESTION_SOURCES)}
 
 
 def attention_key(w: World, p: Person, ambs: Optional[list] = None,
-                  refs_of: Optional[dict] = None, sittings: Optional[list] = None) -> Callable[[Question], tuple]:
+                  refs_of: Optional[dict] = None, sittings: Optional[list] = None, stakes: tuple = ()) -> Callable[[Question], tuple]:
     """THE ORDER `p` ANSWERS HIS QUESTIONS IN (v9 IN-57, RS-22: *"sorted by saliency to
     ambition/needs then office/tenure then then convictions"*) -- a sort key over `questions_for`'s
     output, built once per call. Five tiers, the first that holds:
@@ -7364,6 +7364,13 @@ def attention_key(w: World, p: Person, ambs: Optional[list] = None,
     state against the stores his edges name (AX-2). An org that expects nothing (no template, no goal)
     reads `0.0`.
 
+    A STAKE ORDERS INSIDE TIERS 0, 2 AND 3 (v12 B11F2.08, CR-101; `H-1594`, `Fixtures flow_salience_gain`, SHIPPED 0 [ASSUMPTION; medium; Jordan to correct; revert: tiers 0 and 3 only, which
+    leaves the term inert for a stake that is neither an ambition referent nor the need question, or gain 0]): `stakes` is the ids `questions_for` stamps as the `flow_stake` term -- what is at stake
+    in the flows he holds open (`flow_stakes`) and, with `Fixtures stamp_flow_within`, in those he lives within (`flow_stakes_within`) -- handed in once, never read again here. A question
+    in tier 0, 2 or 3 with a referent among them has the gain subtracted from its second slot (ascending, so it sorts earlier), WITHIN the tier: the first slot is untouched, so a stake
+    cannot lift a stranger's matter over a person's own ambition (tier 0 over tier 1 over the rest stays), and tiers 1 and 4 carry no bump. This widens IN-69's "within tiers 0 and 3" to tier 2,
+    named here; a stake on a tier-4 own-act echo (the screen demotes it) stays tier 4, and a tier-1 question is spared as the screen spares it. At gain 0, or with no `stakes`, no key moves.
+
     S-R04.c3.01: IN TIER 1 A DOCKETED MATTER BEFORE HIS BENCH COMES BEFORE AN UNMET NEED -- the question about a docketing claim whose docketed matter a seat of his granting `determine` sits over
     (`judges_over`: `sits_over` the matter's home, so it reads where that man stands as the summons tier reads a room's docket). He holds no seat in custody (`in_custody`).
 
@@ -7381,12 +7388,15 @@ def attention_key(w: World, p: Person, ambs: Optional[list] = None,
     is `sittings_before(w, p)` where the caller already holds it (`questions_for`); `None` computes it once, when
     first asked.
 
-    ⚠ READS ONLY THE QUESTION AND `p`'S OWN STATE: his edges, ledger (a held claim's `doer` among it)
+    ⚠ READS ONLY THE QUESTION, `p`'S OWN STATE AND `stakes`: his edges, ledger (a held claim's `doer` among it)
     and pursuits, the stores those edges name (a proposition's subject, a seat's rung and its
     descendants) and the scar-shift arm (`Fixtures.scar_weight_shift`, the value `choose` projects
     with). And the summons (B25.26): the docket and dates of a room whose bench he sits on, which
     `sittings_before` reads world-side by its own construction (*what is on the room's docket is the room's
-    own business, and its bench is told*). Never the log, never another person EXCEPT through the aim rule of an open stage (B3.2:
+    own business, and its bench is told*). And, since B11F2.08, `stakes`, whose within half reads the LOG: `flow_stakes_within` reads the strands off the log through the driver's `flows`
+    and no ledger, so an unaware person's order follows a flow he has heard nothing of. That is lawful -- `world_q` reads any store (`04:168`), and `decision/` still receives only the sorted
+    `Question[]` -- but the key is no longer a function of the person alone while the gain is above 0 and `Fixtures stamp_flow_within` is on; shipped, both are off and it is. It is read by
+    `questions_for`, which computes `stakes` once for the term and the key, never by the key. Never the log otherwise, never another person EXCEPT through the aim rule of an open stage (B3.2:
     `salience` -> `open_stages` -> `aim_state` reads who holds the rung; dormant while `goal_stages` is empty), never how
     important an event is (intent:
     `07_DYNAMICS.md` §7).
@@ -7472,12 +7482,19 @@ def attention_key(w: World, p: Person, ambs: Optional[list] = None,
         cosine = pursuit_cosine_axes(axis_w(), to_axes(target))
         return 0.0 if cosine is None else cosine
 
+    gain = float(w.fixtures.get("flow_salience_gain")) if stakes else 0.0
+    at_stake = frozenset(stakes)
+
+    def bump(about) -> float:
+        """B11F2.08 (CR-101): the gain, for a question one of whose referents is at stake for `p`, else `0.0`; subtracted from the SECOND slot of tiers 0, 2 and 3, never the first."""
+        return gain if gain and any(r in at_stake for r in about) else 0.0
+
     def key(q: Question) -> tuple:
         tie = (_SOURCE_ORDER[q.source], q.id)
-        # Salience orders WITHIN tiers 0 and 3, descending (second slot is ascending); across tiers the
+        # Salience orders WITHIN tiers 0, 2 and 3, descending (second slot is ascending); across tiers the
         # first slot decides, so no salience lifts a question over another tier's.
         if q.source == "need":
-            return (3, -salience(q.about) if q.about in refs_of else 0.0) + tie
+            return (3, (-salience(q.about) if q.about in refs_of else 0.0) - bump(q.asked_about())) + tie
         # v12 B25.03: the tiers read what the question is ABOUT (`Question.asked_about`: its plain referents and the `Matter`s a
         # docket or sitting question carries in place of them), not which rows form on it. REVERT: `q.referents` again.
         about = q.asked_about()
@@ -7494,7 +7511,7 @@ def attention_key(w: World, p: Person, ambs: Optional[list] = None,
             if own:
                 return (4, 0.0) + tie
             return (0, -max(salience(pid) for pid, refs in refs_of.items()
-                            if any(r in refs for r in about))) + tie
+                            if any(r in refs for r in about)) - bump(about)) + tie
         # S-R04.c3.01 [ASSUMPTION; medium; Jordan to correct; revert: drop this branch and `benches`/`judges_over` above]: A DOCKETED MATTER HEADS TIER 1 FOR THE JUDGE WHOSE BENCH SITS OVER IT -- the
         # question about a docketing claim (`DOCKETING_KINDS`) whose docketed matter (`docketed_by`, never the claim's own subjects) is a person other than himself that a seat of his granting
         # `determine` sits over (`sits_over`); AFTER the aims test, so an ambition's tier 0 stands. `question_aggregation_rule` is `first`, so a docket question below tier 1 reaches nobody
@@ -7508,7 +7525,7 @@ def attention_key(w: World, p: Person, ambs: Optional[list] = None,
         # IN-72: a paired claim (death, wound) scores `|lean · bond|` for the doer its `seen.who`
         # pairing names, `person_q.paired_deed_term` -- the scorer `deeds_judged` sums; unpaired: 0.
         v = deed_valence(axis_w(), held) or paired_deed_term(p, axis_w(), held, seen_of)[1]
-        return ((2, -abs(v)) if v else (4, 0.0)) + tie
+        return ((2, -abs(v) - bump(about)) if v else (4, 0.0)) + tie
     return key
 
 
@@ -7624,7 +7641,7 @@ def asked_questions(w: World, p: Person) -> tuple:
     return out, superseded | {q.about for q in out}
 
 
-def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Question]:
+def questions_for(w: World, p: Person, since: Optional[tuple] = None, flows: Optional[Flows] = None) -> list[Question]:
     """§F1's `q` producer -- TWO sources, resolver-side, at the DELIBERATE barrier, plus the
     STANDING OCCASIONS stamped onto the first question as classed referents (`_stamped`, below the
     sort): the vacant seats the person may fill (`vacancies`, IN-53), the seats he has been told of
@@ -7680,7 +7697,10 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
     ⚠ THE DEFAULT IS THE SINGLE-PASS READING. `since=None` means `(w.tick - 1, 0)`; every claim carries
     `when <= tick - 1` at DELIBERATE, because WITNESS stamps `when = t` and the tick advances after it
     -- so `(c.when, c.lap) >= (tick - 1, 0)` selects exactly the claims `c.when == w.tick - 1` selects.
-    The one-lap arm of `H-124`'s sweep is the executed control for that claim."""
+    The one-lap arm of `H-124`'s sweep is the executed control for that claim.
+
+    `flows` (v12 B11F2.07, CR-100) is the world reading (`flows_in(w)`) the driver passes once per barrier while `Fixtures stamp_flow_within` is on; with it, the `flow_stake` term
+    also carries `flow_stakes_within(w, p, flows)`. `None`, the default and the shipped call, leaves every question byte-identical."""
     TRACE.query("questions_for", "resolver")
     out: list[Question] = []
 
@@ -7837,7 +7857,10 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
     # `(source, q.id)` key is its final tiebreak (hole_register H-54).
     # B10.71 (A-47): a MANDATORY question sorts ahead of every other, `attention_key` ordering within each side; with none
     # marked the key is `False` throughout and the order is `attention_key`'s alone.
-    order = attention_key(w, p, ambs, refs_of, sittings)
+    # v12 B11F2.08 (CR-101): WHAT IS AT STAKE FOR HIM, read once -- his own ledger's flows (`flow_stakes`, while `stamp_flow_stakes` is on) and the flows he lives within (`flow_stakes_within`, when
+    # `flows` is passed) -- is the `flow_stake` term below AND the ids `attention_key` orders by (`flow_salience_gain`, shipped 0). `()` leaves both as they stood.
+    flow_stake_ids = (flow_stakes(w, p) if w.fixtures.get("stamp_flow_stakes") else ()) + (flow_stakes_within(w, p, flows) if flows is not None else ())
+    order = attention_key(w, p, ambs, refs_of, sittings, flow_stake_ids)
     out.sort(key=lambda q: (not q.mandatory, order(q)))
     # IN-53 (H-207, DECISION 2026-10-13 D1): A VACANT SEAT THE PERSON MAY FILL IS A STANDING
     # OCCASION, AND IT RIDES ON WHATEVER QUESTION HE ANSWERS. After the sort, so it displaces
@@ -7956,7 +7979,10 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
              ("war_target", war_targets(w, p, heard_props)), ("inherited", inherited_terms(w, p)), ("standing", tuple(standing)),
              ("stage", stage_referents(w, p, ambs)),
              ("conclusion", conclusions_held(w, p)),
-             ("flow_stake", flow_stakes(w, p) if w.fixtures.get("stamp_flow_stakes") else ()),
+             # v12 B11F2.07 (CR-100; `H-1593`, [ASSUMPTION; medium; Jordan to correct; revert: ship `Fixtures stamp_flow_within` off, which it ships]): AND, AFTER IT, WHAT IS AT STAKE
+             # IN THE FLOWS HE LIVES WITHIN WHETHER OR NOT HE HOLDS ANY MOVE OF THEM (`flow_stakes_within`), under the same name and the same closed classes. `flows` is the driver's
+             # world reading, passed only while `Fixtures stamp_flow_within` is on (`loop/driver.py::_questions_at_barrier`); `None` computes nothing, and the output is byte-identical.
+             ("flow_stake", flow_stake_ids),
              # B21b.12 (CP-T09-02 (b), (c); [ASSUMPTION; medium; Jordan to correct]), APPENDED LAST, one term per sub-edit. (d), THE RALLY, IS NO TERM: the `war.declared` claim's subject is the WAR Proposition, so `propositions_heard` already stamps it as `Proposition` for every hearer and `commit` forms on it for a defender as for a declarer (`test_cp_t09_declare.py`).
              # (b) THE CREEDS A WOUND HE JUDGES TURNS A SEATED MUSTER-HOLDER AGAINST (`grievance_creeds`), as `Proposition` -- `declare` forms on them. REVERT: drop the term.
              ("grievance_creed", grievance_creeds(w, p, tuple(wound_doers))),
@@ -8795,11 +8821,32 @@ def march_side(w: World, a) -> Optional[str]:
 REALM_KIND = RUNG_KINDS[-1]        # the top of the ordered `rung_kinds` roster: the era's one scope
 
 
+def rung_ordinal(kind: str) -> int:
+    """B11F2.02 (CR-104, D6): THE ONE POSITION OF A RUNG KIND IN THE ORDERED `rung_kinds` ROSTER, counted from the bottom: the lowest kind 1, the realm `len(RUNG_KINDS)`.
+    The influence ordinal where a number is needed (CR-102) is this; `flow_capacity` counts from the top through it. No table from kind to weight."""
+    return RUNG_KINDS.index(kind) + 1
+
+
 def flow_capacity(kind: str) -> int:
     """How many flows a reading presents at a rung of `kind` (A1, R4, R5): position in `rung_kinds` read from the
-    top, so realm 1, duchy 2, then each rung one more than the rung above ("n+1"). No second table."""
-    order = list(RUNG_KINDS)
-    return len(order) - order.index(kind)
+    top, so realm 1, duchy 2, then each rung one more than the rung above ("n+1"). No second table. B11F2.02: counted through `rung_ordinal`, the one position."""
+    return len(RUNG_KINDS) + 1 - rung_ordinal(kind)
+
+
+def lowest_covering(ancestry_of, places) -> Optional[str]:
+    """B11F2.02 (CR-104): THE ONE OWNER OF 'LOWEST COVERING RUNG' -- the first rung of the first place's ancestry that every non-`None` place's ancestry holds; `None` where there is
+    no place. `ancestry_of(rung id) -> sequence` is the walk up from a rung, the rung itself first (`state/containment.py::ancestry`, or a reading's cached copy of it), so
+    `Strand.rung` (`_StrifeReading.lowest_covering`) and `faction_q.influence_rung` cover by one rule."""
+    first, common = None, None
+    for p in places:
+        if p is None:
+            continue
+        a = ancestry_of(p)
+        if first is None:
+            first, common = a, set(a)
+        else:
+            common &= set(a)
+    return next((r for r in first if r in common), None) if first is not None else None
 
 
 # B38.62 (`30_WR_C` commit 1a): how many of a strand's LAST moves a joining move may share a referent with, besides its subject. The study's own window for a
@@ -8919,16 +8966,7 @@ class _StrifeReading:
         return place_of(self.w, x, self.homes)
 
     def lowest_covering(self, places) -> Optional[str]:
-        first, common = None, None
-        for p in places:
-            if p is None:
-                continue
-            a = self.ancestry(p)
-            if first is None:
-                first, common = a, set(a)
-            else:
-                common &= set(a)
-        return next((r for r in first if r in common), None) if first is not None else None
+        return lowest_covering(self.ancestry, places)
 
 
 def _move_referents(rd: _StrifeReading, e, a) -> frozenset:
@@ -9424,7 +9462,7 @@ def _occupation_closes(e, a, rd: _StrifeReading) -> bool:
 
 #: B38.59: THE ONE TABLE OF THE ERA'S NAMED CONDITIONS, `{condition: (opens(e, a, rd) -> bool, closes(e, a, rd) -> bool)}`, read by `_reader_turns` over the log
 #: in order (`rd.memo` carries what a row remembers). `troubled` is read off the strands (`_troubled_turns`) and has no row. `schism` has none
-#: until `faction_q.influence_rung` (B11F2) and `dearth` none until the year's spell is an Event (R04.c6's B98.29): each reads `n/a`, never absent
+#: (`faction_q.influence_rung` exists now; no row reads a schism from it yet) and `dearth` none until the year's spell is an Event (R04.c6's B98.29): each reads `n/a`, never absent
 #: (`era_condition_na`). `minority` is a rule standing, B39's. A-86's conversion turn needs B38.17's `creed_bodies` and is not read here.
 ERA_CONDITION_READERS = {
     "contested": (_contested_opens, _contested_closes),
@@ -9573,13 +9611,18 @@ def presented(w: World, flows: Flows) -> tuple:
     return slots, grouped
 
 
+def _person_within(rd: _StrifeReading, rung: str, pid: str) -> bool:
+    """B11F2.07 (CR-100): `within`'s person limb, ONE OWNER -- `pid`'s own rung has `rung` in its ancestry. `flow_stakes_within` asks it of the one person."""
+    return rung in rd.ancestry(pid)
+
+
 def within(w: World, rung: str) -> tuple:
     """`(persons, offices, factions)` WITHIN a flow at `rung` (`strife-00` §5, R9, R12): a person whose own rung
     has `rung` in its ancestry, an office whose `Office.rung` does, a faction one of whose members holds a rung
     that does. STRUCTURAL, and awareness is not read: a person whose ledger holds none of the flow's moves is
     within it all the same. The foreign root has no parent in the realm, so the foreign nations are never within."""
     rd = _StrifeReading(w)
-    persons = tuple(sorted(p for p in w.persons if rung in rd.ancestry(p)))
+    persons = tuple(sorted(p for p in w.persons if _person_within(rd, rung, p)))
     offices = tuple(sorted(o for o, off in w.offices.items()
                            if off.rung is not None and rung in rd.ancestry(off.rung)))
     facs = {faction_holding(w, t.subject) for t in w.tenures
@@ -9858,12 +9901,43 @@ def flow_stakes(w: World, p: Person, classes: frozenset = FLOW_STAKE_CLASSES) ->
     (`places_named` exists to avoid exactly that, but the plan's EXIT requires his own settlement stamped).
     H-274 records the refused count on against off."""
     rd = _StrifeReading(w)
+    return _stakes_of(w, p, flows_known(w, p), lambda s: concluded_known(w, p, s, rd), classes)
+
+
+def _stakes_of(w: World, p: Person, strands, is_concluded: Callable, classes: frozenset) -> tuple:
+    """B11F2.07 (CR-100): THE LOOP BODY `flow_stakes` AND `flow_stakes_within` SHARE, one owner -- for each strand of `strands` that `is_concluded` does not read concluded,
+    in the order given, its referents and parties sorted by id, never `p` himself, never twice, each through `_of_stamped_class(w, ..., classes)`."""
     out: list = []
-    for s in flows_known(w, p):
-        if concluded_known(w, p, s, rd):
+    for s in strands:
+        if is_concluded(s):
             continue
         out.extend(x for x in sorted(s.referents | s.parties) if x != p.id)
     return _of_stamped_class(w, tuple(dict.fromkeys(out)), classes)
+
+
+def flow_stakes_within(w: World, p: Person, flows: Flows, classes: frozenset = FLOW_STAKE_CLASSES) -> tuple:
+    """WHAT IS AT STAKE IN THE FLOWS `p` LIVES WITHIN, WHETHER OR NOT HE HOLDS ANY MOVE OF THEM (v12 B11F2.07, CR-100, `strife-00` §5 R9: *awareness is not required to be within
+    a flow* [ASSUMPTION; medium; Jordan to correct; revert: ship `Fixtures stamp_flow_within` off, which it ships]), as ids `questions_for` stamps beside `flow_stakes`'s. For each
+    strand of `flows` (the WORLD reading, `flows_in(w)`, read at the kind-level terminal, so a strand the harness's `terminal_for` reads concluded may still be stamped: CR-97 (g) measures the
+    strands the two disagree on) that is PRESENTED (`presented`: the slots `flow_capacity` bounds, so a strand grouped under the flow above stamps nothing, and L2's damping
+    reaches L5 by construction) at a rung `p` is within (`_person_within`, `within`'s person limb), or is a realm-rung strand of the open era, and is not `concluded`: its
+    referents and parties, through `_stakes_of`, as `flow_stakes` reads a strand of his own. Reads the log through `flows` and no ledger, so a person who has heard of nothing
+    is stamped what a witness is (the within half of L5). Resolver-side and read-only; applies to every person alike (ID-17): the inputs are containment, the log and the closed class set."""
+    rd = _StrifeReading(w)
+    return _stakes_of(w, p, within_stamped(w, rd, flows, p.id), lambda s: concluded(w, s), classes)
+
+
+def within_stamped(w: World, rd: "_StrifeReading", flows: Flows, pid: str, shown=None, era=None) -> list:
+    """THE STRANDS THE WITHIN-STAMP READS FOR `pid`, before the concluded test: those of `flows` at a rung he is within that `presented` shows (at most `flow_capacity`
+    per rung below the realm), plus every strand of the open era at a realm-kind rung (`presented` skips the realm kind, so the era's realm strands are stamped whole,
+    bounded by the era's cut and by conclusion alone). One owner: `flow_stakes_within` and the harness's (g) dose both call it. `shown` and `era` may be passed
+    to read them once for many persons."""
+    if shown is None:
+        slots, _grouped = presented(w, flows)
+        shown = frozenset(i for ids in slots.values() for i in ids)
+    era = frozenset(open_era(flows).strands) if era is None else era
+    return [s for s in flows.strands
+            if s.rung is not None and _person_within(rd, s.rung, pid) and (s.id in shown or (s.rung in rd.realm and s.id in era))]
 
 
 def constitution_in_force(w: World) -> str:

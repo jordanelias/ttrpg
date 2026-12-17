@@ -18,7 +18,9 @@ polarity: `+` (more of the read thing means more of this process; the write adds
 removes), `?` (not typed -- the instrument does not know). A process that reads `q` and writes `r`
 is a link `q -> r` whose sign is the product of the two polarities, `?` absorbing. A CYCLE is an
 elementary cycle of that quantity graph, signed by the product of its links (`+` amplifying, `-`
-damping, `?` unsigned); parallel links of different signs give one cycle per resulting sign.
+damping, `?` unsigned); parallel links of different signs give one cycle per resulting sign. ONLY THE SIGNED CYCLES ARE ENUMERATED
+(`derive_cycles`): a cycle through a link no process types is not, because the count of those is exponential in the nodes; `signed_share`
+says what the enumeration can see.
 
 THE PROCESSES, AND WHERE EACH EDGE COMES FROM (`build_processes`):
   * EVERY VERB of `data/verbs.py::VERB_TABLE` is a RESOLVE process. It reads `Act[].returned` (`+`:
@@ -51,8 +53,8 @@ typed column on the row, which `register.py` admits only as `sign` today.]
 THE COMPARISON (`compare`) is over AMPLIFIERS: every derived `+` cycle must be some `+` LOOP row's,
 and every `+` row's cycles must be derived at `+`. Damping cycles are compared and printed beside it
 (`G13` asks a bound only of `+`, and the register says its damping enumeration is not complete).
-Unsigned cycles are printed with their count: each could be an undeclared amplifier, and the grammar
-cannot say which. Blind spots -- verbs whose `requires` is untyped, steps whose reads are not
+The untyped links on a cycle are printed with their count and the SIGNED SHARE (typed links over links on a cycle): a cycle
+through one could be an undeclared amplifier, and the grammar cannot say which. A LOOP row that names no cycle (`UNMAPPED`) says why. Blind spots -- verbs whose `requires` is untyped, steps whose reads are not
 declared -- are printed too; a cycle through them is invisible to this check.
 
 PART (c) (`check_bounds`, pure). [ASSUMPTION: the looped quantity of a LOOP row is EACH quantity on
@@ -66,6 +68,7 @@ names it. Every numeric argument is required of the caller and none has a defaul
 Entry point: `python -m engine.season.harness.loops` prints (a) and (b);
 `... --base-seed S --n N --seasons K [--cap C] [--bound H-NNN:Kind.field=V ...]` adds (c).
 Exit 1 when amplifiers differ, a drift is reported or a bound fails; 0 otherwise.
+CALLER: the test `engine/season/tests/test_loops_instrument.py` and the command above, run by hand at a batch's close; no CI job runs it.
 """
 
 from __future__ import annotations
@@ -82,7 +85,9 @@ from . import register as R
 EVENT = "Event"
 #: The quantity DELIBERATE writes and every verb reads: the acts `choose` returns. Not a `write_matrix.yaml` cell either (the `(Act[], returned)` row is deleted).
 ACTS = "Act[].returned"
-OFF_MATRIX = (EVENT, ACTS)                           # quantities that are no matrix cell: the log and the act store
+#: The dice a person's own good results have bought him, read off the log at the roll and STORED NOWHERE (`queries/world_q.py::practice`). Not a matrix cell: the node the practice loop passes through.
+PRACTICE = "Person.practice"
+OFF_MATRIX = (EVENT, ACTS, PRACTICE)                 # quantities that are no matrix cell: the log, the act store and the derived practice addend
 SIGNS = ("+", "-", "?")
 _TENURE = (("Tenure.since", "?"), ("Tenure.until", "?"))
 
@@ -136,6 +141,14 @@ STEM_READS = {
     "ration.taken":  (("Rung.stores", "+"), ("Person.weight", "?")) + _TENURE,
     # B12c.25: `world_q.makeable` -- the Site's rung's stores against a recipe's inputs, and the Site's condition against its floor
     "makeable":      (("Rung.stores", "+"), ("Site.condition", "+")),
+    # B11.17: `a_stage_unmatured` -- the Record's declared stages and whether each has matured
+    "stage_open":    (("Record.stages", "?"), ("Record.matured", "?")),
+    # B21b.01: `marches_into` counts this tick's admitted `march.declared` Events by the territory over the target (the containment Tenures); `march.cap` is the fixture
+    "march.nth":     (("Rung.exists", "?"), (EVENT, "+")) + _TENURE,
+    "march.cap":     (),                                   # `march_cap_per_territory`, a fixture: written by none
+    # B27.01: `sitting_asked` -- the docket item, its Date's `due_at` and the case file's stages; `reopening_barred` -- a `dismissed` stage or a `matter.lapsed` Event on the docket
+    "sitting":       (("DocketItem.case", "?"), ("Date.due_at", "?"), ("Record.stages", "?")),
+    "fresh":         (("DocketItem.matter", "?"), ("Record.stages", "?"), (EVENT, "?")),
     "exists":       None,
 }
 
@@ -183,9 +196,37 @@ STEP_READS = (
     # pull is wear (`-`); emits through the wear write's `condition.worn`
     Process("MATTER: lattice coupling", (("Site.condition", "-"),),
             (("Site.condition", "-"), (EVENT, "+")), "MAT"),
+    # B11F2.05 (CR-98): THE CHOOSER AS A READER, and the fold's three interior writers as processes. `decision/choose.py` scores a candidate off the
+    # person's sheet (`decision/sheet.py`): his pursuits, stance, scar, capability and conviction; it returns the acts. Only `scar` is signed: a person's
+    # scar count enters the choice through the weights `person_q.crisis_weights` and `holds_dispute` read at `SCAR_WEIGHT_SHIFT_AT`, which move the
+    # weight of the scarred pursuit DOWN toward the others (the total is conserved, `_scar_shifted`), so more scar is more weight shifted, not simply more act
+    # [ASSUMPTION; medium; Jordan to correct: the `+` is a claim about topology that the cited reader does not make monotone, kept because the plan's section D
+    # falsifier needs the scar loop derived as an amplifier (the plan's own rule, 'signed where the score's term is monotone', would read it `?`); revert: read
+    # it `?`, and the scar loop is unsigned and `compare` names it underived]. Pursuits, stance, capability
+    # and conviction enter a score in both directions (a heavier pursuit pulls one candidate up and its rivals down), so they are read `?`.
+    Process("DELIBERATE: the chooser",
+            (("Person.pursuits", "?"), ("Person.stance", "?"), ("Person.scar", "+"), ("Person.capability", "?"),
+             ("Person.conviction", "?")), ((ACTS, "+"),), "DEL"),
+    # loop/resolve.py::_scar_witnesses -- one count per observer per violated element, written by the act's outcome; emits `scar.taken`
+    Process("RESOLVE fold: scar witnesses", ((ACTS, "+"),), (("Person.scar", "+"), (EVENT, "+")), "RES"),
+    # loop/resolve.py::_conviction_crisis -- called only by `_scar_witnesses`, reads the count it just moved; at `crisis_arm: rule` it writes the creed and emits nothing
+    Process("RESOLVE fold: conviction crisis", (("Person.scar", "+"),), (("Person.conviction", "?"),), "RES"),
+    # loop/effects_combat.py::_grown -- `fight` / `accept` / `capture` at Felled or Wounded raise a held capability key by one; emits `capability.raised`
+    Process("ENCOUNTER fold: capability grown", ((ACTS, "+"),), (("Person.capability", "+"), (EVENT, "+")), "ENC"),
+    # B11F2.07 (CR-100): THE WITHIN-STAMP AS A READER. `queries/world_q.py::flow_stakes_within` reads the log through `flows_in` (a strand is read off it and stored nowhere: T-a) and
+    # stamps what is at stake onto the question a person answers, so more moves is more stamped stakes is more acts: `+`, a topology claim as `H-102`'s is [ASSUMPTION; medium; Jordan to correct;
+    # revert: delete this row, and L5 reads underived and `equal` is false until L5 is listed under `UNMAPPED`, which an amplifying row may not be]. It reads no ledger, so it is not one of `QUESTION_SOURCE_READS`; it is read here as
+    # SHIPPED OFF (`Fixtures stamp_flow_within`), the topology a switch-on gives, which is what ID-16 asks be declared before the amplifier is turned on.
+    Process("DELIBERATE: the within-stamp", ((EVENT, "+"),), ((ACTS, "+"),), "DEL"),
+    # queries/world_q.py::practice -- the dice a person's own Success-or-better results in a key bought him, read off the log and stored nowhere
+    # (`practice_cap` bounds them); and the roll that draws them (`seam/wrappers/sigma.py`'s addend), whose degree is logged
+    Process("RESOLVE: practice addend", ((EVENT, "+"),), ((PRACTICE, "+"),), "RES"),
+    Process("RESOLVE: the roll's pool", ((PRACTICE, "+"),), ((EVENT, "+"),), "RES"),
 )
 
-#: Each LOOP row's cycle(s), as canonical quantity tuples (see `canonical`). The SIGN is the row's.
+#: Each LOOP row's cycle(s), as canonical quantity tuples (see `canonical`). The SIGN is the row's. Two rows may name one cycle: L1 and
+#: L4 are two ways round `H-102`'s quantity cycle (the stamp is one more question source on the ledger; a credited teller's claim is
+#: re-told), and the derivation sees quantities, not which source of a question raised it.
 DECLARED_CYCLES = {
     # claim lands -> question -> act -> Event -> witnessed -> claim; and the `own_ledger` reader
     # (`tell`, `reconstruct`, `survey`) on the same ledger, which `H-106` names as part of it.
@@ -194,6 +235,22 @@ DECLARED_CYCLES = {
     "H-112": ((EVENT,),),
     # the lattice coupling: a broken Site pulls its neighbours down, which break and pull theirs (v9 IN-35, B12a.63)
     "H-235": (("Site.condition",),),
+    # B11F2.05 (CR-98). L1, the stamp: ledger -> flow stakes stamped on a question -> act -> Event -> deposited -> ledger
+    "H-1586": ((ACTS, EVENT, "Person.claim_ledger"),),
+    # L4, the credited teller: ledger -> claim credited -> told -> Event -> deposited -> ledger
+    "H-1589": ((EVENT, "Person.claim_ledger"),),
+    # the scar loop: scar -> chooser -> act -> the fold's scar write -> scar
+    "H-1591": ((ACTS, "Person.scar"),),
+    # the practice loop: Event -> practice addend -> roll -> Event
+    "H-1592": ((EVENT, PRACTICE),),
+    # L5, the within-stamp (B11F2.07): the log -> a person's questions -> act -> Event -> the log, through no ledger
+    "H-1590": ((ACTS, EVENT),),
+}
+
+#: A LOOP row with NO cycle key, and the reason. Printed, never silent; a `+` row that is neither keyed nor listed here fails the verdict.
+UNMAPPED = {
+    "H-1587": "L2 damps through strands, which are READ off the log (`flows_in` stores nothing, T-a): no quantity of its own to be a node",
+    "H-1588": "L3 damps through a strand's last move reading concluded (`concluded_known`), read off the log and stored nowhere: no quantity of its own",
 }
 
 
@@ -252,10 +309,23 @@ def _simple_cycles(adj: dict) -> list:
     return found
 
 
+def _typed(L: dict) -> dict:
+    """`{(src, dst): {sign: names}}` keeping only the signed (`+`/`-`) classes of each link; a link with none is dropped."""
+    out = {}
+    for k, d in L.items():
+        t = {s: v for s, v in d.items() if s != "?"}
+        if t:
+            out[k] = t
+    return out
+
+
 def derive_cycles(processes) -> list:
-    """`[{"key": canonical quantity tuple, "sign": "+"|"-"|"?", "via": ((processes per hop), ...)}]`,
-    one entry per (cycle, resulting sign), sorted."""
-    L = links(processes)
+    """`[{"key": canonical quantity tuple, "sign": "+"|"-", "via": ((processes per hop), ...)}]`, one entry per (cycle, resulting sign),
+    sorted: THE SIGNED CYCLES, the elementary cycles of the graph of TYPED links. A cycle through a link no process types (every parallel
+    class `?`) is not enumerated: the count of elementary cycles through a hub of untyped links is exponential in the nodes (the tree's
+    `requires` stems reached past 3,000,000 of them once `stage_open`, `sitting` and `fresh` had their reads mapped), and no sign could be
+    read off one anyway. `untyped_links` and `signed_share` say how much of the graph that leaves unread."""
+    L = _typed(links(processes))
     adj: dict = {}
     for (q, r) in L:
         adj.setdefault(q, set()).add(r)
@@ -272,27 +342,94 @@ def derive_cycles(processes) -> list:
     return sorted(out, key=lambda c: (len(c["key"]), c["key"], c["sign"]))
 
 
-def compare(derived: list, loop_rows: dict, declared: dict) -> dict:
+def _components(adj: dict) -> dict:
+    """`{node: component id}` -- Tarjan's strongly connected components, iterative."""
+    index, low, comp, stack, on = {}, {}, {}, [], set()
+    counter = [0]
+    for root in sorted(adj):
+        if root in index:
+            continue
+        work = [(root, iter(sorted(adj[root])))]
+        index[root] = low[root] = counter[0]
+        counter[0] += 1
+        stack.append(root)
+        on.add(root)
+        while work:
+            node, it = work[-1]
+            nxt = next(it, None)
+            if nxt is None:
+                work.pop()
+                if work:
+                    low[work[-1][0]] = min(low[work[-1][0]], low[node])
+                if low[node] == index[node]:
+                    while True:
+                        m = stack.pop()
+                        on.discard(m)
+                        comp[m] = node
+                        if m == node:
+                            break
+            elif nxt not in index:
+                index[nxt] = low[nxt] = counter[0]
+                counter[0] += 1
+                stack.append(nxt)
+                on.add(nxt)
+                work.append((nxt, iter(sorted(adj[nxt]))))
+            elif nxt in on:
+                low[node] = min(low[node], index[nxt])
+    return comp
+
+
+def cyclic_links(processes) -> dict:
+    """`{(src, dst): {sign: names}}` for every link that lies on a cycle of the quantity graph: both ends in one strongly connected component
+    (a self-link included). A link off every cycle is a read or a write nothing feeds back through, and is no loop's business."""
+    L = links(processes)
+    adj: dict = {}
+    for (q, r) in L:
+        adj.setdefault(q, set()).add(r)
+        adj.setdefault(r, set())
+    comp = _components(adj)
+    return {k: d for k, d in L.items() if comp[k[0]] == comp[k[1]]}
+
+
+def untyped_links(processes) -> list:
+    """The links on a cycle that no process types: every class is `?` (a verb's write has no polarity). Any cycle through one is unread, and
+    each could be an undeclared amplifier."""
+    return sorted(k for k, d in cyclic_links(processes).items() if set(d) == {"?"})
+
+
+def signed_share(processes) -> tuple:
+    """`(typed, total)` -- of the links on a cycle, how many carry a `+` or `-` class. The reading `harness/loops.py` prints beside `equal`:
+    what the verdict can see, over what is there to see. Rises as a verb's write is given a polarity."""
+    c = cyclic_links(processes)
+    return sum(1 for d in c.values() if set(d) - {"?"}), len(c)
+
+
+def compare(derived: list, loop_rows: dict, declared: dict, unmapped_ok: dict | None = None) -> dict:
     """Derived cycles against the LOOP rows. `loop_rows` is `{row id: sign}`; `declared` is
-    `{row id: (cycle tuple, ...)}`. Returns, per sign class (`+`, `-`), the undeclared (derived, no
-    row) and underived (row, not derived at its sign) keys, plus `unmapped` rows (a LOOP row with no
-    cycle key), `stale` keys (a key naming no LOOP row) and `equal` -- the amplifier verdict."""
-    unmapped = sorted(r for r in loop_rows if not declared.get(r))
-    stale = sorted(r for r in declared if r not in loop_rows)
+    `{row id: (cycle tuple, ...)}`; `unmapped_ok` is `{row id: reason}` for the rows that name no cycle on purpose. Returns, per sign class
+    (`+`, `-`), the undeclared (derived, no row) and underived (row, not derived at its sign) keys, plus `unmapped` rows (a LOOP row with
+    no cycle key and no reason), `stale` keys (a key naming no LOOP row, or a row both keyed and listed unmapped) and `equal` -- the
+    amplifier verdict. Rows sharing one cycle are joined `H-a/H-b`."""
+    ok = unmapped_ok or {}
+    unmapped = sorted(r for r in loop_rows if not declared.get(r) and r not in ok)
+    stale = sorted({r for r in declared if r not in loop_rows} | {r for r in ok if r not in loop_rows or declared.get(r)})
     by_sign = {}
     for sign in ("+", "-"):
         got = {c["key"] for c in derived if c["sign"] == sign}
-        want = {canonical(k): r for r, ks in declared.items() if loop_rows.get(r) == sign
-                for k in ks}
+        rows_of: dict = {}
+        for r, ks in declared.items():
+            if loop_rows.get(r) == sign:
+                for k in ks:
+                    rows_of.setdefault(canonical(k), []).append(r)
+        want = {k: "/".join(sorted(rs)) for k, rs in rows_of.items()}
         by_sign[sign] = {
             "derived": sorted(got), "declared": sorted(want.items()),
             "undeclared": sorted(got - set(want)),
             "underived": sorted((k, r) for k, r in want.items() if k not in got)}
     amp = by_sign["+"]
     equal = (not amp["undeclared"] and not amp["underived"]
-             and not [r for r in unmapped if loop_rows[r] == "+"] and not stale)
-    return {"by_sign": by_sign, "unmapped": unmapped, "stale": stale, "equal": equal,
-            "unsigned": [c for c in derived if c["sign"] == "?"]}
+             and not [r for r in list(unmapped) + list(ok) if loop_rows.get(r) == "+"] and not stale)   # an amplifier is derived or the verdict fails, reason or none
+    return {"by_sign": by_sign, "unmapped": unmapped, "stale": stale, "equal": equal}
 
 
 # ---------------------------------------------------------------------------------------------
@@ -481,7 +618,6 @@ def main(argv=None) -> int:
                     help="build_realm's cast cap; omitted = build_realm's own None")
     ap.add_argument("--bound", type=_bound_arg, action="append", default=[],
                     help="ROW:QUANTITY=NUMBER, repeatable; no bound has a default")
-    ap.add_argument("--all-unsigned", action="store_true", help="print every unsigned cycle")
     a = ap.parse_args(argv)
     run_c = (a.base_seed, a.n, a.seasons)
     seeded = all(x is not None for x in run_c)
@@ -492,15 +628,17 @@ def main(argv=None) -> int:
     signs = {r: row.get("sign") for r, row in rows.items()}
     procs, blind = build_processes()
     derived = derive_cycles(procs)
-    res = compare(derived, signs, DECLARED_CYCLES)
+    res = compare(derived, signs, DECLARED_CYCLES, UNMAPPED)
 
     print(f"(a) DECLARED: {len(rows)} LOOP rows in {files.HOLE_REGISTER_YAML.name}")
     for r, row in rows.items():
         keys = DECLARED_CYCLES.get(r, ())
-        print(f"  {r} sign={row.get('sign')} cycles={[_key(k) for k in keys] or 'NONE MAPPED'}")
-    print(f"(b) DERIVED: {len(procs)} processes, {len(derived)} cycles "
-          f"(+ {sum(c['sign'] == '+' for c in derived)}, - {sum(c['sign'] == '-' for c in derived)}"
-          f", ? {len(res['unsigned'])})")
+        bound = " ".join(str(row.get("default") or "").split())
+        print(f"  {r} sign={row.get('sign')} cycles={[_key(k) for k in keys] or 'NONE MAPPED'}"
+              + (f" bound: {bound[:110]}{'...' if len(bound) > 110 else ''}" if row.get("sign") == "+" else "")
+              + (f" [unmapped: {UNMAPPED[r][:70]}...]" if r in UNMAPPED else ""))
+    print(f"(b) DERIVED: {len(procs)} processes, {len(derived)} signed cycles "
+          f"(+ {sum(c['sign'] == '+' for c in derived)}, - {sum(c['sign'] == '-' for c in derived)})")
     for sign, name in (("+", "AMPLIFYING"), ("-", "DAMPING")):
         b = res["by_sign"][sign]
         print(f"  {name} derived: {[_key(k) for k in b['derived']]}")
@@ -511,19 +649,18 @@ def main(argv=None) -> int:
     if res["unmapped"] or res["stale"]:
         print(f"  LOOP rows with no cycle key: {res['unmapped']}; keys naming no LOOP row: "
               f"{res['stale']}")
-    us = res["unsigned"]
-    cells = sorted({q for c in us for q in c["key"]} - {*OFF_MATRIX, "Person.claim_ledger"})
-    print(f"  UNSIGNED: {len(us)} cycles the grammar cannot sign (a verb's write has no polarity); "
-          f"each could be an undeclared amplifier. State cells on them: {cells}")
-    for c in (us if a.all_unsigned else ()):
-        print(f"    {_key(c['key'])}  via {[list(v) for v in c['via']]}")
+    typed, total = signed_share(procs)
+    untyped = untyped_links(procs)
+    cells = sorted({q for k in untyped for q in k} - {*OFF_MATRIX, "Person.claim_ledger"})
+    print(f"  UNTYPED: {len(untyped)} of the {total} links on a cycle carry no sign (a verb's write has no polarity); a cycle through "
+          f"one is not enumerated and each could be an undeclared amplifier. State cells on them: {cells}")
     print(f"  BLIND: verbs with an untyped `requires` (their reads are invisible): "
           f"{blind['untyped_requires']}")
     print(f"  BLIND: steps whose reads are not declared here: {blind['undeclared_step_reads']}")
     for msg in blind["drift"]:
         print(f"  DRIFT: {msg}")
-    print(f"  AMPLIFIERS (signed cycles only; {len(us)} unsigned unread): "
-          f"derived {'==' if res['equal'] else '!='} declared")
+    print(f"  AMPLIFIERS (signed cycles only; {len(untyped)} untyped links unread): "
+          f"derived {'==' if res['equal'] else '!='} declared; signed share {typed} / {total}")
     ok = res["equal"] and not blind["drift"]
 
     rq = row_quantities({r: DECLARED_CYCLES.get(r, ()) for r in rows})

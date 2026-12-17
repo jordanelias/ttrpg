@@ -129,6 +129,7 @@ suites:
     - in61_heir_hears_vacancy
     - in61_succession
     - record_kind_fold
+    - cr104_influence_rung
     - strife_flows
     - strife_kinds
     - term_upkeep
