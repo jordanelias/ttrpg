@@ -9782,12 +9782,25 @@ rows:
     kind:      "RULING"
     owner:     "`engine/season/harness/storybar.py` (`CASCADES`, `fork_lift`); `engine/season/queries/world_q.py::concludes_when_eligible`"
     grade:     "measured"
-    default:   "no change: the census reports n/a with its reason, and the strand-conclusion count reads 0 [ASSUMPTION; medium; Jordan to correct; revert: drop the covenant clause, which restores the one seed-2 conclusion]"
+    default:   "DECIDED at S-R01's close (2026-12-17): the outcome clause 'a strand concludes' is CUT (strands concluded 0 of 7, 0 of 6, 0 of 4 at seeds 0, 1, 2, four seasons, tree cf8c3a9b); B38.60's covenant clause is KEPT: it stops a covenant that was merely offered closing a strand, and the revert would restore that false close [ASSUMPTION; medium; Jordan to correct; revert: drop the covenant clause, which restores the one seed-2 conclusion]"
     site:      "`storybar --cascade`; `strife --strands`"
     sweep:     []
     unblocks:  "R-05.c's reader (a lift needs an `a` keyed on a person chosen from the base realm); S-R01's close reading of 'a strand concludes'"
     cite:      "MEASURED by the R01.era/3 producers, PYTHONHASHSEED=0, full realm, 2 seasons: gate logs not kept; counts quoted in the item commits. Counts before B38.60 are marked as such."
     source:    "workplan v16 R01.era/3 (B38.71, S-R01.motion.02); needs_jordan false: answered by the plan's own second branch"
+
+  - id:        H-1596
+    tier:      1
+    hole:      "TWO READINGS S-R01 LEFT UNTAKEN. (1) B51.14's threads reader (`arc.py --threads`) reports that the cause link removes every thread at seed 0 and all but one at seed 1 (four seasons, shipped dials: persons with a thread before the link 37 and 33, persons with an arc after it 0 and 1); its card reads that as 'the record is not citing what the next act read: the defect is then at causes*'. It was reported, not investigated, at R01.motion/2 and at this close. (2) B51.07's dose reading (the four-season grids of `grievance_fades`, `aggrieved_threshold` with its parity round, `strife_reach` and `court_reads_strife`, 35 to 40 minutes each) was left partly run; the close's own lines read those switches' effects instead (a grievance occasion stamped on 5, 2 and 2 persons and answered by a petition 0, 3 and 1 times at seeds 0, 1, 2; proceedings under a war row 798, 363 and 2003 against 1, 137 and 5 under peace)."
+    kind:      "MEASURED"
+    owner:     "`engine/season/harness/arc.py` (`threads`, `threads_watch`) and `engine/season/state/attribution.py` (`causes*`) for (1); `engine/season/harness/arms.py --grid` for (2)"
+    grade:     "measured"
+    default:   "no change: nothing is built on either reading; the threads count is a reading, not a bar"
+    site:      "`python -m engine.season.harness.arc --seed S --seasons 4 --threads`; `python -m engine.season.harness.arms --grid`"
+    sweep:     []
+    unblocks:  "whether a chooser's acts cite the Event they read (the causes[] path the owed by-hand chain at one seed would follow, plan 1.2 pt 4, not taken at S-R01's close); the dose of the four built-on switches"
+    cite:      "B51.14's commit body (a991c5dc): 'the link removes every thread at seed 0 and all but one at seed 1. Reported, not investigated or fixed here.'; B51.13's body (8d1a0e18): 'NOT RUN: the four-season grid'"
+    source:    "workplan v16 R01.motion/2 (B51.13, B51.14, B51.07); S-R01's close"
 
 discharges:
   D1:   "row:H-01"
