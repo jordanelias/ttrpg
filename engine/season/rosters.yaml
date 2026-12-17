@@ -2150,14 +2150,14 @@ rosters:
       and `migrate` do not yet name it (H-1343).
       B28.02 adds `unwelcome` (host, last; OBS §2 member 19, S1-B §1; the name is the source's): how ill the receiver of a tendered document takes its
       terms -- `unwelcome_step x` the hostile half of the receiver's own valuation of the document's terms against his pursuits (`sigma.py::_unwelcome_of`,
-      read from the receiver's side), for a row this roster's `delivery_sourced` names (`give`), and listed only where it weighs (`unwelcome_step` ships 0,
-      the control). [ASSUMPTION; medium; Jordan to correct; revert: the member, its `bound:` cell and `unwelcome_step`.]
+      read from the receiver's side), for a row this roster's `delivery_sourced` names (`give`), and listed only where it weighs (`unwelcome_step`: control 0,
+      shipped 0.5). [ASSUMPTION; medium; Jordan to correct; revert: the member, its `bound:` cell and `unwelcome_step`.]
       B28.05 adds `grievance` and `scar` (host, last; OBS §2 members 16, 17, S1-D §2; the names are the source's): how hard a wrong
       is to let go -- `grievance_step x` the size of what the actor holds against the referent, `|judged + told|` of
       `queries/person_q.py::deeds_judged` read unscarred, and `scar` the same step times what his scars add to that size
       (`deeds_judged` at `Fixtures.scar_weight_shift`, less the unscarred size; never below 0), so the two members part one
       quantity and never count a deed twice (`sigma.py::_grievance_of`). Read for a row this roster's `own_stance_declines`
-      names (`forgive`), and listed only where it weighs (`grievance_step` ships 0, the control, and `scar_weight_shift` 0).
+      names (`forgive`), and listed only where it weighs (`grievance_step`: control 0, shipped 0.5; `scar` also needs `scar_weight_shift` above 0, which ships 0).
       [ASSUMPTION; medium; Jordan to correct -- basis: S1-D names `scar` as "his scar shift against the referent" and no
       step; the one step prices both halves of the one quantity. revert: the two members, their `bound:` cells and
       `grievance_step`.]
