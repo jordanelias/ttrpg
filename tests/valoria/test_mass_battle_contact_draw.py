@@ -58,7 +58,7 @@ def test_clip_bias_is_reported_below_five():
 
 
 def test_the_vector_is_the_only_input():
-    """Nothing but the vector reaches the casualties: no RNG inside, and a real field does change them (control)."""
+    """The casualties are a function of the vector alone, drawing nothing: the same vector twice gives the same casualties, no stdlib RNG state is touched, and a real change of the field (control) changes them. (It plants no off-vector input: the thing it once planted, the multiplier, is deleted.)"""
     vec = _vec()
     base = cd.contact_casualties(vec, contact_table, 0.7)
     state = random.getstate()

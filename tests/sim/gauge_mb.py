@@ -617,7 +617,7 @@ RESULTS = [
      'EXPOSURE_BASE well under 1; reported as rounds per tick', 'CR A10 [D] (an upper-bound argument, not a rate)', 'check; none sets a knob'),
     ('T-6b', "bows against horse in the open v bows against armoured foot: the horse's share lost higher", None, None,
      'the ordering', 'SQ :129 [T]', 'ordering; control bows against unarmoured foot'),
-    ('T-19', "dominance: no troop type beats every other at equal men (decided fields won to lost above 1 against all)", None, None,
+    ('T-19', "dominance: none of the eight types in `_DOM_TYPES` beats each other of them at equal men (decided fields won to lost above 1 against all)", None, None,
      'none dominant; a finding, reported', 'the standing rule (no certain matchup)', 'finding; the table is not tuned to remove it'),
 ]
 _BAND = {r[0]: (r[2], r[3]) for r in RESULTS}
@@ -723,6 +723,7 @@ _DOM_TYPES = ('levy', 'light_infantry', 'heavy_infantry', 'cavalry', 'spearmen',
 _DOM_PAIRS = tuple((a, b) for i, a in enumerate(_DOM_TYPES) for b in _DOM_TYPES[i + 1:])
 _BOW_SCENARIOS = ('bow_horse', 'bow_heavy', 'bow_levy')   # T-6b: 400 archers against 400 of cavalry, heavy infantry, levy
 _EXTRA_SCENARIOS = _BOW_SCENARIOS + tuple(f'dom_{a}_{b}' for a, b in _DOM_PAIRS)   # fought for T-6b and T-19 only; not T-7's
+_FIELD_BOUTS = [_troops.MAX_BOUTS]   # the bouts `_fight` allows a field (the shipped value; T-4 sets 1 for its control arm, then restores it)
 _RESULTS_ONLY = ('head_1', 'head_2', 'head_3', 'foot_uphill', 'foot_walls')   # `_fight` carries their weights and ground; `_arm_fight` does not
 # the seats are the two sides: gate 3's control; not foot_uphill or foot_walls, whose ground favours the defender by construction
 EVEN_SCENARIOS = ('foot', 'combined', 'combined_nohorse', 'charge_control', 'numbers_1', 'fixed_1', 'head_1')
@@ -750,7 +751,7 @@ def _fight(args):
     if key.startswith('head_'):
         weights = ((_HEAD_WEIGHT * int(key[-1]),), (_HEAD_WEIGHT,))
     territory, fort = {'foot_uphill': (_UPHILL, 0.0), 'foot_walls': (_WALLED, 1.0)}.get(key, (None, 0.0))
-    inp = MassBattleInput(weights=weights, territory=territory, fort_level=fort, stances=stances, walls_dr=None, origin=None, max_bouts=_troops.MAX_BOUTS,
+    inp = MassBattleInput(weights=weights, territory=territory, fort_level=fort, stances=stances, walls_dr=None, origin=None, max_bouts=_FIELD_BOUTS[0],
                           geography=geo, condition_scale=scale,
                           orders_of_battle=None if oob_a is None else (oob_a, oob_b))
     out = []
@@ -904,7 +905,7 @@ def run_results(n=RESULTS_N, only=None, jobs=None, out=print, scenarios=None):
         for k in names:
             a, b, d, band, inside = _seat_symmetry(S[k])
             ok &= inside
-            parts.append(f"{k} A {_pct(a)} / B {_pct(b)} |d|={100 * d:.1f}pp band {100 * band:.1f}pp {'in' if inside else 'OUT'}")
+            parts.append(f"{k} A {_pct(a)} / B {_pct(b)} |d|={100 * d:.1f}pp band {100 * band:.1f}pp " + ('in (no field decided: read nothing)' if a == b == 0 else 'in' if inside else 'OUT'))
         return '; '.join(parts), ok
 
     def verdict_target(rid, v):
@@ -937,11 +938,17 @@ def run_results(n=RESULTS_N, only=None, jobs=None, out=print, scenarios=None):
             line('T-3', verdict_target('T-3', v), f"combined with horse / without: {'n/a' if v is None else f'{v:.2f}'} ({len(_decided(S['combined']))} / {len(_decided(S['combined_nohorse']))} decided)",
                  'the no-horse arm of the same seeds is the denominator')
     if 'T-4' in want:
-        parts = []
-        for k in tuple(k for k in ('foot', 'combined') if k in S):
-            parts.append(f"{k}: decided in the one engagement {_pct(len(_decided(S[k])) / len(S[k]))} ({len(_decided(S[k]))}/{len(S[k])}); within max_bouts: "
-                         + ('no mechanism (max_bouts is not in the tree)' if not _in_tree('max_bouts') else 'mechanism present, reading not written'))
-        ctrl, _ok = seat_controls(tuple(k for k in ('foot', 'combined') if k in S))
+        parts, sc = [], tuple(k for k in ('foot', 'combined') if k in S)
+        for k in sc:
+            _FIELD_BOUTS[0] = 1
+            try:
+                one = _fight_all({k}, n, jobs)[k]      # the control arm (one bout), the same seeds
+            finally:
+                _FIELD_BOUTS[0] = _troops.MAX_BOUTS
+            a, b = len(_decided(one)) / len(one), len(_decided(S[k])) / len(S[k])
+            parts.append(f"{k}: decided within 1 bout {_pct(a)} ({len(_decided(one))}/{len(one)}), within max_bouts {_troops.MAX_BOUTS} {_pct(b)} ({len(_decided(S[k]))}/{len(S[k])}); "
+                         f"the second exceeds the first: {'holds' if b > a else 'FAILS'}")
+        ctrl, _ok = seat_controls(sc)
         line('T-4', 'reported', '; '.join(parts), ctrl)
     if 'T-5' in want:
         line('T-5', 'no mechanism' if not _in_tree('stand_draw') else 'unread', "stand_draw is not in the tree" if not _in_tree('stand_draw') else 'mechanism present, reading not written')
@@ -972,6 +979,8 @@ def run_results(n=RESULTS_N, only=None, jobs=None, out=print, scenarios=None):
             parts.append(f"{label}: 1:1 {_pct(ws[0])}, 2:1 {_pct(ws[1])}, 3:1 {_pct(ws[2])} ({'holds' if held[-1] else 'FAILS'})")
         line('T-9', 'ORDER-HOLDS' if all(held) else 'ORDER-FAILS', "larger side's win share, rises and stays below 1; " + '; '.join(parts),
              'the 1:1 arms are the seat controls: ' + seat_controls(('numbers_1', 'fixed_1', 'head_1'))[0])
+    if 'T-2a' in want and 'foot' not in S:
+        line('T-2a', 'not run', "needs the `foot` scenario: outside this run's scenarios")
     if 'T-2a' in want and 'foot' in S:
         from modules.mass_battle.core import contact_draw
         base = contact_draw.EXPOSURE_BASE
@@ -984,12 +993,16 @@ def run_results(n=RESULTS_N, only=None, jobs=None, out=print, scenarios=None):
         line('T-2a', 'IN-BAND' if base < 1.0 else 'OUT-OF-BAND',
              f"EXPOSURE_BASE {base:g} rounds a tick (a ceiling of 1); mean share lost a field, even foot: {shipped:.3f} shipped, {ctl:.3f} at EXPOSURE_BASE = 1",
              f"the EXPOSURE_BASE = 1 arm, read once (n = {n}); the shipped arm shares its seeds")
+    if 'T-6b' in want and not all(k in S for k in _BOW_SCENARIOS):
+        line('T-6b', 'not run', "needs the archer scenarios: outside this run's scenarios")
     if 'T-6b' in want and all(k in S for k in _BOW_SCENARIOS):
         sh = {k: statistics.mean(f.b_loss for f in S[k]) for k in _BOW_SCENARIOS}
         ordering = sh['bow_horse'] > sh['bow_heavy']
         line('T-6b', 'ORDER-HOLDS' if ordering else 'ORDER-FAILS',
              f"defender's mean share lost a field under 400 archers: horse {sh['bow_horse']:.3f}, armoured foot {sh['bow_heavy']:.3f}; horse > armoured foot: {'holds' if ordering else 'FAILS'}",
              f"bows against unarmoured foot (levy) {sh['bow_levy']:.3f}")
+    if 'T-19' in want and not all(f'dom_{a}_{b}' in S for a, b in _DOM_PAIRS):
+        line('T-19', 'not run', "needs the 28 pair scenarios: outside this run's scenarios")
     if 'T-19' in want and all(f'dom_{a}_{b}' in S for a, b in _DOM_PAIRS):
         from engine.season.data.rosters import LOST, WON
         wins = collections.Counter()
@@ -999,7 +1012,7 @@ def run_results(n=RESULTS_N, only=None, jobs=None, out=print, scenarios=None):
         dominant = [t for t in _DOM_TYPES if all(wins[(t, o)] > wins[(o, t)] for o in _DOM_TYPES if o != t)]
         text = '; '.join(f"{t} {sum(wins[(t, o)] for o in _DOM_TYPES if o != t)}/{sum(wins[(o, t)] for o in _DOM_TYPES if o != t)}" for t in _DOM_TYPES)
         line('T-19', 'DOMINANT' if dominant else 'NONE-DOMINANT',
-             f"decided fields won/lost against every other type, equal men (400 a side, one unit): {text}" + (f" -- above 1 against all: {', '.join(dominant)}" if dominant else ''),
+             f"decided fields won/lost against every other type, equal men (400 a side, one unit, the eight types of `_DOM_TYPES`): {text}" + (f" -- above 1 against all: {', '.join(dominant)}" if dominant else ''),
              f"n = {n} per pair, {len(_DOM_PAIRS)} pairs; not tuned to remove a dominant type")
     if 'T-10' in want:
         has = _in_tree('captured')

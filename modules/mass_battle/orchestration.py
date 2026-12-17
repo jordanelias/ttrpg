@@ -795,9 +795,6 @@ def _unit_snapshot(unit):
             'subunits': [_subunit_snapshot(a) for a in unit.units]}
 
 
-# ─── BATTLE ──────────────────────────────────────────────────────────────────
-
-
 # ─── [ED-MB-0052 / plan-v2 §5 C1] PER-PHASE CASUALTY ATTRIBUTION ─────────────
 # Every hp loss is tagged with WHERE it came from and WHEN. This is load-bearing, not decoration:
 # it is the only way to measure §0's inverted causal shape — the engine kills the loser and THEN

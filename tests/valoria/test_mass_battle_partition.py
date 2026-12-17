@@ -155,9 +155,10 @@ def _field(oob_a, oob_b, territory, fort_level, seed):
     if _GEO is None:
         with open(files.GEOGRAPHY_YAML, encoding='utf-8') as f:
             _GEO = yaml.safe_load(f)
+    from engine.substrate import troops
     inp = MassBattleInput(weights=((10,), (10,)), territory=territory, fort_level=fort_level, stances=(0.0, 0.0), walls_dr=None,
                           origin=None, geography=_GEO, condition_scale=100,
-                          orders_of_battle=(oob_a, oob_b))
+                          orders_of_battle=(oob_a, oob_b), max_bouts=troops.MAX_BOUTS)   # the bouts a season field is fought in (the input's default, 1, is the control arm)
     return resolve_field(inp, draw.seeded(draw.H2('test_mass_battle_partition|p5', seed)))
 
 
