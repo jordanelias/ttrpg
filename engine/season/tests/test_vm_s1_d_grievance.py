@@ -185,7 +185,8 @@ def test_a_larger_grudge_is_harder_to_let_go_and_only_while_the_step_is_on():
 
 # ======================================================================================
 # B28.04 (S1-D §1) -- `carry` is a draw: the room is named, the band writes the docket or the paper
-# ===============================================================================from ..data.arrangements import ARRANGEMENTS                      # noqa: E402
+# ======================================================================================
+from ..data.arrangements import ARRANGEMENTS                      # noqa: E402
 from ..queries import world_q                                       # noqa: E402
 from .test_in45_carry import PETITION, PETITIONER, _carry, _filed   # noqa: E402
 
@@ -277,22 +278,6 @@ def _pledge(w, pid: str, value=None, predicate: str = "keeps the peace") -> str:
 
 def _commit_to(w, d, pid: str, key: str = "b28_k"):
     out = _resolve(w, d, Act(id=key, actor=DUKE, verb="commit", payload={"subject": pid}))
-=======
-# B28.06 -- THE CHALLENGE
-# ======================================================================================
-
-DISPUTANT = VERB_TABLE["challenge"].referent_class
-
-
-def _challenges(w):
-    """The Duke's `challenge` Candidates on a question carrying the King as a `Disputant` (the stamp `world_q.disputes_held` gives)."""
-    p = w.persons[DUKE]
-    q = Question("q:b28.06", "claim_landed", (OTHER,), None, ((OTHER, DISPUTANT),))
-    return [c for c in opening_set(p, assemble(p, q, 12), q, w.fixtures) if c.verb == "challenge"]
-
-
-def _act(w, d, verb, payload, key):
-    out = _resolve(w, d, Act(id=key, actor=DUKE, verb=verb, payload=payload))
     d.witness(mint_token(w, WriteClass.INTERIOR), out)
     return out
 
@@ -365,6 +350,28 @@ def test_a_seeded_commit_with_no_degree_weighs_one():
     edge.degree = "Overwhelming"
     w.fixtures = w.fixtures.sweep("degree_weight", {"Overwhelming": 1.0, "Success": 1.0, "Partial": 1.0})
     assert faction_q.weight(w, "f:b28") == plain, "the control: every band weighs one"
+
+
+# ======================================================================================
+# B28.06 -- THE CHALLENGE
+# ======================================================================================
+
+DISPUTANT = VERB_TABLE["challenge"].referent_class
+
+
+def _challenges(w):
+    """The Duke's `challenge` Candidates on a question carrying the King as a `Disputant` (the stamp `world_q.disputes_held` gives)."""
+    p = w.persons[DUKE]
+    q = Question("q:b28.06", "claim_landed", (OTHER,), None, ((OTHER, DISPUTANT),))
+    return [c for c in opening_set(p, assemble(p, q, 12), q, w.fixtures) if c.verb == "challenge"]
+
+
+def _act(w, d, verb, payload, key):
+    out = _resolve(w, d, Act(id=key, actor=DUKE, verb=verb, payload=payload))
+    d.witness(mint_token(w, WriteClass.INTERIOR), out)
+    return out
+
+
 def _ripen(w, d):
     """The next season's MATTER barrier and its WITNESS: a stage of the challenge's Record ripens (`term.matured`)."""
     w.tick += 1
