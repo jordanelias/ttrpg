@@ -1433,6 +1433,37 @@ def test_a_terminal_kind_with_no_degree_concludes_nothing():
     assert not any(m.terminal for m in W.flows_in(w3).strands[0].moves)
 
 
+def test_a_covenant_offer_concludes_its_strand_only_while_both_parties_hold_their_word():
+    """B38.60's eligibility clause, through the real covenant fold (drafted at Success) and the real `commit`: an opener on the terms' Proposition, then the offer. The strand reads concluded only while
+    `covenant_in_force` is above 0 -- both parties committed; one uncommitted, or a party who has since released, leaves it open, the offer recorded as a move."""
+    from engine.season.tests._commit_helpers import covenants_at
+    from engine.season.tests.test_in10_record_operands import _resolve
+    from engine.season.tests.test_in12_covenant import DUKE, OTHER, _covenant, _utter, _world as covenant_world
+    from engine.season.tests.test_vm_s1_b_documents import SUCCESS, _give_word
+
+    def read(w):
+        (s,) = W.flows_in(w, H.terminal_for(w)).strands
+        (offer,) = [m for m in s.moves if m.kind == "covenant.offered"]
+        return W.concluded(w, s), offer.terminal
+
+    checked = 0
+    for who, want in (((), False), ((DUKE,), False), ((OTHER,), False), ((DUKE, OTHER), True)):
+        w, d = covenant_world()
+        pid = _utter(w, d)
+        w.log.append(Event("o1", "rung.seized", [P.apparatus_receipt(w, pid, "set", "Event", "exists")], [ROOT], 99, "Success"))
+        with covenants_at(SUCCESS):
+            _resolve(w, d, _covenant(pid))
+        for p in who:
+            _give_word(w, d, p, pid)
+        assert (W.covenant_in_force(w, "rec:cv_c") > 0) is want, who
+        assert read(w) == (want, want), who
+        checked += 1
+    assert checked == 4
+    assert read(w) == (True, True)
+    _resolve(w, d, Act(id="b38_rel", actor=OTHER, verb="release", payload={"subject": pid}))      # the King, last read concluded, lets go of his word
+    assert W.covenant_in_force(w, "rec:cv_c") == 0.0 and read(w) == (False, False)
+
+
 # --- B38.62: a strand is about its subject and its recent moves ---------------------------------------------------------------
 
 def _links(w, rule):

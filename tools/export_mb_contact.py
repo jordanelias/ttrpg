@@ -57,8 +57,7 @@ OUT_PY = os.path.join(REPO, 'modules', 'mass_battle', 'core', 'contact_table_dat
 SCHEMA_VERSION = 1
 SIG_DIGITS = 4          # `h` and `beta` are kept to this many significant digits
 EPS = 1e-6              # logit's clamp: a felling chance of 0 or 1 is read as EPS or 1 - EPS
-REMEDY = ('python tools/calibrate_mb_contact.py run references/mb_contact/duel_grid.json --workers 4, then this exporter, then '
-          'python tools/export_sim_params.py --build (sim_params.json holds a copy of the literal)')
+REMEDY = ('python tools/calibrate_mb_contact.py run references/mb_contact/duel_grid.json --workers 4, then this exporter')
 
 
 class Refused(Exception):
