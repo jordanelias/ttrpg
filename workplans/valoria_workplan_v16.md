@@ -216,7 +216,7 @@ A track is named for the requirement most of its rows serve. A row on another tr
 
 | requirement | row today (`requirements.yaml`) | tracks that feed it (lane) | also read here (rows on other tracks) | closer | the close reading waits on |
 |---|---|---|---|---|---|
-| **R-05** All verbs must be built out | not met (R-05.a, .b, .c `unread`; built out reads 20, 18, 23 of 72 at seeds 0, 1, 2 at two seasons and 23, 19, 24 at four, on merged `main`; R-05.a's `corpus_run --seasons 2` ran to exit 0 in 23 min 35 s on the branch tree on 2026-12-15, its output not compared with the conjunct's `expects`; no earlier run of it had finished). | `R05.del` (IN), `R05.thread` (WR) HELD | B38.71 (`R01.era/3`, merged, `3712d313`) | R05.del | `R05.del/1`, `R01.era/3` (merged, `3712d313`) |
+| **R-05** All verbs must be built out | not met (R-05.a, .b, .c read `no` at S-R05's close: built out 26, 26, 25 of 75 at seeds 0, 1, 2, two seasons; 25 verb rows meet the deletion test at four seasons and their deletion is held for Jordan, §6). | `R05.del` (IN: the held verb-row deletion), `R05.thread` (WR) HELD | B38.71 (`R01.era/3`, merged, `3712d313`) | R05.del | — |
 
 THE COUNT (§8) reads all nine after the last close commit. The trunk (§4.2) feeds every requirement: `T0.obs`'s base reading is what each closer quotes its delta against. Close readings run side by side (§1.4.3); only S-R05's commit is ordered, last.
 
@@ -225,7 +225,7 @@ THE COUNT (§8) reads all nine after the last close commit. The trunk (§4.2) fe
 | lane | track | what it is | serves | rows (HELD) | PRs | hash class | layer of its first and last PR (§3) |
 |---|---|---|---|---|---|---|---|
 | IN | `T0.in` | trunk: the named reds, the pin marker and the register | every lane (trunk) | 9 | 2 | MOVER | 0 to 1 |
-| IN | `R05.del` | dead settings, fields and code leave | R-05 | 7 (1) | 2 | MOVER | 1 |
+| IN | `R05.del` | the held verb-row deletion | R-05 | 1 | 1 | MOVER | 1 |
 | WR | `T0.obs` | trunk: the readers falsifiers count with, and the base reading | every lane (trunk) | 9 | 1 | EQUAL | 0 |
 | WR | `R05.thread` | threadwork | R-05 | 35 (35) | 0 | n/a | — |
 | MB | `T0.mb` | trunk: the contact table and field goldens | every lane (trunk) | 3 | 1 | MOVER | 1 |
