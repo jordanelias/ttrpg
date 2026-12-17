@@ -238,7 +238,7 @@ def test_a_petition_carried_again_after_a_determine_keeps_what_a_sitting_wrote()
     assert _kinds(_fold(w, d, _carry("c_back"))) == ["carry.refused"] and world_q.docketed(w, PARTY) == []
     w.offices["off_crown"] = Office("off_crown", "Crown", "R", ["determine"], scope_rung="R", faction="Valorsmark")
     w.add_tenure(Tenure("t_crown", "p_king", "off_crown", "hold", since=0))
-    assert _kinds(_fold(w, d, _carry("c2"))) == ["petition.carried"] and world_q.petition_venue(w, PETITIONER, PARTY)[0] == "R"
+    assert _kinds(_fold(w, d, _carry("c2"))) == ["petition.carried"] and world_q.petition_venue(w, PETITIONER, PETITION)[0] == "R"
     stages = w.records[PETITION].stages
     clock = [s for s in stages if is_clock_stage(s)]
     assert filed in stages and stages.index(filed) == at, (at, stages)

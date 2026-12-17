@@ -18,10 +18,17 @@ from __future__ import annotations
 
 from ..harness import probes as P
 from ..queries import world_q
-from ..state.carriers import Act, Event, Record, Tenure, View
+from ..boot.realm import place_person, seed_seat_news
+from ..state.carriers import Act, Event, Office, Record, Tenure, View
 from ..decision import opening_set
 from .test_cr56_matter_stamped import _witnessed
-from .test_u7_remit import DUKE, OUTSIDER, _fold, _kinds, _requisition, _world
+from .test_u7_remit import DUKE, JUDGE, OUTSIDER, _determine, _fold, _kinds, _requisition, _world
+from .test_in45_carry import _carry
+from ._gov_fixtures import give_by_hand
+from ..loop.driver import SeasonDriver
+from ..seam.wrappers import sigma
+from ..seam import Resolution
+from engine.dice_engine.dice_engine import DEGREE_LABEL, Degree
 import pytest
 from ._seat_at_success import give_at_success  # noqa: F401  (the fixture; its reason is in its module)
 
@@ -47,11 +54,11 @@ def _give(w, d, obj="S", key="g"):
     return _fold(w, d, Act(id=key, actor=DUKE, verb="give", payload={"subject": obj, "to": RECEIVER}))
 
 
-def _count(w, obj="S", holder=DUKE):
-    """A council's resolution naming `obj`, held by `holder`, its creating act a `determine` through `COUNCIL_SEAT` (what `confirming_resolutions`
+def _count(w, obj="S", holder=DUKE, via=COUNCIL_SEAT):
+    """A council's resolution naming `obj`, held by `holder`, its creating act a `determine` through `via` (what `confirming_resolutions`
     reads off the log: a hand-planted Record no Event names licenses nothing)."""
     rid = f"res_{obj}"
-    act = Act(id="a_count", actor=OUTSIDER, verb="determine", via=COUNCIL_SEAT, payload={"subject": obj})
+    act = Act(id="a_count", actor=OUTSIDER, verb="determine", via=via, payload={"subject": obj})
     w.acts.append(act)
     w.records[rid] = Record(rid, "R", "resolution", subject_matter={"terms": obj, "to": [RECEIVER]})
     w.log.append(Event("ev_count", "record.created", [P.about(w, rid)], [act.id], w.tick))
@@ -123,3 +130,120 @@ def test_an_act_needing_no_count_never_convenes_for_it():
     w, d = _estate(obj="rec_x")
     w.records["rec_x"] = Record("rec_x", "S", "petition", subject_matter={"terms": "off_duke", "to": None, "from": "S"})
     assert "give.unlicensed" not in _kinds(_give(w, d, "rec_x"))
+
+
+# ======================================================================================
+# B50.02 (B50.01 (5)) -- a council's count on a rung-naming petition reaches the owner who would act
+# ======================================================================================
+OWNER, PETITION = "p_mid", "pet_S"      # the owner of the settlement the Duke's bench counts for: not the judge (a man's own bench is no room for his own cause)
+
+
+def _petitions(w, pid):
+    """The subjects `pid` is offered a `petition` on, through the real `opening_set` over every question he answers."""
+    p = w.persons[pid]
+    out = set()
+    for q in world_q.questions_for(w, p):
+        view = View(p.id, [], w.fixtures.get("view_k"), q)
+        out |= {c.subject for c in opening_set(p, view, q, w.fixtures) if c.verb == "petition"}
+    return out
+
+
+def _owner_files(**fx):
+    """The Duke's world with `OWNER` holding the settlement and having filed a petition naming it, through the real `petition` fold; the carrying draw pinned at Success."""
+    w, d = _world(**fx)
+    w.add_tenure(Tenure("hold_S_owner", OWNER, "S", "hold", since=0))
+    out = _fold(w, d, Act(id="file", actor=OWNER, verb="petition", payload={"record": PETITION, "subject": "S", "to": DUKE, "from": "S"}))
+    assert _kinds(out) == ["petition.filed"], _kinds(out)
+    return w, d
+
+
+def _carried(w, d, key="c1", actor=OWNER, monkeypatch=None):
+    monkeypatch.setattr(SeasonDriver, "_grade", lambda self, w, token, a, route: self._fold(w, token, a, Resolution(DEGREE_LABEL[Degree.SUCCESS], {})))
+    return _fold(w, d, _carry(key, actor=actor, subject=PETITION))
+
+
+def test_a_refused_owner_petitions_for_the_count():
+    """(5.1) (a): the Duke's `requisition.unlicensed` of the settlement, witnessed, makes `opening_set` form a `petition` whose subject is the settlement; before the
+    refusal none forms there, and once the count is held none does. CONTROL: a cession of a hearth (an unlisted kind) is no refusal, and no petition forms on it."""
+    def lorded(obj="S"):
+        w, d = _estate(obj)
+        place_person(w, "p_crown", "the holder of off_crown", "R")        # the Duke has a lord to petition: the King's seat at the realm, which his ledger names (`seed_seat_news`)
+        w.offices["off_crown"] = Office("off_crown", "off_crown", "R", ["issue"], faction="Valorsmark")
+        w.add_tenure(Tenure("t_crown_seat", "p_crown", "off_crown", "hold", 0))
+        seed_seat_news(w)
+        return w, d
+    w, d = lorded()
+    assert "S" not in _petitions(w, DUKE)
+    _witnessed(w, d, _fold(w, d, _requisition("rq")))
+    assert "S" in _petitions(w, DUKE)
+    _count(w)
+    assert "S" not in _petitions(w, DUKE)
+    w, d = lorded("Hh")
+    _witnessed(w, d, _give(w, d, "Hh"))
+    assert "Hh" not in _petitions(w, DUKE)
+
+
+def test_a_count_petition_is_carried_to_the_polity_bench_and_docks_its_maker(monkeypatch):
+    """(5.1) (b), (5.3): the owner's petition naming the settlement is docketed under `parliamentary_debate` (`determining_arrangement`), the matter the petitioner, the room the
+    Duke's bench `D`; handed to the Duke and carried by him it docks the same man, the maker and not the carrier. CONTROLS: a petition naming a person still docks that person
+    under `arbitration` (B28.04's row), and the Duke's own petition naming the settlement is `carry.refused` (his bench is no room for his own cause), nothing docketed."""
+    w, d = _owner_files()
+    assert world_q.petition_venue(w, OWNER, PETITION) == ("D", "parliamentary_debate")
+    assert sigma._room_carried_to(w, "carry", OWNER, PETITION) == ("D", "parliamentary_debate")      # the room the draw weighs is the one the effect docks at
+    assert _kinds(_carried(w, d, monkeypatch=monkeypatch)) == ["petition.carried"]
+    item, = world_q.docketed(w, OWNER)
+    assert item["arrangement"] == "parliamentary_debate" and item["petition"] == PETITION and world_q.docketed(w, "S") == [], item
+    w, d = _owner_files()
+    give_by_hand(w, PETITION, DUKE)
+    assert _kinds(_carried(w, d, "c_lord", DUKE, monkeypatch)) == ["petition.carried"]
+    assert world_q.docketed(w, OWNER) and world_q.docketed(w, DUKE) == []
+    w, d = _world()
+    out = _fold(w, d, Act(id="file_d", actor=DUKE, verb="petition", payload={"record": "pet_D", "subject": "S", "to": OWNER, "from": "S"}))
+    assert _kinds(out) == ["petition.filed"]
+    assert _kinds(_fold(w, d, _carry("c_own", actor=DUKE, subject="pet_D"))) == ["carry.refused"] and not w.docket
+    w, d = _world()
+    out = _fold(w, d, Act(id="file_p", actor=OWNER, verb="petition", payload={"record": "pet_P", "subject": OUTSIDER, "to": DUKE, "from": "S"}))
+    assert _kinds(out) == ["petition.filed"] and world_q.carried_row(w, "pet_P") == world_q.FALLBACK_ROW
+    assert _kinds(_fold(w, d, _carry("c_acc", actor=OWNER, subject="pet_P"))) == ["petition.carried"]
+    assert world_q.docketed(w, OUTSIDER)[0]["arrangement"] == world_q.FALLBACK_ROW
+
+
+def test_the_bench_mints_the_count_for_the_petitioner_and_it_licenses_nothing_through_the_seat_that_made_it(monkeypatch):
+    """(5.2), (5.3), (5.4): the Duke's `determine` of the carried matter mints `{terms: settlement, to: [the owner]}` into HIS hand (ED-IN-0292 (1)), made through `off_duke`; the
+    owner holds it once handed over, and then `consented`. The count in the Duke's own hand licenses his `requisition` through no seat, and through `off_duke` it does not
+    (`requisition.unlicensed`: one body names, another confirms); CONTROL: the same count made through `off_dicastery` is `requisition.taken`. An `open_case` naming the
+    settlement is declined under `election` (a row that reads an Office alone) and docked under `parliamentary_debate`."""
+    w, d = _owner_files(**JUDGE)
+    assert _kinds(_carried(w, d, monkeypatch=monkeypatch)) == ["petition.carried"]
+    assert _kinds(_fold(w, d, _determine("dt", subject=OWNER))) == ["matter.determined"]
+    made = [r for r in w.records.values() if r.kind == "resolution"]
+    assert [r.subject_matter for r in made] == [{"terms": "S", "to": [OWNER]}], made
+    rid = made[0].id
+    assert world_q.hold_force(w, rid).subject == DUKE and world_q.issuing_seat(w, rid) == "off_duke"
+    assert not world_q.consented(w, OWNER, "S")
+    give_by_hand(w, rid, OWNER)
+    assert world_q.consented(w, OWNER, "S")
+    w, d = _world()
+    _count(w, via="off_duke")
+    assert world_q.consented(w, DUKE, "S") and not world_q.consented(w, DUKE, "S", "off_duke")
+    assert _kinds(_fold(w, d, _requisition("rq_self"))) == ["requisition.unlicensed"]
+    w, d = _world()
+    _count(w)
+    assert world_q.consented(w, DUKE, "S", "off_duke")
+
+
+def test_a_row_that_mints_a_record_docks_a_count_petition_and_a_row_that_fills_a_seat_does_not():
+    """(5.2): `open_case` naming the owner with a petition naming the settlement is docked under `parliamentary_debate` (`disposes: Record`, which reads a rung that needs a
+    count) and declined under `election` (`disposes: hold`, an Office alone, as before); under `parliamentary_debate` a petition naming a hearth is declined. The one reader:
+    `petition_seat` asked at `Record` names the settlement and by default names none."""
+    def opened(arrangement, subject="S"):
+        w, d = _owner_files()
+        pet = PETITION
+        if subject != "S":
+            _fold(w, d, Act(id="f2", actor=OWNER, verb="petition", payload={"record": "pet_X", "subject": subject, "to": DUKE, "from": "S"}))
+            pet = "pet_X"
+        return _kinds(_fold(w, d, Act(id="oc", actor=DUKE, verb="open_case", via="off_duke", payload={"subject": OWNER, "arrangement": arrangement, "petition": pet}))), w
+    assert opened("parliamentary_debate")[0] == ["case.opened"]
+    assert opened("election")[0] == ["case.refused"] and opened("parliamentary_debate", "Hh")[0] == ["case.refused"]
+    w = opened("parliamentary_debate")[1]
+    assert world_q.petition_seat(w, PETITION) is None and world_q.petition_seat(w, PETITION, "Record") == "S"

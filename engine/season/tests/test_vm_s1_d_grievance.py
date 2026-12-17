@@ -176,7 +176,7 @@ def test_every_carried_petition_names_an_arrangement(monkeypatch):
         monkeypatch.setattr(SeasonDriver, "_grade", lambda self, w, token, a, route, band=band: self._fold(w, token, a, Resolution(BANDS[band], {})))
         w, d = _filed()
         _slot(w, "d_one"), _slot(w, "d_two")
-        venue, row = world_q.petition_venue(w, PETITIONER, w.records[PETITION].subject_matter["terms"])
+        venue, row = world_q.petition_venue(w, PETITIONER, PETITION)
         out = _resolve(w, d, _carry("b28_c"))
         assert [e.kind for e in out] == ["petition.carried"], (band, [e.kind for e in out])
         item, = [i for i in w.docket if i.get("petition") == PETITION]
@@ -207,7 +207,7 @@ def test_a_declined_carry_appends_a_stage_and_keeps_the_petition_held(monkeypatc
     assert not w.docket, w.docket
     rec = w.records[PETITION]
     declined = [st for st in rec.stages if len(st) == 4 and st[1] == "declined"]
-    assert len(declined) == 1 and declined[0][2] == "b28_c" and declined[0][3] == world_q.petition_venue(w, PETITIONER, "p_mid")[0], rec.stages
+    assert len(declined) == 1 and declined[0][2] == "b28_c" and declined[0][3] == world_q.petition_venue(w, PETITIONER, PETITION)[0], rec.stages
     assert world_q.hold_force(w, PETITION).subject == PETITIONER, "a declined petition left its holder"
     monkeypatch.setattr(SeasonDriver, "_grade", lambda self, w, token, a, route: self._fold(w, token, a, Resolution(BANDS[Degree.SUCCESS], {})))
     assert [e.kind for e in _resolve(w, d, _carry("b28_again"))] == ["petition.carried"]
@@ -220,7 +220,7 @@ def test_no_room_declines_with_carry_refused(monkeypatch):
     for band in (Degree.SUCCESS, Degree.FAILURE):
         monkeypatch.setitem(ARRANGEMENTS[world_q.FALLBACK_ROW], "admits_petition", False)
         w, d, out = _carried_at(monkeypatch, band)
-        assert world_q.petition_venue(w, PETITIONER, "p_mid") is None
+        assert world_q.petition_venue(w, PETITIONER, PETITION) is None
         assert [e.kind for e in out] == ["carry.refused"], (band, [e.kind for e in out])
         assert not w.docket and not [st for st in w.records[PETITION].stages if st[1] == "declined"], (band, w.docket, w.records[PETITION].stages)
         monkeypatch.undo()
