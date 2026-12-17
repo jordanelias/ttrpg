@@ -279,8 +279,13 @@ def _named(w: World) -> dict:
     return {**{c: f for f in (PLAYED, FOE) for c in _cohorts(w, f)}, **{_army_holder(w, f): f for f in (PLAYED, FOE)}}
 
 
+def _under_arms_of(w: World, pid: str) -> int:
+    """The men of cohort `pid` held on the unit rows of the army Records (`assigned`): where `aftermath.recuperation` is on (shipped) a field's loss is written here and not on the body, so a field hurts a cohort by this falling."""
+    return sum(n for r in w.records.values() if r.kind == "army" for u in r.subject_matter["units"] for c, n in u.get("assigned", ()) if c == pid)
+
+
 def _row(w: World, named: dict) -> dict:
-    return {p: (w.persons[p].body, tuple(w.persons[p].stance), world_q.home_of(w).get(p)) for p in named if p in w.persons}
+    return {p: (w.persons[p].body, tuple(w.persons[p].stance), world_q.home_of(w).get(p), _under_arms_of(w, p)) for p in named if p in w.persons}
 
 
 def window_decider(policy: Policy) -> Callable:
@@ -371,7 +376,7 @@ def play(seed: int, policy: Policy, seasons: int = 2) -> Report:
     return Report(
         seed, policy.name, out["seasons"], tuple(chosen), tuple(shown), fields, tuple((f.season, f.kind, f.degree) for f in fields),
         tuple(PersonRow(p, named[p], (before[p][0], after[p][0]), (before[p][1], after[p][1]), (before[p][2], after[p][2])) for p in sorted(before) if p in after),
-        frozenset(p for p in before if p in after and after[p][0] < before[p][0]), out["ending"], out["kind"],
+        frozenset(p for p in before if p in after and (after[p][0] < before[p][0] or after[p][3] < before[p][3])), out["ending"], out["kind"],
         tuple((rung, world_q.holder_faction_of(w, rung)) for rung in (HOME, TARGET)), _armies(w, before, after), out["hash"])
 
 
@@ -451,7 +456,7 @@ def play_squad(seed: int, policy: Policy, seasons: int = 2) -> Report:
     return Report(
         seed, policy.name, out["seasons"], ((0, TARGET, rosters.STORM),) if held.get("marched") else (), (), fields, tuple((f.season, f.kind, f.degree) for f in fields),
         tuple(PersonRow(p, named[p], (before[p][0], after[p][0]), (before[p][1], after[p][1]), (before[p][2], after[p][2])) for p in sorted(before) if p in after),
-        frozenset(p for p in before if p in after and after[p][0] < before[p][0]), out["ending"], out["kind"],
+        frozenset(p for p in before if p in after and (after[p][0] < before[p][0] or after[p][3] < before[p][3])), out["ending"], out["kind"],
         tuple((rung, world_q.holder_faction_of(w, rung)) for rung in (HOME, TARGET)), (), out["hash"])
 
 
