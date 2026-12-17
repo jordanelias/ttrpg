@@ -503,7 +503,7 @@ def test_quiet_fed_housed_cohort_rises_once_in_two_seasons():
     assert len(w.persons) == heads, "a rise changed the count of persons"
     control = _regrowing(0, 3, 9)
     assert _run(control, 2) == [3, 3] and not _rises(control), "`regrow_seasons` 0 is the control: no rise, no weight.changed"
-    assert w.fixtures.get("regrow_seasons") == 2 and DEFAULT_FIXTURES.get("regrow_seasons") == 0
+    assert w.fixtures.get("regrow_seasons") == 2 and DEFAULT_FIXTURES.get("regrow_seasons") == 4
 
 
 def test_no_rise_at_capacity():

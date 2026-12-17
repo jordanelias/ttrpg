@@ -714,7 +714,7 @@ def _tension_rows(fx) -> tuple:
 def world_rows(fx=None) -> tuple:
     """B47.08 (H-550): THE GOALS OF THE WORLD WHOSE `Fixtures` IS `fx` -- `goals()` and then the drawn Tension's rows it carries (`Fixtures tension_goals`),
     so `goal_named_seats`, `expected` and `world_q.engaged_poles` read a world's card where they read `goals.yaml`. Exactly `goals()` without `fx` and at
-    `tensions=False` (the shipped build: nothing drawn)."""
+    `tensions=False` (the control: nothing drawn; `True` ships since B98.28)."""
     extra = _tension_rows(fx)
     return goals() + extra if extra else goals()
 

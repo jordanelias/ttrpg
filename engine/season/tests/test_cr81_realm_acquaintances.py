@@ -48,7 +48,8 @@ from ..queries.world_q import faction_holding
 from ._realm_goldens import BUILD
 
 SEEDS = (0, 1, 2)
-KNOW_NONE_AT_BUILD = 44          # of 86, every seed (read, see the docstring; B21b.02: the three guard cohorts, like the 37, know no one)
+PERSONS_AT_BUILD = 100           # B11F1.04: 51 authored cohort rows (the guard cohorts make 54 cohorts), 86 -> 100 persons; the 14 added cohorts know no one
+KNOW_NONE_AT_BUILD = 58          # of 100, every seed (read, see the docstring; 44 + the 14 cohorts B11F1.04 adds: a cohort, like the 37, knows no one)
 JORDANS_EXAMPLE = frozenset({"King", "Queen", "Duke", "Duchess"})   # his words, an independent pin on the floor
 
 
@@ -110,13 +111,13 @@ def _oath_knowers(w) -> set:
 
 def test_the_realm_starts_with_acquaintances_on_every_seed(worlds):
     """EXIT: every faction co-member pair and every pair among the high-status seats is known, at build, on
-    seeds 0-2; the count of persons who know no one falls from 86 of 86 (the control) to the pin (B21b.02: 83 + the three guard cohorts, a guard being a person)."""
+    seeds 0-2; the count of persons who know no one falls from every person (the control, less the oath knowers) to the pin (B21b.02: 83 + the three guard cohorts, B11F1.04: 14 more cohorts)."""
     checked = 0
     for s, (on, off) in worlds.items():
-        assert len(on.persons) == len(off.persons) == 86
+        assert len(on.persons) == len(off.persons) == PERSONS_AT_BUILD
         knowers = _oath_knowers(off)
         assert knowers, "the step-off arm holds no oath claim: the subtraction below observes nothing"
-        assert _know_none(off) == 86 - len(knowers), (_know_none(off), sorted(knowers))
+        assert _know_none(off) == PERSONS_AT_BUILD - len(knowers), (_know_none(off), sorted(knowers))
         checked += _assert_acquainted(on)
         assert sorted(on._acquaintances) == sorted(f"c_acq_{a}_{b}" for a, b in _expected_pairs(on))
     assert checked == 3 * 236, checked
@@ -173,4 +174,4 @@ def test_control_the_step_off_is_the_parent_realm_and_no_base_claim_is_pushed_ou
                 if c.id in added and c.id not in held_off:
                     assert c.holder == pid and c.predicate == KNOWN_PERSON_CLAIM["predicate"] and c.value
             persons += 1
-    assert persons == 3 * 86
+    assert persons == 3 * PERSONS_AT_BUILD

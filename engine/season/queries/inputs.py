@@ -1393,7 +1393,10 @@ class LarderInput:
                      so the cohort exemption (`larder_draw`'s) and this projection must agree;
       * `walk`    -- `Fixtures.larder_walk` (B12a.53, `H-528`): `"first"` (the control; `through` ships; the draw is the first
                      stocked rung's alone) or `"through"` (the remainder goes on up the ladder). Last, with a
-                     default, so the positional empty `LarderInput((), (), (), ())` of `_larder_parts`' head builds;
+                     default, so the positional empty `LarderInput((), (), (), ())` of `_larder_parts`' head builds. A third value, `"home_seat"`
+                     (ED-SE-0066, J1 option B): `through` on each ladder cut at the nearest seated rung strictly above the home;
+      * `seated`  -- the rungs at which some Office sits (`world_q.seated_rungs`), read only under `walk == "home_seat"`, else `()` (the other
+                     walks read the ladder uncut);
       * `order`   -- B12b.39: the cohort pids in the season's DRAWN order (`world_q._larder_order`), the order the units a short rung's
                      proportional shares leave over go out in, one each. `()` (the default, the control) is host order."""
     weights: tuple
@@ -1402,6 +1405,7 @@ class LarderInput:
     stores: tuple
     walk: str = "first"
     order: tuple = ()
+    seated: tuple = ()
 
 
 @dataclass(frozen=True)

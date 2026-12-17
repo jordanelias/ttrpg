@@ -1585,7 +1585,9 @@ def test_cr100_arm_1_an_unaware_person_is_stamped_what_the_witness_is(monkeypatc
     # one stamp carried by both stamps is kept once (the witness's own-ledger stamp and the within-stamp name the same ids)
     _switch(monkeypatch, w, True)
     both = W.questions_for(w, seen, flows=flows)[0]
-    assert sorted(i for i, _ in both.classes if i in want).count("S") == 1 and _carried(both) == set(want)
+    # S-R04.c6.01 (H-1347): a settlement is ALSO stamped `Haven` (`move`'s class), so `S` appears once PER CLASS; "kept once" is read per (id, class) pair
+    pairs = [c for c in both.classes if c[0] in want]
+    assert len(pairs) == len(set(pairs)) and pairs.count(("S", "Rung")) == 1 and _carried(both) == set(want), pairs
     revert_cr100(monkeypatch, w)
 
 

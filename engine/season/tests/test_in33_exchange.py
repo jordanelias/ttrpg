@@ -218,6 +218,7 @@ def test_in33_c_a_question_naming_a_stores_claim_binds_no_kind_and_a_market_read
     market = Question("q:in33k", "claim_landed", ("S",), about="c_in33", classes=(("S", "Market"),))
     (ex,) = [x for x in opening_set(p, View("p_low", [], w.fixtures.get("view_k")), market, w.fixtures) if x.verb == VERB]
     assert (ex.operands["kind"], ex.operands["return_kind"]) == (w.fixtures.get("default_store_kind"), back)
+    p.ledger.append(Claim(id="c_in33h", holder="p_low", subject="Hh", predicate=f"stores:{w.fixtures.get('default_store_kind')}", value=5, when=0, source="seen", confidence=1, visibility="own"))   # B11F1.09: `transfer` gives only from a rung his ledger holds stock of
     needy = Question("q:in33k", "claim_landed", ("S",), about="c_in33", classes=(("S", "Needy"),))
     again = opening_set(p, View("p_low", [], w.fixtures.get("view_k")), needy, w.fixtures)
     assert [x for x in again if x.verb == "transfer"] and not [x for x in again if x.verb == VERB], "control"
