@@ -387,7 +387,7 @@ def focus_tags(log, act_of: dict, account_rows) -> dict:
     out: dict = {}
     for cid, a in _deposited_from(log, act_of, source):
         tag = SOURCE_TAG[source[cid]]
-        if _TAG_RANK[tag] < _TAG_RANK.get(out.get(a.id), 9):
+        if _TAG_RANK[tag] < _TAG_RANK.get(out.get(a.id), len(_TAG_RANK)):
             out[a.id] = tag
     return out
 
