@@ -118,7 +118,7 @@ moves:
   - {code: XE,   name: Leader executed,         verbs: [fight, determine],        kinds: [person.died],                                     needs: [side], ends: 5}
   - {code: PU,   name: Punishment,              verbs: [arrest, raze, determine],         kinds: [arrest.made, rung.razed, matter.determined],       needs: [side], ends: 3}
   - {code: PC,   name: Penalty on place,        verbs: [requisition, issue, raze],        kinds: [requisition.taken, dispensation.issued, rung.razed], needs: [side], ends: 12}
-  - {code: XP,   name: Trouble persists,        verbs: [],                                kinds: [],                                                 needs: [context], gap: "defined by later risings the dossier links; a reading over the log, not a verb", ends: 20, terminal: false}
+  - {code: XP,   name: Trouble persists,        verbs: [],                                kinds: [],                                                 needs: [context], reading: "a strand of the world reading LAPSED at the end of a season (`world_q.strand_state`: held by no living person, no restraint, war or docketed matter among its parties, silent for `Fixtures strand_lapse` seasons) that holds a new move by the end of the next (`harness/storybar.py::life_summary`'s `revived_lapsed`); counted per realm over its seasons, and no Event is emitted: the study's later linked trouble is read off the log, not produced [ASSUMPTION; Jordan to correct; revert: restore `gap`]", ends: 20, terminal: false}
 
 # THE STUDY'S 16 DRAWN LINKS (CR-76). `a` -> `b`: the study draws an arrow when `b` follows `a` within the next 3 moves (NOTE and
 # OTH skipped) more often than in a within-case shuffle (lift 1.75 and support 6 cases); `tier` is robust (thick arrow: held in at

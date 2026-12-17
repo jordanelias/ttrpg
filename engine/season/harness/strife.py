@@ -929,11 +929,13 @@ def measure(seasons: int, seeds: tuple, strands: bool = False) -> dict:
     figures: dict = {}
     for s in seeds:
         w = build_realm(s)
-        populated.run(seasons, s, w=w)
+        life: list = []
+        populated.run(seasons, s, w=w, on_season=lambda w_: life.append(SB.strand_life(w_)))
         rd = readers_for(w)
         for e in w.log:
             count_event(e, rd, seen, act, residue)
         act[("SH", None)] += len(natural_shocks(w))       # B21s.01: the one reading no Event carries
+        act[("XP", None)] += sum(r["revived_lapsed"] for r in SB.life_summary(life))    # B51.05: XP, trouble persists -- a strand lapsed at a season's end that moves again by the next (a reading over the log)
         if strands:
             figures[s] = {}
             block += strands_block(w, s, numbers=figures[s])

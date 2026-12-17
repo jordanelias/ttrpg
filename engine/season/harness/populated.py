@@ -169,8 +169,10 @@ def census(w: World) -> dict:
             "settlement_motion": settlement_motion(w, next_draw, hunger_bands)}
 
 
-def run(seasons: int = 1, seed: int = 0, cap: int | None = None, w: World | None = None) -> dict:
+def run(seasons: int = 1, seed: int = 0, cap: int | None = None, w: World | None = None, on_season=None) -> dict:
     """Build it and tick it. Returns the census plus what the season did.
+
+    `on_season(w)`, `None` by default (the run as it was), is called after each season's `d.season`: a reader's seam (`harness/strife.py::measure` takes a `strand_life` snapshot through it).
 
     `w` takes a world ALREADY BUILT, for a caller that wants to report on the build before the
     season runs -- `main` below is the one, and without this it built the whole realm twice
@@ -187,6 +189,8 @@ def run(seasons: int = 1, seed: int = 0, cap: int | None = None, w: World | None
     for _ in range(seasons):
         d.season(ch, question=None,
                  contest_max_depth=w.fixtures.get("contest_max_depth"))
+        if on_season is not None:
+            on_season(w)
     out = census(w)
     out["acts"] = len(d.resolved)
     out["actors"] = len({a.actor for a in d.resolved})

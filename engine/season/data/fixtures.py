@@ -1424,6 +1424,18 @@ DEFAULT_FIXTURES = Fixtures(
     # [ASSUMPTION; medium; Jordan to correct; revert: never]
     # [JUSTIFIED: engine/season/hole_register.yaml H-356 -- the docket lapse rule; the observable rules THAT a held matter lapses visibly, and no document gives the number of seasons, so it is injected and swept 2 / 4 / 8]
     docket_lapse=4,                    # `H-356`, swept None (control) / 2 / 4 (SHIPPED) / 8
+    # `H-1159` (v16 B51.05; J-2). HOW MANY SEASONS A STRAND OF THE WORLD READING MAY BE SILENT, HELD BY NO LIVING PERSON AND WITH NO RESTRAINT, WAR OR DOCKETED MATTER AMONG ITS PARTIES LIVE, BEFORE IT
+    # LAPSES: `queries/world_q.py::strand_state` reads `lapsed` and `strand_ended` reads it as ended, beside `concluded`. The count runs from the strand's last move (a person's act: a new move resets it).
+    # `None` is the CONTROL and the REVERT: no strand lapses. `4` is SHIPPED, `docket_lapse`'s own length. A season count, a number of seasons: no unit is hidden in it.
+    # [ASSUMPTION; medium; Jordan to correct; revert: strand_lapse=None]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-1159 -- the strand lapse count; J-2 rules that a strand lapses and no document gives the number of seasons, so it is injected and swept None / 2 / 4 / 8]
+    strand_lapse=4,                    # `H-1159`, swept None (control, the revert) / 2 / 4 (SHIPPED) / 8
+    # `H-1160` (v16 B51.10; R-12, R-27). A PERSON AT OR UNDER THE LOWEST BODY BAND IS NOT OFFERED A CONTEST HE WOULD START: `decision/options.py::_opening_set` drops every row contested against
+    # its subject (`VerbRow.contested_against_subject`) for a person whose own `body` stands at or under `band_floors.body.withdrawal_only`. A wound already changes how many scenes he gets
+    # (`decision/budget.py`); this changes which acts he is offered. False is the CONTROL and the REVERT: every person is offered the whole table as before.
+    # [ASSUMPTION; medium; Jordan to correct; revert: body_band_offers=False]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-1160 -- the lowest body band's offer; R-12 rules that a wound narrows what is offered and names no band, so the lowest floor of the one body table is read]
+    body_band_offers=True,             # `H-1160`, swept False (control, the revert) / True (SHIPPED)
     # `H-414` (B04.22). HOW MUCH A CONFERRER'S VIEW OF A CANDIDATE WEIGHS IN WHOM HE SEATS: the weight on the `fit` term
     # `decision/choose.py::score_terms` reads over a seating row's `to` (his regard for the candidate, and the skill his
     # own ledger holds of him where the seat's row names one). `0.0` is the CONTROL (shipped before v14 B49.07): the term is exactly
@@ -2359,6 +2371,11 @@ DEFAULT_FIXTURES = Fixtures(
     gathering_band=1 / 3,             # [JUSTIFIED: hole_register.yaml H-1151, B51.11 -- a third of the weight under the seat, the design's draft; no document derives it; swept None (control, revert) / 1/3 (SHIPPED, R-16) / 1/2]
     gathering_join=0.5,               # [JUSTIFIED: hole_register.yaml H-1152, B51.11 (read only while `gathering_band` is set) -- half a deed step, below the 1.0 a petition needs (H-1141): a man joins a gathering on less than he files on; swept 0.25 / 0.5 (SHIPPED) / 1.0]
     gathering_floor=3,                # [JUSTIFIED: hole_register.yaml H-1153, B51.11 (read only while `gathering_band` is set) -- three distinct ledgers, so one heavy cohort alone is no gathering; the design's draft; swept 2 / 3 (SHIPPED) / 5]
+    # v14 B51.15 (R-15b; ED-WR-0024 rule 4): THE HOLDER'S DEFIANCE. A holder whose OWN ledger, within `estimate_window_seasons`, names at least the floor of distinct persons refusing an order or
+    # rising under a seat he holds (`world_q.defiance_known`) carries the occasion `defiance` (`rosters.yaml: occasion_answers.defiance`). SET, it reads `gathering_floor` (3): one value serves
+    # both sides, one ladder for one quantity, so a sweep of `gathering_floor` moves both. `None` is the CONTROL and the REVERT: no defiance occasion. A switch onto a shared value, not a number.
+    # [ASSUMPTION; medium; Jordan to correct; revert: `defiance_floor=None`.]
+    defiance_floor=True,              # [JUSTIFIED: hole_register.yaml H-1701, B51.15 -- the floor is `gathering_floor`'s (H-1153), one value for both sides; swept None (control, revert) / True (SHIPPED, reads 3)]
 )
 
 

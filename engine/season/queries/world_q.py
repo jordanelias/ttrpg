@@ -3442,11 +3442,12 @@ def arrival_entry(w: World, act_id: str, entrant: str, target: str, entrant_fact
 
 
 def open_strands_between(w: World, a: str, b: str) -> int:
-    """D6's first level: how many strife strands of the world reading (`flows_in`) are open (not `concluded`) and have a party of each faction among
+    """D6's first level: how many strife strands of the world reading (`flows_in`) are open (not ended: `strand_ended`, B51.05) and have a party of each faction among
     their parties (`faction_of`). Computed when asked."""
     TRACE.query("open_strands_between", "resolver")
+    known = lazy_known(w)
     return sum(1 for s in flows_in(w).strands
-               if {a, b} <= {faction_of(w, p) for p in s.parties} and not concluded(w, s))
+               if {a, b} <= {faction_of(w, p) for p in s.parties} and not strand_ended(w, s, known))
 
 
 def entry_ending(w: World, act_id: str, entrant: str, target: str, entrant_faction: str, holder_faction: str) -> tuple:
@@ -7695,7 +7696,9 @@ OCCASION_TERMS = (
     "gathering",      # v14 B51.11: the holder enough of the persons under his seat are aggrieved toward, put to the counted only (`_gathered_at`, over `aggrieved_share`)
     "home_away", "whereabouts",                    # B22.06: where a man stands when away from home, and where his ledger puts a person he was told of
     "occupation", "withdrawal", "held",            # B23.04, S-R04.c4.05, B23.17 (below)
-    "party", "restrained", "accused")              # S-R04.c3.02: the accused a docket item names before his bench (`accused_before`); B32.24, B32.25: the persons before his bench (`parties_before`), and those restrained on his seats (`restrained_on_seats`)
+    "party", "restrained", "accused",              # B32.24, B32.25, S-R04.c3.02 (below)
+    "defiance")       # v14 B51.15: the persons the holder's own ledger names as refusing or rising under a seat he holds, their rungs and Sites (`defiance_known`)
+    # S-R04.c3.02: the accused a docket item names before his bench (`accused_before`); B32.24, B32.25: the persons before his bench (`parties_before`), and those restrained on his seats (`restrained_on_seats`)
     # B22.29: the places he may march on (`fields_in_reach`); B12c: the classed terms the material verbs added (each name its producer's noun); B25.05: the petition's matter, its addressees, and a petition held by its addressee
     # B23.17: the rungs he holds (`holdings_of`), which he may give; S-R04.c4.05: the place a beaten man withdraws to (`withdrawals`); B23.04: the places his seat occupies (`places_occupied`)
 # v14 B48.02: the roster `rosters.yaml: rosters.occasion_answers` names occasions by these terms, so a key that names none is refused at import.
@@ -8445,7 +8448,11 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None, flows: Opt
              ("withdrawal", withdrawals(w, p)),
              # v14 B21s.03 (D-33; c_famine BS-9 [ASSUMPTION; medium; Jordan to correct; revert: drop the term and `OCCASION_TERMS`' `unrest`]), APPENDED LAST: THE GOVERNORS OF THE TOWN HE
              # HOLDS A SIGN OF UNREST ABOUT (`unrest_governors`: `person_q.stability` below 0 -- the one reader of unrest, fed here), as `Person`; no `occasion_answers` row.
-             ("unrest", unrest_governors(w, p)))
+             ("unrest", unrest_governors(w, p)),
+             # v14 B51.15 (R-15b [ASSUMPTION; medium; Jordan to correct; revert: `defiance_floor=None`, which empties `defiance_known`; delete this term, its `OCCASION_TERMS` name and its
+             # `occasion_answers` row]), APPENDED LAST: THE PERSONS HIS OWN LEDGER NAMES AS REFUSING OR RISING UNDER A SEAT HE HOLDS, past the floor, with their rungs and Sites, as the class
+             # `World.class_of` gives each -- the occasion `defiance`, answered by concession or by force. `()` below the floor, and then the output is byte-identical.
+             ("defiance", defiance_known(w, p)))
     added = tuple(i for _, ids in terms for i in ids)
     # v10 IN-12 step 5 ([ASSUMPTION; medium; Jordan to correct]): AND, LAST, THE PRISONERS HIS SEATS HOLD
     # (`detainees_held`), as `Detainee` -- the restrained-persons class, named here because it is no
@@ -10036,8 +10043,9 @@ def presented(w: World, flows: Flows) -> tuple:
     era = open_era(flows)
     era_refs = frozenset().union(*(m.referents for m in era.moves if m.place in rd.realm))
     by_rung: dict = {}
+    known = lazy_known(w)                          # B51.05: a strand `strand_ended` reads ended (concluded, or lapsed) holds no slot
     for s in flows.strands:
-        if s.rung is not None and not concluded(w, s):
+        if s.rung is not None and not strand_ended(w, s, known):
             by_rung.setdefault(s.rung, []).append(s)
     slots, grouped = {}, {}
     for rung, ss in by_rung.items():
@@ -10301,7 +10309,7 @@ def concluded_known(w: World, p: Person, strand: Strand, rd: Optional[_StrifeRea
 
 
 # B38.64 (`30_WR_C` commit 2): a strand's STATE in the world reading. Landed here, not in the harness, so a loop step may read it (B51.05's lapse).
-STRAND_OPEN, STRAND_CONCLUDED, STRAND_DORMANT = "open", "concluded", "dormant"
+STRAND_OPEN, STRAND_CONCLUDED, STRAND_DORMANT, STRAND_LAPSED = "open", "concluded", "dormant", "lapsed"
 
 
 def held_by_anyone(w: World, strand: Strand, known: dict, rd: Optional[_StrifeReading] = None) -> bool:
@@ -10318,11 +10326,57 @@ def held_by_anyone(w: World, strand: Strand, known: dict, rd: Optional[_StrifeRe
 
 def strand_state(w: World, strand: Strand, known: dict, rd: Optional[_StrifeReading] = None) -> str:
     """`concluded` (the world reading's `concluded`); else `open` when some living person holds an open strand sharing its subject (`held_by_anyone`);
-    else `dormant`: open in the world and held by no one, as a dormant volcano is still there and quiet. A strand that was dormant and gains a move in
-    a later season is REVIVED, a reading across seasons that the instrument takes (`harness/storybar.py::life_summary`), not a state."""
+    else `lapsed` when `_passed_out_of_use` (B51.05: no open referent and silent for `Fixtures strand_lapse` seasons; never at `None`); else `dormant`: open in the world and held
+    by no one, as a dormant volcano is still there and quiet. A strand that was dormant (or lapsed) and gains a move in a later season is REVIVED, a reading across seasons
+    that the instrument takes (`harness/storybar.py::life_summary`), not a state."""
     if concluded(w, strand):
         return STRAND_CONCLUDED
-    return STRAND_OPEN if held_by_anyone(w, strand, known, rd) else STRAND_DORMANT
+    if held_by_anyone(w, strand, known, rd):
+        return STRAND_OPEN
+    return STRAND_LAPSED if _passed_out_of_use(w, strand) else STRAND_DORMANT
+
+
+def _passed_out_of_use(w: World, strand: Strand) -> bool:
+    """B51.05 (J-2): THE TWO CONJUNCTS OF A LAPSE THAT NEED NO PERSON'S READING -- `Fixtures strand_lapse` is set; the strand has NO OPEN REFERENT (`open_referents`, the test `concluded` applies, called
+    and not copied: no live restraint on a party, no `at_war` among their factions, no docketed matter on its referents); and its LAST MOVE is `strand_lapse` or more seasons old (`Event.emitted_at`
+    against `w.tick`; the count starts at the last move and a new move resets it). `strand` is of the world reading (`flows_in(w)`), whose `Move.index` is a position in `w.log`.
+    A last move the log does not hold at that index (a hand-planted strand) has no beginning to count from and does not lapse: an unknown age is not an old one (`lapsing_items`' precedent).
+    The third conjunct, that no living person holds it (`held_by_anyone`), is the caller's: it is the dear one."""
+    lapse = w.fixtures.get("strand_lapse")
+    if lapse is None:
+        return False
+    last = max(strand.moves, key=lambda m: m.index)
+    if not 0 <= last.index < len(w.log) or w.log[last.index].id != last.event:
+        return False
+    return w.tick - w.log[last.index].emitted_at >= lapse and not open_referents(w, strand.parties, strand.referents)
+
+
+def lazy_known(w: World) -> Callable:
+    """`strand_ended`'s `known` for a loop over strands (B51.05): a zero-argument reader of `{person id: flows_known(w, p)}` that builds it on its first call and keeps it for the loop's own
+    life, so a loop whose strands never reach the held-by-anyone test (none lapsed: always, at `strand_lapse` `None`) reads no person."""
+    box: list = []
+
+    def get() -> dict:
+        if not box:
+            box.append({pid: flows_known(w, p) for pid, p in w.persons.items()})
+        return box[0]
+    return get
+
+
+def strand_ended(w: World, strand: Strand, known=None, rd: Optional[_StrifeReading] = None) -> bool:
+    """B51.05 (J-2): HAS A STRAND OF THE WORLD READING ENDED -- `concluded`, or `lapsed` (`strand_state`'s two ended states): THE ONE PREDICATE THE PRESENT-TENSE READERS OF A STRAND'S OPENNESS CALL
+    (`presented`'s slot, `flow_stakes_within`'s concluded test). `known` is `{person id: flows_known(w, p)}` or a zero-argument reader of it (`lazy_known`); `None` builds it here, when a lapse is
+    reached. Cheap conjuncts first: a strand `concluded`, or one that has not passed out of use, never reads a person. `era_turns` does not call it: it replays by index, and who remembered a
+    strand at a past index has no carrier (the stated limit above `era_turns`)."""
+    if concluded(w, strand):
+        return True
+    if not _passed_out_of_use(w, strand):
+        return False
+    if known is None:
+        known = lazy_known(w)
+    if callable(known):
+        known = known()
+    return not held_by_anyone(w, strand, known, rd)
 
 
 def flow_stakes(w: World, p: Person, classes: frozenset = FLOW_STAKE_CLASSES) -> tuple:
@@ -10375,7 +10429,8 @@ def flow_stakes_within(w: World, p: Person, flows: Flows, classes: frozenset = F
     referents and parties, through `_stakes_of`, as `flow_stakes` reads a strand of his own. Reads the log through `flows` and no ledger, so a person who has heard of nothing
     is stamped what a witness is (the within half of L5). Resolver-side and read-only; applies to every person alike (ID-17): the inputs are containment, the log and the closed class set."""
     rd = _StrifeReading(w)
-    return _stakes_of(w, p, within_stamped(w, rd, flows, p.id), lambda s: concluded(w, s), classes)
+    known = lazy_known(w)                          # B51.05: the concluded test is `strand_ended` (concluded, or lapsed)
+    return _stakes_of(w, p, within_stamped(w, rd, flows, p.id), lambda s: strand_ended(w, s, known), classes)
 
 
 def within_stamped(w: World, rd: "_StrifeReading", flows: Flows, pid: str, shown=None, era=None) -> list:
@@ -10465,6 +10520,36 @@ def _gathered_at(w: World, p: Person, stakes: tuple = ()) -> tuple:
         if share >= band and len(counted) >= floor and p.id in counted:
             out.append(h)
     return tuple(out)
+
+
+#: v14 B51.15: THE DEEDS THAT ARE A DEFIANCE OF A SEAT -- a refusal of a standing order (`compliance.withheld`, the `evade / defy` row's) and a rising (`riot.made`, B38.84's row).
+DEFIANCE_KINDS = (COMPLIANCE_WITHHELD, "riot.made")
+
+
+def defiance_known(w: World, h: Person) -> tuple:
+    """v14 B51.15 (R-15b; ED-WR-0024 rule 4; AX-2): THE HOLDER'S OCCASION, the governing side's symmetric of the gathering. The persons `h`'s OWN ledger, within
+    `recent_claims(h.ledger, Fixtures estimate_window_seasons)`, names as the doers of a `DEFIANCE_KINDS` deed (`person_q.deed_doers`, the one owner of who a ledger names
+    as a deed's doer: the event-kind claim is filed on its actor), each standing in the purview of a seat `h` holds (`state/gate.py::purview_reaches`, the store asked
+    only to gate the id, D-6), then the rungs they stand in (`person_q.containing_rung_of`) and the Sites the same claims name in that purview (a riot's worn Site): ids
+    for the plain `terms`, so `World.class_of` stamps them `Person`, `Rung` and `Site`. It fires only where those distinct persons number at least the floor: `Fixtures
+    defiance_floor` set reads `gathering_floor`, one value for both sides (one ladder for one quantity); `None` (the control and the revert) reads nothing and returns `()`.
+    One holder's own claims, never summed across holders (`tally_reached`'s shape), and windowed, so it falls as his claims age (`holonic` §22.4 clauses 1, 2 not engaged).
+    ⚠ The refusal is read by its doer, not paired to the writ (the anchor claim names the refuser, not the order), so a man in his purview refusing another seat's order counts.
+    [ASSUMPTION; medium; Jordan to correct; revert: `defiance_floor=None`.] Resolver-side and read-only."""
+    fx = w.fixtures
+    if not fx.get("defiance_floor"):
+        return ()
+    seats = [w.offices[t.object] for t in w.seat_holds(h.id) if t.object in w.offices]
+    if not seats:
+        return ()
+    named = deed_doers(recent_claims(h.ledger, fx.get("estimate_window_seasons")), {"kinds": list(DEFIANCE_KINDS)}, h.id)
+    under = lambda rung: rung is not None and any(purview_reaches(w, s, rung) for s in seats)
+    rung = {x: containing_rung_of(w.persons[x]) for x in named if x in w.persons}
+    who = [x for x in named if x in rung and under(rung[x])]
+    if len(who) < (fx.get("gathering_floor") or 1):          # `gathering_floor` is None where a sweep drops it: one defier is then enough
+        return ()
+    homes = tuple(dict.fromkeys(rung[x] for x in who))
+    return tuple(who) + homes + tuple(x for x in named if x in w.sites and under(w.sites[x].rung))
 
 def errands(w: World, p: Person) -> tuple:
     """THE MEN `p` HAS AN ERRAND FOR (v16 S-R04.c2.01, `dispatch`'s occasion; `vacancies`' and `heirs_named`' shape), sorted, each once: for each seat of

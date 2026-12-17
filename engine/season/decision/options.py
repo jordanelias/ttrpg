@@ -196,6 +196,13 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
     # v16 B38.83 (`U5d_SE` edit 2; A-56, `04` §A.1 T-l; `Fixtures cohort_moves_on`): A COHORT FORMS ONLY THE HEAVY MOVES (`rosters.yaml: cohort_moves`) -- `Person.is_cohort`,
     # the one owner of the test, read at its second site: no type test, no person id, no field added. Off (the control) the cohort is offered the whole table.
     cohort_only = bool(fx.get("cohort_moves_on")) and p.is_cohort
+    # v16 B51.10: STRICTLY UNDER the lowest body band's floor (the card reads "at or under"; revert: `<=`) [ASSUMPTION; medium; Jordan to correct]: `loop/matter.py` reads the same floor as
+    # `body < floor` for the famine's thinning, `bands_below` counts floors strictly below, and `budget.py` puts a body AT the floor in the band; and a rioter put down lands exactly on
+    # the floor (`_eff_riot`), so `<=` would bar a put-down rising from rising again.
+    wounded_out = False
+    if fx.get("body_band_offers"):
+        floor = ((fx.get("band_floors") or {}).get("body") or {}).get("withdrawal_only")
+        wounded_out = floor is not None and p.body < floor
     for verb, row in sorted(VERB_TABLE.items()):
         if verb in withheld or (cohort_only and verb not in COHORT_MOVES):
             continue
@@ -205,6 +212,10 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
         if verb in LIE_VERBS and not fx.get("lie_offered"):
             continue
         if not person_side_eligible(p, row):
+            continue
+        # v16 B51.10 (R-12, R-27; `Fixtures body_band_offers`): AT OR UNDER THE LOWEST BODY BAND A PERSON IS NOT OFFERED A CONTEST HE WOULD START -- a row contested against its subject. His own `p.body`
+        # against `band_floors.body.withdrawal_only` (`loop/matter.py`'s label); no World read. Off (the control) the whole table is offered.
+        if wounded_out and row.contested_against_subject():
             continue
         # v9 PC-06 K-3 (`H-85`): A ROW WHOSE CELL ASKS THE ACTOR'S OWN STATE FORMS ONLY WHERE HIS OWN
         # STATE ADMITS IT -- `thread_read`'s Thread Sensitivity gate, read off the cell's stems
