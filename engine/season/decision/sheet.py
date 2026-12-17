@@ -501,7 +501,7 @@ def _asked_rows(p: PersonInterior, v: View) -> tuple:
     mine = {c.id: c for c in p.ledger}
     index = _story_index(p, v)
     return tuple(AskedRow(q, mine.get(q.about), q.occasions[0][1] if q.occasions else None, q.mandatory,
-                          next((row.id for row, s in index if (s.referents | s.subject) & set(q.referents)), None)) for q in v.questions)
+                          next((row.id for row, s in index if (s.referents | s.subject) & set(q.asked_about())), None)) for q in v.questions)
 
 
 @dataclass(frozen=True)

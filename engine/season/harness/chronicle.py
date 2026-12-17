@@ -529,7 +529,7 @@ def tell(w, act_of: dict, chain, focus: Optional[str] = None, t: Optional[Tellin
       * ERA: the era holding the act's FIRST Event, named by `telling.yaml`. The world's (`world_q.flows_in(w).eras`): the Event is in the era whose moves hold it, else in the last era
         opened at or before its place in the log (`Era.opened_by`; `None` opens before the log); the standing and holder are the era's `rule`, the condition its first of `conditions`, the regard
         `indifferent` (nobody regards the holder here); the year is the year of the act's tick. Under `focus`: the focalizer's own marker at that tick (`decision/sheet.py::marker`, which reads
-        `person_q.era_known`), over his ledger as it stood then (claims up to the `(when, lap)` of his last claim of the act's Events at that tick) and the strands it holds, so he names the era as he held it, a head seat he has heard of none
+        `person_q.era_known`), over his ledger as it stood then (claims up to the `(when, lap)` of his last claim of the act's Events at that tick) and the strands it holds, so he names the era as he held it (the person's stance, and so the regard band, is the run's end: a limit), a head seat he has heard of none
         reading `unknown`;
       * STORY: the world's strand (`flows_in(w).strands`) holding one of the act's Events, named by `telling.yaml`; `""` where none does. Under `focus`: his own (`world_q.flows_known`) holding a
         claim of one of them (`_deposited_from`);

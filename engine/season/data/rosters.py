@@ -2464,7 +2464,7 @@ def _sovereign_faction() -> Optional[str]:
 #: v12 B21d.06: THE SOVEREIGN'S FACTION, by name (`_sovereign_faction`); `world_q.faction_prop_id` gives its creed.
 SOVEREIGN_FACTION = _sovereign_faction()
 #: THE HEAD SEATS, the realm's FIRST (the sovereign faction's, `world_q.realm_head_seat`'s fallback), then the others sorted: the one tuple a View's `head_seats` carries, in the order
-#: `person_q.era_seat` reads it (the first seat he holds a `held_by` claim on), so a person who believes a Church seat and the throne held reads the realm's head, as the world's own era does.
+#: `person_q.era_seat` reads it (the first seat he holds a `held_by` claim on), so a person who believes a Church seat and the throne held reads the realm's head, as the world's own era does. [ASSUMPTION: a person who has heard only of another faction's head seat reads that holder as the era, standing `held` (B38.58's `era_known` contract; narrowing to the realm seat alone would read `unknown` there): kept as built, tagged.]
 HEAD_SEATS = tuple(dict.fromkeys((*([HEAD_SEAT[SOVEREIGN_FACTION]] if SOVEREIGN_FACTION in HEAD_SEAT else []), *sorted(set(HEAD_SEAT.values())))))
 
 
