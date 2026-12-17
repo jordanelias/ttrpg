@@ -327,7 +327,14 @@ def cells_for(troop_type: str, troops: float, depth: Optional[int] = None, width
     if (arm or dep['arm']) == 'cap' and depth is None and width is None:
         return {'concentration': float(cell_cap_for(troop_type))}
     d = depth or _troops.depth_of(troop_type)
-    return {'width': width or max(1, round(troops / (d * dep['cell_troops']))), 'depth': d}
+    w = width or max(1, round(troops / (d * dep['cell_troops'])))
+    room = _MAX_COL - _MIN_COL + 1
+    if width is None and depth is None and w > room:
+        # A body wider than the field (an army mustered at build, B22.32, can be tens of thousands of one type) is laid `room` files wide and as many
+        # rows deep as its cells need, where it would raise in `Unit.__post_init__`: degrade, don't crash (the rule `_centered_line_cols` keeps).
+        # A unit that names its own `width` or `depth` is its row's choice and is not changed.
+        d, w = math.ceil(d * w / room), room
+    return {'width': w, 'depth': d}
 
 
 def _spec_for(sf: UnitRow, strategy: str) -> dict:
