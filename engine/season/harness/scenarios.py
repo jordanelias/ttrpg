@@ -55,7 +55,7 @@ from engine.dice_engine.dice_engine import DEGREE_LABEL, Degree
 from ..seam import Resolution
 from ..decision.sheet import DevelopmentSheet, creation_sheet, development_space, seat as bind_seat, take_ranked
 from ..boot.chooser import chooser
-from ..boot.realm import build_realm, place_person, seed_goals
+from ..boot.realm import build_realm, draw_tension, place_person, seed_goals, with_tension
 from ..gaps import Forbidden
 from ..loop.driver import SeasonDriver, mint_token, resolvable_verbs
 from ..queries import world_q
@@ -63,7 +63,7 @@ from ..state.attribution import actor_of, anchor_of, causing_act, event_by_id, l
 from ..state.carriers import Act, Claim, Office, Proposition, Question, Rung, Tenure, generated_attributes
 from ..state.gate import DISPOSABLE_KINDS, UNDECLARED_DISPOSAL
 from ..state.ids import H, draw_factory
-from ..state.world import SnapshotRefused, World, decode
+from ..state.world import SnapshotRefused, World, decode, snapshot_world_seed
 from .flat_fold import flat_fold, flat_fold_fixtures, journeys_arrive_here      # the one place a world asks for the flat fold; `trail_world` is built at it
 from . import probes as P
 from . import valley                                      # the `valley` row's own module; it reaches `run` below by a function-local import
@@ -184,12 +184,17 @@ def resume(snapshot: bytes, seasons: int, pick: Optional[Callable[[DevelopmentSh
     `tie` and `ask` are `run`'s, forwarded to `_play` as `run` forwards them (`None` for each, the default, is the first continuation and the first question).
     The returned dict is `run`'s; its `premise` is the acts the snapshot held, so the run's own are the others, and `seasons` counts those played since the resume.
     `fixtures` is forwarded to `decode`: the fixtures the saved world was built under, which the snapshot holds only as a digest. Left `None`, the two a scenario row
-    builds under are tried in turn: `DEFAULT_FIXTURES` (every hand-built row), then `REALM_FIXTURES` (`life`: `build_realm(seed)`, uncapped), so a client need not know which
+    builds under are tried in turn: `DEFAULT_FIXTURES` (every hand-built row), then `REALM_FIXTURES` (`life`: `build_realm(seed)`, uncapped) bare and then swept with the tension its snapshot's `world_seed` draws (`boot/realm.py::with_tension`), so a client need not know which
     row it saved; a snapshot neither accepts comes back as the first's `SnapshotRefused("fixtures_digest", ...)`."""
     got = decode(snapshot, DEFAULT_FIXTURES if fixtures is None else fixtures)
     if fixtures is None and isinstance(got, SnapshotRefused) and got.reason == "fixtures_digest":
-        again = decode(snapshot, REALM_FIXTURES)
-        got = again if not isinstance(again, SnapshotRefused) else got
+        # `life`'s world carries its drawn tension's rows in its own fixtures (B47.08), a function of the seed the snapshot holds: the third try is `REALM_FIXTURES` so swept.
+        seed = snapshot_world_seed(snapshot)
+        for tried in (REALM_FIXTURES, None if seed is None else with_tension(REALM_FIXTURES, draw_tension(seed))):
+            again = None if tried is None else decode(snapshot, tried)
+            if again is not None and not isinstance(again, SnapshotRefused):
+                got = again
+                break
     if isinstance(got, SnapshotRefused):
         return got
     w, name = got

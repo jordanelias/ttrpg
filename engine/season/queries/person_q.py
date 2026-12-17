@@ -270,24 +270,43 @@ def _deed_grievance(p: Person, referent: str, scar_shift: float, sworn_bond: flo
     `teller_weight`. LIMIT, inherited (B11.02 §10 (4)): two deeds of one kind by `referent` are one triple.
     B28.05 (S1-D §2): a claim's wrong is multiplied by its forgiveness factor (`attributed_deeds`' `mark`, as `deeds_judged` reads it), so a deed
     forgiven at an ending band is no wrong and the dispute ends, and a deed of the same kind done after the mark is a wrong in full."""
+    total = 0.0
+    for _claims, weight in _deed_wrongs(p, referent, scar_shift, sworn_bond, counterparty_arm, hold, mass, confidence_default, kin_bond, tick, decay):
+        total += weight
+    return total
+
+
+def dispute_grounds(p: Person, referent: str, scar_shift: float = 0.0, sworn_bond: float = 0.0, counterparty_arm: Optional[str] = None,
+                    hold: str = _CONTROL_SCAR_HOLD, mass: float = _CONTROL_SCAR_MASS, kin_bond: float = 0.0, fade: tuple = (0, 0)) -> tuple:
+    """B28.38 (v14 D-23; c_feud BS-8): THE GROUNDS OF `p`'s DISPUTE WITH `referent` -- one claim id per distinct deed triple `holds_dispute` counts
+    as a wrong (`_deed_wrongs`, the one walk, at its weigh), the triple's first claim in ledger order, so a deed told him twice is one ground. Empty
+    exactly where `holds_dispute` is False at the same `fade` (B51.08: `grievance_fade(fx, tick)`, as `holds_dispute` takes it). `_eff_challenge`
+    writes it into the challenge it mints (`grounds`). Person-side (AX-2)."""
+    return tuple(claims[0].id for claims, weight in
+                 _deed_wrongs(p, referent, scar_shift, sworn_bond, counterparty_arm, hold, mass, _CONTROL_CONFIDENCE, kin_bond, *fade) if weight > 0.0)
+
+
+def _deed_wrongs(p: Person, referent: str, scar_shift: float, sworn_bond: float, counterparty_arm: Optional[str], hold: str, mass: float,
+                 confidence_default: float, kin_bond: float = 0.0, tick: int = 0, decay: int = 0):
+    """`_deed_grievance`'s walk (B28.38 split it out, unchanged): `(claims, wrong · support)` for each distinct deed triple whose wrong is above
+    zero, in ledger order of its first claim, each claim's confidence read at `(tick, decay)` (B51.08, `_deed_grievance`'s docstring). Its two
+    readers are the sum (`_deed_grievance`) and the grounds (`dispute_grounds`)."""
     groups: dict = {}
     factors: dict = {}
     for c, factor in attributed_deeds(p.ledger, referent, forgiven_since(p, referent)):
         groups.setdefault((c.subject, c.predicate, c.value), []).append(c)
         factors[id(c)] = factor
     if not groups:
-        return 0.0
+        return
     axis_w = projected_axes(p, scar_shift, hold=hold, mass=mass)
     seen_of = functools.cache(lambda: _seen_index(p.ledger))
     held = {t.object for t in p.tenures if t.kind == "hold" and t.live}
     reader = LedgerReader(p.ledger, lambda c: min(1.0, present_confidence(c.confidence, c.when, tick, decay) / confidence_default))
-    total = 0.0
     for (subject, kind, _value), claims in groups.items():
         patient = p.id if kind in PAIRED_KINDS and subject in held else None
         wrong = max(max(0.0, 0.0 - deed_steps(p, axis_w, c, sworn_bond, counterparty_arm, seen_of, patient=patient, kin_bond=kin_bond)) * factors[id(c)] for c in claims)
         if wrong:
-            total += wrong * reader._support(claims)[0]
-    return total
+            yield claims, wrong * reader._support(claims)[0]
 
 
 class GrievanceParts(NamedTuple):

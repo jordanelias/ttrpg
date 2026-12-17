@@ -59,7 +59,7 @@ def test_an_unauthored_actor_reads_nothing_describable():
 def test_the_roster_is_the_five_and_engages_only_rostered_concerns():
     assert descriptors.HERITAGES == ("northern_einhir", "central_einhir", "southern_einhir", "altonian",
                                      "schoenlander")
-    assert descriptors.HERITAGE_ENGAGES == {SOUTH: "einhir", "altonian": "altonia"}
+    assert descriptors.HERITAGE_ENGAGES == {SOUTH: "einhir", "altonian": "altonia", "schoenlander": "altonia"}   # the last: CR-107, B11F1.05
     assert set(descriptors.HERITAGE_ENGAGES) <= set(descriptors.HERITAGES)
     assert set(descriptors.HERITAGE_ENGAGES.values()) <= set(descriptors.AFFILIATION_CONCERNS)
 

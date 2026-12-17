@@ -25,7 +25,7 @@ _GEO = yaml.safe_load(open(files.GEOGRAPHY_YAML, encoding='utf-8'))
 _FIELD = MassBattleInput(weights=((3.0, 2.0), (4.0,)), territory="T9", fort_level=1.0, stances=(-1.0, 0.5),
                          walls_dr=None, origin=None, geography=_GEO,
                          condition_scale=1000)
-_LEGACY = dict(PER_CELL=False, FIELD_MOVEMENT=False, MB_NODE_COHESION=False, MB_FRICTION=False)
+_LEGACY = dict(PER_CELL=False, FIELD_MOVEMENT=False, MB_NODE_COHESION=False)
 
 
 def _digest(resolve, **kw):
@@ -52,7 +52,7 @@ def test_a_variant_engine_resolves_the_field_its_config_describes():
     with variant.built(legacy) as cfg_mod:
         engine = importlib.import_module('modules.mass_battle.massbattle')
         assert engine is not massbattle and cfg_mod is not config
-        assert cfg_mod.PER_CELL is False and cfg_mod.MB_FRICTION is False and config.PER_CELL is True
+        assert cfg_mod.PER_CELL is False and config.PER_CELL is True
         assert engine._config.DEFAULT == legacy
         moved = _digest(engine.resolve_field, cfg=legacy)       # the variant's own resolve_field takes the config it was built from
         with pytest.raises(ValueError):
@@ -68,8 +68,8 @@ def test_the_variant_reader_takes_a_workbench_scripts_variables():
     """The module is deaf to the process (the subprocess falsifier is in test_field_golden_pins); the variant reader is not:
     `cfg_from_environ` is how a workbench script turns its caller's variables into a config, and `SIGMA_HEAD` is the one
     field whose variable is not its own name."""
-    flipped = variant.cfg_from_environ({'PER_CELL': '0', 'SIGMA_HEAD': '0', 'LANCHESTER_DENSITY_REF': '5', 'MB_VOLLEYS_START': '7', 'JUNK': 'x'})
-    assert (flipped.PER_CELL, flipped.SIGMA_HEAD_ENABLED, flipped.LANCHESTER_DENSITY_REF, flipped.MB_VOLLEYS_START) == (False, False, 5.0, 7.0)
-    assert dataclasses.replace(flipped, PER_CELL=True, SIGMA_HEAD_ENABLED=True, LANCHESTER_DENSITY_REF=config.DEFAULT.LANCHESTER_DENSITY_REF,
+    flipped = variant.cfg_from_environ({'PER_CELL': '0', 'SIGMA_HEAD': '0', 'MB_VOLLEYS_START': '7', 'JUNK': 'x'})
+    assert (flipped.PER_CELL, flipped.SIGMA_HEAD_ENABLED, flipped.MB_VOLLEYS_START) == (False, False, 7.0)
+    assert dataclasses.replace(flipped, PER_CELL=True, SIGMA_HEAD_ENABLED=True,
                                MB_VOLLEYS_START=config.DEFAULT.MB_VOLLEYS_START) == config.DEFAULT   # nothing else moved
     assert variant.cfg_from_environ({}) == config.DEFAULT

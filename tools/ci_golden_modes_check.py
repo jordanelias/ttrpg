@@ -71,10 +71,9 @@ FIELD_PINS = {
     # flipped -- an ambient ROUT_CASCADE_FRAC in the runner must produce a named red, not a silent
     # check against a superseded value.
     'ROUT_CASCADE_FRAC': '0.6', 'REFORM_CHECK_ENABLED': '0',
-    'MB_CONVERGENCE_NORM': '1', 'MB_CELL_DAMAGE': '0', 'MULTI_SIDE_SHOCK': '0.5',
+    'MB_CELL_DAMAGE': '0', 'MULTI_SIDE_SHOCK': '0.5',
     'OCTAGON_LOCAL_REACH': '2.0', 'FACING_REACTION_TICKS': '2',
     'LANCHESTER_ENABLED': '1',
-    'LANCHESTER_DENSITY_REF': '100',
     'MB_VOLLEY_DENSITY_ENABLED': '1', 'MB_VOLLEY_DENSITY_REF': '80',
     'MB_VOLLEY_DENSITY_FLOOR': '0.5', 'MB_VOLLEY_DENSITY_CAP': '2.0',
     'CASUALTY_SCALE': '4',   # unreachable while LANCHESTER_ENABLED=1; defense-in-depth
@@ -91,10 +90,8 @@ FIELD_PINS = {
     'MB_WHEEL': '1', 'MB_ENVELOP_PATH': '1', 'MB_SWEEP': '1',
     # Critic-pass additions (2026-07-29): default-inert but REACHABLE at these pins —
     # an ambient flip produces a loud spurious red, so pin them for hermeticity.
-    # (MB_FRICTION enabling shifts the RNG stream — orchestration.py's own comment;
-    # MB_INTENT_RESOLUTION is live via the battery's stance='hold' rows; MB_CLOSE_RANKS
+    # (MB_INTENT_RESOLUTION is live via the battery's stance='hold' rows; MB_CLOSE_RANKS
     # via the PER_CELL lifecycle; MB_TROOP_DENSITY_CAP via the cavalry rows.)
-    'MB_FRICTION': '0', 'MB_FRICTION_SIGMA': '1.1',
     'MB_INTENT_RESOLUTION': '0', 'MB_CLOSE_RANKS': '0', 'MB_TROOP_DENSITY_CAP': '0',
     # [ED-MB-0059, 2026-07-29] Same-side cell exclusion. Default ON, and STRONGLY digest-moving on
     # the two field modes (it is a no-op on the legacy-lattice modes — the pass lives inside

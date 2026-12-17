@@ -22,9 +22,6 @@
   "shipped": {},
   "all_on": {
    "MB_SUPPORT_RANK_CAP": "1"
-  },
-  "diagnostic_no_friction": {
-   "MB_FRICTION": "0"
   }
  },
  "scenarios": [

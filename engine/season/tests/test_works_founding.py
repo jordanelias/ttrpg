@@ -903,6 +903,25 @@ def test_in28_a_plan_with_no_price_is_refused_and_body_is_among_them():
         assert _kinds(out) == [want], (plan, _kinds(out))
 
 
+def test_c6_an_unpriced_found_says_so_on_its_refusal_and_a_poor_rung_does_not():
+    """S-R04.c6.01 (three refusals say why): a `found` of a plan no `works_cost` row prices is refused (`found.refused`) and the Event carries the reason -- the works
+    named, `priced` False -- beside the reads that admitted it, which the trace alone did not say to a witness. CONTROL: the same act on a priced plan whose rung cannot pay is
+    refused too, and carries no such read, so the read is the unpriced case's and not every `found`'s."""
+    w, d = _world()
+    cost = w.fixtures.get("works_cost")
+    assert "settlement" not in cost and "hearth" in cost
+    _declare(w, d, "ws", "settlement", "D")
+    unpriced = _fold(w, d, _found("a:ws", "ws"))
+    assert _kinds(unpriced) == ["found.refused"], _kinds(unpriced)
+    assert [(o.subject, o.value) for e in unpriced for o in e.observed if o.predicate == "priced"] == [("ws", False)], unpriced[0].observed
+    (kind, _amount), = cost["hearth"].items()
+    w.fixtures = w.fixtures.sweep("works_cost", {**cost, "hearth": {kind: _store(w, SETTLEMENT, kind) + 1}})
+    _declare(w, d, "wp", "hearth", SETTLEMENT)
+    poor = _fold(w, d, _found("a:wp", "wp"))
+    assert _kinds(poor) == ["found.refused"], _kinds(poor)
+    assert not [o for e in poor for o in e.observed if o.predicate == "priced"], poor[0].observed
+
+
 # ---------------------------------------------------------------------------------------------
 # B12c.26 -- A SKILL'S RATE ON AN UNTESTED MAGNITUDE (`07_SE_capability_rate_B` §4 (a), (c); D-U1-09)
 # ---------------------------------------------------------------------------------------------

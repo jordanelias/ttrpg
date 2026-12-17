@@ -294,10 +294,15 @@ def fight_round(inp: DuelRoundInput, rng: Draw, deciders=None, *, cfg: Optional[
                  else tuple(c for c in (A, B) if c.label in inp.switch))
     if inp.switch is not None and (set(inp.switch) - {a_id, b_id} or any(c.secondary is None for c in switching)):
         raise ValueError(f"`switch` names {inp.switch!r}: each must be one of {fi.claimants!r} and carry a secondary")
+    # THE OPENER'S EDGE (B37.15, `UPR` §6 edit 4; A-101's round): `fighters.opener_edge`, a `LEVEL_SIGMA` level, is the FIRST claimant's (the act's
+    # actor, `combat_input` puts him first) and is handed to the fight's first round only -- `inp.round`, the index `fight`'s loop carries -- as his
+    # σ, through the one level conversion (`levels_to_net_sigma`); `engagement` spends it on his first exchange. Any other round, or `None`, hands none.
+    edge = None if fi.opener_edge is None or inp.round != 1 else (A, levels_to_net_sigma((fi.opener_edge,)))
     trace: list = []
     with wrapper.traced(trace.append):
         loser, closed, ended_by, wounds0 = wrapper.play_round(A, B, wrapper.keyed_first(A, B, rng), cfg, rng, inp.prev_closed,
-                                                              None if terms == wrapper.LETHAL_TERMS else terms, inp.round, switching=switching)
+                                                              None if terms == wrapper.LETHAL_TERMS else terms, inp.round, switching=switching,
+                                                              opener_edge=edge)
         yielder = None
         if loser is None:
             over, yielder = wrapper.settle_round(A, B, wounds0, terms, cfg, rng, 0, inp.round, fi.decisiveness or (0.0, 0.0))   # `0`: the workbench loop's `scene` ordinal, which a round's own key has no use for

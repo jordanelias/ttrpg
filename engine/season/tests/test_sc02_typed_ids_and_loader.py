@@ -231,10 +231,10 @@ def test_inv4_a_flat_row_with_two_clauses_and_two_refusal_kinds_refuses_the_load
 
 def test_inv4_a_contested_flat_row_with_two_refusal_kinds_refuses_at_the_party_gap(monkeypatch):
     """The party-gap refusal names no clause, so a contested flat row's second kind is the same defect
-    even with one failable clause."""
-    assert VERB_TABLE["fight"].contests and not VERB_TABLE["fight"].refusals_by_clause
-    _plant(monkeypatch, "fight", lambda r: r["emits_on_refusal"].append("kill.also"))
-    with pytest.raises(SystemExit, match=r"'fight' is a FLAT row .* and a contest/graded party gap"):
+    even with one failable clause. (`capture`, not `fight`: B37.14 keys `fight`'s refusals for its `access` clause.)"""
+    assert VERB_TABLE["capture"].contests and not VERB_TABLE["capture"].refusals_by_clause
+    _plant(monkeypatch, "capture", lambda r: r["emits_on_refusal"].append("kill.also"))
+    with pytest.raises(SystemExit, match=r"'capture' is a FLAT row .* and a contest/graded party gap"):
         _verbs._load_verb_table()
 
 
