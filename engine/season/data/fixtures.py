@@ -569,7 +569,7 @@ DEFAULT_FIXTURES = Fixtures(
     # `hardship` in `world_q.season_factor_of`. `()` is the control: no spell (a term of 0), nothing drawn; `(-1, 0, 1)` ships (B98.29). A spell with no `season_factor_draw` is
     # refused (a spell needs a year to last, and the year is read by that draw alone).
     # [ASSUMPTION; medium; Jordan to correct; revert: `()`]
-    # [JUSTIFIED: engine/season/hole_register.yaml H-26 -- `site: Fixtures season_spell_draw`, graded `assumption`; the source draws a regional term and states no size, so it is injected and swept () (control) / (-1, 0, +1) (SHIPPED, B98.29)]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-26 -- `site: Fixtures season_spell_draw`, graded `assumption`; the source draws a regional term and states no size, so it is injected and swept () (control, SHIPPED) / (-1, 0, +1)]
     season_spell_draw=(-1, 0, 1),     # `H-26`, swept () (control) / (-1, 0, 1) (SHIPPED, B98.29)
     # B12b.03: THE PLACE'S ENDURANCE, the score the season's draw's pool is made of (`pool_of(endurance + steward levels, 0, pool_add, pool_floor)`), the
     # one pool rule. No place holds an endurance and no row names the steward's site `settlement_effect`, so one number stands for every place and the
@@ -750,7 +750,7 @@ DEFAULT_FIXTURES = Fixtures(
     # with room in its home (`world_q.population` under `world_q.capacity`) and no `body.changed` or `weight.changed` on it for that many seasons
     # (`world_q.quiet_since`). 0 is THE CONTROL: no read, no write, the season is today's. 4 is SHIPPED (B98.31, drafted on the readings; 4 against 8 is Jordan's content, `H-1354`).
     # [ASSUMPTION; medium; Jordan to correct; revert: `regrow_seasons: 0`]
-    # [JUSTIFIED: engine/season/hole_register.yaml H-49 -- `site: Fixtures regrow_seasons`; the source ships the arm 0 and the form of the write, so the arm is injected at the control and swept 0 / 4 / 8 (1 and 2 run away, f5 D-25)]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-49 -- `site: Fixtures regrow_seasons`; the source ships the arm 0 and the form of the write, so the arm is injected at the control and swept 0 / 1 / 2]
     regrow_seasons=4,                  # `H-49`, swept 0 (control) / 4 (SHIPPED, B98.31) / 8
     # v9 IN-34 FORCE-BODIES (#457 D2, answered [medium; Jordan to correct]: ageing and illness are in
     # scope, a HAZARD READER only, rates swept). The hazard is `world_q.body_hazard`, a Query over
