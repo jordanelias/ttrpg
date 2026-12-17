@@ -268,3 +268,10 @@ soon as one is attempted.
 | (3) tax YES, toll by rung kind, exchange NO | T1-T4, T6, T11 | none for the verdict; the orchestrator section reads B12c.34 (and B12c.28, B40.06) |
 | (4) tax waits on 3(a) | T12 | B33.30's trigger, B12c.34; B12c.30, .32, .33 (3(a)'s owner) |
 | (4) toll waits on 3(a) in computed play | T8, T12 | B12c.30 to .34 |
+
+## (5) The mint route
+
+Workplan v12 B50.01 (DESIGN-FIRST). Read on the tree at `c6d816b2e` (B28.02, B28.04, B28.08, B28.09 and
+B27.x landed). Statement (1)'s three links, designed. Reference under CLAUDE.md §0.05: B50.02 is its code.
+
+_(in progress)_
