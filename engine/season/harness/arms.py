@@ -109,11 +109,21 @@ import argparse
 import ast
 import collections
 import collections.abc
+import contextlib
 import inspect
 import math
+import statistics
 
-from ..data.rosters import DRAWN, FIELD_CASUALTY_MODELS, LOST, WON
+from ..data.rosters import DRAWN, FIELD_CASUALTY_MODELS, LOST, OCCASION_ANSWERS, WON, band_reached
+from ..data.verbs import VERB_TABLE
+from ..decision import choose as CH
+from ..loop.driver import SeasonDriver, resolvable_verbs
+from ..queries import faction_q, person_q, world_q
+from . import arc as ARC
+from . import decision_spread as DS
 from . import populated
+from . import probes as P
+from . import strife as ST
 from ..boot.realm import build_realm
 
 
@@ -161,7 +171,9 @@ def _resolve_arm(arm) -> tuple:
     `{kwarg: value}`, each passed to `populated.build_realm`. An arm is either
 
       a `str`     the shipped form, a `field_casualty_model` value (what `ARMS` holds), resolved to
-                  `({'field_casualty_model': arm}, {})`; or
+                  `({'field_casualty_model': arm}, {})`;
+      a list      B51.13: any list of `(fixture, value)` sweeps, applied in order (a name twice: the later
+                  wins), resolved to `({name: value, ...}, {})`; the dial set `GRID` reads; or
       a mapping   `{'fixtures': {name: value}, 'build': {kwarg: value}}`, either key optional.
 
     Builds no world. A `build` key outside `BUILD_KWARGS`, or a key of the mapping other than the
@@ -171,8 +183,12 @@ def _resolve_arm(arm) -> tuple:
     registry is the world's and this resolver builds none."""
     if isinstance(arm, str):
         return {'field_casualty_model': arm}, {}
+    if isinstance(arm, (list, tuple)):
+        if not all(isinstance(x, (list, tuple)) and len(x) == 2 and isinstance(x[0], str) for x in arm):
+            raise ValueError(f'a list arm is `(fixture, value)` pairs, got {arm!r}')
+        return dict(arm), {}
     if not isinstance(arm, collections.abc.Mapping):
-        raise ValueError(f'an arm is a field_casualty_model name or a mapping, got {arm!r}')
+        raise ValueError(f'an arm is a field_casualty_model name, a list of sweeps or a mapping, got {arm!r}')
     extra = set(arm) - {'fixtures', 'build'}
     if extra:
         raise ValueError(f'an arm mapping holds `fixtures` and `build` only, got {sorted(extra)}')
@@ -193,6 +209,8 @@ def _typed_fixture(name: str, value, current):
     float, and a bool is not an int here)."""
     if isinstance(current, str):
         return value
+    if value is None or value == 'None':
+        return None          # B51.13: `None` is the control and the revert of most dials, whatever they hold when shipped on
     parsed = value
     if isinstance(value, str):
         try:
@@ -204,6 +222,13 @@ def _typed_fixture(name: str, value, current):
         return parsed        # a fixture shipped as `None` (an absent setting) takes any literal: it has no type to hold
     raise ValueError(f'fixture {name!r} holds a {type(current).__name__}; {value!r} reads as a '
                      f'{type(parsed).__name__}')
+
+
+def _sweep(w, fixtures: dict) -> None:
+    """Hand the freshly-built world `w` its swept `Fixtures` copy, one `(name, value)` at a time (`run_arm`'s and `play`'s one site)."""
+    for name, value in fixtures.items():
+        current = w.fixtures.get(name)   # an unregistered name raises `Ungraded` here; `sweep` would write it silently
+        w.fixtures = w.fixtures.sweep(name, _typed_fixture(name, value, current))
 
 
 def run_arm(model, n: int, base_seed: int, seasons: int) -> dict:
@@ -225,9 +250,7 @@ def run_arm(model, n: int, base_seed: int, seasons: int) -> dict:
     fought = 0
     for i in range(n):
         w = build_realm(base_seed + i, **build)
-        for name, value in fixtures.items():
-            current = w.fixtures.get(name)   # an unregistered name raises `Ungraded` here; `sweep` would write it silently
-            w.fixtures = w.fixtures.sweep(name, _typed_fixture(name, value, current))
+        _sweep(w, fixtures)
         out = populated.run(seasons, base_seed + i, None, w=w)
         total_acts += out['acts']
         fought += fought_fields(w)
@@ -279,17 +302,310 @@ def two_proportion_z(a_count: int, a_n: int, b_count: int, b_n: int) -> float:
     return ((b_count / b_n) - (a_count / a_n)) / se
 
 
+# ---------------------------------------------------------------------------------------------
+# B51.13 (R-20; parity rule 6, ED-WR-0024) -- THE BALANCE INSTRUMENT. The same two-arm idiom, read by any dial set
+# and by a named reading, in four arms and with the parity reading. An INSTRUMENT: it builds worlds, sweeps their
+# `Fixtures` copies, watches the chooser (never steers it), reads the finished world and prints. It writes nothing,
+# stores nothing (P15: no golden is touched) and holds no engine state; `--grid` is the only way in.
+#
+# WHAT IT MAY CLAIM: the direction and size of ONE dial set's effect against its parent, at four seasons or fewer,
+# over the seeds run. WHAT IT MAY NOT: faction balance, anything past four seasons (P10; ED-IN-0317 admits four when
+# testing strife), or anything about a stored golden. It is a season-loop-only comparison, not the campaign-level
+# instrument (CLAUDE.md §7), and the bands below are drafts printed beside the readings, never asserted.
+# ---------------------------------------------------------------------------------------------
+
+#: The verbs the parity reading counts among a stamped person's first choice. `evade / defy` is ONE verb row.
+RESIST_VERBS = ('conspire', 'evade / defy', 'sabotage', 'riot')
+VOICE_VERBS = ('petition', 'argue', 'speak')
+#: The placebo answer: the occasion's row answered by a verb that has nothing to do with it.
+PLACEBO_VERB = 'tend'
+assert all(v in VERB_TABLE for v in (*RESIST_VERBS, *VOICE_VERBS, PLACEBO_VERB)), 'a parity verb left the verb table'
+#: [ASSUMPTION; medium; Jordan to correct; revert: no band] the drafted bands of the item, printed beside the readings and never asserted.
+BAND_LITTLE_OPENERS, BAND_PARTY_SHARE, BAND_SEAT_SHARE = 2, 0.25, 0.25
+TURMOIL_CLOCK, TURMOIL_BAND = 'turmoil', 'crisis'
+
+
+@contextlib.contextmanager
+def occasion_row(name: str, mode: str):
+    """The parity arms' one roster edit: `rosters.yaml: occasion_answers` row `name` `absent` (the occasion is stamped and nothing
+    answers it: C), `shipped` (T) or `placebo` (answered by `PLACEBO_VERB`, P). A module dict the chooser reads by name
+    (`choose.occasion_of`), so it is edited in place and put back in its order in `finally`; nothing else reads it mid-run."""
+    if name not in OCCASION_ANSWERS:
+        raise ValueError(f'no occasion_answers row {name!r}; rows: {sorted(OCCASION_ANSWERS)}')
+    if mode not in ('absent', 'shipped', 'placebo'):
+        raise ValueError(f'row mode is absent, shipped or placebo, got {mode!r}')
+    saved = list(OCCASION_ANSWERS.items())
+    try:
+        if mode == 'absent':
+            del OCCASION_ANSWERS[name]
+        elif mode == 'placebo':
+            OCCASION_ANSWERS[name] = dict(OCCASION_ANSWERS[name], answered_by=(PLACEBO_VERB,))
+        yield
+    finally:
+        OCCASION_ANSWERS.clear()
+        OCCASION_ANSWERS.update(saved)
+
+
+class Run(collections.namedtuple('Run', 'w seasons t0 law split first hash')):
+    """One finished world: `t0` its tick at build, `law` `constitution_in_force` after each season, `split` the chooser's draw tally,
+    `first` `(person, verb, on the stamped id)` per deliberation of a stamped person, `hash` `World.content_hash()`."""
+
+
+def play(arm, seed: int, seasons: int, occasion=None, row: str = 'shipped') -> Run:
+    """Build `seed`, apply `arm`, play `seasons` seasons through `populated.run`'s own composition (a driver and the game's chooser) with the chooser
+    WATCHED -- `make_chooser`'s `watch` hook, B09.13 -- and never steered. `occasion` names the stamp the parity reading follows; `row` is its
+    `occasion_row` mode. The null arm's hash is what shows the watching moved nothing."""
+    fixtures, build = _resolve_arm(arm)
+    w = build_realm(seed, **build)
+    _sweep(w, fixtures)
+    t0, split, first, law = w.tick, DS.new_split(), [], []
+
+    def watch(p, q, ranked, terms, sampled):
+        DS.tally_split(split, p.id, CH.deciding_term(ranked, terms, sampled[0] if sampled else None, CH.own_temperature(p, w.fixtures)))
+        if occasion and q is not None and sampled:
+            ids = {oid for oid, name in q.occasions if name == occasion}
+            if ids:
+                first.append((p.id, sampled[0].verb, sampled[0].subject in ids))
+
+    with occasion_row(occasion, row) if occasion else contextlib.nullcontext():
+        d = SeasonDriver(w)
+        ch = P.chooser(w, verbs=resolvable_verbs(), watch=watch)
+        for _ in range(seasons):
+            d.season(ch, question=None, contest_max_depth=w.fixtures.get('contest_max_depth'))
+            law.append(world_q.constitution_in_force(w))
+    return Run(w, seasons, t0, law, split, first, w.content_hash())
+
+
+def _holders(w) -> dict:
+    """`{seat: holder}` over the seats someone holds."""
+    return {s: t.subject for s in sorted(w.offices) if (t := world_q.hold_force(w, s)) is not None}
+
+
+def r_strife(r: Run) -> dict:
+    """Strife rate: opener Events (`world_q.OPENING_KINDS`) by kind, and the persons who believe the `turmoil` clock at `crisis`."""
+    w = r.w
+    by_kind = collections.Counter(e.kind for e in w.log if e.kind in world_q.OPENING_KINDS)
+    of_claim = world_q.clock_events_by_claim(w)
+    believers = sum(band_reached(person_q.believed_clock(p, TURMOIL_CLOCK, of_claim), TURMOIL_CLOCK, TURMOIL_BAND, w.fixtures) for p in w.persons.values())
+    out = {f'strife.opener.{k}': n for k, n in sorted(by_kind.items())}
+    out.update({'strife.openers': sum(by_kind.values()), 'strife.opener_kinds': len(by_kind),
+                'strife.openers_per_season': sum(by_kind.values()) / r.seasons,
+                'strife.crisis_believers_share': believers / len(w.persons) if w.persons else 0.0})
+    return out
+
+
+def r_strands(r: Run) -> dict:
+    """Strands: live, concluded, and those with two parties or more."""
+    flows = world_q.flows_in(r.w, ST.terminal_for(r.w))
+    done = sum(world_q.concluded(r.w, s) for s in flows.strands)
+    return {'strands.live': len(flows.strands) - done, 'strands.concluded': done,
+            'strands.two_party': sum(len(s.parties) >= 2 for s in flows.strands)}
+
+
+def r_parties(r: Run) -> dict:
+    """Parties to a strand: persons with a non-empty `flow_stakes`."""
+    n = sum(bool(world_q.flow_stakes(r.w, p)) for p in r.w.persons.values())
+    return {'parties.persons': n, 'parties.share': n / len(r.w.persons) if r.w.persons else 0.0}
+
+
+def r_seats(r: Run) -> dict:
+    """Seat-change rate: seats on which a `hold` edge opened after the build, of all seats."""
+    w = r.w
+    changed = {t.object for t in w.tenures if t.kind == 'hold' and t.object in w.offices and t.since > r.t0}
+    head = world_q.realm_head_seat(w)
+    return {'seats.changed': len(changed), 'seats.total': len(w.offices),
+            'seats.rate': len(changed) / len(w.offices) if w.offices else 0.0,
+            'seats.head_changed': int(head in changed)}
+
+
+def r_grievance(r: Run) -> dict:
+    """Grievance distribution: persons (`weight` 1) and cohorts (`weight` > 1) whose own ledger names a holder of a seat over them and reads at least
+    0.5, and at least 1.0, of deed grievance toward the worst such holder (`aggrieved_at`'s holders, `grievance_against`'s `deeds`)."""
+    w, out = r.w, collections.Counter()
+    for p in w.persons.values():
+        here = person_q.containing_rung_of(p)
+        held = set() if here is None else {h for s in world_q.seats_over(w, here) for h in (*person_q.holders_named(p.ledger, s), person_q.believed_holder(p, s))
+                                           if h in w.persons and h != p.id}
+        worst = max((person_q.grievance_against(p, h, w.fixtures, w.tick).deeds for h in sorted(held)), default=0.0)
+        for bar in (0.5, 1.0):
+            out[f"grievance.{'cohorts' if p.weight > 1 else 'individuals'}_{bar}"] += worst >= bar
+    return {f'grievance.{k}_{b}': out[f'grievance.{k}_{b}'] for k in ('individuals', 'cohorts') for b in (0.5, 1.0)}
+
+
+def r_law(r: Run) -> dict:
+    """Law in force: `constitution_in_force` after each season (a string), and how often it changed."""
+    return {'law.in_force': '>'.join(r.law), 'law.changes': sum(a != b for a, b in zip(r.law, r.law[1:]))}
+
+
+def r_arc(r: Run) -> dict:
+    """Arc share: B51.14's `harness/arc.py::threads(w)`, where it is built; where it is not, the reading says so and nothing stands in for it."""
+    f = getattr(ARC, 'threads', None)
+    if f is None:
+        return {'arc.share': 'n/a (B51.14 not built)'}
+    v = f(r.w)
+    return dict(v) if isinstance(v, collections.abc.Mapping) else {'arc.share': v}
+
+
+def r_power(r: Run) -> dict:
+    """Concentration of power, on seats and `faction_q.weight` ONLY -- never a store (`transfer`'s treasury defect, F28): the share of held seats
+    the most-seated person holds, and the top faction's share and the Herfindahl sum of `faction_q.weight`."""
+    held = collections.Counter(_holders(r.w).values())
+    weights = [faction_q.weight(r.w, f) for f in sorted(world_q.faction_props(r.w))]
+    total = sum(weights)
+    return {'power.top_holder_seat_share': max(held.values()) / sum(held.values()) if held else 0.0,
+            'power.top_faction_share': max(weights) / total if total else 0.0,
+            'power.faction_hhi': sum((x / total) ** 2 for x in weights) if total else 0.0}
+
+
+def r_draw(r: Run) -> dict:
+    """Draw share: of the deliberations whose top-scored candidate led by more than the tie tolerance, the share the draw passed over (`decision_spread`'s `strict_outvoted` over `strict`)."""
+    f = DS.split_figures(r.split)
+    return {'draw.read': f['read'], 'draw.strict': f['strict'], 'draw.strict_outvoted': f['strict_outvoted'],
+            'draw.share': f['strict_outvoted'] / f['strict'] if f['strict'] else 0.0}
+
+
+#: THE ONE TABLE: reading name -> its reader. A figure is `<reading>.<name>`, a number or (a string) a thing printed and never compared.
+READINGS = {'strife': r_strife, 'strands': r_strands, 'parties': r_parties, 'seats': r_seats, 'grievance': r_grievance,
+            'law': r_law, 'arc': r_arc, 'power': r_power, 'draw': r_draw}
+
+
+def read(r: Run) -> dict:
+    """Every reading of the table over one finished run, flat: `{figure: value}`."""
+    out: dict = {}
+    for reader in READINGS.values():
+        out.update(reader(r))
+    return out
+
+
+def bands(f: dict) -> list:
+    """THE DRAFTED BANDS over one run's figures (`[ASSUMPTION; medium; Jordan to correct; revert: no band]`): printed, never asserted."""
+    little = [why for why, hit in (
+        (f'fewer than {BAND_LITTLE_OPENERS} opener Events', f['strife.openers'] < BAND_LITTLE_OPENERS),
+        ('every opener of one kind', f['strife.openers'] > 0 and f['strife.opener_kinds'] == 1),
+        ('no strand with two parties', f['strands.two_party'] == 0)) if hit]
+    much = [why for why, hit in (
+        (f'more than {BAND_PARTY_SHARE:.0%} of persons party to a strand', f['parties.share'] > BAND_PARTY_SHARE),
+        (f'more than {BAND_SEAT_SHARE:.0%} of seats changed holder', f['seats.rate'] > BAND_SEAT_SHARE),
+        (f'the median person believes {TURMOIL_CLOCK} at {TURMOIL_BAND} and no head seat changed',
+         f['strife.crisis_believers_share'] >= 0.5 and not f['seats.head_changed'])) if hit]
+    return [f"too little strife: {'; '.join(little)}" if little else 'not too little', f"too much: {'; '.join(much)}" if much else 'not too much']
+
+
+#: The seed-sequence error, the one mark a null arm cannot carry (`play` is the same call in every arm).
+class VoidRun(Exception):
+    """A null arm printed a hash other than the opening one, or a different one on a rerun in the same process."""
+
+
+def run_grid(parent, treatment, seeds, mirror, seasons: int, opening=None, rerun_null: bool = False, occasion=None, out=print) -> dict:
+    """THE FOUR ARMS: `null` (the shipped dials; its hash per seed is printed and, against `opening` `{seed: hash}`, checked: a mismatch, or a
+    different hash on a rerun in the same process, voids the run), `parent` (the dial set before the flip) and `treatment`, each over `seeds`, and
+    the `mirror` (the parent's dials over `mirror`, a disjoint seed set). A treatment figure is MOVED only if it differs from the parent's mean by
+    more than the parent's mean differs from the mirror's. With `occasion` the parity reading (`parity`) follows, T being the treatment arm.
+    Returns `{arm: {seed: (figures, hash)}}`, and a `void` key when the run is void."""
+    if set(seeds) & set(mirror):
+        raise ValueError(f'the mirror seeds {sorted(mirror)} must be disjoint from {sorted(seeds)}')
+    arms = {'null': ([], seeds), 'parent': (parent, seeds), 'treatment': (treatment, seeds), 'mirror': (parent, mirror)}
+    got: dict = {}
+    for name, (dials, ss) in arms.items():
+        got[name] = {}
+        for s in ss:
+            r = play(dials, s, seasons, occasion)
+            if name == 'null' and rerun_null and play(dials, s, seasons).hash != r.hash:
+                got['void'] = f'null seed {s} printed two hashes on a rerun'
+            got[name][s] = (read(r), r.hash, r.first)
+            out(f'  {name:<9} seed {s}: hash {r.hash}')
+    void = got.get('void') or next((f'null seed {s} hash {got["null"][s][1]} is not the opening {h}' for s, h in (opening or {}).items()
+                                    if s in got['null'] and got['null'][s][1] != h), None)
+    if void:
+        got['void'] = void
+    out(f'\n{"RUN VOID: " + void if void else "null arm: hash printed for every seed" + (" and equal to the opening hash" if opening else " (no opening hash given to compare)")}')
+    figs = {k: None for a in arms for v in got[a].values() for k in v[0]}              # every figure any run read, in first-seen order: a kind no run of an arm opened on reads 0 there
+    keys = [k for k in figs if not any(isinstance(v[0].get(k), str) for a in arms for v in got[a].values())]
+    mean = {a: {k: statistics.fmean(v[0].get(k, 0) for v in got[a].values()) for k in keys} for a in arms}
+    out(f'\n{seasons} season(s); seeds {list(seeds)}, mirror {list(mirror)}; figures are arm means (the mirror\'s over its own seeds)')
+    out(f'{"figure":<34}{"null":>10}{"parent":>10}{"treatment":>11}{"mirror":>10}{"T-P":>9}{"P-M":>9}  moved')
+    moved = []
+    for k in mean['null']:
+        t, p, m = mean['treatment'][k], mean['parent'][k], mean['mirror'][k]
+        hit = abs(t - p) > abs(p - m)
+        moved += [k] * hit
+        out(f'{k:<34}{mean["null"][k]:>10.3f}{p:>10.3f}{t:>11.3f}{m:>10.3f}{t - p:>+9.3f}{p - m:>+9.3f}  {"MOVED" if hit else ""}')
+    for a in arms:
+        for s, (f, _h, _x) in got[a].items():
+            strs = '  '.join(f'{k}={v}' for k, v in f.items() if isinstance(v, str))
+            out(f'  [{a} seed {s}] {strs}')
+            out(f'  [{a} seed {s}] bands (drafted, never asserted): ' + ' | '.join(bands(f)))
+    out(f'\n[arms] moved against the parent beyond the parent-mirror gap: {", ".join(moved) or "none"}. A reading of the dial set against its parent at '
+        f'{seasons} season(s) over {len(seeds)} seed(s); it says nothing of faction balance, a longer run or a stored golden.')
+    got['moved'] = moved
+    if occasion and not void:
+        got['parity'] = parity(treatment, seeds, seasons, occasion, got, out)
+    return got
+
+
+def _shares(first: list) -> dict:
+    n = len(first)
+    f = lambda vs, on=False: sum(1 for _p, v, o in first if v in vs and (o or not on)) / n if n else 0.0     # noqa: E731
+    return {'stamped': len({p for p, _v, _o in first}), 'choices': n, 'resist': f(RESIST_VERBS), 'voice': f(VOICE_VERBS),
+            'resist_on': f(RESIST_VERBS, True), 'voice_on': f(VOICE_VERBS, True)}
+
+
+def parity(treatment, seeds, seasons: int, occasion: str, got: dict, out=print) -> dict:
+    """THE PARITY READING, paired by seed: C (the occasion stamped, its `occasion_answers` row absent), T (the row present: the treatment arm already run) and P (the same row
+    answered by `tend`). The resist share (`RESIST_VERBS`) and the voice share (`VOICE_VERBS`) of the stamped persons' first choices, and the openers by
+    kind. A REVOLT LEAN is shown if T - C > |P - C| on the resist share in any seed, or if resist ON THE STAMPED ID rises (T over C, pooled) while voice on it does not."""
+    rows = {'C': {}, 'T': {s: got['treatment'][s][2] for s in seeds}, 'P': {}}
+    opens: dict = {'T': {s: {k: v for k, v in got['treatment'][s][0].items() if k.startswith('strife.opener.')} for s in seeds}, 'C': {}, 'P': {}}
+    for tag, mode in (('C', 'absent'), ('P', 'placebo')):
+        for s in seeds:
+            r = play(treatment, s, seasons, occasion, mode)
+            rows[tag][s] = r.first
+            opens[tag][s] = {k: v for k, v in r_strife(r).items() if k.startswith('strife.opener.')}
+    sh = {t: {s: _shares(rows[t][s]) for s in seeds} for t in rows}
+    out(f'\nPARITY on the `{occasion}` occasion, {seasons} season(s) (C row absent, T row present, P row answered by `{PLACEBO_VERB}`); shares of stamped deliberations\' first choices')
+    out(f'{"seed":<6}{"arm":<5}{"persons":>8}{"choices":>9}{"resist":>8}{"voice":>8}{"resist on id":>14}{"voice on id":>13}  openers by kind')
+    for s in seeds:
+        for t in 'CTP':
+            x = sh[t][s]
+            out(f'{s:<6}{t:<5}{x["stamped"]:>8}{x["choices"]:>9}{x["resist"]:>8.3f}{x["voice"]:>8.3f}{x["resist_on"]:>14.3f}{x["voice_on"]:>13.3f}  {opens[t][s]}')
+    seed_lean = [s for s in seeds if sh['T'][s]['resist'] - sh['C'][s]['resist'] > abs(sh['P'][s]['resist'] - sh['C'][s]['resist'])]
+    pooled = {t: _shares([x for s in seeds for x in rows[t][s]]) for t in 'CT'}
+    rise = pooled['T']['resist_on'] > pooled['C']['resist_on'] and not pooled['T']['voice_on'] > pooled['C']['voice_on']
+    lean = bool(seed_lean) or rise
+    out(f'REVOLT LEAN: {"SHOWN" if lean else "not shown"} (T-C > |P-C| on resist in seeds {seed_lean or "none"}; resist on the id rises without voice: {rise})')
+    return {'shares': sh, 'lean': lean}
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument('--n', type=int, default=10, help='realms PER ARM (default 10)')
-    ap.add_argument('--seasons', type=int, default=2, help='seasons per realm (default 2)')
+    ap.add_argument('--seasons', type=int, default=None, help='seasons per realm (default 2; 4 under --grid)')
     # [JUSTIFIED: the base seed `tools/balance_oracle.py` defaulted to, carried unchanged so a default-invocation result stays comparable to that tool's own past runs — arbitrary but fixed]
     ap.add_argument('--seed', type=int, default=20260819, help='base seed (default 20260819)')
     ap.add_argument('--fixture', metavar='NAME=A,B', default=None,
                     help='run the pair that differs only on fixture NAME (values A and B) in place of '
                          'the shipped `field_casualty_model` arms')
+    g = ap.add_argument_group('--grid (B51.13): null, parent, treatment and mirror arms over any dial set, by the readings table')
+    g.add_argument('--grid', action='store_true', help='run the four arms and print every reading; --n and --fixture are not read')
+    g.add_argument('--parent', action='append', default=[], metavar='NAME=VALUE',
+                   help='a sweep of the parent arm (the dial set before the flip), repeatable; none: the shipped dials')
+    g.add_argument('--treatment', action='append', default=[], metavar='NAME=VALUE', help='a sweep of the treatment arm, repeatable')
+    g.add_argument('--seeds', default='0,1', help='seeds of the null, parent and treatment arms (default 0,1)')
+    g.add_argument('--mirror', default='2,3', help='the disjoint seeds the parent dials run again on (default 2,3)')
+    g.add_argument('--opening', default=None, metavar='SEED=HASH,...', help='the batch\'s opening hash per seed: a null arm that prints another voids the run')
+    g.add_argument('--rerun-null', action='store_true', help='run each null seed twice in this process; two hashes void the run (doubles the null arm)')
+    g.add_argument('--parity', default=None, metavar='OCCASION', help='add the parity reading on an `occasion_answers` row: C row absent, T row present, P row answered by `tend`')
     args = ap.parse_args(argv)
 
+    if args.grid:
+        sweeps = lambda specs: [(n, v) for n, _, v in (x.partition('=') for x in specs)]      # noqa: E731
+        ints = lambda text: tuple(int(x) for x in text.split(','))                           # noqa: E731
+        opening = {int(k): v for k, _, v in (x.partition('=') for x in args.opening.split(','))} if args.opening else None
+        got = run_grid(sweeps(args.parent), sweeps(args.treatment), ints(args.seeds), ints(args.mirror),
+                       4 if args.seasons is None else args.seasons, opening, args.rerun_null, args.parity)
+        return 3 if 'void' in got else 0
+    if args.seasons is None:
+        args.seasons = 2
     arms = _fixture_arms(args.fixture) if args.fixture else ARMS
     names = list(arms)
     results = {name: run_arm(arms[name], args.n, args.seed, args.seasons) for name in names}
