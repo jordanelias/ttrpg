@@ -105,6 +105,66 @@ lanes:
       - {batch: R04.c3-2, added: 14, behaviour: "a petition is carried to a named room by a draw and a lost draw reads carry.failed; a commitment is drawn and its band is its strength; a covenant is in force while both keep their word and a lost draw reads covenant.failed; a council's count on a rung-naming petition reaches the owner (test_sc_consent, test_vm_s1_b_documents, test_vm_s1_d_grievance)"}
       - {batch: R01.era-3, added: 1, behaviour: "a covenant offer concludes its strand only while both parties hold their commitment to its terms, and reads open again after a release (test_a_covenant_offer_concludes_its_strand_only_while_both_parties_hold_their_word)"}
       - {batch: R01.era-3, added: 8, behaviour: "the cascade census reads the log: an entrenched arm pins only contested acts that return a margin, a fork lift is 1.0 on a planted coincidence and above 1 on a planted cause and forks one history, a cascade shape (E-12) and the another-means shape (E-13) read 1 on a full plant and 0 for each part cut, and the census CLI prints the shapes, clauses C8 and C9 and the null-scenes line (test_storybar.py, 8)"}
+      - batch: R04.c7-B26.01
+        added: 3
+        behaviour: 'test_questioning.py (B26.01): a press brings the questioner one level in his engagement draw with the roll''s obstacle terms equal to a calm one''s and a share that is neither zero nor one; the man an interview questions holds (questioner, questioned_about, topic) firsthand after any admitted interview, and none after a refused one or with the deposit off; and a press that engages him lowers his regard of the questioner by one step where a calm one lowers none'
+      - batch: R04.c7-B26.02
+        added: 1
+        behaviour: 'test_doubted_paper.py (B26.02): person_q.doubted names the subject of a held claim whose predicate is a covert kind with a true value, and nothing for a false value, a non-covert predicate or an empty ledger'
+      - batch: R04.c7-B26.04
+        added: 1
+        behaviour: 'test_doubted_paper.py (B26.04): a name a holder knows only from a held paper he doubts is not among the names ledger_names gives, the same paper undoubted names it, and doubting another paper leaves it heard'
+      - batch: R04.c7-B26.05
+        added: 1
+        behaviour: 'test_doubted_paper.py (B26.05): a held faction sheet whose head is empty answers no `to` operand, so no bag forms on the Record id, and the same sheet naming a head answers it'
+      - batch: R04.c7-B26.06
+        added: 1
+        behaviour: 'test_withheld_inquiry_rows.py (B26.06): at the shipped arm thread_read is withheld and interview and reconstruct are not, and a sensitive person who knows he is forms no thread_read, where the same person with the hold lifted forms it (the second test, which observed only the verb table, retired in the R04.c7 close)'
+      - batch: R04.c7-B26.07
+        added: 3
+        behaviour: 'test_vm_mat_d_paper.py (B26.07): a seeded realm writes accounts that say something, each held by its writer, whose chain ends in him, and none by a cohort; a given account teaches its new holder the claim it carries, told, with the writer on the chain, and gives him it to say, where a paper carrying nothing teaches nothing; an amount written at Partial drifts and at Success is copied as held'
+      - batch: R04.c7-close
+        added: 1
+        behaviour: 'test_in12_interrogate.py (B26.01 close): a pressed interrogation folds at each engaged band, files the stage and writes one stance row for the prisoner, which the calm one does not (it raised InstrumentDefect before)'
+      - batch: R04.c7-B26.08
+        added: 2
+        behaviour: 'test_vm_mat_d_paper.py (B26.08): a survey at Partial mints a thin sheet (members, holdings and seats empty) and at Success the full one; in a seeded realm a survey forms only where the surveyor own claims name exactly one faction'
+      - batch: R04.c7-B26.09
+        added: 2
+        behaviour: 'test_vm_mat_d_paper.py (B26.09): a forge copies a held paper of each forgeable kind, lying about the one key forged_key names and carrying the band quality, and is refused on a paper not held, a kind not forgeable or a to already the true value; forge forms only on a held forgeable paper (stamped Paper, not Record), one Candidate per known person and himself'
+      - batch: R04.c7-B26.10
+        added: 2
+        behaviour: 'test_vm_mat_d_paper.py (B26.10): in the hearing world the accused is offered destroy_record only on the account that names him (Damning), and once he burns it no person of the world may cite it before the bench (world_q.filings refuses it for every speaker); a burning at Overwhelming or Success leaves record.destroyed alone, at Partial also destroy.seen, at Failure the paper and its hold stand and destroy.seen is emitted, and the person standing by holds who did it at every band'
+      - batch: R04.c7-B26.11
+        added: 2
+        behaviour: 'test_vm_mat_d_paper.py (B26.11): in the hearing world a Magistrate holding a warrant on the accused (not on his paper) seizes the account the accused holds and may then cite it before the bench, where before he could not; at Overwhelming the taking names the holder''s other paper (a held_by Observation) and at Success it does not; at Partial and Failure the paper stays and the act is seize.resisted; through the real formation seize forms on the Warranted paper and on no person, arrest forms on the man, and with the ledger''s record.given gone seize forms on nothing'
+      - batch: R04.c7-B26.12
+        added: 1
+        behaviour: 'test_vm_mat_e_knowledge.py (B26.12): in the tiny world a reader who saw two accounts written at his rung is offered research on both through the real formation (papers_consulted), and on neither with the term emptied; a man who heard of a paper held at another rung, and a man with no claim about it, are stamped none; a research at Success leaves the reader the paper''s content:account claim and no hold, at Failure nothing'
+      - batch: R04.c7-B26.13
+        added: 2
+        behaviour: 'test_vm_mat_e_knowledge.py (B26.13): in the tiny world a man who saw the killer and was told by a liar of another hand concludes on either suspect over 20 seeds through the shipped chooser and the drawn fold, and holds that suspect as concluded:person.died at Success and Overwhelming, the deed alone at Partial and nothing at Failure; a subject his ledger names no doer for forms no reconstruct; the same act citing two independently told claims carries one proofs unit and more leverage than citing one'
+      - batch: R04.c7-B26.14
+        added: 1
+        behaviour: 'test_vm_phy_c_looking.py (B26.14): after a sabotage at an empty place the man who walks there is offered examine on the damaged Site through the real formation (sites_here); with the term emptied he is offered none, and a man standing at another rung is stamped no Site'
+      - batch: R04.c7-B26.15
+        added: 4
+        behaviour: 'test_vm_phy_c_looking.py (B26.15, H-1362 surveil_watch_rate): in the tiny world a man who has heard of two places is offered surveil only on the rung he stands in, and no move or convene on it (place_here''s Vantage stamp; emptied, not that rung); a watch of the settlement at Success admits the watcher, whom presence does not, to a gift in the hearth under it, firsthand and with the hand, at Partial without the hand, with no watch to nothing; a failed watch deposits watcher.seen naming the watcher with the bystander beside him; at the shipped rates the Success admission is a share over 12 world seeds (pinned) and at 1.0 every seed'
+      - batch: R04.c7-B26.18
+        added: 1
+        behaviour: 'test_fi03_trail.py (B26.18): in the tiny world a man holding a wound whose hand no sighting names carries its patient under the occasion lead on his head question, and the interview of him that question forms is matched to it by the chooser''s occasion_of, where a wound whose hand he saw, his own act and a wound only another man holds are not leads; a sighting naming the hand ends the lead'
+      - batch: R04.c7-S-R04.c7.05
+        added: 1
+        behaviour: 'test_conclusion.py (S-R04.c7.05, H-497): in the tiny world a witness of a forging concludes the forger of the forged paper (not of the hearth the forger stood in) and is offered reconstruct on the paper carrying that conclusion through the real formation; without the sighting of the paper he concludes nothing and is offered none'
+      - batch: R04.c7-S-R04.c7.01
+        added: 1
+        behaviour: 'test_seen_why.py (S-R04.c7.01): over a played season, at connection_chance 1.0 a finder holding an antecedent of a deed shows why at the Overwhelming band and none at Success or Partial (the hand the same at both upper bands), and at 0.0 none at any band'
+      - batch: R04.c7-close-phase2
+        added: 1
+        behaviour: 'test_doubted_paper.py (R04.c7 close): a holder who saw a genuine paper burned still hears the names it carries and holds no impeachment of it, where the same paper seen forged is doubted and impeached (falsifying_kinds, not covert_kinds)'
+      - batch: R04.c7-close-phase2
+        added: 1
+        behaviour: 'test_vm_phy_c_looking.py (R04.c7 close): a watcher whose Partial watch is the credited channel but who is also the giver''s knot partner keeps the claim on the giver and a seen naming him (the hand is masked only where no admitting channel shows it)'
   engine:
     base: 1048
     warrants:

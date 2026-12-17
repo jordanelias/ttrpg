@@ -160,7 +160,8 @@ def test_a_failed_look_deposits_the_gating_reads_only(verb):
         return _stems(_mine(w, actor)), out
 
     failed, out = deposited("Failure")
-    assert [e.kind for e in out] == ["finding.none"], [e.kind for e in out]
+    # B26.15 (R04.c7): a failed `surveil` also emits `watcher.seen` (those present see him watch); the row's own Failure kinds, never a literal.
+    assert [e.kind for e in out] == list(VERB_TABLE[verb].emits_at("Failure")), [e.kind for e in out]
     assert {"exists", "present_at"} <= failed, failed
     assert not failed & READS, failed
     assert deposited("Success")[0] & READS, "control: a success deposits what the row observes"
@@ -244,11 +245,15 @@ def test_a_winning_reconstruct_deposits_a_concluded_claim_by_band():
         if want is not None:
             (claim,) = [x for x in w.persons[CONCLUDER].ledger if (x.subject, x.predicate) == cell]
             assert claim.source == "inferred" and not claim.firsthand, claim
-    for sighted, want in ((None, {}), (OTHER, {cell: OTHER})):
-        w, d = _concluder(sighted)
-        _, act = _reconstruct(w)
-        _look(w, d, act, "Success")
-        assert _concluded(w) == want, (sighted, _concluded(w))
+    # v12 B26.13: with no sighting his ledger names nobody, and the act is declined at formation (nothing to conclude), so no conclusion can be deposited
+    w, _d = _concluder(None)
+    p = w.persons[CONCLUDER]
+    q = Question("q_b1173", "claim_landed", (VICTIM,), "")
+    assert not [c for c in opening_set(p, View(p.id, [], w.fixtures.get("view_k"), q), q, w.fixtures) if c.verb == "reconstruct"]
+    w, d = _concluder(OTHER)
+    _, act = _reconstruct(w)
+    _look(w, d, act, "Success")
+    assert _concluded(w) == {cell: OTHER}, _concluded(w)
 
 
 # ======================================================================================
@@ -348,7 +353,8 @@ def test_a_contradicted_teller_becomes_a_question():
     (q,) = _liar_questions(w)
     assert (q.source, q.referents, q.about) == ("claim_landed", (LIAR,), mine.id), q
     formed = {c.verb for c in opening_set(w.persons[LOOKER], View(LOOKER, [], w.fixtures.get("view_k")), q, w.fixtures) if c.subject == LIAR}
-    assert "surveil" in formed and not {"speak", "interview"} & formed, f"an unclassed row forms on the liar, the classed ones (`speak`, `Matter` since B25.03; `interview`, `Person` since B25.02) not on the bare question: {sorted(formed)}"
+    # B26.15 (R04.c7): `surveil` declares `Vantage` and is no longer an unclassed row; `conceal` is the unclassed row that forms on the liar here.
+    assert "conceal" in formed and not {"speak", "interview"} & formed, f"an unclassed row forms on the liar, the classed ones (`speak`, `Matter` since B25.03; `interview`, `Person` since B25.02) not on the bare question: {sorted(formed)}"
     for name, build in {"agreeing": lambda x: _caught(x, own_value=12), "untold": lambda x: _caught(x, told=False),
                         "no_own_claim": lambda x: _caught(x, own_value=None)}.items():
         ctl, _ = _world()

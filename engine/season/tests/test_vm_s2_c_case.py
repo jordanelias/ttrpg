@@ -233,15 +233,16 @@ def _asking_world():
     return w, SeasonDriver(w)
 
 
-def _interview_act(w, act_id):
-    """The `interview` ASKER forms on ASKED from his question about his claim on the seam (`opening_set`, the real formation), minted as `act_id`."""
+def _interview_act(w, act_id, questioning="calm"):
+    """The `interview` ASKER forms on ASKED from his question about his claim on the seam (`opening_set`, the real formation), minted as `act_id`, at the `questioning` approach
+    (B26.01: the formation fans one Candidate per approach; `calm`, the default, is the interview these tests were written on)."""
     from ..decision import assemble
     from ..decision.choose import _payload_of
     from ..decision.options import opening_set
     from ..state.carriers import Act, Question
     p = w.persons[ASKER]
     q = Question("q:claim:c_about", "claim_landed", (TOPIC,), "c_about", classes=((ASKED, "Person"),))
-    (c,) = [c for c in opening_set(p, assemble(p, q, 12), q, w.fixtures) if c.verb == "interview"]
+    (c,) = [c for c in opening_set(p, assemble(p, q, 12), q, w.fixtures) if c.verb == "interview" and c.operands.get("questioning") == questioning]
     return Act(act_id, ASKER, "interview", payload=_payload_of(c))
 
 

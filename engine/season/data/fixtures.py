@@ -1406,13 +1406,19 @@ DEFAULT_FIXTURES = Fixtures(
     # -- `H-156`'s option (a), *hold it out of formation*, as a switch rather than a row edit, so the hold
     # and its release are one value and the hand-built fold is untouched (a withheld verb still executes
     # from an act that names it). Each member must be a `verb_table.yaml` verb (`opening_set` refuses
-    # another). SHIPPED naming `destroy_record` -- THE SINK ARM OFF: since IN-26 its row is formable
-    # (`A-13`'s shape), and withheld it forms for nobody, as before, so every hash is today's. `()` is THE
-    # SINK ARM ON (`H-156` option (b) for that row): a holder may burn what he holds. ED-IN-0306 phase 2 adds the
-    # four army verbs (`loop/effects_army.py`): their command is the act's payload, which no Candidate carries. [ASSUMPTION; medium;
-    # Jordan to correct; the flip ON is a separate, declared hash-moving commit, IN-52's precedent.]
-    # [JUSTIFIED: engine/season/hole_register.yaml H-156 -- the formation-policy row; (a) and (b) are both defensible and lead to different corpora, so the arm ships at (a), today's state, and (b) is the declared second point]
-    withheld_verbs=("destroy_record", *ARMY_VERBS, "marshal", "surrender", "craft"),   # `H-156`, swept ("destroy_record", *ARMY_VERBS, "marshal", "surrender", "craft") (control, SHIPPED) / (*ARMY_VERBS, "marshal", "surrender", "craft") (the sink arm: it also un-withholds the new verbs, so a destroy_record sink measurement on it carries the marshal fan and `craft`'s formation on every referent, B12c.25); `marshal` (CP-T04-02, `H-361`), `surrender` (CP-T04-07) and `craft` (CP-T08-04, B12c.25: its cell reads UNKNOWN person-side, so it forms on every referent) ship withheld so the season is EQUAL at shipped, each flip a separate declared mover
+    # another). v12 B26.10 (`14_VERBS_MATERIAL_D` §5, H-156 OPTION (b) SHIPPED): `destroy_record` LEFT THE TUPLE -- THE SINK ARM ON. It forms
+    # only on a `Damning` paper (a paper he holds whose content, as his own ledger holds it, names him: `queries/world_q.py::papers_damning`)
+    # and is drawn as a task (`contests: "a task"`: Partial and Failure are seen). Adding it back is the control arm (option (a), the
+    # pre-B26.10 state). ED-IN-0306 phase 2 adds the four army verbs (`loop/effects_army.py`): their command is the act's payload, which
+    # no Candidate carries. [ASSUMPTION; medium; Jordan to correct; revert: add `destroy_record` back as the first member.]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-156 -- the formation-policy row; (a) and (b) are both defensible and lead to different corpora; B26.10 ships (b) on the narrow `Damning` stamp, and (a) is the declared control]
+    # B26.06 (`16_PESSIMIST_FI_D`, A-81): `reconstruct` and `thread_read` ship withheld because each carries NO typed write at any band (`verb_table.yaml`: `writes: []`), so a formed act leaves a still scene and nothing else.
+    # Each product removes its row in the same change that gives it a graded band with a write: `reconstruct` -- B26.13 (the conclusion is a committed assertion); `thread_read` -- B35's `14_VERBS_PHYSICAL_D` (it reads a bond or a hazard).
+    # `interview` is NOT withheld: B26.01 gave it a graded band with a write (`Person.stance` at the three engaged bands, the cost of a press).
+    # B26.13 (`14_VERBS_MATERIAL_E` §3): `reconstruct` LEAVES THE HOLD. Its winning bands deposit the conclusion to its maker (`loop/witness.py`, a `concluded:<kind>` claim in his
+    # ledger, the act's product), and it forms only where his own ledger names a doer (`decision/options.py::opening_set` declines a subject with no conclusion), so no formed act is a
+    # still scene. [ASSUMPTION; medium; Jordan to correct: a ledger deposit counts as the product B26.06's rule asks for; revert: add `reconstruct` back.]
+    withheld_verbs=(*ARMY_VERBS, "marshal", "surrender", "craft", "thread_read"),   # `H-156`, swept (*ARMY_VERBS, "marshal", "surrender", "craft", "thread_read") (SHIPPED, B26.13) / (*ARMY_VERBS, "marshal", "surrender", "craft", "reconstruct", "thread_read") (control: `reconstruct` held, B26.12's state) / ("destroy_record", *ARMY_VERBS, "marshal", "surrender", "craft", "reconstruct", "thread_read") (control: the burning held out, B26.09's state) / ("destroy_record", *ARMY_VERBS, "marshal", "surrender", "craft") (control: also the arm without the two inquiry rows, B26.06's predecessor); `marshal` (CP-T04-02, `H-361`), `surrender` (CP-T04-07) and `craft` (CP-T08-04, B12c.25: its cell reads UNKNOWN person-side, so it forms on every referent) ship withheld so the season is EQUAL at shipped, each flip a separate declared mover
     # `H-356` (v11 CR-55). HOW MANY SEASONS AFTER ITS OWN A DOCKET ITEM MAY BE HELD BEFORE MATTER LAPSES IT
     # (`matter.lapsed`, `loop/matter.py`; age read off the item's docketing Event or Date by
     # `queries/world_q.py::lapsing_items`, nothing stored). An item whose party has died, whose venue
@@ -1614,12 +1620,12 @@ DEFAULT_FIXTURES = Fixtures(
     # `H-458` (B09.17; `16_PESSIMIST_GO_a_witness_may_connect_what_he_holds`). HOW OFTEN A WITNESS CONNECTS WHAT HE WITNESSED TO WHAT HE ALREADY HOLDS: for a
     # witness whose channel supplies `why` (`rosters.yaml: observation_terms.supplied_by`) who holds a claim deposited from an antecedent Event of the one he
     # witnessed, the chance that `Seen.why` names that claim (`epistemic._term_why`, one draw keyed `(pid, "why:<event id>")`, so no other stream moves);
-    # the actor of the Event is not drawn for (he always knows the occasion he acted on) and reads it at any chance above 0. `0.0` is the CONTROL and SHIPS:
-    # no draw is taken, no `why` is read, and every content hash is the one before B09.17 (the raise is B98's, one commit and one re-pin). The proposed on-value is
-    # 0.6, +0.2 where his claim on the antecedent carries a `who` (the +0.2 half is NOT built here: it has no home but a second fixture, B98's to add).
+    # the actor of the Event is not drawn for (he always knows the occasion he acted on) and reads it at any chance above 0. `0.0` is the CONTROL (the revert):
+    # no draw is taken, no `why` is read, and every content hash is the one before B09.17 (the control, the revert). It SHIPS at 0.6 (B98.06), the source's
+    # proposed on-value; the source's +0.2 where his claim on the antecedent carries a `who` is NOT built (it has no home but a second fixture; listed for Jordan).
     # [ASSUMPTION; medium; Jordan to correct; revert: `0.0`, the control.]
-    # [JUSTIFIED: engine/season/hole_register.yaml H-458 -- site: Fixtures connection_chance, graded `assumption`; the source proposes 0.6 and gives no derivation, so it is injected at the control and swept 0.0 / 0.6 / 1.0]
-    connection_chance=0.0,             # `H-458`, swept 0.0 (control, SHIPPED) / 0.6 (proposed) / 1.0
+    # [JUSTIFIED: engine/season/hole_register.yaml H-458 -- site: Fixtures connection_chance, graded `assumption`; the source proposes 0.6 and gives no derivation, so it is injected at 0.6 and swept 0.0 (control; revert) / 0.6 / 1.0]
+    connection_chance=0.6,             # `H-458`, swept 0.0 (control; revert) / 0.6 (SHIPPED, B98.06) / 1.0
     # `H-459` (B09.20, lane D4; IN-58's sworn-to half). HOW FAR AN OATH TO THE VICTIM'S SEAT BINDS A JUDGE TO THE VICTIM: for a judge who holds a live,
     # un-`imposed` `oblige` to a seat S and whose own ledger holds `(S, hold, patient)` (B09.22's claim: a seat closed by a death names its holder),
     # `queries/person_q.py::_bond` adds this to the allegiance `a` before its clamp, so a sworn judge weighs a deed done to the patient as the patient's ally
@@ -2077,6 +2083,16 @@ DEFAULT_FIXTURES = Fixtures(
     # [ASSUMPTION; Jordan to correct; revert: `None`. The shipped first value is the smallest name -- no source sizes it; the sweep's points are `LEVEL_SIGMA`'s two smallest.]
     # [JUSTIFIED: engine/season/hole_register.yaml H-671 -- `site: Fixtures lean_level`, graded `assumption`; no document derives the level of one commit, so it is injected at `minor` and swept None / minor / moderate]
     lean_level="minor",               # `H-671`, swept None (control) / minor (SHIPPED) / moderate
+    # `press_level`: the `LEVEL_SIGMA` name of one press (B26.01; `19_LACUNA_questioning_has_an_approach_and_a_cost` R-19-10): a questioner whose `interview` or `interrogate` carries `questioning: press` rolls with one
+    # of these for him (`advantage_sources: approach`, a mu-shift; nothing lowers an obstacle, A-25; the level against an answering `lie` is not built, a `lie` proceeds). `None` is the control: no press brings a level.
+    # [ASSUMPTION; Jordan to correct; revert: `None`. The shipped first value is the smallest name -- no source sizes it; the sweep's points are `None` and `LEVEL_SIGMA`'s two smallest.]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-1361 -- `site: Fixtures press_level`, graded `assumption`; no document derives the level of one press, so it is injected at `minor` and swept None / minor / moderate]
+    press_level="minor",              # `H-1361`, swept None (control) / minor (SHIPPED) / moderate
+    # `surveil_watch_rate`: the chance, by the band his `surveil` of a Rung drew this season, that the watcher is admitted to an Event at that Rung or under it (v12 B26.15, `14_VERBS_PHYSICAL_C` C2;
+    # `epistemic._ch_surveil`, one keyed draw per (Event, watcher)). A band it names no rate for admits nobody (Failure: no finding). 1.0 at every band is the control at which the band alone admits.
+    # [ASSUMPTION: not decidable from the repository -- basis: R4 7b.5; swept {0.25, 0.5, 1.0}; Jordan to correct; revert: drop the channel (`rosters.yaml: witness_channels`).]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-1362 -- `site: Fixtures surveil_watch_rate`, graded `assumption`; no document derives how much of a place one watch sees, so it is injected at the row's table and swept against 1.0 at every band]
+    surveil_watch_rate={"Overwhelming": 1.0, "Success": 0.5, "Partial": 0.25},   # `H-1362`, swept the table (SHIPPED) / 1.0 at every band (control) / each band at 0.25, 0.5, 1.0
     # `evidence_cap`: the ceiling on the weight of one corroborated cell (B24.17; EVID_B `standing` rule 4): the same cell, same value, same side, from distinct origins is one item of weight `1 - Prod(1 - w_i)` (FI's
     # noisy-OR, `ED-IN-0322`), capped at `evidence_cap`; the same origin twice counts once. `evidence.standing` reads it through `Input.dials`; noisy-OR never exceeds 1.0, so a cap >= 1.0 never binds.
     # [ASSUMPTION; Jordan to correct; revert: none named, EVID_B gives it no control (the sweep's other points are the alternatives). EVID_B proposes 2.0 -- basis: none; the sweep's points are the proposed value +/- 1.]

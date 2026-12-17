@@ -127,7 +127,7 @@ def test_in53v_a_the_first_question_carries_them_and_keeps_its_id_source_and_ref
     assert vac and "off_reeve" in vac, vac
     (only,) = world_q.questions_for(w, p)
     assert (only.source, only.referents) == ("need", ()), only
-    assert only.classes == tuple((o, "Office") for o in vac), only
+    assert tuple(c for c in only.classes if c[1] == "Office") == tuple((o, "Office") for o in vac), only      # the class pairs of other terms (Paper, Site, Vantage ...) ride a question too
     _ambition(w, "p_king", "prop_b", "R")
     _ambition(w, "p_king", "prop_a", "S")
     qs = world_q.questions_for(w, p)
@@ -249,7 +249,9 @@ def test_in53v_b_no_office_referent_outside_reach():
         R = world_q.reach(w, p)
         for q in world_q.questions_for(w, p):
             for r, cls in q.classes:
-                assert cls == "Office" and w.offices[r].rung in R, (pid, r, sorted(R))
+                if cls != "Office":                  # the other terms' class pairs (Paper, Site, Vantage ...) are no office
+                    continue
+                assert w.offices[r].rung in R, (pid, r, sorted(R))
                 offered += 1
     assert offered >= 2, offered
 

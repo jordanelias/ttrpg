@@ -3,11 +3,11 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 122,
-    "total": 624,
-    "uncited": 502,
+    "total": 626,
+    "uncited": 504,
     "of_which_assumption_grade": 7
   },
-  "count": 624,
+  "count": 626,
   "by_module": {
     "engine.dice_engine": 13,
     "engine.season": 61,
@@ -16,7 +16,7 @@
     "fieldwork": 15,
     "overview": 5,
     "threadwork": 28,
-    "engine.season.settings": 331,
+    "engine.season.settings": 333,
     "engine.season.realm": 11
   },
   "params": [
@@ -5185,11 +5185,11 @@
     {
       "key": "engine.season.settings.connection_chance",
       "name": "connection_chance",
-      "value": 0.0,
+      "value": 0.6,
       "kind": "scalar",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "`H-458`, swept 0.0 (control, SHIPPED) / 0.6 (proposed) / 1.0",
+      "note": "`H-458`, swept 0.0 (control; revert) / 0.6 (SHIPPED, B98.06) / 1.0",
       "citation": null,
       "citation_grade": null
     },
@@ -6400,6 +6400,32 @@
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
       "note": "`H-671`, swept None (control) / minor (SHIPPED) / moderate",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.press_level",
+      "name": "press_level",
+      "value": "minor",
+      "kind": "other",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-1361`, swept None (control) / minor (SHIPPED) / moderate",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.surveil_watch_rate",
+      "name": "surveil_watch_rate",
+      "value": {
+        "Overwhelming": 1.0,
+        "Success": 0.5,
+        "Partial": 0.25
+      },
+      "kind": "table",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-1362`, swept the table (SHIPPED) / 1.0 at every band (control) / each band at 0.25, 0.5, 1.0",
       "citation": null,
       "citation_grade": null
     },
