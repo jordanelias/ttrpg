@@ -761,13 +761,13 @@ if COVER_AS not in (RECORD_CONTENT.get("read_from") or {}):
 # import if the roster stops carrying either key: the mint would write a key the constructor refuses, and
 # the stakes read would match nothing forever.
 CHALLENGE_KIND = "challenge"
-STAKES_KEY, CHALLENGER_KEY = "stakes", "challenger"
-if not {STAKES_KEY, CHALLENGER_KEY} <= set(RECORD_KIND_KEYS.get(CHALLENGE_KIND, ())):
+STAKES_KEY, CHALLENGER_KEY, GROUNDS_KEY = "stakes", "challenger", "grounds"     # B28.38: `grounds`, the deed claims the challenge answers
+if not {STAKES_KEY, CHALLENGER_KEY, GROUNDS_KEY} <= set(RECORD_KIND_KEYS.get(CHALLENGE_KIND, ())):
     raise Unspecified(
-        f"record kind {CHALLENGE_KIND!r} does not carry {STAKES_KEY!r} and {CHALLENGER_KEY!r} "
+        f"record kind {CHALLENGE_KIND!r} does not carry {STAKES_KEY!r}, {CHALLENGER_KEY!r} and {GROUNDS_KEY!r} "
         f"({RECORD_KIND_KEYS.get(CHALLENGE_KIND)!r})", "rosters.yaml -- record_kinds",
-        needs=f"a `{CHALLENGE_KIND}` row with both keys, or the challenge mint and its stakes read retired",
-        law="PC-10b -- a challenge's term rides `stakes` and its maker `challenger`; the person is `terms`")
+        needs=f"a `{CHALLENGE_KIND}` row with all three keys, or the challenge mint and its stakes read retired",
+        law="PC-10b -- a challenge's term rides `stakes` and its maker `challenger`; the person is `terms`; B28.38 -- its `grounds` the wrongs it answers")
 CHALLENGE_TERMS = roster("challenge_terms", ordered=True)
 # v11 CP-T04-02 (B10-12): THE `record_kinds` MEMBER A STANDING ORDER IS, its three keys, and the two closed sets
 # its `role` and `retreat_at` range over (`order_roles`, `order_retreat_at`: pointers at the mass-battle module's own
@@ -2437,6 +2437,16 @@ def pressed(payload) -> bool:
 # the registry stays there). Not `choice_sourced`: the decline sets it, the chooser does not choose it, so it is in
 # neither `CHOICE_RANGES` nor `CHOICE_CARRIER`, and no roster names it.
 CONTEXT_KEY = "context"
+# B37.14's band table (`HAP_C`, Partial: "he reaches him and is seen coming: the target fights at no disadvantage"): THE PAYLOAD KEY
+# THE ACCESS DRAW SETS on an act whose draw landed Partial (`loop/encounter.py::_access`), read by `seam/wrappers/combat.py::seen_coming`
+# into `combat_input`, where it withholds the opener's edge as `expected_by` does. Set by the engine, never chosen, like `CONTEXT_KEY`.
+SEEN_COMING_KEY = "seen_coming"
+# B37.12/B37.14 (`HAP_C` edits 4, 8b): THE TWO RESULT KEYS THE FORMED `capture`'s synthetic result carries (`loop/encounter.py::_access`, the
+# writer), each read once in `loop/effects_combat.py`: `STOPPED_KEY` names the man the access draw stopped (`_stopped`, which `_eff_capture`'s
+# licence and the fold's `detention` basis ask); `SURRENDER_KEY` the yield a scene's result carries (`_yielder`; a fought scene's is the combat
+# wrapper's `surrender` field, `queries/inputs.py::CombatOutcome.surrender`, lifted by that name).
+STOPPED_KEY = "stopped"
+SURRENDER_KEY = "surrender"
 STORM = "storm"
 BESIEGE = "besiege"
 if STORM not in MARCH_POSTURES or not set(MARCH_POSTURES) <= {STORM, BESIEGE}:

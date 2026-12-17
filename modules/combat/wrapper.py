@@ -96,7 +96,7 @@ def _pool_dice(c, cfg, addends=None):
     return core.resolution_pool(c.score, getattr(c, "pool_addends", 0) if addends is None else addends, **kw)
 
 
-def engagement(A, B, first, cfg, rng, prev_closed=False, terms=None, turn=1, scene=0, switching=()):
+def engagement(A, B, first, cfg, rng, prev_closed=False, terms=None, turn=1, scene=0, switching=(), opener_edge=None):
     """One round (A-101): the two close, exchange attempts to attack, and separate. `first` is the initiating Combatant
     object. `prev_closed` is the measure state the PREVIOUS engagement ended in (see the re-presentation gate below).
     Returns (felled Combatant or None, ended_closed, ended_by) — the second element threads forward as the next
@@ -108,7 +108,12 @@ def engagement(A, B, first, cfg, rng, prev_closed=False, terms=None, turn=1, sce
     with the blow's index within the round they key the coverage-gap draw of each landed blow (`_strike`), on `rng`, the round's own `Draw` under keyed rounds.
     `switching` (B18.09) is the Combatants who change weapon this round (`round_switchers`): each owes the switch's tempo, one `ACT_THRESHOLD` of readiness, and puts his
     secondary in hand (`switch_weapon`) when he pays it, at the round's first closed beat (below); a round that ends before it closes changes no one's weapon and
-    costs no one tempo, since the swap and the payment are one act."""
+    costs no one tempo, since the swap and the payment are one act.
+    `opener_edge` (B37.15, `UPR` §6 edit 4) is `(Combatant, sigma)`, the opener of an attack his target did not expect and his edge (a `LEVEL_SIGMA`
+    level's σ), handed to the fight's first round only (`fight.py::fight_round`), or None: on the first exchange of the round in which he is the
+    aggressor, the σ is added to his net σ through `assemble_net_sigma` (under the core's soft cap, as every term) and one `surprise` event is
+    emitted; then it is spent. A stop-thrust or a pursuit is no exchange and does not spend it; a round in which he never attacks at the close
+    spends nothing and carries nothing on. No draw is added or moved."""
     blow = 0
     def _strike(attacker, defender, deg, **kw):
         """`core.strike` with the blow's keyed coverage-gap draw (PC_D, A-30). Returns (damage, bare) for the caller to carry to
@@ -389,7 +394,11 @@ def engagement(A, B, first, cfg, rng, prev_closed=False, terms=None, turn=1, sce
         atk_sig=S.attack_sigma(aggressor, commit, init, oob, fat_a, consistency_a, cfg)
         adef=S.armor_defeat_sigma(aggressor, defender, cfg)   # armour-defeat capability controls armoured exchanges
         init_edge=S.initiative_sigma(aggressor, defender, cfg)  # the Vor edge (bounded; +ve if aggressor holds initiative)
-        net_sigma=S.assemble_net_sigma(atk_sig, dsig, reach_pen, adef, init_edge, aggressor, defender, cfg)
+        surprise = 0.0
+        if opener_edge is not None and aggressor is opener_edge[0]:   # B37.15: the opener's first exchange as aggressor, once
+            surprise, opener_edge = opener_edge[1], None
+            _emit('surprise', round=turn, by=_agg0, sigma=surprise)
+        net_sigma=S.assemble_net_sigma(atk_sig, dsig, reach_pen, adef, init_edge, aggressor, defender, cfg, edge=surprise)
         # INDES / sen-no-sen STEAL (forced-to-Nach by READING): a defender who out-read a deeply-committed aggressor
         # steals the Vor. Per-tradition: in a bind (winding) German tactile+leverage steals hardest; open, Italian tempo.
         # INDES STEAL — systems computes the steal AMOUNT + the counter selection; the wrapper APPLIES the mutation.
@@ -718,14 +727,15 @@ def keyed_first(A, B, rd):
     """WHO OPENS A KEYED ROUND: the coin is the sub-draw `H2(rd.key, "first")` of the round's own `Draw` (B16.03), `A` below one half."""
     return A if KD.seeded(KD.H2(rd.key, "first")).random() < 0.5 else B
 
-def play_round(A, B, first, cfg, rd, prev_closed, stop, rnd, scene=0, switching=()):
+def play_round(A, B, first, cfg, rd, prev_closed, stop, rnd, scene=0, switching=(), opener_edge=None):
     """THE ROUND'S BRACKET, the one body both loops run (`_fight` and `fight.py::fight_round`): `round_start`, the round's opening wounds, one `engagement`,
     `round_end`. `stop` is `engagement`'s `terms` (None under lethal ones), `rnd` the round's 1-based index; `switching` the Combatants who change weapon at its
-    entry (`round_switchers`). Returns `(loser, closed, ended_by, wounds0)`;
+    entry (`round_switchers`); `opener_edge` `engagement`'s (B37.15: the host's first round only). Returns `(loser, closed, ended_by, wounds0)`;
     `wounds0` is the opening wounds, the yield roll's licence (a gate crossed since, B15.10)."""
     _emit('round_start', round=rnd, first=first.label)
     wounds0 = {A: A.wt.wounds, B: B.wt.wounds}
-    loser, closed, ended_by = engagement(A, B, first, cfg, rd, prev_closed, terms=stop, turn=rnd, scene=scene, switching=switching)
+    loser, closed, ended_by = engagement(A, B, first, cfg, rd, prev_closed, terms=stop, turn=rnd, scene=scene, switching=switching,
+                                         opener_edge=opener_edge)
     _emit('round_end', round=rnd, felled=(loser.label if loser is not None else None), ended_by=ended_by)
     return loser, closed, ended_by, wounds0
 

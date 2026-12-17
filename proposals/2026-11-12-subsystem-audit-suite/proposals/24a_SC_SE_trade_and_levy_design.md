@@ -268,3 +268,232 @@ soon as one is attempted.
 | (3) tax YES, toll by rung kind, exchange NO | T1-T4, T6, T11 | none for the verdict; the orchestrator section reads B12c.34 (and B12c.28, B40.06) |
 | (4) tax waits on 3(a) | T12 | B33.30's trigger, B12c.34; B12c.30, .32, .33 (3(a)'s owner) |
 | (4) toll waits on 3(a) in computed play | T8, T12 | B12c.30 to .34 |
+
+## (5) The mint route
+
+Workplan v12 B50.01 (DESIGN-FIRST). Read on the tree at `c6d816b2e` (B28.02, B28.04, B28.08, B28.09 and
+B27.x landed). This section designs statement (1)'s three links. It is reference under CLAUDE.md §0.05, and
+B50.02 is its code. Every reading below came from a throwaway `PYTHONHASHSEED=0` script, run once and not
+kept. The hand-built world is `test_sc_consent.py`'s (`test_u7_remit._world`: the Duke `p_high` holds
+`off_duke`, rung `D`, granting `confer`, `convene`, `determine`, `dispatch` and `issue`, and stands in the
+settlement `S`). The built realm is `boot.realm.build_realm(0)`, read before any season runs.
+
+### Premises read at `c6d816b2e`
+
+| # | premise | evidence |
+|---|---|---|
+| M1 | `petition_venue` returns `(venue, FALLBACK_ROW)` and nothing else (`world_q.py:780-792`). `FALLBACK_ROW` is `determine`'s last `proceeds` entry (`:753`), `arbitration`, which `disposes: oblige`. **No room's row disposes `Record`.** | built realm: over the 17 `issue`-granting seats (16 holders), for the first settlement in each seat's purview, `petition_venue(w, holder, <settlement>)` returns `arbitration` 15 times and `None` 2 times (`off_katepano`, `off_kommerkiarios`). `parliamentary_debate` and `council_of_state` both read `admits_petition: True` (`close: bench`) |
+| M2 | After `requisition.unlicensed`, the refused owner's question forms **no `petition`, `carry` or `open_case`**. `petition` forms only on `Complaint` (`complaints_held`, `:7196`: a shortfall where he stands, a covert deed's doer; plus `aggrieved` and the gathering), and the `unlicensed` claim stamps no `Complaint` | hand-built world: the Duke's `requisition` of `S` returns `['requisition.unlicensed']`, and his ledger then holds `('requisition.unlicensed', 'S')`. The new `(verb, subject)` pairs in `opening_set` after the refusal are `convene` on `D` and `S`, `move` on `D` and `S`, `requisition` on `S`, and the shared-`Rung`-class verbs on `S` (`conceal`, `create_record`, `forge`, `knot`, `reconstruct`, `surveil`, `survey`, `utter`). `petition`/`carry`/`open_case` pairs: none. `matters_awaiting` = `('D',)` |
+| M3 | `_eff_carry` dockets the petition's `terms` as the matter (`petition_matter`, `effects_information.py:649`). For a petition naming a rung, the matter is the rung. `determine`'s `party` conjunct needs a Person, and so does `may_determine`'s conjunct 2 (`gate.py:1052`, `party not in w.persons`). `undated_matters` and `slot_for` place persons only | `petition_matter(w, pet_S)` = `'S'`. `may_determine(w, p_high, off_duke, 'S', 'parliamentary_debate')` = `False`. Built realm: no bench seat admits any listed settlement as a party (0 of 17 tried) |
+| M4 | With the petitioner as the party, a polity bench admits every owner who has a room, **except the realm's head** | built realm: for 13 of the 14 holders who get a room, some bench `may_determine` them under `parliamentary_debate`. For `p_npc_020` (holder of `off_king` and `off_duke_valorsmark`) no bench does: the polity benches that reach where he stands are his own two, and conjunct 2 refuses a judge determining his own cause. Hand-built world: `may_determine(.., party=p_high)` = `False`, and `party=p_mid` = `True` |
+| M5 | A judge holds what his own determination mints (ED-IN-0292 (1), `effects_information.py:836-847`). Six built-realm seats grant both `determine` and `issue`: `off_cardinal_justice`, `off_confessor`, `off_duchess_hafenmark`, `off_duke_valorsmark`, `off_duke_varfell` and `off_king` | hand-built world: a `resolution {terms: S}` whose creating act is the Duke's `determine` through `off_duke`, held by him. `issuing_seat` = `off_duke`. `confirming_resolutions(w, Duke, None, 'S')` = `('res_self',)`, and his `requisition` of `S` through `off_duke` returns `['requisition.taken']`. `confirming_resolutions(w, Duke, 'off_duke', 'S')` = `()`. CONTROL: the count made through `off_dicastery`, read with `via='off_duke'`, = `('res_S',)` |
+| M6 | `issuer_of(w, rid)` (`world_q.py:350`) is the one owner of *the person who made a Record* (the creating act's actor) | read |
+| M7 | `data/arrangements.py::determining_arrangement()` (`:512`) is the one owner of *the polity's deliberating row*: `PREFERRED_ARRANGEMENT = "parliamentary_debate"`. It is read by the breakdown clock and the vassal occasion. CR-36's precedent: `off_parliamentary_clerk` is "named by a body (a determination under `parliamentary_debate` mints the `resolution`)" (`offices.yaml:347`) | `determining_arrangement()` = `parliamentary_debate` |
+| M8 | The `consent` stem's branch is `queries/world_q.py::WorldReader.read` (`:8642`), not `data/requires.py`. `WorldReader` holds `(w, actor, waived)` and no `via` (`:8431`). It is built for the fold at `loop/resolve.py:485` as `WorldReader(w, a.actor, something_new(w, a))`, which is how `_waived` already threads one act-derived fact in | read |
+
+### (5.1) Which computed act dockets a rung-naming petition, and which room hears it (UNDECIDED (1))
+
+**Verdict: (A)'s shape, the refused owner's own `petition`, carried. The text as written fails on this
+base, and it changes in three places.**
+
+- **Where (A) fails.** Its conjunct admits a rung-naming petition "only by a room whose row disposes
+  `Record`". No room's row does (M1), so the conjunct would refuse every such petition (`carry.refused`), and
+  the route would stay dead. (A) also assumed a producer that does not form (M2).
+- **(a) The producer.** `complaints_held` (`world_q.py:7196`) is the one owner of *what a person may
+  petition about*. It gains a third kind: the rungs his own ledger says he was refused for want of a count
+  and still lacks.
+  - That set is computed today inside `matters_awaiting` (`:6670-6672`, the `lacking` list).
+  - It is factored out into one reader, which both `matters_awaiting` and `complaints_held` call. No rule is
+    written twice.
+  - `unfiled_matters` then keeps the existing rule: a rung he has filed, and his lord still holds unanswered,
+    is not raised again.
+  - The `governor` term in `questions_for` (`:8295`) already fires beside any complaint, so `petition`
+    forms on the rung and is addressed to his nearest lord (`petition_addressee`).
+  - `carry` already forms on a held petition (`referent_class: Record.petition`).
+  - Ladder step 4: the precedent is B25.05, where a shortfall complaint is the occasion for a petition.
+- **(b) The row.** `petition_venue` takes the petition. For a petition whose `terms` is a rung of a listed
+  kind, the row is `determining_arrangement()` (M7). It is admitted only where that row's `disposes` is
+  `RECORD_DISPOSAL` and its `admits_petition` is true. Both are data reads, and neither names a verb or a rung
+  kind, so there is no scripting drift.
+  - If either read fails, there is no room (`carry.refused`).
+  - Every other petition keeps `FALLBACK_ROW`, exactly as B28.04 shipped it.
+  - Ladder step 4: M7's two precedents choose `parliamentary_debate` over `council_of_state`.
+    `[ASSUMPTION; medium; Jordan to correct; revert: council_of_state, the closed floor]`.
+  - B28.04's named revert, a `venue: arrangement` map, is not taken. It is a new key, and no venue
+    distinguishes the two rows.
+- **(c) The bench test of the walk, for that row only.** A rung is a room for a rung-naming petition only if
+  some bench seat sits there whose holder `may_determine`s the **party** (5.3) under that row
+  (`state/gate.py::may_determine`, the one owner).
+  - This one call carries the authority conjunct (the row is `polity`) and conjunct 2: a man's own bench is
+    no room for his own cause.
+  - Without it the walk names a room that refuses every determination. M4's head, and any duke standing in
+    his own duchy, would dock at a bench where only he sits. The dead item would then block any other matter
+    naming him until it lapses (`docketed`'s decline).
+  - The order of evaluation has no cycle: the petition's `terms` gives the row, the row gives the party
+    (5.3), and then the walk runs with that party.
+  - B28.04's walk is otherwise unchanged: the carrier's place first, then up, skipping a venue that already
+    determined the matter.
+- **The path, and how far it is read.** Every step names a shipped object.
+  - The refusal's claim reaches his ledger through WITNESS. Then `complaints_held` (edited) and `petition`
+    (exists). B28.02 may hand the petition to the lord. Then `carry` (exists), `petition_venue` (edited) and
+    the docket item naming `parliamentary_debate` and the party.
+  - The sitting follows from `carried_slot`, or from `matters_awaiting`'s docket stamp and `convene`. Then
+    `determine` and the Record site (exists, (5.2)), the judge's `give` (B28.02), and `consented`.
+  - Read in code up to the docket item. That a bench's `determine` then forms and draws at that sitting is
+    **asserted, not run here**. It is B50.03's eight-season reading (refused, convened, counted, taken).
+- **(B) is rejected.** The convening writes nothing a determination can read.
+  - A matter written onto the slot has no petition, so `petitioned_seat` has no `terms` to name the rung. The
+    rung would need a second key on the Date: a second owner of the count's object.
+  - The convener's own seat is the bench of his own sitting, and conjunct 2 refuses him as party.
+  - Ladder step 5: (A) composes on owners that already exist. (B) adds a key nothing else reads.
+- **FALSIFIER.**
+  - (a) After B50.02, on the hand-built world, the Duke's `requisition.unlicensed` on `S`, witnessed, makes
+    `opening_set` form a `petition` whose `subject` is `S`.
+    - CONTROL: a refused act on the hearth `Hh` (an unlisted kind) leaves no `unlicensed` claim, and no
+      petition forms on `Hh`.
+  - (b) A `carry` of a petition naming `S` writes an item naming `parliamentary_debate`. A petition naming a
+    person or `Hh` writes `arbitration`, as today.
+  - (c) The walk never names a venue where the party could only judge himself. On the built realm,
+    `p_npc_020`'s carry of a petition naming one of his settlements is `carry.refused` (M4), and no item is
+    docketed at `duchy_valorsmark`.
+  - Any of the three failing refutes (5.1).
+
+### (5.2) `petition_seat`'s widening, link (a)
+
+**Verdict: as the plan reads it.**
+
+- `petition_seat(w, petition, disposes=SEAT_DISPOSAL)` returns the `terms` where they name an Office, as
+  today.
+- For `disposes == RECORD_DISPOSAL` **only**, it also returns a `terms` that is a rung of a kind
+  `CONSENT_RUNG_KINDS` lists.
+- *"A rung that needs a count"* is factored out of `consented` (`:5681`) into one predicate, which both
+  readers call.
+- The call sites:
+  1. `petitioned_seat` passes its own `disposes`. Its four default callers (`judging_set`,
+     `declared_votes_by_member`, the `bench` stem, the seat-filling arm of `_eff_determine`) still read an
+     Office alone.
+  2. `_eff_open_case`'s `PETITIONED_DISPOSALS` decline (`effects_information.py:521`) passes
+     `ARRANGEMENTS[arrangement]["disposes"]`.
+  3. B27.11's `disposes_to: petition` site (`:827`, an `oblige` row) keeps the default.
+  4. `petition_venue` (5.1 (b)) asks it at `RECORD_DISPOSAL`, not for an Office (a carried nomination is not
+     this item's).
+- **FALSIFIER.**
+  - (a) A hand-built `open_case` under `election` (`disposes: hold`) with a petition naming `S` is declined
+    (`NO_CHANGE`), and `petitioned_seat(w, party)` is `None`. A `hold`-disposing row still reads an Office
+    alone.
+  - (b) Statement (1)'s FALSIFIER (b): under `parliamentary_debate`, a petition naming `Hh` or a person is
+    declined at `_eff_open_case`, and no `resolution` is minted.
+  - (c) CONTROL: under `parliamentary_debate`, a petition naming `S` is docketed, and a Success-band
+    `determine` mints `{terms: S, to: [party]}` into the judge's hand.
+
+### (5.3) The party, and who receives the count, link (c) (UNDECIDED (3))
+
+**[ENTRY]** `may_determine`'s *"the party's home"* does not admit a rung (M3). **So the docketed party is the
+petitioner. The rung rides the petition's `terms`, as an Office does for a nomination.**
+
+- **The edit is the carried matter, not `_eff_determine`.**
+  - Where the room's row `disposes` a `PETITIONED_DISPOSALS` kind (a data read), the matter is
+    `issuer_of(w, petition)` (M6), the petition's maker.
+  - Otherwise the matter is `petition_matter`, as today: an accusation still dockets the accused.
+  - One reader answers it. `_eff_carry`, `petition_venue` and the draw's room term ask that reader, so the
+    room the draw weighs is the room the effect docks at. The draw's room term is
+    `seam/wrappers/sigma.py::_room_carried_to`, `:1593-1594`, the second caller of `petition_venue` today.
+  - The maker is used, not the carrier, because a petitioner may `give` his petition to its addressee
+    (B28.02's occasion), and a lord who carries it is not the man the count serves.
+  - The walk's bench test (5.1 (c)) is asked of that party.
+- **(A) holds, with no edit at the Record site.**
+  - With the party equal to the petitioner, the existing write `{terms: petitioned_seat(.., RECORD_DISPOSAL),
+    addressee: party}` (`:843-846`) already addresses the petitioner (A-38; B27.11's `disposes_to: petition`
+    is the precedent).
+  - The mint stays in the judge's hand (ED-IN-0292 (1)).
+  - B28.02's `delivery_sourced` occasion forms the judge's `give` of it to the addressee.
+- **(B) is rejected.** "The owner presides and determines himself" is refused by `may_determine` conjunct 2
+  (M4: `party == actor` reads `False`). Reaching it would mean editing the gate. Ladder steps 3 and 5.
+- **Limits named, not designed** (each is an existing owner's rule, read here):
+  - `docketed` declines a second item for one person. A petitioner whose person is already a matter (accused,
+    or awaiting another count) cannot carry until it clears.
+  - `_determined_at` is keyed on the matter. After one count at a venue, his next rung-naming petition goes
+    up a rung.
+  - `give`'s `with` conjunct needs the petitioner where the judge is.
+- **FALSIFIER.**
+  - (a) A minted count whose addressee is not the petition's maker refutes the verdict. So does one held,
+    after `_eff_determine`, by anyone but the determiner.
+  - (b) A `carry` by a holder who did not make the petition docks the carrier.
+  - (c) CONTROL: an accusation (terms a person) carried after B50.02 still docks the accused under
+    `arbitration`.
+
+### (5.4) The two-seat clause (UNDECIDED (2))
+
+**[ENTRY]** **Yes: on this base, an owner can mint the count through the seat he requisitions by** (M5).
+
+- A judge whose bench seat also grants `issue` (six such seats on the built realm, the King's duchy seat
+  among them) holds the count his own determination mints.
+- With `via` `None`, that count licenses his `requisition` through that same seat. The probe shows
+  `requisition.taken`.
+- **So (B) lands in B50.02:**
+  - `consented(w, actor, obj, via=None)` passes `via` to `confirming_resolutions`.
+  - `WorldReader` takes the act's `via` at its construction in `loop/resolve.py:485`, beside
+    `something_new` (M8's precedent).
+  - The `consent` branch (`world_q.py:8642`) passes `self._via`.
+  - `matters_awaiting` keeps `via=None`, because the occasion has no act. A judge-owner who holds only his own
+    count is refused and is not re-stamped until he gives it away. Named, not designed.
+- **Cost on the intended route: none.**
+  - The petitioner is never his own judge (conjunct 2), and a seat has one holder. So at the mint the
+    counting seat is never one he holds.
+  - (B) refuses him only if he later comes to hold that seat.
+  - A cession (`give`, `own`-eligible) carries no `via`, and its clause stays waived, as today.
+- **What (B) does not close.** The judge's licence through **another** seat he holds: `p_npc_020` counts
+  through `off_duke_valorsmark` and requisitions through `off_king`.
+  - That is statement (3)'s property (ii), *the licence is whoever holds the Record*. This design inherits
+    it and does not reopen it (ladder step 3).
+  - Its revert, `consented` reading the addressee (`conferee=actor`), is Jordan's to take.
+- **FALSIFIER.**
+  - (a) After B50.02, M5's probe gives `requisition.unlicensed` (a count through `off_duke`, a requisition
+    through `off_duke`).
+    - CONTROL: the count through `off_dicastery` still gives `requisition.taken`.
+  - (b) Statement (3)'s FALSIFIER (a) still holds: no count licenses a requisition by a man who holds none.
+
+### (5.5) What this design does not do
+
+- It adds no expiry of a count (T13), and `consented` reads no addressee. Statement (3)'s properties (i) to
+  (iii) stand.
+- It adds no new verb row, roster, module, Record kind, fixture or Date key (V13-1).
+- It does not touch `_eff_convene`, `may_determine`, `_mint_document` or `_eff_determine`'s Record site.
+- It authors no value (P11).
+- **A content consequence, not a design choice** (B50.03 will read it): the realm's head is unlicensable on
+  the built realm.
+  - No polity bench but his own reaches where he stands (M4), so he can never be a party to a count. Every
+    requisition he makes on a listed rung stays `requisition.unlicensed`.
+  - Exempting him by name is scripting drift. The fix is content: which seats grant `determine`
+    (`offices.yaml`), or `consent_acts`' list (Jordan's, P11).
+- **UNDECIDED (4) stays (B): no gate into the consumers.**
+  - On this tree, `consented`, `petition_seat`, `petitioned_seat`, `petition_venue` and `complaints_held`
+    are called only from `queries/world_q.py`, `loop/effects_information.py` and
+    `seam/wrappers/sigma.py`, and every one of those callers is listed below.
+  - B12c.34, B12c.28, B33.30 and B40.06 read the licence's outcome, and none of them reads these symbols.
+  - The order risk under "For the orchestrator" stands as written there.
+- **FALSIFIER:** `git diff --stat` of B50.02 names a new module, a roster, a verb row, a Record kind or a
+  Date key.
+
+### For B50.02's builder: the edits, by owner
+
+| owner | edit | moves |
+|---|---|---|
+| `queries/world_q.py` | factor *a rung that needs a count* out of `consented`; factor the `lacking` set out of `matters_awaiting` | refactor |
+| `queries/world_q.py::petition_seat` | gains `disposes` (default `SEAT_DISPOSAL`); at `RECORD_DISPOSAL` also a rung that needs a count | (5.2) |
+| `queries/world_q.py::petitioned_seat` | passes its `disposes` to `petition_seat` | (5.2) |
+| `queries/world_q.py::complaints_held` | adds the `lacking` rungs | (5.1) (a) |
+| `queries/world_q.py` | one reader of the carried matter: `issuer_of` where the row disposes a `PETITIONED_DISPOSALS` kind, else `petition_matter` | (5.3) |
+| `queries/world_q.py::petition_venue` | takes the petition in place of the matter, and reads the party through the reader above; for a rung-naming petition the row is `determining_arrangement()`, admitted where it disposes `Record` and admits petitions, and the walk's bench test is `may_determine` of the party under that row | (5.1) (b), (c) |
+| `queries/world_q.py::consented`, `WorldReader.__init__`, `WorldReader.read`'s `consent` branch | `via` threaded through to `confirming_resolutions` | (5.4) |
+| `loop/resolve.py:485` | passes `a.via` to `WorldReader` | (5.4) |
+| `loop/effects_information.py::_eff_open_case` (`:521`) | passes the row's `disposes` to `petition_seat` | (5.2) |
+| `loop/effects_information.py::_eff_carry` | the matter comes from the one reader above; passes the petition to `petition_venue` | (5.3) |
+| `seam/wrappers/sigma.py::_room_carried_to` (`:1593-1594`) | passes the petition to `petition_venue`, so the draw's room is the effect's | (5.3) |
+| `engine/season/tests/test_sc_consent.py` | the falsifiers (5.1) to (5.4) (game-state, SC lane). A hand-planted petition needs a logged creating Event, as `_count` plants one: without it `issuer_of` reads `None` and the carry is declined | |
+
+Departures from the plan's B50.02 text:
+- `_eff_determine`'s Record site is **not** edited (5.3).
+- `complaints_held`, `_eff_carry`, `seam/wrappers/sigma.py::_room_carried_to` and `loop/resolve.py`
+  **are** edited (5.1, 5.3, 5.4).
+- The stem's branch lives in `queries/world_q.py`, not `data/requires.py` (M8).

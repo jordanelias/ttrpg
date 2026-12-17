@@ -35,6 +35,7 @@ from ..data.matrix import Step, WriteClass
 from ..harness import probes as P
 from ..loop import resolve as _resolve_mod
 from ..loop.driver import SeasonDriver, mint_token
+from ._commit_helpers import commits_at                   # B28.08: a planted `commit` folds at Success (it is drawn)
 from ..queries import world_q
 from ..state.carriers import Act
 
@@ -75,8 +76,9 @@ def _world(**fx):
 
 def _fold(w, d, *acts):
     """One RESOLVE pass -- the staged clamp included -- its Events logged as `season` logs them."""
-    out = d.resolve(mint_token(w, WriteClass.ACTS), list(acts),
-                    contest_max_depth=w.fixtures.get("contest_max_depth"))
+    with commits_at():                                   # B28.08: `commit` is drawn; a planted commit is plumbing here, so it folds at Success
+        out = d.resolve(mint_token(w, WriteClass.ACTS), list(acts),
+                        contest_max_depth=w.fixtures.get("contest_max_depth"))
     w.log.extend(out)
     return out
 
@@ -899,6 +901,25 @@ def test_in28_a_plan_with_no_price_is_refused_and_body_is_among_them():
         _declare(w, d, key, plan, "D")
         out = _fold(w, d, Act(id=f"a:{key}", actor=ABSENT, verb=verb, payload={"subject": key}))
         assert _kinds(out) == [want], (plan, _kinds(out))
+
+
+def test_c6_an_unpriced_found_says_so_on_its_refusal_and_a_poor_rung_does_not():
+    """S-R04.c6.01 (three refusals say why): a `found` of a plan no `works_cost` row prices is refused (`found.refused`) and the Event carries the reason -- the works
+    named, `priced` False -- beside the reads that admitted it, which the trace alone did not say to a witness. CONTROL: the same act on a priced plan whose rung cannot pay is
+    refused too, and carries no such read, so the read is the unpriced case's and not every `found`'s."""
+    w, d = _world()
+    cost = w.fixtures.get("works_cost")
+    assert "settlement" not in cost and "hearth" in cost
+    _declare(w, d, "ws", "settlement", "D")
+    unpriced = _fold(w, d, _found("a:ws", "ws"))
+    assert _kinds(unpriced) == ["found.refused"], _kinds(unpriced)
+    assert [(o.subject, o.value) for e in unpriced for o in e.observed if o.predicate == "priced"] == [("ws", False)], unpriced[0].observed
+    (kind, _amount), = cost["hearth"].items()
+    w.fixtures = w.fixtures.sweep("works_cost", {**cost, "hearth": {kind: _store(w, SETTLEMENT, kind) + 1}})
+    _declare(w, d, "wp", "hearth", SETTLEMENT)
+    poor = _fold(w, d, _found("a:wp", "wp"))
+    assert _kinds(poor) == ["found.refused"], _kinds(poor)
+    assert not [o for e in poor for o in e.observed if o.predicate == "priced"], poor[0].observed
 
 
 # ---------------------------------------------------------------------------------------------

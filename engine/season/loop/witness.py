@@ -15,7 +15,7 @@ from __future__ import annotations
 
 from dataclasses import replace
 
-from engine.dice_engine.dice_engine import DEGREE_LABEL, Degree
+from engine.dice_engine.dice_engine import DEGREE_LABEL, DEGREE_ORDINAL, Degree
 
 from ..data.matrix import MATRIX, Step
 from ..state.gate import Token
@@ -23,14 +23,14 @@ from ..data.requires import LEDGER_DERIVED_STEMS, REQUIRES_STEMS, UNKNOWN, WITH_
 from ..data.arrangements import ARRANGEMENTS, DISPOSAL, kind_at
 from ..data.rosters import (
     ABSENT_PREDICATE, CHANNEL_CLAIM_SOURCE, DISPOSAL_WRITES, EFFECT_NONE, EFFECT_STRIKE, EFFECT_YIELD, FINDING_TERMS, OBSERVATION_DEPOSIT_MODES, OBSERVATION_TERMS,
-    PROCEEDING_MOVES, PROCLAIMED, READ_TO_ADDRESSEE, RECORD_CONTENT, SITTING_CLAIMS, SITTING_PREDICATES, SITTING_SOURCE, TERMS_SUPPLIED_BY, UNDEPOSITED_KINDS,
+    PERSON_DIED, PROCEEDING_MOVES, PROCLAIMED, READ_TO_ADDRESSEE, RECORD_CONTENT, SITTING_CLAIMS, SITTING_PREDICATES, SITTING_SOURCE, TERMS_SUPPLIED_BY, UNDEPOSITED_KINDS,
     WITNESS_CHANNELS, require_member, roster,
 )
 from ..data.rosters import ACCOUNT_KIND, ACCOUNT_SAID_KEY     # B26.07: an account's kind and the key its `Said` rides under
 from ..data.rosters import TOLD_ON_KINDS, check_told_on_kinds     # B25.06: the kinds an act's `said` is told on, beside the telling's own
 from ..data.verbs import (CITED_KEY, CITES_KEY, CONCLUDED_KEY, CONCLUDED_STEM, CONCLUSION_KIND, EMITTED_KINDS, IN_CONFIDENCE_KEY, KIND_VERB, QUANTITY_STEMS,
                           VERB_TABLE)
-from ..data.verbs import EVENT_KINDS, CHOICE_SOURCED, TOPIC_OPERAND     # B26.01: which rows carry a questioning, and the topic an interview carries
+from ..data.verbs import EVENT_KINDS, CHOICE_SOURCED, PLEDGE_SOURCED, TOPIC_OPERAND     # B26.01: which rows carry a questioning, and the topic an interview carries
 from ..data.rosters import QUESTIONED_ABOUT, QUESTIONING_KEY
 # ⚠ `04:178` lists WITNESS's reads as the log, the presence cache, the channel predicates and the act
 # store. Refraction (v9 IN-15, H-201) is asker-first -- it grades what THIS holder believes -- so its rule lives
@@ -48,7 +48,7 @@ from ..data.rosters import QUESTIONED_ABOUT, QUESTIONING_KEY
 # v12 B26.07 (the account's told deposit) reads `rec.subject_matter` off the RECORD store, through `newly_held`, beyond "this tick's log, presence cache, channel
 # predicates, the act store" -- the same Record-content read the content deposit already makes (position 15). A CONVENTION exceedance; the deposit still ends in `_deposit`.
 # CONVENTION, no scan reads this step's person reads; AX-7's governors are widened by hunk H-L0-11.
-from ..epistemic import (SEEN_PREDICATE, _public_edge_ends, act_refs, changes_only_held_claims,
+from ..epistemic import (CHANNEL_PREDICATES, RUNG_EXISTS, SEEN_PREDICATE, found_places, _public_edge_ends, act_refs, changes_only_held_claims,
                          claim_subjects, deposit_anchor, deposit_holder_on, held_claim_ids, hold_holder_news, holds_trail, live_channels,
                          connects, non_anchor_subjects, notice, notice_on, observers_for, seen_showing, seen_subject, shown_terms)
 from ..queries import cache, world_q
@@ -61,6 +61,8 @@ from ..state.ids import H, draw_factory
 from ..trace_log import TRACE
 from .resolve import _milli
 from ..seam.wrappers.sigma import bench_reading
+from .effects_information import FORCE_KEY        # B28.06: a challenge's `force`, the writ's key (`_eff_issue`, `_eff_challenge`)
+_ORDINAL_OF = {label: DEGREE_ORDINAL[d] for d, label in DEGREE_LABEL.items()}   # B28.06: a band's label -> its ladder ordinal (the ladder owner's two maps, joined)
 
 # B11.66: THE KIND OF EVENT WHOSE HEARER'S DEPOSIT IS THE TOLD CHANNEL'S, `claim.held` of what was said -- not a deed SEEN, so no notice draw reaches it (the source's "a telling ... is unchanged").
 TELLING_KIND = "news.told"
@@ -459,6 +461,19 @@ def _found_claims(self, w, e: Event, claim_rule: str, conf, mode: str, gain, cfx
                          if refracting else c)
 
 
+def _found_place_claims(self, w, e: Event, conf):
+    """B12c.10 (`IS-B3-SE-06` (2); design (9)): THE CLAIMS A SEARCH OF A RUNG DEPOSITS -- `(finder, Claim)` per hidden rung it names (`epistemic.found_places`), `(rung, exists:Rung, 1)` into
+    the finder's OWN ledger, at the ordinary confidence and the found channel's source (`FOUND_CHANNEL`, as `_found_claims`): his known-places entry IS that claim (no second store), so
+    `places_named` names the rung from his next deliberation. Beside `_found_claims` and keyed on no band: a hidden place is a rung, not an Event, so no `finding_terms` row masks it."""
+    got = found_places(w, e)
+    if got is None:
+        return
+    finder, rungs = got
+    src = CHANNEL_CLAIM_SOURCE[FOUND_CHANNEL]
+    for r in rungs:
+        yield finder, Claim(H(w.world_seed, w.tick, finder.id, f"found_place:{e.id}:{r}"), finder.id, r, RUNG_EXISTS, 1, w.tick, src, conf, "own", self.lap, doer=None)
+
+
 def _sitting_claims(self, w, e: Event, conf: int) -> list:
     """B24p.22 (V2 p2 §J; p4 §K B2, B4, B21, C1, C4): WHAT A SITTING SHOWED, DEPOSITED WITH THOSE WHO SAW IT -- `[(person, Claim), ...]`, each into the holder's
     OWN ledger (the caller's `_deposit`), read from the Event's `ending` alone (`world_q.ending_beats`, `ending_sitting`, `ending_card`, `ending_arrangement`):
@@ -541,6 +556,15 @@ def _sitting_claims(self, w, e: Event, conf: int) -> list:
             out.append((p, Claim(H(w.world_seed, w.tick, who, f"sitting:{e.id}:{len(held)}"), who, seat, SITTING_PREDICATES["leans"], read, w.tick,
                                  SITTING_SOURCE, conf, "own", self.lap, doer=None)))
     return out
+
+
+def _breach_confidence(w, e: Event, conf: int) -> int:
+    """THE CONFIDENCE A DEPOSIT OF `e` STARTS AT (B28.09, S1-B §3, "Breach"): `conf` (`confidence_default`), except for a `commitment.ended` that broke a covenant, which starts at `conf x min(1, strength / par)` --
+    `world_q.breach_strength` (its `covenant_in_force` at the moment of the release) over `world_q.breach_par` (a plain covenant's) -- so the breach of a weaker covenant is a lighter deed in the ledgers that hold it
+    (`deed_term`'s weigh is `min(1, confidence / confidence_default)`), and of a plain or stronger one a full deed. Never below 1, never above `conf`, the ceiling every credit clamps to. A release that broke no covenant
+    reads `conf`. [ASSUMPTION; medium; Jordan to correct -- basis: S1-B: "the weight rides the claim's confidence, the one numeric slot WITNESS fills"; the par is the plan's own unmarked case. revert: `conf`.]"""
+    strength = world_q.breach_strength(w, e)
+    return conf if strength <= 0 else max(1, min(conf, int(round(conf * strength / world_q.breach_par(w)))))
 
 
 # -- WITNESS -- barrier 4 -- THE JOIN (S28) -----------------------------
@@ -638,6 +662,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
     cap = w.fixtures.get("ledger_cap")
     conf = w.fixtures.get("confidence_default")
     claim_rule = w.fixtures.get("claim_subject_rule")
+    breach_conf: dict = {}
     # v9 IN-15 / `H-199`: REFRACTION'S GAIN, read once per barrier for the reason `obs_mode` below
     # is. `0` is the control (0.5 ships, H-199): no deposit is refracted and the barrier is the
     # pre-IN-15 one exactly (no `actor_of` call, no ledger scan).
@@ -791,11 +816,14 @@ def witness(self, token: Token, events: list[Event]) -> int:
             if not e.observed or actor_of(w, e) is not None:
                 continue
             for o in e.observed:
-                for pid in world_q.governors_of(w, o.subject):
+                for pid in world_q.governors_of(w, o.subject) + world_q.cohorts_told_of(w, o):    # B11F1.10: a stocked settlement's report also reaches the sibling settlements' cohorts
                     if (pid, e.id) not in admitted:
                         reported.setdefault((pid, e.id), set()).add(o.subject)
         by_id = {e.id: e for e in events}
         fan = fan + [(pid, by_id[eid], SEAT_CHANNEL) for pid, eid in sorted(reported)]
+        # B11F1.11 (v14 D-20 (4), c_famine BS-7): AN ACTORLESS COHORT DEATH IS KNOWN TO THE SEATS OVER WHERE IT HAPPENED (an individual's is not: it reaches those there, H-206). Not a read, so no `reported` entry (`only` None): the governor holds the Event's own claims, `person.died` and `exists:Person 0`.
+        fan = fan + [(pid, e, SEAT_CHANNEL) for e in events if e.kind == PERSON_DIED and actor_of(w, e) is None and w.departed_cohort(anchor_of(w, e), e.emitted_at)
+                     for pid in world_q.governors_of(w, world_q.event_place(w, e)) if (pid, e.id) not in admitted and (pid, e.id) not in reported]
     # v12 B25.05 (S2B §3, v14 D-21 (c), H-299 [ASSUMPTION; medium; Jordan to correct; revert: drop this block and `read_to_addressee`'s `petition` line]): A DOCUMENT
     # SENT TO ITS ADDRESSEE REACHES HIM. For a document newly minted of a kind `rosters.yaml: read_to_addressee` lists, by a verb it lists whose row asks no operand
     # present (`VerbRow.with_operands` empty: a petition is sent, a challenge is put to a man standing there), each addressee no channel admitted joins the
@@ -813,6 +841,23 @@ def witness(self, token: Token, events: list[Event]) -> int:
                     if aid in w.persons and (aid, e.id) not in admitted:
                         admitted.add((aid, e.id))
                         fan.append((aid, e, DELIVERY_CHANNEL))
+    # B28.08 (S1-D §4; A-81, the Folded line (4); `rosters.yaml: pledge_sourced`): A REFUSED PLEDGE REACHES THE PERSON THE PROPOSITION NAMES, WHERE HE IS PRESENT. The lost draw of a verb that gives
+    # one's word to a Proposition (`commitment.failed`) is a deed done in a room, and the man the Proposition's `value` names -- the asker, whose terms these were -- who stands in it learns he
+    # was refused whether or not the notice draw let him see it (the draw drops a bystander who failed it from the fan; this puts him back, as a witness of the room). A person the fan
+    # already admitted is skipped, and one who is not present is not reached (`co_located` is the channel and the predicate: no telling is invented). Appended after the fan and the
+    # addressee's delivery, so every earlier deposit lands as before, and not under `total`, where everyone is in the fan already. [ASSUMPTION; medium; Jordan to correct; revert: drop this block.]
+    if mode != "total":
+        admitted = {(pid, e.id) for pid, e, _ch in fan}
+        co_located = WITNESS_CHANNELS[0]
+        for e in events:
+            act = self.act_of.get(e.id)
+            if act is None or act.verb not in PLEDGE_SOURCED or e.kind not in VERB_TABLE[act.verb].draw_kinds:
+                continue
+            prop = w.propositions.get((act.payload or {}).get("subject"))
+            named = prop.value if prop is not None else None
+            if isinstance(named, str) and named in w.persons and named != act.actor and (named, e.id) not in admitted and CHANNEL_PREDICATES[co_located](w, e, named):
+                admitted.add((named, e.id))
+                fan.append((named, e, co_located))
     # THE CAP, ONE BODY FOR EVERY DEPOSIT THAT CAN FILL A LEDGER: the fan's, and since v9 FI-03 the found
     # deposit after it (one rule, two callers -- the loop below called it inline until then).
     def _cap(p, w=w, token=token, cap=cap) -> None:
@@ -839,11 +884,15 @@ def witness(self, token: Token, events: list[Event]) -> int:
             w.write("claim_ledger", token, _evict,
                     record_kind="Person", fieldname="claim_ledger", driver="Event")
 
-    def _deposit(p, c, e, also=()) -> None:
+    def _deposit(p, c, e, also=(), found=False) -> None:
         """THE ONE GATED DEPOSIT: `c` into `p`'s own ledger, emitting `claim.deposited` caused by the
         witnessed Event `e` (and by `also`, a found deposit's trail Event), traced and counted. Every
-        deposit below -- event-kind, observation, `seen`, content, told, found -- ends here."""
+        deposit below -- event-kind, observation, `seen`, content, told, found -- ends here.
+        B12c.10 (`IS-B3-SE-06` (4)): a claim naming a HIDDEN rung is withheld from a person with no right to it (`world_q.withheld_from`: every channel that deposits ends here, so
+        this is the one place the withholding is read); a `found` deposit is the finder's own and is never withheld, and a told claim (it carries a `chain`) is the keeper's intended leak."""
         nonlocal deposits
+        if not found and w.hidden_places and world_q.withheld_from(w, p, c):
+            return
         w.write("claim_ledger", token, lambda: p.ledger.append(c),
                 record_kind="Person", fieldname="claim_ledger", driver="Event",
                 emits="claim.deposited", subject=c.id, causes=[e.id, *also],
@@ -958,7 +1007,9 @@ def witness(self, token: Token, events: list[Event]) -> int:
             # because it is the same tick. `questions_for(w, p, since=(tick, lap))` compares the
             # pair. Unstamped, every claim would read `lap = 0` and a later lap's deposit would
             # sort BEFORE the deliberation that should see it -- Q2 dead inside the season.
-            c = Claim(cid, pid, subj, e.kind, True, w.tick, src, conf, "own", self.lap,
+            if e.id not in breach_conf:             # B28.09 (S1-B §3): the weight of a broken covenant rides the deposit's confidence, once per Event (the release that broke it is over, and the strength is read at its moment)
+                breach_conf[e.id] = _breach_confidence(w, e, conf)
+            c = Claim(cid, pid, subj, e.kind, True, w.tick, src, breach_conf[e.id], "own", self.lap,
                       doer=doer)
             if refracting:
                 c = _refract(c, p, channel, gain, prior_act, prior_weigh, cfx)
@@ -1421,6 +1472,39 @@ def witness(self, token: Token, events: list[Event]) -> int:
             for p, f, c in _found_claims(self, w, e, claim_rule, conf, mode, gain, cfx):
                 _deposit(p, c, e, also=(f.id,))
                 _cap(p)
+    # B12c.10 (`IS-B3-SE-06`): THE SEVENTH DEPOSIT -- THE HIDDEN PLACES A SEARCH NAMED, INTO THE FINDER'S OWN LEDGER, after the found deposit and for the same reason. With no hidden place
+    # authored (`World.hidden_places` empty, the control) `found_places` answers `None` at its first test and nothing is deposited.
+    if w.hidden_places:
+        for e in events:
+            for p, c in _found_place_claims(self, w, e, conf):
+                _deposit(p, c, e, found=True)
+                _cap(p)
+    # B28.06 (S1-D §3; C3-C7, D-48's precedent): A CHALLENGE NOBODY ACCEPTED READS AS DECLINED WHEN A STAGE OF ITS RECORD RIPENS. For each `term.matured` on a
+    # `challenge` Record that `world_q.challenge_declined_by` reads declined (served at least `challenge_answer_ticks` ago, no answer of his), every person whose OWN
+    # ledger holds a claim of the challenge takes `(the challenged, challenge.declined, True)` -- a deed of the challenged, judged at its `deed:` cells -- at
+    # `confidence_default` scaled by the challenge's `force` (its band's ladder ordinal over the top band's; full for an undrawn one). After the fan, the
+    # finding's and the sitting's precedent for a deposit outside the channel fan; the source is the document channel's (`witness_channels.claim_source`), the
+    # news of a paper, and the challenged's own copy is of his own doing (`doer`). Once per Record per call (two stages ripening at one tick read it once).
+    read_declined: set = set()
+    for e in events:
+        rec = (next((w.records[c.subject] for c in e.changes if c.subject in w.records), None)
+               if e.kind == world_q.STAGE_MATURED_KIND else None)
+        if rec is None or rec.id in read_declined:
+            continue
+        read_declined.add(rec.id)
+        challenged = world_q.challenge_declined_by(w, rec.id)
+        if challenged is None:
+            continue
+        force = rec.subject_matter.get(FORCE_KEY)
+        held = conf if force is None else round(conf * _ORDINAL_OF[force] / DEGREE_ORDINAL[Degree.OVERWHELMING])
+        for pid in sorted(w.persons):
+            p = w.persons[pid]
+            if not any(c.subject == rec.id for c in p.ledger):
+                continue
+            dc = Claim(H(w.world_seed, w.tick, pid, f"declined:{e.id}"), pid, challenged, world_q.CHALLENGE_DECLINED_KIND, True, w.tick,
+                       CHANNEL_CLAIM_SOURCE[DELIVERY_CHANNEL], held, "own", self.lap, doer=pid if pid == challenged else None)
+            _deposit(p, dc, e)
+            _cap(p)
     w._in_parallel_map = False
     # S9.3/S28: WITNESS NEVER TOUCHES A BELIEF. Nothing above writes `pursuits` -- its row
     # admits RES only, so a WITNESS attempt would raise rather than be caught by inspection.

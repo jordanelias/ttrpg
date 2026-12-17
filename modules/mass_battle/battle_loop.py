@@ -98,7 +98,7 @@ def run_battle(unit_a, unit_b, max_ticks=18, on_window=None):  # [canonical: mas
     from modules.mass_battle.orchestration import (
         CASCADING_ENABLED, FIELD_MOVEMENT, LANCHESTER_ENABLED, MB_CELL_DAMAGE, MB_CLOSE_RANKS,
         MB_ENVELOP_SHOCK, MB_FRONTAGE_BLEND, MB_FRONTAGE_REF, MB_NODE_COHESION, PER_CELL,
-        STAND, UNIT_ROUT_FLOOR, TICKS_PER_PHASE, _draw_friction, rout_exits, captured_exits, stand_fall,
+        STAND, UNIT_ROUT_FLOOR, TICKS_PER_PHASE, rout_exits, captured_exits, stand_fall,
         _engaged_cols, _engaged_cells, _is_moving_atom, _unit_snapshot, apply_to_subunit, assign_targets, file_keys,
         attribute_hp_loss, check_orders, discipline_check_cascade, distribute_casualties,
         distribute_casualties_cellwise, find_contacts, phase_boundary, resolve_cross_side_contention,
@@ -113,15 +113,6 @@ def run_battle(unit_a, unit_b, max_ticks=18, on_window=None):  # [canonical: mas
     # FIELD_MOVEMENT is OFF (byte-exact).
     assert (not FIELD_MOVEMENT) or MB_NODE_COHESION, \
         "FIELD_MOVEMENT=1 requires MB_NODE_COHESION=1 (the coordinate field runs on the node float path)"
-    # [ED-MB-0016, DG-6 resolution] Draw each side's per-BATTLE combat-effectiveness friction factor
-    # ONCE, lazily: the FIRST run_battle entry for a fresh unit draws it; subsequent turns of a multi-turn
-    # battle (which re-enter run_battle with persistent unit state) see it already set and do NOT re-draw
-    # -- so the shock is drawn once per battle, not per turn (per-turn re-draws would self-average away the
-    # very variance this restores). A fresh unit per gauge trial gets a fresh draw. Default-inert: with
-    # MB_FRICTION off, _draw_friction sets 1.0 (no behaviour change; byte-exact). Uses the seeded
-    # `random` stream so determinism (I2) holds; enabling it shifts the stream (field goldens re-record).
-    _draw_friction(unit_a)
-    _draw_friction(unit_b)
     # [B19.12] The BOUT: each entry is one more engagement turn of these armies, and the contact draw's key carries it
     # (`contact_draw.contact_z`, MBA §1.3 step 5: `(field, bout, tick, pair, side, "contact")`), so a later turn -- or an instrument
     # stepping the field one tick a call -- never re-reads an earlier turn's draws at the same tick number. Both armies carry it.

@@ -75,7 +75,7 @@ def test_risk_is_zero_at_gain_zero_and_the_chance_is_not_asked():
         assert CH.score_total(t) == t[0] + t[1] + t[2]
     assert asked == [], "the believed chance was asked at risk_gain 0"
     live = [_terms(p, v, 1.0, odds=odds)[4] for v in exposed]
-    askable = [v for v in exposed if CH._writing_bands(Candidate(v, _SUBJECT))]      # a licensing row contests nothing, so it has no bands to ask and reads the unknown chance
+    askable = [v for v in exposed if VERB_TABLE[v].contests in CH.BODILY_PRIZES and CH._writing_bands(Candidate(v, _SUBJECT))]      # a licensing row reads the unknown chance (B28.06: its own draw, `challenge` on `a standing`, is not the bodily contest's)
     assert all(x < 0.0 for x in live) and len(asked) == len(askable) < len(exposed), "risk was not live at gain 1: the zero above observed nothing"
 
 
@@ -124,7 +124,7 @@ def test_a_better_believed_chance_lowers_the_risk():
 def test_challenge_is_exposed_to_the_risk_term():
     """v14 B49.06 (c): `challenge` names no prize and licenses the duel, so `bodily_prizes`' `licensing_verbs` line makes it exposed (it read 0.0 before). The control: gain 0 reads exactly 0.0,
     and a verb that is neither contested nor licensing reads 0.0 at the live gain."""
-    assert "challenge" in CH.BODILY_LICENSING_VERBS and not VERB_TABLE["challenge"].contests
+    assert "challenge" in CH.BODILY_LICENSING_VERBS and VERB_TABLE["challenge"].contests not in CH.BODILY_PRIZES   # B28.06: drawn on `a standing`, no bodily prize
     p = _person("p_risk_ch")
     assert str(_terms(p, "challenge", 0.0)[4]) == "0.0"
     assert _terms(p, "challenge", 0.5)[4] < 0.0

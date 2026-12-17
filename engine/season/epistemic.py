@@ -52,7 +52,7 @@ from .data.rosters import (
 from .data.rosters import deed_band_operands
 from .data.verbs import ACTOR_DEED_KINDS, DEED_KINDS, EVENT_KINDS, VERB_TABLE, VIOLENT_DECLARED_KINDS, counterparty_of
 from .gaps import Unspecified
-from .state.attribution import event_by_id, actor_of, anchor_of, causing_act, live_cover
+from .state.attribution import event_by_id, actor_of, anchor_of, causing_act, covers_on, live_cover
 from .state.containment import ancestry
 from .state.gate import purview_reaches
 from .state.ledgers import present_confidence
@@ -60,7 +60,7 @@ from .state.ids import ROOT, draw_factory
 from .queries import cache, world_q
 from .queries.inputs import SocialContestInput
 from .queries.person_q import DUTY_OATHS, LedgerReader, belief_contradicts   # `belief_contradicts` moved to person_q (B11.21), re-bound for its importers
-from .state.carriers import Event, Person, subject_of
+from .state.carriers import EFFORT, Event, Person, effort_of, subject_of
 from .state.world import World, register_snapshot_type
 
 
@@ -423,6 +423,41 @@ def trail_concealment(w: World, subject: Optional[str], pid: str) -> float:
         if cover is not None:
             best = max(best, float(w.records[cover].forgery_quality))
     return best
+
+
+#: B12c.10: the Event kind a graded inquiry's finding bands emit (`verb_table.yaml`: `surveil`, `examine`, `research`; `Failure` emits `finding.none`, in `rosters.yaml: undeposited_kinds`).
+FINDING_MADE = "finding.made"
+#: The predicate a claim of a place's existing carries (`exists:<Kind>` of the rung's class, as `harness/scenarios.py::hear` and `loop/witness.py`'s endings read it).
+RUNG_EXISTS = "exists:Rung"
+
+
+def found_places(w: World, e: Event) -> tuple:
+    """B12c.10 (`IS-B3-SE-06` (2), (4); `proposals/v12_B11_finding_what_is_hidden.md` (9)): THE HIDDEN RUNGS A FINDING NAMES TO ITS FINDER -- `(finder, (rung, ...))` or `None`.
+
+    A `finding.made` (Overwhelming, Success, Partial; `finding.none` is a Failure and names nothing) whose act's subject is a RUNG names the hidden rungs below it that no claim in the
+    finder's own ledger names (`world_q.hidden_unnamed`). No band grades it and no keeper is named: a hidden place is a rung, not an Event, so there is no `Seen` record to mask and
+    `finding_terms` is not read (the design's option A). No verb is named: the kind and the subject's class are the test, and a `surveil` on a settlement is the one inquiry whose subject is a rung.
+    The deposit itself is `loop/witness.py::_found_place_claims`, into the finder's OWN ledger, through the one gated deposit."""
+    if e.kind != FINDING_MADE or not w.hidden_places:
+        return None
+    act = causing_act(w, e)
+    subject = act.payload.get("subject") if act is not None and isinstance(act.payload, dict) else None
+    finder = w.persons.get(act.actor) if act is not None else None
+    if finder is None or subject not in w.rungs:
+        return None
+    rungs = world_q.hidden_unnamed(w, subject, finder)
+    return (finder, rungs) if rungs else None
+
+
+def place_concealment(w: World, subject: Optional[str], pid: str) -> float:
+    """B12c.10 (`IS-B3-SE-06` (6)): HOW WELL THE KEEPERS OF THE HIDDEN PLACES BELOW `subject` HAVE COVERED THEM -- the highest `forgery_quality` among the live covers on the hidden rungs
+    below it that no claim in `pid`'s own ledger names (`attribution.covers_on`), `0.0` where nothing is hidden there or none is kept. `trail_concealment`'s sibling and the same one term: the
+    cover stands against the searcher's one draw through the input builder's `forgery_quality` operand, ONE per act (the strongest counts once). The keeper is not read as an opponent
+    (his score in concealing is `pool_default` for everybody); an unkept place is found against the `surveil` row's own difficulty."""
+    p = w.persons.get(pid)
+    if not w.hidden_places or p is None or subject not in w.rungs:
+        return 0.0
+    return max((float(rec.forgery_quality) for h in world_q.hidden_unnamed(w, subject, p) for _holder, rec in covers_on(w, h)), default=0.0)
 
 
 # ---------------------------------------------------------------------------
@@ -1032,17 +1067,24 @@ def notice(w: "World", pid: str, e: "Event", ch: str, trail: Optional[dict] = No
     cover = live_cover(w, act.actor) if act is not None else None
     quality = float(w.records[cover].forgery_quality) if cover is not None else 0.0
     pool = cache.notice_pools(w)[pid]
+    # B12c.10 (`IS-B3-SE-06` (5); design (8)): A DEEPER ACT IS LIKELIER TO BE SEEN -- the act's `effort` (CP-T01-05, `Fixtures effort_level` per slot) brings the watcher the levels the roller's own effort
+    # brings the roller (`sigma.advantage_sigma`, the one summing of named levels), added to his own edge. An act at effort 0 (the shipped chooser forms none) adds nothing and the draw is the old one exactly.
+    effort = effort_of(act) if act is not None else 0
+    edge = cache.notice_edges(w)[pid]
+    if effort:
+        from .seam.wrappers.sigma import advantage_sigma
+        edge = edge + advantage_sigma(fx, {EFFORT: effort})
     operands = deed_band_operands(e.degree)       # a deed whose own band the fold knows (B12c.09): the ladder's four labels; a combat degree or none is no band; the one owner is `data/rosters.py`
     inp = SocialContestInput(
         pool=pool, opposition=None, obstacle_operands=operands, obstacle_ceiling=fx.get("obstacle_ceiling"), obstacle_refusal_multiple=fx.get("obstacle_refusal_multiple"),
-        leverage=cache.notice_edges(w)[pid], difficulty=fx.get("difficulty_ob")[raised], pool_default=untrained(fx), pool_add=pool_pair(fx, cache.NOTICE_SITE)[0],
+        leverage=edge, difficulty=fx.get("difficulty_ob")[raised], pool_default=untrained(fx), pool_add=pool_pair(fx, cache.NOTICE_SITE)[0],
         opposition_rate=fx.get("opposition_rate"), forgery_quality=quality, ceiling_per_pool=fx.get("ceiling_per_pool"), ceiling_form=fx.get("ceiling_form"))
     margin = composition.require(NOTICE_ROLL)(inp, draw_factory(w.world_seed, lambda: w.tick)(pid, f"notice:{e.id}"))
     band = DEGREE_LABEL[degree_from_net(margin.net, margin.ob)]
     if trail is not None:
         trail[(pid, e.id)] = tuple(Observation(e.id, f"notice:{name}", value) for name, value in
                                    (("band", band), ("level", base), ("channel_step", int(not head)), ("covert_step", int(e.kind in COVERT_KINDS)),
-                                    ("cover_quality", quality), *margin.terms))
+                                    ("cover_quality", quality), *((("effort", effort),) if effort else ()), *margin.terms))
     return band
 
 

@@ -69,6 +69,9 @@
 # ⚠ B27.01 ADDED THE OPTIONAL KEY `ballots:` (counted in the fifteen above) (a whole number of 1 or more; absent reads 1): how many times a row's bench may be asked and fail before the matter is dismissed, as an
 # assembly may take several ballots (`data/arrangements.py::_load_arrangement`; read by `loop/effects_information.py::_eff_determine`'s Failure branch). No seeded row carries it, so each
 # dismisses on its first failed determination; a row that wants the Venetian shape authors `ballots: 3`.
+# ⚠ B28.04 (S1-D §1) ADDED THE OPTIONAL KEY `admits_petition:` (true or false; absent reads true on a row a bench closes, `close: bench`, and false on every other): whether the room takes written requests onto its list, read
+# by `queries/world_q.py::petition_venue` (`data/arrangements.py::_load_arrangement`). No seeded row carries it, so the courts admit and the conversation, rally, deliberation and elections do not; a row that would shut its door to
+# petitions authors `admits_petition: false`.
 
 # ══════════════════════════════════════════════════════════════════════════════════════════════════════════
 # B24p.03: THE RITES (V2 p1 §D, p2 §B) -- a type's STRUCTURE: what the live thing is called, who bears it (he opens), who must answer whom

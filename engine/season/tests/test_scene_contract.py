@@ -175,3 +175,15 @@ def test_each_band_is_reached_and_each_writes():
         wrote = folded["wrote"]
         assert wrote["durable"] and wrote["deposited"] > 0, (band, wrote)
         assert bool(wrote["changes"]) == bool(row.writes_by_degree[band]), (band, wrote["changes"], row.writes_by_degree[band])
+
+
+def test_a_duel_round_called_from_a_battle_may_not_call_a_third_scene():
+    """B30.02 (A-72: a battle may call one duel round and a duel round calls nothing): a `nested_entry` call at depth 2, one past the round a battle
+    may call, returns `ContestError("max_depth reached", 2, fx.get("contest_max_depth"))` and resolves nothing (the rng is never touched). FALSIFIER: a round
+    that runs at depth 2."""
+    from engine.season.data.fixtures import DEFAULT_FIXTURES as fx
+    from engine.season.seam.contest import ContestError, nested_entry
+    from .test_rem31_grid_suspension import _NoDraw, _round_input
+    out = nested_entry("combat.round", 2, fx)(_round_input(), _NoDraw())
+    assert isinstance(out, ContestError)
+    assert (out.reason, out.depth, out.max_depth) == ("max_depth reached", 2, fx.get("contest_max_depth"))

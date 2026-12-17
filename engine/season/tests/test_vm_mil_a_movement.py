@@ -12,6 +12,7 @@ import functools
 from unittest import mock
 
 from ..boot.realm import build_realm
+from ..data.rosters import ARRIVAL_ONLY_KINDS
 from ..decision.options import opening_set
 from ..harness import probes as P
 from ..loop.driver import SeasonDriver, resolvable_verbs
@@ -43,7 +44,38 @@ def _moves(seed: int) -> tuple:
         chooser = P.chooser(w, verbs=resolvable_verbs())
         for _ in range(2):
             d.season(chooser, question=None, contest_max_depth=w.fixtures.get("contest_max_depth"))
-    return tuple(seen), frozenset(w.persons), frozenset(w.records)
+    return tuple(seen), frozenset(w.persons), frozenset(w.records), frozenset(r for r, rung in w.rungs.items() if rung.kind in ARRIVAL_ONLY_KINDS)
+
+
+def test_move_forms_on_no_arrival_only_rung_and_march_still_forms_on_one():
+    """S-R04.c6.01 part 2 (H-1347): a man told of every rung of the governance spine is stamped `Rung` on a territory (`places_named`), and `move` forms on none of the places `rosters.yaml:
+    arrival_only_kinds` names -- a territory is reached only by a march's arrival, so `_eff_move` always declined it -- while it still forms on every other rung he was told of (the
+    hearths and the towns). `march` forms on the same territory, as a `Field` (`fields_in_reach`'s class, which this filter never touches). The realm's seed-0 two seasons then decline no
+    `move` for its destination's kind: the 126 of 169 H-1347 read. GAME-STATE, lane in_season. FALSIFIER: `move` declaring `Rung` again -> a territory forms and 126 declines read."""
+    import dataclasses
+    from ..data import verbs as V
+    from ..decision import assemble as _assemble
+    from ..decision import options as _options
+    from ..harness import governance_spine as G
+    from . import test_migrate_capacity as M
+    w, _d = M._world(lambda: G.build(0))
+    M._told_of(w, M.WHO, *sorted(w.rungs))
+    p = w.persons[M.WHO]
+    named = world_q.places_named(w, p)
+    arrival = [r for r in named if w.rungs[r].kind in ARRIVAL_ONLY_KINDS]
+    assert arrival and [r for r in named if w.rungs[r].kind not in ARRIVAL_ONLY_KINDS], "premise: the channel names a territory and a place beside it"
+    q = M._asked(w, M.WHO)[0]
+    assert all((r, "Rung") in q.classes for r in arrival), "premise: the territory is stamped `Rung`, as every row declaring it reads"
+    forms = lambda q_, verb: [c for c in _options.opening_set(p, _assemble(p, q_, 12), q_, w.fixtures) if c.verb == verb]
+    to = {c.operands["to"] for c in forms(q, "move")}
+    assert to and not to & set(arrival), f"move formed on an arrival-only rung: {sorted(to & set(arrival))}"
+    assert to & {r for r in named if w.rungs[r].kind not in ARRIVAL_ONLY_KINDS}, "move formed on no place beside the territory"
+    assert V.VERB_TABLE["march"].referent_class == "Field"
+    field = dataclasses.replace(q, classes=q.classes + tuple((r, "Field") for r in arrival))
+    assert {c.subject for c in forms(field, "march")} >= set(arrival), "march no longer forms on a territory stamped `Field`"
+    seen, _persons, _records, arrival_ids = _moves(0)
+    assert len(seen) > 0 and arrival_ids, "no move reached its effect at seed 0"
+    assert [m for m in seen if m[2] in arrival_ids] == [], "a move to an arrival-only rung reached the effect"
 
 
 def test_moves_go_to_another_rung_and_none_to_the_same():
@@ -53,7 +85,7 @@ def test_moves_go_to_another_rung_and_none_to_the_same():
     At the B22 close, one non-Failure move per seed executed (seeds 0, 1, 2). GAME-STATE, lane in_season."""
     executed = 0
     for seed in SEEDS:
-        seen, _persons, _records = _moves(seed)
+        seen, _persons, _records, _arrival = _moves(seed)
         executed += len([m for m in seen if m[3] and m[2] != m[1]])
         assert not [m for m in seen if m[3] and m[2] == m[1]], f"seed {seed}: a move to the rung the mover stands in executed"
     assert executed > 0, "no move executed to another rung at any seed"
@@ -64,7 +96,7 @@ def test_no_move_attempted_on_a_person_or_record():
     about a person names the RUNG he is at, `move` forms on that rung and on no person, and a claim naming the rung the asker stands in names no place."""
     attempted = 0
     for seed in SEEDS:
-        seen, persons, records = _moves(seed)
+        seen, persons, records, _arrival = _moves(seed)
         attempted += len(seen)
         assert not [m for m in seen if m[2] in persons or m[2] in records], f"seed {seed}: a move was attempted on a person or a Record"
     assert attempted > 0, "no move reached its effect at any seed"

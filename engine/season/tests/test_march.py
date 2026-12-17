@@ -516,6 +516,7 @@ def _patch_won(monkeypatch, defender_pct=0.5):
     # (`troops_a`/`troops_b`, the levy-to-field feed); this patched field does not read them.
     entry = SimpleNamespace(fn=lambda inp, rng, **_: field_outcome(1.0, defender_pct, defender_out=True))
     monkeypatch.setattr(MB, "entry_for", lambda prize, module: (entry, None))
+    monkeypatch.setattr(MB, "squad_field", lambda w, inp: False)      # B30.05: a person-vs-person field routes to the squad entry, which these patches do not stand in for
 
 
 def _patch_lost(monkeypatch, attacker_pct=0.4):
@@ -526,6 +527,7 @@ def _patch_lost(monkeypatch, attacker_pct=0.4):
     from engine.season.seam.wrappers import mass_battle as MB
     entry = SimpleNamespace(fn=lambda inp, rng, **_: field_outcome(attacker_pct, 1.0, attacker_out=True))
     monkeypatch.setattr(MB, "entry_for", lambda prize, module: (entry, None))
+    monkeypatch.setattr(MB, "squad_field", lambda w, inp: False)      # B30.05: a person-vs-person field routes to the squad entry, which these patches do not stand in for
 
 
 def _resolve_one(w, act):

@@ -54,7 +54,7 @@ def test_per_head_halves_the_loss_at_weight_two():
 
 def test_per_cohort_is_the_control():
     control = _falls("per_cohort")
-    assert _falls(None) == control, "the shipped arm is not `per_cohort`"
+    assert _falls(None) == _falls("per_head") != control, "the shipped arm is not `per_head` (B98.31) or the control reads as it"
     assert control["heavy"] == control["light"] * (HEAVY // LIGHT), control          # H-305's defect, visible at the control
 
 

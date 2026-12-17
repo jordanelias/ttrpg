@@ -55,7 +55,7 @@ FORCING ARMS. `ARMS` maps each arm to the fixture values it sets on the freshly 
 (`w.fixtures.get(name)`, then `w.fixtures.sweep(name, value)`, the idiom `harness/arms.py` and `harness/soak.py` use).
 Every value is a member of that fixture's own declared `sweep:` in `hole_register.yaml`, never a number invented here.
 `off` is the shipped loop and sets nothing, so `--arms off off` is the control and must read EQUAL. `weather` sets
-`season_factor_draw` to `()`, H-26's control (H-549's `off ()`), which differs from the shipped table; `bodies` and `lattice` raise a
+`season_factor_draw` and `season_spell_draw` to `()` (a spell with no table is refused, B98.29), H-26's control (H-549's `off ()`), which differs from the shipped table; `bodies` and `lattice` raise a
 dark switch (`age_step`, H-208; `lattice_coupling`, H-235); `all` is the union of the three. `noconv` (B36.13) is a BUILD arm: it sets no fixture and `drive` clears every `Person.conviction` on the built World (`BUILDS`); `basis_off` sets none and reads EQUAL to `off` until B38's items add the fixtures of `20_NARRATIVE_A` to `E` at their control. `no_calendar` is a CUT arm (B36.12): it sets no fixture and `drive` makes the driver's CALENDAR step return `[]`
 (`CUTS`), so no `date.fired` or `docket.formed` is emitted and no Date comes due; CALENDAR otherwise stays in the loop. An arm that reads EQUAL to
 `off` on every pooled season reading is a fixture the loop does not read, a finding about the fixture. A new forcing
@@ -118,7 +118,7 @@ from ..boot.realm import COHORT_PREFIX, build_realm
 #: (hole_register H-549 for `weather`'s `()`, H-208, H-235), never a number invented here. `off` is the shipped loop.
 ARMS = {
     "off": {},
-    "weather": {"season_factor_draw": ()},      # H-26's control arm (H-549's `off ()`): the constant factor, nothing drawn; the shipped table differs
+    "weather": {"season_factor_draw": (), "season_spell_draw": ()},      # H-26's control arm (H-549's `off ()`): the constant factor, nothing drawn; the shipped table differs
     # [JUSTIFIED: engine/season/hole_register.yaml H-208 -- `sweep:` names `age_step 0.01 (a test arm, not a chosen value)`; the arm reads it, it chooses nothing]
     "bodies": {"age_step": 0.01},
     # [JUSTIFIED: engine/season/hole_register.yaml H-235 -- `sweep:` names `250 (a test arm, not a chosen value)`; the arm reads it, it chooses nothing]

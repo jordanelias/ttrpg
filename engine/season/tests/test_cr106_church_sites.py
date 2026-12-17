@@ -4,20 +4,22 @@ planted Site reads, never of a design document.
 
 (1) a planted `worship` Site on a rung another faction holds reads the Church; null the cell and it reads the rung's holder.
 (2) rename every kind and faction consistently, `site_owner`'s cells included: the readings are the same (no name is branched on).
-(4) no venue row carries `site:`, so the realm mints none of the three kinds and its hash is the hash of a build with the key
-    absent; a row that DOES carry `site:` mints the Site (the control that the minting step is live).
-(3) is B11F1.02's.
+(4) a realm built with no `site:` key on any venue row mints none of the three kinds; a row that DOES carry it mints the Site, and the
+    shipped rows (B11F1.02) mint theirs and move the hash (the control that the minting step is live).
+(3) (B11F1.02): the shipped `venues.yaml` places the Church's buildings, counted by reading it and never by a literal.
 """
 
 from __future__ import annotations
 
+import collections
 import inspect
 
 from ..boot import realm as boot_realm
 from ..boot.realm import VENUES, build_realm
 from ..data import rosters as R
+from ..data.geography import geography
 from ..harness import probes as P
-from ..queries import faction_q
+from ..queries import faction_q, world_q
 from ..state.carriers import Site, Tenure
 
 CHURCH_KINDS = ("worship", "templar_quarters", "school")
@@ -58,27 +60,61 @@ def test_cr106_2_renaming_every_id_and_name_consistently_changes_no_reading(monk
     assert faction_q.owner_of(w, Site("s2", "S", "zz_harbour", condition=500)) == OTHER
 
 
-def _with_site_on_a_row(monkeypatch):
+def _venues_with(monkeypatch, keep_site):
+    """`venues.yaml` as loaded, every row's `site:` dropped, and the cathedral row of Cathedral-City planted with one when `keep_site`."""
     real = boot_realm._load
 
     def load(rel):
         doc = real(rel)
         if rel == VENUES:
-            doc = {**doc, "buildings": {k: [dict(b) for b in v] for k, v in doc["buildings"].items()}}
-            for b in doc["buildings"]["Cathedral-City"]:
-                if b["slug"] == "cathedral":
-                    b["site"] = {"kind": "worship", "condition": 1000}
+            doc = {**doc, "buildings": {k: [{x: y for x, y in b.items() if x != "site"} for b in v] for k, v in doc["buildings"].items()}}
+            if keep_site:
+                for b in doc["buildings"]["Cathedral-City"]:
+                    if b["slug"] == "cathedral":
+                        b["site"] = {"kind": "worship", "condition": 1000}
         return doc
     monkeypatch.setattr(boot_realm, "_load", load)
 
 
-def test_cr106_4_no_row_carrying_site_mints_none_and_a_row_that_does_mints_it(monkeypatch):
+def test_cr106_4_a_realm_without_the_key_mints_none_and_a_row_that_carries_it_mints_the_site(monkeypatch):
+    shipped = build_realm(0)
+    assert any(s.kind in CHURCH_KINDS for s in shipped.sites.values())
+    _venues_with(monkeypatch, keep_site=False)
     base = build_realm(0)
     assert not any(s.kind in CHURCH_KINDS for s in base.sites.values())
     h0 = base.content_hash()
-    _with_site_on_a_row(monkeypatch)
+    assert shipped.content_hash() != h0                              # the shipped rows move the hash: the equality below is a reading
+    _venues_with(monkeypatch, keep_site=True)
     w = build_realm(0)
     minted = [s for s in w.sites.values() if s.kind in CHURCH_KINDS]
     assert len(minted) == 1 and minted[0].condition == 1000 and minted[0].id.endswith("_cathedral_worship")
-    assert w.content_hash() != h0                                    # the control: the hash CAN move, so equality above is a reading
+    assert w.content_hash() != h0
     assert faction_q.owner_of(w, minted[0]) == CHURCH
+
+
+def test_cr106_3_every_settlement_with_a_worship_row_holds_a_worship_site_and_every_territory_holds_a_church_site():
+    """The expected counts are read off `venues.yaml` (the rows carrying `site:` x the settlements of their type), never a literal."""
+    venues = boot_realm._load(VENUES)
+    w = build_realm(0)
+    per_type = collections.Counter(d["type"] for d in geography()["settlements"].values())
+    want = collections.Counter()
+    for stype, rows in venues["buildings"].items():
+        for b in rows:
+            if "site" in b:
+                want[b["site"]["kind"]] += per_type[stype]
+    got = collections.Counter(s.kind for s in w.sites.values() if s.kind in CHURCH_KINDS)
+    assert want["worship"] > 0 and got == want                       # the count is the rows', and the rows place something
+    assert all(faction_q.owner_of(w, s) == CHURCH for s in w.sites.values() if s.kind in CHURCH_KINDS)
+    # coverage: every territory under the realm that holds a settlement holds at least one Church-owned Site
+    realm = next(r for r, g in w.rungs.items() if g.kind == "realm")
+    under = world_q.descendants(w, realm)
+    settled = {t for t in (world_q.enclosing_territory(w, r) for r, g in w.rungs.items() if g.kind == "settlement") if t in under}
+    with_site = {world_q.enclosing_territory(w, w.rungs[s.rung].id) for s in w.sites.values() if s.kind in CHURCH_KINDS}
+    assert settled and not (settled - with_site)
+    # the Church's seat holds the one highest worship Site, and a village chapel sits below a town church
+    worship = [s for s in w.sites.values() if s.kind == "worship"]
+    top = max(s.condition for s in worship)
+    assert [s.rung for s in worship if s.condition == top and s.rung] and \
+        {world_q.enclosing_territory(w, s.rung) for s in worship if s.condition == top} == {world_q.enclosing_territory(w, boot_realm.settlement_rung_id(venues["seats"]["Church"]))}
+    by_type = {t: {b["site"]["condition"] for b in rows if "site" in b and b["site"]["kind"] == "worship"} for t, rows in venues["buildings"].items()}
+    assert max(by_type["Village"]) < min(by_type["Town"]) < max(by_type["Cathedral-City"])

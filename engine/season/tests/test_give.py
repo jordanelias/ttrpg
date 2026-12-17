@@ -98,7 +98,8 @@ def test_give_is_a_resolvable_verb_that_opens_hold_and_refuses_as_itself():
     row = VERB_TABLE["give"]
     assert row.eligibility == ("own", "hold:<record>"), row.eligibility
     # B28.02: band-keyed (the hand-over is drawn): every taking band writes the pair, Failure nothing (`test_vm_s1_b_documents.py` reads the bands).
-    assert row.writes_at("Success") == ("Tenure.until", "Tenure.since") and row.writes_at("Failure") == (), row.writes
+    # B28.06 step 3: and `Record.stages`, the answer window a challenge served by the hand-over winds (`test_vm_s1_d_grievance.py` reads it).
+    assert row.writes_at("Success") == ("Tenure.until", "Tenure.since", "Record.stages") and row.writes_at("Failure") == (), row.writes
     # v9 IN-12 (`give` + Rung): the Rung half earns its own kind, `rung.ceded`, beside `record.given`.
     assert row.emits_at("Success") == ("record.given", "rung.ceded") and row.emits_on_refusal == ("give.refused", "give.unlicensed")
     # PLAN POSITION `14`: TYPED, ON `T4`'s `with` STEM, AND `_req_give` RETIRED -- one owner.

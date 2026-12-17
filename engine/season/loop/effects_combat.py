@@ -21,28 +21,26 @@ from engine.substrate import composition, descriptors
 
 from ..data.rosters import (
     DECLARED, DRAWN, ENDING_FELLED, ENDING_LEFT_FOR_DEAD, ENDING_PREVAILED, ENDING_SPARED, ENDING_UNDECIDED, ENDING_YIELDED, FELLED, FIELD_AFTERMATHS, FIELD_CASUALTY_MODELS, FIELD_WINNER_CASUALTY_ARMS, INVESTED, LOST, SUBTREE_OCCUPATION_KINDS, UNOPPOSED, UNTOUCHED, WON,
-    WOUND_HARM_MODELS, BODY_MARK_MODELS, require_member,
+    WOUND_HARM_MODELS, BODY_MARK_MODELS, CHALLENGE_KIND, STOPPED_KEY, SURRENDER_KEY, require_member,
 )
-from ..data.fixtures import ENTRY_DRAW_ON
 from ..data.matrix import matrix_row
 from ..data.requires import Observation
 from ..data.verbs import VERB_CAPABILITY, VERB_TABLE, VOCATION_SOURCED, VOCATIONS
 from ..gaps import Unspecified
-from ..queries.person_q import HAND_PREDICATE, grievance_fade, held_against, holds_dispute
-from ..queries.world_q import BODY_STEM, DETAIN_KIND, ancestry, army_commander, entry_ending, faction_holding, field_defender, garrison_sites, withdrawal_rung, holder_faction_of, home_of, passage_granted, restrained
+from ..queries.person_q import HAND_PREDICATE, forgiveness_mark, grievance_fade, held_against, holds_dispute
+from ..queries.world_q import BODY_STEM, DETAIN_KIND, SPENT_STAGE, ancestry, army_commander, arrival_entry, faction_holding, field_defender, garrison_sites, withdrawal_rung, home_of, restrained
 from ..seam.ladder import party_degree
 from ..seam.wrappers.pool import pool_pair, untrained
 from ..seam.wrappers.sigma import ADVANTAGE_SOURCES, WOUNDS
-from ..state.carriers import Tenure
 from ..state.gate import (
     NO_CHANGE, PERSON_DIED, Change, Subject, death_subjects, may_muster, may_warrant, own_kinds, seat_faction,
 )
-from ..state.ids import H, draw_factory
+from ..state.ids import draw_factory
 
 from .effects_economy import _fall
 from .effects_information import _may_close_custody, _warrant_custody_seat
 from .effects_migration import _relocate, at_observed
-from .effects_shared import _debit, _operand, _scaled, effect_for
+from .effects_shared import _debit, _detain_edge, _operand, _scaled, effect_for
 
 
 # `accept` (the duel pair's second half) is the same contest over the same prize, `contests: "the
@@ -61,7 +59,16 @@ def _yielder(res: "Resolution") -> "str | None":
     opponent-not-a-person early return, so `_eff_capture` reaches this with such a `res` in a hand call: `None`."""
     if res is None or not isinstance(res.result, dict):
         return None
-    return (res.result.get("surrender") or {}).get("by")
+    return (res.result.get(SURRENDER_KEY) or {}).get("by")
+
+
+def _stopped(res: "Resolution") -> "str | None":
+    """B37.12 (`HAP_C` edit 8b): THE MAN WHOSE ACCESS DRAW THIS ENCOUNTER ENDED IN A FAILURE, read off the result's
+    `STOPPED_KEY` as `_yielder` reads `SURRENDER_KEY`, or `None`. Only the formed act's synthetic result (edit 4) carries the
+    key. The one reader both `_eff_capture`'s licence and the fold's write (`loop/resolve.py::_apply_write`) ask."""
+    if res is None or not isinstance(res.result, dict):
+        return None
+    return res.result.get(STOPPED_KEY)
 
 
 @effect_for("fight")
@@ -172,8 +179,28 @@ def _eff_kill(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     for pid, ceiling in marks.items():
         bodies[pid] = min(bodies[pid], ceiling)
     grown = _grown(w, a, (a.actor, who), bands, bodies)
+    ending = fight_ending(w, (a.actor, who), res, above)      # read once, before the write: the Change's, `hand_observed`'s and the settlement's
+    # B28.37 (v14 D-23, D-37; ED-IN-0336, "a martial means to resolve a dispute"): A DECIDED DUEL SETTLES THE DISPUTE IT ANSWERED. Where the act
+    # answers a challenge Record (`accept`; `fight` and `capture` answer none) and the scene's ending is decided (a party not `undecided`), each
+    # party left standing appends B28.05's forgiveness mark toward the other at factor 0 -- `_eff_forgive`'s row, built by its one owner
+    # `person_q.forgiveness_mark`, which `person_q.forgiven_since` reads -- so `holds_dispute` reads False both ways until a later deed. An undecided duel
+    # settles nothing (D-37). [ASSUMPTION; medium; Jordan to correct; revert: one line, the test below admits `ENDING_UNDECIDED`]
+    answered = w.records.get(d.get("subject")) if isinstance(d.get("subject"), str) else None
+    challenge = answered if answered is not None and answered.kind == CHALLENGE_KIND else None
+    settled = challenge is not None and any(end != ENDING_UNDECIDED for _, end in ending)
+    parties = tuple(dict.fromkeys((a.actor, who)))
+    forgiven = {pid: [*w.persons[pid].stance, *(forgiveness_mark(w.persons[pid], o, 0.0, w.tick) for o in parties if o != pid)]
+                for pid in parties if settled and pid in w.persons and bodies.get(pid) != 0}
+    # B28.07 (S1-D edit 6a; `04` §B.8, what an act can open an act can close): THE CHALLENGE IS SPENT BY THE FIGHT IT LICENSED, at whatever band
+    # the effect runs (`Felled`, `Wounded`): its Record gains `world_q.SPENT_STAGE`, `(tick, "spent", act id, band)`, and `world_q.challenges_heard`
+    # no longer hears it, so no second `accept` forms on it. `Untouched` runs no effect (`_grown`'s note) and spends nothing, a limit stated.
+    spent = None if challenge is None else [*challenge.stages, (w.tick, SPENT_STAGE, a.id, res.degree)]
 
     def perform() -> None:
+        if spent is not None:
+            challenge.stages = spent
+        for pid, stance in forgiven.items():
+            w.persons[pid].stance = stance
         for pid, ceiling in marks.items():
             w.persons[pid].body_ceiling = ceiling
         for pid, body in bodies.items():
@@ -214,7 +241,6 @@ def _eff_kill(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     # `Wounded`) would otherwise hand it to every wounded party, a yield nobody made (ID-9). Read off the
     # result, never the verb: a row whose band does not declare the kind emits nothing of it (`_fold`).
     yielder = _yielder(res)
-    ending = fight_ending(w, (a.actor, who), res, above)      # read once, before the write: the Change's and `hand_observed`'s
     named: tuple = ()
     for pid, band in bands.items():
         own = () if band == FELLED else own_kinds(row.emits_at(band))
@@ -241,7 +267,17 @@ def _eff_kill(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     # kind alone -- never a body subject's kind, and never on a party who did not grow (the filter above).
     named += tuple(Subject.entity("persons", pid, earns=GROWN_KINDS, fields=("capability",)) for pid in grown)
     # B14.15: THE SCENE'S SHAPE rides each success Event once (`scene_observed`, `carry_scene`).
-    named = carry_scene(named, scene_observed(tuple(dict.fromkeys((a.actor, who))), res.result.get("shape")))
+    named = carry_scene(named, scene_observed(parties, res.result.get("shape")))
+    # B28.37: each settling party is its own subject on `stance`, earning the `(Person, stance)` matrix row's own kind (read off its owner, as
+    # `GROWN_KINDS` is), which `accept` does not declare: the mark rides no Event (`_fold` emits a band's declared kinds only).
+    named += tuple(Subject.entity("persons", pid, earns=matrix_row("Person", "stance").emits, fields=("stance",)) for pid in forgiven)
+    # B28.07: the spent challenge is its own subject on `stages`. R05.del/1 (ED-IN-0453) left `(Record, stages)` no kind, so it earns the act's own
+    # kind about the Record it answers, as `_eff_determine`'s case file earns its act's: `accept`'s `Declared`-band kind, read off the row. Every kind
+    # of the `Felled`/`Wounded` band is ONE PARTY's (the yielder's `duel.yielded`, the dead man's `person.died`, a wounded man's `body.changed`), and a
+    # challenge receipt riding one would put the Record on a deed no Record did; the band does not declare `Declared`'s kind, so the stage rides no
+    # Event, as before R05.del. [ASSUMPTION; medium; Jordan to correct; revert: earn the parties' band kinds and ride their Events]
+    if spent is not None:
+        named += (Subject.entity("records", challenge.id, earns=row.emits_at(DECLARED), fields=("stages",)),)
     return Change(named, perform, ending)
 
 
@@ -520,17 +556,21 @@ def _eff_capture(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
     yielded -- a yield by the actor, or none, opens nothing, and a scene in which either party was felled opens
     nothing (a felled actor holds no seat to take him into); (2) the subject is a person other than the actor and
     not already in custody (`restrained`, one live `detain` per prisoner); (3) the exercised seat may take him
-    (`may_warrant`, the gate's own predicate) AND the seat the custody goes to (above) has a live holder who could close it
+    (`may_warrant`, the gate's own predicate) -- or (B37.12) the prisoner is the man this encounter's access draw stopped
+    (`_stopped`) -- AND the seat the custody goes to (above) has a live holder who could close it
     (`_may_close_custody`, `pardon`'s basis), so an act the precondition admitted is never killed at the gate and a custody nothing could
-    release is never opened. The gate is UNCHANGED: its `warrant` clause admits an opened `detain` whose object is
-    a seat under `may_warrant`. Anything else leaves the base: the wounds `fight` would have dealt, or, where
+    release is never opened. The gate's `warrant` clause admits an opened `detain` whose object is a seat under `may_warrant`;
+    its `detention` clause (B37.12) the stopped man's `detain` on `via` by a man sworn to it. Anything else leaves the base: the wounds `fight` would have dealt, or, where
     nobody was written, `NO_CHANGE` and `capture.refused` (the write clause) -- not `contest.undecided`.
 
     The kind is a LITERAL and the effect is registered for `capture` ALONE, so `data/verbs.py::
     _derive_openers_from_effects` reads `capture` (not `fight` or `accept`, which share `_eff_kill`) as a
     `detain` opener beside `arrest`. G4 -- WHAT IT NAMES: the edge, which always moves (absent -> present), earning
     `person.captured` alone."""
-    base = _eff_kill(w, a, res)
+    # B37.14 (`HAP_C` edit 4): THE FORMED ACT FOUGHT NO SCENE. Its synthetic result (`loop/encounter.py::_access`) carries `surrender` and
+    # `stopped` and no wound state, so there is no wound to read: its base writes nothing, and the edge below is the whole of its write.
+    stopped = _stopped(res)
+    base = NO_CHANGE if stopped is not None else _eff_kill(w, a, res)
     # ⚠ THE WOUNDED PARTY DOES NOT EARN THE CAPTURE. `_eff_kill` names each party with his band's declared kinds
     # (`own_kinds`), and `Wounded` declares `person.captured` so a wounded yielder's Event can be emitted; left
     # on the party, a wounded scene with NO yield would report a capture nobody made (ID-9). Only the edge earns it.
@@ -547,18 +587,21 @@ def _eff_capture(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
     # act; returning `base` keeps the capture.
     if any(PERSON_DIED in s.kinds for s in base.subjects) or restrained(w, prisoner, DETAIN_KIND):
         return base
-    if a.via is None or not may_warrant(w, a.actor, a.via, prisoner):
+    # B37.12 (`HAP_C` edit 8b, A-97): THE EXERCISED SEAT MAY TAKE HIM -- `may_warrant`, or he is the man this encounter's
+    # access draw stopped (`_stopped`), whom the gate's `detention` admits to the guard sworn to `via`.
+    if a.via is None or not (may_warrant(w, a.actor, a.via, prisoner) or stopped == prisoner):
         return base
     # B29.02 (`14_VERBS_PHYSICAL_A` A2 [ASSUMPTION; medium; Jordan to correct; revert: `seat = a.via`]): CUSTODY GOES TO THE COURT WHOSE WARRANT IT IS --
     # `_eff_arrest`'s rule (the issuing seat of the first warrant `warrants_for` reads whose holder could close the custody), read here and not
-    # re-decided; with no such warrant it is the seat the act is exercised through, as before.
-    seat = _warrant_custody_seat(w, a.actor, prisoner)
+    # re-decided; with no such warrant it is the seat the act is exercised through, as before. THE STOPPED MAN IS HELD FOR `via` ALONE: his
+    # detention is the gate's `detention` basis, which admits a `detain` on the seat the guard is sworn to and no other, so a warrant from
+    # another seat the guard happens to hold is not read for him (it would point the edge at a seat that basis does not reach).
+    seat = None if stopped == prisoner else _warrant_custody_seat(w, a.actor, prisoner)
     if seat is None:
         seat = a.via
         if not _may_close_custody(w, seat, prisoner):
             return base
-    nt = Tenure(H(w.world_seed, w.tick, prisoner, f"detain:{seat}:{a.id}"), prisoner, seat, "detain",
-                since=w.tick)
+    nt = _detain_edge(w, a, prisoner, seat)
 
     def perform() -> None:
         base.apply()
@@ -597,7 +640,11 @@ def _mark_degree(w: "World", pid: str, body: int, ceiling: int) -> Degree:
     `levels_to_net_sigma` and applied as `net_boost`, never a die and never an obstacle term. The roll is the module's (`combat.resolve`, reached by role: `roll_net_continuous` plus `net_boost`, the one sampler); the
     obstacle is the fixture `mark_ob`, graded on the one ladder (`degree_from_net`). The stream is the survivor's own, keyed
     `(world_seed, tick, victim, "fight.mark")` (`state.ids.draw_factory`, A-30): never a position in the scene's stream and never the season's draw,
-    so the roll reads `World` and writes nothing. [ASSUMPTION; medium; Jordan to correct; revert: `body_mark_model: deepest_gate`]"""
+    so the roll reads `World` and writes nothing. SETTLED AS WRITTEN (B98.04's pre-flip read): the key holds no act id, so a man left at his limit
+    by two fights in one tick draws the same variates twice (his body and ceiling read afresh each time). Kept: whether he mends clean is one fact of his
+    body in that tick, keyed by who and what for (A-30), and an act id in the key would hand a man who fights twice in a tick a second, independent
+    chance to escape the mark; `test_combat_module.py`'s keyed-by-victim test pins the sharing.
+    [ASSUMPTION; medium; Jordan to correct; revert: `body_mark_model: deepest_gate`]"""
     fx = w.fixtures
     add, floor = pool_pair(fx)
     pool = pool_of(untrained(fx), 0, add, floor)
@@ -613,9 +660,9 @@ def _marks(w: "World", bodies: dict, states: dict) -> dict:
     a `none`-arm party, written nothing, is not marked) at the engine's DEEPEST GATE SHORT OF FELLING -- `wounds >=
     max_wounds` on his lifted tracker (`rosters.yaml: wound_quantities`) -- and whose ceiling the mark lowers
     (`marked_ceiling`). `body_mark_model: none` (`H-258`, the control) marks nobody.
-    `drawn` (B14.23, `H-567`; not shipped): each such survivor rolls ONCE (`_mark_degree`, keyed `fight.mark`) and Failure lowers the ceiling
+    `drawn` (B14.23, `H-567`; shipped, B98.04): each such survivor rolls ONCE (`_mark_degree`, keyed `fight.mark`) and Failure lowers the ceiling
     twice (`marked_ceiling` applied twice), Partial once as `deepest_gate` does, Success and better not at all.
-    [ASSUMPTION; medium; Jordan to correct; revert: `body_mark_model: none`]"""
+    [ASSUMPTION; medium; Jordan to correct; revert: `body_mark_model: deepest_gate`]"""
     mode = w.fixtures.get("body_mark_model")
     require_member(
         mode, BODY_MARK_MODELS, f"body-mark model {mode!r} is not in the roster", "H-258",
@@ -801,16 +848,11 @@ def _eff_march(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     # the seat may not muster, or one with no home to re-home from, is reachable only through a
     # hand-built `Resolution`; he stays where he is. The actor's own legs are `T-m`'s.
     movers = (_not_yet_under(w, attackers, target, a.actor, a.via) if arrive else [])
-    # B23.05 (U5d-LAND edit 4; A-68, A-70): AN UNOPPOSED ENTRY ONTO LAND ANOTHER FACTION HOLDS takes D6's one draw (`world_q.entry_ending`, keyed on the act) and
+    # B23.05 (U5d-LAND edit 4; A-68, A-70): AN UNOPPOSED ENTRY ONTO LAND ANOTHER FACTION HOLDS takes D6's one draw (`world_q.arrival_entry`, keyed on the act) and
     # its Events carry the reading (`Change.ending`): `aggression` occupies, `trespass` does not (`world_q.occupies`). The army arrives either way; title never
     # moves here. `entry_draw: off` (the control) draws nothing and every such entry is aggression, as before. An entry the holder's leave covers
     # (`world_q.passage_granted`) is no entry onto another's land against his will: no draw is taken and no reading is carried.
-    entry = ()
-    if res.degree == UNOPPOSED and movers and w.fixtures.get("entry_draw") == ENTRY_DRAW_ON:
-        holder_fac, entrant_fac = holder_faction_of(w, target), seat_faction(w, a.via)
-        if (holder_fac is not None and entrant_fac is not None and holder_fac != entrant_fac
-                and not passage_granted(w, entrant_fac, holder_fac, target)):
-            entry = entry_ending(w, a.id, a.actor, target, entrant_fac, holder_fac)
+    entry = arrival_entry(w, a.id, a.actor, target, seat_faction(w, a.via)) if res.degree == UNOPPOSED and movers else ()
     attacker_lost = res.degree == LOST
     drawn_field = res.degree == DRAWN
     losers = [] if res.degree in (UNOPPOSED, DRAWN) else (attackers if attacker_lost else defenders)
@@ -1190,11 +1232,11 @@ def _eff_forgive(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
 
     B28.05 (S1-D §2): THE DRAWN MARK. The act is a `graded_tasks` row, so its band arrives on `res` (a lost draw folds to `forgive.failed` before
     this effect, `loop/resolve.py::_fold`). The band names a FACTOR (`Fixtures.forgive_factor_by_band`): each of his rows against `subject` is kept
-    at that factor of its weight (0 removes it, 0.5 halves it), and the FORGIVENESS MARK `(subject, 0.0, 0.0, tick, factor)` is appended, which
+    at that factor of its weight (0 removes it, 0.5 halves it), and the FORGIVENESS MARK `(subject, 0.0, 0.0, when, factor, lap)` is appended (`(when, lap)`: the landing order of his newest deed of `subject`), which
     `queries/person_q.py::forgiven_since` reads so the deeds of `subject` he held before it count at the factor (`deeds_judged`, `holds_dispute`,
     `world_q.reception`). Something to forgive is now a row against him OR a wrong (`holds_dispute`, at the World's fixtures, as
     `rosters.yaml: own_stance_declines` reads it), and a band the table names no factor for declines. An act with no band (the arm `off`, a fold
-    by hand) forgives whole, at 0 [ASSUMPTION: the effect before B28.05, the control; revert: decline it]. Every write is his own field."""
+    by hand) forgives whole, at 0 and leaves the mark all the same [ASSUMPTION: whole is the effect before B28.05; revert: decline it]. Every write is his own field."""
     p = w.persons.get(a.actor)
     who = _operand(a, "subject")
     if p is None or who is None:
@@ -1205,12 +1247,12 @@ def _eff_forgive(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
                                           fx.get("scar_hold"), fx.get("scar_primary_mass"), fx.get("kin_bond"),
                                           grievance_fade(fx, w.tick)):     # B51.08: faded, as the fold's `dispute` stem reads it
         return NO_CHANGE
-    factor = 0.0 if res is None or res.degree is None else fx.get("forgive_factor_by_band").get(res.degree)
+    factor = 0.0 if res is None else fx.get("forgive_factor_by_band").get(res.degree)
     if factor is None:
         return NO_CHANGE
     kept = [row if row not in against else (row[0], row[1], float(row[2]) * factor, *row[3:])
             for row in p.stance if factor or row not in against]       # in place, so the rows keep their order
-    kept.append((who, 0.0, 0.0, w.tick, float(factor)))
+    kept.append(forgiveness_mark(p, who, factor, w.tick))      # its reach is the landing order of what he holds now (`person_q.forgiveness_mark`)
 
     def perform() -> None:
         p.stance = kept

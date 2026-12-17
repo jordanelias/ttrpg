@@ -3,7 +3,7 @@
 THE ARM. MATTER's `travel.ended` write is the arrival. At `arrival_report: on` it carries `observed=_arrival_report(...)`: at most two
 `Observation`s about the rung the traveller now stands in -- `(rung, "stores:<default_store_kind>", units)` as `_stock_report` builds it,
 and `(rung, "held_by", the holder's id)` read through `world_q.governing_hold` -- and WITNESS deposits them to the write's witnesses, the
-traveller among them. `off` (shipped) is the control: the write carries nothing, as before the item (read once at B12a.16, not kept).
+traveller among them. `off` is the control (`on` ships since B98.25): the write carries nothing, as before the item (read once at B12a.16, not kept).
 
 THE WORLD is `probes.tiny_world`: `p_low` lives in `Hh`, moves to `S` (which holds grain 40 and, planted by the holder test, a `hold`); `p_high`
 stands in `S`; `p_mid` stays in `Hh`.

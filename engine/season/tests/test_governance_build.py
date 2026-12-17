@@ -35,6 +35,7 @@ from ..data.cast import faction_leader
 from ..boot.realm import build_realm
 from ..loop import predicates as _preds
 from ..loop.driver import SeasonDriver, mint_token, resolvable_verbs
+from ._commit_helpers import commits_at                   # B28.08: a planted `commit` folds at Success (it is drawn)
 from ..loop.predicates import in_holdings, office_described_by
 from ..queries import world_q
 from ..harness import probes as P
@@ -73,10 +74,11 @@ def test_lb1_commit_opens_a_tenure_and_q4_then_sees_it():
     w.propositions["prop_want"] = Proposition("prop_want", "OUGHT", "p_mid", "wants a raise",
                                               None, 0)
     d = SeasonDriver(w)
-    out = d.resolve(mint_token(w, WriteClass.ACTS),
-                    [Act(id="c_lb1", actor="p_mid", verb="commit",
-                         payload={"subject": "prop_want"})],
-                    contest_max_depth=w.fixtures.get("contest_max_depth"))
+    with commits_at():                                   # B28.08: `commit` is drawn; the test is of the edge it opens, so it folds at Success
+        out = d.resolve(mint_token(w, WriteClass.ACTS),
+                        [Act(id="c_lb1", actor="p_mid", verb="commit",
+                             payload={"subject": "prop_want"})],
+                        contest_max_depth=w.fixtures.get("contest_max_depth"))
     assert [e.kind for e in out] == ["commitment.made"], (
         f"commit on a live Proposition did not report a clean success: {[e.kind for e in out]}")
     nt = next((t for t in w.tenures if t.kind == "commit" and t.object == "prop_want"), None)
@@ -2481,7 +2483,8 @@ def test_24d_i_the_realm_mint_adds_sites_and_displaces_no_producing_site():
     # B12a.51: the producing Sites a realm mints are its `endowment_mode`'s list (`uniform`, shipped: `harbour`, `seam`), not every `SITE_YIELD` kind (`field` is the `ground` arm's).
     producing = [k for k in SITE_ENDOWMENT["uniform"] if SITE_YIELD[k]]
     assert settlements and producing, "fixture: no settlement or no producing kind"
-    others = Counter(s.kind for s in w.sites.values() if s.kind not in ("dwelling", "garrison"))
+    # B11F1.02: the Church's Sites (worship, school, templar_quarters) are minted by `venues.yaml`'s `site:` rows, not by the endowment census.
+    others = Counter(s.kind for s in w.sites.values() if s.kind not in ("dwelling", "garrison", "worship", "school", "templar_quarters"))
     assert others == Counter({k: len(settlements) for k in producing}), others
     assert len(outside) == 1, "control: the Altonian settlement is seated by default (ED-IN-0310)"
     assert not [x for x in w.sites.values() if x.id.startswith(outside[0].id)], "the Altonian settlement was minted Sites"
@@ -2489,7 +2492,8 @@ def test_24d_i_the_realm_mint_adds_sites_and_displaces_no_producing_site():
     assert len(garrisons) == len(settlements), (
         f"{len(garrisons)} garrison Sites for {len(settlements)} settlements -- not one each")
     assert len(w.sites) == (len(settlements) * len(producing) + len(_hearths(w))
-                             + len(settlements)), len(w.sites)
+                             + len(settlements)
+                             + sum(1 for x in w.sites.values() if x.kind in ("worship", "school", "templar_quarters"))), len(w.sites)
     assert not [s.id for s in w.sites.values() if s.id in w.rungs], "a Site id shadows a rung id"
 
 
@@ -3123,7 +3127,9 @@ def test_24d_i_a_dwelling_is_silent_again_at_b0921(monkeypatch):
     # ⚠⚠ B43.99 re-pin: (380, 377) -> (308, 306), TWO B43 MOVERS READ ONE AT A TIME (seed 0, one season, `PYTHONHASHSEED=0`, a `git worktree` per sha): B43.01 (a seat buys no scene;
     # `budget_office_bonus` removed) (380, 377) -> (312, 310); B43.08 (every seated person hears every rostered creed at build, `seed_creed_news`) (312, 310) -> (308, 306);
     # B43.04 leaves (380, 377) (read at `c32f7d2`); B43.02, B43.03, B43.05 and B43.06 leave (312, 310) (read at `b9a404e`); B43.09 and B43.10 leave (308, 306). The arms still part by two acts.
-    assert (out["acts"], cout["acts"]) == (262, 259), (   # PROVISIONAL-CONTENT RE-PIN (lanes L1-L4, the mover: march/seize/riot/goal deliberation reachable; (337, 337) before) -- R08.IN/1 RE-PIN on the merged tree (e270d4d83; the pin read (336, 335) one merge earlier, so it moves with every merge) (the slate repair: `oblige` forms only on a faction's seats, the `challenge`/`works`/`larder` rows lift their verbs): (432, 431) -> (337, 337), seed 0, one season, `uniform` arm, `PYTHONHASHSEED=0`. B52.01 re-record: (281, 280) -> (432, 431), 21 stale movers read once (commit f88258910; seed 0, one season, `PYTHONHASHSEED=0`); the arms still part by one act. Earlier: CHOICE-TEMPERATURE RE-PIN (0.05 -> 0.1, H-96): (284, 284) -> (281, 280), seed 0, one season, `PYTHONHASHSEED=0`; the arms part by one act again, the parting this test polices (the line after B12c below reads the equality the merged tree held at 0.05)      # B12c MERGE re-record, (308, 306) -> (284, 284) (seed 0, one season, `PYTHONHASHSEED=0`): B12c's material verbs, premise-check dials (`labour_mode` on, grain spoils 5), `stock_report` season and `larder_stock_read` believed together with B43's re-pin; the two arms read the same count now (they parted by two acts at B43.99). merge of B21c, B12b and B21d re-record: (443, 440) -> (380, 377) (seed 0, one season, `PYTHONHASHSEED=0`; the three movers together, none alone read); earlier, B21d.05 re-record: the duty decline and the duty term move the act mix, (434, 430) -> (443, 440) (seed 0, one season, `PYTHONHASHSEED=0`; the pin names the unit that moved it); B34.24's seat-news draw (H-758), merged with B21b/B29/B18: (422, 421) -> (434, 430); B21b.99 re-record: (414, 413) -> (422, 421) (the remainder of B21b, B21b.05 to B21b.25, and the close fixes; seed 0, one season, `PYTHONHASHSEED=0`); earlier: B21b partial re-record on the merge with B08 and B12a: (392, 391) -> (414, 413) (the guards ship on, B21b.02); B12a.99: at the `uniform` arm the merged tree (B08 and this batch) reads (392, 391), as B08.99 did, so the pin stands; the shipped `ground` arm reads (408, 408) and parts nothing; B11 merge with main re-record: (432, 431) -> (392, 391) (`_realm_goldens.CENSUS[(0, 1)]` records the 392); B24p merge with B21 re-record: (584, 583) -> (432, 431), the B21 movers and the proceeding's five verbs together (B24p merge with B15.99: (583, 582) -> (584, 583); B15.99: (570, 568) -> (583, 582), the fight calibration)
+    # R04.c5 RE-RECORD (B28.06's drawn challenge and its follow-ons on the track, not read one at a time): (262, 259) -> (261, 258), seed 0, one season, `uniform` arm; origin/main
+    # reads (262, 259) and the track is main plus its own commits; B98.38 excluded (at `CARRY_CLOSE_K` 0.0 the tip still reads (261, 258)). The arms still part by three acts.
+    assert (out["acts"], cout["acts"]) == (261, 258), (   # PROVISIONAL-CONTENT RE-PIN (lanes L1-L4, the mover: march/seize/riot/goal deliberation reachable; (337, 337) before) -- R08.IN/1 RE-PIN on the merged tree (e270d4d83; the pin read (336, 335) one merge earlier, so it moves with every merge) (the slate repair: `oblige` forms only on a faction's seats, the `challenge`/`works`/`larder` rows lift their verbs): (432, 431) -> (337, 337), seed 0, one season, `uniform` arm, `PYTHONHASHSEED=0`. B52.01 re-record: (281, 280) -> (432, 431), 21 stale movers read once (commit f88258910; seed 0, one season, `PYTHONHASHSEED=0`); the arms still part by one act. Earlier: CHOICE-TEMPERATURE RE-PIN (0.05 -> 0.1, H-96): (284, 284) -> (281, 280), seed 0, one season, `PYTHONHASHSEED=0`; the arms part by one act again, the parting this test polices (the line after B12c below reads the equality the merged tree held at 0.05)      # B12c MERGE re-record, (308, 306) -> (284, 284) (seed 0, one season, `PYTHONHASHSEED=0`): B12c's material verbs, premise-check dials (`labour_mode` on, grain spoils 5), `stock_report` season and `larder_stock_read` believed together with B43's re-pin; the two arms read the same count now (they parted by two acts at B43.99). merge of B21c, B12b and B21d re-record: (443, 440) -> (380, 377) (seed 0, one season, `PYTHONHASHSEED=0`; the three movers together, none alone read); earlier, B21d.05 re-record: the duty decline and the duty term move the act mix, (434, 430) -> (443, 440) (seed 0, one season, `PYTHONHASHSEED=0`; the pin names the unit that moved it); B34.24's seat-news draw (H-758), merged with B21b/B29/B18: (422, 421) -> (434, 430); B21b.99 re-record: (414, 413) -> (422, 421) (the remainder of B21b, B21b.05 to B21b.25, and the close fixes; seed 0, one season, `PYTHONHASHSEED=0`); earlier: B21b partial re-record on the merge with B08 and B12a: (392, 391) -> (414, 413) (the guards ship on, B21b.02); B12a.99: at the `uniform` arm the merged tree (B08 and this batch) reads (392, 391), as B08.99 did, so the pin stands; the shipped `ground` arm reads (408, 408) and parts nothing; B11 merge with main re-record: (432, 431) -> (392, 391) (`_realm_goldens.CENSUS[(0, 1)]` records the 392); B24p merge with B21 re-record: (584, 583) -> (432, 431), the B21 movers and the proceeding's five verbs together (B24p merge with B15.99: (583, 582) -> (584, 583); B15.99: (570, 568) -> (583, 582), the fight calibration)
         f"the two arms' act counts are {(out['acts'], cout['acts'])}: a move here is a move of the act mix -- "
         "re-record it with the unit that moved it")
     # B10.99: the counts above DIFFER (563 / 561), and that is the parting this test polices -- deleting 211 Sites moves what
@@ -3135,7 +3141,7 @@ def test_24d_i_a_dwelling_is_silent_again_at_b0921(monkeypatch):
     # R08.in/1: the arms part by one act or by none from one merge to the next ((336, 335), then (337, 337)): a coincidence of the trajectory either way, as the B12c note above
     # records. What the line can observe is that deleting the dwellings does not move what is drawn and asked by more than that: within one act.
     # PROVISIONAL-CONTENT: a dwelling can now be the TARGET of a deed (`riot.made` at the S-033 chapel dwelling, seed 0, one season), so deleting the dwellings
-    # can part the arms by a few acts; the arms read (262, 259) here. The bound stays small (a few acts of ~260); a parting of the order of the dwellings' own
+    # can part the arms by a few acts; the arms read (261, 258) here (R04.c5; (262, 259) before). The bound stays small (a few acts of ~260); a parting of the order of the dwellings' own
     # 211 Sites is what this line exists to catch.
     assert abs(out["acts"] - cout["acts"]) <= 3, (
         "the two arms part by more than three acts: deleting the dwellings moves what is drawn and asked beyond the one `riot.made` at a dwelling the PROVISIONAL-CONTENT realm shows; read which Event kinds differ before re-recording")

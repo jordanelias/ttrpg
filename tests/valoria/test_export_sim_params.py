@@ -150,7 +150,7 @@ def test_the_season_settings_are_exported_and_a_rename_cannot_empty_them(tmp_pat
     # parameter whose default is a literal (`seed` and the seven booleans; `cap` and `fixtures` default to
     # None, which `_literal` cannot tell from a non-literal, so they are skipped). The values are the
     # shipped defaults as the signature has them; `cast_attributes` ships True since B11 lane A (the item's
-    # L-08 reading, False, is the control arm), `foreign` True; `wound` (False) is the realm arm B12a.07 added: it mints the Calamity's source Site.  `tensions` (False) is the realm arm B12b.45 added.  `seed_holders` (True) is the realm arm B38.04 added.
+    # L-08 reading, False, is the control arm), `foreign` True; `wound` (False) is the realm arm B12a.07 added: it mints the Calamity's source Site.  `tensions` (True since B98.28; False is the control arm) is the realm arm B12b.45 added.  `seed_holders` (True) is the realm arm B38.04 added.
     import inspect
     from engine.season.boot.realm import build_realm
     arms = {r["key"]: r for r in rows if r["module"] == "engine.season.realm"}

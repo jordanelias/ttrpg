@@ -57,16 +57,11 @@ def test_clip_bias_is_reported_below_five():
     assert max(b for _, b in rows) > 0.0   # the bias the clip adds is observable, not assumed away
 
 
-def test_the_vector_is_the_only_input(monkeypatch):
-    """Planting `_friction` on the vector, or flipping the field's side terms in config, changes nothing; a real field does (control)."""
+def test_the_vector_is_the_only_input():
+    """The casualties are a function of the vector alone, drawing nothing: the same vector twice gives the same casualties, no stdlib RNG state is touched, and a real change of the field (control) changes them. (It plants no off-vector input: the thing it once planted, the multiplier, is deleted.)"""
     vec = _vec()
     base = cd.contact_casualties(vec, contact_table, 0.7)
     state = random.getstate()
-    planted = _vec()
-    object.__setattr__(planted, '_friction', 9.0)
-    assert cd.contact_casualties(planted, contact_table, 0.7) == base
-    monkeypatch.setattr(cd, 'MB_FRICTION', True, raising=False)
-    monkeypatch.setattr(cd, 'MB_FRICTION_SIGMA', 4.0, raising=False)
     assert cd.contact_casualties(vec, contact_table, 0.7) == base
     assert random.getstate() == state    # no RNG inside: the module drew nothing of its own
     assert cd.contact_casualties(_vec(frontage=vec.frontage * 2), contact_table, 0.7) != base
@@ -147,12 +142,10 @@ def test_one_key_per_purpose(monkeypatch):
 
 
 def _armour_field(armour, seed, monkeypatch):
-    """A mirror field through `resolve_field` (two headcount sides, open ground, friction off) in which the DEFENDER's men wear `armour`
+    """A mirror field through `resolve_field` (two headcount sides, open ground) in which the DEFENDER's men wear `armour`
     and the attacker's wear `light`; everything else equal. Returns the defender's men lost as a share of its start."""
     from engine.dice_engine import draw
-    from modules.mass_battle import orchestration as orch
     from modules.mass_battle.massbattle import resolve_field
-    monkeypatch.setattr(orch, 'MB_FRICTION', False)
     orig = cd.fighter
 
     def kit(atom, _orig=orig):
@@ -225,10 +218,10 @@ def test_a_weight_one_mirror_costs_both_seats_alike():
 
 
 def _shifted_field(dr, dc, seed):
-    """Two 600-man 6x2 spearmen lines head on (rows 30 and 36, column 12), both translated by (dr, dc) pitches; friction off. The two
+    """Two 600-man 6x2 spearmen lines head on (rows 30 and 36, column 12), both translated by (dr, dc) pitches. The two
     armies' `hp` after 18 ticks."""
     from engine.dice_engine import draw
-    from modules.mass_battle import orchestration as orch, rngsource
+    from modules.mass_battle import rngsource
     from modules.mass_battle.battle_loop import run_battle
     from modules.mass_battle.hierarchy.units import Army, Unit
 
@@ -241,14 +234,12 @@ def _shifted_field(dr, dc, seed):
     return ua.hp, ub.hp
 
 
-def test_a_field_shifted_by_a_fraction_of_a_pitch_fights_the_same(monkeypatch):
+def test_a_field_shifted_by_a_fraction_of_a_pitch_fights_the_same():
     """Game-state, lane mass_battle. "The grid is nominal" (Jordan): no position is read through an integer after setup, so a field moved by
     a quarter or a half of a pitch, along the rows or across the files, is the same field: every seed's two `hp` are equal to the unmoved
     field's, exactly. The bug it excludes: contact cells binned to a lattice cell (`snap_cell`, deleted) made a quarter-pitch move across
     the files cost both sides ~10% fewer men and a half-pitch move ~81% fewer (0 of 20 seeds equal). Control: the fields are fought (both
     sides lose men at every seed)."""
-    from modules.mass_battle import orchestration as orch
-    monkeypatch.setattr(orch, 'MB_FRICTION', False)
     checked = 0
     for seed in range(20):
         base = _shifted_field(0.0, 0.0, seed)

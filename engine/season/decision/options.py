@@ -39,6 +39,7 @@ from ..data.verbs import (
     align,
 )
 from ..data.verbs import ASKED_KIND, ASKER_CLASS, KIND_VERB, TOPIC_OPERAND   # v12 B25.14: the topic an interview carries; the asked question's fan
+from ..data.verbs import CHALLENGE_ANSWER_KINDS, CHALLENGE_DECLINED_KIND   # B28.06 step 4: what ends a held challenge's liveness (`holds_own_document`)
 from ..gaps import Forbidden, Unspecified
 # B11.21: `agreement` .. `teller_weight` and `belief_contradicts` are `queries/person_q.py`'s now (`loop/witness.py` reads two of them and may not
 # import `decision/`); re-bound here by name, as `opening_set` and `standing_of` call them and the tests reach them as `options.<name>`.
@@ -47,6 +48,7 @@ from ..queries.person_q import containing_rung_of      # moved to person_q at th
 from ..queries.person_q import (
     BOND_STEM, PAIRED_KINDS, LedgerReader, OwnStateReader, addressed_to, agreement, attackers_of, belief_contradicts, channel_remove,
     cited_said, commanded_read, contradicts, conclusion_cites, content_kind, content_said, decisiveness, dissents, faction_named, SeatHolders, held_against, known_persons, ledger_names, ledger_range,
+    holders_named, holds_dispute,      # B37.13: the `enmity` context's two reasons
     held_cites, is_cell as _is_cell, ledger_weigh, lie_said_of, projected_axes, rank, record, refracted_confidence, regard, said_of, said_set,
     teller_weight, telling_hearers, petition_addressee, vacant_named,
     _judgement_factor, _judgement_rows,
@@ -279,8 +281,9 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                 to_of = tuple(t for t in addressees_of(content_said(c)) if t != p.id)
                 if to_of:
                     delivered[c.subject] = to_of
-            plain = frozenset(refs)
-            refs = tuple(refs) + tuple(r for r in delivered if r not in refs)
+            if delivered:                   # `plain` is read only where a paper is held (`delivered` non-empty)
+                plain = frozenset(refs)
+                refs = tuple(refs) + tuple(r for r in delivered if r not in plain)
         # B21b.08 (IN-30's occasion; `rosters.yaml: referent_classes` `Founder`): THE FOUNDING VERB ALSO FORMS ON HIMSELF WHERE HIS QUESTION STAMPS HIM A FOUNDER
         # (`world_q.creed_occasion`: he has left a faction and holds a seat or land), carrying the creed's mood and predicate (`FACTION_CREED`) -- the one
         # `utter` of himself he forms there is the creed's, not an empty one. His own id off the stamp; no World. REVERT: drop these lines.
@@ -313,11 +316,14 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
         # (`person_q.held_against`, the reader the effect reads too), no World. It NARROWS the referents the
         # question carries and widens nothing (§F1 clause 3 stands).
         # B28.05 (S1-D §2): OR A WRONG HE HOLDS AGAINST IT (`person_q.holds_dispute`, the deed half of `grievance_against`, at his question's
-        # fixtures), so the grudge `challenge` reads is one he can let go. `held_against` first: it is the cheaper read.
+        # fixtures), so the grudge `challenge` reads is one he can let go. `held_against` first: it is the cheaper read. Only a PERSON HE KNOWS
+        # (`known_persons`, never himself): `opening_set` offers every referent a question carries, and a deed's doer is read off its claim's subject (H-192), so his own deed of his own
+        # was a wrong he held against himself (a probe formed `forgive` on the Duke by the Duke) and a deed whose subject is a Record id formed one on the Record; a stance row never did.
         if verb in OWN_STANCE_DECLINES:
-            refs = tuple(r for r in refs if held_against(p, r) or holds_dispute(
+            known = frozenset(known_persons(p.ledger, p.id))
+            refs = tuple(r for r in refs if held_against(p, r) or (r in known and holds_dispute(
                 p, r, fx.get("scar_weight_shift"), fx.get("sworn_bond"), fx.get("deed_counterparty"), fx.get("scar_hold"),
-                fx.get("scar_primary_mass"), fx.get("kin_bond"), grievance_fade(fx, fade_of(p)[0])))     # B51.08: faded, as the fold reads it
+                fx.get("scar_primary_mass"), fx.get("kin_bond"), grievance_fade(fx, fade_of(p)[0]))))     # B51.08: faded, as the fold reads it
         # v12 B26.08 (`rosters.yaml: own_faction_declines`): A VERB A PERSON FORMS ONLY ON A REFERENT HIS OWN CLAIMS GIVE ONE FACTION -- `survey`
         # (`person_q.faction_named`, no World). It NARROWS the referents and widens nothing; whether the world agrees stays the fold's.
         if verb in OWN_FACTION_DECLINES:
@@ -333,7 +339,7 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
         if contexts and refs:
             if records is None:
                 records = held_record_claims(p, tick, decay)
-            memo: dict = {"fade": (tick, decay)}   # what a reader derives from the actor alone, once per call, not once per referent (`fade`: his claims' reading, B29.02)
+            memo: dict = {"fade": (tick, decay), "fx": fx}   # what a reader derives from the actor alone, once per call, not once per referent (`fade`: his claims' reading, B29.02; `fx`: the params registry `enmity` reads, B37.13)
             # B15.08 (PHY_A A3): THE CONTEXT THAT ADMITTED A REFERENT RIDES ITS CANDIDATE (`CONTEXT_KEY`), the first of the line that holds
             # (`violence_context_of`, the one reader), for `combat_input` to read the fight's terms by (`rosters.yaml: context_terms`).
             context_of = {r: violence_context_of(p, q, r, contexts, records, memo) for r in refs}
@@ -945,6 +951,31 @@ def _defence_context(p: Person, q: Question, r: str, records: list, memo: dict) 
     return r in memo["attackers"]
 
 
+@_context("enmity")
+def _enmity_context(p: Person, q: Question, r: str, records: list, memo: dict) -> bool:
+    """ENMITY (v12 B37.13, A-16; the doer's side of ED-IN-0337's criminal context) [ASSUMPTION; medium; Jordan to correct; revert: drop
+    `enmity` from `fight`'s line]: BOTH (1) A REASON -- he holds a dispute against `r` (`person_q.holds_dispute`, read at the same
+    fixtures as `challenge`'s `dispute` stem, `OwnStateReader.read`), or `r` is a RIVAL for a seat: his own ledger names `r` holding a
+    seat (`person_q.holders_named`, inheriting its over-inclusion) that a title he himself holds may claim (`SUCCESSIONS`, list form);
+    and (2) HOSTILITY -- his own rows against `r` (`person_q.held_against`, `own_stance_declines`' reader), summed as `stance_toward`
+    sums (valence x weight) and read as a share of `STANCE_MAX` clamped at -1, at or below `Fixtures enmity_floor`. No new relation is
+    stored. The clamp makes any floor below -1 unreachable: that is the control (-2.0, H-1321's revert), where the context never holds;
+    B98.50 ships -0.08."""
+    against = held_against(p, r)
+    if not against:
+        return False
+    fx = memo["fx"]                   # the caller's params registry (the World's), never the shipped default: `enmity` reads one owner
+    if max(-1.0, sum(float(row[1]) * float(row[2]) for row in against) / STANCE_MAX) > fx.get("enmity_floor"):
+        return False
+    if "rivals" not in memo:           # depends on the actor alone, never on `r`: one pass over the successions per call
+        held = _held_objects(p)
+        memo["rivals"] = frozenset(h for seat, titles in SUCCESSIONS.items() if held.intersection(titles)
+                                   for h in holders_named(p.ledger, seat) if h != p.id)
+    return r in memo["rivals"] or holds_dispute(
+        p, r, fx.get("scar_weight_shift"), fx.get("sworn_bond"), fx.get("deed_counterparty"), fx.get("scar_hold"),
+        fx.get("scar_primary_mass"), fx.get("kin_bond"), grievance_fade(fx, fade_of(p)[0]))     # B51.08: faded, as the fold reads it
+
+
 # The deed kinds a DEFENCE reads: the paired kinds (a patient on the claim) emitted by a VIOLENT opponent-rule row
 # (`data/verbs.py::VIOLENT_VERBS`: `fight`, `capture`), off the table, no kind listed. NARROWED from "any opponent-rule
 # row" [ASSUMPTION; medium; Jordan to correct; revert: drop the `VIOLENT_VERBS` test]: `speak` is an opponent-rule
@@ -957,9 +988,34 @@ _OPPONENT_STRATA = frozenset(VERB_TABLE[v].stratum for v in VIOLENT_OPPONENT_VER
 def violence_context_of(p: Person, q: Question, r: str, contexts: tuple, records: list,
                         memo: Optional[dict] = None) -> Optional[str]:
     """THE FIRST OF `contexts` (`rosters.yaml: violence_contexts`' line) IN WHICH `p` HOLDS VIOLENCE AGAINST `r`, or
-    `None`. The one reader of the decline, for `opening_set` and any instrument that asks why a fight formed."""
+    `None`. The one reader of the decline, for `opening_set` and any instrument that asks why a fight formed. A line holding
+    `enmity` needs `memo["fx"]`, the caller's params registry (B37.13): there is no shipped-default fallback."""
     memo = {} if memo is None else memo
     return next((name for name in contexts if VIOLENCE_CONTEXT_READERS[name](p, q, r, records, memo)), None)
+
+
+def expected_by(target: Person, actor_id: str, q: Question, fx: "Fixtures") -> bool:
+    """DID `target` HAVE REASON TO EXPECT AN ATTACK FROM `actor_id`? (v12 B37.15, `UPR` §6 edit 1; D-41 B, after A-16.) True where any
+    context reader of violence (`VIOLENCE_CONTEXT_READERS`, the closed set, every member) answers ASKED FROM THE TARGET'S SIDE about the actor,
+    through `violence_context_of`, the one reader: a challenge Record naming both that he holds; a warrant addressed to him naming the actor, or
+    the actor in his seat's custody; a violent deed by the actor he saw done to him in his newest season; a war he has heard of putting the actor
+    among his enemies; his own enmity toward the actor. No new reader. Person-side, no `World`: `target` is his frozen `PersonInterior`, read at
+    its own `tick` and `claim_decay` (`fade_of`); `q` carries the world-stamped classes the `war` and `crime` readers read off the question a person answers
+    (`Enemy`, `Detainee`), which the host stamps for him (`seam/wrappers/combat.py::combat_input`); `fx` the params registry `enmity` reads.
+    [ASSUMPTION; medium; Jordan to correct; revert: the four readers the source names, without `enmity`] -- the source predates `enmity` and
+    names "the four"; every reader is asked, so a reader added later is mirrored with no edit here.
+    A CHALLENGE HE HAS READ COUNTS AS ONE HE HOLDS (B28.06/B37.15): the records handed to the readers are his held Records' claims plus his own
+    reading (`document_read`) of every document his ledger knows as a `CHALLENGE_KIND` (`documents_known_as`) that he no longer holds -- so the
+    challenger who served his challenge by `give` (the hold passes to the challenged man) still expects the man he called out. Only the duel
+    reader reads that kind; the others see the held Records as before."""
+    fade = fade_of(target)
+    records = held_record_claims(target, *fade)
+    held = {c.subject for c in records}
+    read = (document_read(target, rid, *fade) for rid, kinds in documents_known_as(target).items()
+            if CHALLENGE_KIND in kinds and rid not in held)
+    records = records + [c for c in read if c is not None]
+    return violence_context_of(target, q, actor_id, tuple(VIOLENCE_CONTEXT_READERS), records,
+                               {"fade": fade, "fx": fx}) is not None
 
 
 for _v, _ctx in VIOLENCE_CONTEXTS.items():
@@ -1312,8 +1368,11 @@ def _claim_by_id(p: Person, claim_id) -> Optional["Claim"]:
     return None
 
 
-def store_kind_of(p: Person, q: "Question") -> Optional[str]:
+def store_kind_of(p: Person, q: "Question", subject=None) -> Optional[str]:
     """The matter kind THE QUESTION IS ABOUT, from the person's own ledger. `None` if it says none.
+
+    `subject` (B11F1.08, D-9 (b)): the candidate's own referent. Given, the claim must be ABOUT it: a claim about another place names no kind for this one, so `None` (the fixture answers).
+    `None` (no referent named) reads the claim whatever it is about, as before.
 
     `q.about` is the originating object's id; for §F1's Q2 (`claim_landed`) that is a Claim in
     THIS person's ledger, and a claim whose predicate is `stores:<kind>` names a kind. The
@@ -1327,7 +1386,7 @@ def store_kind_of(p: Person, q: "Question") -> Optional[str]:
     if q is None or not q.about:
         return None
     c = _claim_by_id(p, q.about)
-    if c is None:
+    if c is None or (subject is not None and c.subject != subject):
         return None
     # `stores` is `transfer`'s own `scalar:`, and `f"{scalar}:{key}"` is how `Observation`
     # derives the predicate -- so this reads the namespace the cell writes rather than a
@@ -1488,7 +1547,13 @@ def holds_own_document(p: Person, kind: str) -> bool:
     `content:<kind>` claims his OWN ledger holds on their objects (`loop/witness.py`'s content deposit to
     a new holder), read through `person_q.content_kind` / `content_said`. A Record held and never read
     answers nothing. "Names him" is any content value equal to his id: the kind's keys are the roster's,
-    and none is spelt here."""
+    and none is spelt here.
+
+    B28.06 step 4 (*"a second challenge on the same `to` while one is LIVE"*): A HELD CHALLENGE IS LIVE UNTIL HIS OWN LEDGER SAYS IT
+    WAS ANSWERED -- a claim on the Record of a kind that answers it (`CHALLENGE_ANSWER_KINDS`: the `accept`, his own or witnessed,
+    which a duel fought on it, and so a spent one, always carries), or a `challenge.declined` claim naming its addressee
+    (`addressees_of`) deposited after he first read the Record (WITNESS's decline, whose subject is the challenged, not the paper).
+    An answered or declined challenge he still holds declines nothing. Read off his own ledger: World-free, as above."""
     held = _held_objects(p)
     if not held:
         return False
@@ -1496,12 +1561,26 @@ def holds_own_document(p: Person, kind: str) -> bool:
         if c.subject not in held or content_kind(c) != kind:
             continue
         said = content_said(c)
-        if said and any(v == p.id or (isinstance(v, tuple) and p.id in v) for v in said.values()):
+        if said and any(v == p.id or (isinstance(v, tuple) and p.id in v) for v in said.values()) and not _challenge_answered(p, c, said):
             return True
     return False
 
 
-def _from_shortfall_claim(p: Person, q: "Question", name: str):
+def _challenge_answered(p: Person, read: Claim, said: dict) -> bool:
+    """IS THE HELD DOCUMENT `p` READ AS `read` (a `content:<kind>` claim) AN ANSWERED CHALLENGE, by his own ledger (`holds_own_document`'s B28.06
+    step 4)? `False` for any other kind: only a challenge is answered.
+
+    LIMIT (Phase 3 review): a `challenge.declined` claim is about the challenged MAN, not the Record (the plan's deposit: doer the challenged), so declining one challenge
+    read after another's first read also reads a second open challenge to him as answered. One live challenge per pair is the usual case; a Record id on the claim would close it."""
+    if content_kind(read) != CHALLENGE_KIND:
+        return False
+    to = set(addressees_of(said))
+    first = min(c.when for c in p.ledger if c.subject == read.subject and content_kind(c) == CHALLENGE_KIND)
+    return any((c.subject == read.subject and c.predicate in CHALLENGE_ANSWER_KINDS)
+               or (c.predicate == CHALLENGE_DECLINED_KIND and c.subject in to and c.when > first) for c in p.ledger)
+
+
+def _from_shortfall_claim(p: Person, q: "Question", name: str, subject=None):
     """AN OPERAND READ OFF A HELD SHORTFALL CLAIM. Plan position `19d`, the retirement plan's G3:
     *"wiring the existing `transfer` verb's operands from a shortfall claim"*. The claim is
     `(rung, "shortfall:<kind>", units)`. MATTER records it on the write of a larder its draw ran
@@ -1512,6 +1591,10 @@ def _from_shortfall_claim(p: Person, q: "Question", name: str):
       * `amount` -- the claim's value, when it is a positive whole number of units.
     Both are read by `q.about` from `p`'s OWN ledger, never by the referent, on
     `_from_content_claim`'s precedent (§20, `AX-2`).
+
+    `subject` (B11F1.08, D-9 (b)) is the CANDIDATE'S OWN REFERENT. Where the claim `q.about` names is about some other rung, the head question is not about the candidate's referent
+    and its claim is not the candidate's need: the operand is read off the newest shortfall claim about `subject` instead (`_from_shortfall_about`, the one reader of that claim for a
+    referent). `None` reads `q.about`'s claim whatever it is about, as before; a claim `q.about` is ABOUT `subject` reads exactly as before.
 
     ⚠ `to` IS NOT READ HERE. For a `claim_landed` question the referent IS the claim's subject, so
     the referent rule already binds `to` to the drained rung (`rosters.yaml:
@@ -1545,6 +1628,8 @@ def _from_shortfall_claim(p: Person, q: "Question", name: str):
     c = _claim_by_id(p, q.about)
     if c is None:
         return None
+    if subject is not None and c.subject != subject:
+        return _from_shortfall_about(p, subject, name)
     stem, sep, kind = str(c.predicate).partition(":")
     if not sep or not kind or stem != SHORTFALL_PREDICATE:
         return None
@@ -1756,7 +1841,7 @@ def _derive_operand(p: Person, name: str, q: "Question", subject, fx: "Fixtures"
     # `store_kind_of` and the fixtures: a claim that NAMES the matter and the quantity outranks
     # a default that names neither.
     if name in SHORTFALL_SOURCED_OPERANDS and on_referent:
-        v = _from_shortfall_claim(p, q, name)
+        v = _from_shortfall_claim(p, q, name, subject)
         if v is not None:
             return v
     # B12c.18: THE UPKEEP HE IS ASKED TO PAY ANSWERS FIRST on the place it is owed at, through the seat the act is exercised through (`Question.owed`, `world_q.upkeep_due`: his own held claims, the amount
@@ -1784,10 +1869,14 @@ def _derive_operand(p: Person, name: str, q: "Question", subject, fx: "Fixtures"
     # the document supplies. See `containing_rung_of`, and register row `H-94`. THROUGH A SEAT the
     # actor's position is the seat's, so `from` is its rung (`treasury_of`, `H-160` limit 1).
     if name == "from":
-        return treasury_of(p, seat) if seat is not None else containing_rung_of(p)
+        src = treasury_of(p, seat) if seat is not None else containing_rung_of(p)
+        # B11F1.09: A ROW THAT SOURCES ITS `kind` OFF A SHORTFALL GIVES ONLY FROM A RUNG HIS OWN LEDGER HOLDS A POSITIVE `stores:<kind>` CLAIM OF -- else no candidate, not one the fold refuses (`transfer.refused`, stores).
+        if shortfall_sourced and src is not None and _newest_stores(p, src).get(_derive_operand(p, "kind", q, subject, fx, seat, held, on_referent, shortfall_sourced, stock_sourced), 0) <= 0:
+            return None
+        return src
     # Values the design states no number for. `H-94`, declared / defaulted / swept.
     if name == "kind":
-        return (store_kind_of(p, q) if on_referent else None) or fx.get("default_store_kind")
+        return (store_kind_of(p, q, subject) if on_referent else None) or fx.get("default_store_kind")
     if name == "amount":
         return fx.get("default_transfer_amount")
     # v9 IN-33 (H-58), restored at v10 REM-2B [ASSUMPTION; medium; Jordan to correct]: WHAT THE ACTOR

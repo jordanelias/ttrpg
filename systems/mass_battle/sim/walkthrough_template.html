@@ -642,7 +642,7 @@ function lost(all, faction, source) { var s = 0; all.forEach(function (e) { if (
   document.getElementById('grade-text').innerHTML = 'The example: A ' + (last.a.routed ? 'routed' : 'did not rout') + ', ending at ' + (100 * g.attacker_size_pct).toFixed(1) + '% against B’s ' + (100 * g.defender_size_pct).toFixed(1) + '% of starting troops, so the degree is <b>' + g.degree + '</b>.';
   var w = {A: 0, B: 0, draw: 0};
   DATA.sweep.forEach(function (x) { w[x.winner] = (w[x.winner] || 0) + 1; });
-  document.getElementById('sweep-li').innerHTML = '<b>One seed shown.</b> Seeds ' + DATA.sweep[0].seed + ' to ' + DATA.sweep[DATA.sweep.length - 1].seed + ' of this example: A won ' + w.A + ', B won ' + w.B + ', ' + w.draw + ' drawn (degrees: ' + DATA.sweep.map(function (x) { return x.degree; }).join(', ') + '). This page shows seed ' + ARM.seed + '; another seed is a different battle, and the per-battle friction draw decides more of it than the armies do (ED-MB-0080).';
+  document.getElementById('sweep-li').innerHTML = '<b>One seed shown.</b> Seeds ' + DATA.sweep[0].seed + ' to ' + DATA.sweep[DATA.sweep.length - 1].seed + ' of this example: A won ' + w.A + ', B won ' + w.B + ', ' + w.draw + ' drawn (degrees: ' + DATA.sweep.map(function (x) { return x.degree; }).join(', ') + '). This page shows seed ' + ARM.seed + '; another seed is a different battle: the named draws (obedience, the stand, the rally, the pursuit) and the contact draw differ with it.';
 })();
 
 </script>

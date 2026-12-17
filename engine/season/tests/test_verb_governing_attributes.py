@@ -81,7 +81,7 @@ def test_every_verb_row_names_its_attributes_or_its_authority_or_its_subsystem()
         checked += 1
     assert checked == len(VERB_TABLE) == 75, checked      # S-R04.c3.02: `warrant`, 74 -> 75. B23.04: `seize_place`, a (b) row, 73 -> 74. B38.84: `riot`, a (b) row, 72 -> 73. B12c.25: 70 -> 71 (`craft`, a (b) row); B25.19: `tie / knot` split into two (A-28), 71 -> 72
     kinds = [k for r in VERB_TABLE.values() for k in _kinds_of(r)]
-    assert (kinds.count("a"), kinds.count("b"), kinds.count("c"), kinds.count("d")) == (17, 48, 4, 6), kinds   # S-R04.c3.02: `warrant` joined as a (b) row and B32.26: `pardon` (a) -> (b) (it is drawn), 18 / 46 -> 17 / 48. B23.04: `seize_place` and B38.84: `riot` joined as (b) rows, 44 -> 46. B26.10: `destroy_record` (a) -> (b) (it is drawn), 19 / 43 -> 18 / 44. B26.07: `create_record` (a) -> (b), 20 / 42 -> 19 / 43. B28.05: `forgive` (a) -> (b), 21 / 41 -> 20 / 42 (it is drawn). B28.02: `give` (a) -> (b), 22 / 40 -> 21 / 41 (it is drawn). B25.16: `construe` (a) -> (b), 23 / 39 -> 22 / 40 (it is drawn). v12 B25 merged with B12c: 26 / 35 -> 23 / 39 (B25.04 `oblige`, B25.06 `utter`, B25.14 `interview` each (a) -> (b), B25.19 `tie` and `knot` two (b) rows for one); # B12c.25: `craft` joined as a (b) row, 34 -> 35. B12c.14: `exchange` (a) -> (b), 27 / 33 -> 26 / 34. B12c.12: `transfer` (a) -> (b), 28 / 32 -> 27 / 33. B21b.18: `conspire` (b), 31 -> 32. B21b.11: `declare` (a), B21b.16: `retain` (b), 27 -> 28 and 30 -> 31. B24.08: `determine` moved from (b) to (d). The five that proceed pool nothing; B21.09 moved `establish` from (a) to (b) (it is drawn), B21.14 `confer`, `revoke`, `succeed`, B21.56 `issue`
+    assert (kinds.count("a"), kinds.count("b"), kinds.count("c"), kinds.count("d")) == (14, 51, 4, 6), kinds   # merge of R04.c7 with main (recomputed on the combined table): B28.06 `challenge`, B28.08 `commit` and B28.09 `covenant` each (a) -> (b) (they are drawn), 17 / 48 -> 14 / 51. S-R04.c3.02: `warrant` joined as a (b) row and B32.26: `pardon` (a) -> (b) (it is drawn), 18 / 46 -> 17 / 48. B23.04: `seize_place` and B38.84: `riot` joined as (b) rows, 44 -> 46. B26.10: `destroy_record` (a) -> (b) (it is drawn), 19 / 43 -> 18 / 44. B26.07: `create_record` (a) -> (b), 20 / 42 -> 19 / 43. B28.05: `forgive` (a) -> (b), 21 / 41 -> 20 / 42 (it is drawn). B28.02: `give` (a) -> (b), 22 / 40 -> 21 / 41 (it is drawn). B25.16: `construe` (a) -> (b), 23 / 39 -> 22 / 40 (it is drawn). v12 B25 merged with B12c: 26 / 35 -> 23 / 39 (B25.04 `oblige`, B25.06 `utter`, B25.14 `interview` each (a) -> (b), B25.19 `tie` and `knot` two (b) rows for one); # B12c.25: `craft` joined as a (b) row, 34 -> 35. B12c.14: `exchange` (a) -> (b), 27 / 33 -> 26 / 34. B12c.12: `transfer` (a) -> (b), 28 / 32 -> 27 / 33. B21b.18: `conspire` (b), 31 -> 32. B21b.11: `declare` (a), B21b.16: `retain` (b), 27 -> 28 and 30 -> 31. B24.08: `determine` moved from (b) to (d). The five that proceed pool nothing; B21.09 moved `establish` from (a) to (b) (it is drawn), B21.14 `confer`, `revoke`, `succeed`, B21.56 `issue`
     assert _check() is None                                                    # the shipped table passes the loader's own check
 
 
@@ -98,8 +98,8 @@ def test_a_brute_row_carrying_governing_or_a_difficulty_is_refused():
         _check({**VERB_TABLE, "release": dataclasses.replace(brute, contests="a standing")})
     graded = {**GRADED_TASKS}
     assert "release" not in graded
-    with pytest.raises(Unspecified, match="covenant"):                         # a `brute:` row carrying `opposed_attribute` (B21.56: was `issue`, now drawn)
-        _check({**VERB_TABLE, "covenant": dataclasses.replace(VERB_TABLE["covenant"], opposed_attribute=ACUITY)})
+    with pytest.raises(Unspecified, match="convene"):                          # a `brute:` row carrying `opposed_attribute` (B21.56: was `issue`, now drawn; B28.09: then `covenant`, now drawn)
+        _check({**VERB_TABLE, "convene": dataclasses.replace(VERB_TABLE["convene"], opposed_attribute=ACUITY)})
 
 
 def test_a_brute_verb_twice_on_one_state_is_one_outcome_and_no_draw(monkeypatch):
@@ -189,8 +189,8 @@ def test_a_row_naming_none_is_refused_at_load():
             _check({**VERB_TABLE, "issue": dataclasses.replace(VERB_TABLE["issue"], governing=bad)})
     with pytest.raises(Unspecified, match="issue"):                             # contested against a person with no opposed attribute
         _check({**VERB_TABLE, "issue": dataclasses.replace(VERB_TABLE["issue"], opposed_attribute=None)})
-    with pytest.raises(Unspecified, match="covenant"):                          # `seat` where there is no `remit:` and no Office (B21.56: was `issue`)
-        _check({**VERB_TABLE, "covenant": dataclasses.replace(VERB_TABLE["covenant"], eligibility=("own",), referent_class="")})
+    with pytest.raises(Unspecified, match="convene"):                           # `seat` where there is no `remit:` and no Office (B21.56: was `issue`; B28.09: then `covenant`)
+        _check({**VERB_TABLE, "convene": dataclasses.replace(VERB_TABLE["convene"], eligibility=("own",), referent_class="")})
     with pytest.raises(Unspecified, match="a standing"):                        # a prize row with no `person_inputs`, or another value
         _check(prizes={**PRIZES, "a standing": {k: v for k, v in PRIZES["a standing"].items() if k != "person_inputs"}})
     with pytest.raises(Unspecified, match="a standing"):

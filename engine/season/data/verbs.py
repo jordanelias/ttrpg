@@ -37,6 +37,7 @@ from .requires import (
     ScalarThreshold, TypedRequires, WITH_STEM, build_typed_requires,
 )
 from .rosters import (
+    CHALLENGE_TERMS, STAKES_KEY,                    # B28.06: `challenge`'s `stakes` choice (`CHOICE_RANGES`)
     ACTOR_DEED_KINDS, AMOUNT_SHARE_KEY, AMOUNT_SHARES, QUESTIONING_KEY, QUESTIONING_LEVELS, COHORT_MOVES, COMMANDER_ACTION_KEY, COUNTERPARTY_KINDS, COVERT_KINDS, DONE_TO_HOLDER, DEGREE_BANDS, DOER_SUBJECT_KINDS, DIFFICULTY_LEVELS, LOOK_READS, DOMINANCE_KINDS, BOOKKEEPING_VERBS, CONTEST_OWED, FOLD_KINDS, MANAGEMENT_ORDERS, LOGGED_KINDS, GRADED_TASKS, MARCH_POSTURE_KEY, MARCH_POSTURES, PROCEEDING_MOVES, ORDER_RETREAT_AT, ORDER_RETREAT_KEY, ORDER_ROLE_KEY, ORDER_ROLES, PERSON_DEMANDED, PROCLAIMED, PURSUIT_AXES, WINDOW_KINDS, PURSUITS, READ_TO_ADDRESSEE, RECORD_KINDS, REFERENT_CLASSES, RELEASABLE_KINDS,
     RESTRAINT_KINDS, FABRIC_NEWS, STANDING_OCCASION_OPENED_BY, STRIFE_KINDS, TALLY_AXES,
     SCRUPLE_OVERRIDDEN, check_clock_kinds, is_event_kind, refusing_pole,
@@ -492,6 +493,13 @@ class VerbRow:
         other row."""
         return tuple(self.refusals_by_clause.get(DRAW_CLAUSE, ()))
 
+    @property
+    def access_kinds(self) -> tuple:
+        """B37.14 (`HAP_C` edit 6): the kinds a contested row emits when its attacker's ACCESS DRAW is lost -- its keyed
+        `emits_on_refusal:` clause `access` (`ACCESS_CLAUSE`). Like `draw_kinds`, a lost draw and not a refusal, so not in the
+        refusal union; empty on every other row."""
+        return tuple(self.refusals_by_clause.get(ACCESS_CLAUSE, ()))
+
     def eligibility_kinds(self) -> tuple:
         return tuple(a.split(":")[0].strip() for a in self.eligibility)
 
@@ -589,6 +597,13 @@ COUNTERPARTY_CLAUSE = "counterparty"
 # B07.01 (18-A item 2, item 4): THE FOURTH KEY, AND NOT A REFUSAL -- a `form: task` row's lost draw. A row keys it iff its
 # `graded_tasks` route is `form: task`; its kinds are the row's `draw_kinds`, kept out of the refusal union.
 DRAW_CLAUSE = "draw"
+# B37.14 (`HAP_C` edit 6; A-16, A-96): THE ACCESS DRAW'S CLAUSE, AND NOT A REFUSAL either -- an attacker stopped getting past whoever
+# guards his target (`loop/encounter.py`), as `draw` is a lost task draw: its kinds are the row's `access_kinds`, kept out of the refusal
+# union. A contested row keys it iff its `violence_contexts` line holds a context of `ACCESS_CONTEXTS` (checked once both are loaded).
+ACCESS_CLAUSE = "access"
+# The contexts of violence in which getting to the target is a draw: a man's own motive (A-16). A war, a warrant or a defence is not
+# an approach past a guard. [ASSUMPTION; medium; Jordan to correct; revert: the access draw is taken under every context]
+ACCESS_CONTEXTS = frozenset({"enmity"})
 # B08.02 (`16_PESSIMIST_CORE_a_scene_runs_in_its_own_order.md` edit 3; ruling A-9): THE FIFTH -- an interaction refused
 # because the interaction before it in its scene did not reach a band it names (`Act.after`; `loop/resolve.py::
 # _sequence_refusal`). Declared here, not invented at the fold (`04` §B.13 inv. 4). EVERY keyed row keys it, because every
@@ -597,7 +612,7 @@ SEQUENCE_CLAUSE = "sequence"
 # B09.19: THE CLAUSES THE FOLD OWNS. Any other key of a keyed UNTYPED row with a precondition is a clause its PREDICATE declared
 # (`loop/predicates.py::requires_predicate(clauses=)`), which this loader may not import: `VerbRow.precondition_evaluable` checks
 # those against the predicate table, and the loader below lets them through as keys it cannot judge.
-FOLD_CLAUSES = frozenset({ELIGIBILITY_CLAUSE, WRITE_CLAUSE, COUNTERPARTY_CLAUSE, DRAW_CLAUSE, SEQUENCE_CLAUSE})
+FOLD_CLAUSES = frozenset({ELIGIBILITY_CLAUSE, WRITE_CLAUSE, COUNTERPARTY_CLAUSE, DRAW_CLAUSE, SEQUENCE_CLAUSE, ACCESS_CLAUSE})
 # B07.01 (18-A item 2): THE TWO SHAPES OF A `graded_tasks` ROUTE. `inquiry` keys `emits:` by Degree and writes nothing (FI-01, as
 # before); `task` carries a flat `writes:` and `emits:` and keys `emits_on_refusal:` with `DRAW_CLAUSE`. The loader branches on them.
 FORM_INQUIRY = "inquiry"
@@ -1029,8 +1044,8 @@ def _load_verb_table() -> dict:
         by_clause: dict = {}
         if isinstance(raw_refusals, dict):
             by_clause = {str(k): tuple(v or ()) for k, v in raw_refusals.items()}
-            # B07.01: the `draw` clause's kinds are a lost draw, not a refusal (`VerbRow.draw_kinds`), so not in the union.
-            flat_refusals = tuple(dict.fromkeys(k for c, v in by_clause.items() if c != DRAW_CLAUSE for k in v))
+            # B07.01: the `draw` clause's kinds are a lost draw, not a refusal (`VerbRow.draw_kinds`), so not in the union; B37.14: nor `access`'s.
+            flat_refusals = tuple(dict.fromkeys(k for c, v in by_clause.items() if c not in (DRAW_CLAUSE, ACCESS_CLAUSE) for k in v))
         else:
             flat_refusals = tuple(raw_refusals)
         row = VerbRow(name, r["stratum"], tuple(r["eligibility"]), r["requires"],
@@ -1467,6 +1482,8 @@ def _load_verb_table() -> dict:
                 _expected.add(COUNTERPARTY_CLAUSE)
             if _form == FORM_TASK:
                 _expected.add(DRAW_CLAUSE)      # B07.01: a `task` row's lost draw (18-A item 4)
+            if row.contests and ACCESS_CLAUSE in by_clause:
+                _expected.add(ACCESS_CLAUSE)    # B37.14: a contested row's lost access draw; WHICH rows must key it is `_check_access_clause`'s
             if by_clause:
                 _expected.add(SEQUENCE_CLAUSE)  # B08.02: any keyed row can be a scene's second interaction
             if not by_clause:
@@ -2120,7 +2137,7 @@ def _derive_kind_verb() -> tuple:
     are read off the table once at load -- no kind or verb is listed here."""
     emitters: dict = {}
     for verb, row in VERB_TABLE.items():
-        for kind in set(row.emits) | set(row.emits_on_refusal) | set(row.draw_kinds):   # B07.01: a lost draw is emitted too
+        for kind in set(row.emits) | set(row.emits_on_refusal) | set(row.draw_kinds) | set(row.access_kinds):   # B07.01, B37.14: a lost draw is emitted too
             emitters.setdefault(kind, set()).add(verb)
     kind_verb = {k: next(iter(vs)) for k, vs in emitters.items() if len(vs) == 1}
     return kind_verb, frozenset(emitters)
@@ -2474,7 +2491,9 @@ CHOICE_RANGES = {ORDER_ROLE_KEY: tuple(ORDER_ROLES), ORDER_RETREAT_KEY: tuple(OR
                  # B20.19 (`IS-MB-03` step 2): A CHOICE MADE INSIDE A BATTLE, NOT AT DELIBERATE -- the commander's action at a window, a pointer at the module's closed kinds
                  # (`rosters.yaml: window_kinds`). It is listed under NO verb in `choice_sourced` (nothing fans it) and has no `CHOICE_CARRIER` (no act writes it): it is
                  # scored by `decision/decider.py::make_decider` at the window, and by a cell of `tables.alignment`'s `choices: commander_action:` block, which `_check_choice_cells` admits.
-                 COMMANDER_ACTION_KEY: tuple(WINDOW_KINDS)}
+                 COMMANDER_ACTION_KEY: tuple(WINDOW_KINDS),
+                 # B28.06 (S1-D §3): A CHALLENGE NAMES ITS STAKES -- the duel's term, over `challenge_terms` (`data/rosters.py::CHALLENGE_TERMS`), a pointer at the roster.
+                 STAKES_KEY: tuple(CHALLENGE_TERMS)}
 SITE_KEY = "site"
 # v12 B11.74 (R-19-03, FRES §7 (3)): `CITES_KEY` IS A CHOICE WHOSE RANGE IS NOT A ROSTER -- the claim ids and Record ids the utterer HOLDS and cites for what he
 # asserts, a pick of held ids (`11_GO_player_surface_contract_B.md` §5), carried on the act's payload under its own name and checked held by `_eff_utter`.
@@ -2495,7 +2514,7 @@ ANSWERS_KEY = "answers"
 NEW_ITEMS_KEY = "new_items"
 CHOICE_CARRIER = {ORDER_ROLE_KEY: "Record.exists", ORDER_RETREAT_KEY: "Record.exists", MARCH_POSTURE_KEY: "Site.condition", AMOUNT_SHARE_KEY: "Rung.stores",
                   SAID_KEY: "news.told", IN_CONFIDENCE_KEY: "news.told", SITE_KEY: "finding.made", CITES_KEY: ("Proposition.exists", "Record.stages"),
-                  CONCLUDED_KEY: CONCLUSION_KIND,
+                  CONCLUDED_KEY: CONCLUSION_KIND, STAKES_KEY: "Record.exists",
                   # B26.01: a press is carried by what it writes on the questioned man (`interview`'s `Person.stance`, the cost row at the engaged bands) or files (`interrogate`'s
                   # `Record.stages`); `interview.pressed` is no carrier: the Overwhelming band emits it whether the act was calm or pressed
                   QUESTIONING_KEY: ("Person.stance", "Record.stages")}
@@ -2576,6 +2595,66 @@ def _load_delivery_sourced(values) -> frozenset:
 DELIVERY_SOURCED = _load_delivery_sourced(roster("delivery_sourced"))
 
 
+# B28.04 (S1-D §1): THE VERBS THAT CARRY A HELD PAPER TO A ROOM (`rosters.yaml: petition_carried`, read in `seam/wrappers/sigma.py::_carries_to_a_room` and `loop/resolve.py::_fold`; `carry`). REFUSED AT
+# IMPORT for a verb the table lacks, a row that is no `graded_tasks` task, one that writes nothing (a lost draw has no effect to run) or one with no `draw` clause (nothing for the lost draw to emit).
+def _load_petition_carried(values) -> frozenset:
+    """`rosters.yaml: petition_carried`'s `values`, checked and frozen -- refused per verb (above)."""
+    from .rosters import GRADED_TASKS
+    out = frozenset(values or ())
+    for v in sorted(out):
+        row = VERB_TABLE.get(v)
+        if row is None or (GRADED_TASKS.get(v) or {}).get("form") != FORM_TASK or not row.writes or not row.draw_kinds:
+            raise Forbidden(
+                f"`rosters.yaml: petition_carried` names {v!r}, and the verb table carries no such verb, it is no `graded_tasks` task, it writes nothing or it has no `draw` clause",
+                "rosters.yaml",
+                needs="a writing `verb_table.yaml` task row with an `emits_on_refusal:` clause `draw`",
+                law="B28.04 (S1-D §1) -- a carriage is a drawn task whose lost draw is entered on the paper")
+    return out
+
+
+PETITION_CARRIED = _load_petition_carried(roster("petition_carried"))
+
+
+# B28.08 (S1-D §4): THE VERBS THAT GIVE ONE'S WORD TO A PROPOSITION (`rosters.yaml: pledge_sourced`, read in `seam/wrappers/sigma.py::_pledges` and `loop/witness.py`; `commit`). REFUSED AT IMPORT for a verb the
+# table lacks, a row that is no `graded_tasks` task or one with no `draw` clause (nothing for the lost draw to emit, and so nothing to deposit to the person the Proposition names).
+def _load_pledge_sourced(values) -> frozenset:
+    """`rosters.yaml: pledge_sourced`'s `values`, checked and frozen -- refused per verb (above)."""
+    from .rosters import GRADED_TASKS
+    out = frozenset(values or ())
+    for v in sorted(out):
+        row = VERB_TABLE.get(v)
+        if row is None or (GRADED_TASKS.get(v) or {}).get("form") != FORM_TASK or not row.draw_kinds:
+            raise Forbidden(
+                f"`rosters.yaml: pledge_sourced` names {v!r}, and the verb table carries no such verb, it is no `graded_tasks` task or it has no `draw` clause",
+                "rosters.yaml",
+                needs="a `verb_table.yaml` task row with an `emits_on_refusal:` clause `draw`",
+                law="B28.08 (S1-D §4) -- a pledge is a drawn task whose lost draw is told to the person the Proposition names")
+    return out
+
+
+PLEDGE_SOURCED = _load_pledge_sourced(roster("pledge_sourced"))
+
+
+# B28.09 (S1-B §3): THE VERBS THAT DRAW UP TERMS FOR ANOTHER MAN (`rosters.yaml: terms_drafted`, read in `seam/wrappers/sigma.py::_drafts_terms`; `covenant`). REFUSED AT IMPORT for a verb the table lacks, a row that
+# is no `graded_tasks` task, or one with no `counterparty` (the man the terms bind, whom `divergence` and `regard` are read of).
+def _load_terms_drafted(values) -> frozenset:
+    """`rosters.yaml: terms_drafted`'s `values`, checked and frozen -- refused per verb (above)."""
+    from .rosters import GRADED_TASKS
+    out = frozenset(values or ())
+    for v in sorted(out):
+        row = VERB_TABLE.get(v)
+        if row is None or (GRADED_TASKS.get(v) or {}).get("form") != FORM_TASK or not row.counterparty:
+            raise Forbidden(
+                f"`rosters.yaml: terms_drafted` names {v!r}, and the verb table carries no such verb, it is no `graded_tasks` task or it names no `counterparty`",
+                "rosters.yaml",
+                needs="a `verb_table.yaml` task row with a `counterparty:` operand",
+                law="B28.09 (S1-B §3) -- a covenant's drafting is a drawn task priced at what its terms ask of the man they bind")
+    return out
+
+
+TERMS_DRAFTED = _load_terms_drafted(roster("terms_drafted"))
+
+
 def choice_values(verb: str, ops) -> tuple:
     """`(key, value)` for each CHOICE VALUE the operands `ops` carry for `verb` (`rosters.yaml: choice_sourced`, in its order): the one reader, for `act_key`'s
     suffix and the chooser's score (`decision/choose.py::chosen_values`). `said` is a choice only where `opening_set` fanned it over several claims, and
@@ -2619,6 +2698,23 @@ def _load_held_document_declines(values: dict) -> dict:
 
 
 HELD_DOCUMENT_DECLINES = _load_held_document_declines(roster_map("held_document_declines", "values"))
+
+
+# B28.06 (S1-D §3): THE KINDS THAT ANSWER A CHALLENGE -- every kind a row classed on a held `challenge` Record emits at any band (`accept`, `referent_class:
+# Record.challenge`), derived off the rows and never spelt, as `queries/world_q.py::TENDER_KINDS` is. Read by `world_q.challenge_declined_by` (an answered
+# challenge never reads declined) and by `decision/options.py::holds_own_document` (an answered challenge is no longer live, B28.06 step 4).
+CHALLENGE_ANSWER_KINDS = frozenset(k for r in VERB_TABLE.values() if r.referent_class == f"Record.{_rosters.CHALLENGE_KIND}" for k in r.emits)
+if not CHALLENGE_ANSWER_KINDS:
+    raise Unspecified(f"no verb row forms on a held {_rosters.CHALLENGE_KIND!r} Record", "verb_table.yaml -- accept",
+                      needs="the row a challenge is answered by (`referent_class: Record.challenge`)",
+                      law="B28.06 -- a challenge reads as declined only against what would have answered it")
+
+# B28.06: the kind a challenge nobody accepted is read as (`verb_table.yaml: challenge`'s `emits_note`), deposited by WITNESS (`loop/witness.py`) with the
+# challenged as its subject. Refused at import unless some verb row declares it, so it is a deed kind (`DEED_KINDS`), `PETITION_IGNORED_KIND`'s shape.
+CHALLENGE_DECLINED_KIND = "challenge.declined"
+if not any(CHALLENGE_DECLINED_KIND in r.emits for r in VERB_TABLE.values()):
+    raise Unspecified(f"no verb row declares {CHALLENGE_DECLINED_KIND!r}", "verb_table.yaml -- challenge", needs="the kind in `challenge`'s `emits:`",
+                      law="B28.06 -- a decline read as a deed is a kind the table declares")
 
 
 # B21.55 (`14_VERBS_BINDING_D` commit D2, A-22): the UNTYPED verbs whose `subject` is a person the seat must command
@@ -2914,6 +3010,31 @@ def _load_violence_contexts(values: dict) -> dict:
 VIOLENCE_CONTEXTS = _load_violence_contexts(roster_map("violence_contexts", "values"))
 
 
+def _check_access_clause(table: dict, contexts: dict) -> None:
+    """B37.14 (`HAP_C` edit 6): A ROW KEYS `access` IFF ITS `violence_contexts` LINE HOLDS A CONTEXT OF `ACCESS_CONTEXTS` -- the one
+    place both are loaded. A row with such a context and no `access` key would lose its access draw to a raise at the fold
+    (`refusal_for`); a key on a row with none is read by nothing (`ID-13`). Refused at import, naming the row."""
+    bad = sorted(v for v, row in table.items()
+                 if bool(ACCESS_CONTEXTS & set(contexts.get(v, ()))) != (ACCESS_CLAUSE in row.refusals_by_clause))
+    if bad:
+        raise Forbidden(f"verb rows {bad} key `emits_on_refusal: {ACCESS_CLAUSE}` and hold no context of {sorted(ACCESS_CONTEXTS)} "
+                        "on their `violence_contexts` line, or hold one and key no such clause", "verb_table.yaml",
+                        needs=f"the `{ACCESS_CLAUSE}` clause keyed exactly on the rows whose line names an access-drawn context",
+                        law="B37.14 -- a lost access draw is the row's keyed clause (A-16, A-96), as a lost task draw is `draw`")
+
+
+_check_access_clause(VERB_TABLE, VIOLENCE_CONTEXTS)
+
+# B37.14 (`HAP_C` edit 4, A-96; `04` PART D row 52): THE VERB THE ENGINE FORMS FOR THE GUARD on a lost access draw (`loop/encounter.py::_access`, the
+# one formation site, which imports it from here). Refused at import if no row carries it, as `FOUNDING_VERB` is: the formed act would otherwise
+# first fail at the fold (H-64), on the one season a Failure happens.
+GUARD_VERB = "capture"
+if GUARD_VERB not in VERB_TABLE:
+    raise Forbidden(f"the guard's verb {GUARD_VERB!r} is no verb-table row", "verb_table.yaml",
+                    needs="the row the engine forms for the guard on a lost access draw",
+                    law="B37.14 / 04 PART D row 52 -- the one engine-formed act is a verb the table has")
+
+
 # v11 CR-87: THE VIOLENT ROWS -- every row whose `contests:` prize `rosters.yaml: violent_prizes` lists (`the body`:
 # `fight`, `capture`, `accept`), derived off the table, no verb named. `decision/choose.py::stance_term` bounds a
 # grudge's pull on them (`Fixtures hostile_stance_gain`). Refused at import for a member that is no prize.
@@ -2962,13 +3083,14 @@ BODILY_PRIZES = _load_bodily_prizes(roster("bodily_prizes"))
 
 
 def _load_bodily_licensing(verbs) -> frozenset:
-    """`rosters.yaml: bodily_prizes`' `licensing_verbs` (v14 B49.06 (c)): rows that contest no prize and are exposed all the same, because they license a
-    bodily contest. Refused at import for a verb the table lacks or one that already contests a prize (it would be exposed twice over)."""
+    """`rosters.yaml: bodily_prizes`' `licensing_verbs` (v14 B49.06 (c)): rows that contest no BODILY prize and are exposed all the same, because they license a
+    bodily contest. Refused at import for a verb the table lacks or one that already contests a listed prize (it would be exposed twice over). B28.06: a row
+    contesting a prize that is not bodily (`challenge`, drawn on `a standing`) may be listed -- its own draw is no bodily contest (`choose.risk_term`)."""
     out = frozenset(verbs)
-    bad = sorted(v for v in out if v not in VERB_TABLE or VERB_TABLE[v].contests)
+    bad = sorted(v for v in out if v not in VERB_TABLE or VERB_TABLE[v].contests in BODILY_PRIZES)
     if bad:
-        raise Forbidden(f"`rosters.yaml: bodily_prizes` `licensing_verbs` names {bad}: no such verb, or one that already contests a prize",
-                        "rosters.yaml", needs="verbs of the table that contest no prize",
+        raise Forbidden(f"`rosters.yaml: bodily_prizes` `licensing_verbs` names {bad}: no such verb, or one that already contests a bodily prize",
+                        "rosters.yaml", needs="verbs of the table that contest no bodily prize",
                         law="v14 B49.06 (c) -- an exposed candidate is one whose row contests a listed prize, or licenses a bodily contest")
     return out
 
@@ -3261,7 +3383,10 @@ VANTAGE_CLASS = "Vantage"
 FIELD_CLASS = "Field"
 # B22.30 (`14_VERBS_PHYSICAL_B` B2): `Occupied` -- a town the asker's seat occupies or took (`queries/world_q.py::towns_occupied`, over `may_ruin`), `raze`'s class; occasion-only, `Field`'s shape.
 OCCUPIED_CLASS = "Occupied"
-for _cls in (WORN_CLASS, UNFINISHED_CLASS, RESENTED_CLASS, WOUNDED_CLASS, NEEDY_CLASS, LARDER_CLASS, MARKET_CLASS, SETTLEMENT_CLASS, PAPER_CLASS, DAMNING_CLASS, WARRANTED_CLASS, VANTAGE_CLASS, FIELD_CLASS, OCCUPIED_CLASS):
+# S-R04.c6.01 part 2 (H-1347): `Haven` -- a `Rung`-stamped place of a kind a person may be placed at by his own going (`queries/world_q.py::havens_among`: the `Rung` stamps less `rosters.yaml: arrival_only_kinds`),
+# `move`'s class; `Settlement`'s shape (the same rung is also stamped `Rung`), occasion-only.
+HAVEN_CLASS = "Haven"
+for _cls in (WORN_CLASS, UNFINISHED_CLASS, RESENTED_CLASS, WOUNDED_CLASS, NEEDY_CLASS, LARDER_CLASS, MARKET_CLASS, SETTLEMENT_CLASS, PAPER_CLASS, DAMNING_CLASS, WARRANTED_CLASS, VANTAGE_CLASS, FIELD_CLASS, OCCUPIED_CLASS, HAVEN_CLASS):
     if _cls not in REFERENT_CLASSES:
         raise Forbidden(f"{_cls!r} is not a `rosters.yaml: referent_classes` value", "rosters.yaml",
                         needs="the material acts' class in the closed roster",
