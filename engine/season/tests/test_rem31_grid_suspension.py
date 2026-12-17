@@ -384,8 +384,8 @@ def _officered_field(max_bouts=1):
     rec = lambda p: CommandRecord(p, 4, 0, 0.0, None, ())
     oob = lambda name, officer: OrderOfBattle((UnitRow(name, "heavy_infantry", 300.0, officer=rec(officer)),))
     pair = PersonalCombatInput(claimants=("oa", "ob"), ends=(4, 4), wound_quantities=("felled", "wounds", "max_wounds", "health_remaining", "health_full"))
-    return MassBattleInput(weights=((1.0,), (1.0,)), territory=None, fort_level=0.0, stances=(0.0, 0.0), walls_dr=None, origin=None, loyalties=(0.0, 0.0),
-                           loyalty_gain=0, geography=geo, condition_scale=100000, members=(("a",), ("b",)), max_bouts=max_bouts,
+    return MassBattleInput(weights=((1.0,), (1.0,)), territory=None, fort_level=0.0, stances=(0.0, 0.0), walls_dr=None, origin=None,
+                           geography=geo, condition_scale=100000, members=(("a",), ("b",)), max_bouts=max_bouts,
                            orders_of_battle=(oob("a1", "oa"), oob("b1", "ob")), duel_inputs=((("a1", "b1"), pair),))
 
 
