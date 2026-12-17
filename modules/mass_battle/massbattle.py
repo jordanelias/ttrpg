@@ -16,7 +16,7 @@ from typing import Any, Optional
 
 from engine.dice_engine import draw as _draw
 from engine.dice_engine.dice_engine import Degree, degree_from_net, degree_label
-from engine.season.queries.inputs import FieldOutcome, FieldReport, PartOutcome, PhaseSummary, SideOutcome
+from engine.season.queries.inputs import DuelRoundInput, DuelRoundOutcome, DuelState, FieldOutcome, FieldReport, PartOutcome, PhaseSummary, SideOutcome
 from modules.mass_battle import rngsource
 from modules.mass_battle import config as _config
 from modules.mass_battle.config import (STAMINA_MAX, COMMAND_DEFAULT, MAX_TROOPS_PER_UNIT, MIN_ARMY_TROOPS,
@@ -26,7 +26,7 @@ from modules.mass_battle.core.contact import (_DEFAULT_ROLLER, _apply_order, _di
                                                 steadiness)
 from modules.mass_battle.core.contact_draw import COVER_WALLS
 from modules.mass_battle.hierarchy.units import Order, Unit, Army, unit_conceded
-from modules.mass_battle.orchestration import RALLY_OB, run_battle, between_turn_recovery, trace_event
+from modules.mass_battle.orchestration import RALLY_OB, ROUT_CONTAGION_MORALE_HIT, run_battle, between_turn_recovery, trace_event
 from modules.mass_battle.percell import file_key
 from modules.mass_battle.resolution import tracing
 from modules.mass_battle.troop_types import table as _table
@@ -622,17 +622,63 @@ def _scripted_actions(interventions):
     return scripted
 
 
-def _window_hook(decide, interventions, unit_a, unit_b, scale, officer_pools=((), ())):
+def _duel_contacts(duel, by_pair, window, tick, unit_a, unit_b, frame, unresolved):
+    """B30.03 (A-4, MGR §7): THE OFFICERS' DUEL CONTACTS OF ONE WINDOW. Each pair of units in contact whose two units carry an officer, and for which the host handed a
+    `PersonalCombatInput` (`duel_inputs`, by the two units' names), fights ONE round, called as `duel(DuelRoundInput, rng)` -- `duel` is the entry `nested_entry` handed the
+    host, which this module never names. THE ROUND'S DRAW IS KEYED `H(field_key, window, pair)` (A-30): it takes nothing from the field's stream, so the field's own draws are the
+    same whether or not a `duel` was handed in. The two `DuelState`s, the round number and the measure the last round ended in are held in `frame` (this field's, one entry a pair),
+    never on an attribute. A refusal (a result that is not a `DuelRoundOutcome`: the `ContestError` of the depth cap) leaves the contact as it was and is added to `unresolved`, no
+    draw taken and nothing traced. A pair whose round felled or yielded an officer fights no more rounds; the officer's UNIT, and no other, loses morale (`_officer_falls`).
+    The round is a `duel` draw event on the trace (`report.draws`), its band the round's `ended_by`."""
+    labels = tuple(_unit_labels(army) for army in (unit_a, unit_b))
+    name = lambda army, labs, atom: labs[next(i for i, u in enumerate(army.units) if u is atom)]
+    seen = set()
+    for contact in find_contacts(unit_a, unit_b):
+        atoms = (contact['atom_a'], contact['atom_b'])
+        if (id(atoms[0]), id(atoms[1])) in seen or any(getattr(a, 'officer_record', None) is None or a.routed for a in atoms):
+            continue
+        seen.add((id(atoms[0]), id(atoms[1])))
+        pair = (name(unit_a, labels[0], atoms[0]), name(unit_b, labels[1], atoms[1]))
+        fighters = by_pair.get(pair)
+        book = frame.setdefault(pair, dict(states=(DuelState(), DuelState()), round=0, closed=False, over=False))
+        fell = frame.setdefault('fell', set())      # the officers fallen, by person: one officer, one fall, whatever pairs his unit(s) are in (unit names repeat across armies)
+        if fighters is None or book['over'] or fell & set(fighters.claimants):
+            continue
+        rng = _draw.seeded(_draw.H2(rngsource.get().key, f"duel|{window}|{pair[0]}|{pair[1]}"))
+        out = duel(DuelRoundInput(fighters=fighters, states=book['states'], plans=({}, {}), round=book['round'] + 1, prev_closed=book['closed']), rng)
+        if not isinstance(out, DuelRoundOutcome):
+            unresolved.append((window, pair[0], pair[1], out))
+            continue
+        book.update(states=out.states, round=book['round'] + 1, closed=out.closed)
+        trace_event('draw', tick=tick, side='A', unit=pair[0], kind='duel', band=out.ended_by)
+        for person in (out.felled, out.yielded):
+            if person is not None:
+                book['over'] = True
+                fell.add(person)
+                _officer_falls(atoms[fighters.claimants.index(person)])
+
+
+def _officer_falls(atom):
+    """MGR §7: an officer felled or yielded erodes HIS UNIT's morale by `cascade_morale_hit`'s amount (`ROUT_CONTAGION_MORALE_HIT`, the one discrete hit the module has) over
+    that unit's own Discipline (never flat; a Discipline under 1 reads as 1). `Army.cascade_morale_hit` is the whole army's, so the unit's own write is used: `erode_morale`, the
+    owner of the relative write, which on a unit holding cell morale (every unit the field builds) moves that unit's cells and no other unit and not the army."""
+    atom.erode_morale(ROUT_CONTAGION_MORALE_HIT / max(atom.eff_discipline, 1))
+
+
+def _window_hook(decide, interventions, unit_a, unit_b, scale, officer_pools=((), ()), duel=None, duel_inputs=()):
     """The `on_window` of one field (`run_battle`'s, called at each window of every bout; `_run_and_grade` calls it once more at each lull with `lull=True`,
     B20.09) and the list it fills with the actions taken, `(side, window,
     action)` in the order taken, a `none` not among them (B20.04: `FieldOutcome.interventions`). WITH a decider each side's view is built in turn (both
     built before either action is applied, so neither commander sees the other's act of this window), the decider is called and its one action
     applied; WITHOUT one the actions `interventions` lists for the window are applied, side A's then side B's, and no view is built. The count of
     windows runs on through the field's bouts. `decide` draws nothing from the field's stream; whatever it returns is refused by name if malformed.
-    Neither a decider nor a listed action: no hook, the field as it was."""
-    taken = []
-    if decide is None and not interventions:
-        return None, taken
+    Neither a decider nor a listed action: no hook, the field as it was. B30.03: a `duel` with `duel_inputs` is a hook of its own (`_duel_contacts`, at a window inside a
+    bout and not at a lull, after the commanders' actions); the contacts it could not resolve are the third element returned, `(window, attacker unit, defender unit, refusal)`."""
+    taken, unresolved, frame = [], [], {}
+    wants_duel = duel is not None and bool(duel_inputs)
+    by_pair = dict(duel_inputs)      # once a field, not once a contact
+    if decide is None and not interventions and not wants_duel:
+        return None, taken, unresolved
     scripted = {} if decide is not None else _scripted_actions(interventions)
     count = [0]
 
@@ -653,10 +699,12 @@ def _window_hook(decide, interventions, unit_a, unit_b, scale, officer_pools=(()
             _apply_window_action(action, army, t, unit_b if army is unit_a else unit_a, lull)
             if action.kind != 'none':
                 taken.append((side, count[0], action))
-    return on_window, taken
+        if wants_duel and not lull:
+            _duel_contacts(duel, by_pair, count[0], t, unit_a, unit_b, frame, unresolved)
+    return on_window, taken, unresolved
 
 
-def _run_and_grade(unit_a, unit_b, terrain, rng, scale, walls_dr=None, namers=(None, None), max_bouts=1, decide=None, interventions=(), officer_pools=((), ())):
+def _run_and_grade(unit_a, unit_b, terrain, rng, scale, walls_dr=None, namers=(None, None), max_bouts=1, decide=None, interventions=(), officer_pools=((), ()), duel=None, duel_inputs=()):
     """`run_battle` plus the finished field's typed outcome (`_grade`; `resolve_field` is its only caller).
 
     `walls_dr` (plan position `20-v`, `H-150`): the strength of the WALLS row, on A.9's DR scale. `None` -- the
@@ -713,7 +761,7 @@ def _run_and_grade(unit_a, unit_b, terrain, rng, scale, walls_dr=None, namers=(N
         unit_a.speed = SPEED_TIERS[max(0, SPEED_TIERS.index(unit_a.speed) - 1)]
 
     ticks, broke, bouts, dropped = 0, [], 0, 0.0
-    on_window, taken = _window_hook(decide, interventions, unit_a, unit_b, scale, officer_pools)    # B20.03/B20.04: no decider and nothing listed, no window
+    on_window, taken, unresolved = _window_hook(decide, interventions, unit_a, unit_b, scale, officer_pools, duel, duel_inputs)    # B20.03/B20.04: no decider and nothing listed, no window
     with rngsource.using(rng), tracing(spatial=False) as trace:    # B20.05: opened here, closed before this returns; the report reads it (`_report`)
         # [B19.22] A FIELD IS BOUTS WITH LULLS, and this is the one loop of them (`resolve_field` is `_run_and_grade`'s only caller).
         # A bout is `run_battle`'s one engagement turn; its draws are keyed by the bout `run_battle` counts on both armies. What
@@ -749,7 +797,7 @@ def _run_and_grade(unit_a, unit_b, terrain, rng, scale, walls_dr=None, namers=(N
     first = tuple(next((credit[i] for who, i in ran['broke'] if who == side and i < len(credit)), None)
                   for side, (_parts, credit) in zip('AB', named))
     return _grade(unit_a, unit_b, scale, ran['turns'], tuple(parts for parts, _credit in named), first, bouts=bouts, interventions=tuple(taken),
-                  report=_report(trace, unit_a, unit_b, scale, dropped, bouts))
+                  report=_report(trace, unit_a, unit_b, scale, dropped, bouts), unresolved_contacts=tuple(unresolved))
 
 
 def _report(trace, unit_a, unit_b, scale, dropped=0.0, bouts=1):
@@ -820,7 +868,7 @@ def _flanked(arc):
     return arc is not None and arc[0] >= OCTAGON_DMG_MULT['YELLOW'] * arc[1]
 
 
-def _grade(unit_a, unit_b, scale, ticks, parts=((), ()), broke_first=(None, None), bouts=1, interventions=(), report=FieldReport()):
+def _grade(unit_a, unit_b, scale, ticks, parts=((), ()), broke_first=(None, None), bouts=1, interventions=(), report=FieldReport(), unresolved_contacts=()):
     """A FINISHED battle's typed outcome (B17.03; B17.01's one reading, split out of `_run_and_grade` so it has one owner -- the walkthrough
     harness reads a run it has already fought through this, not a copy), and NO verdict. `unit_a` is the attacker. A side's share is its
     troops left over its troops at the start, `hp / hp_max`, quantised onto `scale` (`_share`: a side that took no casualty reads
@@ -840,7 +888,7 @@ def _grade(unit_a, unit_b, scale, ticks, parts=((), ()), broke_first=(None, None
     ended ='rout' if unit_a.routed or unit_b.routed or unit_a.rallied or unit_b.rallied else (
         'concession' if unit_conceded(unit_a) or unit_conceded(unit_b) else 'time')
     return FieldOutcome(ended=ended, ticks=int(ticks), attacker=_side_outcome(unit_a, scale, parts[0], broke_first[0]),
-                        defender=_side_outcome(unit_b, scale, parts[1], broke_first[1]), bouts=bouts, interventions=interventions, report=report)
+                        defender=_side_outcome(unit_b, scale, parts[1], broke_first[1]), bouts=bouts, interventions=interventions, report=report, unresolved_contacts=unresolved_contacts)
 
 
 def _side_outcome(unit, scale, parts, broke_first):
@@ -940,7 +988,8 @@ def resolve_field(inp, rng=None, *, cfg=None, troops_a=None, troops_b=None, deci
     field as it was, and a decider answering `none` at every window gives the same outcome and the same draws. B20.04: the actions taken come back as `FieldOutcome.interventions`, and `inp.interventions` is what a field
     with no `decide` applies at each window, so `resolve_field(replace(inp, interventions=out.interventions), rng)` is the commanded field again, outcome
     and draws; the draws that name a window's action are keyed by field, bout, tick, side and unit (`_window_rally`), never by who chose it.
-    `duel` is read by nothing yet (B30)."""
+    B30.03 (A-4, MGR §7): `duel` is `(DuelRoundInput, rng) -> DuelRoundOutcome` (or the typed refusal of the nested entry's depth cap), handed by the host adapter and never named here;
+    at each window inside a bout the officers of two units in contact fight one round of it (`_duel_contacts`, `inp.duel_inputs`), on draws keyed by field, window and pair."""
     if cfg is not None and asdict(cfg) != asdict(_config.DEFAULT):
         raise ValueError("resolve_field: cfg is not this engine's config; build the engine from it "
                          "(systems/mass_battle/sim/variant.py) and call that engine's resolve_field")
@@ -1001,4 +1050,4 @@ def resolve_field(inp, rng=None, *, cfg=None, troops_a=None, troops_b=None, deci
                           terrain_row_for_territory(inp.territory, inp.fort_level, crossing,
                                                     geography=inp.geography),
                           rng, inp.condition_scale, walls_dr=inp.walls_dr, namers=namers, max_bouts=inp.max_bouts, decide=decide,
-                          interventions=inp.interventions, officer_pools=inp.officer_pools)
+                          interventions=inp.interventions, officer_pools=inp.officer_pools, duel=duel, duel_inputs=inp.duel_inputs)

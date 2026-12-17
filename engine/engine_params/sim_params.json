@@ -51788,7 +51788,19 @@
             "bout_ticks": 18,
             "bout_minutes": 30
           },
-          "max_bouts": 6
+          "max_bouts": 6,
+          "rows": {
+            "value": 2,
+            "status": "seed"
+          },
+          "files": {
+            "value": 3,
+            "status": "seed"
+          },
+          "field_exchanges": {
+            "value": 3,
+            "status": "seed"
+          }
         },
         "formations": {
           "line": {
@@ -56882,22 +56894,22 @@
     {
       "key": "engine.season.settings.unwelcome_step",
       "name": "unwelcome_step",
-      "value": 0.0,
+      "value": 0.5,
       "kind": "scalar",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "`H-1261`, swept 0 (control, SHIPPED) / 0.25 / 0.5 / 1",
+      "note": "`H-1261`, swept 0 (control) / 0.25 / 0.5 (SHIPPED) / 1",
       "citation": null,
       "citation_grade": null
     },
     {
       "key": "engine.season.settings.grievance_step",
       "name": "grievance_step",
-      "value": 0.0,
+      "value": 0.5,
       "kind": "scalar",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "`H-1262`, swept 0 (control, SHIPPED) / 0.25 / 0.5 / 1",
+      "note": "`H-1262`, swept 0 (control) / 0.25 / 0.5 (SHIPPED) / 1",
       "citation": null,
       "citation_grade": null
     },

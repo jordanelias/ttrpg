@@ -9010,26 +9010,26 @@ rows:
 
   - id:        H-1261
     tier:      1
-    hole:      "HOW ILL A TENDERED DOCUMENT'S TERMS SIT WITH ITS RECEIVER. `Fixtures.unwelcome_step`, the obstacle one unit of the receiver's hostile valuation of a document's terms against his own pursuits is worth in the term `unwelcome` (OBS §2 member 19; S1-B §1, `give`'s draw). S1-B names the member and the fixture and no value, so it ships at its control 0."
+    hole:      "HOW ILL A TENDERED DOCUMENT'S TERMS SIT WITH ITS RECEIVER. `Fixtures.unwelcome_step`, the obstacle one unit of the receiver's hostile valuation of a document's terms against his own pursuits is worth in the term `unwelcome` (OBS §2 member 19; S1-B §1, `give`'s draw). S1-B names the member and the fixture and no value, so it ships at the middle of its sweep, 0.5 (control 0)."
     kind:      "NUMBER"
     owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.unwelcome_step` the one home. READER: `engine/season/seam/wrappers/sigma.py::_unwelcome_term`, the `unwelcome` member of `OBSTACLE_TERMS`"
     grade:     "assumption"
-    default:   "0 -- SHIPPED, the control [ASSUMPTION; medium; Jordan to correct; revert: 0]: the term is not listed and no record changes"
+    default:   "0.5 -- SHIPPED, the middle of the sweep [ASSUMPTION; content; Jordan to correct; revert: 0, the control]: the term is listed on a hand-over whose terms cut against the receiver"
     site:      "Fixtures unwelcome_step, read by `seam/wrappers/sigma.py::_unwelcome_term` once per social-roll record of a `delivery_sourced` row; at 0, or with no raw carried, the member is unlisted"
-    sweep:     ["0 (the control, SHIPPED)", "0.25", "0.5", "1"]
+    sweep:     ["0 (the control)", "0.25", "0.5 (SHIPPED)", "1"]
     unblocks:  "a writ, challenge or covenant whose terms cut against the receiver's pursuits being harder to hand him (S1-B's falsifier: a band distribution that does not move when `unwelcome` moves)"
     cite:      "B28.02; S1-B §1. CONTROL: at 0 no roll's `Margin.terms` lists `unwelcome`."
     source:    "workplan v12 B28.02 (track R04.c3's H block, slot 1: H-1261)"
 
   - id:        H-1262
     tier:      1
-    hole:      "HOW HARD A WRONG IS TO LET GO. `Fixtures.grievance_step`, the obstacle one unit of the size of what a forgiver holds against the referent (`|judged + told|` of `deeds_judged`, unscarred) is worth in the term `grievance`, and one unit of what his scars add to that size in the term `scar` (OBS §2 members 16, 17; S1-D §2, `forgive`'s draw). S1-D names the members and the fixture and no value, so it ships at its control 0."
+    hole:      "HOW HARD A WRONG IS TO LET GO. `Fixtures.grievance_step`, the obstacle one unit of the size of what a forgiver holds against the referent (`|judged + told|` of `deeds_judged`, unscarred) is worth in the term `grievance`, and one unit of what his scars add to that size in the term `scar` (OBS §2 members 16, 17; S1-D §2, `forgive`'s draw). S1-D names the members and the fixture and no value, so it ships at the middle of its sweep, 0.5 (control 0)."
     kind:      "NUMBER"
     owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.grievance_step` the one home. READER: `engine/season/seam/wrappers/sigma.py::_grievance_term` and `::_scar_term`, the `grievance` and `scar` members of `OBSTACLE_TERMS`"
     grade:     "assumption"
-    default:   "0 -- SHIPPED, the control [ASSUMPTION; medium; Jordan to correct; revert: 0]: neither term is listed and no record changes"
+    default:   "0.5 -- SHIPPED, the middle of the sweep [ASSUMPTION; content; Jordan to correct; revert: 0, the control]: a forgiveness of a larger grudge draws against a larger obstacle"
     site:      "Fixtures grievance_step, read by `seam/wrappers/sigma.py::_grievance_term` and `::_scar_term` once per social-roll record of a row `rosters.yaml: own_stance_declines` names; at 0, or with no raw carried, the members are unlisted"
-    sweep:     ["0 (the control, SHIPPED)", "0.25", "0.5", "1"]
+    sweep:     ["0 (the control)", "0.25", "0.5 (SHIPPED)", "1"]
     unblocks:  "a great wrong being harder to forgive than a small one (S1-D's falsifier: a band distribution that does not move when `grievance` moves)"
     cite:      "B28.05; S1-D §2. CONTROL: at 0 no roll's `Margin.terms` lists `grievance` or `scar`."
     source:    "workplan v12 B28.05 (track R04.c3's H block, slot 2: H-1262)"
@@ -9368,6 +9368,19 @@ rows:
     unblocks:  "B19.69's targets; a Jordan correction of the seeds, or a contact level that lets fields be decided (H-1522)"
     cite:      "reading @41eef8b9b with the gauge fix only; readings 1 to 4 for arms K, A, L, R, R0, F@0.25, F@0.5 are quoted in ED-MB-0118."
     source:    "B19.68, ED-MB-0118"
+
+  - id:        H-1621
+    tier:      1
+    hole:      "A FIELD OF NAMED PERSONS IS DEALT BY THE SQUAD ENTRY AND NOTHING ELSE ON THE FIELD'S PATH KNOWS IT. At EXECUTES the squad entry fights a field of single persons on a formation of places; at FIRES it fights the shipped realm's fields (`resolve_squad` called 1, 0 and 1 times at seeds 0, 1, 2 over two seasons, `resolve_field` 0 times at all three: read by a one-off spy run of this session, no artifact kept). Four consumers still read the headcount entry: (1) a chooser's believed odds (`field_estimate` with `believed=` skips the squad branch, read at `seam/wrappers/mass_battle.py`), so a march is priced on an entry that never deals it; (2) the levy bound: the ration is still computed and debited (pinned by `test_levy_feed.py::test_a_squad_field_still_debits_the_ration_it_does_not_field_by`) but no bound limits the fight; (3) [closed at the close: a field whose party the host plays is no squad field and keeps its decider's windows on `resolve_field`; `test_a_side_with_no_person_and_a_played_party_are_not_squad_fields`]; (4) a refused squad round (`contest_max_depth` below 2) is carried in `unresolved_contacts` but nothing downstream reads that field (only tests do), so the field grades Drawn with no losses and nobody is told. Not measured by a run here: (1), (3), (4) are readings of the call sites."
+    kind:      "WIRING"
+    owner:     "`engine/season/seam/wrappers/mass_battle.py::field_estimate` and `::resolve` (the squad route), `modules/mass_battle/squad.py::resolve_squad` (the refused-round report)"
+    grade:     "measured"
+    default:   "none"
+    site:      ""
+    sweep:     []
+    unblocks:  "a march priced by the entry that deals it; a bounded or unrationed squad field by a ruling; a squad fight a played person can be asked in (the entry takes `deciders`; the wrapper passes none)"
+    cite:      "R04.c5g PR #699 (B30.03, B30.05); `engine/season/seam/wrappers/mass_battle.py::squad_field`, `::field_estimate`; `engine/season/tests/test_levy_feed.py`; `modules/mass_battle/squad.py::resolve_squad`. Neighbours: H-97 (the field a person's condition lands on)."
+    source:    "batch close of R04.c5g, the cross-examiner's and the premise-check's reading, 2026-12-16"
 
 discharges:
   D1:   "row:H-01"

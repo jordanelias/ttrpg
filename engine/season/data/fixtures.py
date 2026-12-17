@@ -429,6 +429,8 @@ DEFAULT_FIXTURES = Fixtures(
     # somebody made up and it will be cited later as though it were measured"* -- so `contest()`
     # takes it from the CALLER. This is the caller's number, injected and swept, and it lives here
     # rather than in a body so that it is one.
+    # A-4 / A-72: a provider's contest is depth 0, one duel round nested in a field or a squad field is depth 1, depth 2 is refused
+    # (`seam/contest.py`: `depth >= max_depth`), so 2 here is A-4's 'cap 1'. The one cap: `nested_entry` reads it, no second name exists.
     contest_max_depth=2,
     # S27.4: "an attempt at Ob > 2 x Pool is refused, and the season is spent."
     # `U1` / `H-126`. THE OPERAND OF A CONTESTED ROLL THAT NOTHING ELSE SUPPLIES (the other, `obstacle_default`, is deleted: B05.14).
@@ -2101,16 +2103,16 @@ DEFAULT_FIXTURES = Fixtures(
     distance_step=0.5,                # `H-555`, swept 0 (control) / 0.5 (SHIPPED, B98.46: the source's proposal) / 1 (test_vm_mat_b_stores' variation line over seeds 0 to 19 flipped between 0.5 and 1 across merges of main: widened to seeds 0 to 39, where 0.5 and 1 both pass)
     # B28.02 (S1-B §1, "Exact edits, by owner" 2; OBS §2 member 19's fixture). HOW ILL A TENDERED DOCUMENT'S TERMS SIT WITH ITS RECEIVER, in obstacle: the term `unwelcome` is
     # `unwelcome_step x` the hostile half of the receiver's own valuation of the terms against his pursuits (`sigma.py::_unwelcome_of`, read from the receiver's side, for a row
-    # `rosters.yaml: delivery_sourced` names). `0` is the CONTROL and is SHIPPED: the term reads nothing and is not listed, so a hand-over draws on `plain` and `regard` alone.
-    # [ASSUMPTION; medium; Jordan to correct; revert: `0`.]
-    # [JUSTIFIED: engine/season/hole_register.yaml H-1261 -- site: Fixtures unwelcome_step, graded `assumption`; S1-B names the member and no value, so it is injected at the control and swept 0 / 0.25 / 0.5 / 1]
-    unwelcome_step=0.0,               # `H-1261`, swept 0 (control, SHIPPED) / 0.25 / 0.5 / 1
+    # `rosters.yaml: delivery_sourced` names). `0` is the CONTROL (the term reads nothing and is not listed); `0.5`, the middle of the sweep, is SHIPPED, so a document whose terms cut against its receiver is harder to hand him (CLAUDE.md §0.2: nothing ships inert).
+    # [ASSUMPTION; content; Jordan to correct; revert: `0`.]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-1261 -- site: Fixtures unwelcome_step, graded `assumption`; S1-B names the member and no value, so it ships at the middle of its sweep (control 0) and is swept 0 / 0.25 / 0.5 / 1]
+    unwelcome_step=0.5,               # `H-1261`, swept 0 (control) / 0.25 / 0.5 (SHIPPED) / 1
     # B28.05 (S1-D §2, "Exact edits" 3; OBS §2 members 16, 17). HOW HARD A WRONG IS TO LET GO, in obstacle: the terms `grievance` and `scar` are `grievance_step x` the size of
     # what the forgiver holds against the referent (`|judged + told|` of `person_q.deeds_judged`, unscarred) and of what his scars add to it (`sigma.py::_grievance_of`), for a row
-    # `rosters.yaml: own_stance_declines` names. `0` is the CONTROL and is SHIPPED: neither term reads anything or is listed, so a forgiveness draws on `routine` alone.
-    # [ASSUMPTION; medium; Jordan to correct; revert: `0`.]
-    # [JUSTIFIED: engine/season/hole_register.yaml H-1262 -- site: Fixtures grievance_step, graded `assumption`; S1-D names the members and the fixture and no value, so it is injected at the control and swept 0 / 0.25 / 0.5 / 1]
-    grievance_step=0.0,               # `H-1262`, swept 0 (control, SHIPPED) / 0.25 / 0.5 / 1
+    # `rosters.yaml: own_stance_declines` names. `0` is the CONTROL (neither term reads anything or is listed); `0.5`, the middle of the sweep, is SHIPPED, so a great wrong is harder to let go than a small one (CLAUDE.md §0.2: nothing ships inert).
+    # [ASSUMPTION; content; Jordan to correct; revert: `0`.]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-1262 -- site: Fixtures grievance_step, graded `assumption`; S1-D names the members and the fixture and no value, so it ships at the middle of its sweep (control 0) and is swept 0 / 0.25 / 0.5 / 1]
+    grievance_step=0.5,               # `H-1262`, swept 0 (control) / 0.25 / 0.5 (SHIPPED) / 1
     # B28.05 (S1-D §2, "Exact edits" 3). HOW MUCH OF A WRONG A FORGIVENESS LEAVES, BY BAND: the factor the FORGIVENESS MARK carries (`loop/effects_combat.py::_eff_forgive`), at which
     # the deeds of the forgiven he held before it count (`person_q.forgiven_since`, `attributed_deeds`' `mark`) and to which each of his rows against him is kept (0 removes it).
     # A factor on one field, not a share table (`task_fraction` is the share of an amount); Failure is the draw's (`task_share` 0 folds to `forgive.failed` before the effect), so it

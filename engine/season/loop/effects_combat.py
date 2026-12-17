@@ -28,7 +28,7 @@ from ..data.matrix import matrix_row
 from ..data.requires import Observation
 from ..data.verbs import VERB_CAPABILITY, VERB_TABLE, VOCATION_SOURCED, VOCATIONS
 from ..gaps import Unspecified
-from ..queries.person_q import HAND_PREDICATE, grievance_fade, held_against, holds_dispute
+from ..queries.person_q import HAND_PREDICATE, forgiveness_mark, grievance_fade, held_against, holds_dispute
 from ..queries.world_q import BODY_STEM, DETAIN_KIND, ancestry, army_commander, entry_ending, faction_holding, field_defender, garrison_sites, withdrawal_rung, holder_faction_of, home_of, passage_granted, restrained
 from ..seam.ladder import party_degree
 from ..seam.wrappers.pool import pool_pair, untrained
@@ -1190,11 +1190,11 @@ def _eff_forgive(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
 
     B28.05 (S1-D §2): THE DRAWN MARK. The act is a `graded_tasks` row, so its band arrives on `res` (a lost draw folds to `forgive.failed` before
     this effect, `loop/resolve.py::_fold`). The band names a FACTOR (`Fixtures.forgive_factor_by_band`): each of his rows against `subject` is kept
-    at that factor of its weight (0 removes it, 0.5 halves it), and the FORGIVENESS MARK `(subject, 0.0, 0.0, tick, factor)` is appended, which
+    at that factor of its weight (0 removes it, 0.5 halves it), and the FORGIVENESS MARK `(subject, 0.0, 0.0, when, factor, lap)` is appended (`(when, lap)`: the landing order of his newest deed of `subject`), which
     `queries/person_q.py::forgiven_since` reads so the deeds of `subject` he held before it count at the factor (`deeds_judged`, `holds_dispute`,
     `world_q.reception`). Something to forgive is now a row against him OR a wrong (`holds_dispute`, at the World's fixtures, as
     `rosters.yaml: own_stance_declines` reads it), and a band the table names no factor for declines. An act with no band (the arm `off`, a fold
-    by hand) forgives whole, at 0 [ASSUMPTION: the effect before B28.05, the control; revert: decline it]. Every write is his own field."""
+    by hand) forgives whole, at 0 and leaves the mark all the same [ASSUMPTION: whole is the effect before B28.05; revert: decline it]. Every write is his own field."""
     p = w.persons.get(a.actor)
     who = _operand(a, "subject")
     if p is None or who is None:
@@ -1205,12 +1205,12 @@ def _eff_forgive(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
                                           fx.get("scar_hold"), fx.get("scar_primary_mass"), fx.get("kin_bond"),
                                           grievance_fade(fx, w.tick)):     # B51.08: faded, as the fold's `dispute` stem reads it
         return NO_CHANGE
-    factor = 0.0 if res is None or res.degree is None else fx.get("forgive_factor_by_band").get(res.degree)
+    factor = 0.0 if res is None else fx.get("forgive_factor_by_band").get(res.degree)
     if factor is None:
         return NO_CHANGE
     kept = [row if row not in against else (row[0], row[1], float(row[2]) * factor, *row[3:])
             for row in p.stance if factor or row not in against]       # in place, so the rows keep their order
-    kept.append((who, 0.0, 0.0, w.tick, float(factor)))
+    kept.append(forgiveness_mark(p, who, factor, w.tick))      # its reach is the landing order of what he holds now (`person_q.forgiveness_mark`)
 
     def perform() -> None:
         p.stance = kept
