@@ -162,7 +162,7 @@ lane_ids:
 # block; one that exhausts a block asks the coordinator, who appends a new disjoint block. next_free per lane above is already
 # bumped past these blocks; `R05.thread`'s blocks are reserved and unused while the track is HELD. Never renumber to escape a collision.
 track_blocks:
-  hole_register_next_free: 1702   # H-1701: B51.15's `defiance_floor` (R01.motion's block H-1141..1160 was full). H-1101..H-1640 are the blocks below; the register's highest id at adoption was H-951
+  hole_register_next_free: 1702   # H-1701: B51.15's `defiance_floor`, deleted at S-R01's close (R01.motion's block H-1141..1160 was full). H-1101..H-1640 are the blocks below; the register's highest id at adoption was H-951
   tracks:
     "T0.in": { lane: IN, ed: "IN-0412..0421", hole: "H-1101..1120" }
     "T0.mb": { lane: MB, ed: "MB-0125..0134", hole: "H-1541..1560" }

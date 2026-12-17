@@ -8869,7 +8869,7 @@ rows:
     default:   "1.0, SHIPPED on the v16 R01.motion card's 'built on' (`[ASSUMPTION; medium; Jordan to correct; revert: None]`); `None` is the CONTROL and the revert: no one is aggrieved and `aggrieved_at` is `()` before any ledger is read"
     site:      "Fixtures aggrieved_threshold, read ONLY by `queries/world_q.py::aggrieved_at`, once per person per `questions_for` call; a bar that is not a positive number is refused where read (`person_q.aggrieved_toward`)"
     sweep:     [null, 1.0, 2.0]
-    unblocks:  "B51.04's occasion (a wronged person is put before the holder who wronged him as a matter to petition: the world generates a petition from a wrong with no player in it), B51.11's gathering (the same predicate at `gathering_join`) and B51.15's defiance"
+    unblocks:  "B51.04's occasion (a wronged person is put before the holder who wronged him as a matter to petition: the world generates a petition from a wrong with no player in it)"
     cite:      "MEASURED at the item's build, seed 0, two seasons, the control arm (`aggrieved_threshold` None): persons whose own ledger names a holder over their home at a `.deeds` of at least 0.5 / 1.0 / 2.0: 16 / 7 / 0 (cohorts 2 / 1 / 0); every one of them names at least one governor, so the petition has an addressee. The design measured 6, 6, 6 and 9 persons at 1.0 in seeds 0 to 3 (four seasons) and reads a bar below 0 of `legitimacy` as a mood (R-24). Falsifier `engine/season/tests/test_aggrieved.py::test_only_the_aggrieved_carry_the_holder`."
     source:    "workplan v16 B51.04 (v14 B51.04; R01.motion's H block, slot 1)"
 
@@ -8908,7 +8908,7 @@ rows:
     default:   "`compliance.withheld` +1, weight 1, any actor, against any (`[ASSUMPTION; medium; Jordan to correct; revert: delete the row]`); the reading moves where a refusal happened, no play does: both consumers of a band ship off, so every hash is what it was"
     site:      "rosters.yaml tables.clocks.turmoil.feeders, folded by `clock_fold` for each Event of a feeder kind an act caused"
     sweep:     [0, 1, 2]   # the row's `weight`: 0 is the control and the revert (the row reads as absent), 1 SHIPPED, 2 a refusal that counts double
-    unblocks:  "a Turmoil band reached by refusals alone (B51.15's defiance occasion has a write and a realm line); `turmoil_violence_relief_on`'s first reading in a built realm, B98.42's to flip"
+    unblocks:  "a Turmoil band reached by refusals alone (B51.15's defiance occasion was deleted at S-R01's close); `turmoil_violence_relief_on`'s first reading in a built realm, B98.42's to flip"
     cite:      "MEASURED at the item's build (seed 0, two seasons: the true clock 2 -> 4 and the hash equal, readings in its commit body). B98.42 / H-636: the two turmoil switches read byte-identical to off at seeds 0-2 because no war or violence fed the clock in a built realm."
     source:    "workplan v16 B51.16 (v14 B51.16; R01.motion's H block, slot 4)"
 
@@ -9143,19 +9143,6 @@ rows:
     unblocks:  "CR-102's office term (B11F2.09), which adds to this salience slot, and CR-103's arms; the within-stamp (`H-1593`) is what hands an unaware person a stake to order by"
     cite:      "A GAIN ON L1 (`H-1586`, the own-ledger stakes) AND ON L5 (`H-1590`, the within stakes): it adds no loop row and no bound beyond those rows', since it reorders the questions a person already has and adds none (`scene_budget` 5 and `question_aggregation_rule: first` still bound what he answers). FALSIFIER: `engine/season/tests/test_in57_attention_tiers.py`, `test_cr101_*` -- a tier-2 question whose referent is a within-stake sorts earlier at a gain above 0 and only inside its tier, the own-ledger stamp bumps alike, and a tier-4 own-act echo on a stake and a person with no stake are byte-identical at any gain; applying the bump to the first slot (across tiers) reads red in arm 3, where a tier-1 question keeps its place at a gain of 1000. CONTROL: at 0 the one-season seed-0 `content_hash` equals the base, and with the gain above 0 and `stamp_flow_within` on it is also equal at seed 0 (no strand is open to stamp within one season there, so the read says nothing about the size of the mover)"
     source:    "v12 B11F2.08 (CR-101; ED-IN-0352 K1; track R01.era's H block)"
-  - id:        H-1156
-    tier:      1
-    hole:      "B51.02's `unlawful_verbs` SHIP [] ON EVERY CONSTITUTION, SO ITS PATH RUNS NOWHERE IN SHIPPED PLAY, AND WHICH VERBS EACH FORBIDS IS JORDAN'S CONTENT (needs_jordan: yes; v16 R01.motion/1, coordinator 2026-12-16; narrowed at S-R01's close). The gathering and the holder's defiance, the other mechanisms this row first named, were deleted at that close (their realm lines read 0: H-1155's reading and the close's, CLAUDE.md section 0.2). What remains: `world_q.verbs_unlawful` / `lawful`, `Question.unlawful`, the loader-derived `<verb>.unlawful` kind and `_admits`' lawful clause read an empty list on crown, theocracy and commune (H-1147)."
-    kind:      "RULING"
-    owner:     "Jordan. B51.02: `world_q.verbs_unlawful` / `lawful`, `arrangements.yaml context.constitutions.*.unlawful_verbs`"
-    grade:     "assumption"
-    default:   "kept as built, inert in shipped play (`[ASSUMPTION; medium; Jordan to correct]`)"
-    site:      "arrangements.yaml unlawful_verbs ([])"
-    sweep:     ["[] (SHIPPED, inert)", "author at least one member per constitution", "delete B51.02's path"]
-    unblocks:  "a ruling: author at least one `unlawful_verbs` member per constitution, or delete B51.02's path (section 0.2)"
-    cite:      "`unlawful_verbs: []` on crown, theocracy and commune (arrangements.yaml)."
-    source:    "workplan v16 R01.motion/1 close (PR #716); B51.02"
-
   - id:        H-1157
     tier:      1
     hole:      "A RIOT IN THE BUILT REALM FORMS BUT HAS NOT BEEN SEEN TO SUCCEED (v16 B38.84, R01.motion/1 close; MEASURED, a finding for the closer and Jordan, no change). With the riot's place at where the short cohort stands (Phase 4's repair of the seat-rung place, whose `garrison` obstacle read 1.0 at 31 of 34 offices of build_realm(1)), seeds 0, 1 and 2 at four seasons on the merged tree form and resolve 1, 2 and 1 `riot` acts and every one fails: `riot.made` 0, `riot.put_down` 1, 2 and 1. Four riots is too few to read a rate, and why none succeeds is not measured (the hungry cohort's pool at `pool_add`, the walls of its own settlement through `garrison_step` 1.0, the `demanding` difficulty are all drafted values). The premise 'a riot can succeed and wear a Site' holds on a hand-built town (test_riot.py, all four bands) and is not yet seen to fire."
