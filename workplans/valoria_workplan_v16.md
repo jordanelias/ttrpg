@@ -28,7 +28,7 @@
 | **track** | the unit of parallel work: one session on one branch, with a declared write set. Handle `R0n.<name>` (the requirement it mostly serves) or `T0.<lane>` (a trunk track). A track belongs to one lane; a lane may run several tracks at once. |
 | **PR** | what a track merges. Most tracks merge one PR; 5 merge two or three in a fixed order, written `R01.era/1`, `R01.era/2`: the first holds the few rows other tracks wait on, so they wait on a small merge and not on the whole track. Each PR is opened from `main`'s tip after the track's earlier PR has merged. |
 | **trunk** | the three tracks `T0.in`, `T0.mb`, `T0.obs`: what every lane needs in order to start. `T0.obs` lands the readers falsifiers count with and takes the base reading; `T0.in/1` takes the named-reds list, finishes the pin marker and re-records the stale stored pins once; `T0.in/2` repairs and trims; `T0.mb` re-measures the contact table and re-records the field goldens. **Nothing new happens in the realm** in the trunk. It has no close of its own and it is not a gate: only the arrows of §3 order anything after it. A carried row that says "T0" without a suffix means these tracks. |
-| **slate repair** | `R08.in/1`: `oblige` stops flooding every person's list of candidates, and the draw's temperature is re-derived on the result (§7.1). Every realm line in this plan is READ on a tree that holds it (a read-gate). No merge waits on it but the rows that need its roster rows (§3.1): it edits no function another track edits. |
+| **slate repair** | `R08.in/1` (landed, merge `b8498b9d3`): `oblige` stops flooding every person's list of candidates, and the draw's temperature is re-derived on the result (§7.1). Every realm line in this plan is READ on a tree that holds it (a read-gate). No merge waits on it but the rows that need its roster rows (§3.1): it edits no function another track edits. |
 | **closer** | the one track of a slice that takes the slice's close reading on `main`, writes its own row's conjuncts and lands the close commit (§1.3, §5). |
 | **merge order** | the arrows of §3. There is no queue and no train: a PR merges when its arrows are met and its lanes are green (§1.4.3). |
 | **arrow** | "merges before": PR A has an arrow to PR B when a row of B needs a row of A, or both edit one function and the order is fixed. The arrows are computed, printed in §3 and checked to hold no cycle. |
@@ -99,7 +99,7 @@ Every arrow of §3.1 is of kind 1 or 2; every read-gate of §3.9 is of kind 3. A
 3. **Its hash class is declared** in the PR body: EQUAL (the seed-0, two-season content hash equal before and after), or MOVER with before, after and the mover named.
 4. **Each realm line is read, or read-gated by name.** A line with no read-gate is read on the PR's own tree before it merges (2 of 3 seeds at 2 seasons, beside its control). A read-gated line is read by the track's session once the named row is on `main`; a 0 then gets the one repair round of §1.2 pt 4, as a follow-up PR of the same track.
 
-**Read-gates** order readings, not merges; each is named on its card and listed in §3.9. **The slate repair is a read-gate for every realm line:** a line read before `R08.in/1` is on `main` is read on a slate about to change, so it is read after. Nothing merges later because of it.
+**Read-gates** order readings, not merges; each is named on its card and listed in §3.9. **The slate repair is a read-gate for every realm line:** a line read before `R08.in/1` (landed, merge `b8498b9d3`) was on `main` is read on a slate about to change, so it is read after. Nothing merges later because of it.
 
 **Closes** (§1.3). A close is a reading and then a small commit. The READING (the slice's lanes, its realm lines at 4 seasons, the row readings of §1.3, the L and D delta) changes nothing; any number of close readings run at once, each when every PR that feeds its slice has merged (§5 lists them). The CLOSE COMMIT (the closer's own row, the pin re-record, the slice deleted from this plan) lands like any PR. Two orders are kept: **S-R05's close commit lands last** (its deletion test reads every verb row after every track and every repair round that could start one, and its closing group deletes what is still off); **S-R07's reading** needs `R04.c2` (`5557c95a`), `R04.c4/2` (`ee8fc137`), `R04.c4w` (`382b7dae`) and `R04.c3j/1` (`1d9929e0`) on `main`, all merged (R-07.c reads a fought field and the loser's write; B98.48 reads a pronounced sentence), and waits on no close: S-R04's has landed. **THE COUNT** opens when all nine close commits have landed.
 
@@ -126,7 +126,7 @@ The GO tracks in `valoria-game` (`R04.c1g`, `R09.kernel`) are outside this order
 
 | file (under `engine/season/` unless rooted) | key or function | owner | others | rule |
 |---|---|---|---|---|
-| `rosters.yaml` | `occasion_answers` existing rows, `narrows:` rows, `steps:` | R08.in | — | others never edit an existing row |
+| `rosters.yaml` | `occasion_answers` existing rows, `narrows:` rows, `steps:` | — (S-R08 closed) | — | others never edit an existing row |
 | same | `occasion_answers` new rows | the track that needs the row | R01.motion (S-R01.motion.03) | appended at the block's end; keep both on conflict; no order with `R08.in/1` (its line is read after it) |
 | same | `strife_kinds.lists` | R01.motion | R01.era | a kind is appended once by the track that emits it; moving a kind between lists is R01.motion's; R01.era moves none (B38.60) |
 | `verb_table.yaml` | one row per verb | the track §6 names | — | edit your verbs' rows only; new rows at the family block's end; deletions only by R05.del |
@@ -233,7 +233,6 @@ A track is named for the requirement most of its rows serve. A row on another tr
 |---|---|---|---|---|---|
 | **R-01** Decisions must propagate | met (R-01.a, .b, .c `yes`, on November trees). | `R01.readers` (WR), `R01.era` (WR), `R01.motion` (WR) | B36.01, B36.02, B36.04, B36.16, B36.17 (`T0.obs`); B47.08 (stub on S-R01's card, §5) | R01.motion | `T0.obs`, `R01.era/1`, `R01.readers`, `R04.c6/1` (`9aa16d6b`), `R01.era/2`, `R01.motion/1`, `R01.era/3`, `R01.motion/2` |
 | **R-05** All verbs must be built out | not met (R-05.a, .b, .c `unread`; built out reads 20, 18, 23 of 72 at seeds 0, 1, 2 at two seasons and 23, 19, 24 at four, on merged `main`; R-05.a's `corpus_run --seasons 2` ran to exit 0 in 23 min 35 s on the branch tree on 2026-12-15, its output not compared with the conjunct's `expects`; no earlier run of it had finished). | `R05.del` (IN), `R05.thread` (WR) HELD | B38.71 (`R01.era`) | R05.del | `R05.del/1`, `R01.era/3` |
-| **R-08** Decisions not omniscient and not perfectly rational | partial (R-08.a `unread`; .b, .c `yes`). | `R08.in` (IN) | — | R08.in | `R08.in/1`, `R08.in/2` |
 
 THE COUNT (§8) reads all nine after the last close commit. The trunk (§4.2) feeds every requirement: `T0.obs`'s base reading is what each closer quotes its delta against. Close readings run side by side (§1.4.3); only S-R05's commit is ordered, last.
 
@@ -242,7 +241,6 @@ THE COUNT (§8) reads all nine after the last close commit. The trunk (§4.2) fe
 | lane | track | what it is | serves | rows (HELD) | PRs | hash class | layer of its first and last PR (§3) |
 |---|---|---|---|---|---|---|---|
 | IN | `T0.in` | trunk: the named reds, the pin marker and the register | every lane (trunk) | 9 | 2 | MOVER | 0 to 1 |
-| IN | `R08.in` | the slate: what a person is offered, and how he draws | R-08 | 8 | 2 | MOVER | 1 to 2 |
 | IN | `R05.del` | dead settings, fields and code leave | R-05 | 7 (1) | 2 | MOVER | 1 |
 | WR | `T0.obs` | trunk: the readers falsifiers count with, and the base reading | every lane (trunk) | 9 | 1 | EQUAL | 0 |
 | WR | `R01.readers` | the log read as an account | R-01 | 11 | 1 | EQUAL | 1 |
@@ -275,8 +273,7 @@ The controlling objective (Jordan, 2026-12-15, relayed: *"plan needs to maximize
 | `R01.era/2` | `R01.motion/2` | B51.05 needs B11F2.07 |
 | `R01.motion/1` | `R01.motion/2` | B51.05 needs B21s.04; B51.05 needs B51.04; B51.05 needs B51.06 (+5) |
 | `R01.readers` | `R01.era/3` | B38.71 needs B36.14 |
-| `R08.in/1` | `R01.motion/2` | B51.15 needs B51.17 |
-| `R08.in/1` | `R08.in/2` | same track, in order |
+| `R08.in/1` (landed, merge `b8498b9d3`) | `R01.motion/2` | B51.15 needs B51.17 |
 | `T0.in/1` | `T0.in/2` | B52.04 needs T0.06; T0.05 needs T0.06; same track, in order |
 | `T0.obs` | `R01.era/1` | B38.64 needs B38.02 |
 | `T0.obs` | `R01.readers` | B36.03 needs B36.01; B36.05 needs B36.04; B36.06 needs B36.04 (+6) |
@@ -286,8 +283,8 @@ The controlling objective (Jordan, 2026-12-15, relayed: *"plan needs to maximize
 | layer | PRs | width (this repository) | rows |
 |---|---|---|---|
 | 0 | `T0.in/1`, `T0.obs` | 2 | 12 |
-| 1 | `R01.era/1`, `R01.readers`, `R05.del/1`, `R07.fi`, `R08.in/1`, `R09.kernel` (other repository), `T0.in/2`, `T0.mb` | 8 | 51 |
-| 2 | `R01.era/2`, `R01.motion/1`, `R04.c1g` (other repository), `R07.ch`, `R08.in/2` | 4 | 44 |
+| 1 | `R01.era/1`, `R01.readers`, `R05.del/1`, `R07.fi`, `R09.kernel` (other repository), `T0.in/2`, `T0.mb` | 7 | 46 |
+| 2 | `R01.era/2`, `R01.motion/1`, `R04.c1g` (other repository), `R07.ch` | 4 | 41 |
 | 3 | `R01.era/3`, `R01.motion/2` | 2 | 8 |
 
 ### 3.2 The graph between rows
@@ -307,7 +304,7 @@ At adoption, over 378 scheduled rows (HELD and close-time rows left out), the lo
 
 (The number after each PR is its rows.) Every chain starts at `T0.in/1` (3 rows) or `T0.obs` (9 rows), and the middle links are small by design; the long sessions sit at chain ends or off the chains altogether.
 
-**Serial steps from adoption to THE COUNT: 7**, against the first draft's 11: the 4 layers; the close readings, which run side by side and count as one step; S-R05's close commit; THE COUNT. Four of the nine closes could be read while later PRs are still in flight (S-R08, S-R02, S-R03 and S-R06 once their PRs are in), so the closes owed after the last layer are S-R01 and S-R07 (S-R04's has landed), read at once, then S-R05.
+**Serial steps from adoption to THE COUNT: 7**, against the first draft's 11: the 4 layers; the close readings, which run side by side and count as one step; S-R05's close commit; THE COUNT. Four of the nine closes could be read while later PRs are still in flight (S-R02, S-R03 and S-R06 once their PRs are in), so the closes owed after the last layer are S-R01 and S-R07 (S-R04's has landed), read at once, then S-R05.
 
 | | first draft of v16 | this version |
 |---|---|---|
@@ -330,7 +327,7 @@ At adoption, over 378 scheduled rows (HELD and close-time rows left out), the lo
   - *Cost.* Sessions started with `create_session` run in their own containers, so this container's four cores do not bound them. The cost is tokens and the coordinator's attention, not machines.
   - *Merge-conflict risk.* The tracks are not file-disjoint. The `WHERE` lines of the carried rows name `data/fixtures.py` for 17 tracks; `rosters.yaml` for 16, `verb_table.yaml` for 13, `queries/world_q.py` for 13, `decision/options.py` for 9, `queries/person_q.py` for 9, `seam/wrappers/sigma.py` for 8, `data/rosters.py` for 7 (rows with no `WHERE` line add more). The edits are by field, key and function (§1.4.9), so a conflict is textual and is settled when the later PR merges `main`. The 10 identifiers that two or more tracks still name (41 at adoption) each have one owner or a named order (§1.4.9); a clash that table does not list is `STOPPED` to the coordinator.
   - *What does not bound it.* The graph: no PR waits on a slot. Splitting a long session further is possible where §3.10 lists separable components.
-- **If fewer sessions are run** than tracks, start the longest first so the long poles never wait for a slot: `R01.motion`, `R01.era`; the trunk tracks and `R08.in` are short and go first in any case, because other PRs wait on them.
+- **If fewer sessions are run** than tracks, start the longest first so the long poles never wait for a slot: `R01.motion`, `R01.era`; the trunk tracks are short and go first in any case, because other PRs wait on them.
 
 ### 3.5 The bottlenecks, and what was done about each
 
@@ -343,7 +340,7 @@ At adoption, over 378 scheduled rows (HELD and close-time rows left out), the lo
 | closes were serial and each re-ran 37 conjunct commands | **a close is a reading and a small commit**; readings run side by side; each distinct command runs once; a nine-row reading is shared by sha (§1.3) | the close tail is one step wide, not nine |
 | every merge re-read its realm line on the merged tree | **a reading stands until a PR that edits the same function merges** (§1.4.2 (c)) | merges are not a queue |
 | `R01.motion/1` was "the track less two rows" (47 rows) in front of R07.ch | `R01.era/1`: the nine rows R07.ch needs, and that `R01.motion/1` needs | it waits on 9 rows |
-| every track waited on the whole of another track (first draft, kept) | **a small first PR** holding only what others wait on: `R08.in/1` (5), `T0.in/1` (3) | a dependant waits on a few rows, not on forty |
+| every track waited on the whole of another track (first draft, kept) | **a small first PR** holding only what others wait on: `T0.in/1` (3) | a dependant waits on a few rows, not on forty |
 | a blind reader discovered at a close costs a repair round (first draft, kept) | **the observer repairs land in the trunk** (T0.02, T0.04), each shown to read on a planted positive | every close starts with readers that can see |
 
 **Rows moved by this version** (25; each keeps its handle and `FORK:` text; the 30 moved to R04 tracks, closed with S-R04, are not listed): to `T0.obs`: B36.01, B36.02, B36.04, B36.16, B36.17, B38.01, B38.02; to the new track `R01.era`: B11F2.03, B11F2.06, B38.04, B38.05, B38.57, B38.58, B38.59, B38.60, B38.62, B38.63, B38.64, B11F2.02, B11F2.05, B11F2.07, B11F2.08, B11F2.09, S-R01.motion.02, B38.71. **Rows moved by the first draft and kept** (2): B38.01 to `T0.obs`; B36.07 to `R01.readers`. **Rows moved by the first fold and kept** (5): B51.21 to `R01.motion`; B38.71 to `R01.era`; B51.13 to `R01.motion`; B51.14 to `R01.motion`; B98.14 to `R02.ch`.
@@ -371,7 +368,7 @@ At adoption, over 378 scheduled rows (HELD and close-time rows left out), the lo
 | a PR that moves a hash merges after `T0.in/1` | 2 (one key: the stored realm pins) | 11 of the 13 stored realm pins read red on this tree (the full run of 2026-12-15, §4.2): they are stale. Re-recorded together with a new mover, the mover would be absorbed into the old drift unnamed, which is how the realm hash came to be re-pinned eight times in a week in November. B52.01 also finishes the marker (six realm literals still sit in `test_task_draw.py` and not beside `SHIPPED`, AUD-L14c-03), so that a later mover turns no lane test red outside it. `T0.in/1` is three rows |
 | the 13 arrows of §3.1 (41 at adoption) | 1 and 2 | each names the row that needs and the row needed; all read from `DEPENDS ON` lines or card statements, none inferred from a file alone |
 | `T0.obs` before `R01.readers`, `R01.era/1` | 1 | their rows build on B36.01, .04, .16, .17 and B38.01, .02 |
-| `R08.in/1` before `R01.motion/2`, `R08.in/2` | 1 | B51.15 needs the `larder` row B51.17 |
+| `R08.in/1` (landed, merge `b8498b9d3`) before `R01.motion/2` | 1 | B51.15 needs the `larder` row B51.17 |
 | a track's own PRs, in order | 1 | the later PR holds rows that need the earlier one's |
 | S-R05's close commit lands last | 3, and a deletion | its deletion test reads every verb row after every track and every repair round that could start one: read on merged `main` today it would delete 40 of the 43 rows below the LIVE line |
 | THE COUNT after the nine close commits | 3 | it is the one reading of the whole, the one full-suite run, and where CI is read again (§1.4.7) |
@@ -386,8 +383,8 @@ A wave is the set of PRs that can merge once the wave before it has. Its PRs mer
 | wave | PRs that merge | each waits on (the rule arrow from `T0.in/1` is marked *) | close readings that can then be taken |
 |---|---|---|---|
 | 0 | `T0.in/1`, `T0.obs` | `T0.in/1`: nothing; `T0.obs`: nothing | — |
-| 1 | `R01.era/1`, `R01.readers`, `R05.del/1`, `R07.fi`, `R08.in/1`, `T0.in/2`, `T0.mb` | `R01.era/1`: `T0.in/1`*, `T0.obs`; `R01.readers`: `T0.obs`; `R05.del/1`: `T0.in/1`*; `R07.fi`: `T0.in/1`*; `R08.in/1`: `T0.in/1`*; `T0.in/2`: `T0.in/1`; `T0.mb`: `T0.in/1`* | S-R02, S-R06 |
-| 2 | `R01.era/2`, `R01.motion/1`, `R07.ch`, `R08.in/2` | `R01.era/2`: `R01.era/1`, `R04.c6/1` (`9aa16d6b`); `R01.motion/1`: `R01.era/1`, `R04.c3/1` (`dd75e93b`); `R07.ch`: `R01.era/1`; `R08.in/2`: `R08.in/1` | S-R08 |
+| 1 | `R01.era/1`, `R01.readers`, `R05.del/1`, `R07.fi`, `T0.in/2`, `T0.mb` | `R01.era/1`: `T0.in/1`*, `T0.obs`; `R01.readers`: `T0.obs`; `R05.del/1`: `T0.in/1`*; `R07.fi`: `T0.in/1`*; `T0.in/2`: `T0.in/1`; `T0.mb`: `T0.in/1`* | S-R02, S-R06 |
+| 2 | `R01.era/2`, `R01.motion/1`, `R07.ch` | `R01.era/2`: `R01.era/1`, `R04.c6/1` (`9aa16d6b`); `R01.motion/1`: `R01.era/1`, `R04.c3/1` (`dd75e93b`); `R07.ch`: `R01.era/1` | — |
 | 3 | `R01.era/3`, `R01.motion/2` | `R01.era/3`: `R01.era/2`, `R01.readers`, `R04.c3/2` (`1dd9b315`); `R01.motion/2`: `R01.era/2`, `R01.motion/1`, `R04.c3/2` (`1dd9b315`) | S-R01, S-R07 |
 | after wave 3 | — | — | S-R05's close commit (last), then THE COUNT |
 
@@ -397,7 +394,7 @@ A wave is the set of PRs that can merge once the wave before it has. Its PRs mer
 
 ### 3.9 Read-gates
 
-These order a reading, not a merge (§1.1). **Every realm line in this plan is read-gated on the slate repair (`R08.in/1`)**; that one gate is not repeated row by row. The others:
+These order a reading, not a merge (§1.1). **Every realm line in this plan is read-gated on the slate repair (`R08.in/1`, landed at `b8498b9d3`)**; that one gate is not repeated row by row. The others:
 
 | the line of | is read once this is on `main` | why |
 |---|---|---|
@@ -499,7 +496,7 @@ One session holds the coordinator's role. It builds nothing; it opens sessions, 
 | `engine/season/tests/test_cp_t03_08_tend_on_the_wounded.py` | 1: `test_rem52s_fall_is_tended_by_31_of_37_while_the_seat_news_floods_obli` | UNOWNED BY ANY ITEM (placed by T0.05, `T0.in/2`: left red; for a closer or a ruling) | measured seed-0 realm reading `(40, 9)` against `(40, 11)`; moved by the B49 squash `0e4737694` (PR #672), no single knob (swept: `rank_step` 0 reads 12, `occasion_steps` 0 reads 10, `confer_fit_weight` 0 reads 10, the rest 8 to 9); re-recording it would bake in the drop |
 | `engine/season/tests/test_cp_t09_allegiance.py` | 1: `test_a_holder_with_a_sworn_man_beside_him_forms_give_of_his_territory` | T0.05 (`T0.in/2`) | bisected by PR #688 to B49.04 (`7c0108b31`), the mover of `test_cr27_lie` too: repair the fixture if the rule moved on purpose, or revert |
 | `engine/season/tests/test_task_draw.py` | 1: `test_task_draw_arm_off_reproduces_the_pinned_hash` | B52.01 (`T0.in/1`) | a stored realm pin (`shipped_pin`; deselected in lane runs and in CI): stale, re-recorded once |
-| `engine/season/tests/test_cr17_odds_weighting.py` | 3: `test_tau_is_the_largest_grid_value_above_one_half_strict_top_decided_a`, `test_tau_is_the_largest_grid_value_above_one_half_strict_top_decided_a`, `test_tau_is_the_largest_grid_value_above_one_half_strict_top_decided_a` | S-R08.02, S-R08.04 (`R08.in/1`) | the "largest" clause is red at every grid value until the slate is repaired |
+| `engine/season/tests/test_cr17_odds_weighting.py` | 3: `test_tau_is_the_largest_grid_value_above_one_half_strict_top_decided_a`, `test_tau_is_the_largest_grid_value_above_one_half_strict_top_decided_a`, `test_tau_is_the_largest_grid_value_above_one_half_strict_top_decided_a` | H-1482 (S-R08.04, closed) | the "largest" clause is red at every grid value on the repaired slate too: `choice_temperature` stays 0.1 (H-1482) |
 | `engine/season/tests/test_cr27_lie.py` | 7: `test_a_lie_to_a_hearer_who_holds_nothing_deposits_a_false_value_and_le`, `test_a_lie_to_a_hearer_who_holds_the_cell_firsthand_lowers_the_liars_r`, `test_the_control_tell_to_the_same_hearer_deposits_the_true_value`, `test_at_the_control_lie_is_absent_from_the_offered_candidates_and_tell` and 3 more | B52.03 (`R04.c3/1`, merged `dd75e93b`) | the hearer rule moved on purpose (B49.04); the fixture is repaired |
 | `engine/season/tests/test_cr28_propositions_heard.py` | 1: `test_cr28_c_a_cause_he_already_holds_forms_no_commit_and_argue_still_f` | T0.05 (`T0.in/2`) | never bisected (PR #688, Since "Not bisected") |
 | `engine/season/tests/test_cr37_deposition.py` | 1: `test_carried_motion_and_concurrence_strip_the_throne_by_band` | B52.04 (`T0.in/2`) | bisect; a rate over draws, or revert the mover |
@@ -586,11 +583,11 @@ Landed by the adopting commit (§12 item 1). ED blocks of ten from each lane's `
 | T0.obs | WR | WR-0056..0065 | H-1561..1580 | | R06.ch | IN | IN-0462..0471 | H-1421..1440 |
 | R01.readers | WR | WR-0026..0035 | H-1121..1140 | | R07.ch | IN | IN-0472..0481 | H-1441..1460 |
 | R01.era | WR | WR-0066..0075 | H-1581..1600 | | R07.fi | FI | FI-0026..0035 | H-1461..1480 |
-| R01.motion | WR | WR-0036..0045 | H-1141..1160 | | R08.in | IN | IN-0482..0491, FA-0059 | H-1481..1500 |
+| R01.motion | WR | WR-0036..0045 | H-1141..1160 | | — | — | — | — |
 | R09.kernel | GO | GO-0031..0040 | none |
 | R03.in | IN | IN-0432..0441 | H-1181..1200 | | | | | |
 | R04.c1g | GO | GO-0021..0030 | none (other repository) | | | | | |
 
-`next_free` after the blocks land (if unchanged at adoption): IN 502, WR 76, GO 41, FA 80, SC 77, MB 145, PC 84, SE 76, FI 36; hole register H-1641. Rows that take ids from these blocks: the writ row `ED-FA-0059` (R08.in); B41.13's freeze row (landed in `R04.c1/1`) and, at THE COUNT, B41.09's `halts` row (both from the GO-0011..0020 block, `R04.c1`'s, closed); and **the adopting commit's own rows** (§12 item 4). The blocks of the other R04 tracks (SC-0057..0076, FA-0060..0079, MB-0105..0114 and 0135..0144, PC-0074..0083, FI-0016..0025, SE-0066..0075, IN-0442..0451, with their hole blocks) closed with S-R04.
+`next_free` after the blocks land (if unchanged at adoption): IN 502, WR 76, GO 41, FA 80, SC 77, MB 145, PC 84, SE 76, FI 36; hole register H-1641. Rows that take ids from these blocks: the writ row `ED-FA-0059` (R08.in, built; Jordan's ruling owed); B41.13's freeze row (landed in `R04.c1/1`) and, at THE COUNT, B41.09's `halts` row (both from the GO-0011..0020 block, `R04.c1`'s, closed); and **the adopting commit's own rows** (§12 item 4). The blocks of the other R04 tracks (SC-0057..0076, FA-0060..0079, MB-0105..0114 and 0135..0144, PC-0074..0083, FI-0016..0025, SE-0066..0075, IN-0442..0451, with their hole blocks) closed with S-R04.
 
 ---
