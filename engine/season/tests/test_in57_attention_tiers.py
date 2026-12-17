@@ -452,3 +452,200 @@ def test_seed_0_season_1_each_person_answers_a_tier_0_or_1_question_first_where_
     # 402 calls, 161, 115, {0: 66, 1: 95, 2: 13, 3: 95, 4: 96}.
     assert checked >= 100, checked
     assert moved >= 1, "control: the tiered key changed no person's first question"
+
+
+# ---------------------------------------------------------------------------
+# (f) -- CR-101 (v12 B11F2.08): flow salience in the key, `Fixtures flow_salience_gain`, shipped 0
+# ---------------------------------------------------------------------------
+#
+#  1. A question whose referent is at stake for `p` -- in the within-stamp (`flow_stakes_within`, a person who has heard of nothing) or in his own ledger's
+#     stamp (`flow_stakes`) -- sorts earlier at gain > 0 than at 0, INSIDE its tier (tier 2 here); a second world whose only stake question is a tier-4
+#     own-act echo is byte-identical at any gain.
+#  2. A person with no stake in either stamp is byte-identical at any gain.
+#  3. The bump never crosses a tier: a stake on tiers 0, 2 and 3 questions at a gain of 1000 leaves every tier slot and the position of a tier-1 question as at 0.
+# Each loop asserts that it asserted (`CLAUDE.md` §0.1 pt 2). `revert_cr101` is the revert: the gain at the 0 it ships at.
+
+GAIN = "flow_salience_gain"
+BIG = 1000.0          # a gain no |valence| or cosine reaches: a bump that could cross a tier would cross it here
+
+
+def revert_cr101(monkeypatch, w):
+    """THE REVERT: the gain at the 0 it ships at (`H-1594`'s control)."""
+    monkeypatch.setitem(w.fixtures._v, GAIN, 0)
+
+
+def _gain(monkeypatch, w, g):
+    monkeypatch.setitem(w.fixtures._v, GAIN, g)
+
+
+def _field():
+    """`test_strife_flows._rising()`: an open strand at settlement `S` naming `S` and `p_high`; `p_other` lives at its hearth and holds nothing of it."""
+    from .test_strife_flows import _rising
+    w = _rising()
+    return w, world_q.flows_in(w)
+
+
+def _deeds(p, *rows):
+    """Deed claims in `p`'s ledger, `(id, subject, kind)` each, not his own act."""
+    p.pursuits = dict(PURSUITS)
+    for cid, subject, kind in rows:
+        p.ledger.append(_claim(cid, p.id, subject, kind, True))
+
+
+def _qs(w, p, flows=None):
+    return world_q.questions_for(w, p, flows=flows)
+
+
+
+
+def test_cr101_arm_1_a_within_stake_sorts_earlier_at_gain_above_zero_and_only_inside_its_tier(monkeypatch):
+    w, flows = _field()
+    p = w.persons["p_other"]
+    small, big = _deed_kinds(PURSUITS)
+    _deeds(p, ("c_stake", "p_high", small), ("c_big", "p_mid", big))
+    assert world_q.flow_stakes_within(w, p, flows) == ("S", "p_high") and world_q.flow_stakes(w, p) == ()   # the unaware: his own ledger holds none of it
+    seen = {}
+    for g in (0, 10):
+        _gain(monkeypatch, w, g)
+        key = world_q.attention_key(w, p, stakes=world_q.flow_stakes_within(w, p, flows))
+        qs = [q for q in _qs(w, p, flows) if q.about in ("c_stake", "c_big")]
+        assert [key(q)[0] for q in qs] == [2, 2] and len(qs) == 2
+        seen[g] = ([q.about for q in qs], {q.about: key(q) for q in qs})
+    assert seen[0][0] == ["c_big", "c_stake"], seen
+    assert seen[10][0] == ["c_stake", "c_big"], seen
+    assert seen[0][1]["c_big"] == seen[10][1]["c_big"]                        # the non-stake question's key is not touched
+    assert seen[10][1]["c_stake"][1] < seen[0][1]["c_stake"][1]               # the stake's salience slot is
+    # inside its tier: the whole slate keeps its tier sequence, ascending, at both gains
+    for g in (0, 10):
+        _gain(monkeypatch, w, g)
+        key = world_q.attention_key(w, p, stakes=world_q.flow_stakes_within(w, p, flows))
+        tiers = [key(q)[0] for q in _qs(w, p, flows)]
+        assert tiers == sorted(tiers) and len(tiers) >= 2
+    revert_cr101(monkeypatch, w)
+
+
+def test_cr101_arm_1_the_own_ledger_stamp_bumps_alike(monkeypatch):
+    w, _ = _field()
+    p = w.persons["p_low"]                                                   # witnessed the rising: `flow_stakes` holds it, no `flows` passed
+    small, big = _deed_kinds(PURSUITS)
+    _deeds(p, ("c_stake", "p_high", small), ("c_big", "p_other", big))          # (`p_mid` is tied to him: his own purview, tier 1)
+    assert "p_high" in world_q.flow_stakes(w, p) and "p_other" not in world_q.flow_stakes(w, p)
+    order = {}
+    for g in (0, 10):
+        _gain(monkeypatch, w, g)
+        order[g] = [q.about for q in _qs(w, p) if q.about in ("c_stake", "c_big")]
+    assert order == {0: ["c_big", "c_stake"], 10: ["c_stake", "c_big"]}, order
+    revert_cr101(monkeypatch, w)
+
+
+def test_cr101_arm_1_a_tier_4_own_act_echo_on_a_stake_is_byte_identical_at_any_gain(monkeypatch):
+    w, flows = _field()
+    p = w.persons["p_other"]
+    p.ledger += [dataclasses.replace(_claim("c_zz", p.id, "p_high", "release.refused", True), doer=p.id),     # his own act's echo, on a stake; the later id
+                 _claim("c_aa", p.id, "p_mid", "speech.made", True)]                                          # a plain claim, tier 4 too, the earlier id
+    assert "p_high" in world_q.flow_stakes_within(w, p, flows)
+    out = {}
+    for g in (0, 10, BIG):
+        _gain(monkeypatch, w, g)
+        key = world_q.attention_key(w, p, stakes=world_q.flow_stakes_within(w, p, flows))
+        qs = [q for q in _qs(w, p, flows) if q.about in ("c_zz", "c_aa")]
+        assert len(qs) == 2 and {key(q)[0] for q in qs} == {4}
+        out[g] = (_qs(w, p, flows), [(q.about, key(q)) for q in qs])
+    assert [a for a, _ in out[0][1]] == ["c_aa", "c_zz"]                       # control: the echo sorts after the plain claim by id
+    assert out[0] == out[10] == out[BIG]
+    revert_cr101(monkeypatch, w)
+
+
+def test_cr101_arm_2_a_person_with_no_stake_in_either_stamp_is_byte_identical_at_any_gain(monkeypatch):
+    w, flows = _field()
+    small, big = _deed_kinds(PURSUITS)
+    checked = 0
+    for pid in ("p_far", "p_king"):
+        p = w.persons[pid]
+        _deeds(p, ("c_a", pid, small), ("c_b", pid, big), ("c_c", pid, "release.refused"))
+        assert world_q.flow_stakes_within(w, p, flows) == () and world_q.flow_stakes(w, p) == (), pid
+        out = {}
+        for g in (0, 10, BIG):
+            _gain(monkeypatch, w, g)
+            out[g] = _qs(w, p, flows)
+        assert len(out[0]) >= 3 and out[0] == out[10] == out[BIG], pid
+        checked += 1
+    assert checked == 2
+    revert_cr101(monkeypatch, w)
+
+
+def test_cr101_arm_3_the_bump_never_crosses_a_tier_and_a_tier_1_question_is_never_displaced(monkeypatch):
+    w, flows = _field()
+    p = w.persons["p_other"]
+    w.propositions["o_s"] = Proposition("o_s", "OUGHT", "S", "S ought to be so", True, 0)
+    p.tenures += [Tenure("t_cr101_o", p.id, "o_s", "commit", 0), Tenure("t_cr101_obj", p.id, "obj_t", "hold", 0)]
+    small, big = _deed_kinds(PURSUITS)
+    _deeds(p, ("c_s", "S", small),            # tier 0: his ambition's subject, and a stake
+             ("c_obj", "obj_t", small),       # tier 1: his own tenure's object
+             ("c_hi", "p_high", small),       # tier 2, a stake
+             ("c_mid", "p_mid", big))         # tier 2, not a stake, the larger valence
+    assert {"S", "p_high"} <= set(world_q.flow_stakes_within(w, p, flows))
+    seen = {}
+    for g in (0, BIG):
+        _gain(monkeypatch, w, g)
+        key = world_q.attention_key(w, p, stakes=world_q.flow_stakes_within(w, p, flows))
+        qs = [q for q in _qs(w, p, flows) if q.about in ("c_s", "c_obj", "c_hi", "c_mid") or q.source == "need"]
+        seen[g] = ([(q.about, key(q)[0]) for q in qs])
+    assert [t for _, t in seen[0]] == [0, 1, 2, 2, 3], seen[0]                 # control: every tier is probed
+    assert [t for _, t in seen[BIG]] == [t for _, t in seen[0]], seen          # no tier slot moved at the huge gain
+    assert [a for a, _ in seen[BIG]][:2] == ["c_s", "c_obj"] == [a for a, _ in seen[0]][:2]    # the tier-1 question keeps its place behind tier 0 and ahead of the rest
+    assert [a for a, _ in seen[BIG]][2:4] == ["c_hi", "c_mid"] and [a for a, _ in seen[0]][2:4] == ["c_mid", "c_hi"]   # inside tier 2 only the stake moved
+    revert_cr101(monkeypatch, w)
+
+
+def _two_ambitions(w, p):
+    """`p` committed to two OUGHTs of equal salience (neither is a goal or a faction's creed: 0.0), the one about the strand's stake `S`, the other about `p_mid`, who is none; the stake's
+    ids sort AFTER the other's at every slot but the bump, so only the gain can bring it first."""
+    for oid, subject in (("o_aa_plain", "p_mid"), ("o_zz_stake", "S")):
+        w.propositions[oid] = Proposition(oid, "OUGHT", subject, f"{subject} ought to be so", True, 0)
+        p.tenures.append(Tenure(f"t_cr101_{oid}", p.id, oid, "commit", 0))
+
+
+def _slate_order(monkeypatch, w, p, flows, about, gains=(0, 10)):
+    """`{gain: [(about, tier), ...]}` of the questions of `about`, in the order `attention_key` sorts them (the sort `questions_for` ships)."""
+    out = {}
+    for g in gains:
+        _gain(monkeypatch, w, g)
+        key = world_q.attention_key(w, p, stakes=world_q.flow_stakes_within(w, p, flows))
+        out[g] = [(q.about, key(q)[0]) for q in sorted(_qs(w, p, flows), key=key) if q.about in about]
+    return out
+
+
+def test_cr101_arm_1_a_tier_0_stake_question_sorts_earlier_at_gain_above_zero_and_only_inside_its_tier(monkeypatch):
+    """Tier 0 (an ambition's referent): the bump is subtracted from its second slot, where two ambitions of equal salience otherwise tie to the id."""
+    w, flows = _field()
+    p = w.persons["p_other"]
+    small, _big = _deed_kinds(PURSUITS)
+    _two_ambitions(w, p)
+    _deeds(p, ("c_aa_plain", "p_mid", small), ("c_zz_stake", "S", small))
+    assert {"S", "p_high"} == set(world_q.flow_stakes_within(w, p, flows)) and "p_mid" not in world_q.flow_stakes_within(w, p, flows)
+    got = _slate_order(monkeypatch, w, p, flows, ("c_aa_plain", "c_zz_stake"))
+    assert got[0] == [("c_aa_plain", 0), ("c_zz_stake", 0)], got                # both tier 0, the tie to the id at gain 0
+    assert got[10] == [("c_zz_stake", 0), ("c_aa_plain", 0)], got               # the stake first at gain > 0, still tier 0
+    huge = _slate_order(monkeypatch, w, p, flows, ("c_aa_plain", "c_zz_stake"), gains=(BIG,))[BIG]
+    assert [t for _, t in huge] == [0, 0]                                       # no gain lifts it out of tier 0
+    revert_cr101(monkeypatch, w)
+
+
+def test_cr101_arm_1_a_tier_3_need_question_whose_referent_is_a_stake_sorts_earlier_at_gain_above_zero(monkeypatch):
+    """Tier 3 (the standing `need` question): two ambitions of equal salience raise two `need` questions, the stake's after the other's by id until the gain brings it first."""
+    w, flows = _field()
+    p = w.persons["p_other"]
+    _two_ambitions(w, p)
+    assert {"S", "p_high"} == set(world_q.flow_stakes_within(w, p, flows))
+    needs = ("q:need:o_aa_plain", "q:need:o_zz_stake")
+    out = {}
+    for g in (0, 10, BIG):
+        _gain(monkeypatch, w, g)
+        key = world_q.attention_key(w, p, stakes=world_q.flow_stakes_within(w, p, flows))
+        qs = [q for q in world_q.questions_for(w, p, flows=flows) if q.id in needs]
+        assert len(qs) == 2 and {key(q)[0] for q in qs} == {NEED_TIER}
+        out[g] = [q.id for q in sorted(qs, key=key)]
+    assert out[0] == list(needs), out                                           # control: gain 0 sorts by id
+    assert out[10] == out[BIG] == list(reversed(needs)), out                    # the stake's `need` first at any gain > 0, inside its tier
+    revert_cr101(monkeypatch, w)

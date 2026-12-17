@@ -52,18 +52,26 @@ figures are printed beside this realm's as a reference and not as a bar.
 """
 from __future__ import annotations
 
+import random
 import sys
 from collections import Counter
 from typing import Callable, NamedTuple
 
+from ..data.matrix import MATRIX
 from ..data.requires import SHORTFALL_PREDICATE
-from ..data.rosters import BAN_KIND, DETAIN_KIND, ROLE_TEMPLATE_OF, office_faction
+from ..data.rosters import (BAN_KIND, DETAIN_KIND, FLOW_STAKE_CLASSES, GRADED_TASKS, ROLE_TEMPLATE_OF, RUNG_KINDS,
+                            office_faction)
 from ..data.verbs import VERB_TABLE
 from ..loop.driver import resolvable_verbs
-from ..queries import world_q
+from ..queries import faction_q, world_q
 from ..state.attribution import causing_act
+from ..state.carriers import Receipt
+from ..state.gate import TENURE_CLOSED
+from . import arc as ARC
+from . import chronicle as CH
 from . import populated
-from .corpus_run import attempts, closed_by, death_seats
+from . import storybar as SB
+from .corpus_run import _Records, _reach, attempts, closed_by, death_seats, shuffled_causes
 from ..boot.realm import build_realm
 from .strife_data import LINKS, MOVES, SIGNATURES, STUDY_FLOW, base_code
 
@@ -317,7 +325,6 @@ def pair_profile(seqs, shuffles: int = 200, seed: int = 0) -> list:
     within a run of single-code moves (`_single_code_runs`), against a SHUFFLED-ORDER CONTROL (each run's order
     permuted `shuffles` times with a seeded `random.Random`): `[(pair, observed, control mean), ...]`, most observed
     first. A pair above its control is one the order produces, not the mix of codes."""
-    import random
     rng = random.Random(seed)
     obs, ctl = Counter(), Counter()
     for s in (run for seq in seqs for run in _single_code_runs(seq)):
@@ -361,7 +368,6 @@ def link_profile(seqs, links=LINKS, shuffles: int = CONTROL_SHUFFLES, seed: int 
     moves in SHUFFLED ORDER (`shuffles` permutations with a seeded `random.Random`), as a mean number of strands: a
     link above its control is one the order produces, not the mix of codes. A side-suffixed link is read at its base
     code, so its count is an UPPER BOUND (see the module docstring)."""
-    import random
     rng = random.Random(seed)
     by_pair = _by_pair(links)
     obs, ctl = [0] * len(links), [0] * len(links)
@@ -487,11 +493,328 @@ def turn_of(event_id, log_ix: dict, rd: Readers) -> str:
     return "None" if e is None else f"{e.kind}/{'-'.join(move_codes(e, rd)) or '-'}"
 
 
-def strands_block(w, seed: int, resolvable=None, earlier=None) -> list:
+# ---------------------------------------------------------------------------------------------------------------------------------------
+# CR-97 (B11F2.03): PLOT POINTS AND OFFICE INFLUENCE, columns (a) to (h) of the strands block. Every one is computed from the FINISHED LOG and the act
+# store, never from live state; each reuses what already reads it (`arc.consequence_acts`, `arc.shuffled_causes`, `chronicle.chain_ends`,
+# `storybar.chains`, `corpus_run._reach`, `world_q.flows_in`) and builds nothing beside them. A reading, grades nothing (V2).
+# ---------------------------------------------------------------------------------------------------------------------------------------
+
+# (b)'s and (f)'s chain depth: the consequence chain depth `arc` reads (`CHAIN_MIN_DEPTH`).
+D = ARC.CHAIN_MIN_DEPTH  # [ASSUMPTION; medium; Jordan to correct; revert: D = 2]
+
+#: The record kinds `world_q.open_referents` reads: a restraint or a hold is a Tenure, a war is a Proposition (its `commit` edges), a docketed referent is a DocketItem.
+OPEN_STORES = ("Tenure", "Proposition", "DocketItem")
+#: THE CELLS A TURN WRITES, derived from the write matrix at import and listed nowhere: a cell of a store `open_referents` reads whose row `emits` a strand-move kind
+#: (`world_q.MOVE_KINDS`). Today that is a Tenure's `since` and `until` (`tenure.opened`, `tenure.closed`); no move kind writes a war Proposition or a DocketItem,
+#: so those stores turn nothing until one does (a war has no strand-move writer until B21b's CR-91 carrier lands).
+TURN_CELLS = frozenset(cell for cell, row in MATRIX.items() if cell[0] in OPEN_STORES and set(row.emits) & world_q.MOVE_KINDS)
+RESTRAINT_KINDS = (DETAIN_KIND, BAN_KIND)
+CLOSURE_CLASSES = ("decider", "roll", "threshold", "open")
+
+
+def _is_turn(e, s, records, tenures) -> bool:
+    """Whether Event `e`, a move of strand `s`, WRITES A TURN: a Receipt on a `TURN_CELLS` cell whose Tenure is a restraint on one of `s`'s parties or a `hold` on one of its
+    referents. A conferral writes `until` on the edge it opens and closes nothing, so an `until` on an Event of an opening kind is no turn (`closed_by`'s rule). LIMIT: a death
+    that empties a seat is read (the Receipt names the Office, as `death_seats` reads it); any other turn on a Tenure whose holder died before the horizon is not, for its edge left the store with him."""
+    opening = MATRIX[("Tenure", "since")].emits
+    for r in e.changes:
+        if not isinstance(r, Receipt):
+            continue
+        pair, _owner = records.of(r, e)
+        t = tenures.get(r.subject)
+        if t is None and e.kind == TENURE_CLOSED and r.subject in records.w.offices:
+            # A death pops the dead man's Tenures from the store and closes his seat by a Receipt naming the Office (`death_seats`): the holder changes.
+            if r.subject in s.referents:
+                return True
+            continue
+        if pair not in TURN_CELLS or t is None or (pair == ("Tenure", "until") and e.kind in opening):
+            continue
+        if t.kind in RESTRAINT_KINDS and t.subject in s.parties:
+            return True
+        if t.kind == "hold" and t.object in s.referents:
+            return True
+    return False
+
+
+def strand_turns(w, s, records=None, tenures=None, log_ix=None) -> frozenset:
+    """(a) THE TURNS OF STRAND `s`: the Event ids of its moves that write a change to what keeps a flow open (`_is_turn`), read from each move's own Event in the
+    log. NEVER from `open_referents` at the end: a restraint opened and closed again leaves no live edge, and its turns are in the log all the same."""
+    records = _Records(w) if records is None else records
+    tenures = {t.id: t for t in w.tenures} if tenures is None else tenures
+    log_ix = {e.id: e for e in w.log} if log_ix is None else log_ix
+    return frozenset(m.event for m in s.moves if _is_turn(log_ix[m.event], s, records, tenures))
+
+
+def redealt(strands, seed: int) -> list:
+    """THE SHUFFLED-MEMBERSHIP CONTROL: the moves of `strands` re-dealt among the same strands, each keeping its size, by a seeded shuffle; each strand keeps its own
+    parties and referents (so a turn is read against a strand it may not belong to)."""
+    moves = [m for s in strands for m in s.moves]
+    random.Random(seed).shuffle(moves)
+    out, i = [], 0
+    for s in strands:
+        out.append(s._replace(moves=tuple(moves[i:i + len(s.moves)])))
+        i += len(s.moves)
+    return out
+
+
+def plot_reading(w, strands, causes_log=None) -> dict:
+    """(a) PLOT POINTS over `strands`. A strand holds a PLOT POINT when an OPENING move, a TURN reachable from it by `causes*` (not the opening itself) and a consequence
+    act (`arc.consequence_acts`) in that chain are all its own moves; in the chain is the opening itself, or a move the opening reaches that stands on the turn's line
+    (the turn, or a move on the turn's `causes*`, or a move whose `causes*` holds the turn) [ASSUMPTION; medium; Jordan to correct; revert: any move the opening reaches].
+    `causes*` is `corpus_run._reach`'s walk over `causes_log` (default the log; the shuffled-causes control hands in `arc.shuffled_causes`).
+    `{"strands", "with_plot_point", "moves", "consequence_moves", "turns", "turns_from_opening"}`."""
+    log_ix = {e.id: e for e in w.log}
+    records, tenures = _Records(w), {t.id: t for t in w.tenures}
+    act_of = CH._act_of(w)
+    made = ARC.consequence_acts(w, act_of)
+    cons = frozenset(eid for eid, a in act_of.items() if a.id in made)
+    reach = _reach(list(w.log if causes_log is None else causes_log), frozenset(m.event for s in strands for m in s.moves))
+    out = {"strands": len(strands), "with_plot_point": 0, "moves": 0, "consequence_moves": 0, "turns": 0, "turns_from_opening": 0}
+    for s in strands:
+        opens = [m.event for m in s.moves if m.opens]
+        held = [m.event for m in s.moves if m.event in cons]
+        turns = strand_turns(w, s, records, tenures, log_ix)
+        fed = [(t, o) for t in sorted(turns) for o in opens if o != t and o in reach.get(t, ())]
+        out["moves"] += len(s.moves)
+        out["consequence_moves"] += len(held)
+        out["turns"] += len(turns)
+        out["turns_from_opening"] += len({t for t, _ in fed})
+        out["with_plot_point"] += any(c == o or (o in reach.get(c, ()) and (c == t or c in reach.get(t, ()) or t in reach.get(c, ())))
+                                      for t, o in fed for c in held)
+    return out
+
+
+def closure_class(w, s, done=None, log_ix=None) -> str:
+    """(a') CLOSURE CLASS of strand `s` from its latest terminal move: `open` if it is not concluded at the horizon (`world_q.concluded`); `threshold` if that move's
+    Event has no causing act (a MATTER or CALENDAR Event); `roll` if the act's verb declares a `contests:` prize or is a `graded_tasks` route (the roll decides);
+    else `decider` (an act settles it with no draw against another). The labels borrow `ENDINGS_CLASSIFIED.yaml`'s vocabulary and read nothing from it."""
+    if not (world_q.concluded(w, s) if done is None else done):
+        return "open"
+    log_ix = {e.id: e for e in w.log} if log_ix is None else log_ix
+    last = next(m for m in reversed(s.moves) if m.terminal)
+    a = causing_act(w, log_ix[last.event])
+    if a is None:
+        return "threshold"
+    row = VERB_TABLE.get(a.verb)
+    return "roll" if (row is not None and row.contests) or a.verb in GRADED_TASKS else "decider"
+
+
+def _kind_of(w, rung):
+    return w.rungs[rung].kind if rung in w.rungs else None
+
+
+def held_kind(w, pid):
+    """The highest rung kind among `pid`'s live `hold` tenures: the rung a seat stands at (`Office.rung`) or the rung held directly (the walk `own_purview` makes)."""
+    p = w.persons.get(pid)
+    kinds = []
+    for t in (p.tenures if p is not None else ()):
+        if t.kind == "hold" and t.live:
+            rung = w.offices[t.object].rung if t.object in w.offices else t.object
+            if _kind_of(w, rung) is not None:
+                kinds.append(_kind_of(w, rung))
+    return max(kinds, key=world_q.rung_ordinal, default=None)
+
+
+def move_rows(w, strands, log_ix=None) -> list:
+    """(c) OFFICE INFLUENCE, one row per move: `act` (an act caused it), `via` (the seat the act exercised, or `None`), `seat_kind` (c)(i) the rung kind of that seat,
+    `held_kind` (c)(ii) the highest rung kind among the doer's live `hold` tenures, `influence_kind` (c)(iii) the rung kind of `faction_q.influence_rung` of the seat."""
+    log_ix = {e.id: e for e in w.log} if log_ix is None else log_ix
+    rows = []
+    reach: dict = {}
+    for s in strands:
+        for m in s.moves:
+            a = causing_act(w, log_ix[m.event])
+            via = a.via if a is not None else None
+            seat = w.offices.get(via)
+            rows.append({"event": m.event, "act": a is not None, "via": via,
+                         "seat_kind": _kind_of(w, seat.rung) if seat is not None else None,
+                         "held_kind": held_kind(w, a.actor) if a is not None else None,
+                         "influence_kind": _kind_of(w, reach[via] if via in reach else reach.setdefault(via, faction_q.influence_rung(w, via))) if seat is not None else None})
+    return rows
+
+
+def referent_breadth(w, strands, memo, log_ix) -> tuple:
+    """(d) `(seat-exercised moves, those whose subject lifts the strand's rung)`: the strand's lowest covering rung over its moves' places before the move and with it."""
+    seat = lifts = 0
+    for s in strands:
+        for i, m in enumerate(s.moves):
+            a = causing_act(w, log_ix[m.event])
+            if a is None or a.via is None:
+                continue
+            before = world_q.lowest_covering(memo.ancestry, (x.place for x in s.moves[:i]))
+            after = world_q.lowest_covering(memo.ancestry, (x.place for x in s.moves[:i + 1]))
+            seat += 1
+            lifts += before is not None and after != before
+    return seat, lifts
+
+
+def dissemination(w, strands, rows) -> dict:
+    """(e) `{(c)(iii) rung kind: (act-caused moves, `claim.deposited` Events whose `causes` name one)}`; a move whose act exercised no seat is under `None`."""
+    named = Counter(c for e in w.log if e.kind == SB._DEPOSIT for c in e.causes)
+    out: dict = {}
+    for r in rows:
+        if r["act"]:
+            n, d = out.get(r["influence_kind"], (0, 0))
+            out[r["influence_kind"]] = (n + 1, d + named[r["event"]])
+    return out
+
+
+def chain_paths(w, act_of) -> tuple:
+    """The consequence chains of depth `D` or more as `chronicle.consequence_chains` cuts them: `(rows, [act ids of each deepest path, first act first])`."""
+    made = ARC.consequence_kinds(w, act_of)
+    cut = frozenset(a.id for a in act_of.values() if a.id not in made)
+    rows = SB.read(w.log, act_of, [0], cut)["executed"]
+    return rows, [ARC._deepest_path(rows, end) for end in CH.chain_ends(rows, D)]
+
+
+def matched_holders(holders, acts) -> dict:
+    """The MATCHED-HOLDER control: for each holder of `holders`, the first (by id) person who is no holder and has the same number of acts AND the same verb mix in
+    `acts` (`(person, verb)` pairs), each used once. A holder nobody matches is absent: no match is claimed."""
+    mix: dict = {}
+    for pid, verb in acts:
+        mix.setdefault(pid, Counter())[verb] += 1
+    taken: set = set()
+    out = {}
+    for h in sorted(holders):
+        if h not in mix:
+            continue
+        twin = next((p for p in sorted(mix) if p not in holders and p not in taken and mix[p] == mix[h]), None)
+        if twin is not None:
+            taken.add(twin)
+            out[h] = twin
+    return out
+
+
+def emergence_row(w) -> list:
+    """(h) `[(person id, name)]`, sorted: the persons holding a head seat (`faction_q.HEAD_SEAT`) whose `influence_rung` is of the realm or the duchy kind (the two
+    highest of `RUNG_KINDS`). A result row, read by nothing."""
+    out: set = set()
+    for seat in sorted({x for x in faction_q.HEAD_SEAT.values() if x in w.offices}):
+        kind = _kind_of(w, faction_q.influence_rung(w, seat))
+        if _top(kind):
+            out |= {t.subject for t in w.tenures if t.kind == "hold" and t.live and t.object == seat and t.subject in w.persons}
+    return [(pid, w.persons[pid].name) for pid in sorted(out)]
+
+
+def field_dose(w, fl, pid, memo=None, done=None, shown=None) -> dict:
+    """(g) THE FIELD THE STAMP WOULD REACH for `pid` (CR-100's dose, read before it is built): `open_within` the open strands whose rung has `pid` within it
+    (`s.rung` in his ancestry), `presented_within` those the stamp reads (`world_q.within_stamped`, its one owner: those `presented` shows, at most `flow_capacity` per rung below the realm,
+    plus the open era's realm-rung strands, which are bounded by the era's cut alone), `stamp` the referents and parties of those, never himself, that meet `FLOW_STAKE_CLASSES`, and `realm_stamp` the part of it that realm-kind
+    strands give."""
+    memo = world_q._StrifeReading(w) if memo is None else memo
+    done = {s.id: world_q.concluded(w, s) for s in fl.strands} if done is None else done
+    if shown is None:
+        slots, _ = world_q.presented(w, fl)
+        shown = frozenset(sid for ids in slots.values() for sid in ids)
+    anc = set(memo.ancestry(pid))
+    within = [s for s in fl.strands if not done[s.id] and s.rung in anc]
+    seen = [s for s in world_q.within_stamped(w, memo, fl, pid, shown) if not done[s.id]]
+    stake = lambda ss: world_q._stakes_of(w, w.persons[pid], ss, lambda s: False, FLOW_STAKE_CLASSES)   # noqa: E731
+    return {"open_within": len(within), "presented_within": len(seen), "stamp": stake(seen),
+            "realm_stamp": stake([s for s in seen if _kind_of(w, s.rung) == world_q.REALM_KIND])}
+
+
+def _share(a, b) -> float:
+    return a / b if b else 0.0
+
+
+def _top(kind) -> bool:
+    return kind is not None and world_q.rung_ordinal(kind) >= len(RUNG_KINDS) - 1
+
+
+def columns(w, fl, done, memo, seed: int) -> tuple:
+    """`(lines, numbers)` for columns (a) to (h) and the three controls over one world; `numbers` is `{name: value}`, the figures `spread_lines` prints per seed."""
+    log_ix = {e.id: e for e in w.log}
+    strands = list(fl.strands)
+    n = len(strands)
+    act_of = CH._act_of(w)
+    num: dict = {"strands": n}
+    out = [f"  CR-97 columns (seed {seed}; {n} strands, computed from the finished log and the act store; a reading, grades nothing):"]
+    real = plot_reading(w, strands)
+    num.update(moves=real["moves"], turns=real["turns"], plot_share=_share(real["with_plot_point"], n),
+               consequence_share=_share(real["consequence_moves"], real["moves"]), turn_reach_share=_share(real["turns_from_opening"], real["turns"]))
+    out.append(f"  (a) PLOT POINTS: strands with one {real['with_plot_point']} of {n}; moves that are consequence acts {real['consequence_moves']} of {real['moves']}; "
+               f"turns reachable by causes* from an opening move {real['turns_from_opening']} of {real['turns']}")
+    classes = Counter(closure_class(w, s, done[s.id], log_ix) for s in strands)
+    num.update({f"class_{c}": _share(classes[c], n) for c in CLOSURE_CLASSES})
+    out.append("  (a') CLOSURE CLASS (latest terminal move): " + ", ".join(f"{c} {classes[c]}" for c in CLOSURE_CLASSES) + f" (of {n} strands)")
+    rows_c, paths = chain_paths(w, act_of)
+    moves = {m.event for s in strands for m in s.moves}
+    by_act: dict = {}
+    for eid, a in act_of.items():
+        by_act.setdefault(a.id, set()).add(eid)
+    acts_in = {c: by_act.get(c, set()) for p in paths for c in p}
+    events = [set().union(*(acts_in[c] for c in p)) for p in paths]
+    verbs = {a.id: a.verb for a in act_of.values()}
+    shapes = SB.chains(SB.read(w.log, act_of, [0])["acts"], verbs)
+    num.update(b_chains=len(paths), b_event_share=_share(sum(len(e & moves) for e in events), sum(len(e) for e in events)))
+    out.append(f"  (b) CHAINS IN STRANDS (depth {D} or more, D an [ASSUMPTION], revert D = 2): {len(paths)} chains; their Events that are strand moves "
+               f"{sum(len(e & moves) for e in events)} of {sum(len(e) for e in events)}; chains holding any {sum(1 for e in events if e & moves)}, all {sum(1 for e in events if e and e <= moves)}; "
+               f"distinct verb chains of {D}+ acts {sum(1 for k in shapes if len(k) >= D)}")
+    rows = move_rows(w, strands, log_ix)
+    seated = [r for r in rows if r["act"] and r["via"] is not None]
+    num.update(act_none_share=_share(sum(1 for r in rows if not r["act"]), len(rows)),
+               via_none_share=_share(sum(1 for r in rows if r["act"] and r["via"] is None), len(rows)),
+               c_seat_top=_share(sum(_top(r["seat_kind"]) for r in seated), len(seated)),
+               c_held_top=_share(sum(_top(r["held_kind"]) for r in rows if r["act"]), sum(1 for r in rows if r["act"])),
+               c_influence_top=_share(sum(_top(r["influence_kind"]) for r in seated), len(seated)))
+    hist = lambda key: ", ".join(f"{k} {v}" for k, v in sorted(Counter(str(r[key]) for r in rows if r["act"]).items()))
+    out.append(f"  (c) OFFICE INFLUENCE per move ({len(rows)} moves; act=None {sum(1 for r in rows if not r['act'])}, via=None {sum(1 for r in rows if r['act'] and r['via'] is None)}): "
+               f"(i) seat kind [{hist('seat_kind')}]; (ii) highest held kind [{hist('held_kind')}]; (iii) influence kind [{hist('influence_kind')}]")
+    seat, lifts = referent_breadth(w, strands, memo, log_ix)
+    num.update(d_seat_moves=seat, d_lifts=lifts)
+    out.append(f"  (d) REFERENT BREADTH: seat-exercised moves {seat}, of which lift the strand's rung {lifts}")
+    spread = dissemination(w, strands, rows)
+    num["e_per_event"] = _share(sum(d for _, d in spread.values()), sum(c for c, _ in spread.values()))
+    out.append("  (e) DISSEMINATION (claim.deposited per act-caused move, by influence kind): "
+               + (", ".join(f"{k} {d}/{c}" for k, (c, d) in sorted(spread.items(), key=lambda kv: str(kv[0]))) or "none"))
+    on_chain = {rows_c[a]["actor"] for p in paths for a in p} & set(w.persons)
+    num["f_present_share"] = _share(len(on_chain), len(w.persons))
+    out.append(f"  (f) PRESENCE: persons doing in a chain of depth {D}+ {len(on_chain)} of {len(w.persons)}")
+    slots, _ = world_q.presented(w, fl)
+    shown = frozenset(sid for ids in slots.values() for sid in ids)
+    doses = {pid: field_dose(w, fl, pid, memo, done, shown) for pid in sorted(w.persons)}
+    stamped = sum(1 for d in doses.values() if d["stamp"])
+    total, realm = sum(len(d["stamp"]) for d in doses.values()), sum(len(d["realm_stamp"]) for d in doses.values())
+    cap = lambda pid: sum(world_q.flow_capacity(k) for k in {_kind_of(w, r) for r in memo.ancestry(pid)} if k in RUNG_KINDS)
+    broken = sum(1 for pid, d in doses.items() if d["presented_within"] > cap(pid))
+    default_open = sum(1 for s in world_q.flows_in(w).strands if not world_q.concluded(w, s) and done.get(s.id))
+    num.update(g_stamp_share=_share(stamped, len(w.persons)), g_realm_share=_share(realm, total), g_bound_broken=broken, g_default_open_code_concluded=default_open)
+    out.append(f"  (g) THE FIELD THE STAMP WOULD REACH (at the last lap-end): persons with a non-empty within-stamp {stamped} of {len(w.persons)}; "
+               f"stamp from realm-rung strands alone {realm} of {total}; persons over the flow-capacity bound {broken} (0 expected below the realm; the open era's realm-rung strands are stamped uncapped); "
+               f"strands the kind-level terminal reads open while the code-level one reads concluded {default_open}")
+    em = emergence_row(w)
+    num["h_emergence"] = len(em)
+    out.append(f"  (h) EMERGENCE ROW: head-seat holders of realm or duchy influence {len(em)}: " + (", ".join(f"{pid} {name}" for pid, name in em) or "none"))
+    shuf = plot_reading(w, strands, shuffled_causes(w.log, seed))
+    deal = plot_reading(w, redealt(strands, seed))
+    holders = {pid for pid, _ in em}
+    twin = matched_holders(holders, [(a.actor, a.verb) for a in {x.id: x for x in act_of.values()}.values()])
+    num.update(plot_share_shuffled_causes=_share(shuf["with_plot_point"], n), plot_share_shuffled_membership=_share(deal["with_plot_point"], n),
+               matched_holders=len(twin), matched_present_share=_share(len({t for t in twin.values()} & on_chain), len(twin)),
+               holders_present_share=_share(len({h for h in twin} & on_chain), len(twin)))
+    out.append(f"  CONTROLS: plot-point strands with causes shuffled {shuf['with_plot_point']} of {n}, with moves re-dealt to strands of the same sizes {deal['with_plot_point']} of {n} "
+               f"(real {real['with_plot_point']}); matched holders (same act count and verb mix) {len(twin)} of {len(holders)}: present on a chain, holders "
+               f"{len({h for h in twin} & on_chain)}, matched {len(set(twin.values()) & on_chain)}")
+    return out, num
+
+
+def spread_lines(per_seed: dict) -> list:
+    """The SPREAD print: every figure of `columns` per seed, then min, max and spread (max - min) over the seeds read; the strands per seed come first (N beside every figure)."""
+    seeds = sorted(per_seed)
+    out = ["  CR-97 spread over seeds " + ", ".join(map(str, seeds)) + " (strands per seed: " + ", ".join(f"{s} {per_seed[s]['strands']}" for s in seeds) + "):"]
+    for name in per_seed[seeds[0]]:
+        vals = [per_seed[s].get(name, 0) for s in seeds]
+        out.append(f"    {name:<34} " + " ".join(f"{s}:{v:.4g}" for s, v in zip(seeds, vals)) + f"   min {min(vals):.4g} max {max(vals):.4g} spread {max(vals) - min(vals):.4g}")
+    return out
+
+
+def strands_block(w, seed: int, resolvable=None, earlier=None, numbers=None) -> list:
     """The shipped-realm reading of CR-76 for one world. Prints; writes nothing; a reading, never a bar (V2).
 
     `earlier` (B36.02), `None` by default, is the set of strand ids `concluded` at the previous season boundary: given,
-    the `shape:` line also reports closed-and-stayed (`strand_shape`)."""
+    the `shape:` line also reports closed-and-stayed (`strand_shape`). `numbers` (CR-97), `None` by default, is a dict the block fills with the figures of its CR-97
+    columns (`columns`), so `measure` can print them per seed with their spread."""
     rd = readers_for(w)
     fl = world_q.flows_in(w, terminal_for(w))
     log_ix = {e.id: e for e in w.log}
@@ -549,7 +872,46 @@ def strands_block(w, seed: int, resolvable=None, earlier=None) -> list:
             n = {v: taken[v] for v in ends[c]}
             out.append(f"    route taken  {c:<3} " + " · ".join(f"{v} {k}" for v, k in n.items())
                        + ("  ROUTE, NEVER TAKEN" if not any(n.values()) else ""))
-    return out
+    more, figures = columns(w, fl, done, memo, seed)
+    if numbers is not None:
+        numbers.update(figures)
+    return out + more
+
+
+def _shares(hist: dict) -> dict:
+    """One histogram's code -> share of its terminal moves; an empty histogram has no shares."""
+    n = sum(hist.values())
+    return {c: v / n for c, v in hist.items() if v} if n else {}
+
+
+def strife_guard(off: dict, on: dict) -> tuple:
+    """THE STRIFE GUARD as a function over two arms (strife-flows `00_MASTER` section 6, v11 head section 7): `off` and `on`
+    each map a seed to that seed's terminal-code histogram (code -> count of strand endings). Returns `(verdict, codes_off)`:
+    `codes_off` is the count of distinct codes the off arm reached; `verdict` is
+      FAIL   a code reached off is not reached on (a route closed), OR some code's POOLED share on is above its pooled share
+             off by more than the off arm's seed-to-seed spread of that code's share (max minus min over the off seeds that reached a
+             terminal, so an empty seed does not widen it), so a concentration is seen where reachability alone is blind;
+      BLIND  fewer than two codes reached off and no route closed (a guard that saw one code, or none, cannot judge a concentration: it replaces PASS, never the closed-route FAIL);
+      PASS   neither clause fires, with a non-blind off arm.
+    The spread comes from the off arm, no number is set here. A reading, never a bar on the realm: only the arms handed in are judged."""
+    off_p, on_p = Counter(), Counter()
+    for pool, arm in ((off_p, off), (on_p, on)):
+        for h in arm.values():
+            pool.update(h)
+    codes_off = sum(1 for v in off_p.values() if v)
+    if not codes_off:
+        return "BLIND", 0
+    if any(v and not on_p.get(c) for c, v in off_p.items()):
+        return "FAIL", codes_off
+    if codes_off < 2:
+        return "BLIND", codes_off     # a closed route is seen with one code; a concentration is not (its spread is trivially 0)
+    per_seed = [sh for sh in (_shares(h) for h in off.values()) if sh]    # a seed that reached no terminal has no share, so it does not widen the spread
+    off_sh, on_sh = _shares(off_p), _shares(on_p)
+    for c, share_on in on_sh.items():
+        vals = [sh.get(c, 0.0) for sh in per_seed]
+        if share_on - off_sh.get(c, 0.0) > max(vals) - min(vals):
+            return "FAIL", codes_off
+    return "PASS", codes_off
 
 
 def count_event(e, rd: Readers, seen: Counter, act: Counter, residue: Counter, signatures=SIGNATURES) -> None:
@@ -569,6 +931,7 @@ def measure(seasons: int, seeds: tuple, strands: bool = False) -> dict:
     CR-76 reading per seed (`strands_block`); off, nothing about the report changes."""
     seen, act, residue = Counter(), Counter(), Counter()
     block: list = []
+    figures: dict = {}
     for s in seeds:
         w = build_realm(s)
         populated.run(seasons, s, w=w)
@@ -577,7 +940,10 @@ def measure(seasons: int, seeds: tuple, strands: bool = False) -> dict:
             count_event(e, rd, seen, act, residue)
         act[("SH", None)] += len(natural_shocks(w))       # B21s.01: the one reading no Event carries
         if strands:
-            block += strands_block(w, s)
+            figures[s] = {}
+            block += strands_block(w, s, numbers=figures[s])
+    if strands and figures:
+        block += spread_lines(figures)
     sig_codes = {g["code"] for g in SIGNATURES}
     rows = []
     for r in MOVES:
