@@ -72,8 +72,8 @@ class HeirSpy:
     def install(self, patcher):
         orig = DRV.questions_for
 
-        def spy(w, p, since=None):
-            out = orig(w, p, since)
+        def spy(w, p, since=None, flows=None):
+            out = orig(w, p, since, flows)
             if p.id == self.heir_id:
                 self.sets.append({"tick": w.tick, "throne_held": holder(w, THRONE) is not None,
                                   "reading": reading(w, p, out), "n": len(out)})
