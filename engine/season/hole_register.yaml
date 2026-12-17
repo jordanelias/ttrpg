@@ -5277,7 +5277,7 @@ rows:
     site:      ""
     sweep:     []
     unblocks:  "a warm hearer who is told more and a cold one who is told less, or a ruling that regard gates nothing here"
-    cite:      "MEASURED by two agents (slices S8 and S9), not re-run by the author. Neighbours: H-267 (`argue` only), H-179 (the credit weight), H-194. [R04.c7 close: H-318, H-323, H-324, H-335, H-336, closed by S-R04.c7.02, left the register; see git history]"
+    cite:      "MEASURED by two agents (slices S8 and S9), not re-run by the author. Neighbours: H-267 (`argue` only), H-179 (the credit weight), H-194. [R04.c7 close: H-318, H-323, H-324, H-335, H-336, closed by S-R04.c7.02, and H-429, closed by B44.06 (proposals/2026-12-05-b44-inquiry-obstacle.md: its premise is false at this tree), left the register; see git history]"
     source:    "premise-check run over the fieldwork / investigation / exploration subsystem, 2026-11-07, branch ccr-6c82ac30-bmifse (no PR number yet), slice S8, S9; the premise sentences are the author's rendering of the subject name [ASSUMPTION]. MEASURED by read-only agent runs; the author re-ran only: nothing (the agents' figures). Reproduce by the call described, not by any scratch script."
   - id:        H-337
     tier:      1
@@ -5615,19 +5615,6 @@ rows:
     unblocks:  "an arrest or a ban being harder to win than an obligation; the `stakes` member of `obstacle_terms`"
     cite:      "THE SWEEP IS T13 T4's (0 / 0.5x / 1x / 2x of the live sizes). CONTROL: `PYTHONHASHSEED=0`, `reading @332c2db10` and on the tree with the table added, `build_realm(0)` after one season 73935b81ff9bd2cd98fd8e545d770163 and `harness.headless --seasons 2 --seed 0` CONTENT HASH a18f05a9cc588b8beacbc0b7ef0a7789 are equal before and after. FALSIFIER: `engine/season/tests/test_obstacle_form.py::test_stakes_read_the_tenure_kind_the_act_opens_through_the_docketed_row` (sized 0.5 / 1.0 / 0.25 for `detain` / `ban` / `oblige`, each read for the act that opens it and for no other) and `python tools/ci_sim_fabrication_check.py`. TARGET (B05.22, CAL §2; `engine/season/tests/test_sc_calibration_targets.py`): C2, C3 and C4 (the grid plants no tenure-opening act, so the C-rows read stakes at 0), swept 0 / 0.5x / 1x / 2x in a planted hearing per row (CAL §3 step 2) and set against T4's falsifier above; a re-pin of `stakes_ob` names C2-C4 and T4's falsifier. LEFT AT THE CONTROL BY B05.23 (no edit of T13 ships its first values; the batch's DIALS AT CONTROL line, B98)."
     source:    "workplan v12 B05.21 (T13 edits 1 and 7; OBS §4 step 3; U1-B step 2: hole_register.yaml NUMBER rows)"
-
-  - id:        H-429
-    tier:      1
-    hole:      "AN UNOPPOSED INQUIRY'S OBSTACLE NEVER VARIES, SO THE REALM READ OF THE CALIBRATED ARM STAYS RED (CAL section 3 step 4's stated content gap; B05.23 step 6). `research` and `surveil` have no person opposite, so `obstacle` composes `even + difficulty + opposed_ob(pool_default, opposition_rate)` every time: 2.4 + 0.8 + 0.8 = 4.0 (research also 5.0 where a forgery adds its quality). `test_sc_calibration_targets.py::test_every_rolled_verb_with_five_rolls_shows_more_than_two_obstacles` (retired) read one value for surveil (15 rolls) and two for research (113 rolls) over `build_realm(0..2)`, one season each, and stays red; no table value in B05.23's sweeps moves it, because no table is read by an act with no counterparty, room, claim or stake. The test is left red, not narrowed."
-    kind:      "ABSENT_RULE"
-    owner:     "`modules/social_contest/roll.py::obstacle` (the composer) and `engine/season/seam/wrappers/sigma.py::obstacle_operands`; what would vary an inquiry's obstacle (the matter examined, its subject's holdings, a forgery's quality already does) is a design choice no source has made"
-    grade:     "measured"
-    default:   "none"
-    site:      ""
-    sweep:     []
-    unblocks:  "an inquiry whose difficulty depends on what it examines; the realm read of OBS gate 4 going green"
-    cite:      "MEASURED by B05.23 (the producer's realm read; the orchestrator re-read the test). `PYTHONHASHSEED=0`, `build_realm(0)`, `(1)`, `(2)`, one season each, at the shipped calibrated arm: argue 9 rolls, 5 obstacle values; lie 9, 5; speak 10, 5; tell 18, 5; surveil 15, one ({4.0}); research 113, two ({4.0: 108, 5.0: 5})."
-    source:    "workplan v12 B05.23 step 6 (CAL section 3 step 4; OBS gate 4); a measured gap, recorded once here because the plan's rule for a gap is one hole_register.yaml row"
 
   - id:        H-430
     tier:      1
