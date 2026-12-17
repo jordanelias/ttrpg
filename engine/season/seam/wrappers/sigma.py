@@ -91,7 +91,7 @@ from ...data.rosters import (AUTHORITY_BY_FACTION, DIFFICULTY_LEVELS, GROUNDS, I
 from ...data.rosters import ACT_WHEN_KEYS, FACTION_BY_PROP, RESTRAINT_KINDS, capability_rows, obstacle_bound, require_use_site, roster, when_holds
 from ...data.verbs import CHOICE_SOURCED, VOCATION_SOURCED, DELIVERY_SOURCED, OWN_STANCE_DECLINES, BACKED_VERBS, FORM_INQUIRY, LARDER_CLASS, NEEDY_CLASS, OCCUPIED_CLASS, PROCEEDS_DOCKET, RESENTED_CLASS, SAID_KEY, SOCIAL_ROLL_PROVIDER, VERB_CAPABILITY, VERB_TABLE, WORN_CLASS, WOUNDED_CLASS, _OPENERS_FROM_EFFECTS
 from ...data.verbs import RESTIVE_CLASS                                   # v16 B38.84: the riot-place class `_rises_at_a_place` reads
-from ...epistemic import NOTICE_ROLL, trail_concealment
+from ...epistemic import NOTICE_ROLL, place_concealment, trail_concealment
 from .edge import CAPABILITY, EDGE, _capability_levels, _edge_levels  # (moved: see edge.py)
 from ...gaps import InstrumentDefect, Unspecified
 from ...loop.sides import _contests_of, seat_named_by, sides_of
@@ -872,8 +872,11 @@ def _read_social_roll(w: Any, claimants: list, *, verb: str = "",
     if _opens_a_commit(verb):                                                   # B21b.18: an invitation to a plot is priced by what binds the man to its target
         counts.update(invitee_tie_to_target=_tie_to_target_of(w, claimants[0], subject), regard_of_target=_regard_of_target_of(w, claimants[0], subject))
     # B11.68 (`IS-B2-FI-07` (3)): an INQUIRY about a trail meets its doers' covers -- the strongest, once, beside the examined Record's own quality (the larger of the two).
+    # B12c.10 (`IS-B3-SE-06` (6)): and a SEARCH of a rung meets the covers its keepers hold on the hidden places below it (`epistemic.place_concealment`), the same one term.
+    inquiring = examined is not None and (GRADED_TASKS.get(verb) or {}).get("form") == FORM_INQUIRY
     concealed = max(doc.forgery_quality if doc is not None else 0.0,
-                    trail_concealment(w, examined, claimants[0]) if examined is not None and (GRADED_TASKS.get(verb) or {}).get("form") == FORM_INQUIRY else 0.0)
+                    trail_concealment(w, examined, claimants[0]) if inquiring else 0.0,
+                    place_concealment(w, examined, claimants[0]) if inquiring else 0.0)
     inp = _frame(fx, pool, opposition, concealed, room_terms, effort, verb, edge, circumstance, office,
                  docketed=docketed, heard=room is not None, regard=regard, bodies=bodies, counts=counts,
                  exhibits=_exhibits_of(w, case) if case is not None else (), side=_side_of(claimants[0], subject), reach=reach)

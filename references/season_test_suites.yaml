@@ -35,6 +35,7 @@ suites:
     - march
     - mass_battle_module
     - rem32_scale
+    - squad_field
   sc:
     - argue_failure_moves_the_arguer
     - arrangements
@@ -210,6 +211,7 @@ suites:
     - labour_yield
     - larder_reach
     - migrate_capacity
+    - need_occasions
     - price
     - settlements_module
     - store_spoil

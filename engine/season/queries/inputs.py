@@ -48,7 +48,7 @@ optional argument) and `CombatRoundView` (what its per-round decider reads, hand
 from __future__ import annotations
 
 from dataclasses import dataclass, field, fields
-from typing import Callable, Mapping, NamedTuple, Optional
+from typing import Any, Callable, Mapping, NamedTuple, Optional
 
 # THE MATTER'S TWO SIDES, signed toward `for` (the sign every `stake` and `believes` is read in), and the flip to the other: the one owner
 # the proceeding module, its host adapter, the person reads and the rite loader share.
@@ -1117,7 +1117,11 @@ class MassBattleInput:
       * `officer_pools` -- B20.16 (27D-2, 7b-16): `(attacker, defender)`, each `((unit name, pool or None), ...)`, one for each unit of that side's order of battle
                        whose officer carries a `CommandRecord`: the dice of that officer AS THE SIDE'S COMMANDER BELIEVES THEM, built by `seam/wrappers/mass_battle.py::field_input`
                        from the claims in his own ledger, `None` where he holds none. The module copies each into the commander's `FieldWindowView` and never reads the
-                       officer's own record for it. `((), ())`, the default, is a side with none: every `officer_pool` in a view reads `None`, and nothing else reads this."""
+                       officer's own record for it. `((), ())`, the default, is a side with none: every `officer_pool` in a view reads `None`, and nothing else reads this;
+      * `duel_inputs` -- B30.03 (UMR §3, MGR §7): `(((attacker unit name, defender unit name), PersonalCombatInput), ...)`, one for each pair of units whose two officers
+                       could meet, built host-side by `seam/wrappers/combat.py::combat_input` from the two officers' persons (the pair's halves, `claimants` in side order). The module
+                       builds each window's `DuelRoundInput` from it and keeps the two `DuelState`s in its loop's frame; with no `duel` handed to the entry it is not read.
+                       `()`, the default, is a field with no officers' duel: the field as it was."""
     weights: tuple
     territory: Optional[str]
     fort_level: float
@@ -1138,6 +1142,53 @@ class MassBattleInput:
     max_bouts: int = 1
     interventions: tuple = ()
     officer_pools: tuple = ((), ())
+    duel_inputs: tuple = ()
+
+
+#: B30.04: the two rows of a squad's grid, front first (the places a side's persons stand in).
+SQUAD_ROWS = ('front', 'rear')
+
+
+@dataclass(frozen=True)
+class SquadMember:
+    """B30.04 (UMR §3 row 2): one person of a squad side. `person` is the person id; `row` is `front` or `rear` and `file` a whole number from 1
+    (the place on the grid, `references/troops.yaml: deployment.rows` and `files`); `standing_orders` is `((condition, response), ...)`, at most
+    `battle_orders.json: standing_order_cap`, in priority order, `()` the empty sheet (fight the one opposite at the `normal` approach); `combat` is
+    this person's half of a `PersonalCombatInput`, held as an opaque value (`engine/` imports no module code)."""
+    person: str
+    row: str
+    file: int
+    standing_orders: tuple = ()
+    combat: Any = None
+
+    def __post_init__(self):
+        from engine.substrate import battle_orders as bo
+        if self.row not in SQUAD_ROWS:
+            raise ValueError(f"squad member {self.person!r}: row {self.row!r} is not one of {SQUAD_ROWS}")
+        if isinstance(self.file, bool) or not isinstance(self.file, int) or self.file < 1:
+            raise ValueError(f"squad member {self.person!r}: file {self.file!r} is not a whole number of at least 1")
+        if len(self.standing_orders) > bo.STANDING_ORDER_CAP:
+            raise ValueError(f"squad member {self.person!r}: {len(self.standing_orders)} standing orders is more than standing_order_cap ({bo.STANDING_ORDER_CAP})")
+        for condition, response in self.standing_orders:
+            if condition not in bo.CONDITIONS:
+                raise ValueError(f"squad member {self.person!r}: condition {condition!r} is not one of {bo.CONDITIONS}")
+            if response not in bo.RESPONSES:
+                raise ValueError(f"squad member {self.person!r}: response {response!r} is not one of {bo.RESPONSES}")
+
+
+@dataclass(frozen=True)
+class SquadInput:
+    """B30.04 (UMR §3 row 2, the squad proposal §2): WHAT `mass_battle.resolve_squad` reads, and nothing else (B30.05 registers it).
+
+      * `sides`   -- `(attacker, defender)`, each a tuple of `SquadMember`, in claimant order, front row first;
+      * `leaders` -- `(attacker leader, defender leader)`, each a person id of that side: the acting person for the attackers, the holder of the target
+                     for the defenders;
+      * `condition_scale` -- B30.05: the body scale (`Fixtures condition_scale`) the entry quantises each member's remaining body onto, as `MassBattleInput.condition_scale`.
+    Built by `seam/wrappers/mass_battle.py::squad_input`. A member's `combat` is his HALF: the `combat_input` of the person against himself, so each per-party tuple of the record
+    holds him at index 0; the entry builds each pairing's record from the two halves."""
+    sides: tuple
+    leaders: tuple
+    condition_scale: int
 
 
 # B17.03: THE FIELD'S OUTPUT RECORD, on every arm. `modules/mass_battle/massbattle.py::resolve_field` returns one; the host adapter
@@ -1205,7 +1256,7 @@ class FieldReport:
     A troop dropped on several ticks is counted on each. `0` is a field no group of which was past the bound.
     `draws` (B20.23, 27_MB_C 27C-1) is `((bout, tick, side, unit, kind, band), ...)`, each named draw the field made, in the order it fell: the bout it fell in
     (counted from 1), then the tick (bout-local; `None` for a draw made outside a tick: the recall, the feint), the side `A` or `B`, the unit, the kind (`stand`,
-    `close`, `obey`, `rally`, `recall`, `feint`, `chase`, `pursuit`, `captured`, `shock`) and the band the draw graded to. `()` is a field that made none. `minutes` (26 §3) is the
+    `close`, `obey`, `rally`, `recall`, `feint`, `chase`, `pursuit`, `captured`, `shock`, and B30.03's `duel`) and the band the draw graded to. `()` is a field that made none. `minutes` (26 §3) is the
     field's duration, `bouts x deployment.scale.bout_minutes`; `0` where no field was traced."""
     phases: tuple = ()
     orders_fired: tuple = ()
@@ -1224,7 +1275,9 @@ class FieldOutcome:
     `interventions` (B20.04, MGR §5, D-U1-11e) is the commander actions taken at the field's windows, `((side, window, CommanderAction), ...)` in the
     order taken, a `none` not listed: a decider's choices, or the listed ones of `MassBattleInput.interventions` that a field with no decider
     applied. `()` is the delegated field. `resolve_field(replace(inp, interventions=out.interventions), rng)` returns `out`.
-    `report` (B20.05, SCN §D, D-U1-11e) is the field's `FieldReport`: what each phase cost each side, read off the engine's own trace."""
+    `report` (B20.05, SCN §D, D-U1-11e) is the field's `FieldReport`: what each phase cost each side, read off the engine's own trace.
+    `unresolved_contacts` (B30.03, PB step 5) is the officers' duel contacts a window could not resolve, `((window, attacker unit, defender unit, refusal), ...)`: the refusal
+    is the typed `ContestError` the nested entry returned at the depth cap, and the contact is left as it was. `()` is none."""
     ended: str
     ticks: int
     attacker: SideOutcome
@@ -1232,6 +1285,7 @@ class FieldOutcome:
     bouts: int = 1
     interventions: tuple = ()
     report: FieldReport = FieldReport()
+    unresolved_contacts: tuple = ()
 
     def __post_init__(self) -> None:
         if self.ended not in FIELD_ENDED:
@@ -1344,7 +1398,10 @@ class LarderInput:
                      so the cohort exemption (`larder_draw`'s) and this projection must agree;
       * `walk`    -- `Fixtures.larder_walk` (B12a.53, `H-528`): `"first"` (the control; `through` ships; the draw is the first
                      stocked rung's alone) or `"through"` (the remainder goes on up the ladder). Last, with a
-                     default, so the positional empty `LarderInput((), (), (), ())` of `_larder_parts`' head builds;
+                     default, so the positional empty `LarderInput((), (), (), ())` of `_larder_parts`' head builds. A third value, `"home_seat"`
+                     (ED-SE-0066, J1 option B): `through` on each ladder cut at the nearest seated rung strictly above the home;
+      * `seated`  -- the rungs at which some Office sits (`world_q.seated_rungs`), read only under `walk == "home_seat"`, else `()` (the other
+                     walks read the ladder uncut);
       * `order`   -- B12b.39: the cohort pids in the season's DRAWN order (`world_q._larder_order`), the order the units a short rung's
                      proportional shares leave over go out in, one each. `()` (the default, the control) is host order."""
     weights: tuple
@@ -1353,6 +1410,7 @@ class LarderInput:
     stores: tuple
     walk: str = "first"
     order: tuple = ()
+    seated: tuple = ()
 
 
 @dataclass(frozen=True)

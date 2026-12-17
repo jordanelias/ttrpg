@@ -101,7 +101,7 @@ def test_yield_term_scales_the_drawn_factor_only_when_the_draw_is_on(monkeypatch
     monkeypatch.setattr(world_q, "SEASON_TERMS", SWEPT)
     monkeypatch.setattr(world_q, "SEASON_BAND_FACTORS", dict.fromkeys(world_q.SEASON_BAND_FACTORS, 1.0))     # B12b.43: the shipped bands are not all 1.0; this reads the term alone
     on = DEFAULT_FIXTURES.sweep("season_factor_draw", ((1.0,),) * len(SEASONS_OF_YEAR))
-    off = DEFAULT_FIXTURES.sweep("season_factor_draw", ())
+    off = DEFAULT_FIXTURES.sweep("season_factor_draw", ()).sweep("season_spell_draw", ())      # B98.29: a spell with no table is refused, so the control clears both
     assert world_q.season_factor_of(_town(tick=0, fixtures=on)) == 1.0
     assert world_q.season_factor_of(_town(tick=WINTER, fixtures=on)) == 0.25
     assert world_q.season_factor_of(_town(tick=WINTER, fixtures=off)) == DEFAULT_FIXTURES.get("season_factor")

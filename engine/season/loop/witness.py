@@ -23,7 +23,7 @@ from ..data.requires import LEDGER_DERIVED_STEMS, REQUIRES_STEMS, UNKNOWN, WITH_
 from ..data.arrangements import ARRANGEMENTS, DISPOSAL, kind_at
 from ..data.rosters import (
     ABSENT_PREDICATE, CHANNEL_CLAIM_SOURCE, DISPOSAL_WRITES, EFFECT_NONE, EFFECT_STRIKE, EFFECT_YIELD, FINDING_TERMS, OBSERVATION_DEPOSIT_MODES, OBSERVATION_TERMS,
-    PROCEEDING_MOVES, PROCLAIMED, READ_TO_ADDRESSEE, RECORD_CONTENT, SITTING_CLAIMS, SITTING_PREDICATES, SITTING_SOURCE, TERMS_SUPPLIED_BY, UNDEPOSITED_KINDS,
+    PERSON_DIED, PROCEEDING_MOVES, PROCLAIMED, READ_TO_ADDRESSEE, RECORD_CONTENT, SITTING_CLAIMS, SITTING_PREDICATES, SITTING_SOURCE, TERMS_SUPPLIED_BY, UNDEPOSITED_KINDS,
     WITNESS_CHANNELS, require_member, roster,
 )
 from ..data.rosters import TOLD_ON_KINDS, check_told_on_kinds     # B25.06: the kinds an act's `said` is told on, beside the telling's own
@@ -44,7 +44,7 @@ from ..data.verbs import EVENT_KINDS
 # only when `regime_gain` is not 0, so the control reads nothing new. Kept on the WITNESS side, not in
 # `decision/` (`refracted_confidence` takes no world-derived number: `decision/` stays an island, AX-2).
 # CONVENTION, no scan reads this step's person reads; AX-7's governors are widened by hunk H-L0-11.
-from ..epistemic import (SEEN_PREDICATE, _public_edge_ends, act_refs, changes_only_held_claims,
+from ..epistemic import (RUNG_EXISTS, SEEN_PREDICATE, found_places, _public_edge_ends, act_refs, changes_only_held_claims,
                          claim_subjects, deposit_anchor, deposit_holder_on, held_claim_ids, hold_holder_news, holds_trail, live_channels,
                          non_anchor_subjects, notice, notice_on, observers_for, seen_of, seen_showing, seen_subject)
 from ..queries import cache, world_q
@@ -474,6 +474,19 @@ def _found_claims(self, w, e: Event, claim_rule: str, conf, mode: str, gain, cfx
                          if refracting else c)
 
 
+def _found_place_claims(self, w, e: Event, conf):
+    """B12c.10 (`IS-B3-SE-06` (2); design (9)): THE CLAIMS A SEARCH OF A RUNG DEPOSITS -- `(finder, Claim)` per hidden rung it names (`epistemic.found_places`), `(rung, exists:Rung, 1)` into
+    the finder's OWN ledger, at the ordinary confidence and the found channel's source (`FOUND_CHANNEL`, as `_found_claims`): his known-places entry IS that claim (no second store), so
+    `places_named` names the rung from his next deliberation. Beside `_found_claims` and keyed on no band: a hidden place is a rung, not an Event, so no `finding_terms` row masks it."""
+    got = found_places(w, e)
+    if got is None:
+        return
+    finder, rungs = got
+    src = CHANNEL_CLAIM_SOURCE[FOUND_CHANNEL]
+    for r in rungs:
+        yield finder, Claim(H(w.world_seed, w.tick, finder.id, f"found_place:{e.id}:{r}"), finder.id, r, RUNG_EXISTS, 1, w.tick, src, conf, "own", self.lap, doer=None)
+
+
 def _sitting_claims(self, w, e: Event, conf: int) -> list:
     """B24p.22 (V2 p2 §J; p4 §K B2, B4, B21, C1, C4): WHAT A SITTING SHOWED, DEPOSITED WITH THOSE WHO SAW IT -- `[(person, Claim), ...]`, each into the holder's
     OWN ledger (the caller's `_deposit`), read from the Event's `ending` alone (`world_q.ending_beats`, `ending_sitting`, `ending_card`, `ending_arrangement`):
@@ -791,11 +804,14 @@ def witness(self, token: Token, events: list[Event]) -> int:
             if not e.observed or actor_of(w, e) is not None:
                 continue
             for o in e.observed:
-                for pid in world_q.governors_of(w, o.subject):
+                for pid in world_q.governors_of(w, o.subject) + world_q.cohorts_told_of(w, o):    # B11F1.10: a stocked settlement's report also reaches the sibling settlements' cohorts
                     if (pid, e.id) not in admitted:
                         reported.setdefault((pid, e.id), set()).add(o.subject)
         by_id = {e.id: e for e in events}
         fan = fan + [(pid, by_id[eid], SEAT_CHANNEL) for pid, eid in sorted(reported)]
+        # B11F1.11 (v14 D-20 (4), c_famine BS-7): AN ACTORLESS COHORT DEATH IS KNOWN TO THE SEATS OVER WHERE IT HAPPENED (an individual's is not: it reaches those there, H-206). Not a read, so no `reported` entry (`only` None): the governor holds the Event's own claims, `person.died` and `exists:Person 0`.
+        fan = fan + [(pid, e, SEAT_CHANNEL) for e in events if e.kind == PERSON_DIED and actor_of(w, e) is None and w.departed_cohort(anchor_of(w, e), e.emitted_at)
+                     for pid in world_q.governors_of(w, world_q.event_place(w, e)) if (pid, e.id) not in admitted and (pid, e.id) not in reported]
     # v12 B25.05 (S2B §3, v14 D-21 (c), H-299 [ASSUMPTION; medium; Jordan to correct; revert: drop this block and `read_to_addressee`'s `petition` line]): A DOCUMENT
     # SENT TO ITS ADDRESSEE REACHES HIM. For a document newly minted of a kind `rosters.yaml: read_to_addressee` lists, by a verb it lists whose row asks no operand
     # present (`VerbRow.with_operands` empty: a petition is sent, a challenge is put to a man standing there), each addressee no channel admitted joins the
@@ -839,11 +855,15 @@ def witness(self, token: Token, events: list[Event]) -> int:
             w.write("claim_ledger", token, _evict,
                     record_kind="Person", fieldname="claim_ledger", driver="Event")
 
-    def _deposit(p, c, e, also=()) -> None:
+    def _deposit(p, c, e, also=(), found=False) -> None:
         """THE ONE GATED DEPOSIT: `c` into `p`'s own ledger, emitting `claim.deposited` caused by the
         witnessed Event `e` (and by `also`, a found deposit's trail Event), traced and counted. Every
-        deposit below -- event-kind, observation, `seen`, content, told, found -- ends here."""
+        deposit below -- event-kind, observation, `seen`, content, told, found -- ends here.
+        B12c.10 (`IS-B3-SE-06` (4)): a claim naming a HIDDEN rung is withheld from a person with no right to it (`world_q.withheld_from`: every channel that deposits ends here, so
+        this is the one place the withholding is read); a `found` deposit is the finder's own and is never withheld, and a told claim (it carries a `chain`) is the keeper's intended leak."""
         nonlocal deposits
+        if not found and w.hidden_places and world_q.withheld_from(w, p, c):
+            return
         w.write("claim_ledger", token, lambda: p.ledger.append(c),
                 record_kind="Person", fieldname="claim_ledger", driver="Event",
                 emits="claim.deposited", subject=c.id, causes=[e.id, *also],
@@ -1379,6 +1399,13 @@ def witness(self, token: Token, events: list[Event]) -> int:
         for e in events:
             for p, f, c in _found_claims(self, w, e, claim_rule, conf, mode, gain, cfx):
                 _deposit(p, c, e, also=(f.id,))
+                _cap(p)
+    # B12c.10 (`IS-B3-SE-06`): THE SEVENTH DEPOSIT -- THE HIDDEN PLACES A SEARCH NAMED, INTO THE FINDER'S OWN LEDGER, after the found deposit and for the same reason. With no hidden place
+    # authored (`World.hidden_places` empty, the control) `found_places` answers `None` at its first test and nothing is deposited.
+    if w.hidden_places:
+        for e in events:
+            for p, c in _found_place_claims(self, w, e, conf):
+                _deposit(p, c, e, found=True)
                 _cap(p)
     # B28.06 (S1-D §3; C3-C7, D-48's precedent): A CHALLENGE NOBODY ACCEPTED READS AS DECLINED WHEN A STAGE OF ITS RECORD RIPENS. For each `term.matured` on a
     # `challenge` Record that `world_q.challenge_declined_by` reads declined (served at least `challenge_answer_ticks` ago, no answer of his), every person whose OWN

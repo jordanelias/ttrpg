@@ -30,6 +30,11 @@ TRIGGERS = tuple(m['name'] for m in _DATA['triggers'])
 BEHAVIOURS = tuple(m['name'] for m in _DATA['behaviours'])
 STANDING_ORDER_CAP = _DATA['standing_order_cap']
 
+#: B30.04: what one row of a squad member's `(condition, response)` standing orders may name. Owner `orderofbattle.SQUAD_CONDITIONS` / `SQUAD_RESPONSES`, cooked by
+#: `tools/export_battle_orders.py`; read by `queries/inputs.py::SquadMember` (and B30.05's `resolve_squad`).
+CONDITIONS = tuple(m['name'] for m in _DATA['conditions'])
+RESPONSES = tuple(m['name'] for m in _DATA['responses'])
+
 #: B20.19 (`IS-MB-03`): what a commander may do at a window (`massbattle.WINDOW_KINDS`), the three of those legal only in a lull (`LULL_KINDS`), and the post names of the
 #: army's formations (`POSTS`, `troops.yaml: formations.<name>.posts`). Owners `modules/mass_battle/massbattle.py` and `references/troops.yaml`, cooked by `tools/export_battle_orders.py`.
 WINDOW_KINDS = tuple(_DATA['window_kinds'])

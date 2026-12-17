@@ -17,3 +17,7 @@ with open(_PATH, encoding='utf-8') as _fh:
 
 #: `deployment.max_bouts` (B19.20): the most bouts a field is fought in. `field_input` writes it to `MassBattleInput.max_bouts`.
 MAX_BOUTS = _DEPLOYMENT['max_bouts']
+
+#: B30.05: `deployment.rows` and `deployment.files` (B30.04), the places one side of a squad field may hold, front row first. `seam/wrappers/mass_battle.py::squad_input` lays a side's members on them.
+ROWS = _DEPLOYMENT['rows']['value']
+FILES = _DEPLOYMENT['files']['value']

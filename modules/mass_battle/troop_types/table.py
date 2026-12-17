@@ -96,7 +96,9 @@ STAT_COLUMNS = ('skill', 'discipline', 'morale')
 FATIGUE_COLUMNS = ('lull_recover',)
 #: The `deployment` rows (B19.17): `cell_troops`, the troops a cell holds at deployment (a whole number of at least 1), and `arm`, one of
 #: `DEPLOYMENT_ARMS` (`cap` is today's packing and the control; `grid` lays a body as a width x depth grid, `orderofbattle.cells_for`).
-DEPLOYMENT_COLUMNS = ('cell_troops', 'arm', 'scale', 'max_bouts')
+DEPLOYMENT_COLUMNS = ('cell_troops', 'arm', 'scale', 'max_bouts', 'rows', 'files', 'field_exchanges')
+#: B30.04: the squad's grid and exchange cap, each `{value, status}`, `value` a whole number of at least 1 (`rows` and `files`: the places one side holds; `field_exchanges`: the most pairing rounds one squad field runs).
+SQUAD_COLUMNS = ('rows', 'files', 'field_exchanges')
 #: `deployment.scale` (B19.20): what the numbers stand for -- metres a cell is a side, seconds a tick, ticks a bout, minutes a bout and the
 #: stand-off after it. Each a whole number of at least 1. Read by the report; by no resolver. `deployment.max_bouts` (a whole number of at least 1) is
 #: the bouts a battle may run: 1 is today's field (the control). B19.22: `engine/substrate/troops.py` hands it to `MassBattleInput.max_bouts`.
@@ -418,6 +420,12 @@ def check(data: dict, combat_weapons=None, config_names=()) -> None:
     for key, value in list(dep['scale'].items()) + [('max_bouts', dep['max_bouts'])]:
         if isinstance(value, bool) or not isinstance(value, int) or value < 1:
             raise TroopFileError(f"deployment.{key}: a whole number of at least 1 is required; got {value!r}")
+    for key in SQUAD_COLUMNS:
+        cell = dep[key]
+        _columns(f'deployment.{key}', cell, ('value', 'status'), ('value', 'status'))
+        if isinstance(cell['value'], bool) or not isinstance(cell['value'], int) or cell['value'] < 1:
+            raise TroopFileError(f"deployment.{key}: a whole number of at least 1 is required; got {cell['value']!r}")
+        _member(f'deployment.{key}', cell['status'], STATUSES, 'status', nullable=False)
     _check_formations(data['formations'])
     _check_doctrines(data['doctrines'], data['formations'][DEFAULT_FORMATION]['posts'])
     _check_stand(data['stand'])
@@ -560,7 +568,7 @@ def fatigue() -> dict:
 
 
 def deployment() -> dict:
-    """The `deployment` block as a fresh dict, `{cell_troops, arm, scale, max_bouts}` (B19.17; `scale` and `max_bouts` B19.20; `scale` is a copy)."""
+    """The `deployment` block as a fresh dict, `{cell_troops, arm, scale, max_bouts, rows, files, field_exchanges}` (B19.17; `scale` and `max_bouts` B19.20; `scale` is a copy)."""
     block = dict(_data()['deployment'])
     block['scale'] = dict(block['scale'])
     return block
@@ -732,3 +740,17 @@ def support_ranks_of(troop_type) -> Optional[int]:
     read; the floor of one is `registry.support_ranks_for`'s."""
     cls = _class_row(troop_type)
     return cls['support_ranks'] if cls is not None else None
+
+
+def reaches_behind(weapon_key) -> bool:
+    """B30.05 (the squad's row rule (1)): whether a blow of the weapon record `weapon_key` (a duel kit record, `DuelState.form`'s kind) reaches past a standing front place.
+    The troop file's `duel_key` READ IN REVERSE: the arm whose `duel_key` is the key, an `exact` arm before a `proxy` one and the file's order between equals, names the class; the
+    class reaches behind when it is the missile class or its `support_ranks` is more than one (the same column `support_ranks_of` reads for a troop type). A key no arm
+    carries is no class, and reaches no further than the front."""
+    arms = _data()['arms']
+    held = [a for a in arms.values() if a['duel_key'] is not None and a['duel_key'] == weapon_key]
+    held.sort(key=lambda a: a['duel_key_status'] != 'exact')   # stable: the file's order stays between equals
+    if not held:
+        return False
+    cls = held[0]['class']
+    return cls == MISSILE_CLASS or _data()['classes'][cls]['support_ranks'] > 1

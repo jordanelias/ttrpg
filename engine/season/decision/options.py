@@ -1356,8 +1356,11 @@ def _claim_by_id(p: Person, claim_id) -> Optional["Claim"]:
     return None
 
 
-def store_kind_of(p: Person, q: "Question") -> Optional[str]:
+def store_kind_of(p: Person, q: "Question", subject=None) -> Optional[str]:
     """The matter kind THE QUESTION IS ABOUT, from the person's own ledger. `None` if it says none.
+
+    `subject` (B11F1.08, D-9 (b)): the candidate's own referent. Given, the claim must be ABOUT it: a claim about another place names no kind for this one, so `None` (the fixture answers).
+    `None` (no referent named) reads the claim whatever it is about, as before.
 
     `q.about` is the originating object's id; for §F1's Q2 (`claim_landed`) that is a Claim in
     THIS person's ledger, and a claim whose predicate is `stores:<kind>` names a kind. The
@@ -1371,7 +1374,7 @@ def store_kind_of(p: Person, q: "Question") -> Optional[str]:
     if q is None or not q.about:
         return None
     c = _claim_by_id(p, q.about)
-    if c is None:
+    if c is None or (subject is not None and c.subject != subject):
         return None
     # `stores` is `transfer`'s own `scalar:`, and `f"{scalar}:{key}"` is how `Observation`
     # derives the predicate -- so this reads the namespace the cell writes rather than a
@@ -1559,7 +1562,7 @@ def _challenge_answered(p: Person, read: Claim, said: dict) -> bool:
                or (c.predicate == CHALLENGE_DECLINED_KIND and c.subject in to and c.when > first) for c in p.ledger)
 
 
-def _from_shortfall_claim(p: Person, q: "Question", name: str):
+def _from_shortfall_claim(p: Person, q: "Question", name: str, subject=None):
     """AN OPERAND READ OFF A HELD SHORTFALL CLAIM. Plan position `19d`, the retirement plan's G3:
     *"wiring the existing `transfer` verb's operands from a shortfall claim"*. The claim is
     `(rung, "shortfall:<kind>", units)`. MATTER records it on the write of a larder its draw ran
@@ -1570,6 +1573,10 @@ def _from_shortfall_claim(p: Person, q: "Question", name: str):
       * `amount` -- the claim's value, when it is a positive whole number of units.
     Both are read by `q.about` from `p`'s OWN ledger, never by the referent, on
     `_from_content_claim`'s precedent (§20, `AX-2`).
+
+    `subject` (B11F1.08, D-9 (b)) is the CANDIDATE'S OWN REFERENT. Where the claim `q.about` names is about some other rung, the head question is not about the candidate's referent
+    and its claim is not the candidate's need: the operand is read off the newest shortfall claim about `subject` instead (`_from_shortfall_about`, the one reader of that claim for a
+    referent). `None` reads `q.about`'s claim whatever it is about, as before; a claim `q.about` is ABOUT `subject` reads exactly as before.
 
     ⚠ `to` IS NOT READ HERE. For a `claim_landed` question the referent IS the claim's subject, so
     the referent rule already binds `to` to the drained rung (`rosters.yaml:
@@ -1603,6 +1610,8 @@ def _from_shortfall_claim(p: Person, q: "Question", name: str):
     c = _claim_by_id(p, q.about)
     if c is None:
         return None
+    if subject is not None and c.subject != subject:
+        return _from_shortfall_about(p, subject, name)
     stem, sep, kind = str(c.predicate).partition(":")
     if not sep or not kind or stem != SHORTFALL_PREDICATE:
         return None
@@ -1809,7 +1818,7 @@ def _derive_operand(p: Person, name: str, q: "Question", subject, fx: "Fixtures"
     # `store_kind_of` and the fixtures: a claim that NAMES the matter and the quantity outranks
     # a default that names neither.
     if name in SHORTFALL_SOURCED_OPERANDS and on_referent:
-        v = _from_shortfall_claim(p, q, name)
+        v = _from_shortfall_claim(p, q, name, subject)
         if v is not None:
             return v
     # B12c.18: THE UPKEEP HE IS ASKED TO PAY ANSWERS FIRST on the place it is owed at, through the seat the act is exercised through (`Question.owed`, `world_q.upkeep_due`: his own held claims, the amount
@@ -1837,10 +1846,14 @@ def _derive_operand(p: Person, name: str, q: "Question", subject, fx: "Fixtures"
     # the document supplies. See `containing_rung_of`, and register row `H-94`. THROUGH A SEAT the
     # actor's position is the seat's, so `from` is its rung (`treasury_of`, `H-160` limit 1).
     if name == "from":
-        return treasury_of(p, seat) if seat is not None else containing_rung_of(p)
+        src = treasury_of(p, seat) if seat is not None else containing_rung_of(p)
+        # B11F1.09: A ROW THAT SOURCES ITS `kind` OFF A SHORTFALL GIVES ONLY FROM A RUNG HIS OWN LEDGER HOLDS A POSITIVE `stores:<kind>` CLAIM OF -- else no candidate, not one the fold refuses (`transfer.refused`, stores).
+        if shortfall_sourced and src is not None and _newest_stores(p, src).get(_derive_operand(p, "kind", q, subject, fx, seat, held, on_referent, shortfall_sourced, stock_sourced), 0) <= 0:
+            return None
+        return src
     # Values the design states no number for. `H-94`, declared / defaulted / swept.
     if name == "kind":
-        return (store_kind_of(p, q) if on_referent else None) or fx.get("default_store_kind")
+        return (store_kind_of(p, q, subject) if on_referent else None) or fx.get("default_store_kind")
     if name == "amount":
         return fx.get("default_transfer_amount")
     # v9 IN-33 (H-58), restored at v10 REM-2B [ASSUMPTION; medium; Jordan to correct]: WHAT THE ACTOR

@@ -430,6 +430,8 @@ DEFAULT_FIXTURES = Fixtures(
     # somebody made up and it will be cited later as though it were measured"* -- so `contest()`
     # takes it from the CALLER. This is the caller's number, injected and swept, and it lives here
     # rather than in a body so that it is one.
+    # A-4 / A-72: a provider's contest is depth 0, one duel round nested in a field or a squad field is depth 1, depth 2 is refused
+    # (`seam/contest.py`: `depth >= max_depth`), so 2 here is A-4's 'cap 1'. The one cap: `nested_entry` reads it, no second name exists.
     contest_max_depth=2,
     # S27.4: "an attempt at Ob > 2 x Pool is refused, and the season is spent."
     # `U1` / `H-126`. THE OPERAND OF A CONTESTED ROLL THAT NOTHING ELSE SUPPLIES (the other, `obstacle_default`, is deleted: B05.14).
@@ -565,11 +567,11 @@ DEFAULT_FIXTURES = Fixtures(
     season_factor_draw=((0.5, 1.0, 2.0),) * 4,   # `H-26`, swept () (control) / a table of one entry per season (the drawn form on, SHIPPED)
     # B12b.03 (R-27): THE YEAR'S SPELL, a run of weather over a region (a territory's parent rung) for a year: the equally likely OBSTACLE TERMS one draw
     # keyed on (world_seed, year, region) picks from, shared by every territory under the region for the whole year and added to the season's
-    # `hardship` in `world_q.season_factor_of`. `()` is the control: no spell (a term of 0), nothing drawn. A spell with no `season_factor_draw` is
+    # `hardship` in `world_q.season_factor_of`. `()` is the control: no spell (a term of 0), nothing drawn; `(-1, 0, 1)` ships (B98.29). A spell with no `season_factor_draw` is
     # refused (a spell needs a year to last, and the year is read by that draw alone).
     # [ASSUMPTION; medium; Jordan to correct; revert: `()`]
     # [JUSTIFIED: engine/season/hole_register.yaml H-26 -- `site: Fixtures season_spell_draw`, graded `assumption`; the source draws a regional term and states no size, so it is injected and swept () (control, SHIPPED) / (-1, 0, +1)]
-    season_spell_draw=(),             # `H-26`, swept () (control, SHIPPED) / (-1, 0, 1)
+    season_spell_draw=(-1, 0, 1),     # `H-26`, swept () (control) / (-1, 0, 1) (SHIPPED, B98.29)
     # B12b.03: THE PLACE'S ENDURANCE, the score the season's draw's pool is made of (`pool_of(endurance + steward levels, 0, pool_add, pool_floor)`), the
     # one pool rule. No place holds an endurance and no row names the steward's site `settlement_effect`, so one number stands for every place and the
     # steward's levels read 0; read only under `season_factor_draw` non-empty.
@@ -730,27 +732,27 @@ DEFAULT_FIXTURES = Fixtures(
     # [ASSUMPTION; medium; Jordan to correct; revert: `body_mend: False`]
     # [JUSTIFIED: engine/season/hole_register.yaml H-211 -- `site: Fixtures body_mend`; the source ships the arm `False` and the signed step's form, so the arm is injected at the control and swept False / True]
     body_mend=True,                    # `H-211`, swept False (control) / True (SHIPPED, R04.c2d B37p.05)
-    # B12b.35 (`07_SE_population_census` §4 (a), closes H-305): THE BODY LOSS IS PER HEAD. `"per_cohort"` is THE CONTROL, SHIPPED: `subsist`'s loss is today's
-    # `body_step x units short` (the Partial band's magnitude), however heavy the cohort. `"per_head"` is the arm: that magnitude is divided by the eater's
+    # B12b.35 (`07_SE_population_census` §4 (a), closes H-305): THE BODY LOSS IS PER HEAD. `"per_cohort"` is THE CONTROL: `subsist`'s loss is `body_step x units short`
+    # (the Partial band's magnitude), however heavy the cohort. `"per_head"` is the arm, SHIPPED (B98.31): that magnitude is divided by the eater's
     # weight (`body_step x units // weight`), so a weight-20 cohort short the same per head loses what a weight-2 one does. At the shipped weight 2 the arm
-    # halves every loss, so `body_step` is re-read at CR-22 under it (B12b.44). The flip is B98's.
+    # halves every loss, so `body_step` is re-read at CR-22 under it (B12b.44).
     # [ASSUMPTION; medium; Jordan to correct; revert: `hunger_loss: "per_cohort"`]
     # [JUSTIFIED: engine/season/hole_register.yaml H-49 -- `site: ` none (the row is `(Person, weight)`, absent); the source ships the arm `per_cohort` and the divisor's form, so the arm is injected at the control and swept per_cohort / per_head]
-    hunger_loss="per_cohort",          # `H-49`, swept per_cohort (control, SHIPPED) / per_head
+    hunger_loss="per_head",            # `H-49`, swept per_cohort (control) / per_head (SHIPPED, B98.31)
     # B12b.36 (`07_SE_population_census` §4 (b), (c); closes CR-08's falling half): A STARVING COHORT THINS BEFORE IT DIES. `famine_loss` is the share of a cohort's
     # weight, in thousandths, that it loses each season its body stands under `band_floors.body.withdrawal_only` (at least one head, never below weight 1), written
     # at MATTER as `weight.changed` caused by the body write; 0 is THE CONTROL, SHIPPED: no read of the floor, no write, and a cohort dies at body 0 as before.
-    # Under it a cohort dies at body 0 only at weight 1. The flip is B98's.
+    # Under it a cohort dies at body 0 only at weight 1. B98.31 read 250 and 500 over four seasons at seeds 0 to 2 and no cohort stood under the floor (no `weight.changed`), so it stays 0 (`H-1354`).
     # [ASSUMPTION; medium; Jordan to correct; revert: `famine_loss: 0`]
     # [JUSTIFIED: engine/season/hole_register.yaml H-49 -- `site: Fixtures famine_loss`; the source ships the arm 0 and the form of the write, so the arm is injected at the control and swept 0 / 250 / 500]
     famine_loss=0,                     # `H-49`, swept 0 (control, SHIPPED) / 250 / 500
     # B12b.38 (`07_SE_population_regrowth_B` (a)-(c); closes CR-08's rising half): A FED, HOUSED, QUIET COHORT REGROWS. `regrow_seasons` is how many quiet, fed seasons a
     # housed cohort waits before it grows by one head: `loop/matter.py`'s bodies clock writes `weight.changed` (+1) for a cohort at full body, fed in full this season,
     # with room in its home (`world_q.population` under `world_q.capacity`) and no `body.changed` or `weight.changed` on it for that many seasons
-    # (`world_q.quiet_since`). 0 is THE CONTROL, SHIPPED: no read, no write, the season is today's. The flip is B98's.
+    # (`world_q.quiet_since`). 0 is THE CONTROL: no read, no write, the season is today's. 4 is SHIPPED (B98.31, drafted on the readings; 4 against 8 is Jordan's content, `H-1354`).
     # [ASSUMPTION; medium; Jordan to correct; revert: `regrow_seasons: 0`]
     # [JUSTIFIED: engine/season/hole_register.yaml H-49 -- `site: Fixtures regrow_seasons`; the source ships the arm 0 and the form of the write, so the arm is injected at the control and swept 0 / 1 / 2]
-    regrow_seasons=0,                  # `H-49`, swept 0 (control, SHIPPED) / 1 / 2
+    regrow_seasons=4,                  # `H-49`, swept 0 (control) / 4 (SHIPPED, B98.31) / 8
     # v9 IN-34 FORCE-BODIES (#457 D2, answered [medium; Jordan to correct]: ageing and illness are in
     # scope, a HAZARD READER only, rates swept). The hazard is `world_q.body_hazard`, a Query over
     # `Person.born` (ID-13: never a stored value); MATTER's bodies pass draws against it.
@@ -826,12 +828,12 @@ DEFAULT_FIXTURES = Fixtures(
     # and `pool_floor`), so a realm with every Site fallen still rolls. Read only by a `site_band` row, and none ships. 1.0 is the unscaled count.
     # [ASSUMPTION; medium; Jordan to correct; revert: none, no roster row reads it] [CALIBRATE: pool scale and per-Site obstacle, joint calibration, OWED §B]
     site_band_pool_scale=1.0,
-    # B12a.16 (`07_SE_kernel_repairs` D, `H-327`): ARRIVING TEACHES THE TRAVELLER THE PLACE. `off` is THE CONTROL, SHIPPED: MATTER's `travel.ended` write carries nothing,
-    # as before the item. `on`: it carries `loop/matter.py::_arrival_report` -- the stores of the rung he now stands in (`stores:<default_store_kind>`, as `_stock_report`
+    # B12a.16 (`07_SE_kernel_repairs` D, `H-327`): ARRIVING TEACHES THE TRAVELLER THE PLACE. B98.25 FLIPPED IT to `on` (a declared HASH MOVER). `off` is THE CONTROL, the arm
+    # the flip came from: MATTER's `travel.ended` write carries nothing, as before the item. `on` (SHIPPED): it carries `loop/matter.py::_arrival_report` -- the stores of the rung he now stands in (`stores:<default_store_kind>`, as `_stock_report`
     # builds it) and its holder (`held_by`, through `world_q.governing_hold`) -- which WITNESS deposits to the write's witnesses, the traveller among them. An arm outside
-    # `rosters.yaml: arrival_reports` is refused at the barrier. No source names a setter or a calibration: the flip is B98's. Injection site: this line.
+    # `rosters.yaml: arrival_reports` is refused at the barrier. No source names a setter or a calibration: the flip was B98's. Revert: `off`. Injection site: this line.
     # [JUSTIFIED: engine/season/hole_register.yaml H-525 -- `site: Fixtures arrival_report`, graded `assumption`; the source ships the arm `off` and names neither a setter nor a reading that flips it, so it is injected at the control and swept off / on]
-    arrival_report="off",              # `H-525`, swept off (control, SHIPPED) / on
+    arrival_report="on",               # `H-525`, swept off (control) / on (SHIPPED, B98.25's flip)
     # B12a.51 (`07_SE_ground_and_granaries` §4 (b), CP-T08-02): WHICH PRODUCING SITES A SETTLEMENT IS ENDOWED WITH at the world's making
     # (`boot/realm.py::build_realm`'s site loop, through `endowment_for`, which reads `rosters.yaml: site_endowment`). `uniform` places `harbour` and `seam`
     # at every settlement (today's placement, B12a.51's control); `ground` places each territory's own row.
@@ -855,7 +857,7 @@ DEFAULT_FIXTURES = Fixtures(
     # `first` reproduces B12a.55's realm byte for byte. Revert: `first`.
     # [ASSUMPTION; medium; Jordan to correct; revert: `larder_walk: first`]
     # [JUSTIFIED: engine/season/hole_register.yaml H-528 -- `site: Fixtures larder_walk`, graded `assumption`; the source gives the continued walk and names no setting that ships it, so the arm is injected and swept first (control) / through (SHIPPED)]
-    larder_walk="through",             # `H-528`, swept first (control) / through (SHIPPED, B12a.56's flip) / through where the home rung holds the whole want (the walk stops at once)
+    larder_walk="through",             # `H-528`, swept first (control) / through (SHIPPED, B12a.56's flip) / home_seat (built at S-R04.c6.05, ED-SE-0066; through, cut at the nearest seated rung above the home; the flip to it is H-1358) / through where the home rung holds the whole want (the walk stops at once)
     # B12a.58 (`16_PESSIMIST_GAME_the_world_draws` edit 1; the conversion rows are B12a.57's design): HUNGER IS DRAWN. `False` is THE CONTROL: today's
     # exact step (`body_step` times the units short), no draw taken, none of the three rows below read. `True` is the arm: per eater short this season one keyed
     # draw (`draw_factory(...)(pid, "hunger_severity")`), graded on the one ladder, the band choosing the multiple of that step (`hunger_band_steps`), read by

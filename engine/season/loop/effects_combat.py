@@ -23,13 +23,12 @@ from ..data.rosters import (
     DECLARED, DRAWN, ENDING_FELLED, ENDING_LEFT_FOR_DEAD, ENDING_PREVAILED, ENDING_SPARED, ENDING_UNDECIDED, ENDING_YIELDED, FELLED, FIELD_AFTERMATHS, FIELD_CASUALTY_MODELS, FIELD_WINNER_CASUALTY_ARMS, INVESTED, LOST, SUBTREE_OCCUPATION_KINDS, UNOPPOSED, UNTOUCHED, WON,
     WOUND_HARM_MODELS, BODY_MARK_MODELS, CHALLENGE_KIND, STOPPED_KEY, SURRENDER_KEY, require_member,
 )
-from ..data.fixtures import ENTRY_DRAW_ON
 from ..data.matrix import matrix_row
 from ..data.requires import Observation
 from ..data.verbs import VERB_CAPABILITY, VERB_TABLE, VOCATION_SOURCED, VOCATIONS
 from ..gaps import Unspecified
 from ..queries.person_q import HAND_PREDICATE, forgiveness_mark, grievance_fade, held_against, holds_dispute
-from ..queries.world_q import BODY_STEM, DETAIN_KIND, SPENT_STAGE, ancestry, army_commander, entry_ending, faction_holding, field_defender, garrison_sites, withdrawal_rung, holder_faction_of, home_of, passage_granted, restrained
+from ..queries.world_q import BODY_STEM, DETAIN_KIND, SPENT_STAGE, ancestry, army_commander, arrival_entry, faction_holding, field_defender, garrison_sites, withdrawal_rung, home_of, restrained
 from ..seam.ladder import party_degree
 from ..seam.wrappers.pool import pool_pair, untrained
 from ..seam.wrappers.sigma import ADVANTAGE_SOURCES, WOUNDS
@@ -849,16 +848,11 @@ def _eff_march(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     # the seat may not muster, or one with no home to re-home from, is reachable only through a
     # hand-built `Resolution`; he stays where he is. The actor's own legs are `T-m`'s.
     movers = (_not_yet_under(w, attackers, target, a.actor, a.via) if arrive else [])
-    # B23.05 (U5d-LAND edit 4; A-68, A-70): AN UNOPPOSED ENTRY ONTO LAND ANOTHER FACTION HOLDS takes D6's one draw (`world_q.entry_ending`, keyed on the act) and
+    # B23.05 (U5d-LAND edit 4; A-68, A-70): AN UNOPPOSED ENTRY ONTO LAND ANOTHER FACTION HOLDS takes D6's one draw (`world_q.arrival_entry`, keyed on the act) and
     # its Events carry the reading (`Change.ending`): `aggression` occupies, `trespass` does not (`world_q.occupies`). The army arrives either way; title never
     # moves here. `entry_draw: off` (the control) draws nothing and every such entry is aggression, as before. An entry the holder's leave covers
     # (`world_q.passage_granted`) is no entry onto another's land against his will: no draw is taken and no reading is carried.
-    entry = ()
-    if res.degree == UNOPPOSED and movers and w.fixtures.get("entry_draw") == ENTRY_DRAW_ON:
-        holder_fac, entrant_fac = holder_faction_of(w, target), seat_faction(w, a.via)
-        if (holder_fac is not None and entrant_fac is not None and holder_fac != entrant_fac
-                and not passage_granted(w, entrant_fac, holder_fac, target)):
-            entry = entry_ending(w, a.id, a.actor, target, entrant_fac, holder_fac)
+    entry = arrival_entry(w, a.id, a.actor, target, seat_faction(w, a.via)) if res.degree == UNOPPOSED and movers else ()
     attacker_lost = res.degree == LOST
     drawn_field = res.degree == DRAWN
     losers = [] if res.degree in (UNOPPOSED, DRAWN) else (attackers if attacker_lost else defenders)

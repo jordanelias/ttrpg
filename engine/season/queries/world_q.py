@@ -68,7 +68,7 @@ from ..data.verbs import (
     ANSWERS_KEY, CITED_KEY, CITES_KEY, CONCLUDED_STEM, DECLARED_CLASSES, DETAINEE_CLASS, DOCKETED_CLASS, PARTY_CLASS, RESTRAINED_CLASS, RESTRAINED_REMIT_ACTS, TARGET_CLASS, DETAINEE_REMIT_ACTS, DISPUTANT_CLASS,
     ENEMY_CLASS, FILING_VERBS, FOUNDER_CLASS, FOUNDING_REMIT_ACTS, HOLDING_CLASS, HOLDING_RECORD_KINDS, CONVENING_REMIT_ACTS, PROCEEDS_DOCKET,
     RECORD_REFERENT_KINDS, RECORD_SUBKINDS_BY_VERB, RUNG_REMIT_ACTS, SEIZE_REMIT_ACTS, WAR_REMIT_ACTS, LARDER_CLASS, LARDER_REMIT_ACTS, MARKET_CLASS,
-    FIELD_CLASS, NEEDY_CLASS, OCCUPIED_CLASS, NEEDY_REMIT_ACTS, RESENTED_CLASS, SETTLEMENT_CLASS, UNFINISHED_CLASS, VERB_TABLE, WARRANT_SOURCED, WORN_CLASS, WOUNDED_CLASS,
+    FIELD_CLASS, HAVEN_CLASS, NEEDY_CLASS, OCCUPIED_CLASS, NEEDY_REMIT_ACTS, RESENTED_CLASS, SETTLEMENT_CLASS, UNFINISHED_CLASS, VERB_TABLE, WARRANT_SOURCED, WORN_CLASS, WOUNDED_CLASS,
     _OPENERS_FROM_EFFECTS, UNLICENSED_KINDS, COMPLAINT_CLASS, GOVERNOR_CLASS, MATTER_CLASS,
     NEW_ITEMS_KEY, ACCUSABLE_CLASS, HELD_CLASS,
     ACTORLESS_DOCKETING_KINDS, DOCKET_KIND, DOCKET_PETITION, DOCKETING_KINDS, FIRED_KIND,       # B27.31: moved to `data/verbs.py`, re-bound by name
@@ -112,8 +112,8 @@ from .person_q import _KIND_STRATA, deed_doers, stance_toward   # `stance_toward
 from ..data.verbs import DEED_KINDS, EVENT_KINDS, VERB_CAPABILITY, VOCATION_SOURCED
 from .person_q import PAIRED_KINDS, opinion
 from ..state.attribution import (  # noqa: F401 -- re-exported
-    a_stage_unmatured, anchor_of, causing_act, event_by_id, matured_terms)
-from ..state.carriers import Person, Proposition, Question, Said, Site, Tenure, in_custody
+    a_stage_unmatured, anchor_of, causing_act, covers_on, event_by_id, matured_terms)
+from ..state.carriers import Claim, Person, Proposition, Question, Said, Site, Tenure, in_custody
 # ⚠ `parent_of` AND `descendants` ARE RE-EXPORTED, NOT DEFINED HERE. The write gate's F3 clause needs
 # both -- ruling (3)'s parent rung and ruling (4)'s purview subtree -- and the gate is in `state/`,
 # which may not import this module. These names are the same function objects as `state/containment`'s.
@@ -146,7 +146,7 @@ from ..trace_log import TRACE
 # role-string resolver its entries are reached through. Neither pulls in module code at import.
 from .inputs import (Beat, Cond, DrawRecord, DrawRow, Eater, FabricInput, FortInput, HousingInput, LarderInput, Point,
                      ProduceInput, RoadInput, Sitting, SpellInput, SubsistInput, Under, is_dismissed, is_excluded, is_failed, is_filed, is_first, is_voided, written)
-from ..data.fixtures import LABOUR_OFF, PARLIAMENT_READINGS, SITE_YIELD, check_season_weather
+from ..data.fixtures import ENTRY_DRAW_ON, LABOUR_OFF, PARLIAMENT_READINGS, SITE_YIELD, check_season_weather
 from engine.substrate import combat_kit as _combat_kit, composition
 
 
@@ -1777,6 +1777,23 @@ def governors_of(w: World, rung_id: Optional[str]) -> list[str]:
                    and purview_reaches(w, w.offices[t.object], rung_id)})
 
 
+def cohorts_told_of(w: World, o) -> list[str]:
+    """B11F1.10 (v14 D-20 (3), c_famine BS-5, CHOOSER-034; [ASSUMPTION; medium; Jordan to correct; revert: return `[]`) -- THE COHORTS OF THE SIBLING SETTLEMENTS WHO ARE TOLD A STOCKED LARDER'S REPORT:
+    for an Observation `o` of `stores:<kind>` about a settlement that `requisitionable` (the one owner of the stocked test) reads stocked at the level it reports, every cohort (`Person.is_cohort`)
+    living under another settlement of the same territory (`enclosing_territory`), sorted; `[]` for any other read. `loop/witness.py`'s seat-purview deposit adds them to `governors_of`'s, so a
+    short cohort holds a claim about a stocked neighbour and `places_named` can name it. STOCKED ONLY, so a fed cohort is never told the short town and offered to settle in the famine (CHOOSER-034's
+    inversion); a rung's own cohorts are in the fan as witnesses already. `requisitionable` reads the `default_store_kind`, so only that kind's report qualifies; once it does, the sibling cohorts are in the fan for EVERY Observation about that settlement on the Event (the deposit filters by subject), `held_by` of an arrival's report included."""
+    stem, _sep, kind = str(o.predicate).partition(":")
+    rung = w.rungs.get(o.subject)
+    if stem != STOCK_PREDICATE or rung is None or rung.kind != SETTLEMENT_KIND or not requisitionable(w, o.subject, {kind: o.value}):
+        return []                                          # the cheap tests first: this runs for every Observation of every actorless Event
+    terr = enclosing_territory(w, o.subject)
+    if terr is None:
+        return []
+    return sorted(pid for pid, home in residence_of(w).items()
+                  if w.persons[pid].is_cohort and terr in ancestry(w, home) and o.subject not in ancestry(w, home))
+
+
 def named(c) -> tuple:
     """CLAUSE 3's `named(c)` -- position `15c`, r2 `01_ATTENTION_AND_REACH.md` §A.5.3/§A.5.4 and
     `02_THE_WRIT_AND_THE_WORD.md` §A.9.1. The id set inside a `content:<kind>` claim's value, so
@@ -2210,8 +2227,11 @@ def _larder_parts(w: World) -> tuple:
     # `demanded`, `hunger` and MATTER's draw (all read `_larder_parts`) cannot disagree; `larder_draw` and `subsist` are unedited.
     want = season_term(w, "want")
     scaled = tuple(sorted((kind, math.floor(weight * want + 0.5)) for kind, weight in weights.items()))
+    walk = w.fixtures.get("larder_walk")
+    # S-R04.c6.05 (ED-SE-0066, J1 option B): `home_seat` stops each ladder at the nearest seated rung above its home, so the module is handed which rungs are seated, and only then.
+    seated = tuple(sorted(seated_rungs(w))) if walk == "home_seat" else ()
     return (LarderInput(scaled, tuple(eaters), tuple(ladders), tuple(stores),
-                        w.fixtures.get("larder_walk"), _larder_order(w, [e.pid for e in eaters if e.is_cohort])),
+                        walk, _larder_order(w, [e.pid for e in eaters if e.is_cohort]), seated),
             tuple(chains))
 
 
@@ -2233,7 +2253,7 @@ def subsist_input(w: World) -> SubsistInput:
     `demanded`, `delivered` and `descendants` rows `subsistence_draw`'s A4 note names). MATTER calls the
     entry with it once a season and makes every write from the outcome. `severity` is `_hunger_severity`'s (B12a.61): `()` at the control
     `hunger_severity_draw: False` (the shipped arm is True since B12a.62), else one keyed multiple per eater short.
-    `per_head` is the fixture `hunger_loss` (B12b.35): `"per_head"` divides the loss by the eater's weight, `"per_cohort"` (shipped) does not."""
+    `per_head` is the fixture `hunger_loss` (B12b.35): `"per_head"` divides the loss by the eater's weight, `"per_cohort"` (the control) does not; `per_head` ships since B98.31."""
     larder, chains = _larder_parts(w)
     bodies = tuple((e.pid, w.persons[e.pid].body) for e in larder.eaters)
     # B12b.40: `short_before` is the LAST barrier's record (`World._subsistence_shortfall`, which MATTER overwrites AFTER this projection, not before); `once_held` is
@@ -3268,6 +3288,9 @@ ENTRY_HOLDER = "holder"
 ENTRY_AGGRESSION_BANDS = frozenset((DEGREE_LABEL[Degree.OVERWHELMING], DEGREE_LABEL[Degree.SUCCESS]))
 #: The Event kinds `entry_reading` reads: the arrival (the last of `march`'s `Unopposed` kinds) and the won field (the first of its `Won` kinds).
 _MARCH_ENTRY_KINDS = frozenset((VERB_TABLE["march"].emits_at(UNOPPOSED)[-1], VERB_TABLE["march"].emits_at(WON)[0]))
+#: F2: the kind an armed `move`'s arrival is read at (`move`'s `Success` kind, the one every arriving band shares), and every kind `entry_reading` looks at.
+_MOVE_ARRIVAL = VERB_TABLE["move"].emits_at(DEGREE_LABEL[Degree.SUCCESS])[0]
+_ENTRY_EVENT_KINDS = _MARCH_ENTRY_KINDS | {_MOVE_ARRIVAL}
 
 
 def entry_reading(w: World, rung_id: str, faction: str) -> Optional[str]:
@@ -3278,19 +3301,51 @@ def entry_reading(w: World, rung_id: str, faction: str) -> Optional[str]:
     the field, not an older entry, is then the latest word on how it stands there. A reading drawn against a holder who no longer holds the place
     (its `ENTRY_HOLDER`, the holder the draw was taken against) reads `None`: it was a trespass on another's land. The LATEST counts, so a later
     entry's own draw replaces an earlier one (a reinforcement read as a trespass undoes an aggression's occupation, and the reverse): intended.
-    Read off `w.log`, latest first."""
+    F2 (the draw belongs to the ARRIVAL, not the verb): an armed man's `move` onto the place (`travel.moved`, `payload["to"]`, the mover's faction) is
+    an arrival too, but only one that CARRIES a reading counts (a move that drew nothing -- an unarmed man, his own land, leave -- is no word on how
+    his faction stands there, so it never shadows an army's reading). Read off `w.log`, latest first."""
     for e in reversed(w.log):
-        if e.kind not in _MARCH_ENTRY_KINDS:
-            continue
+        if e.kind not in _ENTRY_EVENT_KINDS or (e.kind == _MOVE_ARRIVAL and not _tagged(e, ENTRY_TAG)):
+            continue                                       # a `travel.moved` that drew nothing is no reading: skip it before the act lookup
         a = causing_act(w, e)
-        if (a is None or a.verb != "march" or a.via is None or not isinstance(a.payload, dict) or a.payload.get("subject") != rung_id
-                or seat_faction(w, a.via) != faction):
+        if a is None or not isinstance(a.payload, dict):
+            continue
+        if a.verb == "march":
+            if e.kind not in _MARCH_ENTRY_KINDS or a.via is None or a.payload.get("subject") != rung_id or seat_faction(w, a.via) != faction:
+                continue
+        elif a.verb == "move":
+            # the entrant's faction is read NOW (`faction_holding`, the mover's sole commit): a mover who changed faction since the draw no longer matches his reading
+            if (e.kind != _MOVE_ARRIVAL or not _tagged(e, ENTRY_TAG) or rung_id not in ancestry(w, a.payload.get("to"))
+                    or faction_holding(w, a.actor) != faction):                 # a journey to a place UNDER `rung_id` (a hearth, a building) is an entry onto `rung_id`
+                continue
+        else:
             continue
         drawn_against = next((x[1] for x in _tagged(e, ENTRY_HOLDER)), None)
         if drawn_against is not None and drawn_against != holder_faction_of(w, rung_id):
             return None
         return next((x[1] for x in _tagged(e, ENTRY_TAG)), None)
     return None
+
+
+def bears_arms(w: World, pid: str) -> bool:
+    """F2: DOES `pid` GO ARMED? He does when `kit_of` names him a weapon other than the fist (`_combat_kit.UNARMED`): the stores of his holdings and
+    his residence stock an `arms_kinds` weapon. The one reading of "armed men" the entry draw asks of a lone traveller; a march's army is not asked (it is
+    the muster). Writes nothing."""
+    TRACE.query("bears_arms", "resolver")
+    return kit_of(w, pid)[0] != _combat_kit.UNARMED
+
+
+def arrival_entry(w: World, act_id: str, entrant: str, target: str, entrant_faction: "str | None") -> tuple:
+    """B23.05, F2: THE ENTRY DRAW OF AN ARRIVAL ONTO LAND ANOTHER FACTION HOLDS, whoever arrives by whatever verb (`_eff_march`'s unopposed entry, `_eff_move`'s
+    armed journey): `entry_ending`'s `Event.ending` where `entry_draw` is on, the place has a holder, the entrant has a faction other than the holder's and no
+    leave stands (`passage_granted`: an entry the holder's leave covers is no entry against his will); `()` otherwise, which carries no reading. Writes nothing."""
+    TRACE.query("arrival_entry", "resolver")
+    if w.fixtures.get("entry_draw") != ENTRY_DRAW_ON:
+        return ()
+    holder_fac = holder_faction_of(w, target)
+    if holder_fac is None or entrant_faction is None or holder_fac == entrant_faction or passage_granted(w, entrant_faction, holder_fac, target):
+        return ()
+    return entry_ending(w, act_id, entrant, target, entrant_faction, holder_fac)
 
 
 def open_strands_between(w: World, a: str, b: str) -> int:
@@ -3933,8 +3988,14 @@ def treasury_above(w: World, rung_id: str) -> Optional[str]:
     owner of *whose treasury relieves this place*; read-only; traces as a resolver. `ancestry` includes `rung_id` itself, so `[1:]` is
     "strictly above". A stock held at a rung no Office names has no keeper (`loop/effects_governance.py`: the treasury is the seat's rung)."""
     TRACE.query("treasury_above", "resolver")
-    seated = {o.rung for o in w.offices.values() if o.rung is not None}
+    seated = seated_rungs(w)
     return next((r for r in ancestry(w, rung_id)[1:] if r in seated), None)
+
+
+def seated_rungs(w: World) -> frozenset:
+    """S-R04.c6.05: the rungs at which some Office sits. The one reading of *a seated rung*: `treasury_above` takes the nearest above a place, and `larder_input`
+    hands the set to the `home_seat` walk, which stops there. A read, traces nothing."""
+    return frozenset(o.rung for o in w.offices.values() if o.rung is not None)
 
 
 def faction_of(w: World, subject: str) -> Optional[str]:
@@ -5863,6 +5924,41 @@ def places_named(w: World, p: Person, named: Optional[frozenset] = None) -> tupl
     return tuple(sorted(r for r in cands if r not in under))
 
 
+def arrival_only(w: World, rung_id) -> bool:
+    """ED-IN-0306 phase 5: is `rung_id` a rung only an arriving army is placed at (`rosters.yaml: arrival_only_kinds`)? The one reading of the roster for `_eff_move`'s decline, `Haven`'s stamp and `withdrawal_rung`'s bar."""
+    rung = w.rungs.get(rung_id)
+    return rung is not None and rung.kind in ARRIVAL_ONLY_KINDS
+
+
+def is_hidden(w: World, rung: str) -> bool:
+    """B12c.10 (`IS-B3-SE-06` (4), `proposals/v12_B11_finding_what_is_hidden.md`): IS THIS RUNG A HIDDEN PLACE -- one of `World.hidden_places`, the authored datum. The reader of the datum for the tests and the content item; the witness, epistemic and notice sites read `w.hidden_places` directly (an empty set is their early exit)."""
+    return rung in w.hidden_places
+
+
+def hidden_unnamed(w: World, rung: str, p: Person) -> tuple:
+    """THE HIDDEN RUNGS BELOW `rung` THAT NO CLAIM IN `p`'S OWN LEDGER NAMES, sorted -- what a search of `rung` can find for him (B12c.10, (6), (9)). `()` where nothing is hidden anywhere
+    (the control, one empty-set test) or where he holds a claim naming each: a place found once is not found again. Reads `p`'s own ledger only (`ledger_names`)."""
+    if not w.hidden_places:
+        return ()
+    named = ledger_names(p.ledger)
+    return tuple(sorted(h for h in w.hidden_places if h != rung and h not in named and rung in ancestry(w, h)))
+
+
+def withheld_from(w: World, p: Person, c: Claim) -> bool:
+    """B12c.10 (`IS-B3-SE-06` (4)): IS THIS DEPOSIT WITHHELD FROM `p` -- a claim naming a hidden rung (its SUBJECT is one), reaching a person by a witness channel, who holds no claim
+    naming it, does not stand in it or below it, and does not keep it (a live `hold` on the rung, or a cover on it). A keeper's `tell` is the intended leak and is not withheld: a told
+    claim carries a `chain`. The check reads both sides, every channel that deposits and the person who would hold it, at the one gated deposit (`loop/witness.py::_deposit`)."""
+    h = c.subject
+    if h not in w.hidden_places or c.chain:
+        return False
+    if any(x.subject == h for x in p.ledger) or any(t.kind == "hold" and t.live and t.object == h for t in p.tenures):
+        return False
+    here = place_of(w, p.id)
+    if here is not None and h in ancestry(w, here):
+        return False
+    return not any(holder == p.id for holder, _rec in covers_on(w, h))
+
+
 def is_field_kind(w: World, rung: str) -> bool:
     """A RUNG A FIELD CAN BE FOUGHT FOR (B22.29): `rung` exists and is of a `rosters.yaml: march_target_kinds` kind. The reading `field_defender`'s first test and
     `loop/sides.py::sides_of`'s refusal of a target outside it (H-149) share."""
@@ -6009,7 +6105,7 @@ def withdrawal_rung(w: World, target: str, pid: str, home: Optional[str], entera
     if fac is None or target not in chain:
         return None
     def barred(rung: str) -> bool:
-        return enterable and w.rungs[rung].kind in ARRIVAL_ONLY_KINDS
+        return enterable and arrival_only(w, rung)
     for rung in chain[chain.index(target) + 1:]:
         t = governing_hold(w, rung)
         if t is None or t.object not in w.rungs or faction_holding(w, t.subject) != fac:
@@ -6953,6 +7049,15 @@ def settlements_named(w: World, p: Person, named: Optional[frozenset] = None) ->
     return tuple(r for r in places_named(w, p, named) if w.rungs[r].kind in SETTLING_KINDS)
 
 
+def havens_among(w: World, stamped: tuple, known: frozenset = frozenset()) -> tuple:
+    """THE `Rung`-STAMPED PLACES A PERSON MAY BE PLACED AT BY HIS OWN GOING (S-R04.c6.01 part 2, H-1347 [ASSUMPTION; medium; Jordan to correct; revert: drop the term in `questions_for`, `Haven`
+    from `rosters.yaml` and `move`'s `referent_class` to `Rung`]), each once, in stamp order: `stamped` (the ids `questions_for`'s splice carries as `Rung`) less every rung of a kind
+    `rosters.yaml: arrival_only_kinds` names, which only a march's arrival places a person at (`_eff_move` declines it, ED-IN-0306 phase 5). The filter is HERE, at the stamper that forms the
+    class, keyed by the roster and never a verb's name: `Rung` is shared and keeps every place, so `march` (a `Field`), `convene`, `seize` and the rest form as they did. Stamped as `Haven`
+    (`data/verbs.py::HAVEN_CLASS`, no collection): `move` alone declares it. `()` where no `Rung` is stamped."""
+    return tuple(dict.fromkeys(o for o in stamped if _class_as_asker_holds(w, o, known) == "Rung" and not arrival_only(w, o)))
+
+
 def home_when_away(w: World, p: Person) -> tuple:
     """`(reside object,)` WHEN `p`'S LIVE `contain` OBJECT IS ANOTHER RUNG (14-VM-A, B22.06; [ASSUMPTION; medium; Jordan to correct; revert: drop the term in `questions_for` and
     `move`'s two stamp terms]): a man away from the rung he lives in is offered it as a place to go to, as `Rung`, which `move` forms on. Resolver-side and read-only, `larders_in_purview`'s shape:
@@ -6968,6 +7073,12 @@ def home_when_away(w: World, p: Person) -> tuple:
 # B22.07: THE PREDICATE OF A CLAIM SAYING WHERE A PERSON IS -- `(mover, AT_STEM, dest)`, which a journey's Event carries (`loop/effects_migration.py::at_observed`) and
 # `whereabouts_named` reads back. One owner, read by both.
 AT_STEM = "at"
+
+# S-R04.c6.01: THE PREDICATES OF THE TWO REASONS A DECLINE GIVES ON ITS REFUSAL EVENT (`state/gate.py::declined`), one owner each for the effect that names it and the test that reads it.
+# `(works, PRICED_STEM, False)`: no `works_cost` row prices the works' plan (`loop/effects_founding.py::_eff_found`). `(rung, LIVED_IN_STEM, False)`: the rung is a kind nobody settles
+# in (`loop/effects_migration.py::_eff_migrate`).
+PRICED_STEM = "priced"
+LIVED_IN_STEM = "lived_in"
 
 
 def whereabouts_named(w: World, p: Person, persons: tuple) -> tuple:
@@ -7399,7 +7510,7 @@ OCCASION_TERMS = (
     "own_referent", "works", "crossed", "joinable", "war_target", "inherited", "standing", "stage", "wounded", "conclusion", "flow_stake",
     "grievance_creed", "war_field", "claim_creed", "occasion_referent", "declare", "tally", "heir",
     "detainee", "dispute", "accusable", "plot_target", "founder", "enemy",
-    "fabric", "resented", "needy", "upkeep", "market", "settlement",
+    "fabric", "resented", "needy", "upkeep", "market", "settlement", "haven",
     "complaint", "governor", "petition_held", "field", "occupied",
     "estate",                                      # B37p.03: a dead kinsman's estate object he is heir to (`estates_named`)
     "errand", "faction_seat",                      # R08.in (S-R08.02): the seats of a faction he belongs to (`faction_seats`); v16 S-R04.c2.01: `errands`, `dispatch`'s occasion
@@ -8216,6 +8327,10 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None, flows: Opt
     # alone declares. The `Rung` stamp above is kept, exactly as it was, so `move`, `march` and `convene` form as they did. Each is empty for a man who has heard of no such place, and then the output is byte-identical.
     held_terms.append(("market", tuple((r, MARKET_CLASS) for r in markets_known(w, p))))
     held_terms.append(("settlement", tuple((r, SETTLEMENT_CLASS) for r in settlements_named(w, p, told))))
+    # S-R04.c6.01 part 2 (H-1347; [ASSUMPTION; medium; Jordan to correct; revert: drop this line and `move`'s `referent_class` to `Rung`]): AND EVERY PLACE STAMPED `Rung` ABOVE THAT A PERSON MAY BE PLACED AT BY
+    # HIS OWN GOING (`havens_among`: the splice's rungs less the `arrival_only_kinds`), as `Haven`, which `move` alone declares -- so `move` is no longer formed on a territory it always declined. The `Rung`
+    # stamp is kept, so `march` (`Field`), `convene`, `seize` and the rest form as they did. Empty where no rung is stamped.
+    held_terms.append(("haven", tuple((r, HAVEN_CLASS) for r in havens_among(w, added, known))))
     # B22.29 (`14_VERBS_PHYSICAL_B` B1; [ASSUMPTION; medium; Jordan to correct; revert: drop this line and `march`'s `referent_class` to `Rung`]): AND THE PLACES HE MAY MARCH ON (`fields_in_reach`), as `Field`, which `march`
     # alone declares and `places_named`' `Rung` stamp no longer reaches. Empty for a man who has heard of no war his faction is in, and then the output is byte-identical.
     held_terms.append(("field", tuple((r, FIELD_CLASS) for r in fields_in_reach(w, p, told))))

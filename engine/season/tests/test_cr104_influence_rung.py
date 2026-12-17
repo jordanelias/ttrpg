@@ -151,6 +151,16 @@ def test_cr104_arm_5_the_shipped_realm_reads_head_seats_by_rung_kind():
         got = _read(w, oid)
         own = o.rung
         if oid in heads:
+            if got is None:
+                # B11F1.02: the Church owns a chapel in Schoenland, whose root (`terr_T16`) is in no realm, so the places it reaches share no ancestor and
+                # no rung covers them. Derived by a second route (the roots of the places' ancestries), never named: a head seat may read `None` ONLY so.
+                names = [n for n, seat in faction_q.HEAD_SEAT.items() if seat == oid]
+                places = [own] + [p for n in names for p in (*faction_q.resolve(w, faction_q.faction_prop_id(n)).holdings,
+                                                             *faction_q.owned_site_rungs(w, faction_q.faction_prop_id(n)))]
+                assert len({ancestry(w, p)[-1] for p in places if p is not None}) > 1, (oid, "reads no rung though its places share a root")
+                kinds[None] += 1
+                checked += 1
+                continue
             kinds[w.rungs[got].kind] += 1
             if own is not None:                                      # covering a seat never lowers it
                 assert R.RUNG_KINDS.index(w.rungs[got].kind) >= R.RUNG_KINDS.index(w.rungs[own].kind), oid
@@ -158,7 +168,9 @@ def test_cr104_arm_5_the_shipped_realm_reads_head_seats_by_rung_kind():
             assert got == own, oid                                   # an office heading nothing reads its own seat's rung
         checked += 1
     assert checked == len(w.offices) >= len(heads) > 0
-    assert kinds["realm"] >= 2 and kinds["duchy"] >= 2, kinds        # the crown and the Church read the realm; the two duchies' heads read a duchy
+    # the crown reads the realm; the Church read the realm until it owned a Site outside it (B11F1.02: Schoenland's chapel), when its places share no
+    # root and it reads `None` ([ASSUMPTION; medium; Jordan to correct]: the structural answer, not a realm clipped to the seat's own root); the two duchies' heads read a duchy
+    assert kinds["realm"] >= 1 and kinds["realm"] + kinds[None] >= 2 and kinds["duchy"] >= 2, kinds
 
 
 def test_cr104_arm_6_null_every_owner_cell_and_the_reading_falls_back_to_holdings_and_seats(monkeypatch):

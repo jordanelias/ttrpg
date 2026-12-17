@@ -98,6 +98,9 @@ FIXTURES: dict[str, dict] = {
     # (`field_scene.seat` at build; one person, one seat, at every seed: the commander is the first leader of `PLAYED` who may mint its army).
     "field": dict(role="mass_battle.resolve_field", build=field_scene.build,
                   act=dict(id="scene_0", actor=FIELD_SEAT_PERSON, verb="march", via=FIELD_SEAT_OFFICE, payload={"subject": field_scene.TARGET})),
+    # B30.06 (`IS-MB-04`): the squad's own builder, `field_scene.build_squad`, and the same opening act by the same seat (the duchess of Hafenmark marches on Varfell's settlement).
+    "squad": dict(role="mass_battle.resolve_squad", build=field_scene.build_squad,
+                  act=dict(id="scene_0", actor=field_scene.SQUAD_LEADERS[0], verb="march", via=FIELD_SEAT_OFFICE, payload={"subject": field_scene.TARGET})),
 }
 
 #: THE FOUR BANDS' NAMES, in the one ladder's order (`pairs.BANDS`, its one owner): the keys of a printed odds table.
