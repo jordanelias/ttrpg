@@ -89,7 +89,7 @@ from ...data.requires import READS_OTHERWISE_STEM                       # B25.16
 from ...data.rosters import (AUTHORITY_BY_FACTION, DIFFICULTY_LEVELS, GROUNDS, ISSUE_RUNGS, MATTERS, PROCEEDING_ENDS, PROCEEDING_MOVES,
                              RUNG_KINDS, matter_of_record)
 from ...data.rosters import ACT_WHEN_KEYS, FACTION_BY_PROP, RESTRAINT_KINDS, capability_rows, obstacle_bound, require_use_site, roster, when_holds
-from ...data.verbs import VOCATION_SOURCED, DELIVERY_SOURCED, OWN_STANCE_DECLINES, PETITION_CARRIED, PLEDGE_SOURCED, BACKED_VERBS, FORM_INQUIRY, LARDER_CLASS, NEEDY_CLASS, OCCUPIED_CLASS, PROCEEDS_DOCKET, RESENTED_CLASS, SAID_KEY, SOCIAL_ROLL_PROVIDER, VERB_CAPABILITY, VERB_TABLE, WORN_CLASS, WOUNDED_CLASS, _OPENERS_FROM_EFFECTS
+from ...data.verbs import VOCATION_SOURCED, DELIVERY_SOURCED, OWN_STANCE_DECLINES, PETITION_CARRIED, PLEDGE_SOURCED, TERMS_DRAFTED, BACKED_VERBS, FORM_INQUIRY, LARDER_CLASS, NEEDY_CLASS, OCCUPIED_CLASS, PROCEEDS_DOCKET, RESENTED_CLASS, SAID_KEY, SOCIAL_ROLL_PROVIDER, VERB_CAPABILITY, VERB_TABLE, WORN_CLASS, WOUNDED_CLASS, _OPENERS_FROM_EFFECTS
 from ...data.verbs import RESTIVE_CLASS                                   # v16 B38.84: the riot-place class `_rises_at_a_place` reads
 from ...epistemic import NOTICE_ROLL, trail_concealment
 from .edge import CAPABILITY, EDGE, _capability_levels, _edge_levels  # (moved: see edge.py)
@@ -847,6 +847,10 @@ def _read_social_roll(w: Any, claimants: list, *, verb: str = "",
         counts.update(backlog=_world_q.venue_backlog(w, carriage[0]))
     if _pledges(verb):                                                          # B28.08: a pledge is made harder by what the Proposition asks against his own pursuits (OBS member 14); no contrariness owner, so member 15 reads none
         counts.update(violated=_violated_of(w, claimants[0], subject))
+    if _drafts_terms(verb):                                                     # B28.09: a covenant is made harder by terms that lean against the man they bind (OBS member 18), and by his regard for the maker
+        bound = _counterparty_of(act, verb)
+        counts.update(divergence=_divergence_of(w, bound, subject))
+        regard = _regard_of(w, claimants[0], bound, room)
     if _lets_a_wrong_go(verb):                                                 # B28.05: a forgiveness is made harder by the wrong held and what his scars add (OBS members 16, 17)
         counts.update(zip(("grievance", "scar"), _grievance_of(w, claimants[0], subject)))
     if _swears_to_exercised_seat(verb):                                         # B21b.16: an offer of service is priced by what ties the man elsewhere
@@ -1674,6 +1678,33 @@ def _cross_pressure_term(fx: Any, facts: dict) -> dict:
     return _weighing("cross_pressure", float(facts.get("cross_pressure") or 0.0), fx.get("cross_pressure_step"))
 
 
+def _drafts_terms(verb: str) -> bool:
+    """DOES AN ACT OF `verb` DRAW UP TERMS FOR ANOTHER MAN TO BE BOUND BY (B28.09, S1-B §3)? Read off `rosters.yaml: terms_drafted` (`data/verbs.py::TERMS_DRAFTED`), never a verb's name, so `divergence`
+    (OBS member 18) is a term of its obstacle and no other row's, and its `regard` is read of the act's counterparty (the roll's subject is the Proposition)."""
+    return verb in TERMS_DRAFTED
+
+
+def _counterparty_of(act: Any, verb: str) -> Optional[str]:
+    """THE MAN THE ACT'S TERMS BIND: the payload operand the row's `counterparty:` names (`VerbRow.opponent_operand`, the one owner), or `None` for no act or an operand that is no id."""
+    row = VERB_TABLE.get(verb)
+    payload = getattr(act, "payload", None)
+    other = payload.get(row.opponent_operand() if row is not None else "to") if isinstance(payload, dict) else None
+    return other if isinstance(other, str) else None
+
+
+def _divergence_of(w: Any, other: Optional[str], prop_id: Optional[str]) -> float:
+    """HOW FAR THE TERMS A COVENANT'S MAKER DRAWS UP LEAN AGAINST THE MAN THEY BIND (B28.09, S1-B §3; OBS §2 member 18): the hostile half of the COUNTERPARTY's valuation of the Proposition's predicate read
+    as a deed kind, by his own projected pursuits -- `_violated_of`'s reading, of the man the word would bind rather than the man who gives it. [ASSUMPTION; medium; Jordan to correct -- basis: S1-B reads
+    it as the MAKER's belief of the lean, "from his own claims", and no reader of one man's belief of another's pursuits exists in the tree; the counterparty's own are the nearest owned reading. revert: `0.0`.]"""
+    return _violated_of(w, other, prop_id)
+
+
+def _divergence_term(fx: Any, facts: dict) -> dict:
+    """`divergence`: terms that go against the man they bind are the harder to draw up (OBS §2 member 18; B28.09, S1-B §3): `divergence_step x` the lean `_divergence_of` read (`facts["divergence"]`; 0 where the
+    record's builder read none). Not listed at `divergence_step` 0 (the control; 0.5 ships)."""
+    return _weighing("divergence", float(facts.get("divergence") or 0.0), fx.get("divergence_step"))
+
+
 #: Each member of `rosters.yaml: obstacle_terms` -> the ONE function that reads it: `fn(fixtures, facts) -> {record field: value}`. A member
 #: that is a raw operand times a step returns `{"obstacle_operands": ((name, raw, step),)}` instead. Refused at import, both ways.
 OBSTACLE_TERMS = _bound_to({fn.__name__[1:-len("_term")]: fn for fn in (
@@ -1681,7 +1712,7 @@ OBSTACLE_TERMS = _bound_to({fn.__name__[1:-len("_term")]: fn for fn in (
     _capability_term, _cross_chain_term, _faction_power_term, _rival_tie_term, _opinion_of_faction_term, _invitee_tie_to_target_term, _regard_of_target_term,
     _ruin_term, _wound_term, _watch_term, _deed_band_term, _distance_term, _establishment_term, _dissent_term,
     _clarity_term, _deference_term, _unwelcome_term, _grievance_term, _scar_term,
-    _garrison_term, _backlog_term, _violated_term, _cross_pressure_term)},      # v16 B38.84; B28.04; B28.08
+    _garrison_term, _backlog_term, _violated_term, _cross_pressure_term, _divergence_term)},      # v16 B38.84; B28.04; B28.08; B28.09
                            "obstacle_terms", members=obstacle_bound("host"))
 
 PROCEEDING_ROLE = "social_contest.proceeding"   # the composition row whose module supplies the `bound: module` members (registered at B24p.12)
