@@ -160,7 +160,8 @@ def test_a_failed_look_deposits_the_gating_reads_only(verb):
         return _stems(_mine(w, actor)), out
 
     failed, out = deposited("Failure")
-    assert [e.kind for e in out] == ["finding.none"], [e.kind for e in out]
+    # B26.15 (R04.c7): a failed `surveil` also emits `watcher.seen` (those present see him watch); the row's own Failure kinds, never a literal.
+    assert [e.kind for e in out] == list(VERB_TABLE[verb].emits_at("Failure")), [e.kind for e in out]
     assert {"exists", "present_at"} <= failed, failed
     assert not failed & READS, failed
     assert deposited("Success")[0] & READS, "control: a success deposits what the row observes"
@@ -352,7 +353,8 @@ def test_a_contradicted_teller_becomes_a_question():
     (q,) = _liar_questions(w)
     assert (q.source, q.referents, q.about) == ("claim_landed", (LIAR,), mine.id), q
     formed = {c.verb for c in opening_set(w.persons[LOOKER], View(LOOKER, [], w.fixtures.get("view_k")), q, w.fixtures) if c.subject == LIAR}
-    assert "surveil" in formed and not {"speak", "interview"} & formed, f"an unclassed row forms on the liar, the classed ones (`speak`, `Matter` since B25.03; `interview`, `Person` since B25.02) not on the bare question: {sorted(formed)}"
+    # B26.15 (R04.c7): `surveil` declares `Vantage` and is no longer an unclassed row; `conceal` is the unclassed row that forms on the liar here.
+    assert "conceal" in formed and not {"speak", "interview"} & formed, f"an unclassed row forms on the liar, the classed ones (`speak`, `Matter` since B25.03; `interview`, `Person` since B25.02) not on the bare question: {sorted(formed)}"
     for name, build in {"agreeing": lambda x: _caught(x, own_value=12), "untold": lambda x: _caught(x, told=False),
                         "no_own_claim": lambda x: _caught(x, own_value=None)}.items():
         ctl, _ = _world()

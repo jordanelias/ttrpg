@@ -110,7 +110,7 @@ def test_a_cohort_forms_none_of_the_individual_rows():
     q = Question("q:offer", "claim_landed", (B,), None, ((B, "Person"),))
     formed = {pid: {c.verb for c in opening_set(w.persons[pid], assemble(w.persons[pid], q, 12), q, w.fixtures)}
               for pid in (A, "p_folk")}
-    rows = set(_INDIVIDUAL_ROWS) - {"challenge", "sabotage", "forge"}
+    rows = set(_INDIVIDUAL_ROWS) - {"challenge", "sabotage", "forge", "surveil"}   # B26.15 (R04.c7): nor is `surveil`, formed only on a `Vantage` (the place its asker stands in)
     assert rows <= formed[A], rows - formed[A]
     assert not rows & formed["p_folk"], rows & formed["p_folk"]
     # B38.88 (`cohort_moves_on` shipped): a cohort forms only the roster `COHORT_MOVES`, so beside the rows the conjunct refuses it also forms none of the cast's verbs outside that roster

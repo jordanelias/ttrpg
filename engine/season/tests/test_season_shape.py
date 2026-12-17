@@ -3800,7 +3800,9 @@ def test_w6_every_named_channel_has_a_predicate_and_they_are_data():
     # B43.99 re-pin: ["post_remit"] -> ["post_remit", "reach"], THE UNIT B43.01 (a seat buys no scene; `budget_office_bonus` removed), read one sha at a time (`build_world(0)`, 2 seasons, `PYTHONHASHSEED=0`):
     # at `c32f7d2` (B43.04, the parent) `reach` admits someone on 1 of 80 events (`co_located` 80, `document_key` 25, `witness_key` 47); at `b8bb8dd` (B43.01) it admits nobody (events 47, `document_key` 17, `witness_key` 39), and
     # B43.02..B43.08 read the same. The one binding-decision event no longer wins a scene here: the U2 state above (a channel's liveness is a property of one small world's act mix), not a loss in the table.
-    assert inert == ["post_remit", "reach"], (
+    # R04.c7 re-pin (B26.15): ["post_remit", "reach"] -> ["post_remit", "surveil"]. `surveil` is a new channel and admits nobody in this world (measured: 2 seasons, seed 0, 2 `surveil` acts resolve, `surveil` admits on 0 events);
+    # `reach` fires again (a `release`'s `tenure.closed` and a `commitment.ended`: the act mix moved), the GAIN the message below names, re-pinned not reverted.
+    assert inert == ["post_remit", "surveil"], (
         f"the inert channels are {inert}, not the two this item published. `post_remit` needs an "
         "obligee standing at the seat an act was exercised through (since `17a`; before it, an "
         "office whose remit covers the emitting verb), and nobody in this world obliges. "
@@ -5827,7 +5829,9 @@ def test_w9_h79_per_change_changes_what_the_bailiffs_ledger_holds_at_the_shipped
     # [ASSUMPTION; medium; Jordan to correct; revert: seed 0, with B21.54's `issue` class dropped.]
     # R04.c6/1 (B22.08, B22.13: `move`, `migrate` and `train` are drawn, so the act mix moved again) RE-TRACED, seed 1 -> 0, by the same sweep (seeds 0..5, 2 seasons, `PYTHONHASHSEED=0`, run once,
     # not kept): the existence claim holds at 0, 2, 3, 4 and 5 and fails at 1 (Carin under `per_change` too); the first is taken. [ASSUMPTION; medium; Jordan to correct]
-    s = _h79_bailiff_subjects(seed=0)
+    # R04.c7 (B26.01..B26.18: the act mix moved again) RE-TRACED, seed 0 -> 5, by the same sweep (seeds 0..7, 2 seasons, `PYTHONHASHSEED=0`, this file's `notice_off` arm, run once, not kept): the existence claim holds at 5
+    # and fails at the rest; the first is taken. [ASSUMPTION; medium; Jordan to correct]
+    s = _h79_bailiff_subjects(seed=5)
     assert {HL.CARIN, HL.BAILIFF} <= s["actor"] - s["per_change"], s
     assert s["per_change"] - s["actor"], s
 
@@ -6778,8 +6782,10 @@ def test_wa_a_planted_claim_removes_transfer_and_a_larger_one_leaves_it():
         "which is the control this arm exists to run")
     # B25.06 (S2B §1): AND `utter x Hh` JOINS, BY CONSTRUCTION -- `utter`'s typed cell is `own_ledger` of `subject` (named `holds`), so the planted claim on `Hh` is
     # something he holds and can say (`said`), where the base ledger held none on it. It is the one row whose cell reads the plant as a held claim, not its value.
-    assert full_granary == base | {("utter", "Hh")}, (
-        f"a satisfying claim changed the option set beyond the held claim's utterance: {sorted(full_granary ^ (base | {('utter', 'Hh')}))}")
+    # B26.07 (R04.c7): AND `create_record x Hh` JOINS BESIDE IT, BY THE SAME CONSTRUCTION -- its computed cell names the same `own_ledger` `holds` conjunct on `subject` (a writer holds a claim on what he writes about).
+    joined = {("utter", "Hh"), ("create_record", "Hh")}
+    assert full_granary == base | joined, (
+        f"a satisfying claim changed the option set beyond the held claim's utterance and its account: {sorted(full_granary ^ (base | joined))}")
 
 
 def test_wa_the_fold_and_the_person_read_the_same_cell_with_opposite_polarities():
@@ -7316,8 +7322,12 @@ def test_wc_the_fold_binds_what_the_person_bound(monkeypatch):
     # v10 CP-T03-09 ADDED `capture` BESIDE THEM, FOR THE SAME REASON: `remit:dispatch` and `p_low` holds no office.
     # B23.04 ADDED `seize_place` (`remit:issue`, as `seize` is) FOR THE SAME REASON: its one `remit:` alternative and `p_low` holds no office.
     # B21b.11 and B21b.16 ADDED `declare` (`remit:dispatch`) AND `retain` (`remit:confer`) BESIDE THEM, FOR THE SAME REASON: each has one `remit:` alternative and `p_low` holds no office.
+    # v12 B26.13 / B26.15 (R04.c7): a row that reports a conclusion (`CONCLUDING_VERBS`, read off its `emits:`) forms only where his own claims name a doer, and `p_low` holds none; a row declaring the
+    # occasion-only class `Vantage` (`surveil`) forms only on the place its asker stands in, which this question does not stamp. DERIVED FROM THE ROWS' OWN COLUMNS, never from a verb name.
+    from ..data.verbs import CONCLUDING_VERBS, VANTAGE_CLASS
+    WALK_LEDGER: frozenset = frozenset(CONCLUDING_VERBS) | frozenset(v for v, r in VERB_TABLE.items() if r.referent_class == VANTAGE_CLASS)
     WALK_EXCLUDES: frozenset = (frozenset({"march", "raze", "capture", "declare", "retain", "conspire", "seize_place"}) | WALK_REMIT | WALK_NAMED | WALK_WARRANT
-                                | WALK_HELD)
+                                | WALK_HELD | WALK_LEDGER)
     cands = [c for c in decision.opening_set(p, v, q, w.fixtures)
              if VERB_TABLE[c.verb].requires_typed is not None]
     assert {c.verb for c in cands} == all_typed - WALK_EXCLUDES, (
@@ -7370,7 +7380,10 @@ def test_wc_the_fold_binds_what_the_person_bound(monkeypatch):
     import dataclasses
     from ..decision.options import DOCKET_PREDICATES
     duke.ledger.append(Claim("c_wc_docketed", duke.id, "rec_wc_dock", sorted(DOCKET_PREDICATES)[0], True, 0, "firsthand", 100, "own"))
-    q = dataclasses.replace(q, about="c_wc_docketed")
+    # v12 B26.11 (R04.c7): `seize` declares `Warranted` and forms on that stamp alone (`world_q.papers_warranted`), so the duke's question carries it on `Hh` for the walk of its binding (this walk is about
+    # BINDING, not formation; the warrant above stays the held one the fold reads).
+    from ..data.verbs import WARRANTED_CLASS
+    q = dataclasses.replace(q, about="c_wc_docketed", classes=q.classes + (("Hh", WARRANTED_CLASS),))
     remit = [c for c in decision.opening_set(duke, View(duke.id, [], w.fixtures.get("view_k"), q),
                                              q, w.fixtures) if c.verb in WALK_REMIT | WALK_WARRANT]
     assert {c.verb for c in remit} == WALK_REMIT | WALK_WARRANT, sorted({c.verb for c in remit})
@@ -7397,7 +7410,7 @@ def test_wc_the_fold_binds_what_the_person_bound(monkeypatch):
     _hold_works(w, p, "works", {"plan": "harbour", "at": "Hh"}, rec_id="rec_wc_harbour")
     qh = Question("q:wc_held", "need", ("rec_wc_held", "rec_wc_hearth", "rec_wc_harbour"),
                   classes=tuple(pair for rid in ("rec_wc_held", "rec_wc_hearth", "rec_wc_harbour") for pair in world_q._class_pairs(w, rid))      # B25.15: both pairs, `_stamped`'s
-                  + (("rec_wc_held", "Damning"),),      # v12 B26.10: `destroy_record` forms only on a `Damning` paper (`world_q.papers_damning`); this walk is of BINDING, so the held document rides that class too
+                  + (("rec_wc_held", "Damning"), ("rec_wc_held", "Paper")),      # v12 B26.10: `destroy_record` forms only on a `Damning` paper (`world_q.papers_damning`), and B26.09's `forge` on a `Paper` (`papers_held`); this walk is of BINDING, so the held document rides both classes too
                   works=(("rec_wc_harbour", "harbour"), ("rec_wc_hearth", "hearth")))
     held_walk = [c for c in decision.opening_set(p, View(p.id, [], sink.get("view_k"), qh), qh, sink)
                  if c.verb in WALK_HELD]
@@ -7910,7 +7923,8 @@ def test_wb_a_refusals_reads_land_as_a_claim_that_contradicts_and_the_candidate_
     # B25.06 (S2B §1): AND ONE IS ADDED, BY CONSTRUCTION -- `utter` on the question's referent, whose typed cell is `own_ledger` of `subject` (named `holds`): the
     # refusal's deposit is a claim he now holds and can say, where he held none before. Only `utter` may be added, and only on `S`.
     added = sorted((c.verb, c.subject) for c in after if c not in before)
-    assert added == [("utter", "S")], added
+    # B26.07 (R04.c7): AND `create_record` ON THE SAME REFERENT, by the same `own_ledger` `holds` conjunct (a writer holds a claim on what he writes about).
+    assert added == [("create_record", "S"), ("utter", "S")], added
     assert dropped == ["exchange", "transfer"] and len(after) == len(before) - 2 + len(added), (
         f"{len(before)} -> {len(after)} candidates, dropped {dropped}. Exactly the two Candidates "
         "reading `stores(from, kind) >= amount` should go — a larger drop means the deposit "
