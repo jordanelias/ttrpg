@@ -9492,6 +9492,19 @@ rows:
     cite:      "R03.in PR #712, Phase 4 terminal critique (the third finding); `engine/season/loop/calendar.py` (the due test, B36.09); `engine/season/tests/test_sc01_fired_slot.py::test_due_date_in_the_past_fires_once` (checks flags and event counts only). REPAIR NOTE (R04.c3j/2): `test_sc01_fired_slot.py::test_an_overdue_date_asks_its_bench_on_the_tick_it_fired` plants a convened Date whose barrier never ran, fires it late and reads the bench question -- red with the key `due_at` (run once, the old read restored by monkeypatch), green with `fired_tick`. The realm holds no overdue Date, so no realm hash moves on it. NOT STORED ON THE DATE: the third sweep arm adds a key to every Date in the hash."
     source:    "R03.in close, 2026-12-16; needs_jordan: false (a defect of one reader against a contract it states, closes at CLAUDE.md 0's test 5 for its owner)"
 
+  - id:        H-1182
+    tier:      1
+    hole:      "THE ARM-OFF CONTROL REALM RAISES IN MASS BATTLE AT SEED 2. `build_realm(2, fixtures=DEFAULT_FIXTURES.sweep('task_draw_arm', 'off'))` then `populated.run(1, 2, w=w)` (and at two seasons) raises `ValueError: Unit (shape=Line, tier=3) at anchor (195, 0) places a cell at (195,387) outside the 387x387 battlefield; move the anchor inward so the formation fits.` from `modules/mass_battle/hierarchy/units.py` `__post_init__`, reached through `loop/resolve.py::_contest` -> `seam/wrappers/mass_battle.py::resolve` -> `massbattle.resolve_field` -> `_oob_unit`. The shipped arm at seed 2 (one and two seasons) and the arm-off arm at seeds 0 and 1 complete. `test_task_draw.py::test_task_draw_arm_off_reproduces_the_pinned_hash` iterates the pins in seed order, so it raises at (2, 1) whatever `_realm_goldens.ARM_OFF` holds, and the two seed-2 values were not re-recorded at S-R03's close. REPRODUCTION: `PYTHONHASHSEED=0 python3.11` on `main` at `7c628262` (the realm read at python 3.11, CI's interpreter)."
+    kind:      "MECHANISM"
+    owner:     "R04.c5 / R09.mb (the mass-battle order of battle: `modules/mass_battle/orderofbattle.py` `build_unit`, `armies.py` `build_army`), the likely owner; found at S-R03's close while re-recording the stored realm pins. Not bisected."
+    grade:     "measured"
+    default:   "none: the control arm cannot be read at seed 2, so its two pins there are stale"
+    site:      "`modules/mass_battle/massbattle.py` `_oob_unit`; `modules/mass_battle/hierarchy/units.py` `__post_init__`"
+    sweep:     ["clamp the anchor to the field when an army is mustered", "the order of battle places a Line of tier 3 by its width", "the arm-off realm does not field this army at seed 2"]
+    unblocks:  "`ARM_OFF[(2, 1)]` and `ARM_OFF[(2, 2)]` re-recorded; `test_task_draw_arm_off_reproduces_the_pinned_hash` readable"
+    cite:      "S-R03 close, 2026-12-17: the pin-recording run (`record_pins`, four of the six arm-off worlds complete)."
+    source:    "S-R03 close, 2026-12-17; needs_jordan: false (a defect of the mass-battle muster against the field it places units on)"
+
   - id:        H-1201
     tier:      1
     hole:      "TWO OF B34'S GATE ARMS STILL READ UNMET ON TODAY'S TREE: a person unheard at build of a goal-named seat's holder never learns it in two seasons (gate 3, 'learns later'), and persons are still named through a classed referent outside the closure, each on a `need` question (gate 1)."
