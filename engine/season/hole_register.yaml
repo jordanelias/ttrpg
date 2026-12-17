@@ -9188,7 +9188,7 @@ rows:
     sweep:     []
     unblocks:  "B27.13, B27.18, B27.26, B33.51, B44.02, B27.28 and the realm lines of R04.c3j"
     cite:      "MEASURED 2026-12-16 at R04.c3j/2 on 64d3c1d..d70eaa3, PYTHONHASHSEED=0, `aperture 2 --seeds 0 1 2`: `determine elig 8/0 formed 0`; event kinds containing matter/docket/ruling/case/disposal: one `case.unauthorized` at seed 0, none at seeds 1 and 2."
-    source:    "workplan v16 R04.c3j/2 producers' receipts; needs_jordan: yes, framed: should one jarl be able to prosecute across the whole of the Western Highlands (a later `scope:` line on offices.yaml:560, as the church seats have): more trials, but one man's reach. Coordinator ruling for the rest: the scope is NOT widened (plan part3:54, part4:230)"
+    source:    "workplan v16 R04.c3j/2 producers' receipts; RULED by Jordan 2026-12-17: yes, one jarl may prosecute across the whole of the Western Highlands. Built as `scope: {duchy: Varfell}` on `off_senior_jarl_west` (offices.yaml; [ASSUMPTION; medium; Jordan to correct]: the Highlands read as the Varfell duchy). The needs_jordan question is closed; the rest of the row is unchanged: the court chain's feeds (B28.36, B51.20) are still unbuilt, so no trial opens yet. Coordinator ruling for the rest: the scope of the other rows is NOT widened (plan part3:54, part4:230)"
 
   - id:        H-1641
     tier:      1

@@ -566,6 +566,7 @@ seats:
     modifier:   minor   # B05.23, T13 edit 5: a bench seat (`off_king`'s note)
     conferral:  elected
     revocation: rung_above_same_faction
+    scope:      {duchy: "Varfell"}   # B24a.04: Jordan's ruling (2026-12-17, H-1601): one jarl may prosecute across the whole of the Western Highlands. [ASSUMPTION; medium; Jordan to correct; revert: no `scope:` key -- the Highlands read as Varfell, the duchy the jarls' territories (T4, T11, T12, T13) hang off]
     holder:     "NPC-073"
     obligees:   []
     source:     "faction_politics_v30.md; ED-637 rename to Björn Holdar"
