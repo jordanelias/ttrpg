@@ -502,6 +502,8 @@ def run_grid(parent, treatment, seeds, mirror, seasons: int, opening=None, rerun
     the `mirror` (the parent's dials over `mirror`, a disjoint seed set). A treatment figure is MOVED only if it differs from the parent's mean by
     more than the parent's mean differs from the mirror's. With `occasion` the parity reading (`parity`) follows, T being the treatment arm.
     Returns `{arm: {seed: (figures, hash)}}`, and a `void` key when the run is void."""
+    if seasons < 1:
+        raise ValueError(f'a grid plays at least one season, got {seasons}')
     if set(seeds) & set(mirror):
         raise ValueError(f'the mirror seeds {sorted(mirror)} must be disjoint from {sorted(seeds)}')
     arms = {'null': ([], seeds), 'parent': (parent, seeds), 'treatment': (treatment, seeds), 'mirror': (parent, mirror)}
@@ -521,6 +523,7 @@ def run_grid(parent, treatment, seeds, mirror, seasons: int, opening=None, rerun
     out(f'\n{"RUN VOID: " + void if void else "null arm: hash printed for every seed" + (" and equal to the opening hash" if opening else " (no opening hash given to compare)")}')
     figs = {k: None for a in arms for v in got[a].values() for k in v[0]}              # every figure any run read, in first-seen order: a kind no run of an arm opened on reads 0 there
     keys = [k for k in figs if not any(isinstance(v[0].get(k), str) for a in arms for v in got[a].values())]
+    keys.sort(key=lambda k: list(READINGS).index(k.partition('.')[0]))                  # stable: each reading's figures stay together, in first-seen order
     mean = {a: {k: statistics.fmean(v[0].get(k, 0) for v in got[a].values()) for k in keys} for a in arms}
     out(f'\n{seasons} season(s); seeds {list(seeds)}, mirror {list(mirror)}; figures are arm means (the mirror\'s over its own seeds)')
     out(f'{"figure":<34}{"null":>10}{"parent":>10}{"treatment":>11}{"mirror":>10}{"T-P":>9}{"P-M":>9}  moved')
