@@ -9172,6 +9172,17 @@ CONCLUDING_KINDS = STRIFE_KINDS["concludes"]
 # contested settlement, which a later act may reopen), a Failure is no terminal move, and a kind whose verb resolves with no roll (`degree` `None`)
 # concludes nothing and is the verb owner's to make roll.
 CONCLUDING_DEGREES = (DEGREE_LABEL[Degree.SUCCESS], DEGREE_LABEL[Degree.OVERWHELMING])
+COVENANT_OFFERED_KIND = "covenant.offered"
+
+
+def concludes_when_eligible(w: World, e) -> bool:
+    """B38.60's ELIGIBILITY CLAUSE, THE ONE PREDICATE `flows_in` reads beside the drawn degree (`Move.terminal`): an Event of any kind other than `covenant.offered` is eligible as it stands; a `covenant.offered` is
+    eligible only where the covenant Record its Event names (a `change` subject that is a Record) has `covenant_in_force` above 0 AT THE READING -- both parties hold a live `commit` on its terms. An offer
+    nobody has accepted, or one a party has since released, is a tender and not a settlement, so it closes no strand. The harness's `terminal_for` is the kind-and-code test passed to `flows_in` and
+    is not a second reading of this: the clause sits in `flows_in`, so every caller reads it. STATED LIMIT: strands and commitments are read live and stored nowhere, so the clause reads the
+    commitments as they stand when asked, not as they stood when the offer was made (a strand reads concluded while the covenant holds and open again when a party releases). [ASSUMPTION; medium; Jordan to
+    correct; revert: drop the clause (this function and its call in `flows_in`).]"""
+    return e.kind != COVENANT_OFFERED_KIND or any(covenant_in_force(w, c.subject) > 0 for c in e.changes)
 # Every kind a strand can open on in the world reading, one list: the `opens` kinds, then the openers above (the
 # harness's route check reads it, so an opener added here cannot be left out of the check).
 OPENING_KINDS = (*sorted(OPENS_KINDS), OPENING_MARCH_KIND, OPENING_DEATH_KIND, *CONTENT_OPENING_KINDS)
@@ -9663,7 +9674,7 @@ def flows_in(w: World, terminal: Optional[Callable] = None) -> Flows:
         content_opens = bool(prior)
         opening = opens or content_opens
         m = Move(e.id, i, e.kind, a.actor if a is not None else None, refs, None, opening,
-                 bool(term(e, a)) and not opening and e.degree in CONCLUDING_DEGREES)
+                 bool(term(e, a)) and not opening and e.degree in CONCLUDING_DEGREES and concludes_when_eligible(w, e))
         s0 = _attach(rd, live, m, rule)
         if s0 is None:
             if prior is not None:
