@@ -114,7 +114,7 @@ import inspect
 import math
 import statistics
 
-from ..data.rosters import DRAWN, FIELD_CASUALTY_MODELS, LOST, OCCASION_ANSWERS, WON, band_reached
+from ..data.rosters import DRAWN, FIELD_CASUALTY_MODELS, LOST, OCCASION_ANSWERS, OCCASION_NARROWS, WON, band_reached
 from ..data.verbs import VERB_TABLE
 from ..decision import choose as CH
 from ..loop.driver import SeasonDriver, resolvable_verbs
@@ -173,7 +173,7 @@ def _resolve_arm(arm) -> tuple:
       a `str`     the shipped form, a `field_casualty_model` value (what `ARMS` holds), resolved to
                   `({'field_casualty_model': arm}, {})`;
       a list      B51.13: any list of `(fixture, value)` sweeps, applied in order (a name twice: the later
-                  wins), resolved to `({name: value, ...}, {})`; the dial set `GRID` reads; or
+                  wins), resolved to `({name: value, ...}, {})`; the dial set `run_grid` reads; or
       a mapping   `{'fixtures': {name: value}, 'build': {kwarg: value}}`, either key optional.
 
     Builds no world. A `build` key outside `BUILD_KWARGS`, or a key of the mapping other than the
@@ -332,6 +332,8 @@ def occasion_row(name: str, mode: str):
     (`choose.occasion_of`), so it is edited in place and put back in its order in `finally`; nothing else reads it mid-run."""
     if name not in OCCASION_ANSWERS:
         raise ValueError(f'no occasion_answers row {name!r}; rows: {sorted(OCCASION_ANSWERS)}')
+    if name in OCCASION_NARROWS:
+        raise ValueError(f'occasion_answers row {name!r} narrows formation (`OCCASION_NARROWS`, read at import): an edit here would not reach it, so C and P would not be what the parity reading assumes')
     if mode not in ('absent', 'shipped', 'placebo'):
         raise ValueError(f'row mode is absent, shipped or placebo, got {mode!r}')
     saved = list(OCCASION_ANSWERS.items())
@@ -346,7 +348,7 @@ def occasion_row(name: str, mode: str):
         OCCASION_ANSWERS.update(saved)
 
 
-class Run(collections.namedtuple('Run', 'w seasons t0 law split first hash rec')):
+class Run(collections.namedtuple('Run', 'w seasons t0 law split first hash rec built_holds')):
     """One finished world: `t0` its tick at build, `law` `constitution_in_force` after each season, `split` the chooser's draw tally,
     `first` `(person, verb, on the stamped id)` per deliberation of a stamped person, `hash` `World.content_hash()`, `rec` `arc.threads_watch`'s record (B51.14)."""
 
@@ -359,6 +361,7 @@ def play(arm, seed: int, seasons: int, occasion=None, row: str = 'shipped') -> R
     w = build_realm(seed, **build)
     _sweep(w, fixtures)
     t0, split, first, law, rec = w.tick, DS.new_split(), [], [], []
+    built_holds = tuple(t for t in w.tenures if t.kind == 'hold' and t.object in w.offices)       # B51.13: `r_seats` counts a seat whose holder differs from the build's
     note = ARC.threads_watch(w, rec)
 
     def watch(p, q, ranked, terms, sampled):
@@ -375,7 +378,7 @@ def play(arm, seed: int, seasons: int, occasion=None, row: str = 'shipped') -> R
         for _ in range(seasons):
             d.season(ch, question=None, contest_max_depth=w.fixtures.get('contest_max_depth'))
             law.append(world_q.constitution_in_force(w))
-    return Run(w, seasons, t0, law, split, first, w.content_hash(), rec)
+    return Run(w, seasons, t0, law, split, first, w.content_hash(), rec, built_holds)
 
 
 def _holders(w) -> dict:
@@ -411,9 +414,10 @@ def r_parties(r: Run) -> dict:
 
 
 def r_seats(r: Run) -> dict:
-    """Seat-change rate: seats on which a `hold` edge opened after the build, of all seats."""
+    """Seat-change rate: seats held, after the run, by someone who did not hold them at the build, of all seats (a hold's `since` cannot tell: a season-1 hold and a seeded one both read tick 0)."""
     w = r.w
-    changed = {t.object for t in w.tenures if t.kind == 'hold' and t.object in w.offices and t.since > r.t0}
+    held_at_build = {(t.object, t.subject) for t in r.built_holds}
+    changed = {t.object for t in w.tenures if t.kind == 'hold' and t.object in w.offices and (t.object, t.subject) not in held_at_build}
     head = world_q.realm_head_seat(w)
     return {'seats.changed': len(changed), 'seats.total': len(w.offices),
             'seats.rate': len(changed) / len(w.offices) if w.offices else 0.0,
@@ -440,14 +444,9 @@ def r_law(r: Run) -> dict:
 
 
 def r_arc(r: Run) -> dict:
-    """Arc share: B51.14's `harness/arc.py::threads(w)`, where it is built; where it is not, the reading says so and nothing stands in for it."""
-    f = getattr(ARC, 'threads', None)
-    if f is None:
-        return {'arc.share': 'n/a (B51.14 not built)'}
-    v = f(r.w, r.rec)
-    if not isinstance(v, collections.abc.Mapping):
-        return {'arc.share': v}
-    return {'arc.' + k: (sum(x.values()) if isinstance(x, collections.abc.Mapping) else x) for k, x in v.items()}      # a tied-pair table reads as its total
+    """The threads reading: B51.14's `harness/arc.py::threads(w, rec)` over the chooser record `play` filled; a tied-pair table reads as its total."""
+    v = ARC.threads(r.w, r.rec)
+    return {'arc.' + k: (sum(x.values()) if isinstance(x, collections.abc.Mapping) else x) for k, x in v.items()}
 
 
 def r_power(r: Run) -> dict:
@@ -495,17 +494,12 @@ def bands(f: dict) -> list:
     return [f"too little strife: {'; '.join(little)}" if little else 'not too little', f"too much: {'; '.join(much)}" if much else 'not too much']
 
 
-#: The seed-sequence error, the one mark a null arm cannot carry (`play` is the same call in every arm).
-class VoidRun(Exception):
-    """A null arm printed a hash other than the opening one, or a different one on a rerun in the same process."""
-
-
 def run_grid(parent, treatment, seeds, mirror, seasons: int, opening=None, rerun_null: bool = False, occasion=None, out=print) -> dict:
     """THE FOUR ARMS: `null` (the shipped dials; its hash per seed is printed and, against `opening` `{seed: hash}`, checked: a mismatch, or a
     different hash on a rerun in the same process, voids the run), `parent` (the dial set before the flip) and `treatment`, each over `seeds`, and
     the `mirror` (the parent's dials over `mirror`, a disjoint seed set). A treatment figure is MOVED only if it differs from the parent's mean by
     more than the parent's mean differs from the mirror's. With `occasion` the parity reading (`parity`) follows, T being the treatment arm.
-    Returns `{arm: {seed: (figures, hash)}}`, and a `void` key when the run is void."""
+    Returns `{arm: {seed: (figures, hash, first)}}`, and a `void` key when the run is void."""
     if seasons < 1:
         raise ValueError(f'a grid plays at least one season, got {seasons}')
     if set(seeds) & set(mirror):
@@ -520,8 +514,9 @@ def run_grid(parent, treatment, seeds, mirror, seasons: int, opening=None, rerun
                 got['void'] = f'null seed {s} printed two hashes on a rerun'
             got[name][s] = (read(r), r.hash, r.first)
             out(f'  {name:<9} seed {s}: hash {r.hash}')
-    void = got.get('void') or next((f'null seed {s} hash {got["null"][s][1]} is not the opening {h}' for s, h in (opening or {}).items()
-                                    if s in got['null'] and got['null'][s][1] != h), None)
+    void = got.get('void') or next((f'null seed {s} hash {got["null"][s][1]} is not the opening {opening[s]}' for s in seeds
+                                    if opening and s in opening and got['null'][s][1] != opening[s]), None) \
+        or next((f'null seed {s} has no opening hash to compare (--opening names {sorted(opening)})' for s in seeds if opening and s not in opening), None)
     if void:
         got['void'] = void
     out(f'\n{"RUN VOID: " + void if void else "null arm: hash printed for every seed" + (" and equal to the opening hash" if opening else " (no opening hash given to compare)")}')

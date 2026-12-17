@@ -103,3 +103,17 @@ def test_the_lapse_reaches_the_slot_and_the_stamp_and_none_leaves_both_as_they_w
         held[arm] = (sum(len(v) for v in slots.values()) + len(grouped), W.flow_stakes_within(w, p, flows))
     assert held["none"] == held["not yet"] and held["none"][0] == 1 and held["none"][1], held     # the control: shown, and stamped
     assert held["lapsed"] == (0, ()), held                                                  # lapsed: it holds no slot and stamps nothing
+
+
+def test_the_entry_draws_strand_level_stops_counting_a_lapsed_strand(monkeypatch):
+    """`open_strands_between` (the `strands` level of `entry_ending`'s tension pool, `entry_draw` shipped on) is the one reader that carries a lapse into shipped play: a strand
+    between two factions counts while it is only dormant, and not once it has lapsed (the two factions are stand-ins, `test_strife_flows`' precedent)."""
+    monkeypatch.setattr(W, "faction_of", lambda w_, x: {"p_high": "fac_a", "p_low": "fac_b"}.get(x))
+    w, s = _arrested()
+    w.fixtures = w.fixtures.sweep("strand_lapse", LAPSE)
+    w.tick = 1 + 10 * LAPSE
+    assert W.open_strands_between(w, "fac_a", "fac_b") == 1                          # a live detain holds it: dormant, not lapsed, still counted
+    next(t for t in w.tenures if t.id == "t_det").until = 2
+    assert _state(w, s) == "lapsed" and W.open_strands_between(w, "fac_a", "fac_b") == 0
+    w.fixtures = w.fixtures.sweep("strand_lapse", None)                              # the control: at None the same strand counts again
+    assert W.open_strands_between(w, "fac_a", "fac_b") == 1

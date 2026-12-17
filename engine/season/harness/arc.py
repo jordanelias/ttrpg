@@ -556,7 +556,8 @@ def threads_watch(w, rec: list):
         if len(ranked) < 2 or not sampled:
             return
         r = CH.deciding_term(ranked, terms, sampled[0], CH.own_temperature(p, w.fixtures))
-        rec.append((p.id, w.tick, sampled[0].verb, sampled[0].subject, r, (ranked[0].verb, ranked[1].verb)))
+        for i, c in enumerate(sampled):     # a deliberation can return several acts (the budget slices `sampled`): each reads the deliberation's decider; only the first is its lead
+            rec.append((p.id, w.tick, c.verb, c.subject, r, (ranked[0].verb, ranked[1].verb), i == 0))
     return watch
 
 
@@ -608,7 +609,9 @@ def threads(w, rec=None) -> dict:
     rulers = {t.subject for s in w.offices if (t := WQ.hold_force(w, s)) is not None}
     tied: Counter = Counter()
     tied_rulers: Counter = Counter()
-    for p, _, _, _, r, pair in rec or ():
+    for p, _, _, _, r, pair, lead in rec or ():
+        if not lead:
+            continue
         if r["margin"] is not None and r["margin"] <= EPS_TIE:
             key = tuple(sorted(pair))
             tied[key] += 1
