@@ -728,27 +728,27 @@ DEFAULT_FIXTURES = Fixtures(
     # [ASSUMPTION; medium; Jordan to correct; revert: `body_mend: False`]
     # [JUSTIFIED: engine/season/hole_register.yaml H-211 -- `site: Fixtures body_mend`; the source ships the arm `False` and the signed step's form, so the arm is injected at the control and swept False / True]
     body_mend=True,                    # `H-211`, swept False (control) / True (SHIPPED, R04.c2d B37p.05)
-    # B12b.35 (`07_SE_population_census` §4 (a), closes H-305): THE BODY LOSS IS PER HEAD. `"per_cohort"` is THE CONTROL, SHIPPED: `subsist`'s loss is today's
-    # `body_step x units short` (the Partial band's magnitude), however heavy the cohort. `"per_head"` is the arm: that magnitude is divided by the eater's
+    # B12b.35 (`07_SE_population_census` §4 (a), closes H-305): THE BODY LOSS IS PER HEAD. `"per_cohort"` is THE CONTROL: `subsist`'s loss is `body_step x units short`
+    # (the Partial band's magnitude), however heavy the cohort. `"per_head"` is the arm, SHIPPED (B98.31): that magnitude is divided by the eater's
     # weight (`body_step x units // weight`), so a weight-20 cohort short the same per head loses what a weight-2 one does. At the shipped weight 2 the arm
-    # halves every loss, so `body_step` is re-read at CR-22 under it (B12b.44). The flip is B98's.
+    # halves every loss, so `body_step` is re-read at CR-22 under it (B12b.44).
     # [ASSUMPTION; medium; Jordan to correct; revert: `hunger_loss: "per_cohort"`]
     # [JUSTIFIED: engine/season/hole_register.yaml H-49 -- `site: ` none (the row is `(Person, weight)`, absent); the source ships the arm `per_cohort` and the divisor's form, so the arm is injected at the control and swept per_cohort / per_head]
-    hunger_loss="per_cohort",          # `H-49`, swept per_cohort (control, SHIPPED) / per_head
+    hunger_loss="per_head",            # `H-49`, swept per_cohort (control) / per_head (SHIPPED, B98.31)
     # B12b.36 (`07_SE_population_census` §4 (b), (c); closes CR-08's falling half): A STARVING COHORT THINS BEFORE IT DIES. `famine_loss` is the share of a cohort's
     # weight, in thousandths, that it loses each season its body stands under `band_floors.body.withdrawal_only` (at least one head, never below weight 1), written
     # at MATTER as `weight.changed` caused by the body write; 0 is THE CONTROL, SHIPPED: no read of the floor, no write, and a cohort dies at body 0 as before.
-    # Under it a cohort dies at body 0 only at weight 1. The flip is B98's.
+    # Under it a cohort dies at body 0 only at weight 1. B98.31 read 250 and 500 over four seasons at seeds 0 to 2 and no cohort stood under the floor (no `weight.changed`), so it stays 0 (`H-1354`).
     # [ASSUMPTION; medium; Jordan to correct; revert: `famine_loss: 0`]
     # [JUSTIFIED: engine/season/hole_register.yaml H-49 -- `site: Fixtures famine_loss`; the source ships the arm 0 and the form of the write, so the arm is injected at the control and swept 0 / 250 / 500]
     famine_loss=0,                     # `H-49`, swept 0 (control, SHIPPED) / 250 / 500
     # B12b.38 (`07_SE_population_regrowth_B` (a)-(c); closes CR-08's rising half): A FED, HOUSED, QUIET COHORT REGROWS. `regrow_seasons` is how many quiet, fed seasons a
     # housed cohort waits before it grows by one head: `loop/matter.py`'s bodies clock writes `weight.changed` (+1) for a cohort at full body, fed in full this season,
     # with room in its home (`world_q.population` under `world_q.capacity`) and no `body.changed` or `weight.changed` on it for that many seasons
-    # (`world_q.quiet_since`). 0 is THE CONTROL, SHIPPED: no read, no write, the season is today's. The flip is B98's.
+    # (`world_q.quiet_since`). 0 is THE CONTROL: no read, no write, the season is today's. 4 is SHIPPED (B98.31, drafted on the readings; 4 against 8 is Jordan's content, `H-1354`).
     # [ASSUMPTION; medium; Jordan to correct; revert: `regrow_seasons: 0`]
-    # [JUSTIFIED: engine/season/hole_register.yaml H-49 -- `site: Fixtures regrow_seasons`; the source ships the arm 0 and the form of the write, so the arm is injected at the control and swept 0 / 1 / 2]
-    regrow_seasons=0,                  # `H-49`, swept 0 (control, SHIPPED) / 1 / 2
+    # [JUSTIFIED: engine/season/hole_register.yaml H-49 -- `site: Fixtures regrow_seasons`; the source ships the arm 0 and the form of the write, so the arm is injected at the control and swept 0 / 4 / 8 (1 and 2 run away, f5 D-25)]
+    regrow_seasons=4,                  # `H-49`, swept 0 (control) / 4 (SHIPPED, B98.31) / 8
     # v9 IN-34 FORCE-BODIES (#457 D2, answered [medium; Jordan to correct]: ageing and illness are in
     # scope, a HAZARD READER only, rates swept). The hazard is `world_q.body_hazard`, a Query over
     # `Person.born` (ID-13: never a stored value); MATTER's bodies pass draws against it.

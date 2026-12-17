@@ -154,7 +154,7 @@ def _seasons(w: World, seasons: int) -> dict:
 
 
 def _arm(draw: bool, **rows):
-    f = X1.sweep("hunger_severity_draw", draw)
+    f = X1.sweep("hunger_severity_draw", draw).sweep("hunger_loss", "per_cohort")     # B98.31: these plants read the fall as `body_step x units short`, the control arm
     for name, value in rows.items():
         f = f.sweep(name, value)
     return f

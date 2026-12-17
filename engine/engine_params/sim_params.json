@@ -54345,11 +54345,11 @@
     {
       "key": "engine.season.settings.hunger_loss",
       "name": "hunger_loss",
-      "value": "per_cohort",
+      "value": "per_head",
       "kind": "other",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "`H-49`, swept per_cohort (control, SHIPPED) / per_head",
+      "note": "`H-49`, swept per_cohort (control) / per_head (SHIPPED, B98.31)",
       "citation": null,
       "citation_grade": null
     },
@@ -54367,11 +54367,11 @@
     {
       "key": "engine.season.settings.regrow_seasons",
       "name": "regrow_seasons",
-      "value": 0,
+      "value": 4,
       "kind": "scalar",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "`H-49`, swept 0 (control, SHIPPED) / 1 / 2",
+      "note": "`H-49`, swept 0 (control) / 4 (SHIPPED, B98.31) / 8",
       "citation": null,
       "citation_grade": null
     },
