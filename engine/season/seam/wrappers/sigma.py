@@ -1730,7 +1730,7 @@ def _grievance_term(fx: Any, facts: dict) -> dict:
 
 def _scar_term(fx: Any, facts: dict) -> dict:
     """`scar`: a wrong his scars sharpen is harder still (OBS §2 member 17; B28.05, S1-D §2): `grievance_step x` what his scars add to the size of the wrong (`facts["scar"]`,
-    `_grievance_of`). ONE STEP FOR BOTH MEMBERS: they part one quantity. Not listed at `grievance_step` 0, nor at `scar_weight_shift` 0 (the control, which ships; `grievance_step` ships 0.5)."""
+    `_grievance_of`). ONE STEP FOR BOTH MEMBERS: they part one quantity. Not listed at `grievance_step` 0, nor at `scar_weight_shift` 0 (the control; it ships 0.5 since R02.ch, so `scar` is non-zero in the shipped realm; `grievance_step` ships 0.5)."""
     return _weighing("scar", float(facts.get("scar") or 0.0), fx.get("grievance_step"))
 
 

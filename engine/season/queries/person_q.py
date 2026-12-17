@@ -1876,7 +1876,7 @@ def _scar_shifted(p: Person, shift: float, hold: str = _CONTROL_SCAR_HOLD, mass:
     is shared among the held pursuits that have NOT reached the threshold in proportion to their
     own weights, so a person's total weight is conserved. Where every held pursuit (at `hold` `primary`, every primary) is at the
     threshold, the most-scarred gives its share to the least-scarred (`_most_to_least_scarred`), not skipped.
-    `shift` is `Fixtures.scar_weight_shift`; `0` -- the shipped control -- returns `p.pursuits`
+    `shift` is `Fixtures.scar_weight_shift`; `0` -- the control (the fixture ships 0.5 since R02.ch) -- returns `p.pursuits`
     itself, so the arm at its control is the unmodified read by construction.
 
     Person-side, no World (AX-2). Keys keep `p.pursuits`' own order, which `to_axes` sums in."""

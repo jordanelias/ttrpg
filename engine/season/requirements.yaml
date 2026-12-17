@@ -311,14 +311,13 @@ rows:
         expects: "seeds 0-2 differ after a common prefix; the same seed twice is one sequence"
         holds: "yes"
         reading:
-          tree: "caacde342474d73311a799a12194e9b514fc6fa1"
-          date: "2026-11-21"
+          tree: "14b4c028e385ab4cfa8eb6e49ae48f15cb3678fa (main b0266f15, S-R02 close)"
+          date: "2026-12-17"
           seed: "0, 1, 2"
           seasons: 1
-          line: "4 passed, 8 deselected in 64.76s (0:01:04)"
+          line: "4 passed, 9 deselected in 377.11s (0:06:17)  [python 3.13, PYTHONHASHSEED=0]"
           control: >-
-            `test_r02_control_one_seed_played_twice_is_one_sequence` (seed 0 twice at the shipped fixtures reads one sequence) is one of the four and passed;
-            read on the code tree of `072d6f921` (B09.21); B09.99 edits test pin literals and this file only
+            `test_r02_control_one_seed_played_twice_is_one_sequence` (seed 0 twice at the shipped fixtures reads one sequence) is one of the four and passed
           does_not_show: >-
             the played sequence parts when observation deposits are cut (T3 row 2); the fork-and-follow test shows divergence in both arms
             and attributes nothing to the deposit channel
@@ -330,20 +329,20 @@ rows:
         expects: "`R-02.b  differing at a later (season, round): <m>`, m at least 1"
         holds: "yes"
         reading:
-          tree: "399e10f143c927a7ce2f492dc216eeaeec13ad7e (B21d-fa-arc after B21d.09's revert; game code b3ef95215's), read with B21d.99's record edits in the working tree; the base reading on a clean `git archive fa040e476` extract"
-          date: "2026-11-28"
-          seed: "0 (`storybar --remove --base-seed 0 --seasons 2`, `PYTHONHASHSEED=0`)"
+          tree: "14b4c028e385ab4cfa8eb6e49ae48f15cb3678fa (main b0266f15; storybar.py as #753 lands it: see `does_not_show`)"
+          date: "2026-12-17"
+          seed: "0, 1, 2 (`PYTHONHASHSEED=0`, python 3.13)"
           seasons: 2
           line: |-
-            R-02.b  differing at a later (season, round): 95   (both trees; removed p_npc_086; base acts 1334 @fa040e476, 1329 after B21d.05 and .06)
-            removal end hashes DIFFER to the unperturbed on both trees (base c89c84d9403f3bab6a2bdf32c572f359; this tree 499b6242948e68d7b0d0dca262b42e3d); B21d.05 moved the unperturbed run's end hash (base 21131a5212a248d3328ca74862e43603 -> 87680a9897a900422bd495b47476c324)
+            R-02.b  differing at a later (season, round): 102   (seed 0; removed p_npc_020, 18 persons affected, acts 754)
+            R-02.b  differing at a later (season, round): 87    (seed 1; removed p_npc_020, 13 persons affected, acts 724)
+            R-02.b  differing at a later (season, round): 63    (seed 2; removed p_npc_036, 8 persons affected, acts 732)
           control: >-
-            both trees: the `[control: drive with no wrapper]` end hash EQUAL to the unperturbed, the `[replay]` arm differing 0 (a replay that parts would void m), the base world hash before = after (unmutated);
-            the removal changed 95 acts of 16 persons at (season, lap) from (0, 2) to (1, 4) on both trees, the same distribution, so B21d.05 left this reading's m and its spread equal while it moved the run
-            (the draw-seed arm differs 2119 -> 2112); the previous close's reading (@caacde3, B09) read seed 0 m 307, seeds 1 and 2 m 318 and 1385: the fall to 95 at the same seed is between that tree and fa040e476, and is not attributed here
+            at every seed the `[control: drive with no wrapper]` end hash is EQUAL to the unperturbed, the `[replay]` arm differs 0 with fired=0, the base world hash before = after,
+            and the removal's end hash DIFFERS to the unperturbed (draw-seed arm 854 / 855 / 847 differing, for scale)
           does_not_show: >-
-            seeds 1 and 2 (one seed read of the three the conjunct names); that B21d.05's duty weight is a decision that affects a later decision (m is a removal's differing acts, not a trace through a duty);
-            one removed person; m counts differing acts after the removal and does not say the removed choice caused each one; the `holds` verdict stays as written
+            the command exits 1 on b0266f15 as it stood (KeyError in `_removal_run`, an `mil_*` create_record no chooser returned); this reading skipped such acts, #753 stamps them at (-1, -1), and neither is a later act; that the removed choice CAUSED each differing act: m counts acts that differ after the removal, not acts caused by it (plan v16 H061); it read 95 (seed 0, 2026-11-28),
+            550 and 513 on earlier trees, 102 / 87 / 63 here, and the readings are not comparable across trees; the command's own `R-01.c` line and this one are the same count
     blocks: []
     # spent/removed ids (v9 `_part2`, `blocks:` traces): W-F spent (A-12, IN-18 G1); H-111 is FI-01's deposit half
 
@@ -708,16 +707,16 @@ rows:
         expects: "`RANKING DISCRIMINATION` all carry a nonzero pursuit score, no verb under `RANKING EXCLUDES`"
         holds: "no"
         reading:
-          tree: "a9bbec8aff368d5fcdcf7254982f0df99ad04ae0"
-          date: "2026-11-23"
+          tree: "b9303323eea752643a76ff92517aa16eb35a59f1 (git tree of `main`'s tip 2311ae7ae336, 2026-12-17; S-R06's close)"
+          date: "2026-12-17"
           seed: 0
-          seasons: "2 (capped; `temporal.span_seasons` per case)"
-          line: "  RANKING EXCLUDES         ['conceal', 'interview', 'sabotage', 'tend', 'train'] (no celled axis: declared `uncelled:` or all-`null`)"
-          control: "read at a9bbec8 (the cast's rows in, BA1.02's manner rows too; `corpus_run` was not repeated after they were held back: its case worlds are built by `build_at`, which seats no manner offset, so the rows cannot reach its RANKING lines); the earlier recording's lines were `8..13 of 13` at 1c9238db. BA1 landed no verb alignment cell (the draft's table (c) carries none; BA1.04's two `choices:` cells are `choice:` keys, which `celled_verbs` does not count), so the EXCLUDES line is the one the last reading recorded; the DISCRIMINATION figures moved since that recording and the cause is not isolated here"
+          seasons: "2 (capped; `temporal.span_seasons` per case), 143 cases, `PYTHONHASHSEED=0`, python 3.13"
+          line: "  RANKING DISCRIMINATION   4..12 (numerator) of 12..12 (denominator: candidates whose verb has >= 1 celled axis; 14..19 candidates in all) carry a nonzero pursuit score; the rest TIE and the tie is broken BY THE DRAW (U4/H-96), not by the verb's name  |  RANKING EXCLUDES         ['examine'] (no celled axis: declared `uncelled:` or all-`null`)"
+          control: "the earlier recording (tree a9bbec8, 2026-11-23): `8..13 of 13` and `8..14 of 14`, with `['conceal', 'interview', 'sabotage', 'tend', 'train']` excluded. B45.01 (R06.ch) celled those five and they left EXCLUDES; `examine` now sits under it and the numerator's low end fell from 8 to 4. Neither the fall nor `examine`'s move is attributed here: the merges between the two trees were not bisected"
           does_not_show: >-
-            one seed; BA1 authors no verb alignment cell (the draft has none, and none is an agent's to
-            invent), so five verbs stay excluded and `RANKING DISCRIMINATION` reads `8..14 of 14`; the
-            remaining cells are Jordan's or the CHAR content pass's (BA1.05's STOPS IF)
+            one seed and one command; that a nonzero score is a person's conviction and not a cell's value (BA1's cells are drafted
+            `[ASSUMPTION; Jordan to correct]`); whether `examine`'s missing celled axis is a content gap or a decision (a verb's alignment
+            is Jordan's or the CHAR content pass's, BA1.05's STOPS IF); `holds` stays `no` because a verb is under EXCLUDES and the numerator's low end is 4 of 12
       - id: R-06.d
         text: >-
           pursuit decides more than the draw: `decision_spread --decisions` at seeds 0 to 2, the
@@ -731,23 +730,22 @@ rows:
         expects: "the strict-top share above one half at the shipped tau at seeds 0, 1, 2, and above the `--control` arm's (pursuits = realm mean) at each seed: one half alone does not separate the two, the flattened arm clears it too"
         holds: "yes"
         reading:
-          tree: "399e10f143c927a7ce2f492dc216eeaeec13ad7e (B21d-fa-arc after B21d.09's revert; game code b3ef95215's), read with B21d.99's record edits in the working tree; the base reading on a clean `git archive fa040e476` extract"
-          date: "2026-11-28"
-          seed: "0 (`decision_spread --decisions --seed 0`, `PYTHONHASHSEED=0`); the realm hash after one season, seed 0, for the played half"
-          seasons: "0 for the share (a built realm); 1 for the hash and the Spymaster's verbs"
+          tree: "b9303323eea752643a76ff92517aa16eb35a59f1 (git tree of `main`'s tip 2311ae7ae336, 2026-12-17; S-R06's close)"
+          date: "2026-12-17"
+          seed: "0, 1, 2 (`decision_spread --decisions --seed S` and the same with `--control`, `PYTHONHASHSEED=0`, python 3.13); the built realm, no season played"
+          seasons: 0
           line: |-
-            `decision_spread --decisions --seed 0`, base @fa040e476 and this tree, identical output: all referents: {'draw': 255, 'pursuit': 261} (261 of 516, 0.506); distinct tops 36; distinct tops within a faction, summed over its factions 137
-            Played, B21d.05 (an office-holder declines to turn on his own faction until his grievance clears a band; `fx.duty_weight`): realm hash at seed 0, one season, `4f556eb89403c1d0723d302971c00a2b` @fa040e476
-            -> `bfceb151d386451cb116a9a4a8575a92` @107cb201b, unchanged by B21d.06's switches (off) @b3ef95215; the seed-0 Spymaster's formed hostile verbs toward the King read {speak: 17} on the base and 0 after
+            share = pursuit / (pursuit + draw) over `all referents`, shipped | `--control` (pursuits = realm mean):
+            seed 0: {'draw': 80, 'pursuit': 139} 139 of 219, 0.635 | {'draw': 103, 'pursuit': 152} 152 of 255, 0.596
+            seed 1: {'draw': 89, 'pursuit': 130} 130 of 219, 0.594 | {'draw': 107, 'pursuit': 148} 148 of 255, 0.580
+            seed 2: {'draw': 79, 'pursuit': 136} 136 of 215, 0.633 | {'draw': 109, 'pursuit': 146} 146 of 255, 0.573
+            (the other referent readings at seed 0, shipped: stance 7, overdetermined 3, sole 47; cast common set [3, 4], distinct tops 23; the cohorts' stratum forms no reading)
           control: >-
-            the share is the same on both trees because the built realm has no season played and B21d.05 acts in play: the line observes the chooser's ranking, not the duty weight, so it is a control that B21d.05 leaves the
-            built ranking alone, not a reading of it; the previous close's reading (B10's, @8d32955, seed 0) was {'draw': 243, 'pursuit': 255} (255 of 498, 0.512; seeds 1 and 2 0.532, 0.548; `--control` arm 0.422, 0.422, 0.424),
-            and the 261 of 516 here is what the merged batches between left, not attributed; `aperture 2 0` base against after, realm seed 0: attempted 1334 -> 1329, executed 784 -> 783 (acts 954 -> 951),
-            no verb with executed above 0 on the base falls to 0 (the same two runs as R-04.a's record); `fx.duty_weight` 0 and `fx.betrayal_band` None are the controls (read at the B21d.05 commit, 107cb201b: seed-0 one-season hash 4f556eb8… as at the base; not re-run for this record, and the dispute re-point stays on in that arm)
+            the same command at the R06.ch merge (ef37f26a, #724): all referents {'draw': 207, 'pursuit': 309} (0.599). Between the two, `main` at b0266f15 read {'sole': 276}: every cast slate one candidate; that was the reader, not the
+            slate: the instrument changed. R04.c7 (merge 86760467) made forge, surveil, reconstruct, survey and create_record form only where a person holds something; a built realm with no season played holds nothing, so the cast-wide intersection (`common_set`) that `--decisions` ranked on shrank to one candidate and every reading was `sole`. Each cast person still forms 2 to 13 candidates. #754 changed `--decisions` to rank on the candidates formed by more than COMMON_QUORUM (0.5) of the persons who form any; the default intersection is unchanged for `--signatures` and `--retest`. The totals are 276 readings (cast only), not the 516 of the older @fa040e476 recording (261 of 516, 0.506), and at e5afc04de, before R04.c7, the line read draw 131 / pursuit 131 (not above one half); here it reads 139 against 80
           does_not_show: >-
-            the conjunct's own `expects` (seeds 1 and 2 and the `--control` arm were not re-read; seed 0 clears one half by 6 of 516); that the Spymaster's 17 `speak` toward the King were declined BECAUSE of the duty weight
-            and not displaced by the changed draw sequence (one seed, one office, the hash moved as a whole); that choices differ by an officer's own grievances across seeds (only seed 0's Spymaster read); a season past the first
-            for the verbs; the three flips B21d.07 to .09 moved nothing and were reverted; `holds` stays `yes` as written
+            a season played (the built realm); that the cohorts' 54 persons decide anything here (their stratum forms no reading); the margin over the `--control` arm is 0.04 at seed 0, 0.014 at seed 1 and 0.06 at seed 2,
+            and one seed's draw is one sample, so the separation is not shown to be outside noise; `expects` is read at `PYTHONHASHSEED=0`, python 3.13
       - id: R-06.e
         text: >-
           every acting person carries a pursuit vector: `decision_spread --persons`, n of n at the
@@ -756,15 +754,15 @@ rows:
         expects: "n of n persons hold a projected vector"
         holds: "yes"
         reading:
-          tree: "8d32955b1365decae113b46aad793c82df1d62fe"
-          date: "2026-11-23"
+          tree: "b9303323eea752643a76ff92517aa16eb35a59f1 (git tree of `main`'s tip 2311ae7ae336, 2026-12-17; S-R06's close)"
+          date: "2026-12-17"
           seed: "0"
           seasons: 0
-          line: "  persons 83 (cast 46, cohorts 37); 83 hold a projected vector, 0 hold none"
-          control: "the same line at the last recording (tree 1c9238db4c46af9c92a842b1b11d0f2b3d499bdf, 2026-11-15): 83 hold a projected vector, 0 hold none; B10's close (c21e451f1) was not read for this line"
+          line: "  persons 100 (cast 46, cohorts 54); 100 hold a projected vector, 0 hold none"
+          control: "the same line at the last recording (tree 8d32955, 2026-11-23): 83 (cast 46, cohorts 37), 83 hold a vector. S-R06.ch.04 gave the three vectorless guard cohorts a vector; the realm now builds 54 cohorts, not 37, which this reading does not attribute"
           does_not_show: >-
             a built realm with no season played; a vector held is not a vector that moved a choice
-            (R-06.d); the realm of 83 persons, not B39's generated cast; `--persons` reads projected
+            (R-06.d, which reads no share at this tree); the realm of 100 persons, not B39's generated cast; `--persons` reads projected
             pursuit vectors, not pools (BA1's UNDECIDED (5))
     blocks: [IN-38, IN-08, IN-18, IN-12]
     # spent/removed ids (v9 `_part2`, `blocks:` traces): W27: `17` landed (build_at seats a `cast:`), IN-38 remains; H-62 re-scoped to IN-08, IN-18, IN-12 step 9
@@ -905,22 +903,15 @@ rows:
         expects: "every tie is between candidates of equal, nonzero choice score (`RANKING DISCRIMINATION`, the tie ordering, and `decision_spread --decisions`)"
         holds: "unread"
         reading:
-          tree: "8d32955b1365decae113b46aad793c82df1d62fe"
-          date: "2026-11-23"
-          seed: 0
-          seasons: "`decision_spread --decisions` at seeds 0 to 2: built realm, read at `tree:`; the RANKING EXCLUDES `line:` is R-06.a's `corpus_run --seasons 2` reading, taken at a9bbec8aff368d5fcdcf7254982f0df99ad04ae0 (not repeated)"
-          line: "  RANKING EXCLUDES         ['conceal', 'interview', 'sabotage', 'tend', 'train'] (no celled axis: declared `uncelled:` or all-`null`)"
+          tree: "8889fdac0b840361b9976d5185cda88a1c688992 (main's tip 85becc55a with the S-R08 close's test re-pick; `corpus_run` printed the same bytes at main b0266f15, tree 14b4c028e)"
+          date: "2026-12-17"
+          seed: "0 (`corpus_run`'s own); `decision_spread --decisions` at seeds 0, 1, 2"
+          seasons: "`corpus_run --seasons 2` (two seasons a case, 143 cases); `decision_spread --decisions` is a built realm, no season played, read after #754's instrument change"
+          line: "  RANKING DISCRIMINATION   4..12 (numerator) of 12..12 (denominator: candidates whose verb has >= 1 celled axis; 14..19 candidates in all) carry a nonzero pursuit score; the rest TIE and the tie is broken BY THE DRAW (U4/H-96), not by the verb's name"
           control: >-
-            `decision_spread --decisions` at seeds 0, 1, 2: `every candidate scores 0: 0 of 498 readings`
-            (no person is handed an all-zero field) and the draw's tops split tie 27, 25, 22 of 243, 233,
-            225. The five verbs under RANKING EXCLUDES carry a zero PURSUIT term only: their stance, fit,
-            aim and risk terms still score (`choose.py`: five terms), and `celled_verbs` (G-1) leaves such
-            candidates out of the tie test, so a tie between candidates of zero choice score is not
-            observed here
+            `corpus_run --seasons 2` exit 0. `decision_spread --decisions` at seeds 0, 1, 2 reads `the draw's 80 tops, split: tie 0, outvoted 80`, `89 tops: tie 0, outvoted 89` and `79 tops: tie 0, outvoted 79`, and `every candidate scores 0: 0 of 276 readings, 0 distinct persons` at each (the earlier reading, on an older instrument over 498 readings, split the tops tie 27, 25, 22 of 243, 233, 225)
           does_not_show: >-
-            which of the 27 tied tops are between zero-score candidates (the command prints the split, not
-            the score of each tied candidate), so `holds` stays `unread` (A-114: the batch writes the reading, not
-            the verdict); one seed of the corpus; BA1 landed no verb alignment cell
+            that a tie IN THE CORPUS is between candidates of equal, nonzero CHOICE score: `RANKING DISCRIMINATION` counts candidates by their PURSUIT score and says the rest tie there and are broken by the draw, so it does not read the choice score of a tied pair, and `holds` stays `unread` (A-114: the batch writes the reading, not the verdict); a built realm at tick 0 for `decision_spread`, which counts a tie among the draw's tops and not among every candidate; one seed of the corpus
       - id: R-08.b
         text: >-
           the choice is sampling, and the argmax is its zero-temperature control
@@ -930,17 +921,14 @@ rows:
         expects: "the test passes"
         holds: "yes"
         reading:
-          tree: "e075e511b (B05.64's tree, the game code B05.99 closes on; read with B05.99's test edits in the working tree)"
-          date: "2026-11-18"
+          tree: "8889fdac0b840361b9976d5185cda88a1c688992"
+          date: "2026-12-17"
           seed: "per test"
           seasons: "per test"
-          line: "1 passed, 2864 deselected in 4.48s"
-          control: "the argmax at zero temperature is the test's own second half, read by its assertions (the log holds pytest's closing line only)"
+          line: "1 passed, 4116 deselected in 12.10s"
+          control: "the argmax at zero temperature is the test's own second half, read by its assertions (the log holds pytest's closing line only); exit 0, `PYTHONHASHSEED=0`, `-p no:cacheprovider`"
           does_not_show: >-
-            that a played season chooses other than its top candidate (R-08.c); B05.99's re-read (IS-A §12.2's B05
-            row). On e075e511b itself the same argv stops at collection (two errors: `test_cr20_attributes.py` and
-            `test_cr96_opposed_by.py` import names B05.25 deleted), which B05.99's rewrite and deletion clear; run with
-            `-p no:cacheprovider` and `PYTHONHASHSEED=0` added
+            that a played season chooses other than its top candidate (R-08.c reads that); the same argv on the slate repair's parent was not re-run
       - id: R-08.c
         text: >-
           in play, some chosen acts were not the top-ranked candidate: the share of resolved acts
@@ -953,24 +941,15 @@ rows:
         expects: "not the top above 0 at the shipped temperature and 0 at temperature 0, at seeds 0, 1, 2"
         holds: "yes"
         reading:
-          tree: "9962cb71ae0779c720fff20ce1c1858cd9f86f29"
-          date: "2026-11-23"
+          tree: "8889fdac0b840361b9976d5185cda88a1c688992"
+          date: "2026-12-17"
           seed: "0, 1, 2"
           seasons: 1
-          line: "3 passed, 10 deselected in 64.02s (0:01:04)"
+          line: "3 passed, 10 deselected in 256.02s (0:04:16)"
           control: >-
-            the same test plays each seed at `choice_temperature` swept to 0 and asserts 0
-            deliberations chose other than the leading candidate, and that both arms deliberated
-            over a strict top; the printed line of `decision_spread --season --seed s` (one season,
-            `PYTHONHASHSEED=0`) reads `not the top candidate: 139 of 305` at seed 0, `156 of 307` at
-            seed 1 and `126 of 327` at seed 2 (0.456, 0.508, 0.385), deliberations with a strict top
-            and not resolved acts
+            the same test plays each seed at `choice_temperature` swept to 0 and asserts 0 deliberations chose other than the leading candidate, and that both arms deliberated over a strict top; exit 0, `PYTHONHASHSEED=0`, `-p no:cacheprovider`. The shipped temperature is 0.1: no value of H-96's grid is green on the repaired slate (H-1482), so the slate repair left it
           does_not_show: >-
-            one season a seed; the test's own counts are not printed in this log (pytest's closing
-            line only), and the printed line counts deliberations with a strict top, not resolved acts
-            (the unit the conjunct names), and prints no temperature-0 count (the test asserts it);
-            the share is a count above 0, not a size; run with `-p no:cacheprovider` `--timeout=600`
-            and `PYTHONHASHSEED=0` added
+            one season a seed; the test's own counts are not printed (pytest's closing line only), and the printed line of `decision_spread --season` counts deliberations with a strict top, not resolved acts
     blocks: [SC-01, IN-08, IN-18, IN-12]
     # spent/removed ids (v9 `_part2`, `blocks:` traces): W26 is SC-01's; H-62 re-scoped to IN-08, IN-18, IN-12 step 9
     needs_jordan: false
