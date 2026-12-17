@@ -1645,7 +1645,7 @@ def test_a_duchy_seat_never_passes_by_a_seizure():
 
 # ---- B22.03 to B22.05 (`27_MB_E`): what an army carries back -- stamina, the loss by kind on the unit row, the men who come back -----------------------
 # One hand-built world (the Crown's cohort `c_att` and the Church's `c_def`, one army Record each, one unit `wall` holding the cohort's whole 120), a planted `FieldOutcome` folded through the
-# real driver, the effect, the fold and the gate real. Both arms are SHIPPED OFF (`fatigue.carry`, `aftermath.recuperation`); each test sets the block it needs on `engine.substrate.troops`,
+# real driver, the effect, the fold and the gate real. `fatigue.carry` is shipped off and `aftermath.recuperation` on (B98.53); each test sets the block it needs on `engine.substrate.troops`,
 # the host's reader, as a test sets a fixture. Game state: the `Record.subject_matter`, `Person.body` and the field's input the real fold and builder write and read. Lane: season_loop.
 
 _BANDS = ("Overwhelming", "Success", "Partial", "Failure")
@@ -1663,10 +1663,10 @@ def _aftermath_block(**over):
 
 
 def _arms(monkeypatch, *, carry="off", aftermath=None):
+    """`carry` as given; `aftermath` the block planted, or by default the CONTROL (`recuperation: off`), since the shipped block is on (B98.53) and a test of the arm off asks for it."""
     from engine.substrate import troops
     monkeypatch.setattr(troops, "FATIGUE", {**troops.FATIGUE, "carry": carry})
-    if aftermath is not None:
-        monkeypatch.setattr(troops, "AFTERMATH", aftermath)
+    monkeypatch.setattr(troops, "AFTERMATH", _aftermath_block(recuperation="off") if aftermath is None else aftermath)
 
 
 def _army_world():
@@ -1717,7 +1717,7 @@ def _next_field_troops(w):
 
 
 def test_recuperation_off_is_the_body_loop_unchanged(monkeypatch):
-    """B22.04's control: at the shipped arms a fought army field cuts the cohort's body by its part's share and writes NOTHING on the army row (no `absent`, no `last_field`) -- the loop as it was.
+    """B22.04's control: with the arm off a fought army field cuts the cohort's body by its part's share and writes NOTHING on the army row (no `absent`, no `last_field`) -- the loop as it was.
     Falsifier: a row written, or a body cut by anything but the share. Control, the same fold with the arm on, writes both."""
     _arms(monkeypatch)
     w = _army_world()
@@ -1882,12 +1882,13 @@ def test_the_dead_the_captured_and_the_deserted_never_return(monkeypatch):
             A.restore(rec.subject_matter, "wall", _CA, kind, 1)
 
 
-def test_a_cohort_at_half_body_fields_half_its_weight_on_both_paths():
+def test_a_cohort_at_half_body_fields_half_its_weight_on_both_paths(monkeypatch):
     """B22.33 (BS-5): a cohort fields its weight as fit as its body is, by ONE expression (`mass_battle._fit`), read by the army path (`_order_of_battle`'s `fit`) and by a headcount side
     (`field_input`'s `weights`). Hand-built: the Church's six at `set_s_036` as cohorts of weight 10, one at half body -- its weight in the field is 5 and the other five stay 10 (the headcount
     path); the Crown's army with every cohort at half body fields half its troops (the army path: the realm's `army_fac_valorsmark_0`). CONTROL: at full body, the weights are the weights."""
     from engine.season.data.fixtures import DEFAULT_FIXTURES, REALM_SWEEP
     from engine.season.seam.wrappers import mass_battle as MB
+    _arms(monkeypatch)                                                              # recuperation off: the body path is what this test reads (on, the loss is on the army row and the body is not read for fitness)
     w = build_realm(0, fixtures=DEFAULT_FIXTURES.sweep(*REALM_SWEEP))               # the shipped arm, `armies_at_build: mustered` (this file's realm is built at `off`)
     side = world_q.mustered(w, "set_s_036", "fac_church_of_solmund")
     _weigh(w, side, 10)

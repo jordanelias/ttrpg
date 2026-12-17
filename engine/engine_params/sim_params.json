@@ -51857,45 +51857,45 @@
           "status": "seed"
         },
         "aftermath": {
-          "recuperation": "off",
+          "recuperation": "on",
           "return": "unprompted",
           "injured_share": {
-            "Overwhelming": null,
-            "Success": null,
-            "Partial": null,
-            "Failure": null
+            "Overwhelming": 0.75,
+            "Success": 0.5,
+            "Partial": 0.25,
+            "Failure": 0.0
           },
           "fled_share": {
-            "Overwhelming": null,
-            "Success": null,
-            "Partial": null,
-            "Failure": null
+            "Overwhelming": 0.75,
+            "Success": 0.5,
+            "Partial": 0.25,
+            "Failure": 0.0
           },
           "recover_share": {
-            "Overwhelming": null,
-            "Success": null,
-            "Partial": null,
-            "Failure": null
+            "Overwhelming": 0.75,
+            "Success": 0.5,
+            "Partial": 0.25,
+            "Failure": 0.0
           },
           "regroup_share": {
-            "Overwhelming": null,
-            "Success": null,
-            "Partial": null,
-            "Failure": null
+            "Overwhelming": 0.75,
+            "Success": 0.5,
+            "Partial": 0.25,
+            "Failure": 0.0
           },
-          "window": null,
+          "window": 3,
           "terms": {
-            "injured_held": null,
-            "injured_pursued": null,
+            "injured_held": -1,
+            "injured_pursued": 1,
             "fled_rally": {
-              "Overwhelming": null,
-              "Success": null,
-              "Partial": null,
-              "Failure": null
+              "Overwhelming": 2,
+              "Success": 2,
+              "Partial": 1,
+              "Failure": 0
             },
-            "injured_routed": null,
-            "fled_far": null,
-            "fled_hostile": null
+            "injured_routed": 1,
+            "fled_far": 1,
+            "fled_hostile": 1
           }
         },
         "doctrines": {
@@ -54933,11 +54933,11 @@
     {
       "key": "engine.season.settings.standing_ration",
       "name": "standing_ration",
-      "value": false,
+      "value": true,
       "kind": "scalar",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "`H-212`, swept False (SHIPPED, the control) / True / True on an empty treasury",
+      "note": "`H-212`, swept False (the control) / True (SHIPPED, B98.55) / True on an empty treasury",
       "citation": null,
       "citation_grade": null
     },

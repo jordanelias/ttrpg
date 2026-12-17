@@ -1043,10 +1043,10 @@ DEFAULT_FIXTURES = Fixtures(
     field_provisioning=False,  # `H-241`, swept False (SHIPPED, the control, the class default) / True (the store-fed arm) / True on empty treasuries
     # B22.16 (`07_SE_campaign_supply_and_muster` (d), (e); R-SE-34, `H-212`). A STANDING RATION: `True` feeds an army that stands on another faction's land (`world_q.away`) from the treasury of the
     # march that took it there (`loop/matter.py`, `settlements.provision`, the field's own entry on the same stock) and takes its weight units off the cohort's own larder draw
-    # (`world_q._larder_parts`), so a head eats once; `False` (SHIPPED, the control) is the larder as it was, the army fed by its cohort at home and by nobody abroad. A flip is a declared mover.
+    # (`world_q._larder_parts`), so a head eats once; `False` (the control) is the larder as it was, the army fed by its cohort at home and by nobody abroad. B98.55 FLIPPED IT ON (a declared mover).
     # [ASSUMPTION; medium; Jordan to correct; revert: `False`]
-    # [JUSTIFIED: engine/season/hole_register.yaml H-212 -- `site: Fixtures standing_ration`, graded `assumption`; the source ships the arm `False` and names no batch that flips it]
-    standing_ration=False,    # `H-212`, swept False (SHIPPED, the control) / True / True on an empty treasury
+    # [JUSTIFIED: engine/season/hole_register.yaml H-212 -- `site: Fixtures standing_ration`, graded `assumption`; the source states the on arm and its conservation (a head eats once), and B98.55 turned it on]
+    standing_ration=True,     # `H-212`, swept False (the control) / True (SHIPPED, B98.55) / True on an empty treasury
     # U5d_SE §4 (`H-241`). WHICH OF THE LARDER'S KINDS A FIELD EATS: the ration the field reads (`world_q.field_ration`) is
     # `subsistence_weight` cut to the kinds listed here -- a kind bounds a field only if this lists it AND `subsistence_weight`
     # weights it. SHIPPED `("grain",)`: a grain-only treasury fields troops; `("grain", "salt")` is the larder's whole ration

@@ -165,23 +165,28 @@ drill:
 # part's survivors that fled, `recover_share` of the injured and `regroup_share` of the fled that return at each season read. `window` is the seasons absent men are drawn for before the
 # injured are struck and the fled read as deserted. `terms` are the obstacle each odds term adds to its draw, a signed number (the signs are the design, the sizes are parameters):
 # `injured_held` (the side held the field), `injured_pursued` (the part was chased), `fled_rally` (by the band of the part's last rally draw), `injured_routed` (the unit also lost men
-# fled), `fled_far` (the army stands outside the cohort's home territory), `fled_hostile` (the cohort holds a negative regard of the commander). NOT ESTABLISHED: every value is null until
-# it is set, and `recuperation: on` with any of them null is REFUSED (the loader, `table._check_aftermath`, and the host's reader, `engine/substrate/troops.py`).
+# fled), `fled_far` (the army stands outside the cohort's home territory), `fled_hostile` (the cohort holds a negative regard of the commander). A value is null until it is set,
+# and `recuperation: on` with any of them null is REFUSED (the loader, `table._check_aftermath`, and the host's reader, `engine/substrate/troops.py`).
+# B98.53 DRAFTED THE VALUES AND TURNED THE ARM ON. Each share table is the ladder `captured.share` ships (0 / 0.25 / 0.5 / 0.75 up the bands), the one band-to-share precedent in this file: a higher band is a larger share
+# of what the table counts (the injured of a part's fight loss, the fled of a routed part's survivors, the injured and fled who return). Each term is a step of the draw's obstacle, whole numbers of the size `stand.obstacle`
+# ships, its sign the design (the proposal's: a held field and a close rally ease it, a pursuit, a routed unit's flight, distance and a hostile cohort harden it); `window` is three seasons, the span the arm's own test plants.
+# NOTHING HERE IS A HISTORICAL FIGURE (no source filed: `27_MB_E` section 6); the orderings T-11 to T-18 are what the values must show, and a source search or Jordan replaces them.
+# [ASSUMPTION; medium; Jordan to correct; revert: `recuperation: 'off'` (the control: the body alone carries a loss); the values may stay]
 aftermath:
-  recuperation: 'off'         # quoted, as `stand.arm` is: YAML reads a bare off and on as booleans
+  recuperation: 'on'          # quoted, as `stand.arm` is: YAML reads a bare off and on as booleans
   return: unprompted
-  injured_share: {Overwhelming: ~, Success: ~, Partial: ~, Failure: ~}
-  fled_share:    {Overwhelming: ~, Success: ~, Partial: ~, Failure: ~}
-  recover_share: {Overwhelming: ~, Success: ~, Partial: ~, Failure: ~}
-  regroup_share: {Overwhelming: ~, Success: ~, Partial: ~, Failure: ~}
-  window: ~
+  injured_share: {Overwhelming: 0.75, Success: 0.5, Partial: 0.25, Failure: 0.0}
+  fled_share:    {Overwhelming: 0.75, Success: 0.5, Partial: 0.25, Failure: 0.0}
+  recover_share: {Overwhelming: 0.75, Success: 0.5, Partial: 0.25, Failure: 0.0}
+  regroup_share: {Overwhelming: 0.75, Success: 0.5, Partial: 0.25, Failure: 0.0}
+  window: 3
   terms:
-    injured_held: ~
-    injured_pursued: ~
-    fled_rally: {Overwhelming: ~, Success: ~, Partial: ~, Failure: ~}
-    injured_routed: ~
-    fled_far: ~
-    fled_hostile: ~
+    injured_held: -1
+    injured_pursued: 1
+    fled_rally: {Overwhelming: 2, Success: 2, Partial: 1, Failure: 0}
+    injured_routed: 1
+    fled_far: 1
+    fled_hostile: 1
 
 # How a body of troops is laid into cells at deployment (B19.17; `orderofbattle.cells_for` is the one function, three callers: an order of
 # battle's units and the two headcount constructors). A cell is the ground fifty men stand in close order on, about six metres square.
