@@ -724,7 +724,7 @@ def _army_aftermath(w: "World", a: "Act", outcome: "object", fielded: tuple, fac
     """B22.03 and B22.04 (`27_MB_E` 27E-2, 27E-3): WHAT A FIELD WRITES ON THE ARMY ROWS OF THE SIDES THAT FOUGHT AS AN ORDER OF BATTLE, PLANNED BEFORE ANYTHING IS WRITTEN: `(rows, dead_share)`, `rows` the
     `((army Record id, its new subject_matter, the deserted it struck as Observations), ...)` and `dead_share` `{cohort id: the share of its body that stays on the body scale}` (empty off `aftermath.recuperation`).
 
-    TWO ARMS, EACH OFF AS SHIPPED, so the loop is the loop it was where neither is on (`rows` and `dead_share` both empty, no row read): `fatigue.carry: on` writes each fielded unit's `last_field`,
+    TWO ARMS (`fatigue.carry` ships off, `aftermath.recuperation` on), so the loop is the loop it was where neither is on (`rows` and `dead_share` both empty, no row read): `fatigue.carry: on` writes each fielded unit's `last_field`,
     `(this season, the stamina its men ended with)`, the one reader of which is `seam/wrappers/mass_battle.py::_entry_stamina`; `aftermath.recuperation: on` writes the loss by kind. A unit is fielded where
     some cohort of its row has a part in the outcome and a body to field (`fit`, as `_order_of_battle` reads it: 1.0 under recuperation, the loss being already on the row, the body over the scale otherwise).
 
@@ -957,7 +957,7 @@ def _eff_march(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
         "H-360", law="`field_casualty_model`'s own precedent -- an unrecognised arm silently falling back would "
         "make every measurement of this switch read the control")
     fielded = parties.get("fielded") or (None, None)
-    # B22.03, B22.04: what the field writes on the army rows of the sides that fought as an order of battle (`_army_aftermath`; none at the shipped arms, which read no row and call nothing here), and,
+    # B22.03, B22.04: what the field writes on the army rows of the sides that fought as an order of battle (`_army_aftermath`; none where `aftermath.recuperation` is off, which reads no row and calls nothing here), and,
     # under `aftermath.recuperation`, the share of each cohort's body that stays once the dead alone are cut from it (the rest of its loss is on the row, never in the body too).
     def rally_of(ix: int, pid: str, record: dict):
         """The band of the last rally draw (`FieldReport.draws`) of a unit the cohort `pid` fed on side `ix`, or None where none was drawn."""

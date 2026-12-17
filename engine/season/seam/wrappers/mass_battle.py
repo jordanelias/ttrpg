@@ -198,11 +198,11 @@ def command_record(w: Any, person: Optional[str], via: Optional[str] = None, pos
                          levels=site_net_sigma(w, p, FIELD_SITE) + levels_to_net_sigma(office), post=post, fed_by=tuple(fed))
 
 
-def _fit(w: Any, p: Any) -> float:
+def _fit(w: Any, p: Any, on_row: bool = False) -> float:
     """B22.33 (BS-5): HOW FIT a person fields -- a cohort's `body` over `condition_scale`, the scale a person is built at (`Person.body`), in `[0, 1]`; 1.0 for an individual (a cohort is a place's
-    population, the body of many) and for every cohort where a battle's loss is written on the unit row (`aftermath.recuperation: on`, B22.04: the loss is already in `assigned`, and a body scaled as well would
-    count it twice). THE ONE EXPRESSION both callers read: `_order_of_battle`'s `fit` (the army path) and `field_input`'s `weights` (a headcount side), so a cohort at half body fields half its weight on both."""
-    if not p.is_cohort or _troops.aftermath()["recuperation"] == "on":
+    population, the body of many) and, `on_row` (the army path, whose unit rows carry the loss), under `aftermath.recuperation: on` (B22.04: the loss is already in `assigned`, and a body scaled as well would
+    count it twice). A headcount side has no unit row, so its loss is only in the body and its fit is read whatever the arm. THE ONE EXPRESSION both callers read: `_order_of_battle`'s `fit` (the army path) and `field_input`'s `weights` (a headcount side), so a cohort at half body fields half its weight on both."""
+    if not p.is_cohort or (on_row and _troops.aftermath()["recuperation"] == "on"):
         return 1.0
     return max(0.0, min(1.0, p.body / w.fixtures.get("condition_scale")))
 
@@ -236,7 +236,7 @@ def _order_of_battle(w: Any, faction: Optional[str], side: list, actor: Optional
         return None
     # B22.04: where a battle's loss is written on the unit row (`aftermath.recuperation: on`), the loss is already in `assigned` and the cohort's body is not read for it (every cohort fit 1.0, `_fit`): a body scaled
     # as well would count the loss twice. B22.05: the row is the row AS READ at this season (`world_q.army_read`: the men who came back added); off, it is the Record's own, as it was.
-    fit = tuple((pid, _fit(w, p)) for pid, p in w.persons.items() if p.is_cohort)
+    fit = tuple((pid, _fit(w, p, on_row=True)) for pid, p in w.persons.items() if p.is_cohort)
     record = world_q.army_read(w, w.records[rid])[0]
     oob = composition.require(world_q.ARMY_ORDER)(ArmyMuster(record, fit))
     if oob is None:

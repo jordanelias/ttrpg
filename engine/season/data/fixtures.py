@@ -877,8 +877,8 @@ DEFAULT_FIXTURES = Fixtures(
     # [JUSTIFIED: engine/season/hole_register.yaml H-526 -- `site: Fixtures endowment_mode`, graded `assumption`; CP-T08-02 gives the arm and no territory's row, so the arm is injected and swept uniform (control) / ground (SHIPPED)]
     endowment_mode="ground",           # `H-526`, swept uniform (control) / ground (SHIPPED, B12a.54's flip)
     # B22.17 (`07_SE_campaign_supply_and_muster` (f); R-SE-35): WHICH TRAINING SITES A SETTLEMENT IS GIVEN AT THE WORLD'S MAKING (`boot/realm.py::build_realm`'s mint, through `training_for`,
-    # which reads `rosters.yaml: training_endowment`). `uniform` (SHIPPED, the control) gives none: today's realm, only `levy` can be raised; `ground` gives a fortress its barracks, so a fortress trains foot
-    # (`recruit_limit`). Its own dial and not `endowment_mode`, which ships `ground`: reading the training table under it would put three Sites into the shipped realm, and a flip is a declared mover. Closed (`CLOSED_ARMS`).
+    # which reads `rosters.yaml: training_endowment`). `uniform` (the control) gives none: today's realm, only `levy` can be raised; `ground` gives a fortress its barracks, so a fortress trains foot
+    # (`recruit_limit`). Its own dial, a control arm beside `endowment_mode`, and it ships `ground` (three barracks, B22.17: a declared mover). Closed (`CLOSED_ARMS`).
     # [ASSUMPTION; medium; Jordan to correct; revert: `uniform`]
     # [JUSTIFIED: engine/season/hole_register.yaml H-1282 -- `site: Fixtures training_mode`, graded `assumption`; the arm ships `ground` (R04.c4/2, ruling: nothing ships turned off), `uniform` is the control]
     training_mode="ground",            # `H-1282`, swept uniform (the control) / ground (SHIPPED) / ground with no row (the failure arm: nothing is planted)

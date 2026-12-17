@@ -390,7 +390,7 @@ def _check_shares(where: str, shares, troops: dict) -> None:
     has room); `types` a non-empty list of troop rows (never `levy`, which takes what the shares leave)."""
     if not isinstance(shares, list) or not shares:
         raise TroopFileError(f"{where}.shares: a non-empty list of rows is required; got {shares!r}")
-    seen, total = set(), 0.0
+    seen, total, typed = set(), 0.0, set()
     for i, row in enumerate(shares):
         rw = f"{where}.shares[{i}]"
         _columns(rw, row, SHARE_COLUMNS, SHARE_COLUMNS)
@@ -407,6 +407,9 @@ def _check_shares(where: str, shares, troops: dict) -> None:
             raise TroopFileError(f"{rw}.types: a non-empty list of troop types is required; got {types!r}")
         for t in types:
             _member(f"{rw}.types", t, set(troops) - {'levy'}, 'troop type', nullable=False)
+            if t in typed:
+                raise TroopFileError(f"{rw}.types: {t!r} is in an earlier row of the doctrine")
+            typed.add(t)
     if total > 1 + 1e-9:
         raise TroopFileError(f"{where}.shares: the shares sum to {total}, over 1 (the levy takes what they leave)")
 

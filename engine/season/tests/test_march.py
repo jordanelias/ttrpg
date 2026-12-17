@@ -1888,7 +1888,6 @@ def test_a_cohort_at_half_body_fields_half_its_weight_on_both_paths(monkeypatch)
     path); the Crown's army with every cohort at half body fields half its troops (the army path: the realm's `army_fac_valorsmark_0`). CONTROL: at full body, the weights are the weights."""
     from engine.season.data.fixtures import DEFAULT_FIXTURES, REALM_SWEEP
     from engine.season.seam.wrappers import mass_battle as MB
-    _arms(monkeypatch)                                                              # recuperation off: the body path is what this test reads (on, the loss is on the army row and the body is not read for fitness)
     w = build_realm(0, fixtures=DEFAULT_FIXTURES.sweep(*REALM_SWEEP))               # the shipped arm, `armies_at_build: mustered` (this file's realm is built at `off`)
     side = world_q.mustered(w, "set_s_036", "fac_church_of_solmund")
     _weigh(w, side, 10)
@@ -1898,6 +1897,7 @@ def test_a_cohort_at_half_body_fields_half_its_weight_on_both_paths(monkeypatch)
     w.persons[side[0]].body = full // 2
     inp = MB.field_input(w, world_q.mustered(w, "set_s_014", "fac_valorsmark"), side, "set_s_036", factions=("fac_valorsmark", "fac_church_of_solmund"))
     assert inp.weights[1] == (5.0,) + (10,) * (len(side) - 1), inp.weights[1]
+    _arms(monkeypatch)                                                              # the army path reads the body only with recuperation off (on, the loss is on the unit row); a headcount side, above, reads it at the shipped arm
     oob = MB._order_of_battle(w, "fac_valorsmark", sorted(w.persons))
     whole = sum(u.troops for u in oob.units)
     for p in w.persons.values():
