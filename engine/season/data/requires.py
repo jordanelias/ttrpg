@@ -822,6 +822,10 @@ OWN_STATE_STEMS = SENSITIVITY_STEMS | frozenset({"held_by", "dispute", "individu
 # actor at `observation_deposit_mode: actor`, and `LedgerReader.read` answers the same cell from that
 # claim, so §F1 clause 4 (`epistemic.belief_contradicts`) declines his next `migrate` there. One stem;
 # no form, no operand.
+# ⚠ B22.19 (`14_VERBS_MILITARY_C` Edit 2): `muster_room` and `surplus`: `relation` (form 5) asked of an ARMY RECORD and the actor, `room`'s shape -- *has the army room to raise more men
+# under its doctrine, from cohorts the actor's seat may levy*, and *has it men to spare*. `WorldReader.read` answers both through `world_q.army_state`, the one reader of the army as its
+# commander may command it (the module's `options`: `armyrecord.options`' `muster_room` and `surplus`). Neither is world-only and neither ledger-derived, so each is a `CELL_STEMS` member:
+# the refusal's read `(army, "muster_room:<actor>", False)` rides `Event.observed`, WITNESS deposits it to the actor, and his ledger answers the next formation from it. No form, no operand.
 # ⚠ v10 CP-T03-01 (B10-11): `individual`: `relation` (form 5) asked of ONE PERSON, `with`'s shape
 # -- *is `of` a single person, not a cohort* (`Person.is_cohort`, `weight > 1`, one owner in
 # `state/carriers.py`). The relation's second argument (the actor) is not read. `WorldReader.read` answers
@@ -893,6 +897,7 @@ REQUIRES_STEMS = frozenset({
     "claim.held", "rank", "purview", "purview_or_occupation", "scope", "command", "bench", "bench.size", "quorum", "with", "audience", "room",
     "individual", "names", "dispute", "stage_open", "admitted",
     "march.nth", "march.cap", "ration.asked", "ration.taken", "makeable", "consent", "case_file", "sitting", "fresh", "untied", READS_OTHERWISE_STEM,
+    "muster_room", "surplus",
 }) | OWN_STATE_STEMS
 
 # THE STEMS A `relation` CELL SPELLS `<stem>:<operand>` (v10 PC-10b): asked of `of` and the named operand,

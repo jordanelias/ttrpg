@@ -2724,7 +2724,9 @@
               "strategy",
               "trained",
               "units",
-              "commander_post"
+              "commander_post",
+              "doctrine",
+              "footing"
             ],
             "challenge": [
               "terms",
@@ -4490,6 +4492,24 @@
             ]
           },
           "settlement": {}
+        },
+        "training_endowment": {
+          "source": "proposals/2026-11-12-subsystem-audit-suite/proposals/07_SE_campaign_supply_and_muster.md \u00a74 (f), \u00a75 \"For (f)\", R-SE-35; U5b_MB_residue \u00a73; ED-IN-0306",
+          "row": "H-1282",
+          "keys": [
+            "settlement types (the geography file's `type`)",
+            "site_kinds"
+          ],
+          "note": "WHICH TRAINING SITES A SETTLEMENT IS GIVEN AT THE WORLD'S MAKING, keyed on the geography's settlement `type` (`data/fixtures.py::training_for` is the one reader; `boot/realm.py::build_realm`'s mint the one minter), one Site per entry, at the full condition scale. `uniform` is the control, today's realm: no training Site (`{}`), so only `levy`, which needs none, can be raised; `ground` is the arm, read when `Fixtures.training_mode` is `ground`: a fortress trains foot. Where the settlement's venue already carries the Site's kind as a building (`venues.yaml`: `b_s_014_barracks`, `b_s_007_barracks`), the Site stands at THAT building (one place is one thing, `U5b_MB_residue` \u00a73), else at the settlement. The loader (`data/fixtures.py::_check_training_endowment`) refuses a type no settlement of the geography file has and a kind outside `site_kinds`. The `ground` rows are [ASSUMPTION; medium; Jordan to correct; revert: `{}`] and the flip is its own declared mover.",
+          "uniform": {},
+          "ground": {
+            "Fortress": [
+              "barracks"
+            ],
+            "Fortress-City": [
+              "barracks"
+            ]
+          }
         },
         "subsistence_weight": {
           "source": "`H-11` \u2014 *the subsistence formula over an OPEN MatterKind registry*. ARCHITECTURE_V2.md's default: *draw from the containing rung's stores, scaled by weight*.",
@@ -10827,13 +10847,15 @@
               "Tenure.since",
               "Person.travel_leg",
               "Rung.stores",
-              "Rung.stores"
+              "Rung.stores",
+              "Record.subject_matter"
             ],
             "Lost": [
               "Person.body",
               "Person.stance",
               "Rung.stores",
-              "Rung.stores"
+              "Rung.stores",
+              "Record.subject_matter"
             ],
             "Unopposed": [
               "Tenure.until",
@@ -10846,7 +10868,8 @@
             "Drawn": [
               "Person.body",
               "Rung.stores",
-              "Rung.stores"
+              "Rung.stores",
+              "Record.subject_matter"
             ]
           },
           "writes_provision_note": "v9 IN-52 (the levy-to-field feed, [ASSUMPTION LF-3, delegated-ruled]): `Won` and `Lost` gain `Rung.stores` ONCE PER SIDE, `requisition`'s \u00d72 shape -- a fought field eats its ration from the attacker's treasury (the rung of `Act.via`'s office) and the defender's (the nearest held rung at or above the target), `settlements.provision`'s `consumed`, debited by `_eff_march` last, after the casualties and the arrival. Both pairs are check-only (the effect runs once, on `Person.body`). `Unopposed` fights no field and eats nothing. While `field_provisioning` is off (OFF in a hand-built world, ON in the shipped (uncapped) realm) the entry consumes nothing and no store moves; the pairs are still gated, as every declared pair is. Revert: delete both pairs from both bands.",
@@ -14383,7 +14406,8 @@
           "kind": "Record",
           "field": "subject_matter",
           "steps": [
-            "RES"
+            "RES",
+            "ENC"
           ],
           "class": "ACTS",
           "social": "true",

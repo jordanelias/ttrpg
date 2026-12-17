@@ -8,6 +8,7 @@ test named for that; a record operation that lost or invented a man fails the co
 from engine.dice_engine import draw
 
 import pytest
+from fractions import Fraction
 
 from engine.season.queries.inputs import FieldOutcome, MassBattleInput
 from modules.mass_battle import armyrecord as A
@@ -369,3 +370,78 @@ def test_apply_runs_each_season_command_and_refuses_each_rule_it_breaks():
                 _cmd({**r, 'strategy': 'rout'}, 'validate')):
         with pytest.raises(ValueError):
             A.apply(bad)
+
+
+# ------------------------------------------------------------------------- the doctrine's step (B22.18)
+def _facts(*weights, share=1, others=()):
+    from types import SimpleNamespace
+    sites = {k: FULL for k, _f in R.TRAINING_SITE.values()}
+    cohorts = tuple((f'c{i + 1}', w, dict(sites)) for i, w in enumerate(weights))
+    return SimpleNamespace(cohorts=cohorts, full=FULL, others=others, share=share)
+
+
+def _fold(record, op, facts):
+    """The step through the season's one entry, as the host calls it."""
+    return A.apply(_cmd(record, op, cohorts=facts.cohorts, full=facts.full, others=facts.others, share=facts.share))
+
+
+def test_step_recruit_is_target_less_held():
+    f = _facts(12, 8)
+    a = A.new('fac_valorsmark')
+    aim = A.target(a, f.cohorts, FULL, ())
+    assert len({t for _c, t in aim}) >= 3, "vacuous unless the doctrine asks for several kinds of troop"
+    cmds = A.step(a, 'recruit', f)
+    assert {(x['cohort'], x['troop_type']): x['count'] for _op, x in cmds} == aim, "an empty army recruits the whole target"
+    a = A.raised(a, 'c1', 'heavy_infantry', 5)
+    asked = {(x['cohort'], x['troop_type']): x['count'] for _op, x in A.step(a, 'recruit', f)}
+    assert asked[('c1', 'heavy_infantry')] == aim[('c1', 'heavy_infantry')] - 5, "what the army holds of a kind is not asked again"
+    done = _fold(a, 'recruit', f)
+    assert {k: v for k, v in aim.items()} == {(c, t): n for c in ('c1', 'c2') for t, n in A.by_type(done, c).items()}
+    assert A.step(done, 'recruit', f) == () and A.options(_q(done, f))['muster_room'] is False, "an army at its target has no room"
+    assert A.options(_q(a, f))['muster_room'] is True
+    war = {**A.new('fac_valorsmark'), 'footing': 'war'}
+    assert sum(A.target(war, f.cohorts, FULL, ()).values()) > sum(aim.values()), "war footing raises more than peace"
+
+
+def _q(record, f):
+    from engine.season.queries.inputs import ArmyOptionsQuery
+    return ArmyOptionsQuery(record, f.cohorts, f.full, f.others)
+
+
+def test_step_discharge_releases_unassigned_first():
+    f = _facts(12)
+    aim = A.target(A.new('fac_valorsmark'), f.cohorts, FULL, ())
+    over = aim[('c1', 'levy')] + 30
+    a = A.form(A.raised(A.new('fac_valorsmark'), 'c1', 'levy', over), 'screen', 'levy')
+    a = A.assign(a, 'screen', 'c1', over - 10)                       # 10 are trained and in no unit, the rest stand in the unit
+    cmds = A.step(a, 'discharge', f)
+    assert cmds[0] == ('discharge', {'cohort': 'c1', 'troop_type': 'levy', 'count': 10}), "the unassigned go first"
+    assert cmds[1][0] == 'assign' and cmds[1][1]['count'] == -20 and cmds[2] == ('discharge', {'cohort': 'c1', 'troop_type': 'levy', 'count': 20}), "then the unit's men are released and sent home"
+    done = _fold(a, 'discharge', f)
+    assert A.by_type(done, 'c1') == {'levy': aim[('c1', 'levy')]} and A.options(_q(done, f))['surplus'] is False and A.options(_q(a, f))['surplus'] is True
+    gone = A.raised(A.new('fac_valorsmark'), 'c9', 'levy', 7)           # a cohort the actor may not levy: every trooper goes
+    assert A.by_type(_fold(gone, 'discharge', f)) == {}, "a cohort outside the actor's levy is sent home whole"
+
+
+def test_share_scales_each_count_rounding_up():
+    f, half = _facts(11, 7), _facts(11, 7, share=Fraction(1, 2))
+    a = A.new('fac_valorsmark')
+    full = {(x['cohort'], x['troop_type']): x['count'] for _op, x in A.step(a, 'recruit', f)}
+    got = {(x['cohort'], x['troop_type']): x['count'] for _op, x in A.step(a, 'recruit', half)}
+    assert any(n % 2 for n in full.values()), "vacuous unless one count is odd (a half rounded up differs from a half rounded down)"
+    assert got == {k: -(-n // 2) for k, n in full.items()}, "a Partial raises half of each count, rounded up"
+    assert A.by_type(_fold(a, 'recruit', half), 'c1') == {t: n for (c, t), n in got.items() if c == 'c1'}
+    assert A.by_type(_fold(a, "recruit", _facts(11, 7, share=0))) == {}, "a Failure raises nobody"
+
+
+def test_a_record_without_doctrine_and_footing_validates_with_the_defaults():
+    from engine.season.harness import military_menu
+    a = A.new('fac_valorsmark')
+    assert (a['doctrine'], a['footing']) == (A.DEFAULT_DOCTRINE, A.DEFAULT_FOOTING) and a == military_menu._empty_army('fac_valorsmark'), "the minted shape is the module's"
+    bare = {k: v for k, v in a.items() if k not in ('doctrine', 'footing')}
+    A.validate(bare)
+    f = _facts(12)
+    assert A.target(bare, f.cohorts, FULL, ()) == A.target(a, f.cohorts, FULL, ()), "a record without the keys is raised to the defaults"
+    for bad in ({**a, 'doctrine': 'no_such_doctrine'}, {**a, 'footing': 'siege'}):
+        with pytest.raises(ValueError):
+            A.validate(bad)

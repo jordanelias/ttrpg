@@ -24,6 +24,9 @@ THE SHAPE (`subject_matter`'s exact key set, which `rosters.yaml: record_kinds` 
                   named here and nowhere else: `rosters.yaml: record_kinds` mirrors the record's top-level keys only
     commander_post  the NAME of the unit the commander rides with, or None for the army's rear centre (27A-3); `validate`
                   refuses a name that is no unit of the record. A record built before the key existed validates as it did.
+    doctrine      the share of each kind of troop the army is raised to (a key of `references/troops.yaml: doctrines`, default `DEFAULT_DOCTRINE`); `target` reads it (B22.18)
+    footing       whether the army is kept at peace strength or war strength (a key of `FOOTING_SHARE`, default `DEFAULT_FOOTING`); `target` scales by it (B22.18). A record
+                  lacking either key validates as carrying the default.
 
 A TROOP IS A HEADCOUNT OF A COHORT: `trained` and `assigned` name the cohort `Person` the people are drawn from and how
 many, so the season can check the army never holds more of a cohort than its weight allows (this module checks the
@@ -35,7 +38,10 @@ scaling each cohort's count by how much of that cohort is still fit to fight.
 """
 from __future__ import annotations
 
+import math
 from dataclasses import replace
+from fractions import Fraction
+from types import SimpleNamespace
 from typing import Callable, Optional
 
 from modules.mass_battle.armies import UNIT_CAP
@@ -43,19 +49,27 @@ from modules.mass_battle.config import BLOCK_SIZE, CELL_FLOOR, MIN_ARMY_TROOPS, 
 from modules.mass_battle.orderofbattle import (POSTURES, TARGETINGS, OrderOfBattle, UnitRow, _posts_for, class_of, formation_of,
                                                validate_standing_orders)
 from modules.mass_battle.troop_types import table as _troops
-from modules.mass_battle.troop_types.recruitment import TRAINING_SITE, TROOPS_PER_WEIGHT, recruit_limit
+from modules.mass_battle.troop_types.recruitment import TRAINING_SITE, TROOPS_PER_WEIGHT, recruit_limit, under_arms_cap
 from modules.mass_battle.troop_types.registry import TROOP_TYPE_STATS, roles_for, stats_for
 
 __all__ = ['KEYS', 'new', 'raised', 'by_type', 'unassigned', 'form', 'assign', 'release', 'order', 'set_strategy', 'set_commander_post',
            'validate', 'to_order_of_battle', 'apply', 'OPS', 'fielded', 'disband', 'discharge', 'cohort_claims', 'options', 'post_holders',
-           'commander_unit_for', 'window_odds', 'ABSENT_KINDS', 'LOSS_KINDS', 'lose', 'restore', 'strike', 'rested', 'under_arms']
+           'commander_unit_for', 'window_odds', 'ABSENT_KINDS', 'LOSS_KINDS', 'lose', 'restore', 'strike', 'rested', 'under_arms',
+           'DEFAULT_DOCTRINE', 'DEFAULT_FOOTING', 'FOOTING_SHARE', 'target', 'step']
 
 #: `subject_matter`'s exact key set. `engine/season/rosters.yaml: record_kinds.values.army` mirrors it and a test pins
 #: the two equal.
-KEYS = ('faction', 'strategy', 'trained', 'units', 'commander_post')
+KEYS = ('faction', 'strategy', 'trained', 'units', 'commander_post', 'doctrine', 'footing')
 
-#: The keys a record may omit (27A-3: a record built before the key existed is still whole).
-_OPTIONAL_KEYS = ('commander_post',)
+#: The keys a record may omit (27A-3: a record built before the key existed is still whole; B22.18: a record without `doctrine` and `footing` carries the defaults below).
+_OPTIONAL_KEYS = ('commander_post', 'doctrine', 'footing')
+
+#: B22.18: the doctrine and the footing a record carries when it names none. The doctrine is a key of `references/troops.yaml: doctrines` (`balanced`, the one `ArmyPresetQuery` plans on).
+DEFAULT_DOCTRINE = 'balanced'
+DEFAULT_FOOTING = 'peace'
+
+#: B22.18: the share of the doctrine's full strength an army is kept at, by footing. [ASSUMPTION; medium; Jordan to correct; revert: 1.0 for both.]
+FOOTING_SHARE = {'peace': 0.25, 'war': 1.0}  # [canonical: 14_VERBS_MILITARY_C Edit 1 -- ASSUMPTION: a quarter at peace, the whole at war; Jordan to correct]
 
 #: B22.02 (`27_MB_E`, MB lexicon D-17): the two kinds of loss a unit row HOLDS, men alive and still the cohort's who are not in the line (`absent`), and the four kinds a battle writes: the
 #: dead and the taken (captured) leave the row and the army altogether.
@@ -70,10 +84,23 @@ def _check_strategy(strategy) -> None:
         raise ValueError(f"unknown strategy {strategy!r} (known: {sorted(_troops.formations())})")
 
 
-def new(faction: str, strategy: str = 'line') -> dict:
+def _check_doctrine(doctrine) -> None:
+    """B22.18: refuse a doctrine that is none of `references/troops.yaml: doctrines`, read where it is read (`troop_types/table.py`)."""
+    if doctrine not in _troops.doctrines():
+        raise ValueError(f"unknown doctrine {doctrine!r} (known: {sorted(_troops.doctrines())})")
+
+
+def _check_footing(footing) -> None:
+    if footing not in FOOTING_SHARE:
+        raise ValueError(f"unknown footing {footing!r} (known: {sorted(FOOTING_SHARE)})")
+
+
+def new(faction: str, strategy: str = 'line', doctrine: str = DEFAULT_DOCTRINE, footing: str = DEFAULT_FOOTING) -> dict:
     """An empty army record for `faction`."""
     _check_strategy(strategy)
-    return {'faction': faction, 'strategy': strategy, 'trained': (), 'units': (), 'commander_post': None}
+    _check_doctrine(doctrine)
+    _check_footing(footing)
+    return {'faction': faction, 'strategy': strategy, 'trained': (), 'units': (), 'commander_post': None, 'doctrine': doctrine, 'footing': footing}
 
 
 def _type(troop_type: str) -> str:
@@ -413,6 +440,8 @@ def validate(record: dict) -> None:
     if not set(KEYS) - set(_OPTIONAL_KEYS) <= set(record) <= set(KEYS):
         raise ValueError(f"army record keys {sorted(record)} are not {sorted(KEYS)} (optional: {sorted(_OPTIONAL_KEYS)})")
     _check_strategy(record['strategy'])
+    _check_doctrine(record.get('doctrine', DEFAULT_DOCTRINE))
+    _check_footing(record.get('footing', DEFAULT_FOOTING))
     for c, t, n in record['trained']:
         _type(t)
         _pos(n)
@@ -474,6 +503,117 @@ def to_order_of_battle(record: dict, fitness: Optional[Callable[[str], float]] =
                          commander_post=post if post in {p.name for p in parts} else None, formation=formation_of(record['strategy']))
 
 
+def _arm_shares(doctrine: str) -> tuple:
+    """B22.18: the shares of `doctrine`, `((class, share of a cohort's cap, the types in order of preference), ...)`. One table serves every doctrine until the shares move to
+    `references/troops.yaml: doctrines` (B22.32); the doctrine is checked here so a name that is none is refused at the one place it is read."""
+    _check_doctrine(doctrine)
+    from modules.mass_battle.troop_types.presets import ARM_SHARES      # inside: `presets` reads this module (`cohort_claims`)
+    return ARM_SHARES
+
+
+def target(record: dict, cohorts, full, others) -> dict:
+    """B22.18: `{(cohort, troop type): count}`, what the army is raised to: the record's doctrine's share of each cohort's `under_arms_cap`, times its footing's share
+    (`FOOTING_SHARE`), each type in the class's order of preference that the cohort holds or may raise now, the count bounded by `recruit_limit` against everything the cohort has under arms
+    (`cohort_claims`: this army's men, absent ones counted, and the other armies'), and the levy taking what the footing's cap leaves, as `presets.plan` has it. `cohorts` is
+    `((cohort id, weight, {site kind: condition}), ...)`, those the actor may levy; `full` the condition scale; `others` the other armies' records."""
+    shares = _arm_shares(record.get('doctrine', DEFAULT_DOCTRINE))
+    footing = FOOTING_SHARE[record.get('footing', DEFAULT_FOOTING)]
+    out: dict = {}
+    for cohort, weight, sites in sorted(cohorts):
+        mine = by_type(record, cohort)
+        claim = dict(cohort_claims(record, others, cohort))
+        cap = under_arms_cap(weight)
+        left = int(cap * footing)
+
+        def want(t, n):
+            """`n` of `t` asked for, as many as the cohort holds plus what it may raise now; the claim grows by what would be raised."""
+            n = min(n, mine.get(t, 0) + recruit_limit(t, weight, sites, claim, full))
+            if n > 0:
+                claim[t] = claim.get(t, 0) + max(0, n - mine.get(t, 0))
+                out[(cohort, t)] = n
+            return max(0, n)
+
+        for _cls, share, types in shares:
+            ask = int(cap * share * footing)
+            t = next((t for t in types if mine.get(t, 0) + recruit_limit(t, weight, sites, claim, full) > 0), None)
+            if t is not None:
+                left -= want(t, ask)
+        want('levy', left)
+    return out
+
+
+def _scaled_up(n: int, share) -> int:
+    """`n` as much of it as `share` lets land, rounded up and never above `n` (B22.18: `args['share']` is the band's `task_fraction`, read by the host and never restated here)."""
+    return min(n, math.ceil(Fraction(share) * n))
+
+
+def _release_order(record: dict, cohort: str, t: str) -> list:
+    """The units of `t` holding men of `cohort`, `[(name, count)]`, the largest first (ties in the record's order)."""
+    rows = [(sf['name'], dict(sf['assigned']).get(cohort, 0)) for sf in record['units'] if sf['troop_type'] == t]
+    return sorted(((nm, n) for nm, n in rows if n > 0), key=lambda r: -r[1])
+
+
+def step(record: dict, op: str, facts) -> tuple:
+    """B22.18: the primitive commands a payload-less `op` stands for, `((op, args), ...)` in the order `_apply` folds them. `facts` carries `cohorts`, `full`, `others` (as `target` takes
+    them) and, optionally, `share` (the band's fraction: each count is scaled by it, rounding up; absent -> 1).
+
+      recruit    `target` less what the army holds (`by_type`, absent men counted), per cohort and type, the positive entries, as `recruit` commands
+      discharge  what the army holds over `target`, plus every man of a cohort that is not in `facts.cohorts`, plus what a cohort's army holds over its present cap
+                 (`under_arms_cap`, against all armies' claims, the largest type first): the unassigned sent home first, then released from the largest unit and sent home,
+                 then the men held absent struck, oldest first"""
+    if op not in ('recruit', 'discharge'):
+        raise ValueError(f"no doctrine step for {op!r} (known: recruit, discharge)")
+    share = getattr(facts, 'share', 1)
+    cohorts = {c: (w, s) for c, w, s in facts.cohorts}
+    aim = target(record, facts.cohorts, facts.full, facts.others)
+    if op == 'recruit':
+        cmds = []
+        for (c, t), n in aim.items():
+            need = _scaled_up(n - by_type(record, c).get(t, 0), share)
+            if need > 0:
+                cmds.append(('recruit', {'cohort': c, 'troop_type': t, 'count': need, 'weight': cohorts[c][0], 'sites': cohorts[c][1], 'full': facts.full, 'others': facts.others}))
+        return tuple(cmds)
+    named = sorted({c for c, _t, _n in record['trained']} | {c for sf in record['units'] for c, _n in sf['assigned']} | {e[0] for sf in record['units'] for e in sf.get('absent', ())})
+    over: dict = {}
+    for c in named:
+        held = by_type(record, c)
+        if c not in cohorts:
+            over.update({(c, t): n for t, n in held.items()})
+            continue
+        gone = {t: max(0, n - aim.get((c, t), 0)) for t, n in held.items()}
+        over.update({(c, t): n for t, n in gone.items() if n > 0})
+        excess = sum(cohort_claims(record, facts.others, c).values()) - sum(gone.values()) - under_arms_cap(cohorts[c][0])
+        for t, n in sorted(((t, held[t] - gone[t]) for t in held), key=lambda r: (-r[1], r[0])):
+            take = min(n, excess)
+            if take > 0:
+                over[(c, t)] = over.get((c, t), 0) + take
+                excess -= take
+    cmds = []
+    for (c, t), n in sorted(over.items()):
+        left = _scaled_up(n, share)
+        home = min(left, unassigned(record, c, t))
+        if home > 0:
+            cmds.append(('discharge', {'cohort': c, 'troop_type': t, 'count': home}))
+            left -= home
+        for name, held_n in _release_order(record, c, t):
+            go = min(left, held_n)
+            if go > 0:
+                cmds += [('assign', {'name': name, 'cohort': c, 'count': -go}), ('discharge', {'cohort': c, 'troop_type': t, 'count': go})]
+                left -= go
+        for sf in record['units']:
+            if sf['troop_type'] != t:
+                continue
+            for e in sorted((e for e in _unit_absent(sf) if e[0] == c), key=lambda e: e[3]):
+                go = min(left, e[2])
+                if go > 0:
+                    cmds.append(('strike', {'name': sf['name'], 'cohort': c, 'kind': e[1], 'count': go, 'tick': e[3]}))
+                    left -= go
+    return tuple(cmds)
+
+
+#: The payload keys of a spoken command (`recruit` and `discharge`): an op whose args carry none of them is the doctrine's step (B22.18).
+_COMMAND_KEYS = frozenset({'cohort', 'troop_type', 'count'})
+
 #: The commands `apply` runs: one per season verb (`recruit`, `form_unit`, `assign_troops`, `order_unit`) and
 #: `validate`, which `create_record` asks of an army it mints.
 OPS = ('recruit', 'form', 'assign', 'order', 'disband', 'discharge', 'lose', 'restore', 'strike', 'validate')
@@ -486,7 +626,8 @@ def apply(cmd) -> dict:
     world and writes the result back, so nothing here reads a `World`.
 
       recruit  args cohort, troop_type, count, weight, sites ({site kind: condition}), full -- raise `count` troops
-               from `cohort`, no more than `recruit_limit` allows for that cohort's `weight` and `sites`
+               from `cohort`, no more than `recruit_limit` allows for that cohort's `weight` and `sites`; or, with none of cohort, troop_type, count, the doctrine's step
+               (`step`): args `cohorts`, `full`, `others` (optional) and `share` (optional, the band's `task_fraction`, each count scaled by it and rounded up)
       form     args name, troop_type, role (optional)
       assign   args name, cohort, count -- a negative count releases troops back to the trained pool
       order    args name and any of role, posture, target, standing_orders, officer, depth, width, post; or strategy alone, or commander_post alone, for the army.
@@ -495,6 +636,7 @@ def apply(cmd) -> dict:
       lose     args name, losses (`((cohort, dead, injured, fled, taken), ...)`), tick, last_field (optional) -- a battle's losses written on one unit, by kind (B22.02, B22.04)
       restore  args name, cohort, kind, count, tick and through (optional) -- absent men back into the unit (B22.05)
       strike   args name, cohort, kind, count, tick (optional) -- absent men struck from the army (B22.05)
+      discharge args cohort, troop_type, count -- trained, unassigned troops sent home; or, with none of them, the doctrine's step, as `recruit`'s
       validate no args -- the record unchanged if well formed
     """
     try:
@@ -507,6 +649,11 @@ def _apply(cmd) -> dict:
     r, a = cmd.record, cmd.args
     validate(r)
     if cmd.op == 'validate':
+        return r
+    if cmd.op in ('recruit', 'discharge') and not _COMMAND_KEYS & set(a):       # B22.18: no command named, so the doctrine's step, each count scaled by the band's `share`
+        facts = SimpleNamespace(cohorts=a['cohorts'], full=a['full'], others=a.get('others', ()), share=a.get('share', 1))
+        for op, args in step(r, cmd.op, facts):
+            r = _apply(SimpleNamespace(record=r, op=op, args=args))
         return r
     if cmd.op == 'recruit':
         n = _pos(a['count'])
@@ -567,6 +714,8 @@ def options(q) -> dict:
       troop_types   ((type, roles, site kind or None), ...), the types `recruit` and `form` accept
       raise         ((cohort, type, room), ...), for each cohort and type with room above 0
       absent_men    the men the army holds out of its line (injured and fled, `absent`), a count; they still count against their cohort (B22.02)
+      muster_room   whether `step('recruit')` has a command (the army is under its doctrine's target), `surplus` whether `step('discharge')` has (B22.18): the one reading the menu and the
+                    muster's cells both ask
       advisories    ((kind, subject, have, floor), ...) -- a unit under `MIN_CELLS_PER_UNIT` x `CELL_FLOOR`
                     troops is under the ruled minimum of four cells (`unit_routs`, the kind's name kept), a record
                     fielding under one `BLOCK_SIZE` block routs at once (`army_routs`), under `MIN_UNITS_PER_ARMY`
@@ -606,6 +755,7 @@ def options(q) -> dict:
             'troop_types': tuple((t, tuple(roles_for(t)), (TRAINING_SITE.get(t) or (None,))[0])
                                  for t in sorted(TROOP_TYPE_STATS)),
             'absent_men': sum(e[2] for sf in r['units'] for e in sf.get('absent', ())),
+            'muster_room': bool(step(r, 'recruit', q)), 'surplus': bool(step(r, 'discharge', q)),
             'raise': tuple(rows), 'advisories': tuple(notes)}
 
 

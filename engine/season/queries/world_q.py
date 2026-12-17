@@ -134,7 +134,7 @@ from ..state.gate import MUSTER_ACT, holdings_of, in_holdings, is_sworn_to, seat
 # (below) composes on it.
 from ..state.gate import sworn_to
 # B21.58 (A-20): `at_war`'s last line asks the gate's `may_wage` of each live commit's subject.
-from ..state.gate import commands_a_seated, may_admit, may_wage
+from ..state.gate import commands_a_seated, may_admit, may_levy, may_wage
 # B21b.18 (CP-T09-09): a plot's shape and its one reader live in the gate (`may_recruit` asks it too); `plot_id`, `plot_held`, `plot_targets` below compose on them.
 from ..state.gate import PLOT_PREDICATE, is_plot
 from ..state.ids import H, ROOT, draw_factory
@@ -143,7 +143,7 @@ from ..state.world import World, rung_kind_ascends
 from ..trace_log import TRACE
 # v9 IN-07 E1: the `settlements` module's records (the one host leaf a module imports) and the
 # role-string resolver its entries are reached through. Neither pulls in module code at import.
-from .inputs import (Beat, Cond, DrawRecord, DrawRow, Eater, FabricInput, FortInput, HousingInput, LarderInput, Point,
+from .inputs import (ArmyOptionsQuery, Beat, Cond, DrawRecord, DrawRow, Eater, FabricInput, FortInput, HousingInput, LarderInput, Point,
                      ProduceInput, RoadInput, Sitting, SpellInput, SubsistInput, Under, is_dismissed, is_excluded, is_failed, is_filed, is_first, is_voided, written)
 from ..data.fixtures import LABOUR_OFF, PARLIAMENT_READINGS, SITE_YIELD, check_season_weather
 from engine.substrate import combat_kit as _combat_kit, composition, troops as _troops
@@ -3357,6 +3357,28 @@ def raisable_by(w: World, cohort_id: str, faction: str) -> bool:
         return True
     home = residence_of(w).get(cohort_id)
     return home is not None and holder_faction_of(w, home) == faction
+
+
+def levy_cohorts(w: World, person: str) -> tuple:
+    """B22.19: `((cohort id, weight, {site kind: best condition}), ...)`, in id order -- THE COHORTS `person` MAY LEVY FOR THE FACTION HE COMMITS TO, the fact the army module's `recruit_limit` needs about
+    a place. A cohort is listed when the faction may raise it (`raisable_by`) AND a seat of his that grants the muster act may levy it (`state/gate.py::may_levy`, B21.59: the seat is the exercise, never the
+    membership). The one owner: `army_state` and `harness/military_menu.py::cohorts_raisable` both read it."""
+    TRACE.query("levy_cohorts", "resolver")
+    faction = faction_holding(w, person) if person in w.persons else None
+    if faction is None:
+        return ()
+    seats = [t.object for t in w.persons[person].tenures if t.kind == "hold" and t.live and t.object in w.offices and MUSTER_ACT in t.granted_acts]
+    return tuple((p.id, p.weight, training_sites(w, p.id))
+                 for _id, p in sorted(w.persons.items())
+                 if p.is_cohort and p.weight > 1 and raisable_by(w, p.id, faction) and any(may_levy(w, person, s, p.id, faction) for s in seats))
+
+
+def army_state(w: World, rid: str, actor: str) -> dict:
+    """B22.19 (`14_VERBS_MILITARY_C` Edit 2): THE ARMY `rid` AS `actor` MAY COMMAND IT -- the module's `options` (`mass_battle.army_options`) over the army as read this season (`army_read`), the cohorts
+    the actor may levy (`levy_cohorts`: `may_levy` through his muster seat, never `raisable_by` alone), the condition scale and the other armies' records. The one reader the army rows' `muster_room` and
+    `surplus` conjuncts ask and `harness/military_menu.py::menu` calls."""
+    TRACE.query("army_state", "resolver")
+    return _entry(ARMY_OPTIONS)(ArmyOptionsQuery(army_read(w, w.records[rid])[0], levy_cohorts(w, actor), w.fixtures.get("condition_scale"), other_army_records(w, rid)))
 
 
 def other_army_records(w: World, rid: str) -> tuple:
@@ -8710,6 +8732,13 @@ class WorldReader:
             if subject not in w.rungs or arg not in w.persons:
                 return UNKNOWN
             return has_room(w, arg, subject)
+        if stem in ("muster_room", "surplus"):
+            # B22.19: DOES THE ARMY `subject` HAVE ROOM TO RAISE MORE (`muster_room`), OR MEN TO SPARE (`surplus`), FOR THE ACTOR (`arg`) -- `room`'s shape, through `army_state`, the one
+            # owner the menu reads too. UNKNOWN for a subject that is no army Record or an actor who is no person (`ID-5`). NOT world-only: the read is deposited to the actor.
+            rec = w.records.get(subject)
+            if rec is None or rec.kind != "army" or arg not in w.persons:
+                return UNKNOWN
+            return army_state(w, subject, arg)[stem]
         if stem == "claim.held":
             p = w.persons.get(self._actor)
             return UNKNOWN if p is None else any(c.subject == subject for c in p.ledger)

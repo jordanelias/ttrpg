@@ -110,6 +110,9 @@ STEM_READS = {
                      (EVENT, "?")) + _TENURE,
     # v10 REM-29: `has_room` -- residents' `reside` edges and weight, the dwelling Sites (`capacity`)
     "room":         (("Person.weight", "-"), ("Site.exists", "+")) + _TENURE,
+    # B22.19: `world_q.army_state` -- the army's content, each cohort's weight and training Sites, and the actor's seat (his live `hold` Tenures)
+    "muster_room":  (("Record.subject_matter", "?"), ("Person.weight", "?"), ("Site.condition", "+")) + _TENURE,
+    "surplus":      (("Record.subject_matter", "?"), ("Person.weight", "?"), ("Site.condition", "?")) + _TENURE,
     "individual":   (("Person.weight", "-"),),            # v10 CP-T03-01: `Person.is_cohort`, read off `weight`
     # v10 PC-10b: `record_names` -- a Record's content under the key its kind maps for the operand (minted with it)
     "names":        (("Record.exists", "+"), ("Record.subject_matter", "?")),

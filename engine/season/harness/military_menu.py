@@ -33,7 +33,7 @@ import hashlib
 from dataclasses import dataclass
 from typing import Any, Callable, Optional
 
-from engine.substrate import battle_orders, composition
+from engine.substrate import battle_orders
 
 from ..data.rosters import ARMY_VERBS, FACTION_BY_PROP
 from ..data.verbs import VERB_TABLE
@@ -41,7 +41,6 @@ from ..decision.options import exercisable_seats
 from ..loop.effects_army import faction_officers
 from ..loop.effects_information import _army_mintable
 from ..queries import world_q
-from ..queries.inputs import ArmyOptionsQuery
 from ..queries.world_q import faction_holding, hold_force
 from ..state.carriers import Act
 from ..state.gate import may_levy
@@ -109,23 +108,15 @@ def _levy_seat(w, person: str, faction: str, cohort: Optional[str], verb: str = 
 
 
 def cohorts_raisable(w, person: str) -> tuple:
-    """`((cohort id, weight, {site kind: best condition}), ...)` for each cohort `person` may raise for the faction he commits to,
-    in id order -- the fact the module's `recruit_limit` needs about a place. A cohort is listed when the faction may raise it
-    (`world_q.raisable_by`) AND one of his seats may levy it (`state/gate.py::may_levy`, B21.59): the menu lists no row the fold
-    refuses for want of a seat."""
-    faction = faction_holding(w, person) if person in w.persons else None
-    if faction is None:
-        return ()
-    return tuple((p.id, p.weight, world_q.training_sites(w, p.id))
-                 for _id, p in sorted(w.persons.items())
-                 if p.is_cohort and p.weight > 1 and world_q.raisable_by(w, p.id, faction)
-                 and any(may_levy(w, person, s, p.id, faction) for s in _levy_seats(w, person)))
+    """`((cohort id, weight, {site kind: best condition}), ...)` for each cohort `person` may raise for the faction he commits to, in id order: `world_q.levy_cohorts`, the one owner (the
+    menu lists no row the fold refuses for want of a seat)."""
+    return world_q.levy_cohorts(w, person)
 
 
 def _empty_army(faction: str, strategy: str = "line") -> dict:
     """The content an army is minted with (`_army_mintable` checks it is well formed and empty). The key set is
     `rosters.yaml: record_kinds.army`; `line` is the neutral strategy, which `order_unit` changes."""
-    return {"faction": faction, "strategy": strategy, "trained": (), "units": (), "commander_post": None}
+    return {"faction": faction, "strategy": strategy, "trained": (), "units": (), "commander_post": None, "doctrine": "balanced", "footing": "peace"}
 
 
 def menu(w, actor: str) -> MilitaryMenu:
@@ -142,9 +133,7 @@ def menu(w, actor: str) -> MilitaryMenu:
     commands = held is not None and held.subject == actor
     if not commands:
         return MilitaryMenu(actor, faction, rid, False, False)
-    opts = composition.require(world_q.ARMY_OPTIONS)(
-        ArmyOptionsQuery(rec, cohorts_raisable(w, actor), w.fixtures.get("condition_scale"),
-                         world_q.other_army_records(w, rid)))
+    opts = world_q.army_state(w, rid, actor)
     roles = {t: r for t, r, _site in opts["troop_types"]}
     sfs = rec["units"]
     assign = tuple((sf["name"], c, n) for sf in sfs for c, t, n in rec["trained"] if t == sf["troop_type"])
