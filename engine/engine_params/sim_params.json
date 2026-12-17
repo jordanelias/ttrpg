@@ -3,11 +3,11 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 124,
-    "total": 618,
-    "uncited": 494,
+    "total": 620,
+    "uncited": 496,
     "of_which_assumption_grade": 7
   },
-  "count": 618,
+  "count": 620,
   "by_module": {
     "engine.dice_engine": 13,
     "engine.season": 61,
@@ -16,7 +16,7 @@
     "fieldwork": 15,
     "overview": 5,
     "threadwork": 28,
-    "engine.season.settings": 318,
+    "engine.season.settings": 320,
     "engine.season.realm": 11
   },
   "params": [
@@ -55145,6 +55145,28 @@
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
       "note": "`H-274`, swept False (the control, the revert) / True (SHIPPED, CR-78)",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.stamp_flow_within",
+      "name": "stamp_flow_within",
+      "value": false,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-1593`, swept False (the control, the revert, SHIPPED) / True / True with `stamp_flow_stakes` False (the within-stamp alone)",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.flow_salience_gain",
+      "name": "flow_salience_gain",
+      "value": 0.0,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-1594`, swept 0 (control, SHIPPED) / 0.25 / 0.5 / 1",
       "citation": null,
       "citation_grade": null
     },

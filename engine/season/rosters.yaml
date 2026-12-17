@@ -5219,6 +5219,18 @@ rosters:
       through `_links`, the one owner. [ASSUMPTION; medium; Jordan to correct; revert: `strand_links: all`.]
     values: [all, subject_recent]
 
+  portent_kinds:
+    source: >-
+      v16 B38.75 (`30_GO_F_the_plot_as_the_player_is_shown_it`, "Instructions to code" 2): the signs a person reads from what he holds that something is coming. Read by
+      `data/rosters.py::PORTENT_KINDS`, and by `decision/sheet.py::portents`, whose reader for each kind is the only place the kind's reading is written.
+    cite: "B38.75; 30_GO_F"
+    note: >-
+      THE FIVE KINDS OF A PORTENT, in the order the sheet lists them: `failing` (his claims of `body.changed` on the man he believes holds the realm's head seat, or a seat his
+      questions are about), `due_lapsing` (his own termed edge whose term ends within a year), `enemy_placed` (a believed holder of a seat his questions are about, whom he regards below 0),
+      `unrest` (`person_q.stability` below 0 on a rung he names), `gone_quiet` (a story he reads open whose last claim is older than the estimate window). A portent is a reading of
+      his beliefs, so it may be false, as an omen is; it always cites the claims or edges it is read from. [ASSUMPTION; medium; Jordan to correct; revert: delete the kind and its reader.]
+    values: [failing, due_lapsing, enemy_placed, unrest, gone_quiet]
+
   # ── v9 IN-27 (END-VICTORY; H-176, GD-1): THE ENDING VOCABULARY ────────────────────────────────────
   # A closed set of definitions the loop reads is a roster (this file's header), and `modules:` is
   # the sibling row shape (`members:` keyed by identity, each row refused by name at load).

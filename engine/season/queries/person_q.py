@@ -57,7 +57,7 @@ from ..data.rosters import (
 )
 from ..data.rosters import band_reached, clocks            # B21d.02: the clock rows `believed_clock` folds
 from ..data.rosters import DONE_TO_HOLDER                    # v12 B25.23: the kinds whose untold claim is a deed done to its holder (`done_to_holder`)
-from ..data.rosters import FACTION_BY_PROP, HEAD_SEAT, RUNG_KINDS, SEAT_ROW_BY_ID     # B21d.05: the seats, their faction and rank (`grievance_against`, `officers_named`)
+from ..data.rosters import FACTION_BY_PROP, HEAD_SEAT, RUNG_KINDS, SEAT_ROW_BY_ID, SOVEREIGN_FACTION, seat_rank     # B21d.05: the seats, their faction and rank (`grievance_against`, `officers_named`)
 from ..data.goals import org_faction         # B21d.05: a seat's faction, the one rule (`office_factions`)
 from ..data.cast import MEMBER_BAND          # B21d.05: CR-87's one-step bound on a build-time disaffection (`grievance_against`'s grudge)
 from .clock import clock_fold                # B21d.02: the one fold of a clock
@@ -369,25 +369,7 @@ for _f, _s in HEAD_SEAT.items():
 SEATS_OF_FACTION = {f: tuple(sorted(s)) for f, s in SEATS_OF_FACTION.items()}
 
 
-def seat_rank(seat: str) -> int:
-    """A SEAT'S RANK: the index in the ordered `rung_kinds` roster of its `offices.yaml` row's `rung:` kind (`person` 0 .. `realm`), the reading
-    `seam/wrappers/sigma.py::_rung_rank` makes World-side, here off the static row so a person-side reader holds no World. 0 for a seat with no
-    row (an unrostered or founded seat: a limit, stated). Never the seat's `modifier:` (A-12: it helps a roll and gates nothing)."""
-    rung = (SEAT_ROW_BY_ID.get(seat) or {}).get("rung")
-    kind = next(iter(rung), None) if isinstance(rung, dict) else None
-    return RUNG_KINDS.index(kind) if kind in RUNG_KINDS else 0
-
-
-def _sovereign_faction() -> Optional[str]:
-    """v12 B21d.06 (CR-91's "the sovereign's faction", the target of a vassal's war and the theocratic one): the faction whose head seat stands HIGHEST --
-    the one `HEAD_SEAT` row whose seat's `seat_rank` is greatest, by name -- or `None` where two tie (no one sovereign). Read off the static rows."""
-    ranks = {f: seat_rank(s) for f, s in HEAD_SEAT.items()}
-    top = [f for f, r in ranks.items() if r == max(ranks.values(), default=None)]
-    return top[0] if len(top) == 1 else None
-
-
-#: v12 B21d.06: THE SOVEREIGN'S FACTION, by name (`_sovereign_faction`); `world_q.faction_prop_id` gives its creed.
-SOVEREIGN_FACTION = _sovereign_faction()
+# `seat_rank` and `SOVEREIGN_FACTION` (v12 B21d.06) live in `data/rosters.py`, beside `HEAD_SEATS`, which needs the sovereign; imported above for the readers that name them through this module.
 
 
 def office_factions(p: Person) -> frozenset:
@@ -737,8 +719,20 @@ def _kind_engages(kind: str, affiliation: str) -> bool:
     only]). ⚠ `engagement(verb, name)` falls back to the shared `sacred` column for an affiliation with no
     column of its own (`einhir_restoration` has none), so `engaging: einhir_restoration` (FA-05, FA-06)
     names the doers of any vow-shaped deed, KEEPING a vow included."""
-    verbs = [v for v, r in _verbs.VERB_TABLE.items() if kind in r.emits]
-    return bool(verbs) and all(engagement(v, affiliation) for v in verbs)
+    cells = _kind_cells(kind, affiliation)
+    return bool(cells) and all(cells)
+
+
+def _kind_cells(kind: str, affiliation: str) -> list:
+    """`affiliation`'s `engagement` cell for each verb row that emits `kind`, in table order (`[]` where no row emits it)."""
+    return [engagement(v, affiliation) for v, r in _verbs.VERB_TABLE.items() if kind in r.emits]
+
+
+def kind_engagement_sign(kind: str, affiliation: str) -> int:
+    """THE SIGN OF A DEED KIND'S CELL ON AN AFFILIATION (B38.75): `+1` or `-1` where the kind engages `affiliation` (`_kind_engages`) and every verb row emitting it agrees
+    in sign, `0` where it does not engage or the emitters disagree (a claim does not say which row made it, and the reading never guesses). Person-free."""
+    signs = {(c > 0) - (c < 0) for c in _kind_cells(kind, affiliation)}
+    return signs.pop() if len(signs) == 1 else 0
 
 
 def deed_doers(ledger, spec: dict, holder: str, against=()) -> tuple:
@@ -1479,10 +1473,16 @@ def stability(p: Person, rung: str, window) -> int:
     IS the rung count: a person does not know what a rung contains (containment is the world's).
     Person-side, no World (AX-2)."""
     TRACE.query("stability", "person")
-    return -sum(1 for c in recent_claims(p.ledger, window)
-                if c.subject == rung and (
-                    (is_deed(c) and c.predicate in UNREST_KINDS)
-                    or str(c.predicate).partition(":")[0] == SHORTFALL_PREDICATE))
+    return -len(unrest_signs(p, rung, window))
+
+
+def unrest_signs(p: Person, rung: str, window) -> tuple:
+    """THE CLAIMS `stability` COUNTS, in ledger order (B38.75: a portent of unrest cites them): the claims in `recent_claims(p.ledger, window)` whose subject is `rung` and that
+    are an `UNREST_KINDS` deed or a shortfall claim. `stability` is minus their number; the definition of a sign is `stability`'s docstring."""
+    return tuple(c for c in recent_claims(p.ledger, window)
+                 if c.subject == rung and (
+                     (is_deed(c) and c.predicate in UNREST_KINDS)
+                     or str(c.predicate).partition(":")[0] == SHORTFALL_PREDICATE))
 
 def opinion_terms(p: Person, expected: dict, engaged: tuple, regarded: tuple, fx=None) -> tuple:
     """`(pursuit, affiliation, regard)`: THE THREE TERMS OF `p`'s OPINION OF A FACTION, each on `[-1, +1]`
@@ -2845,17 +2845,23 @@ def known_persons(claims, actor) -> tuple:
 HELD_BY_PREDICATE = "held_by"      # the stem a `requires` cell reads (`data/requires.py`), and the one an Observation of a rung's holder is deposited under
 
 
-def believed_holder(p: Person, x: str, at: Optional[int] = None) -> Optional[str]:
-    """WHO `p` BELIEVES HOLDS the seat or rung `x` (B38.04, `20_NARRATIVE_C`): the value of his newest `held_by` claim on `x` (by
-    `(when, lap)`, the later append breaking a tie, with `when <= at` when `at` is given), or `None` -- he has no belief, or
-    believes it vacant. His ledger only (AX-2, AX-7): it may be wrong, and stays wrong until a claim lands. A claim of a holder's
-    DEATH is no `held_by` claim (A-33: a death is learned apart, by presence, trail and telling), so a man who has not heard of it
-    still names the dead holder."""
+def believed_holder_claim(p: Person, x: str, at: Optional[int] = None) -> Optional[Claim]:
+    """THE CLAIM `believed_holder` READS: `p`'s newest `held_by` claim on `x` (by `(when, lap)`, the later append breaking a tie, with `when <= at` when `at` is given),
+    or `None` where he holds none. The one scan; a surface that cites what a belief rests on (B38.75's portents and marker) asks it."""
     best = None
     for c in p.ledger:
         if c.subject == x and c.predicate == HELD_BY_PREDICATE and (at is None or c.when <= at):
             if best is None or (c.when, c.lap) >= (best.when, best.lap):
                 best = c
+    return best
+
+
+def believed_holder(p: Person, x: str, at: Optional[int] = None) -> Optional[str]:
+    """WHO `p` BELIEVES HOLDS the seat or rung `x` (B38.04, `20_NARRATIVE_C`): the value of his newest `held_by` claim on `x` (`believed_holder_claim`), or `None` -- he has no belief, or
+    believes it vacant. His ledger only (AX-2, AX-7): it may be wrong, and stays wrong until a claim lands. A claim of a holder's
+    DEATH is no `held_by` claim (A-33: a death is learned apart, by presence, trail and telling), so a man who has not heard of it
+    still names the dead holder."""
+    best = believed_holder_claim(p, x, at)
     return None if best is None else best.value
 
 
@@ -2867,11 +2873,17 @@ def era_known(p: Person, head_seats: tuple, open_kinds: tuple = ()) -> tuple:
     realm-placed strand claims, passed by the caller who read them (`world_q.flows_known`); he reads the realm `troubled` when one is a kind
     that alone opens a strand (`rosters.yaml: strife_kinds` `opens`). `[ASSUMPTION; medium; Jordan to correct; revert: conditions always `()`]`:
     the source names no rule for the third member; a march or a death that opens by side or verb is not read here."""
-    for seat in head_seats:
-        if any(c.subject == seat and c.predicate == HELD_BY_PREDICATE for c in p.ledger):
-            holder = believed_holder(p, seat)
-            return holder, (ERA_HELD if holder is not None else ERA_VACANT), _era_conditions_known(open_kinds)
+    seat = era_seat(p, head_seats)
+    if seat is not None:
+        holder = believed_holder(p, seat)
+        return holder, (ERA_HELD if holder is not None else ERA_VACANT), _era_conditions_known(open_kinds)
     return None, ERA_UNKNOWN, _era_conditions_known(open_kinds)
+
+
+def era_seat(p: Person, head_seats: tuple) -> Optional[str]:
+    """THE HEAD SEAT `era_known` READS: the first of `head_seats` `p` holds a `held_by` claim on, or `None` (he has heard of none). The one choice, so the marker that cites
+    the claim its reading rests on (`decision/sheet.py::marker`) and the reading itself name the same seat."""
+    return next((seat for seat in head_seats if any(c.subject == seat and c.predicate == HELD_BY_PREDICATE for c in p.ledger)), None)
 
 
 def _era_conditions_known(open_kinds: tuple) -> tuple:
@@ -3748,7 +3760,7 @@ def names_a_doer(c: Claim, seen: tuple) -> bool:
 
 # ---------------------------------------------------------------------------------------------------
 # ACCOUNT (B34.03) -- what he has learned since a point, from his own ledger and nothing else. No act, no write. (Moved here from `decision/sheet.py` at
-# B36.08, which re-exports it: the journal below composes on it, and this module may not import `decision/`.)
+# B36.08: the journal below composes on it, and this module may not import `decision/`. `decision/sheet.py::account` wraps it, adding each row's `story` and `firmness`.)
 # ---------------------------------------------------------------------------------------------------
 
 @dataclass(frozen=True)
@@ -3758,11 +3770,14 @@ class AccountRow:
     latest before this one (a later `(when, lap)` than any other, a later place in his ledger on a tie), `None` where he holds none -- a quantity is trackable only for
     a person who holds claims about it. `unattributed` is a change he can see (`prior` differs in value, or the claim is an event-kind deposit, `person_q.is_deed`)
     for which no claim of his names a doer: no `doer` on it, no `Seen.who` on the sighting it landed with (his own, or the one its telling carried), no `deed_doer`
-    answer. `claim.teller`, `claim.hops` and `claim.chain` say who told him, at how many removes."""
+    answer. `claim.teller`, `claim.hops` and `claim.chain` say who told him, at how many removes. B38.75: `story` and `firmness` are the two readings of the claim that need the
+    View's strands and the settings; `person_q` may not import `decision/`, so `account` here leaves them at their defaults and `decision/sheet.py::account` fills them."""
     claim: Claim
     own: bool
     prior: Optional[Claim]
     unattributed: bool
+    story: Optional[str] = None     # B38.75: the id of the story of his (`StoryRow.id`) this claim belongs to; `None` from `account` here, filled by `decision/sheet.py::account` where it is handed his View
+    firmness: str = ""              # B38.75: how firmly he holds it, a grade (`decision/sheet.py::firmness`); `""` from `account` here, filled by `sheet.account` where it is handed the settings
 
 
 def account(p: PersonInterior, since: tuple) -> tuple:
