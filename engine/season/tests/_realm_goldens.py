@@ -98,6 +98,8 @@ read differently under 3.13 (BUILD, every CENSUS value, seeds 1 and 2 and `resul
 READ AGAIN AT S-R03'S CLOSE (workplan v16 §1.3 (b)), on `main` at `7c628262`, python 3.11, `PYTHONHASHSEED=0`, each world in its own process: BUILD, SHIPPED, CENSUS and ARM_OFF at seeds 0 and 1 equal the values above, which S-R09's
 close recorded from the same tree. `ARM_OFF` at seed 2 is not read: `task_draw_arm: off` at seed 2 raises in `modules/mass_battle` (hole H-1182), so those two values stay as they were. R03.in (#712), read alone, is a mover:
 `5387700b` against its parent `9aa16d6b`, seed 0, four seasons, `PYTHONHASHSEED=0`, python 3.13, hash `9cdfa307..` -> `efa38b35..`, acts resolved 1755 -> 1788; the other movers since B52.01 (`f8825891`) were not read alone.
+
+ARM_OFF AT SEED 2, RECORDED AT S-R07'S CLOSE on `main` at `2311ae7a` (#757 laid a body wider than the field deeper, so `task_draw_arm: off` at seed 2 no longer raises, H-1182/H-1525), python 3.11, `PYTHONHASHSEED=0`, one world per process: the two values replace the pre-B52.01 pair, which no run had read since.
 """
 
 BUILD = {0: "3f30ee6e7134d2ef2daf7588464b81bd"}                      # build_realm(seed), unplayed
@@ -133,7 +135,7 @@ ARM_OFF = {(0, 1): "3c126b4e90205fb4e3d8650cb1429288",
            (1, 1): "bed48b7449439d7fcb08571b909a64f9",
            (1, 2): "460d22eccdca42156d38551cdc07d30e",
            (2, 1): "e8b1822d3615360dc6499764ad46565b",
-           (2, 2): "6c4a92c0bb21ce3cb620b2245b058b88"}      # seed 2: S-R06 close, on `main` 2311ae7a (#757, `modules/mass_battle/orderofbattle.py`, stopped the arm raising there), python 3.11, `PYTHONHASHSEED=0`
+           (2, 2): "6c4a92c0bb21ce3cb620b2245b058b88"}
 
 #: `build_realm(0, fixtures=DEFAULT_FIXTURES.sweep("interactions_per_scene", 1))` after one season (`test_scene_sequence.py`), `PYTHONHASHSEED=0`.
 ONE_INTERACTION_SEASON_1 = "39576a4d35db1c4e973ae7c0d101d0bb"

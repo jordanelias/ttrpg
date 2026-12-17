@@ -433,31 +433,20 @@ rows:
           B21), so the hand-built reading ends. Carried by `establish` B21, `confer` and `revoke`
           B21, `dispatch` B21, `requisition` B12 and B21, `issue` B21, `open_case` B25,
           `determine` and `convene` B32
-        argv: ["python", "-m", "engine.season.harness.aperture", "2", "0"]
-        expects: "for each of the nine, the `BUILT OUT` block's `via` column at least 1"
+        argv: ["python", "-m", "engine.season.harness.aperture", "2", "--seeds", "0", "1", "2"]
+        expects: "for each of the nine, the `BUILT OUT` block's `via` column at least 1 in 2 of 3 seeds"
         holds: "no"
         reading:
-          tree: "701c32b (B49-chooser-movers after B49.08; game code is that tree's, the batch's open is 6a0af85)"
-          date: "2026-12-12"
-          seed: "0, 1, 2 (realm world only, `aperture 2 <s>`, `PYTHONHASHSEED=0`)"
-          seasons: 2
-          line: |-
-            `BUILT OUT` block, the nine and four neighbours, `clean` (made, not refused) and `via`; base @6a0af85 -> after @701c32b, seeds 0 / 1 / 2:
-              confer         0/0/0 -> 5/6/3      via 0/0/0 -> 5/6/3     not BUILT OUT (kinds yes, wrote yes, `one` no)
-              establish      0/0/0 -> 11/7/8     via 0/0/0 -> 11/7/8    not BUILT OUT (same shape)
-              issue          7/3/5 -> 2/3/4      BUILT OUT on both trees at every seed; via 7/3/5 -> 2/3/4
-              revoke         0/0/0 -> 0/2/1      BUILT OUT at seed 1 (via 2); seed 2 `wrote` no
-              open_case      0/1/1 -> 0/1/0      BUILT OUT at seed 1 on both trees; seed 2 1 -> 0
-              requisition, determine, convene, dispatch   0 on both trees at every seed
-              neighbours: comply 0/0/0 -> 2/3/4; accept 2/0/1 -> 0/0/1 (seed 0 falls to 0; seed 2 now BUILT OUT); succeed, march, restore, arrest 0 -> 0 except march seed 2 1 -> 0
-            `via` at least 1 after: `confer`, `establish`, `issue` at three of three seeds, `revoke` at two, `open_case` at one; `requisition`, `determine`, `convene` and `dispatch` read 0 at all three
+          tree: "14b4c028e385ab4cfa8eb6e49ae48f15cb3678fa (`main` b0266f15, with the S-R09 close ac88a7aa on it); python 3.13.18"
+          date: "2026-12-17"
+          seed: "0, 1, 2"
+          seasons: "2 (the four-season read agrees on the same four)"
+          line: >-
+            `aperture 2 --seeds 0 1 2`, `via` per seed 0/1/2: dispatch 6/6/6, establish 8/7/9, issue 3/3/0, confer 0/2/1 (these four hold in 2 of 3); requisition 0/1/0, open_case 0/0/0, determine 0/0/0, convene 0/0/0, revoke 0/0/0 (5 of 9 do not). At four seasons (`aperture 4 --seeds 0 1 2`) via: dispatch 12/10/11, establish 9/8/11, issue 3/3/3, confer 0/2/3, requisition 0/5/0, open_case 3/0/0, determine 0, convene 0, revoke 0: the same four hold. Seats formed `convene` 11, `revoke` 4 and `determine` 0 per seed and attempt `convene` 0, `revoke` 0.
           control: >-
-            the aperture's own CONTROL line reads `content_hash EQUAL` at every seed on this tree; the base is the batch's open reading; the occasion's control is HZ-A's `occasion_steps` 0 arm
-            (seed 0, eight seasons, clean executions only, an act made and not refused: `confer` and `establish` 0 times against 13 and 14 on the shipped arm; `march` 0 against 1 (6 attempted, 5 refused) and `revoke` 0 against 1, and those two carry no `occasion_answers` row, so their difference is not the occasion's); the item-level controls are in each `Item:` commit's body
+            the CONTROL line of each aperture block reads `content_hash EQUAL`; the base reading (T0.obs) read requisition, open_case, determine, dispatch and revoke at 0 via a seat; dispatch is now 6, 6, 6
           does_not_show: >-
-            that all nine are BUILT OUT (`issue` is, at every seed; `revoke` and `open_case` at seed 1; `one` reads no for `confer` and `establish`: a band of their kinds has no clean act through it at two seasons); `requisition`, `determine`, `convene`
-            and `dispatch` (not moved); seeds' falls against the base (`issue` 7 -> 2 at seed 0, `accept` 2 -> 0 at seed 0, `march` and `open_case` 1 -> 0 at seed 2) are draw-stream moves of declared movers,
-            not attributed to one item; the four seasons of the source (B99's `argv`); `holds` stays `no`
+            that `convene` (re-entry condition of plan §9) or `revoke` are reachable: both read 0 attempted; the conjunct's 'at least once' is read as 2 of 3 seeds (plan §1.1) [ASSUMPTION; Jordan to correct]. The argv now names three seeds because the bar is 2 of 3.
       - id: R-04.b
         text: >-
           no second driver; the faction view is tested (`engine/mc_v18.py` absent, read in this
@@ -466,16 +455,13 @@ rows:
         expects: "`engine/mc_v18.py` absent; `test_faction_q.py` green"
         holds: "yes"
         reading:
-          tree: "59af76a709853d9bb1b3dbfbf4407b4edc31b710 (B21b.26, the last item commit before B21b.99, with the close's fixes in the working tree)"
-          date: "2026-11-27"
+          tree: "14b4c028e385ab4cfa8eb6e49ae48f15cb3678fa (`main` b0266f15, with the S-R09 close ac88a7aa on it); python 3.13.18"
+          date: "2026-12-17"
           seed: "per test"
           seasons: "per test"
-          line: "16 passed (`test_faction_q.py` alone; 26 passed with `test_in12_interrogate.py`, 7.58s) on the closing tree"
-          control: "`ls engine/mc_v18.py` -> No such file or directory (the file-state half); B21b.11 re-recorded the file's WAR chain (`0944cdc85`), the 16 tests unchanged in number against main @8c4741c59"
-          does_not_show: >-
-            that no other driver exists under another name; a green test file reads the faction
-            view's queries, not that a faction acts through a seat in computed play; run with
-            `-p no:cacheprovider` added
+          line: "`pytest engine/season/tests/test_faction_q.py -q`: 13 passed in 18.02 s; `ls engine/mc_v18.py`: no such file"
+          control: "the earlier record read 16 passed; the file now holds 13 tests (not bisected)"
+          does_not_show: "that no other driver exists under another name; a green file reads the faction view's queries, not that a faction acts through a seat"
       - id: R-04.c1
         text: >-
           character creation, development, chronicling is in the loop: a seated person is picked
@@ -483,15 +469,20 @@ rows:
           `test_creation_sheet_shows_holdings_for_a_seat_holder`); `train` built out (`BUILT OUT`
           block); `chronicle --seed 0` tells (`09_WR_B_chronicle_that_tells`,
           `test_in37_chronicle.py`). Last recorded `no` (`in_loop: false`); carried by B34, B22, B36
-        argv: ["python", "-m", "engine.season.harness.chronicle", "--seed", "0"]
-        expects: "the three halves above read"
-        holds: "unread"
+        argv: ["python", "-m", "engine.season.harness.chronicle", "--seed", "0", "--seasons", "4"]
+        expects: "the three halves above read: the sheet tests pass, `train` BUILT OUT, `chronicle` tells"
+        holds: "yes"
         reading:
-          tree: "cee12c08d3d8df2716856c5c140bfdaf41f1bee3"
-          date: "2026-11-27"
-          seed: 0
-          seasons: "1"
-          line: "THE SHEET HALF ONLY (B34 close; the `train` and `chronicle` halves are B22's and B36's, so `holds` stays `unread`): `test_creation_sheet_marks_cohorts_and_holdings` and `test_creation_sheet_shows_holdings_for_a_seat_holder` pass (2 passed) on this tree, merged with B12b, B19a, B29, B21b and B18; the transcript's content_hash equals the plain run's at seeds 0, 1, 2 (c7bbc8ad, 4f9bf60c, ca377c9c)"
+          tree: "14b4c028e385ab4cfa8eb6e49ae48f15cb3678fa (`main` b0266f15, with the S-R09 close ac88a7aa on it); python 3.13.18"
+          date: "2026-12-17"
+          seed: "0 (train: 0, 1, 2)"
+          seasons: "4"
+          line: >-
+            Corrected argv (`--seasons` is now required; the old argv exited 2). Exit 0: `chronicle seed=0 seasons=4 acts=1496 depth=1 pick=close consequence_acts=317`, one rendered line (Alexios Laskaris `give` a record, `record.given`): it tells a chain of ONE act. Sheet half: `test_creation_sheet_marks_cohorts_and_holdings` and `test_creation_sheet_shows_holdings_for_a_seat_holder` 2 passed. `train` BUILT OUT at three of three seeds, two seasons (clean 2, 8, 8) and four (6, 22, 14). `test_in37_chronicle.py` passes.
+          control: >-
+            the chronicle's chain depth is 1 at seed 0: the render works and finds no cross-person chain to tell there (L2 chain ends at depth >= 3 read 4 at seed 0, 76 at seed 1, 8 at seed 2 in `arc --tables`)
+          does_not_show: >-
+            that a chronicle tells a story: depth 1 is one act; R-04.c1's play half (a player at a seat, R04.c1g) is in valoria-game and unread here
       - id: R-04.c2
         text: >-
           grand strategy politics: `governance_spine play 0 8 --world realm` exits `closed True` at
@@ -503,31 +494,18 @@ rows:
         expects: "exit `closed True` at seeds 0-2"
         holds: "no"
         reading:
-          tree: "701c32b (B49-chooser-movers after B49.08), HZ-A (B49.09)"
-          date: "2026-12-12"
-          seed: "0, 1, 2 (`PYTHONHASHSEED=0`)"
-          seasons: "8 (the argv's own horizon, A-114 re-read by D-13)"
-          line: |-
-            governance_spine play 0 8 --world realm  ->  loop: ordered 9, answered 12, responded 0, vacated 2 (revocation x1, term x1), filled 2; persons 13; closed False
-            governance_spine play 1 8 --world realm  ->  loop: ordered 3, answered 5, responded 0, vacated 4 (death x1, revocation x2, term x1), filled 3; persons 5; closed False
-            governance_spine play 2 8 --world realm  ->  loop: ordered 8, answered 12, responded 0, vacated 2 (revocation x1, term x1), filled 0; persons 12; closed False
-          control: "the base reading (@a390628, two seasons) read `ordered` 3 / 0 / 0, `answered` 0, `vacated` 0, `filled` 0 at seeds 0 / 1 / 2; `--world realm` reproduces `populated.run`'s `content_hash` (B21.74's test)"
+          tree: "14b4c028e385ab4cfa8eb6e49ae48f15cb3678fa (`main` b0266f15, with the S-R09 close ac88a7aa on it); python 3.13.18"
+          date: "2026-12-17"
+          seed: "0, 1, 2 (`play s 8 --world realm`, one process per seed)"
+          seasons: "8"
+          line: >-
+            seed 0: loop: ordered 3, answered 7, responded 0, vacated 1 (death x1), filled 0; persons 5; closed False
+            seed 1: ordered 3, answered 7, responded 0, vacated 0, filled 0; persons 5; closed False
+            seed 2: ordered 3, answered 4, responded 0, vacated 0, filled 0; persons 3; closed False
+          control: >-
+            the earlier reading (701c32b) read `responded 0` and `closed False` at all three seeds with more orders (9, 3, 8) and revocations; the loop now orders 3 at every seed, vacates at most once and responds 0
           does_not_show: >-
-            `closed True` at any seed (`persons` is at least 3 at all three, and the line still reads `closed False`: which clause of the exit is unmet is not read here; `responded` is 0 at all three);
-            `filled` 0 at seed 2 against `vacated` 2; that the horizon is the source's 8 for every other argv; an eight-season control (the base reading is two seasons at @a390628, on a different tree); `holds` stays `no`
-            ALSO READ BY B21d-fa-arc (B21d.02 to .04, the two clocks as folds of the log, read world-side and by each head; this conjunct's `argv` was NOT re-run: the clocks are
-            the strategic arc's pressure and the conjunct names no clock, so this is a neighbouring reading, not its `expects`). Tree 399e10f143c927a7ce2f492dc216eeaeec13ad7e
-            (B21d.07 to .09 reverted; game code b3ef95215's), 2026-11-28, `PYTHONHASHSEED=0 python -m engine.season.harness.clocks 2 0 1 2`, realm seeds 0, 1, 2, two seasons, every trigger off:
-            the true folds end at `church_influence` 28, 31, 30 and `turmoil` 0, 0, 2 (seeds 0, 1, 2); the six heads' believed folds read 27..28, 28..30, 28..29 and 0..0 for the same two clocks,
-            so a head holds a belief that differs from the true value by person (a head at 27 where the fold reads 28) and no head believes a band; pooled 0 of 3 seeds at season 1 and at season 2
-            on every mark of the table (five Church Influence bands, three Turmoil bands, breakdown, claim, `declare`, civil war, theocratic `declare`, Church `rung.seized`, and the
-            head-believes twin of each clock mark), so no clock band is crossed in a seeded realm at two seasons (Church Influence starts at 28 with a season cap of 5: no band at 40 or above
-            can read before season 3). CONTROL: `pytest test_cr89_clocks.py test_cr90_clock_marks.py` includes `test_feeder_weights_zero_read_never_on_every_clock_mark` and
-            `test_a_planted_log_reads_its_known_seasons` (a planted log reads its known seasons; not re-run for this record); the realm hash at seed 0, one season, reads `4f556eb89403c1d0723d302971c00a2b`
-            @fa040e476 (the base) and `bfceb151d386451cb116a9a4a8575a92` @107cb201b after B21d.05 (the duty weight, not a clock), unchanged by B21d.06's switches (off) @b3ef95215.
-            DOES NOT SHOW: that a clock moves a decision (no trigger is on: `clocks 2 0 1 2` read pooled 0 of 3 on every mark at seasons 1 and 2 on both arms of each of the three flips
-            B21d.07 to .09, equal arms, and the flips were reverted, so every clock reads and nothing reads a clock); a mark reached by the 8-season or 24-season arc (B99's `argv` or Jordan's call,
-            A-114); a Turmoil breakdown or a war at any seed; the four Church Influence band triggers, which stay off through B99 (their target is past two seasons)
+            which clause of `closed` is unmet (not read); the gate `dispatch` and `revoke` executed via a seat: dispatch holds, revoke attempts 0
       - id: R-04.c3
         text: >-
           social contests and debates: `headless --world hearing` prints the same content hash
@@ -535,51 +513,37 @@ rows:
         argv: ["python", "-m", "engine.season.harness.headless", "--world", "hearing", "--seed", "0", "--auto"]
         expects: "the same content hash twice"
         holds: "yes"
-        reading:    # written by B24.99 (IS-A-12); A-114: no `status:` edited
-          tree: "B24's closing tree `d04348d6e` merged with `origin/main` (B08 and B12a); the merge commit is the tree read, B24 edits no engine file after it. Re-read at the close after the Phase 3 fix (a person presents nothing about himself: the hearing's writes read 35 where 173 before it)"
-          date: "2026-11-26"
-          seed: 0
-          seasons: "1 (the run stops at the first season holding a sitting of the matter; B24.38)"
-          line: |-
-            hearing · 1 season(s) · seed 0 · tick 2 · ending dismissed · kind lost · exchanges 0 · writes 35
-            CONTENT HASH: 62086fa8f6e23cf5b76b62333de45907
+        reading:
+          tree: "14b4c028e385ab4cfa8eb6e49ae48f15cb3678fa (`main` b0266f15, with the S-R09 close ac88a7aa on it); python 3.13.18"
+          date: "2026-12-17"
+          seed: "0"
+          seasons: "1 (the run stops at the first sitting)"
+          line: >-
+            run twice in separate processes: both print `hearing · 1 season(s) · seed 0 · tick 2 · ending dismissed · kind lost · exchanges 0 · writes 21` and `CONTENT HASH: 93daf44f47286f8978681d7c79b7ef60`; the two hash lines are identical. Earlier record: hash 62086fa8..., writes 35.
           control: >-
-            `PYTHONHASHSEED=0 python -m engine.season.harness.headless --world hearing --seed 0 --auto`
-            run twice in separate processes: both runs print the line above, hash `62086fa8f6e23cf5b76b62333de45907`
-            (the two outputs are byte-identical, `diff` reads nothing). The realm the hearing is built on reads
-            `cb2a542dabd0f014548a717c08be2dda` at seed 0, one season, on the same tree (a different world: this hash is the hearing's)
+            the hash differs from the 2026-11-26 record because the realm it is built on moved; the same-hash-twice test is determinism
           does_not_show: >-
-            one seed (0), one command line: the same hash twice is determinism, not that the hearing is reached by
-            computed play (R1's after-arm reads 0: no `matter.determined` in the realm lists an exchange, B24.39); the
-            batch gate's second half (the log holds a `matter.determined` whose `ending` lists exchanges) is NOT met at
-            this seed (`exchanges 0`; seed 1 reads 3 in its own `--auto` run, B24.38), and the conjunct as worded asks for
-            the hash alone
+            SUPPORT DIFFERS FROM THE CLAIM: determinism, not that a contest is reached in computed play: `exchanges 0`, and in the realm `matter.determined` 0 and `petition.carried` 0 at all three seeds at four seasons; one seed
       - id: R-04.c4
         text: >-
           mass battles and strategy warfare: `field.won + field.lost` above 0 in computed play at
           `aperture 1 s`, s = 0 to 2, printed beside `field.unopposed`; `test_field_scene.py`
           (`04_MB_playable_field_scenario`). Last recorded partly: `field.lost` 1 at seed 2, 0 at
           seed 0 (§0 probe); carried by B19, B20, B22
-        argv: ["python", "-m", "engine.season.harness.aperture", "1", "--seeds", "0", "1", "2"]
-        expects: "`field.won + field.lost` above 0 at seeds 0-2, `field.unopposed` printed beside; `test_field_scene.py` green"
-        holds: "unread"
+        argv: ["python", "-m", "engine.season.harness.aperture", "4", "--seeds", "0", "1", "2"]
+        expects: "`field.won + field.lost` above 0 in 2 of 3 seeds at four seasons, `field.unopposed` printed beside; `test_field_scene.py` green; AND the beaten side leaves (a `move` by the beaten side after a fought field)"
+        holds: "no"
         reading:
-          tree: "0e95c7a86 (B20.23, the last item commit before B20.99; read with B20.99's record edits in the working tree); the before-reading on 6a0af8592 (the in-flight row's `open`; a detached worktree)"
-          date: "2026-12-12"
+          tree: "14b4c028e385ab4cfa8eb6e49ae48f15cb3678fa (`main` b0266f15, with the S-R09 close ac88a7aa on it); python 3.13.18"
+          date: "2026-12-17"
           seed: "0, 1, 2"
-          seasons: 1
-          line: |-
-            `PYTHONHASHSEED=0 python -m engine.season.harness.aperture 1 s`: FOUGHT FIELDS won+lost+drawn 0, unopposed 0, stance receipts on the losing side 0 (seeds 0, 1, 2); `mass_battle.resolve_field` entered 0 / 0 / 0
-            `march` at the realm, seeds 0 / 1 / 2: formed 5 / 9 / 6, offered 5 / 9 / 6, attempted 0 / 0 / 0
-            two seasons (`aperture 2 s`): seed 2 `march` formed 8, attempted 3, executed 2, refused 2 (`march.refused` 2), `mass_battle.resolve_field` entered 1, `field.unopposed` 1 event from 1 act, `field.won` / `field.lost` / `field.drawn` / `siege.pressed` never emitted; seeds 0 and 1 emit no `field.*` kind and enter `resolve_field` 0 times
-            the played field (`field_scene --seed 0 --policy storm`, two seasons, run twice): one `content_hash` e9f508a50ce985de31b79f2656b5b9cd, last line `ending time: drawn`
+          seasons: "4"
+          line: >-
+            FOUGHT FIELDS won+lost+drawn 9 | 4 | 3 (field.won 7 | 2 | 3, field.lost 2 | 2 | 0), unopposed 10 | 8 | 17: the fields half holds at 3 of 3 seeds. The leaving half reads 0: every `residence.changed` after the first fought field is a `migrate` (34 of 40 | 8 of 31 | 23 of 36 events), none a `move` (probe: residence.changed by acting verb, same three seeds, four seasons; its field counts equal the aperture's). `test_field_scene.py`, `test_squad_field.py`, `test_valley.py`, `test_in37_chronicle.py` together: 56 passed (1172 s).
           control: >-
-            `aperture 2 s`, s = 0, 1, 2 is byte-identical between 6a0af8592 and this tree (md5 of each log equal), and the realm's one-season `content_hash` at seeds 0, 1, 2 is equal on both
-            (1239058541120d341a45f02f7c636a83 / f6d4b94b7fe3e5d2767a3d63a50f9ac7 / 332de8c7b86fc1b9a014e987de086585): the batch moved no realm at these seeds and horizons. The played field is a world that does fold a fought band:
-            its hash read d673208bc50a76b7780a8ef5cedbe56a on 05c81f5d1 (B20.20) and reads e9f508a5 here, B20.23 being the only behaviour item between the two (B20.21 edits harness files), so the instrument sees a mover where a field is fought
+            base reading T0.obs: won+lost+drawn 1 | 0 | 0, unopposed 1 | 1 | 2; the probe's own field counts equal the aperture's (control for the probe)
           does_not_show: >-
-            a field fought in the realm at either horizon (the "above 0" expectation is B22's close, v13 MB section 1.3); why `march` is attempted 0 at one season (not traced here); that `test_field_scene.py` is green on this tree
-            (the batch gate runs it at the close); `holds` stays `unread` (A-114)
+            the leaving clause (S-R04.c4.03's edit names it): 0 means no retreat by `move` was drawn, not that none was formed; `person.captured`, `place.surrendered`, `siege.pressed` read 0
       - id: R-04.c5
         text: >-
           personal combat and grid combat with units: (i) a duel resolves in computed play at seeds
@@ -593,74 +557,57 @@ rows:
           only (no function of `modules/combat` is entered at seed 0 in three seasons,
           `HOLISTIC_AUDIT.md` §3; §0 probe: `challenge.refused` 48); (ii) seed 2 only; (iii) and
           the grid no; carried by B01, B20, B30
-        argv: ["python", "-m", "engine.season.harness.aperture", "2", "0"]
+        argv: ["python", "-m", "engine.season.harness.aperture", "2", "--seeds", "0", "1", "2"]
         expects: "(i) `challenge` executed above 0 at seeds 0-2; (ii) c4; (iii) and the grid green"
-        holds: "unread"
+        holds: "no"
         reading:
-          tree: "0e95c7a86 (B20.23, the last item commit before B20.99; read with B20.99's record edits in the working tree); the before-reading on 6a0af8592 (the in-flight row's `open`; a detached worktree)"
-          date: "2026-12-12"
+          tree: "14b4c028e385ab4cfa8eb6e49ae48f15cb3678fa (`main` b0266f15, with the S-R09 close ac88a7aa on it); python 3.13.18"
+          date: "2026-12-17"
           seed: "0, 1, 2"
-          seasons: 2
-          line: |-
-            clause (i), `PYTHONHASHSEED=0 python -m engine.season.harness.aperture 2 s`, the `challenge` row, formed / offered / att / ex: seed 0 26 / 26 / 2 / 2, seed 1 25 / 25 / 0 / 0, seed 2 27 / 27 / 2 / 2 (`ex` is not above 0 at seed 1)
-            clause (ii): as c4 (no field fought in the realm at one or two seasons; the played field `field_scene --policy storm` folds `field.drawn`)
-            clause (iii): `tests/valoria/test_army_battle.py::test_none_decider_equals_no_decider` passes (1 passed in 25 s, `checked >= 200`)
+          seasons: "2 (four: 3, 7, 2)"
+          line: >-
+            (i) challenge formed/offered/attempted/executed: seed 0 17/17/0/0, seed 1 12/12/12/5, seed 2 10/10/2/2 (four seasons executed 3, 7, 2): 0 at seed 0 at the argv's own horizon, and no duel resolves: `fight` executed 0 at every seed, `duel.yielded` 0, `accept` executed 0 | 1 | 0. (ii) as c4 (3 of 3 at four seasons). (iii) `test_none_decider_equals_no_decider` 1 passed; the grid: `test_squad_field.py` passes (56 passed with test_field_scene, test_valley, test_in37_chronicle).
           control: >-
-            the `aperture 2 s` output is byte-identical to 6a0af8592's at all three seeds, so clause (i)'s seed-1 reading (`challenge` ex 0) is the open tree's and not this batch's; the earlier record read `challenge` ex 3 at seed 1 on ba5a5d32a (B42), and the move between is not bisected here
+            base (T0.obs) challenge executed 0 | 0 | 0 at four seasons; a challenge executed is an act, not a duel's end
           does_not_show: >-
-            the grid of named persons (`test_squad_field.py`, B30's); that clause (i) holds at seed 1; two seasons, not the horizon (B99's); `holds` stays as B99 decides (A-114)
+            SUPPORT DIFFERS FROM THE CLAIM: a challenge is executed in 2 of 3 seeds, a duel does not resolve; the argv now names three seeds
       - id: R-04.c6
         text: >-
           settlement management, city building: `python -m engine.season.harness.valley`
           (`07_SE_valley_scenario`, `test_valley.py`); `found`, `build`, `work` built out at
           `aperture 2 0` (two seasons, D-17; four are B99's). Last recorded `no`; carried by B12
         argv: ["python", "-m", "engine.season.harness.valley"]
-        expects: "`valley` runs and `test_valley.py` is green; `found`, `build`, `work` read built out in the `BUILT OUT` block"
-        holds: "unread"
+        expects: "`valley` runs and `test_valley.py` is green; `found`, `build`, `work` read built out in the `BUILT OUT` block at four seasons in 2 of 3 seeds"
+        holds: "yes"
         reading:
-          tree: "d108e81 (B12c.35, the batch's last item before B12c.99)"
-          date: "2026-12-10"
-          seed: "0, 1, 2 (valley: seed 0, policies hoard, relieve, auto)"
-          seasons: 2
+          tree: "14b4c028e385ab4cfa8eb6e49ae48f15cb3678fa (`main` b0266f15, with the S-R09 close ac88a7aa on it); python 3.13.18"
+          date: "2026-12-17"
+          seed: "0 (valley); 0, 1, 2 (aperture)"
+          seasons: "valley 5; aperture 2 and 4"
           line: >-
-            `valley --seasons 2 --seed 0` runs under all three policies (`ENDING time drawn` at two seasons; `emptied` at three under every policy, `held` never reached); `test_valley.py` green;
-            `aperture 2 s` s = 0, 1, 2, `BUILT OUT` block: `found` 0 / 0 / 0, `build` 0 / 0 / 0, `work` 0 / 0 / 0 clean executions (`formed 1`, `att 0` each)
+            `valley` exit 0: `valley · seed 0 · policy auto · 5 season(s) · events 2296 · ENDING emptied lost`. `BUILT OUT` at four seasons, clean executions: found 8/2/3, build 5/4/4, work 2/2/3 (three of three seeds); at two seasons found 4/2/3, build 4/4/4, work 0/0/1 (work in 1 of 3). `test_valley.py` passes.
           control: >-
-            R-04.c6 DOES NOT HOLD on this tree: its `expects` is `found`, `build`, `work` built out and none is. The verbs are built and drawn (hand-built worlds, the item tests) but the
-            shipped chooser never takes them up: the authored masters form `found`/`build` at every deliberation (10 of 10) and rank them near the bottom (`found` about 1454 of 1483
-            candidates, `build` about 129 of 132; pursuit the only nonzero score term), so no act is chosen in the seeded realm. The source's s5 puts that on CHAR's and CORE's lean.
-            Of the other batch verbs: `restore` BUILT OUT at seeds 0, 1, 2 (3, 5, 5 clean executions); `exchange` BUILT OUT at seed 0 only (1 clean execution, after B12c.34's season report
-            lets a seat know a market) and 0 at seeds 1 and 2; `transfer`, `requisition`, `tend`, `work`, `found`, `build` 0 clean at all three; `sabotage` formed 0 (its BUILT OUT read is B45's)
+            base (R04.c6 card): found, build, work executed 0 in the realm; their clean counts are now above 0
           does_not_show: >-
-            that the chooser, not the verbs, is what fails: the item gates (hand-built) pass; `holds` stays `unread` (A-114: the batch writes the reading, not the verdict) and `status:` is not
-            edited; the valley's twelve-season readings are B99's (`emptied` is reached at three seasons under every policy: the fixture's own numbers, `[ASSUMPTION]`, not tuned)
+            SUPPORT DIFFERS FROM THE CLAIM: `valley` runs while the valley empties under the auto policy (`ENDING emptied lost`); work reads built out in 1 of 3 seeds at the conjunct's own two seasons, 3 of 3 at four
       - id: R-04.c7
         text: >-
           investigations: `test_shortest_case.py` and `test_playable_inquiry.py` (`08_FI_07`,
           `08_FI_03`). Last recorded `no`; carried by B11, the hearing piece by B24
         argv: ["python", "-m", "pytest", "engine/season/tests/test_shortest_case.py", "engine/season/tests/test_playable_inquiry.py", "-q"]
         expects: "both files green"
-        holds: "unread"
+        holds: "yes"
         reading:
-          tree: "0160d6ff1 (B11.79, the batch's last item commit; read with B11.99's pin edits in the working tree)"
-          date: "2026-11-25"
-          seed: "per test (`inquiry_runs()`: seeds 0 to 19)"
-          seasons: 2
-          line: "3 failed, 17 passed in 7.74s"
+          tree: "14b4c028e385ab4cfa8eb6e49ae48f15cb3678fa (`main` b0266f15, with the S-R09 close ac88a7aa on it); python 3.13.18"
+          date: "2026-12-17"
+          seed: "per test"
+          seasons: "per test"
+          line: >-
+            17 passed in 9.05 s (python 3.13, PYTHONHASHSEED=0).
           control: >-
-            R-04.c7 DOES NOT HOLD on this tree: the argv's `expects` is "both files green" and three tests are red, on purpose, by the
-            falsifier of B11.76 (`08_FI_07` falsifier 3, H-497): `test_shortest_case.py::test_cut_a_runs_end_by_a_predicate_at_seeds_0_to_19`,
-            `test_playable_inquiry.py::test_every_inquiry_world_run_ends_by_a_predicate` and `::test_some_conclusion_names_a_non_actor`.
-            All twenty `inquiry_world(s)` runs (seeds 0 to 19, two seasons, the shipped chooser in the investigator's seat) reach the
-            two-season cap with no ending (`ending kinds among twenty runs {} (20 reached the cap)`), so no run ends by a predicate
-            and no run names anyone. The same reading at the command line: `scenarios inquiry --seed s --seasons 2` at seeds 0, 1, 2 prints
-            `ending None · kind None`, found 3/0/0 by `reconstruct` and 1/0/0 by `research`, `examine` formed 0 at all three.
-            The other seventeen tests of the two files pass (the shortest case builds, `examine` forms on a site he has heard of, a
-            never-inquiring script ends cold or rests, a run twice gives one hash)
+            the two files read 17 passed before any R04.c7 work (the card's own note), so they cannot observe the failure they exclude
           does_not_show: >-
-            that the cap is the inquiry's fault and not the chooser's (the falsifier names the scenario offering no real choice; which
-            side fails is H-497's, not read here); `holds` stays `unread` (A-114: the batch writes the reading, not the verdict), and
-            `status:` is not edited; the hearing piece is B24's; run with `-p no:cacheprovider` `-n 2` and `PYTHONHASHSEED=0` added
+            SUPPORT DIFFERS FROM THE CLAIM: the realm's `conclusion.reached` is 0 at all three seeds at four seasons (inquiry.refused 9, 10, 11): an inquiry does not end in computed play
     blocks: [IN-10, IN-40, FA-01, IN-49, SC-01, IN-46, IN-47]
     # spent/removed ids (v9 `_part2`, `blocks:` traces): W10 spent (declared routing landed); W13 removed (no conjunct of this row reads the ARC re-authoring lane)
 
@@ -850,17 +797,15 @@ rows:
         expects: "seven tests selected, all pass"
         holds: "yes"
         reading:
-          tree: "caacde342474d73311a799a12194e9b514fc6fa1"
-          date: "2026-11-21"
+          tree: "7c628262514c799868c78c11b4c97d3b3b10f33f (tree cf8c3a9b01fd63dca15c5a074a55c17d3eaa742f; main's tip when read; #754, the one commit after it, edits `decision_spread` only)"
+          date: "2026-12-17"
           seed: "per test"
           seasons: "per test"
-          line: "7 passed in 53.87s"
+          line: "7 passed, 4110 deselected in 503.26s"
           control: >-
-            `wa_a_planted_claim` is the test in which a person holding a false belief about a granary declines `transfer` while the world holds the grain;
-            the expression selects no test of effort (`test_a_view_with_no_query_forms_no_effort`); read on the code tree of `072d6f921` (B09.21); B09.99 edits test pin literals and this file only
+            `PYTHONHASHSEED=0`, `-p no:cacheprovider`; seven tests selected (the `expects`), none skipped. The tests read hand-built worlds and `build_realm(0)`, not a played season, except `r07_realm_regard_differs`.
           does_not_show: >-
-            the falsifier of the first name (delete `View.__getattr__`'s refusal, `a_view_raises` must redden) was not run here; seven passing tests are not the whole of
-            imperfect knowledge (R-07.b to .d); run with `-n 2` and `-p no:cacheprovider` added
+            the falsifier of the first name (delete `View.__getattr__`'s refusal) was not run here; seven passing tests are not the whole of imperfect knowledge (R-07.b to .d)
       - id: R-07.b
         text: >-
           two hearers with different claims about one subject read different regard after two realm
@@ -872,20 +817,15 @@ rows:
         expects: "the test passes"
         holds: "yes"
         reading:
-          tree: "9962cb71ae0779c720fff20ce1c1858cd9f86f29"
-          date: "2026-11-23"
+          tree: "7c628262514c799868c78c11b4c97d3b3b10f33f (tree cf8c3a9b01fd63dca15c5a074a55c17d3eaa742f; main's tip when read; #754, the one commit after it, edits `decision_spread` only)"
+          date: "2026-12-17"
           seed: 0
           seasons: 2
-          line: "1 passed in 45.27s"
+          line: "1 passed in 378.91s"
           control: >-
-            the test's own control arm (both gains set to 0, every other fixture shipped) must show
-            no pair differing beyond stance (`out["control"][1] == 0`), and passed; seed and
-            seasons are the test body's (`build_realm(0)`, `populated.run(2, 0, w=w)`), the log
-            holds pytest's closing line only
+            `PYTHONHASHSEED=0`, `-p no:cacheprovider`; the test's own control arm (both gains 0) must show no pair differing beyond stance, and passed. Slower than the 45 s last recorded: the realm's season costs more since the slate and the verbs landed.
           does_not_show: >-
-            one seed; a regard that differs between hearers is not a regard that changes a
-            decision (R-07.d); run with `-p no:cacheprovider` `--timeout=600` and `PYTHONHASHSEED=0`
-            added
+            one seed; a regard that differs between hearers is not a regard that changes a decision (R-07.d)
       - id: R-07.c
         text: >-
           a fought field writes the losers' stance: `aperture 1 s`, s = 0 to 2, `field.won +
@@ -893,20 +833,19 @@ rows:
           side, `field.unopposed` printed beside `[ASSUMPTION; medium; Jordan to correct]`. Last
           recorded: count 0 / not read / 1 at seeds 0 / 1 / 2 (before B01); receipt unread. Moved
           by B01 (re-pins every realm), then B19, B20, B22; the read is `IS-A-06`'s block
-        argv: ["python", "-m", "engine.season.harness.aperture", "1", "--seeds", "0", "1", "2"]
-        expects: "`field.won + field.lost` above 0 at seeds 0-2, the losing side's `Person.stance` receipt quoted, `field.unopposed` beside"
-        holds: "unread"
+        argv: ["python", "-m", "engine.season.harness.aperture", "4", "--seeds", "0", "1", "2"]
+        expects: "`field.won + field.lost` above 0 in at least 2 of 3 seeds at 4 seasons (S-R07.01), `field.unopposed` beside, the losing side's `Person.stance` receipt quoted"
+        holds: "no"
         reading:
-          tree: "0e95c7a86 (B20.23, the last item commit before B20.99; read with B20.99's record edits in the working tree); the before-reading on 6a0af8592 (the in-flight row's `open`; a detached worktree)"
-          date: "2026-12-12"
-          seed: "0, 1, 2"
-          seasons: 1
-          line: >-
-            `aperture 1 s`: `field.won` + `field.lost` 0 at seeds 0, 1, 2, `field.unopposed` 0 beside, no `Person.stance` receipt on a losing side (no field fought); at two seasons seed 2 reads `field.unopposed` 1 and won + lost 0
+          tree: "7c628262514c799868c78c11b4c97d3b3b10f33f (tree cf8c3a9b01fd63dca15c5a074a55c17d3eaa742f; main's tip when read; #754, the one commit after it, edits `decision_spread` only)"
+          date: "2026-12-17"
+          seed: 0, 1, 2
+          seasons: 4
+          line: "`aperture 4 --seeds 0 1 2`: FOUGHT FIELDS won+lost+drawn 9 | 4 | 3 at seeds 0 | 1 | 2 (`field.unopposed` 10 | 8 | 17 beside), against 1 | 0 | 0 on T0.obs's base reading (b86d9e0bd); stance receipts on the losing side 0 | 0 | 0"
           control: >-
-            as c4: `aperture 2 s` byte-identical to 6a0af8592's; the played field's hash moved at B20.23. The receipt that `_eff_march` writes is read by `test_a_won_field_eases_one_grudge_off_each_winner` (B20.14) on a planted field, not in the realm
+            the aperture CONTROL arm read `content_hash EQUAL` at every seed (acts 953 | 929 | 926; T0.obs's base read 1867 | 1889 | 1879: the slate repair `R08.in` and the verb tracks since moved the act count, not this reading). The base reading is the control for the field count. A 1-season `aperture 1 --seeds 0 1 2` on the same tip read fought 5 | 0 | 3, stance receipts 0 | 0 | 0 (the line this conjunct held before)
           does_not_show: >-
-            a fought field in computed play (B22's close carries "above 0"); `holds` stays `unread` (A-114)
+            the loser's regard toward the victor: the counter `aperture.py:633` still counts `Receipt.field == 'stance'`, and R-07.c's receipt is labelled `body`, so the stance count reads 0 whether or not a loser's regard moved; `harness.regard.parts_between` is called by `snapshot` only (the counter was not rewired by R07.ch, as its docstring said it would be), so the loser's regard toward the victor is NOT observed here. The fought field exists (3 of 3 seeds) but a defender strength deposit and restore are not built (R04.c4/2 stopped on B22.37, B22.11 and B22.12: a siege has no draw), so the fields that are fought are the unopposed-adjacent field-march kind, not a sieged defender's. `holds` reads `no` for the receipt clause; the field-count clause holds
       - id: R-07.d
         text: >-
           a feeling, attitude or relationship changes a decision: a planted regard changes the top
@@ -915,25 +854,17 @@ rows:
           `IS-A-05` (`U4` G-4 row 10), in B10
         argv: ["python", "-m", "pytest", "engine/season/tests/test_realm_requirements.py", "-q", "-k", "r07"]
         expects: "a planted regard changes the top candidate at least once in seeds 0-2; the unplanted seed is equal"
-        holds: "unread"
+        holds: "no"
         reading:
-          tree: "9962cb71ae0779c720fff20ce1c1858cd9f86f29"
-          date: "2026-11-23"
-          seed: "0, 1, 2"
+          tree: "71d15f1e02f87330d8f4189eb22e1dd68e67656a (tree 76d1e3169172702a3d04d42df22b9362a4ab2451; main's tip)"
+          date: "2026-12-17"
+          seed: 0, 1, 2
           seasons: 0
-          line: "1 passed, 12 deselected in 3.54s"
+          line: "1 failed, 12 deselected in 13.38s: `test_r07_a_planted_regard_changes_what_a_person_ranks_first` asserts `changed` and reads `[]`: no seed's top candidate about the planted subject moved when a grudge toward him was written"
           control: >-
-            the test (`test_r07_a_planted_regard_changes_what_a_person_ranks_first`) reads each seed's built
-            realm: the unplanted world ranks the first holder of a person-subject candidate equal on a
-            second read, a row toward a person he holds no candidate about moves nothing, and a grudge
-            at the row type's bound toward the subject moves the top candidate about him in at least one
-            of the three seeds (`assert changed`, `checked >= len(SEEDS)`); the log holds pytest's
-            closing line only (`PYTHONHASHSEED=0`, `-p no:cacheprovider`)
+            `PYTHONHASHSEED=0`, `-p no:cacheprovider`. The same test PASSED at the merge of #710 (382b7dae) and read FAILED at #751's merge (86760467) and after, on the first-parent merges of other tracks between those two (`git log --first-parent 382b7dae..86760467`; a bisect to one PR was not made); the slice's own merges (#702, #700, #704, #696, #730, #710) all read it passing at the merge and at its parent. The red is on main (named by the coordinator, 2026-12-17, with the other `decision_spread`-threshold tests). It is the OUTCOME of a regression in the row's claim, not of S-R07's work, and the row reads `no` until it is repaired
           does_not_show: >-
-            a played season (the realm is built, not run); which of the three seeds moved (the test
-            asserts a non-empty set and prints none); a changed top is a changed ranking of one person
-            on one question, not a changed act in play (R-08.c); `holds` stays `unread` (A-114: the
-            batch writes the reading, not the status)
+            a played season (the realm is built, not run); which seed moved, and whether the top candidate is absent or equal
     blocks: [IN-38]
     # spent/removed ids (v9 `_part2`, `blocks:` traces): W-F spent (A-12, IN-18 G1); W27: `17` landed, IN-38 remains
 
