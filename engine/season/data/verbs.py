@@ -2726,6 +2726,13 @@ if not any(CHALLENGE_DECLINED_KIND in r.emits for r in VERB_TABLE.values()):
     raise Unspecified(f"no verb row declares {CHALLENGE_DECLINED_KIND!r}", "verb_table.yaml -- challenge", needs="the kind in `challenge`'s `emits:`",
                       law="B28.06 -- a decline read as a deed is a kind the table declares")
 
+# v16 R04.c3 B28.33 (CR-61's citation clause): the kind a CITATION served on its party and left unanswered is read as -- `challenge.declined`'s shape, a deed of the party
+# deposited by WITNESS (`loop/witness.py`) to every holder of a claim of the citation, never an Event of the fold. Refused at import unless some verb row declares it.
+CITATION_LAPSED_KIND = "citation.lapsed"
+if not any(CITATION_LAPSED_KIND in r.emits for r in VERB_TABLE.values()):
+    raise Unspecified(f"no verb row declares {CITATION_LAPSED_KIND!r}", "verb_table.yaml -- open_case", needs="the kind in `open_case`'s `emits:`",
+                      law="B28.33 -- a lapse read as a deed is a kind the table declares")
+
 
 # B21.55 (`14_VERBS_BINDING_D` commit D2, A-22): the UNTYPED verbs whose `subject` is a person the seat must command
 # (`rosters.yaml: command_declines`, read in `decision/options.py::operand_bags` through `VerbRow.commanded_operand`;

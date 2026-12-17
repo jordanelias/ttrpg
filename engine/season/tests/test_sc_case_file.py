@@ -7,6 +7,9 @@ already taken; `forge` copies a held case file as a forgery. THE WORLD is `test_
 
 FALSIFIERS (each seen red with its mechanism absent): burning the file leaves `determine` admitted; a second `open_case` after the burn is refused; a taken id is
 overwritten by a second mint; forge refuses a case file. CONTROLS: the file intact, `determine` is not refused for want of it; a `text` mint still winds the H-80 labels.
+
+v16 R04.c3 B28.33 (CR-61's citation clause): the opening also cites the party -- a `dispensation` addressed to him whose `terms` is the file, minted into the OPENER's hand
+(never the party's), served by `give`; served and unanswered past its window, it lapses in sight (`citation.lapsed`, deposited by WITNESS to every holder of a claim of it).
 """
 
 from __future__ import annotations
@@ -117,3 +120,72 @@ def test_forge_accepts_a_case():
     assert made.kind == "case" and made.forgery_quality >= 1 and made.rung == w.records[rid].rung
     assert any(t.subject == DUKE and t.object == made.id and t.kind == "hold" and t.live for t in w.tenures)
     assert w.records[rid] is before[rid] and w.records[rid].forgery_quality == 0
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# v16 R04.c3 B28.33 -- the citation
+# ---------------------------------------------------------------------------------------------------------------------
+from ..data.verbs import CITATION_LAPSED_KIND                              # noqa: E402
+from ..queries.person_q import WRIT_ANSWERED_KINDS                         # noqa: E402
+from ..loop.effects_information import CITATION_PREFIX                     # noqa: E402
+from ..state.carriers import Tenure                                         # noqa: E402
+
+
+def _cited(seed: int = 0):
+    """The Duke opens the case on the party, who is then brought to stand with him (`give`'s `with` cell): `(world, driver, citation id)`."""
+    w, d = _world()
+    w.world_seed = seed
+    out = _fold(w, d, _open("oc"))
+    assert _kinds(out) == ["case.opened"], _kinds(out)
+    d.witness(mint_token(w, WriteClass.INTERIOR), out)
+    for t in w.tenures:
+        if t.kind == "contain" and t.subject == PARTY and t.live:
+            t.until = w.tick
+    w.add_tenure(Tenure("t_b2833_at", PARTY, world_q.place_of(w, DUKE), "contain", since=w.tick))
+    w.discard_caches()
+    return w, d, f"{CITATION_PREFIX}oc"
+
+
+def _serve(w, d, rid):
+    out = _fold(w, d, Act(id="g_b2833", actor=DUKE, verb="give", via=None, payload={"subject": rid, "to": PARTY}))
+    d.witness(mint_token(w, WriteClass.INTERIOR), out)
+    return out
+
+
+def _lapsed(w) -> dict:
+    return {pid: [(c.subject, c.doer) for c in w.persons[pid].ledger if c.predicate == CITATION_LAPSED_KIND] for pid in (DUKE, PARTY)}
+
+
+def test_a_citation_is_never_minted_to_the_addressee():
+    """The opening draws up a `dispensation` addressed to the party whose `terms` is the case file; the OPENER holds it and nobody else, so the party is offered no answer
+    to it (`writs_addressed`) until it is served; a case on no person of the world cites nobody."""
+    w, d, rid = _cited()
+    rec = w.records[rid]
+    assert rec.kind == "dispensation" and rec.subject_matter["terms"] == _file_of(w) and rec.subject_matter["to"] == [PARTY], rec.subject_matter
+    assert world_q.is_citation(w, rec)
+    assert [(t.subject, t.kind) for t in w.tenures if t.object == rid and t.live] == [(DUKE, "hold")]
+    assert world_q.writs_addressed(w, w.persons[PARTY]) == () and world_q.served_at(w, rid, PARTY) is None
+
+
+def test_a_citation_unanswered_emits_a_witnessed_lapse():
+    """Served (a tender, taken or refused) and unanswered past `challenge_answer_ticks`, the citation's ripening deposits `citation.lapsed` naming the party to the opener and
+    to the party (his own doing), once. CONTROLS: unserved, nothing lapses; served and answered (a claim of his own `comply` on it), nothing lapses."""
+    checked = 0
+    for arm in ("unanswered", "unserved", "answered"):
+        w, d, rid = _cited()
+        if arm != "unserved":
+            _serve(w, d, rid)
+            assert world_q.served_at(w, rid, PARTY) is not None, arm
+        if arm == "answered":
+            w.persons[PARTY].ledger.append(Claim("c_b2833_ans", PARTY, rid, sorted(WRIT_ANSWERED_KINDS)[0], True, w.tick, "firsthand", 100, "own", doer=PARTY))
+        ripened = 0
+        for _ in range(len(w.records[rid].stages) + 1):
+            w.tick += 1
+            out = d.matter(mint_token(w, WriteClass.MATTER), [])
+            d.witness(mint_token(w, WriteClass.INTERIOR), out)
+            ripened += any(e.kind == "term.matured" and any(c.subject == rid for c in e.changes) for e in out)
+        assert ripened >= 2, (arm, ripened)
+        expected = {DUKE: [(PARTY, None)], PARTY: [(PARTY, PARTY)]} if arm == "unanswered" else {DUKE: [], PARTY: []}
+        assert _lapsed(w) == expected, (arm, _lapsed(w))
+        checked += 1
+    assert checked == 3

@@ -1474,7 +1474,11 @@ def witness(self, token: Token, events: list[Event]) -> int:
         if rec is None or rec.id in read_declined:
             continue
         read_declined.add(rec.id)
-        challenged = world_q.challenge_declined_by(w, rec.id)
+        # v16 R04.c3 B28.33 (CR-61's citation clause): A CITATION SERVED ON ITS PARTY AND UNANSWERED LAPSES IN SIGHT -- the same deposit, of `citation.lapsed`
+        # (`world_q.citation_lapsed_by`, the challenge's reading on a citation), to every holder of a claim of it.
+        challenged, kind, tag = world_q.challenge_declined_by(w, rec.id), world_q.CHALLENGE_DECLINED_KIND, "declined"
+        if challenged is None:
+            challenged, kind, tag = world_q.citation_lapsed_by(w, rec.id), world_q.CITATION_LAPSED_KIND, "lapsed"
         if challenged is None:
             continue
         force = rec.subject_matter.get(FORCE_KEY)
@@ -1483,7 +1487,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
             p = w.persons[pid]
             if not any(c.subject == rec.id for c in p.ledger):
                 continue
-            dc = Claim(H(w.world_seed, w.tick, pid, f"declined:{e.id}"), pid, challenged, world_q.CHALLENGE_DECLINED_KIND, True, w.tick,
+            dc = Claim(H(w.world_seed, w.tick, pid, f"{tag}:{e.id}"), pid, challenged, kind, True, w.tick,
                        CHANNEL_CLAIM_SOURCE[DELIVERY_CHANNEL], held, "own", self.lap, doer=pid if pid == challenged else None)
             _deposit(p, dc, e)
             _cap(p)

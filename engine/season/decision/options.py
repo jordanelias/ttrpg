@@ -779,7 +779,7 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
 
 
 #: The stake the arranger reckons a rig on (V2 p2 §H's `2 x stake x P(carried) - price`), in the fold's units: one, the unit V2's own grid of rig levels is
-#: read at ("stakes up to 1"); the matter's worth to him is no number the tree holds (`Fixtures.stakes_ob` ships at its control, 0).
+#: read at ("stakes up to 1"); the matter's worth to him is no number the tree holds (`Fixtures.stakes_ob` sizes the obstacle of the act that opens a kind, not a matter's worth).
 _RIG_STAKE = 1.0       # [canonical: V2 p4 §F 19 / §K C3 -- the rig levels' grid, "the 27-case grid at stakes up to 1"; ASSUMPTION; Jordan to correct]
 
 

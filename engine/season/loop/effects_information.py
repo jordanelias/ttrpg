@@ -47,6 +47,7 @@ from ..queries.world_q import (
     HOLDS_MOOD, construal,                                 # v12 B25.16: a reading of a writ's terms, the one owner of S2B §2's steps 1-2
     seats_on,                                              # B23.12: MOVED to `world_q` (the march's `claim` occasion reads it); re-exported, `faction_q.head`'s precedent
     ANSWER_STAGE, served_at,                               # B28.06 step 3: a challenge's answer window, wound at its service (`_eff_give`)
+    is_citation,                                           # v16 R04.c3 B28.33: a citation's answer window, wound as a challenge's
 )
 from ..state.carriers import Proposition, Question, Record, Said, Tenure, is_clock_stage, subject_of
 from ..data.fixtures import UTTER_CONTENT_ON             # B25.06: the shipped arm of `utter_content`
@@ -567,13 +568,15 @@ def _eff_open_case(w: "World", a: "Act", res: "Resolution | None" = None) -> Cha
     content = {"terms": matter, "charge": said._asdict() if isinstance(said, Said) else None, "arrangement": arrangement, "accuser": a.actor}
     filed, cited = _opener_cites(w, a, matter)
     made = _mint_document(w, a, CASE_KIND, content, _seat_rung(w, a),
-                          stages=[*_declared_stages(w, a, RITES[ARRANGEMENTS[arrangement or _FALLBACK_ROW]["rite"]]["issues"]), *filed])
+                          stages=[*_declared_stages(w, a, RITES[ARRANGEMENTS[arrangement or _FALLBACK_ROW]["rite"]]["issues"]), *filed], earns=_CASE_OPENED)
     if not made.subjects:             # the id is taken (`_mint_document`'s decline)
         return NO_CHANGE
     case = made.subjects[0].id        # the minted Record's id: the item names the file it was opened with (B24.01, `IS-B2-SC-02`)
+    citation = _citation(w, a, matter, case)     # v16 R04.c3 B28.33: the party's summons, beside the file
 
     def perform() -> None:
         made.apply()
+        citation.apply()
         for dead in items:            # a restart: the matter's items whose file is gone leave the docket, as a determination takes a matter off it
             dead["matter"] = None
         slot = slot_for(w, matter)        # read at the write, so two cases never share one slot
@@ -586,7 +589,30 @@ def _eff_open_case(w: "World", a: "Act", res: "Resolution | None" = None) -> Cha
             slot.update(_docket_item(matter, arrangement, petition, slot.get("date"), arranger, level, case))
         else:
             w.docket.append(_docket_item(matter, arrangement, petition, None, arranger, level, case))
-    return Change(made.subjects, perform, causes=cited)      # B27.34: the Events the filed claims were occasioned by
+    return Change(made.subjects + citation.subjects, perform, causes=cited)      # B27.34: the Events the filed claims were occasioned by
+
+
+#: v16 R04.c3 B28.33: the one kind an opening earns, for the case file and the citation alike -- the row's first `emits:` (`case.opened`), read off the table; its other kind
+#: (`citation.lapsed`) is WITNESS's reading, never the mint's (`_CHALLENGE_ISSUED`'s shape).
+_CASE_OPENED = VERB_TABLE["open_case"].emits[0]
+#: the id the citation is minted under: the act's, beside the file's `rec:<act>` (`_mint_document`'s default), so one opening mints two Records without a collision.
+CITATION_PREFIX = "cite:"
+
+
+def _citation(w: "World", a: "Act", matter, case: str) -> Change:
+    """v16 R04.c3 B28.33 (CR-61's citation clause): THE PARTY IS CITED -- a `dispensation` addressed to the matter's person, its `terms` the case file just minted (`world_q.is_citation`
+    reads it so), its `at` the rung the file is drawn up at (where he is summoned to appear: `comply` on it takes him there, `_eff_comply`, and owes the opening seat the obedience),
+    `force` `None` (opening is not drawn), minted through the one mint into the OPENER's hand with the H-80 stages of a computed act (`_declared_stages`). The writ-to-addressee mint stays
+    refused: the party learns of it when the opener serves it by `give`, which winds its answer window (`_eff_give`); unanswered past it, WITNESS deposits `citation.lapsed`.
+    `NO_CHANGE` where the matter is no person of the world (no party to cite). [ASSUMPTION; medium; Jordan to correct -- basis: CR-61, "the citation is a `dispensation` addressed to the
+    party and served by ... `give`"; `at` read as the file's rung; revert: no citation, and `open_case` mints the file alone.]"""
+    if matter not in w.persons:
+        return NO_CHANGE
+    d = a.payload if isinstance(a.payload, dict) else {}
+    rung = _seat_rung(w, a)                   # the file's own rung (`_eff_open_case` draws it up there; it is not yet written when this is built)
+    content = {"terms": case, RECORD_CONTENT.get("addressee"): [matter], "at": rung, FORCE_KEY: None}
+    summons = replace(a, payload={**d, "record": f"{CITATION_PREFIX}{a.id}"})
+    return _mint_document(w, summons, "dispensation", content, rung, earns=_CASE_OPENED)
 
 
 def _opener_cites(w: "World", a: "Act", matter: str) -> tuple:
@@ -1437,7 +1463,8 @@ def _eff_give(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     # gift's Event, which already names this Record. LIMIT, stated: a REFUSED tender (Failure) writes nothing and winds no window.
     rec = w.records.get(rid)
     window = None
-    if (rec is not None and rec.kind == CHALLENGE_KIND and to in addressees_of(rec.subject_matter)
+    # v16 R04.c3 B28.33 (CR-61): A CITATION HANDED TO ITS PARTY IS SERVED THE SAME WAY, and its window wound the same (`world_q.citation_lapsed_by` reads it).
+    if (rec is not None and (rec.kind == CHALLENGE_KIND or is_citation(w, rec)) and to in addressees_of(rec.subject_matter)
             and not any(is_clock_stage(st) and st[1] == ANSWER_STAGE for st in rec.stages)):
         at = served_at(w, rid, to)
         window = [*rec.stages, ((w.tick if at is None else at) + w.fixtures.get("challenge_answer_ticks"), ANSWER_STAGE, a.id)]

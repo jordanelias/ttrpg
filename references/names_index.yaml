@@ -486,6 +486,7 @@ entries:
   event.case.unauthorized: {canonical: "case without authority", category: event_kind, enforce: warn}
   event.challenge.issued: {canonical: "challenge issued", category: event_kind, enforce: warn}
   event.challenge.refused: {canonical: "challenge refused", category: event_kind, enforce: warn}
+  event.citation.lapsed: {canonical: "summons left unanswered", category: event_kind, enforce: warn}
   event.claim.deposited: {canonical: "claim recorded", category: event_kind, enforce: warn}
   event.coherence.changed: {canonical: "coherence changed", category: event_kind, enforce: warn}
   event.commitment.ended: {canonical: "commitment ended", category: event_kind, enforce: warn}

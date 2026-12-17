@@ -79,7 +79,7 @@ from ..data.verbs import (
     ACTORLESS_DOCKETING_KINDS, DOCKET_KIND, DOCKET_PETITION, DOCKETING_KINDS, FIRED_KIND,       # B27.31: moved to `data/verbs.py`, re-bound by name
 )
 from ..data.verbs import DELIVERY_SOURCED, TERMS_DRAFTED          # B28.02: the rows a document is tendered by (`served`'s kinds); B28.09: the rows that draw up a covenant's terms
-from ..data.verbs import CHALLENGE_ANSWER_KINDS, CHALLENGE_DECLINED_KIND   # B28.06: what answers a challenge, and what one unanswered reads as; moved to `data/verbs.py`, re-bound by name
+from ..data.verbs import CHALLENGE_ANSWER_KINDS, CHALLENGE_DECLINED_KIND, CITATION_LAPSED_KIND   # B28.33: and what an unanswered citation reads as; B28.06: what answers a challenge, and what one unanswered reads as; moved to `data/verbs.py`, re-bound by name
 from ..data.verbs import RESTIVE_CLASS             # v16 B38.84: the riot-place class the `restive` term stamps
 from ..data.verbs import ASKED_KIND, ASKED_SOURCE, ASKER_CLASS, TOPIC_OPERAND   # v12 B25.14: the asked question (`asked_questions`)
 from ..gaps import Forbidden, InstrumentDefect, Unspecified
@@ -5697,18 +5697,44 @@ def challenge_declined_by(w: World, rid: str) -> Optional[str]:
     rec = w.records.get(rid) if isinstance(rid, str) else None
     if rec is None or rec.kind != CHALLENGE_KIND:
         return None
+    return _served_unanswered(w, rec, CHALLENGE_ANSWER_KINDS)
+
+
+def _served_unanswered(w: World, rec, answers: frozenset) -> Optional[str]:
+    """THE ONE BODY of `challenge_declined_by` and `citation_lapsed_by`: the first addressee of `rec` it was served on (`served_at`) at least `Fixtures.challenge_answer_ticks`
+    ticks ago whose own ledger holds no claim of his own doing about it of a kind in `answers`, and whose window no earlier ripening of the Record has already read; else `None`."""
+    rid = rec.id
     for pid in addressees_of(rec.subject_matter):
         at = served_at(w, rid, pid)
         if at is None:
             continue
         due = at + w.fixtures.get("challenge_answer_ticks")
         p = w.persons.get(pid)
-        if p is None or due > w.tick or any(c.doer == pid and c.subject == rid and c.predicate in CHALLENGE_ANSWER_KINDS for c in p.ledger):
+        if p is None or due > w.tick or any(c.doer == pid and c.subject == rid and c.predicate in answers for c in p.ledger):
             continue
         if any(x.kind == STAGE_MATURED_KIND and due <= x.emitted_at < w.tick and any(c.subject == rid for c in x.changes) for x in w.log):
             continue
         return pid
     return None
+
+
+def is_citation(w: World, rec) -> bool:
+    """v16 R04.c3 B28.33 (CR-61's citation clause): IS `rec` A CITATION -- a `dispensation` whose `terms` names a case file (a Record of `CASE_KIND`), which `open_case` draws up
+    beside the file, addressed to the party (`loop/effects_information.py::_eff_open_case`). Read off the Record's own content, never off the verb that made it."""
+    content = getattr(rec, "subject_matter", None)
+    terms = content.get("terms") if getattr(rec, "kind", None) == "dispensation" and isinstance(content, dict) else None
+    return isinstance(terms, str) and getattr(w.records.get(terms), "kind", None) == CASE_KIND
+
+
+def citation_lapsed_by(w: World, rid: str) -> Optional[str]:
+    """THE PARTY WHOSE CITATION `rid` NOW READS AS LAPSED (v16 R04.c3 B28.33; CR-61: "an unserved warrant lapses visibly"), or `None` -- `challenge_declined_by`'s reading on a
+    citation (`is_citation`): served on him at least `challenge_answer_ticks` ago, and no answer of his own doing to it (`WRIT_ANSWERED_KINDS`: he neither complied nor
+    evaded or defied it, each of which is a deed already). Asked by WITNESS when MATTER ripens a stage of the Record. [ASSUMPTION; medium; Jordan to correct -- basis: one
+    window for a served paper's answer, the challenge's; revert: a window of its own.]"""
+    rec = w.records.get(rid) if isinstance(rid, str) else None
+    if rec is None or not is_citation(w, rec):
+        return None
+    return _served_unanswered(w, rec, WRIT_ANSWERED_KINDS)
 
 
 def writs_inherited(w: World, p: Person) -> tuple:
