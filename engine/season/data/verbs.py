@@ -24,6 +24,7 @@ by name at module scope would be a stale snapshot.
 from __future__ import annotations
 
 import ast
+import hashlib
 from dataclasses import dataclass, field, fields, replace
 from typing import Optional
 
@@ -38,7 +39,7 @@ from .requires import (
 )
 from .rosters import (
     CHALLENGE_TERMS, STAKES_KEY,                    # B28.06: `challenge`'s `stakes` choice (`CHOICE_RANGES`)
-    ACTOR_DEED_KINDS, AMOUNT_SHARE_KEY, AMOUNT_SHARES, QUESTIONING_KEY, QUESTIONING_LEVELS, COHORT_MOVES, COMMANDER_ACTION_KEY, COUNTERPARTY_KINDS, COVERT_KINDS, DONE_TO_HOLDER, DEGREE_BANDS, DOER_SUBJECT_KINDS, DIFFICULTY_LEVELS, LOOK_READS, DOMINANCE_KINDS, BOOKKEEPING_VERBS, CONTEST_OWED, FOLD_KINDS, MANAGEMENT_ORDERS, LOGGED_KINDS, GRADED_TASKS, MARCH_POSTURE_KEY, MARCH_POSTURES, PROCEEDING_MOVES, ORDER_RETREAT_AT, ORDER_RETREAT_KEY, ORDER_ROLE_KEY, ORDER_ROLES, PERSON_DEMANDED, PROCLAIMED, PURSUIT_AXES, WINDOW_KINDS, PURSUITS, READ_TO_ADDRESSEE, RECORD_KINDS, REFERENT_CLASSES, RELEASABLE_KINDS,
+    ACTOR_DEED_KINDS, ARMY_COMMAND_KEYS, ARMY_VERBS, AMOUNT_SHARE_KEY, AMOUNT_SHARES, QUESTIONING_KEY, QUESTIONING_LEVELS, COHORT_MOVES, COMMANDER_ACTION_KEY, COUNTERPARTY_KINDS, COVERT_KINDS, DONE_TO_HOLDER, DEGREE_BANDS, DOER_SUBJECT_KINDS, DIFFICULTY_LEVELS, LOOK_READS, DOMINANCE_KINDS, BOOKKEEPING_VERBS, CONTEST_OWED, FOLD_KINDS, MANAGEMENT_ORDERS, LOGGED_KINDS, GRADED_TASKS, MARCH_POSTURE_KEY, MARCH_POSTURES, PROCEEDING_MOVES, ORDER_RETREAT_AT, ORDER_RETREAT_KEY, PERSON_DEMANDED, PROCLAIMED, PURSUIT_AXES, WINDOW_KINDS, PURSUITS, READ_TO_ADDRESSEE, RECORD_KINDS, REFERENT_CLASSES, RELEASABLE_KINDS,
     RESTRAINT_KINDS, FABRIC_NEWS, STANDING_OCCASION_OPENED_BY, STRIFE_KINDS, TALLY_AXES,
     SCRUPLE_OVERRIDDEN, check_clock_kinds, is_event_kind, refusing_pole,
     RECORD_CLASS, STRATA, TENURE_KINDS, THREAD_OPERATIONS, UNDEPOSITED_KINDS, WORKS_VERBS, collection_class, load_yaml, record_qualifier, require_member, roster,
@@ -1975,6 +1976,7 @@ def act_key(verb: str, subject, operands) -> str:
     # `(actor, verb, subject)` and `state/acts.py` would refuse the second. Present only on a row the roster names.
     for _, v in choice_values(verb, ops):
         key += f"#{v}"
+    key += _command_digest(verb, ops)          # B22.21: a SPOKEN army command is part of what the act is of; the doctrine's step names none
     if ops.get(VIA) is not None:
         key += f"@{ops[VIA]}"
     return key
@@ -2019,8 +2021,9 @@ def opportunity_key(verb: str, subject, operands) -> Optional[tuple]:
     # filters only against what EARLIER laps realised (`_drop_what_was_already_done`, one call
     # site) and a queued scene is released without re-filtering, so the key bars a twin only across
     # a re-deliberation.
+    digest = _command_digest(verb, operands)       # B22.21 item 4: two spoken army commands are two opportunities; the doctrine's step is the one, once a season
     if other is None or other == subject:
-        return (verb, subject)
+        return (verb, subject, digest) if digest else (verb, subject)
     return (verb, subject, other)
 
 
@@ -2479,13 +2482,13 @@ VOCATION_SOURCED = _load_vocation_sourced(roster_map("vocation_sourced", "values
 
 # v11 CP-T04-02: `{verb: (key, ...)}` -- the verbs whose Candidate is formed once per COMBINATION of the closed sets the
 # named payload keys range over (`rosters.yaml: choice_sourced`, read in `decision/options.py::operand_bags`; `marshal`'s
-# `role` and `retreat_at`; CP-T04-06's `march` `posture`), and `CHOICE_RANGES`, each key's closed set. The ranges are pointers
-# at the rosters (`order_roles`, `order_retreat_at` -- the mass-battle module's vocabulary -- and `march_postures`), never
+# `retreat_at`; CP-T04-06's `march` `posture`), and `CHOICE_RANGES`, each key's closed set. The ranges are pointers
+# at the rosters (`order_retreat_at` -- the mass-battle module's vocabulary -- and `march_postures`), never
 # lists spelt here. REFUSED AT IMPORT, `VOCATION_SOURCED`'s reason: a verb the table lacks, a key with no range, or a verb whose
 # row writes no `CHOICE_CARRIER` of the key (the order is a minted document, `Record.exists`; a besieged posture's wear is
 # written on `Site.condition`) would each carry a choice nothing reads.
 SAID_KEY, SAID_RANK_KEY, IN_CONFIDENCE_KEY = "said", "said_rank", "in_confidence"
-CHOICE_RANGES = {ORDER_ROLE_KEY: tuple(ORDER_ROLES), ORDER_RETREAT_KEY: tuple(ORDER_RETREAT_AT),
+CHOICE_RANGES = {ORDER_RETREAT_KEY: tuple(ORDER_RETREAT_AT),
                  MARCH_POSTURE_KEY: tuple(MARCH_POSTURES), IN_CONFIDENCE_KEY: (False, True), AMOUNT_SHARE_KEY: tuple(AMOUNT_SHARES),
                  QUESTIONING_KEY: tuple(QUESTIONING_LEVELS),
                  # B20.19 (`IS-MB-03` step 2): A CHOICE MADE INSIDE A BATTLE, NOT AT DELIBERATE -- the commander's action at a window, a pointer at the module's closed kinds
@@ -2512,7 +2515,7 @@ ANSWERS_KEY = "answers"
 # case files do not already carry as `filed` or `excluded`. Carried by an `open_case` or `carry` on a matter a dismissal or lapse bars; with it the `fresh` conjunct is waived for that act (`loop/resolve.py::_admits`,
 # `queries/world_q.py::something_new`). Bound by no cell, dropped by `binding_of`, and not a choice (no `CHOICE_RANGES` entry: a computed act carries none, so it never re-opens a barred matter).
 NEW_ITEMS_KEY = "new_items"
-CHOICE_CARRIER = {ORDER_ROLE_KEY: "Record.exists", ORDER_RETREAT_KEY: "Record.exists", MARCH_POSTURE_KEY: "Site.condition", AMOUNT_SHARE_KEY: "Rung.stores",
+CHOICE_CARRIER = {ORDER_RETREAT_KEY: "Record.exists", MARCH_POSTURE_KEY: "Site.condition", AMOUNT_SHARE_KEY: "Rung.stores",
                   SAID_KEY: "news.told", IN_CONFIDENCE_KEY: "news.told", SITE_KEY: "finding.made", CITES_KEY: ("Proposition.exists", "Record.stages"),
                   CONCLUDED_KEY: CONCLUSION_KIND, STAKES_KEY: "Record.exists",
                   # B26.01: a press is carried by what it writes on the questioned man (`interview`'s `Person.stance`, the cost row at the engaged bands) or files (`interrogate`'s
@@ -2900,6 +2903,32 @@ def _load_own_title_declines(values) -> frozenset:
 
 
 OWN_TITLE_DECLINES = _load_own_title_declines(roster("own_title_declines"))
+
+
+# B22.21, B22.25 (`rosters.yaml: army_asks`): `{verb: army-state stem}` -- the stem each army verb is asked of its army at formation (`decision/options.py::opening_set`, `person_q.belief_denies`). REFUSED AT IMPORT
+# when a verb is no member of `army_verbs` or the table lacks it, a stem is none of `data/requires.py::ARMY_STATE_STEMS`, or an army verb has none: a verb named for nothing would never be declined, a stem for no verb is read by nothing.
+def _load_army_asks(values) -> dict:
+    """`rosters.yaml: army_asks`' `values`, `{verb: stem}`, checked -- refused per line (above)."""
+    from .requires import ARMY_STATE_STEMS
+    out = {str(v): str(stem) for v, stem in (values or {}).items()}
+    bad = sorted(v for v in out if v not in ARMY_VERBS or v not in VERB_TABLE) + sorted(v for v, stem in out.items() if stem not in ARMY_STATE_STEMS) + sorted(ARMY_VERBS - set(out))
+    if bad:
+        raise Forbidden(f"`rosters.yaml: army_asks` is {out!r}: {bad} is no army verb of the table, names no stem of `ARMY_STATE_STEMS`, or leaves an army verb unasked", "rosters.yaml",
+                        needs="one stem of `data/requires.py::ARMY_STATE_STEMS` for each `army_verbs` member",
+                        law="B22.21 -- each army verb is asked one stem of its army at formation; a verb or stem outside the two rosters reads nothing")
+    return out
+
+
+ARMY_ASKS = _load_army_asks(roster_map("army_asks", "values"))
+
+
+def _command_digest(verb: str, ops) -> str:
+    """B22.21 item 4: THE DIGEST OF A SPOKEN ARMY COMMAND -- the payload keys `rosters.yaml: army_command_keys` names, sorted, the values as written -- `""` for a verb that is no army verb and for the doctrine's step, which names none
+    (so it is once a season, MB R-17's disposition). The choice suffix's shape (`#...`); the one owner for `act_key` and `opportunity_key`, so two spoken commands of one season are two opportunities and one step is one."""
+    if verb not in ARMY_VERBS or not isinstance(ops, dict):
+        return ""
+    cmd = sorted((k, repr(ops[k])) for k in ARMY_COMMAND_KEYS if ops.get(k) is not None)
+    return "#" + hashlib.sha1(repr(cmd).encode()).hexdigest()[:8] if cmd else ""
 
 
 # VB-A commit A1 (B21.07): `{verb: the Tenure kinds its row's `domain:` names}` -- the verbs a person forms only on a referent
@@ -3383,10 +3412,13 @@ VANTAGE_CLASS = "Vantage"
 FIELD_CLASS = "Field"
 # B22.30 (`14_VERBS_PHYSICAL_B` B2): `Occupied` -- a town the asker's seat occupies or took (`queries/world_q.py::towns_occupied`, over `may_ruin`), `raze`'s class; occasion-only, `Field`'s shape.
 OCCUPIED_CLASS = "Occupied"
+# B23.13 (BIND-E commit E1, `14_VERBS_BINDING_E_war_seats` [ASSUMPTION; medium; Jordan to correct; revert: `marshal` declares `Rung` again, drop this line and the `front` term in `queries/world_q.py::questions_for`]):
+# `Front` -- a place a `march.declared` claim in the asker's ledger names where his side may fight (`queries/world_q.py::fronts_known`), `marshal`'s class; occasion-only, `Field`'s shape.
+FRONT_CLASS = "Front"
 # S-R04.c6.01 part 2 (H-1347): `Haven` -- a `Rung`-stamped place of a kind a person may be placed at by his own going (`queries/world_q.py::havens_among`: the `Rung` stamps less `rosters.yaml: arrival_only_kinds`),
 # `move`'s class; `Settlement`'s shape (the same rung is also stamped `Rung`), occasion-only.
 HAVEN_CLASS = "Haven"
-for _cls in (WORN_CLASS, UNFINISHED_CLASS, RESENTED_CLASS, WOUNDED_CLASS, NEEDY_CLASS, LARDER_CLASS, MARKET_CLASS, SETTLEMENT_CLASS, PAPER_CLASS, DAMNING_CLASS, WARRANTED_CLASS, VANTAGE_CLASS, FIELD_CLASS, OCCUPIED_CLASS, HAVEN_CLASS):
+for _cls in (WORN_CLASS, UNFINISHED_CLASS, RESENTED_CLASS, WOUNDED_CLASS, NEEDY_CLASS, LARDER_CLASS, MARKET_CLASS, SETTLEMENT_CLASS, PAPER_CLASS, DAMNING_CLASS, WARRANTED_CLASS, VANTAGE_CLASS, FIELD_CLASS, FRONT_CLASS, OCCUPIED_CLASS, HAVEN_CLASS):
     if _cls not in REFERENT_CLASSES:
         raise Forbidden(f"{_cls!r} is not a `rosters.yaml: referent_classes` value", "rosters.yaml",
                         needs="the material acts' class in the closed roster",

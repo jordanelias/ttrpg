@@ -15,7 +15,7 @@ with and without each decline roster) is in its commit, not kept here."""
 from __future__ import annotations
 
 from ..data.requires import REQUIRES_STEMS, UNKNOWN, Existence
-from ..data.rosters import COHORT_MOVES, collection_class, roster_map
+from ..data.rosters import ARMY_VERBS, COHORT_MOVES, collection_class, roster_map
 from ..data.verbs import VERB_TABLE
 from ..decision import assemble
 from ..decision.options import opening_set
@@ -128,7 +128,7 @@ def test_a_person_forms_a_holding_row_only_on_a_record_he_holds():
             for v, r in VERB_TABLE.items()
             if collection_class(r.referent_class) == "Record" and r.requires_typed is not None and "held_by" in r.requires_typed.stems()
             and v not in set(w.fixtures.get("withheld_verbs") or ())}
-    assert set(rows) == {"carry", "found", "build"}, rows            # the rows the cell reading is asked of
+    assert set(rows) == {"carry", "found", "build", *ARMY_VERBS}, rows            # the rows the cell reading is asked of (B22.23, B22.27: the six army verbs left `withheld_verbs`)
     sm = {kind: {k: "x" for k in roster_map("record_kinds", "values")[kind]} for kind in set(rows.values())}
     held, other = {}, {}
     for kind in sm:
@@ -147,4 +147,7 @@ def test_a_person_forms_a_holding_row_only_on_a_record_he_holds():
     for plan, verb in (("hearth", "found"), ("dwelling", "build")):
         q = Question("q:holding", "need", tuple(ids), None, tuple(pair for rid in ids for pair in world_q._class_pairs(w, rid)), works=tuple((rid, plan) for rid in (held["works"], other["works"])))
         formed = {(c.verb, c.subject) for c in opening_set(p, assemble(p, q, 12), q, w.fixtures)}
-        assert {(v, s) for v, s in formed if v in rows} == {("carry", held["petition"]), (verb, held["works"])}, (plan, formed)
+        # B22.23, B22.27: and the army verbs he may do as himself (`own`: the four organising ones; `recruit` and `discharge_troops` go through a seat he does not sit in) form on the army he holds, never on another's
+        army = {(v, held["army"]) for v in ARMY_VERBS if "own" in VERB_TABLE[v].eligibility}
+        assert len(army) == 4, "vacuous unless the four organising verbs are own-eligible"
+        assert {(v, s) for v, s in formed if v in rows} == {("carry", held["petition"]), (verb, held["works"])} | army, (plan, formed)

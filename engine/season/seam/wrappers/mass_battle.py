@@ -76,7 +76,7 @@ from ...manifest.providers import provider
 from ...data.geography import geography
 from ...data.rosters import SUBTREE_OCCUPATION_KINDS, require_use_site, territory_id_of
 from ...data import rosters
-from ...data.rosters import BESIEGE, DRAWN, LOST, MARCH_POSTURE_KEY, ORDER_RETREAT_KEY, ORDER_ROLE_KEY, STORM, UNOPPOSED, WON, require_member
+from ...data.rosters import BESIEGE, DRAWN, LOST, MARCH_POSTURE_KEY, ORDER_RETREAT_KEY, STORM, UNOPPOSED, WON, require_member
 from ...decision.decider import TERM_NAMES, decides_for, make_decider
 from ...loop.sides import sides_of
 from ...queries.inputs import SQUAD_ROWS, ArmyMuster, CommandRecord, FieldOrder, MassBattleInput, ProvisionInput, SquadInput, SquadMember
@@ -198,6 +198,21 @@ def command_record(w: Any, person: Optional[str], via: Optional[str] = None, pos
                          levels=site_net_sigma(w, p, FIELD_SITE) + levels_to_net_sigma(office), post=post, fed_by=tuple(fed))
 
 
+def _fit(w: Any, p: Any, on_row: bool = False) -> float:
+    """B22.33 (BS-5): HOW FIT a person fields -- a cohort's `body` over `condition_scale`, the scale a person is built at (`Person.body`), in `[0, 1]`; 1.0 for an individual (a cohort is a place's
+    population, the body of many) and, `on_row` (the army path, whose unit rows carry the loss), under `aftermath.recuperation: on` (B22.04: the loss is already in `assigned`, and a body scaled as well would
+    count it twice). A headcount side has no unit row, so its loss is only in the body and its fit is read whatever the arm. THE ONE EXPRESSION both callers read: `_order_of_battle`'s `fit` (the army path) and `field_input`'s `weights` (a headcount side), so a cohort at half body fields half its weight on both."""
+    if not p.is_cohort or (on_row and _troops.aftermath()["recuperation"] == "on"):
+        return 1.0
+    return max(0.0, min(1.0, p.body / w.fixtures.get("condition_scale")))
+
+
+def _fielded_weight(w: Any, p: Any) -> Any:
+    """B22.33: the weight `p` fields, his `Person.weight` times `_fit` (the weight itself, its type kept, at fit 1.0)."""
+    fit = _fit(w, p)
+    return p.weight if fit == 1.0 else p.weight * fit
+
+
 def _order_of_battle(w: Any, faction: Optional[str], side: list, actor: Optional[str] = None, via: Optional[str] = None) -> Any:
     """ED-IN-0306 phases 3 and 5. The order of battle `faction`'s army Record fights this field with, or `None` -- the
     side as it always fought, one headcount line. `None` for no faction, a faction with no army Record, an army whose
@@ -219,15 +234,38 @@ def _order_of_battle(w: Any, faction: Optional[str], side: list, actor: Optional
     rid, commander = world_q.army_commander(w, faction, side)
     if rid is None:
         return None
-    full = w.fixtures.get("condition_scale")
-    fit = tuple((pid, max(0.0, min(1.0, p.body / full))) for pid, p in w.persons.items() if p.is_cohort)
-    record = w.records[rid].subject_matter
+    # B22.04: where a battle's loss is written on the unit row (`aftermath.recuperation: on`), the loss is already in `assigned` and the cohort's body is not read for it (every cohort fit 1.0, `_fit`): a body scaled
+    # as well would count the loss twice. B22.05: the row is the row AS READ at this season (`world_q.army_read`: the men who came back added); off, it is the Record's own, as it was.
+    fit = tuple((pid, _fit(w, p, on_row=True)) for pid, p in w.persons.items() if p.is_cohort)
+    record = world_q.army_read(w, w.records[rid])[0]
     oob = composition.require(world_q.ARMY_ORDER)(ArmyMuster(record, fit))
     if oob is None:
         return None
     named = {row["name"]: row.get("officer") for row in record["units"]}
     return replace(oob, commander=command_record(w, commander, via if commander == actor else None, post=oob.commander_post),
                    units=tuple(replace(u, officer=command_record(w, named.get(u.name))) for u in oob.units))
+
+
+def _entry_stamina(w: Any, oobs: tuple, factions: tuple, sides: tuple) -> tuple:
+    """B22.03 (`27_MB_E` 27E-2, step 4): `MassBattleInput.entry_stamina`, `(attacker, defender)`: under `fatigue.carry: on`, each unit of a side's order of battle whose army row holds a `last_field`
+    `(tick, stamina_left)` no more than `fatigue.carry_laps` seasons old is entered at `armyrecord.rested(stamina_left)` (what it ended its last field with plus one lull's recovery); every
+    other unit, a unit with no row, and a side with no army, at 1.0, the fallback (`26_MASS_BATTLE_movement_and_fatigue_as_data` section 3's flat second-field seed is B31's; until it lands the
+    entry of a unit with no record is the field's own, full). A side whose every unit is at 1.0 is `1.0`, as the input has it by default. `carry: off` (shipped, the control) asks nothing of the
+    world and returns the default. The lap a field is fought in is a driver local the World does not hold, so the unit's season is the measure (`carry_laps`)."""
+    fat = _troops.fatigue()
+    if fat["carry"] != "on":
+        return (1.0, 1.0)
+    rested = _module_of(world_q.ARMY_ORDER).rested
+    out = []
+    for oob, faction, side in zip(oobs, factions, sides):
+        rid = world_q.army_commander(w, faction, side)[0] if oob is not None else None
+        if rid is None:
+            out.append(1.0)
+            continue
+        rows = {sf["name"]: sf for sf in w.records[rid].subject_matter["units"]}
+        shares = tuple(rested(lf[1]) if (lf := rows[u.name].get("last_field")) is not None and 0 <= w.tick - lf[0] <= fat["carry_laps"] else 1.0 for u in oob.units)
+        out.append(1.0 if all(x == 1.0 for x in shares) else shares)
+    return tuple(out)
 
 
 def _side_commander(w: Any, oob: Any, side: list, actor: Optional[str], via: Optional[str]) -> Optional[CommandRecord]:
@@ -275,7 +313,7 @@ def _standing_order(w: Any, faction: Optional[str], place: Optional[str]) -> Opt
     Which Record is `world_q.standing_order`'s (the newest holder edge among the faction's seats' orders about the place);
     this lifts its content into the typed `FieldOrder` and decides nothing."""
     rec = world_q.standing_order(w, faction, place)
-    return None if rec is None else FieldOrder(rec.subject_matter[ORDER_ROLE_KEY], rec.subject_matter[ORDER_RETREAT_KEY])
+    return None if rec is None else FieldOrder(rec.subject_matter[ORDER_RETREAT_KEY])
 
 
 def _walls_dr(w: Any, fort: float) -> Optional[int]:
@@ -305,6 +343,7 @@ def field_input(w: Any, claimants: list, other: list, rung: str,
     ED-IN-0306 phase 3: `factions` is `(attacker, defender)`, each side's faction Proposition id or `None`;
     each side whose faction holds an army Record fights as that Record's order of battle
     (`_order_of_battle`). Neither side having one leaves `orders_of_battle` `None`, the record exactly as it was.
+    B22.03: `entry_stamina` is `_entry_stamina`'s: full unless `fatigue.carry` is on and a unit's row says it fought lately.
     B19.22: `max_bouts` is the troop file's `deployment.max_bouts` (`engine/substrate/troops.py`), the bouts the entry fights the field in.
     B17.03: `condition_scale` is the `condition_scale` fixture, the body scale the module quantises each survivor share onto.
     CP-T04-02 (`H-361`): `orders` is each side's STANDING ORDER (`_standing_order`): the attacker's about
@@ -320,7 +359,8 @@ def field_input(w: Any, claimants: list, other: list, rung: str,
         return tuple(pid for pid in side if pid in w.persons)
 
     def weights(side: list) -> tuple:
-        return tuple(w.persons[pid].weight for pid in members(side))    # the two align by construction
+        # B22.33 (BS-5): a cohort fields its weight as fit as its body is (`_fit`, the army path's own `fit`), so casualties reach the next muster of a headcount side as of an army; fit 1.0 leaves the weight as it was
+        return tuple(_fielded_weight(w, w.persons[pid]) for pid in members(side))    # the two align by construction
     oobs = (_order_of_battle(w, factions[0], claimants, actor, via), _order_of_battle(w, factions[1], other))
     commanders = (_side_commander(w, oobs[0], claimants, actor, via), _side_commander(w, oobs[1], other, None, None))
     pool_add, pool_floor = pool.pool_pair(w.fixtures, FIELD_SITE) if commanders != (None, None) else (0, 0)
@@ -348,6 +388,7 @@ def field_input(w: Any, claimants: list, other: list, rung: str,
         officer_pools=tuple(_believed_officer_pools(w, oob, pool_add, pool_floor) for oob in oobs),
         duel_inputs=_duel_inputs(w, oobs),
         obey_task=even_line(pool_add) + opposed_ob(pool.untrained(w.fixtures), w.fixtures.get("opposition_rate")) if commanders != (None, None) else 0.0,
+        entry_stamina=_entry_stamina(w, oobs, factions, (claimants, other)),
         max_bouts=_troops.MAX_BOUTS)
 
 
@@ -394,15 +435,6 @@ def _causing_act(w: Any, causes: list) -> Any:
     return next((w.acts.get(c) for c in causes if w.acts.get(c) is not None), None)
 
 
-def _seat_treasury(w: Any, via: Optional[str]) -> Optional[str]:
-    """v9 IN-52: THE ATTACKER'S TREASURY -- the rung of the office a marching act is exercised through (`Act.via`),
-    the treasury `requisition` fills (`loop/effects_governance.py::_eff_requisition`'s `seat.rung`), or
-    `None` for an act exercising no seat or a rungless seat."""
-    office = w.offices.get(via) if via else None
-    rid = office.rung if office is not None else None
-    return rid if rid in w.rungs else None
-
-
 def _defender_treasury(w: Any, rung: str) -> Optional[str]:
     """v9 IN-52 [ASSUMPTION LF-2, delegated-ruled]: THE DEFENDER'S TREASURY -- the nearest held rung at or
     above the target, the walk `world_q.holder_faction_of` makes (`world_q.governing_hold`, its one owner;
@@ -411,7 +443,7 @@ def _defender_treasury(w: Any, rung: str) -> Optional[str]:
     return t.object if t is not None and t.object in w.rungs else None
 
 
-def provision_input(w: Any, weight: int, treasury: Optional[str], eaten: tuple = ()) -> ProvisionInput:
+def provision_input(w: Any, weight: int, treasury: Optional[str], eaten: tuple = (), standing: bool = False) -> ProvisionInput:
     """THE PROJECTION `settlements.provision` reads (v9 IN-52), for one side: its Σ weight, its treasury's
     `Rung.stores` in their own order (`()` for no treasury rung), the field's ration (`world_q.field_ration`: `subsistence_weight` cut to
     `field_ration_kinds`) sorted by kind, and the `field_provisioning` fixture (`H-241`; `False` is the control arm, OFF in a hand-built world; ON in the
@@ -420,13 +452,16 @@ def provision_input(w: Any, weight: int, treasury: Optional[str], eaten: tuple =
     `eaten`: `((kind, units), ...)` another side has already consumed from THIS treasury in the same field
     (the defender's treasury when it is the attacker's own rung), subtracted from the projected stores so one
     store is never eaten twice. No floor is applied (the entry fields 0 on a non-positive store); `()` leaves
-    the projection exactly as it was."""
+    the projection exactly as it was.
+
+    `standing` (B22.16, `loop/matter.py`'s standing-ration pass, the second caller of this entry on the one stock): the entry is on because `standing_ration` is, whatever
+    `field_provisioning` reads, so an army abroad is never fed by nobody."""
     stores = tuple((w.rungs[treasury].stores or {}).items()) if treasury is not None else ()
     if eaten:
         less = dict(eaten)
         stores = tuple((kind, units - less.get(kind, 0)) for kind, units in stores)
     ration = tuple(sorted(world_q.field_ration(w).items()))
-    return ProvisionInput(weight, stores, ration, bool(w.fixtures.get("field_provisioning")))
+    return ProvisionInput(weight, stores, ration, standing or bool(w.fixtures.get("field_provisioning")))
 
 
 def _fielded_by(inp: MassBattleInput) -> tuple:
@@ -669,7 +704,7 @@ def resolve(w: Any, claimants: list, causes: list, prize: Any, *,
         # everybody mustered, as it always did.
         parties = {**parties, "fielded": _fielded_by(inp)}
     # v9 IN-52, THE LEVY-TO-FIELD FEED: `_fed` (above), the one place a side's fielded troops are read.
-    treasuries = (_seat_treasury(w, act.via if act is not None else None), _defender_treasury(w, rung))
+    treasuries = (world_q.seat_treasury(w, act.via if act is not None else None), _defender_treasury(w, rung))
     fed = _fed(w, inp, treasuries)
     # B34.15: THE PARTY TEST, ONCE (`_entry.py::played_by`): a host playing a person on either side, with a decider for this entry's role, hands it down as
     # `decide=`; otherwise nothing is passed and the call is the call before a host existed. `resolve_field` reads the keyword at each window of the field (B20.03): the decider is called once for each side, handed that side's `FieldWindowView`.
@@ -764,7 +799,7 @@ def field_estimate(w: Any, actor: str, via: Optional[str], target: Optional[str]
                       fort_level=walls, walls_dr=_walls_dr(w, walls))
     if order is not None:
         inp = replace(inp, orders=(order, inp.orders[1] if inp.orders is not None else None))
-    fed = _fed(w, inp, (_seat_treasury(w, via), _defender_treasury(w, rung) if believed is None else None))
+    fed = _fed(w, inp, (world_q.seat_treasury(w, via), _defender_treasury(w, rung) if believed is None else None))
     troops = (fed[0].troops, fed[1].troops if believed is None else strength)
     rng = rng_of(w, actor, "estimate" if believed is None else "estimate.field")
     tally = dict.fromkeys(ESTIMATE_BANDS, 0)

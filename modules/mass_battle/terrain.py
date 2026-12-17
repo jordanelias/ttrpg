@@ -286,10 +286,12 @@ UPHILL_ATTACKER_OFF_D = -1  # [canonical: mass_battle_v30.md §A.9 ENVIRONMENTAL
 UPHILL_DEFENDER_DEF_D = 1  # [canonical: mass_battle_v30.md §A.9 ENVIRONMENTAL MODIFIERS — "Uphill | Defender +1D Def; attacker −1D Off"]
 #: River crossing's dice row, on the CROSSING side -- the attacker, `unit_a` (`[ASSUMPTION: A.9 does
 #: not say who crosses; the side that marched to the field is the one that can have crossed to reach
-#: it]`). The row's other clauses: "−1 Speed tier" is applied by `SPEED_TIERS` below (inert on the
-#: season path, as forest's speed half is); "Discipline check (treat Size lost = 1)" is NOT coded,
+#: it]`). The row's other clauses: "−1 Speed tier" is NOT coded (nothing on the season path reads
+#: `Army.speed`, AUD-L09b-05); "Discipline check (treat Size lost = 1)" is NOT coded,
 #: because under §A.4's deterministic check (PP-502: degrade when Size lost > current Discipline AND
 #: exceeds the enemy's loss) a Size loss of 1 degrades no unit with Discipline >= 1 -- a no-op by canon's
 #: own arithmetic, so code for it would observe nothing.
 RIVER_CROSSING_OFF_D = -1  # [canonical: mass_battle_v30.md §A.9 ENVIRONMENTAL MODIFIERS — "River crossing | −1 Speed tier; −1D Off; Discipline check"]
-SPEED_TIERS = ('Slow', 'Standard', 'Fast')  # [canonical: mass_battle_v30.md §A.4 — "Speed — Slow / Standard / Fast (3 tiers)", in that order]
+#: AUD-L09b-08: the dice rows as ONE table, `terrain -> (the attacker's `terrain_off_d`, the defender's `terrain_def_d`)`, applied by `massbattle._run_and_grade`: a terrain
+#: with a dice row is a row here, not a branch there. WALLS is not a row: it sets the defender's `cover` from the season's `walls_dr`, a scaled value no constant holds.
+TERRAIN_DICE = {UPHILL: (UPHILL_ATTACKER_OFF_D, UPHILL_DEFENDER_DEF_D), RIVER_CROSSING: (RIVER_CROSSING_OFF_D, 0)}

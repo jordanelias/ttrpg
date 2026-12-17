@@ -29,7 +29,7 @@ from ..loop.driver import SeasonDriver
 from ..queries import world_q
 
 GROUND = DEFAULT_FIXTURES.sweep("endowment_mode", "ground")          # the shipped arm since B12a.54
-UNIFORM = DEFAULT_FIXTURES.sweep("endowment_mode", "uniform")        # the control: pinned where a test asserts the uniform arm's placement
+UNIFORM = DEFAULT_FIXTURES.sweep("endowment_mode", "uniform").sweep("training_mode", "uniform")        # the control: pinned where a test asserts the uniform arm's placement (no training Site either)
 PRODUCING = ("harbour", "seam", "field")
 
 # `uniform`'s whole Site id set (every kind, dwellings and garrisons too) as the realm built it BEFORE this item: 322 ids, their md5.

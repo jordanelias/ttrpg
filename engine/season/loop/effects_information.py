@@ -26,7 +26,7 @@ from ..data.requires import REQUIRES_OPERANDS, Observation
 from ..data.rosters import (
     DEGREE_STEP, MATTERS, task_share,
     ACCOUNT_KIND, ACCOUNT_SAID_KEY, CASE_KIND, CHALLENGE_KIND, FORGEABLE_KINDS, FORGED_KEY, CHALLENGE_TERMS, CHALLENGER_KEY, GROUNDS_KEY, COVER_AS, COVER_KEY, COVER_KIND, FACTION_BY_PROP, ORDER_AT_KEY, ORDER_KIND,
-    ORDER_RETREAT_AT, ORDER_RETREAT_KEY, ORDER_ROLE_KEY, ORDER_ROLES, RECORD_CONTENT, RECORD_KIND_KEYS, RESOLUTION_KIND, RESOLUTION_SEAT_KEY,
+    ORDER_RETREAT_AT, ORDER_RETREAT_KEY, RECORD_CONTENT, RECORD_KIND_KEYS, RESOLUTION_KIND, RESOLUTION_SEAT_KEY,
     RIG_KEY, RIG_LEVELS, STAKES_KEY, SUBTREE_OCCUPATION_KINDS, forge_quality_at, pressed)
 from ..gaps import Forbidden
 from ..data.verbs import CITES_KEY, CONFESSION_MATTER, DEED_KINDS, DISPOSING_BANDS, SAID_KEY, VERB_TABLE
@@ -38,7 +38,7 @@ from ..queries.person_q import ABOUT_KEYS, addressees_of, argued_pursuits, attri
 from ..queries.world_q import (
     occupying_faction, place_seizable_by,
     ARMY, BAN_KIND, DETAIN_KIND, DOCKET_ARRANGEMENT, DOCKET_ARRANGER, DOCKET_CASE, DOCKET_PETITION, DOCKET_RIG, army_of, docketed, docketed_under,
-    occasioned_by, opening_event_of, adjourned_by, case_file_for, case_file_held, faction_holding, filings, faction_of, garrison_sites, new_items_malformed, hold_force, holder_faction_of, issuing_seat, place_of, restrained,
+    occasioned_by, opening_event_of, adjourned_by, case_file_for, case_file_held, faction_holding, filings, faction_of, garrison_sites, new_items_malformed, hold_force, army_read, holder_faction_of, issuing_seat, place_of, restrained,
      siege_pressed_by, side_of, slot_for, carried_slot, carried_matter, petition_venue, FALLBACK_ROW, tie_live, warrants_for, works_for, works_target, WAR_MOOD,
     CLAIM_MOOD, claim_id, petition_seat, petitioned_seat, plot_held, plot_id, target_seat,
     HOLDS_MOOD, construal,                                 # v12 B25.16: a reading of a writ's terms, the one owner of S2B §2's steps 1-2
@@ -113,11 +113,35 @@ def _eff_create_record(w: "World", a: "Act", res: "Resolution | None" = None) ->
     plan, at = works_target(kind, d.get("subject_matter"))      # (None, None) for any other kind
     if works_for(w, at, plan):
         return NO_CHANGE
-    if kind == "army" and not _army_mintable(w, a.actor, d.get("subject_matter")):
-        return NO_CHANGE
+    if kind == "army":
+        if not _army_mintable(w, a.actor, d.get("subject_matter")):
+            return NO_CHANGE
+        taken = _army_taken_up(w, a)
+        if taken is not None:
+            return taken
     if kind == ORDER_KIND:      # a standing order is minted by `marshal` alone: its closed role / retreat_at sets, its purview conjunct, its withheld arm
         return NO_CHANGE
-    return _mint_document(w, a, kind, d.get("subject_matter"), d.get("rung") or a.actor)
+    return _mint_document(w, a, kind, d.get("subject_matter"), d.get("rung") or a.actor, earns="record.created")
+
+
+def _army_taken_up(w: "World", a: "Act") -> Optional[Change]:
+    """B22.22 (`14_VERBS_MILITARY_C` Edit 6; A-15): A LEADER OF A FACTION WHOSE ARMY STANDS UNHELD TAKES UP ITS ROLL, and mints nothing. The lowest-id `army` Record of his faction that nobody holds (`army_of` counts the held
+    only, which is why `_army_mintable` admitted him) is the one: his `hold` opens on it and `record.taken_up` is what the act earns. THE WRITE-THROUGH: the Record's `subject_matter` is written as
+    `world_q.army_read` says it stands -- the men who went while it was leaderless, through the module's own `discharge` -- before the hold opens, so the next read starts from the written value and adds nothing
+    (the army is held now, and no season is drawn twice). `None` where no unheld army of his faction exists: the act mints, as it did."""
+    faction = a.payload["subject_matter"]["faction"] if isinstance(a.payload, dict) else None
+    unheld = sorted(r.id for r in w.records.values() if r.kind == "army" and isinstance(r.subject_matter, dict)
+                    and r.subject_matter.get("faction") == faction and hold_force(w, r.id) is None)
+    if not unheld:
+        return None
+    rec = w.records[unheld[0]]
+    read = army_read(w, rec)[0]
+    held = _makers_hold(w, a.actor, rec.id)
+
+    def perform() -> None:
+        rec.subject_matter = read
+        w.add_tenure(held)
+    return Change((Subject.edge(held, earns="record.taken_up"), Subject.entity("records", rec.id, earns="record.taken_up")), perform)       # the hold always moves; the Record only where the roll thinned
 
 
 def _account_of(w: "World", a: "Act", said: Said, res: "Resolution | None") -> dict:
@@ -462,25 +486,22 @@ def _eff_marshal(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
     """v11 CP-T04-02 (B10-12): A STANDING ORDER IS A `Record` OF KIND `standing_order`, minted with the
     marshal's `hold` through `_mint_document`, the one mint. Its keys (`rosters.yaml: record_kinds`): `at` -- the
     settlement it is read about, the act's `subject` (the side's place when the field is fought: the attacker's origin,
-    the defender's target); `role` -- a `order_roles` member, the shape and instruction package the module maps onto
-    each subunit of the line (`massbattle.resolve_field`); `retreat_at` -- an `order_retreat_at` member, carried for
-    CP-T04-03. ⚠ `role` AND `retreat_at` COME FROM THE PAYLOAD, NOT FROM AN OPERAND (`challenge`'s `stakes` shape): a
-    computed `marshal` carries them because `decision/options.py::operand_bags` ranges them over their closed sets
+    the defender's target); `retreat_at` -- an `order_retreat_at` member, the share of its strength at which each subunit of the line
+    falls back (`massbattle.resolve_field`, CP-T04-03). B22.32 (H-361): THE ORDER CARRIES NO `role` -- a unit's role is its army's (`order_unit`). ⚠ `retreat_at` COMES FROM THE PAYLOAD,
+    NOT FROM AN OPERAND (`challenge`'s `stakes` shape): a computed `marshal` carries it because `decision/options.py::operand_bags` ranges it over its closed set
     (`rosters.yaml: choice_sourced`).
 
     ⚠ A VALUE OUTSIDE ITS CLOSED SET, OR ABSENT, IS REFUSED BEFORE ANYTHING IS WRITTEN, naming the roster -- a hand-built
     act's caller defect, as `_eff_challenge` refuses `stakes`. The Record is written once and never changed: a newer
     order is a second Record, and `field_input` reads the newest per side; this effect deletes and closes nothing."""
     d = a.payload if isinstance(a.payload, dict) else {}
-    for key, roster in ((ORDER_ROLE_KEY, ORDER_ROLES), (ORDER_RETREAT_KEY, ORDER_RETREAT_AT)):
-        if d.get(key) not in roster:
-            raise Forbidden(
-                f"a `marshal` by {a.actor!r} names {key} {d.get(key)!r}, not one of {tuple(roster)}",
-                "rosters.yaml -- order_roles / order_retreat_at",
-                needs=f"a {key} the mass-battle module names (`engine/engine_params/battle_orders.json`)",
-                law="CP-T04-02 -- a standing order names a role and a retreat point from the module's closed sets")
-    content = {ORDER_AT_KEY: _operand(a, "subject"), ORDER_ROLE_KEY: d[ORDER_ROLE_KEY],
-               ORDER_RETREAT_KEY: d[ORDER_RETREAT_KEY]}
+    if d.get(ORDER_RETREAT_KEY) not in ORDER_RETREAT_AT:
+        raise Forbidden(
+            f"a `marshal` by {a.actor!r} names {ORDER_RETREAT_KEY} {d.get(ORDER_RETREAT_KEY)!r}, not one of {tuple(ORDER_RETREAT_AT)}",
+            "rosters.yaml -- order_retreat_at",
+            needs=f"a {ORDER_RETREAT_KEY} the mass-battle module names (`engine/engine_params/battle_orders.json`)",
+            law="CP-T04-02 -- a standing order names a retreat point from the module's closed set")
+    content = {ORDER_AT_KEY: _operand(a, "subject"), ORDER_RETREAT_KEY: d[ORDER_RETREAT_KEY]}
     return _mint_document(w, a, ORDER_KIND, content, _seat_rung(w, a))
 
 

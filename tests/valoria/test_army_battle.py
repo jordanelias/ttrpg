@@ -22,6 +22,7 @@ import pytest
 from engine.season.data.matrix import Step, WriteClass
 from engine.season.harness import probes as P
 from engine.season.boot.realm import build_realm
+from engine.season.tests._dispatch_realm import armyless_fixtures
 from engine.season.loop.driver import SeasonDriver, mint_token
 from engine.season.manifest.registrar import MODULE_ENTRIES
 from engine.season.queries import world_q
@@ -31,6 +32,14 @@ from engine.season.state.carriers import Act, Record, Tenure
 ACTOR, SEAT, ORIGIN, TARGET = "p_npc_036", "off_royal_marshal", "set_s_001", "set_s_036"
 ATTACKER, DEFENDER = "fac_valorsmark", "fac_church_of_solmund"
 CA, CD = "c_att", "c_def"
+
+
+@pytest.fixture(autouse=True)
+def _body_loop_arm(monkeypatch):
+    """This file reads the BODY loop (`march` scales the losers' bodies and the next field is smaller by it, ED-IN-0306 phase 3), which is the `aftermath.recuperation: off` control: shipped on (B98.53) the loss is
+    written on the army row instead (`test_march.py` reads that arm)."""
+    from engine.substrate import troops
+    monkeypatch.setattr(troops, "AFTERMATH", {**troops.AFTERMATH, "recuperation": "off"})
 
 
 @pytest.fixture(autouse=True, scope="module")
@@ -46,7 +55,7 @@ def _army(faction, cohort, troop_type="heavy_infantry", n=120, role=None, **orde
 
 
 def _world(attacker_army=True, defender_army=True, defender_role="ShieldWall"):
-    w = build_realm(0)
+    w = build_realm(0, fixtures=armyless_fixtures())     # B22.33: the realm holds armies; this world plants its own
     for cid, rung, fac in ((CA, ORIGIN, ATTACKER), (CD, TARGET, DEFENDER)):
         P.plant_cohort(w, cid, rung, weight=12)
         w.add_tenure(Tenure(f"t_{cid}_commit", cid, fac, "commit", since=0))

@@ -2724,7 +2724,9 @@
               "strategy",
               "trained",
               "units",
-              "commander_post"
+              "commander_post",
+              "doctrine",
+              "footing"
             ],
             "challenge": [
               "terms",
@@ -2736,7 +2738,6 @@
             ],
             "standing_order": [
               "at",
-              "role",
               "retreat_at"
             ],
             "resolution": [
@@ -2989,7 +2990,7 @@
         "referent_classes": {
           "source": "v9 IN-53 (H-207 'VACANCY AS NEED', DECISION 2026-10-13 D1)",
           "open": false,
-          "note": "THE CLASSES A QUESTION MAY CARRY A REFERENT AS, and the closed set a verb row's `referent_class:` column may name (`verb_table.yaml`, validated by `data/verbs.py`). A CLASSED referent is a second partition of a question's referents (`state/carriers.py::Question.classes`), beside its plain `referents`: a row declaring a class forms ONLY on referents carried as that class, and a row declaring none forms ONLY on the plain ones, exactly as before IN-53 (`decision/options.py::opening_set`, through `VerbRow.referents_of`). It exists because `opening_set` has no World (L2) and cannot ask what kind of thing an id is. `Office`: the vacant seats a person may fill (`queries/world_q.py::vacancies`, IN-53) AND the seats he has been told of (`seats_named`, v9 IN-10 (a)), which `questions_for` adds to the question the person answers (`_stamped`); `confer` and `oblige` declare it, and since v10 REM-28 `revoke` (which the column keeps from forming on anything but a seat, and which still executes nothing: its `verb_table.yaml` note); a class is the carrier's own type name, so a stamp of a type this roster does not name is refused at the Question's construction. `Record` (v9 IN-09, H-203, DECISION 2026-10-13 [ASSUMPTION; medium; Jordan to correct]): the writs a person HOLDS (`queries/world_q.py::writs_held` -- a live `hold` on a Record of a kind `data/verbs.py::RECORD_REFERENT_KINDS` derives from the rows declaring this class), which `questions_for` adds to the question he answers beside his seats; `comply` declares it, and since v10 REM-2B `evade / defy` and `construe` do too (H-203). REVERT: drop the value and the row's column. v10 REM-25 (B10-05, AM-A-10, [ASSUMPTION; medium; Jordan to correct]): WIDENED. `carry`, `found` and `build` declare it too, and the term gains its second half beside the writs (`queries/world_q.py::records_held_for_holding_rows`: the Records on a person's live `hold` edges of a kind in `data/verbs.py::HOLDING_RECORD_KINDS`, which that module derives from the `Record` rows whose cell also asks `held_by` of `subject` -- a petition, a works -- with no addressee test, since those rows ask only that the actor hold the document). The class is a collection and not a sub-kind, so it is SHARED: a held petition is a `Record` for all four rows and the fold refuses it on the kind the three others ask (`verb_table.yaml`'s `carry` note has the readings). REVERT: the three rows' columns and the term. v12 B25.15 (S2A edit 2, C-19, C-28; [ASSUMPTION; medium; Jordan to correct; revert: the rows' `referent_class:` back to `Record`, `world_q._class_pairs` to the one pair, and `data/rosters.py::REFERENT_CLASSES` to this list]): THE `Record` CLASS IS QUALIFIED, `Record.<kind>`, `<kind>` a `record_kinds` member (derived from that roster, not listed here: `data/rosters.py::record_subclass`). A row declaring one forms ONLY on the Records of that kind, and `_stamped` carries every Record as BOTH pairs, the bare class and its own kind's (the World answers the kind; `opening_set` still never asks). The qualifier is authored on the row (`comply`, `evade / defy`, `construe`: `Record.dispensation`; `accept`: `Record.challenge`; `carry`: `Record.petition`; `found`, `build`: `Record.works`) and must equal the kind the row's typed `existence(subject, <kind>)` cell names (`data/verbs.py::_load_verb_table`; a row without such a cell may not qualify). `research` keeps the bare `Record` (its cell asks the collection) and `seize` declares no class. `RECORD_REFERENT_KINDS` and `HOLDING_RECORD_KINDS` are readings of the qualifiers (`_record_subkinds_answered`). v10 REM-2C (B10-05, AM-A-11, [ASSUMPTION; medium; Jordan to correct]): `research` declares it too, asking `existence` of the collection itself (any document, `data/verbs.py::_record_subkinds_answered` adds no kind to either set), and the class leaves `occasion_only_classes` (below), so the question's own Records are stamped as well (`own_referents_of_class`). REVERT: `research`'s column and `Record` back in `occasion_only_classes`. `Rung` (v9 IN-45 `migrate`, H-168 limit 1, [ASSUMPTION; medium; Jordan to correct]): the places a person has been told of and could settle in (`queries/world_q.py::places_named` -- a Rung his own ledger names, the \u00a710 ladder seats him in, and he does not already live under), which `questions_for` adds to the question he answers beside his seats and writs; `migrate` declares it (and `requisition`, below, and since v10 REM-27 `march`, whose `subject` binds a stamped Rung as its field, and since v10 REM-28 `convene`, whose `subject` binds one as its venue), so its `to` binds ANOTHER place rather than the single referent of whatever he was asked about (most often his own residence). The destination channel H-168 names, on IN-53 D1's partition and `seats_named`'s knowledge source: no operand is added (`to` still binds the referent, `decision/options.py::_derive_operand`) and no Record kind. REVERT: drop the value, `migrate`'s column and `places_named`'s splice. v9 IN-49 `requisition` (H-163 limit 3, [ASSUMPTION; medium; Jordan to correct]): AND the larders a seat may requisition (`queries/world_q.py::larders_in_purview` -- a Rung his own ledger names, holding the fixtures' requisition of their matter, inside the purview of a seat of his granting the remit act of a row declaring this class, `data/verbs.py::RUNG_REMIT_ACTS`, and not that seat's own rung, its treasury), stamped after the places and never twice; `requisition` declares it beside `migrate`, so its `subject` binds a stocked rung in purview rather than whatever he was asked about. The class is shared, as `Office` is between `confer` and `oblige`: each row forms on both sources and the fold disposes. REVERT: `requisition`'s column (which removes `issue` from `RUNG_REMIT_ACTS`, the union over the `Rung` rows) and `larders_in_purview`'s splice. B12c.13: `requisition` NOW DECLARES `Larder` (below), not `Rung`, so `RUNG_REMIT_ACTS` no longer holds `issue`; the larders are still stamped as `Rung` for the rows that remain (`larders_in_purview` asks the seats granting `RUNG_REMIT_ACTS | LARDER_REMIT_ACTS`, so the `Rung` stamp is what it was) and, a second time, as `Larder` for the seats granting `issue`. v11 CR-25 (CR-11's design, [ASSUMPTION; medium; Jordan to correct; revert: `establish`'s column and `holdings_to_found`'s splice]): AND the holdings a seat may found an office over (`queries/world_q.py::holdings_to_found` -- a rung on one of his own live `hold` edges that `founds_over` admits through a seat of his granting an act `establish` is eligible by, `data/verbs.py::FOUNDING_REMIT_ACTS`: held, in that seat's purview, below its rank, the seat on its parent), stamped directly after the larders and never twice. Since B21.08 (VB-A) only a holding whose office is not yet founded is stamped, and it is stamped twice, as `Rung` (the other `Rung` rows form on it, and the fold disposes) and as `Holding` (below), the class `establish` alone declares, so `establish` forms on no place named, no larder and no founded holding. `RUNG_REMIT_ACTS` no longer holds `confer`. v10 REM-21 (B10-05, AM-A-06, [ASSUMPTION; medium; Jordan to correct]): `Site`, `Proposition` and `Person` -- THE THINGS A QUESTION IS ITSELF ABOUT, carried as their kind. Not a standing occasion: `queries/world_q.py::own_referents_of_class`, one more term of `questions_for`'s splice, stamps the PLAIN referents of the question the person answers whose collection (`World.class_of`) is a class some verb row declares (`data/verbs.py::DECLARED_CLASSES`) and that `occasion_only_classes` (below) does not hold back. It reads the question and never the ledger, so a person who knows fifty people is offered none of them unless his question is about one. `Site`: a worked or built place standing on a rung (`w.sites`, `state/carriers.py::Site` -- a harbour, a seam, a works, a dwelling). `Proposition`: a stated thing a person may commit to, assert or dispute (`w.propositions`, `state/carriers.py::Proposition` -- an OUGHT, a covenant's term). `Person`: a person or cohort by his own id (`w.persons`, `state/carriers.py::Person`); his `person`-kind rung shares the id and `class_of` answers `Person` for it; `open_case` and `petition` declare it, and since v10 REM-28 `dispatch`. While no row declares one of the three, the term stamps nothing for it and no formation moves; a row's `referent_class:` naming it is what makes the term stamp it. REVERT: drop the three values and the term. v11 CR-28 (G-04 (a), B10-09 close two; CP-T02-05's re-take, [ASSUMPTION; medium; Jordan to correct; revert: drop the term in `questions_for`]): `Proposition` GAINS A STANDING OCCASION beside the own-referent term -- `queries/world_q.py::propositions_heard`, the Propositions among `person_q.ledger_names` of the claims in a person's own ledger that do not record his own act (`Claim.doer`, the own-act screen's test): an `utter` he witnessed or was told of, another's commitment, a document whose terms name one. `questions_for` appends it last to its splice; `commit` and `argue` form on what it stamps, and `held_edge_declines` (below) declines `commit` on a cause he already holds. The class stays out of `occasion_only_classes`, so a question's own Propositions are still stamped by the own-referent term. `Detainee` (v10 IN-12 step 5, H-226 route (a) with the decline H-232 names [ASSUMPTION; medium; Jordan to correct; revert: drop the value, `interrogate` declares `Person`]): THE RESTRAINED-PERSONS CLASS -- a person held by a live `detain` whose object is a seat the asker holds, stamped by the standing occasion `queries/world_q.py::detainees_held` onto the question he answers. THE ONE CLASS THAT IS NO COLLECTION: the id is a `Person`, so `World.class_of` never answers it and the stamp names it (`data/verbs.py::DETAINEE_CLASS`); it is occasion-only (below). It exists because `Person` is filled with every person a question names, so custody could not be told apart in it. `interrogate` declares it. Empty while no live `detain` exists. `Enemy` (v11 CR-87, the WAR context of `violence_contexts` [ASSUMPTION; medium; Jordan to correct; revert: drop the value, and `war` has no reader]): A PERSON OF A FACTION AT WAR WITH THE ASKER'S, stamped by the standing occasion `queries/world_q.py::enemies_heard` onto the question he answers, `Detainee`'s shape (no collection; named by `data/verbs.py::ENEMY_CLASS`; occasion-only). No row declares it, so no verb FORMS on it: `decision/options.py::opening_set` reads it as the war context of the `fight` decline. Empty while no war Proposition is live, which is every buildable world before CR-91. `Disputant` (B11 lane A, the duel chain's second link [ASSUMPTION; medium; Jordan to correct; revert: drop the value, `challenge` declares `Person`]): A PERSON BESIDE THE ASKER WHOM HE HOLDS A DISPUTE WITH, stamped by the standing occasion `queries/world_q.py::disputes_held` (over `person_q.holds_dispute`, the one owner) onto the question he answers, `Enemy`'s shape (no collection; named by `data/verbs.py::DISPUTANT_CLASS`; occasion-only). `challenge` declares it. It is a class of its own, not `Person`, because `Person` is shared: stamped as `Person`, `capture` formed on the same men and executed where no context licensed violence (ED-IN-0337). `Target` (B21b.18, CP-T09-09, AM-F-17 [ASSUMPTION; medium; Jordan to correct; revert: drop the value, `conspire` declares `Person`]): A SEAT-HOLDER A PLOT MAY BE AGAINST, stamped by the standing occasion `queries/world_q.py::plot_targets` (a holder the asker reads below 0 by his own `person_q.legitimacy`, or the target of the plot he holds) onto the question he answers, `Disputant`'s shape (no collection; named by `data/verbs.py::TARGET_CLASS`; occasion-only). `conspire` declares it. It is a class of its own, not `Person`, because `Person` is shared: stamped as `Person`, `conspire` would form on every man a question names. `Holding` (VB-A): a rung the person holds and may found an office over, not yet founded (`world_q.holdings_to_found`); not a collection, stamped explicitly; `establish` declares it. `Founder` (B21b.08, IN-30's occasion [ASSUMPTION; medium; Jordan to correct; revert: drop the value, the stamp and `opening_set`'s founding lines]): A PERSON WHO HAS LEFT A FACTION AND HOLDS A SEAT OR LAND, stamped by `queries/world_q.py::creed_occasion` onto his own question, `Enemy`'s shape (no collection; named by `data/verbs.py::FOUNDER_CLASS`). No row declares it: `opening_set` offers the creed `utter` on it (`data/verbs.py::FOUNDING_VERB`, carrying `FACTION_CREED`). `Complaint` (v12 B25.05, S2B \u00a73 with v14 D-21 (a) [ASSUMPTION; medium; Jordan to correct; revert: drop the value, `petition` declares `Person`]): A MATTER THE ASKER HOLDS A CLAIM OF AND MAY PETITION HIS LORD ABOUT, as a complaint is brought to a lord -- a shortfall at his own home (the `Rung`) or the doer of a covert deed his own ledger names (the `Person`, `person_q.deed_doers` over `covert_kinds`), stamped by the standing occasion `queries/world_q.py::complaints_held` onto the question he answers, `Disputant`'s shape (no collection; named by `data/verbs.py::COMPLAINT_CLASS`). `petition` declares it, so its `subject` is the matter and never the man addressed. `Governor` (v12 B25.05, S2B \u00a73 with v14 D-21 (b) [ASSUMPTION; medium; Jordan to correct; revert: drop the value and `petition`'s `counterparty_class:`]): A HOLDER HIS OWN LEDGER NAMES OF A SEAT WHOSE PURVIEW REACHES WHERE HE STANDS, as a governor is the man over a place (`person_q.holders_named`, the one reader of who holds a seat as he believes it; `state/gate.py::purview_reaches`, the one owner of the reach), stamped by `queries/world_q.py::governors_named` only beside a `Complaint`. No row declares it as a referent class: `petition`'s `counterparty_class:` fans its `to` over it. `Matter` (v12 B25.03, S2A edits 1 and 3 [ASSUMPTION; medium; Jordan to correct; revert: restore plain referents in `docket_question` and `questions_for`'s sitting loop, delete the two `referent_class: Matter` columns, drop the value and `question_own_classes`]): A MATTER ON THE DOCKET THE PERSON SAW DOCKETED OR WAS ASKED TO SIT ON; stamped by `queries/world_q.py::docket_question` and the sitting question (no collection, `data/verbs.py::MATTER_CLASS`; the question carries `(m, \"Matter\")` and `referents` is `()`). The referent's id is the party (a person), so `determine`'s `party` conjunct reads it unchanged. `speak` and `determine` declare it: they form on a docketed matter only. The class decides formation alone: what the question is ABOUT still includes it (`question_own_classes`). LIMIT, read not fixed: `open_case` (`Person`) no longer forms on a docketed matter THROUGH THESE TWO QUESTIONS (`own_referents_of_class` reads plain referents), but still does through any other question naming the party as a plain referent (a claim about him), and the fold declines it (`docketed`). `Asker` (v12 B25.14, S2C \u00a73 [ASSUMPTION; medium; Jordan to correct; revert: drop the value and the `asked` loop's stamp]): THE MAN WHO ASKED HIM, stamped by `queries/world_q.py::questions_for` on the `asked` question it raises from his own `interview.asked` claim (the act's actor), `Governor`'s shape (no collection; named by `data/verbs.py::ASKER_CLASS`). No row declares it: `decision/options.py::operand_bags` fans a row whose `to` must be with him (`tell`, `lie`) over it alone, so on the asked question he answers the asker or keeps silent. `Accusable` (B27.30, c_justice BS-1 [ASSUMPTION; medium; Jordan to correct; revert: drop the value, `open_case` declares `Person`]): A PERSON THE ASKER HOLDS A DISPUTE WITH, BESIDE HIM OR NOT, stamped by the standing occasion `queries/world_q.py::accusables_held` (over `person_q.holds_dispute`, the one owner `disputes_held` reads too, without its beside-him filter) onto the question he answers, `Disputant`'s shape (no collection; named by `data/verbs.py::ACCUSABLE_CLASS`; occasion-only). `open_case` declares it: a case is opened from afar, where a duel is not. It is a class of its own, not `Disputant`, because `challenge` forms on a man beside the challenger alone. B12c.04 (`14_VERBS_MATERIAL_A` \u00a72 row 7 [ASSUMPTION; medium; Jordan to correct; revert: drop the four values; each verb that declares one declares its plain class]): FOUR CLASSES OF THE MATERIAL ACTS, each occasion-only and no collection (`Detainee`'s shape; `data/verbs.py::WORN_CLASS`, `UNFINISHED_CLASS`, `RESENTED_CLASS`, `WOUNDED_CLASS`). Each lands with the verb that declares it and the occasion that stamps it (`Wounded`: B12c.06, `tend` and `wounded_with`); the others wait on theirs. `Worn` -- a fabric whose condition has fallen below its ceiling, what `restore` mends. `Unfinished` -- a works whose terms have not all ripened, what `work` advances. `Resented` -- a holder the asker holds a grievance against, what `sabotage` is aimed at. `Wounded` -- a person whose body stands below his ceiling, what `tend` raises. B12c.12 (`14_VERBS_MATERIAL_B` \u00a72 [ASSUMPTION; medium; Jordan to correct; revert: drop the value; `transfer` declares `Rung` again and forms on a place named]): `Needy` -- A RUNG THE ASKER HAS A REASON TO SEND STORES TO, from his OWN ledger and OWN edges (`queries/world_q.py::places_in_need`), occasion-only and no collection (`Wounded`'s shape; `data/verbs.py::NEEDY_CLASS`); `transfer` alone declares it, so a store move is formed toward a place in need and no longer toward whatever his question is about. B12c.13 (`14_VERBS_MATERIAL_B` \u00a74 [ASSUMPTION; medium; Jordan to correct; revert: drop the value; `requisition` declares `Rung` again and forms on a place named]): `Larder` -- A LARDER A SEAT OF HIS GRANTING THE REQUISITION'S OWN ACT REACHES (`queries/world_q.py::larders_to_requisition`; `data/verbs.py::LARDER_CLASS`), occasion-only and no collection (`Holding`'s shape: the same rung is ALSO stamped `Rung`, exactly as before, so `migrate`, `march` and `convene` do not move); `requisition` alone declares it, so a seat that grants `dispatch` or `convene` only is no longer offered a requisition it could only be refused (`requisition.unauthorized`). The act is read off the row's own eligibility (`data/verbs.py::LARDER_REMIT_ACTS`), never spelt. B12c.14 (`14_VERBS_MATERIAL_B` \u00a73, `U5d_SE_owed_edits` \u00a72 [ASSUMPTION; medium; Jordan to correct; revert: drop both values; `exchange` and `migrate` declare `Rung` again]): `Market` -- A RUNG THE ASKER HAS HEARD HOLDS STORES, other than the one he would give from (`queries/world_q.py::markets_known`; `data/verbs.py::MARKET_CLASS`), what `exchange` is formed on; and `Settlement` -- A PLACE HE HAS BEEN TOLD OF THAT IS OF THE SETTLEMENT'S SCALE OR BELOW (`queries/world_q.py::settlements_named`, `places_named` read to the rung kinds up to `settlement`; `data/verbs.py::SETTLEMENT_CLASS`), what `migrate` is formed on, so a cohort is no longer offered a territory, a province, a duchy or the realm to settle in. Both occasion-only and no collection, `Larder`'s shape: the same rung is ALSO stamped `Rung` as before, so `move`, `march` and `convene` gain no formations. v12 B26.09 (`14_VERBS_MATERIAL_D` \u00a73 [ASSUMPTION; medium; Jordan to correct; revert: drop the value and `forge` declares `Record`]): `Paper` -- A PAPER OF A FORGEABLE KIND THE ASKER HOLDS (`queries/world_q.py::papers_held`; `data/verbs.py::PAPER_CLASS`), what `forge` is formed on. Occasion-only and no collection, `Market`'s shape; the paper is NOT also stamped `Record`, so `comply`, `carry` and `research` gain no formation on a writ or sheet he merely holds (`test_in09_dispensation_answer.py`: a held writ is stamped by `writs_held`'s addressee test alone). v12 B26.10 (`14_VERBS_MATERIAL_D` \u00a75 [ASSUMPTION; medium; Jordan to correct; revert: drop the value, and `destroy_record` back into `Fixtures withheld_verbs`]): `Damning` -- A PAPER THAT NAMES ITS HOLDER (`queries/world_q.py::papers_damning`; `data/verbs.py::DAMNING_CLASS`): a Record on his own live hold whose content, as his own content claim holds it, names him (its addressee, `world_q.named`, or what it is about, `person_q.ABOUT_KEYS`), what `destroy_record` is formed on. Occasion-only and no collection, `Paper`'s shape; the paper is not also stamped `Record`. v12 B26.11 (`14_VERBS_MATERIAL_D` \u00a76, the Record half [ASSUMPTION; medium; Jordan to correct; revert: drop the value, `seize` declares no class and keeps `warrant_sourced`'s narrowing]): `Warranted` -- A PAPER A WARRANT THE ASKER HOLDS REACHES (`queries/world_q.py::papers_warranted`; `data/verbs.py::WARRANTED_CLASS`): a Record a held warrant names, or one his own ledger says a person a held warrant names holds (`person_q.holders_named`), what `seize` is formed on. Occasion-only and no collection, `Paper`'s shape; the paper is not also stamped `Record`. B22.29 (`14_VERBS_PHYSICAL_B` B1 [ASSUMPTION; medium; Jordan to correct; revert: drop the value; `march` declares `Rung` again]): `Field` -- A Rung on which a seat of the asker may march (`queries/world_q.py::fields_in_reach` over `field_defender`; `data/verbs.py::FIELD_CLASS`); occasion-only, so `places_named` never reaches `march`. `march` alone declares it. B22.30 (`14_VERBS_PHYSICAL_B` B2 [ASSUMPTION; medium; Jordan to correct; revert: drop the value; `raze` declares no class]): `Occupied` -- A TOWN THE ASKER'S SEAT OCCUPIES OR TOOK (`queries/world_q.py::towns_occupied` over `may_ruin`; `data/verbs.py::OCCUPIED_CLASS`), occasion-only; `raze` alone declares it. `Held` (B23.17, H-229 limit 1 [ASSUMPTION: the name; medium; Jordan to correct; revert: drop the value, the `held` term in `queries/world_q.py::questions_for` and the `class_sourced` roster]): A RUNG THE ASKER HOLDS, every rung a live `hold` of his names (`state/gate.py::holdings_of`, the one owner; a man knows his own lands, so no ledger gate), stamped onto the question he answers, `Founder`'s shape (no collection; named by `data/verbs.py::HELD_CLASS`). No row declares it: `opening_set` offers the unclassed `give` (`class_sourced`) on it beside its plain referents, so a holder may give a place he holds and `give` still forms on a Record as before. A class of its own and not `Rung`, which is shared: stamped as `Rung`, `move`, `convene`, `seize` and every other `Rung` row would form on his own lands. S-R04.c6.01 part 2 (H-1347 [ASSUMPTION; medium; Jordan to correct; revert: drop the value; `move` declares `Rung` again]): `Haven` -- A `Rung`-STAMPED PLACE OF A KIND A PERSON MAY BE PLACED AT BY HIS OWN GOING (`queries/world_q.py::havens_among`: the question's `Rung` stamps less `arrival_only_kinds`; `data/verbs.py::HAVEN_CLASS`), occasion-only and no collection, `Settlement`'s shape: the same rung is ALSO stamped `Rung`, so only `move` (which declares `Haven`) stops forming on a territory. `Party` (VB-B): a person on the docket of a fired sitting before the asker's bench (`world_q.sittings_before`); stamped explicitly (`world_q.parties_before`); `determine` declares it. `Docketed` (S-R04.c3.02, B27.32 [ASSUMPTION; medium; Jordan to correct; revert: drop the value, `warrant` and the `accused` term]): a living person a live docket item names, before a bench whose seat the asker holds (`world_q.accused_before`); stamped explicitly, `Party`'s shape (no collection; named by `data/verbs.py::DOCKETED_CLASS`; occasion-only); `warrant` declares it, so a warrant forms on the accused and no other person. `Restrained` (VB-B): a living person with a live restraint (`RESTRAINT_KINDS`) whose object is a seat the asker holds granting `determine`; `pardon` declares it. `Detainee` stays `detain`-only, for `interrogate`. B38.84 (the design B38.51 D2 [ASSUMPTION; medium; Jordan to correct; revert: drop the value, the `restive` term and `riot`'s row]): `Restive` -- THE ONE PLACE A PERSON SHORT WHERE HE STANDS MAY RISE AT (`queries/world_q.py::riot_place`; `data/verbs.py::RESTIVE_CLASS`), what `riot` is formed on. Occasion-only and no collection: one stamp per (person, place), never the fan-out a `Rung` class would form over every rung a question carries.",
+          "note": "THE CLASSES A QUESTION MAY CARRY A REFERENT AS, and the closed set a verb row's `referent_class:` column may name (`verb_table.yaml`, validated by `data/verbs.py`). A CLASSED referent is a second partition of a question's referents (`state/carriers.py::Question.classes`), beside its plain `referents`: a row declaring a class forms ONLY on referents carried as that class, and a row declaring none forms ONLY on the plain ones, exactly as before IN-53 (`decision/options.py::opening_set`, through `VerbRow.referents_of`). It exists because `opening_set` has no World (L2) and cannot ask what kind of thing an id is. `Office`: the vacant seats a person may fill (`queries/world_q.py::vacancies`, IN-53) AND the seats he has been told of (`seats_named`, v9 IN-10 (a)), which `questions_for` adds to the question the person answers (`_stamped`); `confer` and `oblige` declare it, and since v10 REM-28 `revoke` (which the column keeps from forming on anything but a seat, and which still executes nothing: its `verb_table.yaml` note); a class is the carrier's own type name, so a stamp of a type this roster does not name is refused at the Question's construction. `Record` (v9 IN-09, H-203, DECISION 2026-10-13 [ASSUMPTION; medium; Jordan to correct]): the writs a person HOLDS (`queries/world_q.py::writs_held` -- a live `hold` on a Record of a kind `data/verbs.py::RECORD_REFERENT_KINDS` derives from the rows declaring this class), which `questions_for` adds to the question he answers beside his seats; `comply` declares it, and since v10 REM-2B `evade / defy` and `construe` do too (H-203). REVERT: drop the value and the row's column. v10 REM-25 (B10-05, AM-A-10, [ASSUMPTION; medium; Jordan to correct]): WIDENED. `carry`, `found` and `build` declare it too, and the term gains its second half beside the writs (`queries/world_q.py::records_held_for_holding_rows`: the Records on a person's live `hold` edges of a kind in `data/verbs.py::HOLDING_RECORD_KINDS`, which that module derives from the `Record` rows whose cell also asks `held_by` of `subject` -- a petition, a works -- with no addressee test, since those rows ask only that the actor hold the document). The class is a collection and not a sub-kind, so it is SHARED: a held petition is a `Record` for all four rows and the fold refuses it on the kind the three others ask (`verb_table.yaml`'s `carry` note has the readings). REVERT: the three rows' columns and the term. v12 B25.15 (S2A edit 2, C-19, C-28; [ASSUMPTION; medium; Jordan to correct; revert: the rows' `referent_class:` back to `Record`, `world_q._class_pairs` to the one pair, and `data/rosters.py::REFERENT_CLASSES` to this list]): THE `Record` CLASS IS QUALIFIED, `Record.<kind>`, `<kind>` a `record_kinds` member (derived from that roster, not listed here: `data/rosters.py::record_subclass`). A row declaring one forms ONLY on the Records of that kind, and `_stamped` carries every Record as BOTH pairs, the bare class and its own kind's (the World answers the kind; `opening_set` still never asks). The qualifier is authored on the row (`comply`, `evade / defy`, `construe`: `Record.dispensation`; `accept`: `Record.challenge`; `carry`: `Record.petition`; `found`, `build`: `Record.works`) and must equal the kind the row's typed `existence(subject, <kind>)` cell names (`data/verbs.py::_load_verb_table`; a row without such a cell may not qualify). `research` keeps the bare `Record` (its cell asks the collection) and `seize` declares no class. `RECORD_REFERENT_KINDS` and `HOLDING_RECORD_KINDS` are readings of the qualifiers (`_record_subkinds_answered`). v10 REM-2C (B10-05, AM-A-11, [ASSUMPTION; medium; Jordan to correct]): `research` declares it too, asking `existence` of the collection itself (any document, `data/verbs.py::_record_subkinds_answered` adds no kind to either set), and the class leaves `occasion_only_classes` (below), so the question's own Records are stamped as well (`own_referents_of_class`). REVERT: `research`'s column and `Record` back in `occasion_only_classes`. `Rung` (v9 IN-45 `migrate`, H-168 limit 1, [ASSUMPTION; medium; Jordan to correct]): the places a person has been told of and could settle in (`queries/world_q.py::places_named` -- a Rung his own ledger names, the \u00a710 ladder seats him in, and he does not already live under), which `questions_for` adds to the question he answers beside his seats and writs; `migrate` declares it (and `requisition`, below, and since v10 REM-27 `march`, whose `subject` binds a stamped Rung as its field, and since v10 REM-28 `convene`, whose `subject` binds one as its venue), so its `to` binds ANOTHER place rather than the single referent of whatever he was asked about (most often his own residence). The destination channel H-168 names, on IN-53 D1's partition and `seats_named`'s knowledge source: no operand is added (`to` still binds the referent, `decision/options.py::_derive_operand`) and no Record kind. REVERT: drop the value, `migrate`'s column and `places_named`'s splice. v9 IN-49 `requisition` (H-163 limit 3, [ASSUMPTION; medium; Jordan to correct]): AND the larders a seat may requisition (`queries/world_q.py::larders_in_purview` -- a Rung his own ledger names, holding the fixtures' requisition of their matter, inside the purview of a seat of his granting the remit act of a row declaring this class, `data/verbs.py::RUNG_REMIT_ACTS`, and not that seat's own rung, its treasury), stamped after the places and never twice; `requisition` declares it beside `migrate`, so its `subject` binds a stocked rung in purview rather than whatever he was asked about. The class is shared, as `Office` is between `confer` and `oblige`: each row forms on both sources and the fold disposes. REVERT: `requisition`'s column (which removes `issue` from `RUNG_REMIT_ACTS`, the union over the `Rung` rows) and `larders_in_purview`'s splice. B12c.13: `requisition` NOW DECLARES `Larder` (below), not `Rung`, so `RUNG_REMIT_ACTS` no longer holds `issue`; the larders are still stamped as `Rung` for the rows that remain (`larders_in_purview` asks the seats granting `RUNG_REMIT_ACTS | LARDER_REMIT_ACTS`, so the `Rung` stamp is what it was) and, a second time, as `Larder` for the seats granting `issue`. v11 CR-25 (CR-11's design, [ASSUMPTION; medium; Jordan to correct; revert: `establish`'s column and `holdings_to_found`'s splice]): AND the holdings a seat may found an office over (`queries/world_q.py::holdings_to_found` -- a rung on one of his own live `hold` edges that `founds_over` admits through a seat of his granting an act `establish` is eligible by, `data/verbs.py::FOUNDING_REMIT_ACTS`: held, in that seat's purview, below its rank, the seat on its parent), stamped directly after the larders and never twice. Since B21.08 (VB-A) only a holding whose office is not yet founded is stamped, and it is stamped twice, as `Rung` (the other `Rung` rows form on it, and the fold disposes) and as `Holding` (below), the class `establish` alone declares, so `establish` forms on no place named, no larder and no founded holding. `RUNG_REMIT_ACTS` no longer holds `confer`. v10 REM-21 (B10-05, AM-A-06, [ASSUMPTION; medium; Jordan to correct]): `Site`, `Proposition` and `Person` -- THE THINGS A QUESTION IS ITSELF ABOUT, carried as their kind. Not a standing occasion: `queries/world_q.py::own_referents_of_class`, one more term of `questions_for`'s splice, stamps the PLAIN referents of the question the person answers whose collection (`World.class_of`) is a class some verb row declares (`data/verbs.py::DECLARED_CLASSES`) and that `occasion_only_classes` (below) does not hold back. It reads the question and never the ledger, so a person who knows fifty people is offered none of them unless his question is about one. `Site`: a worked or built place standing on a rung (`w.sites`, `state/carriers.py::Site` -- a harbour, a seam, a works, a dwelling). `Proposition`: a stated thing a person may commit to, assert or dispute (`w.propositions`, `state/carriers.py::Proposition` -- an OUGHT, a covenant's term). `Person`: a person or cohort by his own id (`w.persons`, `state/carriers.py::Person`); his `person`-kind rung shares the id and `class_of` answers `Person` for it; `open_case` and `petition` declare it, and since v10 REM-28 `dispatch`. While no row declares one of the three, the term stamps nothing for it and no formation moves; a row's `referent_class:` naming it is what makes the term stamp it. REVERT: drop the three values and the term. v11 CR-28 (G-04 (a), B10-09 close two; CP-T02-05's re-take, [ASSUMPTION; medium; Jordan to correct; revert: drop the term in `questions_for`]): `Proposition` GAINS A STANDING OCCASION beside the own-referent term -- `queries/world_q.py::propositions_heard`, the Propositions among `person_q.ledger_names` of the claims in a person's own ledger that do not record his own act (`Claim.doer`, the own-act screen's test): an `utter` he witnessed or was told of, another's commitment, a document whose terms name one. `questions_for` appends it last to its splice; `commit` and `argue` form on what it stamps, and `held_edge_declines` (below) declines `commit` on a cause he already holds. The class stays out of `occasion_only_classes`, so a question's own Propositions are still stamped by the own-referent term. `Detainee` (v10 IN-12 step 5, H-226 route (a) with the decline H-232 names [ASSUMPTION; medium; Jordan to correct; revert: drop the value, `interrogate` declares `Person`]): THE RESTRAINED-PERSONS CLASS -- a person held by a live `detain` whose object is a seat the asker holds, stamped by the standing occasion `queries/world_q.py::detainees_held` onto the question he answers. THE ONE CLASS THAT IS NO COLLECTION: the id is a `Person`, so `World.class_of` never answers it and the stamp names it (`data/verbs.py::DETAINEE_CLASS`); it is occasion-only (below). It exists because `Person` is filled with every person a question names, so custody could not be told apart in it. `interrogate` declares it. Empty while no live `detain` exists. `Enemy` (v11 CR-87, the WAR context of `violence_contexts` [ASSUMPTION; medium; Jordan to correct; revert: drop the value, and `war` has no reader]): A PERSON OF A FACTION AT WAR WITH THE ASKER'S, stamped by the standing occasion `queries/world_q.py::enemies_heard` onto the question he answers, `Detainee`'s shape (no collection; named by `data/verbs.py::ENEMY_CLASS`; occasion-only). No row declares it, so no verb FORMS on it: `decision/options.py::opening_set` reads it as the war context of the `fight` decline. Empty while no war Proposition is live, which is every buildable world before CR-91. `Disputant` (B11 lane A, the duel chain's second link [ASSUMPTION; medium; Jordan to correct; revert: drop the value, `challenge` declares `Person`]): A PERSON BESIDE THE ASKER WHOM HE HOLDS A DISPUTE WITH, stamped by the standing occasion `queries/world_q.py::disputes_held` (over `person_q.holds_dispute`, the one owner) onto the question he answers, `Enemy`'s shape (no collection; named by `data/verbs.py::DISPUTANT_CLASS`; occasion-only). `challenge` declares it. It is a class of its own, not `Person`, because `Person` is shared: stamped as `Person`, `capture` formed on the same men and executed where no context licensed violence (ED-IN-0337). `Target` (B21b.18, CP-T09-09, AM-F-17 [ASSUMPTION; medium; Jordan to correct; revert: drop the value, `conspire` declares `Person`]): A SEAT-HOLDER A PLOT MAY BE AGAINST, stamped by the standing occasion `queries/world_q.py::plot_targets` (a holder the asker reads below 0 by his own `person_q.legitimacy`, or the target of the plot he holds) onto the question he answers, `Disputant`'s shape (no collection; named by `data/verbs.py::TARGET_CLASS`; occasion-only). `conspire` declares it. It is a class of its own, not `Person`, because `Person` is shared: stamped as `Person`, `conspire` would form on every man a question names. `Holding` (VB-A): a rung the person holds and may found an office over, not yet founded (`world_q.holdings_to_found`); not a collection, stamped explicitly; `establish` declares it. `Founder` (B21b.08, IN-30's occasion [ASSUMPTION; medium; Jordan to correct; revert: drop the value, the stamp and `opening_set`'s founding lines]): A PERSON WHO HAS LEFT A FACTION AND HOLDS A SEAT OR LAND, stamped by `queries/world_q.py::creed_occasion` onto his own question, `Enemy`'s shape (no collection; named by `data/verbs.py::FOUNDER_CLASS`). No row declares it: `opening_set` offers the creed `utter` on it (`data/verbs.py::FOUNDING_VERB`, carrying `FACTION_CREED`). `Complaint` (v12 B25.05, S2B \u00a73 with v14 D-21 (a) [ASSUMPTION; medium; Jordan to correct; revert: drop the value, `petition` declares `Person`]): A MATTER THE ASKER HOLDS A CLAIM OF AND MAY PETITION HIS LORD ABOUT, as a complaint is brought to a lord -- a shortfall at his own home (the `Rung`) or the doer of a covert deed his own ledger names (the `Person`, `person_q.deed_doers` over `covert_kinds`), stamped by the standing occasion `queries/world_q.py::complaints_held` onto the question he answers, `Disputant`'s shape (no collection; named by `data/verbs.py::COMPLAINT_CLASS`). `petition` declares it, so its `subject` is the matter and never the man addressed. `Governor` (v12 B25.05, S2B \u00a73 with v14 D-21 (b) [ASSUMPTION; medium; Jordan to correct; revert: drop the value and `petition`'s `counterparty_class:`]): A HOLDER HIS OWN LEDGER NAMES OF A SEAT WHOSE PURVIEW REACHES WHERE HE STANDS, as a governor is the man over a place (`person_q.holders_named`, the one reader of who holds a seat as he believes it; `state/gate.py::purview_reaches`, the one owner of the reach), stamped by `queries/world_q.py::governors_named` only beside a `Complaint`. No row declares it as a referent class: `petition`'s `counterparty_class:` fans its `to` over it. `Matter` (v12 B25.03, S2A edits 1 and 3 [ASSUMPTION; medium; Jordan to correct; revert: restore plain referents in `docket_question` and `questions_for`'s sitting loop, delete the two `referent_class: Matter` columns, drop the value and `question_own_classes`]): A MATTER ON THE DOCKET THE PERSON SAW DOCKETED OR WAS ASKED TO SIT ON; stamped by `queries/world_q.py::docket_question` and the sitting question (no collection, `data/verbs.py::MATTER_CLASS`; the question carries `(m, \"Matter\")` and `referents` is `()`). The referent's id is the party (a person), so `determine`'s `party` conjunct reads it unchanged. `speak` and `determine` declare it: they form on a docketed matter only. The class decides formation alone: what the question is ABOUT still includes it (`question_own_classes`). LIMIT, read not fixed: `open_case` (`Person`) no longer forms on a docketed matter THROUGH THESE TWO QUESTIONS (`own_referents_of_class` reads plain referents), but still does through any other question naming the party as a plain referent (a claim about him), and the fold declines it (`docketed`). `Asker` (v12 B25.14, S2C \u00a73 [ASSUMPTION; medium; Jordan to correct; revert: drop the value and the `asked` loop's stamp]): THE MAN WHO ASKED HIM, stamped by `queries/world_q.py::questions_for` on the `asked` question it raises from his own `interview.asked` claim (the act's actor), `Governor`'s shape (no collection; named by `data/verbs.py::ASKER_CLASS`). No row declares it: `decision/options.py::operand_bags` fans a row whose `to` must be with him (`tell`, `lie`) over it alone, so on the asked question he answers the asker or keeps silent. `Accusable` (B27.30, c_justice BS-1 [ASSUMPTION; medium; Jordan to correct; revert: drop the value, `open_case` declares `Person`]): A PERSON THE ASKER HOLDS A DISPUTE WITH, BESIDE HIM OR NOT, stamped by the standing occasion `queries/world_q.py::accusables_held` (over `person_q.holds_dispute`, the one owner `disputes_held` reads too, without its beside-him filter) onto the question he answers, `Disputant`'s shape (no collection; named by `data/verbs.py::ACCUSABLE_CLASS`; occasion-only). `open_case` declares it: a case is opened from afar, where a duel is not. It is a class of its own, not `Disputant`, because `challenge` forms on a man beside the challenger alone. B12c.04 (`14_VERBS_MATERIAL_A` \u00a72 row 7 [ASSUMPTION; medium; Jordan to correct; revert: drop the four values; each verb that declares one declares its plain class]): FOUR CLASSES OF THE MATERIAL ACTS, each occasion-only and no collection (`Detainee`'s shape; `data/verbs.py::WORN_CLASS`, `UNFINISHED_CLASS`, `RESENTED_CLASS`, `WOUNDED_CLASS`). Each lands with the verb that declares it and the occasion that stamps it (`Wounded`: B12c.06, `tend` and `wounded_with`); the others wait on theirs. `Worn` -- a fabric whose condition has fallen below its ceiling, what `restore` mends. `Unfinished` -- a works whose terms have not all ripened, what `work` advances. `Resented` -- a holder the asker holds a grievance against, what `sabotage` is aimed at. `Wounded` -- a person whose body stands below his ceiling, what `tend` raises. B12c.12 (`14_VERBS_MATERIAL_B` \u00a72 [ASSUMPTION; medium; Jordan to correct; revert: drop the value; `transfer` declares `Rung` again and forms on a place named]): `Needy` -- A RUNG THE ASKER HAS A REASON TO SEND STORES TO, from his OWN ledger and OWN edges (`queries/world_q.py::places_in_need`), occasion-only and no collection (`Wounded`'s shape; `data/verbs.py::NEEDY_CLASS`); `transfer` alone declares it, so a store move is formed toward a place in need and no longer toward whatever his question is about. B12c.13 (`14_VERBS_MATERIAL_B` \u00a74 [ASSUMPTION; medium; Jordan to correct; revert: drop the value; `requisition` declares `Rung` again and forms on a place named]): `Larder` -- A LARDER A SEAT OF HIS GRANTING THE REQUISITION'S OWN ACT REACHES (`queries/world_q.py::larders_to_requisition`; `data/verbs.py::LARDER_CLASS`), occasion-only and no collection (`Holding`'s shape: the same rung is ALSO stamped `Rung`, exactly as before, so `migrate`, `march` and `convene` do not move); `requisition` alone declares it, so a seat that grants `dispatch` or `convene` only is no longer offered a requisition it could only be refused (`requisition.unauthorized`). The act is read off the row's own eligibility (`data/verbs.py::LARDER_REMIT_ACTS`), never spelt. B12c.14 (`14_VERBS_MATERIAL_B` \u00a73, `U5d_SE_owed_edits` \u00a72 [ASSUMPTION; medium; Jordan to correct; revert: drop both values; `exchange` and `migrate` declare `Rung` again]): `Market` -- A RUNG THE ASKER HAS HEARD HOLDS STORES, other than the one he would give from (`queries/world_q.py::markets_known`; `data/verbs.py::MARKET_CLASS`), what `exchange` is formed on; and `Settlement` -- A PLACE HE HAS BEEN TOLD OF THAT IS OF THE SETTLEMENT'S SCALE OR BELOW (`queries/world_q.py::settlements_named`, `places_named` read to the rung kinds up to `settlement`; `data/verbs.py::SETTLEMENT_CLASS`), what `migrate` is formed on, so a cohort is no longer offered a territory, a province, a duchy or the realm to settle in. Both occasion-only and no collection, `Larder`'s shape: the same rung is ALSO stamped `Rung` as before, so `move`, `march` and `convene` gain no formations. v12 B26.09 (`14_VERBS_MATERIAL_D` \u00a73 [ASSUMPTION; medium; Jordan to correct; revert: drop the value and `forge` declares `Record`]): `Paper` -- A PAPER OF A FORGEABLE KIND THE ASKER HOLDS (`queries/world_q.py::papers_held`; `data/verbs.py::PAPER_CLASS`), what `forge` is formed on. Occasion-only and no collection, `Market`'s shape; the paper is NOT also stamped `Record`, so `comply`, `carry` and `research` gain no formation on a writ or sheet he merely holds (`test_in09_dispensation_answer.py`: a held writ is stamped by `writs_held`'s addressee test alone). v12 B26.10 (`14_VERBS_MATERIAL_D` \u00a75 [ASSUMPTION; medium; Jordan to correct; revert: drop the value, and `destroy_record` back into `Fixtures withheld_verbs`]): `Damning` -- A PAPER THAT NAMES ITS HOLDER (`queries/world_q.py::papers_damning`; `data/verbs.py::DAMNING_CLASS`): a Record on his own live hold whose content, as his own content claim holds it, names him (its addressee, `world_q.named`, or what it is about, `person_q.ABOUT_KEYS`), what `destroy_record` is formed on. Occasion-only and no collection, `Paper`'s shape; the paper is not also stamped `Record`. v12 B26.11 (`14_VERBS_MATERIAL_D` \u00a76, the Record half [ASSUMPTION; medium; Jordan to correct; revert: drop the value, `seize` declares no class and keeps `warrant_sourced`'s narrowing]): `Warranted` -- A PAPER A WARRANT THE ASKER HOLDS REACHES (`queries/world_q.py::papers_warranted`; `data/verbs.py::WARRANTED_CLASS`): a Record a held warrant names, or one his own ledger says a person a held warrant names holds (`person_q.holders_named`), what `seize` is formed on. Occasion-only and no collection, `Paper`'s shape; the paper is not also stamped `Record`. B22.29 (`14_VERBS_PHYSICAL_B` B1 [ASSUMPTION; medium; Jordan to correct; revert: drop the value; `march` declares `Rung` again]): `Field` -- A Rung on which a seat of the asker may march (`queries/world_q.py::fields_in_reach` over `field_defender`; `data/verbs.py::FIELD_CLASS`); occasion-only, so `places_named` never reaches `march`. `march` alone declares it. B22.30 (`14_VERBS_PHYSICAL_B` B2 [ASSUMPTION; medium; Jordan to correct; revert: drop the value; `raze` declares no class]): `Occupied` -- A TOWN THE ASKER'S SEAT OCCUPIES OR TOOK (`queries/world_q.py::towns_occupied` over `may_ruin`; `data/verbs.py::OCCUPIED_CLASS`), occasion-only; `raze` alone declares it. B23.13 (BIND-E commit E1, `14_VERBS_BINDING_E_war_seats` [ASSUMPTION; medium; Jordan to correct; revert: drop the value; `marshal` declares `Rung` again]): `Front` -- A PLACE A `march.declared` CLAIM IN THE ASKER'S OWN LEDGER NAMES WHERE HIS SIDE MAY FIGHT: the target is held by his seat's faction or the marching side (the claim's `doer`) is his seat's faction, within the purview of a seat he holds granting `dispatch` (`queries/world_q.py::fronts_known`; `data/verbs.py::FRONT_CLASS`); occasion-only, `Field`'s shape. `marshal` alone declares it. `Held` (B23.17, H-229 limit 1 [ASSUMPTION: the name; medium; Jordan to correct; revert: drop the value, the `held` term in `queries/world_q.py::questions_for` and the `class_sourced` roster]): A RUNG THE ASKER HOLDS, every rung a live `hold` of his names (`state/gate.py::holdings_of`, the one owner; a man knows his own lands, so no ledger gate), stamped onto the question he answers, `Founder`'s shape (no collection; named by `data/verbs.py::HELD_CLASS`). No row declares it: `opening_set` offers the unclassed `give` (`class_sourced`) on it beside its plain referents, so a holder may give a place he holds and `give` still forms on a Record as before. A class of its own and not `Rung`, which is shared: stamped as `Rung`, `move`, `convene`, `seize` and every other `Rung` row would form on his own lands. S-R04.c6.01 part 2 (H-1347 [ASSUMPTION; medium; Jordan to correct; revert: drop the value; `move` declares `Rung` again]): `Haven` -- A `Rung`-STAMPED PLACE OF A KIND A PERSON MAY BE PLACED AT BY HIS OWN GOING (`queries/world_q.py::havens_among`: the question's `Rung` stamps less `arrival_only_kinds`; `data/verbs.py::HAVEN_CLASS`), occasion-only and no collection, `Settlement`'s shape: the same rung is ALSO stamped `Rung`, so only `move` (which declares `Haven`) stops forming on a territory. `Party` (VB-B): a person on the docket of a fired sitting before the asker's bench (`world_q.sittings_before`); stamped explicitly (`world_q.parties_before`); `determine` declares it. `Docketed` (S-R04.c3.02, B27.32 [ASSUMPTION; medium; Jordan to correct; revert: drop the value, `warrant` and the `accused` term]): a living person a live docket item names, before a bench whose seat the asker holds (`world_q.accused_before`); stamped explicitly, `Party`'s shape (no collection; named by `data/verbs.py::DOCKETED_CLASS`; occasion-only); `warrant` declares it, so a warrant forms on the accused and no other person. `Restrained` (VB-B): a living person with a live restraint (`RESTRAINT_KINDS`) whose object is a seat the asker holds granting `determine`; `pardon` declares it. `Detainee` stays `detain`-only, for `interrogate`. B38.84 (the design B38.51 D2 [ASSUMPTION; medium; Jordan to correct; revert: drop the value, the `restive` term and `riot`'s row]): `Restive` -- THE ONE PLACE A PERSON SHORT WHERE HE STANDS MAY RISE AT (`queries/world_q.py::riot_place`; `data/verbs.py::RESTIVE_CLASS`), what `riot` is formed on. Occasion-only and no collection: one stamp per (person, place), never the fan-out a `Rung` class would form over every rung a question carries.",
           "values": [
             "Office",
             "Record",
@@ -3014,6 +3015,7 @@
             "Haven",
             "Field",
             "Occupied",
+            "Front",
             "Complaint",
             "Governor",
             "Matter",
@@ -3033,7 +3035,7 @@
         "occasion_only_classes": {
           "source": "v10 REM-21 (B10-05, AM-A-06's exclusion)",
           "open": false,
-          "note": "THE REFERENT CLASSES ONLY A STANDING OCCASION STAMPS -- never from a question's own referents. `queries/world_q.py::questions_for` stamps a class onto the question a person answers in two ways: a standing occasion, a named term of its splice reading the person's own seats, edges and ledger (`vacancies` and `seats_named` as `Office`, `writs_held` and `records_held_for_holding_rows` as `Record`, `places_named` and `larders_in_purview` as `Rung`), or `own_referents_of_class`, which carries the question's own plain referents of every class a verb row declares EXCEPT the ones listed here. The three of REM-21 were held back because their rows (`confer`, `oblige`, `comply`, `migrate`, `requisition`, and `carry`, `found` and `build`) form on plain referents: carrying the question's own seat, writ or place as that class would widen them onto it. A member must be a `referent_classes` value (`data/rosters.py` refuses another at load). Removing a class from this list is the edit that lets the own-referent term stamp it. REVERT: with the term, the list goes. v10 REM-2C (B10-05, AM-A-11; M19 taken, [ASSUMPTION; medium; Jordan to correct]): `Record` IS NOT ON THE LIST. `research` declares it and asks `existence` of the collection itself (any document), which no standing occasion answers, so the own-referent term stamps the question's own Records too, beside `writs_held` and `records_held_for_holding_rows` (`_stamped` keeps one pair where both name one Record). The term reads the question and never the ledger. The class is shared, so `comply`, `carry`, `found` and `build` form on a question's own Record as well and the fold disposes (`verb_table.yaml`'s `research` note has the readings). A WRIT IS THE EXCEPTION: the term skips a Record of a writ kind (`data/verbs.py::RECORD_REFERENT_KINDS`), which only `writs_held`'s addressee test stamps, so a bystander who saw a writ issued is offered no `comply`. REVERT: put `Record` back here (with `research`'s column). `Detainee`, `Enemy`, `Disputant`, `Target` and `Accusable` are members because only their standing occasions (`detainees_held`, `enemies_heard`, `disputes_held`, `plot_targets`, `accusables_held`) stamp them: no collection is named so, so the own-referent term could never match them. `Worn`, `Unfinished`, `Resented` and `Wounded` (B12c.04) are members for the same reason, and `Needy` (B12c.12) and `Larder` (B12c.13), `Market` and `Settlement` (B12c.14). `Restive` (B38.84) too: only the `restive` term stamps it.",
+          "note": "THE REFERENT CLASSES ONLY A STANDING OCCASION STAMPS -- never from a question's own referents. `queries/world_q.py::questions_for` stamps a class onto the question a person answers in two ways: a standing occasion, a named term of its splice reading the person's own seats, edges and ledger (`vacancies` and `seats_named` as `Office`, `writs_held` and `records_held_for_holding_rows` as `Record`, `places_named` and `larders_in_purview` as `Rung`), or `own_referents_of_class`, which carries the question's own plain referents of every class a verb row declares EXCEPT the ones listed here. The three of REM-21 were held back because their rows (`confer`, `oblige`, `comply`, `migrate`, `requisition`, and `carry`, `found` and `build`) form on plain referents: carrying the question's own seat, writ or place as that class would widen them onto it. A member must be a `referent_classes` value (`data/rosters.py` refuses another at load). Removing a class from this list is the edit that lets the own-referent term stamp it. REVERT: with the term, the list goes. v10 REM-2C (B10-05, AM-A-11; M19 taken, [ASSUMPTION; medium; Jordan to correct]): `Record` IS NOT ON THE LIST. `research` declares it and asks `existence` of the collection itself (any document), which no standing occasion answers, so the own-referent term stamps the question's own Records too, beside `writs_held` and `records_held_for_holding_rows` (`_stamped` keeps one pair where both name one Record). The term reads the question and never the ledger. The class is shared, so `comply`, `carry`, `found` and `build` form on a question's own Record as well and the fold disposes (`verb_table.yaml`'s `research` note has the readings). A WRIT IS THE EXCEPTION: the term skips a Record of a writ kind (`data/verbs.py::RECORD_REFERENT_KINDS`), which only `writs_held`'s addressee test stamps, so a bystander who saw a writ issued is offered no `comply`. REVERT: put `Record` back here (with `research`'s column). `Detainee`, `Enemy`, `Disputant`, `Target` and `Accusable` are members because only their standing occasions (`detainees_held`, `enemies_heard`, `disputes_held`, `plot_targets`, `accusables_held`) stamp them: no collection is named so, so the own-referent term could never match them. `Worn`, `Unfinished`, `Resented` and `Wounded` (B12c.04) are members for the same reason, and `Needy` (B12c.12) and `Larder` (B12c.13), `Market` and `Settlement` (B12c.14). `Restive` (B38.84) too: only the `restive` term stamps it. `Front` (B23.13) is a member as `Field` and `Occupied` are (B22.29, B22.30): only `fronts_known` stamps it [ASSUMPTION: basis the sibling classes; revert: leave it out of the roster].",
           "values": [
             "Office",
             "Rung",
@@ -3052,6 +3054,7 @@
             "Haven",
             "Field",
             "Occupied",
+            "Front",
             "Accusable",
             "Restive",
             "Party",
@@ -3626,6 +3629,36 @@
               "form": "task",
               "armed_by": "task_draw_arm"
             },
+            "discharge_troops": {
+              "provider": "social_contest",
+              "module_entry": "social_contest.roll",
+              "form": "task",
+              "armed_by": "task_draw_arm"
+            },
+            "form_unit": {
+              "provider": "social_contest",
+              "module_entry": "social_contest.roll",
+              "form": "task",
+              "armed_by": "task_draw_arm"
+            },
+            "assign_troops": {
+              "provider": "social_contest",
+              "module_entry": "social_contest.roll",
+              "form": "task",
+              "armed_by": "task_draw_arm"
+            },
+            "disband_unit": {
+              "provider": "social_contest",
+              "module_entry": "social_contest.roll",
+              "form": "task",
+              "armed_by": "task_draw_arm"
+            },
+            "order_unit": {
+              "provider": "social_contest",
+              "module_entry": "social_contest.roll",
+              "form": "task",
+              "armed_by": "task_draw_arm"
+            },
             "commit": {
               "provider": "social_contest",
               "module_entry": "social_contest.roll",
@@ -3660,21 +3693,6 @@
             },
             "petition": {
               "why": "filing; the addressee's answer is his act"
-            },
-            "form_unit": {
-              "why": "a commander records a unit of his own army [ASSUMPTION: the producer's sentence, 18-A gives none]"
-            },
-            "assign_troops": {
-              "why": "a commander records an assignment within his own army [ASSUMPTION: the producer's sentence, 18-A gives none]"
-            },
-            "disband_unit": {
-              "why": "a commander records the end of a unit of his own army [ASSUMPTION: the producer's sentence, 18-A gives none]"
-            },
-            "discharge_troops": {
-              "why": "a commander records a discharge from his own army [ASSUMPTION: the producer's sentence, 18-A gives none]"
-            },
-            "order_unit": {
-              "why": "a commander records an order to his own unit; the field resolves it [ASSUMPTION: the producer's sentence, 18-A gives none]"
             },
             "knot": {
               "why": "declined; owned by the Thread lane (A-28, B35): the row writes `Tenure.since` and no effect opens it, so it never forms [ASSUMPTION: B25.19 reads the loader's refusal, `a row that writes ... and is in none of the classes`, and lists the declined `knot` here]"
@@ -4539,6 +4557,24 @@
           },
           "settlement": {}
         },
+        "training_endowment": {
+          "source": "proposals/2026-11-12-subsystem-audit-suite/proposals/07_SE_campaign_supply_and_muster.md \u00a74 (f), \u00a75 \"For (f)\", R-SE-35; U5b_MB_residue \u00a73; ED-IN-0306",
+          "row": "H-1282",
+          "keys": [
+            "settlement types (the geography file's `type`)",
+            "site_kinds"
+          ],
+          "note": "WHICH TRAINING SITES A SETTLEMENT IS GIVEN AT THE WORLD'S MAKING, keyed on the geography's settlement `type` (`data/fixtures.py::training_for` is the one reader; `boot/realm.py::build_realm`'s mint the one minter), one Site per entry, at the full condition scale. `uniform` is the control, today's realm: no training Site (`{}`), so only `levy`, which needs none, can be raised; `ground` is the arm, read when `Fixtures.training_mode` is `ground`: a fortress trains foot. Where the settlement's venue already carries the Site's kind as a building (`venues.yaml`: `b_s_014_barracks`, `b_s_007_barracks`), the Site stands at THAT building (one place is one thing, `U5b_MB_residue` \u00a73), else at the settlement. The loader (`data/fixtures.py::_check_training_endowment`) refuses a type no settlement of the geography file has and a kind outside `site_kinds`. The `ground` rows are [ASSUMPTION; medium; Jordan to correct; revert: `{}`] and the flip is its own declared mover.",
+          "uniform": {},
+          "ground": {
+            "Fortress": [
+              "barracks"
+            ],
+            "Fortress-City": [
+              "barracks"
+            ]
+          }
+        },
         "subsistence_weight": {
           "source": "`H-11` \u2014 *the subsistence formula over an OPEN MatterKind registry*. ARCHITECTURE_V2.md's default: *draw from the containing rung's stores, scaled by weight*.",
           "row": "H-11",
@@ -4907,12 +4943,6 @@
             ]
           }
         },
-        "order_roles": {
-          "source": "CP-T04-02 (B10-12), `modules/mass_battle/config.py::ROLE_SPEC`",
-          "open": false,
-          "ordered": true,
-          "from_battle_orders": "roles"
-        },
         "order_retreat_at": {
           "source": "CP-T04-02 (B10-12), `modules/mass_battle/massbattle.py::ORDER_RETREAT_AT`; consumed by CP-T04-03",
           "open": false,
@@ -4956,11 +4986,10 @@
           ]
         },
         "choice_sourced": {
-          "source": "v11 CP-T04-02 (B10-12): `decision/options.py::operand_bags` *\"ranges `role` and `retreat_at` over their closed sets, or no NPC marshals\"*, after `confer`'s `to` (a known person) and `train`'s vocation (`vocation_sourced`).",
-          "note": "WHICH VERBS CARRY A CHOICE, AND OVER WHICH PAYLOAD KEYS -- `verb: [key, ...]`. A verb named here forms ONE bag per COMBINATION of its keys' closed sets (`data/verbs.py::CHOICE_RANGES`: `role` is `order_roles`, `retreat_at` is `order_retreat_at`), each value riding on the act's payload under its own name. \u26a0 THE KEYS ARE NOT `requires_operands` MEMBERS and a cell never binds them: the closed operand vocabulary stays closed (`challenge`'s `stakes` is the precedent for a payload key the effect reads). \u26a0 THE CHOOSER IS CONTENT-BLIND UNTIL A CELL IS AUTHORED: Candidates score on `(verb, subject)` (`decision/choose.py`), so the fan is a draw among equally scored orders, not a judgement of which role suits the field. CONTENT ENTERS AT ONE PLACE, `tables.alignment`'s optional `choices:` block (B10.56, shipped absent): a cell there on a key this table names scores that value in `score_terms`' `pursuit`, through the person's own axis weights. \u26a0 THE FAN IS A COST, MEASURED AT ITS LANDING (`hole_register.yaml` `H-361`): 15 roles x 3 `retreat_at` values = 45 bags per settlement a marshal forms on. ONE LOADER, `data/verbs.py::CHOICE_SOURCED`, refused at import for a verb the table lacks, a key without a range, or a key whose carrier the verb's row does not write (`role`, `retreat_at`: `Record.exists`; `posture`: `Site.condition`). \u26a0 A KEY WHOSE RANGE HAS ONE MEMBER IS NOT FANNED (`decision/options.py::_fanned_choices`): CP-T04-06's `march` ranges `posture` over `march_postures`, shipped `[storm]`, so no `march` Candidate carries a `posture` and the shipped season does not move. [ASSUMPTION; medium; Jordan to correct; revert: delete the row, and `marshal` forms one Candidate with no order.] v12 B11.10 (`08_FI_02` edits 7-8): `tell` AND `lie` CARRY TWO CHOICES, `said` AND `in_confidence`, on `marshal`'s precedent. `said` is WHAT is told: one Candidate per claim among the top `Fixtures.said_choices` the teller's slant ranks for the subject (`queries/person_q.py::said_set`, `said_of` or `lie_said_of` over the teller's own ledger), and a claim is scored by `deed_valence` under the teller's own projected pursuits inside the `pursuit` term (`decision/choose.py::score_terms`) -- no new term. It has no closed roster, and it is a choice (`data/verbs.py::choice_values`) only where more than one claim was offered, so `said_choices` 1 leaves the act's id and score as they were. `in_confidence` is WHETHER the telling is made in confidence, `{false, true}`: `loop/witness.py::_circle_of` reads the act's own value where it would draw on `Fixtures.telling_privacy`, which stays the swept share for an act that carries none (control 0). Who hears is unchanged (presence). \u26a0 A TELLING WRITES NOTHING, so the carrier a key is checked against is the kind its deposit is: the row must emit `news.told` (`data/verbs.py::CHOICE_CARRIER`). [ASSUMPTION; medium; Jordan to correct; revert: delete the two `tell` and `lie` lines, and the telling is the single pick at the single draw.] v12 B11.72 (`08_FI_07` \u00a72 (a)): `examine` CARRIES `site`, AND ITS RANGE IS THE ACTOR'S OWN LEDGER, NOT A CLOSED SET (`ledger_ranges`, below). The row is classed on a Site and no question the realm delivers carries one, so it formed nowhere; now `opening_set` offers it on each id his own claims present as a Site (`queries/person_q.py::ledger_range`: the subject of a claim whose predicate is one a Site's state is read or announced by), as `terms_sourced` and `held_edge_sourced` add referents from his own state. The id is the referent and `site` binds it through `_derive_operand`'s unchanged rule. PERSON-SIDE AND WORLD-FREE: whether the id IS a Site, and whether he stands at it, are the fold's conjuncts (`existence`, `present_at`), and a man who is wrong is refused there and taught why (B11.61). \u26a0 NOT FANNED in `_fanned_choices` (it has no closed range). [ASSUMPTION; medium; Jordan to correct; revert: delete the `examine` line and `ledger_ranges`, and `examine` forms on the question's own Site referents alone, which is nowhere.] v12 B11.74 (R-19-03, FRES \u00a77 (3)): `utter` CARRIES `cites`, THE CLAIM IDS AND RECORD IDS THE UTTERER HOLDS AND CITES FOR WHAT HE ASSERTS, AND IT HAS NO RANGE HERE (`data/verbs.py::CITES_KEY`, `SAID_KEY`'s shape): a pick of held ids is no closed set (`_fanned_choices` never fans it) and it is NOT in `ledger_ranges` below (that adds referents a verb forms on; the held ids are what a conclusion cites, not what `utter` forms on). So no computed act carries `cites` until typed `utter` (B25) forms one from a held claim, and the shipped season is what it was; a planted act carries it on its payload, `loop/effects_information.py:: _eff_utter` stores it as `Proposition.support`, and a cite he does not hold (not in his own ledger, no live `hold` of his) refuses the act (`_held_cites`). The carrier is `Proposition.exists`, which the row writes. [ASSUMPTION; medium; Jordan to correct; revert: delete the `utter` line, `CITES_KEY` and `_held_cites`.] v12 B11.75 (R-19-04): `reconstruct` CARRIES `concluded`, WHICH SUSPECT, AND IT IS A CHOICE ONLY WHERE HIS LEDGER NAMES SEVERAL (`data/verbs.py::CONCLUDED_RANK_KEY`, `said`'s shape): one Candidate per `(deed kind, doer)` `queries/person_q.py::_concluded` reads off his own ledger, each carrying the claims that name him (`cites`), and `decision/choose.py::settle_conclusions` keeps ONE, drawn in proportion to each doer's support over distinct origins (`LedgerReader._support`) at a nonzero `choice_temperature` (the best-supported at 0). One doer is no choice: the Candidate carries no rank and no act is renamed. The carrier is the kind the row emits (`conclusion.reached`). [ASSUMPTION; medium; Jordan to correct; revert: delete the `reconstruct` line and `settle_conclusions`, and the first doer his ledger names rides, as B11.73.] B24.27 (EVID_B edit 6; FI_05_B E-1): `speak` CARRIES `cites` AND IT IS A CHOICE THE CHOOSER FORMS, NOT A FAN OVER A ROSTER (`utter`'s shape: no `CHOICE_RANGES` entry). A `speak` is formed twice on a matter where he holds claims about it that `person_q.proof_kind` has a kind for (`person_q.held_cites`): the speech that cites nothing (every `speak` before) and the speech that cites ALL of them, each with the `Said` it carries for the told deposit (`cited`, `CITED_KEY`). The carrier is the stage a `speak` files (`Record.stages`). The answering variant (a held item that contradicts one already filed against his side, EVID_B's third shape) is NOT formed: it needs the filed stage's place (`answers`), which no person-side reading gives, and a deed claim cannot contradict another by value. [ASSUMPTION; medium; Jordan to correct; revert: delete the `speak` line and the variant is the one speech.] B28.06 (S1-D \u00a73; C3-L10): `challenge` CARRIES `stakes`, RANGED OVER `challenge_terms` (`data/verbs.py::CHOICE_RANGES`), so one Candidate per term is formed and none with `stakes: None`; the three are ranked by the choice score (`challenge`'s alignment cells and his stance toward the challenged) and where they tie the draw's tie-break picks. The choice is the challenger's; the duel's outcome stays the duel's draw. The carrier is the Record the row mints (`Record.exists`). [ASSUMPTION; medium; Jordan to correct; revert: delete the `challenge` line, and a computed challenge carries no stakes (`duel_terms`' `accept` line, `blood`).]",
+          "source": "v11 CP-T04-02 (B10-12): `decision/options.py::operand_bags` *\"ranges `role` and `retreat_at` over their closed sets, or no NPC marshals\"* (B22.32: `retreat_at` alone), after `confer`'s `to` (a known person) and `train`'s vocation (`vocation_sourced`).",
+          "note": "WHICH VERBS CARRY A CHOICE, AND OVER WHICH PAYLOAD KEYS -- `verb: [key, ...]`. A verb named here forms ONE bag per COMBINATION of its keys' closed sets (`data/verbs.py::CHOICE_RANGES`: `retreat_at` is `order_retreat_at`), each value riding on the act's payload under its own name. \u26a0 THE KEYS ARE NOT `requires_operands` MEMBERS and a cell never binds them: the closed operand vocabulary stays closed (`challenge`'s `stakes` is the precedent for a payload key the effect reads). \u26a0 THE CHOOSER IS CONTENT-BLIND UNTIL A CELL IS AUTHORED: Candidates score on `(verb, subject)` (`decision/choose.py`), so the fan is a draw among equally scored orders, not a judgement of which role suits the field. CONTENT ENTERS AT ONE PLACE, `tables.alignment`'s optional `choices:` block (B10.56, shipped absent): a cell there on a key this table names scores that value in `score_terms`' `pursuit`, through the person's own axis weights. \u26a0 THE FAN WAS A COST, MEASURED AT ITS LANDING (`hole_register.yaml` `H-361`): 15 roles x 3 `retreat_at` values = 45 bags per settlement a marshal formed on; B22.32 took the role out, so it is the three `retreat_at` values. ONE LOADER, `data/verbs.py::CHOICE_SOURCED`, refused at import for a verb the table lacks, a key without a range, or a key whose carrier the verb's row does not write (`retreat_at`: `Record.exists`; `posture`: `Site.condition`). \u26a0 A KEY WHOSE RANGE HAS ONE MEMBER IS NOT FANNED (`decision/options.py::_fanned_choices`): CP-T04-06's `march` ranges `posture` over `march_postures`, shipped `[storm]`, so no `march` Candidate carries a `posture` and the shipped season does not move. [ASSUMPTION; medium; Jordan to correct; revert: delete the row, and `marshal` forms one Candidate with no order.] v12 B11.10 (`08_FI_02` edits 7-8): `tell` AND `lie` CARRY TWO CHOICES, `said` AND `in_confidence`, on `marshal`'s precedent. `said` is WHAT is told: one Candidate per claim among the top `Fixtures.said_choices` the teller's slant ranks for the subject (`queries/person_q.py::said_set`, `said_of` or `lie_said_of` over the teller's own ledger), and a claim is scored by `deed_valence` under the teller's own projected pursuits inside the `pursuit` term (`decision/choose.py::score_terms`) -- no new term. It has no closed roster, and it is a choice (`data/verbs.py::choice_values`) only where more than one claim was offered, so `said_choices` 1 leaves the act's id and score as they were. `in_confidence` is WHETHER the telling is made in confidence, `{false, true}`: `loop/witness.py::_circle_of` reads the act's own value where it would draw on `Fixtures.telling_privacy`, which stays the swept share for an act that carries none (control 0). Who hears is unchanged (presence). \u26a0 A TELLING WRITES NOTHING, so the carrier a key is checked against is the kind its deposit is: the row must emit `news.told` (`data/verbs.py::CHOICE_CARRIER`). [ASSUMPTION; medium; Jordan to correct; revert: delete the two `tell` and `lie` lines, and the telling is the single pick at the single draw.] v12 B11.72 (`08_FI_07` \u00a72 (a)): `examine` CARRIES `site`, AND ITS RANGE IS THE ACTOR'S OWN LEDGER, NOT A CLOSED SET (`ledger_ranges`, below). The row is classed on a Site and no question the realm delivers carries one, so it formed nowhere; now `opening_set` offers it on each id his own claims present as a Site (`queries/person_q.py::ledger_range`: the subject of a claim whose predicate is one a Site's state is read or announced by), as `terms_sourced` and `held_edge_sourced` add referents from his own state. The id is the referent and `site` binds it through `_derive_operand`'s unchanged rule. PERSON-SIDE AND WORLD-FREE: whether the id IS a Site, and whether he stands at it, are the fold's conjuncts (`existence`, `present_at`), and a man who is wrong is refused there and taught why (B11.61). \u26a0 NOT FANNED in `_fanned_choices` (it has no closed range). [ASSUMPTION; medium; Jordan to correct; revert: delete the `examine` line and `ledger_ranges`, and `examine` forms on the question's own Site referents alone, which is nowhere.] v12 B11.74 (R-19-03, FRES \u00a77 (3)): `utter` CARRIES `cites`, THE CLAIM IDS AND RECORD IDS THE UTTERER HOLDS AND CITES FOR WHAT HE ASSERTS, AND IT HAS NO RANGE HERE (`data/verbs.py::CITES_KEY`, `SAID_KEY`'s shape): a pick of held ids is no closed set (`_fanned_choices` never fans it) and it is NOT in `ledger_ranges` below (that adds referents a verb forms on; the held ids are what a conclusion cites, not what `utter` forms on). So no computed act carries `cites` until typed `utter` (B25) forms one from a held claim, and the shipped season is what it was; a planted act carries it on its payload, `loop/effects_information.py:: _eff_utter` stores it as `Proposition.support`, and a cite he does not hold (not in his own ledger, no live `hold` of his) refuses the act (`_held_cites`). The carrier is `Proposition.exists`, which the row writes. [ASSUMPTION; medium; Jordan to correct; revert: delete the `utter` line, `CITES_KEY` and `_held_cites`.] v12 B11.75 (R-19-04): `reconstruct` CARRIES `concluded`, WHICH SUSPECT, AND IT IS A CHOICE ONLY WHERE HIS LEDGER NAMES SEVERAL (`data/verbs.py::CONCLUDED_RANK_KEY`, `said`'s shape): one Candidate per `(deed kind, doer)` `queries/person_q.py::_concluded` reads off his own ledger, each carrying the claims that name him (`cites`), and `decision/choose.py::settle_conclusions` keeps ONE, drawn in proportion to each doer's support over distinct origins (`LedgerReader._support`) at a nonzero `choice_temperature` (the best-supported at 0). One doer is no choice: the Candidate carries no rank and no act is renamed. The carrier is the kind the row emits (`conclusion.reached`). [ASSUMPTION; medium; Jordan to correct; revert: delete the `reconstruct` line and `settle_conclusions`, and the first doer his ledger names rides, as B11.73.] B24.27 (EVID_B edit 6; FI_05_B E-1): `speak` CARRIES `cites` AND IT IS A CHOICE THE CHOOSER FORMS, NOT A FAN OVER A ROSTER (`utter`'s shape: no `CHOICE_RANGES` entry). A `speak` is formed twice on a matter where he holds claims about it that `person_q.proof_kind` has a kind for (`person_q.held_cites`): the speech that cites nothing (every `speak` before) and the speech that cites ALL of them, each with the `Said` it carries for the told deposit (`cited`, `CITED_KEY`). The carrier is the stage a `speak` files (`Record.stages`). The answering variant (a held item that contradicts one already filed against his side, EVID_B's third shape) is NOT formed: it needs the filed stage's place (`answers`), which no person-side reading gives, and a deed claim cannot contradict another by value. [ASSUMPTION; medium; Jordan to correct; revert: delete the `speak` line and the variant is the one speech.] B28.06 (S1-D \u00a73; C3-L10): `challenge` CARRIES `stakes`, RANGED OVER `challenge_terms` (`data/verbs.py::CHOICE_RANGES`), so one Candidate per term is formed and none with `stakes: None`; the three are ranked by the choice score (`challenge`'s alignment cells and his stance toward the challenged) and where they tie the draw's tie-break picks. The choice is the challenger's; the duel's outcome stays the duel's draw. The carrier is the Record the row mints (`Record.exists`). [ASSUMPTION; medium; Jordan to correct; revert: delete the `challenge` line, and a computed challenge carries no stakes (`duel_terms`' `accept` line, `blood`).]",
           "values": {
             "marshal": [
-              "role",
               "retreat_at"
             ],
             "march": [
@@ -5125,7 +5154,7 @@
         },
         "army_verbs": {
           "source": "ED-IN-0306 phase 2 (Jordan, 2026-10-28: a faction's army is an order-of-battle record the season changes from a menu). `loop/effects_army.py` is their one body.",
-          "note": "THE VERBS THAT CHANGE AN `army` RECORD, a list of verbs. `data/fixtures.py` adds each to `withheld_verbs`: the command (a cohort, a troop type, a count, a unit's name and tactics) is the act's payload, the operand vocabulary is closed at eight and none names it, so no Candidate could carry it and no person forms one. Each must be a `verb_table.yaml` verb (`opening_set` refuses a withheld name the table lacks).",
+          "note": "THE VERBS THAT CHANGE AN `army` RECORD, a list of verbs. A person who holds an army Record forms each on it (B22.23, B22.27: they left `withheld_verbs`), and the act carries no command: it is the DOCTRINE'S STEP (`armyrecord.step`), drawn on the holder's `command` and stepped by the band. A SPOKEN command (a cohort, a troop type, a count, a unit's name and tactics) is the payload of an act built by hand (`harness/military_menu.py`), the operand vocabulary being closed at eight with none of them. Each must be a `verb_table.yaml` verb.",
           "values": [
             "recruit",
             "form_unit",
@@ -5134,6 +5163,40 @@
             "disband_unit",
             "discharge_troops"
           ]
+        },
+        "army_command_keys": {
+          "source": "B22.21 item 4 (`14_VERBS_MILITARY_C` Edit 5): what a spoken army command names, the keys a payload carries that a doctrine step does not",
+          "note": "THE PAYLOAD KEYS OF A SPOKEN ARMY COMMAND, a list. `data/verbs.py::act_key` and `opportunity_key` add a digest of them to an army verb's key, so a person may give several spoken commands a season (a levy of one cohort and a levy of another are two opportunities); an act that names none is the doctrine's step, ONCE A SEASON (MB R-17's disposition). One list for the six verbs: a key a verb does not read is refused by the module.",
+          "values": [
+            "cohort",
+            "troop_type",
+            "count",
+            "name",
+            "role",
+            "posture",
+            "target",
+            "standing_orders",
+            "post",
+            "officer",
+            "depth",
+            "width",
+            "strategy",
+            "commander_post",
+            "footing",
+            "doctrine"
+          ]
+        },
+        "army_asks": {
+          "source": "B22.21, B22.25 (`14_VERBS_MILITARY_C` Edit 4, `_D` Edit 2; G-04 `audits/25_GROUNDING_ENGINE.md`)",
+          "note": "WHICH STEM EACH ARMY VERB IS ASKED OF THE ARMY AT FORMATION, `{verb: stem}`, the stems `data/requires.py::ARMY_STATE_STEMS`. A person forms the verb on an army he holds only unless his OWN ledger says the stem is false of it (`decision/options.py::opening_set`: `person_q.belief_denies`, `belief_contradicts`'s polarity: no belief is no decline) -- a commander who raised the army to its doctrine, and learned it from the Event that said so (`(army, \"muster_room:<actor>\", False)` on `Event.observed`, deposited to the actor), does not call the levy again, nor form a unit he knows none is wanted. NOT A TYPED CONJUNCT (G-04): a typed clause carries no waiver for a spoken command, which may exceed the doctrine; the effect asks the same stem of a payload-less act (the module's step has nothing to do: `army_state`) and refuses it under `write`. ONE LOADER, `data/verbs.py::ARMY_ASKS`, refused at import for a verb that is no army verb or a stem that is none of `ARMY_STATE_STEMS`. [ASSUMPTION; medium; Jordan to correct; revert: empty `values`, and a payload-less army act is formed every season it is open and refused in the fold]",
+          "values": {
+            "recruit": "muster_room",
+            "discharge_troops": "surplus",
+            "form_unit": "unformed",
+            "assign_troops": "unassigned",
+            "disband_unit": "understrength",
+            "order_unit": "off_doctrine"
+          }
         },
         "cohort_moves": {
           "source": "A-56 (Jordan: the common people have \"a few heavy moves (petition, migrate, work, tend, comply or refuse, riot)\"); `proposals/2026-11-12-subsystem-audit-suite/proposals/U5d_SE_cohort_heavy_moves_and_caste.md` \"Exact edits\" 1; workplan v12 B38.82.",
@@ -7698,12 +7761,12 @@
           "row": "H-66",
           "default_cell": 0.0,
           "uncelled": {
-            "recruit": "ED-IN-0306 phase 2: NOT CELLED BY THE PRODUCER (`covenant`'s reason, above), and no person forms it (`Fixtures withheld_verbs`): it is a menu command on the army record, whose alignment lean nothing yet reads. It scores 0.0 on every axis. Revert: the seven cells, IN-08's method.",
-            "form_unit": "ED-IN-0306 phase 2: NOT CELLED BY THE PRODUCER (`covenant`'s reason, above), and no person forms it (`Fixtures withheld_verbs`): it is a menu command on the army record, whose alignment lean nothing yet reads. It scores 0.0 on every axis. Revert: the seven cells, IN-08's method.",
-            "assign_troops": "ED-IN-0306 phase 2: NOT CELLED BY THE PRODUCER (`covenant`'s reason, above), and no person forms it (`Fixtures withheld_verbs`): it is a menu command on the army record, whose alignment lean nothing yet reads. It scores 0.0 on every axis. Revert: the seven cells, IN-08's method.",
-            "order_unit": "ED-IN-0306 phase 2: NOT CELLED BY THE PRODUCER (`covenant`'s reason, above), and no person forms it (`Fixtures withheld_verbs`): it is a menu command on the army record, whose alignment lean nothing yet reads. It scores 0.0 on every axis. Revert: the seven cells, IN-08's method.",
-            "disband_unit": "ED-IN-0306 phase 2: NOT CELLED BY THE PRODUCER (`covenant`'s reason, above), and no person forms it (`Fixtures withheld_verbs`): it is a menu command on the army record, whose alignment lean nothing yet reads. It scores 0.0 on every axis. Revert: the seven cells, IN-08's method.",
-            "discharge_troops": "ED-IN-0306 phase 2: NOT CELLED BY THE PRODUCER (`covenant`'s reason, above), and no person forms it (`Fixtures withheld_verbs`): it is a menu command on the army record, whose alignment lean nothing yet reads. It scores 0.0 on every axis. Revert: the seven cells, IN-08's method.",
+            "recruit": "ED-IN-0306 phase 2: NOT CELLED BY THE PRODUCER (`covenant`'s reason, above), and a person forms it only on an army he holds (B22.23, B22.27): it is a command on the army record, whose alignment lean nothing yet reads. It scores 0.0 on every axis. Revert: the seven cells, IN-08's method.",
+            "form_unit": "ED-IN-0306 phase 2: NOT CELLED BY THE PRODUCER (`covenant`'s reason, above), and a person forms it only on an army he holds (B22.23, B22.27): it is a command on the army record, whose alignment lean nothing yet reads. It scores 0.0 on every axis. Revert: the seven cells, IN-08's method.",
+            "assign_troops": "ED-IN-0306 phase 2: NOT CELLED BY THE PRODUCER (`covenant`'s reason, above), and a person forms it only on an army he holds (B22.23, B22.27): it is a command on the army record, whose alignment lean nothing yet reads. It scores 0.0 on every axis. Revert: the seven cells, IN-08's method.",
+            "order_unit": "ED-IN-0306 phase 2: NOT CELLED BY THE PRODUCER (`covenant`'s reason, above), and a person forms it only on an army he holds (B22.23, B22.27): it is a command on the army record, whose alignment lean nothing yet reads. It scores 0.0 on every axis. Revert: the seven cells, IN-08's method.",
+            "disband_unit": "ED-IN-0306 phase 2: NOT CELLED BY THE PRODUCER (`covenant`'s reason, above), and a person forms it only on an army he holds (B22.23, B22.27): it is a command on the army record, whose alignment lean nothing yet reads. It scores 0.0 on every axis. Revert: the seven cells, IN-08's method.",
+            "discharge_troops": "ED-IN-0306 phase 2: NOT CELLED BY THE PRODUCER (`covenant`'s reason, above), and a person forms it only on an army he holds (B22.23, B22.27): it is a command on the army record, whose alignment lean nothing yet reads. It scores 0.0 on every axis. Revert: the seven cells, IN-08's method.",
             "covenant": "v9 IN-12 step 7: NOT CELLED BY THE PRODUCER -- authoring an alignment cell is a judgment the build position does not own (the plan's CLAUDE.md \u00a70 note on IN-08's cells), and #453 \u00a79.2 gives the row no lean on any axis. It scores 0.0 on every axis until a cell is authored, so `corpus_run`'s RANKING counts no covenant Candidate as a tie or a discrimination. Revert: the seven cells, IN-08's method.",
             "argue": "v9 IN-12 step 9: NOT CELLED BY THE PRODUCER -- authoring an alignment cell is a judgment the build position does not own (`covenant`'s reason, above), and #453 \u00a79.4 gives the row no lean on any axis. It scores 0.0 on every axis until a cell is authored. Its second emission, `pursuit.moved`, reads the authored `deed:pursuit.moved` cells (held at 0.0), not these. Revert: the seven cells, IN-08's method.",
             "interrogate": "v10 IN-12 step 5: NOT CELLED BY THE PRODUCER (`covenant`'s reason, above); #453 \u00a79.1 gives the row no lean on any axis. It scores 0.0 on every axis until a cell is authored, so no witness is scarred by an interrogation and the four `confession.*` kinds judge as no deed. Revert: the seven cells, IN-08's method.",
@@ -9377,8 +9440,10 @@
             "Record.stages"
           ],
           "emits": [
-            "record.created"
+            "record.created",
+            "record.taken_up"
           ],
+          "emits_note": "B22.22 (`14_VERBS_MILITARY_C` Edit 6): `record.created` is the mint's; `record.taken_up` is the one a leader earns by `kind: army` when an army of his faction stands UNHELD (its commander fell): he opens his `hold` on it instead of minting a second, and its men are what `world_q.army_read` says is left (`loop/effects_information.py::_eff_create_record`). Each act earns one of the two.",
           "emits_on_refusal": {
             "holds": [
               "create_record.refused"
@@ -11166,13 +11231,15 @@
               "Tenure.since",
               "Person.travel_leg",
               "Rung.stores",
-              "Rung.stores"
+              "Rung.stores",
+              "Record.subject_matter"
             ],
             "Lost": [
               "Person.body",
               "Person.stance",
               "Rung.stores",
-              "Rung.stores"
+              "Rung.stores",
+              "Record.subject_matter"
             ],
             "Unopposed": [
               "Tenure.until",
@@ -11185,7 +11252,8 @@
             "Drawn": [
               "Person.body",
               "Rung.stores",
-              "Rung.stores"
+              "Rung.stores",
+              "Record.subject_matter"
             ]
           },
           "writes_provision_note": "v9 IN-52 (the levy-to-field feed, [ASSUMPTION LF-3, delegated-ruled]): `Won` and `Lost` gain `Rung.stores` ONCE PER SIDE, `requisition`'s \u00d72 shape -- a fought field eats its ration from the attacker's treasury (the rung of `Act.via`'s office) and the defender's (the nearest held rung at or above the target), `settlements.provision`'s `consumed`, debited by `_eff_march` last, after the casualties and the arrival. Both pairs are check-only (the effect runs once, on `Person.body`). `Unopposed` fights no field and eats nothing. While `field_provisioning` is off (OFF in a hand-built world, ON in the shipped (uncapped) realm) the entry consumes nothing and no store moves; the pairs are still gated, as every declared pair is. Revert: delete both pairs from both bands.",
@@ -11244,8 +11312,8 @@
           ],
           "governing_note": "B05.25 (`proposals/2026-11-13-verb-governing-attributes.md` \u00a72) [ASSUMPTION; medium; Jordan to correct at BA1.13].",
           "beneficiary_note": "`march`'s column: the marshal's own line is the one he orders, so the order is for his gain; the Record is minted into his hand and is no operand's beneficiary.",
-          "referent_class": "Rung",
-          "referent_class_note": "v11 CP-T04-02: FORMED ONLY ON A `Rung`-CLASSED REFERENT, `march`'s class and so `march`'s stamps (`queries/world_q.py::places_named`, `larders_in_purview`, `matters_awaiting`): `subject` binds the place through the unchanged referent rule. The class is shared, so a seat granting `dispatch` is offered the same Rungs for both verbs and the fold disposes (`marshal.unauthorized`: the exercised seat's purview must reach the place). [ASSUMPTION; medium; Jordan to correct; revert: drop this row, `standing_order`, `choice_sourced` and the field read, and the field is fought as it was.]",
+          "referent_class": "Front",
+          "referent_class_note": "B23.13 (BIND-E commit E1, `14_VERBS_BINDING_E_war_seats`): FORMED ONLY ON A `Front`-CLASSED REFERENT -- a place a `march.declared` claim in the asker's own ledger names where his side may fight (`queries/world_q.py::fronts_known`: the target is held by his seat's faction or the marching side is, within the purview of a seat he holds granting `dispatch`), stamped by a standing occasion and occasion-only (`rosters.yaml: occasion_only_classes`). Under the `Rung` class it formed on every place a question carried (v11 CP-T04-02), so a seat granting `dispatch` was offered a standing order for ground nobody was fighting over. The fold's `authority` clause is unchanged (`marshal.unauthorized`: the exercised seat's purview must reach the place) and `fronts_known` filters on the same purview, so it never offers a place the fold would refuse. [ASSUMPTION; medium; Jordan to correct; revert: `referent_class: Rung`, drop `FRONT_CLASS` and the `front` term in `queries/world_q.py::questions_for`.]",
           "requires": "the exercised seat's purview reaches the subject, a settlement",
           "requires_typed": {
             "form": "basis",
@@ -13930,288 +13998,418 @@
         {
           "verb": "recruit",
           "public": false,
-          "difficulty": "plain",
-          "difficulty_note": "B07.01 (18-A, The resolution, decided, 3): `plain`, 18-A's default where the owning verb lane has stated no level; read by the draw only (`task_draw_arm` `on`).",
-          "capability": "none",
-          "capability_note": "B07.01 (workplan v12 B07-task-draw UNDECIDED (11) (iv)) [ASSUMPTION; Jordan to correct]: no skill of `descriptor_registry.yaml: capabilities` (argue, arms, copying, inquiry, law) covers `recruit`, so the draw rolls the untrained `pool_default` (`seam/wrappers/pool.py::faculty`) until a skill is defined for it.",
+          "difficulty": "routine",
+          "difficulty_note": "B22.21, B22.26 (14-VM-C Edit 5, 14-VM-D Edit 4): `routine`, PLUS the obstacle terms the source names (`muster_difficulty`, `cohort_resents`, `larder_short`, `half_under_arms`, `arrears`, `on_foreign_ground`, `drill_difficulty`, `no_training_place`, `influx_exceeds_body`, `body_raw`, `body_experienced`, `many_fields`, `undisciplined`) and the leverage levels (`cohort_committed`, `footing_war`, `levy`, `disciplined`): EVERY ONE SHIPS ABSENT -- none is a member of OBS \u00a72's closed roster (`rosters.yaml: obstacle_terms`) or a named source of `advantage_sources`, and U1 (B22.01's design) names them. The control is `routine` alone, read by the draw only (`task_draw_arm` `on`). [ASSUMPTION; medium; Jordan to correct; revert: `plain`]",
+          "capability": "command",
+          "capability_note": "B22.21, B22.26 (D-U1-07): the skill the commander's pool is rolled on is the row's own `capability: command` cell (`descriptor_registry.yaml: capabilities`, B19.70), not a `verb_capability` line. [ASSUMPTION; medium; Jordan to correct; revert: `none`, which rolls the untrained `pool_default`]",
           "stratum": "uncontested_material",
           "eligibility": [
             "remit:dispatch"
           ],
-          "eligibility_note": "B21.59 (`06_FA_levy_through_the_seat_B` edit 2; ED-IN-0256 (4)): men are levied THROUGH A SEAT, as `march` is ordered through one: the act names the seat it is exercised through (`Act.via`), whose grant carries the muster act; `state/gate.py::may_levy` asks the rest in the effect (its faction, and its purview over where the cohort lives). The actor must also hold the army Record (the typed cell below).",
+          "eligibility_note": "B21.59 (`06_FA_levy_through_the_seat_B` edit 2; ED-IN-0256 (4)): men are levied THROUGH A SEAT, as `march` is ordered through one: the act names the seat it is exercised through (`Act.via`), whose grant carries the muster act; `state/gate.py::may_levy` asks the rest in the effect (its faction, and its purview over where the cohort lives).",
           "beneficiary": "none",
           "governing": [
             "attr.social.charisma",
-            "attr.social.grace"
+            "attr.mind.acuity"
           ],
-          "governing_note": "B05.25 (`proposals/2026-11-13-verb-governing-attributes.md` \u00a72) [ASSUMPTION; medium; Jordan to correct at BA1.13].",
+          "governing_note": "B05.25 (`proposals/2026-11-13-verb-governing-attributes.md` \u00a72) [ASSUMPTION; medium; Jordan to correct at BA1.13]: Charisma primary and a mind attribute secondary, `command`'s (A-59; Jordan directive 2026-06-02).",
           "beneficiary_note": "an army is a record the actor holds, and no carrier the Candidate holds benefits from a muster roll.",
-          "requires": "the subject is an army record, and the actor holds it -- the commander's standing",
+          "referent_class": "Record.army",
+          "referent_class_note": "14-VM-C, 14-VM-D (B22.21, B22.26): FORMED ONLY ON AN `army` RECORD THE PERSON HOLDS -- `records_held_for_holding_rows` stamps it (`HOLDING_RECORD_KINDS` derives `army` off this cell: its `kind: army` existence beside `held_by`), and `opening_set` keeps a held Record only where his own `content:` claim is of the asked kind. The act carries no command: it is the doctrine's step (`armyrecord.step`), drawn on his `command` and stepped by the band; a spoken command is a hand-built act's payload. REVERT: delete this column; the row is hand-built only, as before.",
+          "requires": "the subject is an army record the actor holds, and the army's state asks the act",
           "requires_typed": {
             "all": [
               {
                 "form": "existence",
                 "of": "subject",
                 "kind": "army",
-                "conjunct": "exists"
+                "conjunct": "army"
               },
               {
                 "form": "relation",
                 "of": "subject",
                 "relation": "held_by",
-                "conjunct": "held"
+                "conjunct": "command"
               }
             ]
           },
-          "requires_typed_note": "ED-IN-0306 phase 2: `build`'s cell for `build`'s reasons, with `kind: army` for `kind: works` -- the subject is an army record (`rosters.yaml: record_kinds`), and the actor holds it (the maker's standing: the commander is whoever minted it, or was `give`n it). WHAT THE COMMAND SAYS (the cohort, the troop type, the count, a unit's name and tactics) IS THE ACT'S PAYLOAD, NOT AN OPERAND: the operand vocabulary is closed at eight (`rosters.yaml: requires_operands`) and none of them names a unit, so no person-side formation can bind it. The verb is reached by a hand-built act, which is what the menu (`harness/play_surface.py`) builds; `Fixtures withheld_verbs` keeps `opening_set` from forming it for anybody.",
+          "requires_typed_note": "14-VM-C Edit 4, 14-VM-D Edit 3 (shape (a): flat columns; G-04: the army-state stem the row is asked (`rosters.yaml: army_asks`) is NOT a typed conjunct -- a clause carries no waiver for a spoken command, which may exceed the doctrine): the subject is an army record (`kind: army`, conjunct `army`) and the actor holds it (conjunct `command`, the commander's standing). The stem is asked at formation, from his own ledger, and by the effect for a payload-less act, which the fold refuses under `write`; its read rides the Event as an Observation `(army, <stem>:<actor>, bool)` and is deposited to the actor, so a commander who learned the army has nothing for the act to do does not form it again until he learns otherwise (REM-29's limit applies).",
           "writes": [
             "Record.subject_matter"
           ],
-          "writes_note": "ED-IN-0306: `loop/effects_army.py::_eff_recruit` RAISES `count` troops of `troop_type` from the cohort Person the payload names, into the army's trained pool. The most it may raise is `troop_types/recruitment.py::recruit_limit` for that cohort's weight and the best training Site of the type's kind in its residence's subtree (`world_q.training_sites`). The one write is `Record.subject_matter`, check-only beside the `entity` shape the effect names (the army record).",
+          "writes_note": "14-VM-C Edit 4: `loop/effects_army.py::_eff_recruit` RAISES troops on the army's `subject_matter` through `armyrecord.apply`, `share` the band's `task_fraction` (1, 1, 0.5; a failed draw writes nothing and emits `levy.shirked`). A payload naming `cohort`, `troop_type` and `count` is one spoken levy, bounded by the cohort's cap and Sites (`troop_types/recruitment.py::recruit_limit`); none is the doctrine's step (`armyrecord.step`: the army's target less what it holds, from the cohorts the seat may levy, `world_q.army_state`). [ASSUMPTION; medium; Jordan to correct; revert: the flat write without the draw.]",
           "emits": [
             "army.recruited"
           ],
           "emits_on_refusal": {
             "eligibility": [
+              "recruit.unauthorized"
+            ],
+            "army": [
               "recruit.refused"
             ],
-            "exists": [
-              "recruit.refused"
-            ],
-            "held": [
+            "command": [
               "recruit.refused"
             ],
             "write": [
               "recruit.refused"
             ],
-            "draw": [
-              "recruit.failed"
-            ],
             "sequence": [
               "recruit.refused"
+            ],
+            "draw": [
+              "levy.shirked"
             ]
           },
-          "draw_note": "B07.01 (18-A item 4; A-81): the `draw` clause's Event reports a LOST DRAW, not a refusal (04 \u00a7C.4: a refusal is a precondition failed, a loss an outcome that went against you) -- emitted at the Failure band once `task_draw_arm` is `on` (B07.05), with no typed write; its durable write is the Event and the claims WITNESS deposits of it. Kept out of the refusal union (`data/verbs.py::VerbRow.draw_kinds`).",
+          "draw_note": "B22.21, B22.26 (18-A item 4; A-81): the `draw` clause's Event reports a LOST DRAW, not a refusal (04 \u00a7C.4) -- emitted at the Failure band once `task_draw_arm` is `on`, with no write, witnessed by the commander and the cohort or officers the act names at the muster rung; its durable write is the Event and the claims WITNESS deposits of it. Kept out of the refusal union (`data/verbs.py::VerbRow.draw_kinds`).",
           "grade": "assumption",
-          "grade_note": "ED-IN-0306 (Jordan, 2026-10-28): the army record is ruled; the verb, its magnitudes and its refusals are phase 2's. No ARCHITECTURE_V2.md cell.",
-          "refusal_note": "FLAT. Refusal conditions: the act names no seat that licenses it (`via` is not a seat the actor sits in whose grant carries `dispatch`), or the seat is not the army's faction's or does not reach where the cohort lives (`may_levy`); the subject is no army, or the actor does not hold it (the cell); the payload names no cohort of the army's faction, no known troop type, or a count above `recruit_limit` for the cohort's population and training sites (the effect's decline, `modules/mass_battle/armyrecord.py`'s ValueError).",
-          "source": "ED-IN-0306 (`registers/editorial_ledger_in.jsonl`), phase 2; `modules/mass_battle/armyrecord.py`, `modules/mass_battle/troop_types/recruitment.py`"
+          "grade_note": "ED-IN-0306 (Jordan, 2026-10-28): the army record is ruled; the verb, its magnitudes and its refusals are phase 2's, its draw and its doctrine step B22's (`14_VERBS_MILITARY_C`, `_D`). No ARCHITECTURE_V2.md cell.",
+          "refusal_note": "KEYED PER CLAUSE. `recruit.unauthorized` -- the SEAT, at `eligibility`: no seat granting `dispatch` is exercised. `recruit.refused` -- the WORLD: the subject is no army (`army`), the actor does not hold it (`command`), or at `write` the effect declined: a payload the module refuses (an unknown kind, a count over the cap), a cohort the seat may not levy (`may_levy`), or a doctrine step with nothing to raise (the army has no room: `muster_room`, G-04).",
+          "source": "ED-IN-0306 (`registers/editorial_ledger_in.jsonl`), phase 2; B22.21 and B22.26 (`14_VERBS_MILITARY_C` Edits 4-5, `14_VERBS_MILITARY_D` Edits 3-5); `modules/mass_battle/armyrecord.py`"
         },
         {
           "verb": "form_unit",
           "public": false,
+          "difficulty": "routine",
+          "difficulty_note": "B22.21, B22.26 (14-VM-C Edit 5, 14-VM-D Edit 4): `routine`, PLUS the obstacle terms the source names (`muster_difficulty`, `cohort_resents`, `larder_short`, `half_under_arms`, `arrears`, `on_foreign_ground`, `drill_difficulty`, `no_training_place`, `influx_exceeds_body`, `body_raw`, `body_experienced`, `many_fields`, `undisciplined`) and the leverage levels (`cohort_committed`, `footing_war`, `levy`, `disciplined`): EVERY ONE SHIPS ABSENT -- none is a member of OBS \u00a72's closed roster (`rosters.yaml: obstacle_terms`) or a named source of `advantage_sources`, and U1 (B22.01's design) names them. The control is `routine` alone, read by the draw only (`task_draw_arm` `on`). [ASSUMPTION; medium; Jordan to correct; revert: `plain`]",
+          "capability": "command",
+          "capability_note": "B22.21, B22.26 (D-U1-07): the skill the commander's pool is rolled on is the row's own `capability: command` cell (`descriptor_registry.yaml: capabilities`, B19.70), not a `verb_capability` line. [ASSUMPTION; medium; Jordan to correct; revert: `none`, which rolls the untrained `pool_default`]",
           "stratum": "uncontested_material",
           "eligibility": [
             "own"
           ],
           "beneficiary": "none",
-          "brute": "own",
-          "brute_note": "his own army record",
-          "governing_note": "B05.25 (`proposals/2026-11-13-verb-governing-attributes.md` \u00a72) [ASSUMPTION; medium; Jordan to correct at BA1.13].",
+          "governing": [
+            "attr.social.charisma",
+            "attr.mind.acuity"
+          ],
+          "governing_note": "B05.25 (`proposals/2026-11-13-verb-governing-attributes.md` \u00a72) [ASSUMPTION; medium; Jordan to correct at BA1.13]: Charisma primary and a mind attribute secondary, `command`'s (A-59; Jordan directive 2026-06-02).",
           "beneficiary_note": "an army is a record the actor holds, and no carrier the Candidate holds benefits from a muster roll.",
-          "requires": "the subject is an army record, and the actor holds it -- the commander's standing",
+          "referent_class": "Record.army",
+          "referent_class_note": "14-VM-C, 14-VM-D (B22.21, B22.26): FORMED ONLY ON AN `army` RECORD THE PERSON HOLDS -- `records_held_for_holding_rows` stamps it (`HOLDING_RECORD_KINDS` derives `army` off this cell: its `kind: army` existence beside `held_by`), and `opening_set` keeps a held Record only where his own `content:` claim is of the asked kind. The act carries no command: it is the doctrine's step (`armyrecord.step`), drawn on his `command` and stepped by the band; a spoken command is a hand-built act's payload. REVERT: delete this column; the row is hand-built only, as before.",
+          "requires": "the subject is an army record the actor holds, and the army's state asks the act",
           "requires_typed": {
             "all": [
               {
                 "form": "existence",
                 "of": "subject",
-                "kind": "army"
+                "kind": "army",
+                "conjunct": "army"
               },
               {
                 "form": "relation",
                 "of": "subject",
-                "relation": "held_by"
+                "relation": "held_by",
+                "conjunct": "command"
               }
             ]
           },
-          "requires_typed_note": "ED-IN-0306 phase 2: `build`'s cell for `build`'s reasons, with `kind: army` for `kind: works` -- the subject is an army record (`rosters.yaml: record_kinds`), and the actor holds it (the maker's standing: the commander is whoever minted it, or was `give`n it). WHAT THE COMMAND SAYS (the cohort, the troop type, the count, a unit's name and tactics) IS THE ACT'S PAYLOAD, NOT AN OPERAND: the operand vocabulary is closed at eight (`rosters.yaml: requires_operands`) and none of them names a unit, so no person-side formation can bind it. The verb is reached by a hand-built act, which is what the menu (`harness/play_surface.py`) builds; `Fixtures withheld_verbs` keeps `opening_set` from forming it for anybody.",
+          "requires_typed_note": "14-VM-C Edit 4, 14-VM-D Edit 3 (shape (a): flat columns; G-04: the army-state stem the row is asked (`rosters.yaml: army_asks`) is NOT a typed conjunct -- a clause carries no waiver for a spoken command, which may exceed the doctrine): the subject is an army record (`kind: army`, conjunct `army`) and the actor holds it (conjunct `command`, the commander's standing). The stem is asked at formation, from his own ledger, and by the effect for a payload-less act, which the fold refuses under `write`; its read rides the Event as an Observation `(army, <stem>:<actor>, bool)` and is deposited to the actor, so a commander who learned the army has nothing for the act to do does not form it again until he learns otherwise (REM-29's limit applies).",
           "writes": [
             "Record.subject_matter"
           ],
-          "writes_note": "ED-IN-0306: `loop/effects_army.py::_eff_form_unit` ADDS an empty named unit of a troop type to the army (`armyrecord.form`).",
+          "writes_note": "14-VM-D Edit 3: `loop/effects_army.py::_eff_form_unit` forms units through `armyrecord.apply` (`form`): the doctrine's step is one unit per kind of trained troop that has none, a spoken command one named unit; `args['band']` makes a Partial's unit raw (one step less steady, `references/troops.yaml: drill`). A failed draw writes nothing and emits `unit.unformed`. [ASSUMPTION; medium; Jordan to correct; revert: the flat write.]",
           "emits": [
             "army.formed"
           ],
-          "emits_on_refusal": [
-            "form_unit.refused"
-          ],
+          "emits_on_refusal": {
+            "army": [
+              "form_unit.refused"
+            ],
+            "command": [
+              "form_unit.refused"
+            ],
+            "write": [
+              "form_unit.refused"
+            ],
+            "sequence": [
+              "form_unit.refused"
+            ],
+            "draw": [
+              "unit.unformed"
+            ]
+          },
+          "draw_note": "B22.21, B22.26 (18-A item 4; A-81): the `draw` clause's Event reports a LOST DRAW, not a refusal (04 \u00a7C.4) -- emitted at the Failure band once `task_draw_arm` is `on`, with no write, witnessed by the commander and the cohort or officers the act names at the muster rung; its durable write is the Event and the claims WITNESS deposits of it. Kept out of the refusal union (`data/verbs.py::VerbRow.draw_kinds`).",
           "grade": "assumption",
-          "grade_note": "ED-IN-0306 (Jordan, 2026-10-28): the army record is ruled; the verb, its magnitudes and its refusals are phase 2's. No ARCHITECTURE_V2.md cell.",
-          "refusal_note": "FLAT. Refusal conditions: the subject is no army, or the actor does not hold it (the cell); the payload names an unknown troop type, a duplicate name, a role outside the type's menu, or a twelfth unit (the effect's decline, `modules/mass_battle/armyrecord.py`'s ValueError).",
-          "source": "ED-IN-0306 (`registers/editorial_ledger_in.jsonl`), phase 2; `modules/mass_battle/armyrecord.py`, `modules/mass_battle/troop_types/recruitment.py`"
+          "grade_note": "ED-IN-0306 (Jordan, 2026-10-28): the army record is ruled; the verb, its magnitudes and its refusals are phase 2's, its draw and its doctrine step B22's (`14_VERBS_MILITARY_C`, `_D`). No ARCHITECTURE_V2.md cell.",
+          "refusal_note": "KEYED PER CLAUSE. `form_unit.refused` -- the subject is no army, the actor does not hold it, or at `write` the effect declined (an unknown troop type, a duplicate name, a role outside the type's menu, a twelfth unit, a doctrine step with nothing to form).",
+          "source": "ED-IN-0306 (`registers/editorial_ledger_in.jsonl`), phase 2; B22.21 and B22.26 (`14_VERBS_MILITARY_C` Edits 4-5, `14_VERBS_MILITARY_D` Edits 3-5); `modules/mass_battle/armyrecord.py`"
         },
         {
           "verb": "assign_troops",
           "public": false,
+          "difficulty": "routine",
+          "difficulty_note": "B22.21, B22.26 (14-VM-C Edit 5, 14-VM-D Edit 4): `routine`, PLUS the obstacle terms the source names (`muster_difficulty`, `cohort_resents`, `larder_short`, `half_under_arms`, `arrears`, `on_foreign_ground`, `drill_difficulty`, `no_training_place`, `influx_exceeds_body`, `body_raw`, `body_experienced`, `many_fields`, `undisciplined`) and the leverage levels (`cohort_committed`, `footing_war`, `levy`, `disciplined`): EVERY ONE SHIPS ABSENT -- none is a member of OBS \u00a72's closed roster (`rosters.yaml: obstacle_terms`) or a named source of `advantage_sources`, and U1 (B22.01's design) names them. The control is `routine` alone, read by the draw only (`task_draw_arm` `on`). [ASSUMPTION; medium; Jordan to correct; revert: `plain`]",
+          "capability": "command",
+          "capability_note": "B22.21, B22.26 (D-U1-07): the skill the commander's pool is rolled on is the row's own `capability: command` cell (`descriptor_registry.yaml: capabilities`, B19.70), not a `verb_capability` line. [ASSUMPTION; medium; Jordan to correct; revert: `none`, which rolls the untrained `pool_default`]",
           "stratum": "uncontested_material",
           "eligibility": [
             "own"
           ],
           "beneficiary": "none",
-          "brute": "own",
-          "brute_note": "as `form_unit`",
-          "governing_note": "B05.25 (`proposals/2026-11-13-verb-governing-attributes.md` \u00a72) [ASSUMPTION; medium; Jordan to correct at BA1.13].",
+          "governing": [
+            "attr.social.charisma",
+            "attr.mind.acuity"
+          ],
+          "governing_note": "B05.25 (`proposals/2026-11-13-verb-governing-attributes.md` \u00a72) [ASSUMPTION; medium; Jordan to correct at BA1.13]: Charisma primary and a mind attribute secondary, `command`'s (A-59; Jordan directive 2026-06-02).",
           "beneficiary_note": "an army is a record the actor holds, and no carrier the Candidate holds benefits from a muster roll.",
-          "requires": "the subject is an army record, and the actor holds it -- the commander's standing",
+          "referent_class": "Record.army",
+          "referent_class_note": "14-VM-C, 14-VM-D (B22.21, B22.26): FORMED ONLY ON AN `army` RECORD THE PERSON HOLDS -- `records_held_for_holding_rows` stamps it (`HOLDING_RECORD_KINDS` derives `army` off this cell: its `kind: army` existence beside `held_by`), and `opening_set` keeps a held Record only where his own `content:` claim is of the asked kind. The act carries no command: it is the doctrine's step (`armyrecord.step`), drawn on his `command` and stepped by the band; a spoken command is a hand-built act's payload. REVERT: delete this column; the row is hand-built only, as before.",
+          "requires": "the subject is an army record the actor holds, and the army's state asks the act",
           "requires_typed": {
             "all": [
               {
                 "form": "existence",
                 "of": "subject",
-                "kind": "army"
+                "kind": "army",
+                "conjunct": "army"
               },
               {
                 "form": "relation",
                 "of": "subject",
-                "relation": "held_by"
+                "relation": "held_by",
+                "conjunct": "command"
               }
             ]
           },
-          "requires_typed_note": "ED-IN-0306 phase 2: `build`'s cell for `build`'s reasons, with `kind: army` for `kind: works` -- the subject is an army record (`rosters.yaml: record_kinds`), and the actor holds it (the maker's standing: the commander is whoever minted it, or was `give`n it). WHAT THE COMMAND SAYS (the cohort, the troop type, the count, a unit's name and tactics) IS THE ACT'S PAYLOAD, NOT AN OPERAND: the operand vocabulary is closed at eight (`rosters.yaml: requires_operands`) and none of them names a unit, so no person-side formation can bind it. The verb is reached by a hand-built act, which is what the menu (`harness/play_surface.py`) builds; `Fixtures withheld_verbs` keeps `opening_set` from forming it for anybody.",
+          "requires_typed_note": "14-VM-C Edit 4, 14-VM-D Edit 3 (shape (a): flat columns; G-04: the army-state stem the row is asked (`rosters.yaml: army_asks`) is NOT a typed conjunct -- a clause carries no waiver for a spoken command, which may exceed the doctrine): the subject is an army record (`kind: army`, conjunct `army`) and the actor holds it (conjunct `command`, the commander's standing). The stem is asked at formation, from his own ledger, and by the effect for a payload-less act, which the fold refuses under `write`; its read rides the Event as an Observation `(army, <stem>:<actor>, bool)` and is deposited to the actor, so a commander who learned the army has nothing for the act to do does not form it again until he learns otherwise (REM-29's limit applies).",
           "writes": [
             "Record.subject_matter"
           ],
-          "writes_note": "ED-IN-0306: `loop/effects_army.py::_eff_assign_troops` MOVES trained troops of one cohort into a named unit, or back out when the count is negative (`armyrecord.assign`/`release`); no man is created or lost by it.",
+          "writes_note": "14-VM-D Edit 3: `loop/effects_army.py::_eff_assign_troops` moves trained men into units through `armyrecord.apply` (`assign`): the doctrine's step puts every trained man into the weakest unit of his kind; a Partial moves half, rounded up, and a body that more than doubles turns raw, an Overwhelming clears it. A failed draw writes nothing and emits `assign.balked`. [ASSUMPTION; medium; Jordan to correct; revert: the flat write.]",
           "emits": [
             "army.assigned"
           ],
-          "emits_on_refusal": [
-            "assign_troops.refused"
-          ],
+          "emits_on_refusal": {
+            "army": [
+              "assign_troops.refused"
+            ],
+            "command": [
+              "assign_troops.refused"
+            ],
+            "write": [
+              "assign_troops.refused"
+            ],
+            "sequence": [
+              "assign_troops.refused"
+            ],
+            "draw": [
+              "assign.balked"
+            ]
+          },
+          "draw_note": "B22.21, B22.26 (18-A item 4; A-81): the `draw` clause's Event reports a LOST DRAW, not a refusal (04 \u00a7C.4) -- emitted at the Failure band once `task_draw_arm` is `on`, with no write, witnessed by the commander and the cohort or officers the act names at the muster rung; its durable write is the Event and the claims WITNESS deposits of it. Kept out of the refusal union (`data/verbs.py::VerbRow.draw_kinds`).",
           "grade": "assumption",
-          "grade_note": "ED-IN-0306 (Jordan, 2026-10-28): the army record is ruled; the verb, its magnitudes and its refusals are phase 2's. No ARCHITECTURE_V2.md cell.",
-          "refusal_note": "FLAT. Refusal conditions: the subject is no army, or the actor does not hold it (the cell); the payload names a unit the army lacks, or moves more troops than the cohort has trained and unassigned (or, released, than the unit holds) (the effect's decline, `modules/mass_battle/armyrecord.py`'s ValueError).",
-          "source": "ED-IN-0306 (`registers/editorial_ledger_in.jsonl`), phase 2; `modules/mass_battle/armyrecord.py`, `modules/mass_battle/troop_types/recruitment.py`"
+          "grade_note": "ED-IN-0306 (Jordan, 2026-10-28): the army record is ruled; the verb, its magnitudes and its refusals are phase 2's, its draw and its doctrine step B22's (`14_VERBS_MILITARY_C`, `_D`). No ARCHITECTURE_V2.md cell.",
+          "refusal_note": "KEYED PER CLAUSE. `assign_troops.refused` -- the subject is no army, the actor does not hold it, or at `write` the effect declined (a unit the army lacks, more men than the cohort has trained and unassigned or the unit holds, a doctrine step with no trained man to place).",
+          "source": "ED-IN-0306 (`registers/editorial_ledger_in.jsonl`), phase 2; B22.21 and B22.26 (`14_VERBS_MILITARY_C` Edits 4-5, `14_VERBS_MILITARY_D` Edits 3-5); `modules/mass_battle/armyrecord.py`"
         },
         {
           "verb": "disband_unit",
           "public": false,
+          "difficulty": "routine",
+          "difficulty_note": "B22.21, B22.26 (14-VM-C Edit 5, 14-VM-D Edit 4): `routine`, PLUS the obstacle terms the source names (`muster_difficulty`, `cohort_resents`, `larder_short`, `half_under_arms`, `arrears`, `on_foreign_ground`, `drill_difficulty`, `no_training_place`, `influx_exceeds_body`, `body_raw`, `body_experienced`, `many_fields`, `undisciplined`) and the leverage levels (`cohort_committed`, `footing_war`, `levy`, `disciplined`): EVERY ONE SHIPS ABSENT -- none is a member of OBS \u00a72's closed roster (`rosters.yaml: obstacle_terms`) or a named source of `advantage_sources`, and U1 (B22.01's design) names them. The control is `routine` alone, read by the draw only (`task_draw_arm` `on`). [ASSUMPTION; medium; Jordan to correct; revert: `plain`]",
+          "capability": "command",
+          "capability_note": "B22.21, B22.26 (D-U1-07): the skill the commander's pool is rolled on is the row's own `capability: command` cell (`descriptor_registry.yaml: capabilities`, B19.70), not a `verb_capability` line. [ASSUMPTION; medium; Jordan to correct; revert: `none`, which rolls the untrained `pool_default`]",
           "stratum": "uncontested_material",
           "eligibility": [
             "own"
           ],
           "beneficiary": "none",
-          "brute": "own",
-          "brute_note": "as `form_unit`",
-          "governing_note": "B05.25 (`proposals/2026-11-13-verb-governing-attributes.md` \u00a72) [ASSUMPTION; medium; Jordan to correct at BA1.13].",
+          "governing": [
+            "attr.social.charisma",
+            "attr.mind.acuity"
+          ],
+          "governing_note": "B05.25 (`proposals/2026-11-13-verb-governing-attributes.md` \u00a72) [ASSUMPTION; medium; Jordan to correct at BA1.13]: Charisma primary and a mind attribute secondary, `command`'s (A-59; Jordan directive 2026-06-02).",
           "beneficiary_note": "an army is a record the actor holds, and no carrier the Candidate holds benefits from a muster roll.",
-          "requires": "the subject is an army record, and the actor holds it -- the commander's standing",
+          "referent_class": "Record.army",
+          "referent_class_note": "14-VM-C, 14-VM-D (B22.21, B22.26): FORMED ONLY ON AN `army` RECORD THE PERSON HOLDS -- `records_held_for_holding_rows` stamps it (`HOLDING_RECORD_KINDS` derives `army` off this cell: its `kind: army` existence beside `held_by`), and `opening_set` keeps a held Record only where his own `content:` claim is of the asked kind. The act carries no command: it is the doctrine's step (`armyrecord.step`), drawn on his `command` and stepped by the band; a spoken command is a hand-built act's payload. REVERT: delete this column; the row is hand-built only, as before.",
+          "requires": "the subject is an army record the actor holds, and the army's state asks the act",
           "requires_typed": {
             "all": [
               {
                 "form": "existence",
                 "of": "subject",
-                "kind": "army"
+                "kind": "army",
+                "conjunct": "army"
               },
               {
                 "form": "relation",
                 "of": "subject",
-                "relation": "held_by"
+                "relation": "held_by",
+                "conjunct": "command"
               }
             ]
           },
-          "requires_typed_note": "ED-IN-0306 phase 2: `build`'s cell for `build`'s reasons, with `kind: army` for `kind: works` -- the subject is an army record (`rosters.yaml: record_kinds`), and the actor holds it (the maker's standing: the commander is whoever minted it, or was `give`n it). WHAT THE COMMAND SAYS (the cohort, the troop type, the count, a unit's name and tactics) IS THE ACT'S PAYLOAD, NOT AN OPERAND: the operand vocabulary is closed at eight (`rosters.yaml: requires_operands`) and none of them names a unit, so no person-side formation can bind it. The verb is reached by a hand-built act, which is what the menu (`harness/play_surface.py`) builds; `Fixtures withheld_verbs` keeps `opening_set` from forming it for anybody.",
+          "requires_typed_note": "14-VM-C Edit 4, 14-VM-D Edit 3 (shape (a): flat columns; G-04: the army-state stem the row is asked (`rosters.yaml: army_asks`) is NOT a typed conjunct -- a clause carries no waiver for a spoken command, which may exceed the doctrine): the subject is an army record (`kind: army`, conjunct `army`) and the actor holds it (conjunct `command`, the commander's standing). The stem is asked at formation, from his own ledger, and by the effect for a payload-less act, which the fold refuses under `write`; its read rides the Event as an Observation `(army, <stem>:<actor>, bool)` and is deposited to the actor, so a commander who learned the army has nothing for the act to do does not form it again until he learns otherwise (REM-29's limit applies).",
           "writes": [
             "Record.subject_matter"
           ],
-          "writes_note": "ED-IN-0306 phase 5: `loop/effects_army.py::_eff_disband_unit` REMOVES a named unit (`armyrecord.disband`); every man in it returns to the trained, unassigned pool, so none is lost. A wrong type or a spare slot is no longer permanent.",
+          "writes_note": "14-VM-D Edit 3: `loop/effects_army.py::_eff_disband_unit` removes units through `armyrecord.apply` (`disband`): the doctrine's step is every unit under the rout floor; the men return to the pool, or on a Partial half of them (rounded up) and the rest are sent home, the count riding the Event as Observation `discharged`. A failed draw writes nothing and emits `unit.balked`. [ASSUMPTION; medium; Jordan to correct; revert: the flat write.]",
           "emits": [
             "army.disbanded"
           ],
-          "emits_on_refusal": [
-            "disband_unit.refused"
-          ],
+          "emits_on_refusal": {
+            "army": [
+              "disband_unit.refused"
+            ],
+            "command": [
+              "disband_unit.refused"
+            ],
+            "write": [
+              "disband_unit.refused"
+            ],
+            "sequence": [
+              "disband_unit.refused"
+            ],
+            "draw": [
+              "unit.balked"
+            ]
+          },
+          "draw_note": "B22.21, B22.26 (18-A item 4; A-81): the `draw` clause's Event reports a LOST DRAW, not a refusal (04 \u00a7C.4) -- emitted at the Failure band once `task_draw_arm` is `on`, with no write, witnessed by the commander and the cohort or officers the act names at the muster rung; its durable write is the Event and the claims WITNESS deposits of it. Kept out of the refusal union (`data/verbs.py::VerbRow.draw_kinds`).",
           "grade": "assumption",
-          "grade_note": "ED-IN-0306 (Jordan, 2026-10-28): the army record is ruled; the verb, its magnitudes and its refusals are phase 2's. No ARCHITECTURE_V2.md cell.",
-          "refusal_note": "FLAT. Refusal conditions: the subject is no army, or the actor does not command it (the cell, and the effect's own faction check); the payload names a unit the army lacks (the effect's decline, `modules/mass_battle/armyrecord.py`'s ValueError).",
-          "source": "ED-IN-0306 (`registers/editorial_ledger_in.jsonl`), phase 2; `modules/mass_battle/armyrecord.py`, `modules/mass_battle/troop_types/recruitment.py`"
+          "grade_note": "ED-IN-0306 (Jordan, 2026-10-28): the army record is ruled; the verb, its magnitudes and its refusals are phase 2's, its draw and its doctrine step B22's (`14_VERBS_MILITARY_C`, `_D`). No ARCHITECTURE_V2.md cell.",
+          "refusal_note": "KEYED PER CLAUSE. `disband_unit.refused` -- the subject is no army, the actor does not hold it, or at `write` the effect declined (a unit the army lacks, a doctrine step with no unit under strength).",
+          "source": "ED-IN-0306 (`registers/editorial_ledger_in.jsonl`), phase 2; B22.21 and B22.26 (`14_VERBS_MILITARY_C` Edits 4-5, `14_VERBS_MILITARY_D` Edits 3-5); `modules/mass_battle/armyrecord.py`"
         },
         {
           "verb": "discharge_troops",
           "public": false,
+          "difficulty": "routine",
+          "difficulty_note": "B22.21, B22.26 (14-VM-C Edit 5, 14-VM-D Edit 4): `routine`, PLUS the obstacle terms the source names (`muster_difficulty`, `cohort_resents`, `larder_short`, `half_under_arms`, `arrears`, `on_foreign_ground`, `drill_difficulty`, `no_training_place`, `influx_exceeds_body`, `body_raw`, `body_experienced`, `many_fields`, `undisciplined`) and the leverage levels (`cohort_committed`, `footing_war`, `levy`, `disciplined`): EVERY ONE SHIPS ABSENT -- none is a member of OBS \u00a72's closed roster (`rosters.yaml: obstacle_terms`) or a named source of `advantage_sources`, and U1 (B22.01's design) names them. The control is `routine` alone, read by the draw only (`task_draw_arm` `on`). [ASSUMPTION; medium; Jordan to correct; revert: `plain`]",
+          "capability": "command",
+          "capability_note": "B22.21, B22.26 (D-U1-07): the skill the commander's pool is rolled on is the row's own `capability: command` cell (`descriptor_registry.yaml: capabilities`, B19.70), not a `verb_capability` line. [ASSUMPTION; medium; Jordan to correct; revert: `none`, which rolls the untrained `pool_default`]",
           "stratum": "uncontested_material",
           "eligibility": [
             "remit:dispatch"
           ],
           "eligibility_note": "B21.59 (`06_FA_levy_through_the_seat_B` edit 2): as `recruit` -- sending men home is the seat's exercise over the ground they live on (`state/gate.py::may_levy`, asked in `_eff_discharge_troops`).",
           "beneficiary": "none",
-          "brute": "own",
-          "brute_note": "as `form_unit`",
-          "governing_note": "B05.25 (`proposals/2026-11-13-verb-governing-attributes.md` \u00a72) [ASSUMPTION; medium; Jordan to correct at BA1.13].",
+          "governing": [
+            "attr.social.charisma",
+            "attr.mind.acuity"
+          ],
+          "governing_note": "B05.25 (`proposals/2026-11-13-verb-governing-attributes.md` \u00a72) [ASSUMPTION; medium; Jordan to correct at BA1.13]: Charisma primary and a mind attribute secondary, `command`'s (A-59; Jordan directive 2026-06-02).",
           "beneficiary_note": "an army is a record the actor holds, and no carrier the Candidate holds benefits from a muster roll.",
-          "requires": "the subject is an army record, and the actor holds it -- the commander's standing",
+          "referent_class": "Record.army",
+          "referent_class_note": "14-VM-C, 14-VM-D (B22.21, B22.26): FORMED ONLY ON AN `army` RECORD THE PERSON HOLDS -- `records_held_for_holding_rows` stamps it (`HOLDING_RECORD_KINDS` derives `army` off this cell: its `kind: army` existence beside `held_by`), and `opening_set` keeps a held Record only where his own `content:` claim is of the asked kind. The act carries no command: it is the doctrine's step (`armyrecord.step`), drawn on his `command` and stepped by the band; a spoken command is a hand-built act's payload. REVERT: delete this column; the row is hand-built only, as before.",
+          "requires": "the subject is an army record the actor holds, and the army's state asks the act",
           "requires_typed": {
             "all": [
               {
                 "form": "existence",
                 "of": "subject",
-                "kind": "army"
+                "kind": "army",
+                "conjunct": "army"
               },
               {
                 "form": "relation",
                 "of": "subject",
-                "relation": "held_by"
+                "relation": "held_by",
+                "conjunct": "command"
               }
             ]
           },
-          "requires_typed_note": "ED-IN-0306 phase 2: `build`'s cell for `build`'s reasons, with `kind: army` for `kind: works` -- the subject is an army record (`rosters.yaml: record_kinds`), and the actor holds it (the maker's standing: the commander is whoever minted it, or was `give`n it). WHAT THE COMMAND SAYS (the cohort, the troop type, the count, a unit's name and tactics) IS THE ACT'S PAYLOAD, NOT AN OPERAND: the operand vocabulary is closed at eight (`rosters.yaml: requires_operands`) and none of them names a unit, so no person-side formation can bind it. The verb is reached by a hand-built act, which is what the menu (`harness/play_surface.py`) builds; `Fixtures withheld_verbs` keeps `opening_set` from forming it for anybody.",
+          "requires_typed_note": "14-VM-C Edit 4, 14-VM-D Edit 3 (shape (a): flat columns; G-04: the army-state stem the row is asked (`rosters.yaml: army_asks`) is NOT a typed conjunct -- a clause carries no waiver for a spoken command, which may exceed the doctrine): the subject is an army record (`kind: army`, conjunct `army`) and the actor holds it (conjunct `command`, the commander's standing). The stem is asked at formation, from his own ledger, and by the effect for a payload-less act, which the fold refuses under `write`; its read rides the Event as an Observation `(army, <stem>:<actor>, bool)` and is deposited to the actor, so a commander who learned the army has nothing for the act to do does not form it again until he learns otherwise (REM-29's limit applies).",
           "writes": [
             "Record.subject_matter"
           ],
-          "writes_note": "ED-IN-0306 phase 5: `loop/effects_army.py::_eff_discharge_troops` SENDS HOME trained, unassigned troops of one cohort and type (`armyrecord.discharge`): they leave the army and stop counting against the cohort's cap. Troops in a unit are released or the unit disbanded first.",
+          "writes_note": "14-VM-C Edit 4: `loop/effects_army.py::_eff_discharge_troops` SENDS HOME troops through `armyrecord.apply`, `share` the band's `task_fraction`; a failed draw writes nothing and emits `discharge.balked`. A payload naming `cohort`, `troop_type` and `count` is one spoken command, bounded by the cap alone; none is the doctrine's step (what the army holds over its target, a cohort the seat may no longer levy sent home whole). [ASSUMPTION; medium; Jordan to correct; revert: the flat write.]",
           "emits": [
             "army.discharged"
           ],
-          "emits_on_refusal": [
-            "discharge_troops.refused"
-          ],
+          "emits_on_refusal": {
+            "eligibility": [
+              "discharge_troops.unauthorized"
+            ],
+            "army": [
+              "discharge_troops.refused"
+            ],
+            "command": [
+              "discharge_troops.refused"
+            ],
+            "write": [
+              "discharge_troops.refused"
+            ],
+            "sequence": [
+              "discharge_troops.refused"
+            ],
+            "draw": [
+              "discharge.balked"
+            ]
+          },
+          "draw_note": "B22.21, B22.26 (18-A item 4; A-81): the `draw` clause's Event reports a LOST DRAW, not a refusal (04 \u00a7C.4) -- emitted at the Failure band once `task_draw_arm` is `on`, with no write, witnessed by the commander and the cohort or officers the act names at the muster rung; its durable write is the Event and the claims WITNESS deposits of it. Kept out of the refusal union (`data/verbs.py::VerbRow.draw_kinds`).",
           "grade": "assumption",
-          "grade_note": "ED-IN-0306 (Jordan, 2026-10-28): the army record is ruled; the verb, its magnitudes and its refusals are phase 2's. No ARCHITECTURE_V2.md cell.",
-          "refusal_note": "FLAT. Refusal conditions: the act names no seat that licenses it, or the seat is not the army's faction's or does not reach where the cohort lives (`may_levy`, B21.59); the subject is no army, or the actor does not command it (the cell, and the effect's own faction check); the payload discharges more troops than the cohort has trained and unassigned (the effect's decline, `modules/mass_battle/armyrecord.py`'s ValueError).",
-          "source": "ED-IN-0306 (`registers/editorial_ledger_in.jsonl`), phase 2; `modules/mass_battle/armyrecord.py`, `modules/mass_battle/troop_types/recruitment.py`"
+          "grade_note": "ED-IN-0306 (Jordan, 2026-10-28): the army record is ruled; the verb, its magnitudes and its refusals are phase 2's, its draw and its doctrine step B22's (`14_VERBS_MILITARY_C`, `_D`). No ARCHITECTURE_V2.md cell.",
+          "refusal_note": "KEYED PER CLAUSE, `recruit`'s. `discharge_troops.unauthorized` -- no seat granting `dispatch` is exercised. `discharge_troops.refused` -- the subject is no army or the actor does not hold it, or at `write` the effect declined (a count over what is trained and unassigned, a cohort the seat may not levy, a doctrine step with no surplus).",
+          "source": "ED-IN-0306 (`registers/editorial_ledger_in.jsonl`), phase 2; B22.21 and B22.26 (`14_VERBS_MILITARY_C` Edits 4-5, `14_VERBS_MILITARY_D` Edits 3-5); `modules/mass_battle/armyrecord.py`"
         },
         {
           "verb": "order_unit",
           "public": false,
+          "difficulty": "routine",
+          "difficulty_note": "B22.21, B22.26 (14-VM-C Edit 5, 14-VM-D Edit 4): `routine`, PLUS the obstacle terms the source names (`muster_difficulty`, `cohort_resents`, `larder_short`, `half_under_arms`, `arrears`, `on_foreign_ground`, `drill_difficulty`, `no_training_place`, `influx_exceeds_body`, `body_raw`, `body_experienced`, `many_fields`, `undisciplined`) and the leverage levels (`cohort_committed`, `footing_war`, `levy`, `disciplined`): EVERY ONE SHIPS ABSENT -- none is a member of OBS \u00a72's closed roster (`rosters.yaml: obstacle_terms`) or a named source of `advantage_sources`, and U1 (B22.01's design) names them. The control is `routine` alone, read by the draw only (`task_draw_arm` `on`). [ASSUMPTION; medium; Jordan to correct; revert: `plain`]",
+          "capability": "command",
+          "capability_note": "B22.21, B22.26 (D-U1-07): the skill the commander's pool is rolled on is the row's own `capability: command` cell (`descriptor_registry.yaml: capabilities`, B19.70), not a `verb_capability` line. [ASSUMPTION; medium; Jordan to correct; revert: `none`, which rolls the untrained `pool_default`]",
           "stratum": "uncontested_material",
           "eligibility": [
             "own"
           ],
           "beneficiary": "none",
-          "brute": "own",
-          "brute_note": "his own army record; whether it is obeyed in the field is the field's order-friction draw on `command` (A-59 (1))",
-          "governing_note": "B05.25 (`proposals/2026-11-13-verb-governing-attributes.md` \u00a72) [ASSUMPTION; medium; Jordan to correct at BA1.13].",
+          "governing": [
+            "attr.social.charisma",
+            "attr.mind.acuity"
+          ],
+          "governing_note": "B05.25 (`proposals/2026-11-13-verb-governing-attributes.md` \u00a72) [ASSUMPTION; medium; Jordan to correct at BA1.13]: Charisma primary and a mind attribute secondary, `command`'s (A-59; Jordan directive 2026-06-02). Whether the order is obeyed in the field is the field's own obedience draw on `command` (A-59 (1)).",
           "beneficiary_note": "an army is a record the actor holds, and no carrier the Candidate holds benefits from a muster roll.",
-          "requires": "the subject is an army record, and the actor holds it -- the commander's standing",
+          "referent_class": "Record.army",
+          "referent_class_note": "14-VM-C, 14-VM-D (B22.21, B22.26): FORMED ONLY ON AN `army` RECORD THE PERSON HOLDS -- `records_held_for_holding_rows` stamps it (`HOLDING_RECORD_KINDS` derives `army` off this cell: its `kind: army` existence beside `held_by`), and `opening_set` keeps a held Record only where his own `content:` claim is of the asked kind. The act carries no command: it is the doctrine's step (`armyrecord.step`), drawn on his `command` and stepped by the band; a spoken command is a hand-built act's payload. REVERT: delete this column; the row is hand-built only, as before.",
+          "requires": "the subject is an army record the actor holds, and the army's state asks the act",
           "requires_typed": {
             "all": [
               {
                 "form": "existence",
                 "of": "subject",
-                "kind": "army"
+                "kind": "army",
+                "conjunct": "army"
               },
               {
                 "form": "relation",
                 "of": "subject",
-                "relation": "held_by"
+                "relation": "held_by",
+                "conjunct": "command"
               }
             ]
           },
-          "requires_typed_note": "ED-IN-0306 phase 2: `build`'s cell for `build`'s reasons, with `kind: army` for `kind: works` -- the subject is an army record (`rosters.yaml: record_kinds`), and the actor holds it (the maker's standing: the commander is whoever minted it, or was `give`n it). WHAT THE COMMAND SAYS (the cohort, the troop type, the count, a unit's name and tactics) IS THE ACT'S PAYLOAD, NOT AN OPERAND: the operand vocabulary is closed at eight (`rosters.yaml: requires_operands`) and none of them names a unit, so no person-side formation can bind it. The verb is reached by a hand-built act, which is what the menu (`harness/play_surface.py`) builds; `Fixtures withheld_verbs` keeps `opening_set` from forming it for anybody.",
+          "requires_typed_note": "14-VM-C Edit 4, 14-VM-D Edit 3 (shape (a): flat columns; G-04: the army-state stem the row is asked (`rosters.yaml: army_asks`) is NOT a typed conjunct -- a clause carries no waiver for a spoken command, which may exceed the doctrine): the subject is an army record (`kind: army`, conjunct `army`) and the actor holds it (conjunct `command`, the commander's standing). The stem is asked at formation, from his own ledger, and by the effect for a payload-less act, which the fold refuses under `write`; its read rides the Event as an Observation `(army, <stem>:<actor>, bool)` and is deposited to the actor, so a commander who learned the army has nothing for the act to do does not form it again until he learns otherwise (REM-29's limit applies).",
           "writes": [
             "Record.subject_matter"
           ],
-          "writes_note": "ED-IN-0306: `loop/effects_army.py::_eff_order_unit` SETS a unit's role, posture, target and fall-back point (`armyrecord.order`), or the army's strategy (`armyrecord.set_strategy`); a field the payload leaves out is unchanged.",
+          "writes_note": "14-VM-D Edit 3: `loop/effects_army.py::_eff_order_unit` sets a unit's tactics through `armyrecord.apply` (`order`): the doctrine's step is, for each unit, the fields that differ from its doctrine row, and the army's footing the war wants; a Partial sets only the role and the posture of a unit, an Overwhelming clears `raw`. A failed draw writes nothing and emits `order.unheeded`. [ASSUMPTION; medium; Jordan to correct; revert: the flat write.]",
           "emits": [
             "army.ordered"
           ],
-          "emits_on_refusal": [
-            "order_unit.refused"
-          ],
+          "emits_on_refusal": {
+            "army": [
+              "order_unit.refused"
+            ],
+            "command": [
+              "order_unit.refused"
+            ],
+            "write": [
+              "order_unit.refused"
+            ],
+            "sequence": [
+              "order_unit.refused"
+            ],
+            "draw": [
+              "order.unheeded"
+            ]
+          },
+          "draw_note": "B22.21, B22.26 (18-A item 4; A-81): the `draw` clause's Event reports a LOST DRAW, not a refusal (04 \u00a7C.4) -- emitted at the Failure band once `task_draw_arm` is `on`, with no write, witnessed by the commander and the cohort or officers the act names at the muster rung; its durable write is the Event and the claims WITNESS deposits of it. Kept out of the refusal union (`data/verbs.py::VerbRow.draw_kinds`).",
           "grade": "assumption",
-          "grade_note": "ED-IN-0306 (Jordan, 2026-10-28): the army record is ruled; the verb, its magnitudes and its refusals are phase 2's. No ARCHITECTURE_V2.md cell.",
-          "refusal_note": "FLAT. Refusal conditions: the subject is no army, or the actor does not hold it (the cell); the payload names a unit the army lacks, or a role, posture, targeting, fall-back point or strategy outside its roster (the effect's decline, `modules/mass_battle/armyrecord.py`'s ValueError).",
-          "source": "ED-IN-0306 (`registers/editorial_ledger_in.jsonl`), phase 2; `modules/mass_battle/armyrecord.py`, `modules/mass_battle/troop_types/recruitment.py`"
+          "grade_note": "ED-IN-0306 (Jordan, 2026-10-28): the army record is ruled; the verb, its magnitudes and its refusals are phase 2's, its draw and its doctrine step B22's (`14_VERBS_MILITARY_C`, `_D`). No ARCHITECTURE_V2.md cell.",
+          "refusal_note": "KEYED PER CLAUSE. `order_unit.refused` -- the subject is no army, the actor does not hold it, or at `write` the effect declined (a unit the army lacks, a role, posture, targeting, fall-back, post, officer or strategy outside its roster, a doctrine step with nothing off doctrine).",
+          "source": "ED-IN-0306 (`registers/editorial_ledger_in.jsonl`), phase 2; B22.21 and B22.26 (`14_VERBS_MILITARY_C` Edits 4-5, `14_VERBS_MILITARY_D` Edits 3-5); `modules/mass_battle/armyrecord.py`"
         },
         {
           "verb": "transfer",
@@ -14789,7 +14987,8 @@
           "kind": "Record",
           "field": "subject_matter",
           "steps": [
-            "RES"
+            "RES",
+            "ENC"
           ],
           "class": "ACTS",
           "social": "true",

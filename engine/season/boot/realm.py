@@ -28,7 +28,7 @@ from ..queries.person_q import BOND_STEM, DUTY_TAKEN, HELD_BY_PREDICATE, SELF_ST
 from ..queries.world_q import (RESIDE_KIND, WORKS_KIND, ancestry, capacity, demanded, enclosing_territory, governing_hold,
                                home_of as home_of_q, landing_floor, members, subsistence_draw, treasury_above)
 from ..gaps import Forbidden, Unowned, Unspecified
-from ..data.fixtures import DEFAULT_FIXTURES, REALM_SWEEP, SITE_YIELD, endowment_for
+from ..data.fixtures import DEFAULT_FIXTURES, REALM_SWEEP, SITE_YIELD, endowment_for, training_for
 from ..data.rosters import (SEASONS_OF_YEAR, BODY_FACTION, CHANNEL_CLAIM_SOURCE, FACTION_BY_PROP, FACTION_CREED, FACTIONS, FOREIGN_CAST, FOREIGN_SEATS, OFFICES_BY_HOLDER,
                             OFFICES_SEATS, PURSUITS, ROLE_TEMPLATE_OF, RUNG_KINDS, SELF_BELIEVED, authored_remit,
                             faction_prop_id, load_yaml, refuse_a_titled_post_off_its_rung,
@@ -1581,7 +1581,7 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
     the realm is byte-identical to the build without it. [ASSUMPTION; medium; Jordan to correct (the six cards are D-19 content); revert: default `tensions=False`, and
     the realm hashes and 1-/2-season pins re-recorded.]
 
-    `fixtures` (None: `REALM_FIXTURES`, `field_provisioning` on, when `cap` is None -- the shipped realm; `DEFAULT_FIXTURES` when capped, a reduced harness realm whose
+    `fixtures` (None: `REALM_FIXTURES`, `DEFAULT_FIXTURES.sweep(*REALM_SWEEP)`, when `cap` is None -- the shipped realm; `DEFAULT_FIXTURES` when capped, a reduced harness realm whose
     treasuries are not the shipped ones) is the injection point of a sweep: `fixtures=DEFAULT_FIXTURES.sweep("generated_attribute_range", (2, 2))` builds the world H-856's control reads.
     `cast_attributes` (v10 CR-20) reads each cast row's `stats:` into `Person.attributes`
     (`data/cast.py::attributes_of`), over the sheet `state/carriers.py::generated_attributes` DRAWS (`Fixtures
@@ -1640,12 +1640,10 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
     exist, wearing a schema's clothes"*.
     """
     geo, ven = _load(GEOGRAPHY), _load(VENUES)
-    # B12b.47 (IN-52's flip, `H-241`, DEF-7): THE SHIPPED REALM FIELDS ITS TROOPS BOUNDED BY ITS TREASURY. `Fixtures.field_provisioning` stays False
-    # (every hand-built world, test, harness and case world reads the control and moves no pinned hash); the uncapped realm, which B12a stocks (the
-    # seat rung, `granary_seasons`) so that `SeasonDriver`'s B12b.24 refusal passes, reads `DEFAULT_FIXTURES.sweep(*REALM_SWEEP)`, which is `REALM_FIXTURES` (the one sweep, named once). A capped realm
-    # is a reduced harness realm whose treasuries are not the shipped ones (it would trip that refusal) and reads `DEFAULT_FIXTURES`; a caller that
-    # hands its own `fixtures` (a sweep, a control) is read as handed. [ASSUMPTION; medium; Jordan to correct; revert: `REALM_FIXTURES = DEFAULT_FIXTURES`.]
-    # LF-1 is REVERTIBLE (DEF-7).
+    # `H-241`, B22.36: THE SHIPPED REALM'S FIXTURES are `DEFAULT_FIXTURES.sweep(*REALM_SWEEP)` (`data/fixtures.py`, the one sweep, named once), which is
+    # `REALM_FIXTURES`; since B22.36 its one override is False (the levy decides a field's size, not the treasury's ration). A capped realm is a reduced
+    # harness realm whose treasuries are not the shipped ones and reads `DEFAULT_FIXTURES`; a caller that hands its own `fixtures` (a sweep, a control)
+    # is read as handed. [ASSUMPTION; medium; Jordan to correct; revert: `REALM_SWEEP = ("field_provisioning", True)`.]
     if fixtures is None:
         fixtures = DEFAULT_FIXTURES.sweep(*REALM_SWEEP) if cap is None else DEFAULT_FIXTURES
     w = World(seed, fixtures)
@@ -1844,6 +1842,13 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
         s_id = f"s_{_slug(sid)}_garrison"
         w.sites[s_id] = Site(s_id, settlement_rung_id(sid), "garrison",
                              condition=w.fixtures.get("condition_scale"))
+        # B22.17 (`07_SE_campaign_supply_and_muster` (f)): THE TRAINING SITES A SETTLEMENT OF THIS TYPE IS GIVEN, `training_for`'s answer under `training_mode` (none at `uniform`, the control; shipped is `ground`), at the full
+        # scale. ONE PLACE IS ONE THING (`U5b_MB_residue` §3): where the settlement's venue already carries the kind's name as a building (`b_s_014_barracks`), the Site stands at THAT building and takes
+        # the venue-Site id; else at the settlement, `s_<slug>_<kind>`.
+        for kind in training_for(w.fixtures, geo["settlements"][sid].get("type")):
+            venue = next((bid for bid, b in buildings_at[sid] if b["slug"] == kind), None)
+            s_id = f"s_{_slug(sid)}_{kind}" if venue is None else f"s_{_slug(sid)}_{kind}_{kind}"
+            w.sites[s_id] = Site(s_id, venue or settlement_rung_id(sid), kind, condition=w.fixtures.get("condition_scale"))
 
     # -- the wound (B12a.07; `wound=True` only) ---------------------------------------------------
     # One Site per province whose geography row carries a `wound:` (Askeheim, T15, at shipped content). Off, nothing here runs.
@@ -2535,4 +2540,9 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
         span = w.fixtures.get("generated_attribute_range")
         for p in w.persons.values():
             p.attributes = {**generated_attributes(w.world_seed, p.id, span), **(p.attributes or {})}
+    # B22.23 (`14_VERBS_MILITARY_C` Edit 7; `Fixtures armies_at_build`): THE ARMIES THE WORLD IS MADE WITH, the last step, through the fold: `off` (shipped) none, `empty` each faction's first waging leader's empty army,
+    # `mustered` the preset army raised and organised. A realm capped to a reduced cast seats whoever it seats, and the arm reads that.
+    if w.fixtures.get("armies_at_build") != "off":
+        from ..harness import army_presets      # inside: the harness folds acts through the loop, which reads this module
+        army_presets.install(w, organise=w.fixtures.get("armies_at_build") == "mustered")
     return w

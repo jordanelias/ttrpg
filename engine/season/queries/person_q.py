@@ -3268,6 +3268,14 @@ def belief_contradicts(p: Person, row: "VerbRow", subject: str, operands: dict,
                     binding_of(p.id if actor is None else actor, operands, via)).value is False
 
 
+def belief_denies(p: Person, subject: str, stem: str, weigh=None, tick: int = 0, decay: int = 0, fades: bool = False) -> bool:
+    """B22.21, B22.25 (`rosters.yaml: army_asks`): DOES `p`'S OWN LEDGER SAY THE ARMY-STATE STEM `stem` IS FALSE OF `subject`? `belief_contradicts`'s polarity and reader, for one named stem rather than the verb's typed cell
+    (G-04: the army stems are no typed conjunct): the newest claim of `(subject, "<stem>:<p>")` he holds, the Observation the Event of his own act deposited (`loop/effects_army.py`), reads `False`. No claim is no denial: a
+    commander who has not read the army forms the verb, and the fold refuses it if it has nothing to do."""
+    ledger = [c for c in p.ledger if present_confidence(c.confidence, c.when, tick, decay) > 0] if fades else p.ledger
+    return LedgerReader(ledger, weigh, tick=tick, decay=decay).read(subject, f"{stem}:{p.id}") is False
+
+
 def agreement(told: list[Claim], own: list[Claim], tick: int = 0, decay: int = 0) -> tuple:
     """§F4's `agreement`, DEFINED -- and defined over TWO CLAIM SETS, not over claims and
     convictions. Returns `(agreements, disagreements, paired_predicates)`.

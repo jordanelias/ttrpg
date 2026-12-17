@@ -16,7 +16,7 @@ instance of it. The order is: class, then loader, then baseline.
 
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, Optional
 
 from engine.dice_engine.dice_engine import MU_PER_DIE
 from engine.dice_engine.sigma_leverage import LEVEL_SIGMA
@@ -24,7 +24,7 @@ from engine.dice_engine.sigma_leverage import LEVEL_SIGMA
 from ..gaps import Forbidden, Ungraded, Unspecified
 from .arrangements import CONTEXT      # B51.01: the keys of `context.constitutions` are `default_constitution`'s arms
 from .geography import geography
-from .rosters import ARMY_VERBS, CRISIS_ARMS, DIFFICULTY_LEVELS, MORTAL_CAUSES, STANCE_MAX, roster, roster_list, roster_map, table
+from .rosters import CRISIS_ARMS, DIFFICULTY_LEVELS, MORTAL_CAUSES, STANCE_MAX, roster, roster_list, roster_map, table
 
 class Fixtures:
     """S42.2.1: never invent a constant. Inject it, declare it a harness fixture at
@@ -257,6 +257,32 @@ def _check_site_endowment(uniform, ground, override, kinds: set, settled: dict, 
             "settlement": {c: tuple(v) for c, v in override.items()}}
 
 
+def _load_training_endowment() -> dict:
+    """B22.17 (`07_SE_campaign_supply_and_muster` (f)): `rosters.yaml: training_endowment`, `{uniform: {type: [kind, ...]}, ground: {type: [kind, ...]}}`, the geography
+    file's settlement types read once (`data/geography.py`'s cache) for the check below."""
+    return _check_training_endowment({"uniform": roster_map("training_endowment", "uniform"), "ground": roster_map("training_endowment", "ground")},
+                                     set(roster("site_kinds")), {row.get("type") for row in (geography().get("settlements") or {}).values()})
+
+
+def _check_training_endowment(arms: dict, kinds: set, types: set) -> dict:
+    """`_load_training_endowment`'s refusals, with the table and the rosters passed in so a test can plant each one (`_check_site_endowment`'s precedent): a settlement type the
+    geography file does not use, and a site kind outside `site_kinds`, are FORBIDDEN (a table keyed past its own roster). An arm's table may be empty (`uniform` is). Returns the
+    validated copy, every list a tuple."""
+    for arm, table in arms.items():
+        if set(table) - types:
+            raise Forbidden(
+                f"training_endowment.{arm} names settlement type(s) the geography file does not use: {sorted(set(table) - types)}", "rosters.yaml",
+                needs="a settlement `type` of `valoria_geography_v30.yaml: settlements`, or drop the row",
+                law="S42.2.1 -- a table keyed past its own roster answers for a place nobody declared")
+        for kind_type, listed in table.items():
+            if not isinstance(listed, (list, tuple)) or set(listed) - kinds:
+                raise Forbidden(
+                    f"training_endowment.{arm}[{kind_type}] is {listed!r}: a list of `site_kinds` members", "rosters.yaml",
+                    needs="a list of site kinds, each a member of `site_kinds`",
+                    law="S42.2.1 -- a table keyed past its own roster answers for a kind nobody declared")
+    return {arm: {t: tuple(v) for t, v in table.items()} for arm, table in arms.items()}
+
+
 WEAR_RATES, BAND_FLOORS, SUBSISTENCE_WEIGHTS, SITE_YIELD = _load_matter_tables()
 CAPACITY_FLOORS = _load_capacity_floor()
 WORKS_COST = _load_works_cost()
@@ -275,6 +301,14 @@ def endowment_for(fixtures: "Fixtures", sid: str, territory: str) -> tuple:
     raise Forbidden(
         f"endowment_mode {mode!r} is no arm", "data/fixtures.py", needs="`uniform` (the control) or `ground`",
         law="CP-T08-02 -- an arm outside the two is refused, never read as the control")
+
+TRAINING_ENDOWMENT = _load_training_endowment()
+
+
+def training_for(fixtures: "Fixtures", settlement_type: Optional[str]) -> tuple:
+    """B22.17: THE ONE READER of `rosters.yaml: training_endowment` -- the training Site kinds a settlement of geography `type` is given at the world's making, one Site per entry,
+    `()` for a type with no row. `training_mode` `uniform` (the control) reads the `uniform` table (empty), `ground` the `ground` one."""
+    return TRAINING_ENDOWMENT[fixtures.get("training_mode")].get(settlement_type, ())
 
 # `H-424`'s CONTROL ARM (B05.21, T13 edit 1; B05.23): `Fixtures.difficulty_ob` below is the shipped arm -- the CALIBRATED one since B05.23,
 # 0 / 0.8 / 1.6 / 2.4 above the even line -- and this is the CONTROL, 0 / 1 / 2 / 3 (with an unopposed act's opposition at
@@ -842,6 +876,22 @@ DEFAULT_FIXTURES = Fixtures(
     # flip came from (`harbour` and `seam` at every settlement; the realm hash and Site ids of B12a.53's tree byte for byte). Revert: `uniform`.
     # [JUSTIFIED: engine/season/hole_register.yaml H-526 -- `site: Fixtures endowment_mode`, graded `assumption`; CP-T08-02 gives the arm and no territory's row, so the arm is injected and swept uniform (control) / ground (SHIPPED)]
     endowment_mode="ground",           # `H-526`, swept uniform (control) / ground (SHIPPED, B12a.54's flip)
+    # B22.17 (`07_SE_campaign_supply_and_muster` (f); R-SE-35): WHICH TRAINING SITES A SETTLEMENT IS GIVEN AT THE WORLD'S MAKING (`boot/realm.py::build_realm`'s mint, through `training_for`,
+    # which reads `rosters.yaml: training_endowment`). `uniform` (the control) gives none: today's realm, only `levy` can be raised; `ground` gives a fortress its barracks, so a fortress trains foot
+    # (`recruit_limit`). Its own dial, a control arm beside `endowment_mode`, and it ships `ground` (three barracks, B22.17: a declared mover). Closed (`CLOSED_ARMS`).
+    # [ASSUMPTION; medium; Jordan to correct; revert: `uniform`]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-1282 -- `site: Fixtures training_mode`, graded `assumption`; the arm ships `ground` (R04.c4/2, ruling: nothing ships turned off), `uniform` is the control]
+    training_mode="ground",            # `H-1282`, swept uniform (the control) / ground (SHIPPED) / ground with no row (the failure arm: nothing is planted)
+    # B22.23 (`14_VERBS_MILITARY_C` Edit 7; `04_MB_playable_field_scenario`'s one fixture): WHETHER, AND HOW FULL, THE ARMIES ARE AT THE WORLD'S MAKING (`boot/realm.py::build_realm`, through `harness/army_presets.py::install`).
+    # `off` (the control) holds none, so nobody forms an army verb; `empty` has each faction's first leader who may wage mint an EMPTY army through the fold, which its commander then raises and
+    # organises with the six verbs by his own choice; `mustered` is the whole preset army (`install`'s plan), the world-gen arm. Closed (`CLOSED_ARMS`).
+    # [ASSUMPTION; medium; Jordan to correct; revert: `off`]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-1283 -- `site: Fixtures armies_at_build`, graded `assumption`; B22.33 flips the arm to `mustered` (the source's own bullet maps `army_presets: on` to it): nothing ships turned off, and `off` is the control]
+    armies_at_build="mustered",        # `H-1283`, swept off (the control) / empty / mustered (SHIPPED, B22.33)
+    # B22.22 (`14_VERBS_MILITARY_C` Edit 6, A-15, A-78): HOW HARD AN ARMY NOBODY HOLDS FINDS IT TO HOLD TOGETHER, the obstacle of the one keyed draw `world_q._dispersed` takes each season it stands leaderless (`aftermath_band`: the
+    # pool is the season's, `pool_add` over no levels; the band's `task_fraction` is the share that holds, the rest go home). `None` is THE CONTROL: no army disperses. [ASSUMPTION; medium; Jordan to correct; revert: `None`]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-1284 -- `site: Fixtures leaderless_dispersal`, graded `assumption`; the source names the draw and the table and gives no figure, so the obstacle is injected and swept None / 0 / the shipped value / twice it]
+    leaderless_dispersal=0.5,          # `H-1284`, swept None (the control) / 0.0 / 0.5 (SHIPPED) / 1.0
     # B12a.51 (`07_SE_ground_and_granaries` §4 (b)): SEASONS OF THE EATEN-KIND DEFICIT A GRANARY RUNG STARTS WITH under `ground`
     # (`07_SE_treasury_granary_B`'s seed, B12a.52). `0` is THE CONTROL: no territory stock. B12a.55 FLIPPED IT to `4` (a declared HASH MOVER):
     # every settlement's first rung above it is stocked at world-gen with four seasons of the grain and salt its settlements lack, so no cohort
@@ -987,15 +1037,20 @@ DEFAULT_FIXTURES = Fixtures(
     # `_part5` §J.2]: `True` bounds each side's fielded troops by its treasury at the field's ration
     # (`modules/settlements/provision.py`) and debits what the field eats (`_eff_march`); `False` is the
     # CONTROL, THE CLASS DEFAULT -- every field is Σ weight, as before the feed. B12b.47 BUILT THE RATION'S KINDS (`field_ration_kinds`, below) and
-    # FLIPPED THE ARM IN THE SHIPPED REALM ONLY: `boot/realm.py::build_realm` reads `REALM_FIXTURES` when handed no fixtures and no cap. THE CLASS DEFAULT STAYS
-    # False because ON, the B12b.24 refusal fires at every world built with no stocked treasury (hand-built and case worlds), 350 reds in 35
-    # of the 58 test files that construct one (`hole_register.yaml` H-241's cite). LF-1 is REVERTIBLE (DEF-7; Jordan's 2026-10-16 wording
-    # differs): `REALM_FIXTURES = DEFAULT_FIXTURES`. Injection site: `REALM_FIXTURES`, read by `seam/wrappers/mass_battle.py::provision_input`.
-    field_provisioning=False,  # `H-241`, swept False (control, the class default) / True (SHIPPED: `REALM_FIXTURES`, the uncapped `build_realm`) / True on empty treasuries
+    # FLIPPED THE ARM IN THE SHIPPED REALM; B22.36 REVERTED THAT FLIP (`REALM_SWEEP` below sets False): the levy decides a field's size again. THE CLASS DEFAULT
+    # STAYS False because ON, the B12b.24 refusal fires at every world built with no stocked treasury (hand-built and case worlds), 350 reds in 35
+    # of the 58 test files that construct one (`hole_register.yaml` H-241's cite). Injection site: `REALM_SWEEP`/`REALM_FIXTURES`, read by `seam/wrappers/mass_battle.py::provision_input`.
+    field_provisioning=False,  # `H-241`, swept False (SHIPPED, the control, the class default) / True (the store-fed arm) / True on empty treasuries
+    # B22.16 (`07_SE_campaign_supply_and_muster` (d), (e); R-SE-34, `H-212`). A STANDING RATION: `True` feeds an army that stands on another faction's land (`world_q.away`) from the treasury of the
+    # march that took it there (`loop/matter.py`, `settlements.provision`, the field's own entry on the same stock) and takes its weight units off the cohort's own larder draw
+    # (`world_q._larder_parts`), so a head eats once; `False` (the control) is the larder as it was, the army fed by its cohort at home and by nobody abroad. B98.55 FLIPPED IT ON (a declared mover).
+    # [ASSUMPTION; medium; Jordan to correct; revert: `False`]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-212 -- `site: Fixtures standing_ration`, graded `assumption`; the source states the on arm and its conservation (a head eats once), and B98.55 turned it on]
+    standing_ration=True,     # `H-212`, swept False (the control) / True (SHIPPED, B98.55) / True on an empty treasury
     # U5d_SE §4 (`H-241`). WHICH OF THE LARDER'S KINDS A FIELD EATS: the ration the field reads (`world_q.field_ration`) is
     # `subsistence_weight` cut to the kinds listed here -- a kind bounds a field only if this lists it AND `subsistence_weight`
     # weights it. SHIPPED `("grain",)`: a grain-only treasury fields troops; `("grain", "salt")` is the larder's whole ration
-    # (a treasury short of salt fields nobody) and is the control. Read only under `field_provisioning`: OFF in a hand-built world, ON in the shipped (uncapped) realm.
+    # (a treasury short of salt fields nobody) and is the control. Read only under `field_provisioning`: OFF in a hand-built world and (B22.36) in the shipped realm.
     # [JUSTIFIED: engine/season/hole_register.yaml H-241 -- `site: Fixtures field_ration_kinds`, graded `assumption`; U5d_SE §4 ships the list at `["grain"]` and the source gives no other value]
     field_ration_kinds=("grain",),  # `H-241`, swept ("grain",) (SHIPPED) / ("grain", "salt") (the larder's whole ration, control)
     # B20.14 (SCN section G). WHAT A WON FIELD DOES AFTER IT: `withdraw` (SHIPPED) re-homes each routed defender who is not removed to the nearest rung his faction holds
@@ -1418,7 +1473,7 @@ DEFAULT_FIXTURES = Fixtures(
     # B26.13 (`14_VERBS_MATERIAL_E` §3): `reconstruct` LEAVES THE HOLD. Its winning bands deposit the conclusion to its maker (`loop/witness.py`, a `concluded:<kind>` claim in his
     # ledger, the act's product), and it forms only where his own ledger names a doer (`decision/options.py::opening_set` declines a subject with no conclusion), so no formed act is a
     # still scene. [ASSUMPTION; medium; Jordan to correct: a ledger deposit counts as the product B26.06's rule asks for; revert: add `reconstruct` back.]
-    withheld_verbs=(*ARMY_VERBS, "marshal", "surrender", "craft", "thread_read"),   # `H-156`, swept (*ARMY_VERBS, "marshal", "surrender", "craft", "thread_read") (SHIPPED, B26.13) / (*ARMY_VERBS, "marshal", "surrender", "craft", "reconstruct", "thread_read") (control: `reconstruct` held, B26.12's state) / ("destroy_record", *ARMY_VERBS, "marshal", "surrender", "craft", "reconstruct", "thread_read") (control: the burning held out, B26.09's state) / ("destroy_record", *ARMY_VERBS, "marshal", "surrender", "craft") (control: also the arm without the two inquiry rows, B26.06's predecessor); `marshal` (CP-T04-02, `H-361`), `surrender` (CP-T04-07) and `craft` (CP-T08-04, B12c.25: its cell reads UNKNOWN person-side, so it forms on every referent) ship withheld so the season is EQUAL at shipped, each flip a separate declared mover
+    withheld_verbs=("craft", "thread_read"),   # `H-156`, swept ("craft", "thread_read") (SHIPPED, B26.13; the army verbs, `marshal` and `surrender` left it at B22.23, B22.27, B22.34 of R04.c4/2) / ("craft",) / ("destroy_record", "craft", "reconstruct", "thread_read") (control: the burning held out, B26.09's state); `craft` (CP-T08-04, B12c.25: its cell reads UNKNOWN person-side, so it forms on every referent) ships withheld so the season is EQUAL at shipped, each flip a separate declared mover
     # `H-356` (v11 CR-55). HOW MANY SEASONS AFTER ITS OWN A DOCKET ITEM MAY BE HELD BEFORE MATTER LAPSES IT
     # (`matter.lapsed`, `loop/matter.py`; age read off the item's docketing Event or Date by
     # `queries/world_q.py::lapsing_items`, nothing stored). An item whose party has died, whose venue
@@ -2420,8 +2475,12 @@ ENTRY_DRAW_ARMS = ("off", "on")
 ENTRY_DRAW_ON = ENTRY_DRAW_ARMS[1]
 #: B23.05 (A-76 (B)): `parliament_reading`'s two arms, the shipped first (`bench` any working realm bench; `body` the Court Parliament's, H-90, unbuilt).
 PARLIAMENT_READINGS = ("bench", "body")
+#: B22.17: `training_mode`'s two arms, the control first (`uniform` plants no training Site; `ground` is `rosters.yaml: training_endowment`'s table).
+TRAINING_ARMS = ("uniform", "ground")
+#: B22.23: `armies_at_build`'s three arms, the control first (`off` holds no army; `empty` mints each faction's army empty; `mustered`, shipped from B22.33, is `army_presets.install`'s whole preset army).
+ARMIES_AT_BUILD_ARMS = ("off", "empty", "mustered")
 CLOSED_ARMS = {"default_constitution": CONSTITUTION_ARMS, "evidence_from": EVIDENCE_ARMS, "route_pricing": ROUTE_PRICING_ARMS, "road_hazard": ROAD_HAZARD_ARMS, "hunger_loss": HUNGER_LOSS_ARMS, "labour_mode": LABOUR_ARMS, "utter_content": UTTER_CONTENT_ARMS,
-               "entry_draw": ENTRY_DRAW_ARMS, "parliament_reading": PARLIAMENT_READINGS}
+               "entry_draw": ENTRY_DRAW_ARMS, "parliament_reading": PARLIAMENT_READINGS, "training_mode": TRAINING_ARMS, "armies_at_build": ARMIES_AT_BUILD_ARMS}
 #: B12b.44 (CR-22, `H-11`): `subsistence_weight`'s x1 arm, THE CONTROL, as `DIFFICULTY_OB_CONTROL` is `H-424`'s. The shipped x5 is `rosters.yaml`'s row;
 #: a test whose scenario is sized at grain 2, salt 1 plants this through `DEFAULT_FIXTURES.sweep("subsistence_weight", SUBSISTENCE_X1)`.
 SUBSISTENCE_X1 = {"grain": 2, "salt": 1}
@@ -2432,8 +2491,9 @@ DIFFICULTY_OB_ARMS = {"calibrated": DEFAULT_FIXTURES.get("difficulty_ob"), "cont
 #: B12b.47 (`H-241`, IN-52's flip): THE SHIPPED REALM'S FIXTURES, named once. `DEFAULT_FIXTURES` keeps `field_provisioning` False (every hand-built,
 #: test and case world reads the control); the uncapped `boot/realm.py::build_realm` reads this. Named here (after `CLOSED_ARMS`, which `sweep` reads)
 #: so that a reader of a shipped-realm snapshot (`state/world.py::decode`, whose default stays `DEFAULT_FIXTURES`) can hand the fixtures the snapshot
-#: was encoded under. [ASSUMPTION; medium; Jordan to correct; revert: `REALM_FIXTURES = DEFAULT_FIXTURES`]
-REALM_SWEEP = ("field_provisioning", True)    # the one override the shipped realm makes of the default (`build_realm` applies it to the module's `DEFAULT_FIXTURES` at call time, so a test that patches that name still steers the build)
+#: was encoded under. B22.36 (`H-241`, f5 D-19): THE LEVY DECIDES A FIELD'S SIZE AGAIN -- the one override is set to the class default, False, because at True a fought field's
+#: size was each side's own treasury over the ration (8 v 8 at every weight) and the King fielded 0. [ASSUMPTION; Jordan to correct; revert: `REALM_SWEEP = ("field_provisioning", True)`]
+REALM_SWEEP = ("field_provisioning", False)    # the one override the shipped realm makes of the default (`build_realm` applies it to the module's `DEFAULT_FIXTURES` at call time, so a test that patches that name still steers the build)
 REALM_FIXTURES = DEFAULT_FIXTURES.sweep(*REALM_SWEEP)
 #: the hand-built tests' control arm as a Fixtures value (`DEFAULT_FIXTURES` at the x1 per-head weights): one sweep, not one per test file.
 X1_FIXTURES = DEFAULT_FIXTURES.sweep("subsistence_weight", SUBSISTENCE_X1)

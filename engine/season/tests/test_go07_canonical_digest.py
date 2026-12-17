@@ -411,7 +411,7 @@ def test_the_shipped_realms_saved_game_resumes_without_the_client_naming_its_fix
     from ..data.fixtures import DEFAULT_FIXTURES
     from ..harness import scenarios as SC
     w = SC.SCENARIOS["life"].build(0)
-    assert w.fixtures is not DEFAULT_FIXTURES and w.fixtures.get("field_provisioning"), "the shipped realm is not built under REALM_FIXTURES"
+    assert w.fixtures is not DEFAULT_FIXTURES and w.fixtures.get("field_provisioning") is False, "the shipped realm is not built under REALM_FIXTURES (B22.36: the supply arm off)"
     got = SC.resume(encode(w, "life"), 0, person="p_npc_001")
     assert not isinstance(got, SnapshotRefused), repr(got)
     assert isinstance(decode(encode(w, "life")), SnapshotRefused), "the control: the default `decode` must still refuse a world built under other fixtures"

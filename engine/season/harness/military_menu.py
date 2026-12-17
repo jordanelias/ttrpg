@@ -33,7 +33,7 @@ import hashlib
 from dataclasses import dataclass
 from typing import Any, Callable, Optional
 
-from engine.substrate import battle_orders, composition
+from engine.substrate import battle_orders
 
 from ..data.rosters import ARMY_VERBS, FACTION_BY_PROP
 from ..data.verbs import VERB_TABLE
@@ -41,7 +41,6 @@ from ..decision.options import exercisable_seats
 from ..loop.effects_army import faction_officers
 from ..loop.effects_information import _army_mintable
 from ..queries import world_q
-from ..queries.inputs import ArmyOptionsQuery
 from ..queries.world_q import faction_holding, hold_force
 from ..state.carriers import Act
 from ..state.gate import may_levy
@@ -109,23 +108,15 @@ def _levy_seat(w, person: str, faction: str, cohort: Optional[str], verb: str = 
 
 
 def cohorts_raisable(w, person: str) -> tuple:
-    """`((cohort id, weight, {site kind: best condition}), ...)` for each cohort `person` may raise for the faction he commits to,
-    in id order -- the fact the module's `recruit_limit` needs about a place. A cohort is listed when the faction may raise it
-    (`world_q.raisable_by`) AND one of his seats may levy it (`state/gate.py::may_levy`, B21.59): the menu lists no row the fold
-    refuses for want of a seat."""
-    faction = faction_holding(w, person) if person in w.persons else None
-    if faction is None:
-        return ()
-    return tuple((p.id, p.weight, world_q.training_sites(w, p.id))
-                 for _id, p in sorted(w.persons.items())
-                 if p.is_cohort and p.weight > 1 and world_q.raisable_by(w, p.id, faction)
-                 and any(may_levy(w, person, s, p.id, faction) for s in _levy_seats(w, person)))
+    """`((cohort id, weight, {site kind: best condition}), ...)` for each cohort `person` may raise for the faction he commits to, in id order: `world_q.levy_cohorts`, the one owner (the
+    menu lists no row the fold refuses for want of a seat)."""
+    return world_q.levy_cohorts(w, person)
 
 
-def _empty_army(faction: str, strategy: str = "line") -> dict:
+def _empty_army(faction: str, strategy: str = "line", doctrine: str = "balanced") -> dict:
     """The content an army is minted with (`_army_mintable` checks it is well formed and empty). The key set is
-    `rosters.yaml: record_kinds.army`; `line` is the neutral strategy, which `order_unit` changes."""
-    return {"faction": faction, "strategy": strategy, "trained": (), "units": (), "commander_post": None}
+    `rosters.yaml: record_kinds.army`; `line` is the neutral strategy, which `order_unit` changes; the commander's `create_record` names the doctrine (B22.32: a key of `references/troops.yaml: doctrines`)."""
+    return {"faction": faction, "strategy": strategy, "trained": (), "units": (), "commander_post": None, "doctrine": doctrine, "footing": "peace"}
 
 
 def menu(w, actor: str) -> MilitaryMenu:
@@ -138,13 +129,11 @@ def menu(w, actor: str) -> MilitaryMenu:
     if rid is None:
         return MilitaryMenu(actor, faction, None, False, _army_mintable(w, actor, _empty_army(faction)))
     held = hold_force(w, rid)
-    rec = w.records[rid].subject_matter
+    rec = world_q.army_read(w, w.records[rid])[0]       # B22.05: the army as read this season (the men who came back, the struck), the Record's own at the shipped arm
     commands = held is not None and held.subject == actor
     if not commands:
         return MilitaryMenu(actor, faction, rid, False, False)
-    opts = composition.require(world_q.ARMY_OPTIONS)(
-        ArmyOptionsQuery(rec, cohorts_raisable(w, actor), w.fixtures.get("condition_scale"),
-                         world_q.other_army_records(w, rid)))
+    opts = world_q.army_state(w, rid, actor)
     roles = {t: r for t, r, _site in opts["troop_types"]}
     sfs = rec["units"]
     assign = tuple((sf["name"], c, n) for sf in sfs for c, t, n in rec["trained"] if t == sf["troop_type"])
@@ -162,7 +151,7 @@ def menu(w, actor: str) -> MilitaryMenu:
 
 def act_for(w, actor: str, verb: str, **payload: Any) -> Act:
     """The Act that gives one army command. `verb` is `create_record` (mint the faction's empty army; the payload may name its
-    `strategy`) or one of the six army verbs, whose payload is the command (`recruit`: cohort, troop_type, count;
+    `strategy` and its `doctrine`) or one of the six army verbs, whose payload is the command (`recruit`: cohort, troop_type, count;
     `form_unit`: name, troop_type, role?; `assign_troops`: name, cohort, count (negative releases); `order_unit`: name and
     any of role, posture, target, standing_orders (`((trigger, behaviour[, ally]), ...)` from `menu`'s `vocabulary`), post, officer (one of `menu`'s `officers`), or strategy alone, or
     `commander_post` alone (one of `menu`'s `commander_posts`); `disband_unit`: name; `discharge_troops`: cohort,
@@ -175,7 +164,7 @@ def act_for(w, actor: str, verb: str, **payload: Any) -> Act:
         while rid in w.records:                       # a dead holder's army is still a Record; never overwrite it
             rid += "_"
         body = {"record": rid, "kind": "army", "rung": home,
-                "subject_matter": _empty_army(faction, payload.get("strategy", "line"))}
+                "subject_matter": _empty_army(faction, payload.get("strategy", "line"), payload.get("doctrine", "balanced"))}
     elif verb in ARMY_VERBS:
         rid = world_q.army_of(w, faction)
         if rid is None:
@@ -197,10 +186,9 @@ def callback(w, select: Callable[[MilitaryMenu], list]) -> Callable[..., list]:
     for themselves. Build one per person and pass `{person id: callback(...)}`. The acts are cut to the person's scene
     budget (`ask_budget()`), since DELIBERATE raises on a return over it.
 
-    ⚠ NAMED LIMIT OF THE IN-SEASON PATH: DELIBERATE drops an act whose `(verb, subject)` an earlier round already realised
-    (`data/verbs.py::opportunity_key`), and an army verb's subject is the army, so a person can give each army verb ONCE
-    PER SEASON through a callback (one `recruit`, not one per cohort). The menu still lists every cohort. Bulk organising
-    is the fold's: hand-built acts between seasons (`harness/army_presets.py::install` does so)."""
+    ⚠ A SPOKEN COMMAND IS ONE OPPORTUNITY OF ITS OWN (B22.21: `data/verbs.py::opportunity_key` adds a digest of the payload's command keys, `rosters.yaml: army_command_keys`), so a person may give
+    several of them a season (one `recruit` per cohort); the doctrine's step, an act that names none, is once a season, and a command given twice is one.
+    """
     def cb(p: Any, v: Any, s: Any, ask_budget: Callable[[], int], auto: Callable[..., list]) -> list:
         return list(select(menu(w, p.id)))[:max(0, int(ask_budget()))]
     return cb

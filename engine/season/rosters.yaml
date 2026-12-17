@@ -212,13 +212,13 @@ rosters:
       # anchors on THAT PERSON and not on the cover's id (`state/attribution.py::cover_at_logging`); who acted is still the actor's.
       cover:        [terms, as]
       # (Jordan, 2026-10-28: a faction's army is an order-of-battle record, not only
-      # `PersonId[] at weight`): A FACTION'S ARMY. Its five keys (`commander_post`, 27A-3, last) are `modules/mass_battle/armyrecord.py::KEYS`
+      # `PersonId[] at weight`): A FACTION'S ARMY. Its seven keys (`commander_post`, 27A-3, then `doctrine` and `footing`, B22.18, last) are `modules/mass_battle/armyrecord.py::KEYS`
       # (`test_mass_battle_army_record.py` pins the two equal); that module owns what each key says and every
       # operation on it, and the four army verbs (`recruit`, `form_unit`, `assign_troops`, `order_unit`) call it
       # through the `mass_battle.army` composition row. MINTED by `create_record` (`kind: army`); CHANGED by the
       # four verbs, the one kind whose `subject_matter` is written after the mint (the `(Record, subject_matter)`
       # matrix row). Not a `record_sourced_operands` kind: an army answers no operand.
-      army:         [faction, strategy, trained, units, commander_post]
+      army:         [faction, strategy, trained, units, commander_post, doctrine, footing]
       # A STANDING CHALLENGE TO A DUEL (H-240 route (1)), minted by `challenge`
       # (`loop/effects_information.py::_eff_challenge`) into the challenger's hand. `terms` is whom it
       # challenges (`read_from`: the act's `subject`) and `to` the same person as its ADDRESSEE (so
@@ -238,12 +238,12 @@ rosters:
       # A STANDING ORDER (B10-12, `marshal`), minted by `marshal`
       # (`loop/effects_information.py::_eff_marshal`) into the marshal's hand through `_mint_document`, the one mint. `at`
       # is the settlement the order is read about (the side's place: the attacker's origin, the defender's target),
-      # `role` a `order_roles` member and `retreat_at` an `order_retreat_at` member. THREE KEYS, NOT THE HOME'S FIVE:
-      # `reserve` and `general` are dropped (`RESERVE_COMMIT_TURN` stays the module's). READ by
+      # and `retreat_at` an `order_retreat_at` member. TWO KEYS, NOT THE HOME'S FIVE: `reserve` and `general` are dropped (`RESERVE_COMMIT_TURN` stays the module's), and
+      # B22.32 drops `role` (H-361: a role moved a field against its orderer, and a unit's role is the army's, `armyrecord`'s `order_unit`). READ by
       # `seam/wrappers/mass_battle.py::field_input`, which picks per side the order whose holder edge is newest.
       # Not a `record_sourced_operands` kind: an order answers no operand. [ASSUMPTION; medium; Jordan to correct; revert:
       # add the omitted keys back with their home wiring.]
-      standing_order: [at, role, retreat_at]
+      standing_order: [at, retreat_at]
       # A BODY'S WRITTEN DECISION, HELD AS A DOCUMENT, as a council's resolution is (v11 CR-36, B21c.04). Minted by
       # `loop/effects_information.py::_eff_determine` through `_mint_document`, the one mint, under a `disposes: Record` row
       # (`parliamentary_debate`, `council_of_state`) at Overwhelming or Success, into the DETERMINING actor's hand (ED-IN-0292 (1)):
@@ -888,6 +888,9 @@ rosters:
       (`queries/world_q.py::fields_in_reach` over `field_defender`; `data/verbs.py::FIELD_CLASS`); occasion-only, so `places_named` never reaches `march`. `march` alone declares it.
       B22.30 (`14_VERBS_PHYSICAL_B` B2 [ASSUMPTION; medium; Jordan to correct; revert: drop the value; `raze` declares no class]): `Occupied` -- A TOWN THE ASKER'S SEAT OCCUPIES OR TOOK (`queries/world_q.py::towns_occupied` over `may_ruin`; `data/verbs.py::OCCUPIED_CLASS`),
       occasion-only; `raze` alone declares it.
+      B23.13 (BIND-E commit E1, `14_VERBS_BINDING_E_war_seats` [ASSUMPTION; medium; Jordan to correct; revert: drop the value; `marshal` declares `Rung` again]): `Front` -- A PLACE A
+      `march.declared` CLAIM IN THE ASKER'S OWN LEDGER NAMES WHERE HIS SIDE MAY FIGHT: the target is held by his seat's faction or the marching side (the claim's `doer`) is his seat's faction, within the
+      purview of a seat he holds granting `dispatch` (`queries/world_q.py::fronts_known`; `data/verbs.py::FRONT_CLASS`); occasion-only, `Field`'s shape. `marshal` alone declares it.
       `Held` (B23.17, H-229 limit 1 [ASSUMPTION: the name; medium; Jordan to correct; revert: drop the value, the `held` term in `queries/world_q.py::questions_for` and
       the `class_sourced` roster]): A RUNG THE ASKER HOLDS, every rung a live `hold` of his names (`state/gate.py::holdings_of`, the one owner; a man knows his own lands, so no
       ledger gate), stamped onto the question he answers, `Founder`'s shape (no collection; named by `data/verbs.py::HELD_CLASS`). No row declares it: `opening_set` offers
@@ -903,7 +906,7 @@ rosters:
       B38.84 (the design B38.51 D2 [ASSUMPTION; medium; Jordan to correct; revert: drop the value, the `restive` term and `riot`'s row]): `Restive` -- THE ONE PLACE A
       PERSON SHORT WHERE HE STANDS MAY RISE AT (`queries/world_q.py::riot_place`; `data/verbs.py::RESTIVE_CLASS`), what `riot` is formed on. Occasion-only and no collection: one stamp
       per (person, place), never the fan-out a `Rung` class would form over every rung a question carries.
-    values: [Office, Record, Rung, Site, Proposition, Person, Detainee, Enemy, Disputant, Holding, Founder, Target, Worn, Unfinished, Resented, Wounded, Needy, Larder, Market, Settlement, Haven, Field, Occupied, Complaint, Governor, Matter, Asker, Accusable, Held, Restive, Party, Restrained, Docketed, Paper, Damning, Warranted, Vantage]
+    values: [Office, Record, Rung, Site, Proposition, Person, Detainee, Enemy, Disputant, Holding, Founder, Target, Worn, Unfinished, Resented, Wounded, Needy, Larder, Market, Settlement, Haven, Field, Occupied, Front, Complaint, Governor, Matter, Asker, Accusable, Held, Restive, Party, Restrained, Docketed, Paper, Damning, Warranted, Vantage]
 
   occasion_only_classes:
     source: "v10 REM-21 (B10-05, AM-A-06's exclusion)"
@@ -934,8 +937,8 @@ rosters:
       `Detainee`, `Enemy`, `Disputant`, `Target` and `Accusable` are members because only their standing occasions
       (`detainees_held`, `enemies_heard`, `disputes_held`, `plot_targets`, `accusables_held`) stamp them: no collection is named so, so
       the own-referent term could never match them. `Worn`, `Unfinished`, `Resented` and `Wounded` (B12c.04) are members for the same reason, and `Needy` (B12c.12) and `Larder` (B12c.13), `Market` and `Settlement` (B12c.14).
-      `Restive` (B38.84) too: only the `restive` term stamps it.
-    values: [Office, Rung, Detainee, Enemy, Disputant, Target, Worn, Unfinished, Resented, Wounded, Needy, Larder, Market, Settlement, Haven, Field, Occupied, Accusable, Restive, Party, Restrained, Docketed, Paper, Damning, Warranted, Vantage]
+      `Restive` (B38.84) too: only the `restive` term stamps it. `Front` (B23.13) is a member as `Field` and `Occupied` are (B22.29, B22.30): only `fronts_known` stamps it [ASSUMPTION: basis the sibling classes; revert: leave it out of the roster].
+    values: [Office, Rung, Detainee, Enemy, Disputant, Target, Worn, Unfinished, Resented, Wounded, Needy, Larder, Market, Settlement, Haven, Field, Occupied, Front, Accusable, Restive, Party, Restrained, Docketed, Paper, Damning, Warranted, Vantage]
 
   question_own_classes:
     source: "v12 B25.03 (`14_VERBS_SOCIAL2_A` edits 1 and 3; the `Matter` class)"
@@ -1787,6 +1790,12 @@ rosters:
       create_record: {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
       # B28.05 (S1-D §2): letting a wrong go is drawn (shape (a): one mark, its factor the band's). Armed as every task row is [ASSUMPTION: the key -- basis: B07.01's rule, every task route carries it until B98].
       forgive:     {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
+      # B22.21, B22.26 (`14_VERBS_MILITARY_C`, `_D`; D-U1-07): the army's seven are drawn on the row's own `capability: command` cell (shape (a): one cell, the band scales or sets what lands). Armed as every task route is.
+      discharge_troops: {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
+      form_unit:       {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
+      assign_troops:   {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
+      disband_unit:    {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
+      order_unit:      {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
       # B28.08 (S1-D §4): giving one's word is drawn (shape (a): one edge, its `degree` the band). Armed as every task row is [ASSUMPTION: the key -- basis: B07.01's rule, every task route carries it until B98].
       commit:      {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
       # B28.09 (S1-B §3): drawing up a covenant is drawn (shape (a): one instrument, its `force` the band). Armed as every task row is [ASSUMPTION: the key -- basis: B07.01's rule, every task route carries it until B98].
@@ -1817,11 +1826,6 @@ rosters:
       comply:           {why: "`brute: own` -- the man's own going: he moves his own legs and no one else's (B21.57, A-24) [ASSUMPTION: the producer's sentence, 18-A gives none]"}
       petition:         {why: "filing; the addressee's answer is his act"}
       # `give` left this class at B28.02 (S1-B §1): the hand-over is drawn (`contests: "a standing"`), and a row is exactly one class.
-      form_unit:        {why: "a commander records a unit of his own army [ASSUMPTION: the producer's sentence, 18-A gives none]"}
-      assign_troops:    {why: "a commander records an assignment within his own army [ASSUMPTION: the producer's sentence, 18-A gives none]"}
-      disband_unit:     {why: "a commander records the end of a unit of his own army [ASSUMPTION: the producer's sentence, 18-A gives none]"}
-      discharge_troops: {why: "a commander records a discharge from his own army [ASSUMPTION: the producer's sentence, 18-A gives none]"}
-      order_unit:       {why: "a commander records an order to his own unit; the field resolves it [ASSUMPTION: the producer's sentence, 18-A gives none]"}
       # `forgive` left this class at B28.05 (S1-D §2): letting a wrong go is drawn (a `graded_tasks` route), and a row is exactly one class.
       # `tie` left this class at B25.19 (S2D edit 1, U-6): whether the bond takes is drawn (`contests: "a standing"`), and a row is exactly one class.
       knot:             {why: "declined; owned by the Thread lane (A-28, B35): the row writes `Tenure.since` and no effect opens it, so it never forms [ASSUMPTION: B25.19 reads the loader's refusal, `a row that writes ... and is in none of the classes`, and lists the declined `knot` here]"}
@@ -2823,6 +2827,22 @@ rosters:
       T17: [seam, seam]                 # northern mines
     settlement: {}                      # optional override, keyed by geography code (S-NNN)
 
+  training_endowment:
+    source: "proposals/2026-11-12-subsystem-audit-suite/proposals/07_SE_campaign_supply_and_muster.md §4 (f), §5 \"For (f)\", R-SE-35; U5b_MB_residue §3; ED-IN-0306"
+    row: H-1282
+    keys: [settlement types (the geography file's `type`), site_kinds]
+    note: >-
+      WHICH TRAINING SITES A SETTLEMENT IS GIVEN AT THE WORLD'S MAKING, keyed on the geography's settlement `type` (`data/fixtures.py::training_for` is the one reader;
+      `boot/realm.py::build_realm`'s mint the one minter), one Site per entry, at the full condition scale. `uniform` is the control, today's realm: no training Site
+      (`{}`), so only `levy`, which needs none, can be raised; `ground` is the arm, read when `Fixtures.training_mode` is `ground`: a fortress trains foot. Where the
+      settlement's venue already carries the Site's kind as a building (`venues.yaml`: `b_s_014_barracks`, `b_s_007_barracks`), the Site stands at THAT building (one place is
+      one thing, `U5b_MB_residue` §3), else at the settlement. The loader (`data/fixtures.py::_check_training_endowment`) refuses a type no settlement of the geography file has
+      and a kind outside `site_kinds`. The `ground` rows are [ASSUMPTION; medium; Jordan to correct; revert: `{}`] and the flip is its own declared mover.
+    uniform: {}                          # the control: today's realm, no training Site
+    ground:                              # [ASSUMPTION; medium; Jordan to correct; revert: {}]
+      Fortress:      [barracks]
+      Fortress-City: [barracks]
+
   subsistence_weight:
     source: "`H-11` — *the subsistence formula over an OPEN MatterKind registry*. ARCHITECTURE_V2.md's default: *draw from the containing rung's stores, scaled by weight*."
     row: H-11
@@ -3508,18 +3528,11 @@ rosters:
       # loader admits the kind by derivation (`data/verbs.py::_load_terms_sourced`).
       commit: [dispensation, petition]
 
-  # v11 CP-T04-02: THE TWO CLOSED SETS OF A STANDING ORDER. NO `values:` -- the members ARE the mass-battle
-  # module's (`modules/mass_battle/massbattle.py::ORDER_ROLES`, `config.ROLE_SPEC`'s names, and `ORDER_RETREAT_AT`), cooked
-  # by `tools/export_battle_orders.py` into `engine/engine_params/battle_orders.json` and read through
-  # `engine/substrate/battle_orders.py`. A role is added to `ROLE_SPEC`, never here. `role` ranges over the WHOLE set, not
-  # a troop type's menu: a standing order is the commander's, so it is not gated by `registry.role_allowed`
-  # (`H-361`). [ASSUMPTION; medium; Jordan to correct; revert: gate `role` on `registry.role_allowed` for the line's
-  # stand-in troop type.]
-  order_roles:
-    source: "CP-T04-02 (B10-12), `modules/mass_battle/config.py::ROLE_SPEC`"
-    open: false
-    ordered: true
-    from_battle_orders: roles
+  # v11 CP-T04-02: THE CLOSED SET OF A STANDING ORDER'S RETREAT POINT. NO `values:` -- the members ARE the mass-battle
+  # module's (`modules/mass_battle/massbattle.py::ORDER_RETREAT_AT`), cooked by `tools/export_battle_orders.py` into
+  # `engine/engine_params/battle_orders.json` and read through `engine/substrate/battle_orders.py`. B22.32 (H-361): the order's `role` set left the season
+  # (a roster of the module's whole `ROLE_SPEC` fanned `marshal` forty-five ways, and a role outside the infantry menu moved a field against its orderer);
+  # the module still exports its vocabulary for the port.
   order_retreat_at:
     source: "CP-T04-02 (B10-12), `modules/mass_battle/massbattle.py::ORDER_RETREAT_AT`; consumed by CP-T04-03"
     open: false
@@ -3568,19 +3581,19 @@ rosters:
   choice_sourced:
     source: >-
       v11 CP-T04-02 (B10-12): `decision/options.py::operand_bags` *"ranges `role` and `retreat_at` over their closed
-      sets, or no NPC marshals"*, after `confer`'s `to` (a known person) and `train`'s vocation (`vocation_sourced`).
+      sets, or no NPC marshals"* (B22.32: `retreat_at` alone), after `confer`'s `to` (a known person) and `train`'s vocation (`vocation_sourced`).
     note: >-
       WHICH VERBS CARRY A CHOICE, AND OVER WHICH PAYLOAD KEYS -- `verb: [key, ...]`. A verb named here forms ONE bag
-      per COMBINATION of its keys' closed sets (`data/verbs.py::CHOICE_RANGES`: `role` is `order_roles`, `retreat_at`
+      per COMBINATION of its keys' closed sets (`data/verbs.py::CHOICE_RANGES`: `retreat_at`
       is `order_retreat_at`), each value riding on the act's payload under its own name. ⚠ THE KEYS ARE NOT
       `requires_operands` MEMBERS and a cell never binds them: the closed operand vocabulary stays closed (`challenge`'s
       `stakes` is the precedent for a payload key the effect reads). ⚠ THE CHOOSER IS CONTENT-BLIND UNTIL A CELL IS AUTHORED: Candidates
       score on `(verb, subject)` (`decision/choose.py`), so the fan is a draw among equally scored orders, not a judgement of
       which role suits the field. CONTENT ENTERS AT ONE PLACE, `tables.alignment`'s optional `choices:` block (B10.56, shipped absent):
-      a cell there on a key this table names scores that value in `score_terms`' `pursuit`, through the person's own axis weights. ⚠ THE FAN IS A COST, MEASURED AT ITS LANDING (`hole_register.yaml` `H-361`): 15 roles x 3
-      `retreat_at` values = 45 bags per settlement a marshal forms on. ONE LOADER, `data/verbs.py::CHOICE_SOURCED`,
+      a cell there on a key this table names scores that value in `score_terms`' `pursuit`, through the person's own axis weights. ⚠ THE FAN WAS A COST, MEASURED AT ITS LANDING (`hole_register.yaml` `H-361`): 15 roles x 3
+      `retreat_at` values = 45 bags per settlement a marshal formed on; B22.32 took the role out, so it is the three `retreat_at` values. ONE LOADER, `data/verbs.py::CHOICE_SOURCED`,
       refused at import for a verb the table lacks, a key without a range, or a key whose carrier the verb's row does not
-      write (`role`, `retreat_at`: `Record.exists`; `posture`: `Site.condition`). ⚠ A KEY WHOSE RANGE HAS ONE MEMBER IS NOT
+      write (`retreat_at`: `Record.exists`; `posture`: `Site.condition`). ⚠ A KEY WHOSE RANGE HAS ONE MEMBER IS NOT
       FANNED (`decision/options.py::_fanned_choices`): CP-T04-06's `march` ranges `posture` over `march_postures`, shipped
       `[storm]`, so no `march` Candidate carries a `posture` and the shipped season does not move.
       [ASSUMPTION; medium; Jordan to correct; revert: delete the row, and `marshal` forms one Candidate with no order.]
@@ -3621,7 +3634,7 @@ rosters:
       the challenger's; the duel's outcome stays the duel's draw. The carrier is the Record the row mints (`Record.exists`). [ASSUMPTION; medium; Jordan to correct; revert: delete the
       `challenge` line, and a computed challenge carries no stakes (`duel_terms`' `accept` line, `blood`).]
     values:
-      marshal: [role, retreat_at]
+      marshal: [retreat_at]
       march: [posture]
       tell: [said, in_confidence]
       lie: [said, in_confidence]
@@ -3897,11 +3910,37 @@ rosters:
       ED-IN-0306 phase 2 (Jordan, 2026-10-28: a faction's army is an order-of-battle record the season changes
       from a menu). `loop/effects_army.py` is their one body.
     note: >-
-      THE VERBS THAT CHANGE AN `army` RECORD, a list of verbs. `data/fixtures.py` adds each to `withheld_verbs`:
-      the command (a cohort, a troop type, a count, a unit's name and tactics) is the act's payload, the
-      operand vocabulary is closed at eight and none names it, so no Candidate could carry it and no person forms
-      one. Each must be a `verb_table.yaml` verb (`opening_set` refuses a withheld name the table lacks).
+      THE VERBS THAT CHANGE AN `army` RECORD, a list of verbs. A person who holds an army Record forms each on it
+      (B22.23, B22.27: they left `withheld_verbs`), and the act carries no command: it is the DOCTRINE'S STEP
+      (`armyrecord.step`), drawn on the holder's `command` and stepped by the band. A SPOKEN command (a cohort, a troop
+      type, a count, a unit's name and tactics) is the payload of an act built by hand (`harness/military_menu.py`), the
+      operand vocabulary being closed at eight with none of them. Each must be a `verb_table.yaml` verb.
     values: [recruit, form_unit, assign_troops, order_unit, disband_unit, discharge_troops]
+
+  army_command_keys:
+    source: "B22.21 item 4 (`14_VERBS_MILITARY_C` Edit 5): what a spoken army command names, the keys a payload carries that a doctrine step does not"
+    note: >-
+      THE PAYLOAD KEYS OF A SPOKEN ARMY COMMAND, a list. `data/verbs.py::act_key` and `opportunity_key` add a digest of them to an army verb's key, so a person may give several spoken commands a season
+      (a levy of one cohort and a levy of another are two opportunities); an act that names none is the doctrine's step, ONCE A SEASON (MB R-17's disposition). One list for the six verbs: a key a
+      verb does not read is refused by the module.
+    values: [cohort, troop_type, count, name, role, posture, target, standing_orders, post, officer, depth, width, strategy, commander_post, footing, doctrine]
+
+  army_asks:
+    source: "B22.21, B22.25 (`14_VERBS_MILITARY_C` Edit 4, `_D` Edit 2; G-04 `audits/25_GROUNDING_ENGINE.md`)"
+    note: >-
+      WHICH STEM EACH ARMY VERB IS ASKED OF THE ARMY AT FORMATION, `{verb: stem}`, the stems `data/requires.py::ARMY_STATE_STEMS`. A person forms the verb on an army he holds only unless his OWN ledger says the stem is
+      false of it (`decision/options.py::opening_set`: `person_q.belief_denies`, `belief_contradicts`'s polarity: no belief is no decline) -- a commander who raised the army to its doctrine, and learned it from the Event that
+      said so (`(army, "muster_room:<actor>", False)` on `Event.observed`, deposited to the actor), does not call the levy again, nor form a unit he knows none is wanted. NOT A TYPED CONJUNCT (G-04): a typed
+      clause carries no waiver for a spoken command, which may exceed the doctrine; the effect asks the same stem of a payload-less act (the module's step has nothing to do: `army_state`) and refuses it under
+      `write`. ONE LOADER, `data/verbs.py::ARMY_ASKS`, refused at import for a verb that is no army verb or a stem that is none of `ARMY_STATE_STEMS`.
+      [ASSUMPTION; medium; Jordan to correct; revert: empty `values`, and a payload-less army act is formed every season it is open and refused in the fold]
+    values:
+      recruit: muster_room
+      discharge_troops: surplus
+      form_unit: unformed
+      assign_troops: unassigned
+      disband_unit: understrength
+      order_unit: off_doctrine
 
   cohort_moves:
     source: >-
@@ -6424,17 +6463,17 @@ tables:
     # 0.0); what is no longer lawful is a verb nobody considered.
     uncelled:
       recruit: >-
-        ED-IN-0306 phase 2: NOT CELLED BY THE PRODUCER (`covenant`'s reason, above), and no person forms it (`Fixtures withheld_verbs`): it is a menu command on the army record, whose alignment lean nothing yet reads. It scores 0.0 on every axis. Revert: the seven cells, IN-08's method.
+        ED-IN-0306 phase 2: NOT CELLED BY THE PRODUCER (`covenant`'s reason, above), and a person forms it only on an army he holds (B22.23, B22.27): it is a command on the army record, whose alignment lean nothing yet reads. It scores 0.0 on every axis. Revert: the seven cells, IN-08's method.
       form_unit: >-
-        ED-IN-0306 phase 2: NOT CELLED BY THE PRODUCER (`covenant`'s reason, above), and no person forms it (`Fixtures withheld_verbs`): it is a menu command on the army record, whose alignment lean nothing yet reads. It scores 0.0 on every axis. Revert: the seven cells, IN-08's method.
+        ED-IN-0306 phase 2: NOT CELLED BY THE PRODUCER (`covenant`'s reason, above), and a person forms it only on an army he holds (B22.23, B22.27): it is a command on the army record, whose alignment lean nothing yet reads. It scores 0.0 on every axis. Revert: the seven cells, IN-08's method.
       assign_troops: >-
-        ED-IN-0306 phase 2: NOT CELLED BY THE PRODUCER (`covenant`'s reason, above), and no person forms it (`Fixtures withheld_verbs`): it is a menu command on the army record, whose alignment lean nothing yet reads. It scores 0.0 on every axis. Revert: the seven cells, IN-08's method.
+        ED-IN-0306 phase 2: NOT CELLED BY THE PRODUCER (`covenant`'s reason, above), and a person forms it only on an army he holds (B22.23, B22.27): it is a command on the army record, whose alignment lean nothing yet reads. It scores 0.0 on every axis. Revert: the seven cells, IN-08's method.
       order_unit: >-
-        ED-IN-0306 phase 2: NOT CELLED BY THE PRODUCER (`covenant`'s reason, above), and no person forms it (`Fixtures withheld_verbs`): it is a menu command on the army record, whose alignment lean nothing yet reads. It scores 0.0 on every axis. Revert: the seven cells, IN-08's method.
+        ED-IN-0306 phase 2: NOT CELLED BY THE PRODUCER (`covenant`'s reason, above), and a person forms it only on an army he holds (B22.23, B22.27): it is a command on the army record, whose alignment lean nothing yet reads. It scores 0.0 on every axis. Revert: the seven cells, IN-08's method.
       disband_unit: >-
-        ED-IN-0306 phase 2: NOT CELLED BY THE PRODUCER (`covenant`'s reason, above), and no person forms it (`Fixtures withheld_verbs`): it is a menu command on the army record, whose alignment lean nothing yet reads. It scores 0.0 on every axis. Revert: the seven cells, IN-08's method.
+        ED-IN-0306 phase 2: NOT CELLED BY THE PRODUCER (`covenant`'s reason, above), and a person forms it only on an army he holds (B22.23, B22.27): it is a command on the army record, whose alignment lean nothing yet reads. It scores 0.0 on every axis. Revert: the seven cells, IN-08's method.
       discharge_troops: >-
-        ED-IN-0306 phase 2: NOT CELLED BY THE PRODUCER (`covenant`'s reason, above), and no person forms it (`Fixtures withheld_verbs`): it is a menu command on the army record, whose alignment lean nothing yet reads. It scores 0.0 on every axis. Revert: the seven cells, IN-08's method.
+        ED-IN-0306 phase 2: NOT CELLED BY THE PRODUCER (`covenant`'s reason, above), and a person forms it only on an army he holds (B22.23, B22.27): it is a command on the army record, whose alignment lean nothing yet reads. It scores 0.0 on every axis. Revert: the seven cells, IN-08's method.
       covenant: >-
         v9 IN-12 step 7: NOT CELLED BY THE PRODUCER -- authoring an alignment cell is a judgment the
         build position does not own (the plan's CLAUDE.md §0 note on IN-08's cells), and #453 §9.2

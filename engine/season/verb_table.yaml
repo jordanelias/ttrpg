@@ -442,7 +442,8 @@ verbs:
     admits_unsaid_note: "v12 B26.07 (`14_VERBS_MATERIAL_D` §2): THE `holds` CONJUNCT IS WHAT A COMPUTED ACT WRITES FROM -- named, so `decision/options.py::opening_set` copies the writer's `said` onto the Candidate and declines a subject he holds nothing about; the act then mints an `account` (`_eff_create_record`). AN ACT CARRYING NO `said` (a hand-built one: a `works`, an `army`, a plain `text`) is ADMITTED by the cell's other conjuncts (`VerbRow.admitting_cell`, read by `loop/resolve.py::_admits`) as before B26.07, but it is now DRAWN like every `create_record` (the row is a graded task: `task_draw_arm` on, `draw: record.spoiled`): the army mint of `harness/army_presets.py` and any hand-built mint folded at shipped fixtures can come out `record.spoiled` (a mint folded under `flat_fold_fixtures` is not drawn) -- G-02: no `any:` combinator. The row text gates the waiver on a declared `kind`; it is read here as no `said`, since every hand-built act in the tree carries none and several declare no kind. [ASSUMPTION; medium; Jordan to correct; revert: drop this column and the `holds` conjunct.]"
     requires_typed_note: "B26.07 adds the named `holds` conjunct (above). B10.60 (`proposals/02_CHAR_offer_what_can_be_done.md` edit 3; [ASSUMPTION; medium; Jordan to correct; revert: drop this cell and the refusal kind, which restores `requires: —` and `emits_on_refusal: []`): `fight`'s `individual` conjunct of `actor`, on a row that had no cell. A population's heavy moves are petition, migrate, work, tend, comply or refuse and riot (A-56), and keeping its own books is none of them. WORLD-ONLY in the fold (`Person.is_cohort`) and the actor's own state at formation (`queries/person_q.py::OwnStateReader`, B10.59), so a cohort forms none and a hand-built cohort act is refused with the row's one kind (`create_record.refused`)."
     writes:      ["Record.exists", "Record.stages"]
-    emits:       ["record.created"]
+    emits:       ["record.created", "record.taken_up"]
+    emits_note:  "B22.22 (`14_VERBS_MILITARY_C` Edit 6): `record.created` is the mint's; `record.taken_up` is the one a leader earns by `kind: army` when an army of his faction stands UNHELD (its commander fell): he opens his `hold` on it instead of minting a second, and its men are what `world_q.army_read` says is left (`loop/effects_information.py::_eff_create_record`). Each act earns one of the two."
     emits_on_refusal:
       holds:       ["create_record.refused"]
       individual:  ["create_record.refused"]
@@ -1558,11 +1559,11 @@ verbs:
     contests:    "a field"
     writes:
       Declared:  []
-      Won:       ["Person.body", "Person.stance", "Tenure.until", "Tenure.since", "Person.travel_leg", "Rung.stores", "Rung.stores"]
-      Lost:      ["Person.body", "Person.stance", "Rung.stores", "Rung.stores"]
+      Won:       ["Person.body", "Person.stance", "Tenure.until", "Tenure.since", "Person.travel_leg", "Rung.stores", "Rung.stores", "Record.subject_matter"]
+      Lost:      ["Person.body", "Person.stance", "Rung.stores", "Rung.stores", "Record.subject_matter"]
       Unopposed: ["Tenure.until", "Tenure.since", "Person.travel_leg"]
       Invested:  ["Site.condition"]
-      Drawn:     ["Person.body", "Rung.stores", "Rung.stores"]
+      Drawn:     ["Person.body", "Rung.stores", "Rung.stores", "Record.subject_matter"]
     writes_provision_note: "v9 IN-52 (the levy-to-field feed, [ASSUMPTION LF-3, delegated-ruled]): `Won` and `Lost` gain `Rung.stores` ONCE PER SIDE, `requisition`'s ×2 shape -- a fought field eats its ration from the attacker's treasury (the rung of `Act.via`'s office) and the defender's (the nearest held rung at or above the target), `settlements.provision`'s `consumed`, debited by `_eff_march` last, after the casualties and the arrival. Both pairs are check-only (the effect runs once, on `Person.body`). `Unopposed` fights no field and eats nothing. While `field_provisioning` is off (OFF in a hand-built world, ON in the shipped (uncapped) realm) the entry consumes nothing and no store moves; the pairs are still gated, as every declared pair is. Revert: delete both pairs from both bands."
     writes_note: "v9 IN-13 (#453 §10.4 step 8, THE ARRIVAL): `Won` and `Unopposed` add `move`'s three pairs -- every claimant's live `contain` closes (`Tenure.until`), one opens to the destination (`Tenure.since`), and the destination is appended to his `Person.travel_leg` -- through `move`'s one journey body (`loop/effects_migration.py::_relocate`, keyed on the mover), at ENCOUNTER (`write_matrix.yaml`'s three `ENC` cells, M4's precedent). The gate admits the marcher's own legs as `T-m` and every other claimant's under `muster` (`state/gate.py::may_muster`: the seat granted `dispatch`, the claimant committed to its faction). `Lost` is unchanged -- a routed army stays at its origin (#453 R-7, [ASSUMPTION; medium; Jordan to correct]). No `hold` is written on any band: a won field moves presence, never title (#453 R-6, β). CP-T04-06 (B10-12, AM-C-11): `Invested` writes `(Site, condition)` ALONE -- under the `besiege` posture (`march_postures`) an OPPOSED march fights no field, relocates nobody and hurts nobody, and `loop/effects_combat.py::_eff_march` lowers each garrison Site in the target's subtree by `condition -= _fall(w, site)` (`loop/effects_economy.py`, `sabotage`'s one formula) WRITTEN DIRECTLY through the gate: wear staged through `World.stage` at ENCOUNTER is never applied (`loop/encounter.py` has no `take_staged`; the accumulator is RESOLVE-scoped). No accumulator, no fixture, no ratio. No `travel_leg` is written: a besieger makes no journey. An unopposed `besiege` is `Unopposed`, as a storm would be. A band whose subtree holds no garrison with condition to lose writes nothing and declines to `march.refused`. Revert: delete the `Invested` band."
     writes_grade_note: "M4 (`ED-IN-0279` clause (a)), Jordan's ruling on the second open clause: a loss writes \"casualties only, decrease in morale, and a grudge token\" -- nothing else, and nothing specified for the winner. `Won`/`Lost` here are the ATTACKER's own outcome (`seam/ladder.py::field_degree`), so `_eff_march` reads which SIDE actually lost from `resolution.result`'s `parties` and writes there -- the defenders on `Won`, the attacker's own claimants on `Lost`. CR-24 (`field_winner_casualties`, `H-360`, shipped `engine`): the winners take their own engine casualties on `body` only, each at his own side's or subunit's survivor ratio -- no stance row, no morale hit, and a winner is not a loser (`touched`); `off` is the field as it was. `Declared` writes nothing: it is RESOLVE's own deferral fold (`loop/resolve.py::_contest`). ⚠ SINCE v9 IN-13 an unopposed march, which has no losing side to write on, writes the ARRIVAL (`writes_note`), as `Won` does beside its casualties. v9 IN-52: the ration debit on `Won`/`Lost` (`writes_provision_note`) is not a loss effect: both sides of a fought field eat (LF-2/LF-3, delegated-ruled, `_part5` section J.2), and the sentences above govern casualties, morale and the grudge token: nothing specified for the winner, and CR-24 gives the winner a `body` casualty only. B17.01 (A-67, A-68, A-70, A-80, A-81): `Drawn` is the band of a field in which both sides are out (routed or conceded) or neither is (`seam/ladder.py::field_degree`): every band names its durable write, and `Drawn`'s is each side's `body`, scaled by its own side's (or own subunit's) share exactly as a winner's is (`field_casualty_model`), the ration debit as on `Won` and `Lost`, and `field.drawn` told to those present. No stance row is written (nobody lost), nobody is relocated (each army stands at its station: the aggressor where the march began, the defender at its own base, so there is no journey to write), and the fatigue half of A-69 is `27_MB_E`'s write (B22)."
@@ -1593,8 +1594,8 @@ verbs:
     governing:   [attr.mind.acuity, attr.social.charisma]
     governing_note: "B05.25 (`proposals/2026-11-13-verb-governing-attributes.md` §2) [ASSUMPTION; medium; Jordan to correct at BA1.13]."
     beneficiary_note: "`march`'s column: the marshal's own line is the one he orders, so the order is for his gain; the Record is minted into his hand and is no operand's beneficiary."
-    referent_class: Rung
-    referent_class_note: "v11 CP-T04-02: FORMED ONLY ON A `Rung`-CLASSED REFERENT, `march`'s class and so `march`'s stamps (`queries/world_q.py::places_named`, `larders_in_purview`, `matters_awaiting`): `subject` binds the place through the unchanged referent rule. The class is shared, so a seat granting `dispatch` is offered the same Rungs for both verbs and the fold disposes (`marshal.unauthorized`: the exercised seat's purview must reach the place). [ASSUMPTION; medium; Jordan to correct; revert: drop this row, `standing_order`, `choice_sourced` and the field read, and the field is fought as it was.]"
+    referent_class: Front
+    referent_class_note: "B23.13 (BIND-E commit E1, `14_VERBS_BINDING_E_war_seats`): FORMED ONLY ON A `Front`-CLASSED REFERENT -- a place a `march.declared` claim in the asker's own ledger names where his side may fight (`queries/world_q.py::fronts_known`: the target is held by his seat's faction or the marching side is, within the purview of a seat he holds granting `dispatch`), stamped by a standing occasion and occasion-only (`rosters.yaml: occasion_only_classes`). Under the `Rung` class it formed on every place a question carried (v11 CP-T04-02), so a seat granting `dispatch` was offered a standing order for ground nobody was fighting over. The fold's `authority` clause is unchanged (`marshal.unauthorized`: the exercised seat's purview must reach the place) and `fronts_known` filters on the same purview, so it never offers a place the fold would refuse. [ASSUMPTION; medium; Jordan to correct; revert: `referent_class: Rung`, drop `FRONT_CLASS` and the `front` term in `queries/world_q.py::questions_for`.]"
     requires:    "the exercised seat's purview reaches the subject, a settlement"
     requires_typed:
       form:      basis
@@ -3194,180 +3195,248 @@ verbs:
     source:      "v9 IN-12 step 9 (`workplans/valoria_master_workplan_v9_part5.md`), on #453 (`proposals/2026-10-03-verb-coverage-and-gap-fill.md`) §9.4 `:1943-1968`"
   - verb:        "recruit"
     public:      false
-    difficulty:  "plain"
-    difficulty_note: "B07.01 (18-A, The resolution, decided, 3): `plain`, 18-A's default where the owning verb lane has stated no level; read by the draw only (`task_draw_arm` `on`)."
-    capability:  "none"
-    capability_note: "B07.01 (workplan v12 B07-task-draw UNDECIDED (11) (iv)) [ASSUMPTION; Jordan to correct]: no skill of `descriptor_registry.yaml: capabilities` (argue, arms, copying, inquiry, law) covers `recruit`, so the draw rolls the untrained `pool_default` (`seam/wrappers/pool.py::faculty`) until a skill is defined for it."
+    difficulty:  "routine"
+    difficulty_note: "B22.21, B22.26 (14-VM-C Edit 5, 14-VM-D Edit 4): `routine`, PLUS the obstacle terms the source names (`muster_difficulty`, `cohort_resents`, `larder_short`, `half_under_arms`, `arrears`, `on_foreign_ground`, `drill_difficulty`, `no_training_place`, `influx_exceeds_body`, `body_raw`, `body_experienced`, `many_fields`, `undisciplined`) and the leverage levels (`cohort_committed`, `footing_war`, `levy`, `disciplined`): EVERY ONE SHIPS ABSENT -- none is a member of OBS §2's closed roster (`rosters.yaml: obstacle_terms`) or a named source of `advantage_sources`, and U1 (B22.01's design) names them. The control is `routine` alone, read by the draw only (`task_draw_arm` `on`). [ASSUMPTION; medium; Jordan to correct; revert: `plain`]"
+    capability:  "command"
+    capability_note: "B22.21, B22.26 (D-U1-07): the skill the commander's pool is rolled on is the row's own `capability: command` cell (`descriptor_registry.yaml: capabilities`, B19.70), not a `verb_capability` line. [ASSUMPTION; medium; Jordan to correct; revert: `none`, which rolls the untrained `pool_default`]"
     stratum:     "uncontested_material"
     eligibility: ["remit:dispatch"]
-    eligibility_note: "B21.59 (`06_FA_levy_through_the_seat_B` edit 2; ED-IN-0256 (4)): men are levied THROUGH A SEAT, as `march` is ordered through one: the act names the seat it is exercised through (`Act.via`), whose grant carries the muster act; `state/gate.py::may_levy` asks the rest in the effect (its faction, and its purview over where the cohort lives). The actor must also hold the army Record (the typed cell below)."
+    eligibility_note: "B21.59 (`06_FA_levy_through_the_seat_B` edit 2; ED-IN-0256 (4)): men are levied THROUGH A SEAT, as `march` is ordered through one: the act names the seat it is exercised through (`Act.via`), whose grant carries the muster act; `state/gate.py::may_levy` asks the rest in the effect (its faction, and its purview over where the cohort lives)."
     beneficiary: "none"
-    governing:   [attr.social.charisma, attr.social.grace]
-    governing_note: "B05.25 (`proposals/2026-11-13-verb-governing-attributes.md` §2) [ASSUMPTION; medium; Jordan to correct at BA1.13]."
+    governing:   [attr.social.charisma, attr.mind.acuity]
+    governing_note: "B05.25 (`proposals/2026-11-13-verb-governing-attributes.md` §2) [ASSUMPTION; medium; Jordan to correct at BA1.13]: Charisma primary and a mind attribute secondary, `command`'s (A-59; Jordan directive 2026-06-02)."
     beneficiary_note: "an army is a record the actor holds, and no carrier the Candidate holds benefits from a muster roll."
-    requires:    "the subject is an army record, and the actor holds it -- the commander's standing"
+    referent_class: Record.army
+    referent_class_note: "14-VM-C, 14-VM-D (B22.21, B22.26): FORMED ONLY ON AN `army` RECORD THE PERSON HOLDS -- `records_held_for_holding_rows` stamps it (`HOLDING_RECORD_KINDS` derives `army` off this cell: its `kind: army` existence beside `held_by`), and `opening_set` keeps a held Record only where his own `content:` claim is of the asked kind. The act carries no command: it is the doctrine's step (`armyrecord.step`), drawn on his `command` and stepped by the band; a spoken command is a hand-built act's payload. REVERT: delete this column; the row is hand-built only, as before."
+    requires:    "the subject is an army record the actor holds, and the army's state asks the act"
     requires_typed:
       all:
         - form:      existence
           of:        subject
           kind:      army
-          conjunct:  exists
+          conjunct:  army
         - form:      relation
           of:        subject
           relation:  held_by
-          conjunct:  held
-    requires_typed_note: "ED-IN-0306 phase 2: `build`'s cell for `build`'s reasons, with `kind: army` for `kind: works` -- the subject is an army record (`rosters.yaml: record_kinds`), and the actor holds it (the maker's standing: the commander is whoever minted it, or was `give`n it). WHAT THE COMMAND SAYS (the cohort, the troop type, the count, a unit's name and tactics) IS THE ACT'S PAYLOAD, NOT AN OPERAND: the operand vocabulary is closed at eight (`rosters.yaml: requires_operands`) and none of them names a unit, so no person-side formation can bind it. The verb is reached by a hand-built act, which is what the menu (`harness/play_surface.py`) builds; `Fixtures withheld_verbs` keeps `opening_set` from forming it for anybody."
+          conjunct:  command
+    requires_typed_note: "14-VM-C Edit 4, 14-VM-D Edit 3 (shape (a): flat columns; G-04: the army-state stem the row is asked (`rosters.yaml: army_asks`) is NOT a typed conjunct -- a clause carries no waiver for a spoken command, which may exceed the doctrine): the subject is an army record (`kind: army`, conjunct `army`) and the actor holds it (conjunct `command`, the commander's standing). The stem is asked at formation, from his own ledger, and by the effect for a payload-less act, which the fold refuses under `write`; its read rides the Event as an Observation `(army, <stem>:<actor>, bool)` and is deposited to the actor, so a commander who learned the army has nothing for the act to do does not form it again until he learns otherwise (REM-29's limit applies)."
     writes:      ["Record.subject_matter"]
-    writes_note: "ED-IN-0306: `loop/effects_army.py::_eff_recruit` RAISES `count` troops of `troop_type` from the cohort Person the payload names, into the army's trained pool. The most it may raise is `troop_types/recruitment.py::recruit_limit` for that cohort's weight and the best training Site of the type's kind in its residence's subtree (`world_q.training_sites`). The one write is `Record.subject_matter`, check-only beside the `entity` shape the effect names (the army record)."
+    writes_note: "14-VM-C Edit 4: `loop/effects_army.py::_eff_recruit` RAISES troops on the army's `subject_matter` through `armyrecord.apply`, `share` the band's `task_fraction` (1, 1, 0.5; a failed draw writes nothing and emits `levy.shirked`). A payload naming `cohort`, `troop_type` and `count` is one spoken levy, bounded by the cohort's cap and Sites (`troop_types/recruitment.py::recruit_limit`); none is the doctrine's step (`armyrecord.step`: the army's target less what it holds, from the cohorts the seat may levy, `world_q.army_state`). [ASSUMPTION; medium; Jordan to correct; revert: the flat write without the draw.]"
     emits:       ["army.recruited"]
     emits_on_refusal:
-      eligibility: ["recruit.refused"]
-      exists:      ["recruit.refused"]
-      held:        ["recruit.refused"]
-      write:       ["recruit.refused"]
-      draw:        ["recruit.failed"]
+      eligibility: ["recruit.unauthorized"]
+      army: ["recruit.refused"]
+      command: ["recruit.refused"]
+      write: ["recruit.refused"]
       sequence:    ["recruit.refused"]
-    draw_note:   "B07.01 (18-A item 4; A-81): the `draw` clause's Event reports a LOST DRAW, not a refusal (04 §C.4: a refusal is a precondition failed, a loss an outcome that went against you) -- emitted at the Failure band once `task_draw_arm` is `on` (B07.05), with no typed write; its durable write is the Event and the claims WITNESS deposits of it. Kept out of the refusal union (`data/verbs.py::VerbRow.draw_kinds`)."
+      draw:        ["levy.shirked"]
+    draw_note:   "B22.21, B22.26 (18-A item 4; A-81): the `draw` clause's Event reports a LOST DRAW, not a refusal (04 §C.4) -- emitted at the Failure band once `task_draw_arm` is `on`, with no write, witnessed by the commander and the cohort or officers the act names at the muster rung; its durable write is the Event and the claims WITNESS deposits of it. Kept out of the refusal union (`data/verbs.py::VerbRow.draw_kinds`)."
     grade:       "assumption"
-    grade_note:  "ED-IN-0306 (Jordan, 2026-10-28): the army record is ruled; the verb, its magnitudes and its refusals are phase 2's. No ARCHITECTURE_V2.md cell."
-    refusal_note: "FLAT. Refusal conditions: the act names no seat that licenses it (`via` is not a seat the actor sits in whose grant carries `dispatch`), or the seat is not the army's faction's or does not reach where the cohort lives (`may_levy`); the subject is no army, or the actor does not hold it (the cell); the payload names no cohort of the army's faction, no known troop type, or a count above `recruit_limit` for the cohort's population and training sites (the effect's decline, `modules/mass_battle/armyrecord.py`'s ValueError)."
-    source:      "ED-IN-0306 (`registers/editorial_ledger_in.jsonl`), phase 2; `modules/mass_battle/armyrecord.py`, `modules/mass_battle/troop_types/recruitment.py`"
+    grade_note:  "ED-IN-0306 (Jordan, 2026-10-28): the army record is ruled; the verb, its magnitudes and its refusals are phase 2's, its draw and its doctrine step B22's (`14_VERBS_MILITARY_C`, `_D`). No ARCHITECTURE_V2.md cell."
+    refusal_note: "KEYED PER CLAUSE. `recruit.unauthorized` -- the SEAT, at `eligibility`: no seat granting `dispatch` is exercised. `recruit.refused` -- the WORLD: the subject is no army (`army`), the actor does not hold it (`command`), or at `write` the effect declined: a payload the module refuses (an unknown kind, a count over the cap), a cohort the seat may not levy (`may_levy`), or a doctrine step with nothing to raise (the army has no room: `muster_room`, G-04)."
+    source:      "ED-IN-0306 (`registers/editorial_ledger_in.jsonl`), phase 2; B22.21 and B22.26 (`14_VERBS_MILITARY_C` Edits 4-5, `14_VERBS_MILITARY_D` Edits 3-5); `modules/mass_battle/armyrecord.py`"
   - verb:        "form_unit"
     public:      false
+    difficulty:  "routine"
+    difficulty_note: "B22.21, B22.26 (14-VM-C Edit 5, 14-VM-D Edit 4): `routine`, PLUS the obstacle terms the source names (`muster_difficulty`, `cohort_resents`, `larder_short`, `half_under_arms`, `arrears`, `on_foreign_ground`, `drill_difficulty`, `no_training_place`, `influx_exceeds_body`, `body_raw`, `body_experienced`, `many_fields`, `undisciplined`) and the leverage levels (`cohort_committed`, `footing_war`, `levy`, `disciplined`): EVERY ONE SHIPS ABSENT -- none is a member of OBS §2's closed roster (`rosters.yaml: obstacle_terms`) or a named source of `advantage_sources`, and U1 (B22.01's design) names them. The control is `routine` alone, read by the draw only (`task_draw_arm` `on`). [ASSUMPTION; medium; Jordan to correct; revert: `plain`]"
+    capability:  "command"
+    capability_note: "B22.21, B22.26 (D-U1-07): the skill the commander's pool is rolled on is the row's own `capability: command` cell (`descriptor_registry.yaml: capabilities`, B19.70), not a `verb_capability` line. [ASSUMPTION; medium; Jordan to correct; revert: `none`, which rolls the untrained `pool_default`]"
     stratum:     "uncontested_material"
     eligibility: ["own"]
     beneficiary: "none"
-    brute:       "own"
-    brute_note:  "his own army record"
-    governing_note: "B05.25 (`proposals/2026-11-13-verb-governing-attributes.md` §2) [ASSUMPTION; medium; Jordan to correct at BA1.13]."
+    governing:   [attr.social.charisma, attr.mind.acuity]
+    governing_note: "B05.25 (`proposals/2026-11-13-verb-governing-attributes.md` §2) [ASSUMPTION; medium; Jordan to correct at BA1.13]: Charisma primary and a mind attribute secondary, `command`'s (A-59; Jordan directive 2026-06-02)."
     beneficiary_note: "an army is a record the actor holds, and no carrier the Candidate holds benefits from a muster roll."
-    requires:    "the subject is an army record, and the actor holds it -- the commander's standing"
+    referent_class: Record.army
+    referent_class_note: "14-VM-C, 14-VM-D (B22.21, B22.26): FORMED ONLY ON AN `army` RECORD THE PERSON HOLDS -- `records_held_for_holding_rows` stamps it (`HOLDING_RECORD_KINDS` derives `army` off this cell: its `kind: army` existence beside `held_by`), and `opening_set` keeps a held Record only where his own `content:` claim is of the asked kind. The act carries no command: it is the doctrine's step (`armyrecord.step`), drawn on his `command` and stepped by the band; a spoken command is a hand-built act's payload. REVERT: delete this column; the row is hand-built only, as before."
+    requires:    "the subject is an army record the actor holds, and the army's state asks the act"
     requires_typed:
       all:
         - form:      existence
           of:        subject
           kind:      army
+          conjunct:  army
         - form:      relation
           of:        subject
           relation:  held_by
-    requires_typed_note: "ED-IN-0306 phase 2: `build`'s cell for `build`'s reasons, with `kind: army` for `kind: works` -- the subject is an army record (`rosters.yaml: record_kinds`), and the actor holds it (the maker's standing: the commander is whoever minted it, or was `give`n it). WHAT THE COMMAND SAYS (the cohort, the troop type, the count, a unit's name and tactics) IS THE ACT'S PAYLOAD, NOT AN OPERAND: the operand vocabulary is closed at eight (`rosters.yaml: requires_operands`) and none of them names a unit, so no person-side formation can bind it. The verb is reached by a hand-built act, which is what the menu (`harness/play_surface.py`) builds; `Fixtures withheld_verbs` keeps `opening_set` from forming it for anybody."
+          conjunct:  command
+    requires_typed_note: "14-VM-C Edit 4, 14-VM-D Edit 3 (shape (a): flat columns; G-04: the army-state stem the row is asked (`rosters.yaml: army_asks`) is NOT a typed conjunct -- a clause carries no waiver for a spoken command, which may exceed the doctrine): the subject is an army record (`kind: army`, conjunct `army`) and the actor holds it (conjunct `command`, the commander's standing). The stem is asked at formation, from his own ledger, and by the effect for a payload-less act, which the fold refuses under `write`; its read rides the Event as an Observation `(army, <stem>:<actor>, bool)` and is deposited to the actor, so a commander who learned the army has nothing for the act to do does not form it again until he learns otherwise (REM-29's limit applies)."
     writes:      ["Record.subject_matter"]
-    writes_note: "ED-IN-0306: `loop/effects_army.py::_eff_form_unit` ADDS an empty named unit of a troop type to the army (`armyrecord.form`)."
+    writes_note: "14-VM-D Edit 3: `loop/effects_army.py::_eff_form_unit` forms units through `armyrecord.apply` (`form`): the doctrine's step is one unit per kind of trained troop that has none, a spoken command one named unit; `args['band']` makes a Partial's unit raw (one step less steady, `references/troops.yaml: drill`). A failed draw writes nothing and emits `unit.unformed`. [ASSUMPTION; medium; Jordan to correct; revert: the flat write.]"
     emits:       ["army.formed"]
-    emits_on_refusal: ["form_unit.refused"]
+    emits_on_refusal:
+      army: ["form_unit.refused"]
+      command: ["form_unit.refused"]
+      write: ["form_unit.refused"]
+      sequence:    ["form_unit.refused"]
+      draw:        ["unit.unformed"]
+    draw_note:   "B22.21, B22.26 (18-A item 4; A-81): the `draw` clause's Event reports a LOST DRAW, not a refusal (04 §C.4) -- emitted at the Failure band once `task_draw_arm` is `on`, with no write, witnessed by the commander and the cohort or officers the act names at the muster rung; its durable write is the Event and the claims WITNESS deposits of it. Kept out of the refusal union (`data/verbs.py::VerbRow.draw_kinds`)."
     grade:       "assumption"
-    grade_note:  "ED-IN-0306 (Jordan, 2026-10-28): the army record is ruled; the verb, its magnitudes and its refusals are phase 2's. No ARCHITECTURE_V2.md cell."
-    refusal_note: "FLAT. Refusal conditions: the subject is no army, or the actor does not hold it (the cell); the payload names an unknown troop type, a duplicate name, a role outside the type's menu, or a twelfth unit (the effect's decline, `modules/mass_battle/armyrecord.py`'s ValueError)."
-    source:      "ED-IN-0306 (`registers/editorial_ledger_in.jsonl`), phase 2; `modules/mass_battle/armyrecord.py`, `modules/mass_battle/troop_types/recruitment.py`"
+    grade_note:  "ED-IN-0306 (Jordan, 2026-10-28): the army record is ruled; the verb, its magnitudes and its refusals are phase 2's, its draw and its doctrine step B22's (`14_VERBS_MILITARY_C`, `_D`). No ARCHITECTURE_V2.md cell."
+    refusal_note: "KEYED PER CLAUSE. `form_unit.refused` -- the subject is no army, the actor does not hold it, or at `write` the effect declined (an unknown troop type, a duplicate name, a role outside the type's menu, a twelfth unit, a doctrine step with nothing to form)."
+    source:      "ED-IN-0306 (`registers/editorial_ledger_in.jsonl`), phase 2; B22.21 and B22.26 (`14_VERBS_MILITARY_C` Edits 4-5, `14_VERBS_MILITARY_D` Edits 3-5); `modules/mass_battle/armyrecord.py`"
   - verb:        "assign_troops"
     public:      false
+    difficulty:  "routine"
+    difficulty_note: "B22.21, B22.26 (14-VM-C Edit 5, 14-VM-D Edit 4): `routine`, PLUS the obstacle terms the source names (`muster_difficulty`, `cohort_resents`, `larder_short`, `half_under_arms`, `arrears`, `on_foreign_ground`, `drill_difficulty`, `no_training_place`, `influx_exceeds_body`, `body_raw`, `body_experienced`, `many_fields`, `undisciplined`) and the leverage levels (`cohort_committed`, `footing_war`, `levy`, `disciplined`): EVERY ONE SHIPS ABSENT -- none is a member of OBS §2's closed roster (`rosters.yaml: obstacle_terms`) or a named source of `advantage_sources`, and U1 (B22.01's design) names them. The control is `routine` alone, read by the draw only (`task_draw_arm` `on`). [ASSUMPTION; medium; Jordan to correct; revert: `plain`]"
+    capability:  "command"
+    capability_note: "B22.21, B22.26 (D-U1-07): the skill the commander's pool is rolled on is the row's own `capability: command` cell (`descriptor_registry.yaml: capabilities`, B19.70), not a `verb_capability` line. [ASSUMPTION; medium; Jordan to correct; revert: `none`, which rolls the untrained `pool_default`]"
     stratum:     "uncontested_material"
     eligibility: ["own"]
     beneficiary: "none"
-    brute:       "own"
-    brute_note:  "as `form_unit`"
-    governing_note: "B05.25 (`proposals/2026-11-13-verb-governing-attributes.md` §2) [ASSUMPTION; medium; Jordan to correct at BA1.13]."
+    governing:   [attr.social.charisma, attr.mind.acuity]
+    governing_note: "B05.25 (`proposals/2026-11-13-verb-governing-attributes.md` §2) [ASSUMPTION; medium; Jordan to correct at BA1.13]: Charisma primary and a mind attribute secondary, `command`'s (A-59; Jordan directive 2026-06-02)."
     beneficiary_note: "an army is a record the actor holds, and no carrier the Candidate holds benefits from a muster roll."
-    requires:    "the subject is an army record, and the actor holds it -- the commander's standing"
+    referent_class: Record.army
+    referent_class_note: "14-VM-C, 14-VM-D (B22.21, B22.26): FORMED ONLY ON AN `army` RECORD THE PERSON HOLDS -- `records_held_for_holding_rows` stamps it (`HOLDING_RECORD_KINDS` derives `army` off this cell: its `kind: army` existence beside `held_by`), and `opening_set` keeps a held Record only where his own `content:` claim is of the asked kind. The act carries no command: it is the doctrine's step (`armyrecord.step`), drawn on his `command` and stepped by the band; a spoken command is a hand-built act's payload. REVERT: delete this column; the row is hand-built only, as before."
+    requires:    "the subject is an army record the actor holds, and the army's state asks the act"
     requires_typed:
       all:
         - form:      existence
           of:        subject
           kind:      army
+          conjunct:  army
         - form:      relation
           of:        subject
           relation:  held_by
-    requires_typed_note: "ED-IN-0306 phase 2: `build`'s cell for `build`'s reasons, with `kind: army` for `kind: works` -- the subject is an army record (`rosters.yaml: record_kinds`), and the actor holds it (the maker's standing: the commander is whoever minted it, or was `give`n it). WHAT THE COMMAND SAYS (the cohort, the troop type, the count, a unit's name and tactics) IS THE ACT'S PAYLOAD, NOT AN OPERAND: the operand vocabulary is closed at eight (`rosters.yaml: requires_operands`) and none of them names a unit, so no person-side formation can bind it. The verb is reached by a hand-built act, which is what the menu (`harness/play_surface.py`) builds; `Fixtures withheld_verbs` keeps `opening_set` from forming it for anybody."
+          conjunct:  command
+    requires_typed_note: "14-VM-C Edit 4, 14-VM-D Edit 3 (shape (a): flat columns; G-04: the army-state stem the row is asked (`rosters.yaml: army_asks`) is NOT a typed conjunct -- a clause carries no waiver for a spoken command, which may exceed the doctrine): the subject is an army record (`kind: army`, conjunct `army`) and the actor holds it (conjunct `command`, the commander's standing). The stem is asked at formation, from his own ledger, and by the effect for a payload-less act, which the fold refuses under `write`; its read rides the Event as an Observation `(army, <stem>:<actor>, bool)` and is deposited to the actor, so a commander who learned the army has nothing for the act to do does not form it again until he learns otherwise (REM-29's limit applies)."
     writes:      ["Record.subject_matter"]
-    writes_note: "ED-IN-0306: `loop/effects_army.py::_eff_assign_troops` MOVES trained troops of one cohort into a named unit, or back out when the count is negative (`armyrecord.assign`/`release`); no man is created or lost by it."
+    writes_note: "14-VM-D Edit 3: `loop/effects_army.py::_eff_assign_troops` moves trained men into units through `armyrecord.apply` (`assign`): the doctrine's step puts every trained man into the weakest unit of his kind; a Partial moves half, rounded up, and a body that more than doubles turns raw, an Overwhelming clears it. A failed draw writes nothing and emits `assign.balked`. [ASSUMPTION; medium; Jordan to correct; revert: the flat write.]"
     emits:       ["army.assigned"]
-    emits_on_refusal: ["assign_troops.refused"]
+    emits_on_refusal:
+      army: ["assign_troops.refused"]
+      command: ["assign_troops.refused"]
+      write: ["assign_troops.refused"]
+      sequence:    ["assign_troops.refused"]
+      draw:        ["assign.balked"]
+    draw_note:   "B22.21, B22.26 (18-A item 4; A-81): the `draw` clause's Event reports a LOST DRAW, not a refusal (04 §C.4) -- emitted at the Failure band once `task_draw_arm` is `on`, with no write, witnessed by the commander and the cohort or officers the act names at the muster rung; its durable write is the Event and the claims WITNESS deposits of it. Kept out of the refusal union (`data/verbs.py::VerbRow.draw_kinds`)."
     grade:       "assumption"
-    grade_note:  "ED-IN-0306 (Jordan, 2026-10-28): the army record is ruled; the verb, its magnitudes and its refusals are phase 2's. No ARCHITECTURE_V2.md cell."
-    refusal_note: "FLAT. Refusal conditions: the subject is no army, or the actor does not hold it (the cell); the payload names a unit the army lacks, or moves more troops than the cohort has trained and unassigned (or, released, than the unit holds) (the effect's decline, `modules/mass_battle/armyrecord.py`'s ValueError)."
-    source:      "ED-IN-0306 (`registers/editorial_ledger_in.jsonl`), phase 2; `modules/mass_battle/armyrecord.py`, `modules/mass_battle/troop_types/recruitment.py`"
+    grade_note:  "ED-IN-0306 (Jordan, 2026-10-28): the army record is ruled; the verb, its magnitudes and its refusals are phase 2's, its draw and its doctrine step B22's (`14_VERBS_MILITARY_C`, `_D`). No ARCHITECTURE_V2.md cell."
+    refusal_note: "KEYED PER CLAUSE. `assign_troops.refused` -- the subject is no army, the actor does not hold it, or at `write` the effect declined (a unit the army lacks, more men than the cohort has trained and unassigned or the unit holds, a doctrine step with no trained man to place)."
+    source:      "ED-IN-0306 (`registers/editorial_ledger_in.jsonl`), phase 2; B22.21 and B22.26 (`14_VERBS_MILITARY_C` Edits 4-5, `14_VERBS_MILITARY_D` Edits 3-5); `modules/mass_battle/armyrecord.py`"
   - verb:        "disband_unit"
     public:      false
+    difficulty:  "routine"
+    difficulty_note: "B22.21, B22.26 (14-VM-C Edit 5, 14-VM-D Edit 4): `routine`, PLUS the obstacle terms the source names (`muster_difficulty`, `cohort_resents`, `larder_short`, `half_under_arms`, `arrears`, `on_foreign_ground`, `drill_difficulty`, `no_training_place`, `influx_exceeds_body`, `body_raw`, `body_experienced`, `many_fields`, `undisciplined`) and the leverage levels (`cohort_committed`, `footing_war`, `levy`, `disciplined`): EVERY ONE SHIPS ABSENT -- none is a member of OBS §2's closed roster (`rosters.yaml: obstacle_terms`) or a named source of `advantage_sources`, and U1 (B22.01's design) names them. The control is `routine` alone, read by the draw only (`task_draw_arm` `on`). [ASSUMPTION; medium; Jordan to correct; revert: `plain`]"
+    capability:  "command"
+    capability_note: "B22.21, B22.26 (D-U1-07): the skill the commander's pool is rolled on is the row's own `capability: command` cell (`descriptor_registry.yaml: capabilities`, B19.70), not a `verb_capability` line. [ASSUMPTION; medium; Jordan to correct; revert: `none`, which rolls the untrained `pool_default`]"
     stratum:     "uncontested_material"
     eligibility: ["own"]
     beneficiary: "none"
-    brute:       "own"
-    brute_note:  "as `form_unit`"
-    governing_note: "B05.25 (`proposals/2026-11-13-verb-governing-attributes.md` §2) [ASSUMPTION; medium; Jordan to correct at BA1.13]."
+    governing:   [attr.social.charisma, attr.mind.acuity]
+    governing_note: "B05.25 (`proposals/2026-11-13-verb-governing-attributes.md` §2) [ASSUMPTION; medium; Jordan to correct at BA1.13]: Charisma primary and a mind attribute secondary, `command`'s (A-59; Jordan directive 2026-06-02)."
     beneficiary_note: "an army is a record the actor holds, and no carrier the Candidate holds benefits from a muster roll."
-    requires:    "the subject is an army record, and the actor holds it -- the commander's standing"
+    referent_class: Record.army
+    referent_class_note: "14-VM-C, 14-VM-D (B22.21, B22.26): FORMED ONLY ON AN `army` RECORD THE PERSON HOLDS -- `records_held_for_holding_rows` stamps it (`HOLDING_RECORD_KINDS` derives `army` off this cell: its `kind: army` existence beside `held_by`), and `opening_set` keeps a held Record only where his own `content:` claim is of the asked kind. The act carries no command: it is the doctrine's step (`armyrecord.step`), drawn on his `command` and stepped by the band; a spoken command is a hand-built act's payload. REVERT: delete this column; the row is hand-built only, as before."
+    requires:    "the subject is an army record the actor holds, and the army's state asks the act"
     requires_typed:
       all:
         - form:      existence
           of:        subject
           kind:      army
+          conjunct:  army
         - form:      relation
           of:        subject
           relation:  held_by
-    requires_typed_note: "ED-IN-0306 phase 2: `build`'s cell for `build`'s reasons, with `kind: army` for `kind: works` -- the subject is an army record (`rosters.yaml: record_kinds`), and the actor holds it (the maker's standing: the commander is whoever minted it, or was `give`n it). WHAT THE COMMAND SAYS (the cohort, the troop type, the count, a unit's name and tactics) IS THE ACT'S PAYLOAD, NOT AN OPERAND: the operand vocabulary is closed at eight (`rosters.yaml: requires_operands`) and none of them names a unit, so no person-side formation can bind it. The verb is reached by a hand-built act, which is what the menu (`harness/play_surface.py`) builds; `Fixtures withheld_verbs` keeps `opening_set` from forming it for anybody."
+          conjunct:  command
+    requires_typed_note: "14-VM-C Edit 4, 14-VM-D Edit 3 (shape (a): flat columns; G-04: the army-state stem the row is asked (`rosters.yaml: army_asks`) is NOT a typed conjunct -- a clause carries no waiver for a spoken command, which may exceed the doctrine): the subject is an army record (`kind: army`, conjunct `army`) and the actor holds it (conjunct `command`, the commander's standing). The stem is asked at formation, from his own ledger, and by the effect for a payload-less act, which the fold refuses under `write`; its read rides the Event as an Observation `(army, <stem>:<actor>, bool)` and is deposited to the actor, so a commander who learned the army has nothing for the act to do does not form it again until he learns otherwise (REM-29's limit applies)."
     writes:      ["Record.subject_matter"]
-    writes_note: "ED-IN-0306 phase 5: `loop/effects_army.py::_eff_disband_unit` REMOVES a named unit (`armyrecord.disband`); every man in it returns to the trained, unassigned pool, so none is lost. A wrong type or a spare slot is no longer permanent."
+    writes_note: "14-VM-D Edit 3: `loop/effects_army.py::_eff_disband_unit` removes units through `armyrecord.apply` (`disband`): the doctrine's step is every unit under the rout floor; the men return to the pool, or on a Partial half of them (rounded up) and the rest are sent home, the count riding the Event as Observation `discharged`. A failed draw writes nothing and emits `unit.balked`. [ASSUMPTION; medium; Jordan to correct; revert: the flat write.]"
     emits:       ["army.disbanded"]
-    emits_on_refusal: ["disband_unit.refused"]
+    emits_on_refusal:
+      army: ["disband_unit.refused"]
+      command: ["disband_unit.refused"]
+      write: ["disband_unit.refused"]
+      sequence:    ["disband_unit.refused"]
+      draw:        ["unit.balked"]
+    draw_note:   "B22.21, B22.26 (18-A item 4; A-81): the `draw` clause's Event reports a LOST DRAW, not a refusal (04 §C.4) -- emitted at the Failure band once `task_draw_arm` is `on`, with no write, witnessed by the commander and the cohort or officers the act names at the muster rung; its durable write is the Event and the claims WITNESS deposits of it. Kept out of the refusal union (`data/verbs.py::VerbRow.draw_kinds`)."
     grade:       "assumption"
-    grade_note:  "ED-IN-0306 (Jordan, 2026-10-28): the army record is ruled; the verb, its magnitudes and its refusals are phase 2's. No ARCHITECTURE_V2.md cell."
-    refusal_note: "FLAT. Refusal conditions: the subject is no army, or the actor does not command it (the cell, and the effect's own faction check); the payload names a unit the army lacks (the effect's decline, `modules/mass_battle/armyrecord.py`'s ValueError)."
-    source:      "ED-IN-0306 (`registers/editorial_ledger_in.jsonl`), phase 2; `modules/mass_battle/armyrecord.py`, `modules/mass_battle/troop_types/recruitment.py`"
+    grade_note:  "ED-IN-0306 (Jordan, 2026-10-28): the army record is ruled; the verb, its magnitudes and its refusals are phase 2's, its draw and its doctrine step B22's (`14_VERBS_MILITARY_C`, `_D`). No ARCHITECTURE_V2.md cell."
+    refusal_note: "KEYED PER CLAUSE. `disband_unit.refused` -- the subject is no army, the actor does not hold it, or at `write` the effect declined (a unit the army lacks, a doctrine step with no unit under strength)."
+    source:      "ED-IN-0306 (`registers/editorial_ledger_in.jsonl`), phase 2; B22.21 and B22.26 (`14_VERBS_MILITARY_C` Edits 4-5, `14_VERBS_MILITARY_D` Edits 3-5); `modules/mass_battle/armyrecord.py`"
   - verb:        "discharge_troops"
     public:      false
+    difficulty:  "routine"
+    difficulty_note: "B22.21, B22.26 (14-VM-C Edit 5, 14-VM-D Edit 4): `routine`, PLUS the obstacle terms the source names (`muster_difficulty`, `cohort_resents`, `larder_short`, `half_under_arms`, `arrears`, `on_foreign_ground`, `drill_difficulty`, `no_training_place`, `influx_exceeds_body`, `body_raw`, `body_experienced`, `many_fields`, `undisciplined`) and the leverage levels (`cohort_committed`, `footing_war`, `levy`, `disciplined`): EVERY ONE SHIPS ABSENT -- none is a member of OBS §2's closed roster (`rosters.yaml: obstacle_terms`) or a named source of `advantage_sources`, and U1 (B22.01's design) names them. The control is `routine` alone, read by the draw only (`task_draw_arm` `on`). [ASSUMPTION; medium; Jordan to correct; revert: `plain`]"
+    capability:  "command"
+    capability_note: "B22.21, B22.26 (D-U1-07): the skill the commander's pool is rolled on is the row's own `capability: command` cell (`descriptor_registry.yaml: capabilities`, B19.70), not a `verb_capability` line. [ASSUMPTION; medium; Jordan to correct; revert: `none`, which rolls the untrained `pool_default`]"
     stratum:     "uncontested_material"
     eligibility: ["remit:dispatch"]
     eligibility_note: "B21.59 (`06_FA_levy_through_the_seat_B` edit 2): as `recruit` -- sending men home is the seat's exercise over the ground they live on (`state/gate.py::may_levy`, asked in `_eff_discharge_troops`)."
     beneficiary: "none"
-    brute:       "own"
-    brute_note:  "as `form_unit`"
-    governing_note: "B05.25 (`proposals/2026-11-13-verb-governing-attributes.md` §2) [ASSUMPTION; medium; Jordan to correct at BA1.13]."
+    governing:   [attr.social.charisma, attr.mind.acuity]
+    governing_note: "B05.25 (`proposals/2026-11-13-verb-governing-attributes.md` §2) [ASSUMPTION; medium; Jordan to correct at BA1.13]: Charisma primary and a mind attribute secondary, `command`'s (A-59; Jordan directive 2026-06-02)."
     beneficiary_note: "an army is a record the actor holds, and no carrier the Candidate holds benefits from a muster roll."
-    requires:    "the subject is an army record, and the actor holds it -- the commander's standing"
+    referent_class: Record.army
+    referent_class_note: "14-VM-C, 14-VM-D (B22.21, B22.26): FORMED ONLY ON AN `army` RECORD THE PERSON HOLDS -- `records_held_for_holding_rows` stamps it (`HOLDING_RECORD_KINDS` derives `army` off this cell: its `kind: army` existence beside `held_by`), and `opening_set` keeps a held Record only where his own `content:` claim is of the asked kind. The act carries no command: it is the doctrine's step (`armyrecord.step`), drawn on his `command` and stepped by the band; a spoken command is a hand-built act's payload. REVERT: delete this column; the row is hand-built only, as before."
+    requires:    "the subject is an army record the actor holds, and the army's state asks the act"
     requires_typed:
       all:
         - form:      existence
           of:        subject
           kind:      army
+          conjunct:  army
         - form:      relation
           of:        subject
           relation:  held_by
-    requires_typed_note: "ED-IN-0306 phase 2: `build`'s cell for `build`'s reasons, with `kind: army` for `kind: works` -- the subject is an army record (`rosters.yaml: record_kinds`), and the actor holds it (the maker's standing: the commander is whoever minted it, or was `give`n it). WHAT THE COMMAND SAYS (the cohort, the troop type, the count, a unit's name and tactics) IS THE ACT'S PAYLOAD, NOT AN OPERAND: the operand vocabulary is closed at eight (`rosters.yaml: requires_operands`) and none of them names a unit, so no person-side formation can bind it. The verb is reached by a hand-built act, which is what the menu (`harness/play_surface.py`) builds; `Fixtures withheld_verbs` keeps `opening_set` from forming it for anybody."
+          conjunct:  command
+    requires_typed_note: "14-VM-C Edit 4, 14-VM-D Edit 3 (shape (a): flat columns; G-04: the army-state stem the row is asked (`rosters.yaml: army_asks`) is NOT a typed conjunct -- a clause carries no waiver for a spoken command, which may exceed the doctrine): the subject is an army record (`kind: army`, conjunct `army`) and the actor holds it (conjunct `command`, the commander's standing). The stem is asked at formation, from his own ledger, and by the effect for a payload-less act, which the fold refuses under `write`; its read rides the Event as an Observation `(army, <stem>:<actor>, bool)` and is deposited to the actor, so a commander who learned the army has nothing for the act to do does not form it again until he learns otherwise (REM-29's limit applies)."
     writes:      ["Record.subject_matter"]
-    writes_note: "ED-IN-0306 phase 5: `loop/effects_army.py::_eff_discharge_troops` SENDS HOME trained, unassigned troops of one cohort and type (`armyrecord.discharge`): they leave the army and stop counting against the cohort's cap. Troops in a unit are released or the unit disbanded first."
+    writes_note: "14-VM-C Edit 4: `loop/effects_army.py::_eff_discharge_troops` SENDS HOME troops through `armyrecord.apply`, `share` the band's `task_fraction`; a failed draw writes nothing and emits `discharge.balked`. A payload naming `cohort`, `troop_type` and `count` is one spoken command, bounded by the cap alone; none is the doctrine's step (what the army holds over its target, a cohort the seat may no longer levy sent home whole). [ASSUMPTION; medium; Jordan to correct; revert: the flat write.]"
     emits:       ["army.discharged"]
-    emits_on_refusal: ["discharge_troops.refused"]
+    emits_on_refusal:
+      eligibility: ["discharge_troops.unauthorized"]
+      army: ["discharge_troops.refused"]
+      command: ["discharge_troops.refused"]
+      write: ["discharge_troops.refused"]
+      sequence:    ["discharge_troops.refused"]
+      draw:        ["discharge.balked"]
+    draw_note:   "B22.21, B22.26 (18-A item 4; A-81): the `draw` clause's Event reports a LOST DRAW, not a refusal (04 §C.4) -- emitted at the Failure band once `task_draw_arm` is `on`, with no write, witnessed by the commander and the cohort or officers the act names at the muster rung; its durable write is the Event and the claims WITNESS deposits of it. Kept out of the refusal union (`data/verbs.py::VerbRow.draw_kinds`)."
     grade:       "assumption"
-    grade_note:  "ED-IN-0306 (Jordan, 2026-10-28): the army record is ruled; the verb, its magnitudes and its refusals are phase 2's. No ARCHITECTURE_V2.md cell."
-    refusal_note: "FLAT. Refusal conditions: the act names no seat that licenses it, or the seat is not the army's faction's or does not reach where the cohort lives (`may_levy`, B21.59); the subject is no army, or the actor does not command it (the cell, and the effect's own faction check); the payload discharges more troops than the cohort has trained and unassigned (the effect's decline, `modules/mass_battle/armyrecord.py`'s ValueError)."
-    source:      "ED-IN-0306 (`registers/editorial_ledger_in.jsonl`), phase 2; `modules/mass_battle/armyrecord.py`, `modules/mass_battle/troop_types/recruitment.py`"
+    grade_note:  "ED-IN-0306 (Jordan, 2026-10-28): the army record is ruled; the verb, its magnitudes and its refusals are phase 2's, its draw and its doctrine step B22's (`14_VERBS_MILITARY_C`, `_D`). No ARCHITECTURE_V2.md cell."
+    refusal_note: "KEYED PER CLAUSE, `recruit`'s. `discharge_troops.unauthorized` -- no seat granting `dispatch` is exercised. `discharge_troops.refused` -- the subject is no army or the actor does not hold it, or at `write` the effect declined (a count over what is trained and unassigned, a cohort the seat may not levy, a doctrine step with no surplus)."
+    source:      "ED-IN-0306 (`registers/editorial_ledger_in.jsonl`), phase 2; B22.21 and B22.26 (`14_VERBS_MILITARY_C` Edits 4-5, `14_VERBS_MILITARY_D` Edits 3-5); `modules/mass_battle/armyrecord.py`"
   - verb:        "order_unit"
     public:      false
+    difficulty:  "routine"
+    difficulty_note: "B22.21, B22.26 (14-VM-C Edit 5, 14-VM-D Edit 4): `routine`, PLUS the obstacle terms the source names (`muster_difficulty`, `cohort_resents`, `larder_short`, `half_under_arms`, `arrears`, `on_foreign_ground`, `drill_difficulty`, `no_training_place`, `influx_exceeds_body`, `body_raw`, `body_experienced`, `many_fields`, `undisciplined`) and the leverage levels (`cohort_committed`, `footing_war`, `levy`, `disciplined`): EVERY ONE SHIPS ABSENT -- none is a member of OBS §2's closed roster (`rosters.yaml: obstacle_terms`) or a named source of `advantage_sources`, and U1 (B22.01's design) names them. The control is `routine` alone, read by the draw only (`task_draw_arm` `on`). [ASSUMPTION; medium; Jordan to correct; revert: `plain`]"
+    capability:  "command"
+    capability_note: "B22.21, B22.26 (D-U1-07): the skill the commander's pool is rolled on is the row's own `capability: command` cell (`descriptor_registry.yaml: capabilities`, B19.70), not a `verb_capability` line. [ASSUMPTION; medium; Jordan to correct; revert: `none`, which rolls the untrained `pool_default`]"
     stratum:     "uncontested_material"
     eligibility: ["own"]
     beneficiary: "none"
-    brute:       "own"
-    brute_note:  "his own army record; whether it is obeyed in the field is the field's order-friction draw on `command` (A-59 (1))"
-    governing_note: "B05.25 (`proposals/2026-11-13-verb-governing-attributes.md` §2) [ASSUMPTION; medium; Jordan to correct at BA1.13]."
+    governing:   [attr.social.charisma, attr.mind.acuity]
+    governing_note: "B05.25 (`proposals/2026-11-13-verb-governing-attributes.md` §2) [ASSUMPTION; medium; Jordan to correct at BA1.13]: Charisma primary and a mind attribute secondary, `command`'s (A-59; Jordan directive 2026-06-02). Whether the order is obeyed in the field is the field's own obedience draw on `command` (A-59 (1))."
     beneficiary_note: "an army is a record the actor holds, and no carrier the Candidate holds benefits from a muster roll."
-    requires:    "the subject is an army record, and the actor holds it -- the commander's standing"
+    referent_class: Record.army
+    referent_class_note: "14-VM-C, 14-VM-D (B22.21, B22.26): FORMED ONLY ON AN `army` RECORD THE PERSON HOLDS -- `records_held_for_holding_rows` stamps it (`HOLDING_RECORD_KINDS` derives `army` off this cell: its `kind: army` existence beside `held_by`), and `opening_set` keeps a held Record only where his own `content:` claim is of the asked kind. The act carries no command: it is the doctrine's step (`armyrecord.step`), drawn on his `command` and stepped by the band; a spoken command is a hand-built act's payload. REVERT: delete this column; the row is hand-built only, as before."
+    requires:    "the subject is an army record the actor holds, and the army's state asks the act"
     requires_typed:
       all:
         - form:      existence
           of:        subject
           kind:      army
+          conjunct:  army
         - form:      relation
           of:        subject
           relation:  held_by
-    requires_typed_note: "ED-IN-0306 phase 2: `build`'s cell for `build`'s reasons, with `kind: army` for `kind: works` -- the subject is an army record (`rosters.yaml: record_kinds`), and the actor holds it (the maker's standing: the commander is whoever minted it, or was `give`n it). WHAT THE COMMAND SAYS (the cohort, the troop type, the count, a unit's name and tactics) IS THE ACT'S PAYLOAD, NOT AN OPERAND: the operand vocabulary is closed at eight (`rosters.yaml: requires_operands`) and none of them names a unit, so no person-side formation can bind it. The verb is reached by a hand-built act, which is what the menu (`harness/play_surface.py`) builds; `Fixtures withheld_verbs` keeps `opening_set` from forming it for anybody."
+          conjunct:  command
+    requires_typed_note: "14-VM-C Edit 4, 14-VM-D Edit 3 (shape (a): flat columns; G-04: the army-state stem the row is asked (`rosters.yaml: army_asks`) is NOT a typed conjunct -- a clause carries no waiver for a spoken command, which may exceed the doctrine): the subject is an army record (`kind: army`, conjunct `army`) and the actor holds it (conjunct `command`, the commander's standing). The stem is asked at formation, from his own ledger, and by the effect for a payload-less act, which the fold refuses under `write`; its read rides the Event as an Observation `(army, <stem>:<actor>, bool)` and is deposited to the actor, so a commander who learned the army has nothing for the act to do does not form it again until he learns otherwise (REM-29's limit applies)."
     writes:      ["Record.subject_matter"]
-    writes_note: "ED-IN-0306: `loop/effects_army.py::_eff_order_unit` SETS a unit's role, posture, target and fall-back point (`armyrecord.order`), or the army's strategy (`armyrecord.set_strategy`); a field the payload leaves out is unchanged."
+    writes_note: "14-VM-D Edit 3: `loop/effects_army.py::_eff_order_unit` sets a unit's tactics through `armyrecord.apply` (`order`): the doctrine's step is, for each unit, the fields that differ from its doctrine row, and the army's footing the war wants; a Partial sets only the role and the posture of a unit, an Overwhelming clears `raw`. A failed draw writes nothing and emits `order.unheeded`. [ASSUMPTION; medium; Jordan to correct; revert: the flat write.]"
     emits:       ["army.ordered"]
-    emits_on_refusal: ["order_unit.refused"]
+    emits_on_refusal:
+      army: ["order_unit.refused"]
+      command: ["order_unit.refused"]
+      write: ["order_unit.refused"]
+      sequence:    ["order_unit.refused"]
+      draw:        ["order.unheeded"]
+    draw_note:   "B22.21, B22.26 (18-A item 4; A-81): the `draw` clause's Event reports a LOST DRAW, not a refusal (04 §C.4) -- emitted at the Failure band once `task_draw_arm` is `on`, with no write, witnessed by the commander and the cohort or officers the act names at the muster rung; its durable write is the Event and the claims WITNESS deposits of it. Kept out of the refusal union (`data/verbs.py::VerbRow.draw_kinds`)."
     grade:       "assumption"
-    grade_note:  "ED-IN-0306 (Jordan, 2026-10-28): the army record is ruled; the verb, its magnitudes and its refusals are phase 2's. No ARCHITECTURE_V2.md cell."
-    refusal_note: "FLAT. Refusal conditions: the subject is no army, or the actor does not hold it (the cell); the payload names a unit the army lacks, or a role, posture, targeting, fall-back point or strategy outside its roster (the effect's decline, `modules/mass_battle/armyrecord.py`'s ValueError)."
-    source:      "ED-IN-0306 (`registers/editorial_ledger_in.jsonl`), phase 2; `modules/mass_battle/armyrecord.py`, `modules/mass_battle/troop_types/recruitment.py`"
+    grade_note:  "ED-IN-0306 (Jordan, 2026-10-28): the army record is ruled; the verb, its magnitudes and its refusals are phase 2's, its draw and its doctrine step B22's (`14_VERBS_MILITARY_C`, `_D`). No ARCHITECTURE_V2.md cell."
+    refusal_note: "KEYED PER CLAUSE. `order_unit.refused` -- the subject is no army, the actor does not hold it, or at `write` the effect declined (a unit the army lacks, a role, posture, targeting, fall-back, post, officer or strategy outside its roster, a doctrine step with nothing off doctrine)."
+    source:      "ED-IN-0306 (`registers/editorial_ledger_in.jsonl`), phase 2; B22.21 and B22.26 (`14_VERBS_MILITARY_C` Edits 4-5, `14_VERBS_MILITARY_D` Edits 3-5); `modules/mass_battle/armyrecord.py`"
   - verb:        "transfer"
     public:      false
     stratum:     "uncontested_material"

@@ -1036,10 +1036,9 @@ class PlayHost:
 @dataclass(frozen=True)
 class FieldOrder:
     """CP-T04-02: ONE SIDE'S STANDING ORDER as the field reads it -- the content of the `standing_order`
-    Record `seam/wrappers/mass_battle.py::field_input` chose (`rosters.yaml: record_kinds`): `role`, a `config.ROLE_SPEC`
-    name the module maps onto each subunit of the side's line, and `retreat_at`, one of `ORDER_RETREAT_AT`, which the
-    module reads (CP-T04-03) as each subunit's `own_strength` retreat Order. Plain strings: the closed sets are the module's (`engine/substrate/battle_orders.py`)."""
-    role: str
+    Record `seam/wrappers/mass_battle.py::field_input` chose (`rosters.yaml: record_kinds`): `retreat_at`, one of `ORDER_RETREAT_AT`, which the
+    module reads (CP-T04-03) as each subunit's `own_strength` retreat Order. A plain string: the closed set is the module's (`engine/substrate/battle_orders.py`). B22.32 (H-361): the order
+    carries no `role`; a unit's role is its army's."""
     retreat_at: str
 
 
@@ -1209,6 +1208,10 @@ class SquadInput:
 # `FieldOutcome` land each with its own proposal and are declared nowhere else (D-U1-11e).
 FIELD_ENDED = ("rout", "concession", "time")
 
+# B22.03 (`27_MB_E`, D-U1-11e): how a PART stood at the field's end, the one closed set `PartOutcome.ended` is drawn from. `withdrew` is a part that left in good order under its own
+# `retreat_at` order; `gave_ground` one that fell back fighting; `routed` one that broke and did not return to the line; `rallied` one that broke and did.
+PART_ENDED = ("stood", "gave_ground", "routed", "rallied", "withdrew")
+
 
 @dataclass(frozen=True)
 class PartOutcome:
@@ -1219,7 +1222,11 @@ class PartOutcome:
     that is the field as it was; B19.58 to B19.60 fill them (all five are filled now). `fight_loss` is the share of its men lost before it
     broke or the field ended, `(scale - share) / scale - pursuit_loss` (never below 0), written by `massbattle._grade`; `pursuit_loss` is the share lost after it broke;
     `captured` is, of those lost, the share taken alive (the source's `taken`, S-2); `gave_ground` is whether the part gave
-    ground; `rallied` is whether a routed part rallied."""
+    ground; `rallied` is whether a routed part rallied.
+
+    B22.03 (`27_MB_E` 27E-2, D-U1-11e): `stamina_left` is the share of full stamina the part's men ended the field with, in [0, 1] (the troop-weighted mean over the units it
+    fed of each unit's density-weighted mean over its live column blocks, `massbattle._unit_stamina`; 1.0 where the engine keeps no column grid and for every part a field
+    does not tire), and `ended` is the part's end state (`PART_ENDED`). The defaults are a part no field named them on: it stood at full stamina."""
     id: str
     share: int
     routed: bool
@@ -1228,6 +1235,14 @@ class PartOutcome:
     captured: float = 0.0
     gave_ground: bool = False
     rallied: bool = False
+    stamina_left: float = 1.0
+    ended: str = "stood"
+
+    def __post_init__(self) -> None:
+        if self.ended not in PART_ENDED:
+            raise ValueError(f"PartOutcome.ended {self.ended!r} is not one of {PART_ENDED}")
+        if isinstance(self.stamina_left, bool) or not 0.0 <= self.stamina_left <= 1.0:
+            raise ValueError(f"PartOutcome.stamina_left is a share in [0, 1], got {self.stamina_left!r}")
 
 
 @dataclass(frozen=True)
@@ -1640,7 +1655,8 @@ class ArmyCommand:
       * `record` -- the army Record's `subject_matter` (`armyrecord.KEYS`), as the world holds it;
       * `op`     -- `armyrecord.OPS`: recruit, form, assign or order;
       * `args`   -- the command's operands from the act's payload, plus for `recruit` the world's facts it needs
-                    (`weight`, `sites`, `full`). The entry returns the new `subject_matter` dict."""
+                    (`weight`, `sites`, `full`); `band`, a member of the dice engine's `Degree`, where the act was drawn (B22.24); and for a payload-less act the facts its step reads
+                    (`cohorts`, `full`, `others`, `share`, `footing_wanted`). The entry returns the new `subject_matter` dict."""
     record: dict
     op: str
     args: dict
@@ -1666,11 +1682,13 @@ class ArmyOptionsQuery:
       * `cohorts` -- `((cohort id, weight, {site kind: best condition}), ...)`, the cohorts the army's faction may raise
                     (`world_q.raisable_by`);
       * `full`   -- the condition scale (`condition_scale`);
-      * `others` -- every other army Record's `subject_matter` (`world_q.other_army_records`)."""
+      * `others` -- every other army Record's `subject_matter` (`world_q.other_army_records`);
+      * `footing_wanted` -- `war` where the army's faction is at war with any faction, else `peace` (B22.25, `world_q.army_state`): the footing `step('order')` sets."""
     record: dict
     cohorts: tuple
     full: float
     others: tuple
+    footing_wanted: str = 'peace'
 
 
 @dataclass(frozen=True)

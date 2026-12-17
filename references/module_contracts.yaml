@@ -169,6 +169,10 @@ composition_roles:
     target: "modules.mass_battle.armyrecord:options"
     entry: query
     needed_by: "engine/season/harness/military_menu.py — the headless military menu (ED-IN-0306 phase 5b) builds the typed input record (`ArmyOptionsQuery`, `queries/inputs.py`: the army Record's `subject_matter`, the cohorts its faction may raise with their weights and training Sites, `condition_scale`, and the other armies' records) and calls this entry by role string through `engine.substrate.composition.require`, listing the vocabulary `order` accepts, the most each cohort can raise of each type, and the advisories. Read-only. Declared in `world_q.QUERY_ENTRIES` and held by `manifest/registrar.py::require_entries`, as `mass_battle.army` is."
+  mass_battle.under_arms:
+    target: "modules.mass_battle.armyrecord:under_arms"
+    entry: query
+    needed_by: "engine/season/queries/world_q.py — `under_arms` and `away` (B22.14, `07_SE_campaign_supply_and_muster` (a), (b)) hand it every army Record's `subject_matter` as `army_read` reads it (in id order; `away` hands one Record at a time) and read back `((cohort id, weight units), ...)`: the troops each cohort has trained or assigned, rounded up to whole weight units by the module's own `TROOPS_PER_WEIGHT`. `labour` (B22.15) and `_larder_parts` (B22.16) read the host's two readers. Declared in `world_q.QUERY_ENTRIES` and held by `manifest/registrar.py::require_entries`, as `mass_battle.army` is."
   mass_battle.army_preset:
     target: "modules.mass_battle.troop_types.presets:plan"
     entry: query

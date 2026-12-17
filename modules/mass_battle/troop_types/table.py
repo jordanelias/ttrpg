@@ -39,14 +39,14 @@ from typing import Optional
 
 __all__ = ['TroopFileError', 'check', 'combat_weapon_keys', 'COMBAT_EXPORT_PATH', 'troop_types', 'row_of',
            'stats_for', 'is_mounted', 'roles_for', 'training_site_for', 'loadout_for_names', 'cell_cap_of',
-           'fatigue', 'deployment', 'formations', 'formation', 'doctrines', 'doctrine', 'doctrine_commander_post', 'stand', 'captured', 'rally_step_of', 'troop_class', 'matchups', 'matchup_row', 'WILDCARD', 'depth_of', 'charge_of', 'wheels_fast', 'default_role_of', 'reach_of', 'support_ranks_of', 'volley_range', 'volley_arm', 'volleys_of', 'missile_reach', 'DEFAULT_MISSILE_ARM', 'OPENING_AUTO', 'stats_table', 'mounted_types', 'role_menus', 'role_spec_table', 'training_sites']
+           'fatigue', 'drill', 'deployment', 'formations', 'formation', 'doctrines', 'doctrine', 'doctrine_shares', 'doctrine_commander_post', 'stand', 'captured', 'rally_step_of', 'troop_class', 'matchups', 'matchup_row', 'WILDCARD', 'depth_of', 'charge_of', 'wheels_fast', 'default_role_of', 'reach_of', 'support_ranks_of', 'volley_range', 'volley_arm', 'volleys_of', 'missile_reach', 'DEFAULT_MISSILE_ARM', 'OPENING_AUTO', 'stats_table', 'mounted_types', 'role_menus', 'role_spec_table', 'training_sites']
 
 _REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 COMBAT_EXPORT_PATH = os.path.join(_REPO, 'engine', 'engine_params', 'combat_engine_v1.json')
 
 #: The keys the exporter adds to the file's own; the loader accepts and ignores them.
 META_KEYS = ('_generated', 'schema_version', 'source')
-HEADER_KEYS = ('site_kinds', 'armour_tiers', 'default_roles', 'role_specs', 'arms', 'classes', 'contact', 'matchups', 'fatigue', 'deployment', 'formations', 'stand', 'armour', 'captured', 'doctrines', 'troops')
+HEADER_KEYS = ('site_kinds', 'armour_tiers', 'default_roles', 'role_specs', 'arms', 'classes', 'contact', 'matchups', 'fatigue', 'drill', 'deployment', 'formations', 'stand', 'armour', 'captured', 'aftermath', 'doctrines', 'troops')
 ROLE_COLUMNS = ('shape', 'instructions')
 ARM_COLUMNS = ('class', 'mass_kg', 'duel_key', 'duel_key_status', 'sidearm', 'range', 'range_stated', 'volleys')
 #: (B19.21) The columns a MISSILE arm (an arm of the `classes` row `MISSILE_CLASS`) must carry, and no other arm may: its volley's `range` (the
@@ -92,8 +92,24 @@ NULLABLE_VALUE = 'contact.exposure.base'
 TROOP_COLUMNS = ('skill', 'discipline', 'morale', 'strength', 'mounted', 'charge', 'wheel', 'default_role', 'cell_cap',
                  'depth', 'primary', 'secondary', 'armour', 'roles', 'training_site', 'min_site_condition', 'upkeep')
 STAT_COLUMNS = ('skill', 'discipline', 'morale')
-#: The `fatigue` rows (B19.28: `lull_recover` only; B31.06 adds the rest). Each is a bare number, never null.
-FATIGUE_COLUMNS = ('lull_recover',)
+#: The `fatigue` rows (B19.28: `lull_recover`; B22.03: `carry` and `carry_laps`; B31.06 adds the rest). Each is a bare number, never null, but `carry`: one of `FATIGUE_CARRY`
+#: (`off`, the control, a field is always entered at full stamina; `on`, a unit that fought lately is entered at what it ended with, `world_q`'s `entry_stamina`). `carry_laps` is how many
+#: seasons after a unit's last field the carry still reads (0: the season it fought in only); the season's pass, `lap`, is a driver local the World does not hold, so the season is its measure.
+FATIGUE_COLUMNS = ('lull_recover', 'carry', 'carry_laps')
+#: The `drill` row (B22.24, 27_MB_A's `unsteady` step): `raw_discipline_step`, the whole number of points a RAW unit (a unit newly formed, or swollen past its drill: `armyrecord`'s `raw` column) is built one
+#: less steady by, its Discipline floored at 1 (`orderofbattle._spec_for`, the one reader).
+DRILL_COLUMNS = ('raw_discipline_step',)
+FATIGUE_CARRY = ('off', 'on')
+#: The `aftermath` block (B22.04, 27E-3): what a battle's losses become on a unit row and how they come back. `recuperation` (`off`: today's loop, the control, the body alone carries a loss; `on`:
+#: `_eff_march` writes each part's loss by kind on the row, `armyrecord.lose`), `return` (`unprompted`: absent men may return of themselves, A-78; `off`: nobody does, the test's control), four tables of a share (0..1) by the band of a draw, `window` (the seasons absent men are drawn for before the
+#: injured are struck and the fled read as deserted), and `terms`: the obstacle each odds term of a draw adds (`AFTERMATH_TERMS`; `fled_rally`, the band the part's last rally draw landed in).
+#: Every value but the two words is null until it is set, and `recuperation: on` with any null is REFUSED, here and where the host reads the block (`engine/substrate/troops.py`).
+AFTERMATH_COLUMNS = ('recuperation', 'return', 'injured_share', 'fled_share', 'recover_share', 'regroup_share', 'window', 'terms')
+AFTERMATH_TABLES = ('injured_share', 'fled_share', 'recover_share', 'regroup_share')
+AFTERMATH_BANDS = ('Overwhelming', 'Success', 'Partial', 'Failure')
+AFTERMATH_TERMS = ('injured_held', 'injured_pursued', 'fled_rally', 'injured_routed', 'fled_far', 'fled_hostile')
+AFTERMATH_BAND_TERMS = ('fled_rally',)        # the terms that are a table by band, not a number
+AFTERMATH_WORDS = {'recuperation': ('off', 'on'), 'return': ('unprompted', 'off')}
 #: The `deployment` rows (B19.17): `cell_troops`, the troops a cell holds at deployment (a whole number of at least 1), and `arm`, one of
 #: `DEPLOYMENT_ARMS` (`cap` is today's packing and the control; `grid` lays a body as a width x depth grid, `orderofbattle.cells_for`).
 DEPLOYMENT_COLUMNS = ('cell_troops', 'arm', 'scale', 'max_bouts', 'rows', 'files', 'field_exchanges')
@@ -126,8 +142,15 @@ CAPTURED_BANDS = ('failure', 'partial', 'success', 'overwhelming')
 #: The `doctrines` block (B20.10): a name (the manoeuvre's, never a battle's or a person's) to `{commander_post, rows}` (B20.17), `rows` a list of rows, each `classes` (a non-empty list of `MATCHUP_CLASSES`, each in at most one row
 #: of the doctrine), `post` (a post of the `DEFAULT_FORMATION`, or null for the class's `default_post`) and `standing_orders` (`[trigger, behaviour]` rows `orderofbattle.validate_standing_orders` accepts).
 #: `commander_post` (B20.17, 27D-3) is a post of the `DEFAULT_FORMATION`, never null: the post the commander rides at under the doctrine.
-DOCTRINE_KEYS = ('commander_post', 'rows')
+#: B22.32: a doctrine may also carry `shares`, the arms it raises an army in: rows of `SHARE_COLUMNS`, in the order the preset fills them (`troop_types/presets.py::plan`,
+#: `armyrecord.target`): `group` a label of the row (one of `SHARE_GROUPS`, each in at most one row), `share` the part of each cohort's under-arms cap the row takes (above 0, the rows
+#: summing to at most 1: the levy takes the rest) and `types`, the troop types in order of preference, the first the cohort may raise being the one it raises. A doctrine with no `shares` raises
+#: `balanced`'s army (a manoeuvre's doctrine changes orders, not the muster); `balanced` carries them.
+DOCTRINE_KEYS = ('commander_post', 'rows', 'shares')
+DOCTRINE_REQUIRED = ('commander_post', 'rows')
 DOCTRINE_COLUMNS = ('classes', 'post', 'standing_orders')
+SHARE_COLUMNS = ('group', 'share', 'types')
+SHARE_GROUPS = ('melee', 'missile', 'mounted')
 STAND_TERMS = ('base', 'charged_by_horse_unbraced', 'struck_flank', 'struck_rear', 'shaken', 'reforming', 'braced_against_front_charge', 'reserve_behind')
 
 
@@ -282,6 +305,41 @@ def _check_captured(block: dict) -> None:
             raise TroopFileError(f"captured.share.{band}: a number in 0..1 is required; got {value!r}")
 
 
+def _check_aftermath(block: dict) -> None:
+    """(B22.04) The `aftermath` block: its closed columns, the three words in their sets, each share table over exactly `AFTERMATH_BANDS` (a number in 0..1, or null), `window` (null, or a whole number
+    of at least 1), `terms` over exactly `AFTERMATH_TERMS`; and `recuperation: on` refused while any value is null. (The host's reader of the block, `engine/substrate/troops.py`, a stdlib leaf that cannot
+    import this module, refuses the same one case at the read, so a block a test puts there is held to it too.)"""
+    _columns('aftermath', block, AFTERMATH_COLUMNS, AFTERMATH_COLUMNS)
+    for key, words in AFTERMATH_WORDS.items():
+        _member(f'aftermath.{key}', block[key], words, key, nullable=False)
+
+    def number(where, v, least, greatest):
+        if v is not None and (isinstance(v, bool) or not isinstance(v, (int, float)) or not least <= v <= greatest):
+            raise TroopFileError(f"{where}: null, or a number in {least}..{greatest}, is required; got {v!r}")
+    absent = []
+    for name in AFTERMATH_TABLES:
+        _columns(f'aftermath.{name}', block[name], AFTERMATH_BANDS, AFTERMATH_BANDS)
+        for band, v in block[name].items():
+            number(f'aftermath.{name}.{band}', v, 0, 1)
+            absent += [f'{name}.{band}'] if v is None else []
+    w = block['window']
+    if w is not None and (isinstance(w, bool) or not isinstance(w, int) or w < 1):
+        raise TroopFileError(f"aftermath.window: null, or a whole number of at least 1, is required; got {w!r}")
+    absent += ['window'] if w is None else []
+    _columns('aftermath.terms', block['terms'], AFTERMATH_TERMS, AFTERMATH_TERMS)
+    for name, v in block['terms'].items():
+        if name in AFTERMATH_BAND_TERMS:
+            _columns(f'aftermath.terms.{name}', v, AFTERMATH_BANDS, AFTERMATH_BANDS)
+            for band, x in v.items():
+                number(f'aftermath.terms.{name}.{band}', x, -1000, 1000)
+                absent += [f'terms.{name}.{band}'] if x is None else []
+        else:
+            number(f'aftermath.terms.{name}', v, -1000, 1000)
+            absent += [f'terms.{name}'] if v is None else []
+    if block['recuperation'] == 'on' and absent:
+        raise TroopFileError(f"aftermath.recuperation: on is refused while a value is not set (null: {', '.join(absent)})")
+
+
 def _check_stand(block: dict) -> None:
     """(B19.54) The `stand` block: its two columns, an `arm` in `STAND_ARMS`, an `obstacle` over exactly `STAND_TERMS`, each term a number (`base` at least 0)."""
     _columns('stand', block, STAND_COLUMNS, STAND_COLUMNS)
@@ -327,7 +385,36 @@ def _check_formations(rows: dict) -> None:
                 _member(f"{where}.default_post.{cls}", post, posts, 'post', nullable=False)
 
 
-def _check_doctrines(rows: dict, posts: dict) -> None:
+def _check_shares(where: str, shares, troops: dict) -> None:
+    """A doctrine's `shares` (B22.32): a non-empty list of rows of exactly `SHARE_COLUMNS`; a `group` of `SHARE_GROUPS` in one row at most; a `share` above 0 (the rows summing to at most 1, so the levy
+    has room); `types` a non-empty list of troop rows (never `levy`, which takes what the shares leave)."""
+    if not isinstance(shares, list) or not shares:
+        raise TroopFileError(f"{where}.shares: a non-empty list of rows is required; got {shares!r}")
+    seen, total, typed = set(), 0.0, set()
+    for i, row in enumerate(shares):
+        rw = f"{where}.shares[{i}]"
+        _columns(rw, row, SHARE_COLUMNS, SHARE_COLUMNS)
+        _member(rw, row['group'], SHARE_GROUPS, 'group', nullable=False)
+        if row['group'] in seen:
+            raise TroopFileError(f"{rw}.group: {row['group']!r} is in an earlier row of the doctrine")
+        seen.add(row['group'])
+        share = row['share']
+        if isinstance(share, bool) or not isinstance(share, (int, float)) or not 0 < share <= 1:
+            raise TroopFileError(f"{rw}.share: a number above 0 and at most 1 is required; got {share!r}")
+        total += share
+        types = row['types']
+        if not isinstance(types, list) or not types:
+            raise TroopFileError(f"{rw}.types: a non-empty list of troop types is required; got {types!r}")
+        for t in types:
+            _member(f"{rw}.types", t, set(troops) - {'levy'}, 'troop type', nullable=False)
+            if t in typed:
+                raise TroopFileError(f"{rw}.types: {t!r} is in an earlier row of the doctrine")
+            typed.add(t)
+    if total > 1 + 1e-9:
+        raise TroopFileError(f"{where}.shares: the shares sum to {total}, over 1 (the levy takes what they leave)")
+
+
+def _check_doctrines(rows: dict, posts: dict, troops: dict) -> None:
     """Each doctrine is `{commander_post, rows}` (B20.17): a post of the `line` formation (the commander's, never null) and a list of rows of exactly `DOCTRINE_COLUMNS`: classes of
     `MATCHUP_CLASSES` (each in one row of the doctrine at most, since a unit takes the one row of its class), a post of the `line` formation or null, and standing orders, a list the unit row's own
     validator accepts: `orderofbattle` runs it over every shipped doctrine when it loads, and `doctrine_orders` runs it again at each read (this module imports nothing of that one, which reads it). `balanced`, today's doctrine, is there and gives no order."""
@@ -339,7 +426,9 @@ def _check_doctrines(rows: dict, posts: dict) -> None:
             raise TroopFileError(f"{where}: a doctrine is named by a lower-case word (a manoeuvre's name), got {name!r}")
         if not isinstance(doctrine, dict):
             raise TroopFileError(f"{where}: a mapping of {DOCTRINE_KEYS} is required; got {doctrine!r}")
-        _columns(where, doctrine, DOCTRINE_KEYS, DOCTRINE_KEYS)
+        _columns(where, doctrine, DOCTRINE_KEYS, DOCTRINE_REQUIRED)
+        if 'shares' in doctrine or name == 'balanced':
+            _check_shares(where, doctrine.get('shares'), troops)
         _member(where, doctrine['commander_post'], posts, 'commander_post', nullable=False)
         if not isinstance(doctrine['rows'], list):
             raise TroopFileError(f"{where}.rows: a list of rows is required; got {doctrine['rows']!r}")
@@ -369,7 +458,7 @@ def check(data: dict, combat_weapons=None, config_names=()) -> None:
     if combat_weapons is None:
         combat_weapons = combat_weapon_keys()
     for column in (HEADER_KEYS + ROLE_COLUMNS + ARM_COLUMNS + CLASS_COLUMNS + CONTACT_COLUMNS + EXPOSURE_COLUMNS + LEVEL_COLUMNS
-                   + MISSILE_COLUMNS + MATCHUP_COLUMNS + FIRST_TICK_COLUMNS + FATIGUE_COLUMNS + DEPLOYMENT_COLUMNS + SCALE_COLUMNS + FORMATION_COLUMNS + POST_COLUMNS + DOCTRINE_KEYS + DOCTRINE_COLUMNS + TROOP_COLUMNS):
+                   + MISSILE_COLUMNS + MATCHUP_COLUMNS + FIRST_TICK_COLUMNS + FATIGUE_COLUMNS + DRILL_COLUMNS + DEPLOYMENT_COLUMNS + SCALE_COLUMNS + FORMATION_COLUMNS + POST_COLUMNS + DOCTRINE_KEYS + DOCTRINE_COLUMNS + SHARE_COLUMNS + TROOP_COLUMNS):
         if column.upper() in config_names:
             raise TroopFileError(f"troop file: the name {column!r} is a column here and a field of `EngineConfig` "
                                  f"(`config.py`); a value has one owner, never both")
@@ -409,8 +498,15 @@ def check(data: dict, combat_weapons=None, config_names=()) -> None:
     _check_matchups(data['matchups'])
     _columns('fatigue', data['fatigue'], FATIGUE_COLUMNS, FATIGUE_COLUMNS)
     for key, value in data['fatigue'].items():
-        if isinstance(value, bool) or not isinstance(value, (int, float)) or value < 0:
+        if key == 'carry':
+            _member('fatigue.carry', value, FATIGUE_CARRY, 'carry', nullable=False)
+        elif isinstance(value, bool) or not isinstance(value, (int, float)) or value < 0:
             raise TroopFileError(f"fatigue.{key}: a number of at least 0 is required; got {value!r}")
+    _check_aftermath(data['aftermath'])
+    _columns('drill', data['drill'], DRILL_COLUMNS, DRILL_COLUMNS)
+    step = data['drill']['raw_discipline_step']
+    if isinstance(step, bool) or not isinstance(step, int) or step < 0:
+        raise TroopFileError(f"drill.raw_discipline_step: a whole number of at least 0 is required; got {step!r}")
     dep = data['deployment']
     _columns('deployment', dep, DEPLOYMENT_COLUMNS, DEPLOYMENT_COLUMNS)
     if isinstance(dep['cell_troops'], bool) or not isinstance(dep['cell_troops'], int) or dep['cell_troops'] < 1:
@@ -427,7 +523,7 @@ def check(data: dict, combat_weapons=None, config_names=()) -> None:
             raise TroopFileError(f"deployment.{key}: a whole number of at least 1 is required; got {cell['value']!r}")
         _member(f'deployment.{key}', cell['status'], STATUSES, 'status', nullable=False)
     _check_formations(data['formations'])
-    _check_doctrines(data['doctrines'], data['formations'][DEFAULT_FORMATION]['posts'])
+    _check_doctrines(data['doctrines'], data['formations'][DEFAULT_FORMATION]['posts'], data['troops'])
     _check_stand(data['stand'])
     _check_captured(data['captured'])
     _check_armour(data['armour'], data['armour_tiers'])
@@ -567,6 +663,11 @@ def fatigue() -> dict:
     return dict(_data()['fatigue'])
 
 
+def drill() -> dict:
+    """The `drill` block as a fresh dict, `{raw_discipline_step}` (B22.24: the Discipline a raw unit is built without)."""
+    return dict(_data()['drill'])
+
+
 def deployment() -> dict:
     """The `deployment` block as a fresh dict, `{cell_troops, arm, scale, max_bouts, rows, files, field_exchanges}` (B19.17; `scale` and `max_bouts` B19.20; `scale` is a copy)."""
     block = dict(_data()['deployment'])
@@ -614,6 +715,13 @@ def doctrines() -> tuple:
 def doctrine(name: str) -> list:
     """The doctrine `name`'s rows as a deep copy (`classes`, `post`, `standing_orders` each); KeyError for a name that is none (B20.10)."""
     return copy.deepcopy(_data()['doctrines'][name]['rows'])
+
+
+def doctrine_shares(name: str) -> tuple:
+    """B22.32: the arms doctrine `name` raises an army in, `((group, share of a cohort's under-arms cap, (the troop types in order of preference)), ...)`; a doctrine with no `shares` raises `balanced`'s.
+    KeyError for a name that is none, as `doctrine` does."""
+    d = _data()['doctrines']
+    return tuple((r['group'], r['share'], tuple(r['types'])) for r in (d[name].get('shares') or d['balanced']['shares']))
 
 
 def doctrine_commander_post(name: str) -> str:

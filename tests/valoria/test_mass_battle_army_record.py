@@ -8,6 +8,7 @@ test named for that; a record operation that lost or invented a man fails the co
 from engine.dice_engine import draw
 
 import pytest
+from fractions import Fraction
 
 from engine.season.queries.inputs import FieldOutcome, MassBattleInput
 from modules.mass_battle import armyrecord as A
@@ -262,6 +263,71 @@ def test_a_cohort_fed_two_units_is_cut_by_the_troop_weighted_mean_of_them():
         ('wall', 'c1', 30.0), ('wall', 'c2', 10.0))
 
 
+# ------------------------------------------------------------------- what an army lost, by kind (B22.02)
+def _manned():
+    return A.assign(A.assign(_army(), 'wall', 'c1', 60), 'wall', 'c2', 40)        # 'wall': c1 60, c2 40
+
+
+def test_lose_lowers_assigned_by_the_four_kinds_and_holds_two():
+    """`lose` takes a unit's four kinds of loss off `assigned` and keeps the injured and the fled in `absent`, as men still the cohort's;
+    the dead and the taken are gone from both. Falsifier: a count that vanished (assigned less the four kinds is not what stayed)."""
+    a = _manned()
+    b = A.lose(a, 'wall', (('c1', 5, 4, 3, 2),), tick=7)                            # c1: dead 5, injured 4, fled 3, taken 2
+    A.validate(b)
+    sf = b['units'][0]
+    assert dict(sf['assigned']) == {'c1': 60 - 14, 'c2': 40}
+    assert sf['absent'] == (('c1', 'injured', 4, 7), ('c1', 'fled', 3, 7)), "only the injured and the fled are held, dead and taken are not"
+    assert a['units'][0].get('absent') is None, "the argument was mutated"
+    assert A.apply(_cmd(a, 'lose', name='wall', losses=(('c1', 5, 4, 3, 2),), tick=7)) == b, "`apply` is the same op"
+    gone = A.lose(a, 'wall', (('c2', 0, 0, 0, 40),), tick=7)                          # a cohort wholly lost leaves no row at all
+    assert dict(gone['units'][0]['assigned']) == {'c1': 60} and not gone['units'][0].get('absent')
+    with pytest.raises(ValueError):
+        A.lose(a, 'wall', (('c1', 30, 20, 11, 0),), tick=7)                           # 61 men from a row of 60
+
+
+def test_restore_returns_absent_men_and_refuses_more_than_are_absent():
+    """`restore` moves a count back from `absent` to `assigned`, oldest loss first. Falsifier: a restore past what is absent, a kind that
+    is not held (the dead), or a cohort with none absent returns men that were never lost."""
+    a = A.lose(A.lose(_manned(), 'wall', (('c1', 0, 4, 0, 0),), tick=3), 'wall', (('c1', 0, 6, 2, 0),), tick=5)
+    b = A.restore(a, 'wall', 'c1', 'injured', 7)
+    A.validate(b)
+    assert dict(b['units'][0]['assigned'])['c1'] == (60 - 12) + 7
+    assert [(k, n, t) for c, k, n, t in b['units'][0]['absent'] if k == 'injured'] == [('injured', 3, 5)], "the older loss returned first"
+    assert A.restore(a, 'wall', 'c1', 'injured', 10)['units'][0]['absent'] == (('c1', 'fled', 2, 5),)
+    for bad in (('c1', 'injured', 11), ('c1', 'fled', 3), ('c1', 'dead', 1), ('c2', 'injured', 1), ('c1', 'injured', 0)):
+        with pytest.raises(ValueError):
+            A.restore(a, 'wall', *bad)
+
+
+def test_absent_men_still_count_against_their_cohort():
+    """Men in `absent` are alive and still the cohort's: they count against what the army may hold of that cohort, in `by_type`,
+    `cohort_claims` and the recruit limit, and `options` reports them. Falsifier: the cap read off `assigned` alone, so a wounded
+    man's place could be recruited twice."""
+    a = _manned()
+    hurt = A.lose(a, 'wall', (('c1', 0, 10, 5, 0),), tick=1)
+    assert A.by_type(hurt, 'c1') == A.by_type(a, 'c1') == {'heavy_infantry': 60, 'archers': 50}
+    assert A.cohort_claims(hurt, (), 'c1') == A.cohort_claims(a, (), 'c1')
+    dead = A.lose(a, 'wall', (('c1', 15, 0, 0, 0),), tick=1)
+    assert A.by_type(dead, 'c1')['heavy_infantry'] == 45, "control: the dead leave the cohort's count"
+    from engine.season.queries.inputs import ArmyOptionsQuery
+    q = lambda r: A.options(ArmyOptionsQuery(r, (('c1', 12, {'barracks': FULL}),), FULL, ()))
+    assert q(hurt)['absent_men'] == 15 and q(a)['absent_men'] == 0 and q(dead)['absent_men'] == 0
+
+
+def test_absent_kinds_are_a_closed_set():
+    """`ABSENT_KINDS` is the two kinds a row holds; `validate` refuses a third, a count that is not positive and a `last_field` that is not
+    a (tick, share) pair. Control: the same record with a well-formed entry validates."""
+    assert A.ABSENT_KINDS == ('injured', 'fled')
+    a = A.lose(_manned(), 'wall', (('c1', 0, 4, 0, 0),), tick=2)
+    A.validate(a)
+    A.validate(A.lose(a, 'wall', (), tick=2, last_field=(2, 0.4)))
+    sf = a['units'][0]
+    for bad in (dict(absent=(('c1', 'dead', 4, 2),)), dict(absent=(('c1', 'injured', 0, 2),)), dict(absent=(('c1', 'injured', 4),)),
+                dict(last_field=(2, 1.5)), dict(last_field=(2,)), dict(last_field='full')):
+        with pytest.raises(ValueError):
+            A.validate({**a, 'units': ({**sf, **bad}, *a['units'][1:])})
+
+
 # ---------------------------------------------------------------------------- the season's one entry, `apply`
 def _cmd(record, op, **args):
     from engine.season.queries.inputs import ArmyCommand
@@ -304,3 +370,133 @@ def test_apply_runs_each_season_command_and_refuses_each_rule_it_breaks():
                 _cmd({**r, 'strategy': 'rout'}, 'validate')):
         with pytest.raises(ValueError):
             A.apply(bad)
+
+
+# ------------------------------------------------------------------------- the doctrine's step (B22.18)
+def _facts(*weights, share=1, others=()):
+    from types import SimpleNamespace
+    sites = {k: FULL for k, _f in R.TRAINING_SITE.values()}
+    cohorts = tuple((f'c{i + 1}', w, dict(sites)) for i, w in enumerate(weights))
+    return SimpleNamespace(cohorts=cohorts, full=FULL, others=others, share=share)
+
+
+def _fold(record, op, facts):
+    """The step through the season's one entry, as the host calls it."""
+    return A.apply(_cmd(record, op, cohorts=facts.cohorts, full=facts.full, others=facts.others, share=facts.share))
+
+
+def test_step_recruit_is_target_less_held():
+    f = _facts(12, 8)
+    a = A.new('fac_valorsmark')
+    aim = A.target(a, f.cohorts, FULL, ())
+    assert len({t for _c, t in aim}) >= 3, "vacuous unless the doctrine asks for several kinds of troop"
+    cmds = A.step(a, 'recruit', f)
+    assert {(x['cohort'], x['troop_type']): x['count'] for _op, x in cmds} == aim, "an empty army recruits the whole target"
+    a = A.raised(a, 'c1', 'heavy_infantry', 5)
+    asked = {(x['cohort'], x['troop_type']): x['count'] for _op, x in A.step(a, 'recruit', f)}
+    assert asked[('c1', 'heavy_infantry')] == aim[('c1', 'heavy_infantry')] - 5, "what the army holds of a kind is not asked again"
+    done = _fold(a, 'recruit', f)
+    assert {k: v for k, v in aim.items()} == {(c, t): n for c in ('c1', 'c2') for t, n in A.by_type(done, c).items()}
+    assert A.step(done, 'recruit', f) == () and A.options(_q(done, f))['muster_room'] is False, "an army at its target has no room"
+    assert A.options(_q(a, f))['muster_room'] is True
+    war = {**A.new('fac_valorsmark'), 'footing': 'war'}
+    assert sum(A.target(war, f.cohorts, FULL, ()).values()) > sum(aim.values()), "war footing raises more than peace"
+
+
+def _q(record, f):
+    from engine.season.queries.inputs import ArmyOptionsQuery
+    return ArmyOptionsQuery(record, f.cohorts, f.full, f.others)
+
+
+def test_step_discharge_releases_unassigned_first():
+    f = _facts(12)
+    aim = A.target(A.new('fac_valorsmark'), f.cohorts, FULL, ())
+    over = aim[('c1', 'levy')] + 30
+    a = A.form(A.raised(A.new('fac_valorsmark'), 'c1', 'levy', over), 'screen', 'levy')
+    a = A.assign(a, 'screen', 'c1', over - 10)                       # 10 are trained and in no unit, the rest stand in the unit
+    cmds = A.step(a, 'discharge', f)
+    assert cmds[0] == ('discharge', {'cohort': 'c1', 'troop_type': 'levy', 'count': 10}), "the unassigned go first"
+    assert cmds[1][0] == 'assign' and cmds[1][1]['count'] == -20 and cmds[2] == ('discharge', {'cohort': 'c1', 'troop_type': 'levy', 'count': 20}), "then the unit's men are released and sent home"
+    done = _fold(a, 'discharge', f)
+    assert A.by_type(done, 'c1') == {'levy': aim[('c1', 'levy')]} and A.options(_q(done, f))['surplus'] is False and A.options(_q(a, f))['surplus'] is True
+    gone = A.raised(A.new('fac_valorsmark'), 'c9', 'levy', 7)           # a cohort the actor may not levy: every trooper goes
+    assert A.by_type(_fold(gone, 'discharge', f)) == {}, "a cohort outside the actor's levy is sent home whole"
+
+
+def test_share_scales_each_count_rounding_up():
+    f, half = _facts(11, 7), _facts(11, 7, share=Fraction(1, 2))
+    a = A.new('fac_valorsmark')
+    full = {(x['cohort'], x['troop_type']): x['count'] for _op, x in A.step(a, 'recruit', f)}
+    got = {(x['cohort'], x['troop_type']): x['count'] for _op, x in A.step(a, 'recruit', half)}
+    assert any(n % 2 for n in full.values()), "vacuous unless one count is odd (a half rounded up differs from a half rounded down)"
+    assert got == {k: -(-n // 2) for k, n in full.items()}, "a Partial raises half of each count, rounded up"
+    assert A.by_type(_fold(a, 'recruit', half), 'c1') == {t: n for (c, t), n in got.items() if c == 'c1'}
+    assert A.by_type(_fold(a, "recruit", _facts(11, 7, share=0))) == {}, "a Failure raises nobody"
+
+
+def test_a_record_without_doctrine_and_footing_validates_with_the_defaults():
+    from engine.season.harness import military_menu
+    a = A.new('fac_valorsmark')
+    assert (a['doctrine'], a['footing']) == (A.DEFAULT_DOCTRINE, A.DEFAULT_FOOTING) and a == military_menu._empty_army('fac_valorsmark'), "the minted shape is the module's"
+    bare = {k: v for k, v in a.items() if k not in ('doctrine', 'footing')}
+    A.validate(bare)
+    f = _facts(12)
+    assert A.target(bare, f.cohorts, FULL, ()) == A.target(a, f.cohorts, FULL, ()), "a record without the keys is raised to the defaults"
+    for bad in ({**a, 'doctrine': 'no_such_doctrine'}, {**a, 'footing': 'siege'}):
+        with pytest.raises(ValueError):
+            A.validate(bad)
+
+
+# ----------------------------------------------------------------------------------- B22.24: the band and the four organising steps
+def _drilled():
+    """An army of one levy unit of 100 men and 60 more trained and waiting, two cohorts on it (the band tests' one subject)."""
+    a = A.form(A.raised(A.new('fac_valorsmark'), 'c1', 'levy', 160), 'screen', 'levy')
+    return A.assign(a, 'screen', 'c1', 100)
+
+
+def _by(record, op, band, **args):
+    from engine.dice_engine.dice_engine import Degree
+    return A.apply(_cmd(record, op, band=Degree[band], **args))
+
+
+def test_each_op_writes_the_record_its_band_names():
+    """B22.24's table, one case per cell: a Partial forms a raw unit, moves half (rounded up) and raws a body it more than doubles, sends half of a disbanded unit's men home, and sets
+    only the role and posture of an order; an Overwhelming clears `raw`. THE FALSIFIER: the `band` ignored reads the three bands as one record."""
+    a = _drilled()
+    forms = {b: _by(a, 'form', b, name='guard', troop_type='levy') for b in ('OVERWHELMING', 'SUCCESS', 'PARTIAL')}
+    assert [A_unit(forms[b], 'guard').get('raw', False) for b in ('OVERWHELMING', 'SUCCESS', 'PARTIAL')] == [False, False, True]
+    # assign: 60 trained and waiting; a unit of 100 takes them all, or half, and 30 on 100 does not double it
+    moved = {b: sum(n for _c, n in A_unit(_by(a, 'assign', b, name='screen', cohort='c1', count=60), 'screen')['assigned']) for b in ('OVERWHELMING', 'SUCCESS', 'PARTIAL')}
+    assert moved == {'OVERWHELMING': 160, 'SUCCESS': 160, 'PARTIAL': 130}
+    empty = A.form(A.raised(A.new('fac_valorsmark'), 'c1', 'levy', 60), 'fresh', 'levy')
+    swollen = _by(empty, 'assign', 'PARTIAL', name='fresh', cohort='c1', count=60)
+    assert A_unit(swollen, 'fresh')['assigned'] == (('c1', 30),) and A_unit(swollen, 'fresh')['raw'] is True, "a body that more than doubles on a Partial turns raw"
+    assert 'raw' not in A_unit(_by({**empty, 'units': (dict(empty['units'][0], raw=True),)}, 'assign', 'OVERWHELMING', name='fresh', cohort='c1', count=60), 'fresh'), "an Overwhelming clears it"
+    # disband: the unit's 100 men and 60 trained; a Partial returns half of the unit's men and sends half home
+    gone = {b: _by(a, 'disband', b, name='screen') for b in ('OVERWHELMING', 'SUCCESS', 'PARTIAL')}
+    assert [sum(n for _c, _t, n in gone[b]['trained']) for b in ('OVERWHELMING', 'SUCCESS', 'PARTIAL')] == [160, 160, 110] and all(not gone[b]['units'] for b in gone)
+    # order: a Partial sets the role and the posture and leaves the target
+    ordered = _by(a, 'order', 'PARTIAL', name='screen', role='Support', posture='hold', target='weakest')
+    unit = A_unit(ordered, 'screen')
+    assert (unit['role'], unit['posture'], unit['target']) == ('Support', 'hold', None)
+    full = A_unit(_by(a, 'order', 'SUCCESS', name='screen', role='Support', posture='hold', target='weakest'), 'screen')
+    assert (full['role'], full['posture'], full['target']) == ('Support', 'hold', 'weakest')
+    assert len({str(forms[b]) for b in forms}) == 2 and len({str(gone[b]) for b in gone}) == 2, "the band reaches the record"
+
+
+def A_unit(record, name):
+    return next(sf for sf in record['units'] if sf['name'] == name)
+
+
+def test_a_raw_unit_is_built_one_discipline_lower_floor_one(monkeypatch):
+    """`raw` reaches the built unit as `drill.raw_discipline_step` less Discipline, never below 1. THE FALSIFIER: the field not passed to `UnitRow` builds both units alike."""
+    from modules.mass_battle.orderofbattle import build_unit
+    from modules.mass_battle.troop_types import table
+    from modules.mass_battle.troop_types.registry import stats_for
+    a = A.assign(A.form(A.raised(A.new('f'), 'c1', 'heavy_infantry', 400), 'line', 'heavy_infantry'), 'line', 'c1', 400)
+    raw = {**a, 'units': (dict(a['units'][0], raw=True),)}
+    base = stats_for('heavy_infantry')['discipline']
+    built = lambda rec: build_unit(A.to_order_of_battle(rec), 'x', 'A', morale_start=6).units[0].eff_discipline
+    assert (built(a), built(raw)) == (base, base - table.drill()['raw_discipline_step']) and base > 1, "the drilled unit keeps the type's, the raw one is a step down"
+    monkeypatch.setitem(table._data()['drill'], 'raw_discipline_step', 99)
+    assert built(raw) == 1, "the floor is 1"

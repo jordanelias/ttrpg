@@ -769,22 +769,20 @@ if not {STAKES_KEY, CHALLENGER_KEY, GROUNDS_KEY} <= set(RECORD_KIND_KEYS.get(CHA
         needs=f"a `{CHALLENGE_KIND}` row with all three keys, or the challenge mint and its stakes read retired",
         law="PC-10b -- a challenge's term rides `stakes` and its maker `challenger`; the person is `terms`; B28.38 -- its `grounds` the wrongs it answers")
 CHALLENGE_TERMS = roster("challenge_terms", ordered=True)
-# v11 CP-T04-02 (B10-12): THE `record_kinds` MEMBER A STANDING ORDER IS, its three keys, and the two closed sets
-# its `role` and `retreat_at` range over (`order_roles`, `order_retreat_at`: pointers at the mass-battle module's own
-# vocabulary, `from_battle_orders`). Named once here, `CHALLENGE_KIND`'s shape, for the mint (`_eff_marshal`), the read
+# v11 CP-T04-02 (B10-12): THE `record_kinds` MEMBER A STANDING ORDER IS, its two keys (B22.32: `role` left it, H-361), and the closed set
+# its `retreat_at` ranges over (`order_retreat_at`: a pointer at the mass-battle module's own vocabulary, `from_battle_orders`). Named once here, `CHALLENGE_KIND`'s shape, for the mint (`_eff_marshal`), the read
 # (`seam/wrappers/mass_battle.py::field_input`) and the chooser's fan (`data/verbs.py::CHOICE_RANGES`). Refused at import if
-# the roster stops carrying the three keys: the mint would write a key set the constructor refuses.
+# the roster stops carrying the two keys: the mint would write a key set the constructor refuses.
 ORDER_KIND = "standing_order"
 ORDER_AT_KEY = "at"
-ORDER_ROLE_KEY, ORDER_RETREAT_KEY = "role", "retreat_at"
-if set(RECORD_KIND_KEYS.get(ORDER_KIND, ())) != {ORDER_AT_KEY} | {ORDER_ROLE_KEY, ORDER_RETREAT_KEY}:
+ORDER_RETREAT_KEY = "retreat_at"
+if set(RECORD_KIND_KEYS.get(ORDER_KIND, ())) != {ORDER_AT_KEY, ORDER_RETREAT_KEY}:
     raise Unspecified(
-        f"record kind {ORDER_KIND!r} does not carry exactly {ORDER_AT_KEY!r}, {ORDER_ROLE_KEY!r} and "
+        f"record kind {ORDER_KIND!r} does not carry exactly {ORDER_AT_KEY!r} and "
         f"{ORDER_RETREAT_KEY!r} ({RECORD_KIND_KEYS.get(ORDER_KIND)!r})", "rosters.yaml -- record_kinds",
-        needs=f"an `{ORDER_KIND}` row with those three keys, or `marshal` and its field read retired",
-        law="CP-T04-02 -- a standing order names where it is read, a role and a retreat point; the omitted "
-            "`reserve` and `general` are not keys")
-ORDER_ROLES = roster("order_roles", ordered=True)
+        needs=f"an `{ORDER_KIND}` row with those two keys, or `marshal` and its field read retired",
+        law="CP-T04-02 -- a standing order names where it is read and a retreat point; the omitted "
+            "`reserve`, `general` and (B22.32, H-361) `role` are not keys")
 ORDER_RETREAT_AT = roster("order_retreat_at", ordered=True)
 # B20.19 (`IS-MB-03`): THE CLOSED SETS OF A COMMANDER'S ANSWER AT A WINDOW, and the key of the choice. `WINDOW_KINDS` is what a commander may do at a window (the mass-battle module's
 # `massbattle.WINDOW_KINDS`, a pointer: `rosters.yaml: window_kinds`), `LULL_KINDS` the ones legal only in a lull, `FORMATION_POSTS` the post names of the army's formations
@@ -991,8 +989,9 @@ def armed_route_off(verb: str, fixtures) -> bool:
 MANAGEMENT_ORDERS = frozenset(roster_list("management_orders", "orders"))
 # RS-21 item 1 (H-111): the Event kinds WITNESS deposits nothing for (`loop/witness.py::witness`).
 UNDEPOSITED_KINDS = roster("undeposited_kinds")
-# ED-IN-0306 phase 2: the verbs that change an `army` Record (`loop/effects_army.py`); `data/fixtures.py` withholds them from formation.
+# ED-IN-0306 phase 2: the verbs that change an `army` Record (`loop/effects_army.py`); a person who holds an army Record forms them (B22.23, B22.27).
 ARMY_VERBS = roster("army_verbs")
+ARMY_COMMAND_KEYS = roster("army_command_keys")       # B22.21: what a spoken army command names (`data/verbs.py::act_key`)
 # B38.82 (A-56): the heavy moves of the common people (`rosters.yaml: cohort_moves`), read by `decision/options.py::_opening_set` (B38.83: a cohort forms only these while `cohort_moves_on`, ON since B38.88). A member that is no
 # `verb_table.yaml` row is refused at load by `data/verbs.py::_check_resolution_classes`. Read as a list: `roster()` refuses an empty set.
 COHORT_MOVES = roster("cohort_moves")

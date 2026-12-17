@@ -9,11 +9,19 @@ untouched (which rows name `dispatch` is ruled); `off_parliamentary_clerk` is le
 from __future__ import annotations
 
 from ..boot.realm import build_realm as _shipped_realm
+from ..data.fixtures import DEFAULT_FIXTURES, REALM_SWEEP
 
 MARCH_SEATS = (("p_npc_033", "off_spymaster"), ("p_npc_013", "off_cardinal_prudence"))
 
+def armyless_fixtures():
+    """B22.33: THE SHIPPED REALM'S FIXTURES AT `armies_at_build: off` (the control), read at call time as `build_realm` reads its own (`DEFAULT_FIXTURES.sweep(*REALM_SWEEP)`: a mark that sets a `DEFAULT_FIXTURES` value, `flat_fold`'s, is covered; `REALM_FIXTURES` is a copy made at import, and
+    is not). For a test whose world mints, plants or compares the armies itself; one owner of the sweep."""
+    return DEFAULT_FIXTURES.sweep(*REALM_SWEEP).sweep("armies_at_build", "off")
+
 
 def realm_seating_dispatch(seed, **kw):
+    # B22.33: the shipped realm is made with armies; these files observe the march mechanics on a headcount line (the control, `armies_at_build: off`), so they build it there unless a caller names its own fixtures
+    kw.setdefault("fixtures", armyless_fixtures())
     w = _shipped_realm(seed, **kw)
     for pid, seat_id in MARCH_SEATS:
         seat = w.offices[seat_id]

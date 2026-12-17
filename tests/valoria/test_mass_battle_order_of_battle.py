@@ -493,3 +493,11 @@ def test_opening_rows_auto_is_the_longest_missile_range_with_a_floor(monkeypatch
     gap, b_low, a_high = _opening_between(with_bows, plain)
     assert 3 < gap < BATTLEFIELD_SIZE, f"a bow out-ranging the field was not capped to it: {gap}"
     assert b_low <= 1 and a_high <= BATTLEFIELD_SIZE - 2, f"the cap left room it could have used or went off the field: B from row {b_low}, A to row {a_high}"
+
+
+def test_a_lone_side_post_deploys_without_an_extent_to_read():
+    """AUD-L09b-01: a line with no centre unit has no extent, so `place_posts` reads the anchor column itself (`math.floor`, which the module imports);
+    the post stands outside it, one deploy gap clear, and nothing raises."""
+    from modules.mass_battle.orderofbattle import place_posts
+    got = place_posts([{}], ['left'], 'line', 'A', 195)
+    assert set(got) == {0} and got[0][0] == 195 and got[0][1] < 193, got

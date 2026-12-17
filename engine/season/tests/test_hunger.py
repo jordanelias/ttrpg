@@ -465,8 +465,8 @@ def test_shipped_arm_reads_below_fed_after_season_one():
     assert checked == 3
 
 
-# B12b.47 (IN-52's flip, DEF-7): THE SHIPPED REALM TURNS THE SUPPLY ARM ON (`build_realm` reads `REALM_FIXTURES`, `field_provisioning` True, when it is handed no fixtures and no cap;
-# the class default and every hand-built world stay OFF). The field is the adapter's, called as `test_levy_feed.py` calls it, on the BARE realm.
+# B22.36 (`H-241`): THE SHIPPED REALM FIELDS WHAT ITS LEVY MUSTERS -- `build_realm` reads `REALM_FIXTURES`, `field_provisioning` False, when it is handed no fixtures and no cap
+# (the B12b.47 flip is reverted); the supply arm is read by sweeping it ON over the same realm. The field is the adapter's, called as `test_levy_feed.py` calls it, on the BARE realm.
 # B30.05: two persons against six on the bare realm now route to the SQUAD entry, which reads no `troops_a`/`troops_b`; `_shipped_field` forces the headcount entry so these two tests read
 # the levy arm's bound on it, as the module's own rule. What the shipped route does with the ration is `test_levy_feed.py`'s squad-route test.
 def _shipped_field(stores: dict, fixtures=None):
@@ -493,27 +493,30 @@ def _shipped_field(stores: dict, fixtures=None):
     return w, seen[-1]
 
 
+SUPPLY_ON = DEFAULT_FIXTURES.sweep("field_provisioning", True)    # the arm B22.36 reverted in the shipped realm, swept ON over the same build
+
+
 def test_grain_only_treasury_fields_troops():
-    """U5d_SE §4's gate on the SHIPPED realm: a seat treasury holding grain and no salt fields troops (one whole grain ration fields one of the
-    attacker's two), and the control, the realm built on the explicit default fixtures (arm OFF), fields the whole weight whatever it holds."""
+    """U5d_SE §4's gate, B22.36: the SHIPPED realm fields the whole weight whatever its seat treasury holds (the levy decides the field's size), and with the supply
+    arm swept ON a treasury holding one whole grain ration and no salt fields one of the attacker's two (`field_ration_kinds` `("grain",)`: a grain-only treasury is not a bound of 0)."""
     w0 = build_realm(0)
-    assert w0.fixtures.get("field_provisioning") is True and tuple(w0.fixtures.get("field_ration_kinds")) == ("grain",)
-    ration = world_q.field_ration(w0)
+    assert w0.fixtures.get("field_provisioning") is False and tuple(w0.fixtures.get("field_ration_kinds")) == ("grain",)
+    ration = world_q.field_ration(build_realm(0, fixtures=SUPPLY_ON))
     assert set(ration) == {"grain"} and ration["grain"] > 0, ration
     _, (weights, kw) = _shipped_field({"grain": ration["grain"]})
-    assert weights[0] == 2 and kw["troops_a"] == 1, (weights, kw)
-    _, (cweights, ckw) = _shipped_field({"grain": ration["grain"]}, fixtures=DEFAULT_FIXTURES)
-    assert ckw["troops_a"] == cweights[0] == 2, "the control (arm off) did not field the whole weight"
+    assert kw["troops_a"] == weights[0] == 2, "the shipped realm did not field the whole weight"
+    _, (oweights, okw) = _shipped_field({"grain": ration["grain"]}, fixtures=SUPPLY_ON)
+    assert oweights[0] == 2 and okw["troops_a"] == 1, (oweights, okw)
 
 
 def test_empty_treasury_side_fields_fewer_than_a_full_one():
-    """IN-52's falsifier on the SHIPPED realm: with the arm on, the attacker's empty treasury fields 0 (the crash floor lifts it) where a full one
-    fields its whole weight; at the control (arm off) the empty treasury fields the whole weight too -- the bound is what differs."""
+    """IN-52's falsifier, B22.36: in the shipped realm an empty treasury fields the whole weight as a full one does (the levy decides); with the supply arm swept ON the
+    attacker's empty treasury fields 0 (the crash floor lifts it) where a full one fields its whole weight -- the bound is what differs."""
     _, (weights, empty_kw) = _shipped_field({})
-    _, (_, full_kw) = _shipped_field({"grain": 10_000})
-    assert empty_kw["troops_a"] == 0 and full_kw["troops_a"] == weights[0] == 2, (empty_kw, full_kw)
-    _, (cweights, ckw) = _shipped_field({}, fixtures=DEFAULT_FIXTURES)
-    assert ckw["troops_a"] == cweights[0] == 2, "the control fielded fewer than the whole weight on an empty treasury"
+    assert empty_kw["troops_a"] == weights[0] == 2, "the shipped realm fielded fewer than the whole weight on an empty treasury"
+    _, (_, on_empty) = _shipped_field({}, fixtures=SUPPLY_ON)
+    _, (oweights, on_full) = _shipped_field({"grain": 10_000}, fixtures=SUPPLY_ON)
+    assert on_empty["troops_a"] == 0 and on_full["troops_a"] == oweights[0] == 2, (on_empty, on_full)
 
 
 def _starved_town():
