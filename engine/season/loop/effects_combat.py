@@ -264,7 +264,6 @@ def _eff_kill(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
         named += (Subject.entity("persons", pid, earns=own, fields=(BODY_STEM, CEILING),
                                  observed=body_observed(pid, bodies[pid]) + marked_observed(w, pid, marks)
                                  + hand_observed(pid, a.actor, ending)),)       # B42.13: a wounded ACTOR names who struck him
-    fought = tuple(dict.fromkeys(k for s in named if s.id in parties for k in s.kinds))    # the parties' own kinds at this band (B28.07, below)
     # CP-T03-04 (iv): EACH GROWN PARTY IS ITS OWN SUBJECT ON `capability`, earning the `(Person, capability)` cell's
     # kind alone -- never a body subject's kind, and never on a party who did not grow (the filter above).
     named += tuple(Subject.entity("persons", pid, earns=GROWN_KINDS, fields=("capability",)) for pid in grown)
@@ -273,14 +272,13 @@ def _eff_kill(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     # B28.37: each settling party is its own subject on `stance`, earning the `(Person, stance)` matrix row's own kind (read off its owner, as
     # `GROWN_KINDS` is), which `accept` does not declare: the mark rides no Event (`_fold` emits a band's declared kinds only).
     named += tuple(Subject.entity("persons", pid, earns=matrix_row("Person", "stance").emits, fields=("stance",)) for pid in forgiven)
-    # B28.07: the spent challenge is its own subject on `stages`. R05.del/1 (ED-IN-0453) left `(Record, stages)` no kind, so it earns what
-    # `_eff_determine`'s case file earns: the kinds the act's own subjects earn at this band -- here the parties' (`fought`, read above, before the
-    # grown and settling subjects join), so the spent stage rides the duel's own outcome Events and names no kind no party is named for (a clean kill's
-    # `Felled` band earns no `body.changed`). Each is an answer kind (`CHALLENGE_ANSWER_KINDS`), so a claim it deposits about the challenge reads it
-    # answered, which it is. LIMIT, stated: a party subject that does not MOVE (a wound rounding back to the same body) leaves the spent stage alone
-    # earning his kind, so that Event names the challenge and no body. [ASSUMPTION; medium; Jordan to correct; revert: earn `accept`'s undeclared kind]
+    # B28.07: the spent challenge is its own subject on `stages`. R05.del/1 (ED-IN-0453) left `(Record, stages)` no kind, so it earns the act's own
+    # kind about the Record it answers, as `_eff_determine`'s case file earns its act's: `accept`'s `Declared`-band kind, read off the row. Every kind
+    # of the `Felled`/`Wounded` band is ONE PARTY's (the yielder's `duel.yielded`, the dead man's `person.died`, a wounded man's `body.changed`), and a
+    # challenge receipt riding one would put the Record on a deed no Record did; the band does not declare `Declared`'s kind, so the stage rides no
+    # Event, as before R05.del. [ASSUMPTION; medium; Jordan to correct; revert: earn the parties' band kinds and ride their Events]
     if spent is not None:
-        named += (Subject.entity("records", challenge.id, earns=fought, fields=("stages",)),)
+        named += (Subject.entity("records", challenge.id, earns=row.emits_at(DECLARED), fields=("stages",)),)
     return Change(named, perform, ending)
 
 

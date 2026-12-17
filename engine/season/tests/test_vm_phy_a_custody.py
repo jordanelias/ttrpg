@@ -97,7 +97,7 @@ def _accepts_formed(w, pid):
 def test_accept_forms_on_a_heard_challenge(monkeypatch, challenge_at_success):   # B28.06: the issue's fold, not its draw (`_seat_at_success.py`)
     """The audit §4.7 gate. Planted failure: `challenges_heard` returning `()` alone turns this red (see the next test,
     which plays it). Control: the challenged's opening set holds `accept` with the stamp and none without it."""
-    checked = complete = 0
+    checked = complete = controlled = 0
     for seed in SEEDS:
         with monkeypatch.context() as m:
             w, d, offered, terms = _play(seed, m)
@@ -118,11 +118,16 @@ def test_accept_forms_on_a_heard_challenge(monkeypatch, challenge_at_success):  
                 assert log.index(made[subject_of(act)]) < log.index(ev), (seed, kinds)
                 # the scene it set off ended in one of the duel's typed outcomes, an event of THAT accept's own act
                 ends = [e for e in log[log.index(ev):]
-                        if e.kind in ("duel.yielded", "body.changed") and d.act_of.get(e.id) is act]
+                        if e.kind in ("duel.yielded", "body.changed", "person.died") and d.act_of.get(e.id) is act]   # B28.06: `death` stakes may end it in a clean kill (seed 41)
                 assert ends, (seed, kinds, offered)
                 # B28.06: a computed challenge names its stakes (`rosters.yaml: choice_sourced`), so its fight is built under them (was: none named, the `accept` line's `blood`)
                 stakes = w.records[subject_of(act)].subject_matter["stakes"]
                 assert terms and stakes in terms and set(terms) <= set(CHALLENGE_TERMS), (seed, stakes, terms)   # every fight the scene built, not their number: the draw moves how many a seed plays
+                if B not in w.persons:          # a `death`-stakes duel may fell the challenged (seed 40): then it is THAT accept's death, and he has no opening set to read
+                    assert any(e.kind == "person.died" and d.act_of.get(e.id) is act for e in log[log.index(ev):]), (seed, stakes, "B is gone with no death by his accept")
+                    checked += 1
+                    continue
+                controlled += 1
                 # B28.07: the accept SPENT the Record it answered (`world_q.SPENT_STAGE`), so B forms no second `accept` on it
                 assert subject_of(act) not in {c.subject for c in _accepts_formed(w, B)}, (seed, "a fought challenge forms a second `accept`")
                 for r in w.records.values():                                       # the challenges as they stood before any was fought
@@ -136,6 +141,7 @@ def test_accept_forms_on_a_heard_challenge(monkeypatch, challenge_at_success):  
         checked += 1
     assert checked == len(SEEDS)
     assert complete >= FLOOR, (complete, FLOOR)
+    assert controlled >= 1, "every completed chain felled the challenged: the spent check and its control observed nothing"
 
 
 # ---------------------------------------------------------------------------------------------------------------------

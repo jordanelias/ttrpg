@@ -1392,15 +1392,16 @@ def _eff_give(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     # B28.06 step 3 (S1-D §3): A CHALLENGE HANDED TO ITS ADDRESSEE IS SERVED ON HIM, AND ITS ANSWER WINDOW IS WOUND HERE -- one clock stage
     # `(served tick + challenge_answer_ticks, world_q.ANSWER_STAGE, this act)`, the served tick his first service (`served_at`; this hand-over's tick where
     # none came before), once per challenge. MATTER ripens it at its due tick and WITNESS then asks `challenge_declined_by`, so a challenge served after
-    # its mint's own stages ripened still reads declined. The subject earns the `(Record, stages)` row's own kind, which `give` does not declare: the
-    # stage rides no Event (`_eff_kill`'s spent stage, B28.07). LIMIT, stated: a REFUSED tender (Failure) writes nothing and winds no window.
+    # its mint's own stages ripened still reads declined. R05.del/1 (ED-IN-0453) left `(Record, stages)` no kind, so the subject earns the hand-over's own
+    # kind (`earns`, `record.given`), as the receiver's stance subject above does and `_eff_determine`'s case file earns its act's: the window rides the
+    # gift's Event, which already names this Record. LIMIT, stated: a REFUSED tender (Failure) writes nothing and winds no window.
     rec = w.records.get(rid)
     window = None
     if (rec is not None and rec.kind == CHALLENGE_KIND and to in addressees_of(rec.subject_matter)
             and not any(is_clock_stage(st) and st[1] == ANSWER_STAGE for st in rec.stages)):
         at = served_at(w, rid, to)
         window = [*rec.stages, ((w.tick if at is None else at) + w.fixtures.get("challenge_answer_ticks"), ANSWER_STAGE, a.id)]
-        subjects += (Subject.entity("records", rid, earns=matrix_row("Record", "stages").emits, fields=("stages",)),)
+        subjects += (Subject.entity("records", rid, earns=earns, fields=("stages",)),)
 
     def perform() -> None:
         held.until = w.tick                # the giver's release, FIRST
