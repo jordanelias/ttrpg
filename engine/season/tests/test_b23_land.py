@@ -252,3 +252,24 @@ def test_a_move_of_an_armed_man_into_held_land_takes_the_entry_draw():
     # the own-faction control must observe ARRIVALS, not turned-back moves; the unheld town is refused at admission for this mover at every seed (`arrived` reads 0 there), so
     # its no-draw reading is not evidence about an arrival and is kept only as the refusal's own control (a Failure/blocked move carries no reading)
     assert arrived.get(OWN_TOWN, 0) >= 5, ("the own-faction control must observe arrivals, not turned-back moves", arrived)
+
+def test_a_move_to_a_place_under_held_land_is_an_entry_onto_it():
+    """game-state (F2, the terminal critique's reading): the draw is keyed on the place the man is sent to, and `occupies(TOWN)` reads `entry_reading(TOWN)`: a journey to a rung UNDER the
+    held town (a hearth, a building) must be read as an entry onto the town, so a trespass there keeps him out of occupation exactly as one at the town's own id does."""
+    base = build_realm(0)
+    under = sorted(r for r in base.rungs if r != TOWN and TOWN in world_q.ancestry(base, r) and base.rungs[r].kind not in world_q.ARRIVAL_ONLY_KINDS)
+    assert under, "the premise: the Hafenmark town holds a rung under it"
+    dest, readings, arrivals = under[0], set(), 0
+    for seed in range(40):
+        w = _copy(base)
+        w.world_seed = seed
+        ev = _move(w, dest=dest)
+        if [e.kind for e in ev] != ["travel.moved"]:
+            continue
+        arrivals += 1
+        reading = world_q.entry_reading(w, TOWN, CROWN)
+        assert reading in (world_q.ENTRY_AGGRESSION, world_q.ENTRY_TRESPASS), (seed, dest, reading)
+        assert world_q.occupies(w, TOWN, CROWN) == (reading == world_q.ENTRY_AGGRESSION), (seed, reading)
+        readings.add(reading)
+    assert arrivals >= 5 and readings == {world_q.ENTRY_AGGRESSION, world_q.ENTRY_TRESPASS}, (arrivals, readings, dest)
+

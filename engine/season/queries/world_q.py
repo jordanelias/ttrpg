@@ -1781,7 +1781,7 @@ def cohorts_told_of(w: World, o) -> list[str]:
     for an Observation `o` of `stores:<kind>` about a settlement that `requisitionable` (the one owner of the stocked test) reads stocked at the level it reports, every cohort (`Person.is_cohort`)
     living under another settlement of the same territory (`enclosing_territory`), sorted; `[]` for any other read. `loop/witness.py`'s seat-purview deposit adds them to `governors_of`'s, so a
     short cohort holds a claim about a stocked neighbour and `places_named` can name it. STOCKED ONLY, so a fed cohort is never told the short town and offered to settle in the famine (CHOOSER-034's
-    inversion); a rung's own cohorts are in the fan as witnesses already. `requisitionable` reads the `default_store_kind`, so only that kind's report ever reaches a sibling cohort."""
+    inversion); a rung's own cohorts are in the fan as witnesses already. `requisitionable` reads the `default_store_kind`, so only that kind's report qualifies; once it does, the sibling cohorts are in the fan for EVERY Observation about that settlement on the Event (the deposit filters by subject), `held_by` of an arrival's report included."""
     stem, _sep, kind = str(o.predicate).partition(":")
     rung = w.rungs.get(o.subject)
     if stem != STOCK_PREDICATE or rung is None or rung.kind != SETTLEMENT_KIND or not requisitionable(w, o.subject, {kind: o.value}):
@@ -2252,7 +2252,7 @@ def subsist_input(w: World) -> SubsistInput:
     `demanded`, `delivered` and `descendants` rows `subsistence_draw`'s A4 note names). MATTER calls the
     entry with it once a season and makes every write from the outcome. `severity` is `_hunger_severity`'s (B12a.61): `()` at the control
     `hunger_severity_draw: False` (the shipped arm is True since B12a.62), else one keyed multiple per eater short.
-    `per_head` is the fixture `hunger_loss` (B12b.35): `"per_head"` divides the loss by the eater's weight, `"per_cohort"` (shipped) does not."""
+    `per_head` is the fixture `hunger_loss` (B12b.35): `"per_head"` divides the loss by the eater's weight, `"per_cohort"` (the control) does not; `per_head` ships since B98.31."""
     larder, chains = _larder_parts(w)
     bodies = tuple((e.pid, w.persons[e.pid].body) for e in larder.eaters)
     # B12b.40: `short_before` is the LAST barrier's record (`World._subsistence_shortfall`, which MATTER overwrites AFTER this projection, not before); `once_held` is
@@ -3283,8 +3283,8 @@ def entry_reading(w: World, rung_id: str, faction: str) -> Optional[str]:
                 continue
         elif a.verb == "move":
             # the entrant's faction is read NOW (`faction_holding`, the mover's sole commit): a mover who changed faction since the draw no longer matches his reading
-            if (e.kind != _MOVE_ARRIVAL or not _tagged(e, ENTRY_TAG) or a.payload.get("to") != rung_id
-                    or faction_holding(w, a.actor) != faction):
+            if (e.kind != _MOVE_ARRIVAL or not _tagged(e, ENTRY_TAG) or rung_id not in ancestry(w, a.payload.get("to"))
+                    or faction_holding(w, a.actor) != faction):                 # a journey to a place UNDER `rung_id` (a hearth, a building) is an entry onto `rung_id`
                 continue
         else:
             continue

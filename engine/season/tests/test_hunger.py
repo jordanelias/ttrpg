@@ -521,7 +521,7 @@ def _starved_town():
     from ..boot.chooser import chooser
     from ..boot.realm import seed_seat_news
     from ..loop.driver import resolvable_verbs
-    w = S.governed(0, DEFAULT_FIXTURES.sweep("hunger_loss", "per_head"))
+    w = S.governed(0, DEFAULT_FIXTURES.sweep("hunger_loss", "per_head").sweep("larder_walk", "first"))      # S-R04.c6.03: this town is short at the old walk
     w.persons[S.POPULACE].weight = 2
     seed_seat_news(w)
     SeasonDriver(w).season(chooser(w, verbs=resolvable_verbs() - {"petition"}), question=None, contest_max_depth=w.fixtures.get("contest_max_depth"))
