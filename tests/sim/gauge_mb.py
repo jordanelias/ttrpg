@@ -37,7 +37,8 @@ if __name__ == '__main__':   # [B17.12] a run from the command line builds the e
 from systems.mass_battle.sim.engine import (  # noqa: E402
     Unit, Army, SIDE_A_START_ROW, SIDE_B_START_ROW,
     run_battle, run_multi_turn_battle, build_unit, build_army, build_envelopment, build_refused_flank,
-    resolve_battle, _centered_line_cols)
+    resolve_battle)
+from modules.mass_battle.armies import _centered_line_cols  # noqa: E402
 from modules.mass_battle.config import TROOPS_PER_TIER, MB_VOLLEYS_START  # noqa: E402
 from engine.dice_engine import draw  # noqa: E402
 from modules.mass_battle import rngsource  # noqa: E402
@@ -615,6 +616,9 @@ RESULTS = [
 _BAND = {r[0]: (r[2], r[3]) for r in RESULTS}
 
 _SPEAR_UNIT = 300       # troops in one spear unit of the even-foot and numbers scenarios (a unit is at least 4 cells of 50: 200)
+_FIXED_UNITS = 2        # T-9 at a fixed unit count: both sides field this many units and the larger side's units are 2 or 3 times the size
+_HEAD_WEIGHT = 1.0      # T-9 on the headcount path: no order of battle, a side is one person's weight (`MassBattleInput.weights`), the larger side's 1, 2 or 3 times this
+_UPHILL, _WALLED = 'T4', 'T1'   # a geography territory the terrain table reads as uphill (fort 0), and any territory a fortification makes a WALLS field (fort 1)
 _EVEN_FOOT_UNITS = 4    # two equal spear armies of 4 x 300 = 1200 troops (an army is at least MIN_ARMY_TROOPS = 1000)
 _PRESET_WEIGHT = 20     # "the preset army of a weight-20 faction": one cohort of weight 20 with a full Site of every kind
 _CHARGE_HORSE, _CHARGE_FOOT = 200, 400
@@ -664,9 +668,10 @@ def _no_horse(oob):
     return dataclasses.replace(oob, units=keep, drawn=tuple(d for d in oob.drawn if d[0] in names))
 
 
-def _spears(k):
+def _spears(k, size=1):
+    """`k` spear units, each `size` x `_SPEAR_UNIT` troops."""
     from modules.mass_battle.orderofbattle import OrderOfBattle, UnitRow
-    return OrderOfBattle(tuple(UnitRow(f'spear_{i + 1}', 'spearmen', float(_SPEAR_UNIT)) for i in range(k)))
+    return OrderOfBattle(tuple(UnitRow(f'spear_{i + 1}', 'spearmen', float(_SPEAR_UNIT * size)) for i in range(k)))
 
 
 def _line(troop_type, troops, role=None):
@@ -691,18 +696,26 @@ def _scenario(key):
         'numbers_1':        (_spears(1), _spears(1), even),
         'numbers_2':        (_spears(2), _spears(1), even),
         'numbers_3':        (_spears(3), _spears(1), even),
+        'fixed_1':          (_spears(_FIXED_UNITS), _spears(_FIXED_UNITS), even),
+        'fixed_2':          (_spears(_FIXED_UNITS, 2), _spears(_FIXED_UNITS), even),
+        'fixed_3':          (_spears(_FIXED_UNITS, 3), _spears(_FIXED_UNITS), even),
+        'head_1': (None, None, even), 'head_2': (None, None, even), 'head_3': (None, None, even),
+        'foot_uphill': (_spears(_EVEN_FOOT_UNITS), _spears(_EVEN_FOOT_UNITS), even),
+        'foot_walls':  (_spears(_EVEN_FOOT_UNITS), _spears(_EVEN_FOOT_UNITS), even),
     }[key]
 
 
 # per-scenario cost, heaviest first, so the pool is not left waiting on the 20,000-troop armies
 SCENARIOS = ('combined', 'combined_nohorse', 'foot', 'charge_levy', 'charge_pike', 'charge_shaken', 'charge_control',
-             'numbers_1', 'numbers_2', 'numbers_3')
-EVEN_SCENARIOS = ('foot', 'combined', 'combined_nohorse', 'charge_control', 'numbers_1')   # the seats are the two sides: gate 3's control
+             'numbers_1', 'numbers_2', 'numbers_3', 'fixed_1', 'fixed_2', 'fixed_3', 'head_1', 'head_2', 'head_3', 'foot_uphill', 'foot_walls')
+_RESULTS_ONLY = ('head_1', 'head_2', 'head_3', 'foot_uphill', 'foot_walls')   # `_fight` carries their weights and ground; `_arm_fight` does not
+# the seats are the two sides: gate 3's control; not foot_uphill or foot_walls, whose ground favours the defender by construction
+EVEN_SCENARIOS = ('foot', 'combined', 'combined_nohorse', 'charge_control', 'numbers_1', 'fixed_1', 'head_1')
 _ROW_SCENARIOS = {
     'T-1': ('foot', 'combined', 'combined_nohorse'), 'T-2': ('foot', 'combined_nohorse'),
     'T-3': ('combined', 'combined_nohorse'), 'T-4': ('foot', 'combined'),
     'T-6': ('charge_levy', 'charge_pike', 'charge_shaken', 'charge_control'), 'T-7': SCENARIOS,
-    'T-9': ('numbers_1', 'numbers_2', 'numbers_3'),
+    'T-9': ('numbers_1', 'numbers_2', 'numbers_3', 'fixed_1', 'fixed_2', 'fixed_3', 'head_1', 'head_2', 'head_3'),
 }
 
 import collections
@@ -717,9 +730,13 @@ def _fight(args):
     key, lo, hi = args
     scale, geo, _preset = _shared()
     oob_a, oob_b, stances = _scenario(key)
-    inp = MassBattleInput(weights=((1.0,), (1.0,)), territory=None, fort_level=0.0, stances=stances, walls_dr=None, origin=None,
+    weights = ((1.0,), (1.0,))
+    if key.startswith('head_'):
+        weights = ((_HEAD_WEIGHT * int(key[-1]),), (_HEAD_WEIGHT,))
+    territory, fort = {'foot_uphill': (_UPHILL, 0.0), 'foot_walls': (_WALLED, 1.0)}.get(key, (None, 0.0))
+    inp = MassBattleInput(weights=weights, territory=territory, fort_level=fort, stances=stances, walls_dr=None, origin=None,
                           geography=geo, condition_scale=scale,
-                          orders_of_battle=(oob_a, oob_b))
+                          orders_of_battle=None if oob_a is None else (oob_a, oob_b))
     out = []
     for s in range(lo, hi):
         r = massbattle.resolve_field(inp, draw.seeded(draw.H2(RESULTS_SEED, s)))
@@ -926,11 +943,14 @@ def run_results(n=RESULTS_N, only=None, jobs=None, out=print, scenarios=None):
         has = _in_tree('entry_stamina')
         line('T-8', 'no mechanism' if not has else 'unread', 'MassBattleInput.entry_stamina is not in the tree' if not has else 'mechanism present, reading not written')
     if 'T-9' in want:
-        ws = [_win_share(S[k]) for k in ('numbers_1', 'numbers_2', 'numbers_3')]
-        rises = ws[0] < ws[1] < ws[2] and ws[2] < 1.0
-        line('T-9', 'ORDER-HOLDS' if rises else 'ORDER-FAILS',
-             f"larger side's win share 1:1 {_pct(ws[0])}, 2:1 {_pct(ws[1])}, 3:1 {_pct(ws[2])}; rises and stays below 1: {'holds' if rises else 'FAILS'}",
-             'the 300 v 300 field is the 1:1 arm; its seats: ' + seat_controls(('numbers_1',))[0])
+        paths = (('more units', 'numbers'), ('fixed unit count', 'fixed'), ('headcount path', 'head'))
+        held, parts = [], []
+        for label, stem in paths:
+            ws = [_win_share(S[f'{stem}_{i}']) for i in (1, 2, 3)]
+            held.append(ws[0] < ws[1] < ws[2] and ws[2] < 1.0)
+            parts.append(f"{label}: 1:1 {_pct(ws[0])}, 2:1 {_pct(ws[1])}, 3:1 {_pct(ws[2])} ({'holds' if held[-1] else 'FAILS'})")
+        line('T-9', 'ORDER-HOLDS' if all(held) else 'ORDER-FAILS', "larger side's win share, rises and stays below 1; " + '; '.join(parts),
+             'the 1:1 arms are the seat controls: ' + seat_controls(('numbers_1', 'fixed_1', 'head_1'))[0])
     if 'T-10' in want:
         has = _in_tree('captured')
         line('T-10', 'no mechanism' if not has else 'unread', 'no record of the field carries a captured share' if not has else 'mechanism present, reading not written')
@@ -1114,6 +1134,8 @@ def _arm_scenario(key):
     def firsthalf():
         a, b, st = _scenario(key)
         return a, b, st, _NOCMD, (1.0, 1.0)
+    if key in _RESULTS_ONLY:
+        raise ValueError(f"{key}: a scenario of the results table only (it sets weights or ground the arm table's fight does not carry)")
     if key in SCENARIOS:
         return firsthalf()
     orders = lambda cs: (_army(3, 1, fall_back=0.9), _army(3, 1, fall_back=0.9), _EVEN, (_cmd(cs), _cmd(cs)), (1.0, 1.0))
@@ -1394,7 +1416,7 @@ def arms_table(scenarios=None, arms=None, n=RESULTS_N, seed_base=0, jobs=None, o
         for label, shift, band, shows, pc, pm in rows:
             out(f"     {label:36} shift {100 * shift:+6.1f}pp vs band {100 * band:.1f}pp: {'shows' if shows else 'inside the band'}  [n {n}; choice {_pct(pc)}, mirror (control) {_pct(pm)}]")
     out("\n--- reading 5: the ten rows of the calibration table (T-1..T-10) in every arm; scenarios: the cheap ones (the two `combined` armies cost about 20 s a field, T-3 is not run) ---")
-    cheap = set(scenarios) if scenarios else {k for k in SCENARIOS if k not in ('combined', 'combined_nohorse')}
+    cheap = set(scenarios) if scenarios else {k for k in SCENARIOS if k not in ('combined', 'combined_nohorse')}   # reading 5 fights through `run_results`, whose `_fight` carries the results-only scenarios' weights and ground
     for name, cfg in cols:
         buf = []
         with _applied(cfg):

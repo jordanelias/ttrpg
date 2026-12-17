@@ -93,7 +93,8 @@ lanes:
     warrants: []
   mass_battle:
     base: 396
-    warrants: []
+    warrants:
+      - {batch: R09-mb, added: 1, behaviour: "a body struck on its left and its right is struck on two faces, and a wide body struck head-on across its front by three narrower bodies abreast is struck on one (test_mass_battle_routes.py): the face count the graded multi-side shock reads"}
   social_contest:
     base: 0
     warrants: []
