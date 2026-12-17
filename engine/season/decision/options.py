@@ -278,8 +278,9 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                 to_of = tuple(t for t in addressees_of(content_said(c)) if t != p.id)
                 if to_of:
                     delivered[c.subject] = to_of
-            plain = frozenset(refs)
-            refs = tuple(refs) + tuple(r for r in delivered if r not in refs)
+            if delivered:                   # `plain` is read only where a paper is held (`delivered` non-empty)
+                plain = frozenset(refs)
+                refs = tuple(refs) + tuple(r for r in delivered if r not in plain)
         # B21b.08 (IN-30's occasion; `rosters.yaml: referent_classes` `Founder`): THE FOUNDING VERB ALSO FORMS ON HIMSELF WHERE HIS QUESTION STAMPS HIM A FOUNDER
         # (`world_q.creed_occasion`: he has left a faction and holds a seat or land), carrying the creed's mood and predicate (`FACTION_CREED`) -- the one
         # `utter` of himself he forms there is the creed's, not an empty one. His own id off the stamp; no World. REVERT: drop these lines.
@@ -312,11 +313,14 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
         # (`person_q.held_against`, the reader the effect reads too), no World. It NARROWS the referents the
         # question carries and widens nothing (§F1 clause 3 stands).
         # B28.05 (S1-D §2): OR A WRONG HE HOLDS AGAINST IT (`person_q.holds_dispute`, the deed half of `grievance_against`, at his question's
-        # fixtures), so the grudge `challenge` reads is one he can let go. `held_against` first: it is the cheaper read.
+        # fixtures), so the grudge `challenge` reads is one he can let go. `held_against` first: it is the cheaper read. Only a PERSON HE KNOWS
+        # (`known_persons`, never himself): `opening_set` offers every referent a question carries, and a deed's doer is read off its claim's subject (H-192), so his own deed of his own
+        # was a wrong he held against himself (a probe formed `forgive` on the Duke by the Duke) and a deed whose subject is a Record id formed one on the Record; a stance row never did.
         if verb in OWN_STANCE_DECLINES:
-            refs = tuple(r for r in refs if held_against(p, r) or holds_dispute(
+            known = frozenset(known_persons(p.ledger, p.id))
+            refs = tuple(r for r in refs if held_against(p, r) or (r in known and holds_dispute(
                 p, r, fx.get("scar_weight_shift"), fx.get("sworn_bond"), fx.get("deed_counterparty"), fx.get("scar_hold"),
-                fx.get("scar_primary_mass"), fx.get("kin_bond"), grievance_fade(fx, fade_of(p)[0])))     # B51.08: faded, as the fold reads it
+                fx.get("scar_primary_mass"), fx.get("kin_bond"), grievance_fade(fx, fade_of(p)[0]))))     # B51.08: faded, as the fold reads it
         # v12 B21d.05 (CR-88 (1)): THE DUTY DECLINE is of this decline's shape and is read in the subject loop below, per referent and per seat, after
         # every widening (B29.01's heard warrant adds referents below) and where the seat the act goes through is known.
         # v11 CR-87 (`rosters.yaml: violence_contexts`, ED-IN-0337): A VERB A PERSON FORMS ONLY ON A SUBJECT HE
