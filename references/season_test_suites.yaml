@@ -239,7 +239,6 @@ suites:
     - travel
     - thread_operations
     - aggrieved
-    - gathering
     - strand_lapse
   ch:
     - narrative_dues

@@ -3,11 +3,11 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 123,
-    "total": 632,
-    "uncited": 509,
+    "total": 629,
+    "uncited": 506,
     "of_which_assumption_grade": 8
   },
-  "count": 632,
+  "count": 629,
   "by_module": {
     "engine.dice_engine": 13,
     "engine.season": 62,
@@ -16,7 +16,7 @@
     "fieldwork": 15,
     "overview": 5,
     "threadwork": 28,
-    "engine.season.settings": 338,
+    "engine.season.settings": 335,
     "engine.season.realm": 11
   },
   "params": [
@@ -7091,39 +7091,6 @@
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
       "note": "[JUSTIFIED: hole_register.yaml H-1150, B38.84 -- the design drafts 1.0 and no document derives it; swept 0 (control, revert) / 0.5 / 1 (SHIPPED)]",
-      "citation": null,
-      "citation_grade": null
-    },
-    {
-      "key": "engine.season.settings.gathering_join",
-      "name": "gathering_join",
-      "value": 0.5,
-      "kind": "scalar",
-      "module": "engine.season.settings",
-      "file": "engine/season/data/fixtures.py",
-      "note": "[JUSTIFIED: hole_register.yaml H-1152, B51.11 (read only while `gathering_band` is set) -- half a deed step, below the 1.0 a petition needs (H-1141): a man joins a gathering on less than he files on; swept 0.25 / 0.5 (SHIPPED) / 1.0]",
-      "citation": null,
-      "citation_grade": null
-    },
-    {
-      "key": "engine.season.settings.gathering_floor",
-      "name": "gathering_floor",
-      "value": 3,
-      "kind": "scalar",
-      "module": "engine.season.settings",
-      "file": "engine/season/data/fixtures.py",
-      "note": "[JUSTIFIED: hole_register.yaml H-1153, B51.11 (read only while `gathering_band` is set) -- three distinct ledgers, so one heavy cohort alone is no gathering; the design's draft; swept 2 / 3 (SHIPPED) / 5]",
-      "citation": null,
-      "citation_grade": null
-    },
-    {
-      "key": "engine.season.settings.defiance_floor",
-      "name": "defiance_floor",
-      "value": true,
-      "kind": "scalar",
-      "module": "engine.season.settings",
-      "file": "engine/season/data/fixtures.py",
-      "note": "[JUSTIFIED: hole_register.yaml H-1701, B51.15 -- the floor is `gathering_floor`'s (H-1153), one value for both sides; swept None (control, revert) / True (SHIPPED, reads 3)]",
       "citation": null,
       "citation_grade": null
     },

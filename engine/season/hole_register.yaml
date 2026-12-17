@@ -8934,7 +8934,7 @@ rows:
     default:   "1.0, SHIPPED on the v16 R01.motion card's 'built on' (`[ASSUMPTION; medium; Jordan to correct; revert: None]`); `None` is the CONTROL and the revert: no one is aggrieved and `aggrieved_at` is `()` before any ledger is read"
     site:      "Fixtures aggrieved_threshold, read ONLY by `queries/world_q.py::aggrieved_at`, once per person per `questions_for` call; a bar that is not a positive number is refused where read (`person_q.aggrieved_toward`)"
     sweep:     [null, 1.0, 2.0]
-    unblocks:  "B51.04's occasion (a wronged person is put before the holder who wronged him as a matter to petition: the world generates a petition from a wrong with no player in it), B51.11's gathering (the same predicate at `gathering_join`) and B51.15's defiance"
+    unblocks:  "B51.04's occasion (a wronged person is put before the holder who wronged him as a matter to petition: the world generates a petition from a wrong with no player in it)"
     cite:      "MEASURED at the item's build, seed 0, two seasons, the control arm (`aggrieved_threshold` None): persons whose own ledger names a holder over their home at a `.deeds` of at least 0.5 / 1.0 / 2.0: 16 / 7 / 0 (cohorts 2 / 1 / 0); every one of them names at least one governor, so the petition has an addressee. The design measured 6, 6, 6 and 9 persons at 1.0 in seeds 0 to 3 (four seasons) and reads a bar below 0 of `legitimacy` as a mood (R-24). Falsifier `engine/season/tests/test_aggrieved.py::test_only_the_aggrieved_carry_the_holder`."
     source:    "workplan v16 B51.04 (v14 B51.04; R01.motion's H block, slot 1)"
 
@@ -8973,7 +8973,7 @@ rows:
     default:   "`compliance.withheld` +1, weight 1, any actor, against any (`[ASSUMPTION; medium; Jordan to correct; revert: delete the row]`); the reading moves where a refusal happened, no play does: both consumers of a band ship off, so every hash is what it was"
     site:      "rosters.yaml tables.clocks.turmoil.feeders, folded by `clock_fold` for each Event of a feeder kind an act caused"
     sweep:     [0, 1, 2]   # the row's `weight`: 0 is the control and the revert (the row reads as absent), 1 SHIPPED, 2 a refusal that counts double
-    unblocks:  "a Turmoil band reached by refusals alone (B51.15's defiance occasion has a write and a realm line); `turmoil_violence_relief_on`'s first reading in a built realm, B98.42's to flip"
+    unblocks:  "a Turmoil band reached by refusals alone (B51.15's defiance occasion was deleted at S-R01's close); `turmoil_violence_relief_on`'s first reading in a built realm, B98.42's to flip"
     cite:      "MEASURED at the item's build (seed 0, two seasons: the true clock 2 -> 4 and the hash equal, readings in its commit body). B98.42 / H-636: the two turmoil switches read byte-identical to off at seeds 0-2 because no war or violence fed the clock in a built realm."
     source:    "workplan v16 B51.16 (v14 B51.16; R01.motion's H block, slot 4)"
 
@@ -9055,45 +9055,6 @@ rows:
     cite:      "`engine/season/tests/test_riot.py` (the garrison term listed at a walled place and not at an unwalled one). B38.84; B38.51 §1."
     source:    "workplan v16 B38.84 (v12 B38.84; R01.motion's H block)"
 
-  - id:        H-1151
-    tier:      1
-    hole:      "WHAT SHARE OF THE PEOPLE UNDER A SEAT, BY WEIGHT, MUST BE AGGRIEVED TOWARD ITS HOLDER BEFORE THEY ARE ASKED TOGETHER -- `Fixtures gathering_band` (v16 B51.11; J-4 'weighted aggregated held states'; R-15, R-16; ED-IN-0408, `holonic` §22.4 clause 4). `world_q.aggrieved_share(w, seat)` is the weight of the persons under the seat's purview whose own `person_q.aggrieved_toward` holds toward its holder, over the weight of all under it; at or above the band (and with `gathering_floor` counted), each counted person carries the occasion `gathering`. The design drafted a third and no source gives one."
-    kind:      "NUMBER"
-    owner:     "`engine/season/data/fixtures.py::Fixtures.gathering_band` the one home. READER: `engine/season/queries/world_q.py::_gathered_at`, the splice's half of `questions_for`, once per person per barrier"
-    grade:     "assumption"
-    default:   "None, SHIPPED OFF at the close (plan 1.2 pt 4, P8; its realm line read 0 on the merged tree, H-1155); the drafted 1/3 is the arm to turn on (`[ASSUMPTION; medium; Jordan to correct]`); `None` reads no share and no one carries `gathering`"
-    site:      "Fixtures gathering_band, read ONLY by `queries/world_q.py::_gathered_at`; `aggrieved_share` is read only for a seat over a person who is himself aggrieved at `gathering_join`"
-    sweep:     [null, 0.333, 0.5]
-    unblocks:  "a wronged village asked together (J-4), the `riot` and `petition` it can answer by; B51.15's defiance (it reads `gathering_floor`); B51.07's dose reading"
-    cite:      "The design measured (four seasons, seeds 0 to 3) 0 to 2 seats past a third with three ledgers at season 2 and 1 to 2 at season 4 (v14 part 4's B51.11 SOURCE, carried); the reading at the build is in its receipt. FALSIFIER `engine/season/tests/test_gathering.py::test_six_wronged_of_ten_are_asked_and_five_of_twenty_are_not`."
-    source:    "workplan v16 B51.11 (v14 B51.11; R01.motion's H block)"
-
-  - id:        H-1152
-    tier:      1
-    hole:      "HOW MUCH WRONG A PERSON MUST HOLD AGAINST THE HOLDER OVER HIM TO BE COUNTED IN A GATHERING -- `Fixtures gathering_join` (v16 B51.11; R-15). The bar `person_q.aggrieved_toward` is read at for the gathering, in stance steps of `grievance_against(...).deeds`, beside the 1.0 a person's own petition needs (`aggrieved_threshold`, H-1141): a man joins with others on less than he files on alone. Drafted, not read from a document."
-    kind:      "NUMBER"
-    owner:     "`engine/season/data/fixtures.py::Fixtures.gathering_join` the one home. READER: `engine/season/queries/world_q.py::aggrieved_share` and `_gathered_at`, read only while `gathering_band` is set"
-    grade:     "assumption"
-    default:   "0.5, drafted and read only while `gathering_band` is set, which ships None at the close (H-1151, H-1155) (`[ASSUMPTION; medium; Jordan to correct]`); a bar that is not a positive number is refused where read (`aggrieved_toward`)"
-    site:      "Fixtures gathering_join, read by `aggrieved_share` once per person under a seat it is asked of, and by `_gathered_at` once per seat over the asker"
-    sweep:     [0.25, 0.5, 1.0]
-    unblocks:  "B51.11's count; the design measured no cohort past 1.0 toward anyone in any arm, so a join at the petition's own bar would count almost nobody"
-    cite:      "v14 part 4's B51.11 SOURCE (bar 0.5, carried). FALSIFIER `engine/season/tests/test_gathering.py::test_aggrieved_share_falls`."
-    source:    "workplan v16 B51.11 (v14 B51.11; R01.motion's H block)"
-
-  - id:        H-1153
-    tier:      1
-    hole:      "HOW MANY DISTINCT PERSONS A GATHERING MUST COUNT -- `Fixtures gathering_floor` (v16 B51.11; R-15). Weight alone would let one heavy cohort under a light seat read a share past the band; the floor asks for distinct ledgers. Drafted at 3, not read from a document; B51.15's defiance reads the same floor."
-    kind:      "NUMBER"
-    owner:     "`engine/season/data/fixtures.py::Fixtures.gathering_floor` the one home. READER: `engine/season/queries/world_q.py::_gathered_at` (read only while `gathering_band` is set) and `world_q.defiance_known` (read while `defiance_floor` is set, B51.15)"
-    grade:     "assumption"
-    default:   "3, drafted, read by the gathering only while `gathering_band` is set (it ships 1/3, H-1151) and by the defiance occasion while `defiance_floor` is set (`[ASSUMPTION; medium; Jordan to correct]`)"
-    site:      "Fixtures gathering_floor, read by `_gathered_at` once per seat over a person aggrieved at `gathering_join`"
-    sweep:     [2, 3, 5]
-    unblocks:  "B51.11 (one cohort alone opens nothing), B51.15's defiance floor"
-    cite:      "v14 part 4's B51.11 SOURCE (25 of 38 places a single ledger, carried). FALSIFIER `engine/season/tests/test_gathering.py::test_cloning_the_people_leaves_the_share_unchanged` (one cohort of weight 4 under a seat of weight 8 reads 0.5 and opens nothing)."
-    source:    "workplan v16 B51.11 (v14 B51.11; R01.motion's H block)"
-
   - id:        H-1154
     tier:      1
     hole:      "A REALM THAT OPENS IN CIVIL WAR TRIES EVERY SITTING UNDER `war` (v16 B51.06; coordinator ruling 2026-12-16: a finding, no change). `court_reads_strife` ON reads the open era's standing conditions through `context.strife_of`; the built realm opens with a `civil_war` condition standing, so every `proceeding_input` call reads `war` at seed 0 (291 of 291 at one season, 1011 of 1011 at two, 2740 of 2740 at four) and no sitting reads `peace`."
@@ -9106,19 +9067,6 @@ rows:
     unblocks:  "a decision whether a realm that begins at war should try everything under `war` (shorter sittings: turns -1, unrest 0.5, gravity 0.5), or whether the opening condition should be read by an era turn first"
     cite:      "MEASURED at B51.06's build, seed 0, `proceeding_input` calls whose strife key was not `peace`: 291/291, 1011/1011, 2740/2740 at one, two and four seasons (the commit body)."
     source:    "workplan v16 B51.06 (v14 B51.06; R01.motion's H block)"
-
-  - id:        H-1155
-    tier:      1
-    hole:      "ON AT R-16 (1/3, 0.5, 3); READS 0 UNTIL GRIEVANCE CONTENT LANDS (no person holds a deed past the join: `deeds>0` reads 0 at seeds 0 to 2, two seasons); P8 DELETES IT AT S-R01'S CLOSE (closer R01.motion) IF IT STILL READS 0 AFTER THE CONTENT PASS (coordinator ruling 2026-12-16). THE DESIGN CALL BELOW STANDS. SHOULD A GATHERING COUNT CO-FACTION OFFICERS AT THE PLAIN JOIN BAR? (v16 B51.04 against B51.11; coordinator ruling 2026-12-16: B51.04's side gate is the one owner of the predicate and B51.11 calls it; a design call for Jordan). B51.04's text makes `betrayal_band` (2.0) the bar for a holder whose faction the person shares by seat; B51.11's SOURCE measured 'small Church seats in the court settlement' firing at bar 0.5, evidently without that gate. Through the one predicate no gathering forms at seeds 0-2, four seasons."
-    kind:      "RULING"
-    owner:     "`engine/season/queries/person_q.py::aggrieved_toward` the one predicate (the side gate); `engine/season/queries/world_q.py::aggrieved_share` and `_gathered_at` call it; `Fixtures.betrayal_band`, `gathering_band`, `gathering_join`, `gathering_floor` (H-1151..H-1153)"
-    grade:     "assumption"
-    default:   "left as built: the side gate stands and the gathering calls it (`[ASSUMPTION; medium; Jordan to correct; revert: gathering_band None]`; the gathering line read 0 on the merged tree, so the close reverted the mechanism: `gathering_band` None, P8)"
-    site:      "person_q.aggrieved_toward's bar choice, read by `_gathered_at` once per seat"
-    sweep:     ["betrayal_band 2.0 (SHIPPED: gate on)", "betrayal_band None (attribution arm only)", "gathering_join 2.0"]
-    unblocks:  "whether the gathering's intended population is the commoners under a seat or also the officers of the holder's own faction (cardinals under a cardinal); until ruled B51.11's line is 0"
-    cite:      "MEASURED at four seasons, seeds 0/1/2: gathering stamps 0/0/0 with the gate, 95/0/99 with `betrayal_band` None (reaching 7/0/6 persons, seats at shares 0.4 to 0.7), riot.made 1/0/2 with it off; control (`gathering_band` None) hash equal to the shipped arm; best seat with 3 or more counted 0.273 (off_guild_comptroller), the king 0.087 (11 of 85); the Church seats at terr_T9 pass 0.5 in numbers but most of the persons past it are co-faction (off_cardinal_prudence 7 of 9 past 0.5, 5 co-faction, 2 counted)."
-    source:    "workplan v16 B51.11 (v14 B51.04, B51.11; R01.motion's H block)"
 
   - id:        H-1584
     tier:      1
@@ -9260,19 +9208,6 @@ rows:
     unblocks:  "CR-102's office term (B11F2.09), which adds to this salience slot, and CR-103's arms; the within-stamp (`H-1593`) is what hands an unaware person a stake to order by"
     cite:      "A GAIN ON L1 (`H-1586`, the own-ledger stakes) AND ON L5 (`H-1590`, the within stakes): it adds no loop row and no bound beyond those rows', since it reorders the questions a person already has and adds none (`scene_budget` 5 and `question_aggregation_rule: first` still bound what he answers). FALSIFIER: `engine/season/tests/test_in57_attention_tiers.py`, `test_cr101_*` -- a tier-2 question whose referent is a within-stake sorts earlier at a gain above 0 and only inside its tier, the own-ledger stamp bumps alike, and a tier-4 own-act echo on a stake and a person with no stake are byte-identical at any gain; applying the bump to the first slot (across tiers) reads red in arm 3, where a tier-1 question keeps its place at a gain of 1000. CONTROL: at 0 the one-season seed-0 `content_hash` equals the base, and with the gain above 0 and `stamp_flow_within` on it is also equal at seed 0 (no strand is open to stamp within one season there, so the read says nothing about the size of the mover)"
     source:    "v12 B11F2.08 (CR-101; ED-IN-0352 K1; track R01.era's H block)"
-  - id:        H-1156
-    tier:      1
-    hole:      "TWO MECHANISMS SHIP INERT BY A RULING THAT CLAUDE.md SECTION 0.2 FORBIDS, AND JORDAN MUST CHOOSE (needs_jordan: yes; v16 R01.motion/1, coordinator 2026-12-16). (1) The gathering (B51.11): `gathering_band` ships None after its realm line read 0 on the merged tree (H-1155), so `aggrieved_share`, `_gathered_at`, the `gathering` term, the `occasion_answers.gathering` row, `gathering_join`, `gathering_floor` and holonic section 22.4 clause 4 exist and are inert in default play. (2) B51.02's `unlawful_verbs` ship [] on every constitution (H-1147: which verbs each forbids is Jordan's content), so `verbs_unlawful`, `Question.unlawful`, the loader-derived `<verb>.unlawful` kind and `_admits`' lawful clause run no path in shipped play. Section 0.2 (RULED, Jordan, 2026-12-14) says a setting or code path with a justification is on and one without is deleted; the coordinator ruled the first kept inert (it is Jordan's own ruling to revert, not to tune) and the second kept (his content)."
-    kind:      "RULING"
-    owner:     "Jordan. The gathering: `engine/season/queries/world_q.py::aggrieved_share`, `_gathered_at`, `questions_for`'s `gathering` term, `data/fixtures.py` `gathering_band` / `gathering_join` / `gathering_floor`, `rosters.yaml occasion_answers.gathering`, holonic section 22.4 clause 4. B51.02: `world_q.verbs_unlawful` / `lawful`, `arrangements.yaml context.constitutions.*.unlawful_verbs`"
-    grade:     "assumption"
-    default:   "both kept as built, inert in shipped play (`[ASSUMPTION; medium; Jordan to correct]`)"
-    site:      "Fixtures gathering_band (None); arrangements.yaml unlawful_verbs ([])"
-    sweep:     ["gathering_band None (SHIPPED, inert)", "gathering_band 1/3 (the drafted arm; reads 0 in the realm)", "delete the gathering mechanism"]
-    unblocks:  "a ruling: keep the gathering mechanism inert per the revert ruling, or delete it per section 0.2; author at least one `unlawful_verbs` member per constitution, or delete B51.02's path"
-    cite:      "MEASURED: gathering stamps 0 at seeds 0, 1, 2, four seasons, on the merged tree after #706 and #709 (H-1155); `unlawful_verbs: []` on crown, theocracy and commune (arrangements.yaml). The coordinator's ruling and the antagonist's and code-review's section 0.2 findings are in the R01.motion/1 close commits."
-    source:    "workplan v16 R01.motion/1 close (PR #716); B51.11, B51.02"
-
   - id:        H-1157
     tier:      1
     hole:      "A RIOT IN THE BUILT REALM FORMS BUT HAS NOT BEEN SEEN TO SUCCEED (v16 B38.84, R01.motion/1 close; MEASURED, a finding for the closer and Jordan, no change). With the riot's place at where the short cohort stands (Phase 4's repair of the seat-rung place, whose `garrison` obstacle read 1.0 at 31 of 34 offices of build_realm(1)), seeds 0, 1 and 2 at four seasons on the merged tree form and resolve 1, 2 and 1 `riot` acts and every one fails: `riot.made` 0, `riot.put_down` 1, 2 and 1. Four riots is too few to read a rate, and why none succeeds is not measured (the hungry cohort's pool at `pool_add`, the walls of its own settlement through `garrison_step` 1.0, the `demanding` difficulty are all drafted values). The premise 'a riot can succeed and wear a Site' holds on a hand-built town (test_riot.py, all four bands) and is not yet seen to fire."
@@ -9325,18 +9260,6 @@ rows:
     cite:      "MEASURED at the B51.10 build, PYTHONHASHSEED=0, build_realm(0): the content hash after one season is 6e08522fb102ca623f6fabe256cb77ae at False and at True; after two seasons 3e0b8685a900dd3f12efd6c9b7dd20fa at False (the control, the tree before the item) and a2aa871e3116cc3e53fe1635aac2f92b at True. So the switch is a MOVER from the second season: 27 of 100 persons differ in body or ledger length at two seasons, and the event log is 15045 long at False against 15102 at True (a scratch driver, not kept). RE-MEASURED at the boundary `<` (body exactly the floor offered), seeds 0 and 1, two seasons: a2aa871e3116cc3e53fe1635aac2f92b and 6913d9e9ac96565fd6eb190f9521f345, the same as at `<=` (no person stood at exactly the floor in two seasons)."
     source:    "workplan v16 B51.10; R-12, R-27"
 
-  - id:        H-1701
-    tier:      1
-    hole:      "WHETHER, AND AT WHAT FLOOR, A HOLDER IS ASKED TO ANSWER A DEFIANCE (v14 B51.15; R-15b; ED-WR-0024 rule 4). A holder whose OWN ledger, within `estimate_window_seasons`, names at least the floor of distinct persons as the doers of a refusal (`compliance.withheld`) or a rising (`riot.made`) who stand under a seat he holds carries the occasion `defiance` on them, their rungs and the Sites the claims name (`world_q.defiance_known`), answered by concession or by force (`rosters.yaml: occasion_answers.defiance`, `slot: [subject, to]`). The floor is `gathering_floor`'s (H-1153), one value for both sides. Two readings taken, stated: the refusal is read by its doer and not paired to the writ (a man under the seat refusing another seat's order counts), and a rising counts where the riser stands under the seat."
-    kind:      "RULING"
-    owner:     "`engine/season/data/fixtures.py` (`defiance_floor`, the one home of the switch; the floor is `gathering_floor`). READER: `engine/season/queries/world_q.py::defiance_known`, read once per person at `questions_for`'s splice"
-    grade:     "assumption"
-    default:   "True -- SHIPPED, reading `gathering_floor` (3). `None` is the CONTROL and the REVERT: no defiance occasion. [ASSUMPTION; medium; Jordan to correct; revert: defiance_floor=None]"
-    site:      "Fixtures defiance_floor, read by `world_q.defiance_known` before any ledger is read"
-    sweep:     [null, "true at gathering_floor 2", "true at gathering_floor 3 (SHIPPED)", "true at gathering_floor 5"]
-    unblocks:  "the governing side's symmetric occasion (M2 parity); the answer list (pardon, restore, release, give, transfer; capture, open_case, arrest, march, requisition) and the floor are Jordan's. IT FIRES NOWHERE IN A REALM RUN TODAY: a refusal (`compliance.withheld`) or a rising (`riot.made`) is read from the holder's OWN ledger (`recent_claims`), and none reaches a seat-holder's ledger in four seasons at seeds 0 and 1; what carries a deed to the holder (a witness, a report, an errand) is the open work that makes this switch act"
-    cite:      "MEASURED at the B51.15 build, PYTHONHASHSEED=0, build_realm(0): the content hash after one season is 6e08522fb102ca623f6fabe256cb77ae and after two a2aa871e3116cc3e53fe1635aac2f92b at None and at True. At four seasons (seeds 0 and 1) the log holds 3 and 3 `compliance.withheld` and 2 and 0 `riot.made`, yet no seat-holder's own ledger names any defier at the end and no holder carries the occasion: the refusal and the riot do not reach the holder's ledger, so the switch moves nothing yet (a scratch driver, not kept). FALSIFIER `engine/season/tests/test_gathering.py::test_a_holder_who_names_three_refusers_carries_defiance` (three named carry it and form `pardon` and `open_case` on it; two do not; the refusers' questions are equal on and off)."
-    source:    "workplan v14 B51.15 (part 4); R-15b; the v16 card (the floor ships set)"
   - id:        H-1361
     tier:      1
     hole:      "THE LEVEL ONE PRESS WEIGHS -- `press_level`, a `sigma_leverage.LEVEL_SIGMA` name (`19_LACUNA_questioning_has_an_approach_and_a_cost` R-19-10, R-19-11; A-25): a questioner whose `interview` or `interrogate` carries `questioning: press` rolls with one `press_level` for him (a level against the questioned man's answering `lie` is not built: a `lie` proceeds and no advantage source reaches a proceeding's draw); the press costs the questioner one step of the questioned man's regard. A level is a mu-shift, never an obstacle term. No document sizes the level."
@@ -9859,12 +9782,25 @@ rows:
     kind:      "RULING"
     owner:     "`engine/season/harness/storybar.py` (`CASCADES`, `fork_lift`); `engine/season/queries/world_q.py::concludes_when_eligible`"
     grade:     "measured"
-    default:   "no change: the census reports n/a with its reason, and the strand-conclusion count reads 0 [ASSUMPTION; medium; Jordan to correct; revert: drop the covenant clause, which restores the one seed-2 conclusion]"
+    default:   "DECIDED at S-R01's close (2026-12-17): the outcome clause 'a strand concludes' is CUT (strands concluded 0 of 7, 0 of 6, 0 of 4 at seeds 0, 1, 2, four seasons, tree cf8c3a9b); B38.60's covenant clause is KEPT: it stops a covenant that was merely offered closing a strand, and the revert would restore that false close [ASSUMPTION; medium; Jordan to correct; revert: drop the covenant clause, which restores the one seed-2 conclusion]"
     site:      "`storybar --cascade`; `strife --strands`"
     sweep:     []
     unblocks:  "R-05.c's reader (a lift needs an `a` keyed on a person chosen from the base realm); S-R01's close reading of 'a strand concludes'"
     cite:      "MEASURED by the R01.era/3 producers, PYTHONHASHSEED=0, full realm, 2 seasons: gate logs not kept; counts quoted in the item commits. Counts before B38.60 are marked as such."
     source:    "workplan v16 R01.era/3 (B38.71, S-R01.motion.02); needs_jordan false: answered by the plan's own second branch"
+
+  - id:        H-1596
+    tier:      1
+    hole:      "TWO READINGS S-R01 LEFT UNTAKEN. (1) B51.14's threads reader (`arc.py --threads`) reports that the cause link removes every thread at seed 0 and all but one at seed 1 (four seasons, shipped dials: persons with a thread before the link 37 and 33, persons with an arc after it 0 and 1); its card reads that as 'the record is not citing what the next act read: the defect is then at causes*'. It was reported, not investigated, at R01.motion/2 and at this close. (2) B51.07's dose reading (the four-season grids of `grievance_fades`, `aggrieved_threshold` with its parity round, `strife_reach` and `court_reads_strife`, 35 to 40 minutes each) was left partly run; the close's own lines read those switches' effects instead (a grievance occasion stamped on 5, 2 and 2 persons and answered by a petition 0, 3 and 1 times at seeds 0, 1, 2; proceedings under a war row 798, 363 and 2003 against 1, 137 and 5 under peace)."
+    kind:      "MEASURED"
+    owner:     "`engine/season/harness/arc.py` (`threads`, `threads_watch`) and `engine/season/state/attribution.py` (`causes*`) for (1); `engine/season/harness/arms.py --grid` for (2)"
+    grade:     "measured"
+    default:   "no change: nothing is built on either reading; the threads count is a reading, not a bar"
+    site:      "`python -m engine.season.harness.arc --seed S --seasons 4 --threads`; `python -m engine.season.harness.arms --grid`"
+    sweep:     []
+    unblocks:  "whether a chooser's acts cite the Event they read (the causes[] path the owed by-hand chain at one seed would follow, plan 1.2 pt 4, not taken at S-R01's close); the dose of the four built-on switches"
+    cite:      "B51.14's commit body (a991c5dc): 'the link removes every thread at seed 0 and all but one at seed 1. Reported, not investigated or fixed here.'; B51.13's body (8d1a0e18): 'NOT RUN: the four-season grid'"
+    source:    "workplan v16 R01.motion/2 (B51.13, B51.14, B51.07); S-R01's close"
 
 discharges:
   D1:   "row:H-01"

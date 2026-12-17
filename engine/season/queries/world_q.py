@@ -86,7 +86,7 @@ from ..data.verbs import ASKED_KIND, ASKED_SOURCE, ASKER_CLASS, TOPIC_OPERAND   
 from ..gaps import Forbidden, InstrumentDefect, Unspecified
 # The asker-first module's readers (it may not import this one; this edge runs the other way).
 from .person_q import (
-    COMPLIANCE_GIVEN, COMPLIANCE_WITHHELD, WRIT_ANSWERED_KINDS, LedgerReader, OwnStateReader, addressed_to, content_said, content_value, ledger_names,
+    COMPLIANCE_GIVEN, WRIT_ANSWERED_KINDS, LedgerReader, OwnStateReader, addressed_to, content_said, content_value, ledger_names,
     suspicions)
 # v9 IN-57: `attention_key`'s tier 2 scores a deed claim by `deed_valence`, one owner per factor.
 from .person_q import (
@@ -7985,15 +7985,14 @@ def short_here(w: World, p: Person) -> Optional[str]:
     return here if short else None
 
 
-def riot_place(w: World, p: Person, gathered: bool = False) -> Optional[str]:
+def riot_place(w: World, p: Person) -> Optional[str]:
     """THE ONE PLACE `p` MAY RISE AT (v16 B38.84; B38.51 D1, parity M2: one subject per (person, place), never a Site), or `None`: where he is short
     (`short_here`), provided some seat's purview reaches it (`seats_over(w, here)`): the place IS where he stands, not the rung of the seat over it. (The first
     build named the nearest seat's rung; read at four seasons, `fortification_of` over a seat's whole subtree was 1.0 at 31 of 34 offices of `build_realm(1)`, so the
     `garrison` obstacle was past any pool and every riot failed: R01.motion/1's Phase 4, T2.) `None` for a man not short where he stands, or under no seat. The ONE owner of the riot's place: the `restive` term of
-    `questions_for` stamps it as `Restive`, and B51.11's gathering stamps it through this owner too: `gathered` is the splice's word that B51.11 counted him
-    (`_gathered_at`), and then the place is read where he stands whether or not he is short, so the two stamps name one id (one draw group). Resolver-side and read-only.
+    `questions_for` stamps it as `Restive`. Resolver-side and read-only.
     [ASSUMPTION; medium; Jordan to correct; revert: drop the `restive` term and `riot`'s row.]"""
-    here = containing_rung_of(p) if gathered else short_here(w, p)
+    here = short_here(w, p)
     return here if here is not None and seats_over(w, here) else None
 
 
@@ -8229,12 +8228,10 @@ OCCASION_TERMS = (
     "unrest",      # B21s.03: the governors of a town he holds a sign of unrest about
     "aggrieved",      # v14 B51.04: the holders his own ledger says wronged him past the bar, as the matter of a petition (`aggrieved_at`)
     "restive",        # v16 B38.84: the one place a man short where he stands may rise at (`riot_place`), as `Restive`
-    "gathering",      # v14 B51.11: the holder enough of the persons under his seat are aggrieved toward, put to the counted only (`_gathered_at`, over `aggrieved_share`)
     "home_away", "whereabouts",                    # B22.06: where a man stands when away from home, and where his ledger puts a person he was told of
     "occupation", "withdrawal", "held",            # B23.04, S-R04.c4.05, B23.17 (below)
     "party", "restrained", "accused",              # S-R04.c3.02, B32.24, B32.25 (below)
-    "breach", "due",                               # v12 B32.04: the other party of an instrument he reads as broken (`breaches`), and the places one has him owe a deed (`dues`)
-    "defiance")       # v14 B51.15: the persons the holder's own ledger names as refusing or rising under a seat he holds, their rungs and Sites (`defiance_known`)
+    "breach", "due")                               # v12 B32.04: the other party of an instrument he reads as broken (`breaches`), and the places one has him owe a deed (`dues`)
     # S-R04.c3.02: the accused a docket item names before his bench (`accused_before`); B32.24, B32.25: the persons before his bench (`parties_before`), and those restrained on his seats (`restrained_on_seats`)
     # B22.29: the places he may march on (`fields_in_reach`); B12c: the classed terms the material verbs added (each name its producer's noun); B25.05: the petition's matter, its addressees, and a petition held by its addressee
     # B23.17: the rungs he holds (`holdings_of`), which he may give; S-R04.c4.05: the place a beaten man withdraws to (`withdrawals`); B23.04: the places his seat occupies (`places_occupied`)
@@ -8988,11 +8985,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None, flows: Opt
              ("unrest", unrest_governors(w, p)),
              # v12 B32.04 (COL_A edit 5 [ASSUMPTION; medium; Jordan to correct; revert: drop the term, the `due` term and both `OCCASION_TERMS` names]), APPENDED LAST: THE OTHER PARTY OF
              # EACH INSTRUMENT HE READS AS BROKEN (`breaches`: `person_q.kept` below 0 over his own ledger), as `Person`. Empty for a man party to no formed instrument, and then the output is byte-identical.
-             ("breach", breaches(w, p)),
-             # v14 B51.15 (R-15b [ASSUMPTION; medium; Jordan to correct; revert: `defiance_floor=None`, which empties `defiance_known`; delete this term, its `OCCASION_TERMS` name and its
-             # `occasion_answers` row]), APPENDED LAST: THE PERSONS HIS OWN LEDGER NAMES AS REFUSING OR RISING UNDER A SEAT HE HOLDS, past the floor, with their rungs and Sites, as the class
-             # `World.class_of` gives each -- the occasion `defiance`, answered by concession or by force. `()` below the floor, and then the output is byte-identical.
-             ("defiance", defiance_known(w, p)))
+             ("breach", breaches(w, p)))
     added = tuple(i for _, ids in terms for i in ids)
     # v10 IN-12 step 5 ([ASSUMPTION; medium; Jordan to correct]): AND, LAST, THE PRISONERS HIS SEATS HOLD
     # (`detainees_held`), as `Detainee` -- the restrained-persons class, named here because it is no
@@ -9081,12 +9074,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None, flows: Opt
     # `Person` stamp would form nothing that answers), and beside one the governors he may address it to. The holder is stamped only on the question of the person aggrieved, by that
     # person's own ledger: never by his subjects' (T-b: it opens a question and decides nothing). `()` while `aggrieved_threshold` is `None`.
     aggrieved = unfiled_matters(w, p, aggrieved_at(w, p))
-    # v14 B51.11 (J-4; R-15, R-16; ED-IN-0408; `holonic` §22.4 clause 4): THE GATHERING -- the holders of the seats over where he stands toward whom HE is aggrieved at `gathering_join`
-    # and whose seat's `aggrieved_share` passes `gathering_band` over at least `gathering_floor` counted persons, less a holder his own open strand already stakes (the flow-stake term
-    # above: the gathering opens a quarrel, it does not reopen one, T-c). Read here, at the splice, and nowhere else. `()` while `gathering_band` is `None`.
-    gathered_by = _gathered_at(w, p, dict(terms)["flow_stake"])
-    gathered = unfiled_matters(w, p, gathered_by)
-    held_terms.append(("governor", tuple((g, GOVERNOR_CLASS) for g in governors_named(w, p)) if complaints or aggrieved or gathered else ()))
+    held_terms.append(("governor", tuple((g, GOVERNOR_CLASS) for g in governors_named(w, p)) if complaints or aggrieved else ()))
     # B23.17 (H-229 limit 1; [ASSUMPTION; medium; Jordan to correct; revert: drop this line, `Held` and the `rosters.yaml: class_sourced` roster]): AND THE RUNGS HE HOLDS
     # (`holdings_of`, the one owner: every rung a live `hold` of his names; a man knows his own lands, so no ledger gate), as `Held` -- no collection, `Founder`'s shape;
     # no row declares it, and `decision/options.py::opening_set` offers the unclassed `give` on it, so a holder may give a place he holds. Not `Rung`: every `Rung` row
@@ -9129,11 +9117,6 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None, flows: Opt
     # MAY RISE AT where he is short (`riot_place`), as `Restive` -- `riot` forms on it. No `occasion_answers` row (J-6: a stamp is no lean). Empty for a man not short, and then the output is byte-identical.
     place = riot_place(w, p)
     held_terms.append(("restive", ((place, RESTIVE_CLASS),) if place is not None else ()))
-    # v14 B51.11 ([ASSUMPTION; medium; Jordan to correct; revert: `gathering_band` `None`, which empties `_gathered_at`; delete these lines, `OCCASION_TERMS`' `gathering` and its
-    # `occasion_answers` row]), APPENDED LAST: TO A PERSON THE GATHERING COUNTED, AND TO NOBODY ELSE, the holder as `Complaint` (`petition` forms on it, B51.04's class) and the one place he
-    # may rise at (`riot_place`'s owner, as `Restive`: `riot` forms on it, one id with the `restive` stamp). The holder is never stamped by it. Empty, and the output byte-identical, otherwise.
-    rise = riot_place(w, p, gathered=True) if gathered_by else None
-    held_terms.append(("gathering", tuple((h, COMPLAINT_CLASS) for h in gathered) + (((rise, RESTIVE_CLASS),) if rise is not None else ())))
     # v12 B32.04 (COL_A edit 5 [ASSUMPTION; medium; Jordan to correct; revert: drop this line, the `breach` term and both `OCCASION_TERMS` names]), APPENDED LAST: THE PLACES AN
     # INSTRUMENT HE IS BOUND BY HAS HIM OWE A DEED THIS PERIOD (`dues`), each as the class the performing verb forms on (`_due_class`: `Needy` for a payment, which `transfer`
     # forms on). No `occasion_answers` row (`upkeep`'s precedent). Empty while he knows of no formed instrument in force that binds him, and then the output is byte-identical.
@@ -10324,7 +10307,7 @@ def _seat_named(rd: _StrifeReading, e, seat: str) -> tuple:
 
 def _rule_replay(w: World, rd: _StrifeReading) -> tuple:
     """`((standing, holder), [Turn, ...])`: the head seat's rule as the LOG says it stood at the start, and each turn of it, by one replay (the
-    holder is a local; the Tenures an Event names are read from the live store, so a holder who has since DIED is not found (`state/world.py` drops a dead person's tenures): A STATED LIMIT, instrument-only, nothing in the loop reads an era). A turn is an Event of `tenure.opened` or `tenure.closed` naming the seat, or an `arrest.made` /
+    holder is a local; the Tenures an Event names are read from the live store, so a holder who has since DIED is not found (`state/world.py` drops a dead person's tenures): A STATED LIMIT: a missed rule turn leaves two eras merged, and `presented`, `within_stamped` and `strife_in_force` (the court's read, `court_reads_strife`) read the merged one). A turn is an Event of `tenure.opened` or `tenure.closed` naming the seat, or an `arrest.made` /
     `detention.ended` whose `detain` edge's subject is the seat's holder at that point of the replay; a closing and an opening of one act
     (a conferral) are ONE turn, at the later Event. The start is the seat's `hold` Tenure no log Event opened, else vacant, else, when the
     first Event on the seat is a closing, a holder the log never names. `[ASSUMPTION; medium; Jordan to correct; revert: rule turns on
@@ -11058,77 +11041,6 @@ def strife_in_force(w: World) -> Optional[str]:
     rows = [CONTEXT["strife_of"][c] for c in open_era(flows_in(w)).conditions if c in CONTEXT["strife_of"]]
     return max(rows, key=lambda r: CONTEXT["strife"][r]["unrest"]) if rows else None
 
-
-def aggrieved_share(w: World, seat: str) -> tuple:
-    """v14 B51.11 (J-4; R-15, R-16; ED-IN-0408): THE ONE EXCEPTION TO `holonic` §22.4 CLAUSE 2 (clause 4; `04` §B.2's second carve-out). `(share, counted)` for `seat`: of the persons
-    standing under its purview (`person_q.containing_rung_of`, `state/gate.py::purview_reaches`, the one owner), `counted` are those, by id, for whom `person_q.aggrieved_toward(q, H,
-    Fixtures gathering_join, ...)` holds toward the seat's present holder `H` (B51.04's one predicate, over each one's OWN ledger, read at present confidence, so it is not monotone; REFUSED while `grievance_fades` is off, where the stored confidence would make it a ratchet, clause 3), and `share` is the weight of the counted over the weight of all under the purview (`Person.weight` in numerator and denominator alike, so cloning the people
-    leaves it unchanged). `(0.0, ())` for a seat no one holds or nobody under. Computed when asked and stored nowhere (the barrier's cache, S4, is discarded at the next barrier); it emits
-    nothing and writes nothing. ITS ONLY READER IS `questions_for`'s splice (through `_gathered_at`), which opens a Question for the persons it counted and nobody else; it takes `World`
-    first, so `decision/` cannot reach it. NO SECOND SUCH QUERY EXISTS (clause 4's last sentence, held by convention and review)."""
-    if not w.fixtures.get("grievance_fades"):
-        raise ValueError("aggrieved_share reads faded confidence only (holonic 22.4 clause 4): `Fixtures grievance_fades` is off, so the share would be a ratchet")
-    off, held = w.offices.get(seat), hold_force(w, seat)
-    if off is None or held is None:
-        return 0.0, ()
-    under = [w.persons[pid] for pid in sorted(w.persons) if purview_reaches(w, off, containing_rung_of(w.persons[pid]))]
-    join, total = w.fixtures.get("gathering_join"), sum(q.weight for q in under)
-    counted = tuple(q.id for q in under if aggrieved_toward(q, held.subject, join, w.fixtures, w.tick))
-    return (sum(w.persons[c].weight for c in counted) / total if total else 0.0), counted
-
-
-def _gathered_at(w: World, p: Person, stakes: tuple = ()) -> tuple:
-    """THE SPLICE'S HALF OF B51.11 (`questions_for` its one caller): the holders, nearest seat first (`seats_over`), toward whom `p` is one of the persons a gathering counted --
-    he is himself aggrieved toward the holder at `Fixtures gathering_join` (read first, so nothing of the others is read for a man who is not), the seat's `aggrieved_share` is at least
-    `gathering_band` and it counted at least `gathering_floor` persons (distinct ledgers: one heavy cohort alone opens nothing). A holder in `stakes` (the ids his own open strands already
-    put on his table, `flow_stakes`) is left out: the gathering opens a quarrel, it does not reopen one (T-c). A holder of two seats is named once. `()` while `gathering_band` is `None`
-    (the control and the revert) or `grievance_fades` is off, before any ledger is read. The share is read through the barrier's cache only while the world is frozen at a barrier, outside a parallel map; a
-    hand-built world asks afresh. [ASSUMPTION; medium; Jordan to correct; revert: `gathering_band` `None`.]"""
-    fx = w.fixtures
-    band, here = fx.get("gathering_band"), containing_rung_of(p)
-    if band is None or here is None or not fx.get("grievance_fades"):     # clause 4: only faded confidence is counted, so with the fade off (its control) there is no gathering to read
-        return ()
-    join, floor, out = fx.get("gathering_join"), fx.get("gathering_floor"), []
-    for seat in seats_over(w, here):
-        held = hold_force(w, seat)
-        h = held.subject if held is not None else None
-        if h is None or h == p.id or h in out or h in stakes or not aggrieved_toward(p, h, join, fx, w.tick):
-            continue
-        share, counted = (w.cache_at_barrier(f"aggrieved_share:{seat}", lambda s=seat: aggrieved_share(w, s))
-                          if w.frozen and not w.in_parallel_map else aggrieved_share(w, seat))
-        if share >= band and len(counted) >= floor and p.id in counted:
-            out.append(h)
-    return tuple(out)
-
-
-#: v14 B51.15: THE DEEDS THAT ARE A DEFIANCE OF A SEAT -- a refusal of a standing order (`compliance.withheld`, the `evade / defy` row's) and a rising (`riot.made`, B38.84's row).
-DEFIANCE_KINDS = (COMPLIANCE_WITHHELD, "riot.made")
-
-
-def defiance_known(w: World, h: Person) -> tuple:
-    """v14 B51.15 (R-15b; ED-WR-0024 rule 4; AX-2): THE HOLDER'S OCCASION, the governing side's symmetric of the gathering. The persons `h`'s OWN ledger, within
-    `recent_claims(h.ledger, Fixtures estimate_window_seasons)`, names as the doers of a `DEFIANCE_KINDS` deed (`person_q.deed_doers`, the one owner of who a ledger names
-    as a deed's doer: the event-kind claim is filed on its actor), each standing in the purview of a seat `h` holds (`state/gate.py::purview_reaches`, the store asked
-    only to gate the id, D-6), then the rungs they stand in (`person_q.containing_rung_of`) and the Sites the same claims name in that purview (a riot's worn Site): ids
-    for the plain `terms`, so `World.class_of` stamps them `Person`, `Rung` and `Site`. It fires only where those distinct persons number at least the floor: `Fixtures
-    defiance_floor` set reads `gathering_floor`, one value for both sides (one ladder for one quantity); `None` (the control and the revert) reads nothing and returns `()`.
-    One holder's own claims, never summed across holders (`tally_reached`'s shape), and windowed, so it falls as his claims age (`holonic` §22.4 clauses 1, 2 not engaged).
-    ⚠ The refusal is read by its doer, not paired to the writ (the anchor claim names the refuser, not the order), so a man in his purview refusing another seat's order counts.
-    [ASSUMPTION; medium; Jordan to correct; revert: `defiance_floor=None`.] Resolver-side and read-only."""
-    fx = w.fixtures
-    if not fx.get("defiance_floor"):
-        return ()
-    seats = [w.offices[t.object] for t in w.seat_holds(h.id) if t.object in w.offices]
-    if not seats:
-        return ()
-    named = deed_doers(recent_claims(h.ledger, fx.get("estimate_window_seasons")), {"kinds": list(DEFIANCE_KINDS)}, h.id)
-    under = lambda rung: rung is not None and any(purview_reaches(w, s, rung) for s in seats)
-    rung = {x: containing_rung_of(w.persons[x]) for x in named if x in w.persons}
-    who = [x for x in named if x in rung and under(rung[x])]
-    if len(who) < (fx.get("gathering_floor") or 1):          # `gathering_floor` is None where a sweep drops it: one defier is then enough
-        return ()
-    homes = tuple(dict.fromkeys(rung[x] for x in who))
-    return tuple(who) + homes + tuple(x for x in named if x in w.sites and under(w.sites[x].rung))
 
 def errands(w: World, p: Person) -> tuple:
     """THE MEN `p` HAS AN ERRAND FOR (v16 S-R04.c2.01, `dispatch`'s occasion; `vacancies`' and `heirs_named`' shape), sorted, each once: for each seat of

@@ -222,7 +222,7 @@ rows:
 
   - id: R-01
     statement: "decisions must propagate"
-    status: met
+    status: partial
     measure: "python -m engine.season.harness.storybar --remove --base-seed 0 --seasons 2  # second measure: `python -m engine.season.harness.corpus_run`, check R3 rows + the planted control"
     conjuncts:
       - id: R-01.a
@@ -231,22 +231,26 @@ rows:
           the case's own span, to `MAX_SEASONS`, is B99's)
         argv: ["python", "-m", "engine.season.harness.corpus_run", "--seasons", "2"]
         expects: "`check R3: n of n pass` on both lanes, `not True: none`, control `R3 False -> True`"
-        holds: "yes"
+        holds: "no"
         reading:
-          tree: "f22b1b606c1569f749cad8403e2caba8ee4b42b8"
-          date: "2026-11-17"
+          tree: "cf8c3a9b01fd63dca15c5a074a55c17d3eaa742f"
+          date: "2026-12-17"
           seed: 0
           seasons: "2 (capped; `temporal.span_seasons` per case)"
-          line: "     check R3: 97 of 97 pass"
+          line: "     check R3: 90 of 97 pass"
           control: >-
-            the planted cross-person edge, printed once under both lanes: `CONTROL — planted
-            cross-person edge: R3 False -> True  (the detector works)`; the NPC lane reads
-            `check R3: 46 of 46 pass` and `check R3 not True: none`, the ARC lane (this line)
-            `check R3 not True: none`
+            `corpus_run --seasons 2` on `main` at `b0266f15` (tree `14b4c028`; `cf8c3a9b` differs by `harness/storybar.py` only), python 3.13, `PYTHONHASHSEED=0`, exit 0. The NPC lane reads `check R3: 46 of 46 pass`,
+            `check R3 not True: none`; the ARC lane (this line) reads `check R3 not True: ARC-26, ARC-27, ARC-43, SCN-03, SCN-10, SCN-13, SCN-14`; the planted control reads
+            `CONTROL — planted cross-person edge: R3 False -> True  (the detector works)`. The claim as written (`n of n` on both lanes) fails on the ARC lane. BISECTED by the S-R01 closer on ARC-26 over
+            main's first-parent merges: R3 True at `74607db` (T0.obs's open sha), at `e5afc04d` (#749, the slice's last PR); first False at `86760467` (#751, R04.c7), and False at every merge after it.
+            The case's status flips `RUNS-UNDECLARED` -> `RUNS-ALONE-UNDECLARED` there. CLASSIFIED by the coordinator's fix session (2026-12-17): an INSTRUMENT artifact, no game defect and R04.c7's gains intact:
+            R3 is a one-seed existence check for a cross-person `causes[]` edge, so a seed-0 boolean flips whenever behaviour moves; the same check at seeds 1 to 3 fails 4 of 21 cases-by-seed on `main`
+            against 9 of 21 at `e5afc04d`; the seed-0 two-season control on `e5afc04d` already failed ARC-27, SCN-03, SCN-13 and SCN-14, and only ARC-26, ARC-43 and SCN-10 flip at #751. At seeds 1 to 3 every
+            one of the seven cases passes R3 at least once except ARC-43 (seed 2 only) and SCN-03 and SCN-13 (seeds 2 and 3); ARC-26, ARC-27 and SCN-10 pass at all three: the mechanism fires. RULED by the
+            coordinator: the command stays unchanged and this row reads `no` on it as run. OPEN, for Jordan, not done: redefine R3 to count a case if any seed 0 to 2 gives such an edge
           does_not_show: >-
-            one seed (0); a check that the corpus cites cross-person causes is not a check that
-            the PLAYED realm does (R-01.b) or that removing a person changes others' acts (R-01.c);
-            the lanes' ENDS and RUNS are NOT-COMPUTABLE by the instrument's own banner
+            one seed (0); the same run reads `HALTS 9` of 143 cases (check R5: ARC-47 on the ARC lane), not this conjunct's and not read further; a check that the corpus cites
+            cross-person causes is not a check that the PLAYED realm does (R-01.b) or that removing a person changes others' acts (R-01.c)
       - id: R-01.b
         text: >-
           the played realm does too, on three seeds: an act formed from a `claim_landed` question
@@ -256,18 +260,17 @@ rows:
         expects: "three seeds green; the witness-cut control reads 0"
         holds: "yes"
         reading:
-          tree: "000d1779612c29f594e8c2649a17997c8a5b852e"
-          date: "2026-11-25"
+          tree: "14b4c028e385ab4cfa8eb6e49ae48f15cb3678fa"
+          date: "2026-12-17"
           seed: "0, 1, 2"
           seasons: 1
-          line: "4 passed, 9 deselected in 57.48s"
+          line: "4 passed, 9 deselected in 388.22s (0:06:28)"
           control: >-
-            `test_r01_control_with_witness_cut_no_act_is_so_occasioned` (seed 0, witness cut) is one of the four and passed
-            (its `landed > 0` and `hit == 0` assertions held); read on the code tree of `000d177` (B08's close, Phase 1); B08.99 edits test pin literals, `results.json`,
-            `sim_params.json` and this file and `hole_register.yaml` only
+            `pytest engine/season/tests/test_realm_requirements.py -q -k r01 -p no:cacheprovider` on `main` at `b0266f15` (tree `14b4c028`, python 3.13, exit 0; `cf8c3a9b` differs by `harness/storybar.py`
+            only, which these tests do not reach); `test_r01_control_with_witness_cut_no_act_is_so_occasioned` (seed 0, witness cut) is one of the four and passed, so its `landed > 0` and `hit == 0` assertions held
           does_not_show: >-
-            one season a seed; the shipped policy `probes.chooser` and not the game's play; a count above 0, not a share;
-            run with `-p no:cacheprovider` added; 13 tests in the file, 9 deselected by `-k r01` (the earlier reading deselected 8)
+            one season a seed; the shipped policy `probes.chooser` and not the game's play; a count above 0, not a share; 13 tests in the file, 9 deselected by `-k r01`; this reading is of the test, not of
+            the account clauses of S-R01's outcome (a log that says what each act was about, a journal), which it does not touch
       - id: R-01.c
         text: >-
           removing one person's choice changes other persons' acts: the person named is the actor
@@ -277,18 +280,20 @@ rows:
         expects: "replay line `0`; removed line above 0 (`R-01.c  others' acts differing: <n>  (replay 0)`, n at least 1)"
         holds: "yes"
         reading:
-          tree: "caacde342474d73311a799a12194e9b514fc6fa1"
-          date: "2026-11-21"
+          tree: "cf8c3a9b01fd63dca15c5a074a55c17d3eaa742f"
+          date: "2026-12-17"
           seed: "0, 1, 2"
           seasons: 2
-          line: "R-01.c  others' acts differing: 307  (replay 0)"
+          line: "R-01.c  others' acts differing: 102  (replay 0)"
           control: >-
-            seed 0 shown (n 307); seeds 1 and 2 read n 318 and 1385, each `(replay 0)`; at each seed the `[replay]` arm reads `differing=0 ... (EQUAL to the unperturbed)`,
-            its `end_hash` the realm pin (`e03202af..`, `fcddd545..`, `2f6a7e76..`); the `[draw-seed]` arm reads 2731, 2741, 2808 differing.
-            The person removed is now p_npc_013 at seeds 0 and 1 and p_npc_050 at seed 2 (the conjunct's `text` names the earlier three). the code tree of `072d6f921` (B09.21); B09.99 edits test pin literals and this file only; the three `end_hash` literals were re-read after the `scar.taken` id was minted as the fold mints it (`f0821359c`), which moves the hash and nothing else (acts, log length and the census digest equal at every seed, `_realm_goldens.CENSUS`), so the counts above are not re-read
+            `storybar --remove --base-seed 0 1 2 --seasons 2` on `main` at `cf8c3a9b` (python 3.13, `PYTHONHASHSEED=0`, exit 0): seed 0 shown (n 102, removed p_npc_020); seeds 1 and 2 read n 87 (p_npc_020) and 63
+            (p_npc_036), each `(replay 0)`; at each seed the `[replay]` arm reads `differing=0 ... (EQUAL to the unperturbed)`, its `end_hash` `3650d46f67ddfb785ff89a4047169509`, `77a0c0555e511fe2a609301136fc06c3`,
+            `7e4f1e3bd713922e3b8b118afe099216` (seed 2's hash reads `4e1a40202e63ae91e4bebaefcee628cb` under python 3.11, CI's: the hash is python-version dependent at that seed); the `[draw-seed]` arm differs.
+            The command raised `KeyError` at `storybar.py:1913` on `main` from #750 (R04.c4/2: acts the military menu musters at build are in the act store and returned by no chooser call) to #753, which stamps
+            such an act at `(-1, -1)`; this reading is taken after #753
           does_not_show: >-
-            one removed person a seed; an act "differing" is not an act caused by the removed choice; the seed 2 figure (1385 of the season's acts)
-            is the removal of a person whose choices most other acts follow, not a count of acts that one choice caused; run on `PYTHONHASHSEED=0`
+            one removed person a seed (the instrument picks the actor of the most antecedents of others' acts; it is no longer p_npc_005, p_npc_020, p_npc_020 or the stored 013, 013, 050); an act "differing" is not an
+            act caused by the removed choice; seed-2 count is the removal of a person whose choices most other acts follow, not a count of acts that one choice caused
     blocks: [IN-10, IN-11, IN-13, H-116, IN-50]
     # spent/removed ids (v9 `_part2`, `blocks:` traces): W-F spent (A-12, IN-18 G1: regard is computed at read; the cross-person half is IN-10's, IN-11's, IN-13's); H-111 is FI-01's deposit half
 
