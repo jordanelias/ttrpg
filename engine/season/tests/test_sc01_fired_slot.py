@@ -354,3 +354,40 @@ def test_a_docket_item_whose_date_is_no_date_is_no_sitting():
         assert world_q.sittings_before(w, w.persons[pid]) == []
         checked += 1
     assert checked >= 3, checked
+
+
+# ======================================================================================
+# (iv) CALENDAR FIRES WHAT IS DUE, NOT ONLY WHAT IS DUE TODAY (B36.09)
+# ======================================================================================
+
+def test_due_date_in_the_past_fires_once():
+    """A Date whose `due_at` has passed unfired fires at the next barrier, once; a Date due later waits;
+    a Date already fired is not fired again. A realm never holds an overdue Date, so this is a hand-built world."""
+    w, d = _world()
+    w.tick = 2
+    for name, due in (("d_past", 1), ("d_today", 2), ("d_later", 3)):
+        w.dates[name] = dict(id=name, venue="D", due_at=due, holder=None, fired=False)
+    first = d.calendar(mint_token(w, WriteClass.CALENDAR))
+    assert w.dates["d_past"]["fired"] and w.dates["d_today"]["fired"] and not w.dates["d_later"]["fired"]
+    assert len([e for e in first if e.kind == "date.fired"]) == 2, _kinds(first)
+    w.tick = 3
+    second = d.calendar(mint_token(w, WriteClass.CALENDAR))
+    assert w.dates["d_later"]["fired"]
+    assert len([e for e in second if e.kind == "date.fired"]) == 1, _kinds(second)
+
+
+def test_an_overdue_date_asks_its_bench_on_the_tick_it_fired():
+    """H-1181: a Date that fires late (B36.09) is a sitting its bench is asked about, on the firing's own tick, and `sitting_asked` counts a failure from that tick, not from `due_at`. CONTROL: the on-time sitting reads `due_at`."""
+    w, d = _world()
+    duke = w.persons[DUKE]
+    did = _convene(w, d)
+    due = w.dates[did]["due_at"]
+    w.tick = due + 1                                               # the barrier at `due` never ran: the Date is overdue
+    cal = d.calendar(mint_token(w, WriteClass.CALENDAR))
+    d.witness(mint_token(w, WriteClass.INTERIOR), cal)
+    assert w.dates[did]["fired"] and world_q.fired_tick(w, w.dates[did]) == due + 1 != due
+    assert _kinds(_fold(w, d, _open("oc"))) == ["case.opened"]
+    assert [(g[0], g[2]) for g in world_q.sittings_before(w, duke)] == [(did, (PARTY,))]
+    w2, d2 = _world()
+    did2 = _sitting(w2, d2)
+    assert world_q.fired_tick(w2, w2.dates[did2]) == w2.dates[did2]["due_at"]

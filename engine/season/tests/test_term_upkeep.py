@@ -131,7 +131,7 @@ def test_17b_oblige_declares_its_term_and_the_control_arm_declares_none(arm):
 
 def test_17b_an_unpaid_term_lapses_at_its_maturity_citing_the_act_that_wound_it(monkeypatch):
     """THE `T-n` FALSIFIER. Obliged at tick 0 with a two-season term: still serving at tick 1, gone at
-    tick 2's MATTER -- `until == 2`, one `tenure.closed` whose cause is the `oblige` act itself (AX-5,
+    tick 2's MATTER -- `until == 2`, one `duty.lapsed` whose cause is the `oblige` act itself (AX-5,
     *"a matured term cites the act that wound it"*), carried in what MATTER returns (so WITNESS fans
     it out), and the seat's `establishment_of` shrinks by exactly that person. The gate admitted it
     as `T-n` and as nothing else: observed through the real `tenure_write_basis`."""
@@ -149,12 +149,12 @@ def test_17b_an_unpaid_term_lapses_at_its_maturity_citing_the_act_that_wound_it(
     assert world_q.establishment_of(w, SEAT) == ["p_mid"]
 
     early = _season(w, d)                                    # tick 1: not yet
-    assert t.live and not [e for e in early if e.kind == "tenure.closed"], "matured a season early"
+    assert t.live and not [e for e in early if e.kind == "duty.lapsed"], "matured a season early"
     assert world_q.establishment_of(w, SEAT) == ["p_mid"]
 
     seen.clear()
     due = _season(w, d)                                      # tick 2: matures_at
-    lapses = [e for e in due if e.kind == "tenure.closed"]
+    lapses = [e for e in due if e.kind == "duty.lapsed"]
     assert t.until == 2, t
     assert len(lapses) == 1, _kinds(due)
     assert lapses[0].causes == ["ob1"], lapses[0].causes
@@ -163,7 +163,7 @@ def test_17b_an_unpaid_term_lapses_at_its_maturity_citing_the_act_that_wound_it(
     assert T_N in seen, seen
 
     # AND ONLY ONCE: a lapsed edge is not live, so the next barrier has nothing to mature.
-    assert not [e for e in _season(w, d) if e.kind == "tenure.closed"]
+    assert not [e for e in _season(w, d) if e.kind == "duty.lapsed"]
 
 
 def test_17b_a_term_lapses_whoever_is_left_to_pay_it():
@@ -217,7 +217,7 @@ def test_17b_a_paid_term_runs_on_from_where_it_stood_and_the_next_lapse_cites_th
     for tick in (1, 2, 3):
         _season(w, d)
         assert t.live, f"lapsed at tick {tick} though paid to 4"
-    last = [e for e in _season(w, d) if e.kind == "tenure.closed"]    # tick 4
+    last = [e for e in _season(w, d) if e.kind == "duty.lapsed"]    # tick 4
     assert not t.live and [e.causes for e in last] == [["pay1"]], last
 
 
@@ -241,7 +241,7 @@ def test_17b_narrative_3_embezzlement_is_a_lapse_nobody_scripted():
     lapses = {}
     for label, (w, d) in worlds.items():
         _season(w, d)
-        lapses[label] = [e for e in _season(w, d) if e.kind == "tenure.closed"]    # tick 2
+        lapses[label] = [e for e in _season(w, d) if e.kind == "duty.lapsed"]    # tick 2
     assert world_q.establishment_of(wp, SEAT) == ["p_mid"]
     assert world_q.establishment_of(ws, SEAT) == []
     assert lapses["paid"] == []

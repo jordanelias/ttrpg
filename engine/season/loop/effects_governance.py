@@ -15,12 +15,14 @@ import math
 from dataclasses import replace
 from typing import Optional
 
+from engine.dice_engine.dice_engine import DEGREE_LABEL, Degree
 from ..data.rosters import BINDS_BASES, RELEASABLE_KINDS, RESTRAINT_KINDS, RIG_KEY, RIG_LEVELS, SEAT_ROW_BY_ID, SUCCESSIONS
 from ..data.verbs import VERB_TABLE
 from ..gaps import InstrumentDefect
 from ..loop.predicates import KEEPS_KEY, TERM_KEY, office_founded_by, office_named_by
 from ..queries.inputs import VOIDED_STAGE
 from ..queries.world_q import BAN_KIND, DETAIN_KIND, DOCKET_ARRANGER, confirming_resolutions, restrained, unvoided_refusals
+from ..queries.world_q import inherited_from      # B37p.03: the estate claim's one predicate (`_req_succeed` asks it first)
 from ..state.carriers import Tenure, Term, subject_of
 from ..state.gate import (CONCURRED_BASES, CONFIRMED_BASES, NO_CHANGE, TENURE_CLOSED, Change, Subject, claimable_seats,
                           has_revocation_disposal, may_appeal, passes_a_seat, revocation_disposal)
@@ -189,6 +191,15 @@ def _eff_succeed(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
     stamped by `World.add_tenure`, as for every seat-`hold`. Limits: one title deep -- the title it
     closes passes to nobody; the first valid claim wins (a later one finds the seat held)."""
     seat = _operand(a, "subject")
+    if isinstance(seat, str) and seat not in w.offices:
+        # B37p.03 (CP-T10-07, AM-F-02): THE ESTATE ARM. A Record or a Rung a dead man left (`World.estates`) is taken by exactly its heir while nobody
+        # holds it (`world_q.inherited_from`, asked by `_req_succeed` first): one write opens the heir's `hold` (`give`'s shape, with no giver to
+        # release -- the dead man's edge left with him, so the gate admits the heir's opening of his own non-seat `hold` under `T-m`). Untermed at
+        # every won band: `_provisional_term` is a seat's. Offices stay on the `successions` route below.
+        if inherited_from(w, a.actor, seat) is None:
+            return NO_CHANGE
+        nt = Tenure(H(w.world_seed, w.tick, a.actor, f"hold:{seat}"), a.actor, seat, "hold", w.tick)
+        return Change((Subject.edge(nt, "succession.claimed"),), lambda: w.add_tenure(nt))
     listed = SUCCESSIONS.get(seat) if isinstance(seat, str) else None
     if not listed:
         return NO_CHANGE
@@ -208,12 +219,25 @@ def _eff_succeed(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
     term = _provisional_term(w, a) if _provisional(res) else None
     opened = [Tenure(H(w.world_seed, w.tick, a.actor, f"hold:{s}"), a.actor, s, "hold", w.tick, term=term)
               for s in seats]
+    # B32.33 (v14 D-26; c_succ BS-6 (a)): A LANDED CLAIM LEAVES ITS BEATEN RIVALS A GRUDGE -- every OTHER living holder of a `successions` title of a
+    # seat this claim opens gets one stance row `(winner, -1.0, field_grudge_weight)`, the lost field's grudge (`loop/effects_combat.py`'s fold, H-148):
+    # one grudge weight for a contest lost. Written only here, where the claim lands (a Failure band writes nothing). Enmity passing with the seat
+    # (c_succ BS-6 (b), H-195) is not built. [ASSUMPTION; medium; Jordan to correct; revert: drop `rivals`.]
+    titles = {t for s in seats for t in SUCCESSIONS[s]}
+    rivals = sorted({t.subject for t in w.tenures if t.kind == "hold" and t.live and t.object in titles
+                     and t.subject != a.actor and t.subject in w.persons})
+    grudge = (a.actor, -1.0, w.fixtures.get("field_grudge_weight"))
 
     def perform() -> None:
         for t in held:
             t.until = w.tick
         for nt in opened:
             w.add_tenure(nt)
+        for pid in rivals:
+            w.persons[pid].stance = list(w.persons[pid].stance or []) + [grudge]
+    # ⚠ THE RIVALS' STANCE ROWS ARE WRITTEN IN `perform` AND NAMED BY NO SUBJECT. A person named on a Change earns the Event's kind and WITNESS deposits
+    # `(person, succession.claimed)` for him under `claim_subject_rule: both`, which `holders_named` reads as his opening the seat (measured: the four beaten
+    # rivals were claim subjects of the claimed Event). The grudge is private state, as `_eff_give`'s is not (its stance subject is the patient of a paired kind).
     # `succession.claimed`, the row's own kind, never `confer`'s `tenure.opened` (the row's `emits_note`:
     # a second emitter would dissolve `KIND_VERB["tenure.opened"]` and re-weigh every such claim).
     return Change(tuple(Subject.edge(nt, "succession.claimed") for nt in opened)
@@ -425,8 +449,10 @@ def _eff_revoke(w: "World", a: "Act", res: "Resolution | None" = None) -> Change
 
 # v9 IN-12 step 5: THE KIND EACH CLOSED RESTRAINT EARNS -- the `pardon` row's `emits:` in its declared
 # order (`detain` then `ban`, `verb_table.yaml`), read off the table so no kind is spelt here (`seize`'s
-# `_SEIZED_RECORD, _SEIZED_RUNG` precedent).
-_DETENTION_ENDED, _BAN_ENDED = VERB_TABLE["pardon"].emits
+# `_SEIZED_RECORD, _SEIZED_RUNG` precedent). B32.26: the row's `emits:` is keyed by band, and the band that closes both (`Success`) is the one read for the pairing; a
+# band's own list (`emits_at`) then says which of the two kinds that band closes.
+_PARDON = VERB_TABLE["pardon"]
+_DETENTION_ENDED, _BAN_ENDED = _PARDON.emits_at(DEGREE_LABEL[Degree.SUCCESS])
 _RESTRAINT_ENDED = {DETAIN_KIND: _DETENTION_ENDED, BAN_KIND: _BAN_ENDED}
 if set(_RESTRAINT_ENDED) != set(RESTRAINT_KINDS):
     raise InstrumentDefect(
@@ -450,6 +476,8 @@ def _eff_pardon(w: "World", a: "Act", res: "Resolution | None" = None) -> Change
     B24a.03 (CR-59, A-39): AND THE APPEAL'S -- a restraint on ANOTHER seat that `gate.may_appeal` admits to this one (its arrangement row's `appeal_to`
     names this seat's faction) ends too, the gate's `appeal` basis; the grounds are not asked here (B27's).
 
+    B32.26: THE BAND DECIDES WHICH RESTRAINTS (see the body): `Partial` closes the `detain` edges only, and a ban stands.
+
     EACH EDGE EARNS ITS OWN KIND (`_RESTRAINT_ENDED`): `detention.ended` for a custody, `ban.ended` for
     an exclusion, so one act ending both publishes both and a custody alone never an ended ban.
     DECLINES (`NO_CHANGE` -> `pardon.refused`, the `write` clause): the subject holds no live restraint
@@ -459,7 +487,10 @@ def _eff_pardon(w: "World", a: "Act", res: "Resolution | None" = None) -> Change
     party, seat = _operand(a, "subject"), a.via
     if seat is None:
         return NO_CHANGE
-    edges = [t for t in w.tenures if t.subject == party and t.kind in RESTRAINT_KINDS and t.live
+    # B32.26: PARDON IS DRAWN, AND THE BAND SAYS HOW MUCH OF IT: a restraint kind closes at a band where the row's `emits:` for it names that kind's ended-kind (`Partial` names `detention.ended`
+    # alone, so a custody ends and a ban stands -- a commutation). `Failure` writes nothing, so this body never runs at it; an undrawn act (no `res`: a hand-built one) closes as `Success` does.
+    declared = _PARDON.emits_at(DEGREE_LABEL[Degree.SUCCESS] if res is None or res.degree is None else res.degree)
+    edges = [t for t in w.tenures if t.subject == party and t.kind in RESTRAINT_KINDS and t.live and _RESTRAINT_ENDED[t.kind] in declared
              and (t.object == seat or may_appeal(w, a.actor, seat, t))]
 
     def perform() -> None:
@@ -492,8 +523,8 @@ def _eff_convene(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
     calendar and stops, which is `L5`: a clock may not produce an outcome. `W7` is the item that
     makes the sitting decide.
 
-    G4 -- WHAT IT NAMES: THE DATE, whole. Its id is `H(seed, tick, actor, venue)`, so a SECOND
-    identical convening by the same person at the same venue in the same season finds the date
+    G4 -- WHAT IT NAMES: THE DATE, whole. Its id is `H(seed, tick, actor, seat, venue)`, so a SECOND
+    identical convening by the same person at the same venue through the same seat in the same season finds the date
     already due when it says and already attached -- it moves nothing, and is `convene.refused`.
     A different `when` moves `due_at` and is a real reschedule.
 
@@ -530,7 +561,7 @@ def _eff_convene(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
     rig = d.get(RIG_KEY, 0)
     if isinstance(rig, bool) or not isinstance(rig, (int, float)) or rig not in RIG_LEVELS:
         return NO_CHANGE
-    did = H(w.world_seed, w.tick, a.actor, f"convene:{venue or '-'}")
+    did = H(w.world_seed, w.tick, a.actor, f"convene:{a.via or '-'}:{venue or '-'}")
     scheduled, voided = VERB_TABLE[a.verb].emits
     unmarked = unvoided_refusals(w, venue)
 

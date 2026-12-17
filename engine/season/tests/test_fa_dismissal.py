@@ -124,8 +124,7 @@ def _dismissed(w, d, king, marshal, tag) -> bool:
 
 def test_dismiss_then_pardon_through_the_ducal_seat():
     """G3 (B21.53). The King dismisses the Marshal through `off_duke_valorsmark`, which opens the permanent ban on that seat, and the
-    reappointment through the duchy is refused while it stands. The King then `pardon`s him through the SAME seat (undrawn until
-    `14_VERBS_BINDING_B`): `ban.ended`, and the reappointment opens (a `confer` is drawn, so tried until it lands). FALSIFIER: the duchy
+    reappointment through the duchy is refused while it stands. The King then `pardon`s him through the SAME seat (drawn since B32.26, so tried until it lands): `ban.ended`, and the reappointment opens (a `confer` is drawn, so tried until it lands). FALSIFIER: the duchy
     without `determine` on its grant (the bench asks the grant and the object, not more): `pardon.refused` at every seed, the ban stands.
     Read as a count over seeds."""
     checked = pardoned = reappointed = 0
@@ -142,8 +141,13 @@ def test_dismiss_then_pardon_through_the_ducal_seat():
                                          payload={"subject": MARSHAL, "office": MARSHAL, "to": marshal}))
             if refused != ["appointment.resisted"]:
                 break
-        assert refused == ["confer.refused"] and _holder(w, MARSHAL) is None, refused    # the ban bars the reappointment
-        kinds = _resolve(w, d, Act(id=f"fa_pardon_{seed}", actor=king, verb="pardon", via=DUCHY, payload={"subject": marshal}))
+        assert refused == ["confer.banned"] and _holder(w, MARSHAL) is None, refused    # the ban bars the reappointment
+        for attempt in range(12):                       # B32.26: a pardon is drawn -- a Failure is `pardon.denied` and writes nothing, a Partial ends no ban (a commutation): tried again
+            kinds = _resolve(w, d, Act(id=f"fa_pardon_{seed}_{attempt}", actor=king, verb="pardon", via=DUCHY, payload={"subject": marshal}))
+            assert kinds in (["ban.ended"], ["pardon.denied"], ["pardon.refused"]), kinds
+            if kinds == ["ban.ended"]:
+                break
+            assert _banned(w, marshal)
         assert kinds == ["ban.ended"], kinds
         pardoned += 1
         assert not _banned(w, marshal)
@@ -170,6 +174,35 @@ def test_pardon_through_off_king_still_refused():
             continue
         checked += 1
         assert _resolve(w, d, Act(id=f"fa_pk_{seed}", actor=king, verb="pardon", via=THRONE, payload={"subject": marshal})) \
-            == ["pardon.refused"]
+            in (["pardon.refused"], ["pardon.denied"])       # B32.26: drawn -- refused at a winning band (the seat is not the ban's object), denied at Failure; neither ends the ban
         assert _banned(w, marshal)
     assert checked >= 3, checked
+
+
+def test_revoke_forms_only_where_the_seats_own_rule_reaches():
+    """v16 S-R04.c2.02: `revoke` is FORMED only on a seat whose declared basis the exercised seat reaches as the actor's own state reads it
+    (`decision/options.py::_opening_set`'s narrowing). At build, for each holder of a seat granting `revoke`: every `(via, seat)` the gate's
+    rule admits (`strippable`, the world's reading) is still formed, so the narrowing loses no lawful dismissal; and nothing is formed on a
+    seat that declares no basis, on his own seat, or on the Crown's council through the throne (a duchy stands between). FALSIFIER: the
+    tree before the narrowing formed `revoke` on every seat he was told of (the throne's holder alone on 62 pairs at seed 0)."""
+    from ..data.rosters import SEAT_ROW_BY_ID
+    from ..decision import opening_set
+    from ..decision.options import seat_of
+    from ..queries import world_q
+    from ..state.carriers import View
+    w = build_realm(0)
+    lawful = strippable(w)
+    checked = 0
+    for p in w.persons.values():
+        mine = {t.object for t in p.tenures if t.kind == "hold" and t.live and "revoke" in t.granted_acts}
+        if not mine:
+            continue
+        q = world_q.questions_for(w, p)[0]
+        formed = {(seat_of(p, c), c.subject) for c in opening_set(p, View(p.id, [], w.fixtures.get("view_k"), q), q, w.fixtures)
+                  if c.verb == "revoke"}
+        assert {(v, s) for v, s in lawful if v in mine} <= formed, (p.id, {(v, s) for v, s in lawful if v in mine} - formed)
+        for via, seat in formed:
+            assert (SEAT_ROW_BY_ID.get(seat) or {}).get("revocation") is not None and seat not in mine, (p.id, via, seat)
+            assert not (via == THRONE and seat in CROWN_SIX), (p.id, via, seat)
+        checked += 1
+    assert checked >= 4, checked

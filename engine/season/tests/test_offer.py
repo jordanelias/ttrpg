@@ -15,7 +15,7 @@ with and without each decline roster) is in its commit, not kept here."""
 from __future__ import annotations
 
 from ..data.requires import REQUIRES_STEMS, UNKNOWN, Existence
-from ..data.rosters import collection_class, roster_map
+from ..data.rosters import COHORT_MOVES, collection_class, roster_map
 from ..data.verbs import VERB_TABLE
 from ..decision import assemble
 from ..decision.options import opening_set
@@ -110,7 +110,8 @@ def test_a_cohort_forms_none_of_the_individual_rows():
     rows = set(_INDIVIDUAL_ROWS) - {"challenge", "sabotage"}
     assert rows <= formed[A], rows - formed[A]
     assert not rows & formed["p_folk"], rows & formed["p_folk"]
-    assert formed[A] - formed["p_folk"] == rows, (formed[A] - formed["p_folk"]) ^ rows
+    # B38.88 (`cohort_moves_on` shipped): a cohort forms only the roster `COHORT_MOVES`, so beside the rows the conjunct refuses it also forms none of the cast's verbs outside that roster
+    assert formed[A] - formed["p_folk"] == rows | (formed[A] - set(COHORT_MOVES)), (formed[A] - formed["p_folk"]) ^ (rows | (formed[A] - set(COHORT_MOVES)))
 
 
 # --- B10.61: the holding rows are declined by the reader, not by a roster ---------------------------------------------

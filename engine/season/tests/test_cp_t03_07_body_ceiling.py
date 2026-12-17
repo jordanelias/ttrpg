@@ -141,9 +141,11 @@ def test_an_unregistered_model_refuses():
 
 # ---- (iii) the raiser heals toward the ceiling, and the falsifier -----------------------------------------------
 
-def _tended(ceiling, body=250):
-    """`tend` (computed, through the real resolve) on `SUBJECT` at `body`, his ceiling `ceiling`."""
+def _tended(ceiling, body=250, share=None):
+    """`tend` (computed, through the real resolve) on `SUBJECT` at `body`, his ceiling `ceiling`; `share` sweeps `tend_share` (None: the shipped one)."""
     w, d = _world()
+    if share is not None:
+        w.fixtures = w.fixtures.sweep("tend_share", share)
     p = w.persons["p_mid"]
     p.body_ceiling, p.body = ceiling, body
     (act,) = _tend_acts(w)
@@ -153,7 +155,7 @@ def _tended(ceiling, body=250):
 
 def _falsifier_failures() -> list:
     bad = []
-    marked, whole = _tended(799), _tended(DEFAULT_FIXTURES.get("condition_scale"))
+    marked, whole = _tended(799, share=1.0), _tended(DEFAULT_FIXTURES.get("condition_scale"), share=1.0)
     if marked.body != 799:
         bad.append(f"the marked man was tended to {marked.body}, not his ceiling 799")
     if whole.body != 1000:
@@ -173,6 +175,7 @@ def test_falsifier_tend_heals_a_marked_man_to_799_and_an_unmarked_one_to_1000():
 @pytest.mark.flat_fold
 def test_a_fight_then_tend_end_to_end():
     w, d = _world()
+    w.fixtures = w.fixtures.sweep("tend_share", 1.0)       # R04.c2d B37p.04: the control, the whole headroom
     _fight(w, party_state(**DEEPEST))
     w.persons[SUBJECT].body = 250
     (act,) = _tend_acts(w)
@@ -210,6 +213,9 @@ _BODY_WRITES = {
     # `loop/matter.py`'s road fall (B12b.11, a Failure on the road): `max(0, was - road_step)`, a LOWERING write -- it can only hold
     # or lower a body.
     'lambda traveller=traveller, after=max(0, was - road_step): setattr(traveller, "body", after),': "lowers",
+    # `loop/effects_economy.py::_eff_riot` (B38.84), a Failure: the rioter's own body lowered to the next `band_floors.body` floor BENEATH it
+    # (`after = max(f for f in floors if f < p.body)`, no write where none lies beneath), so it can only lower a body.
+    "p.body = after": "lowers",
 }
 
 _ASSIGN = re.compile(r'^\s*(?:if [^:]+:\s*)?(?:[^;#]*;\s*)*([A-Za-z_][\w.\[\]]*\.body\s*(?:=|-=|\+=)[^=].*?)\s*(?:#.*)?$')

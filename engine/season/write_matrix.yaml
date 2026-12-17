@@ -84,13 +84,6 @@
 # =============================================================================================
 
 rows:
-  - kind:    "Act[]"
-    field:   "returned"
-    steps:   [DEL]
-    class:   "ACTS"
-    social:  "n/a"
-    by:      "DELIBERATE writes nothing else"
-    emits:   "—"
   - kind:    "Claim"
     field:   "confidence"
     steps:   []
@@ -390,7 +383,7 @@ rows:
     class:   "ACTS"
     social:  "true"
     by:      "D7 — §13.1: terms are act-declared, never MATTER-advanced"
-    emits:   "`record.staged`"
+    emits:   "—"   # R05.del/1 (ED-IN-0453): `record.staged` had no producer and left; departs from ARCHITECTURE_V2.md §D3, listed for overrule
   - kind:    "Record"
     field:   "subject_matter"
     steps:   [RES]
@@ -448,7 +441,7 @@ rows:
     class:   "ACTS"
     social:  "true"
     by:      "W2/H-41 -- building a site. ⚠ PRODUCED SINCE PLAN POSITION `24e`: `build` (`verb_table.yaml`, `loop/effects.py::_eff_build`) mints a Site of a works' plan kind at the rung it names, at condition 0; the `unproduced:` cell is deleted in the same commit, as loader invariant 2 requires"
-    emits:   "`site.built`"
+    emits:   "`site.built` · `site.razed`"
   - kind:    "Tenure"
     field:   "degree"
     # `ENC` ADDED AT B24.10: the disposal `determine` opens is graded at the band the bench's close decided, at ENCOUNTER (as `(DocketItem, matter)`).
@@ -456,7 +449,7 @@ rows:
     class:   "ACTS"
     social:  "true"
     by:      "DR-2. ⚠ PRODUCED SINCE v9 SC-03b (H-162): the CONTESTED `determine` (`verb_table.yaml`, `loop/effects_information.py::_eff_determine`) opens the disposal edge graded at the band its contest decided; the `unproduced:` cell is deleted in the same commit, as loader invariant 2 requires"
-    emits:   "`tenure.graded`"
+    emits:   "—"   # R05.del/1 (ED-IN-0453): `tenure.graded` had no producer and left; departs from ARCHITECTURE_V2.md §D3, listed for overrule
   - kind:    "Tenure"
     field:   "payload"
     steps:   [RES]
@@ -490,7 +483,8 @@ rows:
     class:   "MATTER/ACTS"
     social:  "false"
     by:      "stated in chain — §15.3, the one declared seam, bounded by causation. ⚠ AMENDED 2026-09-29 (plan position `17b`): the causation rule now admits the SECOND cause `04 §B.8`'s synthesis call licenses -- *'an actorless row may write `until` only where its cause is the existence change it also caused, OR the maturation of a term declared by the act that opened this Tenure'* -- so MATTER's MAT cell is reached by a death's cascade AND by a matured `Tenure.term` (`loop/matter.py`, gate basis `T-n`). One seam, two causes, both citing an author; `World.write`'s S15.3 pre-check takes `matured_term=` beside `caused_person_exists=`."
-    emits:   "`tenure.closed`"
+    # S-R01.motion.04: `duty.lapsed` is the kind MATTER emits when a declared term matures (`loop/matter.py`); every other closer of this cell (a death's cascade, `release`, `revoke`, `confer`) keeps `tenure.closed`.
+    emits:   "`tenure.closed` · `duty.lapsed`"
 
 # ---------------------------------------------------------------------------
 # RETIRED BY W2 -- kept as a list, not as rows, so a reader knows they went and why.
@@ -506,6 +500,12 @@ rows:
 retired:
   # `Person.capability` CAME BACK AT v9 IN-12 STEP 9 WITH ITS PRODUCER, `train` (K-21) -- the row is above.
   - "Person.marks"
+  - name: "Act[].returned"
+    reason: >-
+      RETIRED AT R05.del/1 (ED-IN-0453): no producer or reader; `04` §A.2 gives `loop/deliberate` no write, which
+      governs over ARCHITECTURE_V2.md §D3's `(Act[], returned)` row (listed for overrule)
+    needs: >-
+      nothing -- do not re-add this row or a carrier field for it
   - name: "Person.axis_count"
     reason: >-
       RETIRED AT IN-08 H3 (`workplans/valoria_master_workplan_v9_part5.md`: *"Retire the `(Person,

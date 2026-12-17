@@ -1,12 +1,9 @@
 """IN-08 H10 (`workplans/valoria_master_workplan_v9_part5.md`) -- the affiliation roster, the
-`incompatible` half-matrix, `Person.conviction` and the derived `confliction(p)`.
+`incompatible` half-matrix and `Person.conviction`.
 
-THE PLAN'S FALSIFIER, *"two incompatible affiliations at full intensity load, and `confliction` is
-non-zero"*, plus the refusals that make it able to fail, each an executed test:
+The refusals and the load, each an executed test (the derived `confliction(p)` Query and its two tests were deleted at v16 R02.ch: no engine caller):
   * a planted `incompatible` with an unrostered pair (and a self-pair, a pair keyed twice, a table
     with no `true`) -> the loader refuses;
-  * two incompatible affiliations at full intensity load through the cast's authored-row path and
-    `confliction != 0`; a compatible pair, the `null` pair and no affiliation are the controls at 0;
   * `(Person, conviction)` is written only where its `write_matrix.yaml` row admits it: WITNESS's
     token is refused under S9.3 and MATTER's under S3-L4, while the row's RESOLVE cell admits;
   * the world builder fills the field on every cast person, through the one validator.
@@ -26,8 +23,6 @@ from engine.season.data.rosters import AFFILIATIONS
 from engine.season.gaps import Forbidden, Unspecified
 from engine.season.harness import probes as P
 from engine.season.loop.driver import mint_token
-from engine.season.queries.person_q import confliction
-from engine.season.state.carriers import Person
 from engine.substrate.descriptors import AFFILIATION_CEILING, AFFILIATION_FLOOR
 
 _FULL = AFFILIATION_CEILING
@@ -43,7 +38,7 @@ def _pairs(value):
 def _complete(held: dict) -> dict:
     """`held`, plus each concern it leaves unmet at 0 on that concern's first member: a planted row
     must pass `cast.conviction_of`'s concern refusal (v9 IN-64), and a 0 -- a considered rejection,
-    IN-63 -- strains nothing, so the planted pair alone decides `confliction`."""
+    IN-63 -- strains nothing, so the planted pair alone is what loads."""
     from engine.substrate.descriptors import AFFILIATION_CONCERNS
     out = dict(held)
     for members in AFFILIATION_CONCERNS.values():
@@ -89,33 +84,6 @@ def test_h10_shipped_half_matrix_is_whole_and_loads():
     assert A.INCOMPATIBLE == {frozenset(p) for p in _pairs(True)} and A.INCOMPATIBLE
 
 
-def test_h10_two_incompatible_affiliations_at_full_intensity_load_and_conflict():
-    """THE PLAN'S FALSIFIER. Each strained pair, planted at full intensity on an authored registry
-    row and loaded through `cast.conviction_of` (the builder's path), gives non-zero confliction --
-    the ceiling, under the `min` reading."""
-    checked = 0
-    for a, b in _pairs(True):
-        held = cast.conviction_of({"id": "planted", "affiliations": _complete({a: _FULL, b: _FULL})})
-        p = Person("p_h10", conviction=held)
-        assert confliction(p) == _FULL, (a, b, confliction(p))
-        checked += 1
-    assert checked >= 1
-
-
-@pytest.mark.parametrize("value", [False, None])
-def test_h10_control_a_pair_that_does_not_strain_reads_zero(value):
-    """CONTROL: the same full-intensity load over a `false` or a `null` pair reads 0, as does one
-    affiliation alone and none at all -- so the non-zero above is the relation's, not the load's."""
-    pairs = _pairs(value)
-    assert pairs, f"no shipped pair reads {value!r}; this control checks nothing"
-    for a, b in pairs:
-        p = Person("p_h10", conviction=cast.conviction_of({"affiliations": _complete({a: _FULL, b: _FULL})}))
-        assert confliction(p) == 0, (a, b)
-    for a in sorted(AFFILIATIONS):
-        assert confliction(Person("p_one", conviction={a: _FULL})) == 0
-    assert confliction(Person("p_none")) == 0
-
-
 def test_h10_intensity_and_name_are_refused_off_the_roster_and_scale():
     a = sorted(AFFILIATIONS)[0]
     for bad in (_FULL + 1, AFFILIATION_FLOOR - 1, 2.5, True, "5"):
@@ -154,7 +122,7 @@ def test_h10_world_builder_fills_conviction_from_the_authored_row(monkeypatch):
     planted vector from the authored one. So the row source is planted: every cast row's
     affiliations are REPLACED by one strained pair at full intensity (each other concern met at 0,
     which strains nothing), and every person the builder seeded from a row must carry exactly that
-    vector (and conflict)."""
+    vector."""
     from engine.season.boot.realm import build_realm
     a, b = _pairs(True)[0]
     planted = _complete({a: _FULL, b: _FULL})
@@ -170,7 +138,6 @@ def test_h10_world_builder_fills_conviction_from_the_authored_row(monkeypatch):
     assert filled, "the builder filled no person's conviction from the planted rows"
     for pid in filled:
         assert w.persons[pid].conviction == planted, pid
-        assert confliction(w.persons[pid]) == _FULL, pid
 
 
 def test_h10_exporter_refuses_an_unbounded_or_open_scale():

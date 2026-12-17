@@ -8,3 +8,8 @@ scale:
     and the institution''s own reach is realm-wide): `one_line`: ''A faction''s own legitimate independence-building
     track secretly feeds a rival institution''s separate advancement clock'' -- two named institution-scale
     actors.'
+# B39.14 (`CORE_case` edit 5): the case's span as a whole number of seasons; the source states it as prose ('5-12').
+# A span-only `setup:` names the `template` base and states no delta, so the world is `build_at`'s, unchanged.
+setup:
+  base: template                  # status: seed [ASSUMPTION; drafted for Jordan's correction] -- a span-only row: `build_at`'s world, no delta
+  span_seasons: 12                # status: seed [ASSUMPTION; drafted for Jordan's correction] -- the source gives a range of 5 to 12 seasons; the upper end is the window its end falls inside

@@ -22,6 +22,7 @@ from typing import Any, Optional
 
 from ..data import files
 from ..data.rosters import load_yaml, roster_map
+from engine.substrate.composition import RESOLVE_CELLS
 from ..gaps import NoProducer, Unspecified
 
 # ⚠ THE ROLE NAMES ARE DATA, NOT A LITERAL HERE. A role maps to the roster that declares its
@@ -87,7 +88,7 @@ def _contracts() -> list:
 # The table is a PRIMITIVE and this module is a POLICY over it; splitting them makes the package
 # acyclic by construction. Re-exported here so every existing caller of
 # `manifest.registry.provider` is untouched.
-from .providers import PROVIDERS, provider      # noqa: F401
+from .providers import PROVIDER_LIST, PROVIDERS, provider      # noqa: F401
 
 
 def has(role: str, module: str) -> bool:
@@ -171,13 +172,16 @@ def resolve(role: str, key: Any) -> Optional[dict]:
     # `heard_by` (v9 SC-02 `22a`) names the room that hears the contest (`HEARD_BY_ROOMS`) or is absent, `toward` (B07.04) whom that
     # room is asked about (`TOWARD_SIDES`) or is absent, and `_check_heard_by` refuses any other value of either at boot;
     # `opposed_by` (B21.14) who stands opposite where the act names a seat (`OPPOSED_BY_SIDES`) or is absent, `_check_opposed_by`'s.
+    # GO-12 F8: the cell names are `RESOLVE_CELLS`, exported from `module_contracts.yaml`'s `resolve_cells:`, not typed here.
     cell = row.get if isinstance(row, dict) else (lambda k: None)
-    cells = dict(provider=cell("provider"), step=cell("step"), declares=cell("declares"),
-                 module_entry=cell("module_entry"), heard_by=cell("heard_by"), toward=cell("toward"),
-                 opposed_by=cell("opposed_by"))
+    cells = {c: cell(c) for c in RESOLVE_CELLS}
     contracts = files.MODULE_CONTRACTS_YAML
     if not contracts.exists():
-        return dict(module=name, resolver="unknown", doc="module_contracts.yaml not found", **cells)
+        # GO-12 F8: no contracts file is no contract for the role -- refused, where it was answered `resolver="unknown"`.
+        raise Unspecified(
+            f"`{roster}` maps {key!r} to {name!r}, and {contracts.name} is not there to hold its contract", "S39",
+            needs="references/module_contracts.yaml, holding a row for the module",
+            law="a role's provider is a module a contract declares; with no contracts file the dispatch target is invented")
     for m in _contracts():
         if m.get("module") == name:
             # ⚠ THE PYTHON, NOT THE MARKDOWN. Jordan, 2026-09-02: *"we aren't using the .md or
@@ -439,6 +443,26 @@ def _takes_module_entry(role: str, name: str) -> bool:
     """Does the `@provider(role, name)` callable accept the `module_entry` keyword the seam always
     passes it (`seam/contest.py::find_trail`, `grade`)?"""
     return "module_entry" in inspect.signature(call(role, name)).parameters
+
+
+def check_provider_list() -> list:
+    """GO-12 F2 (B41.02): `PROVIDERS` is exactly `PROVIDER_LIST`, at driver construction -- a registered `(role, module)` on no
+    `providers:` cell of `module_contracts.yaml` is refused, and so is a listed pair nothing registered, each naming the pair.
+    Run after the per-role refusals, so a prize row's own refusal still names the row first. Returns the pairs checked, so a
+    caller can see the sweep was not empty (`CLAUDE.md` §0.1 pt 2)."""
+    listed = set(PROVIDER_LIST)
+    for pair in sorted(set(PROVIDERS) - listed):
+        raise Unspecified(
+            f"provider {pair!r} is registered and on no `providers:` cell of module_contracts.yaml", "S43",
+            needs=f"a `providers:` cell naming {list(pair)} on the `composition_roles:` row whose entry it calls, or the "
+                  "`@provider` removed",
+            law="the provider set is data a port can copy; a provider the list does not name is one the port cannot know")
+    for pair in sorted(listed - set(PROVIDERS)):
+        raise Unspecified(
+            f"provider {pair!r} is on the `providers:` list and has no registered provider", "S43",
+            needs=f"`@provider({pair[0]!r}, {pair[1]!r})` on the callable that runs it, imported by `seam/`, or the cell removed",
+            law="a listed provider nothing registered is a role the game names and cannot run")
+    return sorted(listed)
 
 
 def check_inquiry_modules(verb_table: dict) -> list:

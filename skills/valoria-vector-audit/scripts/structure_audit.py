@@ -195,12 +195,6 @@ EXTRA_CODE_ROOTS = ('systems/mass_battle/sim',)
 
 SKIP_DIR_PARTS = {'__pycache__', 'tests', 'test', 'deprecated', 'archives'}
 
-# The single owner of "explicitly-flagged not-built" (P1 primitive, ED-IN-0091 plan §2.1):
-# engine/substrate/stubwire.py. A module is `stub_wired` iff it imports this — one dotted name,
-# checked below.
-STUBWIRE_MODULE = 'engine.substrate.stubwire'
-
-
 def _module_name(rel_path):
     """systems/factions/sim/faction_action.py -> systems.factions.sim.faction_action;
     .../__init__.py -> the package name."""
@@ -374,16 +368,6 @@ def split_orphans_and_cli_entries(code_nodes, code_deg, main_guard_modules):
     cli_entries = sorted(n for n in candidates if n in main_guard_modules)
     code_orphans = sorted(n for n in candidates if n not in main_guard_modules)
     return code_orphans, cli_entries
-
-
-def stub_wired_modules(g_code):
-    """`stub_wired` node attribute (P1 primitive §2.1, ED-IN-0091): every module that imports
-    `engine.substrate.stubwire`, per the SAME AST import pass `build_g_code` already ran — no
-    second parser (CLAUDE.md §0 "compose on top of it", §8 "every rule lives once"). `g_code` is
-    the resolved internal import graph {module: {imported internal modules}}; a module is
-    stub-wired iff STUBWIRE_MODULE is one of its resolved edges. Self-import is impossible here
-    (build_g_code already excludes `tgt == mod`), so stubwire.py itself never lists itself."""
-    return sorted(m for m, targets in g_code.items() if STUBWIRE_MODULE in targets)
 
 
 # ──────────────────────────── L2 — MODULE WIRING GRAPH ───────────────────────
@@ -627,11 +611,10 @@ def run(root, out):
     code_deg = degrees(g_code, code_nodes)
     main_guard_modules = collect_cli_entry_modules(root, modules)
     code_orphans, cli_entries = split_orphans_and_cli_entries(code_nodes, code_deg, main_guard_modules)
-    stub_wired = stub_wired_modules(g_code)
     print(f'         {len(code_nodes)} modules, '
           f'{sum(len(v) for v in g_code.values())} import edges, '
           f'{len(code_cycles)} cycle(s), {len(code_cuts)} cut-vertex(es), '
-          f'{len(cli_entries)} cli-entry(ies), {len(stub_wired)} stub-wired')
+          f'{len(cli_entries)} cli-entry(ies)')
 
     print('[L2] building module_contracts wiring graph...')
     g_l2, meta, edges_meta, findings, assumption_count = build_l2(root)
@@ -666,7 +649,7 @@ def run(root, out):
         'code': {'nodes': len(code_nodes), 'edges': sum(len(v) for v in g_code.values()),
                  'cycles': code_cycles, 'cut_vertices': sorted(code_cuts),
                  'orphans': code_orphans, 'cli_entries': cli_entries,
-                 'stub_wired': stub_wired, 'parse_errors': parse_errors},
+                 'parse_errors': parse_errors},
         'l2': {'nodes': len(l2_nodes),
                'edges_raw': len(edges_meta),        # raw emit->consume edges (parallels kept)
                'edges_simple': l2_simple_edges,     # deduplicated graph the metrics below run on
@@ -708,7 +691,7 @@ def run(root, out):
     L.append('')
     L.append(f'**Scorecard:** code-modules={len(code_nodes)}, import-edges={sum(len(v) for v in g_code.values())}, '
              f'import-cycles={len(code_cycles)}, code-cut-vertices={len(code_cuts)}, code-orphans={len(code_orphans)}, '
-             f'cli-entries={len(cli_entries)}, stub-wired={len(stub_wired)}; '
+             f'cli-entries={len(cli_entries)}; '
              f'l2-modules={len(l2_nodes)}, wiring-edges={len(edges_meta)} raw ({l2_simple_edges} simple/deduped — '
              f'the cycle/cut-vertex/locality metrics run on the simple graph), l2-cycles={len(l2_cycles)}, '
              f'l2-contract↔code-correspondence=JOINED({len(l2_join["joined"])} joined, '
@@ -806,10 +789,6 @@ def run(root, out):
             '(OI-55/ED-IN-0092); cross-check `references/apparatus_registry.md`\'s Invoked-by '
             'column before trusting any row',
             cli_entries, lambda n: f"`{n}`")
-    section(f'Stub-wired — modules that import `{STUBWIRE_MODULE}` (P1 primitive §2.1, '
-            'ED-IN-0091: an explicitly-flagged not-built call site, never a silent raise or a '
-            'fabricated value)',
-            stub_wired, lambda n: f"`{n}`")
     section('Code import hubs (highest total degree — change-impact)', top_code_hubs,
             lambda n: f"`{n}` (in {code_deg[n]['in']}, out {code_deg[n]['out']})")
     section('L2 wiring hubs (highest total degree)', top_l2_hubs,
@@ -837,31 +816,12 @@ def run(root, out):
     return findings
 
 
-def run_stub_count(root):
-    """Lightweight `--stub-count` mode (tools/review_core.py's `stubs.count` signal, ED-IN-0091
-    plan §2.1): runs only the G_code import pass + `stub_wired_modules` — no L2 build, no
-    `--output-dir`, no files written — and prints a count `review_core`'s `count_re` can parse.
-    Same single-owner rule as the full `run()`: no second AST pass, no second registry. Exit code
-    follows the existing report-only convention (`ci_quantity_vocabulary_check.py` et al.): 0 when
-    the count is 0, 1 otherwise, so review_core's ratchet reads a fresh count only on 'fail'."""
-    modules = collect_py_modules(root)
-    g_code, _parse_errors = build_g_code(root, modules)
-    stub_wired = stub_wired_modules(g_code)
-    print(f'== structure_audit --stub-count: {len(stub_wired)} stub-wired module(s) '
-          f'(engine.substrate.stubwire, ED-IN-0091 plan §2.1) — report-only ==')
-    for m in stub_wired:
-        print(f'  STUB-WIRED {m}')
-    if not stub_wired:
-        print('  (nothing to report — zero modules import engine.substrate.stubwire yet)')
-    return 1 if stub_wired else 0
-
-
 def run_contracts_join(root):
     """Lightweight `--contracts-join` mode (tools/review_core.py's `contracts.join` signal,
     OI-54, ED-IN-0097, 2026-07-29-code-shape-open-items plan §3 Wave 4 item 4): runs only the
     G_code pass + `build_l2()` + `l2_contract_code_join()` — no `--output-dir`, no files written
     — and prints a count `review_core`'s `count_re` can parse. Same single-owner rule as the full
-    `run()`: no second AST pass, no second contract parse. Mirrors `run_stub_count()`'s exit-code
+    `run()`: no second AST pass, no second contract parse. Exit-code
     convention: 0 when unresolvable count is 0, 1 otherwise, so review_core's ratchet reads a
     fresh count only on 'fail'. Deliberately keys ONLY on `unresolvable` (a fictional/stale
     sim_module: claim) — `undeclared` (a contract that has not yet added the field, e.g. the
@@ -886,11 +846,7 @@ def run_contracts_join(root):
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[1])
     ap.add_argument('--repo-root', default='.', help='repo root (working tree)')
-    ap.add_argument('--output-dir', help='audit output folder (required unless --stub-count / '
-                                          '--contracts-join)')
-    ap.add_argument('--stub-count', action='store_true',
-                    help='print the stub_wired module count only (tools/review_core.py '
-                         "'stubs.count' signal) and exit — skips the full run() output")
+    ap.add_argument('--output-dir', help='audit output folder (required unless --contracts-join)')
     ap.add_argument('--contracts-join', action='store_true',
                     help='print the contract<->code join unresolvable count only '
                          "(tools/review_core.py 'contracts.join' signal, OI-54) and exit — "
@@ -899,13 +855,11 @@ def main():
     root = Path(a.repo_root)
     if not (root / 'references' / 'module_contracts.yaml').exists():
         sys.exit(f"not a Valoria repo root (no references/module_contracts.yaml): {root}")
-    if a.stub_count:
-        sys.exit(run_stub_count(root))
     if a.contracts_join:
         sys.exit(run_contracts_join(root))
     print(f'[structure_audit] repo root (working tree): {root.resolve()}')
     if not a.output_dir:
-        sys.exit('--output-dir is required unless --stub-count or --contracts-join is passed')
+        sys.exit('--output-dir is required unless --contracts-join is passed')
     run(root, a.output_dir)
 
 

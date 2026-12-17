@@ -33,6 +33,12 @@ from __future__ import annotations
 # ---------------------------------------------------------------------------
 PROVIDERS: dict = {}
 
+# GO-12 F2 (B41.02): THE PROVIDERS THE GAME HAS, `(role, module)`, AS DATA A PORT CAN COPY. Authored once, as the `providers:`
+# cells of `references/module_contracts.yaml`'s `composition_roles:` rows, exported to `composition.json` by
+# `tools/export_composition.py`, read here from the artifact (`engine/substrate/composition.py` is a stdlib leaf, so this module
+# stays one). `registry.check_provider_list()` holds `PROVIDERS` to it at driver construction, both ways.
+from engine.substrate.composition import PROVIDER_LIST      # noqa: E402,F401
+
 
 def provider(role: str, module: str):
     """Register a callable as the provider for `(role, module)`. `04 §A.2:136`'s other half."""

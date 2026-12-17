@@ -525,7 +525,7 @@ def _guarded(guard_ob: str = "routine"):
 
 
 def _attack(i, attacker: str, king: str) -> Act:
-    return Act(id=f"b3714_{i}", actor=attacker, verb="fight", payload={"subject": king, V.CONTEXT_KEY: "enmity"})
+    return Act(id=f"b3714_{i}", actor=attacker, verb="fight", payload={"subject": king, O.CONTEXT_KEY: "enmity"})
 
 
 def _band_of(w, a: Act, place: str) -> str:

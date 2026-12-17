@@ -117,7 +117,7 @@ ci_checks:
     level: 5
     subject: compliance
     posture: harden
-    role: "Co-file requirements (design→canonical_sources, patch→propagation_map, sim→coverage_matrix, SKILL.md→skill_registry)."
+    role: "Co-file requirements (patch→propagation_map, sim→coverage_matrix)."
     ci_job: validators
     notes: "Mirrors in-session co-file rules. Both must pass."
 
@@ -125,7 +125,7 @@ ci_checks:
     level: 5
     subject: compliance
     posture: harden
-    role: "Editorial paths (systems/npcs/, systems/world/, canon/03_*) carry [EDITORIAL] or [PROVISIONAL] markers."
+    role: "Editorial path (canon/03_*) carries [EDITORIAL] or [PROVISIONAL] markers."
     ci_job: validators
     notes: ""
 
@@ -381,6 +381,14 @@ ci_checks:
     ci_job: ""
     notes: "WIRED locally (valoria_local.py --staged, blocking) and by tests/valoria/test_export_season_registries.py in the suite; the CI workflow line is Jordan's file (.github/CODEOWNERS owns /.github/workflows/): add `v python3 tools/export_season_registries.py --check` beside export_composition there. A batch that edits a registry this artifact copies re-runs --build in the same commit."
 
+  - path: tools/export_oracle_pins.py
+    level: 5
+    subject: game
+    posture: harden
+    role: "Oracle pins: the values a port's parity reader compares against. engine/engine_params/oracle_pins.json holds the oracle commit, the digests of the module and season registries, the `primitives` block (H, the 128-bit content digest, GO-07 encoder vectors, the settlement yield's float expression, the integer contract, the keyed draw's and fmath's vectors, read from engine_params/kernel_vectors.json), and per seed 0 to 2 slice 1 (the build, two seasons with no act, the trace, the executed-function list), slice 2 (two seasons played by the shipped chooser, per lap) and the surface block (the declared seats' offer digests; its hash must equal slice 2's) (--check mode re-derives and compares; the cheap half first). engine/season/harness/port_oracle.py prints one line per pin."
+    ci_job: ""
+    notes: "WIRED locally (valoria_local.py --staged, report-only: the seeded half is about two minutes) and by tests/valoria/test_oracle_pins.py. The CI workflow line is Jordan's file (.github/CODEOWNERS owns /.github/workflows/): add `v python3 tools/export_oracle_pins.py --check` to job `validators` after `export_names.py --check` (valoria-ci.yml, the `v python3 tools/export_names.py --check` line), with a comment naming GO-08; held for the PR body. The validators job installs pyyaml only, which this tool needs no more than. A mover of a pinned value re-runs --build in its own commit."
+
   - path: tools/export_names.py
     level: 5
     subject: compliance
@@ -388,15 +396,6 @@ ci_checks:
     role: "Registry -> typed-JSON: engine/engine_params/names.json must match references/names_index.yaml (--check mode). It is the writer for engine/substrate/names.py, the single runtime reader of canonical names, aliases and token_class rosters -- and the first naming register to reach executable code at all."
     ci_job: validators
     notes: "BLOCKING, and a RUNTIME INPUT gate: engine/season/data/cast.py resolves NPC faction strings through the leaf, and engine/season/rosters.yaml derives its `factions` roster from it via `from_names:`, so a stale artifact is a cast with unresolvable factions rather than a drifted document. The exporter refuses the three shapes that make a term non-idempotent (ED-IN-0179): an alias resolving to two canonicals, an alias that is also another row's canonical, and a legacy tag that is also a live alias. It RECORDS rather than refuses the two real display collisions (Order = conv.order + set.order; Stability = fac.stability + mech.stability) in an `ambiguous` block, and the leaf raises on them — descriptors.json's `unimplemented` precedent, because merging those rows would delete a real quantity."
-
-  - path: tools/build_identifier_census.py
-    level: 5
-    subject: compliance
-    posture: harden
-    role: "Builds the per-subsystem identifier census (systems/*/_identifier_census.yaml) and its roll-up references/identifier_census.json: what each design doc NAMES, and whether anything in code BUILT it."
-    ci_job: ""
-    notes: "NO LONGER A FRESHNESS GATE (ED-IN-0194): its outputs are UNTRACKED, so there is no committed copy for --check to find drift against. The builder itself is KEPT and is run on demand by the `generated_layer` fixture in tests/valoria/conftest.py, which owns the build order for the whole generated layer. Its hermetic tmp_path falsifiers stay in tests/valoria/test_identifier_census.py."
-
 
   - path: tools/mechanics_index_gen.py
     level: 5
@@ -448,13 +447,13 @@ ci_checks:
     subject: compliance
     posture: harden
     role: >-
-      M1 acceptance gate (CLAUDE.md §0.2's instrument) — the five falsifiable rows that say whether
-      a milestone juncture EXECUTES. Rows 1-2 run a seeded one-season headless probe of
-      engine/season/ (the head) and compare its
-      content_hash across two same-seed runs; neither can be satisfied by writing.
+      M1 acceptance gate (CLAUDE.md §0.2's instrument) — the three falsifiable rows that say whether
+      a milestone juncture EXECUTES. The determinism row runs a seeded one-season headless probe of
+      engine/season/ (the head) and compares its
+      content_hash across two same-seed runs; it cannot be satisfied by writing.
     ci_job: validators-report
     notes: >-
-      REPORT-ONLY, deliberately: `--check` exits 1 today because stub_invocations and m1_junctures both fail, which
+      REPORT-ONLY, deliberately: `--check` exits 1 today because the nine-requirements row fails, which
       is the true state of the milestone. A bare --check has no baseline and would red on arrival, refusing
       unrelated authors' commits for a pre-existing condition. ED-IN-0112 paid for that mistake once.
 

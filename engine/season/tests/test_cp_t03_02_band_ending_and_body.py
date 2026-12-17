@@ -339,10 +339,10 @@ def test_a_kinsman_judges_a_killing_harder_than_a_stranger():
     def read(p, fx):
         return PQ.regard(p, ACTOR, fx), PQ.grievance_against(p, ACTOR, fx).deeds
 
-    assert w.fixtures.get("kin_bond") == 0.0
-    base = read(k0, w.fixtures)
+    control = w.fixtures.sweep("kin_bond", 0.0)                   # B37p.02 ships 0.5: the control is swept, not shipped
+    base = read(k0, control)
     assert base[0] < 0 and base[1] > 0, base                       # the stranger condemns the killer: the arm below has something to deepen
-    assert read(k1, w.fixtures) == read(k_rival, w.fixtures) == base      # CONTROL: at 0.0 nobody's kin reads differently
+    assert read(k1, control) == read(k_rival, control) == base      # CONTROL: at 0.0 nobody's kin reads differently
     checked = 0
     prev = base
     for b in (0.5, 1.0):

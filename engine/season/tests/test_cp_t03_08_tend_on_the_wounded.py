@@ -79,6 +79,7 @@ def test_tend_declares_wounded():
 
 def test_case_5_a_detained_man_below_his_ceiling_forms_tend_on_himself_and_is_raised_to_it():
     w, d = _world()
+    w.fixtures = w.fixtures.sweep("tend_share", 1.0)      # R04.c2d B37p.04: the whole headroom is the control; the shipped share is test_recovery.py's
     p = w.persons[B]
     seat = next(iter(w.offices))
     w.add_tenure(Tenure("t_det_case5", B, seat, DETAIN_KIND, since=w.tick))
@@ -139,6 +140,7 @@ def test_the_stamper_reads_no_other_persons_true_body():
 
 def test_a_believed_wound_beside_him_forms_tend_on_the_other_through_questions_for():
     w, d = _world()
+    w.fixtures = w.fixtures.sweep("tend_share", 1.0)      # R04.c2d B37p.04: the whole headroom is the control
     scale = w.fixtures.get("condition_scale")
     w.persons[B].body = scale // 4
     assert not [c for c in _tends(w, A) if c.subject == B], "CONTROL: no belief, no tend on another"
@@ -187,4 +189,4 @@ def test_rem52s_fall_is_tended_by_31_of_37_while_the_seat_news_floods_oblige():
     # `fed` conjunct (neutralising it alone reads (40, 21), not (40, 31)); 9 choose an `examine` on their own id that the fold refuses (`exists:Site` 0), the act that stands where
     # the tend stood at x1 (one cohort is in both sets: 11 of the 13 accounted for, 2 not) -- why a refused `examine` outranks `tend` is NOT EXPLAINED here, an owner's (B12b/B98) to read.
     # 21 of the 22 untended are below their ceiling at the season's end, none dead.
-    assert (len(short), len(tended)) == (40, 11)      # CHOICE-TEMPERATURE RE-PIN (0.05 -> 0.1, H-96's rule after B12c.12; `PYTHONHASHSEED=0`, one season, seed 0): (40, 18) -> (40, 11), a colder draw's re-draw of who tends. B34.24, the seat-news draw (H-758): (40, 30) -> (40, 31), read at PYTHONHASHSEED=0
+    assert (len(short), len(tended)) == (40, 31)      # R08.IN/1 RE-PIN, SAID PLAINLY: (40, 11) -> (40, 30) -> (40, 31) on the merge of e270d4d83 (main reads red here too), seed 0, one season, `uniform` arm, `PYTHONHASHSEED=0`. The mover is the slate repair: `oblige` forms only on a faction's own seats, so the flood this docstring names no longer spends the cohorts' season, and the tends the flood cost (37 of 37 before B11.08) come back, to 30 of 40. (Read on the tree that already holds R06.ch's `tend` cells, B45.01; before the merge, with `tend` uncelled and with an R08.in draft of the cells, the world read (40, 30) both ways.) CHOICE-TEMPERATURE RE-PIN (0.05 -> 0.1, H-96's rule after B12c.12; `PYTHONHASHSEED=0`, one season, seed 0): (40, 18) -> (40, 11), a colder draw's re-draw of who tends. B34.24, the seat-news draw (H-758): (40, 30) -> (40, 31), read at PYTHONHASHSEED=0

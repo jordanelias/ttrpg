@@ -243,8 +243,17 @@ def attribute_top(p, cands: list, fx, draw=None, odds=None, q=None) -> dict:
     if not cands:
         return CH.deciding_term([], [], None, 0.0)
     terms, by_id, ranked = _scored(p, cands, fx, odds, q)
+    # R08.in/1: THE CHOOSER SETTLES EFFORT BEFORE IT SAMPLES (`choose.settle_efforts`, `npc_effort`), so a contested candidate may lead at the effort that out-scores it; a
+    # reading that samples the bare candidates reads a top the chooser never held. `terms` stay parallel to `cands` (the kept variant stands in its base's place, in order).
+    memo = CH.deliberation_memo(p, fx)
+    score = lambda c: CH.score_total(CH.score_terms(p, c, fx, memo, odds, q))
+    kept, kept_scores = CH.settle_efforts(cands, by_id, score, fx)
+    if kept is not cands:
+        scored = {id(c): t for c, t in zip(cands, terms)}
+        terms = [scored[id(c)] if id(c) in scored else CH.score_terms(p, c, fx, memo, odds, q) for c in kept]      # only an effort variant is scored again
+        by_id, ranked = kept_scores, CH.score_order(kept, kept_scores)
     actual = CH.sample_order(ranked, lambda c: by_id[id(c)], p, fx, draw)[0]
-    return CH.deciding_term(cands, terms, actual, CH.own_temperature(p, fx))
+    return CH.deciding_term(kept, terms, actual, CH.own_temperature(p, fx))
 
 
 def _scored(p, cands: list, fx, odds=None, q=None) -> tuple:
@@ -330,7 +339,7 @@ def profile_key(w, p) -> tuple:
     fac = tuple(o for o in commits if o in w.propositions and o in FACTION_BY_PROP)
     # ORG GOALS ONLY: each cast person's own want (`prop_<cid>`) is unique to them, so counting it would make
     # every two persons with a want differ by construction and the identical-profile reading vacuous.
-    goals = tuple(o for o in commits if o not in fac and goals_data.goal(o) is not None)
+    goals = tuple(o for o in commits if o not in fac and goals_data.goal(o, w.fixtures) is not None)
     return (pur, aff, fac, goals)
 
 
@@ -420,9 +429,10 @@ def formed_set(w, p, q, foldable=None) -> list:
 
 def is_self_plea(c, actor: str) -> bool:
     """WHETHER CANDIDATE `c` IS A SELF-PLEA by `actor`: an act contested against its subject (`options.subject_is_opponent`)
-    whose subject is the actor himself. `opening_set` forms one only on a row declaring `subject_may_be_self` (`speak`);
+    whose subject is the actor himself. `opening_set` forms one only on a row declaring `subject_may_be_self` (`speak`, `utter`,
+    `train`; ⚠ a self-taught `train` is contested against its subject since B22.13, so it reads as a self-plea here);
     `choose.py`'s polarity (`subject != p.id`) reads the same split. A candidate whose subject is the actor on a row NOT
-    contested against its subject (the referent's own `move`, `train`, ...) is no plea, so the key does not split it: a bare
+    contested against its subject (the referent's own `tend`, ...) is no plea, so the key does not split it: a bare
     `c.subject == actor` marks every row the referent himself forms and leaves the common set empty."""
     row = V.VERB_TABLE.get(c.verb)
     return c.subject == actor and row is not None and subject_is_opponent(row)
@@ -627,18 +637,18 @@ def read_retest(w, ticks: int = RETEST_TICKS) -> dict:
 # --season
 
 
-def goal_class(q) -> str:
+def goal_class(q, fx=None) -> str:
     """The one classifier of a question's goal class: for a `need` question, `own want` (about a
     `prop_` Proposition), `creed` (about a faction's Proposition), the org goal's id (a goal in
     `goals_data`) or `other need`; `-` for a non-`need` source. `play_season` calls it, and
-    `harness/aperture.py::class_label` calls it. No second classifier is written."""
+    `harness/aperture.py::class_label` calls it. No second classifier is written. `fx` is the world's `Fixtures` (B47.08: its drawn Tension's rows are org goals too)."""
     if q.source != "need":
         return "-"
     if q.about.startswith("prop_"):
         return "own want"
     if q.about in FACTION_BY_PROP:
         return "creed"
-    return q.about if goals_data.goal(q.about) is not None else "other need"   # an org goal, by id
+    return q.about if goals_data.goal(q.about, fx) is not None else "other need"   # an org goal, by id
 
 
 def play_season(w, seasons: int = 1, rebuild=None) -> dict:
@@ -665,7 +675,7 @@ def play_season(w, seasons: int = 1, rebuild=None) -> dict:
         # `make_chooser`'s observer hook: what the chooser itself ranked, scored and sampled (B09.13). Nothing is
         # scored again and nothing is steered; `choose.deciding_term` is the one owner of the attribution rule.
         tally_split(split, p.id, CH.deciding_term(ranked, terms, sampled[0] if sampled else None, CH.own_temperature(p, w.fixtures)))
-        key = (q.source, goal_class(q))
+        key = (q.source, goal_class(q, w.fixtures))
         answered[key] += 1
         heard.append(key)
 

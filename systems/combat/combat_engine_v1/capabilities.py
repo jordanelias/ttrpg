@@ -151,7 +151,6 @@ if __name__ == '__main__':
 
     # (e) the branching grab_outcome menu is reachable across seeds (D8 acceptance 2) — draw many times at a
     # fixed dominance edge and confirm every declared outcome token fires at least once.
-    import random
     seen_outcomes = set()
     rng = draw.seeded(draw.H2("capabilities", 0))
     for _ in range(4000):

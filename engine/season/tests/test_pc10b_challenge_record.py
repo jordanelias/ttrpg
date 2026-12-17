@@ -134,7 +134,7 @@ def _first_wound_not_decisive(trace) -> bool:
 def test_challenge_terms_equal_the_engines_duel_terms():
     """The roster is checked against the engine's closed set by this test alone; that no `engine/season/data` module
     reaches the engine is `tests/valoria/test_engine_does_not_import_systems.py`'s (a file-path subprocess probe)."""
-    assert combat.engine() is not None, combat.load_error()
+    assert combat.engine() is not None
     # by name, inside the function: `test_importing_every_engine_module_pulls_in_no_subsystem` fails on a module-scope import and the ratchet counts a written one
     wrapper = importlib.import_module("modules.combat.wrapper")
     assert set(CHALLENGE_TERMS) == set(wrapper.DUEL_TERMS), (CHALLENGE_TERMS, wrapper.DUEL_TERMS)

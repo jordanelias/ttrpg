@@ -8,3 +8,8 @@ scale:
     and the institution''s own reach is realm-wide): `who_acts` names ''the investigating faction''s leadership''
     cross-referencing scattered reports from ''many unrelated observers'' -- a faction-wide intelligence
     effort, realm reach.'
+# B39.14 (`CORE_case` edit 5): the case's span as a whole number of seasons; the source states it as prose ('5-7').
+# A span-only `setup:` names the `template` base and states no delta, so the world is `build_at`'s, unchanged.
+setup:
+  base: template                  # status: seed [ASSUMPTION; drafted for Jordan's correction] -- a span-only row: `build_at`'s world, no delta
+  span_seasons: 7                 # status: seed [ASSUMPTION; drafted for Jordan's correction] -- the source gives a range of 5 to 7 seasons; the upper end is the window its end falls inside

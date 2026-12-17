@@ -308,7 +308,7 @@ def _volleys_before_contact(oob_a, oob_b, n, first):
     from modules.mass_battle import massbattle
     from modules.mass_battle.resolution import tracing
     rec = MassBattleInput(weights=((10,), (10,)), territory=None, fort_level=0.0, stances=(0.0, 0.0), walls_dr=None, origin=None,
-                          loyalties=(0.0, 0.0), loyalty_gain=0, geography={}, condition_scale=1.0, orders_of_battle=(oob_a, oob_b))
+                          geography={}, condition_scale=1.0, orders_of_battle=(oob_a, oob_b))
     out = []
     for s in range(first, first + n):
         with tracing() as events:

@@ -208,6 +208,7 @@ def _tend_acts(w, patient=PATIENT):
 
 def test_person_body_rises_under_a_computed_tend():
     w, d = _world()
+    w.fixtures = w.fixtures.sweep("tend_share", 1.0)      # R04.c2d B37p.04: the whole headroom is the control
     scale = w.fixtures.get("condition_scale")
     w.persons[PATIENT].body = scale * 2 // 5
     (act,) = _tend_acts(w)
@@ -409,7 +410,7 @@ def test_the_four_verb_capability_rows_resolve_and_are_the_vocation_range():
     from engine.substrate import descriptors
     # v11 CP-T03-04: `arms` (`fight`/`accept`/`capture`) joins the range, three -> four.
     assert VERBS.VOCATIONS == set(VERB_CAPABILITY.values()) and VERBS.VOCATIONS <= set(descriptors.CAPABILITIES)
-    assert len(VERBS.VOCATIONS) == 5    # B12c.06: + `healing` (`tend`'s skill)
+    assert len(VERBS.VOCATIONS) == 6    # B12c.06: + `healing` (`tend`'s skill); B22.31: + `command` (`raze`'s skill)
 
 
 def _train_kinds(w, pid):
@@ -421,11 +422,11 @@ def test_train_forms_one_candidate_per_vocation_including_argue_and_inquiry(monk
     keys the rows add are formed; with the `inquiry` rows removed (the planted failure) or the `argue` row
     removed, that kind is not formed and the others are."""
     w, _d = _npc088()
-    assert _train_kinds(w, CARIN) == sorted(VERBS.VOCATIONS) and len(_train_kinds(w, CARIN)) == 5   # v11 CP-T03-04: + `arms`; B12c.06: + `healing`
+    assert _train_kinds(w, CARIN) == sorted(VERBS.VOCATIONS) and len(_train_kinds(w, CARIN)) == 6   # v11 CP-T03-04: + `arms`; B12c.06: + `healing`; B22.31: + `command`
     monkeypatch.setattr(OPT, "VOCATIONS", VERBS.VOCATIONS - {"inquiry"})
-    assert _train_kinds(w, CARIN) == ["argue", "arms", "copying", "healing"]
+    assert _train_kinds(w, CARIN) == ["argue", "arms", "command", "copying", "healing"]
     monkeypatch.setattr(OPT, "VOCATIONS", VERBS.VOCATIONS - {"argue"})
-    assert _train_kinds(w, CARIN) == ["arms", "copying", "healing", "inquiry"]
+    assert _train_kinds(w, CARIN) == ["arms", "command", "copying", "healing", "inquiry"]
 
 
 def test_a_pupil_whose_vocation_reads_argue_or_inquiry_is_trained_and_faculty_follows(monkeypatch):
@@ -466,8 +467,9 @@ def test_a_pupil_whose_vocation_reads_argue_or_inquiry_is_trained_and_faculty_fo
     assert {sigma.faculty(w, p, v) for v in inquiries} == {default + 4 + add}
     # B24.10 REPOINT: `determine` was the `argue` key's pooled roll (B24p.99: `argue` proceeds); it proceeds now, so no pooled verb names `argue`: the rank
     # reaches the dice through the proceeding's `Present.rank` (`sigma._rank_key`), and a pooled verb of another key (`arrest`, `arms`) reads the default
-    # B25.16: `construe` (a reading of a writ, drawn against its plain terms) is a pooled verb that names `argue`; B28.06: `challenge` (the issue, drawn) is the other
-    assert [v for v, k in VERB_CAPABILITY.items() if k == "argue" and not VERB_TABLE[v].proceeds] == ["challenge", "construe"]
+    # B25.16: `construe` (a reading of a writ, drawn against its plain terms) was the one pooled verb that names `argue`; B32.26: `pardon` (drawn, on `determine`'s skill) is the second;
+    # B28.06: `challenge` (the issue, drawn) is the third
+    assert sorted(v for v, k in VERB_CAPABILITY.items() if k == "argue" and not VERB_TABLE[v].proceeds) == ["challenge", "construe", "pardon"]
     assert sigma.faculty(w, p, "arrest") == default + add
     # a verb drawing on no vocation still rolls the untrained man's pool (B05.25: `conceal`, was `lie`; a brute verb like `transfer` rolls nothing)
     assert sigma.faculty(w, p, "conceal") == default + add, "a verb drawing on no vocation still rolls the default"
@@ -479,7 +481,7 @@ def test_the_three_train_candidates_on_one_subject_get_three_act_ids():
     subject)` and `state/acts.py` refuses the second (the failure this test was written on, seed 0 season 1)."""
     w, d = _npc088()
     acts = _acts(w, CARIN, _formed(w, CARIN, "train", CARIN))
-    assert len(acts) == 5 and len({a.id for a in acts}) == 5, [a.id for a in acts]   # v11 CP-T03-04: four with `arms`; B12c.06: five with `healing`
+    assert len(acts) == 6 and len({a.id for a in acts}) == 6, [a.id for a in acts]   # v11 CP-T03-04: four with `arms`; B12c.06: five with `healing`; B22.31: six with `command`
     assert VERBS.act_key("train", CARIN, {"kind": "argue"}) != VERBS.act_key("train", CARIN, {"kind": "inquiry"})
     assert VERBS.act_key("tend", CARIN, {"kind": "argue"}) == CARIN, "another row's id is untouched"
     assert len(_resolve(w, d, *acts)) >= 3
