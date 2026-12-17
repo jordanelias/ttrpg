@@ -361,7 +361,11 @@ def _justice_world(crime):
     played, w.fixtures = w.fixtures, flat_fold_fixtures(w.fixtures)
     try:
         assert [e.kind for e in step(w, d, Act(id="dk_mv", actor=_CJ_DUKE, verb="move", payload={"to": "Hh"}))] == ["travel.moved"]
-        kinds = [e.kind for e in step(w, d, Act(id="crime", actor=_CJ_CLERK, verb="forge" if crime else "create_record", payload={"subject": FAC}))]
+        from ..state.carriers import Record
+        w.records["rec:crime_seed"] = Record("rec:crime_seed", "Hh", "faction_sheet", subject_matter={"proposition": FAC, "members": [], "holdings": [], "seats": [], "head": None}, stages=[])
+        w.add_tenure(Tenure("t_hold_crime_seed", _CJ_CLERK, "rec:crime_seed", "hold", since=0))      # v12 B26.09: `forge` copies a paper he holds -- a sheet planted in the clerk's hand
+        kinds = [e.kind for e in step(w, d, Act(id="crime", actor=_CJ_CLERK, verb="forge" if crime else "create_record",
+                                                payload={"subject": "rec:crime_seed", "to": _CJ_CLERK} if crime else {"subject": FAC}))]
         assert kinds == (["record.forged"] if crime else ["record.created"]), kinds
     finally:
         w.fixtures = played

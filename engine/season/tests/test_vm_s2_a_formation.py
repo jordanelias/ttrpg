@@ -25,6 +25,8 @@ The realm hash is a commit-body reading, never an assertion here.
 """
 from __future__ import annotations
 
+from dataclasses import replace
+
 import copy
 import dataclasses
 from collections import Counter
@@ -250,8 +252,8 @@ def test_construe_forms_on_the_writ_alone():
 
 def test_research_and_seize_still_form_on_a_bare_record():
     """C-28: `research` keeps the bare `Record` (it asks `existence` of the collection, any document), so it forms on a Record of every kind the question carries --
-    the writ and the sheet both. `seize` declares no class and forms on a plain referent a held warrant names (`rosters.yaml: warrant_sourced`), a petition here: the
-    qualified stamp moves neither. CONTROL, in the same world: a qualified row (`construe`) forms on the writ alone, so the bare pair is what `research` reads."""
+    the writ and the sheet both. `seize` (B26.11) declares `Warranted` and forms only on that stamp (`world_q.papers_warranted`: a paper a held warrant reaches), a
+    petition here, so the bare stamp alone forms no `seize`: the qualified stamp moves neither. CONTROL, in the same world: a qualified row (`construe`) forms on the writ alone, so the bare pair is what `research` reads."""
     w, q = _writ_and_sheet()
     assert VERBS.VERB_TABLE["research"].referent_class == "Record" and VERBS.VERB_TABLE["construe"].referent_class == "Record.dispensation"
     assert set(VERBS.VERB_TABLE["research"].referents_of(q)) == {WRIT, SHEET}, VERBS.VERB_TABLE["research"].referents_of(q)
@@ -260,6 +262,9 @@ def test_research_and_seize_still_form_on_a_bare_record():
     sq = Question("q:seize", "claim_landed", ("rec_pet",), None)
     sq = world_q._stamped(sq, world_q.own_referents_of_class(sw, sq), sw)
     assert ("rec_pet", "Record") in sq.classes and ("rec_pet", "Record.petition") in sq.classes, sq.classes
+    got = {c.verb: c.subject for c in _formed(sw, SEIZER, sq) if c.verb in ("research", "seize")}
+    assert got == {"research": "rec_pet"}, got                  # B26.11: `seize` forms on `Warranted` alone, which the bare stamp does not carry
+    sq = replace(sq, classes=sq.classes + tuple((r, "Warranted") for r in world_q.papers_warranted(sw, sw.persons[SEIZER])))
     got = {c.verb: c.subject for c in _formed(sw, SEIZER, sq) if c.verb in ("research", "seize")}
     assert got == {"research": "rec_pet", "seize": "rec_pet"}, got
 
