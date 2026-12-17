@@ -2070,8 +2070,8 @@ def odds_of(w: Any, act: Any, *, believer: Any = None,
         if answered:
             return odds
     called = _rolled_as(w, act)
-    if called is None or getattr(VERB_TABLE.get(act.verb), "proceeds", ()):
-        return None                     # a verb that proceeds is dealt by the sitting, not the social roll (`_believed_proceeding_chance` is its odds, `_rolled_as` its room)
+    if called is None or getattr(VERB_TABLE.get(act.verb), "dealt_by_sitting", lambda: False)():
+        return None                     # B28.13: a task whose sitting follows its draw (`VerbRow.sits_after_draw`) is priced by its draw, below; a verb that proceeds is dealt by the sitting, not the social roll (`_believed_proceeding_chance` is its odds, `_rolled_as` its room)
     parties, subject, room, examined, prize, seat = called
     effort = effort_of(act)                 # the act's own, as the fold hands it to `resolve`
     if w.persons.get(parties[0]) is None:
@@ -2127,9 +2127,10 @@ def believed_chance(w: Any, believer: Any, act: Any, bands: Any) -> Optional[flo
 
     A ROW THAT PROCEEDS (B24p.14; `VerbRow.proceeds`, which B24p.16 gives the table) IS ANSWERED BY `_believed_proceeding_chance`, the chooser's
     own odds that the proceeding carries (`view_odds` on a room of himself and ordinary men): the believed odds follow the roll the act actually
-    takes, and since B24p.19 a row that proceeds is dispatched to the proceeding by the seam and pools nothing."""
+    takes, and since B24p.19 a row that proceeds is dispatched to the proceeding by the seam and pools nothing. B28.13: a task whose sitting FOLLOWS its draw
+    (`VerbRow.sits_after_draw`, `covenant`) is priced by its draw, as every task is; the accept that follows is the other man's choice, not the maker's odds."""
     row = VERB_TABLE.get(act.verb)
-    if getattr(row, "proceeds", ()):
+    if row is not None and row.dealt_by_sitting():           # B28.13: a task whose sitting follows its draw is priced by the draw (the accept is the other's choice)
         return _believed_proceeding_chance(w, believer, act, bands)
     believed, claimants, target = _estimating(w, act, BELIEVED_ESTIMATE_ROLE)
     if believed is not None:                # a fight or a field: the believer's own estimate, the resolver sampled over the bands asked (B14.24, B20.13)

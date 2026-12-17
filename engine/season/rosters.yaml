@@ -1201,10 +1201,15 @@ rosters:
       at `acc` 1 he reads it truly; a wrong sign is possible at every Attunement. [ASSUMPTION; medium; Jordan to correct; basis: the entry's "the chance the deposited sign is
       the true one is `acc`" read for a two-valued sign as the share of the truth `acc` reaches (`_Believed`'s reading of a claim), the rest a guess: read as `acc` itself
       a man of Attunement 2 would be wrong more often than right; revert: the chance is `acc`]
+      B28.13 (`IS-B2-SC-05` step 6): `accepted` -- THE TERMS AN AGREEMENT WAS STRUCK ON, held by each person in the room of a sitting a `consent` row closes whose other side
+      accepted (its last beat a `concede` by the side that does not bear, B24.30's accept), the matter as subject (the act's terms, `sigma.topic_of`: a Proposition for a
+      covenant) and the accepter as value. Naming the terms in his own ledger is what puts them in each party's question (`world_q.propositions_heard`), so each binds himself,
+      if he does, by his own `commit` at a later DELIBERATE; the engine forms no act for him (R-23, R-29). A withdrawal by the bearer, or a sitting nobody accepted, leaves none.
+      [ASSUMPTION; medium; Jordan to correct; revert: drop the member, and the accept reaches nobody's question -- basis: the operand-source channel B28.14's design reads]
     claim:
       predicate: sitting
       source: firsthand
-    values: [rattled, shown, conceded, contumacy, hypocrite, temper, partial, rigged, overruled, heard, yielded, hinted, leans]
+    values: [rattled, shown, conceded, contumacy, hypocrite, temper, partial, rigged, overruled, heard, yielded, hinted, leans, accepted]
 
   duel_terms:
     source: "CP-T03-09 (`-08` AM-C-03; home `proposals/2026-10-23-subsystem-completion/` T03 §2): the terms a verb's fight is fought under."

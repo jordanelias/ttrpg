@@ -280,7 +280,8 @@ class VerbRow:
     # row the docket hears the matter under); `form` `full`, `abridged` or `auto`; `move` a `proceeding_moves` member that draws (`argue`); `item` `any`, or
     # `false` (the speaker is offered his own false items only, `person_q.false_items`: a `lie` is an `argue` on his own false word, V2 p2 §M).
     # `()` is the declared absence, every row but five; `seam/contest.py::contest` reads it (B24p.19) and the provider runs the proceeding for such a row, so
-    # a row that proceeds names no `governing:` and no `opposed_attribute:` (refused by `_check_proceeds`).
+    # a row that proceeds names no `governing:` and no `opposed_attribute:` (refused by `_check_proceeds`). B28.13: except a row with a `graded_tasks` route, whose
+    # sitting FOLLOWS its own task draw (`sits_after_draw`; `covenant`), so its `governing:` is the draw's.
     proceeds: tuple = ()
     # B21.07 (VB-A commit A1): THE TENURE KINDS THIS ROW CLOSES, its `domain:` column (`release`'s, asserted against `RELEASABLE_KINDS` below;
     # `pardon`'s `[detain, ban]`); `()` for a row that closes nothing. The loader already read the column for loader invariant 6 and kept it
@@ -300,6 +301,17 @@ class VerbRow:
     # B12c.14 (`14_VERBS_MATERIAL_B` §3): THE OPERANDS A ROW READS OFF THE ASKER'S OWN `stores:<kind>` CLAIMS ABOUT ITS TWO PLACES -- `exchange`'s `[kind, return_kind]` (`rosters.yaml:
     # stock_sourced_operands`; `decision/options.py::_stock_kinds`). `()` is the declared absence (every other row). The loader requires the pair, in the roster's order, bound by the row's typed cell.
     stock_sourced: tuple = ()
+
+    def sits_after_draw(self) -> bool:
+        """B28.13 (`IS-B2-SC-05` step 2): THE SITTING THIS ROW'S `proceeds:` NAMES FOLLOWS THE ACT'S OWN DRAW -- the row proceeds AND has a `graded_tasks` route, so its dice are
+        the task's (pooled by `governing:`, priced by the single roll) and the sitting is held after a taking band (`loop/resolve.py::_sat`). Static: the route's arm decides
+        at run time whether the draw is taken, never which reading the row has. The one owner of the split, with `dealt_by_sitting`."""
+        return bool(self.proceeds) and self.verb in GRADED_TASKS
+
+    def dealt_by_sitting(self) -> bool:
+        """B24p.19: THE ACT'S DICE ARE ITS SITTING'S -- the row proceeds and is no task that sits after its draw (`sits_after_draw`). Asked by the pool reader
+        (`seam/wrappers/pool.py::governing_score`), the believed odds (`seam/wrappers/sigma.py`) and the loader's one-kind rule, which pool and price such a row through its sitting alone."""
+        return bool(self.proceeds) and not self.sits_after_draw()
 
     def referents_of(self, q) -> tuple:
         """THE REFERENTS OF QUESTION `q` A CANDIDATE OF THIS VERB MAY BE FORMED ON: `q`'s plain
@@ -833,7 +845,7 @@ def _check_governing_attributes(rows: dict, prizes: dict) -> None:
     for verb, row in rows.items():
         inputs = (prizes.get(row.contests) or {}).get("person_inputs") if row.contests else None
         exempt = inputs == "own"
-        taken = [k for k, held in (("brute", row.brute), ("governing", row.governing), ("exempt prize", exempt), ("proceeds", row.proceeds)) if held]
+        taken = [k for k, held in (("brute", row.brute), ("governing", row.governing), ("exempt prize", exempt), ("proceeds", row.dealt_by_sitting())) if held]     # B28.13: a task that sits after its draw is (b)
         if len(taken) != 1:
             bad.append(f"{verb!r} takes {taken or 'none'} of `brute`, `governing`, an exempt prize and `proceeds`; it takes exactly one")
         if row.brute:
@@ -944,9 +956,9 @@ def _check_proceeds(rows: dict) -> None:
             continue
         if row.brute:
             bad.append(f"{verb!r} is brute and carries `proceeds:`: a brute verb opens no proceeding")
-        for what, present in (("governing", row.governing), ("opposed_attribute", row.opposed_attribute)):
+        for what, present in (("governing", row.governing and not row.sits_after_draw()), ("opposed_attribute", row.opposed_attribute)):
             if present:
-                bad.append(f"{verb!r} carries `proceeds:` and `{what}:`: a verb that proceeds pools nothing, its dice are the proceeding's own (B24p.19)")
+                bad.append(f"{verb!r} carries `proceeds:` and `{what}:`: a verb that proceeds pools nothing, its dice are the proceeding's own (B24p.19; B28.13: a task whose sitting follows its draw pools by `governing:`)")
         for when, rid, form, move, item in row.proceeds:
             if rid != PROCEEDS_DOCKET and rid not in ARRANGEMENTS:
                 bad.append(f"{verb!r}: `proceeds` row {rid!r} is no arrangement id and not `{PROCEEDS_DOCKET}`")

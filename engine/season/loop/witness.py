@@ -56,7 +56,7 @@ from ..state import ledgers
 from ..state.ids import H, draw_factory
 from ..trace_log import TRACE
 from .resolve import _milli
-from ..seam.wrappers.sigma import bench_reading
+from ..seam.wrappers.sigma import bench_reading, topic_of
 from .effects_information import FORCE_KEY        # B28.06: a challenge's `force`, the writ's key (`_eff_issue`, `_eff_challenge`)
 _ORDINAL_OF = {label: DEGREE_ORDINAL[d] for d, label in DEGREE_LABEL.items()}   # B28.06: a band's label -> its ladder ordinal (the ladder owner's two maps, joined)
 
@@ -504,6 +504,8 @@ def _sitting_claims(self, w, e: Event, conf: int) -> list:
         that write's `weight` (`arrangements.yaml: disposal`, `rosters.yaml: disposal_writes`; the `record:confession` stage is B24.14's);
       * `leans` (B24.29) -- of a seat who decides, `±1`, held by each person present who does not decide, as HE reads the sign the sitting wrote of the seat's public
         commits (`world_q.ending_bench`): his own keyed draw (`sigma.bench_reading`), so it is sometimes wrong, and never the seat's true lean to a man who cannot read it.
+      * `accepted` (B28.13) -- of the terms of a `consent` sitting the other side accepted, the accepter as value, held by the whole room: the operand each party's own `commit`
+        forms on (`world_q.propositions_heard`). The terms are the matter of the act that opened the sitting (`causing_act`, `sigma.topic_of`), which the ending does not carry.
 
     A man holds no claim of himself. A claim two beats would both make (one rattle of one man by one speaker) is held once. Deposited in the room's own order."""
     sitting, card = world_q.ending_sitting(e), world_q.ending_card(e)
@@ -552,6 +554,14 @@ def _sitting_claims(self, w, e: Event, conf: int) -> list:
             kind, weight = write.partition(":")[2], DISPOSAL_WRITES[write].get("weight")
             if kind in SITTING_CLAIMS and weight is not None and questioned is not None:
                 facts.append((kind, questioned, beats[-1].issue, (bearer,), int(round(conf * weight))))
+        # B28.13 (`IS-B2-SC-05` step 6): AN AGREEMENT STRUCK -- a `consent` row's sitting whose other side accepted (its last beat that side's `concede`, the rite's `concede:
+        # accepts`, B24.30): the terms (the matter of the act that opened it, `topic_of`) as subject, the accepter as value, held by the whole room. Nothing for a withdrawal.
+        last = beats[-1]
+        if row["close"] == "consent" and sitting.ended == "yielded" and last.side == against_side and PROCEEDING_MOVES[last.move]["effect"] == EFFECT_YIELD:
+            act = causing_act(w, e)
+            terms = topic_of(act, None) if act is not None else None
+            if terms is not None:
+                facts.append(("accepted", terms, last.mover, None, None))
     bench = world_q.ending_bench(e)
     out, held = [], set()
     for who in present:

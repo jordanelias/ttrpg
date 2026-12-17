@@ -4,7 +4,7 @@ the three its own row: `seam/contest` dispatches and returns Events + degree or 
 `seam/ladder` owns nothing and answers `degree(margin, veto?) -> Degree`, and `seam/wrappers/*`
 own *"nothing, ever"* and return a `Margin`.
 
-    contest.py            contest() · grade() · find_trail() · contest_subsystem() · ContestError · ContestRefused · Resolution
+    contest.py            contest() · grade() · sit() · find_trail() · contest_subsystem() · ContestError · ContestRefused · Resolution
     ladder.py             degree_of() · combat_degree() · party_degree() · degree_ladder()
     wrappers/combat.py    the IN-side of the personal-combat call
     wrappers/fieldwork.py the `inquiry` role's provider (v9 FI-02 + FI-03), called by find_trail()
@@ -40,7 +40,7 @@ Governed by **ED-IN-0206**.
 # `tests/valoria/test_season_providers_are_registered.py` is the falsifier.
 from . import wrappers as _wrappers   # noqa: F401
 from .contest import (ContestError, ContestRefused, Resolution, contest, contest_subsystem,
-                      find_trail, grade)
+                      find_trail, grade, sit)
 from .ladder import combat_degree, degree_ladder, degree_of, party_degree
 
 # ⚠ DERIVED, NOT LISTED -- Jordan 2026-09-02, definitions are not hardcoded, and

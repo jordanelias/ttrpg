@@ -54,7 +54,7 @@ def _exempt(row, prizes=PRIZES) -> bool:
 
 def _kinds_of(row, prizes=PRIZES) -> list:
     """(a) brute, (b) governing, (c) an exempt prize, (d) proceeds (B24p.16: a verb that opens a proceeding)."""
-    return [k for k, held in (("a", bool(row.brute)), ("b", bool(row.governing)), ("c", _exempt(row, prizes)), ("d", bool(row.proceeds))) if held]
+    return [k for k, held in (("a", bool(row.brute)), ("b", bool(row.governing)), ("c", _exempt(row, prizes)), ("d", row.dealt_by_sitting())) if held]     # B28.13: a task whose sitting follows its draw (`covenant`) is (b)
 
 
 def _check(rows=None, prizes=None):
@@ -71,8 +71,8 @@ def test_every_verb_row_names_its_attributes_or_its_authority_or_its_subsystem()
         if row.contests and PRIZES[row.contests].get("person_inputs") == "pool" and not row.proceeds:
             assert row.governing and not row.brute, verb                       # a pool-prize row takes (b), or (d) where it proceeds
             assert row.opposed_attribute in descriptors.ATTRIBUTES, verb       # and names who resists it
-        if row.proceeds:
-            assert not row.governing and row.opposed_attribute is None, verb   # a verb that proceeds pools nothing and names no resisting trait
+        if row.dealt_by_sitting():
+            assert not row.governing and row.opposed_attribute is None, verb   # a verb that proceeds pools nothing and names no resisting trait (B28.13: a task that sits after its draw pools its draw)
         if row.brute:
             assert row.brute in BRUTE_KINDS and row.brute_note.strip(), verb
         if row.governing:
