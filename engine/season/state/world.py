@@ -1389,17 +1389,22 @@ class World:
             self.rungs.pop(who, None)
         return seats
 
+    def _departed_at(self, who: str, tick: int):
+        """`_departed`'s record for `who` -- `(rung, tick, was_a_cohort)` -- only where `remove_person` took him out at `tick` and he is gone (the one guard of both readers)."""
+        at = self._departed.get(who)
+        return at if at is not None and at[1] == tick and who not in self.persons else None
+
     def departed_from(self, who: str, tick: int) -> Optional[str]:
         """The rung `who` stood in when `remove_person` took him out at `tick`, else `None` -- a
         person still here, or one who left at another tick, has no answer. The reader of
         `_departed` (H-206); `world_q.event_place` is its caller."""
-        at = self._departed.get(who)
-        return at[0] if at is not None and at[1] == tick and who not in self.persons else None
+        at = self._departed_at(who, tick)
+        return at[0] if at is not None else None
 
     def departed_cohort(self, who: str, tick: int) -> bool:
         """B11F1.11: whether `who`, taken out by `remove_person` at `tick`, was a cohort (`Person.is_cohort`, read before the pop); `False` for anyone else. The reader `loop/witness.py` asks of a death."""
-        at = self._departed.get(who)
-        return bool(at is not None and at[1] == tick and at[2] and who not in self.persons)
+        at = self._departed_at(who, tick)
+        return bool(at is not None and at[2])
 
     def _rehome(self) -> None:
         """A Tenure added BEFORE its subject existed landed in `_unowned`; move it now.

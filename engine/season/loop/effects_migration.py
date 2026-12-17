@@ -13,9 +13,9 @@ from __future__ import annotations
 
 from ..data.fixtures import ROUTE_PRICING_ON
 from ..data.requires import Observation
-from ..data.rosters import ARRIVAL_ONLY_KINDS, JOURNEY_VERBS
+from ..data.rosters import JOURNEY_VERBS
 from ..queries.person_q import addressed_to
-from ..queries.world_q import AT_STEM, DETAIN_KIND, ancestry, arrival_entry, bears_arms, faction_holding, LIVED_IN_STEM, RESIDE_KIND, SETTLING_KINDS, has_room, home_of, leg_points, order_destination, place_of, residence_of, restrained
+from ..queries.world_q import AT_STEM, DETAIN_KIND, ancestry, arrival_entry, arrival_only, bears_arms, faction_holding, holder_faction_of, LIVED_IN_STEM, RESIDE_KIND, SETTLING_KINDS, has_room, home_of, leg_points, order_destination, place_of, residence_of, restrained
 from ..state.carriers import Tenure, subject_of
 from ..state.gate import NO_CHANGE, Change, Subject, declined
 from ..state.ids import H
@@ -100,8 +100,10 @@ def _entry_of(w: "World", a: "Act", dest: str) -> tuple:
     `aggression` occupies, `trespass` does not (`world_q.occupies`, `entry_reading`). He arrives either way. Asked only of a mover who goes armed
     (`bears_arms`) and is not already beneath `dest` (a march's `_not_yet_under`: a man in the town's own house enters nothing); the entrant is the
     faction he is committed to (`faction_holding`), none for an uncommitted man. `()` carries no reading, so every Event of such a journey is what it was."""
+    if holder_faction_of(w, dest) is None:                  # the cheap exits first: no holder, no entry; a man already beneath `dest` enters nothing; only then who goes armed (a tenure scan)
+        return ()
     here = home_of(w).get(a.actor)
-    if not bears_arms(w, a.actor) or dest in ancestry(w, here):
+    if dest in ancestry(w, here) or not bears_arms(w, a.actor):
         return ()
     return arrival_entry(w, a.id, a.actor, dest, faction_holding(w, a.actor))
 
@@ -145,8 +147,7 @@ def _eff_comply(w: "World", a: "Act", res: "Resolution | None" = None) -> Change
 
 def _arrival_only(w: "World", dest) -> bool:
     """ED-IN-0306 phase 5: is `dest` a rung only an arriving army is placed at (`rosters.yaml: arrival_only_kinds`)?"""
-    rung = w.rungs.get(dest)
-    return rung is not None and rung.kind in ARRIVAL_ONLY_KINDS
+    return arrival_only(w, dest)
 
 
 def _decline_custody(a: "Act", dest: str) -> Change:

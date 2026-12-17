@@ -1784,8 +1784,10 @@ def cohorts_told_of(w: World, o) -> list[str]:
     inversion); a rung's own cohorts are in the fan as witnesses already. `requisitionable` reads the `default_store_kind`, so only that kind's report ever reaches a sibling cohort."""
     stem, _sep, kind = str(o.predicate).partition(":")
     rung = w.rungs.get(o.subject)
+    if stem != STOCK_PREDICATE or rung is None or rung.kind != SETTLEMENT_KIND or not requisitionable(w, o.subject, {kind: o.value}):
+        return []                                          # the cheap tests first: this runs for every Observation of every actorless Event
     terr = enclosing_territory(w, o.subject)
-    if stem != STOCK_PREDICATE or rung is None or rung.kind != SETTLEMENT_KIND or terr is None or not requisitionable(w, o.subject, {kind: o.value}):
+    if terr is None:
         return []
     return sorted(pid for pid, home in residence_of(w).items()
                   if w.persons[pid].is_cohort and terr in ancestry(w, home) and o.subject not in ancestry(w, home))
@@ -3271,8 +3273,8 @@ def entry_reading(w: World, rung_id: str, faction: str) -> Optional[str]:
     an arrival too, but only one that CARRIES a reading counts (a move that drew nothing -- an unarmed man, his own land, leave -- is no word on how
     his faction stands there, so it never shadows an army's reading). Read off `w.log`, latest first."""
     for e in reversed(w.log):
-        if e.kind not in _ENTRY_EVENT_KINDS:
-            continue
+        if e.kind not in _ENTRY_EVENT_KINDS or (e.kind == _MOVE_ARRIVAL and not _tagged(e, ENTRY_TAG)):
+            continue                                       # a `travel.moved` that drew nothing is no reading: skip it before the act lookup
         a = causing_act(w, e)
         if a is None or not isinstance(a.payload, dict):
             continue
@@ -5841,6 +5843,12 @@ def places_named(w: World, p: Person, named: Optional[frozenset] = None) -> tupl
     return tuple(sorted(r for r in cands if r not in under))
 
 
+def arrival_only(w: World, rung_id) -> bool:
+    """ED-IN-0306 phase 5: is `rung_id` a rung only an arriving army is placed at (`rosters.yaml: arrival_only_kinds`)? The one reading of the roster for `_eff_move`'s decline, `Haven`'s stamp and `withdrawal_rung`'s bar."""
+    rung = w.rungs.get(rung_id)
+    return rung is not None and rung.kind in ARRIVAL_ONLY_KINDS
+
+
 def is_hidden(w: World, rung: str) -> bool:
     """B12c.10 (`IS-B3-SE-06` (4), `proposals/v12_B11_finding_what_is_hidden.md`): IS THIS RUNG A HIDDEN PLACE -- one of `World.hidden_places`, the authored datum. The reader of the datum for the tests and the content item; the witness, epistemic and notice sites read `w.hidden_places` directly (an empty set is their early exit)."""
     return rung in w.hidden_places
@@ -6016,7 +6024,7 @@ def withdrawal_rung(w: World, target: str, pid: str, home: Optional[str], entera
     if fac is None or target not in chain:
         return None
     def barred(rung: str) -> bool:
-        return enterable and w.rungs[rung].kind in ARRIVAL_ONLY_KINDS
+        return enterable and arrival_only(w, rung)
     for rung in chain[chain.index(target) + 1:]:
         t = governing_hold(w, rung)
         if t is None or t.object not in w.rungs or faction_holding(w, t.subject) != fac:
@@ -6966,7 +6974,7 @@ def havens_among(w: World, stamped: tuple, known: frozenset = frozenset()) -> tu
     `rosters.yaml: arrival_only_kinds` names, which only a march's arrival places a person at (`_eff_move` declines it, ED-IN-0306 phase 5). The filter is HERE, at the stamper that forms the
     class, keyed by the roster and never a verb's name: `Rung` is shared and keeps every place, so `march` (a `Field`), `convene`, `seize` and the rest form as they did. Stamped as `Haven`
     (`data/verbs.py::HAVEN_CLASS`, no collection): `move` alone declares it. `()` where no `Rung` is stamped."""
-    return tuple(dict.fromkeys(o for o in stamped if _class_as_asker_holds(w, o, known) == "Rung" and w.rungs[o].kind not in ARRIVAL_ONLY_KINDS))
+    return tuple(dict.fromkeys(o for o in stamped if _class_as_asker_holds(w, o, known) == "Rung" and not arrival_only(w, o)))
 
 
 def home_when_away(w: World, p: Person) -> tuple:
