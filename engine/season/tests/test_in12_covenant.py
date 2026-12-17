@@ -49,9 +49,9 @@ from ..loop.driver import SeasonDriver, mint_token, resolvable_verbs
 from ..queries.world_q import hold_force, questions_for
 from ..state.carriers import Act
 from .test_in10_record_operands import _acts, _resolve
-from ._seat_at_success import give_at_success  # noqa: F401  (the fixture; its reason is in its module)
+from ._seat_at_success import covenant_at_success, give_at_success  # noqa: F401  (the fixtures; their reasons are in their module)
 
-pytestmark = pytest.mark.usefixtures("give_at_success")   # B28.02: the covenant's hand-over is folded at Success (`_seat_at_success.py`); the addressee's commit is the question
+pytestmark = pytest.mark.usefixtures("give_at_success", "covenant_at_success")   # B28.02: the covenant's hand-over is folded at Success; B28.09: so is its drafting (`_seat_at_success.py`); the addressee's commit is the question
 
 SEAT, DUKE = "off_duke", "p_high"          # grants `issue`; seated at S
 OTHER = "p_king"                           # the counterparty, moved to S so a `give` can reach him

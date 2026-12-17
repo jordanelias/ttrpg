@@ -349,11 +349,13 @@ def _eff_covenant(w: "World", a: "Act", res: "Resolution | None" = None) -> Chan
     counterparty learns the terms only when he holds the Record (#453 K-54), which is `give`'s. His
     acceptance is his own `commit` to the Proposition, formed from the held dispensation
     (`rosters.yaml: terms_sourced`, `decision/options.py::opening_set`). The instrument is in force
-    when both holders are committed -- a reading nothing performs yet: its readers (tribute through
-    `_renewals`, allied sides through `mustered`) are deferred (#453 §10.4 step 7).
+    when both holders are committed: `queries/world_q.py::covenant_in_force` reads it (its `force` times
+    the weaker commitment's weight); its consumers (tribute through `_renewals`, allied sides through
+    `mustered`) are named and not yet wired (#453 §10.4 step 7).
 
-    B21.56: an instrument carries no `force` (`None`): the key is the issuing draw's band, which `_eff_issue` alone writes."""
-    return _mint_dispensation(w, a, None)
+    B28.09 (S1-B §3): THE DRAFTING IS DRAWN (`rosters.yaml: graded_tasks`), AND THE BAND IS THE INSTRUMENT'S `force` -- written as `issue` writes it (`_eff_issue`), the key B21.56 added. A lost draw
+    folds to `covenant.failed` before this effect and mints no Record; an undrawn fold (`res` None, the arm `off`) writes `None`, which `covenant_in_force` reads as Success."""
+    return _mint_dispensation(w, a, None if res is None else res.degree)
 
 
 @effect_for("conceal")
