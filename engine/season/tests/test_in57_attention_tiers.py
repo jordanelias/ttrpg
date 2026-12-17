@@ -382,8 +382,8 @@ def season_1():
     w = build_realm(0)
     real, seen = DRV.questions_for, []
 
-    def spy(w_, p, since=None):
-        out = real(w_, p, since)
+    def spy(w_, p, since=None, flows=None):
+        out = real(w_, p, since, flows)
         key = world_q.attention_key(w_, p)
         seen.append((p.id, [key(q)[0] for q in out], [q.id for q in out],
                      [q.id for q in sorted(out, key=old_key)]))

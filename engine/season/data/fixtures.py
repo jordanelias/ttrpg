@@ -1247,13 +1247,15 @@ DEFAULT_FIXTURES = Fixtures(
     # `queries/world_q.py::flow_stakes_within` to the `flow_stake` term; `False` is the CONTROL and the REVERT, the stamp as it stood. A switch, not a number.
     # SHIPPED OFF [ASSUMPTION; medium; Jordan to correct; revert: ship off, which it does]: whether it ships on, and at what reach, is CR-103's decision rule over
     # the arms, which cannot run until the supply batches close; on, it moves every season in which a strand is open. L5 (`H-1590`) is its loop.
-    stamp_flow_within=False,           # `H-1593`, swept False (the control, the revert, SHIPPED) / True / True with `stamp_flow_stakes` False (the within-stamp alone)
+    # R01.era/3 (CLAUDE.md 0.2: nothing ships off): SHIPPED ON. Measured seeds 0-2: two seasons hash EQUAL (no strand open to stamp); four seasons EQUAL at seed 1, MOVES seed 2 (+24 events, same kinds).
+    stamp_flow_within=True,            # `H-1593`, swept False (the control, the revert) / True (SHIPPED) / True with `stamp_flow_stakes` False (the within-stamp alone)
     # `H-1594` (v12 B11F2.08, CR-101). HOW FAR A STAKE ORDERS THE QUESTIONS A PERSON ANSWERS: `queries/world_q.py::attention_key` subtracts `flow_salience_gain` from the salience slot of a
     # tier 0, 2 or 3 question whose referent is at stake for him (the ids `questions_for` stamps as the `flow_stake` term: his own ledger's `flow_stakes` and, when `stamp_flow_within` is on,
     # `flow_stakes_within`), so a stake orders questions INSIDE a tier and never lifts one across tiers; a tier-4 own-act echo stays tier 4. `0` is the CONTROL and is SHIPPED: no key moves.
     # [ASSUMPTION; medium; Jordan to correct; revert: `0`.]
     # [JUSTIFIED: engine/season/hole_register.yaml H-1594 -- site: Fixtures flow_salience_gain, graded `assumption`; the source gives the term and no value, so it ships at the control 0 and CR-103's decision rule over the arms selects the value, swept 0 / 0.25 / 0.5 / 1]
-    flow_salience_gain=0.0,            # `H-1594`, swept 0 (control, SHIPPED) / 0.25 / 0.5 / 1
+    # R01.era/3: SHIPPED at 0.5, the middle of the swept values; at seeds 0-2 it moved no hash beyond the within-stamp's own [ASSUMPTION; medium; Jordan to correct; revert: 0].
+    flow_salience_gain=0.5,            # `H-1594`, swept 0 (control, the revert) / 0.25 / 0.5 (SHIPPED) / 1
     # `H-196` (v9 IN-18 `G3`, slant). WHAT A TELLER PASSES ON ABOUT A SUBJECT: `newest` is the
     # pre-G3 pick; `valence` passes on the deed the teller judges most strongly by their own
     # pursuits, however old (`queries/person_q.py::said_of`; `rosters.yaml: said_slants`). `newest`
