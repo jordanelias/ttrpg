@@ -243,10 +243,13 @@ rows:
             `check R3 not True: none`; the ARC lane (this line) reads `check R3 not True: ARC-26, ARC-27, ARC-43, SCN-03, SCN-10, SCN-13, SCN-14`; the planted control reads
             `CONTROL — planted cross-person edge: R3 False -> True  (the detector works)`. The claim as written (`n of n` on both lanes) fails on the ARC lane. BISECTED by the S-R01 closer on ARC-26 over
             main's first-parent merges: R3 True at `74607db` (T0.obs's open sha), at `e5afc04d` (#749, the slice's last PR); first False at `86760467` (#751, R04.c7), and False at every merge after it.
-            The case's status flips `RUNS-UNDECLARED` -> `RUNS-ALONE-UNDECLARED` there. The cause is not the S-R01 slice's; whether it is a game defect, a stale corpus declaration or an instrument
-            artifact is being classified by another session, and `holds` flips back when that PR merges (by this row's closer or a later reading)
+            The case's status flips `RUNS-UNDECLARED` -> `RUNS-ALONE-UNDECLARED` there. CLASSIFIED by the coordinator's fix session (2026-12-17): an INSTRUMENT artifact, no game defect and R04.c7's gains intact:
+            R3 is a one-seed existence check for a cross-person `causes[]` edge, so a seed-0 boolean flips whenever behaviour moves; the same check at seeds 1 to 3 fails 4 of 21 cases-by-seed on `main`
+            against 9 of 21 at `e5afc04d`; the seed-0 two-season control on `e5afc04d` already failed ARC-27, SCN-03, SCN-13 and SCN-14, and only ARC-26, ARC-43 and SCN-10 flip at #751. At seeds 1 to 3 every
+            one of the seven cases passes R3 at least once except ARC-43 (seed 2 only) and SCN-03 and SCN-13 (seeds 2 and 3); ARC-26, ARC-27 and SCN-10 pass at all three: the mechanism fires. RULED by the
+            coordinator: the command stays unchanged and this row reads `no` on it as run. OPEN, for Jordan, not done: redefine R3 to count a case if any seed 0 to 2 gives such an edge
           does_not_show: >-
-            one seed (0); a game defect (not classified); the same run reads `HALTS 9` of 143 cases (check R5: ARC-47 on the ARC lane), not this conjunct's and not read further; a check that the corpus cites
+            one seed (0); the same run reads `HALTS 9` of 143 cases (check R5: ARC-47 on the ARC lane), not this conjunct's and not read further; a check that the corpus cites
             cross-person causes is not a check that the PLAYED realm does (R-01.b) or that removing a person changes others' acts (R-01.c)
       - id: R-01.b
         text: >-
