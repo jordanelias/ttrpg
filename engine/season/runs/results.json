@@ -9318,7 +9318,7 @@
   "P11": {
    "id": "P11",
    "verdict": "PASS",
-   "detail": "PASS BY CONSTRUCTION, and it is a stronger pass than rev 2's: the option set is now COMPUTED from the verb table, so this observes that zeroing capability removes none of the 8 verbs it computes. Rev 2 compared a caller's authored roster with itself, which no capability gate could have changed either. `capability` appears in no clause of \u00a7F1 and the eligibility roster FORBIDS it as a fifth kind",
+   "detail": "PASS BY CONSTRUCTION, and it is a stronger pass than rev 2's: the option set is now COMPUTED from the verb table, so this observes that zeroing capability removes none of the 2 verbs it computes. Rev 2 compared a caller's authored roster with itself, which no capability gate could have changed either. `capability` appears in no clause of \u00a7F1 and the eligibility roster FORBIDS it as a fifth kind",
    "kind": null,
    "section": "S9.2",
    "title": "capability gates no verb",
@@ -9328,7 +9328,7 @@
   "P12": {
    "id": "P12",
    "verdict": "PASS",
-   "detail": "PASS BY CONSTRUCTION. `opening_set('p', 'v', 'q', 'fx')` -- THE ROSTER PARAMETER IS GONE, which is `D2` entire. Rev 2 was PARTIAL and said why: the type was right and the property the type protects was not, because S61 left `q` with no producer so there was nothing to compute from. `questions_for()` is that producer. 24 candidates over 8 verbs, every one a verb-table row",
+   "detail": "PASS BY CONSTRUCTION. `opening_set('p', 'v', 'q', 'fx')` -- THE ROSTER PARAMETER IS GONE, which is `D2` entire. Rev 2 was PARTIAL and said why: the type was right and the property the type protects was not, because S61 left `q` with no producer so there was nothing to compute from. `questions_for()` is that producer. 4 candidates over 2 verbs, every one a verb-table row",
    "kind": null,
    "section": "S17",
    "title": "opening_set returns Candidate[], not Act[]",
@@ -9434,7 +9434,7 @@
   "P22": {
    "id": "P22",
    "verdict": "PASS",
-   "detail": "PASS: the `hold` is recorded as `(Tenure, since)` -- Part D's row, the holder's own Tenure per H-22 -- and Part E gates `destroy_record` through its typed cell's `held_by` conjunct (v9 IN-26; `eligibility: hold:<record>` stays as a placeholder that still declines; \u00a7E3, \u00a7E4). \u26a0 THE FOLD THAT EVALUATES IT IS W3's REMAINING HALF: this asserts the TABLE carries the gate, not that a resolver has run it",
+   "detail": "PASS: the `hold` is recorded as `(Tenure, since)` -- Part D's row, the holder's own Tenure per H-22 -- and Part E gates `destroy_record` through its typed cell's `held_by` conjunct (v9 IN-26; the `hold:<record>` placeholder left the row at v12 B26.10, H-75; \u00a7E3, \u00a7E4). \u26a0 THIS ASSERTS THE TABLE carries the gate, not that a resolver has run it",
    "kind": null,
    "section": "S13",
    "title": "a held object gates another's act",
@@ -9532,7 +9532,7 @@
   "P31": {
    "id": "P31",
    "verdict": "PASS",
-   "detail": "PASS BY CONSTRUCTION: 'create_record' at stability +0.9, 'train' at -0.9. The motive is Person-interior, read PERSON-SIDE ONLY, and it skewed the pick with NO branch in the resolver and nothing stored about the bias -- nobody, the holder and his superiors included, has a signature that reads it out. \u26a0 THE MAGNITUDES ARE `H-66`'s declared default and are swept; the SIGN structure is what this observes",
+   "detail": "PASS BY CONSTRUCTION: 'knot' at stability +0.9, 'conceal' at -0.9. The motive is Person-interior, read PERSON-SIDE ONLY, and it skewed the pick with NO branch in the resolver and nothing stored about the bias -- nobody, the holder and his superiors included, has a signature that reads it out. \u26a0 THE MAGNITUDES ARE `H-66`'s declared default and are swept; the SIGN structure is what this observes",
    "kind": null,
    "section": "S9",
    "title": "a hidden motive biases every decision",
@@ -9612,7 +9612,7 @@
    "kind": "FORBIDDEN",
    "section": "F3",
    "title": "a memberless faction's holdings become contestable",
-   "needs": "T-m (the actor owns the edge), T-o (via present, the actor seated in it, the seat's revocation basis reaching it; or a `ban` on via opened in the same write that so closed the man's `hold` on a seat whose revocation disposal is a ban -- one ban per closure), conferral (via's purview over a seat that declares a conferral basis), cascade (the edge names something this same write removed), handover (a `hold` on something that is not a seat, opened in the same write that ended the actor's own live `hold` on it -- one opening per ending), T-n (an actorless closure of an edge whose own declared term has matured), renewal (a live `oblige` edge's term pushed later, by its seat's own seated holder exercising it), determination (an edge of a kind some arrangement disposes opened -- or a `detain`/`ban` closed -- on the judging seat exercised, for a person its bench's ground holds), appeal (a `detain`/`ban` on another seat closed, by a bench of the faction its arrangement row's `appeal_to` names), retention (a sworn `oblige` to the seat exercised opened for another person, by a holder granted `confer`), recruitment (a `commit` to a plot opened for another person, by a plotter who holds and is committed to that plot), warrant (a `detain` opened on a seat, for a person the exercised seat's purview reaches, by a holder granted `dispatch`), seizure (another person's `hold` on a Record or a Rung closed, by a holder granted `issue` whose exercised seat's purview reaches the object's place), muster (another person's `contain` re-homed, by a holder granted `dispatch`, for a member of the exercised seat's faction), cession (another person's `hold` on a settlement opened for, or closed on, a person across the exercised seat's faction line, by a holder granted `dispatch` whose seat's purview reaches the place), founding (a `contain` opened for a thing this same write brought into existence, its only parent), or claim (the actor's own `hold` opened on a vacant seat whose `successions` title he ended in the same write)",
+   "needs": "T-m (the actor owns the edge), T-o (via present, the actor seated in it, the seat's revocation basis reaching it; or a `ban` on via opened in the same write that so closed the man's `hold` on a seat whose revocation disposal is a ban -- one ban per closure), conferral (via's purview over a seat that declares a conferral basis), cascade (the edge names something this same write removed), handover (a `hold` on something that is not a seat, opened in the same write that ended the actor's own live `hold` on it -- one opening per ending), T-n (an actorless closure of an edge whose own declared term has matured), renewal (a live `oblige` edge's term pushed later, by its seat's own seated holder exercising it), determination (an edge of a kind some arrangement disposes opened -- or a `detain`/`ban` closed -- on the judging seat exercised, for a person its bench's ground holds), appeal (a `detain`/`ban` on another seat closed, by a bench of the faction its arrangement row's `appeal_to` names), retention (a sworn `oblige` to the seat exercised opened for another person, by a holder granted `confer`), recruitment (a `commit` to a plot opened for another person, by a plotter who holds and is committed to that plot), warrant (a `detain` opened on a seat, for a person the exercised seat's purview reaches, by a holder granted `dispatch`), detention (a `detain` opened on the exercised seat, for a person this encounter's access draw stopped, by a man sworn to that seat), seizure (another person's `hold` on a Record or a Rung closed, by a holder granted `issue` whose exercised seat's purview reaches the object's place), muster (another person's `contain` re-homed, by a holder granted `dispatch`, for a member of the exercised seat's faction), cession (another person's `hold` on a settlement opened for, or closed on, a person across the exercised seat's faction line, by a holder granted `dispatch` whose seat's purview reaches the place), founding (a `contain` opened for a thing this same write brought into existence, its only parent), or claim (the actor's own `hold` opened on a vacant seat whose `successions` title he ended in the same write)",
    "law": "04 \u00a7C.2 F3 / AX-4 clause 2 -- the owner is the value's ONLY writer, and a non-owner writes only under a declared basis. Per-verb eligibility enforced this by CONVENTION until G3; a revocation with no seat in Act.via is refused here, so 'a superior may revoke' cannot degrade into 'anyone with a remit string'",
    "by": "probe-model",
    "tests": "when everyone abandons a cause, what it held must be able to be taken by someone else"
@@ -9696,7 +9696,7 @@
   "F10": {
    "id": "F10",
    "verdict": "PASS",
-   "detail": "PASS: granted=1, refused=8, larder=3 (never negative), total store mass 56 == the no-act control's 56. THE SECOND CLAIMANT ON AN EMPTIED LARDER GOT A DIFFERENT EVENT. Petitions never closed each other; the matter closed AT RESOLVE BY SCARCITY. S54 item 7's precondition is what makes this true rather than minting",
+   "detail": "PASS: granted=1, refused=9, larder=3 (never negative), total store mass 56 == the no-act control's 56. THE SECOND CLAIMANT ON AN EMPTIED LARDER GOT A DIFFERENT EVENT. Petitions never closed each other; the matter closed AT RESOLVE BY SCARCITY. S54 item 7's precondition is what makes this true rather than minting",
    "kind": null,
    "section": "S54.1",
    "title": "a matter closes by scarcity, not by cancelling",
@@ -9982,7 +9982,7 @@
   "A5": {
    "id": "A5",
    "verdict": "PASS",
-   "detail": "PASS, AND THE CONTROL FIRED. Fixed point: condition 895 == 895 and the LOG CONTENT HASH matches (a6072f10c763...) under a reversed act order, through the real fold and sum-then-clamp-once. THE CONTROL: the same five deltas summed UNCLAMPED as IEEE floats in the two orders give 0.30000000000000004 vs 0.3 -- DIFFERENT, and the same five summed as integers give 3 vs 3 -- IDENTICAL. So the divergence is IEEE NON-ASSOCIATIVITY and not an artefact of clamping (rev 3's control clamped per step, which is order-dependent in integers too AND is what S27.3 forbids). TWO SEPARATE PROPERTIES, and S32 says not to conflate them: THE CANONICAL SORT BUYS REPRODUCIBILITY (arm 1); FIXED POINT BUYS ORDER-INDEPENDENCE (arm 2). If fixed point were refused, the honest word would be CANONICALLY ORDERED, not order-independent, and every document would have to change the word. A one-ulp difference at a band floor is A VERB THAT EXISTS IN ONE ORDERING AND NOT ANOTHER (S12.1/S48)",
+   "detail": "PASS, AND THE CONTROL FIRED. Fixed point: condition 895 == 895 and the LOG CONTENT HASH matches (99ac82751a7b...) under a reversed act order, through the real fold and sum-then-clamp-once. THE CONTROL: the same five deltas summed UNCLAMPED as IEEE floats in the two orders give 0.30000000000000004 vs 0.3 -- DIFFERENT, and the same five summed as integers give 3 vs 3 -- IDENTICAL. So the divergence is IEEE NON-ASSOCIATIVITY and not an artefact of clamping (rev 3's control clamped per step, which is order-dependent in integers too AND is what S27.3 forbids). TWO SEPARATE PROPERTIES, and S32 says not to conflate them: THE CANONICAL SORT BUYS REPRODUCIBILITY (arm 1); FIXED POINT BUYS ORDER-INDEPENDENCE (arm 2). If fixed point were refused, the honest word would be CANONICALLY ORDERED, not order-independent, and every document would have to change the word. A one-ulp difference at a band floor is A VERB THAT EXISTS IN ONE ORDERING AND NOT ANOTHER (S12.1/S48)",
    "kind": null,
    "section": "S32",
    "title": "the fold is order-independent, and the float control actually fires",
@@ -10242,7 +10242,7 @@
   "A28": {
    "id": "A28",
    "verdict": "PASS",
-   "detail": "PASS over 248 events from a real run: id uniqueness, a NON-DECREASING season index, a stable content hash, and referential integrity on causes[] against log UNION w.acts -- 20 causes name an ACT and 223 name an EVENT, zero dangle. \u26a0 THE UNION IS `H-82` AND IT IS A READING, NOT A GIVEN: #353 `:658` and `:1377` cannot both hold as written, and this probe asserts the reading `W9` took rather than leaving it in a code comment",
+   "detail": "PASS over 266 events from a real run: id uniqueness, a NON-DECREASING season index, a stable content hash, and referential integrity on causes[] against log UNION w.acts -- 20 causes name an ACT and 240 name an EVENT, zero dangle. \u26a0 THE UNION IS `H-82` AND IT IS A READING, NOT A GIVEN: #353 `:658` and `:1377` cannot both hold as written, and this probe asserts the reading `W9` took rather than leaving it in a code comment",
    "kind": null,
    "section": "S19.1",
    "title": "the log's invariants hold",
@@ -10847,15 +10847,6 @@
   },
   {
    "kind": "FORBIDDEN",
-   "what": "a (Record, exists) write by p_mid changed nothing: it named no subject",
-   "where": "F9",
-   "needs": "a write that moves at least one subject it names",
-   "law": "04 \u00a7C.2 / PART D row 5 (F9) -- `before == after` is refused AT THE WRITE, so the receipt is never minted: a success Event for a write that did not happen is ID-9, and a receipt minted by the gate for it passes every append-side check",
-   "case": "probe:P36",
-   "expected": false
-  },
-  {
-   "kind": "FORBIDDEN",
    "what": "a contest was reached with no caller-supplied max_depth",
    "where": "S39.3",
    "needs": "",
@@ -10867,7 +10858,7 @@
    "kind": "FORBIDDEN",
    "what": "a (Tenure, until) write by p_high exercising no seat wrote Tenures it has no basis for: th_dead (hold owned by p_low on S, changed)",
    "where": "F3",
-   "needs": "T-m (the actor owns the edge), T-o (via present, the actor seated in it, the seat's revocation basis reaching it; or a `ban` on via opened in the same write that so closed the man's `hold` on a seat whose revocation disposal is a ban -- one ban per closure), conferral (via's purview over a seat that declares a conferral basis), cascade (the edge names something this same write removed), handover (a `hold` on something that is not a seat, opened in the same write that ended the actor's own live `hold` on it -- one opening per ending), T-n (an actorless closure of an edge whose own declared term has matured), renewal (a live `oblige` edge's term pushed later, by its seat's own seated holder exercising it), determination (an edge of a kind some arrangement disposes opened -- or a `detain`/`ban` closed -- on the judging seat exercised, for a person its bench's ground holds), appeal (a `detain`/`ban` on another seat closed, by a bench of the faction its arrangement row's `appeal_to` names), retention (a sworn `oblige` to the seat exercised opened for another person, by a holder granted `confer`), recruitment (a `commit` to a plot opened for another person, by a plotter who holds and is committed to that plot), warrant (a `detain` opened on a seat, for a person the exercised seat's purview reaches, by a holder granted `dispatch`), seizure (another person's `hold` on a Record or a Rung closed, by a holder granted `issue` whose exercised seat's purview reaches the object's place), muster (another person's `contain` re-homed, by a holder granted `dispatch`, for a member of the exercised seat's faction), cession (another person's `hold` on a settlement opened for, or closed on, a person across the exercised seat's faction line, by a holder granted `dispatch` whose seat's purview reaches the place), founding (a `contain` opened for a thing this same write brought into existence, its only parent), or claim (the actor's own `hold` opened on a vacant seat whose `successions` title he ended in the same write)",
+   "needs": "T-m (the actor owns the edge), T-o (via present, the actor seated in it, the seat's revocation basis reaching it; or a `ban` on via opened in the same write that so closed the man's `hold` on a seat whose revocation disposal is a ban -- one ban per closure), conferral (via's purview over a seat that declares a conferral basis), cascade (the edge names something this same write removed), handover (a `hold` on something that is not a seat, opened in the same write that ended the actor's own live `hold` on it -- one opening per ending), T-n (an actorless closure of an edge whose own declared term has matured), renewal (a live `oblige` edge's term pushed later, by its seat's own seated holder exercising it), determination (an edge of a kind some arrangement disposes opened -- or a `detain`/`ban` closed -- on the judging seat exercised, for a person its bench's ground holds), appeal (a `detain`/`ban` on another seat closed, by a bench of the faction its arrangement row's `appeal_to` names), retention (a sworn `oblige` to the seat exercised opened for another person, by a holder granted `confer`), recruitment (a `commit` to a plot opened for another person, by a plotter who holds and is committed to that plot), warrant (a `detain` opened on a seat, for a person the exercised seat's purview reaches, by a holder granted `dispatch`), detention (a `detain` opened on the exercised seat, for a person this encounter's access draw stopped, by a man sworn to that seat), seizure (another person's `hold` on a Record or a Rung closed, by a holder granted `issue` whose exercised seat's purview reaches the object's place), muster (another person's `contain` re-homed, by a holder granted `dispatch`, for a member of the exercised seat's faction), cession (another person's `hold` on a settlement opened for, or closed on, a person across the exercised seat's faction line, by a holder granted `dispatch` whose seat's purview reaches the place), founding (a `contain` opened for a thing this same write brought into existence, its only parent), or claim (the actor's own `hold` opened on a vacant seat whose `successions` title he ended in the same write)",
    "law": "04 \u00a7C.2 F3 / AX-4 clause 2 -- the owner is the value's ONLY writer, and a non-owner writes only under a declared basis. Per-verb eligibility enforced this by CONVENTION until G3; a revocation with no seat in Act.via is refused here, so 'a superior may revoke' cannot degrade into 'anyone with a remit string'",
    "case": "probe:F2",
    "expected": false
@@ -11299,14 +11290,14 @@
  "_trace_counts": {
   "STEP": 7076,
   "BARRIER": 1867,
-  "DECISION": 1930,
-  "QUERY": 36020,
-  "WRITE": 3415,
-  "EVENT": 3446,
-  "ACT": 89,
-  "CLAIM": 2515,
-  "GAP": 90,
-  "NOTE": 213
+  "DECISION": 1935,
+  "QUERY": 77641,
+  "WRITE": 3893,
+  "EVENT": 3940,
+  "ACT": 88,
+  "CLAIM": 2887,
+  "GAP": 89,
+  "NOTE": 266
  },
  "_corpus_defects": []
 }
