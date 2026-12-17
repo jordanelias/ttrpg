@@ -2164,8 +2164,13 @@ rosters:
       B38.84 adds `garrison` (host, last; the design B38.51 §1, ruling 3's default [ASSUMPTION; medium; Jordan to correct; revert: the member, its `bound:` cell and
       `garrison_step`]): the walls of the place a riot rises in -- `garrison_step x world_q.fortification_of(subject)` (the garrison Sites' condition in [0, 1]), read for
       the row offered to `Restive` (`sigma.py::_rises_at_a_place`) and listed only where it weighs (an unwalled place, or `garrison_step` 0).
+      B28.04 adds `backlog` (host, last; OBS §2 member 23, S1-D §1; the name is the source's): how full the docket of the room a petition is carried to already is --
+      `backlog_step x` the count of matters before that room (`queries/world_q.py::venue_backlog`, the room `petition_venue` names), read for a row this roster's
+      `petition_carried` names (`carry`; `sigma.py::_backlog_term`) and listed only where it weighs (`backlog_step`: control 0, shipped 0.5; a room with nothing before it).
+      The same row's `standard` (the arrangement's) and `reception` (the bench's regard for the petitioner) are the members already read, here for the room the carriage names.
+      [ASSUMPTION; medium; Jordan to correct; revert: the member, its `bound:` cell and `backlog_step`.]
     ordered: true
-    values: [even, difficulty, opposition, standard, stakes, rank_gap, regard, reception, capability, cross_chain, faction_power, rival_tie, opinion_of_faction, invitee_tie_to_target, regard_of_target, weary, standing, press, gravity, answer, first_heard, ruin, wound, watch, deed_band, distance, establishment, dissent, clarity, deference, unwelcome, grievance, scar, garrison]
+    values: [even, difficulty, opposition, standard, stakes, rank_gap, regard, reception, capability, cross_chain, faction_power, rival_tie, opinion_of_faction, invitee_tie_to_target, regard_of_target, weary, standing, press, gravity, answer, first_heard, ruin, wound, watch, deed_band, distance, establishment, dissent, clarity, deference, unwelcome, grievance, scar, garrison, backlog]
     # [ASSUMPTION; Jordan to correct -- basis: B24p.05's instruction: the four appended after the host's members, so the proceeding's terms follow the
     # host's in composition order; revert: the four rows and their `bound:` cells.]
     bound:
@@ -2203,6 +2208,7 @@ rosters:
       grievance: host
       scar: host
       garrison: host      # B38.84 (B38.51 §1, ruling 3's default): the walls of the place a riot rises in, `garrison_step x world_q.fortification_of(subject)`, read for the row offered to `Restive` [ASSUMPTION; medium; Jordan to correct; revert: the member and this cell]
+      backlog: host       # B28.04 (S1-D §1, OBS §2 member 23): the matters already before the room a petition is carried to, `backlog_step x world_q.venue_backlog`, read for the row `petition_carried` names (`sigma.py::_backlog_term`)
 
   lifepaths:
     source: >-
@@ -3592,6 +3598,21 @@ rosters:
       cell binds no `to`. [ASSUMPTION; medium; Jordan to correct; revert: `values: []`, and a held paper is tendered only on a
       question that carries it.]
     values: [give]
+
+  petition_carried:
+    source: >-
+      B28.04 (S1-D §1, "Exact edits, by owner" 4, 5; A-81, Folded line (4)): a held petition is carried to a named room by a draw. Before this line the
+      docket item `carry` wrote named no room and its lost draw wrote nothing.
+    note: >-
+      THE VERBS THAT CARRY A HELD PAPER TO A ROOM -- a list. Two reads, one concept (the carriage is addressed to a room and the room answers it):
+      (1) the host (`seam/wrappers/sigma.py::_carries_to_a_room`) names the room before the draw, `queries/world_q.py::petition_venue`, and prices the act at
+      the room's own terms: the arrangement's `standard`, the bench's `reception` of the petitioner and the room's `backlog`; (2) the fold
+      (`loop/resolve.py::_fold`) runs the verb's effect at a lost draw too, because the declined carriage is entered on the paper (a `declined` stage, A-81:
+      *"every band names a write"*) and the lost draw's own kind (`<verb>.failed`) is what it emits; a verb not listed here writes nothing at a lost draw.
+      ONE LOADER, `data/verbs.py::PETITION_CARRIED`, refused at import for a verb the table lacks, a row that is no `graded_tasks` task, one that writes
+      nothing, or one with no `draw` clause. [ASSUMPTION; medium; Jordan to correct; revert: `values: []`, and `carry` is priced at `plain` alone and
+      writes nothing at a lost draw.]
+    values: [carry]
 
   vocation_sourced:
     source: >-

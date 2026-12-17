@@ -13,6 +13,7 @@ for `effect_for`, `_operand` and the cross-file helper this file's `determine` c
 from __future__ import annotations
 
 from copy import deepcopy
+from math import ceil
 from dataclasses import asdict, replace
 from typing import Optional
 
@@ -31,7 +32,7 @@ from ..data.rosters import (
 from ..gaps import Forbidden
 from ..data.verbs import CITES_KEY, CONFESSION_MATTER, DEED_KINDS, DISPOSING_BANDS, VERB_TABLE
 from ..queries import faction_q
-from ..queries.inputs import (ADJOURNED_STAGE, ANSWERED_STAGE, DISMISSED_STAGE, EXCLUDED_STAGE, FAILED_STAGE, FILED_STAGE, STRUCK_CAUSE, VOIDED_KIND, VOIDED_STAGE, ArmyCommand, Outcome, exchanges,
+from ..queries.inputs import (ADJOURNED_STAGE, ANSWERED_STAGE, DECLINED_STAGE, DISMISSED_STAGE, EXCLUDED_STAGE, FAILED_STAGE, FILED_STAGE, STRUCK_CAUSE, VOIDED_KIND, VOIDED_STAGE, ArmyCommand, Outcome, exchanges,
                               is_dismissed, is_failed)
 from ..seam.ladder import degree_of
 from ..queries.person_q import ABOUT_KEYS, argued_pursuits, attributed_deeds, consequence_pursuits, held_cites
@@ -39,7 +40,7 @@ from ..queries.world_q import (
     occupying_faction, place_seizable_by,
     ARMY, BAN_KIND, DETAIN_KIND, DOCKET_ARRANGEMENT, DOCKET_ARRANGER, DOCKET_CASE, DOCKET_PETITION, DOCKET_RIG, army_of, docketed, docketed_under,
     occasioned_by, opening_event_of, adjourned_by, case_file_for, case_file_held, faction_holding, filings, faction_of, garrison_sites, new_items_malformed, hold_force, holder_faction_of, issuing_seat, place_of, restrained,
-     siege_pressed_by, side_of, slot_for, tie_live, warrants_for, works_for, works_target, WAR_MOOD,
+     siege_pressed_by, side_of, slot_for, carried_slot, petition_matter, petition_venue, FALLBACK_ROW, tie_live, warrants_for, works_for, works_target, WAR_MOOD,
     CLAIM_MOOD, claim_id, petition_seat, petitioned_seat, plot_held, plot_id, target_seat,
     HOLDS_MOOD, construal,                                 # v12 B25.16: a reading of a writ's terms, the one owner of S2B §2's steps 1-2
     seats_on,                                              # B23.12: MOVED to `world_q` (the march's `claim` occasion reads it); re-exported, `faction_q.head`'s precedent
@@ -211,7 +212,7 @@ def _declared_stages(w: "World", a: "Act", labels=None) -> list:
 
 # v12 B24a.05 (CR-61): THE ROW A DOCKET ITEM NAMING NONE IS HEARD UNDER -- `determine`'s last `proceeds` entry (`verb_table.yaml`), whose rite is the default one; read off the
 # verb table so the fall-through is spelt once.
-_FALLBACK_ROW = VERB_TABLE["determine"].proceeds[-1][1]
+_FALLBACK_ROW = FALLBACK_ROW                  # B28.04: `world_q.FALLBACK_ROW`, the one owner, which `petition_venue` also reads
 
 
 def _determinable(row_id: str) -> bool:
@@ -605,13 +606,18 @@ def _eff_carry(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
         sitting's `filed`, `entered`, `struck`, `excluded`, `answered`, `adjourned`) are KEPT, after
         the new clock. [ASSUMPTION; medium; Jordan to correct; revert: append the carriage's stages
         to the filing's.]
-      * THE DOCKET ITEM -- `_docket_item(<terms>, None, <petition>)`: the matter is the petition's
+      * THE DOCKET ITEM -- `_docket_item(<terms>, <row>, <petition>, <date>)`: the matter is the petition's
         `terms`, what it is ABOUT (`rosters.yaml: record_kinds.content`: `terms` is the filing act's
         `subject`), and the item names the petition it rose from (v9 SC-03a, K-55). Precedent:
         `open_case` dockets its subject, the party `determine` binds through `docketed`, and an
-        accusation petition's `terms` names the accused. No arrangement row: none is derivable for
-        a computed case (`queries/world_q.py::judging_set`'s gap, as `open_case`'s).
+        accusation petition's `terms` names the accused.
         [ASSUMPTION; medium; Jordan to correct; revert: the matter is the petition's own id.]
+      * B28.04 (S1-D §1; A-81): A DRAWN CARRIAGE TO A NAMED ROOM. `world_q.petition_venue` names the room before the draw
+        (the venue and the arrangement row the item then NAMES; none declines, `carry.refused`). The band is the draw's (`graded_tasks`,
+        `task_share`): at a winning band the item is dated to the room's next sitting (`carried_slot`: a whole share the first open
+        slot, a part of one the second; no slot, or a matter no person, leaves it dateless); at a lost draw -- the one band whose share is
+        nothing, which `rosters.yaml: petition_carried` lets reach this effect -- ONLY the petition's `declined` stage is written
+        (`queries/inputs.py::DECLINED_STAGE`), nothing is docketed and the petition stays its holder's.
 
     G4 -- WHAT IT NAMES: THE PETITION, whole (`Subject.entity("records", ...)`, `create_record`'s
     shape). The receipt names the petition id, and the docket item this write appends names that
@@ -638,10 +644,22 @@ def _eff_carry(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     if rec is None or rec.kind != "petition" or new_items_malformed(a):      # B27.01 (PRES §4.5 (b)): a malformed `new_items` is declined like the other payload keys
         return NO_CHANGE
     # What the petition is ABOUT, by `person_q.ABOUT_KEYS`' key for its kind.
-    about = ABOUT_KEYS.get(rec.kind)
-    matter = (rec.subject_matter or {}).get(about) if about else None
-    if not isinstance(matter, str) or docketed(w, matter):
+    matter = petition_matter(w, pid)
+    if matter is None or docketed(w, matter):
         return NO_CHANGE
+    # B28.04: THE ROOM IT IS CARRIED TO, named before anything is written; none up the carrier's chain declines the carriage (`carry.refused`, no room).
+    room = petition_venue(w, a.actor, matter)
+    if room is None:
+        return NO_CHANGE
+    venue, row = room
+    share = task_share(None if res is None else res.degree)
+    if not share:
+        # A-81: THE ROOM DID NOT TAKE IT -- the lost draw writes the paper's own history and nothing else; the petition stays held and nothing is docketed.
+        st = (w.tick, DECLINED_STAGE, a.id, venue)
+
+        def decline() -> None:
+            rec.stages = [*rec.stages, st]
+        return Change((Subject.entity("records", pid),), decline)
     stages = _declared_stages(w, a)
     # THE CLOCK IS RE-WOUND, THE FILE IS KEPT: a case file's `stages` also hold what a sitting wrote (`filed`, `entered`, `struck`, `excluded`, `answered`, `adjourned`: no clock,
     # `is_clock_stage`), and a petition carried again after a `determine` took its matter off the docket must not lose them. The clock first, the writes after in their order (as a filing
@@ -649,11 +667,18 @@ def _eff_carry(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     kept = [st for st in rec.stages if not is_clock_stage(st)]
     if stages == [st for st in rec.stages if is_clock_stage(st)]:
         return NO_CHANGE
-    item = _docket_item(matter, None, pid)
 
     def perform() -> None:
         rec.stages = stages + kept
-        w.docket.append(item)
+        # THE SITTING IS THE BAND'S: a whole share takes the room's next sitting and a part of one the sitting after (`task_share`, the one band table, so no band is named here); no such sitting
+        # (or a matter no person) leaves the item dateless, as every carriage was.
+        slot = carried_slot(w, matter, venue, ceil(1 - float(share)))
+        if slot is None:
+            w.docket.append(_docket_item(matter, row, pid))
+            return
+        convened = w.dates.get(slot.get("date")) or {}      # the sitting's arranger keeps its forum, as `open_case`'s filling does
+        rigged = convened.get(RIG_KEY)
+        slot.update(_docket_item(matter, row, pid, slot.get("date"), convened.get(DOCKET_ARRANGER) if rigged else None, float(rigged or 0)))
     return Change((Subject.entity("records", pid),), perform)
 
 

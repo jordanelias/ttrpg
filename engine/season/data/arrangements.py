@@ -83,7 +83,7 @@ _IMPASSE = "impasse"          # the disposal table's band for a sitting that rea
 # identical shape `state/carriers.py::Rung._DECLARED` is exempted for. Not the game's vocabulary.
 _ARRANGEMENT_KEYS = frozenset({
     "id", "rite", "turns", "authority", "reason_lean", "admits", "close", "bench_basis", "floor", "appeal_to", "disposes", "quorum", "standard", "ballots",
-    "disposes_to",
+    "disposes_to", "admits_petition",
 })
 # roster-exempt: MECHANISM, same reason as the block above -- the values of the row's own `disposes_to:` key (B27.11): who a verdict is FOR, where not the seat that heard it. Absent reads as the seat exercised.
 _DISPOSES_TO_VALUES = frozenset({"petition"})
@@ -426,6 +426,12 @@ def _load_arrangement(row: dict, rites: dict | None = None, disposal: dict | Non
     disposes_to = row.get("disposes_to")
     if disposes_to is not None:
         _refuse_not_in(name, "disposes_to", disposes_to, _DISPOSES_TO_VALUES, "`petition` or absent")
+    # B28.04 (S1-D §1, "Exact edits" 1): DOES THE ROOM TAKE WRITTEN REQUESTS ONTO ITS LIST -- optional, a boolean, and read as true where a bench decides the row (`close: bench`: a court) and false otherwise, so a
+    # room that is no court (a conversation, a deliberation, an election) admits none until a row says so. Read by `queries/world_q.py::petition_venue`, which a `carry` finds its room by.
+    # [ASSUMPTION; medium; Jordan to correct; revert: delete the key, and `petition_venue` takes the first venue with a bench.]
+    admits_petition = row.get("admits_petition", close == "bench")
+    if not isinstance(admits_petition, bool):
+        raise SystemExit(f"arrangements.yaml: {name!r} has `admits_petition: {admits_petition!r}`, not true or false (whether the room takes written requests onto its list).")
     # roster-exempt: MECHANISM -- the return shape's own field names, not a second roster.
     return {
         "id": name, "rite": rite, "turns": tuple(turns), "authority": authority, "reason_lean": reason_lean,
@@ -433,6 +439,7 @@ def _load_arrangement(row: dict, rites: dict | None = None, disposal: dict | Non
         "floor": floor_form, "floor_basis": floor_basis, "appeal_to": appeal_to,
         "disposes": disposes, "disposes_by_band": by_band,
         "quorum": quorum, "standard": standard, "ballots": ballots, "disposes_to": disposes_to,
+        "admits_petition": admits_petition,
     }
 
 

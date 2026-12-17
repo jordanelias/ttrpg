@@ -90,7 +90,7 @@ from .person_q import attributed_deeds, deed_term, grievance_fade, regard, holds
 from .person_q import forgiven_since                                                             # B28.05: the forgiveness mark `reception`'s own term reads
 # v12 B11.08: who holds a seat, and whether it is empty, as the ASKER's own claims say (`08_FI_01`); and the existence reading `questions_for` asks of a person subject.
 from .person_q import stands_for, held_against, holders_named, vacant_named, addressees_of, content_kind, petition_addressee, recent_claims, stability   # `stability`: B21s.03, the one reader of unrest
-from .person_q import aggrieved_toward, believed_holder   # B51.04: the one predicate of a person's own grievance, and the held_by reader
+from .person_q import ABOUT_KEYS, aggrieved_toward, believed_holder   # B51.04: the one predicate of a person's own grievance, and the held_by reader
 # v12 B25.05: the petition's matter and delivery (`complaints_held`, `petitions_held`, `petition_ignored_by`) read the asker's own claims through the person-side owners.
 # v11 CR-35 (B21c.02): the seat a docketed election names is its petition's about-key (`petitioned_seat`).
 from .person_q import ABOUT_KEYS
@@ -112,7 +112,7 @@ from ..data.verbs import DEED_KINDS, EVENT_KINDS, VERB_CAPABILITY, VOCATION_SOUR
 from .person_q import PAIRED_KINDS, opinion
 from ..state.attribution import (  # noqa: F401 -- re-exported
     a_stage_unmatured, anchor_of, causing_act, event_by_id, matured_terms)
-from ..state.carriers import Person, Proposition, Question, Said, Site, Tenure, in_custody
+from ..state.carriers import Person, Proposition, Question, Said, Site, Tenure, in_custody, subject_of
 # ⚠ `parent_of` AND `descendants` ARE RE-EXPORTED, NOT DEFINED HERE. The write gate's F3 clause needs
 # both -- ruling (3)'s parent rung and ruling (4)'s purview subtree -- and the gate is in `state/`,
 # which may not import this module. These names are the same function objects as `state/containment`'s.
@@ -729,6 +729,14 @@ def slot_for(w: World, matter: Optional[str]) -> Optional[dict]:
     return None
 
 
+def carried_slot(w: World, matter: Optional[str], venue: str, later: int = 0) -> Optional[dict]:
+    """B28.04 (S1-D §1) -- THE SLOT A CARRIED PETITION'S MATTER FILLS AT THE ROOM IT WAS CARRIED TO: the `later`-th (0 is the next sitting) open slot (`open_slots`) at `venue`, or `None` where the venue
+    has fewer, where `matter` is no person (`slot_for`'s rule: the one writer that empties a slot binds a person, so any other matter would hold its slot for ever) or where it is `None`. `slot_for` finds the
+    sitting by where the MATTER stands; a carriage names its room, so the sitting is the venue's own."""
+    slots = open_slots(w, venue) if _is_person_id(w, matter) else []
+    return slots[later] if later < len(slots) else None
+
+
 def undated_matters(w: World) -> list[dict]:
     """THE DOCKET ITEMS A MATTER WAITS IN WITH NO SITTING, in docket order (oldest first): a dateless item
     (`open_case` and `carry` append one where no slot is open) whose matter is a person -- the one kind
@@ -737,6 +745,58 @@ def undated_matters(w: World) -> list[dict]:
     (`loop/calendar.py`), so the matter a lord is offered a venue for and the matter the slot then takes
     are one set. A non-person matter waits too, but no slot will take it and MATTER's lapse clears it."""
     return [d for d in w.docket if d.get("date") is None and _is_person_id(w, d.get("matter"))]
+
+
+# B28.04 (S1-D §1): THE ROW A ROOM'S SITTING IS HEARD UNDER -- `determine`'s last `proceeds` entry (`verb_table.yaml`), the row a docket item naming none is heard under (v12 B24a.05, CR-61). Read off the verb table so the
+# fall-through is spelt once; `loop/effects_information.py` reads it here, and so does `petition_venue`: no source gives a venue an arrangement of its own, so the room's is the one every unnamed item is already heard under.
+# [ASSUMPTION; medium; Jordan to correct; revert: a `venue: arrangement` map in `arrangements.yaml`, which `petition_venue` reads in its place.]
+FALLBACK_ROW = VERB_TABLE["determine"].proceeds[-1][1]
+DETERMINED_KIND = "matter.determined"      # the Event a bench's determination emits (`verb_table.yaml: determine`), the one a venue's having heard a matter is read off
+
+
+def _determined_at(w: World, matter: str) -> set:
+    """THE VENUES WHOSE BENCH HAS ALREADY DETERMINED `matter` -- the `scope_rung` of the seat each `matter.determined` Event's determining act was exercised through, for each such Event whose act
+    named `matter` as its subject. B28.04's skip (an appeal goes up, never back to the room that heard it)."""
+    out: set = set()
+    for e in w.log:
+        if e.kind != DETERMINED_KIND:
+            continue
+        for cause in e.causes:
+            act = w.acts.get(cause)
+            if act is not None and act.verb == "determine" and subject_of(act) == matter and act.via in w.offices:
+                out.add(w.offices[act.via].scope_rung)
+    return out
+
+
+def petition_matter(w: World, petition: Optional[str]) -> Optional[str]:
+    """WHAT A HELD PETITION IS ABOUT -- its `terms` (`person_q.ABOUT_KEYS` for its kind), the matter `carry` docks; `None` for no Record, a Record that is no petition or one that names none. The one reader,
+    for `_eff_carry` and the host's naming of the room (`petition_venue`)."""
+    rec = w.records.get(petition) if isinstance(petition, str) else None
+    about = ABOUT_KEYS.get(rec.kind) if rec is not None and rec.kind == PETITION_RECORD_KIND else None
+    matter = (rec.subject_matter or {}).get(about) if about else None
+    return matter if isinstance(matter, str) else None
+
+
+def petition_venue(w: World, actor: str, matter: Optional[str]) -> Optional[tuple]:
+    """B28.04 (S1-D §1, "Exact edits" 2) -- THE ROOM A PETITION IS CARRIED TO: `(venue, arrangement)` or `None`. The first rung up the actor's containment chain (`place_of`, then `ancestry`, the place itself
+    first) at which a bench sits (a seat live in a `hold` granted `BENCH_BASIS` whose own `scope_rung` is that rung: the court OF the place, where `judging_set` finds the bench that sits OVER it) and whose arrangement
+    row (`FALLBACK_ROW`) admits petitions (`arrangements.yaml: admits_petition`), skipping a venue whose bench already determined `matter` (the appeal goes up). `None`: no such venue, and `_eff_carry` declines
+    (`carry.refused`). WORLD-SIDE ONLY: the person-side half (the act not formed where he holds no claim of such a venue) has no reader to stand on -- no claim names a bench or a room -- so the decline stands
+    and is the next link. [ASSUMPTION; medium; Jordan to correct; revert: return `(place_of(w, actor), FALLBACK_ROW)`, the room is where he stands.]"""
+    here = place_of(w, actor)
+    if here is None or not ARRANGEMENTS[FALLBACK_ROW]["admits_petition"]:
+        return None
+    sat = {w.offices[t.object].scope_rung for t in w.tenures
+           if t.kind == "hold" and t.live and BENCH_BASIS in t.granted_acts and t.object in w.offices}
+    determined = _determined_at(w, matter) if matter is not None else set()
+    return next(((r, FALLBACK_ROW) for r in ancestry(w, here) if r in sat and r not in determined), None)
+
+
+def venue_backlog(w: World, venue: str) -> int:
+    """B28.04 (S1-D §1; OBS §2 member 23) -- HOW MANY MATTERS ARE BEFORE THE ROOM AT `venue`: the docket items naming a matter that is dated to a sitting there (`slot_venue`) or stands within it (the venue is on the
+    matter's `ancestry` from `place_of`, `slot_for`'s own match key). The `backlog` term's raw operand."""
+    return sum(1 for d in w.docket if d.get("matter") is not None
+               and (slot_venue(w, d) == venue or venue in ancestry(w, place_of(w, d["matter"]) or "")))
 
 
 def sittings_before(w: World, p: Person) -> list[tuple]:
