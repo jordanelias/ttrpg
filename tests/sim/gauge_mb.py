@@ -1014,19 +1014,17 @@ def run_results(n=RESULTS_N, only=None, jobs=None, out=print, scenarios=None):
 # ═════════════════════════════════════════════════════════════════════════════════════════════════
 # THE SIX-ARM INSTRUMENT (B19.66; proposals/.../27_MB_C_dynamic_strength_and_the_residual_chance.md §4, 27C-2).
 #
-# Six arms of one question -- what carries the chance in a field once the pool is gone: the old side-wide multiplier, the named
-# draws (obedience, the stand, the rally and the pursuit), or a small named fortune level -- read by five readings. Fields are the
+# Arms of one question -- what carries the chance in a field once the pool is gone: the named draws (obedience, the stand, the rally and
+# the pursuit), none of them, or a small named fortune level -- read by five readings. (The side-wide multiplier the six-arm table of B19.66
+# ran as arms K, A and L was deleted at B19.68: its criterion read NEITHER, and its value had no reader. Arm R is the table's old R.) Fields are the
 # season's own (`orderofbattle` -> `massbattle.resolve_field`), never `make_unit`. It writes nothing tracked and gates no merge:
 # the table prints readings and a band beside each, never a verdict a build must meet.
 #
-#   PYTHONHASHSEED=0 python tests/sim/gauge_mb.py --arms [--n N] [--only K,R] [--jobs J] [--seed-base B]
+#   PYTHONHASHSEED=0 python tests/sim/gauge_mb.py --arms [--n N] [--only R,F] [--jobs J] [--seed-base B]
 #
-# `--only` here names ARMS (in `--results` it names rows). An arm is a dict `{MB_FRICTION_SIGMA, obey, stand_draw, pursuit, fortune_sigma}` applied
-# IN-PROCESS for the length of a run by `_applied` (the pattern `tests/valoria/test_friction.py` uses for a flag: set it on every module that
-# star-imported it, restore on exit), so a worker forked inside the block fights under it. What each key switches, and what it cannot:
-#   MB_FRICTION_SIGMA  the old multiplier's log-SD, on every module that holds the name. Its only reader went with the pool (B19.12), so the
-#                      value reaches nothing: arms K, A and L print "no carrier after MBA-04 step 4". The draw itself is still taken, from the
-#                      field's own stream (`orchestration._draw_friction`), two a field, and that is what the draw count asserts.
+# `--only` here names ARMS (in `--results` it names rows). An arm is a dict `{obey, stand_draw, pursuit, fortune_sigma}` applied
+# IN-PROCESS for the length of a run by `_applied` (a dict item set on its one shared dict, or a name replaced where it is read at the point of use),
+# restored on exit, so a worker forked inside the block fights under it. What each key switches, and what it cannot:
 #   obey               `config.ORDER_OBEY['arm']`.            stand_draw   `config.STAND['arm']` (it also gates `chase_step` and `captured_exits`).
 #   pursuit            there is no flag: `off` replaces `orchestration.rout_exits` (the rally and the rout's pursuit, one function) and
 #                      `battle_loop.chase_step` (the chase inside a bout) with no-ops. So the rally and the pursuit switch TOGETHER, never one alone.
@@ -1037,25 +1035,19 @@ def run_results(n=RESULTS_N, only=None, jobs=None, out=print, scenarios=None):
 #
 # THE FLIP SHARE (reading 3): "the share of fields whose end state changes when one source's draws alone are re-keyed". A source is one purpose
 # string of B06's keys (`H2(field key, "<purpose>|...")`): re-keying it is `draw.H2` salted for that purpose alone (`_applied(salt=)`), so every
-# other draw keeps its key. The multiplier is a draw on the field's STREAM, not a purpose key: its re-key takes the draw to a key of its own,
-# which also takes its two places off the stream. The end state is the field's whole `Fld` (band, both losses, how it ended, ticks); the share of
+# other draw keeps its key. The end state is the field's whole `Fld` (band, both losses, how it ended, ticks); the share of
 # BAND changes (who won) is printed beside it. The same-run control re-keys a purpose no draw has and must flip nothing.
 # ═════════════════════════════════════════════════════════════════════════════════════════════════
 import contextlib
 
 ARMS = {
-    #     multiplier log-SD, named draws (obey, stand_draw, pursuit/rally), fortune level (sigma; a tuple is one column a level)
-    'K':  {'MB_FRICTION_SIGMA': 1.1,  'obey': 'off', 'stand_draw': 'off', 'pursuit': 'off', 'fortune_sigma': 0.0},
-    'A':  {'MB_FRICTION_SIGMA': 1.1,  'obey': 'on',  'stand_draw': 'on',  'pursuit': 'on',  'fortune_sigma': 0.0},
-    'L':  {'MB_FRICTION_SIGMA': 0.55, 'obey': 'on',  'stand_draw': 'on',  'pursuit': 'on',  'fortune_sigma': 0.0},
-    'R':  {'MB_FRICTION_SIGMA': 0.0,  'obey': 'on',  'stand_draw': 'on',  'pursuit': 'on',  'fortune_sigma': 0.0},
-    'R0': {'MB_FRICTION_SIGMA': 0.0,  'obey': 'off', 'stand_draw': 'off', 'pursuit': 'off', 'fortune_sigma': 0.0},
-    'F':  {'MB_FRICTION_SIGMA': 0.0,  'obey': 'on',  'stand_draw': 'on',  'pursuit': 'on',  'fortune_sigma': (0.25, 0.5)},
+    #     named draws (obey, stand_draw, pursuit/rally), fortune level (sigma; a tuple is one column a level)
+    'R':  {'obey': 'on',  'stand_draw': 'on',  'pursuit': 'on',  'fortune_sigma': 0.0},
+    'R0': {'obey': 'off', 'stand_draw': 'off', 'pursuit': 'off', 'fortune_sigma': 0.0},
+    'F':  {'obey': 'on',  'stand_draw': 'on',  'pursuit': 'on',  'fortune_sigma': (0.25, 0.5)},
 }
-ARM_NOTE = {'K': 'today, on the new pair rule: the control', 'A': "audit 26's option (a)", 'L': 'lowered', 'R': 'removed',
-            'R0': "the bare engine: the pairs' dice alone", 'F': 'a small named level in place of the multiplier'}
-_NO_CARRIER = 'no carrier after MBA-04 step 4'
-_MULT_PER_FIELD = 2          # the multiplier's draws a field when it is on: one a side
+ARM_NOTE = {'R': 'the named draws, no side-wide multiplier (deleted at B19.68)', 'R0': "the bare engine: the pairs' dice alone",
+            'F': 'a small named level beside the named draws'}
 _FLIP_Z = 2.0                # the sampling band of a share of n: z standard errors
 
 
@@ -1071,13 +1063,13 @@ def _arm_columns(only=None):
     return cols
 
 
-_COUNT = collections.Counter()   # the draws this process took under `_applied`: multiplier, fortune (the trace holds the rest); a worker returns its own
+_COUNT = collections.Counter()   # the draws this process took under `_applied`: the fortune level (the trace holds the rest); a worker returns its own
 
 
 @contextlib.contextmanager
 def _applied(cfg, ctl=None):
     """Apply one arm in-process and restore it on exit, even on an exception. `ctl` is the instrument's own: `salt` (a purpose whose keys are
-    re-keyed; None re-keys nothing), `mult_rekey` (the multiplier's draw off the field's stream), `plant` (one of the four defects)."""
+    re-keyed; None re-keys nothing), `plant` (one of the three defects)."""
     import sys
     from modules.mass_battle import config, orchestration, battle_loop
     from modules.mass_battle.core import contact, contact_draw
@@ -1090,30 +1082,11 @@ def _applied(cfg, ctl=None):
         undo.append((d, k, d[k]))
         d[k] = val
     try:
-        sigma = 1.1 if ctl.get('plant') == 'multiplier_left_in_R' else cfg['MB_FRICTION_SIGMA']
-        for mname, mod in list(sys.modules.items()):
-            if mname.startswith('modules.mass_battle') and mod is not None and hasattr(mod, 'MB_FRICTION_SIGMA'):
-                put(mod, 'MB_FRICTION_SIGMA', sigma)
-                if hasattr(mod, 'MB_FRICTION'):
-                    put(mod, 'MB_FRICTION', True)
         put_item(config.ORDER_OBEY, 'arm', cfg['obey'])
         put_item(config.STAND, 'arm', cfg['stand_draw'])
         if cfg['pursuit'] == 'off':
             put(orchestration, 'rout_exits', lambda unit_a, unit_b, tick: (0.0, 0.0))
             put(battle_loop, 'chase_step', lambda unit_a, unit_b, t, chasing: None)
-        real_friction = orchestration._draw_friction
-        def friction(unit):      # the multiplier's draw, counted by what it takes off the stream (or off a key of its own when re-keyed)
-            if getattr(unit, '_friction', None) is not None:
-                return
-            src = rngsource.get()
-            if ctl.get('mult_rekey') and orchestration.MB_FRICTION and orchestration.MB_FRICTION_SIGMA > 0.0:
-                unit._friction = orchestration.fmath.exp(draw.seeded(draw.H2(src.key, 'friction|rekey')).normal(0.0, orchestration.MB_FRICTION_SIGMA))
-                _COUNT['multiplier'] += 1
-                return
-            before = src.n
-            real_friction(unit)
-            _COUNT['multiplier'] += src.n > before
-        put(orchestration, '_draw_friction', friction)
         if cfg['fortune_sigma']:
             real_vector, per_step = contact_draw.contact_vector, config.SIGMA_PER_D
             lvl = {}
@@ -1264,7 +1237,7 @@ def _share_text(k, n):
 
 
 # the scenario each source's flip share is read on: one in which the source draws
-_SOURCE_SCENARIO = {'contact': 'foot', 'multiplier': 'foot', 'fortune': 'foot', 'obey': 'orders_mixed', 'stand': 'charge_control',
+_SOURCE_SCENARIO = {'contact': 'foot', 'fortune': 'foot', 'obey': 'orders_mixed', 'stand': 'charge_control',
                     'close': 'charge_pike', 'rally': 'charge_control', 'pursuit': 'charge_control', 'chase': None,
                     'captured': 'charge_control', 'volley': 'volley_foot'}
 SOURCES = tuple(_SOURCE_SCENARIO)
@@ -1273,17 +1246,13 @@ SOURCES = tuple(_SOURCE_SCENARIO)
 def flip_share(scenario, arm, source, n, seed_base, jobs=None, ctl=None, second=None):
     """The FLIP SHARE of `source` in `scenario` under `arm` (a column's config dict): the share of fields whose end state changes when `source`'s
     draws alone are re-keyed, everything else fixed (reading 3 of `27_MB_C` section 4; the same seeds in both runs). `source` is a purpose
-    string of the draw keys (`contact`, `obey`, `stand`, `close`, `rally`, `pursuit`, `chase`, `captured`, `volley`, `fortune`) or `multiplier`. Returns
+    string of the draw keys (`contact`, `obey`, `stand`, `close`, `rally`, `pursuit`, `chase`, `captured`, `volley`, `fortune`). Returns
     `{'n', 'flips', 'band_flips', 'draws' (the source's draws a field, from the trace or the instrument's count), 'control' (the fields a re-key of
     a purpose no draw has changed: zero when the same seeds give the same fields)}`."""
     ctl, second = dict(ctl or {}), dict(second or {})     # `second` is applied to the two re-runs alone (a plant on the SECOND arm's fields)
     base = _arm_fields(scenario, n, seed_base, arm, ctl, True, jobs)
-    if source == 'multiplier':
-        re_ctl = dict(ctl, mult_rekey=True, **second)
-        per_field = sum(c.get('multiplier', 0) for _f, _k, c in base) / n
-    else:
-        re_ctl = dict(ctl, salt=source, **second)
-        per_field = sum(k.get(source, 0) + c.get(source, 0) for _f, k, c in base) / n
+    re_ctl = dict(ctl, salt=source, **second)
+    per_field = sum(k.get(source, 0) + c.get(source, 0) for _f, k, c in base) / n
     ident = _arm_fields(scenario, n, seed_base, arm, dict(ctl, salt='nodraw', **second), False, jobs)
     out = {'n': n, 'draws': per_field, 'control': sum(a[0] != b[0] for a, b in zip(base, ident))}
     if per_field == 0:
@@ -1292,12 +1261,12 @@ def flip_share(scenario, arm, source, n, seed_base, jobs=None, ctl=None, second=
     return dict(out, flips=sum(a[0] != b[0] for a, b in zip(base, var)), band_flips=sum(a[0].band != b[0].band for a, b in zip(base, var)))
 
 
-_DRAW_SCENARIOS = ('orders_mixed', 'charge_control', 'volley_foot')
+_DRAW_SCENARIOS = ('orders_mixed', 'charge_control', 'volley_foot', 'numbers_2')   # numbers_2 routs the smaller army, so the rally and the shock draw in it (the other three never draw the rally)
 
 
 def draw_counts(arm, n, seed_base, jobs=None, ctl=None):
-    """Draws a field of each kind, over `_DRAW_SCENARIOS` pooled, read from the draw trace (and the instrument's own count for the multiplier
-    and the fortune level, which the trace does not carry), never from the flag."""
+    """Draws a field of each kind, over `_DRAW_SCENARIOS` pooled, read from the draw trace (and the instrument's own count for the fortune level,
+    which the trace does not carry), never from the flag."""
     tot, fields = collections.Counter(), 0
     for sc in _DRAW_SCENARIOS:
         for _f, kinds, inst in _arm_fields(sc, n, seed_base, arm, ctl, True, jobs):
@@ -1306,13 +1275,9 @@ def draw_counts(arm, n, seed_base, jobs=None, ctl=None):
 
 
 def _check_counts(name, cfg, counts):
-    """The arm must have RUN what it says: the multiplier's draws a field 2 where its log-SD is above 0 and 0 where it is 0, a named draw's kind
+    """The arm must have RUN what it says: a named draw's kind
     absent where it is off and present where it is on. Returns the failures (empty when it ran as stated)."""
     bad = []
-    want = _MULT_PER_FIELD if cfg['MB_FRICTION_SIGMA'] > 0 else 0
-    got = counts.get('multiplier', 0)
-    if got != want:
-        bad.append(f"multiplier draws a field {got:g}, expected {want}")
     for flag, kind in (('obey', 'obey'), ('stand_draw', 'stand'), ('pursuit', 'rally'), ('pursuit', 'pursuit')):
         c = counts.get(kind, 0)
         if cfg[flag] == 'off' and c:
@@ -1333,7 +1298,7 @@ _R1 = ('foot', 'charge_levy', 'charge_pike', 'charge_shaken', 'charge_control', 
 _R2 = (('1:1', 'numbers_1'), ('3:2', 'numbers_32'), ('2:1', 'numbers_2'), ('3:1', 'numbers_3'))
 _R4 = (('envelopment doctrine v balanced', 'cmp_envelop'), ('commander score 5 v 0', 'cmp_commander'), ('flank detachment v none', 'cmp_flank'),
        ('half stamina v full (T-8)', 'cmp_stamina'), ('pike line v heavy infantry (grid)', 'cmp_pike'))
-_CITED_BIG_WIN = (0.74, 0.83)   # [canonical: config.py's MB_FRICTION note: "DLEDB 55-83% by force ratio, 74-83% at 3:1+"] a flag beside reading 2, never a target
+_CITED_BIG_WIN = (0.74, 0.83)   # [canonical: Dupuy DLEDB, "55-83% by force ratio, 74-83% at 3:1+", the plateau the deleted multiplier was fitted to] a flag beside reading 2, never a target
 
 
 def _scenarios_of(cfg, n, seed_base, jobs, keys):
@@ -1385,12 +1350,11 @@ def _reading3(name, cfg, n, seed_base, jobs):
 def _fmt_flip(src, sc, r, name):
     if r is None:       # `chase`: asked of a unit ordered `enemy_broken: hold`; no order of battle issues one (`orderofbattle` writes only `own_strength` retreat orders)
         return f"{src:10} no mechanism: no order of battle issues the `enemy_broken` order this draw is asked of (0 `chase` draws in every scenario of this table)"
-    note = f" ({_NO_CARRIER})" if src == 'multiplier' and r['draws'] and ARM_FOR.get(name) in ('K', 'A', 'L') else ''
     if not r['draws']:
-        base = 'no draws' + (' (zero by construction)' if src == 'multiplier' else '')
+        base = 'no draws'
         return f"{src:10} on {sc:14} {base}; control {r['control']}/{r['n']}"
     return (f"{src:10} on {sc:14} F={_share_text(r['flips'], r['n']):>4} ({r['flips']}/{r['n']}), band flips {r['band_flips']}; {r['draws']:.2f} draws a field; "
-            f"band 2 SE {100 * _se_band(r['flips'] / r['n'], r['n']):.0f}pp; control {r['control']}/{r['n']}{note}")
+            f"band 2 SE {100 * _se_band(r['flips'] / r['n'], r['n']):.0f}pp; control {r['control']}/{r['n']}")
 
 
 ARM_FOR = {}
@@ -1420,22 +1384,22 @@ def arms_table(scenarios=None, arms=None, n=RESULTS_N, seed_base=0, jobs=None, o
         out(f"  !! n={n} is below the source's {RESULTS_N}: this table is a sizing run, not the baseline")
     out("  readings print bands beside them and never gate; a cell that needs a mechanism the tree has not says 'no mechanism'.")
     for name, cfg in cols:
-        out(f"  arm {name:6} multiplier log-SD {cfg['MB_FRICTION_SIGMA']:<5g} obey {cfg['obey']:3} stand_draw {cfg['stand_draw']:3} pursuit+rally {cfg['pursuit']:3} fortune {cfg['fortune_sigma']:g} sigma  -- {ARM_NOTE[name.split('@')[0]]}")
+        out(f"  arm {name:6} obey {cfg['obey']:3} stand_draw {cfg['stand_draw']:3} pursuit+rally {cfg['pursuit']:3} fortune {cfg['fortune_sigma']:g} sigma  -- {ARM_NOTE[name.split('@')[0]]}")
     result = {name: {} for name, _c in cols}
     counts = {}
-    out("\n--- draw counts a field, from the draw trace (obey, stand, close, rally, pursuit, ...) and the instrument's own count (multiplier, fortune); "
+    out("\n--- draw counts a field, from the draw trace (obey, stand, close, rally, pursuit, ...) and the instrument's own count (fortune); "
         f"pooled over {', '.join(_DRAW_SCENARIOS)}, n {n} each ---")
     sigs = {}
     for name, cfg in cols:
         counts[name] = draw_counts(cfg, n, seed_base, jobs)
         bad = _check_counts(name, cfg, counts[name])
-        out(f"  {name:6} " + ' '.join(f"{k} {v:.2f}" for k, v in counts[name].items() if k in ('multiplier', 'fortune', 'obey', 'stand', 'close', 'rally', 'pursuit', 'captured', 'chase', 'volley', 'contact'))
+        out(f"  {name:6} " + ' '.join(f"{k} {v:.2f}" for k, v in counts[name].items() if k in ('fortune', 'obey', 'stand', 'close', 'rally', 'pursuit', 'captured', 'chase', 'volley', 'contact'))
             + ('' if not bad else '   !! ' + '; '.join(bad)))
-        sigs[name] = (tuple(sorted((k, round(v, 6)) for k, v in counts[name].items())), cfg['MB_FRICTION_SIGMA'], cfg['fortune_sigma'])
+        sigs[name] = (tuple(sorted((k, round(v, 6)) for k, v in counts[name].items())), cfg['fortune_sigma'])
         assert not bad, f"arm {name} did not run what it says: {bad}"
     same = [(a, b) for i, (a, _x) in enumerate(cols) for (b, _y) in cols[i + 1:] if sigs[a] == sigs[b]]
     out(f"  arms whose draw counts AND values equal another's: {same if same else 'none'}"
-        + "  (K, A and L share counts where they share the named draws; they differ by the multiplier's log-SD, which no reader carries)")
+)
     assert not same, f"arms {same} are the same arm"
     # one fight of every scenario the readings 1, 2 and 5 read, per arm
     out("\n--- reading 1: NOT CERTAIN (T-7): every scenario's win share strictly inside (0, 1) ---")
@@ -1480,23 +1444,17 @@ def arms_table(scenarios=None, arms=None, n=RESULTS_N, seed_base=0, jobs=None, o
 
 
 def planted(defect, n=RESULTS_N, seed_base=0, jobs=None):
-    """One of the four planted defects, run, and the reading that caught it: `(caught: bool, reading: int, evidence: str)`.
-      multiplier_left_in_R   arm R with the multiplier's log-SD left at 1.1: reading 3's multiplier flip share is non-zero where R's is zero by
-                             construction (and the draw count says 2 a field where R's says 0).
-      obey_success           `contact.obey` taking its draw and returning Success: reading 3's F_obey is zero where arm A's is above it.
+    """One of the three planted defects, run, and the reading that caught it: `(caught: bool, reading: int, evidence: str)`.
+      obey_success           `contact.obey` taking its draw and returning Success: reading 3's F_obey is zero where arm R's is above it.
       fortune_one_side       the fortune level applied to side A alone and only ever as a gain (arm F at 0.5, `abs(z)`): reading 2's 1:1
                              side-fairness fails. [ASSUMPTION: the form. A signed draw on one side is zero-mean and moves a share little; that
                              variant, `fortune_one_side_signed`, is printed beside it as evidence]
       seeds_swapped          the second arm's fields drawn from the seeds with each pair swapped (`s ^ 1`): reading 3's same-seed control
                              (a re-key of a purpose no draw has) changes fields, where it changes none with the seeds paired."""
-    if defect == 'multiplier_left_in_R':
-        honest = flip_share('foot', ARMS['R'], 'multiplier', n, seed_base, jobs)
-        bad = flip_share('foot', ARMS['R'], 'multiplier', n, seed_base, jobs, {'plant': defect})
-        return (honest['flips'] == 0 and bad['flips'] > 0), 3, f"multiplier flip share R {honest['flips']}/{n}, planted {bad['flips']}/{n} ({bad['draws']:.0f} draws a field v {honest['draws']:.0f})"
     if defect == 'obey_success':
-        honest = flip_share('orders_mixed', ARMS['A'], 'obey', n, seed_base, jobs)
-        bad = flip_share('orders_mixed', ARMS['A'], 'obey', n, seed_base, jobs, {'plant': defect})
-        return (honest['flips'] > 0 and bad['flips'] == 0 and bad['draws'] > 0), 3, f"F_obey arm A {honest['flips']}/{n}, planted {bad['flips']}/{n} ({bad['draws']:.2f} obey draws a field)"
+        honest = flip_share('orders_mixed', ARMS['R'], 'obey', n, seed_base, jobs)
+        bad = flip_share('orders_mixed', ARMS['R'], 'obey', n, seed_base, jobs, {'plant': defect})
+        return (honest['flips'] > 0 and bad['flips'] == 0 and bad['draws'] > 0), 3, f"F_obey arm R {honest['flips']}/{n}, planted {bad['flips']}/{n} ({bad['draws']:.2f} obey draws a field)"
     if defect == 'fortune_one_side':
         cfg = dict(ARMS['F'], fortune_sigma=0.5)
         ok_ = _reading2({k: [f[0] for f in _arm_fields(k, n, seed_base, cfg, None, False, jobs)] for k in ('numbers_1', 'numbers_32', 'numbers_2', 'numbers_3')}, n)
@@ -1510,7 +1468,7 @@ def planted(defect, n=RESULTS_N, seed_base=0, jobs=None):
     raise ValueError(defect)
 
 
-PLANTS = ('multiplier_left_in_R', 'obey_success', 'fortune_one_side', 'seeds_swapped')
+PLANTS = ('obey_success', 'fortune_one_side', 'seeds_swapped')
 
 
 def _arms_main(argv):

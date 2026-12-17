@@ -25,7 +25,7 @@ _GEO = yaml.safe_load(open(files.GEOGRAPHY_YAML, encoding='utf-8'))
 _FIELD = MassBattleInput(weights=((3.0, 2.0), (4.0,)), territory="T9", fort_level=1.0, stances=(-1.0, 0.5),
                          walls_dr=None, origin=None, geography=_GEO,
                          condition_scale=1000)
-_LEGACY = dict(PER_CELL=False, FIELD_MOVEMENT=False, MB_NODE_COHESION=False, MB_FRICTION=False)
+_LEGACY = dict(PER_CELL=False, FIELD_MOVEMENT=False, MB_NODE_COHESION=False)
 
 
 def _digest(resolve, **kw):
@@ -52,7 +52,7 @@ def test_a_variant_engine_resolves_the_field_its_config_describes():
     with variant.built(legacy) as cfg_mod:
         engine = importlib.import_module('modules.mass_battle.massbattle')
         assert engine is not massbattle and cfg_mod is not config
-        assert cfg_mod.PER_CELL is False and cfg_mod.MB_FRICTION is False and config.PER_CELL is True
+        assert cfg_mod.PER_CELL is False and config.PER_CELL is True
         assert engine._config.DEFAULT == legacy
         moved = _digest(engine.resolve_field, cfg=legacy)       # the variant's own resolve_field takes the config it was built from
         with pytest.raises(ValueError):

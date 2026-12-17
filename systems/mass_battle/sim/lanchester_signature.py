@@ -39,13 +39,9 @@ from engine.dice_engine import draw  # noqa: E402
 from modules.mass_battle import rngsource  # noqa: E402
 
 # --- signature thresholds (class-B tolerances; signatures per spec §4) ---
-# [ED-MB-0045 superseding row, item (1)] ONE band for the big-force win quantity. It replaces the
-# one-sided floor `LINEAR_MIN_BIG_WIN = 65`, which passed every win rate from 65 to 100, including the
-# 100.0% this check reads with friction off (MB_FRICTION=0). The pair fought is BIG_TIER vs SMALL_TIER =
-# 800 vs 200 troops, i.e. 4:1 (config.TROOPS_PER_TIER), so the band is the DLEDB "3:1+" plateau
-# MB_FRICTION_SIGMA is calibrated against (config.py): 74-83%, "plateaus, never certain". Above the top
-# edge is the certainty friction exists to remove; below the bottom edge is a collapse toward a coin flip.
-# Both fail; the floor could fail only the second.
+# [B19.68, 27C-3 (h)] The big force's win quantity at 4:1 (800 v 200) is a printed FLAG against the DLEDB "3:1+" plateau, no longer
+# the row's pass condition: the plateau was the side-wide multiplier's own calibration target, and that multiplier is gone. The row passes
+# when the big side's win share is strictly inside (0, 100) and not below its 2:1 reading (400 v 200), with a casualty difference above the floor.
 LINEAR_BIG_WIN_BAND = (74, 83)   # [canonical: audit/2026-07-22-mass-battle-stress-test/dg6_friction_resolution.md §3 "Historical decisiveness bands" — Dupuy DLEDB attacker win-rate, "74–83% at 3:1+"; the force-ratio calibration table is §4]
 LINEAR_MIN_CASDIFF  = 20       # [canonical: mb_lanchester_design.md §4(2) — linear sig: casualty diff (small−big); class-B tolerance]
 SQUARE_MIN_RATIO    = 4        # [canonical: mb_lanchester_design.md §4(3) — square sig: cas-exchange ratio ≥ (size ratio)² at 2:1; class-B tolerance]
@@ -110,14 +106,16 @@ def _sweep(big_tier, small_tier, unit_type, stance='balanced', instructions=()):
 
 
 def check_linear():
-    """Melee 4:1 in troops (800 v 200) → big force wins decisively but not certainly (frontage/durability
-    linear edge, banded by friction): big_win inside LINEAR_BIG_WIN_BAND, casualty difference above its floor."""
+    """Melee 4:1 in troops (800 v 200) → big force wins but not certainly: big_win strictly inside (0, 100) and not below its 2:1
+    reading (400 v 200), casualty difference above its floor. LINEAR_BIG_WIN_BAND is printed as a flag, not a pass condition (27C-3 (h))."""
     r = _sweep(BIG_TIER, SMALL_TIER, 'melee')
+    r2 = _sweep(MIRROR_TIER, SMALL_TIER, 'melee')
     casdiff = r['cas_small'] - r['cas_big']
     lo, hi = LINEAR_BIG_WIN_BAND
-    ok = lo <= r['big_win'] <= hi and casdiff >= LINEAR_MIN_CASDIFF
+    ok = 0.0 < r['big_win'] < 100.0 and r['big_win'] >= r2['big_win'] and casdiff >= LINEAR_MIN_CASDIFF
+    flag = 'inside' if lo <= r['big_win'] <= hi else 'OUTSIDE (flag)'
     return ('LINEAR (melee 4:1)', ok,
-            f"big_win={r['big_win']:.1f}% (in [{lo}, {hi}]) "
+            f"big_win={r['big_win']:.1f}% (strictly inside (0, 100); 2:1 reads {r2['big_win']:.1f}%; DLEDB plateau [{lo}, {hi}]: {flag}) "
             f"cas_diff={casdiff:+.1f} (≥{LINEAR_MIN_CASDIFF})")
 
 
@@ -547,8 +545,7 @@ def check_partition():
 @contextlib.contextmanager
 def _planted_exposure_zero():
     """[B19.12, MBA §4.2; `04_MB_cr12_linear_law` gate, NARROWED] THE PLANTED COLLAPSE: `EXPOSURE_BASE = 0` -- no duel rounds, so no
-    melee casualties -- set where the contact draw reads it (`core/contact_draw.py`, the module the installed variant built), the way
-    `tests/valoria/test_friction.py` applies a flag, and restored unconditionally. It replaces the `MB_FRICTION_SIGMA=4` and
+    melee casualties -- set where the contact draw reads it (`core/contact_draw.py`, the module the installed variant built), and restored unconditionally. It replaces the `MB_FRICTION_SIGMA=4` and
     `PAY_PER_NET = 0` carriers: with nothing killed, the LINEAR row must fail as undecided."""
     import modules.mass_battle.core.contact_draw as _cd
     prev = _cd.EXPOSURE_BASE

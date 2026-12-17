@@ -36,8 +36,6 @@
    "MB_FACING_SLEW_BASE": 60.0,
    "MB_FEIGNED_RETREAT": true,
    "MB_FIXING_FLANK": true,
-   "MB_FRICTION": true,
-   "MB_FRICTION_SIGMA": 1.1,
    "MB_INTENT_RESOLUTION": true,
    "MB_NODE_COHESION": true,
    "MB_OCTAGON_DMG": true,
