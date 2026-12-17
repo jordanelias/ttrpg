@@ -279,6 +279,14 @@ rosters:
       # `(record, "content:<kind>", <subject_matter, frozen>)` in their own ledger (r2 §A.9;
       # `loop/witness.py::content_value` owns the frozen shape).
       predicate: content
+    # v12 B32.03 (COL_A edit 3; SYN_A §2 row 1): THE CONTENT KEYS A KIND MAY CARRY BEYOND ITS EXACT SET ABOVE -- `kind: [key, ...]`. A Record of the kind carries every
+    # key of `values` and any of these, never another (`state/carriers.py::Record.__post_init__`, ⊕L35 widened by this list alone), so a document that names none is the
+    # document it always was and its content, and every claim of it, is unchanged. `form` names an `instruments.yaml` form (`data/instruments.py::INSTRUMENTS`), written by
+    # `loop/effects_information.py::_mint_dispensation` from the act's chosen `form` (B32.05); a writ with none is today's bare decree. `data/rosters.py` refuses a key here
+    # that is already the kind's, a kind that is no member, and `form` on any kind but `dispensation`. SYN_A's `amounts` and `recites` (and `resolution`'s `recites`) are NOT
+    # here: no act writes either yet, and a key lands with its writer (B32.09 writes `recites`). [ASSUMPTION; medium; Jordan to correct; revert: delete this block.]
+    optional:
+      dispensation: [form]
 
   rung_kinds:
     source: "#353 §10 — the containment ladder. `contain : Rung → Rung`, one parent"
@@ -3597,6 +3605,13 @@ rosters:
       challenge: [stakes]
       requisition: [amount_share]
       transfer: [amount_share]
+      # v12 B32.05 (COL_A edit 4; SYN_A §2 `choice_sourced`): `issue` AND `covenant` CARRY `form`, AN `instruments.yaml` FORM, AND ITS RANGE IS FILTERED PER CANDIDATE, NOT A CLOSED SET
+      # (`data/verbs.py::FORM_KEY`, no `CHOICE_RANGES` entry): `decision/options.py::_form_fan` offers each form whose `made_by` is the verb and whose `grantor_act` the exercised
+      # seat's grant carries (`data/instruments.py::forms_made_by`), PLUS the bare decree for `issue` (the bag as it was, no `form`), so every writ formed before is formed
+      # still. A covenant always names a form (COL_A: the empty choice is `issue`'s). The chosen form rides the payload and `loop/effects_information.py::_mint_dispensation`
+      # writes it into the Record's content (`record_kinds.optional`). [ASSUMPTION; medium; Jordan to correct; revert: delete these two lines, and both mint bare.]
+      issue: [form]
+      covenant: [form]
     # A KEY RANGED OVER THE ACTOR'S OWN LEDGER (`data/verbs.py::LEDGER_RANGES`): `key: [predicate, ...]` -- an id is in the range when a claim he holds about it
     # carries one of these predicates. `exists:Site` is the existence read the row's cell makes; `condition` the read a look at a Site makes; `condition.worn`
     # `condition.band_crossed` and `site.ruptured` (B12a.64) the kinds the world announces of a Site whose state moved (`write_matrix.yaml`, `Site.condition`).

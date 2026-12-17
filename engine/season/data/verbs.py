@@ -38,6 +38,7 @@ from .requires import (
 )
 from .rosters import (
     CHALLENGE_TERMS, STAKES_KEY,                    # B28.06: `challenge`'s `stakes` choice (`CHOICE_RANGES`)
+    FORM_KEY,                                       # v12 B32.05: `issue`'s and `covenant`'s `form` choice (`CHOICE_CARRIER`), `record_kinds.optional`'s key
     ACTOR_DEED_KINDS, AMOUNT_SHARE_KEY, AMOUNT_SHARES, COHORT_MOVES, COMMANDER_ACTION_KEY, COUNTERPARTY_KINDS, COVERT_KINDS, DONE_TO_HOLDER, DEGREE_BANDS, DOER_SUBJECT_KINDS, DIFFICULTY_LEVELS, LOOK_READS, DOMINANCE_KINDS, BOOKKEEPING_VERBS, CONTEST_OWED, FOLD_KINDS, MANAGEMENT_ORDERS, LOGGED_KINDS, GRADED_TASKS, MARCH_POSTURE_KEY, MARCH_POSTURES, PROCEEDING_MOVES, ORDER_RETREAT_AT, ORDER_RETREAT_KEY, ORDER_ROLE_KEY, ORDER_ROLES, PERSON_DEMANDED, PROCLAIMED, PURSUIT_AXES, WINDOW_KINDS, PURSUITS, READ_TO_ADDRESSEE, RECORD_KINDS, REFERENT_CLASSES, RELEASABLE_KINDS,
     RESTRAINT_KINDS, FABRIC_NEWS, STANDING_OCCASION_OPENED_BY, STRIFE_KINDS, TALLY_AXES,
     SCRUPLE_OVERRIDDEN, check_clock_kinds, is_event_kind, refusing_pole,
@@ -2502,9 +2503,12 @@ ANSWERS_KEY = "answers"
 # case files do not already carry as `filed` or `excluded`. Carried by an `open_case` or `carry` on a matter a dismissal or lapse bars; with it the `fresh` conjunct is waived for that act (`loop/resolve.py::_admits`,
 # `queries/world_q.py::something_new`). Bound by no cell, dropped by `binding_of`, and not a choice (no `CHOICE_RANGES` entry: a computed act carries none, so it never re-opens a barred matter).
 NEW_ITEMS_KEY = "new_items"
+# v12 B32.05 (COL_A edit 4): `FORM_KEY` IS A CHOICE WHOSE RANGE IS FILTERED PER CANDIDATE -- the `instruments.yaml` forms the verb makes whose `grantor_act` the exercised
+# seat's grant carries (`data/instruments.py::forms_made_by`), so it has no `CHOICE_RANGES` entry (`_fanned_choices` fans a closed set for every bag alike) and is fanned
+# by `decision/options.py::_form_fan`. The carrier is the Record the row mints (`Record.exists`): `_mint_dispensation` writes the form into its content.
 CHOICE_CARRIER = {ORDER_ROLE_KEY: "Record.exists", ORDER_RETREAT_KEY: "Record.exists", MARCH_POSTURE_KEY: "Site.condition", AMOUNT_SHARE_KEY: "Rung.stores",
                   SAID_KEY: "news.told", IN_CONFIDENCE_KEY: "news.told", SITE_KEY: "finding.made", CITES_KEY: ("Proposition.exists", "Record.stages"),
-                  CONCLUDED_KEY: CONCLUSION_KIND, STAKES_KEY: "Record.exists"}
+                  CONCLUDED_KEY: CONCLUSION_KIND, STAKES_KEY: "Record.exists", FORM_KEY: "Record.exists"}
 # v12 B11.72 (`08_FI_07` §2 (a)): `SITE_KEY` IS A CHOICE WHOSE RANGE IS THE ACTOR'S OWN LEDGER -- the ids his claims present as a Site
 # (`rosters.yaml: choice_sourced`'s `ledger_ranges`, read by `queries/person_q.py::ledger_range`), so it has no `CHOICE_RANGES` entry (`SAID_KEY`'s
 # shape). The carrier is the kind the look emits (`finding.made`), as a telling's is its deposit.
@@ -2547,7 +2551,7 @@ def _load_choice_sourced(values: dict) -> dict:
     out = {v: tuple(ks or ()) for v, ks in values.items()}
     for v, ks in out.items():
         row = VERB_TABLE.get(v)
-        if row is None or not ks or any(k not in CHOICE_CARRIER or (k not in CHOICE_RANGES and k not in (SAID_KEY, CITES_KEY, CONCLUDED_KEY) and k not in LEDGER_RANGES)
+        if row is None or not ks or any(k not in CHOICE_CARRIER or (k not in CHOICE_RANGES and k not in (SAID_KEY, CITES_KEY, CONCLUDED_KEY, FORM_KEY) and k not in LEDGER_RANGES)
                                         or not _carries(k, row) for k in ks):
             raise Forbidden(
                 f"`rosters.yaml: choice_sourced` names {v!r}: {list(ks)}, and the verb table carries no such verb, "

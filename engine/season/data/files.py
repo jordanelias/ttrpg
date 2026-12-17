@@ -108,6 +108,9 @@ OFFICES_YAML = PACKAGE_DIR / "offices.yaml"
 # data edit"), read through `data/arrangements.py`, the ONE loader. Anchored here for the same
 # reason every sibling registry above is: one path owner, never a local `__file__`.
 ARRANGEMENTS_YAML = PACKAGE_DIR / "arrangements.yaml"
+# `instruments.yaml` -- v12 B32.01 (COL_A edit 2): THE CLOSED SET of forms an instrument may take, read through `data/instruments.py`, the ONE loader.
+# Anchored here for the same reason every sibling registry is: one path owner, never a local `__file__`.
+INSTRUMENTS_YAML = PACKAGE_DIR / "instruments.yaml"
 # `cohorts.yaml` -- SUBSISTENCE IS TERRITORIAL (`ED-IN-0255`): the AUTHORED
 # population synecdoches, one `weight > 1` `Person` per populated rung, read once at world-gen by
 # `boot/realm.py::build_realm` beside the case-derived cast. Anchored here for the same

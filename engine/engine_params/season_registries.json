@@ -1827,6 +1827,311 @@
         }
       ]
     },
+    "engine/season/instruments.yaml": {
+      "bare": [
+        "issue"
+      ],
+      "forms": [
+        {
+          "id": "homage",
+          "made_by": "covenant",
+          "grantor_act": "issue",
+          "term": null,
+          "lapse": "reverts",
+          "due": [
+            {
+              "by": "grantee",
+              "kind": "transfer.made",
+              "every": "once",
+              "to": "grantor_rung"
+            }
+          ],
+          "forbears": [
+            {
+              "by": "grantor",
+              "kind": "tenure.closed",
+              "over": "grantee"
+            },
+            {
+              "by": "grantor",
+              "kind": "rung.seized",
+              "over": "grantee"
+            },
+            {
+              "by": "grantor",
+              "kind": "requisition.taken",
+              "over": "grantee"
+            }
+          ],
+          "grade": "assumption",
+          "source": "research/governance/political_hierarchy_standing.md:457-461; audits/15_INSTITUTIONS_COLONIAL.md \u00a74.3"
+        },
+        {
+          "id": "land_grant",
+          "made_by": "issue",
+          "grantor_act": "issue",
+          "term": null,
+          "lapse": "reverts",
+          "due": [
+            {
+              "by": "grantee",
+              "kind": "rung.founded",
+              "every": "once",
+              "to": "grant_ground"
+            }
+          ],
+          "forbears": [
+            {
+              "by": "grantor",
+              "kind": "requisition.taken",
+              "over": "grant_ground"
+            }
+          ],
+          "grade": "assumption",
+          "source": ".audit/2026-07-09-comparative-governance-research/comparative_governance_research_v1.md:103; audits/15_INSTITUTIONS_COLONIAL.md \u00a74.3"
+        },
+        {
+          "id": "march",
+          "made_by": "issue",
+          "grantor_act": "issue",
+          "term": null,
+          "lapse": "reverts",
+          "due": [
+            {
+              "by": "grantee",
+              "kind": "site.restored",
+              "every": "year",
+              "to": "grant_ground"
+            }
+          ],
+          "forbears": [
+            {
+              "by": "grantor",
+              "kind": "case.opened",
+              "over": "grantee"
+            }
+          ],
+          "grade": "assumption",
+          "source": "audits/15_INSTITUTIONS_COLONIAL.md \u00a74.3 (the march)"
+        },
+        {
+          "id": "farm",
+          "made_by": "covenant",
+          "grantor_act": "issue",
+          "term": 4,
+          "lapse": "reverts",
+          "due": [
+            {
+              "by": "grantee",
+              "kind": "transfer.made",
+              "every": "once",
+              "to": "grantor_rung"
+            },
+            {
+              "by": "grantee",
+              "kind": "transfer.made",
+              "every": 1,
+              "to": "grantor_rung"
+            }
+          ],
+          "forbears": [
+            {
+              "by": "grantor",
+              "kind": "requisition.taken",
+              "over": "grant_ground"
+            }
+          ],
+          "grade": "assumption",
+          "source": "audits/15_INSTITUTIONS_COLONIAL.md \u00a74.3 (the farm)"
+        },
+        {
+          "id": "charter",
+          "made_by": "issue",
+          "grantor_act": "issue",
+          "term": null,
+          "lapse": "reverts",
+          "due": [
+            {
+              "by": "grantee",
+              "kind": "transfer.made",
+              "every": "once",
+              "to": "grantor_rung"
+            }
+          ],
+          "forbears": [
+            {
+              "by": "grantor",
+              "kind": "tenure.closed",
+              "over": "grantee"
+            },
+            {
+              "by": "grantor",
+              "kind": "tenure.opened",
+              "over": "grantee"
+            }
+          ],
+          "grade": "assumption",
+          "source": "audits/15_INSTITUTIONS_COLONIAL.md \u00a74.3 (the charter)"
+        },
+        {
+          "id": "staple",
+          "made_by": "issue",
+          "grantor_act": "issue",
+          "term": null,
+          "lapse": "reverts",
+          "due": [
+            {
+              "by": "grantee",
+              "kind": "transfer.made",
+              "every": "year",
+              "to": "grantor_rung"
+            }
+          ],
+          "forbears": [
+            {
+              "by": "grantor",
+              "kind": "dispensation.issued",
+              "over": "grant_ground"
+            }
+          ],
+          "grade": "assumption",
+          "source": "research/proactive_governance_scale_research_v1.md:123, :84; audits/15_INSTITUTIONS_COLONIAL.md \u00a74.3"
+        },
+        {
+          "id": "immunity",
+          "made_by": "issue",
+          "grantor_act": "issue",
+          "term": null,
+          "lapse": "reverts",
+          "due": [],
+          "forbears": [
+            {
+              "by": "grantor",
+              "kind": "requisition.taken",
+              "over": "grant_ground"
+            },
+            {
+              "by": "grantor",
+              "kind": "rung.seized",
+              "over": "grant_ground"
+            },
+            {
+              "by": "grantor",
+              "kind": "case.opened",
+              "over": "grant_ground"
+            }
+          ],
+          "grade": "assumption",
+          "source": "audits/15_INSTITUTIONS_COLONIAL.md \u00a74.3 (immunity)"
+        },
+        {
+          "id": "tribute",
+          "made_by": "covenant",
+          "grantor_act": "issue",
+          "term": null,
+          "lapse": "reverts",
+          "due": [
+            {
+              "by": "grantee",
+              "kind": "transfer.made",
+              "every": "year",
+              "to": "grantor_rung"
+            }
+          ],
+          "forbears": [
+            {
+              "by": "grantor",
+              "kind": "march.declared",
+              "over": "grantee"
+            }
+          ],
+          "grade": "assumption",
+          "source": "audits/15_INSTITUTIONS_COLONIAL.md \u00a74.3 (tribute)"
+        },
+        {
+          "id": "wardship",
+          "made_by": "covenant",
+          "grantor_act": "issue",
+          "term": null,
+          "lapse": "reverts",
+          "due": [
+            {
+              "by": "grantee",
+              "kind": "residence.changed",
+              "every": "once",
+              "to": "grantor_rung"
+            }
+          ],
+          "forbears": [
+            {
+              "by": "grantee",
+              "kind": "residence.changed",
+              "over": "grantee"
+            }
+          ],
+          "grade": "assumption",
+          "source": ".audit/2026-08-06-social-contest-three-lens-audit/sources/01_political_mechanics_primitives.md:502-506; audits/15_INSTITUTIONS_COLONIAL.md \u00a74.3"
+        },
+        {
+          "id": "capitulation",
+          "made_by": "covenant",
+          "grantor_act": "issue",
+          "term": null,
+          "lapse": "reverts",
+          "due": [
+            {
+              "by": "grantee",
+              "kind": "place.surrendered",
+              "every": "once",
+              "to": "grant_ground"
+            }
+          ],
+          "forbears": [
+            {
+              "by": "grantor",
+              "kind": "rung.razed",
+              "over": "grant_ground"
+            },
+            {
+              "by": "grantor",
+              "kind": "requisition.taken",
+              "over": "grant_ground"
+            }
+          ],
+          "grade": "assumption",
+          "source": "audits/15_INSTITUTIONS_COLONIAL.md \u00a74.3 (capitulation)"
+        },
+        {
+          "id": "commission",
+          "made_by": "issue",
+          "grantor_act": "confer",
+          "term": null,
+          "lapse": "reverts",
+          "due": [
+            {
+              "by": "grantee",
+              "kind": "record.given",
+              "every": "year",
+              "to": "grantor_rung"
+            }
+          ],
+          "forbears": [
+            {
+              "by": "grantee",
+              "kind": "exchange.made",
+              "over": "grant_ground"
+            },
+            {
+              "by": "grantee",
+              "kind": "duty.taken",
+              "over": "grant_ground"
+            }
+          ],
+          "grade": "assumption",
+          "source": "15_INSTITUTIONS_VENICE.md \u00a71.7 (the rector's commission), \u00a72.4 (the branch manager's contract)"
+        }
+      ]
+    },
     "engine/season/offices.yaml": {
       "meta": {
         "source": "engine/season/offices.yaml -- the governance ladder's titles, and 32 authored seats (29, then the two Riskbreakers rows at v9 IN-64, then NPC-084's at B21.03).",
@@ -2757,6 +3062,11 @@
             },
             "addressee": "to",
             "predicate": "content"
+          },
+          "optional": {
+            "dispensation": [
+              "form"
+            ]
           }
         },
         "rung_kinds": {
@@ -4973,6 +5283,12 @@
             ],
             "transfer": [
               "amount_share"
+            ],
+            "issue": [
+              "form"
+            ],
+            "covenant": [
+              "form"
             ]
           },
           "ledger_ranges": {

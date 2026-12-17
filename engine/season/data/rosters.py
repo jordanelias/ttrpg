@@ -733,6 +733,23 @@ HOLD_SUBJECT_KINDS = roster("hold_subject_kinds")
 RECORD_KINDS = roster("record_kinds")
 RECORD_KIND_KEYS = {k: tuple(v or ()) for k, v in roster_map("record_kinds", "values").items()}
 RECORD_CONTENT = roster_map("record_kinds", "content")
+# v12 B32.03 (COL_A edit 3): THE CONTENT KEYS A KIND MAY CARRY BEYOND ITS EXACT SET (`rosters.yaml: record_kinds.optional`), read by `Record.__post_init__` beside
+# `RECORD_KIND_KEYS`. `FORM_KEY` is the one that names an `instruments.yaml` form, and it is a `dispensation`'s alone: refused on any other kind ("the loader
+# refuses `form` on any other kind"), as is an optional key a kind already declares (one key, one meaning) and a kind that is no member.
+FORM_KEY, FORM_KIND = "form", "dispensation"
+RECORD_KIND_OPTIONAL = {k: tuple(v or ()) for k, v in roster_map("record_kinds", "optional").items()}
+for _k, _opt in RECORD_KIND_OPTIONAL.items():
+    if _k not in RECORD_KIND_KEYS or set(_opt) & set(RECORD_KIND_KEYS[_k]):
+        raise Unspecified(f"`record_kinds.optional` names {_k!r}: {list(_opt)}, a kind that is no member or a key the kind already declares",
+                          "rosters.yaml -- record_kinds.optional", needs="a `record_kinds` member, and keys beyond its exact set",
+                          law="v12 B32.03 -- an optional content key widens one kind's key set by one key, never a second spelling of one it has")
+for _k in RECORD_KINDS:
+    if _k != FORM_KIND and FORM_KEY in (*RECORD_KIND_KEYS[_k], *RECORD_KIND_OPTIONAL.get(_k, ())):
+        raise Unspecified(f"record kind {_k!r} carries {FORM_KEY!r}, which only a {FORM_KIND!r} may name", "rosters.yaml -- record_kinds",
+                          needs=f"`{FORM_KEY}` on `{FORM_KIND}` alone", law="COL_A edit 3 -- a form is the shape of an instrument, and an instrument is a dispensation")
+if FORM_KEY not in RECORD_KIND_OPTIONAL.get(FORM_KIND, ()):
+    raise Unspecified(f"`record_kinds.optional.{FORM_KIND}` lacks {FORM_KEY!r}, which `_mint_dispensation` writes (B32.05)", "rosters.yaml -- record_kinds.optional",
+                      needs=f"`{FORM_KIND}: [{FORM_KEY}]`", law="v12 B32.03 -- the form a writ or covenant names is written into its content")
 # v9 IN-12 step 10 (#453 §8.2, §9.3; K-19): THE `record_kinds` MEMBER A CONCEALED IDENTITY IS, and its
 # TWO content keys, read off the roster and never spelt: the first names the person the cover hides (`terms`), the second
 # (B11.64, CP-T06-07) the person whose NAME the cover borrows (`as`, `None` for a plain cover; its payload source is

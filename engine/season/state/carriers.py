@@ -30,7 +30,7 @@ from ..data import rosters
 from ..data.fixtures import DEFAULT_FIXTURES
 from ..data.matrix import MATRIX
 from ..data.rosters import (
-    BINDS_BASES, CONFERRAL_BASES, DETAIN_KIND, QUESTION_OWN_CLASSES, QUESTION_SOURCES, RECORD_KIND_KEYS, RECORD_KINDS,
+    BINDS_BASES, CONFERRAL_BASES, DETAIN_KIND, QUESTION_OWN_CLASSES, QUESTION_SOURCES, RECORD_KIND_KEYS, RECORD_KIND_OPTIONAL, RECORD_KINDS,
     REFERENT_CLASSES, REMIT_ACTS, REVOCATION_BASES, RUNG_KINDS, office_faction, require_member,
     title_domain,
 )
@@ -1150,13 +1150,15 @@ class Record:
                 "⊕L35", needs=f"a mapping over exactly {list(want)}, or None for a kind with none",
                 law="r2 02 §A.5 -- `subject_matter: Any` is a schema hole unless its keys are the "
                     "kind's; a value with no keys cannot be checked against them")
-        have = set(sm or ())
-        if have != set(want):
+        # v12 B32.03: BOTH DIRECTIONS STILL, widened by one list -- the kind's `record_kinds.optional` keys may be present or absent (`form` on a writ that
+        # names one), and nothing else may be.
+        have, optional = set(sm or ()), set(RECORD_KIND_OPTIONAL.get(self.kind, ()))
+        if not set(want) <= have <= set(want) | optional:
             raise Forbidden(
                 f"Record {self.id!r} of kind {self.kind!r} carries subject_matter keys "
                 f"{sorted(have)}", "⊕L35",
-                needs=f"exactly {list(want)} -- missing {sorted(set(want) - have)}, "
-                      f"extra {sorted(have - set(want))}",
+                needs=f"exactly {list(want)}, and any of {sorted(optional)} -- missing {sorted(set(want) - have)}, "
+                      f"extra {sorted(have - set(want) - optional)}",
                 law="r2 05 ⊕L35 -- a document's content is its kind's keys and no others. A missing "
                     "key is an operand no reader can bind; an extra key is a second vocabulary")
 

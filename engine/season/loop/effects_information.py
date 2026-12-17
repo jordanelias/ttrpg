@@ -21,6 +21,8 @@ from engine.dice_engine.dice_engine import DEGREE_LABEL, Degree
 from engine.substrate import composition
 
 from ..data.arrangements import ARRANGEMENTS, RITES, kind_at, kinds_of
+from ..data.instruments import INSTRUMENTS                  # v12 B32.05: the forms `_mint_dispensation` admits on a writ or a covenant
+from ..data.rosters import FORM_KEY                         # v12 B32.05: the content key naming one
 from ..data.matrix import matrix_row
 from ..data.requires import RECORD_SOURCED_OPERANDS, REQUIRES_OPERANDS
 from ..data.rosters import (
@@ -325,8 +327,18 @@ if FORCE_KEY not in RECORD_KIND_KEYS["dispensation"]:
 
 
 def _mint_dispensation(w: "World", a: "Act", force) -> Change:
-    """`issue`'s and `covenant`'s one body: a `dispensation` read off the act, its `force` the caller's."""
+    """`issue`'s and `covenant`'s one body: a `dispensation` read off the act, its `force` the caller's.
+
+    v12 B32.05 (COL_A edit 4): AND THE FORM THE ACT CHOSE, where it chose one (`decision/options.py::_form_fan`; the payload's `form`), written into the content
+    under `FORM_KEY` (`rosters.yaml: record_kinds.optional`), so the instrument's clauses are read off it (`queries/world_q.py::instrument_of`). An act naming no
+    form mints the bare decree it always minted, key for key. A form the registry does not hold, or one another verb makes, is declined (`NO_CHANGE`, the row's
+    `write` refusal): a hand-built act cannot mint a covenant's form by `issue`."""
     content = {**(_content_of(a, "dispensation") or {}), FORCE_KEY: force}
+    form = (a.payload or {}).get(FORM_KEY) if isinstance(a.payload, dict) else None
+    if form is not None:
+        if getattr(INSTRUMENTS.get(form), "made_by", None) != a.verb:
+            return NO_CHANGE
+        content[FORM_KEY] = form
     return _mint_document(w, a, "dispensation", content, _seat_rung(w, a))
 
 

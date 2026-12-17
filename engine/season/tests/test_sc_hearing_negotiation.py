@@ -182,7 +182,12 @@ def _computed_covenant(seed: int, exchanges: int = 1):
     p.ledger += [Claim("c_told", DUKE, pid, "seen", True, w.tick, "firsthand", 100, "own"),                                      # the terms, heard of (`propositions_heard`)
                  Claim("c_knows", DUKE, OTHER, KNOWN_PERSON_CLAIM["predicate"], True, w.tick, "firsthand", 100, "own")]          # the man, known (`known_persons`)
     formed = [c for q in world_q.questions_for(w, p) for c in opening_set(p, assemble(p, q, 12), q, w.fixtures) if c.verb == "covenant" and c.subject == pid]
-    act, = _acts(w, DUKE, formed)
+    # v12 B32.05: a covenant names an `instruments.yaml` form, one Candidate per form the seat may make, and never none; the negotiation reads the `tribute`
+    # (COL_A's own worked form). The form renames the act (`act_key`), so its draws are keyed afresh: over these seeds a `homage` sat 6 times and was accepted
+    # in none, a `tribute` sat 10 times and was accepted twice (read 2026-12-17) [ASSUMPTION; medium; Jordan to correct; revert: read the first form].
+    forms = {c.operands.get("form"): c for c in formed}
+    assert len(forms) == len(formed) > 1 and None not in forms, formed
+    act, = _acts(w, DUKE, [forms["tribute"]])
     assert (act.payload["to"], act.via) == (OTHER, "off_duke"), act
     out = _resolve(w, d, act)
     d.witness(mint_token(w, WriteClass.INTERIOR), out)

@@ -1,0 +1,180 @@
+# `engine/season/instruments.yaml` -- THE SINGLE OWNER OF THE FORMS AN INSTRUMENT MAY TAKE (v12 B32.01, B32.02; COL_A edits 1-2, SYN_A §1).
+#
+# THE CLAIM: AN INSTRUMENT IS JUST DEFINED PARAMETERS -- `arrangements.yaml`'s claim for a proceeding, one rung over. A `dispensation` minted by `issue` or
+# `covenant` may name one of these forms (`rosters.yaml: record_kinds.optional`, content key `form`; B32.05 writes it from the act's chosen `form`); the
+# form's clauses are read by `queries/world_q.py` (`instrument_of`, `clauses_binding`, `in_force`, `dues`, `breaches`) and `queries/person_q.py::kept`, which
+# store nothing. A clause forbids nothing and compels nothing: a `due` is an occasion the bound party may answer by his own act, a `forbears` a deed the
+# other party may hold against him.
+# THE COUNT is read by command, never written here: `python -c "from engine.season.data.instruments import INSTRUMENTS; print(len(INSTRUMENTS))"`.
+#
+# Read through `data/instruments.py`, THE ONE LOADER, in `data/arrangements.py`'s idiom: an unknown key, a missing key, a `kind` that is no deed kind
+# (`data/verbs.py::DEED_KINDS`), a `grantor_act` off `rosters.yaml: remit_acts`, a `made_by`, `by`, `to`, `over`, `every`, `term` or `lapse` off its set, and a
+# repeated id are each refused at load, naming the row.
+#
+# ROW KEYS, every one required:
+#   id           the form's name
+#   made_by      issue | covenant: the verb whose act mints an instrument of this form
+#   grantor_act  a `remit_acts` member the exercised seat's grant must carry for the form to be offered (`decision/options.py`'s form fan)
+#   term         seasons the instrument runs from its making, or null (it runs while its making stands: a covenant while both keep their word, a writ while
+#                its stages are unmatured) -- read by `world_q.in_force`
+#   lapse        reverts | stands: whether it still binds once its term has run -- read by `world_q.in_force`
+#   due          clauses the bound party performs:  {by: grantor | grantee, kind: <deed kind>, every: <seasons> | year | once, to: grantor_rung | grant_ground}
+#   forbears     clauses the bound party forbears:  {by: grantor | grantee, kind: <deed kind>, over: grant_ground | grantee}
+#   grade        assumption | ruled
+#   source       the research paragraph the row is shaped on (a provenance string, never a reason)
+# The sides: `grantor` is the instrument's maker, `grantee` each person its `to` names. The places: `grantor_rung` is the rung the instrument was drawn up at
+# (the exercised seat's, `loop/effects_information.py::_seat_rung`), `grant_ground` the place its `at` names (none for an act that declares none: such a
+# clause is owed nowhere), `grantee` the grantee himself. `year` is the length of `rosters.yaml: seasons_of_year`, never a literal here.
+#
+# ⚠ KEYS AND VALUES THE SOURCES NAME THAT ARE NOT HERE, AND WHY: a key lands WITH the reader that needs it (`data/arrangements.py`, B27.16's precedent; RULED
+# 2026-12-14: nothing ships inert). Not landed by B32.01-B32.05, each for want of a reader or a writer in this tree: `confers` (no act establishes the
+# conferred seat), `renewal`, `hardens`, `basis`, `record_kind`, `bearer`, `recites`; the clause values `addressee`, `named`, `named_rung` (no content key
+# names the person or rung they would read) and `grantee_rung`; the top-level `seeded:` (its minter is B32.08). The forms whose every clause needs one of
+# them (`warrant`, `avoidance`, `interdict`, `tithe`, `debt`) are not landed either.
+# [ASSUMPTION; medium; Jordan to correct; revert: delete this file, `data/instruments.py` and the `form` content key, and `issue` and `covenant` mint bare.]
+
+# THE VERBS WHOSE ACT MAY NAME NO FORM (v12 B32.05; COL_A edit 4, "plus the empty choice for `issue` (a bare decree)"): `decision/options.py::_form_fan` keeps the bare bag for
+# these beside one bag per form. A verb not listed always names a form (a covenant is the drawing-up of one). A subset of the `made_by` verbs, refused otherwise.
+bare: [issue]
+
+forms:
+  # ---- THE TEN OF `audits/15_INSTITUTIONS_COLONIAL.md` §4.3 (COL_A edit 1), as SYN_A §1 changes them, less the cells the header names. ----
+  - id:          homage
+    made_by:     covenant
+    grantor_act: issue
+    term:        null            # SYN_A: no term -- it runs for the two holders' lives
+    lapse:       reverts
+    due:
+      - {by: grantee, kind: transfer.made, every: once, to: grantor_rung}     # a relief to the lord's rung [ASSUMPTION: "at each succession of either seat" read as once a making; a succession re-makes it]
+    forbears:
+      - {by: grantor, kind: tenure.closed,     over: grantee}                 # the lord does not revoke the man
+      - {by: grantor, kind: rung.seized,       over: grantee}
+      - {by: grantor, kind: requisition.taken, over: grantee}
+    grade:       assumption
+    source:      "research/governance/political_hierarchy_standing.md:457-461; audits/15_INSTITUTIONS_COLONIAL.md §4.3"
+
+  - id:          land_grant
+    made_by:     issue
+    grantor_act: issue
+    term:        null
+    lapse:       reverts
+    due:
+      - {by: grantee, kind: rung.founded, every: once, to: grant_ground}      # a holding founded within the term, or the grant reverts
+    forbears:
+      - {by: grantor, kind: requisition.taken, over: grant_ground}
+    grade:       assumption
+    source:      ".audit/2026-07-09-comparative-governance-research/comparative_governance_research_v1.md:103; audits/15_INSTITUTIONS_COLONIAL.md §4.3"
+
+  - id:          march
+    made_by:     issue
+    grantor_act: issue
+    term:        null
+    lapse:       reverts
+    due:
+      - {by: grantee, kind: site.restored, every: year, to: grant_ground}     # the garrison kept in repair [ASSUMPTION: yearly]
+    forbears:
+      - {by: grantor, kind: case.opened, over: grantee}                       # no case opened over the warden's men
+    grade:       assumption
+    source:      "audits/15_INSTITUTIONS_COLONIAL.md §4.3 (the march)"
+
+  - id:          farm
+    made_by:     covenant
+    grantor_act: issue
+    term:        4
+    lapse:       reverts
+    due:
+      - {by: grantee, kind: transfer.made, every: once, to: grantor_rung}     # the advance
+      - {by: grantee, kind: transfer.made, every: 1,    to: grantor_rung}     # the rent, each season
+    forbears:
+      - {by: grantor, kind: requisition.taken, over: grant_ground}
+    grade:       assumption
+    source:      "audits/15_INSTITUTIONS_COLONIAL.md §4.3 (the farm)"
+
+  - id:          charter
+    made_by:     issue
+    grantor_act: issue
+    term:        null
+    lapse:       reverts
+    due:
+      - {by: grantee, kind: transfer.made, every: once, to: grantor_rung}     # the fee [ASSUMPTION: "at each succession of the grantor's seat" read as once a making]
+    forbears:
+      - {by: grantor, kind: tenure.closed, over: grantee}                     # `revoke`
+      - {by: grantor, kind: tenure.opened, over: grantee}                     # `confer` on the chartered seats
+    grade:       assumption
+    source:      "audits/15_INSTITUTIONS_COLONIAL.md §4.3 (the charter)"
+
+  - id:          staple
+    made_by:     issue
+    grantor_act: issue
+    term:        null
+    lapse:       reverts
+    due:
+      - {by: grantee, kind: transfer.made, every: year, to: grantor_rung}     # a rent each year
+    forbears:
+      - {by: grantor, kind: dispensation.issued, over: grant_ground}          # a second staple there
+    grade:       assumption
+    source:      "research/proactive_governance_scale_research_v1.md:123, :84; audits/15_INSTITUTIONS_COLONIAL.md §4.3"
+
+  - id:          immunity
+    made_by:     issue
+    grantor_act: issue
+    term:        null
+    lapse:       reverts
+    due:         []
+    forbears:
+      - {by: grantor, kind: requisition.taken, over: grant_ground}
+      - {by: grantor, kind: rung.seized,       over: grant_ground}            # `seize`
+      - {by: grantor, kind: case.opened,       over: grant_ground}            # `open_case`
+    grade:       assumption
+    source:      "audits/15_INSTITUTIONS_COLONIAL.md §4.3 (immunity)"
+
+  - id:          tribute
+    made_by:     covenant
+    grantor_act: issue
+    term:        null
+    lapse:       reverts
+    due:
+      - {by: grantee, kind: transfer.made, every: year, to: grantor_rung}     # each year; the `protected` variant's `march.declared` due is not authored (one row per form)
+    forbears:
+      - {by: grantor, kind: march.declared, over: grantee}
+    grade:       assumption
+    source:      "audits/15_INSTITUTIONS_COLONIAL.md §4.3 (tribute)"
+
+  - id:          wardship
+    made_by:     covenant
+    grantor_act: issue
+    term:        null
+    lapse:       reverts
+    due:
+      - {by: grantee, kind: residence.changed, every: once, to: grantor_rung}   # the ward goes to the grantor's settlement [ASSUMPTION: the grantor's rung read as his settlement]
+    forbears:
+      - {by: grantee, kind: residence.changed, over: grantee}                  # his return while it runs [ASSUMPTION: the ward read as the grantee]
+    grade:       assumption
+    source:      ".audit/2026-08-06-social-contest-three-lens-audit/sources/01_political_mechanics_primitives.md:502-506; audits/15_INSTITUTIONS_COLONIAL.md §4.3"
+
+  - id:          capitulation
+    made_by:     covenant
+    grantor_act: issue
+    term:        null
+    lapse:       reverts
+    due:
+      - {by: grantee, kind: place.surrendered, every: once, to: grant_ground}
+    forbears:
+      - {by: grantor, kind: rung.razed,        over: grant_ground}
+      - {by: grantor, kind: requisition.taken, over: grant_ground}
+    grade:       assumption
+    source:      "audits/15_INSTITUTIONS_COLONIAL.md §4.3 (capitulation)"
+
+  # ---- SYN_A §1 "Six rows added": the one whose every clause this tree can read. ----
+  - id:          commission
+    made_by:     issue
+    grantor_act: confer
+    term:        null            # the conferred hold's own term (FA-P3)
+    lapse:       reverts
+    due:
+      - {by: grantee, kind: record.given, every: year, to: grantor_rung}      # his books sent up yearly
+    forbears:
+      - {by: grantee, kind: exchange.made, over: grant_ground}                # no trade on his own account
+      - {by: grantee, kind: duty.taken,    over: grant_ground}                # no local oath
+    grade:       assumption
+    source:      "15_INSTITUTIONS_VENICE.md §1.7 (the rector's commission), §2.4 (the branch manager's contract)"

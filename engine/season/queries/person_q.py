@@ -45,6 +45,8 @@ from ..data import affiliations as _aff
 from ..data.fixtures import DEFAULT_FIXTURES
 from ..data.affiliations import AFFILIATION_CEILING, AFFILIATION_FLOOR, conviction_map, engagement
 from ..data.rosters import ERA_HELD, ERA_TROUBLED, ERA_UNKNOWN, ERA_VACANT, STANCE_MAX, STRIFE_KINDS, require_member, roster
+from ..data.rosters import FORM_KEY                          # v12 B32.03: the content key naming an instrument's form (`kept`)
+from ..data.instruments import INSTRUMENTS                   # v12 B32.01: the forms `kept` reads an instrument's clauses off
 from ..data.pursuits import _AXES, pursuit_cosine_axes, to_axes   # `_AXES`: the sorted axis order, owned once
 from ..data.requires import (
     CELL_STEMS, KNOWN_PERSON_CLAIM, OWN_STATE_STEMS, Observation, SHORTFALL_PREDICATE,
@@ -2694,6 +2696,61 @@ def suspicions(p: Person, admit=None) -> dict:
             (withheld if kind == COMPLIANCE_WITHHELD else given).setdefault(other, set()).add(when)
     return {o: max(0, len(withheld.get(o, ())) - len(given.get(o, set()) - withheld.get(o, set())))
             for o in sorted(set(given) | set(withheld))}
+
+
+def instrument_parties(content, maker) -> dict:
+    """WHO STANDS ON EACH SIDE OF AN INSTRUMENT SAYING `content` (v12 B32.04; COL_A edit 5): `grantor` its maker, `grantee` each person its addressee key names
+    (`addressees_of`). The one reading of a clause's `by:`, which `kept` and `queries/world_q.py::clauses_binding` both ask."""
+    return {"grantor": (maker,) if maker else (), "grantee": addressees_of(content)}
+
+
+def instrument_ground(over: str, content, maker=None) -> frozenset:
+    """THE IDS A CLAUSE'S PLACE NAMES (v12 B32.04; `instruments.yaml`'s header): `grant_ground` the place the content's `at` names, `grantee` each grantee, and
+    `grantor_rung` nothing here (it is the Record's rung, read world-side by `world_q.dues`). Empty where the content names none: such a clause is owed nowhere."""
+    if over == "grant_ground":
+        at = content.get("at") if isinstance(content, dict) else None
+        return frozenset({at}) if isinstance(at, str) else frozenset()
+    if over == "grantee":
+        return frozenset(addressees_of(content))
+    return frozenset()
+
+
+def kept(p: Person, content, maker, made, now: int) -> int:
+    """HOW WELL AN INSTRUMENT HAS BEEN KEPT, AS `p` READS IT (v12 B32.04; COL_A edit 6, `suspicions`' shape: a fold of his own claims, computed when read,
+    nothing written). `content` is the instrument's content as he holds it (his content claim's value, `content_said`, carrying the `form` it names); `maker`
+    and `made` (the tick of its making) are the World-side facts of its making, passed by the caller as `suspicions`' `admit` is.
+
+      * a `due` clause, for each party it binds and each period of `every` seasons that has ELAPSED since `made`: +1 where `p` holds a claim of that deed by
+        that party inside the period, -1 where he holds none. A `once` clause has one period that never elapses: +1 once he holds the deed, else 0;
+      * a `forbears` clause: -1 for each deed of its kind by the party it binds, from `made` on, that `p` SAW done over the clause's ground (his own firsthand
+        sighting of the doer acting on it, `_seen_index`' acted-on map) -- a claim alone does not say what the deed was done to, so a told breach is not
+        counted [ASSUMPTION; medium; Jordan to correct; revert: count every claim of the kind by the party].
+
+    A deed held from several origins is one deed (ED-IN-0322): the periods are counted, and a forborne deed is its `(when, lap)`. `0` for content naming no
+    form, an instrument with no making, or a form the registry does not hold. Two parties' readings of one instrument differ whenever news of a payment or a
+    breach reached one of them and not the other."""
+    form = INSTRUMENTS.get(content.get(FORM_KEY)) if isinstance(content, dict) else None
+    if form is None or made is None:
+        return 0
+    sides = instrument_parties(content, maker)
+    score = 0
+    for clause in form.due:
+        for party in sides[clause.by]:
+            held = {c.when for c in attributed_deeds(p.ledger, party) if c.predicate == clause.kind and c.when >= made}
+            if clause.every is None:
+                score += 1 if held else 0
+                continue
+            for k in range(max(0, now - made) // clause.every):
+                lo = made + k * clause.every
+                score += 1 if any(lo <= t < lo + clause.every for t in held) else -1
+    if form.forbears:
+        acted_on = _seen_index(p.ledger)[3]
+        for clause in form.forbears:
+            ground = instrument_ground(clause.over, content, maker)
+            for party in sides[clause.by]:
+                score -= len({(c.when, c.lap) for c in attributed_deeds(p.ledger, party) if c.predicate == clause.kind and c.when >= made
+                              and ground & {s for s, _ in acted_on.get((party, c.when, c.lap), ())}})
+    return score
 
 
 #: THE CONTENT KEY THAT SAYS WHAT A DOCUMENT IS ABOUT, PER RECORD KIND -- the key `rosters.yaml:
