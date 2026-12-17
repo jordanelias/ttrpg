@@ -183,9 +183,9 @@ def test_scene_decided_counts_equal_decision_spread():
         for _label, ref in DS.common_referents(w):
             q = DS.decision_question(ref)
             for stratum in DS.STRATA:                        # the common set is taken per stratum, as `--decisions` takes it
-                _handed, keyed, order = DS.common_set(w, ref, foldable, stratum)
+                _handed, keyed, order = DS.common_set(w, ref, foldable, stratum, DS.COMMON_QUORUM)
                 for pid in keyed:
-                    held[pid] = [keyed[pid][k] for k in order]
+                    held[pid] = [keyed[pid][k] for k in order if k in keyed[pid]]
                     p = w.persons[pid]
                     view = assemble(p, q, fx.get("view_k"), odds=believed_odds_query(w, p))
                     scenes = chooser(p, view, None, lambda: 99)
