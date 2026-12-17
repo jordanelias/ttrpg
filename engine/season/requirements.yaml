@@ -898,22 +898,15 @@ rows:
         expects: "every tie is between candidates of equal, nonzero choice score (`RANKING DISCRIMINATION`, the tie ordering, and `decision_spread --decisions`)"
         holds: "unread"
         reading:
-          tree: "8d32955b1365decae113b46aad793c82df1d62fe"
-          date: "2026-11-23"
-          seed: 0
-          seasons: "`decision_spread --decisions` at seeds 0 to 2: built realm, read at `tree:`; the RANKING EXCLUDES `line:` is R-06.a's `corpus_run --seasons 2` reading, taken at a9bbec8aff368d5fcdcf7254982f0df99ad04ae0 (not repeated)"
-          line: "  RANKING EXCLUDES         ['conceal', 'interview', 'sabotage', 'tend', 'train'] (no celled axis: declared `uncelled:` or all-`null`)"
+          tree: "8889fdac0b840361b9976d5185cda88a1c688992 (main's tip 85becc55a with the S-R08 close's test re-pick; `corpus_run` printed the same bytes at main b0266f15, tree 14b4c028e)"
+          date: "2026-12-17"
+          seed: "0 (`corpus_run`'s own); `decision_spread --decisions` at seeds 0, 1, 2"
+          seasons: "`corpus_run --seasons 2` (two seasons a case, 143 cases); `decision_spread --decisions` is a built realm, no season played, read after #754's instrument change"
+          line: "  RANKING DISCRIMINATION   4..12 (numerator) of 12..12 (denominator: candidates whose verb has >= 1 celled axis; 14..19 candidates in all) carry a nonzero pursuit score; the rest TIE and the tie is broken BY THE DRAW (U4/H-96), not by the verb's name"
           control: >-
-            `decision_spread --decisions` at seeds 0, 1, 2: `every candidate scores 0: 0 of 498 readings`
-            (no person is handed an all-zero field) and the draw's tops split tie 27, 25, 22 of 243, 233,
-            225. The five verbs under RANKING EXCLUDES carry a zero PURSUIT term only: their stance, fit,
-            aim and risk terms still score (`choose.py`: five terms), and `celled_verbs` (G-1) leaves such
-            candidates out of the tie test, so a tie between candidates of zero choice score is not
-            observed here
+            `corpus_run --seasons 2` exit 0. `decision_spread --decisions` at seeds 0, 1, 2 reads `the draw's 80 tops, split: tie 0, outvoted 80`, `89 tops: tie 0, outvoted 89` and `79 tops: tie 0, outvoted 79`, and `every candidate scores 0: 0 of 276 readings, 0 distinct persons` at each (the earlier reading, on an older instrument over 498 readings, split the tops tie 27, 25, 22 of 243, 233, 225)
           does_not_show: >-
-            which of the 27 tied tops are between zero-score candidates (the command prints the split, not
-            the score of each tied candidate), so `holds` stays `unread` (A-114: the batch writes the reading, not
-            the verdict); one seed of the corpus; BA1 landed no verb alignment cell
+            that a tie IN THE CORPUS is between candidates of equal, nonzero CHOICE score: `RANKING DISCRIMINATION` counts candidates by their PURSUIT score and says the rest tie there and are broken by the draw, so it does not read the choice score of a tied pair, and `holds` stays `unread` (A-114: the batch writes the reading, not the verdict); a built realm at tick 0 for `decision_spread`, which counts a tie among the draw's tops and not among every candidate; one seed of the corpus
       - id: R-08.b
         text: >-
           the choice is sampling, and the argmax is its zero-temperature control
@@ -923,17 +916,14 @@ rows:
         expects: "the test passes"
         holds: "yes"
         reading:
-          tree: "e075e511b (B05.64's tree, the game code B05.99 closes on; read with B05.99's test edits in the working tree)"
-          date: "2026-11-18"
+          tree: "8889fdac0b840361b9976d5185cda88a1c688992"
+          date: "2026-12-17"
           seed: "per test"
           seasons: "per test"
-          line: "1 passed, 2864 deselected in 4.48s"
-          control: "the argmax at zero temperature is the test's own second half, read by its assertions (the log holds pytest's closing line only)"
+          line: "1 passed, 4116 deselected in 12.10s"
+          control: "the argmax at zero temperature is the test's own second half, read by its assertions (the log holds pytest's closing line only); exit 0, `PYTHONHASHSEED=0`, `-p no:cacheprovider`"
           does_not_show: >-
-            that a played season chooses other than its top candidate (R-08.c); B05.99's re-read (IS-A §12.2's B05
-            row). On e075e511b itself the same argv stops at collection (two errors: `test_cr20_attributes.py` and
-            `test_cr96_opposed_by.py` import names B05.25 deleted), which B05.99's rewrite and deletion clear; run with
-            `-p no:cacheprovider` and `PYTHONHASHSEED=0` added
+            that a played season chooses other than its top candidate (R-08.c reads that); the same argv on the slate repair's parent was not re-run
       - id: R-08.c
         text: >-
           in play, some chosen acts were not the top-ranked candidate: the share of resolved acts
@@ -946,24 +936,15 @@ rows:
         expects: "not the top above 0 at the shipped temperature and 0 at temperature 0, at seeds 0, 1, 2"
         holds: "yes"
         reading:
-          tree: "9962cb71ae0779c720fff20ce1c1858cd9f86f29"
-          date: "2026-11-23"
+          tree: "8889fdac0b840361b9976d5185cda88a1c688992"
+          date: "2026-12-17"
           seed: "0, 1, 2"
           seasons: 1
-          line: "3 passed, 10 deselected in 64.02s (0:01:04)"
+          line: "3 passed, 10 deselected in 256.02s (0:04:16)"
           control: >-
-            the same test plays each seed at `choice_temperature` swept to 0 and asserts 0
-            deliberations chose other than the leading candidate, and that both arms deliberated
-            over a strict top; the printed line of `decision_spread --season --seed s` (one season,
-            `PYTHONHASHSEED=0`) reads `not the top candidate: 139 of 305` at seed 0, `156 of 307` at
-            seed 1 and `126 of 327` at seed 2 (0.456, 0.508, 0.385), deliberations with a strict top
-            and not resolved acts
+            the same test plays each seed at `choice_temperature` swept to 0 and asserts 0 deliberations chose other than the leading candidate, and that both arms deliberated over a strict top; exit 0, `PYTHONHASHSEED=0`, `-p no:cacheprovider`. The shipped temperature is 0.1: no value of H-96's grid is green on the repaired slate (H-1482), so the slate repair left it
           does_not_show: >-
-            one season a seed; the test's own counts are not printed in this log (pytest's closing
-            line only), and the printed line counts deliberations with a strict top, not resolved acts
-            (the unit the conjunct names), and prints no temperature-0 count (the test asserts it);
-            the share is a count above 0, not a size; run with `-p no:cacheprovider` `--timeout=600`
-            and `PYTHONHASHSEED=0` added
+            one season a seed; the test's own counts are not printed (pytest's closing line only), and the printed line of `decision_spread --season` counts deliberations with a strict top, not resolved acts
     blocks: [SC-01, IN-08, IN-18, IN-12]
     # spent/removed ids (v9 `_part2`, `blocks:` traces): W26 is SC-01's; H-62 re-scoped to IN-08, IN-18, IN-12 step 9
     needs_jordan: false
