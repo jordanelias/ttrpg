@@ -13,10 +13,11 @@ from __future__ import annotations
 
 from engine.dice_engine.dice_engine import DEGREE_LABEL, Degree
 
+from ..data.requires import Observation
 from ..data.rosters import RUNG_KINDS, SITE_KINDS
-from ..queries.world_q import made_id, may_ruin, works_target   # B12c.19: `made_id` is `queries/world_q.py`'s, the one owner of the made thing's id (`works_unmade` reads it too)
+from ..queries.world_q import PRICED_STEM, made_id, may_ruin, works_target   # B12c.19: `made_id` is `queries/world_q.py`'s, the one owner of the made thing's id (`works_unmade` reads it too)
 from ..state.carriers import Rung, Site, Tenure
-from ..state.gate import NO_CHANGE, Change, Subject
+from ..state.gate import NO_CHANGE, Change, Subject, declined
 from ..state.ids import H
 from ..state.world import rung_kind_ascends
 from ..trace_log import TRACE
@@ -82,7 +83,7 @@ def _cost(w: "World", rec, plan: str, res: "Resolution | None", verb: str, *, ca
     ⚠ NOT A TYPED CELL: the threshold is `works_cost[plan]` read off the works' CONTENT and the
     store is the works' RUNG, neither of which a `requires_forms` stem reaches from `subject`; so it
     is the effect's decline, as strict ascent is (`_eff_move`'s precedent)."""
-    price = (w.fixtures.get("works_cost") or {}).get(plan)
+    price = _price_of(w, plan)
     payer = w.rungs.get(rec.rung)
     band = None if res is None else res.degree
     why, owed = None, None
@@ -119,6 +120,11 @@ def _cost(w: "World", rec, plan: str, res: "Resolution | None", verb: str, *, ca
                                      "raise it and leave the store negative (matter from nowhere)"])
         return None
     return payer, owed, band
+
+
+def _price_of(w: "World", plan: str):
+    """`rosters.yaml: works_cost[plan]` through the fixture (`H-166`'s sweep reaches it): the plan's price, or `None`/`{}` where no row prices it. `_cost` and `_eff_found`'s refusal read it here."""
+    return (w.fixtures.get("works_cost") or {}).get(plan)
 
 
 def _outlay(w: "World", verb: str, band, price: dict, carries: bool):
@@ -211,7 +217,8 @@ def _eff_found(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
             f"{parent.kind} {parent.id!r}")
     paid = _cost(w, rec, plan, res, a.verb, carries=True)
     if paid is None:
-        return NO_CHANGE
+        # S-R04.c6.01: an UNPRICED plan says so on the refusal's Event (`_cost` gives its reason to the trace alone); a priced plan whose rung cannot pay is the Event's other reads.
+        return NO_CHANGE if _price_of(w, plan) else declined(Observation(rec.id, PRICED_STEM, False))
     payer, owed, band = paid
     if band == _FAILURE:
         # B12c.21: A LOST FOUNDING (or a `Partial` its rung could not meet, `_cost`): nothing is minted, the `Failure` share of the stake

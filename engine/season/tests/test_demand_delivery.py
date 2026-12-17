@@ -80,10 +80,8 @@ def _no_spoilage(monkeypatch):
     monkeypatch.setitem(DEFAULT_FIXTURES._v, "labour_mode", "off")
     from engine.season.loop import resolve as _resolve_mod      # `transfer` is a drawn row (B12c.12): this file reads what a claim-sourced transfer carries and conserves, not the draw, so a Success is planted
     monkeypatch.setattr(_resolve_mod, "degree_of", lambda *a, **k: "Success")
-    # B12c.34: MATTER's season report (`stock_report`, shipped `season`) deposits `stores:` claims into the seats over a larder; the transfers this file plants are formed on the shortfall
-    # claim alone, so the report is pinned to its control, `crossing`, on the default and on the x1 arm (a copy made at import, `_v` not shared with the default's)
-    for fx in (DEFAULT_FIXTURES, X1_FIXTURES):
-        monkeypatch.setitem(fx._v, "stock_report", "crossing")
+    # B11F1.09: a `transfer` forms only from a rung his own ledger holds a positive `stores:<kind>` claim of, and MATTER's season report (`stock_report`, shipped `season`) is what deposits it into the seat over
+    # a larder; so this file runs at the shipped arm and no longer pins the control `crossing` (which deposits one only on a crossing)
 
 
 def _want(weight: int, fixtures=DEFAULT_FIXTURES) -> dict:
@@ -269,7 +267,7 @@ def test_19d_the_none_arm_deposits_no_shortfall():
     assert _shortfalls(w.log), "the record was still made; only its deposit is the arm's"
 
 
-def test_19d_an_acts_reads_still_reach_only_its_actor():
+def test_19d_an_acts_reads_still_reach_only_its_actor(monkeypatch):
     """THE ACTORLESS CLAUSE DID NOT WIDEN AN ACT'S DEPOSIT. A clerk standing in the granary witnesses
     the steward's `transfer.made` (`co_located`) and must NOT receive the fold's reads, which are the
     steward's (`H-122`'s `actor` arm). The same clerk DOES receive what MATTER read at his own
@@ -278,7 +276,11 @@ def test_19d_an_acts_reads_still_reach_only_its_actor():
     w.persons["p_clerk"] = Person("p_clerk", "a clerk")
     w.rungs["p_clerk"] = Rung("p_clerk", "person")
     w.add_tenure(Tenure("t_clerk_in", "p_clerk", S.GRANARY, "contain", 0))
+    # B11F1.09: this clause reads the stock claims the ACT's fold deposited, so MATTER's season report (shipped `season`, which every witness at the granary receives) is held to its control `crossing`,
+    # and the steward is given the claim of his own granary a `transfer` now forms from
+    monkeypatch.setitem(DEFAULT_FIXTURES._v, "stock_report", "crossing")
     d = _season(w)
+    w.persons[S.STEWARD].ledger.append(Claim("c_b11f109", S.STEWARD, S.GRANARY, "stores:grain", 500, w.tick, "firsthand", 100, "own"))
     real = _chooser(w)
     only_steward = lambda p, v, s, b: real(p, v, s, b) if p.id == S.STEWARD else []
     q = S.shortfall_question(w, S.STEWARD)
@@ -377,6 +379,7 @@ def test_19d_the_shortfall_question_forms_the_transfer_the_claim_describes_and_i
     w = S.build()
     _season(w)
     st = w.persons[S.STEWARD]
+    st.ledger.append(Claim("c_b11f109", S.STEWARD, S.GRANARY, "stores:grain", 500, w.tick, "firsthand", 100, "own"))   # B11F1.09: his own granary holds more than the shortfall asks (the report's 72 is short of 95, a known-short source declines)
     by_id = {c.id: c for c in st.ledger}
     qs = world_q.questions_for(w, st)
     shortfall_qs = [q for q in qs if str(by_id[q.about].predicate).startswith(

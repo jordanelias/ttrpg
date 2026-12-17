@@ -2,7 +2,7 @@
 
 Six parts, each read here through the code that carries it:
   (1) `rosters.yaml: violence_contexts` -- a person-side formation decline: `fight` forms on a subject only where the actor
-      holds a context against him (`decision/options.py::violence_context_of`: war, crime, duel, defence);
+      holds a context against him (`decision/options.py::violence_context_of`: war, crime, duel, defence, enmity (B37.13));
   (2) `fight`'s alignment cells -0.3 on all seven axes, `accept` takes `fight`'s, `challenge` keeps its own;
   (3) the grudge's bound: `decision/choose.py::stance_term` reads `Fixtures hostile_stance_gain` on a violent opponent row;
   (4) a computed duel is fought to `blood` (`rosters.yaml: duel_terms`' `accept` line), and `challenge` asks a DISPUTE
@@ -29,7 +29,7 @@ from ..data import verbs as V
 from ..data.cast import MEMBER_BAND, loyalty_in_band
 from ..data.fixtures import DEFAULT_FIXTURES
 from ..data.requires import WORLD_ONLY_STEMS, AllOf, TypedRequires
-from ..data.rosters import PURSUIT_AXES, roster_map
+from ..data.rosters import PURSUIT_AXES, SUCCESSIONS, roster_map
 from ..decision import choose as CH
 from ..decision import options as O
 from ..decision.options import opening_set
@@ -45,7 +45,7 @@ from ..seam.wrappers import combat
 from ..data.matrix import WriteClass
 from ..loop.driver import SeasonDriver, mint_token
 from ..state import gate
-from ..state.carriers import Act, Claim, Proposition, Question, Tenure, View
+from ..state.carriers import DETERMINED_BY, Act, Claim, Proposition, Question, Tenure, View
 
 A, B = "p_mid", "p_low"          # `probes.tiny_world`: both at the hearth `Hh`
 CARDINALS = {"off_cardinal_fortitude", "off_cardinal_justice", "off_cardinal_prudence", "off_cardinal_temperance"}
@@ -388,3 +388,348 @@ def test_the_build_moves_under_the_item_so_its_revert_is_not_vacuous(monkeypatch
     shipped = build_realm(0).content_hash()
     revert_cr87(monkeypatch)
     assert build_realm(0).content_hash() != shipped
+
+
+# ------------------------------------------------------------------------------------------------
+# B37.11 (HAP_C edit 7): ONE ROSTER OF WHO GUARDS A PLACE
+
+
+def test_guard_weight_is_the_sum_over_guards_at():
+    """`world_q.guards_at` is the one roster `guard_weight` sums (the value `sigma.py`'s `watch` term reads): on the guarded
+    realm, at every rung, the weight is the summed `Person.weight` over the roster, nobody is listed twice, and the roster
+    runs in `gate.sworn_to`'s order (the present seats in `w.tenures` order, each seat's oaths as `sworn_to` returns them).
+    The shipped realm stands one guard at each guarded rung, so the court is given more on top of it: a second swearer
+    to the Duchess's seat (after her guard), the guard sworn also to the Princess's seat (a present seat earlier in hold
+    order), and a sentenced man (an imposed `oblige`, no oath).
+    FALSIFIER: a person counted twice, or an order other than `sworn_to`'s, reads red."""
+    w = build_realm(0, guards=True)
+    court, guard = "b_s_001_court", "cohort_guard_off_duchess_hafenmark"
+    w.add_tenure(Tenure("t_b3711_sworn", "p_npc_083", "off_duchess_hafenmark", "oblige", 0))
+    w.add_tenure(Tenure("t_b3711_twice", guard, "off_princess", "oblige", 0))
+    w.add_tenure(Tenure("t_b3711_sentenced", "p_npc_085", "off_duchess_hafenmark", "oblige", 0,
+                        payload={DETERMINED_BY: "a_b3711"}))
+    assert world_q.guards_at(w, court) == [guard, "p_npc_083"]
+    assert world_q.guard_weight(w, court) == w.persons[guard].weight + w.persons["p_npc_083"].weight
+    # THE ATTACKER'S OWN SEAT: against the Duchess, a man sworn only to her seat is her retainer, not a guard; her guard stays on
+    # the roster by his second oath, standing for the Princess's seat. FALSIFIER: walk `besides`'s own seats and p_npc_083 is listed.
+    duchess = next(t.subject for t in w.tenures if t.kind == "hold" and t.live and t.object == "off_duchess_hafenmark")
+    assert world_q.guards_at(w, court, besides=duchess) == [guard]
+    assert world_q.guard_post(w, court, guard, besides=duchess) == "off_princess"
+    checked = 0
+    for r in w.rungs:
+        guards = world_q.guards_at(w, r)
+        assert world_q.guard_weight(w, r) == sum(w.persons[p].weight for p in guards)
+        assert len(guards) == len(set(guards))
+        if not guards:
+            continue
+        here = set(world_q.presence(w, r))
+        seats = list(dict.fromkeys(t.object for t in w.tenures
+                                   if t.kind == "hold" and t.live and t.subject in here and t.object in w.offices))
+        walk = [t.subject for s in seats for t in gate.sworn_to(w, s)]
+        first = [walk.index(p) for p in guards]
+        assert first == sorted(first)
+        checked += 1
+    assert checked >= 1
+
+
+# ------------------------------------------------------------------------------------------------
+# B37.13 (HAP_C edits 1, 2, 3, 5; A-16): THE `enmity` CONTEXT -- A REASON JOINED TO HOSTILITY
+
+
+def _reachable_floor(monkeypatch, floor: float = -0.5) -> None:
+    """`Fixtures enmity_floor` planted at `floor` (independent of the shipped value, B98.50's -0.08): `tiny_world`'s
+    fixtures are `DEFAULT_FIXTURES`, which `opening_set` hands the reader."""
+    monkeypatch.setitem(DEFAULT_FIXTURES._v, "enmity_floor", floor)
+
+
+def _enmity_fights(w, q) -> list:
+    return [c for c in _fights(w, q) if c.operands.get(O.CONTEXT_KEY) == "enmity"]
+
+
+def _dispute(w) -> None:
+    """A wrong B did A, by A's own pursuits (`test_the_dispute_is_a_world_only_stem_answered_off_the_actors_own_judgement`'s deed)."""
+    p = w.persons[A]
+    p.ledger.append(Claim("c_b3713_deed", A, B, "fight.declared", True, 0, "firsthand", 100, "own"))
+    p.pursuits = {"liberty": 1.0}
+
+
+def test_enmity_forms_only_with_both_conjuncts(monkeypatch):
+    """A dispute joined to a hostile stance at or below the floor forms `fight` on its subject under `enmity`; the dispute alone,
+    the hostile stance alone, and a stance above the floor each form none. At the control floor (-2.0, the revert) the same man forms none.
+    FALSIFIER: drop either conjunct from the reader and the matching negative arm reads red."""
+    w = P.tiny_world()
+    _dispute(w)
+    assert person_q.holds_dispute(w.persons[A], B)
+    _reachable_floor(monkeypatch)
+    assert not _fights(w, _q()), "a dispute with no hostile stance is no enmity"
+    _grudge(w, valence=-1, weight=4)                                  # -4 of STANCE_MAX 25: above the planted -0.5
+    assert not _fights(w, _q()), "a hostile stance above the floor is no enmity"
+    _grudge(w, valence=-5, weight=5)                                  # the rows sum below the floor
+    assert len(_enmity_fights(w, _q())) == 1
+    _reachable_floor(monkeypatch, -2.0)
+    assert not _fights(w, _q()), "the control: at -2.0 no stance reaches the floor, so a dispute and a grudge form nothing"
+    w2 = P.tiny_world()
+    _grudge(w2, valence=-5, weight=5)
+    assert person_q.held_against(w2.persons[A], B) and not person_q.holds_dispute(w2.persons[A], B)
+    assert not _fights(w2, _q()), "a hostile stance with no reason is no enmity"
+
+
+def _rival(w) -> None:
+    """A holds one of the titles that may claim a seat (`SUCCESSIONS`' list form, its last listed title), and his own ledger
+    names B holding the seat (`person_q.holders_named`)."""
+    seat = next(s for s, titles in SUCCESSIONS.items() if len(titles) > 1)
+    w.add_tenure(Tenure("t_b3713_title", A, SUCCESSIONS[seat][-1], "hold", since=0))
+    led = w.persons[A].ledger
+    led.append(Claim("c_b3713_seat", A, seat, "tenure.opened", True, 0, "firsthand", 100, "own"))
+    led.append(Claim("c_b3713_holder", A, B, "tenure.opened", True, 0, "firsthand", 100, "own"))
+    assert person_q.holders_named(led, seat) == (B,)
+
+
+def test_rival_title_holder_with_hostile_stance_forms_it(monkeypatch):
+    """A man holding a title that may claim the seat his ledger names B holding, hostile to B at or below the floor, forms `fight`
+    on B under `enmity` with no dispute; the same man with no stance row toward B forms none."""
+    _reachable_floor(monkeypatch)
+    w = P.tiny_world()
+    _rival(w)
+    assert not person_q.holds_dispute(w.persons[A], B)
+    assert not _fights(w, _q()), "a rival with no hostile stance is no enmity"
+    _grudge(w, valence=-5, weight=5)
+    assert len(_enmity_fights(w, _q())) == 1
+
+
+# ------------------------------------------------------------------------------------------------
+# B37.14 (HAP_C edits 4, 6; A-16, A-96): GETTING TO THE TARGET IS A DRAW; A FAILURE FORMS THE GUARD'S CAPTURE
+
+
+_TARGET_SEAT = "off_king"
+
+
+def _guarded(guard_ob: str = "routine"):
+    """The guarded realm (`build_realm(0)`, its guard cohorts seated) at `guard_ob`, with an individual from elsewhere planted where
+    the King stands, and a driver built (the registrar fills the roll's entry) with its tick-0 MATTER run. Returns
+    `(w, d, attacker, king, place)`."""
+    w = build_realm(0, guards=True, fixtures=DEFAULT_FIXTURES.sweep("guard_ob", guard_ob))
+    king = next(t.subject for t in w.tenures if t.kind == "hold" and t.live and t.object == _TARGET_SEAT)
+    place = world_q.place_of(w, king)
+    attacker = next(p.id for p in w.persons.values()
+                    if p.weight == 1 and p.id != king and world_q.place_of(w, p.id) != place)
+    for t in w.tenures:
+        if t.kind == "contain" and t.subject == attacker and t.live:
+            t.until = 0
+    w.add_tenure(Tenure("t_b3714_at", attacker, place, "contain", since=0))
+    w.discard_caches()
+    assert world_q.place_of(w, attacker) == place and world_q.guard_weight(w, place) > 0
+    d = SeasonDriver(w)
+    d.matter(mint_token(w, WriteClass.MATTER), [])
+    return w, d, attacker, king, place
+
+
+def _attack(i, attacker: str, king: str) -> Act:
+    return Act(id=f"b3714_{i}", actor=attacker, verb="fight", payload={"subject": king, O.CONTEXT_KEY: "enmity"})
+
+
+def _band_of(w, a: Act, place: str) -> str:
+    """The band the act's keyed access draw lands at, read through the one roll (`sigma.access_margin`) on the world as it stands."""
+    from engine.dice_engine.dice_engine import DEGREE_LABEL, degree_from_net
+    from ..seam.wrappers.sigma import access_margin
+    from ..state.ids import draw_factory
+    m = access_margin(w, a.actor, place, draw_factory(w.world_seed, lambda: w.tick)(a.actor, f"access:{a.id}"))
+    return DEGREE_LABEL[degree_from_net(m.net, m.ob)]
+
+
+def _encounter(w, d, a: Act) -> list:
+    """RESOLVE (the fight is declared) then ENCOUNTER, logged as a season logs them."""
+    from ..data.matrix import Step
+    depth = w.fixtures.get("contest_max_depth")
+    w.step, w.frozen = Step.RESOLVE, False
+    out = d.resolve(mint_token(w, WriteClass.ACTS), [a], depth)
+    out = out + d.encounter(mint_token(w, WriteClass.ACTS), out, depth)
+    w.log.extend(out)
+    return out
+
+
+def test_access_roll_has_three_outcomes_at_200_attempts(monkeypatch):
+    """200 keyed attacks under `enmity` on the King at his guarded place, each through ENCOUNTER's access site: the draw lands Failure,
+    Partial and a reaching band (Success or Overwhelming), and each Failure, and only a Failure, ends its act with `fight.stopped`.
+    With the guard's oath ended (`guard_weight` 0) the same attacks take no draw.
+    FALSIFIER: remove the access roll and no attempt shows `fight.stopped`."""
+    from ..loop import encounter as E
+    w, d, attacker, king, place = _guarded()
+    bands, drawn = [], []
+    real = E.access_margin
+    monkeypatch.setattr(E, "access_margin", lambda *a, **k: drawn.append(1) or real(*a, **k))
+    w.step, w.frozen = E.Step.ENCOUNTER, False
+    token, row = mint_token(w, WriteClass.ACTS), V.VERB_TABLE["fight"]
+    for i in range(200):
+        a = _attack(i, attacker, king)
+        bands.append(_band_of(w, a, place))
+        w.acts.append(a)
+        out = E._access(d, w, token, a, row)
+        assert ([e.kind for e in out if e.kind == "fight.stopped"] == ["fight.stopped"]) == (bands[-1] == "Failure")
+    assert len(drawn) == 200
+    assert {"Failure", "Partial"} <= set(bands) and {"Success", "Overwhelming"} & set(bands)
+    for t in w.tenures:
+        if t.kind == "oblige" and t.live and t.subject in world_q.guards_at(w, place):
+            t.until = w.tick
+    w.discard_caches()
+    assert world_q.guard_weight(w, place) == 0
+    checked = 0
+    for i in range(200, 220):
+        a = _attack(i, attacker, king)
+        w.acts.append(a)
+        assert E._access(d, w, token, a, row) == []
+        checked += 1
+    assert checked == 20 and len(drawn) == 200, "an unguarded place took a draw"
+
+
+def _scan(w, attacker, king, place, want) -> Act:
+    """The first keyed attack whose access draw lands in `want` (the draw is the act's own key, so it is read before the act runs)."""
+    for i in range(400):
+        a = _attack(i, attacker, king)
+        if _band_of(w, a, place) in want:
+            return a
+    raise AssertionError(f"no attack in 400 drew {want}")
+
+
+def test_failure_forms_the_guards_capture_on_the_attacker(monkeypatch):
+    """`HAP_C` "Gate": at the hardest `guard_ob` the first attack whose keyed draw is a Failure is stopped -- (a) `fight.stopped`
+    for his act; (b) he is detained, his one live `detain` running to the seat the first of `guards_at` guards there, and
+    `person.captured` emitted; (c) the formed act's actor is that guard; (d, e) no wound and no death, his own fight writing no
+    `body` or `exists`; (f) after WITNESS the guard holds a claim of `fight.stopped`; (g) `may_warrant` is False for that guard,
+    and the gate's basis for the opened edge is `detention` with `stopped={attacker}`; (h) `person.captured` cites the formed act, then
+    the failed one (`04` PART D row 52). SWORN-ATTACKER ARM: an attacker sworn to a seat present there, listed first by `guards_at`, is
+    caught by the next guard and detained to his seat. WARRANT ARM: a guard holding another court's warrant on the attacker still
+    detains him to `via` (the seat `detention` reaches).
+    CONTRARY ARM: the guard's oath ended before the draw: no `fight.stopped`, no custody, the scene fought.
+    CONTROL ARM: the easiest `guard_ob` and an attack whose draw reaches him: no `fight.stopped`, no custody, the scene fought,
+    the opener carrying `surprise_level`. PARTIAL ARM: an attack whose draw lands Partial reaches him seen coming: the scene is
+    fought and the opener carries no edge (`opener_edge` `None`).
+    FALSIFIERS: remove the formed `capture`, or the gate's `detention` clause, and (b) fails; drop the Partial's `SEEN_COMING_KEY`
+    (`encounter._access`) or its reading (`combat.resolve`) and the Partial arm carries the edge; `_fold` citing no `formed` cause fails
+    (a) and (h); `guards_at` without `besides` in `_access` leaves the sworn attacker capturing himself (no `person.captured`); the
+    stopped man's custody read off the warrant sends it to the other court, `capture.refused`."""
+    edges = []
+    real = combat.combat_input
+    monkeypatch.setattr(combat, "combat_input", lambda *a, **k: (lambda inp: edges.append(inp.opener_edge) or inp)(real(*a, **k)))
+    w, d, attacker, king, place = _guarded("hard")
+    guard = world_q.guards_at(w, place)[0]
+    via = world_q.guard_post(w, place, guard)
+    body = (w.persons[attacker].body, w.persons[king].body)
+    a = _scan(w, attacker, king, place, {"Failure"})
+    out = _encounter(w, d, a)
+    kinds = [e.kind for e in out]
+    assert [e.kind for e in out if a.id in e.causes and e.kind != "fight.declared"] == ["fight.stopped", "person.captured"]   # (a), (e)
+    detains = [t for t in w.tenures if t.kind == "detain" and t.subject == attacker and t.live]
+    assert world_q.restrained(w, attacker, "detain") and [t.object for t in detains] == [via]                  # (b)
+    captured = [e for e in out if e.kind == "person.captured"]
+    assert len(captured) == 1
+    formed = w.acts.get(captured[0].causes[0])
+    assert formed.actor == guard and formed.verb == "capture" and formed.via == via                           # (c)
+    assert captured[0].causes[:2] == [formed.id, a.id]                                                      # (h)
+    assert (w.persons[attacker].body, w.persons[king].body) == body                                         # (d)
+    assert not {"person.died", "body.changed", "contest.undecided"} & set(kinds)                              # (e)
+    d.witness(mint_token(w, WriteClass.INTERIOR), out)
+    assert any(c.predicate == "fight.stopped" for c in w.persons[guard].ledger)                              # (f)
+    assert not gate.may_warrant(w, guard, via, attacker)                                                    # (g)
+    assert gate.tenure_write_basis(w, detains[0], None, guard, via, frozenset(), stopped=frozenset({attacker})) == gate.DETENTION
+    assert gate.tenure_write_basis(w, detains[0], None, guard, via, frozenset()) is None
+    # THE SWORN-ATTACKER ARM: the attacker sworn to a seat whose holder stands there and whose hold edge runs before the King's, so the
+    # roster lists him first. He is no guard against himself: the capture is the King's guard's, and he is detained to that guard's seat.
+    w, d, attacker, king, place = _guarded("hard")
+    holder, seat = next((t.subject, t.object) for t in w.tenures if t.kind == "hold" and t.live and t.object in w.offices
+                        and t.subject not in (king, attacker) and w.persons[t.subject].weight == 1)
+    for t in w.tenures:
+        if t.kind == "contain" and t.subject == holder and t.live:
+            t.until = 0
+    w.add_tenure(Tenure("t_b3714_holder_at", holder, place, "contain", since=0))
+    w.add_tenure(Tenure("t_b3714_attacker_sworn", attacker, seat, "oblige", since=0))
+    w.discard_caches()
+    assert world_q.guards_at(w, place) == [attacker, guard] and world_q.guards_at(w, place, besides=attacker) == [guard]
+    a = _scan(w, attacker, king, place, {"Failure"})
+    out = _encounter(w, d, a)
+    captured = [e for e in out if e.kind == "person.captured"]
+    assert len(captured) == 1 and w.acts.get(captured[0].causes[0]).actor == guard
+    assert [t.object for t in w.tenures if t.kind == "detain" and t.subject == attacker and t.live] == [via]
+    # THE WARRANT ARM: the guard holds a warrant naming the attacker that another seat issued (its holder could close the custody). The
+    # stopped man is still held for `via`, the one seat the gate's `detention` basis reaches, not for the warrant's court.
+    from ..loop.effects_information import _may_close_custody, _warrant_custody_seat
+    from ..state.carriers import Record
+    w, d, attacker, king, place = _guarded("hard")
+    court = next(s for s in sorted(w.offices) if s != via and _may_close_custody(w, s, attacker))
+    w.records["rec_b3714_w"] = Record("rec_b3714_w", place, "dispensation", subject_matter={"terms": attacker, "to": (guard,), "at": None, "force": None})
+    w.add_tenure(Tenure("t_b3714_w_held", guard, "rec_b3714_w", "hold", since=0))
+    monkeypatch.setattr(world_q, "_creating_act", lambda _w, rid: Act(id="x", actor=king, verb="issue", via=court) if rid == "rec_b3714_w" else None)
+    w.discard_caches()
+    assert _warrant_custody_seat(w, guard, attacker) == court != via
+    out = _encounter(w, d, _scan(w, attacker, king, place, {"Failure"}))
+    assert [e.kind for e in out if e.kind in ("person.captured", "capture.refused")] == ["person.captured"]
+    assert [t.object for t in w.tenures if t.kind == "detain" and t.subject == attacker and t.live] == [via]
+    # THE CONTRARY ARM: no guard, no draw, no capture -- the scene is fought.
+    w, d, attacker, king, place = _guarded("hard")
+    for t in w.tenures:
+        if t.kind == "oblige" and t.live and t.subject in world_q.guards_at(w, place):
+            t.until = w.tick
+    w.discard_caches()
+    out = _encounter(w, d, _attack(0, attacker, king))
+    assert "fight.stopped" not in [e.kind for e in out] and not world_q.restrained(w, attacker, "detain")
+    assert {e.kind for e in out} & set(V.VERB_TABLE["fight"].emits) - {"fight.declared"}
+    # THE CONTROL ARM: the draw reaches him -- the scene is fought as `fight`.
+    w, d, attacker, king, place = _guarded("plain")
+    a = _scan(w, attacker, king, place, {"Success", "Overwhelming"})
+    edges.clear()
+    out = _encounter(w, d, a)
+    checked = 0
+    assert not {"fight.stopped", "person.captured"} & {e.kind for e in out}
+    assert not world_q.restrained(w, attacker, "detain")
+    checked += bool({e.kind for e in out if a.id in e.causes} & set(V.VERB_TABLE["fight"].emits) - {"fight.declared"})
+    assert checked >= 1, "the reached attack fought no scene"
+    level = w.fixtures.get("surprise_level")
+    assert level is not None and edges and set(edges) == {level}, (level, edges)     # reached unseen: the opener's edge stands
+    # THE PARTIAL ARM: reached, seen coming -- the scene is fought, and the target fights at no disadvantage.
+    w, d, attacker, king, place = _guarded("plain")
+    a = _scan(w, attacker, king, place, {"Partial"})
+    edges.clear()
+    out = _encounter(w, d, a)
+    assert not {"fight.stopped", "person.captured"} & {e.kind for e in out}
+    assert {e.kind for e in out if a.id in e.causes} & set(V.VERB_TABLE["fight"].emits) - {"fight.declared"}
+    assert edges and set(edges) == {None}, edges
+
+
+# THE SHIPPED `enmity_floor` (B98.50, H-1321; `HAP_C` "Gate", A-16): the band is read on the shipped realm (`build_realm(seed)`,
+# `REALM_FIXTURES`) at the shipped floor, so a flip of either is what these two tests observe.
+BAND_SEEDS, BAND_SEASONS = tuple(range(8)), 2
+_BAND: dict = {}
+
+
+def _band_run(seed: int) -> tuple:
+    """One shipped realm at the shipped floor, two seasons (A-114), once per seed: (fights formed under `enmity` that were attempted,
+    the seat-holders at build who died in season 0)."""
+    if seed not in _BAND:
+        from ..harness import populated
+        w = build_realm(seed)
+        t0 = w.tick
+        seated = {t.subject for t in w.tenures if t.kind == "hold" and t.live and t.object in w.offices}
+        populated.run(BAND_SEASONS, seed, w=w)
+        tried = sum(1 for a in w.acts if a.verb == "fight" and combat.context_of(a) == "enmity")
+        died = sorted({c.subject for e in w.log if e.kind == "person.died" and e.emitted_at == t0
+                       for c in e.changes if c.subject in seated})
+        _BAND[seed] = (tried, died)
+    return _BAND[seed]
+
+
+@pytest.mark.slow
+def test_realm_band_between_zero_and_one_attempt_per_seed_season():
+    """`HAP_C` "Gate", the realm arm (seeds 0-7, two seasons, A-114), at the shipped floor: the count of `fight` attempted under
+    `enmity` is read per seed, and the band holds -- fewer than one attempt per seed-season on average, more than zero across the
+    eight seeds. READ at B98.50 (floor -0.08): per seed `[1, 0, 0, 0, 0, 0, 0, 0]`; at -0.12 every seed reads 0. Zero means the
+    context is dead at this floor; one a season means the old regicide has returned."""
+    counts = [_band_run(s)[0] for s in BAND_SEEDS]
+    assert len(counts) == 8
+    assert 0 < sum(counts) < len(BAND_SEEDS) * BAND_SEASONS, counts
+
+
+@pytest.mark.slow
+def test_no_seat_holder_dies_in_season_zero():
+    """At the same shipped floor and the same eight seeds, no person holding a seat at build dies in season 0."""
+    died = {s: _band_run(s)[1] for s in BAND_SEEDS}
+    assert len(died) == 8 and not any(died.values()), died

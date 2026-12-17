@@ -354,5 +354,10 @@ CFG = dict(
   # ── B18.07 (`03_PC_loadout_and_carry` item 3): a fighter short of what he carries closes more slowly, close_rate x 1/(1 + K*short),
   # `short` the Strength points he is under the carry demand (`PersonalCombatInput.short`, read through `combatant.short`). 0.0 is the control: the
   # factor is exactly 1.0 and a fight moves not at all. The stamina half of the penalty has no coefficient (ACT_WEIGHT/D_WT, as the harness's). [SIM-CALIBRATE]
-  CARRY_CLOSE_K=0.0,
+  # B98.38: chosen on the workbench over the grid .02, .05, .1, .15, .2, .3 (LAPSE_K's, less its control), heavy armour (the one tier a Strength-4
+  # spearman is short in), 1,000 position-swapped fights per cell, the close read against a guandao (a spear mirror starts closed): RULE, the smallest
+  # K at which a Strength-4 spearman carrying an arming sword takes more first-engagement approach beats to close than the same spearman without
+  # one, by more than the upper end of the disjoint-seed control's 95% interval, while the Strength-7 pair stays inside that band.
+  # [ASSUMPTION; medium; Jordan to correct; revert: re-measure via calibrate_mb_contact.py + export]
+  CARRY_CLOSE_K=0.05,
 )

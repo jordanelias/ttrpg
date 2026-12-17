@@ -219,6 +219,38 @@ def test_a_needy_stamp_on_the_givers_own_rung_forms_no_transfer(monkeypatch):
     assert sorted((c.operands["from"], c.operands["to"]) for c in form()) == [(S.GRANARY, S.GRANARY), (S.GRANARY, S.HUNGRY)]
 
 
+def test_a_computed_transfer_names_a_rung_recipient_and_a_stocked_source():
+    """B11F1.09. FORMATION: the steward is stamped `Needy` on the hungry town; the rung he gives from must be one his OWN ledger holds a positive `stores:<kind>` claim of (`kind` read off the newest
+    shortfall claim about the town), else no candidate. FALSIFIER: with his claims about the granary struck out the candidate still formed before the edit (an empty source the fold then refused, `transfer.refused`).
+    CONTROL: with a positive claim planted, or a claim at 0 replaced by a positive one, it forms as before. THE GAME: every `transfer` the fold resolves over `scarce.governed` (X1), seeds 0 to 7, three seasons
+    each, names a Rung `to` other than its `from`, and a `from` the actor's ledger holds a positive claim of the kind."""
+    w = S.build(seed=0, fixtures=X1)
+    S.run(1, w=w)
+    st = w.persons[S.STEWARD]
+    q = Question("q:b11f109", "need", (), classes=((S.HUNGRY, "Needy"),))
+    form = lambda: [c for c in opening_set(st, View(st.id, [], w.fixtures.get("view_k"), q), q, w.fixtures) if c.verb == "transfer"]
+    assert [(c.operands["from"], c.operands["to"]) for c in form()] == [(S.GRANARY, S.HUNGRY)]                              # CONTROL: a stocked source forms
+    held = [c for c in st.ledger if c.subject == S.GRANARY and str(c.predicate).startswith("stores:")]
+    assert held, "premise: the steward holds a stores claim about his granary after a season"
+    st.ledger = [c for c in st.ledger if c not in held]
+    assert form() == []                                                                                                    # FALSIFIER: no claim of his source, no candidate
+    import dataclasses
+    st.ledger += [dataclasses.replace(c, value=0) for c in held]
+    assert form() == []                                                                                                    # a claim at 0 is not stock either
+    st.ledger += [Claim("c_b11f109", "h", S.GRANARY, "stores:grain", 40, w.tick, "firsthand", 100, "own")]
+    assert [(c.operands["from"], c.operands["to"]) for c in form()] == [(S.GRANARY, S.HUNGRY)]
+    checked = 0
+    for seed in range(8):
+        w = S.governed(seed, X1)
+        r = S.run(3, w=w)
+        for s in r["seasons"]:
+            for t in s["transfers"]:
+                checked += 1
+                assert w.rungs.get(t["to"]) is not None and t["from"] != t["to"], t
+                assert any(c.subject == t["from"] and c.predicate == f"stores:{t['kind']}" and (c.value or 0) > 0 for c in w.persons[t["actor"]].ledger), t
+    assert checked >= 1, "no transfer resolved at seeds 0 to 7: the loop asserted nothing"
+
+
 def test_transfer_distance_is_the_ladder_path_in_contain_edges_priced_by_distance_step():
     """OBS member 20: the raw is the count of `contain` edges between the giving rung and the receiving one (up to the lowest common rung and down), carried for the row offered to `Needy` and no other,
     and weighs `distance_step` apiece. CONTROL: at step 0 it is not listed, and the control path (same rung) is 0."""

@@ -134,10 +134,14 @@ def test_h10_world_builder_fills_conviction_from_the_authored_row(monkeypatch):
 
     monkeypatch.setattr(cast, "row", _row)
     w = build_realm(0)
-    filled = [pid for pid, p in w.persons.items() if p.conviction]
+    # a COHORT is not a cast row: its conviction is `cohorts.yaml`'s authored one (CR-107, B11F1.04), read by another owner, so the
+    # planted cast row must not reach it, and the cast rows' fill is read over the persons that are not cohorts
+    filled = [pid for pid, p in w.persons.items() if p.conviction and not p.is_cohort]
     assert filled, "the builder filled no person's conviction from the planted rows"
     for pid in filled:
         assert w.persons[pid].conviction == planted, pid
+    cohorts = [p for p in w.persons.values() if p.is_cohort and p.conviction]
+    assert cohorts and all(p.conviction != planted for p in cohorts), "a cohort's conviction is its own authored row, not a cast row"
 
 
 def test_h10_exporter_refuses_an_unbounded_or_open_scale():

@@ -13,11 +13,11 @@ from __future__ import annotations
 
 from ..data.fixtures import ROUTE_PRICING_ON
 from ..data.requires import Observation
-from ..data.rosters import ARRIVAL_ONLY_KINDS, JOURNEY_VERBS
+from ..data.rosters import JOURNEY_VERBS
 from ..queries.person_q import addressed_to
-from ..queries.world_q import AT_STEM, DETAIN_KIND, RESIDE_KIND, has_room, home_of, leg_points, order_destination, place_of, residence_of, restrained
+from ..queries.world_q import AT_STEM, DETAIN_KIND, ancestry, arrival_entry, arrival_only, bears_arms, faction_holding, holder_faction_of, LIVED_IN_STEM, RESIDE_KIND, SETTLING_KINDS, has_room, home_of, leg_points, order_destination, place_of, residence_of, restrained
 from ..state.carriers import Tenure, subject_of
-from ..state.gate import NO_CHANGE, Change, Subject
+from ..state.gate import NO_CHANGE, Change, Subject, declined
 from ..state.ids import H
 from engine.dice_engine.dice_engine import DEGREE_LABEL, Degree
 from ..trace_log import TRACE
@@ -90,7 +90,22 @@ def _eff_move(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     band = None if res is None else res.degree
     if band == _FAILURE:
         return _turned_back(w, a, dest)
-    return Change((Subject.entity("persons", a.actor, observed=at_observed(a.actor, dest)),), lambda: _relocate(w, a, dest, legs=_LEGS_AT.get(band, 1)))
+    return Change((Subject.entity("persons", a.actor, observed=at_observed(a.actor, dest)),), lambda: _relocate(w, a, dest, legs=_LEGS_AT.get(band, 1)),
+                  ending=_entry_of(w, a, dest))
+
+
+def _entry_of(w: "World", a: "Act", dest: str) -> tuple:
+    """F2 (A-68, A-70; B23.05's draw belongs to the ARRIVAL, not the verb): AN ARMED MAN'S JOURNEY ONTO LAND ANOTHER FACTION HOLDS takes the entry draw
+    `march`'s unopposed entry takes (`world_q.arrival_entry`, the one body, keyed on the act) and its `travel.moved` carries the reading (`Change.ending`):
+    `aggression` occupies, `trespass` does not (`world_q.occupies`, `entry_reading`). He arrives either way. Asked only of a mover who goes armed
+    (`bears_arms`) and is not already beneath `dest` (a march's `_not_yet_under`: a man in the town's own house enters nothing); the entrant is the
+    faction he is committed to (`faction_holding`), none for an uncommitted man. `()` carries no reading, so every Event of such a journey is what it was."""
+    if holder_faction_of(w, dest) is None:                  # the cheap exits first: no holder, no entry; a man already beneath `dest` enters nothing; only then who goes armed (a tenure scan)
+        return ()
+    here = home_of(w).get(a.actor)
+    if dest in ancestry(w, here) or not bears_arms(w, a.actor):
+        return ()
+    return arrival_entry(w, a.id, a.actor, dest, faction_holding(w, a.actor))
 
 
 def _turned_back(w: "World", a: "Act", dest: str) -> Change:
@@ -132,8 +147,7 @@ def _eff_comply(w: "World", a: "Act", res: "Resolution | None" = None) -> Change
 
 def _arrival_only(w: "World", dest) -> bool:
     """ED-IN-0306 phase 5: is `dest` a rung only an arriving army is placed at (`rosters.yaml: arrival_only_kinds`)?"""
-    rung = w.rungs.get(dest)
-    return rung is not None and rung.kind in ARRIVAL_ONLY_KINDS
+    return arrival_only(w, dest)
 
 
 def _decline_custody(a: "Act", dest: str) -> Change:
@@ -273,6 +287,11 @@ def _eff_migrate(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
     if not w.contain_ascends(a.actor, dest):
         return _decline_ascent(
             f"a migration's destination is not up the §10 ladder -> {a.actor} into {dest!r}")
+    # S-R04.c6.01: A RUNG OF A KIND NOBODY SETTLES IN (`world_q.SETTLING_KINDS`, the roster `migrate`'s `Settlement` class forms on) IS REFUSED, and says so: the row's `room` reads a province's or the
+    # realm's summed dwellings, so a hand-built act into the realm used to settle him there. Asked before `home`, which a computed act never reaches (the class is the stamper's).
+    rung = w.rungs.get(dest)
+    if rung is not None and rung.kind not in SETTLING_KINDS:
+        return declined(Observation(dest, LIVED_IN_STEM, False))
     residence = residence_of(w)
     home = residence.get(a.actor)
     if home == dest:

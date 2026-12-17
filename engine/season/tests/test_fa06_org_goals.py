@@ -47,7 +47,7 @@ def _plant(monkeypatch, tmp_path, rows):
 
 @pytest.fixture(scope="module")
 def shipped():
-    return build_realm(0)
+    return build_realm(0, tensions=False)
 
 
 def _committed(w, gid) -> set:
@@ -94,30 +94,30 @@ def test_fa06_a_body_with_a_seated_member_and_no_goal_refuses_seeding_naming_it(
     assert len(rows) == len(_shipped_rows()) - 1, "control: exactly the Guild body's row is deleted"
     _plant(monkeypatch, tmp_path, rows)
     with pytest.raises(Unspecified) as exc:
-        build_realm(0)
+        build_realm(0, tensions=False)
     assert "body 'Guild'" in exc.value.what and exc.value.what.count("body ") == 1 and "faction " not in exc.value.what
     # CONTROL: the same partial file builds when the switch is off, and the control arm never asks
-    assert build_realm(0, goals_complete=False)._goal_census["goals"] > 0
-    assert build_realm(0, goals=False)._goal_census["goals"] == 0
+    assert build_realm(0, goals_complete=False, tensions=False)._goal_census["goals"] > 0
+    assert build_realm(0, goals=False, tensions=False)._goal_census["goals"] == 0
 
 
 def test_fa06_a_faction_with_an_authored_head_and_no_goal_refuses_seeding_naming_it(monkeypatch, tmp_path):
     rows = [r for r in _shipped_rows() if r["org"] != {"faction": "Hafenmark"}]
     _plant(monkeypatch, tmp_path, rows)
     with pytest.raises(Unspecified) as exc:
-        build_realm(0)
+        build_realm(0, tensions=False)
     assert "faction 'Hafenmark'" in exc.value.what and "body " not in exc.value.what
     # a bodyless, headless organization (Guilds' head is none) is asked for nothing at the faction level
     assert cast.faction_leader("Guilds") is None
     rows = [r for r in _shipped_rows() if r["org"] != {"faction": "Guilds"}]
     _plant(monkeypatch, tmp_path, rows)
-    assert build_realm(0)._goal_census["goals"] > 0, "no authored head: no faction row is required"
+    assert build_realm(0, tensions=False)._goal_census["goals"] > 0, "no authored head: no faction row is required"
 
 
 def test_fa06_an_empty_file_refuses_and_names_every_seated_organization(monkeypatch, tmp_path, shipped):
     _plant(monkeypatch, tmp_path, [])
     with pytest.raises(Unspecified) as exc:
-        build_realm(0)
+        build_realm(0, tensions=False)
     for name in ("faction 'Valorsmark'", "faction 'Restoration Movement'", "body 'Riskbreakers'", "body 'Holy See'"):
         assert name in exc.value.what, name
 

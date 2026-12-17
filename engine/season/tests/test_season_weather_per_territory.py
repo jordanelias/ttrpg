@@ -56,7 +56,8 @@ RUNGS = tuple(r for rs in LAYOUT.values() for r in rs)          # sorted, as `_s
 def _world(seed: int, table) -> World:
     """Two territories (the first holding two settlements), one settlement under the realm, and a harbour in each
     settlement. No persons: this reads the yield step, not the larder."""
-    w = World(seed, DEFAULT.sweep("season_factor_draw", table))
+    fx = DEFAULT.sweep("season_factor_draw", table)
+    w = World(seed, fx if table else fx.sweep("season_spell_draw", ()))      # B98.29: the spell ships `(-1, 0, 1)`, and no table is the control, which holds no spell either
     scale = w.fixtures.get("condition_scale")
     w.rungs["r_realm"] = Rung("r_realm", "realm", stores=None)
     n = 0
@@ -255,9 +256,9 @@ def test_ore_and_timber_ignore_the_weather():
     from ..boot.realm import build_realm
 
     base = build_realm(0)
-    base.fixtures = base.fixtures.sweep("season_factor_draw", ())
+    base.fixtures = base.fixtures.sweep("season_factor_draw", ()).sweep("season_spell_draw", ())      # B98.29: the control holds no spell (the shipped spell needs the table)
     on = copy.deepcopy(base)
-    on.fixtures = on.fixtures.sweep("season_factor_draw", SPREAD)
+    on.fixtures = on.fixtures.sweep("season_factor_draw", SPREAD).sweep("season_spell_draw", DEFAULT.get("season_spell_draw"))
     seen = {k: 0 for k in ("ore", "timber", "grain")}
     differs = {k: 0 for k in seen}
     for _ in range(2):

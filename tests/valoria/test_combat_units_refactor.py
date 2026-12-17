@@ -204,11 +204,11 @@ def test_the_relocated_harness_term_charges_the_same_stamina(monkeypatch):
     heavy = tuple((K.shortfall((), 'heavy', s), None) for s in strengths)
     raised = tuple((p + 1.0, None) for p, _ in heavy)
     assert round_one(record('heavy', raised), 0)[0][0] < round_one(record('heavy', heavy), 0)[0][0], "a raised `short` spent no more stamina"
-    # the close is slowed by a shortfall once CARRY_CLOSE_K is above 0, and by nothing at the shipped 0 (the control, bit for bit)
-    slow = {**CFG, 'CARRY_CLOSE_K': 0.5}
+    # the close is slowed by a shortfall at the shipped CARRY_CLOSE_K (B98.38), and by nothing at 0 (the control, bit for bit)
+    control = {**CFG, 'CARRY_CLOSE_K': 0.0}
     short_of, fit = _C.Combatant("S", weapon="spear", armor="heavy", short=2.0), _C.Combatant("F", weapon="spear", armor="heavy", short=0.0)
-    assert S.close_rate(short_of, 1.0, 0.0, 1.0, slow) < S.close_rate(fit, 1.0, 0.0, 1.0, slow), "a shortfall slowed no one's close"
-    assert S.close_rate(short_of, 1.0, 0.0, 1.0, CFG) == S.close_rate(fit, 1.0, 0.0, 1.0, CFG), "the shipped CARRY_CLOSE_K 0 is not the control"
+    assert S.close_rate(short_of, 1.0, 0.0, 1.0, CFG) < S.close_rate(fit, 1.0, 0.0, 1.0, CFG), "a shortfall slowed no one's close at the shipped CARRY_CLOSE_K"
+    assert S.close_rate(short_of, 1.0, 0.0, 1.0, control) == S.close_rate(fit, 1.0, 0.0, 1.0, control), "CARRY_CLOSE_K 0 is not the control"
 
 
 # ── B18.09: the weapon in hand is round state; a switch costs tempo (`03_PC_loadout_and_carry` item 5) ──────────────

@@ -189,10 +189,28 @@ def live_cover(w, actor: Optional[str]) -> Optional[str]:
         rec = w.records.get(t.object)
         if rec is None or rec.kind != COVER_KIND:
             continue
-        sm = rec.subject_matter if isinstance(rec.subject_matter, dict) else {}
-        if sm.get(COVER_KEY) == actor and a_stage_unmatured(w, rec):
+        if _covers(w, rec, actor):
             found.append(rec.id)
     return min(found) if found else None
+
+
+def _covers(w, rec, key: str) -> bool:
+    """A LIVE COVER ON `key`: a `cover` Record whose one key (`COVER_KEY`, `terms`) names `key`, with a stage unmatured -- the one test of `live_cover` (key = the holder) and `covers_on` (key = a rung)."""
+    if rec.kind != COVER_KIND:
+        return False
+    sm = rec.subject_matter if isinstance(rec.subject_matter, dict) else {}
+    return sm.get(COVER_KEY) == key and a_stage_unmatured(w, rec)
+
+
+def covers_on(w, rung: str) -> list:
+    """B12c.10 (`IS-B3-SE-06` (6)): THE LIVE COVERS ON A RUNG -- `live_cover`'s three conditions with the rung in place of the holder: a held `cover` Record whose one key (`COVER_KEY`,
+    `terms`) names `rung`, with a stage unmatured. `[(holder, Record), ...]` in Record-id order, `[]` where none. A cover is held by whoever keeps the place; `live_cover` reads a
+    person's own tenures, this reads the covers' own Records (few) and asks who holds each, so no person scan runs for a rung nobody conceals."""
+    out = []
+    for rid in sorted(rid for rid, rec in w.records.items() if _covers(w, rec, rung)):
+        rec = w.records[rid]
+        out.extend((t.subject, rec) for t in w.tenures if t.kind == "hold" and t.live and t.object == rid)
+    return out
 
 
 def a_stage_unmatured(w, rec) -> bool:

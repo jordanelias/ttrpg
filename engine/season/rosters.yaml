@@ -229,7 +229,12 @@ rosters:
       # `record_sourced_operands` maps it, so the `names:` stem (`data/requires.py`) reads `challenger`
       # for `to` and `terms` for `actor` and `subject`. [ASSUMPTION; medium; Jordan to correct; revert:
       # drop the kind, `challenge` writes nothing and `accept` takes a person as its subject.]
-      challenge:    [terms, to, stakes, challenger]
+      # B28.06 (S1-D §3; W3-4a: a document's band is `force`, U1 §3): `force` is the band the issue reached, written by `_eff_challenge` alone, the
+      # writ's key and spelling (`dispensation`'s `force`, `_eff_issue`); `None` on an undrawn (hand-folded) challenge.
+      # B28.38 (v14 D-23; c_feud BS-8): `grounds` is the list of the challenger's deed-claim ids his dispute with the challenged rests on
+      # (`queries/person_q.py::dispute_grounds`, one per distinct deed), written by `_eff_challenge`, so wrong -> challenge -> accept is read
+      # off the Record. [ASSUMPTION; medium; Jordan to correct; revert: drop the key and its write.]
+      challenge:    [terms, to, stakes, challenger, force, grounds]
       # A STANDING ORDER (B10-12, `marshal`), minted by `marshal`
       # (`loop/effects_information.py::_eff_marshal`) into the marshal's hand through `_mint_document`, the one mint. `at`
       # is the settlement the order is read about (the side's place: the attacker's origin, the defender's target),
@@ -866,6 +871,9 @@ rosters:
       ledger gate), stamped onto the question he answers, `Founder`'s shape (no collection; named by `data/verbs.py::HELD_CLASS`). No row declares it: `opening_set` offers
       the unclassed `give` (`class_sourced`) on it beside its plain referents, so a holder may give a place he holds and `give` still forms on a Record as before.
       A class of its own and not `Rung`, which is shared: stamped as `Rung`, `move`, `convene`, `seize` and every other `Rung` row would form on his own lands.
+      S-R04.c6.01 part 2 (H-1347 [ASSUMPTION; medium; Jordan to correct; revert: drop the value; `move` declares `Rung` again]): `Haven` -- A `Rung`-STAMPED PLACE OF A KIND A PERSON MAY BE PLACED AT BY HIS OWN GOING
+      (`queries/world_q.py::havens_among`: the question's `Rung` stamps less `arrival_only_kinds`; `data/verbs.py::HAVEN_CLASS`), occasion-only and no collection, `Settlement`'s shape: the same rung is ALSO stamped
+      `Rung`, so only `move` (which declares `Haven`) stops forming on a territory.
       `Party` (VB-B): a person on the docket of a fired sitting before the asker's bench (`world_q.sittings_before`); stamped explicitly (`world_q.parties_before`); `determine` declares it.
       `Docketed` (S-R04.c3.02, B27.32 [ASSUMPTION; medium; Jordan to correct; revert: drop the value, `warrant` and the `accused` term]): a living person a live docket item names, before a bench whose seat the asker holds
       (`world_q.accused_before`); stamped explicitly, `Party`'s shape (no collection; named by `data/verbs.py::DOCKETED_CLASS`; occasion-only); `warrant` declares it, so a warrant forms on the accused and no other person.
@@ -873,7 +881,7 @@ rosters:
       B38.84 (the design B38.51 D2 [ASSUMPTION; medium; Jordan to correct; revert: drop the value, the `restive` term and `riot`'s row]): `Restive` -- THE ONE PLACE A
       PERSON SHORT WHERE HE STANDS MAY RISE AT (`queries/world_q.py::riot_place`; `data/verbs.py::RESTIVE_CLASS`), what `riot` is formed on. Occasion-only and no collection: one stamp
       per (person, place), never the fan-out a `Rung` class would form over every rung a question carries.
-    values: [Office, Record, Rung, Site, Proposition, Person, Detainee, Enemy, Disputant, Holding, Founder, Target, Worn, Unfinished, Resented, Wounded, Needy, Larder, Market, Settlement, Field, Occupied, Complaint, Governor, Matter, Asker, Accusable, Held, Restive, Party, Restrained, Docketed]
+    values: [Office, Record, Rung, Site, Proposition, Person, Detainee, Enemy, Disputant, Holding, Founder, Target, Worn, Unfinished, Resented, Wounded, Needy, Larder, Market, Settlement, Haven, Field, Occupied, Complaint, Governor, Matter, Asker, Accusable, Held, Restive, Party, Restrained, Docketed]
 
   occasion_only_classes:
     source: "v10 REM-21 (B10-05, AM-A-06's exclusion)"
@@ -905,7 +913,7 @@ rosters:
       (`detainees_held`, `enemies_heard`, `disputes_held`, `plot_targets`, `accusables_held`) stamp them: no collection is named so, so
       the own-referent term could never match them. `Worn`, `Unfinished`, `Resented` and `Wounded` (B12c.04) are members for the same reason, and `Needy` (B12c.12) and `Larder` (B12c.13), `Market` and `Settlement` (B12c.14).
       `Restive` (B38.84) too: only the `restive` term stamps it.
-    values: [Office, Rung, Detainee, Enemy, Disputant, Target, Worn, Unfinished, Resented, Wounded, Needy, Larder, Market, Settlement, Field, Occupied, Accusable, Restive, Party, Restrained, Docketed]
+    values: [Office, Rung, Detainee, Enemy, Disputant, Target, Worn, Unfinished, Resented, Wounded, Needy, Larder, Market, Settlement, Haven, Field, Occupied, Accusable, Restive, Party, Restrained, Docketed]
 
   question_own_classes:
     source: "v12 B25.03 (`14_VERBS_SOCIAL2_A` edits 1 and 3; the `Matter` class)"
@@ -1234,8 +1242,8 @@ rosters:
       `seam/wrappers/combat.py::combat_input` fills `PersonalCombatInput.terms` by ONE path: a challenge's `stakes`, else
       `duel_terms[verb]`, else THIS roster's line for the act's `context`, else the engine's lethal default (`death`).
       `war` is lethal; a `crime` or a `defence` fight ends when a party yields (a warrant is served, a blow is answered; neither
-      is a licence to kill). `duel` has no line: it is no context of `fight`, a duel is `accept`'s. An own-motive context joins
-      this roster with its reader (A-16, B37). REFUSED AT IMPORT: a key that is no context reader (`options.py`), a term that is
+      is a licence to kill). `duel` has no line: it is no context of `fight`, a duel is `accept`'s. `enmity`, the own-motive
+      context (A-16, B37.13), is lethal: a man who hates enough to attack of his own motive means to kill. REFUSED AT IMPORT: a key that is no context reader (`options.py`), a term that is
       not a non-empty string (`data/verbs.py`). REFUSED AT CALL TIME, AND ONLY WHERE THE ENGINE IS PRESENT: a term outside the
       engine's closed set (`seam/wrappers/combat.py::duel_terms_of`).
       [ASSUMPTION; medium; Jordan to correct; revert: drop this roster and every `fight` is lethal, as before B15.08.]
@@ -1243,6 +1251,7 @@ rosters:
       war: death
       crime: yield
       defence: yield
+      enmity: death
 
   challenge_terms:
     source: "v10 PC-10b (RS-25, Jordan 2026-10-14: *a duel doesn't have to be lethal*; H-240 route (1)): the terms a challenge may name."
@@ -1804,7 +1813,7 @@ rosters:
       surrender: "14_VERBS_BINDING_E_war_seats"
       seize:     "14_VERBS_BINDING_E_war_seats"
       covenant:  "14_VERBS_SOCIAL1_A_formation"
-      challenge: "14_VERBS_SOCIAL1_D_grievance_and_settlement"
+      # `challenge` left this roster at B28.06 (S1-D §3, U-6): whether the call-out stands is drawn (`contests: "a standing"`).
       # `interview` left this roster at B25.14 (S2C §3, U-6): whether the questioned man engages is drawn (`contests: "a standing"`).
 
   # B34.10 (`IS-B3-GO-07`, A-104): THE ORDERS A SEAT GIVES FROM ITS DESK, WHICH COST NO SCENE. A closed set of verb names, each a
@@ -2543,9 +2552,9 @@ rosters:
       archery_range:  0
       stable:         0
       siege_workshop: 0
-      worship:          0   # [ASSUMPTION; medium; Jordan to correct] B11F1.01: the control arm, as `dwelling` and `garrison` (nothing wears a Church building)
-      templar_quarters: 0
-      school:           0
+      worship:          10  # [ASSUMPTION; medium; Jordan to correct] B98.43 (D-19): the Church's buildings wear as every settlement fabric does (`harbour`, `seam`, `body` at 10) -- the sibling fabrics' rate, the first of 10 / 5 / 2 the probe passed. `dwelling` and `garrison`'s 0 rests on no consumer able to counteract it; `restore` reaches a Church Site (B11F1.02), so that reason no longer holds here. Read at seeds 0 to 2, two seasons: Church Sites below their build value at season 2 (control 1, the one `seam` on a Church-held rung), and the share of `work`/`restore` acts whose referent is a Church Site. Revert: the three rows to 0 (B11F1.01's control arm).
+      templar_quarters: 10
+      school:           10
       field:          10
       smithy:         10    # [ASSUMPTION; medium; Jordan to correct] B12c.25: a workshop wears as a harbour does (H-561)
       mint:           10
@@ -3541,6 +3550,10 @@ rosters:
       the speech that cites ALL of them, each with the `Said` it carries for the told deposit (`cited`, `CITED_KEY`). The carrier is the stage a `speak` files (`Record.stages`). The
       answering variant (a held item that contradicts one already filed against his side, EVID_B's third shape) is NOT formed: it needs the filed stage's place (`answers`), which no
       person-side reading gives, and a deed claim cannot contradict another by value. [ASSUMPTION; medium; Jordan to correct; revert: delete the `speak` line and the variant is the one speech.]
+      B28.06 (S1-D §3; C3-L10): `challenge` CARRIES `stakes`, RANGED OVER `challenge_terms` (`data/verbs.py::CHOICE_RANGES`), so one Candidate per term is formed and none with
+      `stakes: None`; the three are ranked by the choice score (`challenge`'s alignment cells and his stance toward the challenged) and where they tie the draw's tie-break picks. The choice is
+      the challenger's; the duel's outcome stays the duel's draw. The carrier is the Record the row mints (`Record.exists`). [ASSUMPTION; medium; Jordan to correct; revert: delete the
+      `challenge` line, and a computed challenge carries no stakes (`duel_terms`' `accept` line, `blood`).]
     values:
       marshal: [role, retreat_at]
       march: [posture]
@@ -3550,6 +3563,7 @@ rosters:
       utter: [cites]
       reconstruct: [concluded]
       speak: [cites]
+      challenge: [stakes]
       requisition: [amount_share]
       transfer: [amount_share]
     # A KEY RANGED OVER THE ACTOR'S OWN LEDGER (`data/verbs.py::LEDGER_RANGES`): `key: [predicate, ...]` -- an id is in the range when a claim he holds about it
@@ -3653,8 +3667,17 @@ rosters:
       B10.61 READING, KEPT: `conceal`'s cell asks `individual` of the actor and no stem reads a held cover, so `OwnStateReader`
       cannot decline it. Without the roster `conceal` forms again while he holds a cover, in 596, 333 and 0 (person, question)
       pairs at seeds 0-2, none at lap 0 (a cover is held only once a lap has run).
+      B28.06 (S1-D §3: *a second challenge on the same `to` while one is live is declined person-side*): `challenge` is not formed while
+      he holds a LIVE `challenge` Record whose content names him -- his own, minted into his hand until he serves it, or one served on him.
+      FOR A CHALLENGE "LIVE" IS NOT "HELD": a held challenge stops declining once his own ledger says it was answered --
+      a claim on the Record of a kind `accept` emits (the duel was accepted; a fought, spent one always carries it), or a
+      `challenge.declined` claim naming its addressee deposited after he first read it (`decision/options.py::_challenge_answered`).
+      THE SHAPE IS PER VERB, NOT PER `to`, so it is wider than the source's sentence: a man holding a live challenge calls out nobody
+      else either, and a man holding one served on him answers it before he calls out another. [ASSUMPTION; medium; Jordan to
+      correct; revert: delete the `challenge` line, or narrow the read to the held challenge's `to` in `decision/options.py`.]
     values:
       conceal: cover
+      challenge: challenge
 
   own_stance_declines:
     source: >-
@@ -3912,11 +3935,17 @@ rosters:
       `capture` (14_VERBS_PHYSICAL_A A2, B29.02): ED-IN-0337 applied to the second violent row; no `duel` (a duel is `accept`'s), no `defence`
       (a man defending himself does not take prisoners). [ASSUMPTION; medium; Jordan to correct; revert: drop the `capture` line, and `capture`
       forms on every person a question names, as before.]
+      `enmity` on `fight` (v12 B37.13, `22_HAPPENINGS_C` edits 1-2, A-16): a man's own motive, holding when BOTH (1) a reason -- he holds a
+      dispute against the subject (`person_q.holds_dispute`, the reader `challenge` uses), or the subject holds a seat a title he holds may
+      claim (`SUCCESSIONS`' list form: a rival for the seat, by his own ledger's `holders_named`) -- and (2) hostility -- his own rows against
+      the subject (`person_q.held_against`, the reader `own_stance_declines` uses), as a share of `STANCE_MAX`, at or below `Fixtures
+      enmity_floor` (H-1321: shipped -0.08 by B98.50; -2.0, which no stance reaches, is the control). No new relation is stored. The doer's side of ED-IN-0337's criminal
+      context (HAPPENINGS-C) [ASSUMPTION; medium; Jordan to correct; revert: drop the member].
       B10.61 READING, KEPT: it reads the world's contexts (a war, a warrant, a deed done to him), none of them his own
       state, so `OwnStateReader` cannot answer it. Without it `fight` forms on 4170, 4049 and 4344 more
       (person, question) pairs at seeds 0-2, 252 of them at lap 0.
     values:
-      fight: [war, crime, defence]
+      fight: [war, crime, defence, enmity]
       capture: [war, crime]
 
   opposed_without_prize:
@@ -5387,7 +5416,7 @@ rosters:
       are the proposal's reading of each source's docstring in `queries/world_q.py::questions_for`.]
     values:
       Office:      [tenure.closed, office.established]
-      Record:      [dispensation.issued, dispensation.ignored, warrant.issued, warrant.ignored, petition.filed, record.created]   # B21.56: a writ exists at every band, so its Failure kind opens it too
+      Record:      [dispensation.issued, dispensation.ignored, warrant.issued, warrant.ignored, petition.filed, record.created, challenge.issued]   # B21.56: a writ exists at every band, so its Failure kind opens it too; B28.06: a challenge is a Record its mint earns `challenge.issued` on, so an `accept` cites the challenge
       Person:      [body.changed]              # `wounded_with`
       Detainee:    [person.captured, arrest.made]
       Rung:        [stores.changed, rung.seized]
@@ -5470,6 +5499,13 @@ rosters:
     works:       {answered_by: [found, build, work], steps: 6}      # the ONE repair round: at 4.5 `found` ranked 121st to 134th of ~1,000 (seed 1, probe) and was never reached; at 6 it is attempted 2 / 1 / 2
     # `larder` (B51.17): a stocked larder in the purview of a seat he holds whose grant carries `issue` (`world_q.larders_in_purview`, the `larder` term; `larders_to_requisition` the class `requisition` forms on); `requisition` answers it. No dearth tie: `needs: none`.
     larder:      {answered_by: [requisition], slot: subject, needs: none, steps: null}
+    # v14 B11F1.08 (D-20 (1), D-9 (b); c_famine BS-3; `[ASSUMPTION; medium; Jordan to correct; revert: delete the row]`): A NEED IS AN OCCASION FOR RELIEF, `needs: shortfall` (the id counts only where his OWN ledger
+    # holds a shortfall claim about it, `decision/choose.py::occasion_of`). `needy` (`world_q.places_in_need`, B12c.12): a rung his own ledger holds short answers `transfer`, `slot: to`, which carries the claim's `kind`
+    # and `amount` (`_from_shortfall_about`). TWO PRODUCERS THE ITEM NAMED HAVE NO NEED-GATED ROW, BY MEASUREMENT: `places_named` (`place`: `migrate`, `move`) would value going TO the place his ledger holds short -- the
+    # inverse of c_famine BS-5 (the hungry flee toward food) and CHOOSER-034 -- and at the shipped worth the governor's `move` to the short town went 0 -> 6 in six governed seasons (seed 0) while `transfer.made` rose no further
+    # than with `needy` alone, and the steward's relief at `test_demand_delivery`'s seed 9 gave way to a move; `larders_in_purview` is B51.17's `larder` row above, `needs: none`, since a larder in purview is a STOCKED place and
+    # no dearth claim is about it.
+    needy:       {answered_by: [transfer], slot: to, needs: shortfall}
     # S-R04.c3.02 (B27.32): the accused a live docket item names before a bench of his (`world_q.accused_before`), answered by the warrant, which FORMS only on him (`narrows`). [ASSUMPTION; medium; Jordan to correct; revert: delete the row]
     accused:     {answered_by: [warrant], narrows: true}
     # S-R01.motion.03 (R-S-R01-7): HUNGER BECOMES A PETITION. `complaint` is `world_q.complaints_held`'s term (`petition`'s own `referent_class`: the town he stands in once his ledger
@@ -6445,6 +6481,8 @@ tables:
         release:         0.3    # carried: the un-binding -- runs opposite `tie / knot`
         construe:        0.5    # derived: a deliberate reading of the terms for THIS case rather than as they have been read
         challenge:      -0.3    # derived (weak): the duel pair is a formal, established form (ED-IN-0261)
+        "deed:challenge.declined": 0.3   # B28.06 [ASSUMPTION; content; Jordan to correct; revert: delete this cell and its two twins] the challenged lets the formal answer lapse -- the established form not kept, `challenge`'s cell turned over; doer the challenged (`world_q.challenge_declined_by`); without a cell it would read `challenge`'s own
+        "deed:challenge.failed": 0.0   # B28.06 [ASSUMPTION; content; Jordan to correct; revert: delete this cell and its two twins] a call-out laughed off completes no form -- without this cell it would read `challenge`'s -0.3 as though the duel's form had been kept
         build:           0.2    # reasoned: the row's fabric "begins at NOTHING" -- something new in the world; mild, because it carries out a works already recorded
         found:           0.3    # reasoned: a new place where there was none -- the unprecedented made
         migrate:         0.3    # reasoned: leaves where one has lived for a place one has not -- the answer sought in a new situation
@@ -6693,6 +6731,8 @@ tables:
         seize:          null    # reasoned (IN-12 step 6): done between the seat and the holder, and broadcast to the seat's obligees only (`record.seized` rides `post_remit`) -- no lean as a display
         seize_place:    null    # B23.04: as `seize`'s cell, same reason
         challenge:      -0.6    # derived: the public challenge -- putting oneself forward before witnesses
+        "deed:challenge.declined": 0.3   # B28.06 [ASSUMPTION; content; Jordan to correct] as `precedent_substantive`'s cell: refusing the display a challenge demands -- the man who prized the display reads it against the one who stood down
+        "deed:challenge.failed": 0.3   # B28.06 [ASSUMPTION; content; Jordan to correct] as `precedent_substantive`'s cell: a call-out laughed off before witnesses humbles the man who made it -- those who prize standing think less of him (S1-D: judged against the challenger)
         speak:          -0.4    # derived: presses a docketed matter before a convened body (SC-01 step 12: each band emits `matter.*`, writes nothing) -- its whole content is being heard
         fight:          -0.3    # derived: as `challenge`, without the declaration
         establish:      -0.3    # derived: founding a new office-seat -- adding a seat to the world
@@ -6786,6 +6826,8 @@ tables:
         knot:           -0.4    # B25.19: the `tie / knot` cell, carried to each half of the split
         fight:          -0.3    # v11 CR-87 (ED-IN-0340): violence costs on every axis; was +0.3, "derived: the attempt (ED-IN-0261)"
         challenge:      -0.3    # derived: honour's act -- issued regardless of outcome
+        "deed:challenge.declined": 0.3   # B28.06 [ASSUMPTION; content; Jordan to correct] as `precedent_substantive`'s cell: honour's call left unanswered for what answering would cost -- `challenge`'s cell turned over
+        "deed:challenge.failed": 0.0   # B28.06 [ASSUMPTION; content; Jordan to correct] as `precedent_substantive`'s cell: no act of honour is completed by a call-out laughed off; without this cell it would read `challenge`'s -0.3
         accept:         -0.3    # v11 CR-87: `fight`'s cell (accepting is fighting); was -0.4, "accepting regardless of odds"
         # v9 IN-58 (RS-29) [ASSUMPTION; medium; Jordan to correct]: read for the doer only, as above.
         "deed:person.died":   0.6   # derived: `fight`'s attempt (+0.3) carried to its end -- the disagreeable act done for the outcome, twice the attempt
