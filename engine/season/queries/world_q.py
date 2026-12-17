@@ -3139,11 +3139,15 @@ def mustered(w: World, rung_id: str, faction: str) -> list[str]:
 
     Who a march may draw on at its origin, and who a field battle's defending side draws from at
     its target -- both the same query, the faction and the rung simply swapped. `04 §C.5.1`'s own
-    pseudocode: *"squad combat: the squad is `members ∩ present-at-rung`"*."""
+    pseudocode: *"squad combat: the squad is `members ∩ present-at-rung`"*.
+
+    B22.35 (A-23; `U5b_VERBS_military_physical_residue` §4): A MAN IN CUSTODY MUSTERS NOWHERE -- a member holding a live `detain` (`restrained`, the one read) is not counted, so a captured commander is
+    on neither side of a field and an army whose holder is detained is fielded as a headcount line. One conjunct at the one owner: both sides are covered, which `loop/sides.py`'s attacker-only filter
+    was not (it stays for the sworn, whom `seat_people_at` adds beside the muster)."""
     TRACE.query("mustered", "resolver")
     here = _subtree(w, rung_id)
     inside = set(members(w, faction))
-    return sorted(p for p in _present_in(w, here) if p in inside)
+    return sorted(p for p in _present_in(w, here) if p in inside and not restrained(w, p, DETAIN_KIND))
 
 
 def seat_people_at(w: World, via: str, rid: str) -> list[str]:

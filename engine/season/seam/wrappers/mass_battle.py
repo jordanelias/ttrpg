@@ -76,7 +76,7 @@ from ...manifest.providers import provider
 from ...data.geography import geography
 from ...data.rosters import SUBTREE_OCCUPATION_KINDS, require_use_site, territory_id_of
 from ...data import rosters
-from ...data.rosters import BESIEGE, DRAWN, LOST, MARCH_POSTURE_KEY, ORDER_RETREAT_KEY, ORDER_ROLE_KEY, STORM, UNOPPOSED, WON, require_member
+from ...data.rosters import BESIEGE, DRAWN, LOST, MARCH_POSTURE_KEY, ORDER_RETREAT_KEY, STORM, UNOPPOSED, WON, require_member
 from ...decision.decider import TERM_NAMES, decides_for, make_decider
 from ...loop.sides import sides_of
 from ...queries.inputs import SQUAD_ROWS, ArmyMuster, CommandRecord, FieldOrder, MassBattleInput, ProvisionInput, SquadInput, SquadMember
@@ -198,6 +198,21 @@ def command_record(w: Any, person: Optional[str], via: Optional[str] = None, pos
                          levels=site_net_sigma(w, p, FIELD_SITE) + levels_to_net_sigma(office), post=post, fed_by=tuple(fed))
 
 
+def _fit(w: Any, p: Any) -> float:
+    """B22.33 (BS-5): HOW FIT a person fields -- a cohort's `body` over `condition_scale`, the scale a person is built at (`Person.body`), in `[0, 1]`; 1.0 for an individual (a cohort is a place's
+    population, the body of many) and for every cohort where a battle's loss is written on the unit row (`aftermath.recuperation: on`, B22.04: the loss is already in `assigned`, and a body scaled as well would
+    count it twice). THE ONE EXPRESSION both callers read: `_order_of_battle`'s `fit` (the army path) and `field_input`'s `weights` (a headcount side), so a cohort at half body fields half its weight on both."""
+    if not p.is_cohort or _troops.aftermath()["recuperation"] == "on":
+        return 1.0
+    return max(0.0, min(1.0, p.body / w.fixtures.get("condition_scale")))
+
+
+def _fielded_weight(w: Any, p: Any) -> Any:
+    """B22.33: the weight `p` fields, his `Person.weight` times `_fit` (the weight itself, its type kept, at fit 1.0)."""
+    fit = _fit(w, p)
+    return p.weight if fit == 1.0 else p.weight * fit
+
+
 def _order_of_battle(w: Any, faction: Optional[str], side: list, actor: Optional[str] = None, via: Optional[str] = None) -> Any:
     """ED-IN-0306 phases 3 and 5. The order of battle `faction`'s army Record fights this field with, or `None` -- the
     side as it always fought, one headcount line. `None` for no faction, a faction with no army Record, an army whose
@@ -219,11 +234,9 @@ def _order_of_battle(w: Any, faction: Optional[str], side: list, actor: Optional
     rid, commander = world_q.army_commander(w, faction, side)
     if rid is None:
         return None
-    full = w.fixtures.get("condition_scale")
-    # B22.04: where a battle's loss is written on the unit row (`aftermath.recuperation: on`), the loss is already in `assigned` and the cohort's body is not read for it (every cohort fit 1.0): a body scaled
+    # B22.04: where a battle's loss is written on the unit row (`aftermath.recuperation: on`), the loss is already in `assigned` and the cohort's body is not read for it (every cohort fit 1.0, `_fit`): a body scaled
     # as well would count the loss twice. B22.05: the row is the row AS READ at this season (`world_q.army_read`: the men who came back added); off, it is the Record's own, as it was.
-    on = _troops.aftermath()["recuperation"] == "on"
-    fit = tuple((pid, 1.0 if on else max(0.0, min(1.0, p.body / full))) for pid, p in w.persons.items() if p.is_cohort)
+    fit = tuple((pid, _fit(w, p)) for pid, p in w.persons.items() if p.is_cohort)
     record = world_q.army_read(w, w.records[rid])[0]
     oob = composition.require(world_q.ARMY_ORDER)(ArmyMuster(record, fit))
     if oob is None:
@@ -300,7 +313,7 @@ def _standing_order(w: Any, faction: Optional[str], place: Optional[str]) -> Opt
     Which Record is `world_q.standing_order`'s (the newest holder edge among the faction's seats' orders about the place);
     this lifts its content into the typed `FieldOrder` and decides nothing."""
     rec = world_q.standing_order(w, faction, place)
-    return None if rec is None else FieldOrder(rec.subject_matter[ORDER_ROLE_KEY], rec.subject_matter[ORDER_RETREAT_KEY])
+    return None if rec is None else FieldOrder(rec.subject_matter[ORDER_RETREAT_KEY])
 
 
 def _walls_dr(w: Any, fort: float) -> Optional[int]:
@@ -346,7 +359,8 @@ def field_input(w: Any, claimants: list, other: list, rung: str,
         return tuple(pid for pid in side if pid in w.persons)
 
     def weights(side: list) -> tuple:
-        return tuple(w.persons[pid].weight for pid in members(side))    # the two align by construction
+        # B22.33 (BS-5): a cohort fields its weight as fit as its body is (`_fit`, the army path's own `fit`), so casualties reach the next muster of a headcount side as of an army; fit 1.0 leaves the weight as it was
+        return tuple(_fielded_weight(w, w.persons[pid]) for pid in members(side))    # the two align by construction
     oobs = (_order_of_battle(w, factions[0], claimants, actor, via), _order_of_battle(w, factions[1], other))
     commanders = (_side_commander(w, oobs[0], claimants, actor, via), _side_commander(w, oobs[1], other, None, None))
     pool_add, pool_floor = pool.pool_pair(w.fixtures, FIELD_SITE) if commanders != (None, None) else (0, 0)

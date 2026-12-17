@@ -114,7 +114,7 @@ def _world(on: bool, treasury_a=None, treasury_b=None, kinds=WHOLE_RATION):
     this file's first blocks are read against); `kinds=None` leaves the shipped `("grain",)`."""
     # B12a.99: pinned to the `uniform` endowment arm (every settlement a harbour and a seam, as B12a.54's `test_hunger.py`): the shipped `ground` seeds the treasuries under `granary_seasons` 4, which the PLANTED stores here are read against (reverting `granary_seasons` or `endowment_mode` alone turns these three green)
     # B12b.44: the PLANTED stores are sized at the x1 ration (grain 2, salt 1); the shipped arm is x5, so the world plants x1.
-    w = build_realm(0, fixtures=DEFAULT_FIXTURES.sweep("endowment_mode", "uniform").sweep("subsistence_weight", SUBSISTENCE_X1))
+    w = build_realm(0, fixtures=DEFAULT_FIXTURES.sweep("endowment_mode", "uniform").sweep("subsistence_weight", SUBSISTENCE_X1).sweep("armies_at_build", "off"))     # B22.33: headcount sides, as these tests read
     w.fixtures = w.fixtures.sweep("field_provisioning", on)
     if kinds is not None:
         w.fixtures = w.fixtures.sweep("field_ration_kinds", kinds)

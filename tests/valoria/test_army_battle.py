@@ -22,6 +22,7 @@ import pytest
 from engine.season.data.matrix import Step, WriteClass
 from engine.season.harness import probes as P
 from engine.season.boot.realm import build_realm
+from engine.season.tests._dispatch_realm import armyless_fixtures
 from engine.season.loop.driver import SeasonDriver, mint_token
 from engine.season.manifest.registrar import MODULE_ENTRIES
 from engine.season.queries import world_q
@@ -46,7 +47,7 @@ def _army(faction, cohort, troop_type="heavy_infantry", n=120, role=None, **orde
 
 
 def _world(attacker_army=True, defender_army=True, defender_role="ShieldWall"):
-    w = build_realm(0)
+    w = build_realm(0, fixtures=armyless_fixtures())     # B22.33: the realm holds armies; this world plants its own
     for cid, rung, fac in ((CA, ORIGIN, ATTACKER), (CD, TARGET, DEFENDER)):
         P.plant_cohort(w, cid, rung, weight=12)
         w.add_tenure(Tenure(f"t_{cid}_commit", cid, fac, "commit", since=0))

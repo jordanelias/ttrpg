@@ -527,11 +527,10 @@ def to_order_of_battle(record: dict, fitness: Optional[Callable[[str], float]] =
 
 
 def _arm_shares(doctrine: str) -> tuple:
-    """B22.18: the shares of `doctrine`, `((class, share of a cohort's cap, the types in order of preference), ...)`. One table serves every doctrine until the shares move to
-    `references/troops.yaml: doctrines` (B22.32); the doctrine is checked here so a name that is none is refused at the one place it is read."""
+    """B22.18, B22.32: the shares of `doctrine`, `((group, share of a cohort's cap, the types in order of preference), ...)`, `references/troops.yaml: doctrines`' (`table.doctrine_shares`);
+    the doctrine is checked here so a name that is none is refused at the one place it is read."""
     _check_doctrine(doctrine)
-    from modules.mass_battle.troop_types.presets import ARM_SHARES      # inside: `presets` reads this module (`cohort_claims`)
-    return ARM_SHARES
+    return _troops.doctrine_shares(doctrine)
 
 
 def target(record: dict, cohorts, full, others) -> dict:

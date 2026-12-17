@@ -54,18 +54,18 @@ def _commander(w, faction: str) -> Optional[str]:
     return next((p for p in world_q.leaders(w, faction) if _army_mintable(w, p, empty)), None)
 
 
-def plan_for(w, who: str) -> tuple:
+def plan_for(w, who: str, doctrine: str = "balanced") -> tuple:
     """The commands the doctrine gives the faction `who` commits to, now, `((verb, payload), ...)`, without folding any: the cohorts it
     may raise are those one of `who`'s seats may levy (B21.59). Every army already in the world counts against the cohorts: the plan is
-    for an army that does not exist yet."""
+    for an army that does not exist yet. `doctrine` is the one the army is raised in (a key of `references/troops.yaml: doctrines`)."""
     return composition.require(world_q.ARMY_PRESET)(ArmyPresetQuery(
         world_q.faction_holding(w, who), military_menu.cohorts_raisable(w, who), w.fixtures.get("condition_scale"),
-        world_q.other_army_records(w, "")))
+        world_q.other_army_records(w, ""), doctrine))
 
 
-def install(w, factions: Optional[Iterable[str]] = None, strategy: str = "line", organise: bool = True) -> dict:
+def install(w, factions: Optional[Iterable[str]] = None, strategy: str = "line", organise: bool = True, doctrine: str = "balanced") -> dict:
     """Mint and organise an army for each faction in `factions` (default: every faction the world holds a Proposition for)
-    that has none and has a leader who may mint one; `organise=False` mints the empty army and gives it no command (`armies_at_build: empty`). Returns `{faction: (event kind, ...)}` for the factions it acted for,
+    that has none and has a leader who may mint one; `organise=False` mints the empty army and gives it no command (`armies_at_build: empty`); `doctrine` is the one each leader's `create_record` names (B22.32: the world-gen arm names one for every faction, `balanced` -- which a leader picks for himself is the chooser's, on cells CHAR owns, and none is authored). Returns `{faction: (event kind, ...)}` for the factions it acted for,
     in the order the commands were folded; a faction with no army, no leader or nothing it can raise is absent. Mutates
     `w` through the fold only."""
     driver = SeasonDriver(w)
@@ -76,10 +76,10 @@ def install(w, factions: Optional[Iterable[str]] = None, strategy: str = "line",
         who = _commander(w, faction)
         if who is None:
             continue
-        commands = plan_for(w, who) if organise else ()
+        commands = plan_for(w, who, doctrine) if organise else ()
         if organise and not commands:
             continue                                     # nothing to raise: no empty army is minted for nothing
-        kinds = _fold(w, driver, military_menu.act_for(w, who, "create_record", strategy=strategy))
+        kinds = _fold(w, driver, military_menu.act_for(w, who, "create_record", strategy=strategy, doctrine=doctrine))
         rid = world_q.army_of(w, faction)
         if rid is None:                                  # the mint was refused; the kinds say why
             out[faction] = tuple(kinds)

@@ -113,10 +113,10 @@ def cohorts_raisable(w, person: str) -> tuple:
     return world_q.levy_cohorts(w, person)
 
 
-def _empty_army(faction: str, strategy: str = "line") -> dict:
+def _empty_army(faction: str, strategy: str = "line", doctrine: str = "balanced") -> dict:
     """The content an army is minted with (`_army_mintable` checks it is well formed and empty). The key set is
-    `rosters.yaml: record_kinds.army`; `line` is the neutral strategy, which `order_unit` changes."""
-    return {"faction": faction, "strategy": strategy, "trained": (), "units": (), "commander_post": None, "doctrine": "balanced", "footing": "peace"}
+    `rosters.yaml: record_kinds.army`; `line` is the neutral strategy, which `order_unit` changes; the commander's `create_record` names the doctrine (B22.32: a key of `references/troops.yaml: doctrines`)."""
+    return {"faction": faction, "strategy": strategy, "trained": (), "units": (), "commander_post": None, "doctrine": doctrine, "footing": "peace"}
 
 
 def menu(w, actor: str) -> MilitaryMenu:
@@ -151,7 +151,7 @@ def menu(w, actor: str) -> MilitaryMenu:
 
 def act_for(w, actor: str, verb: str, **payload: Any) -> Act:
     """The Act that gives one army command. `verb` is `create_record` (mint the faction's empty army; the payload may name its
-    `strategy`) or one of the six army verbs, whose payload is the command (`recruit`: cohort, troop_type, count;
+    `strategy` and its `doctrine`) or one of the six army verbs, whose payload is the command (`recruit`: cohort, troop_type, count;
     `form_unit`: name, troop_type, role?; `assign_troops`: name, cohort, count (negative releases); `order_unit`: name and
     any of role, posture, target, standing_orders (`((trigger, behaviour[, ally]), ...)` from `menu`'s `vocabulary`), post, officer (one of `menu`'s `officers`), or strategy alone, or
     `commander_post` alone (one of `menu`'s `commander_posts`); `disband_unit`: name; `discharge_troops`: cohort,
@@ -164,7 +164,7 @@ def act_for(w, actor: str, verb: str, **payload: Any) -> Act:
         while rid in w.records:                       # a dead holder's army is still a Record; never overwrite it
             rid += "_"
         body = {"record": rid, "kind": "army", "rung": home,
-                "subject_matter": _empty_army(faction, payload.get("strategy", "line"))}
+                "subject_matter": _empty_army(faction, payload.get("strategy", "line"), payload.get("doctrine", "balanced"))}
     elif verb in ARMY_VERBS:
         rid = world_q.army_of(w, faction)
         if rid is None:

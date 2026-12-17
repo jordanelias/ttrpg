@@ -19,6 +19,7 @@ from engine.season.harness import army_presets as AP
 from engine.season.harness import military_menu as MM
 from engine.season.harness.play_surface import dispatching_chooser
 from engine.season.boot.realm import COHORT_PREFIX, build_realm
+from engine.season.tests._dispatch_realm import armyless_fixtures
 from engine.season.data.rosters import WON
 from engine.season.manifest.registrar import MODULE_ENTRIES
 from engine.season.queries import world_q
@@ -30,6 +31,7 @@ from modules.mass_battle import armyrecord as A
 from modules.mass_battle.config import BLOCK_SIZE, CELL_FLOOR, MIN_ARMY_TROOPS, MIN_CELLS_PER_UNIT, MIN_UNITS_PER_ARMY, UNIT_ROUT_FLOOR
 from modules.mass_battle.troop_types import presets as PR
 from modules.mass_battle.troop_types import recruitment as R
+from modules.mass_battle.troop_types import table
 
 from tests.valoria.test_army_phase5 import CHURCH, CROWN, DEFENDED_TERR, HAFEN, _fold, _governed_cohorts
 
@@ -106,7 +108,7 @@ def test_advisories_name_the_routs():
 
 # ---------------------------------------------------------------------------------------- the menu on the realm
 def test_menu_follows_the_army_through_mint_and_command():
-    w = build_realm(0)
+    w = build_realm(0, fixtures=armyless_fixtures())
     who = _commander(w, CROWN)
     assert who and MM.menu(w, who).mint and not MM.menu(w, who).commands
     assert MM.menu(w, "no_such_person") == MM.MilitaryMenu("no_such_person", None, None, False, False)
@@ -119,7 +121,7 @@ def test_menu_follows_the_army_through_mint_and_command():
 
 
 def _fresh():
-    w = build_realm(0)
+    w = build_realm(0, fixtures=armyless_fixtures())
     _sites(w, CROWN)
     who = _commander(w, CROWN)
     _mint(w, who)
@@ -143,7 +145,7 @@ def test_every_listed_raise_bound_is_the_fold_s_bound():
 
 def test_a_menu_driven_army_reaches_the_battle():
     """The menu is a surface for the real chain: acts it builds raise, organise and order an army the battle reads."""
-    w = build_realm(0)
+    w = build_realm(0, fixtures=armyless_fixtures())
     who = _commander(w, CROWN)
     _mint(w, who)
     cohorts = _governed_cohorts(w, CROWN)
@@ -159,7 +161,7 @@ def test_a_menu_driven_army_reaches_the_battle():
         assert "army.assigned" in _fold(w, MM.act_for(w, who, "assign_troops", name=sf, cohort=c, count=n))
     m = MM.menu(w, who)
     assert "assign_troops.refused" in _fold(w, MM.act_for(w, who, "assign_troops", name=sf0, cohort=c0, count=-(n0 + 1)))
-    assert not m.assign and sum(n for _s, _c, n in m.release) == len(cohorts) * cap and m.orders == (("host", ("Support", "Reserve")),)
+    assert not m.assign and sum(n for _s, _c, n in m.release) == len(cohorts) * cap and m.orders == (("host", ("Support", "Reserve", "Hold")),)
     assert "army.ordered" in _fold(w, MM.act_for(w, who, "order_unit", strategy="refused_flank"))
     assert "levy_never_closes" in {a[0] for a in MM.menu(w, who).advisories}
     # and it can be undone, which is what makes a wrong choice recoverable
@@ -170,7 +172,7 @@ def test_a_menu_driven_army_reaches_the_battle():
 
 
 def test_act_for_refuses_what_is_not_an_army_command():
-    w = build_realm(0)
+    w = build_realm(0, fixtures=armyless_fixtures())
     who = _commander(w, CROWN)
     with pytest.raises(ValueError):
         MM.act_for(w, who, "march", subject="x")
@@ -182,7 +184,7 @@ def test_act_for_refuses_what_is_not_an_army_command():
 
 
 def test_callback_hands_the_menu_to_the_client_and_returns_its_acts():
-    w = build_realm(0)
+    w = build_realm(0, fixtures=armyless_fixtures())
     who = _commander(w, CROWN)
     seen = []
 
@@ -216,7 +218,7 @@ def test_plan_is_pure_and_ordered():
     assert verbs == sorted(verbs, key={"recruit": 0, "form_unit": 1, "assign_troops": 2}.get), "recruit, then form, then assign"
     forms = {c["name"]: c for v, c in p1 if v == "form_unit"}
     assert {"heavy_infantry", "crossbow", "cavalry", "levy"} <= set(forms)
-    assert forms["cavalry"]["role"] == "Flanker" and forms["levy"]["role"] == "Reserve" and "role" not in forms["heavy_infantry"]
+    assert forms["cavalry"]["role"] == "Flanker" and forms["levy"]["role"] == "Hold" and "role" not in forms["heavy_infantry"]
 
 
 
@@ -233,7 +235,7 @@ def test_plan_without_sites_is_levy_alone_and_without_people_is_empty():
 def test_plan_drops_a_group_that_would_rout_and_gives_its_room_to_the_levy():
     # six cohorts of weight 0.3 (300 troops: the premise's weight 10 at 30 a weight, B17.16), a stable in one only: its horse is one
     # cohort's fifth of its cap, under the floor
-    share = dict((c, s) for c, s, _t in PR.ARM_SHARES)["mounted"]
+    share = dict((c, s) for c, s, _t in table.doctrine_shares("balanced"))["mounted"]
     horse = int(R.under_arms_cap(0.3) * share)
     assert horse < UNIT_ROUT_FLOOR <= 2 * horse, "fixture: one cohort's horse routs, two cohorts' do not"
     one = _cohorts(5, 0.3) + (("c99", 0.3, {"barracks": FULL, "stable": FULL}),)
@@ -259,8 +261,8 @@ def test_plan_counts_the_claims_of_other_armies():
 CROWN_COHORT_WEIGHT, CROWN_COHORTS = 1.2, 8
 
 
-def _realm_crown_army(strategy="line", sites=True):
-    w = build_realm(0)
+def _realm_crown_army(strategy="line", sites=True, doctrine="balanced"):
+    w = build_realm(0, fixtures=armyless_fixtures())
     for i, c in enumerate(_governed_cohorts(w, CROWN)):
         w.persons[c].weight = CROWN_COHORT_WEIGHT if i < CROWN_COHORTS else 1
     # B21b.02 (guards ship on): the guard cohorts (weight 4/2/2) are mustered at their settlement like any cohort and would add their own troops to the
@@ -269,7 +271,7 @@ def _realm_crown_army(strategy="line", sites=True):
         w.persons[g].weight = 1
     if sites:
         _sites(w, CROWN)
-    return w, AP.install(w, [CROWN], strategy=strategy)
+    return w, AP.install(w, [CROWN], strategy=strategy, doctrine=doctrine)
 
 
 def test_install_raises_a_whole_organised_army_through_the_real_fold():
@@ -294,6 +296,19 @@ def test_install_raises_a_whole_organised_army_through_the_real_fold():
     assert any(a[0] == "army_units" for a in m.advisories) == (len(sizes) < MIN_UNITS_PER_ARMY)
 
 
+def test_two_doctrines_raise_two_armies():
+    """B22.32 (gate 5): two leaders naming different doctrines raise different armies from equal means -- the same realm, the same Sites, the same cohorts. The record carries the doctrine its commander named."""
+    sizes = {}
+    for d in ("foot", "horse", "balanced"):
+        w, got = _realm_crown_army(doctrine=d)
+        rec = w.records[world_q.army_of(w, CROWN)].subject_matter
+        assert rec["doctrine"] == d and not [k for k in got[CROWN] if k.endswith(".refused")], got[CROWN]
+        sizes[d] = {sf["name"]: sum(n for _c, n in sf["assigned"]) for sf in rec["units"]}
+    assert sizes["foot"]["heavy_infantry"] > sizes["balanced"]["heavy_infantry"] > sizes["horse"]["heavy_infantry"]
+    assert sizes["horse"]["cavalry"] > sizes["balanced"]["cavalry"] > sizes["foot"].get("cavalry", 0)
+    assert len({tuple(sorted(v.items())) for v in sizes.values()}) == 3, sizes
+
+
 def test_install_is_deterministic_idempotent_and_leaves_other_factions_alone():
     w1, g1 = _realm_crown_army()
     w2, g2 = _realm_crown_army()
@@ -302,7 +317,7 @@ def test_install_is_deterministic_idempotent_and_leaves_other_factions_alone():
     assert world_q.army_of(w1, HAFEN) is None and world_q.army_of(w1, CHURCH) is None
     assert AP.install(w1, ["fac_no_such_faction"]) == {}
     # the step and freeze it borrowed are put back
-    w3 = build_realm(0)
+    w3 = build_realm(0, fixtures=armyless_fixtures())
     step, frozen = w3.step, w3.frozen
     assert AP.install(w3, [HAFEN])[HAFEN][0] == "record.created", "control: it did act"
     assert (w3.step, w3.frozen) == (step, frozen)

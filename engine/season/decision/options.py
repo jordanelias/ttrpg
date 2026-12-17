@@ -1943,7 +1943,7 @@ def _amount_of_share(p: Person, row: "VerbRow", bags: list, fx: "Fixtures", tick
 def _fanned_choices(row: "VerbRow", bags: list) -> list:
     """CP-T04-02 (`rosters.yaml: choice_sourced`): FOR A ROW THAT CARRIES A CHOICE, EACH BAG BECOMES ONE PER COMBINATION
     of the closed sets its keys range over (`data/verbs.py::CHOICE_RANGES`), each value riding on the bag under its own
-    name -- `marshal`'s `role` x `retreat_at`, or no NPC ever marshals. The ranges are the module's vocabulary read
+    name -- `marshal`'s `retreat_at` (B22.32: three values; the `role` left the order, H-361), or no NPC ever marshals. The ranges are the module's vocabulary read
     through the roster pointers, in their own order; no value is chosen here (the chooser's draw is content-blind,
     `decision/choose.py`). A row the roster does not name returns its bags untouched.
 

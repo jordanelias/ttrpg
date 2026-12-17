@@ -189,14 +189,16 @@ def test_each_menu_refusal_leaves_the_record_as_it_was():
 
 def test_the_army_verbs_are_formed_only_on_a_held_army_and_the_realm_holds_none():
     """B22.23, B22.27: the six verbs are no longer withheld -- a person who holds an army Record is offered them (`HOLDING_RECORD_KINDS` derives `army` off their cell) -- and with
-    `armies_at_build` `off` the shipped realm holds no army Record, so no person forms one."""
+    `armies_at_build` `off` (the control; the shipped arm is `mustered`, B22.33) the realm holds no army Record, so no person forms one."""
     from engine.season.boot.realm import build_realm
+    from engine.season.tests._dispatch_realm import armyless_fixtures
     from engine.season.data.rosters import ARMY_VERBS
     from engine.season.data.verbs import HOLDING_RECORD_KINDS, VERB_TABLE
     assert len(ARMY_VERBS) == 6 and set(ARMY_VERBS) <= set(VERB_TABLE), "vacuous unless six real verbs"
     assert not set(ARMY_VERBS) & set(DEFAULT_FIXTURES.get("withheld_verbs")) and "army" in HOLDING_RECORD_KINDS
-    w = build_realm(0)
+    w = build_realm(0, fixtures=armyless_fixtures())
     assert w.fixtures.get("armies_at_build") == "off" and not [r for r in w.records.values() if r.kind == "army"]
+    assert build_realm(0).fixtures.get("armies_at_build") == "mustered", "B22.33: the shipped realm is made with armies, and `off` is the control"
 
 
 # ----------------------------------------------------------------- the close's findings: mint, payload, holder

@@ -987,9 +987,8 @@ def resolve_field(inp, rng=None, *, cfg=None, troops_a=None, troops_b=None, deci
     an order of battle, or faces one, is unchanged by it (its units are the order's, not persons': its parts are its cohorts,
     `_cohort_namer`).
 
-    CP-T04-02 (`H-361`): `inp.orders` is `(attacker, defender)`, each a record with `role` (a `ROLE_SPEC` name) and
-    `retreat_at`, or `None`. A side's `role` is the shape and instruction package of every subunit of its headcount line,
-    on either `units` arm (`_role_fields`); a side with `None` is the line it always was, so no order held is today's
+    CP-T04-02 (`H-361`): `inp.orders` is `(attacker, defender)`, each a record with `retreat_at`, or `None` (B22.32: the order carries no
+    `role`; `_role_fields` is the module's, for a caller that names one). A side with `None` is the line it always was, so no order held is today's
     field. A side that holds an army's order of battle, or faces one, fights as that order says and an order of battle
     here is not read. CP-T04-03: a side's `retreat_at` is each of its headcount line's units' `own_strength` retreat Order
     (`_retreat_orders`), on either `units` arm; `'none'`, or no order, is no Order. `_grade` reads the side's concession.
@@ -1030,8 +1029,7 @@ def resolve_field(inp, rng=None, *, cfg=None, troops_a=None, troops_b=None, deci
     armies = oob_a is not None or oob_b is not None
     # CP-T04-02: each side's standing order's role, `None` for a side holding none (`inp.orders` unset is both).
     order_a, order_b = inp.orders or (None, None)
-    role_a = None if order_a is None else order_a.role
-    role_b = None if order_b is None else order_b.role
+    role_a = role_b = None                       # B22.32 (H-361): a standing order carries no role (a unit's is its army's); the vocabulary above is the port's
     retreat_a = None if order_a is None else order_a.retreat_at
     retreat_b = None if order_b is None else order_b.retreat_at
     if inp.units not in SUBUNIT_ARMS:

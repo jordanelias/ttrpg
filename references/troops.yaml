@@ -305,7 +305,7 @@ captured:
 #                    one row of a doctrine
 #   post             the post (of `formations.line`) a unit of those classes stands at, or null for the post of its class (`formations.<name>.default_post`)
 #   standing_orders  `[trigger, behaviour]` rows (`[ally_at:D, behaviour, ally]` names a sibling unit) as `orderofbattle.validate_standing_orders` reads them, the unit row's own: the loader refuses a row it would refuse
-# `balanced` is today's doctrine and gives no order. Every other key names a MANOEUVRE and never a battle or a person; the resolver reads no name, a doctrine is
+# `balanced` is today's doctrine and gives no order. `foot`, `horse` and `missile` (B22.32) name the arm an army is raised around and give no order either; every other key names a MANOEUVRE and never a battle or a person; the resolver reads no name, a doctrine is
 # data that writes orders (`orderofbattle.doctrine_orders`, which `presets.plan` calls). A unit that waits is held by a first row `[tick:0, {stance: hold}]`, since a
 # row has no posture of its own. [ASSUMPTION: the keys are MNV section 4's "name manoeuvres", the table's names in snake case; the operands (the ticks, distances
 # and fractions of a trigger) are the producer's pick inside each trigger's closed set, MNV section 3 giving none; each is read with the doctrine's readings.]
@@ -317,8 +317,40 @@ captured:
 # (`armyrecord.commander_unit_for`), and to none where no unit does, which is the army's rear centre, the position he has always been read at. `reserve` for every doctrine is the control:
 # no shipped doctrine moves him.
 
+# B22.32: A DOCTRINE ALSO NAMES THE ARMS AN ARMY IS RAISED IN, `shares`: rows `{group, share, types}` in the order the preset fills them (`presets.plan`, `armyrecord.target`). `share` is the part of
+# each cohort's under-arms cap the row takes, `types` the troop types in order of preference (a cohort raises the first its Sites allow), and the levy takes what the rows leave. A doctrine
+# with no `shares` raises `balanced`'s army (a manoeuvre's doctrine changes the orders, not the muster). The commander's `create_record` act names the doctrine, and the army carries it.
+# [ASSUMPTION; medium; Jordan to correct (`H-1285`) -- `balanced` is the 45/25/20 the preset has always had, "the common shape of the Romance of the Three Kingdoms and Total War armies"; `foot`, `horse` and
+# `missile` are authored here, each the arm it names at the head of the line and the others thinned (levy 10%, every one); revert: delete the three, and every army is `balanced`.]
 doctrines:
-  balanced: {commander_post: reserve, rows: []}
+  balanced:
+    commander_post: reserve
+    rows: []
+    shares:
+      - {group: melee, share: 0.45, types: [heavy_infantry, spearmen, pike, light_infantry]}
+      - {group: missile, share: 0.25, types: [crossbow, archers, sling, skirmishers]}
+      - {group: mounted, share: 0.20, types: [cavalry, knights_templar, light_cavalry]}
+  foot:
+    commander_post: reserve
+    rows: []
+    shares:
+      - {group: melee, share: 0.65, types: [heavy_infantry, spearmen, pike, light_infantry]}
+      - {group: missile, share: 0.20, types: [crossbow, archers, sling, skirmishers]}
+      - {group: mounted, share: 0.05, types: [cavalry, knights_templar, light_cavalry]}
+  horse:
+    commander_post: reserve
+    rows: []
+    shares:
+      - {group: melee, share: 0.25, types: [heavy_infantry, spearmen, pike, light_infantry]}
+      - {group: missile, share: 0.10, types: [crossbow, archers, sling, skirmishers]}
+      - {group: mounted, share: 0.55, types: [cavalry, knights_templar, light_cavalry]}
+  missile:
+    commander_post: reserve
+    rows: []
+    shares:
+      - {group: melee, share: 0.30, types: [heavy_infantry, spearmen, pike, light_infantry]}
+      - {group: missile, share: 0.50, types: [crossbow, archers, sling, skirmishers]}
+      - {group: mounted, share: 0.10, types: [cavalry, knights_templar, light_cavalry]}
   stand_and_receive:
     commander_post: reserve
     rows:
@@ -386,7 +418,7 @@ doctrines:
 troops:
   levy:
     {skill: 1, discipline: 1, morale: 2, strength: 0, mounted: false, charge: 0, wheel: false, default_role: null,
-     cell_cap: 100, depth: 2, primary: light_cut, secondary: null, armour: none, roles: null,
+     cell_cap: 100, depth: 2, primary: light_cut, secondary: null, armour: none, roles: [Support, Reserve, Hold],      # B22.32: Hold, a levy line standing as a line (`presets.ROLE_OF`); the menu was `default_roles`
      training_site: null, min_site_condition: 0.0, upkeep: 0}
   light_infantry:
     {skill: 3, discipline: 3, morale: 4, strength: 2, mounted: false, charge: 0, wheel: false, default_role: null,

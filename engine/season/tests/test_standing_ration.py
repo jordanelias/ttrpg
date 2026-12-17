@@ -17,6 +17,7 @@ import importlib
 import pytest
 
 from engine.season.boot.realm import build_realm
+from engine.season.tests._dispatch_realm import armyless_fixtures
 from engine.season.data import fixtures as FX
 from engine.season.data.fixtures import REALM_FIXTURES
 from engine.season.gaps import Forbidden
@@ -59,7 +60,7 @@ def _arrived(w, at, n):
 
 
 def _world(*, standing=True, at=OCCUPIED, troops=300, raised=True):
-    w = build_realm(0)
+    w = build_realm(0, fixtures=armyless_fixtures())      # B22.33: the realm holds armies; this world plants the one it asks of
     SeasonDriver(w)                                     # registers the module entries the composition rows resolve to
     w.fixtures = w.fixtures.sweep("standing_ration", standing)
     P.plant_cohort(w, COHORT, HOME, weight=6)

@@ -15,6 +15,7 @@ from engine.dice_engine import draw
 from engine.season.data.matrix import Step, WriteClass
 from engine.season.tests._dispatch_realm import realm_seating_dispatch as build_realm   # B21.03: the march seat holds `dispatch`
 from engine.season.boot.realm import COHORT_PREFIX
+from engine.season.tests._dispatch_realm import armyless_fixtures
 from engine.season.data.rosters import WON
 from engine.season.loop.driver import SeasonDriver, mint_token
 from engine.season.loop.sides import sides_of
@@ -111,7 +112,7 @@ def test_the_shipped_realm_can_raise_field_and_win_with_an_army():
     faction's whole levy, under its commander, is 15 cohorts = 30,000 troops in three units, recruited from cohorts that are
     committed to nobody."""
     assert R.under_arms_cap(2) >= MIN_ARMY_TROOPS, "control: a single shipped cohort is over the army's floor"
-    w = build_realm(0)
+    w = build_realm(0, fixtures=armyless_fixtures())
     cohorts = _governed_cohorts(w, CROWN)
     assert len(cohorts) == 15 and not set(cohorts) & set(world_q.members(w, CROWN)), "fixture: governed, not committed"
     _crown_levy(w, troop_type="spearmen")
@@ -129,7 +130,7 @@ def test_the_shipped_realm_can_raise_field_and_win_with_an_army():
 
 
 def test_an_army_is_where_its_commander_is():
-    w = build_realm(0)
+    w = build_realm(0, fixtures=armyless_fixtures())
     _crown_levy(w)
     assert _input(w, DEFENDED_TOWN).orders_of_battle[0] is not None, "control: the commander is here"
     # CONTROL, one change: the Record passes to a Crown member who is not at the origin, and the army stays with him
@@ -142,7 +143,7 @@ def test_an_army_is_where_its_commander_is():
 
 
 def test_a_faction_raises_only_the_people_it_governs():
-    w = build_realm(0)
+    w = build_realm(0, fixtures=armyless_fixtures())
     via = _seat(w, ACTOR)
     _fold(w, Act(id="mk", actor=ACTOR, verb="create_record",
                  payload={"record": "crown_army", "kind": "army", "rung": ORIGIN, "subject_matter": A.new(CROWN)}))
@@ -155,7 +156,7 @@ def test_a_faction_raises_only_the_people_it_governs():
 
 # --------------------------------------------------------------------------------------------------- M4: the cap
 def test_a_cohort_cannot_be_raised_to_its_cap_into_two_armies():
-    w = build_realm(0)
+    w = build_realm(0, fixtures=armyless_fixtures())
     cohort = _governed_cohorts(w, CROWN)[0]
     hafen_member = world_q.members(w, HAFEN)[0]
     w.add_tenure(Tenure("t_dual", cohort, HAFEN, "commit", since=0))          # raisable by both factions now
@@ -176,7 +177,7 @@ def test_a_cohort_cannot_be_raised_to_its_cap_into_two_armies():
 
 # ---------------------------------------------------------------------------- M5, M6, M7: territories and arrival
 def test_a_move_cannot_seat_a_person_at_a_territory():
-    w = build_realm(0)
+    w = build_realm(0, fixtures=armyless_fixtures())
     up = next(r for r in world_q.ancestry(w, world_q.home_of(w)[ACTOR]) if w.rungs[r].kind == "territory")
     town = next(r for r in world_q.ancestry(w, world_q.home_of(w)[ACTOR]) if w.rungs[r].kind == "settlement")
     to_town = _fold(w, Act(id="mv1", actor=ACTOR, verb="move", payload={"to": town}))
@@ -186,7 +187,7 @@ def test_a_move_cannot_seat_a_person_at_a_territory():
 
 
 def test_an_army_parked_at_a_territory_can_march_on():
-    w = build_realm(0)
+    w = build_realm(0, fixtures=armyless_fixtures())
     kinds = _fold(w, Act(id="m1", actor=ACTOR, verb="march", payload={"subject": UNDEFENDED}, via=SEAT))
     assert "army.arrived" in kinds and world_q.standing_at(w, UNDEFENDED, CROWN)
     nxt = Act(id="m2", actor=ACTOR, verb="march", payload={"subject": DEFENDED_TOWN}, via=SEAT)
@@ -196,7 +197,7 @@ def test_an_army_parked_at_a_territory_can_march_on():
 
 
 def test_a_territory_field_is_not_a_walled_assault():
-    w = build_realm(0)
+    w = build_realm(0, fixtures=armyless_fixtures())
     terr = next(r for r in world_q.ancestry(w, DEFENDED_TOWN) if w.rungs[r].kind == "territory")
     assert world_q.fortification_of(w, terr) > 0, "fixture: the territory's subtree holds garrisons"
     assert MB.field_input(w, [ACTOR], [], terr).fort_level == 0.0
@@ -205,7 +206,7 @@ def test_a_territory_field_is_not_a_walled_assault():
 
 # ------------------------------------------------------------------------------------------------ M8: the ration
 def test_an_army_is_provisioned_by_the_cohorts_it_drew_from(monkeypatch):
-    w = build_realm(0)
+    w = build_realm(0, fixtures=armyless_fixtures())
     w.fixtures = w.fixtures.sweep("field_provisioning", True)
     cohorts = _crown_levy(w)
     seen = []
@@ -227,7 +228,7 @@ def test_a_lost_army_costs_the_cohorts_at_home_their_bodies():
     units and two) re-picked it: of seeds 0 to 9, 1 to 3, 5 to 7 and 9 draw the field (nobody bleeds), 0 and 4 decide it but leave a
     cohort of the losing side whole (its unit untouched, and the assertion that every cohort of the loser bleeds fails), and 8 is the one
     that passes every assertion."""
-    w = build_realm(8)
+    w = build_realm(8, fixtures=armyless_fixtures())
     cohorts = _crown_levy(w, strategy="line", troop_type="spearmen")
     hafen = _governed_cohorts(w, HAFEN)
     cmdr = world_q.members(w, HAFEN)[0]

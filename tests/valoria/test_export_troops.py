@@ -160,7 +160,7 @@ def test_the_transcribed_rows_read_as_the_old_tables_did():
     from modules.mass_battle.troop_types import recruitment
     assert recruitment.training_site_for('levy') is None
     assert recruitment.training_site_for('knights_templar') == ('stable', 0.5) == recruitment.TRAINING_SITE['knights_templar']
-    assert registry.roles_for('levy') == ['Support', 'Reserve'] == registry.roles_for('no_such_type')
+    assert registry.roles_for('levy') == ['Support', 'Reserve', 'Hold'] and registry.roles_for('no_such_type') == ['Support', 'Reserve']      # B22.32: the levy's own menu gains `Hold` (a levy line stands as a line)
     assert table.row_of('infantry')['skill'] == 4
     assert table.row_of('infantry')['discipline'] == 5
     assert all(r['secondary'] is None for r in _artifact()['troops'].values())

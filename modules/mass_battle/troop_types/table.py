@@ -39,7 +39,7 @@ from typing import Optional
 
 __all__ = ['TroopFileError', 'check', 'combat_weapon_keys', 'COMBAT_EXPORT_PATH', 'troop_types', 'row_of',
            'stats_for', 'is_mounted', 'roles_for', 'training_site_for', 'loadout_for_names', 'cell_cap_of',
-           'fatigue', 'drill', 'deployment', 'formations', 'formation', 'doctrines', 'doctrine', 'doctrine_commander_post', 'stand', 'captured', 'rally_step_of', 'troop_class', 'matchups', 'matchup_row', 'WILDCARD', 'depth_of', 'charge_of', 'wheels_fast', 'default_role_of', 'reach_of', 'support_ranks_of', 'volley_range', 'volley_arm', 'volleys_of', 'missile_reach', 'DEFAULT_MISSILE_ARM', 'OPENING_AUTO', 'stats_table', 'mounted_types', 'role_menus', 'role_spec_table', 'training_sites']
+           'fatigue', 'drill', 'deployment', 'formations', 'formation', 'doctrines', 'doctrine', 'doctrine_shares', 'doctrine_commander_post', 'stand', 'captured', 'rally_step_of', 'troop_class', 'matchups', 'matchup_row', 'WILDCARD', 'depth_of', 'charge_of', 'wheels_fast', 'default_role_of', 'reach_of', 'support_ranks_of', 'volley_range', 'volley_arm', 'volleys_of', 'missile_reach', 'DEFAULT_MISSILE_ARM', 'OPENING_AUTO', 'stats_table', 'mounted_types', 'role_menus', 'role_spec_table', 'training_sites']
 
 _REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 COMBAT_EXPORT_PATH = os.path.join(_REPO, 'engine', 'engine_params', 'combat_engine_v1.json')
@@ -142,8 +142,15 @@ CAPTURED_BANDS = ('failure', 'partial', 'success', 'overwhelming')
 #: The `doctrines` block (B20.10): a name (the manoeuvre's, never a battle's or a person's) to `{commander_post, rows}` (B20.17), `rows` a list of rows, each `classes` (a non-empty list of `MATCHUP_CLASSES`, each in at most one row
 #: of the doctrine), `post` (a post of the `DEFAULT_FORMATION`, or null for the class's `default_post`) and `standing_orders` (`[trigger, behaviour]` rows `orderofbattle.validate_standing_orders` accepts).
 #: `commander_post` (B20.17, 27D-3) is a post of the `DEFAULT_FORMATION`, never null: the post the commander rides at under the doctrine.
-DOCTRINE_KEYS = ('commander_post', 'rows')
+#: B22.32: a doctrine may also carry `shares`, the arms it raises an army in: rows of `SHARE_COLUMNS`, in the order the preset fills them (`troop_types/presets.py::plan`,
+#: `armyrecord.target`): `group` a label of the row (one of `SHARE_GROUPS`, each in at most one row), `share` the part of each cohort's under-arms cap the row takes (above 0, the rows
+#: summing to at most 1: the levy takes the rest) and `types`, the troop types in order of preference, the first the cohort may raise being the one it raises. A doctrine with no `shares` raises
+#: `balanced`'s army (a manoeuvre's doctrine changes orders, not the muster); `balanced` carries them.
+DOCTRINE_KEYS = ('commander_post', 'rows', 'shares')
+DOCTRINE_REQUIRED = ('commander_post', 'rows')
 DOCTRINE_COLUMNS = ('classes', 'post', 'standing_orders')
+SHARE_COLUMNS = ('group', 'share', 'types')
+SHARE_GROUPS = ('melee', 'missile', 'mounted')
 STAND_TERMS = ('base', 'charged_by_horse_unbraced', 'struck_flank', 'struck_rear', 'shaken', 'reforming', 'braced_against_front_charge', 'reserve_behind')
 
 
@@ -378,7 +385,33 @@ def _check_formations(rows: dict) -> None:
                 _member(f"{where}.default_post.{cls}", post, posts, 'post', nullable=False)
 
 
-def _check_doctrines(rows: dict, posts: dict) -> None:
+def _check_shares(where: str, shares, troops: dict) -> None:
+    """A doctrine's `shares` (B22.32): a non-empty list of rows of exactly `SHARE_COLUMNS`; a `group` of `SHARE_GROUPS` in one row at most; a `share` above 0 (the rows summing to at most 1, so the levy
+    has room); `types` a non-empty list of troop rows (never `levy`, which takes what the shares leave)."""
+    if not isinstance(shares, list) or not shares:
+        raise TroopFileError(f"{where}.shares: a non-empty list of rows is required; got {shares!r}")
+    seen, total = set(), 0.0
+    for i, row in enumerate(shares):
+        rw = f"{where}.shares[{i}]"
+        _columns(rw, row, SHARE_COLUMNS, SHARE_COLUMNS)
+        _member(rw, row['group'], SHARE_GROUPS, 'group', nullable=False)
+        if row['group'] in seen:
+            raise TroopFileError(f"{rw}.group: {row['group']!r} is in an earlier row of the doctrine")
+        seen.add(row['group'])
+        share = row['share']
+        if isinstance(share, bool) or not isinstance(share, (int, float)) or not 0 < share <= 1:
+            raise TroopFileError(f"{rw}.share: a number above 0 and at most 1 is required; got {share!r}")
+        total += share
+        types = row['types']
+        if not isinstance(types, list) or not types:
+            raise TroopFileError(f"{rw}.types: a non-empty list of troop types is required; got {types!r}")
+        for t in types:
+            _member(f"{rw}.types", t, set(troops) - {'levy'}, 'troop type', nullable=False)
+    if total > 1 + 1e-9:
+        raise TroopFileError(f"{where}.shares: the shares sum to {total}, over 1 (the levy takes what they leave)")
+
+
+def _check_doctrines(rows: dict, posts: dict, troops: dict) -> None:
     """Each doctrine is `{commander_post, rows}` (B20.17): a post of the `line` formation (the commander's, never null) and a list of rows of exactly `DOCTRINE_COLUMNS`: classes of
     `MATCHUP_CLASSES` (each in one row of the doctrine at most, since a unit takes the one row of its class), a post of the `line` formation or null, and standing orders, a list the unit row's own
     validator accepts: `orderofbattle` runs it over every shipped doctrine when it loads, and `doctrine_orders` runs it again at each read (this module imports nothing of that one, which reads it). `balanced`, today's doctrine, is there and gives no order."""
@@ -390,7 +423,9 @@ def _check_doctrines(rows: dict, posts: dict) -> None:
             raise TroopFileError(f"{where}: a doctrine is named by a lower-case word (a manoeuvre's name), got {name!r}")
         if not isinstance(doctrine, dict):
             raise TroopFileError(f"{where}: a mapping of {DOCTRINE_KEYS} is required; got {doctrine!r}")
-        _columns(where, doctrine, DOCTRINE_KEYS, DOCTRINE_KEYS)
+        _columns(where, doctrine, DOCTRINE_KEYS, DOCTRINE_REQUIRED)
+        if 'shares' in doctrine or name == 'balanced':
+            _check_shares(where, doctrine.get('shares'), troops)
         _member(where, doctrine['commander_post'], posts, 'commander_post', nullable=False)
         if not isinstance(doctrine['rows'], list):
             raise TroopFileError(f"{where}.rows: a list of rows is required; got {doctrine['rows']!r}")
@@ -420,7 +455,7 @@ def check(data: dict, combat_weapons=None, config_names=()) -> None:
     if combat_weapons is None:
         combat_weapons = combat_weapon_keys()
     for column in (HEADER_KEYS + ROLE_COLUMNS + ARM_COLUMNS + CLASS_COLUMNS + CONTACT_COLUMNS + EXPOSURE_COLUMNS + LEVEL_COLUMNS
-                   + MISSILE_COLUMNS + MATCHUP_COLUMNS + FIRST_TICK_COLUMNS + FATIGUE_COLUMNS + DRILL_COLUMNS + DEPLOYMENT_COLUMNS + SCALE_COLUMNS + FORMATION_COLUMNS + POST_COLUMNS + DOCTRINE_KEYS + DOCTRINE_COLUMNS + TROOP_COLUMNS):
+                   + MISSILE_COLUMNS + MATCHUP_COLUMNS + FIRST_TICK_COLUMNS + FATIGUE_COLUMNS + DRILL_COLUMNS + DEPLOYMENT_COLUMNS + SCALE_COLUMNS + FORMATION_COLUMNS + POST_COLUMNS + DOCTRINE_KEYS + DOCTRINE_COLUMNS + SHARE_COLUMNS + TROOP_COLUMNS):
         if column.upper() in config_names:
             raise TroopFileError(f"troop file: the name {column!r} is a column here and a field of `EngineConfig` "
                                  f"(`config.py`); a value has one owner, never both")
@@ -485,7 +520,7 @@ def check(data: dict, combat_weapons=None, config_names=()) -> None:
             raise TroopFileError(f"deployment.{key}: a whole number of at least 1 is required; got {cell['value']!r}")
         _member(f'deployment.{key}', cell['status'], STATUSES, 'status', nullable=False)
     _check_formations(data['formations'])
-    _check_doctrines(data['doctrines'], data['formations'][DEFAULT_FORMATION]['posts'])
+    _check_doctrines(data['doctrines'], data['formations'][DEFAULT_FORMATION]['posts'], data['troops'])
     _check_stand(data['stand'])
     _check_captured(data['captured'])
     _check_armour(data['armour'], data['armour_tiers'])
@@ -677,6 +712,13 @@ def doctrines() -> tuple:
 def doctrine(name: str) -> list:
     """The doctrine `name`'s rows as a deep copy (`classes`, `post`, `standing_orders` each); KeyError for a name that is none (B20.10)."""
     return copy.deepcopy(_data()['doctrines'][name]['rows'])
+
+
+def doctrine_shares(name: str) -> tuple:
+    """B22.32: the arms doctrine `name` raises an army in, `((group, share of a cohort's under-arms cap, (the troop types in order of preference)), ...)`; a doctrine with no `shares` raises `balanced`'s.
+    KeyError for a name that is none, as `doctrine` does."""
+    d = _data()['doctrines']
+    return tuple((r['group'], r['share'], tuple(r['types'])) for r in (d[name].get('shares') or d['balanced']['shares']))
 
 
 def doctrine_commander_post(name: str) -> str:

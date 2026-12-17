@@ -11,6 +11,7 @@ import pytest
 from dataclasses import replace
 
 from engine.season.boot.realm import build_realm
+from engine.season.tests._dispatch_realm import armyless_fixtures
 from engine.season.data.fixtures import REALM_FIXTURES
 from engine.season.data.matrix import Step, WriteClass
 from engine.season.decision.options import opening_set
@@ -39,7 +40,7 @@ def _fold(w, *acts) -> list:
 
 @pytest.mark.flat_fold          # the fold's eligibility, not the task draw
 def test_army_state_reads_the_cohorts_the_seat_may_levy():
-    w = build_realm(0)
+    w = build_realm(0, fixtures=armyless_fixtures())     # B22.33: the realm holds armies; this world mints the one it asks of
     assert "record.created" in _fold(w, MM.act_for(w, DUKE, "create_record"))
     rid = world_q.army_of(w, VARFELL)
     assert world_q.faction_holding(w, UNSEATED) == VARFELL and not w.seat_holds(UNSEATED), "fixture: a Varfell member who sits in no seat"
@@ -57,7 +58,7 @@ def test_army_state_reads_the_cohorts_the_seat_may_levy():
 
 # ------------------------------------------------------------------------------------------------ B22.21: the levy is drawn
 def _duke_with_army(w=None):
-    w = w or build_realm(0)
+    w = w or build_realm(0, fixtures=armyless_fixtures())      # B22.33: the realm holds armies; this world mints its own
     assert "record.created" in _fold(w, MM.act_for(w, DUKE, "create_record"))
     return w, world_q.army_of(w, VARFELL)
 
@@ -198,8 +199,11 @@ def test_the_strength_read_twice_is_one_value_and_an_act_writes_it():
 
 # ------------------------------------------------------------------------------------------------ B22.23: armies at build
 def test_armies_at_build_off_holds_no_army_record():
-    w = build_realm(0)
+    """`off`, the control, holds no army Record; the shipped arm (B22.33) is `mustered` and the realm holds some."""
+    w = build_realm(0, fixtures=REALM_FIXTURES.sweep("armies_at_build", "off"))
     assert w.fixtures.get("armies_at_build") == "off" and not [r for r in w.records.values() if r.kind == "army"]
+    shipped = build_realm(0)
+    assert shipped.fixtures.get("armies_at_build") == "mustered" and [r for r in shipped.records.values() if r.kind == "army"]
 
 
 def test_empty_mints_one_empty_army_per_faction_leader():

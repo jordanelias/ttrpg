@@ -1020,10 +1020,9 @@ class PlayHost:
 @dataclass(frozen=True)
 class FieldOrder:
     """CP-T04-02: ONE SIDE'S STANDING ORDER as the field reads it -- the content of the `standing_order`
-    Record `seam/wrappers/mass_battle.py::field_input` chose (`rosters.yaml: record_kinds`): `role`, a `config.ROLE_SPEC`
-    name the module maps onto each subunit of the side's line, and `retreat_at`, one of `ORDER_RETREAT_AT`, which the
-    module reads (CP-T04-03) as each subunit's `own_strength` retreat Order. Plain strings: the closed sets are the module's (`engine/substrate/battle_orders.py`)."""
-    role: str
+    Record `seam/wrappers/mass_battle.py::field_input` chose (`rosters.yaml: record_kinds`): `retreat_at`, one of `ORDER_RETREAT_AT`, which the
+    module reads (CP-T04-03) as each subunit's `own_strength` retreat Order. A plain string: the closed set is the module's (`engine/substrate/battle_orders.py`). B22.32 (H-361): the order
+    carries no `role`; a unit's role is its army's."""
     retreat_at: str
 
 

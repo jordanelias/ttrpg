@@ -13,8 +13,9 @@ first leader who may mint the faction's army) standing in the settlement the fac
 raise for it (`harness/army_presets.py::install`: `create_record`, `recruit`, `form_unit`, `assign_troops`, folded between seasons with the task draw off,
 as `scenarios.inquiry_world` folds its premise), from cohorts whose homes hold a barracks, an archery range and a stable, so the doctrine has Sites to
 train at. The seat's commander has heard of the foe's settlement (`scenarios.hear`: the place is then a referent his deliberation forms a `march` on).
-Built under `Fixtures` that un-withhold `marshal` and `surrender` (`withheld_verbs`), so the seat is offered them, for this world only: the shipped realm's
-fixtures are not touched (`REALM_FIXTURES.sweep` returns a new value) and `build_realm(seed)` is what it was.
+Built under `Fixtures` that hold `armies_at_build` at `off` (B22.33: the shipped realm is made with armies, and this scene raises the two it fights with, so the realm's own would be the scene's
+instead), for this world only: the shipped realm's fixtures are not touched (`REALM_FIXTURES.sweep` returns a new value) and `build_realm(seed)` is what it was. `marshal` and `surrender` are no
+longer withheld (B22.34), so the seat is offered them as any seat is.
 
 THE POLICY (`Policy`, `Sight`). A policy is what the seat's player chooses: `march(sight)` is the posture to march on the foe with this season (`storm`,
 `besiege`) or `None` to sit; `window(view)` answers a `FieldWindowView` with a `CommanderAction` (`None`: no action). A policy sees
@@ -72,9 +73,6 @@ HOME, TARGET = "set_s_016", "set_s_026"
 #: A field of two cohorts a side is 4,000 troops and runs in seconds; the faction's ten (20,000) take about 90 s a field (`body`-level `separate_all_bodies`).
 # [JUSTIFIED: an INSTRUMENT BUDGET, not a rule of the game -- the smallest fight that still draws a band, sized so a played scenario runs in seconds; no design document names it; raising it changes no verdict the scenario reports, only its running time]
 COHORTS_PER_SIDE = 2
-#: The verbs the shipped realm withholds from formation that this world un-withholds (`Fixtures withheld_verbs`): the seat is offered both. The army verbs
-#: stay withheld: their command is the act's payload, which no Candidate carries (`harness/military_menu.py`), so a formed one is refused.
-UNWITHHELD = ("marshal", "surrender")
 #: The Site kinds a doctrine trains at (`references/troops.yaml: site_kinds`), planted at the home of every cohort either army may raise.
 TRAINING_SITES = ("barracks", "archery_range", "stable")
 FIELD_ROLE = "mass_battle.resolve_field"
@@ -188,7 +186,7 @@ def build(seed: int = 0) -> World:
     from . import scenarios                                      # lazy: `scenarios` registers this module's row at its own import
     # R04.c2d B37.10: a scenario's `hurt` is what a FIELD did to a body, so the spell of illness (natural death) , the mend (B37p.05) and the tend share (B37p.04), all shipped on, are held at their controls here: a body that fell to a
     # spell, or rose by a mend, would read as hurt (or not) by the field, and the two entries' choosers (`play_surface`, `field_scene`) would see different believed wounds.
-    fixtures = (REALM_FIXTURES.sweep("withheld_verbs", tuple(v for v in REALM_FIXTURES.get("withheld_verbs") if v not in UNWITHHELD))
+    fixtures = (REALM_FIXTURES.sweep("armies_at_build", "off")
                 .sweep("illness_rate", 0.0).sweep("age_step", 0.0).sweep("body_mend", False).sweep("tend_share", 1.0))
     w = build_realm(seed, fixtures=fixtures)
     scale = w.fixtures.get("condition_scale")
@@ -397,7 +395,7 @@ def build_squad(seed: int = 0) -> World:
     so no side has an order of battle and none holds a cohort: `seam/wrappers/mass_battle.py::squad_field`), the seat's leader having heard of the foe's settlement and declared war on the foe (B22.29: `march` forms only on a war enemy). A SIDE'S SHEET
     is what `squad_input` lays: places in claimant order and the empty set of standing orders (no realm writer of a person's standing orders exists yet). Draws nothing of its own."""
     from . import scenarios
-    w = build_realm(seed)
+    w = build_realm(seed, fixtures=REALM_FIXTURES.sweep("armies_at_build", "off"))       # B22.33: the shipped realm holds armies; this world has none, so no side has an order of battle
     for who, place in ((SQUAD_ATTACKERS, HOME), (SQUAD_DEFENDERS, TARGET)):
         for pid in who:
             _station(w, pid, place)

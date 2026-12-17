@@ -343,15 +343,9 @@ def test_arrest_on_an_addressed_and_heard_warrant(monkeypatch):
 # ---------------------------------------------------------------------------------------------------------------------
 # A2 (B29.02): `capture` FORMS ONLY ON A PERSON UNDER `war` OR `crime`, AND ITS CUSTODY GOES TO THE WARRANT'S COURT (the audit's §2.7 gate).
 # ---------------------------------------------------------------------------------------------------------------------
-def test_capture_after_a_resisted_arrest_goes_to_the_warrant_court(monkeypatch):
-    """The audit's §2.7 gate, A2. §1.7's world, the officer's `arrest` folded at Failure through the real fold (the draw pinned, as the
-    A1 test pins Success: a fixture pool of 0 dice leaves the roll to chance, and the question here is the fold's). (1) `arrest.resisted`
-    opens no custody. (2) The same officer's next opening set holds `capture` on the man the warrant names and on no stranger (`rosters.yaml:
-    violence_contexts`' `capture` line: the `crime` context). (3) A `capture` the real packer makes of that Candidate, its scene pinned to a
-    yield by the man (`Untouched`, `surrender.by` = him), opens ONE `detain` to the seat that ISSUED the warrant (`COURT`), not to the seat the
-    act is exercised through (`Act.via`, the officer's own). CONTROL: the same world with the warrant addressed to a third man forms no `capture`
-    on the prisoner for the officer. PLANTED FAILURE: the `capture` line deleted from `violence_contexts` forms `capture` on strangers
-    again (this test then fails on the stranger assertion); `_eff_capture` reading `a.via` alone (as before B29.02) fails (3)."""
+def _captured_world(monkeypatch):
+    """`_warrant_world`'s officer, his `arrest` folded at Failure and his `capture` folded through the real packer and fold with the scene pinned to a yield by the man: `(w, act)`,
+    the world after `person.captured`. Shared by the A2 gate and B22.35's (a captive musters nowhere)."""
     from ..data.matrix import Step, WriteClass
     from ..data.rosters import DETAIN_KIND
     from ..loop import resolve as R
@@ -383,7 +377,39 @@ def test_capture_after_a_resisted_arrest_goes_to_the_warrant_court(monkeypatch):
     out = R._fold(d, w, mint_token(w, WriteClass.ACTS), act, Resolution("Untouched", scene))
     w.log.extend(out)
     assert [e.kind for e in out] == ["person.captured"], [e.kind for e in out]
+    return w, act
+
+
+def test_capture_after_a_resisted_arrest_goes_to_the_warrant_court(monkeypatch):
+    """The audit's §2.7 gate, A2. §1.7's world, the officer's `arrest` folded at Failure through the real fold (the draw pinned, as the
+    A1 test pins Success: a fixture pool of 0 dice leaves the roll to chance, and the question here is the fold's). (1) `arrest.resisted`
+    opens no custody. (2) The same officer's next opening set holds `capture` on the man the warrant names and on no stranger (`rosters.yaml:
+    violence_contexts`' `capture` line: the `crime` context). (3) A `capture` the real packer makes of that Candidate, its scene pinned to a
+    yield by the man (`Untouched`, `surrender.by` = him), opens ONE `detain` to the seat that ISSUED the warrant (`COURT`), not to the seat the
+    act is exercised through (`Act.via`, the officer's own). CONTROL: the same world with the warrant addressed to a third man forms no `capture`
+    on the prisoner for the officer. PLANTED FAILURE: the `capture` line deleted from `violence_contexts` forms `capture` on strangers
+    again (this test then fails on the stranger assertion); `_eff_capture` reading `a.via` alone (as before B29.02) fails (3)."""
+    w, act = _captured_world(monkeypatch)
+    from ..data.rosters import DETAIN_KIND
     (detain,) = [t for t in w.tenures if t.kind == DETAIN_KIND and t.subject == PRISONER and t.live]
     assert detain.object == COURT, (detain.object, act.via)
     w3, _ = _warrant_world(THIRD, monkeypatch)
     assert _formed(w3, OFFICER, "capture") == [], "CONTROL: no warrant to the officer, no `capture` on the man"
+
+
+def test_a_man_captured_and_detained_musters_nowhere(monkeypatch):
+    """B22.35 (`U5b_VERBS_military_physical_residue` §4, A-23): the `capture` scene of the A2 world, then `mustered` at the captive's rung. CONTROL, the same man the moment before the custody opens: he
+    is counted where he stands (the instrument sees him); once the `detain` is live he is counted nowhere in his faction's muster, and a man of his faction not detained still is. Read red before
+    `mustered` asked `restrained`."""
+    from ..data.rosters import DETAIN_KIND
+    w, act = _captured_world(monkeypatch)
+    here = world_q.place_of(w, OFFICER)
+    from ..state.carriers import Tenure
+    faction = world_q.faction_holding(w, OFFICER)
+    assert faction is not None and world_q.faction_holding(w, PRISONER) is None, "fixture: the realm seats the captive in no faction"
+    w.add_tenure(Tenure("t_plant_commit_prisoner", PRISONER, faction, "commit", since=w.tick))      # PLANTED: he belongs to the officer's faction, so there is a muster to leave
+    (detain,) = [t for t in w.tenures if t.kind == DETAIN_KIND and t.subject == PRISONER and t.live]
+    assert world_q.restrained(w, PRISONER, DETAIN_KIND)
+    assert PRISONER not in world_q.mustered(w, here, faction), "a prisoner is in no army"
+    detain.until = w.tick                                   # CONTROL: the custody lifted, the same man in the same place is counted
+    assert not world_q.restrained(w, PRISONER, DETAIN_KIND) and PRISONER in world_q.mustered(w, here, faction)

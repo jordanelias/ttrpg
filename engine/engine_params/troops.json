@@ -728,7 +728,143 @@
   "doctrines": {
     "balanced": {
       "commander_post": "reserve",
-      "rows": []
+      "rows": [],
+      "shares": [
+        {
+          "group": "melee",
+          "share": 0.45,
+          "types": [
+            "heavy_infantry",
+            "spearmen",
+            "pike",
+            "light_infantry"
+          ]
+        },
+        {
+          "group": "missile",
+          "share": 0.25,
+          "types": [
+            "crossbow",
+            "archers",
+            "sling",
+            "skirmishers"
+          ]
+        },
+        {
+          "group": "mounted",
+          "share": 0.2,
+          "types": [
+            "cavalry",
+            "knights_templar",
+            "light_cavalry"
+          ]
+        }
+      ]
+    },
+    "foot": {
+      "commander_post": "reserve",
+      "rows": [],
+      "shares": [
+        {
+          "group": "melee",
+          "share": 0.65,
+          "types": [
+            "heavy_infantry",
+            "spearmen",
+            "pike",
+            "light_infantry"
+          ]
+        },
+        {
+          "group": "missile",
+          "share": 0.2,
+          "types": [
+            "crossbow",
+            "archers",
+            "sling",
+            "skirmishers"
+          ]
+        },
+        {
+          "group": "mounted",
+          "share": 0.05,
+          "types": [
+            "cavalry",
+            "knights_templar",
+            "light_cavalry"
+          ]
+        }
+      ]
+    },
+    "horse": {
+      "commander_post": "reserve",
+      "rows": [],
+      "shares": [
+        {
+          "group": "melee",
+          "share": 0.25,
+          "types": [
+            "heavy_infantry",
+            "spearmen",
+            "pike",
+            "light_infantry"
+          ]
+        },
+        {
+          "group": "missile",
+          "share": 0.1,
+          "types": [
+            "crossbow",
+            "archers",
+            "sling",
+            "skirmishers"
+          ]
+        },
+        {
+          "group": "mounted",
+          "share": 0.55,
+          "types": [
+            "cavalry",
+            "knights_templar",
+            "light_cavalry"
+          ]
+        }
+      ]
+    },
+    "missile": {
+      "commander_post": "reserve",
+      "rows": [],
+      "shares": [
+        {
+          "group": "melee",
+          "share": 0.3,
+          "types": [
+            "heavy_infantry",
+            "spearmen",
+            "pike",
+            "light_infantry"
+          ]
+        },
+        {
+          "group": "missile",
+          "share": 0.5,
+          "types": [
+            "crossbow",
+            "archers",
+            "sling",
+            "skirmishers"
+          ]
+        },
+        {
+          "group": "mounted",
+          "share": 0.1,
+          "types": [
+            "cavalry",
+            "knights_templar",
+            "light_cavalry"
+          ]
+        }
+      ]
     },
     "stand_and_receive": {
       "commander_post": "reserve",
@@ -1038,7 +1174,11 @@
       "primary": "light_cut",
       "secondary": null,
       "armour": "none",
-      "roles": null,
+      "roles": [
+        "Support",
+        "Reserve",
+        "Hold"
+      ],
       "training_site": null,
       "min_site_condition": 0.0,
       "upkeep": 0

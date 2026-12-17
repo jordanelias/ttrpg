@@ -15,6 +15,7 @@ from __future__ import annotations
 import pytest
 
 from engine.season.boot.realm import build_realm
+from engine.season.tests._dispatch_realm import armyless_fixtures
 from engine.season.harness import army_presets as AP
 from engine.season.harness import military_menu as MM
 from engine.season.loop.driver import SeasonDriver, mint_token
@@ -45,7 +46,7 @@ def _cohorts(w, faction):
 
 
 def _duke_with_army():
-    w = build_realm(0)
+    w = build_realm(0, fixtures=armyless_fixtures())     # B22.33: the realm holds armies; these worlds mint their own
     assert "record.created" in _fold(w, MM.act_for(w, DUKE, "create_record"))
     return w
 
@@ -62,7 +63,7 @@ def _recruit(w, who, cohort, via=None, n=10):
 
 
 def test_an_unseated_member_cannot_mint_the_army():
-    w = build_realm(0)
+    w = build_realm(0, fixtures=armyless_fixtures())     # B22.33: the realm holds armies; these worlds mint their own
     assert world_q.faction_holding(w, UNSEATED) == VARFELL and not w.seat_holds(UNSEATED), "fixture: a Varfell member who sits in no seat"
     assert not MM.menu(w, UNSEATED).mint, "the menu offers him no mint"
     assert "create_record.refused" in _fold(w, MM.act_for(w, UNSEATED, "create_record")) and world_q.army_of(w, VARFELL) is None
@@ -122,7 +123,7 @@ def test_a_seat_without_the_muster_act_is_refused():
 def test_army_presets_mint_three_armies_by_seated_leaders():
     from engine.season.data.fixtures import TRAINING_ENDOWMENT
     assert {k for kinds in TRAINING_ENDOWMENT["ground"].values() for k in kinds} == {"barracks"}, "fixture: the shipped realm plants barracks and nothing else"
-    w = build_realm(0)
+    w = build_realm(0, fixtures=armyless_fixtures())     # B22.33: the realm holds armies; these worlds mint their own
     got = AP.install(w)
     armies, counts, foot_seen = {f: world_q.army_of(w, f) for f in (HAFEN, CROWN, VARFELL)}, {}, set()
     assert all(armies.values()) and {f for f in got} >= set(armies), got

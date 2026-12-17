@@ -6,6 +6,7 @@ from __future__ import annotations
 import pytest
 
 from engine.season.boot.realm import build_realm
+from engine.season.tests._dispatch_realm import armyless_fixtures
 from engine.season.data.matrix import Step, WriteClass
 from engine.season.harness import military_menu as MM
 from engine.season.loop.driver import SeasonDriver, mint_token
@@ -27,7 +28,7 @@ def _fold(w, *acts) -> list:
 
 
 def _army():
-    w = build_realm(0)
+    w = build_realm(0, fixtures=armyless_fixtures())     # B22.33: the realm holds armies; this world mints its own
     assert "record.created" in [e.kind for e in _fold(w, MM.act_for(w, DUKE, "create_record"))]
     return w, world_q.army_of(w, VARFELL)
 
@@ -66,7 +67,7 @@ def test_the_four_stems_read_army_state():
     # a unit ordered off its doctrine row is off doctrine until the step brings it back
     assert [e.kind for e in _step(w, rid, "order_unit", name="levy-1", role="Support")] == ["army.ordered"]
     assert _state(w, rid)["off_doctrine"] is True
-    assert [e.kind for e in _step(w, rid, "order_unit")] == ["army.ordered"] and _state(w, rid)["off_doctrine"] is False and _rec(w, rid)["units"][0]["role"] == "Reserve"
+    assert [e.kind for e in _step(w, rid, "order_unit")] == ["army.ordered"] and _state(w, rid)["off_doctrine"] is False and _rec(w, rid)["units"][0]["role"] == "Hold"
     # a unit too small to stand, with no man waiting for it
     rec = w.records[rid]
     rec.subject_matter = A.assign(A.form(A.raised(rec.subject_matter, "cohort_set_s_026", "heavy_infantry", 10), "tiny", "heavy_infantry"), "tiny", "cohort_set_s_026", 10)

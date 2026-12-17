@@ -4745,7 +4745,7 @@ def test_w8_the_proof_clause_is_still_not_met_and_h94_was_not_the_only_reason(mo
     # `said` (T1, ED-IN-0282) is the told triple a telling CARRIES, chosen at CHOOSE; it is not a
     # `requires` operand -- `binding_of` drops it (`test_t1_said_is_not_a_binding_operand`) -- so
     # naming it here does not coin an operand, which is what this closure refuses.
-    # CP-T04-02: AND THE CHOICE KEYS (`CHOICE_RANGES`, `marshal`'s `role` and `retreat_at`), `said`'s case: a payload key a
+    # CP-T04-02: AND THE CHOICE KEYS (`CHOICE_RANGES`, `marshal`'s `retreat_at`), `said`'s case: a payload key a
     # `choice_sourced` row carries, read by its effect alone, bound by no cell (the row's `requires_typed` binds `subject`)
     # and dropped by `binding_of`, so naming them here coins no operand either.
     # v12 B11.10: `said_rank` is `said`'s case again -- the claim's rank among those a telling's fan held, read by the deposit, bound by no cell, dropped by `binding_of`.
@@ -7307,7 +7307,8 @@ def test_wc_the_fold_binds_what_the_person_bound(monkeypatch):
     # B23.04 ADDED `seize_place` (`remit:issue`, as `seize` is) FOR THE SAME REASON: its one `remit:` alternative and `p_low` holds no office.
     # B21b.11 and B21b.16 ADDED `declare` (`remit:dispatch`) AND `retain` (`remit:confer`) BESIDE THEM, FOR THE SAME REASON: each has one `remit:` alternative and `p_low` holds no office.
     # S-R04.c3.02 ADDED `warrant` BESIDE THEM: it forms only on a `Docketed` referent (`world_q.accused_before`, which `q` carries none of) and its one `remit:` alternative is `issue`, which `p_low` holds no office to.
-    WALK_EXCLUDES: frozenset = (frozenset({"march", "raze", "capture", "declare", "retain", "conspire", "seize_place", "warrant"}) | WALK_REMIT | WALK_NAMED | WALK_WARRANT
+    # B22.34 TOOK `marshal` AND `surrender` OUT OF `withheld_verbs`, so they are no longer excluded as held; each is `remit:dispatch`-only (`march`'s class) and `p_low` holds no office, so they join the list for that reason.
+    WALK_EXCLUDES: frozenset = (frozenset({"march", "raze", "capture", "declare", "retain", "conspire", "seize_place", "warrant", "marshal", "surrender"}) | WALK_REMIT | WALK_NAMED | WALK_WARRANT
                                 | WALK_HELD)
     cands = [c for c in decision.opening_set(p, v, q, w.fixtures)
              if VERB_TABLE[c.verb].requires_typed is not None]
@@ -7395,12 +7396,11 @@ def test_wc_the_fold_binds_what_the_person_bound(monkeypatch):
                   works=(("rec_wc_harbour", "harbour"), ("rec_wc_hearth", "hearth")))
     held_walk = [c for c in decision.opening_set(p, View(p.id, [], sink.get("view_k"), qh), qh, sink)
                  if c.verb in WALK_HELD]
-    # B10-12 pin commit (P15): CP-T04-02 `marshal` and CP-T04-07 `surrender` ship WITHHELD and are `remit:dispatch`-only, as
-    # `march`, `raze` and `capture` are (excluded from the first walk above for the same reason): `p_low` holds no office, so
-    # neither forms for him even at the sink arm. DERIVED FROM THE ROW'S OWN COLUMN, never from a verb name.
+    # The held walk's `remit:dispatch`-only rows, as `march`, `raze` and `capture` are (excluded from the first walk above for the same reason): `p_low` holds no office, so
+    # none forms for him. B22.34: `marshal` and `surrender` are no longer withheld and left this set. DERIVED FROM THE ROW'S OWN COLUMN, never from a verb name.
     WALK_HELD_OFFICE: frozenset = frozenset(vb for vb in WALK_HELD if VERB_TABLE[vb].eligibility == ("remit:dispatch",))
     # B21.59 re-read (men are levied through a seat): `recruit` and `discharge_troops` joined them, each `remit:dispatch`-only and withheld.
-    assert WALK_HELD_OFFICE == {"marshal", "surrender", "recruit", "discharge_troops"}, sorted(WALK_HELD_OFFICE)
+    assert WALK_HELD_OFFICE == {"recruit", "discharge_troops"}, sorted(WALK_HELD_OFFICE)
     assert {c.verb for c in held_walk} == WALK_HELD - WALK_HELD_OFFICE, sorted({c.verb for c in held_walk})
     for c in held_walk:
         act = [a for sc in pack_scenes(p, [c], 5, sink, mint, occasion=qh) for a in sc.acts][0]

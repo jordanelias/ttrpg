@@ -3,15 +3,15 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 125,
-    "total": 626,
-    "uncited": 501,
+    "total": 625,
+    "uncited": 500,
     "of_which_assumption_grade": 8
   },
-  "count": 626,
+  "count": 625,
   "by_module": {
     "engine.dice_engine": 13,
     "engine.season": 61,
-    "mass_battle": 163,
+    "mass_battle": 162,
     "characters": 5,
     "fieldwork": 15,
     "overview": 5,
@@ -51190,47 +51190,6 @@
       "citation_grade": "source"
     },
     {
-      "key": "mass_battle.ARM_SHARES",
-      "name": "ARM_SHARES",
-      "value": [
-        [
-          "melee",
-          0.45,
-          [
-            "heavy_infantry",
-            "spearmen",
-            "pike",
-            "light_infantry"
-          ]
-        ],
-        [
-          "missile",
-          0.25,
-          [
-            "crossbow",
-            "archers",
-            "sling",
-            "skirmishers"
-          ]
-        ],
-        [
-          "mounted",
-          0.2,
-          [
-            "cavalry",
-            "knights_templar",
-            "light_cavalry"
-          ]
-        ]
-      ],
-      "kind": "vector",
-      "module": "mass_battle",
-      "file": "modules/mass_battle/troop_types/presets.py",
-      "note": "",
-      "citation": null,
-      "citation_grade": null
-    },
-    {
       "key": "mass_battle.MUSTER_FRACTION",
       "name": "MUSTER_FRACTION",
       "value": 0.1,
@@ -51996,7 +51955,143 @@
         "doctrines": {
           "balanced": {
             "commander_post": "reserve",
-            "rows": []
+            "rows": [],
+            "shares": [
+              {
+                "group": "melee",
+                "share": 0.45,
+                "types": [
+                  "heavy_infantry",
+                  "spearmen",
+                  "pike",
+                  "light_infantry"
+                ]
+              },
+              {
+                "group": "missile",
+                "share": 0.25,
+                "types": [
+                  "crossbow",
+                  "archers",
+                  "sling",
+                  "skirmishers"
+                ]
+              },
+              {
+                "group": "mounted",
+                "share": 0.2,
+                "types": [
+                  "cavalry",
+                  "knights_templar",
+                  "light_cavalry"
+                ]
+              }
+            ]
+          },
+          "foot": {
+            "commander_post": "reserve",
+            "rows": [],
+            "shares": [
+              {
+                "group": "melee",
+                "share": 0.65,
+                "types": [
+                  "heavy_infantry",
+                  "spearmen",
+                  "pike",
+                  "light_infantry"
+                ]
+              },
+              {
+                "group": "missile",
+                "share": 0.2,
+                "types": [
+                  "crossbow",
+                  "archers",
+                  "sling",
+                  "skirmishers"
+                ]
+              },
+              {
+                "group": "mounted",
+                "share": 0.05,
+                "types": [
+                  "cavalry",
+                  "knights_templar",
+                  "light_cavalry"
+                ]
+              }
+            ]
+          },
+          "horse": {
+            "commander_post": "reserve",
+            "rows": [],
+            "shares": [
+              {
+                "group": "melee",
+                "share": 0.25,
+                "types": [
+                  "heavy_infantry",
+                  "spearmen",
+                  "pike",
+                  "light_infantry"
+                ]
+              },
+              {
+                "group": "missile",
+                "share": 0.1,
+                "types": [
+                  "crossbow",
+                  "archers",
+                  "sling",
+                  "skirmishers"
+                ]
+              },
+              {
+                "group": "mounted",
+                "share": 0.55,
+                "types": [
+                  "cavalry",
+                  "knights_templar",
+                  "light_cavalry"
+                ]
+              }
+            ]
+          },
+          "missile": {
+            "commander_post": "reserve",
+            "rows": [],
+            "shares": [
+              {
+                "group": "melee",
+                "share": 0.3,
+                "types": [
+                  "heavy_infantry",
+                  "spearmen",
+                  "pike",
+                  "light_infantry"
+                ]
+              },
+              {
+                "group": "missile",
+                "share": 0.5,
+                "types": [
+                  "crossbow",
+                  "archers",
+                  "sling",
+                  "skirmishers"
+                ]
+              },
+              {
+                "group": "mounted",
+                "share": 0.1,
+                "types": [
+                  "cavalry",
+                  "knights_templar",
+                  "light_cavalry"
+                ]
+              }
+            ]
           },
           "stand_and_receive": {
             "commander_post": "reserve",
@@ -52306,7 +52401,11 @@
             "primary": "light_cut",
             "secondary": null,
             "armour": "none",
-            "roles": null,
+            "roles": [
+              "Support",
+              "Reserve",
+              "Hold"
+            ],
             "training_site": null,
             "min_site_condition": 0.0,
             "upkeep": 0
@@ -54648,11 +54747,11 @@
     {
       "key": "engine.season.settings.armies_at_build",
       "name": "armies_at_build",
-      "value": "off",
+      "value": "mustered",
       "kind": "other",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "`H-1283`, swept off (the control: SHIPPED until B22.33) / empty / mustered",
+      "note": "`H-1283`, swept off (the control) / empty / mustered (SHIPPED, B22.33)",
       "citation": null,
       "citation_grade": null
     },
@@ -55461,14 +55560,12 @@
       "name": "withheld_verbs",
       "value": [
         "destroy_record",
-        "marshal",
-        "surrender",
         "craft"
       ],
       "kind": "vector",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "`H-156`, swept (\"destroy_record\", \"marshal\", \"surrender\", \"craft\") (control, SHIPPED) / (\"marshal\", \"surrender\", \"craft\") (the sink arm: it also un-withholds the new verbs, so a destroy_record sink measurement on it carries the marshal fan and `craft`'s formation on every referent, B12c.25); B22.23 and B22.27 took the six army verbs out (a person who holds an army forms them; with `armies_at_build` `off` nobody does); `marshal` (CP-T04-02, `H-361`), `surrender` (CP-T04-07) and `craft` (CP-T08-04, B12c.25: its cell reads UNKNOWN person-side, so it forms on every referent) ship withheld so the season is EQUAL at shipped, each flip a separate declared mover",
+      "note": "`H-156`, swept (\"destroy_record\", \"craft\") (SHIPPED) / (\"craft\",) (the sink arm: it also un-withholds `craft`, whose formation is on every referent, B12c.25) / (\"destroy_record\", \"marshal\", \"surrender\", \"craft\") (the control before B22.34); B22.23 and B22.27 took the six army verbs out (a person who holds an army forms them; with `armies_at_build` `off` nobody does) and B22.34 `marshal` (CP-T04-02, `H-361`: it fans `retreat_at` alone, three Candidates, since B22.32) and `surrender` (CP-T04-07); `craft` (CP-T08-04, B12c.25: its cell reads UNKNOWN person-side, so it forms on every referent) stays withheld, a flip of its own",
       "citation": null,
       "citation_grade": null
     },

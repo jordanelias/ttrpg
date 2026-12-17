@@ -1880,3 +1880,27 @@ def test_the_dead_the_captured_and_the_deserted_never_return(monkeypatch):
     for kind in ("dead", "taken", "fled"):
         with pytest.raises(ValueError):
             A.restore(rec.subject_matter, "wall", _CA, kind, 1)
+
+
+def test_a_cohort_at_half_body_fields_half_its_weight_on_both_paths():
+    """B22.33 (BS-5): a cohort fields its weight as fit as its body is, by ONE expression (`mass_battle._fit`), read by the army path (`_order_of_battle`'s `fit`) and by a headcount side
+    (`field_input`'s `weights`). Hand-built: the Church's six at `set_s_036` as cohorts of weight 10, one at half body -- its weight in the field is 5 and the other five stay 10 (the headcount
+    path); the Crown's army with every cohort at half body fields half its troops (the army path: the realm's `army_fac_valorsmark_0`). CONTROL: at full body, the weights are the weights."""
+    from engine.season.data.fixtures import DEFAULT_FIXTURES, REALM_SWEEP
+    from engine.season.seam.wrappers import mass_battle as MB
+    w = build_realm(0, fixtures=DEFAULT_FIXTURES.sweep(*REALM_SWEEP))               # the shipped arm, `armies_at_build: mustered` (this file's realm is built at `off`)
+    side = world_q.mustered(w, "set_s_036", "fac_church_of_solmund")
+    _weigh(w, side, 10)
+    full = w.fixtures.get("condition_scale")
+    inp = MB.field_input(w, world_q.mustered(w, "set_s_014", "fac_valorsmark"), side, "set_s_036", factions=("fac_valorsmark", "fac_church_of_solmund"))
+    assert inp.weights[1] == (10,) * len(side), "control: a cohort at full body fields its whole weight"
+    w.persons[side[0]].body = full // 2
+    inp = MB.field_input(w, world_q.mustered(w, "set_s_014", "fac_valorsmark"), side, "set_s_036", factions=("fac_valorsmark", "fac_church_of_solmund"))
+    assert inp.weights[1] == (5.0,) + (10,) * (len(side) - 1), inp.weights[1]
+    oob = MB._order_of_battle(w, "fac_valorsmark", sorted(w.persons))
+    whole = sum(u.troops for u in oob.units)
+    for p in w.persons.values():
+        if p.is_cohort:
+            p.body = full // 2
+    half = sum(u.troops for u in MB._order_of_battle(w, "fac_valorsmark", sorted(w.persons)).units)
+    assert whole > 0 and half == whole / 2, (whole, half)
