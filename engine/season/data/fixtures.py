@@ -2120,6 +2120,11 @@ DEFAULT_FIXTURES = Fixtures(
     # `{Overwhelming 0, Success 0, Partial 0.5}`. [ASSUMPTION; medium; Jordan to correct; revert: the control.]
     # [JUSTIFIED: engine/season/hole_register.yaml H-1263 -- site: Fixtures forgive_factor_by_band, graded `assumption`; S1-D proposes the table and no document derives it, so it is injected at the proposal and swept against the control, Partial 0 / 0.5 / 1]
     forgive_factor_by_band={"Overwhelming": 0.0, "Success": 0.0, "Partial": 0.5},   # `H-1263`, swept Partial 0 (the control) / 0.5 (SHIPPED) / 1
+    # B28.04 (S1-D §1, "Exact edits" 3; OBS §2 member 23's fixture). HOW MUCH A FULL DOCKET WEIGHS AGAINST A PETITION, in obstacle: the term `backlog` is `backlog_step x` the count of matters already before the room the petition
+    # is carried to (`world_q.venue_backlog`; `sigma.py::_backlog_term`, read for a row `rosters.yaml: petition_carried` names), so a crowded court is harder to get a hearing at. `0` is the CONTROL (the term reads
+    # nothing and is not listed); `0.5`, the middle of the sweep, is SHIPPED (CLAUDE.md §0.2: nothing ships inert). [ASSUMPTION; medium; Jordan to correct; revert: `0`.]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-1264 -- site: Fixtures backlog_step, graded `assumption`; S1-D names the member and the fixture and no value, so it ships at the middle of its sweep (control 0) and is swept 0 / 0.25 / 0.5 / 1]
+    backlog_step=0.5,                 # `H-1264`, swept 0 (control) / 0.25 / 0.5 (SHIPPED) / 1
     # B12c.14 (`14_VERBS_MATERIAL_B` §3, CR-49). THE TERMS OF AN EXCHANGE BY BAND: per-mille of par (B12c.16: the other side's prices' `a2`; B12c.14 read `return_amount`) the actor receives for his `amount`, rounded up, at least 1 and never more than the other side holds
     # (`loop/effects_economy.py::_eff_exchange`). It scales the RATE of return, a different quantity from `task_fraction`'s share of an amount, so it is the row's own content table and no second share table.
     # `1000` at every winning band is par and THE CONTROL (the swept arm); Failure is the draw's (`task_share` 0 folds to `exchange.failed` before the effect), so it carries no terms. Shipped at the source's

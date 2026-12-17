@@ -9047,6 +9047,19 @@ rows:
     cite:      "B28.05; S1-D §2. CONTROL: at 0 every winning band leaves the dispute ended and the rows against him gone."
     source:    "workplan v12 B28.05 (track R04.c3's H block, slot 3: H-1263)"
 
+  - id:        H-1264
+    tier:      1
+    hole:      "HOW MUCH A FULL DOCKET WEIGHS AGAINST A PETITION. `Fixtures.backlog_step`, the obstacle one matter already before the room a petition is carried to is worth in the term `backlog` (OBS §2 member 23; S1-D §1, `carry`'s draw). S1-D names the member and the fixture and no value, so it ships at the middle of its sweep, 0.5 (control 0)."
+    kind:      "NUMBER"
+    owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.backlog_step` the one home. READER: `engine/season/seam/wrappers/sigma.py::_backlog_term`, the `backlog` member of `OBSTACLE_TERMS`"
+    grade:     "assumption"
+    default:   "0.5 -- SHIPPED, the middle of the sweep [ASSUMPTION; medium; Jordan to correct; revert: 0, the control]: a petition carried to a room with more matters before it draws against a larger obstacle"
+    site:      "Fixtures backlog_step, read by `seam/wrappers/sigma.py::_backlog_term` once per social-roll record of a row `rosters.yaml: petition_carried` names; at 0, or with no raw carried, the member is unlisted"
+    sweep:     ["0 (the control)", "0.25", "0.5 (SHIPPED)", "1"]
+    unblocks:  "a crowded court being harder to petition than an idle one (S1-D's falsifier: a band distribution that does not move when `backlog` moves)"
+    cite:      "B28.04; S1-D §1. CONTROL: at 0 no roll's `Margin.terms` lists `backlog`."
+    source:    "workplan v12 B28.04 (track R04.c3's H block, slot 4: H-1264)"
+
   - id:        H-1481
     tier:      1
     hole:      "THE OCCASION ROWS OF THE SLATE REPAIR ARE DRAFTED CONTENT (R08.in/1: S-R08.02, S-R08.03, B51.17): `faction_seat` (`oblige` answers the told-of seats of a faction he is in, and forms only on them), `challenge` (`accept`), `works` (`found`, `build`, `work`), `larder` (`requisition`). Each is a drafted value, shipped on, not a ruled one."

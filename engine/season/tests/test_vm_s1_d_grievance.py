@@ -1,4 +1,6 @@
-"""B28.05 (S1-D §2) -- FORGIVENESS IS A DRAWN MARK THE GRIEVANCE READER HONOURS.
+"""B28.05 (S1-D §2) -- FORGIVENESS IS A DRAWN MARK THE GRIEVANCE READER HONOURS. B28.04 (S1-D §1) -- A PETITION IS CARRIED TO A NAMED ROOM BY A DRAW (the last three
+tests: `test_in45_carry._filed`'s world, the petitioner `p_low` carrying his petition up to the Duke's bench at `D`; the band is pinned where the test is about what a band
+writes, drawn where it is about what any draw does).
 
 Every test drives a hand-built world (`test_in12_covenant._world`: the Duke and the King stand together at `S`) in which the Duke
 holds ONE firsthand deed of the King's that his own pursuits condemn (`record.forged`, judged by a man of `doctrine`), so he holds a
@@ -142,3 +144,83 @@ def test_a_larger_grudge_is_harder_to_let_go_and_only_while_the_step_is_on():
         return n
     assert failures(4) > failures(1), "the grudge's size moved nothing"
     assert failures(4, 0.0) == failures(1, 0.0), "the control must not move with the size"
+
+
+# ======================================================================================
+# B28.04 (S1-D §1) -- `carry` is a draw: the room is named, the band writes the docket or the paper
+# ======================================================================================
+from ..data.arrangements import ARRANGEMENTS                      # noqa: E402
+from ..queries import world_q                                       # noqa: E402
+from .test_in45_carry import PETITION, PETITIONER, _carry, _filed   # noqa: E402
+
+
+def _carried_at(monkeypatch, band, key="b28_c"):
+    """The petition is carried with the draw pinned at `band` (the fold's question, not the draw's): the world, its driver and what the act did."""
+    monkeypatch.setattr(SeasonDriver, "_grade", lambda self, w, token, a, route: self._fold(w, token, a, Resolution(BANDS[band], {})))
+    w, d = _filed()
+    return w, d, _resolve(w, d, _carry(key))
+
+
+def _slot(w, did: str, venue: str = "D") -> None:
+    """A sitting CALENDAR formed at `venue` and nobody filled: a Date and its empty docket slot (`world_q.open_slots`)."""
+    w.dates[did] = {"id": did, "venue": venue, "holder": "off_duke"}
+    w.docket.append({"date": did, "matter": None})
+
+
+def test_every_carried_petition_names_an_arrangement(monkeypatch):
+    """S1-D's falsifier: a docket item with `None` arrangement. At each winning band the item names the row `petition_venue` returned, that row admits
+    petitions, and the petition is held on its docket; the winning bands take the next sitting's slot and a Partial the one after; over 20 drawn seeds every
+    `petition.carried` item the world holds names a row."""
+    bands, checked = set(), 0
+    for band in (Degree.OVERWHELMING, Degree.SUCCESS, Degree.PARTIAL):
+        monkeypatch.setattr(SeasonDriver, "_grade", lambda self, w, token, a, route, band=band: self._fold(w, token, a, Resolution(BANDS[band], {})))
+        w, d = _filed()
+        _slot(w, "d_one"), _slot(w, "d_two")
+        venue, row = world_q.petition_venue(w, PETITIONER, w.records[PETITION].subject_matter["terms"])
+        out = _resolve(w, d, _carry("b28_c"))
+        assert [e.kind for e in out] == ["petition.carried"], (band, [e.kind for e in out])
+        item, = [i for i in w.docket if i.get("petition") == PETITION]
+        assert item["arrangement"] == row and ARRANGEMENTS[row]["admits_petition"], (band, item)
+        assert item["date"] == ("d_two" if band == Degree.PARTIAL else "d_one") and world_q.slot_venue(w, item) == venue, (band, item)
+        bands.add(band)
+        checked += 1
+    assert checked == 3 and len(bands) == 3
+    monkeypatch.undo()
+    carried = 0
+    for seed in range(20):
+        w, d = _filed()
+        w.world_seed = seed
+        out = _resolve(w, d, _carry("b28_c"))
+        for e in out:
+            if e.kind == "petition.carried":
+                carried += 1
+                item, = [i for i in w.docket if i.get("petition") == PETITION]
+                assert item["arrangement"] in ARRANGEMENTS, (seed, item)
+    assert carried >= 3, carried
+
+
+def test_a_declined_carry_appends_a_stage_and_keeps_the_petition_held(monkeypatch):
+    """A-81: the Failure band writes the paper's own history. The room did not take the petition: `carry.failed` (the lost draw's kind), no docket item, a
+    `declined` stage naming the act and the room on the petition, the petition still the petitioner's -- who carries it again, and the stage is kept."""
+    w, d, out = _carried_at(monkeypatch, Degree.FAILURE)
+    assert [e.kind for e in out] == ["carry.failed"], [e.kind for e in out]
+    assert not w.docket, w.docket
+    rec = w.records[PETITION]
+    declined = [st for st in rec.stages if len(st) == 4 and st[1] == "declined"]
+    assert len(declined) == 1 and declined[0][2] == "b28_c" and declined[0][3] == world_q.petition_venue(w, PETITIONER, "p_mid")[0], rec.stages
+    assert world_q.hold_force(w, PETITION).subject == PETITIONER, "a declined petition left its holder"
+    monkeypatch.setattr(SeasonDriver, "_grade", lambda self, w, token, a, route: self._fold(w, token, a, Resolution(BANDS[Degree.SUCCESS], {})))
+    assert [e.kind for e in _resolve(w, d, _carry("b28_again"))] == ["petition.carried"]
+    assert declined[0] in w.records[PETITION].stages and len(w.docket) == 1, "the history did not survive the second carriage"
+
+
+def test_no_room_declines_with_carry_refused(monkeypatch):
+    """No venue up the petitioner's chain whose row admits petitions: the effect declines, `carry.refused`, and nothing is written (no item, no stage) --
+    at a winning band and at a lost draw alike."""
+    for band in (Degree.SUCCESS, Degree.FAILURE):
+        monkeypatch.setitem(ARRANGEMENTS[world_q.FALLBACK_ROW], "admits_petition", False)
+        w, d, out = _carried_at(monkeypatch, band)
+        assert world_q.petition_venue(w, PETITIONER, "p_mid") is None
+        assert [e.kind for e in out] == ["carry.refused"], (band, [e.kind for e in out])
+        assert not w.docket and not [st for st in w.records[PETITION].stages if st[1] == "declined"], (band, w.docket, w.records[PETITION].stages)
+        monkeypatch.undo()

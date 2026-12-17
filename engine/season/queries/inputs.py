@@ -473,6 +473,17 @@ def is_dismissed(st) -> bool:
     return isinstance(st, tuple) and len(st) == VERDICT_STAGE_CELLS and st[1] == DISMISSED_STAGE
 
 
+# B28.04 (A-81; S1-D §1) -- THE STAGE A PETITION THE ROOM DECLINED LEAVES ON IT (the ONE OWNER of the shape; `loop/effects_information.py::_eff_carry` writes it, `is_declined` reads it): `(tick, "declined", act, venue)` -- the carriage
+# that was not taken and the room that did not take it, so the paper carries its own history. FOUR CELLS, NOT THE THREE THE SOURCE SPELT, for `failed`'s reason above: a three-cell stage is a clock's `(due, label, act)`, which MATTER would ripen
+# into a `term.matured` Event. [JUSTIFIED: `declined` 4 cells: the cell count of the stage shape written above, a width read to tell one stage from another in a petition's `Record.stages` (B28.04), not a tunable.]
+DECLINED_STAGE = "declined"
+
+
+def is_declined(st) -> bool:
+    """IS `st` A DECLINED STAGE: a tuple of `VERDICT_STAGE_CELLS` cells labelled `DECLINED_STAGE`."""
+    return isinstance(st, tuple) and len(st) == VERDICT_STAGE_CELLS and st[1] == DECLINED_STAGE
+
+
 # B27.12 (VERD R-19-07, edits 2-3) -- THE STAGE A SITTING THAT COULD NOT DECIDE LEAVES (a mistrial; the ONE OWNER of the shape and of its Event kind): `(tick, "voided", cause, act)` -- four cells like
 # `failed` and `dismissed` above, for their reason (a three-cell stage is a clock's). `cause` is `"bench"` or `"quorum"` (the `determine` conjunct a refusal answered at; `act` the refused act,
 # written by the next `convene` of the venue, `loop/effects_governance.py::_eff_convene`) or `"struck"` (every item the bearing side filed was struck origin-wide, `evidence.standing`'s `voided`; `act`

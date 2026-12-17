@@ -2551,6 +2551,26 @@ def _load_delivery_sourced(values) -> frozenset:
 DELIVERY_SOURCED = _load_delivery_sourced(roster("delivery_sourced"))
 
 
+# B28.04 (S1-D §1): THE VERBS THAT CARRY A HELD PAPER TO A ROOM (`rosters.yaml: petition_carried`, read in `seam/wrappers/sigma.py::_carries_to_a_room` and `loop/resolve.py::_fold`; `carry`). REFUSED AT
+# IMPORT for a verb the table lacks, a row that is no `graded_tasks` task, one that writes nothing (a lost draw has no effect to run) or one with no `draw` clause (nothing for the lost draw to emit).
+def _load_petition_carried(values) -> frozenset:
+    """`rosters.yaml: petition_carried`'s `values`, checked and frozen -- refused per verb (above)."""
+    from .rosters import GRADED_TASKS
+    out = frozenset(values or ())
+    for v in sorted(out):
+        row = VERB_TABLE.get(v)
+        if row is None or (GRADED_TASKS.get(v) or {}).get("form") != FORM_TASK or not row.writes or not row.draw_kinds:
+            raise Forbidden(
+                f"`rosters.yaml: petition_carried` names {v!r}, and the verb table carries no such verb, it is no `graded_tasks` task, it writes nothing or it has no `draw` clause",
+                "rosters.yaml",
+                needs="a writing `verb_table.yaml` task row with an `emits_on_refusal:` clause `draw`",
+                law="B28.04 (S1-D §1) -- a carriage is a drawn task whose lost draw is entered on the paper")
+    return out
+
+
+PETITION_CARRIED = _load_petition_carried(roster("petition_carried"))
+
+
 def choice_values(verb: str, ops) -> tuple:
     """`(key, value)` for each CHOICE VALUE the operands `ops` carry for `verb` (`rosters.yaml: choice_sourced`, in its order): the one reader, for `act_key`'s
     suffix and the chooser's score (`decision/choose.py::chosen_values`). `said` is a choice only where `opening_set` fanned it over several claims, and
