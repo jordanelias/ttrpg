@@ -63,13 +63,6 @@ One card per requirement: its row today, its outcome, its conjuncts, the tracks 
 **Also moves:** every slice (all realm lines read on this slate); R-03 (the lap draw); R-04.a, .c2 (`requisition`, the writ).
 **Closer:** R08.in. **The close reading waits on:** `R08.in/1`, `R08.in/2`. **Pin boundary:** the union at this close (§1.3 (b)); the slate repair's own merge is a declared reading (its PR body quotes the seed-0 hash before and after and names its movers).
 
-### S-R09. Chains of events within a scene are probabilistic
-
-**Row today:** partial (R-09.a, .c, .d, .e `yes`; .b `unread`). **Outcome:** two people doing the same act roll differently because they differ; every draw is one keyed owner's, and its second implementation (Godot) is bit-exact; the mass-battle calibration reads its targets.
-**Realm lines read at the close:** those on the cards of `R09.engine` (§7.1), `R09.mb` (§7.5), `R09.kernel` (§7.9).
-**Also moves:** R-04.c4, .c5 (the contact table and field draws).
-**Closer:** R09.engine. **The close reading waits on:** `R09.engine`, `R09.mb`. B98.92 (`ceiling_form`, on `R04.c3`) is read by S-R04's closer and does not gate this close. GO.04 (`R09.kernel`, in `valoria-game`) is outside this repository's merge order and exempt (`ED-GO-0010`). **Pin boundary:** the union at this close (§1.3 (b)), field goldens included if R09.mb moved them.
-
 ---
 
 ## 6. The verb ledger
@@ -140,11 +133,11 @@ One section per lane, each written to be read alone by a session that opens it. 
 
 ### 7.1 Lane IN: Infrastructure and cross-cutting
 
-**Purpose and scope.** The base every lane builds on (two of the three trunk tracks), the chooser's slate and draw, the scene loop, memory in choice, character, regard, bodies, deletions, and the draw kernel as data. Closer duties: this lane closes S-R02, S-R03, S-R04, S-R05, S-R06, S-R07, S-R08 and S-R09 and takes THE COUNT.
+**Purpose and scope.** The base every lane builds on (two of the three trunk tracks), the chooser's slate and draw, the scene loop, memory in choice, character, regard, bodies, deletions, and deletions. Closer duties: this lane closes S-R02, S-R03, S-R04, S-R05, S-R06, S-R07 and S-R08 and takes THE COUNT.
 
-**Tracks** (9): `T0.in`, `R08.in`, `R02.ch`, `R03.in`, `R04.c2d`, `R06.ch`, `R07.ch`, `R05.del`, `R09.engine`. **Claims and next actions:** `registers/handoffs/HANDOFF_IN.md`, one in-flight row per track. **Ledger:** `registers/editorial_ledger_in.jsonl`. A session of this lane reads this section, §1, its requirement's card in §5 and §4.5; each row's full text is at its pointer (`git show 81e389745:workplans/<file>`).
+**Tracks** (8): `T0.in`, `R08.in`, `R02.ch`, `R03.in`, `R04.c2d`, `R06.ch`, `R07.ch`, `R05.del`. **Claims and next actions:** `registers/handoffs/HANDOFF_IN.md`, one in-flight row per track. **Ledger:** `registers/editorial_ledger_in.jsonl`. A session of this lane reads this section, §1, its requirement's card in §5 and §4.5; each row's full text is at its pointer (`git show 81e389745:workplans/<file>`).
 
-**Closer duties of this lane.** The closes of S-R08, S-R02, S-R03, S-R06, S-R07, S-R09, S-R04 and S-R05, each by the track named in §5 (S-R04's closer is R04.c2d, with S-R04.c4.03); and THE COUNT (§8). The trunk has no close of its own: each trunk track closes on its own lanes, and the base reading is T0.obs's (§4.2).
+**Closer duties of this lane.** The closes of S-R08, S-R02, S-R03, S-R06, S-R07, S-R04 and S-R05, each by the track named in §5 (S-R04's closer is R04.c2d, with S-R04.c4.03); and THE COUNT (§8). The trunk has no close of its own: each trunk track closes on its own lanes, and the base reading is T0.obs's (§4.2).
 
 #### `T0.in` · trunk: the named reds, the pin marker and the register
 
@@ -310,22 +303,6 @@ One section per lane, each written to be read alone by a session that opens it. 
 | S-R05.05 | — | **HELD with threadwork**: revert B25.19, .20, .28 under P8 (built past a held STOPS IF; `tie_gain` inert). Held because B25.19 is the `tie / knot` split that B35.09 and B35.30 build on (and B35.24, .28 through them), and the three items name no separable commit (they sit inside the squash `81e3897`; `git log --grep=B25.19` finds only it), so 'the reverted commits' names no git object; if it proceeds after the ruling it is written as an edit, not a `git revert` | `verb_table.yaml` (`tie`), `data/fixtures.py` (`tie_gain`) | D3 (e) |
 | B98.46 | 1 | four obstacle steps of the word verbs leave 0, with `distance_step` and `watch_step` as two more rows (D2: kept and on) | `data/fixtures.py` | `FORK:81e389745:workplans/valoria_master_workplan_v12_part44_cont.md#B98.46` |
 | S-R05.06 | 2 | the closing deletion group: `Date.fired` (after R03.in merges: `loop/calendar.py`); every §6 row failing its test; every setting still at control whose holder is deferred or failed, with `turmoil_vassal_war_on` named (ruled 2026-12-16, §11 C12: deleted); `withheld_verbs` once empty; `FORK:` rows; `ED-IN-0409` (5) cited as R-05.b's ruling; read after the R04 and S-R08 positions that own the formed-but-never-attempted rows (36 of 72 never attempted at seed 0, 2 seasons); every reading at seeds 0, 1, 2, never seed 0 alone. Read on merged `main` today the test would delete 40 of the 43 rows below the LIVE line (it keeps `restore`, `research`, `tie`), which is why it is read only after the landings that start them. Also taken here: `removal_arm` (R01.readers, `2e8f69de`, and T0.obs, `0dff2df0`, have merged by then); `telling_privacy` with `Claim.visibility`'s arm and `confidence.broken`, only if §11 C1 is answered "delete" (HELD with threadwork otherwise); `risk_gain` and `risk_unknown_chance` if B98.15 is still deferred; `decision/score_parts.py` with its two test readers and the `HEARD_FLOOR` row of `sim_params.json`, which no production code imports (AUD-L03-04) but which B43.04's reading in R04.c2 prints from, so it goes only after that reading | `verb_table.yaml`, `data/fixtures.py` | §1.2 pt 5; D3 |
-
-#### `R09.engine` · the draw kernel as data
-
-- **Lane** IN · **serves** R-09 · **tests** `engine` · **hash class** EQUAL · **ids** IN-0492..0501; H-1501..1520 · **rows** 2.
-- **PRs.** One PR: all rows.
-- **Waits on** (the handle that needs it, and the handle needed):
-  - `R09.engine` waits on nothing: it merges when its lanes are green (§1.4.3). Layer 0.
-- **Provides** (who waits on which row): `R09.engine` → `R09.kernel`: GO.03 for GO.04.
-- **Functions and keys** (owned or shared under §1.4.9): a new kernel-vector JSON under `engine/engine_params/` and its exporter with `--check` `[ASSUMPTION: file names chosen at the open]`; `engine/tests/test_draw.py`, `test_fmath.py`.
-- **Write set** (stated by hand, since some or all of its rows carry no `WHERE` line; under `engine/season/` unless rooted): `engine/engine_params/` (one new JSON), `tools/` (its exporter, new), `engine/tests/test_draw.py`, `engine/tests/test_fmath.py`.
-- **Realm lines** (each with its control; FIRES unless marked): Re-readings (they read `yes` on their stored trees), not falsifiers of slice work: R-09.b, read as two people doing the same act at different pools across a season (today one verb at one pair in one tick satisfies `POOLS ROLLED`; the one blind verb is `argue`, 21 actors at one pool, which R04.c3's B28.34 owns), beside its default-pool control (`cast_attributes=False`, authored capabilities stripped) run once and quoted; R-09.a, .c, .d, .e. The closer reads the season-scale chain with the realm line (no conjunct names a chain). GO.03 and GO.04's Godot side is in `valoria-game` and exempt (`ED-GO-0010`). GO.03's exporter: `--check` green and the two test files read the JSON (control: a vector edited by hand turns `--check` red).
-
-| handle | one line | owner | source pointer |
-|---|---|---|---|
-| S-R09.01 | R-09.b's default-pool control run once and quoted, then `holds` flipped by the closer | reading | `requirements.yaml` R-09.b `does_not_show` |
-| GO.03 | the kernel vectors (`U_VECTORS`, `SAMPLER_VECTORS`, the `fmath` vectors) exported as JSON behind `--check`; the tests read it | `engine/engine_params/`, `engine/tests/` | `godot_decision.md` §7 step 3 |
 
 #### S-R04's closer
 

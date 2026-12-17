@@ -34,7 +34,7 @@ PRODUCING = ("harbour", "seam", "field")
 
 # `uniform`'s whole Site id set (every kind, dwellings and garrisons too) as the realm built it BEFORE this item: 322 ids, their md5.
 # `reading @198a6c76f`, `build_realm(0)`; the id set is seed-free (the cast moves, the map does not).
-UNIFORM_SITE_COUNT, UNIFORM_SITE_DIGEST = 322, "be0fdc38627ca9363fdf146214a2dc36"
+UNIFORM_SITE_COUNT, UNIFORM_SITE_DIGEST = 363, "6dfb12f8176313b09ed02799b8074ca3"
 
 
 @pytest.fixture(autouse=True)

@@ -3,14 +3,14 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 123,
-    "total": 631,
-    "uncited": 508,
+    "total": 632,
+    "uncited": 509,
     "of_which_assumption_grade": 8
   },
-  "count": 631,
+  "count": 632,
   "by_module": {
     "engine.dice_engine": 13,
-    "engine.season": 61,
+    "engine.season": 62,
     "mass_battle": 155,
     "characters": 5,
     "fieldwork": 15,
@@ -391,6 +391,17 @@
       "module": "engine.season",
       "file": "engine/season/harness/corpus_run.py",
       "note": "",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.COMMON_QUORUM",
+      "name": "COMMON_QUORUM",
+      "value": 0.5,
+      "kind": "scalar",
+      "module": "engine.season",
+      "file": "engine/season/harness/decision_spread.py",
+      "note": "`--decisions`' common set: a candidate formed by MORE than this share of the persons who form any (`common_set`'s `quorum`)",
       "citation": null,
       "citation_grade": null
     },
