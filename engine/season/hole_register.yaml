@@ -9693,6 +9693,19 @@ rows:
     cite:      "R04.c5g PR #699 (B30.03, B30.05); `engine/season/seam/wrappers/mass_battle.py::squad_field`, `::field_estimate`; `engine/season/tests/test_levy_feed.py`; `modules/mass_battle/squad.py::resolve_squad`. Neighbours: H-97 (the field a person's condition lands on)."
     source:    "batch close of R04.c5g, the cross-examiner's and the premise-check's reading, 2026-12-16"
 
+  - id:        H-1595
+    tier:      1
+    hole:      "THE CASCADE CENSUS CANNOT YET COMPUTE A LIFT, AND NOTHING RAISES STRAND CONCLUSIONS (v16 R01.era/3, B38.71 and S-R01.motion.02). (1) `storybar --cascade <id>` over the four keyed loops (H-102, H-1589, H-1591, H-1592; eight draw seeds, window two seasons) read `a occurs in every fork` at each: any Event kind occurs in every fork of a realm this size, and the plan's fork-lift signature carries no person or object to key `a` on, so C7's own failure text ('a occurs in all forks or none') holds at all four. (2) After B38.60's covenant clause, strands concluded read 0 at seeds 0, 1 and 2 over two seasons (1 at seed 2 before it, closed by a `covenant.offered`); no row in the plan raises conclusions, so S-R01.motion.02's first branch has no taker and its second (cut the outcome clause 'a strand concludes') falls to S-R01's closer."
+    kind:      "RULING"
+    owner:     "`engine/season/harness/storybar.py` (`CASCADES`, `fork_lift`); `engine/season/queries/world_q.py::concludes_when_eligible`"
+    grade:     "measured"
+    default:   "no change: the census reports n/a with its reason, and the strand-conclusion count reads 0 [ASSUMPTION; medium; Jordan to correct; revert: drop the covenant clause, which restores the one seed-2 conclusion]"
+    site:      "`storybar --cascade`; `strife --strands`"
+    sweep:     []
+    unblocks:  "R-05.c's reader (a lift needs an `a` keyed on a person chosen from the base realm); S-R01's close reading of 'a strand concludes'"
+    cite:      "MEASURED by the R01.era/3 producers, PYTHONHASHSEED=0, full realm, 2 seasons: gate logs not kept; counts quoted in the item commits. Counts before B38.60 are marked as such."
+    source:    "workplan v16 R01.era/3 (B38.71, S-R01.motion.02); needs_jordan false: answered by the plan's own second branch"
+
 discharges:
   D1:   "row:H-01"
   D2:   "row:H-04"
