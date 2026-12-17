@@ -2582,7 +2582,7 @@ def _guard_posts(w: World, rung_id: str, besides: Optional[str] = None) -> dict:
     out: dict = {}
     for s in seats:
         for t in sworn_to(w, s):
-            if not t.imposed and t.subject in here:
+            if t.sworn and t.subject in here:          # `Tenure.sworn`: a guard is a sworn man; a sentence is none, nor (B28.03) an obedience to the seat's writ
                 out.setdefault(t.subject, s)
     return out
 
@@ -2717,7 +2717,8 @@ def admits_audience(w: World, actor: str, rung: str) -> bool:
         return True
     # Limbs 3 and 4 ask `purview_reaches` of ONLY the seats the actor is sworn to / holds a writ from, not of
     # every office in the table (each call walks `w.tenures`, so the all-offices set was offices x tenures).
-    if any(t.kind == "oblige" and t.live and t.subject == actor and not t.imposed
+    # Limb 3 asks an OATH (`Tenure.sworn`): an obedience to the seat's writ (B28.03) is no oath -- the writ he holds is limb 4's.
+    if any(t.sworn and t.live and t.subject == actor
            and t.object in w.offices and purview_reaches(w, w.offices[t.object], rung)
            for t in w.tenures):
         return True
@@ -3301,7 +3302,7 @@ def seat_people_at(w: World, via: str, rid: str) -> list[str]:
     TRACE.query("seat_people_at", "resolver")
     faction = seat_faction(w, via)
     people = mustered(w, rid, faction) if faction else []
-    sworn = [t.subject for t in sworn_to(w, via) if not t.imposed and t.subject in w.persons]    # an IMPOSED oblige (a sentence) is no oath
+    sworn = [t.subject for t in sworn_to(w, via) if t.sworn and t.subject in w.persons]    # `Tenure.sworn`: an IMPOSED oblige (a sentence) is no oath, nor (B28.03) an obedience to the seat's writ
     if sworn:
         present = set(_present_in(w, _subtree(w, rid)))
         people += [p for p in dict.fromkeys(sworn) if p in present and p not in people]
@@ -5548,7 +5549,7 @@ def _sworn_retainers(w: World, p: Person) -> list:
     """`sworn`: the persons with a live, SWORN `oblige` to a seat `p` holds, by `state/gate.py::sworn_to` (the walk
     `establishment_of` composes on). An IMPOSED oblige is a sentence, not an oath (`state/carriers.py` `Tenure.imposed`;
     `state/gate.py` filters it too): a person sentenced to serve a seat is not offered as its holder's continuation."""
-    return [t.subject for s in w.seat_holds(p.id) for t in sworn_to(w, s.object) if not t.imposed]
+    return [t.subject for s in w.seat_holds(p.id) for t in sworn_to(w, s.object) if t.sworn]     # `Tenure.sworn`: nor (B28.03) an obedience to the seat's writ
 
 
 #: One reader per `rosters.yaml: continuation_ties` member: `(w, p) -> [person id]`. The roster fixes WHICH ties
@@ -7335,8 +7336,9 @@ def places_in_need(w: World, p: Person) -> tuple:
     if seats:
         known = ledger_names(p.ledger)
         homes = home_map(w)
+        # B28.03: NOT an obedience (`Tenure.obeyed`): `_renewals` renews none, so its man's place is no upkeep owed. A sentence stays as it was (`_renewals` clause 4 reads it).
         out.update(homes[t.subject] for t in w.tenures
-                   if t.kind == "oblige" and t.live and t.object in seats and t.subject in known and t.subject in homes)
+                   if t.kind == "oblige" and not t.obeyed and t.live and t.object in seats and t.subject in known and t.subject in homes)
     if not out:
         return ()
     giving = _giving_rungs(w, p, held)

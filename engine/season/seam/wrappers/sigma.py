@@ -1335,8 +1335,9 @@ def _floors_above(fx: Any, kind: str, value: Any) -> int:
 def _swears_to_exercised_seat(verb: str) -> bool:
     """DOES AN ACT OF `verb` BIND ITS COUNTERPARTY BY AN OATH TO THE SEAT IT IS EXERCISED THROUGH (B21b.16)? Read off the effects, never a verb's name, as
     `_stakes_kind` is: the verb opens an `oblige` (`data/verbs.py::_OPENERS_FROM_EFFECTS`). Of the three that do, `oblige` is uncontested and `determine`
-    proceeds, so this is `retain`'s alone to reach the composer today; a later verb that swears a man to a seat reads the same two terms."""
-    return verb in _OPENERS_FROM_EFFECTS.get("oblige", ())
+    proceeds, so this is `retain`'s alone to reach the composer today; a later verb that swears a man to a seat reads the same two terms. B28.03: a WRIT'S ANSWER
+    (`_obeys_a_writ`: `comply`, which opens an `oblige` too) is excluded -- its edge is an obedience the complier opens, not an oath a seat binds him by."""
+    return verb in _OPENERS_FROM_EFFECTS.get("oblige", ()) and not _obeys_a_writ(verb)
 
 
 def _rival_tie_of(w: Any, via: Optional[str], man: Optional[str]) -> int:
@@ -1352,6 +1353,8 @@ def _rival_tie_of(w: Any, via: Optional[str], man: Optional[str]) -> int:
     for t in p.tenures:
         if not t.live or t.object == via:
             continue
+        # B28.03: NOT `Tenure.sworn` -- an OBEDIENCE (`Tenure.obeyed`) to a rival seat's writ ties him elsewhere while its term runs (`_eff_comply`'s "obedience owed").
+        # [ASSUMPTION; medium; Jordan to correct; revert: `t.sworn` for `t.kind == "oblige" and not t.imposed`.]
         if t.kind == "oblige" and not t.imposed and t.object in w.offices and seat_faction(w, t.object) != host:
             return 1
         if t.kind == "commit" and t.object in FACTION_BY_PROP and t.object != host:
@@ -1409,6 +1412,8 @@ def _tie_to_target_of(w: Any, plotter: Optional[str], man: Optional[str]) -> int
         return 0
     seat = str(plot.predicate).partition(":")[2]
     faction = seat_faction(w, seat)
+    # B28.03: NOT `Tenure.sworn` -- an OBEDIENCE (`Tenure.obeyed`) to the target seat's writ binds him to it while its term runs (`_eff_comply`'s "obedience owed"),
+    # as `_rival_tie_of` reads it. [ASSUMPTION; medium; Jordan to correct; revert: `t.sworn` for `t.kind == "oblige" and not t.imposed`.]
     return int(any(t.live and ((t.kind == "oblige" and not t.imposed and t.object == seat) or (t.kind == "commit" and faction is not None and t.object == faction))
                    for t in p.tenures))
 
@@ -2488,7 +2493,7 @@ def _items_of(w: Any, p: Any, ctx: _Sitting, side: Optional[str], act: Any = Non
             out.append(Item(rec.id, matter_of_record(rec.kind), 1.0, source=p.id, origin=rec.id))     # a Record's origin is itself (`world_q.filings`' rule)
         elif t.kind == "hold" and t.object in w.offices:
             out.append(Item(t.id, "title", 1.0, source=p.id, about=t.object))
-        elif t.kind == "oblige" and not t.imposed and t.subject == p.id:
+        elif t.sworn and t.subject == p.id:                  # `Tenure.sworn`: an oath he swore; nor (B28.03) an obedience to a writ, which is no oath to show
             out.append(Item(t.id, "oath", 1.0, source=p.id, about=t.object))
     if ctx.topic is not None:
         full, decay = ctx.fx.get("confidence_default"), ctx.fx.claim_decay()

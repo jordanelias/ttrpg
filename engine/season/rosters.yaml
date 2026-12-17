@@ -1768,7 +1768,8 @@ rosters:
       # B28.09 (S1-B §3): drawing up a covenant is drawn (shape (a): one instrument, its `force` the band). Armed as every task row is [ASSUMPTION: the key -- basis: B07.01's rule, every task route carries it until B98].
       covenant:    {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
       # B28.03 (S1-B §2; W3-4a, C-25: nobody stands opposite the complier): obeying an order is drawn (one obedience edge, its `degree` the band; the writ's term, half at Partial), and so is
-      # refusing it (emission-only: its consequence is the issuer's suspicion, a read). Armed as every task row is [ASSUMPTION: the key -- basis: B07.01's rule, every task route carries it until B98].
+      # refusing it (emission-only: its consequence is the issuer's suspicion, a read). Armed as every task row is [ASSUMPTION: the key -- basis: B07.01's rule, every task route carries it until B98;
+      # revert: drop `armed_by: task_draw_arm` from the two rows below].
       comply:      {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
       "evade / defy": {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
 
@@ -6504,6 +6505,7 @@ tables:
         evade / defy:    0.9    # carried: refusing a demand outright is the direct negation of command
         "deed:compliance.failed": 0.45   # B28.03 [ASSUMPTION; medium; Jordan to correct; revert: delete this cell and its three twins] S1-B §2: a botched obedience is judged LIGHTLY, at half of `compliance.withheld`'s cell (the `evade / defy` row's, which `align_kind` reads for it); without a cell it would fall back to `comply`'s own and be judged as an obedience
         "deed:compliance.yielded": 0.0   # B28.03 [ASSUMPTION; medium; Jordan to correct; revert: delete this cell and its twins] `deed:forgive.failed`'s reason: a refusal that did not take writes nothing and is no one's deed; without a cell it would fall back to `evade / defy`'s own and be judged a defiance
+        "deed:citation.lapsed": 0.3   # R04.c3 B28.33 [ASSUMPTION; medium; Jordan to correct; revert: delete this cell and its two twins] the party lets a court's summons lapse unanswered -- a defiance by omission, judged LIGHTLY against him: `deed:challenge.declined`'s 0.3, on the side of `evade / defy`'s cell; doer the party (`world_q.citation_lapsed_by`); without a cell it would read `open_case`'s own and judge him as the man who opened the case
         establish:      -0.7    # carried: founding an office adds a rung to the ladder that was not there
         revoke:         -0.7    # carried: an officeholder unmaking a subordinate's standing; rank exercised
         issue:          -0.6    # carried: a dispensation is a remit reaching the executors named in scope
@@ -6584,6 +6586,7 @@ tables:
         challenge:      -0.3    # derived (weak): the duel pair is a formal, established form (ED-IN-0261)
         "deed:challenge.declined": 0.3   # B28.06 [ASSUMPTION; content; Jordan to correct; revert: delete this cell and its two twins] the challenged lets the formal answer lapse -- the established form not kept, `challenge`'s cell turned over; doer the challenged (`world_q.challenge_declined_by`); without a cell it would read `challenge`'s own
         "deed:challenge.failed": 0.0   # B28.06 [ASSUMPTION; content; Jordan to correct; revert: delete this cell and its two twins] a call-out laughed off completes no form -- without this cell it would read `challenge`'s -0.3 as though the duel's form had been kept
+        "deed:citation.lapsed": 0.3   # R04.c3 B28.33: as `hierarchical_equal`'s cell above -- the established form not kept (`deed:challenge.declined`'s reason and value), on the side of `evade / defy`'s cell; revert together
         build:           0.2    # reasoned: the row's fabric "begins at NOTHING" -- something new in the world; mild, because it carries out a works already recorded
         found:           0.3    # reasoned: a new place where there was none -- the unprecedented made
         migrate:         0.3    # reasoned: leaves where one has lived for a place one has not -- the answer sought in a new situation
@@ -6637,6 +6640,7 @@ tables:
         "deed:pursuit.moved": 0.0   # as `hierarchical_equal`'s cell above: same reason, revert together
         "deed:capability.raised": 0.0   # as `hierarchical_equal`'s cell above: same reason, revert together
         "deed:impeachment.failed": -0.4   # B27.29 [ASSUMPTION; content; Jordan to correct (D-19); revert: delete this cell and its twin] a failed impeachment, held against the impeacher by the judges who saw it (H-672): it reads as a discredit of him -- an attempt to blacken a witness that did not stand is partisan, and presses down a standing that held; the sign and the axes are content
+        "deed:citation.lapsed": 0.0   # R04.c3 B28.33: as `hierarchical_equal`'s cell above -- a summons left unanswered leans neither way here (`evade / defy` has no cell); without it `open_case`'s 0.3 would be read; revert together
         construe:       -0.6    # derived: calculated to serve the construer's aim, not to keep the bond
         forge:          -0.5    # derived: counterfeiting a record for advantage
         lie:            null    # CR-27 [ASSUMPTION]: considered, no source and no lean on this axis

@@ -2736,8 +2736,10 @@ def test_t2_align_kind_reads_the_one_emitter_and_a_deed_key_needs_an_emitted_kin
     # ⚠ RE-RECORDED AT B28.03, THE SAME TRIPWIRE FIRED AS DESIGNED: `compliance.failed` and `compliance.yielded` are single-emitter kinds (a lost `comply` draw, a lost `evade / defy` draw) and the
     # item authors their `deed:` cells ([ASSUMPTION; medium]): a botched obedience at half of `compliance.withheld`'s cells (S1-B §2, "judged lightly"), 0.0 where only `comply`'s cell would be read; a
     # defiance given up at 0.0 on the defiance's three axes, so neither is judged as the act it failed to be.
+    # ⚠ RE-RECORDED AT R04.c3 (B28.33's kind), THE SAME TRIPWIRE FIRED AS DESIGNED: `citation.lapsed` is a single-emitter kind (`open_case`, read at WITNESS) and the pass authors its
+    # `deed:` cells on `open_case`'s three celled axes ([ASSUMPTION; medium]): a summons let lapse judged lightly against the party, at `challenge.declined`'s 0.3, so he is not judged as the case's opener.
     assert {k for k in KIND_VERB if any(authored(k, ax) is not None for ax in PURSUIT_AXES)} == {
-        "compliance.failed", "compliance.yielded",
+        "compliance.failed", "compliance.yielded", "citation.lapsed",
         "matter.undetermined", "matter.dismissed", "commitment.ended", "petition.ignored", "forgive.failed", "impeachment.failed",
         "challenge.declined", "challenge.failed"}, (
         "a single-emitter kind carries an authored `deed:` cell nobody reviewed here "

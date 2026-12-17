@@ -488,7 +488,7 @@ def sworn_seats(w: "World", seat: Office) -> list:
     their seats, not once per sworn edge. Not recursive: a sworn seat's own swearers are not reached through it ("the vassal of my vassal
     is not my vassal", `purview_reaches`' ONE EDGE DEEP). B28.03 (S1-B §2): an OBEDIENCE (`Tenure.obeyed`, the `oblige` a won `comply` opens to the issuing seat)
     is skipped exactly as a sentence is: an obedience is not an oath, and obeying an order must not hand the seat the complier's ground."""
-    swearers = {t.subject for t in sworn_to(w, seat.id) if not t.imposed and not t.obeyed}
+    swearers = {t.subject for t in sworn_to(w, seat.id) if t.sworn}
     if not swearers:
         return []
     return [w.offices[h.object] for h in w.tenures
@@ -527,7 +527,7 @@ def sworn_to(w: "World", seat_id: Optional[str]) -> list:
 def is_sworn_to(w: "World", person: Optional[str], seat_id: Optional[str]) -> bool:
     """Does `person` own a live `oblige` to the seat -- one of `sworn_to`'s edges? The one spelling of that membership test, asked by
     `may_muster` and `commands_a_seated`."""
-    return any(t.subject == person and not t.imposed and not t.obeyed for t in sworn_to(w, seat_id))     # an IMPOSED oblige (a sentence) is no oath, nor (B28.03) an obedience to a writ
+    return any(t.subject == person and t.sworn for t in sworn_to(w, seat_id))     # `Tenure.sworn`: an IMPOSED oblige (a sentence) is no oath, nor (B28.03) an obedience to a writ
 
 
 def seated_on_the_rung_above(w: "World", seat: Office, off: Office) -> bool:
@@ -1751,7 +1751,8 @@ def tenure_write_basis(w: "World", t: Tenure, was: Optional[Tenure], actor: Opti
         return DETERMINATION
     # B21b.16 (CP-T09-07 (a), AM-F-15): THE RETENTION. An OPENED `oblige` on the seat exercised, owned by another person, that is an OATH (not a bench's
     # imposed edge: `determination`'s) -- by a seated holder granted `RETAIN_ACT` (`may_retain`). Opening only: the man's own way out is `release`, `T-m`.
-    if (opened and t.kind == "oblige" and via is not None and t.object == via and not t.imposed
+    # B28.03: nor an obedience (`Tenure.sworn`): retaining a man is an oath, and the obedience a `comply` opens is the complier's own act, never a retention.
+    if (opened and t.sworn and via is not None and t.object == via
             and may_retain(w, actor, via, owner)):
         return RETENTION
     # B21b.18 (CP-T09-09, AM-F-17): THE RECRUITMENT. An OPENED `commit` to a plot, owned by another person -- by a plotter who holds and is committed to that

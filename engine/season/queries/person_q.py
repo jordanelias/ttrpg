@@ -914,7 +914,7 @@ def sworn_to_holder(p: Person, patient: str) -> bool:
     and a `person.died` claim on `patient` that merely share a `when` and `lap` pair nothing (`deed_doer` does not
     guess), and an oath `p` does not hold a claim for names no victim. An `imposed` oblige is a sentence, not an
     oath (`Tenure.imposed`). Person-side, `p.tenures` and `p.ledger` only (AX-2)."""
-    seats = {t.object for t in p.tenures if t.kind == "oblige" and t.live and not t.imposed}
+    seats = {t.object for t in p.tenures if t.sworn and t.live}     # `Tenure.sworn`: nor (B28.03) an obedience to the seat's writ -- allegiance is an oath
     return bool(seats) and any(c.predicate == "hold" and c.value == patient and c.subject in seats
                                for c in p.ledger)
 
@@ -1072,7 +1072,7 @@ def dues_unmet(p: Person, x: str, window: int) -> int:
     [ASSUMPTION; medium; Jordan to correct; revert: count every lapse.]"""
     by_seat: dict = {}
     for t in p.tenures:
-        if t.kind == "oblige" and not t.imposed:
+        if t.sworn:                                        # `Tenure.sworn`: an oath; a sentence is none, nor (B28.03) an obedience -- a writ's term running out is the order honoured, not a due unmet
             by_seat.setdefault(t.object, []).append(t)
     if not by_seat:
         return 0                                           # no oath of his own: nothing to lapse, and no ledger scan
@@ -3682,6 +3682,8 @@ def _debt(p, q: str, edges) -> float:
     """What he OWES `q`, from the `oblige` edges the host passes: each live, un-`imposed` oath he swore to `q` (his `subject`, `q` the
     `object`) is one `OBLIGE_TIE`. An oath sworn TO him is `q`'s debt (a patron's side of it is `[HOOK]`), and a sentence a determination
     imposed (`Tenure.imposed`) is no oath he swore."""
+    # B28.03: NOT `Tenure.sworn` -- an OBEDIENCE (`Tenure.obeyed`) is counted: `_eff_comply` opens it as "an obedience owed" the issuing seat for the writ's term, a live
+    # debt while it stands. [ASSUMPTION; medium; Jordan to correct; revert: `t.sworn` for `t.kind == "oblige" and not t.imposed`.]
     return float(ltr_sum(OBLIGE_TIE for t in edges
                          if t.kind == "oblige" and t.live and not t.imposed and t.subject == p.id and t.object == q))
 

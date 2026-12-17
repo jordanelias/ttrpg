@@ -133,6 +133,13 @@ class Tenure:
         return isinstance(self.payload, dict) and OBEYED_WRIT in self.payload
 
     @property
+    def sworn(self) -> bool:
+        """AN OATH: an `oblige` the holder swore -- neither a sentence a determination imposed (`imposed`) nor an obedience a won `comply` owes a writ (`obeyed`).
+        The one predicate every reader that means an oath asks (`state/gate.py::sworn_seats`, `is_sworn_to`, and the readers that route through it); a reader that
+        means any live tie of the seat's -- an obedience owed included -- asks `kind == "oblige"` and says so at its site. Live or not: a reader asks `live` itself."""
+        return self.kind == "oblige" and not self.imposed and not self.obeyed
+
+    @property
     def arranged_under(self) -> Optional[str]:
         """The `arrangements.yaml` row a determination opened this restraint under, or `None` (no row was docketed). A `detain`, a `ban` or an `oblige` a determination opens carries it."""
         return self.payload.get(ARRANGEMENT) if isinstance(self.payload, dict) else None

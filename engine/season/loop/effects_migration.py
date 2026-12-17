@@ -149,7 +149,7 @@ def _eff_comply(w: "World", a: "Act", res: "Resolution | None" = None) -> Change
     before this body (`loop/resolve.py::_fold`) and writes nothing: the writ still stands over him. At the three taking bands an `oblige` OPENS from him to the seat that issued it
     (`world_q.issuing_seat`), carrying `OBEYED_WRIT` (`Tenure.obeyed`: an obedience, not an oath, so `state/gate.py::sworn_seats` gives the seat none of his
     ground) and the band as `Tenure.degree`, for the writ's own term -- to its last clock stage's due tick, half of it at Partial (`_writ_term`). No edge opens
-    for a seatless writ, a seat he holds himself, or a seat he already owes a live `oblige` (`_req_oblige`'s `one_edge`, asked of the same edge). `"oblige"` is
+    for a seatless writ, a seat he holds himself, or a seat he already owes a live `oblige` (an oath or an obedience: one obedience at a time, and a sworn man owes the seat already). `"oblige"` is
     a literal here, so the opener walk (`data/verbs.py::_derive_openers_from_effects`) reads `comply` among its openers, and `stakes_ob["oblige"]` prices
     his draw (`sigma.py::_stakes_kind`). HIS `hold` ON THE WRIT IS NOT CLOSED (S1-B §2 closes it): the writ stays in his hand as the paper of the order, the tree's one owner of
     "already answered" is `world_q.writs_addressed`'s netting of an answered writ, and MATTER ripens a writ's stages only while someone holds it (`loop/matter.py`, "its winder is
