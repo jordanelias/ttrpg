@@ -490,16 +490,30 @@ def test_line_extinct_is_lost_and_a_living_continuation_is_not_an_ending(monkeyp
 # GAME-STATE, lane season_loop. The refusal is observed on the built realm (no season played): the same call with the ending named (or the line dead) is the control that it can pass.
 
 def test_reveal_is_refused_while_a_person_of_the_line_lives():
-    """A-49: no ending and a person of the line alive is REFUSED. The controls: the same world and line with an ending named is shown, and so is a line none of whom the world holds."""
+    """A-49: no ending and a person of the line alive is REFUSED, and so is a line that is empty or names an id the world never held. The controls: the same world and line with an ending named is
+    shown, and so is a line whose one person really died (planted: a `person.died` write that removes him), which has no one left to refuse on."""
+    from ..data.matrix import Step, WriteClass
     from ..gaps import Forbidden
     from ..harness import play_surface as PS
+    from ..loop.driver import mint_token
+    from ..state.ids import ROOT
     w = build_realm(0)
     with pytest.raises(Forbidden):
         PS.reveal(w, SEATED, None)
     with pytest.raises(Forbidden):
         PS.reveal(w, (SEATED, "p_npc_002"), None)
+    for bad in ((), ("p_nobody",), (SEATED, "p_nobody")):
+        with pytest.raises(Forbidden):
+            PS.reveal(w, bad, None)
+        with pytest.raises(Forbidden):
+            PS.reveal(w, bad, "unfinished")
     assert PS.reveal(w, SEATED, "unfinished").held_against_true
-    assert PS.reveal(w, ("p_nobody",), None).held_against_true == ()
+    gone = "p_npc_002"
+    w.step = Step.MATTER
+    w.write("exists", mint_token(w, WriteClass.MATTER), lambda: w.remove_person(gone), record_kind="Person", fieldname="exists", driver="Event",
+            emits="person.died", subject=gone, causes=[ROOT])
+    assert gone not in w.persons and PS.is_person(w, gone) and not PS.is_person(w, "p_nobody")
+    assert PS.reveal(w, (gone,), None).held_against_true == ()
 
 
 def test_reveal_is_refused_when_a_continuation_is_taken():
@@ -516,8 +530,8 @@ def test_reveal_is_refused_when_a_continuation_is_taken():
 
 
 def test_reveal_returns_what_the_line_believed_beside_what_was_so():
-    """One season of `life` seated on `SEATED` ends `unfinished`. Three lies are planted in a living person's ledger and each appears in `held_against_true` with the world's answer, while the
-    claims left alone agree: a sighting that names a wrong hand (doer), a wrong holder named for a seat, and a death said of a person who lives. CONTROL: `content_hash()` is equal before and
+    """One season of `life` seated on `SEATED` ends `unfinished`. Four lies are planted in a living person's ledger and each appears in `held_against_true` with the world's answer, while the
+    claims left alone agree: a sighting that names a wrong hand (doer), a wrong holder named for a seat, a `held_by` claim naming a wrong holder (what the marker shows), and a death said of a person who lives; the `held_by` claims the builder seeded agree. CONTROL: `content_hash()` is equal before and
     after the reveal (it writes nothing)."""
     from ..harness import play_surface as PS, scenarios as SC
     from ..queries.person_q import HOLD_OPEN_KINDS, SEEN_PREDICATE
@@ -544,6 +558,10 @@ def test_reveal_returns_what_the_line_believed_beside_what_was_so():
     kind, key = sorted(HOLD_OPEN_KINDS)[0], (w.tick + 1, 0)
     ledger += [Claim("c_lie_seat", who, seat, kind, True, key[0], "firsthand", 1, "own", key[1]),
                Claim("c_lie_holder", who, wrong, kind, True, key[0], "firsthand", 1, "own", key[1])]
+    # what the marker reads: a `held_by` claim naming a wrong holder for a seat he has heard nothing of (the control is the seat whose `held_by` claim names the world's holder, below)
+    seat_b = next(o for o in sorted(w.offices) if o not in heard and o != seat and world_q.hold_force(w, o) is not None and world_q.hold_force(w, o).subject != wrong)
+    ledger.append(Claim("c_lie_held_by", who, seat_b, "held_by", wrong, w.tick, "firsthand", 1, "own"))
+    assert any(h.kind == "held_by" and h.agrees for h in before_rows), "control: the claims the builder seeded him with agree, so a disagreement below is the planted one"
     # a death said of someone who lives
     ledger.append(Claim("c_lie_dead", who, wrong, PERSON_DIED, True, w.tick, "firsthand", 1, "own"))
     h0 = w.content_hash()
@@ -554,8 +572,10 @@ def test_reveal_returns_what_the_line_believed_beside_what_was_so():
     assert (d.kind, d.believed, d.so, d.agrees) == ("doer", wrong, row.so, False), d
     h = got[("holder", seat)]
     assert (h.kind, h.about, wrong in h.believed, h.so, h.agrees) == ("holder", seat, True, world_q.hold_force(w, seat).subject, False), h
+    lie = got[("held_by", seat_b)]
+    assert (lie.claim, lie.believed, lie.so, lie.agrees) == ("c_lie_held_by", wrong, world_q.hold_force(w, seat_b).subject, False), lie
     x = got[("death", wrong)]
     assert (x.kind, x.about, x.believed, x.so, x.agrees) == ("death", wrong, True, False, False), x
     bad = [g for g in shown if not g.agrees]           # the planted three, the doer's claims that rest on the one altered sighting, and nothing else
-    assert sum(1 for g in shown if g.agrees) >= 1 and sorted(g.kind for g in bad if g.kind != "doer") == ["death", "holder"], bad
+    assert sum(1 for g in shown if g.agrees) >= 1 and sorted(g.kind for g in bad if g.kind != "doer") == ["death", "held_by", "holder"], bad
     assert [g for g in bad if g.kind == "doer"] and all(g.believed == wrong for g in bad if g.kind == "doer"), bad

@@ -95,7 +95,7 @@ THE FOCALIZED TELLING (B36.06, `--focus <pid>`, no default). The rows are cut to
 read through `queries/person_q.py::account(w.persons[pid], since=(0, 0))` -- never `w.log` -- and each line is tagged by how the claim came to
 be held (`Claim.source`, `rosters.yaml: claim_sources`): `saw` (`firsthand`, `firsthand_via_knot`), `inferred` (`inferred`: a finding's two-cause
 deposit and an obligee's) or `told` (`told_by`; the plan names two tags and a told claim is neither, so it is not called `saw`). An act held by
-several claims takes the first of `saw`, `inferred`, `told`. The header gains `focus=<pid>`.
+several claims takes the first of `saw`, `inferred`, `told`. The header gains `focus=<pid>`. Under `--focus` each season also prints four lines before the chain, read as the season ends (`focus_season_lines`): his marker, his slate's size, his portents and his recap, with `unattributed` printed (B38.75's gate).
 
 THE ERA, THE STORY AND WHAT THE ACT LEFT (B38.76, `tell`; every line of `lines` carries `era`, `story` and `left`, and `render` prints each that holds something, before the answers tail, as
 `| era <name> | story <name> | left <kind:subject, ...>`). The names are `engine/season/telling.yaml`'s (`load_telling`, the one loader; authored for play, not canon; a key outside the
@@ -126,7 +126,7 @@ from typing import NamedTuple, Optional
 
 from ..data.files import TELLING_YAML
 from ..data.matrix import MATRIX
-from ..data.rosters import ERA_CONDITIONS, ERA_RULE_STANDINGS, ERA_UNKNOWN, HEAD_SEAT, MARGIN_ENDING, SEASONS_OF_YEAR, STRIFE_KINDS, load_yaml
+from ..data.rosters import ERA_CONDITIONS, ERA_RULE_STANDINGS, ERA_UNKNOWN, HEAD_SEATS, MARGIN_ENDING, SEASONS_OF_YEAR, STRIFE_KINDS, load_yaml
 from ..data.rosters import PERSON_DIED
 from ..data.verbs import VERB_TABLE
 from ..loop.effects_combat import FIGHT_ROUNDS, FIRST_BLOOD, LEAD_CHANGES
@@ -424,6 +424,14 @@ def _refuse_telling(message: str, section: str, needs: str):
                       law="B38.76 -- a template is keyed on the rosters and names only its table's fields; the loader refuses what it does not read")
 
 
+def _field_names(text: str):
+    """Every replacement-field name of the format string `text`, those nested in a format spec (`{holder:{x}}`) included."""
+    for _lit, name, spec, _conv in string.Formatter().parse(text):
+        if name is not None:
+            yield name
+            yield from _field_names(spec or "")
+
+
 def _table(rows, section: str, keys: tuple, members: dict, fields: tuple) -> dict:
     """One table of `telling.yaml`, schema-checked: a non-empty list of mappings with exactly `keys` and a `template`; each key a member of its roster (`members`) or `*`; each
     template a string over `fields` only; no key twice. Returns `{key tuple: template}`."""
@@ -440,8 +448,7 @@ def _table(rows, section: str, keys: tuple, members: dict, fields: tuple) -> dic
         text = row["template"]
         if not isinstance(text, str) or not text:
             _refuse_telling(f"`{at}` has template {text!r}", section, "a non-empty string")
-        named = [f for _lit, f, _spec, _conv in string.Formatter().parse(text) if f is not None]
-        stray = sorted({f for f in named if f.split(".")[0].split("[")[0] not in fields})
+        stray = sorted({f for f in _field_names(text) if f not in fields})          # a field name with `.` or `[` is never one of `fields`: no attribute or index access
         if stray:
             _refuse_telling(f"`{at}`'s template {text!r} names {stray}, which the table's tuple lacks", section, f"only the fields {list(fields)}")
         key = tuple(row[k] for k in keys)
@@ -509,7 +516,7 @@ def tell(w, act_of: dict, chain, focus: Optional[str] = None, t: Optional[Tellin
       * ERA: the era holding the act's FIRST Event, named by `telling.yaml`. The world's (`world_q.flows_in(w).eras`): the Event is in the era whose moves hold it, else in the last era
         opened at or before its place in the log (`Era.opened_by`; `None` opens before the log); the standing and holder are the era's `rule`, the condition its first of `conditions`, the regard
         `indifferent` (nobody regards the holder here); the year is the year of the act's tick. Under `focus`: the focalizer's own marker at that tick (`decision/sheet.py::marker`, which reads
-        `person_q.era_known`), over his ledger as it stood then (claims of `when` up to the tick) and the strands it holds, so he names the era as he held it, a head seat he has heard of none
+        `person_q.era_known`), over his ledger as it stood then (claims up to the `(when, lap)` of his last claim of the act's Events at that tick) and the strands it holds, so he names the era as he held it, a head seat he has heard of none
         reading `unknown`;
       * STORY: the world's strand (`flows_in(w).strands`) holding one of the act's Events, named by `telling.yaml`; `""` where none does. Under `focus`: his own (`world_q.flows_known`) holding a
         claim of one of them (`_deposited_from`);
@@ -546,7 +553,7 @@ def tell(w, act_of: dict, chain, focus: Optional[str] = None, t: Optional[Tellin
         return out
     p = w.persons[focus]
     fx = getattr(w, "fixtures", None)
-    held = {r.id for r in p.ledger}
+    held = {r.id: r for r in p.ledger}
     deposited: dict = {}                               # act id -> the ids of his claims of its Events
     for cid, a in _deposited_from(w.log, act_of, held):
         deposited.setdefault(a.id, set()).add(cid)
@@ -554,10 +561,13 @@ def tell(w, act_of: dict, chain, focus: Optional[str] = None, t: Optional[Tellin
         if aid not in first:
             continue
         tick = first[aid][1]
+        # his ledger as it stood when the act reached him: the claims up to the `(when, lap)` of his last claim of the act's Events at that tick (claims carry the lap, Events do not),
+        # so a claim of a later lap of the same tick (told later) is not yet held; the tick's end where he holds none then
+        at = (tick, max((held[c].lap for c in deposited.get(aid, ()) if held[c].when == tick), default=float("inf")))
         then = copy.copy(p)
-        then.ledger = [c for c in p.ledger if c.when <= tick]
+        then.ledger = [c for c in p.ledger if (c.when, c.lap) <= at]
         strands = world_q.flows_known(w, then)
-        v = View(focus, [], 0, strands=strands, calendar=(tick // n, tick % n), head_seats=tuple(sorted(set(HEAD_SEAT.values()))),
+        v = View(focus, [], 0, strands=strands, calendar=(tick // n, tick % n), head_seats=HEAD_SEATS,
                  strand_facts=world_q.strand_facts_known(w, then, strands))
         mk = SHEET.marker(interior_of(then, tick, w.fixtures.claim_decay()), v, fx)
         mine = deposited.get(aid, set()) & {c.id for c in then.ledger}
@@ -565,6 +575,34 @@ def tell(w, act_of: dict, chain, focus: Optional[str] = None, t: Optional[Tellin
         out[aid] = {"era": era_name(t, mk.standing, mk.conditions, mk.regard, _name(w.persons, mk.holder) if mk.holder else "", mk.year),
                     "story": "" if strand is None else _strand_name(w, t, strand), "left": list(left.get(aid, ()))}
     return out
+
+
+def focus_season_lines(w, pid: str, at: int) -> list:
+    """B38.75's gate, one season of a `--focus` run: `pid`'s marker, the size of his slate, his portents and his recap, as printed lines, read from `w` as the season ending at `at` left it (`w.tick`:
+    his ledger as he then holds it, the questions `world_q.questions_for` asks of him next). The recap is against the marker over his ledger as it stood before the season (claims before `(at - 1, 0)`)
+    and prints `unattributed`, the changes he learned of with no author. A person gone from the world prints one line saying so. Reads only; `decision/sheet.py` is the one owner of every reading."""
+    p = w.persons.get(pid)
+    if p is None:
+        return [f"  season {at - 1}: {pid} is gone from the world"]
+    n, since, fx = len(SEASONS_OF_YEAR), (at - 1, 0), w.fixtures
+
+    def read(person, questions: tuple = ()):
+        strands = world_q.flows_known(w, person)
+        v = View(pid, [], 0, None, questions, None, strands, (at // n, at % n), HEAD_SEATS, world_q.strand_facts_known(w, person, strands))
+        return interior_of(person, at, fx.claim_decay()), v
+
+    earlier = copy.copy(p)
+    earlier.ledger = [c for c in p.ledger if (c.when, c.lap) < since]
+    before = SHEET.marker(*read(earlier), fx)
+    me, v = read(p, tuple(world_q.questions_for(w, p)))
+    mk, rc = SHEET.marker(me, v, fx), SHEET.recap(me, v, since, before, fx)
+    slate = SHEET.situation(me, v, lambda: 0).asked
+    t = telling()
+    return [f"  season {at - 1} marker: {era_name(t, mk.standing, mk.conditions, mk.regard, _name(w.persons, mk.holder) if mk.holder else '', mk.year)} "
+            f"(holder {mk.holder}, {mk.standing}, as of {mk.as_of or 'nothing'}, regard {mk.regard})",
+            f"    slate: {len(slate)} question(s), {sum(a.mandatory for a in slate)} he may not pass over",
+            "    portents: " + (", ".join(f"{r.kind}:{r.subject} ({r.firmness})" for r in SHEET.portents(me, v, fx)) or "none"),
+            f"    recap: opened {len(rc.opened)} turned {len(rc.turned)} closed {len(rc.closed)} deaths {len(rc.deaths)} seats {len(rc.seats)} waits {len(rc.waits)} unattributed {rc.unattributed}"]
 
 
 # ---------------------------------------------------------------------------------------------
@@ -1023,7 +1061,9 @@ def main(argv=None) -> int:
         print(render_propagation(args.seed, args.seasons, args.cap, propagation(base, args.seasons)))
         return 0
 
-    w, d, bounds = SB.drive(args.seed, args.seasons, args.arm, args.cap)
+    season_lines: list = []                      # `--focus`: one reading per season, taken as each ends in the one run (`focus_season_lines`)
+    w, d, bounds = SB.drive(args.seed, args.seasons, args.arm, args.cap,
+                            on_season=None if args.focus is None else lambda w_, _summary, _n: season_lines.extend(focus_season_lines(w_, args.focus, w_.tick)))
     consequence = ARC.consequence_acts(w, d.act_of)
     cut = None
     if not args.all_acts:
@@ -1049,6 +1089,7 @@ def main(argv=None) -> int:
             f"acts={len(res['acts'])} depth={len(chain)} PYTHONHASHSEED={os.environ.get('PYTHONHASHSEED')} "
             f"pick={picked} consequence_acts={len(consequence)}" + ("" if args.focus is None else f" focus={args.focus}"))
     print(head)
+    print("\n".join(season_lines), end="\n" if season_lines else "")
     if not rows and res["acts"] and args.focus is not None:
         print(f"no act of the chosen set is one {args.focus} holds a claim of")
     elif not rows and res["acts"]:

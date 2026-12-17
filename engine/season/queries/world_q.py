@@ -4967,6 +4967,13 @@ def sitting_events_by_claim(w: World) -> dict:
     return _by_claim(w, {se.event: se for se in sitting_events(w, w.log)})
 
 
+def events_by_claim(w: World) -> dict:
+    """`{claim id: Event}` -- for each claim WITNESS deposited, the Event it was deposited from (`_by_claim` over every Event of the log): the one Claim-to-Event link for a reader that
+    wants the Event itself (`harness/play_surface.py::reveal`). Read-only."""
+    TRACE.query("events_by_claim", "resolver")
+    return _by_claim(w, {e.id: e for e in w.log})
+
+
 def clock_claim_index(w: World) -> dict:
     """v12 B21d.06: the barrier-scoped `{claim id: ClockEvent}` map (`clock_events_by_claim`, B21d.02's one owner of the Claim-to-Event link), built once per
     barrier from one scan of the log, for the band triggers `questions_for` reads off each person's believed fold (barrier 2, once per person). Built only

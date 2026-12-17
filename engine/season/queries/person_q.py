@@ -57,7 +57,7 @@ from ..data.rosters import (
 )
 from ..data.rosters import band_reached, clocks            # B21d.02: the clock rows `believed_clock` folds
 from ..data.rosters import DONE_TO_HOLDER                    # v12 B25.23: the kinds whose untold claim is a deed done to its holder (`done_to_holder`)
-from ..data.rosters import FACTION_BY_PROP, HEAD_SEAT, RUNG_KINDS, SEAT_ROW_BY_ID     # B21d.05: the seats, their faction and rank (`grievance_against`, `officers_named`)
+from ..data.rosters import FACTION_BY_PROP, HEAD_SEAT, RUNG_KINDS, SEAT_ROW_BY_ID, SOVEREIGN_FACTION, seat_rank     # B21d.05: the seats, their faction and rank (`grievance_against`, `officers_named`)
 from ..data.goals import org_faction         # B21d.05: a seat's faction, the one rule (`office_factions`)
 from ..data.cast import MEMBER_BAND          # B21d.05: CR-87's one-step bound on a build-time disaffection (`grievance_against`'s grudge)
 from .clock import clock_fold                # B21d.02: the one fold of a clock
@@ -369,25 +369,7 @@ for _f, _s in HEAD_SEAT.items():
 SEATS_OF_FACTION = {f: tuple(sorted(s)) for f, s in SEATS_OF_FACTION.items()}
 
 
-def seat_rank(seat: str) -> int:
-    """A SEAT'S RANK: the index in the ordered `rung_kinds` roster of its `offices.yaml` row's `rung:` kind (`person` 0 .. `realm`), the reading
-    `seam/wrappers/sigma.py::_rung_rank` makes World-side, here off the static row so a person-side reader holds no World. 0 for a seat with no
-    row (an unrostered or founded seat: a limit, stated). Never the seat's `modifier:` (A-12: it helps a roll and gates nothing)."""
-    rung = (SEAT_ROW_BY_ID.get(seat) or {}).get("rung")
-    kind = next(iter(rung), None) if isinstance(rung, dict) else None
-    return RUNG_KINDS.index(kind) if kind in RUNG_KINDS else 0
-
-
-def _sovereign_faction() -> Optional[str]:
-    """v12 B21d.06 (CR-91's "the sovereign's faction", the target of a vassal's war and the theocratic one): the faction whose head seat stands HIGHEST --
-    the one `HEAD_SEAT` row whose seat's `seat_rank` is greatest, by name -- or `None` where two tie (no one sovereign). Read off the static rows."""
-    ranks = {f: seat_rank(s) for f, s in HEAD_SEAT.items()}
-    top = [f for f, r in ranks.items() if r == max(ranks.values(), default=None)]
-    return top[0] if len(top) == 1 else None
-
-
-#: v12 B21d.06: THE SOVEREIGN'S FACTION, by name (`_sovereign_faction`); `world_q.faction_prop_id` gives its creed.
-SOVEREIGN_FACTION = _sovereign_faction()
+# `seat_rank` and `SOVEREIGN_FACTION` (v12 B21d.06) live in `data/rosters.py`, beside `HEAD_SEATS`, which needs the sovereign; imported above for the readers that name them through this module.
 
 
 def office_factions(p: Person) -> frozenset:
@@ -3775,7 +3757,7 @@ def names_a_doer(c: Claim, seen: tuple) -> bool:
 
 # ---------------------------------------------------------------------------------------------------
 # ACCOUNT (B34.03) -- what he has learned since a point, from his own ledger and nothing else. No act, no write. (Moved here from `decision/sheet.py` at
-# B36.08, which re-exports it: the journal below composes on it, and this module may not import `decision/`.)
+# B36.08: the journal below composes on it, and this module may not import `decision/`. `decision/sheet.py::account` wraps it, adding each row's `story` and `firmness`.)
 # ---------------------------------------------------------------------------------------------------
 
 @dataclass(frozen=True)

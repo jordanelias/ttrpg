@@ -137,7 +137,7 @@ def test_rem30_chronicle_splits_scar_by_roster_and_by_holding():
 
 def _view(pid, strands=(), facts=(), calendar=(3, 1), head_seats=("off_king",), questions=()):
     from engine.season.state.carriers import View
-    return View(pid, [], 8, questions[0] if questions else None, tuple(questions), None, strands, calendar, head_seats, (), facts)
+    return View(pid, [], 8, questions[0] if questions else None, tuple(questions), None, strands, calendar, head_seats, facts)
 
 
 def _held_by(cid, seat, holder, when, pid):
@@ -160,6 +160,14 @@ def test_the_marker_names_the_holder_he_believes_not_the_one_who_sits():
     assert (blank.holder, blank.standing, blank.as_of) == (None, "unknown", ())
     p.ledger.append(_held_by("c_new", "off_king", sits, 3, pid))
     assert marker(p, v).holder == sits and marker(p, v).as_of == (3, 0)
+    # THE HEAD SEAT: `rosters.HEAD_SEATS` lists the sovereign's seat first, so a person holding a `held_by` claim on a Church seat AND the throne reads the throne's holder (the realm's head, as
+    # `world_q.realm_head_seat`'s era does). CONTROL: the sorted tuple the two callers once spelt puts `off_confessor` before `off_king` and reads the Church's holder from the same ledger.
+    from engine.season.data.rosters import HEAD_SEAT, HEAD_SEATS
+    two = Person("p_two")
+    two.ledger = [_held_by("c_church", "off_confessor", "p_priest", 2, "p_two"), _held_by("c_throne", "off_king", "p_king", 1, "p_two")]
+    assert HEAD_SEATS[0] == "off_king" and set(HEAD_SEATS) == set(HEAD_SEAT.values())
+    assert marker(two, _view("p_two", head_seats=HEAD_SEATS)).holder == "p_king"
+    assert marker(two, _view("p_two", head_seats=tuple(sorted(set(HEAD_SEAT.values()))))).holder == "p_priest"
     # FALSIFIER: the world changes and no claim lands: the marker does not move (it would, were it reading live state)
     before = marker(p, v)
     for t in w.tenures:
@@ -170,17 +178,37 @@ def test_the_marker_names_the_holder_he_believes_not_the_one_who_sits():
 
 def test_a_death_and_a_vacancy_are_two_recap_lines():
     from engine.season.decision.sheet import marker, recap
+    from engine.season.state.carriers import Question
     p = Person("p_reader")
     p.ledger = [Claim("c_before", "p_reader", "p_gone_earlier", "person.died", True, 1, "firsthand", 100, "own"),
                 Claim("c_death", "p_reader", "p_king", "person.died", True, 3, "told_by", 100, "own"),
                 _held_by("c_empty", "off_king", None, 3, "p_reader")]
     v = _view("p_reader")
-    r = recap(p, v, (3, 0), marker(p, _view("p_reader", calendar=(2, 0))))
+    earlier = Person("p_reader")                                        # the same person before the change landed: he had heard of no seat
+    earlier.ledger = [c for c in p.ledger if c.when < 3]
+    before = marker(earlier, _view("p_reader", calendar=(2, 0)))
+    r = recap(p, v, (3, 0), before)
     assert [row.claim.id for row in r.deaths] == ["c_death"]
     assert [row.claim.id for row in r.seats] == ["c_empty"]
-    assert r.marker_after.standing == "vacant" and r.marker_before.standing == "vacant"
+    assert (r.marker_before.standing, r.marker_after.standing) == ("unknown", "vacant"), "the recap shows the era before and after the change that landed"
     assert not {row.claim.id for row in r.deaths} & {row.claim.id for row in r.seats}
     assert r.unattributed >= 1, "a death no claim of his names a doer of counts as a change with no author"
+    # Five planted stories against `since` (3, 0): a (opened before, took a move since, open) TURNED; b (opened since) OPENED; c (opened before, concluded since) CLOSED; d (opened AND concluded
+    # since) is in `opened` and in `closed`, both having happened; e (quiet) is in none. `waits` is the mandatory question and not the other. FALSIFIER: the same ledger read `since` (5, 0) moves
+    # every list, so each assertion below could have failed.
+    p = Person("p_reader")
+    when = {"a0": 1, "a1": 4, "b0": 4, "c0": 1, "c1": 4, "d0": 4, "d1": 5, "e0": 1}
+    p.ledger = [Claim(n, "p_reader", f"p_x_{n[0]}", "arrest.made", True, w_, "firsthand", 100, "own") for n, w_ in when.items()]
+    strands = tuple(_strand(sid, "r_duchy", [n for n in when if n[0] == sid[0]], (f"p_x_{sid[0]}",)) for sid in ("a0", "b0", "c0", "d0", "e0"))
+    facts = tuple((s.id, s.id in ("c0", "d0"), False, 9) for s in strands)
+    qs = (Question("q_wait", "need", ("p_x_a",), mandatory=True), Question("q_free", "need", ("p_x_b",)))
+    v = _view("p_reader", strands, facts, questions=qs)
+    before = marker(Person("p_reader"), v)
+    r = recap(p, v, (3, 0), before)
+    assert (r.opened, r.turned, r.closed) == (("b0", "d0"), ("a0",), ("c0", "d0"))
+    assert [a.question.id for a in r.waits] == ["q_wait"]
+    later = recap(p, v, (5, 0), before)
+    assert (later.opened, later.turned, later.closed) == ((), (), ("d0",)) and [a.question.id for a in later.waits] == ["q_wait"]
 
 
 def _strand(sid, rung, moves, referents=("p_a",)):
@@ -189,7 +217,7 @@ def _strand(sid, rung, moves, referents=("p_a",)):
     return Strand(sid, rung, ms, frozenset(referents), frozenset(referents), frozenset(referents))
 
 
-def test_stories_are_presented_by_capacity_and_the_rest_grouped():
+def test_stories_are_presented_by_capacity_and_the_rest_are_not():
     from engine.season.decision.sheet import stories
     p = Person("p_reader")
     claims = {n: Claim(n, "p_reader", "p_a", "arrest.made", True, w_, "firsthand", 100, "own") for n, w_ in
@@ -199,7 +227,7 @@ def test_stories_are_presented_by_capacity_and_the_rest_grouped():
     facts = (("s1", False, False, 2), ("s2", True, False, 2), ("s3", False, False, 2), ("s4", False, False, 2), ("s5", False, True, 1))
     rows = {r.id: r for r in stories(p, _view("p_reader", strands, facts))}
     assert len(rows) == 5
-    # the duchy presents two: the open ones, newest first (s4, s3); the concluded s2 and the oldest open s1 are grouped
+    # the duchy presents two: the open ones, newest first (s4, s3); the concluded s2 and the oldest open s1 are not presented (`slot` None)
     assert [rows[n].slot for n in ("s1", "s2", "s3", "s4", "s5")] == [None, None, "r_duchy", "r_duchy", "r_realm"]
     assert rows["s2"].concluded and not rows["s1"].concluded
     # a View handed no facts reads every story open and presents none
@@ -215,15 +243,15 @@ def test_stories_are_presented_by_capacity_and_the_rest_grouped():
     quiet = Question("q_b", "need", ("p_elsewhere",))
     assert situation(p, _view("p_reader", strands, facts, questions=(quiet,)), lambda: 3).asked[0].story is None
     rows = account(p, (0, 0), v)
-    assert len(rows) == 5 and {r.story for r in rows} == {"s1"} and {r.firmness for r in rows} == {"firm"}
+    assert {r.claim.id: r.story for r in rows} == {n: n for n in claims} and {r.firmness for r in rows} == {"firm"}       # each claim is a move of its own story, not filed under the first that shares its subject
     assert [r.story for r in account(p, (0, 0))] == [None] * 5            # handed neither View nor settings, the rows are `person_q.account`'s
     from engine.season.data.fixtures import DEFAULT_FIXTURES
     assert [firmness(c, DEFAULT_FIXTURES) for c in (100, 67, 66, 34, 33, 0)] == ["firm", "firm", "half", "half", "doubted", "doubted"]
 
 
 def _planted_world_for_portents(now=0):
-    """A realm, and a person who holds a sign of each of the six kinds, every one in his own ledger or edges: a claim that the man he believes holds the head seat is hurt, a termed
-    oath that falls due two seasons after `now`, a visitor kept waiting, a seized rung, an old strife claim, and a stance against the holder of a seat his question is about."""
+    """A realm, and a person who holds a sign of each of the five kinds, every one in his own ledger or edges: a claim that the man he believes holds the head seat is hurt, a termed
+    oath that falls due two seasons after `now`, a seized rung, an old strife claim, and a stance against the holder of a seat his question is about."""
     from engine.season.state.carriers import Tenure, Term
     w = build_realm(0)
     sits = next(t.subject for t in w.tenures if t.object == "off_king" and t.kind == "hold" and t.live)
@@ -231,7 +259,6 @@ def _planted_world_for_portents(now=0):
     p = w.persons[pid]
     p.ledger = [_held_by("c_held", "off_king", sits, 2, pid),
                 Claim("c_hurt", pid, sits, "body.changed", True, 2, "told_by", 40, "own"),
-                Claim("c_waiting", pid, "p_door", "visitor.kept_waiting", True, 2, "firsthand", 100, "own", doer=pid),
                 Claim("c_seized", pid, "r_unquiet", "rung.seized", True, 2, "firsthand", 100, "own"),
                 Claim("c_old", pid, "p_a", "arrest.made", True, 0, "firsthand", 100, "own")]
     p.tenures.append(Tenure("t_due", pid, "off_due", "oblige", 0, None, term=Term(now + 2, "act_x")))
@@ -256,7 +283,7 @@ def test_every_portent_cites_a_claim_he_holds():
     for r in rows:
         assert r.basis and set(r.basis) <= held, r
         checked += 1
-    assert checked >= 6
+    assert checked >= 5
     # a portent grades by the weakest claim it rests on: `c_hurt` is deposited at 40 of 100 (a half), the held claims at 100
     assert {r.kind: r.firmness for r in rows}["failing"] == "half" and {r.kind: r.firmness for r in rows}["due_lapsing"] == "firm"
     # a person holding nothing is shown nothing
@@ -297,7 +324,7 @@ def test_no_reader_in_sheet_takes_a_world():
     assert inspected >= 30
     # the View hands the resolver's half down as plain values, never a store
     v = _view("p_reader", (_strand("s1", "r_x", ["s1"]),), (("s1", False, False, 1),))
-    assert all(isinstance(getattr(v, s), tuple) for s in ("strands", "strand_facts", "calendar", "head_seats", "circle"))
+    assert all(isinstance(getattr(v, s), tuple) for s in ("strands", "strand_facts", "calendar", "head_seats"))
     assert all(isinstance(x, (str, bool, int)) for f in v.strand_facts for x in f)
     with pytest.raises(Forbidden):
         v.world

@@ -57,10 +57,11 @@ from typing import Any, Callable, Iterable, Mapping, Optional, Sequence
 
 from ...substrate.descriptors import ATTRIBUTE_GLOSSES, CAPABILITIES, attribute_key
 from ..data.fixtures import DEFAULT_FIXTURES
-from ..data.rosters import AFFILIATIONS, BODY_CHANGED, KEPT_WAITING, PERSON_DIED, PORTENT_KINDS, SEASONS_OF_YEAR, SEEN_PREDICATE, STRIFE_KINDS
+from ..data.rosters import (AFFILIATIONS, PERSON_DIED, PORTENT_DUE_LAPSING, PORTENT_ENEMY_PLACED, PORTENT_FAILING, PORTENT_GONE_QUIET, PORTENT_KINDS, PORTENT_UNREST,
+                            SEASONS_OF_YEAR, SEEN_PREDICATE, STRIFE_KINDS)
 from ..gaps import Forbidden
 from ..queries.person_q import (
-    HELD_BY_PREDICATE, HOLD_CLOSE_KINDS, HOLD_OPEN_KINDS, SEAT_FOUNDING_KINDS, LedgerReader, Value, attributed_deeds, believed_holder, believed_holder_claim,
+    BODY_KIND, HELD_BY_PREDICATE, HOLD_CLOSE_KINDS, HOLD_OPEN_KINDS, SEAT_FOUNDING_KINDS, LedgerReader, Value, attributed_deeds, believed_holder, believed_holder_claim,
     containing_rung_of, conviction_stand, decisiveness, era_known, era_seat, kind_engagement_sign, recognised, regard, unrest_signs)
 from ..queries.person_q import account as _account
 from ..state.carriers import Act, Candidate, Claim, Person, PersonInterior, Question, Scene, View, fade_of, frozen
@@ -245,9 +246,9 @@ def _occasion_of(asked: Sequence[Question], subject: Optional[str]) -> Optional[
 
 def _asked_on(v: View, q: Question) -> View:
     """`v` rebuilt on the question `q` (one of `v.questions`): `View` is a slotted class, not a dataclass, and `opening_set` reads the referents from `View.question`,
-    so a pick of a later question ranks on this View. Same holder, ids, questions, odds query and handed-down surfaces (`strands`, `calendar`, `head_seats`, `circle`, `strand_facts`); `k` is the ids it already holds."""
+    so a pick of a later question ranks on this View. Same holder, ids, questions, odds query and handed-down surfaces (`strands`, `calendar`, `head_seats`, `strand_facts`); `k` is the ids it already holds."""
     return View(v.holder, list(v.claim_ids), max(len(v.claim_ids), 1), q, v.questions, v.odds,
-                v.strands, v.calendar, v.head_seats, v.circle, v.strand_facts)
+                v.strands, v.calendar, v.head_seats, v.strand_facts)
 
 
 @dataclass(frozen=True)
@@ -294,15 +295,12 @@ class OfferRow:
     """One candidate he may take, in `make_ranker`'s order. `candidate` is a deep copy; `occasion` the id of the first `asked` question that names
     `candidate.subject` among its referents (plain or classed), `None` for a standing candidate; `terms` the `score_terms` tuple the chooser summed
     (`make_ranker`'s `watch` hook is its one source); `odds` what he BELIEVES of the bands the verb writes in (`choose._believed_chance`, the one ask:
-    a chance, or `None` where nothing prices the candidate), which may be wrong; `cost` in `Scene.cost`'s unit.
-    B38.75: `custom` is whether the candidate goes `with`, `against` or `none` of what he believes his circle does (surface 7). `30_WR_G` commit 5's `custom_of` has not landed in this tree, so
-    no row can read anything else: it is `none` for every row, which is the reading `30_GO_F` gives a person who holds no custom, and `offer` sets nothing."""
+    a chance, or `None` where nothing prices the candidate), which may be wrong; `cost` in `Scene.cost`'s unit."""
     candidate: Candidate
     occasion: Optional[str]
     terms: tuple
     odds: Optional[float]
     cost: int
-    custom: str = "none"
 
     def value(self, which: str) -> Value:
         """The `pursuit` or `stance` term of this row as the player met it, for `person_q.explain` (the index is `choose.TERM_NAMES`', its one owner)."""
@@ -443,10 +441,9 @@ def marker(p: PersonInterior, v: View, fx: Any = None) -> EraMarker:
 
 @dataclass(frozen=True)
 class StoryRow:
-    """SURFACE 2: one strand he holds. `id` is the id of the claim that opened it (`Strand.id`); `opened_on` the kind it opened on; `subject` what it is about (`Strand.subject`, sorted);
+    """SURFACE 2: one strand he holds. `id` is the strand's id (`Strand.id`: the id of its EARLIEST move, which is not always the claim that opened it: a content opener's pulled prior can come first); `opened_on` the kind it opened on; `subject` what it is about (`Strand.subject`, sorted);
     `rung` where it sits; `parties` the persons he knows in it, sorted; `own` that one of its moves is his own deed; `last` the claim of its last move; `concluded` that he reads it over
-    (`View.strand_facts`; `False` where none was handed); `slot` the rung that presents it, `None` where it is grouped under the rung above (its rung holds only `flow_capacity` of them,
-    open ones before concluded, the newest first)."""
+    (`View.strand_facts`; `False` where none was handed); `slot` the rung that presents it, `None` where it is not presented (its rung holds only `flow_capacity` of them, open ones before concluded, the newest first; nothing groups the rest under a rung above)."""
     id: str
     opened_on: str
     subject: tuple
@@ -459,8 +456,9 @@ class StoryRow:
 
 
 def opened_on(strand: Any) -> str:
-    """THE KIND A STRAND OPENED ON: its first opening move's kind, else its first move's. The one reading, `StoryRow.opened_on`'s and `harness/chronicle.py`'s telling's."""
-    return next((m.kind for m in strand.moves if m.opens), strand.moves[0].kind)
+    """THE KIND A STRAND OPENED ON: its first opening move's kind (`moves[0]` can be a content opener's pulled prior, which did not open it), else its first move's, else `""` for a strand of no move.
+    The one reading: `StoryRow.opened_on`'s, `harness/chronicle.py`'s telling's and `harness/strife.py`'s."""
+    return next((m.kind for m in strand.moves if m.opens), next((m.kind for m in strand.moves), ""))
 
 
 def _story_index(p: PersonInterior, v: View) -> tuple:
@@ -488,8 +486,9 @@ def _story_index(p: PersonInterior, v: View) -> tuple:
 
 
 def _story_of(c: Claim, index: tuple) -> Optional[str]:
-    """The id of the first story of `index` that claim `c` belongs to: it is one of its moves, or its subject is one of its referents."""
-    return next((row.id for row, s in index if c.id in {m.event for m in s.moves} or c.subject in s.referents), None)
+    """The id of the story of `index` that claim `c` belongs to: the first of which it is one of the moves; where it is a move of none, the first of whose referents its subject is."""
+    return (next((row.id for row, s in index if c.id in {m.event for m in s.moves}), None)
+            or next((row.id for row, s in index if c.subject in s.referents), None))
 
 
 def stories(p: PersonInterior, v: View) -> tuple:
@@ -535,28 +534,25 @@ def portents(p: PersonInterior, v: View, fx: Any = None) -> tuple:
 
     # failing: his claims of `body.changed` on the man he believes holds the head seat, or a seat his questions are about
     for x in dict.fromkeys(h for h in [mk.holder] + [believed_holder(p, r) for r in referents] if h is not None and h != p.id):
-        sign(PORTENT_KINDS[0], x, [c for c in p.ledger if c.subject == x and c.predicate == BODY_CHANGED])
+        sign(PORTENT_FAILING, x, [c for c in p.ledger if c.subject == x and c.predicate == BODY_KIND])
     # due_lapsing: his own termed edge whose term ends within a year of now
     for t in p.tenures:
         if t.live and t.term is not None and now <= t.term.matures_at <= now + len(SEASONS_OF_YEAR):
-            sign(PORTENT_KINDS[1], t.object, edges=[t.id])
-    # kept_waiting: his own claim of `visitor.kept_waiting`
-    for c in p.ledger:
-        if c.predicate == KEPT_WAITING and c.doer == p.id:
-            sign(PORTENT_KINDS[2], c.subject, [c])
+            sign(PORTENT_DUE_LAPSING, t.object, edges=[t.id])
     # enemy_placed: a believed holder of a seat his questions are about, whom he regards below 0
     for r in referents:
         h = believed_holder(p, r)
         if h is not None and h != p.id and regard(p, h, fx) < 0:
-            sign(PORTENT_KINDS[3], h, [believed_holder_claim(p, r)])
-    # unrest: signs of unrest he holds on the rung he lives in and the rungs his stories sit at (`person_q.stability` below 0 is `unrest_signs` non-empty)
+            sign(PORTENT_ENEMY_PLACED, h, [believed_holder_claim(p, r)])
+    # unrest: signs of unrest he holds on the rung he lives in and the rungs his stories sit at (`person_q.stability` below 0 is `unrest_signs` non-empty). NOT narrowed to the rungs of his own ancestry:
+    # the View carries no containment tree, so a story's rung is read as it sits, wherever that is.
     for rung in dict.fromkeys([containing_rung_of(p)] + [s.rung for s in v.strands]):
         if rung is not None:
-            sign(PORTENT_KINDS[4], rung, unrest_signs(p, rung, window))
+            sign(PORTENT_UNREST, rung, unrest_signs(p, rung, window))
     # gone_quiet: a story he reads open whose last claim is older than the estimate window
     for row in stories(p, v):
         if not row.concluded and now - row.last.when > window:
-            sign(PORTENT_KINDS[5], row.id, [row.last])
+            sign(PORTENT_GONE_QUIET, row.id, [row.last])
     order = {k: i for i, k in enumerate(PORTENT_KINDS)}
     return tuple(PortentRow(kind, subject, tuple(c.id for c in claims) + tuple(edges),
                             firmness(min(present_confidence(c.confidence, c.when, tick, decay) for c in claims), fx) if claims else FIRMNESS_GRADES[0])
@@ -566,7 +562,7 @@ def portents(p: PersonInterior, v: View, fx: Any = None) -> tuple:
 @dataclass(frozen=True)
 class Recap:
     """SURFACE 5: what changed since `since`. `marker_before` is the marker the caller held then, `marker_after` the one now; `opened`, `turned` and `closed` are `StoryRow.id`s (a story
-    opened since, one that took a move since and stands, one that took its concluding move since); `deaths` and `seats` are `AccountRow`s kept apart (A-33: a death is learned apart from a seat's
+    opened since, one that took a move since and stands, one that took its concluding move since; a story opened and concluded since is in `opened` and in `closed`); `deaths` and `seats` are `AccountRow`s kept apart (A-33: a death is learned apart from a seat's
     change, so a death and a vacancy are two lines); `waits` the questions he may not pass over (`AskedRow.mandatory`); `unattributed` the number of changes he learned of with no author. His own
     appointments and waiting petitions are not in `waits`: no carrier of either has landed (`28`'s visitor rows)."""
     marker_before: EraMarker

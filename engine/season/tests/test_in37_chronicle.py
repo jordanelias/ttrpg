@@ -44,8 +44,8 @@ from ..harness import arc as ARC
 from ..harness import chronicle as CH
 from ..harness import storybar as SB
 from ..harness.corpus_run import closed_by
-from ..data.rosters import FACTIONS, FOREIGN_FACTION_IDS, HEAD_SEAT
-from ..queries.person_q import account
+from ..data.rosters import FACTIONS, FOREIGN_FACTION_IDS, HEAD_SEAT, HEAD_SEATS
+from ..queries.person_q import account, era_known
 from ..state.carriers import Claim, Question, Receipt
 
 SEED, SEASONS, CAP = 0, 2, 10
@@ -629,11 +629,14 @@ def test_a_chronicle_line_carries_era_story_and_left(one_season):
     seats = set(HEAD_SEAT.values())
     knows = lambda p: any(c.subject in seats and c.predicate == "held_by" for c in p.ledger)
     blind = next((p.id for p in w.persons.values() if not knows(p)), None)
-    seeing = next(p.id for p in w.persons.values() if knows(p))
+    seeing = next(p.id for p in w.persons.values() if knows(p) and era_known(p, HEAD_SEATS)[0] is not None)
     assert blind is not None, "every person holds a belief about a head seat: the unknown reading is unobserved"
     first = chain[0]
     assert CH.tell(w, d.act_of, [first], blind)[first]["era"].startswith("an era not yet heard of")
-    assert "an era not yet heard of" not in CH.tell(w, d.act_of, [first], seeing)[first]["era"]
+    era = CH.tell(w, d.act_of, [first], seeing)[first]["era"]
+    assert "an era not yet heard of" not in era
+    holder = era_known(w.persons[seeing], HEAD_SEATS)[0]
+    assert holder is not None and w.persons[holder].name in era, (holder, era)       # he names the holder HE believes, not "no one"
     assert (w.content_hash(), len(w.log), list(w.writes)) == before
 
 

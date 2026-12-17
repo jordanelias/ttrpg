@@ -59,6 +59,7 @@ from typing import Callable, NamedTuple
 from ..data.requires import SHORTFALL_PREDICATE
 from ..data.rosters import BAN_KIND, DETAIN_KIND, ROLE_TEMPLATE_OF, office_faction
 from ..data.verbs import VERB_TABLE
+from ..decision.sheet import opened_on                  # the kind a strand opened on: the one reading (`decision/sheet.py::opened_on`)
 from ..loop.driver import resolvable_verbs
 from ..queries import world_q
 from ..state.attribution import causing_act
@@ -442,12 +443,6 @@ def link_lines(seqs, links=LINKS, study=STUDY_FLOW, shuffles: int = CONTROL_SHUF
     out.append(f"    the study's own figures (reference): {study['leave_and_rejoin']} of {study['cases']} cases leave and rejoin; "
                f"mean share on the flow {study['mean_share_pct']}%; {study['end_off']} end off the flow")
     return out
-
-
-def opened_on(s) -> str:
-    """The kind a strand opened on: its first `opens` move's (`moves[0]` can be a content opener's pulled prior,
-    which did not open it; `world_q.Strand`)."""
-    return next(m.kind for m in s.moves if m.opens)
 
 
 def strand_shape(strands, done: dict, earlier=None, how=None) -> dict:

@@ -392,7 +392,7 @@ def _named_by_act(w) -> dict:
 
 
 def _durable(w, a, named: dict, records) -> Any:
-    """Each durable write of act `a` as `(kind, subject)`, in log order, as a generator: the Receipts of its Events (`_named_by_act`) that `null_scenes`'s docstring counts. `kind` is the record
+    """Each durable write of act `a` as `(kind, subject)`, in `_named_by_act`'s order (the Events naming the act, in log order, then the claim deposits they caused), as a generator: the Receipts of its Events (`_named_by_act`) that `null_scenes`'s docstring counts. `kind` is the record
     kind of the cell the Receipt wrote (`_Records.of`'s first member); `subject` is the Receipt's. The ONE predicate: `null_scenes` asks whether it yields anything, `durable_writes` lists it."""
     mine = {a.actor} | _seat_holders(w, subject_of(a))
     for e in named.get(a.id, ()):
@@ -409,7 +409,7 @@ def _durable(w, a, named: dict, records) -> Any:
 
 
 def durable_writes(w, acts) -> dict:
-    """`{act id: ("kind:subject", ...)}` for each act of `acts` (Act objects): what the act left, by `null_scenes`'s definition of a durable write (`_durable`, the one predicate), each pair once, in log order.
+    """`{act id: ("kind:subject", ...)}` for each act of `acts` (Act objects): what the act left, by `null_scenes`'s definition of a durable write (`_durable`, the one predicate), each pair once, in `_named_by_act`'s order (the Events naming the act in log order, then the deposits they caused).
     An act that left nothing maps to `()`: it is a null scene. A sighting in a bystander's ledger alone is no pair. Reads only."""
     named, records = _named_by_act(w), _Records(w)
     return {a.id: tuple(dict.fromkeys(f"{k}:{s}" for k, s in _durable(w, a, named, records))) for a in acts}

@@ -5211,12 +5211,11 @@ rosters:
       `data/rosters.py::PORTENT_KINDS`, and by `decision/sheet.py::portents`, whose reader for each kind is the only place the kind's reading is written.
     cite: "B38.75; 30_GO_F"
     note: >-
-      THE SIX KINDS OF A PORTENT, in the order the sheet lists them: `failing` (his claims of `body.changed` on the man he believes holds the realm's head seat, or a seat his
-      questions are about), `due_lapsing` (his own termed edge whose term ends within a year), `kept_waiting` (his own claim of a `visitor.kept_waiting`; no Event kind emits it
-      until lane 28's visitor rows land, so no ledger holds one yet), `enemy_placed` (a believed holder of a seat his questions are about, whom he regards below 0),
+      THE FIVE KINDS OF A PORTENT, in the order the sheet lists them: `failing` (his claims of `body.changed` on the man he believes holds the realm's head seat, or a seat his
+      questions are about), `due_lapsing` (his own termed edge whose term ends within a year), `enemy_placed` (a believed holder of a seat his questions are about, whom he regards below 0),
       `unrest` (`person_q.stability` below 0 on a rung he names), `gone_quiet` (a story he reads open whose last claim is older than the estimate window). A portent is a reading of
       his beliefs, so it may be false, as an omen is; it always cites the claims or edges it is read from. [ASSUMPTION; medium; Jordan to correct; revert: delete the kind and its reader.]
-    values: [failing, due_lapsing, kept_waiting, enemy_placed, unrest, gone_quiet]
+    values: [failing, due_lapsing, enemy_placed, unrest, gone_quiet]
 
   # ── v9 IN-27 (END-VICTORY; H-176, GD-1): THE ENDING VOCABULARY ────────────────────────────────────
   # A closed set of definitions the loop reads is a roster (this file's header), and `modules:` is
