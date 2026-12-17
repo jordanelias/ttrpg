@@ -72,39 +72,11 @@
       "quoted_text": "def _pursuit_in_the_field(seeds=5):"
     },
     {
-      "sim_variable": "ARMS.MB_FRICTION_SIGMA.K_A",
-      "value": 1.1,
-      "canonical_source": "workplans/valoria_master_workplan_v12_part27_cont.md",
-      "section": "### B19.66, INSTRUCTION 2 (the arms table): arms K and A",
-      "quoted_text": "| K | 1.1 | off | off | today, on the new pair rule: the control |"
-    },
-    {
-      "sim_variable": "ARMS.MB_FRICTION_SIGMA.L",
-      "value": 0.55,
-      "canonical_source": "workplans/valoria_master_workplan_v12_part27_cont.md",
-      "section": "### B19.66, INSTRUCTION 2 (the arms table): arm L",
-      "quoted_text": "| L | 0.55 | on | off | lowered |"
-    },
-    {
       "sim_variable": "ARMS.fortune_sigma",
       "value": 0.25,
       "canonical_source": "workplans/valoria_master_workplan_v12_part27_cont.md",
       "section": "### B19.66, INSTRUCTION 2 (the arms table): arm F",
       "quoted_text": "| F | 0 | on | 0.25, and 0.5 | a small named level in place of the multiplier |"
-    },
-    {
-      "sim_variable": "ARM_NOTE.audit",
-      "value": 26,
-      "canonical_source": "workplans/valoria_master_workplan_v12_part27_cont.md",
-      "section": "### B19.66, INSTRUCTION 2 (the arms table): arm A's note; 26 is the number of the audit document, a label not a magnitude",
-      "quoted_text": "| A | 1.1 | on | off | audit 26's option (a) |"
-    },
-    {
-      "sim_variable": "sigma",
-      "value": 1.1,
-      "canonical_source": "workplans/valoria_master_workplan_v12_part27_cont.md",
-      "section": "### B19.66, INSTRUCTION 4 (the planted defects): the multiplier left at 1.1 inside arm R",
-      "quoted_text": "the multiplier left at 1.1 inside arm R"
     },
     {
       "sim_variable": "fall_back",

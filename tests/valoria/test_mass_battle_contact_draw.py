@@ -142,10 +142,9 @@ def test_one_key_per_purpose(monkeypatch):
 
 
 def _armour_field(armour, seed, monkeypatch):
-    """A mirror field through `resolve_field` (two headcount sides, open ground, friction off) in which the DEFENDER's men wear `armour`
+    """A mirror field through `resolve_field` (two headcount sides, open ground) in which the DEFENDER's men wear `armour`
     and the attacker's wear `light`; everything else equal. Returns the defender's men lost as a share of its start."""
     from engine.dice_engine import draw
-    from modules.mass_battle import orchestration as orch
     from modules.mass_battle.massbattle import resolve_field
     orig = cd.fighter
 
@@ -219,10 +218,10 @@ def test_a_weight_one_mirror_costs_both_seats_alike():
 
 
 def _shifted_field(dr, dc, seed):
-    """Two 600-man 6x2 spearmen lines head on (rows 30 and 36, column 12), both translated by (dr, dc) pitches; friction off. The two
+    """Two 600-man 6x2 spearmen lines head on (rows 30 and 36, column 12), both translated by (dr, dc) pitches. The two
     armies' `hp` after 18 ticks."""
     from engine.dice_engine import draw
-    from modules.mass_battle import orchestration as orch, rngsource
+    from modules.mass_battle import rngsource
     from modules.mass_battle.battle_loop import run_battle
     from modules.mass_battle.hierarchy.units import Army, Unit
 
@@ -241,7 +240,6 @@ def test_a_field_shifted_by_a_fraction_of_a_pitch_fights_the_same():
     field's, exactly. The bug it excludes: contact cells binned to a lattice cell (`snap_cell`, deleted) made a quarter-pitch move across
     the files cost both sides ~10% fewer men and a half-pitch move ~81% fewer (0 of 20 seeds equal). Control: the fields are fought (both
     sides lose men at every seed)."""
-    from modules.mass_battle import orchestration as orch
     checked = 0
     for seed in range(20):
         base = _shifted_field(0.0, 0.0, seed)

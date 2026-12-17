@@ -90,7 +90,6 @@ def test_entry_stamina_half_loses_more(monkeypatch):
     difference of two shares of 100, and the loop asserts it fought every seed."""
     import dataclasses
     import modules.mass_battle.config
-    import modules.mass_battle.orchestration as orch
     monkeypatch.setitem(modules.mass_battle.config.STAND, 'arm', 'off')   # the stand coin of a struck column would swamp the stamina signal
     n, tired, fresh, checked = 100, 0, 0, 0
     for seed in range(n):
@@ -108,7 +107,6 @@ def test_entry_stamina_half_loses_more(monkeypatch):
 def test_default_equals_omitted():
     """`entry_stamina=(1.0, 1.0)` is the field with the argument omitted, field for field: the whole `FieldOutcome` equal, seed for seed (12 seeds: the arms are one code path, and a fight is 0.2 s)."""
     import dataclasses
-    import modules.mass_battle.orchestration as orch
     checked = 0
     for seed in range(12):
         omitted = _fight(_mirror(), seed)
