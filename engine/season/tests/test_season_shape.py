@@ -1637,11 +1637,13 @@ def test_invariant_12_refuses_a_degree_keyed_emits_with_nothing_to_key_it_on():
     # ⚠ RE-PINNED AT v12 B25.14 (S2C §3): `interview` is contested now (`a standing`), so a degree-keyed `emits:` there is its
     # shipped shape. The arm plants on `evade / defy`, a row left of that shape (flat `writes: []` and `emits:`, no
     # `contests:`, no route); `construe` shares it until B25.15+ makes it contested.
+    # ⚠ RE-PINNED AT B28.03 (S1-B §2): `evade / defy` is drawn now (a `graded_tasks` route), so the arm plants on `dispatch`, a bookkeeping row (flat `writes:` and
+    # `emits:`, no `contests:`, no route): an order is sent and its answer is the addressee's act.
     def key_the_emits(doc):
-        row = next(r for r in doc["verbs"] if r["verb"] == "evade / defy")
-        row["emits"] = {"Success": ["compliance.withheld"], "Failure": ["compliance.withheld"]}
+        row = next(r for r in doc["verbs"] if r["verb"] == "dispatch")
+        row["emits"] = {"Success": [row["emits"][0]], "Failure": [row["emits"][0]]}
     msg = loads(key_the_emits)
-    assert "degree-keyed `emits:`" in msg and "evade / defy" in msg, msg
+    assert "degree-keyed `emits:`" in msg and "dispatch" in msg, msg
 
     # ARM 2 — the converse, which the `writes:` half has always refused: a contested verb whose
     # emissions are flat reports the same outcome whichever way the contest went (`ID-9`).
@@ -2731,7 +2733,11 @@ def test_t2_align_kind_reads_the_one_emitter_and_a_deed_key_needs_an_emitted_kin
     # [ASSUMPTION; content; Jordan to correct]), so witnesses judge a laughed-off or refused call-out against the challenger.
     # ⚠ RE-RECORDED AT B27.29, THE SAME TRIPWIRE FIRED AS DESIGNED: `impeachment.failed` is a single-emitter kind (`speak`'s answering Failure) and the item authors its two `deed:` cells
     # (`hierarchical_equal`, `partisan_equitable`; [ASSUMPTION; content]), so the failed impeachment is judged by its own lean, not by `speak`'s cell.
+    # ⚠ RE-RECORDED AT B28.03, THE SAME TRIPWIRE FIRED AS DESIGNED: `compliance.failed` and `compliance.yielded` are single-emitter kinds (a lost `comply` draw, a lost `evade / defy` draw) and the
+    # item authors their `deed:` cells ([ASSUMPTION; medium]): a botched obedience at half of `compliance.withheld`'s cells (S1-B §2, "judged lightly"), 0.0 where only `comply`'s cell would be read; a
+    # defiance given up at 0.0 on the defiance's three axes, so neither is judged as the act it failed to be.
     assert {k for k in KIND_VERB if any(authored(k, ax) is not None for ax in PURSUIT_AXES)} == {
+        "compliance.failed", "compliance.yielded",
         "matter.undetermined", "matter.dismissed", "commitment.ended", "petition.ignored", "forgive.failed", "impeachment.failed",
         "challenge.declined", "challenge.failed"}, (
         "a single-emitter kind carries an authored `deed:` cell nobody reviewed here "

@@ -60,7 +60,7 @@ from .state.ids import ROOT, draw_factory
 from .queries import cache, world_q
 from .queries.inputs import SocialContestInput
 from .queries.person_q import DUTY_OATHS, LedgerReader, belief_contradicts   # `belief_contradicts` moved to person_q (B11.21), re-bound for its importers
-from .state.carriers import EFFORT, Event, Person, effort_of, subject_of
+from .state.carriers import EFFORT, OBEYED_WRIT, Event, Person, effort_of, subject_of
 from .state.world import World, register_snapshot_type
 
 
@@ -112,6 +112,8 @@ def _public_edge_ends(w: "World", subject: str) -> tuple:
     t = _tenure_by_id(w, subject)
     if t is not None and (t.kind == "hold" or t.kind in RESTRAINT_KINDS or t.imposed):
         return (subject,) if t.subject == t.object else (t.subject, t.object)
+    if t is not None and t.obeyed:      # B28.03: an obedience is done ON A WRIT -- the man who obeyed and the order he obeyed, the two a `comply` named before it wrote an edge
+        return (t.subject, t.payload[OBEYED_WRIT])
     return (subject,)
 
 

@@ -245,7 +245,7 @@ collection and CP-T08-08's refill, which are credited on hand-built worlds only.
 | id | question | what the plan assumes meanwhile |
 |---|---|---|
 | J-09 | Does resisting arrest turn on standing (a brute office function) or on the body (an efficacy roll on `attr.body.*`)? | the body: efficacy-relevant, because the person arrested can plainly succeed or fail by ability |
-| J-10 | Do acts on one's own state (`commit`, `forgive`, `give`, `challenge`, `covenant`) roll? B05.25's loader refuses a draw on a brute row; B07's task class (`open_case`, `destroy_record`, `issue`) and B28.02, .05, .06, .08, .09 draw today, so J-10 must be answered before those batches land | they stay efficacy-relevant (they roll) and are NOT marked brute; the loader's refusal applies to rows marked brute only |
+| J-10 | Do acts on one's own state (`commit`, `forgive`, `give`, `challenge`, `covenant`) roll? B05.25's loader refuses a draw on a brute row; B07's task class (`open_case`, `destroy_record`, `issue`) and B28.02, .05, .06, .08, .09 draw today, so J-10 must be answered before those batches land | they stay efficacy-relevant (they roll) and are NOT marked brute; the loader's refusal applies to rows marked brute only. ANSWERED BY THE LADDER at B45.04 (v16 R04.c3/3), step 1, superseded: B28.02, .05, .06, .08 and .09 merged the five rows as draws (`verb_table.yaml`), after `ED-IN-0379` carried the question to B28's lane; no `needs_jordan` row is written (`ED-SC-0055` stays reserved) |
 
 ---
 

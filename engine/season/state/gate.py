@@ -458,7 +458,9 @@ def purview_reaches(w: "World", seat: Office, rung: Optional[str]) -> bool:
         `DETERMINED_BY` (`Tenure.imposed`) and is SKIPPED here, or the bench would gain purview over the ground of every
         man it sentences. `sworn_to` still lists it (`establishment_of` is the persons bound, sworn
         or sentenced); only this clause tells the two apart. A sworn edge (`_swear`, a populated
-        oblige) carries no payload and counts."""
+        oblige) carries no payload and counts.
+      * AN OBEDIENCE IS NOT AN OATH EITHER (B28.03, S1-B §2). A won `comply` opens an `oblige` on the seat that issued the writ, carrying
+        payload `OBEYED_WRIT` (`Tenure.obeyed`); `sworn_seats` skips it as it skips a sentence."""
     if rung is None:
         return False
     if _ground_reaches(w, seat, rung):
@@ -484,8 +486,9 @@ def sworn_seats(w: "World", seat: Office) -> list:
     NON-IMPOSED `oblige` to `seat` (`sworn_to`; `Tenure.imposed` is a sentence, no oath), in `w.tenures` order. Its two readers are
     `purview_reaches` (the predicate) and `purview_of` (the set form). The swearers are collected first so `w.tenures` is walked once for
     their seats, not once per sworn edge. Not recursive: a sworn seat's own swearers are not reached through it ("the vassal of my vassal
-    is not my vassal", `purview_reaches`' ONE EDGE DEEP)."""
-    swearers = {t.subject for t in sworn_to(w, seat.id) if not t.imposed}
+    is not my vassal", `purview_reaches`' ONE EDGE DEEP). B28.03 (S1-B §2): an OBEDIENCE (`Tenure.obeyed`, the `oblige` a won `comply` opens to the issuing seat)
+    is skipped exactly as a sentence is: an obedience is not an oath, and obeying an order must not hand the seat the complier's ground."""
+    swearers = {t.subject for t in sworn_to(w, seat.id) if not t.imposed and not t.obeyed}
     if not swearers:
         return []
     return [w.offices[h.object] for h in w.tenures
@@ -524,7 +527,7 @@ def sworn_to(w: "World", seat_id: Optional[str]) -> list:
 def is_sworn_to(w: "World", person: Optional[str], seat_id: Optional[str]) -> bool:
     """Does `person` own a live `oblige` to the seat -- one of `sworn_to`'s edges? The one spelling of that membership test, asked by
     `may_muster` and `commands_a_seated`."""
-    return any(t.subject == person and not t.imposed for t in sworn_to(w, seat_id))     # an IMPOSED oblige (a sentence) is no oath
+    return any(t.subject == person and not t.imposed and not t.obeyed for t in sworn_to(w, seat_id))     # an IMPOSED oblige (a sentence) is no oath, nor (B28.03) an obedience to a writ
 
 
 def seated_on_the_rung_above(w: "World", seat: Office, off: Office) -> bool:

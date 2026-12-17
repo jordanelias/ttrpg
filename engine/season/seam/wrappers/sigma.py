@@ -89,7 +89,7 @@ from ...data.requires import READS_OTHERWISE_STEM                       # B25.16
 from ...data.rosters import (AUTHORITY_BY_FACTION, DIFFICULTY_LEVELS, GROUNDS, ISSUE_RUNGS, MATTERS, PROCEEDING_ENDS, PROCEEDING_MOVES,
                              RUNG_KINDS, STAKES_KEY, matter_of_record)
 from ...data.rosters import ACT_WHEN_KEYS, FACTION_BY_PROP, RESTRAINT_KINDS, capability_rows, obstacle_bound, require_use_site, roster, when_holds
-from ...data.verbs import CHOICE_SOURCED, VOCATION_SOURCED, DELIVERY_SOURCED, OWN_STANCE_DECLINES, PETITION_CARRIED, PLEDGE_SOURCED, TERMS_DRAFTED, BACKED_VERBS, FORM_INQUIRY, LARDER_CLASS, NEEDY_CLASS, OCCUPIED_CLASS, PROCEEDS_DOCKET, RESENTED_CLASS, SAID_KEY, SOCIAL_ROLL_PROVIDER, VERB_CAPABILITY, VERB_TABLE, WORN_CLASS, WOUNDED_CLASS, _OPENERS_FROM_EFFECTS
+from ...data.verbs import CHOICE_SOURCED, VOCATION_SOURCED, DELIVERY_SOURCED, OWN_STANCE_DECLINES, PETITION_CARRIED, PLEDGE_SOURCED, TERMS_DRAFTED, WRIT_ANSWERS, BACKED_VERBS, FORM_INQUIRY, LARDER_CLASS, NEEDY_CLASS, OCCUPIED_CLASS, PROCEEDS_DOCKET, RESENTED_CLASS, SAID_KEY, SOCIAL_ROLL_PROVIDER, VERB_CAPABILITY, VERB_TABLE, WORN_CLASS, WOUNDED_CLASS, _OPENERS_FROM_EFFECTS
 from ...data.verbs import RESTIVE_CLASS                                   # v16 B38.84: the riot-place class `_rises_at_a_place` reads
 from ...epistemic import NOTICE_ROLL, place_concealment, trail_concealment
 from .edge import CAPABILITY, EDGE, _capability_levels, _edge_levels  # (moved: see edge.py)
@@ -873,6 +873,8 @@ def _read_social_roll(w: Any, claimants: list, *, verb: str = "",
         counts.update(unwelcome=_unwelcome_of(w, subject, act))
     if carriage is not None:                                                    # B28.04: a petition is made harder by the matters already before the room (OBS member 23)
         counts.update(backlog=_world_q.venue_backlog(w, carriage[0]))
+    if _obeys_a_writ(verb):                                                     # B28.03: an obedience is made harder by what the writ's making asks against his own pursuits (OBS member 14)
+        counts.update(violated=_unwelcome_of(w, claimants[0], act))
     if _pledges(verb):                                                          # B28.08: a pledge is made harder by what the Proposition asks against his own pursuits (OBS member 14); no contrariness owner, so member 15 reads none
         counts.update(violated=_violated_of(w, claimants[0], subject))
     if _drafts_terms(verb):                                                     # B28.09: a covenant is made harder by terms that lean against the man they bind (OBS member 18), and by his regard for the maker
@@ -1691,6 +1693,14 @@ def _pledges(verb: str) -> bool:
     and `cross_pressure` (OBS members 14, 15) are terms of its obstacle and no other row's. (`_opens_a_commit` is `conspire`'s plot terms: a `commit` to a Proposition names no plot-holder
     as its subject, so both read 0 for it.)"""
     return verb in PLEDGE_SOURCED
+
+
+def _obeys_a_writ(verb: str) -> bool:
+    """DOES AN ACT OF `verb` OBEY A WRIT ADDRESSED TO THE ACTOR (B28.03, S1-B §2)? Read off `rosters.yaml: writ_answers` (`data/verbs.py::WRIT_ANSWERS`) AND the effects (the verb opens an
+    `oblige`, `data/verbs.py::_OPENERS_FROM_EFFECTS`: the obedience owed the issuing seat), never a verb's name, so `violated` (OBS member 14) is a term of an obedience's obstacle and not of a
+    refusal's. Its reading is `_unwelcome_of`'s with the actor as the receiver: the hostile half of his valuation of the deed the writ records, by his own pursuits -- an order against
+    what he holds is the harder to carry out. [ASSUMPTION; medium; Jordan to correct -- basis: S1-B §2, "`violated` ... `violated_pursuits` of the terms' lean, his own"; revert: `False`.]"""
+    return verb in WRIT_ANSWERS and verb in _OPENERS_FROM_EFFECTS.get("oblige", ())
 
 
 def _violated_of(w: Any, actor: Optional[str], prop_id: Optional[str]) -> float:
