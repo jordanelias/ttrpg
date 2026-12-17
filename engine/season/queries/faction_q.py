@@ -54,7 +54,7 @@ from __future__ import annotations
 from dataclasses import dataclass, fields
 
 from .world_q import at_war, establishment_of, members  # noqa: F401 -- v11 CR-87: the first MOVED to `world_q` (the war context's `enemies_heard` reads `at_war`, and this module imports `world_q`, so the reverse import would be a cycle); re-exported so every `faction_q.at_war` caller reads the one owner
-from .world_q import density, enclosing_territory, footprint, provinces_of, residence_of, sovereign_fraction
+from .world_q import commit_weight, density, enclosing_territory, footprint, provinces_of, residence_of, sovereign_fraction
 from .world_q import head  # noqa: F401 -- B21.65: MOVED to `world_q` (`opinion_of` regards the present head and this module imports `world_q`, so a definition here is a cycle); re-exported, the `at_war` precedent above, so `faction_q.head` is the one owner's function object
 from ..data.rosters import HEAD_SEAT, RECORD_KIND_KEYS, SITE_OWNER, faction_prop_id, territory_id_of, territory_weight_of
 from .world_q import holder_faction_of
@@ -248,9 +248,14 @@ def weight(w: World, prop: str) -> float:
     faction's weight: it is a Query, computed on demand and stored nowhere (no `Rung` field, `04` §B.3's *"NEVER: any social aggregate"*), so a
     reader that wants a faction's power asks here and keeps no second copy. Residence, not presence: `world_q.residence_of` (where a person
     LIVES, which only `migrate` changes), not `home_of` (where he is). With every territory at 1.0 -- the table ships empty -- this is the
-    unweighted sum of the members' `Person.weight`. It takes no token and emits nothing, and has no `TRACE.query` row of its own, `standing`'s
+    unweighted sum of the members' `Person.weight`. B28.08: each member's term is multiplied by the strength of his word, `world_q.commit_weight` of his strongest live `commit` to the
+    Proposition (`Fixtures.degree_weight`; 1.0 for a seeded edge with no `degree`, so a world that holds no drawn commit reads what it did). It takes no token and emits nothing, and has no `TRACE.query` row of its own, `standing`'s
     precedent (a read-only step moves no committed artifact; the inner Queries keep theirs). First readers: instruments, then the councils and
     elections whose weight sets a voter's draw (A-14), never a count."""
     lives = residence_of(w)
-    return float(sum(w.persons[m].weight * territory_weight_of(territory_id_of(enclosing_territory(w, lives.get(m))))
+    strength: dict = {}                       # B28.08: a member counts at the strength of his word, `world_q.commit_weight` of his strongest live `commit` to `prop` (1.0 for a seeded one)
+    for t in w.tenures:
+        if t.kind == "commit" and t.object == prop and t.live:
+            strength[t.subject] = max(strength.get(t.subject, 0.0), commit_weight(w, t))
+    return float(sum(w.persons[m].weight * territory_weight_of(territory_id_of(enclosing_territory(w, lives.get(m)))) * strength.get(m, 1.0)
                      for m in members(w, prop)))

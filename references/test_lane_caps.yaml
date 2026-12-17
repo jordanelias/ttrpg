@@ -98,6 +98,7 @@ lanes:
       - {batch: R04.c5, added: 1, behaviour: "an accepted challenge fought once carries a spent stage naming the accept and its band, is no longer heard by the challenged and forms no second accept, while the same world with the stage struck hears it and forms one"}
       - {batch: R04.c5, added: 1, behaviour: "a drawn challenge's Record names under grounds one deed-claim id per distinct wrong the challenger holds against the challenged, each a claim in his own ledger, a deed told twice once and another man's deed never, while a challenge with no wrong behind it names none"}
       - {batch: R04.c5, added: 1, behaviour: "a challenge handed to its addressee only after every stage its mint wound has ripened carries an answer stage due at its service plus challenge_answer_ticks, which ripens at that tick and deposits the decline to the challenger and the challenged, while the same late service with the challenged man's own accept in his ledger deposits nothing"}
+      - {batch: R04.c3-2, added: 14, behaviour: "a petition is carried to a named room by a draw and a lost draw reads carry.failed; a commitment is drawn and its band is its strength; a covenant is in force while both keep their word and a lost draw reads covenant.failed; a council's count on a rung-naming petition reaches the owner (test_sc_consent, test_vm_s1_b_documents, test_vm_s1_d_grievance)"}
   engine:
     base: 1048
     warrants:

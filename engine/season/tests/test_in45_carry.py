@@ -30,7 +30,7 @@ from ..loop import effects_information as EI
 from ..loop.driver import SeasonDriver, mint_token, resolvable_verbs
 from ..loop.effects import EFFECTS
 from ..queries import world_q
-from ..state.carriers import Act, Claim, Question, Record, Tenure, View
+from ..state.carriers import Act, Claim, Office, Question, Record, Tenure, View
 from .test_u7_remit import JUDGE, OPENS, _fold          # B24.10: `_fold` is RESOLVE then ENCOUNTER, where a `determine` is sat
 import pytest
 
@@ -98,7 +98,7 @@ def test_in45_a_carry_moves_the_docket_iff_its_receipt_names_the_petition():
     assert [c.subject for c in ev.changes] == [PETITION], ev.changes
     item, = [i for i in w.docket if i not in before]
     assert item[world_q.DOCKET_PETITION] == PETITION, item
-    assert item[world_q.DOCKET_ARRANGEMENT] is None and item["date"] is None, item
+    assert item[world_q.DOCKET_ARRANGEMENT] == world_q.FALLBACK_ROW and item["date"] is None, item     # B28.04: the item names the room's row; no sitting was convened, so no date
     stages = w.records[PETITION].stages
     assert stages and all(s[2] == "c_yes" for s in stages), stages
 
@@ -234,7 +234,11 @@ def test_a_petition_carried_again_after_a_determine_keeps_what_a_sitting_wrote()
     at = w.records[PETITION].stages.index(filed)
     out = _fold(w, d, Act(id="dt1", actor=DUKE, verb="determine", via=SEAT, payload={"subject": PARTY}))
     assert _kinds(out) == ["matter.determined"] and world_q.docketed(w, PARTY) == [], _kinds(out)
-    assert _kinds(_fold(w, d, _carry("c2"))) == ["petition.carried"]
+    # B28.04: the Duke's bench has determined the matter, so the petition cannot go back to it (an appeal goes up): a bench at the realm is the room it is carried to now.
+    assert _kinds(_fold(w, d, _carry("c_back"))) == ["carry.refused"] and world_q.docketed(w, PARTY) == []
+    w.offices["off_crown"] = Office("off_crown", "Crown", "R", ["determine"], scope_rung="R", faction="Valorsmark")
+    w.add_tenure(Tenure("t_crown", "p_king", "off_crown", "hold", since=0))
+    assert _kinds(_fold(w, d, _carry("c2"))) == ["petition.carried"] and world_q.petition_venue(w, PETITIONER, PETITION)[0] == "R"
     stages = w.records[PETITION].stages
     clock = [s for s in stages if is_clock_stage(s)]
     assert filed in stages and stages.index(filed) == at, (at, stages)

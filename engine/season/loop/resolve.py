@@ -29,7 +29,7 @@ from typing import Any, Optional
 from ..data.matrix import Step, matrix_row
 from ..data.requires import CLAUSE_STEM, PRECEDENCE_STEM, UNKNOWN, AllOf, Observation, ScalarThreshold, Verdict, binding_from_act, evaluate
 from ..data.verbs import (COUNTERPARTY_CLAUSE, DRAW_CLAUSE, ELIGIBILITY_CLAUSE, EVENT_KINDS, FILING_VERBS, FORM_TASK, SEQUENCE_CLAUSE,
-                          VERB_TABLE, WRITE_CLAUSE, WRITE_OPTIONAL, VerbRow, _OPENERS_FROM_EFFECTS, social_roll_verbs)
+                          PETITION_CARRIED, VERB_TABLE, WRITE_CLAUSE, WRITE_OPTIONAL, VerbRow, _OPENERS_FROM_EFFECTS, social_roll_verbs)
 from ..gaps import Forbidden, Refusal, Unspecified, refusal_of
 from ..loop.effects import EFFECTS
 from ..loop.predicates import REQUIRES_PREDICATES, office_named_by
@@ -482,7 +482,7 @@ def _admits(self, w: "World", a: Act, row: "VerbRow") -> tuple:
             # GO-10 (B41.03): the `S12.1` raise comes back as a `Refusal` (`gaps.py::refusal_of`, matched on its `where`); any other raise propagates.
             # B27.01 (PRES §4.5): an act that BRINGS SOMETHING NEW to a matter a dismissal or lapse bars is read with the `fresh` conjunct waived (`something_new`: a typed cell cannot ask about the
             # act's own payload, `04` §F.24a, so the waiver is the reader's, and the rest of the cell is asked as it was).
-            verdict = refusal_of(lambda: evaluate(row.requires_typed, WorldReader(w, a.actor, something_new(w, a)), binding_from_act(a)),
+            verdict = refusal_of(lambda: evaluate(row.requires_typed, WorldReader(w, a.actor, something_new(w, a), a.via), binding_from_act(a)),
                                  (Unspecified, "no band floors", "S12.1"))
             if isinstance(verdict, Refusal):
                 verdict = Verdict(UNKNOWN, ())
@@ -778,7 +778,10 @@ def _fold(self, w: "World", token: Token, a: Act,
     # keyed `emits_on_refusal` clause `draw` (`<verb>.failed`), stamped with the band, before any effect runs: the act was
     # admitted and went against the actor, which is neither a refusal nor a no-op write. A row with no `draw` clause, and an
     # act with no degree (the arm `off`, a bookkeeping row), never reaches it.
-    if _degree is not None and row.draw_kinds and task_share(_degree) == 0:
+    # B28.04 (A-81, S1-D §1): EXCEPT A VERB `rosters.yaml: petition_carried` NAMES. Its lost draw is entered on the paper (`_eff_carry` writes a `declined` stage at the band whose share is nothing), so the
+    # effect runs below and the Event is still the draw clause's (`carry.failed`); where the effect declines (no room) the write clause's refusal stands, as at any band.
+    _lost = _degree is not None and bool(row.draw_kinds) and task_share(_degree) == 0
+    if _lost and a.verb not in PETITION_CARRIED:
         return ev(row.refusal_for(DRAW_CLAUSE))
 
     # Each `writes:` through the gate. The gate is the only writer; the fold never assigns.
@@ -927,6 +930,8 @@ def _fold(self, w: "World", token: Token, a: Act,
     kinds = tuple(k for k in kinds if k != CONFIDENCE_BROKEN or _confidence_broken(w, a, row))
     kinds = (*kinds, IMPEACHMENT_FAILED) if _impeached else kinds
     kinds = tuple(k for k in kinds if k != PROPOSITION_BELIEVED or _heard(w, a))
+    if _lost:                                  # B28.04: a lost draw that wrote is reported as a lost draw, whatever the flat `emits:` earned
+        kinds = row.refusal_for(DRAW_CLAUSE)
     # Causes: the act and its occasion, both stamped by `_act_events` (IN-50).
     # ⚠ CP-T03-00 (`-08` AM-C-01), FOLD-WIDE: EACH KIND'S EVENT CARRIES ONLY THE CHANGES OF THE SUBJECTS
     # THAT EARNED IT -- a receipt whose subject named kinds rides only those kinds' Events; one whose

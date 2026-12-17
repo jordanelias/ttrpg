@@ -29,7 +29,7 @@ from ..data.rosters import (
 from ..data.rosters import TOLD_ON_KINDS, check_told_on_kinds     # B25.06: the kinds an act's `said` is told on, beside the telling's own
 from ..data.verbs import (CITED_KEY, CITES_KEY, CONCLUDED_KEY, CONCLUDED_STEM, CONCLUSION_KIND, EMITTED_KINDS, IN_CONFIDENCE_KEY, KIND_VERB, QUANTITY_STEMS,
                           VERB_TABLE)
-from ..data.verbs import EVENT_KINDS
+from ..data.verbs import EVENT_KINDS, PLEDGE_SOURCED
 # ⚠ `04:178` lists WITNESS's reads as the log, the presence cache, the channel predicates and the act
 # store. Refraction (v9 IN-15, H-201) is asker-first -- it grades what THIS holder believes -- so its rule lives
 # in `queries/person_q.py` (B11.21, D-74: `ledger_weigh` and `refracted_confidence` moved there; this step imports nothing from `decision/`);
@@ -44,7 +44,7 @@ from ..data.verbs import EVENT_KINDS
 # only when `regime_gain` is not 0, so the control reads nothing new. Kept on the WITNESS side, not in
 # `decision/` (`refracted_confidence` takes no world-derived number: `decision/` stays an island, AX-2).
 # CONVENTION, no scan reads this step's person reads; AX-7's governors are widened by hunk H-L0-11.
-from ..epistemic import (RUNG_EXISTS, SEEN_PREDICATE, found_places, _public_edge_ends, act_refs, changes_only_held_claims,
+from ..epistemic import (CHANNEL_PREDICATES, RUNG_EXISTS, SEEN_PREDICATE, found_places, _public_edge_ends, act_refs, changes_only_held_claims,
                          claim_subjects, deposit_anchor, deposit_holder_on, held_claim_ids, hold_holder_news, holds_trail, live_channels,
                          non_anchor_subjects, notice, notice_on, observers_for, seen_of, seen_showing, seen_subject)
 from ..queries import cache, world_q
@@ -571,6 +571,15 @@ def _sitting_claims(self, w, e: Event, conf: int) -> list:
     return out
 
 
+def _breach_confidence(w, e: Event, conf: int) -> int:
+    """THE CONFIDENCE A DEPOSIT OF `e` STARTS AT (B28.09, S1-B §3, "Breach"): `conf` (`confidence_default`), except for a `commitment.ended` that broke a covenant, which starts at `conf x min(1, strength / par)` --
+    `world_q.breach_strength` (its `covenant_in_force` at the moment of the release) over `world_q.breach_par` (a plain covenant's) -- so the breach of a weaker covenant is a lighter deed in the ledgers that hold it
+    (`deed_term`'s weigh is `min(1, confidence / confidence_default)`), and of a plain or stronger one a full deed. Never below 1, never above `conf`, the ceiling every credit clamps to. A release that broke no covenant
+    reads `conf`. [ASSUMPTION; medium; Jordan to correct -- basis: S1-B: "the weight rides the claim's confidence, the one numeric slot WITNESS fills"; the par is the plan's own unmarked case. revert: `conf`.]"""
+    strength = world_q.breach_strength(w, e)
+    return conf if strength <= 0 else max(1, min(conf, int(round(conf * strength / world_q.breach_par(w)))))
+
+
 # -- WITNESS -- barrier 4 -- THE JOIN (S28) -----------------------------
 def witness(self, token: Token, events: list[Event]) -> int:
     w = self.w
@@ -661,6 +670,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
     cap = w.fixtures.get("ledger_cap")
     conf = w.fixtures.get("confidence_default")
     claim_rule = w.fixtures.get("claim_subject_rule")
+    breach_conf: dict = {}
     # v9 IN-15 / `H-199`: REFRACTION'S GAIN, read once per barrier for the reason `obs_mode` below
     # is. `0` is the control (0.5 ships, H-199): no deposit is refracted and the barrier is the
     # pre-IN-15 one exactly (no `actor_of` call, no ledger scan).
@@ -829,6 +839,23 @@ def witness(self, token: Token, events: list[Event]) -> int:
                     if aid in w.persons and (aid, e.id) not in admitted:
                         admitted.add((aid, e.id))
                         fan.append((aid, e, DELIVERY_CHANNEL))
+    # B28.08 (S1-D §4; A-81, the Folded line (4); `rosters.yaml: pledge_sourced`): A REFUSED PLEDGE REACHES THE PERSON THE PROPOSITION NAMES, WHERE HE IS PRESENT. The lost draw of a verb that gives
+    # one's word to a Proposition (`commitment.failed`) is a deed done in a room, and the man the Proposition's `value` names -- the asker, whose terms these were -- who stands in it learns he
+    # was refused whether or not the notice draw let him see it (the draw drops a bystander who failed it from the fan; this puts him back, as a witness of the room). A person the fan
+    # already admitted is skipped, and one who is not present is not reached (`co_located` is the channel and the predicate: no telling is invented). Appended after the fan and the
+    # addressee's delivery, so every earlier deposit lands as before, and not under `total`, where everyone is in the fan already. [ASSUMPTION; medium; Jordan to correct; revert: drop this block.]
+    if mode != "total":
+        admitted = {(pid, e.id) for pid, e, _ch in fan}
+        co_located = WITNESS_CHANNELS[0]
+        for e in events:
+            act = self.act_of.get(e.id)
+            if act is None or act.verb not in PLEDGE_SOURCED or e.kind not in VERB_TABLE[act.verb].draw_kinds:
+                continue
+            prop = w.propositions.get((act.payload or {}).get("subject"))
+            named = prop.value if prop is not None else None
+            if isinstance(named, str) and named in w.persons and named != act.actor and (named, e.id) not in admitted and CHANNEL_PREDICATES[co_located](w, e, named):
+                admitted.add((named, e.id))
+                fan.append((named, e, co_located))
     # THE CAP, ONE BODY FOR EVERY DEPOSIT THAT CAN FILL A LEDGER: the fan's, and since v9 FI-03 the found
     # deposit after it (one rule, two callers -- the loop below called it inline until then).
     def _cap(p, w=w, token=token, cap=cap) -> None:
@@ -976,7 +1003,9 @@ def witness(self, token: Token, events: list[Event]) -> int:
             # because it is the same tick. `questions_for(w, p, since=(tick, lap))` compares the
             # pair. Unstamped, every claim would read `lap = 0` and a later lap's deposit would
             # sort BEFORE the deliberation that should see it -- Q2 dead inside the season.
-            c = Claim(cid, pid, subj, e.kind, True, w.tick, src, conf, "own", self.lap,
+            if e.id not in breach_conf:             # B28.09 (S1-B §3): the weight of a broken covenant rides the deposit's confidence, once per Event (the release that broke it is over, and the strength is read at its moment)
+                breach_conf[e.id] = _breach_confidence(w, e, conf)
+            c = Claim(cid, pid, subj, e.kind, True, w.tick, src, breach_conf[e.id], "own", self.lap,
                       doer=doer)
             if refracting:
                 c = _refract(c, p, channel, gain, prior_act, prior_weigh, cfx)
