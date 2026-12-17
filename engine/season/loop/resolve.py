@@ -47,6 +47,7 @@ from ..queries.person_q import (stands_for, broken_by, confided_outside, convict
                                  elements_violated_by, pursuit_lean, skill_shown_observed, upheld_by, _pursuits_upheld_by)
 from engine.substrate.descriptors import AFFILIATION_CEILING
 from ..queries.world_q import CITES_CLAUSE, WorldReader, ceiling, demanded_person, filings, occasioned_by, place_of, something_new
+from ..state.containment import home_of
 from ..seam import ContestError, ContestRefused, Resolution, contest, degree_of, find_trail, grade
 from ..seam.ladder import is_margin_result
 from ..state.carriers import Act, Event, StateChange, effort_of, operand_of, subject_of
@@ -965,8 +966,9 @@ def _heard(w: "World", a: Act) -> bool:
     """S-R04.c3.03 (H-954 (1): 25 of 53 realm utterances, seeds 0-1, two seasons, had nobody co-located) -- WAS THE WORD SAID BEFORE ANYONE? True where another person stands where the speaker does
     (`world_q.place_of`), the room that could take it. `proposition.believed` is kept only then; the Proposition is minted either way (`proposition.uttered` stays), but a room of nobody believed nothing and
     the told deposit it triggers (`rosters.yaml: told_on_kinds`) has no one to land on. [ASSUMPTION; medium; Jordan to correct; revert: return True]"""
-    here = place_of(w, a.actor)
-    return here is not None and any(p != a.actor and place_of(w, p) == here for p in w.persons)
+    homes = home_of(w)                                   # one reading of the tenures, not one per person
+    here = place_of(w, a.actor, homes)
+    return here is not None and any(p != a.actor and place_of(w, p, homes) == here for p in w.persons)
 
 
 def _impeachment_failed(w: "World", a: Act) -> bool:
