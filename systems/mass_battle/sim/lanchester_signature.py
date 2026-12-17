@@ -545,8 +545,7 @@ def check_partition():
 @contextlib.contextmanager
 def _planted_exposure_zero():
     """[B19.12, MBA §4.2; `04_MB_cr12_linear_law` gate, NARROWED] THE PLANTED COLLAPSE: `EXPOSURE_BASE = 0` -- no duel rounds, so no
-    melee casualties -- set where the contact draw reads it (`core/contact_draw.py`, the module the installed variant built), and restored unconditionally. It replaces the `MB_FRICTION_SIGMA=4` and
-    `PAY_PER_NET = 0` carriers: with nothing killed, the LINEAR row must fail as undecided."""
+    melee casualties -- set where the contact draw reads it (`core/contact_draw.py`, the module the installed variant built), and restored unconditionally. It replaces the `PAY_PER_NET = 0` carrier: with nothing killed, the LINEAR row must fail as undecided."""
     import modules.mass_battle.core.contact_draw as _cd
     prev = _cd.EXPOSURE_BASE
     _cd.EXPOSURE_BASE = 0.0

@@ -45,13 +45,6 @@
     },
     {
       "sim_variable": "float",
-      "value": 1.1,
-      "canonical_source": "modules/mass_battle/config.py",
-      "section": "MB_FRICTION_SIGMA: the comment block above `MB_FRICTION_SIGMA = DEFAULT.MB_FRICTION_SIGMA` (ED-MB-0016, DG-6); the comment states the calibration source, not the digits; the checker binds an annotated `NAME: float = v` field to its type word, so the entry is keyed 'float'; the constant is MB_FRICTION_SIGMA",
-      "quoted_text": "per-side log-SD; CALIBRATED against the Dupuy DLEDB win-rate curve (see dg6_friction_resolution.md)"
-    },
-    {
-      "sim_variable": "float",
       "value": 8.0,
       "canonical_source": "modules/mass_battle/config.py",
       "section": "ENVELOP_STANDOFF: the constant's own comment (config.py, `ENVELOP_STANDOFF = DEFAULT.ENVELOP_STANDOFF`, ED-MB-0035); the comment defines the quantity and says to calibrate by measurement, it does not state the digits; the checker binds an annotated `NAME: float = v` field to its type word, so the entry is keyed 'float'; the constant is ENVELOP_STANDOFF",
