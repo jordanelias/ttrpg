@@ -672,7 +672,8 @@
       "value": {
         "off": {},
         "weather": {
-          "season_factor_draw": []
+          "season_factor_draw": [],
+          "season_spell_draw": []
         },
         "bodies": {
           "age_step": 0.01

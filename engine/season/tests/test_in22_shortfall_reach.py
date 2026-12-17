@@ -53,7 +53,7 @@ GOVERNORS = (S.REEVE, S.FAR_REEVE)
 
 # B12b.44: `scarce.governed` is sized at the x1 arm (grain 2, salt 1), so every world in this file plants it.
 # S-R04.c6.03: `scarce.governed` takes the fixtures it is handed, so the chain this file measures (the cohort's draw stops at the nearest rung holding any, leaving `set_hungry` short) is read at its own arm: `larder_walk` `first`
-X1 = X1_FIXTURES.sweep("larder_walk", "first")
+X1 = X1_FIXTURES.sweep("larder_walk", "first").sweep("hunger_loss", "per_cohort")   # B98.31: `hunger_loss` ships `per_head`; this file reads the chain at the body-loss arm it was measured at (the loss is `body_step` times the units short, a weight-10 cohort dying at 67)
 
 
 def _recorded(w) -> dict:

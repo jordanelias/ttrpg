@@ -331,7 +331,7 @@ def test_24f_falsifier_in_dearth_the_office_holder_keeps_his_body_and_the_cohort
             f"{cohort}, the population of {rung}, is in the same dearth and its body did not move")
         assert w._subsistence_shortfall[cohort] == _want(w.persons[cohort].weight, w.fixtures), (
             "the cohort's shortfall is not its whole weighted want on an empty ladder")
-        lost = arm * sum(w._subsistence_shortfall[cohort].values())
+        lost = int(arm * sum(w._subsistence_shortfall[cohort].values()) / w.persons[cohort].weight)    # B98.31: `hunger_loss` ships `per_head`, so the cohort's loss is divided by its weight
         assert w.persons[cohort].body == max(0, before[cohort] - lost), (
             f"{cohort} fell {before[cohort]} -> {w.persons[cohort].body} at arm {arm}; the live "
             f"arm's arithmetic says {max(0, before[cohort] - lost)}")
@@ -398,7 +398,7 @@ def test_rem52_the_shipped_arm_falls_every_short_cohort_by_step_times_its_shortf
     put_down = {c.subject for e in w.log if e.kind == "riot.put_down" for c in e.changes}   # B38.84: a riot put down wounds the cohort beyond the hunger's fall, so its body is not this arm's arithmetic
     checked, fell = 0, 0
     for pid in sorted(short):
-        lost = SHIPPED_ARM * sum(w._subsistence_shortfall[pid].values())
+        lost = int(SHIPPED_ARM * sum(w._subsistence_shortfall[pid].values()) / w.persons[pid].weight)    # B98.31: `per_head`, divided by the cohort's weight
         body = w.persons[pid].body
         if pid in tended:
             assert body == scale, f"{pid}: tended but at {body}, not whole"
@@ -412,7 +412,7 @@ def test_rem52_the_shipped_arm_falls_every_short_cohort_by_step_times_its_shortf
     assert checked == len(short) and fell >= 1, (checked, fell)
     lowest = min(w.persons[pid].body for pid in cohorts if pid not in put_down)
     # the home's falsifier, re-derived at the shipped step: the lowest cohort stands at scale - step * (its want)
-    assert lowest == scale - SHIPPED_ARM * max(sum(_want(cohorts[pid].weight, w.fixtures).values()) for pid in short), (
+    assert lowest == scale - max(int(SHIPPED_ARM * sum(_want(cohorts[pid].weight, w.fixtures).values()) / cohorts[pid].weight) for pid in short), (   # B98.31: `per_head`
         f"the lowest cohort body is {lowest}")
     assert lowest < scale
 
