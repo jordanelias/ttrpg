@@ -294,7 +294,7 @@ def lines(log, act_of: dict, rows: dict, persons, acts=None, propositions=None, 
         subject.setdefault(a.id, subject_of(a))
     out = []
     for i, aid in enumerate(chain):
-        r = rows[aid]
+        r, td = rows[aid], told.get(aid, {})
         out.append({"n": i + 1, "act": aid, "season": r["season"],
                     "actor": _name(persons, r["actor"]), "verb": verb.get(aid, "?"),
                     "about": _name(persons, subject[aid]) if subject.get(aid) else "",
@@ -302,7 +302,7 @@ def lines(log, act_of: dict, rows: dict, persons, acts=None, propositions=None, 
                     "shape": shapes.get(aid, ""), "decided": _decided(acts, aid),
                     "why": _why(acts, aid, r["actor"], persons, propositions),
                     "seen": tags.get(aid, ""),
-                    "era": told.get(aid, {}).get("era", ""), "story": told.get(aid, {}).get("story", ""), "left": list(told.get(aid, {}).get("left", ())),
+                    "era": td.get("era", ""), "story": td.get("story", ""), "left": list(td.get("left", ())),
                     "answers": i if i else None})
     return out
 
@@ -510,6 +510,19 @@ def _strand_name(w, t: Telling, strand) -> str:
                       _name(w.persons, first) if first is not None else "", strand.rung or "")
 
 
+def _person_as_of(w, p, tick: int, keep=None, questions: tuple = ()):
+    """THE PERSON AS OF A POINT: `(person, interior, View)` for `p` at `tick`, over his ledger cut to the claims `keep` admits (a copy; the whole ledger where `keep` is `None`), with
+    the strands he holds there (`flows_known`), their facts (`strand_facts_known`, one `_StrifeReading` for both), the calendar and the head seats. `decision/sheet.py` reads the pair."""
+    n = len(SEASONS_OF_YEAR)
+    if keep is not None:
+        p = copy.copy(p)
+        p.ledger = [c for c in p.ledger if keep(c)]
+    rd = world_q._StrifeReading(w)
+    strands = world_q.flows_known(w, p, rd)
+    v = View(p.id, [], 0, None, questions, None, strands, (tick // n, tick % n), HEAD_SEATS, world_q.strand_facts_known(w, p, strands, rd))
+    return p, interior_of(p, tick, w.fixtures.claim_decay()), v
+
+
 def tell(w, act_of: dict, chain, focus: Optional[str] = None, t: Optional[Telling] = None) -> dict:
     """B38.76 -- `{act id: {"era", "story", "left"}}` for each act of `chain`, read off the finished world and writing nothing:
 
@@ -537,6 +550,10 @@ def tell(w, act_of: dict, chain, focus: Optional[str] = None, t: Optional[Tellin
     left = SB.durable_writes(w, [by_id[a] for a in chain if a in by_id])
     n = len(SEASONS_OF_YEAR)
     out: dict = {}
+
+    def put(aid, era: str, strand) -> None:
+        out[aid] = {"era": era, "story": "" if strand is None else _strand_name(w, t, strand), "left": list(left.get(aid, ()))}
+
     if focus is None:
         flows = world_q.flows_in(w)
         place = {e.id: i for i, e in enumerate(w.log)}
@@ -549,8 +566,7 @@ def tell(w, act_of: dict, chain, focus: Optional[str] = None, t: Optional[Tellin
             era = era or [era for s, era in starts if s <= pos][-1]
             standing, holder = era.rule if era.rule else (ERA_UNKNOWN, None)
             strand = next((s for s in flows.strands if {m.event for m in s.moves} & set(events[aid])), None)
-            out[aid] = {"era": era_name(t, standing, era.conditions, SHEET.REGARD_BANDS[1], _name(w.persons, holder) if holder else "", tick // n),
-                        "story": "" if strand is None else _strand_name(w, t, strand), "left": list(left.get(aid, ()))}
+            put(aid, era_name(t, standing, era.conditions, SHEET.REGARD_BANDS[1], _name(w.persons, holder) if holder else "", tick // n), strand)
         return out
     p = w.persons[focus]
     fx = getattr(w, "fixtures", None)
@@ -565,16 +581,11 @@ def tell(w, act_of: dict, chain, focus: Optional[str] = None, t: Optional[Tellin
         # his ledger as it stood when the act reached him: the claims up to the `(when, lap)` of his last claim of the act's Events at that tick (claims carry the lap, Events do not),
         # so a claim of a later lap of the same tick (told later) is not yet held; the tick's end where he holds none then
         at = (tick, max((held[c].lap for c in deposited.get(aid, ()) if held[c].when == tick), default=float("inf")))
-        then = copy.copy(p)
-        then.ledger = [c for c in p.ledger if (c.when, c.lap) <= at]
-        strands = world_q.flows_known(w, then)
-        v = View(focus, [], 0, strands=strands, calendar=(tick // n, tick % n), head_seats=HEAD_SEATS,
-                 strand_facts=world_q.strand_facts_known(w, then, strands))
-        mk = SHEET.marker(interior_of(then, tick, w.fixtures.claim_decay()), v, fx)
+        then, me, v = _person_as_of(w, p, tick, lambda c: (c.when, c.lap) <= at)
+        mk = SHEET.marker(me, v, fx)
         mine = deposited.get(aid, set()) & {c.id for c in then.ledger}
-        strand = next((s for s in strands if {m.event for m in s.moves} & mine), None)
-        out[aid] = {"era": era_name(t, mk.standing, mk.conditions, mk.regard, _name(w.persons, mk.holder) if mk.holder else "", mk.year),
-                    "story": "" if strand is None else _strand_name(w, t, strand), "left": list(left.get(aid, ()))}
+        strand = next((s for s in v.strands if {m.event for m in s.moves} & mine), None)
+        put(aid, era_name(t, mk.standing, mk.conditions, mk.regard, _name(w.persons, mk.holder) if mk.holder else "", mk.year), strand)
     return out
 
 
@@ -585,17 +596,11 @@ def focus_season_lines(w, pid: str, at: int) -> list:
     p = w.persons.get(pid)
     if p is None:
         return [f"  season {at - 1}: {pid} is gone from the world"]
-    n, since, fx = len(SEASONS_OF_YEAR), (at - 1, 0), w.fixtures
+    since, fx = (at - 1, 0), w.fixtures
 
-    def read(person, questions: tuple = ()):
-        strands = world_q.flows_known(w, person)
-        v = View(pid, [], 0, None, questions, None, strands, (at // n, at % n), HEAD_SEATS, world_q.strand_facts_known(w, person, strands))
-        return interior_of(person, at, fx.claim_decay()), v
-
-    earlier = copy.copy(p)
-    earlier.ledger = [c for c in p.ledger if (c.when, c.lap) < since]
-    before = SHEET.marker(*read(earlier), fx)
-    me, v = read(p, tuple(world_q.questions_for(w, p)))
+    _, me0, v0 = _person_as_of(w, p, at, lambda c: (c.when, c.lap) < since)
+    before = SHEET.marker(me0, v0, fx)
+    _, me, v = _person_as_of(w, p, at, None, tuple(world_q.questions_for(w, p)))
     mk, rc = SHEET.marker(me, v, fx), SHEET.recap(me, v, since, before, fx)
     slate = SHEET.situation(me, v, lambda: 0).asked
     t = telling()

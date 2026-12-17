@@ -371,9 +371,8 @@ def _seat_holders(w, subject: str) -> frozenset:
     return frozenset()
 
 
-def _named_by_act(w, records=None) -> dict:
-    """`{act id: [the Events naming it in `causes[]`, then the claim deposits those Events caused]}` over `w.log`: an act's Events as `null_scenes`'s docstring defines them. `records` is the caller's `_Records(w)` where it holds one."""
-    records = _Records(w) if records is None else records
+def _named_by_act(w, records) -> dict:
+    """`{act id: [the Events naming it in `causes[]`, then the claim deposits those Events caused]}` over `w.log`: an act's Events as `null_scenes`'s docstring defines them. `records` is the caller's `_Records(w)`."""
     named: dict = defaultdict(list)    # act id -> the Events naming it in `causes[]`
     by_event: dict = defaultdict(set)  # Event id -> the ids of the acts naming it
     events = list(w.log)

@@ -198,6 +198,12 @@ def is_person(w: Any, x: str) -> bool:
     return x in w.persons or bool(w.last_emission_of(PERSON_DIED, x, written=True))
 
 
+def _world_holder(w: Any, obj: str) -> Optional[str]:
+    """The world's holder of a seat or rung, as an id or `None`: a rung's is its governing hold, an office's its `hold_force`."""
+    t = world_q.governing_hold(w, obj) if w.class_of(obj) == "Rung" else world_q.hold_force(w, obj)
+    return t.subject if t is not None else None
+
+
 def held_against_true(w: Any, p: Any, link: Mapping) -> list:
     """The `Held` rows of ONE person's ledger. `link` is `{claim id: the Event it was deposited from}` (`world_q.events_by_claim`, the one Claim-to-Event link). Reads `w` and `p`, writes nothing.
       * DOER: each deed claim that names a doer other than himself, `person_q.deed_doer_claims` over every deed kind (the one reading of whom a ledger names). Only a `PAIRED_KINDS` claim is a row: its doer is the hand a sighting named (`deed_doer`). An unpaired kind's doer is its
@@ -217,15 +223,16 @@ def held_against_true(w: Any, p: Any, link: Mapping) -> list:
             if ev is not None:
                 so = actor_of(w, ev)
                 out.append(Held(p.id, cid, "doer", by_id[cid].subject, doer, so, doer == so))
-    for obj in sorted({c.subject for c in ledger if c.predicate in HOLD_OPEN_KINDS and w.class_of(c.subject) in ("Office", "Rung")}):
+    opener: dict = {}                                  # seat or rung -> the id of the first claim of a hold opener's kind about it
+    for c in ledger:
+        if c.predicate in HOLD_OPEN_KINDS and w.class_of(c.subject) in ("Office", "Rung"):
+            opener.setdefault(c.subject, c.id)
+    for obj in sorted(opener):
         named = tuple(h for h in holders_named(ledger, obj) if is_person(w, h))
-        t = world_q.governing_hold(w, obj) if w.class_of(obj) == "Rung" else world_q.hold_force(w, obj)     # a rung's holder is the governing hold, as the held_by arm reads it
-        so = t.subject if t is not None else None
-        out.append(Held(p.id, next(c.id for c in ledger if c.subject == obj and c.predicate in HOLD_OPEN_KINDS), "holder", obj, named, so,
-                        (so in named) if so is not None else not named))
+        so = _world_holder(w, obj)
+        out.append(Held(p.id, opener[obj], "holder", obj, named, so, (so in named) if so is not None else not named))
     for obj in sorted({c.subject for c in ledger if c.predicate == HELD_BY_PREDICATE and w.class_of(c.subject) in ("Office", "Rung")}):
-        believed, t = believed_holder(p, obj), (world_q.governing_hold(w, obj) if w.class_of(obj) == "Rung" else world_q.hold_force(w, obj))     # a rung's holder is the governing hold, as `seed_held_by` reads it
-        so = t.subject if t is not None else None
+        believed, so = believed_holder(p, obj), _world_holder(w, obj)
         out.append(Held(p.id, believed_holder_claim(p, obj).id, "held_by", obj, believed, so, believed == so))
     for c in ledger:
         if is_deed(c) and c.predicate == PERSON_DIED:

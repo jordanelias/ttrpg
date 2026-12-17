@@ -9743,12 +9743,12 @@ def _known_moves(rd: _StrifeReading, p: Person) -> list:
                  c.predicate in OPENS_KINDS, c.predicate in CONCLUDING_KINDS) for i, c in enumerate(claims)]
 
 
-def flows_known(w: World, p: Person) -> tuple:
+def flows_known(w: World, p: Person, rd: Optional[_StrifeReading] = None) -> tuple:
     """THE PERSON READING (`strife-00` §4 last paragraph, §5): the strands `p`'s own ledger holds, as `Strand`s
     (identity: the id of the claim that opened it), in the order their first claims landed. Moves are read in
     landing order and linked by `_attach`/`_links`, the world reading's step and rule. Open or concluded is
-    `concluded_known`'s. An empty ledger, or one holding no `opens` claim, reads `()`."""
-    rd = _StrifeReading(w)
+    `concluded_known`'s. An empty ledger, or one holding no `opens` claim, reads `()`. `rd`: the caller's one reading, shared with `strand_facts_known`."""
+    rd = rd or _StrifeReading(w)
     rule = link_rule(w)
     live: list = []
     for m in _known_moves(rd, p):
@@ -9758,11 +9758,11 @@ def flows_known(w: World, p: Person) -> tuple:
     return tuple(sorted((_strand_of(rd, s, known_only=True) for s in live), key=lambda s: s.moves[0].index))
 
 
-def strand_facts_known(w: World, p: Person, strands: tuple) -> tuple:
+def strand_facts_known(w: World, p: Person, strands: tuple, rd: Optional[_StrifeReading] = None) -> tuple:
     """THE WORLD HALF OF A STORY, handed down on `View.strand_facts` (B38.75): for each of `strands` (`flows_known(w, p)`'s, in its order),
     `(strand id, concluded_known, it sits at a realm rung, flow_capacity of its rung's kind)`; a strand placed at no rung reads capacity 0.
     Plain values, so `decision/sheet.py::stories` reads them with no World. One reading's memo (`_StrifeReading`) serves every strand."""
-    rd = _StrifeReading(w)
+    rd = rd or _StrifeReading(w)
     return tuple((s.id, concluded_known(w, p, s, rd), s.rung in rd.realm,
                   flow_capacity(w.rungs[s.rung].kind) if s.rung is not None else 0) for s in strands)
 

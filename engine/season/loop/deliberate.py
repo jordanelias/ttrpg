@@ -145,12 +145,13 @@ def deliberate(self, choose: Callable[..., list[Act]], question: Any,
         # Grade: CONVENTION (no scan sees a plain value on a View; `test_season_shape.py`'s AX-2 scans match the token `World` only), columns read: §A.2's `decision/` and `loop/deliberate` may-read cells, §C.11's
         # two rows. The code-side alternative (a per-person projection at barrier 2) would read the same ledger and tree, and would add a second place a strand is built.
         # [ASSUMPTION; medium; revert: drop the two slots and the surfaces that read them, no re-pin: `choose` reads neither]
-        strands = world_q.flows_known(w, p)
+        rd = world_q._StrifeReading(w)
+        strands = world_q.flows_known(w, p, rd)
         v = decision.assemble(me, q_p, k_view, questions=qs, odds=believed_odds_query(w, p),
                               strands=strands,
                               calendar=(w.tick // len(SEASONS_OF_YEAR), world_q.season_of_year(w)),
                               head_seats=HEAD_SEATS,
-                              strand_facts=world_q.strand_facts_known(w, p, strands))
+                              strand_facts=world_q.strand_facts_known(w, p, strands, rd))
         # S26.3: the PERSON asks their own budget. `choose` receives the QUERY, not the answer.
         # ⚠ `U2`: THE REMAINDER, NOT THE WHOLE. The budget is the SEASON's and the season is now
         # several laps, so what a person has left to spend is what they were given minus what

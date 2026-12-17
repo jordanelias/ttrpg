@@ -726,10 +726,8 @@ def _kind_cells(kind: str, affiliation: str) -> list:
 def kind_engagement_sign(kind: str, affiliation: str) -> int:
     """THE SIGN OF A DEED KIND'S CELL ON AN AFFILIATION (B38.75): `+1` or `-1` where the kind engages `affiliation` (`_kind_engages`) and every verb row emitting it agrees
     in sign, `0` where it does not engage or the emitters disagree (a claim does not say which row made it, and the reading never guesses). Person-free."""
-    cells = _kind_cells(kind, affiliation)
-    if not cells or not all(cells) or not (all(c > 0 for c in cells) or all(c < 0 for c in cells)):
-        return 0
-    return 1 if cells[0] > 0 else -1
+    signs = {(c > 0) - (c < 0) for c in _kind_cells(kind, affiliation)}
+    return signs.pop() if len(signs) == 1 else 0
 
 
 def deed_doers(ledger, spec: dict, holder: str, against=()) -> tuple:
