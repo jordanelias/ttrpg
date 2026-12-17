@@ -2370,6 +2370,11 @@ DEFAULT_FIXTURES = Fixtures(
     gathering_band=1 / 3,             # [JUSTIFIED: hole_register.yaml H-1151, B51.11 -- a third of the weight under the seat, the design's draft; no document derives it; swept None (control, revert) / 1/3 (SHIPPED, R-16) / 1/2]
     gathering_join=0.5,               # [JUSTIFIED: hole_register.yaml H-1152, B51.11 (read only while `gathering_band` is set) -- half a deed step, below the 1.0 a petition needs (H-1141): a man joins a gathering on less than he files on; swept 0.25 / 0.5 (SHIPPED) / 1.0]
     gathering_floor=3,                # [JUSTIFIED: hole_register.yaml H-1153, B51.11 (read only while `gathering_band` is set) -- three distinct ledgers, so one heavy cohort alone is no gathering; the design's draft; swept 2 / 3 (SHIPPED) / 5]
+    # v14 B51.15 (R-15b; ED-WR-0024 rule 4): THE HOLDER'S DEFIANCE. A holder whose OWN ledger, within `estimate_window_seasons`, names at least the floor of distinct persons refusing an order or
+    # rising under a seat he holds (`world_q.defiance_known`) carries the occasion `defiance` (`rosters.yaml: occasion_answers.defiance`). SET, it reads `gathering_floor` (3): one value serves
+    # both sides, one ladder for one quantity, so a sweep of `gathering_floor` moves both. `None` is the CONTROL and the REVERT: no defiance occasion. A switch onto a shared value, not a number.
+    # [ASSUMPTION; medium; Jordan to correct; revert: `defiance_floor=None`.]
+    defiance_floor=True,              # [JUSTIFIED: hole_register.yaml H-1701, B51.15 -- the floor is `gathering_floor`'s (H-1153), one value for both sides; swept None (control, revert) / True (SHIPPED, reads 3)]
 )
 
 

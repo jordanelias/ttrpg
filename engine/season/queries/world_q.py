@@ -7696,7 +7696,9 @@ OCCASION_TERMS = (
     "gathering",      # v14 B51.11: the holder enough of the persons under his seat are aggrieved toward, put to the counted only (`_gathered_at`, over `aggrieved_share`)
     "home_away", "whereabouts",                    # B22.06: where a man stands when away from home, and where his ledger puts a person he was told of
     "occupation", "withdrawal", "held",            # B23.04, S-R04.c4.05, B23.17 (below)
-    "party", "restrained", "accused")              # S-R04.c3.02: the accused a docket item names before his bench (`accused_before`); B32.24, B32.25: the persons before his bench (`parties_before`), and those restrained on his seats (`restrained_on_seats`)
+    "party", "restrained", "accused",              # B32.24, B32.25, S-R04.c3.02 (below)
+    "defiance")       # v14 B51.15: the persons the holder's own ledger names as refusing or rising under a seat he holds, their rungs and Sites (`defiance_known`)
+    # S-R04.c3.02: the accused a docket item names before his bench (`accused_before`); B32.24, B32.25: the persons before his bench (`parties_before`), and those restrained on his seats (`restrained_on_seats`)
     # B22.29: the places he may march on (`fields_in_reach`); B12c: the classed terms the material verbs added (each name its producer's noun); B25.05: the petition's matter, its addressees, and a petition held by its addressee
     # B23.17: the rungs he holds (`holdings_of`), which he may give; S-R04.c4.05: the place a beaten man withdraws to (`withdrawals`); B23.04: the places his seat occupies (`places_occupied`)
 # v14 B48.02: the roster `rosters.yaml: rosters.occasion_answers` names occasions by these terms, so a key that names none is refused at import.
@@ -8446,7 +8448,11 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None, flows: Opt
              ("withdrawal", withdrawals(w, p)),
              # v14 B21s.03 (D-33; c_famine BS-9 [ASSUMPTION; medium; Jordan to correct; revert: drop the term and `OCCASION_TERMS`' `unrest`]), APPENDED LAST: THE GOVERNORS OF THE TOWN HE
              # HOLDS A SIGN OF UNREST ABOUT (`unrest_governors`: `person_q.stability` below 0 -- the one reader of unrest, fed here), as `Person`; no `occasion_answers` row.
-             ("unrest", unrest_governors(w, p)))
+             ("unrest", unrest_governors(w, p)),
+             # v14 B51.15 (R-15b [ASSUMPTION; medium; Jordan to correct; revert: `defiance_floor=None`, which empties `defiance_known`; delete this term, its `OCCASION_TERMS` name and its
+             # `occasion_answers` row]), APPENDED LAST: THE PERSONS HIS OWN LEDGER NAMES AS REFUSING OR RISING UNDER A SEAT HE HOLDS, past the floor, with their rungs and Sites, as the class
+             # `World.class_of` gives each -- the occasion `defiance`, answered by concession or by force. `()` below the floor, and then the output is byte-identical.
+             ("defiance", defiance_known(w, p)))
     added = tuple(i for _, ids in terms for i in ids)
     # v10 IN-12 step 5 ([ASSUMPTION; medium; Jordan to correct]): AND, LAST, THE PRISONERS HIS SEATS HOLD
     # (`detainees_held`), as `Detainee` -- the restrained-persons class, named here because it is no
@@ -10500,6 +10506,35 @@ def _gathered_at(w: World, p: Person, stakes: tuple = ()) -> tuple:
         if share >= band and len(counted) >= floor and p.id in counted:
             out.append(h)
     return tuple(out)
+
+
+#: v14 B51.15: THE DEEDS THAT ARE A DEFIANCE OF A SEAT -- a refusal of a standing order (`compliance.withheld`, the `evade / defy` row's) and a rising (`riot.made`, B38.84's row).
+DEFIANCE_KINDS = (COMPLIANCE_WITHHELD, "riot.made")
+
+
+def defiance_known(w: World, h: Person) -> tuple:
+    """v14 B51.15 (R-15b; ED-WR-0024 rule 4; AX-2): THE HOLDER'S OCCASION, the governing side's symmetric of the gathering. The persons `h`'s OWN ledger, within
+    `recent_claims(h.ledger, Fixtures estimate_window_seasons)`, names as the doers of a `DEFIANCE_KINDS` deed (`person_q.deed_doers`, the one owner of who a ledger names
+    as a deed's doer: the event-kind claim is filed on its actor), each standing in the purview of a seat `h` holds (`state/gate.py::purview_reaches`, the store asked
+    only to gate the id, D-6), then the rungs they stand in (`person_q.containing_rung_of`) and the Sites the same claims name in that purview (a riot's worn Site): ids
+    for the plain `terms`, so `World.class_of` stamps them `Person`, `Rung` and `Site`. It fires only where those distinct persons number at least the floor: `Fixtures
+    defiance_floor` set reads `gathering_floor`, one value for both sides (one ladder for one quantity); `None` (the control and the revert) reads nothing and returns `()`.
+    One holder's own claims, never summed across holders (`tally_reached`'s shape), and windowed, so it falls as his claims age (`holonic` §22.4 clauses 1, 2 not engaged).
+    ⚠ The refusal is read by its doer, not paired to the writ (the anchor claim names the refuser, not the order), so a man in his purview refusing another seat's order counts.
+    [ASSUMPTION; medium; Jordan to correct; revert: `defiance_floor=None`.] Resolver-side and read-only."""
+    fx = w.fixtures
+    if fx.get("defiance_floor") is None:
+        return ()
+    seats = [w.offices[t.object] for t in w.seat_holds(h.id) if t.object in w.offices]
+    if not seats:
+        return ()
+    named = deed_doers(recent_claims(h.ledger, fx.get("estimate_window_seasons")), {"kinds": list(DEFIANCE_KINDS)}, h.id)
+    under = lambda rung: rung is not None and any(purview_reaches(w, s, rung) for s in seats)
+    who = [x for x in named if x in w.persons and under(containing_rung_of(w.persons[x]))]
+    if len(who) < fx.get("gathering_floor"):
+        return ()
+    homes = tuple(dict.fromkeys(containing_rung_of(w.persons[x]) for x in who))
+    return tuple(who) + homes + tuple(x for x in named if x in w.sites and under(w.sites[x].rung))
 
 def errands(w: World, p: Person) -> tuple:
     """THE MEN `p` HAS AN ERRAND FOR (v16 S-R04.c2.01, `dispatch`'s occasion; `vacancies`' and `heirs_named`' shape), sorted, each once: for each seat of

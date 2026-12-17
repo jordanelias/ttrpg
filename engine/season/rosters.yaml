@@ -5600,6 +5600,11 @@ rosters:
     # `occupation` (B23.04's `places_occupied`): a place his seat's men stand in after a field; `seize_place` takes title to it. Measured shipped:
     # `seize_place` formed 15, offered 15, attempted 0. Precedent: the same as `field`'s.
     occupation:  {answered_by: [seize_place], steps: 6}
+    # v14 B51.15 (R-15b; ED-WR-0024 rule 4; H-1701): `defiance` is `world_q.defiance_known`'s term: the persons a holder's OWN ledger names as refusing an order or rising under a seat he holds,
+    # past `Fixtures defiance_floor` (which reads `gathering_floor`), with their rungs and Sites. Concession and force alike answer it; which he takes is his own choice. `slot: [subject, to]`:
+    # `give` and `transfer` carry the person in `to`, so without the list the occasion would lean to force. No `steps:`, so it is worth `Fixtures.occasion_steps`; `narrows` stays false.
+    # [ASSUMPTION; medium; Jordan to correct: the governing side answers a defiance by pardon, restoration, release, gift or grant, or by capture, case, arrest, march or levy -- basis: v14 B51.15 (3); revert: delete the row]
+    defiance:    {answered_by: [pardon, restore, release, give, transfer, capture, open_case, arrest, march, requisition], slot: [subject, to]}
 
 tables:
 
