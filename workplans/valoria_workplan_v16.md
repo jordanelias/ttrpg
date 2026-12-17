@@ -132,7 +132,7 @@ The GO tracks in `valoria-game` (`R04.c1g`, `R09.kernel`) are outside this order
 | `verb_table.yaml` | one row per verb | the track §6 names | — | edit your verbs' rows only; new rows at the family block's end; deletions only by R05.del |
 | `data/fixtures.py` | one `Fixtures` field per setting | the track whose row names it | most tracks | distinct fields; S-R05.01 deletes only fields no other track's row names (three names were moved out of it on that test: §7.1); `rival_gain` is R07.ch's (B98.16 keeps it on) |
 | `queries/world_q.py` | `questions_for` | none: every editor appends | R01.motion | a named term appended at the end, one unmerged splice at a time (free); other functions by function, new functions appended. Not split or re-housed while tracks are open (§14, audit residue) |
-| `decision/choose.py`, `decision/options.py` | `opening_set`; the terms of `score_terms` | none: by splice | choose: R01.motion, R02.ch, T0.obs (`deliberation_memo`, EQUAL); options: R01.motion | one unmerged splice at a time in `opening_set` (free). `R08.in/1` is roster rows and edits neither file, so nothing here waits on it; `OCCASION_NARROWS` and the temperature are R08.in's if a row must touch them |
+| `decision/choose.py`, `decision/options.py` | `opening_set`; the terms of `score_terms` | none: by splice | choose: R01.motion, T0.obs (`deliberation_memo`, EQUAL); options: R01.motion | one unmerged splice at a time in `opening_set` (free). `R08.in/1` is roster rows and edits neither file, so nothing here waits on it; `OCCASION_NARROWS` and the temperature are R08.in's if a row must touch them |
 | `arrangements.yaml`, `data/arrangements.py` | all | R01.motion | — | one owner: R01.motion |
 | `loop/calendar.py` | `Date` due test; `Date.fired` | — (R03.in merged at `5387700b`) | R05.del (S-R05.06 deletes `Date.fired`) | S-R05.06 is taken at the last close |
 | `loop/matter.py` | `matter()` | — (R04.c2d's body pass is merged: `a32f5e3e`, `86cc2792`) | R01.motion (the matured-term close, S-R01.motion.04) | the track names its hunk in its first commit; one unmerged splice at a time (free order) |
@@ -232,7 +232,6 @@ A track is named for the requirement most of its rows serve. A row on another tr
 | requirement | row today (`requirements.yaml`) | tracks that feed it (lane) | also read here (rows on other tracks) | closer | the close reading waits on |
 |---|---|---|---|---|---|
 | **R-01** Decisions must propagate | met (R-01.a, .b, .c `yes`, on November trees). | `R01.readers` (WR), `R01.era` (WR), `R01.motion` (WR) | B36.01, B36.02, B36.04, B36.16, B36.17 (`T0.obs`); B47.08 (stub on S-R01's card, §5) | R01.motion | `T0.obs`, `R01.era/1`, `R01.readers`, `R04.c6/1` (`9aa16d6b`), `R01.era/2`, `R01.motion/1`, `R01.era/3`, `R01.motion/2` |
-| **R-02** Decisions affect subsequent decisions | met (R-02.a, .b `yes`). | `R02.ch` (IN) | — | R02.ch | `R02.ch` |
 | **R-05** All verbs must be built out | not met (R-05.a, .b, .c `unread`; built out reads 20, 18, 23 of 72 at seeds 0, 1, 2 at two seasons and 23, 19, 24 at four, on merged `main`; R-05.a's `corpus_run --seasons 2` ran to exit 0 in 23 min 35 s on the branch tree on 2026-12-15, its output not compared with the conjunct's `expects`; no earlier run of it had finished). | `R05.del` (IN), `R05.thread` (WR) HELD | B38.71 (`R01.era`) | R05.del | `R05.del/1`, `R01.era/3` |
 | **R-08** Decisions not omniscient and not perfectly rational | partial (R-08.a `unread`; .b, .c `yes`). | `R08.in` (IN) | — | R08.in | `R08.in/1`, `R08.in/2` |
 
@@ -244,7 +243,6 @@ THE COUNT (§8) reads all nine after the last close commit. The trunk (§4.2) fe
 |---|---|---|---|---|---|---|---|
 | IN | `T0.in` | trunk: the named reds, the pin marker and the register | every lane (trunk) | 9 | 2 | MOVER | 0 to 1 |
 | IN | `R08.in` | the slate: what a person is offered, and how he draws | R-08 | 8 | 2 | MOVER | 1 to 2 |
-| IN | `R02.ch` | what was done to a person weighs on his later choices | R-02 | 4 | 1 | MOVER | 1 |
 | IN | `R05.del` | dead settings, fields and code leave | R-05 | 7 (1) | 2 | MOVER | 1 |
 | WR | `T0.obs` | trunk: the readers falsifiers count with, and the base reading | every lane (trunk) | 9 | 1 | EQUAL | 0 |
 | WR | `R01.readers` | the log read as an account | R-01 | 11 | 1 | EQUAL | 1 |
@@ -288,7 +286,7 @@ The controlling objective (Jordan, 2026-12-15, relayed: *"plan needs to maximize
 | layer | PRs | width (this repository) | rows |
 |---|---|---|---|
 | 0 | `T0.in/1`, `T0.obs` | 2 | 12 |
-| 1 | `R01.era/1`, `R01.readers`, `R02.ch`, `R05.del/1`, `R07.fi`, `R08.in/1`, `R09.kernel` (other repository), `T0.in/2`, `T0.mb` | 8 | 51 |
+| 1 | `R01.era/1`, `R01.readers`, `R05.del/1`, `R07.fi`, `R08.in/1`, `R09.kernel` (other repository), `T0.in/2`, `T0.mb` | 8 | 51 |
 | 2 | `R01.era/2`, `R01.motion/1`, `R04.c1g` (other repository), `R07.ch`, `R08.in/2` | 4 | 44 |
 | 3 | `R01.era/3`, `R01.motion/2` | 2 | 8 |
 
@@ -388,7 +386,7 @@ A wave is the set of PRs that can merge once the wave before it has. Its PRs mer
 | wave | PRs that merge | each waits on (the rule arrow from `T0.in/1` is marked *) | close readings that can then be taken |
 |---|---|---|---|
 | 0 | `T0.in/1`, `T0.obs` | `T0.in/1`: nothing; `T0.obs`: nothing | — |
-| 1 | `R01.era/1`, `R01.readers`, `R02.ch`, `R05.del/1`, `R07.fi`, `R08.in/1`, `T0.in/2`, `T0.mb` | `R01.era/1`: `T0.in/1`*, `T0.obs`; `R01.readers`: `T0.obs`; `R02.ch`: `T0.in/1`*; `R05.del/1`: `T0.in/1`*; `R07.fi`: `T0.in/1`*; `R08.in/1`: `T0.in/1`*; `T0.in/2`: `T0.in/1`; `T0.mb`: `T0.in/1`* | S-R02, S-R06 |
+| 1 | `R01.era/1`, `R01.readers`, `R05.del/1`, `R07.fi`, `R08.in/1`, `T0.in/2`, `T0.mb` | `R01.era/1`: `T0.in/1`*, `T0.obs`; `R01.readers`: `T0.obs`; `R05.del/1`: `T0.in/1`*; `R07.fi`: `T0.in/1`*; `R08.in/1`: `T0.in/1`*; `T0.in/2`: `T0.in/1`; `T0.mb`: `T0.in/1`* | S-R02, S-R06 |
 | 2 | `R01.era/2`, `R01.motion/1`, `R07.ch`, `R08.in/2` | `R01.era/2`: `R01.era/1`, `R04.c6/1` (`9aa16d6b`); `R01.motion/1`: `R01.era/1`, `R04.c3/1` (`dd75e93b`); `R07.ch`: `R01.era/1`; `R08.in/2`: `R08.in/1` | S-R08 |
 | 3 | `R01.era/3`, `R01.motion/2` | `R01.era/3`: `R01.era/2`, `R01.readers`, `R04.c3/2` (`1dd9b315`); `R01.motion/2`: `R01.era/2`, `R01.motion/1`, `R04.c3/2` (`1dd9b315`) | S-R01, S-R07 |
 | after wave 3 | — | — | S-R05's close commit (last), then THE COUNT |
@@ -589,7 +587,7 @@ Landed by the adopting commit (§12 item 1). ED blocks of ten from each lane's `
 | R01.readers | WR | WR-0026..0035 | H-1121..1140 | | R07.ch | IN | IN-0472..0481 | H-1441..1460 |
 | R01.era | WR | WR-0066..0075 | H-1581..1600 | | R07.fi | FI | FI-0026..0035 | H-1461..1480 |
 | R01.motion | WR | WR-0036..0045 | H-1141..1160 | | R08.in | IN | IN-0482..0491, FA-0059 | H-1481..1500 |
-| R02.ch | IN | IN-0422..0431 | H-1161..1180 | | R09.kernel | GO | GO-0031..0040 | none |
+| R09.kernel | GO | GO-0031..0040 | none |
 | R03.in | IN | IN-0432..0441 | H-1181..1200 | | | | | |
 | R04.c1g | GO | GO-0021..0030 | none (other repository) | | | | | |
 
