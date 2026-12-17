@@ -2526,9 +2526,9 @@ rosters:
       archery_range:  0
       stable:         0
       siege_workshop: 0
-      worship:          0   # [ASSUMPTION; medium; Jordan to correct] B11F1.01: the control arm, as `dwelling` and `garrison` (nothing wears a Church building)
-      templar_quarters: 0
-      school:           0
+      worship:          10  # [ASSUMPTION; medium; Jordan to correct] B98.43 (D-19): the Church's buildings wear as every settlement fabric does (`harbour`, `seam`, `body` at 10) -- the sibling fabrics' rate, the first of 10 / 5 / 2 the probe passed. `dwelling` and `garrison`'s 0 rests on no consumer able to counteract it; `restore` reaches a Church Site (B11F1.02), so that reason no longer holds here. Read at seeds 0 to 2, two seasons: Church Sites below their build value at season 2 (control 1, the one `seam` on a Church-held rung), and the share of `work`/`restore` acts whose referent is a Church Site. Revert: the three rows to 0 (B11F1.01's control arm).
+      templar_quarters: 10
+      school:           10
       field:          10
       smithy:         10    # [ASSUMPTION; medium; Jordan to correct] B12c.25: a workshop wears as a harbour does (H-561)
       mint:           10
