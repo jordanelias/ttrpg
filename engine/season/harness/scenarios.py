@@ -312,7 +312,7 @@ def trail_world(verb="forge", kind="record.forged", second=None, fixtures=None, 
     """THE WORLD, built through the fold to the moment the investigator holds the forged Record (tick 2).
     Returns `(w, d, rid)`. `verb`/`kind`: the tick-0 act that mints the Record and the one Event it must
     emit -- `forge` by default; step 3's structural control passes `survey` (`faction.surveyed`), which
-    mints the same Record id (the id is the act's) into the same hand by the same body (`_mint_sheet`).
+    mints the same Record id (the id is the act's) into the same hand (a survey writes the sheet, `forge` copies a held sheet: B26.09, so the forge arm also folds one extra `survey` at tick 0).
     `second`: an act id for a SECOND such act by the same man at tick 0 (its own Record, which stays in
     his hand; `second_record` reads it back) -- the C1 test's second forging. `fixtures`: the arm the
     world is built at (v9 SC-02 `22b` step 25's sweeps), else `tiny_world`'s default AT THE FIXED CEILING

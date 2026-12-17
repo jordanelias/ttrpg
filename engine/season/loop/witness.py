@@ -1007,9 +1007,9 @@ def witness(self, token: Token, events: list[Event]) -> int:
         if (obs_mode != "none" and only is None and asking is not None and QUESTIONING_KEY in CHOICE_SOURCED.get(asking.verb, ())
                 and asking.actor != pid and binding_from_act(asking).get(VERB_TABLE[asking.verb].counterparty) == pid):
             qrow = VERB_TABLE[asking.verb]
-            refusals = {*qrow.emits_on_refusal, *qrow.draw_kinds}      # every keyed clause's kinds: `emits_on_refusal` is the union of all but `draw`
+            asked_kinds = {k for ks in qrow.emits_by_degree.values() for k in ks}      # the kinds of an act that was folded and asked him: a refusal, a lost draw or a fold's own `act.ineligible` is none of them
             seen_obs = seen_obs_by_pid.setdefault(pid, set())
-            if e.kind not in refusals and (asking.actor, QUESTIONED_ABOUT) not in seen_obs:
+            if e.kind in asked_kinds and (asking.actor, QUESTIONED_ABOUT) not in seen_obs:
                 seen_obs.add((asking.actor, QUESTIONED_ABOUT))
                 topic = (asking.payload.get(TOPIC_OPERAND) if isinstance(asking.payload, dict) else None) or pid
                 _deposit(p, Claim(H(w.world_seed, w.tick, pid, f"questioned:{asking.id}"), pid, asking.actor, QUESTIONED_ABOUT, topic, w.tick, src, conf, "own", self.lap), e)
