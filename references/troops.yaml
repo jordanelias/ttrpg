@@ -154,6 +154,11 @@ fatigue:
   carry: 'off'                 # quoted: unquoted, YAML reads off and on as booleans and the loader refuses them
   carry_laps: 0
 
+# B22.24 (`27_MB_A`'s `unsteady` step): `raw_discipline_step` is the Discipline a RAW unit is built without, whole points, floored at 1. A unit is raw when `armyrecord`'s unit row says so: newly formed on a Partial, or swollen past its drill
+# by a Partial assignment (`armyrecord.step`'s band table). `orderofbattle._spec_for` is the one reader. [ASSUMPTION; medium; Jordan to correct; revert: 0, which builds a raw unit as any other]
+drill:
+  raw_discipline_step: 1
+
 # B22.04 (`27_MB_E` 27E-3): what a battle's losses become on a unit row, and how they come back. `recuperation` is `off` (today's loop: the body alone carries a loss, the control) or `on`
 # (`loop/effects_combat.py::_eff_march` writes each part's loss by kind on the army row, `armyrecord.lose`, the cohort's body cut by the dead alone, and `world_q.army_strength` reads the
 # men who came back); `return` is `unprompted` (A-78: absent men may return of themselves) or `off` (nobody does: the test's control). Each `*_share` is the share (0..1) a draw's band selects: `injured_share` of a part's fight loss that is injured and not dead, `fled_share` of a routed

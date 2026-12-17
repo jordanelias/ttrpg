@@ -309,11 +309,13 @@ def test_install_is_deterministic_idempotent_and_leaves_other_factions_alone():
 
 
 def test_a_realm_without_sites_gets_a_levy_army_that_holds_and_does_not_press():
-    """The shipped realm seats no barracks, range or stable, so its preset army is levy alone: one unit.
+    """The shipped realm seats only the barracks its fortresses plant (`training_mode` ground, B22.17), no range or stable, so its preset army is levy and the foot a barracks trains: two units.
     A NAMED LIMIT, not a hidden one: the menu says the levy does not close, and the doctrine is what unlocks the rest."""
+    from engine.season.data.fixtures import TRAINING_ENDOWMENT
+    assert {k for kinds in TRAINING_ENDOWMENT["ground"].values() for k in kinds} == {"barracks"}, "fixture: the shipped realm plants barracks and nothing else"
     w, got = _realm_crown_army(sites=False)
     rec = w.records[world_q.army_of(w, CROWN)].subject_matter
-    assert [sf["troop_type"] for sf in rec["units"]] == ["levy"]
+    assert sorted(sf["troop_type"] for sf in rec["units"]) == ["heavy_infantry", "levy"]
     cmd = next(t.subject for t in w.tenures if t.kind == "hold" and t.live and t.object == world_q.army_of(w, CROWN))
     assert "levy_never_closes" in {a[0] for a in MM.menu(w, cmd).advisories}
 

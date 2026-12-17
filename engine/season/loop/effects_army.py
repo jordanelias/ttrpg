@@ -11,10 +11,14 @@ which is the verb's refusal (`NO_CHANGE` -> the row's `*.refused`).
 THE ONE WRITE IS `(Record, subject_matter)`, a matrix row this position adds: every other Record kind is written
 once, inside its mint. Each effect declines a Record that is not an `army`, so no other kind gains a mutable body.
 
-WHAT THE COMMAND SAYS IS THE ACT'S PAYLOAD (a cohort, a troop type, a count, a unit's name and tactics), not
+WHAT A SPOKEN COMMAND SAYS IS THE ACT'S PAYLOAD (a cohort, a troop type, a count, a unit's name and tactics), not
 an operand: the operand vocabulary is closed at eight and names none of these (`rosters.yaml: requires_operands`).
-So these verbs are reached by a hand-built act -- what the menu builds -- and `Fixtures withheld_verbs` keeps
-`decision/options.py::opening_set` from forming them for anybody.
+A spoken command is a hand-built act -- what the menu builds. A person who holds an army Record is offered each verb with NO command
+(B22.21, B22.26): that is THE DOCTRINE'S STEP, the module's `armyrecord.step` for the op, over the facts the world gives it here, and
+the band the act's draw landed in (`res.degree`, as a member of the dice engine's `Degree`) reaches the module as `args['band']`
+(an effect is reached only on a won draw: a failed one is the row's `draw` refusal, written by the fold, nothing here).
+EVERY ARMY EVENT carries what the commander may now read of the army (`ARMY_STATE_STEMS`, read from `world_q.army_state` of the
+record as the act leaves it), so his belief follows his own acts and `rosters.yaml: army_asks` declines the verb he knows has nothing to do.
 
 G4 -- WHAT EACH NAMES: THE ARMY RECORD, whole, earning the row's one emitted kind. A command that leaves the record
 as it was (the only way the named subject could fail to move) is declined, not written.
@@ -22,14 +26,18 @@ as it was (the only way the named subject could fail to move) is declined, not w
 
 from __future__ import annotations
 
+from engine.dice_engine.dice_engine import DEGREE_LABEL
 from engine.substrate import composition
 
-from ..data.requires import Observation
+from ..data.requires import ARMY_STATE_STEMS, Observation
 from ..queries import world_q
-from ..queries.world_q import DESERTED_STEM, faction_holding
+from ..queries.world_q import DESERTED_STEM, DISCHARGED_STEM, faction_holding
 from ..queries.inputs import ArmyCommand
 from ..state.gate import NO_CHANGE, Change, Subject, may_levy
-from .effects_shared import _operand, _scaled, effect_for
+from .effects_shared import _operand, _scaled, _share, effect_for
+
+#: The ladder's own `Degree` of each token an act's `res.degree` carries (`DEGREE_LABEL` read backwards: one table, not a second one).
+_DEGREE_OF = {label: degree for degree, label in DEGREE_LABEL.items()}
 
 
 def _army(w: "World", a: "Act"):
@@ -49,14 +57,17 @@ def _payload(a: "Act", *names: str) -> dict:
     return {n: d[n] for n in names if n in d}
 
 
-def _apply(w: "World", a: "Act", op: str, args: dict, kind: str) -> Change:
-    """Run `op` on the named army and write the result back, or decline. The one body of the four effects."""
+def _apply(w: "World", a: "Act", op: str, args: dict, kind: str, res: "Resolution | None" = None) -> Change:
+    """Run `op` on the named army and write the result back, or decline. The one body of the six effects."""
     rec = _army(w, a)
     if rec is None:
         return NO_CHANGE
     # B22.05: EVERY ARMY VERB THAT WRITES THE RECORD FIRST WRITES WHAT THE READ OF IT SAYS (`world_q.army_read`: the men who came back are put back on their units, the men past their window struck,
-    # the deserted among them an Observation on this act's Event, how many from which unit), and its own command is applied to that. Under `aftermath.recuperation: off` the read is the Record untouched.
+    # the deserted among them an Observation on this act's Event, how many from which unit; B22.22: an army nobody held has thinned), and its own command is applied to that. Under
+    # `aftermath.recuperation: off` and `leaderless_dispersal: None` the read is the Record untouched.
     base, deserted = world_q.army_read(w, rec)
+    if res is not None:                                  # B22.24: the band the draw landed in, the ladder's own value (the module compares it to `Degree`'s members)
+        args = {**args, "band": _DEGREE_OF[res.degree]}
     try:
         new = composition.require(world_q.ARMY)(ArmyCommand(base, op, args))
     except ValueError:
@@ -64,16 +75,34 @@ def _apply(w: "World", a: "Act", op: str, args: dict, kind: str) -> Change:
     if new == base:                  # a command that leaves the record as it was is declined, a read's own write beside it or not
         return NO_CHANGE
 
+    # B22.21, B22.25: WHAT THE COMMANDER MAY READ OF THE ARMY NOW, from the record as this act leaves it, one Observation per stem; and a disbanded unit's men sent home, a count.
+    state = world_q.army_state(w, rec.id, a.actor, new)
+    observed = (tuple(Observation(rec.id, f"{DESERTED_STEM}{unit}", n) for unit, _c, n in deserted)
+                + tuple(Observation(rec.id, f"{stem}:{a.actor}", state[stem]) for stem in ARMY_STATE_STEMS)
+                + ((Observation(rec.id, DISCHARGED_STEM, world_q.army_men(base) - world_q.army_men(new)),) if op == "disband" and world_q.army_men(base) > world_q.army_men(new) else ()))
+
     def perform() -> None:
         rec.subject_matter = new
-    return Change((Subject.entity("records", rec.id, kind, observed=tuple(Observation(rec.id, f"{DESERTED_STEM}{unit}", n) for unit, _c, n in deserted)),), perform)
+    return Change((Subject.entity("records", rec.id, kind, observed=observed),), perform)
+
+
+def _levied_through_seat(w: "World", a: "Act", faction: str) -> tuple:
+    """The cohorts the doctrine's step may raise or send home for this act: those the actor's seat may levy (`world_q.levy_cohorts`) THROUGH THE SEAT THE ACT NAMES (`a.via`, `may_levy`)."""
+    return tuple(c for c in world_q.levy_cohorts(w, a.actor) if may_levy(w, a.actor, a.via, c[0], faction))
+
+
+def _step_facts(w: "World", a: "Act", rec, res: "Resolution | None") -> dict:
+    """What the doctrine's step of `recruit` or `discharge_troops` reads of the world: the cohorts this seat may levy, the condition scale, the other armies, the band's share (`_share`, a Fraction)."""
+    return dict(cohorts=_levied_through_seat(w, a, rec.subject_matter["faction"]), full=w.fixtures.get("condition_scale"),
+                others=world_q.other_army_records(w, rec.id), share=_share(res))
 
 
 @effect_for("recruit")
 def _eff_recruit(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
-    """RAISE TROOPS: `count` of `troop_type`, drawn from the cohort Person `cohort`, into the army's trained pool.
+    """RAISE TROOPS: `count` of `troop_type`, drawn from the cohort Person `cohort`, into the army's trained pool; or, naming no command, THE DOCTRINE'S STEP (`armyrecord.step`): the army raised toward its target,
+    from the cohorts the act's seat may levy, each count scaled by the band's share and rounded up.
 
-    The limit is the module's (`troop_types/recruitment.py::recruit_limit`): the cohort's weight bounds how many can
+    The spoken command's limit is the module's (`troop_types/recruitment.py::recruit_limit`): the cohort's weight bounds how many can
     be under arms, and the best Site of the troop type's own kind in the cohort's residence bounds how many of that
     type, and what the cohort has already given to any OTHER army counts against it. This effect supplies those
     facts and refuses what the cohort cannot be: no Person, not a cohort (`weight` of 1 is an individual, whose
@@ -83,6 +112,8 @@ def _eff_recruit(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
     if rec is None:
         return NO_CHANGE
     args = _payload(a, "cohort", "troop_type", "count")
+    if not args:                                         # B22.21: no command named -- the doctrine's step; none to take is the module's decline (`muster_room`, G-04), refused under `write`
+        return _apply(w, a, "recruit", _step_facts(w, a, rec, res), "army.recruited", res)
     cohort = w.persons.get(args.get("cohort")) if isinstance(args.get("cohort"), str) else None
     # B21.59 (`06_FA_levy_through_the_seat_B` edit 3): men are levied THROUGH A SEAT -- the seat the act names (`a.via`) is a muster seat of the
     # army's faction whose purview reaches where the cohort lives (`may_levy`), beside `raisable_by` (the faction governs that ground, or the
@@ -91,32 +122,33 @@ def _eff_recruit(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
     if (len(args) != 3 or cohort is None or not cohort.weight > 1
             or not may_levy(w, a.actor, a.via, cohort.id, faction) or not world_q.raisable_by(w, cohort.id, faction)):
         return NO_CHANGE
-    # B07.02 (18-A edit 5): the turnout is the band's share of the `count` asked for (`_scaled`; no band, or a full one, is all of it).
-    # [ASSUMPTION: `14_VERBS_MILITARY`'s own recruit map is B22's; until it lands the one `task_fraction` table reads here]
+    # B07.02 (18-A edit 5), B22.21: the turnout is the band's share of the `count` asked for (`_scaled`; no band, or a full one, is all of it): the one `task_fraction` table.
     if isinstance(args["count"], int):
         args = dict(args, count=_scaled(args["count"], res))
     args = dict(args, weight=cohort.weight, sites=world_q.training_sites(w, cohort.id),
                 full=w.fixtures.get("condition_scale"), others=world_q.other_army_records(w, rec.id))
-    return _apply(w, a, "recruit", args, "army.recruited")
+    return _apply(w, a, "recruit", args, "army.recruited", res)
 
 
 @effect_for("form_unit")
 def _eff_form_unit(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
-    """FORM A UNIT: an empty, named one of `troop_type` (and optionally a `role` from the type's menu)."""
-    return _apply(w, a, "form", _payload(a, "name", "troop_type", "role"), "army.formed")
+    """FORM A UNIT: an empty, named one of `troop_type` (and optionally a `role` from the type's menu); or, naming none, the doctrine's step (a unit of each kind of trained troop that has none)."""
+    return _apply(w, a, "form", _payload(a, "name", "troop_type", "role"), "army.formed", res)
 
 
 @effect_for("assign_troops")
 def _eff_assign_troops(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     """ASSIGN TROOPS: move `count` trained troops of `cohort` into unit `name`, or out of it when `count` is
-    negative. No man is created or lost."""
-    return _apply(w, a, "assign", _payload(a, "name", "cohort", "count"), "army.assigned")
+    negative. No man is created or lost. Naming none, the doctrine's step: every trained man into the weakest unit of his kind (a Partial band moves half, B22.05's recall among them: the men a unit holds
+    absent are `armyrecord.restore`'s, written by the read)."""
+    return _apply(w, a, "assign", _payload(a, "name", "cohort", "count"), "army.assigned", res)
 
 
 @effect_for("disband_unit")
 def _eff_disband_unit(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
-    """DISBAND A UNIT: remove unit `name`; its troops return to the trained, unassigned pool."""
-    return _apply(w, a, "disband", _payload(a, "name"), "army.disbanded")
+    """DISBAND A UNIT: remove unit `name`; its troops return to the trained, unassigned pool (a Partial band sends half home, the count an Observation `discharged`). Naming none, the doctrine's step:
+    every unit under the rout floor that no trained man waits to fill."""
+    return _apply(w, a, "disband", _payload(a, "name"), "army.disbanded", res)
 
 
 @effect_for("discharge_troops")
@@ -124,11 +156,16 @@ def _eff_discharge_troops(w: "World", a: "Act", res: "Resolution | None" = None)
     """DISCHARGE TROOPS: send `count` trained, unassigned troops of `troop_type` from `cohort` home; they leave the army
     and stop counting against the cohort's cap. B21.59: through a seat, as `recruit` is -- the act's `via` must be a muster seat of the army's
     faction whose purview reaches where the cohort lives (`may_levy`); `raisable_by` is not asked, so a lord can send home men whose ground
-    his faction has since lost."""
+    his faction has since lost. B22.21: naming no command, the doctrine's step (what the army holds over its target, and every man of a cohort the seat may no longer levy), each count
+    scaled by the band's share."""
     rec, cohort = _army(w, a), _payload(a, "cohort").get("cohort")
-    if rec is None or not isinstance(cohort, str) or not may_levy(w, a.actor, a.via, cohort, rec.subject_matter["faction"]):
+    if rec is None:
         return NO_CHANGE
-    return _apply(w, a, "discharge", _payload(a, "cohort", "troop_type", "count"), "army.discharged")
+    if not _payload(a, "cohort", "troop_type", "count"):
+        return _apply(w, a, "discharge", _step_facts(w, a, rec, res), "army.discharged", res)
+    if not isinstance(cohort, str) or not may_levy(w, a.actor, a.via, cohort, rec.subject_matter["faction"]):
+        return NO_CHANGE
+    return _apply(w, a, "discharge", _payload(a, "cohort", "troop_type", "count"), "army.discharged", res)
 
 
 def faction_officers(w: "World", faction: str) -> tuple:
@@ -141,9 +178,14 @@ def faction_officers(w: "World", faction: str) -> tuple:
 def _eff_order_unit(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     """ORDER A UNIT OR THE ARMY: set unit `name`'s `role`, `posture`, `target`, `standing_orders` and `post` (a post of the army's formation; B20.10: a doctrine's row names one)
     (`((trigger, behaviour), ...)`, the closed sets `battle_orders.json` exports; a field the payload leaves out is unchanged), and (B20.17) its `officer`, a person of the
-    faction (`faction_officers`, handed to the module as the fact the closed set is), or the army's `strategy` alone, or the unit it rides with, `commander_post`, alone."""
-    args = _payload(a, "name", "role", "posture", "target", "standing_orders", "post", "officer", "strategy", "commander_post")
+    faction (`faction_officers`, handed to the module as the fact the closed set is), or the army's `strategy` alone, or the unit it rides with, `commander_post`, alone, or (B22.24) its `footing` or
+    `doctrine` alone. Naming none, the doctrine's step: each unit's fields that differ from its doctrine row, and the footing the faction's war wants (`world_q.at_war_anywhere`)."""
+    args = _payload(a, "name", "role", "posture", "target", "standing_orders", "post", "officer", "strategy", "commander_post", "footing", "doctrine")
     rec = _army(w, a)
-    if "officer" in args and rec is not None:
+    if rec is None:
+        return NO_CHANGE
+    if not args:
+        args = {"footing_wanted": "war" if world_q.at_war_anywhere(w, rec.subject_matter["faction"]) else "peace"}
+    if "officer" in args:
         args["persons"] = faction_officers(w, rec.subject_matter["faction"])
-    return _apply(w, a, "order", args, "army.ordered")
+    return _apply(w, a, "order", args, "army.ordered", res)

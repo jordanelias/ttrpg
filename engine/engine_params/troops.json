@@ -527,6 +527,9 @@
     "carry": "off",
     "carry_laps": 0
   },
+  "drill": {
+    "raw_discipline_step": 1
+  },
   "deployment": {
     "cell_troops": 50,
     "arm": "grid",

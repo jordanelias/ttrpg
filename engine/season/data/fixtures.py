@@ -23,7 +23,7 @@ from engine.dice_engine.dice_engine import MU_PER_DIE
 from ..gaps import Forbidden, Ungraded, Unspecified
 from .arrangements import CONTEXT      # B51.01: the keys of `context.constitutions` are `default_constitution`'s arms
 from .geography import geography
-from .rosters import ARMY_VERBS, CRISIS_ARMS, DIFFICULTY_LEVELS, MORTAL_CAUSES, STANCE_MAX, roster, roster_list, roster_map, table
+from .rosters import CRISIS_ARMS, DIFFICULTY_LEVELS, MORTAL_CAUSES, STANCE_MAX, roster, roster_list, roster_map, table
 
 class Fixtures:
     """S42.2.1: never invent a constant. Inject it, declare it a harness fixture at
@@ -881,6 +881,16 @@ DEFAULT_FIXTURES = Fixtures(
     # [ASSUMPTION; medium; Jordan to correct; revert: `uniform`]
     # [JUSTIFIED: engine/season/hole_register.yaml H-1282 -- `site: Fixtures training_mode`, graded `assumption`; the arm ships `ground` (R04.c4/2, ruling: nothing ships turned off), `uniform` is the control]
     training_mode="ground",            # `H-1282`, swept uniform (the control) / ground (SHIPPED) / ground with no row (the failure arm: nothing is planted)
+    # B22.23 (`14_VERBS_MILITARY_C` Edit 7; `04_MB_playable_field_scenario`'s one fixture): WHETHER, AND HOW FULL, THE ARMIES ARE AT THE WORLD'S MAKING (`boot/realm.py::build_realm`, through `harness/army_presets.py::install`).
+    # `off` (SHIPPED until B22.33's flip) holds none, so nobody forms an army verb; `empty` has each faction's first leader who may wage mint an EMPTY army through the fold, which its commander then raises and
+    # organises with the six verbs by his own choice; `mustered` is the whole preset army (`install`'s plan), the world-gen arm. Closed (`CLOSED_ARMS`).
+    # [ASSUMPTION; medium; Jordan to correct; revert: `off`]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-1283 -- `site: Fixtures armies_at_build`, graded `assumption`; the source gives the three arms and no flip, so the arm ships at the control and B22.33 reads the other two]
+    armies_at_build="off",             # `H-1283`, swept off (the control: SHIPPED until B22.33) / empty / mustered
+    # B22.22 (`14_VERBS_MILITARY_C` Edit 6, A-15, A-78): HOW HARD AN ARMY NOBODY HOLDS FINDS IT TO HOLD TOGETHER, the obstacle of the one keyed draw `world_q._dispersed` takes each season it stands leaderless (`aftermath_band`: the
+    # pool is the season's, `pool_add` over no levels; the band's `task_fraction` is the share that holds, the rest go home). `None` is THE CONTROL: no army disperses. [ASSUMPTION; medium; Jordan to correct; revert: `None`]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-1284 -- `site: Fixtures leaderless_dispersal`, graded `assumption`; the source names the draw and the table and gives no figure, so the obstacle is injected and swept None / 0 / the shipped value / twice it]
+    leaderless_dispersal=0.5,          # `H-1284`, swept None (the control) / 0.0 / 0.5 (SHIPPED) / 1.0
     # B12a.51 (`07_SE_ground_and_granaries` §4 (b)): SEASONS OF THE EATEN-KIND DEFICIT A GRANARY RUNG STARTS WITH under `ground`
     # (`07_SE_treasury_granary_B`'s seed, B12a.52). `0` is THE CONTROL: no territory stock. B12a.55 FLIPPED IT to `4` (a declared HASH MOVER):
     # every settlement's first rung above it is stocked at world-gen with four seasons of the grain and salt its settlements lack, so no cohort
@@ -1455,7 +1465,7 @@ DEFAULT_FIXTURES = Fixtures(
     # four army verbs (`loop/effects_army.py`): their command is the act's payload, which no Candidate carries. [ASSUMPTION; medium;
     # Jordan to correct; the flip ON is a separate, declared hash-moving commit, IN-52's precedent.]
     # [JUSTIFIED: engine/season/hole_register.yaml H-156 -- the formation-policy row; (a) and (b) are both defensible and lead to different corpora, so the arm ships at (a), today's state, and (b) is the declared second point]
-    withheld_verbs=("destroy_record", *ARMY_VERBS, "marshal", "surrender", "craft"),   # `H-156`, swept ("destroy_record", *ARMY_VERBS, "marshal", "surrender", "craft") (control, SHIPPED) / (*ARMY_VERBS, "marshal", "surrender", "craft") (the sink arm: it also un-withholds the new verbs, so a destroy_record sink measurement on it carries the marshal fan and `craft`'s formation on every referent, B12c.25); `marshal` (CP-T04-02, `H-361`), `surrender` (CP-T04-07) and `craft` (CP-T08-04, B12c.25: its cell reads UNKNOWN person-side, so it forms on every referent) ship withheld so the season is EQUAL at shipped, each flip a separate declared mover
+    withheld_verbs=("destroy_record", "marshal", "surrender", "craft"),   # `H-156`, swept ("destroy_record", "marshal", "surrender", "craft") (control, SHIPPED) / ("marshal", "surrender", "craft") (the sink arm: it also un-withholds the new verbs, so a destroy_record sink measurement on it carries the marshal fan and `craft`'s formation on every referent, B12c.25); B22.23 and B22.27 took the six army verbs out (a person who holds an army forms them; with `armies_at_build` `off` nobody does); `marshal` (CP-T04-02, `H-361`), `surrender` (CP-T04-07) and `craft` (CP-T08-04, B12c.25: its cell reads UNKNOWN person-side, so it forms on every referent) ship withheld so the season is EQUAL at shipped, each flip a separate declared mover
     # `H-356` (v11 CR-55). HOW MANY SEASONS AFTER ITS OWN A DOCKET ITEM MAY BE HELD BEFORE MATTER LAPSES IT
     # (`matter.lapsed`, `loop/matter.py`; age read off the item's docketing Event or Date by
     # `queries/world_q.py::lapsing_items`, nothing stored). An item whose party has died, whose venue
@@ -2382,8 +2392,10 @@ ENTRY_DRAW_ON = ENTRY_DRAW_ARMS[1]
 PARLIAMENT_READINGS = ("bench", "body")
 #: B22.17: `training_mode`'s two arms, the control first (`uniform` plants no training Site; `ground` is `rosters.yaml: training_endowment`'s table).
 TRAINING_ARMS = ("uniform", "ground")
+#: B22.23: `armies_at_build`'s three arms, the control first (`off` holds no army; `empty` mints each faction's army empty; `mustered` is `army_presets.install`'s whole preset army).
+ARMIES_AT_BUILD_ARMS = ("off", "empty", "mustered")
 CLOSED_ARMS = {"default_constitution": CONSTITUTION_ARMS, "evidence_from": EVIDENCE_ARMS, "route_pricing": ROUTE_PRICING_ARMS, "road_hazard": ROAD_HAZARD_ARMS, "hunger_loss": HUNGER_LOSS_ARMS, "labour_mode": LABOUR_ARMS, "utter_content": UTTER_CONTENT_ARMS,
-               "entry_draw": ENTRY_DRAW_ARMS, "parliament_reading": PARLIAMENT_READINGS, "training_mode": TRAINING_ARMS}
+               "entry_draw": ENTRY_DRAW_ARMS, "parliament_reading": PARLIAMENT_READINGS, "training_mode": TRAINING_ARMS, "armies_at_build": ARMIES_AT_BUILD_ARMS}
 #: B12b.44 (CR-22, `H-11`): `subsistence_weight`'s x1 arm, THE CONTROL, as `DIFFICULTY_OB_CONTROL` is `H-424`'s. The shipped x5 is `rosters.yaml`'s row;
 #: a test whose scenario is sized at grain 2, salt 1 plants this through `DEFAULT_FIXTURES.sweep("subsistence_weight", SUBSISTENCE_X1)`.
 SUBSISTENCE_X1 = {"grain": 2, "salt": 1}

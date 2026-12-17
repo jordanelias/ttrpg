@@ -445,3 +445,58 @@ def test_a_record_without_doctrine_and_footing_validates_with_the_defaults():
     for bad in ({**a, 'doctrine': 'no_such_doctrine'}, {**a, 'footing': 'siege'}):
         with pytest.raises(ValueError):
             A.validate(bad)
+
+
+# ----------------------------------------------------------------------------------- B22.24: the band and the four organising steps
+def _drilled():
+    """An army of one levy unit of 100 men and 60 more trained and waiting, two cohorts on it (the band tests' one subject)."""
+    a = A.form(A.raised(A.new('fac_valorsmark'), 'c1', 'levy', 160), 'screen', 'levy')
+    return A.assign(a, 'screen', 'c1', 100)
+
+
+def _by(record, op, band, **args):
+    from engine.dice_engine.dice_engine import Degree
+    return A.apply(_cmd(record, op, band=Degree[band], **args))
+
+
+def test_each_op_writes_the_record_its_band_names():
+    """B22.24's table, one case per cell: a Partial forms a raw unit, moves half (rounded up) and raws a body it more than doubles, sends half of a disbanded unit's men home, and sets
+    only the role and posture of an order; an Overwhelming clears `raw`. THE FALSIFIER: the `band` ignored reads the three bands as one record."""
+    a = _drilled()
+    forms = {b: _by(a, 'form', b, name='guard', troop_type='levy') for b in ('OVERWHELMING', 'SUCCESS', 'PARTIAL')}
+    assert [A_unit(forms[b], 'guard').get('raw', False) for b in ('OVERWHELMING', 'SUCCESS', 'PARTIAL')] == [False, False, True]
+    # assign: 60 trained and waiting; a unit of 100 takes them all, or half, and 30 on 100 does not double it
+    moved = {b: sum(n for _c, n in A_unit(_by(a, 'assign', b, name='screen', cohort='c1', count=60), 'screen')['assigned']) for b in ('OVERWHELMING', 'SUCCESS', 'PARTIAL')}
+    assert moved == {'OVERWHELMING': 160, 'SUCCESS': 160, 'PARTIAL': 130}
+    empty = A.form(A.raised(A.new('fac_valorsmark'), 'c1', 'levy', 60), 'fresh', 'levy')
+    swollen = _by(empty, 'assign', 'PARTIAL', name='fresh', cohort='c1', count=60)
+    assert A_unit(swollen, 'fresh')['assigned'] == (('c1', 30),) and A_unit(swollen, 'fresh')['raw'] is True, "a body that more than doubles on a Partial turns raw"
+    assert 'raw' not in A_unit(_by({**empty, 'units': (dict(empty['units'][0], raw=True),)}, 'assign', 'OVERWHELMING', name='fresh', cohort='c1', count=60), 'fresh'), "an Overwhelming clears it"
+    # disband: the unit's 100 men and 60 trained; a Partial returns half of the unit's men and sends half home
+    gone = {b: _by(a, 'disband', b, name='screen') for b in ('OVERWHELMING', 'SUCCESS', 'PARTIAL')}
+    assert [sum(n for _c, _t, n in gone[b]['trained']) for b in ('OVERWHELMING', 'SUCCESS', 'PARTIAL')] == [160, 160, 110] and all(not gone[b]['units'] for b in gone)
+    # order: a Partial sets the role and the posture and leaves the target
+    ordered = _by(a, 'order', 'PARTIAL', name='screen', role='Support', posture='hold', target='weakest')
+    unit = A_unit(ordered, 'screen')
+    assert (unit['role'], unit['posture'], unit['target']) == ('Support', 'hold', None)
+    full = A_unit(_by(a, 'order', 'SUCCESS', name='screen', role='Support', posture='hold', target='weakest'), 'screen')
+    assert (full['role'], full['posture'], full['target']) == ('Support', 'hold', 'weakest')
+    assert len({str(forms[b]) for b in forms}) == 2 and len({str(gone[b]) for b in gone}) == 2, "the band reaches the record"
+
+
+def A_unit(record, name):
+    return next(sf for sf in record['units'] if sf['name'] == name)
+
+
+def test_a_raw_unit_is_built_one_discipline_lower_floor_one(monkeypatch):
+    """`raw` reaches the built unit as `drill.raw_discipline_step` less Discipline, never below 1. THE FALSIFIER: the field not passed to `UnitRow` builds both units alike."""
+    from modules.mass_battle.orderofbattle import build_unit
+    from modules.mass_battle.troop_types import table
+    from modules.mass_battle.troop_types.registry import stats_for
+    a = A.assign(A.form(A.raised(A.new('f'), 'c1', 'heavy_infantry', 400), 'line', 'heavy_infantry'), 'line', 'c1', 400)
+    raw = {**a, 'units': (dict(a['units'][0], raw=True),)}
+    base = stats_for('heavy_infantry')['discipline']
+    built = lambda rec: build_unit(A.to_order_of_battle(rec), 'x', 'A', morale_start=6).units[0].eff_discipline
+    assert (built(a), built(raw)) == (base, base - table.drill()['raw_discipline_step']) and base > 1, "the drilled unit keeps the type's, the raw one is a step down"
+    monkeypatch.setitem(table._data()['drill'], 'raw_discipline_step', 99)
+    assert built(raw) == 1, "the floor is 1"

@@ -20,7 +20,7 @@ THE SHAPE (`subject_matter`'s exact key set, which `rosters.yaml: record_kinds` 
                   stands in the army's formation (absent -> its class's `default_post`; B19.18), and `absent`, `((cohort, kind, count, tick[, through]), ...)`, the men a battle took
                   out of `assigned` that are alive and still the cohort's (kind in `ABSENT_KINDS`: injured, fled; `tick` the season the loss was written, `through` the season
                   `world_q.army_strength` has drawn their return through, absent -> `tick`; B22.02), and `last_field`, `(tick, stamina_left)`, the season the unit last fought and the share
-                  of full stamina it ended with (absent -> none; B22.03). The unit row's optional keys are
+                  of full stamina it ended with (absent -> none; B22.03), and `raw`, a bool (absent -> False; B22.24): the unit was formed or swollen past its drill on a Partial, and is built one step less steady (`orderofbattle._spec_for`). The unit row's optional keys are
                   named here and nowhere else: `rosters.yaml: record_kinds` mirrors the record's top-level keys only
     commander_post  the NAME of the unit the commander rides with, or None for the army's rear centre (27A-3); `validate`
                   refuses a name that is no unit of the record. A record built before the key existed validates as it did.
@@ -44,9 +44,10 @@ from fractions import Fraction
 from types import SimpleNamespace
 from typing import Callable, Optional
 
+from engine.dice_engine.dice_engine import Degree
 from modules.mass_battle.armies import UNIT_CAP
-from modules.mass_battle.config import BLOCK_SIZE, CELL_FLOOR, MIN_ARMY_TROOPS, MIN_CELLS_PER_UNIT, MIN_UNITS_PER_ARMY, STAMINA_MAX
-from modules.mass_battle.orderofbattle import (POSTURES, TARGETINGS, OrderOfBattle, UnitRow, _posts_for, class_of, formation_of,
+from modules.mass_battle.config import BLOCK_SIZE, CELL_FLOOR, MIN_ARMY_TROOPS, MIN_CELLS_PER_UNIT, MIN_UNITS_PER_ARMY, STAMINA_MAX, UNIT_ROUT_FLOOR
+from modules.mass_battle.orderofbattle import (POSTURES, TARGETINGS, OrderOfBattle, UnitRow, _posts_for, class_of, doctrine_orders, formation_of,
                                                validate_standing_orders)
 from modules.mass_battle.troop_types import table as _troops
 from modules.mass_battle.troop_types.recruitment import TRAINING_SITE, TROOPS_PER_WEIGHT, recruit_limit, under_arms_cap
@@ -55,7 +56,7 @@ from modules.mass_battle.troop_types.registry import TROOP_TYPE_STATS, roles_for
 __all__ = ['KEYS', 'new', 'raised', 'by_type', 'unassigned', 'form', 'assign', 'release', 'order', 'set_strategy', 'set_commander_post',
            'validate', 'to_order_of_battle', 'apply', 'OPS', 'fielded', 'disband', 'discharge', 'cohort_claims', 'options', 'post_holders',
            'commander_unit_for', 'window_odds', 'ABSENT_KINDS', 'LOSS_KINDS', 'lose', 'restore', 'strike', 'rested', 'under_arms',
-           'DEFAULT_DOCTRINE', 'DEFAULT_FOOTING', 'FOOTING_SHARE', 'target', 'step']
+           'DEFAULT_DOCTRINE', 'DEFAULT_FOOTING', 'FOOTING_SHARE', 'target', 'step', 'set_doctrine', 'set_footing']
 
 #: `subject_matter`'s exact key set. `engine/season/rosters.yaml: record_kinds.values.army` mirrors it and a test pins
 #: the two equal.
@@ -188,7 +189,13 @@ def _replace_sf(record: dict, i: int, sf: dict) -> dict:
     return {**record, 'units': tuple(sfs)}
 
 
-def form(record: dict, name: str, troop_type: str, role: Optional[str] = None) -> dict:
+def _set_row(record: dict, i: int, *, raw: bool) -> dict:
+    """The record with unit `i`'s `raw` set (the key is there only while true: a drilled unit is the row it always was)."""
+    sf = {k: v for k, v in record['units'][i].items() if k != 'raw'}
+    return _replace_sf(record, i, {**sf, 'raw': True} if raw else sf)
+
+
+def form(record: dict, name: str, troop_type: str, role: Optional[str] = None, raw: bool = False) -> dict:
     """The record with a new, empty unit `name` of `troop_type`. Fields beyond name, type and role start
     unset; `order` sets them. Refuses a duplicate name, an unknown type, a role outside the type's menu, and a
     twelfth unit (`armies.UNIT_CAP`)."""
@@ -202,7 +209,7 @@ def form(record: dict, name: str, troop_type: str, role: Optional[str] = None) -
     if role is not None and role not in roles_for(t):
         raise ValueError(f"role {role!r} is not in {t!r}'s menu {roles_for(t)}")
     sf = {'name': name, 'troop_type': t, 'role': role, 'posture': None, 'target': None, 'standing_orders': (),
-          'assigned': ()}
+          'assigned': (), **({'raw': True} if raw else {})}      # B22.24: the key is there only when it is true, as `absent` is
     return {**record, 'units': (*record['units'], sf)}
 
 
@@ -230,14 +237,16 @@ def release(record: dict, name: str, cohort: str, count) -> dict:
     return _replace_sf({**record, 'trained': trained}, i, sf2)
 
 
-def disband(record: dict, name: str) -> dict:
+def disband(record: dict, name: str, pool: Fraction = Fraction(1)) -> dict:
     """The record without unit `name`; every man in it returns to the trained, unassigned pool, so no one is
-    lost. A commander who rode with it rides with the army's rear centre again (`commander_post` None): a post naming no unit is refused."""
+    lost (B22.24: `pool` is the share of each cohort's men that return, rounded up, the rest sent home; 1, the whole, is the old rule). A commander who rode with it rides with the army's rear centre again (`commander_post` None): a post naming no unit is refused."""
     i = _sf_index(record, name)
     sf = record['units'][i]
     trained = record['trained']
     for cohort, n in (*sf['assigned'], *((e[0], e[2]) for e in sf.get('absent', ()))):      # B22.02: no man is lost, absent ones included [ASSUMPTION: they return to the pool with the rest]
-        trained = _merge(trained, (cohort, sf['troop_type']), n)
+        back = min(n, math.ceil(pool * n))
+        if back > 0:
+            trained = _merge(trained, (cohort, sf['troop_type']), back)
     sfs = tuple(_without_ally(s, name) for j, s in enumerate(record['units']) if j != i)
     post = record.get('commander_post')
     return {**record, 'trained': trained, 'units': sfs, 'commander_post': None if post == name else post}
@@ -419,6 +428,18 @@ def set_commander_post(record: dict, post: Optional[str]) -> dict:
     return {**record, 'commander_post': post}
 
 
+def set_doctrine(record: dict, doctrine: str) -> dict:
+    """B22.24: the record under another doctrine (a key of `references/troops.yaml: doctrines`; refused otherwise). The units are not touched: `step('order')` brings them to it."""
+    _check_doctrine(doctrine)
+    return {**record, 'doctrine': doctrine}
+
+
+def set_footing(record: dict, footing: str) -> dict:
+    """B22.24: the record kept at another footing (a key of `FOOTING_SHARE`; refused otherwise). The men are not touched: `step('recruit')` and `step('discharge')` bring them to it."""
+    _check_footing(footing)
+    return {**record, 'footing': footing}
+
+
 def post_holders(record: dict) -> dict:
     """`{unit name: the post it stands at}` for the record's units, in order (B20.17): the unit's own `post`, else its class's `default_post`, as the formation lays the
     army out (`orderofbattle._posts_for`, the one owner of that reading; a second would drift from where a unit is placed)."""
@@ -470,6 +491,8 @@ def validate(record: dict) -> None:
             _pos(e[2])
             if any(isinstance(t, bool) or not isinstance(t, int) or t < 0 for t in e[3:]) or (len(e) == 5 and e[4] < e[3]):
                 raise ValueError(f"unit {sf['name']!r}: an absent entry's ticks are whole seasons, `through` not before `tick`, got {e!r}")
+        if not isinstance(sf.get('raw', False), bool):
+            raise ValueError(f"unit {sf['name']!r}: raw is a bool, got {sf['raw']!r}")
         lf = sf.get('last_field')
         if lf is not None and not (isinstance(lf, (tuple, list)) and len(lf) == 2 and isinstance(lf[0], int) and not isinstance(lf[0], bool) and lf[0] >= 0
                                    and isinstance(lf[1], (int, float)) and not isinstance(lf[1], bool) and 0.0 <= lf[1] <= 1.0):
@@ -492,7 +515,7 @@ def to_order_of_battle(record: dict, fitness: Optional[Callable[[str], float]] =
             drawn += [(sf['name'], c, t) for c, t in gave if t > 0]
             parts.append(UnitRow(sf['name'], sf['troop_type'], strength, role=sf['role'], posture=sf['posture'],
                                  target=sf['target'], standing_orders=tuple(sf.get('standing_orders', ())),
-                                 depth=sf.get('depth'), width=sf.get('width'), post=sf.get('post')))
+                                 depth=sf.get('depth'), width=sf.get('width'), post=sf.get('post'), raw=sf.get('raw', False)))
     if not parts:
         raise ValueError("no unit has any troops assigned")
     fielded_names = {p.name for p in parts}
@@ -553,6 +576,75 @@ def _release_order(record: dict, cohort: str, t: str) -> list:
     return sorted(((nm, n) for nm, n in rows if n > 0), key=lambda r: -r[1])
 
 
+#: B22.24: the four ops that organise the units (`form_unit`, `assign_troops`, `disband_unit`, `order_unit`), each with a doctrine step of its own (`step`) and each stepped by the band.
+ORGANISING_OPS = ('form', 'assign', 'disband', 'order')
+
+#: The keys of a spoken organising command; an organising op whose args carry none of them is the doctrine's step (B22.24), as `_COMMAND_KEYS` is for the levy verbs.
+_ORGANISING_KEYS = frozenset({'name', 'troop_type', 'role', 'cohort', 'count', 'posture', 'target', 'standing_orders', 'officer', 'depth', 'width', 'post', 'strategy',
+                              'commander_post', 'footing', 'doctrine'})
+
+
+def _strength(sf: dict) -> int:
+    """The men a unit holds in its line: `assigned`, the absent not counted (they are out of it)."""
+    return sum(n for _c, n in sf['assigned'])
+
+
+def _doctrine_row(record: dict, troop_type: str) -> dict:
+    """What the record's doctrine says of a unit of `troop_type`, as the unit row's fields: the role its type takes (`presets.ROLE_OF`, the one table), the doctrine row's standing orders and post
+    (`orderofbattle.doctrine_orders`), no posture and no targeting preference (a doctrine names neither)."""
+    from modules.mass_battle.troop_types.presets import ROLE_OF       # inside: `presets` reads this module (`cohort_claims`)
+    post, orders = doctrine_orders(record.get('doctrine', DEFAULT_DOCTRINE), troop_type)
+    return {'role': ROLE_OF.get(troop_type), 'posture': None, 'target': None, 'standing_orders': tuple(orders), 'post': post}
+
+
+def _off_doctrine(record: dict, sf: dict) -> dict:
+    """The fields of unit `sf` that differ from its doctrine row, `{field: the doctrine's value}`."""
+    want = _doctrine_row(record, sf['troop_type'])
+    have = {'role': sf['role'], 'posture': sf['posture'], 'target': sf['target'], 'standing_orders': tuple(sf.get('standing_orders', ())), 'post': sf.get('post')}
+    return {k: v for k, v in want.items() if have[k] != v}
+
+
+def _organise(record: dict, op: str, facts) -> tuple:
+    """B22.24: THE PRIMITIVE COMMANDS A PAYLOAD-LESS `form`, `assign`, `disband` OR `order` STANDS FOR, `((op, args), ...)` in the order `_apply` folds them; `()` where the army needs none (the stem
+    that asks it is `bool` of this, so a verb is formed only where it has something to do). `facts` carries `footing_wanted` (`order` only; absent -> the record's own, so none).
+
+      form     one unit per kind in `trained` that has none, while a slot is free (`UNIT_CAP`), named `<kind>-<n>` (the least `n` from 1 that is free), its role the doctrine's (`ROLE_OF`)
+      assign   every trained man into a unit of his kind, each block of one cohort into the weakest unit of the kind at that point (the record's order breaking a tie); a kind with no unit waits
+      disband  every unit under `UNIT_ROUT_FLOOR` men (empty ones included) unless trained men of its kind wait to be assigned to it: a unit `assign` would fill is not understrength, it is waiting
+      order    for each unit the fields that differ from its doctrine row (`_off_doctrine`), then the army's `footing` set to `facts.footing_wanted` where it differs
+    [ASSUMPTION; medium; Jordan to correct. `understrength` is `disband`'s own floor, not the menu advisory's `MIN_CELLS_PER_UNIT x CELL_FLOOR`, so the stem is true only while `disband` has a command.]"""
+    units = record['units']
+    waiting = {t for _c, t, _n in record['trained']}
+    if op == 'form':
+        from modules.mass_battle.troop_types.presets import ROLE_OF       # inside: `presets` reads this module (`cohort_claims`)
+        have, names, cmds = {sf['troop_type'] for sf in units}, {sf['name'] for sf in units}, []
+        for t in sorted(waiting - have):
+            if len(units) + len(cmds) >= UNIT_CAP:
+                break
+            n = next(i for i in range(1, UNIT_CAP + 2) if f'{t}-{i}' not in names)
+            names.add(f'{t}-{n}')
+            role = ROLE_OF.get(t)
+            cmds.append(('form', {'name': f'{t}-{n}', 'troop_type': t, **({'role': role} if role else {})}))
+        return tuple(cmds)
+    if op == 'assign':
+        held = {sf['name']: _strength(sf) for sf in units}
+        cmds = []
+        for c, t, n in sorted(record['trained']):
+            mine = [sf['name'] for sf in units if sf['troop_type'] == t]
+            if mine:
+                weakest = min(mine, key=lambda nm: held[nm])
+                cmds.append(('assign', {'name': weakest, 'cohort': c, 'count': n}))
+                held[weakest] += n
+        return tuple(cmds)
+    if op == 'disband':
+        return tuple(('disband', {'name': sf['name']}) for sf in units if _strength(sf) < UNIT_ROUT_FLOOR and sf['troop_type'] not in waiting)
+    cmds = [('order', {'name': sf['name'], **diff}) for sf in units if (diff := _off_doctrine(record, sf))]
+    wanted = getattr(facts, 'footing_wanted', None)
+    if wanted is not None and wanted != record.get('footing', DEFAULT_FOOTING):
+        cmds.append(('order', {'footing': wanted}))
+    return tuple(cmds)
+
+
 def step(record: dict, op: str, facts) -> tuple:
     """B22.18: the primitive commands a payload-less `op` stands for, `((op, args), ...)` in the order `_apply` folds them. `facts` carries `cohorts`, `full`, `others` (as `target` takes
     them) and, optionally, `share` (the band's fraction: each count is scaled by it, rounding up; absent -> 1).
@@ -560,9 +652,12 @@ def step(record: dict, op: str, facts) -> tuple:
       recruit    `target` less what the army holds (`by_type`, absent men counted), per cohort and type, the positive entries, as `recruit` commands
       discharge  what the army holds over `target`, plus every man of a cohort that is not in `facts.cohorts`, plus what a cohort's army holds over its present cap
                  (`under_arms_cap`, against all armies' claims, the largest type first): the unassigned sent home first, then released from the largest unit and sent home,
-                 then the men held absent struck, oldest first"""
+                 then the men held absent struck, oldest first
+      form, assign, disband, order   B22.24: `_organise`'s, the four ops that bring the units to the doctrine"""
+    if op in ORGANISING_OPS:
+        return _organise(record, op, facts)
     if op not in ('recruit', 'discharge'):
-        raise ValueError(f"no doctrine step for {op!r} (known: recruit, discharge)")
+        raise ValueError(f"no doctrine step for {op!r} (known: recruit, discharge, {', '.join(ORGANISING_OPS)})")
     share = getattr(facts, 'share', 1)
     cohorts = {c: (w, s) for c, w, s in facts.cohorts}
     aim = target(record, facts.cohorts, facts.full, facts.others)
@@ -611,6 +706,9 @@ def step(record: dict, op: str, facts) -> tuple:
     return tuple(cmds)
 
 
+#: B22.24: the four organising stems `options` reports, `(stem, op)`: the host's grammar asks each `<stem>:<actor>` of the army, and the stem is true while the op's step has a command.
+ORGANISING_STEMS = (('unformed', 'form'), ('unassigned', 'assign'), ('understrength', 'disband'), ('off_doctrine', 'order'))
+
 #: The payload keys of a spoken command (`recruit` and `discharge`): an op whose args carry none of them is the doctrine's step (B22.18).
 _COMMAND_KEYS = frozenset({'cohort', 'troop_type', 'count'})
 
@@ -655,6 +753,15 @@ def _apply(cmd) -> dict:
         for op, args in step(r, cmd.op, facts):
             r = _apply(SimpleNamespace(record=r, op=op, args=args))
         return r
+    if cmd.op in ORGANISING_OPS and not _ORGANISING_KEYS & set(a):         # B22.24: no command named, so the doctrine's step, each command stepped by the band
+        facts = SimpleNamespace(footing_wanted=a.get('footing_wanted'))
+        for op, args in step(r, cmd.op, facts):
+            r = _apply(SimpleNamespace(record=r, op=op, args={**args, **({'band': a['band']} if 'band' in a else {}), **({'persons': a['persons']} if 'persons' in a else {})}))
+        return r
+    band = a.get('band')
+    if band is not None and not isinstance(band, Degree):
+        raise ValueError(f"band is a member of the dice engine's Degree, got {band!r}")
+    partial = band is Degree.PARTIAL
     if cmd.op == 'recruit':
         n = _pos(a['count'])
         # The cap is the cohort's population, whichever army it is raised into: what it has already given to any
@@ -665,14 +772,22 @@ def _apply(cmd) -> dict:
             raise ValueError(f"{a['cohort']!r} can raise {room} more {a['troop_type']}, asked for {n}")
         return raised(r, a['cohort'], a['troop_type'], n)
     if cmd.op == 'form':
-        return form(r, a['name'], a['troop_type'], a.get('role'))
+        return form(r, a['name'], a['troop_type'], a.get('role'), raw=partial)       # B22.24: a Partial forms a unit that is not yet drilled
     if cmd.op == 'assign':
         n = a['count']
         if n == 0 or int(n) != n:
             raise ValueError(f"a count must be a non-zero whole number, got {n!r}")
-        return assign(r, a['name'], a['cohort'], n) if n > 0 else release(r, a['name'], a['cohort'], -n)
+        moved = -(-abs(n) // 2) if partial else abs(n)                  # B22.24: a Partial moves half, rounded up
+        i = _sf_index(r, a['name'])
+        before = _strength(r['units'][i])
+        out = assign(r, a['name'], a['cohort'], moved) if n > 0 else release(r, a['name'], a['cohort'], moved)
+        if n > 0 and (partial and before + moved > 2 * before):         # a body that more than doubles on a Partial is swollen past its drill
+            out = _set_row(out, i, raw=True)
+        elif n > 0 and band is Degree.OVERWHELMING:                    # an Overwhelming drills it
+            out = _set_row(out, i, raw=False)
+        return out
     if cmd.op == 'disband':
-        return disband(r, a['name'])
+        return disband(r, a['name'], Fraction(1, 2) if partial else Fraction(1))      # B22.24: a Partial sends half the men home
     if cmd.op == 'discharge':
         return discharge(r, a['cohort'], a['troop_type'], a['count'])
     if cmd.op == 'lose':
@@ -683,19 +798,29 @@ def _apply(cmd) -> dict:
         return strike(r, a['name'], a['cohort'], a['kind'], a['count'], a.get('tick'))
     if cmd.op == 'order':
         if 'strategy' in a:
-            if set(a) != {'strategy'}:
+            if set(a) - {'band', 'persons'} != {'strategy'}:
                 raise ValueError("an order names a strategy or a unit's tactics, not both")
             return set_strategy(r, a['strategy'])
         if 'commander_post' in a:
-            if set(a) != {'commander_post'}:
+            if set(a) - {'band', 'persons'} != {'commander_post'}:
                 raise ValueError("an order names a commander_post, a strategy or a unit's tactics, not more than one")
             return set_commander_post(r, a['commander_post'])
+        for key, setter in (('footing', set_footing), ('doctrine', set_doctrine)):         # B22.24: the army's own, as `strategy` is
+            if key in a:
+                if set(a) - {'band', 'persons'} != {key}:
+                    raise ValueError(f"an order names a {key} alone, not with a unit's tactics or another army-wide order")
+                return setter(r, a[key])
         fields = {k: a[k] for k in ('role', 'posture', 'target', 'standing_orders', 'officer', 'depth', 'width', 'post') if k in a}
+        if partial:                                                    # B22.24: a Partial sets the role and the posture, and leaves the other fields
+            fields = {k: v for k, v in fields.items() if k in ('role', 'posture')}
+            if not fields:
+                raise ValueError("a partial order set neither a role nor a posture")
         if fields.get('officer') is not None and a.get('persons') is not None and fields['officer'] not in a['persons']:
             raise ValueError(f"officer {fields['officer']!r} is not a person who may command a unit (known: {sorted(a['persons'])})")
         if not fields:
             raise ValueError("an order sets at least one of role, posture, target, standing_orders, officer, depth, width, post, or a strategy or commander_post")
-        return order(r, a['name'], **fields)
+        out = order(r, a['name'], **fields)
+        return _set_row(out, _sf_index(out, a['name']), raw=False) if band is Degree.OVERWHELMING else out       # an Overwhelming order drills the unit it orders
     raise ValueError(f"unknown army command {cmd.op!r} (known: {OPS})")
 
 
@@ -716,6 +841,9 @@ def options(q) -> dict:
       absent_men    the men the army holds out of its line (injured and fled, `absent`), a count; they still count against their cohort (B22.02)
       muster_room   whether `step('recruit')` has a command (the army is under its doctrine's target), `surplus` whether `step('discharge')` has (B22.18): the one reading the menu and the
                     muster's cells both ask
+      unformed, unassigned, understrength, off_doctrine   whether `step('form')`, `step('assign')`, `step('disband')` and `step('order')` have a command (B22.24: trained troops of a kind with no unit
+                    and a free slot; trained troops with a unit of their kind to go to; a unit under `UNIT_ROUT_FLOOR` men; a unit off its doctrine row or the footing not the one wanted, `q.footing_wanted`)
+      footing_wanted  the footing the host's war wants (`q.footing_wanted`), read back (B22.25)
       advisories    ((kind, subject, have, floor), ...) -- a unit under `MIN_CELLS_PER_UNIT` x `CELL_FLOOR`
                     troops is under the ruled minimum of four cells (`unit_routs`, the kind's name kept), a record
                     fielding under one `BLOCK_SIZE` block routs at once (`army_routs`), under `MIN_UNITS_PER_ARMY`
@@ -756,6 +884,7 @@ def options(q) -> dict:
                                  for t in sorted(TROOP_TYPE_STATS)),
             'absent_men': sum(e[2] for sf in r['units'] for e in sf.get('absent', ())),
             'muster_room': bool(step(r, 'recruit', q)), 'surplus': bool(step(r, 'discharge', q)),
+            **{stem: bool(step(r, op, q)) for stem, op in ORGANISING_STEMS}, 'footing_wanted': getattr(q, 'footing_wanted', DEFAULT_FOOTING),
             'raise': tuple(rows), 'advisories': tuple(notes)}
 
 

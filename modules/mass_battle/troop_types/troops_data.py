@@ -172,6 +172,7 @@ DATA = {'_generated': 'tools/export_troops.py -- do not hand-edit; edit referenc
                'stand': 0.0,
                'status': 'seed'}],
  'fatigue': {'lull_recover': 30, 'carry': 'off', 'carry_laps': 0},
+ 'drill': {'raw_discipline_step': 1},
  'deployment': {'cell_troops': 50,
                 'arm': 'grid',
                 'scale': {'cell_m': 6, 'tick_s': 6, 'bout_ticks': 18, 'bout_minutes': 30},

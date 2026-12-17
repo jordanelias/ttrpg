@@ -186,10 +186,9 @@ def callback(w, select: Callable[[MilitaryMenu], list]) -> Callable[..., list]:
     for themselves. Build one per person and pass `{person id: callback(...)}`. The acts are cut to the person's scene
     budget (`ask_budget()`), since DELIBERATE raises on a return over it.
 
-    ⚠ NAMED LIMIT OF THE IN-SEASON PATH: DELIBERATE drops an act whose `(verb, subject)` an earlier round already realised
-    (`data/verbs.py::opportunity_key`), and an army verb's subject is the army, so a person can give each army verb ONCE
-    PER SEASON through a callback (one `recruit`, not one per cohort). The menu still lists every cohort. Bulk organising
-    is the fold's: hand-built acts between seasons (`harness/army_presets.py::install` does so)."""
+    ⚠ A SPOKEN COMMAND IS ONE OPPORTUNITY OF ITS OWN (B22.21: `data/verbs.py::opportunity_key` adds a digest of the payload's command keys, `rosters.yaml: army_command_keys`), so a person may give
+    several of them a season (one `recruit` per cohort); the doctrine's step, an act that names none, is once a season, and a command given twice is one.
+    """
     def cb(p: Any, v: Any, s: Any, ask_budget: Callable[[], int], auto: Callable[..., list]) -> list:
         return list(select(menu(w, p.id)))[:max(0, int(ask_budget()))]
     return cb

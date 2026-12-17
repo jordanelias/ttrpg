@@ -7386,8 +7386,12 @@ def test_wc_the_fold_binds_what_the_person_bound(monkeypatch):
     from .test_in10_record_operands import _hold_document as _hold_works
     _hold_works(w, p, "works", {"plan": "hearth", "at": "Hh"}, rec_id="rec_wc_hearth")
     _hold_works(w, p, "works", {"plan": "harbour", "at": "Hh"}, rec_id="rec_wc_harbour")
-    qh = Question("q:wc_held", "need", ("rec_wc_held", "rec_wc_hearth", "rec_wc_harbour"),
-                  classes=tuple(pair for rid in ("rec_wc_held", "rec_wc_hearth", "rec_wc_harbour") for pair in world_q._class_pairs(w, rid)),      # B25.15: both pairs, `_stamped`'s
+    # B22.23, B22.27: THE SIX ARMY VERBS LEFT `withheld_verbs` AND ASK `held_by` OF AN `army` RECORD, so one is held too (the four organising verbs are `own`; `recruit` and `discharge_troops` are
+    # `remit:dispatch`-only and join the office pair below, for the reason `march` is excluded above).
+    from modules.mass_battle import armyrecord as _army
+    _hold_works(w, p, "army", dict(_army.new("fac_valorsmark")), rec_id="rec_wc_army")
+    qh = Question("q:wc_held", "need", ("rec_wc_held", "rec_wc_hearth", "rec_wc_harbour", "rec_wc_army"),
+                  classes=tuple(pair for rid in ("rec_wc_held", "rec_wc_hearth", "rec_wc_harbour", "rec_wc_army") for pair in world_q._class_pairs(w, rid)),      # B25.15: both pairs, `_stamped`'s
                   works=(("rec_wc_harbour", "harbour"), ("rec_wc_hearth", "hearth")))
     held_walk = [c for c in decision.opening_set(p, View(p.id, [], sink.get("view_k"), qh), qh, sink)
                  if c.verb in WALK_HELD]

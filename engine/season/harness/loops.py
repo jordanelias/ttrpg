@@ -113,6 +113,8 @@ STEM_READS = {
     # B22.19: `world_q.army_state` -- the army's content, each cohort's weight and training Sites, and the actor's seat (his live `hold` Tenures)
     "muster_room":  (("Record.subject_matter", "?"), ("Person.weight", "?"), ("Site.condition", "+")) + _TENURE,
     "surplus":      (("Record.subject_matter", "?"), ("Person.weight", "?"), ("Site.condition", "?")) + _TENURE,
+    # B22.25: the four organising stems read the army's content and, for `off_doctrine`'s footing, whether its faction is at war (`army_state`)
+    **{stem: (("Record.subject_matter", "?"), ("Person.weight", "?"), ("Site.condition", "?")) + _TENURE for stem in ("unformed", "unassigned", "understrength", "off_doctrine")},
     "individual":   (("Person.weight", "-"),),            # v10 CP-T03-01: `Person.is_cohort`, read off `weight`
     # v10 PC-10b: `record_names` -- a Record's content under the key its kind maps for the operand (minted with it)
     "names":        (("Record.exists", "+"), ("Record.subject_matter", "?")),

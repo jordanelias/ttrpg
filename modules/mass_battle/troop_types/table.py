@@ -39,14 +39,14 @@ from typing import Optional
 
 __all__ = ['TroopFileError', 'check', 'combat_weapon_keys', 'COMBAT_EXPORT_PATH', 'troop_types', 'row_of',
            'stats_for', 'is_mounted', 'roles_for', 'training_site_for', 'loadout_for_names', 'cell_cap_of',
-           'fatigue', 'deployment', 'formations', 'formation', 'doctrines', 'doctrine', 'doctrine_commander_post', 'stand', 'captured', 'rally_step_of', 'troop_class', 'matchups', 'matchup_row', 'WILDCARD', 'depth_of', 'charge_of', 'wheels_fast', 'default_role_of', 'reach_of', 'support_ranks_of', 'volley_range', 'volley_arm', 'volleys_of', 'missile_reach', 'DEFAULT_MISSILE_ARM', 'OPENING_AUTO', 'stats_table', 'mounted_types', 'role_menus', 'role_spec_table', 'training_sites']
+           'fatigue', 'drill', 'deployment', 'formations', 'formation', 'doctrines', 'doctrine', 'doctrine_commander_post', 'stand', 'captured', 'rally_step_of', 'troop_class', 'matchups', 'matchup_row', 'WILDCARD', 'depth_of', 'charge_of', 'wheels_fast', 'default_role_of', 'reach_of', 'support_ranks_of', 'volley_range', 'volley_arm', 'volleys_of', 'missile_reach', 'DEFAULT_MISSILE_ARM', 'OPENING_AUTO', 'stats_table', 'mounted_types', 'role_menus', 'role_spec_table', 'training_sites']
 
 _REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 COMBAT_EXPORT_PATH = os.path.join(_REPO, 'engine', 'engine_params', 'combat_engine_v1.json')
 
 #: The keys the exporter adds to the file's own; the loader accepts and ignores them.
 META_KEYS = ('_generated', 'schema_version', 'source')
-HEADER_KEYS = ('site_kinds', 'armour_tiers', 'default_roles', 'role_specs', 'arms', 'classes', 'contact', 'matchups', 'fatigue', 'deployment', 'formations', 'stand', 'armour', 'captured', 'aftermath', 'doctrines', 'troops')
+HEADER_KEYS = ('site_kinds', 'armour_tiers', 'default_roles', 'role_specs', 'arms', 'classes', 'contact', 'matchups', 'fatigue', 'drill', 'deployment', 'formations', 'stand', 'armour', 'captured', 'aftermath', 'doctrines', 'troops')
 ROLE_COLUMNS = ('shape', 'instructions')
 ARM_COLUMNS = ('class', 'mass_kg', 'duel_key', 'duel_key_status', 'sidearm', 'range', 'range_stated', 'volleys')
 #: (B19.21) The columns a MISSILE arm (an arm of the `classes` row `MISSILE_CLASS`) must carry, and no other arm may: its volley's `range` (the
@@ -96,6 +96,9 @@ STAT_COLUMNS = ('skill', 'discipline', 'morale')
 #: (`off`, the control, a field is always entered at full stamina; `on`, a unit that fought lately is entered at what it ended with, `world_q`'s `entry_stamina`). `carry_laps` is how many
 #: seasons after a unit's last field the carry still reads (0: the season it fought in only); the season's pass, `lap`, is a driver local the World does not hold, so the season is its measure.
 FATIGUE_COLUMNS = ('lull_recover', 'carry', 'carry_laps')
+#: The `drill` row (B22.24, 27_MB_A's `unsteady` step): `raw_discipline_step`, the whole number of points a RAW unit (a unit newly formed, or swollen past its drill: `armyrecord`'s `raw` column) is built one
+#: less steady by, its Discipline floored at 1 (`orderofbattle._spec_for`, the one reader).
+DRILL_COLUMNS = ('raw_discipline_step',)
 FATIGUE_CARRY = ('off', 'on')
 #: The `aftermath` block (B22.04, 27E-3): what a battle's losses become on a unit row and how they come back. `recuperation` (`off`: today's loop, the control, the body alone carries a loss; `on`:
 #: `_eff_march` writes each part's loss by kind on the row, `armyrecord.lose`), `return` (`unprompted`: absent men may return of themselves, A-78; `off`: nobody does, the test's control), four tables of a share (0..1) by the band of a draw, `window` (the seasons absent men are drawn for before the
@@ -417,7 +420,7 @@ def check(data: dict, combat_weapons=None, config_names=()) -> None:
     if combat_weapons is None:
         combat_weapons = combat_weapon_keys()
     for column in (HEADER_KEYS + ROLE_COLUMNS + ARM_COLUMNS + CLASS_COLUMNS + CONTACT_COLUMNS + EXPOSURE_COLUMNS + LEVEL_COLUMNS
-                   + MISSILE_COLUMNS + MATCHUP_COLUMNS + FIRST_TICK_COLUMNS + FATIGUE_COLUMNS + DEPLOYMENT_COLUMNS + SCALE_COLUMNS + FORMATION_COLUMNS + POST_COLUMNS + DOCTRINE_KEYS + DOCTRINE_COLUMNS + TROOP_COLUMNS):
+                   + MISSILE_COLUMNS + MATCHUP_COLUMNS + FIRST_TICK_COLUMNS + FATIGUE_COLUMNS + DRILL_COLUMNS + DEPLOYMENT_COLUMNS + SCALE_COLUMNS + FORMATION_COLUMNS + POST_COLUMNS + DOCTRINE_KEYS + DOCTRINE_COLUMNS + TROOP_COLUMNS):
         if column.upper() in config_names:
             raise TroopFileError(f"troop file: the name {column!r} is a column here and a field of `EngineConfig` "
                                  f"(`config.py`); a value has one owner, never both")
@@ -462,6 +465,10 @@ def check(data: dict, combat_weapons=None, config_names=()) -> None:
         elif isinstance(value, bool) or not isinstance(value, (int, float)) or value < 0:
             raise TroopFileError(f"fatigue.{key}: a number of at least 0 is required; got {value!r}")
     _check_aftermath(data['aftermath'])
+    _columns('drill', data['drill'], DRILL_COLUMNS, DRILL_COLUMNS)
+    step = data['drill']['raw_discipline_step']
+    if isinstance(step, bool) or not isinstance(step, int) or step < 0:
+        raise TroopFileError(f"drill.raw_discipline_step: a whole number of at least 0 is required; got {step!r}")
     dep = data['deployment']
     _columns('deployment', dep, DEPLOYMENT_COLUMNS, DEPLOYMENT_COLUMNS)
     if isinstance(dep['cell_troops'], bool) or not isinstance(dep['cell_troops'], int) or dep['cell_troops'] < 1:
@@ -616,6 +623,11 @@ def cell_cap_of(troop_type) -> Optional[int]:
 def fatigue() -> dict:
     """The `fatigue` block as a fresh dict, `{row: number}` (B19.28: `lull_recover`, the stamina a column block regains at a between-turn lull)."""
     return dict(_data()['fatigue'])
+
+
+def drill() -> dict:
+    """The `drill` block as a fresh dict, `{raw_discipline_step}` (B22.24: the Discipline a raw unit is built without)."""
+    return dict(_data()['drill'])
 
 
 def deployment() -> dict:

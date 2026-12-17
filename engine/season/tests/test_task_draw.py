@@ -165,9 +165,9 @@ def test_a_contest_owed_row_that_declares_contests_is_refused():
 def test_loader_accepts_shapes_a_and_b_and_refuses_a_band_keyed_route_row():
     """Every converted row loads in shape (a): a `form: task` route with a flat `writes:` and `emits:` and a `draw` clause, or
     `reconstruct` a `form: inquiry` route. Shape (b) (`contests: "a task"`) is the first such verb's (UNDECIDED (6)): `sabotage`,
-    since B12c.08, carries it and so is no route row here (`TASKS` is 15 since B22.13 moved `train` to the prize: 16 - 1; 16 since B22.08 moved `move` and `migrate` to the prize: 18 - 2; 18 since B22.31 moved `raze` to the prize: 19 - 1; 19 since B28.05 added `forgive`: 18 + 1; 18 since B12c.25 added `craft`: 17 + 1; 17 since B12c.21 moved `found` and `build` to the prize: 19 - 2; 19 since B12c.14 added `exchange`: 18 + 1; 18 since B12c.12 added `transfer`: 17 + 1); the shipped table loading is its control. Three planted rows are refused, each naming its verb: a
+    since B12c.08, carries it and so is no route row here (`TASKS` is 20 since B22.21 and B22.26 added `recruit`'s five sisters, `discharge_troops`, `form_unit`, `assign_troops`, `disband_unit` and `order_unit` (`recruit` was a route row already): 15 + 5; 15 since B22.13 moved `train` to the prize: 16 - 1; 16 since B22.08 moved `move` and `migrate` to the prize: 18 - 2; 18 since B22.31 moved `raze` to the prize: 19 - 1; 19 since B28.05 added `forgive`: 18 + 1; 18 since B12c.25 added `craft`: 17 + 1; 17 since B12c.21 moved `found` and `build` to the prize: 19 - 2; 19 since B12c.14 added `exchange`: 18 + 1; 18 since B12c.12 added `transfer`: 17 + 1); the shipped table loading is its control. Three planted rows are refused, each naming its verb: a
     band-keyed `writes:` on a route row, a flat `writes:` on a `contests:` row, a writing row in no class."""
-    assert len(TASKS) == 15 and set(CONVERTED) - set(TASKS) == {"reconstruct"}, CONVERTED
+    assert len(TASKS) == 20 and set(CONVERTED) - set(TASKS) == {"reconstruct"}, CONVERTED
     for v in ("sabotage", "found", "build", "raze", "move", "migrate"):                          # B12c.08, B12c.21, B22.31: shape (b)
         assert VERB_TABLE[v].contests == "a task" and v not in GRADED_TASKS and VERB_TABLE[v].writes_by_degree, v
     checked = 0
@@ -177,7 +177,7 @@ def test_loader_accepts_shapes_a_and_b_and_refuses_a_band_keyed_route_row():
         assert row.draw_kinds and set(row.draw_kinds).isdisjoint(row.emits_on_refusal), v   # a lost draw is no refusal
         assert row.refusal_for(DRAW_CLAUSE) == row.draw_kinds and row.difficulty and row.capability, v
         checked += 1
-    assert checked == 15
+    assert checked == 20
     assert GRADED_TASKS["reconstruct"]["form"] == "inquiry" and not VERB_TABLE["reconstruct"].writes
     assert _load() is None                                                     # CONTROL: shape (a) rows load as shipped
 

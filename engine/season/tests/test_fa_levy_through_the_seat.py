@@ -81,12 +81,12 @@ def test_the_duke_through_his_seat_mints_and_recruits_in_his_territory():
     assert world_q.army_of(w, VARFELL) and w.records[world_q.army_of(w, VARFELL)].subject_matter["trained"] == ((cohort, "levy", 10),)
     # the same act with no seat named is refused: a levy is the seat's exercise, not the Record-holder's
     bare = MM.act_for(w, DUKE, "recruit", cohort=cohort, troop_type="levy", count=5)
-    assert "recruit.refused" in _fold(w, type(bare)(id="bare", actor=DUKE, verb="recruit", payload=bare.payload))
+    assert "recruit.unauthorized" in _fold(w, type(bare)(id="bare", actor=DUKE, verb="recruit", payload=bare.payload)), "B22.21: no seat named is the eligibility clause's refusal"
     # and sending men home runs through the seat too
     assert "army.discharged" in _fold(w, MM.act_for(w, DUKE, "discharge_troops", cohort=cohort, troop_type="levy", count=10))
     assert "army.recruited" in _recruit(w, DUKE, cohort)
     sent = MM.act_for(w, DUKE, "discharge_troops", cohort=cohort, troop_type="levy", count=10)
-    assert "discharge_troops.refused" in _fold(w, type(sent)(id="d2", actor=DUKE, verb="discharge_troops", payload=sent.payload))
+    assert "discharge_troops.unauthorized" in _fold(w, type(sent)(id="d2", actor=DUKE, verb="discharge_troops", payload=sent.payload))
 
 
 def test_a_cohort_resident_in_another_factions_territory_is_refused():
@@ -114,22 +114,26 @@ def test_a_seat_without_the_muster_act_is_refused():
     w.add_tenure(Tenure("t_reeve", DUKE, "off_varfell_reeve", "hold", since=w.tick))
     cohort = _cohorts(w, VARFELL)[0]
     assert gate.MUSTER_ACT not in next(t for t in w.seat_holds(DUKE) if t.object == "off_varfell_reeve").granted_acts
-    assert "recruit.refused" in _recruit(w, DUKE, cohort, via="off_varfell_reeve")
+    assert "recruit.unauthorized" in _recruit(w, DUKE, cohort, via="off_varfell_reeve"), "B22.21: a seat that grants no muster act is the eligibility clause's refusal"
     # CONTROL, one change: the same man, the same cohort, through the seat whose grant carries the act
     assert "army.recruited" in _recruit(w, DUKE, cohort, via=DUKE_SEAT)
 
 
 def test_army_presets_mint_three_armies_by_seated_leaders():
+    from engine.season.data.fixtures import TRAINING_ENDOWMENT
+    assert {k for kinds in TRAINING_ENDOWMENT["ground"].values() for k in kinds} == {"barracks"}, "fixture: the shipped realm plants barracks and nothing else"
     w = build_realm(0)
     got = AP.install(w)
-    armies, counts = {f: world_q.army_of(w, f) for f in (HAFEN, CROWN, VARFELL)}, {}
+    armies, counts, foot_seen = {f: world_q.army_of(w, f) for f in (HAFEN, CROWN, VARFELL)}, {}, set()
     assert all(armies.values()) and {f for f in got} >= set(armies), got
     for f, rid in armies.items():
         rec = w.records[rid].subject_matter
         commander = next(t.subject for t in w.tenures if t.kind == "hold" and t.live and t.object == rid)
         assert gate.may_wage(w, commander, f), (f, commander, "minted by a man who sits in no muster seat of the faction")
         raised = {c for c, _t, _n in rec["trained"]} | {c for sf in rec["units"] for c, _n in sf["assigned"]}
-        assert {t for _c, t, _n in rec["trained"]} | {sf["troop_type"] for sf in rec["units"]} == {"levy"}, "the shipped realm has no Sites: all levy"
+        kinds_raised = {t for _c, t, _n in rec["trained"]} | {sf["troop_type"] for sf in rec["units"]}
+        assert "levy" in kinds_raised and kinds_raised <= {"levy", "heavy_infantry"}, "the shipped realm's Sites are its fortresses' barracks: levy, and the foot a barracks trains"
+        foot_seen |= kinds_raised
         # the MB audit's three armies (Hafenmark 600, Valorsmark 900, Varfell 600, all levy) are 10, 15 and 10 cohorts at its scale: every cohort
         # the faction may raise is raised, so none lies outside the commander's seat (a difference would be reported by cohort name here)
         every = sorted(c for c, x in w.persons.items() if x.is_cohort and x.weight > 1 and world_q.raisable_by(w, c, f))
@@ -137,6 +141,7 @@ def test_army_presets_mint_three_armies_by_seated_leaders():
         counts[f] = len(raised)
     # B21b.02 (the guards ship on): the three guard cohorts are governed by the Crown's holdings, 15 -> 18 (`_governed_cohorts`' reading)
     assert counts == {HAFEN: 10, CROWN: 18, VARFELL: 10}, counts
+    assert "heavy_infantry" in foot_seen, "vacuous unless some faction's cohorts reach a fortress's barracks"
 
 
 def test_a_seated_resident_is_not_levied_unless_sworn_or_revocable():

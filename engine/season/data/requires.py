@@ -826,6 +826,10 @@ OWN_STATE_STEMS = SENSITIVITY_STEMS | frozenset({"held_by", "dispute", "individu
 # under its doctrine, from cohorts the actor's seat may levy*, and *has it men to spare*. `WorldReader.read` answers both through `world_q.army_state`, the one reader of the army as its
 # commander may command it (the module's `options`: `armyrecord.options`' `muster_room` and `surplus`). Neither is world-only and neither ledger-derived, so each is a `CELL_STEMS` member:
 # the refusal's read `(army, "muster_room:<actor>", False)` rides `Event.observed`, WITNESS deposits it to the actor, and his ledger answers the next formation from it. No form, no operand.
+# ⚠ B22.25 (`14_VERBS_MILITARY_D` Edit 2): FOUR MORE OF THE SAME SHAPE, `unformed`, `unassigned`, `understrength` and `off_doctrine`, answered by the same `army_state` -- *has the army trained troops of a
+# kind with no unit, trained troops to put in the units it has, a unit too weak to stand, a unit off its doctrine (or a footing not the one its faction's war wants)*. The six are named once, here
+# (`ARMY_STATE_STEMS`); `rosters.yaml: army_asks` says which verb asks which, at formation and in the effect, never as a typed conjunct (G-04: a clause carries no waiver for a spoken command).
+ARMY_STATE_STEMS = ("muster_room", "surplus", "unformed", "unassigned", "understrength", "off_doctrine")
 # ⚠ v10 CP-T03-01 (B10-11): `individual`: `relation` (form 5) asked of ONE PERSON, `with`'s shape
 # -- *is `of` a single person, not a cohort* (`Person.is_cohort`, `weight > 1`, one owner in
 # `state/carriers.py`). The relation's second argument (the actor) is not read. `WorldReader.read` answers
@@ -897,8 +901,7 @@ REQUIRES_STEMS = frozenset({
     "claim.held", "rank", "purview", "purview_or_occupation", "scope", "command", "bench", "bench.size", "quorum", "with", "audience", "room",
     "individual", "names", "dispute", "stage_open", "admitted",
     "march.nth", "march.cap", "ration.asked", "ration.taken", "makeable", "consent", "case_file", "sitting", "fresh", "untied", READS_OTHERWISE_STEM,
-    "muster_room", "surplus",
-}) | OWN_STATE_STEMS
+}) | OWN_STATE_STEMS | frozenset(ARMY_STATE_STEMS)
 
 # THE STEMS A `relation` CELL SPELLS `<stem>:<operand>` (v10 PC-10b): asked of `of` and the named operand,
 # read `<stem>:<operand>:<value>` (`Relation`). Every other relation stem is asked of `of` and the actor.

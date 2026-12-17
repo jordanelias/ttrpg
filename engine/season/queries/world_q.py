@@ -49,7 +49,7 @@ from ..data.rosters import (
     CASUS_GROUNDS, SEAT_ROW_BY_ID, MARCH_OCCASIONS, ARRIVAL_ONLY_KINDS,
     remove_distance, require_member, require_mortal_cause,
     roster, roster_map, table_meta, CONSENT_RUNG_KINDS, OCCASION_ANSWERS, COVERT_KINDS,
-    ESTATE_HEIR_ORDER,
+    ESTATE_HEIR_ORDER, task_share,
 )
 from ..data.rosters import clocks as clock_rows         # B21d.02: the clock rows `clock` and `clock_events_by_claim` fold
 from .clock import ClockEvent, SittingEvent, clock_fold  # B21d.02/.03: the one fold, and the two Events as they read one
@@ -111,7 +111,7 @@ from .person_q import _KIND_STRATA, deed_doers, stance_toward   # `stance_toward
 from ..data.verbs import DEED_KINDS, EVENT_KINDS, VERB_CAPABILITY, VOCATION_SOURCED
 from .person_q import PAIRED_KINDS, opinion
 from ..state.attribution import (  # noqa: F401 -- re-exported
-    a_stage_unmatured, anchor_of, causing_act, event_by_id, matured_terms)
+    a_stage_unmatured, actor_of, anchor_of, causing_act, event_by_id, matured_terms)
 from ..state.carriers import Person, Proposition, Question, Said, Site, Tenure, in_custody
 # ⚠ `parent_of` AND `descendants` ARE RE-EXPORTED, NOT DEFINED HERE. The write gate's F3 clause needs
 # both -- ruling (3)'s parent rung and ruling (4)'s purview subtree -- and the gate is in `state/`,
@@ -143,7 +143,7 @@ from ..state.world import World, rung_kind_ascends
 from ..trace_log import TRACE
 # v9 IN-07 E1: the `settlements` module's records (the one host leaf a module imports) and the
 # role-string resolver its entries are reached through. Neither pulls in module code at import.
-from .inputs import (ArmyOptionsQuery, Beat, Cond, DrawRecord, DrawRow, Eater, FabricInput, FortInput, HousingInput, LarderInput, Point,
+from .inputs import (ArmyCommand, ArmyOptionsQuery, Beat, Cond, DrawRecord, DrawRow, Eater, FabricInput, FortInput, HousingInput, LarderInput, Point,
                      ProduceInput, RoadInput, Sitting, SpellInput, SubsistInput, Under, is_dismissed, is_excluded, is_failed, is_filed, is_first, is_voided, written)
 from ..data.fixtures import LABOUR_OFF, PARLIAMENT_READINGS, SITE_YIELD, check_season_weather
 from engine.substrate import combat_kit as _combat_kit, composition, troops as _troops
@@ -3373,19 +3373,29 @@ def levy_cohorts(w: World, person: str) -> tuple:
                  if p.is_cohort and p.weight > 1 and raisable_by(w, p.id, faction) and any(may_levy(w, person, s, p.id, faction) for s in seats))
 
 
-def army_state(w: World, rid: str, actor: str) -> dict:
-    """B22.19 (`14_VERBS_MILITARY_C` Edit 2): THE ARMY `rid` AS `actor` MAY COMMAND IT -- the module's `options` (`mass_battle.army_options`) over the army as read this season (`army_read`), the cohorts
-    the actor may levy (`levy_cohorts`: `may_levy` through his muster seat, never `raisable_by` alone), the condition scale and the other armies' records. The one reader the army rows' `muster_room` and
-    `surplus` conjuncts ask and `harness/military_menu.py::menu` calls."""
+def at_war_anywhere(w: World, faction: str) -> bool:
+    """B22.25: WHETHER `faction` IS AT WAR WITH ANY FACTION the world holds (`at_war`, the one reader of a war, each rostered faction's Proposition against it)."""
+    TRACE.query("at_war_anywhere", "resolver")
+    return any(at_war(w, faction, other) for other in sorted(FACTION_BY_PROP) if other != faction and other in w.propositions)
+
+
+def army_state(w: World, rid: str, actor: str, record: Optional[dict] = None) -> dict:
+    """B22.19, B22.25 (`14_VERBS_MILITARY_C` Edit 2, `14_VERBS_MILITARY_D` Edit 2): THE ARMY `rid` AS `actor` MAY COMMAND IT -- the module's `options` (`mass_battle.army_options`) over the army as read this
+    season (`army_read`), the cohorts the actor may levy (`levy_cohorts`: `may_levy` through his muster seat, never `raisable_by` alone), the condition scale, the other armies' records, and the
+    footing its faction's war wants (`war` where `at_war_anywhere`, else `peace`: with FA's war living in seats that is a seat's word). The one reader the army rows' stems (`ARMY_STATE_STEMS`) ask
+    and `harness/military_menu.py::menu` calls. `record`, where given, is the army as an act is about to leave it (`loop/effects_army.py` reads the state AFTER its write): read as it stands, not read again."""
     TRACE.query("army_state", "resolver")
-    return _entry(ARMY_OPTIONS)(ArmyOptionsQuery(army_read(w, w.records[rid])[0], levy_cohorts(w, actor), w.fixtures.get("condition_scale"), other_army_records(w, rid)))
+    rec = w.records[rid]
+    read = army_read(w, rec)[0] if record is None else record
+    return _entry(ARMY_OPTIONS)(ArmyOptionsQuery(read, levy_cohorts(w, actor), w.fixtures.get("condition_scale"), other_army_records(w, rid),
+                                                 "war" if at_war_anywhere(w, rec.subject_matter["faction"]) else "peace"))
 
 
 def other_army_records(w: World, rid: str) -> tuple:
     """ED-IN-0306 phase 5. The `subject_matter` of every `army` Record but `rid`, in id order: what a recruit adds to
     the cohort's cap so that one cohort cannot be raised to its limit into two armies."""
     TRACE.query("other_army_records", "resolver")
-    return tuple(r.subject_matter for _id, r in sorted(w.records.items())
+    return tuple(army_read(w, r)[0] for _id, r in sorted(w.records.items())      # B22.22: each as the season reads it, an unheld army's dispersal included
                  if _id != rid and r.kind == "army" and isinstance(r.subject_matter, dict))
 
 
@@ -3566,6 +3576,7 @@ def army_commander(w: World, faction: Optional[str], side) -> tuple:
     return (rid, held.subject) if held is not None and held.subject in side else (None, None)
 
 
+DISCHARGED_STEM = "army:discharged"   # B22.26: the men a disbanded unit's Partial sent home, a count on the disband's Event (`DESERTED_STEM`'s kind: a named predicate, no member of `observation_terms`)
 DESERTED_STEM = "army:deserted:"      # B22.05: the named predicate of the strike (`<stem><unit>`, value the count), `BROKE_STEM`'s precedent: not a member of `observation_terms`, which is `epistemic.Seen`'s field list
 
 
@@ -3585,6 +3596,12 @@ def army_read(w: World, rec) -> tuple:
     NOT DONE (their readers are not on this tree): a healer's `tend` on the army as a level of the injured draw; the army's march and a short ration, the unit in arrears and the part ridden down by horse
     as terms of the obstacle."""
     TRACE.query("army_read", "resolver")
+    record, deserted = _absent_read(w, rec)
+    return _dispersed(w, rec, record), deserted
+
+
+def _absent_read(w: World, rec) -> tuple:
+    """`army_read`'s first half (B22.05): the men who came back, the men past their window struck. `(subject_matter, deserted)`."""
     record = rec.subject_matter
     cfg = _troops.aftermath()
     if cfg["recuperation"] != "on" or not any(sf.get("absent") for sf in record["units"]):
@@ -3621,6 +3638,52 @@ def army_read(w: World, rec) -> tuple:
                 if kind == "fled":
                     deserted.append((name, cohort, left))
     return record, tuple(deserted)
+
+
+def unheld_since(w: World, rid: str) -> Optional[int]:
+    """B22.22: THE SEASON AN ARMY RECORD WAS LAST HELD, or `None` where it is held, was never in the log, or has a commander the log does not show gone. A dead holder's `hold` leaves the Tenure store with him
+    (`World.remove_person`), so the clock is the log's: the last Event naming the Record is the last act of the man who held it (`actor_of`), and the season `person.died` names him after it, if one does, is the
+    season it fell leaderless; else that last act's own. Stored nowhere: read each time, so a read twice at one tick is one value."""
+    TRACE.query("unheld_since", "resolver")
+    if hold_force(w, rid) is not None:
+        return None
+    last = next((e for e in reversed(w.log) if any(c.subject == rid for c in e.changes)), None)
+    if last is None:
+        return None
+    holder = actor_of(w, last)
+    died = next((e.emitted_at for e in reversed(w.log) if e.kind == PERSON_DIED and e.emitted_at >= last.emitted_at
+                 and holder is not None and any(c.subject == holder for c in e.changes)), None)
+    return last.emitted_at if died is None else died
+
+
+def _dispersed(w: World, rec, record: dict) -> dict:
+    """B22.22 (`14_VERBS_MILITARY_C` Edit 6; `U3_CONFLICT_LEDGER` C3-L11: computed when read, no MATTER pass, no `army.dispersed` Event): `record` AS AN ARMY NOBODY HOLDS HAS THINNED, season by season since it
+    became unheld (`unheld_since`). For each season `s` after it, up to this one, ONE KEYED GRADED DRAW `aftermath_band(rec, "army.disperse", at=s)` -- the one sampler and ladder, keyed `(seed, rec, s)` --
+    at `Fixtures leaderless_dispersal` as its obstacle: the share that holds is the band's `task_fraction` (the one share table: Success holds all, Partial half, Failure none), so the rest go home, each man
+    of every cohort, rounded up, through the module's own `discharge` step (the unassigned first, then the units' men released). Composed in season order. `leaderless_dispersal` None is the control: nothing
+    disperses. A held army is read as it stands. The next act on the Record writes this value first (`loop/effects_army.py`, `loop/effects_information.py::_eff_create_record`), and the army is held
+    after it, so no season is drawn twice."""
+    obstacle = w.fixtures.get("leaderless_dispersal")
+    since = None if obstacle is None else unheld_since(w, rec.id)
+    if since is None:
+        return record
+    for s in range(since + 1, w.tick + 1):
+        go = 1 - task_share(aftermath_band(w, rec.id, "army.disperse", obstacle, at=s))
+        if go:
+            record = _entry(ARMY)(ArmyCommand(record, "discharge", {"cohorts": (), "full": w.fixtures.get("condition_scale"), "others": (), "share": go}))
+    return record
+
+
+def army_men(record: dict) -> int:
+    """B22.26: THE MEN A RECORD HOLDS in all (`mass_battle.army_order`'s module `by_type`: trained, assigned and absent), a count -- what a disband's Partial is read against."""
+    return sum(_module_of_role(ARMY_ORDER).by_type(record).values())
+
+
+def present_strength(w: World, rid: str) -> dict:
+    """B22.22: `{troop type: men}` THE ARMY `rid` HAS AT THIS SEASON -- `army_read`'s record (the returned men back, the deserted struck, an unheld army's dispersal taken) counted by the module's own `by_type` (the absent
+    men, alive and still their cohort's, counted). Read-only, and a second read at one tick is the first."""
+    TRACE.query("present_strength", "resolver")
+    return dict(_module_of_role(ARMY_ORDER).by_type(army_read(w, w.records[rid])[0]))
 
 
 def army_strength(w: World, rec, unit: str) -> int:
@@ -8732,8 +8795,8 @@ class WorldReader:
             if subject not in w.rungs or arg not in w.persons:
                 return UNKNOWN
             return has_room(w, arg, subject)
-        if stem in ("muster_room", "surplus"):
-            # B22.19: DOES THE ARMY `subject` HAVE ROOM TO RAISE MORE (`muster_room`), OR MEN TO SPARE (`surplus`), FOR THE ACTOR (`arg`) -- `room`'s shape, through `army_state`, the one
+        if stem in ("muster_room", "surplus", "unformed", "unassigned", "understrength", "off_doctrine"):     # `ARMY_STATE_STEMS`, spelt as `READS_OTHERWISE_STEM`'s branch is: the stem closure reads the literals
+            # B22.19, B22.25: DOES THE ARMY `subject` HAVE ROOM TO RAISE MORE (`muster_room`), OR MEN TO SPARE (`surplus`), AND THE FOUR ORGANISING STEMS, FOR THE ACTOR (`arg`) -- `room`'s shape, through `army_state`, the one
             # owner the menu reads too. UNKNOWN for a subject that is no army Record or an actor who is no person (`ID-5`). NOT world-only: the read is deposited to the actor.
             rec = w.records.get(subject)
             if rec is None or rec.kind != "army" or arg not in w.persons:

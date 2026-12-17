@@ -8558,6 +8558,32 @@ rows:
     cite:      "B22.17. CONTROL and FALSIFIERS: `engine/season/tests/test_standing_ration.py::test_ground_plants_a_barracks_at_each_fortress` (a barracks at the venue building under `ground`, none under `uniform`, `recruit_limit` positive at a fortress and 0 at a town) and `::test_training_endowment_refuses_an_unknown_type_and_kind`; the realm content hash at `uniform` equals the shipped realm's, read before and after."
     source:    "workplan v16 R04.c4/2, B22.17 (H block H-1281..1300)"
 
+  - id:        H-1283
+    tier:      1
+    hole:      "WHETHER THE WORLD IS MADE WITH ARMIES IN IT. `Fixtures.armies_at_build` (`14_VERBS_MILITARY_C` Edit 7; `04_MB_playable_field_scenario`'s one fixture): `off` holds no army Record, so no person holds one and no army verb forms; `empty` has each faction's first leader who may wage (`gate.may_wage`) mint an EMPTY army through the fold at the build, which its commander then raises and organises by his own choice; `mustered` is the whole preset army (`harness/army_presets.py::install`'s plan: raised, formed, assigned), the world-gen arm. The source gives the three arms and no flip."
+    kind:      "WIRING"
+    owner:     "Jordan, who corrects the assumption and the flip; `engine/season/data/fixtures.py::Fixtures.armies_at_build` the one home; READER: `engine/season/boot/realm.py::build_realm`'s last step, through `harness/army_presets.py::install`"
+    grade:     "assumption"
+    default:   "armies_at_build off -- SHIPPED, THE CONTROL [ASSUMPTION; medium; Jordan to correct; revert: none needed, the arm is the control]: no army exists at the build, the realm and its hash are what they were. B22.33 reads `empty` and `mustered`."
+    site:      "Fixtures armies_at_build, read ONLY by `engine/season/boot/realm.py::build_realm` (the closing step), which hands the arm to `harness/army_presets.py::install`"
+    sweep:     ["off (the control: no army, SHIPPED)", "empty (each faction's first waging leader mints an empty army)", "mustered (the preset army, raised and organised)"]
+    unblocks:  "the six army verbs forming in the realm (`recruit`, `form_unit`, `assign_troops`, `disband_unit`, `discharge_troops`, `order_unit`): a person who holds an army record is offered them, and a world with none offers none"
+    cite:      "B22.23. CONTROL and FALSIFIERS: `engine/season/tests/test_vm_mil_c_muster.py::test_armies_at_build_off_holds_no_army_record` and `::test_empty_mints_one_empty_army_per_faction_leader`; the realm content hash at `off` equals the shipped realm's, read before and after."
+    source:    "workplan v16 R04.c4/2, B22.23 (H block H-1281..1300)"
+
+  - id:        H-1284
+    tier:      1
+    hole:      "HOW HARD AN ARMY NOBODY HOLDS FINDS IT TO HOLD TOGETHER. `Fixtures.leaderless_dispersal` (`14_VERBS_MILITARY_C` Edit 6, A-15, A-78; `U3_CONFLICT_LEDGER` C3-L11): the obstacle of the one keyed graded draw `(world_seed, army, \"army.disperse\", season)` an unheld army takes for each season it has stood leaderless, on the one roller and ladder (`world_q._dispersed`). The share that holds is the band's `task_fraction` (Overwhelming and Success all of it, Partial half, Failure none), so the rest of every cohort's men go home, rounded up. The source names the draw, the table and the fixture `swept`, and gives no figure."
+    kind:      "NUMBER"
+    owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.leaderless_dispersal` the one home; READER: `engine/season/queries/world_q.py::_dispersed`, called by `army_read`, the one reader of an army's strength"
+    grade:     "assumption"
+    default:   "0.5 -- SHIPPED [ASSUMPTION; medium; Jordan to correct; revert: None, which disperses nobody]: at the shipped pool a season's draw lands Success or better about three times in four, Partial about one in eight and Failure about one in six, so an army left leaderless for a few seasons is thinned and one left for a year is mostly gone"
+    site:      "Fixtures leaderless_dispersal, read ONLY by `world_q._dispersed` (through `army_read`), once per season an army has been unheld; the next act on the Record writes the read value first"
+    sweep:     ["None (the control: no army disperses)", "0.0", "0.5 (SHIPPED)", "1.0"]
+    unblocks:  "an army whose commander fell thins while nobody takes it up, and a successor who takes up the roll (`record.taken_up`) finds what is left of it"
+    cite:      "B22.22. CONTROL and FALSIFIERS: `engine/season/tests/test_vm_mil_c_muster.py::test_a_leaderless_army_disperses_when_read` (`present_strength` takes several values across seeds with the arm set, one at `None`) and `::test_the_strength_read_twice_is_one_value_and_an_act_writes_it`."
+    source:    "workplan v16 R04.c4/2, B22.22 (H block H-1281..1300)"
+
   - id:        H-1301
     tier:      1
     hole:      "THE ENTRY DRAW'S LEVELS AND BAND MAP (A-68: an unopposed entry onto held land is graded; the ruling names the inputs, not the numbers). One keyed draw `(world_seed, tick, act id, \"entry\")` on the one roller and ladder. POOL, each a named level of `Fixtures.entry_draw_levels`: `strands` 2 per open strife strand naming both factions, `regard` 2 when the holder regards the entrant below zero, `war` 4 when the two are at war; summed through `pool_of` (`pool_add`, `pool_floor`). OBSTACLE, `Fixtures.entry_draw_ob`: `base` 2, `parliament` 1 while `parliament_sits`, `peace` 1 while no war stands. BANDS: Overwhelming and Success read aggression (the entrant occupies), Partial and Failure trespass (he does not). D6's fourth level, the realm's strife (A-85), is not built (it reads nothing until B38). B23.01's own levels file was not in the tree: every level, term and the band map is U5d-LAND D6's reading, Jordan to correct."

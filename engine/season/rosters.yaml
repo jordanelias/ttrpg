@@ -1741,6 +1741,12 @@ rosters:
       marshal:     {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
       # B28.05 (S1-D §2): letting a wrong go is drawn (shape (a): one mark, its factor the band's). Armed as every task row is [ASSUMPTION: the key -- basis: B07.01's rule, every task route carries it until B98].
       forgive:     {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
+      # B22.21, B22.26 (`14_VERBS_MILITARY_C`, `_D`; D-U1-07): the army's seven are drawn on the row's own `capability: command` cell (shape (a): one cell, the band scales or sets what lands). Armed as every task route is.
+      discharge_troops: {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
+      form_unit:       {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
+      assign_troops:   {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
+      disband_unit:    {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
+      order_unit:      {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
 
   # B07.01 (18-A edit 1 item 1, item 5; UNDECIDED (10)): THE `bookkeeping` CLASS -- an act that only records, utters or
   # schedules and changes no one else's body, holding or stores. A row that writes or emits `finding.made` is `contest`
@@ -1767,11 +1773,6 @@ rosters:
       comply:           {why: "`brute: own` -- the man's own going: he moves his own legs and no one else's (B21.57, A-24) [ASSUMPTION: the producer's sentence, 18-A gives none]"}
       petition:         {why: "filing; the addressee's answer is his act"}
       # `give` left this class at B28.02 (S1-B §1): the hand-over is drawn (`contests: "a standing"`), and a row is exactly one class.
-      form_unit:        {why: "a commander records a unit of his own army [ASSUMPTION: the producer's sentence, 18-A gives none]"}
-      assign_troops:    {why: "a commander records an assignment within his own army [ASSUMPTION: the producer's sentence, 18-A gives none]"}
-      disband_unit:     {why: "a commander records the end of a unit of his own army [ASSUMPTION: the producer's sentence, 18-A gives none]"}
-      discharge_troops: {why: "a commander records a discharge from his own army [ASSUMPTION: the producer's sentence, 18-A gives none]"}
-      order_unit:       {why: "a commander records an order to his own unit; the field resolves it [ASSUMPTION: the producer's sentence, 18-A gives none]"}
       # `forgive` left this class at B28.05 (S1-D §2): letting a wrong go is drawn (a `graded_tasks` route), and a row is exactly one class.
       # `tie` left this class at B25.19 (S2D edit 1, U-6): whether the bond takes is drawn (`contests: "a standing"`), and a row is exactly one class.
       knot:             {why: "declined; owned by the Thread lane (A-28, B35): the row writes `Tenure.since` and no effect opens it, so it never forms [ASSUMPTION: B25.19 reads the loader's refusal, `a row that writes ... and is in none of the classes`, and lists the declined `knot` here]"}
@@ -3770,11 +3771,37 @@ rosters:
       ED-IN-0306 phase 2 (Jordan, 2026-10-28: a faction's army is an order-of-battle record the season changes
       from a menu). `loop/effects_army.py` is their one body.
     note: >-
-      THE VERBS THAT CHANGE AN `army` RECORD, a list of verbs. `data/fixtures.py` adds each to `withheld_verbs`:
-      the command (a cohort, a troop type, a count, a unit's name and tactics) is the act's payload, the
-      operand vocabulary is closed at eight and none names it, so no Candidate could carry it and no person forms
-      one. Each must be a `verb_table.yaml` verb (`opening_set` refuses a withheld name the table lacks).
+      THE VERBS THAT CHANGE AN `army` RECORD, a list of verbs. A person who holds an army Record forms each on it
+      (B22.23, B22.27: they left `withheld_verbs`), and the act carries no command: it is the DOCTRINE'S STEP
+      (`armyrecord.step`), drawn on the holder's `command` and stepped by the band. A SPOKEN command (a cohort, a troop
+      type, a count, a unit's name and tactics) is the payload of an act built by hand (`harness/military_menu.py`), the
+      operand vocabulary being closed at eight with none of them. Each must be a `verb_table.yaml` verb.
     values: [recruit, form_unit, assign_troops, order_unit, disband_unit, discharge_troops]
+
+  army_command_keys:
+    source: "B22.21 item 4 (`14_VERBS_MILITARY_C` Edit 5): what a spoken army command names, the keys a payload carries that a doctrine step does not"
+    note: >-
+      THE PAYLOAD KEYS OF A SPOKEN ARMY COMMAND, a list. `data/verbs.py::act_key` and `opportunity_key` add a digest of them to an army verb's key, so a person may give several spoken commands a season
+      (a levy of one cohort and a levy of another are two opportunities); an act that names none is the doctrine's step, ONCE A SEASON (MB R-17's disposition). One list for the six verbs: a key a
+      verb does not read is refused by the module.
+    values: [cohort, troop_type, count, name, role, posture, target, standing_orders, post, officer, depth, width, strategy, commander_post, footing, doctrine]
+
+  army_asks:
+    source: "B22.21, B22.25 (`14_VERBS_MILITARY_C` Edit 4, `_D` Edit 2; G-04 `audits/25_GROUNDING_ENGINE.md`)"
+    note: >-
+      WHICH STEM EACH ARMY VERB IS ASKED OF THE ARMY AT FORMATION, `{verb: stem}`, the stems `data/requires.py::ARMY_STATE_STEMS`. A person forms the verb on an army he holds only unless his OWN ledger says the stem is
+      false of it (`decision/options.py::opening_set`: `person_q.belief_denies`, `belief_contradicts`'s polarity: no belief is no decline) -- a commander who raised the army to its doctrine, and learned it from the Event that
+      said so (`(army, "muster_room:<actor>", False)` on `Event.observed`, deposited to the actor), does not call the levy again, nor form a unit he knows none is wanted. NOT A TYPED CONJUNCT (G-04): a typed
+      clause carries no waiver for a spoken command, which may exceed the doctrine; the effect asks the same stem of a payload-less act (the module's step has nothing to do: `army_state`) and refuses it under
+      `write`. ONE LOADER, `data/verbs.py::ARMY_ASKS`, refused at import for a verb that is no army verb or a stem that is none of `ARMY_STATE_STEMS`.
+      [ASSUMPTION; medium; Jordan to correct; revert: empty `values`, and a payload-less army act is formed every season it is open and refused in the fold]
+    values:
+      recruit: muster_room
+      discharge_troops: surplus
+      form_unit: unformed
+      assign_troops: unassigned
+      disband_unit: understrength
+      order_unit: off_doctrine
 
   cohort_moves:
     source: >-
@@ -6230,17 +6257,17 @@ tables:
     # 0.0); what is no longer lawful is a verb nobody considered.
     uncelled:
       recruit: >-
-        ED-IN-0306 phase 2: NOT CELLED BY THE PRODUCER (`covenant`'s reason, above), and no person forms it (`Fixtures withheld_verbs`): it is a menu command on the army record, whose alignment lean nothing yet reads. It scores 0.0 on every axis. Revert: the seven cells, IN-08's method.
+        ED-IN-0306 phase 2: NOT CELLED BY THE PRODUCER (`covenant`'s reason, above), and a person forms it only on an army he holds (B22.23, B22.27): it is a command on the army record, whose alignment lean nothing yet reads. It scores 0.0 on every axis. Revert: the seven cells, IN-08's method.
       form_unit: >-
-        ED-IN-0306 phase 2: NOT CELLED BY THE PRODUCER (`covenant`'s reason, above), and no person forms it (`Fixtures withheld_verbs`): it is a menu command on the army record, whose alignment lean nothing yet reads. It scores 0.0 on every axis. Revert: the seven cells, IN-08's method.
+        ED-IN-0306 phase 2: NOT CELLED BY THE PRODUCER (`covenant`'s reason, above), and a person forms it only on an army he holds (B22.23, B22.27): it is a command on the army record, whose alignment lean nothing yet reads. It scores 0.0 on every axis. Revert: the seven cells, IN-08's method.
       assign_troops: >-
-        ED-IN-0306 phase 2: NOT CELLED BY THE PRODUCER (`covenant`'s reason, above), and no person forms it (`Fixtures withheld_verbs`): it is a menu command on the army record, whose alignment lean nothing yet reads. It scores 0.0 on every axis. Revert: the seven cells, IN-08's method.
+        ED-IN-0306 phase 2: NOT CELLED BY THE PRODUCER (`covenant`'s reason, above), and a person forms it only on an army he holds (B22.23, B22.27): it is a command on the army record, whose alignment lean nothing yet reads. It scores 0.0 on every axis. Revert: the seven cells, IN-08's method.
       order_unit: >-
-        ED-IN-0306 phase 2: NOT CELLED BY THE PRODUCER (`covenant`'s reason, above), and no person forms it (`Fixtures withheld_verbs`): it is a menu command on the army record, whose alignment lean nothing yet reads. It scores 0.0 on every axis. Revert: the seven cells, IN-08's method.
+        ED-IN-0306 phase 2: NOT CELLED BY THE PRODUCER (`covenant`'s reason, above), and a person forms it only on an army he holds (B22.23, B22.27): it is a command on the army record, whose alignment lean nothing yet reads. It scores 0.0 on every axis. Revert: the seven cells, IN-08's method.
       disband_unit: >-
-        ED-IN-0306 phase 2: NOT CELLED BY THE PRODUCER (`covenant`'s reason, above), and no person forms it (`Fixtures withheld_verbs`): it is a menu command on the army record, whose alignment lean nothing yet reads. It scores 0.0 on every axis. Revert: the seven cells, IN-08's method.
+        ED-IN-0306 phase 2: NOT CELLED BY THE PRODUCER (`covenant`'s reason, above), and a person forms it only on an army he holds (B22.23, B22.27): it is a command on the army record, whose alignment lean nothing yet reads. It scores 0.0 on every axis. Revert: the seven cells, IN-08's method.
       discharge_troops: >-
-        ED-IN-0306 phase 2: NOT CELLED BY THE PRODUCER (`covenant`'s reason, above), and no person forms it (`Fixtures withheld_verbs`): it is a menu command on the army record, whose alignment lean nothing yet reads. It scores 0.0 on every axis. Revert: the seven cells, IN-08's method.
+        ED-IN-0306 phase 2: NOT CELLED BY THE PRODUCER (`covenant`'s reason, above), and a person forms it only on an army he holds (B22.23, B22.27): it is a command on the army record, whose alignment lean nothing yet reads. It scores 0.0 on every axis. Revert: the seven cells, IN-08's method.
       covenant: >-
         v9 IN-12 step 7: NOT CELLED BY THE PRODUCER -- authoring an alignment cell is a judgment the
         build position does not own (the plan's CLAUDE.md §0 note on IN-08's cells), and #453 §9.2

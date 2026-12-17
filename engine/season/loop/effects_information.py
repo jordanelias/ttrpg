@@ -38,7 +38,7 @@ from ..queries.person_q import ABOUT_KEYS, argued_pursuits, attributed_deeds, co
 from ..queries.world_q import (
     occupying_faction, place_seizable_by,
     ARMY, BAN_KIND, DETAIN_KIND, DOCKET_ARRANGEMENT, DOCKET_ARRANGER, DOCKET_CASE, DOCKET_PETITION, DOCKET_RIG, army_of, docketed, docketed_under,
-    occasioned_by, opening_event_of, adjourned_by, case_file_for, case_file_held, faction_holding, filings, faction_of, garrison_sites, new_items_malformed, hold_force, holder_faction_of, issuing_seat, place_of, restrained,
+    occasioned_by, opening_event_of, adjourned_by, case_file_for, case_file_held, faction_holding, filings, faction_of, garrison_sites, new_items_malformed, hold_force, army_read, holder_faction_of, issuing_seat, place_of, restrained,
      siege_pressed_by, side_of, slot_for, tie_live, warrants_for, works_for, works_target, WAR_MOOD,
     CLAIM_MOOD, claim_id, petition_seat, petitioned_seat, plot_held, plot_id, target_seat,
     HOLDS_MOOD, construal,                                 # v12 B25.16: a reading of a writ's terms, the one owner of S2B §2's steps 1-2
@@ -106,11 +106,35 @@ def _eff_create_record(w: "World", a: "Act", res: "Resolution | None" = None) ->
     plan, at = works_target(kind, d.get("subject_matter"))      # (None, None) for any other kind
     if works_for(w, at, plan):
         return NO_CHANGE
-    if kind == "army" and not _army_mintable(w, a.actor, d.get("subject_matter")):
-        return NO_CHANGE
+    if kind == "army":
+        if not _army_mintable(w, a.actor, d.get("subject_matter")):
+            return NO_CHANGE
+        taken = _army_taken_up(w, a)
+        if taken is not None:
+            return taken
     if kind == ORDER_KIND:      # a standing order is minted by `marshal` alone: its closed role / retreat_at sets, its purview conjunct, its withheld arm
         return NO_CHANGE
-    return _mint_document(w, a, kind, d.get("subject_matter"), d.get("rung") or a.actor)
+    return _mint_document(w, a, kind, d.get("subject_matter"), d.get("rung") or a.actor, earns="record.created")
+
+
+def _army_taken_up(w: "World", a: "Act") -> Optional[Change]:
+    """B22.22 (`14_VERBS_MILITARY_C` Edit 6; A-15): A LEADER OF A FACTION WHOSE ARMY STANDS UNHELD TAKES UP ITS ROLL, and mints nothing. The lowest-id `army` Record of his faction that nobody holds (`army_of` counts the held
+    only, which is why `_army_mintable` admitted him) is the one: his `hold` opens on it and `record.taken_up` is what the act earns. THE WRITE-THROUGH: the Record's `subject_matter` is written as
+    `world_q.army_read` says it stands -- the men who went while it was leaderless, through the module's own `discharge` -- before the hold opens, so the next read starts from the written value and adds nothing
+    (the army is held now, and no season is drawn twice). `None` where no unheld army of his faction exists: the act mints, as it did."""
+    faction = a.payload["subject_matter"]["faction"] if isinstance(a.payload, dict) else None
+    unheld = sorted(r.id for r in w.records.values() if r.kind == "army" and isinstance(r.subject_matter, dict)
+                    and r.subject_matter.get("faction") == faction and hold_force(w, r.id) is None)
+    if not unheld:
+        return None
+    rec = w.records[unheld[0]]
+    read = army_read(w, rec)[0]
+    held = _makers_hold(w, a.actor, rec.id)
+
+    def perform() -> None:
+        rec.subject_matter = read
+        w.add_tenure(held)
+    return Change((Subject.edge(held, earns="record.taken_up"), Subject.entity("records", rec.id, earns="record.taken_up")), perform)       # the hold always moves; the Record only where the roll thinned
 
 
 def _army_mintable(w: "World", actor: str, content) -> bool:

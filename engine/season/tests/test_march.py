@@ -1870,7 +1870,7 @@ def test_the_dead_the_captured_and_the_deserted_never_return(monkeypatch):
     w.tick += 1                                   # the window (1) is closed, nobody came back: injured struck, the fled deserted
     holder = world_q.hold_force(w, rec.id).subject
     change = _eff_form_unit(w, Act(id="a_form", actor=holder, verb="form_unit", payload={"subject": rec.id, "name": "extra", "troop_type": "levy"}, via=None))
-    seen = [(o.predicate, o.value) for s in change.subjects for o in s.observed]
+    seen = [(o.predicate, o.value) for s in change.subjects for o in s.observed if o.predicate.startswith(world_q.DESERTED_STEM)]      # B22.25: and the army's state stems, each army Event's own
     assert seen == [(f"{world_q.DESERTED_STEM}wall", 30)], seen
     change.apply()
     row = rec.subject_matter["units"][0]

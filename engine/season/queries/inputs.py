@@ -1636,7 +1636,8 @@ class ArmyCommand:
       * `record` -- the army Record's `subject_matter` (`armyrecord.KEYS`), as the world holds it;
       * `op`     -- `armyrecord.OPS`: recruit, form, assign or order;
       * `args`   -- the command's operands from the act's payload, plus for `recruit` the world's facts it needs
-                    (`weight`, `sites`, `full`). The entry returns the new `subject_matter` dict."""
+                    (`weight`, `sites`, `full`); `band`, a member of the dice engine's `Degree`, where the act was drawn (B22.24); and for a payload-less act the facts its step reads
+                    (`cohorts`, `full`, `others`, `share`, `footing_wanted`). The entry returns the new `subject_matter` dict."""
     record: dict
     op: str
     args: dict
@@ -1662,11 +1663,13 @@ class ArmyOptionsQuery:
       * `cohorts` -- `((cohort id, weight, {site kind: best condition}), ...)`, the cohorts the army's faction may raise
                     (`world_q.raisable_by`);
       * `full`   -- the condition scale (`condition_scale`);
-      * `others` -- every other army Record's `subject_matter` (`world_q.other_army_records`)."""
+      * `others` -- every other army Record's `subject_matter` (`world_q.other_army_records`);
+      * `footing_wanted` -- `war` where the army's faction is at war with any faction, else `peace` (B22.25, `world_q.army_state`): the footing `step('order')` sets."""
     record: dict
     cohorts: tuple
     full: float
     others: tuple
+    footing_wanted: str = 'peace'
 
 
 @dataclass(frozen=True)

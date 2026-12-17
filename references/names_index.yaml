@@ -428,6 +428,7 @@ entries:
   act.riot: {canonical: "rise against a place", category: verb, enforce: warn}
   act.sabotage: {canonical: "sabotage a site", category: verb, enforce: warn}
   act.seize: {canonical: "seize a record or place", category: verb, enforce: warn}
+  act.seize_place: {canonical: "seize a place", category: verb, enforce: warn}
   act.speak: {canonical: "speak at a sitting", category: verb, enforce: warn}
   act.succeed: {canonical: "claim a succession", category: verb, enforce: warn}
   act.surrender: {canonical: "surrender a settlement", category: verb, enforce: warn}
@@ -464,6 +465,10 @@ entries:
   event.army.formed: {canonical: "unit formed", category: event_kind, enforce: warn}
   event.army.ordered: {canonical: "unit ordered", category: event_kind, enforce: warn}
   event.army.recruited: {canonical: "troops recruited", category: event_kind, enforce: warn}
+  event.assign.balked: {canonical: "assignment balked", category: event_kind, enforce: warn}
+  event.order.unheeded: {canonical: "order unheeded", category: event_kind, enforce: warn}
+  event.unit.balked: {canonical: "disbanding balked", category: event_kind, enforce: warn}
+  event.unit.unformed: {canonical: "unit not formed", category: event_kind, enforce: warn}
   event.arrest.made: {canonical: "arrest made", category: event_kind, enforce: warn}
   event.arrest.refused: {canonical: "arrest refused", category: event_kind, enforce: warn}
   event.arrest.resisted: {canonical: "arrest resisted", category: event_kind, enforce: warn}
@@ -536,6 +541,8 @@ entries:
   event.determine.refused: {canonical: "judgment refused", category: event_kind, enforce: warn}
   event.disband_unit.refused: {canonical: "disbanding refused", category: event_kind, enforce: warn}
   event.discharge_troops.refused: {canonical: "discharge refused", category: event_kind, enforce: warn}
+  event.discharge_troops.unauthorized: {canonical: "discharge without authority", category: event_kind, enforce: warn}
+  event.discharge.balked: {canonical: "discharge balked", category: event_kind, enforce: warn}
   event.dispatch.refused: {canonical: "errand refused", category: event_kind, enforce: warn}
   event.dispensation.ignored: {canonical: "a decree that carried no force", category: event_kind, enforce: warn}
   event.dispensation.issued: {canonical: "decree issued", category: event_kind, enforce: warn}
@@ -635,14 +642,15 @@ entries:
   event.raze.refused: {canonical: "razing refused", category: event_kind, enforce: warn}
   event.raze.resisted: {canonical: "razing resisted", category: event_kind, enforce: warn}
   event.record.created: {canonical: "record written", category: event_kind, enforce: warn}
+  event.record.taken_up: {canonical: "army roll taken up", category: event_kind, enforce: warn}
   event.record.destroyed: {canonical: "record destroyed", category: event_kind, enforce: warn}
   event.record.forged: {canonical: "record forged", category: event_kind, enforce: warn}
   event.record.given: {canonical: "record given", category: event_kind, enforce: warn}
   event.record.protested: {canonical: "gift taken over a protest", category: event_kind, enforce: warn}
   event.record.seized: {canonical: "record seized", category: event_kind, enforce: warn}
-  event.record.staged: {canonical: "record moved to its next stage", category: event_kind, enforce: warn}
-  event.recruit.failed: {canonical: "recruiting failed", category: event_kind, enforce: warn}
   event.recruit.refused: {canonical: "recruiting refused", category: event_kind, enforce: warn}
+  event.recruit.unauthorized: {canonical: "recruiting without authority", category: event_kind, enforce: warn}
+  event.levy.shirked: {canonical: "levy shirked", category: event_kind, enforce: warn}
   event.release.refused: {canonical: "release refused", category: event_kind, enforce: warn}
   event.remit.changed: {canonical: "office remit changed", category: event_kind, enforce: warn}
   event.requisition.refused: {canonical: "requisition refused", category: event_kind, enforce: warn}
@@ -677,6 +685,7 @@ entries:
   event.scar.taken: {canonical: "scar taken", category: event_kind, enforce: warn}
   event.scruple.overridden: {canonical: "scruple overridden", category: event_kind, enforce: warn}
   event.seize.refused: {canonical: "seizure refused", category: event_kind, enforce: warn}
+  event.seize.resisted: {canonical: "seizure resisted", category: event_kind, enforce: warn}
   event.seize.unauthorized: {canonical: "seizure without authority", category: event_kind, enforce: warn}
   event.siege.pressed: {canonical: "siege pressed", category: event_kind, enforce: warn}
   event.site.built: {canonical: "site built", category: event_kind, enforce: warn}
@@ -701,7 +710,6 @@ entries:
   event.tend.failed: {canonical: "tending failed", category: event_kind, enforce: warn}
   event.tend.refused: {canonical: "tending refused", category: event_kind, enforce: warn}
   event.tenure.closed: {canonical: "tenure ended", category: event_kind, enforce: warn}
-  event.tenure.graded: {canonical: "tenure graded", category: event_kind, enforce: warn}
   event.tenure.opened: {canonical: "tenure begun", category: event_kind, enforce: warn}
   event.tenure.payload_set: {canonical: "tenure terms set", category: event_kind, enforce: warn}
   event.term.matured: {canonical: "term reached its end", category: event_kind, enforce: warn}
