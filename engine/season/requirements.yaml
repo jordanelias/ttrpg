@@ -858,17 +858,15 @@ rows:
         expects: "seven tests selected, all pass"
         holds: "yes"
         reading:
-          tree: "caacde342474d73311a799a12194e9b514fc6fa1"
-          date: "2026-11-21"
+          tree: "7c628262514c799868c78c11b4c97d3b3b10f33f (tree cf8c3a9b01fd63dca15c5a074a55c17d3eaa742f; main's tip when read; #754, the one commit after it, edits `decision_spread` only)"
+          date: "2026-12-17"
           seed: "per test"
           seasons: "per test"
-          line: "7 passed in 53.87s"
+          line: "7 passed, 4110 deselected in 503.26s"
           control: >-
-            `wa_a_planted_claim` is the test in which a person holding a false belief about a granary declines `transfer` while the world holds the grain;
-            the expression selects no test of effort (`test_a_view_with_no_query_forms_no_effort`); read on the code tree of `072d6f921` (B09.21); B09.99 edits test pin literals and this file only
+            `PYTHONHASHSEED=0`, `-p no:cacheprovider`; seven tests selected (the `expects`), none skipped. The tests read hand-built worlds and `build_realm(0)`, not a played season, except `r07_realm_regard_differs`.
           does_not_show: >-
-            the falsifier of the first name (delete `View.__getattr__`'s refusal, `a_view_raises` must redden) was not run here; seven passing tests are not the whole of
-            imperfect knowledge (R-07.b to .d); run with `-n 2` and `-p no:cacheprovider` added
+            the falsifier of the first name (delete `View.__getattr__`'s refusal) was not run here; seven passing tests are not the whole of imperfect knowledge (R-07.b to .d)
       - id: R-07.b
         text: >-
           two hearers with different claims about one subject read different regard after two realm
@@ -880,20 +878,15 @@ rows:
         expects: "the test passes"
         holds: "yes"
         reading:
-          tree: "9962cb71ae0779c720fff20ce1c1858cd9f86f29"
-          date: "2026-11-23"
+          tree: "7c628262514c799868c78c11b4c97d3b3b10f33f (tree cf8c3a9b01fd63dca15c5a074a55c17d3eaa742f; main's tip when read; #754, the one commit after it, edits `decision_spread` only)"
+          date: "2026-12-17"
           seed: 0
           seasons: 2
-          line: "1 passed in 45.27s"
+          line: "1 passed in 378.91s"
           control: >-
-            the test's own control arm (both gains set to 0, every other fixture shipped) must show
-            no pair differing beyond stance (`out["control"][1] == 0`), and passed; seed and
-            seasons are the test body's (`build_realm(0)`, `populated.run(2, 0, w=w)`), the log
-            holds pytest's closing line only
+            `PYTHONHASHSEED=0`, `-p no:cacheprovider`; the test's own control arm (both gains 0) must show no pair differing beyond stance, and passed. Slower than the 45 s last recorded: the realm's season costs more since the slate and the verbs landed.
           does_not_show: >-
-            one seed; a regard that differs between hearers is not a regard that changes a
-            decision (R-07.d); run with `-p no:cacheprovider` `--timeout=600` and `PYTHONHASHSEED=0`
-            added
+            one seed; a regard that differs between hearers is not a regard that changes a decision (R-07.d)
       - id: R-07.c
         text: >-
           a fought field writes the losers' stance: `aperture 1 s`, s = 0 to 2, `field.won +
@@ -901,20 +894,19 @@ rows:
           side, `field.unopposed` printed beside `[ASSUMPTION; medium; Jordan to correct]`. Last
           recorded: count 0 / not read / 1 at seeds 0 / 1 / 2 (before B01); receipt unread. Moved
           by B01 (re-pins every realm), then B19, B20, B22; the read is `IS-A-06`'s block
-        argv: ["python", "-m", "engine.season.harness.aperture", "1", "--seeds", "0", "1", "2"]
-        expects: "`field.won + field.lost` above 0 at seeds 0-2, the losing side's `Person.stance` receipt quoted, `field.unopposed` beside"
-        holds: "unread"
+        argv: ["python", "-m", "engine.season.harness.aperture", "4", "--seeds", "0", "1", "2"]
+        expects: "`field.won + field.lost` above 0 in at least 2 of 3 seeds at 4 seasons (S-R07.01), `field.unopposed` beside, the losing side's `Person.stance` receipt quoted"
+        holds: "no"
         reading:
-          tree: "0e95c7a86 (B20.23, the last item commit before B20.99; read with B20.99's record edits in the working tree); the before-reading on 6a0af8592 (the in-flight row's `open`; a detached worktree)"
-          date: "2026-12-12"
-          seed: "0, 1, 2"
-          seasons: 1
-          line: >-
-            `aperture 1 s`: `field.won` + `field.lost` 0 at seeds 0, 1, 2, `field.unopposed` 0 beside, no `Person.stance` receipt on a losing side (no field fought); at two seasons seed 2 reads `field.unopposed` 1 and won + lost 0
+          tree: "7c628262514c799868c78c11b4c97d3b3b10f33f (tree cf8c3a9b01fd63dca15c5a074a55c17d3eaa742f; main's tip when read; #754, the one commit after it, edits `decision_spread` only)"
+          date: "2026-12-17"
+          seed: 0, 1, 2
+          seasons: 4
+          line: "`aperture 4 --seeds 0 1 2`: FOUGHT FIELDS won+lost+drawn 9 | 4 | 3 at seeds 0 | 1 | 2 (`field.unopposed` 10 | 8 | 17 beside), against 1 | 0 | 0 on T0.obs's base reading (b86d9e0bd); stance receipts on the losing side 0 | 0 | 0"
           control: >-
-            as c4: `aperture 2 s` byte-identical to 6a0af8592's; the played field's hash moved at B20.23. The receipt that `_eff_march` writes is read by `test_a_won_field_eases_one_grudge_off_each_winner` (B20.14) on a planted field, not in the realm
+            the aperture CONTROL arm read `content_hash EQUAL` at every seed (acts 953 | 929 | 926; T0.obs's base read 1867 | 1889 | 1879: the slate repair `R08.in` and the verb tracks since moved the act count, not this reading). The base reading is the control for the field count. A 1-season `aperture 1 --seeds 0 1 2` on the same tip read fought 5 | 0 | 3, stance receipts 0 | 0 | 0 (the line this conjunct held before)
           does_not_show: >-
-            a fought field in computed play (B22's close carries "above 0"); `holds` stays `unread` (A-114)
+            the loser's regard toward the victor: the counter `aperture.py:633` still counts `Receipt.field == 'stance'`, and R-07.c's receipt is labelled `body`, so the stance count reads 0 whether or not a loser's regard moved; `harness.regard.parts_between` is called by `snapshot` only (the counter was not rewired by R07.ch, as its docstring said it would be), so the loser's regard toward the victor is NOT observed here. The fought field exists (3 of 3 seeds) but a defender strength deposit and restore are not built (R04.c4/2 stopped on B22.37, B22.11 and B22.12: a siege has no draw), so the fields that are fought are the unopposed-adjacent field-march kind, not a sieged defender's. `holds` reads `no` for the receipt clause; the field-count clause holds
       - id: R-07.d
         text: >-
           a feeling, attitude or relationship changes a decision: a planted regard changes the top
@@ -923,25 +915,17 @@ rows:
           `IS-A-05` (`U4` G-4 row 10), in B10
         argv: ["python", "-m", "pytest", "engine/season/tests/test_realm_requirements.py", "-q", "-k", "r07"]
         expects: "a planted regard changes the top candidate at least once in seeds 0-2; the unplanted seed is equal"
-        holds: "unread"
+        holds: "no"
         reading:
-          tree: "9962cb71ae0779c720fff20ce1c1858cd9f86f29"
-          date: "2026-11-23"
-          seed: "0, 1, 2"
+          tree: "71d15f1e02f87330d8f4189eb22e1dd68e67656a (tree 76d1e3169172702a3d04d42df22b9362a4ab2451; main's tip)"
+          date: "2026-12-17"
+          seed: 0, 1, 2
           seasons: 0
-          line: "1 passed, 12 deselected in 3.54s"
+          line: "1 failed, 12 deselected in 13.38s: `test_r07_a_planted_regard_changes_what_a_person_ranks_first` asserts `changed` and reads `[]`: no seed's top candidate about the planted subject moved when a grudge toward him was written"
           control: >-
-            the test (`test_r07_a_planted_regard_changes_what_a_person_ranks_first`) reads each seed's built
-            realm: the unplanted world ranks the first holder of a person-subject candidate equal on a
-            second read, a row toward a person he holds no candidate about moves nothing, and a grudge
-            at the row type's bound toward the subject moves the top candidate about him in at least one
-            of the three seeds (`assert changed`, `checked >= len(SEEDS)`); the log holds pytest's
-            closing line only (`PYTHONHASHSEED=0`, `-p no:cacheprovider`)
+            `PYTHONHASHSEED=0`, `-p no:cacheprovider`. The same test PASSED at the merge of #710 (382b7dae) and read FAILED at #751's merge (86760467) and after, on the first-parent merges of other tracks between those two (`git log --first-parent 382b7dae..86760467`; a bisect to one PR was not made); the slice's own merges (#702, #700, #704, #696, #730, #710) all read it passing at the merge and at its parent. The red is on main (named by the coordinator, 2026-12-17, with the other `decision_spread`-threshold tests). It is the OUTCOME of a regression in the row's claim, not of S-R07's work, and the row reads `no` until it is repaired
           does_not_show: >-
-            a played season (the realm is built, not run); which of the three seeds moved (the test
-            asserts a non-empty set and prints none); a changed top is a changed ranking of one person
-            on one question, not a changed act in play (R-08.c); `holds` stays `unread` (A-114: the
-            batch writes the reading, not the status)
+            a played season (the realm is built, not run); which seed moved, and whether the top candidate is absent or equal
     blocks: [IN-38]
     # spent/removed ids (v9 `_part2`, `blocks:` traces): W-F spent (A-12, IN-18 G1); W27: `17` landed, IN-38 remains
 

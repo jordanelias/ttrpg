@@ -178,7 +178,7 @@ The GO tracks in `valoria-game` (`R04.c1g`, `R09.kernel`) are outside this order
 | `loop/effects_information.py::_eff_give` | `R04.c3/1` (B28.02), then `R04.c4w` (B23.17) | one function; free |
 | `loop/effects_information.py::_eff_open_case` | `R04.c3j/2` (B27.33), then `R04.c3/3` (B28.33) | one function; free |
 | `loop/effects_information.py::_take_hold` | `R04.c4w` (B23.02), then `R04.c4/2` (B23.14) | one function; free |
-| `queries/person_q.py::_bond` | `R04.c2` (B37p.02), then `R07.ch` (S-R07.02) | one function; free |
+| `queries/person_q.py::_bond` | `R04.c2` (B37p.02; S-R07.02's edit was not built, §11 C8) | one function; free |
 | `queries/person_q.py::deeds_judged` | `R04.c3/1` (B28.05), then `R04.c3j/2` (B27.29) | one function; free |
 | `queries/person_q.py::legitimacy` | `R04.c2` (B32.07), then `R04.c3j/2` (B33.51) | one function; free |
 | `queries/world_q.py::field_defender` | `R04.c4/1` (B22.29), then `R04.c4w` (B23.10) | one function; **fixed** |
@@ -274,7 +274,6 @@ A track is named for the requirement most of its rows serve. A row on another tr
 | **R-04** Strategic and management actions at differing scales | partial (R-04.b, .c3 `yes`; R-04.a, .c2 `no`; R-04.c1, .c4 to .c7 `unread`). | `R04.c2d` (IN), `R04.c3` (SC), `R04.c3j` (SC), `R04.c2` (FA), `R04.c4w` (FA), `R04.c4` (MB), `R04.c5g` (MB), `R04.c5` (PC), `R04.c7` (FI), `R04.c6` (SE), `R04.c1` (GO), `R04.c1g` (GO) | B36.07 (`R01.readers`) | R04.c2d | `R01.readers`, `R04.c1/1`, `R04.c2`, `R04.c2d/1`, `R04.c3/1`, `R04.c3j/1`, `R04.c4/1`, `R04.c6/1`, `R04.c7`, `R04.c1/2`, `R04.c3/2`, `R04.c3j/2`, `R04.c4w`, `R04.c5`, `R04.c5g`, `R04.c6/2`, `R04.c2d/2`, `R04.c3/3`, `R04.c4/2` |
 | **R-05** All verbs must be built out | not met (R-05.a, .b, .c `unread`; built out reads 20, 18, 23 of 72 at seeds 0, 1, 2 at two seasons and 23, 19, 24 at four, on merged `main`; R-05.a's `corpus_run --seasons 2` ran to exit 0 in 23 min 35 s on the branch tree on 2026-12-15, its output not compared with the conjunct's `expects`; no earlier run of it had finished). | `R05.del` (IN), `R05.thread` (WR) HELD | B38.71 (`R01.era`) | R05.del | `R05.del/1`, `R01.era/3` |
 | **R-06** Characters robustly built: goals, ambitions, convictions, moral values | partial (R-06.a `no`; .b, .c `unread`; .d, .e `yes`). | `R06.ch` (IN) | B38.01, B38.02 (`T0.obs`); B98.14 (`R02.ch`); B39.37 (`R04.c1`) | R06.ch | `T0.obs`, `R02.ch`, `R04.c1/1`, `R06.ch` |
-| **R-07** Memories, feelings, attitudes, relationships; only imperfect knowledge | partial (R-07.a, .b `yes`; .c, .d `unread`). | `R07.ch` (IN), `R07.fi` (FI) | B32.33, B37p.01, B37p.02 (`R04.c2`); B23.18 (`R04.c4w`) | R07.ch | `R04.c2`, `R04.c3j/1`, `R07.fi`, `R04.c4w`, `R07.ch`, `R04.c4/2` |
 | **R-08** Decisions not omniscient and not perfectly rational | partial (R-08.a `unread`; .b, .c `yes`). | `R08.in` (IN) | — | R08.in | `R08.in/1`, `R08.in/2` |
 | **R-09** Chains of events within a scene are probabilistic | partial (R-09.a, .c, .d, .e `yes`; .b `unread`). | `R09.engine` (IN), `R09.mb` (MB), `R09.kernel` (GO) | — | R09.engine | `R09.engine`, `R09.mb` |
 
@@ -290,7 +289,6 @@ THE COUNT (§8) reads all nine after the last close commit. The trunk (§4.2) fe
 | IN | `R03.in` | a season's scenes go to what matters | R-03 | 4 | 1 | MOVER | 2 |
 | IN | `R04.c2d` | bodies: death, illness, mending | R-04 | 14 | 2 | MOVER | 1 to 3 |
 | IN | `R06.ch` | character: a person holds what he stands for and refuses what he holds wrong | R-06 | 11 | 1 | MOVER | 1 |
-| IN | `R07.ch` | regard moves for reasons a reader can name | R-07 | 9 | 1 | MOVER | 2 |
 | IN | `R05.del` | dead settings, fields and code leave | R-05 | 7 (1) | 2 | MOVER | 1 |
 | IN | `R09.engine` | the draw kernel as data | R-09 | 2 | 1 | EQUAL | 0 |
 | WR | `T0.obs` | trunk: the readers falsifiers count with, and the base reading | every lane (trunk) | 9 | 1 | EQUAL | 0 |
@@ -308,7 +306,6 @@ THE COUNT (§8) reads all nine after the last close commit. The trunk (§4.2) fe
 | MB | `R04.c5g` | the squad grid: a squad fights on the field's grid | R-04 | 7 | 1 | MOVER | 2 |
 | PC | `R04.c5` | the duel: a challenged man fights | R-04 | 19 | 1 | MOVER | 2 |
 | FI | `R04.c7` | inquiry: an inquiry ends | R-04 | 23 | 1 | MOVER | 1 |
-| FI | `R07.fi` | knowledge stays imperfect: tellers choose, notices are drawn | R-07 | 7 | 1 | MOVER | 1 |
 | SE | `R04.c6` | settlements: grain moves to a short town or people thin | R-04 | 32 | 2 | MOVER | 1 to 2 |
 | GO | `R04.c1` | the seat: a player at a seat changes others' seasons and can read how | R-04 | 21 | 2 | EQUAL | 1 to 2 |
 | GO | `R04.c1g` | the Godot seat (in `valoria-game`) | R-04 | 1 | 1 | n/a | other repository |
@@ -333,7 +330,6 @@ The controlling objective (Jordan, 2026-12-15, relayed: *"plan needs to maximize
 | `R01.era/1` | `R01.era/2` | same track, in order |
 | `R01.era/1` | `R01.motion/1` | B51.01 needs B38.57; B51.04 needs B38.04; B51.06 needs B38.59 (+1) |
 | `R01.era/1` | `R04.c1/2` | B38.75 needs B38.04; B38.75 needs B38.05; B38.75 needs B38.58 (+5) |
-| `R01.era/1` | `R07.ch` | B38.07 needs B38.04 |
 | `R01.era/2` | `R01.era/3` | same track, in order |
 | `R01.era/2` | `R01.motion/2` | B51.05 needs B11F2.07 |
 | `R01.motion/1` | `R01.motion/2` | B51.05 needs B21s.04; B51.05 needs B51.04; B51.05 needs B51.06 (+5) |
@@ -508,9 +504,6 @@ These order a reading, not a merge (§1.1). **Every realm line in this plan is r
 |---|---|---|
 | B38.03 (`R06.ch`) | B11F2.03 (`R01.era/2`) | its gate step 2 reads the span column against CR-97's control (CHALLENGE I6) |
 | B38.03 (`R06.ch`) | B11F2.06 (`R01.era/2`) | CR-99's strife guard, read with the same gate |
-| B98.48 (`R07.ch`) | S-R04.c3.01 (`R04.c3j/1`) | no sentence is pronounced until a matter is docketed |
-| S-R07.01 (`R07.ch`) | B23.18 (`R04.c4w`) | R-07.c reads a fought field with the loser's write |
-| S-R07.01 (`R07.ch`) | B22.29 (`R04.c4/1`) | R-07.c reads a fought field |
 | B38.59 (`R01.era/1`) | B98.29 (`R04.c6/2`) | `dearth` has no emitter until the year's spell is drawn |
 | B51.52 (`R01.motion/1`) | B32.01 (`R04.c3/3`) | a design file; "through Batch B38"; it reads the registry once merged |
 | B51.52 (`R01.motion/1`) | B32.02 (`R04.c3/3`) | a design file; "through Batch B38"; it reads the registry once merged |
@@ -713,8 +706,8 @@ Landed by the adopting commit (§12 item 1). ED blocks of ten from each lane's `
 | R01.motion | WR | WR-0036..0045 | H-1141..1160 | | R05.thread | WR | WR-0046..0055 (reserved, unused while HELD) | H-1381..1400 (reserved) |
 | R02.ch | IN | IN-0422..0431 | H-1161..1180 | | R05.del | IN | IN-0452..0461 | H-1401..1420 |
 | R03.in | IN | IN-0432..0441 | H-1181..1200 | | R06.ch | IN | IN-0462..0471 | H-1421..1440 |
-| R04.c1 | GO | GO-0011..0020 | H-1201..1220 | | R07.ch | IN | IN-0472..0481 | H-1441..1460 |
-| R04.c1g | GO | GO-0021..0030 | none (other repository) | | R07.fi | FI | FI-0026..0035 | H-1461..1480 |
+| R04.c1 | GO | GO-0011..0020 | H-1201..1220 | | | | | |
+| R04.c1g | GO | GO-0021..0030 | none (other repository) | | | | | |
 | R04.c2 | FA | FA-0060..0069 | H-1221..1240 | | R08.in | IN | IN-0482..0491, FA-0059 | H-1481..1500 |
 | R04.c2d | IN | IN-0442..0451 | H-1241..1260 | | R09.engine | IN | IN-0492..0501 | H-1501..1520 |
 | R04.c3 | SC | SC-0067..0076 | H-1261..1280 | | R09.mb | MB | MB-0115..0124 | H-1521..1540 |
