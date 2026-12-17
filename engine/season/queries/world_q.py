@@ -107,8 +107,8 @@ from .person_q import _KIND_STRATA, deed_doers, stance_toward   # `stance_toward
 from ..data.verbs import DEED_KINDS, EVENT_KINDS, VERB_CAPABILITY, VOCATION_SOURCED
 from .person_q import PAIRED_KINDS, opinion
 from ..state.attribution import (  # noqa: F401 -- re-exported
-    a_stage_unmatured, anchor_of, causing_act, event_by_id, matured_terms)
-from ..state.carriers import Person, Proposition, Question, Said, Site, Tenure, in_custody
+    a_stage_unmatured, anchor_of, causing_act, covers_on, event_by_id, matured_terms)
+from ..state.carriers import Claim, Person, Proposition, Question, Said, Site, Tenure, in_custody
 # ⚠ `parent_of` AND `descendants` ARE RE-EXPORTED, NOT DEFINED HERE. The write gate's F3 clause needs
 # both -- ruling (3)'s parent rung and ruling (4)'s purview subtree -- and the gate is in `state/`,
 # which may not import this module. These names are the same function objects as `state/containment`'s.
@@ -5769,6 +5769,35 @@ def places_named(w: World, p: Person, named: Optional[frozenset] = None) -> tupl
         return ()
     under = {r for h in homes for r in ancestry(w, h)}
     return tuple(sorted(r for r in cands if r not in under))
+
+
+def is_hidden(w: World, rung: str) -> bool:
+    """B12c.10 (`IS-B3-SE-06` (4), `proposals/v12_B11_finding_what_is_hidden.md`): IS THIS RUNG A HIDDEN PLACE -- one of `World.hidden_places`, the authored datum. The ONE reader of it."""
+    return rung in w.hidden_places
+
+
+def hidden_unnamed(w: World, rung: str, p: Person) -> tuple:
+    """THE HIDDEN RUNGS BELOW `rung` THAT NO CLAIM IN `p`'S OWN LEDGER NAMES, sorted -- what a search of `rung` can find for him (B12c.10, (6), (9)). `()` where nothing is hidden anywhere
+    (the control, one empty-set test) or where he holds a claim naming each: a place found once is not found again. Reads `p`'s own ledger only (`ledger_names`)."""
+    if not w.hidden_places:
+        return ()
+    named = ledger_names(p.ledger)
+    return tuple(sorted(h for h in w.hidden_places if h != rung and h not in named and rung in ancestry(w, h)))
+
+
+def withheld_from(w: World, p: Person, c: Claim) -> bool:
+    """B12c.10 (`IS-B3-SE-06` (4)): IS THIS DEPOSIT WITHHELD FROM `p` -- a claim naming a hidden rung (its SUBJECT is one), reaching a person by a witness channel, who holds no claim
+    naming it, does not stand in it or below it, and does not keep it (a live `hold` on the rung, or a cover on it). A keeper's `tell` is the intended leak and is not withheld: a told
+    claim carries a `chain`. The check reads both sides, every channel that deposits and the person who would hold it, at the one gated deposit (`loop/witness.py::_deposit`)."""
+    h = c.subject
+    if h not in w.hidden_places or c.chain:
+        return False
+    if any(x.subject == h for x in p.ledger) or any(t.kind == "hold" and t.live and t.object == h for t in p.tenures):
+        return False
+    here = place_of(w, p.id)
+    if here is not None and h in ancestry(w, here):
+        return False
+    return not any(holder == p.id for holder, _rec in covers_on(w, h))
 
 
 def is_field_kind(w: World, rung: str) -> bool:

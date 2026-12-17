@@ -44,7 +44,7 @@ from ..data.verbs import EVENT_KINDS
 # only when `regime_gain` is not 0, so the control reads nothing new. Kept on the WITNESS side, not in
 # `decision/` (`refracted_confidence` takes no world-derived number: `decision/` stays an island, AX-2).
 # CONVENTION, no scan reads this step's person reads; AX-7's governors are widened by hunk H-L0-11.
-from ..epistemic import (SEEN_PREDICATE, _public_edge_ends, act_refs, changes_only_held_claims,
+from ..epistemic import (RUNG_EXISTS, SEEN_PREDICATE, found_places, _public_edge_ends, act_refs, changes_only_held_claims,
                          claim_subjects, deposit_anchor, deposit_holder_on, held_claim_ids, hold_holder_news, holds_trail, live_channels,
                          non_anchor_subjects, notice, notice_on, observers_for, seen_of, seen_showing, seen_subject)
 from ..queries import cache, world_q
@@ -472,6 +472,19 @@ def _found_claims(self, w, e: Event, claim_rule: str, conf, mode: str, gain, cfx
                          if refracting else c)
 
 
+def _found_place_claims(self, w, e: Event, conf):
+    """B12c.10 (`IS-B3-SE-06` (2); design (9)): THE CLAIMS A SEARCH OF A RUNG DEPOSITS -- `(finder, Claim)` per hidden rung it names (`epistemic.found_places`), `(rung, exists:Rung, 1)` into
+    the finder's OWN ledger, at the ordinary confidence and the found channel's source (`FOUND_CHANNEL`, as `_found_claims`): his known-places entry IS that claim (no second store), so
+    `places_named` names the rung from his next deliberation. Beside `_found_claims` and keyed on no band: a hidden place is a rung, not an Event, so no `finding_terms` row masks it."""
+    got = found_places(w, e)
+    if got is None:
+        return
+    finder, rungs = got
+    src = CHANNEL_CLAIM_SOURCE[FOUND_CHANNEL]
+    for r in rungs:
+        yield finder, Claim(H(w.world_seed, w.tick, finder.id, f"found_place:{e.id}:{r}"), finder.id, r, RUNG_EXISTS, 1, w.tick, src, conf, "own", self.lap, doer=None)
+
+
 def _sitting_claims(self, w, e: Event, conf: int) -> list:
     """B24p.22 (V2 p2 §J; p4 §K B2, B4, B21, C1, C4): WHAT A SITTING SHOWED, DEPOSITED WITH THOSE WHO SAW IT -- `[(person, Claim), ...]`, each into the holder's
     OWN ledger (the caller's `_deposit`), read from the Event's `ending` alone (`world_q.ending_beats`, `ending_sitting`, `ending_card`, `ending_arrangement`):
@@ -840,11 +853,15 @@ def witness(self, token: Token, events: list[Event]) -> int:
             w.write("claim_ledger", token, _evict,
                     record_kind="Person", fieldname="claim_ledger", driver="Event")
 
-    def _deposit(p, c, e, also=()) -> None:
+    def _deposit(p, c, e, also=(), found=False) -> None:
         """THE ONE GATED DEPOSIT: `c` into `p`'s own ledger, emitting `claim.deposited` caused by the
         witnessed Event `e` (and by `also`, a found deposit's trail Event), traced and counted. Every
-        deposit below -- event-kind, observation, `seen`, content, told, found -- ends here."""
+        deposit below -- event-kind, observation, `seen`, content, told, found -- ends here.
+        B12c.10 (`IS-B3-SE-06` (4)): a claim naming a HIDDEN rung is withheld from a person with no right to it (`world_q.withheld_from`: every channel that deposits ends here, so
+        this is the one place the withholding is read); a `found` deposit is the finder's own and is never withheld, and a told claim (it carries a `chain`) is the keeper's intended leak."""
         nonlocal deposits
+        if not found and w.hidden_places and world_q.withheld_from(w, p, c):
+            return
         w.write("claim_ledger", token, lambda: p.ledger.append(c),
                 record_kind="Person", fieldname="claim_ledger", driver="Event",
                 emits="claim.deposited", subject=c.id, causes=[e.id, *also],
@@ -1380,6 +1397,13 @@ def witness(self, token: Token, events: list[Event]) -> int:
         for e in events:
             for p, f, c in _found_claims(self, w, e, claim_rule, conf, mode, gain, cfx):
                 _deposit(p, c, e, also=(f.id,))
+                _cap(p)
+    # B12c.10 (`IS-B3-SE-06`): THE SEVENTH DEPOSIT -- THE HIDDEN PLACES A SEARCH NAMED, INTO THE FINDER'S OWN LEDGER, after the found deposit and for the same reason. With no hidden place
+    # authored (`World.hidden_places` empty, the control) `found_places` answers `None` at its first test and nothing is deposited.
+    if w.hidden_places:
+        for e in events:
+            for p, c in _found_place_claims(self, w, e, conf):
+                _deposit(p, c, e, found=True)
                 _cap(p)
     w._in_parallel_map = False
     # S9.3/S28: WITNESS NEVER TOUCHES A BELIEF. Nothing above writes `pursuits` -- its row

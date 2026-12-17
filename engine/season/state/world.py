@@ -701,6 +701,11 @@ class World:
         # column declares passes `event_kinds=EVENT_KINDS | {...}` here.
         self.log = EventLog(self.gate, event_kinds, lambda: self.acts.ids(), self._on_logged)
         self.dates: dict[str, dict] = {}
+        # B12c.10 (`IS-B3-SE-06`, `proposals/v12_B11_finding_what_is_hidden.md` (4)): THE RUNGS NOBODY HAS BEEN TOLD OF EXCEPT THEIR KEEPERS -- a rung id, authored content (the content item
+        # fills it at build from a `hidden:` key; none is authored yet, so it is empty and every reader below is the control). A hidden place is a WITHHELD CLAIM, not a `Rung` field (`04`
+        # bars a social aggregate there): this set only names which rung the channels withhold and which a `surveil` can find (`queries/world_q.py::is_hidden`). Authored once, never
+        # written in play, so it is not game state and not in `_STATE_COLLECTIONS`.
+        self.hidden_places: frozenset = frozenset()
         # B37p.03 (CP-T10-07, AM-F-02): WHAT EACH DEAD MAN LEFT, `{dead id: {"tick": t, "objects": (sorted ids)}}` -- the objects of his live `hold`s
         # whose class is in `rosters.yaml: estate_object_kinds`, recorded by `remove_person` before his own edges leave (they leave with him). A NEW OWNER:
         # no other store keeps which objects a dead man held. Written once per death and only where he held one, never cleared, never rewritten;

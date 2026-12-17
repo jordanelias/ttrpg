@@ -195,6 +195,22 @@ def live_cover(w, actor: Optional[str]) -> Optional[str]:
     return min(found) if found else None
 
 
+def covers_on(w, rung: str) -> list:
+    """B12c.10 (`IS-B3-SE-06` (6)): THE LIVE COVERS ON A RUNG -- `live_cover`'s three conditions with the rung in place of the holder: a held `cover` Record whose one key (`COVER_KEY`,
+    `terms`) names `rung`, with a stage unmatured. `[(holder, Record), ...]` in Record-id order, `[]` where none. A cover is held by whoever keeps the place; `live_cover` reads a
+    person's own tenures, this reads the covers' own Records (few) and asks who holds each, so no person scan runs for a rung nobody conceals."""
+    out = []
+    for rid in sorted(w.records):
+        rec = w.records[rid]
+        if rec.kind != COVER_KIND:
+            continue
+        sm = rec.subject_matter if isinstance(rec.subject_matter, dict) else {}
+        if sm.get(COVER_KEY) != rung or not a_stage_unmatured(w, rec):
+            continue
+        out.extend((t.subject, rec) for t in w.tenures if t.kind == "hold" and t.live and t.object == rid)
+    return out
+
+
 def a_stage_unmatured(w, rec) -> bool:
     """IS SOME DECLARED STAGE OF `rec` NOT YET RIPENED? -- `matured_terms`' count against the stage list,
     the log being the ruled carrier of *how many have ripened* (`matured_terms`' docstring). A Record
