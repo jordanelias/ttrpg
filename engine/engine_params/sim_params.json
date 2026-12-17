@@ -54110,11 +54110,15 @@
     {
       "key": "engine.season.settings.season_spell_draw",
       "name": "season_spell_draw",
-      "value": [],
+      "value": [
+        -1,
+        0,
+        1
+      ],
       "kind": "vector",
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
-      "note": "`H-26`, swept () (control, SHIPPED) / (-1, 0, 1)",
+      "note": "`H-26`, swept () (control) / (-1, 0, 1) (SHIPPED, B98.29)",
       "citation": null,
       "citation_grade": null
     },

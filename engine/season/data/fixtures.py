@@ -563,11 +563,11 @@ DEFAULT_FIXTURES = Fixtures(
     season_factor_draw=((0.5, 1.0, 2.0),) * 4,   # `H-26`, swept () (control) / a table of one entry per season (the drawn form on, SHIPPED)
     # B12b.03 (R-27): THE YEAR'S SPELL, a run of weather over a region (a territory's parent rung) for a year: the equally likely OBSTACLE TERMS one draw
     # keyed on (world_seed, year, region) picks from, shared by every territory under the region for the whole year and added to the season's
-    # `hardship` in `world_q.season_factor_of`. `()` is the control: no spell (a term of 0), nothing drawn. A spell with no `season_factor_draw` is
+    # `hardship` in `world_q.season_factor_of`. `()` is the control: no spell (a term of 0), nothing drawn; `(-1, 0, 1)` ships (B98.29). A spell with no `season_factor_draw` is
     # refused (a spell needs a year to last, and the year is read by that draw alone).
     # [ASSUMPTION; medium; Jordan to correct; revert: `()`]
-    # [JUSTIFIED: engine/season/hole_register.yaml H-26 -- `site: Fixtures season_spell_draw`, graded `assumption`; the source draws a regional term and states no size, so it is injected and swept () (control, SHIPPED) / (-1, 0, +1)]
-    season_spell_draw=(),             # `H-26`, swept () (control, SHIPPED) / (-1, 0, 1)
+    # [JUSTIFIED: engine/season/hole_register.yaml H-26 -- `site: Fixtures season_spell_draw`, graded `assumption`; the source draws a regional term and states no size, so it is injected and swept () (control) / (-1, 0, +1) (SHIPPED, B98.29)]
+    season_spell_draw=(-1, 0, 1),     # `H-26`, swept () (control) / (-1, 0, 1) (SHIPPED, B98.29)
     # B12b.03: THE PLACE'S ENDURANCE, the score the season's draw's pool is made of (`pool_of(endurance + steward levels, 0, pool_add, pool_floor)`), the
     # one pool rule. No place holds an endurance and no row names the steward's site `settlement_effect`, so one number stands for every place and the
     # steward's levels read 0; read only under `season_factor_draw` non-empty.

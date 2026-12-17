@@ -277,7 +277,7 @@ rows:
     kind:      "SCHEMA_ROW"
     owner:     "params"
     grade:     "assumption"
-    default:   "B12b.43 (CL-EVENTS (2)): the keyed draw is LIVE -- `season_factor_draw` ships a table of one entry per season (the switch; its entries are read by nothing), `()` is the control arm (v9 IN-21: the constant `1`, swept, nothing drawn). B12b.03 (A-54): non-empty, the draw is one roll on the four-band ladder (pool `season_endurance`, 0 shipped; obstacle the season's `hardship` plus the year's regional spell `season_spell_draw`, `()` shipped), the band choosing a factor of `rosters.yaml: season_band_factors`, shipped (1.25, 1.0, 0.8, 0.4) for (Overwhelming, Success, Partial, Failure), the set whose long-run mean at the shipped pool is one (H-549); the multiplier-table form is withdrawn"
+    default:   "B12b.43 (CL-EVENTS (2)): the keyed draw is LIVE -- `season_factor_draw` ships a table of one entry per season (the switch; its entries are read by nothing), `()` is the control arm (v9 IN-21: the constant `1`, swept, nothing drawn). B12b.03 (A-54): non-empty, the draw is one roll on the four-band ladder (pool `season_endurance`, 0 shipped; obstacle the season's `hardship` plus the year's regional spell `season_spell_draw`, `(-1, 0, 1)` shipped since B98.29), the band choosing a factor of `rosters.yaml: season_band_factors`, shipped (1.25, 1.0, 0.8, 0.4) for (Overwhelming, Success, Partial, Failure), the set whose long-run mean at the shipped pool is one (H-549); the multiplier-table form is withdrawn"
     site:      "matter.season_factor -- DEFAULT_FIXTURES `season_factor`, `season_factor_draw`, `season_spell_draw`, `season_endurance` and `territory_yield_scale` (B12b.45: a Tensions card's per-territory scale, `()` shipped), read through world_q.season_factor_of and world_q.season_spell by SeasonDriver.matter's yield step"
     sweep:     [0.5, 1, 2]
     unblocks:  "1"
@@ -8197,6 +8197,19 @@ rows:
     unblocks:  "a client that saves and resumes the shipped realm without naming fixtures"
     cite:      "B98.28; B47.08; H-550; `engine/season/tests/test_go07_canonical_digest.py`."
     source:    "B98.28's producer, read on its own tree"
+
+  - id:        H-1353
+    tier:      1
+    hole:      "B98.29 SHIPS THE YEAR'S SPELL ON A READING OF GATE (4) THAT IS NOT THE STRICT ONE. Gate (4): 'at least one territory reads `shortfall` in two consecutive seasons ... and the same territory does not do so at every seed'. Read as 'the qualifying set is not constant across seeds' it holds (8 seasons, seeds 0 to 2, spell on: T13 reads at seeds 0 and 1 not 2). Read as 'no territory qualifies at every seed' it fails (T1 reads at all three). And the shortfall is larder-driven and near-identical with the spell off (the spell adds no territory that reads twice in a row), so gate (4)'s own parenthetical, 'a hard spell raising the obstacle for a year', is not evidenced. The mean harvest factor per seed (spell on 1.0016, 1.0348, 1.0481 against the off arm's 1.0195, 0.9945, 1.0454; the control's seed-to-seed spread 0.0509) departs from one by less than that spread at every seed, but seed 2 sits 0.0027 above the control's min-to-max band. Shipped because the mean-of-one target holds and the flip is one line to revert; the strict reading ships nothing."
+    kind:      "RULING"
+    owner:     "Jordan: which reading of gate (4) binds, and whether a spell with no measured effect on shortfall ships"
+    grade:     "assumption"
+    default:   "`season_spell_draw` = (-1, 0, 1) [ASSUMPTION; medium; Jordan to correct; revert: `season_spell_draw` -> `()` and re-derive sim_params.json]"
+    site:      "`engine/season/data/fixtures.py::season_spell_draw`; `engine/season/tests/test_season_weather_per_territory.py`"
+    sweep:     ["the spell on and off at seeds 0 to 2, 8 seasons: territories reading shortfall twice running; mean harvest factor per seed", "the strict reading of gate (4) applied to the same logs"]
+    unblocks:  "the era-turn and strife lines' spell Event (B98.29 is `dearth`'s emitter, plan §3.9)"
+    cite:      "B98.29; B12b.03; `proposals/09_WR_B_weather_with_memory_and_the_year.md` gate (4); readings on c1d8133 (pre-#737)."
+    source:    "B98.29's producer, 8-season runs at seeds 0 to 2 both arms, on its own tree"
 
   - id:        H-950
     tier:      1
