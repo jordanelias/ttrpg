@@ -9281,6 +9281,19 @@ rows:
     cite:      "MEASURED at the B51.10 build, PYTHONHASHSEED=0, build_realm(0): the content hash after one season is 6e08522fb102ca623f6fabe256cb77ae at False and at True; after two seasons 3e0b8685a900dd3f12efd6c9b7dd20fa at False (the control, the tree before the item) and a2aa871e3116cc3e53fe1635aac2f92b at True. So the switch is a MOVER from the second season: 27 of 100 persons differ in body or ledger length at two seasons, and the event log is 15045 long at False against 15102 at True (a scratch driver, not kept)."
     source:    "workplan v16 B51.10; R-12, R-27"
 
+  - id:        H-1701
+    tier:      1
+    hole:      "WHETHER, AND AT WHAT FLOOR, A HOLDER IS ASKED TO ANSWER A DEFIANCE (v14 B51.15; R-15b; ED-WR-0024 rule 4). A holder whose OWN ledger, within `estimate_window_seasons`, names at least the floor of distinct persons as the doers of a refusal (`compliance.withheld`) or a rising (`riot.made`) who stand under a seat he holds carries the occasion `defiance` on them, their rungs and the Sites the claims name (`world_q.defiance_known`), answered by concession or by force (`rosters.yaml: occasion_answers.defiance`, `slot: [subject, to]`). The floor is `gathering_floor`'s (H-1153), one value for both sides. Two readings taken, stated: the refusal is read by its doer and not paired to the writ (a man under the seat refusing another seat's order counts), and a rising counts where the riser stands under the seat."
+    kind:      "RULING"
+    owner:     "`engine/season/data/fixtures.py` (`defiance_floor`, the one home of the switch; the floor is `gathering_floor`). READER: `engine/season/queries/world_q.py::defiance_known`, read once per person at `questions_for`'s splice"
+    grade:     "assumption"
+    default:   "True -- SHIPPED, reading `gathering_floor` (3). `None` is the CONTROL and the REVERT: no defiance occasion. [ASSUMPTION; medium; Jordan to correct; revert: defiance_floor=None]"
+    site:      "Fixtures defiance_floor, read by `world_q.defiance_known` before any ledger is read"
+    sweep:     [null, true]
+    unblocks:  "the governing side's symmetric occasion (M2 parity); the answer list (pardon, restore, release, give, transfer; capture, open_case, arrest, march, requisition) and the floor are Jordan's"
+    cite:      "MEASURED at the B51.15 build, PYTHONHASHSEED=0, build_realm(0): the content hash after one season is 6e08522fb102ca623f6fabe256cb77ae and after two a2aa871e3116cc3e53fe1635aac2f92b at None and at True: no holder carries the occasion inside two seasons at seeds 0 and 1 (a scratch driver, not kept). FALSIFIER `engine/season/tests/test_gathering.py::test_a_holder_who_names_three_refusers_carries_defiance` (three named carry it and form `pardon` and `open_case` on it; two do not; the refusers' questions are equal on and off)."
+    source:    "workplan v14 B51.15 (part 4); R-15b; the v16 card (the floor ships set)"
+
   - id:        H-1261
     tier:      1
     hole:      "HOW ILL A TENDERED DOCUMENT'S TERMS SIT WITH ITS RECEIVER. `Fixtures.unwelcome_step`, the obstacle one unit of the receiver's hostile valuation of a document's terms against his own pursuits is worth in the term `unwelcome` (OBS §2 member 19; S1-B §1, `give`'s draw). S1-B names the member and the fixture and no value, so it ships at the middle of its sweep, 0.5 (control 0)."

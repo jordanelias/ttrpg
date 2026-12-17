@@ -6663,6 +6663,24 @@
               "seize_place"
             ],
             "steps": 6
+          },
+          "defiance": {
+            "answered_by": [
+              "pardon",
+              "restore",
+              "release",
+              "give",
+              "transfer",
+              "capture",
+              "open_case",
+              "arrest",
+              "march",
+              "requisition"
+            ],
+            "slot": [
+              "subject",
+              "to"
+            ]
           }
         }
       },
