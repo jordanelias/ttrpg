@@ -46,7 +46,7 @@ from engine.substrate import composition
 
 from .data.requires import Observation
 from .data.rosters import (
-    CLAIM_SUBJECT_RULES, COVERT_KINDS, DIFFICULTY_LEVELS, DOER_SUBJECT_KINDS, DOMINANCE_KINDS, EVENT_REACH_ROWS, FAN_OUT_MODES, OBSERVATION_TERMS, PERSON_DIED,
+    CLAIM_SUBJECT_RULES, COVERT_KINDS, DEGREE_STEP, DIFFICULTY_LEVELS, DOER_SUBJECT_KINDS, DOMINANCE_KINDS, EVENT_REACH_ROWS, FAN_OUT_MODES, OBSERVATION_TERMS, PERSON_DIED,
     REACH_FROM_STRATUM, REACH_FROM_STRIFE, REACH_FROM_UNREST, REACH_ROOM, RESTRAINT_KINDS, RUNG_KINDS, SEAT_NEWS_ARMS, SEAT_NEWS_KINDS, SEEN_PREDICATE, STRIFE_KINDS, TERMS_SUPPLIED_BY, FINDING_TERMS,
     WITNESS_CHANNELS, require_member, roster, shown_post)
 from .data.rosters import deed_band_operands
@@ -725,10 +725,10 @@ def _surveil_band(w: "World", e, pid) -> Optional[str]:
         return None
     above = ancestry(w, at)
     rates = w.fixtures.get("surveil_watch_rate")
-    held = [(rates[band], band) for rung, band in mine if rung in above]
+    held = [(rates[band], DEGREE_STEP[band], band) for rung, band in mine if rung in above]
     if not held:
         return None
-    rate, band = max(held)
+    rate, _, band = max(held)          # a tie on rate goes to the higher band, by the ladder's ordinal (`DEGREE_STEP`, `DEGREE_ORDINAL` keyed by label), never the label's spelling
     return band if draw_factory(w.world_seed, lambda: w.tick)(e.id, f"surveil.watch:{pid}").random() < rate else None
 
 
@@ -747,7 +747,7 @@ def _terms_surveil(w: "World", e, pid) -> tuple:
 
 def channel_shows(w: "World", e, pid, ch: str) -> frozenset:
     """THE TERMS CHANNEL `ch` SHOWS `pid` OF `e` -- `observation_terms.supplied_by[ch]`, narrowed by the channel's own mask where it has one (`_terms_<ch>`, found by
-    derived name; `surveil`'s is its band's). The one owner `seen_of` and `loop/witness.py`'s hand test both ask."""
+    derived name; `surveil`'s is its band's). Read by `shown_terms`, the union `seen_of` and `loop/witness.py`'s hand test ask."""
     mask = CHANNEL_TERM_MASKS.get(ch)
     return frozenset(TERMS_SUPPLIED_BY[ch] if mask is None else mask(w, e, pid))
 
@@ -1327,12 +1327,17 @@ def seen_of(w: "World", e: "Event", act, pid: str, mode: str, unseen: frozenset 
     ⚠ MUST BE CALLED BEFORE `witness` ENTERS ITS PARALLEL MAP. `_ch_co_located` reads
     `cache.presence_index`, and `World.cache_at_barrier` raises `Forbidden` inside the map whether
     or not the index is already built."""
+    return seen_showing(w, e, act, pid, shown_terms(w, e, pid, mode) - unseen)
+
+
+def shown_terms(w: "World", e: "Event", pid: str, mode: str) -> frozenset:
+    """THE TERMS `pid` IS SHOWN OF `e`: every term at `total`, else the union of `channel_shows` over every live channel admitting him. The one owner of the union
+    `seen_of` reads and `loop/witness.py`'s hand mask asks (R04.c7: the hand is masked only where NO admitting channel shows it, so adding a channel never loses
+    information). Same barrier-cache precondition as `seen_of`."""
     if mode == "total":
-        shown = set(OBSERVATION_TERMS)
-    else:
-        admitted = [c for c in live_channels(mode) if CHANNEL_PREDICATES[c](w, e, pid)]
-        shown = {t for c in admitted for t in channel_shows(w, e, pid, c)}
-    return seen_showing(w, e, act, pid, shown - unseen)
+        return frozenset(OBSERVATION_TERMS)
+    admitted = [c for c in live_channels(mode) if CHANNEL_PREDICATES[c](w, e, pid)]
+    return frozenset(t for c in admitted for t in channel_shows(w, e, pid, c))
 
 
 def seen_showing(w: "World", e: "Event", act, pid: str, shown) -> Seen:

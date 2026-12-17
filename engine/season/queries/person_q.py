@@ -52,7 +52,7 @@ from ..data.requires import (
 )
 from ..data.verbs import NO_PRECONDITION, VERB_TABLE
 from ..data.rosters import (
-    ABSENT_PREDICATE, AFFILIATIONS, CHANNEL_CLAIM_SOURCE, CLAIM_SOURCES, COUNTERPARTY_KINDS, COVERT_KINDS, DOER_SUBJECT_KINDS, PERSON_PREDICATES, matter_of_record, remove_distance, CRISIS_BANDS, DEGREE_STEP, DOMINANCE_KINDS, MATTERS, PERSON_DIED, PURSUIT_AXES, RECORD_CONTENT, REGARD_UNITS, SCAR_HOLDS, SEEN_PREDICATE, SELF_BELIEVED, capability_rows, require_use_site,
+    ABSENT_PREDICATE, AFFILIATIONS, CHANNEL_CLAIM_SOURCE, CLAIM_SOURCES, COUNTERPARTY_KINDS, COVERT_KINDS, DOER_SUBJECT_KINDS, FALSIFYING_KINDS, PERSON_PREDICATES, matter_of_record, remove_distance, CRISIS_BANDS, DEGREE_STEP, DOMINANCE_KINDS, MATTERS, PERSON_DIED, PURSUIT_AXES, RECORD_CONTENT, REGARD_UNITS, SCAR_HOLDS, SEEN_PREDICATE, SELF_BELIEVED, capability_rows, require_use_site,
     roster, roster_map, task_share, ladder_ordinals, title_ordinal,
 )
 from ..data.rosters import band_reached, clocks            # B21d.02: the clock rows `believed_clock` folds
@@ -1007,10 +1007,11 @@ def proof_kind(c) -> Optional[str]:
 
 
 def impeaches(c, record_id: str) -> bool:
-    """DOES A HELD CLAIM IMPEACH THE DOCUMENT `record_id`? A deed claim (`is_deed`) whose subject is the Record and whose kind is a `rosters.yaml: covert_kinds` member
-    (today `record.forged`, which a finder who graded `Partial` or better deposits, `loop/witness.py::_found_claims`). World-free: it reads the claim and the id. The told
+    """DOES A HELD CLAIM IMPEACH THE DOCUMENT `record_id`? A deed claim (`is_deed`) whose subject is the Record and whose kind is a `rosters.yaml: falsifying_kinds` member
+    (`record.forged`, which a finder who graded `Partial` or better deposits, `loop/witness.py::_found_claims`, and `cover.assumed`): a covert deed that makes the paper
+    false, never a burning (`record.destroyed`), which ends a paper and says nothing of its truth. World-free: it reads the claim and the id. The told
     copy keeps its subject (the kind is unpaired), so a hearer of the finder's telling impeaches too."""
-    return is_deed(c) and c.subject == record_id and c.predicate in COVERT_KINDS
+    return is_deed(c) and c.subject == record_id and c.predicate in FALSIFYING_KINDS
 
 
 def cited_said(c) -> Said:
@@ -2737,11 +2738,11 @@ ABOUT_KEYS = {kind: m["subject"] for kind, m in _requires.RECORD_SOURCED_OPERAND
 
 
 def doubted(claims) -> frozenset:
-    """THE PAPERS THIS HOLDER KNOWS ARE FALSE (B26.02, `16_PESSIMIST_FI_B` edit 1): the subject of every held claim whose predicate is a `COVERT_KINDS` member
-    with a true value -- `(paper, record.forged, True)` is a holder who saw the forging. His own ledger only (AX-2), no World. The kinds come from the roster, so a
-    covert kind that writes no Record adds ids no content claim has and changes nothing. No caller yet: B26.03 (`options.held_record_claims`) and B26.04
-    (`ledger_names`) read it."""
-    return frozenset(c.subject for c in claims if c.predicate in COVERT_KINDS and c.value is True)
+    """THE PAPERS THIS HOLDER KNOWS ARE FALSE (B26.02, `16_PESSIMIST_FI_B` edit 1): the subject of every held claim whose predicate is a `FALSIFYING_KINDS` member
+    (`rosters.yaml: falsifying_kinds`, a subset of `covert_kinds`) with a true value -- `(paper, record.forged, True)` is a holder who saw the forging. A paper he saw
+    burned (`record.destroyed`, covert but not falsifying) is not doubted: he still believes what it said. His own ledger only (AX-2), no World. Read by
+    `ledger_names` (B26.04)."""
+    return frozenset(c.subject for c in claims if c.predicate in FALSIFYING_KINDS and c.value is True)
 
 
 def ledger_names(claims) -> frozenset:

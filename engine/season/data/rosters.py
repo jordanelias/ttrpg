@@ -2127,6 +2127,12 @@ def forge_quality_at(degree: Optional[str]) -> Optional[int]:
 # v9 FI-03: the deed kinds whose Events an inquiry can uncover (`epistemic.trail_of`). Checked against
 # the verb table's deed kinds at import, in `data/verbs.py::_check_covert_kinds` (the table loads there).
 COVERT_KINDS = roster("covert_kinds")
+# R04.c7: the covert kinds that make a paper FALSE (`queries/person_q.py::doubted`, `impeaches`); a burning is covert and falsifies nothing.
+FALSIFYING_KINDS = roster("falsifying_kinds")
+if not FALSIFYING_KINDS <= COVERT_KINDS:
+    raise Unspecified(f"`rosters.yaml: falsifying_kinds` names {sorted(FALSIFYING_KINDS - COVERT_KINDS)!r}, no `covert_kinds` member", "rosters.yaml",
+                      needs=f"members of {sorted(COVERT_KINDS)}",
+                      law="R04.c7 -- a paper is known false through a covert deed done to it; a kind no trail carries is a falsehood nobody can learn")
 # v12 B25.23: the deed kinds whose untold claim records a deed done to its holder (`queries/person_q.py::done_to_holder`). Checked against the verb
 # table's UNPAIRED deed kinds at import, in `data/verbs.py::_check_done_to_holder` (the table loads there).
 DONE_TO_HOLDER = roster("done_to_holder")

@@ -5096,6 +5096,18 @@ rosters:
       Why a trail is reachable only through a plant: see `epistemic.trail_of`.
     values: ["record.forged", "site.damaged", "cover.assumed", "person.died", "body.changed", "person.captured", "record.destroyed"]
 
+  falsifying_kinds:
+    source: >-
+      R04.c7 methodology-close (Phase 2): `record.destroyed` joined `covert_kinds`, and `person_q.doubted` and `person_q.impeaches` read the
+      whole covert roster, so a witness who saw a GENUINE paper burned held it false.
+    note: >-
+      THE COVERT DEED KINDS THAT MAKE A PAPER FALSE: a held true claim `(paper, <member>, True)` is a holder who knows the paper lies
+      (`queries/person_q.py::doubted`, so `ledger_names` stops hearing its names) and a filed exhibit with one is impeached
+      (`person_q.impeaches`, read by `world_q.filings`). `record.forged` (`forge`: a false copy) and `cover.assumed` (`conceal`: an alias
+      Record). A burning (`record.destroyed`) ends a paper and says nothing of whether it was true; a damaged site or a death writes no
+      paper. Each member is a `covert_kinds` member, refused at import otherwise (`data/rosters.py`).
+    values: ["record.forged", "cover.assumed"]
+
   done_to_holder:
     source: >-
       v12 B25.23 (the premise-check of `petition`, 2026-12-07): a petition ignored is a wrong done to the one ignored. The `deed:petition.ignored`

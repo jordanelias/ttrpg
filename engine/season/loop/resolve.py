@@ -1106,6 +1106,7 @@ def _scar_witnesses(w: "World", token: Token, a: Act, events: list, tally: set) 
     # filtered list yields the same persons, in `everyone`'s order, as WITNESS's call would.
     candidates = [pid for pid in everyone
                   if (broken_of[pid] or healable_of.get(pid)) and not (exclude_actor and pid == a.actor)]
+    # A WATCH TAKEN THIS LAP DOES NOT SCAR HERE (R04.c7): `_ch_surveil`'s `_watches` reads `w.log`, which gets this lap's events only after RESOLVE (`loop/driver.py`), so a same-lap watch is read from the next lap.
     seen = {pid for e in events for pid, _ch in observers_for(w, e, mode, candidates)}
     hits = [(pid, broken_of[pid]) for pid in candidates if pid in seen and broken_of[pid]]
     healed = {pid: _most_upheld(w.persons[pid], a.verb, healable_of[pid]) for pid in candidates

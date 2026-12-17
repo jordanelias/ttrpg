@@ -141,11 +141,14 @@ def test_survey_forms_only_where_the_surveyors_own_claims_name_one_faction():
 
 # ---- B26.09: `forge` is a false copy of a held paper -------------------------------------------------------------------------------------------------
 
-def _plant_paper(w, kind, holder=WRITER):
-    """A paper of `kind` the holder holds, its every key a plain id so the copy's falsified key is the only difference (the addressee key a one-id list)."""
-    from ..data.rosters import RECORD_CONTENT, RECORD_KIND_KEYS
+def _plant_paper(w, kind, holder=WRITER, named=None):
+    """A paper of `kind` the holder holds, its every key a plain id so the copy's falsified key is the only difference (the addressee key a one-id list);
+    `named`, where given, is a real person the kind's forged key (`rosters.yaml: forged_key`) names."""
+    from ..data.rosters import FORGED_KEY, RECORD_CONTENT, RECORD_KIND_KEYS
     addr = RECORD_CONTENT.get("addressee")
     content = {k: ([f"x_{kind}_{k}"] if k == addr else f"x_{kind}_{k}") for k in RECORD_KIND_KEYS[kind]}
+    if named is not None:
+        content[FORGED_KEY[kind]] = named
     from ..state.carriers import Record, Tenure
     rid = f"rec:paper_{kind}"
     w.records[rid] = Record(rid, "Hh", kind, subject_matter=content, stages=[])
@@ -163,7 +166,7 @@ def test_a_forge_copies_a_held_paper_and_lies_about_the_one_key_it_names():
     for kind in sorted(FORGEABLE_KINDS):
         w = P.tiny_world()
         d = SeasonDriver(w)
-        rid, content = _plant_paper(w, kind)
+        rid, content = _plant_paper(w, kind, named="p_high")      # a real person, so the `to`-is-the-true-value control passes the cell and reaches `_eff_forge`'s decline
         out = _look(w, d, Act(id="fg", actor=WRITER, verb="forge", payload={"subject": rid, "to": READER}), "Success")
         assert [e.kind for e in out] == ["record.forged"], (kind, [e.kind for e in out])
         copy = w.records["rec:fg"]

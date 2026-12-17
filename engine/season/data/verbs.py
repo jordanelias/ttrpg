@@ -350,7 +350,7 @@ class VerbRow:
         `said`, which is asked the TOP-LEVEL conjuncts that are not `own_ledger` reads, under their own names (a hand-built `create_record` of a
         `works` is asked whether its writer is one person, never what he holds). Derived from the cell, never stored beside it."""
         req = self.requires_typed
-        if req is None or not self.admits_unsaid or (isinstance(payload, dict) and payload.get("said") is not None):
+        if req is None or not self.admits_unsaid or (isinstance(payload, dict) and payload.get(SAID_KEY) is not None):
             return req
         clauses = self._top_clauses()
         names = req.names or (None,) * len(clauses)

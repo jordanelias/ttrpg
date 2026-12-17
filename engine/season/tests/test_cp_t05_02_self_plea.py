@@ -117,7 +117,7 @@ def test_the_column_is_on_speak_and_utter_alone_and_confers_own_column_is_anothe
     # v12 B25.06: `utter` is the second row (the founder's creed names its own maker as the subject: `subject_may_be_self` is the one column a self-subject act needs); B22.13: `train` the third (a man may teach himself).
     # The name says `speak and utter alone` from before `train`; the assertion below is the roster.
     assert [v for v, r in VERB_TABLE.items() if r.subject_may_be_self] == ["speak", "train", "utter"]
-    assert [v for v, r in VERB_TABLE.items() if r.counterparty_may_be_self] == ["confer"]
+    assert [v for v, r in VERB_TABLE.items() if r.counterparty_may_be_self] == ["confer", "forge"]  # R04.c7: forge names himself
 
 
 def test_the_self_plea_executes_through_the_fold_at_a_band():

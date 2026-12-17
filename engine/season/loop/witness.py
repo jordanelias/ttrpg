@@ -48,7 +48,7 @@ from ..data.rosters import QUESTIONED_ABOUT, QUESTIONING_KEY
 # CONVENTION, no scan reads this step's person reads; AX-7's governors are widened by hunk H-L0-11.
 from ..epistemic import (SEEN_PREDICATE, _public_edge_ends, act_refs, changes_only_held_claims,
                          claim_subjects, deposit_anchor, deposit_holder_on, held_claim_ids, hold_holder_news, holds_trail, live_channels,
-                         non_anchor_subjects, notice, notice_on, observers_for, seen_of, seen_showing, seen_subject, channel_shows)
+                         non_anchor_subjects, notice, notice_on, observers_for, seen_of, seen_showing, seen_subject, shown_terms)
 from ..queries import cache, world_q
 from ..queries.person_q import HELD_BY_PREDICATE, LedgerReader, addressed_to, addressees_of, conflict, content_value, ledger_weigh, lossy_copy, refracted_confidence   # `content_value`: moved to person_q at B11.71, still importable from here
 from ..queries.world_q import hold_force
@@ -696,11 +696,13 @@ def witness(self, token: Token, events: list[Event]) -> int:
     # deposited -- *something happened here and I know nothing about it* is `R8.5`'s document
     # holder exactly.
     seen_by: dict = {}
-    # v12 B26.15: WHERE THE CREDITED CHANNEL'S OWN MASK WITHHOLDS THE HAND IT WOULD SUPPLY (`epistemic.channel_shows`: a Partial watch, `_terms_surveil`), the pair is
-    # deposited as a Partial notice is -- the deed and not the hand. Read here, before the parallel map, for `seen_by`'s reason (the mask reads barrier caches).
+    # v12 B26.15: WHERE THE CREDITED CHANNEL WOULD SUPPLY THE HAND AND NO ADMITTING CHANNEL SHOWS IT (`epistemic.shown_terms`, the union `seen_of` reads: a Partial watch,
+    # `_terms_surveil`, with no other channel naming who), the pair is deposited as a Partial notice is -- the deed and not the hand. R04.c7: decided on the UNION, not
+    # the credited channel alone, so a second channel that shows the hand (a knot partner's) is never lost to the credited one's mask. Read here, before the parallel
+    # map, for `seen_by`'s reason (the masks read barrier caches).
     hand_masked: set = set()
     for pid, e, _ch in fan:
-        if mode != "total" and HAND_TERM in TERMS_SUPPLIED_BY[_ch] and HAND_TERM not in channel_shows(w, e, pid, _ch):
+        if mode != "total" and HAND_TERM in TERMS_SUPPLIED_BY[_ch] and HAND_TERM not in shown_terms(w, e, pid, mode):
             hand_masked.add((pid, e.id))
         subj = seen_subject(w, e, pid, mode)
         seen_by[(pid, e.id)] = (None if subj is None
