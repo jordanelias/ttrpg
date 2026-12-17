@@ -3242,17 +3242,16 @@ def _load_occasion_answers(raw) -> dict:
         narrows = row.get("narrows", False)
         if not (isinstance(vs, list) and vs and all(isinstance(v, str) for v in vs)):
             bad.append(f"{occasion!r}: `answered_by:` {vs!r} is not a list of verb names")
-        elif not (isinstance(slot, str) or (isinstance(slot, list) and slot and all(isinstance(s, str) for s in slot))):
-            bad.append(f"{occasion!r}: `slot:` {slot!r} is not a slot name or a non-empty list of slot names")
+        elif not isinstance(slot, str):
+            bad.append(f"{occasion!r}: `slot:` {slot!r} is not a slot name")
         elif needs not in ("none", "shortfall"):
             bad.append(f"{occasion!r}: `needs:` {needs!r} is not `none` or `shortfall`")
         elif steps is not None and not is_nonneg_number(steps):
             bad.append(f"{occasion!r}: `steps:` {steps!r} is not a finite number >= 0")
-        elif not isinstance(narrows, bool) or (narrows and slot not in ("subject", ["subject"])):
+        elif not isinstance(narrows, bool) or (narrows and slot != "subject"):
             bad.append(f"{occasion!r}: `narrows:` {narrows!r} is not a boolean, or is true on a `slot:` other than `subject`")
         else:
-            out[occasion] = {"answered_by": tuple(vs), "slot": (slot,) if isinstance(slot, str) else tuple(slot), "needs": needs,
-                             "steps": None if steps is None else float(steps), "narrows": narrows}
+            out[occasion] = {"answered_by": tuple(vs), "slot": slot, "needs": needs, "steps": None if steps is None else float(steps), "narrows": narrows}
     if bad:
         raise Unspecified("`rosters.yaml: rosters.occasion_answers` refused: " + "; ".join(bad), "rosters.yaml -- rosters.occasion_answers",
                           needs="`<occasion>: {answered_by: [verb, ...], slot: subject, needs: none, steps: <number >= 0>}`",
