@@ -346,9 +346,9 @@ def occasion_row(name: str, mode: str):
         OCCASION_ANSWERS.update(saved)
 
 
-class Run(collections.namedtuple('Run', 'w seasons t0 law split first hash')):
+class Run(collections.namedtuple('Run', 'w seasons t0 law split first hash rec')):
     """One finished world: `t0` its tick at build, `law` `constitution_in_force` after each season, `split` the chooser's draw tally,
-    `first` `(person, verb, on the stamped id)` per deliberation of a stamped person, `hash` `World.content_hash()`."""
+    `first` `(person, verb, on the stamped id)` per deliberation of a stamped person, `hash` `World.content_hash()`, `rec` `arc.threads_watch`'s record (B51.14)."""
 
 
 def play(arm, seed: int, seasons: int, occasion=None, row: str = 'shipped') -> Run:
@@ -358,9 +358,11 @@ def play(arm, seed: int, seasons: int, occasion=None, row: str = 'shipped') -> R
     fixtures, build = _resolve_arm(arm)
     w = build_realm(seed, **build)
     _sweep(w, fixtures)
-    t0, split, first, law = w.tick, DS.new_split(), [], []
+    t0, split, first, law, rec = w.tick, DS.new_split(), [], [], []
+    note = ARC.threads_watch(w, rec)
 
     def watch(p, q, ranked, terms, sampled):
+        note(p, q, ranked, terms, sampled)
         DS.tally_split(split, p.id, CH.deciding_term(ranked, terms, sampled[0] if sampled else None, CH.own_temperature(p, w.fixtures)))
         if occasion and q is not None and sampled:
             ids = {oid for oid, name in q.occasions if name == occasion}
@@ -373,7 +375,7 @@ def play(arm, seed: int, seasons: int, occasion=None, row: str = 'shipped') -> R
         for _ in range(seasons):
             d.season(ch, question=None, contest_max_depth=w.fixtures.get('contest_max_depth'))
             law.append(world_q.constitution_in_force(w))
-    return Run(w, seasons, t0, law, split, first, w.content_hash())
+    return Run(w, seasons, t0, law, split, first, w.content_hash(), rec)
 
 
 def _holders(w) -> dict:
@@ -442,8 +444,10 @@ def r_arc(r: Run) -> dict:
     f = getattr(ARC, 'threads', None)
     if f is None:
         return {'arc.share': 'n/a (B51.14 not built)'}
-    v = f(r.w)
-    return dict(v) if isinstance(v, collections.abc.Mapping) else {'arc.share': v}
+    v = f(r.w, r.rec)
+    if not isinstance(v, collections.abc.Mapping):
+        return {'arc.share': v}
+    return {'arc.' + k: (sum(x.values()) if isinstance(x, collections.abc.Mapping) else x) for k, x in v.items()}      # a tied-pair table reads as its total
 
 
 def r_power(r: Run) -> dict:
