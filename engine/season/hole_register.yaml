@@ -9086,6 +9086,19 @@ rows:
     cite:      "B28.08; S1-D §4. CONTROL: at every band 1.0, `faction_q.weight` reads the sum of `Person.weight` alone."
     source:    "workplan v12 B28.08 (track R04.c3's H block: H-1266)"
 
+  - id:        H-1267
+    tier:      1
+    hole:      "HOW MUCH THE TERMS OF A COVENANT LEANING AGAINST THE MAN THEY BIND WEIGH AGAINST ITS DRAWING-UP. `Fixtures.divergence_step`, the obstacle one unit of that lean is worth in the term `divergence` (OBS §2 member 18; S1-B §3, `covenant`'s draw). S1-B names the member and the fixture and no value, so it ships at the middle of its sweep, 0.5 (control 0). The lean is the hostile half of the counterparty's own valuation of the Proposition's predicate read as a deed kind (`seam/wrappers/sigma.py::_divergence_of`): the source reads the MAKER's belief of it, and no reader of one man's belief of another's pursuits exists."
+    kind:      "NUMBER"
+    owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.divergence_step` the one home. READER: `engine/season/seam/wrappers/sigma.py::_divergence_term`, the `divergence` member of `OBSTACLE_TERMS`"
+    grade:     "assumption"
+    default:   "0.5 -- SHIPPED, the middle of the sweep [ASSUMPTION; medium; Jordan to correct; revert: 0, the control]: terms that go against the man they bind are the harder to draw up"
+    site:      "Fixtures divergence_step, read by `seam/wrappers/sigma.py::_divergence_term` once per social-roll record of a row `rosters.yaml: terms_drafted` names; at 0 the member is unlisted"
+    sweep:     ["0 (the control)", "0.25", "0.5 (SHIPPED)", "1"]
+    unblocks:  "a covenant whose terms the counterparty condemns failing to be drawn up more often (S1-B's falsifier)"
+    cite:      "B28.09; S1-B §3. CONTROL: at 0 no roll's `Margin.terms` lists `divergence`."
+    source:    "workplan v12 B28.09 (track R04.c3's H block: H-1267)"
+
   - id:        H-1481
     tier:      1
     hole:      "THE OCCASION ROWS OF THE SLATE REPAIR ARE DRAFTED CONTENT (R08.in/1: S-R08.02, S-R08.03, B51.17): `faction_seat` (`oblige` answers the told-of seats of a faction he is in, and forms only on them), `challenge` (`accept`), `works` (`found`, `build`, `work`), `larder` (`requisition`). Each is a drafted value, shipped on, not a ruled one."

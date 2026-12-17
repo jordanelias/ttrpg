@@ -556,6 +556,15 @@ def _sitting_claims(self, w, e: Event, conf: int) -> list:
     return out
 
 
+def _breach_confidence(w, e: Event, conf: int) -> int:
+    """THE CONFIDENCE A DEPOSIT OF `e` STARTS AT (B28.09, S1-B §3, "Breach"): `conf` (`confidence_default`), except for a `commitment.ended` that broke a covenant, which starts at `conf x min(1, strength / par)` --
+    `world_q.breach_strength` (its `covenant_in_force` at the moment of the release) over `world_q.breach_par` (a plain covenant's) -- so the breach of a weaker covenant is a lighter deed in the ledgers that hold it
+    (`deed_term`'s weigh is `min(1, confidence / confidence_default)`), and of a plain or stronger one a full deed. Never below 1, never above `conf`, the ceiling every credit clamps to. A release that broke no covenant
+    reads `conf`. [ASSUMPTION; medium; Jordan to correct -- basis: S1-B: "the weight rides the claim's confidence, the one numeric slot WITNESS fills"; the par is the plan's own unmarked case. revert: `conf`.]"""
+    strength = world_q.breach_strength(w, e)
+    return conf if strength <= 0 else max(1, min(conf, int(round(conf * strength / world_q.breach_par(w)))))
+
+
 # -- WITNESS -- barrier 4 -- THE JOIN (S28) -----------------------------
 def witness(self, token: Token, events: list[Event]) -> int:
     w = self.w
@@ -646,6 +655,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
     cap = w.fixtures.get("ledger_cap")
     conf = w.fixtures.get("confidence_default")
     claim_rule = w.fixtures.get("claim_subject_rule")
+    breach_conf: dict = {}
     # v9 IN-15 / `H-199`: REFRACTION'S GAIN, read once per barrier for the reason `obs_mode` below
     # is. `0` is the control (0.5 ships, H-199): no deposit is refracted and the barrier is the
     # pre-IN-15 one exactly (no `actor_of` call, no ledger scan).
@@ -971,7 +981,9 @@ def witness(self, token: Token, events: list[Event]) -> int:
             # because it is the same tick. `questions_for(w, p, since=(tick, lap))` compares the
             # pair. Unstamped, every claim would read `lap = 0` and a later lap's deposit would
             # sort BEFORE the deliberation that should see it -- Q2 dead inside the season.
-            c = Claim(cid, pid, subj, e.kind, True, w.tick, src, conf, "own", self.lap,
+            if e.id not in breach_conf:             # B28.09 (S1-B §3): the weight of a broken covenant rides the deposit's confidence, once per Event (the release that broke it is over, and the strength is read at its moment)
+                breach_conf[e.id] = _breach_confidence(w, e, conf)
+            c = Claim(cid, pid, subj, e.kind, True, w.tick, src, breach_conf[e.id], "own", self.lap,
                       doer=doer)
             if refracting:
                 c = _refract(c, p, channel, gain, prior_act, prior_weigh, cfx)

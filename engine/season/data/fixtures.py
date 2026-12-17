@@ -2137,6 +2137,12 @@ DEFAULT_FIXTURES = Fixtures(
     # source's `{Overwhelming 1.5, Success 1.0, Partial 0.5}`. [ASSUMPTION; medium; Jordan to correct; revert: the control.]
     # [JUSTIFIED: engine/season/hole_register.yaml H-1266 -- site: Fixtures degree_weight, graded `assumption`; S1-D proposes the table and no document derives it, so it is injected at the proposal and swept against the control, every band 1.0 / the proposal / Partial 0.25]
     degree_weight={"Overwhelming": 1.5, "Success": 1.0, "Partial": 0.5},   # `H-1266`, swept every band 1 (the control) / the proposal (SHIPPED) / Partial 0.25
+    # B28.09 (S1-B §3, "Exact edits" 2; OBS §2 member 18's fixture). HOW MUCH THE TERMS OF A COVENANT LEANING AGAINST THE MAN THEY BIND WEIGH AGAINST ITS DRAWING-UP, in obstacle: the term `divergence` is `divergence_step x` the hostile half of the
+    # counterparty's valuation of the Proposition's predicate read as a deed kind (`seam/wrappers/sigma.py::_divergence_of`), listed only where it weighs. The source reads it as the MAKER's belief of that lean and no reader of one man's
+    # belief of another's pursuits exists, so the counterparty's own pursuits are read. THE CONTROL is `0` (the term is never listed); shipped at `0.5`, the middle of the sweep (CLAUDE.md §0.2: nothing ships inert), as `violated`'s sibling `unwelcome_step`.
+    # [ASSUMPTION; medium; Jordan to correct; revert: `0`.]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-1267 -- site: Fixtures divergence_step, graded `assumption`; S1-B names the member and the fixture and no value, so it ships at the middle of its sweep (control 0) and is swept 0 / 0.25 / 0.5 / 1]
+    divergence_step=0.5,              # `H-1267`, swept 0 (control) / 0.25 / 0.5 (SHIPPED) / 1
     # B12c.14 (`14_VERBS_MATERIAL_B` §3, CR-49). THE TERMS OF AN EXCHANGE BY BAND: per-mille of par (B12c.16: the other side's prices' `a2`; B12c.14 read `return_amount`) the actor receives for his `amount`, rounded up, at least 1 and never more than the other side holds
     # (`loop/effects_economy.py::_eff_exchange`). It scales the RATE of return, a different quantity from `task_fraction`'s share of an amount, so it is the row's own content table and no second share table.
     # `1000` at every winning band is par and THE CONTROL (the swept arm); Failure is the draw's (`task_share` 0 folds to `exchange.failed` before the effect), so it carries no terms. Shipped at the source's

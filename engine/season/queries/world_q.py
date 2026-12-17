@@ -27,7 +27,7 @@ from dataclasses import dataclass, fields, replace
 from fractions import Fraction
 from typing import Callable, NamedTuple, Optional
 
-from engine.dice_engine.dice_engine import DEGREE_LABEL, MARGIN_SCALE, Degree, degree_from_net
+from engine.dice_engine.dice_engine import DEGREE_LABEL, DEGREE_ORDINAL, MARGIN_SCALE, Degree, degree_from_net
 from engine.dice_engine import sigma_leverage as _sigma_leverage     # B15.06: `mortal_terms`' pool rule, one owner
 from engine.dice_engine.fmath import ltr_sum
 
@@ -73,7 +73,7 @@ from ..data.verbs import (
     NEW_ITEMS_KEY, ACCUSABLE_CLASS, HELD_CLASS,
     ACTORLESS_DOCKETING_KINDS, DOCKET_KIND, DOCKET_PETITION, DOCKETING_KINDS, FIRED_KIND,       # B27.31: moved to `data/verbs.py`, re-bound by name
 )
-from ..data.verbs import DELIVERY_SOURCED          # B28.02: the rows a document is tendered by (`served`'s kinds)
+from ..data.verbs import DELIVERY_SOURCED, TERMS_DRAFTED          # B28.02: the rows a document is tendered by (`served`'s kinds); B28.09: the rows that draw up a covenant's terms
 from ..data.verbs import RESTIVE_CLASS             # v16 B38.84: the riot-place class the `restive` term stamps
 from ..data.verbs import ASKED_KIND, ASKED_SOURCE, ASKER_CLASS, TOPIC_OPERAND   # v12 B25.14: the asked question (`asked_questions`)
 from ..gaps import Forbidden, InstrumentDefect, Unspecified
@@ -6528,6 +6528,66 @@ def commit_weight(w: World, t: Tenure) -> float:
     THE ONE READER of a commitment's strength: `faction_q.weight` multiplies a member's weight by it, and `argue`'s `commitment` term (B28.10) and `covenant_in_force` (B28.09) read the same.
     An edge with `degree` `None` (a seeded one, pre-change) weighs 1.0, as does a band the table names no weight for. [ASSUMPTION; medium; Jordan to correct; revert: `1.0`.]"""
     return 1.0 if t.degree is None else float(w.fixtures.get("degree_weight").get(t.degree, 1.0))
+
+
+#: B28.09 (S1-B §3): A COVENANT'S `force` BY THE BAND ITS DRAFTING REACHED -- the ladder's own ordinal (`DEGREE_ORDINAL`: Overwhelming 3, Success 2, Partial 1, Failure 0), so no band table is written here and a lost draw's
+#: Failure, which mints no Record, would be 0. An instrument with no band (`force` `None`: an undrawn fold) reads as Success.
+_FORCE_BY_BAND = {DEGREE_LABEL[d]: n for d, n in DEGREE_ORDINAL.items()}
+_UNDRAWN_FORCE = _FORCE_BY_BAND[DEGREE_LABEL[Degree.SUCCESS]]
+
+
+def _covenant_strength(w: World, rid, at: "int | None" = None) -> float:
+    """THE ONE BODY OF `covenant_in_force` AND `breach_strength`: `force x min(commit_weight)` over the parties of the covenant Record `rid`, `0.0` where it is none (no Record, a kind that is no dispensation, an
+    instrument no act of a `rosters.yaml: terms_drafted` verb made, terms that name no Proposition) or where a party holds no `commit` on its terms. The parties are its maker (`issuer_of`) and each man its `to` names;
+    a party's commit is his strongest one on the terms that is live, or, for `at` a tick, live or closed at that tick (the moment of a release, `breach_strength`)."""
+    rec = w.records.get(rid) if isinstance(rid, str) else None
+    content = getattr(rec, "subject_matter", None)
+    if rec is None or rec.kind != "dispensation" or not isinstance(content, dict):
+        return 0.0
+    terms, to = content.get("terms"), content.get("to")
+    act = _creating_act(w, rid)
+    if terms not in w.propositions or getattr(act, "verb", None) not in TERMS_DRAFTED:
+        return 0.0
+    parties = {act.actor, *((to,) if isinstance(to, str) else to or ())}
+    held = {}
+    for t in w.tenures:
+        if t.kind == "commit" and t.object == terms and t.subject in parties and (t.live if at is None else t.until in (None, at)):
+            held[t.subject] = max(held.get(t.subject, 0.0), commit_weight(w, t))
+    if set(held) != parties:
+        return 0.0
+    force = _FORCE_BY_BAND.get(content.get("force"), _UNDRAWN_FORCE)
+    return float(force * min(held.values()))
+
+
+def covenant_in_force(w: World, rid) -> float:
+    """HOW STRONGLY A COVENANT BINDS (B28.09, S1-B §3): `0.0` unless both its parties hold a live `commit` on its terms, else its `force` (the drafting draw's band, 3 / 2 / 1) times the weaker of the two commitments'
+    weights (`commit_weight`, the band each gave his word at). THE ONE READER of *in force*; its consumers -- FA's tribute `_renewals`, MB's `mustered`, B32.04's reading -- are named and not wired here. A reading, computed
+    on demand and stored nowhere. [ASSUMPTION; medium; Jordan to correct -- basis: S1-B §3 names `force x min(degree_weight)` and no unit; an instrument with no band reads as Success. revert: `force` 1.]"""
+    return _covenant_strength(w, rid)
+
+
+def breach_strength(w: World, e) -> float:
+    """HOW STRONG THE COVENANT WAS THAT AN EVENT BROKE (B28.09, S1-B §3, "Breach"): for a `commitment.ended` Event, the largest `covenant_in_force` of a covenant whose terms are the Proposition the `release` that caused it named and of which its
+    actor is a party, read AT THE MOMENT OF THE RELEASE (his own edge closed that tick still counts: `_covenant_strength`'s `at`); `0.0` for any other Event or a release that broke no covenant. Read by WITNESS to weigh the deposit."""
+    if e.kind != CREED_RELEASE_KIND:
+        return 0.0
+    act = causing_act(w, e)
+    terms = (getattr(act, "payload", None) or {}).get("subject") if act is not None else None
+    if terms not in w.propositions:
+        return 0.0
+    return max((_covenant_strength(w, rid, e.emitted_at) for rid, rec in w.records.items()
+                if rec.kind == "dispensation" and isinstance(rec.subject_matter, dict) and rec.subject_matter.get("terms") == terms and _party_to(w, rid, act.actor)), default=0.0)
+
+
+def _party_to(w: World, rid, who: str) -> bool:
+    """IS `who` THE MAKER OR AN ADDRESSEE OF THE COVENANT RECORD `rid`?"""
+    to = w.records[rid].subject_matter.get("to")
+    return who in ((to,) if isinstance(to, str) else to or ()) or getattr(_creating_act(w, rid), "actor", None) == who
+
+
+def breach_par(w: World) -> float:
+    """THE STRENGTH OF A PLAIN COVENANT (B28.09): an instrument drafted at Success between two men who gave their word at Success. A breach of one weighs in full; of a weaker one, in proportion. [ASSUMPTION; medium; Jordan to correct; revert: the weight is `confidence_default` for every breach.]"""
+    return float(_UNDRAWN_FORCE * w.fixtures.get("degree_weight").get(DEGREE_LABEL[Degree.SUCCESS], 1.0))
 
 
 def _restrained_under(w: World, p: Person, acts, kinds) -> tuple:

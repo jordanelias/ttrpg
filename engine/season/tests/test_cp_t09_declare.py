@@ -21,7 +21,7 @@ from engine.season.state.carriers import Act, Claim
 
 from .test_in53_vacancy_need import _formed
 import pytest
-from ._seat_at_success import give_at_success  # noqa: F401  (the fixture; its reason is in its module)
+from ._seat_at_success import covenant_at_success, give_at_success  # noqa: F401  (the fixtures; their reasons are in their module)
 
 pytestmark = pytest.mark.usefixtures("give_at_success")   # B28.02: the hand-over's fold is the question here, not its draw (`_seat_at_success.py`)
 
@@ -265,6 +265,7 @@ def _seated(w, faction, exclude=()):
                         and gate.seat_faction(w, t.object) == faction for t in w.persons[p].tenures))
 
 
+@pytest.mark.usefixtures("covenant_at_success")      # B28.09: the instrument's drafting is drawn; this test is about what its holder is offered
 def test_an_ally_holding_the_crowns_covenant_on_w_commits_and_is_offered_enemy_towns():
     """(1): a seat-holder of a third faction holding a covenant on W minted by a party's seat forms `commit` to W, folds it, and is then at war on the maker's
     side: `side_in` reads the issuing seat's faction and CP-T09-02 (c) offers him the enemy's towns his purview reaches. The fixture is the one the realm's seats

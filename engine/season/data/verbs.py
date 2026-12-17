@@ -2591,6 +2591,26 @@ def _load_pledge_sourced(values) -> frozenset:
 PLEDGE_SOURCED = _load_pledge_sourced(roster("pledge_sourced"))
 
 
+# B28.09 (S1-B §3): THE VERBS THAT DRAW UP TERMS FOR ANOTHER MAN (`rosters.yaml: terms_drafted`, read in `seam/wrappers/sigma.py::_drafts_terms`; `covenant`). REFUSED AT IMPORT for a verb the table lacks, a row that
+# is no `graded_tasks` task, or one with no `counterparty` (the man the terms bind, whom `divergence` and `regard` are read of).
+def _load_terms_drafted(values) -> frozenset:
+    """`rosters.yaml: terms_drafted`'s `values`, checked and frozen -- refused per verb (above)."""
+    from .rosters import GRADED_TASKS
+    out = frozenset(values or ())
+    for v in sorted(out):
+        row = VERB_TABLE.get(v)
+        if row is None or (GRADED_TASKS.get(v) or {}).get("form") != FORM_TASK or not row.counterparty:
+            raise Forbidden(
+                f"`rosters.yaml: terms_drafted` names {v!r}, and the verb table carries no such verb, it is no `graded_tasks` task or it names no `counterparty`",
+                "rosters.yaml",
+                needs="a `verb_table.yaml` task row with a `counterparty:` operand",
+                law="B28.09 (S1-B §3) -- a covenant's drafting is a drawn task priced at what its terms ask of the man they bind")
+    return out
+
+
+TERMS_DRAFTED = _load_terms_drafted(roster("terms_drafted"))
+
+
 def choice_values(verb: str, ops) -> tuple:
     """`(key, value)` for each CHOICE VALUE the operands `ops` carry for `verb` (`rosters.yaml: choice_sourced`, in its order): the one reader, for `act_key`'s
     suffix and the chooser's score (`decision/choose.py::chosen_values`). `said` is a choice only where `opening_set` fanned it over several claims, and

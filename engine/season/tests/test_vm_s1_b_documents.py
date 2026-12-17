@@ -159,3 +159,123 @@ def test_a_paper_whose_making_the_receiver_condemns_is_harder_to_hand_him_while_
     assert failures("terms.distorted", 1.0) > failures("terms.distorted", 0.0), "a condemned paper was no harder to hand him"
     assert failures("dispensation.issued", 1.0) == failures("dispensation.issued", 0.0), "a paper he does not condemn moved with the step"
     assert failures("record.forged", 1.0) == failures("record.forged", 0.0), "a covert making was priced by the man it was covert from"
+
+
+# ======================================================================================
+# B28.09 (S1-B §3) -- a covenant is drawn up by a draw, is in force while both keep their word, and a breach is judged
+# ======================================================================================
+from ..queries import person_q                                        # noqa: E402
+from ._commit_helpers import commits_at, covenants_at                 # noqa: E402
+from .test_in12_covenant import SEAT, _covenant, _utter               # noqa: E402
+
+KING_AT_S = OTHER
+SUCCESS, PARTIAL = BANDS[Degree.SUCCESS], BANDS[Degree.PARTIAL]
+
+
+def _drafted(seed: int = 1, band: str | None = None):
+    """The Duke draws up a covenant on an uttered Proposition with the King, through the seat that grants `issue`: `(world, driver, proposition, record id or None, events)`.
+    With `band` the drafting is folded at it; without, the task draw decides."""
+    w, d = _world()
+    w.world_seed = seed
+    pid = _utter(w, d)
+    if band is None:
+        out = _resolve(w, d, _covenant(pid))
+    else:
+        with covenants_at(band):
+            out = _resolve(w, d, _covenant(pid))
+    rid = "rec:cv_c" if "rec:cv_c" in w.records else None
+    return w, d, pid, rid, out
+
+
+def _give_word(w, d, who: str, pid: str, band: str = SUCCESS, key: str = "b28_w"):
+    with commits_at(band):
+        return _resolve(w, d, Act(id=f"{key}_{who}", actor=who, verb="commit", payload={"subject": pid}))
+
+
+def test_a_covenant_is_drawn_up_by_a_draw_and_its_band_is_its_force_over_20_seeds():
+    """S1-B §3: the drafting is a drawn task, its band the instrument's `force`, and a lost draw is `covenant.failed` with no Record (the plan's `covenant.refused` is the precondition kind).
+    Over 20 seeds the band reaches two or more of the three taking bands, each Record's `force` is the band its Event reports, and a lost draw mints nothing."""
+    forces, lost, made = set(), 0, 0
+    for seed in range(20):
+        w, d, pid, rid, out = _drafted(seed)
+        kinds = [e.kind for e in out]
+        if rid is None:
+            assert kinds == ["covenant.failed"], (seed, kinds)
+            lost += 1
+        else:
+            assert kinds == ["covenant.offered"] and w.records[rid].subject_matter["force"] == out[0].degree != BANDS[Degree.FAILURE], (seed, kinds, w.records[rid].subject_matter)
+            forces.add(out[0].degree)
+            made += 1
+    assert made + lost >= 20 and lost >= 1 and len(forces) >= 2, (made, lost, forces)
+
+
+def test_a_covenant_is_in_force_only_while_both_keep_their_word_and_a_breach_is_judged_over_20_seeds():
+    """S1-B "Gate" bullet 3: the maker and the counterparty hold a live `commit` on the terms -> `covenant_in_force` is the instrument's `force` (Success: 2) times the weaker commitment's weight (1.0);
+    with one party uncommitted it is 0 (the falsifier). After the King releases his word, the covenant is no longer in force, and the Duke -- who stands in the room -- holds the deed claim of the breach
+    on a share of the seeds (the notice draw is the room's) and, for a man of doctrine, a dispute with the King on some of them."""
+    deeds = disputes = checked = 0
+    for seed in range(20):
+        w, d, pid, rid, _ = _drafted(seed, SUCCESS)
+        assert world_q.covenant_in_force(w, rid) == 0.0, "in force before either gave his word"
+        _give_word(w, d, DUKE, pid)
+        assert world_q.covenant_in_force(w, rid) == 0.0, "in force with the counterparty uncommitted"
+        _give_word(w, d, OTHER, pid)
+        assert world_q.covenant_in_force(w, rid) == 2.0, world_q.covenant_in_force(w, rid)
+        w.persons[DUKE].pursuits = {"doctrine": 5}
+        out = _resolve(w, d, Act(id="b28_rel", actor=OTHER, verb="release", payload={"subject": pid}))
+        d.witness(mint_token(w, WriteClass.INTERIOR), out)
+        assert "commitment.ended" in [e.kind for e in out] and world_q.covenant_in_force(w, rid) == 0.0
+        held = [c for c in w.persons[DUKE].ledger if c.subject == OTHER and c.predicate == "commitment.ended" and c.firsthand]
+        deeds += bool(held)
+        disputes += bool(held) and person_q.holds_dispute(w.persons[DUKE], OTHER)
+        checked += 1
+    assert checked >= 20 and deeds >= 1 and disputes >= 1, (checked, deeds, disputes)
+
+
+def test_a_covenants_strength_is_its_force_times_the_weaker_word_and_a_weaker_breach_is_a_lighter_deed():
+    """`covenant_in_force` = force x min(commit weight): drafted at each taking band, the King's word given at each, the reading is `{3, 2, 1} x {1.5, 1.0, 0.5}` as `Fixtures.degree_weight` weighs a band. And
+    the breach of a covenant weaker than a plain one (Success force, Success words: 2.0) is deposited at a lower confidence than a plain one's, by their ratio, and a stronger one at the full default."""
+    grid = {}
+    for drafted, force in ((BANDS[Degree.OVERWHELMING], 3), (SUCCESS, 2), (PARTIAL, 1)):
+        for given, weight in ((BANDS[Degree.OVERWHELMING], 1.5), (SUCCESS, 1.0), (PARTIAL, 0.5)):
+            w, d, pid, rid, _ = _drafted(1, drafted)
+            _give_word(w, d, DUKE, pid, BANDS[Degree.OVERWHELMING])
+            _give_word(w, d, OTHER, pid, given)
+            grid[drafted, given] = (world_q.covenant_in_force(w, rid), force * weight)       # the Duke gave his word at Overwhelming (1.5), so the King's is the weaker
+    assert len(grid) == 9 and all(got == want for got, want in grid.values()), grid
+    default, seen = DEFAULT_FIXTURES.get("confidence_default"), {}
+    for drafted in (BANDS[Degree.OVERWHELMING], SUCCESS, PARTIAL):
+        held, strength = [], set()
+        for seed in range(20):                     # the notice draw is the room's: read every seed's deposit
+            w, d, pid, rid, _ = _drafted(seed, drafted)
+            _give_word(w, d, DUKE, pid)
+            _give_word(w, d, OTHER, pid)
+            out = _resolve(w, d, Act(id="b28_rel", actor=OTHER, verb="release", payload={"subject": pid}))
+            (ended,) = [e for e in out if e.kind == "commitment.ended"]
+            strength.add(world_q.breach_strength(w, ended))
+            d.witness(mint_token(w, WriteClass.INTERIOR), out)
+            held += [c.confidence for c in w.persons[DUKE].ledger if c.subject == OTHER and c.predicate == "commitment.ended" and c.firsthand]
+        seen[drafted] = (strength, set(held))
+    assert [seen[b][0] for b in (BANDS[Degree.OVERWHELMING], SUCCESS, PARTIAL)] == [{3.0}, {2.0}, {1.0}], seen
+    assert all(seen[b][1] for b in seen), "a breach was deposited at no seed"
+    assert seen[BANDS[Degree.OVERWHELMING]][1] == seen[SUCCESS][1] == {default}, "a plain or stronger covenant's breach is a full deed"
+    assert seen[PARTIAL][1] == {default // 2}, seen[PARTIAL]
+
+
+def test_terms_that_lean_against_the_man_they_bind_are_harder_to_draw_up_while_the_step_is_on():
+    """S1-B's falsifier on the SHIPPED step: the lost-draw count over 60 seeds of a covenant whose Proposition's predicate the King's own pursuits condemn rises with `divergence_step`, and does not move
+    with it for a predicate he does not condemn. The dealt roll must read the act's `to`, or the term reads 0 whatever the step."""
+    from ..state.carriers import Proposition
+
+    def lost(predicate, step):
+        n = 0
+        for seed in range(60):
+            w, d = _world()
+            w.world_seed = seed
+            w.fixtures = w.fixtures.sweep("divergence_step", step)
+            w.persons[OTHER].pursuits = {"doctrine": 5}
+            w.propositions["prop:b28"] = Proposition("prop:b28", "OUGHT", DUKE, predicate, None, w.tick)
+            n += _resolve(w, d, _covenant("prop:b28"))[0].kind == "covenant.failed"
+        return n
+    assert lost("record.forged", 1.0) > lost("record.forged", 0.0), "terms the counterparty condemns were no harder to draw up"
+    assert lost("keeps the peace", 1.0) == lost("keeps the peace", 0.0), "terms he does not condemn moved with the step"

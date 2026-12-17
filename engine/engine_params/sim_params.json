@@ -3,11 +3,11 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 124,
-    "total": 623,
-    "uncited": 499,
+    "total": 624,
+    "uncited": 500,
     "of_which_assumption_grade": 7
   },
-  "count": 623,
+  "count": 624,
   "by_module": {
     "engine.dice_engine": 13,
     "engine.season": 61,
@@ -16,7 +16,7 @@
     "fieldwork": 15,
     "overview": 5,
     "threadwork": 28,
-    "engine.season.settings": 323,
+    "engine.season.settings": 324,
     "engine.season.realm": 11
   },
   "params": [
@@ -56962,6 +56962,17 @@
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
       "note": "`H-1266`, swept every band 1 (the control) / the proposal (SHIPPED) / Partial 0.25",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.divergence_step",
+      "name": "divergence_step",
+      "value": 0.5,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-1267`, swept 0 (control) / 0.25 / 0.5 (SHIPPED) / 1",
       "citation": null,
       "citation_grade": null
     },

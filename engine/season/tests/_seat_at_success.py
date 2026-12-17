@@ -77,3 +77,13 @@ def give_at_success(monkeypatch):
 
     monkeypatch.setattr(SeasonDriver, "_contest", at_success)
     monkeypatch.setattr(SeasonDriver, "_fold", fold)
+
+
+# B28.09 (S1-B §3): `covenant` is a drawn task, so the seam's draw decides whether the instrument is drawn up (a lost draw mints nothing and emits `covenant.failed`). A test whose question is the covenant's
+# FOLD or what comes after it -- the mint, the content, who holds or reads it, the two parties' commits, a march under it -- and not the draw asks for `covenant_at_success`: every `covenant` is
+# folded at Success through the real `_fold` (the band an undrawn instrument reads as). Every other verb is drawn as shipped. The draw's own tests are `test_vm_s1_b_documents.py`'s, which must NOT use it.
+@pytest.fixture
+def covenant_at_success():
+    from ._commit_helpers import covenants_at
+    with covenants_at():
+        yield
