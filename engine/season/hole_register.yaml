@@ -9098,6 +9098,19 @@ rows:
     cite:      "B28.06; S1-D §3 (the answer window; C3-C7: declined is computed when read, MATTER emits `term.matured` only)."
     source:    "workplan v12 B28.06 (track R04.c5's H block, the next free id: H-1324)"
 
+  - id:        H-1325
+    tier:      1
+    hole:      "THE MASS-BATTLE CONTACT TABLE WAS MEASURED ON A DUEL ENGINE WITHOUT THE CARRY CLOSE. B98.38 sets `modules/combat/config.py::CFG['CARRY_CLOSE_K']` above 0 and re-derives `engine/engine_params/combat_engine_v1.json`; both are inside `tools/calibrate_mb_contact.py::engine_fingerprint`, so `engine/engine_params/mb_contact.json` and `references/mb_contact/duel_grid.json` stand at the earlier fingerprint. `python tools/export_mb_contact.py --check` already REFUSED before this item (table e3394cacb70c, tree 462130583474) and refuses after it (tree d0ef05547d34). Built against the existing table by the coordinator's ruling: the contact table is re-run after T0.mb under B19.71's re-run rule (merged into B52.05: one measure, one export)."
+    kind:      "MEASURED-GAP"
+    owner:     "T0.mb (B52.05 with B19.71): `tools/calibrate_mb_contact.py` and `tools/export_mb_contact.py` the one re-measure and export"
+    grade:     "measured"
+    default:   "the contact table at fingerprint e3394cacb70c, read as is until T0.mb re-measures it"
+    site:      "`modules/combat/config.py` (`CARRY_CLOSE_K`); `engine/engine_params/combat_engine_v1.json`; `tools/calibrate_mb_contact.py::engine_fingerprint`; `engine/engine_params/mb_contact.json`; `references/mb_contact/duel_grid.json`"
+    sweep:     ["CARRY_CLOSE_K 0: the table's duel engine, still stale at e3394cacb70c by earlier edits", "CARRY_CLOSE_K 0.05 (SHIPPED, B98.38): stale at d0ef05547d34", "re-measured after T0.mb: fresh"]
+    unblocks:  "a contact table whose felling chances include the carry close (a field unit short of its carry closing slower in the duels the table samples)"
+    cite:      "B98.38; B19.71 (merged into B52.05); H-759 (the same staleness, B34.07). FALSIFIER `python tools/export_mb_contact.py --check` prints OK once T0.mb re-measures."
+    source:    "workplan v12 B98.38 (track R04.c5's H block H-1325..H-1340, the next free id: H-1325)"
+
   - id:        H-1481
     tier:      1
     hole:      "THE OCCASION ROWS OF THE SLATE REPAIR ARE DRAFTED CONTENT (R08.in/1: S-R08.02, S-R08.03, B51.17): `faction_seat` (`oblige` answers the told-of seats of a faction he is in, and forms only on them), `challenge` (`accept`), `works` (`found`, `build`, `work`), `larder` (`requisition`). Each is a drafted value, shipped on, not a ruled one."
