@@ -134,7 +134,6 @@ The GO tracks in `valoria-game` (`R04.c1g`, `R09.kernel`) are outside this order
 | `queries/world_q.py` | `questions_for` | none: every editor appends | R01.motion | a named term appended at the end, one unmerged splice at a time (free); other functions by function, new functions appended. Not split or re-housed while tracks are open (§14, audit residue) |
 | `decision/choose.py`, `decision/options.py` | `opening_set`; the terms of `score_terms` | none: by splice | choose: R01.motion, T0.obs (`deliberation_memo`, EQUAL); options: R01.motion | one unmerged splice at a time in `opening_set` (free). `R08.in/1` is roster rows and edits neither file, so nothing here waits on it; `OCCASION_NARROWS` and the temperature are R08.in's if a row must touch them |
 | `arrangements.yaml`, `data/arrangements.py` | all | R01.motion | — | one owner: R01.motion |
-| `references/npc_registry.yaml` | `manner:` keys | R06.ch (S-R06.01) | — | one owner |
 | `loop/calendar.py` | `Date` due test; `Date.fired` | — (R03.in merged at `5387700b`) | R05.del (S-R05.06 deletes `Date.fired`) | S-R05.06 is taken at the last close |
 | `loop/matter.py` | `matter()` | — (R04.c2d's body pass is merged: `a32f5e3e`, `86cc2792`) | R01.motion (the matured-term close, S-R01.motion.04) | the track names its hunk in its first commit; one unmerged splice at a time (free order) |
 | `harness/storybar.py`, `strife.py`, `arc.py`, `chronicle.py`, `aperture.py` | the functions on T0.obs's and R01.readers' cards | T0.obs, then R01.readers | R01.era, R01.motion | **T0.obs merges first, then R01.readers** (fixed: the later rows build on them); the others then add or edit by function |
@@ -144,7 +143,7 @@ The GO tracks in `valoria-game` (`R04.c1g`, `R09.kernel`) are outside this order
 | `engine/engine_params/mb_contact.json`, `references/mb_contact/duel_grid.json` | the contact table and its fingerprint (`tools/calibrate_mb_contact.py::engine_fingerprint`: `combat_engine_v1.json`, `modules/combat/*.py`, `engine/dice_engine/*.py`) | T0.mb | R09.kernel on the SHA-256 fallback | **T0.mb first** (fixed). After it, B19.71's RE-RUN RULE binds: a PR that edits a hashed file or a contact input re-runs `calibrate_mb_contact.py` and both exporters in the same PR, declares `MOVER (fields)`, and adds the `mass_battle` lane to its run. The second of two such PRs to merge merges `main` and re-runs |
 | `tools/ci_golden_modes_check.py` | the three field-golden digests; the pin vector `FIELD_PINS` | T0.mb (B52.06) | — | **T0.mb first** (fixed: the stale digests are re-recorded once, with their mover named). After it, a PR that moves a field digest quotes the three digests before and after and declares it (§1.3 (b)). A PR that changes an `EngineConfig` default edits `FIELD_PINS` in the same PR (`tests/valoria/test_field_golden_pins.py` forces it) |
 | `hole_register.yaml` | rows by id | `T0.in/1` renames four rows by line; `T0.in/2` trims | all | append-only, own block only; a rename or a trim touches no other track's block |
-| `requirements.yaml` | a row's `holds`/`status`/`reading`/`argv` | that row's closer | — | §1.4.2 (d); S-R06's closer deletes R-06.c and R-06.b; B22.35's own re-pin and reading lines are void (§1.3) |
+| `requirements.yaml` | a row's `holds`/`status`/`reading`/`argv` | that row's closer | — | §1.4.2 (d); B22.35's own re-pin and reading lines are void (§1.3) |
 | `_realm_goldens.py`, `results.json` | — | `T0.in/1` once, then closers | — | §1.3 (b) |
 | permanent surface: ED ledgers, `references/id_reservations.yaml`, `references/restructure_ledger.md`, `CURRENT.md`, handoffs | — | each track appends | all | append-only, own ids only, keep both |
 
@@ -152,7 +151,7 @@ The GO tracks in `valoria-game` (`R04.c1g`, `R09.kernel`) are outside this order
 
 | identifier | PRs that edit it, in order (rows) | kind; order |
 |---|---|---|
-| `data/fixtures.py::held_reading` | `T0.obs` (B38.01), then `R06.ch` (B38.03) | one setting; **fixed** |
+| `data/fixtures.py::held_reading` | `T0.obs` (B38.01); B38.03's flip is cut (H-1561) | one setting; **fixed** |
 | `harness/chronicle.py::main` | `T0.obs` (B36.01), then `R01.readers` (B36.06) | one function; **fixed** |
 | `harness/storybar.py::ARMS` | `T0.obs` (B36.01), then `R01.readers` (B36.12), then `R01.era/3` (B38.71) | one function; **fixed** |
 | `harness/storybar.py::drive` | `T0.obs` (B36.01), then `R01.readers` (B36.12) | one function; **fixed** |
@@ -234,7 +233,6 @@ A track is named for the requirement most of its rows serve. A row on another tr
 |---|---|---|---|---|---|
 | **R-01** Decisions must propagate | met (R-01.a, .b, .c `yes`, on November trees). | `R01.readers` (WR), `R01.era` (WR), `R01.motion` (WR) | B36.01, B36.02, B36.04, B36.16, B36.17 (`T0.obs`); B47.08 (stub on S-R01's card, §5) | R01.motion | `T0.obs`, `R01.era/1`, `R01.readers`, `R04.c6/1` (`9aa16d6b`), `R01.era/2`, `R01.motion/1`, `R01.era/3`, `R01.motion/2` |
 | **R-05** All verbs must be built out | not met (R-05.a, .b, .c `unread`; built out reads 20, 18, 23 of 72 at seeds 0, 1, 2 at two seasons and 23, 19, 24 at four, on merged `main`; R-05.a's `corpus_run --seasons 2` ran to exit 0 in 23 min 35 s on the branch tree on 2026-12-15, its output not compared with the conjunct's `expects`; no earlier run of it had finished). | `R05.del` (IN), `R05.thread` (WR) HELD | B38.71 (`R01.era`) | R05.del | `R05.del/1`, `R01.era/3` |
-| **R-06** Characters robustly built: goals, ambitions, convictions, moral values | partial (R-06.a `no`; .b, .c `unread`; .d, .e `yes`). | `R06.ch` (IN) | B38.01, B38.02 (`T0.obs`); B98.14 (landed, R02.ch #703); B39.37 (stub on S-R06's card, §5) | R06.ch | `T0.obs`, `R04.c1/1` (`d6a2cdfa`), `R06.ch` |
 | **R-08** Decisions not omniscient and not perfectly rational | partial (R-08.a `unread`; .b, .c `yes`). | `R08.in` (IN) | — | R08.in | `R08.in/1`, `R08.in/2` |
 
 THE COUNT (§8) reads all nine after the last close commit. The trunk (§4.2) feeds every requirement: `T0.obs`'s base reading is what each closer quotes its delta against. Close readings run side by side (§1.4.3); only S-R05's commit is ordered, last.
@@ -245,7 +243,6 @@ THE COUNT (§8) reads all nine after the last close commit. The trunk (§4.2) fe
 |---|---|---|---|---|---|---|---|
 | IN | `T0.in` | trunk: the named reds, the pin marker and the register | every lane (trunk) | 9 | 2 | MOVER | 0 to 1 |
 | IN | `R08.in` | the slate: what a person is offered, and how he draws | R-08 | 8 | 2 | MOVER | 1 to 2 |
-| IN | `R06.ch` | character: a person holds what he stands for and refuses what he holds wrong | R-06 | 11 | 1 | MOVER | 1 |
 | IN | `R05.del` | dead settings, fields and code leave | R-05 | 7 (1) | 2 | MOVER | 1 |
 | WR | `T0.obs` | trunk: the readers falsifiers count with, and the base reading | every lane (trunk) | 9 | 1 | EQUAL | 0 |
 | WR | `R01.readers` | the log read as an account | R-01 | 11 | 1 | EQUAL | 1 |
@@ -283,14 +280,13 @@ The controlling objective (Jordan, 2026-12-15, relayed: *"plan needs to maximize
 | `T0.in/1` | `T0.in/2` | B52.04 needs T0.06; T0.05 needs T0.06; same track, in order |
 | `T0.obs` | `R01.era/1` | B38.64 needs B38.02 |
 | `T0.obs` | `R01.readers` | B36.03 needs B36.01; B36.05 needs B36.04; B36.06 needs B36.04 (+6) |
-| `T0.obs` | `R06.ch` | B38.03 needs B38.01; B38.03 needs B38.02 |
 
 **Layers** (a PR sits one layer below the deepest PR it waits on; PRs in a layer are independent of one another and merge in any order, each as soon as it is ready):
 
 | layer | PRs | width (this repository) | rows |
 |---|---|---|---|
 | 0 | `T0.in/1`, `T0.obs` | 2 | 12 |
-| 1 | `R01.era/1`, `R01.readers`, `R05.del/1`, `R06.ch`, `R07.fi`, `R08.in/1`, `R09.kernel` (other repository), `T0.in/2`, `T0.mb` | 9 | 62 |
+| 1 | `R01.era/1`, `R01.readers`, `R05.del/1`, `R07.fi`, `R08.in/1`, `R09.kernel` (other repository), `T0.in/2`, `T0.mb` | 8 | 51 |
 | 2 | `R01.era/2`, `R01.motion/1`, `R04.c1g` (other repository), `R07.ch`, `R08.in/2` | 4 | 44 |
 | 3 | `R01.era/3`, `R01.motion/2` | 2 | 8 |
 
@@ -374,7 +370,7 @@ At adoption, over 378 scheduled rows (HELD and close-time rows left out), the lo
 |---|---|---|
 | a PR that moves a hash merges after `T0.in/1` | 2 (one key: the stored realm pins) | 11 of the 13 stored realm pins read red on this tree (the full run of 2026-12-15, §4.2): they are stale. Re-recorded together with a new mover, the mover would be absorbed into the old drift unnamed, which is how the realm hash came to be re-pinned eight times in a week in November. B52.01 also finishes the marker (six realm literals still sit in `test_task_draw.py` and not beside `SHIPPED`, AUD-L14c-03), so that a later mover turns no lane test red outside it. `T0.in/1` is three rows |
 | the 13 arrows of §3.1 (41 at adoption) | 1 and 2 | each names the row that needs and the row needed; all read from `DEPENDS ON` lines or card statements, none inferred from a file alone |
-| `T0.obs` before `R01.readers`, `R01.era/1`, `R06.ch` | 1 | their rows build on B36.01, .04, .16, .17 and B38.01, .02 |
+| `T0.obs` before `R01.readers`, `R01.era/1` | 1 | their rows build on B36.01, .04, .16, .17 and B38.01, .02 |
 | `R08.in/1` before `R01.motion/2`, `R08.in/2` | 1 | B51.15 needs the `larder` row B51.17 |
 | a track's own PRs, in order | 1 | the later PR holds rows that need the earlier one's |
 | S-R05's close commit lands last | 3, and a deletion | its deletion test reads every verb row after every track and every repair round that could start one: read on merged `main` today it would delete 40 of the 43 rows below the LIVE line |
@@ -390,7 +386,7 @@ A wave is the set of PRs that can merge once the wave before it has. Its PRs mer
 | wave | PRs that merge | each waits on (the rule arrow from `T0.in/1` is marked *) | close readings that can then be taken |
 |---|---|---|---|
 | 0 | `T0.in/1`, `T0.obs` | `T0.in/1`: nothing; `T0.obs`: nothing | — |
-| 1 | `R01.era/1`, `R01.readers`, `R05.del/1`, `R06.ch`, `R07.fi`, `R08.in/1`, `T0.in/2`, `T0.mb` | `R01.era/1`: `T0.in/1`*, `T0.obs`; `R01.readers`: `T0.obs`; `R05.del/1`: `T0.in/1`*; `R06.ch`: `T0.in/1`*, `T0.obs`; `R07.fi`: `T0.in/1`*; `R08.in/1`: `T0.in/1`*; `T0.in/2`: `T0.in/1`; `T0.mb`: `T0.in/1`* | S-R02, S-R06 |
+| 1 | `R01.era/1`, `R01.readers`, `R05.del/1`, `R07.fi`, `R08.in/1`, `T0.in/2`, `T0.mb` | `R01.era/1`: `T0.in/1`*, `T0.obs`; `R01.readers`: `T0.obs`; `R05.del/1`: `T0.in/1`*; `R07.fi`: `T0.in/1`*; `R08.in/1`: `T0.in/1`*; `T0.in/2`: `T0.in/1`; `T0.mb`: `T0.in/1`* | S-R02, S-R06 |
 | 2 | `R01.era/2`, `R01.motion/1`, `R07.ch`, `R08.in/2` | `R01.era/2`: `R01.era/1`, `R04.c6/1` (`9aa16d6b`); `R01.motion/1`: `R01.era/1`, `R04.c3/1` (`dd75e93b`); `R07.ch`: `R01.era/1`; `R08.in/2`: `R08.in/1` | S-R08 |
 | 3 | `R01.era/3`, `R01.motion/2` | `R01.era/3`: `R01.era/2`, `R01.readers`, `R04.c3/2` (`1dd9b315`); `R01.motion/2`: `R01.era/2`, `R01.motion/1`, `R04.c3/2` (`1dd9b315`) | S-R01, S-R07 |
 | after wave 3 | — | — | S-R05's close commit (last), then THE COUNT |
@@ -405,8 +401,6 @@ These order a reading, not a merge (§1.1). **Every realm line in this plan is r
 
 | the line of | is read once this is on `main` | why |
 |---|---|---|
-| B38.03 (`R06.ch`) | B11F2.03 (`R01.era/2`) | its gate step 2 reads the span column against CR-97's control (CHALLENGE I6) |
-| B38.03 (`R06.ch`) | B11F2.06 (`R01.era/2`) | CR-99's strife guard, read with the same gate |
 | B38.59 (`R01.era/1`) | B98.29 (`R04.c6/2`, `5ddbc7a8`) | `dearth` has no emitter until the year's spell is drawn |
 | B51.52 (`R01.motion/1`) | B32.01 (`R04.c3/3`, `b0266f15`) | a design file; "through Batch B38"; it reads the registry once merged |
 | B51.52 (`R01.motion/1`) | B32.02 (`R04.c3/3`, `b0266f15`) | a design file; "through Batch B38"; it reads the registry once merged |
@@ -415,7 +409,7 @@ These order a reading, not a merge (§1.1). **Every realm line in this plan is r
 | B51.52 (`R01.motion/1`) | B32.05 (`R04.c3/3`, `b0266f15`) | a design file; "through Batch B38"; it reads the registry once merged |
 | B51.06 (`R01.motion/1`) | B98.29 (`R04.c6/2`, `5ddbc7a8`) | its line reads once a B38.59 condition can open |
 | the era-turn line and the strife line (`R01.era`, `R01.motion`) | a spell Event (B98.29, `R04.c6/2`, `5ddbc7a8`) and a war the realm fights (`R04.c4/2`, `ee8fc137`) | the era and strife lines need an emitter |
-| S-R06's ARC-47 line; S-R07's rival, kin and loser lines | B39.37 (`R04.c1/1`, `d6a2cdfa`); B32.33, B37p.02 (`R04.c2`, `5557c95a`); B23.18 (`R04.c4w`, `382b7dae`) | rows that serve one requirement on another's track (§2.1; their stubs are on the cards of S-R06 and S-R07, §5) |
+| S-R07's rival, kin and loser lines | B32.33, B37p.02 (`R04.c2`, `5557c95a`); B23.18 (`R04.c4w`, `382b7dae`) | rows that serve one requirement on another's track (§2.1; their stubs are on the cards of S-R06 and S-R07, §5) |
 
 ### 3.10 The long sessions: what was split, and what can still be
 
@@ -479,7 +473,7 @@ One session holds the coordinator's role. It builds nothing; it opens sessions, 
 
 | part | lane | rows | what it leaves | who waits on it to merge |
 |---|---|---|---|---|
-| `T0.obs` | WR | B36.01, B36.02, B36.04, B36.16, T0.02, T0.04, B36.17, B38.01, B38.02 | the L and D reader (absent today), calling `read_arcs` with `on_thrust=ambition_thrusts(w)`; the regard reader (`RegardParts` per pair, season against season); the readers other tracks build on; each row of each reader shown to read once on a planted positive, quoted in the PR body; **the base reading** | `R01.readers`, `R01.era/1`, `R06.ch` (rows of theirs build on its rows; `R04.c1/1` and `R04.c2d/1` merged on it: `d6a2cdfa`, `a32f5e3e`) |
+| `T0.obs` | WR | B36.01, B36.02, B36.04, B36.16, T0.02, T0.04, B36.17, B38.01, B38.02 | the L and D reader (absent today), calling `read_arcs` with `on_thrust=ambition_thrusts(w)`; the regard reader (`RegardParts` per pair, season against season); the readers other tracks build on; each row of each reader shown to read once on a planted positive, quoted in the PR body; **the base reading** | `R01.readers`, `R01.era/1` (rows of theirs build on its rows; `R04.c1/1` and `R04.c2d/1` merged on it: `d6a2cdfa`, `a32f5e3e`) |
 | `T0.in/1` | IN | T0.06, B52.01, B52.02 | the named-reds list; every realm literal behind the `shipped_pin` marker or made a control; the 13 stored pins and `results.json` re-recorded once, their stale movers named; the four duplicated hole ids renamed by line | every PR that moves a hash (the rule arrow); `R03.in` (S-R03.03 cites a renamed row) |
 | `T0.in/2` | IN | B52.04, T0.03, T0.05 | `test_cr37_deposition` repaired or its mover reverted; the register trimmed; every red the list marks unowned bisected to its mover, then repaired or the mover reverted | nothing |
 | `T0.mb` | MB | B52.05 with B19.71, B52.06 | the contact table and the duel grid re-measured and exported once (`export_mb_contact.py --check` refuses today); the field goldens' mover bisected and the goldens re-recorded; the partition file re-run after the export | nothing open: `R04.c5` (`07bd1a3e`) and `R04.c5g` (`9d5b8cb4`) merged on it (one key each: the table, the field digests), as `R09.mb` did |
