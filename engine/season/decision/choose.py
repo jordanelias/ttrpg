@@ -584,8 +584,7 @@ def occasion_of(p: Person, c: Candidate, q: Optional[Question], fx: "Fixtures") 
         row = OCCASION_ANSWERS.get(name)
         if row is None or c.verb not in row["answered_by"]:
             continue
-        slot = c.subject if row["slot"] == "subject" else (c.operands or {}).get(row["slot"])
-        if slot != oid:
+        if not any((c.subject if s == "subject" else (c.operands or {}).get(s)) == oid for s in row["slot"]):     # v14 B51.15: a row's `slot` is one key or several; any holding the id matches
             continue
         if row["needs"] == "shortfall" and not any(
                 cl.subject == oid and str(cl.predicate).partition(":")[0] == SHORTFALL_PREDICATE

@@ -146,3 +146,26 @@ def test_gathering_writes_nothing():
         hashes.append(w.content_hash())
     assert asked == {f"p_{i:02d}" for i in range(6)}, asked
     assert hashes[0] == hashes[1]
+
+
+def test_a_list_slot_matches_any_key(monkeypatch):
+    """v14 B51.15 commit 1: a row loaded with `slot: [subject, to]` matches a `give` whose `to` is the occasion's id and a `capture` whose `subject` is; a one-key row
+    (`slot: to`) matches the `give` and not the `capture`, as before; neither matches a candidate on another id."""
+    from ..data.rosters import OCCASION_ANSWERS, _load_occasion_answers
+    from ..state.carriers import Candidate, Question
+    planted = _load_occasion_answers({"planted_any": {"answered_by": ["give", "capture"], "slot": ["subject", "to"]},
+                                      "planted_one": {"answered_by": ["give", "capture"], "slot": "to"}})
+    for name, row in planted.items():
+        monkeypatch.setitem(OCCASION_ANSWERS, name, row)
+    w = _town(1, 0)
+    p, fx = w.persons[MAYOR], w.fixtures
+    give, capture = Candidate("give", "r_store", {"to": "p_00"}), Candidate("capture", "p_00", {})
+    stray = (Candidate("give", "r_store", {"to": "p_xx"}), Candidate("capture", "p_xx", {}))
+    checked = 0
+    for name, matches in (("planted_any", (give, capture)), ("planted_one", (give,))):
+        q = Question("q", "need", ("p_00",), occasions=(("p_00", name),))
+        for c in (give, capture) + stray:
+            got = occasion_of(p, c, q, fx)
+            assert (got is not None and got[:2] == ("p_00", name)) == (c in matches), (name, c, got)
+            checked += 1
+    assert checked >= 8
