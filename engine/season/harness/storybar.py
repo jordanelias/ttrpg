@@ -1910,7 +1910,7 @@ def _removal_run(base, seasons: int, who, when, draw_seed=None, inner=None) -> t
     w, _d, bounds = drive(w.world_seed, seasons, "off", world=w, draw_seed=draw_seed, wrap_chooser=wrap)
     read_ = Counter()
     for a, _made, refused in attempts(w, len(bounds)):
-        (tick, lap), _a = stamps[id(a)]
+        (tick, lap), _a = stamps.get(id(a), ((-1, -1), a))        # an act no chooser call returned (an army mustered at build, B22.32) stands at (-1, -1): before every season, identical in the replay and the removal
         read_[(a.actor, tick, lap, a.verb, opportunity_key(a.verb, subject_of(a), a.payload),
                "refused" if refused else "executed")] += 1
     return read_, len(fired), w.content_hash()

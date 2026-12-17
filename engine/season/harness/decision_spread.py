@@ -25,8 +25,10 @@ WHAT EACH MODE READS, AND WHETHER IT PLAYS A SEASON (each prints the answer in i
                set). Cohorts are grouped by territory.
   --decisions  BUILT REALM, NO SEASON.  One `claim_landed`-shaped question per COMMON referent -- the head
                of each faction whose Proposition names a person (the Crown's head is the King) -- handed
-               to every person. The common candidate set is the intersection of the opening sets of the
-               persons who form any, formed as `harness/corpus_run.py:958-960` forms them (`assemble`,
+               to every person. The common candidate set is the QUORUM set of the opening sets of the
+               persons who form any (`COMMON_QUORUM`: the candidates more than half of them form; each person is ranked
+               on the members he forms. Until R04.c7 it was the intersection of all, which the verbs that form only
+               on a held paper, vantage or conclusion cut to one member, so no draw/pursuit mix was left to read), formed as `harness/corpus_run.py:958-960` forms them (`assemble`,
                `opening_set`), narrowed to `resolvable_verbs()` as the chooser narrows. Per person: the top
                candidate and its DECIDING TERM (`attribute_top`). Also THE PAIRWISE TABLE: every two cast persons
                who both form the common set, binned by the cosine of their projected vectors, and how often the
@@ -441,18 +443,27 @@ def is_self_plea(c, actor: str) -> bool:
 STRATA = ("cast", "cohorts")
 
 
-def common_set(w, ref: str, foldable=None, stratum: Optional[str] = None) -> tuple:
+COMMON_QUORUM = 0.5      # `--decisions`' common set: a candidate formed by MORE than this share of the persons who form any (`common_set`'s `quorum`)
+
+
+def common_set(w, ref: str, foldable=None, stratum: Optional[str] = None, quorum: Optional[float] = None) -> tuple:
     """`(handed, keyed, order)` for the `claim_landed`-shaped question about `ref` handed to every person of `stratum`: `handed` the
     number of persons handed it, `keyed` `{pid: {(verb, subject, is_self_plea): candidate}}` for the persons who form any candidate, and
     `order` the keys of the COMMON set (the intersection of those) sorted as `read_decisions` hands them to the chooser's ordering.
     `stratum` is `None` (every person), `cast` or `cohorts` (`STRATA`, by `Person.is_cohort`): one intersection over everyone is cut to
     next to nothing by the persons whose sets are narrowest (the cohorts'), so `--decisions`, `--signatures` and `--retest` take a
-    stratum's own."""
+    stratum's own. `quorum` None (the default) is that intersection. A float is `--decisions`' QUORUM SET (R04.c7): the candidates formed by MORE than that
+    share of the persons who form any; a person is then ranked on the members of it he forms (`read_decisions`), so one person who holds no paper
+    or conclusion no longer cuts every verb that forms only on a held thing out of the set for the rest."""
     q = decision_question(ref)
     formed = {pid: formed_set(w, p, q, foldable) for pid, p in sorted(w.persons.items())
               if stratum is None or p.is_cohort == (stratum == "cohorts")}
     keyed = {pid: {(c.verb, c.subject, is_self_plea(c, pid)): c for c in cs} for pid, cs in formed.items() if cs}
-    common = set.intersection(*(set(k) for k in keyed.values())) if keyed else set()
+    if quorum is None:
+        common = set.intersection(*(set(k) for k in keyed.values())) if keyed else set()
+    else:
+        seen = Counter(k for ks in keyed.values() for k in ks)
+        common = {k for k, n in seen.items() if n > quorum * len(keyed)}
     return len(formed), keyed, sorted(common, key=lambda k: (k[0], k[1] or ""))
 
 
@@ -482,7 +493,8 @@ def pairwise_rows(vecs: dict, score_tops: dict, sampled_tops: dict) -> dict:
 
 def read_decisions(w) -> dict:
     """The `--decisions` figures on a built realm (no season is played). Per referent: the persons handed
-    the question, those who form any candidate, the common set (intersection of those), the number of
+    the question, those who form any candidate, the common set (`common_set`'s QUORUM set, `COMMON_QUORUM`: the candidates most of them form;
+    until R04.c7 the intersection of all, which the held-thing verbs cut to one member), the number of
     distinct tops, and the deciding-term counts. `pairwise` is the pairwise table summed over the referents
     (`pairwise_rows`, over the cast)."""
     w._rehome()
@@ -495,12 +507,12 @@ def read_decisions(w) -> dict:
     for label, ref in common_referents(w):
         for stratum in STRATA:
             split = new_split()
-            handed, keyed, order = common_set(w, ref, foldable, stratum)
+            handed, keyed, order = common_set(w, ref, foldable, stratum, COMMON_QUORUM)
             tops: dict = {}
             score_tops: dict = {}
             deciders: Counter = Counter()
             for pid in keyed:
-                cands = [keyed[pid][k] for k in order]
+                cands = [keyed[pid][k] for k in order if k in keyed[pid]]
                 r = attribute_top(w.persons[pid], cands, fx, draw,
                                   believed_odds_query(w, w.persons[pid]),   # CR-17: the query his View carries
                                   decision_question(ref))                   # B10.30: the question the set was formed on
