@@ -2486,6 +2486,9 @@
           "modifier": "minor",
           "conferral": "elected",
           "revocation": "rung_above_same_faction",
+          "scope": {
+            "duchy": "Varfell"
+          },
           "holder": "NPC-073",
           "obligees": [],
           "source": "faction_politics_v30.md; ED-637 rename to Bj\u00f6rn Holdar",
