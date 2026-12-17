@@ -202,7 +202,7 @@ npcs:
   name: Almud Almqvist
   age_years: 52   # PROVISIONAL-CONTENT H-1656 [ASSUMPTION; medium; Jordan to correct; revert: `age_years: 58`, the R04.c2d B37.09 draft] canon/03_canonical_timeline.md:138 gives the King "Early 50s" at game start (245 AG); the role draft read 58, outside canon
   institution: null
-  home: b_s_002_cottage
+  home: b_s_001_court   # [ASSUMPTION; medium; Jordan to correct; revert: `home: b_s_002_cottage`, R04.c2d B37.16] the seat's ground (the ducal or royal residence)
   want: A single leader must be able to face several independent, ongoing pressure sources in one season
     and only be able to substantively address a subset of them, with the unaddressed ones compounding
     rather than pausing.
@@ -222,7 +222,7 @@ npcs:
   name: Inge Baralta
   age_years: 49   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Duchess
   institution: Crown
-  home: b_s_001_court
+  home: b_s_018_hall   # [ASSUMPTION; medium; Jordan to correct; revert: `home: b_s_001_court`, R04.c2d B37.16] the seat's ground (the ducal or royal residence)
   want: A leader must be able to build a multi-season positioning campaign toward a higher seat that only
     becomes attemptable once specific external conditions — the target seat's weakness AND a general instability
     threshold — are simultaneously true, so years of preparation can sit inert waiting on someone else's
@@ -233,7 +233,7 @@ npcs:
   name: Magnus Vaynard
   age_years: 61   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Duke
   institution: null
-  home: b_s_003_inn
+  home: b_s_031_court   # [ASSUMPTION; medium; Jordan to correct; revert: `home: b_s_003_inn`, R04.c2d B37.16] the seat's ground (the ducal or royal residence)
   want: A leader's personal, private research into a dangerous or forbidden knowledge domain must be able
     to advance his own capability while simultaneously risking a personal transformation he cannot fully
     control, checked probabilistically each time he uses it.
@@ -264,7 +264,7 @@ npcs:
   name: Lenneth Almqvist
   age_years: 54   # [ASSUMPTION; medium; Jordan to correct] no canon or registry age; drafted from the role: Queen
   institution: null
-  home: b_s_004_inn
+  home: b_s_001_court   # [ASSUMPTION; medium; Jordan to correct; revert: `home: b_s_004_inn`, R04.c2d B37.16] the seat's ground (the ducal or royal residence)
   want: A person with a genuine political programme and real institutional standing must be able to have
     no independent action economy of her own, so that everything she wants to achieve routes entirely
     through influencing a different person's decisions.
