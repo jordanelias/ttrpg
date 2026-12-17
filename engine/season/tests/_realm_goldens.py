@@ -94,6 +94,10 @@ RE-RECORDED ONCE AT B52.01 (workplan v16, track T0.in/1; every value below: BUIL
 `test_task_draw.py` and `test_scene_sequence.py`), read on the adopting commit `74607db` plus the hole-id fix, at `PYTHONHASHSEED=0` under PYTHON 3.11, the interpreter CI pins. The seed-0 hashes of SHIPPED and ARM_OFF at one and two seasons
 read differently under 3.13 (BUILD, every CENSUS value, seeds 1 and 2 and `results.json` read the same under both). The movers since the last re-record (`8f317ec02`, 2026-11-27) are the game-code PRs
 #647, #652, #653, #654, #656, #657, #659, #662, #663, #664, #665, #671, #672, #673, #675, #677, #682 and the B18 batch; which of them moved which pin was NOT bisected one by one. The values these replace are in `git log`.
+
+READ AGAIN AT S-R03'S CLOSE (workplan v16 §1.3 (b)), on `main` at `7c628262`, python 3.11, `PYTHONHASHSEED=0`, each world in its own process: BUILD, SHIPPED, CENSUS and ARM_OFF at seeds 0 and 1 equal the values above, which S-R09's
+close recorded from the same tree. `ARM_OFF` at seed 2 is not read: `task_draw_arm: off` at seed 2 raises in `modules/mass_battle` (hole H-1182), so those two values stay as they were. R03.in (#712), read alone, is a mover:
+`5387700b` against its parent `9aa16d6b`, seed 0, four seasons, `PYTHONHASHSEED=0`, python 3.13, hash `9cdfa307..` -> `efa38b35..`, acts resolved 1755 -> 1788; the other movers since B52.01 (`f8825891`) were not read alone.
 """
 
 BUILD = {0: "3f30ee6e7134d2ef2daf7588464b81bd"}                      # build_realm(seed), unplayed

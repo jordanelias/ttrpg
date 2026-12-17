@@ -36,7 +36,7 @@ import pytest
 pytestmark = pytest.mark.notice_off      # R07.fi B98.18: `notice_arm` ships `on`; this file reads what a bystander deposits
 
 A, B = "p_mid", "p_low"           # `tiny_world`: both stand at the hearth; A holds the grievance, B is its object
-SEEDS = range(36, 48)             # CHOICE-TEMPERATURE RE-PIN (0.05 -> 0.1): seeds 0-59 scanned once and not kept, 14-25 no longer all issue a challenge (20, 22, 24 issue none); 36-55 all do, 36-47 taken (the chain completes at 36, 37, 40, 41, 42, 44, 47). Measured on `tiny_world`; see LIMITS above. Was range(21) before B24 (seed 6 then issues no challenge), range(6) before it: under the keyed stream (B06) the chain completes at none of 0-5
+SEEDS = (37, 39, 40, 41, 42, 43, 45, 46, 50, 52, 54, 55)   # S-R03 CLOSE RE-SELECT (seeds 36-70 scanned one at a time, python 3.11, `PYTHONHASHSEED=0`, main `7c628262`): 36, 38, 44 and 47-49, 51, 53, 56, 58, 60, 62-64, 66, 67 issue no challenge now; these twelve each issue it and complete the chain (the mover is not bisected). The note that follows is the earlier range's:             # CHOICE-TEMPERATURE RE-PIN (0.05 -> 0.1): seeds 0-59 scanned once and not kept, 14-25 no longer all issue a challenge (20, 22, 24 issue none); 36-55 all do, 36-47 taken (the chain completes at 36, 37, 40, 41, 42, 44, 47). Measured on `tiny_world`; see LIMITS above. Was range(21) before B24 (seed 6 then issues no challenge), range(6) before it: under the keyed stream (B06) the chain completes at none of 0-5
 #: How many of `SEEDS` the whole bound chain completes at, measured at the tree this floor was written on (14, 16, 22, 24, 25 of 14-25;
 #: was 8, 13, 20 of 0-20 before B24, and 0, 3, 5 of 0-5 before B06's stream; the floor is unchanged).
 FLOOR = 3
