@@ -4546,12 +4546,12 @@ rows:
     kind:      "NUMBER"
     owner:     "`engine/season/loop/effects_combat.py::_marks` and `marked_ceiling` (the writer, from `_eff_kill`); `_eff_tend` reads `Person.body_ceiling`"
     grade:     "assumption"
-    default:   "deepest_gate -- SHIPPED [ASSUMPTION; medium; Jordan to correct; revert: none], on REM-52's precedent for a harm (`body_step`): the live arm ships with the control one named value away. A party who survives at `wounds >= max_wounds` (the engine's deepest gate short of felling) has his ceiling fall to one below the next `band_floors[\"body\"]` floor beneath it (1000 -> 799 -> 499 -> 99), as many times as there are floors; the written body is held at or under the new ceiling"
+    default:   "drawn -- SHIPPED by B98.04 [ASSUMPTION; medium; Jordan to correct; revert: deepest_gate], on REM-52's precedent for a harm (`body_step`): the live arm ships with the control one named value away. The gate it passed (`U5b_PC_residue` section 7, read before the flip with `drawn` passed explicitly): over 200 seeded survivors at the limit, Failure (ceiling 499) 88, Partial (799) 33, Success-or-better (1000) 79, each above 0; `deepest_gate` on the same 200 marks all 200 at 799. Under `drawn` each such survivor rolls once on `mark_ob` (`H-567`): Failure lowers the ceiling twice, Partial once, Success and better not at all. Under `deepest_gate`, a party who survives at `wounds >= max_wounds` (the engine's deepest gate short of felling) has his ceiling fall to one below the next `band_floors[\"body\"]` floor beneath it (1000 -> 799 -> 499 -> 99), as many times as there are floors; the written body is held at or under the new ceiling"
     site:      "Fixtures body_mark_model, read by `engine/season/loop/effects_combat.py::_eff_kill` (`_marks`)"
     sweep:     [none, deepest_gate, drawn]
     unblocks:  "CP-T03-08 (`tend` forms on a person below his ceiling). Reference, not a dependency: CP-T10-04 (unbuilt) is planned to read the field as its rising arm's cap; no gap there is measured"
-    cite:      "FALSIFIER: `engine/season/tests/test_cp_t03_07_body_ceiling.py` -- a survivor at `wounds == max_wounds` holds 799 and his written body is under it; `tend` restores him to 799 where an unmarked man goes to 1000, and his `budget` sits one below whole; mutation red: a raiser reading `condition_scale` lifts him past 799; an asymmetry guard fails on a new bare `body` write not registered with its relation to the ceiling. CONTROL: `none` marks nobody and, with the field dropped from the canonical encoding (`revert_cp_t03_07`), reproduces the pre-item hashes. CORRECTED (B14.25, `U5b_PC_residue` section 9): the row was read as closed as an assumption; at the gate the shipped arm is A CERTAINTY (G-22, `25_GROUNDING_ENGINE.md`): every survivor at `wounds >= max_wounds` is marked, with no draw. The grade stays `assumption`, the one legal grade for a shipped default Jordan may correct, and the three-point sweep keeps R2 whole; the lasting mark as a draw is `U5b_PC_residue` section 7 (the `drawn` arm landed in B14.23, shipped at `deepest_gate`; the flip is B15's)"
-    source:    "v11 CP-T03-07, batch B10-11; `drawn` swept in by B14.23 (`U5b_PC_residue` section 7), not shipped"
+    cite:      "FALSIFIER: `engine/season/tests/test_cp_t03_07_body_ceiling.py` -- a survivor at `wounds == max_wounds` holds 799 and his written body is under it; `tend` restores him to 799 where an unmarked man goes to 1000, and his `budget` sits one below whole; mutation red: a raiser reading `condition_scale` lifts him past 799; an asymmetry guard fails on a new bare `body` write not registered with its relation to the ceiling. CONTROL: `none` marks nobody and, with the field dropped from the canonical encoding (`revert_cp_t03_07`), reproduces the pre-item hashes. CORRECTED (B14.25, `U5b_PC_residue` section 9): the row was read as closed as an assumption; at the gate the shipped arm is A CERTAINTY (G-22, `25_GROUNDING_ENGINE.md`): every survivor at `wounds >= max_wounds` is marked, with no draw. The grade stays `assumption`, the one legal grade for a shipped default Jordan may correct, and the three-point sweep keeps R2 whole; the lasting mark as a draw is `U5b_PC_residue` section 7 (the `drawn` arm landed in B14.23, shipped at `deepest_gate`; flipped to `drawn` by B98.04, which ends the certainty this correction named)"
+    source:    "v11 CP-T03-07, batch B10-11; `drawn` swept in by B14.23 (`U5b_PC_residue` section 7), shipped by B98.04"
 
   - id:        H-567
     tier:      1
@@ -4559,7 +4559,7 @@ rows:
     kind:      "NUMBER"
     owner:     "`engine/season/loop/effects_combat.py::_marks`, the one place `mark_ob` is read, and only under `drawn`"
     grade:     "assumption"
-    default:   "2.4 -- SEED VALUE, read by nothing at the shipped `deepest_gate` [ASSUMPTION; medium; Jordan to correct; revert: `body_mark_model: deepest_gate`, which reads no obstacle]: the even line of a pool of `pool_add` (6) dice at 0.4 a die (`sigma_leverage.even_line`), taken at `CLAUDE.md` section 0's ladder step 5 (architecture) so that the three outcomes each occur; B15 sets it with the flip, with the calibration batch."
+    default:   "2.4 -- SEED VALUE, read only under `body_mark_model` `drawn` (shipped by B98.04) [ASSUMPTION; medium; Jordan to correct; revert: `body_mark_model: deepest_gate`, which reads no obstacle]: the even line of a pool of `pool_add` (6) dice at 0.4 a die (`sigma_leverage.even_line`), taken at `CLAUDE.md` section 0's ladder step 5 (architecture) so that the three outcomes each occur; B15 sets it with the flip, with the calibration batch."
     site:      "Fixtures mark_ob, read by `engine/season/loop/effects_combat.py::_marks` under `body_mark_model` `drawn`"
     sweep:     [1.2, 2.4, 4.8]
     unblocks:  "the flip of `body_mark_model` to `drawn` (B15), after A3's mortal-wound draw (`14_VERBS_PHYSICAL_A`)"
@@ -8663,6 +8663,45 @@ rows:
     cite:      "MEASURED at v16 R07.fi: lane run `tests_for_diff.py --base 74607db51 --run` (season_loop) with both flips: 151 reds against 48 carried at 6b5199efb; with `notice_arm` off in the 41 files 1 new red (`test_t4`, said_choices, fixed)"
     source:    "workplan v16 R07.fi (registers/handoffs/HANDOFF_FI.md; PR of this track)"
 
+  - id:        H-1321
+    tier:      1
+    hole:      "HOW HOSTILE A MAN WITH A REASON MUST BE BEFORE HE MAY TRY TO KILL OF HIS OWN MOTIVE. `Fixtures.enmity_floor`, the threshold the `enmity` context of violence (A-16; `22_HAPPENINGS_C` edits 1-5) reads his own rows against the subject at (`person_q.held_against`, valence x weight summed, as a share of `STANCE_MAX` clamped at -1): the context holds where he has a reason (a dispute, or the subject holds a seat a title of his may claim) and that share is at or below the floor. No document gives the threshold; the source ships it where no stance reaches it, so the context lands dormant, and B98.50 sets it inside the realm's band (fewer than one attempt per seed-season, more than none across seeds 0 to 7)."
+    kind:      "NUMBER"
+    owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.enmity_floor` the one home. READER: `engine/season/decision/options.py::_enmity_context` (`VIOLENCE_CONTEXT_READERS['enmity']`)"
+    grade:     "assumption"
+    default:   "-0.08 -- SHIPPED (B98.50) [ASSUMPTION; medium; Jordan to correct; revert: -2.0, the control: below the clamp's -1, so no stance reaches it and `enmity` never holds]: the most hostile of the realm's own hostile `held_against` shares at build (seeds 0-7: -0.2, -0.16, -0.12, -0.08, -0.04, 0) at which the shipped realm's band holds"
+    site:      "Fixtures enmity_floor, read by `decision/options.py::_enmity_context` once per (actor, subject) pair that `fight`'s earlier contexts did not admit and the actor holds a row against"
+    sweep:     ["-2 (the control: unreachable)", "-0.12 (forms none at seeds 0-7, two seasons: the band's lower bound fails)", "-0.08 (SHIPPED)", "0 (every hostile stance: the source's falsifier; at two seasons it reads the same count as -0.08, so its upper bound is not observed failing)"]
+    unblocks:  "B37.14's access draw (an own-motive attack that reaches a guarded target), and B98.50's flip into the realm's band"
+    cite:      "B98.50 READING (the shipped realm, `build_realm(seed)`, seeds 0-7, two seasons, in-process): `fight` formed under `enmity` per seed [1,0,0,0,0,0,0,0] at -0.08 and at 0 (the one: p_npc_013 at seed 0), [0]*8 at -0.12; no seat-holder at build dies in season 0 at any of the three. No person holds a dispute at build, so the source's list (`held_against` over the dispute holders) is empty; it was widened to every hostile pair's share (a context nobody can reach ships inert). HASH(0, 2): bdd3f78322d6184fb3c89bd56d50bb99 at -2.0 (the control) -> a2135546eeb5c1f1d18b49310b8b346e at -0.08; seeds 1-7 unmoved. B37.13: CONTROL: at -2.0 the seed-0 one-season realm hash is B37.12's. `engine/season/tests/test_cr87_violence_contexts.py::test_enmity_forms_only_with_both_conjuncts` and `::test_rival_title_holder_with_hostile_stance_forms_it` plant the floor reachable (-0.5) and read the context form with both conjuncts and not with either alone."
+    source:    "workplan v12 B37.13 (R04.c5's H block slot 1); B98.50 (the flip)"
+
+  - id:        H-1322
+    tier:      1
+    hole:      "HOW HARD IT IS TO GET PAST A PLACE'S GUARD TO A MAN THERE. `Fixtures.guard_ob`, the `difficulty_levels` member the access draw (`22_HAPPENINGS_C` 'Getting to him is a draw', B37.14) is rolled at where the target's place has a guard (`world_q.guard_weight` above 0). The source names `routine`; no document derives the level."
+    kind:      "NUMBER"
+    owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.guard_ob` the one home. READER: `seam/wrappers/sigma.py::access_margin` (the access draw, B37.14)"
+    grade:     "assumption"
+    default:   "routine -- SHIPPED [ASSUMPTION; medium; Jordan to correct; revert: routine]: read by `access_margin` (B37.14); inert at the shipped realm until an enmity attack meets a guard"
+    site:      "Fixtures guard_ob, sized by `Fixtures.difficulty_ob`; read once per access draw from B37.14"
+    sweep:     ["plain", "routine (SHIPPED)", "demanding", "hard"]
+    unblocks:  "B37.14's access draw on a guarded target"
+    cite:      "B37.13; `22_HAPPENINGS_C` edit 5. No reader at this item, so it moves no hash."
+    source:    "workplan v12 B37.13 (R04.c5's H block slot 2)"
+
+  - id:        H-1323
+    tier:      1
+    hole:      "HOW MUCH AN ATTACK ITS TARGET DID NOT EXPECT IS WORTH TO THE MAN WHO OPENS IT. `Fixtures.surprise_level`, a named level of `sigma_leverage.LEVEL_SIGMA` that `seam/wrappers/combat.py::combat_input` carries as `PersonalCombatInput.opener_edge` where `decision/options.py::expected_by` is false (no context reader of violence answers from the target's side about the actor), and the combat module adds to the opener's net sigma on his first exchange of the fight's first round (`modules/combat/fight.py::fight_round`, `wrapper.engagement`, one `surprise` event). No document sizes the edge (UPR §6 edit 3: swept None / minor / moderate); the source ships it off until an own-motive attack has a context."
+    kind:      "NUMBER"
+    owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.surprise_level` the one home. READER: `engine/season/seam/wrappers/combat.py::combat_input`"
+    grade:     "assumption"
+    default:   "moderate -- SHIPPED (B98.51, the source's reading arm, once B98.50 gave an own-motive attack a context) [ASSUMPTION; medium; Jordan to correct; revert: None, the control: no edge, `expected_by` not asked]"
+    site:      "Fixtures surprise_level, read once per `combat_input` call (every dealt fight and every estimate); refused at load outside None and `LEVEL_SIGMA`"
+    sweep:     ["None (the control)", "minor", "moderate (SHIPPED, B98.51)"]
+    unblocks:  "B98.51's flip: an ambush is not a fair duel, once `enmity` (B37.13) forms an attack its target did not expect"
+    cite:      "B98.51 READING: `opener_edge_probe.py moderate` (6,000 fights per arm) re-read: mirror control 0.3457 +/- 0.0120, `moderate` 0.3160 +/- 0.0118, difference 0.0297 +/- 0.0168, below by more than the interval. SEASON: the shipped realm (enmity_floor -0.08, B98.50), seed 0, two seasons: 45 `combat_input` calls ask `expected_by`, 6 carry `moderate`; the hash reads a2135546eeb5c1f1d18b49310b8b346e at `moderate` and at None (the control equals B98.50's after-reading), and seeds 1-7 read the same hash at both: the flip moves no two-season realm hash at seeds 0-7. B37.15: CONTROL: at None the seed-0 one-season realm hash is B37.14's (11e6600a...). MODULE GATE: `systems/combat/combat_engine_v1/workbench/opener_edge_probe.py`, 6,000 fights per arm, mirror pair at the class defaults: the opener felled 0.3457 at None and 0.3160 at `moderate` (difference 0.0297 +/- 0.0168). SEASON READING AT B37.15, BEFORE B98.50 (enmity_floor then unreachable): at `moderate` the seed-0 season-1 realm's 18 `combat_input` calls all carried None (every target expected his attacker: no own-motive context was on), so the hash is unmoved there too. `engine/season/tests/test_season_opener_edge.py` plants `moderate`."
+    source:    "workplan v12 B37.15 (R04.c5's H block, the next free id; the plan named slot 8); B98.51 (the flip)"
+
   - id:        H-1241
     tier:      1
     hole:      "THE AGE BELOW WHICH AGE ADDS NOTHING TO A SPELL (R04.c2d, B37.01; `HAP_A` edit 5). `Fixtures age_onset`, in seasons, read by `world_q.body_hazard` (the age arm) and `world_q.mortal_terms` (the spell's obstacle step). The source names 45 years and no rule for it."
@@ -9254,6 +9293,31 @@ rows:
     unblocks:  "a grudging forgiveness that leaves half the wrong standing (S1-D's gate: after Partial the judged sum halves)"
     cite:      "B28.05; S1-D §2. CONTROL: at 0 every winning band leaves the dispute ended and the rows against him gone."
     source:    "workplan v12 B28.05 (track R04.c3's H block, slot 3: H-1263)"
+  - id:        H-1324
+    tier:      1
+    hole:      "HOW LONG A SERVED CHALLENGE STANDS OPEN BEFORE IT READS AS DECLINED. `Fixtures.challenge_answer_ticks`, the ticks (seasons) after a challenge's service (`queries/world_q.py::served_at`) by which no `accept` naming it reads as declined (`world_q.challenge_declined_by`, asked by WITNESS when MATTER ripens a stage of the challenge's Record). S1-D names the fixture; U-4 leaves its value undecided."
+    kind:      "NUMBER"
+    owner:     "Jordan, who corrects the assumption; `engine/season/data/fixtures.py::Fixtures.challenge_answer_ticks` the one home. READERS: `engine/season/queries/world_q.py::challenge_declined_by`, `engine/season/loop/effects_information.py::_eff_give`"
+    grade:     "assumption"
+    default:   "1 -- SHIPPED [ASSUMPTION -- UNDECIDED (U-4); medium; Jordan to correct; revert: no reader, and an unaccepted challenge stands forever]"
+    site:      "Fixtures challenge_answer_ticks, read twice: by `loop/effects_information.py::_eff_give`, which winds the challenge's answer stage `(served tick + challenge_answer_ticks, answer, the give)` when a taking hand-over serves it on its addressee, and by `world_q.challenge_declined_by` once per `term.matured` on a `challenge` Record at WITNESS. LIMIT, stated: a REFUSED tender (the `give` row's Failure, which writes nothing) is service but winds no answer stage, so a challenge served ONLY by a refused tender is read only when one of its mint's own stages ripens (`_declared_stages`), and one refused after its last such stage never reads as declined"
+    sweep:     ["1 (SHIPPED)", "2", "3"]
+    unblocks:  "a challenge nobody accepts resolving (S1-D's falsifier: a challenge that is never served and never declines, the dead end)"
+    cite:      "B28.06; S1-D §3 (the answer window; C3-C7: declined is computed when read, MATTER emits `term.matured` only)."
+    source:    "workplan v12 B28.06 (track R04.c5's H block, the next free id: H-1324)"
+
+  - id:        H-1325
+    tier:      1
+    hole:      "THE MASS-BATTLE CONTACT TABLE WAS MEASURED ON A DUEL ENGINE WITHOUT THE CARRY CLOSE. B98.38 sets `modules/combat/config.py::CFG['CARRY_CLOSE_K']` above 0 and re-derives `engine/engine_params/combat_engine_v1.json`; both are inside `tools/calibrate_mb_contact.py::engine_fingerprint`, so `engine/engine_params/mb_contact.json` and `references/mb_contact/duel_grid.json` stand at the earlier fingerprint. `python tools/export_mb_contact.py --check` already REFUSED before this item (table e3394cacb70c, tree 462130583474) and refuses after it (tree d0ef05547d34). Built against the existing table by the coordinator's ruling: the contact table is re-run after T0.mb under B19.71's re-run rule (merged into B52.05: one measure, one export)."
+    kind:      "MEASURED-GAP"
+    owner:     "T0.mb (B52.05 with B19.71): `tools/calibrate_mb_contact.py` and `tools/export_mb_contact.py` the one re-measure and export"
+    grade:     "measured"
+    default:   "the contact table at fingerprint e3394cacb70c, read as is until T0.mb re-measures it"
+    site:      "`modules/combat/config.py` (`CARRY_CLOSE_K`); `engine/engine_params/combat_engine_v1.json`; `tools/calibrate_mb_contact.py::engine_fingerprint`; `engine/engine_params/mb_contact.json`; `references/mb_contact/duel_grid.json`"
+    sweep:     ["CARRY_CLOSE_K 0: the table's duel engine, still stale at e3394cacb70c by earlier edits", "CARRY_CLOSE_K 0.05 (SHIPPED, B98.38): stale at d0ef05547d34", "re-measured after T0.mb: fresh"]
+    unblocks:  "a contact table whose felling chances include the carry close (a field unit short of its carry closing slower in the duels the table samples)"
+    cite:      "B98.38; B19.71 (merged into B52.05); H-759 (the same staleness, B34.07). FALSIFIER `python tools/export_mb_contact.py --check` prints OK once T0.mb re-measures."
+    source:    "workplan v12 B98.38 (track R04.c5's H block H-1325..H-1340, the next free id: H-1325)"
 
   - id:        H-1481
     tier:      1

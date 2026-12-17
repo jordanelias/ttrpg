@@ -2693,7 +2693,7 @@ def test_t2_align_kind_reads_the_one_emitter_and_a_deed_key_needs_an_emitted_kin
     # The rule recomputed from the table independently of `_derive_kind_verb`.
     emitters = {}
     for verb, row in VERB_TABLE.items():
-        for kind in set(row.emits) | set(row.emits_on_refusal) | set(row.draw_kinds):   # B07.01: a lost draw's `<verb>.failed` is emitted too
+        for kind in set(row.emits) | set(row.emits_on_refusal) | set(row.draw_kinds) | set(row.access_kinds):   # B07.01: a lost draw's `<verb>.failed` is emitted too; B37.14: a lost access draw's `fight.stopped`
             emitters.setdefault(kind, set()).add(verb)
     assert set(EMITTED_KINDS) == set(emitters) and EMITTED_KINDS
     assert KIND_VERB == {k: next(iter(vs)) for k, vs in emitters.items() if len(vs) == 1}
@@ -2726,10 +2726,14 @@ def test_t2_align_kind_reads_the_one_emitter_and_a_deed_key_needs_an_emitted_kin
     # under both stance tables, as `matter.undetermined` does -- a dismissal is no deed of the judge's, so no witness credits him for it as for a conviction.
     # ⚠ RE-RECORDED AT B28.05, THE SAME TRIPWIRE FIRED AS DESIGNED: `forgive.failed` is a single-emitter kind (a lost `forgive` draw) and the item authors its three
     # `deed:` cells at 0.0 ([ASSUMPTION; content]), so a man who failed to let a wrong go is not judged as having forgiven it.
+    # ⚠ RE-RECORDED AT B28.06 (R04.c5), THE SAME TRIPWIRE FIRED AS DESIGNED: `challenge.declined` and `challenge.failed` are single-emitter kinds (`challenge`: the drawn call-out, read as
+    # declined when unanswered; a lost draw) and the item authors their `deed:` cells on three axes each (precedent_substantive, grandiose_humble, deontological_instrumental;
+    # [ASSUMPTION; content; Jordan to correct]), so witnesses judge a laughed-off or refused call-out against the challenger.
     # ⚠ RE-RECORDED AT B27.29, THE SAME TRIPWIRE FIRED AS DESIGNED: `impeachment.failed` is a single-emitter kind (`speak`'s answering Failure) and the item authors its two `deed:` cells
     # (`hierarchical_equal`, `partisan_equitable`; [ASSUMPTION; content]), so the failed impeachment is judged by its own lean, not by `speak`'s cell.
     assert {k for k in KIND_VERB if any(authored(k, ax) is not None for ax in PURSUIT_AXES)} == {
-        "matter.undetermined", "matter.dismissed", "commitment.ended", "petition.ignored", "forgive.failed", "impeachment.failed"}, (
+        "matter.undetermined", "matter.dismissed", "commitment.ended", "petition.ignored", "forgive.failed", "impeachment.failed",
+        "challenge.declined", "challenge.failed"}, (
         "a single-emitter kind carries an authored `deed:` cell nobody reviewed here "
         "(`pursuit.moved` left this set at v9 IN-12 step 9: `argue` and `determine` both emit it)")
     _pm = [authored("pursuit.moved", ax) for ax in PURSUIT_AXES]
@@ -8838,6 +8842,8 @@ def test_a_verb_is_graded_by_a_contest_or_by_its_task_draw_and_by_nothing_else()
                          "riot": "a task",
                          # R04.c3/1 B28.02 (PR #711): `give` IS contested (`a standing`: a document reaches its addressee, a tender is service), drawn
                          "give": "a standing",
+                         # R04.c5 B28.06: `challenge` IS contested (`a standing`: a drawn call-out against the challenged man; Failure writes nothing), drawn
+                         "challenge": "a standing",
                          # B32.26 (VB-B commit B4): `pardon` IS contested (`a matter`: whether the bench grants it), measured by `test_vb_b_sittings.py::test_b4_pardon_bands` over 40 seeds
                          "pardon": "a matter", "warrant": "a standing"}, (
         f"the set of contesting verbs moved: {contested}. Every claim `W-E` published about what "

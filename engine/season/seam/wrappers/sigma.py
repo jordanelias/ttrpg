@@ -87,9 +87,9 @@ from ...queries.person_q import telling_hearers                          # B25.0
 from ...data.rosters import mints_what_it_says                            # B25.06: a row that mints what it says is opposed by the room
 from ...data.requires import READS_OTHERWISE_STEM                       # B25.16: the stem a reading of a writ's terms asks (`_construes`)
 from ...data.rosters import (AUTHORITY_BY_FACTION, DIFFICULTY_LEVELS, GROUNDS, ISSUE_RUNGS, MATTERS, PROCEEDING_ENDS, PROCEEDING_MOVES,
-                             RUNG_KINDS, matter_of_record)
+                             RUNG_KINDS, STAKES_KEY, matter_of_record)
 from ...data.rosters import ACT_WHEN_KEYS, FACTION_BY_PROP, RESTRAINT_KINDS, capability_rows, obstacle_bound, require_use_site, roster, when_holds
-from ...data.verbs import VOCATION_SOURCED, DELIVERY_SOURCED, OWN_STANCE_DECLINES, BACKED_VERBS, FORM_INQUIRY, LARDER_CLASS, NEEDY_CLASS, OCCUPIED_CLASS, PROCEEDS_DOCKET, RESENTED_CLASS, SAID_KEY, SOCIAL_ROLL_PROVIDER, VERB_CAPABILITY, VERB_TABLE, WORN_CLASS, WOUNDED_CLASS, _OPENERS_FROM_EFFECTS
+from ...data.verbs import CHOICE_SOURCED, VOCATION_SOURCED, DELIVERY_SOURCED, OWN_STANCE_DECLINES, BACKED_VERBS, FORM_INQUIRY, LARDER_CLASS, NEEDY_CLASS, OCCUPIED_CLASS, PROCEEDS_DOCKET, RESENTED_CLASS, SAID_KEY, SOCIAL_ROLL_PROVIDER, VERB_CAPABILITY, VERB_TABLE, WORN_CLASS, WOUNDED_CLASS, _OPENERS_FROM_EFFECTS
 from ...data.verbs import RESTIVE_CLASS                                   # v16 B38.84: the riot-place class `_rises_at_a_place` reads
 from ...epistemic import NOTICE_ROLL, place_concealment, trail_concealment
 from .edge import CAPABILITY, EDGE, _capability_levels, _edge_levels  # (moved: see edge.py)
@@ -706,6 +706,32 @@ def precedence_net(w: Any, a: Any, rng: Draw) -> float:
     return entry.fn(replace(contest_input(w, [a.actor], verb=a.verb, via=a.via), leverage=0.0), rng).net
 
 
+# B37.14 (`HAP_C` "Getting to him is a draw"): the verb whose pool is the attacker's covert skill, "the skill `conceal` reads".
+COVERT_VERB = "conceal"
+
+
+def access_margin(w: Any, actor: str, rung: str, rng: Draw) -> Margin:
+    """B37.14 (`HAP_C` "Getting to him is a draw", A-16, A-30): THE MARGIN OF ONE ACCESS DRAW -- an attacker getting past whoever
+    guards the man he means to attack, at `rung` (the target's place). Rolled by the module entry `NOTICE_ROLL`, as `precedence_net`
+    rolls, on the input `contest_input` builds for `COVERT_VERB` (his own pool for the skill it reads, `pool.py::faculty`; nobody
+    opposite, so the module's stand-in), with the one obstacle form's member 1 at the level `Fixtures guard_ob` names (sized by
+    `difficulty_ob`) in place of that verb's own level, and member 22 `watch` in its guard reading: `guard_weight` at the place
+    (`_watch_term`: `watch_step x` the weight, not listed at `watch_step` 0), the attacker himself left out (`besides`: he does not
+    guard against himself where he is sworn to a seat present there). `rng` is the caller's keyed `Draw`,
+    `H(seed, tick, actor, "access:" + act id)`; the band is the caller's (`degree_from_net` on the margin). Refused (`Unspecified`)
+    where no driver registered the entry, as `precedence_net` is."""
+    entry, refusal = entry_for(None, _PROVIDER, NOTICE_ROLL)
+    if entry is None:
+        raise Unspecified(f"an access draw reaches {NOTICE_ROLL!r}, which MODULE_ENTRIES does not hold: {refusal['why']}", "S39.4",
+                          needs="a SeasonDriver constructed before the fold (the registrar fills MODULE_ENTRIES)",
+                          law="B37.14 -- the host draws through the module's entry and rolls nothing itself (S27.2)")
+    fx = w.fixtures
+    inp = contest_input(w, [actor], verb=COVERT_VERB)
+    watch = _watch_term(fx, {"watch": guard_weight(w, rung, besides=actor)}).get("obstacle_operands", ())
+    return entry.fn(replace(inp, difficulty=fx.get("difficulty_ob")[fx.get("guard_ob")],
+                            obstacle_operands=tuple(inp.obstacle_operands) + tuple(watch)), rng)
+
+
 def _skill_carried(verb: str, act: Any) -> "str | None":
     """B22.13: the skill an act carries where its verb's row is one `rosters.yaml: vocation_sourced` names (`data/verbs.py::VOCATION_SOURCED`: the payload operand that holds it), else `None` (the verb's own
     skill, `faculty`'s read). Read off the roster and never the verb's name."""
@@ -778,6 +804,8 @@ def _read_social_roll(w: Any, claimants: list, *, verb: str = "",
         room_terms = dict(reception=reception(w, subject if toward == TOWARD_TO else claimants[0], audience, claimants[0]),
                           reception_gain=fx.get("reception_gain"),
                           proofs=0.0 if case is not None else proofs(w, claimants[0], subject, audience, admitted=_admitted_proofs(fx, docketed)))
+    if room is None and _calls_out(verb):                                       # B28.06 (S1-D §3; C3-C10, A-25): the witnesses' favourable regard of a challenger is `favour`
+        room_terms = dict(reception=reception(w, claimants[0], _witnesses_of(w, claimants[0], subject), claimants[0]), reception_gain=fx.get("reception_gain"))
     doc = w.records.get(examined) if examined is not None else None
     # NOBODY OPPOSES HIMSELF (v10 CP-T05-02 (ii), AM-D-02): a subject who IS the actor (the self-plea,
     # `speak {subject: himself}`) brings no opposition -- his own score is not an obstacle to himself --
@@ -1543,6 +1571,19 @@ def _deference_term(fx: Any, facts: dict) -> dict:
     issuer in the clamp unit (`facts["deference"]`, `_deference_of`; 0 where the record's builder read none). Not listed at `deference_step` 0 (the control) or where he holds the
     issuer at or below indifference."""
     return _weighing("deference", float(facts.get("deference") or 0.0), fx.get("deference_step"))
+
+
+def _calls_out(verb: str) -> bool:
+    """DOES AN ACT OF `verb` CALL A MAN OUT BEFORE WITNESSES (B28.06, S1-D §3)? -- a row whose act names a duel's stakes (`rosters.yaml: choice_sourced`'s `stakes`,
+    `data/verbs.py::CHOICE_SOURCED`), read off the roster and never a verb's name, so the witnesses' `favour` is a source of its roll and no other row's."""
+    return STAKES_KEY in CHOICE_SOURCED.get(verb, ())
+
+
+def _witnesses_of(w: Any, actor: str, subject: Optional[str]) -> tuple:
+    """THE PERSONS WHO SEE A MAN CALLED OUT (B28.06, S1-D §3; C3-C10): those present where the challenger stands (`world_q.presence` at his `place_of`), less the
+    challenger and the challenged -- the one is the target of their reception, the other's regard is the roll's own `regard` term, read once. `()` for a man with no place."""
+    at = place_of(w, actor)
+    return () if at is None else tuple(dict.fromkeys(x for x in presence(w, at) if x not in (actor, subject) and x in w.persons))
 
 
 def _tenders_a_document(verb: str) -> bool:

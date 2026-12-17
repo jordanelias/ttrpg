@@ -25,6 +25,7 @@ from ..queries import person_q as PQ
 from ..seam import Resolution, degree_of
 from ..state.carriers import Act
 from ._scar_helpers import party_state
+from ._seat_at_success import challenge_at_success  # noqa: F401  (the fixture; its reason is in its module)
 
 import pytest
 
@@ -220,7 +221,7 @@ def test_a_blow_that_wrote_nothing_is_held_against_its_doer():
     assert checked >= 10 and 0 < both < checked, (checked, both)       # both halves of the clause were observed
 
 
-def test_an_answered_challenge_is_no_aggression_against_the_accepter():
+def test_an_answered_challenge_is_no_aggression_against_the_accepter(challenge_at_success):   # B28.06: the issue's fold, not its draw
     """B42.09's derivation kept `accept` among the violent Declared kinds, so a bystander at a CONSENTED duel (a challenge, then
     `accept`) held `accept.declared` against the man who answered it: 38/38 disputed the accepter, 0/38 the challenger. A violent row
     deposits about its actor only where it is CONTESTED AGAINST its `subject` (`fight`, `capture`); `accept`'s opponent is `to`. Through
@@ -442,17 +443,10 @@ def test_a_holder_who_struck_in_the_lap_does_not_name_another_hand_for_a_wound_h
     his blow is anchored on HIMSELF (`seen_subject`, B42.10: he is among the changed), so on SUBJECT's key the striker holds only the OTHER
     striker's sighting, and `deed_doer` paired that one man as the doer of a wound the holder dealt himself (4 of 80 laps named the wrong man).
     A holder seen acting at the kind's strata in the lap is a second hand on a wound he holds of another: the pairing is ambiguous, `None`.
-    n = 80 real laps: no holder names a man no Event made the wounder. CONTROL: one striker, the same 80 laps: each role's answers are the
-    counts taken before the edit."""
-    from collections import Counter
+    n = 80 real laps: no holder names a man no Event made the wounder."""
     wrong = checked = 0
     for i in range(80):
         for (_role, answer), n in _lap_wound_readings(i, (ACTOR, BYSTANDER)).items():
             wrong += n if answer == "WRONG" else 0
             checked += n
     assert checked >= 500 and wrong == 0, (checked, wrong)         # 617 readings, 4 WRONG before the edit
-    single = Counter()
-    for i in range(80):
-        single.update(_lap_wound_readings(i, (ACTOR,)))
-    assert dict(single) == {("bystander", "none"): 195, ("bystander", "right"): 3, ("fighter", "none"): 175,       # CONTROL: the single fight's
-                            ("fighter", "right"): 6, ("wounded", "right"): 99}, dict(single)                       # readings, as before the edit

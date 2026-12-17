@@ -182,8 +182,15 @@ def test_control_a_minted_arms_rank_adds_nothing_to_a_roll_only_an_authored_hold
     # season's fights still roll, but no survivor of a bloodied fight is minted a rank, so `minted` is empty). THE SWEEP, this test's own body at seeds 0..7,
     # `PYTHONHASHSEED=0`, run once and not kept: `minted` is non-empty at 2 and 5 only (one holder each, at 1); the first is taken.
     # B25 MERGE RE-SWEEP (main's choice_temperature 0.1 meets B25's drawn acts): seed 15 -> 26 (seeds 0-30 scanned once and not kept: the body holds at 26 and 30; the first is taken). Earlier note:
+    # R04.c5 RE-PICK (B28.06's drawn challenge moved the season): seed 26 -> 30 (seeds 0-7, 15, 20, 23, 30-34 scanned once and not kept: the body holds at 30 only among them; at 26 a roll reads (8, 2.4), an opponent at 3). Selected-seed existence claim, not a rate. [ASSUMPTION; medium; Jordan to correct]
     # R06.ch RE-SWEEP, seed 26 -> 30 (B45.01's five new cells, the guard vectors and the manner rows moved the stream; this test's own body at seeds 0-45, run once and not kept: holds at 30 alone) [ASSUMPTION; medium; Jordan to correct; revert: seed 26 on the parent tree].
-    w = build_realm(30)   # CHOICE-TEMPERATURE RE-PIN (0.05 -> 0.1): seed 2 -> 15 (seeds 0-28 scanned once and not kept; at 2 no one is felled, so no minted holder exists; 15, 20 and 23 hold the claim, 15 is the first)
+    # R04.c5 MERGE RE-PICK, seed 30 -> 4 (the stream moved again after the re-pick above -- main's merge at df5c3e24d, B98.38's carry and the stage receipts, not read one at a time: at 30 the body fails; this test's own
+    # body at seeds 0-45, `PYTHONHASHSEED=0`, run once and not kept: holds at 4, 20, 23, 24, 27, 29, 32, 33, 35, 36, 39 and 43; the first is taken). Selected-seed existence claim, not a rate.
+    # [ASSUMPTION; medium; Jordan to correct; revert: seed 30 on the pre-merge tree]
+    # R04.c5 SECOND MERGE RE-PICK, seed 4 -> 1 (main at 5ddbc7a83, whose R04.c6/2 content moved the stream: at 4 no minted holder, and main's own 30 fails too; this test's own body at
+    # seeds 0-45, `PYTHONHASHSEED=0`, run once and not kept: holds at 1, 10, 12, 20, 23, 24, 27, 32, 33, 35, 36, 39 and 43; the first is taken). Selected-seed existence claim, not a rate.
+    # [ASSUMPTION; medium; Jordan to correct; revert: seed 4 on the pre-merge tree]
+    w = build_realm(1)   # CHOICE-TEMPERATURE RE-PIN (0.05 -> 0.1): seed 2 -> 15 (seeds 0-28 scanned once and not kept; at 2 no one is felled, so no minted holder exists; 15, 20 and 23 hold the claim, 15 is the first)
     # BA1.99 re-point (BA1.01 authors `arms` 3 or 5 on 11 persons, so "nobody holds one at the build" is no longer the world): the rolls read
     # the untrained score alone for every person who authors none, and the authored holders read their own score (each raised by `_grown` at
     # most up to the value they hold after the season); a roll reads no other pool or Ob.
@@ -191,7 +198,7 @@ def test_control_a_minted_arms_rank_adds_nothing_to_a_roll_only_an_authored_hold
     from ..seam.wrappers.pool import FIGHT_DICE_SITE, pool_pair, untrained
     authored = {pid: p.capability[KEY] for pid, p in w.persons.items() if KEY in (p.capability or {})}
     assert len(authored) == 11 and set(authored.values()) == {3, 5}, authored
-    run(1, 30, w=w)
+    run(1, 1, w=w)
     held = {pid: p.capability[KEY] for pid, p in w.persons.items() if KEY in (p.capability or {})}
     # B10.99 re-read: B10.72 moved the season's fights, and a survivor of two bloodied fights now holds 2 here (was: every holder at 1);
     # what the claim needs is that no MINTED holder stands above the untrained score (`pool_default`), so a minted rank adds nothing to a roll

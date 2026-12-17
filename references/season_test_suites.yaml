@@ -23,6 +23,7 @@ suites:
     - pairs
     - pc10b_challenge_record
     - rem31_grid_suspension
+    - season_opener_edge
     - vm_phy_a_custody
   mb:
     - v14_march_on_a_field

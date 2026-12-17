@@ -74,6 +74,7 @@ from ..data.verbs import (
     ACTORLESS_DOCKETING_KINDS, DOCKET_KIND, DOCKET_PETITION, DOCKETING_KINDS, FIRED_KIND,       # B27.31: moved to `data/verbs.py`, re-bound by name
 )
 from ..data.verbs import DELIVERY_SOURCED          # B28.02: the rows a document is tendered by (`served`'s kinds)
+from ..data.verbs import CHALLENGE_ANSWER_KINDS, CHALLENGE_DECLINED_KIND   # B28.06: what answers a challenge, and what one unanswered reads as; moved to `data/verbs.py`, re-bound by name
 from ..data.verbs import RESTIVE_CLASS             # v16 B38.84: the riot-place class the `restive` term stamps
 from ..data.verbs import ASKED_KIND, ASKED_SOURCE, ASKER_CLASS, TOPIC_OPERAND   # v12 B25.14: the asked question (`asked_questions`)
 from ..gaps import Forbidden, InstrumentDefect, Unspecified
@@ -2427,7 +2428,7 @@ def presence_map(w: World) -> dict:
     return {r: by.get(r, []) for r in w.rungs}
 
 
-def guard_weight(w: World, rung_id: str) -> int:
+def guard_weight(w: World, rung_id: str, *, besides: Optional[str] = None) -> int:
     """v9 IN-60 (RS-26) -- THE SWORN WEIGHT PRESENT AT A RUNG: the summed `Person.weight` of the persons
     `presence` lists at `rung_id` (the exact rung, never a descendant) who owe a live, sworn `oblige`
     (`sworn_to`, IN-40's walk) to a seat HELD by a person ALSO present there. Cohorts (`weight > 1`)
@@ -2446,15 +2447,46 @@ def guard_weight(w: World, rung_id: str) -> int:
     with no principal present therefore reads 0.
       * EACH PERSON ONCE, however many present seats he is sworn to: the sum is over persons.
       * AN IMPOSED OBLIGE IS NOT AN OATH (`Tenure.imposed`), skipped exactly as `purview_reaches`'
-        oblige clause skips it: a man sentenced to serve the bench does not guard it."""
+        oblige clause skips it: a man sentenced to serve the bench does not guard it.
+    WHO is counted is `guards_at`'s, the one roster; this is its sum (`besides` passed through)."""
     TRACE.query("guard_weight", "resolver")
+    return sum(w.persons[p].weight for p in guards_at(w, rung_id, besides=besides))
+
+
+def guards_at(w: World, rung_id: str, *, besides: Optional[str] = None) -> list[str]:
+    """B37.11 (`HAP_C` edit 7) -- THE ROSTER OF WHO GUARDS A PLACE, the one owner of the person set `guard_weight`
+    sums: the persons `presence` lists at `rung_id` who owe a live, sworn, not imposed `oblige` (`sworn_to`) to a
+    seat held by a person also present there. Each person once. ORDER: the present seats in `w.tenures` order of
+    their `hold` edges, each seat's oaths in `sworn_to`'s order (`w.tenures` order), a person at his first edge
+    [ASSUMPTION; medium; Jordan to correct; revert: one `w.tenures`-order pass over every edge to any present
+    seat]; the two readings agree wherever one present seat is sworn to. The first member is the guard who acts
+    (edit 4). `[]` where nobody stands. It writes no trace row; `guard_weight` writes its own.
+    `besides`: a person left off the roster, order kept -- the attacker an access draw is taken against (`loop/encounter.py::_access`,
+    `sigma.py::access_margin`), who is no guard against himself even where he is sworn to a seat present there, and whose own seats
+    are guarded by nobody against him (a man sworn only to the attacker's seat is his retainer, not his target's guard). `None`: everyone."""
+    return [p for p in _guard_posts(w, rung_id, besides) if p != besides]
+
+
+def guard_post(w: World, rung_id: str, pid: str, *, besides: Optional[str] = None) -> Optional[str]:
+    """B37.14 (`HAP_C` edit 4): THE SEAT A GUARD STANDS FOR AT A PLACE -- the present seat at which `guards_at` first lists him
+    (the walk's own order, `besides` as there), or `None` for a man who guards nothing there. The formed `capture`'s `via`: the seat he is sworn to."""
+    return _guard_posts(w, rung_id, besides).get(pid)
+
+
+def _guard_posts(w: World, rung_id: str, besides: Optional[str] = None) -> dict:
+    """`{guard: the seat he was first listed at}`, in `guards_at`'s order (the one walk both readers share). A seat `besides` holds is
+    no seat guarded against him, so it is not walked."""
     here = set(presence(w, rung_id))
     if not here:                       # nobody stands there: no seat to read, no oath to walk
-        return 0
-    seats = {t.object for t in w.tenures
-             if t.kind == "hold" and t.live and t.subject in here and t.object in w.offices}
-    sworn = {t.subject for s in seats for t in sworn_to(w, s) if not t.imposed and t.subject in here}
-    return sum(w.persons[p].weight for p in sworn)
+        return {}
+    seats = dict.fromkeys(t.object for t in w.tenures
+                          if t.kind == "hold" and t.live and t.subject in here and t.subject != besides and t.object in w.offices)
+    out: dict = {}
+    for s in seats:
+        for t in sworn_to(w, s):
+            if not t.imposed and t.subject in here:
+                out.setdefault(t.subject, s)
+    return out
 
 
 def issuing_seat(w: World, rid: str, verb: Optional[frozenset] = None) -> Optional[str]:
@@ -5501,7 +5533,8 @@ def writs_addressed(w: World, p: Person, held: bool = False) -> tuple:
       3. LESS THE ANSWERED -- a writ on which his own ledger holds a `WRIT_ANSWERED_KINDS` claim of his own doing
          (`Claim.doer`, stamped by WITNESS on the actor's own deposits) is not offered again: the standing scene tax
          `writs_held` recorded ("NO 'ALREADY ANSWERED' DECLINE", H-203) is closed. A witnessed answer of another
-         person on the same writ is not his.
+         person on the same writ is not his. Nor is a SPENT challenge (`is_spent`, B28.07): the paper a `give` put in
+         the challenged man's hand stays there after he fought it, and offers no second `accept`.
 
     `held=True` asks clause 1 alone and nets nothing: `admits_audience`'s writ limb, since entry on a writ is the
     paper's, and holding the invitation still admits him once he has answered it [ASSUMPTION: the net is the
@@ -5530,7 +5563,7 @@ def writs_addressed(w: World, p: Person, held: bool = False) -> tuple:
         if seat is not None and commands(w, getattr(_creating_act(w, rec.id), "actor", None), seat, p.id):
             out.add(rec.id)
     answered = {c.subject for c in p.ledger if c.predicate in WRIT_ANSWERED_KINDS and c.doer == p.id}
-    return tuple(sorted(out - answered))
+    return tuple(sorted(rid for rid in out - answered if not is_spent(w.records[rid])))
 
 
 #: B28.02 (S1-B §1): THE KINDS A TENDER OF A DOCUMENT IS WITNESSED AS -- every kind the `rosters.yaml: delivery_sourced` rows emit at any band (`give`: the hold taken,
@@ -5542,13 +5575,42 @@ def served(w: World, rid, pid) -> bool:
     """IS THE DOCUMENT `rid` SERVED ON `pid` (B28.02, S1-B §1; the glossary's *service*) -- `pid` is among its addressees (`person_q.addressees_of`, the one owner of the
     addressee key, read off the Record's own `subject_matter`) and his own ledger holds a FIRSTHAND claim of a tender of it: a claim on `rid` of a `TENDER_KINDS` kind, which
     WITNESS deposits to whoever stood by the hand-over as for any Event naming the Record. Whether he took it does not matter: at Failure the hold does not move and the claim of the
-    declined tender is service all the same. The answer windows (a challenge's, a writ's evasion) will start from it (B28.04, `R04.c3/2`: no reader yet). It is no finer than its claim: a `TENDER_KINDS` claim carries neither its degree nor the person tendered to, so any refusal of a `give` of the Record (`give.refused` is the kind of every clause refusal too) that `pid` stood by counts. A told copy is not service (the paper was not put before him), nor is
-    a claim held by a man the paper does not name. `False` for a Record the store lacks."""
+    declined tender is service all the same. The answer windows (a challenge's, a writ's evasion) start from it. It is no finer than its claim: a `TENDER_KINDS` claim carries neither its degree nor the person tendered to, so any refusal of a `give` of the Record (`give.refused` is the kind of every clause refusal too) that `pid` stood by counts. A told copy is not service (the paper was not put before him), nor is
+    a claim held by a man the paper does not name. `False` for a Record the store lacks. B28.06: `served_at`'s answer, not `None`."""
+    return served_at(w, rid, pid) is not None
+
+
+def served_at(w: World, rid, pid) -> Optional[int]:
+    """THE TICK THE DOCUMENT `rid` WAS FIRST SERVED ON `pid` (B28.06, S1-D §3: the answer window starts from it), or `None` where it is not served (`served`'s reading,
+    of which this is the one body): the earliest `when` among his firsthand claims of a tender of it."""
     rec = w.records.get(rid) if isinstance(rid, str) else None
     p = w.persons.get(pid) if isinstance(pid, str) else None
     if rec is None or p is None or pid not in addressees_of(rec.subject_matter):
-        return False
-    return any(c.subject == rid and c.predicate in TENDER_KINDS and c.firsthand for c in p.ledger)
+        return None
+    return min((c.when for c in p.ledger if c.subject == rid and c.predicate in TENDER_KINDS and c.firsthand), default=None)
+
+
+def challenge_declined_by(w: World, rid: str) -> Optional[str]:
+    """THE CHALLENGED MAN WHOSE CHALLENGE `rid` NOW READS AS DECLINED (B28.06, S1-D §3; C3-C7: declined is computed when read, D-48's precedent), or `None`. Asked by WITNESS
+    when MATTER ripens a stage of the Record (`term.matured`), so the reading is stored nowhere but in the ledgers it reaches. All four must hold: `rid` is a `challenge`
+    Record; it was served on its addressee (`served_at`) at least `Fixtures.challenge_answer_ticks` ticks ago; his own ledger holds no claim of his own doing about it of
+    a kind that answers it (`CHALLENGE_ANSWER_KINDS`: he never accepted); and no earlier ripening of it at or after that due tick has already read it (a ripening of
+    an earlier tick in the log; one decline per challenge). Resolver-side and read-only."""
+    rec = w.records.get(rid) if isinstance(rid, str) else None
+    if rec is None or rec.kind != CHALLENGE_KIND:
+        return None
+    for pid in addressees_of(rec.subject_matter):
+        at = served_at(w, rid, pid)
+        if at is None:
+            continue
+        due = at + w.fixtures.get("challenge_answer_ticks")
+        p = w.persons.get(pid)
+        if p is None or due > w.tick or any(c.doer == pid and c.subject == rid and c.predicate in CHALLENGE_ANSWER_KINDS for c in p.ledger):
+            continue
+        if any(x.kind == STAGE_MATURED_KIND and due <= x.emitted_at < w.tick and any(c.subject == rid for c in x.changes) for x in w.log):
+            continue
+        return pid
+    return None
 
 
 def writs_inherited(w: World, p: Person) -> tuple:
@@ -5604,12 +5666,31 @@ def addressed_records(w: World, p: Person, kind: str, named: Optional[frozenset]
                         if r.kind == kind and rid in told and addressed_to(r.subject_matter, p.id)))
 
 
+#: B28.07 (S1-D edit 6a): THE STAGE A FOUGHT CHALLENGE CARRIES, `(tick, SPENT_STAGE, the accept's act id, the band it was fought to)`, written by
+#: `loop/effects_combat.py::_eff_kill` and read by `challenges_heard`: a challenge already fought licenses no second fight. Four cells, never a
+#: clock's three (`state/carriers.py::is_clock_stage`), so MATTER ripens nothing for it. [ASSUMPTION: the name -- U3 §11 hands it to U1, undecided]
+SPENT_STAGE = "spent"
+
+#: B28.06 step 3 (S1-D §3): THE LABEL OF A CHALLENGE'S ANSWER WINDOW, the clock stage `(served tick + challenge_answer_ticks, ANSWER_STAGE, the give's act id)` that
+#: `loop/effects_information.py::_eff_give` winds when the hand-over serves the challenge on its addressee. Three cells (`state/carriers.py::is_clock_stage`), so MATTER
+#: ripens it at its due tick and WITNESS asks `challenge_declined_by` then, however late after the mint the challenge was served.
+ANSWER_STAGE = "answer"
+
+
+def is_spent(rec) -> bool:
+    """DOES RECORD `rec` CARRY THE `SPENT_STAGE` (B28.07)? The one test both routes an `accept` forms by ask -- `challenges_heard` (the challenge
+    heard of) and `writs_addressed`' net (the paper held, once a `give` has put it in the challenged man's hand) -- so neither offers a fought
+    challenge again."""
+    return any(isinstance(st, tuple) and len(st) > 1 and st[1] == SPENT_STAGE for st in rec.stages)
+
+
 def challenges_heard(w: World, p: Person, named: Optional[frozenset] = None) -> tuple:
     """THE CHALLENGES ADDRESSED TO `p` THAT HE HAS HEARD OF (`addressed_records`, `CHALLENGE_KIND`), the occasion
     `accept` forms on (14_VERBS_PHYSICAL_A A4): a challenge is minted into the challenger's hand and reaches the
     challenged only by a `give`. Stamped by `questions_for` as `Record` (`World.class_of`); `accept`'s cell asks
-    nothing of holding (`names:to`, `names:actor`, `with`, `individual`). `()` for nearly everyone."""
-    return addressed_records(w, p, CHALLENGE_KIND, named)
+    nothing of holding (`names:to`, `names:actor`, `with`, `individual`). `()` for nearly everyone.
+    B28.07 (S1-D edit 6a): a challenge carrying the `SPENT_STAGE` (`is_spent`) is not heard -- it was fought once, and forms no second `accept`."""
+    return tuple(rid for rid in addressed_records(w, p, CHALLENGE_KIND, named) if not is_spent(w.records[rid]))
 
 
 def warrants_for(w: World, actor: str, named: str, verb: str = "arrest") -> tuple:

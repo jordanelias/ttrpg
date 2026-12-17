@@ -15,7 +15,7 @@ from __future__ import annotations
 
 from dataclasses import replace
 
-from engine.dice_engine.dice_engine import DEGREE_LABEL, Degree
+from engine.dice_engine.dice_engine import DEGREE_LABEL, DEGREE_ORDINAL, Degree
 
 from ..data.matrix import MATRIX, Step
 from ..state.gate import Token
@@ -57,6 +57,8 @@ from ..state.ids import H, draw_factory
 from ..trace_log import TRACE
 from .resolve import _milli
 from ..seam.wrappers.sigma import bench_reading
+from .effects_information import FORCE_KEY        # B28.06: a challenge's `force`, the writ's key (`_eff_issue`, `_eff_challenge`)
+_ORDINAL_OF = {label: DEGREE_ORDINAL[d] for d, label in DEGREE_LABEL.items()}   # B28.06: a band's label -> its ladder ordinal (the ladder owner's two maps, joined)
 
 # B11.66: THE KIND OF EVENT WHOSE HEARER'S DEPOSIT IS THE TOLD CHANNEL'S, `claim.held` of what was said -- not a deed SEEN, so no notice draw reaches it (the source's "a telling ... is unchanged").
 TELLING_KIND = "news.told"
@@ -1405,6 +1407,32 @@ def witness(self, token: Token, events: list[Event]) -> int:
             for p, c in _found_place_claims(self, w, e, conf):
                 _deposit(p, c, e, found=True)
                 _cap(p)
+    # B28.06 (S1-D §3; C3-C7, D-48's precedent): A CHALLENGE NOBODY ACCEPTED READS AS DECLINED WHEN A STAGE OF ITS RECORD RIPENS. For each `term.matured` on a
+    # `challenge` Record that `world_q.challenge_declined_by` reads declined (served at least `challenge_answer_ticks` ago, no answer of his), every person whose OWN
+    # ledger holds a claim of the challenge takes `(the challenged, challenge.declined, True)` -- a deed of the challenged, judged at its `deed:` cells -- at
+    # `confidence_default` scaled by the challenge's `force` (its band's ladder ordinal over the top band's; full for an undrawn one). After the fan, the
+    # finding's and the sitting's precedent for a deposit outside the channel fan; the source is the document channel's (`witness_channels.claim_source`), the
+    # news of a paper, and the challenged's own copy is of his own doing (`doer`). Once per Record per call (two stages ripening at one tick read it once).
+    read_declined: set = set()
+    for e in events:
+        rec = (next((w.records[c.subject] for c in e.changes if c.subject in w.records), None)
+               if e.kind == world_q.STAGE_MATURED_KIND else None)
+        if rec is None or rec.id in read_declined:
+            continue
+        read_declined.add(rec.id)
+        challenged = world_q.challenge_declined_by(w, rec.id)
+        if challenged is None:
+            continue
+        force = rec.subject_matter.get(FORCE_KEY)
+        held = conf if force is None else round(conf * _ORDINAL_OF[force] / DEGREE_ORDINAL[Degree.OVERWHELMING])
+        for pid in sorted(w.persons):
+            p = w.persons[pid]
+            if not any(c.subject == rec.id for c in p.ledger):
+                continue
+            dc = Claim(H(w.world_seed, w.tick, pid, f"declined:{e.id}"), pid, challenged, world_q.CHALLENGE_DECLINED_KIND, True, w.tick,
+                       CHANNEL_CLAIM_SOURCE[DELIVERY_CHANNEL], held, "own", self.lap, doer=pid if pid == challenged else None)
+            _deposit(p, dc, e)
+            _cap(p)
     w._in_parallel_map = False
     # S9.3/S28: WITNESS NEVER TOUCHES A BELIEF. Nothing above writes `pursuits` -- its row
     # admits RES only, so a WITNESS attempt would raise rather than be caught by inspection.

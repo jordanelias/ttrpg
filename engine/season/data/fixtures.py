@@ -19,6 +19,7 @@ from __future__ import annotations
 from typing import Any
 
 from engine.dice_engine.dice_engine import MU_PER_DIE
+from engine.dice_engine.sigma_leverage import LEVEL_SIGMA
 
 from ..gaps import Forbidden, Ungraded, Unspecified
 from .arrangements import CONTEXT      # B51.01: the keys of `context.constitutions` are `default_constitution`'s arms
@@ -906,12 +907,13 @@ DEFAULT_FIXTURES = Fixtures(
     # stood before `W-E`. Injection site: this line, read by `_eff_kill`.
     wound_harm_model="scene_fraction",  # `H-123`, swept scene_fraction / total / none
     # v11 CP-T03-07 (P32): WHETHER A FIGHT LEAVES A LASTING MARK on `Person.body_ceiling`
-    # (`rosters.yaml: body_mark_models`). SHIPPED LIVE at `deepest_gate`, on REM-52's precedent for a
-    # harm (`body_step` above: the live arm ships, the control is one named value away)
-    # [ASSUMPTION; medium; Jordan to correct; revert: none]. `none` is the control: no ceiling moves.
+    # (`rosters.yaml: body_mark_models`). SHIPPED LIVE at `drawn` (B98.04: B14.23's roll, `U5b_PC_residue` section 7; over 200
+    # seeded survivors at the limit Failure .44, Partial .165, Success-or-better .395, each above 0, the source's gate), on REM-52's
+    # precedent for a harm (`body_step` above: the live arm ships, `deepest_gate` and the control are one named value away)
+    # [ASSUMPTION; medium; Jordan to correct; revert: deepest_gate]. `none` is the control: no ceiling moves.
     # Injection site: this line, read by `loop/effects_combat.py::_eff_kill`.
     # [JUSTIFIED: engine/season/hole_register.yaml H-258 -- the gate and the ceiling walk are the CP-T03-07 home's; only whether the live arm ships is undocumented, so it is injected and swept none / deepest_gate / drawn]
-    body_mark_model="deepest_gate",    # `H-258`, swept none (control) / deepest_gate (SHIPPED) / drawn (B14.23, flipped by B15)
+    body_mark_model="drawn",           # `H-258`, swept none (control) / deepest_gate / drawn (SHIPPED, B98.04)
     # B14.23 (`H-567`). THE OBSTACLE OF THE LASTING MARK'S ROLL, read only under `body_mark_model` `drawn`: a survivor at his limit rolls once
     # (`loop/effects_combat.py::_marks`, the one pool rule on the untrained default, his body band entering as levels through the `wounds` source,
     # the one sampler) and the net meets this obstacle on the one ladder. Fractional like every obstacle (A-5); under `deepest_gate` and `none`
@@ -2120,6 +2122,11 @@ DEFAULT_FIXTURES = Fixtures(
     # `{Overwhelming 0, Success 0, Partial 0.5}`. [ASSUMPTION; medium; Jordan to correct; revert: the control.]
     # [JUSTIFIED: engine/season/hole_register.yaml H-1263 -- site: Fixtures forgive_factor_by_band, graded `assumption`; S1-D proposes the table and no document derives it, so it is injected at the proposal and swept against the control, Partial 0 / 0.5 / 1]
     forgive_factor_by_band={"Overwhelming": 0.0, "Success": 0.0, "Partial": 0.5},   # `H-1263`, swept Partial 0 (the control) / 0.5 (SHIPPED) / 1
+    # B28.06 (S1-D §3, "Exact edits" 3). HOW LONG A SERVED CHALLENGE STANDS OPEN BEFORE IT READS AS DECLINED, in ticks (seasons) after its service (`world_q.served_at`):
+    # `loop/effects_information.py::_eff_give` winds the challenge's answer stage that far past its service, `world_q.challenge_declined_by` reads it when MATTER ripens a
+    # stage of the challenge's Record, and WITNESS deposits `challenge.declined` to every holder of a claim of it. A whole number of ticks >= 1. [ASSUMPTION -- UNDECIDED (U-4); medium; Jordan to correct; revert: no reader, and an unaccepted challenge stands forever.]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-1324 -- site: Fixtures challenge_answer_ticks, graded `assumption`; S1-D names the fixture and U-4 leaves it undecided, so it is injected at 1 and swept 1 / 2 / 3]
+    challenge_answer_ticks=1,         # `H-1324`, swept 1 (SHIPPED) / 2 / 3
     # B12c.14 (`14_VERBS_MATERIAL_B` §3, CR-49). THE TERMS OF AN EXCHANGE BY BAND: per-mille of par (B12c.16: the other side's prices' `a2`; B12c.14 read `return_amount`) the actor receives for his `amount`, rounded up, at least 1 and never more than the other side holds
     # (`loop/effects_economy.py::_eff_exchange`). It scales the RATE of return, a different quantity from `task_fraction`'s share of an amount, so it is the row's own content table and no second share table.
     # `1000` at every winning band is par and THE CONTROL (the swept arm); Failure is the draw's (`task_share` 0 folds to `exchange.failed` before the effect), so it carries no terms. Shipped at the source's
@@ -2282,6 +2289,28 @@ DEFAULT_FIXTURES = Fixtures(
     turmoil_vassal_war_on=False,      # `H-636`, swept False (control, SHIPPED) / True
     # [JUSTIFIED: engine/season/hole_register.yaml H-636 -- the head seats' `nation_functions` goal row, shipped off (CR-89: "revert: no row"); swept False (SHIPPED) / True]
     nation_functions_on=False,        # `H-636`, swept False (control, SHIPPED) / True
+    # v12 B37.13 (`22_HAPPENINGS_C` edit 5; A-16). HOW HOSTILE A MAN WITH A REASON MUST BE BEFORE HE MAY TRY TO KILL OF HIS OWN MOTIVE: the `enmity` context
+    # (`decision/options.py::_enmity_context`) holds only where his rows against the subject (`person_q.held_against`), read as a share of `STANCE_MAX` clamped at -1,
+    # are at or below this. `-2.0` is THE CONTROL (the revert): below the clamp, so no stance reaches it and the context never holds; `0` admits every hostile stance.
+    # B98.50 SHIPS -0.08, read off the realm's own shares (the hostile `held_against` shares at build over seeds 0-7: -0.2, -0.16, -0.12, -0.08, -0.04, 0; no
+    # person holds a dispute at build, so the list is every hostile pair's): the most hostile of them at which the shipped realm, seeds 0-7, two seasons, forms
+    # `fight` under `enmity` more than zero and fewer than one time per seed-season (count [1,0,0,0,0,0,0,0]; -0.12 and below form none) and no seat-holder dies in season 0.
+    # [ASSUMPTION; medium; Jordan to correct; revert: -2.0]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-1321 -- site: Fixtures enmity_floor, graded `assumption`; no document gives the threshold, so it is read off the realm's own shares inside the band (B98.50)]
+    enmity_floor=-0.08,               # `H-1321`, swept -2 (control: unreachable) / -0.12 (forms none: the band's lower bound fails) / -0.08 (SHIPPED) / 0 (every hostile stance)
+    # v12 B37.13 (`22_HAPPENINGS_C` edit 5). HOW HARD IT IS TO GET PAST A PLACE'S GUARD TO A MAN THERE: a member of `rosters.yaml: difficulty_levels`, sized by
+    # `difficulty_ob`, the level of the access draw B37.14 lands (`22_HAPPENINGS_C` "Getting to him is a draw"); nothing reads it before B37.14.
+    # [ASSUMPTION; medium; Jordan to correct; revert: `routine`]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-1322 -- site: Fixtures guard_ob, graded `assumption`; the source names `routine` and no document derives it, so it is injected and swept over the four levels]
+    guard_ob="routine",               # `H-1322`, swept plain / routine (SHIPPED) / demanding / hard
+    # v12 B37.15 (`UPR` §6 edit 3; D-41 B, after A-16). THE OPENER'S EDGE IN AN ATTACK HIS TARGET DID NOT EXPECT: a named level of `sigma_leverage.LEVEL_SIGMA`
+    # that `seam/wrappers/combat.py::combat_input` carries as `PersonalCombatInput.opener_edge` where `decision/options.py::expected_by` is false, and the
+    # combat module adds to the opener's net sigma on his first exchange of the fight's first round. `None` is THE CONTROL (the revert): no edge, nothing
+    # read. B98.51 SHIPS `moderate` (the source's reading arm), now that an own-motive attack has a context (`enmity`, B98.50's floor): at module scale
+    # (`opener_edge_probe.py`, 6,000 fights per arm) the opener is felled 0.3160 against the mirror control's 0.3457, below it by more than the interval.
+    # [ASSUMPTION; medium; Jordan to correct; revert: None]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-1323 -- site: Fixtures surprise_level, graded `assumption`; no document sizes the edge, so it is swept None / minor / moderate and the source's reading arm ships (B98.51)]
+    surprise_level="moderate",        # `H-1323`, swept None (control) / minor / moderate (SHIPPED, B98.51)
     # B51.01 (v16 R01.motion, R-5, R-26). THE CONSTITUTION IN FORCE WHEN THE REALM'S HEAD SEAT IS VACANT, a key of `arrangements.yaml: context.constitutions` (a closed arm, `CONSTITUTION_ARMS`).
     # `world_q.constitution_in_force` reads the faction of the head seat's holder; with no holder it reads this, and only then. A shipped realm's head seat never changes hands, so it reads `crown`.
     # [ASSUMPTION; medium; Jordan to correct; revert: none needed, it is the reading a vacant seat had before the key existed]
@@ -2412,6 +2441,14 @@ def load() -> None:
         raise Forbidden(f"`Fixtures notice_ob` is {DEFAULT_FIXTURES.get('notice_ob')!r}", "data/fixtures.py",
                         needs=f"a level of `difficulty_levels` {list(DIFFICULTY_LEVELS)}",
                         law="B11.66 (H-496) -- the notice obstacle is a level the ladder names, sized by `difficulty_ob`, never a number made up here")
+    if DEFAULT_FIXTURES.get("guard_ob") not in DIFFICULTY_LEVELS:
+        raise Forbidden(f"`Fixtures guard_ob` is {DEFAULT_FIXTURES.get('guard_ob')!r}", "data/fixtures.py",
+                        needs=f"a level of `difficulty_levels` {list(DIFFICULTY_LEVELS)}",
+                        law="B37.14 (H-1322) -- the access draw's obstacle is a level the ladder names, sized by `difficulty_ob`, never a number made up here")
+    if DEFAULT_FIXTURES.get("surprise_level") is not None and DEFAULT_FIXTURES.get("surprise_level") not in LEVEL_SIGMA:
+        raise Forbidden(f"`Fixtures surprise_level` is {DEFAULT_FIXTURES.get('surprise_level')!r}", "data/fixtures.py",
+                        needs=f"None or a level of `sigma_leverage.LEVEL_SIGMA` {list(LEVEL_SIGMA)}",
+                        law="B37.15 (H-1323) -- the opener's edge is a level the one level table names, never a sigma made up here")
     road_ob, road_fall = DEFAULT_FIXTURES.get("road_step_ob"), DEFAULT_FIXTURES.get("road_step")
     if (DEFAULT_FIXTURES.get("road_base") not in DIFFICULTY_LEVELS or isinstance(road_ob, bool) or not isinstance(road_ob, (int, float)) or road_ob < 0
             or isinstance(road_fall, bool) or not isinstance(road_fall, int) or road_fall <= 0):
