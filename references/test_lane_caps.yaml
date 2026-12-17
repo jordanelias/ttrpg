@@ -85,6 +85,7 @@ lanes:
       - {batch: R04.c3/1 close, added: 1, behaviour: "a larger grudge fails to be forgiven more often than a small one while grievance_step is on, and equally often at the control"}
       - {batch: R04.c3/1 close, added: 1, behaviour: "a tender of a paper whose making the receiver condemns fails more often as unwelcome_step rises, and a paper he does not condemn does not move with it"}
       - {batch: R04.c3/2 B28.04, added: 3, behaviour: "a carried petition is docketed under the arrangement of the first room up the petitioner's chain that admits petitions, at the next sitting for a whole band and the one after for a part, and a lost draw writes only a declined stage and leaves the petition held; a room that admits none declines the carriage with carry.refused and writes nothing"}
+      - {batch: R04.c3/2 B28.08, added: 3, behaviour: "a commitment is drawn: over 20 seeds the edge it opens carries two or more bands as its degree and a lost draw opens none and emits commitment.failed; the man a lost pledge's Proposition names is told where he stands and not where he is elsewhere; a seeded edge with no degree weighs one in a faction's weight and a drawn one weighs its band's weight"}
   engine:
     base: 1048
     warrants:

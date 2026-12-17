@@ -6523,6 +6523,13 @@ def head(w: World, prop: str) -> "str | None":
     return held[-1] if held else None
 
 
+def commit_weight(w: World, t: Tenure) -> float:
+    """HOW STRONG A COMMITMENT IS (B28.08, S1-D §4): `Fixtures.degree_weight` at the band the `commit` edge `t` was given (`Tenure.degree`, written by `_eff_commit` from the draw's band).
+    THE ONE READER of a commitment's strength: `faction_q.weight` multiplies a member's weight by it, and `argue`'s `commitment` term (B28.10) and `covenant_in_force` (B28.09) read the same.
+    An edge with `degree` `None` (a seeded one, pre-change) weighs 1.0, as does a band the table names no weight for. [ASSUMPTION; medium; Jordan to correct; revert: `1.0`.]"""
+    return 1.0 if t.degree is None else float(w.fixtures.get("degree_weight").get(t.degree, 1.0))
+
+
 def _restrained_under(w: World, p: Person, acts, kinds) -> tuple:
     """The one body of `detainees_held` and `restrained_on_seats`: the living persons, sorted by id, who own a live tenure of one of `kinds` whose object is a seat `p` holds a live `hold` on that grants
     one of `acts`. `()` where `acts` is empty or `p` holds no such seat."""

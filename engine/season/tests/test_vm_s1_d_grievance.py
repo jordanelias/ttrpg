@@ -224,3 +224,92 @@ def test_no_room_declines_with_carry_refused(monkeypatch):
         assert [e.kind for e in out] == ["carry.refused"], (band, [e.kind for e in out])
         assert not w.docket and not [st for st in w.records[PETITION].stages if st[1] == "declined"], (band, w.docket, w.records[PETITION].stages)
         monkeypatch.undo()
+
+
+# ======================================================================================
+# B28.08 (S1-D §4) -- `commit` is a draw: the band is the strength of the word given
+# ======================================================================================
+from ..queries import faction_q                                   # noqa: E402
+from ..state.carriers import Proposition, Tenure                  # noqa: E402
+
+
+def _pledge(w, pid: str, value=None, predicate: str = "keeps the peace") -> str:
+    """A Proposition nobody has been drawn to give his word to yet: mood OUGHT, about the Duke, its `value` the person (or none) it names."""
+    w.propositions[pid] = Proposition(pid, "OUGHT", DUKE, predicate, value, w.tick)
+    return pid
+
+
+def _commit_to(w, d, pid: str, key: str = "b28_k"):
+    out = _resolve(w, d, Act(id=key, actor=DUKE, verb="commit", payload={"subject": pid}))
+    d.witness(mint_token(w, WriteClass.INTERIOR), out)
+    return out
+
+
+def _commits(w, pid: str) -> list:
+    return [t for t in w.persons[DUKE].tenures if t.kind == "commit" and t.object == pid]
+
+
+def test_commit_tenures_carry_two_or_more_degrees_and_a_refusal_is_emitted():
+    """S1-D "Gate" bullet 3: the Duke gives his word to a Proposition over 20 seeds. The word is drawn: the edge it opens carries the band as `Tenure.degree` at the three bands that
+    take (two or more distinct), and a lost draw opens no edge and emits the draw's kind, `commitment.failed` (the row's `draw` clause; `commitment.refused` stays its precondition's)."""
+    degrees, failed, checked = set(), 0, 0
+    for seed in range(20):
+        w, d = _world()
+        w.world_seed = seed
+        out = _commit_to(w, d, _pledge(w, "prop:b28"))
+        edges = _commits(w, "prop:b28")
+        kinds = [e.kind for e in out]
+        if kinds == ["commitment.made"]:
+            (edge,) = edges
+            assert edge.degree == out[0].degree and edge.degree in BANDS.values() and edge.degree != BANDS[Degree.FAILURE], (seed, edge.degree, out[0].degree)
+            degrees.add(edge.degree)
+        else:
+            assert kinds == ["commitment.failed"] and not edges, (seed, kinds, edges)
+            failed += 1
+        checked += 1
+    assert checked == 20 and failed >= 1, failed
+    assert len(degrees) >= 2, degrees
+
+
+def test_a_refused_commit_naming_another_reaches_him_where_present():
+    """A-81: a lost pledge whose Proposition's `value` names another person is deposited to him where he is present (the notice draw cannot drop him); named and elsewhere, he is
+    not reached. Over 20 seeds, in every seed the Duke's word is refused the King (who stands with him at `S`) holds the claim of it, and `p_low` (elsewhere) holds none."""
+    reached, checked = 0, 0
+    for seed in range(20):
+        w, d = _world()
+        w.world_seed = seed
+        near = _commit_to(w, d, _pledge(w, "prop:near", OTHER), "b28_k")
+        w2, d2 = _world()
+        w2.world_seed = seed
+        far = _commit_to(w2, d2, _pledge(w2, "prop:far", "p_low"), "b28_k")
+        assert [e.kind for e in near] == [e.kind for e in far], (seed, "the same draw on the same seed")
+        if [e.kind for e in near] != ["commitment.failed"]:
+            continue
+        heard = [c for c in w.persons[OTHER].ledger if c.predicate == "commitment.failed" and c.subject == "prop:near"]
+        assert heard, (seed, "the man the Proposition names, present, was not told")
+        assert not [c for c in w2.persons["p_low"].ledger if c.predicate == "commitment.failed"], (seed, "a man elsewhere was told")
+        reached += 1
+        checked += 1
+    assert checked >= 3 and reached == checked, (checked, reached)
+
+
+def test_a_seeded_commit_with_no_degree_weighs_one():
+    """`world_q.commit_weight` reads `Fixtures.degree_weight` at `Tenure.degree`: an edge with none (seeded, pre-change) weighs 1.0, Overwhelming 1.5, Success 1.0, Partial 0.5; and `faction_q.weight`
+    multiplies each member by it, so a faction of two seeded members reads the plain sum and the Duke's Overwhelming word counts half again; at the control (every band 1.0) the sum is plain."""
+    w, d = _world()
+    w.propositions["f:b28"] = Proposition("f:b28", "OUGHT", "f:b28", "is a faction of this world", True, w.tick)
+    for who in (DUKE, OTHER):
+        w.add_tenure(Tenure(f"commit:{who}", who, "f:b28", "commit", 0))
+    plain = faction_q.weight(w, "f:b28")
+    assert plain > 0 and plain == w.persons[DUKE].weight + w.persons[OTHER].weight, "seeded edges (degree None) weigh one each"
+    edge = next(t for t in w.persons[DUKE].tenures if t.object == "f:b28")
+    weighed = {}
+    for band, weight in (("Overwhelming", 1.5), ("Success", 1.0), ("Partial", 0.5)):
+        edge.degree = band
+        weighed[band] = faction_q.weight(w, "f:b28")
+        assert world_q.commit_weight(w, edge) == weight, band
+        assert weighed[band] == plain + (weight - 1.0) * w.persons[DUKE].weight, (band, weighed[band])
+    assert len(set(weighed.values())) == 3, weighed
+    edge.degree = "Overwhelming"
+    w.fixtures = w.fixtures.sweep("degree_weight", {"Overwhelming": 1.0, "Success": 1.0, "Partial": 1.0})
+    assert faction_q.weight(w, "f:b28") == plain, "the control: every band weighs one"

@@ -2125,6 +2125,18 @@ DEFAULT_FIXTURES = Fixtures(
     # nothing and is not listed); `0.5`, the middle of the sweep, is SHIPPED (CLAUDE.md §0.2: nothing ships inert). [ASSUMPTION; medium; Jordan to correct; revert: `0`.]
     # [JUSTIFIED: engine/season/hole_register.yaml H-1264 -- site: Fixtures backlog_step, graded `assumption`; S1-D names the member and the fixture and no value, so it ships at the middle of its sweep (control 0) and is swept 0 / 0.25 / 0.5 / 1]
     backlog_step=0.5,                 # `H-1264`, swept 0 (control) / 0.25 / 0.5 (SHIPPED) / 1
+    # B28.08 (S1-D §4, "Exact edits" 3; OBS §2 member 15's fixture). HOW MUCH A CONTRARY PLEDGE WEIGHS AGAINST A NEW ONE, in obstacle: the term `cross_pressure` is `cross_pressure_step x` the
+    # count of his live commits to Propositions contrary to the one he gives his word to. NO OWNER OF "TWO PROPOSITIONS ARE CONTRARY" EXISTS (`BLOCKED: a carrier is owed -- SC: the test that two
+    # Propositions are contrary`, `V12_STRUCTURE_part2.md` §5.7, DEP-NOCARRIER), so the host reads a count of none and the term is never listed, whatever this reads; the step is the term's
+    # one dial, `0` its CONTROL, `0.5` the middle of its sweep SHIPPED (CLAUDE.md §0.2) so the term weighs the day the count has an owner. [ASSUMPTION; medium; Jordan to correct; revert: `0`.]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-1265 -- site: Fixtures cross_pressure_step, graded `assumption`; S1-D names the member and the fixture and no value, so it ships at the middle of its sweep (control 0) and is swept 0 / 0.25 / 0.5 / 1]
+    cross_pressure_step=0.5,          # `H-1265`, swept 0 (control) / 0.25 / 0.5 (SHIPPED) / 1
+    # B28.08 (S1-D §4, "Exact edits" 3). HOW STRONG A COMMITMENT IS, BY THE BAND IT WAS GIVEN AT: the weight `queries/world_q.py::commit_weight` reads off a `commit` edge's `Tenure.degree`, which
+    # `faction_q.weight` multiplies a member's weight by (a man who gave his word at Overwhelming counts for half again, at Partial for half). A `commit` with `degree` `None` (seeded, pre-change) weighs 1.0,
+    # as does a band the table names no weight for. A weight per band on one field, not a share (`task_fraction`). THE CONTROL is `1.0` at every band (a commitment's band moves nothing); shipped at the
+    # source's `{Overwhelming 1.5, Success 1.0, Partial 0.5}`. [ASSUMPTION; medium; Jordan to correct; revert: the control.]
+    # [JUSTIFIED: engine/season/hole_register.yaml H-1266 -- site: Fixtures degree_weight, graded `assumption`; S1-D proposes the table and no document derives it, so it is injected at the proposal and swept against the control, every band 1.0 / the proposal / Partial 0.25]
+    degree_weight={"Overwhelming": 1.5, "Success": 1.0, "Partial": 0.5},   # `H-1266`, swept every band 1 (the control) / the proposal (SHIPPED) / Partial 0.25
     # B12c.14 (`14_VERBS_MATERIAL_B` §3, CR-49). THE TERMS OF AN EXCHANGE BY BAND: per-mille of par (B12c.16: the other side's prices' `a2`; B12c.14 read `return_amount`) the actor receives for his `amount`, rounded up, at least 1 and never more than the other side holds
     # (`loop/effects_economy.py::_eff_exchange`). It scales the RATE of return, a different quantity from `task_fraction`'s share of an amount, so it is the row's own content table and no second share table.
     # `1000` at every winning band is par and THE CONTROL (the swept arm); Failure is the draw's (`task_share` 0 folds to `exchange.failed` before the effect), so it carries no terms. Shipped at the source's
