@@ -45,7 +45,7 @@ def _person():
 
 def _live():
     """Every term live: the shipped gains' controls swept ON, the believed-odds arm, a conferrer's fit, the occasion's worth."""
-    return (DEFAULT_FIXTURES.sweep("aim_gain", 1.0).sweep("occasion_steps", 8.0).sweep("risk_gain", 1.0).sweep("confer_fit_weight", 1.0)
+    return (DEFAULT_FIXTURES.sweep("aim_gain", 1.0).sweep("occasion_steps", 8.0).sweep("confer_fit_weight", 1.0)
             .sweep("odds_weighting", "believed").sweep("scar_weight_shift", 0.0))
 
 

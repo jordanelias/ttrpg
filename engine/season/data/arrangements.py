@@ -505,7 +505,7 @@ def in_form(arrangement: dict, form: str) -> dict:
     return abridged(arrangement) if form == "abridged" else arrangement
 
 
-#: v12 B21d.04's reading, moved here as its one owner at B21d.06 (`harness/clocks.py` and `queries/world_q.py`'s vassal occasion both read it).
+#: v12 B21d.04's reading, moved here as its one owner at B21d.06 (`harness/clocks.py` and `queries/world_q.py` read it).
 PREFERRED_ARRANGEMENT = "parliamentary_debate"
 
 

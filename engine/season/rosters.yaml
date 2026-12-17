@@ -4172,22 +4172,6 @@ rosters:
       [ASSUMPTION; medium; Jordan to correct; revert: `hostile_stance_gain` null, which reads `1 + stance_gain`.]
     values: ["the body"]
 
-  bodily_prizes:
-    source: >-
-      v12 B10.31 (`02_CHAR_what_an_act_risks` edit 2): the contest prizes whose loss a person's own body or field pays.
-    note: >-
-      THE CONTEST PRIZES THE ACTOR HIMSELF STAKES IN BODY OR IN THE FIELD -- a list of `contest_subsystems.prizes` keys. A candidate
-      is EXPOSED when its row's `contests:` is listed (`data/verbs.py::BODILY_PRIZES`; read off the row's own column, never a verb
-      name); `decision/choose.py::score_terms`' `risk` element prices only an exposed candidate. Today `the body` (`fight`, `capture`,
-      `accept`) and `a field` (`march`). Refused at import when a member is no prize any verb row contests (a closed set read against
-      the verb table, so a renamed prize cannot leave the term reading nobody).
-      v14 B49.06 (c): `licensing_verbs` -- the rows that name no prize and are EXPOSED all the same, because they license a bodily contest: `challenge`
-      calls the duel `accept` fights (`EV c_feud.md` BS-3 (c)); read by `risk_term` beside `values`, refused at import for a verb the table lacks or one that
-      already contests a prize. [ASSUMPTION; medium; Jordan to correct; revert: `licensing_verbs: []`, and `challenge` reads 0.0 as before.]
-      [ASSUMPTION; medium; Jordan to correct; revert: delete the row, and `risk` reads 0 for every candidate.]
-    values: ["the body", "a field"]
-    licensing_verbs: [challenge]
-
   shortfall_sourced_operands:
     source: >-
       plan position `19d` (DEMAND · DELIVERY), `workplans/2026-09-28-the-plan-one-order-mc-v18-retired.md`
@@ -5592,17 +5576,11 @@ rosters:
       `body_ceiling`, and one FOR him per `wound_step` the person he acts on has lost, each side at most `wound_levels_max`
       (`sigma._wound_levels`); never an obstacle term and never a die. A person subject's body is read only by the true input: a believer's
       own body is his to know, another's is not (`believed_input`). A `wound_level` of None is the control: the source brings no level.
-      `church_reach` (v12 B21d.06, CR-89 commit (3), CI >= reach; `Fixtures ci_mu_shift_on`, H-636, SHIPPED OFF): one level, the smallest
-      `LEVEL_SIGMA` name, FOR the roller where he is of the Church (`data/rosters.py::church_faction`) against a person who is not, AGAINST him
-      where the person is of the Church and he is not -- each only where that Church party's own BELIEVED CI is at the band
-      (`sigma._church_reach_of`); a believer's estimate counts only his own side. Off, it brings no level and is NOT LISTED among
-      the act's levels (they reach the content hash; `sigma._church_reach_levels` returns `None`), so the record is the one it was.
-      [ASSUMPTION; medium; Jordan to correct; revert: the switch off]
       B26.01 adds `approach` (host, last; the name is the source's [ASSUMPTION; medium; Jordan to correct; revert: the member, `sigma._approach_levels` and `Fixtures.press_level`]): a questioner's
       `questioning` (`questioning_levels`) at `press` brings one `press_level` FOR him in the engagement draw of his `interview` or `interrogate`. `calm`, `press_level` `None` (the control) and every
       other act bring no level and are not listed among the act's levels. The level the source's text puts AGAINST the questioned man's answering `lie` is not built: a `lie` proceeds and no source of this
       roster reaches a proceeding's draw.
-    values: [effort, capability, proofs, favour, office, church_reach, wounds, approach]
+    values: [effort, capability, proofs, favour, office, wounds, approach]
 
   # ── B03.68 (`09_WR_threadwork_module` edit 3): THE THREAD OPERATIONS ─────────────────────────────
   thread_operations:
@@ -7200,16 +7178,4 @@ tables:
           - {name: tension,  at: turmoil_tension}
           - {name: crisis,   at: turmoil_crisis}
           - {name: collapse, at: turmoil_collapse}
-    # v12 B21d.06 (CR-89 commit (3); A-47, A-103): THE BANDS EACH TRIGGER THAT READS A BAND BY NAME READS, and the rows a trigger leans toward. A key is a
-    # `Fixtures` switch (shipped off, H-636); `bands:` its `[clock, band]` pairs, each a band of a row above; `verbs:` (optional) the verb rows it leans a
-    # person toward. Loaded by `data/rosters.py::_load_triggers`; a band no row carries and a switch `Fixtures` does not register are refused at
-    # `check_clock_bands`, a verb the verb table does not hold at `decision/choose.py`'s import. Two triggers are not here: `turmoil_vassal_war_on` reads
-    # breakdown (`person_q.believed_breakdown`), and `nation_functions_on` the goal row's `occasion:` (`goals.yaml`).
-    # [ASSUMPTION; medium; Jordan to correct: the band each reads is the plan reference's band table; revert: each switch off]
-    triggers:
-      ci_pursuit_gain_on:         {bands: [[church_influence, assertive]], verbs: [seize, establish, open_case]}
-      ci_mu_shift_on:             {bands: [[church_influence, reach]]}
-      ci_theocratic_occasion_on:  {bands: [[church_influence, mass_seizure]]}
-      ci_church_decline_on:       {bands: [[church_influence, dominant], [church_influence, ascendant]]}
-      turmoil_violence_relief_on: {bands: [[turmoil, tension], [turmoil, crisis], [turmoil, collapse]]}
 

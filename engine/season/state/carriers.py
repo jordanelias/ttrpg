@@ -583,14 +583,8 @@ class Question:
     while he stands on the row's last stage. It opens a scene and DECIDES NOTHING: which act he takes is the chooser's draw.
     Not hashed, as the rest of a Question is not.
 
-    `bands` (v12 B21d.06, CR-89 commit (3)): the clock bands the person BELIEVES the realm stands in, `((clock, band), ...)` in roster order -- his own
-    believed fold (`person_q.believed_clock`) at or above each band's threshold -- stamped by `questions_for` on the question he answers (the head, as the
-    standing-occasion stamps are), and only while a trigger that reads it person-side is on (`data/rosters.py::TRIGGER_BANDS`); `()` otherwise, so with every
-    trigger off nothing is read. A believed reading of his own claims (the `View.odds` precedent), never the true clock -- though the actor's faction each claim's Event carries is the world's attribution, not his ledger's (`person_q.believed_clock`'s named limit); the
-    `decision/choose.py` terms read it, since `decision/` holds no World to fold the log with.
-
     `owed` (B12c.18, CP-T08-08 as AM-E-19 repairs it): the upkeep a seat-holder is asked to pay, `((place, seat, amount), ...)`, computed by `queries/world_q.py::upkeep_due` from his own held claims and
-    stamped on the question he answers (the head, as `bands` is), so `decision/options.py` -- which holds no World -- reads the amount a `transfer` through `seat` to `place` is for. `()` while `Fixtures.upkeep_lead` is
+    stamped on the question he answers (the head), so `decision/options.py` -- which holds no World -- reads the amount a `transfer` through `seat` to `place` is for. `()` while `Fixtures.upkeep_lead` is
     `None` (shipped) or nothing falls due. Not hashed, as the rest of a Question is not.
 
     `works` (B12c.19, `14_VERBS_MATERIAL_C` §3): the works he holds that are not yet made, `((works id, plan kind), ...)` in id order, computed by `queries/world_q.py::works_unmade` and stamped on the question he
@@ -608,7 +602,6 @@ class Question:
     about: str = ""
     classes: tuple = ()
     mandatory: bool = False
-    bands: tuple = ()
     owed: tuple = ()
     works: tuple = ()
     occasions: tuple = ()

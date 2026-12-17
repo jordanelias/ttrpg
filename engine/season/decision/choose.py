@@ -39,7 +39,7 @@ from ..data.pursuits import _AXES, to_axes   # the sorted axis order: a sum over
 from ..data import rosters
 from ..data.rosters import SCENE_PACKING_RULES, require_member, require_use_site, roster, seat_capability
 from ..data.verbs import (
-    BODILY_LICENSING_VERBS, BODILY_PRIZES, CITES_KEY, CONCLUDED_KEY, CONCLUDED_RANK_KEY, IN_CONFIDENCE_KEY, RECORD_SUBKINDS_BY_VERB, SAID_KEY, VERB_TABLE, act_key, align, align_choice, choice_values,
+    CITES_KEY, CONCLUDED_KEY, CONCLUDED_RANK_KEY, IN_CONFIDENCE_KEY, RECORD_SUBKINDS_BY_VERB, SAID_KEY, VERB_TABLE, act_key, align, align_choice, choice_values,
     counterparty_of, prize_step,
 )
 from ..gaps import Unspecified
@@ -49,11 +49,10 @@ from ..data.matrix import Step
 from ..queries.person_q import (
     believed_capability, cited_support, deed_align, ledger_weigh, recent_claims, refused_before, regard, stance_toward,
     named_station, office_factions, own_station,     # B21d.05: `duty_term`'s office and station readers
-    officers_named,                                  # B21d.06: the Church officers his own ledger names (`band_stance`)
     holders_named,                                   # v14 B49.03: who his own ledger names as holding a seat (`_stance_arm`'s Office subject)
     WRIT_ANSWERED_KINDS,                             # B43.11: the kinds that ANSWER a writ (`ANSWER_VERBS`)
 )
-from ..data.rosters import FACTION_BY_PROP, OCCASION_ANSWERS, is_nonneg_number, PERSON_SIDE_TRIGGERS, TRIGGER_BANDS, TRIGGER_VERBS, church_faction     # B21d.06: the bands and rows each trigger reads, and the Church
+from ..data.rosters import OCCASION_ANSWERS, is_nonneg_number
 from ..data.cast import MEMBER_BAND                                           # B21d.06: one valence step (`VALENCE_STEP`)
 from ..data.fixtures import ROUTE_PRICING_ON
 from ..data.requires import SHORTFALL_PREDICATE                                # B48.03: the shortfall claim `occasion_of`'s `needs: shortfall` row reads
@@ -64,12 +63,10 @@ from ..trace_log import TRACE
 # `make_chooser`'s score calls it; `options` never imports this module.
 # `seat_of` is `options.py`'s own G3 helper (`via=seat_of(...)`, below).
 from .options import VIOLENT_OPPONENT_VERBS, containing_rung_of, opening_set, project, refusal_tolerance, scruple, seat_of
-from .options import subject_is_opponent     # B21d.06: the opponent rule `band_stance`'s Church decline reads
 # `options.py`'s one reader of a `judgement` row, under public names here: a call, not a copy (B10.28; CR-93 premise correction 2).
 from .options import _judgement_factor as judgement_factor, _judgement_rows as judgement_rows
 # B21d.05: the war context's one reader (`duty_term`'s waiver of the price of `accept`), under a public name here, as the two above.
 from .options import _war_context as war_context
-from .budget import body_band_penalty
 
 STANCE_POLARITIES = roster("stance_polarities")
 ODDS_WEIGHTINGS = roster("odds_weightings")
@@ -102,7 +99,7 @@ def stance_scalers(fx: "Fixtures") -> tuple:
     return g, scale / STANCE_MAX
 
 
-def stance_term(p: Person, c: Candidate, fx: "Fixtures", memo: Optional[dict] = None, q: Optional[Question] = None) -> float:
+def stance_term(p: Person, c: Candidate, fx: "Fixtures", memo: Optional[dict] = None) -> float:
     """§F2's SECOND TERM, by `Fixtures.stance_polarity` (v9 IN-18 `G2`, `H-194`).
 
       * `legacy` (CONTROL; shipped until CR-16, which ships `declared`): `stance_toward(p, c.subject)` -- the pre-G2 term, verbatim.
@@ -127,10 +124,7 @@ def stance_term(p: Person, c: Candidate, fx: "Fixtures", memo: Optional[dict] = 
     term carries ABOVE §F2's, and `0` -- the CONTROL (`1` ships, H-202) -- returns the arm's value
     untouched. It scales the SIGNED term, so under `declared` a grudge pulls `fight` on its object
     up and `tell` about it down, both harder. A negative or NaN `g` raises: below 0 the term is damped
-    towards nothing and below -1 its sign flips, which is G2's polarity and not this gain.
-
-    `q` (v12 B21d.06): the question answered; where it carries believed bands (`Question.bands`) the two stance triggers apply (`band_stance`). `None`, or
-    a question with no bands -- every question while those switches are off -- returns the value above untouched."""
+    towards nothing and below -1 its sign flips, which is G2's polarity and not this gain."""
     g, share = stance_scalers(fx)    # both refusals live there (v14 B48.03); the clamp to the bound is B10.10's (`stance_clamp`), inside `_stance_arm`, so `_stance_arm(...) * share` carries it
     t = _stance_arm(p, c, fx, memo) * share
     # v11 CR-87 (THE GRUDGE'S BOUND): on a VIOLENT row (`data/verbs.py::VIOLENT_VERBS`, off `rosters.yaml:
@@ -145,72 +139,17 @@ def stance_term(p: Person, c: Candidate, fx: "Fixtures", memo: Optional[dict] = 
         out = h * t
     else:
         out = (1.0 + g) * t          # at g == 0 this is 1.0 * t: exact for every float
-    return band_stance(p, c, fx, q, out) if getattr(q, "bands", ()) else out
+    return out
 
 
-#: v12 B21d.06 (CR-89 (3), CI >= assertive): THE ROWS A CHURCH MEMBER'S BELIEVED ASSERTIVE BAND LEANS HIM TOWARD, `rosters.yaml: tables.clocks.triggers`' (`TRIGGER_VERBS`),
-#: refused at import against the verb table.
-CI_GAIN_VERBS = TRIGGER_VERBS.get("ci_pursuit_gain_on", ())
-if set(CI_GAIN_VERBS) - set(VERB_TABLE):
-    raise Unspecified(f"`tables.clocks.triggers.ci_pursuit_gain_on.verbs` names {sorted(set(CI_GAIN_VERBS) - set(VERB_TABLE))!r}, which the verb table does not hold",
-                      "rosters.yaml -- tables.clocks.triggers", needs="verb rows of `verb_table.yaml`", law="B21d.06 -- a trigger leans a person toward rows that exist")
 #: v14 B48.02: THE VERBS `rosters.yaml: rosters.occasion_answers` NAMES, refused at import against the verb table (B48.03's `occasion_of` reads the roster).
 _OCCASION_VERBS = {v for row in OCCASION_ANSWERS.values() for v in row["answered_by"]}
 if _OCCASION_VERBS - set(VERB_TABLE):
     raise Unspecified(f"`rosters.occasion_answers` names {sorted(_OCCASION_VERBS - set(VERB_TABLE))!r}, which the verb table does not hold",
                       "rosters.yaml -- rosters.occasion_answers", needs="verb rows of `verb_table.yaml`", law="v14 B48.02 (D-5) -- an occasion is answered by verbs that exist")
-#: v12 B21d.06: ONE VALENCE STEP, the unit a band's weight is read in -- the stance row's step (`data/cast.py::MEMBER_BAND`, its one owner, as
+#: v12 B21d.06: ONE VALENCE STEP, the unit an occasion's worth is read in -- the stance row's step (`data/cast.py::MEMBER_BAND`, its one owner, as
 #: `person_q.grievance_against` reads it).
 VALENCE_STEP = 0.0 - MEMBER_BAND
-
-
-def _in_bands(q: Question, switch: str, fx: "Fixtures") -> int:
-    """How many of the bands `switch` reads (`data/rosters.py::TRIGGER_BANDS`) the person believes the realm stands in (`q.bands`, his own believed folds
-    `world_q.believed_bands` stamped on his question); 0 while the switch is off, whatever the question carries."""
-    if not fx.get(switch):
-        return 0
-    if switch not in PERSON_SIDE_TRIGGERS:       # `q.bands` is stamped only for these: another switch would read () and silently be 0
-        raise KeyError(f"{switch} is not a person-side trigger (data/rosters.py::PERSON_SIDE_TRIGGERS)")
-    return sum(1 for band in TRIGGER_BANDS[switch] if band in q.bands)
-
-
-def _of_church(p: Person) -> bool:
-    """Is `p` of the Church (`rosters.church_faction`, the one faction the `church_influence` row names): his own live `commit` to its creed. Person-side."""
-    church = church_faction()
-    return church is not None and any(t.kind == "commit" and t.live and t.object == church for t in p.tenures)
-
-
-def band_pursuit_gain(p: Person, c: Candidate, fx: "Fixtures", q: Optional[Question], axis_w: dict) -> float:
-    """v12 B21d.06 (CR-89 (3); `Fixtures ci_pursuit_gain_on`, H-636): WHAT A CHURCH MEMBER'S BELIEVED ASSERTIVE BAND ADDS TO THE `pursuit` TERM of a row
-    of `CI_GAIN_VERBS` -- the row read as if aligned one step (`+1`, the alignment cells' bound) on every axis he weighs: `Σ_axis |axis_w[axis]|`,
-    the most his own pursuits can put on any row, so the gain is in his term's own unit. `0.0` off, for a man not of the Church, off those rows, and where
-    he does not believe the band (`q.bands`). An input to the drawn choice (A-47). [ASSUMPTION; medium; Jordan to correct; revert: the switch off]"""
-    if q is None or c.verb not in CI_GAIN_VERBS or not _in_bands(q, "ci_pursuit_gain_on", fx) or not _of_church(p):
-        return 0.0
-    return ltr_sum(abs(axis_w[ax]) for ax in _AXES)
-
-
-def band_stance(p: Person, c: Candidate, fx: "Fixtures", q: Question, t: float) -> float:
-    """v12 B21d.06 (CR-89 (3); H-636): `stance_term`'s value `t` with the two believed-band triggers that read the `stance` term, each `t` unchanged while
-    its switch is off:
-
-      * `turmoil_violence_relief_on` -- on a VIOLENT row against its subject (`VIOLENT_OPPONENT_VERBS`), a NEGATIVE term -- the restraint his regard for
-        the man puts on violence, CR-87's cost -- is relieved by one share per Turmoil band he believes the realm in, of the bands the trigger reads:
-        `t * (1 - k / n)`; a grudge's pull (positive) stays CR-87's bound;
-      * `ci_church_decline_on` -- an opponent-rule row (`subject_is_opponent`) whose regarded person (`stance_referent`: the subject, or the believed holder of an Office subject) his OWN ledger names on a Church seat (`officers_named`), for a
-        man not of the Church, loses `VALENCE_STEP` per CI band he believes reached of the two (dominant, ascendant): opposing the Church costs more as it rises.
-
-    Inputs to the drawn choice, never a decline (A-47). [ASSUMPTION; medium; Jordan to correct; revert: each switch off]"""
-    k = _in_bands(q, "turmoil_violence_relief_on", fx)
-    if k and t < 0 and c.verb in VIOLENT_OPPONENT_VERBS:
-        t = t * (1.0 - k / len(TRIGGER_BANDS["turmoil_violence_relief_on"]))
-    n = _in_bands(q, "ci_church_decline_on", fx)
-    row = VERB_TABLE.get(c.verb)
-    if n and row is not None and subject_is_opponent(row) and c.subject and not _of_church(p):
-        church = FACTION_BY_PROP.get(church_faction())
-        if church is not None and stance_referent(p, c, fx) in officers_named(p, (church,)):
-            t = t - n * VALENCE_STEP
-    return t
 
 
 def _bounded(v: float, clamp: bool) -> float:
@@ -386,7 +325,7 @@ def weigh_by_chance(fx: "Fixtures", ask: Optional[Callable[[], Optional[float]]]
 
 
 def _believed_chance(p: Person, c: Candidate, odds: Callable) -> Optional[float]:
-    """THE ONE ASK OF THE ODDS QUERY (B10.31: `odds_weight` and `risk_term` both read it here, so no second site builds the probe): `odds(act, bands)`
+    """THE ONE ASK OF THE ODDS QUERY (B10.31: `odds_weight` reads it here, so no second site builds the probe): `odds(act, bands)`
     for the candidate probed as the act it would become, over the bands its row writes in (`_writing_bands`); `None` for a candidate with no such
     bands (nothing a chance can price) and for the query's own `None` (a factor he cannot know)."""
     bands = _writing_bands(c)
@@ -396,7 +335,7 @@ def _believed_chance(p: Person, c: Candidate, odds: Callable) -> Optional[float]
 
 
 def admission_weight(p: Person, c: Candidate, fx: "Fixtures", memo: Optional[dict] = None) -> float:
-    """THE FACTOR A REMEMBERED REFUSAL PUTS ON A CANDIDATE'S VALUE-BEARING TERMS BUT `risk` (B09.03 for `pursuit`; `H-456`; B49.05 for the rest, see `score_terms`):
+    """THE FACTOR A REMEMBERED REFUSAL PUTS ON A CANDIDATE'S VALUE-BEARING TERMS (B09.03 for `pursuit`; `H-456`; B49.05 for the rest, see `score_terms`):
     `1 - refusal_memory * refused_before(...) / confidence_default`, so a person refused this opportunity retries it at lower odds,
     never at none below `refusal_memory` 1.0.
 
@@ -534,43 +473,6 @@ def duty_term(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Optiona
     return out
 
 
-def risk_term(p: Person, c: Candidate, fx: "Fixtures", odds: Optional[Callable]) -> float:
-    """WHAT AN ACT MIGHT COST THE PERSON WHO DOES IT, IN BODY OR IN THE FIELD (B10.31; `H-478`, `H-479`, `H-480`):
-
-        risk = - risk_gain * exposed * (1 - chance) * (1 + body_band_penalty)
-
-      * `exposed` -- 1 where the candidate's row contests a prize `rosters.yaml: bodily_prizes` lists (`BODILY_PRIZES`), or is one of that roster's
-        `licensing_verbs` (`BODILY_LICENSING_VERBS`: a row that names no prize and licenses a bodily contest; v14 B49.06 (c)), else 0. Read off the row's
-        own `contests:` column and the roster's line, never a verb name here; a candidate that is not exposed reads exactly `0.0`;
-      * `chance` -- his believed chance, asked of the ONE odds query (`View.odds`, `_believed_chance`: the bands the row writes in, as `odds_weight` asks), and
-        `Fixtures.risk_unknown_chance` where the query answers `None` or there is none. The believed chance is read, never made here: a later error on his
-        belief (B10.80, `misjudged`) wraps the query once and reaches this term through the argument, with no second owner of it. ⚠ WHAT THE QUERY SAYS OF A
-        BODILY ROW: for a row whose prize provider registered a `believed_estimate` (`personal_combat`'s) it is the chance the SUBJECT ends in the bands the row
-        writes (the combat module's own, `Felled`, `Wounded` ...), the figure `odds_weight` prices a gain by; it does not say which party fell, so it is the
-        nearest figure the one query carries for his chance of coming through, not that chance [ASSUMPTION; low; Jordan to correct: H-478's cite]. A row whose
-        provider has none (`march`, the field's) answers `None` and reads `risk_unknown_chance`;
-      * `body_band_penalty` -- `decision/budget.py`'s count of the bands his body has fallen below the top: 0 at full health, so `1 + 0` is 1;
-
-    Exactly `0.0` at `risk_gain` 0, the CONTROL, and nothing is read there: the odds query is not asked. The gain is refused below 0 (a negative gain would pull a
-    person toward danger), and `risk_unknown_chance` outside [0, 1] where it is read."""
-    gain = fx.get("risk_gain")
-    if not gain >= 0:                # `not >=`, so a NaN is refused too
-        raise ValueError(f"risk_gain {gain} is not >= 0: a negative gain would pull a person toward danger (H-478)")
-    if gain == 0.0:
-        return 0.0
-    row = VERB_TABLE.get(c.verb)
-    if row is None or (row.contests not in BODILY_PRIZES and c.verb not in BODILY_LICENSING_VERBS):
-        return 0.0
-    # B28.06: ONLY A BODILY PRIZE'S OWN ODDS PRICE THE BODILY RISK. A licensing row's own draw (`challenge` on `a standing`) is the call-out's chance, not
-    # the duel's, so it reads `risk_unknown_chance`, as it did while it drew nothing.
-    chance = None if odds is None or row.contests not in BODILY_PRIZES else _believed_chance(p, c, odds)
-    if chance is None:
-        chance = fx.get("risk_unknown_chance")
-        if not 0.0 <= chance <= 1.0:
-            raise ValueError(f"risk_unknown_chance {chance} is not in [0, 1]: it stands for a chance (H-479)")
-    return 0.0 - gain * (1.0 - float(chance)) * (1 + body_band_penalty(p, fx))     # `0.0 -`: a sure chance reads 0.0, not -0.0
-
-
 def occasion_of(p: Person, c: Candidate, q: Optional[Question], fx: "Fixtures") -> Optional[tuple]:
     """THE ONE MATCHER OF A CANDIDATE TO THE OCCASION IT ANSWERS (v14 B48.03; `occasion_term` and `score_parts` both call it): the first `(id, name)` on `q.occasions` whose
     `rosters.yaml: rosters.occasion_answers` row lists `c.verb` and whose id sits in the candidate's `slot` (`c.subject` for `subject`, else the operand of that name)
@@ -621,7 +523,7 @@ def occasion_term(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Opt
 
 def score_total(terms: tuple) -> float:
     """A candidate's score from its `score_terms`, the one sum (`make_chooser`, `harness/interactions.py` and
-    `harness/decision_spread.py` read it here), left to right. A `fit`, an `aim`, a `risk`, a `duty` or an `occasion` of `0.0` -- `aim` where the person has no live commit to the goal of the question, `risk` at its shipped gain, `fit` off a seating row, `duty` off a seated
+    `harness/decision_spread.py` read it here), left to right. A `fit`, an `aim`, a `duty` or an `occasion` of `0.0` -- `aim` where the person has no live commit to the goal of the question, `fit` off a seating row, `duty` off a seated
     officer's (B21d.05), `occasion` off an occasion-bearing row or at `occasion_steps` 0 -- adds nothing, not even a sign of zero, so the score is then the two-term sum exactly."""
     s = terms[0] + terms[1]
     if terms[2]:
@@ -630,9 +532,7 @@ def score_total(terms: tuple) -> float:
         s = s + terms[3]
     if terms[4]:
         s = s + terms[4]
-    if terms[5]:
-        s = s + terms[5]
-    return s + terms[6] if terms[6] else s
+    return s + terms[5] if terms[5] else s
 
 
 def chosen_values(c) -> tuple:
@@ -650,27 +550,24 @@ def choice_lean(key: str, value, axis: str) -> float:
 
 def score_terms(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Optional[Callable] = None,
                 q: Optional[Question] = None) -> tuple:
-    """§F2's score, term by term: `(pursuit, stance, fit, aim, risk, duty, occasion)`, and `score(c)` is `score_total` of them (IN-62; the sum; `aim` is `0.0` off a need question the person holds a live commit on and at `aim_gain` 0, and `risk` at `risk_gain`'s shipped value, `fit` is non-zero on a seating row at `confer_fit_weight`, `occasion` on an occasion-bearing row at `occasion_steps`). `aim` is appended after `fit`, not set before it:
-    `fit` was the tuple's third element before `aim` landed (B04.22), and every reader of it by index keeps it. `risk` follows `aim`, fifth, for the same reason
-    (the entry's `(pursuit, stance, aim, risk)` cannot hold: slot 3 is `fit`); `TERM_NAMES` is this tuple's names in order.
+    """§F2's score, term by term: `(pursuit, stance, fit, aim, duty, occasion)`, and `score(c)` is `score_total` of them (IN-62; the sum; `aim` is `0.0` off a need question the person holds a live commit on and at `aim_gain` 0, `fit` is non-zero on a seating row at `confer_fit_weight`, `occasion` on an occasion-bearing row at `occasion_steps`). `aim` is appended after `fit`, not set before it:
+    `fit` was the tuple's third element before `aim` landed (B04.22), and every reader of it by index keeps it; `TERM_NAMES` is this tuple's names in order.
     The ONE owner of the formula (`CLAUDE.md` §8): `make_chooser`'s `score` calls this and adds, and
     a reading that wants to know WHICH TERM decided a ranking calls this and never re-derives one.
     `admission_weight` is read here once per candidate (and again inside `occasion_term`, from the memo's per-subject cache) and prices every value-bearing term exactly once: `pursuit` and `occasion` inside their own formulas, `stance`, `fit`,
-    `aim` and `duty` here (B49.05), `risk` never -- a cost is not made smaller by a refusal.
+    `aim` and `duty` here (B49.05).
 
       * `pursuit` -- `Σ_axis axis_w[axis] * (align(c.verb, axis) + Σ_(key, value) choice_lean(key, value, axis)) * odds_weight(...)` (the
         parenthesised sum over the candidate's `choice_sourced` operands, B10.56; empty where no cell is authored), `axis_w` the
         person's projected pursuits, `odds_weight` CR-17's believed-chance factor on a contested candidate (exactly 1.0 at
         `odds_weighting` `none`, for an uncontested candidate, and when `odds` is `None`), and
         `admission_weight` the factor a remembered refusal puts on it (exactly 1.0 at `refusal_memory` `0.0`, B09.03);
-      * `stance` -- `stance_term(p, c, fx, memo, q)`, by `Fixtures.stance_polarity`, at gain `1 + g` (and, where `q` carries believed bands, B21d.06's
-        two stance triggers, `band_stance`);
+      * `stance` -- `stance_term(p, c, fx, memo)`, by `Fixtures.stance_polarity`, at gain `1 + g`;
       * `fit` -- `fit_term(p, c, fx)`: the conferrer's view of the candidate a seating row names in `to`;
       * `aim` -- `aim_term(p, c, fx, memo, odds, q)`: the lean of the goal `q` was raised by, on that goal's own question only (B10.30);
-      * `risk` -- `risk_term(p, c, fx, odds)`: what a bodily candidate might cost its doer, by the same `odds` query (B10.31; not asked at `risk_gain` 0);
       * `duty` -- `duty_term(p, c, fx, memo, odds, q)`: what holding an office adds, his faction's goal's lean on its own question and the price of
-        answering a challenge (B21d.05, CR-88; appended sixth, after `risk`, for the reason `risk` follows `aim`);
-      * `occasion` -- `occasion_term(p, c, fx, memo, odds, q)`: what answering a named occasion on `q` is worth, on stance's ladder (v14 B48.03; appended seventh, after `duty`, for
+        answering a challenge (B21d.05, CR-88; appended after `aim`, for the reason `aim` follows `fit`);
+      * `occasion` -- `occasion_term(p, c, fx, memo, odds, q)`: what answering a named occasion on `q` is worth, on stance's ladder (v14 B48.03; appended after `duty`, for
         the same reason; exactly `0.0` at `occasion_steps` 0).
 
     `q` is the question being answered (`View.question`); `None` -- a reading that scores a person outside `choose` -- reads `aim` 0.0.
@@ -694,18 +591,11 @@ def score_terms(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Optio
         by_choice = ltr_sum(axis_w[ax] * ltr_sum(choice_lean(k, v, ax) for k, v in chosen) for ax in _AXES)
         if by_choice != 0.0:
             pursuit += by_choice
-    # v12 B21d.06: a Church member's believed assertive band on a row of `CI_GAIN_VERBS` (`band_pursuit_gain`), priced by `odds_weight` with the verb's own
-    # lean; added only where it moves the term, so with the switch off `pursuit` is the very float above.
-    if getattr(q, "bands", ()):
-        gain = band_pursuit_gain(p, c, fx, q, axis_w)
-        if gain != 0.0:
-            pursuit += gain
-    stance = stance_term(p, c, fx, memo, q)
+    stance = stance_term(p, c, fx, memo)
     fit = fit_term(p, c, fx)
     aim = aim_term(p, c, fx, memo, odds, q)
-    risk = risk_term(p, c, fx, odds)
     duty = duty_term(p, c, fx, memo, odds, q)
-    # B49.05: the factor a remembered refusal puts on every value-bearing term but `risk`, read once per candidate and only where some term is non-zero (a ledger scan
+    # B49.05: the factor a remembered refusal puts on every value-bearing term, read once per candidate and only where some term is non-zero (a ledger scan
     # otherwise buys nothing: a product with zero is zero). Value-equal; the one difference is an invalid `refusal_memory` raising only on such a candidate.
     admitted = admission_weight(p, c, fx, memo) if (pursuit != 0.0 or stance != 0.0 or fit != 0.0 or aim != 0.0 or duty != 0.0) else 1.0
     if pursuit != 0.0:
@@ -718,7 +608,7 @@ def score_terms(p: Person, c: Candidate, fx: "Fixtures", memo: dict, odds: Optio
     fit *= admitted
     aim *= admitted
     duty *= admitted
-    return (pursuit, stance, fit, aim, risk, duty, occasion_term(p, c, fx, memo, odds, q))
+    return (pursuit, stance, fit, aim, duty, occasion_term(p, c, fx, memo, odds, q))
 
 
 def _npc_effort_arm(fx: "Fixtures") -> str:
@@ -1096,7 +986,7 @@ def score_order(cands: list, scores: dict) -> list:
 
 # [JUSTIFIED: a float-tie tolerance for the attribution (two scores within it are a tie), an instrument constant and not a game number]
 ATTRIBUTION_EPS = 1e-9
-TERM_NAMES = ("pursuit", "stance", "fit", "aim", "risk", "duty", "occasion")      # `score_terms`' tuple, in order: what `deciding_term` names
+TERM_NAMES = ("pursuit", "stance", "fit", "aim", "duty", "occasion")      # `score_terms`' tuple, in order: what `deciding_term` names
 
 
 def deciding_term(cands: list, terms: list, actual: Optional[Candidate], tau: float) -> dict:

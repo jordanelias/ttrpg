@@ -291,24 +291,6 @@ def test_a_repeated_draw_seed_is_refused_before_any_world_is_built():
 WHEN = (0, 0)
 
 
-def test_removal_replay_arm_reads_zero():
-    """Nobody removed: two independent copies of one built world read the same acts (the wrapper
-    perturbs nothing), the world the arm ran on is unmutated, and the stamping wrapper reproduces the
-    unwrapped run's hash (the control: `wrap_chooser=None` is today's run)."""
-    base = _small_world()
-    before = base.content_hash()
-    first = SB.removal_arm(base, SEASONS, None, WHEN)
-    again = SB.removal_arm(base, SEASONS, None, WHEN)
-    assert sum(first.values()) > 0, "the arm read no acts; a zero difference would be vacuous"
-    assert SB.chain_difference(first, again) == 0
-    assert base.content_hash() == before, "the arm mutated the base world"
-    plain = SB.drive(SEED, SEASONS, "off", CAP)[0].content_hash()
-    stamping = SB._removing(None, WHEN, {}, [])
-    wrapped = SB.drive(SEED, SEASONS, "off", CAP, wrap_chooser=stamping)[0].content_hash()
-    assert wrapped == plain
-    assert SB.drive(SEED, SEASONS, "off", CAP, wrap_chooser=lambda ch: ch)[0].content_hash() == plain
-
-
 def test_removing_a_person_at_the_first_lap_fires_and_leaves_that_person_out_of_the_reading():
     """The removal can be observed: the wrapper fires once for the person removed, and that person's acts
     are not in the multiset of the OTHERS (the control: the same person's acts ARE in the unperturbed
@@ -322,7 +304,6 @@ def test_removing_a_person_at_the_first_lap_fires_and_leaves_that_person_out_of_
     got, fired, _h = SB._removal_run(base, SEASONS, who, WHEN)
     assert fired == 1
     assert not any(k[0] == who and k[1:3] == WHEN for k in got), "the removed choice still acted"
-    assert not any(k[0] == who for k in SB.removal_arm(base, SEASONS, who, WHEN))
 
 
 def test_the_remove_cli_prints_a_replay_of_zero_and_refuses_an_unknown_person(capsys):

@@ -44,7 +44,6 @@ from .rosters import (
     RESTRAINT_KINDS, FABRIC_NEWS, STANDING_OCCASION_OPENED_BY, STRIFE_KINDS, TALLY_AXES,
     SCRUPLE_OVERRIDDEN, check_clock_kinds, is_event_kind, refusing_pole,
     RECORD_CLASS, STRATA, TENURE_KINDS, THREAD_OPERATIONS, UNDEPOSITED_KINDS, WORKS_VERBS, collection_class, load_yaml, record_qualifier, require_member, roster,
-    roster_list,
     roster_map,
     table,
     table_meta,
@@ -3132,41 +3131,6 @@ VIOLENT_DECLARED_KINDS = frozenset(k for v in VIOLENT_VERBS if VERB_TABLE[v].con
 if not VIOLENT_DECLARED_KINDS:      # a renamed band would empty the set and silently turn B42.09 off: refused here, as `_derive_violent_verbs` refuses its own
     raise Forbidden("no violent row reports a `Declared` band", "verbs.py", needs="a violent row whose `emits` carries a `Declared` band",
                     law="B42.09 -- a blow that wrote nothing is held against its doer")
-
-
-# B10.31: THE PRIZES THE ACTOR HIMSELF STAKES IN BODY OR FIELD (`rosters.yaml: bodily_prizes`); `decision/choose.py::score_terms`' `risk` prices a
-# candidate whose row's `contests:` is one of them. Closed against the `contests:` values the verb table declares, so a prize no row contests
-# (a renamed one) refuses here and cannot leave the term reading nobody.
-def _load_bodily_prizes(prizes) -> frozenset:
-    """The `bodily_prizes` roster, refused at import if a member is no prize any verb row contests."""
-    prizes = frozenset(prizes or ())
-    declared = frozenset(r.contests for r in VERB_TABLE.values() if r.contests)
-    if not prizes or not prizes <= declared:
-        raise Forbidden(
-            f"`rosters.yaml: bodily_prizes` names {sorted(prizes - declared)}, no `contests:` value a verb row declares"
-            if prizes else "`rosters.yaml: bodily_prizes` is empty", "rosters.yaml",
-            needs=f"a prize of {sorted(declared)}",
-            law="B10.31 -- an exposed candidate is one whose row contests a listed prize")
-    return prizes
-
-
-BODILY_PRIZES = _load_bodily_prizes(roster("bodily_prizes"))
-
-
-def _load_bodily_licensing(verbs) -> frozenset:
-    """`rosters.yaml: bodily_prizes`' `licensing_verbs` (v14 B49.06 (c)): rows that contest no BODILY prize and are exposed all the same, because they license a
-    bodily contest. Refused at import for a verb the table lacks or one that already contests a listed prize (it would be exposed twice over). B28.06: a row
-    contesting a prize that is not bodily (`challenge`, drawn on `a standing`) may be listed -- its own draw is no bodily contest (`choose.risk_term`)."""
-    out = frozenset(verbs)
-    bad = sorted(v for v in out if v not in VERB_TABLE or VERB_TABLE[v].contests in BODILY_PRIZES)
-    if bad:
-        raise Forbidden(f"`rosters.yaml: bodily_prizes` `licensing_verbs` names {bad}: no such verb, or one that already contests a bodily prize",
-                        "rosters.yaml", needs="verbs of the table that contest no bodily prize",
-                        law="v14 B49.06 (c) -- an exposed candidate is one whose row contests a listed prize, or licenses a bodily contest")
-    return out
-
-
-BODILY_LICENSING_VERBS = _load_bodily_licensing(roster_list("bodily_prizes", "licensing_verbs"))
 
 
 def _load_opposed_without_prize(values) -> frozenset:
