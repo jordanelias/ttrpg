@@ -874,8 +874,8 @@ def _pct(x):
 
 
 def run_results(n=RESULTS_N, only=None, jobs=None, out=print, scenarios=None):
-    """Print the ten rows of the results table with the reading, the band, n and the same-run control; write nothing tracked.
-    `only` is a set of row ids (None is all ten). `scenarios` (B19.66: the six-arm table runs every arm on the cheap scenarios) is the set of
+    """Print the rows of the results table with the reading, the band, n and the same-run control; write nothing tracked.
+    `only` is a set of row ids (None is every row of RESULTS). `scenarios` (B19.66: the six-arm table runs every arm on the cheap scenarios) is the set of
     scenario keys the table may fight (None is all `SCENARIOS`): a row reads the scenarios of its own it has, and T-3, which needs the
     two `combined` armies (about 20 s a field), prints "not run" without them. Returns {row id: (verdict, reading)} for the caller that wants the numbers."""
     jobs = jobs or os.cpu_count() or 1
@@ -1002,7 +1002,7 @@ def run_results(n=RESULTS_N, only=None, jobs=None, out=print, scenarios=None):
              f"defender's mean share lost a field under 400 archers: horse {sh['bow_horse']:.3f}, armoured foot {sh['bow_heavy']:.3f}; horse > armoured foot: {'holds' if ordering else 'FAILS'}",
              f"bows against unarmoured foot (levy) {sh['bow_levy']:.3f}")
     if 'T-19' in want and not all(f'dom_{a}_{b}' in S for a, b in _DOM_PAIRS):
-        line('T-19', 'not run', "needs the 28 pair scenarios: outside this run's scenarios")
+        line('T-19', 'not run', "needs the 56 ordered-pair scenarios: outside this run's scenarios")
     if 'T-19' in want and all(f'dom_{a}_{b}' in S for a, b in _DOM_PAIRS):
         from engine.season.data.rosters import LOST, WON
         wins = collections.Counter()
