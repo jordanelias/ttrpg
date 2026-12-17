@@ -1549,7 +1549,7 @@ def draw_tension(world_seed: int, cards: tuple | None = None):
 def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
                 goals: bool = True, goals_complete: bool = True, foreign: bool = True,
                 guards: bool = True, acquaintances: bool = True, cast_attributes: bool = True,
-                fixtures=None, wound: bool = False, tensions: bool = False, seed_holders: bool = True) -> World:
+                fixtures=None, wound: bool = False, tensions: bool = True, seed_holders: bool = True) -> World:
     """The whole map, its buildings, and one person per season loop.
 
     `seed_holders` (B38.04, `20_NARRATIVE_C` edit 1) seeds who holds each seat and rung as the person's own `held_by` claims (`seed_held_by`): every person whose
@@ -1564,8 +1564,11 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
 
     `tensions` (B12b.45, CL-EVENTS commit (3)) draws ONE card of `tensions.yaml` (`draw_tension`: equally likely, keyed on the world seed) and applies it at the
     world's making: its `goal` effects' rows join `goals.yaml`'s in the one `seed_goals` call and are carried by the world as `Fixtures tension_goals` (B47.08: read by
-    `goals_data.goal(id, fx)` and `world_rows`), and its `yield_scale` effects ride a NEW `Fixtures` value by `.sweep` (the shared default is never mutated). A card is a world-gen draw, read once here by no step of the season loop, and adds no World field. `False` (the default) is the CONTROL ARM,
-    and so is `True` over an empty deck or a card with no effects: the realm is byte-identical to the build without it.
+    `goals_data.goal(id, fx)` and `world_rows`), and its `yield_scale` effects ride a NEW `Fixtures` value by `.sweep` (the shared default is never mutated). A card is a world-gen draw, read once here by no step of the season loop, and adds no World field. `True` ships (B98.28: at seeds 0-5 over two seasons a committed
+    person forms a candidate on the drawn goal's object at every seed, the six seeds draw four distinct cards, and the aperture's BUILT OUT and NULL SCENES readings
+    hold at seeds 0-2): a declared mover of the build and of every season. `False` is the CONTROL ARM, and so is `True` over an empty deck or a card with no effects:
+    the realm is byte-identical to the build without it. [ASSUMPTION; medium; Jordan to correct (the six cards are D-19 content); revert: default `tensions=False`, and
+    the realm hashes and 1-/2-season pins re-recorded.]
 
     `fixtures` (None: `REALM_FIXTURES`, `field_provisioning` on, when `cap` is None -- the shipped realm; `DEFAULT_FIXTURES` when capped, a reduced harness realm whose
     treasuries are not the shipped ones) is the injection point of a sweep: `fixtures=DEFAULT_FIXTURES.sweep("generated_attribute_range", (2, 2))` builds the world H-856's control reads.

@@ -88,7 +88,7 @@ def test_the_same_seed_draws_the_same_picks_and_seeds_do_not_all_pick_alike():
     assert len(picks) >= 2, picks                                                                      # the lists are not constants
     assert {d.card for d in drawn} == {"tension_plant"}
     empty = _card([])
-    assert _built(0, empty).content_hash() == build_realm(0).content_hash(), "an effectless card is the identity"
+    assert _built(0, empty).content_hash() == build_realm(0, tensions=False).content_hash(), "an effectless card is the identity"
     assert _built(1, card).content_hash() == _built(1, card).content_hash()
 
 
@@ -103,12 +103,12 @@ def test_the_cards_goals_are_minted_and_at_least_one_person_commits_to_each():
             assert g.id in w.propositions and committed, (seed, g.id)
             checked += 1
     assert checked == 6, "the loop checked one goal row at each of six seeds"
-    assert "goal_plant" not in build_realm(0).propositions, "the switch off mints nothing"
+    assert "goal_plant" not in build_realm(0, tensions=False).propositions, "the switch off mints nothing"
 
 
 def test_a_scaled_territory_reads_base_times_scale_and_an_unscaled_one_its_base():
     t4, t1 = territory_rung_id("T4"), territory_rung_id("T1")
-    plain = build_realm(0)
+    plain = build_realm(0, tensions=False)
     scaled = _built(0, _plant())
     assert dict(scaled.fixtures.get("territory_yield_scale")) == {t4: 0.75}
     assert plain.fixtures.get("territory_yield_scale") == (), "the shared default is never mutated"
@@ -210,7 +210,7 @@ def test_a_card_naming_a_seat_offices_lacks_is_refused_and_a_vacant_seat_seeds_i
     seat = rows[0].object["seats"][0]
     stance_rows = {}
     for arm in ("held", "vacant"):
-        w = build_realm(0, goals=False)
+        w = build_realm(0, goals=False, tensions=False)
         if arm == "vacant":
             for t in w.tenures:
                 if t.kind == "hold" and t.live and t.object == seat:
@@ -253,7 +253,7 @@ def test_two_tension_worlds_in_one_process_keep_their_own_rows():
     assert goals_data.goal(_GID) is None, "the process holds no tension row: the second build overwrote nothing because nothing was planted"
     assert goals_data.goal(_GID, wa.fixtures) == rows[a] and goals_data.goal(_GID, wb.fixtures) == rows[b]
     assert rows[a] != rows[b], "control: the two worlds drew different rows under one id"
-    assert goals_data.goal(_GID, build_realm(a).fixtures) is None, "the switch off carries no row"
+    assert goals_data.goal(_GID, build_realm(a, tensions=False).fixtures) is None, "the switch off carries no row"
 
 
 def test_a_tension_seat_is_a_goal_named_seat():
@@ -262,7 +262,7 @@ def test_a_tension_seat_is_a_goal_named_seat():
     assert seats, "control: the drawn seat built as an Office the goal's Proposition scopes"
     named = goal_named_seats(w)
     assert all(_GID in named.get(s, ()) for s in seats), (seats, named)
-    assert not any(_GID in gids for gids in goal_named_seats(build_realm(0)).values()), "the switch off names no tension seat"
+    assert not any(_GID in gids for gids in goal_named_seats(build_realm(0, tensions=False)).values()), "the switch off names no tension seat"
 
 
 def test_a_resumed_tension_world_reads_its_rows():
