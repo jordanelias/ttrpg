@@ -9749,6 +9749,32 @@ rows:
     cite:      "[ASSUMPTION; medium; Jordan to correct; revert: re-measure the contact table (H-1521) and re-run the table]. reading @41eef8b9b, python 3.11 shim; arms R, R0, F@0.25, F@0.5 quoted in ED-MB-0118 (R and F in full; R0 reading 1 5 of 11)."
     source:    "B19.68, ED-MB-0118"
 
+  - id:        H-1524
+    tier:      1
+    hole:      "B19.68'S THREE 27C GATE TESTS AND THREE READINGS ARE OWED, NONE WRITTEN OR RUN IN S-R09'S CLOSE. Owed: the three gate tests (two formations; orders and signals; no side strength); B19.69's closer reading (the targets, read last); LINEAR (`lanchester`, one bout; reported red on main too, not run here); the matchup pytests, which still fight one bout (not run here); and the gauge, which gives obedience no `obey_task` and no `pool_add`. Read at S-R09's close on `main` b0266f15 (python 3.13, `-m 'mass_battle or mb_season and not shipped_pin'`): 533 passed, 8 failed, 2 xfailed; the five partition reds of H-1523 (rows 1 in both roles, 2, 3, 5) and three `test_army_phase5` reds (see H-1525)."
+    kind:      "MECHANISM"
+    owner:     "`tests/sim/gauge_mb.py`, `tests/valoria/test_mass_battle_partition.py`, `modules/mass_battle/config.py` (`ORDER_OBEY`)"
+    grade:     "assumption"
+    default:   "none"
+    site:      "`PYTHONHASHSEED=0 python tests/sim/gauge_mb.py --arms --n 400`"
+    sweep:     []
+    unblocks:  "B19.69's targets; the partition file green"
+    cite:      "[ASSUMPTION; medium; Jordan to correct; revert: none, nothing was changed]. The claims about LINEAR and the matchup pytests are the R09.mb/2 session's, carried unread: [UNVERIFIED]."
+    source:    "S-R09 close (R09.mb/2 handoff, ED-MB-0118)"
+
+  - id:        H-1525
+    tier:      1
+    hole:      "THREE REALM READINGS BROKE AFTER THE SLICE'S BASE, NONE ON S-R09'S CODE. (1) The arm-off world (`task_draw_arm: off`) at seed 2 raises `ValueError: Unit (shape=Line, tier=3) at anchor (195, 0) places a cell at (195,387) outside the 387x387 battlefield` at one season and two: first bad merge ee8fc137 (PR #750, R04.c4/2), its parent 86760467 runs; `_realm_goldens.ARM_OFF[(2, 1)]` and `[(2, 2)]` are therefore unrecorded and `test_task_draw_arm_off_reproduces_the_pinned_hash` (R-09.a gate 2) stays red. (2) `test_vm_phy_a_custody.py::test_accept_forms_on_a_heard_challenge`: the chooser issues a `challenge` at 4 of seeds 0 to 59 (18, 24, 25, 42), where the seed set 36 to 47 all issued; the test's `SEEDS` is not re-pinned. (3) `test_governance_build.py::test_24d_i_a_dwelling_is_silent_again_at_b0921`: the two arms' act counts read (304, 273), 31 apart where the test allows 3. Also: `tests/valoria/test_army_phase5.py` has three reds that pass at c9519aea: `test_the_shipped_realm_can_raise_field_and_win_with_an_army` first fails at 5ddbc7a8 (PR #743, `R04.c6/2`: the shipped cohort set reads 21 where the test expects 15; the other two read the same set, not bisected one by one, and the third is HANDOFF_MB's declared red); and `corpus_run --seasons 2` reads `HALTS 9` of 143 cases on check R5 where the reading at bb7c6456 read none."
+    kind:      "MECHANISM"
+    owner:     "`modules/mass_battle/` army placement (1); the chooser's `challenge` offer (2); `test_governance_build.py` (3); the cohort set `engine/season/cohorts.yaml` (army_phase5)"
+    grade:     "measured"
+    default:   "none"
+    site:      "`PYTHONHASHSEED=0 python -m pytest engine/season/tests/test_task_draw.py::test_task_draw_arm_off_reproduces_the_pinned_hash`"
+    sweep:     []
+    unblocks:  "R-09.a's `holds` flipping back to yes; the 13 `shipped_pin` tests green at THE COUNT"
+    cite:      "reading @b0266f15, python 3.11 (`PYTHONHASHSEED=0`); bisects by first-parent merge, one test each."
+    source:    "S-R09 close"
+
   - id:        H-1621
     tier:      1
     hole:      "A FIELD OF NAMED PERSONS IS DEALT BY THE SQUAD ENTRY AND NOTHING ELSE ON THE FIELD'S PATH KNOWS IT. At EXECUTES the squad entry fights a field of single persons on a formation of places; at FIRES it fights the shipped realm's fields (`resolve_squad` called 1, 0 and 1 times at seeds 0, 1, 2 over two seasons, `resolve_field` 0 times at all three: read by a one-off spy run of this session, no artifact kept). Four consumers still read the headcount entry: (1) a chooser's believed odds (`field_estimate` with `believed=` skips the squad branch, read at `seam/wrappers/mass_battle.py`), so a march is priced on an entry that never deals it; (2) the levy bound: the ration is still computed and debited (pinned by `test_levy_feed.py::test_a_squad_field_still_debits_the_ration_it_does_not_field_by`) but no bound limits the fight; (3) [closed at the close: a field whose party the host plays is no squad field and keeps its decider's windows on `resolve_field`; `test_a_side_with_no_person_and_a_played_party_are_not_squad_fields`]; (4) a refused squad round (`contest_max_depth` below 2) is carried in `unresolved_contacts` but nothing downstream reads that field (only tests do), so the field grades Drawn with no losses and nobody is told. Not measured by a run here: (1), (3), (4) are readings of the call sites."
