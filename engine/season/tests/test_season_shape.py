@@ -4070,25 +4070,55 @@ def test_r7_m6_the_narrowed_arm_does_not_starve_the_first_two_links():
     BETWEEN the two narrow arms, and link 3 as measured here is `presence_only == all_five`
     exactly, `!= total` — closer to live than the old `total == presence_only == all_five`
     invariant, but not the three-way split `tiny_world` shows. Each assertion below is corrected
-    at its own site rather than summarized here."""
-    got = {}
+    at its own site rather than summarized here.
+
+    ⚠⚠ R04.c7 close: THE THREE-WAY SPLIT IS BACK IN THIS FIXTURE. At seed 0 Carin now releases a seat, `reach`
+    admits the dispersed third person under `all_five` alone, and he acts; LINK 1 reads the fan rather than the
+    deposits for that reason, and the measurements and the control (`reach` blanked) are at each site."""
+    from ..loop import witness as witness_mod
+    got, fan = {}, {}
     for mode in ("total", "presence_only", "all_five"):
         # Comparable with `test_w6_h33s_declared_sweep_runs_and_the_deposit_count_falls` above.
         # [GROUNDED: three seasons is `W6`'s own H-33 sweep length]
-        w, d, dep = _r7_run(mode, seasons=3)
+        # R04.c7 close: THE FAN ITSELF IS COUNTED -- `(person, Event)` pairs `observers_for` admitted against the pairs it was asked about, read at
+        # the one call `loop/witness.py` makes, so link 1 reads the narrowing and not the act mix (see LINK 1).
+        pairs = [0, 0]
+
+        def counting(w_, e, m, everyone, _real=witness_mod.observers_for, _pairs=pairs):
+            admitted = _real(w_, e, m, everyone)
+            _pairs[0] += len(admitted)
+            _pairs[1] += len(everyone)
+            return admitted
+        with pytest.MonkeyPatch.context() as mp:
+            mp.setattr(witness_mod, "observers_for", counting)
+            w, d, dep = _r7_run(mode, seasons=3)
+        fan[mode] = tuple(pairs)
         w.step = Step.DELIBERATE
         qs = sum(len(questions_for(w, p)) for p in w.persons.values())
         got[mode] = (dep, sorted(len(p.ledger) for p in w.persons.values()), qs,
                      sorted({(a.actor, a.verb) for a in getattr(d, "resolved", [])}))
-    print("\n  M-6 — (deposits, ledgers, questions, acts) by arm:")
+    print("\n  M-6 — (deposits, ledgers, questions, acts, fan admitted/asked) by arm:")
     for m, (dep, led, qs, acts) in got.items():
-        print(f"    {m:15} deposits={dep:5} ledgers={led} questions={qs} acts={len(acts)}")
+        print(f"    {m:15} deposits={dep:5} ledgers={led} questions={qs} acts={len(acts)} fan={fan[m][0]}/{fan[m][1]}")
 
     # LINK 1 — the fan. It must actually bite, or nothing below is about the narrowing.
     # B09.01: was `* 5 <`. The decay Events `total` fanned to every witness are gone (`test_w6_h33s...`'s note), so `total` reads
     # 794 deposits against the shipped arm's 412 here.
-    assert got["all_five"][0] * 1.5 < got["total"][0], (
-        f"the shipped arm deposits within 1.5x of `total`: {got}. Then the narrowing is cosmetic")
+    # ⚠⚠ R04.c7 close: DEPOSITS -> THE FAN, SAME 1.5x. `all_five * 1.5 < total` on deposits failed at 75598e558 (B26.15's own-rung fix moved
+    # seed 0's act mix): Carin now releases a seat at tick 0, the `reach` channel (live under `all_five`, absent under `presence_only`) admits
+    # the dispersed third person to its `tenure.closed` and `commitment.ended`, and he begins to act (15 acts, against none under
+    # `presence_only`), depositing at his own acts. MEASURED, three seasons, seed 0, `notice_off`: deposits total 427 / presence_only 284 /
+    # all_five 393 (the extra 109 all in his ledger; the other two ledgers [139, 145] in both narrow arms); fan admitted/asked total 153/153,
+    # presence_only 96/144, all_five 126/204 (0.618). CONTROL, run once, not kept: the `reach` predicate blanked, all_five = presence_only = 284
+    # deposits, fan 96/144, and every pin below reads as it did; at 8feaa4a03 (before the fix) deposits 347 / 195 / 195, fan 74/111 in both
+    # narrow arms. So the narrowing did not weaken: deposits grew with a person's own activity, which a deposit ratio cannot tell from a wider
+    # fan. The fan is what the arm sets: within 1.5x of `total`'s (which admits every pair) is cosmetic; `<=`, since both control readings
+    # sit exactly at two thirds.
+    assert fan["total"][0] == fan["total"][1], f"`total` withheld a pair: {fan}. The control admits everyone"
+    assert fan["all_five"][0] * 3 <= fan["all_five"][1] * 2, (
+        f"the shipped arm admits more than two thirds of the (person, Event) pairs it is asked about: {fan}. Within 1.5x of `total`'s, "
+        "the narrowing is cosmetic")
+    assert got["all_five"][0] < got["total"][0], f"the shipped arm deposits no fewer than `total`: {got}"
     # ⚠⚠ RE-ARGUED AT v11 CR-87 (B10-11), AS THE MESSAGE BELOW ASKED: `==` the shipped cap -> an order of magnitude over the
     # shipped arm. The link's own claim (the `11a` note below) is that "the relief this link exists to prove is against
     # `total`, not against an absolute cap", and the cap-equality was its proxy for "`total` floods". CR-87's contexts
@@ -4224,11 +4254,15 @@ def test_r7_m6_the_narrowed_arm_does_not_starve_the_first_two_links():
     # re-stated this relation off a measurement): the shipped-vs-control relation stays asserted directly, now as the
     # control raising MORE [a judgment call: the alternative, asserting only that the arms differ, would be weaker].
     # [GROUNDED: measured at REM-2C on this tree and at `ea6f1dba` -- questions 200 / 134 / 134 here, 95 / 102 / 102 there, at `total` / `presence_only` / `all_five`; `total`'s three ledgers at the 200 cap on both]
-    assert got["total"][2] > got["all_five"][2], (
+    # ⚠⚠ R04.c7 close: `total > all_five` -> `all_five > total`, RE-MEASURED ON A CONTROL AS THE MESSAGE ASKED, the precedent above (G1a, R8.1,
+    # REM-2C each re-stated it off a measurement). Seed 0, three seasons, `notice_off`: questions total 113 / presence_only 80 / all_five 121. The
+    # cause is LINK 1's: the third person the `reach` channel admits under `all_five` acts and raises his own questions. CONTROL (the `reach`
+    # predicate blanked, run once, not kept): 113 / 80 / 80, the old direction; at 8feaa4a03 96 / 56 / 56. `total`'s ledgers [124, 147, 156] are
+    # under the cap, so the cap does not decide it either.
+    assert got["all_five"][2] > got["total"][2], (
         f"the shipped arm raises {got['all_five'][2]} questions against `total`'s "
-        f"{got['total'][2]}, not FEWER (REM-2C's measured direction; R8.1's was MORE). `total`'s ledgers -- "
-        f"{got['total'][1]} -- are at the cap on both sides of REM-2C, so the cap does not decide this "
-        "relation here; re-measure on a control tree rather than re-pin the direction")
+        f"{got['total'][2]}, not MORE (R04.c7's measured direction; REM-2C's was FEWER). Re-measure on a control "
+        "(the `reach` predicate blanked) rather than re-pin the direction")
     # ⚠⚠ `<` -> `>`, POSITION `11a`, 2026-09-29, AND IT IS THE SAME DIRECTION AS THE ASSERTION
     # ABOVE, NOT A NEW ONE. `presence_only` raising MORE than `total` (not fewer) is exactly
     # `all_five`'s own reason three lines up, applied to the other narrow arm: `total`'s ledgers
@@ -4313,9 +4347,15 @@ def test_r7_m6_the_narrowed_arm_does_not_starve_the_first_two_links():
     # `all_five` read deposits 890 / 429 / 500, ledgers [293, 298, 299] / [0, 209, 220] / [71, 209, 220], questions 299 / 176 / 209, acts 29 / 21 / 29 (three sets); at `b8bb8dd` (B43.01) 539 / 276 / 276, [177, 179, 183] / [0, 137, 139] x2,
     # 178 / 109 / 109, acts 22 / 13 / 13 (two: the narrow pair identical on every figure), and B43.02..B43.08 read the same. It is the `11a` state above, back: the channel that separated `all_five` from `presence_only`
     # (`reach`, inert here at the same sha, `test_w6_every_named_channel...`) admits nobody, so the pair is the same arm. What is asserted is that state by name, so `total` equal to a narrow arm (the fan-out stopped mattering) still fails.
-    assert len({tuple(got[m][3]) for m in ("total", "presence_only", "all_five")}) == 2 and got["presence_only"][3] == got["all_five"][3] != got["total"][3], (
-        f"the resolved-act sets by arm: {got}. Expected exactly two distinct sets, the narrow pair equal and `total` apart (measured at B43.99) -- three would mean the narrow pair separated again (the B11-merge state), "
-        "one that the fan-out stopped mattering to ACTS at all; re-measure rather than re-pin the count")
+    # ⚠⚠ 2 -> 3, R04.c7 close, RE-MEASURED: `reach` admits somebody again, so the narrow pair separates (the B11-merge state). Seed 0, three seasons,
+    # `notice_off`: acts 18 / 15 / 20 at `total` / `presence_only` / `all_five`, the narrow pair differing only by the third person's five
+    # `(actor, verb)` pairs (`presence_only`'s set a strict subset of `all_five`'s). CONTROL (the `reach` predicate blanked, run once, not kept):
+    # 18 / 15 / 15, two sets, the narrow pair equal -- the B43.99 state, so the separation is the `reach` channel's and no other. Exactly three,
+    # for the reason above: `>= 2` passes on this state and the two-set one alike and observes neither.
+    assert len({tuple(got[m][3]) for m in ("total", "presence_only", "all_five")}) == 3, (
+        f"the resolved-act sets by arm: {got}. Expected three distinct sets, the narrow pair separated by what `reach` admits (measured at "
+        "R04.c7's close) -- two would mean `reach` admits nobody again (the B43.99 state), one that the fan-out stopped mattering to ACTS at all; "
+        "re-measure rather than re-pin the count")
 
 
 # ===========================================================================
@@ -5870,6 +5910,15 @@ def test_w9_the_sweeps_the_register_declares_are_executed():
                                       for k, v in fx.get("band_floors").items()})
         fx = fx.sweep("wear_per_season", {k: max(1, v * scale // 1000)
                                           for k, v in fx.get("wear_per_season").items()})
+        # R04.c7 close: THE BODY-UNIT STEPS SCALE TOO, the confound below in another key. `wound_step` is frozen at import so a swept
+        # `condition_scale` does not move it (`data/fixtures.py`, H-432), and `recovery_step`, `spell_step` and `body_step` are body units
+        # as literals. Latent until a season-0 wound: 75598e558 (B26.15's own-rung fix) moved seed 0's act mix and the bailiff is now wounded in a
+        # duel at tick 0, so at 10000 a fixed `wound_step` of 333 read his 2546 lost as the capped level count (the first differing Event a
+        # `research` of his, Success at 1000, Partial at 10000). MEASURED (seed 0, 2 seasons, `notice_off`, run once, not kept): unscaled
+        # {100: 317, 1000: 317, 10000: 267}; `wound_step` alone scaled, 317 at all three; all four scaled, 317 at all three; at 8feaa4a03
+        # (before the fix, no tick-0 wound) 166 at 1000 and at 10000 unscaled.
+        for key in ("wound_step", "recovery_step", "spell_step", "body_step"):
+            fx = fx.sweep(key, max(1, int(fx.get(key)) * scale // 1000))
         # BUILT FROM THE SWEPT FIXTURES, so the site's starting condition is on the same scale as
         # the floors it is compared against. Passing them to `build_world` is the fix; the first
         # version swept after building and compared a 1000-condition site to 10000-scale floors.
