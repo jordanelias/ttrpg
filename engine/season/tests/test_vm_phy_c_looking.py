@@ -83,8 +83,8 @@ def _of(w, pid, eid_kind):
 
 
 def test_surveil_forms_only_on_the_rung_he_stands_in(monkeypatch):
-    """A man in `S` who has heard of `Hh` and `D` is offered `surveil` on `S` alone, through the real formation (`place_here`'s stamp, `own_presence_declines`).
-    CONTROLS: with the decline emptied he is offered `Hh` too (the place he has heard of, which the fold refuses for presence); with the stamp emptied, not `S`."""
+    """A man in `S` who has heard of `Hh` and `D` is offered `surveil` on `S` alone, through the real formation (`place_here`'s `Vantage` stamp), and no `move` or `convene` forms on the rung he stands in (close finding: the stamp was `Rung`, which both declare).
+    CONTROL: with the stamp emptied, not `S`."""
     w = flat_fold(P.tiny_world())
     hear(w, WATCHER, "Hh")
     hear(w, WATCHER, "D")
@@ -94,9 +94,10 @@ def test_surveil_forms_only_on_the_rung_he_stands_in(monkeypatch):
     def surveils():
         return sorted({c.subject for q in world_q.questions_for(w, p) for c in opening_set(p, view, q, w.fixtures) if c.verb == "surveil"})
     assert surveils() == ["S"]
-    monkeypatch.setattr(O, "OWN_PRESENCE_DECLINES", frozenset())
-    assert surveils() == ["Hh", "S"], "control: the decline is what narrows it"
-    monkeypatch.undo()
+    own = world_q.place_of(w, WATCHER)
+    assert own == "S", own
+    formed = {(c.verb, c.subject) for q in world_q.questions_for(w, p) for c in opening_set(p, view, q, w.fixtures)}
+    assert not {("move", own), ("convene", own)} & formed, formed
     monkeypatch.setattr(world_q, "place_here", lambda w, p: ())
     assert surveils() == [], "control: the stamp is what forms it"
 

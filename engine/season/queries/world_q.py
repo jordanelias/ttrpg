@@ -73,6 +73,7 @@ from ..data.verbs import (
     NEW_ITEMS_KEY, ACCUSABLE_CLASS, HELD_CLASS, PAPER_CLASS, DAMNING_CLASS, WARRANTED_CLASS,
     ACTORLESS_DOCKETING_KINDS, DOCKET_KIND, DOCKET_PETITION, DOCKETING_KINDS, FIRED_KIND,       # B27.31: moved to `data/verbs.py`, re-bound by name
 )
+from ..data.verbs import VANTAGE_CLASS            # B26.15 close: `surveil`'s class
 from ..data.verbs import DELIVERY_SOURCED          # B28.02: the rows a document is tendered by (`served`'s kinds)
 from ..data.verbs import RESTIVE_CLASS             # v16 B38.84: the riot-place class the `restive` term stamps
 from ..data.verbs import ASKED_KIND, ASKED_SOURCE, ASKER_CLASS, TOPIC_OPERAND   # v12 B25.14: the asked question (`asked_questions`)
@@ -5669,7 +5670,7 @@ def sites_here(w: World, p: Person) -> tuple:
 
 def place_here(w: World, p: Person) -> tuple:
     """THE RUNG `p` STANDS IN, as a one-tuple, or `()` where he stands nowhere (v12 B26.15, `14_VERBS_PHYSICAL_C` C2 [ASSUMPTION; medium; Jordan to correct; revert: drop the term in
-    `questions_for` and `OCCASION_TERMS`, and `surveil`'s `referent_class`]): `place_of(w, p.id)`. Stamped by `questions_for` as its own class (`Rung`), so `surveil` (a Rung inquiry,
+    `questions_for` and `OCCASION_TERMS`, and `surveil`'s `referent_class`]): `place_of(w, p.id)`. Stamped by `questions_for` as its own class (`Vantage`), so `surveil` (a Rung inquiry,
     which asks that the watcher be present at the place) forms on the place where he stands. `sites_here`' shape: rides a question he already has and never raises one."""
     here = place_of(w, p.id)
     return () if here is None else (here,)
@@ -8197,11 +8198,12 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None) -> list[Qu
         # bare `Record`, which `research` alone keeps. `Paper`'s shape: rides a question he already has and never raises one.
         held_terms.append(("consulted", tuple((r, RECORD_CLASS) for r in papers_consulted(w, p))))
         # v12 B26.14 (`14_VERBS_PHYSICAL_C` C1; [ASSUMPTION; medium; Jordan to correct; revert: drop this line]): AND THE SITES WHERE HE STANDS (`sites_here`), as `Site`, which `examine` declares
-        # (`restore` and `sabotage` form on them too, REM-2C's shared-class cost). `Paper`'s shape: rides a question he already has and never raises one.
+        # (`examine` alone declares `Site`). `Paper`'s shape: rides a question he already has and never raises one.
         held_terms.append(("site", tuple((s, w.class_of(s)) for s in sites_here(w, p))))
-        # v12 B26.15 (`14_VERBS_PHYSICAL_C` C2; [ASSUMPTION; medium; Jordan to correct; revert: drop this line]): AND THE PLACE WHERE HE STANDS (`place_here`), as its own class (`Rung`), which `surveil`
-        # declares (`convene`, `march`, `marshal`, `surrender` and `move` share the class: REM-2C's shared-class cost). `Paper`'s shape: rides a question he already has and never raises one.
-        held_terms.append(("here", tuple((r, w.class_of(r)) for r in place_here(w, p))))
+        # v12 B26.15 (`14_VERBS_PHYSICAL_C` C2; [ASSUMPTION; medium; Jordan to correct; revert: drop this line]): AND THE PLACE WHERE HE STANDS (`place_here`), as its own class (`Vantage`), which `surveil`
+        # alone declares: NOT `Rung`, which `move`, `convene` and `march` declare, so none of them forms on the rung its asker stands on (H-329; close finding, measured at seed 0: 4 of 9 computed `move` on
+        # the own rung). `Paper`'s shape: rides a question he already has and never raises one.
+        held_terms.append(("here", tuple((r, VANTAGE_CLASS) for r in place_here(w, p))))
     held_terms.append(("aggrieved", tuple((h, COMPLAINT_CLASS) for h in aggrieved)))      # v14 B51.04, APPENDED LAST
     # v16 B38.84 (B38.51 §2 [ASSUMPTION; medium; Jordan to correct; revert: drop these two lines, `OCCASION_TERMS`' `restive` and `riot`'s row]), APPENDED LAST: THE ONE PLACE HE
     # MAY RISE AT where he is short (`riot_place`), as `Restive` -- `riot` forms on it. No `occasion_answers` row (J-6: a stamp is no lean). Empty for a man not short, and then the output is byte-identical.

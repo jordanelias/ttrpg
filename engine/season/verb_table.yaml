@@ -2838,8 +2838,8 @@ verbs:
     capability:  "inquiry"
     capability_note: "[ASSUMPTION; medium; Jordan to correct; revert: Jordan names the skill] carried over from `rosters.yaml: verb_capability` (REM-30, B10-10)."
     eligibility: ["own", "presence:<rung>"]
-    referent_class: Rung
-    referent_class_note: "v12 B26.15 (`14_VERBS_PHYSICAL_C` C2) [ASSUMPTION; medium; Jordan to correct; revert: drop this column, `rosters.yaml: own_presence_declines` and `queries/world_q.py::place_here`'s term]: FORMED ONLY ON A `Rung`-CLASSED REFERENT, and (`own_presence_declines`, `decision/options.py::opening_set`) only on the one he stands in -- `place_here` stamps it onto the question he answers. Before the class the row formed on the question's plain referents, mostly persons, and the fold refused them for presence and for the `Rung` kind."
+    referent_class: Vantage
+    referent_class_note: "v12 B26.15 (`14_VERBS_PHYSICAL_C` C2) [ASSUMPTION; medium; Jordan to correct; revert: drop this column and `queries/world_q.py::place_here`'s term]: FORMED ONLY ON A `Vantage`-CLASSED REFERENT (`data/verbs.py::VANTAGE_CLASS`, occasion-only, declared by this row alone: NOT `Rung`, which `move`, `convene` and `march` declare and which made `move` form on the rung its asker stands on), the one rung he stands in -- `place_here` stamps it onto the question he answers. Before the class the row formed on the question's plain referents, mostly persons, and the fold refused them for presence and for the `Rung` kind."
     beneficiary: "actor"
     governing:   [attr.mind.perception, attr.mind.focus]
     governing_note: "B05.25 (`proposals/2026-11-13-verb-governing-attributes.md` §2) [ASSUMPTION; medium; Jordan to correct at BA1.13]."

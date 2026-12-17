@@ -2762,9 +2762,6 @@ def _load_own_faction_declines(values, name: str = "own_faction_declines") -> fr
 
 
 OWN_FACTION_DECLINES = _load_own_faction_declines(roster("own_faction_declines"))
-# v12 B26.15: the verbs a person forms only on the rung he stands in, the object of one of his own live `contain` Tenures (`rosters.yaml:
-# own_presence_declines`, read in `opening_set`; `surveil`). The same loader, the same refusal.
-OWN_PRESENCE_DECLINES = _load_own_faction_declines(roster("own_presence_declines"), "own_presence_declines")
 
 
 # v11 CR-27 (M9 taken (a)): the verbs that say a FALSE value of a claim the speaker holds
@@ -3236,12 +3233,14 @@ PAPER_CLASS = "Paper"
 DAMNING_CLASS = "Damning"
 # v12 B26.11 (`14_VERBS_MATERIAL_D` §6, the Record half): `Warranted` -- a paper a warrant he holds reaches (`queries/world_q.py::papers_warranted`), `seize`'s class, `Paper`'s shape.
 WARRANTED_CLASS = "Warranted"
+# v12 B26.15 close: `Vantage` -- the place he stands in (`queries/world_q.py::place_here`), `surveil`'s class, `Paper`'s shape: occasion-only, and NOT also `Rung`, which `move`, `convene` and `march` declare (a bare `Rung` stamp made `move` form on the rung its asker stands on, H-329: 4 of 9 computed moves at seed 0).
+VANTAGE_CLASS = "Vantage"
 # B22.29 (`14_VERBS_PHYSICAL_B` B1): `Field` -- a place a seat of the asker may march on and someone would defend (`queries/world_q.py::fields_in_reach`, over `field_defender`), `march`'s class. `Larder`'s shape, but
 # the same rung is NOT also stamped `Rung` for `march`: the class is occasion-only and `march` declares no other.
 FIELD_CLASS = "Field"
 # B22.30 (`14_VERBS_PHYSICAL_B` B2): `Occupied` -- a town the asker's seat occupies or took (`queries/world_q.py::towns_occupied`, over `may_ruin`), `raze`'s class; occasion-only, `Field`'s shape.
 OCCUPIED_CLASS = "Occupied"
-for _cls in (WORN_CLASS, UNFINISHED_CLASS, RESENTED_CLASS, WOUNDED_CLASS, NEEDY_CLASS, LARDER_CLASS, MARKET_CLASS, SETTLEMENT_CLASS, PAPER_CLASS, DAMNING_CLASS, WARRANTED_CLASS, FIELD_CLASS, OCCUPIED_CLASS):
+for _cls in (WORN_CLASS, UNFINISHED_CLASS, RESENTED_CLASS, WOUNDED_CLASS, NEEDY_CLASS, LARDER_CLASS, MARKET_CLASS, SETTLEMENT_CLASS, PAPER_CLASS, DAMNING_CLASS, WARRANTED_CLASS, VANTAGE_CLASS, FIELD_CLASS, OCCUPIED_CLASS):
     if _cls not in REFERENT_CLASSES:
         raise Forbidden(f"{_cls!r} is not a `rosters.yaml: referent_classes` value", "rosters.yaml",
                         needs="the material acts' class in the closed roster",

@@ -2912,7 +2912,8 @@
             "Restive",
             "Paper",
             "Damning",
-            "Warranted"
+            "Warranted",
+            "Vantage"
           ]
         },
         "occasion_only_classes": {
@@ -2940,7 +2941,8 @@
             "Restive",
             "Paper",
             "Damning",
-            "Warranted"
+            "Warranted",
+            "Vantage"
           ]
         },
         "question_own_classes": {
@@ -4919,13 +4921,6 @@
           "note": "WHICH VERBS A PERSON FORMS ONLY ON A REFERENT HIS OWN CLAIMS GIVE EXACTLY ONE FACTION -- a list of verbs, `own_stance_declines`' shape. Read in `decision/options.py::opening_set`, person-side and World-free, through `queries/person_q.py::faction_named` (the Proposition itself where it is a rostered faction; a person's one commit-paired faction; a rung's holders' one). A referent that coheres under none, or under two, forms no Candidate, so no scene is spent on a `survey.refused` he could have known. The loader (`data/verbs.py::OWN_FACTION_DECLINES`) refuses a member the table lacks. When CHAR's single own-state decline lands this line folds into it. [ASSUMPTION; medium; Jordan to correct; revert: drop the line.]",
           "values": [
             "survey"
-          ]
-        },
-        "own_presence_declines": {
-          "source": "v12 B26.15 (`14_VERBS_PHYSICAL_C` C2): `surveil` forms only on the place the watcher stands in.",
-          "note": "WHICH VERBS A PERSON FORMS ONLY ON A REFERENT THAT IS THE OBJECT OF ONE OF HIS OWN LIVE `contain` TENURES -- the rung he stands in, which the row's `present_at` conjunct asks of the world (`presence`, the exact rung). A list of verbs, `own_faction_declines`' shape (the row's `own_hold_declines` sibling was deleted at B10.61). Read in `decision/options.py::opening_set`, person-side and World-free (his own Tenures). It NARROWS the referents and widens nothing, so no scene is spent on a `present_at` refusal he could have known. The loader (`data/verbs.py::OWN_PRESENCE_DECLINES`) refuses a member the table lacks. [ASSUMPTION; medium; Jordan to correct; revert: drop the line.]",
-          "values": [
-            "surveil"
           ]
         },
         "command_declines": {
@@ -13049,8 +13044,8 @@
             "own",
             "presence:<rung>"
           ],
-          "referent_class": "Rung",
-          "referent_class_note": "v12 B26.15 (`14_VERBS_PHYSICAL_C` C2) [ASSUMPTION; medium; Jordan to correct; revert: drop this column, `rosters.yaml: own_presence_declines` and `queries/world_q.py::place_here`'s term]: FORMED ONLY ON A `Rung`-CLASSED REFERENT, and (`own_presence_declines`, `decision/options.py::opening_set`) only on the one he stands in -- `place_here` stamps it onto the question he answers. Before the class the row formed on the question's plain referents, mostly persons, and the fold refused them for presence and for the `Rung` kind.",
+          "referent_class": "Vantage",
+          "referent_class_note": "v12 B26.15 (`14_VERBS_PHYSICAL_C` C2) [ASSUMPTION; medium; Jordan to correct; revert: drop this column and `queries/world_q.py::place_here`'s term]: FORMED ONLY ON A `Vantage`-CLASSED REFERENT (`data/verbs.py::VANTAGE_CLASS`, occasion-only, declared by this row alone: NOT `Rung`, which `move`, `convene` and `march` declare and which made `move` form on the rung its asker stands on), the one rung he stands in -- `place_here` stamps it onto the question he answers. Before the class the row formed on the question's plain referents, mostly persons, and the fold refused them for presence and for the `Rung` kind.",
           "beneficiary": "actor",
           "governing": [
             "attr.mind.perception",

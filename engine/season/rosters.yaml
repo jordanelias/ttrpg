@@ -890,7 +890,7 @@ rosters:
       B38.84 (the design B38.51 D2 [ASSUMPTION; medium; Jordan to correct; revert: drop the value, the `restive` term and `riot`'s row]): `Restive` -- THE ONE PLACE A
       PERSON SHORT WHERE HE STANDS MAY RISE AT (`queries/world_q.py::riot_place`; `data/verbs.py::RESTIVE_CLASS`), what `riot` is formed on. Occasion-only and no collection: one stamp
       per (person, place), never the fan-out a `Rung` class would form over every rung a question carries.
-    values: [Office, Record, Rung, Site, Proposition, Person, Detainee, Enemy, Disputant, Holding, Founder, Target, Worn, Unfinished, Resented, Wounded, Needy, Larder, Market, Settlement, Field, Occupied, Complaint, Governor, Matter, Asker, Accusable, Held, Restive, Paper, Damning, Warranted]
+    values: [Office, Record, Rung, Site, Proposition, Person, Detainee, Enemy, Disputant, Holding, Founder, Target, Worn, Unfinished, Resented, Wounded, Needy, Larder, Market, Settlement, Field, Occupied, Complaint, Governor, Matter, Asker, Accusable, Held, Restive, Paper, Damning, Warranted, Vantage]
 
   occasion_only_classes:
     source: "v10 REM-21 (B10-05, AM-A-06's exclusion)"
@@ -922,7 +922,7 @@ rosters:
       (`detainees_held`, `enemies_heard`, `disputes_held`, `plot_targets`, `accusables_held`) stamp them: no collection is named so, so
       the own-referent term could never match them. `Worn`, `Unfinished`, `Resented` and `Wounded` (B12c.04) are members for the same reason, and `Needy` (B12c.12) and `Larder` (B12c.13), `Market` and `Settlement` (B12c.14).
       `Restive` (B38.84) too: only the `restive` term stamps it.
-    values: [Office, Rung, Detainee, Enemy, Disputant, Target, Worn, Unfinished, Resented, Wounded, Needy, Larder, Market, Settlement, Field, Occupied, Accusable, Restive, Paper, Damning, Warranted]
+    values: [Office, Rung, Detainee, Enemy, Disputant, Target, Worn, Unfinished, Resented, Wounded, Needy, Larder, Market, Settlement, Field, Occupied, Accusable, Restive, Paper, Damning, Warranted, Vantage]
 
   question_own_classes:
     source: "v12 B25.03 (`14_VERBS_SOCIAL2_A` edits 1 and 3; the `Matter` class)"
@@ -3736,17 +3736,6 @@ rosters:
       so no scene is spent on a `survey.refused` he could have known. The loader (`data/verbs.py::OWN_FACTION_DECLINES`) refuses a member the table lacks.
       When CHAR's single own-state decline lands this line folds into it. [ASSUMPTION; medium; Jordan to correct; revert: drop the line.]
     values: [survey]
-
-  own_presence_declines:
-    source: >-
-      v12 B26.15 (`14_VERBS_PHYSICAL_C` C2): `surveil` forms only on the place the watcher stands in.
-    note: >-
-      WHICH VERBS A PERSON FORMS ONLY ON A REFERENT THAT IS THE OBJECT OF ONE OF HIS OWN LIVE `contain` TENURES -- the rung he stands in, which
-      the row's `present_at` conjunct asks of the world (`presence`, the exact rung). A list of verbs, `own_faction_declines`' shape (the row's
-      `own_hold_declines` sibling was deleted at B10.61). Read in `decision/options.py::opening_set`, person-side and World-free (his own Tenures).
-      It NARROWS the referents and widens nothing, so no scene is spent on a `present_at` refusal he could have known. The loader
-      (`data/verbs.py::OWN_PRESENCE_DECLINES`) refuses a member the table lacks. [ASSUMPTION; medium; Jordan to correct; revert: drop the line.]
-    values: [surveil]
 
   command_declines:
     source: >-
