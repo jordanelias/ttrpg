@@ -40,6 +40,7 @@ What each block proves, and the control that stops it passing vacuously:
 """
 from engine.season.boot.realm import build_realm
 from engine.season.loop.driver import SeasonDriver, mint_token
+from ._commit_helpers import commits_at                   # B28.08: a planted `commit` folds at Success (it is drawn)
 from engine.season.data.matrix import WriteClass
 from engine.season.queries import faction_q, world_q
 from engine.season.state.carriers import Act, Tenure
@@ -177,8 +178,9 @@ def test_head_a_closed_graded_edge_does_not_count():
 # ---------------------------------------------------------------------------------------------
 
 def _resolve_one(w, d, act):
-    out = d.resolve(mint_token(w, WriteClass.ACTS), [act],
-                     contest_max_depth=w.fixtures.get("contest_max_depth"))
+    with commits_at():                                   # B28.08: `commit` is drawn; a planted commit is plumbing here, so it folds at Success
+        out = d.resolve(mint_token(w, WriteClass.ACTS), [act],
+                        contest_max_depth=w.fixtures.get("contest_max_depth"))
     w.log.extend(out)      # B21b.11: `at_war` reads the Proposition's creating Event (`first_event_naming`), so the fold's Events are logged as `SeasonDriver.season` logs them
     return [e.kind for e in out]
 

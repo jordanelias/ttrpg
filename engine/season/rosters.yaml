@@ -195,7 +195,7 @@ rosters:
     values:
       text:         []
       # `force` (B21.56, BIND_D commit D3 edit 9): how strongly the writ binds, the band its `issue` reached, written by
-      # `loop/effects_information.py::_eff_issue` alone; `None` on a covenant's instrument (`_eff_covenant`, undrawn).
+      # `loop/effects_information.py::_eff_issue` alone; B28.09: a covenant's instrument carries its drafting draw's band the same way (`_eff_covenant`); `None` for an undrawn fold.
       dispensation: [terms, to, at, force]
       petition:     [terms, to, from]
       works:        [plan, at]
@@ -1759,6 +1759,10 @@ rosters:
       assign_troops:   {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
       disband_unit:    {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
       order_unit:      {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
+      # B28.08 (S1-D §4): giving one's word is drawn (shape (a): one edge, its `degree` the band). Armed as every task row is [ASSUMPTION: the key -- basis: B07.01's rule, every task route carries it until B98].
+      commit:      {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
+      # B28.09 (S1-B §3): drawing up a covenant is drawn (shape (a): one instrument, its `force` the band). Armed as every task row is [ASSUMPTION: the key -- basis: B07.01's rule, every task route carries it until B98].
+      covenant:    {provider: "social_contest", module_entry: "social_contest.roll", form: task, armed_by: task_draw_arm}
 
   # B07.01 (18-A edit 1 item 1, item 5; UNDECIDED (10)): THE `bookkeeping` CLASS -- an act that only records, utters or
   # schedules and changes no one else's body, holding or stores. A row that writes or emits `finding.made` is `contest`
@@ -1777,7 +1781,7 @@ rosters:
     values:
       create_record:    {why: "a person writes his own record; nothing of anyone else's moves [ASSUMPTION: the producer's sentence, 18-A gives none]"}
       # `utter` left this class at B25.06 (S2B §1, U-6): whether the room believes a word is drawn (`contests: "a standing"`), and a row is exactly one class.
-      commit:           {why: "`brute: own` -- the row's `brute_note:` says what authorises the write"}
+      # `commit` left this class at B28.08 (S1-D §4): giving one's word is drawn (a `graded_tasks` route), and a row is exactly one class.
       # `oblige` left this class at B25.04 (S2B §4, U-6): swearing to a seat is drawn (`contests: "a standing"`), and a row is exactly one class.
       convene:          {why: "a sitting is scheduled; what it decides is its members' acts [ASSUMPTION: the producer's sentence, 18-A gives none]"}
       dispatch:         {why: "an order is sent; its addressee's compliance is his act [ASSUMPTION: the producer's sentence, 18-A gives none]"}
@@ -1816,7 +1820,7 @@ rosters:
       release:   "14_VERBS_BINDING_A_formation"
       surrender: "14_VERBS_BINDING_E_war_seats"
       seize:     "14_VERBS_BINDING_E_war_seats"
-      covenant:  "14_VERBS_SOCIAL1_A_formation"
+      # `covenant` left this roster at B28.09 (S1-B §3): drawing it up is drawn (a `graded_tasks` route), and a row is exactly one class.
       # `challenge` left this roster at B28.06 (S1-D §3, U-6): whether the call-out stands is drawn (`contests: "a standing"`).
       # `interview` left this roster at B25.14 (S2C §3, U-6): whether the questioned man engages is drawn (`contests: "a standing"`).
 
@@ -2177,8 +2181,22 @@ rosters:
       B38.84 adds `garrison` (host, last; the design B38.51 §1, ruling 3's default [ASSUMPTION; medium; Jordan to correct; revert: the member, its `bound:` cell and
       `garrison_step`]): the walls of the place a riot rises in -- `garrison_step x world_q.fortification_of(subject)` (the garrison Sites' condition in [0, 1]), read for
       the row offered to `Restive` (`sigma.py::_rises_at_a_place`) and listed only where it weighs (an unwalled place, or `garrison_step` 0).
+      B28.04 adds `backlog` (host, last; OBS §2 member 23, S1-D §1; the name is the source's): how full the docket of the room a petition is carried to already is --
+      `backlog_step x` the count of matters before that room (`queries/world_q.py::venue_backlog`, the room `petition_venue` names), read for a row this roster's
+      `petition_carried` names (`carry`; `sigma.py::_backlog_term`) and listed only where it weighs (`backlog_step`: control 0, shipped 0.5; a room with nothing before it).
+      The same row's `standard` (the arrangement's) and `reception` (the bench's regard for the petitioner) are the members already read, here for the room the carriage names.
+      [ASSUMPTION; medium; Jordan to correct; revert: the member, its `bound:` cell and `backlog_step`.]
+      B28.08 adds `violated` and `cross_pressure` (host, last two; OBS §2 members 14, 15, S1-D §4; the names are the source's), read for a row this roster's `pledge_sourced` names (`commit`): `violated` -- how
+      far the Proposition he gives his word to leans against his own pursuits, `unwelcome_step x` the hostile half of his valuation of its predicate read as a deed kind
+      (`sigma.py::_violated_of`; ONE STEP with `unwelcome`, the same lean read of a paper's terms and a pledge's); `cross_pressure` -- `cross_pressure_step x` his live commits to
+      Propositions contrary to this one, and it COUNTS NOTHING: no owner of "two Propositions are contrary" exists (`BLOCKED: a carrier is owed -- SC: the test that two Propositions
+      are contrary`, DEP-NOCARRIER), so the host reads none and the member is never listed; no contrariness rule is invented here. Both listed only where they weigh.
+      [ASSUMPTION; medium; Jordan to correct; revert: the two members, their `bound:` cells, `cross_pressure_step` and `pledge_sourced`.]
+      B28.09 adds `divergence` (host, last; OBS §2 member 18, S1-B §3), read for a row this roster's `terms_drafted` names (`covenant`): how far the terms he draws up lean against the man they bind,
+      `divergence_step x` the hostile half of the counterparty's valuation of the Proposition's predicate read as a deed kind (`sigma.py::_divergence_of`, `_violated_of`'s reading of another man),
+      listed only where it weighs. [ASSUMPTION; medium; Jordan to correct; revert: the member, its `bound:` cell, `divergence_step` and `terms_drafted`.]
     ordered: true
-    values: [even, difficulty, opposition, standard, stakes, rank_gap, regard, reception, capability, cross_chain, faction_power, rival_tie, opinion_of_faction, invitee_tie_to_target, regard_of_target, weary, standing, press, gravity, answer, first_heard, ruin, wound, watch, deed_band, distance, establishment, dissent, clarity, deference, unwelcome, grievance, scar, garrison]
+    values: [even, difficulty, opposition, standard, stakes, rank_gap, regard, reception, capability, cross_chain, faction_power, rival_tie, opinion_of_faction, invitee_tie_to_target, regard_of_target, weary, standing, press, gravity, answer, first_heard, ruin, wound, watch, deed_band, distance, establishment, dissent, clarity, deference, unwelcome, grievance, scar, garrison, backlog, violated, cross_pressure, divergence]
     # [ASSUMPTION; Jordan to correct -- basis: B24p.05's instruction: the four appended after the host's members, so the proceeding's terms follow the
     # host's in composition order; revert: the four rows and their `bound:` cells.]
     bound:
@@ -2216,6 +2234,10 @@ rosters:
       grievance: host
       scar: host
       garrison: host      # B38.84 (B38.51 §1, ruling 3's default): the walls of the place a riot rises in, `garrison_step x world_q.fortification_of(subject)`, read for the row offered to `Restive` [ASSUMPTION; medium; Jordan to correct; revert: the member and this cell]
+      backlog: host       # B28.04 (S1-D §1, OBS §2 member 23): the matters already before the room a petition is carried to, `backlog_step x world_q.venue_backlog`, read for the row `petition_carried` names (`sigma.py::_backlog_term`)
+      violated: host      # B28.08 (S1-D §4, OBS §2 member 14): the Proposition's lean against his own pursuits, `unwelcome_step x` `sigma.py::_violated_of`, read for the row `pledge_sourced` names
+      cross_pressure: host    # B28.08 (S1-D §4, OBS §2 member 15): `cross_pressure_step x` his live commits to contrary Propositions; counts nothing (no contrariness owner), never listed
+      divergence: host    # B28.09 (S1-B §3, OBS §2 member 18): the terms' lean against the man they bind, `divergence_step x` `sigma.py::_divergence_of`, read for the row `terms_drafted` names
 
   lifepaths:
     source: >-
@@ -3619,6 +3641,44 @@ rosters:
       cell binds no `to`. [ASSUMPTION; medium; Jordan to correct; revert: `values: []`, and a held paper is tendered only on a
       question that carries it.]
     values: [give]
+
+  petition_carried:
+    source: >-
+      B28.04 (S1-D §1, "Exact edits, by owner" 4, 5; A-81, Folded line (4)): a held petition is carried to a named room by a draw. Before this line the
+      docket item `carry` wrote named no room and its lost draw wrote nothing.
+    note: >-
+      THE VERBS THAT CARRY A HELD PAPER TO A ROOM -- a list. Two reads, one concept (the carriage is addressed to a room and the room answers it):
+      (1) the host (`seam/wrappers/sigma.py::_carries_to_a_room`) names the room before the draw, `queries/world_q.py::petition_venue`, and prices the act at
+      the room's own terms: the arrangement's `standard`, the bench's `reception` of the petitioner and the room's `backlog`; (2) the fold
+      (`loop/resolve.py::_fold`) runs the verb's effect at a lost draw too, because the declined carriage is entered on the paper (a `declined` stage, A-81:
+      *"every band names a write"*) and the lost draw's own kind (`<verb>.failed`) is what it emits; a verb not listed here writes nothing at a lost draw.
+      ONE LOADER, `data/verbs.py::PETITION_CARRIED`, refused at import for a verb the table lacks, a row that is no `graded_tasks` task, one that writes
+      nothing, or one with no `draw` clause. [ASSUMPTION; medium; Jordan to correct; revert: `values: []`, and `carry` is priced at `plain` alone and
+      writes nothing at a lost draw.]
+    values: [carry]
+
+  pledge_sourced:
+    source: >-
+      B28.08 (S1-D §4; A-81, Folded line (4)): a word is given to a Proposition by a draw, and its band is the strength of the commitment.
+    note: >-
+      THE VERBS THAT GIVE ONE'S WORD TO A PROPOSITION -- a list. Two reads, one concept (the pledge is made to a Proposition and the Proposition may name another person):
+      (1) the host (`seam/wrappers/sigma.py::_pledges`) prices the act at the Proposition's lean against his own pursuits (`violated`; `cross_pressure` reads nothing, no
+      contrariness owner); (2) WITNESS (`loop/witness.py`) deposits the lost draw's Event to the person the Proposition's `value` names, where he is present, so the asker learns he
+      was refused (A-81: *"a Failure whose Proposition names another person as its `value` also deposits to that person where present"*). ONE LOADER,
+      `data/verbs.py::PLEDGE_SOURCED`, refused at import for a verb the table lacks, a row that is no `graded_tasks` task, or one with no `draw` clause.
+      [ASSUMPTION; medium; Jordan to correct; revert: `values: []`, and `commit` is priced at `plain` alone and a refusal reaches only those who notice it.]
+    values: [commit]
+
+  terms_drafted:
+    source: >-
+      B28.09 (S1-B §3; A-21, A-81): a covenant's terms are drawn up by a draw, and the draw is priced at what the terms ask of the man they bind.
+    note: >-
+      THE VERBS THAT DRAW UP TERMS FOR ANOTHER MAN TO BE BOUND BY -- a list. One read (`seam/wrappers/sigma.py::_drafts_terms`): the host prices the act at the terms' lean against the counterparty
+      (`divergence`, OBS §2 member 18) and at the counterparty's regard for the maker (`regard`, the member every person-opposed row carries; read here against the act's `to`, because the
+      roll's subject is the Proposition). ONE LOADER, `data/verbs.py::TERMS_DRAFTED`, refused at import for a verb the table lacks, a row that is no `graded_tasks` task, or one that names no
+      `counterparty`. [ASSUMPTION; medium; Jordan to correct -- basis: S1-B §3 reads `divergence` and `regard` "from the maker's own claims" and no reader of one man's belief of another's
+      pursuits exists, so the counterparty's own are read; revert: `values: []`, and `covenant` is priced at `routine` alone.]
+    values: [covenant]
 
   vocation_sourced:
     source: >-

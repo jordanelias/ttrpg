@@ -791,7 +791,8 @@ def _read(p, shape):
 
 
 def _emitted_shapes():
-    return [s for s in SB.SHAPES if not SB.unemitted(s)]
+    """The shapes `_plant` can build from their Beats: those some verb row or MATTER pass emits, less the two whose reader is not a causal chain of Beats (`SB.SHAPE_READERS`: E-12, E-13), which plant their own."""
+    return [s for s in SB.SHAPES if not SB.unemitted(s) and s.id not in SB.SHAPE_READERS]
 
 
 def test_each_shape_full_plant_reads_one():
@@ -864,14 +865,14 @@ def test_checked_covers_every_shape():
     """THE TEST THAT ASSERTS IT ASSERTED (CLAUDE.md §0.1 pt 2): every row of `SHAPES` is observed once, either reading one instance on its full plant or reading `n/a` for its unemitted kind;
     a shape the loops above skipped would leave `checked` short."""
     checked = 0
-    for shape in SB.SHAPES:
+    for shape in (s for s in SB.SHAPES if s.id not in SB.SHAPE_READERS):
         got = _read(_plant(shape), shape)
         if SB.unemitted(shape):
             assert got is None, shape.id
         else:
             assert got is not None and len(got) == 1, shape.id
         checked += 1
-    assert checked >= len(SB.SHAPES) and len({s.id for s in SB.SHAPES}) == len(SB.SHAPES)
+    assert checked + len(SB.SHAPE_READERS) == len(SB.SHAPES) and checked >= 10 and len({s.id for s in SB.SHAPES}) == len(SB.SHAPES)
 
 
 def test_a_cost_reads_held_unread_or_not_at_all_and_a_window_closes():
@@ -1045,3 +1046,221 @@ def test_the_seat_flag_reads_the_stories_from_one_persons_ledger(capsys):
         SB.main(base + ["--stories", "--seat", "nobody"])
     with pytest.raises(SystemExit):
         SB.main(base + ["--seat", pid])
+
+
+# ---------------------------------------------------------------------------------------------
+# B38.71 -- the cascade census: the entrenched arm, the fork lift, shapes E-01 to E-13.
+# ---------------------------------------------------------------------------------------------
+
+def test_the_entrenched_arm_pins_contested_draws_and_no_others():
+    """GAME STATE, lane `season_loop`. (1) Inside `SB.entrenched(w)` the keyed draw of an act whose row declares `contests:` (`roll:<prize>:<act id>`, `resolve._contest`'s stream) hands out a marked net
+    the pinned ladder reads as the challenger's Failure, and the NUMBER is the owner's; the draw of an act whose row declares none, and every purpose that is not a roll, are the owner's own draw (equal
+    to its stream, a plain float); the by-name copies of `draw_factory` are put back on exit. (2) On a driven realm the entrenched arm's graded Events of contested acts all read Failure, which the free
+    arm's do not, and the two arms choose the same acts up to the first one the pin's consequences moved (an uncontested draw is untouched)."""
+    from ..data.verbs import VERB_TABLE
+    from ..loop import resolve
+    from ..state import ids
+    w, d, _ = SB.drive(SEED, 1, "off", CAP)
+    contested = next(a for a in w.acts if VERB_TABLE[a.verb].contests)
+    plain = next(a for a in w.acts if not VERB_TABLE[a.verb].contests)
+    own = ids.draw_factory
+    mine = own(w.world_seed, lambda: w.tick)
+    with SB.entrenched(w):
+        assert resolve.draw_factory is not own, "the by-name copy in `loop/resolve.py` was not swapped"
+        f = ids.draw_factory(w.world_seed, lambda: w.tick)
+        pinned = f(contested.actor, f"roll:x:{contested.id}").normal(0.0, 1.0)
+        assert isinstance(pinned, SB._Drawn) and float(pinned) == mine(contested.actor, f"roll:x:{contested.id}").normal(0.0, 1.0)
+        checked = 0
+        for who, purpose in ((plain.actor, f"roll:x:{plain.id}"), (contested.actor, f"choose:x:{contested.id}"), (contested.actor, "roll:x:no_such_act")):
+            got = f(who, purpose).normal(0.0, 1.0)
+            assert type(got) is float and got == mine(who, purpose).normal(0.0, 1.0), purpose
+            checked += 1
+        assert checked == 3
+    assert resolve.draw_factory is own and ids.draw_factory is own
+    (free, df), (held, dh) = SB.drive(SEED, 1, "off", CAP)[:2], SB.drive(SEED, 1, "entrenched", CAP)[:2]
+    graded = lambda w_, d_: [e.degree for e in w_.log if e.id in d_.act_of and VERB_TABLE[d_.act_of[e.id].verb].contests and e.degree is not None]
+    assert graded(held, dh) and set(graded(held, dh)) == {"Failure"}, "the arm pinned no graded contested Event, or one escaped"
+    assert set(graded(free, df)) - {"Failure"}, "the free arm reads Failure only: the control cannot tell the pin"
+    fa, ha = [(a.id, a.actor, a.verb) for a in free.acts], [(a.id, a.actor, a.verb) for a in held.acts]
+    same = next((i for i, (x, y) in enumerate(zip(fa, ha)) if x != y), min(len(fa), len(ha)))
+    assert same > 0 and fa != ha and held.content_hash() != free.content_hash()
+
+
+def _stub_forks(monkeypatch, a_in, b_in):
+    """`fork_lift`'s forks as PLANTED logs, so the grouping arithmetic is read on a history the test owns: draw seed `s`'s window holds a `claim.deposited` (a) in its first season when `s in a_in`
+    and a `march.declared` (b) in its second when `s in b_in`; every fork starts from the one hash."""
+    from ..state.carriers import Event
+    from ..state.ids import ROOT
+
+    def drive(seed, seasons, arm, cap=None, on_season=None, world=None, draw_seed=None, **_kw):
+        log = [Event(f"a{draw_seed}", "claim.deposited", [], [ROOT], 0)] if draw_seed in a_in else []
+        mid = len(log)
+        log += [Event(f"b{draw_seed}", "march.declared", [], [ROOT], 0)] if draw_seed in b_in else []
+        return NS(log=log, content_hash=lambda: "one"), NS(act_of={}), [0, mid]
+    monkeypatch.setattr(SB, "fork", lambda base: NS(world_seed=0, content_hash=lambda: "one", log=[]))
+    monkeypatch.setattr(SB, "drive", drive)
+    return SB.beat_pred(SB.Beat(("claim.deposited",))), SB.beat_pred(SB.Beat(("march.declared",)))
+
+
+def test_fork_lift_is_one_on_a_planted_coincidence(monkeypatch):
+    """GAME STATE (the instrument's reading of planted forks), lane `season_loop`. b follows a in half the forks and follows its absence in half: both come from the build and neither makes the
+    other likelier, so the lift is EXACTLY 1 (a ratio of 2/4 to 2/4), its leave-one-fork-out range holds 1, and the groups are 4 and 4. The FALSIFIER of the row: a lift above 1 here means the
+    groups are not built from one history."""
+    a, b = _stub_forks(monkeypatch, a_in={0, 1, 2, 3}, b_in={0, 1, 4, 5})
+    got = SB.fork_lift(NS(), 0, 2, tuple(range(8)), a, b)
+    assert (got["with_a"], got["b_given_a"], got["without_a"], got["b_given_not_a"]) == (4, 2, 4, 2), got
+    assert got["lift"] == 1.0 and got["range"][0] <= 1.0 <= got["range"][1] and got["one_history"] is True, got
+
+
+def test_fork_lift_is_above_one_on_a_planted_cause(monkeypatch):
+    """GAME STATE (planted forks), lane `season_loop`. b occurs in every fork where a occurred and in one of the four where it did not: lift = 1 / (1/4) = 4, and even the leave-one-fork-out range
+    stays above 1, so the lift is more than the spread across fork groups."""
+    a, b = _stub_forks(monkeypatch, a_in={0, 1, 2, 3}, b_in={0, 1, 2, 3, 4})
+    got = SB.fork_lift(NS(), 0, 2, tuple(range(8)), a, b)
+    assert (got["b_given_a"], got["b_given_not_a"]) == (4, 1) and got["lift"] == 4.0, got
+    assert got["range"][0] > 1.0, got
+
+
+def test_fork_lift_reports_a_schedule(monkeypatch):
+    """GAME STATE (planted forks), lane `season_loop`. a in EVERY fork, a in NONE, and b never without a each read `lift None` and the note says which: a lift is never computed from an empty group."""
+    checked = 0
+    for a_in, b_in, word in ((set(range(8)), {0, 1}, "every fork"), (set(), {0, 1}, "no fork"), ({0, 1, 2, 3}, {0, 1}, "never without")):
+        a, b = _stub_forks(monkeypatch, a_in, b_in)
+        got = SB.fork_lift(NS(), 0, 2, tuple(range(8)), a, b)
+        assert got["lift"] is None and word in got["note"], (word, got)
+        checked += 1
+    assert checked == 3
+    with pytest.raises(ValueError):
+        SB.fork_lift(NS(), 0, 1, (0, 1), a, b)            # a window of one season has no season after a's to read b in
+
+
+def test_fork_lift_on_the_real_realm_forks_one_history_and_leaves_the_base_alone():
+    """GAME STATE, lane `season_loop`. On a driven realm (cap 10), `fork_lift` run one season in, over two draw seeds, two seasons each: every fork starts from the one hash (`one_history`), the base is
+    not mutated, the groups partition the forks, the table `CASCADES` keys only LOOP rows of `hole_register.yaml` that `harness/loops.py` maps to a cycle, and `--cascade` refuses what it cannot
+    read: an unkeyed id, and a run with no draw seeds (no default for either)."""
+    import yaml
+    from ..boot.realm import build_realm
+    from ..data import files
+    from ..harness import loops
+    base = build_realm(SEED, CAP)
+    before = base.content_hash()
+    a, b = SB.beat_pred(SB.Beat(("claim.deposited",))), SB.beat_pred(SB.Beat((), "any", ("Success", "Overwhelming")))
+    got = SB.fork_lift(base, 1, 2, (0, 1), a, b)
+    assert base.content_hash() == before and got["one_history"] is True and got["forks"] == 2
+    assert got["with_a"] + got["without_a"] == 2 and got["b_given_a"] <= got["with_a"] and got["b_given_not_a"] <= got["without_a"], got
+    rows = {r["id"]: r for r in yaml.safe_load(open(files.HOLE_REGISTER_YAML))["rows"]}
+    assert SB.CASCADES and all(i in rows and rows[i]["kind"] == "LOOP" and i in loops.DECLARED_CYCLES for i in SB.CASCADES), sorted(SB.CASCADES)
+    base_args = ["--base-seed", str(SEED), "--seasons", "2", "--cap", str(CAP)]
+    with pytest.raises(SystemExit):
+        SB.main(base_args + ["--draw-seeds", "0", "1", "--cascade", "H-0"])
+    with pytest.raises(SystemExit):
+        SB.main(base_args + ["--cascade", next(iter(SB.CASCADES))])
+
+
+# E-12 and E-13 are not a causal chain of Beats (a chain of four acts writing three cells; a second means by the same man), so they plant their own.
+
+_CELL_KIND = {"Rung.stores": ("stores.changed", "rg"), "Site.condition": ("condition.worn", "st"), "Record.exists": ("record.created", "rc"), "Person.stance": ("stance.moved", "ps")}
+
+
+def _plant_cascade(cells=("Rung.stores", "Site.condition", "Record.exists", "Rung.stores"), drop=None):
+    """A log of `FILLERS` then a chain of acts by four persons, each citing the Event before it and writing one cell of `arc.ARC_WORLD` on a record that is not the actor's. `drop` leaves one
+    act's Event out of the log (its id still cited)."""
+    from ..state.carriers import Event, Receipt
+    from ..state.ids import ROOT
+    persons = {pid: NS(ledger=[]) for pid in ("pA", "pB", "pC", "pD", *FILLERS)}
+    log, act_of = [], {}
+    for i, pid in enumerate(FILLERS):
+        a = NS(id=f"af{i}", actor=pid, verb="tell", payload={})
+        log.append(Event(f"ef{i}", "news.told", [], [a.id], 0))
+        act_of[f"ef{i}"] = a
+    prev = None
+    for j, cell in enumerate(cells):
+        kind, subj = _CELL_KIND[cell]
+        a = NS(id=f"a{j}", actor=("pA", "pB", "pC", "pD")[j], verb="tell", payload={})
+        act_of[f"e{j}"] = a
+        if j != drop:
+            log.append(Event(f"e{j}", kind, [Receipt(f"{subj}{j}", "set", "Act", cell.split(".")[1], (0, 1))], [a.id] + ([prev] if prev else []) or [ROOT], 0))
+        prev = f"e{j}"
+    w = NS(log=log, persons=persons, tenures=[], offices={}, class_of=lambda s: {"rg": "Rung", "st": "Site", "rc": "Record", "ps": "Person"}.get(s[:2]))
+    return NS(w=w, d=NS(act_of=act_of), bounds=[0], log=log)
+
+
+def test_e12_a_cascade_reads_one_on_its_plant_and_zero_without_a_link_or_three_cells():
+    """GAME STATE (the instrument's reading of a log), lane `season_loop`. E-12: a chain of four acts by four persons, each citing the one before, whose Receipts write three different cells of
+    `arc.ARC_WORLD`, reads ONE instance whose variant is the cells in order. Each act left out reads 0 (the chain is under depth 4 or broken); the same chain writing only two different cells
+    reads 0; and the plant's causes re-drawn by `edge_null` (`redrawn`) read 0 at every seed that moved a cause."""
+    shape = next(s for s in SB.SHAPES if s.id == "E-12")
+    read = lambda p: SB.stories(p.w, p.d, p.bounds, (shape,))["E-12"]
+    full = read(_plant_cascade())
+    assert len(full) == 1 and full[0].variant == "Rung.stores > Site.condition > Record.exists", full
+    checked = 0
+    for j in range(4):
+        assert read(_plant_cascade(drop=j)) == [], j
+        checked += 1
+    assert read(_plant_cascade(cells=("Rung.stores", "Site.condition", "Site.condition", "Rung.stores"))) == []
+    p, moved = _plant_cascade(), 0
+    for seed in range(5):
+        r = SB.redrawn(p.w, p.d, seed)
+        if [e.causes for e in r.log] != [e.causes for e in p.log]:
+            moved += 1
+            assert SB.stories(r, p.d, p.bounds, (shape,))["E-12"] == [], seed
+            checked += 1
+    assert moved >= 3 and checked >= 4 + 3
+
+
+def _plant_means(verb1="tell", verb2="petition", who2="pA", subject2="pX", gap=2, band="Failure", refused2=False):
+    """E-13's plant: pA's contested act (`verb1`) at `band` against pX in season 0, then, `gap` seasons later, `who2`'s act `verb2` on `subject2` (a refusal where `refused2`)."""
+    from ..state.carriers import Event
+    from ..state.ids import ROOT
+    log, act_of = [], {}
+    a1 = NS(id="a1", actor="pA", verb=verb1, payload={"subject": "pX"})
+    act_of["e1"] = a1
+    log.append(Event("e1", "news.told", [], ["a1"], 0, band))
+    for g in range(gap - 1):
+        log.append(Event(f"pad{g}", "date.fired", [], [ROOT], 0))
+    a2 = NS(id="a2", actor=who2, verb=verb2, payload={"subject": subject2})
+    act_of["e2"] = a2
+    log.append(Event("e2", "petition.refused" if refused2 else "petition.filed", [], ["a2"], 0))
+    w = NS(log=log, persons={"pA": NS(ledger=[]), "pX": NS(ledger=[]), "pB": NS(ledger=[])}, tenures=[], offices={}, class_of=lambda s: None)
+    return NS(w=w, d=NS(act_of=act_of), bounds=list(range(len(log))))
+
+
+def test_e13_another_means_reads_one_on_its_plant_and_zero_for_each_missing_part():
+    """GAME STATE (the instrument's reading of a log), lane `season_loop`. E-13: a contested act at its Failure band against X, then within two seasons an executed act by the SAME man with a DIFFERENT
+    verb on X, reads ONE instance whose variant is the means (`petition` is the forum). Each part removed reads 0: another band, an uncontested first act, another actor, the same verb, another subject, a
+    refused second act, the second act a season too late. (It is no causal chain, so `edge_null` re-draws nothing it reads: the controls are these.)"""
+    shape = next(s for s in SB.SHAPES if s.id == "E-13")
+    read = lambda p: SB.stories(p.w, p.d, p.bounds, (shape,))["E-13"]
+    full = read(_plant_means())
+    assert [i.variant for i in full] == ["forum"], full
+    assert [i.variant for i in read(_plant_means(verb2="march"))] == ["force"]
+    cuts = [dict(band="Success"), dict(verb1="petition"), dict(who2="pB"), dict(verb1="march", verb2="march"), dict(subject2="pB"), dict(refused2=True), dict(gap=3)]
+    checked = 0
+    for kw in cuts:
+        assert read(_plant_means(**kw)) == [], kw
+        checked += 1
+    assert checked == len(cuts) and len(read(_plant_means(gap=1))) == 1
+
+
+def test_the_census_cli_prints_the_shapes_the_clauses_and_the_null_line(capsys):
+    """GAME STATE, lane `season_loop`. `--arms off entrenched --stories --null-scenes` over a driven cap-10 realm prints, per arm and seed, a `null_scenes` line; a row for every shape E-01 to E-13 (a count, or
+    `n/a (no emitter)` with the kinds, E-06 and E-10 among them); E-07, E-09 and E-11 by reference; the gate block C7 to C13 (each a reading or `n/a` with its reason, C9 asserting the zero of the
+    `null_scenes` it printed); and whether the arms read equal. The default output of `--arms off off` carries none of it without `--stories`."""
+    base = ["--base-seed", str(SEED), "--n", "1", "--seasons", "1", "--cap", str(CAP), "--arms", "off", "entrenched"]
+    assert SB.main(base + ["--stories", "--null-scenes"]) == 0
+    out = capsys.readouterr().out
+    checked = 0
+    for sid in ("E-01", "E-02", "E-03", "E-04", "E-05", "E-06", "E-08", "E-10", "E-12", "E-13"):
+        assert f"  {sid} " in out, sid
+        checked += 1
+    for sid in ("E-07", "E-09", "E-11"):
+        assert f"{sid} " in out and "by reference" in out, sid
+        checked += 1
+    assert "E-10 the man who would not do as his house does: n/a" in out and "E-06 a famine's end: n/a (no emitter)" in out
+    assert out.count("null_scenes total=") == 2 and "[arm 1:entrenched] seed=0 null_scenes" in out
+    for c in ("C7", "C8", "C9", "C10", "C11", "C12", "C13"):
+        assert f"\n{c} " in out, c
+        checked += 1
+    assert "arms off vs entrenched" in out and checked == 10 + 3 + 7
+    assert SB.main(base[:-2] + ["off", "off"]) == 0
+    assert "C9" not in capsys.readouterr().out
