@@ -9312,11 +9312,11 @@ rows:
     kind:      "MEASURED-GAP"
     owner:     "T0.mb (B52.05 with B19.71): `tools/calibrate_mb_contact.py` and `tools/export_mb_contact.py` the one re-measure and export"
     grade:     "measured"
-    default:   "the contact table at fingerprint e3394cacb70c, read as is until T0.mb re-measures it"
+    default:   "the contact table as T0.mb measured it at fingerprint 32c4cee2531c (PR #722), read as is: it pre-dates B98.38's CARRY_CLOSE_K edit (32c4cee2531c -> d0ef05547d34); two heavy-armour chunks (6 cells) re-ran byte-identical at d0ef, so a full re-run is a later data refresh [ASSUMPTION; medium; Jordan to correct; revert: full re-run via calibrate_mb_contact.py + export_mb_contact.py]; `export_mb_contact.py --check` and `test_export_mb_contact.py` stay red on main until then (Jordan via the coordinator, ruling B)"
     site:      "`modules/combat/config.py` (`CARRY_CLOSE_K`); `engine/engine_params/combat_engine_v1.json`; `tools/calibrate_mb_contact.py::engine_fingerprint`; `engine/engine_params/mb_contact.json`; `references/mb_contact/duel_grid.json`"
-    sweep:     ["CARRY_CLOSE_K 0: the table's duel engine, still stale at e3394cacb70c by earlier edits", "CARRY_CLOSE_K 0.05 (SHIPPED, B98.38): stale at d0ef05547d34", "re-measured after T0.mb: fresh"]
+    sweep:     ["CARRY_CLOSE_K 0: the table as T0.mb measured it, fresh at 32c4cee2531c", "CARRY_CLOSE_K 0.05 (SHIPPED, B98.38): stale at d0ef05547d34, two heavy chunks byte-identical", "a full re-run at d0ef: fresh again (owed)"]
     unblocks:  "a contact table whose felling chances include the carry close (a field unit short of its carry closing slower in the duels the table samples)"
-    cite:      "B98.38; B19.71 (merged into B52.05); H-759 (the same staleness, B34.07). FALSIFIER `python tools/export_mb_contact.py --check` prints OK once T0.mb re-measures."
+    cite:      "B98.38; B19.71 (merged into B52.05); H-759 (the same staleness, B34.07). FALSIFIER `python tools/export_mb_contact.py --check` prints OK once the full re-run at the shipped fingerprint is exported (red on main until then, ruling B). While red, `export_mb_contact.py` cannot re-export a `troops.yaml` edit to the contact, missile, matchups or arms blocks."
     source:    "workplan v12 B98.38 (track R04.c5's H block H-1325..H-1340, the next free id: H-1325)"
 
   - id:        H-1264
