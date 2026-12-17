@@ -1,11 +1,11 @@
-"""B12b.13 -- a private tally raises a mandatory question (`09_WR_provided_arcs` edit 1; A-47, L3 clause 1, L5).
+"""B12b.13 -- a private tally raises a question (`09_WR_provided_arcs` edit 1; A-47, L3 clause 1, L5).
 
 THE BUILD: `rosters.yaml: tally_axes` (shipped EMPTY) is the closed registry; `world_q.tally_reached(w, p)` names the referents
 about which `p`'s OWN ledger holds at least `at` claims of an axis's kinds, and `questions_for` stamps each onto the question he answers
-as a classed referent and marks that question `mandatory`. Nothing fires at the count: which act he takes is the chooser's draw.
+as a classed referent (the unread `mandatory` mark was deleted at B51.04). Nothing fires at the count: which act he takes is the chooser's draw.
 
 The planted axis is `tally_axes`' one seam (`monkeypatch.setattr(world_q, "TALLY_AXES", ...)`), as the content is authored per arc.
-  (a) THREE claims of an axis's kinds about one seat-holder reach him, TWO do not; the question is `mandatory`.
+  (a) THREE claims of an axis's kinds about one seat-holder reach him, TWO do not; the question carries him.
   (b) A person holding none is offered nothing, though another holds three about the same man (no world read leaks into a person-side tally).
   (c) The referent rides as a classed referent of the class the World gives it, and only on the holder's slate.
 """
@@ -52,8 +52,8 @@ def test_a_person_holding_none_is_offered_nothing(monkeypatch):
     assert world_q.tally_reached(w, w.persons["p_low"]) == () and _slate(w, "p_low") == []
 
 
-def test_tally_referent_is_mandatory(monkeypatch):
+def test_tally_referent_is_stamped(monkeypatch):
     w = _world(monkeypatch, 3)
     q = _slate(w, "p_high")[0]
-    assert q.mandatory and q.referents_for("Person") == (("p_king",)), "the question is marked and carries the referent for the rows that declare its class"
+    assert q.referents_for("Person") == (("p_king",)), "the question carries the referent for the rows that declare its class"
     assert not _slate(w, "p_low"), "and no other slate carries it"

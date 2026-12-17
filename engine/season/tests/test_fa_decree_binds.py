@@ -137,6 +137,30 @@ def _offered(w, pid, rid):
             for c in _formed(w, pid, q) if c.verb in THREE and c.subject == rid}
 
 
+def test_an_addressee_takes_one_answer_to_a_writ():
+    """B43.11 (ED-FA-0059): `opening_set` forms `comply`, `evade / defy` and `construe` on one writ (the test after it), the ranker's list (the player's sheet) holds all three, and the
+    scenes `release` packs from it carry ONE answer, the first in his sampled order, and `construe` (a reading): so no man complies and defies the one writ in one deliberation, whether
+    the automated chooser or a player who named both packs it. CONTROL: the ranker's own list holds both answers. Drawn per candidate, so the order is the sampler's and not the score's."""
+    from random import Random
+    from engine.season.decision import assemble
+    from ..decision.choose import make_ranker, release
+    w, d = _issue_scene()
+    rec = w.persons[OTHER]
+    rid = w.records["rec:fa_is"].id
+    answers, checked = {"comply", "evade / defy"}, 0
+    for q in world_q.questions_for(w, rec):
+        ranked = make_ranker(w.fixtures, draw=lambda pid, purpose: Random(f"{pid}{purpose}"))(rec, assemble(rec, q, 12))
+        whole = [c.verb for c in ranked if c.subject == rid and c.verb in THREE]
+        if not whole:
+            continue
+        scenes = release(rec, ranked, 99, w.fixtures, lambda *a: "_".join(a), q)
+        packed = [a.verb for sc in scenes for a in sc.acts if a.payload and a.payload.get("subject") == rid and a.verb in THREE]
+        assert set(whole) == set(THREE), whole
+        assert [v for v in packed if v in answers] == [next(v for v in whole if v in answers)] and "construe" in packed, (whole, packed)
+        checked += 1
+    assert checked >= 1
+
+
 def test_an_addressee_is_offered_comply_defy_construe():
     """A-21 with A-22: the addressee witnessed the issue, holds its terms and no paper, and the issuing seat commands
     him (an unseated man in its land): he is offered all three answers. CONTROL: the issuer, who holds the paper and the

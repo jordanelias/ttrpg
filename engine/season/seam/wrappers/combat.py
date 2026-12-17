@@ -26,8 +26,7 @@ engine with a deterministic RNG, and returns what the engine says. Every combat 
 the engine (`modules/combat/`), which this chain may read and may not edit.
 
 ⚠ THE LOADER: `composition.require("combat.fight")`, the module entry's own row. This module reads it only for
-`engine()`, the availability probe its tests skip on, and `load_error()`, the resolver's raise translated into a
-named reason; the roster check below reads the closed set of terms through the row `combat.duel_terms`. The adapter's typed refusal
+`engine()`, the availability probe its tests skip on; the roster check below reads the closed set of terms through the row `combat.duel_terms`. The adapter's typed refusal
 `ENGINE-UNAVAILABLE` is the unregistered entry's (no driver constructed in the process), as in `sigma.py`.
 ⚠ THE PARTY DISCIPLINE FOLLOWS `combat_bridge.py` AS PRECEDENT (§0:
 *answered by precedent — the tree has already decided this shape somewhere else*): set a field only from
@@ -79,7 +78,8 @@ from engine.dice_engine.draw import Draw
 from engine.dice_engine.sigma_leverage import levels_to_net_sigma
 
 from ...data.rosters import ESTIMATE_OUTCOMES, FELLED, WOUND_QUANTITIES, capability_rows, require_use_site, when_holds
-from ...data.verbs import CONTEXT_KEY, CONTEXT_TERMS, DUEL_TERMS_BY_VERB
+from ...data.rosters import CONTEXT_KEY
+from ...data.verbs import CONTEXT_TERMS, DUEL_TERMS_BY_VERB
 from ...decision import body_band_penalty
 from ...gaps import Forbidden, Unspecified
 # ⚠ THE LEAF, NOT THE PACKAGE'S RE-EXPORT. `manifest/providers.py` imports nothing, so no import
@@ -109,25 +109,14 @@ _PRIZE = "the body"                 # the prize row this provider deals (`roster
 PROVIDER = _PROVIDER                # the name `odds_of` asks `_rolled_as` for (a prize row's `provider:`)
 
 
-def _probe() -> tuple:
-    """`(entry, "")` or `(None, reason)`: the entry is the module's `fight` callable, which the composition row
-    `combat.fight` resolves; its RAISE is translated to a named reason. `composition.require` caches a success
-    itself, and the resolution is lazy, so the tracer still imports where the engine tree is absent."""
-    try:
-        return composition.require(DECIDE_ROLE), ""
-    except Exception as e:                  # a real load failure is a NAMED gap
-        return None, f"{type(e).__name__}: {e}"
-
-
 def engine() -> Optional[Callable]:
-    """The module's `fight` entry, or `None` when it cannot resolve (`load_error()` says why). An
-    AVAILABILITY PROBE only -- the adapter below never calls the engine through it."""
-    return _probe()[0]
-
-
-def load_error() -> str:
-    """Why `engine()` is `None`, as `ExceptionType: message`; `""` when it loads."""
-    return _probe()[1]
+    """The module's `fight` callable, which the composition row `combat.fight` resolves, or `None` when its resolution RAISES (a load failure
+    is an absent engine). An AVAILABILITY PROBE only -- the adapter below never calls the engine through it. `composition.require` caches a
+    success itself, and the resolution is lazy, so the tracer still imports where the engine tree is absent."""
+    try:
+        return composition.require(DECIDE_ROLE)
+    except Exception:
+        return None
 
 
 _CARRIED_MODELS = ("endurance_cut", "level")      # `Fixtures carried_wound_model`'s two arms (H-434); the control first

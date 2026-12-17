@@ -93,7 +93,9 @@ def test_the_shipped_rows_mint_one_works_each_held_by_the_seat_they_name(monkeyp
     row names -- the maker's `hold`, which is what makes him the master `found` and `build` ask for."""
     w = build_realm(0)
     works = {r.id: r for r in w.records.values() if r.kind == world_q.WORKS_KIND}
-    assert sorted(works) == [DWELLING_WORKS, HEARTH_WORKS], sorted(works)
+    # every shipped row mints one works (the two below plus the PROVISIONAL-CONTENT rows H-1671 .. H-1673 append)
+    assert sorted(works) == sorted(r["id"] for r in _load(VENUES)["planned_works"]), sorted(works)
+    assert {DWELLING_WORKS, HEARTH_WORKS} <= set(works), sorted(works)
     hearth, dwelling = works[HEARTH_WORKS], works[DWELLING_WORKS]
     assert hearth.subject_matter == {"plan": "hearth", "at": "set_s_002"} and hearth.rung == "set_s_002"
     assert dwelling.subject_matter == {"plan": "dwelling", "at": "b_s_001_court"} and dwelling.rung == "set_s_001"
@@ -116,14 +118,16 @@ def test_control_an_empty_block_changes_nothing_but_the_rows_records_and_their_h
     monkeypatch.undo()
     shipped = build_realm(0)
     assert not [r for r in control.records.values() if r.kind == world_q.WORKS_KIND]
-    assert sorted(set(shipped.records) - set(control.records)) == [DWELLING_WORKS, HEARTH_WORKS]
+    ids = sorted(r["id"] for r in _load(VENUES)["planned_works"])
+    assert sorted(set(shipped.records) - set(control.records)) == ids
     assert set(control.records) <= set(shipped.records)
     for store in ("persons", "rungs", "sites", "offices", "propositions"):
         assert sorted(getattr(shipped, store)) == sorted(getattr(control, store)), store
     new = [t for t in shipped.tenures if t.id not in {c.id for c in control.tenures}]
-    assert sorted((t.object, t.kind, t.subject) for t in new) == [
-        (DWELLING_WORKS, "hold", STEWARD), (HEARTH_WORKS, "hold", DUKE)], new
-    assert len(shipped.tenures) == len(control.tenures) + 2
+    assert sorted((t.object, t.kind) for t in new) == [(i, "hold") for i in ids], new
+    held = {(t.object, t.kind, t.subject) for t in new}
+    assert {(DWELLING_WORKS, "hold", STEWARD), (HEARTH_WORKS, "hold", DUKE)} <= held, new
+    assert len(shipped.tenures) == len(control.tenures) + len(ids)
     assert control.content_hash() != shipped.content_hash()
 
 

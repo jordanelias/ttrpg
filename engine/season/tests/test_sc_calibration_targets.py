@@ -82,10 +82,10 @@ def _arm(**sweeps):
 
 
 #: The control arm, pinned EXPLICITLY so the falsifier below holds whatever ships: the base 0, no floor, the rate 0.5, the sizes 0/1/2/3, and the
-#: tables B05.23 flipped at their controls (`regard_step` 0, `proof_admission` off, `attribute_level` None) and the ceiling's form at its control
+#: tables B05.23 flipped at their controls (`regard_step` 0, `proof_admission` off) and the ceiling's form at its control
 #: (`hard`, B05.53), every one of them named here.
 CONTROL = dict(pool_add=0, pool_floor=0, opposition_rate=0.5, difficulty_ob=DIFFICULTY_OB_ARMS["control"], regard_step=0, proof_admission="off",
-               attribute_level=None, ceiling_form="hard")
+               ceiling_form="hard")
 
 
 # ---------------------------------------------------------------------------------------------------------------------

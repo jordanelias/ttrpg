@@ -210,7 +210,7 @@ def contest(w: World, rung: Optional[str], prize: Any, claimants: list[str],
     `act` and `topic` (B24p.19) are the act the verb row's `proceeds:` cell is read for, and the matter it is about. WHERE THE ACT'S VERB ROW CARRIES
     `proceeds:`, the seam resolves `world_q.proceeding_row(w, act)` and hands the provider `proceeds=` and `topic=`, and the provider runs the
     proceeding entry whatever the prize row's `module_entry`: no verb is named, the branch is the row's cell. Every other act is called as before
-    and the provider never sees either keyword. `first_heard` (B24.26) rides with them: `world_q.answers_first(w, act)`, whether the act answers an item the room heard first, and `cited` (B24.35), `world_q.cited_kinds(w, act)`, the proof kinds it cites, and `answered_over` (B24.43), `world_q.answered_over(w, act)`, the weight the item it answers holds over its answer. A row with no proceeding to open (a matter on no docket under a row) is a game refusal, typed.
+    and the provider never sees either keyword. `first_heard` (B24.26) rides with them: `world_q.hearing_terms(w, act)`, whether the act answers an item the room heard first, and `cited` (B24.35), `world_q.hearing_terms(w, act)`, the proof kinds it cites, and `answered_over` (B24.43), `world_q.hearing_terms(w, act)`, the weight the item it answers holds over its answer. A row with no proceeding to open (a matter on no docket under a row) is a game refusal, typed.
 
     `via` (B05.20) is the seat the act is exercised through (`Act.via`), passed to the provider as `effort` is: the social roll's
     `office` source reads that seat's `modifier` (`rosters.yaml: advantage_sources`); the other providers accept and ignore it.

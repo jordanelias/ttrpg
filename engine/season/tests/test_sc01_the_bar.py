@@ -32,6 +32,7 @@ import pytest
 
 from ..data import files
 from ..data.arrangements import ARRANGEMENTS
+from ..data.rosters import ENDING_VERDICT
 from ..harness import probes as P
 from ..harness.governance_spine import ACCUSED, ACCUSER, ACCUSER_SEAT, build_hearing
 from ..harness.scenarios import HEARING_VERBS
@@ -100,7 +101,7 @@ def _bar(worlds: list) -> None:
             # THE DETERMINING EVENT CARRIES ITS TERMS: the sitting it was graded by (`ending` holds the arrangement and a verdict) and the edge it opened on the accused,
             # graded the Event's own band, with the term the disposal runs for. (`terms` is no key of a proceeding's `ending`: `queries/inputs.py::UNWRITTEN` keeps the
             # roll's `terms` out of it, and a margin provider's `((key, value), ...)` ending is another shape.)
-            assert world_q.ending_arrangement(e) is not None and world_q.ending_verdicts(e), e.ending
+            assert world_q.ending_arrangement(e) is not None and any(x[0] == ENDING_VERDICT for x in e.ending), e.ending
             opened = [edges[r.subject] for r in e.changes if r.subject in edges]
             termed += any(t.subject == ACCUSED and t.degree == e.degree and t.term is not None for t in opened)
     assert bound > 0 and termed == bound, (bound, termed)

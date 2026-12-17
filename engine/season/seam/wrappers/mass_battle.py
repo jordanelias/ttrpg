@@ -38,10 +38,8 @@ about the fight off the world and hands them on as plain values -- it decides no
     (the one owner of that id relation, which `boot/realm.py` mints through);
   * its FORTIFICATION, `world_q.fortification_of` at the target;
   * each side's MORALE source, `_side_stance` below;
-and one injected value: the `field_walls_dr` fixture (`H-150`). Two more facts and one more value: the
-attacking side's ORIGIN territory (`_origin_of`), each
-side's build-time LOYALTY row (`_side_stance` with `_creed_referent`), and the
-`field_morale_loyalty_gain` fixture.
+and one injected value: the `field_walls_dr` fixture (`H-150`). One more fact: the
+attacking side's ORIGIN territory (`_origin_of`).
 What a fortification DOES is `massbattle.resolve_field`'s and `terrain.py`'s: any positive value
 makes the field A.9's `WALLS` row, whose one number (defender +3 DR) the engine applies to `Army.dr`
 1:1 (an ASSUMPTION about the unit, `H-150`). The number is canon's, not invented here -- `None` in the
@@ -123,36 +121,15 @@ def _territory_of(w: Any, rung: str) -> Optional[str]:
     return territory_id_of(world_q.enclosing_territory(w, rung))
 
 
-def _creed_referent(w: Any, fac: str) -> Optional[str]:
-    """Whom a member of faction `fac` holds their build-time LOYALTY row toward: the subject of the
-    faction's creed Proposition when its mood is OUGHT (its authored leader), else `None` (MB-03).
-
-    This is the writer's own rule read back, not a second one: `boot/realm.py::build_realm` appends the
-    row `(prop.subject, *cast.stance_from_loyalty(...))` exactly when the creed's mood is OUGHT, and a
-    HOLDS faction (`Guilds`, `Schoenland`: no leader or template in canon) gets no row and reads `None`
-    here -- `cast.loyalty`'s *"`None` FOR A FACTION WITH NO TEMPLATE, NEVER A DEFAULT"*. ⚠ The row
-    names a PERSON, the creed's utterer, not the faction: that is why the morale row (`_eff_march`,
-    on the faction id) and this one are two referents and are read and handed on separately.
-
-    ⚠ v11 CR-87 (5) BROKE THAT SEPARATION AT THE SHIPPED FIXTURE. With `loyalty_toward_creed` True (the default) the
-    writer puts the build-time row on the creed PROPOSITION, which is the faction's own id, never on its utterer; so
-    in a built realm this reads NO row (`H-256`), and the same row is read by `_side_stance`'s DEFAULT referent (the
-    faction id), i.e. by the morale-start's `stance` term at one point per unit and no gain. Nothing here fixes it:
-    it is H-256's recorded collision, to be settled by a decision on where loyalty is read, not by a patch."""
-    prop = w.propositions.get(fac)
-    return prop.subject if prop is not None and str(prop.mood).upper() == "OUGHT" else None
-
-
-def _side_stance(w: Any, pids: list, referent=lambda w, fac: fac) -> float:
-    """A side's weight-mean stance toward a referent its members' OWN faction names -- by default the
-    faction itself, the season's morale carrier (`massbattle._morale_start`'s docstring says why it is
-    this one); with `referent=_creed_referent`, the creed's utterer, the build-time loyalty row (MB-03).
+def _side_stance(w: Any, pids: list) -> float:
+    """A side's weight-mean stance toward its members' OWN faction, the season's morale carrier
+    (`massbattle._morale_start`'s docstring says why it is this one).
 
     Each member's faction is `world_q.faction_holding`, the one owner of *which faction a person
     coheres under*, and the stance is `queries.person_q.stance_toward`, the one reader of a stance row
     (valence x weight, summed over the rows naming that referent). A member committed to no faction
     or to two reads `None` there and contributes zero -- `faction_holding`'s own *"NONE AND MANY BOTH
-    RETURN None, AND NEITHER IS A DEFAULT"* -- and so does a member whose faction names no referent.
+    RETURN None, AND NEITHER IS A DEFAULT"*.
     Weighted by `Person.weight` because `resolve_field` sizes the side by the same weights: a cohort
     of ten carries ten men's morale. An empty side reads 0."""
     total = 0
@@ -162,8 +139,7 @@ def _side_stance(w: Any, pids: list, referent=lambda w, fac: fac) -> float:
         if p is None:
             continue
         fac = world_q.faction_holding(w, pid)
-        ref = referent(w, fac) if fac is not None else None
-        acc += p.weight * (stance_toward(p, ref) if ref is not None else 0.0)
+        acc += p.weight * (stance_toward(p, fac) if fac is not None else 0.0)
         total += p.weight
     return acc / total if total else 0.0
 
@@ -222,14 +198,6 @@ def command_record(w: Any, person: Optional[str], via: Optional[str] = None, pos
                          levels=site_net_sigma(w, p, FIELD_SITE) + levels_to_net_sigma(office), post=post, fed_by=tuple(fed))
 
 
-def _army_commander(w: Any, faction: Optional[str], side: list) -> tuple:
-    """`(army Record id, its commander's person id)` for `faction`'s army when its commander is among `side`, else `(None, None)`. AN ARMY IS WHERE ITS COMMANDER IS:
-    the Record's holder is its commander (`_order_of_battle`'s docstring); the one place that reads the pair."""
-    rid = world_q.army_of(w, faction) if faction is not None else None
-    held = world_q.hold_force(w, rid) if rid is not None else None
-    return (rid, held.subject) if held is not None and held.subject in side else (None, None)
-
-
 def _order_of_battle(w: Any, faction: Optional[str], side: list, actor: Optional[str] = None, via: Optional[str] = None) -> Any:
     """ED-IN-0306 phases 3 and 5. The order of battle `faction`'s army Record fights this field with, or `None` -- the
     side as it always fought, one headcount line. `None` for no faction, a faction with no army Record, an army whose
@@ -248,7 +216,7 @@ def _order_of_battle(w: Any, faction: Optional[str], side: list, actor: Optional
     B19.70: the order the module hands back carries no person, so the host names them: `commander` is the holder's `command_record` (through the seat `via` when he is
     the marching `actor`, the seat being his march's), each unit's `officer` the record of the person its Record row's `officer` column names (`None` for a row naming none or
     a person `World` does not hold). The unit rows are matched by name."""
-    rid, commander = _army_commander(w, faction, side)
+    rid, commander = world_q.army_commander(w, faction, side)
     if rid is None:
         return None
     full = w.fixtures.get("condition_scale")
@@ -323,7 +291,7 @@ def field_input(w: Any, claimants: list, other: list, rung: str,
 
     Reads `w.persons` (each side member's `weight`, and the stances `_side_stance` reads), the rung
     ancestry (`_territory_of`, at the target and at the claimants' homes for `_origin_of`), the
-    target's fortification, the creeds' Propositions (`_creed_referent`) and `w.fixtures`, and nothing
+    target's fortification, and `w.fixtures`, and nothing
     else; the module that consumes the record never sees `World`. Its precondition is the adapter's
     PARTY-GAP checks and a non-empty defending side (`resolve`, below). A member id `World` does not
     hold contributes no weight, as `resolve_field` read it before the split.
@@ -331,8 +299,6 @@ def field_input(w: Any, claimants: list, other: list, rung: str,
     MB-05r: `origin` is the World half of the river-crossing fact; whether the line from it to the
     target crosses a river is the geography's, which the module reads (`terrain.py::river_crossed`) off
     the record's `geography` -- the file `data/geography.py` reads once per process; the module opens none.
-    MB-03: `loyalties` and `loyalty_gain` are the build-time loyalty rows and the fixture gain; what
-    they do to the morale-start is `massbattle._morale_start`'s.
     CP-T04-05: `walls_dr` is the `field_walls_dr` fixture times `fort_level`, floored; `None` stays `None`.
     CP-T04-01: `members` are the person ids beside `weights` (the same test, so they align) and `units` is the
     `field_units` fixture (`H-359`), handed on unread; the module reads them only on its `person` arm.
@@ -372,8 +338,6 @@ def field_input(w: Any, claimants: list, other: list, rung: str,
         # condition, FLOORED (`int`, never `round`: banker's rounding gives 3 x 0.5 -> 2 and 1 x 0.5 -> 0).
         walls_dr=_walls_dr(w, fort),
         origin=_origin_of(w, claimants),
-        loyalties=(_side_stance(w, claimants, _creed_referent), _side_stance(w, other, _creed_referent)),
-        loyalty_gain=w.fixtures.get("field_morale_loyalty_gain"),
         geography=geography(),
         condition_scale=w.fixtures.get("condition_scale"),
         orders_of_battle=None if oobs == (None, None) else oobs,
@@ -599,7 +563,7 @@ def _field_decider(w: Any, inp: MassBattleInput, rung: str, factions: tuple, sid
             deciders.append(hosted)                 # the host plays him: its decider for the role, or none (a client may play fights and leave this to the engine)
         else:
             holders = {}
-            rid, _who = _army_commander(w, faction, list(side))
+            rid, _who = world_q.army_commander(w, faction, list(side))
             if rosters.WINDOW_RESPONSES and rid is not None and inp.orders_of_battle is not None and inp.orders_of_battle[i] is not None:
                 holders = _module_of(world_q.ARMY_ORDER).post_holders(w.records[rid].subject_matter)
             deciders.append(_npc_window_decider(w, person, rung, holders))
@@ -637,7 +601,9 @@ def resolve(w: Any, claimants: list, causes: list, prize: Any, *,
     `result` is the module's frozen `FieldOutcome` (B17.03), or `None` where no field was fought (`Unopposed`, `Invested`); the
     four `FIELD_FLAGS` are lifted from its two sides to the top level for `degree_of`, and `field_degree` grades the outcome.
     B17.04: a field the module refuses (`resolve_field` returns a dict: `SCALE-GAP`, or `PARTY-GAP` for two sides of nobody) is
-    that dict with this provider named, a refusal `seam/contest.py` folds and not a result."""
+    that dict with this provider named, a refusal `seam/contest.py` folds and not a result.
+
+    B23.09: one call, one `FieldOutcome` (the bout loop is `massbattle._run_and_grade`'s); the end-state rule is `seam/ladder.py::field_degree`'s."""
     if not claimants:
         return dict(status="PARTY-GAP", why="a field battle needs at least one claimant",
                     module=_PROVIDER)

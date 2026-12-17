@@ -104,9 +104,7 @@ __all__ = ['Unit', 'Army', 'Order', 'Officer', 'link_span', 'clamp_command', 'co
            'MB_ROLE_INSTRUCTIONS', 'ROLE_INSTRUCTION_PRIMITIVES', 'unit_lures',
            'CELL_RADIUS', 'resolve_toi_and_commit', 'separate_all_bodies', 'turn_to_face_aggressors']
 
-# [Stage A — true-adjacency halt] Per-cell physical-body radius, distinct from core.contact._cell_radius
-# (a whole-FORMATION bounding radius used by the FIELD_CONTACT centroid bound). Grounded the same way
-# that function already is: half the formation pitch, 1.0 (CELL_RADIUS x 2, geometry.py).
+# [Stage A — true-adjacency halt] Per-cell physical-body radius.
 # CELL_RADIUS (0.5, the body circle) is owned by geometry.py and arrives by the star import above.
 
 
@@ -620,7 +618,7 @@ class Unit:
     @property
     def yield_active(self):
         """[DG-2 §2.5 anti-abuse, Jordan-ruled "build it now" 2026-07-08] The single, shared gate
-        every yield consumption site (movement, facing-lock, combat-pool malus, no-volley) checks --
+        every yield consumption site (movement, facing-lock, combat-pool malus) checks --
         discipline-gated (a too-disordered subunit's yield order is a no-op, not honored) and
         melee-only ("ranged troop types already have kite; yielding is not a second kiting mechanic
         for archers to exploit for permanent standoff"). One property, not five repeated inline
@@ -2713,10 +2711,8 @@ class Army:
         tt = sum(a.troop_count for a in self.units)
         if tt <= 0: return getattr(self, attr.replace('eff_', ''), 0)
         return sum(getattr(a, attr) * a.troop_count for a in self.units) / tt
-    def agg_power(self):      return self._agg('eff_power')
     def agg_discipline(self): return self._agg('eff_discipline')
     def agg_morale(self):     return self._agg('eff_morale')
-    def agg_dr(self):         return self._agg('eff_dr')
     def agg_stamina(self):
         """Density-weighted mean stamina of EVERY live column block of the army (`_ColBlock.stamina`, the one ledger),
         on the 0..STAMINA_MAX scale; STAMINA_MAX when no block is alive. NOT the number the contact draw uses: `percell.column_stamina_share`

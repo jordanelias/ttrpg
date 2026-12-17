@@ -63,7 +63,7 @@ from ..queries import world_q
 from ..queries.person_q import LedgerReader, said_of
 from ..queries.world_q import WorldReader
 from ..queries.world_q import occasioned_by, questions_for
-from ..seam import combat_degree, contest, degree_ladder, degree_of, ladder_error, party_degree
+from ..seam import combat_degree, contest, degree_ladder, degree_of, party_degree
 from ..state.carriers import (
     Act, Claim, Event, Office, Person, Proposition, Question, Record, Scene, Sensation, Site, StateChange, Tenure, View,
 )
@@ -946,6 +946,7 @@ def test_r3_choose_asks_its_own_budget():
     # advances it, so it never reaches DELIBERATE); if `budget` ignored `p`, he would be asked the
     # same number as everyone else.
     legged = "p_mid"
+    w.fixtures = w.fixtures.sweep("body_mend", False)      # R04.c2d B37p.05: a named person mends a step a season, which would lift 799 over the top floor before he is asked
     w.persons[legged].body = max(w.fixtures.get("band_floors")["body"].values()) - 1
     def choose(p, v, s, ask_budget):
         asked.setdefault(p.id, ask_budget())
@@ -2725,8 +2726,10 @@ def test_t2_align_kind_reads_the_one_emitter_and_a_deed_key_needs_an_emitted_kin
     # under both stance tables, as `matter.undetermined` does -- a dismissal is no deed of the judge's, so no witness credits him for it as for a conviction.
     # ⚠ RE-RECORDED AT B28.05, THE SAME TRIPWIRE FIRED AS DESIGNED: `forgive.failed` is a single-emitter kind (a lost `forgive` draw) and the item authors its three
     # `deed:` cells at 0.0 ([ASSUMPTION; content]), so a man who failed to let a wrong go is not judged as having forgiven it.
+    # ⚠ RE-RECORDED AT B27.29, THE SAME TRIPWIRE FIRED AS DESIGNED: `impeachment.failed` is a single-emitter kind (`speak`'s answering Failure) and the item authors its two `deed:` cells
+    # (`hierarchical_equal`, `partisan_equitable`; [ASSUMPTION; content]), so the failed impeachment is judged by its own lean, not by `speak`'s cell.
     assert {k for k in KIND_VERB if any(authored(k, ax) is not None for ax in PURSUIT_AXES)} == {
-        "matter.undetermined", "matter.dismissed", "commitment.ended", "petition.ignored", "forgive.failed"}, (
+        "matter.undetermined", "matter.dismissed", "commitment.ended", "petition.ignored", "forgive.failed", "impeachment.failed"}, (
         "a single-emitter kind carries an authored `deed:` cell nobody reviewed here "
         "(`pursuit.moved` left this set at v9 IN-12 step 9: `argue` and `determine` both emit it)")
     _pm = [authored("pursuit.moved", ax) for ax in PURSUIT_AXES]
@@ -5781,7 +5784,9 @@ def _h79_bailiff_subjects(seed: int = 0) -> dict:
     for rule in sorted(CLAIM_SUBJECT_RULES):
         # B07.99: the relation is read with `task_draw_arm` swept off (the REM-2C precedent above: evaluated in process, assertion unchanged);
         # with the arm on the act mix moves again (actor 13 / both 12 / per_change 10) and the shipped-table test below reads the shipped arm.
-        w = HL.build_world(seed, flat_fold_fixtures(DEFAULT_FIXTURES.sweep("claim_subject_rule", rule)))
+        w = HL.build_world(seed, flat_fold_fixtures(DEFAULT_FIXTURES.sweep("claim_subject_rule", rule)
+                                                 # R04.c2d: the bodies' clock (a spell, a mend, a share of a tend) moves the act mix this relation was measured on
+                                                 .sweep("illness_rate", 0.0).sweep("age_step", 0.0).sweep("body_mend", False).sweep("tend_share", 1.0)))
         d = SeasonDriver(w)
         mint = lambda pid, verb, subj: H(w.world_seed, w.tick, pid, f"act:{verb}:{subj}")
         for _ in range(2):
@@ -5974,7 +5979,7 @@ def test_the_seam_calls_personal_combat_rather_than_naming_it():
     from ..seam.wrappers import combat as C
     w = P.tiny_world(); w.step = Step.RESOLVE
     if C.engine() is None:                     # a NAMED gap, never a silent skip
-        pytest.fail(f"personal_combat engine unavailable: {C.load_error()}")
+        pytest.fail("personal_combat engine unavailable")
     SeasonDriver(P.tiny_world())   # `31b`: registers the module entries a direct `contest()` calls
 
     out = contest(w, "S", "the body", ["p_low", "p_mid"], 0, 2, ["act1"])
@@ -6022,7 +6027,7 @@ def test_the_combat_seam_derives_one_field_and_it_decides_something():
     from ..seam.wrappers import combat as C
     w = P.tiny_world()
     if C.engine() is None:
-        pytest.fail(f"personal_combat engine unavailable: {C.load_error()}")
+        pytest.fail("personal_combat engine unavailable")
     SeasonDriver(P.tiny_world())   # `31b`: registers the module entries a direct `contest()` calls
     scale = w.fixtures.get("condition_scale")
     cut = w.fixtures.sweep("carried_wound_model", "endurance_cut")   # B15.11 ships `level`, under which `party_end` cuts no band: the band cut is the control arm's
@@ -6054,7 +6059,7 @@ def _k1_combatants(w, monkeypatch):
     from ..seam.wrappers import combat as C
     from ..seam.wrappers._entry import entry_for
     if C.engine() is None:
-        pytest.fail(f"personal_combat engine unavailable: {C.load_error()}")
+        pytest.fail("personal_combat engine unavailable")
     SeasonDriver(P.tiny_world())   # registers the module entries a direct `entry_for` reads
     entry, _ = entry_for(C._PRIZE, C._PROVIDER)
     # by name, inside the function: `test_importing_every_engine_module_pulls_in_no_subsystem` fails on a module-scope import and the ratchet counts a written one
@@ -6105,7 +6110,7 @@ def test_k1_authored_endurance_is_the_base_the_body_band_penalty_comes_off():
     from ..seam.wrappers import combat as C
     from ..seam.wrappers._entry import entry_for
     if C.engine() is None:
-        pytest.fail(f"personal_combat engine unavailable: {C.load_error()}")
+        pytest.fail("personal_combat engine unavailable")
     entry_for(C._PRIZE, C._PROVIDER)
     spec = importlib.import_module("modules.combat.attributes")
     default_end = spec.DEFAULT["end"]
@@ -6146,7 +6151,7 @@ def test_k1_control_an_all_absent_realm_builds_the_record_it_always_built(monkey
     inp = C.combat_input(w, ["p_low", "p_mid"], "fight")
     assert inp.attributes == () and w.content_hash() == before
     if C.engine() is None:
-        pytest.fail(f"personal_combat engine unavailable: {C.load_error()}")
+        pytest.fail("personal_combat engine unavailable")
     SeasonDriver(P.tiny_world())
     entry, _ = entry_for(C._PRIZE, C._PROVIDER)
     explicit = dataclasses.replace(inp, attributes=({}, {}))   # authored-nothing, spelled out
@@ -7215,7 +7220,9 @@ def test_wc_the_fold_binds_what_the_person_bound(monkeypatch):
                           ("p_mid", "Person"), ("rec_wc", "Record"), ("rec_wc", "Record.petition"), ("rec_wc", "Record.works"), ("p_mid", "Disputant"),
                           ("p_mid", "Wounded"), ("site_harbour", "Worn"), ("site_harbour", "Resented"), ("site_harbour", "Unfinished"), ("S", "Needy"),
                           ("S", "Market"), ("S", "Settlement"), ("S", "Larder"),
-                          ("p_mid", "Complaint"), ("p_high", "Governor"), ("p_mid", "Matter"), ("p_mid", "Accusable")))   # v12 B25.05, B25.03: `petition` forms on a `Complaint` beside a `Governor`; `speak` on a `Matter` (the docketed party)
+                          ("p_mid", "Complaint"), ("p_high", "Governor"), ("p_mid", "Matter"), ("p_mid", "Accusable"),
+                          ("S", "Restive"),
+                          ("p_mid", "Party"), ("p_mid", "Restrained")))   # v16 B38.84: `riot` forms on a `Restive` place alone (`world_q.riot_place`'s stamp). v12 B25.05, B25.03: `petition` forms on a `Complaint` beside a `Governor`; `speak` on a `Matter` (the docketed party)
     # B12c.22: AND `site_harbour` RIDES AS `Unfinished` (`work`, formed on that class alone since the item; main's merge dropped the `Site` stamp it used to ride on).
     # B12c.13: AND `S` RIDES AS `Larder` (`requisition`, formed on that class alone since the item), the one a seat granting its own act reaches.
     # B12c.14: AND `S` RIDES AS `Market` (`exchange`) AND AS `Settlement` (`migrate`), each formed on its own stamped class alone since the item, on the same ground as `Needy`.
@@ -7297,8 +7304,10 @@ def test_wc_the_fold_binds_what_the_person_bound(monkeypatch):
     # v9 IN-12 step 11 ADDED `raze` BESIDE `march`, FOR `march`'s OWN LICENSED REASON: its one
     # `eligibility:` alternative is `remit:dispatch` and `p_low` holds no office (#453 §9.2).
     # v10 CP-T03-09 ADDED `capture` BESIDE THEM, FOR THE SAME REASON: `remit:dispatch` and `p_low` holds no office.
+    # B23.04 ADDED `seize_place` (`remit:issue`, as `seize` is) FOR THE SAME REASON: its one `remit:` alternative and `p_low` holds no office.
     # B21b.11 and B21b.16 ADDED `declare` (`remit:dispatch`) AND `retain` (`remit:confer`) BESIDE THEM, FOR THE SAME REASON: each has one `remit:` alternative and `p_low` holds no office.
-    WALK_EXCLUDES: frozenset = (frozenset({"march", "raze", "capture", "declare", "retain", "conspire"}) | WALK_REMIT | WALK_NAMED | WALK_WARRANT
+    # S-R04.c3.02 ADDED `warrant` BESIDE THEM: it forms only on a `Docketed` referent (`world_q.accused_before`, which `q` carries none of) and its one `remit:` alternative is `issue`, which `p_low` holds no office to.
+    WALK_EXCLUDES: frozenset = (frozenset({"march", "raze", "capture", "declare", "retain", "conspire", "seize_place", "warrant"}) | WALK_REMIT | WALK_NAMED | WALK_WARRANT
                                 | WALK_HELD)
     cands = [c for c in decision.opening_set(p, v, q, w.fixtures)
              if VERB_TABLE[c.verb].requires_typed is not None]
@@ -8479,7 +8488,7 @@ def test_we_a_contested_acts_consequence_differs_by_degree():
     hand-built scene (`test_cp_t03_00_both_parties_take_their_band.py`)."""
     from ..seam.wrappers import combat as C
     if C.engine() is None:                      # a NAMED gap, never a silent skip
-        pytest.fail(f"personal_combat engine unavailable: {C.load_error()}")
+        pytest.fail("personal_combat engine unavailable")
 
     seen = _we_bands()
     # ⚠ ASSERT THAT IT ASSERTED (§0.1 point 2). A search over act ids that happened to find only
@@ -8553,7 +8562,7 @@ def test_we_event_degree_is_assigned_and_stays_none_where_nothing_graded_it():
     assertion goes red; stamp a degree unconditionally and the second does."""
     from ..seam.wrappers import combat as C
     if C.engine() is None:
-        pytest.fail(f"personal_combat engine unavailable: {C.load_error()}")
+        pytest.fail("personal_combat engine unavailable")
     seen = _we_bands()
     for band, got in seen.items():
         # CP-T03-00: every Event carries the FIGHT's band (the worst party's), whichever party is read.
@@ -8581,7 +8590,7 @@ def test_we_emits_at_has_a_caller_and_the_band_selects_the_kind():
     assertion below goes red naming the extra kinds."""
     from ..seam.wrappers import combat as C
     if C.engine() is None:
-        pytest.fail(f"personal_combat engine unavailable: {C.load_error()}")
+        pytest.fail("personal_combat engine unavailable")
     row = VERB_TABLE["fight"]
     union = set(row.emits)
     assert len(union) >= 3, f"the union is no longer bigger than a branch ({union}); re-derive"
@@ -8628,7 +8637,7 @@ def test_we_the_ladder_is_the_trees_own_and_not_a_copy_of_it():
     recorded on `H-98`. `test_a_verb_is_graded_by_a_contest_or_by_its_task_draw_and_by_nothing_else` is
     where that is measured rather than asserted."""
     lad = degree_ladder()
-    assert lad is not None, f"the tree's degree ladder is unavailable: {ladder_error()}"
+    assert lad is not None, "the tree's degree ladder is unavailable"
     from engine.dice_engine.dice_engine import DEGREE_LABEL, Degree, degree_from_net
     assert lad[0] is degree_from_net and lad[1] is DEGREE_LABEL, (
         "`degree_of` is holding something other than the tree's own ladder -- a copy of a single "
@@ -8792,8 +8801,12 @@ def test_a_verb_is_graded_by_a_contest_or_by_its_task_draw_and_by_nothing_else()
                          "oblige": "a standing", "utter": "a standing", "interview": "a standing", "tie": "a standing",
                          # v12 B25.16: `construe` IS contested (`a proposition`: whether his reading of a writ takes, against the stand-in)
                          "construe": "a proposition",
+                         # v16 B38.84: `riot` IS contested (`a task`: shape (b), Success wears a Site of the place and Failure the rioter's body)
+                         "riot": "a task",
                          # R04.c3/1 B28.02 (PR #711): `give` IS contested (`a standing`: a document reaches its addressee, a tender is service), drawn
-                         "give": "a standing"}, (
+                         "give": "a standing",
+                         # B32.26 (VB-B commit B4): `pardon` IS contested (`a matter`: whether the bench grants it), measured by `test_vb_b_sittings.py::test_b4_pardon_bands` over 40 seeds
+                         "pardon": "a matter", "warrant": "a standing"}, (
         f"the set of contesting verbs moved: {contested}. Every claim `W-E` published about what "
         "can be graded today is scoped to this set. A SEVENTH entry is a real widening and wants "
         "its own measurement; losing one of these six means its prize row or its verb row has "
@@ -9073,7 +9086,7 @@ def test_we_the_band_is_read_off_the_subject_and_not_off_the_loser():
     that is not `result["winner"]`) and this goes red -- `p_mid` is deleted by a fight he won."""
     from ..seam.wrappers import combat as C
     if C.engine() is None:
-        pytest.fail(f"personal_combat engine unavailable: {C.load_error()}")
+        pytest.fail("personal_combat engine unavailable")
     SeasonDriver(P.tiny_world())   # `31b`: registers the module entries a direct `contest()` calls
     w = _w(); w.step = Step.RESOLVE
     w.rungs["Hh"].stores = {"arms_sword": 1}   # B18.04: a roster exists, so a person with no stocked weapon fights unarmed; both live at `Hh` and keep the arming sword this seed was picked with
@@ -10398,6 +10411,7 @@ def test_a_witnessed_recovery_clears_a_believed_wound(monkeypatch):
             if not observe:
                 m.setattr(effects_combat, "body_observed", lambda pid, body: ())
             w, d = _world()
+            w.fixtures = w.fixtures.sweep("tend_share", 1.0)      # R04.c2d B37p.04: the whole headroom is the control
             scale = w.fixtures.get("condition_scale")
             w.persons[B].body = scale // 4
             _believe(w, A, B, scale // 4)

@@ -142,13 +142,6 @@ def volley_phase(unit_a, unit_b, tick=0):
         army's place in the call ('A' or 'B'), part of the draw's key."""
         if shooter_atom.unit_type != "ranged":
             return 0, None
-        # [DG-2 §2.3/2.5, Jordan-ruled "build it now" 2026-07-08] "No volleying while yielding" --
-        # a body actively repositioning doesn't also fire, matching the existing 'kite' precedent.
-        # `yield_active` is already melee-only-gated, so this only ever fires for a ranged atom in
-        # the (currently unreachable, by construction) case its unit_type somehow flips mid-battle;
-        # kept for defence-in-depth, not because it's expected to trigger today.
-        if shooter_atom.yield_active:
-            return 0, None
         # [A6, ED-MB-0067 Part A -- squad-engagement synthesis, "Missile ammunition and resupply"]
         # Ammunition: a subunit out of volleys stops contributing missile output entirely -- there
         # is no melee-fallback concept for a 'ranged' unit_type in this sim (confirmed by grep for a

@@ -375,3 +375,19 @@ def test_due_date_in_the_past_fires_once():
     assert w.dates["d_later"]["fired"]
     assert len([e for e in second if e.kind == "date.fired"]) == 1, _kinds(second)
 
+
+def test_an_overdue_date_asks_its_bench_on_the_tick_it_fired():
+    """H-1181: a Date that fires late (B36.09) is a sitting its bench is asked about, on the firing's own tick, and `sitting_asked` counts a failure from that tick, not from `due_at`. CONTROL: the on-time sitting reads `due_at`."""
+    w, d = _world()
+    duke = w.persons[DUKE]
+    did = _convene(w, d)
+    due = w.dates[did]["due_at"]
+    w.tick = due + 1                                               # the barrier at `due` never ran: the Date is overdue
+    cal = d.calendar(mint_token(w, WriteClass.CALENDAR))
+    d.witness(mint_token(w, WriteClass.INTERIOR), cal)
+    assert w.dates[did]["fired"] and world_q.fired_tick(w, w.dates[did]) == due + 1 != due
+    assert _kinds(_fold(w, d, _open("oc"))) == ["case.opened"]
+    assert [(g[0], g[2]) for g in world_q.sittings_before(w, duke)] == [(did, (PARTY,))]
+    w2, d2 = _world()
+    did2 = _sitting(w2, d2)
+    assert world_q.fired_tick(w2, w2.dates[did2]) == w2.dates[did2]["due_at"]

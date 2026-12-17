@@ -65,7 +65,7 @@ def _round_half_up(x):
     return math.floor(x + 0.5)
 
 
-def _morale_start(stance, loyalty=0.0, gain=0):
+def _morale_start(stance):
     """A side's starting morale from its members' mean stance toward their own faction (`ED-MB-0067`:
     *faction state sets the morale baseline*).
 
@@ -86,24 +86,9 @@ def _morale_start(stance, loyalty=0.0, gain=0):
     ONE EXCEPTION (`H-151`): in a SAME-FACTION march winner and loser are one faction, so each loser also
     carries the grudge row `(faction, -1.0, field_grudge_weight)` and `stance_toward` sums both: the next
     morale-start is `5 - (morale_w + grudge_w)` (3 at the defaults 1/1), and at weight 0 the grudge still
-    moves it. The control above holds for a cross-faction field only.
-
-    THE BUILD-TIME LOYALTY ROW, BEHIND A GAIN (MB-03, `ED-MB-0078`'s superseding row, option (b)).
-    `loyalty` is the side's weight-mean stance toward its faction creed's UTTERER -- the row
-    `data/cast.py::stance_from_loyalty` seeds at build, `-5..+5` -- and it is added at `gain`, the
-    season's `field_morale_loyalty_gain` fixture. It is a SECOND TERM, not merged into `stance`: with
-    `loyalty_toward_creed` False the loyalty row names the faction's LEADER, a person, and the morale row
-    names the faction, so the host reads and hands on the two referents apart; at the shipped True the row
-    lands on the faction id and the `stance` term reads it instead (`H-256`;
-    `seam/wrappers/mass_battle.py::_creed_referent`). Only their sum on the ladder is shared. AT `gain` 0
-    THE TERM IS ZERO and the result is the shipped option (a), battle history only, exactly (the
-    control, swept 0 / 0.4 / 1; `data/fixtures.py` says how each arm is derived). At 0.4 a side with
-    loyalty >= 3.75 already reaches the ceiling, and the 1:1 arm saturates most creed-holding
-    factions at the realm `boot/realm.py` builds (the row's own finding, with the per-side starts pinned in
-    `tests/valoria/test_mass_battle_d1_morale_baseline.py`), which is why the magnitude is the gain's
-    and is swept rather than chosen here."""
+    moves it. The control above holds for a cross-faction field only."""
     return max(_MORALE_FLOOR, min(_MORALE_CEIL, _round_half_up(
-        _MORALE_START_BASE + float(stance) + float(gain) * float(loyalty))))
+        _MORALE_START_BASE + float(stance))))
 
 
 #: [canonical: mass_battle_integration_v30.md §4.10 sub-step 3 — the strategic entry point. ⚠ THE
@@ -959,8 +944,6 @@ def resolve_field(inp, rng=None, *, cfg=None, troops_a=None, troops_b=None, deci
           crossed a river is `terrain.river_crossed(origin, territory)` (the geography's water, which
           the host never reads), handed to `terrain_row_for_territory` as its `river_crossing`, the
           one place RIVER_CROSSING can come from. `None` crosses nothing: the field as before MB-05r.
-      `loyalties`, `loyalty_gain` -- MB-03: `(attacker, defender)` build-time loyalty rows and the
-          gain `_morale_start` adds them at; gain `0` is the control, battle history only.
     The row is derived here from the facts that decide it (`territory`, `fort_level`, `origin`), so
     no caller can hand in a row that disagrees.
       `geography` -- the parsed geography file both lookups read, the HOST's (read once per process by
@@ -1018,9 +1001,8 @@ def resolve_field(inp, rng=None, *, cfg=None, troops_a=None, troops_b=None, deci
     if troops_b is not None:
         weight_b = troops_b
     stance_a, stance_b = inp.stances
-    loyalty_a, loyalty_b = inp.loyalties
-    morale_a = _morale_start(stance_a, loyalty_a, inp.loyalty_gain)
-    morale_b = _morale_start(stance_b, loyalty_b, inp.loyalty_gain)
+    morale_a = _morale_start(stance_a)
+    morale_b = _morale_start(stance_b)
     oob_a, oob_b = inp.orders_of_battle or (None, None)
     armies = oob_a is not None or oob_b is not None
     # CP-T04-02: each side's standing order's role, `None` for a side holding none (`inp.orders` unset is both).

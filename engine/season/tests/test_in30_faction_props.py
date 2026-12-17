@@ -73,7 +73,8 @@ def _leave_utter_commit(w, d, founder, faction, predicate, tag):
 
 
 def test_a_released_member_who_utters_a_creed_and_commits_founds_a_faction():
-    w = build_realm(0)
+    from .test_in27_endings import _control      # eligibility is read, not the draw (B98.24 ships `ending_draw` on)
+    w = _control(build_realm(0))
     d = SeasonDriver(w)
     founder, faction, land = _land_holding_seat_holder(w)
     root = _realm_root(w)

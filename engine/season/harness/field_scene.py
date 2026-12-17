@@ -186,7 +186,10 @@ def _cohorts(w: World, faction: str) -> list:
 def build(seed: int = 0) -> World:
     """THE `field` ROW'S BUILDER: see the module docstring. Deterministic in `seed` (it draws nothing of its own)."""
     from . import scenarios                                      # lazy: `scenarios` registers this module's row at its own import
-    fixtures = REALM_FIXTURES.sweep("withheld_verbs", tuple(v for v in REALM_FIXTURES.get("withheld_verbs") if v not in UNWITHHELD))
+    # R04.c2d B37.10: a scenario's `hurt` is what a FIELD did to a body, so the spell of illness (natural death) , the mend (B37p.05) and the tend share (B37p.04), all shipped on, are held at their controls here: a body that fell to a
+    # spell, or rose by a mend, would read as hurt (or not) by the field, and the two entries' choosers (`play_surface`, `field_scene`) would see different believed wounds.
+    fixtures = (REALM_FIXTURES.sweep("withheld_verbs", tuple(v for v in REALM_FIXTURES.get("withheld_verbs") if v not in UNWITHHELD))
+                .sweep("illness_rate", 0.0).sweep("age_step", 0.0).sweep("body_mend", False).sweep("tend_share", 1.0))
     w = build_realm(seed, fixtures=fixtures)
     scale = w.fixtures.get("condition_scale")
     for faction, home in ((PLAYED, HOME), (FOE, TARGET)):

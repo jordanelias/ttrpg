@@ -41,6 +41,7 @@ suites:
     - b11a_scores_and_obstacle
     - cp_t05_02_self_plea
     - cr34_declared_disposal
+    - constitution
     - cr56_matter_stamped
     - docket_names_its_case_file
     - in45_carry
@@ -117,6 +118,11 @@ suites:
     - in12_give_rung
     - in12_interrogate
     - in12_seize
+    - b23_04_seize_place
+    - b23_land
+    - b23_08_09_18_won_fold
+    - b23_10_12_c4_05_leave
+    - h229_give_rung
     - in31_revocation_cost
     - in36_foreign
     - in53_vacancy_need
@@ -124,6 +130,7 @@ suites:
     - in61_heir_hears_vacancy
     - in61_succession
     - record_kind_fold
+    - cr104_influence_rung
     - strife_flows
     - strife_kinds
     - term_upkeep
@@ -153,7 +160,6 @@ suites:
     - claim_fade_as_read
     - conclusion
     - cp_t05_03_tell_refused
-    - cr19_competence_gain
     - cr27_lie
     - cr28_propositions_heard
     - cr81_realm_acquaintances
@@ -224,6 +230,8 @@ suites:
     - route_leg
     - travel
     - thread_operations
+    - aggrieved
+    - gathering
   ch:
     - narrative_dues
     - attention_key
@@ -256,6 +264,7 @@ suites:
     - in68_goal_seeding
     - in70_opinion_at_read
     - interactions_log
+    - journal
     - management_orders
     - manner_offsets
     - occasion
