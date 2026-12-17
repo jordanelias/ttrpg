@@ -14,13 +14,6 @@ One card per requirement: its row today, its outcome, its conjuncts, the tracks 
 **Also moves:** R-04.c1 (the chronicle half: B36.06 here; S-R04's closer reads it); R-04.c3 (B36.07's case thread, in R01.readers); R-04.c4 and R-04.c6 (falsifier (4)'s war and spell emitters); R-02 (B36.16's fourth link); R-05.c (B38.71); R-05 (`sabotage`, `riot`); R-06 (B38.01, .02, in R01.readers).
 **Closer:** R01.motion. **The close reading waits on:** `T0.obs`, `R01.era/1`, `R01.readers`, `R04.c6/1`, `R01.era/2`, `R01.motion/1`, `R01.era/3`, `R01.motion/2`. Its era-turn and strife lines are read-gates on `R04.c6/2` (the spell Event) and `R04.c4/2` (a war the realm fights), so the reading is taken once those are in. **Pin boundary:** the union at this close (§1.3 (b)).
 
-### S-R02. Decisions affect subsequent decisions
-
-**Row today:** met (R-02.a, .b `yes`). **Outcome:** what was done to a person weighs on his later choices: scars and aims enter the choice (danger does not yet: B98.15 is deferred, §9), and a refused answer is remembered. ('A person continues his own line' has no code owner and no instrument today: a reader's count gave 3.0% of acts, against v15's 2.6% from an instrument that is not in the tree. Its nearest owner is the HELD thread track, and no row builds it in other terms (§11 C1, C3); this close quotes T0.02's reading and does not gate on it.)
-**Realm lines read at the close:** those on the cards of `R02.ch` (§7.1).
-**Also moves:** R-06 (aims: B98.14, moved here from S-R06 so `aim_gain` has one owner), R-07 (refusal memory).
-**Closer:** R02.ch. **The close reading waits on:** `R02.ch`. **Pin boundary:** the union at this close (§1.3 (b)).
-
 ### S-R03. Seasons tick scene by scene
 
 **Row today:** met (R-03.a, .b, .c `yes`). **Outcome:** a season's five scenes go to what matters: where nothing on a slate has worth the lap does not pick by how many copies of a verb exist; a lost duty is not retried; what is overdue fires.
@@ -50,10 +43,10 @@ One card per requirement: its row today, its outcome, its conjuncts, the tracks 
 
 **Row today:** partial (R-06.a `no`; .b, .c `unread`; .d, .e `yes`). **Outcome:** every candidate a person is offered carries a reason from what he believes; he holds what he stands for; a goal leans on its own question; a man refuses what he holds wrong, and gives way only by a draw; one arc can be followed on the realm.
 **Realm lines read at the close:** those on the cards of `R06.ch` (§7.1).
-**Also read here** (rows that serve this requirement on another track; this closer reads their lines): B38.01, B38.02 on `T0.obs` (§7.2); B98.14 on `R02.ch` (§7.1); B39.37 on `R04.c1` (§7.9).
+**Also read here** (rows that serve this requirement on another track; this closer reads their lines): B38.01, B38.02 on `T0.obs` (§7.2); B98.14 (landed by R02.ch, #703); B39.37 on `R04.c1` (§7.9).
 **Conjuncts.** R-06.c **deleted** (B45.02: `conviction_spread` exits 0 unconditionally, so "passes" observes nothing; CLAUDE.md §0.1 pt 2; this corrects `fable_rewrite.md` §B, which counted it as holding). R-06.b **removed** as non-counting: unread, it blocks R-06's `met` for ever; its own text left the choice open `[ASSUMPTION; Jordan to correct]`. R-06 then has three conjuncts.
-**Also moves:** R-08.a (B45.01's cells; the tie measure is S-R08's; S-R06.ch.04 owns the zero ties); R-02. Moved by R02.ch: R-06's aims (B98.14).
-**Closer:** R06.ch. **The close reading waits on:** `T0.obs`, `R02.ch`, `R04.c1/1`, `R06.ch`. **Pin boundary:** the union at this close (§1.3 (b)).
+**Also moves:** R-08.a (B45.01's cells; the tie measure is S-R08's; S-R06.ch.04 owns the zero ties); R-02. B98.14 (R-06's aims) landed in R02.ch (#703).
+**Closer:** R06.ch. **The close reading waits on:** `T0.obs`, `R04.c1/1`, `R06.ch`. **Pin boundary:** the union at this close (§1.3 (b)).
 
 ### S-R07. Memories, feelings, attitudes, relationships; only imperfect knowledge
 
@@ -142,9 +135,9 @@ One section per lane, each written to be read alone by a session that opens it. 
 
 **Purpose and scope.** The base every lane builds on (two of the three trunk tracks), the chooser's slate and draw, the scene loop, memory in choice, character, regard, bodies, deletions, and deletions. Closer duties: this lane closes S-R02, S-R03, S-R04, S-R05, S-R06, S-R07 and S-R08 and takes THE COUNT.
 
-**Tracks** (8): `T0.in`, `R08.in`, `R02.ch`, `R03.in`, `R04.c2d`, `R06.ch`, `R07.ch`, `R05.del`. **Claims and next actions:** `registers/handoffs/HANDOFF_IN.md`, one in-flight row per track. **Ledger:** `registers/editorial_ledger_in.jsonl`. A session of this lane reads this section, §1, its requirement's card in §5 and §4.5; each row's full text is at its pointer (`git show 81e389745:workplans/<file>`).
+**Tracks** (7): `T0.in`, `R08.in`, `R03.in`, `R04.c2d`, `R06.ch`, `R07.ch`, `R05.del`. **Claims and next actions:** `registers/handoffs/HANDOFF_IN.md`, one in-flight row per track. **Ledger:** `registers/editorial_ledger_in.jsonl`. A session of this lane reads this section, §1, its requirement's card in §5 and §4.5; each row's full text is at its pointer (`git show 81e389745:workplans/<file>`).
 
-**Closer duties of this lane.** The closes of S-R08, S-R02, S-R03, S-R06, S-R07, S-R04 and S-R05, each by the track named in §5 (S-R04's closer is R04.c2d, with S-R04.c4.03); and THE COUNT (§8). The trunk has no close of its own: each trunk track closes on its own lanes, and the base reading is T0.obs's (§4.2).
+**Closer duties of this lane.** The closes of S-R08, S-R03, S-R06, S-R07, S-R04 and S-R05, each by the track named in §5 (S-R04's closer is R04.c2d, with S-R04.c4.03); and THE COUNT (§8). The trunk has no close of its own: each trunk track closes on its own lanes, and the base reading is T0.obs's (§4.2).
 
 #### `T0.in` · trunk: the named reds, the pin marker and the register
 
@@ -190,25 +183,6 @@ One section per lane, each written to be read alone by a session that opens it. 
 | S-R08.04 | 1 | `choice_temperature` re-derived by H-96's rule on the repaired slate (replaces B52.07, R1); re-read at THE COUNT; `[ASSUMPTION; medium; revert 0.1]`; its test reads the slate share directly (`read_decisions`' common set excludes `oblige`); H-96's rule as coded has no solution on today's slate (every grid value reads above half at seed 0), so it is re-derived only on the repaired slate, and if no grid value reads green there the temperature stays 0.1 and the grid reading goes to §11; the closer quotes the tie/outvoted split of `Scene.decided`. It lands in the slate repair's PR, after S-R08.02 and .03, so every realm reading in this plan waits on one slate and one temperature, not two | `data/fixtures.py`, H-96 | D5; R1 |
 | S-R08.05 | 2 | H-676: `resolution-diagnostic` on the ceiling (on the sum or the score), then the ceiling where sibling rolls put it | `modules/social_contest/roll.py::obstacle` | D10 |
 | B47.04 | 2 | `rival_precedence` ships `hash` (the tie order; ED-IN-0405 (1)); drops its `DEPENDS ON` B47.03 (cut; `ED-IN-0405` (1) already states the reason). The shipped value is `draw` (`data/fixtures.py`); `ED-IN-0405` still reads `proposed` with `needs_jordan: true`, so the flip is listed for Jordan (§11 item 11) and reverts to `draw` on his word | `data/fixtures.py` | `FORK:81e389745:workplans/valoria_master_workplan_v13_part1.md#B47.04` |
-
-#### `R02.ch` · what was done to a person weighs on his later choices
-
-- **Lane** IN · **serves** R-02 · **tests** `ch_season`, `in_season` · **hash class** MOVER (behaviour) · **ids** IN-0422..0431; H-1161..1180 · **rows** 4.
-- **PRs.** One PR: all rows.
-- **Waits on** (the handle that needs it, and the handle needed):
-  - `R02.ch` waits on `T0.in/1` (it moves a hash: the marker and the one base re-record first). Layer 1.
-- **Provides** (who waits on which row): no other track waits on a row of this one.
-- **Functions and keys** (owned or shared under §1.4.9): `Fixtures` `scar_weight_shift`, `scar_season_cap`, `scar_lean_floor`, `scar_vindication`, `scar_hold`, `scar_primary_mass`, `confliction_weight`, `aim_gain`; `decision/choose.py` (the aim term, about :462-477); `queries/world_q.py::attention_key` (S-R02.03, shared with R01.motion: free order).
-- **Write set** (stated by hand, since some or all of its rows carry no `WHERE` line; under `engine/season/` unless rooted): `data/fixtures.py`, `decision/choose.py`, `queries/world_q.py`, `engine/season/hole_register.yaml` (two rows gain carriers).
-- **From the code audit** (PR #692; the critic's corrected figure and adjusted fix govern; a condition binds only when the row edits that function; §14): B98.08 owns `scar_vindication` (it ships `off` today, AUD-L01b-08). If B98.08 edits the signatures of the scar readers, they take `fx` and read the trio once instead of threading six to eight scalars through nine functions (21 call sites); the `fx is None` control path stays byte-equal (AUD-L06b-01). `aim_gain`, `confliction_weight` are this track's; `intent_disclosure` is S-R05.01's (AUD-L03-03).
-- **Realm lines** (each with its control; FIRES unless marked): The D table's "memory read by a later choice", as counterfactuals (no term named 'scar' exists in `TERM_NAMES`; scar enters only through `crisis_weights`): first picks re-scored at `scar_weight_shift` 0 differ from the shipped picks in 2 of 3, with `scar_season_cap` bounding the outflow; an aim leaning a pick, for the persons B98.14 names (control: each setting at its control value); R-02.a, .b re-run (re-readings: they hold today; R-02.b's stored reading is m = 95 (2026-11-28); a re-run on `a5271c2` read 550; a run on the branch tree on 2026-12-15 ended on the lines "R-01.c others' acts differing: 513" and "R-02.b differing at a later (season, round): 513" (three seeds in one run; which seed the last lines are for was not parsed); it counts acts that differ, not acts caused by the removal: the closer says so). A 0 after one repair round (`scar_hold` as the primary arm) reverts the flip (P8).
-
-| handle | one line | owner | source pointer |
-|---|---|---|---|
-| B98.08 | the scar's three live arms ship on, `scar_weight_shift` with them, bounded by `scar_season_cap`; `confliction_weight` joins (Opus D2, D3); the `FORK:` text left row 9's flip (`scar_weight_shift`) to Jordan; v15's adoption (`ED-IN-0411`) ships it on, read by the ladder (step 1) as his later act; its premise, that the cap keeps a count of 2 rare, reads false (82 of 86 persons hold a count of 2 after two seasons with the arms on, seed 0): one repair round, then revert; listed for overrule (§11 C6); its named gate test (`test_at_the_live_arms_the_share_at_three…`) does not exist: the track names the test the gate reads | `data/fixtures.py` | `FORK:81e389745:workplans/valoria_master_workplan_v12_part44.md#B98.08` |
-| B98.14 | a goal leans on its own question: `aim_gain` ships on with a realm line (H-477), saying whose aims lean (with it on today, only org goals with a live commit lean: 25 of 641 deliberations, seed 0; own wants and creed read 0); moved from S-R06, absorbing v15's S-R02.01 | `data/fixtures.py`, `decision/choose.py` (about :462-477) | `FORK:81e389745:workplans/valoria_master_workplan_v12_part44.md#B98.14` |
-| S-R02.02 | H-456, refusal memory, gains its carrier (Opus D9); refusal memory already ships on and executes: a register edit only; S-R03.02 would switch it off for `oblige` (`choose.py:406`): the two rows name each other | `[ENTRY]` | `decisions.md` D9 |
-| S-R02.03 | H-317, a finding's question lapses, gains its carrier (Opus D9); its owners `attention_key` and `questions_for` (`queries/world_q.py`) join R02.ch's write set; its line is read after the slate repair | `[ENTRY]` | `decisions.md` D9 |
 
 #### `R03.in` · a season's scenes go to what matters
 

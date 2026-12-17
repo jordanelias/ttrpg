@@ -134,7 +134,7 @@ The GO tracks in `valoria-game` (`R04.c1g`, `R09.kernel`) are outside this order
 | `data/fixtures.py` | one `Fixtures` field per setting | the track whose row names it | most tracks | distinct fields; S-R05.01 deletes only fields no other track's row names (three names were moved out of it on that test: §7.1); `rival_gain` is R07.ch's (B98.16 keeps it on) |
 | same | `withheld_verbs` (one key) | R04.c4 | R04.c6 (`craft`), R04.c7 (B26.06, .10, .13) | each track removes only its own verbs, one unmerged splice at a time; S-R05.06 deletes the key once empty |
 | `queries/world_q.py` | `questions_for` | none: every editor appends | R01.motion, R04.c2, R04.c3, R04.c3j, R04.c4, R04.c7 | a named term appended at the end, one unmerged splice at a time (free); other functions by function, new functions appended. Not split or re-housed while tracks are open (§14, audit residue) |
-| `decision/choose.py`, `decision/options.py` | `opening_set`; the terms of `score_terms` | none: by splice | choose: R01.motion, R02.ch, R03.in, R04.c5, T0.obs (`deliberation_memo`, EQUAL); options: R01.motion, R04.c2, R04.c3j, R04.c4, R04.c4w, R04.c5, R04.c7 | one unmerged splice at a time in `opening_set` (free). `R08.in/1` is roster rows and edits neither file, so nothing here waits on it; `OCCASION_NARROWS` and the temperature are R08.in's if a row must touch them |
+| `decision/choose.py`, `decision/options.py` | `opening_set`; the terms of `score_terms` | none: by splice | choose: R01.motion, R03.in, R04.c5, T0.obs (`deliberation_memo`, EQUAL); options: R01.motion, R04.c2, R04.c3j, R04.c4, R04.c4w, R04.c5, R04.c7 | one unmerged splice at a time in `opening_set` (free). `R08.in/1` is roster rows and edits neither file, so nothing here waits on it; `OCCASION_NARROWS` and the temperature are R08.in's if a row must touch them |
 | `arrangements.yaml`, `data/arrangements.py` | all | R01.motion | R04.c3, R04.c3j | one owner: R04.c3 submits B28.04's `petition_venue` rows, and R04.c3j any row its B27 rows need, by name to R01.motion, which appends them |
 | `npcs.yaml` | keys per person | — | R04.c2d (ages, `home:`), R04.c4 (members resident, S-R04.c4.01) | append-only rows keyed by person; one key set by two tracks is STOPPED |
 | `references/npc_registry.yaml` | `manner:` keys | R06.ch (S-R06.01) | — | one owner |
@@ -269,11 +269,10 @@ A track is named for the requirement most of its rows serve. A row on another tr
 | requirement | row today (`requirements.yaml`) | tracks that feed it (lane) | also read here (rows on other tracks) | closer | the close reading waits on |
 |---|---|---|---|---|---|
 | **R-01** Decisions must propagate | met (R-01.a, .b, .c `yes`, on November trees). | `R01.readers` (WR), `R01.era` (WR), `R01.motion` (WR) | B36.01, B36.02, B36.04, B36.16, B36.17 (`T0.obs`); B47.08 (`R04.c6`) | R01.motion | `T0.obs`, `R01.era/1`, `R01.readers`, `R04.c6/1`, `R01.era/2`, `R01.motion/1`, `R01.era/3`, `R01.motion/2` |
-| **R-02** Decisions affect subsequent decisions | met (R-02.a, .b `yes`). | `R02.ch` (IN) | — | R02.ch | `R02.ch` |
 | **R-03** Seasons tick scene by scene | met (R-03.a, .b, .c `yes`). | `R03.in` (IN) | — | R03.in | `R03.in` |
 | **R-04** Strategic and management actions at differing scales | partial (R-04.b, .c3 `yes`; R-04.a, .c2 `no`; R-04.c1, .c4 to .c7 `unread`). | `R04.c2d` (IN), `R04.c3` (SC), `R04.c3j` (SC), `R04.c2` (FA), `R04.c4w` (FA), `R04.c4` (MB), `R04.c5g` (MB), `R04.c5` (PC), `R04.c7` (FI), `R04.c6` (SE), `R04.c1` (GO), `R04.c1g` (GO) | B36.07 (`R01.readers`) | R04.c2d | `R01.readers`, `R04.c1/1`, `R04.c2`, `R04.c2d/1`, `R04.c3/1`, `R04.c3j/1`, `R04.c4/1`, `R04.c6/1`, `R04.c7`, `R04.c1/2`, `R04.c3/2`, `R04.c3j/2`, `R04.c4w`, `R04.c5`, `R04.c5g`, `R04.c6/2`, `R04.c2d/2`, `R04.c3/3`, `R04.c4/2` |
 | **R-05** All verbs must be built out | not met (R-05.a, .b, .c `unread`; built out reads 20, 18, 23 of 72 at seeds 0, 1, 2 at two seasons and 23, 19, 24 at four, on merged `main`; R-05.a's `corpus_run --seasons 2` ran to exit 0 in 23 min 35 s on the branch tree on 2026-12-15, its output not compared with the conjunct's `expects`; no earlier run of it had finished). | `R05.del` (IN), `R05.thread` (WR) HELD | B38.71 (`R01.era`) | R05.del | `R05.del/1`, `R01.era/3` |
-| **R-06** Characters robustly built: goals, ambitions, convictions, moral values | partial (R-06.a `no`; .b, .c `unread`; .d, .e `yes`). | `R06.ch` (IN) | B38.01, B38.02 (`T0.obs`); B98.14 (`R02.ch`); B39.37 (`R04.c1`) | R06.ch | `T0.obs`, `R02.ch`, `R04.c1/1`, `R06.ch` |
+| **R-06** Characters robustly built: goals, ambitions, convictions, moral values | partial (R-06.a `no`; .b, .c `unread`; .d, .e `yes`). | `R06.ch` (IN) | B38.01, B38.02 (`T0.obs`); B98.14 (landed, R02.ch #703); B39.37 (`R04.c1`) | R06.ch | `T0.obs`, `R04.c1/1`, `R06.ch` |
 | **R-07** Memories, feelings, attitudes, relationships; only imperfect knowledge | partial (R-07.a, .b `yes`; .c, .d `unread`). | `R07.ch` (IN), `R07.fi` (FI) | B32.33, B37p.01, B37p.02 (`R04.c2`); B23.18 (`R04.c4w`) | R07.ch | `R04.c2`, `R04.c3j/1`, `R07.fi`, `R04.c4w`, `R07.ch`, `R04.c4/2` |
 | **R-08** Decisions not omniscient and not perfectly rational | partial (R-08.a `unread`; .b, .c `yes`). | `R08.in` (IN) | — | R08.in | `R08.in/1`, `R08.in/2` |
 
@@ -285,7 +284,6 @@ THE COUNT (§8) reads all nine after the last close commit. The trunk (§4.2) fe
 |---|---|---|---|---|---|---|---|
 | IN | `T0.in` | trunk: the named reds, the pin marker and the register | every lane (trunk) | 9 | 2 | MOVER | 0 to 1 |
 | IN | `R08.in` | the slate: what a person is offered, and how he draws | R-08 | 8 | 2 | MOVER | 1 to 2 |
-| IN | `R02.ch` | what was done to a person weighs on his later choices | R-02 | 4 | 1 | MOVER | 1 |
 | IN | `R03.in` | a season's scenes go to what matters | R-03 | 4 | 1 | MOVER | 2 |
 | IN | `R04.c2d` | bodies: death, illness, mending | R-04 | 14 | 2 | MOVER | 1 to 3 |
 | IN | `R06.ch` | character: a person holds what he stands for and refuses what he holds wrong | R-06 | 11 | 1 | MOVER | 1 |
@@ -371,7 +369,7 @@ The controlling objective (Jordan, 2026-12-15, relayed: *"plan needs to maximize
 | layer | PRs | width (this repository) | rows |
 |---|---|---|---|
 | 0 | `T0.in/1`, `T0.obs` | 2 | 12 |
-| 1 | `R01.era/1`, `R01.readers`, `R02.ch`, `R04.c1/1`, `R04.c2`, `R04.c2d/1`, `R04.c3/1`, `R04.c3j/1`, `R04.c4/1`, `R04.c6/1`, `R04.c7`, `R05.del/1`, `R06.ch`, `R07.fi`, `R08.in/1`, `R09.kernel` (other repository), `T0.in/2`, `T0.mb` | 17 | 148 |
+| 1 | `R01.era/1`, `R01.readers`, `R04.c1/1`, `R04.c2`, `R04.c2d/1`, `R04.c3/1`, `R04.c3j/1`, `R04.c4/1`, `R04.c6/1`, `R04.c7`, `R05.del/1`, `R06.ch`, `R07.fi`, `R08.in/1`, `R09.kernel` (other repository), `T0.in/2`, `T0.mb` | 17 | 148 |
 | 2 | `R01.era/2`, `R01.motion/1`, `R03.in`, `R04.c1/2`, `R04.c1g` (other repository), `R04.c3/2`, `R04.c3j/2`, `R04.c4w`, `R04.c5`, `R04.c5g`, `R04.c6/2`, `R07.ch`, `R08.in/2` | 12 | 140 |
 | 3 | `R01.era/3`, `R01.motion/2`, `R04.c2d/2`, `R04.c3/3`, `R04.c4/2` | 5 | 67 |
 
@@ -487,7 +485,7 @@ A wave is the set of PRs that can merge once the wave before it has. Its PRs mer
 | wave | PRs that merge | each waits on (the rule arrow from `T0.in/1` is marked *) | close readings that can then be taken |
 |---|---|---|---|
 | 0 | `T0.in/1`, `T0.obs` | `T0.in/1`: nothing; `T0.obs`: nothing | — |
-| 1 | `R01.era/1`, `R01.readers`, `R02.ch`, `R04.c1/1`, `R04.c2`, `R04.c2d/1`, `R04.c3/1`, `R04.c3j/1`, `R04.c4/1`, `R04.c6/1`, `R04.c7`, `R05.del/1`, `R06.ch`, `R07.fi`, `R08.in/1`, `T0.in/2`, `T0.mb` | `R01.era/1`: `T0.in/1`*, `T0.obs`; `R01.readers`: `T0.obs`; `R02.ch`: `T0.in/1`*; `R04.c1/1`: `T0.obs`; `R04.c2`: `T0.in/1`*; `R04.c2d/1`: `T0.in/1`*, `T0.obs`; `R04.c3/1`: `T0.in/1`*; `R04.c3j/1`: `T0.in/1`*; `R04.c4/1`: `T0.in/1`*; `R04.c6/1`: `T0.in/1`*; `R04.c7`: `T0.in/1`*; `R05.del/1`: `T0.in/1`*; `R06.ch`: `T0.in/1`*, `T0.obs`; `R07.fi`: `T0.in/1`*; `R08.in/1`: `T0.in/1`*; `T0.in/2`: `T0.in/1`; `T0.mb`: `T0.in/1`* | S-R02, S-R06 |
+| 1 | `R01.era/1`, `R01.readers`, `R04.c1/1`, `R04.c2`, `R04.c2d/1`, `R04.c3/1`, `R04.c3j/1`, `R04.c4/1`, `R04.c6/1`, `R04.c7`, `R05.del/1`, `R06.ch`, `R07.fi`, `R08.in/1`, `T0.in/2`, `T0.mb` | `R01.era/1`: `T0.in/1`*, `T0.obs`; `R01.readers`: `T0.obs`; `R04.c1/1`: `T0.obs`; `R04.c2`: `T0.in/1`*; `R04.c2d/1`: `T0.in/1`*, `T0.obs`; `R04.c3/1`: `T0.in/1`*; `R04.c3j/1`: `T0.in/1`*; `R04.c4/1`: `T0.in/1`*; `R04.c6/1`: `T0.in/1`*; `R04.c7`: `T0.in/1`*; `R05.del/1`: `T0.in/1`*; `R06.ch`: `T0.in/1`*, `T0.obs`; `R07.fi`: `T0.in/1`*; `R08.in/1`: `T0.in/1`*; `T0.in/2`: `T0.in/1`; `T0.mb`: `T0.in/1`* | S-R02, S-R06 |
 | 2 | `R01.era/2`, `R01.motion/1`, `R03.in`, `R04.c1/2`, `R04.c3/2`, `R04.c3j/2`, `R04.c4w`, `R04.c5`, `R04.c5g`, `R04.c6/2`, `R07.ch`, `R08.in/2` | `R01.era/2`: `R01.era/1`, `R04.c6/1`; `R01.motion/1`: `R01.era/1`, `R04.c3/1`; `R03.in`: `R08.in/1`; `R04.c1/2`: `R01.era/1`, `R01.readers`, `R04.c1/1`; `R04.c3/2`: `R04.c3/1`, `R08.in/1`; `R04.c3j/2`: `R04.c3j/1`; `R04.c4w`: `R04.c4/1`; `R04.c5`: `R04.c3/1`, `T0.mb`; `R04.c5g`: `T0.mb`; `R04.c6/2`: `R04.c6/1`, `R08.in/1`; `R07.ch`: `R01.era/1`; `R08.in/2`: `R08.in/1` | S-R03, S-R08 |
 | 3 | `R01.era/3`, `R01.motion/2`, `R04.c2d/2`, `R04.c3/3`, `R04.c4/2` | `R01.era/3`: `R01.era/2`, `R01.readers`, `R04.c3/2`; `R01.motion/2`: `R01.era/2`, `R01.motion/1`, `R04.c3/2`; `R04.c2d/2`: `R04.c2d/1`, `R04.c5`; `R04.c3/3`: `R04.c3/2`, `R08.in/2`; `R04.c4/2`: `R04.c4/1`, `R04.c6/1`, B19.68 (`49666ded`) | S-R01, S-R04, S-R07 |
 | after wave 3 | — | — | S-R05's close commit (last), then THE COUNT |
@@ -705,7 +703,7 @@ Landed by the adopting commit (§12 item 1). ED blocks of ten from each lane's `
 | R01.readers | WR | WR-0026..0035 | H-1121..1140 | | R04.c6 | SE | SE-0066..0075 | H-1341..1360 |
 | R01.era | WR | WR-0066..0075 | H-1581..1600 | | R04.c7 | FI | FI-0016..0025 | H-1361..1380 |
 | R01.motion | WR | WR-0036..0045 | H-1141..1160 | | R05.thread | WR | WR-0046..0055 (reserved, unused while HELD) | H-1381..1400 (reserved) |
-| R02.ch | IN | IN-0422..0431 | H-1161..1180 | | R05.del | IN | IN-0452..0461 | H-1401..1420 |
+| R05.del | IN | IN-0452..0461 | H-1401..1420 | | | | | |
 | R03.in | IN | IN-0432..0441 | H-1181..1200 | | R06.ch | IN | IN-0462..0471 | H-1421..1440 |
 | R04.c1 | GO | GO-0011..0020 | H-1201..1220 | | R07.ch | IN | IN-0472..0481 | H-1441..1460 |
 | R04.c1g | GO | GO-0021..0030 | none (other repository) | | R07.fi | FI | FI-0026..0035 | H-1461..1480 |

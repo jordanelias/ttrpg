@@ -306,14 +306,13 @@ rows:
         expects: "seeds 0-2 differ after a common prefix; the same seed twice is one sequence"
         holds: "yes"
         reading:
-          tree: "caacde342474d73311a799a12194e9b514fc6fa1"
-          date: "2026-11-21"
+          tree: "14b4c028e385ab4cfa8eb6e49ae48f15cb3678fa (main b0266f15, S-R02 close)"
+          date: "2026-12-17"
           seed: "0, 1, 2"
           seasons: 1
-          line: "4 passed, 8 deselected in 64.76s (0:01:04)"
+          line: "4 passed, 9 deselected in 377.11s (0:06:17)  [python 3.13, PYTHONHASHSEED=0]"
           control: >-
-            `test_r02_control_one_seed_played_twice_is_one_sequence` (seed 0 twice at the shipped fixtures reads one sequence) is one of the four and passed;
-            read on the code tree of `072d6f921` (B09.21); B09.99 edits test pin literals and this file only
+            `test_r02_control_one_seed_played_twice_is_one_sequence` (seed 0 twice at the shipped fixtures reads one sequence) is one of the four and passed
           does_not_show: >-
             the played sequence parts when observation deposits are cut (T3 row 2); the fork-and-follow test shows divergence in both arms
             and attributes nothing to the deposit channel
@@ -325,20 +324,20 @@ rows:
         expects: "`R-02.b  differing at a later (season, round): <m>`, m at least 1"
         holds: "yes"
         reading:
-          tree: "399e10f143c927a7ce2f492dc216eeaeec13ad7e (B21d-fa-arc after B21d.09's revert; game code b3ef95215's), read with B21d.99's record edits in the working tree; the base reading on a clean `git archive fa040e476` extract"
-          date: "2026-11-28"
-          seed: "0 (`storybar --remove --base-seed 0 --seasons 2`, `PYTHONHASHSEED=0`)"
+          tree: "14b4c028e385ab4cfa8eb6e49ae48f15cb3678fa (main b0266f15; storybar.py as #753 lands it: see `does_not_show`)"
+          date: "2026-12-17"
+          seed: "0, 1, 2 (`PYTHONHASHSEED=0`, python 3.13)"
           seasons: 2
           line: |-
-            R-02.b  differing at a later (season, round): 95   (both trees; removed p_npc_086; base acts 1334 @fa040e476, 1329 after B21d.05 and .06)
-            removal end hashes DIFFER to the unperturbed on both trees (base c89c84d9403f3bab6a2bdf32c572f359; this tree 499b6242948e68d7b0d0dca262b42e3d); B21d.05 moved the unperturbed run's end hash (base 21131a5212a248d3328ca74862e43603 -> 87680a9897a900422bd495b47476c324)
+            R-02.b  differing at a later (season, round): 102   (seed 0; removed p_npc_020, 18 persons affected, acts 754)
+            R-02.b  differing at a later (season, round): 87    (seed 1; removed p_npc_020, 13 persons affected, acts 724)
+            R-02.b  differing at a later (season, round): 63    (seed 2; removed p_npc_036, 8 persons affected, acts 732)
           control: >-
-            both trees: the `[control: drive with no wrapper]` end hash EQUAL to the unperturbed, the `[replay]` arm differing 0 (a replay that parts would void m), the base world hash before = after (unmutated);
-            the removal changed 95 acts of 16 persons at (season, lap) from (0, 2) to (1, 4) on both trees, the same distribution, so B21d.05 left this reading's m and its spread equal while it moved the run
-            (the draw-seed arm differs 2119 -> 2112); the previous close's reading (@caacde3, B09) read seed 0 m 307, seeds 1 and 2 m 318 and 1385: the fall to 95 at the same seed is between that tree and fa040e476, and is not attributed here
+            at every seed the `[control: drive with no wrapper]` end hash is EQUAL to the unperturbed, the `[replay]` arm differs 0 with fired=0, the base world hash before = after,
+            and the removal's end hash DIFFERS to the unperturbed (draw-seed arm 854 / 855 / 847 differing, for scale)
           does_not_show: >-
-            seeds 1 and 2 (one seed read of the three the conjunct names); that B21d.05's duty weight is a decision that affects a later decision (m is a removal's differing acts, not a trace through a duty);
-            one removed person; m counts differing acts after the removal and does not say the removed choice caused each one; the `holds` verdict stays as written
+            the command exits 1 on b0266f15 as it stood (KeyError in `_removal_run`, an `mil_*` create_record no chooser returned); this reading skipped such acts, #753 stamps them at (-1, -1), and neither is a later act; that the removed choice CAUSED each differing act: m counts acts that differ after the removal, not acts caused by it (plan v16 H061); it read 95 (seed 0, 2026-11-28),
+            550 and 513 on earlier trees, 102 / 87 / 63 here, and the readings are not comparable across trees; the command's own `R-01.c` line and this one are the same count
     blocks: []
     # spent/removed ids (v9 `_part2`, `blocks:` traces): W-F spent (A-12, IN-18 G1); H-111 is FI-01's deposit half
 
