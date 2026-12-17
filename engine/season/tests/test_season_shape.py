@@ -6615,6 +6615,9 @@ def test_wa_an_empty_ledger_is_unknown_for_every_form_and_the_candidate_still_fo
     # derivation of the operands sits him in a seat and reads `p_mid` as sworn (the verdicts are still read off `empty`, so the ledger arm is unchanged).
     p0.tenures.append(Tenure("t_wa_seat", p0.id, "off_wa", "hold", since=0))
     p0.ledger.append(Claim("c_wa_sworn", p0.id, "p_mid", "duty.taken", True, 0, "firsthand", 100, "own"))
+    # B11F1.09: `transfer`'s `from` is a rung his OWN ledger holds a positive `stores:<kind>` claim of, so a person with no such claim forms no `transfer` Candidate at all. This
+    # derivation therefore holds the one stock claim about his hearth (`containing_rung_of`), and the verdicts below are still read off `empty`, so the arm still observes an empty ledger.
+    p0.ledger.append(Claim("c_wa_stock", p0.id, "Hh", "stores:grain", 5, 0, "firsthand", 100, "own"))
     forms, checked = set(), 0
     for verb, row in sorted(VERB_TABLE.items()):
         if row.requires_typed is None:
@@ -6730,9 +6733,10 @@ def test_wa_a_planted_claim_removes_transfer_and_a_larger_one_leaves_it():
     def offered():
         return {(c.verb, c.subject) for c in decision.opening_set(p, v, q, w.fixtures)}
 
-    base = offered()
-    assert ("transfer", "S") in base, (
-        "`transfer x S` was never offered, so removing it proves nothing")
+    # B11F1.09: `transfer`'s `from` is a rung his OWN ledger holds a positive `stores:<kind>` claim of, so with NO claim it forms no Candidate (not one the fold refuses). The
+    # un-contradicted baseline is therefore a person who believes the hearth holds some grain (8), and the control below is what that baseline adds over the empty ledger.
+    unplanted = offered()
+    assert ("transfer", "S") not in unplanted, "a person holding no `stores:` claim was offered `transfer` -- B11F1.09's stock gate is gone"
 
     def plant(value):
         p.ledger.clear()
@@ -6750,6 +6754,12 @@ def test_wa_a_planted_claim_removes_transfer_and_a_larger_one_leaves_it():
                                 "firsthand", 100, "own"))
         return offered()
 
+    base = plant(8)
+    assert ("transfer", "S") in base, (
+        "`transfer x S` was never offered to a person who believes the hearth holds grain, so removing it proves nothing")
+    assert base - unplanted == {("transfer", "S"), ("utter", "Hh")}, (
+        f"the baseline claim added {sorted(base - unplanted)}: the stock claim should add `transfer x S` (the gate) and `utter x Hh` (a held claim to say) and nothing else")
+
     empty_granary = plant(0)
     assert ("transfer", "S") not in empty_granary, (
         "a person who believes the hearth holds NO grain still offered themselves `transfer`. "
@@ -6766,10 +6776,10 @@ def test_wa_a_planted_claim_removes_transfer_and_a_larger_one_leaves_it():
         "a person who believes the hearth holds NINE grain was denied `transfer`. The filter "
         "fires on the PRESENCE of a claim rather than on its contradicting the requirement, "
         "which is the control this arm exists to run")
-    # B25.06 (S2B §1): AND `utter x Hh` JOINS, BY CONSTRUCTION -- `utter`'s typed cell is `own_ledger` of `subject` (named `holds`), so the planted claim on `Hh` is
-    # something he holds and can say (`said`), where the base ledger held none on it. It is the one row whose cell reads the plant as a held claim, not its value.
-    assert full_granary == base | {("utter", "Hh")}, (
-        f"a satisfying claim changed the option set beyond the held claim's utterance: {sorted(full_granary ^ (base | {('utter', 'Hh')}))}")
+    # B25.06 (S2B §1): `utter x Hh` joins WITH A HELD CLAIM, BY CONSTRUCTION -- `utter`'s typed cell is `own_ledger` of `subject` (named `holds`), so a planted claim on `Hh` is
+    # something he holds and can say (`said`). It is in the baseline above and the one row whose cell reads the plant as a held claim, not its value; a satisfying claim of ANY value leaves the set as the baseline.
+    assert full_granary == base, (
+        f"a satisfying claim changed the option set against the baseline claim: {sorted(full_granary ^ base)}")
 
 
 def test_wa_the_fold_and_the_person_read_the_same_cell_with_opposite_polarities():
@@ -6955,6 +6965,8 @@ def test_wc_the_amount_sweep_runs_all_three_points_and_zero_spends_nothing():
         fx = DEFAULT_FIXTURES.sweep("default_transfer_amount", amount)
         w = P.tiny_world(fx)
         p = w.persons["p_low"]
+        # B11F1.09: `transfer`'s `from` needs a positive `stores:<kind>` claim of his own about his hearth, so he holds the one the world makes true (the hearth's grain), the sweep varying only the amount.
+        p.ledger.append(Claim("c_wc_sweep_stock", p.id, "Hh", "stores:grain", w.rungs["Hh"].stores["grain"], 0, "firsthand", 100, "own"))
         q = Question("q:wc_sweep", "need", ("S",), classes=(("S", "Needy"),))      # B12c.12: `transfer` forms on a `Needy`-classed referent
         v = View(p.id, [], w.fixtures.get("view_k"), q)
         c = next((c for c in decision.opening_set(p, v, q, w.fixtures) if c.verb == "transfer"),
@@ -7049,6 +7061,10 @@ def test_wc_the_store_kind_sweep_runs_all_three_arms_and_an_unstocked_kind_refus
         # `coin` would both refuse and the sweep would have two arms wearing three names.
         w.rungs["Hh"].stores = dict(w.rungs["Hh"].stores or {}, salt=5)
         p = w.persons["p_low"]
+        # B11F1.09: `transfer`'s `from` needs a positive `stores:<kind>` claim of his own about his hearth for the kind the act carries. He holds one per kind the sweep names; `coin` is a BELIEF
+        # the world does not bear out (no rung holds it), which is §F1's worked case -- a person who wrongly believes the granary stocked forms the Candidate and the fold refuses it.
+        for i, (k, n) in enumerate((("grain", 8), ("salt", 5), ("coin", 1))):
+            p.ledger.append(Claim(f"c_wc_kind_stock{i}", p.id, "Hh", f"stores:{k}", n, 0, "firsthand", 100, "own"))
         q = Question("q:wc_kind_sweep", "need", ("S",), classes=(("S", "Needy"),))      # B12c.12: `transfer` forms on a `Needy`-classed referent
         v = View(p.id, [], w.fixtures.get("view_k"), q)
         c = next((c for c in decision.opening_set(p, v, q, w.fixtures) if c.verb == "transfer"),
@@ -7121,6 +7137,8 @@ def test_wc_a_candidate_declines_when_its_hearth_cannot_be_derived():
     set, and this goes RED on the first assertion. Unmutated it is GREEN."""
     w = P.tiny_world()
     p = w.persons["p_low"]
+    # B11F1.09: `transfer`'s `from` needs a positive `stores:<kind>` claim of his own about his hearth, so he holds one; the decline below is then the containment's, not the missing stock claim's.
+    p.ledger.append(Claim("c_wc_decline_stock", p.id, "Hh", "stores:grain", 8, 0, "firsthand", 100, "own"))
     q = Question("q:wc_decline", "need", ("S",), classes=(("S", "Needy"),))      # B12c.12: `transfer` forms on a `Needy`-classed referent
     v = View(p.id, [], w.fixtures.get("view_k"), q)
     base = {(c.verb, c.subject) for c in decision.opening_set(p, v, q, w.fixtures)}
@@ -7719,11 +7737,22 @@ def _wb_world(mode: str, grain: int = 0):
     return w
 
 
+def _wb_hold_stock(w, value: int = 8, actor: str = "p_low") -> str:
+    """B11F1.09: `transfer`'s `from` is a rung the giver's OWN ledger holds a positive `stores:<kind>` claim of, so a person holding none forms no `transfer` operands at all. This gives `actor` the one belief
+    that gate reads -- `Hh` holds `value` grain -- as an OLD, low-confidence claim (`when=-1`, 50), so a claim the WITNESS barrier deposits later is the newer read of the same cell and no tie falls to append
+    order. It is a belief, not the world: the world's granary is whatever `_wb_world` set. Returns its id, so a test that counts the claims the LOOP deposited can leave this one out."""
+    cid = f"c_wb_stock_{actor}"
+    w.persons[actor].ledger.append(Claim(cid, actor, "Hh", "stores:grain", value, -1, "firsthand", 50, "own"))
+    return cid
+
+
 def _wb_fold_one(w, verb="transfer", actor="p_low", subject="S"):
     """One act through the fold, WITNESSED. Returns `(driver, events)`."""
     p = w.persons[actor]
     row = VERB_TABLE[verb]
     q = Question("q:wb", "need", (subject,), "prop")
+    if verb == "transfer" and not any(c.predicate == "stores:grain" for c in p.ledger):
+        _wb_hold_stock(w, 8, actor)
     ops = operands_for(p, row, q, subject, w.fixtures)
     assert ops is not None, f"{verb} formed no operands — the fixture changed, not the item"
     d = SeasonDriver(w)
@@ -7786,6 +7815,7 @@ def test_wb_the_fold_attaches_the_verdicts_reads_to_every_event_the_act_emits():
     p3, d3 = w3.persons["p_low"], SeasonDriver(w3)
     w3.step = Step.RESOLVE
     q3 = Question("q:wb3", "need", ("S",), "prop")
+    _wb_hold_stock(w3)
     typed_ops = operands_for(p3, VERB_TABLE["transfer"], q3, "S", w3.fixtures)
     typed = d3._fold(w3, mint_token(w3, WriteClass.ACTS), Act(id="wb_pre", actor="p_low", verb="transfer",
                                payload=dict(typed_ops)))
@@ -7851,11 +7881,13 @@ def test_wb_a_refusals_reads_land_as_a_claim_that_contradicts_and_the_candidate_
     w = _wb_world("actor", grain=0)
     p, row = w.persons["p_low"], VERB_TABLE["transfer"]
     q = Question("q:wb", "need", ("S",), "prop", classes=(("S", "Needy"), ("S", "Market")))      # B12c.12: `transfer` forms on a `Needy`-classed referent; B12c.14: `exchange` on a `Market`
+    # B11F1.09: he holds a stale belief that `Hh` has grain (the world's is empty), the one claim `transfer`'s `from` needs to form; it is the old read the refusal's deposit supersedes.
+    stale = _wb_hold_stock(w)
     ops = operands_for(p, row, q, "S", w.fixtures)
 
-    # ---- CONTROL: nothing in the ledger, so nothing is contradicted.
+    # ---- CONTROL: nothing in the ledger contradicts, so nothing is contradicted (the stale belief satisfies `8 >= 1`).
     assert not belief_contradicts(p, row, "S", ops), (
-        "a person holding no claim about `Hh` was treated as knowing `transfer` fails — §F1's "
+        "a person holding a satisfying claim about `Hh` was treated as knowing `transfer` fails — §F1's "
         "asymmetry is gone and this test can no longer observe what it is for")
     w.step = Step.DELIBERATE
     before = decision.opening_set(p, decision.assemble(p, q, w.fixtures.get("view_k")), q,
@@ -7867,9 +7899,9 @@ def test_wb_a_refusals_reads_land_as_a_claim_that_contradicts_and_the_candidate_
     # ---- THE LOOP: fold, refuse, witness.
     _d, evs, _o, _r, _q = _wb_fold_one(w)
     assert evs[0].kind == "transfer.refused", evs[0].kind
-    landed = [c for c in p.ledger if c.predicate == "stores:grain"]
+    landed = [c for c in p.ledger if c.predicate == "stores:grain" and c.id != stale]
     assert len(landed) == 1, (
-        f"{len(landed)} `stores:grain` claim(s) in the actor's ledger; expected exactly one. "
+        f"{len(landed)} `stores:grain` claim(s) landed in the actor's ledger; expected exactly one. "
         f"Ledger: {[(c.subject, c.predicate, c.value) for c in p.ledger]}")
     assert (landed[0].subject, landed[0].value) == ("Hh", 0), landed[0]
     assert landed[0].holder == p.id and landed[0].visibility == "own", landed[0]
@@ -8139,6 +8171,7 @@ def test_wb_two_reads_of_one_cell_in_one_barrier_deposit_exactly_one_claim():
     w = _wb_world("actor", grain=8)
     p, row = w.persons["p_low"], VERB_TABLE["transfer"]
     q = Question("q:wb", "need", ("S",), "prop")
+    stale = _wb_hold_stock(w)      # B11F1.09: the claim `transfer`'s `from` needs to form; the count below leaves it out and counts only what the barrier deposited
     ops = operands_for(p, row, q, "S", w.fixtures)
     d = SeasonDriver(w)
     w.step = Step.RESOLVE
@@ -8160,7 +8193,7 @@ def test_wb_two_reads_of_one_cell_in_one_barrier_deposit_exactly_one_claim():
     w.step = Step.WITNESS
     d.witness(mint_token(d.w, WriteClass.INTERIOR), evs)
     landed = [(c.subject, c.predicate, c.value, c.when, c.confidence) for c in p.ledger
-              if c.predicate == "stores:grain"]
+              if c.predicate == "stores:grain" and c.id != stale]
     assert len(landed) == 1, (
         f"{len(landed)} `stores:grain` claims landed in one barrier: {landed}. They tie on "
         "`(when, confidence)`, so `LedgerReader`'s strict `>` resolves them by APPEND ORDER — "
