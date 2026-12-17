@@ -2,7 +2,7 @@
 (`decision/options.py::opening_set` on the hungry town `harness/scarce.py::governed` builds, its populace made a named person who forms `interview`, `train` and `utter`,
 the rows contested against their subject).
 
-With the switch on, a person whose own `body` is at or under `band_floors.body.withdrawal_only` forms no row `VerbRow.contested_against_subject` holds for; every other row he
+With the switch on, a person whose own `body` is strictly under `band_floors.body.withdrawal_only` forms no row `VerbRow.contested_against_subject` holds for; every other row he
 formed, he still forms, and above the floor he forms what he forms with the switch off (the control and the revert).
 """
 from __future__ import annotations
@@ -16,7 +16,7 @@ from ..queries import world_q
 from .test_cohort_moves import _town
 
 _ON, _OFF = DEFAULT_FIXTURES.sweep("body_band_offers", True), DEFAULT_FIXTURES.sweep("body_band_offers", False)
-_BODIES = (1000, 800, 500, 101, 100, 50, 1)     # the seven levels: the three upper floors' neighbourhood, one above the lowest floor, at it, and two under it
+_BODIES = (1000, 800, 500, 101, 100, 50, 1)     # the seven levels: the three upper floors' neighbourhood, one above the lowest floor, at it (still offered: a body at the floor is in the band), and two under it
 
 
 def _offered(w, body) -> set:
@@ -34,6 +34,6 @@ def test_the_lowest_body_band_offers_no_contest_he_would_start():
         before, after = _offered(off, body), _offered(on, body)
         contests = {pair for pair in before if VERB_TABLE[pair[0]].contested_against_subject()}
         assert contests and before - contests, f"control failed -- at body {body} he forms no contest, or nothing besides one"
-        assert after == (before - contests if body <= floor else before), (body, sorted(after ^ before))
+        assert after == (before - contests if body < floor else before), (body, sorted(after ^ before))
         checked += 1
     assert checked >= 7

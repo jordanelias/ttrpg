@@ -400,10 +400,11 @@ def r_strife(r: Run) -> dict:
 
 
 def r_strands(r: Run) -> dict:
-    """Strands: live, concluded, and those with two parties or more."""
+    """Strands: live, ended (concluded or lapsed: `strand_ended`, B51.05's one predicate), and those with two parties or more."""
     flows = world_q.flows_in(r.w, ST.terminal_for(r.w))
-    done = sum(world_q.concluded(r.w, s) for s in flows.strands)
-    return {'strands.live': len(flows.strands) - done, 'strands.concluded': done,
+    known = world_q.lazy_known(r.w)
+    done = sum(world_q.strand_ended(r.w, s, known) for s in flows.strands)
+    return {'strands.live': len(flows.strands) - done, 'strands.ended': done,
             'strands.two_party': sum(len(s.parties) >= 2 for s in flows.strands)}
 
 
@@ -414,7 +415,7 @@ def r_parties(r: Run) -> dict:
 
 
 def r_seats(r: Run) -> dict:
-    """Seat-change rate: seats held, after the run, by someone who did not hold them at the build, of all seats (a hold's `since` cannot tell: a season-1 hold and a seeded one both read tick 0)."""
+    """Seat-change rate: seats with a hold tenure, after the run, held by someone who did not hold them at the build (a closed tenure counts), of all seats (a hold's `since` cannot tell: a season-1 hold and a seeded one both read tick 0)."""
     w = r.w
     held_at_build = {(t.object, t.subject) for t in r.built_holds}
     changed = {t.object for t in w.tenures if t.kind == 'hold' and t.object in w.offices and (t.object, t.subject) not in held_at_build}
