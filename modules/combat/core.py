@@ -107,7 +107,7 @@ def ob_from_defender(defender, cfg):
 
 def resolve(pool, net_sigma, rng, ob):
     """Canonical mu-shift resolution (sigma_leverage_handoff §1): the sigma-leverage boosts the ROLL
-    (boost = eff_sigma*sigma_N = soft_cap(net_sigma)*sigma_n(pool)), it does NOT shift the Ob.
+    (boost = soft_cap(net_sigma)*sigma_n(pool)), it does NOT shift the Ob.
     SL.eff_ob is display-only per its own docstring; resolving via the floored Ob-shift distorted the degree
     bands (overwhelming trivialised by the Ob-floor).
     `ob`: the RULED Ob-from-defender value (Jordan 2026-08-15) — callers pass `ob_from_defender(defender, cfg)`.

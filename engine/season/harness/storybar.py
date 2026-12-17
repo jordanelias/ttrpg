@@ -1323,15 +1323,15 @@ def _swapped(own, new):
 @contextmanager
 def _ladder_pinned(band: str):
     """The ladder (`dice_engine.degree_from_net`) read as `band` for a `_Drawn` net (a net built from a `_PinnedDraw`/`Draw.normal` the caller marked) and as the owner does for any other number; swapped by `_swapped`.
-    The pinned function calls the owner first, so a context the owner refuses is refused as before. `ValueError` for a `band` that is no label of `DEGREE_LABEL`."""
+    The pinned function calls the owner first, so a call the owner refuses is refused as before. `ValueError` for a `band` that is no label of `DEGREE_LABEL`."""
     from engine.dice_engine import dice_engine as DE
     to = next((m for m, label in DE.DEGREE_LABEL.items() if label == band), None)
     if to is None:
         raise ValueError(f"no band {band!r}; the ladder's bands are {tuple(DE.DEGREE_LABEL.values())}")
     own = DE.degree_from_net
 
-    def pinned_ladder(net, ob, extension=None, **context):
-        read = own(net, ob, extension, **context)
+    def pinned_ladder(net, ob):
+        read = own(net, ob)
         return to if isinstance(net, _Drawn) else read
     with _swapped(own, pinned_ladder):
         yield

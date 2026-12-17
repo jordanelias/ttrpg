@@ -22,7 +22,7 @@ TWO KINDS OF TEST LIVE HERE, AND THE DISTINCTION IS THE POINT:
    a skip, and there is no numpy dependency left. It also lets engine/ travel on its own
    (fork plan of record §5: the fork carries engine/ and LEAVES audit/ and tests/).
 
-2. PROPERTY / IDENTITY tests that need no oracle -- aliases, formula identities,
+2. PROPERTY / IDENTITY tests that need no oracle -- formula identities,
    saturation, monotonicity, floors, determinism. These assert things the reference
    implementations also satisfy but which are true of the port independently.
 
@@ -47,61 +47,6 @@ if _REPO_ROOT not in sys.path:
 
 from engine.dice_engine import sigma_leverage as SL  # noqa: E402
 from engine.dice_engine import draw
-from engine.dice_engine.dice_engine import BandExtension  # noqa: E402
-
-# ED-SC-0032: `degree` and the de-saturation bar MOVED out of the engine into the subsystem
-# that owned them. That subsystem (the SC05 kernel's `degree_extension.py`) is retired and the
-# game reaches the ladder through the owner's `degree_from_net` alone, so the pool-aware rule
-# below is a TEST-LOCAL `BandExtension` double: it is what the seam's contract is exercised
-# against (the one declared context key `pool`, and a bar that may only demote Overwhelming).
-# `CD` keeps the name the tests below were written against; it is this double, not a module.
-_OVERWHELM_SIGMA = 0.85
-
-
-def _overwhelm_bar(pool):
-    return SL.MU_PER_DIE * pool + _OVERWHELM_SIGMA * SL.SD_PER_DIE * math.sqrt(max(1, pool))
-
-
-class _PoolDesaturation(BandExtension):
-    name = "test:pool-desaturation"
-    context_keys = ("pool",)
-
-    def may_overwhelm(self, net, ob, pool=None, **context):
-        return True if pool is None else net >= _overwhelm_bar(pool)
-
-
-_EXTENSION = _PoolDesaturation()
-
-
-def _owner_overwhelming_margin():
-    """The owner's Overwhelming margin, read off the owner's ladder rather than typed."""
-    from engine.dice_engine.dice_engine import Degree, degree_from_net
-    return next(m / 4 for m in range(0, 41)
-                if degree_from_net(m / 4, 0.0) is Degree.OVERWHELMING)
-
-
-def _crossover_pool(ob):
-    """Smallest integer pool at which the double can demote, for this `ob`; None if never."""
-    owner_bar = ob + _owner_overwhelming_margin()
-    if owner_bar < 0:
-        return 1
-    for pool in range(1, math.ceil(owner_bar / SL.MU_PER_DIE) + 2):
-        if _overwhelm_bar(pool) > owner_bar:
-            return pool
-    return None
-
-
-def _degree(net, ob, pool=None):
-    from engine.dice_engine.dice_engine import DEGREE_ORDINAL, degree_from_net
-    return DEGREE_ORDINAL[degree_from_net(net, ob, extension=_EXTENSION, pool=pool)]
-
-
-class CD:                                           # the names the tests below read
-    OVERWHELM_SIGMA = _OVERWHELM_SIGMA
-    degree = staticmethod(_degree)
-    overwhelm_bar = staticmethod(_overwhelm_bar)
-    owner_overwhelming_margin = staticmethod(_owner_overwhelming_margin)
-    crossover_pool = staticmethod(_crossover_pool)
 
 # ---------------------------------------------------------------------------
 # Golden table — the parity oracle, committed as data.
@@ -143,19 +88,17 @@ _SUPERSEDED_TN_ROWS = [r for r in _ROWS if _row_tn(r) not in (None, 7)]
 #
 # The table's 255 `degree` rows were generated from the groundup oracle's own private ladder,
 # which `sigma_leverage.degree` re-implemented. That ladder was retired 2026-08-27: the bands
-# are now `dice_engine.degree_from_net`'s (Jordan's 2026-08-14 ruling), with one declared
-# extension that may only demote Overwhelming to Success.
+# are now `dice_engine.degree_from_net`'s (Jordan's 2026-08-14 ruling), and the pool-aware
+# de-saturation bar those rows also encode left with the retired contest kernel (B24.33).
 #
-# 47 of the 255 rows record cells the ruling MOVED; the other 208 still agree. Splitting the
-# rows by whether they happen to agree would be exactly the WRONG partition — it keeps a subset
-# chosen BY the current implementation's answers, which is a table that agrees with the code by
-# construction and proves nothing. So the whole function leaves the parity arm, on the honest
-# ground that the oracle behind those rows is superseded, and its coverage is replaced by
-# `TestPoolAwareDegree::test_bands_are_the_owners`, which checks ~4,900 cells against the owner
-# rather than 255 against a retired oracle.
+# Splitting the rows by whether they happen to agree with the current ladder would be exactly
+# the WRONG partition — it keeps a subset chosen BY the current implementation's answers, which
+# is a table that agrees with the code by construction and proves nothing. So the whole function
+# leaves the parity arm, on the honest ground that the oracle behind those rows is superseded;
+# the ladder's ruled cells are pinned by `TestDegreeLadder` below.
 #
 # THE TABLE IS NOT REGENERATED — same rule as the TN partition above. The rows stay as committed
-# historical record, and the inversion below turns them into a positive assertion.
+# historical record.
 _LIVE_ROWS = [r for r in _LIVE_ROWS if r["fn"] != "degree"]
 _PRE_RULING_DEGREE_ROWS = [r for r in _ROWS if r["fn"] == "degree"]
 
@@ -216,10 +159,9 @@ def test_golden_table_is_not_vacuous():
     by_oracle = Counter(r["oracle"] for r in _LIVE_ROWS)
     # m1's floor dropped 1400 -> 731 when the TN 6/8 rows left the live set (ED-IN-0196).
     # groundup dropped 259 -> 4 when the 255 `degree` rows left it (ED-SC-0031). Stated rather
-    # than quietly lowered: that arm is now four `level` rows plus inverted coverage. The
-    # replacement for the 255 is TestPoolAwareDegree::test_bands_are_the_owners — a stronger
-    # claim over a wider domain — but it lives in this file, not in the table, so this floor
-    # must not pretend the table still carries them.
+    # than quietly lowered: that arm is now four `level` rows. The ladder's own cells are pinned
+    # by TestDegreeLadder in this file, not in the table, so this floor must not pretend the
+    # table still carries them.
     assert by_oracle["m1"] >= 731, by_oracle
     assert by_oracle["groundup"] >= 4, by_oracle
     assert len(_PRE_RULING_DEGREE_ROWS) == 255, len(_PRE_RULING_DEGREE_ROWS)
@@ -257,63 +199,12 @@ def test_a_superseded_TN_is_refused_not_silently_answered(tn):
         _call(row["fn"], row["args"])
 
 
-def test_the_superseded_degree_rows_are_the_pre_ruling_ladder():
-    """The degree inversion. These 255 rows are not deleted — they are re-read as history.
-
-    The claim asserted here is what the partition above says out loud: the rows record the
-    PRE-RULING ladder, so a specific, enumerated subset of them must now DISAGREE with the port,
-    and the rest must still agree because the two ladders genuinely coincide there. Pinning the
-    disagreement count is what makes this an assertion rather than a shrug: if a future change
-    re-broadens `sigma_leverage.degree` back toward the old private bands, the count falls and
-    this fails, which a deletion of the rows could never catch.
-
-    The 47 moved cells are the ruling's own three boundary changes: `net == ob` Success -> Partial,
-    `0 < net < ob` Partial -> Failure, and the retired pool-less `net >= 2*ob` Overwhelming bar.
-    """
-    moved = [r for r in _PRE_RULING_DEGREE_ROWS if CD.degree(*r["args"]) != r["want"]]
-    kept = [r for r in _PRE_RULING_DEGREE_ROWS if CD.degree(*r["args"]) == r["want"]]
-
-    # ⚠ THE SET, NOT THE COUNT. An earlier draft asserted `len(moved) == 47`, which is invariant
-    # under any change that makes one kept row disagree while making one moved row agree — the
-    # rows it replaced were POINTWISE, so a cardinality pin was strictly weaker on exactly the
-    # domain it was standing in for. The `ob` here is `args[1]`, and the three obs the generator
-    # sweeps land 9 / 15 / 23 disagreements respectively.
-    by_ob = {}
-    for r in moved:
-        by_ob[r["args"][1]] = by_ob.get(r["args"][1], 0) + 1
-    assert by_ob == {1.0: 9, 2.0: 15, 3.0: 23}, (
-        f"the pre-ruling disagreements are distributed as {by_ob}, expected "
-        "{1.0: 9, 2.0: 15, 3.0: 23} — the ladder has moved since ED-SC-0031 and this disposition "
-        "needs re-deriving, not re-pinning"
-    )
-    assert len(moved) == 47 and len(kept) == 208
-    # Every disagreement must be on a row the ruling's three boundary changes account for, i.e.
-    # the pre-ruling answer is one the new ladder cannot produce for that (net, ob).
-    for r in moved:
-        net, ob = r["args"][0], r["args"][1]
-        assert net > 0 and net < ob + 3, (
-            f"degree{tuple(r['args'])} disagrees but is outside the bands the ruling moved "
-            "(0 < net < ob+3) — this is a disagreement the disposition does not explain"
-        )
-    # Every moved row must move in a direction the ruling accounts for: the old ladder was more
-    # generous at every one of its three changed boundaries, so no cell may band HIGHER now.
-    for r in moved:
-        assert CD.degree(*r["args"]) < r["want"], (
-            f"degree{tuple(r['args'])} banded UP ({r['want']} -> {CD.degree(*r['args'])}); the "
-            "2026-08-14 ruling only ever tightened this surface"
-        )
-
-
 # ---------------------------------------------------------------------------
 # (2) PROPERTIES — true of the port independently of any oracle
 # ---------------------------------------------------------------------------
 
 class TestSigmaN:
-    """sigma_n(pool) — combat alias; sigma_N(pool) — contest alias."""
-
-    @pytest.mark.parametrize("pool", POOL_GRID)
-    def test_sigma_N_alias(self, pool):
-        assert SL.sigma_N(pool) == SL.sigma_n(pool), f"sigma_N != sigma_n at pool={pool}"
+    """sigma_n(pool) — the outcome-distribution width at a pool size."""
 
     @pytest.mark.parametrize("pool", POOL_GRID)
     def test_sigma_n_formula(self, pool):
@@ -328,11 +219,7 @@ class TestSigmaN:
 
 
 class TestSoftCap:
-    """soft_cap(net_sigma) — combat alias; eff_sigma(net_sigma) — contest alias."""
-
-    @pytest.mark.parametrize("ns", NET_SIGMA_GRID)
-    def test_eff_sigma_alias(self, ns):
-        assert SL.eff_sigma(ns) == SL.soft_cap(ns), f"eff_sigma != soft_cap at net_sigma={ns}"
+    """soft_cap(net_sigma) — the saturating cap on a net modifier."""
 
     @pytest.mark.parametrize("ns", NET_SIGMA_GRID)
     def test_soft_cap_formula(self, ns):
@@ -378,7 +265,7 @@ class TestNetBoost:
     @pytest.mark.parametrize("pool", POOL_GRID)
     @pytest.mark.parametrize("tn", TN_GRID)
     def test_net_boost_formula(self, pool, tn):
-        """net_boost = eff_sigma(ns)*sigma_per_die[tn]*sqrt(pool) for a mid-range ns."""
+        """net_boost = soft_cap(ns)*sigma_per_die[tn]*sqrt(pool) for a mid-range ns."""
         ns = 0.7
         _, sigma = SL.PER_DIE[tn]
         expected = SL.soft_cap(ns) * sigma * math.sqrt(max(1, pool))
@@ -407,15 +294,6 @@ class TestEffOb:
         """eff_ob never goes below OB_MIN=1 even at extreme positive net_sigma."""
         got = SL.eff_ob(1.0, pool, 100.0)
         assert got >= SL.OB_MIN, f"eff_ob below floor at pool={pool}: {got}"
-
-    @pytest.mark.parametrize("ns", [-1.0, 0.0, 0.5, 1.5, 3.0])
-    @pytest.mark.parametrize("pool", POOL_GRID)
-    def test_effective_ob_alias(self, ns, pool):
-        """effective_ob(base_ob, net_dsigma, pool) == eff_ob(base_ob, pool, net_dsigma)."""
-        base_ob = 3.0
-        assert SL.effective_ob(base_ob, ns, pool) == SL.eff_ob(base_ob, pool, ns), (
-            f"effective_ob != eff_ob at ns={ns} pool={pool}"
-        )
 
 
 class TestPSuccess:
@@ -488,157 +366,20 @@ class TestLevelsToNetSigma:
         _assert_close(a, b, "levels additive")
 
 
-class TestPoolAwareDegree:
-    """degree(net, ob, pool) — the OWNER'S ladder as an ordinal, plus one declared extension.
-
-    MIGRATED 2026-08-27 (ED-SC-0031). This class used to pin the contest surface's own private
-    bands, held against Jordan's 2026-08-14 ladder ruling. The hold is over: the bands are
-    `dice_engine.degree_from_net`'s, and the only contest-specific behaviour left is a
-    de-saturation bar that can DEMOTE Overwhelming to Success and do nothing else.
-
-    So these tests now do two different jobs and both are needed. `test_bands_are_the_owners`
-    proves there is no local re-banding at all — over a domain, not at three named points, since
-    three points is exactly what let the old private ladder look equivalent. The extension tests
-    then pin the one thing that IS local.
-    """
-
-    def test_bands_are_the_owners(self):
-        """No local re-banding anywhere on the pool-less domain, integer AND fractional.
-
-        Point-wise equality with `degree_from_net` over the whole domain is the assertion that
-        cannot be satisfied by a second ladder that happens to agree at the named cells — which
-        is how `sigma_leverage.degree` escaped the 2026-08-12 degree-vocabulary census.
-        """
-        from engine.dice_engine import dice_engine as DE
-        checked = 0
-        for ob10 in range(0, 61):          # ob 0.0 .. 6.0 in tenths
-            ob = ob10 / 10.0
-            for net4 in range(-20, 61):    # net -5.0 .. 15.0 in quarters
-                net = net4 / 4.0
-                assert CD.degree(net, ob) == DE.DEGREE_ORDINAL[DE.degree_from_net(net, ob)], (
-                    f"sigma_leverage.degree({net}, {ob}) disagrees with the owner"
-                )
-                checked += 1
-        assert checked >= 4000, f"only {checked} cells checked — the domain loop is broken"
+class TestDegreeLadder:
+    """The owner's ladder (`dice_engine.degree_from_net`) read as an ordinal at the cells the
+    2026-08-14 ruling moved (ED-SC-0031), pinned by value so the flip is explicit."""
 
     def test_the_named_ruling_cells(self):
-        """The three cells the 2026-08-14 ruling moved, pinned by value so the flip is explicit."""
-        assert CD.degree(3, 3) == 1      # margin 0 — met, not exceeded -> Partial (was 2)
-        assert CD.degree(2, 3) == 0      # margin -1 -> Failure (was 1, the old `net < ob` Partial)
-        assert CD.degree(6, 3) == 3      # margin 3 -> Overwhelming (unchanged)
-        assert CD.degree(0, 3) == 0
-        assert CD.degree(-2, 3) == 0
+        from engine.dice_engine.dice_engine import DEGREE_ORDINAL, degree_from_net
 
-    def test_the_extension_only_ever_demotes_the_top_band(self):
-        """The contest extension's declared contract, asserted as a property over the domain.
-
-        It may turn Overwhelming into Success. It may not promote, and it may not touch Failure,
-        Partial, or Success. An extension that could move a lower boundary would be the old
-        private ladder under a new name, so this is the assertion that keeps the migration real.
-        """
-        moved = 0
-        for pool in (1, 2, 4, 8, 12, 20, 30):
-            for net4 in range(-20, 81):
-                net = net4 / 4.0
-                base = CD.degree(net, 2.0)
-                ext = CD.degree(net, 2.0, pool)
-                if ext != base:
-                    assert base == 3 and ext == 2, (
-                        f"pool={pool} net={net}: extension moved {base} -> {ext}; it may only "
-                        "demote Overwhelming to Success"
-                    )
-                    moved += 1
-        assert moved > 0, "the extension never fired — this property test is vacuous"
-
-    def test_the_extension_de_saturates(self):
-        """WHY the extension exists: without it the top band saturates as pools grow.
-
-        Measured against the ACTUAL net distribution — N(mu*pool, sigma*sqrt(pool)), the
-        continuous engine's own model — not against a share of the net axis. The axis-share
-        reading is the wrong one and was tried first: it says the owner bands 92% of the range
-        Overwhelming at pool 30 while the true rate is 95%.
-
-        ⚠ THE FLATNESS ASSERTION AN EARLIER DRAFT PUT HERE WAS AN ALGEBRAIC IDENTITY AND COULD
-        NOT FAIL. Where the extension binds, `bar - mean == OVERWHELM_SIGMA*SD_PER_DIE*sqrt(pool)`
-        and `sd == SD_PER_DIE*sqrt(pool)`, so `z` is IDENTICALLY `OVERWHELM_SIGMA` and the rate is
-        `1 - Phi(0.85)` at every binding pool. Asserting those six identical floats span < 0.05
-        is `0.0 < 0.05`. That identity is the extension's actual design property, so it is
-        asserted AS an identity below — deliberately, where it can at least catch the bar losing
-        its sqrt(pool) scaling — and the falsifiable claims are stated separately.
-        """
-        def p_overwhelming(pool, ob, with_ext):
-            mean = SL.MU_PER_DIE * pool
-            sd = SL.SD_PER_DIE * math.sqrt(pool)
-            bar = ob + CD.owner_overwhelming_margin()   # the OWNER's bar, read off the owner
-            if with_ext:
-                bar = max(bar, CD.overwhelm_bar(pool))
-            return 1.0 - SL._phi((bar - mean) / sd)
-
-        # (1) FALSIFIABLE: the saturation the extension exists to prevent.
-        assert p_overwhelming(30, 2.0, with_ext=False) > 0.9, (
-            "precondition failed: the owner's ladder is supposed to saturate at high pool, and "
-            "if it no longer does then the extension has lost its reason to exist"
-        )
-        assert p_overwhelming(30, 2.0, with_ext=True) < 0.25
-
-        # (2) THE IDENTITY, asserted as one. It fails if the bar stops scaling as mu*pool +
-        # k*sigma*sqrt(pool) — e.g. a fixed offset, or sqrt dropped — which is the real way this
-        # property breaks, and which the six-float spread check could never see.
-        expected = 1.0 - SL._phi(CD.OVERWHELM_SIGMA)
-        for pool in (8, 12, 16, 20, 25, 30):
-            assert abs(p_overwhelming(pool, 2.0, with_ext=True) - expected) < 1e-12, (
-                f"pool {pool}: the extension's rate is not 1-Phi(OVERWHELM_SIGMA); the bar has "
-                "stopped tracking the pool's own mean and sigma"
-            )
-
-        # (3) FALSIFIABLE, and the claim an earlier draft got wrong: where it is inert depends on
-        # `ob`. "Pool 8" was a measurement of resolver.py's default obstacle, not a contract.
-        assert [CD.crossover_pool(ob) for ob in (1.0, 2.0, 3.0)] == [6, 8, 10]
-        for ob in (1.0, 2.0, 3.0):
-            x = CD.crossover_pool(ob)
-            for pool in range(1, x):
-                assert p_overwhelming(pool, ob, True) == p_overwhelming(pool, ob, False), (
-                    f"ob {ob}, pool {pool}: below its crossover the extension must be inert"
-                )
-            assert p_overwhelming(x, ob, True) < p_overwhelming(x, ob, False), (
-                f"ob {ob}: the extension does nothing at its own crossover pool {x}"
-            )
-
-    def test_the_extension_is_the_owner_at_every_band_but_the_top_pool_aware_too(self):
-        """The pool-AWARE domain, checked against the owner rather than against a retired oracle.
-
-        ⚠ THIS TEST EXISTS BECAUSE THE PARTITION ABOVE LOST COVERAGE THE FIRST WRITE-UP CLAIMED
-        IT HAD REPLACED. Of the 255 removed `degree` rows, 225 are pool-AWARE; the
-        `test_bands_are_the_owners` sweep passes no third argument and replaces only the 30
-        pool-less ones. Saying the removal was "replaced by ~4,900 cells" compared two different
-        domains. This is the pool-aware half: every cell must be the owner's band, EXCEPT where
-        the declared extension demotes 3 to 2, and that exception must itself be exactly
-        `net < overwhelm_bar(pool)`.
-        """
-        from engine.dice_engine import dice_engine as DE
-        demoted = checked = 0
-        for pool in (1, 2, 5, 9, 16, 22, 25, 30):
-            for ob10 in range(0, 41, 5):
-                ob = ob10 / 10.0
-                for net4 in range(-20, 4 * (2 * max(pool, 3)) + 1):
-                    net = net4 / 4.0
-                    owner = DE.DEGREE_ORDINAL[DE.degree_from_net(net, ob)]
-                    got = CD.degree(net, ob, pool)
-                    checked += 1
-                    if got == owner:
-                        continue
-                    demoted += 1
-                    assert (owner, got) == (3, 2), (
-                        f"pool={pool} ob={ob} net={net}: {owner} -> {got}, only 3 -> 2 is legal"
-                    )
-                    assert net < CD.overwhelm_bar(pool), (
-                        f"pool={pool} ob={ob} net={net} was demoted while clearing the bar"
-                    )
-        assert checked >= 9_000, f"only {checked} pool-aware cells checked"
-        assert demoted >= 100, (
-            f"only {demoted} cells demoted across the sweep — the extension is barely reachable "
-            "on this domain and the test is close to vacuous"
-        )
+        def degree(net, ob):
+            return DEGREE_ORDINAL[degree_from_net(net, ob)]
+        assert degree(3, 3) == 1      # margin 0 — met, not exceeded -> Partial (was 2)
+        assert degree(2, 3) == 0      # margin -1 -> Failure (was 1, the old `net < ob` Partial)
+        assert degree(6, 3) == 3      # margin 3 -> Overwhelming (unchanged)
+        assert degree(0, 3) == 0
+        assert degree(-2, 3) == 0
 
 
 class TestRollNetContinuous:
