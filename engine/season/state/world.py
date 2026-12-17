@@ -563,16 +563,31 @@ class Decoded(NamedTuple):
     scenario: "str | None"
 
 
+def _snapshot_frames(data: bytes) -> dict:
+    """The frames of `encode`'s bytes by name, or a raise (`decode`'s catch tells it as `malformed`): the one parse of the top frame."""
+    top, end = _decode_into(data, 0)
+    if end != len(data) or not (isinstance(top, tuple) and len(top) == 2 and top[0] == _SNAPSHOT_TAG):
+        raise _SnapshotError("not one `snapshot` frame")
+    return dict(top[1])
+
+
+def snapshot_world_seed(data: bytes) -> "int | None":
+    """The `world_seed` a snapshot holds, read off its frames and no world built, or `None` for bytes that are not one: what a reader that must pick the fixtures
+    the world was built under (`harness/scenarios.py::resume`, `Fixtures` being held only as a digest) asks first."""
+    try:
+        seed = _snapshot_frames(data)["world_seed"]
+    except (ShapeGap, ValueError, IndexError, KeyError, TypeError, AttributeError, struct.error, RecursionError):
+        return None
+    return seed if isinstance(seed, int) and not isinstance(seed, bool) else None
+
+
 def decode(data: bytes, fixtures: Fixtures = DEFAULT_FIXTURES) -> "Decoded | SnapshotRefused":
     """Rebuild a `Decoded(world, scenario)` from `encode`'s bytes under `fixtures`, the running build's. The name is returned, never looked up. A snapshot written under
     other fixtures, or one this build cannot read, comes back as a `SnapshotRefused` VALUE: nothing is raised
     for it and no world is built. Reading is by class name: a class a snapshot holds outside `carriers`
     (`epistemic.Seen`) is known only once its module is imported, so a process decodes after loading the game."""
     try:
-        top, end = _decode_into(data, 0)
-        if end != len(data) or not (isinstance(top, tuple) and len(top) == 2 and top[0] == _SNAPSHOT_TAG):
-            raise _SnapshotError("not one `snapshot` frame")
-        frames = dict(top[1])
+        frames = _snapshot_frames(data)
         want, found = fixtures_digest(fixtures), frames.get("fixtures")
         if found != want:
             return SnapshotRefused("fixtures_digest", want, str(found))

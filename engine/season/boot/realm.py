@@ -1546,6 +1546,17 @@ def draw_tension(world_seed: int, cards: tuple | None = None):
     return tensions_data.resolve(card, lambda cid, i, options: draw(cid, f"choose_one:{i}").pick(options))
 
 
+def with_tension(fixtures, tension):
+    """`fixtures` as the world that drew `tension` carries them: its `goal` rows ride them (`Fixtures tension_goals`, B47.08/H-550: never the process, `goals_data.plant` is a
+    scenario's) and its `yield_scale` rides them (`territory_yield_scale`), each by `.sweep` (the shared default is never mutated). `fixtures` itself for `None` or a card
+    with no such effect. The one owner of that step: `build_realm` applies it at the build, `harness/scenarios.py::resume` at the digest its snapshot holds."""
+    if tension is not None and tension.goals:
+        fixtures = fixtures.sweep("tension_goals", tension.goals)
+    if tension is not None and tension.yield_scale:
+        fixtures = fixtures.sweep("territory_yield_scale", tension.yield_scale)
+    return fixtures
+
+
 def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
                 goals: bool = True, goals_complete: bool = True, foreign: bool = True,
                 guards: bool = True, acquaintances: bool = True, cast_attributes: bool = True,
@@ -1643,11 +1654,7 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
         # range, so a person individuated mid-season would otherwise hold one.
         w.fixtures = w.fixtures.sweep("generated_attribute_range", None)
     tension = draw_tension(seed) if tensions else None
-    if tension is not None and tension.goals:
-        # B47.08 (H-550): the drawn rows ride THIS world's fixtures (`Fixtures tension_goals`), never the process (`goals_data.plant` is a scenario's).
-        w.fixtures = w.fixtures.sweep("tension_goals", tension.goals)
-    if tension is not None and tension.yield_scale:
-        w.fixtures = w.fixtures.sweep("territory_yield_scale", tension.yield_scale)
+    w.fixtures = with_tension(w.fixtures, tension)
 
     # -- the canonical layers -------------------------------------------------
     realm = "r_valoria"

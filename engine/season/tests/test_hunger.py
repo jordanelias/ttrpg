@@ -85,7 +85,8 @@ def test_a_saved_world_holds_the_last_barriers_shortfall_that_the_next_barrier_r
     POP.run(1, 0, w=realm)
     held = {pid: dict(kinds) for pid, kinds in realm._subsistence_shortfall.items()}
     assert held and all(held.values()), "no cohort was short: the round trip observed nothing"
-    back = decode(encode(realm), UNIFORM)             # B34.21: `decode` returns `Decoded(world, scenario)`, a refusal as a value
+    # B34.21: `decode` returns `Decoded(world, scenario)`, a refusal as a value. The fixtures are the world's OWN (`UNIFORM` plus the drawn tension's rows, B47.08).
+    back = decode(encode(realm), realm.fixtures)
     assert isinstance(getattr(back, "world", None), World), repr(back)
     assert back.world._subsistence_shortfall == held
 
