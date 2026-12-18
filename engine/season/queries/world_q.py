@@ -54,16 +54,16 @@ from ..data.rosters import (
 from ..data.rosters import clocks as clock_rows         # B21d.02: the clock rows `clock` and `clock_events_by_claim` fold
 from .clock import ClockEvent, SittingEvent, clock_fold  # B21d.02/.03: the one fold, and the two Events as they read one
 from ..data.verbs import DISPOSAL_EVENTS                 # B21d.03: the determination's kind, `determine`'s disposal
-from ..data.rosters import FABRIC_NEWS, PERSON_SIDE_TRIGGERS, TRIGGER_BANDS, band_reached, church_faction, is_season_count   # B21d.06: the bands the triggers read, and the Church
+from ..data.rosters import FABRIC_NEWS, is_season_count
 from ..data.rosters import RECORD_CLASS, record_subclass      # v12 B25.15: the qualified Record class `_stamped` stamps beside the bare one
 # v12 B32.04: the readers of an instrument -- the forms, the content key naming one, the deed kind's one verb, and the person-side sides, ground and reading.
 from ..data.instruments import INSTRUMENTS, Form  # noqa: F401  (`Form`: `instrument_of`'s return type)
 from ..data.rosters import FORM_KEY, FORM_KIND, REFERENT_CLASSES, record_qualifier
 from ..data.verbs import KIND_VERB
 from .person_q import instrument_ground, instrument_parties, kept
-from ..data.arrangements import determining_arrangement                # B21d.06: the sittings breakdown counts
+from ..data.arrangements import determining_arrangement
 from .person_q import commanded_read      # v16 S-R04.c2.01: the men a seat of his may order, as his own state names them (`errands`)
-from .person_q import DUTY_OATHS, DUTY_PROBATION, SOVEREIGN_FACTION, TIE_KIND, containing_rung_of, believed_breakdown, believed_clock   # B21d.06: the sovereign's faction; the believed folds; B12c.18: the oath's kind
+from .person_q import DUTY_OATHS, DUTY_PROBATION, SOVEREIGN_FACTION, TIE_KIND, containing_rung_of   # the sovereign's faction; B12c.18: the oath's kind
 # IN-09: the Record kinds a held document is an occasion for, derived off the verb table's rows;
 # v9 IN-49: the remit acts a seat exercises on a `Rung`-classed referent, the same way.
 # v9 IN-27: `_OPENERS_FROM_EFFECTS` is which verbs open which Tenure kind, derived off the effects
@@ -135,7 +135,7 @@ from ..state.containment import RESIDE_KIND, _refuse_two_residences, lives_in
 # the seat-authority predicates the `basis` form's stems read (`WorldReader.read`, below).
 from ..state.gate import BENCH_BASIS, CONFIRMED_BASES, PETITIONED_DISPOSALS, RECORD_DISPOSAL, SEAT_DISPOSAL, claimable_seats, may_determine, may_dismiss, may_elect, may_fill, may_revoke, purview_of, purview_reaches, scope_reaches, sits_over
 # v11 CR-25: conjuncts (i) and (iv) of a founding, asked by `founds_over` below.
-from ..state.gate import MUSTER_ACT, holdings_of, in_holdings, is_sworn_to, seat_faction, seat_on_parent_of
+from ..state.gate import MUSTER_ACT, holdings_of, in_holdings, seat_faction, seat_on_parent_of
 # ⚠ AND `sworn_to` BY THE SAME ROUTE (v9 IN-40, `H-101`): THE QUERY OF THE LIVE `oblige` EDGES SWORN
 # TO A SEAT. `purview_reaches`' oblige clause asks it, and the gate may not import this module, so
 # its one body lives in `state/gate.py`; `world_q.sworn_to is gate.sworn_to`. `establishment_of`
@@ -5450,94 +5450,6 @@ def events_by_claim(w: World) -> dict:
     return _by_claim(w, {e.id: e for e in w.log})
 
 
-def clock_claim_index(w: World) -> dict:
-    """v12 B21d.06: the barrier-scoped `{claim id: ClockEvent}` map (`clock_events_by_claim`, B21d.02's one owner of the Claim-to-Event link), built once per
-    barrier from one scan of the log, for the band triggers `questions_for` reads off each person's believed fold (barrier 2, once per person). Built only
-    when a trigger is on, so with every switch off nothing is read. It lives here and not in `queries/cache.py`, which imports this module: a function-local
-    import back would be a cycle the import-cycle test counts.
-
-    VALID FOR THE SAME REASON AND ONLY WHERE `cache.presence_index` IS: `questions_for` runs at barrier 2, after WITNESS (which discards at its entry and
-    deposits after), and nothing between writes the log; a direct caller that plants Events or claims between two asks must `w.discard_caches()`."""
-    return w.cache_at_barrier("clock_claims", lambda: clock_events_by_claim(w))
-
-
-def sitting_claim_index(w: World) -> dict:
-    """`clock_claim_index`'s sibling for the sittings breakdown counts (`sitting_events_by_claim`); same lifetime, same caveat."""
-    return w.cache_at_barrier("sitting_claims", lambda: sitting_events_by_claim(w))
-
-
-# v12 B21d.06 (CR-89 commit (3); A-47, A-103): THE BAND TRIGGERS, read world-side for the person, off HIS OWN BELIEVED folds (never `clock`, the true one).
-# Each is gated by its `Fixtures` switch (shipped off), and off nothing below is read. The two claim-to-Event maps are barrier indexes
-# (`clock_claim_index`, `sitting_claim_index`, below): `questions_for` runs at barrier 2, once per person, over one log.
-def believed_bands(w: World, p: Person) -> tuple:
-    """THE CLOCK BANDS `p` BELIEVES THE REALM STANDS IN, `((clock, band), ...)` in roster order: each band whose threshold his own believed fold
-    (`person_q.believed_clock`) is at or above (`rosters.band_reached`). Computed when asked, stored nowhere; `questions_for` stamps it on his head
-    question (`Question.bands`) while a trigger reading it person-side is on (`TRIGGER_BANDS`' person-side three)."""
-    of_claim, fx = clock_claim_index(w), w.fixtures
-    out = []
-    for name, row in clock_rows().items():
-        v = believed_clock(p, name, of_claim)
-        out.extend((name, b.name) for b in row.bands if band_reached(v, name, b.name, fx))
-    return tuple(out)
-
-
-#: v12 B21d.06: the triggers whose band a person-side term reads off `Question.bands` (`decision/choose.py`).
-
-
-def declare_occasion(w: World, p: Person) -> tuple:
-    """THE `declare` A BAND OCCASIONS (CR-89 (3), CR-91 (4), (5); A-47, A-103): `(the sovereign's creed,)` -- the `Proposition` `declare` forms on
-    (`faction_prop_id` of `person_q.SOVEREIGN_FACTION`) -- where `p` heads a faction (`head`) that is not the sovereign's and
-      * `ci_theocratic_occasion_on`: that faction is the Church (`rosters.church_faction`) and his believed CI is at the band the trigger reads; or
-      * `turmoil_vassal_war_on`: he believes the realm broken (`person_q.believed_breakdown` over `arrangements.determining_arrangement()`'s sittings),
-        the vassal head's war, occasioned WITHOUT A CLAIM (A-103: a claim is an occasion, never a gate; this is another occasion);
-    else `()`. AN OCCASION ONLY: `questions_for` stamps it on his head question and marks that question mandatory (its mark, B10.71's, was deleted at B51.04: nothing read it); whether he declares
-    is his choice, and whether the act passes is its fold's (A-47). Read-only; `()` with both switches off, nothing read."""
-    fx = w.fixtures
-    theocratic, vassal = fx.get("ci_theocratic_occasion_on"), fx.get("turmoil_vassal_war_on")
-    if not (theocratic or vassal) or SOVEREIGN_FACTION is None:
-        return ()
-    sovereign = faction_prop_id(SOVEREIGN_FACTION)
-    headed = {f for f in faction_props(w) if head(w, f) == p.id}
-    if not headed or sovereign in headed:
-        return ()
-    of_clock = clock_claim_index(w)
-    if theocratic and church_faction() in headed:
-        (name, band), = TRIGGER_BANDS["ci_theocratic_occasion_on"]
-        if band_reached(believed_clock(p, name, of_clock), name, band, fx):
-            return (sovereign,)
-    if vassal and _sworn_to_sovereign(w, p) and believed_breakdown(p, determining_arrangement(), of_clock, sitting_claim_index(w), fx):
-        return (sovereign,)
-    return ()
-
-
-def _sworn_to_sovereign(w: World, p: Person) -> bool:
-    """IS `p` A VASSAL: does he hold a live, sworn `oblige` (`gate.is_sworn_to`) to a seat of the sovereign's faction -- `faction_q.civil_war`'s test of CR-86's vassal edges, against `person_q.SOVEREIGN_FACTION`
-    (the highest head seat of the static rows); `civil_war` takes the factions of the realm-rung seats live, so the two name one sovereign on the shipped rows and can part when a realm-rung seat is founded in play (named, not ruled; both off while the switches ship off). So a head of a foreign or independent faction (the Church's) is no vassal."""
-    return any(is_sworn_to(w, p.id, o.id) for o in w.offices.values() if seat_faction(w, o.id) == faction_prop_id(SOVEREIGN_FACTION))
-
-
-def occasion_open(w: World, p: Person, ambition) -> bool:
-    """IS THE AMBITION'S QUESTION RAISED NOW (B21d.06, a goal row's `occasion: {clock, band}`): `p`'s believed fold of the clock at or above the band.
-    `True` for every goal that carries no `occasion:` (every row but the switched `nation_functions`), so Q4 is unchanged for them."""
-    goal = _goals.goal(ambition, w.fixtures)
-    if goal is None or goal.occasion is None:
-        return True
-    name, band = goal.occasion
-    return band_reached(believed_clock(p, name, clock_claim_index(w)), name, band, w.fixtures)
-
-
-def occasion_referents(w: World, p: Person, standing: list) -> tuple:
-    """THE REFERENTS OF HIS STANDING AMBITIONS WHOSE GOAL CARRIES AN `occasion:` (B21d.06), each once, in order -- stamped by `questions_for` as their own
-    class (`_stamped`, `World.class_of`), so the realm's rung of `nation_functions` is a `Rung` `convene` forms on. `standing` is the ambitions that
-    raised a question (their `occasion_open` already held). `()` where none carries one -- every shipped world."""
-    out = []
-    for pid in standing:
-        goal = _goals.goal(pid, w.fixtures)
-        if goal is not None and goal.occasion is not None:
-            out.extend(r for r in goal_referents(w, p, w.propositions[pid]) if r is not None)
-    return tuple(dict.fromkeys(out))
-
-
 def claimed_rungs(w: World, war) -> tuple:
     """THE RUNGS A WAR WAS DECLARED ON A CLAIM TO (B21b.13, CR-91 (2); [ASSUMPTION; medium; Jordan to correct]): the `value`s of the claims to a territory
     (`CLAIM_MOOD`) of the war's declaring faction (its `subject`) uttered no later than the war (`Proposition.when`) whose rung the other party (`value`) holds
@@ -8217,7 +8129,7 @@ def estates_named(w: World, p: Person) -> tuple:
 OCCASION_TERMS = (
     "vacancy", "recall", "seat", "writ", "challenge", "warrant", "record", "place", "matter", "larder", "holding", "territory",
     "own_referent", "works", "crossed", "joinable", "war_target", "inherited", "standing", "stage", "wounded", "conclusion", "flow_stake",
-    "grievance_creed", "war_field", "claim_creed", "occasion_referent", "declare", "tally", "heir",
+    "grievance_creed", "war_field", "claim_creed", "tally", "heir",
     "detainee", "dispute", "accusable", "plot_target", "founder", "enemy",
     "fabric", "resented", "needy", "upkeep", "market", "settlement", "haven",
     "complaint", "governor", "petition_held", "field", "occupied", "front",   # B23.13: the places his ledger's `march.declared` claims name where his side may fight (`fronts_known`)
@@ -8773,8 +8685,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None, flows: Opt
         # B10.71 (U5a `CHAR` §3 (a)): nor has a want he BELIEVES met (`believed_met`, his own ledger), where either reads met
         # [ASSUMPTION; medium; Jordan to correct; revert: drop `believed_met` -- the world's aim state alone gates it].
         # And a row opening `mandatory` marks the question of its last stage (`opens_mandatory`; sorted first below).
-        # v12 B21d.06: and a goal row carrying `occasion:` raises it only while he believes the clock at the band (`occasion_open`; `True` for every other row).
-        if refs and aim_state(w, p, w.propositions[pid]) != "met" and not believed_met(w, p, pid) and occasion_open(w, p, pid):
+        if refs and aim_state(w, p, w.propositions[pid]) != "met" and not believed_met(w, p, pid):
             out.append(Question(f"q:need:{pid}", "need", refs, pid, mandatory=opens_mandatory(w, p, pid)))
             standing.append(pid)
 
@@ -8922,7 +8833,6 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None, flows: Opt
     # THE RIVAL CREEDS A SEATED MUSTER-HOLDER READS BELOW INDIFFERENCE (`war_targets`), as `Proposition` -- `declare` forms on them (and `commit` and `argue`, the declared widening).
     heard_props = propositions_heard(w, p)
     founding = holdings_to_found(w, p)
-    occasion = declare_occasion(w, p)      # v12 B21d.06: the band-occasioned `declare`'s referent, `()` with both switches off
     # v14 B48.01: THE SPLICE AS NAMED TERMS, in the order it stood (`OCCASION_TERMS`): `added` is their ids concatenated, so it, and `classes`, are unchanged;
     # the pairs `(name, ids)` are what `_stamped` keeps as `Question.occasions`. Each term is read once, left to right, as the concatenation read it.
     seats = seats_named(w, p, told)      # read once: the `seat` term and `faction_seat`'s source
@@ -8956,10 +8866,6 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None, flows: Opt
              # B21b.13 (CR-91 (2); [ASSUMPTION; medium; Jordan to correct]): AND THE CREEDS OF THE FACTIONS HOLDING THE RUNGS HE HOLDS A CLAIM TO (`claim_creeds`), as
              # `Proposition` -- a held claim to a territory is `declare`'s occasion. (c)'s branch for a war declared on a claim is inside `war_fields`. REVERT: drop the term.
              ("claim_creed", claim_creeds(w, p)),
-             # v12 B21d.06 (CR-89 (3); A-47, A-103; [ASSUMPTION; medium; Jordan to correct; revert: each switch off]): AND THE REFERENTS OF HIS AMBITIONS
-             # RAISED AT A BELIEVED BAND (`occasion_referents`: `nation_functions`' realm rung, as `Rung`), AND THE SOVEREIGN'S CREED WHERE A BAND OCCASIONS HIS
-             # `declare` (`declare_occasion`, as `Proposition`) -- stamped on the head question, no longer marked. `()` with every switch off.
-             ("occasion_referent", occasion_referents(w, p, standing)), ("declare", occasion),
              ("tally", reached),
              # v14 B43.07 (c_succ BS-2; [ASSUMPTION; medium; Jordan to correct; revert: drop this term and the `heir` row of `occasion_answers`]), APPENDED LAST:
              # THE SEATS HE MAY CLAIM BY A TITLE HE HOLDS AND HAS HEARD EMPTY (`heirs_named`), as the class `World.class_of` gives each -- `succeed` forms on them already; the name is the occasion.
@@ -9133,10 +9039,7 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None, flows: Opt
     # he answers and never raises one (`Paper`'s shape).
     if out and (lead := leads_named(p)):
         out[:1] = [_stamped(out[0], (), w, (), tuple((i, "lead") for i in lead))]
-    # v12 B21d.06: AND THE BANDS HE BELIEVES THE REALM IN ride the question he answers (`Question.bands`), only while a trigger reading them person-side is on.
-    if out and any(w.fixtures.get(s) for s in PERSON_SIDE_TRIGGERS):
-        out[:1] = [replace(out[0], bands=believed_bands(w, p))]
-    # B12c.18: AND THE UPKEEP HE IS ASKED TO PAY rides the question he answers (`Question.owed`), as the bands do; `()` for every man while `upkeep_lead` is `None`.
+    # B12c.18: AND THE UPKEEP HE IS ASKED TO PAY rides the question he answers (`Question.owed`); `()` for every man while `upkeep_lead` is `None`.
     if out and owed:
         out[:1] = [replace(out[0], owed=owed)]
     # B12c.19 (`14_VERBS_MATERIAL_C` §3 (a); [ASSUMPTION; medium; Jordan to correct; revert: drop this stamp, `Question.works` and the `works_verbs` read in `decision/options.py::opening_set`]): AND THE PLAN

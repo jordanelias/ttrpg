@@ -15,7 +15,7 @@ Entry point: `python -m engine.season.harness.storybar --base-seed S --n N --sea
 `--base-seed S --seasons K --draw-seeds D D ...` (REM-15) replaces `--n`/`--arms`: one realm built from `S`,
 deep-copied per draw seed, only the chooser's draw varied (`draw_seed_arm`, which states the two residues).
 
-`--base-seed S [S ...] --seasons K --remove [PERSON] [--at SEASON LAP]` (the removal test, `removal_arm`):
+`--base-seed S [S ...] --seasons K --remove [PERSON] [--at SEASON LAP]` (the removal test, `removal_report`):
 one realm per seed, one person's choice suppressed at one lap, the others' acts that differ counted. With no
 PERSON it takes `most_cited`'s and prints the name. Each seed's report ends on two verdict lines,
 `R-01.c  others' acts differing: <n>  (replay <0>)` and `R-02.b  differing at a later (season, round): <m>`
@@ -1323,15 +1323,15 @@ def _swapped(own, new):
 @contextmanager
 def _ladder_pinned(band: str):
     """The ladder (`dice_engine.degree_from_net`) read as `band` for a `_Drawn` net (a net built from a `_PinnedDraw`/`Draw.normal` the caller marked) and as the owner does for any other number; swapped by `_swapped`.
-    The pinned function calls the owner first, so a context the owner refuses is refused as before. `ValueError` for a `band` that is no label of `DEGREE_LABEL`."""
+    The pinned function calls the owner first, so a call the owner refuses is refused as before. `ValueError` for a `band` that is no label of `DEGREE_LABEL`."""
     from engine.dice_engine import dice_engine as DE
     to = next((m for m, label in DE.DEGREE_LABEL.items() if label == band), None)
     if to is None:
         raise ValueError(f"no band {band!r}; the ladder's bands are {tuple(DE.DEGREE_LABEL.values())}")
     own = DE.degree_from_net
 
-    def pinned_ladder(net, ob, extension=None, **context):
-        read = own(net, ob, extension, **context)
+    def pinned_ladder(net, ob):
+        read = own(net, ob)
         return to if isinstance(net, _Drawn) else read
     with _swapped(own, pinned_ladder):
         yield
@@ -1485,7 +1485,7 @@ def drive(seed: int, seasons: int, arm: str, cap=None, on_season=None, world=Non
     `watch` (T0.02), `None` by default (the chooser as it was), is `make_chooser`'s observer hook (B09.13): it is handed what
     the chooser saw and changes nothing it packs.
 
-    `wrap_chooser` is the removal test's seam (`removal_arm`), `None` by default, which is the shipped
+    `wrap_chooser` is the removal test's seam (`_removal_run`), `None` by default, which is the shipped
     reading unchanged: `wrap_chooser(chooser) -> chooser` is applied once to the chooser before the
     first season. A wrapper must know which lap it is in, a fact only the driver holds (`SeasonDriver.
     lap`, a driver local by D-21), so when a wrapper is given the chooser it receives carries the
@@ -1866,7 +1866,7 @@ def chain_difference(a: Counter, b: Counter) -> int:
 # ---------------------------------------------------------------------------------------------
 
 def _removing(who, when, stamps: dict, fired: list):
-    """The `wrap_chooser` of `removal_arm`: a chooser that returns nothing for person `who` when
+    """The `wrap_chooser` of `_removal_run`: a chooser that returns nothing for person `who` when
     `(tick, lap) == when`, and records, for every act any other call returns, the `(tick, lap)` it was
     chosen at (`stamps[id(act)] = (at, act)`; the act is kept so its `id()` is not reused). `who=None`
     removes nobody: the stamping alone, the replay control."""
@@ -1921,21 +1921,6 @@ def _others(acts: Counter, who) -> Counter:
     return Counter({k: n for k, n in acts.items() if who is None or k[0] != who})
 
 
-def removal_arm(base, seasons: int, who: str, when: tuple) -> dict:
-    """THE REMOVAL TEST (CLAUDE.md §4: the word and its definition). *Suppress one person's choice at
-    one lap and count how many of the other persons' acts differ from the unperturbed copy.*
-
-    ONE built world `base`, deep-copied (`fork`, as `draw_seed_arm` does), run `seasons` seasons through
-    `drive` with the chooser wrapped (`drive(wrap_chooser=...)`) to return no scene for person `who`
-    at `(tick, lap) == when` -- `when` is `(season index, lap index)`, the tick and `SeasonDriver.lap`
-    (named `lap` since the rename `PCR-4`; a lap is one pass of the season's scene budget).
-    Returns the multiset of the OTHER persons' `(actor, tick, lap, verb, opportunity, executed |
-    refused)`; `chain_difference` of two such multisets is the acts that differ. `who=None` removes
-    nobody and returns every person's acts. `base` is never run, so it stays unmutated; every draw is
-    keyed `H(seed, tick, subject, purpose)`, so removing one choice shifts no other person's draw."""
-    return _others(_removal_run(base, seasons, who, when)[0], who)
-
-
 def citation_counts(acts: dict) -> Counter:
     """`{person: n}` over `read`'s `acts`: `n` is how many (act, antecedent act) pairs name an act of that
     person as a CROSS-person antecedent of another person's act, i.e. the actor of the most antecedents
@@ -1983,7 +1968,8 @@ def removal_verdict(res: dict, when: tuple) -> dict:
 
 
 def removal_report(base, seasons: int, who: str, when: tuple, cohort) -> dict:
-    """What `--remove` prints: the unperturbed copy, then each arm against it.
+    """THE REMOVAL TEST (CLAUDE.md §4: the word and its definition). *Suppress one person's choice at
+    one lap and count how many of the other persons' acts differ from the unperturbed copy.* What `--remove` prints: the unperturbed copy, then each arm against it.
     `{"base_hash_before", "base_hash_after", "unperturbed": (acts, end hash), "unwrapped_hash", "arms"}`.
     `unwrapped_hash` is the end hash of a copy run through `drive` with no wrapper: the control that the
     wrapper perturbs nothing (it must equal the unperturbed copy's, else every figure is void). `arms`

@@ -21,7 +21,6 @@ from ..data.pursuits import pursuit
 from ..data.matrix import Step, WriteClass
 from ..data.verbs import VERB_TABLE
 from ..decision import choose as CH
-from ..decision import score_parts as SP
 from ..decision.options import opening_set
 from ..decision.sheet import creation_sheet, development_space, take_ranked
 from ..harness import probes as P
@@ -83,20 +82,10 @@ def test_an_unrecognised_pursuit_moves_no_score_and_leaves_the_sheet():
     assert len([c for c in p.ledger if c.predicate.startswith(SELF_STEM)]) == len(PURSUITS), "the seeder missed a pursuit he holds"
     cands = [Candidate(v, "p_other") for v in sorted(VERB_TABLE)]
     base = [CH.score_terms(p, c, fx, CH.deliberation_memo(p, fx), None, None) for c in cands]
-    parts_base = [SP.score_parts(p, c, fx, CH.deliberation_memo(p, fx)) for c in cands]
     claim = next(c for c in p.ledger if c.predicate == SELF_STEM + e)
     p.ledger.remove(claim)
     memo = CH.deliberation_memo(p, fx)
     assert [CH.score_terms(p, c, fx, memo, None, None) for c in cands] == base, "a pursuit he does not recognise moved a score"
-    checked = 0
-    for c, was in zip(cands, parts_base):
-        now = SP.score_parts(p, c, fx, memo)
-        assert sorted(x.pull for x in now) == sorted(x.pull for x in was), c.verb
-        assert all(x.owner != e for x in now), c.verb
-        if any(x.owner == e for x in was):
-            assert any(x.kind == "pursuit" and x.owner == SP.UNRECOGNISED for x in now), c.verb
-            checked += 1
-    assert checked, "no candidate carried a voice for the pursuit: the attribution was not observed"
     assert e not in creation_sheet([p])[0].pursuits and len(creation_sheet([p])[0].pursuits) == len(PURSUITS) - 1
     seen = []
     space = development_space(fx, lambda who, verb, subj: f"{who}:{verb}:{subj}", lambda sheet: (seen.append(sheet), take_ranked(sheet))[1],

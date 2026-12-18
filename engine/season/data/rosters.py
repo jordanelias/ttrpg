@@ -3183,49 +3183,12 @@ def check_clock_kinds(kinds) -> None:
     _load_clocks((_TABLES.get("clocks") or {}).get("rows"), kinds, roster("factions"))
 
 
-def _load_triggers(raw) -> tuple:
-    """v12 B21d.06 (CR-89 commit (3)): `rosters.yaml: tables.clocks.triggers` -> `(TRIGGER_BANDS, TRIGGER_VERBS)`: `{switch: ((clock, band), ...)}` and
-    `{switch: (verb, ...)}` (only the triggers naming `verbs:`). Refused at load: a row that is no mapping, a key beyond `bands`/`verbs`, `bands:` that is
-    not a non-empty list of `[clock, band]` pairs, `verbs:` that is not a non-empty list of names. Whether each band exists and each switch is registered
-    is `check_clock_bands`' (it needs the clock rows and the fixtures); whether each verb is a row, `decision/choose.py`'s. `{}` for no block."""
-    bands, verbs, bad = {}, {}, []
-    for switch, row in (raw or {}).items():
-        if not isinstance(row, dict) or set(row) - {"bands", "verbs"} or "bands" not in row:
-            bad.append(f"{switch!r}: {row!r} is not `{{bands: [...], verbs: [...]}}`")
-            continue
-        pairs = row["bands"]
-        if not (isinstance(pairs, list) and pairs and all(isinstance(b, list) and len(b) == 2 and all(isinstance(x, str) for x in b) for b in pairs)):
-            bad.append(f"{switch!r}: `bands:` {pairs!r} is not a list of [clock, band] pairs")
-            continue
-        bands[switch] = tuple(tuple(b) for b in pairs)
-        if "verbs" in row:
-            vs = row["verbs"]
-            if not (isinstance(vs, list) and vs and all(isinstance(v, str) for v in vs)):
-                bad.append(f"{switch!r}: `verbs:` {vs!r} is not a list of verb names")
-                continue
-            verbs[switch] = tuple(vs)
-    if bad:
-        raise Unspecified("`rosters.yaml: tables.clocks.triggers` refused: " + "; ".join(bad), "rosters.yaml -- tables.clocks.triggers",
-                          needs="`<switch>: {bands: [[clock, band], ...], verbs: [verb, ...]}`",
-                          law="CR-89 (3) (B21d.06) -- a trigger names the bands it reads; one that names none reads nothing")
-    return bands, verbs
-
-
-#: v12 B21d.06: THE BANDS EACH BAND-READING TRIGGER READS, and the rows a trigger leans toward (`_load_triggers`): the one owner of which band a switch
-#: answers to. Read by `decision/choose.py` (the person-side terms, off the bands `world_q.believed_bands` stamps on his question), `seam/wrappers/sigma.py`
-#: (the roll) and `queries/world_q.py` (the theocratic occasion).
-TRIGGER_BANDS, TRIGGER_VERBS = _load_triggers((_TABLES.get("clocks") or {}).get("triggers"))
-#: The switches whose terms `decision/choose.py` reads through the person's own believed bands (`Question.bands`), which `world_q.questions_for` stamps only while one is on: the one list
-#: both read, so a fourth person-side trigger is named here once (`_in_bands` refuses a switch not in it).
-PERSON_SIDE_TRIGGERS = ("ci_pursuit_gain_on", "ci_church_decline_on", "turmoil_violence_relief_on")
-
-
 def _load_occasion_answers(raw) -> dict:
     """v14 B48.02 (D-5): `rosters.yaml: rosters.occasion_answers` -> `{occasion: {answered_by, slot, needs, steps, narrows}}`, the defaults applied (`slot` `subject`,
     `needs` `none`, `steps` `None`: the row carries no worth of its own; `narrows` `False`). Refused at load: a row that is no mapping, a key beyond `answered_by`/`slot`/
     `needs`/`steps`/`narrows`, `answered_by:` that is not a non-empty list of names, `slot:` that is neither a string nor a non-empty list of strings (B51.15: stored as a tuple of keys, one or several), `needs:` outside `none`/`shortfall`, `steps:` that
     is not a finite number >= 0. Whether each verb is a row is `decision/choose.py`'s, and whether each key names a term `queries/world_q.py`'s (neither
-    is read here, `_load_triggers`' rule). `{}` for no block.
+    is read here). `{}` for no block.
     v14 B49.02: `narrows:` (a boolean, default false; any other value is refused, and `true` on a `slot:` other than `subject` is refused, since formation narrows the
     SUBJECT referents): the row's answering verbs FORM only on ids his question carries under this occasion's name (`decision/options.py::opening_set`, through
     `OCCASION_NARROWS`), so a verb that answers only a circumstance is not formed on the ids that are not one."""
@@ -3299,10 +3262,6 @@ def check_clock_bands(fixtures: dict) -> None:
                 bad.append(f"clock {row.name!r} band {b.name!r}: {v!r} is not above the band before it ({prev!r})")
             else:
                 prev = v
-    named = {(name, b.name) for name, row in clocks().items() for b in row.bands}
-    bad += [f"trigger {switch!r} reads the band {band!r}, which no clock row carries" for switch, bands in TRIGGER_BANDS.items()
-            for band in bands if band not in named]
-    bad += [f"trigger {switch!r} is no registered `Fixtures` switch" for switch in TRIGGER_BANDS if not isinstance(fixtures.get(switch), bool)]
     if bad:
         raise Unspecified("`rosters.yaml: tables.clocks` bands refused: " + "; ".join(bad), "data/fixtures.py",
                           needs="each band's `at` a `Fixtures` number inside the clock's range, ascending",

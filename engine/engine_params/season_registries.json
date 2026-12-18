@@ -1660,28 +1660,6 @@
           "source": "NPC-090's own row: \"Enforces ancient trade treaties\"; stability .80, wealth .10 (the instrument of the empire's aim \"pressed here through the ancient trade treaties\", ED-IN-0293 (10)). An orientation: it mints no Proposition. [ASSUMPTION; medium; Jordan to correct -- the weights.]"
         }
       ],
-      "switched_goals": [
-        {
-          "id": "nation_functions",
-          "for_each": "head_seat",
-          "switch": "nation_functions_on",
-          "occasion": {
-            "clock": "turmoil",
-            "band": "tension"
-          },
-          "text": "the nation functions -- its estates sit and determine while the realm is troubled",
-          "object": {
-            "kind": "rung",
-            "rung": "r_valoria"
-          },
-          "pursuits": {
-            "stability": 0.5,
-            "justice": 0.3,
-            "stewardship": 0.2
-          },
-          "source": "`proposals/2026-11-05-unified-design-and-build-plan.md` Part 3 (e) (\"every head seat carries a goal row `nation_functions` in `data/goals.py`'s shape (a pursuit toward `convene` and `argue` at the realm venue, weighted by believed Turmoil)\"); workplan v12 B21d.06. The weights lean on `convene` and `argue` through the goal's own question (B10.30's `aim`, CR-88's `duty`); \"weighted by believed Turmoil\" is read as raised at the tension band. [ASSUMPTION; medium; Jordan to correct -- the weights, the band and the venue; revert: no row (`nation_functions_on` off).]"
-        }
-      ],
       "goal_stages": [
         {
           "id": "stages_lowenritter_throne_security",
@@ -5614,17 +5592,6 @@
             "the body"
           ]
         },
-        "bodily_prizes": {
-          "source": "v12 B10.31 (`02_CHAR_what_an_act_risks` edit 2): the contest prizes whose loss a person's own body or field pays.",
-          "note": "THE CONTEST PRIZES THE ACTOR HIMSELF STAKES IN BODY OR IN THE FIELD -- a list of `contest_subsystems.prizes` keys. A candidate is EXPOSED when its row's `contests:` is listed (`data/verbs.py::BODILY_PRIZES`; read off the row's own column, never a verb name); `decision/choose.py::score_terms`' `risk` element prices only an exposed candidate. Today `the body` (`fight`, `capture`, `accept`) and `a field` (`march`). Refused at import when a member is no prize any verb row contests (a closed set read against the verb table, so a renamed prize cannot leave the term reading nobody). v14 B49.06 (c): `licensing_verbs` -- the rows that name no prize and are EXPOSED all the same, because they license a bodily contest: `challenge` calls the duel `accept` fights (`EV c_feud.md` BS-3 (c)); read by `risk_term` beside `values`, refused at import for a verb the table lacks or one that already contests a prize. [ASSUMPTION; medium; Jordan to correct; revert: `licensing_verbs: []`, and `challenge` reads 0.0 as before.] [ASSUMPTION; medium; Jordan to correct; revert: delete the row, and `risk` reads 0 for every candidate.]",
-          "values": [
-            "the body",
-            "a field"
-          ],
-          "licensing_verbs": [
-            "challenge"
-          ]
-        },
         "shortfall_sourced_operands": {
           "source": "plan position `19d` (DEMAND \u00b7 DELIVERY), `workplans/2026-09-28-the-plan-one-order-mc-v18-retired.md` \u00a73.2 row 11, and the driver-retirement plan's G3: *\"wiring the existing `transfer` verb's operands from a shortfall claim\"*.",
           "note": "\u26a0 `record_sourced_operands`' CLAIM-SOURCED SHAPE, ONE ROW DOWN, FOR A SECOND KIND OF CLAIM: the operand names a SHORTFALL CLAIM may answer, before `decision/options.py::_derive_operand` falls through to the referent or the fixture. A subset of `requires_operands`, refused at import otherwise (`data/requires.py`). The claim is `(rung, \"<predicate>:<kind>\", units)`: MATTER records it on the `stores.changed` Event of a larder the draw ran dry with a mouth unfed, as `demanded - delivered` over the rung's subtree (`queries/world_q.py`), and WITNESS deposits it into those who witness that write. \u26a0 TWO NAMES, NOT THREE, AND `to` IS LEFT OUT ON PURPOSE. For a `claim_landed` question the referent IS the claim's subject (`questions_for` builds `(c.subject,)`), so `to` already binds the drained rung through the referent rule. A claim branch for it would always return the same value as the fallback beneath it, and a branch that can never change an outcome is `ID-13`. A document maps `to` because a writ's addressee is NOT its subject (the Record). `from` stays the actor's own rung for r2 \u00a7A.13's reason: a claim about somewhere else must not reach into a larder the actor is not standing in. \u26a0 THE PREDICATE STEM IS DATA, AND IT MAY NOT BE A WORD THE `requires` GRAMMAR READS: a claim whose stem `LedgerReader` answered would become a belief about a store LEVEL. It may not be the content stem either. `data/requires.py` refuses both collisions at import. B12c.12 (`14_VERBS_MATERIAL_B` \u00a72): A CLASSED ROW MAY ALSO DECLARE `shortfall_sourced: true` (`data/verbs.py::VerbRow`; `transfer`, offered to `Needy`). Its referent is not what a claim is about, so `_from_shortfall_claim` answers it nothing; `decision/options.py::_from_shortfall_about` reads the NEWEST claim `(referent, \"shortfall:<kind>\", units)` in the asker's own ledger for the same two names (the larger shortfall first among claims of one write). The loader refuses the column on a row that is unclassed or binds neither name.",
@@ -6914,14 +6881,13 @@
           "cite": "CP-T01-05",
           "open": true,
           "ordered": true,
-          "note": "THE ONLY DOOR INTO THE SOCIAL ROLL'S SIGMA TERM. `seam/wrappers/sigma.py::contest_input` sums the named levels each member returns for the act and hands the sum to `levels_to_net_sigma`; with no member contributing (the shipped chooser forms no `effort`) the term is 0.0 and the roll is as it was. A later source (a threat, a held secret, a held finding, a bribe) is a ROW HERE plus its function in `sigma.ADVANTAGE_SOURCES`, never a flat bonus on the net and never an inline re-derivation of `net_boost`. `seam/wrappers/sigma.py` refuses at import a member with no function and a function with no member, so the roster is the closed set and the table is its binding. `effort`: an act carrying `effort` e in its payload (0, 1 or 2) contributes e levels named by the `effort_level` fixture (`Fixtures`, shipped `moderate`) and fills `1 + e` of its scene's interaction slots (`state/carriers.py::Scene.slots`), so effort's whole cost is the acts the person does not take in that scene. [ASSUMPTION; medium; Jordan to correct; revert: delete this row and `sigma.ADVANTAGE_SOURCES`' `effort` entry -- the channel then sums to 0.0 and `Scene.slots` counts every act as one slot]. `capability` (B05.10, MAP \u00a7G edit 6): the `edge` rows of `tables.capability_uses` at the act's site, read by ONE function (`sigma._capability_levels`), so a skill, an attribute or a trait becomes a level on the roll by a ROW and never by a function per trait. THE CHANNEL IS SIGNED: each member returns `(levels for the roller, levels against him)`; `levels_to_net_sigma` takes both lists. A row's count is once when held (`per: held`), once per rank (`per: rank`) or the signed steps of the held value from its scale's mid-point (`per: mid`: above counts for the side named, below against; an unauthored value is the mid-point, zero steps); `against: true` flips the sign, so it counts against the ROLLER. No `edge` row ships at the social roll (B05.25: the roller's attributes are in his dice, averaged, and the opponent's is the opposition's), so the member returns no level and the roll is as it was. `proofs` (B05.17, PES-A edit 1): one `proof_level` per whole unit of `world_q.proofs(speaker, opponent, venue)` (the remove-weighted, unmirrored sum, rounded half up). `favour`: one `favour_level` per whole unit of `reception_gain x reception` where that is positive. Both are FOR the roller only (the defender list waits on cited items, B24); a hostile bench is not here but the obstacle's `reception` member. A fixture of None is the control: the source brings no level. `office` (B05.20, U1-D, D-U1-01a): the one level named by the `modifier:` of the seat an act is exercised through (`Act.via`), where the prize row says `heard_by: bench` and that seat sits over the room (`state/gate.py::sits_over`); FOR the roller only (the defender column is struck, OBS \u00a73). A seat declaring none, an act through no seat and a prize no bench hears bring no level; no shipped row authors a `modifier:` (the bench seats' first values land with B05.23). `wounds` (B05.60, ADV Edits B to D; A-8): one `wound_level` AGAINST the roller per `wound_step` of body his person has lost below his `body_ceiling`, and one FOR him per `wound_step` the person he acts on has lost, each side at most `wound_levels_max` (`sigma._wound_levels`); never an obstacle term and never a die. A person subject's body is read only by the true input: a believer's own body is his to know, another's is not (`believed_input`). A `wound_level` of None is the control: the source brings no level. `church_reach` (v12 B21d.06, CR-89 commit (3), CI >= reach; `Fixtures ci_mu_shift_on`, H-636, SHIPPED OFF): one level, the smallest `LEVEL_SIGMA` name, FOR the roller where he is of the Church (`data/rosters.py::church_faction`) against a person who is not, AGAINST him where the person is of the Church and he is not -- each only where that Church party's own BELIEVED CI is at the band (`sigma._church_reach_of`); a believer's estimate counts only his own side. Off, it brings no level and is NOT LISTED among the act's levels (they reach the content hash; `sigma._church_reach_levels` returns `None`), so the record is the one it was. [ASSUMPTION; medium; Jordan to correct; revert: the switch off] B26.01 adds `approach` (host, last; the name is the source's [ASSUMPTION; medium; Jordan to correct; revert: the member, `sigma._approach_levels` and `Fixtures.press_level`]): a questioner's `questioning` (`questioning_levels`) at `press` brings one `press_level` FOR him in the engagement draw of his `interview` or `interrogate`. `calm`, `press_level` `None` (the control) and every other act bring no level and are not listed among the act's levels. The level the source's text puts AGAINST the questioned man's answering `lie` is not built: a `lie` proceeds and no source of this roster reaches a proceeding's draw.",
+          "note": "THE ONLY DOOR INTO THE SOCIAL ROLL'S SIGMA TERM. `seam/wrappers/sigma.py::contest_input` sums the named levels each member returns for the act and hands the sum to `levels_to_net_sigma`; with no member contributing (the shipped chooser forms no `effort`) the term is 0.0 and the roll is as it was. A later source (a threat, a held secret, a held finding, a bribe) is a ROW HERE plus its function in `sigma.ADVANTAGE_SOURCES`, never a flat bonus on the net and never an inline re-derivation of `net_boost`. `seam/wrappers/sigma.py` refuses at import a member with no function and a function with no member, so the roster is the closed set and the table is its binding. `effort`: an act carrying `effort` e in its payload (0, 1 or 2) contributes e levels named by the `effort_level` fixture (`Fixtures`, shipped `moderate`) and fills `1 + e` of its scene's interaction slots (`state/carriers.py::Scene.slots`), so effort's whole cost is the acts the person does not take in that scene. [ASSUMPTION; medium; Jordan to correct; revert: delete this row and `sigma.ADVANTAGE_SOURCES`' `effort` entry -- the channel then sums to 0.0 and `Scene.slots` counts every act as one slot]. `capability` (B05.10, MAP \u00a7G edit 6): the `edge` rows of `tables.capability_uses` at the act's site, read by ONE function (`sigma._capability_levels`), so a skill, an attribute or a trait becomes a level on the roll by a ROW and never by a function per trait. THE CHANNEL IS SIGNED: each member returns `(levels for the roller, levels against him)`; `levels_to_net_sigma` takes both lists. A row's count is once when held (`per: held`), once per rank (`per: rank`) or the signed steps of the held value from its scale's mid-point (`per: mid`: above counts for the side named, below against; an unauthored value is the mid-point, zero steps); `against: true` flips the sign, so it counts against the ROLLER. No `edge` row ships at the social roll (B05.25: the roller's attributes are in his dice, averaged, and the opponent's is the opposition's), so the member returns no level and the roll is as it was. `proofs` (B05.17, PES-A edit 1): one `proof_level` per whole unit of `world_q.proofs(speaker, opponent, venue)` (the remove-weighted, unmirrored sum, rounded half up). `favour`: one `favour_level` per whole unit of `reception_gain x reception` where that is positive. Both are FOR the roller only (the defender list waits on cited items, B24); a hostile bench is not here but the obstacle's `reception` member. A fixture of None is the control: the source brings no level. `office` (B05.20, U1-D, D-U1-01a): the one level named by the `modifier:` of the seat an act is exercised through (`Act.via`), where the prize row says `heard_by: bench` and that seat sits over the room (`state/gate.py::sits_over`); FOR the roller only (the defender column is struck, OBS \u00a73). A seat declaring none, an act through no seat and a prize no bench hears bring no level; no shipped row authors a `modifier:` (the bench seats' first values land with B05.23). `wounds` (B05.60, ADV Edits B to D; A-8): one `wound_level` AGAINST the roller per `wound_step` of body his person has lost below his `body_ceiling`, and one FOR him per `wound_step` the person he acts on has lost, each side at most `wound_levels_max` (`sigma._wound_levels`); never an obstacle term and never a die. A person subject's body is read only by the true input: a believer's own body is his to know, another's is not (`believed_input`). A `wound_level` of None is the control: the source brings no level. B26.01 adds `approach` (host, last; the name is the source's [ASSUMPTION; medium; Jordan to correct; revert: the member, `sigma._approach_levels` and `Fixtures.press_level`]): a questioner's `questioning` (`questioning_levels`) at `press` brings one `press_level` FOR him in the engagement draw of his `interview` or `interrogate`. `calm`, `press_level` `None` (the control) and every other act bring no level and are not listed among the act's levels. The level the source's text puts AGAINST the questioned man's answering `lie` is not built: a `lie` proceeds and no source of this roster reaches a proceeding's draw.",
           "values": [
             "effort",
             "capability",
             "proofs",
             "favour",
             "office",
-            "church_reach",
             "wounds",
             "approach"
           ]
@@ -8824,65 +8790,6 @@
                   "name": "collapse",
                   "at": "turmoil_collapse"
                 }
-              ]
-            }
-          },
-          "triggers": {
-            "ci_pursuit_gain_on": {
-              "bands": [
-                [
-                  "church_influence",
-                  "assertive"
-                ]
-              ],
-              "verbs": [
-                "seize",
-                "establish",
-                "open_case"
-              ]
-            },
-            "ci_mu_shift_on": {
-              "bands": [
-                [
-                  "church_influence",
-                  "reach"
-                ]
-              ]
-            },
-            "ci_theocratic_occasion_on": {
-              "bands": [
-                [
-                  "church_influence",
-                  "mass_seizure"
-                ]
-              ]
-            },
-            "ci_church_decline_on": {
-              "bands": [
-                [
-                  "church_influence",
-                  "dominant"
-                ],
-                [
-                  "church_influence",
-                  "ascendant"
-                ]
-              ]
-            },
-            "turmoil_violence_relief_on": {
-              "bands": [
-                [
-                  "turmoil",
-                  "tension"
-                ],
-                [
-                  "turmoil",
-                  "crisis"
-                ],
-                [
-                  "turmoil",
-                  "collapse"
-                ]
               ]
             }
           }

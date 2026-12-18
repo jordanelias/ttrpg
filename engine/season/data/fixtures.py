@@ -1650,7 +1650,7 @@ DEFAULT_FIXTURES = Fixtures(
     task_draw_arm="on",                # `H-445`, swept off (control) / on (SHIPPED since B07.05; revert: `off`)
     # `H-456` (B09.03; B09.05; `16_PESSIMIST_CORE_a_refusal_is_remembered` edit 3). HOW HARD A REMEMBERED REFUSAL PUSHES A PERSON OFF RETRYING THE SAME
     # OPPORTUNITY: `decision/choose.py::admission_weight` puts `1 - refusal_memory * refused_before / confidence_default` on a candidate's
-    # pursuit term (and, since B49.05, on its stance, fit, aim, duty and occasion terms; never `risk`), `refused_before` the present confidence of his newest
+    # pursuit term (and, since B49.05, on its stance, fit, aim, duty and occasion terms), `refused_before` the present confidence of his newest
     # firsthand refusal of that subject (`queries/person_q.py`). `0.5` SHIPS (B09.05): half the pursuit weight is withheld at a fresh full-confidence refusal and returns as the claim fades at `claim_decay_per_season`.
     # `0.0` is the CONTROL (the factor is exactly 1.0 and no ledger is read; the revert); `1.0` zeroes the term at a fresh full-confidence refusal.
     # [ASSUMPTION; medium; Jordan to correct; revert: `0.0`, the control.]
@@ -1791,20 +1791,7 @@ DEFAULT_FIXTURES = Fixtures(
     # [ASSUMPTION; medium; Jordan to correct; revert: 0, the control.]
     # [JUSTIFIED: engine/season/hole_register.yaml H-477 -- site: Fixtures aim_gain, graded `assumption`; the design ships no live value, so it is swept 0 / 0.5 / 1 / 2 and 2 ships]
     aim_gain=2.0,                      # `H-477`, swept 0 (control) / 0.5 / 1 / 2 (SHIPPED, R02.ch)
-    # `H-478` (B10.31; `02_CHAR_what_an_act_risks` edit 4). THE GAIN ON `risk`, THE SCORE TERM FOR WHAT AN ACT MIGHT COST THE PERSON WHO DOES IT IN BODY OR FIELD:
-    # `decision/choose.py::score_terms` adds `- risk_gain * exposed * (1 - chance) * (1 + body_band_penalty)` on a candidate whose row contests a prize
-    # `rosters.yaml: bodily_prizes` lists, and 0.0 on every other. Must be >= 0 (a negative gain would pull a person toward danger). `0` is the CONTROL and SHIPS:
-    # `risk` is exactly 0.0 for every candidate and the chance is never asked. The flip is B98.15's, behind B49.06 (b). The source's sweep points 0.5 and 1.0 are about ten times
-    # the choice temperature's margins (CR-93 / B10.53 measured it): the readings that separate persons sit nearer 0.05 and 0.1.
-    # [ASSUMPTION; medium; Jordan to correct; revert: 0, the control.]
-    # [JUSTIFIED: engine/season/hole_register.yaml H-478 -- site: Fixtures risk_gain, graded `assumption`; the design ships no live value, so it is injected at the control and swept 0 / 0.05 / 0.1 / 0.5 / 1]
-    risk_gain=0.0,                     # `H-478`, swept 0 (control, SHIPPED) / 0.05 / 0.1 / 0.5 / 1 (the source's top point); B49.06 (a) HELD BACK: needs (b), the believer's own odds; with the unknown-chance prior a shipped gain ends accept in the realm (aperture 2 0..2: accept att 0); B98.15 keeps the flip, behind (b)'s seam output
-    # `H-479` (B10.31). THE CHANCE `risk` READS WHERE THE ONE ODDS QUERY CANNOT SAY: an answer of `None` (a row whose prize provider carries no believed estimate, a band
-    # its ladder lacks, another's act), and no query at all, read this in place of the believed chance. A fixture, not his belief: it is not a figure he holds, so no later
-    # error on his belief (B10.80) is put on it. In [0, 1]. Read only at `risk_gain` > 0. [ASSUMPTION; low; Jordan to correct; revert: none needed, read only where the gain is live.]
-    # [JUSTIFIED: engine/season/hole_register.yaml H-479 -- site: Fixtures risk_unknown_chance, graded `assumption`; no document gives the chance of coming through a danger he cannot estimate, so the even chance is injected and swept 0.25 / 0.5 / 0.75]
-    risk_unknown_chance=0.5,           # `H-479`, swept 0.25 / 0.5 (SHIPPED) / 0.75
-    # `H-941` (v14 B48.03). THE COMMON WORTH OF ANSWERING A NAMED OCCASION, in valence steps: `decision/choose.py::score_terms` returns `occasion` as the tuple's seventh element,
+    # `H-941` (v14 B48.03). THE COMMON WORTH OF ANSWERING A NAMED OCCASION, in valence steps: `decision/choose.py::score_terms` returns `occasion` as the tuple's sixth element,
     # `(1 + stance_gain) * (stance_scale / STANCE_MAX) * VALENCE_STEP * steps * odds_weight * admission_weight` on a candidate whose verb a rostered occasion on the question
     # names (`rosters.yaml: rosters.occasion_answers`), so a person weighs answering an occasion on the ladder he weighs people. Must be a finite number >= 0. `0.0` is the CONTROL:
     # `occasion` is exactly 0.0 for every candidate and nothing is read. B49.08 ships 4.5, the smallest swept worth at which every uncontested row with supply is attempted.
@@ -2374,32 +2361,6 @@ DEFAULT_FIXTURES = Fixtures(
     # [ASSUMPTION; medium; Jordan to correct; shipped False at B38.83, flipped True at B38.88; revert: `False`.]
     # [JUSTIFIED: engine/season/hole_register.yaml H-1145 -- a formation restriction on cohorts; two defensible games (a cohort forging a document or not), so it is injected and swept False (control, revert) / True]
     cohort_moves_on=True,             # `H-1145`, swept False (control; revert) / True (SHIPPED, B38.88's flip)
-    # v12 B21d.06 (CR-89 commit (3); A-47, A-103; ED-IN-0343, ED-IN-0345): EACH CLOCK BAND'S TRIGGER, ONE SWITCH EACH, ALL SHIPPED OFF. A switch off reads
-    # nothing and moves nothing (every hash is what it was); on, the band it names is read off the PERSON'S OWN BELIEVED clock (`person_q.believed_clock`),
-    # never the true one, through a term that already exists. The bands' thresholds are B21d.02's fixtures above (`ci_*`, `turmoil_*`, H-633). "The Church"
-    # is the one faction the `church_influence` row's feeders name (`data/rosters.py::church_faction`), never a name in code. Each flip is its own commit
-    # on CR-90's reading (B21d.07 to B21d.09; the four CI bands are B98's). [ASSUMPTION; medium; Jordan to correct; revert: each switch False]
-    #   `ci_pursuit_gain_on`        CI >= assertive: a Church member's `seize`, `establish`, `open_case` gain, in the `pursuit` term, the row read as aligned one step on every axis he weighs (`decision/choose.py::band_pursuit_gain`).
-    #   `ci_mu_shift_on`            CI >= reach: the Church side of a social roll against a non-Church party takes one named level (`advantage_sources: church_reach`, a mu-shift; never an Ob term).
-    #   `ci_theocratic_occasion_on` CI >= mass_seizure: the Church head's next question carries the sovereign's creed (`declare`'s referent); he decides.
-    #   `ci_church_decline_on`      CI >= dominant, >= ascendant: a non-Church man's opponent-rule verb on a Church officer his ledger names loses one valence step per band (`stance`).
-    #   `turmoil_violence_relief_on` Turmoil >= tension: on a violent row the restraint of regard (a NEGATIVE stance term) is relieved by one share per Turmoil band of the row's bands (CR-87's cost).
-    #   `turmoil_vassal_war_on`     believed breakdown (Turmoil >= crisis and failed sittings): a vassal head's next question carries the sovereign's creed, no claim needed.
-    #   `nation_functions_on`       every head seat carries the `goals.yaml` row `nation_functions` (seeded at build only while on: `data/goals.py::switched`), its question raised at Turmoil >= tension.
-    # [JUSTIFIED: engine/season/hole_register.yaml H-636 -- a band's trigger, shipped off (CR-89 commit (3): "each shipped off"); a switch, not a number, swept False (SHIPPED, the control) / True]
-    ci_pursuit_gain_on=False,         # `H-636`, swept False (control, SHIPPED) / True
-    # [JUSTIFIED: engine/season/hole_register.yaml H-636 -- CI >= reach's mu-shift, shipped off; swept False (SHIPPED) / True]
-    ci_mu_shift_on=False,             # `H-636`, swept False (control, SHIPPED) / True
-    # [JUSTIFIED: engine/season/hole_register.yaml H-636 -- CI >= mass seizure's occasion (CR-91 (5)), shipped off; swept False (SHIPPED) / True]
-    ci_theocratic_occasion_on=False,  # `H-636`, swept False (control, SHIPPED) / True
-    # [JUSTIFIED: engine/season/hole_register.yaml H-636 -- CI >= dominant / ascendant's decline weight, shipped off; swept False (SHIPPED) / True]
-    ci_church_decline_on=False,       # `H-636`, swept False (control, SHIPPED) / True
-    # [JUSTIFIED: engine/season/hole_register.yaml H-636 -- Turmoil >= tension's relief of CR-87's violence cost, shipped off; swept False (SHIPPED) / True]
-    turmoil_violence_relief_on=False, # `H-636`, swept False (control, SHIPPED) / True
-    # [JUSTIFIED: engine/season/hole_register.yaml H-636 -- Turmoil >= crisis with breakdown's occasion (CR-91 (4)), shipped off; swept False (SHIPPED) / True]
-    turmoil_vassal_war_on=False,      # `H-636`, swept False (control, SHIPPED) / True
-    # [JUSTIFIED: engine/season/hole_register.yaml H-636 -- the head seats' `nation_functions` goal row, shipped off (CR-89: "revert: no row"); swept False (SHIPPED) / True]
-    nation_functions_on=False,        # `H-636`, swept False (control, SHIPPED) / True
     # v12 B37.13 (`22_HAPPENINGS_C` edit 5; A-16). HOW HOSTILE A MAN WITH A REASON MUST BE BEFORE HE MAY TRY TO KILL OF HIS OWN MOTIVE: the `enmity` context
     # (`decision/options.py::_enmity_context`) holds only where his rows against the subject (`person_q.held_against`), read as a share of `STANCE_MAX` clamped at -1,
     # are at or below this. `-2.0` is THE CONTROL (the revert): below the clamp, so no stance reaches it and the context never holds; `0` admits every hostile stance.

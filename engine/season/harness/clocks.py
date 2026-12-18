@@ -24,11 +24,7 @@ first season run) in which each mark holds, or `never`:
 BREAKDOWN'S ARRANGEMENT is `parliamentary_debate`, which `arrangements.yaml` carries (`bench_basis: determine`); a tree without it reads the first arrangement whose
 bench's basis is `determine`. Pooled, a mark's share is the seeds reaching it by each season, with the first seasons' spread (min..max).
 
-`--arm NAME[,NAME...]` names the trigger switches (`Fixtures` fields) thrown ON for the run; the default is none, every trigger off. [ASSUMPTION; medium; Jordan to
-correct; revert: delete the flag.] The switches (`ci_*_on`, `turmoil_*_on`, `nation_functions_on`) are B21d.06's; a name with no `Fixtures` field is refused, naming
-it, before anything runs, and a field that is no switch (not a bool) is refused likewise.
-
-    python -m engine.season.harness.clocks <seasons> <seed> [seed ...] [--arm NAME[,NAME...]]
+    python -m engine.season.harness.clocks <seasons> <seed> [seed ...]
 """
 from __future__ import annotations
 
@@ -37,10 +33,8 @@ from typing import Callable, NamedTuple, Optional
 
 from ..boot.realm import build_realm
 from ..data.arrangements import determining_arrangement   # B21d.06: moved to `data/arrangements.py`, its one owner
-from ..data.fixtures import DEFAULT_FIXTURES
 from ..data.rosters import church_faction, clocks  # `church_faction`: B21d.06 moved it to `data/rosters.py`, its one owner
 from ..data.verbs import DISPOSAL_EVENTS
-from ..gaps import Ungraded
 from ..queries import faction_q, person_q, world_q
 from ..queries.clock import sittings_failed_of
 from . import populated
@@ -148,32 +142,15 @@ def observe(w, seed: int, seasons: int, step: Callable = populated.run, civil_no
     return first
 
 
-def armed(names):
-    """The shipped `Fixtures` with each named switch ON. A name with no `Fixtures` field, or a field that is no switch (a bool), raises `SystemExit` naming it.
-    B21d.06: the switches are thrown BEFORE the realm is built (`build_realm(fixtures=)`), since `nation_functions_on` is read at the build (its goal row
-    is seeded only while on); every other switch is read at run time, where before and after the build are the same."""
-    fx = DEFAULT_FIXTURES
-    for n in names:
-        try:
-            cur = fx.get(n)
-        except Ungraded:
-            raise SystemExit(f"--arm {n}: no `Fixtures` field of that name. A trigger switch is a bool `Fixtures` field named `*_on`.")
-        if not isinstance(cur, bool):
-            raise SystemExit(f"--arm {n}: `Fixtures {n}` is {cur!r}, not a switch (a bool).")
-        fx = fx.sweep(n, True)
-    return fx
-
-
-def measure(seasons: int, seeds: tuple, arm: tuple = ()) -> dict:
-    """Build, run and read each seed (`{seed: Reading}`). `arm` names the switches on."""
+def measure(seasons: int, seeds: tuple) -> dict:
+    """Build, run and read each seed (`{seed: Reading}`)."""
     out = {}
-    fx = armed(arm)
     for s in seeds:
-        w = build_realm(s, fixtures=fx)
+        w = build_realm(s)
         t0 = w.tick
         civil = observe(w, s, seasons)
         out[s] = read_world(w, t0, seasons, civil)
-    return {"seasons": seasons, "seeds": tuple(seeds), "arm": tuple(arm), "readings": out}
+    return {"seasons": seasons, "seeds": tuple(seeds), "readings": out}
 
 
 def _fmt(season) -> str:
@@ -218,8 +195,7 @@ def _pooled(m: dict) -> list:
 
 
 def report(m: dict) -> str:
-    arm = ", ".join(m["arm"]) + " on" if m["arm"] else "none (every trigger off)"
-    out = [f"clock marks: {m['seasons']} seasons, seeds {list(m['seeds'])}, arm: {arm}",
+    out = [f"clock marks: {m['seasons']} seasons, seeds {list(m['seeds'])}",
            f"breakdown counts sittings of: {determining_arrangement()}; believed folds: each faction's `world_q.head`", ""]
     for s in m["seeds"]:
         out += _seed_block(s, m["readings"][s], m["seasons"]) + [""]
@@ -228,18 +204,10 @@ def report(m: dict) -> str:
 
 def main(argv=None) -> int:
     a = list(sys.argv[1:] if argv is None else argv)
-    arm: list = []
-    while "--arm" in a:
-        i = a.index("--arm")
-        if i + 1 >= len(a):
-            print("usage: --arm needs a name")
-            return 2
-        arm += [x for x in a[i + 1].split(",") if x]
-        del a[i:i + 2]
     if len(a) < 2:
-        print("usage: python -m engine.season.harness.clocks <seasons> <seed> [seed ...] [--arm NAME[,NAME...]]")
+        print("usage: python -m engine.season.harness.clocks <seasons> <seed> [seed ...]")
         return 2
-    print(report(measure(int(a[0]), tuple(int(x) for x in a[1:]), tuple(arm))))
+    print(report(measure(int(a[0]), tuple(int(x) for x in a[1:]))))
     return 0
 
 
