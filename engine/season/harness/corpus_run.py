@@ -1836,10 +1836,10 @@ def planted_control(seed: int = 0) -> tuple:
     before = _r3_propagates(w, d)
     # Two acts, two actors, the second caused by the first. Hand-built: the point is to prove the
     # DETECTOR works, not that the loop produces one -- the loop producing one is `W24`/`W25`.
-    a1 = Act(id="ctl_a", actor="p_a", verb="speak")
-    a2 = Act(id="ctl_b", actor="p_b", verb="speak")
+    a1 = Act(id="ctl_a", actor="p_a", verb="argue")
+    a2 = Act(id="ctl_b", actor="p_b", verb="argue")
     d.resolved.extend([a1, a2])
-    k = VERB_TABLE["speak"].emits[0]
+    k = VERB_TABLE["argue"].emits[0]
     # G1b: `Event.subject` is deleted, so each carries what it is about as a change (`P.about`).
     # `_r3_propagates` reads neither -- it attributes by the fold's id derivation -- so this keeps
     # the planted Events anchored for every OTHER reader of the log without moving the control.

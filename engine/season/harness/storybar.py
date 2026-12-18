@@ -553,7 +553,7 @@ READERS = {"G1": ("queries.person_q", "dues_unmet"),            # 20_NARRATIVE_B
            "G4": ("queries.person_q", "believed_holder")}       # 20_NARRATIVE_C
 
 #: The verbs the occasion line reads (the strife verbs).
-STRIFE_VERBS = ("march", "challenge", "seize", "raze", "arrest", "petition", "oblige", "release")
+STRIFE_VERBS = ("march", "challenge", "raze", "petition", "oblige", "release")
 
 
 #: What a class prints once its reader has landed and its count has not been built here: neither `n/a (no reader)` nor a zero. Its proposal (B38) replaces this with a count.
@@ -890,7 +890,7 @@ SHAPES = (
     Shape("S-27", "a duel", Beat(("challenge.issued",)), Beat(("accept.declared",), "counterparty"),
           Beat(("duel.yielded", "person.died")), ("Person.body",), YEAR, "kind+band"),
     Shape("S-33", "blame", Beat(("term.matured", "matter.lapsed", "dearth.observed")), None,
-          Beat(_emitted_by("petition", "speak", "tell", "challenge", "release"), "same"), ("Person.stance",), YEAR, "kind"),
+          Beat(_emitted_by("petition", "tell", "challenge", "release"), "same"), ("Person.stance",), YEAR, "kind"),
     Shape("S-68", "the disaster", Beat(()), None,
           Beat(("failure.shortfall",)), (), YEAR, "kind"),
     # B38.71, `30_WR_E` §3: THE CASCADE SHAPES, rows E-01 to E-06, E-08, E-12, E-13 (E-07, E-09, E-10, E-11 are `LISTED`). The same widenings as the first table: a condition no Beat field carries is not read
@@ -945,7 +945,7 @@ def unemitted(shape: Shape) -> tuple:
 
 
 #: E-13's six means and the verbs of each (`30_WR_E` §3, copied). An answering act whose verb is in none of them is no `another means` and is not counted. `cite` is a verb the table does not hold: it matches nothing.
-MEANS = {"forum": ("petition", "carry"), "force": ("march", "challenge", "capture"), "paper": ("forge", "cite"), "flight": ("migrate", "release"),
+MEANS = {"forum": ("petition",), "force": ("march", "challenge"), "paper": ("forge", "cite"), "flight": ("migrate", "release"),
          "ally": ("covenant", "commit", "oblige"), "claim": ("succeed", "establish")}
 
 #: E-12's depth and cell floors: a consequence chain of at least this many acts, writing at least this many different cells of `arc.ARC_WORLD` (`30_WR_E` §3, copied).

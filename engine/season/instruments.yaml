@@ -72,8 +72,7 @@ forms:
     lapse:       reverts
     due:
       - {by: grantee, kind: site.restored, every: year, to: grant_ground}     # the garrison kept in repair [ASSUMPTION: yearly; revert: delete this clause]
-    forbears:
-      - {by: grantor, kind: case.opened, over: grantee}                       # no case opened over the warden's men
+    forbears:    []    # `case.opened` (no case opened over the warden's men) left with `open_case` (S-R05 deletion group 1)
     grade:       assumption
     source:      "audits/15_INSTITUTIONS_COLONIAL.md §4.3 (the march)"
 
@@ -123,8 +122,7 @@ forms:
     due:         []
     forbears:
       - {by: grantor, kind: requisition.taken, over: grant_ground}
-      - {by: grantor, kind: rung.seized,       over: grant_ground}            # `seize`
-      - {by: grantor, kind: case.opened,       over: grant_ground}            # `open_case`
+      - {by: grantor, kind: rung.seized,       over: grant_ground}            # `seize_place`
     grade:       assumption
     source:      "audits/15_INSTITUTIONS_COLONIAL.md §4.3 (immunity)"
 

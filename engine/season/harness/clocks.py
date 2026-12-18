@@ -128,7 +128,7 @@ def read_world(w, t0: int, seasons: int, civil: Optional[int] = None) -> Reading
         after = False
         for e in w.log:
             seen_war = seen_war or e.id == war_id
-            after = after or (seen_war and e.kind == DISPOSAL_EVENTS["determine"] and world_q.ending_arrangement(e) == arr)
+            after = after or (seen_war and e.kind in DISPOSAL_EVENTS.values() and world_q.ending_arrangement(e) == arr)
     return Reading(marks, believed, ends, after)
 
 

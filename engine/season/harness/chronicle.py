@@ -688,9 +688,8 @@ def case_thread(w, case_file_id: str, focus=None) -> list:
     first = next((i for i, e in enumerate(log) if on(e)), None)
     opening = None if first is None else log[first]
     end = len(log) if opening is None else next((i for i in range(first + 1, len(log)) if log[i].kind == opening.kind and not on(log[i]) and subj(log[i]) == party), len(log))
-    closing = {k for ks in VERB_TABLE["determine"].emits_by_degree.values() for k in ks if k.startswith("matter.")} | {VOIDED_KIND, LAPSED_KIND}
-    ended = [e for e in log[first:end] if e.kind in closing and (on(e) or (opening.id in e.causes if e.kind == LAPSED_KIND else
-                                                                           getattr(act_of.get(e.id), "verb", None) == "determine" and subj(e) == party))] if opening is not None else []
+    closing = {VOIDED_KIND, LAPSED_KIND}       # `determine`'s `matter.*` kinds left with it (S-R05 deletion group 1)
+    ended = [e for e in log[first:end] if e.kind in closing and (on(e) or (opening.id in e.causes if e.kind == LAPSED_KIND else False))] if opening is not None else []
     deposits: dict = {}
     for e in log:
         if e.kind == "claim.deposited" and e.changes:
@@ -854,7 +853,7 @@ TENURE_EVENT_KINDS = ("tenure.opened", "tenure.closed", TERM_LAPSED, "succession
 #: The acts whose Events name their own cause, by verb row (`verb_table.yaml`). An act with another
 #: verb is read `term` when its `tenure.closed` came later than the act (MATTER's maturing of a term it declared),
 #: else `other`; an act-less `tenure.closed` is `term` too.
-TENURE_CAUSE_OF_VERB = {"revoke": "revocation", "succeed": "claim", "seize": "conquest", "seize_place": "conquest"}
+TENURE_CAUSE_OF_VERB = {"revoke": "revocation", "succeed": "claim", "seize_place": "conquest"}
 
 #: Column 3's terminal Event kinds: what happened to a person, a seat, a field, a matter, a telling or a body.
 TERMINALS = (PERSON_DIED, *TERM_CLOSE_KINDS, "field.won", "field.lost", "matter.determined",

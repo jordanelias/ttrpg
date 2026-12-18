@@ -20,8 +20,7 @@ from ..data.rosters import BINDS_BASES, RELEASABLE_KINDS, RESTRAINT_KINDS, RIG_K
 from ..data.verbs import VERB_TABLE
 from ..gaps import InstrumentDefect
 from ..loop.predicates import KEEPS_KEY, TERM_KEY, office_founded_by, office_named_by
-from ..queries.inputs import VOIDED_STAGE
-from ..queries.world_q import BAN_KIND, DETAIN_KIND, DOCKET_ARRANGER, confirming_resolutions, restrained, unvoided_refusals
+from ..queries.world_q import BAN_KIND, DETAIN_KIND, DOCKET_ARRANGER, confirming_resolutions, restrained
 from ..queries.world_q import inherited_from      # B37p.03: the estate claim's one predicate (`_req_succeed` asks it first)
 from ..state.carriers import Tenure, Term, subject_of
 from ..state.gate import (CONCURRED_BASES, CONFIRMED_BASES, NO_CHANGE, TENURE_CLOSED, Change, Subject, claimable_seats,
@@ -551,10 +550,9 @@ def _eff_convene(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
     convener arranges where the opener did not.] A convening that rigs nothing writes neither key, so every Date is what it was. A level outside the
     roster is declined (`convene.refused`). REVERT: drop the two keys; every sitting is arranged by its opener alone.
 
-    B27.12 (VERD edit 2, C-17 head 1) -- A SITTING THAT COULD NOT DECIDE IS MARKED BY THE NEXT CONVENING OF ITS VENUE. A `determine` refused at its `bench` or `quorum` conjunct writes nothing (a refusal emits,
-    `04` §C.4), so the mark is this act's: for each such refusal `world_q.unvoided_refusals` names at `venue` (a matter still docketed at a Date of the venue, whose case file carries no stage for that refused
-    act), a `(tick, "voided", cause, refused act)` stage is appended to the case file, earning `matter.voided`, and the matter stays docketed (nothing here touches the docket: the standing court re-hears it,
-    `sittings_before`). The Date's own receipt earns `date.scheduled` BY NAME, so the one act is two kinds, each earned by what moved for it. A venue with no such refusal writes nothing more, and the act is as it was."""
+    B27.12 (VERD edit 2, C-17 head 1): the next convening of a venue marked a sitting that could not decide (a `determine` refused at its `bench` or
+    `quorum` conjunct) with a `voided` stage on its case file. `determine` was deleted (S-R05 deletion group 1), so no such refusal exists and
+    the Date's own receipt is the whole write, earning `date.scheduled` by name."""
     d = (a.payload or {}) if isinstance(a.payload, dict) else {}
     when = int(d.get("when", w.tick + 1))
     venue = d.get("subject")
@@ -562,8 +560,7 @@ def _eff_convene(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
     if isinstance(rig, bool) or not isinstance(rig, (int, float)) or rig not in RIG_LEVELS:
         return NO_CHANGE
     did = H(w.world_seed, w.tick, a.actor, f"convene:{a.via or '-'}:{venue or '-'}")
-    scheduled, voided = VERB_TABLE[a.verb].emits
-    unmarked = unvoided_refusals(w, venue)
+    scheduled, _voided = VERB_TABLE[a.verb].emits
 
     def perform() -> None:
         # roster-exempt: MECHANISM -- a Date's own field names (`id`, `venue`, `holder`, `arranger`, `rig`), the shape of the
@@ -573,9 +570,7 @@ def _eff_convene(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
         date["convening_attached"] = True
         if rig > 0:
             date[DOCKET_ARRANGER], date[RIG_KEY] = a.actor, float(rig)
-        for file, cause, refused in unmarked:
-            w.records[file].stages = [*w.records[file].stages, (w.tick, VOIDED_STAGE, cause, refused)]
-    return Change((Subject.entity("dates", did, earns=scheduled), *(Subject.entity("records", f, earns=voided, fields=("stages",)) for f in dict.fromkeys(f for f, _, _ in unmarked))), perform)
+    return Change((Subject.entity("dates", did, earns=scheduled),), perform)
 
 
 @effect_for("oblige")

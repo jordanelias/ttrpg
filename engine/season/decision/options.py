@@ -34,9 +34,9 @@ from ..data.rosters import (
 # `align` is imported, never `ALIGNMENT`: the table's one binding is `data.verbs.ALIGNMENT`, which the
 # `H-66` sweep rebinds, and `align` reads it there.
 from ..data.verbs import (
-    DOCKETING_KINDS, FIRED_KIND, CHOICE_RANGES, CHOICE_SOURCED, DELIVERY_SOURCED, CITED_KEY, CITES_KEY, CONTEXT_TERMS, CONCLUDED_KEY, CONCLUDED_RANK_KEY, CONCLUDING_VERBS, DETAINEE_CLASS, DISPOSAL_EVENTS, ELIGIBILITY_KINDS, ENEMY_CLASS, FILING_VERBS, FOUNDER_CLASS, FOUNDING_VERB, HELD_DOCUMENT_DECLINES, HELD_EDGE_DECLINES, HELD_EDGE_SOURCED, LEDGER_RANGES, LIE_VERBS,
+    DOCKETING_KINDS, FIRED_KIND, CHOICE_RANGES, CHOICE_SOURCED, DELIVERY_SOURCED, CITES_KEY, CONTEXT_TERMS, CONCLUDED_KEY, CONCLUDED_RANK_KEY, CONCLUDING_VERBS, DETAINEE_CLASS, DISPOSAL_EVENTS, ELIGIBILITY_KINDS, ENEMY_CLASS, FOUNDER_CLASS, FOUNDING_VERB, HELD_DOCUMENT_DECLINES, HELD_EDGE_DECLINES, HELD_EDGE_SOURCED, LEDGER_RANGES, LIE_VERBS,
     ARMY_ASKS, OPPOSED_WITHOUT_PRIZE, OWN_EDGE_DECLINES, OWN_FACTION_DECLINES, OWN_STANCE_DECLINES, RIGGED_VERBS, SAID_KEY, SAID_RANK_KEY, OWN_TITLE_DECLINES, RECORD_SUBKINDS_BY_VERB, RECORD_SUBKINDS_HELD,
-    TERMS_SOURCED, VERB_TABLE, VIOLENCE_CONTEXTS, VIOLENT_VERBS, VOCATION_SOURCED, VOCATIONS, WARRANT_SOURCED,
+    TERMS_SOURCED, VERB_TABLE, VIOLENCE_CONTEXTS, VIOLENT_VERBS, VOCATION_SOURCED, VOCATIONS,
     CLASS_SOURCED,      # B23.17: the stamped-class occasions an unclassed row is offered on (`give` on `Held`)
     align,
 )
@@ -51,7 +51,7 @@ from ..queries.person_q import (
     BOND_STEM, PAIRED_KINDS, LedgerReader, OwnStateReader, addressed_to, agreement, attackers_of, belief_contradicts, belief_denies, channel_remove,
     cited_said, commanded_read, contradicts, conclusion_cites, content_kind, content_said, decisiveness, dissents, faction_named, SeatHolders, held_against, known_persons, ledger_names, ledger_range,
     holders_named, holds_dispute,      # B37.13: the `enmity` context's two reasons
-    held_cites, is_cell as _is_cell, ledger_weigh, lie_said_of, projected_axes, rank, record, refracted_confidence, regard, said_of, said_set,
+    is_cell as _is_cell, ledger_weigh, lie_said_of, projected_axes, rank, record, refracted_confidence, regard, said_of, said_set,
     teller_weight, telling_hearers, petition_addressee, vacant_named,
     _judgement_factor, _judgement_rows,
     BUILD_TIME_GRIEVANCE, grievance_against, named_station, office_factions, officers_named, seat_rank,      # B21d.05: the duty decline's readers
@@ -437,35 +437,7 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
             vocations = tuple(sorted(VOCATIONS))
             if not vocations:
                 continue
-        # v9 IN-12 step 6 (`rosters.yaml: warrant_sourced`): A VERB WHOSE SUBJECT COMES FROM A WARRANT
-        # forms only on a referent a HELD record of the warrant kind names -- IN-10's held-Record
-        # channel (`held_record_claims`, answered through `record_sourced_operands`' `subject` key),
-        # the person's own Tenures and own ledger and no World. It NARROWS the referents the question
-        # carries and narrows (§F1 clause 3 stands; B29.01 adds, below, the persons a warrant addressed to him names, for `arrest` only), so `seize` is never formed for a seat that
-        # holds no warrant naming what it was asked about.
-        # v12 B26.11 (`14_VERBS_MATERIAL_D` §6 [ASSUMPTION; medium; Jordan to correct; revert: drop the `referent_class` test]): A ROW THAT DECLARES A CLASS TAKES ITS WARRANT
-        # FROM THE STAMP, NOT FROM HERE -- `seize` forms on `Warranted` (`world_q.papers_warranted`: the papers a held warrant reaches), so the stamp is the narrowing, and the
-        # heard-persons widening below never puts a man under it. `arrest` declares no class and keeps both.
-        warrant_kind = WARRANT_SOURCED.get(verb) if not row.referent_class else None
-        warranted = None
-        if warrant_kind is not None:
-            if records is None:
-                records = held_record_claims(p, tick, decay)
-            warranted = {_content_answer(c, "subject") for c in records
-                         if content_kind(c) == warrant_kind}
-            # B29.01 (`14_VERBS_PHYSICAL_A` A1 [ASSUMPTION; medium; Jordan to correct; revert: drop this block, and `warranted` is
-            # the held set alone]): AND THE PERSONS A WARRANT ADDRESSED TO HIM NAMES, which his own ledger reads (`addressed_terms`: a
-            # document he saw made or was told of, the maker's hand keeping it) AND the question carries as `Person`
-            # (`world_q.warrants_heard`, stamped once on his head question, the occasion). Both: the stamp alone is every person a question
-            # names, the ledger alone is every question he answers. They are ADDED to `refs`, since no question he answers is about the
-            # man an order named; and only for a row whose subject is the one it is done to (`subject_is_opponent`), so `seize` forms
-            # on no man. It widens only by what the ledger and the stamp both say.
-            carried = q.referents_for("Person")
-            if carried and subject_is_opponent(row):
-                heard = tuple(t for t in dict.fromkeys(addressed_terms(p, warrant_kind, tick, decay)) if t in carried)
-                warranted.update(heard)
-                refs = tuple(refs) + tuple(t for t in heard if t not in refs)
-        if not refs:        # B29.01: after the heard persons are added, so a question with no plain referent (the synthetic `need` head) still forms `arrest`
+        if not refs:
             continue
         # `19`: the seat(s) this row's act would exercise -- the untraced walk `pack_scenes` names
         # `Act.via` by (`seat_of`) -- for the belief test's `basis` conjunct below.
@@ -483,9 +455,7 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
         utters = mints_what_it_says(row)     # B25.06: a row that mints what it says carries a mood (below)
         asks = KIND_VERB.get(ASKED_KIND) == verb     # B25.14: the row whose band asks (`ASKED_KIND`, read off the table's derived map) carries its topic (below)
         opposes_subject = subject_is_opponent(row)
-        cites_of = verb in FILING_VERBS and CITES_KEY in CHOICE_SOURCED.get(verb, ())      # B24.27: a filing verb whose choice line names `cites` forms a citing variant
         said_of_entity: dict = {}           # entity -> `said_of` (this row's own-ledger read, per entity)
-        held_of_entity: dict = {}           # entity -> `held_cites` (the claims he could cite about it, read once for every seat and conclusion that forms on it)
         concluded = None                    # B11.73: `conclusion_cites` of his own ledger, read once per call for a row that reports a conclusion
         # IN-10 (a) (H-203): a row declaring `referent_named` forms only on a classed referent the
         # person's OWN LEDGER names (`person_q.ledger_names`: a deposit, or a held document's
@@ -517,8 +487,6 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
             if told is not None and subject not in told:
                 continue
             if docket_read and (docket_claim is None or subject == docket_claim.subject):
-                continue
-            if warranted is not None and subject not in warranted:
                 continue
             if with_subject and subject != p.id:
                 if hearers is None:
@@ -757,7 +725,7 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                         # B25 close (H-947; the `CITES_KEY` comment of `data/verbs.py`): AN UTTERANCE CITES WHAT IT IS UTTERED FROM -- the claims of his OWN ledger that hold the very cell he
                         # says (`said`'s subject, predicate and value), read off the row's `choice_sourced` line (`cites`) and no verb name, never a filing variant (`cites_of`: `utter` is no
                         # speech to a bench). `_eff_utter` refuses any he does not hold (`_held_cites`). No claim of his holds it (a said of a refracted value): none cited. NOT AT THE `utter_content` CONTROL (that arm mints the word as before B25.06, so its act ids and support are the parent's) and NOT ON THE FOUNDER'S CREED (`FACTION_CREED` replaces the cell below, so the claims of the cell he said are not the creed's).
-                        if said is not None and CITES_KEY in CHOICE_SOURCED.get(verb, ()) and verb not in FILING_VERBS and fx.get("utter_content") == UTTER_CONTENT_ON and not (founding and subject == p.id):
+                        if said is not None and CITES_KEY in CHOICE_SOURCED.get(verb, ()) and fx.get("utter_content") == UTTER_CONTENT_ON and not (founding and subject == p.id):
                             held_for_said = tuple(c.id for c in p.ledger if c.subject == said.subject and c.predicate == said.predicate and c.value == said.value)
                             if held_for_said:
                                 cand_ops = {**cand_ops, CITES_KEY: held_for_said}
@@ -789,19 +757,6 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                             if len(conclusions) > 1:
                                 c_ops[CONCLUDED_RANK_KEY] = place
                         out.append(Candidate(verb, subject, operands=c_ops))
-                        # B24.27 (EVID_B edit 6; FI_05_B E-1): AND THE SPEECH THAT CITES, where he holds claims about the matter a speech could be admitted on -- the one variant citing
-                        # ALL of them (`held_cites`), each with the `Said` it carries (`CITED_KEY`, copied out of his own ledger now, as `said` is), and the Records he holds whose content names the matter (`held_record_claims`' `subject`, B24.43: a Record's id is cited, its content claim is the reading that names the matter). The variant above, citing nothing, is the
-                        # speech as it was. It rides the same score terms; what it costs is the room learning the items and their chain (E-7).
-                        # NEVER ON HIS OWN PLEA (`subject == p.id`): the ledger arm weighs the opponent's deeds and reads 0.0 where the opponent is the actor (`world_q.proofs`), so a citing variant there is a speech no proof backs.
-                        if cites_of and subject != p.id:
-                            if subject not in held_of_entity:
-                                held_of_entity[subject] = held_cites(p.ledger, subject)
-                            cited_held = held_of_entity[subject]      # NOT `held`: that name is the person's titles above (`OWN_TITLE_DECLINES`), read by every later verb of this call
-                            if records is None:
-                                records = held_record_claims(p, tick, decay)
-                            kept = tuple(dict.fromkeys(c.subject for c in records if _content_answer(c, "subject") == subject))      # B24.43: the Records he holds whose content names the matter
-                            if cited_held or kept:
-                                out.append(Candidate(verb, subject, operands={**c_ops, CITES_KEY: tuple(c.id for c in cited_held) + kept, CITED_KEY: {c.id: cited_said(c) for c in cited_held}}))
     return out
 
 
@@ -912,7 +867,6 @@ VIOLENT_OPPONENT_VERBS = frozenset(v for v in VIOLENT_VERBS if subject_is_oppone
 # over the actor's own Tenures, his own ledger (`records`: `held_record_claims(p)`, computed once per
 # `opening_set` call) and the question he answers -- never a World (AX-2). `rosters.yaml: violence_contexts`
 # names which of them admit a verb; this mapping is the closed set of names (a fact of code: the readers).
-_WARRANT_KINDS = frozenset(WARRANT_SOURCED.values())
 VIOLENCE_CONTEXT_READERS: dict = {}
 
 
@@ -934,19 +888,10 @@ def _war_context(p: Person, q: Question, r: str, records: list, memo: dict) -> b
 
 @_context("crime")
 def _crime_context(p: Person, q: Question, r: str, records: list, memo: dict) -> bool:
-    """CRIME: a warrant he holds, ADDRESSED TO HIM, names `r` (a held Record of a `warrant_sourced` kind, answered
-    through `record_sourced_operands`' `subject` key -- the reading `arrest` forms on -- whose addressee is he,
-    `person_q.addressed_to`, IN-12 step 5a's one owner), or one addressed to him that he has only heard of, its Record left in its
-    maker's hand (B29.02; `addressed_terms`), or `r` is stamped `Detainee` on his question (a live `detain`
-    on a seat he holds: `arrest`'s and `capture`'s custody, `world_q.detainees_held`).
-    THE ADDRESSEE TEST NARROWS "A WARRANT HIS SEAT ISSUED OR HOLDS" [ASSUMPTION; medium; Jordan to correct; revert:
-    drop the `addressed_to` test]: a dispensation whose `terms` is a person is a warrant to the tree
-    (`warrant_sourced`), so the maker of any writ about the King held a "warrant" against him. The man a warrant charges is its addressee, not its maker."""
-    if "heard" not in memo:            # B29.02 (`14_VERBS_PHYSICAL_A` A2): AND A WARRANT ADDRESSED TO HIM THAT HE HAS ONLY HEARD OF, its Record left in its maker's hand (`addressed_terms`, the reading `arrest` forms on)
-        memo["heard"] = {t for k in _WARRANT_KINDS for t in addressed_terms(p, k, *memo.get("fade", (0, 0)))}
-    return (r in q.referents_for(DETAINEE_CLASS) or r in memo["heard"]
-            or any(content_kind(c) in _WARRANT_KINDS and _content_answer(c, "subject") == r
-                   and addressed_to(content_said(c), p.id) for c in records))
+    """CRIME: `r` is stamped `Detainee` on his question (a live `detain` on a seat he holds, `world_q.detainees_held`). The warrant limbs (a
+    warrant addressed to him naming `r`, held or heard of) left with `warrant_sourced`, whose two verbs (`seize`, `arrest`) were deleted (S-R05
+    deletion group 1): no live verb mints a dispensation whose `terms` is a person."""
+    return r in q.referents_for(DETAINEE_CLASS)
 
 
 @_context("duel")
@@ -1513,22 +1458,6 @@ def document_read(p: Person, rid, tick: int = 0, decay: int = 0) -> Optional["Cl
     where he holds no reading. Person-side and World-free (AX-2)."""
     return LedgerReader([c for c in p.ledger if c.subject == rid and content_said(c) is not None
                          and content_kind(c) in RECORD_SOURCED_OPERANDS], tick=tick, decay=decay).belief_among()
-
-
-def addressed_terms(p: Person, kind: str, tick: int = 0, decay: int = 0) -> tuple:
-    """THE `subject` (A DISPENSATION'S `terms`) OF EACH DOCUMENT OF `kind` THAT `p`'S OWN LEDGER READS AS ADDRESSED TO HIM -- B29.01
-    (`14_VERBS_PHYSICAL_A` A1), the person-side twin of `world_q.addressed_records`' reading: the newest `content:<kind>` claim on each
-    document (`document_read`, held or only heard), kept where its addressee list names him (`person_q.addressed_to`, the one owner of the
-    test), answered through `record_sourced_operands`' `subject` key. The document may stay in its maker's hand: `loop/witness.py` deposits
-    its content to an addressee who witnessed the making or was told. Person-side and World-free (AX-2); in the ledger's order, one per document."""
-    out = []
-    for rid in dict.fromkeys(c.subject for c in p.ledger if content_kind(c) == kind):
-        c = document_read(p, rid, tick, decay)
-        if c is not None and content_kind(c) == kind and addressed_to(content_said(c), p.id):
-            t = _content_answer(c, "subject")
-            if t is not None:
-                out.append(t)
-    return tuple(out)
 
 
 def documents_known_as(p: Person) -> dict:

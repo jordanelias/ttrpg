@@ -1,5 +1,5 @@
 """`season.loop.effects_combat` -- casualties and morale: fight (renamed from "kill / wound") and
-the duel's `accept`, capture, march; and the person raised (v9 IN-12 step 9, G15): tend, train; and the
+the duel's `accept`, march; and the person raised (v9 IN-12 step 9, G15): tend, train; and the
 grudge's closer (v9 IN-12 step 13, G15): forgive.
 
 Holds the two effects that read a
@@ -29,19 +29,18 @@ from ..data.verbs import VERB_CAPABILITY, VERB_TABLE, VOCATION_SOURCED, VOCATION
 from ..gaps import Unspecified
 from ..queries.inputs import ArmyCommand
 from ..queries.person_q import HAND_PREDICATE, forgiveness_mark, grievance_fade, held_against, holds_dispute
-from ..queries.world_q import aftermath_band, ancestry, ARMY, army_commander, army_of, army_read, arrival_entry, BODY_STEM, DESERTED_STEM, DETAIN_KIND, entry_ending, faction_holding, field_defender, garrison_sites, holder_faction_of, home_of, passage_granted, restrained, SPENT_STAGE, withdrawal_rung
+from ..queries.world_q import aftermath_band, ancestry, ARMY, army_commander, army_of, army_read, arrival_entry, BODY_STEM, DESERTED_STEM, entry_ending, faction_holding, field_defender, garrison_sites, holder_faction_of, home_of, passage_granted, SPENT_STAGE, withdrawal_rung
 from ..seam.ladder import party_degree
 from ..seam.wrappers.pool import pool_pair, untrained
 from ..seam.wrappers.sigma import ADVANTAGE_SOURCES, WOUNDS
 from ..state.gate import (
-    NO_CHANGE, PERSON_DIED, Change, Subject, death_subjects, may_muster, may_warrant, own_kinds, seat_faction,
+    NO_CHANGE, Change, Subject, death_subjects, may_muster, own_kinds, seat_faction,
 )
 from ..state.ids import draw_factory
 
 from .effects_economy import _fall
-from .effects_information import _may_close_custody, _warrant_custody_seat
 from .effects_migration import _relocate, at_observed
-from .effects_shared import _debit, _detain_edge, _operand, _scaled, effect_for
+from .effects_shared import _debit, _operand, _scaled, effect_for
 
 
 # `accept` (the duel pair's second half) is the same contest over the same prize, `contests: "the
@@ -49,7 +48,6 @@ from .effects_shared import _debit, _detain_edge, _operand, _scaled, effect_for
 # The fold's scar reads `a.verb`, so a duel's moral layer reads `accept`'s own alignment cells. (`challenge`
 # writes nothing and needs no effect: `VerbRow.effect_carried`.) `fight` was RENAMED from
 # "kill / wound" (plan `FIGHT-RENAME`); only the `EFFECTS` key and its row moved.
-CAPTURED = "person.captured"        # the one kind `capture`'s opened `detain` earns (`verb_table.yaml`'s `capture` row)
 DUEL_YIELDED = "duel.yielded"       # v10 PC-10b: the kind a duel's yielder earns (`verb_table.yaml`'s `accept` row)
 CEILING = "body_ceiling"          # v11 CP-T03-07: the cell the lasting mark writes (`write_matrix.yaml`)
 
@@ -539,75 +537,6 @@ def fight_ending(w: "World", parties, res: "Resolution", above) -> tuple:
                     else lived[pid] if pid in lived
                     else ENDING_PREVAILED if any(down[o] for o in held if o != pid) else ENDING_UNDECIDED))
     return tuple(out)
-
-
-@effect_for("capture")
-def _eff_capture(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
-    """CP-T03-09 (`-08` AM-C-03): `fight`'s WOUNDS, AND THE BEATEN MAN TAKEN INTO A SEAT'S CUSTODY WHERE THE SCENE
-    ENDED IN HIS YIELD. A named fold of `fight`, not a second fight: `_eff_kill` is called and its `Change` is the
-    base (each party written by his own band, `seam/ladder.py::party_degree`), to which ONE `detain` EDGE is added,
-    the captive (the act's `subject`) -> THE COURT WHOSE WARRANT IT IS: custody goes to the court whose warrant it is,
-    `arrest`'s rule, one owner (B29.02, `14_VERBS_PHYSICAL_A` A2): the issuing seat (`issuing_seat`) of the first warrant
-    the actor holds or was addressed and heard of (`world_q.warrants_for`) naming him whose seat's holder could close the
-    custody (`_may_close_custody`). Where no such warrant stands -- a capture in war, or on a man no warrant names -- it is the
-    seat the act is exercised through (`Act.via`), as before (PC-10b's challenge Record is `accept`'s, not `capture`'s).
-
-    WHAT LICENSES THE EDGE, EACH ONE OWNER OF ITS RULE (`_eff_arrest`'s tests, minus the warrant): (1) the scene's
-    `surrender` (`modules/combat/fight.py::_surrender`, lifted off the trace) names the SUBJECT as the one who
-    yielded -- a yield by the actor, or none, opens nothing, and a scene in which either party was felled opens
-    nothing (a felled actor holds no seat to take him into); (2) the subject is a person other than the actor and
-    not already in custody (`restrained`, one live `detain` per prisoner); (3) the exercised seat may take him
-    (`may_warrant`, the gate's own predicate) -- or (B37.12) the prisoner is the man this encounter's access draw stopped
-    (`_stopped`) -- AND the seat the custody goes to (above) has a live holder who could close it
-    (`_may_close_custody`, `pardon`'s basis), so an act the precondition admitted is never killed at the gate and a custody nothing could
-    release is never opened. The gate's `warrant` clause admits an opened `detain` whose object is a seat under `may_warrant`;
-    its `detention` clause (B37.12) the stopped man's `detain` on `via` by a man sworn to it. Anything else leaves the base: the wounds `fight` would have dealt, or, where
-    nobody was written, `NO_CHANGE` and `capture.refused` (the write clause) -- not `contest.undecided`.
-
-    The kind is a LITERAL and the effect is registered for `capture` ALONE, so `data/verbs.py::
-    _derive_openers_from_effects` reads `capture` (not `fight` or `accept`, which share `_eff_kill`) as a
-    `detain` opener beside `arrest`. G4 -- WHAT IT NAMES: the edge, which always moves (absent -> present), earning
-    `person.captured` alone."""
-    # B37.14 (`HAP_C` edit 4): THE FORMED ACT FOUGHT NO SCENE. Its synthetic result (`loop/encounter.py::_access`) carries `surrender` and
-    # `stopped` and no wound state, so there is no wound to read: its base writes nothing, and the edge below is the whole of its write.
-    stopped = _stopped(res)
-    base = NO_CHANGE if stopped is not None else _eff_kill(w, a, res)
-    # ⚠ THE WOUNDED PARTY DOES NOT EARN THE CAPTURE. `_eff_kill` names each party with his band's declared kinds
-    # (`own_kinds`), and `Wounded` declares `person.captured` so a wounded yielder's Event can be emitted; left
-    # on the party, a wounded scene with NO yield would report a capture nobody made (ID-9). Only the edge earns it.
-    base = replace(base, subjects=tuple(replace(s, earns=tuple(k for k in s.kinds if k != CAPTURED))
-                                        if CAPTURED in s.kinds else s for s in base.subjects))
-    prisoner = _operand(a, "subject")
-    if _yielder(res) != prisoner or prisoner not in w.persons or prisoner == a.actor:
-        return base
-    # A PARTY THE BASE REMOVES CANNOT BE HELD OR HOLD. `person.died` is the base's own record of it: a felled party
-    # (every arm), and a WOUNDED one under `wound_harm_model: total` (`_harm` writes body 0 there, so `_wound`
-    # removes him). Read off the base's subjects, the one owner, never recomputed from the band: an edge on a man
-    # the same write removes -- or opened by a seat whose holder it removes -- is refused at the gate
-    # (`NotYours`); the fold catches that and emits the row's refusal (B03.76), which would refuse the whole
-    # act; returning `base` keeps the capture.
-    if any(PERSON_DIED in s.kinds for s in base.subjects) or restrained(w, prisoner, DETAIN_KIND):
-        return base
-    # B37.12 (`HAP_C` edit 8b, A-97): THE EXERCISED SEAT MAY TAKE HIM -- `may_warrant`, or he is the man this encounter's
-    # access draw stopped (`_stopped`), whom the gate's `detention` admits to the guard sworn to `via`.
-    if a.via is None or not (may_warrant(w, a.actor, a.via, prisoner) or stopped == prisoner):
-        return base
-    # B29.02 (`14_VERBS_PHYSICAL_A` A2 [ASSUMPTION; medium; Jordan to correct; revert: `seat = a.via`]): CUSTODY GOES TO THE COURT WHOSE WARRANT IT IS --
-    # `_eff_arrest`'s rule (the issuing seat of the first warrant `warrants_for` reads whose holder could close the custody), read here and not
-    # re-decided; with no such warrant it is the seat the act is exercised through, as before. THE STOPPED MAN IS HELD FOR `via` ALONE: his
-    # detention is the gate's `detention` basis, which admits a `detain` on the seat the guard is sworn to and no other, so a warrant from
-    # another seat the guard happens to hold is not read for him (it would point the edge at a seat that basis does not reach).
-    seat = None if stopped == prisoner else _warrant_custody_seat(w, a.actor, prisoner)
-    if seat is None:
-        seat = a.via
-        if not _may_close_custody(w, seat, prisoner):
-            return base
-    nt = _detain_edge(w, a, prisoner, seat)
-
-    def perform() -> None:
-        base.apply()
-        w.add_tenure(nt)
-    return replace(base, subjects=base.subjects + (Subject.edge(nt, earns=CAPTURED),), apply=perform)
 
 
 def marked_ceiling(ceiling: int, floors) -> int:

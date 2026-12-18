@@ -316,7 +316,7 @@ def two_proportion_z(a_count: int, a_n: int, b_count: int, b_n: int) -> float:
 
 #: The verbs the parity reading counts among a stamped person's first choice. `evade / defy` is ONE verb row.
 RESIST_VERBS = ('conspire', 'evade / defy', 'sabotage', 'riot')
-VOICE_VERBS = ('petition', 'argue', 'speak')
+VOICE_VERBS = ('petition', 'argue')
 #: The placebo answer: the occasion's row answered by a verb that has nothing to do with it.
 PLACEBO_VERB = 'tend'
 assert all(v in VERB_TABLE for v in (*RESIST_VERBS, *VOICE_VERBS, PLACEBO_VERB)), 'a parity verb left the verb table'

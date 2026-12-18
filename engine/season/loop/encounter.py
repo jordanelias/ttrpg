@@ -36,18 +36,17 @@ from engine.dice_engine.dice_engine import DEGREE_LABEL, Degree, degree_from_net
 
 from .resolve import _act_events, _canonical_order, _contests_of, _sequence_refusal
 from ..data.matrix import Step
-from ..data.rosters import DECLARED, SEEN_COMING_KEY, STOPPED_KEY, SURRENDER_KEY, UNTOUCHED
-from ..data.verbs import ACCESS_CLAUSE, ACCESS_CONTEXTS, GUARD_VERB, VERB_TABLE
-from ..queries.world_q import guard_post, guard_weight, guards_at, place_of
-from ..seam import Resolution
+from ..data.rosters import DECLARED, SEEN_COMING_KEY
+from ..data.verbs import ACCESS_CLAUSE, ACCESS_CONTEXTS, VERB_TABLE
+from ..queries.world_q import guard_weight, place_of
 from ..seam.wrappers.combat import context_of
 from ..seam.wrappers.sigma import access_margin
 from ..state.carriers import Act
 from ..state.gate import Token
-from ..state.ids import H, draw_factory
+from ..state.ids import draw_factory
 from ..trace_log import TRACE
 
-# B37.14 (`HAP_C` edit 4, A-96): the band that loses the access draw (the verb formed for the guard is `data/verbs.py::GUARD_VERB`).
+# B37.14 (`HAP_C` edit 4, A-96): the band that loses the access draw.
 _FAILURE = DEGREE_LABEL[Degree.FAILURE]
 _PARTIAL = DEGREE_LABEL[Degree.PARTIAL]    # the band that reaches him seen coming: the fight is fought without the opener's edge
 
@@ -112,15 +111,9 @@ def _access(self, w, token: Token, a: Act, row) -> list:
     `SEEN_COMING_KEY`, so `combat_input` gives the opener no edge -- the target fights at no disadvantage [LIMIT: the notice draw taken as
     certain for those present is not built; at `notice_arm` `off`, shipped, every co-present witness deposits already]).
 
-    A FAILURE: he is stopped, seen and caught. His act ends with the row's `access` clause (`fight.stopped`, stamped with the band, no scene
-    and no wound; WITNESS deposits it as any Event), and in the same turn the engine forms the guard's `GUARD_VERB` on him without consulting
-    the guard's chooser: actor the first of `guards_at` (the attacker left off), `via` the seat he guards there (`guard_post`), subject the attacker, its id derived
-    from the attacker's act id [ASSUMPTION; medium; Jordan to correct; revert: any unique derivation]. It draws nothing. It is folded at the
-    row's effect through `_fold(formed=<the failed act's id>)`, which every Event it emits cites after its own (row 52) -- its admission is the Failure, not `_admits` (a guard holds no seat granting `dispatch` and
-    may be a cohort) -- at `Untouched` (no wound), with the Failure as his yield: the synthetic result carries `SURRENDER_KEY` and `STOPPED_KEY`, both
-    naming him, which `_eff_capture`'s licences and the gate's `detention` basis read (`_stopped`, through `_apply_write`). Where its
-    licences refuse it (already in custody; a seat whose holder could not close the custody) the refused Event is the record and the
-    Failure still ends with `fight.stopped`; no fallback act is invented. Nothing here names a person or a place."""
+    A FAILURE: he is stopped and seen. His act ends with the row's `access` clause (`fight.stopped`, stamped with the band, no scene
+    and no wound; WITNESS deposits it as any Event). The guard's formed `capture` that followed it was deleted with that verb (S-R05 deletion
+    group 1). Nothing here names a person or a place."""
     if context_of(a) not in ACCESS_CONTEXTS:
         return []
     place = place_of(w, a.payload.get(row.opponent_operand()) if isinstance(a.payload, dict) else None)
@@ -133,15 +126,9 @@ def _access(self, w, token: Token, a: Act, row) -> list:
     if band != _FAILURE:
         return []
     TRACE.decision(f"{a.actor}'s access draw at {place} is a Failure", "B37.14/A-96",
-                   chose=f"end the act with `{ACCESS_CLAUSE}` and form the guard's `{GUARD_VERB}` on him",
-                   alternatives=["fight the scene anyway", "leave the guard to his own chooser (option B)"])
+                   chose=f"end the act with `{ACCESS_CLAUSE}`",
+                   alternatives=["fight the scene anyway"])
     out = _act_events(self, w, a, row.refusal_for(ACCESS_CLAUSE), degree=band)
     for e in out:
         self.act_of[e.id] = a
-    guard = guards_at(w, place, besides=a.actor)[0]
-    formed = Act(H(w.world_seed, w.tick, guard, f"act:{GUARD_VERB}:{a.id}"), guard, GUARD_VERB,
-                 payload={"subject": a.actor}, via=guard_post(w, place, guard, besides=a.actor))
-    caught = self._fold(w, token, formed, Resolution(UNTOUCHED, {SURRENDER_KEY: {"by": a.actor}, STOPPED_KEY: a.actor}), formed=a.id)
-    for e in caught:
-        self.act_of[e.id] = formed
-    return out + caught
+    return out
