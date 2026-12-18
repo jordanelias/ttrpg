@@ -130,7 +130,7 @@ ARC_SELF = frozenset({
 })
 ARC_WORLD = frozenset({
     ("Record", "exists"), ("Record", "stages"),
-    ("DocketItem", "matter"), ("DocketItem", "arrangement"), ("DocketItem", "petition"),
+    ("DocketItem", "arrangement"), ("DocketItem", "petition"),     # `DocketItem.matter` left at S-R05 deletion group 1: no act writes it (CALENDAR and MATTER do)
     ("Site", "condition"),
     ("Rung", "exists"), ("Rung", "stores"),
     ("Office", "exists"), ("Office", "remit_acts"),

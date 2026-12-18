@@ -3,14 +3,14 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 123,
-    "total": 629,
-    "uncited": 506,
+    "total": 628,
+    "uncited": 505,
     "of_which_assumption_grade": 8
   },
-  "count": 629,
+  "count": 628,
   "by_module": {
     "engine.dice_engine": 13,
-    "engine.season": 62,
+    "engine.season": 61,
     "mass_battle": 155,
     "characters": 5,
     "fieldwork": 15,
@@ -439,28 +439,6 @@
       "citation_grade": null
     },
     {
-      "key": "engine.season.EXHIBITS",
-      "name": "EXHIBITS",
-      "value": 3,
-      "kind": "scalar",
-      "module": "engine.season",
-      "file": "engine/season/harness/governance_spine.py",
-      "note": "`IS-B2` §1.0: \"two parties each with three filed exhibits\"",
-      "citation": null,
-      "citation_grade": null
-    },
-    {
-      "key": "engine.season.HEARING_OPENS",
-      "name": "HEARING_OPENS",
-      "value": 1,
-      "kind": "scalar",
-      "module": "engine.season",
-      "file": "engine/season/harness/governance_spine.py",
-      "note": "",
-      "citation": null,
-      "citation_grade": null
-    },
-    {
       "key": "engine.season.LINGER_AFTER_UNSEATED",
       "name": "LINGER_AFTER_UNSEATED",
       "value": {
@@ -676,6 +654,20 @@
       "note": "[canonical: proposals/2026-11-12-subsystem-audit-suite/proposals/08_FI_03_playable-inquiry.md §5] \"four seasons pass\"",
       "citation": "proposals/2026-11-12-subsystem-audit-suite/proposals/08_FI_03_playable-inquiry.md §5",
       "citation_grade": "source"
+    },
+    {
+      "key": "engine.season.LEAN_PURSUITS",
+      "name": "LEAN_PURSUITS",
+      "value": {
+        "justice": 0.6,
+        "virtue": 0.4
+      },
+      "kind": "table",
+      "module": "engine.season",
+      "file": "engine/season/harness/scenarios.py",
+      "note": "",
+      "citation": null,
+      "citation_grade": null
     },
     {
       "key": "engine.season.ARMS",

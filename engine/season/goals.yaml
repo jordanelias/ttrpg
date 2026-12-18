@@ -134,19 +134,6 @@ goals:
       royal-safety goal's referents (the pairing rule, IN-58, never reading a victim as the doer),
       known only from the holder's own ledger (AX-2). [ASSUMPTION; medium; Jordan to correct -- "threats"
       as harm done to the royal family, not threats to the realm at large.]
-  - id: goal_riskbreakers_prevent_corruption
-    org: {body: Riskbreakers}
-    text: the Riskbreakers prevent corruption -- whoever a Riskbreaker knows to have distorted the terms of a ruling or destroyed a record
-    object: {kind: deed_doers, kinds: [terms.distorted, record.destroyed]}
-    pursuits: {justice: 0.6, virtue: 0.4}
-    derives: {from: goal_lowenritter_throne_security, kind: establishes}
-    source: >-
-      ED-IN-0293 row 3 (8), the user, 2026-10-14: "riskbreaker goal is to ensure safety of royal family
-      monarch as well as prevent corruption and threats". Which DEED_KINDS are corruption is the author's:
-      `terms.distorted` (the `construe` verb: a law's or ruling's terms bent) and `record.destroyed` (the
-      `destroy_record` verb: evidence put out of reach); `record.created` is left out because
-      `create_record` emits it beside `forge`, and the claim does not say which. [ASSUMPTION; medium;
-      revert: Jordan names the kinds.]
 
   # ---- Inquisitors (the Cardinal of Justice's body; seats off_cardinal_justice, off_senior_inquisitor) ----
   - id: goal_inquisitors_find_heresy

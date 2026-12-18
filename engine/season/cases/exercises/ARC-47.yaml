@@ -47,6 +47,8 @@ rows:
 # with the mandatory need question first where she has heard who holds `off_king` (seeds 1, 2), on `watch` with nothing marked off-arm; at seed 0 she has not
 # heard, and no stage arms on any arm.
 # [ASSUMPTION; drafted for Jordan's correction -- EVERY value below; revert: restore the span-only `setup:` (`base: template`, `span_seasons: 10`).]
+# S-R05 deletion group 1: the two `prehistory:` acts (the heir's `carry` of the petition, Ehrenwall's `speak` on the king) and the `off_arm` that withheld
+# them were deleted with those verbs; nothing else now puts the king on the docket in this case's setup.
 setup:
   base: realm                     # status: seed [ASSUMPTION; drafted for Jordan's correction] -- the king and the Loewenritter are realm persons
   span_seasons: 10                # status: seed [ASSUMPTION; drafted for Jordan's correction] -- the source gives a range of 4 to 10 seasons; the upper end is the window its end falls inside
@@ -60,13 +62,6 @@ setup:
       terms: p_npc_020            # status: seed [ASSUMPTION; drafted for Jordan's correction]
       to: [p_npc_020]             # status: seed [ASSUMPTION; drafted for Jordan's correction]
       from: b_s_001_court         # status: seed [ASSUMPTION; drafted for Jordan's correction]
-  prehistory:
-  - actor: p_npc_031              # status: seed [ASSUMPTION; drafted for Jordan's correction] -- act 0: the heir carries the petition, which puts the king on the docket
-    verb: carry                   # status: seed [ASSUMPTION; drafted for Jordan's correction]
-    subject: rec_arc47_heir_petition  # status: seed [ASSUMPTION; drafted for Jordan's correction]
-  - actor: p_npc_070              # status: seed [ASSUMPTION; drafted for Jordan's correction] -- act 1: Ehrenwall speaks on the king, leaving the docket claim firsthand in her ledger
-    verb: speak                   # status: seed [ASSUMPTION; drafted for Jordan's correction]
-    subject: p_npc_020            # status: seed [ASSUMPTION; drafted for Jordan's correction]
 beats:
 # b1: the Loewenritter act on the king's seat -- an order given, a writ ignored, a petition filed or ignored. The act is not asserted by any test: it never
 # fires on the realm (H-1204).
@@ -77,6 +72,3 @@ beats:
   - {kind: petition.filed, actor: p_npc_070}
   - {kind: petition.ignored, actor: p_npc_070}
   window: {from: 0, to: 1}        # status: seed [ASSUMPTION; drafted for Jordan's correction] -- the first two seasons
-off_arm:
-  # status: seed [ASSUMPTION; drafted for Jordan's correction] -- the gate's off-arm: neither prehistory act, so the docket never names the king
-  withhold: ["prehistory[0]", "prehistory[1]"]

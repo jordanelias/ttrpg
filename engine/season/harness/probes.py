@@ -391,7 +391,7 @@ def p2x():
     w = tiny_world()
     def choose(p, v, s, ask_budget):
         b = ask_budget()
-        return [Scene(f"sc{i}", p.id, [Act_(w, p, "speak", key=str(i))])
+        return [Scene(f"sc{i}", p.id, [Act_(w, p, "argue", key=str(i))])
                 for i in range(b + 1)] if p.id == "p_king" else []
     _run(w, choose)
     return "UNREACHABLE"
@@ -873,50 +873,6 @@ def p21():
             "SECOND TYPE TO CONVERT TO")
 
 
-@probe("P22", "a held object gates another's act", "S13", by="construction",
-       tests="possession of an object must be able to make someone else's action unavailable or costlier")
-def p22():
-    w = tiny_world()
-    # `text`, not `writ`: `record_kinds` closes the kind (plan position `15`), and a writ with no
-    # content is a `text` Record -- possession is what this probe is about, not what it says.
-    w.records["rec_writ"] = Record("rec_writ", "S", "text")
-    w.step = Step.RESOLVE
-    w.write("Tenure", mint_token(w, WriteClass.ACTS),
-            lambda: w.add_tenure(Tenure("t_hold", "p_low", "rec_writ", "hold", since=0)),
-            # W2: this declared `(Record, held_by)`, which is not a Record field and is on no
-            # Part D row. H-22 rules it: "the `hold` Tenure is the HOLDER'S". A hold is a
-            # RELATIONSHIP, and modelling it as a field on one of its ends is the ride-on defect
-            # pointing the other way. The pair is `(Tenure, since)`, which the table carries.
-            # ⚠ G3: AND THE HOLDER WRITES IT. The write named no actor, which the gate's F3 clause
-            # now refuses for any Tenure -- H-22's own reading makes this the holder's act, so it
-            # is admitted as `T-m` (the owner's discretion) with `p_low` as the actor.
-            record_kind="Tenure", fieldname="since", driver="Act", actor="p_low")
-    # W2: THE BLOCKER MOVED, IT DID NOT CLOSE, and this probe must not report a pass for the
-    # half that landed. Recording the hold is lawful now. Whether a hold GATES ANOTHER'S ACT is
-    # Part E's `eligibility: hold:<record>`, and no verb table exists to evaluate it -- so no
-    # step produces the gating. `W3` is the item that closes this, and until then the honest
-    # verdict is a gap at PART E, not a pass at Part D.
-    # W2 AUDIT: the first version charged this to the DESIGN at "S13/E2", and the design ANSWERS
-    # it — §E3 gives `destroy_record` eligibility `hold:<record>`, §E4 `:441` names `hold:` as one
-    # of four admissible kinds, and `verb_table.yaml` carries the row. This file's fidelity rule 2
-    # reserves a gap for what the design NAMES AND DOES NOT SPECIFY; Part E specifies it. Charging
-    # the design inflated `_gaps` and kept NPC-088 BLOCKED — the case PLAN §6.1 picked for
-    # artifact 2 BECAUSE its only routed blocker was one Part D rules.
-    #
-    # The honest verdict is a PASS on what Part D and Part E between them now establish, with the
-    # remaining half named as INSTRUMENT work rather than a design gap.
-    # v12 B26.10: the `hold:<record>` placeholder left the row (H-75); the hold gates through the typed cell's `held_by` conjunct, which this now asserts.
-    gate = VERB_TABLE.get("destroy_record")
-    cell = getattr(getattr(gate, "requires_typed", None), "requirement", None)
-    assert any(getattr(c, "relation", None) == "held_by" and c.of == "subject" for c in getattr(cell, "clauses", (cell,))), (
-        "`destroy_record`'s typed cell no longer gates on `held_by` of its subject -- if that is deliberate "
-        "this probe's PASS is void and the row is a real gap again")
-    return ("PASS: the `hold` is recorded as `(Tenure, since)` -- Part D's row, the holder's own "
-            "Tenure per H-22 -- and Part E gates `destroy_record` through its typed cell's `held_by` conjunct "
-            "(v9 IN-26; the `hold:<record>` placeholder left the row at v12 B26.10, H-75; §E3, §E4). ⚠ THIS ASSERTS THE "
-            "TABLE carries the gate, not that a resolver has run it")
-
-
 @probe("P23", "a season ends outside every institution", "S16", by="construction",
        tests="a character must be able to simply vanish or be killed, with no institutional process")
 def p23():
@@ -1333,52 +1289,6 @@ def f6():
         needs="a distortion model, and a ruling on emitter- vs receiver-side refraction",
         law="T6 says it distorts; NOTHING SPECIFIES BY HOW MUCH (S62). The structural half works -- publishing is a `tell`, delivery is not assumed, and an executor who never received it is DISTINCT from one who received it and refused -- but the distortion itself has no model, and S37.4 records that the chain uses `refraction` TWO WAYS",
     )
-
-
-@probe("F7", "a demand rises from a hearth to a duchy", "S36.1", by="probe-model",
-       tests="someone with no power must be able to get a matter in front of someone who has it")
-def f7():
-    w = tiny_world()
-    # ⚠ PLAN POSITION `15`: THE PETITION IS A `Record` OF KIND `petition`, FILED BY `petition`'s
-    # OWN EFFECT through the gate -- `w.petitions` is deleted. What the old dict called
-    # `respondent_venue="D"` is answered by the PERSON who sits the duchy's seat, `p_high`: a
-    # petition is addressed to someone who can deny it (the row's `requires_typed_note` says why),
-    # and `from` is the hearth it rises from.
-    filed = Act_(w, w.persons["p_low"], "petition",
-                 payload={"record": "pet1", "subject": "mend the harbour", "to": "p_high",
-                          "from": "Hh"})
-    w.step = Step.RESOLVE
-    w.write("exists", mint_token(w, WriteClass.ACTS), None, record_kind="Record",
-            fieldname="exists", driver="Act", actor=filed.actor, via=filed.via,
-            change=EFFECTS["petition"](w, filed))
-    assert w.records["pet1"].kind == "petition", w.records["pet1"]
-    w.dates["d_sitting"] = dict(due_at=99, holder="D", fired=False)
-    # ⚠ `payload={"subject": ...}`, NOT A BARE STRING. `W-A` typed `carry`'s `requires:` cell
-    # (§E3 `:415`, *a Petition exists*), and the fold now BINDS its operands from the payload --
-    # a bare string binds nothing, so the precondition read UNKNOWN and the act was refused for
-    # want of an operand rather than reaching the gap this probe is about. The payload key is the
-    # one `pack_scenes` writes and `binding_from_act` reads, so the probe now hands the fold the
-    # same shape a computed act does.
-    #
-    # ⚠ AND THE ASSERTION BELOW WAS DEAD FOR AS LONG AS THIS FILE HAS EXISTED. `carried` is an
-    # empty dict nothing ever writes, so `carried.get("by") == "p_mid"` could never be true; it
-    # was never reached because `carry` had no `requires` predicate at all and the fold raised
-    # `Unspecified` first, which `run_probe` files as a DESIGN-GAP. Typing the column moved the
-    # refusal one step later and exposed it. The claim it was reaching for is `w.docket`.
-    # ⚠ v9 IN-45 BUILT `carry` (`_eff_carry`): the HOLDER of a petition puts its `terms` on the
-    # docket, the item naming the petition. So the carrier is now `p_low`, who filed and holds it
-    # (it was `p_mid`, who holds nothing and is refused by the row's `held_by` conjunct), and the
-    # PASS is asserted on the docket rather than returned on the fold not raising.
-    def choose(p, v, s, ask_budget):
-        return ([Act_(w, p, "carry", payload={"subject": "pet1"})]
-                if p.id == "p_low" else [])
-    _run(w, choose)
-    item, = world_q.docketed(w, "mend the harbour")
-    assert item[world_q.DOCKET_PETITION] == "pet1", item
-    return ("PASS: Petition -> `carry` (AN ACT, BY A NAMED PERSON, COSTING BUDGET) -> DocketItem "
-            "naming the petition. NO automatic promotion, NO queue drain, NO priority function. THE "
-            "FILTER IS A PERSON AND THE PERSON PAYS -- which is why T5 produces politics rather than a "
-            "work queue")
 
 
 @probe("F8", "the sitting decides", "S61", by="construction",
@@ -2386,7 +2296,7 @@ def a28():
     # `speak` is refused at admission on its contested branch, which never enters `resolved`, and
     # its `speech.unheard` names the act -- which `w.acts` holds.
     def choose(p, v, s, ask_budget):
-        return [Act_(w, p, "speak")] if p.id == "p_low" else []
+        return [Act_(w, p, "argue")] if p.id == "p_low" else []
     for _ in range(4):
         d.season(choose, None)
     ids = {e.id for e in w.log}
@@ -2508,7 +2418,7 @@ def a32():
     # THE IDENTITY IS RULED, AND THE TEST OF THAT IS THAT THE TWO READINGS NOW DIFFER OBSERVABLY.
     # If a scene WERE an act, `b` scenes could carry only `b` interactions; they carry `b x cap`.
     p = w.persons["p_king"]
-    scenes = [Scene(f"a32s{i}", p.id, [Act_(w, p, "speak", key=f"{i}.{j}") for j in range(cap)])
+    scenes = [Scene(f"a32s{i}", p.id, [Act_(w, p, "argue", key=f"{i}.{j}") for j in range(cap)])
               for i in range(b)]
     spent = sum(sc.cost(fx.get("extended_scene_cost")) for sc in scenes)
     assert len(scenes) == b and sum(len(sc.acts) for sc in scenes) == b * cap

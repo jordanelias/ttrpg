@@ -8932,18 +8932,14 @@ def test_a_verb_is_graded_by_a_contest_or_by_its_task_draw_and_by_nothing_else()
     # v12 B22.13 (`14_VERBS_MILITARY_B` Edits 1-2): `train` IS contested (`a task`, shape (b): the two upper bands raise a rank, Partial practises, Failure is fruitless), with its own measurement:
     # `engine/season/tests/test_vm_mil_b_train.py::test_a_lesson_has_four_bands` folds it over 200 act ids (all four bands).
     assert contested == {"fight": "the body", "tell": "a standing", "march": "a field",
-                         "accept": "the body", "speak": "a matter",
-                         "determine": "a verdict", "argue": "a proposition",
-                         "arrest": "a standing", "interrogate": "a proposition",
-                         "capture": "the body", "lie": "a standing", "establish": "a seat",
+                         "accept": "the body", "argue": "a proposition",
+                         "lie": "a standing", "establish": "a seat",
                          "confer": "a seat", "revoke": "a seat", "succeed": "a seat",
                          "issue": "a standing", "retain": "a standing", "conspire": "a standing",
                          "sabotage": "a task", "found": "a task", "build": "a task", "raze": "a task", "move": "a task", "migrate": "a task", "train": "a task",   # B22.31: `raze` IS contested (`a task`, shape (b): the town resists, is ravaged or is razed by the band)
                          
                          # v12 B25.04, B25.06, B25.14, B25.19: `oblige`, `utter`, `interview` and `tie` ARE contested (`a standing`: the seat, the room, the man questioned, the partner)
                          "oblige": "a standing", "utter": "a standing", "interview": "a standing", "tie": "a standing",
-                         # v12 B25.16: `construe` IS contested (`a proposition`: whether his reading of a writ takes, against the stand-in)
-                         "construe": "a proposition",
                          # v16 B38.84: `riot` IS contested (`a task`: shape (b), Success wears a Site of the place and Failure the rioter's body)
                          "riot": "a task",
                          # R04.c3/1 B28.02 (PR #711): `give` IS contested (`a standing`: a document reaches its addressee, a tender is service), drawn
@@ -8951,11 +8947,10 @@ def test_a_verb_is_graded_by_a_contest_or_by_its_task_draw_and_by_nothing_else()
                          # R04.c5 B28.06: `challenge` IS contested (`a standing`: a drawn call-out against the challenged man; Failure writes nothing), drawn
                          "challenge": "a standing",
                          # B32.26 (VB-B commit B4): `pardon` IS contested (`a matter`: whether the bench grants it), measured by `test_vb_b_sittings.py::test_b4_pardon_bands` over 40 seeds
-                         "pardon": "a matter", "warrant": "a standing",
+                         "pardon": "a matter",
                          # B23.04: `seize_place` IS contested (`a task`: shape (b)), measured by `test_b23_04_seize_place.py::test_seize_place_bands_spread`;
-                         # v12 B26.10, B26.11 (R04.c7): `destroy_record` and `seize` ARE contested (`a task`: shape (b), the paper burned or taken by the band), measured by
-                         # `test_vm_mat_d_paper.py::test_a_paper_is_not_destroyed_at_failure` and `::test_a_seized_account_is_cited_by_the_seizer` at each band
-                         "seize_place": "a task", "destroy_record": "a task", "seize": "a task"}, (
+                         # S-R05 deletion group 1: `speak`, `determine`, `arrest`, `interrogate`, `capture`, `construe`, `warrant`, `destroy_record` and `seize` left with their rows
+                         "seize_place": "a task"}, (
         f"the set of contesting verbs moved: {contested}. Every claim `W-E` published about what "
         "can be graded today is scoped to this set. A SEVENTH entry is a real widening and wants "
         "its own measurement; losing one of these six means its prize row or its verb row has "
@@ -8983,7 +8978,7 @@ def test_a_verb_is_graded_by_a_contest_or_by_its_task_draw_and_by_nothing_else()
     # [JUSTIFIED: the verb count is READ from verb_table.yaml, never chosen]
     # 64 -> 65, `lie` (v11 CR-27, re-recorded at the B10-13 pin commit, P15), contested (`a standing`, `tell`'s prize; the contested
     # set above moves with it), a re-record.
-    assert len(VERB_TABLE) == 75, len(VERB_TABLE)    # S-R04.c3.02: `warrant`, B23.04: `seize_place`, B38.84: `riot`, 72 -> 75. B25.19: 71 -> 72 (the `tie / knot` row splits into `tie`, contested, and `knot`, declined; the contested set above gains `tie`). B12c.25: 70 -> 71 (`craft`). B21b.11 -> B21b.18: 67 -> 68 (`declare`, uncontested), 68 -> 69 (`retain`, contested), 69 -> 70 (`conspire`, contested); B10-12 pin commit: 65 -> 67 (`marshal`, `surrender`, both WITHHELD); B10-13 pin commit: 64 -> 65 (`lie`); v10 CP-T03-09: 63 -> 64 (`capture`); IN-12: 62 -> 63 (`interrogate`); ED-IN-0306 phase 5: 60 -> 62
+    assert len(VERB_TABLE) == 64, len(VERB_TABLE)    # S-R05 deletion group 1: 75 -> 64 (`arrest`, `capture`, `carry`, `construe`, `destroy_record`, `determine`, `interrogate`, `open_case`, `seize`, `speak`, `warrant`). S-R04.c3.02: `warrant`, B23.04: `seize_place`, B38.84: `riot`, 72 -> 75. B25.19: 71 -> 72 (the `tie / knot` row splits into `tie`, contested, and `knot`, declined; the contested set above gains `tie`). B12c.25: 70 -> 71 (`craft`). B21b.11 -> B21b.18: 67 -> 68 (`declare`, uncontested), 68 -> 69 (`retain`, contested), 69 -> 70 (`conspire`, contested); B10-12 pin commit: 65 -> 67 (`marshal`, `surrender`, both WITHHELD); B10-13 pin commit: 64 -> 65 (`lie`); v10 CP-T03-09: 63 -> 64 (`capture`); IN-12: 62 -> 63 (`interrogate`); ED-IN-0306 phase 5: 60 -> 62
     # AND THE SIX ARE SIX, not a row that says six. This is the half of the pin that the old
     # count could not express: a table carrying the placeholder passed `== 32` while no act in it
     # could be formed, and `runs/CASELOG_NPC.md:64` reported the same case as a blocked one.

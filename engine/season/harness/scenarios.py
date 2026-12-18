@@ -68,7 +68,6 @@ from .flat_fold import flat_fold, flat_fold_fixtures, journeys_arrive_here      
 from . import probes as P
 from . import valley                                      # the `valley` row's own module; it reaches `run` below by a function-local import
 from .carin import build_world
-from .governance_spine import ACCUSED, ACCUSER, HEARING_ENDINGS, build_hearing, hearing_ending, sitting_events, sitting_exchanges, sitting_writes
 from .play_surface import board, carry_on, creation_lines, deliberation_lines, dispatching_chooser, has_continuation
 
 #: What an ending is for the seated person. The one closed tuple; a row's `kinds` values are members of it.
@@ -365,7 +364,9 @@ def trail_world(verb="forge", kind="record.forged", second=None, fixtures=None, 
 
 # THE INQUIRY SCENARIO'S CAST AND PLACES. Ids of this builder's own world (as `trail_world`'s are), never game vocabulary.
 FORGE_PLACE, HAND_PLACE, TOWN = "Hf", "Hw", "Sq"       # the hearths the sheet is forged at and handed over at, and the settlement they are in
-LEAN_GOAL = "goal_riskbreakers_prevent_corruption"   # the `goals.yaml` row whose lean (`pursuits:`) the investigator's goal takes
+#: the investigator's lean, carried here from `goals.yaml`'s `goal_riskbreakers_prevent_corruption` row, which was deleted with its object's two kinds (`terms.distorted`,
+#: `record.destroyed`; their verbs `construe` and `destroy_record` left in S-R05 deletion group 1). The value is the row's, unchanged.
+LEAN_PURSUITS = {"justice": 0.6, "virtue": 0.4}
 CASE_GOAL = "goal_scenario_inquiry"  # the investigator's one goal: the Proposition id and the `data/goals.py` row's id
 INQUIRY_CAST = ("p_forger", "p_holder", "p_witness", "p_investigator", "p_bench_a", "p_bench_b")
 
@@ -375,10 +376,10 @@ def inquiry_goal():
     loader's own `parse`: its `object:` is `deed_doers` over `rosters.yaml: covert_kinds` -- the doers his OWN ledger names of
     any covert deed, `person_q.deed_doers` -- so its referents are his suspects, empty until his ledger names someone.
     [ASSUMPTION; medium; Jordan to correct] a scenario goal is authored in the builder as `build_realm`'s ambitions are,
-    not drawn; its lean is READ off `goals.yaml`'s `goal_riskbreakers_prevent_corruption` row (`LEAN_GOAL`), the covert-deed goal the realm already authors, never retyped."""
+    not drawn; its lean is `LEAN_PURSUITS`, the deleted Riskbreakers anti-corruption row's."""
     (g,) = goals_data.parse({"goals": [{
         "id": CASE_GOAL, "org": {"faction": "Valorsmark"}, "text": "an inquirer learns who did the covert deed",
-        "object": {"kind": "deed_doers", "kinds": sorted(COVERT_KINDS)}, "pursuits": dict(goals_data.goal(LEAN_GOAL).pursuits),
+        "object": {"kind": "deed_doers", "kinds": sorted(COVERT_KINDS)}, "pursuits": dict(LEAN_PURSUITS),
         "source": "B11.70 -- `harness/scenarios.py::inquiry_goal`"}]})
     return g
 
@@ -445,7 +446,7 @@ INVESTIGATOR_SEAT, INQUIRY_FORGER = "p_investigator", "p_forger"       # the sea
 CASE_OPENS = 2          # the tick `inquiry_world` returns at (asserted there): the premise's forging at 0, its handover at 1
 COLD_SEASONS = 4        # [canonical: proposals/2026-11-12-subsystem-audit-suite/proposals/08_FI_03_playable-inquiry.md §5] "four seasons pass"
 #: `08_FI_07` §2.0's Cut A verb set, with `examine` (B11.72) and `reconstruct` (B11.73) added as their items landed. The chooser draws from it for everyone.
-CUT_A_VERBS = frozenset({"research", "surveil", "petition", "carry", "open_case", "tell", "lie", "give", "survey", "create_record", "forge",
+CUT_A_VERBS = frozenset({"research", "surveil", "petition", "tell", "lie", "give", "survey", "create_record", "forge",
                          "conceal", "utter", "commit", "move", "examine", "reconstruct"})
 INQUIRY_KINDS = {"determined": "won", "fled": "lost", "rests": "drawn", "cold": "drawn"}
 
@@ -579,34 +580,6 @@ def life_reading(w: World, pid: Optional[str]) -> str:
 
 #: `seat=None`: no default person; `--person` names one. A reached realm ending is named by the seat's side, as the `season` row's is (`realm_ending`, B34.20).
 SCENARIOS["life"] = Scenario(build=build_realm, seat=None, ending=life_ending, kinds=LIFE_KINDS, reading=life_reading)
-
-
-# ======================================================================================
-# THE HEARING ROW (B24.15, HEAR_B edit 9, `IS-B2` §1.0): the spine with a sitting fired, a matter docketed and two parties holding three exhibits each
-# (`governance_spine.build_hearing`), the accuser seated, the verbs a party may do in and outside the room, and the proceeding role the scenario exists to enter.
-# ======================================================================================
-HEARING_VERBS = frozenset({"speak", "determine", "argue", "tell", "lie", "petition", "carry", "open_case", "commit", "utter", "give"})   # `IS-B2` §1.0 "verb set"
-
-
-#: What each ending is for the seated person (`IS-B2-SC-08` (5)). [ASSUMPTION: the seated person is a party or an advocate, not a bench member -- basis: HEAR_B's seat list; a seated bench member reads
-#: `drawn` for every name, and the row has no field for a seat's side (B34 splits it as `IS-B3-GO-02` does for `season`). `dismissed` reads `matter.undetermined` or `matter.dismissed` (`governance_spine.hearing_ending`).]
-HEARING_KINDS = {"carried": "won", "carried_in_part": "won", "agreed": "won", "dismissed": "lost", "adjourned": "drawn", "lapsed": "drawn", "parted": "drawn"}
-assert set(HEARING_KINDS) == set(HEARING_ENDINGS), (set(HEARING_KINDS) ^ set(HEARING_ENDINGS))      # the names are `governance_spine.HEARING_ENDINGS`' (the one owner); a name added there is a kind owed here
-
-
-def hearing_stop(w: World, pid: Optional[str], seasons_left: int) -> Optional[str]:
-    """THE HEARING'S ENDING (`IS-B2-SC-08`): `governance_spine.hearing_ending` of the accuser's matter (`ACCUSED`) once a sitting has been held on it, or once no season is left (then `lapsed`
-    if none was); `None` while neither, so the run goes on to the season that holds one."""
-    return hearing_ending(w, ACCUSED) if sitting_events(w, ACCUSED) or seasons_left <= 0 else None
-
-
-def hearing_reading(w: World, pid: Optional[str]) -> str:
-    """The hearing row's figure on the summary line: the items the sittings entered or struck, and the durable writes the matter's Events made (the budget debit is none; A-81)."""
-    return f"exchanges {sitting_exchanges(w, ACCUSED)} · writes {sum(sitting_writes(w, ACCUSED).values())}"
-
-
-SCENARIOS["hearing"] = Scenario(build=build_hearing, seat=lambda w: ACCUSER, ending=hearing_stop, verbs=HEARING_VERBS, kinds=HEARING_KINDS, reading=hearing_reading,
-                                role="social_contest.proceeding")
 
 
 # ======================================================================================

@@ -54,7 +54,7 @@ from ..data.requires import (
 )
 from ..data.verbs import NO_PRECONDITION, VERB_TABLE
 from ..data.rosters import (
-    ABSENT_PREDICATE, AFFILIATIONS, CHANNEL_CLAIM_SOURCE, CLAIM_SOURCES, COUNTERPARTY_KINDS, COVERT_KINDS, DOER_SUBJECT_KINDS, FALSIFYING_KINDS, PERSON_PREDICATES, matter_of_record, remove_distance, CRISIS_BANDS, DEGREE_STEP, DOMINANCE_KINDS, MATTERS, PERSON_DIED, PURSUIT_AXES, RECORD_CONTENT, REGARD_UNITS, SCAR_HOLDS, SEEN_PREDICATE, SELF_BELIEVED, capability_rows, require_use_site,
+    ABSENT_PREDICATE, AFFILIATIONS, CHANNEL_CLAIM_SOURCE, CLAIM_SOURCES, COVERT_KINDS, DOER_SUBJECT_KINDS, FALSIFYING_KINDS, PERSON_PREDICATES, matter_of_record, remove_distance, CRISIS_BANDS, DEGREE_STEP, DOMINANCE_KINDS, MATTERS, PERSON_DIED, PURSUIT_AXES, RECORD_CONTENT, REGARD_UNITS, SCAR_HOLDS, SEEN_PREDICATE, SELF_BELIEVED, capability_rows, require_use_site,
     roster, roster_map, task_share, ladder_ordinals, title_ordinal,
 )
 from ..data.rosters import band_reached, clocks            # B21d.02: the clock rows `believed_clock` folds
@@ -188,25 +188,6 @@ def deeds_judged(p: Person, referent: str, scar_shift: float = 0.0, sworn_bond: 
     whose verb row takes a Person as its subject is weighed by the judge's bond to the one it was done to (`deed_term`).
     `kin_bond` is `Fixtures kin_bond` (B42.12, H-942; `0.0` is the control): `_bond` adds it, as it adds `sworn_bond`, for a judge who holds a `bond:kin` claim of the patient."""
     return _split_deeds(p, referent, scar_shift, sworn_bond, deed_term, counterparty_arm, hold, mass, kin_bond, impeach_gain)
-
-
-def sentenced_deeds(p: Person, referent: str, regard_gain: float = 0.0) -> float:
-    """THE SENTENCES `p` HOLDS OF `referent`, each worth `0 - relation`, summed. A sentence is a deed claim `(referent, k, True)` with `k` in
-    `counterparty_kinds` (`matter.determined`, `arrest.made`: `referent` is the one it was done TO, B27.03). `relation = 1 + regard_gain x clamp(stance_toward(p, judge) / STANCE_MAX, -1, 1)`
-    where the claim's `seen.who` pairing names the judge (`deed_doer`: never `referent` himself, so no case is skipped for the doer being the party), and `1` where it names none (a told copy
-    carries no sighting unless `Fixtures.told_pairing` is on). The judge's STORED half is used, so nothing recurses through `regard`. Rule: Δ regard(p, x) = 0 - sentence_gain x relation(p, judge).
-    Person-side (AX-2). `regard_parts` is the one reader (B27.04, SC_C edit 3): a sentence is not a deed OF `referent` (`attributed_deeds` never reads it) but the judge's word about him, and `regard` adds `sentence_gain x sentenced`. `regard_gain` is `Fixtures regard_gain` (H-179); the default `0.0` is the control (every relation 1)."""
-    seen = functools.cache(lambda: _seen_index(p.ledger))
-    total = 0.0
-    for c in p.ledger:
-        if c.subject != referent or c.predicate not in COUNTERPARTY_KINDS or not is_deed(c):
-            continue
-        if any((c.subject, st) in seen()[1].get((c.when, c.lap), ()) for st in _KIND_STRATA[c.predicate]):
-            continue                # `referent` was seen DOING it (the judge's or arrester's own claim, deposited on the act's anchor): a sentence is held of the one it was done TO
-        judge = deed_doer(c, seen())
-        relation = 1.0 if judge is None else 1.0 + regard_gain * max(-1.0, min(1.0, stance_toward(p, judge) / STANCE_MAX))
-        total -= relation
-    return total
 
 
 def _split_deeds(p: Person, referent: str, scar_shift: float, sworn_bond: float, worth, counterparty_arm: Optional[str] = None,
@@ -579,7 +560,7 @@ def attackers_of(ledger, patient: str, kinds: frozenset, window: int = 1, strata
 # B27.03 (`rosters.yaml: counterparty_kinds`): PLUS THE KINDS A SENTENCE'S EVENT EMITS, whose claim subject is the one the deed was done to (`epistemic._public_edge_ends` names the convicted); one row emits each, so the
 # test above does not count them.
 IMPEACHMENT_FAILED = "impeachment.failed"      # B27.29: the answering speech's Failure kind (`loop/resolve.py::IMPEACHMENT_FAILED`, `verb_table.yaml: speak`); scored by `deed_term` and `deed_steps` at `Fixtures impeachment_gain`
-PAIRED_KINDS = frozenset(k for k in _verbs.DEED_KINDS if k not in _verbs.KIND_VERB and k not in DOER_SUBJECT_KINDS) | COUNTERPARTY_KINDS
+PAIRED_KINDS = frozenset(k for k in _verbs.DEED_KINDS if k not in _verbs.KIND_VERB and k not in DOER_SUBJECT_KINDS)
 # The strata of the rows that emit each paired kind: a `seen` claim pairs with a deed of that kind
 # only if what the witness saw was an act of one of them (`Seen.stratum`). Every channel showing
 # `who` shows `stratum` (`rosters.yaml: observation_terms.supplied_by`), so the test never drops a
@@ -1007,36 +988,29 @@ def is_deed(c) -> bool:
     return c.value is True and c.predicate in _verbs.DEED_KINDS
 
 
-# THE CONFESSION FAMILY, THE BAND EACH OF ITS KINDS IS EMITTED AT, and the `matters` member a confession and a plain deed are: loaded and refused-when-absent in `data/verbs.py::_load_confession_band`.
-CONFESSION_FAMILY, CONFESSION_BAND, CONFESSION_MATTER, TESTIMONY_MATTER = _verbs.CONFESSION_FAMILY, _verbs.CONFESSION_BAND, _verbs.CONFESSION_MATTER, _verbs.TESTIMONY_MATTER
+# The `matters` member a plain deed is: loaded and refused-when-absent in `data/verbs.py::_load_testimony_matter`.
+TESTIMONY_MATTER = _verbs.TESTIMONY_MATTER
 
 
 def proof_weight(c) -> Fraction:
-    """HOW MUCH OF A PROOF A HELD CLAIM IS (B24.23, CF-E8-4): `0` for a claim that is no proof (`proof_kind` is `None`), the share of its band
-    (`rosters.yaml: task_fraction` through `task_share`) for a `confession.*` deed -- full and made 1, partial 0.5, withheld 0 -- and `1` for any other proof.
-    [ASSUMPTION: the confession's weight by band is the case-file share table's (`task_fraction`: Overwhelming and Success 1, Partial 0.5), as
-    `14_VERBS_SOCIAL2_C_case_question_confession.md` §5 weights the case-file entry; a `confession.*` kind the table emits at no band reads the full 1]. World-free."""
+    """HOW MUCH OF A PROOF A HELD CLAIM IS (B24.23, CF-E8-4): `0` for a claim that is no proof (`proof_kind` is `None`) and `1` for any proof. The
+    confession family's band shares left with `interrogate` (S-R05 deletion group 1). World-free."""
     if proof_kind(c) is None:
         return Fraction(0)
-    return task_share(CONFESSION_BAND.get(c.predicate)) if c.predicate.startswith(CONFESSION_FAMILY) else Fraction(1)
+    return Fraction(1)
 
 
 def proof_kind(c) -> Optional[str]:
     """WHAT KIND OF PROOF A HELD CLAIM IS -- A `matters` MEMBER, DERIVED FROM THE CLAIM AND NEVER DECLARED (FI_05_B E-1; the one reader, World-free). A DEED CLAIM (`is_deed`, a `Claim`
-    or a told `Said`) of the `confession.` family is `confession`; any other deed claim is `testimony`, told or not: how far it has travelled is `decision/options.py::teller_weight`'s
+    or a told `Said`) is `testimony`, told or not: how far it has travelled is `decision/options.py::teller_weight`'s
     WEIGHT (`told_weight ** hops`), never a kind. A claim that is no deed (a cell, a refusal kind, a value that is not `True`) is no proof: `None`.
-    A CONFESSION THAT WAS WITHHELD IS NO PROOF EITHER (B24.23, H-311): a `confession.*` kind whose band's share is zero (`proof_weight`; `confession.withheld`, emitted at
-    `Failure`) reads `None`, so a prisoner who gave nothing is not worse off than one never questioned. The kind is derived from the band's share, not from a spelt kind.
+    (The `confession.` family read as `confession` left with `interrogate`, S-R05 deletion group 1.)
     A Record's kind (`record`) and an edge's (`oath`, cited by its Tenure id) are the host's hold check, not a claim's, so this reader never answers them.
-    [ASSUMPTION: E-1's "about its own subject" is not tested -- the claim carries no second subject to compare, so a `confession.*` deed is `confession` wherever held; `world_q.proofs`
-    already reads only the opponent's own deeds (`attributed_deeds`)]
     THE ONE READER (B24.44): a citing speech's admission (`world_q.filings`, and so the case file's exhibits), the ledger arm's (`world_q.proofs`' admission filter, `sigma._items_of`) and
     `dossier`'s `proof_kind` column all read this, never the claim's SOURCE: how a claim came to be held is its weight (`remove_weight`, `teller_weight`), not its kind."""
     if not is_deed(c):
         return None
-    if not c.predicate.startswith(CONFESSION_FAMILY):
-        return TESTIMONY_MATTER
-    return CONFESSION_MATTER if task_share(CONFESSION_BAND.get(c.predicate)) else None
+    return TESTIMONY_MATTER
 
 
 def impeaches(c, record_id: str) -> bool:
@@ -1168,8 +1142,6 @@ def regard_parts(p: Person, referent: str, fx=None) -> RegardParts:
         if jg or tg:
             raw_judged, raw_told = (deeds_judged_steps if unit == "stance" else deeds_judged)(*args)
             judged, told = jg * raw_judged, tg * raw_told
-        if sg:
-            sentenced = sg * sentenced_deeds(p, referent, fx.get("regard_gain"))
     dv = float(fx.get("dues_valence"))
     if dv < 0:
         raise ValueError(f"dues_valence {dv} must be >= 0 (B38.07)")

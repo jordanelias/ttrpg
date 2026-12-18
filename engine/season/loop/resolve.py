@@ -28,8 +28,8 @@ from ..data.rosters import (CONVICTION_MOVED, CRISIS_ARMS, DECLARED, SCRUPLE_OVE
 from typing import Any, Optional
 from ..data.matrix import Step, matrix_row
 from ..data.requires import CLAUSE_STEM, PRECEDENCE_STEM, UNKNOWN, AllOf, Observation, ScalarThreshold, Verdict, binding_from_act, evaluate
-from ..data.verbs import (COUNTERPARTY_CLAUSE, DRAW_CLAUSE, ELIGIBILITY_CLAUSE, EVENT_KINDS, FILING_VERBS, FORM_TASK, SEQUENCE_CLAUSE,
-                          PETITION_CARRIED, VERB_TABLE, WRITE_CLAUSE, WRITE_OPTIONAL, VerbRow, _OPENERS_FROM_EFFECTS, social_roll_verbs)
+from ..data.verbs import (COUNTERPARTY_CLAUSE, DRAW_CLAUSE, ELIGIBILITY_CLAUSE, EVENT_KINDS, FORM_TASK, SEQUENCE_CLAUSE,
+                          VERB_TABLE, WRITE_CLAUSE, WRITE_OPTIONAL, VerbRow, _OPENERS_FROM_EFFECTS, social_roll_verbs)
 from ..gaps import Forbidden, Refusal, Unspecified, refusal_of
 from ..loop.effects import EFFECTS
 from ..loop.predicates import REQUIRES_PREDICATES, office_named_by
@@ -46,7 +46,7 @@ from ..queries.inputs import Beat, Outcome, Sitting, exchanges, written
 from ..queries.person_q import (stands_for, broken_by, confided_outside, conviction_after_crisis,
                                  elements_violated_by, pursuit_lean, skill_shown_observed, upheld_by, _pursuits_upheld_by)
 from engine.substrate.descriptors import AFFILIATION_CEILING
-from ..queries.world_q import CITES_CLAUSE, WorldReader, ceiling, demanded_person, filings, occasioned_by, place_of, something_new
+from ..queries.world_q import WorldReader, ceiling, demanded_person, occasioned_by, place_of, something_new
 from ..state.containment import home_of
 from ..seam import ContestError, ContestRefused, Resolution, contest, degree_of, find_trail, grade, sit
 from ..seam.ladder import is_margin_result
@@ -547,20 +547,11 @@ def _admits(self, w: "World", a: Act, row: "VerbRow") -> tuple:
                            alternatives=["admit a self-relation (a fiat)"])
             return (False, _demand_earned(w, a, row.refusal_for(COUNTERPARTY_CLAUSE), False)
                     or (FOLD_REFUSED,), _names_clause(verdict, a, COUNTERPARTY_CLAUSE))
-    # B24.25 (EVID_B edit 4, FI_05_B E-1): A CITING SPEECH IS REFUSED BEFORE THE DRAW -- a cite he does not hold, of a kind the matter's row does not admit, one that contradicts what already
-    # stands for his own side, or an answer naming no filed stage of the other side. An ELIGIBILITY refusal in the order of the others: it emits the row's refusal kind and decides no outcome, and
-    # `filings` (`queries/world_q.py`) is its one reader, which `_eff_speak` then writes from, so what is admitted here is what is filed. A verb the roster does not list files nothing and asks nothing.
-    if a.verb in FILING_VERBS and filings(w, a).refused is not None:
-        TRACE.decision(f"{a.verb} by {a.actor}: a cite or an answer is refused", "B24.25",
-                       chose="emit the refusal before the draw", alternatives=["draw, and file nothing", "admit an item the actor does not hold"])
-        return (False, _demand_earned(w, a, row.refusal_for(CITES_CLAUSE), False) or (FOLD_REFUSED,), _names_clause(verdict, a, CITES_CLAUSE))
     return (True, (), verdict)
 
 
 # `G6` (`H-197`): declared on `tell`'s told bands; kept only when `_confidence_broken` says so.
 CONFIDENCE_BROKEN = "confidence.broken"
-# B27.29 (H-672, B24.44 step 3): declared on `speak`'s Failure band beside `matter.turned`; kept only when `_impeachment_failed` says so.
-IMPEACHMENT_FAILED = "impeachment.failed"
 # S-R04.c3.03 (H-954 (1)): `utter`'s `proposition.believed` says the room took the word; with nobody in the room there is none to take it. Declared on the Overwhelming and Success bands, kept only by `_heard`.
 PROPOSITION_BELIEVED = "proposition.believed"
 
@@ -779,10 +770,8 @@ def _fold(self, w: "World", token: Token, a: Act,
     # keyed `emits_on_refusal` clause `draw` (`<verb>.failed`), stamped with the band, before any effect runs: the act was
     # admitted and went against the actor, which is neither a refusal nor a no-op write. A row with no `draw` clause, and an
     # act with no degree (the arm `off`, a bookkeeping row), never reaches it.
-    # B28.04 (A-81, S1-D §1): EXCEPT A VERB `rosters.yaml: petition_carried` NAMES. Its lost draw is entered on the paper (`_eff_carry` writes a `declined` stage at the band whose share is nothing), so the
-    # effect runs below and the Event is still the draw clause's (`carry.failed`); where the effect declines (no room) the write clause's refusal stands, as at any band.
     _lost = _degree is not None and bool(row.draw_kinds) and task_share(_degree) == 0
-    if _lost and a.verb not in PETITION_CARRIED:
+    if _lost:
         return ev(row.refusal_for(DRAW_CLAUSE))
 
     # Each `writes:` through the gate. The gate is the only writer; the fold never assigns.
@@ -919,10 +908,6 @@ def _fold(self, w: "World", token: Token, a: Act,
     # B10.24: `scruple.overridden` is the ACT's, not an effect's earning: it leaves the `earned` intersection and is emitted below, graded by no band.
     _gives_way = SCRUPLE_OVERRIDDEN in _declared and _scruple_overridden(w, a)
     _declared = tuple(k for k in _declared if k != SCRUPLE_OVERRIDDEN)
-    # B27.29: `impeachment.failed` is the ACT's, as `scruple.overridden` is: no write earns it (the case file's receipt earns the band's own kind), so it leaves the `earned` intersection and is kept below only where
-    # `_impeachment_failed` says the answering speech set out to impeach.
-    _impeached = IMPEACHMENT_FAILED in _declared and _impeachment_failed(w, a)
-    _declared = tuple(k for k in _declared if k != IMPEACHMENT_FAILED)
     kinds = tuple(k for k in _declared if k in earned) if earned else _declared
     # v9 IN-18 `G6` (`H-197`): `confidence.broken` IS EARNED BY THE ACT, NOT BY THE BAND -- declared on
     # `tell`'s told bands, emitted only when the act breaks a circle (`_confidence_broken`).
@@ -931,10 +916,7 @@ def _fold(self, w: "World", token: Token, a: Act,
     # argument available"; `tell` writes nothing, so no effect runs to earn the kind through `earned`.
     # The fold's own kinds are the declared column `rosters.yaml: fold_kinds` (`act.ineligible`, `act.refused`).
     kinds = tuple(k for k in kinds if k != CONFIDENCE_BROKEN or _confidence_broken(w, a, row))
-    kinds = (*kinds, IMPEACHMENT_FAILED) if _impeached else kinds
     kinds = tuple(k for k in kinds if k != PROPOSITION_BELIEVED or _heard(w, a))
-    if _lost:                                  # B28.04: a lost draw that wrote is reported as a lost draw, whatever the flat `emits:` earned
-        kinds = row.refusal_for(DRAW_CLAUSE)
     # Causes: the act and its occasion, both stamped by `_act_events` (IN-50).
     # ⚠ CP-T03-00 (`-08` AM-C-01), FOLD-WIDE: EACH KIND'S EVENT CARRIES ONLY THE CHANGES OF THE SUBJECTS
     # THAT EARNED IT -- a receipt whose subject named kinds rides only those kinds' Events; one whose
@@ -986,14 +968,6 @@ def _heard(w: "World", a: Act) -> bool:
     homes = home_of(w)                                   # one reading of the tenures, not one per person
     here = place_of(w, a.actor, homes)
     return here is not None and any(p != a.actor and place_of(w, p, homes) == here for p in w.persons)
-
-
-def _impeachment_failed(w: "World", a: Act) -> bool:
-    """B27.29 (H-672; B24.44 step 3): IS THIS ACT AN ANSWER THAT SET OUT TO IMPEACH? True where it answers a filed stage (`filings`' `answers`, admitted before the draw) by a cite that is a held finding the answered
-    Record is forged (`person_q.impeaches`: the mark `filings` reads `impeached`). The kind is declared on `speak`'s Failure band only, so it is emitted where the answering speech FELL; a plain speech, or an
-    answer that impeaches nothing, emits none. Read off the one reader the host and the effect read, so what was admitted is what is judged."""
-    f = filings(w, a)
-    return f.refused is None and any(impeached for _idx, impeached in f.answers)
 
 
 def _scruple_overridden(w: "World", a: Act) -> bool:

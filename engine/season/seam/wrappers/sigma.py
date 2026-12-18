@@ -90,7 +90,7 @@ from ...data.requires import READS_OTHERWISE_STEM                       # B25.16
 from ...data.rosters import (AUTHORITY_BY_FACTION, DIFFICULTY_LEVELS, GROUNDS, ISSUE_RUNGS, MATTERS, PROCEEDING_ENDS, PROCEEDING_MOVES,
                              RUNG_KINDS, STAKES_KEY, matter_of_record)
 from ...data.rosters import ACT_WHEN_KEYS, FACTION_BY_PROP, RESTRAINT_KINDS, capability_rows, obstacle_bound, require_use_site, roster, when_holds
-from ...data.verbs import CHOICE_SOURCED, VOCATION_SOURCED, DELIVERY_SOURCED, OWN_STANCE_DECLINES, PETITION_CARRIED, PLEDGE_SOURCED, TERMS_DRAFTED, WRIT_ANSWERS, BACKED_VERBS, DAMNING_CLASS, FORM_INQUIRY, LARDER_CLASS, NEEDY_CLASS, OCCUPIED_CLASS, PROCEEDS_DOCKET, RESENTED_CLASS, SAID_KEY, SOCIAL_ROLL_PROVIDER, VERB_CAPABILITY, VERB_TABLE, WORN_CLASS, WOUNDED_CLASS, _OPENERS_FROM_EFFECTS
+from ...data.verbs import CHOICE_SOURCED, VOCATION_SOURCED, DELIVERY_SOURCED, OWN_STANCE_DECLINES, PLEDGE_SOURCED, TERMS_DRAFTED, WRIT_ANSWERS, BACKED_VERBS, DAMNING_CLASS, FORM_INQUIRY, LARDER_CLASS, NEEDY_CLASS, OCCUPIED_CLASS, PROCEEDS_DOCKET, RESENTED_CLASS, SAID_KEY, SOCIAL_ROLL_PROVIDER, VERB_CAPABILITY, VERB_TABLE, WORN_CLASS, WOUNDED_CLASS, _OPENERS_FROM_EFFECTS
 from ...data.verbs import RESTIVE_CLASS                                   # v16 B38.84: the riot-place class `_rises_at_a_place` reads
 from ...epistemic import NOTICE_ROLL, place_concealment, trail_concealment
 from .edge import CAPABILITY, EDGE, _capability_levels, _edge_levels  # (moved: see edge.py)
@@ -829,7 +829,6 @@ def _read_social_roll(w: Any, claimants: list, *, verb: str = "",
     fx = w.fixtures
     docketed = _docketed_row(w, subject)                                        # the arrangement row the act's matter is heard under, if one is docketed (B05.21)
     room_terms = {}
-    carriage = _room_carried_to(w, verb, claimants[0], subject)                 # B28.04: the room a carried petition is put before, named before the draw (`petition_venue`), `None` for every other act
     # B24.21 (EVID_B edit 5): WHERE THE PROOFS COME FROM. At `evidence_from: case_file` a matter whose docket item names a case file in the world has its exhibits filed there as its proofs, so the ledger is read for
     # it by nothing (`proofs` 0.0: `_proof_levels` brings no level, and the exhibits' levels are the roll's own, `roll.proof_levels`); at `ledger` (the control) and for a matter with no case file, `world_q.proofs` as before.
     case = _filed_case(w, room, subject)
@@ -848,11 +847,6 @@ def _read_social_roll(w: Any, claimants: list, *, verb: str = "",
                           proofs=0.0 if case is not None else proofs(w, claimants[0], subject, audience, admitted=_admitted_proofs(fx, docketed)))
     elif (corroborated := _corroboration(w.persons[claimants[0]], act)) is not None:
         room_terms = dict(proofs=corroborated)                                  # B26.13: the conclusion's proofs levels, `_corroboration`'s one reading
-    if carriage is not None:                                                    # B28.04: the room prices the carriage as it prices a speech to it -- its own `standard`, the bench's `reception` of the petitioner (no proofs: a petition proves nothing)
-        venue, row_id = carriage
-        docketed = ARRANGEMENTS[row_id]
-        room_terms = dict(reception=reception(w, claimants[0], audience_of(w, HeardAct(claimants[0], via, venue), BENCH), claimants[0]),
-                          reception_gain=fx.get("reception_gain"), proofs=0.0)
     if room is None and _calls_out(verb):                                       # B28.06 (S1-D §3; C3-C10, A-25): the witnesses' favourable regard of a challenger is `favour`
         room_terms = dict(reception=reception(w, claimants[0], _witnesses_of(w, claimants[0], subject), claimants[0]), reception_gain=fx.get("reception_gain"))
     doc = w.records.get(examined) if examined is not None else None
@@ -918,8 +912,6 @@ def _read_social_roll(w: Any, claimants: list, *, verb: str = "",
         counts.update(clarity=_clarity_of(w, subject), deference=_deference_of(w, claimants[0], subject))
     if _tenders_a_document(verb):                                              # B28.02: a tender is made harder by terms the receiver takes ill (OBS member 19)
         counts.update(unwelcome=_unwelcome_of(w, subject, act))
-    if carriage is not None:                                                    # B28.04: a petition is made harder by the matters already before the room (OBS member 23)
-        counts.update(backlog=_world_q.venue_backlog(w, carriage[0]))
     if _obeys_a_writ(verb):                                                     # B28.03: an obedience is made harder by what the writ's making asks against his own pursuits (OBS member 14)
         counts.update(violated=_unwelcome_of(w, claimants[0], act))
     if _pledges(verb):                                                          # B28.08: a pledge is made harder by what the Proposition asks against his own pursuits (OBS member 14); no contrariness owner, so member 15 reads none
@@ -941,7 +933,7 @@ def _read_social_roll(w: Any, claimants: list, *, verb: str = "",
                     trail_concealment(w, examined, claimants[0]) if inquiring else 0.0,
                     place_concealment(w, examined, claimants[0]) if inquiring else 0.0)
     inp = _frame(fx, pool, opposition, concealed, room_terms, effort, verb, edge, circumstance, office,
-                 docketed=docketed, heard=room is not None or carriage is not None, regard=regard, bodies=bodies, counts=counts,
+                 docketed=docketed, heard=room is not None, regard=regard, bodies=bodies, counts=counts,
                  exhibits=_exhibits_of(w, case) if case is not None else (), side=_side_of(claimants[0], subject), reach=reach, approach=approach)
     levels = _levels_count(advantage_levels(fx, _advantage_operands(effort, edge, room_terms, office, regard, *bodies, reach=reach, approach=approach)))     # the same sources `leverage` summed (OBS §5)
     read = {"dice": governing_score(w, actor, verb) + rank(actor, verb, skill) if "dice" in roles else None, "opposes": opposition}   # the pool's own base (B05.25), not `score`
@@ -1687,15 +1679,6 @@ def _unwelcome_term(fx: Any, facts: dict) -> dict:
     """`unwelcome`: a document whose terms the receiver takes ill is harder to hand him (OBS §2 member 19; B28.02, S1-B §1): `unwelcome_step x` the hostile half of his valuation
     (`facts["unwelcome"]`, `_unwelcome_of`; 0 where the record's builder read none). Not listed at `unwelcome_step` 0 (the control; 0.5 ships)."""
     return _weighing("unwelcome", float(facts.get("unwelcome") or 0.0), fx.get("unwelcome_step"))
-
-
-def _room_carried_to(w: Any, verb: str, actor: str, petition: Optional[str]) -> Optional[tuple]:
-    """THE ROOM A CARRIED PETITION IS PUT BEFORE, `(venue, arrangement row)` (B28.04, S1-D §1): `world_q.petition_venue` for the petition `petition`, for a verb
-    `rosters.yaml: petition_carried` names (`data/verbs.py::PETITION_CARRIED`), never a verb's name. `None` for any other verb, for no petition and for no room (the effect then declines, so
-    the roll is the plain one)."""
-    if verb not in PETITION_CARRIED:
-        return None
-    return _world_q.petition_venue(w, actor, petition)           # B50.02: the petition, so the room the draw weighs is the one the effect docks at (`carried_matter`, `carried_row`)
 
 
 def _lets_a_wrong_go(verb: str) -> bool:
