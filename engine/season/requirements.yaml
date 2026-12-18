@@ -676,7 +676,7 @@ rows:
             `discharge_troops`, `exchange`, `fight`, `forgive`, `give`, `interrogate`, `marshal`, `open_case`, `order_unit`, `raze`, `requisition`,
             `retain`, `sabotage`, `seize`, `speak`, `transfer`, `warrant`). Their deletion is WITHHELD pending Jordan (the coordinator's order,
             2026-12-17): the justice, army and duel chains' tracks were built in this plan and a 0 at four seasons reads a missing feed
-            (H-1601, S-R04.c3.06, B22.x stops) as much as a dead verb. The rows stay in the table, so this conjunct stays unmet by its own text.
+            (H-1601, S-R04.c3.06, B22.x stops) as much as a dead verb. The rows stay in the table, so this conjunct stays unmet by its own text. Cost of one group measured (11 justice verbs, PR #765, WIP, not merged): 75 to 64 rows; seed 0 two-season hash 3650d46f to 90532eeb, seed 1 77a0c055 to cbfb8e17, seed 2 7e4f1e3b to f3bfc224, build hash 3f30ee6e to 13e1d265; 43 test files stop collecting; 64 hole_register rows name a deleted verb.
             Also withheld: `restore` (executes 0 of 3 at four seasons, where the plan's table read 1, 1, 1: a regression, not a dead row);
             `pardon`, `surrender`, `succeed`, `revoke` (v14 §8.6 design calls held for Jordan; `revoke` also read attempted 4, 8, 9 earlier).
             One seed's boolean per verb, read at the realm; `holds: no` because the denominator is the whole table
