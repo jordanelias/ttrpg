@@ -7,9 +7,9 @@
 | card | family, scale | where it may fall | what changes | who learns | who answers, and how | needs first |
 |---|---|---|---|---|---|---|
 | Drought | weather, territory | farming territories not already in a bad spell | the region's year turns poor; no direct loss | the territory | holder: `transfer`, `exchange`; residents: `petition` | a way to set the year's spell |
-| Storm on the quay | weather, settlement | a harbour town | the harbour's condition falls a band; travellers are held a season | the town | holder: `restore`; the stranded: `interview`, `tell` | `restore` repaired |
+| Storm on the quay | weather, settlement | a harbour town | the harbour's condition falls a band; travellers are held a season | the town | holder: `restore`; the stranded: `interview`, `tell` | `restore` chosen again |
 | Rot in the granary | weather, settlement | stores above two seasons' need | a fifth of the grain is lost | those present | the keeper: `conceal`, `tell`, `transfer`; a visitor: `examine` | nothing |
-| Hard winter | weather, duchy | northern territories | every journey takes a season longer | the duchy | commanders: wait, or `march` regardless | an announced reach for the duchy |
+| Hard winter | weather, duchy | northern territories | journeys are slower; by how much follows the time model | the duchy | commanders: wait, or `march` regardless | the time model (PR #769); an announced reach for the duchy |
 | Hearth fever | disease, household | a hungry household | those in it worsen one step | the household | kin: `tend`; its head: `move` | someone with the healing skill |
 | Camp flux | disease, community | a garrison | bodies worsen; the garrison's numbers fall | the garrison | captain: `discharge_troops`, `tend`, `march` | nothing |
 | Failing together | tear, territory | territories bordering a broken site | nothing further: it names the pattern the spread has made | those who stand at two such places | `examine`, `research`; Church: `open_case`, `utter` | the source and spread switched on |

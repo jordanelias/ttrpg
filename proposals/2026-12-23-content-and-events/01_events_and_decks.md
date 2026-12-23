@@ -132,8 +132,8 @@ eligible, what it attaches to, roles, weight;
 dealing of business at `convene` (A-52) reads the same file.
 
 The five-year past (A-51, `21_PROCEDURAL_C_prologue_and_case_seeds.md`) is the fuller way to give a world
-its old wrongs; strife start cards are the small first form of it. The active plan defers both designs
-(B39), so building either means lifting that deferral.
+its old wrongs; strife start cards are the small first form of it. The v16 plan deferred both designs
+(B39), so the next plan has to take them up.
 
 ## 8. What must change elsewhere
 

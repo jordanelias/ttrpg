@@ -33,8 +33,8 @@ the built realm at seeds 0 to 2 over four seasons, or seed 0 alone where one fig
 ## Content is present; the game rarely or never chooses them (10)
 
 `capture` (needs war or crime), `fight` (war, crime, defence or enmity), `raze`, `retain`,
-`forgive` (H-340), `sabotage`, `destroy_record`, `revoke` and `restore` (recorded as broken by earlier changes and owed a repair,
-`ED-IN-0515`; that is a fault, not missing content), `succeed` (only 3 of 34 posts pass by inheritance, and nobody
+`forgive` (H-340), `sabotage`, `destroy_record`, `revoke` and `restore` (both work when chosen and are always outscored,
+`verb_premise_check_part11.md`; `ED-IN-0515` records them as regressions to repair), `succeed` (only 3 of 34 posts pass by inheritance, and nobody
 died in the four-season run).
 
 ## They run, and little or nothing follows (5)
