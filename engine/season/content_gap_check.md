@@ -48,6 +48,23 @@ A piece of content counts only if all five hold:
 The plan's own records already note that the court chain has nothing feeding it
 (`hole_register.yaml` H-1601, H-1249 and H-951); the workplan is spent and these rows are unbuilt.
 
+## What the design documents already say about a tribunal
+
+Reference only: none of this is in the code. It is in `social_contest_v30.md` (quarantined) §7.
+
+- **Excommunication Tribunal** (§7.1). The Church files it, and only with enough Church influence and
+  standing, plus one of: evidence from an earlier heresy investigation, a broken obligation, or two
+  earlier convictions. The accused gets no supporting witness. Success costs the target's faction
+  standing and can be lifted by an act of contrition. Parliament can halt it for a season (§10.1).
+- **Heresy investigation** (§7.3) comes first: filing, two to four seasons of questioning, a verdict,
+  with rules for what ends it early.
+- The two sections differ on how long the hearing runs (1 to 3 exchanges in §7.1, 1 to 5 in the general
+  Church Tribunal table).
+
+In the game's file the row named `tribunal` is a secular court. The Church hearing described above is
+closest to `excommunication_deliberation`, which has no prerequisites and no preceding investigation.
+Heresy is the one offence found designed in any detail.
+
 ## Causes that recur across the game, worst first
 
 1. **Orders do not say what to do.** After four seasons there were 36 written orders: the "terms" of 19
@@ -72,7 +89,7 @@ The plan's own records already note that the court chain has nothing feeding it
 
 These change what game this is, and no ruling found settles them. Nothing has been built on any of them.
 
-1. **What is against the law, and what does it cost?** And is the court chosen by the offence, or by who
+1. **What is against the law, and what does it cost?** (Only heresy has a design to start from.) And is the court chosen by the offence, or by who
    is judging (the design above takes the second)?
 2. **Do courts and councils sit on fixed days,** or only when someone calls them?
 3. **What can an order require a person to do?** (Already open in `hole_register.yaml` H-951.)
