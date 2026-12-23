@@ -72,6 +72,8 @@ earlier ruling A-62 (a refused Scene counts, `04_CODE_ARCHITECTURE.md` Part D ro
 4. Is time counted in turns, not days? [ASSUMPTION: turns]
 5. Extra answering slots by rank: offered 1, 2, 3 and 4 as starting values.
 6. What changes a faction's rules (tentative, set aside).
+7. Whether answering an event that arrives during a season costs an encounter. Belongs with the encounter rule,
+   after question 1. Not decided and not critiqued.
 
 ## 5. Withdrawn or corrected
 
