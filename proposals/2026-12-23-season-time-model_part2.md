@@ -202,3 +202,36 @@ Writing costs a scene slot in the game today, so these are lower than what free 
    something has changed: the no-spam requirement, `ED-IN-0516` (5)]
 4. A journey made to propose something that is refused: the days are spent. [ASSUMPTION]
 5. How many days a unit of route cost takes.
+
+## 7. Era, regime, strife, arc, story: narrative legibility
+
+Jordan, 2026-12-23, verbatim:
+
+- "Is there a way to evaluate every action taken and the contents therein within the contexts of era regime
+  strife arc story? Basically a way to key log something for post hoc evaluation and fitting to produce
+  narrative legibility?"
+- "Remember that era regime strife arc story are ALL temporal as the legibility of aggregates of character(s)
+  and events within contexts"
+
+The second is taken as a definition: all five are spans of time that make an aggregate of characters and events
+readable in a context. None is a label on a single act.
+
+**Proposed (Claude's, not ruled):** one form for all five, computed after a run from its kept record and never
+stored in the game (`ED-IN-0225`: an arc has no carrier): context; characters and their parts; events; what
+opened it; its turns; what closed it, or still open; its name as a given person would tell it. They overlap;
+none is forced to sit inside another. A later event may pull an earlier act into a span.
+
+**What exists (read 2026-12-23).** The run keeps every act, its payload, its Scene's question and deciding term,
+its Events with causes, and who learned what from whom, in memory; no tool writes the whole record to disk.
+Readers: eras (`queries/world_q.py::flows_in`), strife strands (the same), arcs (`harness/arc.py`), matched
+story patterns (`harness/storybar.py::stories`), one chain printed with era and story names
+(`harness/chronicle.py`). The chronicle's "story" name is the strife strand's name. Regime is read only as the
+constitution in force at the moment of asking; counting its changes is deferred (`B38.18`).
+
+**Measured: seed 0, four seasons.** 1,578 acts kept, 1,496 with an Event, 95% of those leaving a durable write.
+Strife strands: 7, holding 83 acts, 67 of them in one. Arcs: 17 persons, 24 acts. In neither a strand nor an
+arc: 1,488 of 1,578. Eras: one "troubled times" era holds 1,490 of the 1,496. Some strand names show raw record
+ids. Story patterns were not measured.
+
+**Guard for any fitting.** Loosening a reader raises coverage whether or not the telling improves. Compare each
+reading with the same record with its causes reshuffled (`storybar --null` does this for story patterns).
