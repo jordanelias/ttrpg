@@ -314,3 +314,14 @@ A read-only Opus critic agreed (it ran nothing). Its reading, none of it ruled:
   record) are two judgments. Spending a slot must not decide what a span holds.
 - §9 and earlier replies recommending slots and days side by side are withdrawn.
 
+Jordan, 2026-12-23, verbatim: "no" (answering: "Is a slot spent on anything you do in person, alone or with
+someone, however minor, with no days at all?"). [ASSUMPTION: minor things take no slot, so a slot needs
+something lasting at stake; the question was compound and the one word does not say which part it rejects.]
+
+**Proposed test (Claude's, not ruled).** A slot is spent by a face-to-face act whose kind can change who holds
+or is bound to what, or a body or a life; readable from `verb_table.yaml`'s `writes` before the act. Spends:
+arrest, commit, confer, covenant, determine, give, fight, capture, accept, march, surrender, oblige, release,
+retain, conspire, raze, riot, seize, seize_place, speak, tend, interrogate, tie, knot. Free: argue, exchange,
+lie, challenge, tell, interview, train, utter. Free acts are limited by the bar on repeats; solitary work by
+one long work at a time.
+
