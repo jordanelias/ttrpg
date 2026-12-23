@@ -271,3 +271,20 @@ Enough standing breaches within living memory change the rule, on a date. The ru
 its starting form and the record of breaches, not stored as a number. The realm's form of rule is then the rules
 of the faction holding its seat.
 
+## 9. Back to the original questions
+
+Jordan, 2026-12-23, verbatim: "Tentative for that now, it's not imperative to this session as we are more
+interested in original session premises" (answering: "Does only a breach that stands count against a rule?").
+
+The breach rule is **tentative** and set aside. Where the brief's §5 questions stand:
+
+| brief §5 | standing |
+|---|---|
+| 1, does being drawn in use a slot | a refused proposal costs none (§1 (3)); answering uses slots, seat holders having extra ones (§1 (6)) |
+| 2, do days replace the five or sit alongside | open |
+| 3, attendance and lead time: one number or two | two, direct and indirect, from §1 (1) [ASSUMPTION: applied by implication] |
+| 4, which acts are paperwork, and the cap | whatever is written; five started, first replies free (§1 (4), (5)) |
+| 5, does fieldwork cost anything | [ASSUMPTION: no] |
+| 6, is a solitary act "doing a thing" | open |
+| 7, does a long work block the person | open |
+
