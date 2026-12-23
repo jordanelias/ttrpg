@@ -1,0 +1,173 @@
+# The season as a container of time, part 2: how verbs sit in time and space
+
+## Status: PROPOSED, NOT RATIFIED. Merging this file ratifies nothing. Reference only.
+
+Follows `proposals/2026-12-23-season-time-model.md` (PR #768) and `ED-IN-0516`. Nothing here is built.
+
+**What it would change in `engine/season/`:** `verb_table.yaml` would state how each verb reaches the other
+party; a `Scene` would record place, attendees and duration; `decision/budget.py` if seats add capacity.
+
+## 1. Jordan's words, 2026-12-23, verbatim
+
+1. "Our verbs, I think, also need to be understood in terms of how they function in time and space alongside
+   others. Are they an actuality whereby the presence of others is required like a conversation, or a
+   virtuality whereby a tangible content serves in lieu of a presence like reading a letter? Is the verb an
+   order or command that must be propagated? Is the verb a response to a demand, and is the demand actual or
+   virtual? Please carefully consider my intent here as this will help us define how a calendar of events
+   work for scenes in terms of location, attendees and their locations, and time involved both directly and
+   indirectpy"
+2. "Perhaps we can consider scene budget increases based upon rung, ie ruler of realm would have largest
+   scene budget to accommodate"
+3. "I think proposing a refused scene shouldn't cost a slot"
+
+(3) is taken as his position. It replaces the originating session's and this session's proposal that the
+starter of a refused scene loses the slot. (2) is under consideration, not ruled.
+
+## 2. Proposed reading (Claude's, not ruled)
+
+Four properties, independent of one another:
+
+| property | values |
+|---|---|
+| how it reaches the other party | in person; person or letter; letter only; at a place or thing; by force; at a sitting; alone; a journey |
+| whether it is an order | others must receive the word and then act in their own time |
+| what prompts it | a person in front of you; a document; a date; a state of the world (a wound, a worn bridge, an empty seat); nothing |
+| time | direct (days a person is occupied) and indirect (days that pass without them) |
+
+The demand's form and the answer's form are independent: a letter may be answered in person (a challenge),
+and a spoken request may be answered by letter.
+
+Where a verb admits either form, the person chooses at the time: a letter is slow, takes no slot, counts
+against the paperwork cap and leaves a thing that can be forged, seized or destroyed; meeting takes a slot and
+days but is immediate and leaves no document. This would make "paperwork" follow from the form instead of a
+separate hand-kept list.
+
+### What one calendar entry holds
+
+Place; who must attend and where each is when it is arranged; who may attend; who is merely there; the earliest
+day all required people can arrive; days each is held; what it sends, to whom, and when it arrives; what answer
+it waits for and by when; what happens if none comes.
+
+An order is a chain of entries, not one: given, carried, received, obeyed or refused or reread, carried out,
+reported back. Only the links a person attends to take their time.
+
+Indirect time: a person's journey; the carriage of a letter or order; the gathering of an army or a sitting;
+the duration of a work, a watch, a healing; the wait for an answer.
+
+## 3. What the game does today (read 2026-12-23)
+
+- A `Scene` records the person who started it: no other person, no place, no duration.
+- 12 verb rows require the other person to be where the actor is: argue, lie, give, fight, capture, challenge,
+  accept, tend, tell, interview, tie, train.
+- arrest, conspire, covenant, interrogate, confer, retain, oblige, pardon and determine concern a person and
+  their rows ask no presence.
+- No document travels. A petition reaches its addressee, and a decree every witness of its making, when made
+  (`rosters.yaml: read_to_addressee`, `proclaimed`); a `give` needs the receiver present.
+- Journeys are priced in scene points from route cost (`data/geography.py::leg_price`); nothing measures days.
+
+## 4. Rank and scene budgets
+
+`04_CODE_ARCHITECTURE.md` §A.3 row 15 (ratified) refuses a seat bonus: "A seat's capacity is its
+establishment — more named persons, each with their own budget". The bonus was deleted at `B43.01`. Adopting
+(2) overrules that row.
+
+Scenes aimed at a person in one season (acts done about an absent person left out), by the highest rung whose
+seat they held at the start: mean / most.
+
+| seed | realm (4) | duchy (4) | territory (23) | settlement (2) | no seat (67) |
+|---|---|---|---|---|---|
+| 0 | 4.0 / 8 | 1.5 / 3 | 2.0 / 11 | 1.0 / 1 | 0.4 / 6 |
+| 1 | 2.8 / 7 | 2.0 / 3 | 1.7 / 6 | 0.5 / 1 | 0.4 / 6 |
+| 2 | 3.5 / 9 | 2.0 / 4 | 2.6 / 7 | 1.0 / 2 | 0.3 / 5 |
+
+Variant proposed: the extra capacity may be spent only on answering those who come to you; what you start
+yourself stays at five.
+
+## 5. Verb by verb (draft; the second to fourth columns are Claude's proposal)
+
+| verb | proposed: how it reaches | others must get word and act | can answer | the game's row asks today |
+|---|---|---|---|---|
+| carry | a journey |  | a document | no presence |
+| argue | person or letter |  |  | the other person there |
+| arrest | by force |  | a document | no presence |
+| commit | person or letter |  |  | no presence |
+| comply | alone |  | a document | no presence |
+| conceal | alone |  |  | no presence |
+| confer | person or letter | yes | a state of the world | no presence |
+| convene | letter only | yes |  | no presence |
+| covenant | person or letter |  |  | no presence |
+| create_record | alone |  |  | no presence |
+| destroy_record | at a place or thing |  |  | no presence |
+| determine | at a sitting |  | a date | no presence |
+| dispatch | letter only | yes |  | no presence |
+| establish | letter only | yes |  | no presence |
+| declare | letter only | yes |  | no presence |
+| evade / defy | alone |  | a document | no presence |
+| exchange | person or letter |  |  | no presence |
+| forge | alone |  |  | no presence |
+| lie | person or letter |  |  | the other person there |
+| forgive | alone |  |  | no presence |
+| found | at a place or thing |  |  | no presence |
+| build | at a place or thing |  |  | no presence |
+| give | person or letter |  |  | the other person there |
+| issue | letter only | yes |  | no presence |
+| warrant | letter only | yes |  | no presence |
+| fight | by force |  |  | the other person there |
+| capture | by force |  | a document | the other person there |
+| challenge | person or letter |  |  | the other person there |
+| accept | by force |  | a document | the other person there |
+| requisition | letter only | yes |  | no presence |
+| march | by force | yes | a document | no presence |
+| marshal | letter only | yes |  | no presence |
+| surrender | person or letter | yes |  | no presence |
+| migrate | a journey |  |  | no presence |
+| move | a journey |  |  | no presence |
+| oblige | person or letter |  |  | no presence |
+| open_case | letter only |  | a state of the world | no presence |
+| pardon | letter only | yes | a state of the world | no presence |
+| petition | letter only |  | a state of the world | no presence |
+| construe | alone |  | a document | no presence |
+| release | person or letter |  |  | no presence |
+| restore | at a place or thing |  | a state of the world | you at the place |
+| craft | at a place or thing |  |  | you at the place |
+| retain | person or letter |  |  | no presence |
+| conspire | person or letter |  |  | no presence |
+| revoke | letter only | yes |  | no presence |
+| sabotage | at a place or thing |  |  | you at the place |
+| raze | by force |  |  | no presence |
+| riot | by force |  | a state of the world | no presence |
+| seize | by force |  | a document | no presence |
+| seize_place | by force |  |  | no presence |
+| speak | at a sitting |  | a date | no presence |
+| succeed | letter only | yes | a state of the world | no presence |
+| survey | alone |  |  | no presence |
+| tend | in person |  | a state of the world | the other person there |
+| tell | person or letter |  |  | the other person there |
+| examine | at a place or thing |  |  | you at the place |
+| interview | in person |  |  | the other person there |
+| interrogate | in person |  |  | no presence |
+| research | at a place or thing |  |  | you at the place |
+| surveil | at a place or thing |  |  | you at the place |
+| thread_read | at a place or thing |  |  | you at the place |
+| reconstruct | alone |  |  | no presence |
+| tie | in person |  |  | the other person there |
+| knot | in person |  |  | no presence |
+| train | in person |  |  | the other person there |
+| recruit | letter only | yes |  | no presence |
+| form_unit | letter only | yes |  | no presence |
+| assign_troops | letter only | yes |  | no presence |
+| disband_unit | letter only | yes |  | no presence |
+| discharge_troops | letter only | yes |  | no presence |
+| order_unit | letter only | yes |  | no presence |
+| transfer | letter only | yes |  | no presence |
+| utter | person or letter |  |  | no presence |
+| work | at a place or thing |  |  | you at the place |
+
+## 6. Open
+
+1. Do seats add capacity, overruling §A.3 row 15, and only for answering?
+2. Does writing a letter stay free where the same act in person takes a slot?
+3. After a refusal, may the same proposal be put to the same person again that season? [ASSUMPTION: not until
+   something has changed: the no-spam requirement, `ED-IN-0516` (5)]
+4. A journey made to propose something that is refused: the days are spent. [ASSUMPTION]
+5. How many days a unit of route cost takes.
