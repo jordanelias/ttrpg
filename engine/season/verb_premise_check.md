@@ -6,14 +6,25 @@ Measured at `806545a9` (`main`), 2026-12-23, with the `premise-check` skill. The
 rows of `engine/season/verb_table.yaml`. For each verb: what an ordinary player would expect from the
 word, what the act reads and writes, who reads the result, and what running it showed.
 
-**Done:** 64 of 75 verbs.
-**Not in yet:** the 11 army verbs,
-and the seeded-run counts of how often each verb is tried, succeeds and is refused.
+**Done:** 64 of 75 verbs, and the run counts for all 75 (part 8).
+**Not in yet:** the premise check of the 11 army verbs.
 
 **How to read a finding.** "Executes" means an act built by hand produced the effect. "Forms" means
 the decision layer offered it to someone. Neither says how often it happens in a played season. The
 probe scripts were run once and are not kept, so their names in the parts are not files in this
 repository.
+
+## How the verbs perform in play
+
+Over three seeds of four seasons on the built realm (part 8):
+
+- Of 4492 acts tried, **1220 went through (27%)**, 1736 lost the draw and 1536 were refused.
+- **24 of 75 verbs were never tried:** arrest, convene, destroy_record, determine, capture, marshal,
+  pardon, construe, restore, craft, retain, revoke, sabotage, raze, seize, speak, succeed,
+  interrogate, thread_read, reconstruct, knot, disband_unit, discharge_troops, order_unit.
+- **5 more were tried and never went through:** carry, exchange, forgive, fight, surrender.
+- The heaviest single refusals: `requisition` is refused 167 times in 186, `interview` 169 in 237,
+  `migrate` 627 in 1102 (and `migrate` is a quarter of all acts).
 
 ## Verdicts so far
 
@@ -127,3 +138,4 @@ Items 1 to 3, 5 to 9 and 12 were re-run by the orchestrating session and reprodu
 | `verb_premise_check_part5.md` | speech and inquiry: tell, lie, speak, utter, interview, interrogate, examine, research, surveil, survey, reconstruct, thread_read, conceal, forge |
 | `verb_premise_check_part6.md` | violence and coercion: fight, challenge, accept, capture, arrest, surrender, seize, seize_place, raze, riot, sabotage |
 | `verb_premise_check_part7.md` | office and authority: confer, revoke, succeed, establish, declare, issue, warrant, comply, evade / defy, release |
+| `verb_premise_check_part8.md` | run counts for all 75 verbs |
