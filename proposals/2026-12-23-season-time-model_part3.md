@@ -80,4 +80,25 @@ whether a span holds it.
 
 ## 7. Each subsystem as it stands, and what it would need
 
-Being read from the code; added below.
+Read from the code by a second agent, not run. Paths are under `engine/season/` unless they start `modules/`.
+
+The season is the only clock the world keeps. An Event records its season and no round or place; only what a
+person remembers also records the round (`state/carriers.py`). No scene, fight, sitting or journey has a
+duration. Every deadline counts whole seasons.
+
+| subsystem | today | read at | under this model |
+|---|---|---|---|
+| personal combat | up to 12 exchanges of 24 beats inside one scene; the target spends nothing and has no say | `modules/combat/fight.py`, `config.py`; `seam/wrappers/combat.py` | already inside one round; needs the answer step only where the target is free to decline |
+| mass battle | the army crosses any distance and fights in the same round; up to 6 bouts | `modules/mass_battle/massbattle.py`; `seam/wrappers/mass_battle.py` | marching takes rounds; a siege or unfinished field comes back |
+| social roll | one draw; no time in or out | `modules/social_contest/roll.py` | nothing |
+| proceedings | speakers take turns, bounded by venue; `adjourn` is written but no later sitting resumes it; others are "assumed free" | `modules/social_contest/proceeding.py`; `seam/wrappers/sigma.py` | declare who must attend and where; resume from the adjourned state |
+| sittings and dates | called for a later season; cannot be called and held in one season | `loop/effects_governance.py`, `loop/calendar.py` | a date in rounds, so a sitting can follow its summons in the same season |
+| fieldwork | one scene, any depth; presence required to examine, research, surveil | `modules/fieldwork/find.py` | long inquiries become long work |
+| settlements | harvest and eating once, before any scene | `loop/matter.py`, `modules/settlements/` | nothing: the season clock |
+| bodies | illness rolled once a season, no onset or length | `modules/bodies/spell.py` | nothing |
+| travel | arrival is immediate; the cost is one budget point until next season; nobody is ever on the road | `loop/effects_migration.py` | a journey occupies rounds |
+| oaths, challenges, petitions, records | terms of whole seasons | `loop/matter.py`, `data/fixtures.py` | nothing, unless a challenge should be answered within the season |
+| memory | fades by season; first and last round alike | `state/ledgers.py` | nothing |
+
+**The largest gaps:** the other party has no step to accept or refuse; acts and events carry no round or place;
+movement is instant; sittings lag a season.
