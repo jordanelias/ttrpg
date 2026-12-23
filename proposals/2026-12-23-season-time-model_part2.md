@@ -1,6 +1,6 @@
 # The season as a container of time, part 2: how verbs sit in time and space
 
-## Status: PROPOSED, NOT RATIFIED, except the ruling marked RULED in §1. Reference only.
+## Status: PROPOSED, NOT RATIFIED, except the rulings marked RULED in §1. Reference only.
 
 Follows `proposals/2026-12-23-season-time-model.md` (PR #768) and `ED-IN-0516`. Nothing here is built.
 
@@ -24,8 +24,13 @@ party; a `Scene` would record place, attendees and duration; `decision/budget.py
 
 **(4) is RULED.** An act done in writing takes no scene slot, whatever the same act costs face to face; the
 paperwork cap is its only limit. It follows that what counts as paperwork is decided by the form of the act,
-not by a list of verbs, and that nothing sent in writing draws its reader into a slot. The cap's number and
-whether replies count against it are not ruled.
+not by a list of verbs, and that nothing sent in writing draws its reader into a slot. Its size and replies: (5).
+
+5. "Yes, five you start, first replies free" (answering: "Is it five pieces you start, with first replies free?")
+
+**(5) is RULED.** A person may start five written pieces a season. The first reply to a thing sent to them
+does not count; it follows that a reply to that reply does. Not ruled, proposed with it: one order addressed
+to several people counts once; the cap does not rise with rank.
 
 (3) is taken as his position. It replaces the originating session's and this session's proposal that the
 starter of a refused scene loses the slot. (2) is under consideration, not ruled.
@@ -182,9 +187,8 @@ Writing costs a scene slot in the game today, so these are lower than what free 
 ## 6. Open
 
 1. Do seats add capacity, overruling §A.3 row 15, and only for answering?
-2. ~~Does writing stay free?~~ Ruled, §1 (4). Open in its place: the cap's number, whether replies count,
-   and whether it grows with rank. Proposed: five pieces a person starts; one reply to each thing received
-   not counted; an answer to that reply counts.
+2. ~~Does writing stay free, and what is the cap?~~ Ruled, §1 (4) and (5). Open: whether one order to
+   several people counts once [ASSUMPTION: it does].
 3. After a refusal, may the same proposal be put to the same person again that season? [ASSUMPTION: not until
    something has changed: the no-spam requirement, `ED-IN-0516` (5)]
 4. A journey made to propose something that is refused: the days are spent. [ASSUMPTION]
