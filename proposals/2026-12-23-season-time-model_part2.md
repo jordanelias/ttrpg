@@ -8,11 +8,10 @@ subsystems join it; part 4 is the audit and stress tests. Nothing is built.
 
 ## 0. Where it stands after the critiques
 
-Parts 3 and 4's models are not to be adopted as written. Part 6 is the latest critique; nothing below is ruled.
+Parts 3 and 4's models are not to be adopted as written.
 
-- **Open, and first:** what runs out in a season, encounters or time? Recommended: encounters. Five important
-  ones, as ruled 2026-09-02; rounds only order them, up to two to a round; a journey makes a person late but
-  uses none up. Proposed and attacked by the same reviewer. Building and sieges then need their own limit.
+- **Ruled since (R8): encounters and time both run out.** How they combine is drafted in part 7 and is
+  being critiqued; part 6's encounters-only recommendation is replaced.
 - **Then:** does a letter that asks for something wait for an answer (recommended: yes); may things people set
   in motion come due within the season?
 - **Held up under attack:** the season as container; inner clocks never moving outer ones; a step where the
@@ -44,6 +43,7 @@ sure."; paperwork is free but capped; days were raised as a possibility.
 | R5 | A regime ends when the form of rule changes or a different faction takes the realm's seat | a new ruler of the same faction and form starts an era only |
 | R6 | Rules are how a faction wants to choose, operate and decide | |
 | R7 | A proposal is put through a curious, adversarial steelman critique by Opus before Jordan is shown it | how this work is done, not how the game plays |
+| R8 | Encounters and time both run out in a season: "Both." | replaces "slots and days seem to be mutually exclusive" |
 
 All five spans are temporal: "the legibility of aggregates of character(s) and events within contexts". The span
 form: context; characters and their parts; events; what opened it; its turns; what closed it, or still open; its
@@ -55,7 +55,7 @@ earlier ruling A-62 (a refused Scene counts, `04_CODE_ARCHITECTURE.md` Part D ro
 
 ## 3. Stated direction, not settled
 
-- Slots and days "seem to be mutually exclusive to me".
+- Slots and days "seem to be mutually exclusive to me" (replaced by R8).
 - A slot is not owed for everything done in person ("no"). [ASSUMPTION: minor things are free.]
 - Faction rules may be a set that changes: acting against one meets resistance and makes precedent; enough acts
   may change it ("maybe"). Tentative, and not this session's concern.
@@ -232,3 +232,4 @@ Narrative readers (seed 0, four seasons): 1,578 acts kept; strife strands hold 8
 20. "Did you perform any curious adversarial steelman critiques with Opus for these proposals/thoughts on time? If
     no, that must be done before you show it as a proposal"
 21. "yes, add that rule to CLAUDE.md."
+22. "Both." (to: "What should run out in a season: your encounters, or your time?")
