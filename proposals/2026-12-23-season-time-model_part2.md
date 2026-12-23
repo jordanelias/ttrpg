@@ -226,7 +226,7 @@ opened it; its turns; what closed it, or still open; its name as a given person 
 none is forced to sit inside another. A later event may pull an earlier act into a span.
 
 Proposed, not ruled: the spans are computed after a run from its kept record, written to a file, and never
-stored in the game (`ED-IN-0225`: an arc has no carrier). Open: what changes a regime.
+stored in the game (`ED-IN-0225`: an arc has no carrier).
 
 **What exists (read 2026-12-23).** The run keeps every act, its payload, its Scene's question and deciding term,
 its Events with causes, and who learned what from whom, in memory; no tool writes the whole record to disk.
@@ -242,3 +242,32 @@ ids. Story patterns were not measured.
 
 **Guard for any fitting.** Loosening a reader raises coverage whether or not the telling improves. Compare each
 reading with the same record with its causes reshuffled (`storybar --null` does this for story patterns).
+
+## 8. A regime's end, and rules that change
+
+Jordan, 2026-12-23, verbatim:
+
+- "Yes, that rule for ending a regime matches. Note that it can be held as a dynamic rule set so that rules can
+  evolve over time, but there is internal resistance and \"precedent\" for acting in a way contrary to a presumed
+  rule but enough actions over time could change the rule maybe"
+  (answering: "a regime ends when the form of rule changes, or when a different faction takes the realm's seat")
+- "Rules are how a faction wants to choose and operate and decide"
+
+**RULED.** A regime ends when the form of rule changes or a different faction takes the realm's seat; a new
+ruler of the same faction under the same form starts a new era only. Rules are how a faction wants to choose,
+operate and decide. **His direction, not settled ("maybe"):** rules are a set that can change; acting against one
+meets internal resistance and makes precedent; enough such acts over time may change it.
+
+**Today (read 2026-12-23).** Each seat's way of being filled and removed, and the succession orders, are fixed
+world data no act writes. `establish` can change which acts a seat may do. A verdict's table names `precedent`
+as a write and nothing performs it; precedent is also a kind of evidence in a hearing, which a theocracy refuses.
+The hesitation a person feels against their convictions (`decision/options.py::scruple`) ships switched off
+(`refusal_axis=None`).
+
+**Proposed (Claude's, not ruled).** Each faction has its own rules for choosing, operating and deciding. A breach
+is possible, not forbidden. Resistance is the actor's hesitation and other members refusing, contesting or
+petitioning. A breach that stands is precedent against the rule; one reversed or punished strengthens it.
+Enough standing breaches within living memory change the rule, on a date. The rule in force is worked out from
+its starting form and the record of breaches, not stored as a number. The realm's form of rule is then the rules
+of the faction holding its seat.
+
