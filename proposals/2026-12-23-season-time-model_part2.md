@@ -32,6 +32,14 @@ not by a list of verbs, and that nothing sent in writing draws its reader into a
 does not count; it follows that a reply to that reply does. Not ruled, proposed with it: one order addressed
 to several people counts once; the cap does not rise with rank.
 
+6. "Yes, seat holders get extra answering slots" (answering: "Do seat holders get extra answering slots by
+   rank, as in the table?")
+
+**(6) is RULED.** A seat holder has extra slots, usable only to answer someone who approaches them in person.
+This overrules `04_CODE_ARCHITECTURE.md` §A.3 row 15 ("no seat carries a bonus"); the row is owed an amendment
+when this is built. Proposed, not ruled: settlement 1, territory 2, duchy 3, realm 4, by the highest seat held,
+spent before the person's own five.
+
 (3) is taken as his position. It replaces the originating session's and this session's proposal that the
 starter of a refused scene loses the slot. (2) is under consideration, not ruled.
 
@@ -186,7 +194,8 @@ Writing costs a scene slot in the game today, so these are lower than what free 
 
 ## 6. Open
 
-1. Do seats add capacity, overruling §A.3 row 15, and only for answering?
+1. ~~Do seats add capacity?~~ Ruled, §1 (6). Open: the numbers. [ASSUMPTION: once the extra slots are gone,
+   answering in person uses one of the five]
 2. ~~Does writing stay free, and what is the cap?~~ Ruled, §1 (4) and (5). Open: whether one order to
    several people counts once [ASSUMPTION: it does].
 3. After a refusal, may the same proposal be put to the same person again that season? [ASSUMPTION: not until
