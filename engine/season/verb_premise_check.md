@@ -86,7 +86,7 @@ repository.
 
 ## Worst findings so far
 
-Items 1 to 3 and 5 to 9 were re-run by the orchestrating session and reproduced.
+Items 1 to 3, 5 to 9 and 12 were re-run by the orchestrating session and reproduced.
 
 1. **A sitting's own bench does not hear it.** `date.fired` reaches only those standing directly at
    the venue. A sitting at a seat's rung with four on the bench was heard by none of them, so
@@ -112,9 +112,10 @@ Items 1 to 3 and 5 to 9 were re-run by the orchestrating session and reproduced.
    to believe the revoker's own seat is empty (part 7, revoke 1).
 10. **`surrender` cannot succeed.** `march_postures` is `[storm]`, so no computed march presses the
     siege that `surrender` answers (part 6, surrender 1; the roster was re-read, not re-run).
-11. **A warrant never tells its officer whom to arrest**; an ordinary order naming the same man does.
-    A partial `succeed` leaves the heir with no throne and no claim after two seasons (part 7;
-    neither re-run).
+11. **A warrant never tells its officer whom to arrest**; an ordinary order naming the same man does
+    (part 7; not re-run in full).
+12. **A partial `succeed` destroys the claim.** By the third season the throne is empty, the heir
+    holds nothing and is refused a second claim (part 7, succeed 1; re-run and reproduced).
 
 ## Parts
 
