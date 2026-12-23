@@ -83,7 +83,8 @@ the duration of a work, a watch, a healing; the wait for an answer.
   their rows ask no presence.
 - No document travels. A petition reaches its addressee, and a decree every witness of its making, when made
   (`rosters.yaml: read_to_addressee`, `proclaimed`); a `give` needs the receiver present.
-- Journeys are priced in scene points from route cost (`data/geography.py::leg_price`); nothing measures days.
+- A journey is one scene like any other, and each leg walked lowers the next season's budget. Pricing a journey
+  by route cost exists (`data/geography.py::leg_price`) but ships off (`route_pricing`). Nothing measures days.
 
 ## 4. Rank and scene budgets
 
@@ -287,4 +288,29 @@ The breach rule is **tentative** and set aside. Where the brief's §5 questions 
 | 5, does fieldwork cost anything | [ASSUMPTION: no] |
 | 6, is a solitary act "doing a thing" | open |
 | 7, does a long work block the person | open |
+
+## 10. Slots against days: a second reading
+
+Jordan, 2026-12-23, verbatim: "Slot versus days seem to be mutually exclusive to me. Have Opus interrogate
+slots requiring saliency versus days then extend interrogation into other inquiries this session concerning era
+regime strife arc story."
+
+A read-only Opus critic agreed (it ran nothing). Its reading, none of it ruled:
+
+- Slots and days answer one question, what runs out. Keep slots; drop days as a budget. The season's five rounds
+  say when a thing happens and are not a second allowance. A `Scene` would need a place and attendees.
+- "Salient" cannot be the test for a slot: letters and refused proposals are free by ruling and can matter most,
+  and nothing judges importance at the time a slot is charged. A slot buys an in-person encounter that goes ahead.
+- Not raised by the critic: on that wording alone, solitary work (training, building, watching) has no limit.
+  [ASSUMPTION in the question put to Jordan: it spends a slot too.]
+- **§1 (3) overturns an earlier ruling of Jordan's, A-62** (a refused Scene counts against the budget,
+  `04_CODE_ARCHITECTURE.md` Part D row 51). Not said when (3) was recorded.
+- Refused proposals need a bar on repeats for lost contests as well as failed preconditions.
+- Spans read after a run judge the past by the final world (`queries/world_q.py::_rule_replay`: a holder since
+  dead is not found). Read each span as its season ends.
+- An empty seat reads as the default form of rule, `crown`, so a vacancy under another form would look like a
+  change of regime.
+- "Worth my slot" (asked beforehand, by one person) and "mattered to this span" (asked afterwards, of the
+  record) are two judgments. Spending a slot must not decide what a span holds.
+- §9 and earlier replies recommending slots and days side by side are withdrawn.
 
