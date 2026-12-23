@@ -73,7 +73,7 @@ carries whatever event raised the question, so a citation can arise by accident.
 | 2. **A case is heard** | the case's own judge has a reason to call a sitting; the accused and witnesses learn the date; the court is chosen by the judge's seat; one source for the sentence; then the offence list | 0 | a case opened in play is decided at a dated sitting and the sentence limits what the convicted can do next season |
 | 3. **Orders name deeds** | order kinds; remission of dues | 0 | an order is obeyed as the deed it names, and a refusal is recorded as a refusal of that deed |
 | 4. **Aims, old wrongs and starting strife** | one home for aims; a card effect that puts a fact in someone's head | nothing | a character acts on a wrong seeded at the start, and does not in the control |
-| 5. **Season cards** | weather, then disease, then foreign instructions, then the tear | 1; 0 for the tear | each drawn card is followed by an answering act |
+| 5. **Season cards** | weather, then disease, then foreign instructions, then the Southernmost's places and the tear | 1; 0 for the tear | each drawn card is followed by an answering act |
 | 6. **Counts and war endings** | bands that change what people may choose; terms of peace | 2, 3 | a band crossed leads to an act that was not available before; a war ends by characters' acts |
 | 7. **Offices, allegiance, kin** | local officials; a side for each group; families | 3 | a group takes a side; a local office decides something |
 | 8. **Goods, works, armies** | making and carrying; works declared in play; armies that fight | 3 | a good made in one place is used in another |
@@ -92,7 +92,6 @@ card (step 5), which lasts a year, is what gives it force.
 | Should each world start with an old strife wrong? | With: each world opens with a different grievance that people act on from the first season. Without: strife starts only when someone does something, and some kinds never start | yes, as starting cards; no strife cards during play |
 | Does weather by itself unsettle the realm? | If yes, a famine raises turmoil even where nobody acts, and counts twice where people riot. If no, only what people do about it counts | no |
 | How does a settlement group answer a charge? | The groups are more than half of all actors and cannot be tried | they are not tried; once local offices exist, the place's leader answers for them |
-| What stands where the Calamity began? | The geography file puts a broken harbour there as a stand-in; its failure spreads to neighbours | keep the stand-in until you name it |
 | Do foreign powers act through envoys and trade, or also with armies? | Armies need a commander, a place to stand and a way to raise them, none of which exist for them | envoys and trade for now |
 | Where does this sit against the current plan? | ahead of its remaining work, or after | steps 0 and 1 beside it, the rest after |
 

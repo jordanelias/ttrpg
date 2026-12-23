@@ -68,7 +68,18 @@ The absence of births is not a gap: the cast is closed at 46 named people for no
 Whether office duty and faction creed shape what officers choose (ED-IN-0335, 0338), beyond the built
 refusal of some duties, has not been checked.
 
-## E. Goods, works, forces, inquiry
+## E. The Southernmost
+
+The Calamity site is a former populated region, and the game holds nothing of it: Askeheim has no
+settlement and, at most, one stand-in broken harbour (`01_events_and_decks.md` §4).
+
+| missing | owner | scale | who acts | step |
+|---|---|---|---|---|
+| **The place:** locked cities, snapped and oscillating ground, the two gates | Askeheim's row in `systems/settlements/valoria_geography_v30.yaml`; site kinds in `rosters.yaml` | T | travellers, the gate holders | 5 |
+| **Reasons to go and things to learn:** records and knowledge of the Einhir, and what the Church would suppress | records and places seeded at world build; `modules/fieldwork/` | T, H | `move`, `examine`, `research`, `tell`; the Church `open_case` | 5 |
+| **Forgetting:** what a visitor keeps of what they saw | the rule that records what a witness learns (`loop/witness.py`) | person | the visitor | 5 |
+
+## F. Goods, works, forces, inquiry
 
 | missing | owner | scale | step |
 |---|---|---|---|
@@ -80,14 +91,14 @@ refusal of some duties, has not been checked.
 | **Armies that fight:** 19 marches and 9 fields at seed 0, all between characters, no army | how a march gathers its force | T | 8 |
 | **Inquiry with depth:** a search is one roll that returns a find | `modules/fieldwork/` | H, S | 8 |
 
-## F. What each scale and module receives
+## G. What each scale and module receives
 
 | scale | today | gains, at step |
 |---|---|---|
 | household | ties for five people | fever and tending (5); old wrongs (4); kin (7) |
 | community | no office, order or card | camp disease (5); barring a road (3); leaders (7) |
 | settlement | most events; no officials | the bad year (1); cases (2); weather (5) |
-| territory | harvest; holders | tear (5); dues (3); armies (8) |
+| territory | harvest; holders | the Southernmost and the tear (5); dues (3); armies (8) |
 | duchy | dukes; little else | hard winter (5); counts (6) |
 | realm | crown, Church, foreigners | foreign instructions (5); thresholds (6) |
 
@@ -98,9 +109,9 @@ refusal of some duties, has not been checked.
 | bodies | disease and wounding (2, 5) |
 | combat | arrests resisted and violent wrongs (2) |
 | mass battle | armies made in play (8); no card reaches it before then |
-| fieldwork | forgeries and covert offences (2); the tear's pattern (5) |
+| fieldwork | forgeries and covert offences (2); the Southernmost and the tear's pattern (5) |
 
-## G. Content that loads and is never chosen
+## H. Content that loads and is never chosen
 
 Worn buildings are not restored, and news alone raises general acts. A row above is finished only when its
 verb is carried out by someone who had the reason, by the test in `00_head.md` §3.

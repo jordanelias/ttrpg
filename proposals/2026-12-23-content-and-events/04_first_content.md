@@ -18,6 +18,15 @@
 | Unpaid garrison | strife start, community | one garrison, at the start | its captain knows a due was never paid, and aims against the payer | the captain | `petition`, `conspire`, `release` | seeding a fact |
 | The old forgery | strife start, household | two families, at the start | one person knows a charter was forged and who gains | that person | `tell`, `open_case`, `conceal`, `forge` | seeding a fact |
 
+The Southernmost, which the tear cards and travellers draw on:
+
+| place | what an ordinary character can do there | what it costs | needs first |
+|---|---|---|---|
+| a locked city | `examine`, `research`, then `tell` what was found | the Church may make a case of it | the place on the map |
+| snapped ground | pass through with `move` | the body worsens | harm on arrival |
+| oscillating ground | `surveil`, `examine` | the body worsens; little is retained | the spread starting here |
+| the gate camps at Oastad and Stillhelm | `interview` those who come back; `move` on | nothing | the two camps |
+
 ## 2. Offences
 
 Only deeds the game can commit; there is no act of stealing. The court is chosen by the judge's seat, not by

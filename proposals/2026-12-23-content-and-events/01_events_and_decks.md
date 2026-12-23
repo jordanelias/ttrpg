@@ -21,7 +21,7 @@
 | the deck | `engine/season/tensions.yaml`: six cards, one drawn as the world is made. A card can give named people an aim or raise or lower one territory's harvest, and nothing else |
 | harvest | drawn for each territory each season, with a regional good or bad spell lasting a year. The result is recorded and residents learn it. Nothing gives anyone a reason to act on it |
 | disease | each person has a chance of illness each season, higher when hungry. No outbreak in a place |
-| the tear | the source (a broken harbour where the Calamity began) and the spread of breakage to neighbouring territories are both written and switched off (`wound`, `lattice_coupling`). Switched on in a trial, decay reached two bordering territories within four seasons and no one responded |
+| the tear | the spread of breakage to neighbouring territories is written and switched off (`wound`, `lattice_coupling`). Its source is a single broken harbour standing in for the whole Calamity site. Switched on in a trial, decay reached two bordering territories within four seasons and no one responded |
 | foreign powers | Altonia has three characters in the realm, among them a frontier governor (the Katepano); Schoenland has one, with no office. Neither has an army |
 | counts | Church influence and turmoil are calculated from the record of events; only test tools read them. Triggers built on them were removed on 2026-12-17 because they shipped switched off (commit `245bd401d`) |
 
@@ -71,6 +71,27 @@ cases and 12 chains: drought, famine, plague, earthquake, blockade, siege, coina
 `proposals/grounded_event_card_deck_v1.md` (about nine full cards survive of 58 claimed); the 28-card
 settlement deck in `.designs/`; `.audit/2026-07-12-governance-compendium/`. Their situations carry over.
 Their effects were written for numbers the game no longer keeps and must be rewritten.
+
+### The Southernmost, where the tear is
+
+The Calamity is the site of a former populated region (ED-WR-0076): the Southernmost, Askeheim on the map,
+where the Einhir ran the network of sites whose failure it was, some two centuries before play
+(`canon/03_canonical_timeline.md`). Their cities still stand in its ground, and nobody lives in them.
+
+| ground | what is there |
+|---|---|
+| **locked** | becoming has stopped: whole cities, bodies undecayed, nothing changing with time (`canon/philosophy/08_history.md` §8.5) |
+| **snapped** | things crumble when touched; being there does harm |
+| **oscillating** | breakage that keeps forming; the source of what spreads north |
+
+It is entered from two gates, Oastad (Varfell) and Stillhelm (Crown); the sea approach is closed. A visitor
+without the sight keeps little of what they saw: an expedition, its stages and this forgetting are designed
+in the first compilation (`compilation/stage4_southernmost.md`, at commit `98be85367`) and in
+`southernmost_v30.md`, set aside as reference. The southern Einhir, mostly in Varfell's lands, carry the
+blame for it.
+
+So the source of the tear is these places, not one building. The game needs them on the map, something a
+person can find there and bring back as knowledge, and the spread starting from the oscillating ground.
 
 ## 5. Strife
 
