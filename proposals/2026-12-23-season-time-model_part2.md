@@ -6,20 +6,22 @@ Collated 2026-12-23 from the whole session. Part 1 is the opening brief
 (`proposals/2026-12-23-season-time-model.md`, PR #768, with `ED-IN-0516`); part 3 is the time model and how
 subsystems join it; part 4 is the audit and stress tests. Nothing is built.
 
-## 0. Where it stands after the critiques
+## 0. Where it stands
 
-Parts 3 and 4's models are not to be adopted as written.
+R8 ruled that encounters and time both run out. The model below was drafted (part 7) and critiqued (part 8);
+it is Claude's proposal, not ruled.
 
-- **Ruled since (R8): encounters and time both run out.** How they combine is drafted in part 7 and is
-  being critiqued; part 6's encounters-only recommendation is replaced.
-- **Then:** does a letter that asks for something wait for an answer (recommended: yes); may things people set
-  in motion come due within the season?
-- **Held up under attack:** the season as container; inner clocks never moving outer ones; a step where the
-  person approached accepts or refuses; a draw weighted by office when several want one person; announced
-  gatherings; era to story as readings of the record, needing cause more than a finer clock.
-- **Earlier rulings the model must meet:** a visit occupies the person visited (A-63); rank affects who is seen
-  first, visits can be booked, a blocked petition grows more urgent (A-64); every scene changes something,
-  refusals included (A-81).
+> A season is five turns. You have five encounters to use in it. A seat gives a few more, only for answering
+> callers. Each turn has two halves. A meeting or a fight takes half. A trial, a treaty sitting, a field battle or a
+> turn on the road takes the whole turn. A stretch of building or a turn of siege takes half. Small talk and letters
+> take none. Whoever you visit gives the same time and an encounter too. They may say no, which costs you nothing
+> and is remembered. Nobody can say no to force, and it does not use up their encounters. A half you do not use is
+> gone.
+
+With it: three tries a turn after refusals; a blocked road gives the time back; rank affects who is seen first;
+visits can be booked and a blocked petition grows more urgent (A-64); every scene changes something (A-81);
+today's loss of an encounter per leg of road is removed. The player sees the turn, encounters left, and this
+turn's two halves.
 
 ## 1. The requirement (Jordan, `ED-IN-0516`, verbatim)
 
@@ -63,17 +65,13 @@ earlier ruling A-62 (a refused Scene counts, `04_CODE_ARCHITECTURE.md` Part D ro
 
 ## 4. Open
 
-1. Which face-to-face acts spend a slot. Draft test, put and not yet answered: a slot is spent by an encounter
-   whose kind can change who holds or is bound to what, or a body or a life (column in §6).
-2. Days: whether anything counts them at all.
-3. Extra slot numbers by rank. Offered: settlement 1, territory 2, duchy 3, realm 4; §7 does not support duchy
-   above territory. [ASSUMPTION: once extra slots are gone, answering uses one of the five]
-4. Whether one order to several people counts once. [ASSUMPTION: it does]
-5. When a refused proposal may be put again. [ASSUMPTION: not until something has changed, after a lost contest
-   as well as a failed precondition]
-6. Whether fieldwork costs anything [ASSUMPTION: no], whether a solitary act is "doing a thing", and whether a
-   long work blocks the person. [ASSUMPTION: one long work at a time, no slot]
-7. What changes a faction's rules.
+1. May things people set in motion come due within the season? Recommended: yes. The architecture limits it now
+   (`engine/season/loop/driver.py:293`), so it needs Jordan.
+2. Does a letter that asks wait for an answer? [ASSUMPTION: yes]
+3. Do a siege and long building fill a turn or half? [ASSUMPTION: half]
+4. Is time counted in turns, not days? [ASSUMPTION: turns]
+5. Extra answering slots by rank: offered 1, 2, 3 and 4 as starting values.
+6. What changes a faction's rules (tentative, set aside).
 
 ## 5. Withdrawn or corrected
 

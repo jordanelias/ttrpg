@@ -1,6 +1,8 @@
 # The season and time, part 7: encounters and time both run out
 
-## Status: PROPOSED, NOT RATIFIED. Draft, not yet critiqued: not a proposal to Jordan (R7, R8).
+## Status: PROPOSED, NOT RATIFIED. The draft as first written.
+
+**Critiqued in part 8, which amends it. Read the amended model there.**
 
 **R8 (Jordan, 2026-12-23): "Both."** answering "What should run out in a season: your encounters, or your time?"
 [ASSUMPTION: both limit a person at once. Time need not be counted in days.] It replaces the direction that
