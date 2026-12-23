@@ -6,8 +6,9 @@ Measured at `806545a9` (`main`), 2026-12-23, with the `premise-check` skill. The
 rows of `engine/season/verb_table.yaml`. For each verb: what an ordinary player would expect from the
 word, what the act reads and writes, who reads the result, and what running it showed.
 
-**Done:** 29 of 75 verbs (court and hearing; bonds and handovers; material and movement).
-**Not in yet:** office and authority, violence, armies, speech and inquiry,
+**Done:** 43 of 75 verbs (court and hearing; bonds and handovers; material and movement; speech and
+inquiry).
+**Not in yet:** office and authority, violence, armies,
 and the seeded-run counts of how often each verb is tried, succeeds and is refused.
 
 **How to read a finding.** "Executes" means an act built by hand produced the effect. "Forms" means
@@ -48,10 +49,24 @@ repository.
 | destroy_record | holds |
 | move | holds, though a walk from one's own hearth to one's settlement often fails |
 | migrate | moves; in play, mostly whole cohorts moving again and again with no stated need |
+| tell | most honest tellings deliver none of the words |
+| lie | the false value arrives as ordinary news and nothing can expose it |
+| speak | only a speech on a docketed matter; an uncited one moves nothing |
+| utter | a claim is made every time; the room learns it only on a success |
+| interview | works when the two are together; mostly asked of people who are elsewhere |
+| interrogate | yields only a grade of "confessed" |
+| examine | a site only; a partial look can report an impossible condition figure |
+| research | holds |
+| surveil | a successful watch then misses most later deeds |
+| survey | draws up a faction sheet; says nothing about the land |
+| reconstruct | names a doer, but what gets said aloud afterwards is the wrong claim |
+| thread_read | offered to nobody as shipped; by hand it finds what `examine` would |
+| conceal | hides only the actor's own name on later deeds |
+| forge | holds for papers |
 
 ## Worst findings so far
 
-Items 1 to 3, 5 and 6 were re-run by the orchestrating session and reproduced.
+Items 1 to 3, 5, 6, 7 and 8 were re-run by the orchestrating session and reproduced.
 
 1. **A sitting's own bench does not hear it.** `date.fired` reaches only those standing directly at
    the venue. A sitting at a seat's rung with four on the bench was heard by none of them, so
@@ -68,6 +83,11 @@ Items 1 to 3, 5 and 6 were re-run by the orchestrating session and reproduced.
    roll, and people come to believe it (part 4, create_record 1).
 6. **`work` can be done from anywhere.** A king elsewhere raised a settlement's harbour from 300 to
    1000; `restore` refuses the same absent person (part 4, work 1).
+7. **A watch misses most of what it watches.** At the best result a gift under the watched place
+   reached the watcher 17 times in 200, and 200 in 200 with the passer-by's notice draw off (part 5,
+   surveil 1).
+8. **A reconstruction does not become an accusation.** After a success the computed statement about
+   the victim asserts that a conclusion was reached, not who did it (part 5, reconstruct 1).
 
 ## Parts
 
@@ -76,3 +96,4 @@ Items 1 to 3, 5 and 6 were re-run by the orchestrating session and reproduced.
 | `verb_premise_check_part2.md` | court and hearing: argue, carry, petition, open_case, convene, determine, construe, pardon |
 | `verb_premise_check_part3.md` | bonds and handovers: commit, covenant, conspire, oblige, retain, forgive, tie, knot, give, transfer, exchange |
 | `verb_premise_check_part4.md` | material and movement: work, craft, tend, restore, build, found, create_record, destroy_record, move, migrate |
+| `verb_premise_check_part5.md` | speech and inquiry: tell, lie, speak, utter, interview, interrogate, examine, research, surveil, survey, reconstruct, thread_read, conceal, forge |
