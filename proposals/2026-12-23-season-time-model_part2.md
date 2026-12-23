@@ -1,6 +1,6 @@
 # The season as a container of time, part 2: how verbs sit in time and space
 
-## Status: PROPOSED, NOT RATIFIED. Merging this file ratifies nothing. Reference only.
+## Status: PROPOSED, NOT RATIFIED, except the ruling marked RULED in §1. Reference only.
 
 Follows `proposals/2026-12-23-season-time-model.md` (PR #768) and `ED-IN-0516`. Nothing here is built.
 
@@ -19,6 +19,13 @@ party; a `Scene` would record place, attendees and duration; `decision/budget.py
 2. "Perhaps we can consider scene budget increases based upon rung, ie ruler of realm would have largest
    scene budget to accommodate"
 3. "I think proposing a refused scene shouldn't cost a slot"
+4. "Yes, writing stays free, up to the paperwork cap" (answering: "Should writing stay free even where the same
+   act face to face would cost a slot, so that you could argue or conspire by letter up to the paperwork cap?")
+
+**(4) is RULED.** An act done in writing takes no scene slot, whatever the same act costs face to face; the
+paperwork cap is its only limit. It follows that what counts as paperwork is decided by the form of the act,
+not by a list of verbs, and that nothing sent in writing draws its reader into a slot. The cap's number and
+whether replies count against it are not ruled.
 
 (3) is taken as his position. It replaces the originating session's and this session's proposal that the
 starter of a refused scene loses the slot. (2) is under consideration, not ruled.
@@ -163,10 +170,21 @@ yourself stays at five.
 | utter | person or letter |  |  | no presence |
 | work | at a place or thing |  |  | you at the place |
 
+### Written acts a person makes in a season today (one season per seed, 100 people)
+
+Writing costs a scene slot in the game today, so these are lower than what free writing would produce.
+
+| | seed 0 | seed 1 | seed 2 |
+|---|---|---|---|
+| letter-only verbs and `create_record`: acts / most by one person / people over 5 | 48 / 5 / 0 | 54 / 6 / 1 | 50 / 5 / 0 |
+| the same plus verbs that could go either way: acts / most / people over 5 | 174 / 7 / 7 | 191 / 7 / 10 | 173 / 7 / 8 |
+
 ## 6. Open
 
 1. Do seats add capacity, overruling §A.3 row 15, and only for answering?
-2. Does writing a letter stay free where the same act in person takes a slot?
+2. ~~Does writing stay free?~~ Ruled, §1 (4). Open in its place: the cap's number, whether replies count,
+   and whether it grows with rank. Proposed: five pieces a person starts; one reply to each thing received
+   not counted; an answer to that reply counts.
 3. After a refusal, may the same proposal be put to the same person again that season? [ASSUMPTION: not until
    something has changed: the no-spam requirement, `ED-IN-0516` (5)]
 4. A journey made to propose something that is refused: the days are spent. [ASSUMPTION]
