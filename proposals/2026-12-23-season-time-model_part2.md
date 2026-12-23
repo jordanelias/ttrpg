@@ -216,10 +216,17 @@ Jordan, 2026-12-23, verbatim:
 The second is taken as a definition: all five are spans of time that make an aggregate of characters and events
 readable in a context. None is a label on a single act.
 
-**Proposed (Claude's, not ruled):** one form for all five, computed after a run from its kept record and never
-stored in the game (`ED-IN-0225`: an arc has no carrier): context; characters and their parts; events; what
+- "Yes, add regime; one common span form for all five." (answering: "Is that common form what you mean, with
+  regime added as a span it does not yet have?")
+
+**RULED.** Era, regime, strife, arc and story share one span form, and regime becomes a span of its own. It
+follows that story is a span of its own too, not the strife's name. The form, as put in that question:
+context; characters and their parts; events; what
 opened it; its turns; what closed it, or still open; its name as a given person would tell it. They overlap;
 none is forced to sit inside another. A later event may pull an earlier act into a span.
+
+Proposed, not ruled: the spans are computed after a run from its kept record, written to a file, and never
+stored in the game (`ED-IN-0225`: an arc has no carrier). Open: what changes a regime.
 
 **What exists (read 2026-12-23).** The run keeps every act, its payload, its Scene's question and deciding term,
 its Events with causes, and who learned what from whom, in memory; no tool writes the whole record to disk.
