@@ -2,7 +2,7 @@
 
 ## Status: PROPOSED, NOT RATIFIED. Audit record; reference only.
 
-**Shown to Jordan before its steelman critique (R7): treat nothing here as a vetted proposal yet.**
+**Critiqued in part 4 (§1, §3), which corrects three points below.**
 
 **Verdict: a season holds as a container and as a limit on what a person does, and does not yet hold as a span of
 time: nothing inside it takes time, and its five rounds carry little order.** Observed in two seeds of two
@@ -23,7 +23,7 @@ Expectations were written by a second agent that saw only the premise, and no fi
 | L4 | long undertakings cost more of a season | a scene costs one or two points whatever it is | does not hold |
 | L5 | each person runs out | median 3 to 4 acts a season, most 7 | holds |
 | L6 | travel takes time by distance | movement and march arrive within the act; letters and decrees do not travel | does not hold |
-| L7 | one person, one place | face-to-face verbs require it; `conspire` was done to someone elsewhere 32 and 36 times, with nothing carried | holds in part |
+| L7 | one person, one place | face-to-face verbs require it; `conspire` with someone elsewhere was tried 32 and 36 times and took effect 9 and 4 | holds in part |
 | L8 | cause before effect | a round is chosen all at once, so nothing in it answers anything else in it | holds, coarsely |
 | L9 | no free repetition | 64 to 68 identical acts were released more than once in a season, about 40 of them after a refusal | does not hold |
 | L11 | deadlines bite; upkeep once a season | both happen | holds |
@@ -32,8 +32,8 @@ Expectations were written by a second agent that saw only the premise, and no fi
 | L14 | death or capture stops a person | nobody died or was arrested in these runs; a recorded gap (`H-293`) says a prisoner still rules from a cell | known gap |
 
 **The finding that matters most:** of five rounds, the first two carry 86 to 92% of all acts. Acts by round, one
-seed: 144, 213, 42, 10, 4, then 217, 96, 26, 1, 1. A person releases their best scene first and has usually
-finished by the third. 30 to 38% of acts end in a refusal.
+seed: 144, 213, 42, 10, 4, then 217, 96, 26, 1, 1. In later rounds people run out of things to want, not out of
+budget (part 4 §2). 30 to 38% of acts end in a refusal over two seasons, 40 to 46% over four.
 
 **As a player would tell it:** "Everyone made their one or two moves at the start of spring, a third of them came
 to nothing, and then the season sat quiet until the world moved on. Spring was no different from winter."

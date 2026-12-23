@@ -2,7 +2,7 @@
 
 ## Status: PROPOSED, NOT RATIFIED. Reference only. Not yet stress tested.
 
-**Shown to Jordan before its steelman critique (R7): treat nothing here as a vetted proposal yet.**
+**Critiqued in part 4: do not adopt as written.** It omits rulings A-63, A-64 and A-81.
 
 Claude's model, built on the rulings in part 2 (R1 to R6). Nothing is built.
 
