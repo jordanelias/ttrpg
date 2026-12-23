@@ -4,14 +4,16 @@ Part of `engine/season/verb_premise_check.md`; read that first.
 
 The built realm (100 persons), four seasons, seeds 0, 1 and 2, on the game code of `806545a9`
 (Python 3.11, `PYTHONHASHSEED=0`). Counted with `harness.corpus_run.attempts` over `populated`'s
-loop. **Check:** at seed 0 the attempted, executed and refused figures of all 75 verbs equal those of
-`harness.aperture`, the repository's own instrument. Its seeds 1 and 2 were not finished and are not
+loop. **Check:** at seed 0 the raw attempted, executed and refused counts of all 75 verbs equal those of
+`harness.aperture`, the repository's own instrument; the three-way split below is derived from them
+and from the degree on each event. Its seeds 1 and 2 were not finished and are not
 used. This is three seeds: it says how the verbs behave here, not how balanced they are.
 
 - **offered**: persons who were offered the verb at least once, seed 0 only (from `aperture`).
 - **tried**: acts attempted over the three seeds, with the per-seed figures in brackets.
-- **went through**: the act took effect.
-- **lost the draw**: the act was admitted and the dice went against it.
+- **went through**: the act took effect, a partial success included.
+- **lost the draw**: the act was admitted and the dice went against it. Some still leave something
+  behind (a claim uttered that nobody takes in, a riot put down).
 - **refused**: the act was not admitted; the column beside it gives the commonest refusal events.
 
 **Totals:** 4492 acts tried: 1220 went through, 1736 lost the draw, 1536 were refused.
