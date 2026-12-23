@@ -6,9 +6,8 @@ Measured at `806545a9` (`main`), 2026-12-23, with the `premise-check` skill. The
 rows of `engine/season/verb_table.yaml`. For each verb: what an ordinary player would expect from the
 word, what the act reads and writes, who reads the result, and what running it showed.
 
-**Done:** 43 of 75 verbs (court and hearing; bonds and handovers; material and movement; speech and
-inquiry).
-**Not in yet:** office and authority, violence, armies,
+**Done:** 64 of 75 verbs.
+**Not in yet:** the 11 army verbs,
 and the seeded-run counts of how often each verb is tried, succeeds and is refused.
 
 **How to read a finding.** "Executes" means an act built by hand produced the effect. "Forms" means
@@ -63,10 +62,31 @@ repository.
 | thread_read | offered to nobody as shipped; by hand it finds what `examine` would |
 | conceal | hides only the actor's own name on later deeds |
 | forge | holds for papers |
+| fight | behaves as a fight; most people in the same room do not learn a man was killed |
+| challenge | heard, but never reads as declined unless the paper is also handed over |
+| accept | answers a duel only; a declined challenge can still be accepted |
+| capture | holds nobody if the officer's seat cannot close a custody |
+| arrest | the man need not be there; with no warrant it often reports "resisted" |
+| surrender | can never succeed in play |
+| seize | papers only; the holder is no party and mostly never learns |
+| seize_place | a head count decides; one unarmed person takes an undefended town |
+| raze | the town goes; its people are left in no place, and almost nobody learns |
+| riot | damage or a beating; no crowd, and nobody else is hurt |
+| sabotage | damages a site; being caught names nobody |
+| confer | the office moves; the one appointed has no say |
+| revoke | removes the holder, but witnesses then believe the revoker's own seat is empty |
+| succeed | a partial success loses the claim for good |
+| establish | holds; duplicates are refused by id only |
+| declare | holds for war only |
+| issue | the roll changes nothing for the person ordered |
+| warrant | never tells the officer whom to arrest |
+| comply | obeying a decree performs none of what it orders |
+| evade / defy | refusing is worse than ignoring; there is no evasion |
+| release | gives up what is one's own; cannot set another free |
 
 ## Worst findings so far
 
-Items 1 to 3, 5, 6, 7 and 8 were re-run by the orchestrating session and reproduced.
+Items 1 to 3 and 5 to 9 were re-run by the orchestrating session and reproduced.
 
 1. **A sitting's own bench does not hear it.** `date.fired` reaches only those standing directly at
    the venue. A sitting at a seat's rung with four on the bench was heard by none of them, so
@@ -88,6 +108,13 @@ Items 1 to 3, 5, 6, 7 and 8 were re-run by the orchestrating session and reprodu
    surveil 1).
 8. **A reconstruction does not become an accusation.** After a success the computed statement about
    the victim asserts that a conclusion was reached, not who did it (part 5, reconstruct 1).
+9. **Revoking an appointed office misinforms everyone who sees it**, the revoker included: they come
+   to believe the revoker's own seat is empty (part 7, revoke 1).
+10. **`surrender` cannot succeed.** `march_postures` is `[storm]`, so no computed march presses the
+    siege that `surrender` answers (part 6, surrender 1; the roster was re-read, not re-run).
+11. **A warrant never tells its officer whom to arrest**; an ordinary order naming the same man does.
+    A partial `succeed` leaves the heir with no throne and no claim after two seasons (part 7;
+    neither re-run).
 
 ## Parts
 
@@ -97,3 +124,5 @@ Items 1 to 3, 5, 6, 7 and 8 were re-run by the orchestrating session and reprodu
 | `verb_premise_check_part3.md` | bonds and handovers: commit, covenant, conspire, oblige, retain, forgive, tie, knot, give, transfer, exchange |
 | `verb_premise_check_part4.md` | material and movement: work, craft, tend, restore, build, found, create_record, destroy_record, move, migrate |
 | `verb_premise_check_part5.md` | speech and inquiry: tell, lie, speak, utter, interview, interrogate, examine, research, surveil, survey, reconstruct, thread_read, conceal, forge |
+| `verb_premise_check_part6.md` | violence and coercion: fight, challenge, accept, capture, arrest, surrender, seize, seize_place, raze, riot, sabotage |
+| `verb_premise_check_part7.md` | office and authority: confer, revoke, succeed, establish, declare, issue, warrant, comply, evade / defy, release |
