@@ -6,6 +6,22 @@ Collated 2026-12-23 from the whole session. Part 1 is the opening brief
 (`proposals/2026-12-23-season-time-model.md`, PR #768, with `ED-IN-0516`); part 3 is the time model and how
 subsystems join it; part 4 is the audit and stress tests. Nothing is built.
 
+## 0. Where it stands after the critiques
+
+Parts 3 and 4's models are not to be adopted as written. Part 6 is the latest critique; nothing below is ruled.
+
+- **Open, and first:** what runs out in a season, encounters or time? Recommended: encounters. Five important
+  ones, as ruled 2026-09-02; rounds only order them, up to two to a round; a journey makes a person late but
+  uses none up. Proposed and attacked by the same reviewer. Building and sieges then need their own limit.
+- **Then:** does a letter that asks for something wait for an answer (recommended: yes); may things people set
+  in motion come due within the season?
+- **Held up under attack:** the season as container; inner clocks never moving outer ones; a step where the
+  person approached accepts or refuses; a draw weighted by office when several want one person; announced
+  gatherings; era to story as readings of the record, needing cause more than a finer clock.
+- **Earlier rulings the model must meet:** a visit occupies the person visited (A-63); rank affects who is seen
+  first, visits can be booked, a blocked petition grows more urgent (A-64); every scene changes something,
+  refusals included (A-81).
+
 ## 1. The requirement (Jordan, `ED-IN-0516`, verbatim)
 
 "Basically there needs to be a temporal container (a season) within which all actions resolve and events occur.
@@ -215,3 +231,4 @@ Narrative readers (seed 0, four seasons): 1,578 acts kept; strife strands hold 8
     strife arc story"
 20. "Did you perform any curious adversarial steelman critiques with Opus for these proposals/thoughts on time? If
     no, that must be done before you show it as a proposal"
+21. "yes, add that rule to CLAUDE.md."

@@ -2,8 +2,8 @@
 
 ## Status: PROPOSED, NOT RATIFIED. Audit record; reference only.
 
-**The critique of parts 2, 3 and 5 is complete. The replacement model (§4) and the new ideas (§3) are this
-reviewer's own and have not themselves been critiqued: they are not yet proposals to Jordan (R7).**
+**§3 to §5 were critiqued in part 6: "a slot is one round" does not keep all of Jordan's rulings, as §4 says
+it does. Read part 6 before relying on them.**
 
 **Verdict: the frame holds (a season as the container, five rounds inside it, no days), but part 3 should not
 be adopted as written: its slots and its rounds are one limit counted twice, its free letters carry most of the
