@@ -27,6 +27,7 @@ sure."; paperwork is free but capped; days were raised as a possibility.
 | R4 | Era, regime, strife, arc and story share one span form; regime becomes a span | story is its own span |
 | R5 | A regime ends when the form of rule changes or a different faction takes the realm's seat | a new ruler of the same faction and form starts an era only |
 | R6 | Rules are how a faction wants to choose, operate and decide | |
+| R7 | A proposal is put through a curious, adversarial steelman critique by Opus before Jordan is shown it | how this work is done, not how the game plays |
 
 All five spans are temporal: "the legibility of aggregates of character(s) and events within contexts". The span
 form: context; characters and their parts; events; what opened it; its turns; what closed it, or still open; its
@@ -209,3 +210,8 @@ Narrative readers (seed 0, four seasons): 1,578 acts kept; strife strands hold 8
     how time can function in this game and how subsystems can hook into it properly"
 16. "No it isn't a docs job"
 17. "Just produce md files as you go"
+18. "Perform a premise check on what a season means in terms of time and actions for a videogame."
+19. "This premise check is abstract insofar as it will discuss the days technique and the incorporation of era regime
+    strife arc story"
+20. "Did you perform any curious adversarial steelman critiques with Opus for these proposals/thoughts on time? If
+    no, that must be done before you show it as a proposal"

@@ -2,6 +2,8 @@
 
 ## Status: PROPOSED, NOT RATIFIED. Reference only. Not yet stress tested.
 
+**Shown to Jordan before its steelman critique (R7): treat nothing here as a vetted proposal yet.**
+
 Claude's model, built on the rulings in part 2 (R1 to R6). Nothing is built.
 
 ## 1. Three clocks

@@ -2,6 +2,8 @@
 
 ## Status: PROPOSED, NOT RATIFIED. Audit record; reference only.
 
+**Shown to Jordan before its steelman critique (R7): treat nothing here as a vetted proposal yet.**
+
 **Verdict: a season holds as a container and as a limit on what a person does, and does not yet hold as a span of
 time: nothing inside it takes time, and its five rounds carry little order.** Observed in two seeds of two
 seasons each (realm of 100 people).
