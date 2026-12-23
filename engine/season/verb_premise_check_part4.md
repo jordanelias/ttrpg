@@ -21,6 +21,8 @@ Shared facts. All ten verbs write through the gate from one effect each. A drawn
 3. INERT, COMPOSITION. A newly built harbour, seam or worship site (condition 0) can never be raised in computed play: `work` forms and is refused at the floor (100, 50, 100); `restore` would succeed but forms only on a fall heard of, and MATTER emits no wear at condition 0 (`loop/matter.py:1227`) (`material_exec3b.py`).
 4. INERT, COMPOSITION. A dwelling's condition has no effect: `capacity` counts dwellings at any condition (three at 0 and at 1000 both gave 3; `queries/world_q.py:2861`) and dwellings do not wear. Raising one changes nothing a person can use.
 
+[CORRECTION: finding 1 needs an arranged world. As built, harbours stand at 990 and no shipped works names a site below 1000, so play cannot show it.]
+
 ### craft
 **Premise:** A person with a trade turns materials into an object, which the maker or patron then has.
 **Verdict:** does not hold in computed play; holds by hand up to "who gets it". EXECUTES; FORMS 0.

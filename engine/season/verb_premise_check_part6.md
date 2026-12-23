@@ -63,6 +63,8 @@ World for every run unless said: `harness/probes.tiny_world` (test fixture, not 
 2. DEPARTS / COMPOSITION. The draw comes before the licence checks, so an attempt with nothing to licence it reports `arrest.resisted`, a deed laid on the target, on 93 of 100 tries (`violence_arrest2.py`); only a won roll reaches the refusal.
 3. DEPARTS / BEHAVIOUR [GENRE]. Resisting costs nothing and injures no one, and no followers enter the draw (the obstacle is the one man's skill plus strength, `seam/wrappers/sigma.py:158-167`). Between equals an arrest succeeds about 7 in 100.
 
+[CORRECTION: a warrant he has only heard of does not license an arrest, because its content never reaches him (part 7, warrant). He must hold the paper, or have heard an order (`issue`, `dispatch`) addressed to him.]
+
 ### surrender
 **Premise:** A person gives up resistance, or a thing or place, to the one pressing him; the fighting stops and it passes to the other.
 **Verdict:** does not hold in play: EXECUTES only by hand, FORMS but can never succeed; nothing a person chooses creates the siege it answers, and no person can surrender himself.

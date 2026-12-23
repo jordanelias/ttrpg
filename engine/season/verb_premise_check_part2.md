@@ -61,6 +61,8 @@ Scope: the eight verbs named. Oracle: the blind blocks in `verbs/O_blind.md`. "E
 2. Known (H-297): summons nobody; a past date is accepted.
 3. Known (H-278): a duchy seat convened the realm.
 
+[CORRECTION: "only those standing at the venue" is too narrow: `date.fired` also reaches the holder of the venue's territory. With a sitting at every benched rung over seeds 0 to 2, no bench heard it at realm, duchy, settlement or community level, and 15 of 77 territory venues did; a case opened and convened at `terr_T1` reaches the King, who is offered `determine`.]
+
 ### determine
 **Premise:** a person with jurisdiction decides an open case, on what is before him, and the decision binds the party.
 **Verdict:** holds up to "a ruling closes the matter", then breaks at "binds" (the sentence restricts nothing) -- EXECUTES; FORMS only after a sitting the judge heard fire.

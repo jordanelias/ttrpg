@@ -43,6 +43,8 @@ Run 2026-12-23 on the working tree at the repository. Worlds: `build_realm(seed)
 1. DEPARTS, EDGE (worst): the doctrine step pours every waiting man of a kind into one unit per kind (`armyrecord.py:628-636`) with no size ceiling and `validate` accepts it; the battle module refuses a unit over 10,000 (`modules/mass_battle/config.py:209`, `massbattle.py:136-150`), so the march is `march.refused` (`scale_gap`). 9,999 fight, 10,001 refused (`army_neg.py`). No row for it found in `hole_register.yaml` (searched `scale gap`, `MAX_TROOPS_PER_UNIT`, `10,000`). Shipped seed 4 has a 13,650-man levy unit and its commander's march is refused.
 2. EDGE, COMPOSITION: the shipped preset folds these drawn verbs once each, so most men are never assigned: seeds 0-9, 79% of raised men sit in no unit and do not fight (seed 3 Valorsmark: 27,550 men, no unit) (`army_preset_seeds.py`).
 
+[CORRECTION: two of seeds 0 to 9 ship such a unit (seed 2 Varfell, 14,000; seed 4 Valorsmark, 13,650), and only marches on a defended town are refused: unopposed ones go through.]
+
 ### disband_unit
 **Premise:** A commander dissolves a unit; its men return to the pool, none vanish.
 **Verdict:** holds - EXECUTES, FORMS.
@@ -69,6 +71,8 @@ Run 2026-12-23 on the working tree at the repository. Worlds: `build_realm(seed)
 **Ran:** season: `hold` written; bad posture and unknown unit refused. Module scale: captured input of a real march, 60 keyed draws: unordered attacker routed 60/60; `posture hold` 54/60 with 5 reversals; `strategy envelopment` and `role None` changed nothing for one levy unit (`army_field.py`).
 **Findings:** known: H-943 (orders obeyed automatically as shipped); H-361 (role menu cosmetic for a plain line).
 
+[CORRECTION: the verdict holds for an order named by hand. The act the game forms names none, and none of 24 such trials succeeded.]
+
 ### march
 **Premise:** A person leads a body of troops to another place, where it may meet a fight.
 **Verdict (season scale):** holds up to "a body of troops" then breaks - EXECUTES, FORMS (0 of 13 `dispatch`-seat holders at build; 5 of 13 after the Crown declares war on Hafenmark). **Module scale** (`resolve_field` with the army's order of battle): holds - the units' strength and posture decide the field.
@@ -82,6 +86,8 @@ Run 2026-12-23 on the working tree at the repository. Worlds: `build_realm(seed)
 4. No time or distance: the farthest town on the containment ladder is reached in the same season (`army_march.py`: `set_s_037`, tick 0). Adjacency is gone (H-186 names its retirement); the only cost read is the field ration and the travel leg on the person's budget. ASSERTED for "over time, consuming food".
 5. Cohorts (the soldiers) never move; "an army is where its commander is" (`seam/wrappers/mass_battle.py:223-228`). Deliberate and documented.
 
+[CORRECTION: the flip does not reproduce at `set_s_036`, where the march is lost with and without the army. It does at `set_alt_1` and `set_s_018` in the unchanged seed 0 world. Over eight world seeds an arm, opposed marches won 33 of 72 with the army and 62 of 72 without; seeds 1 to 3 gave the same result in both arms.]
+
 ### marshal
 **Premise:** A commander gathers troops and makes them ready to fight. (What the row does: leaves a standing order about a place.)
 **Verdict:** does not hold - EXECUTES and FORMS (0 at tick 0; 6 candidates after one planted `march.declared` claim: 3 `retreat_at` values x 2 seats), but nothing is gathered and the order changed no fight I ran.
@@ -93,6 +99,8 @@ Run 2026-12-23 on the working tree at the repository. Worlds: `build_realm(seed)
 2. INERT, BEHAVIOUR: between headcount sides, no order, 0.5 and 0.25 gave identical outcomes and survivor shares (weights 6v6, 12v6, 6v12, 8 draws each; the no-army march input, 20 draws each). Sides rout with 86-99% of their men left, so the trigger at half or a quarter was not reached at these sizes (`army_retreat2.py`, `army_marshal_field.py`).
 3. INERT, EDGE: the attacker's order is read about the march's origin (`seam/wrappers/mass_battle.py:367`), but `marshal` is offered on a front, which is the march's target. Ran: order about the target, the attacker's field got no order; order about the origin, it was read (`army_retreat2.py`).
 4. STALE-PROSE: `verb_table.yaml:1617` and `:1627` still describe a `role` on the order; the effect writes none (B22.32, known: H-361).
+
+[CORRECTION: the order is dropped when a side actually fields an army (commander present, men in units), not merely holds one. On `set_alt_1` at seeds 1 to 3 the shipped march does carry it, and none, 0.5 and 0.25 gave identical outcomes there too.]
 
 ### requisition
 **Premise:** A person in office takes goods from a place under his authority for official use.

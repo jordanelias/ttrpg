@@ -64,6 +64,8 @@ Paths are under `engine/season/`.
 2. The interviewer learns nothing from the act itself; knowledge arrives only if the other then chooses `tell` and wins that draw. DELIBERATE (A-81), noted for the chain.
 3. AMBIGUOUS / WORD. `interview.disclosed` is the ASKER passing his own claim to the questioned man (`rosters.yaml: told_on_kinds`), not the man disclosing; the asker's ledger reads `(questioned, interview.disclosed)`.
 
+[CORRECTION: "answering works when the two are together" holds for hand-built acts only. In play 18 interviews were engaged, one reply was tried and none was delivered: the question the man was asked was never the first he answered (0 of 26 deliberations).]
+
 ### interrogate
 **Premise:** A person with authority questions someone held, under pressure, to extract information.
 **Verdict:** holds up to link 4 then breaks -- EXECUTES, FORMS (hand-built world only). Custody, seat and charge gate it and a confession weighs at the hearing; what is extracted is only a graded "confessed".
@@ -106,6 +108,8 @@ Paths are under `engine/season/`.
 1. DEPARTS / COMPOSITION. A watch at rate 1.0 is then put through the passer-by's notice draw, one level harder because the channel is not presence (`epistemic.py:1033-1065`), so he misses about 9 deeds in 10. The test that pins the watch (`test_vm_phy_c_looking.py`) passes on one seed. No register row found joining `surveil` and `notice` (H-496 is the draw).
 2. DEPARTS / WORD. He cannot watch a person, or any place but the one he stands in. known: `epistemic.py:389-391`, row `referent_class_note`.
 
+[CORRECTION: the 200 in `surveil3.py` were `give` attempts, most of them refused, so most were no gift. Counting gifts only, the best watch saw 17 of 99 in the test world and 4 of 66 in the realm. The conclusion stands.]
+
 ### survey
 **Premise:** A person surveys land or holdings to learn its condition.
 **Verdict:** does not hold on the ordinary meaning -- EXECUTES, FORMS. It draws up a faction sheet; a survey of a place says who the holding faction is, nothing about the land.
@@ -126,6 +130,8 @@ Paths are under `engine/season/`.
 1. INERT / COMPOSITION. After a Success the computed `utter` about the victim asserts `conclusion.reached` (the event claim, value True), never `concluded:person.died`; so `conclusions_held` stamps nobody and no accusation follows. Control: delete the event claim and `utter` asserts the conclusion (`reconstruct_utter.py`, this one world).
 2. STALE-PROSE. `queries/world_q.py:6626` docstring says no computed act makes a `HOLDS` proposition; a computed `utter` did.
 3. EDGE. A hand-built act with no traces still emits `conclusion.reached` (15 of 60) and concludes nothing; the chooser never forms it.
+
+[CORRECTION: the computed `utter` never says who did it. It asserts `conclusion.reached` only where there are two suspects; with one it asserts the death itself. A computed `tell` does offer the conclusion where there are two suspects. In saved worlds people do hold knowledge that would form `reconstruct`, but not about the first question they answer (part 11).]
 
 ### thread_read
 **Premise:** A person with the gift reads threads to perceive a hidden truth, at some cost.

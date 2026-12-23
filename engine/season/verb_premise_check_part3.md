@@ -55,6 +55,8 @@ Oracle: `O_blind.md`. EXECUTES = hand-built act on `probes.tiny_world`, folded t
 2. DEPARTS / EDGE: a person who holds another seat is taken without any bar (only the draw's `rival_tie` terms); O expected an exclusive prior bond to block. AMBIGUOUS between "a second oath is lawful" (`oblige` is many per person) and "he is already bound".
 3. DEPARTS / BEHAVIOUR (minor): candidates are formed on guard cohorts although the row says an offer must not reach one (`bonds_forms.txt`, `ex retain`); only the fold refuses them.
 
+[CORRECTION: the man is not told only when he holds no seat: a retained man who holds one (`p_npc_031`) is told.]
+
 ### forgive
 **Premise:** A person who was wronged lets the grievance go.
 **Verdict:** holds — EXECUTES and FORMS; never chosen.
