@@ -124,7 +124,7 @@ def _dismissed(w, d, king, marshal, tag) -> bool:
 
 def test_dismiss_then_pardon_through_the_ducal_seat():
     """G3 (B21.53). The King dismisses the Marshal through `off_duke_valorsmark`, which opens the permanent ban on that seat, and the
-    reappointment through the duchy is refused while it stands. The King then `pardon`s him through the SAME seat (drawn since B32.26, so tried until it lands): `ban.ended`, and the reappointment opens (a `confer` is drawn, so tried until it lands). FALSIFIER: the duchy
+    reappointment through the duchy is refused while it stands. The King then `pardon`s him through the SAME seat (undrawn, ED-FA-0080: one try): `ban.ended`, and the reappointment opens (a `confer` is drawn, so tried until it lands). FALSIFIER: the duchy
     without `determine` on its grant (the bench asks the grant and the object, not more): `pardon.refused` at every seed, the ban stands.
     Read as a count over seeds."""
     checked = pardoned = reappointed = 0
