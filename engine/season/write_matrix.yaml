@@ -320,27 +320,13 @@ rows:
     # `march`'s row was added, rather than trusting the plan's own note that this step was owed.
   - kind:    "Person"
     field:   "under_way"
-    # v17 M.D8: what a person is in the middle of (`state/carriers.py::Underway`). It emits nothing: long work is known by what it makes, on its last day, and one that ends early by what ended it.
+    # What a person is in the middle of (`state/carriers.py::Underway`). v17 M.D8: long work, which emits nothing: it is known by what it makes, on its last day, and one that ends early by what ended it.
+    # M.D1: a journey, written at RESOLVE by the act that begins it, and by `loop/calendar.py::arrivals` on the day it ends, in RESOLVE's class: the end of that act.
     steps:   [RES]
     class:   "ACTS"
     social:  "false"
-    by:      "v17 M.D8 (14_days_design.md, X4): written by `loop/effects_shared.py::set_under_way`, when long work begins (`loop/resolve.py::resolve`) and when a day falls due (`loop/calendar.py::work_due`)"
-    emits:   ""
-    unproduced: "no hole row -- invariant 2 counts verb writes only and no verb row declares this one: `loop/effects_shared.py::set_under_way` writes it for any verb whose `reach:` row takes more than a day at a place"
-  - kind:    "Person"
-    field:   "travel_leg"
-    steps:   [MAT, RES, ENC]
-    # ⚠ `ENC` ADDED AT v9 IN-13 (#453 §10.4 step 8, THE ARRIVAL), ON M4's PRECEDENT for `(Person,
-    # body)`/`(Person, stance)` above: a won or unopposed `march` relocates its army at ENCOUNTER,
-    # where the field is decided, through `move`'s one journey body (`_relocate`), which appends the
-    # destination to every arriving claimant's leg. `class:` is unchanged (ENCOUNTER shares
-    # RESOLVE's write class).
-    class:   "MATTER/ACTS"
-    social:  "false"
-    by:      "DR-1, D10 — see §D4. ⚠ THE `MAT` STEP GAINED ITS WRITER AT PLAN POSITION `19c` (2026-09-30): `loop/matter.py`'s travel pass ends every leg at the next MATTER, so `decision/budget.py`'s distance penalty is a cost of the season travelled in and not, as it was, of every season after. `travel.ended` is that write's emission (`H-12`: MATTER emits per write, and `travel.moved` would report a move that did not happen)"
-    # B12b.11 (`16_PESSIMIST_WR_A` edit 7): `travel.delayed` is the Partial of the road's draw (`road_hazard` on) -- a traveller SPENT, his leg not ended this barrier. It is an
-    # Event with no write (the list is left as it is), caused by the `travel.moved` that laid the leg; `(Person, body)`'s emission is unchanged.
-    emits:   "`travel.moved` · `travel.ended` · `travel.delayed`"
+    by:      "v17 M.D8 (14_days_design.md, X4), M.D1: long work by `loop/effects_shared.py::set_under_way`; a journey by `loop/effects_migration.py::_set_out` and `loop/calendar.py::arrivals`"
+    emits:   "`travel.set_out` · `travel.moved` · `residence.changed` · `travel.turned_back`"
   - kind:    "Person"
     field:   "weight"
     steps:   [MAT, CEN]
@@ -488,7 +474,7 @@ rows:
     steps:   [RES, ENC]
     # ⚠ `ENC` ADDED AT v9 IN-13 (the arrival): a won or unopposed `march` opens each arriving
     # claimant's `contain` on the destination at ENCOUNTER (`_relocate`, under the gate's `muster`
-    # basis). M4's precedent, as `(Person, travel_leg)` above; `class:` unchanged.
+    # basis). M4's precedent; `class:` unchanged.
     class:   "ACTS"
     social:  "true"
     by:      "DR-2 — `confer`, `commit`, `oblige`, `tie`"

@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from engine.season.boot.realm import build_realm
 from engine.season.data.matrix import Step, WriteClass
+from engine.season.harness.scenarios import roads_end
 from engine.season.loop.driver import SeasonDriver, mint_token
 from ._commit_helpers import commits_at                   # B28.08: a planted `commit` folds at Success (it is drawn)
 from engine.season.queries import world_q
@@ -204,9 +205,10 @@ OWN_TOWN, UNHELD_TOWN = "set_s_007", "set_s_037"     # a Crown-held settlement a
 
 
 def _move(w, act_id="mv1", dest=TOWN, actor=ACTOR):
-    """A `move` of `actor` to `dest` through RESOLVE (a journey needs no encounter); the Events it caused."""
+    """A `move` of `actor` to `dest` through RESOLVE (a journey needs no encounter), and its road ridden to the end; the Events it caused after he set out."""
     _fold(w, Act(id=act_id, actor=actor, verb="move", payload={"to": dest}))
-    return [e for e in w.log if e.causes and e.causes[0] == act_id and e.kind.startswith("travel.")]
+    roads_end(w, SeasonDriver(w))
+    return [e for e in w.log if e.causes and e.causes[0] == act_id and e.kind.startswith("travel.") and e.kind != "travel.set_out"]
 
 
 def _disarm(w, pid):
@@ -229,7 +231,7 @@ def test_a_move_of_an_armed_man_into_held_land_takes_the_entry_draw():
         w.world_seed = seed
         ev = _move(w)
         if [e.kind for e in ev] != ["travel.moved"]:
-            continue                                     # the journey's own draw turned him back: no arrival, no entry
+            continue                                     # turned away at the door: no arrival, no entry
         arrivals += 1
         reading = world_q.entry_reading(w, TOWN, CROWN)
         assert reading in (world_q.ENTRY_AGGRESSION, world_q.ENTRY_TRESPASS) and dict(ev[0].ending)[world_q.ENTRY_TAG] == reading, seed

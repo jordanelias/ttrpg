@@ -1,216 +1,301 @@
-"""B12b.08 (`16_PESSIMIST_WR_A_the_road_is_drawn` edits 1-3, CP-T10-02) -- the road's draw: `settlements.exposure` on a typed `RoadInput`, and the arm that ships off.
+"""v17 M.D1: A JOURNEY TAKES THE DAYS OF ITS ROAD, and whoever is on it stands nowhere until it ends.
 
-WHAT IS ASKED: that a journey's arrival is a draw that the state of the road sets (not every traveller arrives alike, a road of four borders fails more than a road of
-one, two seeds read two different tallies), and that with `road_hazard` off the season is the base season (the three calibration rows read by nothing). The records are
-built here as `world_q.road_input` (B12b.09) will: a declared obstacle from the road's fixtures, the key of the keyed draw `(world_seed, tick, pid, "road:<leg index>")`.
-The two tests that need the travel pass itself: `test_one_leg_ends_per_barrier` is written with B12b.11, which builds what it reads; `test_hurt_traveller_is_tended_in_some_seed`
-is not yet written; the B12b.12 calibration writes it.
-"""
+The world is `probes.tiny_world` with three settlements of the map hung under its duchy, so the roads are the map's own: S-002 is one leg (seven days) from S-001 and S-005 is two.
+One season is played at most; a journey that runs into the next is ended by a second season nobody acts in."""
 
 from __future__ import annotations
 
 import pytest
 
-from collections import Counter
-
-from engine.dice_engine.dice_engine import Degree
-from engine.substrate import composition
-
-from ..boot.realm import build_realm
-from ..data import geography as geo_data
 from ..data.fixtures import DEFAULT_FIXTURES
-from ..data.rosters import SEASONS_OF_YEAR, settlement_rung_id
-from ..data.verbs import EVENT_KINDS
-from ..harness.populated import run
-from ..harness.probes import about
+from ..data.rosters import settlement_rung_id
+from ..harness import probes as P
+from ..harness.flat_fold import journeys_arrive
+from ..loop import resolve as R
+from ..loop.driver import SeasonDriver
 from ..queries import world_q
-from ..queries.inputs import RoadInput
-from ..seam.wrappers.pool import faculty
-from ..state.carriers import Event, Person, Rung, Tenure
-from ..state.ids import ROOT, draw_factory
-from ..state.world import World
+from ..state.carriers import Act, Record, Rung, Tenure
+from ..state.world import decode, encode
 
-JOURNEYS = 40     # the source's forty
-POOL = faculty(World(0), Person("p_road", "a traveller"), "move")      # one person kind (PROXY): his pool as `road_input` reads it, the `move` faculty
+HOME, NEAR, FAR = (settlement_rung_id(s) for s in ("S-001", "S-002", "S-005"))
+WHO, STAYS = "p_other", "p_low"
 
 
-@pytest.fixture(autouse=True)
-def _no_spoilage(monkeypatch):
-    """This file reads exact stocks: grain does not spoil here (`rosters.yaml: store_spoil`'s control, rate 0; grain ships at 50 since B98.33, B12c's premise check shipped 5)."""
-    from engine.season.data import rosters
-    monkeypatch.setitem(rosters._ROSTERS["store_spoil"]["rates"], "grain", 0)
-
-
-def _road(seed: int, borders: int, n: int = JOURNEYS) -> Counter:
-    """The tally of degrees over `n` journeys of `borders` borders, at seed `seed`, through the registered entry."""
-    exposure = composition.require("settlements.exposure")      # the registered row, as the host reaches it
-    keyed = draw_factory(seed, lambda: 0)
-    ob = DEFAULT_FIXTURES.get("difficulty_ob")[DEFAULT_FIXTURES.get("road_base")] + borders * DEFAULT_FIXTURES.get("road_step_ob")
-    rows = exposure(RoadInput(tuple((f"p{i}", POOL, ob, keyed(f"p{i}", "road:0").key) for i in range(n)))).rows
-    assert len(rows) >= JOURNEYS, "the loop read fewer than forty journeys"
-    return Counter(degree for _pid, degree in rows)
-
-
-def test_road_degrees_not_all_equal_over_forty_journeys():
-    """Forty journeys of three borders by one person kind: the degrees are not all equal, and the tally differs between two seeds."""
-    zero, one = _road(0, 3), _road(1, 3)
-    assert len(zero) > 1 and len(one) > 1, (zero, one)
-    assert zero != one, (zero, one)
-    assert set(zero) | set(one) <= set(Degree)
-
-
-def test_four_borders_fail_more_than_one():
-    """State sets the odds: over the same forty at two seeds, a journey of four borders ends in Failure more often than a journey of one."""
-    for seed in (0, 1):
-        assert _road(seed, 4)[Degree.FAILURE] > _road(seed, 1)[Degree.FAILURE], seed
-
-
-# -- B12b.09: who is on the road, and their odds -- a hand-built road of three territories, S-001 to S-013 (the card's four-point journey) --------------------------
-
-START, STOP = settlement_rung_id("S-001"), settlement_rung_id("S-013")
-
-
-def _road_world() -> World:
-    """The six settlements the journey passes, two to a territory under one realm (the settlements are the geography's own ids; the territories are planted),
-    with three people: `p_far` who set out from S-001 at tick 2 and stands in S-013, `p_near` who moved inside the first territory, and `p_home` who holds no
-    leg. `w.tick` is 3. The weather draw is at its control: `season_factor_draw` swept to `()` (no table; the season factor is 1.0 every season), since
-    the shipped table draws a season's factor and the road's odds would otherwise read the weather as well as the road."""
-    w = World(0, DEFAULT_FIXTURES.sweep("road_hazard", "on").sweep("season_factor_draw", ()).sweep("season_spell_draw", ()), event_kinds=EVENT_KINDS)
-    path = [settlement_rung_id(s) for s in geo_data.route_over("S-001", "S-013")[0]]
-    assert len(path) == 6 and path[0] == START and path[-1] == STOP
-    w.rungs["r_realm"] = Rung("r_realm", "realm", stores=None)
-    n = 0
-    for i, territory in enumerate(("terr_a", "terr_b", "terr_c")):
-        w.rungs[territory] = Rung(territory, "territory", stores=None)
-        w.add_tenure(Tenure(f"t_in_{n}", territory, "r_realm", "contain", 0))
-        for rid in path[2 * i: 2 * i + 2]:
-            n += 1
-            w.rungs[rid] = Rung(rid, "settlement", stores={})
-            w.add_tenure(Tenure(f"t_in_{n}", rid, territory, "contain", 0))
-        n += 1
-    for pid in ("p_far", "p_near", "p_home", "p_soldier"):
-        w.persons[pid] = Person(pid, pid)
-    w.tick = 3
-    w.add_tenure(Tenure("t_far0", "p_far", START, "contain", 0, until=2))
-    w.add_tenure(Tenure("t_far1", "p_far", STOP, "contain", 2))
-    w.add_tenure(Tenure("t_near0", "p_near", path[0], "contain", 0, until=2))
-    w.add_tenure(Tenure("t_near1", "p_near", path[1], "contain", 2))
-    w.add_tenure(Tenure("t_home", "p_home", STOP, "contain", 0))
-    w.add_tenure(Tenure("t_soldier", "p_soldier", path[2], "contain", 0))
-    w.persons["p_far"].travel_leg = [STOP]
-    w.persons["p_near"].travel_leg = [path[1]]
+def _world():
+    w = P.tiny_world()
+    for rid in (HOME, NEAR, FAR):
+        w.rungs[rid] = Rung(rid, "settlement", stores={"grain": 40})
+        w.add_tenure(Tenure(f"in_{rid}", rid, "D", "contain", since=0))
+    for pid in (WHO, STAYS):
+        for t in w.tenures:
+            if t.subject == pid and t.kind in ("contain", "reside"):
+                t.object = HOME
     return w
 
 
-def test_road_input_obstacle_counts_borders_bad_weather_and_war(monkeypatch):
-    """Only a traveller whose last journey crossed a border is in the input; his obstacle is `road_base`'s level plus `road_step_ob` for the journey's four points,
-    for each crossed territory whose season landed Failure and for each a field was fought in this tick or the last, and his pool is his `move` faculty."""
-    fx = DEFAULT_FIXTURES
-    base, step = fx.get("difficulty_ob")[fx.get("road_base")], fx.get("road_step_ob")
-    w = _road_world()
-    (pid, pool, obstacle, key), = world_q.road_input(w, faculty).travellers          # p_near crossed no territory, p_home holds no leg: only p_far
-    assert pid == "p_far" and pool == faculty(w, w.persons["p_far"], "move")
-    assert obstacle == base + 4 * step, "the control: four points of distance, no weather draw, no war"
-    assert key == draw_factory(0, lambda: 3)("p_far", "road:0").key
-    w.log.append(Event("ev_old", "field.lost", [about(w, "p_far")], [ROOT], 0))          # a field three ticks old, in terr_c where the journey ended
-    assert world_q.road_input(w, faculty).travellers[0][2] == base + 4 * step, "a field three ticks old is not on the road"
-    w.log.append(Event("ev_war", "field.won", [about(w, "p_soldier")], [ROOT], 2))       # a field fought last tick in terr_b, a territory the journey entered
-    assert world_q.road_input(w, faculty).travellers[0][2] == base + 5 * step
-    # the weather arm on, every season so hard that the draw lands Failure in each territory (pool 6 against an obstacle of 100): the two territories entered
-    w.fixtures = w.fixtures.sweep("season_factor_draw", ((1.0,),) * len(SEASONS_OF_YEAR))
-    monkeypatch.setattr(world_q, "SEASON_TERMS", {s: {**t, "hardship": 100} for s, t in world_q.SEASON_TERMS.items()})
-    assert world_q.road_input(w, faculty).travellers[0][2] == base + (4 + 2 + 1) * step
+def _drive(w, plan, watch=None):
+    """One season in which each `(person, first free day, act)` of `plan` is chosen in the stretch that holds the day. `watch(driver)` runs as each folded day ends."""
+    d, asked = SeasonDriver(w), []
+
+    def choose(p, v, s, ask):
+        asked.append((p.id, d.day))
+        got = []
+        for who, day, act in plan:
+            if who == p.id and d.day <= day <= ask().last:
+                got.append(act)
+        return got
+    release = d.deliberate
+
+    def deliberate(chooser, question, questions):
+        for who, day, _act in plan:             # he is taken up until the day before, so the day the act takes is the day named
+            if d.day <= day < d.day + 18:
+                d._busy.setdefault(who, set()).update(range(1, day))
+        return release(chooser, question, questions)
+    d.deliberate = deliberate
+    if watch is not None:
+        kept = d.keep_day
+        d.keep_day = lambda day: (kept(day), watch(d, day))
+    d.season(choose, None, contest_max_depth=1)
+    d.asked = asked
+    return d
 
 
-# -- B12b.10: what a journey appends to `travel_leg` -----------------------------------------------------------------------------------------------
-
-def test_legs_appended_equal_leg_price():
-    """`route_pricing` `on`: a journey appends as many entries as the points of its price (`geography.leg_price`, equal to the world-side `leg_points` from a
-    settlement), and one entry where the price is one; `off`, `[dest]` whatever the distance. Read over every settlement from S-001."""
-    import copy
-    from ..loop.effects_migration import _relocate
-    from ..state.carriers import Act
-    here, checked, realm = settlement_rung_id("S-001"), 0, build_realm(0)
-    for on in (False, True):
-        for sid in sorted(geo_data.geography()["settlements"]):
-            dest = settlement_rung_id(sid)
-            if dest == here:
-                continue
-            w = copy.deepcopy(realm)
-            if on:
-                w.fixtures = w.fixtures.sweep("route_pricing", "on")
-            pid = next(i for i in sorted(w.persons) if world_q.home_of(w)[i] == here)
-            _relocate(w, Act("a_t", pid, "move", payload={"to": dest}), dest)
-            price = geo_data.leg_price(here, dest, geo_data.geography(), leg_unit=w.fixtures.get("leg_unit"))
-            assert w.persons[pid].travel_leg == [dest] * (price if on else 1), (on, sid)
-            checked += 1
-    assert checked >= 60
+def _move(to, who=WHO, verb="move"):
+    return Act(f"a_{who}_{verb}", who, verb, payload={"to": to, "subject": to})
 
 
-# -- B12b.11: the travel pass takes the road's draw, behind `road_hazard` ------------------------------------------------------------------------
-
-def _pass(w, d, forced=None):
-    """One MATTER barrier of `d`, a tick on; `forced` `{pid: Degree}` stands in for the module's draw, so each degree's writes are read apart from its odds."""
-    from ..data.matrix import WriteClass
-    from ..loop import matter as matter_module
-    from ..loop.driver import mint_token
-    from ..queries.inputs import RoadOutcome
-    w.tick += 1
-    if forced is None:
-        return d.matter(mint_token(w, WriteClass.MATTER), [])
-    real = matter_module._step_call
-    matter_module._step_call = lambda role: (lambda inp: RoadOutcome(tuple(forced.items()))) if role == matter_module.EXPOSURE else real(role)
-    try:
-        return d.matter(mint_token(w, WriteClass.MATTER), [])
-    finally:
-        matter_module._step_call = real
+def _band(monkeypatch, label):
+    """Every journey's throw lands at `label`."""
+    journeys_arrive(monkeypatch)
+    planted = R.degree_of
+    monkeypatch.setattr(R, "degree_of", lambda r, *a, **k: label if isinstance(r, dict) and r.get("_journey_arrives") else planted(r, *a, **k))
 
 
-def _tiny(hazard="on"):
-    """`tiny_world` with the road at `hazard`, `p_low` having moved to `S` at RESOLVE (a real `travel.moved`), and the tick-0 barrier run."""
-    from ..data.matrix import WriteClass
-    from ..harness.probes import tiny_world
-    from ..loop.driver import SeasonDriver, mint_token
-    from ..state.carriers import Act
-    w = tiny_world(DEFAULT_FIXTURES.sweep("road_hazard", hazard))
+def _events(w, *kinds):
+    return [(e.kind, e.emitted_at, e.day) for e in w.log if e.kind in kinds]
+
+
+TRAVEL = ("travel.set_out", "travel.moved", "travel.turned_back", "travel.blocked", "residence.changed")
+
+
+def test_a_two_leg_ride_from_day_80_is_on_the_road_on_day_85_and_arrives_on_day_4_of_the_next_season(monkeypatch):
+    _band(monkeypatch, "Success")
+    w = _world()
+    _drive(w, [(WHO, 80, _move(FAR))])
+    p = w.persons[WHO]
+    assert p.under_way is not None and p.under_way.until == (1, 4)
+    assert WHO not in world_q.home_of(w), "on day 85, as at the season's end, he stands in neither town"
+    assert not any(WHO in world_q.presence(w, r) for r in (HOME, FAR))
+    assert not world_q.uprooted(w, p), "he stands nowhere because he is going somewhere"
+    saved = decode(encode(w)).world
+    assert saved.content_hash() == w.content_hash() and saved.persons[WHO].under_way == p.under_way, "a saved game keeps him on his road"
+    before = w.content_hash()
+    p.under_way, kept = None, p.under_way
+    assert w.content_hash() != before, "the road is part of the world"
+    p.under_way = kept
+    d = _drive(w, [])
+    assert _events(w, *TRAVEL) == [("travel.set_out", 0, 80), ("travel.moved", 1, 4)]
+    assert world_q.home_of(w)[WHO] == FAR and p.under_way is None
+    assert [day for who, day in d.asked if who == WHO] == [19, 37, 55, 73], "he is asked nothing until a stretch opens with him off the road"
+    assert world_q.residence_of(w)[WHO] == HOME, "he moved; he did not go to live there"
+
+
+def test_who_meets_him_on_the_day_he_leaves_and_on_no_day_after(monkeypatch):
+    _band(monkeypatch, "Success")
+    w = _world()
+    seen = {}
+    _drive(w, [(WHO, 3, _move(NEAR)), (STAYS, 3, _tend("day3"))], watch=lambda d, day: seen.setdefault(day, d.w._kept_days[day][0].get(WHO)))
+    assert seen[3] == HOME and seen[10] == NEAR and sorted(seen)[:4] == [1, 3, 10, 19], seen
+    assert _asked(w, "day3") == [("approach.deferred", 3), ("approach.lapsed", 19)], "he is packing: come another day, and by then he has gone"
+    w = _world()
+    _drive(w, [(WHO, 3, _move(NEAR)), (STAYS, 5, _tend("day5"))])
+    assert _asked(w, "day5") == [("approach.lapsed", 5)], "nobody is met on a road"
+
+
+def test_nobody_goes_to_see_a_man_on_a_road(monkeypatch):
+    """He is far off when the second stretch opens: whoever means to visit him then is not put to him at all."""
+    _band(monkeypatch, "Success")
+    monkeypatch.setattr(world_q, "road_days", lambda w, a, b, kind="traveller": 40)
+    from ..loop import effects_migration
+    monkeypatch.setattr(effects_migration, "road_days", lambda *a, **k: 40)
+    w = _world()
+    _drive(w, [(WHO, 1, _move(NEAR)), (STAYS, 20, _tend("day20"))])
+    assert [(e.kind, e.day) for e in w.log if e.kind.startswith(("tend.", "approach."))] == [("tend.refused", 20)] and w.persons[WHO].under_way is None
+
+
+def _tend(name):
+    return Act(name, STAYS, "tend", payload={"subject": WHO})
+
+
+def _asked(w, act):
+    """What came of `act`, and on what day."""
+    return [(e.kind, e.day) for e in w.log if act in e.causes]
+
+
+@pytest.mark.parametrize("band,day", [("Overwhelming", 8), ("Success", 8), ("Partial", 8), ("Failure", 15)])
+def test_a_lost_throw_arrives_a_leg_late_and_nobody_is_sent_home(monkeypatch, band, day):
+    _band(monkeypatch, band)
+    w = _world()
+    _drive(w, [(WHO, 1, _move(NEAR))])
+    assert _events(w, *TRAVEL) == [("travel.set_out", 0, 1), ("travel.moved", 0, day)]
+
+
+def _raze(w, day, *rungs):
+    """The driver's fold of `day` ends with `rungs` gone, as `_eff_raze` leaves them."""
+    def watch(d, now):
+        pass
+    d_fall = SeasonDriver.arrivals
+
+    def arrivals(self, token):
+        if self.day == day and self.w is w:
+            for r in rungs:
+                if w.rungs.pop(r, None) is not None:
+                    for t in w.tenures:
+                        if t.live and r in (t.subject, t.object):
+                            t.until = w.tick
+        return d_fall(self, token)
+    return arrivals
+
+
+@pytest.mark.parametrize("gone,stands", [((NEAR,), HOME), ((NEAR, HOME), None)])
+def test_a_razing_on_the_way_turns_him_back_with_the_days_ridden_spent(monkeypatch, gone, stands):
+    _band(monkeypatch, "Success")
+    w = _world()
+    monkeypatch.setattr(SeasonDriver, "arrivals", _raze(w, 4, *gone))
+    busy = {}
+    _drive(w, [(WHO, 1, _move(NEAR)), (STAYS, 4, Act("u4", STAYS, "utter", payload={"subject": "S"}))], watch=lambda d, day: busy.setdefault(day, set(d._busy.get(WHO, ()))))
+    assert _events(w, *TRAVEL) == [("travel.set_out", 0, 1), ("travel.turned_back", 0, 4)]
+    assert world_q.home_of(w).get(WHO) == stands and w.persons[WHO].under_way is None
+    assert busy[4] == {1, 2, 3, 4}, "four days are gone, and no more"
+    assert world_q.uprooted(w, w.persons[WHO]) is (stands is None)
+
+
+def test_a_blocked_road_is_not_set_out_on_and_costs_no_day(monkeypatch):
+    _band(monkeypatch, "Success")
+    w = _world()
+    monkeypatch.setattr(world_q, "road_days", lambda *a, **k: None)
+    from ..loop import effects_migration
+    monkeypatch.setattr(effects_migration, "road_days", lambda *a, **k: None)
     d = SeasonDriver(w)
-    d.matter(mint_token(w, WriteClass.MATTER), [])
-    out = d.resolve(mint_token(w, WriteClass.ACTS), [Act(id="m1", actor="p_low", verb="move", payload={"to": "S"})],
-                    contest_max_depth=w.fixtures.get("contest_max_depth"))
-    w.log.extend(out)
-    assert [e.kind for e in out] == ["travel.moved"]
-    return w, d, out[0]
+    free = []
+
+    def choose(p, v, s, ask):
+        if p.id != WHO:
+            return []
+        free.append(ask().day)
+        return [_move(NEAR)] if d.day == 1 else []
+    d.season(choose, None, contest_max_depth=1)
+    assert _events(w, *TRAVEL) == [("travel.blocked", 0, 1)] and world_q.home_of(w)[WHO] == HOME
+    assert free[0] == 1 and not d._busy.get(WHO)
 
 
-def test_one_leg_ends_per_barrier():
-    """With the road on a leg list loses its FIRST entry a barrier (`_relocate` laid one per point of the price) and emits one `travel.ended` each; a traveller whose
-    journey no border crossed draws nothing. With it off the whole list goes at the first barrier, as before."""
-    for hazard, left in (("on", [2, 1, 0]), ("off", [0, 0, 0])):
-        w, d, _moved = _tiny(hazard)
-        w.persons["p_high"].travel_leg = ["S", "S", "S"]
-        seen = []
-        for _ in left:
-            out = _pass(w, d)
-            seen.append((len(w.persons["p_high"].travel_leg), sum(1 for e in out if e.kind == "travel.ended" and e.causes == [ROOT])))
-        assert [n for n, _ in seen] == left, (hazard, seen)
-        assert [e for _, e in seen] == ([1, 1, 1] if hazard == "on" else [1, 0, 0]), (hazard, seen)
+def test_a_journey_inside_one_settlement_takes_no_road(monkeypatch):
+    _band(monkeypatch, "Success")
+    w = _world()
+    w.rungs["h1"] = Rung("h1", "hearth")
+    w.add_tenure(Tenure("in_h1", "h1", HOME, "contain", since=0))
+    _drive(w, [(WHO, 2, _move("h1"))])
+    assert _events(w, *TRAVEL) == [("travel.moved", 0, 2)] and world_q.home_of(w)[WHO] == "h1"
+    assert world_q.road_days(w, "h1", HOME) == 0 and world_q.road_days(w, "h1", FAR) == 14
+    assert world_q.road_days(w, "D", NEAR) == world_q.road_days(w, None, NEAR) == DEFAULT_FIXTURES.get("days_per_leg_traveller")
 
 
-def test_each_degree_of_the_road_writes_its_own_row():
-    """Failure: the body falls by `road_step`, caused by his `travel.moved`, then `travel.ended`. Partial: no `travel.ended`, the leg kept, one `travel.delayed`.
-    Overwhelming: `travel.ended` carries the stock of where he stands. A Failure on a body under `road_step` dies through `person.died`, and nothing more is written."""
-    w, d, moved = _tiny()
-    w.fixtures = w.fixtures.sweep("arrival_report", "off")   # B98.25 shipped it `on`, where EVERY `travel.ended` carries the place's report; this row is the road's Overwhelming-only news, so it reads the control
-    step = w.fixtures.get("road_step")
-    w.persons["p_high"].travel_leg, w.persons["p_mid"].travel_leg = ["S"], ["Hh"]
-    w.persons["p_other"].travel_leg, w.persons["p_other"].body = ["S"], step // 2
-    body = w.persons["p_low"].body
-    out = _pass(w, d, {"p_low": Degree.FAILURE, "p_high": Degree.PARTIAL, "p_mid": Degree.OVERWHELMING, "p_other": Degree.FAILURE})
-    kinds = [e.kind for e in out]
-    assert [e.kind for e in out if e.kind == "body.changed" and e.causes == [moved.id]] == ["body.changed"]
-    assert w.persons["p_low"].body == body - step and w.persons["p_low"].travel_leg == []
-    assert w.persons["p_high"].travel_leg == ["S"] and kinds.count("travel.delayed") == 1
-    (news,) = [e for e in out if e.kind == "travel.ended" and e.observed]
-    assert [(o.subject, o.predicate, o.value) for o in news.observed] == [("Hh", "stores:grain", 8)]
-    assert "p_other" not in w.persons and kinds.count("person.died") == 1
-    assert kinds.count("travel.ended") == 2, "p_low's and p_mid's: neither the spent nor the dead traveller ended a leg"
+@pytest.mark.parametrize("band,room,kind,lives", [("Success", True, "residence.changed", NEAR), ("Partial", True, "travel.moved", HOME), ("Failure", True, "travel.moved", HOME),
+                                                  ("Success", False, "travel.moved", HOME)])
+def test_a_migrant_lives_there_from_the_day_he_arrives_and_a_place_filled_since_only_lodges_him(monkeypatch, band, room, kind, lives):
+    _band(monkeypatch, band)
+    w = _world()
+    from ..loop import effects_migration
+    asked = []
+    monkeypatch.setattr(effects_migration, "has_room", lambda *a: asked.append(1) or room or len(asked) == 1)
+    seen = {}
+    _drive(w, [(WHO, 1, _move(NEAR, verb="migrate"))], watch=lambda d, day: seen.setdefault(day, world_q.residence_of(d.w)[WHO]))
+    assert [e[0] for e in _events(w, *TRAVEL)] == ["travel.set_out", kind]
+    assert seen[1] == HOME and world_q.residence_of(w)[WHO] == lives and world_q.home_of(w)[WHO] == NEAR
+
+
+def test_an_order_obeyed_sends_him_by_the_road_and_the_arrival_cites_his_answer(monkeypatch):
+    """`comply`'s journey is `move`'s: the same days, the arrival the act's own."""
+    w = _world()
+    p = w.persons[WHO]
+    w.records["writ"] = Record("writ", "S", "dispensation", subject_matter={"terms": "go", "to": [WHO], "at": FAR, "force": "order"})
+    reach = world_q.reach_query(w, p, {})
+    assert reach("comply", {"subject": "writ"})[:2] == ("road", 14)
+    assert reach("comply", {"subject": "nothing"})[:2] == ("own", 1)
+    held = w.add_tenure(Tenure("t_held", WHO, "off_duke", world_q.DETAIN_KIND, since=0))
+    assert reach("comply", {"subject": "writ"})[:2] == ("own", 1), "an order he cannot go on is answered in a day, and is no journey"
+    w.persons[WHO].tenures = [t for t in w.persons[WHO].tenures if t.id != "t_held"]
+    from ..loop.effects_migration import _eff_comply
+    from ..data.matrix import Step
+    a = Act("obeys", WHO, "comply", payload={"subject": "writ"}, day=5)
+    w.acts.append(a)
+    w.step = Step.RESOLVE
+    change = _eff_comply(w, a)
+    assert any("travel.ordered" in s.kinds for s in change.subjects)
+    change.apply()
+    assert p.under_way.until == (0, 19) and p.under_way.origin == HOME and WHO not in world_q.home_of(w)
+    _drive(w, [])
+    came = [e for e in w.log if e.kind == "travel.moved"]
+    assert [(e.day, e.causes) for e in came] == [(19, ["obeys"])] and world_q.home_of(w)[WHO] == FAR
+
+
+def test_nothing_follows_a_journey_in_the_stretch_and_a_long_road_is_still_begun():
+    """The packer's half: a journey takes its road's days though they run past the season, and is the last thing packed."""
+    from ..data.days import OWN, ROAD, Reach
+    from ..decision.budget import Allowance
+    from ..decision.choose import pack_scenes
+    from ..state.carriers import Candidate
+    w = _world()
+    reach = lambda verb, payload, via=None: Reach(ROAD, 21, None) if verb == "move" else Reach(OWN, 1, None)
+    allow = Allowance(5, wrote=5, day=80, last=90, end=90, reach=reach)
+    mint = lambda pid, verb, subj: f"{verb}:{subj}"
+    got = pack_scenes(w.persons[WHO], [Candidate("work", "s1", {}), Candidate("move", FAR, {"to": FAR}), Candidate("work", "s2", {})], allow, w.fixtures, mint)
+    assert [(s.acts[0].verb, s.days) for s in got] == [("work", 1), ("move", 21)]
+
+
+def test_a_man_sent_away_overnight_does_nothing_more_that_he_had_meant_to(monkeypatch):
+    """He meant to cross his own town on day 2 and to write a paper on day 3. An army has taken him to another town meanwhile, so the first is a journey now, and there is no second."""
+    _band(monkeypatch, "Success")
+    w = _world()
+
+    def carried(d, day):
+        if day == 1:
+            for t in w.persons[WHO].tenures:
+                if t.kind == "contain" and t.live:
+                    t.object = FAR
+    d = _drive(w, [(WHO, 2, _move(HOME)), (WHO, 3, Act("paper", WHO, "create_record", payload={"subject": "S"})), (STAYS, 1, Act("u", STAYS, "utter", payload={"subject": "S"}))], watch=carried)
+    assert [a.verb for a in w.acts if a.actor == WHO][:1] == ["move"], [(a.verb, a.day) for a in w.acts]
+    assert not any(e.kind == "record.created" for e in w.log), "nobody writes on a road"
+
+
+def test_the_razing_of_the_town_he_left_is_not_seen_from_the_road(monkeypatch):
+    _band(monkeypatch, "Success")
+    w = _world()
+    monkeypatch.setattr(SeasonDriver, "arrivals", _raze(w, 5, HOME))
+    held = {}
+    _drive(w, [(WHO, 1, _move(FAR)), (STAYS, 5, Act("u5", STAYS, "utter", payload={"subject": "S"}))], watch=lambda d, day: held.setdefault(day, dict(w._kept_days[day][0])))
+    assert WHO in held[5] and held[5][WHO] is None and world_q.home_of(w)[WHO] == FAR, "he rides on, and is written down as nowhere and not as made homeless"
+
+
+def test_a_man_on_a_road_is_arrested_by_nobody():
+    from ..loop import effects_information as EI
+    w = _world()
+    seat = EI._warrant_custody_seat, EI.may_warrant
+    EI._warrant_custody_seat, EI.may_warrant = (lambda *a: "off_duke"), (lambda *a: True)
+    try:
+        act = Act("take", "p_high", "arrest", payload={"subject": WHO}, via="off_duke")
+        assert EI._eff_arrest(w, act).subjects
+        for t in w.persons[WHO].tenures:
+            if t.kind == "contain":
+                t.until = 0
+        assert not EI._eff_arrest(w, act).subjects
+    finally:
+        EI._warrant_custody_seat, EI.may_warrant = seat
+
+
+def test_one_seed_twice_gives_one_hash():
+    def run():
+        w = _world()
+        _drive(w, [(WHO, 3, _move(NEAR)), (STAYS, 60, _move(FAR, who=STAYS))])
+        return w.content_hash()
+    assert run() == run()

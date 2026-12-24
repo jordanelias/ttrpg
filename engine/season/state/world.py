@@ -918,7 +918,7 @@ class World:
     # afterwards -- and it runs inside whichever of its verb's `writes:` pairs comes FIRST, so the
     # declared pair is not where the Tenure changes (`kill / wound` closes its edges inside a
     # `(Person, body)` write; `establish` re-stamps grants inside `(Office, exists)`; `move` swaps
-    # its legs inside `(Person, travel_leg)`). A check keyed on `record_kind == "Tenure"` would see
+    # its legs inside `(Person, under_way)`). A check keyed on `record_kind == "Tenure"` would see
     # none of them. So the store is OBSERVED instead: a snapshot before `apply()`, a diff after, and
     # every changed Tenure put to `state/gate.py::tenure_write_basis` -- whatever pair it hid in.
     # ⚠ THE OBSERVATION STAYS UNDER A GATE-APPLIED `Change`, FOR TWO REASONS. (1) A `Change` names its subjects before it runs, but its

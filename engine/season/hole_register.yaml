@@ -290,10 +290,10 @@ rows:
     owner:     "**Person, as the Tenure's subject**"
     grade:     "assumption"
     default:   "the traveller owns the leg, as the Tenure's SUBJECT"
-    site:      "person.travel_legs"
+    site:      "Person.under_way (v17 M.D1)"
     sweep:     ["subject-owned (the default)", "owned by the containing Rung", "unowned -- refuse"]
     unblocks:  "1"
-    cite:      "PLAN §3.2/§3.3. RE-GRADED DOWN from V2's `ruled`, which is a STRENGTHENING and not a weakening: #353 :546 rules \"Every Tenure is owned by its SUBJECT\", but V2 §D4 reaches that answer by conflating a Person with its person-kind Rung, and #353 :539 types `contain : Rung -> Rung` while :390-392 keeps the two distinct. The ANSWER survives; the ARGUMENT for it does not, so the honest grade is `assumption`. Verified by hand 2026-09-02. THE DEFAULT IS SUPERSEDED IN FORM (2026-11-12, WR addendum B §6): the leg is held as `Person.travel_leg` (`loop/matter.py`), not as a Tenure's subject; CP-T10-01 changes the leg's element to a tuple and must update this row."
+    cite:      "PLAN §3.2/§3.3. RE-GRADED DOWN from V2's `ruled`, which is a STRENGTHENING and not a weakening: #353 :546 rules \"Every Tenure is owned by its SUBJECT\", but V2 §D4 reaches that answer by conflating a Person with its person-kind Rung, and #353 :539 types `contain : Rung -> Rung` while :390-392 keeps the two distinct. The ANSWER survives; the ARGUMENT for it does not, so the honest grade is `assumption`. Verified by hand 2026-09-02. THE DEFAULT IS SUPERSEDED IN FORM (2026-11-12, WR addendum B §6): the journey is held as `Person.under_way` (v17 M.D1), not as a Tenure's subject."
     source:    "ARCHITECTURE_V2.md §VII.2, transcribed verbatim | V2's grade cell: **ruled** — §D4, by precedent"
   - id:        H-28
     tier:      1
@@ -725,12 +725,12 @@ rows:
     source:    "W5 — §G's default for a hole PLAN.md §1.4 named (hole 7) and left ungraded"
   - id:        H-70
     tier:      1
-    hole:      "the two modifier MAGNITUDES in §F3's `budget` — condition penalty, distance penalty (the office bonus was refused by `04` §A.3 row 15 and deleted at B43.01)"
+    hole:      "the modifier MAGNITUDE in §F3's `budget` — the condition penalty (v17 M.D1: distance is paid in the days of the road, `days_between`, and is no term of the budget; the office bonus was refused by `04` §A.3 row 15 and deleted at B43.01)"
     kind:      "FORMULA"
     owner:     "Person (person-side only)"
     grade:     "assumption"
-    default:   "condition_penalty = bands fallen on `band_floors`, `body` row · distance_penalty 1 per travel leg · floor of 1"
-    site:      "Fixtures budget_leg_penalty; band table is Fixtures band_floors"
+    default:   "condition_penalty = bands fallen on `band_floors`, `body` row · floor of 1"
+    site:      "`decision/budget.py::budget`; band table is Fixtures band_floors"
     sweep:     [0, 1, 2]
     unblocks:  "every \"wounded duke\""
     cite:      "`H-28` rules the PLACEMENT (person-side) and #353 `:920-921` rules the DIRECTION of the condition and distance terms — \"a wounded duke gets fewer acts than a healthy one WITHOUT ANYBODY STORING A NUMBER\" — and NO in-chain line gives a magnitude. Direction ruled, magnitude open, is exactly a fixture. ⚠ THE BAND TABLE IS NOT INVENTED: `band_floors`, `body` row, already existed for the site gate, so this spends `H-38`'s closure in `PLAN.md` (\"`Site.condition` is the model\") rather than adding a second band scheme. THE FLOOR OF 1 IS A CHOICE AND IS STATED: a budget of 0 deletes a person from the season silently instead of narrowing them, and S26.3's whole point is triage. Falsifier: `test_w5_budget_moves_with_the_persons_own_state_in_the_ruled_directions`, one-variable comparisons against the same person (the office arm asserts no movement)."
@@ -2999,10 +2999,7 @@ rows:
       an unheld settlement is invisible to a march there (opposition is the holder faction's people
       present only); (3) two armies of different factions marching on one empty target in ONE fold both
       arrive unopposed; (4) occupation ends only by `seize`, `give`, `release` or death. (5)
-      `loop/matter.py` (`travel.ended`'s cause) looks up the actor's last `travel.moved`, but an army
-      leg is laid by `army.arrived`, so a soldier's `travel.ended` roots at `[ROOT]` (and a soldier with
-      an earlier `move` gets a stale cause); the fix is not one line -- the event anchors on the actor,
-      `H-129`'s class. [T0.03: H-175 left the register as closed; see git history]"
+      closed by v17 M.D1, which deleted `travel.ended`. [T0.03: H-175 left the register as closed; see git history]"
     source:    "M4 review pass (`valoria-critic`), `ED-IN-0279` clause (a)'s own ruling text
       supplying the reasoning, not a fresh Jordan ruling"
 
@@ -7323,12 +7320,12 @@ rows:
 
   - id:        H-525
     tier:      1
-    hole:      "ARRIVING TEACHES THE TRAVELLER THE PLACE, AND NOTHING SAYS WHEN THE ARM FLIPS. `07_SE_kernel_repairs` D (narrows `H-327`: after a `move` the traveller held three claims about himself and none about where he is): MATTER's `travel.ended` write gains `observed=_arrival_report(w, pid, mode)`, at most two Observations about the rung the traveller now stands in -- `(rung, \"stores:<default_store_kind>\", units)` as `_stock_report` builds it, and `(rung, \"held_by\", holder id or None)` through `world_q.governing_hold` -- which WITNESS deposits to the write's witnesses, the traveller among them. The source ships the arm `off` and names no setter, no calibration and no target reading, so it ships at the control and the flip is B98's by D-22's rule (`BLOCKED (design: no target reading)` unless B98's author reads the source's test as the target). `on` is a declared mover: it moves every world with an arrival (`Event.observed` is folded by `World.content_hash()`)."
+    hole:      "ARRIVING TEACHES THE TRAVELLER THE PLACE, AND NOTHING SAYS WHEN THE ARM FLIPS. `07_SE_kernel_repairs` D (narrows `H-327`: after a `move` the traveller held three claims about himself and none about where he is): the arrival's Event carries (v17 M.D1: `loop/effects_migration.py::arrived`; until then MATTER's `travel.ended` write) at most two Observations about the rung the traveller now stands in -- `(rung, \"stores:<default_store_kind>\", units)` as `_stock_report` builds it, and `(rung, \"held_by\", holder id or None)` through `world_q.governing_hold` -- which WITNESS deposits to the write's witnesses, the traveller among them. The source ships the arm `off` and names no setter, no calibration and no target reading, so it ships at the control and the flip is B98's by D-22's rule (`BLOCKED (design: no target reading)` unless B98's author reads the source's test as the target). `on` is a declared mover: it moves every world with an arrival (`Event.observed` is folded by `World.content_hash()`)."
     kind:      "MECHANISM"
-    owner:     "Jordan, who corrects the assumption; B98 flips the arm. `engine/season/data/fixtures.py` the one home of the row; READER: `engine/season/loop/matter.py::_arrival_report` (the `travel.ended` write of the barrier); the arms are `rosters.yaml: arrival_reports`"
+    owner:     "Jordan, who corrects the assumption; B98 flips the arm. `engine/season/data/fixtures.py` the one home of the row; READER: `engine/season/loop/effects_migration.py::arrived` (the Event of an arrival); the arms are `rosters.yaml: arrival_reports`"
     grade:     "assumption"
-    default:   "arrival_report `on` -- SHIPPED since B98.25 (R04.c6/2); `off` is the control [ASSUMPTION; medium; Jordan to correct; revert: `off`]: the `travel.ended` write carries no Observation and no ledger gains a claim about the place, the realm content hash being the tree's before the item. An arm outside `rosters.yaml: arrival_reports` raises at the barrier"
-    site:      "Fixtures arrival_report, read ONLY by `engine/season/loop/matter.py`'s travel pass (`_arrival_report`)"
+    default:   "arrival_report `on` -- SHIPPED since B98.25 (R04.c6/2); `off` is the control [ASSUMPTION; medium; Jordan to correct; revert: `off`]: the arrival's Event carries no Observation of the place and no ledger gains a claim about the place, the realm content hash being the tree's before the item. An arm outside `rosters.yaml: arrival_reports` raises at the barrier"
+    site:      "Fixtures arrival_report, read ONLY by `engine/season/loop/effects_migration.py::arrived`"
     sweep:     ["off (the control: the write carries nothing)", "on (the stores line and the holder line ride the write)", "on, at a place nothing at or above it holds (the holder reads None, which WITNESS deposits nowhere; the stores line still arrives)"]
     unblocks:  "B98's flip of `arrival_report`; `H-327`'s closure (a traveller who knows who holds the place he reaches and what it stores)"
     cite:      "CONTROL: `build_realm(0)`'s content hash at `arrival_report: off`, 0 / 1 / 2 seasons, equals B12a.15's after-reading (08a3ac15... / 6671e3c6... / a5182a4e...). FALSIFIERS: `engine/season/tests/test_arrival_report.py` (a traveller to `S` holds a claim about its stores he did not hold before and a stayer in `Hh` holds none; the `off` control was read ONCE at B12a.16 (the write carried no Observation and no ledger gained a claim) and is not kept as a test; the holder line carries the `hold`'s holder, and None where nothing is held, deposited nowhere)."
@@ -7580,71 +7577,6 @@ rows:
     unblocks:  "B27.29: a lost impeachment felt by those who saw it, the build of this ruling (the plan's position, `workplans/valoria_master_workplan_v12_part31_cont.md`) [B27.29: BUILT -- `speak`'s Failure band emits `impeachment.failed` for an answering act that impeached (`loop/resolve.py::_impeachment_failed`), scored at `Fixtures impeachment_gain` (H-697) on the `deed:impeachment.failed` cells]"
     cite:      "MEASURED at B24.25's FI (d) reading: a failed impeachment cost the impeacher nothing in 60 of 60 runs. B24.44 took the consequence out of `standing`'s faults, the answering act's Event being what the room witnesses (B24.24, B24.25). RULED by Jordan: the cost falls on the impeacher, in the room, through those who witnessed it."
     source:    "workplan v12 B24.44 (step 3; B24 block slot 12); needs_jordan false (ruled)"
-
-  - id:        H-541
-    tier:      1
-    hole:      "WHETHER A JOURNEY THAT CROSSES A BORDER TAKES ONE DRAW ON HOW THE TRAVELLER ARRIVES. `16_PESSIMIST_WR_A_the_road_is_drawn` edit 1 (A-5, A-6, A-7, A-25, A-29, A-30, A-54): a thing that could go either way goes by a draw, and a journey could always have gone wrong; the road took no draw. `off` is the control and ships; `on` is the arm B12b.09 (`world_q.road_input`), B12b.10 (`_relocate`'s legs) and B12b.11 (the travel pass) build behind, and B12b.12 calibrates and flips."
-    kind:      "MODE"
-    owner:     "Jordan, who corrects the assumption; B12b.12 flips it with the calibration. `engine/season/data/fixtures.py` the one home of the row"
-    grade:     "assumption"
-    default:   "off -- SHIPPED, the control [ASSUMPTION; medium; Jordan to correct; revert: `off`]: at B12b.08 nothing reads it, and the module entry `settlements.exposure` is registered and called by nothing"
-    site:      "Fixtures road_hazard, read by nothing at B12b.08; B12b.11's travel pass (`engine/season/loop/matter.py`) reads it. Closed to its two arms where shipped and where swept (`data/fixtures.py::CLOSED_ARMS`)"
-    sweep:     ["off (SHIPPED, the control)", "on (the shipped sizes)", "on with `road_step_ob` 2 (a harder road)"]
-    unblocks:  "CP-T10-02 (a journey costs the traveller) and F-PES-WR-06: the road's draw, B12b.09 to B12b.12"
-    cite:      "CONTROL: `build_realm(0)`'s content hash at seed 0, one season, equals B12b.05's after-reading (f316d39f826d77961fc3a97aa63355d8): no code reads the row. FALSIFIER: `engine/season/tests/test_travel.py::test_road_hazard_off_hash_equal` (the three calibration rows swept to other values leave the season's hash unmoved while the arm is off)."
-    source:    "workplan v12 B12b.08 (`16_PESSIMIST_WR_A` edit 1; B12b block slot 1)"
-
-  - id:        H-542
-    tier:      1
-    hole:      "HOW HARD A ROAD IS BEFORE ITS HOSTILE TERMS. `16_PESSIMIST_WR_A` edit 1: the road's obstacle is composed as every task obstacle is (U1 architecture §4), with `road_base` the difficulty, a member of `rosters.yaml: difficulty_levels` sized by `Fixtures difficulty_ob`; its size is set by the joint calibration of A-5, A-6 and A-7, not by a number made up here."
-    kind:      "NUMBER"
-    owner:     "Jordan, who corrects the assumption; B12b.12 calibrates it. `engine/season/data/fixtures.py` the one home of the row; refused at load unless a level of the roster"
-    grade:     "assumption"
-    default:   "routine -- SHIPPED, a PLACEHOLDER [ASSUMPTION; medium; Jordan to correct; revert: `road_hazard: off`, which reads no row]: read only by `road_input` (B12b.09), which an `off` arm never calls; B12b.12 replaces it"
-    site:      "Fixtures road_base, read by nothing at B12b.08; B12b.09's `engine/season/queries/world_q.py::road_input` reads it, only with `road_hazard` on"
-    sweep:     ["plain", "routine (SHIPPED, placeholder)", "demanding"]
-    unblocks:  "B12b.12's calibration (how often a three-border journey arrives hurt or spent)"
-    cite:      "CONTROL: as H-541's. No measurement at B12b.08: the level is read by nothing. [CALIBRATE: B12b.12, joint with H-543 and the traveller's pool.]"
-    source:    "workplan v12 B12b.08 (`16_PESSIMIST_WR_A` edit 1; B12b block slot 2)"
-
-  - id:        H-543
-    tier:      1
-    hole:      "HOW MUCH OBSTACLE ONE HOSTILE TERM OF THE ROAD ADDS. `16_PESSIMIST_WR_A` edit 4 (A-25): three named terms, each one step of `road_step_ob` -- a border the leg crosses, a crossed territory whose season draw this tick landed Failure, a crossed territory in which a field was fought this tick or the last. The step is a declared float on the typed input (A-29)."
-    kind:      "NUMBER"
-    owner:     "Jordan, who corrects the assumption; B12b.12 calibrates it with `road_base`. `engine/season/data/fixtures.py` the one home of the row"
-    grade:     "assumption"
-    default:   "1 -- SHIPPED, a PLACEHOLDER [ASSUMPTION; medium; Jordan to correct; revert: `road_hazard: off`, which reads no row]: read only by `road_input` (B12b.09); B12b.12 replaces it"
-    site:      "Fixtures road_step_ob, read by nothing at B12b.08; B12b.09's `engine/season/queries/world_q.py::road_input` reads it, only with `road_hazard` on"
-    sweep:     ["0.5", "1 (SHIPPED, placeholder)", "2"]
-    unblocks:  "B12b.12's calibration; `test_four_borders_fail_more_than_one` (state sets the odds)"
-    cite:      "CONTROL: as H-541's. No measurement at B12b.08. [CALIBRATE: B12b.12, joint with H-542.]"
-    source:    "workplan v12 B12b.08 (`16_PESSIMIST_WR_A` edit 1; B12b block slot 3)"
-
-  - id:        H-544
-    tier:      1
-    hole:      "HOW MUCH BODY A ROAD TAKES FROM A TRAVELLER THE DRAW LANDS ON. `16_PESSIMIST_WR_A` edit 1: one body band is 300 wide at `band_floors.body`, so 100 is a third of a band; the fall is a step on `Person.body`, as `body_step` is for hunger (H-125)."
-    kind:      "NUMBER"
-    owner:     "Jordan, who corrects the assumption. `engine/season/data/fixtures.py` the one home of the row"
-    grade:     "assumption"
-    default:   "100 -- SHIPPED, the source's [ASSUMPTION; medium; Jordan to correct; revert: `road_hazard: off`, which reads no row]: read only by the travel pass (B12b.11), under `road_hazard` on"
-    site:      "Fixtures road_step, read by nothing at B12b.08; B12b.11's travel pass (`engine/season/loop/matter.py`) reads it, only with `road_hazard` on"
-    sweep:     ["50", "100 (SHIPPED: a third of one body band)", "150"]
-    unblocks:  "B12b.11's travel pass; `test_hurt_traveller_is_tended_in_some_seed` (an outcome recoverable in play; not yet written; the B12b.12 calibration writes it)"
-    cite:      "CONTROL: as H-541's. No measurement at B12b.08."
-    source:    "workplan v12 B12b.08 (`16_PESSIMIST_WR_A` edit 1; B12b block slot 4)"
-
-  - id:        H-545
-    tier:      1
-    hole:      "NO CROSS-BORDER JOURNEY COMPLETES IN COMPUTED PLAY, SO THE ROAD'S DRAW IS NEVER REACHED. B12b.12 (`16_PESSIMIST_WR_A` \"the falsifier\") swept `road_base` over the four difficulty levels and `road_step_ob` over 0.5, 1, 2 at seeds 0, 1, 2, two seasons, `road_hazard` on: 36 cells, all identical (travellers who crossed a border 0, harmed 0, most moves by one person in one season 0). The log holds no `travel.moved`, only `travel.blocked` (30, 38, 35 at seeds 0, 1, 2) and `travel.failed` (20, 14, 16); the formed `move` acts end in the verb row's `path` refusal or its `draw` loss, and some name a person id as `to`. The base `fdfd350` reads the same at seed 0 (50 travel events, none `travel.moved`), so the fault is upstream of B12b: the chooser forms no cross-border `move` that arrives. The source's own falsifier names this case. RE-READ at the B12b.12 retry (@18c7669, seed 0, two seasons): CAUSE 1, WRONG-KIND DESTINATIONS -- every one of the 49 formed `move` acts bound `to` to a plain referent of the question (29 the settlement the mover already lives in, nearly all a cohort's: the effect's same-place decline H-140 after a won draw, or a lost draw; 13 a person id; 4 a hearth; 3 a Proposition or a Record), none to another place. REPAIRED at the owner: the `move` row declares `referent_class: Rung`, `migrate`'s destination channel (`world_q.places_named`), so `to` binds a place he was told of and does not live under (a declared hash mover; two `test_season_shape.py` tests whose setups rested on the wrong-kind moves were re-set by a source other than them). CAUSE 2, NO MOTIVE, NOT REPAIRED: with the class a `move` Candidate forms in 125, 149, 111 deliberations at seeds 0, 1, 2 (283, 284, 255 Candidates) and is chosen 1, 1, 2 times; its score is about 0 (median 0.0 against 6.0 for the third-ranked candidate at seed 0, one season; the gap is 0 or less in a quarter of the deliberations, all cohorts with no pursuit or regard, and 5.9 to 10.1 at the median to the ninth decile, the leaders' stance terms on a person). Two designs were tried, each run at seeds 0-2, two seasons, arm on, and neither was kept: (1) CONTENT, `migrate`'s two reasoned cells (0.3 on `precedent_substantive` and `rigid_flexible`) given to `move`: the seed-0 hash is unchanged and no journey crosses a border (a pursuit term is about 0.1 at most against a stance term of 6); (2) A SCORE READING OF EXISTING STATE, a journey candidate's stance read as the strongest regard the mover holds for the people his own `seen` claims place at the destination (prototyped in process, not built): 12 of 113 seed-0 Candidates have such a person and every regard read is 0.0, so nothing moves. A need reading has less to read: 1 of 85 persons is below his body ceiling after two seasons, and the destination's stock is believed in 19 of 283 Candidates. With the class landed: travellers who crossed a border 0 at every seed, harmed 0, most moves by one person in one season 0, 1, 1."
-    kind:      "MEASURED-GAP"
-    owner:     "the batch that gives a person a reason to travel to a place whose inputs computed play fills: a regard that lands on the people at a destination, a hunger, a believed stock, or H-195's holder reading. None is named in v12 (B12b.12 stays unbuilt: `road_hazard` off, `road_base` routine, `road_step_ob` 1)"
-    grade:     "measured"
-    default:   "off -- the control; with the class landed, flipping it still moves no hash at seed 0 over two seasons (ecbf83b395dc0b512bf81e03e737dea8 off, and on at `road_base` hard, `road_step_ob` 2): no traveller's leg crosses a border, so `road_input` names nobody"
-    site:      "`engine/season/data/fixtures.py` road_hazard, road_base, road_step_ob (H-541..H-543); `engine/season/loop/matter.py` travel pass (B12b.11); verb row `move` (`engine/season/verb_table.yaml`)"
-    sweep:     ["road_hazard off (SHIPPED)", "road_hazard on, any road_base, any road_step_ob (identical at every cell)"]
-    unblocks:  "B12b.12's calibration and `test_hurt_traveller_is_tended_in_some_seed` (not yet written; the B12b.12 calibration writes it); any reading of `travel.delayed` or a road-caused `body.changed` in a full run"
-    cite:      "CONTROL: road_hazard off reproduces B12b.11's hash (f316d39f826d77961fc3a97aa63355d8 at seed 0, one season, @5e21eba). FALSIFIER: the 36-cell sweep; reading @5e21eba. The control hashes in this row were read with `PYTHONHASHSEED=0`, `build_realm(seed)` then `populated.run(k, seed, w=w)` on the pre-merge tree (b49ed08 / 5e21eba), before main's B16.99 moved seeds 0 and 2; the merged tree's values are in `_realm_goldens.py`. RETRY @18c7669: the class moves the seed-0 one-season realm hash 4f556eb89403c1d0723d302971c00a2b -> e026f117d4ecf9453cb92b1856ffc549 (declared, B12b.99's re-pin); `test_hurt_traveller_is_tended_in_some_seed` (not yet written; the B12b.12 calibration writes it) would read red with it and without it (no road-hurt traveller at seeds 0-2, two seasons, arm on)."
-    source:    "workplan v12 B12b.12 (block slot 5); `proposals/16_PESSIMIST_WR_A_the_road_is_drawn.md` \"The falsifier\""
 
   - id:        H-546
     tier:      1
@@ -7973,7 +7905,7 @@ rows:
 
   - id:        H-1344
     tier:      1
-    hole:      "R04.c6/1 CARRIES SEVEN READINGS THAT ARE NOT BUILT, FOUND BY ITS CLOSE (methodology-close Phase 2, read and traced, four of them not run). (1) B22.06's gate reads 'above 0 at every seed'; the test pools seeds 0-2, and seed 2 executes no `move` (32 reach the effect, all refused), before and after; the corrected count of executed non-Failure moves reads 1 / 1 / 1 at seeds 0 / 1 / 2 (3 pooled), so the per-seed gate holds at seeds 0 and 1 and the realm holds one journey each. (2) B22.07's `(mover, at, dest)` is deposited to the actor alone at the shipped `observation_deposit_mode: actor` (`loop/witness.py` deposit loop), and `whereabouts_named` reads `at` claims about OTHER persons, so in the shipped realm the stamp term is empty and R-05's 'a witness knows where a traveller now is' is not advanced; it holds only under `total` (the test sweeps it). (3) A turned-back traveller lays a `travel_leg` and no `contain` edge, so MATTER's travel pass (`loop/matter.py`, `travel.ended`) names his PREVIOUS `travel.moved` (or ROOT) as the cause even with `road_hazard` off, and with it on `road_input` would re-draw the previous journey; the fix needs a log position the World does not keep for last-emission ids, and moves `content_hash` through Event `causes` wherever a traveller turns back. (4) A Failure-band `migrate` for a man already standing in his destination lays a leg and emits `travel.turned_back` while he is already there (Partial is declined; Failure is not): what a lesson that did not take or a journey that failed means for a man already there is a design question. (6) The Overwhelming band lays no `travel_leg` (`_LEGS_AT`), and MATTER skips a traveller with an empty leg list (`loop/matter.py`), so the best journey emits no `travel.ended` and no arrival report, and with `road_hazard` on can never reach the road's on-time report: the ladder inverts once `arrival_report` is on; the `move` writes_note and the effect comment say Overwhelming costs nothing next season, but with `road_hazard` off MATTER clears every leg, so the band changes the penalty only for the rest of the travelled season. (7) `train` at Partial runs no effect (the band writes nothing), so its ceiling and not-a-vocation declines never run: a lesson to a pupil at the ceiling or on a non-vocation `kind` emits `training.practised` and `world_q.practice` credits it, where the same act at Success is `train.refused`; `harness/scene.py` prints a lesson's pool without the carried skill. (5) `trained_at` has no reader in `engine/season` or `modules` (the item mandates the column; the `no_training_place` term is not built) and its shipped content `copying: [archive]` names no `site_kinds` member, so the exporter cannot validate it against a roster without rejecting Jordan's own row; `harness/decision_spread.py::is_self_plea` also now reads a self-taught `train` as a self-plea (it is contested against its subject)."
+    hole:      "R04.c6/1 CARRIES SEVEN READINGS THAT ARE NOT BUILT, FOUND BY ITS CLOSE (methodology-close Phase 2, read and traced, four of them not run). (1) B22.06's gate reads 'above 0 at every seed'; the test pools seeds 0-2, and seed 2 executes no `move` (32 reach the effect, all refused), before and after; the corrected count of executed non-Failure moves reads 1 / 1 / 1 at seeds 0 / 1 / 2 (3 pooled), so the per-seed gate holds at seeds 0 and 1 and the realm holds one journey each. (2) B22.07's `(mover, at, dest)` is deposited to the actor alone at the shipped `observation_deposit_mode: actor` (`loop/witness.py` deposit loop), and `whereabouts_named` reads `at` claims about OTHER persons, so in the shipped realm the stamp term is empty and R-05's 'a witness knows where a traveller now is' is not advanced; it holds only under `total` (the test sweeps it). (3) closed by v17 M.D1 (nobody is turned back by a throw, and no leg is laid). (4) A Failure-band `migrate` for a man already standing in his destination lays a leg and emits `travel.turned_back` while he is already there (Partial is declined; Failure is not): what a lesson that did not take or a journey that failed means for a man already there is a design question. (6) closed by v17 M.D1 (every arrival carries the report). (7) `train` at Partial runs no effect (the band writes nothing), so its ceiling and not-a-vocation declines never run: a lesson to a pupil at the ceiling or on a non-vocation `kind` emits `training.practised` and `world_q.practice` credits it, where the same act at Success is `train.refused`; `harness/scene.py` prints a lesson's pool without the carried skill. (5) `trained_at` has no reader in `engine/season` or `modules` (the item mandates the column; the `no_training_place` term is not built) and its shipped content `copying: [archive]` names no `site_kinds` member, so the exporter cannot validate it against a roster without rejecting Jordan's own row; `harness/decision_spread.py::is_self_plea` also now reads a self-taught `train` as a self-plea (it is contested against its subject)."
     kind:      "MEASUREMENT"
     owner:     "R04.c6/2 (S-R04.c6.01 for the journey readings); the `trained_at` content is Jordan's"
     grade:     "measured"
@@ -8062,19 +7994,6 @@ rows:
     cite:      "MEASURED 2026-12-17 (B98.23) on the tree at 4f2d336 (R04.c6's wear and winter settings read on the merged realm; a later merge of main, which carries a provisional content pass, will move these readings), PYTHONHASHSEED=0, `build_realm(s)`, `w.fixtures.sweep` for the three rows (pool 6), `populated.run(2, s, w=w)`, seeds 0-2, two seasons, one process per (step, seed); wear read from each `condition.worn` write, bands from `_drawn_wear` (the wear against the kind's rate 10: 0, 5, 10, 20). 332 Sites, 43 of a non-zero rate, 86 draws a seed (258 over three). CONTROL (wear_draw False): mean wear per Site per season 1.2952 at seeds 0, 1 and 2 (the spread is 0, so the band is +- 10 percent of the mean, 1.1657 to 1.4247). TABLE step: (a) Sites whose two-season wear differs from the control's, seeds 0/1/2 | band shares 0, half, rate, twice | (b) mean wear per Site per season, seeds 0/1/2: 0.06: 39/38/38 | 0.267, 0.407, 0.159, 0.167 | 0.9036, 0.8283, 0.9714 (all outside); 0.12: 36/38/40 | 0.155, 0.388, 0.202, 0.256 | 1.1220, 1.1446, 1.2575 (seeds 0 and 1 outside, seed 2 inside); 0.18: 41/39/39 | 0.089, 0.345, 0.190, 0.376 | 1.3705, 1.4006, 1.5587 (seed 2 outside); 0.24: 41/42/42 | 0.050, 0.248, 0.217, 0.484 | 1.6566, 1.6039, 1.8298 (all outside). Largest band share at any step 0.484. THE TWO READINGS OF THE RULE THAT THE PROBE FIXED: the control's mean taken over the three seeds (they are equal), and the spread 0, so the stated +- 10 percent of the mean. Falsifier: `engine/season/tests/test_wear_draw.py` at the shipped rows (unchanged, passes)."
     source:    "workplan v16 B98.23 (the batch's probe; ships nothing)"
 
-  - id:        H-1351
-    tier:      1
-    hole:      "B98.27'S DIRECTION DOES NOT HOLD AT EVERY SEED, SO `route_pricing` STAYS `\"off\"`. The rule: on the `on` arm the executed `move`s to a place other than the mover's own rise fall AND acts per acting person do not rise, at every seed. Executed `move`s that made a journey (a `travel.moved`, the origin read from the actor's rung before `_relocate`; a `travel.turned_back` is an executed `move` that goes nowhere and is not counted) read off / on 13 / 12 at seed 0, 18 / 19 at seed 1, 19 / 19 at seed 2: a fall at one seed, a rise at one, no change at one. Every executed `move`, turned back included, reads 30 / 29, 41 / 41, 39 / 39. Executed acts per acting person (100 actors at every seed and arm) do fall: 8.26 / 8.16, 8.15 / 8.11, 8.23 / 8.21. So the second half of the rule holds at 3 of 3 and the first at 1 of 3. The CONDITION (`move` executed at two seeds or more) holds, 30 / 41 / 39 at seeds 0 / 1 / 2 on B98.25's readings. A leg costs budget at `on` (`legs_end` 20 / 22 / 19 at `off`, 22 / 25 / 20 at `on`, the entries standing on travellers at the run's end) but a dearer leg does not make fewer journeys over two seasons: the moves that complete are chosen by the occasion term and the need rows, not by the budget a leg takes."
-    kind:      "RULING"
-    owner:     "Jordan: whether the card's direction (`CP-T10-01`, 'Control') is to be read per seed or over the three seeds' sum (on the sum, journeys that complete read 50 off against 50 on, no fall), or whether `route_pricing` is to flip on the card's mechanism alone"
-    grade:     "measured"
-    default:   "`route_pricing` `\"off\"`, as shipped by B12b.02 -- THE CONTROL [ASSUMPTION; medium; Jordan to correct; revert: none, nothing was changed]"
-    site:      "`engine/season/data/fixtures.py` `route_pricing`, `leg_unit`; `engine/season/loop/effects_migration.py::_relocate`, `::_legs`; `engine/season/decision/budget.py` (`len(p.travel_leg) * budget_leg_penalty`)"
-    sweep:     ["`route_pricing` off / on, seeds 0-2, two seasons, one process per (arm, seed)"]
-    unblocks:  "the flip of `route_pricing` (B98.27, B12b.02): a journey priced by its route's scene points instead of one entry"
-    cite:      "MEASURED 2026-12-17 (B98.27) on the tree at 1841649 (B98.25's flip, `arrival_report` on; a later merge of main, which carries a provisional content pass, will move these readings), PYTHONHASHSEED=0, `build_realm(s)`, `w.fixtures.sweep('route_pricing', arm)`, `storybar.drive(s, 2, 'off', None, world=w)`, seeds 0-2, one process per (arm, seed); the control arm's seed-0 two-season hash 7ee369f2253f766e1000403182d2a793 equals B98.25's after-reading; `on` reads ed41749bdfe5012bb458317422a2507a at seed 0 (two seasons). The probe wrapped `_relocate` to read the actor's rung before the journey; it was run once and is not kept."
-    source:    "workplan v16 B98.27 (the batch's probe; ships nothing)"
-
   - id:        H-1352
     tier:      1
     hole:      "THE SHIPPED REALM'S SAVED GAME NO LONGER RESUMES WITHOUT THE CLIENT NAMING ITS FIXTURES (B98.28's flip, on B47.08). With `tensions` True, `build_realm(seed)` sweeps `tension_goals` into the world's own fixtures, so a `life` snapshot's `fixtures_digest` is neither `DEFAULT_FIXTURES`' nor `REALM_FIXTURES`', the two `scenarios.resume` tries with `fixtures=None`, and `resume` returns `SnapshotRefused('fixtures_digest')`. `test_go07_canonical_digest.py::test_the_shipped_realms_saved_game_resumes_without_the_client_naming_its_fixtures` reads it red. Not caused by the draw: by the per-world rows B47.08 made necessary. Options: `resume` redraws the tension from the snapshot's `world_seed` (read from the frame before `decode`; `boot/realm.py::draw_tension` is the owner) and sweeps `tension_goals` into `REALM_FIXTURES` for its third try; or the client passes `fixtures=w.fixtures` (the test changes, the port's save format must carry the digest's inputs); or the test's claim is dropped. RESOLVED IN R04.c6/2'S CLOSE by option one: `scenarios.resume` tries a third fixture set when `REALM_FIXTURES` is refused, `REALM_FIXTURES` swept with the tension the snapshot's `world_seed` draws (`state/world.py::snapshot_world_seed`, `boot/realm.py::with_tension`, which `build_realm` also calls: one code path, no second draw); a client still need not name fixtures. `test_hunger`'s snapshot test decodes under the world's own fixtures."
@@ -8139,19 +8058,6 @@ rows:
     unblocks:  "B98.36's flip; B99's quote of row 45"
     cite:      "B98.36; B12c.18; CP-T08-08; A-114; H-559; readings on e399075 (pre-#737)."
     source:    "B98.36's producer, two-season in-process runs at seeds 0 to 2 at each lead, on its own tree"
-
-  - id:        H-1357
-    tier:      1
-    hole:      "B98.95 FLIPS NOTHING: THE CONDITION HOLDS (a cross-border journey now completes) BUT B12b.12's FALSIFIER READS RED IN ALL 36 CELLS, SO `road_hazard` STAYS `off`. CONDITION (base 337c64c, `PYTHONHASHSEED=0 python -m engine.season.harness.aperture 2 s`, REALM block): `move  R  elig  33/67  formed  91  offered  91  att  46  ex  30  ref  16` at seed 0; `formed 89 offered 89 att 52 ex 41 ref 11` at seed 1; `formed 95 offered 95 att 57 ex 39 ref 18` at seed 2; `travel.moved` events 13 / 22 / 21. BORDER COUNT, read in process (`storybar.drive(seed, 2, 'off', None)`; each `travel.moved` mover's origin and arrival `contain` edges, `route(w, origin, dest)`, a border crossed where the route enters a territory other than the origin's own, `road_input`'s own rule): 3 of 13, 2 of 22, 2 of 21 journeys cross a border (seed 0 three, seeds 1 and 2 two each); at the travel pass `road_input` names 3 / 1 / 1 travellers. SWEEP (`road_base` plain / routine / demanding / hard x `road_step_ob` 0.5 / 1 / 2, seeds 0 to 2, two seasons, `road_hazard` on, `build_realm(seed)` then fixtures swept, `drive(seed, 2, 'off', None, world=w)`; 36 cells, one process per seed): hurt travellers (a `body.changed` caused by a `travel.moved`) at seed 0 / 1 / 2 are 1-3 / 0-1 / 0-1 per cell (at seed 1, 0 in 10 of 12 cells; at seed 2, 0 in 5 of 12), `travel.delayed` 0-1 per cell, `person.died` 0 in every cell, and a hurt traveller tended (a `body.tended` whose subject is a road-hurt person) 0 in every one of the 36 cells. At `hard` / 2 seed 0 the log holds one `body.tended`, on p_npc_001, not on a road-hurt person (cohort_set_s_020, cohort_set_s_025, p_npc_007, all hurt at tick 1, the run's last season). Two readings of the rule fail on the table itself: (a) the item's falsifier `test_hurt_traveller_is_tended_in_some_seed` (written as a three-seed test over the sweep's cells) would read red at every cell, and the hurt fall as the run's last season leaves no later season in which to tend; (b) B12b.12's selection rule (harmed at every seed, and fewer than every traveller harmed) cannot hold where a seed's crossers are one person (seeds 1 and 2: 1 of 1 harmed or 0 of 1, never between), at any cell. The arm's draw IS now reached (hurt travellers exist at 21 of 36 cell-seeds), which H-545 recorded as 0; what is missing is a reader of a road wound."
-    kind:      "MEASURED-GAP"
-    owner:     "the batch that gives a hurt person a reason to `tend` (or a longer horizon with more than one crosser per seed): until then B12b.12's falsifier and selection rule cannot read green. Not Jordan's: no value is open, the sweep is written"
-    grade:     "measured"
-    default:   "`road_hazard` off, `road_base` routine, `road_step_ob` 1, `road_step` 100 [ASSUMPTION; medium; Jordan to correct; revert: none, nothing shipped]"
-    site:      "`engine/season/data/fixtures.py` road_hazard, road_base, road_step_ob; `engine/season/loop/matter.py` travel pass; `engine/season/queries/world_q.py::road_input`; `engine/season/tests/test_travel.py`"
-    sweep:     ["road_hazard off (SHIPPED)", "road_hazard on, road_base plain / routine / demanding / hard x road_step_ob 0.5 / 1 / 2 at seeds 0 to 2, two seasons: tended 0 in all 36 cells"]
-    unblocks:  "B98.95's flip and `test_hurt_traveller_is_tended_in_some_seed`; supersedes H-545's reading that no cross-border journey completes"
-    cite:      "B98.95; B12b.12 (35fddb7a9 body); H-541 to H-545; readings on 337c64c (pre-#737). CONTROL: seed-0 content_hash one season d7d0ab981401782d536394e00fb8bc85, two seasons bda84e8e38caec9ae9023cfe5e168a1d (`PYTHONHASHSEED=0`, `storybar.drive(0, N, 'off', None)`), equal after this row."
-    source:    "B98.95's producer: the aperture at seeds 0 to 2, an in-process border count over `travel.moved`, and the 36-cell sweep, on its own tree"
 
   - id:        H-1358
     tier:      1
@@ -9903,7 +9809,7 @@ rows:
     owner:     "Jordan, who corrects the assumption; `data/geography.py::days_between`, the one reader"
     grade:     "assumption"
     default:   "7 -- SHIPPED [ASSUMPTION; Jordan to correct]"
-    site:      "Fixtures days_per_leg_traveller, read only by data/geography.py::days_between, which no run calls until the journeys item (M.D1)"
+    site:      "Fixtures days_per_leg_traveller and leg_unit (the route cost one leg is), read by data/geography.py::days_between"
     sweep:     [5, 7, 10]
     unblocks:  "journeys, letters and marches that take days (M.D1, M.D2, M.D7)"
     cite:      "`engine/season/tests/test_route_leg.py`"
@@ -9916,7 +9822,7 @@ rows:
     owner:     "Jordan, who corrects the assumption; `data/geography.py::days_between`, the one reader"
     grade:     "assumption"
     default:   "3 -- SHIPPED [ASSUMPTION; Jordan to correct]"
-    site:      "Fixtures days_per_leg_rider, read only by data/geography.py::days_between, which no run calls until the journeys item (M.D1)"
+    site:      "Fixtures days_per_leg_rider, read by data/geography.py::days_between"
     sweep:     [2, 3, 5]
     unblocks:  "journeys, letters and marches that take days (M.D1, M.D2, M.D7)"
     cite:      "`engine/season/tests/test_route_leg.py`"
@@ -9929,7 +9835,7 @@ rows:
     owner:     "Jordan, who corrects the assumption; `data/geography.py::days_between`, the one reader"
     grade:     "assumption"
     default:   "10 -- SHIPPED [ASSUMPTION; Jordan to correct]"
-    site:      "Fixtures days_per_leg_army, read only by data/geography.py::days_between, which no run calls until the journeys item (M.D1)"
+    site:      "Fixtures days_per_leg_army, read by data/geography.py::days_between"
     sweep:     [7, 10, 14]
     unblocks:  "journeys, letters and marches that take days (M.D1, M.D2, M.D7)"
     cite:      "`engine/season/tests/test_route_leg.py`"

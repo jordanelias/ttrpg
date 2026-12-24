@@ -6043,8 +6043,8 @@
           ]
         },
         "journey_verbs": {
-          "source": "v12 B12b.04 (CP-T10-01; `09_WR_B_weather` edit 3: \"`decision/` prices a `move`/`travel` candidate\"): the verbs whose act is a journey over the road. [ASSUMPTION; medium; Jordan to correct; revert: `[move]` -- `migrate` is `move`'s journey and a settling, `verb_table.yaml`: both write through `_relocate`.]",
-          "note": "THE VERBS `decision/choose.py::pack_scenes` prices by `data/geography.py::leg_price` when `Fixtures.route_pricing` is `on`: a Candidate of one of them is stamped with its leg (`carriers.LEG`) and its scene costs the leg's points. `march` is not here: an army's march is not a person's journey and `march_postures` own it. At `off` nothing reads the roster's members.",
+          "source": "v12 B12b.04 (CP-T10-01; `09_WR_B_weather` edit 3: \"`decision/` prices a `move`/`travel` candidate\"): the verbs whose act is a journey over the road. [ASSUMPTION; medium; Jordan to correct; revert: `[move]` -- `migrate` is `move`'s journey and a settling, `verb_table.yaml`: both go by `loop/effects_migration.py::_journey`.]",
+          "note": "THE VERBS THAT NAME A PLACE AND GO TO IT, read by `queries/world_q.py::_bound_for`: such an act takes the days of its road (v17 M.D1). `march` is not here: an army's march is not a person's journey and `march_postures` own it.",
           "values": [
             "move",
             "migrate"
@@ -6158,7 +6158,7 @@
         },
         "arrival_reports": {
           "source": "v12 B12a.16 (`07_SE_kernel_repairs` D, `H-327`): *\"`arrival_report` (`off`, shipped; `on`)\"*.",
-          "note": "THE ARMS OF `Fixtures.arrival_report` (`H-525`), read by `loop/matter.py` at MATTER's `travel.ended` write (once per barrier) and refused outside this set. `off` is the CONTROL, shipped: the write carries no Observation, the tree before the item exactly. `on`: it carries `Observation(rung, \"stores:<default_store_kind>\", units)` and `Observation(rung, \"held_by\", holder id or None)` about the rung the traveller now stands in, which WITNESS deposits to the write's witnesses, the traveller among them. `\"off\"` is QUOTED: bare, YAML reads it as the boolean false.",
+          "note": "THE ARMS OF `Fixtures.arrival_report` (`H-525`), read by `loop/effects_migration.py::arrived` for the Event of an arrival and refused outside this set. `off` is the CONTROL: the Event carries nothing of the place. `on` (shipped): it carries `Observation(rung, \"stores:<default_store_kind>\", units)` and `Observation(rung, \"held_by\", holder id or None)` about the rung the traveller now stands in, which WITNESS deposits to the Event's witnesses, the traveller among them. `\"off\"` is QUOTED: bare, YAML reads it as the boolean false.",
           "values": [
             "off",
             "on"
@@ -10039,7 +10039,7 @@
           },
           "requires_typed_note": "v12 B11.17 (`08_FI_04` \u00a74; the `ttl` field deleted): THIRD CONJUNCT, `stage_open` of `subject` -- the writ's last declared stage has not matured, a writ ending when its last stage matures (`issue` winds the stages, `_declared_stages`; MATTER matures them). One reader, `state/attribution.py::a_stage_unmatured`; a writ declaring no stage never lapses. WORLD-ONLY (`data/requires.py::WORLD_ONLY_STEMS`) and unnamed, so a lapsed writ is refused with the row's one kind (`compliance.impossible`). [ASSUMPTION: the conjunct's stem, `stage_open`, is new -- no existing stem reads a Record's stages; revert: drop this clause and the stem.] v9 IN-09 (`19b`, J-2 arm A, J-10) TYPES THIS CELL. \u00a7E3 `:430` \u2014 *a claim of the dispensation's terms is in the actor's **own** ledger*. \u00a7F.24a form 6, `tell`'s form, and THE OPERAND IS THE ACT'S `subject`, READ AS THE WRIT: after plan positions `15`/`15c` a dispensation is a `Record` of kind `dispensation` (`rosters.yaml: record_kinds`), and its holder holds `(writ, content:dispensation, <terms>)` by the content deposit (`loop/witness.py`), so the act's subject IS the dispensation whose terms are sought and no operand is coined (`H-94` is not filled; the closed roster stands). TWO CONJUNCTS, UNNAMED (`survey`'s precedent: an unnamed own-ledger clause carries no `said`): `existence` of `subject` kind `dispensation` -- the act answers a WRIT, so a person, a rung or another kind of document is refused; `own_ledger` of `subject` -- the actor's own ledger holds a claim on that writ (the `F8` carve-out, `claim.held`). \u26a0 LIMIT: `claim.held` accepts ANY claim on the writ, not only its `content:` claim, so a person who saw the writ issued and never read it passes the fold; a predicate-typed ledger read is a grammar change. In computed play the formation (`referent_class` above) offers it only to a writ's addressee who holds it (`writs_held`), who holds the content claim; the own-referent term never stamps a writ (the B10-05 close), so a non-addressee whose question names it is offered no `comply`, though this cell would admit him (`test_in09_dispensation_answer.py`'s fourth test). ARM (A)'s `dispatch`ed ORDER IS ANSWERED SINCE B21.57: `_eff_dispatch` mints it as a `dispensation`, so it is a writ to bind, and `comply` on one that names a place relocates the man (`writes_note`).",
           "writes": [
-            "Person.travel_leg",
+            "Person.under_way",
             "Tenure.until",
             "Tenure.since"
           ],
@@ -10060,7 +10060,7 @@
           },
           "draw_note": "B28.03 (S1-B \u00a72): the `draw` clause's Event reports a LOST DRAW -- he set out to obey and botched it -- not a refusal, so it writes nothing: no edge opens. `compliance.failed` is a deed kind judged lightly (`rosters.yaml: alignment`'s `deed:compliance.failed` cells at half of `compliance.withheld`'s). WITNESS deposits it to the writ's issuer as it does the answer (`rosters.yaml: writ_answers`).",
           "grade": "ruled",
-          "writes_note": "B28.03 (S1-B \u00a72): AT THE THREE TAKING BANDS `_eff_comply` also opens an `oblige` from him to the seat that issued the writ (`Tenure.since`; `world_q.issuing_seat`), payload `OBEYED_WRIT`, its `degree` the band, for the writ's term (half at Partial): an obedience owed, which `state/gate.py::sworn_seats` never reads as an oath. A lost draw writes nothing (`compliance.failed`). His `hold` on the writ is not closed (S1-B closes it; `_eff_comply`'s docstring says why). [ASSUMPTION; medium; Jordan to correct; revert: no edge.] BEFORE B28.03: B21.57 (`IS-B3-FA-05`, CP-T09-08, A-24; [ASSUMPTION; medium; Jordan to correct; revert: `writes: []`, delete `_eff_comply` and `rosters.yaml: write_optional`]): A BRANCH ON AN ORDER WHOSE CONTENT NAMES A DESTINATION. `move`'s three cells, written by `loop/effects_migration.py::_eff_comply` through `_relocate(w, a, dest, mover=a.actor)` -- his own legs, so the gate admits them as `T-m`, and the journey charges him its leg (`Person.travel_leg`) -- ONLY when the writ answered is a `dispensation` whose `at` names a Rung (`world_q.order_destination`, the order a `dispatch` mints), and then the act also emits `travel.ordered`, the journey's own Event kind: not `move`'s `travel.moved`, which a second emitter would pair (`person_q.PAIRED_KINDS`, `KIND_VERB`) and so move every reading of a plain `move` (the realm's one-season hash did). Every other comply writes nothing and emits `compliance.given` alone, as below, and `rosters.yaml: write_optional` is what makes that the answer rather than a refusal. THE REST IS THE ROW AS IT STOOD: per the term's own row. \u26a0 v9 IN-09: EMISSION-ONLY, #453's hook (`proposals/2026-10-03-verb-coverage-and-gap-fill.md:502`): `comply` writes nothing itself and emits `compliance.given`; what compliance PERFORMS is the separate act the writ names (`transfer`, ...). Before B21.57 the row declared no write, the fold called no effect, and none existed; `_eff_comply` is now called, and returns `NO_CHANGE` for a writ naming no place. Which acts a dispensation's `terms` may name stays `H-44`'s (re-scoped).",
+          "writes_note": "B28.03 (S1-B \u00a72): AT THE THREE TAKING BANDS `_eff_comply` also opens an `oblige` from him to the seat that issued the writ (`Tenure.since`; `world_q.issuing_seat`), payload `OBEYED_WRIT`, its `degree` the band, for the writ's term (half at Partial): an obedience owed, which `state/gate.py::sworn_seats` never reads as an oath. A lost draw writes nothing (`compliance.failed`). His `hold` on the writ is not closed (S1-B closes it; `_eff_comply`'s docstring says why). [ASSUMPTION; medium; Jordan to correct; revert: no edge.] BEFORE B28.03: B21.57 (`IS-B3-FA-05`, CP-T09-08, A-24; [ASSUMPTION; medium; Jordan to correct; revert: `writes: []`, delete `_eff_comply` and `rosters.yaml: write_optional`]): A BRANCH ON AN ORDER WHOSE CONTENT NAMES A DESTINATION. `move`'s three cells, written by `loop/effects_migration.py::_eff_comply` through `move`'s one journey body (v17 M.D1: he sets out, and arrives when the road is done) -- his own legs, so the gate admits them as `T-m`, and the journey costs him the days of its road -- ONLY when the writ answered is a `dispensation` whose `at` names a Rung (`world_q.order_destination`, the order a `dispatch` mints), and then the act also emits `travel.ordered`, the journey's own Event kind; the arrival, days later, is `travel.moved` as any journey's is (`write_matrix.yaml`'s `(Person, under_way)` row). Every other comply writes nothing and emits `compliance.given` alone, as below, and `rosters.yaml: write_optional` is what makes that the answer rather than a refusal. THE REST IS THE ROW AS IT STOOD: per the term's own row. \u26a0 v9 IN-09: EMISSION-ONLY, #453's hook (`proposals/2026-10-03-verb-coverage-and-gap-fill.md:502`): `comply` writes nothing itself and emits `compliance.given`; what compliance PERFORMS is the separate act the writ names (`transfer`, ...). Before B21.57 the row declared no write, the fold called no effect, and none existed; `_eff_comply` is now called, and returns `NO_CHANGE` for a writ naming no place. Which acts a dispensation's `terms` may name stays `H-44`'s (re-scoped).",
           "refusal_note": "\u00a7E2 -- 'failure emits, never raises': a verb with a `requires` needs a refusal channel, or a failed precondition produces no Event, no witness and no arc. Refusal condition: no claim of the dispensation's terms is in the actor's own ledger, or the writ's last stage has matured",
           "source": "ARCHITECTURE_V2.md \u00a7E3, transcribed"
         },
@@ -12181,7 +12181,6 @@
               "Person.stance",
               "Tenure.until",
               "Tenure.since",
-              "Person.travel_leg",
               "Rung.stores",
               "Rung.stores",
               "Record.subject_matter"
@@ -12195,8 +12194,7 @@
             ],
             "Unopposed": [
               "Tenure.until",
-              "Tenure.since",
-              "Person.travel_leg"
+              "Tenure.since"
             ],
             "Invested": [
               "Site.condition"
@@ -12209,7 +12207,7 @@
             ]
           },
           "writes_provision_note": "v9 IN-52 (the levy-to-field feed, [ASSUMPTION LF-3, delegated-ruled]): `Won` and `Lost` gain `Rung.stores` ONCE PER SIDE, `requisition`'s \u00d72 shape -- a fought field eats its ration from the attacker's treasury (the rung of `Act.via`'s office) and the defender's (the nearest held rung at or above the target), `settlements.provision`'s `consumed`, debited by `_eff_march` last, after the casualties and the arrival. Both pairs are check-only (the effect runs once, on `Person.body`). `Unopposed` fights no field and eats nothing. While `field_provisioning` is off (OFF in a hand-built world, ON in the shipped (uncapped) realm) the entry consumes nothing and no store moves; the pairs are still gated, as every declared pair is. Revert: delete both pairs from both bands.",
-          "writes_note": "v9 IN-13 (#453 \u00a710.4 step 8, THE ARRIVAL): `Won` and `Unopposed` add `move`'s three pairs -- every claimant's live `contain` closes (`Tenure.until`), one opens to the destination (`Tenure.since`), and the destination is appended to his `Person.travel_leg` -- through `move`'s one journey body (`loop/effects_migration.py::_relocate`, keyed on the mover), at ENCOUNTER (`write_matrix.yaml`'s three `ENC` cells, M4's precedent). The gate admits the marcher's own legs as `T-m` and every other claimant's under `muster` (`state/gate.py::may_muster`: the seat granted `dispatch`, the claimant committed to its faction). `Lost` is unchanged -- a routed army stays at its origin (#453 R-7, [ASSUMPTION; medium; Jordan to correct]). No `hold` is written on any band: a won field moves presence, never title (#453 R-6, \u03b2). CP-T04-06 (B10-12, AM-C-11): `Invested` writes `(Site, condition)` ALONE -- under the `besiege` posture (`march_postures`) an OPPOSED march fights no field, relocates nobody and hurts nobody, and `loop/effects_combat.py::_eff_march` lowers each garrison Site in the target's subtree by `condition -= _fall(w, site)` (`loop/effects_economy.py`, `sabotage`'s one formula) WRITTEN DIRECTLY through the gate: wear staged through `World.stage` at ENCOUNTER is never applied (`loop/encounter.py` has no `take_staged`; the accumulator is RESOLVE-scoped). No accumulator, no fixture, no ratio. No `travel_leg` is written: a besieger makes no journey. An unopposed `besiege` is `Unopposed`, as a storm would be. A band whose subtree holds no garrison with condition to lose writes nothing and declines to `march.refused`. Revert: delete the `Invested` band.",
+          "writes_note": "v9 IN-13 (#453 \u00a710.4 step 8, THE ARRIVAL): `Won` and `Unopposed` add `move`'s three pairs -- every claimant's live `contain` closes (`Tenure.until`) and one opens to the destination (`Tenure.since`) -- through the one body of an arrival (`loop/effects_migration.py::_relocate`; an army takes no road until M.D7, keyed on the mover), at ENCOUNTER (`write_matrix.yaml`'s three `ENC` cells, M4's precedent). The gate admits the marcher's own legs as `T-m` and every other claimant's under `muster` (`state/gate.py::may_muster`: the seat granted `dispatch`, the claimant committed to its faction). `Lost` is unchanged -- a routed army stays at its origin (#453 R-7, [ASSUMPTION; medium; Jordan to correct]). No `hold` is written on any band: a won field moves presence, never title (#453 R-6, \u03b2). CP-T04-06 (B10-12, AM-C-11): `Invested` writes `(Site, condition)` ALONE -- under the `besiege` posture (`march_postures`) an OPPOSED march fights no field, relocates nobody and hurts nobody, and `loop/effects_combat.py::_eff_march` lowers each garrison Site in the target's subtree by `condition -= _fall(w, site)` (`loop/effects_economy.py`, `sabotage`'s one formula) WRITTEN DIRECTLY through the gate: wear staged through `World.stage` at ENCOUNTER is never applied (`loop/encounter.py` has no `take_staged`; the accumulator is RESOLVE-scoped). No accumulator, no fixture, no ratio. A besieger makes no journey. An unopposed `besiege` is `Unopposed`, as a storm would be. A band whose subtree holds no garrison with condition to lose writes nothing and declines to `march.refused`. Revert: delete the `Invested` band.",
           "writes_grade_note": "M4 (`ED-IN-0279` clause (a)), Jordan's ruling on the second open clause: a loss writes \"casualties only, decrease in morale, and a grudge token\" -- nothing else, and nothing specified for the winner. `Won`/`Lost` here are the ATTACKER's own outcome (`seam/ladder.py::field_degree`), so `_eff_march` reads which SIDE actually lost from `resolution.result`'s `parties` and writes there -- the defenders on `Won`, the attacker's own claimants on `Lost`. CR-24 (`field_winner_casualties`, `H-360`, shipped `engine`): the winners take their own engine casualties on `body` only, each at his own side's or subunit's survivor ratio -- no stance row, no morale hit, and a winner is not a loser (`touched`); `off` is the field as it was. `Declared` writes nothing: it is RESOLVE's own deferral fold (`loop/resolve.py::_contest`). \u26a0 SINCE v9 IN-13 an unopposed march, which has no losing side to write on, writes the ARRIVAL (`writes_note`), as `Won` does beside its casualties. v9 IN-52: the ration debit on `Won`/`Lost` (`writes_provision_note`) is not a loss effect: both sides of a fought field eat (LF-2/LF-3, delegated-ruled, `_part5` section J.2), and the sentences above govern casualties, morale and the grudge token: nothing specified for the winner, and CR-24 gives the winner a `body` casualty only. B17.01 (A-67, A-68, A-70, A-80, A-81): `Drawn` is the band of a field in which both sides are out (routed or conceded) or neither is (`seam/ladder.py::field_degree`): every band names its durable write, and `Drawn`'s is each side's `body`, scaled by its own side's (or own subunit's) share exactly as a winner's is (`field_casualty_model`), the ration debit as on `Won` and `Lost`, and `field.drawn` told to those present. No stance row is written (nobody lost), nobody is relocated (each army stands at its station: the aggressor where the march began, the defender at its own base, so there is no journey to write), and the fatigue half of A-69 is `27_MB_E`'s write (B22).",
           "emits": {
             "Declared": [
@@ -12406,38 +12404,46 @@
           "requires_typed_note": "\u26a0 v9 IN-59 (b) (RS-26, the AUDIENCE half of the access gate) ADDED `move`'s second conjunct here too, `relation` of `to`, `audience` -- otherwise a settler walks past the guard a traveller is stopped by. NAMED `audience` because the row keys its refusals, and keyed to `travel.blocked`: a guarded door refusing him is the journey failing, the fact `path` already emits; `audience` is WORLD-ONLY, so no witness deposits it as a belief about the road. [ASSUMPTION; medium; Jordan to correct; revert: the single `path` cell.] `move`'s cell, clause for clause and for `move`'s reasons (\u00a7E3 `:408`, *a `contain` path exists*): the journey is the same journey, so a person who believes there is no road (`contain.path:<to>` False, deposited off a `travel.blocked`) forms neither a `move` nor a `migrate` there, through the one reader (`belief_contradicts`). NAMED `path` because the row keys its refusals. \u26a0 v10 REM-29 (B10-06, `-08` AM-A-15, [ASSUMPTION; medium; Jordan to correct; revert: delete the `room` conjunct and its refusal key, the `room` stem and `world_q.has_room`, so the throttle is the effect's inline decline again]) ADDED THE THIRD CONJUNCT, `relation` of `to`, `room` -- RR-2's throttle, which was the effect's hidden decline (`04 \u00a7B.13` inv. 4: every failable clause has a refusal kind). Room is the destination's capacity against its residents PLUS the migrant's own weight, unless he already lives under it -- a fact about the PAIR (rung, actor), so it is a `relation` stem asked of the destination and the actor (`audience`'s shape), answered by `queries/world_q.py::has_room`, the one owner `_eff_migrate`'s decline also calls; the grammar compares nothing new. NOT world-only: the refusal's read `(to, room:<actor>, False)` rides `Event.observed`, WITNESS deposits it to the actor (`observation_deposit_mode: actor`), and `belief_contradicts` reads it back, so a migrant refused for room does not re-form that `migrate`. THE LIMIT, STATED (AX-2 permits it): the belief is the migrant's alone and outlives any measured run (`confidence_default` 100 over `claim_decay_per_season` 5), so room freed later -- a death, a departure, a dwelling built -- is not seen by him until he is told otherwise. `room` is asked at admission, before the effect's custody and ladder declines, so a detained or off-ladder migrant aimed at a full rung is refused on `room` (the same `migrate.refused`). Still the effect's decline (`write`): a destination the ladder will not seat him in, and one he already lives in.",
           "writes": {
             "Overwhelming": [
+              "Person.under_way",
               "Tenure.until",
               "Tenure.since"
             ],
             "Success": [
-              "Person.travel_leg",
+              "Person.under_way",
               "Tenure.until",
               "Tenure.since"
             ],
             "Partial": [
-              "Person.travel_leg",
+              "Person.under_way",
               "Tenure.until",
               "Tenure.since"
             ],
             "Failure": [
-              "Person.travel_leg"
+              "Person.under_way",
+              "Tenure.until",
+              "Tenure.since"
             ]
           },
-          "writes_note": "B22.08 (14-VM-A Edit 5): BAND-KEYED, `move`'s pairs by band. The `reside` edges ride the same two Tenure pairs -- the old residence's `until`, the new one's `since` -- which is why no pair is added, and at Partial the journey writes the `contain` pair alone (LODGED, NOT HOUSED: he may settle from where he stands next season). Overwhelming lays no leg, Failure lays one and moves nobody. No `write_matrix.yaml` row is added: a Tenure's `since`/`until` rows are kind-agnostic, and the gate's F3 judges each edge (all are the migrant's own, `T-m`). [ASSUMPTION; medium; Jordan to correct; revert: the flat three pairs]",
+          "writes_note": "v17 M.D1: `move`'s, and at the end of the road the `reside` edges on the same two Tenure pairs, at Overwhelming and Success alone: below them he is LODGED, NOT HOUSED (B22.08, 14-VM-A Edit 5), and may settle from where he stands later. No `write_matrix.yaml` row is added for `reside`: a Tenure's `since`/`until` rows are kind-agnostic, and the gate's F3 judges each edge (all are the migrant's own, `T-m`). [ASSUMPTION; medium; Jordan to correct]",
           "emits": {
             "Overwhelming": [
+              "travel.set_out",
               "residence.changed"
             ],
             "Success": [
+              "travel.set_out",
               "residence.changed"
             ],
             "Partial": [
+              "travel.set_out",
               "travel.moved"
             ],
             "Failure": [
-              "travel.turned_back"
+              "travel.set_out",
+              "travel.moved"
             ]
           },
+          "emits_note": "v17 M.D1: `move`'s: the first on the day he leaves, the second on the day he arrives. A place filled up while he rode lodges him (`travel.moved`) whatever his throw.",
           "emits_on_refusal": {
             "path": [
               "travel.blocked"
@@ -12464,7 +12470,7 @@
           "verb": "move",
           "public": false,
           "contests": "a task",
-          "contests_note": "B22.08 (14-VM-A Edit 1, Edit 4; VRES \u00a71 shape (b); [ASSUMPTION; medium; Jordan to correct; revert: `contests:` out, the `graded_tasks` row back, the flat three pairs and the route row]): `a task` is the prize of a drawn act with nobody opposite whose bands write different cells. ONE JOURNEY BODY (`_relocate`), FOUR BANDS: Overwhelming arrives and lays no leg (the journey costs nothing next season); Success is today's write; Partial arrives spent (the destination appended to `travel_leg` twice, which `decision/budget.py`'s distance penalty reads); Failure is turned back, no `contain` moves and one leg is laid. The route row is gone from `graded_tasks` (a route beside `contests:` is refused at load); the draw is the prize's. `routine` alone; the `distance` member is not wired for a journey (H-1343); `winter`, `body_below_first_band` and `destination_occupied` are not yet named and weigh 0.",
+          "contests_note": "B22.08 (14-VM-A Edit 1, Edit 4; VRES \u00a71 shape (b); [ASSUMPTION; medium; Jordan to correct; revert: `contests:` out, the `graded_tasks` row back, the flat three pairs and the route row]): `a task` is the prize of a drawn act with nobody opposite whose bands write different cells. what a band does is the row's `writes_note` (v17 M.D1). The route row is gone from `graded_tasks` (a route beside `contests:` is refused at load); the draw is the prize's. `routine` alone; the `distance` member is not wired for a journey (H-1343); `winter`, `body_below_first_band` and `destination_occupied` are not yet named and weigh 0.",
           "difficulty": "routine",
           "difficulty_note": "B22.08 (14-VM-A Edit 1): `routine`, the source's level for a journey [ASSUMPTION; medium; Jordan to correct; revert: `plain`, B07.01's default].",
           "capability": "none",
@@ -12504,38 +12510,46 @@
           "requires_typed_note": "\u26a0 v9 IN-59 (b) (RS-26, the AUDIENCE half of the access gate) ADDED THE SECOND CONJUNCT, `relation` of `to`, `audience` -- `with`'s shape asked of the destination rung and the actor, one new stem (`data/requires.py: REQUIRES_STEMS`), no form or operand added. `world_q.admits_audience` answers it: admitted if a seat the mover holds reaches the rung, or he holds a live writ from such a seat (`issue`), or he owes a live sworn `oblige` to one (IN-40), or nobody guards it (`guard_weight == 0`, IN-60). WORLD-ONLY, so the mover forms the Candidate and the fold refuses (`travel.blocked`, the row's one refusal kind). NOT a `basis` conjunct: that form takes its seat from `Act.via`, and a seatless `move` would then be refused everywhere. [ASSUMPTION; medium; Jordan to correct; revert: the single `contain_path` cell.] \u00a7E3 `:408` \u2014 *a `contain` path exists*. \u26a0 THIS DROPS TWO TERMS `_req_move` CARRIED AND THE DROP IS DELIBERATE: that predicate ended `on_ladder or here.kind == \"person\"`, which is true of every actor with a person-rung, so the ladder term decided nothing; and its `dest == a.actor` refusal is kept, as the reader's own rule that a node is not a path to itself. What replaces them is an actual path check \u2014 the two rungs must be connected in the containment forest \u2014 which is what the cell says and what `_req_move` never tested. `operands_for` binds `to` from the question's referent, so a computed `move` carries a destination, and the path check decides it \u2014 `corpus_run.build_at` makes every person a `person`-kind rung, so a SIBLING destination fails `contain_ascends` and emits `travel.blocked`, while the actor's own containing rung is a valid ascent.",
           "writes": {
             "Overwhelming": [
+              "Person.under_way",
               "Tenure.until",
               "Tenure.since"
             ],
             "Success": [
-              "Person.travel_leg",
+              "Person.under_way",
               "Tenure.until",
               "Tenure.since"
             ],
             "Partial": [
-              "Person.travel_leg",
+              "Person.under_way",
               "Tenure.until",
               "Tenure.since"
             ],
             "Failure": [
-              "Person.travel_leg"
+              "Person.under_way",
+              "Tenure.until",
+              "Tenure.since"
             ]
           },
-          "writes_note": "B22.08 (14-VM-A Edit 1): ONE JOURNEY BODY (`_relocate`), FOUR BANDS. Overwhelming: arrives, no leg laid (the journey costs nothing next season). Success: today's write. Partial: arrives spent, the destination appended to `travel_leg` twice (`decision/budget.py`'s distance penalty reads its length). Failure: turned back; no `contain` moves, one leg laid. [ASSUMPTION; medium; Jordan to correct; revert: the flat three pairs and the route row.]",
+          "writes_note": "v17 M.D1: ONE JOURNEY BODY (`loop/effects_migration.py::_journey`), ONE DRAW. The day he sets out his `contain` closes and `under_way` holds him; the day he arrives a new `contain` opens. Every band arrives on time but Failure, which is one leg late: slower, never sent home (V3, X19). [ASSUMPTION; medium; Jordan to correct]",
           "emits": {
             "Overwhelming": [
+              "travel.set_out",
               "travel.moved"
             ],
             "Success": [
+              "travel.set_out",
               "travel.moved"
             ],
             "Partial": [
+              "travel.set_out",
               "travel.moved"
             ],
             "Failure": [
-              "travel.turned_back"
+              "travel.set_out",
+              "travel.moved"
             ]
           },
+          "emits_note": "v17 M.D1: THE FIRST ON THE DAY HE LEAVES, THE SECOND ON THE DAY HE ARRIVES (`loop/calendar.py::fall_due`), which cites this act; a journey inside one settlement is the second alone, that day.",
           "emits_on_refusal": {
             "path": [
               "travel.blocked"
@@ -15850,22 +15864,8 @@
           ],
           "class": "ACTS",
           "social": "false",
-          "by": "v17 M.D8 (14_days_design.md, X4): written by `loop/effects_shared.py::set_under_way`, when long work begins (`loop/resolve.py::resolve`) and when a day falls due (`loop/calendar.py::work_due`)",
-          "emits": "",
-          "unproduced": "no hole row -- invariant 2 counts verb writes only and no verb row declares this one: `loop/effects_shared.py::set_under_way` writes it for any verb whose `reach:` row takes more than a day at a place"
-        },
-        {
-          "kind": "Person",
-          "field": "travel_leg",
-          "steps": [
-            "MAT",
-            "RES",
-            "ENC"
-          ],
-          "class": "MATTER/ACTS",
-          "social": "false",
-          "by": "DR-1, D10 \u2014 see \u00a7D4. \u26a0 THE `MAT` STEP GAINED ITS WRITER AT PLAN POSITION `19c` (2026-09-30): `loop/matter.py`'s travel pass ends every leg at the next MATTER, so `decision/budget.py`'s distance penalty is a cost of the season travelled in and not, as it was, of every season after. `travel.ended` is that write's emission (`H-12`: MATTER emits per write, and `travel.moved` would report a move that did not happen)",
-          "emits": "`travel.moved` \u00b7 `travel.ended` \u00b7 `travel.delayed`"
+          "by": "v17 M.D8 (14_days_design.md, X4), M.D1: long work by `loop/effects_shared.py::set_under_way`; a journey by `loop/effects_migration.py::_set_out` and `loop/calendar.py::arrivals`",
+          "emits": "`travel.set_out` \u00b7 `travel.moved` \u00b7 `residence.changed` \u00b7 `travel.turned_back`"
         },
         {
           "kind": "Person",

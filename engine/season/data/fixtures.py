@@ -693,7 +693,6 @@ DEFAULT_FIXTURES = Fixtures(
     # [JUSTIFIED: engine/season/hole_register.yaml H-80 -- a computed act cannot declare its OPERANDS, so this is the instrument's declared stand-in, swept, and the row says so]
     record_stages_default=3,
     record_stage_term=1,
-    budget_leg_penalty=1,
     # `H-94`, `W-C`. THE TWO OPERANDS §54 ITEM 7'S FORMULA NAMES AND THE DESIGN NEVER SUPPLIES.
     # `stores(hearth(giver), kind) >= amount`: `hearth(giver)` is the actor's own live `contain`
     # Tenure and `to` is the question's referent, so both are DERIVED person-side -- but `kind`
@@ -873,9 +872,9 @@ DEFAULT_FIXTURES = Fixtures(
     # [JUSTIFIED: engine/season/hole_register.yaml H-1704 -- `site: Fixtures site_band_pool_scale`, graded `assumption`]
     site_band_pool_scale=1.0,
     # B12a.16 (`07_SE_kernel_repairs` D, `H-327`): ARRIVING TEACHES THE TRAVELLER THE PLACE. B98.25 FLIPPED IT to `on` (a declared HASH MOVER). `off` is THE CONTROL, the arm
-    # the flip came from: MATTER's `travel.ended` write carries nothing, as before the item. `on` (SHIPPED): it carries `loop/matter.py::_arrival_report` -- the stores of the rung he now stands in (`stores:<default_store_kind>`, as `_stock_report`
-    # builds it) and its holder (`held_by`, through `world_q.governing_hold`) -- which WITNESS deposits to the write's witnesses, the traveller among them. An arm outside
-    # `rosters.yaml: arrival_reports` is refused at the barrier. No source names a setter or a calibration: the flip was B98's. Revert: `off`. Injection site: this line.
+    # the flip came from: the arrival's Event carries nothing of the place. `on` (SHIPPED): it carries (`loop/effects_migration.py::arrived`) the stores of the rung he now stands in (`stores:<default_store_kind>`)
+    # and its holder (`held_by`, through `world_q.governing_hold`) -- which WITNESS deposits to the Event's witnesses, the traveller among them. An arm outside
+    # `rosters.yaml: arrival_reports` is refused at the arrival. No source names a setter or a calibration: the flip was B98's. Revert: `off`. Injection site: this line.
     # [JUSTIFIED: engine/season/hole_register.yaml H-525 -- `site: Fixtures arrival_report`, graded `assumption`; the source ships the arm `off` and names neither a setter nor a reading that flips it, so it is injected at the control and swept off / on]
     arrival_report="on",               # `H-525`, swept off (control) / on (SHIPPED, B98.25's flip)
     # B12a.51 (`07_SE_ground_and_granaries` §4 (b), CP-T08-02): WHICH PRODUCING SITES A SETTLEMENT IS ENDOWED WITH at the world's making
@@ -2167,11 +2166,11 @@ DEFAULT_FIXTURES = Fixtures(
     # [ASSUMPTION; Jordan to correct; revert: `0`. ADM proposes 1 and no document derives it, so the proposed value is the sweep's middle point and (B24.37) the shipped one.]
     # [JUSTIFIED: engine/season/hole_register.yaml H-668 -- `site: Fixtures first_heard_ob`, graded `assumption`; ADM proposes 1 and no document derives it, so it is injected at 1 and swept 0 / 1 / 2]
     first_heard_ob=1,                 # `H-668`, swept 0 (control) / 1 (ADM's proposed value, SHIPPED) / 2
-    # v12 B12b.02 (CP-T10-01). THE SCENE POINTS A JOURNEY COSTS, PER UNIT OF ROUTE COST: `world_q.route` returns the cost of the cheapest path over the
-    # settlement graph (each edge the matrix's price for the ground of the settlement it enters), and a journey's leg points are
-    # `max(1, ceil(cost / leg_unit))` (`world_q.leg_points`). `geography.leg_price` (B12b.04) reads it, handed to the chooser by `boot/chooser.py`, while `route_pricing` is `on`; a positive number.
-    # [ASSUMPTION; medium; Jordan to correct; revert: none needed while nothing reads it -- it sizes S-001 -> S-013 at 4 points at 2.0]
-    # [JUSTIFIED: v12 B12b.02 (CP-T10-01) -- no document gives how much route cost is one scene point, so it is injected and swept 1 / 2 (SHIPPED) / 4; the card proposes 2.0]
+    # v12 B12b.02 (CP-T10-01). THE ROUTE COST ONE LEG COVERS: `world_q.route` returns the cost of the cheapest path over the
+    # settlement graph (each edge the matrix's price for the ground of the settlement it enters), and a journey's legs are
+    # `max(1, ceil(cost / leg_unit))` (`geography.leg_points_of`), each some days (below); a positive number.
+    # [ASSUMPTION; medium; Jordan to correct]
+    # [JUSTIFIED: v12 B12b.02 (CP-T10-01) -- no document gives how much route cost is one leg, so it is injected and swept 1 / 2 (SHIPPED) / 4; the card proposes 2.0]
     leg_unit=2.0,                     # B12b.02, swept 1.0 / 2.0 (the card's, SHIPPED) / 4.0
     # M.B3 (v17 DAYS-DATA/2): THE DAYS ONE LEG OF A ROAD TAKES, by who travels (`geography.days_between`). A letter goes at a rider's pace. Read first by the season in days (M.D1).
     # [ASSUMPTION; Jordan to correct]
@@ -2181,12 +2180,6 @@ DEFAULT_FIXTURES = Fixtures(
     days_per_leg_rider=3,             # `H-2337`, swept 2 / 3 (SHIPPED) / 5
     # [JUSTIFIED: engine/season/hole_register.yaml H-2338 -- the card gives 10 days a leg for an army, so it is injected and swept 7 / 10 (SHIPPED) / 14]
     days_per_leg_army=10,             # `H-2338`, swept 7 / 10 (SHIPPED) / 14
-    # v12 B12b.02 (CP-T10-01). WHETHER A JOURNEY IS PRICED BY ITS ROUTE: `off` (SHIPPED, the control) prices nothing -- the chooser charges a journey one point and every
-    # hash is what it was; `on` is the arm B12b.04 (the chooser's price: `days_taken` charges a day a point) and B12b.10 build behind. The same-place rule ships on both arms. The on-arm default does not flip here: B98 sets it.
-    # A value but `off` and `on` is refused where shipped and where swept (`CLOSED_ARMS`).
-    # [ASSUMPTION; medium; Jordan to correct; revert: `off`]
-    # [JUSTIFIED: v12 B12b.02 (CP-T10-01) -- the card ships route pricing off and rules no flip, so both arms are declared and swept off (the control, SHIPPED) / on]
-    route_pricing="off",              # B12b.02, swept off (control, SHIPPED) / on
     # B12c.04 (`14_VERBS_MATERIAL_A` §2 row 2; OBS §2 member 22's fixture). WHAT ONE PRESENCE WATCHING AN ACT WEIGHS AGAINST IT, in obstacle: the term `watch` is `watch_step x` the count the row reads
     # (the presence at the act's place less the actor, or the sworn weight there where the row says `guard`; `sigma.py::_watch_term`). `0` is the CONTROL; 0.5 is SHIPPED (B98.46, D2: kept and on). `sabotage` (B12c.08) names the raw, so a guarded rung weighs
     # against it; the 3-seed two-season tallies are equal with it on.
@@ -2294,27 +2287,6 @@ DEFAULT_FIXTURES = Fixtures(
     # [ASSUMPTION; medium; Jordan to correct; revert: `off`]
     # [JUSTIFIED: engine/season/hole_register.yaml H-551 -- `site: Fixtures labour_mode`, graded `assumption`; the card shipped the arm `off`; Jordan's direction (the B12c premise check: `off` let a harbour with nobody at it yield in full) ships it `on`, the control `off` stays swept]
     labour_mode="on",                 # `H-551`, swept on (SHIPPED) / off (the control: yield as before the hands counted) / on with every `site_crew` 0
-    # B12b.08 (`16_PESSIMIST_WR_A_the_road_is_drawn` edit 1). WHETHER A JOURNEY THAT CROSSES A BORDER TAKES ONE DRAW ON HOW THE TRAVELLER ARRIVES: `off` (SHIPPED, the control)
-    # draws nothing and every hash is what it was; `on` is the arm B12b.09 to .11 build behind (`world_q.road_input`, `_relocate`'s legs, the travel pass); B12b.12 calibrates the three
-    # numbers below and flips it. A value but `off` and `on` is refused where shipped and where swept (`CLOSED_ARMS`).
-    # [ASSUMPTION; medium; Jordan to correct; revert: `off`]
-    # [JUSTIFIED: engine/season/hole_register.yaml H-541 -- `site: Fixtures road_hazard`, graded `assumption`; the source ships the arm off and swept off / on]
-    road_hazard="off",                # `H-541`, swept off (control, SHIPPED) / on
-    # THE DIFFICULTY OF A ROAD BEFORE ITS HOSTILE TERMS: a level of `rosters.yaml: difficulty_levels`, sized by `difficulty_ob` (A-5/A-6/A-7's joint calibration, not 2). Read by `road_input` only with
-    # `road_hazard` on. `routine` is a placeholder until B12b.12 calibrates it.
-    # [ASSUMPTION; medium; Jordan to correct; revert: `road_hazard = off`] [CALIBRATE: the road's level, joint with `road_step_ob` and the pool, B12b.12]
-    # [JUSTIFIED: engine/season/hole_register.yaml H-542 -- `site: Fixtures road_base`, graded `assumption`; the source names a level and no document sizes it]
-    road_base="routine",              # `H-542`, swept routine (placeholder, SHIPPED) / plain / demanding
-    # THE OBSTACLE ONE HOSTILE TERM ADDS TO THE ROAD (a crossed border, a crossed territory whose season draw landed Failure, a crossed territory where a field was fought this tick or the last): a
-    # declared float (A-29). Read by `road_input` only with `road_hazard` on; 1 is a placeholder until B12b.12 calibrates it.
-    # [ASSUMPTION; medium; Jordan to correct; revert: `road_hazard = off`] [CALIBRATE: the step, joint with `road_base` and the pool, B12b.12]
-    # [JUSTIFIED: engine/season/hole_register.yaml H-543 -- `site: Fixtures road_step_ob`, graded `assumption`; the source names the term and no document sizes it]
-    road_step_ob=1,                   # `H-543`, swept 0.5 / 1 (placeholder, SHIPPED) / 2
-    # THE BODY A ROAD TAKES OFF A TRAVELLER THE DRAW LANDS ON: one body band is 300 wide at `band_floors.body`, so 100 is a third of a band, as `body_step` is a tenth of the scale.
-    # Read by the travel pass (B12b.11) only with `road_hazard` on.
-    # [ASSUMPTION; medium; Jordan to correct; revert: `road_hazard = off`]
-    # [JUSTIFIED: engine/season/hole_register.yaml H-544 -- `site: Fixtures road_step`, graded `assumption`; the source gives 100, a third of one body band]
-    road_step=100,                    # `H-544`, swept 50 / 100 (the source's, SHIPPED) / 150
     # v12 B21d.02 (CR-89 commit (1)): THE CLOCKS' BANDS, one threshold each, named by `rosters.yaml: tables.clocks` (a band's `at`) and checked against
     # its clock's range by `rosters.check_clock_bands` from `load()` below. A clock at or above a band is IN it; nothing reads a band at B21d.02 (the
     # triggers are B21d.06's, each shipped off), so these move no run. The archived values, `[ASSUMPTION; medium; Jordan to correct]`.
@@ -2425,12 +2397,6 @@ DEFAULT_FIXTURES = Fixtures(
 EVIDENCE_ARMS = ("ledger", "case_file")
 _, CASE_FILE_ARM = EVIDENCE_ARMS      # the arm a reader names, so it spells no literal (the unpacking refuses a third)
 #: The fixtures whose value is a closed arm set, refused where it is shipped (`load`) and where it is swept (`Fixtures.sweep`). The readers name the arm by this tuple's member (`sigma.py::_filed_case`, `_exhibits_of`), never by a literal.
-#: B12b.02: `route_pricing`'s two arms, the control first (`off` prices no journey; `on` reads `world_q.route`).
-ROUTE_PRICING_ARMS = ("off", "on")
-_, ROUTE_PRICING_ON = ROUTE_PRICING_ARMS
-#: B12b.08: `road_hazard`'s two arms, the control first (`off` draws no journey; `on` is the road's draw, B12b.09 to .12).
-ROAD_HAZARD_ARMS = ("off", "on")
-_, ROAD_HAZARD_ON = ROAD_HAZARD_ARMS
 #: B12b.35: `hunger_loss`'s two arms, the control first (`per_cohort` is the body step times the units short, however heavy the cohort; `per_head` divides it by the eater's weight, `modules/settlements/subsist.py`).
 HUNGER_LOSS_ARMS = ("per_cohort", "per_head")
 #: B25.06: `utter_content`'s two arms, the control first (`off` mints the defaults; `on` mints the act's `said` in its `mood`, `loop/effects_information.py::_eff_utter`).
@@ -2450,7 +2416,7 @@ PARLIAMENT_READINGS = ("bench", "body")
 TRAINING_ARMS = ("uniform", "ground")
 #: B22.23: `armies_at_build`'s three arms, the control first (`off` holds no army; `empty` mints each faction's army empty; `mustered`, shipped from B22.33, is `army_presets.install`'s whole preset army).
 ARMIES_AT_BUILD_ARMS = ("off", "empty", "mustered")
-CLOSED_ARMS = {"default_constitution": CONSTITUTION_ARMS, "evidence_from": EVIDENCE_ARMS, "route_pricing": ROUTE_PRICING_ARMS, "road_hazard": ROAD_HAZARD_ARMS, "hunger_loss": HUNGER_LOSS_ARMS, "labour_mode": LABOUR_ARMS, "utter_content": UTTER_CONTENT_ARMS,
+CLOSED_ARMS = {"default_constitution": CONSTITUTION_ARMS, "evidence_from": EVIDENCE_ARMS, "hunger_loss": HUNGER_LOSS_ARMS, "labour_mode": LABOUR_ARMS, "utter_content": UTTER_CONTENT_ARMS,
                "entry_draw": ENTRY_DRAW_ARMS, "parliament_reading": PARLIAMENT_READINGS, "training_mode": TRAINING_ARMS, "armies_at_build": ARMIES_AT_BUILD_ARMS}
 #: B12b.44 (CR-22, `H-11`): `subsistence_weight`'s x1 arm, THE CONTROL, as `DIFFICULTY_OB_CONTROL` is `H-424`'s. The shipped x5 is `rosters.yaml`'s row;
 #: a test whose scenario is sized at grain 2, salt 1 plants this through `DEFAULT_FIXTURES.sweep("subsistence_weight", SUBSISTENCE_X1)`.
@@ -2509,12 +2475,12 @@ def load() -> None:
     check_season_weather(DEFAULT_FIXTURES.get("season_factor_draw"), DEFAULT_FIXTURES.get("season_spell_draw"))
     unit = DEFAULT_FIXTURES.get("leg_unit")
     if isinstance(unit, bool) or not isinstance(unit, (int, float)) or not unit > 0:
-        raise Forbidden(f"`Fixtures leg_unit` is {unit!r}", "data/fixtures.py", needs="a positive number of route cost per scene point",
-                        law="B12b.02 (CP-T10-01) -- leg points are `ceil(cost / leg_unit)`; a unit of zero or less prices every journey at nothing or refuses it mid-season")
+        raise Forbidden(f"`Fixtures leg_unit` is {unit!r}", "data/fixtures.py", needs="a positive number of route cost per leg",
+                        law="B12b.02 (CP-T10-01) -- a road's legs are `ceil(cost / leg_unit)`; a unit of zero or less gives every journey none or refuses it mid-season")
     for name, arms in CLOSED_ARMS.items():
         if DEFAULT_FIXTURES.get(name) not in arms:
             raise Forbidden(f"`Fixtures {name}` is {DEFAULT_FIXTURES.get(name)!r}", "data/fixtures.py", needs=f"one of {list(arms)}",
-                            law="a closed arm: an unknown name would read the control silently (B24.21 for the ledger arms; B12b.04, .08, .35 for route_pricing, road_hazard, hunger_loss)")
+                            law="a closed arm: an unknown name would read the control silently (B24.21 for the ledger arms; B12b.35 for hunger_loss)")
     levels, sized = DIFFICULTY_LEVELS, tuple(DEFAULT_FIXTURES.get("difficulty_ob"))
     if sized != levels:
         raise Forbidden(f"`Fixtures difficulty_ob` sizes {list(sized)}, and `rosters.yaml: difficulty_levels` names {list(levels)}", "data/fixtures.py",
@@ -2537,12 +2503,6 @@ def load() -> None:
         raise Forbidden(f"`Fixtures surprise_level` is {DEFAULT_FIXTURES.get('surprise_level')!r}", "data/fixtures.py",
                         needs=f"None or a level of `sigma_leverage.LEVEL_SIGMA` {list(LEVEL_SIGMA)}",
                         law="B37.15 (H-1323) -- the opener's edge is a level the one level table names, never a sigma made up here")
-    road_ob, road_fall = DEFAULT_FIXTURES.get("road_step_ob"), DEFAULT_FIXTURES.get("road_step")
-    if (DEFAULT_FIXTURES.get("road_base") not in DIFFICULTY_LEVELS or isinstance(road_ob, bool) or not isinstance(road_ob, (int, float)) or road_ob < 0
-            or isinstance(road_fall, bool) or not isinstance(road_fall, int) or road_fall <= 0):
-        raise Forbidden(f"`Fixtures road_base` is {DEFAULT_FIXTURES.get('road_base')!r}, `road_step_ob` {road_ob!r}, `road_step` {road_fall!r}", "data/fixtures.py",
-                        needs=f"a level of `difficulty_levels` {list(DIFFICULTY_LEVELS)}, a number of obstacle that is not negative, and a body fall that is a positive whole number",
-                        law="B12b.08 (`16_PESSIMIST_WR_A` edit 1) -- the road's difficulty is a level the ladder names (A-29: the step a declared float), never a number made up here")
     kinds, stakes = set(roster("tenure_kinds")), set(DEFAULT_FIXTURES.get("stakes_ob"))
     verbs = stakes - kinds                 # B12c.13: a size keyed by a VERB that weighs a store taken (`requisition`), held to the `graded_tasks` roster
     if stakes - verbs != kinds or not verbs <= set(roster_map("graded_tasks", "values")):

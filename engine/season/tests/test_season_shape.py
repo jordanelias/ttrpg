@@ -1018,10 +1018,6 @@ def test_w5_budget_moves_with_the_persons_own_state_in_the_ruled_directions():
     assert decision.budget(p, v, k, fx) >= 1, "a dying person must still get one scene, not zero"
     p.body = was
 
-    # travel: a leg spent this season.
-    p.travel_leg = ["leg_a"]
-    assert decision.budget(p, v, k, fx) < base, "a travel leg did not lower the budget"
-
 
 def test_r4_the_l1_actor_identity_is_checked():
     """REV 4. `Act.actor` was a bare unchecked id, so `Act("x","the_church","excommunicate")`
@@ -2859,11 +2855,10 @@ def test_w5_every_new_assumption_rows_sweep_is_actually_executed():
     pp = next(iter(w.persons.values()))
     fx = w.fixtures
     pp.body = 0
-    pp.travel_leg = ["a"] * 20
     # The View length is arbitrary: the assertion is on `max(1, b)`, which is independent of
     # the View's length (the control pair that once shared this length was deleted by B43.01).
     # [JUSTIFIED: the floor assertion ignores the View's length]
-    assert decision.budget(pp, View(pp.id, [], 12), fx.get("scene_budget"), fx) == 1, (
+    assert decision.budget(pp, View(pp.id, [], 12), 1, fx) == 1, (
         "the floor of 1 never fires — `max(1, b)` is unreachable, so H-70's stated floor is "
         "declared and untested")
 

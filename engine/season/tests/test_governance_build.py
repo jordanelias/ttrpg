@@ -2900,8 +2900,13 @@ def test_24d_i_a_dwelling_is_silent_again_at_b0921(monkeypatch):
     assert not [c for p in w.persons.values() for c in p.ledger if c.subject in dw and _wear(c)], (
         "a person's ledger holds a wear claim about a dwelling: nothing should have deposited one at wear 0")
     ledger_of = {c.id: c for p in w.persons.values() for c in p.ledger}
+    # A claim pushed out of a full ledger since is read off the log: what its deposit came of, an act of `work`.
+    by_id = {e.id: e for e in w.log}
+    worked = {c.subject for e in w.log if e.kind == "claim.deposited" for c in e.changes for k in e.causes if k in by_id
+              for act in by_id[k].causes if act in w.acts and w.acts.get(act).verb == "work"}
     dwelling_qs = [q for q in qs if {q.about, *q.referents} & set(dw)
-                   and not (q.about in ledger_of and ledger_of[q.about].subject in dw and not _wear(ledger_of[q.about]))]
+                   and not (q.about in ledger_of and ledger_of[q.about].subject in dw and not _wear(ledger_of[q.about]))
+                   and q.about not in worked]
     assert not dwelling_qs, (
         f"a question names a dwelling ({len(dwelling_qs)}) other than by a claim a `work` deposited: wear at 0 writes none")
     # THE CONTROL KEEPS THE BUILT CAPACITY. A dwelling is also the room `migrate` reads (`world_q.capacity`, ED-SE-0051 and ED-SE-0055), so

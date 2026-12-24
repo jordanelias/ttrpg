@@ -1814,7 +1814,8 @@ def _eff_arrest(w: "World", a: "Act", res: "Resolution | None" = None) -> Change
     `data/verbs.py::_derive_openers_from_effects` reads `arrest` as a `detain` opener.
     G4 -- WHAT IT NAMES: the edge, which always moves (absent -> present)."""
     prisoner = _operand(a, "subject")
-    if prisoner not in w.persons or prisoner == a.actor or restrained(w, prisoner, DETAIN_KIND):
+    # v17 M.D1: nobody is met on a road: a man in no place is taken by no one.
+    if prisoner not in w.persons or prisoner == a.actor or restrained(w, prisoner, DETAIN_KIND) or place_of(w, prisoner) is None:
         return NO_CHANGE
     seat = _warrant_custody_seat(w, a.actor, prisoner, a.verb)
     if seat is None or not may_warrant(w, a.actor, a.via, prisoner):

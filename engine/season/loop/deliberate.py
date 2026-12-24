@@ -44,8 +44,8 @@ from copy import deepcopy
 from typing import Any, Callable, Optional
 from .. import decision
 from ..data.matrix import Step
-from ..data.rosters import ABSENT_PREDICATE, APPROACH_KINDS, HEAD_SEATS, JOURNEY_VERBS, SEASONS_OF_YEAR
-from ..data.days import LATER, MET, NO, REPLY, WORK, WROTE, YES, season_days, span, stretch_days, take_days
+from ..data.rosters import ABSENT_PREDICATE, APPROACH_KINDS, HEAD_SEATS, SEASONS_OF_YEAR
+from ..data.days import LATER, MET, NO, REPLY, ROAD, WORK, WROTE, YES, season_days, span, stretch_days, take_days
 from ..data.verbs import VERB_TABLE, act_key, opportunity_key, refusal_key
 from ..decision import aggregate_questions
 from ..gaps import Forbidden, Ungraded
@@ -102,6 +102,8 @@ def deliberate(self, choose: Callable[..., list[Act]], question: Any,
     # and the permutation falsifier varies it (`tests/test_rem31_grid_suspension.py`: the `Scene` set and the
     # season hash identical under a shuffle, PLAYABLE on and off; a callback writing shared state reds it).
     for p in deliberation_order(w):
+        if p.under_way is not None and p.under_way.place is None:
+            continue                            # v17 M.D1: he is on the road: he is asked again when it is done
         s = sense(p, w)                         # a Sensation, per S26's signature
         # §F1 / `H-04`. The four question sources are computed at the barrier, from the loop's own
         # output.
@@ -269,16 +271,17 @@ def deliberate(self, choose: Callable[..., list[Act]], question: Any,
         produced = []
         day, held = b.day, b.held               # counted along `open_days`, whose first is `free`
         for n_kept, sc in enumerate(scenes):
+            leaves = any(a.form == ROAD for a in sc.acts)
             work = any(a.form == WORK for a in sc.acts)
             at, then, holds = take_days(day, held, sc.days, WORK if work else "", all(reached[id(a)].beside for a in sc.acts))
-            if sc.days and (at > b.last or (not work and at + sc.days - 1 > b.end)):
+            if sc.days and (at > b.last or (not (work or leaves) and at + sc.days - 1 > b.end)):
                 continue
             day, held, n = then, holds, at - free
             sc.day = open_days[n] if at <= b.last else last
             if self.lap:
                 _qualify_by_day(sc, n_kept, w)
             if sc.days:
-                spread[sc.id] = (sc.day,) if work else tuple(open_days[n:n + sc.days])       # work holds him past its first day and gives none away: those may be asked of him
+                spread[sc.id] = (sc.day,) if work or leaves else tuple(open_days[n:n + sc.days])       # work holds him past its first day and gives none away: those may be asked of him; a road takes its own (`Person.under_way`)
                 self._busy.setdefault(p.id, set()).update(spread[sc.id])
             for form, n in sc.spends.items():
                 self._spent[p.id, form] = self._spent.get((p.id, form), 0) + n     # `SeasonDriver.season` gives it back where the rules turned the scene away (X2)
@@ -296,6 +299,8 @@ def deliberate(self, choose: Callable[..., list[Act]], question: Any,
                 a.scene = sc.id
                 a.day = sc.day
                 produced.append(a)
+            if leaves:
+                break                           # what is at the far end he does not know yet: nothing follows a journey in the stretch
         for a in produced:
             # L1 -- THE PERSON IS THE ONLY ACTOR. `Act.actor` is a bare id, so without this check
             # `Act("x", "the_church", "excommunicate")` would reach `resolve` intact and A6's and F3's
@@ -323,7 +328,7 @@ def _settle_approaches(self, scenes: dict, spread: dict, deciders: dict, promise
     w = self.w
     leaves: dict = {}                       # person -> the first day of this stretch they set out on: they cannot be met here after it, and can go to nobody here
     for sc in scenes.values():
-        if any(a.verb in JOURNEY_VERBS for a in sc.acts):
+        if any(a.form == ROAD for a in sc.acts):
             leaves[sc.actor] = min(sc.day, leaves.get(sc.actor, sc.day))
     approach: dict = {}                     # lead act id -> (its Scene, whom it asks)
     for sc in scenes.values():

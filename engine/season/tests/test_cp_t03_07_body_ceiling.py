@@ -210,9 +210,6 @@ _BODY_WRITES = {
     # sets the `after` `matter` handed it -- the subsistence fall (`fall.body_after`, a loss) and the fed body's mend (`body_mend`,
     # `min(max(body, body_ceiling), ...)`, a raise to the ceiling), so `matter` must read `body_ceiling`.
     'lambda: setattr(person, "body", after),': "relays",
-    # `loop/matter.py`'s road fall (B12b.11, a Failure on the road): `max(0, was - road_step)`, a LOWERING write -- it can only hold
-    # or lower a body.
-    'lambda traveller=traveller, after=max(0, was - road_step): setattr(traveller, "body", after),': "lowers",
     # `loop/effects_economy.py::_eff_riot` (B38.84), a Failure: the rioter's own body lowered to the next `band_floors.body` floor BENEATH it
     # (`after = max(f for f in floors if f < p.body)`, no write where none lies beneath), so it can only lower a body.
     "p.body = after": "lowers",

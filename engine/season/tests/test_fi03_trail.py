@@ -72,7 +72,7 @@ from ..state.attribution import actor_of, anchor_of, live_cover
 from ..state.carriers import Act, Claim, Event, Proposition, Site, Tenure, View
 from ._closure_scan import branches_on_ids, game_code
 from ._fresh_process import probe
-from ..harness.scenarios import (ABOUT, COVER, FAC, FORGE_ID, FORGER, INVESTIGATOR, conceal_forger, hear as _hear, step,
+from ..harness.scenarios import (ABOUT, COVER, FAC, FORGE_ID, FORGER, INVESTIGATOR, conceal_forger, hear as _hear, step, walk,
                                  trail_world)
 
 from ._seat_at_success import give_at_success  # noqa: F401  (the fixture; its reason is in its module)
@@ -882,11 +882,11 @@ def sabotaged_site():
     w = tiny()
     w.sites["site_x"] = Site("site_x", "D", "ruin", condition=500)
     d = SeasonDriver(w)
-    assert [e.kind for e in step(w, d, Act(id="sab_mv", actor=FORGER, verb="move", payload={"to": "D"}))] == ["travel.moved"]
+    assert [e.kind for e in walk(w, d, Act(id="sab_mv", actor=FORGER, verb="move", payload={"to": "D"}))] == ["travel.moved"]
     assert [e.kind for e in step(w, d, Act(id="sab", actor=FORGER, verb="sabotage", payload={"site": "site_x"}))] == [
         "site.damaged"]
     w.tick += 1
-    assert [e.kind for e in step(w, d, Act(id="fnd_mv", actor=INVESTIGATOR, verb="move", payload={"to": "D"}))] == [
+    assert [e.kind for e in walk(w, d, Act(id="fnd_mv", actor=INVESTIGATOR, verb="move", payload={"to": "D"}))] == [
         "travel.moved"]
     return w, d
 
@@ -936,7 +936,7 @@ def surveil_forging_place(n, at="Hh"):
     walks to `at` if he is not there and `surveil`s it as act id `n`: `(w, finding Event)`."""
     w, d, _ = trail_world()
     if at != "S":
-        assert [e.kind for e in step(w, d, Act(id="sv_mv", actor=INVESTIGATOR, verb="move", payload={"to": at}))] == ["travel.moved"]
+        assert [e.kind for e in walk(w, d, Act(id="sv_mv", actor=INVESTIGATOR, verb="move", payload={"to": at}))] == ["travel.moved"]
     e = step(w, d, Act(id=f"sv_{n}", actor=INVESTIGATOR, verb="surveil", payload={"subject": at}))[0]     # B26.15: a Failure also emits `watcher.seen`
     return w, e
 

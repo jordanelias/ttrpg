@@ -137,7 +137,7 @@ def test_in09_each_row_is_typed_resolvable_classed_and_emission_only(verb):
     # `travel.ordered` beside its answer; B25.16 (S2B §2): `construe` writes the reader's own reading (`_eff_construe`, a Proposition) at the bands
     # where it takes; `evade / defy` stays emission-only, with no effect the fold never calls.
     if verb == "comply":
-        assert row.writes == ("Person.travel_leg", "Tenure.until", "Tenure.since") and verb in EFFECTS
+        assert row.writes == ("Person.under_way", "Tenure.until", "Tenure.since") and verb in EFFECTS
     elif verb == "construe":
         assert row.writes == ("Proposition.exists",) and verb in EFFECTS
     else:

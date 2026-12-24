@@ -32,7 +32,8 @@ from engine.dice_engine import sigma_leverage as _sigma_leverage     # B15.06: `
 from engine.dice_engine.fmath import ltr_sum
 
 from ..data import geography as geo_data                    # B12b.02: `route`'s settlement graph and its pure shortest path
-from ..data.days import LETTERS, MET, Reach, day_from, span                      # v17 M.C: `reach_query`
+from ..data.rosters import JOURNEY_VERBS
+from ..data.days import LETTERS, MET, OWN, ROAD, Reach, day_from, span                      # v17 M.C: `reach_query`
 from ..data.verbs import aimed_at, reach_of
 from ..data.arrangements import ARRANGEMENTS, in_form      # B24p.16: `proceeding_row`
 from ..data.arrangements import CONTEXT, own_authority   # B51.01: `constitution_in_force`'s rows and the authority each is of
@@ -156,7 +157,7 @@ from ..trace_log import TRACE
 # v9 IN-07 E1: the `settlements` module's records (the one host leaf a module imports) and the
 # role-string resolver its entries are reached through. Neither pulls in module code at import.
 from .inputs import (ArmyCommand, ArmyOptionsQuery, Beat, Cond, DrawRecord, DrawRow, Eater, FabricInput, FortInput, HousingInput, LarderInput, Point,
-                     ProduceInput, RoadInput, Sitting, SpellInput, SubsistInput, Under, is_dismissed, is_excluded, is_failed, is_filed, is_first, is_voided, written)
+                     ProduceInput, Sitting, SpellInput, SubsistInput, Under, is_dismissed, is_excluded, is_failed, is_filed, is_first, is_voided, written)
 from ..data.fixtures import ENTRY_DRAW_ON, LABOUR_OFF, PARLIAMENT_READINGS, SITE_YIELD, check_season_weather
 from engine.substrate import combat_kit as _combat_kit, composition, troops as _troops
 
@@ -1725,8 +1726,7 @@ def event_place(w: World, e, homes: Optional[dict] = None) -> Optional[str]:
     The limb places every ACTORLESS Event anchored on a person removed in that Event's own tick, so
     at MATTER also the same dying cohort's `body.changed` and its tier-3 `condition.band_crossed`
     (reachable only at `body_step > 0`, unmeasured; H-206), and an actorless MATTER Event about a
-    person killed at RESOLVE later in the same tick, e.g. `travel.ended` (`loop/matter.py`'s travel
-    pass), which is reachable at shipped defaults and unmeasured (H-206)."""
+    person killed at RESOLVE later in the same tick (H-206)."""
     # AN ACT-CAUSED EVENT IS PLACED WHERE ITS ACTOR STOOD, NOT WHERE ITS ANCHOR IS.
     # A cover's anchor is the cover's id, and `place_of` of a Record is its LIVE holder's place
     # (or, once the holder's hold closed, `Record.rung` -- the actor's own id for a computed
@@ -1742,6 +1742,9 @@ def event_place(w: World, e, homes: Optional[dict] = None) -> Optional[str]:
     if a is not None:
         here = place_of(w, a.actor, homes)
         if here is None and any(c.subject == a.actor for c in e.changes):
+            u = getattr(w.persons.get(a.actor), "under_way", None)
+            if u is not None and u.act.id == a.id:               # v17 M.D1: read as he sets out, before the day is kept: he was where he left
+                return u.origin
             return w.departed_from(a.actor, e.emitted_at)     # the act's own receipt on a felled actor
         return here
     here = place_of(w, who, homes)
@@ -1948,7 +1951,7 @@ def season_spell(w: World, territory: Optional[str] = None, tick: Optional[int] 
 def season_band_of(w: World, territory: Optional[str] = None, tick: Optional[int] = None) -> Optional[str]:
     """B12b.09 (`16_PESSIMIST_WR_A` edit 4): THE BAND THIS TICK'S SEASON DRAW LANDED IN OVER `territory` -- `"Overwhelming"`, `"Success"`, `"Partial"` or
     `"Failure"`, the key of `season_band_factors` -- or `None` with `season_factor_draw` at `()` (the control: nothing is drawn). THE ONE OWNER of the
-    draw `season_factor_of` reads its band factor by, and the one `road_input` asks "did this territory's season land Failure". The draw is keyed
+    draw `season_factor_of` reads its band factor by. The draw is keyed
     `(world_seed, tick, territory, "season_factor")`, so asking twice agrees and no ordinal moves. Refuses a swept arm that is no year, as `season_factor_of` did. `tick` (default `w.tick`) recomputes a
     PAST season's draw from its key (B21s.01): nothing is recorded during the run, so a reading after it asks again."""
     at = w.tick if tick is None else tick
@@ -3425,8 +3428,8 @@ ENTRY_HOLDER = "holder"
 ENTRY_AGGRESSION_BANDS = frozenset((DEGREE_LABEL[Degree.OVERWHELMING], DEGREE_LABEL[Degree.SUCCESS]))
 #: The Event kinds `entry_reading` reads: the arrival (the last of `march`'s `Unopposed` kinds) and the won field (the first of its `Won` kinds).
 _MARCH_ENTRY_KINDS = frozenset((VERB_TABLE["march"].emits_at(UNOPPOSED)[-1], VERB_TABLE["march"].emits_at(WON)[0]))
-#: F2: the kind an armed `move`'s arrival is read at (`move`'s `Success` kind, the one every arriving band shares), and every kind `entry_reading` looks at.
-_MOVE_ARRIVAL = VERB_TABLE["move"].emits_at(DEGREE_LABEL[Degree.SUCCESS])[0]
+#: F2: the kind an armed `move`'s arrival is read at (the last of `move`'s `Success` kinds, the one every band shares), and every kind `entry_reading` looks at.
+_MOVE_ARRIVAL = VERB_TABLE["move"].emits_at(DEGREE_LABEL[Degree.SUCCESS])[-1]
 _ENTRY_EVENT_KINDS = _MARCH_ENTRY_KINDS | {_MOVE_ARRIVAL}
 
 
@@ -4036,9 +4039,15 @@ def enclosing_territory(w: World, rung_id: Optional[str]) -> Optional[str]:
     return None
 
 
+def _town(w: World, rung_id: Optional[str]) -> Optional[str]:
+    """The settlement geography id at or above a rung, `None` for one in no settlement on the map and for no rung."""
+    by_rung = geo_data.settlement_by_rung(geo_data.geography())
+    return next((by_rung[r] for r in ancestry(w, rung_id) if r in by_rung), None)
+
+
 def route(w: World, a: str, b: str) -> Optional[tuple]:
     """B12b.02 (CP-T10-01): THE ROUTE FROM RUNG `a` TO RUNG `b`, `(path, cost)`, or `None` where the journey is blocked. THE ONE OWNER of a
-    journey's path and price (the computation is `data/geography.py::route_over`, which `leg_price` calls too); nothing in the loop calls it.
+    journey's path and price (the computation is `data/geography.py::route_over`).
 
     A rung's NODE is the settlement at or above it (`ancestry`, the one walk: the rung itself if it is a settlement, a hearth or Site
     below one reads that settlement). `path` is the tuple of settlement RUNG ids from `a`'s node to `b`'s, both included. Each step
@@ -4047,103 +4056,29 @@ def route(w: World, a: str, b: str) -> Optional[tuple]:
     the point), summed by `data/geography.py::shortest_path` (ties by sorted ids, so the path is deterministic). A settlement
     whose ground costs the matrix's `mountain` entry may not be entered: where `b` cannot be reached without entering one the answer is
     `None` and the journey is `travel.blocked`, as a border is. A rung with no settlement at or above it (a territory, a duchy, the
-    realm) and a journey inside one settlement cost the FLOOR, `((), 0.0)`, which `leg_points` prices at its minimum of 1.
+    realm) and a journey inside one settlement have no road to go by, `((), 0.0)`.
     `None` too where a node has no edge in the graph. Read-only; traces nothing."""
     geo = geo_data.geography()
-    by_rung = geo_data.settlement_by_rung(geo)
-
-    def node(rung_id: str) -> Optional[str]:
-        return next((by_rung[r] for r in ancestry(w, rung_id) if r in by_rung), None)
-
-    na, nb = node(a), node(b)
+    na, nb = _town(w, a), _town(w, b)
     if na is None or nb is None or na == nb:
         return ((), 0.0)
-    found = geo_data.route_over(na, nb, geo)        # the one owner of the path and its price (`leg_price` calls it too)
+    found = geo_data.route_over(na, nb, geo)        # the one owner of the path and its price
     if found is None:
         return None
     path, cost = found
     return tuple(settlement_rung_id(s) for s in path), cost
 
 
-def leg_points(w: World, a: str, b: str) -> Optional[int]:
-    """B12b.02: THE SCENE POINTS A JOURNEY FROM `a` TO `b` COSTS, `max(1, ceil(cost / leg_unit))` over `route`'s cost, or `None` where
-    `route` is blocked. `leg_unit` is the fixture. The floor is 1 point: a journey inside one settlement, or at a rung above settlement kind,
-    still costs a leg."""
-    found = route(w, a, b)
-    if found is None:
-        return None
-    return geo_data.leg_points_of(found[1], w.fixtures.get("leg_unit"))
-
-
-#: The Events a fought field leaves that put war on a road (`16_PESSIMIST_WR_A`: "`field.lost` / `field.won` placed there"); a `field.drawn` is no war on it.
-ROAD_WAR_KINDS = ("field.won", "field.lost")
-
-
-def _last_journey(w: World, pid: str) -> Optional[tuple]:
-    """`(origin, dest)` OF `pid`'S LAST JOURNEY, off his `contain` edges: the live edge's object is where he arrived (`_relocate` re-homes him at the act) and the
-    latest edge closed at or before it is where he set out from. `None` where he has no live edge or none before it (a leg a probe laid by hand): a journey with
-    no known start crossed no border anyone can name."""
-    edges = edges_of(w, "contain", pid)
-    live = [t for t in edges if t.until is None]
-    if not live:
-        return None
-    arrived = live[-1]
-    left = [t for t in edges if t.until is not None and t.until <= arrived.since]
-    return (left[-1].object, arrived.object) if left else None
-
-
-def _war_territories(w: World) -> frozenset:
-    """THE TERRITORIES A FIELD WAS FOUGHT IN THIS TICK OR THE LAST: the territory enclosing where each `ROAD_WAR_KINDS` Event was placed (`event_place`).
-    `w.log` is monotone in `emitted_at`, so the walk stops at the first Event older than the tick before this one."""
-    out = set()
-    for e in reversed(w.log):
-        if e.emitted_at < w.tick - 1:
-            break
-        if e.kind in ROAD_WAR_KINDS:
-            territory = enclosing_territory(w, event_place(w, e))
-            if territory is not None:
-                out.add(territory)
-    return frozenset(out)
-
-
-def road_input(w: World, faculty) -> RoadInput:
-    """B12b.09 (`16_PESSIMIST_WR_A` edit 4, CP-T10-02): WHO IS ON THE ROAD AND THEIR ODDS -- one `(pid, pool, obstacle, draw_key)` for each person holding a `travel_leg`
-    whose last journey crossed a border, in `pid` order. Nothing in the loop calls it while `road_hazard` is `off`; a read, storing nothing.
-
-    THE JOURNEY is `_last_journey`'s, read through `route`: the settlements it passes, each under its `enclosing_territory`; the territories it ENTERED
-    (every one but the origin's own) are the ones it CROSSED. A journey that crossed none (inside one settlement, inside one territory, blocked, or with no known
-    start) draws nothing and is in the input of nobody: a journey of no border has no hazard.
-    POOL: `faculty(w, person, "move")`, handed in by the caller (MATTER; `seam/wrappers/pool.py::faculty` imports this module, so it is not imported here), the one owner of a person's pool for a verb, so a skill a designer attaches to `move` is read here
-    with no edit. OBSTACLE, a declared float (A-29): the difficulty `road_base` names (`difficulty_ob`, the even line against nobody opposite) plus `road_step_ob`
-    for each of three hostile terms -- the journey's distance (`leg_points_of`, the one price `leg_price` shows the chooser), each crossed territory whose
-    season draw this tick landed Failure (`season_band_of`; none at the weather arm's control), and each crossed territory a field was fought in this tick or the
-    last (`_war_territories`). DRAW KEY: `(world_seed, tick, pid, "road:<leg index>")`, the index of his last leg, through the one keyed-draw owner (A-30)."""
-    fx = w.fixtures
-    base, step, unit = float(fx.get("difficulty_ob")[fx.get("road_base")]), fx.get("road_step_ob"), fx.get("leg_unit")
-    failure = DEGREE_LABEL[Degree.FAILURE]
-    keyed = draw_factory(w.world_seed, lambda: w.tick)
-    war = None                                      # read once, and only for a person who has a journey to price
-    rows = []
-    for pid in sorted(w.persons):
-        person = w.persons[pid]
-        journey = _last_journey(w, pid) if person.travel_leg else None
-        found = route(w, *journey) if journey is not None else None
-        if not found or not found[0]:
-            continue
-        own = enclosing_territory(w, journey[0])
-        crossed = []
-        for rung_id in found[0]:
-            territory = enclosing_territory(w, rung_id)
-            if territory is not None and territory != own and territory not in crossed:
-                crossed.append(territory)
-        if not crossed:
-            continue
-        war = _war_territories(w) if war is None else war
-        steps = (geo_data.leg_points_of(found[1], unit)
-                 + sum(1 for t in crossed if season_band_of(w, t) == failure)
-                 + sum(1 for t in crossed if t in war))
-        rows.append((pid, faculty(w, person, "move"), base + steps * step, keyed(pid, f"road:{len(person.travel_leg) - 1}").key))
-    return RoadInput(tuple(rows))
+def road_days(w: World, a: Optional[str], b: str, kind: str = "traveller") -> Optional[int]:
+    """v17 M.D1: THE DAYS OF THE ROAD FROM RUNG `a` TO RUNG `b` for `kind` (`data/geography.py::days_between`, between the settlements they are in): 0 inside one settlement and
+    `None` where the road is blocked. A rung in no settlement on the map (a territory, a hand-built place), and no place at all, read one leg. A hearth is its settlement."""
+    here, there = settlement_at(w, a), settlement_at(w, b)
+    if a == b or (here is not None and here == there):
+        return 0
+    na, nb = _town(w, a), _town(w, b)
+    if na is None or nb is None:
+        return w.fixtures.get(f"days_per_leg_{kind}")
+    return geo_data.days_between(na, nb, kind, fixtures=w.fixtures)
 
 
 def closed_uses(w: World, rung_id: str) -> dict:
@@ -4785,12 +4720,31 @@ def letters_sent(w: World) -> dict:
     return {(a.actor, other_party(w, a.verb, a.payload), subject_of(a)): n for n, a in enumerate(w.acts) if a.form in LETTERS}
 
 
+def _bound_for(w: World, p: Person, verb: str, payload: Any) -> Optional[str]:
+    """v17 M.D1: where an act of `p`'s would take him: the place a journey names, or the one an order to him names that he would obey (`order_destination`); `None` for any other act."""
+    named = payload if isinstance(payload, dict) else {}
+    if verb in JOURNEY_VERBS:
+        return None if restrained(w, p.id, DETAIN_KIND) else named.get("to") or named.get("subject")
+    return ordered_to(w, p.id, named.get("subject")) if verb == "comply" else None
+
+
+def ordered_to(w: World, pid: str, rid) -> Optional[str]:
+    """v17 M.D1: where the order `rid` sends `pid` if he obeys it, `None` where it sends him nowhere: it names no place, it is not addressed to him, he is there, or he cannot go: in custody, a rung only an
+    army is placed at, or one the §10 ladder will not seat him in. `loop/effects_migration.py::_eff_comply` sends him there."""
+    dest = order_destination(w, rid)
+    if (dest is None or not addressed_to(w.records[rid].subject_matter, pid) or restrained(w, pid, DETAIN_KIND) or arrival_only(w, dest)
+            or dest == place_of(w, pid) or not w.contain_ascends(pid, dest)):
+        return None
+    return dest
+
+
 def reach_query(w: World, p: Person, letters: dict) -> Callable:
     """v17 M.C: `reach(verb, payload, via) -> Reach`, HOW AN ACT OF `p`'S WOULD REACH TODAY: the world's half of `data/verbs.py::reach_of` (the row's half), bound to him. It answers
     where the other party stands (in the settlement he stands in, or not; a thing with no place, a Proposition, is reached in writing unless it is only spoken), whether they are
     under him (`under`), and whether this is his first reply to them: a piece about a matter (the act's subject) on which they wrote to him and he has not written back since (X5: a
     reply answers what was asked) [ASSUMPTION; Jordan to correct: one matter is one subject, and `utter`, which addresses nobody, is spoken where he stands and is no written piece]. `letters` is `letters_sent(w)`."""
-    mine = home_settlement(w, p.id)
+    stands = containing_rung_of(p)
+    mine = settlement_at(w, stands)
     towns: dict = {}
 
     def town(x: str) -> Optional[str]:
@@ -4800,6 +4754,9 @@ def reach_query(w: World, p: Person, letters: dict) -> Callable:
 
     def reach(verb: str, payload: Any, via: Optional[str] = None) -> Reach:
         row, other = VERB_TABLE.get(verb), other_party(w, verb, payload)
+        to = _bound_for(w, p, verb, payload)
+        if to is not None and (days := road_days(w, stands, to)) != 0:
+            return Reach(OWN, 0, other) if days is None else Reach(ROAD, days, other)       # a blocked road: he is refused at no cost, and does what else he would
         if row is None or row.how not in ("either", "writing"):
             sent = order_destination(w, payload.get("subject")) if row is not None and row.days == "ordered" and isinstance(payload, dict) else None
             return reach_of(verb, other=other, via=via, here=other not in w.persons or town(other) == mine, stays=sent is None or sent == place_of(w, p.id))
@@ -8102,6 +8059,8 @@ def uprooted(w: World, p: Person) -> bool:
     [ASSUMPTION; medium; Jordan to correct: "in danger" is a march heard of on his ground, whoever's army it is; a
     wound, a plague or a ravaged site is not counted. Revert: drop the term, `OCCASION_TERMS`' `uprooted` and the `occasion_answers` row.]"""
     here, home = containing_rung_of(p), lives_in(p)
+    if p.under_way is not None:
+        return False                    # v17 M.D1: a man on a road stands in no place because he is going to one
     if here is None or home is None or short_here(w, p) is not None:
         return True
     if home not in ancestry(w, here) and here not in ancestry(w, home):
