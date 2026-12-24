@@ -21,5 +21,6 @@ The coordinator is `session_01Ub36iMCum4EvtmubSDHb6d`. A successor resumes from 
 | L6 heir, pardon | `01Ub36iMwWLaxKtfzitwi5Q2` | `claude/l6-heir-pardon` | `_eff_succeed`, `_eff_pardon` | running; merge held |
 | L8 span report | `01Ub36iPx9aq3kdzYzsJNcub` | `claude/l8-span-report` | new module under `harness/` | running |
 | B1 season counts | `01Ub36iQ5AXBC6ti3iC8tq4S` | `claude/b1-split-scene-budget` | `scene_budget` split: `fixtures.py`, `driver.py`, `probes.py` | running |
+| X content schema | `01Ub36iPSvfyukBPnJqdz4BA` | `claude/x-content-schema` | `data/files.py`, the family loaders, two new data files | running; content tracks wait on it |
 
 Held merges (L4 to L6) wait for the reconciled verb design.
