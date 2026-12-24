@@ -154,7 +154,7 @@ def test_14_a_give_to_oneself_opens_nothing_and_a_give_to_another_moves_the_hold
 # 3 -- THE BARE-STRING OBLIGE
 # ======================================================================================
 
-@pytest.mark.parametrize("seat, ok", [("einhir_texts", False), ("off_dicastery", True)])
+@pytest.mark.parametrize("seat, ok", [("einhir_texts", False), ("off_duke", True)])
 def test_14_an_oblige_to_a_bare_string_opens_no_edge_and_one_to_a_seat_does(seat, ok):
     w = P.tiny_world()
     if ok:          # swearing to a seat is a draw (B25.04): the control plants a Success band, so it observes the edge and not the dice
