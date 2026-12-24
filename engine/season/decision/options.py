@@ -114,6 +114,26 @@ def _kin_wrong(p: Person, referent: str) -> bool:
     return not any(t.kind == "kin" and t.live and t.object == referent for t in p.tenures) or bool(held_against(p, referent))
 
 
+def _believed_witnessed(p: Person, c: "Claim", hearer: str) -> bool:
+    """`p` BELIEVES `hearer` ALREADY HAS `c`: the hearer did it or told it him, or `p` saw it himself at a moment he also saw the hearer (`seen.who`)."""
+    if c.doer == hearer or hearer in c.chain:
+        return True
+    return (c.source == "firsthand" and not c.chain
+            and any(s.predicate == SEEN_PREDICATE and s.source == "firsthand" and getattr(s.value, "who", None) == hearer and (s.when, s.lap) == (c.when, c.lap)
+                    for s in p.ledger))
+
+
+def _told_first(p: Person, hearer: "str | None", said: tuple, again: Callable, pool) -> tuple:
+    """`said`, or, where `p` believes his hearer saw every claim it would pass, what `again` finds among those he does not believe the hearer saw. A sighting alone is no news, so it never displaces."""
+    if hearer is None:
+        return said
+    fresh = [c for c in pool if not _believed_witnessed(p, c, hearer)]
+    if len(fresh) == len(pool):
+        return said
+    found = tuple(x for x in again(fresh) if x.predicate != SEEN_PREDICATE)
+    return found or said
+
+
 def _stocked(p: Person, referent: str) -> bool:
     """His newest claims about the place he stands name no food (every kind he has news of is at zero) -> not stocked. No news is no claim against it."""
     here = containing_rung_of(p)
@@ -747,7 +767,10 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                     # `said` depends on the entity alone, never on the hearer, so a subject's
                     # telling is read once however many hearers it fans to.
                     entity = ops.get(ledger_of[0])
-                    if entity not in said_of_entity:
+                    # v17 OFFER/6: A TELLING PREFERS WHAT HE DOES NOT BELIEVE HIS HEARER ALREADY SAW (a belief, which may be wrong). A lie, and a row that addresses nobody, choose as before.
+                    hearer = ops.get("to") if _hears_by_presence(row) and verb not in LIE_VERBS else None
+                    key = (entity, hearer)
+                    if key not in said_of_entity:
                         # CR-27: a row in `lie_verbs` says the claim FALSELY (`lie_said_of`), every other row
                         # says it as held (`said_of`); both are the actor's own ledger and nothing else.
                         # v12 B11.10 (`08_FI_02` edit 7): AND ONE CANDIDATE PER CLAIM -- the top `said_choices` the slant ranks (`said_set`).
@@ -762,10 +785,11 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                             newest = max((c for c in p.ledger if (c.subject, c.predicate, c.value) in wronged), key=lambda c: (c.when, c.lap), default=None)
                             # the `seen` claims pair a hand with a deed, and so does the holder's own `struck_by` (`person_q.deed_doer`)
                             heard = [c for c in p.ledger if c is newest or c.predicate in (SEEN_PREDICATE, HAND_PREDICATE)] if newest else ()
-                        said_of_entity[entity] = said_set(
+                        said_of_entity[key] = _told_first(p, hearer, said_set(
                             heard, entity, fx, p, pick=lie_said_of if verb in LIE_VERBS else said_of, tick=tick, weigh=weigh,
-                            choose=SAID_KEY in CHOICE_SOURCED.get(verb, ()))
-                    saids = said_of_entity[entity]
+                            choose=SAID_KEY in CHOICE_SOURCED.get(verb, ())), lambda pool: said_set(
+                                pool, entity, fx, p, pick=said_of, tick=tick, weigh=weigh, choose=SAID_KEY in CHOICE_SOURCED.get(verb, ())), heard)
+                    saids = said_of_entity[key]
                     if not saids:
                         continue
                 # B11.73 (`08_FI_03` §3 act 1; FRES §7 (1)): A ROW THAT REPORTS A CONCLUSION (`CONCLUDING_VERBS`: `reconstruct`, read off its `emits:`) CARRIES WHAT HIS OWN
