@@ -3041,6 +3041,22 @@ def hunger(w: World, rung_id: str, draw: Optional[dict] = None) -> tuple:
     return band, (Fraction(A, D) if D else Fraction(0)), unmet
 
 
+def failed_harvest_at(w: World, rung_id: str) -> bool:
+    """DTH-1 (v17, K02): HAS THE HARVEST FAILED HERE WITH TOO LITTLE PUT BY? True where all three hold for the settlement `rung_id` (any other rung
+    raises, `hunger`'s rule): the season draw over its territory landed Failure (`season_band_of`, the band MATTER's yield was scaled by); somebody
+    under it eats (`demanded`); and `hunger`'s `cover` -- the stores at and beneath it, in seasons of that need -- is under `Fixtures
+    dearth_store_seasons`. Exactly that many seasons is enough.
+
+    Read it inside a season, after MATTER: the draw is this tick's, so between seasons (the tick already advanced) it reads the harvest not yet
+    taken. A Query, and local to one place: it writes nothing and is not `ERA_CONDITION_READERS`' realm-wide dearth. No caller yet: OCC-1's
+    `dearth` occasion row is its reader. `cover` is `hunger`'s, with its limit: a treasury ABOVE the settlement, which a draw can reach, is not counted."""
+    draw = subsistence_draw(w)
+    cover = hunger(w, rung_id, draw)[1]
+    return (season_band_of(w, enclosing_territory(w, rung_id)) == DEGREE_LABEL[Degree.FAILURE]
+            and any(demanded(w, rung_id, draw).values())
+            and cover < w.fixtures.get("dearth_store_seasons"))
+
+
 def makeable(w: World, site_id, kind) -> int:
     """HOW MANY UNITS OF `kind` THE SITE `site_id` CAN MAKE NOW (B12c.25, CP-T08-04), the ONE reading of `rosters.yaml: recipes` that `craft`'s typed cell asks (`scalar_threshold`, `makeable:<kind>` against
     `amount`) and `_eff_craft` makes by: `0` where the subject is no Site, the kind has no recipe, the Site's kind is not the recipe's workshop, or its condition is under the recipe's floor; otherwise the
