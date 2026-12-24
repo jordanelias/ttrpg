@@ -123,3 +123,15 @@ To bring to Jordan: SPANS S8 changes a result already seen (an ending is counted
 21:30 UTC Dec 24. Merged since the last note: PRs 778, 839, 822, 854, 860, 842, 866 (main a39b9021).
 Held: 862 (three card tests red), 852 and 869 (conflicts). In the full run started 21:30: 867, 863, 856, 872, 851, 849, 843, 848, 859, 816, 827.
 Days, 21:00 reading (DAYS-CORE, spine c3404bfbb): all three seeds finish two seasons; acts attempted 4,492/4,492/4,953 against 524/532/515 on main; deaths 3/2/7 against 0/0/0, 11 of 12 under `accept`; season 2 costs over twice season 1, cause not yet looked for. The spine stays out of main: PR 813 is held for Jordan's approval of the architecture wording.
+
+21:50 UTC Dec 24. Jordan asked for premise checks of the new mechanics, each alone and as subsystem slices, with corrections. Eight fresh sessions, each with its own branch and one PR; report due 02:00 Dec 25.
+| Slice | Session | Branch |
+|---|---|---|
+| news, notice, telling | session_01Ub36iNzm5NnaHAr67Ek7Rs | claude/premise-news |
+| offers and prompts | session_01Ub36iQTmKJ3mcd7a94j5uT | claude/premise-offers |
+| orders, law, courts | session_01Ub36iLM19zdsyUqJtpP7ur | claude/premise-orders |
+| bonds, pledges, succession | session_01Ub36iLXMFRZieGVzN7kowR | claude/premise-bonds |
+| war and occupation | session_01Ub36iNJeL4cLFUMJ21zhjL | claude/premise-war |
+| hunger, work, troubles, endings | session_01Ub36iLrUSVncRzqw8kBTgP | claude/premise-hardship |
+| card draw, places, people | session_01Ub36iNAjZxrS7uVtzTeUVs | claude/premise-world |
+| the ninety-day season (into the spine) | session_01Ub36iMmmhcQbXF3h3nMe84 | claude/premise-days |
