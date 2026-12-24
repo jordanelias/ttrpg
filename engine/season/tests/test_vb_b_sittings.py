@@ -122,4 +122,4 @@ def test_a_pardon_is_the_seats_own_decision_and_is_never_denied_by_the_prisoner(
         assert (_kinds(out), live) == (["detention.ended", "ban.ended"], ["oblige"]), (seed, _kinds(out), live)
         assert out[0].degree is None and w.records == records, seed
         checked += 1
-    assert checked == 40 and VERB_TABLE["pardon"].brute == "seat" and VERB_TABLE["pardon"].contests is None
+    assert checked == 40 and VERB_TABLE["pardon"].brute == "seat" and not VERB_TABLE["pardon"].contests

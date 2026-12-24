@@ -890,8 +890,9 @@ def passes_a_seat(off: Office) -> bool:
     """IS `off` A TITLE THAT EXISTS ONLY TO PASS A SEAT? (B21.16, HAPPENINGS-B edit 3.) `conferral: appointed` and an empty remit:
     `off_heir`, the Princess, the consort once her standing grant is gone. A claim lays down such a title it claims by -- it was
     the claimant's licence and has no use beside the seat -- and keeps any other: a duke who takes the throne keeps his duchy,
-    a consort whose seat still carries a grant keeps hers. `_eff_succeed` closes by it and `tenure_write_basis` counts a title
-    the claim did not close as licence by it, so the two cannot disagree."""
+    a consort whose seat still carries a grant keeps hers. A claim that takes its seats only for a term lays down none
+    (ED-FA-0080). `_eff_succeed` closes by it and `tenure_write_basis` counts a title the claim did not close as licence by
+    it, so the two cannot disagree."""
     return off.conferral == "appointed" and not off.remit_acts
 
 
@@ -1530,8 +1531,10 @@ def tenure_write_basis(w: "World", t: Tenure, was: Optional[Tenure], actor: Opti
       `claim`     an OPENING of the ACTOR'S OWN `hold` on a seat whose `FILLED_BY` names it, which
                   has no other live `hold`, and whose `successions` title is in `released` -- the
                   actor ended his own `hold` on that title under `T-m` in this same write (v10 IN-61,
-                  RS-27: the heir's `succeed`). `may_claim`; causation-bound like `handover`, no seat
-                  exercised. Not spent: one title opens every vacant seat naming it.
+                  RS-27: the heir's `succeed`) -- or is a title still held that licenses it: one that
+                  passes no seat (B21.16), or any, where the opening is TERMED (ED-FA-0080). `may_claim`;
+                  causation-bound like `handover`, no seat exercised. Not spent: one title opens every
+                  vacant seat naming it.
       `handover`  an OPENING of a `hold` on something that is NOT a seat, whose object is in
                   `released` -- the actor ended their own live `hold` on that object under `T-m`
                   in this same write. `give` is the verb; the basis is general
@@ -1820,11 +1823,12 @@ def tenure_write_basis(w: "World", t: Tenure, was: Optional[Tenure], actor: Opti
     # the second pass only, `handover`'s licence read for a seat. Not spent: one title opens every vacant
     # seat that names it (`claimable_seats`), and the seat's own vacancy (`besides=t`) bars a second.
     # B21.16: A TITLE THE CLAIM DOES NOT LAY DOWN (`passes_a_seat` false: a duke's duchy) licenses by being STILL HELD, so it is
-    # counted with the ones `released`; a title that exists to pass a seat licenses only by its closure in this write.
+    # counted with the ones `released`; a title that exists to pass a seat licenses an outright (untermed) taking only by its closure
+    # in this write. ED-FA-0080: a TERMED taking (a half-won claim) is licensed by it still held, and keeps it.
     # B21.60: A SEAT IS HELD BY AN INDIVIDUAL -- `may_sit` of the subject of the opened seat-`hold`, on both openings (`claim`'s subject
     # is the actor, `conferral`'s the conferee). An existing edge's payload re-grant (`establish`'s re-stamp) opens no seat-hold: unchanged.
     if opened and owner == actor and may_sit(w, t.subject) and may_claim(
-            w, actor, seat, set(released) | {s.object for s in w.seat_holds(actor) if not passes_a_seat(w.offices[s.object])},
+            w, actor, seat, set(released) | {s.object for s in w.seat_holds(actor) if t.term is not None or not passes_a_seat(w.offices[s.object])},
             besides=t):
         return CLAIM
     # B21.69 (`IS-B3-FA-07`, A-105): A REDUCTION OF A SITTING HOLDER'S GRANT IS A PARTIAL REVOCATION. A re-stamp of a live seat-`hold` that is
