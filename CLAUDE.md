@@ -563,10 +563,8 @@ drop saves.** Do that calculation for the task at hand; do not assert a tier.
   authorship, P-01..P-15 adjudication with trade-offs, contract closure, and the verify/judge stage that
   *gates* a result.
 - **`fable`** — **read-only audit · planner · orchestrator · guardrail. NOT synthesis or artifact
-  authorship** (RULED). An *upgrade trigger*, never a default. ⚠️ Subscription metering and
-  zero-data-retention availability are **unverified**. **Widened for the sessions open on 2026-12-24
-  (RULED, Jordan):** *"All open sessions are allowed to use Fable to carefully interrogate
-  ideas/concepts/proposals as well as to unify/orchestrate/reconcile/design contents"*.
+  authorship** (RULED). **Sessions open on 2026-12-24 may also use it to interrogate, unify, reconcile and design content (RULED, Jordan).**
+  An *upgrade trigger*, never a default. ⚠️ Subscription metering and zero-data-retention availability are **unverified**.
 
 **How to set it.** Agent tool: `model: "haiku" | "sonnet" | "opus" | "fable"`. Effort ladder
 `low | medium | high | xhigh | max`, **default `high`** — set it explicitly per call. Canonical fan-out:
