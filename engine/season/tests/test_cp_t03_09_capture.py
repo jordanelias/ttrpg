@@ -209,16 +209,31 @@ def test_a_capture_whose_subject_yields_holds_him_in_the_actors_seat_and_a_move_
 
 
 def test_a_seat_that_could_not_close_the_custody_opens_nothing():
-    """`dispatch` without `determine`: the act is admitted (the eligibility reads `dispatch`) and the captive is
-    fought and wounded as in `fight`, but no custody nothing could release is opened."""
+    """`dispatch` without `determine`, and no other seat held (WAR/5: else a seat above would take him): the act is admitted (the eligibility reads
+    `dispatch`) and the captive is fought and wounded as in `fight`, but no custody nothing could release is opened."""
     fought = 0
     for i in range(TRIES):
         w, d = _world(grants=("dispatch",))
+        for t in w.tenures:
+            if t.kind == "hold" and t.live and t.object in w.offices and t.object != SEAT:
+                t.until = w.tick
         out = _run(w, d, _capture(i))
         assert "capture.declared" in _kinds(out) and not _detains(w), (i, _kinds(out))
         assert "person.captured" not in _kinds(out), _kinds(out)
         fought += "body.changed" in _kinds(out)
     assert fought >= 1, "no scene wounded anybody: the control observed nothing"
+
+
+def test_a_captor_whose_own_seat_cannot_hold_hands_him_to_the_nearest_seat_above_that_can():
+    """WAR/5: the actor's seat sits at `S` and grants no `determine`, so it could never close the custody. A judging seat on the same rung takes him before
+    one above; without it the seat above (`off_duke` at `D`, held by another) does. The control with no seat able to hold is the test below."""
+    for near in (True, False):
+        w, d = _world(grants=("dispatch",), seat_rung="S", scope="S")
+        if near:
+            w.offices["off_near"] = Office("off_near", "Bailiff's Court", "S", ["determine"], scope_rung="S", faction="Crown")
+            w.add_tenure(Tenure("t_near", "p_other", "off_near", "hold", since=0))
+        _fold_at(w, d, _capture(0), "Wounded", _scene(captive=_state(1, 3), surrender=dict(by=CAPTIVE, turn=3, accepted=True)))
+        assert [t.object for t in _detains(w)] == ["off_near" if near else "off_duke"], (near, _detains(w))
 
 
 def test_a_seat_granting_no_dispatch_is_refused_before_any_fight():

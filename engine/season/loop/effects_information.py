@@ -36,6 +36,7 @@ from ..queries import faction_q
 from ..queries.inputs import (ADJOURNED_STAGE, ANSWERED_STAGE, DECLINED_STAGE, DISMISSED_STAGE, EXCLUDED_STAGE, FAILED_STAGE, FILED_STAGE, STRUCK_CAUSE, VOIDED_KIND, VOIDED_STAGE, ArmyCommand, Outcome, exchanges,
                               is_dismissed, is_failed)
 from ..seam.ladder import degree_of
+from ..state.containment import ancestry
 from ..queries.person_q import ABOUT_KEYS, addressees_of, argued_pursuits, attributed_deeds, consequence_pursuits, dispute_grounds, grievance_fade, held_cites, lossy_copy
 from ..queries.world_q import (
     occupying_faction, place_seizable_by,
@@ -1749,6 +1750,22 @@ def _warrant_custody_seat(w: "World", actor: str, prisoner: str, verb: str = "ar
     does. The one owner of `arrest`'s rule, which `capture`'s custody reads too (`14_VERBS_PHYSICAL_A` A1, A2)."""
     return next((s for s in (issuing_seat(w, rid) for rid in warrants_for(w, actor, prisoner, verb))
                  if s is not None and _may_close_custody(w, s, prisoner)), None)
+
+
+def _nearest_custody_seat(w: "World", via: str, prisoner: str) -> Optional[str]:
+    """WAR/5: THE NEAREST SEAT AT OR ABOVE THE EXERCISED SEAT `via` WHOSE HOLDER COULD CLOSE A CUSTODY OF `prisoner` (`_may_close_custody`): `via` itself,
+    then the seats anchored on its rung and on each rung above (`containment.ancestry`), in id order at each; `None` where none can. `capture`'s custody,
+    and what a refusal before the fight asks."""
+    if _may_close_custody(w, via, prisoner):
+        return via
+    seat = w.offices.get(via)
+    if seat is None or seat.rung is None:
+        return None
+    for rung in ancestry(w, seat.rung):
+        for oid in sorted(o for o, off in w.offices.items() if off.rung == rung):
+            if _may_close_custody(w, oid, prisoner):
+                return oid
+    return None
 
 
 def _may_close_custody(w: "World", seat: str, prisoner: str) -> bool:
