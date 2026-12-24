@@ -411,8 +411,20 @@ def _eff_covenant(w: "World", a: "Act", res: "Resolution | None" = None) -> Chan
     `mustered`) are named and not yet wired (#453 §10.4 step 7).
 
     B28.09 (S1-B §3): THE DRAFTING IS DRAWN (`rosters.yaml: graded_tasks`), AND THE BAND IS THE INSTRUMENT'S `force` -- written as `issue` writes it (`_eff_issue`), the key B21.56 added. A lost draw
-    folds to `covenant.failed` before this effect and mints no Record; an undrawn fold (`res` None, the arm `off`) writes `None`, which `covenant_in_force` reads as Success."""
-    return _mint_dispensation(w, a, None if res is None else res.degree)
+    folds to `covenant.failed` before this effect and mints no Record; an undrawn fold (`res` None, the arm `off`) writes `None`, which `covenant_in_force` reads as Success.
+
+    BONDS/2 (v17): THE MAKER IS BOUND BY WHAT HE DRAFTS. His own `commit` to the terms opens in the same write (`_commit_edge`, as `_eff_conspire` does for a plotter's plot),
+    unless he already holds a live one. No band: the draw was the drafting's, carried by the instrument's `force`, not the strength of his word."""
+    made = _mint_dispensation(w, a, None if res is None else res.degree)
+    terms = _operand(a, "subject")
+    if made is NO_CHANGE or _holds_commit(w, a.actor, terms):
+        return made
+    own = _commit_edge(w, a.actor, terms, a.id)
+
+    def perform() -> None:
+        made.apply()
+        w.add_tenure(own)
+    return Change((*made.subjects, Subject.edge(own)), perform)
 
 
 @effect_for("conceal")

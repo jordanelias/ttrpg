@@ -96,7 +96,7 @@ def test_covenant_is_a_resolvable_remit_issue_verb_that_opens_hold_and_is_declar
     assert row.eligibility == ("remit:issue",), "an `own` alternative would let anyone mint a treaty (K-14)"
     assert row.beneficiary == "to" and row.counterparty == "to"
     assert row.stratum == "social", "a `binding_decision` row's kinds are chronicled by kind"
-    assert row.writes == ("Record.exists", "Record.stages")
+    assert row.writes == ("Record.exists", "Record.stages", "Tenure.since")
     assert row.emits == ("covenant.offered",)
     assert "covenant" in resolvable_verbs()
     assert "covenant" in _OPENERS_FROM_EFFECTS["hold"], _OPENERS_FROM_EFFECTS["hold"]
