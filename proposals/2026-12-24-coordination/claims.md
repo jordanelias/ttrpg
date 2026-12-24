@@ -62,3 +62,5 @@ Queued sessions start only when sent one message after another session ends: one
 Open, from the knowledge repair: a natural mend at MATTER (`body.changed`, no act behind it) is put through the notice draw like a deed. A design call for NOTICE; not Jordan's.
 
 Tell on merge: ORDERS (01Ub36iPYqt1jrtQPtDdAaRk) when L6 reaches main (ORDERS/2 built at claude/orders-2 f3ac41d3).
+
+Merged: ORDERS/1, PR 790 at 61f4c555d. Owed by whoever next edits `queries/world_q.py` near line 10653: its comment still says a revocation's ban earns `tenure.closed`.
