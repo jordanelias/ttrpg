@@ -114,3 +114,8 @@ L2 is still measuring the battle contact table (1,409 of 1,842 cells at 14:09; e
 In the full run started 17:36: 778, 830, 855, 853, 850, 858, 836, 838, 849, 843, 848, 859. PROMPTS provisioned at about 15:40 and has delivered 854, 856, 863.
 Days: 847, 857, 845, 846 are merged into claude/days-spine; seeds 0 to 2 run two seasons without a crash (acts 4,330 to 4,918, 4 to 5 dead). Suites on the merged tree unfinished.
 To bring to Jordan: with M.D8 fewer works land (built, founded and restored places over two seasons 4 to 1, 4 to 3, 7 to 5); the ninety-day season takes about 8 minutes a seed with three side by side.
+
+20:05 UTC Dec 24. Merged since the last note: PRs 830, 855, 853, 850, 858, 836, 838 (main 872b084d).
+Held: 778 (two heritage-regard tests), 849/843/848/859 (endowment ids; the places tests fail on one another), 851, 852, 856, 863, 867 (conflicts, each back with its session).
+In the full run started about 20:00: 839, 822, 854, 860, 842, 862, 865, 866.
+To bring to Jordan: SPANS S8 changes a result already seen (an ending is counted after a quiet stretch, never drawn); with every office holder out of reach of a passing word (the default of X8) news told in one season falls from 110/111/150 to 60/49/44 at seeds 0 to 2 (M.D9, PR 868).
