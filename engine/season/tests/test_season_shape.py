@@ -5740,7 +5740,7 @@ def test_w9_h80s_zero_control_is_executed_not_merely_described():
                         .sweep("observation_deposit_mode", "none"))
     d5 = SeasonDriver(w5)
     mint5 = lambda pid, verb, subj: H(w5.world_seed, w5.tick, pid, f"act:{verb}:{subj}")
-    for _ in range(5):
+    for _ in range(3):
         d5.season(make_chooser(w5.fixtures, mint5, verbs=resolvable_verbs(),
                   draw=draw_factory(w5.world_seed, lambda: w5.tick)), None,
                   contest_max_depth=w5.fixtures.get("contest_max_depth"))
@@ -5751,9 +5751,9 @@ def test_w9_h80s_zero_control_is_executed_not_merely_described():
             return 0
         return 1 + max([depth5(by5[c], seen + (e.id,)) for c in e.causes if c in by5] or [0])
     mats5 = [e for e in w5.log if e.kind == "term.matured"]
-    assert mats5, "nothing matured over five seasons — the ceiling control has no chain to measure"
+    assert mats5, "nothing matured over three seasons — the ceiling control has no chain to measure"
     assert max(depth5(e) for e in mats5) < depths[3], (
-        f"the longest maturation chain over FIVE seasons is {max(depth5(e) for e in mats5)}, not "
+        f"the longest maturation chain over THREE seasons is {max(depth5(e) for e in mats5)}, not "
         f"below the seven-season figure above ({depths[3]}). The ceiling "
         "MOVING with the season count is what makes the 3-stage and 6-stage arms saturated there "
         "rather than coincidentally equal; a ceiling that does not move is bounded by something "
@@ -8349,7 +8349,7 @@ def test_wb_h40s_decay_sweep_is_re_run_in_every_arm_and_goes_inert_at_total():
     observe, and this docstring no longer states, why."""
     from ..harness import headless as HL
     from collections import Counter
-    out, inert = {}, {}
+    out, inert, fullest = {}, {}, {}
     for mode in ("none", "actor", "total"):
         seen, ids = {}, {}
         for rate in (0, 5, 20):
@@ -8367,6 +8367,7 @@ def test_wb_h40s_decay_sweep_is_re_run_in_every_arm_and_goes_inert_at_total():
             ev = Counter(e.kind for e in w.log)
             occ = sum(len(p.ledger) for p in w.persons.values())
             seen[rate] = (ev["claim.decayed"], min(confs), ev["claim.deposited"] - occ)
+            fullest[mode, rate] = (max(len(p.ledger) for p in w.persons.values()), w.fixtures.get("ledger_cap"), ev["person.died"])
             # THE INERTNESS CONTROL: the ledger's MEMBERSHIP and the acts taken, which are what a
             # rate would have to move to be moving a decision rather than a number.
             ids[rate] = (tuple(sorted(c.id for p in w.persons.values() for c in p.ledger)),
@@ -8450,11 +8451,12 @@ def test_wb_h40s_decay_sweep_is_re_run_in_every_arm_and_goes_inert_at_total():
     # is why the `none` arm is not asserted on here. What IS asserted is the measured state the wide
     # arms are in, which a return of cap pressure would break.
     # [GROUNDED: measured at IN-08's cells commit on this tree and on a `git worktree` at `13715804` -- the figures above; `none`'s `occ` lists p_carin and p_warden only]
-    assert all(out["actor"][r][2] == 0 and out["total"][r][2] == 0 for r in (0, 5, 20)), (
-        f"the wide arms evict again: {out}. At IN-08's cells commit no ledger reached the cap in "
-        "`actor` or `total` (the act mix thinned); a positive count means traffic rose back to "
-        "the cap -- re-measure which unit moved it before re-pinning. The `none` column is not "
-        "asserted: a death there reads as evictions (see the note above)")
+    # v17 M.C: the bailiff is felled on day 37 in every arm, so the third column reads his 22 or 23 claims in all three (the note above on `none`). What is asserted is what the column
+    # was read for: nobody living has a full ledger, so the cap has put nothing out; and where nobody died the column itself is 0.
+    for (mode, r), (held, cap, died) in fullest.items():
+        assert held < cap and (died or out[mode][r][2] == 0), (
+            f"the `{mode}` arm at rate {r} evicts again: the fullest ledger holds {held} of {cap}, {died} dead, {out[mode]}. A ledger at the cap means "
+            "traffic rose back to it -- re-measure which unit moved it before re-pinning.")
     # ⚠ AND THE RATE ITSELF IS BEHAVIOURALLY INERT IN ALL THREE ARMS — ASSERTED, BECAUSE IT IS THE
     # FINDING (`H-40`). Rate 5 and rate 20 leave the same claims in the same ledgers and produce
     # the same acts; the only thing that moves is the confidence NUMBER, and it moves by

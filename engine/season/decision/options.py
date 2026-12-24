@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import itertools
 from typing import Any, Callable, Optional
+from ..data.requires import ISSUER_SEAT_KEY
 from ..data.rosters import AMOUNT_SHARE_KEY, SEEN_PREDICATE, CONCURRING_BODIES, FACTION_CREED, REVOCATION_BASES, SEAT_ROW_BY_ID, RIG_KEY, RIG_LEVELS, STANCE_MAX, WORKS_VERBS
 from ..data.rosters import UTTER_MOOD_BY_SOURCE, collection_class, mints_what_it_says     # B25.06: the mood an utterance is spoken in, by the question's source
 from ..data.rosters import FORM_KEY                          # v12 B32.05: the `form` choice `_form_fan` rides on a bag
@@ -35,7 +36,7 @@ from ..data.rosters import (
 # `align` is imported, never `ALIGNMENT`: the table's one binding is `data.verbs.ALIGNMENT`, which the
 # `H-66` sweep rebinds, and `align` reads it there.
 from ..data.verbs import (
-    DOCKETING_KINDS, FIRED_KIND, CHOICE_RANGES, CHOICE_SOURCED, DELIVERY_SOURCED, CITED_KEY, CITES_KEY, CONTEXT_TERMS, CONCLUDED_KEY, CONCLUDED_RANK_KEY, CONCLUDING_VERBS, DETAINEE_CLASS, DISPOSAL_EVENTS, ELIGIBILITY_KINDS, ENEMY_CLASS, FILING_VERBS, FOUNDER_CLASS, FOUNDING_VERB, HELD_DOCUMENT_DECLINES, HELD_EDGE_DECLINES, HELD_EDGE_SOURCED, LEDGER_RANGES, OFFER_NEEDS_BY_VERB, LIE_VERBS,
+    DOCKETING_KINDS, FIRED_KIND, SCHEDULED_KIND, CHOICE_RANGES, CHOICE_SOURCED, DELIVERY_SOURCED, CITED_KEY, CITES_KEY, CONTEXT_TERMS, CONCLUDED_KEY, CONCLUDED_RANK_KEY, CONCLUDING_VERBS, DETAINEE_CLASS, DISPOSAL_EVENTS, ELIGIBILITY_KINDS, ENEMY_CLASS, FILING_VERBS, FOUNDER_CLASS, FOUNDING_VERB, HELD_DOCUMENT_DECLINES, HELD_EDGE_DECLINES, HELD_EDGE_SOURCED, LEDGER_RANGES, OFFER_NEEDS_BY_VERB, LIE_VERBS,
     ARMY_ASKS, OPPOSED_WITHOUT_PRIZE, OWN_EDGE_DECLINES, OWN_FACTION_DECLINES, OWN_STANCE_DECLINES, RIGGED_VERBS, SAID_KEY, SAID_RANK_KEY, OWN_TITLE_DECLINES, RECORD_SUBKINDS_BY_VERB, RECORD_SUBKINDS_HELD,
     TERMS_SOURCED, VERB_TABLE, VIOLENCE_CONTEXTS, VIOLENT_VERBS, VOCATION_SOURCED, VOCATIONS, WARRANT_SOURCED,
     CLASS_SOURCED,      # B23.17: the stamped-class occasions an unclassed row is offered on (`give` on `Held`)
@@ -71,8 +72,8 @@ _HELD_WRIT_CLASS = Record.__name__
 # The Event kinds a bench's disposal emits (`rosters.yaml: own_edge_declines`' `DISPOSAL_EVENTS` values), as a set for the per-claim membership test.
 _DISPOSAL_KINDS = frozenset(DISPOSAL_EVENTS.values())
 
-# B27.31: the Event kinds whose claim in a judge's own ledger brings a matter before him docketed -- a docketing, or a sitting fired (`data/verbs.py`).
-DOCKET_PREDICATES = DOCKETING_KINDS | {FIRED_KIND}
+# B27.31: the Event kinds whose claim in a judge's own ledger brings a matter before him docketed -- a docketing, a sitting he was called to, or one fired (`data/verbs.py`).
+DOCKET_PREDICATES = DOCKETING_KINDS | {FIRED_KIND, SCHEDULED_KIND}
 CITABLE_OCCASION = "citable"     # `world_q.OCCASION_TERMS`: the claims and papers a speech on the matter could file
 CHARGE_CONJUNCT = "charge"       # the `requires_typed` conjunct name (`verb_table.yaml`) whose `said` is the wrong he holds, not the newest thing about the man
 
@@ -539,8 +540,10 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
         # fold's `with` stays world-only, so a man who is wrong is still refused there. TWO KEPT: a person stands with himself, and a referent he
         # does not know at all -- no belief places him elsewhere, and clause 4's polarity is that only a belief declines (`to` is fanned over known persons alone).
         with_subject = "subject" in row.with_operands()
+        # ED-FA-0059: a row that answers a writ carries the seat that sent it (`Question.issuers`).
+        sent = dict(q.issuers) if q is not None and q.issuers and row.requires_typed is not None and "awaiting" in row.requires_typed.stems() else {}
         # B27.31: A ROW WHOSE CELL ASKS ITS `subject` TO BE ON A DOCKET (`VerbRow.docketed_operands`) FORMS ONLY ON A MATTER THE JUDGE HOLDS DOCKETED IN HIS OWN LEDGER: the question he answers is about a claim he
-        # holds of a docketing Event (`DOCKETING_KINDS`: a `case.opened`, a `petition.carried`) or of a sitting fired (`FIRED_KIND`), and the referent is the matter that claim brought, not what the claim
+        # holds of a docketing Event (`DOCKETING_KINDS`: a `case.opened`, a `petition.carried`) or of a sitting called or fired (`SCHEDULED_KIND`, `FIRED_KIND`), and the referent is the matter that claim brought, not what the claim
         # itself names (the case file, the petition, the venue). `world_q.docket_question` and `sittings_before` are the producers of exactly that question; a claim question about anything else names no
         # docketing, so a man merely named is no matter before him (the fold refuses `docket` on him, a scene spent). His own ledger and the question, no World; it NARROWS and widens nothing.
         docket_read, docket_claim = "subject" in row.docketed_operands(), None
@@ -815,6 +818,8 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
                         disclosed = asked_about_said(p, q)
                         if disclosed is not None:
                             cand_ops[SAID_KEY] = disclosed
+                    if subject in sent:
+                        cand_ops = {**cand_ops, ISSUER_SEAT_KEY: sent[subject]}
                     # `H-134`: the seat rides on the Candidate ONLY where it was chosen among several,
                     # under `VIA` -- not a cell operand, so `binding_of` drops it (the seat reaches the
                     # binding as `via=`), exactly as `said` is dropped; `pack_scenes` reads it onto

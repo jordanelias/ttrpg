@@ -40,7 +40,7 @@ def _told(w, pid):
 
 def test_accounts_have_content_and_no_cohort_writes_one():
     """Seed 0, one season, through the real chooser: the realm writes accounts, each saying something (`terms` and a `said` whose chain ends in
-    its writer, who holds it), and no cohort is among the writers. CONTROL: the realm's other Record kinds are minted too, so the count is the
+    its writer, into whose hand it was made), and no cohort is among the writers. CONTROL: the realm's other Record kinds are minted too, so the count is the
     branch and not an idle season."""
     w = build_realm(0)
     d = SeasonDriver(w)
@@ -55,7 +55,7 @@ def test_accounts_have_content_and_no_cohort_writes_one():
         assert r.subject_matter["terms"] == said["subject"], r.subject_matter
         assert not cohort[writer], writer
         if writer in w.persons:
-            assert world_q.hold_force(w, r.id).subject == writer, r.id
+            assert next(t.subject for t in w.tenures if t.kind == "hold" and t.object == r.id) == writer, r.id      # made into his hand; he may have let it go since (v17 M.D9)
         checked += 1
     assert checked == len(accounts) >= 1
 

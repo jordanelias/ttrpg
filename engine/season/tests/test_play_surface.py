@@ -732,3 +732,16 @@ def test_an_order_that_ran_out_unanswered_stops_the_days_and_one_answered_does_n
     assert PS.stop_reasons(p, kept, PS.Kept(now=(1, 1, 18))) == ((PS.BROKEN, "out"),)
     p.ledger.append(Claim("yes", DUKE, "rec:o1", "compliance.given", True, 0, "told_by", 90, "own", 30))
     assert PS.stop_reasons(p, kept, PS.Kept(now=(1, 1, 18))) == () and PS.sent_rows(p, kept)[0]["word"]["claim"] == "yes"
+
+
+def test_a_court_he_is_called_to_is_on_his_calendar_from_the_day_he_hears_and_stops_him_when_it_sits(monkeypatch):
+    from ..harness.play_surface import BEGINS, SEASON
+    from .test_courts import VENUE, _town
+    from .test_u7_remit import DUKE, _act
+    w = _town(monkeypatch)
+    got = _openings(w, DUKE, [(DUKE, 5, _act("cv", "convene", subject=VENUE, when=0, day=40))])
+    sits = [[(r["subject"], r["from"], r["until"]) for r in cal if r["what"] == "sitting" and r["mark"] == "firm"] for _day, cal, _sent, _why in got]
+    assert sits == [[], [(VENUE, (0, 40), (0, 42))], [(VENUE, (0, 40), (0, 42))], [], []]
+    assert [[why for why, _ in reasons] for *_, reasons in got] == [[SEASON], [], [BEGINS], [], []]
+    held = {c.id for c in w.persons[DUKE].ledger}
+    assert all(r["claim"] in held for _d, cal, *_ in got for r in cal if r["what"] == "sitting"), "a claim of his says so"

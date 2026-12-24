@@ -348,7 +348,12 @@ def test_removal_changes_another_persons_later_act():
 
     # `n` recomputed by hand over the two multisets, the removed person's keys left out; the same
     # difference with his keys left IN is larger (his own lap-0 acts are gone), so the exclusion is read
-    everyone, _f, _h = SB._removal_run(base, SEASONS, None, WHEN)
+    asked = set()                 # `(person, (tick, lap))` of each call of the chooser: a traveller, or whoever is at long work, is not asked at every lap (v17 M.D1, M.D8)
+
+    def noting(chooser):
+        d = chooser.driver
+        return lambda p, v, s, ask_budget: (asked.add((p.id, (d.w.tick, d.lap))), chooser(p, v, s, ask_budget))[1]
+    everyone, _f, _h = SB._removal_run(base, SEASONS, None, WHEN, inner=noting)
     got, _f, _h = SB._removal_run(base, SEASONS, who, WHEN)
     diff = {k: abs(everyone.get(k, 0) - got.get(k, 0)) for k in set(everyone) | set(got)}
     assert v["n"] == sum(n for k, n in diff.items() if k[0] != who)
@@ -357,9 +362,9 @@ def test_removal_changes_another_persons_later_act():
     # control 2: a person who forms no scene at a lap, removed there, changes nothing
     laps = sorted({k[1:3] for k in everyone})
     quiet = next(((p, at) for at in laps for p in sorted({k[0] for k in everyone})
-                  if not any(k[0] == p and k[1:3] == at for k in everyone)
+                  if (p, at) in asked and not any(k[0] == p and k[1:3] == at for k in everyone)
                   and any(k[0] == p and k[1:3] > at for k in everyone)), None)
-    assert quiet is not None, "every person acts at every lap; the quiet control observed nothing"
+    assert quiet is not None, "everyone asked at a lap acts at it; the quiet control observed nothing"
     p, at = quiet
     reference = SB._others(everyone, p)
     q, fired, _ = SB._removal_run(base, SEASONS, p, at)
@@ -650,14 +655,21 @@ def test_g5_told_claim_across_an_incompatible_pair_reads_minus_one():
     old = next((c for c in hearer.ledger if c.id == claim_id), None)
     told = (dataclasses.replace(old, chain=(teller.id,), source="told_by") if old is not None
             else Claim(claim_id, hearer.id, teller.id, "stores:grain", 8, 0, "told_by", 50, "own", chain=(teller.id,)))
-    hearer.ledger = [c for c in hearer.ledger if c.id != claim_id] + [told]
+    without = [c for c in hearer.ledger if c.id != claim_id]
     x, y = sorted(next(iter(sorted(INCOMPATIBLE, key=sorted))))
+
+    def added() -> dict:
+        """What the planted telling adds to each sign's counts: people in the run act on what others really told them too."""
+        reads = []
+        for ledger in (without, without + [told]):
+            hearer.ledger = ledger
+            reads.append(SB.overlaps(w, d, bounds, [SB.told_snapshot(w)])["G5"]["signs"])
+        return {sign: {k: reads[1][sign][k] - reads[0][sign][k] for k in ("acts", "convinced")} for sign in reads[1]}
     hearer.conviction, teller.conviction = {x: 3}, {y: 3}
-    got = SB.overlaps(w, d, bounds, [SB.told_snapshot(w)])["G5"]
-    assert got["signs"][-1]["acts"] == n and got["signs"][-1]["convinced"] == n and got["signs"][0]["acts"] == 0, got
+    none = {"acts": 0, "convinced": 0}
+    assert (got := added()) == {-1: {"acts": n, "convinced": n}, 0: none, 1: none}, got
     hearer.conviction = teller.conviction = {}
-    got = SB.overlaps(w, d, bounds, [SB.told_snapshot(w)])["G5"]
-    assert got["signs"][-1]["acts"] == 0 and got["signs"][0]["acts"] == n and got["signs"][0]["convinced"] == 0, got
+    assert (got := added()) == {-1: none, 0: {"acts": n, "convinced": 0}, 1: none}, got
 
 
 def test_g6_counts_a_conviction_moved_event_only_with_a_deposit_in_another_ledger():
@@ -1048,7 +1060,7 @@ def test_the_entrenched_arm_pins_contested_draws_and_no_others():
     the pinned ladder reads as the challenger's Failure, and the NUMBER is the owner's; the draw of an act whose row declares none, and every purpose that is not a roll, are the owner's own draw (equal
     to its stream, a plain float); the by-name copies of `draw_factory` are put back on exit. (2) On a driven realm the entrenched arm's graded Events of contested acts all read Failure, which the free
     arm's do not, and the two arms choose the same acts up to the first one the pin's consequences moved (an uncontested draw is untouched)."""
-    from ..data.rosters import COMBAT_BANDS, roster
+    from ..data.rosters import COMBAT_BANDS, ENDING_HEAD, ENDING_YIELDED, roster
     from ..data.verbs import VERB_TABLE
     from ..loop import resolve
     from ..state import ids
@@ -1071,7 +1083,9 @@ def test_the_entrenched_arm_pins_contested_draws_and_no_others():
         assert checked == 3
     assert resolve.draw_factory is own and ids.draw_factory is own
     (free, df), (held, dh) = SB.drive(SEED, 1, "off", CAP)[:2], SB.drive(SEED, 1, "entrenched", CAP)[:2]
-    graded = lambda w_, d_: [e.degree for e in w_.log if e.id in d_.act_of and VERB_TABLE[d_.act_of[e.id].verb].contests and e.degree is not None and e.degree not in ungraded]
+    # An argument the other man CONCEDES ends with no net drawn (its ending reads `yielded`), so there is nothing to pin: it is left out, and is not the escape this looks for.
+    yielded = lambda e: any(part[0] == ENDING_HEAD and ENDING_YIELDED in part for part in e.ending)
+    graded = lambda w_, d_: [e.degree for e in w_.log if not yielded(e) and e.id in d_.act_of and VERB_TABLE[d_.act_of[e.id].verb].contests and e.degree is not None and e.degree not in ungraded]
     assert graded(held, dh) and set(graded(held, dh)) == {"Failure"}, "the arm pinned no graded contested Event, or one escaped"
     assert set(graded(free, df)) - {"Failure"}, "the free arm reads Failure only: the control cannot tell the pin"
     fa, ha = [(a.id, a.actor, a.verb) for a in free.acts], [(a.id, a.actor, a.verb) for a in held.acts]

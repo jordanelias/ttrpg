@@ -36,6 +36,7 @@ from engine.dice_engine import fmath
 from engine.dice_engine.fmath import ltr_sum
 from ..data import goals as goals_data
 from ..data.days import LATER, MET, NO, ORDER, REPLY, SITTING, SMALL, WORK, WROTE, YES, day_after, first_free, span, take_days
+from ..data.requires import ISSUER_SEAT_KEY
 from ..data.rosters import CHALLENGE_KIND, RUNG_KINDS, STANCE_MAX, collection_class
 from ..data.pursuits import _AXES, to_axes   # the sorted axis order: a sum over the frozenset would add in PYTHONHASHSEED's order
 from ..data.rosters import SCENE_PACKING_RULES, require_member, require_use_site, roster, seat_capability
@@ -157,14 +158,29 @@ def _bounded(v: float, clamp: bool) -> float:
     return max(-STANCE_MAX, min(STANCE_MAX, v)) if clamp else v
 
 
+def _holders_of(p: Person, seat: str, memo: Optional[dict]) -> tuple:
+    """`holders_named` of `seat` off `p`'s own ledger, cached in `memo` under `("holders", seat)`."""
+    if memo is None:
+        return holders_named(p.ledger, seat)
+    named = memo.get(("holders", seat))
+    if named is None:
+        named = memo[("holders", seat)] = holders_named(p.ledger, seat)
+    return named
+
+
 def stance_referent(p: Person, c: Candidate, fx: "Fixtures", memo: Optional[dict] = None) -> str:
     """The id `_stance_arm` regards for `c`, the one owner of that substitution: the subject, or at
-    `stance_polarity` `beneficiary` the person the act is done FOR, or the first holder of an Office subject, or the second side of a Record subject.
+    `stance_polarity` `beneficiary` the person the act is done FOR, or the first holder of an Office subject, or the second side of a Record subject; on an answer to a writ, whoever
+    the person's ledger names as holding the seat that sent it (`ISSUER_SEAT_KEY`, ED-FA-0059), else the seat.
     A `memo` caches the seat's named holders under `("holders", seat)`: they depend on `p`'s ledger and the seat alone, so a fan of candidates on one seat reads them once."""
     own = subject = c.subject or ""
     row = VERB_TABLE.get(c.verb)
     if fx.get("stance_polarity") == "legacy" or row is None:
         return own
+    # ED-FA-0059: an answer to a writ is regarded toward whoever HIS OWN ledger names as holding the seat that sent it (else the seat id), not toward the paper.
+    sent_by = (getattr(c, "operands", None) or {}).get(ISSUER_SEAT_KEY)        # a bare stand-in candidate carries no operands
+    if sent_by is not None:
+        return next((h for h in _holders_of(p, sent_by, memo) if h != p.id), sent_by)
     # B10.69 (`17_CENSUS_C1A_02` W4, carrying B10.11's omission): at `beneficiary` the regard is read toward the person the act is done FOR
     # (`beneficiary_of`: the row's `beneficiary:` carrier, `to` reading the candidate's `to` operand), not its subject. A row declaring `none`,
     # one whose carrier did not bind, and one whose beneficiary is the actor himself (`actor`) read the subject, so those rows are `declared`'s.
@@ -176,13 +192,7 @@ def stance_referent(p: Person, c: Candidate, fx: "Fixtures", memo: Optional[dict
     # (`holders_named`, newest first; over-inclusive by its docstring [ASSUMPTION; medium; Jordan to correct; revert: the seat id's own regard]); a seat his ledger
     # names no other holder of reads the seat id, as before.
     if row.referent_class == "Office" and subject == own:
-        if memo is None:
-            named = holders_named(p.ledger, subject)
-        else:
-            named = memo.get(("holders", subject))
-            if named is None:
-                named = memo[("holders", subject)] = holders_named(p.ledger, subject)
-        subject = next((h for h in named if h != p.id), subject)
+        subject = next((h for h in _holders_of(p, subject, memo) if h != p.id), subject)
     # v14 B49.06 (e): a Record subject on a row that declares `counterparty: to` (`accept`: the subject is the challenge, the second side is `to`, its challenger) is
     # regarded through that second side, as the Office subject above is through its holder; the sign below is the row's own. A candidate with no `to` reads the subject.
     if collection_class(row.referent_class) == "Record" and row.counterparty == "to" and subject == own:       # B25.15: `accept`'s class is `Record.challenge`, still a Record
@@ -1170,7 +1180,10 @@ def make_chooser(fx: "Fixtures", mint: Callable[[str, str, str], str],
         q = getattr(v, "question", None)
         if q is None:
             return []
-        return release(p, rank(p, v), ask_budget(), fx, mint, q)
+        ranked, allow = rank(p, v), ask_budget()
+        if getattr(allow, "court", None) is not None:       # v17 M.D6: the road to a court he is called to comes before anything he would rather do; a player may leave it out
+            ranked.insert(0, Candidate("move", allow.court, {"to": allow.court}))
+        return release(p, ranked, allow, fx, mint, q)
     return choose
 
 
@@ -1332,6 +1345,7 @@ def _payload_of(c: "Candidate") -> Optional[dict]:
     seeing no Candidate, and two acts of one person through two seats must not share an id.
     `opportunity_key` reads the same payload and deliberately ignores the seat (`data/verbs.py`)."""
     d = dict(c.operands or {})
+    d.pop(ISSUER_SEAT_KEY, None)      # ED-FA-0059: a scoring input, no part of what the act says
     if c.subject:
         d.setdefault("subject", c.subject)
     return d or None
@@ -1339,14 +1353,16 @@ def _payload_of(c: "Candidate") -> Optional[dict]:
 
 def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
                 occasion: Optional["Question"] = None) -> list:
-    """v17 M.C: WHAT HE WILL DO IN THIS STRETCH, IN THE ORDER HE CHOSE IT: down his ranked candidates, each a scene of its own or one more thing done in a meeting already packed.
+    """v17 M.C: WHAT HE WILL DO IN THIS STRETCH, IN THE ORDER HE CHOSE IT: down his ranked candidates, each a scene of its own or one more thing done in a meeting or a day about the place already packed.
 
     `allow` (`decision/budget.py::Allowance`) says what he may still do and how each act would reach. What a candidate costs is read off `data/days.py::Reach` and nowhere else:
 
       * a MEETING OR FIGHT is one of the five he may start; what else he would do with the same person joins it, up to `interactions_per_scene` slots (R11, X1);
       * a WRITTEN PIECE is one of his five and takes no days; an order and a first reply spend neither (R13, X5, X21);
-      * a JOURNEY takes the days of its road, runs on into the next season where it must, and is the last thing he does in the stretch: what is at its far end he does not know yet;
-      * everything else takes its days. What is done at a court somebody called shares one sitting, the row's days once.
+      * a JOURNEY takes the days of its road, runs on into the next season where it must, and is the last thing he does in the stretch, but for what he does at a court he rode to and will be at in time: what else is at its far end he does not know yet;
+      * a SMALL THING said or asked joins a meeting with that person, or else A DAY ABOUT THE PLACE he is in, which holds as many as a meeting does, to whoever is there (M.D9);
+        a word to someone he has heard holds an office is a meeting (`queries/world_q.py::reach_query`);
+      * everything else takes its days. What is done at a court somebody called shares one sitting, the row's days once, or none where he had promised them (M.D6).
 
       * LONG WORK holds him in its place until its days are done, over the season's end if need be; beside it he writes, meets who is there and sits in a court there, a day longer
         for each such day, and what else he would do waits until it ends, and is packed last (M.D8, X4; `data/days.py::take_days`). He gives it his days and no effort beside them.
@@ -1391,7 +1407,7 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
         ranked = [c for g in groups.values() for c in g]
 
     left = {MET: int(allow), WROTE: allow.wrote}
-    day, held, scenes, ordered = allow.day, allow.held, [], set()
+    day, held, scenes, ordered, away = allow.day, allow.held, [], set(), allow.away
     joins: dict = {}                     # whom he meets, or the one sitting -> the scene that has it
     packed, answered = set(), set()      # the opportunities he has taken in this stretch, one each a season (`opportunity_key`), and whom he has answered on what (`first_reply`)
     waiting: list = []                   # what waits for the end of the work that holds him: placed last, so the days he has beside it are not lost to it
@@ -1401,12 +1417,16 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
         if (chance is not None and chance in packed) or allow.done(c.verb, payload, seat):
             continue
         r = first_reply(allow.reach(c.verb, payload, seat), c.subject, answered)
+        if away and not (r.form == SITTING and not r.days):
+            continue
         if r.days and not r.beside and held >= day and n < len(ranked):
             waiting.append(c)
             continue
         need = 1 + (c.operands or {}).get(EFFORT, 0)
-        together = SITTING if r.form == SITTING else r.other if r.form in (MET, SMALL) else None
+        together = (SITTING, r.court) if r.form == SITTING else r.other if r.form in (MET, SMALL) else None
         sc = joins.get(together)
+        if r.form == SMALL and (sc is None or sc.slots + need > width):
+            sc = joins.get(SMALL)        # no meeting of theirs has room for it: the day he goes about the place he is in
         if sc is not None and sc.beside and not r.beside:
             sc = None                    # what his work does not let him do is no part of a meeting beside it
         if sc is not None and leans is not None and not leans(c):
@@ -1419,7 +1439,7 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
                 continue                 # to stay on for it would push out what he ranked above it
             for x in after:
                 x.at += longer
-            sc.acts.append(act(c, r.form, sc.lead[-1]))
+            sc.acts.append(act(c, r.form, None if sc.acts[0].form == SMALL else sc.lead[-1]))      # among people met in passing one thing hangs on no other
             sc.lead.append(c)
             sc.days += longer
             day += longer
@@ -1460,10 +1480,9 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
             left[r.form] -= 1
         if r.form == ORDER:
             ordered.add((c.verb, c.subject))
-        if together is not None and r.form != SMALL and width > 1:
-            joins[together] = sc
-        if r.leaves:
-            break
+        if (together is not None or r.form == SMALL) and width > 1:
+            joins[SMALL if r.form == SMALL else together] = sc
+        away = away or r.leaves
     # `occasion=` IS NOT DECORATION: `choose` already holds the question, and dropping it here is what left the act with no route back to what raised it (`N3`).
     return [Scene(mint(p.id, "scene", str(n)), p.id, sc.acts, occasion=occasion, days=sc.days,
                   decided="" if decide is None else decide(sc.first),
