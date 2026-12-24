@@ -15630,11 +15630,14 @@
             ]
           },
           "goals": [
-            "Maintain substrate stability",
-            "Protect Southernmost practitioners",
-            "Continue the work regardless of interference"
+            "Hold the Southernmost as long as I draw breath",
+            "Protect the Southernmost's practitioners"
           ],
           "resonant_style": "Evidence",
+          "beliefs": [
+            "The substrate is failing and the work is all that matters",
+            "No outsider has earned the Wardens' knowledge and competence is the only currency"
+          ],
           "affiliations": {
             "inner_tradition": 4,
             "thread_truth": 5,
@@ -15732,8 +15735,20 @@
             ]
           },
           "goals": [
-            "Serve Varfell intelligence",
-            "Privately sympathize with Restoration Movement"
+            "Serve Varfell without harming the Restoration's communities"
+          ],
+          "beliefs": [
+            "The southern Einhir near the western fjords are my own people",
+            "Knowledge ought to serve the community and not the collector"
+          ],
+          "resonant_style": "Evidence",
+          "relations": [
+            {
+              "to": "NPC-052",
+              "ground": "service",
+              "valence": 1,
+              "weight": 3
+            }
           ],
           "affiliations": {
             "solmund_orthodoxy": 1,
@@ -15831,9 +15846,14 @@
             ]
           },
           "goals": [
-            "Cultural restoration",
-            "Equity and social contract"
+            "Restore Einhir culture",
+            "Win equity and a fair social contract"
           ],
+          "beliefs": [
+            "Violence is the tool of the powerful and the movement wins through community",
+            "Forgetting strips the movement's own heritage and it ought to be relearned"
+          ],
+          "resonant_style": "Solidarity",
           "affiliations": {
             "solmund_orthodoxy": 1,
             "thread_truth": 2,
@@ -15930,8 +15950,21 @@
             ]
           },
           "goals": [
-            "Investigate heresy",
+            "Investigate heresy by the book",
             "Enforce Church orthodoxy"
+          ],
+          "beliefs": [
+            "Thread sensitivity is a natural capacity and not possession or corruption",
+            "Evidence ought never to be fabricated nor drawn out by torture",
+            "The Church must be protected even where its account of the world is wrong"
+          ],
+          "relations": [
+            {
+              "to": "NPC-038",
+              "ground": "service",
+              "valence": 1,
+              "weight": 2
+            }
           ],
           "affiliations": {
             "solmund_orthodoxy": 5,
@@ -16035,8 +16068,20 @@
             ]
           },
           "goals": [
-            "Mission success",
-            "Minimize Thread collateral"
+            "Complete the mission and keep the royal family safe",
+            "Keep Thread collateral to what is acceptable"
+          ],
+          "beliefs": [
+            "Thread operations do damage that my colleagues cannot see",
+            "Lenneth's archive shows Thread perception was once openly acknowledged"
+          ],
+          "relations": [
+            {
+              "to": "NPC-032",
+              "ground": "service",
+              "valence": 1,
+              "weight": 2
+            }
           ],
           "affiliations": {
             "solmund_orthodoxy": 2,
@@ -16063,7 +16108,8 @@
             "charisma": 4
           },
           "capabilities": {
-            "arms": 5
+            "arms": 5,
+            "command": 5
           },
           "convictions": {
             "primary": [
@@ -16130,8 +16176,21 @@
             ]
           },
           "goals": [
-            "Counter Altonian threat",
-            "Strengthen peninsular defenses"
+            "Counter the Altonian threat",
+            "Strengthen the peninsula's defences"
+          ],
+          "beliefs": [
+            "Altonia will come through the passes and the factions are playing games while it masses",
+            "Ehrenwall ought to act faster",
+            "Survival is a military problem"
+          ],
+          "relations": [
+            {
+              "to": "NPC-070",
+              "ground": "service",
+              "valence": 1,
+              "weight": 3
+            }
           ],
           "affiliations": {
             "solmund_orthodoxy": 2,
@@ -16225,8 +16284,12 @@
             ]
           },
           "goals": [
-            "Maximize Guilds Wealth",
+            "Raise the Guilds' wealth",
             "Protect artisan livelihoods"
+          ],
+          "beliefs": [
+            "Commerce sustains Valoria and whoever threatens trade threatens everyone",
+            "No faction ought to control the guilds"
           ],
           "affiliations": {
             "solmund_orthodoxy": 2,
@@ -16320,8 +16383,12 @@
             ]
           },
           "goals": [
-            "Maintain procedural correctness",
-            "Block radical action through procedure"
+            "Keep procedure correct",
+            "Block radical change through procedure"
+          ],
+          "beliefs": [
+            "A bad outcome of process ought to be reformed through process and never bypassed",
+            "The founding settlement ought to be kept as it was made"
           ],
           "affiliations": {
             "solmund_orthodoxy": 2,
@@ -16418,8 +16485,12 @@
             ]
           },
           "goals": [
-            "Efficient Crown administration",
-            "Maintain personal indispensability"
+            "Run the Crown's administration well enough to be indispensable",
+            "Be acknowledged as an equal by those born to rank"
+          ],
+          "beliefs": [
+            "Competence ought to decide standing",
+            "The founding deed-logic has calcified into birthright"
           ],
           "affiliations": {
             "solmund_orthodoxy": 2,
@@ -16515,8 +16586,13 @@
             ]
           },
           "goals": [
-            "Maintain Virke trade network",
-            "Protect personal trust relationships"
+            "Maintain the Virke trade network",
+            "Protect those inside my circle of trust"
+          ],
+          "beliefs": [
+            "My word is my network",
+            "I know what I am selling",
+            "A source ought never to be burned"
           ],
           "affiliations": {
             "solmund_orthodoxy": 1,
@@ -16612,9 +16688,20 @@
             ]
           },
           "goals": [
-            "Protect Elske's safety",
-            "Maintain province stability",
-            "Sandbag imperial directives"
+            "Keep Elske safe",
+            "Resist invasion and keep the province whole"
+          ],
+          "beliefs": [
+            "The empire's claim on Valoria is lawful but enforcing it would destroy what makes it worth having",
+            "A governor who destroys his province to enforce the law has failed the law's purpose"
+          ],
+          "relations": [
+            {
+              "to": "NPC-030",
+              "ground": "kin",
+              "valence": 1,
+              "weight": 5
+            }
           ],
           "affiliations": {
             "solmund_orthodoxy": 1,
@@ -16717,9 +16804,11 @@
             ]
           },
           "goals": [
-            "Maintain stable trade",
-            "Avoid escalation",
-            "Return home eventually"
+            "Keep the peninsula's trade stable and the arms flows low",
+            "Win a recall home"
+          ],
+          "beliefs": [
+            "Too much supply invites escalation"
           ],
           "affiliations": {
             "solmund_orthodoxy": 1,
@@ -16816,9 +16905,14 @@
             ]
           },
           "goals": [
-            "Maximize Church Wealth throughput",
-            "Aggressive tithe collection"
+            "Raise the Church's wealth from tithes",
+            "Fund the Church's charities"
           ],
+          "beliefs": [
+            "Wealth exists to be deployed for the faithful and deployment requires all that can be raised",
+            "The Church's metrics show the flock is well served"
+          ],
+          "resonant_style": "Evidence",
           "affiliations": {
             "solmund_orthodoxy": 3,
             "einhir_restoration": 1,
@@ -16841,7 +16935,7 @@
           "birthplace": null,
           "heritage": "northern_einhir",
           "territory": "T1 (Valorsplatz)",
-          "ts": 28,
+          "ts": 0,
           "coherence": null,
           "stats": {
             "charisma": 5,
@@ -16914,7 +17008,16 @@
               }
             ]
           },
-          "goals": null,
+          "goals": [
+            "Keep the order of the realm from flinching",
+            "Keep Torben out of Altonian hands and have him ratified as heir"
+          ],
+          "beliefs": [
+            "The caste that holds the southern Einhir is wrong",
+            "Acting on the Restoration's truth would destroy everything the Crown maintains",
+            "Torben ought to be kept from Altonian influence"
+          ],
+          "resonant_style": "Consequence",
           "affiliations": {
             "solmund_orthodoxy": 3,
             "thread_truth": 1,
@@ -16950,7 +17053,7 @@
             }
           ],
           "source": "faction_canon_v30 \u00a7Crown",
-          "notes": "TS 28 per character_canon \u2014 no threshold crossing. Honor enters via valorian_court cultural template."
+          "notes": "Honor enters via valorian_court cultural template."
         },
         {
           "id": "NPC-021",
@@ -17036,7 +17139,16 @@
               }
             ]
           },
-          "goals": null,
+          "goals": [
+            "Root out heresy wherever it is found",
+            "Extend the Church's care to every territory"
+          ],
+          "beliefs": [
+            "Solmund's word is the only truth",
+            "The people need the Church's protection",
+            "Thread practitioners are deluded or deceived and compassion demands they be saved from themselves"
+          ],
+          "resonant_style": "Evidence",
           "affiliations": {
             "solmund_orthodoxy": 5,
             "thread_truth": 1,
@@ -17124,7 +17236,21 @@
               }
             ]
           },
-          "goals": null,
+          "goals": [
+            "Return home with Alexios kept safe"
+          ],
+          "beliefs": [
+            "The preference for a male heir is unjust",
+            "My own advance could only come through Torben's death"
+          ],
+          "relations": [
+            {
+              "to": "NPC-011",
+              "ground": "kin",
+              "valence": 1,
+              "weight": 4
+            }
+          ],
           "affiliations": {
             "solmund_orthodoxy": 2,
             "einhir_restoration": 1,
@@ -17230,6 +17356,10 @@
             ]
           },
           "goals": null,
+          "beliefs": [
+            "I am treated as a political asset rather than a person"
+          ],
+          "resonant_style": "Solidarity",
           "affiliations": {
             "solmund_orthodoxy": 2,
             "einhir_restoration": 1,
@@ -17338,8 +17468,13 @@
             ]
           },
           "goals": [
-            "Einhir revival through Crown authority",
-            "Caste dismantlement through royal decree"
+            "Revive Einhir culture under the Crown's patronage",
+            "Dismantle the caste by royal decree"
+          ],
+          "beliefs": [
+            "The suppression of the Einhir is wrong",
+            "The Crown ought to be the instrument of reform",
+            "The archive holds proof that Thread sensitivity was once openly acknowledged"
           ],
           "affiliations": {
             "solmund_orthodoxy": 1,
@@ -17454,7 +17589,21 @@
               }
             ]
           },
-          "goals": null,
+          "goals": [
+            "Keep the Crown informed"
+          ],
+          "beliefs": [
+            "The Inquisition has twice come too close to my office"
+          ],
+          "resonant_style": "Consequence",
+          "relations": [
+            {
+              "to": "NPC-004",
+              "ground": "rivalry",
+              "valence": -1,
+              "weight": 2
+            }
+          ],
           "affiliations": {
             "solmund_orthodoxy": 1,
             "einhir_restoration": 1,
@@ -17551,6 +17700,18 @@
             "Carry the Crown Inner Circle's counsel to Himlensendt",
             "Hold the Church's place at court"
           ],
+          "beliefs": [
+            "The Church ought to have a voice in every decision of the Crown"
+          ],
+          "resonant_style": "Authority",
+          "relations": [
+            {
+              "to": "NPC-021",
+              "ground": "service",
+              "valence": 1,
+              "weight": 4
+            }
+          ],
           "affiliations": {
             "solmund_orthodoxy": 5,
             "einhir_restoration": 1,
@@ -17575,7 +17736,8 @@
             "strength": 4
           },
           "capabilities": {
-            "arms": 5
+            "arms": 5,
+            "command": 3
           },
           "convictions": {
             "primary": [
@@ -17641,7 +17803,27 @@
               }
             ]
           },
-          "goals": null,
+          "goals": [
+            "Keep the King's person safe"
+          ],
+          "beliefs": [
+            "If the Order and the King pull apart, my allegiance is to the King"
+          ],
+          "resonant_style": "Authority",
+          "relations": [
+            {
+              "to": "NPC-020",
+              "ground": "oath",
+              "valence": 1,
+              "weight": 4
+            },
+            {
+              "to": "NPC-070",
+              "ground": "service",
+              "valence": 1,
+              "weight": 2
+            }
+          ],
           "affiliations": {
             "solmund_orthodoxy": 2,
             "einhir_restoration": 1,
@@ -17666,7 +17848,8 @@
             "charisma": 4
           },
           "capabilities": {
-            "arms": 3
+            "arms": 3,
+            "command": 3
           },
           "convictions": {
             "primary": [
@@ -17732,7 +17915,21 @@
               }
             ]
           },
-          "goals": null,
+          "goals": [
+            "Keep the L\u00f6wenritter answerable to the Crown's chain of command"
+          ],
+          "beliefs": [
+            "An Order that answers only to its own Grandmaster cannot be trusted"
+          ],
+          "resonant_style": "Authority",
+          "relations": [
+            {
+              "to": "NPC-070",
+              "ground": "rivalry",
+              "valence": -1,
+              "weight": 2
+            }
+          ],
           "affiliations": {
             "solmund_orthodoxy": 2,
             "einhir_restoration": 1,
@@ -17823,7 +18020,21 @@
               }
             ]
           },
-          "goals": null,
+          "goals": [
+            "Keep the Crown's accounts sound"
+          ],
+          "beliefs": [
+            "Constitutional procedure ought to be respected"
+          ],
+          "resonant_style": "Evidence",
+          "relations": [
+            {
+              "to": "NPC-007",
+              "ground": "kin",
+              "valence": 1,
+              "weight": 1
+            }
+          ],
           "affiliations": {
             "solmund_orthodoxy": 2,
             "einhir_restoration": 1,
@@ -17916,7 +18127,15 @@
               }
             ]
           },
-          "goals": null,
+          "goals": [
+            "Find heresy and suppress the Restoration",
+            "Keep my dealings with the underworld hidden"
+          ],
+          "beliefs": [
+            "Heresy ought to be met with the full severity of the Inquisition",
+            "The underworld serves the Church when it is used quietly"
+          ],
+          "resonant_style": "Authority",
           "affiliations": {
             "solmund_orthodoxy": 5,
             "einhir_restoration": 0,
@@ -18008,7 +18227,13 @@
               }
             ]
           },
-          "goals": null,
+          "goals": [
+            "Keep the Church's archives and what they hold in Church hands"
+          ],
+          "beliefs": [
+            "The originary relics are not what the Church teaches them to be"
+          ],
+          "resonant_style": "Evidence",
           "affiliations": {
             "solmund_orthodoxy": 4,
             "thread_truth": 1,
@@ -18097,7 +18322,16 @@
               }
             ]
           },
-          "goals": null,
+          "goals": [
+            "Free the Templars from political authority"
+          ],
+          "beliefs": [
+            "The Church's arm ought to answer to no temporal power"
+          ],
+          "resonant_style": "Consequence",
+          "capabilities": {
+            "command": 3
+          },
           "affiliations": {
             "solmund_orthodoxy": 5,
             "einhir_restoration": 1,
@@ -18187,7 +18421,23 @@
               }
             ]
           },
-          "goals": null,
+          "goals": [
+            "Build the movement's infrastructure",
+            "Protect compromised cells"
+          ],
+          "beliefs": [
+            "The movement needs infrastructure and not speeches",
+            "Every compromised cell is a community that suffers"
+          ],
+          "resonant_style": "Consequence",
+          "relations": [
+            {
+              "to": "NPC-003",
+              "ground": "service",
+              "valence": 1,
+              "weight": 3
+            }
+          ],
           "affiliations": {
             "solmund_orthodoxy": 1,
             "einhir_restoration": 5,
@@ -18282,10 +18532,15 @@
             ]
           },
           "goals": [
-            "Sovereign Authority Doctrine",
-            "Constitutional framework supersedes Church jurisdiction",
-            "Hafenmark parliamentary sovereignty"
+            "Take the Crown by right of deed",
+            "Subject the Church's jurisdiction to the sovereign's"
           ],
+          "beliefs": [
+            "Constitutional procedure is justice and justice follows when it is followed",
+            "Anyone may commune with Solmund without the Church's mediation",
+            "I hold proof that Cardinal Olafsson is compromised"
+          ],
+          "resonant_style": "Evidence",
           "affiliations": {
             "solmund_orthodoxy": 2,
             "einhir_restoration": 0,
@@ -18295,6 +18550,12 @@
             {
               "to": "NPC-020",
               "ground": "rivalry",
+              "valence": -1,
+              "weight": 3
+            },
+            {
+              "to": "NPC-038",
+              "ground": "feud",
               "valence": -1,
               "weight": 3
             }
@@ -18387,10 +18648,13 @@
             ]
           },
           "goals": [
-            "Einhir cultural revival at any cost",
-            "Varfell military expansion",
-            "Dismantle post-war caste order",
-            "Intelligence-first approach to RM"
+            "Expel the Church and the Altonian residue from the peninsula",
+            "Break the caste between north and south Einhir"
+          ],
+          "beliefs": [
+            "Thread reality is the most important discovery of the age",
+            "Varfell alone can be trusted to handle it",
+            "Whatever advantage can be pressed ought to be"
           ],
           "affiliations": {
             "solmund_orthodoxy": 1,
@@ -18425,7 +18689,8 @@
             "charisma": 4
           },
           "capabilities": {
-            "arms": 5
+            "arms": 5,
+            "command": 5
           },
           "ts": 0,
           "certainty": 4,
@@ -18494,6 +18759,15 @@
               }
             ]
           },
+          "goals": [
+            "Keep Valoria standing whatever the cost",
+            "Hold the Order ready to act when the King cannot"
+          ],
+          "beliefs": [
+            "The Order's loyalty is to the Crown as an institution and not to a bloodline",
+            "Almud is faltering",
+            "The Riskbreakers exist for the cases where honour is a luxury"
+          ],
           "affiliations": {
             "solmund_orthodoxy": 2,
             "einhir_restoration": 1,
@@ -18590,13 +18864,24 @@
               }
             ]
           },
+          "beliefs": [
+            "The Duchess ought to hear contradiction in private and not in public"
+          ],
+          "relations": [
+            {
+              "to": "NPC-050",
+              "ground": "service",
+              "valence": 1,
+              "weight": 4
+            }
+          ],
           "affiliations": {
             "solmund_orthodoxy": 1,
             "einhir_restoration": 1,
             "altonian_civics": 1
           },
           "goals": [
-            "Ground the Duchess's Sovereign Authority claim in law",
+            "Ground the Duchess's claim in law",
             "Keep Hafenmark's procedure correct"
           ],
           "source": "behavior_v30 \u00a72.16"
@@ -18613,7 +18898,8 @@
             "charisma": 4
           },
           "capabilities": {
-            "arms": 5
+            "arms": 5,
+            "command": 5
           },
           "certainty": 4,
           "resonant_style": "Consequence",
@@ -18681,6 +18967,21 @@
               }
             ]
           },
+          "goals": [
+            "Keep Hafenmark's border garrisons supplied and held"
+          ],
+          "beliefs": [
+            "Practical competence ought to count before caste",
+            "Hafenmark has no army fit for offence"
+          ],
+          "relations": [
+            {
+              "to": "NPC-050",
+              "ground": "service",
+              "valence": 1,
+              "weight": 3
+            }
+          ],
           "affiliations": {
             "solmund_orthodoxy": 2,
             "einhir_restoration": 1,
@@ -18761,6 +19062,12 @@
               }
             ]
           },
+          "goals": [
+            "Win help to develop the western highlands' settlements"
+          ],
+          "beliefs": [
+            "Varfell's precedents ought to bind those who rule it"
+          ],
           "affiliations": {
             "solmund_orthodoxy": 1,
             "einhir_restoration": 4,
@@ -18848,6 +19155,12 @@
               }
             ]
           },
+          "goals": [
+            "Keep Varfell's oral law"
+          ],
+          "beliefs": [
+            "No deed-claim in Varfell is good until the Skald-Chief endorses it"
+          ],
           "affiliations": {
             "solmund_orthodoxy": 1,
             "einhir_restoration": 5,
@@ -18934,7 +19247,10 @@
             ]
           },
           "goals": [
-            "The work. Only the work."
+            "The work, and only the work"
+          ],
+          "beliefs": [
+            "The work ought to come before every other claim"
           ],
           "affiliations": {
             "inner_tradition": 3,
@@ -19028,6 +19344,13 @@
               }
             ]
           },
+          "goals": [
+            "Keep the royal family safe",
+            "Finish what a mission starts"
+          ],
+          "beliefs": [
+            "A doctrine ought to be followed to the end of the mission"
+          ],
           "affiliations": {
             "solmund_orthodoxy": 3,
             "einhir_restoration": 1,
@@ -19118,6 +19441,9 @@
               }
             ]
           },
+          "goals": [
+            "Keep the communes heard in Hafenmark's council"
+          ],
           "affiliations": {
             "solmund_orthodoxy": 2,
             "einhir_restoration": 1,
@@ -19136,7 +19462,8 @@
             "strength": 4
           },
           "capabilities": {
-            "arms": 5
+            "arms": 5,
+            "command": 3
           },
           "resonant_style": "Solidarity",
           "convictions": {
@@ -19203,6 +19530,12 @@
               }
             ]
           },
+          "goals": [
+            "Win the fight for Varfell's cause"
+          ],
+          "beliefs": [
+            "The cause ought to be served before the duke who leads it"
+          ],
           "affiliations": {
             "solmund_orthodoxy": 1,
             "einhir_restoration": 5,
@@ -19290,6 +19623,9 @@
               }
             ]
           },
+          "goals": [
+            "Keep the roads through Ehrenfeld open and governed"
+          ],
           "affiliations": {
             "solmund_orthodoxy": 3,
             "einhir_restoration": 1,
@@ -19375,6 +19711,20 @@
               }
             ]
           },
+          "goals": [
+            "Turn the guild away from the Comptroller's course"
+          ],
+          "beliefs": [
+            "The Guild Comptroller leads the guilds wrong"
+          ],
+          "relations": [
+            {
+              "to": "NPC-007",
+              "ground": "rivalry",
+              "valence": -1,
+              "weight": 2
+            }
+          ],
           "affiliations": {
             "solmund_orthodoxy": 2,
             "einhir_restoration": 1,
@@ -19462,6 +19812,12 @@
               }
             ]
           },
+          "goals": [
+            "Defend the guilds' autonomy at the Crown's court"
+          ],
+          "beliefs": [
+            "No faction ought to control the guilds"
+          ],
           "affiliations": {
             "solmund_orthodoxy": 1,
             "einhir_restoration": 1,
@@ -19548,6 +19904,12 @@
               }
             ]
           },
+          "goals": [
+            "Map the maritime boundary and show what bars the southern route"
+          ],
+          "beliefs": [
+            "The southern sea route is physically blocked"
+          ],
           "affiliations": {
             "solmund_orthodoxy": 1,
             "einhir_restoration": 1,
@@ -19634,6 +19996,12 @@
               }
             ]
           },
+          "goals": [
+            "Teach the forbidden Einhir schooling"
+          ],
+          "beliefs": [
+            "Einhir children ought to be taught their own heritage"
+          ],
           "affiliations": {
             "solmund_orthodoxy": 1,
             "einhir_restoration": 4,
@@ -19722,6 +20090,12 @@
               }
             ]
           },
+          "goals": [
+            "Keep the suppressed Einhir texts copied and passed on"
+          ],
+          "beliefs": [
+            "A text kept in one hand is one raid from being lost"
+          ],
           "affiliations": {
             "solmund_orthodoxy": 1,
             "einhir_restoration": 5,
@@ -19809,6 +20183,12 @@
               }
             ]
           },
+          "goals": [
+            "Bring the frontier under the empire"
+          ],
+          "beliefs": [
+            "The empire's claim on Valoria ought to be enforced"
+          ],
           "affiliations": {
             "solmund_orthodoxy": 1,
             "einhir_restoration": 1,
@@ -19896,6 +20276,12 @@
               }
             ]
           },
+          "goals": [
+            "Keep the treaty's trade flowing through the Schoenland interface"
+          ],
+          "beliefs": [
+            "The treaty's terms ought to be kept to the letter"
+          ],
           "affiliations": {
             "solmund_orthodoxy": 1,
             "einhir_restoration": 1,

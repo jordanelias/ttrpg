@@ -1266,8 +1266,8 @@ characters:
       einhir_restoration: 0
       altonian_civics: 0
     relations:  # PEO-1: canon/03_canonical_timeline.md:143; npc_behavior_v30 §2.3; baralta_v30 §21; CN 10 (a); [ASSUMPTION; Jordan to correct: wording]
+      - {to: NPC-020, ground: rivalry, valence: -1, weight: 3}  # BA1.08
       - {to: NPC-038, ground: feud, valence: -1, weight: 3}
-      - {to: NPC-021, ground: rivalry, valence: -1, weight: 3}
     source: npc_behavior_v30 §2.3, npc_character_analyses §6, faction_canon_v30
 
   - id: NPC-052
