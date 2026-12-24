@@ -42,7 +42,7 @@ KINDS = ("era", "regime", "strife", "arc", "story")
 
 #: Printed with every report: what each column is read from, and what it cannot read.
 MARKS = (
-    "eras are cut as the code cuts them today (head seat or named condition), not by any rule about peace",
+    "eras are cut by the peace rule: a war that has stood long enough ends a peace, and quiet seasons with no major trouble open one",
     "regimes follow the faction at the realm's seat; the form of rule has no record of its own",
     "wars, contested seats and occupations are read from `troubles`, each opened and closed by its own Events; the rest of strife is read from the strands the code links today (flows_in); going quiet closes none",
     "a person's arc closes only on a released commitment; an aim met has no dated record, and the dead have no arc; a faction creed a member holds reads as an aim",
@@ -50,7 +50,8 @@ MARKS = (
 )
 #: Printed under `--as` besides.
 FOCUS_MARKS = ("a ruler's faction is the one they held that season, whether or not this person had heard of a change",
-               "under a focus strife is their strands alone: `troubles` has no reading of what one person has heard")
+               "under a focus strife is their strands alone: `troubles` has no reading of what one person has heard",
+               "under a focus eras are cut off their own marker season by season, not by the peace rule")
 
 
 @dataclass(frozen=True)
@@ -155,7 +156,7 @@ def _eras(w, rd: _Acts, flows, t) -> list:
         opened = ticks.get(era.opened_by, 0)
         standing, holder = era.rule if era.rule else ("unknown", None)
         name = CH.era_name(t, standing, era.conditions, SHEET.REGARD_BANDS[1],
-                           CH._name(w.persons, holder) if holder else "", opened // len(SEASONS_OF_YEAR))
+                           CH._name(w.persons, holder) if holder else "", opened // len(SEASONS_OF_YEAR), era.name)
         out.append(rd.span("era", name, opened, ticks.get(era.closed_by) if era.closed_by else None, _realm(w),
                            members.get(era, ())))
     return out
