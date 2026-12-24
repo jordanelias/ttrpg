@@ -9895,6 +9895,20 @@ rows:
     cite:      "v17 HARDSHIP/1; `tests/test_hunger.py` runs the shipped value; the other arms have not been run"
     source:    "workplan v17 part 2, HARDSHIP/1"
 
+  # block DAYS-WORK
+  - id:        H-2355
+    tier:      1
+    hole:      "WHETHER LONG WORK MAY BE DONE WITH EFFORT, AND WHAT EFFORT WOULD COST IT (M.D8, v17 card DAYS-WORK/1). Effort's price is the acts not taken beside it, and long work has all its doer's days already; at M.C's price, its days once more per slot, a craft at effort 2 takes sixty days where the design has thirty the longest."
+    kind:      "FORMULA"
+    owner:     "Jordan, who corrects the assumption; `decision/choose.py::pack_scenes`"
+    grade:     "assumption"
+    default:   "without effort: founding, building, restoring, crafting, watching and researching take the days of their `reach:` rows and no extra dice [ASSUMPTION; Jordan to correct]"
+    site:      "decision/choose.py::pack_scenes, the `WORK` branch that takes the effort off"
+    sweep:     ["without effort (SHIPPED)", "at effort, its days once more per slot (`decision/budget.py::days_taken`)"]
+    unblocks:  "long work that ends inside a season"
+    cite:      "`engine/season/tests/test_long_work.py::test_long_work_is_done_without_effort_and_the_days_beside_it_are_counted_once`"
+    source:    "M.D8, workplan v17 (branch claude/ecstatic-meitner-s2rpsu)"
+
 discharges:
   D1:   "row:H-01"
   D2:   "row:H-04"

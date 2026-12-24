@@ -375,8 +375,9 @@ class SeasonDriver:
         self._scar_tally.clear()   # H-465: the season's scar counts already taken (`_scar_witnesses`), per-tick scratch like the line above
         # `U2`: season-local. See `__init__` for why these reset and the three above it do not.
         self.lap = 0
-        self._spent, self._deliberated_at, self._realised, self._refused = {}, {}, {}, {}
-        self._busy = {pid: over for pid, day in self._busy.items() if (over := day - season_days(w.fixtures)) > 0}     # v17 M.D8: a sitting begun on day 89 takes the first of the next season too
+        # v17 M.D8: long work holds him over the season's end (`Person.under_way`). A meeting or a sitting of three days begun on day 89 does not take the next season's first:
+        # nothing saved with the world would say so, and a resumed game must play as the unbroken one [ASSUMPTION; Jordan to correct].
+        self._spent, self._deliberated_at, self._realised, self._refused, self._busy = {}, {}, {}, {}, {}
         # G2 / `04 §C.1`: ONE TOKEN PER BARRIER, MINTED HERE, PASSED IN, NEVER KEPT. Each is built
         # inline in the call so no local outlives its step -- the pseudocode's `drop` is the end of
         # the expression. DELIBERATE, below, is the one step called with none.

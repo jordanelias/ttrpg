@@ -1365,7 +1365,7 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
             continue
         if r.form == ORDER and leans is not None and (c.verb, c.subject) in ordered:
             continue
-        if r.form == WORK and need > 1:      # [ASSUMPTION; Jordan to correct; revert: drop this branch, and work at effort 2 takes three times its row's days]
+        if r.form == WORK and need > 1:      # H-2355 [ASSUMPTION; Jordan to correct; revert: drop this branch]
             carried = Candidate(c.verb, c.subject, {k: v for k, v in (carried.operands or {}).items() if k != EFFORT})
         a = act(carried, r.form, None)
         days = days_taken([a], [r])

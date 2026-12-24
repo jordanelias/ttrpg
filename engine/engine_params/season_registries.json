@@ -15844,6 +15844,18 @@
         },
         {
           "kind": "Person",
+          "field": "under_way",
+          "steps": [
+            "RES"
+          ],
+          "class": "ACTS",
+          "social": "false",
+          "by": "v17 M.D8 (14_days_design.md, X4): written by `loop/calendar.py::set_under_way`, when long work begins (`loop/resolve.py::resolve`) and when a day falls due (`loop/calendar.py::fall_due`)",
+          "emits": "",
+          "unproduced": "H-62 (invariant 2 counts verb writes only): no verb row declares it; `loop/calendar.py::set_under_way` writes it for any verb whose `reach:` row takes more than a day at a place"
+        },
+        {
+          "kind": "Person",
           "field": "travel_leg",
           "steps": [
             "MAT",
