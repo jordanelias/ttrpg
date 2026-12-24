@@ -277,6 +277,65 @@ def test_a_quarrel_whose_other_side_is_wholly_dead_with_no_kin_is_over():
         assert W.concluded(w, s) is (not kin), kin
 
 
+def _kill(w, eid, who, tick):
+    ev(w, eid, "person.died", [who], tick=tick)
+    for t in w.tenures:
+        if t.object == who and t.live:
+            t.until = tick
+    w.persons.pop(who)
+
+
+def test_retaliation_does_not_hide_that_the_other_side_is_gone_and_a_later_opening_reopens_it():
+    w = _world()
+    ev(w, "e1", "field.lost", ["S", "p_mid"], actor="p_low", verb="fight", tick=1)
+    ev(w, "e2", "field.lost", ["S", "p_low"], actor="p_mid", verb="fight", tick=2)       # the other side strikes back
+    _kill(w, "e_died", "p_mid", 3)
+    (s,) = [s for s in W.flows_in(w).strands if "e1" in {m.event for m in s.moves}]
+    assert W.concluded(w, s) and "troubled" not in _eras(w)[-1].conditions             # over, for the era too
+    ev(w, "e3", "field.lost", ["S", "p_low"], actor="p_high", verb="fight", tick=4)      # a new quarrel on the living side
+    (s,) = [s for s in W.flows_in(w).strands if "e1" in {m.event for m in s.moves}]
+    assert not W.concluded(w, s)
+
+
+def test_the_instrument_classes_a_strand_that_ended_with_no_terminal_move():
+    w = _world()
+    ev(w, "e1", "field.lost", ["S", "p_mid"], actor="p_low", verb="fight", tick=1)
+    _kill(w, "e_died", "p_mid", 2)
+    (s,) = W.flows_in(w).strands
+    assert H.closure_class(w, s) == "threshold"                                       # the death has no causing act
+
+
+def test_a_quarrel_holds_open_on_a_captive_taken_by_force_between_its_sides():
+    w = _world()
+    ev(w, "e1", "field.lost", ["S", "p_mid"], actor="p_low", verb="fight", tick=1)
+    w.add_tenure(Tenure("t_cap", "p_mid", "off_duke", DETAIN_KIND, 2))
+    ev(w, "e_cap", "person.captured", ["t_cap", "p_mid"], actor="p_low", verb="capture", payload={"subject": "p_mid"}, tick=2)
+    ev(w, "e2", "rung.ceded", ["S", "p_mid"], tick=3)
+    (s,) = [s for s in W.flows_in(w).strands if "e1" in {m.event for m in s.moves}]
+    assert not W.concluded(w, s)
+    next(t for t in w.tenures if t.id == "t_cap").until = 4
+    assert W.concluded(w, s)                                                           # control: released, it closes
+
+
+def test_a_contest_is_over_when_a_claimant_dies_without_kin():
+    w = _crowned()
+    ev(w, "e_close", "tenure.closed", [_SEAT], tick=1)
+    ev(w, "c1", "succession.claimed", ["S"], actor="p_low", verb="claim", payload={"subject": _SEAT}, tick=2)
+    ev(w, "c2", "succession.claimed", ["S"], actor="p_mid", verb="claim", payload={"subject": _SEAT}, tick=3)
+    assert [t.closed for t in W.troubles(w) if t.kind == "contested"] == [None]
+    _kill(w, "e_died", "p_mid", 4)
+    assert [(t.closed, t.closed_season) for t in W.troubles(w) if t.kind == "contested"] == [("e_died", 4)]
+
+
+def test_his_restraint_arm_ignores_a_restraint_the_strand_did_not_make():
+    w = _world()
+    w.add_tenure(Tenure("t_cust", "p_other", "off_duke", DETAIN_KIND, 1))
+    hold(w, "p_mid", "p_other", "arrest.made", when=1)
+    p = w.persons["p_mid"]
+    assert W.open_referents_known(w, p, {"p_other"}) == []
+    assert W.open_referents_known(w, p, {"p_other"}, moves=frozenset(c.id for c in p.ledger)) == [("restrained", "p_other")]
+
+
 def test_presented_types_a_duchy_s_two_slots_and_groups_the_rest_under_the_era():
     """A1, A2 on a hand-built reading (`flows_in` merges any strand sharing a referent with an era move into
     that move's strand, so a duchy tributary is built here by hand). At duchy D: a TRIBUTARY (shares S2 with

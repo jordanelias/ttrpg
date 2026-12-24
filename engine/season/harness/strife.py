@@ -586,8 +586,10 @@ def closure_class(w, s, done=None, log_ix=None) -> str:
     if not (world_q.concluded(w, s) if done is None else done):
         return "open"
     log_ix = {e.id: e for e in w.log} if log_ix is None else log_ix
-    last = next(m for m in reversed(s.moves) if m.terminal)
-    a = causing_act(w, log_ix[last.event])
+    last = next((m.event for m in reversed(s.moves) if m.terminal), None)
+    if last is None:                                             # S3d: a side with nobody left ended it, at a death and no terminal move
+        last = world_q.strand_wiped_out(w, s)[1].id
+    a = causing_act(w, log_ix[last])
     if a is None:
         return "threshold"
     row = VERB_TABLE.get(a.verb)

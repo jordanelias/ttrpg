@@ -10095,13 +10095,14 @@ def default_terminal(e, a) -> bool:
 
 def restraint_openers(w: World) -> dict:
     """`{Tenure id: (the restraint Tenure, the Event that opened it)}` for every `detain` and `ban` the store still carries, live or ended:
-    the first Event in the log that names it. A dead person's tenures are gone, so theirs are not listed (the store's limit)."""
+    the first Event in the log that names it and does not end it. A dead person's tenures are gone, so theirs are not listed (the store's limit);
+    a `ban` rides no Event (`_eff_revoke`), so one is listed by no opening and holds nothing open."""
     held = {t.id: t for t in w.tenures if t.kind in RESTRAINT_KINDS}
     out: dict = {}
     if held:
         for e in w.log:
             for c in e.changes:
-                if c.subject in held and c.subject not in out:
+                if c.subject in held and c.subject not in out and c.field != "until":
                     out[c.subject] = (held[c.subject], e)
     return out
 
@@ -10111,7 +10112,9 @@ def open_referents(w: World, parties, referents, moves: frozenset = frozenset())
     Events: the restraint was opened by one of them), a pair of the parties' factions `at_war`, a referent `docketed`. A restraint from any other
     cause holds nothing open. Read from the world AS IT STANDS AT THE READING -- each owner reads live state only (the docket keeps no history),
     so a past era is judged by today's restraints. Empty means no open referent remains."""
-    out: list = sorted({(t.kind, t.subject) for t, e in restraint_openers(w).values() if t.live and e.id in moves})
+    out: list = []
+    if moves and any(t.kind in RESTRAINT_KINDS and t.live for t in w.tenures):
+        out = sorted({(t.kind, t.subject) for t, e in restraint_openers(w).values() if t.live and e.id in moves})
     factions = faction_props(w)
     facs = sorted({f for f in (faction_of(w, x) if x in w.persons else
                                (x if x in factions and x in w.propositions else None)
@@ -10134,21 +10137,58 @@ def _deaths(w: World) -> dict:
 def _wiped_out(w: World, side, deaths: dict) -> bool:
     """A SIDE WITH NOBODY LEFT (S3d): it names someone, every one of them is dead (`deaths`), and nobody carries them on, which is a living
     person's `kin` edge naming the dead that stood at the death (`remove_person` closes it in that season; one released earlier is forfeit,
-    `heir_of`'s rule). A STATED LIMIT: a faction is not read as wiped out, its dead members' `commit` edges leaving with them."""
+    `heir_of`'s rule). STATED LIMITS: only kin carry a person (no successor of a seat, and no faction: a dead person's `commit` edges leave with them), and a
+    faction is never read as wiped out, for the same reason."""
     if not side or any(x not in deaths for x in side):
         return False
     return not any(t.kind == "kin" and t.object in side and (t.until is None or t.until >= deaths[t.object][1].emitted_at)
                    for p in w.persons.values() for t in p.tenures)
 
 
-def _strand_wiped_out(w: World, strand: Strand) -> bool:
-    """Is one side of a quarrel wholly gone: those who did its opening moves, or the persons those moves name besides them."""
+def _quarrel_sides(w: World, strand: Strand) -> tuple:
+    """THE TWO SIDES OF A QUARREL, read off its FIRST opening move: who did it, and the persons (living or gone) it names besides them. A later
+    blow struck back changes no side. Empty where the strand has no opening move with a doer."""
+    first = next((m for m in strand.moves if m.opens and m.doer is not None), None)
+    if first is None:
+        return (frozenset(), frozenset())
+    mine = frozenset((first.doer,))
+    others = frozenset(r for r in first.referents
+                       if r in w.persons or not (r in w.offices or r in w.records or (r in w.rungs and w.rungs[r].kind != "person"))) - mine
+    return mine, others
+
+
+def strand_wiped_out(w: World, strand: Strand) -> Optional[tuple]:
+    """`(log position, Event)` of the death that left one side of the quarrel with nobody (`_wiped_out`, `_quarrel_sides`), or `None`. A later
+    opening move reopens it. Cheap where both sides have someone alive: the log is scanned for deaths only when an id named is in no store."""
+    sides = _quarrel_sides(w, strand)
+    if not any(side and all(x not in w.persons for x in side) for side in sides):
+        return None
     deaths = _deaths(w)
-    if not deaths:
-        return False
-    openers = frozenset(m.doer for m in strand.moves if m.opens and m.doer is not None)
-    others = frozenset(r for m in strand.moves if m.opens for r in m.referents if r in w.persons or r in deaths) - openers
-    return _wiped_out(w, openers, deaths) or _wiped_out(w, others, deaths)
+    gone = [max((deaths[x] for x in side), key=lambda d: d[0]) for side in sides if _wiped_out(w, side & frozenset(deaths), deaths)
+            and side <= frozenset(deaths)]
+    if not gone:
+        return None
+    end = min(gone, key=lambda d: d[0])
+    return None if any(m.opens and m.index > end[0] for m in strand.moves) else end
+
+
+def _own_moves(w: World, strand: Strand) -> frozenset:
+    """`strand`'s own acts for the restraint test (S3d): its moves, and any taking by force (`person.captured`) between its two sides since it
+    opened, which is no move (`rosters.yaml`) `[ASSUMPTION; Jordan to correct: any capture between the sides, not only one on a field]`."""
+    moves = _move_events(strand)
+    mine, others = _quarrel_sides(w, strand)
+    if not mine or not others or not any(t.kind == DETAIN_KIND and t.live and t.subject in mine | others for t in w.tenures):
+        return moves
+    start = strand.moves[0].index
+    takings = set()
+    for i, e in enumerate(w.log):
+        if i < start or e.kind != CAPTURED_KIND:
+            continue
+        a = causing_act(w, e)
+        held = {t.subject for t, opened in restraint_openers(w).values() if opened.id == e.id}
+        if a is not None and ((a.actor in mine and held & others) or (a.actor in others and held & mine)):
+            takings.add(e.id)
+    return moves | takings
 
 
 def _move_events(strand: Strand) -> frozenset:
@@ -10167,7 +10207,7 @@ def _concluded(strand: Strand, open_fn: Callable) -> bool:
 def concluded(w: World, strand: Strand) -> bool:
     """Rule (b) (`_concluded`) over a strand of the world reading, against `open_referents`; or one of its sides has nobody left (`_strand_wiped_out`,
     which ends it with no terminal move `[ASSUMPTION; Jordan to correct]`)."""
-    return _strand_wiped_out(w, strand) or _concluded(strand, lambda: open_referents(w, strand.parties, strand.referents, _move_events(strand)))
+    return strand_wiped_out(w, strand) is not None or _concluded(strand, lambda: open_referents(w, strand.parties, strand.referents, _own_moves(w, strand)))
 
 
 def flows_in(w: World, terminal: Optional[Callable] = None) -> Flows:
@@ -10337,11 +10377,14 @@ def _troubled_turns(w: World, rd: _StrifeReading, strands: tuple) -> list:
                 continue
             ended = False
             if k >= 1 and m.terminal:
-                opens = open_referents(w, s.parties, s.referents, _move_events(s)) if opens is None else opens
+                opens = open_referents(w, s.parties, s.referents, _own_moves(w, s)) if opens is None else opens
                 ended = not opens
             if up == ended:                                  # standing flips: it was up and ended, or was down and a move reopens it
                 out.append(Turn(m.event, m.index, ERA_TROUBLED, up, not up))
                 up = not up
+        wiped = strand_wiped_out(w, s)
+        if up and wiped is not None:                             # S3d: a side with nobody left ends it with no terminal move
+            out.append(Turn(wiped[1].id, wiped[0], ERA_TROUBLED, True, False))
     return out
 
 
@@ -10591,7 +10634,7 @@ def _own_restraints(w: World, t: Trouble, strands: tuple, openers: dict) -> list
             if a is None:
                 continue
             captor, captive = (x if x in t.sides else faction_of(w, x) for x in (a.actor, tenure.subject))
-            if captor != captive and captor in t.sides and captive in t.sides:
+            if captive in t.sides and (a.actor not in w.persons or (captor != captive and captor in t.sides)):
                 out.append(tenure)
     return out
 
@@ -10605,11 +10648,6 @@ def _trouble_over(w: World, rows: list) -> list:
     at = {e.id: i for i, e in enumerate(w.log)}
     out = []
     for t in rows:
-        if t.closed is None:
-            gone = [x for x in t.sides if t.kind == "contested" and _wiped_out(w, frozenset((x,)), deaths)]
-            if gone:
-                e = deaths[min(gone, key=lambda x: deaths[x][0])][1]
-                t = t._replace(closed=e.id, closed_season=e.emitted_at)
         if t.closed is not None and openers:
             own = _own_restraints(w, t, strands, openers)
             if any(x.live for x in own):
@@ -10619,6 +10657,11 @@ def _trouble_over(w: World, rows: list) -> list:
                 for i, e in enumerate(w.log):
                     if i > at[t.closed] and any(c.subject in ids and c.field == "until" for c in e.changes):
                         t = t._replace(closed=e.id, closed_season=e.emitted_at)
+        gone = [x for x in t.sides if t.kind == "contested" and _wiped_out(w, frozenset((x,)), deaths)]
+        if gone:                                                 # nobody left on a side: over at that death, held captives or not
+            pos, e = min((deaths[x] for x in gone), key=lambda d: d[0])
+            if t.closed is None or pos < at[t.closed]:
+                t = t._replace(closed=e.id, closed_season=e.emitted_at)
         out.append(t)
     return out
 
@@ -11010,7 +11053,7 @@ def _passed_out_of_use(w: World, strand: Strand) -> bool:
     last = max(strand.moves, key=lambda m: m.index)
     if not 0 <= last.index < len(w.log) or w.log[last.index].id != last.event:
         return False
-    return w.tick - w.log[last.index].emitted_at >= lapse and not open_referents(w, strand.parties, strand.referents, _move_events(strand))
+    return w.tick - w.log[last.index].emitted_at >= lapse and not open_referents(w, strand.parties, strand.referents, _own_moves(w, strand))
 
 
 def lazy_known(w: World) -> Callable:
