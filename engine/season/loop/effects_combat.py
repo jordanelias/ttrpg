@@ -595,7 +595,7 @@ def _eff_capture(w: "World", a: "Act", res: "Resolution | None" = None) -> Chang
         return base
     # B29.02 (`14_VERBS_PHYSICAL_A` A2 [ASSUMPTION; medium; Jordan to correct; revert: `seat = a.via`]): CUSTODY GOES TO THE COURT WHOSE WARRANT IT IS --
     # `_eff_arrest`'s rule (the issuing seat of the first warrant `warrants_for` reads whose holder could close the custody), read here and not
-    # re-decided; with no such warrant it is the seat the act is exercised through, as before. THE STOPPED MAN IS HELD FOR `via` ALONE: his
+    # re-decided; with no such warrant it is the nearest seat at or above the exercised one whose holder could close it (WAR/5). THE STOPPED MAN IS HELD FOR `via` ALONE: his
     # detention is the gate's `detention` basis, which admits a `detain` on the seat the guard is sworn to and no other, so a warrant from
     # another seat the guard happens to hold is not read for him (it would point the edge at a seat that basis does not reach).
     if stopped == prisoner:
