@@ -115,7 +115,16 @@ def _kin_wrong(p: Person, referent: str) -> bool:
     return not any(t.kind == "kin" and t.live and t.object == referent for t in p.tenures) or bool(held_against(p, referent))
 
 
-OFFER_NEEDS = {"kin_wrong": _kin_wrong}
+def _stocked(p: Person, referent: str) -> bool:
+    """One man eats at no larder, so he may always rest himself. Otherwise: his newest claims about the place he stands name no food (every kind he has news of is at zero) -> not stocked. No news is no claim against it."""
+    if referent == p.id and not p.is_cohort:
+        return True
+    here = containing_rung_of(p)
+    news = _newest_stores(p, here) if here is not None else {}
+    return not news or any(v > 0 for v in news.values())
+
+
+OFFER_NEEDS = {"kin_wrong": _kin_wrong, "stocked": _stocked}
 if set(OFFER_NEEDS_BY_VERB.values()) - set(OFFER_NEEDS):
     raise Unspecified(f"`rosters.yaml: offer_needs` names {sorted(set(OFFER_NEEDS_BY_VERB.values()) - set(OFFER_NEEDS))}, which no reader answers", "rosters.yaml -- offer_needs",
                       needs="a reader in `decision/options.py::OFFER_NEEDS`", law="OFFER/3 -- an offer is narrowed by a need the filter can read")
