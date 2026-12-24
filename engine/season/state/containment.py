@@ -33,40 +33,70 @@ class _LiveEdges:
     """The barrier's view of the Tenures a hot reader asks by `(kind, subject)`: Tenure OBJECTS, in
     `w.tenures` order, for the kinds in `_VIEWED`. Objects, not ids, because `seat_hold` returns the
     Tenure; so a reader re-asks `t.live` / `t.until` of the object it is handed, and a Tenure closed
-    since the view was built reads as closed. What the view cannot see is a Tenure ADDED or REMOVED, which
-    `stamp` (`World.tenure_extent`) catches: `edges_of` rebuilds on a changed stamp."""
-    __slots__ = ("stamp", "by")
+    since the view was built reads as closed. What a held object cannot show is a Tenure ADDED or REMOVED, which
+    `stamp` (`World.tenure_extent`) catches: `_view` rebuilds on a changed stamp.
+
+    THE BOUND. The edges are filed by `kind` and `subject` (`by`) and by `object` (`children`, the walk `descendants` makes). Any
+    of the three rewritten in place, or a list edited by hand, moves no stamp and is not seen until the next `discard_caches`.
+    The game does neither outside the store's own writers, which all move it; a harness that rewrites an edge by hand must discard."""
+    __slots__ = ("stamp", "by", "children")
 
     def __init__(self) -> None:
         self.stamp = None
         self.by: dict = {}
+        self.children: dict = {}           # `{object: [its `contain` Tenures]}`, the same edges read from the other end
 
 
 _VIEWED = ("hold", "contain")
+
+
+def _view(w: "World") -> Optional["_LiveEdges"]:
+    """The barrier's view, current for the store as it stands, or `None` where there is none to read.
+
+    Outside a parallel map it is built or rebuilt on a moved `World.tenure_extent`. Inside one, `cache_at_barrier` refuses, so only a
+    view already built AND still carrying the current stamp is read (`World.barrier_cache_get` builds nothing)."""
+    stamp = w.tenure_extent()
+    if w.in_parallel_map:
+        view = w.barrier_cache_get("live_edges")
+        return view if view is not None and view.stamp == stamp else None
+    view = w.cache_at_barrier("live_edges", _LiveEdges)
+    if view.stamp != stamp:
+        by: dict = {}
+        children: dict = {}
+        for t in w.tenures:
+            if t.kind in _VIEWED:
+                by.setdefault((t.kind, t.subject), []).append(t)
+                if t.kind == "contain":
+                    children.setdefault(t.object, []).append(t)
+        view.by, view.children, view.stamp = by, children, stamp
+    return view
 
 
 def edges_of(w: "World", kind: str, subject: str) -> list:
     """Every `kind` Tenure of `subject` (live or closed), in `w.tenures` order; the caller filters.
 
     From the barrier's cache (`World.cache_at_barrier`, key `"live_edges"`, dropped by `discard_caches`
-    like every barrier index) where one may be built: `parent_of`, `seat_hold` and `_eligible` read this
+    like every barrier index) where a current one may be read (`_view`): `parent_of`, `seat_hold` and `_eligible` read this
     inside loops, and each asked `w.tenures`, which sorts and concatenates the whole store per call. Where
-    none may be -- inside a parallel map, which refuses the cache even to read -- or for a kind the view
-    does not carry, the answer is the same scan of `w.tenures` those readers made, so the two routes agree.
+    none may be, or for a kind the view does not carry, the answer is the same scan of `w.tenures` those
+    readers made, so the two routes agree.
 
     This lives in `state/` and not in `queries/cache.py` because `state/` may not import `queries/`
     (`gate.py` is a reader); the key and the shape have this one owner."""
-    if kind in _VIEWED and not w.in_parallel_map:
-        view = w.cache_at_barrier("live_edges", _LiveEdges)
-        stamp = w.tenure_extent()
-        if view.stamp != stamp:
-            by: dict = {}
-            for t in w.tenures:
-                if t.kind in _VIEWED:
-                    by.setdefault((t.kind, t.subject), []).append(t)
-            view.by, view.stamp = by, stamp
+    view = _view(w) if kind in _VIEWED else None
+    if view is not None:
         return view.by.get((kind, subject), [])
     return [t for t in w.tenures if t.kind == kind and t.subject == subject]
+
+
+def home_of_one(w: "World", pid: str) -> Optional[str]:
+    """`home_of(w).get(pid)` for one PERSON, without building everyone's map: the object of his LAST live `contain` edge
+    (`home_map`'s last-write-wins). Writes the trace row `home_of` writes."""
+    TRACE.query("home_of", "resolver")
+    for t in reversed(edges_of(w, "contain", pid)):
+        if t.live:
+            return t.object
+    return None
 
 
 def parent_of(w: "World", rung_id: str) -> Optional[str]:
@@ -80,18 +110,22 @@ def descendants(w: "World", rung_id: str) -> list[str]:
     """S6.1 -- the CONTAINMENT TREE and only it. S38.1: ITERATIVE, with a visited set --
     the reference graph is cyclic ON PURPOSE and a tree walk hangs on the NORMAL case."""
     TRACE.query("descendants", "resolver")
-    # One read of the store: each object's live `contain` subjects, in Tenure order -- the order a
-    # per-node scan of `w.tenures` visits them in, so the walk's output is unchanged.
-    children: dict = {}
-    for t in w.tenures:
-        if t.kind == "contain" and t.live:
-            children.setdefault(t.object, []).append(t.subject)
+    # Each object's `contain` edges, in Tenure order -- the order a per-node scan of `w.tenures` visits them in, so the
+    # walk's output is unchanged. Liveness is read off the edge at the walk, so one closed since the view was built is out.
+    view = _view(w)
+    if view is not None:
+        children = view.children
+    else:
+        children = {}
+        for t in w.tenures:
+            if t.kind == "contain":
+                children.setdefault(t.object, []).append(t)
     out, seen, stack = [], {rung_id}, [rung_id]
     while stack:
         cur = stack.pop()
-        for sub in children.get(cur, ()):
-            if sub not in seen:
-                seen.add(sub); out.append(sub); stack.append(sub)
+        for t in children.get(cur, ()):
+            if t.until is None and t.subject not in seen:
+                seen.add(t.subject); out.append(t.subject); stack.append(t.subject)
     return out
 
 
