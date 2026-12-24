@@ -1,0 +1,42 @@
+# IDS AGREED BEFORE CONTENT IS AUTHORED (X2), so that two sessions name one thing by one id. A session adds no row under these names and renames
+# none; an id it needs beyond them is its own to add here. Offence and order-kind ids are in `offences.yaml` and `order_kinds.yaml`.
+# [ASSUMPTION; Jordan to correct: every id here.] Read through `data/content.py`.
+
+# Seats not yet in `offices.yaml`, for `offices/*.yaml`. A seat with no holder among the 46 is not authored.
+seats:
+  # offices/crown.yaml (I04)
+  - off_minister_law
+  - off_minister_taxation
+  - off_minister_water
+  - off_minister_granaries
+  - off_minister_guilds
+  - off_logothete
+  - off_magistrate_valorsmark
+  - off_magistrate_hafenmark
+  - off_magistrate_varfell
+  # offices/orders.yaml (I06a, I07a, I09a)
+  - off_knight_of_the_peace
+  - off_investigator
+  - off_riskbreaker_commander
+  - off_riskbreaker_agent
+  - off_warden_chief
+  - off_warden
+
+# Geography codes for the Southernmost (E05a), inside T15 and at its gates.
+places:
+  - S-101   # the locked city
+  - S-102   # snapped ground
+  - S-103   # oscillating ground
+  - S-104   # the gate camp at Oastad
+  - S-105   # the gate camp at Stillhelm
+
+# Cards by family, for `deck/<family>.yaml`.
+cards:
+  grievance: [card_unpaid_garrison, card_old_forgery]
+  weather: [card_drought, card_granary_rot, card_storm_on_the_quay]
+  sickness: [card_hearth_fever, card_camp_flux]
+  outside: [card_katepano_instructed, card_schoenland_ship_late]
+  tear: [card_failing_together]
+
+# `rosters.yaml: occasion_answers` rows to come; the integrator writes them (13_content.md section 5).
+occasions: [matter, council, party, asked, recall, dearth, sickness, instructed, summoned, offence_known]

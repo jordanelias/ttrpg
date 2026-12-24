@@ -28,7 +28,8 @@ class SeedClaim:
     source: str
 
 
-def _claim(row) -> SeedClaim:
+def claim_of(row) -> SeedClaim:
+    """One validated row; also the shape of a deck card's `seed_fact` effect (`data/tensions.py`)."""
     cid = row.get("id") if isinstance(row, dict) else None
     where = f"claims/*.yaml -- {cid}"
     if not isinstance(cid, str) or not cid.strip():
@@ -63,7 +64,7 @@ def claims() -> tuple:
         seen: set = set()
         for _, doc in read_fragments(CLAIMS_DIR, {"claims": list}):
             for row in doc.get("claims") or []:
-                claim = _claim(row)
+                claim = claim_of(row)
                 if claim.id in seen:
                     raise Forbidden(f"seeded claim {claim.id!r} is written twice", "claims/*.yaml", needs="one row per `id`", law=_LAW)
                 seen.add(claim.id)

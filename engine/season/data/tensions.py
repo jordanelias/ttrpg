@@ -24,7 +24,8 @@ import math
 from dataclasses import dataclass
 from typing import Optional
 
-from . import files
+from . import claims_seed, files
+from .fixtures import DEFAULT_FIXTURES
 from . import goals as goals_data
 from .geography import geography
 from .rosters import load_yaml, read_fragments, require_member, roster, territory_rung_id
@@ -53,6 +54,9 @@ class Card:
     goals: tuple
     scales: tuple
     lists: tuple
+    family: str = "tension"
+    seeds: tuple = ()      # `seed_fact` effects, as `claims_seed.SeedClaim`s
+    spells: tuple = ()     # `set_spell` effects' obstacle terms (members of `Fixtures season_spell_draw`)
 
 
 @dataclass(frozen=True)
@@ -145,22 +149,35 @@ def _card(row, base: dict) -> Card:
     left = dict(row)
     cid = left.pop("id")
     text, source = _text(cid, left, "text"), _text(cid, left, "source")
+    family = left.pop("family", "tension")
+    require_member(family, roster("card_families"), f"tension {cid!r}: family {family!r} is not rostered", f"tensions.yaml -- {cid}", law=_LAW)
     effects = left.pop("effects", None)
     if left:
         _refuse(Forbidden, cid, f"carries {sorted(map(str, left))}, which a card does not read",
-                f"a card is its id, text, source and effects and nothing else ({_NOT_DATA})")
+                f"a card is its id, family, text, source and effects and nothing else ({_NOT_DATA})")
     if not isinstance(effects, list):
         _refuse(Unspecified, cid, f"`effects:` is {effects!r}, not a list", "`effects: []` or a list of effects")
     kinds = roster("tension_effects")
-    goals, scales, seen = [], [], set()
+    goals, scales, seen, seeds, spells = [], [], set(), [], []
     for e in effects:
         if not isinstance(e, dict):
             _refuse(Unspecified, cid, f"an effect is {e!r}, not a mapping", "`{kind: <tension_effects member>, ...}`")
         left = dict(e)
         kind = left.pop("kind", None)
         require_member(kind, kinds, f"tension {cid!r}: effect kind {kind!r} is not rostered", f"tensions.yaml -- {cid}", law=_LAW)
+        if kind in ("seed_fact", "set_spell") and family == "tension":
+            _refuse(Forbidden, cid, f"a `{kind}` effect on a tension card, which the world's making would draw and not apply",
+                    "a card of another family, in deck/*.yaml")
         if kind == "goal":
             goals.append(_goal_effect(cid, left))
+        elif kind == "seed_fact":
+            row = {k: left.pop(k) for k in ("holders", "subject", "predicate", "value") if k in left}
+            seeds.append(claims_seed.claim_of({"id": f"{cid}/{len(seeds)}", "source": source, **row}))
+        elif kind == "set_spell":
+            spell, terms = left.pop("spell", None), DEFAULT_FIXTURES.get("season_spell_draw")
+            if isinstance(spell, bool) or spell not in terms:
+                _refuse(Unspecified, cid, f"a `set_spell` effect's `spell:` is {spell!r}", f"one of {list(terms)} (`season_spell_draw`)")
+            spells.append(spell)
         else:
             scales.append(_scale_effect(cid, left, seen))
         if left:
@@ -171,7 +188,7 @@ def _card(row, base: dict) -> Card:
     for combo in itertools.product(*(range(len(o)) for o in lists)):
         picks = iter(lists[i][j] for i, j in enumerate(combo))
         _together(base, _filled(goals, picks))
-    return Card(cid, text, source, tuple(goals), tuple(sorted(scales)), tuple(tuple(o) for o in lists))
+    return Card(cid, text, source, tuple(goals), tuple(sorted(scales)), tuple(tuple(o) for o in lists), family, tuple(seeds), tuple(spells))
 
 
 def parse(doc, goals_doc: Optional[dict] = None) -> tuple:
@@ -225,7 +242,11 @@ def deck() -> tuple:
     if _DECK is None:
         rows = list((load_yaml(TENSIONS_YAML.read_text(encoding="utf-8")) or {}).get("tensions") or [])
         for _, more in read_fragments(DECK_DIR, {"cards": list}):
-            rows.extend(more.get("cards") or [])
+            for row in more.get("cards") or []:
+                if not isinstance(row, dict) or row.get("family") in (None, "tension"):
+                    raise Unspecified(f"a fragment card is {row!r}", "deck/*.yaml", needs="a `family:` other than `tension`",
+                                      law="X1 -- the tension family is tensions.yaml's; a fragment card says which family it is")
+                rows.append(row)
         _DECK = parse({"tensions": rows})
     return _DECK
 

@@ -2030,7 +2030,7 @@ rosters:
   # this list. The first eight are reference prose on the row; `certainty` and `coherence` are threadwork's tracks, with no reader until
   # that lane builds one. A key leaves this list by gaining a reader (and joining the registry's `schema:`) or by leaving the registry.
   cast_unread_keys:
-    values: [first_name, last_name, age, birthplace, territory, goals, notes, source, certainty, coherence]
+    values: [first_name, last_name, age, birthplace, territory, notes, source, certainty, coherence]
 
   # B04.05 (U1 §3, MAP §A and §C): where a skill is USED. `capability_roles` is the ten ways a skill (or an attribute or a
   # practitioner stat) changes an outcome -- closed and ordered; `fields` is each role's row of the role-field table (the
@@ -3279,7 +3279,16 @@ rosters:
       refuses an effect `kind:` off this list. `goal` -- one goals.yaml row, seeded beside the file's own rows (`seed_goals`), so the people it
       binds attend to it. `yield_scale` -- a territory's season factor scaled for the world's life (`Fixtures territory_yield_scale`). A
       third kind is a new reader, a design change and not a table edit.
-    values: [goal, yield_scale]
+    values: [goal, yield_scale, seed_fact, set_spell]
+
+  card_families:
+    source: "X1 (proposals/2026-12-24-coordination/13_content.md section 3.1) -- the families of the one deck."
+    open: false
+    note: >-
+      What a card's `family:` may name, read by `data/tensions.py`. `tension` is `tensions.yaml`'s own family, the one the world's making draws;
+      every other family is written in `deck/*.yaml` and is drawn by nothing yet (E01). `seed_fact` and `set_spell` are effects of those
+      families alone.
+    values: [tension, grievance, weather, sickness, tear, outside]
 
   thrust_axes:
     source: "CL-THRUST B2.1 (`proposals/2026-10-25-thrust-layer/00_THRUST_LAYER_DESIGN.md` §2.1; B10-05) -- what a goal row's optional `axis:` may name: the lines a thrust runs along, each with its opposite pole where it has one."
