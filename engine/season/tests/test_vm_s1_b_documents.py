@@ -216,7 +216,7 @@ def test_a_covenant_is_in_force_only_while_both_keep_their_word_and_a_breach_is_
     deeds = disputes = checked = 0
     for seed in range(20):
         w, d, pid, rid, _ = _drafted(seed, SUCCESS)
-        assert world_q.covenant_in_force(w, rid) == 0.0, "in force before either gave his word"
+        assert world_q.covenant_in_force(w, rid) == 0.0, "in force before the counterparty gave his word"
         _give_word(w, d, DUKE, pid)
         assert world_q.covenant_in_force(w, rid) == 0.0, "in force with the counterparty uncommitted"
         _give_word(w, d, OTHER, pid)

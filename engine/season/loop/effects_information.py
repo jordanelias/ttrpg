@@ -23,6 +23,7 @@ from engine.substrate import composition
 from ..data.arrangements import ARRANGEMENTS, RITES, kind_at, kinds_of
 from ..data.instruments import INSTRUMENTS                  # v12 B32.05: the forms `_mint_dispensation` admits on a writ or a covenant
 from ..data.rosters import FORM_KEY                         # v12 B32.05: the content key naming one
+from ..data.rosters import is_faction_proposition
 from ..data.matrix import matrix_row
 from ..data.requires import REQUIRES_OPERANDS, Observation
 from ..data.rosters import (
@@ -38,7 +39,7 @@ from ..queries.inputs import (ADJOURNED_STAGE, ANSWERED_STAGE, DECLINED_STAGE, D
 from ..seam.ladder import degree_of
 from ..queries.person_q import ABOUT_KEYS, addressees_of, argued_pursuits, attributed_deeds, consequence_pursuits, dispute_grounds, grievance_fade, held_cites, lossy_copy
 from ..queries.world_q import (
-    occupying_faction, place_seizable_by, admitted_to,
+    occupying_faction, place_seizable_by,
     ARMY, BAN_KIND, DETAIN_KIND, DOCKET_ARRANGEMENT, DOCKET_ARRANGER, DOCKET_CASE, DOCKET_PETITION, DOCKET_RIG, army_of, docketed, docketed_under,
     occasioned_by, opening_event_of, adjourned_by, case_file_for, case_file_held, faction_holding, filings, faction_of, garrison_sites, new_items_malformed, hold_force, army_read, holder_faction_of, issuing_seat, place_of, restrained,
      siege_pressed_by, side_of, slot_for, carried_slot, carried_matter, petition_venue, FALLBACK_ROW, tie_live, warrants_for, works_for, works_target, WAR_MOOD,
@@ -414,13 +415,13 @@ def _eff_covenant(w: "World", a: "Act", res: "Resolution | None" = None) -> Chan
     folds to `covenant.failed` before this effect and mints no Record; an undrawn fold (`res` None, the arm `off`) writes `None`, which `covenant_in_force` reads as Success.
 
     BONDS/2 (v17): THE MAKER IS BOUND BY WHAT HE DRAFTS. His own `commit` to the terms opens in the same write (`_commit_edge`, as `_eff_conspire` does for a plotter's plot),
-    unless he already holds a live one, the terms are a war, or they are a faction's creed he is not admitted to. No band: the draw was the drafting's, carried by the instrument's `force`, not the strength of his word."""
+    unless he already holds a live one, the terms are a war, or they are a faction's creed. No band: the draw was the drafting's, carried by the instrument's `force`, not the strength of his word."""
     made = _mint_dispensation(w, a, None if res is None else res.degree)
     terms = _operand(a, "subject")
     # His word opens only where it is a word of his own to give: not a war (`at_war` reads a live commit as waging it, so offering terms on a war would join him to it), and not a
-    # faction's creed he has no admission to (`admitted_to`, `commit`'s own cell -- a drafted paper enrols nobody).
+    # faction's creed, rostered or founded in play (`is_faction_proposition` -- a drafted paper enrols nobody; a member already holds his `commit`).
     if (made is NO_CHANGE or _holds_commit(w, a.actor, terms) or w.propositions[terms].mood == WAR_MOOD
-            or not admitted_to(w, a.actor, terms)):
+            or is_faction_proposition(terms, w.propositions[terms])):
         return made
     own = _commit_edge(w, a.actor, terms, a.id)
 
