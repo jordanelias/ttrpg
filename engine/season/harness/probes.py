@@ -50,7 +50,8 @@ from ..loop.effects import EFFECTS
 from ..seam import ContestError, contest
 from ..state.attribution import anchor_of
 from ..state.carriers import (
-    Candidate, Claim, Event, Office, Person, Proposition, Question, Record, Rung, Scene, Sensation, Site, Tenure, View,
+    Act,
+    Candidate, Claim, Event, Office, Person, Proposition, Question, Record, Rung, Scene, Sensation, Site, Tenure, Underway, View,
 )
 from ..state.ids import H, ROOT, draw_factory
 from ..boot.realm import place_person   # the one placing of a person (B03c.02)
@@ -2876,12 +2877,13 @@ def p42():
     p.body = floors[-1] - 1
     wounded = decision.budget(p, v, k, fx)
     p.body = 1000
-    p.travel_leg = ["a", "b"]
-    travelled = decision.budget(p, v, k, fx)
-    assert with_office == base > wounded and base > travelled, (
-        base, with_office, wounded, travelled)
+    d = SeasonDriver(w)                      # v17 M.D1: distance is paid in days, on the road, where he is asked nothing
+    p.under_way = Underway(Act("a", p.id, "move"), None, None, (w.tick, 1), (w.tick + 1, 1))
+    asked = []
+    d.season(lambda me, v, s, ask: asked.append(me.id) or [], None)
+    assert with_office == base > wounded and asked and p.id not in asked, (base, with_office, wounded, asked)
     return (f"PASS BY CONSTRUCTION: {base} at rest · {with_office} holding an office (B43.01: no seat buys a scene) · {wounded} "
-            f"wounded to the bottom band · {travelled} after two travel legs. ⚠ REVISIONS 1-4 "
+            f"wounded to the bottom band · asked nothing all season on the road. ⚠ REVISIONS 1-4 "
             "RAISED A `Collision` HERE, and it was real at the time: S26 types `budget : (Person, "
             "View) -> int` with NO World while S26.3 says it varies by office, condition and "
             "distance, and all three LOOKED resolver-side. The resolution was not a ruling on "

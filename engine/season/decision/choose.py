@@ -35,8 +35,8 @@ from typing import Any, Callable, NamedTuple, Optional
 from engine.dice_engine import fmath
 from engine.dice_engine.fmath import ltr_sum
 from ..data import goals as goals_data
-from ..data.days import LATER, MET, NO, ORDER, REPLY, SITTING, SMALL, WORK, WROTE, YES, day_after, first_free, span, take_days
-from ..data.rosters import CHALLENGE_KIND, JOURNEY_VERBS, RUNG_KINDS, STANCE_MAX, collection_class
+from ..data.days import LATER, MET, NO, ORDER, REPLY, ROAD, SITTING, SMALL, WORK, WROTE, YES, day_after, first_free, span, take_days
+from ..data.rosters import CHALLENGE_KIND, RUNG_KINDS, STANCE_MAX, collection_class
 from ..data.pursuits import _AXES, to_axes   # the sorted axis order: a sum over the frozenset would add in PYTHONHASHSEED's order
 from ..data.rosters import SCENE_PACKING_RULES, require_member, require_use_site, roster, seat_capability
 from ..data.verbs import (
@@ -55,16 +55,14 @@ from ..queries.person_q import (
 )
 from ..data.rosters import OCCASION_ANSWERS, is_nonneg_number
 from ..data.cast import MEMBER_BAND                                           # B21d.06: one valence step (`VALENCE_STEP`)
-from ..data.fixtures import ROUTE_PRICING_ON
 from ..data.requires import SHORTFALL_PREDICATE                                # B48.03: the shortfall claim `occasion_of`'s `needs: shortfall` row reads
-from ..data.geography import leg_price
-from ..state.carriers import EFFORT, LEG, Act, Candidate, Person, Question, Scene, Sensation, View, effort_of, fade_of
+from ..state.carriers import EFFORT, Act, Candidate, Person, Question, Scene, Sensation, View, effort_of, fade_of
 from ..trace_log import TRACE
 # `project` is DEFINED in `options.py` (see this module's docstring) and imported here because
 # `make_chooser`'s score calls it; `options` never imports this module.
 # `seat_of` is `options.py`'s own G3 helper (`via=seat_of(...)`, below).
 from .budget import Allowance, days_taken, first_reply
-from .options import VIOLENT_OPPONENT_VERBS, containing_rung_of, opening_set, project, refusal_tolerance, scruple, seat_of
+from .options import VIOLENT_OPPONENT_VERBS, opening_set, project, refusal_tolerance, scruple, seat_of
 # `options.py`'s one reader of a `judgement` row, under public names here: a call, not a copy (B10.28; CR-93 premise correction 2).
 from .options import _judgement_factor as judgement_factor, _judgement_rows as judgement_rows
 # B21d.05: the war context's one reader (`duty_term`'s waiver of the price of `accept`), under a public name here, as the two above.
@@ -1118,8 +1116,7 @@ class Ranked(list):
 def make_chooser(fx: "Fixtures", mint: Callable[[str, str, str], str],
                  verbs: Optional[frozenset] = None,
                  draw: Optional[Callable[[str, str], Any]] = None,
-                 watch: Optional[Callable[..., None]] = None,
-                 geo: Optional[dict] = None) -> Callable[..., list[Act]]:
+                 watch: Optional[Callable[..., None]] = None) -> Callable[..., list[Act]]:
     """§F2's decision policy as a FACTORY, so `choose(p, view, sensation, ask_budget)` keeps the
     FOUR-parameter signature §26 states while still reaching its params.
 
@@ -1160,7 +1157,7 @@ def make_chooser(fx: "Fixtures", mint: Callable[[str, str, str], str],
         q = getattr(v, "question", None)
         if q is None:
             return []
-        return release(p, rank(p, v), ask_budget(), fx, mint, q, geo)
+        return release(p, rank(p, v), ask_budget(), fx, mint, q)
     return choose
 
 
@@ -1298,17 +1295,13 @@ def make_ranker(fx: "Fixtures", verbs: Optional[frozenset] = None,
     return rank
 
 
-def release(p: Person, ranked: list, n_scenes: int, fx: "Fixtures", mint, q: "Question",
-            geo: Optional[dict] = None) -> list:
+def release(p: Person, ranked: list, n_scenes: int, fx: "Fixtures", mint, q: "Question") -> list:
     """A person's ORDERED candidates, as the scenes they spend a budget of `n_scenes` on. The one owner of that step for both choosers: the automated
     (`make_chooser`, over `make_ranker`'s order) and the player's (`decision/sheet.py`, over the player's).
     `pack_scenes` is read BY BARE NAME here, so a rebind of `decision.choose.pack_scenes` reaches both."""
     # §26.3: the PERSON triages: what is packed is his own choice of what to leave undone, taken against an allowance he ASKED for (`n_scenes`, `ask_budget()`'s
     # `Allowance`) -- not an engine truncating a tail. v17 M.C: he chooses what he will do in this stretch, and all of it is released.
-    # B12b.04: `geo`, the loaded geography the host hands the chooser beside `fx`, reaches the packer only when `route_pricing` is `on`, so at `off`
-    # (the control) the call is the one it was.
-    legs = {"geo": geo} if geo is not None and fx.get("route_pricing") == ROUTE_PRICING_ON else {}
-    return pack_scenes(p, settle_answers(ranked), n_scenes, fx, mint, occasion=q, **legs)      # B43.11: a writ is answered once, for either chooser
+    return pack_scenes(p, settle_answers(ranked), n_scenes, fx, mint, occasion=q)      # B43.11: a writ is answered once, for either chooser
 
 
 def _payload_of(c: "Candidate") -> Optional[dict]:
@@ -1332,13 +1325,14 @@ def _payload_of(c: "Candidate") -> Optional[dict]:
 
 
 def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
-                occasion: Optional["Question"] = None, geo: Optional[dict] = None) -> list:
+                occasion: Optional["Question"] = None) -> list:
     """v17 M.C: WHAT HE WILL DO IN THIS STRETCH, IN THE ORDER HE CHOSE IT: down his ranked candidates, each a scene of its own or one more thing done in a meeting already packed.
 
     `allow` (`decision/budget.py::Allowance`) says what he may still do and how each act would reach. What a candidate costs is read off `data/days.py::Reach` and nowhere else:
 
       * a MEETING OR FIGHT is one of the five he may start; what else he would do with the same person joins it, up to `interactions_per_scene` slots (R11, X1);
       * a WRITTEN PIECE is one of his five and takes no days; an order and a first reply spend neither (R13, X5, X21);
+      * a JOURNEY takes the days of its road, runs on into the next season where it must, and is the last thing he does in the stretch: what is at its far end he does not know yet;
       * everything else takes its days. What is done at a court somebody called shares one sitting, the row's days once.
 
       * LONG WORK holds him in its place until its days are done, over the season's end if need be; beside it he writes, meets who is there and sits in a court there, a day longer
@@ -1369,16 +1363,6 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
     forgone_of = getattr(ranked, "forgone_of", None)    # a `Ranked`'s: what his scruple struck (`Scene.forgone`, B10.24); `None` of any other list
     leans = getattr(ranked, "leans", None)          # the computed order's: whether he leans to it; `None` of a player's pick
 
-    def priced(c: "Candidate") -> "Candidate":
-        """B12b.04 (CP-T10-01): A JOURNEY CANDIDATE CARRIES ITS LEG. With `geo` (handed only under `route_pricing` `on`), a candidate of a `journey_verbs`
-        verb is stamped `LEG` = `leg_price` from where the person is (`containing_rung_of`, read off himself) to his subject, and `days_taken` charges
-        a day a point. A leg of one point, any other verb, and every candidate at `off` are returned as they came. Pure of the World: the price is
-        the two rung ids, `geo` and `leg_unit`."""
-        if geo is None or c.verb not in JOURNEY_VERBS or not c.subject:
-            return c
-        points = leg_price(containing_rung_of(p), c.subject, geo, leg_unit=fx.get("leg_unit"))
-        return c if points <= 1 else Candidate(c.verb, c.subject, {**(c.operands or {}), LEG: points})
-
     def act(c: "Candidate", form: str, prev: Optional["Candidate"]) -> "Act":
         # THE CANDIDATE'S SUBJECT AND OPERANDS REACH THE ACT (`_payload_of`), which is what makes the fold bind what the person bound (`H-94`, `W-C`).
         # G3: AND THE SEAT IT IS EXERCISED THROUGH: `seat_of`, the seat `opening_set` formed it for (`H-134`), else the one `person_side_eligible` admitted it on.
@@ -1403,8 +1387,7 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
         chance = opportunity_key(c.verb, c.subject, payload)
         if (chance is not None and chance in packed) or allow.done(c.verb, payload, seat):
             continue
-        carried = priced(c)
-        r = first_reply(allow.reach(c.verb, payload if carried is c else _payload_of(carried), seat), c.subject, answered)
+        r = first_reply(allow.reach(c.verb, payload, seat), c.subject, answered)
         if r.days and not r.beside and held >= day and n < len(ranked):
             waiting.append(c)
             continue
@@ -1423,8 +1406,8 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
                 continue                 # to stay on for it would push out what he ranked above it
             for x in after:
                 x.at += longer
-            sc.acts.append(act(carried, r.form, sc.lead[-1]))
-            sc.lead.append(carried)
+            sc.acts.append(act(c, r.form, sc.lead[-1]))
+            sc.lead.append(c)
             sc.days += longer
             day += longer
             held += longer if held >= sc.at else 0
@@ -1436,16 +1419,17 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
             continue
         if r.form == ORDER and leans is not None and (c.verb, c.subject) in ordered:
             continue
+        carried = c
         if r.form == WORK and need > 1:      # H-2355 [ASSUMPTION; Jordan to correct; revert: drop this branch]
-            carried = Candidate(c.verb, c.subject, {k: v for k, v in (carried.operands or {}).items() if k != EFFORT})
+            carried = Candidate(c.verb, c.subject, {k: v for k, v in (c.operands or {}).items() if k != EFFORT})
         a = act(carried, r.form, None)
         days = days_taken([a], [r])
         at, free, holds = take_days(day, held, days, r.form, r.beside)
-        if days and r.form != WORK and at + days - 1 > allow.end:
+        if days and r.form not in (WORK, ROAD) and at + days - 1 > allow.end:
             # An act at effort that no longer fits is done without it, as one the budget could not carry was; anything else waits.
             if need == 1:
                 continue
-            carried = Candidate(c.verb, c.subject, {k: v for k, v in (carried.operands or {}).items() if k != EFFORT})
+            carried = Candidate(c.verb, c.subject, {k: v for k, v in (c.operands or {}).items() if k != EFFORT})
             a = act(carried, r.form, None)
             days = days_taken([a], [r])
             at, free, holds = take_days(day, held, days, r.form, r.beside)
@@ -1465,6 +1449,8 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
             ordered.add((c.verb, c.subject))
         if together is not None and r.form != SMALL and width > 1:
             joins[together] = sc
+        if r.form == ROAD:
+            break
     # `occasion=` IS NOT DECORATION: `choose` already holds the question, and dropping it here is what left the act with no route back to what raised it (`N3`).
     return [Scene(mint(p.id, "scene", str(n)), p.id, sc.acts, occasion=occasion, days=sc.days,
                   decided="" if decide is None else decide(sc.first),
@@ -1472,7 +1458,7 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
 
 
 class _Packed:
-    """One scene while `pack_scenes` fills it: its acts, the candidates they were taken from (`lead`, a priced or stripped copy where one was made), its days, the candidate
+    """One scene while `pack_scenes` fills it: its acts, the candidates they were taken from (`lead`, a stripped copy where one was made), its days, the candidate
     that opened it as the ranker holds it (`first`), the day it begins (`at`) and whether long work holds him that day (`beside`)."""
     __slots__ = ("acts", "lead", "days", "first", "at", "beside")
 

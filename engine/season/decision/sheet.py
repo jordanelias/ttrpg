@@ -179,8 +179,7 @@ def development_space(fx: Any, mint: Callable[[str, str, str], str],
                       pick: Callable[[DevelopmentSheet], Sequence[int]],
                       verbs: Optional[frozenset] = None,
                       draw: Optional[Callable[[str, str], Any]] = None,
-                      ask: Optional[Callable[["Situation"], int]] = None,
-                      geo: Optional[dict] = None) -> Callable[..., list]:
+                      ask: Optional[Callable[["Situation"], int]] = None) -> Callable[..., list]:
     """A play-surface callback `(p, v, s, ask_budget, auto) -> list[Scene]` for the player's person; `p` is the
     `PersonInterior` DELIBERATE hands `choose` (B03.58), the same type, so the space cannot assign to the person.
 
@@ -195,8 +194,7 @@ def development_space(fx: Any, mint: Callable[[str, str, str], str],
     A pick past the first RANKS ON THAT QUESTION (`rank` over the View `_asked_on` rebuilds on it, as `opening_set` reads its referents from `View.question`): the
     candidates are the ones the picked question forms, the sheet's `question` is the one picked and the Scenes his pick packs are occasioned by it (at `ask` 0 under the `all` / `one_per_source` aggregation rules `sheet.question` is the
     synthetic aggregate `questions.py` builds, `q:agg:...`, not `situation.asked[0]`). `None`, or a pick of the first question, is the shipped ranking: the automated
-    chooser is untouched, and a space built with no `ask` is `make_chooser`'s control as before. An index outside `asked` is refused (`Forbidden`). B12b.04: `geo` is the loaded geography (`data/geography.py::geography`) handed to `release` as `make_chooser` hands it, read only while `route_pricing` is `on`: without it the player's
-    journeys go unpriced while the world still bills their legs."""
+    chooser is untouched, and a space built with no `ask` is `make_chooser`'s control as before. An index outside `asked` is refused (`Forbidden`)."""
     rank = make_ranker(fx, verbs, draw)
 
     def space(p: PersonInterior, v: View, s: Any, ask_budget: Callable[[], int], auto: Any = None) -> list:
@@ -229,7 +227,7 @@ def development_space(fx: Any, mint: Callable[[str, str, str], str],
         # out himself is what he means to do and is asked nothing.
         if chosen == list(range(len(cands))):
             picked.leans = getattr(cands, "leans", None)
-        return release(p, picked, n, fx, mint, q, geo)
+        return release(p, picked, n, fx, mint, q)
     return space
 
 

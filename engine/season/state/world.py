@@ -44,11 +44,11 @@ from ..gaps import Forbidden, InstrumentDefect, NoProducer, ShapeGap, Unowned, U
 from ..trace_log import TRACE
 from .attribution import actor_of, anchor_of, cover_at_logging
 from .carriers import (
-    Act, Claim, Event, Office, Person, Proposition, Question, Receipt, Record, Rung, Said, Site, StateChange, Tenure, Term, Underway,
+    Act, Claim, Event, Letter, Office, Person, Proposition, Question, Receipt, Record, Rung, Said, Site, StateChange, Tenure, Term, Underway,
 )
 from .ids import H
 from .acts import ActStore
-from .containment import home_of
+from .containment import home_map, home_of
 from .gate import (
     EDGE, ENTITY, STAGED, TENURE_WRITE_CLASSES, Change, Gate, NoToken, Subject, Token, no_op,
     not_yours, refuse_unauthored)
@@ -417,7 +417,7 @@ def _entity_moved(item: Any, was: dict) -> bool:
 _SNAPSHOT_TAG = "snapshot"
 # Class name -> class, for the `o` objects a snapshot may hold; a class defined above this module (`epistemic.Seen`)
 # enters it with `register_snapshot_type`, where it is defined.
-_SNAPSHOT_TYPES: dict = {c.__name__: c for c in (Act, Claim, Event, Office, Person, Proposition, Receipt, Record, Rung,
+_SNAPSHOT_TYPES: dict = {c.__name__: c for c in (Act, Claim, Event, Letter, Office, Person, Proposition, Receipt, Record, Rung,
                                                   Said, Site, StateChange, Tenure, Term, Underway, Observation, Question)}
 
 
@@ -732,6 +732,8 @@ class World:
         # (`"occasion"`, `"decided"`, `"forgone"`, the asking Scene's own: the Scene store is not saved, and the meeting's acts are folded against them).
         # Written by RESOLVE, which carries out what was answered, and emptied by `loop/calendar.py::fall_due` on the day.
         self.booked: list[dict] = []
+        # v17 M.D2: WHAT IS WRITTEN AND NOT YET ARRIVED (`state/carriers.py::Letter`), in the order it was sent. `loop/post.py` alone fills and empties it, at WITNESS.
+        self.under_way: list = []
         self.manifest: dict[str, str] = {}      # S43 -- role -> provider, resolved AT BOOT
         self.step: Optional[Step] = None
         self.frozen = False
@@ -918,7 +920,7 @@ class World:
     # afterwards -- and it runs inside whichever of its verb's `writes:` pairs comes FIRST, so the
     # declared pair is not where the Tenure changes (`kill / wound` closes its edges inside a
     # `(Person, body)` write; `establish` re-stamps grants inside `(Office, exists)`; `move` swaps
-    # its legs inside `(Person, travel_leg)`). A check keyed on `record_kind == "Tenure"` would see
+    # its legs inside `(Person, under_way)`). A check keyed on `record_kind == "Tenure"` would see
     # none of them. So the store is OBSERVED instead: a snapshot before `apply()`, a diff after, and
     # every changed Tenure put to `state/gate.py::tenure_write_basis` -- whatever pair it hid in.
     # ⚠ THE OBSERVATION STAYS UNDER A GATE-APPLIED `Change`, FOR TWO REASONS. (1) A `Change` names its subjects before it runs, but its
@@ -1427,14 +1429,31 @@ class World:
         `witness_key` channels ask it."""
         return self._kept_on(e)[1]
 
+    def roads_on(self, e) -> dict:
+        """v17 M.D2: `{person: his journey}` for whoever was on a road on the day of `e`, as `places_on` answers where the rest stood; as they are now where no day was kept."""
+        roads = self._kept_on(e)[3]
+        return {p.id: p.under_way for p in self.persons.values() if p.under_way is not None and p.under_way.place is None} if roads is None else roads
+
     def _kept_on(self, e) -> tuple:
-        """What the driver kept on the last day at or before `e`'s own; `(None, None)` where it kept none."""
+        """What the driver kept on the last day at or before `e`'s own; `None` four times where it kept none."""
         if not e.day or e.emitted_at != self.tick:
-            return None, None
-        kept = self._kept_days.get(e.day)
+            return None, None, None, None
+        return self._kept_at(e.day)
+
+    def _kept_at(self, day: int) -> tuple:
+        kept = self._kept_days.get(day)
         if kept is None:            # nobody acted on that day: as the last day before it left things
-            kept = self._kept_days.get(max((d for d in self._kept_days if d < e.day), default=None), (None, None))
+            kept = self._kept_days.get(max((d for d in self._kept_days if d < day), default=None), (None, None, None, None))
         return kept
+
+    def places_at(self, day: int) -> dict:
+        """v17 M.D2: where everyone stood on `day` of this season, as `places_on` reads it for an Event; as they stand now where no day was kept."""
+        places = self._kept_at(day)[0 if day in self._kept_days else 2]         # who set out on the last day kept was there on it, and is not there after it
+        return home_map(self) if places is None else places
+
+    def days_from(self, day: int) -> tuple:
+        """`day`, and each later day of this season something was folded on."""
+        return (day, *sorted(d for d in self._kept_days if d > day))
 
     def _departed_at(self, who: str, tick: int):
         """`_departed`'s record for `who` -- `(rung, tick, was_a_cohort)` -- only where `remove_person` took him out at `tick` and he is gone (the one guard of both readers)."""
@@ -2003,7 +2022,7 @@ class World:
     # roster-exempt: MECHANISM, as `_STATE_COLLECTIONS` directly above -- the one state field that
     # is a LIST rather than a mapping, split out because its order is semantic (S31's queue) and
     # it is therefore folded positionally rather than sorted.
-    _STATE_SEQUENCES = ("docket", "booked")
+    _STATE_SEQUENCES = ("docket", "booked", "under_way")
 
     def content_hash(self) -> str:
         """`H-118`: folds EVERY game-state collection (`_STATE_COLLECTIONS` + `_STATE_SEQUENCES` + `tenures`; `_departed` and `_kept_days` are the per-tick exceptions, cleared at each season and read only for their own tick) --

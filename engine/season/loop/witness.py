@@ -17,6 +17,7 @@ from dataclasses import replace
 
 from engine.dice_engine.dice_engine import DEGREE_LABEL, DEGREE_ORDINAL, Degree
 
+from ..data.days import stretch_days
 from ..data.matrix import MATRIX, Step
 from ..state.gate import Token
 from ..data.requires import LEDGER_DERIVED_STEMS, REQUIRES_STEMS, UNKNOWN, WITH_STEM, WORLD_ONLY_STEMS, binding_from_act
@@ -60,6 +61,7 @@ from ..state.carriers import Claim, Event, Said
 from ..state import ledgers
 from ..state.ids import H, draw_factory
 from ..trace_log import TRACE
+from .post import Post, deliver, send
 from .resolve import _milli
 from ..seam.wrappers.sigma import bench_reading, topic_of
 from .effects_information import FORCE_KEY        # B28.06: a challenge's `force`, the writ's key (`_eff_issue`, `_eff_challenge`)
@@ -73,6 +75,9 @@ TELLING_KIND = "news.told"
 TOLD_KINDS = frozenset({TELLING_KIND}) | check_told_on_kinds(TOLD_ON_KINDS, EVENT_KINDS)
 # B11.66: the bands the notice draw's reading of one pair acts on, as labels of the one ladder, and the term a Partial withholds (`HAND_TERM`, defined below beside the found deposit).
 NOTICE_FAILURE, NOTICE_PARTIAL, NOTICE_OVERWHELMING = (DEGREE_LABEL[d] for d in (Degree.FAILURE, Degree.PARTIAL, Degree.OVERWHELMING))
+
+#: v17 M.D2: the predicate of the claim a writer holds when what he wrote found its reader dead.
+LETTER_LAPSED = "letter.lapsed"
 
 # B09.04 (`H-111`): the arms of the `finding_none_deposit` fixture (`none` | `actor`), bound at import like the roster beside it.
 FINDING_NONE_DEPOSIT_ARMS = roster("finding_none_deposit_arms")
@@ -363,7 +368,7 @@ def _ended_entities(w, e: Event) -> list:
     out = []
     for c in e.changes:
         after = c.delta[1] if isinstance(c.delta, tuple) and len(c.delta) == 2 else None
-        if not c.subject or not (c.mode == "delete" or after == (False,) or c.field == "exists"):
+        if not c.subject or not (c.mode == "delete" or after == (False,) or (c.field == "exists" and c.mode != "create")):      # M.D2: a letter tells of a making whose maker's paper may be gone since
             continue
         kinds = {k for (k, f) in MATRIX if f == c.field}
         if len(kinds) > 1:
@@ -590,9 +595,9 @@ def _breach_confidence(w, e: Event, conf: int) -> int:
     return conf if strength <= 0 else max(1, min(conf, int(round(conf * strength / world_q.breach_par(w)))))
 
 
-def _newly_held_by(w, events) -> dict:
-    """`{Event id: {Record id: (its holder, the Record)}}` for each Record with content an Event of `events` put into a hold opened this season, `{}` for an Event that did not: the deposit
-    rule's trigger, read in `witness`."""
+def _newly_held_by(w, events, since) -> dict:
+    """`{Event id: {Record id: (its holder, the Record)}}` for each Record with content an Event of `events` put into a hold opened in season `since`, `{}` for an Event that did not: the deposit
+    rule's trigger, read in `witness`. `since` `None` (a letter's, M.D2): whenever the hold was opened, and with no holder where nobody has it any more."""
     out: dict = {e.id: {} for e in events}
     for e in events:
         for c in e.changes:
@@ -601,20 +606,20 @@ def _newly_held_by(w, events) -> dict:
                 if rec is None or rec.subject_matter is None:
                     continue
                 h = hold_force(w, rec.id)
-                if h is not None and h.since == w.tick:
-                    out[e.id][rec.id] = (h.subject, rec)
+                if since is None or (h is not None and h.since == since):
+                    out[e.id][rec.id] = (None if h is None else h.subject, rec)
     return out
 
 
-def _holders_by(w, events) -> dict:
+def _holders_by(w, events, since) -> dict:
     """`{Event id: (_newly_held_by's answer, hold_holder_news')}`: who holds what each Event moved, asked while the answer is still that Event's."""
-    held, news = _newly_held_by(w, events), deposit_holder_on(w)
-    return {e.id: (held[e.id], hold_holder_news(w, e) if news else ()) for e in events}
+    held, news = _newly_held_by(w, events, since), deposit_holder_on(w)
+    return {e.id: (held[e.id], hold_holder_news(w, e, late=since is None) if news else ()) for e in events}
 
 
 def keep_holders(self, events: list) -> None:
     """v17 M.C: who came to hold what, a Record or a seat, on the day just folded, kept for the stretch's one WITNESS: by then it may have passed on again."""
-    self._holders.update(_holders_by(self.w, events))
+    self._holders.update(_holders_by(self.w, events, self.w.tick))
 
 
 # -- WITNESS -- barrier 4 -- THE JOIN (S28) -----------------------------
@@ -689,6 +694,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
     # holds what he was told, and that deposit stays the told channel's (the source's "a telling ... is unchanged"). At `off`, `noticed` is empty and the fan is untouched.
     noticed: dict = {}
     notice_trail: dict = {}
+    missed: list = []                # v17 M.D2: whom the draw took out of the fan
     if notice_arm:
         drawn = []
         for pid, e, ch in fan:
@@ -697,6 +703,8 @@ def witness(self, token: Token, events: list[Event]) -> int:
                 noticed[(pid, e.id)] = band
             if band != NOTICE_FAILURE:
                 drawn.append((pid, e, ch))
+            else:
+                missed.append((pid, e, ch))
         fan = drawn
     # (this count is the FAN alone: IN-22's purview extension below appends after it)
     TRACE.decision(f"fan-out over {n_handed} events -> {len(fan)} deposits", "S28/S61",
@@ -813,7 +821,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
     # ⚠⚠ `hold_force(w, rec.id)` ANSWERS WHO HOLDS IT NOW, not whom THIS Event's own change installed, so it is asked at the end of the Event's own day
     # (`keep_holders`, v17 M.C): a Record given on day 2 and given on again on day 9 taught both men what it says. Two gives of one Record on ONE day still both name the last holder.
     kept, self._holders = self._holders, {}
-    holders = {**kept, **_holders_by(w, [e for e in events if e.id not in kept])}
+    holders = {**kept, **_holders_by(w, [e for e in events if e.id not in kept], w.tick)}
     newly_held = {eid: held for eid, (held, _news) in holders.items()}
     # B21.18: THE VERB THAT MADE each newly held document of a kind `read_to_addressee` or `proclaimed` names (`world_q.
     # minting_verb`, a log scan), read once per Record here, before the parallel map, and handed to `addressee_reads`.
@@ -912,6 +920,27 @@ def witness(self, token: Token, events: list[Event]) -> int:
         for e in events:
             if e.kind in APPROACH_KINDS:
                 fan += [(pid, e, WITNESS_CHANNELS[0]) for pid in (self.act_of[e.id].actor, self._asked.pop(e.id)) if pid in w.persons]
+    # v17 M.D2: WHAT IS WRITTEN IS READ WHEN IT ARRIVES (`loop/post.py`). Everything above says who may learn of an Event; what is still on its way leaves the fan here, and what this stretch
+    # brings joins it, dated the day it came. A letter shows nobody the deed, so its reader holds no `seen` claim. Not under `total`, where everyone learns everything at once.
+    post = Post([], [], [])
+    if mode != "total":
+        fan = send(self, token, fan, missed, {eid: [(rec, proclaimed(rec, made_by.get(rec.id))) for _h, rec in held_by.values()] for eid, held_by in newly_held.items()}, DELIVERY_CHANNEL)
+        post = deliver(self, token, stretch_days(w.fixtures, self.lap)[1])
+        late = [e for _pid, e, _ch in post.read + post.news if e.id not in newly_held]
+        self.act_of.update((e.id, act) for e in late if e.id not in self.act_of and (act := causing_act(w, e)) is not None)          # a game resumed since it was written
+        for eid, (held_by, news) in _holders_by(w, late, None).items():
+            newly_held[eid], holders[eid] = held_by, (held_by, news)
+            made_by.update((rid, world_q.minting_verb(w, rid)) for rid, (_h, rec) in held_by.items() if rec.kind in READ_TO_ADDRESSEE or rec.kind in PROCLAIMED)
+        for n, (pid, e, ch) in enumerate(post.read + post.news):
+            band = notice(w, pid, e, ch, notice_trail) if notice_arm and n >= len(post.read) else None      # a man reads what is sent to him; the town's news he may miss, as when it was near
+            noticed.pop((pid, e.id), None)          # what he drew on the day it was written, if he did, was for the room
+            if band is None:
+                notice_trail.pop((pid, e.id), None)
+            else:
+                noticed[(pid, e.id)] = band
+            if band != NOTICE_FAILURE:
+                seen_by.pop((pid, e.id), None)
+                fan.append((pid, e, ch))
     # THE CAP, ONE BODY FOR EVERY DEPOSIT THAT CAN FILL A LEDGER: the fan's, and since v9 FI-03 the found
     # deposit after it (one rule, two callers -- the loop below called it inline until then).
     def _cap(p, w=w, token=token, cap=cap) -> None:
@@ -1569,6 +1598,11 @@ def witness(self, token: Token, events: list[Event]) -> int:
             _deposit(p, dc, e)
             _cap(p)
     w._in_parallel_map = False
+    # v17 M.D2: A LETTER THAT FOUND NOBODY CAME BACK. Its writer learns of the one it was for that it lapsed, as one knows by a paper's business; what became of him he is not told.
+    for writer, e, sought, day in post.lapsed:
+        p = w.persons[writer]
+        _deposit(p, Claim(H(w.world_seed, w.tick, writer, f"lapsed:{e.id}:{sought}"), writer, sought, LETTER_LAPSED, True, w.tick, CHANNEL_CLAIM_SOURCE[DELIVERY_CHANNEL], conf, "own", day), e)
+        _cap(p)
     # S9.3/S28: WITNESS NEVER TOUCHES A BELIEF. Nothing above writes `pursuits` -- its row
     # admits RES only, so a WITNESS attempt would raise rather than be caught by inspection.
     TRACE.step("WITNESS", "leave")

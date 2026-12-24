@@ -16,7 +16,7 @@ from typing import Any, Optional
 
 from ..data import load_all
 from ..data.matrix import WriteClass
-from ..data.days import season_days, stretch_days
+from ..data.days import ROAD, season_days, stretch_days
 from ..data.rosters import APPROACH_DEFERRED, APPROACH_KINDS, APPROACH_LAPSED, APPROACH_REFUSED, FOLD_INELIGIBLE, FOLD_REFUSED
 from ..data.verbs import VERB_TABLE, counterparty_of, opportunity_key, refusal_key
 from ..gaps import Forbidden, Unspecified
@@ -291,10 +291,23 @@ class SeasonDriver:
             if not e.day:
                 e.day = day
 
+    def happen(self, events: list) -> list:
+        """`events`, logged as of the day being folded."""
+        _mark = len(self.w.log)
+        for e in events:
+            self.w.log.append(e)              # S19.5 -- ONE LOG, NOT TWO
+            TRACE.event(e.id, e.kind, e.causes)
+        self.stamp_day(_mark, self.day)
+        return events
+
     def keep_day(self, day: int) -> None:
         """v17 M.C: where everyone stands, and who holds and is knotted to what, as `day` ends: WITNESS runs once a stretch and asks both of an Event's own day."""
         w = self.w
-        w._kept_days[day] = home_map(w), cache.build_tenure_index(w)
+        # v17 M.D1: one who set out today was here today; from the next day until he arrives he is written down as nowhere, which is not the same as having no place (`epistemic.py::_location_closed`).
+        riding = {p.id: p.under_way.origin if p.under_way.begun == (w.tick, day) else None for p in w.persons.values() if p.under_way is not None and p.under_way.place is None}
+        # M.D2: and where the day left them, for a day after it on which nothing was folded; and who was on what road, for whoever wrote to him.
+        homes, roads = home_map(w), {pid: w.persons[pid].under_way for pid in riding}
+        w._kept_days[day] = {**homes, **riding}, cache.build_tenure_index(w), homes, roads
 
     def _give_back(self, sc) -> None:
         """What `sc` spent of its actor's two fives is his again: it did not happen, or the rules turned it away."""
@@ -410,6 +423,7 @@ class SeasonDriver:
             # the owner of barrier lifetimes (04:155). DELIBERATE owns nothing (04:158). `_rehome`
             # exists so a Tenure added before its subject Person existed still reaches its owner;
             # `person_side_eligible` and `questions_for` read `p.tenures` directly (`budget` reads none since B43.01).
+            happened: list = self.happen(self.arrivals(mint_token(w, WriteClass.ACTS)))      # v17 M.D1: who arrives on the stretch's first day is there to be asked
             w._rehome()
             w.frozen = True
             scenes = self.deliberate(choose, question,
@@ -421,8 +435,8 @@ class SeasonDriver:
             by_day: dict = {}
             for sc in scenes.values():                                      # release order, as the map was built
                 by_day.setdefault(sc.day, {})[sc.id] = sc
-            happened: list = []
             for self.day in self._days_folded(by_day, first, last):
+                happened.extend(self.happen(self.arrivals(mint_token(w, WriteClass.ACTS))))      # v17 M.D1: whoever arrives today is there before the day's business
                 todays, _mark = by_day.get(self.day, {}), len(w.log)
                 # v17 M.D3: WHAT HAD BEEN SET FOR THIS DAY COMES FIRST: a meeting put off to it joins the day's scenes and is one of its asker's five from here.
                 fallen, held = self.fall_due(mint_token(w, WriteClass.ACTS), self.day)
@@ -437,6 +451,7 @@ class SeasonDriver:
                 for sid in planned.keys() - todays.keys():
                     self._give_back(planned[sid])
                 acts = ended + [a for sc in todays.values() for a in sc.acts]
+                setting_out = [a for a in acts if a.form == ROAD]
                 events = self.resolve(mint_token(w, WriteClass.ACTS), acts, contest_max_depth, scenes=todays)
                 # M4 (`ED-IN-0279` clause (a), `04 §A.2:134` as amended 2026-09-28): the SEVENTH
                 # step, sharing barrier 3 -- no `TRACE.barrier(...)` call, so "four barriers" stays
@@ -493,13 +508,15 @@ class SeasonDriver:
                         self._give_back(sc)
                         for a in sc.acts:       # kept on the act, which is saved with the world: what never reached anyone was no meeting and no letter (`world_q.letters_sent`)
                             a.form = ""
-                for e in events:
-                    w.log.append(e)              # S19.5 -- ONE LOG, NOT TWO
-                    TRACE.event(e.id, e.kind, e.causes)
+                bungled = {a.id for e in events if (a := self.act_of.get(e.id)) is not None and e.kind in VERB_TABLE[a.verb].draw_kinds}
+                for a in setting_out:               # v17 M.D1: a journey that could not start costs nothing (X19); one who bungled an order to go somewhere has spent the day
+                    if a.actor in w.persons and w.persons[a.actor].under_way is None and a.id not in bungled:
+                        self._busy.get(a.actor, set()).discard(a.day)
+                happened.extend(self.happen(events))
+                happened.extend(self.happen(self.arrivals(mint_token(w, WriteClass.ACTS))))
                 self.stamp_day(_mark, self.day)
                 self.keep_day(self.day)
                 self.keep_holders(events)
-                happened.extend(events)
                 n_acts += len(acts) - len(ended)            # counted on the day it began
             # MATTER's events are seasonal and join the FIRST stretch's fan-out only: the alternative deposits one wear once per stretch. CALENDAR's join their own stretch's.
             _mark = len(w.log)
@@ -543,7 +560,7 @@ class SeasonDriver:
 # `calendar(w,cal)`, `matter(w,mat)`, `resolve(w,act,scenes)`, `witness(w,intr,cache)`,
 # `census(w,mat2)`, and `encounter` -- and `deliberate` takes none.
 # ---------------------------------------------------------------------------
-from .calendar import calendar, due_days, fall_due, work_due               # noqa: E402
+from .calendar import arrivals, calendar, due_days, fall_due, work_due               # noqa: E402
 from .census import census                                                # noqa: E402
 from .deliberate import deliberate                                        # noqa: E402
 from .encounter import encounter                                         # noqa: E402
@@ -553,7 +570,7 @@ from .resolve import (_admits, _apply_write, _contest, _eligible, _fold,  # noqa
 from .witness import keep_holders, witness                                              # noqa: E402
 
 SeasonDriver.calendar = calendar
-SeasonDriver.fall_due = fall_due
+SeasonDriver.arrivals, SeasonDriver.fall_due = arrivals, fall_due
 SeasonDriver.matter = matter
 SeasonDriver.deliberate = deliberate
 SeasonDriver.resolve = resolve

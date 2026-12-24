@@ -1,0 +1,160 @@
+"""`loop/post.py` -- WHEN A LETTER IS READ (v17 M.D2). WITNESS's own half, called by it alone: who may learn of an Event is settled there, by the channels and the deliveries as they stand;
+this says on what day the one a letter was for learns of it.
+
+What is written reaches its addressee at a rider's pace (`Fixtures days_per_leg_rider`), counted from where the writer stood on the day of writing to where the addressee stood then, or, for
+one on a road, to where he is going. Until that day it is a `Letter` in `World.under_way`. What travels: an act done in writing (`Act.form`, `data/days.py::LETTERS`), to the person it was sent
+to (`Act.sent_to`) and to each person its document names; a proclaimed document (`witness.proclaimed`), to the people of each settlement; and the answer to a writ, back to its giver. Whoever stood
+in the room, the writer among them, learns of it that day, and every other channel keeps the reach it has."""
+
+from __future__ import annotations
+
+from dataclasses import replace
+from typing import NamedTuple
+
+from ..data.days import FIRST_DAY, LETTERS, day_after
+from ..data.verbs import WRIT_ANSWERS
+from ..data.rosters import RECORD_CONTENT, WITNESS_CHANNELS
+from ..epistemic import _public_edge_ends
+from ..queries import world_q
+from ..queries.person_q import addressees_of
+from ..state.attribution import causing_act
+from ..state.carriers import Letter, subject_of
+
+IN_THE_ROOM = ("co_located", "surveil")      # the channels of one who was there, or watched the place himself
+BY_NEWS = "reach"                            # the channel a proclaimed document's news travels a realm by
+if not {*IN_THE_ROOM, BY_NEWS} <= set(WITNESS_CHANNELS):
+    raise SystemExit(f"rosters.yaml: witness_channels no longer holds {sorted({*IN_THE_ROOM, BY_NEWS} - set(WITNESS_CHANNELS))}, which `loop/post.py` reads a letter's road by")
+
+
+class Post(NamedTuple):
+    """What one stretch's end delivers: `read`, `(person, the Event dated the day it reached him, channel)`, for what was sent to him by name; `news`, the same for the people of a place a
+    proclaimed document has reached; and `lapsed`, `(writer, Event, the dead addressee, day)`."""
+    read: list
+    news: list
+    lapsed: list
+
+
+def _key(w, place):
+    """What the people of a place are gathered under: their settlement, or the place itself where it is in none."""
+    return world_q.settlement_at(w, place) or place
+
+
+def _keep(w, token, letters: list) -> None:
+    """What is on its way is now `letters`: through the gate, under WITNESS's own token. A DEPARTURE FROM `04` §A.2, whose row for WITNESS
+    gives it the ledgers alone, for the reason letters are WITNESS's at all: who learns of an Event is settled there and nowhere else (CONVENTION, named at the site)."""
+    w.write("under_way", token, lambda: w.under_way.__setitem__(slice(None), letters), record_kind="Letter", fieldname="until", driver="Event")
+
+
+def send(self, token, fan: list, missed: list, papers: dict, channel: str) -> list:
+    """`fan` with everything that is still on its way taken out of it and put in `World.under_way`. `papers`: `{Event id: [(document, is it proclaimed)]}`; `channel`: what a letter's reader
+    learns of it by where no channel had admitted him. `missed`: the pairs the notice draw took out of the fan; the news of a place goes out though nobody there would have noticed it
+    today, and each of them draws on the day it comes."""
+    w, sent, about = self.w, {}, {}
+    for pid, e, _ch in fan + missed:
+        if e.id in about:
+            continue
+        act, docs = self.act_of.get(e.id), papers.get(e.id, ())
+        answers = act is not None and act.verb in WRIT_ANSWERS and e.degree is not None
+        if act is None or not (act.form in LETTERS or answers):
+            about[e.id] = None
+            continue
+        to = {aid for rec, _p in docs for aid in addressees_of(rec.subject_matter)} | {world_q.maker_of(w, subject_of(act)) if answers else act.sent_to}
+        then = w.places_on(e) or {}                             # one who has died since was alive to be written to
+        about[e.id] = act, {aid for aid in to if aid in w.persons or aid in then} - {act.actor}, any(p for _rec, p in docs)
+    admitted = {(pid, e.id) for pid, e, _ch in fan}
+    for e in {e.id: e for _p, e, _c in fan}.values():           # whoever a proclaimed document names is served by name, wherever he is; and a letter is sent though its reader dies before it comes
+        if about[e.id] is not None:
+            fan = fan + [(aid, e, channel) for aid in sorted(about[e.id][1]) if (aid, e.id) not in admitted and (about[e.id][2] or aid not in w.persons)]
+    here = []
+    for pid, e, ch, saw in [(*x, True) for x in fan] + [(*x, False) for x in missed if x[2] == BY_NEWS and about[x[1].id] is not None and x[0] not in about[x[1].id][1]]:
+        if about[e.id] is None or ch in IN_THE_ROOM:
+            here.append((pid, e, ch))
+            continue
+        act, to, public = about[e.id]
+        if pid not in to and not (public and ch == BY_NEWS):
+            here.append((pid, e, ch))
+            continue
+        places = w.places_on(e) or world_q.home_of(w)
+        riding = w.roads_on(e).get(pid) if places.get(pid) is None else None
+        where = places.get(pid) if riding is None else riding.to         # to where he stood, or to where his road ends
+        name = pid if pid in to else _key(w, where)
+        if (e.id, name) not in sent:
+            days = world_q.road_days(w, places.get(act.actor), where, "rider")
+            if days is None and pid not in to:
+                continue                                        # no road takes the news there
+            begun = (e.emitted_at, e.day or FIRST_DAY)
+            until = begun if days is None else day_after(w.fixtures, begun, days)
+            if pid in to and riding is not None:
+                until = max(until, riding.until)
+            sent[e.id, name] = Letter(e.id, name, ch, begun, until, place=pid not in to, lost=days is None)
+        if saw and sent[e.id, name].until == sent[e.id, name].begun and not sent[e.id, name].lost:
+            here.append((pid, e, ch))
+    if (off := [x for x in sent.values() if x.until != x.begun or x.lost]):
+        _keep(w, token, w.under_way + off)
+    return here
+
+
+def deliver(self, token, last: int) -> Post:
+    """Everything of `World.under_way` due by day `last` of this season, taken out of it. A letter waits for a reader on a road until the day he arrives. One whose reader has died comes back: its
+    writer learns so after as many days again, and so at once of one no road could take."""
+    w, waiting, got = self.w, [], Post([], [], [])
+    queue, reached, towns = list(w.under_way), set(), {}
+    due_now = {x.event for x in queue if x.until <= (w.tick, last)}
+    events = {e.id: e for e in w.log if e.id in due_now} if due_now else {}
+    by_name = {(x.to, x.event) for x in queue if not x.place}   # served by name, and not again with his neighbours
+
+    def townsfolk(day: int) -> dict:
+        """`{place: who stood there on `day`}`, places as `_key` has them."""
+        if day not in towns:
+            there, keys, out = w.places_at(day), {}, {}
+            for pid in sorted(there):
+                at = there[pid]
+                if at not in keys:
+                    keys[at] = _key(w, at)
+                if at is not None and pid in w.persons:             # nobody hears a crier from a road
+                    out.setdefault(keys[at], []).append(pid)
+            towns[day] = out
+        return towns[day]
+
+    for x in queue:                                             # a lapsed letter due back in the same stretch joins the end of it
+        if x.until > (w.tick, last):
+            waiting.append(x)
+            continue
+        e, due = events[x.event], x.until[1] if x.until[0] == w.tick else FIRST_DAY
+        if x.place:
+            for pid in townsfolk(due).get(x.to, ()):
+                if (pid, e.id) not in reached and (pid, e.id) not in by_name and not _has(w, w.persons[pid], e):
+                    reached.add((pid, e.id))
+                    got.news.append((pid, replace(e, day=due), x.channel))
+            continue
+        day = next((d for d in w.days_from(due) if w.places_at(d).get(x.to) is not None), None)
+        if day is None and x.to not in w.persons or x.lost:
+            if x.about is None:
+                back = x.until if x.lost else day_after(w.fixtures, max(x.until, (w.tick, FIRST_DAY)), _days(w, x))
+                queue.append(Letter(x.event, causing_act(w, e).actor, x.channel, x.until, back, about=x.to))
+            continue
+        p = w.persons.get(x.to)
+        if p is None:
+            continue                                            # he had it before he died
+        if day is None and p.under_way is not None and p.under_way.place is None:
+            waiting.append(x)
+            continue
+        day = due if day is None else day                       # somebody in no place, on no road, is found where he is
+        if x.about is not None:
+            got.lapsed.append((x.to, e, x.about, day))
+        else:
+            got.read.append((x.to, replace(e, day=day), x.channel))
+    if queue:
+        _keep(w, token, waiting)
+    return got
+
+
+def _has(w, p, e) -> bool:
+    """Does `p` hold already what a document `e` made says? He was told it, or read it in another town."""
+    papers = {named for c in e.changes if c.subject for named in _public_edge_ends(w, c.subject) if named in w.records}
+    return any(c.subject in papers and str(c.predicate).startswith(f"{RECORD_CONTENT.get('predicate')}:") for c in p.ledger)
+
+
+def _days(w, x) -> int:
+    """How many days `x` was on its way."""
+    return (x.until[0] - x.begun[0]) * w.fixtures.get("season_days") + x.until[1] - x.begun[1]

@@ -171,7 +171,9 @@ def test_a_meeting_that_means_force_asks_nobody_whatever_else_is_done_in_it():
     assert not asked and {a.verb for a in w.acts} >= {"tie", "fight"} and not r.events(APPROACH_REFUSED)
 
 
-def test_a_meeting_is_not_moved_past_the_day_one_of_them_sets_out():
+def test_a_meeting_is_not_moved_past_the_day_one_of_them_sets_out(monkeypatch):
+    from ..queries import world_q
+    monkeypatch.setattr(world_q, "road_days", lambda *a, **k: 10)        # the little world has one town: it is a road he goes on, not a walk across it
     w = _town()
     r = Run(w, lambda pid, lap: ([_tie(A, B)] if pid == A else [Act("a_go", B, "move", payload={"subject": "S"})] if pid == B else []) if lap == 0 else [],
             lambda pid, act: YES).season()
@@ -180,7 +182,9 @@ def test_a_meeting_is_not_moved_past_the_day_one_of_them_sets_out():
 
 
 @pytest.mark.parametrize("busy", [0, 18])
-def test_someone_who_has_left_town_asks_nobody_there(busy):
+def test_someone_who_has_left_town_asks_nobody_there(monkeypatch, busy):
+    from ..queries import world_q
+    monkeypatch.setattr(world_q, "road_days", lambda *a, **k: 10)        # as above: a road out of the one town
     w = _town()
     _grudge(w, B, A)
     asked = []

@@ -56,9 +56,9 @@ def due_day(date: dict) -> int:
 
 # v17 M.C: WHAT ONE ACT IS, FOR WHAT ITS DOER MAY STILL DO (`Act.form`). `MET`: a day two people give each other, a fight included; one meeting spends one of the five he may
 # start (R11), whatever is done in it. `WROTE`: one of his five written pieces (R1, R2). `ORDER`: written to someone under him, and `REPLY`, the first piece written to someone since that person
-# last wrote to him, spend neither (R13, X5, X21). `SMALL`: a small thing said or asked. `SITTING`: done at a court somebody called. `OWN`: his own business. These spend days alone.
+# last wrote to him, spend neither (R13, X5, X21). `SMALL`: a small thing said or asked. `SITTING`: done at a court somebody called. `ROAD`: a journey to another settlement, `days` its road (M.D1). `OWN`: his own business. These spend days alone.
 # `WORK` (M.D8): long work, more than one day's of something done at a place: it holds him there until its days are done (`state/carriers.py::Underway`).
-MET, WROTE, ORDER, REPLY, SMALL, SITTING, OWN, WORK = "met", "wrote", "order", "reply", "small", "sitting", "own", "work"
+MET, WROTE, ORDER, REPLY, SMALL, SITTING, ROAD, OWN, WORK = "met", "wrote", "order", "reply", "small", "sitting", "road", "own", "work"
 LETTERS = (WROTE, ORDER, REPLY)                 # what is sent in writing
 
 

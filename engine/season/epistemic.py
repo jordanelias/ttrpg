@@ -123,7 +123,7 @@ def deposit_holder_on(w: "World") -> bool:
     return arm == "on"
 
 
-def hold_holder_news(w: "World", e: "Event") -> tuple:
+def hold_holder_news(w: "World", e: "Event", late: bool = False) -> tuple:
     """B38.05 (`20_NARRATIVE_C` edit 2), THE `hold` BRANCH'S OTHER HALF: `((object, holder), ...)`, one per Office or Rung that a `hold` Tenure named in `e.changes` is on, in
     change order -- WHO HOLDS IT AFTER THE EVENT (`world_q.hold_force` for a seat; for a rung `world_q.governing_hold`, the nearest held rung at or above it, the meaning `seed_held_by` seeds; a rung BELOW a changed one is not touched here), or `None` where the hold closed and nobody holds it now. `claim_subjects` reads such a
     change as its two ends (`_public_edge_ends`: the holder and the thing held); this is the one claim those two do not say, that THE HOLDER OF THE THING IS THIS MAN, which a witness
@@ -132,7 +132,13 @@ def hold_holder_news(w: "World", e: "Event") -> tuple:
     news: dict = {}
     for c in e.changes:
         t = _tenure_by_id(w, c.subject) if c.subject else None
-        if t is None or t.kind != "hold" or t.object in news:
+        if t is None or t.kind != "hold":
+            continue
+        if late:                    # v17 M.D2: read out of a letter, which says what was so when it was written: the man the Event seated, or, of a hold it ended and gave to nobody, nobody
+            if t.object in w.offices or (t.object in w.rungs and c.field != "until"):       # an ended hold of a rung leaves whoever governs above it, whom the letter does not name
+                news[t.object] = t.subject if c.field != "until" else news.get(t.object)
+            continue
+        if t.object in news:
             continue
         rung = w.rungs.get(t.object)
         if t.object in w.offices or (rung is not None and rung.kind != "person"):

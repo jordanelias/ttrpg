@@ -13,19 +13,19 @@ it, but for `fall_due` (v17 M.D3) and `work_due` (v17 M.D8), which the driver ha
 from __future__ import annotations
 
 from dataclasses import replace
-from typing import Optional
 
-from ..data.days import MET, WORK, YES, day_after, day_from, due_day, stretch_days
+from ..data.days import FIRST_DAY, MET, WORK, YES, day_after, day_from, due_day, stretch_days
 from ..data.matrix import Step
 from ..data.rosters import APPROACH_LAPSED
 from ..queries import world_q
 from ..queries.world_q import FIRED_KIND
-from ..state.carriers import Asked, Event, Person, Scene, Underway, in_custody
+from ..state.carriers import Asked, Event, Scene, in_custody
 from ..state.gate import Token
 from ..state.ids import H, ROOT
 from ..trace_log import TRACE
 from .deliberate import id_on_day
 from .effects_shared import set_under_way
+from .effects_migration import arrival, turning_back
 
 
 
@@ -210,3 +210,32 @@ def fall_due(self, token: Token, day: int) -> tuple:
                             asked=Asked(asked, YES, (w.tick, day), b["days"])))
     return events, scenes
 
+
+# -- v17 M.D1 -- what somebody was in the middle of falls due -----------------------------------------
+def arrivals(self, token: Token) -> list[Event]:
+    """v17 M.D1: ON THE DAY BEING FOLDED (`SeasonDriver.day`), WHO ARRIVES, AND WHO IS STOPPED ON THE WAY. The driver calls it as each day opens and again as it closes, with the ACTS
+    token: the arrival is the end of the act that set him out (`Underway.act`), and its Event cites that act, so what a `move` is read by reads this. Several who arrive on one
+    day are taken in a keyed order, never by their names, since the first may fill the last room. It returns its Events; the driver logs them.
+
+    LAYER 1 (`04` §A.2 gives CALENDAR its own token and state): it is a RESOLVE-class write made on a day of the calendar, as `loop/effects_migration.py` writes under."""
+    w, now, out = self.w, (self.w.tick, self.day), []
+    for p in sorted((p for p in w.persons.values() if p.under_way is not None and p.under_way.place is None),
+                    key=lambda p: H(w.world_seed, w.tick, p.id, f"order:arrive:{p.under_way.act.id}")):
+        u = p.under_way
+        change = turning_back(w, p.id)
+        spent = self.day + 1                    # turned back: today is gone too
+        if change is None:
+            if u.until > now:
+                continue
+            change, spent = arrival(w, p.id), self.day
+        if not out:
+            w.step, w.frozen = Step.RESOLVE, False
+            w.discard_caches()
+        got = w.write("under_way", token, None, record_kind="Person", fieldname="under_way", driver="Act", actor=p.id, change=change)
+        w.discard_caches()
+        self._busy.setdefault(p.id, set()).update(range(max(FIRST_DAY, day_from(w.fixtures, w.tick, u.begun)), spent))
+        for s, receipt in got:
+            e = Event(H(w.world_seed, w.tick, p.id, f"{s.earns}:{u.act.id}"), s.earns, [receipt], [u.act.id], w.tick, observed=s.observed, ending=change.ending)
+            self.act_of[e.id] = u.act
+            out.append(e)
+    return out
