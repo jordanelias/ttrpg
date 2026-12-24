@@ -116,7 +116,7 @@ def test_a_pardon_is_the_seats_own_decision_and_is_never_denied_by_the_prisoner(
         him.attributes = {**(him.attributes or {}), "attr.spirit.will": 7}
         for kind in ("detain", "ban", "oblige"):
             _restrain(w, ARREST.PRISONER, kind, SEAT)
-        w.records["rec:verdict"] = Record("rec:verdict", "S", "case", subject_matter={"verdict": ARREST.PRISONER})
+        w.records["rec:verdict"] = Record("rec:verdict", "S", "case", subject_matter={"terms": "guilty", "charge": "theft", "arrangement": None, "accuser": ARREST.PRISONER})
         records = copy.deepcopy(w.records)
         out = ARREST._fold(w, d, _act("p0", "pardon", via=SEAT, subject=ARREST.PRISONER))
         live = sorted(t.kind for t in w.tenures if t.subject == ARREST.PRISONER and t.kind in ("detain", "ban", "oblige") and t.live)
