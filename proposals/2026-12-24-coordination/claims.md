@@ -19,7 +19,7 @@ The coordinator is `session_01Ub36iMCum4EvtmubSDHb6d`. A successor resumes from 
 | L4 migration | `01Ub36iPJywYhDBr9yrQadvD` | `claude/l4-migrate-needs` | `WorldReader`, `_ch_witness_key`, a few lines of `notice`, `_opening_set` | running; merge held |
 | L5 orders | `01Ub36iQ4V6EeunqHyUmip45` | `claude/l5-order-delivery`, `claude/l5-obedience` | order delivery and obedience sites | running; merge held |
 | L6 heir, pardon | `01Ub36iMwWLaxKtfzitwi5Q2` | `claude/l6-heir-pardon` | `_eff_succeed`, `_eff_pardon` | running; merge held |
-| L8 span report | `01Ub36iPx9aq3kdzYzsJNcub` | `claude/l8-span-report` | new module under `harness/` | running |
+| L8 span report | `01Ub36iPx9aq3kdzYzsJNcub` | `claude/l8-span-report` | new module under `harness/` | MERGED: PR 779 at d73424fa3 (merge a8bbaa5c0); lane cap warrant owed by PINS: season_loop +1 (L8) |
 | B1 season counts | `01Ub36iQ5AXBC6ti3iC8tq4S` | `claude/b1-split-scene-budget` | `scene_budget` split: `fixtures.py`, `driver.py`, `probes.py` | running |
 | X content schema | `01Ub36iPSvfyukBPnJqdz4BA` | `claude/x-content-schema` | `data/files.py`, the family loaders, two new data files | running; content tracks wait on it |
 | NAM-1 | `01Ub36iPuDE8U4CfwkWNuDRe` | `claude/nam-1` | card NAM-1 | running |
