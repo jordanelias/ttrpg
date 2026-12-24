@@ -4495,6 +4495,14 @@ rosters:
       one `person_q.py::_SLANT_TIERS` reads (told: a claim with a chain; inferred: `source == "inferred"`; deed: `is_deed`;
       quantity: a claim on a stem of `data/verbs.py: QUANTITY_STEMS`, so an existence reading is not one; other: anything else).
     values: [newest, valence, unshared, unshared_first]
+    # v17 NEWS/2: WHAT IS NEVER NEWS, at every arm (`queries/person_q.py::said_of`; never applied to what a lie is picked from). `stems`: a predicate
+    # stem (that something exists). `kinds`: Event kinds named here. `refused`: every kind any row emits on refusal. `own_failed`: a kind only a
+    # `Failure` band emits, when the claim is the teller's own deed. The last two are derived off `verb_table.yaml`, never spelt here.
+    never_news:
+      stems: [exists]
+      kinds: [conclusion.reached]
+      refused: true
+      own_failed: true
     arms:
       unshared:
         excludes_kinds_of: [tell, lie]

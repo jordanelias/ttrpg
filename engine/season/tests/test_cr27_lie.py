@@ -319,7 +319,7 @@ def test_unshared_first_prefers_a_deed_to_a_quantity_to_an_existence_reading():
     assert said_of([d, q, e], "S", fx).predicate == deed
     assert said_of([q, e], "S", fx).predicate == "stores:grain"
     assert said_of([e], "S", fx).predicate == "exists:Person"                       # an existence reading is still said when it is all he holds (`other`)
-    assert said_of([d, q, e], "S", DEFAULT_FIXTURES).predicate == "exists:Person"     # the control: `newest`
+    assert said_of([d, q, e], "S", DEFAULT_FIXTURES).predicate == "stores:grain"      # v17 NEWS/2: nor does `newest` say it while he holds anything else
 
 
 
