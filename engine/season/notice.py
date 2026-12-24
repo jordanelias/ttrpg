@@ -46,8 +46,8 @@ def notice(w: "World", pid: str, e: "Event", ch: str, trail: Optional[dict] = No
 
     SCOPE. A pair draws iff `e` is a deed (`DEED_KINDS`, the kinds a deed Event deposits) and `pid` is neither the doer of the act that caused `e` (read from the act store through
     `e.causes`; an Event carries no actor), nor the person that act is aimed at (the operand its verb row names as `counterparty`), nor a subject of its changes, nor an end of an edge its changes name (`epistemic._public_edge_ends`: the dismissed, the freed, the robbed). A `public` verb row's deed deposits to the co-present, those the PRECEDENCE HEAD channel (`WITNESS_CHANNELS[0]`,
-    presence) admitted, without a draw: the act's publicity is the channel's eligibility. [ASSUMPTION; medium; Jordan to correct: a public deed still draws for a person a later channel
-    admitted -- basis: the source says "to the co-present", and a seat or a document is not presence.]
+    presence) or his own watch (`WATCH_CHANNEL`, v17 NOTICE/3) admitted, without a draw: the act's publicity is the channel's eligibility. [ASSUMPTION; medium; Jordan to correct: a public deed
+    still draws for a person any other later channel admitted -- basis: the source says "to the co-present", and a seat or a document is not presence.]
 
     ODDS. His pool is `queries/cache.py::notice_pools`' and his net sigma `notice_edges`' (both barrier maps, built beside the presence index: WITNESS computes neither). The obstacle is
     composed by the one composer (`social_contest.roll`, which composes `modules/social_contest/roll.py::obstacle` and rolls `roll_net_continuous` on it): the difficulty of the
