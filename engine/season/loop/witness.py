@@ -141,6 +141,8 @@ def _told_content(act):
 
 
 _BAND_LABELS = frozenset(DEGREE_LABEL.values())
+WISH_STEM = "ought"      # v17 NEWS/2: the predicate stem of a told wish
+ARGUED_KIND = "argument.won"      # v17 NEWS/4: a `told_on_kinds` member whose point is the act's subject, not a `said` it carries
 
 
 def _told_items(w, e: Event, act, conf) -> tuple:
@@ -156,9 +158,19 @@ def _told_items(w, e: Event, act, conf) -> tuple:
     items = []
     # B25.06: `TELLING_KIND` or a `told_on_kinds` member (`TOLD_KINDS`) -- B24.24's "`said` or `cites`" arm keys the `said` on the Event's kind, and the roster arm is beside it.
     said = _told_content(act) if e.kind in TOLD_KINDS else None
-    if said is not None:
-        items.append(said)
     pay = getattr(act, "payload", None)
+    if e.kind == ARGUED_KIND and isinstance(pay, dict):
+        # v17 NEWS/4: A WON ARGUMENT LEAVES ITS POINT -- the argued Proposition is passed on as something the arguer told, by this one told route. `argument.won`
+        # is emitted only where the hearer moved (`Partial` holds, `Failure` is lost, an unmoved mind is `argument.moot`).
+        prop = w.propositions.get(pay.get("subject"))
+        if prop is not None:
+            stem = f"{WISH_STEM}:{prop.predicate}" if prop.mood == "OUGHT" else prop.predicate
+            items.append(Said(prop.subject, stem, prop.value, conf))
+    if said is not None:
+        # v17 NEWS/2: A WISH IS PASSED ON AS A WISH -- an utterance in the `OUGHT` mood says what should be, and its hearer holds `ought:<predicate>`, never the fact.
+        if e.kind != TELLING_KIND and isinstance(pay, dict) and pay.get("mood") == "OUGHT":
+            said = said._replace(predicate=f"{WISH_STEM}:{said.predicate}")
+        items.append(said)
     cites = pay.get(CITES_KEY) if isinstance(pay, dict) else None
     if isinstance(cites, (list, tuple)) and e.degree in _BAND_LABELS and KIND_VERB.get(e.kind) == act.verb:
         cited = pay.get(CITED_KEY) or {}

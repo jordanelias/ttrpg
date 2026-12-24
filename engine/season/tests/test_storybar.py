@@ -943,8 +943,13 @@ def test_pin_rolls_returns_the_band_for_every_graded_draw():
     from engine.dice_engine import dice_engine as DE
     from engine.dice_engine.draw import Draw
     own = DE.degree_from_net
+    from ..data.rosters import COMBAT_BANDS, roster
+    # an Event's band need not be a graded draw's: `Declared` is the fold's deferral token (`field_degree_bands`) and `Felled` / `Wounded` / `Untouched` read the fight's own wounds (`combat_degree_bands`, H-98)
+    ungraded = {roster("field_degree_bands", ordered=True)[0], *COMBAT_BANDS}
+    assert not ungraded & set(DE.DEGREE_LABEL.values()), ungraded
+    graded = lambda w: {e.degree for e in w.log if e.degree is not None} - ungraded
     assert DE.degree_from_net(0, 5) is DE.Degree.FAILURE and DE.degree_from_net(9, 5) is DE.Degree.OVERWHELMING
-    free = {e.degree for e in SB.drive(SEED, 1, "off", CAP)[0].log if e.degree is not None}
+    free = graded(SB.drive(SEED, 1, "off", CAP)[0])
     assert len(free) >= 2, free
     checked = 0
     band_floor = importlib.import_module("modules.combat.core").band_floor
@@ -960,7 +965,7 @@ def test_pin_rolls_returns_the_band_for_every_graded_draw():
             assert {DE.degree_from_net(net, ob) for net in nets for ob in (0.1, 3, 9, 30)} == {want}, label
             assert DE.degree_from_net(float(nets[0]), 0.0) is not None and {DE.degree_from_net(0.0, 5), DE.degree_from_net(9.0, 5)} == {DE.Degree.FAILURE, DE.Degree.OVERWHELMING}
             assert band_floor("overwhelming", 0.8) == band_floor.__wrapped__("overwhelming", 0.8)
-            got = {e.degree for e in SB.drive(SEED, 1, "off", CAP)[0].log if e.degree is not None}
+            got = graded(SB.drive(SEED, 1, "off", CAP)[0])
             assert got == {label}, (label, got)
         checked += 1
     assert checked == len(DE.DEGREE_LABEL) == 4

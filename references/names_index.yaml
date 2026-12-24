@@ -563,6 +563,7 @@ entries:
   event.duty.no_seat: {canonical: "no seat to serve", category: event_kind, enforce: warn}
   event.duty.own_seat: {canonical: "cannot serve one's own seat", category: event_kind, enforce: warn}
   event.duty.probation: {canonical: "duty taken on probation", category: event_kind, enforce: warn}
+  event.duty.declined: {canonical: "duty declined", category: event_kind, enforce: warn}
   event.duty.refused: {canonical: "duty refused", category: event_kind, enforce: warn}
   event.duty.taken: {canonical: "duty taken up", category: event_kind, enforce: warn}
   event.establish.no_basis: {canonical: "no grounds to establish an office", category: event_kind, enforce: warn}
@@ -593,6 +594,7 @@ entries:
   event.form_unit.refused: {canonical: "forming a unit refused", category: event_kind, enforce: warn}
   event.found.failed: {canonical: "founding fell short", category: event_kind, enforce: warn}
   event.found.refused: {canonical: "founding refused", category: event_kind, enforce: warn}
+  event.give.declined: {canonical: "giving declined", category: event_kind, enforce: warn}
   event.give.refused: {canonical: "giving refused", category: event_kind, enforce: warn}
   event.give.unlicensed: {canonical: "giving without licence", category: event_kind, enforce: warn}
   event.goods.made: {canonical: "goods made", category: event_kind, enforce: warn}
@@ -645,6 +647,7 @@ entries:
   event.place.surrendered: {canonical: "place surrendered", category: event_kind, enforce: warn}
   event.plot.joined: {canonical: "plot joined", category: event_kind, enforce: warn}
   event.plot.laid: {canonical: "plot laid", category: event_kind, enforce: warn}
+  event.plot.declined: {canonical: "plot declined", category: event_kind, enforce: warn}
   event.plot.refused: {canonical: "plot refused", category: event_kind, enforce: warn}
   event.proposition.believed: {canonical: "claim believed", category: event_kind, enforce: warn}
   event.proposition.uttered: {canonical: "claim spoken", category: event_kind, enforce: warn}
