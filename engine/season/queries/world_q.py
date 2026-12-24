@@ -4686,7 +4686,7 @@ def _site_band_degree(w: World, name: str, row) -> Degree:
 
 def _ending_edges(w: World, row) -> tuple:
     """The live edges an `endings` row's condition reads, or `()` when it does not hold. A `rung_kind` row with
-    `settled: true` selects only the rungs with a `settlement` among their descendants (an unsettled territory,
+    `settled: true` selects only the rungs with a peopled `settlement` among their descendants (an unsettled territory,
     `terr_T15`, is not asked for: no verb holds it, `H-186`). A `site_band` row (B12b.05) reads the Sites at or below its band: its edges are
     the fallen Sites, `()` when none is (eligibility; `endings_reached` says what then decides)."""
     sel, val = row.holds
@@ -4697,7 +4697,9 @@ def _ending_edges(w: World, row) -> tuple:
     elif sel == "rung_kind":
         # `settled: true` (B12a.09): a SETTLED rung has a `settlement` rung among its descendants, read as the ancestry of
         # every settlement rung (`descendants` writes a `TRACE.query` row, and this step must write none: the docstring above)
-        settled = {a for r in w.rungs if w.rungs[r].kind == "settlement" for a in ancestry(w, r)} if row.settled else None
+        # MAP-1: an `unpeopled` place (the Southernmost's ruins) settles nothing -- nobody can hold it for a faction, so it must not be asked for
+        ruins = {settlement_rung_id(sid) for sid, s in geo_data.geography()["settlements"].items() if s.get("unpeopled")}
+        settled = {a for r in w.rungs if w.rungs[r].kind == "settlement" and r not in ruins for a in ancestry(w, r)} if row.settled else None
         holds = [governing_hold(w, r) for r in sorted(w.rungs) if w.rungs[r].kind == val
                  and any(a in w.rungs and w.rungs[a].kind == "realm" for a in ancestry(w, r))
                  and (settled is None or r in settled)]
