@@ -109,3 +109,8 @@ Started from the days branch (head 80be7efa8): DAYS-ROADS 01Ub36iMySfX8EhS67HCXs
 PROMPTS 01Ub36iPDoPaNPKL9AqbCU9F never provisioned (container limit, 07:31 and 09:29); asked again 15:38.
 L2 is still measuring the battle contact table (1,409 of 1,842 cells at 14:09; expected about 17:00).
 `export_names --check` is red on main (a row removed by 782); a fix is with the check-repair session.
+
+18:55 UTC Dec 24. Merged since the last note: PRs 844, 826, 777, 821, 831, 841, 824.
+In the full run started 17:36: 778, 830, 855, 853, 850, 858, 836, 838, 849, 843, 848, 859. PROMPTS provisioned at about 15:40 and has delivered 854, 856, 863.
+Days: 847, 857, 845, 846 are merged into claude/days-spine; seeds 0 to 2 run two seasons without a crash (acts 4,330 to 4,918, 4 to 5 dead). Suites on the merged tree unfinished.
+To bring to Jordan: with M.D8 fewer works land (built, founded and restored places over two seasons 4 to 1, 4 to 3, 7 to 5); the ninety-day season takes about 8 minutes a seed with three side by side.
