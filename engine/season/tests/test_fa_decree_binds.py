@@ -489,6 +489,18 @@ def test_a_reading_that_fails_leaves_the_order_outstanding():
     assert world_q.writs_addressed(w, w.persons[OTHER]) == ("rec:fa_is",)
 
 
+def test_a_writ_answer_that_is_neither_drawn_nor_contested_is_refused_at_load(monkeypatch):
+    """ORDERS/3: the loader admits a contested row (`construe`) and still refuses one that is neither."""
+    import dataclasses
+
+    from ..data import verbs as V
+    from ..gaps import Forbidden
+    assert "construe" in V._load_writ_answers(["construe"])
+    monkeypatch.setitem(V.VERB_TABLE, "construe", dataclasses.replace(VERB_TABLE["construe"], contests=""))
+    with pytest.raises(Forbidden, match="neither drawn"):
+        V._load_writ_answers(["construe"])
+
+
 def test_an_order_never_delivered_leaves_nothing_and_an_answered_one_counts_no_silence():
     """Change 13's controls."""
     w, d = _world()
