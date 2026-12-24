@@ -12152,8 +12152,6 @@
           "referent_class_note": "B32.25 (VB-B commit B3 [ASSUMPTION; medium; Jordan to correct; revert: delete this column, the `restrained` term in `world_q.questions_for` and the roster value]): FORMED ONLY ON A `Restrained`-CLASS REFERENT -- a living person with a live restraint (`RESTRAINT_KINDS`) whose object is a seat the asker holds granting `determine` (`world_q.restrained_on_seats`). `Detainee` stays `detain`-only, for `interrogate`.",
           "brute": "seat",
           "brute_note": "Jordan 2026-12-24 (verb design, \"pardon\"): a seat's pardon is its own decision (`remit:determine`, the bench conjunct), so nothing is drawn and the man pardoned has no say. Before it, B32.26 drew the row against him, and his skill and Will raised the obstacle.",
-          "regard_sign": 1,
-          "regard_sign_note": "`+1`: a pardon is done FOR the man (`beneficiary: subject`). [ASSUMPTION; medium; Jordan to correct; revert: `-1`]",
           "beneficiary_note": "#453 \u00a79.1: *'beneficiary `subject`'* -- the man released.",
           "requires": "the subject is a person over whom the exercised seat sits as a bench",
           "requires_typed": {
