@@ -44,12 +44,13 @@ KINDS = ("era", "regime", "strife", "arc", "story")
 MARKS = (
     "eras are cut as the code cuts them today (head seat or named condition), not by any rule about peace",
     "regimes follow the faction at the realm's seat; the form of rule has no record of its own",
-    "strife is read from the strands the code links today (flows_in); going quiet closes none",
+    "wars, contested seats and occupations are read from `troubles`, each opened and closed by its own Events; the rest of strife is read from the strands the code links today (flows_in); going quiet closes none",
     "a person's arc closes only on a released commitment; an aim met has no dated record, and the dead have no arc; a faction creed a member holds reads as an aim",
     "the story column is empty: acts do not yet record the act that prompted them",
 )
 #: Printed under `--as` besides.
-FOCUS_MARKS = ("a ruler's faction is the one they held that season, whether or not this person had heard of a change",)
+FOCUS_MARKS = ("a ruler's faction is the one they held that season, whether or not this person had heard of a change",
+               "under a focus strife is their strands alone: `troubles` has no reading of what one person has heard")
 
 
 @dataclass(frozen=True)
@@ -206,6 +207,20 @@ def _strifes(w, rd: _Acts, flows, t) -> list:
         ids = {rd.act_of[m.event].id for m in s.moves if m.event in rd.act_of}
         closed = ticks[s.moves[-1].event] if world_q.concluded(w, s) else None
         out.append(_strife_span(w, rd, t, s, ticks[s.moves[0].event], closed, ids))
+    return out + _troubles(w, rd)
+
+
+def _troubles(w, rd: _Acts) -> list:
+    """One span per `world_q.troubles` row, holding the acts that opened and closed it and naming its sides."""
+    def side(x: str) -> str:
+        return CH._name(w.persons, x) if x in w.persons else FACTION_BY_PROP.get(x, x)
+
+    out = []
+    for tr in world_q.troubles(w):
+        ids = {rd.act_of[e].id for e in (tr.opened, tr.closed) if e in rd.act_of}
+        name = f"{tr.kind.replace('_', ' ')}: {' and '.join(side(x) for x in tr.sides)}"
+        out.append(rd.span("strife", name, tr.opened_season, tr.closed_season, tr.place, ids,
+                           frozenset(x for x in tr.sides if x in rd.persons) | rd.people(ids)))
     return out
 
 

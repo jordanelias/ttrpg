@@ -340,10 +340,10 @@ def test_g2_deliberate_mutates_no_store_by_any_route(monkeypatch):
         for _ in range(2):
             d.season(ch, question=None,
                      contest_max_depth=w.fixtures.get("contest_max_depth"))
-    # THE FLOOR: two worlds x two seasons x `scene_budget` rounds, and DELIBERATE must have
+    # THE FLOOR: two worlds x two seasons x `season_laps` rounds, and DELIBERATE must have
     # returned acts -- a map that returned nothing proves nothing about a map that decides.
     # MEASURED 2026-09-26: 20 calls, 67 acts. The floor is set for non-vacuity, not at the
-    # measurement, so a `scene_budget` sweep does not redden a test about something else.
+    # measurement, so a `season_laps` sweep does not redden a test about something else.
     assert checked["calls"] >= 8 and checked["acts"] >= 30, checked
     season_calls = checked["calls"]
 
