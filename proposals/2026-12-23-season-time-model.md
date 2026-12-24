@@ -2,6 +2,9 @@
 
 ## Status: PROPOSED, NOT RATIFIED. Merging this file ratifies nothing. Reference only.
 
+**Opening brief only; overtaken in part on 24 December.** Days, the two caps of five and free orders are now ruled (R8 to
+R15 and R23 on PR #769, parts 2 and 9). The text below is as written on 23 December.
+
 Purpose: to carry one open design discussion into its own session. Jordan, 2026-12-23: "This time
 discussion should become its own session for interrogation." Nothing here is built.
 
@@ -32,8 +35,7 @@ cost no scene budget.
 | days | none: the season is the smallest unit of time | search of `engine/season` for days and durations |
 | two people claiming one thing | ordered by content hash (`rival_precedence: hash`; a drawn arm exists and is off) | `loop/resolve.py` |
 
-Not measured yet: how often one person is the object of several scenes in one round, and how often two
-people do what should be one thing. A tracer was started for this in the originating session.
+How often one person is the object of several scenes in one round was measured later: PR #769 part 2 §7.
 
 **Options a person weighs** (one season, realm seed 0, 381 ranked lists, crowds included; the low median is the crowds, and
 the 46 characters alone have 105 to 144 at a middle choice): median 2, 75th percentile
@@ -77,7 +79,7 @@ slows (not measured).
 
 A search on Ars Magica and Pendragon did not confirm a usable rule.
 
-## 5. Open questions, the first one put to Jordan and unanswered
+## 5. Open questions as of 23 December (1, 2 and 4 are answered: R11; R8 and R23; R1, R2 and R13)
 
 1. When someone else draws you into a scene, does it use one of your five? (Proposed: yes if you are
    a principal, with the right to refuse at a cost; no if you are only present.)
