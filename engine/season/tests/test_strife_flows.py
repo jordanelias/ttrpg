@@ -1460,6 +1460,19 @@ def test_troubles_names_the_matter_of_a_contest_and_of_an_occupation():
     assert W.holder_faction_of(w, "D") != before                                     # control: the rung did change hands
 
 
+def test_the_span_report_reads_each_war_off_troubles_with_its_own_opening_and_closing():
+    from engine.season.data.rosters import faction_prop_id
+    from engine.season.harness import spans as SPANS
+    foe = faction_prop_id("Hafenmark")
+    w = _crowned()
+    first = _war(w, "war_1", "fac_valorsmark", foe, tick=1)
+    _release(w, "e_end_1", first, 3)
+    _war(w, "war_2", "fac_valorsmark", foe, tick=4)
+    w.tick = 6
+    wars = [(s.opened, s.closed, len(s.acts)) for s in SPANS.report(w).of("strife") if s.name.startswith("civil war")]
+    assert wars == [(1, 3, 1), (4, None, 1)]
+
+
 def test_one_seizure_ending_two_occupations_leaves_no_occupation_standing():
     w = _crowned()
     for n, who in enumerate(("p_other", "p_mid"), 2):
