@@ -180,7 +180,7 @@ def test_an_open_strand_and_a_war_raise_the_entry_draws_aggression_count(monkeyp
     Hafenmark town, which opens one strife strand naming both factions and keeps it open (the war); CONTROL: the same realm with neither. For 40 act ids the
     entry draw onto the town (`entry_ending`, the one reader `_eff_march` calls) carries the `strands` and `war` levels on the treated world and neither on
     the control, and reads aggression strictly more often on the treated world. BOTH REALMS ARE ARMYLESS (B22.33): the premise is a field over the Duchess, and with Hafenmark's army mustered its levy cohort fights
-    in her place; a cohort is committed to no faction, so that field's strand names no Hafenmark party (see the PR that added this line)."""
+    in her place; a cohort is committed to no faction, so that field's strand names no Hafenmark party."""
     treated = build_realm(0, fixtures=armyless_fixtures())
     assert _fold(treated, Act(id="d1", actor=ACTOR, verb="declare", payload={"subject": HAFENMARK}, via=SEAT)) == ["war.declared"]
     _station(treated, [DUCHESS], TOWN, "t_f8_def")
