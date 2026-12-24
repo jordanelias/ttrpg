@@ -294,7 +294,7 @@ rosters:
     # that is already the kind's, a kind that is no member, and `form` on any kind but `dispensation`. SYN_A's `amounts` and `recites` (and `resolution`'s `recites`) are NOT
     # here: no act writes either yet, and a key lands with its writer (B32.09 writes `recites`). [ASSUMPTION; medium; Jordan to correct; revert: delete this block.]
     optional:
-      dispensation: [form]
+      dispensation: [form, warrant]
 
   rung_kinds:
     source: "#353 §10 — the containment ladder. `contain : Rung → Rung`, one parent"
@@ -3489,6 +3489,10 @@ rosters:
     values:
       seize: dispensation
       arrest: dispensation
+    # WHICH MARK SAYS A PAPER OF THAT KIND IS A WARRANT (v17 NOTICE/2, change 7): `record kind: content key`, a `record_kinds.optional` key that `warrant`'s
+    # effect alone writes. A `dispensation` without it is an order or a covenant and licenses no arrest or seizure. `data/rosters.py::is_warrant` is the one reading.
+    mark:
+      dispensation: warrant
 
   consent_acts:
     source: >-

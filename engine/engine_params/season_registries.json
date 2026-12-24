@@ -3048,7 +3048,8 @@
           },
           "optional": {
             "dispensation": [
-              "form"
+              "form",
+              "warrant"
             ]
           }
         },
@@ -5217,6 +5218,9 @@
           "values": {
             "seize": "dispensation",
             "arrest": "dispensation"
+          },
+          "mark": {
+            "dispensation": "warrant"
           }
         },
         "consent_acts": {

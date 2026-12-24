@@ -23,6 +23,7 @@ from engine.substrate import composition
 from ..data.arrangements import ARRANGEMENTS, RITES, kind_at, kinds_of
 from ..data.instruments import INSTRUMENTS                  # v12 B32.05: the forms `_mint_dispensation` admits on a writ or a covenant
 from ..data.rosters import FORM_KEY                         # v12 B32.05: the content key naming one
+from ..data.rosters import WARRANT_MARK                     # v17 NOTICE/2: the mark `warrant`'s effect writes
 from ..data.matrix import matrix_row
 from ..data.requires import REQUIRES_OPERANDS, Observation
 from ..data.rosters import (
@@ -371,14 +372,14 @@ if FORCE_KEY not in RECORD_KIND_KEYS["dispensation"]:
     raise Forbidden(f"`rosters.yaml: record_kinds.dispensation` lacks {FORCE_KEY!r}, which `_eff_issue` writes (B21.56)")
 
 
-def _mint_dispensation(w: "World", a: "Act", force) -> Change:
+def _mint_dispensation(w: "World", a: "Act", force, marks: dict | None = None) -> Change:
     """`issue`'s and `covenant`'s one body: a `dispensation` read off the act, its `force` the caller's.
 
     v12 B32.05 (COL_A edit 4): AND THE FORM THE ACT CHOSE, where it chose one (`decision/options.py::_form_fan`; the payload's `form`), written into the content
     under `FORM_KEY` (`rosters.yaml: record_kinds.optional`), so the instrument's clauses are read off it (`queries/world_q.py::instrument_of`). An act naming no
     form mints the bare decree it always minted, key for key. A form the registry does not hold, or one another verb makes, is declined (`NO_CHANGE`, the row's
     `write` refusal): a hand-built act cannot mint a covenant's form by `issue`."""
-    content = {**(_content_of(a, "dispensation") or {}), FORCE_KEY: force}
+    content = {**(_content_of(a, "dispensation") or {}), FORCE_KEY: force, **(marks or {})}
     form = (a.payload or {}).get(FORM_KEY) if isinstance(a.payload, dict) else None
     if form is not None:
         if getattr(INSTRUMENTS.get(form), "made_by", None) != a.verb:
@@ -390,9 +391,9 @@ def _mint_dispensation(w: "World", a: "Act", force) -> Change:
 @effect_for("warrant")
 def _eff_warrant(w: "World", a: "Act", res: "Resolution | None" = None) -> Change:
     """S-R04.c3.02 (B27.32; H-945, H-951 (a)) -- A WARRANT IS A WRIT WHOSE `terms` IS THE ACCUSED: `issue`'s body exactly (`_mint_dispensation`), drawn at the same standing, the man the act names in `subject`
-    (a `Docketed` referent) the writ's `terms` and `to` the executor. What makes it a warrant rather than a writ is what its `terms` names (`world_q.warrants_for` reads it for `arrest`), not the document; the row
+    (a `Docketed` referent) the writ's `terms` and `to` the executor. What makes it a warrant rather than a writ is the mark it is minted with (`rosters.yaml: warrant_sourced.mark`, read by `data/rosters.py::is_warrant`), not what its `terms` names; the row
     is `issue`'s with the class H-945 names and kinds of its own."""
-    return _mint_dispensation(w, a, None if res is None else res.degree)
+    return _mint_dispensation(w, a, None if res is None else res.degree, marks={WARRANT_MARK["dispensation"]: True})
 
 
 @effect_for("covenant")

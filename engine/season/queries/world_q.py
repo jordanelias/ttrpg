@@ -55,6 +55,7 @@ from ..data.rosters import clocks as clock_rows         # B21d.02: the clock row
 from .clock import ClockEvent, SittingEvent, clock_fold  # B21d.02/.03: the one fold, and the two Events as they read one
 from ..data.verbs import DISPOSAL_EVENTS                 # B21d.03: the determination's kind, `determine`'s disposal
 from ..data.rosters import FABRIC_NEWS, is_season_count
+from ..data.rosters import is_warrant              # v17 NOTICE/2: the one reading of which paper is a warrant
 from ..data.rosters import RECORD_CLASS, record_subclass      # v12 B25.15: the qualified Record class `_stamped` stamps beside the bare one
 # v12 B32.04: the readers of an instrument -- the forms, the content key naming one, the deed kind's one verb, and the person-side sides, ground and reading.
 from ..data.instruments import INSTRUMENTS, Form  # noqa: F401  (`Form`: `instrument_of`'s return type)
@@ -6009,11 +6010,11 @@ def warrants_for(w: World, actor: str, named: str, verb: str = "arrest") -> tupl
             continue
         rec = w.records[t.object]
         sm = rec.subject_matter
-        if rec.kind == kind and isinstance(sm, dict) and sm.get(key) == named:
+        if rec.kind == kind and is_warrant(kind, sm) and sm.get(key) == named:
             out.append(t.object)
     p = w.persons.get(actor)
     if p is not None:
-        out.extend(rid for rid in addressed_records(w, p, kind) if w.records[rid].subject_matter.get(key) == named)
+        out.extend(rid for rid in addressed_records(w, p, kind) if is_warrant(kind, w.records[rid].subject_matter) and w.records[rid].subject_matter.get(key) == named)
     return tuple(dict.fromkeys(out))
 
 
@@ -6083,7 +6084,7 @@ def warrants_heard(w: World, p: Person) -> tuple:
     and stamps nothing here. `()` for nearly everyone."""
     kind = WARRANT_SOURCED["arrest"]
     key = ABOUT_KEYS[kind]
-    named = {w.records[rid].subject_matter.get(key) for rid in addressed_records(w, p, kind)}
+    named = {w.records[rid].subject_matter.get(key) for rid in addressed_records(w, p, kind) if is_warrant(kind, w.records[rid].subject_matter)}
     return tuple(sorted(n for n in named if isinstance(n, str) and n != p.id and w.class_of(n) == "Person"))
 
 
@@ -6190,7 +6191,7 @@ def papers_warranted(w: World, p: Person) -> tuple:
     key = ABOUT_KEYS[kind]
     mine = held_record_ids(w, p)
     named_ids = {w.records[rid].subject_matter.get(key) for rid in mine
-                 if w.records[rid].kind == kind and isinstance(w.records[rid].subject_matter, dict)}
+                 if w.records[rid].kind == kind and is_warrant(kind, w.records[rid].subject_matter)}
     named_ids.discard(None)
     if not named_ids:
         return ()

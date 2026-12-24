@@ -133,6 +133,7 @@ def _warrant_to_watchman(w, d, names=PRISONER, issuer=DUKE, seat=SEAT, key="w1")
     assert _kinds(_fold(w, d, _act(key, "issue", issuer, seat, subject=names, to=PRISONER))) \
         == ["dispensation.issued"]
     rid = f"rec:{key}"
+    w.records[rid].subject_matter["warrant"] = True      # v17 NOTICE/2: the mark `_eff_warrant` writes; an unmarked writ is an errand and licenses no arrest
     for t in w.tenures:
         if t.kind == "hold" and t.object == rid and t.live:
             t.until = w.tick
@@ -368,13 +369,26 @@ def _arrests(w, referents, who=WATCHMAN):
 def test_in12_5_arrest_forms_only_on_a_person_a_held_warrant_names():
     w, d = _world(**JUDGE)
     _hold_document(w, w.persons[WATCHMAN], "dispensation",
-                   {"terms": PRISONER, "to": [WATCHMAN], "at": None, "force": None}, rec_id="rec_held")
+                   {"terms": PRISONER, "to": [WATCHMAN], "at": None, "force": None, "warrant": True}, rec_id="rec_held")
     (cand,) = _arrests(w, (PRISONER, FAR))
     assert cand.subject == PRISONER
     (act,) = _acts(w, WATCHMAN, [cand])
     assert act.verb == "arrest" and act.via == WATCH, (act.verb, act.via)
     w2, _ = _world()
     assert _arrests(w2, (PRISONER, FAR)) == [], "CONTROL: formed with no warrant held"
+
+
+def test_an_errand_paper_licenses_no_arrest():
+    """v17 NOTICE/2 (change 7): an `issue` writ naming a man is an order, not a warrant: the fold refuses the arrest it would have licensed. CONTROL: the same
+    paper carrying the mark `_eff_warrant` writes admits it, so the mark is what licenses and nothing else differs."""
+    for marked, kinds in ((False, ["arrest.refused"]), (True, ["arrest.made"])):
+        w, d = _world(**JUDGE)
+        rid = _warrant_to_watchman(w, d)
+        if not marked:
+            del w.records[rid].subject_matter["warrant"]
+        assert world_q.warrants_for(w, WATCHMAN, PRISONER) == ((rid,) if marked else ())
+        got = _kinds(_fold_at(w, d, "Success", _act("a1", "arrest", WATCHMAN, WATCH, subject=PRISONER)))
+        assert got == kinds, (marked, got)
 
 
 def test_a_detained_holder_forms_and_is_admitted_no_act_through_his_seat():
@@ -412,7 +426,7 @@ def test_a_detained_holder_forms_and_is_admitted_no_act_through_his_seat():
     assert arrest(w, d) == ["arrest.made"] and len(_restraints(w)) == 1          # released: admitted again
     w, d = _world(**JUDGE)
     _hold_document(w, w.persons[WATCHMAN], "dispensation",
-                   {"terms": PRISONER, "to": [WATCHMAN], "at": None, "force": None}, rec_id="rec_held")
+                   {"terms": PRISONER, "to": [WATCHMAN], "at": None, "force": None, "warrant": True}, rec_id="rec_held")
     (cand,) = _arrests(w, (PRISONER, FAR))
     assert seat_of(w.persons[WATCHMAN], cand) == WATCH
     custody = Tenure("t_custody", WATCHMAN, SEAT, "detain", since=w.tick)

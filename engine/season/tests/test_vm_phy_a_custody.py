@@ -314,6 +314,7 @@ def _warrant_world(to, monkeypatch):
                                                             payload={"subject": PRISONER, "to": to})],
                         contest_max_depth=w.fixtures.get("contest_max_depth"))
     assert [e.kind for e in out] == ["dispensation.issued"], [e.kind for e in out]
+    w.records["rec:a_vm_phy_a_w"].subject_matter["warrant"] = True      # v17 NOTICE/2: the mark `_eff_warrant` writes, set before WITNESS so the heard claim carries it
     w.log.extend(out)
     d.witness(mint_token(w, WriteClass.INTERIOR), out)
     return w, d

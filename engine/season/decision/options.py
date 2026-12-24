@@ -21,6 +21,7 @@ from typing import Any, Callable, Optional
 from ..data.rosters import AMOUNT_SHARE_KEY, CONCURRING_BODIES, FACTION_CREED, REVOCATION_BASES, SEAT_ROW_BY_ID, RIG_KEY, RIG_LEVELS, STANCE_MAX, WORKS_VERBS
 from ..data.rosters import UTTER_MOOD_BY_SOURCE, collection_class, mints_what_it_says     # B25.06: the mood an utterance is spoken in, by the question's source
 from ..data.rosters import FORM_KEY                          # v12 B32.05: the `form` choice `_form_fan` rides on a bag
+from ..data.rosters import is_warrant                        # v17 NOTICE/2: the one reading of which paper is a warrant
 from ..data.instruments import forms_made_by                 # v12 B32.05: the forms a verb may name through a grant (`_form_fan`)
 from ..data.fixtures import UTTER_CONTENT_ON      # B25 close: the shipped arm of `utter_content`, which the cites of an utterance follow
 from ..data.requires import (
@@ -452,7 +453,7 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
             if records is None:
                 records = held_record_claims(p, tick, decay)
             warranted = {_content_answer(c, "subject") for c in records
-                         if content_kind(c) == warrant_kind}
+                         if content_kind(c) == warrant_kind and is_warrant(warrant_kind, content_said(c))}
             # B29.01 (`14_VERBS_PHYSICAL_A` A1 [ASSUMPTION; medium; Jordan to correct; revert: drop this block, and `warranted` is
             # the held set alone]): AND THE PERSONS A WARRANT ADDRESSED TO HIM NAMES, which his own ledger reads (`addressed_terms`: a
             # document he saw made or was told of, the maker's hand keeping it) AND the question carries as `Person`
@@ -945,7 +946,7 @@ def _crime_context(p: Person, q: Question, r: str, records: list, memo: dict) ->
     if "heard" not in memo:            # B29.02 (`14_VERBS_PHYSICAL_A` A2): AND A WARRANT ADDRESSED TO HIM THAT HE HAS ONLY HEARD OF, its Record left in its maker's hand (`addressed_terms`, the reading `arrest` forms on)
         memo["heard"] = {t for k in _WARRANT_KINDS for t in addressed_terms(p, k, *memo.get("fade", (0, 0)))}
     return (r in q.referents_for(DETAINEE_CLASS) or r in memo["heard"]
-            or any(content_kind(c) in _WARRANT_KINDS and _content_answer(c, "subject") == r
+            or any(is_warrant(content_kind(c), content_said(c)) and _content_answer(c, "subject") == r
                    and addressed_to(content_said(c), p.id) for c in records))
 
 
@@ -1516,7 +1517,7 @@ def document_read(p: Person, rid, tick: int = 0, decay: int = 0) -> Optional["Cl
 
 
 def addressed_terms(p: Person, kind: str, tick: int = 0, decay: int = 0) -> tuple:
-    """THE `subject` (A DISPENSATION'S `terms`) OF EACH DOCUMENT OF `kind` THAT `p`'S OWN LEDGER READS AS ADDRESSED TO HIM -- B29.01
+    """THE `subject` (A DISPENSATION'S `terms`) OF EACH WARRANT (`is_warrant`) OF `kind` THAT `p`'S OWN LEDGER READS AS ADDRESSED TO HIM -- B29.01
     (`14_VERBS_PHYSICAL_A` A1), the person-side twin of `world_q.addressed_records`' reading: the newest `content:<kind>` claim on each
     document (`document_read`, held or only heard), kept where its addressee list names him (`person_q.addressed_to`, the one owner of the
     test), answered through `record_sourced_operands`' `subject` key. The document may stay in its maker's hand: `loop/witness.py` deposits
@@ -1524,7 +1525,7 @@ def addressed_terms(p: Person, kind: str, tick: int = 0, decay: int = 0) -> tupl
     out = []
     for rid in dict.fromkeys(c.subject for c in p.ledger if content_kind(c) == kind):
         c = document_read(p, rid, tick, decay)
-        if c is not None and content_kind(c) == kind and addressed_to(content_said(c), p.id):
+        if c is not None and content_kind(c) == kind and is_warrant(kind, content_said(c)) and addressed_to(content_said(c), p.id):
             t = _content_answer(c, "subject")
             if t is not None:
                 out.append(t)
