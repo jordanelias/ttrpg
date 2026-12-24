@@ -349,13 +349,15 @@ def test_scripted_player_echoing_the_npc_reproduces_the_auto_hash(monkeypatch):
     monkeypatch.setattr(sigma, "_npc_decider", lambda w, inp: built.__setitem__("npc", real(w, inp)) or built["npc"])   # the room's own, rebuilt for each sitting
     host = lambda f: PlayHost(frozenset({ACCUSER}), deciders={sigma.PROCEEDING_ROLE: f})
     checked = 0
-    for seed in (2, 9):         # the seeds whose season HOLDS a sitting for the played host to play (seeds 1 and 4, picked at B24, hold none since `81e389745`: the always-rests control reads the auto hash there)
+    for seed in (0, 8):         # seeds whose season HOLDS a sitting for the played host to play (at 806545a9, of seeds 0-15: 0, 8, 9, 10 and 15; 2, picked at B24, no longer does)
         auto = S.run("hearing", seed, 1)["hash"]
         built.clear()
         assert S.run("hearing", seed, 1, host=host(lambda view: built["npc"](view, SimpleNamespace(id=view.mover))), person=ACCUSER)["hash"] == auto, seed
         built.clear()
         rests = lambda view: next((Choice(o.move, o.ground, o.item, o.relation) for o in view.options if o.move == "rest"), None) or Choice(view.options[0].move, view.options[0].ground, view.options[0].item, view.options[0].relation)      # a man whose temper has broken has no `rest` on his menu (A-146, `_legal`): his first move then
-        assert S.run("hearing", seed, 1, host=host(rests), person=ACCUSER)["hash"] != auto, seed
+        asked = []
+        assert S.run("hearing", seed, 1, host=host(lambda view: asked.append(view) or rests(view)), person=ACCUSER)["hash"] != auto, (seed, len(asked))
+        assert asked, (seed, "the season held no sitting for the played host: re-pick the seed")
         checked += 1
     assert checked == 2
 
