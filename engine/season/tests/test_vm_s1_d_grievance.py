@@ -391,12 +391,10 @@ def test_challenges_carry_two_or_more_force_values_and_a_stakes():
         term = CHALLENGE_TERMS[seed % len(CHALLENGE_TERMS)]
         out = _act(w, d, "challenge", {"subject": OTHER, "stakes": term}, "b28_c")
         band, rec = out[0].degree, w.records.get("rec:b28_c")
-        if band == BANDS[Degree.FAILURE]:
-            assert [e.kind for e in out] == ["challenge.failed"] and rec is None, (seed, [e.kind for e in out])
-        else:
-            assert [e.kind for e in out] == ["challenge.issued"], (seed, [e.kind for e in out])
-            assert rec.subject_matter["stakes"] == term and rec.subject_matter["force"] == band, (seed, rec.subject_matter)
-            forces.add(band)
+        # WAR/1: a call-out made face to face stands at every band; only the kind the room hears differs
+        assert [e.kind for e in out] == ["challenge.failed" if band == BANDS[Degree.FAILURE] else "challenge.issued"], (seed, [e.kind for e in out])
+        assert rec.subject_matter["stakes"] == term and rec.subject_matter["force"] == band, (seed, rec.subject_matter)
+        forces.add(band)
         checked += 1
     assert checked >= 20
     assert len(forces) >= 2, forces
@@ -474,6 +472,8 @@ def test_a_challenge_served_after_its_mint_stages_ripened_still_reads_declined_a
         w, d = _scene()
         rid = "rec:b28_late"
         _act(w, d, "challenge", {"subject": OTHER, "stakes": "blood"}, "b28_late")
+        # WAR/1: a challenge spoken to him is served by the hearing; this test is of one he did NOT hear, served later by the paper
+        w.persons[OTHER].ledger[:] = [c for c in w.persons[OTHER].ledger if c.subject != rid]
         minted = [st for st in w.records[rid].stages if is_clock_stage(st)]
         while w.tick < max(st[0] for st in minted):                          # every stage the mint wound ripens, unserved: no decline
             _ripen(w, d)
@@ -620,6 +620,8 @@ def test_an_accepted_challenge_fought_once_forms_no_second_accept(challenge_at):
         assert not holds_own_document(king, CHALLENGE_KIND), serve
         # CONTROL (the edit reverted): the same world with the stage struck offers the challenge again by both routes and forms the second `accept`.
         w.records[rid].stages = [st for st in w.records[rid].stages if st[1] != world_q.SPENT_STAGE]
+        assert world_q.challenges_heard(w, king) == (), (serve, "WAR/1: his own answer in his ledger closes it without the stage")
+        king.ledger[:] = [c for c in king.ledger if not (c.subject == rid and c.doer == OTHER)]
         assert world_q.challenges_heard(w, king) == (rid,) and (rid in world_q.writs_addressed(w, king)) == serve, serve
         assert (rid, DUKE) in _accepts(w), (serve, _accepts(w))
         checked += 1

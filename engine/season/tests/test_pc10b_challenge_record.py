@@ -29,6 +29,8 @@ from unittest import mock
 
 import pytest
 
+from engine.dice_engine.dice_engine import DEGREE_LABEL, Degree
+
 from ..data import requires as REQ
 from ..data.matrix import Step, WriteClass
 from ..data.requires import CELL_STEMS, REQUIRES_STEMS, UNKNOWN, WORLD_ONLY_STEMS, Relation, build_typed_requires
@@ -38,6 +40,7 @@ from ..gaps import Forbidden
 from ..harness import probes as P
 from ..loop.driver import SeasonDriver, mint_token, resolvable_verbs
 from ..queries import world_q
+from ..seam import Resolution
 from ..seam.wrappers import combat
 from ..state.carriers import Act, Office, Record, Tenure
 
@@ -392,3 +395,89 @@ def test_the_names_reader_answers_off_the_one_map():
     w.records["rec:writ"] = Record("rec:writ", "Hh", "dispensation",
                                    subject_matter={"terms": ACC, "to": [CHAL], "at": None, "force": None})
     assert world_q.record_names(w, "rec:writ", "to", CHAL) is True                  # an addressee list names each
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# WAR/1 -- A CHALLENGE SPOKEN FACE TO FACE STANDS; "STILL OPEN" HAS ONE READING
+# ---------------------------------------------------------------------------------------------------------------
+
+SPOKEN = "rec:ch0"
+
+
+def _spoken(band=Degree.SUCCESS, stakes=None, aid="ch0"):
+    """`CHAL` calls `ACC` out to his face, at `band`: the real fold, then the real WITNESS, so `ACC` hears it."""
+    w, d = _world()
+    out = _say(w, d, band, aid, stakes)
+    return w, d, out
+
+
+def _say(w, d, band=Degree.SUCCESS, aid="ch0", stakes=None):
+    w.step, w.frozen = Step.RESOLVE, False
+    out = d._fold(w, mint_token(w, WriteClass.ACTS), _challenge(stakes, aid=aid), Resolution(DEGREE_LABEL[band], {}))
+    w.log.extend(out)
+    d.witness(mint_token(w, WriteClass.INTERIOR), out)
+    return out
+
+
+def _next_season(w, d):
+    w.tick += 1
+    out = d.matter(mint_token(w, WriteClass.MATTER), [])
+    d.witness(mint_token(w, WriteClass.INTERIOR), out)
+
+
+def _declined(w):
+    return [c for p in w.persons.values() for c in p.ledger if c.predicate == world_q.CHALLENGE_DECLINED_KIND]
+
+
+def test_a_spoken_challenge_left_unanswered_reads_declined():
+    w, d, out = _spoken()
+    assert _kinds(out) == ["challenge.issued"]
+    assert world_q.served_at(w, SPOKEN, ACC) == w.tick, "heard in person is not served"
+    _next_season(w, d)
+    assert _declined(w), "a challenge made in person and left unanswered was never read as declined"
+
+
+def test_a_laughed_off_challenge_stands_and_refusing_it_costs_nothing():
+    w, d, out = _spoken(Degree.FAILURE)
+    assert _kinds(out) == ["challenge.failed"]
+    assert w.records[SPOKEN].subject_matter["force"] == DEGREE_LABEL[Degree.FAILURE]
+    assert world_q.challenges_heard(w, w.persons[ACC]) == (SPOKEN,), "a challenge spoken to his face did not stand"
+    assert world_q.served_at(w, SPOKEN, ACC) == w.tick
+    _next_season(w, d)
+    assert _declined(w) == []
+
+
+def test_a_second_challenge_is_refused_while_one_is_open():
+    w, d, _ = _spoken()
+    assert _kinds(_say(w, d, aid="ch1")) == ["challenge.refused"]
+    assert "rec:ch1" not in w.records
+    w.tick += w.fixtures.get("challenge_answer_ticks") + 1          # CONTROL: the first one lapsed
+    assert _kinds(_say(w, d, aid="ch2")) == ["challenge.issued"]
+
+
+def test_a_lapsed_challenge_is_closed_to_the_prompt_and_the_fold():
+    w, d, _ = _spoken()
+    ticks = w.fixtures.get("challenge_answer_ticks")
+    w.tick += ticks                                                # the last season it may be answered in
+    assert world_q.challenges_heard(w, w.persons[ACC]) == (SPOKEN,)
+    w.tick += 1
+    assert world_q.challenges_heard(w, w.persons[ACC]) == ()
+    body = {pid: w.persons[pid].body for pid in (ACC, CHAL)}
+    for i in range(10):
+        out = _run(w, d, _accept(i))
+        assert "body.changed" not in _kinds(out) and "person.died" not in _kinds(out), (i, _kinds(out))
+    assert {pid: w.persons[pid].body for pid in (ACC, CHAL)} == body
+
+
+def test_an_answered_challenge_is_not_offered_again_whatever_the_duel_did():
+    untouched = 0
+    for i in range(400):                                           # an untouched scene is rare under `death` (about 1 in 400)
+        w, d, _ = _spoken(stakes="death")
+        out = _run(w, d, _accept(i))
+        d.witness(mint_token(w, WriteClass.INTERIOR), out)
+        if "contest.undecided" not in _kinds(out):
+            continue
+        untouched += 1
+        assert world_q.challenges_heard(w, w.persons[ACC]) == (), (i, _kinds(out))
+        break
+    assert untouched, "no scanned scene ended untouched, so the claim was never tested"
