@@ -8,6 +8,8 @@ from __future__ import annotations
 
 import copy
 
+import pytest
+
 from ..data.rosters import FELLED, UNTOUCHED
 from ..queries import person_q as PQ
 from ..state.carriers import Tenure
@@ -20,6 +22,7 @@ def _with_kin(p, to, until=None):
     return q
 
 
+@pytest.mark.notice_off      # R07.fi B98.18: `notice_arm` ships `on`; this test reads what a bystander deposits
 def test_killing_his_sibling_weighs_as_harm_to_him():
     w, out, _ = _fight(UNTOUCHED, FELLED)
     assert "person.died" in [e.kind for e in out] and SUBJECT not in w.persons

@@ -2741,7 +2741,7 @@ def test_t2_align_kind_reads_the_one_emitter_and_a_deed_key_needs_an_emitted_kin
     assert {k for k in KIND_VERB if any(authored(k, ax) is not None for ax in PURSUIT_AXES)} == {
         "compliance.failed", "compliance.yielded", "citation.lapsed",
         "matter.undetermined", "matter.dismissed", "commitment.ended", "petition.ignored", "forgive.failed", "impeachment.failed",
-        "challenge.declined", "challenge.failed"}, (
+        "challenge.declined", "challenge.failed", "give.declined", "duty.declined", "plot.declined"}, (
         "a single-emitter kind carries an authored `deed:` cell nobody reviewed here "
         "(`pursuit.moved` left this set at v9 IN-12 step 9: `argue` and `determine` both emit it)")
     _pm = [authored("pursuit.moved", ax) for ax in PURSUIT_AXES]
@@ -3322,8 +3322,9 @@ def test_w9_check5_every_declared_exercises_verb_runs_or_is_recorded_not_assesse
     # EVERY act-Event's subject to its actor. It never traversed one `causes[]` edge, so the
     # clause "with `causes[]` walking back to her act" was never executed. Walking to an ACT id
     # is the thing the plan asks for and is now what this tests.
-    hers = {c for e in w.log for c in e.causes
-            if c not in by_id and c != "ROOT" and anchor_of(w, e) == HL.CARIN}
+    # WAR/1: HER ACTS ARE READ OFF `w.acts`, not off the Events anchored on her: an Event of an actor holding a live cover is anchored on the cover
+    # (`state/attribution.py::anchor_of`), so an anchor reading disowns an act she performed under one.
+    hers = {a.id for a in w.acts if a.actor == HL.CARIN}
 
     def walks_back(e, seen=()):
         if any(c in hers for c in e.causes):
@@ -3632,6 +3633,13 @@ def test_calendar_emits_date_fired_with_the_venue_as_subject_and_chains_by_venue
 # W6 — WITNESS CHANNEL PREDICATES, AND LEDGER FLOOD CONTROL. `H-33`.
 # ===========================================================================
 
+def _no_duel_verbs():
+    """WAR/1: THE CASE-WORLD MEASUREMENTS OF FAN-OUT (`H-33`) AND CLAIM SUBJECTS (`H-79`) ARE READ WITHOUT DUELS. A call-out now stands at every band,
+    so Carin answers the Bailiff's and they fight in this three-person world; the duel kills him before `H-79` reads his ledger, and the arms' act
+    sets diverge far enough that a deposit ratio measures who was still acting, not the fan. The assertions are unchanged."""
+    return resolvable_verbs() - {"challenge"}
+
+
 def _w6_run(mode: str, seasons: int = 3, seed: int = 0, cap: int | None = None):
     from ..harness import headless as HL
     fx = DEFAULT_FIXTURES.sweep("fan_out_mode", mode)
@@ -3642,7 +3650,7 @@ def _w6_run(mode: str, seasons: int = 3, seed: int = 0, cap: int | None = None):
     mint = lambda pid, verb, subj: H(w.world_seed, w.tick, pid, f"act:{verb}:{subj}")
     dep = 0
     for _ in range(seasons):
-        dep += d.season(make_chooser(w.fixtures, mint, verbs=resolvable_verbs(),
+        dep += d.season(make_chooser(w.fixtures, mint, verbs=_no_duel_verbs(),
                      draw=draw_factory(w.world_seed, lambda: w.tick)),
                         None,
                         contest_max_depth=w.fixtures.get("contest_max_depth"))["deposits"]
@@ -3873,7 +3881,7 @@ def _r7_run(mode: str, seasons: int = 2, seed: int = 0):
     mint = lambda pid, verb, subj: H(w.world_seed, w.tick, pid, f"act:{verb}:{subj}")
     dep = 0
     for _ in range(seasons):
-        dep += d.season(make_chooser(w.fixtures, mint, verbs=resolvable_verbs(),
+        dep += d.season(make_chooser(w.fixtures, mint, verbs=_no_duel_verbs(),
                      draw=draw_factory(w.world_seed, lambda: w.tick)),
                         None,
                         contest_max_depth=w.fixtures.get("contest_max_depth"))["deposits"]
@@ -4783,7 +4791,7 @@ def test_w8_the_proof_clause_is_still_not_met_and_h94_was_not_the_only_reason(mo
     # RE-ATTRIBUTED AT THE MERGE OF R04.c7 WITH MAIN (2026-12-17), AS THIS MESSAGE ASKS: the hearth read 8 x 6, then 7 x 4 with no granted transfer out of it --
     # ONE `requisition.taken` of 1 grain on `Hh` by `p_high` (season 7). A requisition moves the requisitioned rung's stores into the seat's treasury
     # (`effects_governance._eff_requisition`), an ACT, not a draw; the combined act mix (`commit`, `covenant` and `create_record` each drawn) reaches it.
-    # Its payload `amount` is what left: a band's share is floored and a share of 0 is declined, so a taken requisition of one unit took one.
+    # Its payload `amount` is what left: a band's share is rounded up (GOODS/2) and a share of 0 is declined, so a taken requisition of one unit took one.
     _hh_out += sum(int((a.payload or {}).get("amount", 0)) for a in d.resolved
                    if a.verb == "requisition" and (a.payload or {}).get("subject") == "Hh"
                    and any(e.kind == "requisition.taken" and d.act_of.get(e.id) is a for e in w.log))
@@ -5792,7 +5800,7 @@ def test_w9_h80s_zero_control_is_executed_not_merely_described():
     # whether growth returns — a mechanism claim resting on a sentence. Run twice, and the second
     # run is the one that matters because `U2` moved the ceiling:
     #
-    #   BEFORE `U2` (one pass per season)      AFTER `U2` (`scene_budget` laps per season)
+    #   BEFORE `U2` (one pass per season)      AFTER `U2` (`season_laps` laps per season)
     #     seasons  3 stages   6 stages           seasons  3 stages    6 stages
     #        7      13 / 7     15 / 7                5     20 /  9     21 /  9
     #        9      19 / 9     26 / 9                7     34 / 12     43 / 12
@@ -5855,7 +5863,7 @@ def _h79_bailiff_subjects(seed: int = 0) -> dict:
         d = SeasonDriver(w)
         mint = lambda pid, verb, subj: H(w.world_seed, w.tick, pid, f"act:{verb}:{subj}")
         for _ in range(2):
-            d.season(make_chooser(w.fixtures, mint, verbs=resolvable_verbs(),
+            d.season(make_chooser(w.fixtures, mint, verbs=_no_duel_verbs(),
                      draw=draw_factory(w.world_seed, lambda: w.tick)),
                      None,
                      contest_max_depth=w.fixtures.get("contest_max_depth"))
@@ -7471,6 +7479,8 @@ def test_wc_the_fold_binds_what_the_person_bound(monkeypatch):
     # B27.31: `determine` forms only on a matter the judge holds docketed in his own ledger (`VerbRow.docketed_operands`; `options.py`'s `DOCKET_PREDICATES`): the question he answers is about a claim of a docketing Event.
     import dataclasses
     from ..decision.options import DOCKET_PREDICATES
+    from .test_u7_remit import _wronged
+    _wronged(w, duke.id, "p_mid")                                          # v17 OFFER/2: `open_case` forms only on a man he holds a wrong of
     duke.ledger.append(Claim("c_wc_docketed", duke.id, "rec_wc_dock", sorted(DOCKET_PREDICATES)[0], True, 0, "firsthand", 100, "own"))
     # v12 B26.11 (R04.c7): `seize` declares `Warranted` and forms on that stamp alone (`world_q.papers_warranted`), so the duke's question carries it on `Hh` for the walk of its binding (this walk is about
     # BINDING, not formation; the warrant above stays the held one the fold reads).
@@ -7502,7 +7512,7 @@ def test_wc_the_fold_binds_what_the_person_bound(monkeypatch):
     _hold_works(w, p, "works", {"plan": "harbour", "at": "Hh"}, rec_id="rec_wc_harbour")
     # B22.23, B22.27: THE SIX ARMY VERBS LEFT `withheld_verbs` AND ASK `held_by` OF AN `army` RECORD, so one is held too (the four organising verbs are `own`; `recruit` and `discharge_troops` are
     # `remit:dispatch`-only and join the office pair below, for the reason `march` is excluded above).
-    from modules.mass_battle import armyrecord as _army
+    _army = importlib.import_module("modules.mass_battle.armyrecord")
     _hold_works(w, p, "army", dict(_army.new("fac_valorsmark")), rec_id="rec_wc_army")
     qh = Question("q:wc_held", "need", ("rec_wc_held", "rec_wc_hearth", "rec_wc_harbour", "rec_wc_army"),
                   classes=tuple(pair for rid in ("rec_wc_held", "rec_wc_hearth", "rec_wc_harbour", "rec_wc_army") for pair in world_q._class_pairs(w, rid))      # B25.15: both pairs, `_stamped`'s
@@ -8919,7 +8929,7 @@ def test_a_verb_is_graded_by_a_contest_or_by_its_task_draw_and_by_nothing_else()
     # sixteenth entry, with its own measurement: `engine/season/tests/test_vb_d_orders.py::test_d3_a_writ_is_minted_at_every_band_with_its_force`
     # folds it through the real seam over 40 seeds (all four bands; the writ minted at each, its `force` the band).
     # v12 B21b.18 (CP-T09-09, AM-F-17): `conspire` IS contested (`a standing`, `retain`'s prize, against the man invited, `to`), the eighteenth entry, with its own measurement:
-    # `engine/season/tests/test_cp_t09_conspire.py` folds it through the real seam (the first act lays a plot, a won invitation to a held plot opens his `commit`, a lost one is `plot.refused`).
+    # `engine/season/tests/test_cp_t09_conspire.py` folds it through the real seam (the first act lays a plot, a won invitation to a held plot opens his `commit`, a lost one is `plot.declined`).
     # v12 B21b.16 (CP-T09-07 (a), AM-F-15): `retain` IS contested (`a standing`, `tell`'s and `issue`'s prize, against the person offered service, `to`), the
     # seventeenth entry, with its own measurement: `engine/season/tests/test_cp_t09_retain.py` folds it through the real seam (a won offer opens his `oblige`,
     # a lost one is `retain.declined`, and over dice seeds 0-9 a man with a rival tie declines more of the same offers).
@@ -8950,8 +8960,7 @@ def test_a_verb_is_graded_by_a_contest_or_by_its_task_draw_and_by_nothing_else()
                          "give": "a standing",
                          # R04.c5 B28.06: `challenge` IS contested (`a standing`: a drawn call-out against the challenged man; Failure writes nothing), drawn
                          "challenge": "a standing",
-                         # B32.26 (VB-B commit B4): `pardon` IS contested (`a matter`: whether the bench grants it), measured by `test_vb_b_sittings.py::test_b4_pardon_bands` over 40 seeds
-                         "pardon": "a matter", "warrant": "a standing",
+                         "warrant": "a standing",
                          # B23.04: `seize_place` IS contested (`a task`: shape (b)), measured by `test_b23_04_seize_place.py::test_seize_place_bands_spread`;
                          # v12 B26.10, B26.11 (R04.c7): `destroy_record` and `seize` ARE contested (`a task`: shape (b), the paper burned or taken by the band), measured by
                          # `test_vm_mat_d_paper.py::test_a_paper_is_not_destroyed_at_failure` and `::test_a_seized_account_is_cited_by_the_seizer` at each band
@@ -9172,14 +9181,20 @@ def test_a_verb_is_graded_by_a_contest_or_by_its_task_draw_and_by_nothing_else()
     from ..data.rosters import BOOKKEEPING_VERBS, graded_route
     from .test_task_draw import _load
     armed = {v for v, r in GRADED_TASKS.items() if r.get("armed_by") == "task_draw_arm"}
-    assert len(armed) == 19 and "reconstruct" in armed, sorted(armed)       # merge of R04.c7 with main: 17 -> 19, B28.08 `commit` and B28.09 `covenant` joined `graded_tasks` (each is drawn). v12 B26.07 (R04.c7): 16 -> 17, `create_record` joined `graded_tasks` (an account is drawn). R04.c6/1 B22.08, B22.13 and the merge of B22.31 (`raze` left the roster): 19 -> 16, `move`, `migrate` and `train` left the roster for the prize `a task` (contested above, no route); `move`, `migrate` and `train` left the roster for the prize `a task` (contested above, no route). R04.c3/1 B28.05 (PR #711): 19 -> 20, `forgive` joined `graded_tasks` (forgiveness is drawn). B12c.25: 18 -> 19, `craft` joined `graded_tasks`. B12c.21: 20 -> 18, `found` and `build` left the roster for the prize `a task`. B12c.14: 19 -> 20, `exchange` joined `graded_tasks`. B12c.12: 18 -> 19, `transfer` joined `graded_tasks`. B12c.08: 19 -> 18, `sabotage` left the roster for the prize `a task` (it is contested above, no route)
+    assert armed == {
+        "carry", "commit", "conceal", "covenant", "craft", "create_record", "exchange", "forge", "forgive", "marshal", "reconstruct",
+        "recruit", "requisition", "restore", "survey", "tend", "thread_read", "transfer", "work",
+        "assign_troops", "disband_unit", "discharge_troops", "form_unit", "order_unit",     # R04.c4/2 (PR #750): the levy's and the unit's acts are drawn
+        "comply", "evade / defy",                                                           # R04.c3 (PR #752): B28.03, obeying and defying a writ are drawn
+    }, sorted(armed)       # merge of R04.c7 with main: 17 -> 19, B28.08 `commit` and B28.09 `covenant` joined `graded_tasks` (each is drawn). v12 B26.07 (R04.c7): 16 -> 17, `create_record` joined `graded_tasks` (an account is drawn). R04.c6/1 B22.08, B22.13 and the merge of B22.31 (`raze` left the roster): 19 -> 16, `move`, `migrate` and `train` left the roster for the prize `a task` (contested above, no route); `move`, `migrate` and `train` left the roster for the prize `a task` (contested above, no route). R04.c3/1 B28.05 (PR #711): 19 -> 20, `forgive` joined `graded_tasks` (forgiveness is drawn). B12c.25: 18 -> 19, `craft` joined `graded_tasks`. B12c.21: 20 -> 18, `found` and `build` left the roster for the prize `a task`. B12c.14: 19 -> 20, `exchange` joined `graded_tasks`. B12c.12: 18 -> 19, `transfer` joined `graded_tasks`. B12c.08: 19 -> 18, `sabotage` left the roster for the prize `a task` (it is contested above, no route)
     drawn = {v for v in VERB_TABLE if graded_route(v, DEFAULT_FIXTURES)}
     assert not drawn & set(contested), "a routed verb declares `contests:` -- one degree, one source"
     checked = 0
     for v in BOOKKEEPING_VERBS:
         assert v not in contested and v not in drawn, f"the bookkeeping row {v!r} is graded"
         checked += 1
-    assert checked >= 10, checked
+    # An exact set, not a floor: rows leave this class one at a time as each is typed and drawn (B28.03, B28.08, B28.09, B22's military verbs). `pardon` rejoined it undrawn (Jordan 2026-12-24).
+    assert checked == len(BOOKKEEPING_VERBS) and set(BOOKKEEPING_VERBS) == {"convene", "declare", "dispatch", "knot", "open_case", "pardon", "petition"}, sorted(BOOKKEEPING_VERBS)
     # Planted: a writing row in no class is refused at load (the loader's class refusal, 18-A gate 6).
     unclassed = next(v for v in BOOKKEEPING_VERBS if VERB_TABLE[v].writes)
     msg = _load(BOOKKEEPING_VERBS={v: r for v, r in BOOKKEEPING_VERBS.items() if v != unclassed})
@@ -9394,14 +9409,14 @@ def test_r8_4_document_key_reaches_a_non_author_through_a_store():
 
 def test_u2_the_one_round_arm_resolves_acts():
     """**U2's ONE-LAP ARM RESOLVES ACTS; ITS EQUALITY WITH THE PRE-TICK LOOP WAS MEASURED, NOT KEPT (B02.01 D).** At
-    `scene_budget = 1` the season is ONE lap, so the laps loop and
+    `season_laps = 1` the season is ONE lap, so the laps loop and
     the release both run and must produce what the one-pass loop produced. An implementation whose
     `R = 1` limit is not the current behaviour changed two things at once.
 
     ⚠ **THE HASH IS NOT ASSERTED, AND NEITHER IS THE EVENT CENSUS.** `Claim` gained a `lap` field
     and `_entity_digest` encodes every declared field, so the content hash MOVES by construction and
     asserting it would pin the field rather than the behaviour. Measured 2026-09-11: at
-    `scene_budget = 1` the `(actor, verb, subject)` act multiset and the Event-kind multiset were
+    `season_laps = 1` with `scene_budget = 1` the `(actor, verb, subject)` act multiset and the Event-kind multiset were
     IDENTICAL to the pre-tick loop's. The exact census (a count per Event kind) was a trajectory
     literal that every later world move re-recorded; it is not kept, and the run is asserted to have
     resolved acts.
@@ -9413,7 +9428,7 @@ def test_u2_the_one_round_arm_resolves_acts():
     asks them again. The one-pass loop simply lost that remainder. `H-124` carries the retraction."""
     from ..harness import headless as HL
 
-    fx = DEFAULT_FIXTURES.sweep("scene_budget", 1).sweep("scenes_per_lap", 1)
+    fx = DEFAULT_FIXTURES.sweep("season_laps", 1).sweep("scene_budget", 1).sweep("scenes_per_lap", 1)
     w = HL.build_world(0, fx)
     d = SeasonDriver(w)
     mint = lambda pid, verb, subj: H(w.world_seed, w.tick, pid, f"act:{verb}:{subj}")

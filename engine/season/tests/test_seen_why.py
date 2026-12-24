@@ -8,7 +8,7 @@ The shipped value is 0.6 (B98.06); the CONTROL arm is the sweep to 0.0 (`DEFAULT
 Five claims, each executed and each able to fail:
   1. at 0.0 no draw is taken, no `seen` claim carries `why`, and the hash equals a run whose `why` reader is replaced by `None`;
   2. every `why` read on-arm names a claim the holder held AT THE READ (the barrier before that Event's deposits), `checked >= 100`;
-  3. over the eligible deposits (he holds an antecedent and his channel supplies `why`), pooled over four seeds, the share that connect is
+  3. over the eligible deposits (he holds an antecedent and his channel supplies `why`), pooled over eight seeds, the share that connect is
      inside the binomial 99% band of the fixture's chance, and is neither 0 nor 1 (the draw is a draw, not decoration);
   4. a witness admitted by the document channel alone never carries `why`, and the run holds at least one such witness;
   5. `chronicle(p).threads` is empty for everyone at the control and non-empty on-arm, each thread a `seen` claim and the claim it
@@ -34,7 +34,7 @@ pytestmark = pytest.mark.notice_off      # R07.fi B98.18: `notice_arm` ships `on
 CHANCE = DEFAULT_FIXTURES.get("connection_chance")   # the shipped on-arm; the control is the sweep to 0.0 (not the notice arm)
 SEASONS = 1                   # the fewest that give `checked >= 100` (CLAUDE.md §0.4 pt 6)
 SEED = 0                     # the one-seed fixtures' realm; the band claim (3) is NOT read off one seed: it pools BAND_SEEDS (below)
-BAND_SEEDS = (0, 1, 2, 3)    # R04.c7: one seed's keyed draws are one sample of a draw, and a single-seed band picks its seed (seed 1 read 71/147 = 0.483 at 0.6, z -2.9; seeds 0 / 2 / 3 read 129/215, 130/214, 111/180), so the share is pooled over four (n about 756)
+BAND_SEEDS = tuple(range(16))    # v17 NEWS/2: seeds 0-7 then read 1112/1957 = 0.568 (z -2.9) with every eligible witness connected exactly when his draw was under the chance (0 of 3867 otherwise, seeds 0-15), and 8-15 read 1156/1910 = 0.605; the sample is doubled, which narrows the band. R04.c7: one seed's keyed draws are one sample of a draw, and a single-seed band picks its seed (seed 1 read 71/147 = 0.483 at 0.6, z -2.9; seeds 0 / 2 / 3 read 129/215, 130/214, 111/180), so the share is pooled; eight seeds, not four, since seeds 0-3 later read 521/935 = 0.557 (z -2.7) while seeds 4-19 read 2335/3915 = 0.596 (n about 1970)
 
 
 def _play(chance=None, seasons=SEASONS, seed=SEED):

@@ -1,0 +1,58 @@
+"""v17 NEWS/1: four small corrections (W5). (1) a lossy copy of a condition never passes `condition_scale`; (2) an account does not report an army roll taken up; (3) the person interviewed is not handed
+the asker's own claim; (4) a brilliant forgery is harder to find than a good one."""
+
+from __future__ import annotations
+
+from types import SimpleNamespace
+
+from ..data.fixtures import DEFAULT_FIXTURES
+from ..data.rosters import TOLD_ON_KINDS, forge_quality_at
+from ..data.verbs import SAID_KEY
+from ..harness import probes as P
+from ..loop.effects_information import _eff_create_record
+from ..loop.witness import _told_value
+from ..seam.contest import Resolution
+from ..state.carriers import Act, Said
+
+CEIL = DEFAULT_FIXTURES.get("condition_scale")
+
+
+def _said():
+    return Said("Hh", "condition:granary", 900, 1.0, ())
+
+
+def test_a_half_good_look_at_condition_900_never_reports_above_the_scale():
+    w = P.tiny_world()
+    seen = []
+    for i in range(100):
+        e = SimpleNamespace(degree="Partial", id=f"e{i}", kind="news.told")
+        seen.append(_told_value(w, "p_low", e, _said()))
+    assert len(seen) == 100 and max(seen) <= CEIL, max(seen)
+    assert any(v != 900 for v in seen), "nothing drifted: the bound is untested"
+
+
+def test_a_half_good_account_of_condition_900_never_reports_above_the_scale():
+    w = P.tiny_world()
+    res = Resolution("Partial", {})
+    values = []
+    for i in range(100):
+        a = Act(id=f"acc{i}", actor="p_low", verb="create_record", payload={"subject": "Hh", SAID_KEY: _said()})
+        change = _eff_create_record(w, a, res)
+        change.apply()
+        values.append(w.records[f"rec:{a.id}"].subject_matter["said"]["value"])
+    assert max(values) <= CEIL and any(v != 900 for v in values), (max(values), set(values))
+
+
+def test_an_account_earns_record_created_and_no_army_roll():
+    w = P.tiny_world()
+    a = Act(id="acc", actor="p_low", verb="create_record", payload={"subject": "Hh", SAID_KEY: _said()})
+    change = _eff_create_record(w, a, Resolution("Success", {}))
+    assert {s.earns for s in change.subjects if s.earns} == {"record.created"}, change.subjects
+
+
+def test_the_person_interviewed_is_not_handed_the_askers_claim():
+    assert "interview.disclosed" not in TOLD_ON_KINDS and "proposition.believed" in TOLD_ON_KINDS
+
+
+def test_an_overwhelming_forgery_is_harder_to_find_than_a_sound_one():
+    assert forge_quality_at("Overwhelming") > forge_quality_at("Success") > forge_quality_at("Partial")

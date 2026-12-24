@@ -105,8 +105,9 @@ executions through a seat), then `built out <k> of <len(VERB_TABLE)>` and a `FOU
 reading, never a threshold.
 
 **NULL SCENES (IS-A-07).** After BUILT OUT, the acts none of whose Events carries a durable write, by verb
-and by outcome class (made, refused, graded loss), then the line `storybar --null-scenes` prints.
-`harness/storybar.py::null_scenes` owns the count and the definition; this module prints it.
+and by outcome class (made, refused, graded loss), then a line in `storybar --null-scenes`' format, over the
+acts of play alone (`storybar` also counts the world's building). `harness/storybar.py::null_scenes` owns the
+count and the definition; this module prints it.
 
 **WHAT THIS DOES NOT DO.** It grades nothing, pins nothing and is wired into no gate. Its output is a
 measurement of one seeded season, re-runnable: `python -m engine.season.harness.aperture [seasons]
@@ -528,8 +529,6 @@ def scene_sources(d) -> dict:
 #: The verbs that emit them are read off the table (`fought_fields`), not named.
 FIELD_FOUGHT = ("field.won", "field.lost", "field.drawn")
 FIELD_UNOPPOSED = "field.unopposed"
-#: The `Receipt.field` a stance write carries (`write_matrix.yaml`: `(Person, stance)`).
-STANCE_FIELD = "stance"
 
 
 def _carries_a_receipt(events) -> bool:
@@ -538,6 +537,18 @@ def _carries_a_receipt(events) -> bool:
     before ≠ after. Its `delta` is not read: B09.10 fills it (`World.write`), and a Receipt on the Event is
     already the before ≠ after, so a test on the delta would add nothing."""
     return any(isinstance(c, Receipt) for e in events for c in e.changes)
+
+
+def _stance_grew(receipt) -> bool:
+    """Did this receipt's write ADD a stance row? Read off `Receipt.delta`, the `(before, after)` the gate saw, never off
+    `Receipt.field`: a verb writing several cells runs its effect once and files the receipt under the FIRST pair's field
+    (`march` files the losers' stance under `body`; its `(Person, stance)` pair is check-only and mints nothing). `stance` is
+    the last attribute such a subject names, and the only one of them that reads as a list. `False` for a subject with no
+    delta (a whole-entity one, `_delta`): a mover's, or a routed defender re-homed by the march."""
+    if receipt.delta is None:
+        return False
+    before, after = receipt.delta
+    return isinstance(after[-1], list) and isinstance(before[-1], list) and len(after[-1]) > len(before[-1])
 
 
 def _band_declaration(row, events):
@@ -612,12 +623,25 @@ def is_built_out(c: dict) -> bool:
     return c["clean"] >= 1 and c["one"]
 
 
-def fought_fields(w, d, rows) -> dict:
-    """`{"won_lost", "unopposed", "stance"}` over the acts of `rows` whose verb emits a fought field (the
+def fought_fields(w, d, rows, offers) -> dict:
+    """`{"won_lost", "unopposed", "stance", "won", "offered", "left"}` over the acts of `rows` whose verb emits a fought field (the
     table's own: `FIELD_FOUGHT` in its `emits:`), through the Events `d.act_of` ties to each: the field
     Events it left (`won_lost`), its `field.unopposed` Events, and -- for an act that left a fought field --
-    the `Person.stance` Receipts across ALL its Events (`stance`: the losing side's grudge and morale
-    write, `write_matrix.yaml`)."""
+    the persons whose stance it added to, each once per act whichever of the act's Events carry the receipt
+    (`stance`: the losing side's grudge and morale write, `write_matrix.yaml`; `_stance_grew`).
+
+    DOES THE BEATEN SIDE LEAVE (INST-3; R-04.c4). `offers` is `{(tick, person id): (the place he stood, the
+    log's length)}` as they were the FIRST time that season `world_q.withdrawals` offered him a way out when
+    he chose (`instrumented_season`'s `watched_choose`, which only reads).
+
+      won      `field.won` Events in the log whose causing act is one of `rows`
+      offered  the entries of `offers`: a person, once per season he was offered it
+      left     those whose person then OFF that ground `move`d (a `travel.moved` Event of the same season, logged
+               after the offer and after a `field.won` on ground he stood on -- the act's `subject`, over his
+               place -- to a rung not under that ground); a move within it is not leaving
+
+    A LOST MARCH IS NOT COUNTED: `withdrawals` offers a way out only after a won one, so the defender's win
+    offers nobody and reads nothing here."""
     by_act = _events_by_act(w, d)
     fielders = {v for v, r in VERB_TABLE.items() if set(FIELD_FOUGHT) & set(r.emits)}
     won_lost = unopposed = stance = 0
@@ -629,9 +653,21 @@ def fought_fields(w, d, rows) -> dict:
         won_lost += fought
         unopposed += sum(1 for e in events if e.kind == FIELD_UNOPPOSED)
         if fought:
-            stance += sum(1 for e in events for c in e.changes
-                          if isinstance(c, Receipt) and c.field == STANCE_FIELD)
-    return {"won_lost": won_lost, "unopposed": unopposed, "stance": stance}
+            stance += len({c.subject for e in events for c in e.changes
+                           if isinstance(c, Receipt) and _stance_grew(c)})
+    at = {e.id: i for i, e in enumerate(w.log)}
+    mine = {a.id: a for a, _, _ in rows}
+    wins = [(at[e.id], e.emitted_at, mine[c].payload.get("subject"))
+            for e in w.log if e.kind == "field.won" for c in (e.causes or ()) if c in mine]
+    moves = [(at[e.id], e.emitted_at, a.actor, a.payload.get("to")) for a, _, _ in rows if a.verb == "move"
+             for _, e in by_act.get(a.id, ()) if e.kind == "travel.moved"]
+    left = sum(1 for (tick, pid), (place, since) in offers.items()
+               if any(mover == pid and t == tick and i >= since
+                      and any(i > j and u == tick and ground in world_q.ancestry(w, place)
+                              and ground not in world_q.ancestry(w, dest) for j, u, ground in wins)
+                      for i, t, mover, dest in moves))
+    return {"won_lost": won_lost, "unopposed": unopposed, "stance": stance,
+            "won": len(wins), "offered": len(offers), "left": left}
 
 
 def instrumented_season(w, seasons: int) -> dict:
@@ -686,6 +722,8 @@ def instrumented_season(w, seasons: int) -> dict:
         q = getattr(v, "question", None)
         real_cands = opening_set(p, v, q, fx) if q is not None else []
         formed[p.id] |= {c.verb for c in real_cands}
+        if world_q.withdrawals(w, p):
+            offers.setdefault((w.tick, p.id), (world_q.place_of(w, p.id), len(w.log)))
         answered[source_key(q, fx)] += 1
         qs = delivered.get(p.id) or []
         for rule in QUESTION_AGGREGATION:
@@ -700,7 +738,13 @@ def instrumented_season(w, seasons: int) -> dict:
                                    frozenset(c.verb for c in cands)))
         return real(p, v, s, ask_budget)
 
+    offers: dict = {}                    # (tick, person id) -> (where he stood, the log's length), first offer, for `fought_fields` (INST-3)
     marks: list = []                     # per season, at its START: (log length, seats), for the death census
+    # THE WORLD'S BUILDING IS NOT PLAY (INST-1; R-05.b: "a hand-built execution never counts"). The acts in
+    # the store before the first season are `boot/realm.py`'s raising of the opening armies; every count
+    # taken from `rows` and `graded_acts` is of the acts taken after them (`unrowed` and `foreign` still include
+    # the building), and the report prints the building's own count beside.
+    built = frozenset(a.id for a in w.acts)
     for _ in range(seasons):
         marks.append((len(w.log), seats(w)))
         d.season(watched_choose, question=None,
@@ -712,7 +756,9 @@ def instrumented_season(w, seasons: int) -> dict:
     neither: Counter = Counter()
     both: Counter = Counter()
     refusal_kinds: dict = defaultdict(Counter)   # verb -> Counter(emits_on_refusal kind)
-    rows = attempts(w, seasons)
+    all_rows = attempts(w, seasons)
+    rows = [r for r in all_rows if r[0].id not in built]
+    build_rows = [r for r in all_rows if r[0].id in built]
     for a, made, no in rows:
         attempted[a.actor][a.verb] += 1
         if made:
@@ -724,7 +770,8 @@ def instrumented_season(w, seasons: int) -> dict:
             both[a.verb] += 1
         if not (made or no):
             neither[a.verb] += 1
-    graded_acts = graded_losses(w, seasons)
+    all_graded = graded_losses(w, seasons)
+    graded_acts = [a for a in all_graded if a.id not in built]
     graded = Counter(a.verb for a in graded_acts)
     why = refusal_reading(w, d, rows)
     census = kind_census(w, d)
@@ -736,8 +783,10 @@ def instrumented_season(w, seasons: int) -> dict:
             "executed": dict(executed), "refused": dict(refused), "neither": dict(neither),
             "both": dict(both), "graded": dict(graded), "unrowed": unrowed_acts(w),
             "foreign": {f"{v} -> {k}": n for (v, k), n in sorted(foreign_kinds(w).items())},
-            "built_out": built_out(w, d, rows), "fought": fought_fields(w, d, rows),
+            "built_out": built_out(w, d, rows), "fought": fought_fields(w, d, rows, offers),
             "null_scenes": null_scenes(w, seasons, rows=rows, graded=frozenset(a.id for a in graded_acts)),
+            "build": {"acts": len(build_rows), "null": sum(null_scenes(
+                w, seasons, rows=build_rows, graded=frozenset(a.id for a in all_graded))["null"].values())},
             "pools": {v: {a: dict(c) for a, c in per.items()} for v, per in pools.items()},
             "refusal_kinds": {v: dict(c) for v, c in refusal_kinds.items()},
             "wrong_kind": wrong_kind(w, d, rows, why["post_acts"], cast),
@@ -869,14 +918,15 @@ def built_out_lines(m: dict) -> list:
     out.append(f"    built out {sum(1 for c in rows.values() if is_built_out(c))} of {len(VERB_TABLE)}")
     f = m["fought"]
     out.append(f"  FOUGHT FIELDS  won+lost+drawn {f['won_lost']}  unopposed {f['unopposed']}  "
-               f"stance receipts on the losing side {f['stance']}")
+               f"stance receipts on the losing side {f['stance']}  ·  won {f['won']}  offered a way out "
+               f"{f['offered']}  left {f['left']}")
     return out
 
 
 def null_scene_lines(m: dict) -> list:
     """The NULL SCENES block of one world's `report`, after BUILT OUT: the acts none of whose Events carries
     a durable write (`storybar.null_scenes` owns the definition and the count), by verb and by outcome
-    class, then the line `storybar --null-scenes` prints. The scene budget's debit is a Query and writes no
+    class, then a line in `storybar --null-scenes`' format over the acts of play. The scene budget's debit is a Query and writes no
     cell, so it is not counted (A-81). A reading, never a threshold."""
     r = m["null_scenes"]
     out = ["\n  NULL SCENES (acts whose Events carry no durable write)"]
@@ -1037,7 +1087,8 @@ def _refusal_blocks(m: dict) -> list:
     out.append(f"\n  DECLARED KINDS NEVER EMITTED — {len(k['never'])} of {k['declared']} "
                f"(`EMITTED_KINDS` with the write matrix's `emits:`, minus the log): {k['never']}")
     out.append(f"\n  EMITTED KINDS — {len(k['counts'])} in the log: events · distinct acts "
-               f"(through `d.act_of`) · events with no act")
+               f"(through `d.act_of`) · events with no act "
+               f"(the world's building included: its Events read as no-act)")
     for kind, c in k["counts"].items():
         out.append(f"    {kind:<28} events {c['events']:>5}  acts {c['acts']:>5}  no-act {c['no_act']:>5}")
     return out
@@ -1290,6 +1341,11 @@ def seed_row(m: dict, verbs, foldable) -> dict:
             "scenes": m["scenes"]["scenes"], "delib": m["deliberations"]}
 
 
+def _build_line(b: dict) -> str:
+    """The world's building, counted apart from play (`instrumented_season`)."""
+    return f"  BUILD  acts folded before the first season: {b['acts']}, of them writing nothing: {b['null']}"
+
+
 def pooled_report(results: list) -> list:
     """The realm pooled over `results` (each `measure`'s dict): a PER SEED table of the headline
     figures with a POOLED row; the PER VERB block summed; REM-11's lines pooled; the CR-14 blocks.
@@ -1324,7 +1380,9 @@ def pooled_report(results: list) -> list:
     out.extend(pooled_engine_lines(ms))
     out.extend(pooled_built_out_lines(ms))
     pm = pool_worlds(ms)
-    out.append("  FOREIGN  Events of a kind the acting verb's row declares in neither column: "
+    out.append(_build_line({k: sum(m["build"][k] for m in ms) for k in ("acts", "null")}))
+    out.append("  FOREIGN  Events of a kind the acting verb's row declares in neither column (the "
+               "world's building included): "
                + (", ".join(f"{pair} {n}" for pair, n in pm["foreign"].items()) or "none"))
     out.extend(_refusal_blocks(pm))
     out.extend(cr14_blocks(pm))
@@ -1358,8 +1416,11 @@ def report(res: dict) -> list:
                      if v not in m["eligible"].get(pid, ()))
         out.append(f"  FUNNEL  (person, verb) pairs attempted but never offered: {stray} · "
                    f"formed but not eligible at build: {gained}")
-        out.append(f"  UNROWED  acts in the act store whose verb is no table row: {m['unrowed']}")
-        out.append("  FOREIGN  Events of a kind the acting verb's row declares in neither column: "
+        out.append(f"  UNROWED  acts in the act store whose verb is no table row (the world's building "
+                   f"included): {m['unrowed']}")
+        out.append(_build_line(m["build"]))
+        out.append("  FOREIGN  Events of a kind the acting verb's row declares in neither column (the "
+                   "world's building included): "
                    + (", ".join(f"{pair} {n}" for pair, n in m["foreign"].items()) or "none"))
         nobody = sorted(v for v in verbs if not any(v in e for e in m["eligible"].values()))
         out.append(f"\n  UNFORMABLE FOR EVERY PERSON IN THIS WORLD (a property of the ROW): {nobody}")

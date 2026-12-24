@@ -271,7 +271,7 @@ class VerbRow:
     regard_sign: Optional[int] = None
     # B11.65 (`18_DETERMINISM_notice_is_a_draw` edit 1): IS THE ROW'S DEED DONE TO BE SEEN -- one that those present learn without a draw,
     # as a public act in ordinary speech is one done openly. A boolean, REQUIRED ON EVERY ROW and never derived from the verb's name: the
-    # loader refuses a row that omits it or writes a non-boolean (a string, an integer, a null). Read by `epistemic.py::notice` (B11.66): a `public`
+    # loader refuses a row that omits it or writes a non-boolean (a string, an integer, a null). Read by `notice.py::notice` (B11.66): a `public`
     # row's deed draws no notice for a person its precedence-head channel admits. ⚠ LAYER 1, NAMED AT THE SITE, as `regard_sign` above: `04` §B.13 inv. 10 admits the key once the loader knows it; `04` is not edited.
     public: bool = False
     # B11.71 (`08_FI_03` §2, FRES §8): WHAT AN ACT OF THIS ROW LOOKS AT BESIDE THE READS ITS OWN CELL MAKES -- a FLAT list of `Look`s (`observes:`), the
@@ -1996,7 +1996,7 @@ def act_key(verb: str, subject, operands) -> str:
 
 def counterparty_of(verb: str, operands) -> Optional[str]:
     """THE OPERAND A VERB'S ROW NAMES AS ITS `counterparty:`, or `None` where the verb has no row, the row names none, or `operands` is not a
-    dict. The one read of it: `opportunity_key` (identity of an opportunity), `decision/choose.py` (`hangs_on`, a hang only on the same counterparty) and `epistemic.notice` (the person an act is aimed at is a party) share it."""
+    dict. The one read of it: `opportunity_key` (identity of an opportunity), `decision/choose.py` (`hangs_on`, a hang only on the same counterparty) and `notice.notice` (the person an act is aimed at is a party) share it."""
     row = VERB_TABLE.get(verb)
     return operands.get(row.counterparty) if row is not None and row.counterparty and isinstance(operands, dict) else None
 
@@ -2735,6 +2735,19 @@ def _load_held_document_declines(values: dict) -> dict:
 
 
 HELD_DOCUMENT_DECLINES = _load_held_document_declines(roster_map("held_document_declines", "values"))
+
+
+def _load_offer_needs(values: dict) -> dict:
+    """`rosters.yaml: offer_needs`' `values`, checked: each line a verb the table has and a need name. Whether the filter answers the name is `decision/options.py`'s check, beside the readers."""
+    out = {v: str(k or "") for v, k in values.items()}
+    for v, k in out.items():
+        if v not in VERB_TABLE or not k:
+            raise Forbidden(f"`rosters.yaml: offer_needs` names {v!r}: {k!r}, and the verb table carries no such verb, or the line names no need", "rosters.yaml",
+                            needs="a `verb_table.yaml` verb and a need name", law="OFFER/3 -- an offer is narrowed by a need the filter can read")
+    return out
+
+
+OFFER_NEEDS_BY_VERB = _load_offer_needs(roster_map("offer_needs", "values"))
 
 
 # B28.06 (S1-D §3): THE KINDS THAT ANSWER A CHALLENGE -- every kind a row classed on a held `challenge` Record emits at any band (`accept`, `referent_class:
