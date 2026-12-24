@@ -554,11 +554,8 @@ def _rungs_of(w: "World", kind: str) -> list:
 
 def _holding_a_site(w: "World", site_kind: str, rung_kind: str) -> list:
     """The rungs of `rung_kind` that have a Site of `site_kind` at or beneath them."""
-    found = set()
-    for s in w.sites.values():
-        if s.kind == site_kind:
-            found.update(next(([r] for r in ancestry(w, s.rung) if r in w.rungs and w.rungs[r].kind == rung_kind), []))
-    return sorted(found)
+    return sorted({r for s in w.sites.values() if s.kind == site_kind
+                   for r in ancestry(w, s.rung) if r in w.rungs and w.rungs[r].kind == rung_kind})
 
 
 #: `data/tensions.py::PLACE_SCALES`' kinds, each found in the world; `seat` is the holder's place and reads its card (`_places_for`).
@@ -601,10 +598,6 @@ def _borders_broken_site(w: "World", rid: str, seen: dict) -> bool:
     return any(s.condition <= 0 and world_q.enclosing_territory(w, s.rung) in near for s in w.sites.values())
 
 
-def _seat_held_free(w: "World", rid: str, seen: dict) -> bool:
-    return True     # `_places_for` offers a seat's place only where its holder is live and free
-
-
 #: `data/tensions.py::CONDITIONS`, each read of the world. `None` is no condition.
 PLACE_CONDITIONS = {
     None: lambda w, rid, seen: True,
@@ -612,7 +605,7 @@ PLACE_CONDITIONS = {
     "stores_above_two_seasons": _stores_above_two_seasons,
     "hungry_and_lived_in": _hungry_and_lived_in,
     "borders_broken_site": _borders_broken_site,
-    "seat_held_free": _seat_held_free,
+    "seat_held_free": lambda w, rid, seen: True,     # `_places_for` offers a seat's place only where its holder is live and free
 }
 if set(PLACE_FINDERS) | {tensions_data.SEAT_KIND} != set(tensions_data.PLACE_SCALES) or set(PLACE_CONDITIONS) - {None} != set(tensions_data.CONDITIONS):
     raise Unspecified("the draw's place finders or conditions are not the card loader's", "loop/matter.py", needs="one list of each")
@@ -629,9 +622,9 @@ def _places_for(w: "World", card, seen: dict) -> list:
     return [p for p in places if PLACE_CONDITIONS[card.condition](w, p, seen)]
 
 
-def _recently_fallen(w: "World", seasons: int) -> dict:
-    """`{(card id, place): the Event}` for every card drawn fewer than `seasons` seasons ago, read off the log (AX-5: nothing about a card is stored)."""
-    out: dict = {}
+def _recently_fallen(w: "World", seasons: int) -> set:
+    """`{(card id, place)}` for every card drawn fewer than `seasons` seasons ago, read off the log (AX-5: nothing about a card is stored)."""
+    out: set = set()
     for e in reversed(w.log):
         if w.tick - e.emitted_at >= seasons:
             break
@@ -639,7 +632,7 @@ def _recently_fallen(w: "World", seasons: int) -> dict:
             for o in e.observed:
                 stem, _, cid = str(o.predicate).partition(":")
                 if stem == CARD_PREDICATE:
-                    out.setdefault((cid, o.subject), e)
+                    out.add((cid, o.subject))
     return out
 
 
