@@ -7948,6 +7948,38 @@ def short_here(w: World, p: Person) -> Optional[str]:
     return here if short else None
 
 
+def place_destroyed(w: World, pid: str) -> bool:
+    """HAS `pid` NO PLACE BECAUSE IT WAS DESTROYED: no live `contain`, and the one that ended last names a rung the world no longer holds. Having no location is not enough
+    (a person on a road stands in no place and their last place still stands)."""
+    p = w.persons.get(pid)
+    if p is None:
+        return False
+    edges = [t for t in p.tenures if t.kind == "contain"]
+    if not edges or any(t.live for t in edges):
+        return False
+    return max(edges, key=lambda t: t.until).object not in w.rungs
+
+
+def uprooted(w: World, p: Person) -> bool:
+    """IS `p` HUNGRY, HOMELESS OR IN DANGER (Jordan, 2026-12-24, ruled: the common people move only then) -- three facts that already stand, read off `p`'s own ledger and edges:
+      * HUNGRY: `short_here`, the complaint's and the riot's own test (a recent shortfall claim about where he stands);
+      * HOMELESS: no live `contain` (where he is) or no live `reside` (`lives_in`, where he lives) -- a razing closes both; or lodged off the ground he lives on (a Partial `migrate`
+        moves `contain` and leaves `reside`, and he may settle from where he stands);
+      * IN DANGER: his recent ledger (`short_here`'s window) holds a `march.declared` claim about the ground he stands or lives on, that rung or one above it -- an army has
+        marched there. `fronts_known`'s fact, read without its muster seat.
+    `questions_for` is its one caller. A claim counts for `Fixtures.estimate_window_seasons` (20 shipped), so one short season or one march frees him for that long.
+    [ASSUMPTION; medium; Jordan to correct: "in danger" is a march heard of on his ground, whoever's army it is; a
+    wound, a plague or a ravaged site is not counted. Revert: drop the term, `OCCASION_TERMS`' `uprooted` and the `occasion_answers` row.]"""
+    here, home = containing_rung_of(p), lives_in(p)
+    if here is None or home is None or short_here(w, p) is not None:
+        return True
+    if home not in ancestry(w, here) and here not in ancestry(w, home):
+        return True
+    marched = VERB_TABLE["march"].emits_at(DECLARED)[0]
+    named = {c.subject for c in recent_claims(p.ledger, w.fixtures.get("estimate_window_seasons")) if c.predicate == marched}
+    return bool(named) and not named.isdisjoint(set(ancestry(w, here)) | set(ancestry(w, home)))
+
+
 def riot_place(w: World, p: Person) -> Optional[str]:
     """THE ONE PLACE `p` MAY RISE AT (v16 B38.84; B38.51 D1, parity M2: one subject per (person, place), never a Site), or `None`: where he is short
     (`short_here`), provided some seat's purview reaches it (`seats_over(w, here)`): the place IS where he stands, not the rung of the seat over it. (The first
@@ -8186,7 +8218,7 @@ OCCASION_TERMS = (
     "complaint", "governor", "petition_held", "field", "occupied", "front",   # B23.13: the places his ledger's `march.declared` claims name where his side may fight (`fronts_known`)
     "paper", "damning", "warranted", "consulted", "site", "here",   # v12 B26.09-B26.15: the classed terms the material and physical verbs added (each name its producer's noun)
     "lead",                                        # v12 B26.18: a deed whose doer he does not know, named only (`leads_named`)
-    "estate",                                      # B37p.03: a dead kinsman's estate object he is heir to (`estates_named`)
+    "estate", "uprooted",                          # B37p.03: a dead kinsman's estate object he is heir to (`estates_named`)
     "errand", "faction_seat",                      # R08.in (S-R08.02): the seats of a faction he belongs to (`faction_seats`); v16 S-R04.c2.01: `errands`, `dispatch`'s occasion
     "unrest",      # B21s.03: the governors of a town he holds a sign of unrest about
     "aggrieved",      # v14 B51.04: the holders his own ledger says wronged him past the bar, as the matter of a petition (`aggrieved_at`)
@@ -9098,6 +9130,10 @@ def questions_for(w: World, p: Person, since: Optional[tuple] = None, flows: Opt
     # v12 B26.18 (SOCIAL-026, EPISTEMIC-020; [ASSUMPTION; medium; Jordan to correct; revert: drop these lines and the `lead` row of `occasion_answers`]), APPENDED LAST: WHAT HIS LEADS
     # ARE ABOUT (`leads_named`), as the occasion `lead`, NAMED ONLY: no classed referent is added, so formation is untouched and only the occasion's worth reads it. Rides the question
     # he answers and never raises one (`Paper`'s shape).
+    if out and p.is_cohort and uprooted(w, p):
+        # (Jordan, 2026-12-24) THE COMMON PEOPLE'S NEED, NAMED ONLY, as `lead`: no classed referent, and the id is the person's own, so no candidate's subject matches it and it adds no
+        # worth. `rosters.yaml: occasion_answers`' `uprooted` row (`cohorts_only`) has a cohort form `migrate` only on a question that names it.
+        out[0] = _stamped(out[0], (), w, named=((p.id, "uprooted"),))
     if out and (lead := leads_named(p)):
         out[:1] = [_stamped(out[0], (), w, (), tuple((i, "lead") for i in lead))]
     # B12c.18: AND THE UPKEEP HE IS ASKED TO PAY rides the question he answers (`Question.owed`); `()` for every man while `upkeep_lead` is `None`.
@@ -9339,6 +9375,10 @@ class WorldReader:
             # reads `floors[use]` and the reading collapses to the prose.
             return min(floors.values())
         if stem == "contain.path":
+            # (Jordan, 2026-12-24) A PERSON WHOSE PLACE WAS DESTROYED (a razing, H-228) MAY SET OUT FOR ANY RUNG -- there is no ground to have no road from, so
+            # this includes a rung across the border (a separate root). `audience` and `room` are still asked of the destination.
+            if subject in w.persons and place_destroyed(w, subject):
+                return True if arg in w.rungs else UNKNOWN
             if subject not in w.rungs or arg not in w.rungs:
                 return UNKNOWN
             if subject == arg:
