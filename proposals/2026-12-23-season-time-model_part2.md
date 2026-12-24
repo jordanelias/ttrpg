@@ -63,8 +63,8 @@ earlier ruling A-62 (a refused Scene counts, `04_CODE_ARCHITECTURE.md` Part D ro
 
 **Jordan's position, 2026-12-24 ("I think"):** time is days-based, with travel accounted for; the count-based cap
 is for administrative verbs that are not orders, petitioning and the like. It replaces the assumption that time
-is counted in turns. Which verbs are orders and which administrative must come from `verb_table.yaml`; no
-column says so today, and the list of orders (`rosters.yaml: management_orders`) is empty.
+is counted in turns. Which acts are orders has one home, `rosters.yaml: management_orders`, which is empty
+because Jordan holds the list (A-104).
 
 ## 3. Stated direction, not settled
 
@@ -85,6 +85,15 @@ column says so today, and the list of orders (`rosters.yaml: management_orders`)
 6. What changes a faction's rules (tentative, set aside).
 7. Whether answering an event that arrives during a season costs an encounter. Belongs with the encounter rule;
    ready to be taken up now that R9 is ruled. Not decided and not critiqued.
+
+Also open under the days position: what R3's extra answering slots mean in days, and whether orders leave R2's
+five. Peace may be offered by letter or by envoy (ruled; `ED-FA-0058`), so a letter needs a route and a time, to
+be interceptable, and an envoy a journey. Covenants and challenges stay in person (A-21).
+
+**Architecture changes owed when built:** `architecture/holonic_ARCHITECTURE.md:1210` (no reaction inside a season
+at person scale); `04` §C.1 (the calendar runs once a season); `04` Part D row 17 (a fourth clock); §A.3 row 15
+(R3); Part D row 51 (a refused scene, on Jordan's position). Days must still keep row 45 (the season advances in
+one place) and row 21 (no rung has its own clock).
 
 ## 5. Withdrawn or corrected
 
@@ -110,7 +119,7 @@ is read from `verb_table.yaml`.
 | conceal | alone |  |  | no presence | no |
 | confer | person or letter | yes | a state of the world | no presence | spends |
 | convene | letter only | yes |  | no presence | no |
-| covenant | person or letter |  |  | no presence | spends |
+| covenant | in person (A-21) |  |  | no presence | spends |
 | create_record | alone |  |  | no presence | no |
 | destroy_record | at a place or thing |  |  | no presence | no |
 | determine | at a sitting |  | a date | no presence | spends |
@@ -129,7 +138,7 @@ is read from `verb_table.yaml`.
 | warrant | letter only | yes |  | no presence | no |
 | fight | by force |  |  | the other person there | spends |
 | capture | by force |  | a document | the other person there | spends |
-| challenge | person or letter |  |  | the other person there | no |
+| challenge | in person (A-21) |  |  | the other person there | no |
 | accept | by force |  | a document | the other person there | spends |
 | requisition | letter only | yes |  | no presence | no |
 | march | by force | yes | a document | no presence | spends |
