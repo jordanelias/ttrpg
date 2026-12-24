@@ -1339,13 +1339,15 @@ def _payload_of(c: "Candidate") -> Optional[dict]:
 
 def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
                 occasion: Optional["Question"] = None) -> list:
-    """v17 M.C: WHAT HE WILL DO IN THIS STRETCH, IN THE ORDER HE CHOSE IT: down his ranked candidates, each a scene of its own or one more thing done in a meeting already packed.
+    """v17 M.C: WHAT HE WILL DO IN THIS STRETCH, IN THE ORDER HE CHOSE IT: down his ranked candidates, each a scene of its own or one more thing done in a meeting or a day about the place already packed.
 
     `allow` (`decision/budget.py::Allowance`) says what he may still do and how each act would reach. What a candidate costs is read off `data/days.py::Reach` and nowhere else:
 
       * a MEETING OR FIGHT is one of the five he may start; what else he would do with the same person joins it, up to `interactions_per_scene` slots (R11, X1);
       * a WRITTEN PIECE is one of his five and takes no days; an order and a first reply spend neither (R13, X5, X21);
       * a JOURNEY takes the days of its road, runs on into the next season where it must, and is the last thing he does in the stretch: what is at its far end he does not know yet;
+      * a SMALL THING said or asked joins a meeting with that person, or else A DAY ABOUT THE PLACE he is in, which holds as many as a meeting does, to whoever is there (M.D9);
+        a word to someone he has heard holds an office is a meeting (`queries/world_q.py::reach_query`);
       * everything else takes its days. What is done at a court somebody called shares one sitting, the row's days once.
 
       * LONG WORK holds him in its place until its days are done, over the season's end if need be; beside it he writes, meets who is there and sits in a court there, a day longer
@@ -1407,6 +1409,8 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
         need = 1 + (c.operands or {}).get(EFFORT, 0)
         together = SITTING if r.form == SITTING else r.other if r.form in (MET, SMALL) else None
         sc = joins.get(together)
+        if r.form == SMALL and (sc is None or sc.slots + need > width):
+            sc = joins.get(SMALL)        # no meeting of theirs has room for it: the day he goes about the place he is in
         if sc is not None and sc.beside and not r.beside:
             sc = None                    # what his work does not let him do is no part of a meeting beside it
         if sc is not None and leans is not None and not leans(c):
@@ -1419,7 +1423,7 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
                 continue                 # to stay on for it would push out what he ranked above it
             for x in after:
                 x.at += longer
-            sc.acts.append(act(c, r.form, sc.lead[-1]))
+            sc.acts.append(act(c, r.form, None if sc.acts[0].form == SMALL else sc.lead[-1]))      # among people met in passing one thing hangs on no other
             sc.lead.append(c)
             sc.days += longer
             day += longer
@@ -1460,8 +1464,8 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
             left[r.form] -= 1
         if r.form == ORDER:
             ordered.add((c.verb, c.subject))
-        if together is not None and r.form != SMALL and width > 1:
-            joins[together] = sc
+        if (together is not None or r.form == SMALL) and width > 1:
+            joins[SMALL if r.form == SMALL else together] = sc
         if r.form == ROAD:
             break
     # `occasion=` IS NOT DECORATION: `choose` already holds the question, and dropping it here is what left the act with no route back to what raised it (`N3`).
