@@ -226,7 +226,7 @@ def test_the_scope_of_a_draw():
     w.acts.append(Act(id="a_public", actor=FORGER, verb="petition", payload=None))
     public = Event("ev_public", "petition.filed", [], ["a_public"], w.tick)
     assert epistemic.notice(w, "p_mid", public, HEAD) is None                              # a public row's deed, presence-admitted
-    assert epistemic.notice(w, "p_mid", public, WITNESS_CHANNELS[1]) in BANDS              # the same deed, admitted by a later channel, draws
+    assert epistemic.notice(w, "p_mid", public, "document_key") in BANDS                    # the same deed, admitted by a later channel, draws (a watch does not: NOTICE/3)
     w.acts.append(Act(id="a_private", actor=FORGER, verb="forge", payload=None))
     assert epistemic.notice(w, "p_mid", Event("ev_private", "petition.filed", [], ["a_private"], w.tick), HEAD) in BANDS   # control: the same kind from a row that is not public
 
@@ -250,6 +250,19 @@ def test_the_man_dispatched_does_not_draw_his_order():
     ev = Event("ev_dispatch", e.kind, [], ["a_dispatch"], w.tick)
     assert epistemic.notice(w, "p_mid", ev, HEAD) is None
     assert epistemic.notice(w, "p_low", ev, HEAD) in BANDS
+
+
+def test_a_watch_is_no_blindfold():
+    """NOTICE/3 (v17; VD 06, `surveil`): a person admitted to a deed by his watch draws against what a bystander draws against, not a level harder, and a public row's deed
+    deposits to him without a draw. Over 200 seeds (each one theft) his band by the watch is his band by presence; the control is a later channel, which still sees less."""
+    w, _d, e = _forged(ON)
+    watch, present, other = (_bands(w, "p_mid", e, ch) for ch in ("surveil", HEAD, "document_key"))
+    assert watch == present
+    seen = lambda bands: sum(b != "Failure" for b in bands)
+    assert seen(other) < seen(present), "the control channel draws no harder: the test observes nothing"
+    w.acts.append(Act(id="a_pub", actor=FORGER, verb="petition", payload=None))
+    public = Event("ev_pub", "petition.filed", [], ["a_pub"], w.tick)
+    assert epistemic.notice(w, "p_mid", public, "surveil") is None
 
 
 def test_a_telling_is_not_a_notice_draw(monkeypatch):
