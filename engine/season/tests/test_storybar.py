@@ -348,7 +348,12 @@ def test_removal_changes_another_persons_later_act():
 
     # `n` recomputed by hand over the two multisets, the removed person's keys left out; the same
     # difference with his keys left IN is larger (his own lap-0 acts are gone), so the exclusion is read
-    everyone, _f, _h = SB._removal_run(base, SEASONS, None, WHEN)
+    asked = set()                 # `(person, (tick, lap))` of each call of the chooser: a traveller, or whoever is at long work, is not asked at every lap (v17 M.D1, M.D8)
+
+    def noting(chooser):
+        d = chooser.driver
+        return lambda p, v, s, ask_budget: (asked.add((p.id, (d.w.tick, d.lap))), chooser(p, v, s, ask_budget))[1]
+    everyone, _f, _h = SB._removal_run(base, SEASONS, None, WHEN, inner=noting)
     got, _f, _h = SB._removal_run(base, SEASONS, who, WHEN)
     diff = {k: abs(everyone.get(k, 0) - got.get(k, 0)) for k in set(everyone) | set(got)}
     assert v["n"] == sum(n for k, n in diff.items() if k[0] != who)
@@ -357,9 +362,9 @@ def test_removal_changes_another_persons_later_act():
     # control 2: a person who forms no scene at a lap, removed there, changes nothing
     laps = sorted({k[1:3] for k in everyone})
     quiet = next(((p, at) for at in laps for p in sorted({k[0] for k in everyone})
-                  if not any(k[0] == p and k[1:3] == at for k in everyone)
+                  if (p, at) in asked and not any(k[0] == p and k[1:3] == at for k in everyone)
                   and any(k[0] == p and k[1:3] > at for k in everyone)), None)
-    assert quiet is not None, "every person acts at every lap; the quiet control observed nothing"
+    assert quiet is not None, "everyone asked at a lap acts at it; the quiet control observed nothing"
     p, at = quiet
     reference = SB._others(everyone, p)
     q, fired, _ = SB._removal_run(base, SEASONS, p, at)
@@ -650,6 +655,8 @@ def test_g5_told_claim_across_an_incompatible_pair_reads_minus_one():
     old = next((c for c in hearer.ledger if c.id == claim_id), None)
     told = (dataclasses.replace(old, chain=(teller.id,), source="told_by") if old is not None
             else Claim(claim_id, hearer.id, teller.id, "stores:grain", 8, 0, "told_by", 50, "own", chain=(teller.id,)))
+    for p in w.persons.values():                          # every other telling becomes his own knowledge, so the planted claim is the one the split reads
+        p.ledger = [dataclasses.replace(c, chain=(), source="firsthand") if c.source == "told_by" else c for c in p.ledger]
     hearer.ledger = [c for c in hearer.ledger if c.id != claim_id] + [told]
     x, y = sorted(next(iter(sorted(INCOMPATIBLE, key=sorted))))
     hearer.conviction, teller.conviction = {x: 3}, {y: 3}
@@ -1048,7 +1055,7 @@ def test_the_entrenched_arm_pins_contested_draws_and_no_others():
     the pinned ladder reads as the challenger's Failure, and the NUMBER is the owner's; the draw of an act whose row declares none, and every purpose that is not a roll, are the owner's own draw (equal
     to its stream, a plain float); the by-name copies of `draw_factory` are put back on exit. (2) On a driven realm the entrenched arm's graded Events of contested acts all read Failure, which the free
     arm's do not, and the two arms choose the same acts up to the first one the pin's consequences moved (an uncontested draw is untouched)."""
-    from ..data.rosters import COMBAT_BANDS, roster
+    from ..data.rosters import COMBAT_BANDS, ENDING_HEAD, ENDING_YIELDED, roster
     from ..data.verbs import VERB_TABLE
     from ..loop import resolve
     from ..state import ids
@@ -1071,7 +1078,9 @@ def test_the_entrenched_arm_pins_contested_draws_and_no_others():
         assert checked == 3
     assert resolve.draw_factory is own and ids.draw_factory is own
     (free, df), (held, dh) = SB.drive(SEED, 1, "off", CAP)[:2], SB.drive(SEED, 1, "entrenched", CAP)[:2]
-    graded = lambda w_, d_: [e.degree for e in w_.log if e.id in d_.act_of and VERB_TABLE[d_.act_of[e.id].verb].contests and e.degree is not None and e.degree not in ungraded]
+    # An argument the other man CONCEDES ends with no net drawn (its ending reads `yielded`), so there is nothing to pin: it is left out, and is not the escape this looks for.
+    yielded = lambda e: any(part[0] == ENDING_HEAD and ENDING_YIELDED in part for part in e.ending)
+    graded = lambda w_, d_: [e.degree for e in w_.log if not yielded(e) and e.id in d_.act_of and VERB_TABLE[d_.act_of[e.id].verb].contests and e.degree is not None and e.degree not in ungraded]
     assert graded(held, dh) and set(graded(held, dh)) == {"Failure"}, "the arm pinned no graded contested Event, or one escaped"
     assert set(graded(free, df)) - {"Failure"}, "the free arm reads Failure only: the control cannot tell the pin"
     fa, ha = [(a.id, a.actor, a.verb) for a in free.acts], [(a.id, a.actor, a.verb) for a in held.acts]
