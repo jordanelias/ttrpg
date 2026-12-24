@@ -104,7 +104,7 @@ from ...data.rosters import SUCCESSIONS, roster_map                             
 from ...state.gate import seat_on_parent_of                                        # B32.14: the rungs directly beneath a claimed seat's (the gate's one owner of the test)
 from ...state.gate import sworn_to                                                 # B32.14: the persons sworn to a claimed seat
 from ...queries.person_q import _lean, projected_axes                        # B28.02: the one scoring of a deed kind by a person's pursuits (`unwelcome`)
-from ...queries.person_q import deeds_judged                                 # B28.05: the one judge of a person's deeds (`grievance`, `scar`)
+from ...queries.person_q import deeds_judged, held_against                   # B28.05: the one judge of a person's deeds (`grievance`, `scar`); BONDS/2: and the grudge he keeps
 # ⚠ THE LEAF, NOT THE PACKAGE'S RE-EXPORT. `manifest/providers.py` imports nothing, so no import
 # here closes a loop back into this package (`_entry.py` says the same of the entry lookup);
 # `manifest/registry.py` imports only `data/` and `gaps` and `queries/` is below `seam/`, so the
@@ -1556,7 +1556,7 @@ def _distance_term(fx: Any, facts: dict) -> dict:
 def _deed_band_term(fx: Any, facts: dict) -> dict:
     """`deed_band`: a deed done well is noticed less often (OBS §2; B12c.09, `IS-B3-SE-05`; [ASSUMPTION; medium; Jordan to correct; revert: drop the member from `rosters.yaml: obstacle_terms`
     and `deed_band_step`]): the step of the band `facts["deed_band"]` names (`rosters.yaml: deed_band_step`: Overwhelming most, Failure none), one operand `("deed_band", 1, step)`. Read by the
-    notice draw's composer alone (`epistemic.py::notice`, for a deed Event whose own `degree` is a band of the ladder); no act's own roll carries the fact, so no record lists it. Not listed
+    notice draw's composer alone (`notice.py::notice`, for a deed Event whose own `degree` is a band of the ladder); no act's own roll carries the fact, so no record lists it. Not listed
     where the step is 0 (Failure, or every band at the control)."""
     ops = deed_band_operands(facts.get("deed_band"))
     return {"obstacle_operands": ops} if ops else {}
@@ -1661,8 +1661,8 @@ def _lets_a_wrong_go(verb: str) -> bool:
 def _grievance_of(w: Any, actor: Optional[str], referent: Optional[str]) -> tuple:
     """`(grievance, scar)`: HOW LARGE A WRONG THE FORGIVER HOLDS AGAINST `referent`, AND WHAT HIS SCARS ADD TO IT (B28.05, S1-D §2; OBS members 16, 17), off his own ledger
     through the one judge of a person's deeds, `person_q.deeds_judged` (marks honoured, so what he has forgiven already weighs at its factor). `grievance` is
-    `|judged + told|` read unscarred (`scar_shift` 0); `scar` is how much larger the same size reads at `Fixtures.scar_weight_shift` -- his scars' shift of his
-    pursuits sharpening the judgement -- never below 0, so the two part one quantity and no deed counts twice. `(0.0, 0.0)` for no actor person or no referent.
+    `|judged + told|` plus the grudge he keeps (`held_against`, BONDS/2), read unscarred (`scar_shift` 0); `scar` is how much larger the same size reads at `Fixtures.scar_weight_shift` -- his scars' shift of his
+    pursuits sharpening the judgement -- never below 0, so the two part one quantity; the grudge and a deed the same man holds as a claim may both weigh (BONDS/2). `(0.0, 0.0)` for no actor person or no referent.
     [ASSUMPTION; medium; Jordan to correct -- basis: S1-D names `scar` "his scar shift against the referent" and no reader; the scar's one effect on a judgement
     of deeds is `scar_weight_shift` through `projected_axes`. revert: `scar` 0.]"""
     p = w.persons.get(actor) if actor is not None else None
@@ -1670,9 +1670,12 @@ def _grievance_of(w: Any, actor: Optional[str], referent: Optional[str]) -> tupl
         return 0.0, 0.0
     fx = w.fixtures
     rest = (fx.get("sworn_bond"), fx.get("deed_counterparty"), fx.get("scar_hold"), fx.get("scar_primary_mass"), fx.get("kin_bond"))
-    plain = abs(sum(deeds_judged(p, referent, 0.0, *rest)))
+    # BONDS/2 (v17): a grudge kept as feeling (`held_against`, his own stance rows below zero) adds its own size, `-valence x weight` in `stance_toward`'s unit, beside what
+    # the deeds say. [ASSUMPTION; medium; Jordan to correct; revert: drop `felt`.]
+    felt = -sum(float(row[1]) * float(row[2]) for row in held_against(p, referent))
+    plain = abs(sum(deeds_judged(p, referent, 0.0, *rest))) + felt
     shift = fx.get("scar_weight_shift")
-    scarred = abs(sum(deeds_judged(p, referent, shift, *rest))) if shift else plain
+    scarred = abs(sum(deeds_judged(p, referent, shift, *rest))) + felt if shift else plain
     return plain, max(0.0, scarred - plain)
 
 

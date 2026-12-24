@@ -159,7 +159,7 @@ def test_cr97_arm_2_a_strand_of_petitions_reads_no_turn_and_a_restraint_opened_t
     _put(v, "v2", "detention.ended", [], causes=["v1"], actor=ACTOR, verb="release", cells=[("t_cr97", "until")], tick=2)
     next(t for t in v.tenures if t.id == "t_cr97").until = 2                                                           # the edge is closed in the finished world
     (s,) = W.flows_in(v, H.terminal_for(v)).strands
-    assert W.open_referents(v, s.parties, s.referents) == []                          # live state shows nothing restrained: a reading of it would find 0
+    assert W.open_referents(v, s.parties, s.referents, frozenset(m.event for m in s.moves)) == []   # live state shows nothing restrained: a reading of it would find 0
     assert H.strand_turns(v, s) == frozenset({"v1", "v2"})                            # the log still holds both turns (the MUTATION reads 0 here)
 
 
