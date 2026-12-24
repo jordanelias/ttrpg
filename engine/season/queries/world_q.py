@@ -10450,7 +10450,7 @@ def _seat_named(rd: _StrifeReading, e, seat: str) -> tuple:
 
 def _rule_replay(w: World, rd: _StrifeReading, seat: Optional[str] = None) -> tuple:
     """`((standing, holder), [Turn, ...])`: the head seat's rule as the LOG says it stood at the start, and each turn of it, by one replay (the
-    holder is a local; the Tenures an Event names are read from the live store, so a holder who has since DIED is not found (`state/world.py` drops a dead person's tenures): A STATED LIMIT: a missed rule turn leaves two eras merged, and `presented` and `within_stamped` read the merged one). A turn is an Event of `tenure.opened` or `tenure.closed` naming the seat, or an `arrest.made` /
+    holder is a local; the Tenures an Event names are read from the live store, so a holder who has since DIED is not found (`state/world.py` drops a dead person's tenures): A STATED LIMIT: a missed rule turn is missed by the era's `rule` and by a peace's count of changes of hand). A turn is an Event of `tenure.opened` or `tenure.closed` naming the seat, or an `arrest.made` /
     `detention.ended` whose `detain` edge's subject is the seat's holder at that point of the replay; a closing and an opening of one act
     (a conferral) are ONE turn, at the later Event. The start is the seat's `hold` Tenure no log Event opened, else vacant, else, when the
     first Event on the seat is a closing, a holder the log never names. `[ASSUMPTION; medium; Jordan to correct; revert: rule turns on
