@@ -3374,8 +3374,7 @@ rosters:
       document is addressed to (`loop/witness.py::addressee_reads`, the addressee test `person_q.addressed_to`'s), so he reads
       what was put to him while the Record stays in its maker's hand (ED-IN-0292 (1), RULED NO on a mint into the
       addressee's, stands). `challenge`: its cell asks the challenged present (`with`), so a challenge is issued to him
-      in person; without this deposit `accept` could not tell it from any other document. A writ is not listed: who
-      learns what it says is `give`'s (`test_give.py`). `petition` (v12 B25.05, S2B §3 with v14 D-21 (c), H-299 [ASSUMPTION; medium;
+      in person; without this deposit `accept` could not tell it from any other document. A `covenant`'s dispensation is not listed: who learns what it says is `give`'s (`test_give.py`). `petition` (v12 B25.05, S2B §3 with v14 D-21 (c), H-299 [ASSUMPTION; medium;
       Jordan to correct; revert: drop the line]): a petition is SENT to the man it is addressed to, so he holds what he is asked.
       Its cell asks no addressee present (no `with` conjunct on the minting row), so WITNESS admits each addressee to the mint's
       fan where no channel did (`loop/witness.py`, the delivery beside the IN-22 purview append) and this deposit gives him the
@@ -3387,7 +3386,7 @@ rosters:
       `dispensation: [warrant, open_case]` (ED-FA-0059; `proposals/2026-12-23-verb-design` change 3): a warrant reaches the
       officer it is addressed to and a case's citation reaches the accused, wherever they stand. A warrant's act is public,
       so those present notice one was issued; its text goes to the officer alone, and it is not an order one can obey or
-      defy (those are the `proclaimed` verbs). [ASSUMPTION; medium; Jordan to correct; revert: drop the line.]
+      defy (those are the `proclaimed` verbs): its text alone offers him no answer. [ASSUMPTION; medium; Jordan to correct; revert: drop the line.]
     values:
       challenge: [challenge]
       petition: [petition]
@@ -3761,7 +3760,7 @@ rosters:
     source: >-
       B28.03 (S1-B §2; v16 R04.c3's card: "the distant issuer's ledger holds the answer"): an order is obeyed or refused by a draw, and the man who issued it learns which.
     note: >-
-      THE VERBS THAT ANSWER A WRIT ADDRESSED TO THE ACTOR -- a list. Two reads, one concept (the answer is owed to the writ's issuer): (1) WITNESS (`loop/witness.py`)
+      THE VERBS THAT ANSWER A WRIT ADDRESSED TO THE ACTOR -- a list. Three reads, one concept (the answer is owed to the writ's issuer; (3) `world_q.order_ignored_by` reads which kinds count as one): (1) WITNESS (`loop/witness.py`)
       admits the writ's issuer (`world_q.issuer_of`, its maker) to the fan of every Event the act emits at a band -- the answer and the lost draw, never a
       precondition refusal -- through `DELIVERY_CHANNEL` (`document_key`: he knows it by the business of his own paper), wherever he stands; (2) the host
       (`seam/wrappers/sigma.py::_obeys_a_writ`) prices an answer that opens an `oblige` (an obedience) at how far the writ's making leans against the man's own
