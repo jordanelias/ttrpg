@@ -51,7 +51,7 @@ MARKS = (
     "the story column is empty: acts do not yet record the act that prompted them",
 )
 #: Printed under `--as` besides.
-FOCUS_MARKS = ("a ruler's faction is read as it stands now, not as this person last heard it",)
+FOCUS_MARKS = ("a ruler's faction is the one they held that season, whether or not this person had heard of a change",)
 
 
 @dataclass(frozen=True)
@@ -162,9 +162,9 @@ def _eras(w, rd: _Acts, flows, t) -> list:
     return out
 
 
-def _faction_name(w, pid: str) -> Optional[str]:
-    """The faction `pid` belongs to, by its roster name (`world_q.faction_of` answers its Proposition), or `None`."""
-    prop = world_q.faction_of(w, pid)
+def _faction_name(w, pid: str, tick: int) -> Optional[str]:
+    """The faction `pid` was committed to in season `tick`, by its roster name (`world_q._faction_at` answers its Proposition), or `None`."""
+    prop = world_q._faction_at(w, pid, tick, world_q.faction_props(w))
     return FACTION_BY_PROP.get(prop, prop)
 
 
@@ -172,20 +172,20 @@ def _regimes(w, rd: _Acts) -> list:
     """THE FACTION AT THE REALM'S SEAT, over the log: the faction of whoever holds the sovereign faction's head
     seat, turn by turn (`world_q._rule_replay`, the eras' own replay), and, where someone holds the realm rung
     itself, that holder's faction from the hold's first mention. An empty seat does not end it. STATED LIMITS:
-    a holder's faction is read as it stands at the reading, a dead holder's tenures are gone (that turn is
-    missed), and a realm hold since closed is not read."""
+    a dead holder's tenures are gone (that turn is missed), and a realm hold since closed is not read."""
     realm = _realm(w)
     start, turns = world_q._rule_replay(w, world_q._StrifeReading(w), HEAD_SEAT.get(SOVEREIGN_FACTION))
-    faction = (_faction_name(w, start[1]) if start[1] else None) or SOVEREIGN_FACTION
+    faction = (_faction_name(w, start[1], 0) if start[1] else None) or SOVEREIGN_FACTION
     cuts = [(-1, 0, faction)]                                                  # (log position, season, faction)
     for turn in turns:
-        f = _faction_name(w, turn.after[1]) if turn.after[1] else None
+        season = w.log[turn.index].emitted_at
+        f = _faction_name(w, turn.after[1], season) if turn.after[1] else None
         if f is not None and f != cuts[-1][2]:
-            cuts.append((turn.index, w.log[turn.index].emitted_at, f))
+            cuts.append((turn.index, season, f))
     hold = world_q.governing_hold(w, realm) if realm else None
-    f = _faction_name(w, hold.subject) if hold is not None else None
+    at, tick = next(((i, e.emitted_at) for i, e in enumerate(w.log) for c in e.changes if hold is not None and c.subject == hold.id), (-1, 0))
+    f = _faction_name(w, hold.subject, tick) if hold is not None else None
     if f is not None:
-        at, tick = next(((i, e.emitted_at) for i, e in enumerate(w.log) for c in e.changes if c.subject == hold.id), (-1, 0))
         cuts = [c for c in cuts if c[0] < at]
         if not cuts or cuts[-1][2] != f:
             cuts.append((at, tick, f))
@@ -205,10 +205,9 @@ def _strifes(w, rd: _Acts, flows, t) -> list:
     ticks = {e.id: e.emitted_at for e in w.log}
     out = []
     for s in flows.strands:
-        first = next((m.event for m in s.moves if m.opens), s.moves[0].event)
         ids = {rd.act_of[m.event].id for m in s.moves if m.event in rd.act_of}
         closed = ticks[s.moves[-1].event] if world_q.concluded(w, s) else None
-        out.append(_strife_span(w, rd, t, s, min(ticks[first], ticks[s.moves[0].event]), closed, ids))
+        out.append(_strife_span(w, rd, t, s, ticks[s.moves[0].event], closed, ids))
     return out
 
 
@@ -285,7 +284,7 @@ def _marked(w, p) -> tuple:
         else:
             eras.append([tick, tick, mk.standing, mk.holder, set(mk.conditions), mk.regard])
         if mk.holder:                                       # a dead holder's faction cannot be read: named by the holder
-            faction = _faction_name(w, mk.holder) or faction or f"{CH._name(w.persons, mk.holder)}'s house"
+            faction = _faction_name(w, mk.holder, tick) or f"{CH._name(w.persons, mk.holder)}'s house"
         if regimes and regimes[-1][2] == faction:
             regimes[-1][1] = tick
         else:
@@ -328,7 +327,7 @@ def _focused(w, rd: _Acts, t, pid: str) -> tuple:
         closed = claims[-1].when if world_q.concluded_known(w, p, s, facts) else None
         strifes.append(_strife_span(w, rd, t, s, min(c.when for c in claims), closed, ids))
     spans += strifes
-    for arc in _person_arcs(w, _Acts(w)):                   # their own aims only: another's aim is not a thing heard
+    for arc in _person_arcs(w, rd):                   # their own aims only: another's aim is not a thing heard
         ids = arc.acts & heard
         if arc.people == {pid} and ids:
             spans.append(rd.span("arc", arc.name, min(rd.tick[i] for i in ids), arc.closed, None, ids, {pid}))
