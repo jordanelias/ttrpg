@@ -45,6 +45,7 @@ def test_the_roll_follows_the_tenure():
     territory = next(r for r in sorted(w.rungs) if w.rungs[r].kind == "territory")
     settlement = next(r for r in sorted(w.rungs) if w.rungs[r].kind == "settlement")
     seat(w, "off_low", "Reeve", settlement, ["issue"], outsider, faction="Valorsmark")
+    seat(w, "off_nowhere", "Envoy", None, ["issue"], outsider, faction="Valorsmark")   # a seat on no rung sits nowhere
     assert world_q.members_of(w, BODY) == before
     seat(w, "off_high", "Warden", territory, ["issue"], outsider, faction="Valorsmark")
     assert outsider in world_q.members_of(w, BODY)
