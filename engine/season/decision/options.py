@@ -114,6 +114,9 @@ def _kin_wrong(p: Person, referent: str) -> bool:
 
 
 OFFER_NEEDS = {"kin_wrong": _kin_wrong}
+if set(OFFER_NEEDS_BY_VERB.values()) - set(OFFER_NEEDS):
+    raise Unspecified(f"`rosters.yaml: offer_needs` names {sorted(set(OFFER_NEEDS_BY_VERB.values()) - set(OFFER_NEEDS))}, which no reader answers", "rosters.yaml -- offer_needs",
+                      needs="a reader in `decision/options.py::OFFER_NEEDS`", law="OFFER/3 -- an offer is narrowed by a need the filter can read")
 
 
 def opening_set(p: Person, v: View, q: Question, fx: "Fixtures") -> list[Candidate]:

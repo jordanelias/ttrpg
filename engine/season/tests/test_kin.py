@@ -1,6 +1,6 @@
 """B37p.01 -- `kin`, a releasable Tenure kind and its authored edges (CP-T10-06, AM-F-01).
 
-Three tests, each observing game state: the realm's two authored Princess-Doux edges, the cast loader's refusal of a `kin:` row naming an absent
+Each test observes game state: the realm's two authored Princess-Doux edges, the cast loader's refusal of a `kin:` row naming an absent
 id, and the one-sidedness of `release` on a spouse edge (`loop/effects_governance.py::_eff_release` closes only the actor's own edge).
 """
 import pytest
