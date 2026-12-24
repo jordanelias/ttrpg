@@ -8,6 +8,8 @@ import pytest
 
 from ..data.matrix import Step, WriteClass
 from ..data.rosters import HEAD_SEAT, faction_prop_id
+from ..data.verbs import VERB_TABLE
+from ..decision import options
 from ..harness.populated import build_realm
 from ..loop.driver import SeasonDriver, mint_token
 from ..queries import world_q as Q
@@ -74,3 +76,18 @@ def test_an_army_on_bound_ground_is_there_by_leave():
         w.log.append(Event("e_arr", "army.arrived", [P.apparatus_receipt(w, land, "set", "Event", "exists")], ["a_arr"], w.tick))
         standing = any(t.kind == "occupation" and t.closed is None for t in Q.troubles(w))
         assert standing is occupied, (form, standing)
+
+
+@pytest.mark.parametrize("seat, offered", [("Valorsmark", True), ("Hafenmark", False)])
+def test_the_accord_is_offered_to_the_highest_head_alone(seat, offered):
+    """Unfiltered, the form would be fanned on every covenant of every seat that may issue."""
+    w = build_realm(0)
+    SeasonDriver(w)
+    office = HEAD_SEAT[seat]
+    me = w.persons[Q.hold_force(w, office).subject]
+    for t in me.tenures:
+        if t.kind == "hold" and t.object == office:
+            t.payload = {**(t.payload or {}), "remit_acts": tuple(dict.fromkeys((*t.granted_acts, "issue")))}
+    got = {b.get("form") for b in options._form_fan(me, VERB_TABLE["covenant"], [{"subject": "prop_x", "to": "y"}], office)}
+    assert "tribute" in got, "control failed -- the seat is offered no covenant form at all"
+    assert ("accord" in got) is offered
