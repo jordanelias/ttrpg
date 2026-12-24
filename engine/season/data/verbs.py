@@ -589,18 +589,19 @@ class VerbRow:
                     "union, which would write more than the contest actually resolved")
         return tuple(self.writes_by_degree[degree])
 
+_REACH_KEYS = frozenset(("how", "days", "small"))   # M.B2: the three `VerbRow` fields the `reach:` block fills
+
 # Loader invariant 10's verb-row key set, DERIVED from `VerbRow` rather than listed: every field a
 # YAML column fills (the two `*_by_degree` maps are built from `writes:`/`emits:`, and
 # `refusals_by_clause` from `emits_on_refusal:`, not read), plus `domain` (read for `release`,
 # invariant 6) and `source` (every row's provenance column).
 _VERB_ROW_KEYS = (frozenset(f.name for f in fields(VerbRow)
-                            if not f.name.endswith(("_by_degree", "_by_clause")) and f.name not in ("how", "days", "small"))
+                            if not f.name.endswith(("_by_degree", "_by_clause")) and f.name not in _REACH_KEYS)
                   | {"domain", "source"})
 
 # M.B2: the closed sets of the `reach:` block. `how`, `days` and `small` live only there, so a row's own key of that name is unknown and refused.
 REACHES = ("person", "either", "writing", "force", "journey", "sitting", "place", "alone")
 DAY_WORDS = ("road", "ordered")
-_REACH_KEYS = frozenset(("how", "days", "small"))
 
 
 def _apply_reach(rows: dict, block) -> dict:
