@@ -34,7 +34,10 @@ rung and so `scope_rung` `D`, grant `issue determine confer dispatch convene`) a
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import pytest
+import yaml
 
 from ._gov_fixtures import consent_waived  # noqa: F401  (the fixture; its reason is in its module)
 
@@ -197,8 +200,11 @@ def test_19_the_four_are_resolvable_typed_and_key_every_failable_clause():
 def test_19_a_flat_row_refuses_exactly_as_before():
     """THE SCHEMA'S CONTROL. A row that did not opt in answers `refusal_for(<anything>)` with its flat
     tuple -- so no refusal outside the four moved by a byte."""
+    # Which rows are flat is read from the table's own file, not from a count: rows move to keyed refusals as they are
+    # typed and drawn (B28.08, B28.09, B22's military verbs, B28.03), so a floor on the count goes stale with each.
+    authored = yaml.safe_load((Path(__file__).resolve().parents[1] / "verb_table.yaml").read_text(encoding="utf-8"))
     flat = [r for r in VERB_TABLE.values() if not r.refusals_by_clause]
-    assert len(flat) >= 30, len(flat)
+    assert flat and {r.verb for r in flat} == {row["verb"] for row in authored["verbs"] if isinstance(row["emits_on_refusal"], list)}
     for row in flat:
         for clause in (None, ELIGIBILITY_CLAUSE, WRITE_CLAUSE, "anything"):
             assert row.refusal_for(clause) == row.emits_on_refusal, row.verb
