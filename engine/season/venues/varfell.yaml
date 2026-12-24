@@ -1,5 +1,6 @@
 # PLC-3 (workplan v17 part 4): what each Varfell settlement, S-026 to S-035, has beside its type's buildings (`venues.yaml`).
-# AUTHORED FOR PLAY, NOT CANON. [ASSUMPTION; Jordan to correct: every row.] Each follows the geography file's `description`, the settlements
+# AUTHORED FOR PLAY, NOT CANON. No row mints a training kind (barracks, stable, archery range, siege workshop): `recruit` reads them.
+# [ASSUMPTION; Jordan to correct: every row.] Each follows the geography file's `description`, the settlements
 # research (`06_settlements.md`, unmerged branch) or the deleted culture prose (cadf9c756^, C.3). Every building serves an institution.
 # `drop:` takes a building off the type's list: Sigurdshelm, a Seat, has no Royal Court.
 # ⚠ An Einhir shrine carries no `site:`: a `worship` Site is owned by the Church whoever holds the rung (`rosters.yaml: site_owner`).
@@ -26,7 +27,7 @@ settlements:
       - {slug: collection, name: "Private Collection", quarter: close, serves: [Varfell]}
   S-032:   # Brynjard: ducal-capital-adjacent market town
     buildings:
-      - {slug: ducal_stables, name: "Ducal Road Stables", quarter: market_quarter, serves: [Varfell], site: {kind: stable, condition: 650}}
+      - {slug: market_chapel, name: "Market Chapel", quarter: market_quarter, serves: [Church], site: {kind: worship, condition: 650}}
   S-033:   # Sundfjord: fjord-mouth trade town
     buildings:
       - {slug: fjord_quay, name: "Fjord Quay", quarter: market_quarter, serves: [Guild]}

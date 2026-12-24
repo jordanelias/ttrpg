@@ -9321,14 +9321,14 @@
         "S-032": {
           "buildings": [
             {
-              "slug": "ducal_stables",
-              "name": "Ducal Road Stables",
+              "slug": "market_chapel",
+              "name": "Market Chapel",
               "quarter": "market_quarter",
               "serves": [
-                "Varfell"
+                "Church"
               ],
               "site": {
-                "kind": "stable",
+                "kind": "worship",
                 "condition": 650
               }
             }
