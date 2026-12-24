@@ -344,7 +344,7 @@ rows:
     # ambiguity is named at the writer and picked there (layer-conformance B4); `04` is not edited.
     class:   "MATTER"
     social:  "false"
-    by:      "W2/H-49; B12b.38 (`regrow_seasons`): Layer 1 §25 ('envelope weight -- births and deaths' at MATTER; bodies a licensed clock) and §29 (no clock at CENSUS) ground MATTER's rise of a fed, housed, quiet cohort beside B12b.36's fall. ⚠ PROVENANCE CORRECTED by the adversarial pass: this said \"a §54 fold-in\" and #353 §54's adjudicated items :1893-1908 do NOT include `weight`. The FIELD is real -- `Person :=` at :324 carries it -- and that is the ground the row stands on. H-11's subsistence default reads it ('scaled by weight'), so every season touches it"
+    by:      "W2/H-49; B12b.38 (`regrow_seasons`): Layer 1 §25 ('envelope weight -- births and deaths' at MATTER; bodies a licensed clock) and §29 (no clock at CENSUS) ground MATTER's rise of a fed, housed, quiet cohort beside B12b.36's fall. ⚠ PROVENANCE CORRECTED by the adversarial pass: this said \"a §54 fold-in\" and #353 §54's adjudicated items :1893-1908 do NOT include `weight`. The FIELD is real -- `Person :=` at :324 carries it -- and that is the ground the row stands on. H-11's subsistence default reads it ('scaled by weight'), so every season touches it. v17 DRW-2: a drawn card may thin a guard cohort (`garrison_loss`)"
     emits:   "`weight.changed`"
   - kind:    "Proposition"
     field:   "*"
@@ -410,8 +410,8 @@ rows:
     steps:   [MAT]
     class:   "MATTER"
     social:  "false"
-    by:      "AX-5's fourth motion; v17 DRW-1 (E01). A card drawn from the deck falls on a place. NOTHING IS STORED on the Rung: the write is the record, and `loop/matter.py::draw_cards` reads recurrence off the `card.drawn` log. What a card may change is each effect's own row (`stores`, `condition`, `body`, `weight`)"
-    emits:   "`card.drawn`"
+    by:      "AX-5's fourth motion; v17 DRW-1 (E01). A card drawn from the deck falls on a place. NOTHING IS STORED on the Rung: the write is the record, and `loop/matter.py::draw_cards` reads recurrence off the log of these three kinds. What a card may change is each effect's own row (`stores`, `condition`, `body`, `weight`)"
+    emits:   "`card.drawn` · `card.spread` · `card.spell`"
   - kind:    "Rung"
     field:   "dates"
     steps:   [CAL, RES]

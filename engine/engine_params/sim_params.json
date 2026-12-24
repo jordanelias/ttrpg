@@ -3,11 +3,11 @@
   "schema_version": 2,
   "citation_coverage": {
     "cited": 122,
-    "total": 625,
-    "uncited": 503,
+    "total": 627,
+    "uncited": 505,
     "of_which_assumption_grade": 7
   },
-  "count": 625,
+  "count": 627,
   "by_module": {
     "engine.dice_engine": 13,
     "engine.season": 62,
@@ -16,7 +16,7 @@
     "fieldwork": 15,
     "overview": 5,
     "threadwork": 28,
-    "engine.season.settings": 331,
+    "engine.season.settings": 333,
     "engine.season.realm": 11
   },
   "params": [
@@ -7047,6 +7047,28 @@
       "module": "engine.season.settings",
       "file": "engine/season/data/fixtures.py",
       "note": "`H-1148`, swept False (control; revert) / True (SHIPPED, B51.06)",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.era_war_seasons",
+      "name": "era_war_seasons",
+      "value": 2,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "[JUSTIFIED: Jordan's R29, \"a war lasting two seasons ends an era of peace\"; hole_register.yaml H-2281]",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
+      "key": "engine.season.settings.era_quiet_seasons",
+      "name": "era_quiet_seasons",
+      "value": 2,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "[JUSTIFIED: hole_register.yaml H-2282, v17 S4 -- no document gives it; the card drafts two]",
       "citation": null,
       "citation_grade": null
     },
