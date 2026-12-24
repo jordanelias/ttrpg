@@ -14,7 +14,7 @@ from ..seam.contest import Resolution
 from ..state import gate
 from ..state.carriers import Act, Proposition
 from .test_cp_t09_declare import OWN, _declarer
-from .test_in10_record_operands import _hold_document
+from .test_in10_record_operands import _formed, _hold_document
 from .test_in12_covenant import DUKE, OTHER, _covenant, _live, _utter, _world
 
 pytestmark = pytest.mark.notice_off
@@ -92,3 +92,25 @@ def test_a_war_ends_when_both_heads_have_accepted_and_released():
     assert Q.at_war(w, OWN, ENEMY), "control failed -- the maker's own commit was gone before he released it"
     assert "commitment.ended" in _fold(w, d, Act("a_rel", head, "release", payload={"subject": war}))
     assert not Q.at_war(w, OWN, ENEMY)
+
+
+def test_a_combatant_holding_a_peace_is_offered_the_answer_and_no_other_paper_reopens_a_word():
+    """The chooser drops `commit` on a thing already held (`rosters.yaml: held_edge_declines`). A peace paper addressed to him is the one exception."""
+    w = build_realm(0)
+    d = SeasonDriver(w)
+    head = _declarer(w)
+    seat = next(t.object for t in w.persons[head].tenures if t.kind == "hold" and t.live and t.object in w.offices
+                and gate.MUSTER_ACT in t.granted_acts and gate.seat_faction(w, t.object) == OWN)
+    assert _fold(w, d, Act("a_decl", head, "declare", payload={"subject": ENEMY}, via=seat)) == ["war.declared"]
+    war = next(p.id for p in w.propositions.values() if p.mood == Q.WAR_MOOD)
+    other = next(p for p in sorted(Q.members(w, ENEMY)) if gate.may_wage(w, p, ENEMY))
+    assert _fold(w, d, _commit(other, war, "c_other")) == ["commitment.made"]
+
+    def offered():
+        return any(c.verb == "commit" and c.subject == war
+                   for q in Q.questions_for(w, w.persons[other]) for c in _formed(w, other, q))
+
+    _hold_document(w, w.persons[other], "dispensation", {"terms": war, "to": [other], "at": None, "force": None}, rec_id="rec_writ")
+    assert not offered(), "a paper that is no peace reopened a word he already holds"
+    _peace_in_hand(w, other, war)
+    assert offered(), "the man waging the war is never offered the peace in his hand"

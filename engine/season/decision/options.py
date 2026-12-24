@@ -21,7 +21,7 @@ from typing import Any, Callable, Optional
 from ..data.rosters import AMOUNT_SHARE_KEY, CONCURRING_BODIES, FACTION_CREED, REVOCATION_BASES, SEAT_ROW_BY_ID, RIG_KEY, RIG_LEVELS, STANCE_MAX, WORKS_VERBS
 from ..data.rosters import UTTER_MOOD_BY_SOURCE, collection_class, mints_what_it_says     # B25.06: the mood an utterance is spoken in, by the question's source
 from ..data.rosters import FORM_KEY                          # v12 B32.05: the `form` choice `_form_fan` rides on a bag
-from ..data.instruments import forms_made_by                 # v12 B32.05: the forms a verb may name through a grant (`_form_fan`)
+from ..data.instruments import PEACE_FORM, forms_made_by     # v12 B32.05: the forms a verb may name through a grant (`_form_fan`)
 from ..data.fixtures import UTTER_CONTENT_ON      # B25 close: the shipped arm of `utter_content`, which the cites of an utterance follow
 from ..data.requires import (
     OWN_STATE_STEMS, RECORD_SOURCED_OPERANDS, SENSITIVITY_STEMS, SHORTFALL_PREDICATE,
@@ -323,6 +323,13 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
         edge_kind = HELD_EDGE_DECLINES.get(verb)
         if edge_kind is not None and refs:
             on = {t.object for t in p.tenures if t.kind == edge_kind and t.live}
+            # BONDS/4 (v17): ONE EXCEPTION -- `commit` on a war he holds a peace paper on, addressed to him, is how he answers it (`loop/effects_information.py::_eff_commit`
+            # closes his word and opens none), so it is no repeat. His own held claims, no World.
+            if verb == "commit" and on.intersection(refs):
+                if records is None:
+                    records = held_record_claims(p, tick, decay)
+                on -= {_content_answer(c, "subject") for c in records
+                       if (content_said(c) or {}).get(FORM_KEY) == PEACE_FORM and addressed_to(content_said(c), p.id)}
             refs = tuple(r for r in refs if r not in on)
         # v9 IN-12 step 13 (`rosters.yaml: own_stance_declines`): A VERB A PERSON FORMS ONLY ON A REFERENT HE
         # HOLDS A ROW AGAINST -- `forgive` (#453 §9.4's person-side own-state decline). His own stance rows

@@ -21,7 +21,7 @@ from engine.dice_engine.dice_engine import DEGREE_LABEL, Degree
 from engine.substrate import composition
 
 from ..data.arrangements import ARRANGEMENTS, RITES, kind_at, kinds_of
-from ..data.instruments import INSTRUMENTS                  # v12 B32.05: the forms `_mint_dispensation` admits on a writ or a covenant
+from ..data.instruments import INSTRUMENTS, PEACE_FORM      # v12 B32.05: the forms `_mint_dispensation` admits on a writ or a covenant
 from ..data.rosters import FORM_KEY                         # v12 B32.05: the content key naming one
 from ..data.rosters import is_faction_proposition
 from ..data.matrix import matrix_row
@@ -1979,10 +1979,6 @@ def _holds_commit(w: "World", actor: str, prop_id: str) -> bool:
     """Does `actor` hold a live `commit` to `prop_id`? (BONDS/2, v17: one person, one thing, one live word.)"""
     person = w.persons.get(actor)
     return person is not None and any(t.kind == "commit" and t.object == prop_id and t.live for t in person.tenures)
-
-
-PEACE_FORM = "peace"   # the `instruments.yaml` row whose terms are a war (BONDS/4, v17)
-assert PEACE_FORM in INSTRUMENTS, "instruments.yaml lost its `peace` row"
 
 
 def _holds_peace(w: "World", actor: str, war: str) -> bool:
