@@ -3817,13 +3817,13 @@ rosters:
 
   offer_needs:
     source: >-
-      workplan v17 OFFER/3 (VD 05 `release`; `12_verbs.md` §1, L4 item 2).
+      workplan v17 OFFER/3 (VD 05 `release`, VD 06 `conceal`; `12_verbs.md` §1, L4 item 2).
     note: >-
       WHAT A PERSON MUST HAVE BEFORE SOME VERBS ARE OFFERED TO HIM -- `verb: need name`, off the verb rows. Read by one filter in
       `decision/options.py::opening_set`, each need a function of the person's own claims and ties (`decision/options.py::OFFER_NEEDS`,
       which this roster must name or the load refuses). `kin_wrong`: a referent he is tied to by `kin` only where he holds a row against
-      him (`person_q.held_against`); any other referent is untouched. A relative also held by another releasable tie is withheld whole, since one release closes them all. [ASSUMPTION; Jordan to correct; revert: empty `values`.]
-    values: {release: kin_wrong}
+      him (`person_q.held_against`); any other referent is untouched. A relative also held by another releasable tie is withheld whole, since one release closes them all. `secret`: a covert deed of his own in his ledger (`person_q.attributed_deeds` over `covert_kinds`) or a live `commit` to a plot. [ASSUMPTION; Jordan to correct; revert: empty `values`.]
+    values: {release: kin_wrong, conceal: secret}
 
   held_document_declines:
     source: >-

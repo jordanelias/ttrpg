@@ -2630,6 +2630,7 @@ def test_t2_one_rebind_moves_score_and_gate(monkeypatch):
 
     w = P.tiny_world()
     p = w.persons["p_mid"]
+    P._hide_a_deed(p)                                              # v17 OFFER/3: `conceal` is offered only to someone with something to hide
     q = Question("q:t2", "need", ("rec_writ",))
     v = View(p.id, [], w.fixtures.get("view_k"), q)
     formed = sorted({c.verb for c in _options.opening_set(p, v, q, w.fixtures)})
@@ -2999,6 +3000,7 @@ def test_w17_the_packing_rule_and_the_extended_cost_are_both_live():
     w = _w()
     fx = w.fixtures
     p = next(iter(w.persons.values()))
+    P._hide_a_deed(p)                                              # v17 OFFER/3
     pr = Proposition("pr_pk", "OUGHT", "rec_writ", "x", True, 0)
     w.propositions[pr.id] = pr
     w.add_tenure(Tenure("t_pk", p.id, pr.id, "commit", since=0))
@@ -6767,6 +6769,9 @@ def test_wa_an_empty_ledger_is_unknown_for_every_form_and_the_candidate_still_fo
                  and SENSITIVITY_STEMS & set(r.requires_typed.stems())}
     assert own_state, "no row asks own state -- the exclusion below excludes nothing"
     needs_held |= own_state
+    # v17 OFFER/3: a row `rosters.yaml: offer_needs` names is declined for want of the thing it needs (`p_low` has none), not by clause 4. DERIVED FROM THE ROSTER.
+    from ..data.verbs import OFFER_NEEDS_BY_VERB
+    needs_held |= set(OFFER_NEEDS_BY_VERB)
     typed_own = {v for v, r in VERB_TABLE.items()
                  if r.requires_typed is not None and person_side_eligible(p, r)} - needs_held
     assert typed_own <= offered, (
@@ -7289,6 +7294,7 @@ def test_wc_the_fold_binds_what_the_person_bound(monkeypatch):
     # referent AND somebody known to say it to (`operand_bags`). One `seen` claim supplies both --
     # `p_low` saw `p_mid` at `Hh` -- and no requirement reads `seen`, so no other verb's clause 4
     # can move. It also puts `to` in the walk: the binding equality now covers the hearer.
+    P._hide_a_deed(p)                                              # v17 OFFER/3
     from ..epistemic import Seen
     p.ledger.append(Claim("c_wc_seen", p.id, "Hh", SEEN_PREDICATE, Seen(who="p_mid"), 0,
                           "firsthand", 100, "own"))

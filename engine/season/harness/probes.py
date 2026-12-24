@@ -589,6 +589,7 @@ def p10():
 def p11():
     w = tiny_world()
     p = w.persons["p_low"]
+    _hide_a_deed(p)
     q = Question("q:p11", "need", ("rec_writ",))
     v = View(p.id, [], w.fixtures.get("view_k"), q)
     before = {c.verb for c in decision.opening_set(p, v, q, w.fixtures)}
@@ -612,6 +613,7 @@ def p12():
     import inspect as _i
     w = tiny_world()
     p = w.persons["p_low"]
+    _hide_a_deed(p)
     q = Question("q:p12", "need", ("rec_writ", "S"))
     v = View(p.id, [], w.fixtures.get("view_k"), q)
     got = decision.opening_set(p, v, q, w.fixtures)
@@ -1050,11 +1052,17 @@ def p30():
             "in the holder's own ledger and only WITNESS writes it")
 
 
+def _hide_a_deed(p):
+    """v17 OFFER/3: `conceal` is offered only to someone with something to hide (`offer_needs`), so a probe that reads it gives its chooser a covert deed of his own. No probe asserts on the claim."""
+    p.ledger.append(Claim(f"c_hidden_{p.id}", p.id, p.id, "record.forged", True, 0, "firsthand", 100, "own", doer=p.id))
+
+
 @probe("P31", "a hidden motive biases every decision", "S9", by="construction",
        tests="a character must be able to act on a private motive that consistently skews their judgement, unrecognised by themselves and by their superiors")
 def p31():
     w = tiny_world()
     p = w.persons["p_mid"]
+    _hide_a_deed(p)
     q = Question("q:p31", "need", ("rec_writ",))
     v = View(p.id, [], w.fixtures.get("view_k"), q)
     ask = lambda: 1

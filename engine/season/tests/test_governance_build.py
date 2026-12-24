@@ -2544,6 +2544,7 @@ def _h2_setup():
     # `create_record`, `forge`, `reconstruct`, `surveil` and `survey` no longer form on a paper he merely has named to him.
     w.records["rec_writ"] = Record("rec_writ", "S", "text")
     w.add_tenure(Tenure("t_h2_writ", p.id, "rec_writ", "hold", since=0))
+    P._hide_a_deed(p)  # `conceal` forms only for a person with something to hide
     q = Question("q:h2", "need", ("rec_writ",))
     v = View(p.id, [], w.fixtures.get("view_k"), q)
     return w, p, q, v

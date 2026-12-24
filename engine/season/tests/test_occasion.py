@@ -168,9 +168,13 @@ def test_an_addressed_writ_is_answered():
 
 
 def test_wt3_control_at_zero_steps_neither_answer_is_attempted():
-    w, off = _season(_issue_scene, OTHER, 0.0, CONTROL_SEED)
+    def scene():                                    # v17 OFFER/3: his option set holds `conceal` only where he has something to hide, as it did when the control seed was read
+        w, d = _issue_scene()
+        P._hide_a_deed(w.persons[OTHER])
+        return w, d
+    w, off = _season(scene, OTHER, 0.0, CONTROL_SEED)
     assert not _answers(w, off), "the control answered the writ: this draw is no control, re-read CONTROL_SEED"
-    w, on = _season(_issue_scene, OTHER, STEPS, CONTROL_SEED)
+    w, on = _season(scene, OTHER, STEPS, CONTROL_SEED)
     assert _answers(w, on), "the same draw at 8.0 answered nothing: the term did not move his choice"
 
 

@@ -49,7 +49,7 @@ from ..queries.person_q import HAND_PREDICATE, addressees_of, grievance_fade   #
 from ..queries.person_q import containing_rung_of      # moved to person_q at the B25 close (one owner: `world_q` reads it too); re-bound here for its importers
 from ..queries.person_q import (
     BOND_STEM, PAIRED_KINDS, LedgerReader, OwnStateReader, addressed_to, agreement, attackers_of, belief_contradicts, belief_denies, channel_remove,
-    absent_persons, cited_said, commanded_read, dispute_grounds, contradicts, conclusion_cites, content_kind, content_said, decisiveness, dissents, faction_named, SeatHolders, held_against, known_persons, ledger_names, ledger_range,
+    absent_persons, attributed_deeds, cited_said, commanded_read, dispute_grounds, contradicts, conclusion_cites, content_kind, content_said, decisiveness, dissents, faction_named, SeatHolders, held_against, known_persons, ledger_names, ledger_range,
     holders_named, holds_dispute,      # B37.13: the `enmity` context's two reasons
     held_cites, is_cell as _is_cell, ledger_weigh, lie_said_of, projected_axes, rank, record, refracted_confidence, regard, said_of, said_set,
     teller_weight, telling_hearers, petition_addressee, vacant_named,
@@ -59,6 +59,7 @@ from ..queries.person_q import (
 )
 from ..data.goals import org_faction         # B21d.05: a seat's faction (`_duty_exempt`), the one rule
 from ..state.carriers import Act, Candidate, Claim, Person, Question, Record, View, fade_of, in_custody
+from ..state.gate import PLOT_PREDICATE      # one owner of a plot's spelling (`may_recruit`, `world_q.plot_id`)
 from ..trace_log import TRACE
 
 # v9 IN-12 step 7: THE CLASS A HELD WRIT RIDES THE QUESTION AS -- the carrier's own type name, which is
@@ -113,7 +114,13 @@ def _kin_wrong(p: Person, referent: str) -> bool:
     return not any(t.kind == "kin" and t.live and t.object == referent for t in p.tenures) or bool(held_against(p, referent))
 
 
-OFFER_NEEDS = {"kin_wrong": _kin_wrong}
+def _secret(p: Person, referent: str) -> bool:
+    """He has something to hide: a covert deed of his own in his ledger (`attributed_deeds` over `covert_kinds`) or a live commitment to a plot (`world_q.plot_id`'s spelling)."""
+    return (any(c.predicate in COVERT_KINDS for c in attributed_deeds(p.ledger, p.id))
+            or any(t.kind == "commit" and t.live and t.object.startswith(f"{PLOT_PREDICATE}:") for t in p.tenures))
+
+
+OFFER_NEEDS = {"kin_wrong": _kin_wrong, "secret": _secret}
 if set(OFFER_NEEDS_BY_VERB.values()) - set(OFFER_NEEDS):
     raise Unspecified(f"`rosters.yaml: offer_needs` names {sorted(set(OFFER_NEEDS_BY_VERB.values()) - set(OFFER_NEEDS))}, which no reader answers", "rosters.yaml -- offer_needs",
                       needs="a reader in `decision/options.py::OFFER_NEEDS`", law="OFFER/3 -- an offer is narrowed by a need the filter can read")

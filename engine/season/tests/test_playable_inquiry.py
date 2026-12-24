@@ -349,6 +349,8 @@ def test_a_contradicted_teller_becomes_a_question():
     deliberated (`since`), and the teller's record at neutral (`record_gain` 0, where a contradicted teller reads 1.0). The question is the ordinary one: the unclassed rows (`surveil`) form on the liar; the classed ones (`petition`, `challenge`, `interview` since v12 B25.02, `speak` since B25.03) reach him only as a Person-classed referent of the question he answers first (`own_referents_of_class`)."""
     w, _ = _world()
     mine = _caught(w)
+    from ..harness.probes import _hide_a_deed
+    _hide_a_deed(w.persons[LOOKER])                                # v17 OFFER/3: `conceal` is offered only to someone with something to hide
     assert record(w.persons[LOOKER], LIAR, w.fixtures, w.tick) < 1.0
     (q,) = _liar_questions(w)
     assert (q.source, q.referents, q.about) == ("claim_landed", (LIAR,), mine.id), q
