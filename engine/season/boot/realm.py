@@ -1852,7 +1852,7 @@ def build_realm(seed: int = 0, cap: int | None = None, from_roster: bool = True,
     # under `endowment_mode`. The id is `s_<slug>_<kind>` for the first Site of a kind and `s_<slug>_<kind>_<n>` (n the 1-based ordinal) for the
     # rest, so the `uniform` arm (`harbour`, `seam`) mints today's ids byte for byte. (Looping every `SITE_YIELD` kind would mint a `field` at
     # every settlement once the table has the row.)
-    for sid in peopled:
+    for sid in geo["settlements"]:                              # SIT-1 (b): a ruin is given its ground here and nothing else
         minted: dict = {}
         for k in endowment_for(w.fixtures, sid, geo["settlements"][sid]["territory"]):
             minted[k] = minted.get(k, 0) + 1

@@ -4746,7 +4746,10 @@
             "mint",
             "worship",
             "templar_quarters",
-            "school"
+            "school",
+            "locked_ground",
+            "snapped_ground",
+            "oscillating_ground"
           ]
         },
         "matter_kinds": {
@@ -4856,6 +4859,9 @@
             "archery_range": 0,
             "stable": 0,
             "siege_workshop": 0,
+            "locked_ground": 0,
+            "snapped_ground": 10,
+            "oscillating_ground": 10,
             "worship": 10,
             "templar_quarters": 10,
             "school": 10,
@@ -4925,6 +4931,9 @@
             "archery_range": 0,
             "stable": 0,
             "siege_workshop": 0,
+            "locked_ground": 0,
+            "snapped_ground": 0,
+            "oscillating_ground": 0,
             "worship": 0,
             "templar_quarters": 0,
             "school": 0,
@@ -5100,6 +5109,15 @@
             "S-036": [
               "seam",
               "field"
+            ],
+            "S-101": [
+              "locked_ground"
+            ],
+            "S-102": [
+              "snapped_ground"
+            ],
+            "S-103": [
+              "oscillating_ground"
             ]
           }
         },

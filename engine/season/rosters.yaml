@@ -2475,6 +2475,8 @@ rosters:
 # and vice versa, so the two shapes cannot be confused at a call site.
 # ===========================================================================
 
+  # SIT-1 (b): THREE KINDS OF CALAMITY GROUND, `locked_ground`, `snapped_ground`, `oscillating_ground`, one at each of MAP-1's three ruins (`site_endowment.settlement`). No yield, no works price, no
+  # floor and no band; locked ground does not wear, the other two wear at `harbour`'s rate. Their readers are the workplan's DRW-3 and SPR-1. [ASSUMPTION; Jordan to correct: the names and the rates.]
   site_kinds:
     source: "#353 §12 — `Site.kind`. `W8`."
     row: H-07
@@ -2514,7 +2516,7 @@ rosters:
     # against ONE three-floor `band_floors` ladder per kind (chapel, church, cathedral are bands of `worship`), so an upgrade needs no new verb. They share `garrison`'s `wear_per_season` 0 (the control arm:
     # nothing wears them), `capacity_floor` 0 and absent `site_yield` row, and differ from it in two cells: `works_cost` `{timber: 10}` (no `ore`) and a three-floor `band_floors` ladder (a garrison's is `{}`). WHO OWNS THEM is `site_owner`'s cell, not a kind literal in code.
     # [ASSUMPTION; medium; Jordan to correct; revert: rename the three rows (`H-1342`).]
-    values: [harbour, seam, body, dwelling, garrison, barracks, archery_range, stable, siege_workshop, field, smithy, mint, worship, templar_quarters, school]
+    values: [harbour, seam, body, dwelling, garrison, barracks, archery_range, stable, siege_workshop, field, smithy, mint, worship, templar_quarters, school, locked_ground, snapped_ground, oscillating_ground]
 
   matter_kinds:
     source: "#353 §10.4 VERBATIM: *It is a type parameter, not an enumeration. Grain, salt, timber, ore and coin are rows in a registry, not members of a closed set in a source file.*"
@@ -2638,6 +2640,9 @@ rosters:
       archery_range:  0
       stable:         0
       siege_workshop: 0
+      locked_ground:      0
+      snapped_ground:     10
+      oscillating_ground: 10
       worship:          10  # [ASSUMPTION; medium; Jordan to correct] B98.43 (D-19): the Church's buildings wear as every settlement fabric does (`harbour`, `seam`, `body` at 10) -- the sibling fabrics' rate, the first of 10 / 5 / 2 the probe passed. `dwelling` and `garrison`'s 0 rests on no consumer able to counteract it; `restore` reaches a Church Site (B11F1.02), so that reason no longer holds here. Read at seeds 0 to 2, two seasons: Church Sites below their build value at season 2 (control 1, the one `seam` on a Church-held rung), and the share of `work`/`restore` acts whose referent is a Church Site. Revert: the three rows to 0 (B11F1.01's control arm).
       templar_quarters: 10
       school:           10
@@ -2738,6 +2743,9 @@ rosters:
       archery_range:  0
       stable:         0
       siege_workshop: 0
+      locked_ground:      0
+      snapped_ground:     0
+      oscillating_ground: 0
       worship:          0   # [ASSUMPTION; medium; Jordan to correct] B11F1.01: a Church building houses nobody
       templar_quarters: 0
       school:           0
@@ -2853,6 +2861,9 @@ rosters:
       S-030: [field]                    # Yrnastead, "hillside stead", not a fjord harbour
       S-032: [harbour, field]           # Brynjard, "market town" beside the ducal capital
       S-036: [seam, field]              # Himmelenger, a sovereign city-state on the ridge (the card's row)
+      S-101: [locked_ground]            # Askeheim City
+      S-102: [snapped_ground]           # the Broken Ground
+      S-103: [oscillating_ground]       # the Trembling Ground
 
   training_endowment:
     source: "proposals/2026-11-12-subsystem-audit-suite/proposals/07_SE_campaign_supply_and_muster.md §4 (f), §5 \"For (f)\", R-SE-35; U5b_MB_residue §3; ED-IN-0306"
