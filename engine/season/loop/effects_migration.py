@@ -18,7 +18,8 @@ from ..data.requires import Observation
 from ..data.rosters import require_member, roster
 from ..queries.world_q import AT_STEM, DETAIN_KIND, ancestry, arrival_entry, arrival_only, bears_arms, faction_holding, holder_faction_of, LIVED_IN_STEM, RESIDE_KIND, SETTLING_KINDS, has_room, home_of, ordered_to, place_of, residence_of, restrained, road_days, route
 from ..queries.world_q import governing_hold, hold_force, issuing_seat                     # B28.03: the seat he may sit in and the seat the writ was issued through
-from ..state.carriers import OBEYED_WRIT, Tenure, Term, Underway, effort_of, is_clock_stage, subject_of
+from ..queries.person_q import COMPLIANCE_DEFERRED
+from ..state.carriers import OBEYED_WRIT, Tenure, Term, Underway, effort_of, is_clock_stage, put_off, subject_of
 from ..state.gate import NO_CHANGE, Change, Subject, declined
 from ..state.ids import H
 from engine.dice_engine.dice_engine import DEGREE_LABEL, Degree
@@ -200,7 +201,7 @@ def turning_back(w: "World", who: str) -> Optional[Change]:
 # B28.03: THE KINDS A WON `comply` EARNS, off the row and its roster, never spelt here: the answer (`rosters.yaml: write_optional`'s `comply` line, the kind a decline is also
 # answered by) for the obedience edge, and the journey's own kind beside it only for the traveller (B21.57), so an obedience that sends him nowhere emits no `travel.ordered`.
 _ANSWERED = WRITE_OPTIONAL["comply"]
-_ORDERED = tuple(k for k in VERB_TABLE["comply"].emits if k not in _ANSWERED)
+_ORDERED = tuple(k for k in VERB_TABLE["comply"].emits if k not in _ANSWERED and k != COMPLIANCE_DEFERRED)
 
 
 @effect_for("comply")
@@ -227,6 +228,8 @@ def _eff_comply(w: "World", a: "Act", res: "Resolution | None" = None) -> Change
     his draw (`sigma.py::_stakes_kind`). HIS `hold` ON THE WRIT IS NOT CLOSED (S1-B §2 closes it): the writ stays in his hand as the paper of the order, the tree's one owner of
     "already answered" is `world_q.writs_addressed`'s netting of an answered writ, and MATTER ripens a writ's stages only while someone holds it (`loop/matter.py`, "its winder is
     gone"), so a closed hold would stop the writ's own clock. [ASSUMPTION; medium; Jordan to correct; revert: this paragraph's writes, and the row back to `brute: own`.]"""
+    if put_off(a.payload):
+        return NO_CHANGE                # v17 M.D5: word sent back that it waits; the fold says so (`compliance.deferred`)
     writ = subject_of(a)
     rec = w.records.get(writ) if isinstance(writ, str) else None
     subjects: tuple = ()

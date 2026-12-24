@@ -48,14 +48,14 @@ from ..seam.wrappers.pool import faculty, pool_pair
 from ..seam.wrappers.edge import site_net_sigma
 from ..seam.wrappers.sigma import arranged_by, precedence_net, topic_of
 from ..queries.inputs import Beat, Outcome, Sitting, exchanges, written
-from ..queries.person_q import (stands_for, broken_by, confided_outside, conviction_after_crisis,
+from ..queries.person_q import (COMPLIANCE_DEFERRED, stands_for, broken_by, confided_outside, conviction_after_crisis,
                                  elements_violated_by, pursuit_lean, skill_shown_observed, upheld_by, _pursuits_upheld_by)
 from engine.substrate.descriptors import AFFILIATION_CEILING
 from ..queries.world_q import CITES_CLAUSE, WorldReader, ceiling, demanded_person, filings, lapse_reads, missing_from, occasioned_by, place_of, something_new
 from ..state.containment import home_of
 from ..seam import ContestError, ContestRefused, Resolution, contest, degree_of, find_trail, grade, sit
 from ..seam.ladder import is_margin_result
-from ..state.carriers import Act, Event, StateChange, Underway, effort_of, in_custody, operand_of, subject_of
+from ..state.carriers import Act, Event, StateChange, Underway, effort_of, in_custody, operand_of, put_off, subject_of
 from ..state.gate import Change, NoOpReceipt, NotYours, Subject, Token, _seat_grants, in_holdings
 from ..state.containment import edges_of
 from ..state.ids import SeatId, draw_factory, H
@@ -899,7 +899,7 @@ def _fold(self, w: "World", token: Token, a: Act,
                 TRACE.decision(f"{a.verb} had nothing to write", "E3",
                                chose="emit the kinds `write_optional` lists, a write declined being no refusal for this verb",
                                alternatives=["emit the refusal (a `comply` on any writ naming no place would be impossible)"])
-                earned.update(WRITE_OPTIONAL[a.verb])
+                earned.update((COMPLIANCE_DEFERRED,) if put_off(a.payload) else WRITE_OPTIONAL[a.verb])
             else:
                 TRACE.decision(f"{a.verb} wrote nothing", "E3",
                                chose="emit the refusal, not the success",
@@ -1934,7 +1934,7 @@ def resolve(self, token: Token, acts: list[Act],
         # `contests` (`_contests_of`, hand-built acts only) takes the contest branch below and the route is unread.
         # B07.01 (18-A edit 6): `graded_route` -- a route carrying `armed_by: task_draw_arm` is taken only with the arm `on`;
         # `off` (the control) folds the act flat below, as before B07.
-        _route = graded_route(a.verb, w.fixtures)
+        _route = None if put_off(a.payload) else graded_route(a.verb, w.fixtures)      # v17 M.D5: there is nothing yet to do well or badly
         if _contests or _route:
             # ⚠⚠ §E2's ORDER: ELIGIBILITY AND `requires` BEFORE THE SEAM, NOT AFTER IT. `_fold`, which
             # owns that check, is the branch this one is the alternative to, so a contested act's

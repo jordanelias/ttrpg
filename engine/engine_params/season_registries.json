@@ -10057,8 +10057,10 @@
           ],
           "emits": [
             "compliance.given",
-            "travel.ordered"
+            "travel.ordered",
+            "compliance.deferred"
           ],
+          "emits_note": "v17 M.D5: `compliance.deferred` is earned only by an act marked `later` (`state/carriers.py::put_off`), which writes nothing and is not drawn.",
           "emits_on_refusal": {
             "write": [
               "compliance.impossible"

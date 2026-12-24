@@ -20,7 +20,7 @@ from ..data.days import ROAD, season_days, stretch_days
 from ..data.rosters import APPROACH_DEFERRED, APPROACH_KINDS, APPROACH_LAPSED, APPROACH_REFUSED, FOLD_INELIGIBLE, FOLD_REFUSED
 from ..data.verbs import VERB_TABLE, counterparty_of, opportunity_key, refusal_key
 from ..gaps import Forbidden, Unspecified
-from ..state.carriers import Act, Event, subject_of
+from ..state.carriers import Act, Event, put_off, subject_of
 from ..state.containment import home_map
 from ..state.gate import Token
 from ..state.world import World
@@ -499,7 +499,7 @@ class SeasonDriver:
                     else:
                         _acted.add(a.id)
                 for a in acts:
-                    if a.id in _acted and a.id not in _refused_acts:
+                    if a.id in _acted and a.id not in _refused_acts and not put_off(a.payload):       # v17 M.D5: an order put off is still to be answered
                         _key = opportunity_key(a.verb, subject_of(a), a.payload)
                         if _key is not None:        # an act that names nothing is never recorded
                             self._realised.setdefault(a.actor, set()).add(_key)

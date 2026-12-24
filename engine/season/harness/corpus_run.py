@@ -65,6 +65,7 @@ from ..gaps import Forbidden, InstrumentDefect, NoProducer, ShapeGap, Unowned, U
 from ..loop.driver import SeasonDriver, mint_token, resolvable_verbs
 from ..loop.effects import EFFECTS
 from ..queries.world_q import RESIDE_KIND, questions_for
+from ..queries.person_q import COMPLIANCE_DEFERRED
 from ..state.carriers import (Act, Event, Office, Person, Proposition, Receipt, Record, Rung, Site, Tenure,
                               generated_attributes)
 from ..state.attribution import actor_of, causing_act
@@ -1510,7 +1511,7 @@ def _attribute_acts(w: World, acts, n: int) -> list:
         made, refused = (
             tuple(k for k in (kinds or ())
                   if any(_emission_id(w, t, a, k) in ids for t in range(n + 1)))
-            for kinds in (row.emits, (*(row.emits_on_refusal or ()), *APPROACH_KINDS)))      # v17 M.D3: turned away or put off by the person he went to: not made
+            for kinds in (tuple(k for k in row.emits if k != COMPLIANCE_DEFERRED), (*(row.emits_on_refusal or ()), *APPROACH_KINDS, COMPLIANCE_DEFERRED)))      # v17 M.D3: turned away or put off by the person he went to: not made
         out.append((a, made, refused))
     return out
 

@@ -2768,6 +2768,8 @@ def addressed_to(said, pid) -> bool:
 #: THE TWO ANSWERS TO A WRIT, as the kinds `comply` and `evade / defy` emit (the claims a witness of the answer holds). The one home:
 #: `WRIT_ANSWERED_KINDS`, just below, is these two as a set.
 COMPLIANCE_GIVEN, COMPLIANCE_WITHHELD = "compliance.given", "compliance.withheld"
+#: v17 M.D5: WORD THAT AN ORDER WAITS. No answer to it, so it is not in the pair below: the order stays open, and left until it runs out it reads as silence (`world_q.order_ignored_by`).
+COMPLIANCE_DEFERRED = "compliance.deferred"
 WRIT_ANSWERED_KINDS = frozenset({COMPLIANCE_GIVEN, COMPLIANCE_WITHHELD})      # the one spelling of the pair: `world_q` (the net) and `decision/choose.py::ANSWER_VERBS` import it
 
 
