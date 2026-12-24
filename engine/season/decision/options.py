@@ -352,14 +352,15 @@ def _opening_set(p: Person, v: View, q: Question, fx: "Fixtures", declined: Opti
             # BONDS/4 (v17): ONE EXCEPTION -- `commit` on a war he has a peace on is how he answers it (`loop/effects_information.py::_eff_commit` closes his word and opens none),
             # so it is no repeat. A peace in his hand, or one sent him by letter, whose paper he never holds and which no writ puts on a question, so it is named here. His own
             # claims, no World.
-            if verb == "commit" and on:
+            if verb == "commit":
                 if records is None:
                     records = held_record_claims(p, tick, decay)
-                answerable = {_content_answer(c, "subject") for c in records
-                              if (content_said(c) or {}).get(FORM_KEY) in PEACE_FORMS and addressed_to(content_said(c), p.id)}
-                posted = on & peace_letters(p)
-                on -= answerable | posted
-                refs = tuple(refs) + tuple(r for r in sorted(posted) if r not in refs)
+                posted = peace_letters(p)
+                peace = posted | {_content_answer(c, "subject") for c in records
+                                  if (content_said(c) or {}).get(FORM_KEY) in PEACE_FORMS and addressed_to(content_said(c), p.id)}
+                # ANSWERED ALREADY (no live word of his left on it): not offered again -- the fold would refuse it. Still waging: offered, a lettered war added where no question carries it.
+                refs = tuple(r for r in refs if r not in peace - on) + tuple(r for r in sorted(posted & on) if r not in refs)
+                on -= peace
             refs = tuple(r for r in refs if r not in on)
         # v9 IN-12 step 13 (`rosters.yaml: own_stance_declines`): A VERB A PERSON FORMS ONLY ON A REFERENT HE
         # HOLDS A ROW AGAINST -- `forgive` (#453 §9.4's person-side own-state decline). His own stance rows
