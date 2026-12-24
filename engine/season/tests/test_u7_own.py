@@ -96,7 +96,7 @@ def test_14_every_counterparty_row_is_refused_at_the_fold_when_the_act_names_no_
     for row in rows:
         # the clause ALONE: eligibility `own` and no precondition, so nothing earlier can refuse
         open_row = dataclasses.replace(row, eligibility=("own",), requires="—", requires_typed=None)
-        want = row.refusal_for(COUNTERPARTY_CLAUSE)
+        want = tuple(k for k in row.refusal_for(COUNTERPARTY_CLAUSE) if k != "person.demanded")      # earned only (SE-01): a refusal of oneself demands nobody
         assert want, f"{row.verb!r} names a counterparty and declares no refusal for it"
         other = {"subject": "Hh"} if row.counterparty != "subject" else {}
         for key, named in (("self", "p_low"), ("none", None)):
@@ -192,7 +192,8 @@ def test_14_no_declined_row_is_resolvable_and_no_unbindable_counterparty_row_for
     # untyped, `counterparty: subject`, no known-person fan; like `oblige` since IN-10 (a) its second party
     # is the CLASSED referent carried on `subject` (`Detainee`, `world_q.detainees_held`), so it forms only
     # for a custodian, never on these plain referents (the loop below).
-    assert unbindable == ["interrogate", "oblige"], unbindable
+    # v17 NOTICE/1: `dispatch` joins (`counterparty: subject`, the man ordered is its second party, carried on `subject` by the classed `Person` referent).
+    assert unbindable == ["dispatch", "interrogate", "oblige"], unbindable
     w = P.tiny_world()
     referents = ("off_duke", "off_dicastery", "p_mid", "Hh")
     for v in unbindable:

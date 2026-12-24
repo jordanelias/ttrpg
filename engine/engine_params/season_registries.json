@@ -3275,7 +3275,8 @@
           },
           "optional": {
             "dispensation": [
-              "form"
+              "form",
+              "warrant"
             ],
             "account": [
               "to"
@@ -4227,6 +4228,9 @@
             },
             "open_case": {
               "why": "`brute: seat` -- the row's `brute_note:` says what authorises the write (UNDECIDED (10))"
+            },
+            "pardon": {
+              "why": "`brute: seat` -- the row's `brute_note:` says what authorises the write (Jordan 2026-12-24)"
             }
           }
         },
@@ -4265,7 +4269,7 @@
         },
         "deed_band_step": {
           "source": "B12c.09 (`IS-B3-SE-05`; `18_DETERMINISM_notice_is_a_draw` composer; `U5c_SC_one_obstacle_form.md` \u00a72): what a deed's own band adds to the obstacle of a bystander's notice draw",
-          "note": "THE OBSTACLE A DEED'S OWN BAND ADDS TO A BYSTANDER'S NOTICE DRAW, keyed by the ladder's four band names (`data/rosters.py::DEED_BAND_STEP`, whose load refuses a missing band, a band off the ladder or a value that is no non-negative number). Read through the `deed_band` member of `obstacle_terms` (`sigma.py::_deed_band_term`), by `epistemic.py::notice`, for a deed Event whose `degree` is one of the four. Overwhelming raises the obstacle most and Failure not at all. In obstacle units: `difficulty_ob` sizes one level at 0.8, so Success is one level and Overwhelming a level and a half. `[ASSUMPTION; medium; Jordan to correct -- the source gives the ORDER (Overwhelming most, Failure none) and no figures; the steps are the producer's, set at calibration (B98); revert: 0 on every band, the control, under which no notice draw lists `deed_band`.]`",
+          "note": "THE OBSTACLE A DEED'S OWN BAND ADDS TO A BYSTANDER'S NOTICE DRAW, keyed by the ladder's four band names (`data/rosters.py::DEED_BAND_STEP`, whose load refuses a missing band, a band off the ladder or a value that is no non-negative number). Read through the `deed_band` member of `obstacle_terms` (`sigma.py::_deed_band_term`), by `notice.py::notice`, for a deed Event whose `degree` is one of the four. Overwhelming raises the obstacle most and Failure not at all. In obstacle units: `difficulty_ob` sizes one level at 0.8, so Success is one level and Overwhelming a level and a half. `[ASSUMPTION; medium; Jordan to correct -- the source gives the ORDER (Overwhelming most, Failure none) and no figures; the steps are the producer's, set at calibration (B98); revert: 0 on every band, the control, under which no notice draw lists `deed_band`.]`",
           "bands": {
             "Failure": 0,
             "Partial": 0.4,
@@ -4401,7 +4405,7 @@
           "choice_temper": "decision/choose.py::temper",
           "own_state_gate": "queries/person_q.py::OwnStateReader",
           "crisis": "loop/resolve.py::_crisis_net_sigma",
-          "notice": "epistemic.py::notice",
+          "notice": "notice.py::notice",
           "mortal": "seam/wrappers/combat.py::_mortal_operands",
           "field": "seam/wrappers/mass_battle.py::command_record"
         },
@@ -4506,7 +4510,7 @@
         },
         "obstacle_terms": {
           "source": "B05.14, B05.15, B05.17, B05.21 (`proposals/U5c_SC_one_obstacle_form.md` \u00a71, \u00a72; 29_DICE Item 29-4 step 4; PES-A; `proposals/13_SC_tuning_tables.md` T2-T4): the members the obstacle is composed of, in OBS \u00a72's order",
-          "note": "THE TERMS OF THE SOCIAL ROLL'S OBSTACLE, IN COMPOSITION ORDER (`roll.py::obstacle` sums them, then the document's lane A step, then the ceiling and the floor). `even` -- the pool's even line, `MU_PER_DIE x pool_add` (`sigma_leverage.even_line`); `difficulty` -- the act's own, its level's size (`Fixtures.difficulty_ob`); `opposition` -- the one acted against, `opposed_ob(opposing attribute + skill score, opposition_rate)`, or the untrained score where no person is opposite (never absent); `standard` -- what the room demands (OBS \u00a72 member 3; B05.21): for an act a bench hears on a docketed matter, the size (`Fixtures.difficulty_ob`) of the `standard:` level of the arrangement row the matter is docketed under; `stakes` -- the weight of what the act would take or impose (member 5): `Fixtures.stakes_ob` of the Tenure kind the act opens (a kind the verb alone opens, or the one the docketed row `disposes:` for a verb that opens several); `rank_gap` -- how far the person acted on or for stands above the actor's exercised seat (member 6; B21.09, landed with its first reader, `establish`): `rank_step x` the `rung_kinds` steps from the rung of the seat `Act.via` names up to the subject's (a rung's own kind; a person's highest held seat's rung), 0 where the subject stands at or below it; `regard` -- the counterparty's hostility to the actor (member 7): `regard_step x clamp(-stance / STANCE_MAX, 0, 1)` over the stance rows he holds toward the actor (`person_q.stance_toward`), for one person counterparty and no audience (its favourable half is leverage, `advantage_sources: favour`); `reception` -- the audience's hostility (OBS \u00a72 member 8; B05.17): a bench that regards the speaker ill raises the obstacle by `reception_gain x |reception|` (`world_q.reception`, the hostile half, for a prize a room hears, 0 where none hears it; its favourable half is leverage, `advantage_sources: favour`); `capability` -- a circumstance that punishes a want, the sum over the `circumstance` rows of `tables: capability_uses` for the act's site whose `when` holds, each its held value times its `gain` (B05.15; no row ships, so it stands at 0); `cross_chain` -- a conferral across chains of seats (OBS \u00a72 member 29; B21.61, `confer`'s): `cross_chain_step x` 1 where the seat the act names and the seat it is exercised through are of different factions (`gate.across_chains`; the seat is read off a prize row saying its act names one, `loop/sides.py::seat_named_by`); `faction_power` -- the power of the holder's faction against the host's (B21.69, `IS-B3-FA-07`, A-105; the act is `revoke`, a reduction of a sitting holder's grant included, or any act whose prize says it names a seat and is opposed by that seat's holder): `faction_power_step x` 1 where the faction the live holder coheres under outweighs the faction of the seat the act is exercised through (the band above 1 of `faction_q.weight` of the one over the other, read as a comparison so a faction with no members divides nothing), and nothing where it is the same faction or the weaker (`sigma.py::_faction_power_of`); `rival_tie` and `opinion_of_faction` -- what ties the man an offer of service is made to elsewhere (B21b.16, CP-T09-07 (a); the names are the producer's [ASSUMPTION; medium; Jordan to correct; revert: the two members and their `bound:` cells]): `tie_step x` 1 where he holds a live oath to a seat, or a commit to a faction, other than the host's (`sigma.py::_rival_tie_of`), and `tie_step x` the hostile half of his `opinion_of` the host's faction in `[0, 1]` (`_opinion_hostility_of`), read for an act whose effect swears a man to the seat it is exercised through (`_swears_to_exercised_seat`: `retain`); his regard of the actor is the existing `regard` member. `invitee_tie_to_target` and `regard_of_target` -- what binds the man invited to a plot to the man it is against (B21b.18, CP-T09-09 (AM-F-17); the names are the producer's [ASSUMPTION; medium; Jordan to correct; revert: the two members and their `bound:` cells]): `tie_step x` 1 where he holds a live oath to the plot's target seat, or a commit to that seat's faction (`sigma.py::_tie_to_target_of`), and `regard_step x` the favourable half of his stance toward the target in `[0, 1]` (`_regard_of_target_of`, the clamp unit `regard` reads in); read for an act whose effect opens a `commit` (`_opens_a_commit`: `conspire`), against the plot the plotter holds, and 0 on the act that lays it. The plan's third name for his regard of the plotter is the existing `regard` member, as at `retain`. Every member stands AGAINST the act and is never negative. `even`, `difficulty`, `opposition`, `reception` and `capability` stand in every act's terms (at 0.0 where they weigh nothing); `standard`, `stakes`, `rank_gap`, `regard`, `cross_chain`, `faction_power`, `rival_tie`, `opinion_of_faction`, `invitee_tie_to_target` and `regard_of_target` are listed only where they weigh, so a world whose five are at their control sizes carries the terms it carried before them (the terms are folded into the Event's `ending` and so into the content hash). A member lands with its host function in `sigma.OBSTACLE_TERMS` and no other code; later members are those the verb lanes add (OBS \u00a72's table). `establishment` -- how many men already stand sworn to the seat a joiner offers himself to (OBS \u00a72 member 26; B25.04, S2B \u00a74; the name is the source's): `establishment_step x` one per five men sworn (`world_q.establishment_of`, `sigma.py::_establishment_term`), read for an act whose subject is a seat; not listed at `establishment_step` 0 (the control: \"equal at control\") or under five sworn men. `dissent` -- the hearers present whom the speaker's own ledger holds as believing the contrary of what he says (OBS \u00a72 member 13; B25.06, S2B \u00a71; the name is the source's): `dissent_step x` one per such hearer (`sigma.py::_dissenters_of`, the speaker's own-ledger read, F8: a person his ledger places with him who told him another value of a cell he holds), read for an utterance (a row that mints what it says); not listed at `dissent_step` 0 (the control: \"equal at control\") or where no hearer dissents. B25.16 adds `clarity` and `deference` (host, last; OBS \u00a72 members 24 and 25, S2B \u00a72; the names are the source's [ASSUMPTION; medium; Jordan to correct; revert: the two members, their `bound:` cells, `clarity_step` and `deference_step`]), each read for a reading of a writ's terms (a row whose cell asks `reads_otherwise`, `sigma.py::_construes`) and listed only where it weighs: `clarity` -- terms that leave little room to bend, `clarity_step x` 1 where the writ's terms Proposition has a predicate and a value (`world_q.writ_terms`, `sigma.py::_clarity_of`); `deference` -- the construer holds the issuer above him, `deference_step x` the favourable half of his OWN stance toward the writ's issuer in the clamp unit (`person_q.stance_toward` / `STANCE_MAX`, `world_q.issuer_of`, `sigma.py::_deference_of`). Not listed at a step of 0 (the control: \"equal at control\"). B24p.05: EVERY MEMBER IS BOUND (`bound:` below) to ONE reader, never both and never neither. `host` -- read by its function in `sigma.OBSTACLE_TERMS` (the eight above). `module` -- the proceeding's own, supplied by `modules/social_contest/proceeding.py` (its `TERMS`, B24p.07) as a raw operand and a step on the record the one composer (`roll.py::obstacle`) reads, so there is no second composer: `weary` (the Will his staying power has spent, V2 p2 \u00a7C.2's `weary(V)`), `standing` (the other side's circumstances unless his Reason accounts for them, `gap(V)`), `press` (`press_ob`, on a press only) and `gravity` (the close's and the abridged form's). `data/rosters.py::obstacle_bound` reads the column and refuses a value but these two; `sigma.py` refuses at import a `host` member with no function (and a function with no member) and, at the first call of the module, a `module` member the module's `TERMS` lacks. `standard` stays `host`: inside a proceeding the venue's standard is Grace's `esteem` on the leverage, never an obstacle (B24p.19 omits it for an act on the `proceeds=` path). No leverage source is module-bound. B24.06 adds `answer` (module-bound, last): the hostile weight of an answered exhibit over its answer, `answer_step x max(0, w_target - w_answer)`, on the roll of an `answer` move only (HEAR_B's table; a heavier answer is never a subtraction, A-25, it is the closing draw's `proof_level`). B24.26 adds `first_heard` (module-bound, last; OBS \u00a72 member 11, ADM edit 4): `first_heard_ob` for the answer to an item the room heard FIRST (a `filed` stage's first-heard mark, `Item.first`), the answer move's own roll and the answering `speak`'s (`Input.first_heard`, which the host builder reads off the stages its `answers` name), listed only where it weighs. One reader: the proceeding's `TERMS`; the single-roll host never composes it, the answering `speak` being an act that proceeds. B12c.04 adds `ruin`, `wound` and `watch` (host, last; OBS \u00a72 members 27, 28, 22 [ASSUMPTION; medium; Jordan to correct; revert: the three members and their `bound:` cells]), each listed only where it weighs: `ruin` -- one step (1) per `band_floors` floor of the site's kind above its condition (`restore`'s difficulty); `wound` -- one step (1) per `band_floors.body` floor above the PATIENT's body (`tend`'s: the patient's injury, never the tender's own wound level, which is an A-8 level on his pool); `watch` -- who is there to see or stop it, `watch_step x` the count the row reads (`sabotage`'s: `world_q.guard_weight` of the site's rung). The host builder carries each raw, 0 where the row does not name it: each raw's reader lands with its first verb (`wound`, B12c.06: read for the row offered to `Wounded`, `sigma.py::_mends_a_body`, by `_floors_above`; `ruin`, B12c.07: read for the row offered to `Worn`, `_mends_a_fabric`, by the same function; `watch`, B12c.08: read for the row offered to `Resented`, `_guards_a_fabric`, by `world_q.guard_weight` of the site's rung). B12c.09 adds `deed_band` (host, last; OBS \u00a72's closed roster admits it, `IS-B3-SE-05` [ASSUMPTION: the member's name -- basis: OBS \u00a72 is the one roster of obstacle terms]): how well the deed was done, as a bystander's notice draw meets it -- the deed Event's own band (`Event.degree`, where it is one of the ladder's four) sized by `deed_band_step` (below), listed only where it weighs (Failure's step is 0). Read by ONE host function (`sigma.py::_deed_band_term`), reached only through `epistemic.py::notice`'s obstacle: no act's own roll carries it. A deed done well is noticed less often. B12c.12 adds `distance` (host, last; OBS \u00a72 member 20, U5c C-21; `14_VERBS_MATERIAL_B` \u00a72 [ASSUMPTION; medium; Jordan to correct; revert: the member, its `bound:` cell and `distance_step`]): how far a store has to be carried -- `distance_step` x the count of `contain` edges on the ladder path from the giving rung to the receiving one (`world_q.ladder_distance`), listed only where it weighs (`distance_step` ships 0.5, B98.46; 0 is the control). Read by ONE host function (`sigma.py::_distance_term`), for the row offered to `Needy` (`_carries_a_store`): `transfer`'s first; `comply`, `move` and `migrate` do not yet name it (H-1343). B28.02 adds `unwelcome` (host, last; OBS \u00a72 member 19, S1-B \u00a71; the name is the source's): how ill the receiver of a tendered document takes its terms -- `unwelcome_step x` the hostile half of the receiver's own valuation of the document's terms against his pursuits (`sigma.py::_unwelcome_of`, read from the receiver's side), for a row this roster's `delivery_sourced` names (`give`), and listed only where it weighs (`unwelcome_step`: control 0, shipped 0.5). [ASSUMPTION; medium; Jordan to correct; revert: the member, its `bound:` cell and `unwelcome_step`.] B28.05 adds `grievance` and `scar` (host, last; OBS \u00a72 members 16, 17, S1-D \u00a72; the names are the source's): how hard a wrong is to let go -- `grievance_step x` the size of what the actor holds against the referent, `|judged + told|` of `queries/person_q.py::deeds_judged` read unscarred, and `scar` the same step times what his scars add to that size (`deeds_judged` at `Fixtures.scar_weight_shift`, less the unscarred size; never below 0), so the two members part one quantity and never count a deed twice (`sigma.py::_grievance_of`). Read for a row this roster's `own_stance_declines` names (`forgive`), and listed only where it weighs (`grievance_step`: control 0, shipped 0.5; `scar` also needs `scar_weight_shift` above 0, which ships 0). [ASSUMPTION; medium; Jordan to correct -- basis: S1-D names `scar` as \"his scar shift against the referent\" and no step; the one step prices both halves of the one quantity. revert: the two members, their `bound:` cells and `grievance_step`.] B38.84 adds `garrison` (host, last; the design B38.51 \u00a71, ruling 3's default [ASSUMPTION; medium; Jordan to correct; revert: the member, its `bound:` cell and `garrison_step`]): the walls of the place a riot rises in -- `garrison_step x world_q.fortification_of(subject)` (the garrison Sites' condition in [0, 1]), read for the row offered to `Restive` (`sigma.py::_rises_at_a_place`) and listed only where it weighs (an unwalled place, or `garrison_step` 0). B28.04 adds `backlog` (host, last; OBS \u00a72 member 23, S1-D \u00a71; the name is the source's): how full the docket of the room a petition is carried to already is -- `backlog_step x` the count of matters before that room (`queries/world_q.py::venue_backlog`, the room `petition_venue` names), read for a row this roster's `petition_carried` names (`carry`; `sigma.py::_backlog_term`) and listed only where it weighs (`backlog_step`: control 0, shipped 0.5; a room with nothing before it). The same row's `standard` (the arrangement's) and `reception` (the bench's regard for the petitioner) are the members already read, here for the room the carriage names. [ASSUMPTION; medium; Jordan to correct; revert: the member, its `bound:` cell and `backlog_step`.] B28.08 adds `violated` and `cross_pressure` (host, last two; OBS \u00a72 members 14, 15, S1-D \u00a74; the names are the source's), read for a row this roster's `pledge_sourced` names (`commit`): `violated` -- how far the Proposition he gives his word to leans against his own pursuits, `unwelcome_step x` the hostile half of his valuation of its predicate read as a deed kind (`sigma.py::_violated_of`; ONE STEP with `unwelcome`, the same lean read of a paper's terms and a pledge's); `cross_pressure` -- `cross_pressure_step x` his live commits to Propositions contrary to this one, and it COUNTS NOTHING: no owner of \"two Propositions are contrary\" exists (`BLOCKED: a carrier is owed -- SC: the test that two Propositions are contrary`, DEP-NOCARRIER), so the host reads none and the member is never listed; no contrariness rule is invented here. Both listed only where they weigh. [ASSUMPTION; medium; Jordan to correct; revert: the two members, their `bound:` cells, `cross_pressure_step` and `pledge_sourced`.] B28.09 adds `divergence` (host, last; OBS \u00a72 member 18, S1-B \u00a73), read for a row this roster's `terms_drafted` names (`covenant`): how far the terms he draws up lean against the man they bind, `divergence_step x` the hostile half of the counterparty's valuation of the Proposition's predicate read as a deed kind (`sigma.py::_divergence_of`, `_violated_of`'s reading of another man), listed only where it weighs. [ASSUMPTION; medium; Jordan to correct; revert: the member, its `bound:` cell, `divergence_step` and `terms_drafted`.]",
+          "note": "THE TERMS OF THE SOCIAL ROLL'S OBSTACLE, IN COMPOSITION ORDER (`roll.py::obstacle` sums them, then the document's lane A step, then the ceiling and the floor). `even` -- the pool's even line, `MU_PER_DIE x pool_add` (`sigma_leverage.even_line`); `difficulty` -- the act's own, its level's size (`Fixtures.difficulty_ob`); `opposition` -- the one acted against, `opposed_ob(opposing attribute + skill score, opposition_rate)`, or the untrained score where no person is opposite (never absent); `standard` -- what the room demands (OBS \u00a72 member 3; B05.21): for an act a bench hears on a docketed matter, the size (`Fixtures.difficulty_ob`) of the `standard:` level of the arrangement row the matter is docketed under; `stakes` -- the weight of what the act would take or impose (member 5): `Fixtures.stakes_ob` of the Tenure kind the act opens (a kind the verb alone opens, or the one the docketed row `disposes:` for a verb that opens several); `rank_gap` -- how far the person acted on or for stands above the actor's exercised seat (member 6; B21.09, landed with its first reader, `establish`): `rank_step x` the `rung_kinds` steps from the rung of the seat `Act.via` names up to the subject's (a rung's own kind; a person's highest held seat's rung), 0 where the subject stands at or below it; `regard` -- the counterparty's hostility to the actor (member 7): `regard_step x clamp(-stance / STANCE_MAX, 0, 1)` over the stance rows he holds toward the actor (`person_q.stance_toward`), for one person counterparty and no audience (its favourable half is leverage, `advantage_sources: favour`); `reception` -- the audience's hostility (OBS \u00a72 member 8; B05.17): a bench that regards the speaker ill raises the obstacle by `reception_gain x |reception|` (`world_q.reception`, the hostile half, for a prize a room hears, 0 where none hears it; its favourable half is leverage, `advantage_sources: favour`); `capability` -- a circumstance that punishes a want, the sum over the `circumstance` rows of `tables: capability_uses` for the act's site whose `when` holds, each its held value times its `gain` (B05.15; no row ships, so it stands at 0); `cross_chain` -- a conferral across chains of seats (OBS \u00a72 member 29; B21.61, `confer`'s): `cross_chain_step x` 1 where the seat the act names and the seat it is exercised through are of different factions (`gate.across_chains`; the seat is read off a prize row saying its act names one, `loop/sides.py::seat_named_by`); `faction_power` -- the power of the holder's faction against the host's (B21.69, `IS-B3-FA-07`, A-105; the act is `revoke`, a reduction of a sitting holder's grant included, or any act whose prize says it names a seat and is opposed by that seat's holder): `faction_power_step x` 1 where the faction the live holder coheres under outweighs the faction of the seat the act is exercised through (the band above 1 of `faction_q.weight` of the one over the other, read as a comparison so a faction with no members divides nothing), and nothing where it is the same faction or the weaker (`sigma.py::_faction_power_of`); `rival_tie` and `opinion_of_faction` -- what ties the man an offer of service is made to elsewhere (B21b.16, CP-T09-07 (a); the names are the producer's [ASSUMPTION; medium; Jordan to correct; revert: the two members and their `bound:` cells]): `tie_step x` 1 where he holds a live oath to a seat, or a commit to a faction, other than the host's (`sigma.py::_rival_tie_of`), and `tie_step x` the hostile half of his `opinion_of` the host's faction in `[0, 1]` (`_opinion_hostility_of`), read for an act whose effect swears a man to the seat it is exercised through (`_swears_to_exercised_seat`: `retain`); his regard of the actor is the existing `regard` member. `invitee_tie_to_target` and `regard_of_target` -- what binds the man invited to a plot to the man it is against (B21b.18, CP-T09-09 (AM-F-17); the names are the producer's [ASSUMPTION; medium; Jordan to correct; revert: the two members and their `bound:` cells]): `tie_step x` 1 where he holds a live oath to the plot's target seat, or a commit to that seat's faction (`sigma.py::_tie_to_target_of`), and `regard_step x` the favourable half of his stance toward the target in `[0, 1]` (`_regard_of_target_of`, the clamp unit `regard` reads in); read for an act whose effect opens a `commit` (`_opens_a_commit`: `conspire`), against the plot the plotter holds, and 0 on the act that lays it. The plan's third name for his regard of the plotter is the existing `regard` member, as at `retain`. Every member stands AGAINST the act and is never negative. `even`, `difficulty`, `opposition`, `reception` and `capability` stand in every act's terms (at 0.0 where they weigh nothing); `standard`, `stakes`, `rank_gap`, `regard`, `cross_chain`, `faction_power`, `rival_tie`, `opinion_of_faction`, `invitee_tie_to_target` and `regard_of_target` are listed only where they weigh, so a world whose five are at their control sizes carries the terms it carried before them (the terms are folded into the Event's `ending` and so into the content hash). A member lands with its host function in `sigma.OBSTACLE_TERMS` and no other code; later members are those the verb lanes add (OBS \u00a72's table). `establishment` -- how many men already stand sworn to the seat a joiner offers himself to (OBS \u00a72 member 26; B25.04, S2B \u00a74; the name is the source's): `establishment_step x` one per five men sworn (`world_q.establishment_of`, `sigma.py::_establishment_term`), read for an act whose subject is a seat; not listed at `establishment_step` 0 (the control: \"equal at control\") or under five sworn men. `dissent` -- the hearers present whom the speaker's own ledger holds as believing the contrary of what he says (OBS \u00a72 member 13; B25.06, S2B \u00a71; the name is the source's): `dissent_step x` one per such hearer (`sigma.py::_dissenters_of`, the speaker's own-ledger read, F8: a person his ledger places with him who told him another value of a cell he holds), read for an utterance (a row that mints what it says); not listed at `dissent_step` 0 (the control: \"equal at control\") or where no hearer dissents. B25.16 adds `clarity` and `deference` (host, last; OBS \u00a72 members 24 and 25, S2B \u00a72; the names are the source's [ASSUMPTION; medium; Jordan to correct; revert: the two members, their `bound:` cells, `clarity_step` and `deference_step`]), each read for a reading of a writ's terms (a row whose cell asks `reads_otherwise`, `sigma.py::_construes`) and listed only where it weighs: `clarity` -- terms that leave little room to bend, `clarity_step x` 1 where the writ's terms Proposition has a predicate and a value (`world_q.writ_terms`, `sigma.py::_clarity_of`); `deference` -- the construer holds the issuer above him, `deference_step x` the favourable half of his OWN stance toward the writ's issuer in the clamp unit (`person_q.stance_toward` / `STANCE_MAX`, `world_q.issuer_of`, `sigma.py::_deference_of`). Not listed at a step of 0 (the control: \"equal at control\"). B24p.05: EVERY MEMBER IS BOUND (`bound:` below) to ONE reader, never both and never neither. `host` -- read by its function in `sigma.OBSTACLE_TERMS` (the eight above). `module` -- the proceeding's own, supplied by `modules/social_contest/proceeding.py` (its `TERMS`, B24p.07) as a raw operand and a step on the record the one composer (`roll.py::obstacle`) reads, so there is no second composer: `weary` (the Will his staying power has spent, V2 p2 \u00a7C.2's `weary(V)`), `standing` (the other side's circumstances unless his Reason accounts for them, `gap(V)`), `press` (`press_ob`, on a press only) and `gravity` (the close's and the abridged form's). `data/rosters.py::obstacle_bound` reads the column and refuses a value but these two; `sigma.py` refuses at import a `host` member with no function (and a function with no member) and, at the first call of the module, a `module` member the module's `TERMS` lacks. `standard` stays `host`: inside a proceeding the venue's standard is Grace's `esteem` on the leverage, never an obstacle (B24p.19 omits it for an act on the `proceeds=` path). No leverage source is module-bound. B24.06 adds `answer` (module-bound, last): the hostile weight of an answered exhibit over its answer, `answer_step x max(0, w_target - w_answer)`, on the roll of an `answer` move only (HEAR_B's table; a heavier answer is never a subtraction, A-25, it is the closing draw's `proof_level`). B24.26 adds `first_heard` (module-bound, last; OBS \u00a72 member 11, ADM edit 4): `first_heard_ob` for the answer to an item the room heard FIRST (a `filed` stage's first-heard mark, `Item.first`), the answer move's own roll and the answering `speak`'s (`Input.first_heard`, which the host builder reads off the stages its `answers` name), listed only where it weighs. One reader: the proceeding's `TERMS`; the single-roll host never composes it, the answering `speak` being an act that proceeds. B12c.04 adds `ruin`, `wound` and `watch` (host, last; OBS \u00a72 members 27, 28, 22 [ASSUMPTION; medium; Jordan to correct; revert: the three members and their `bound:` cells]), each listed only where it weighs: `ruin` -- one step (1) per `band_floors` floor of the site's kind above its condition (`restore`'s difficulty); `wound` -- one step (1) per `band_floors.body` floor above the PATIENT's body (`tend`'s: the patient's injury, never the tender's own wound level, which is an A-8 level on his pool); `watch` -- who is there to see or stop it, `watch_step x` the count the row reads (`sabotage`'s: `world_q.guard_weight` of the site's rung). The host builder carries each raw, 0 where the row does not name it: each raw's reader lands with its first verb (`wound`, B12c.06: read for the row offered to `Wounded`, `sigma.py::_mends_a_body`, by `_floors_above`; `ruin`, B12c.07: read for the row offered to `Worn`, `_mends_a_fabric`, by the same function; `watch`, B12c.08: read for the row offered to `Resented`, `_guards_a_fabric`, by `world_q.guard_weight` of the site's rung). B12c.09 adds `deed_band` (host, last; OBS \u00a72's closed roster admits it, `IS-B3-SE-05` [ASSUMPTION: the member's name -- basis: OBS \u00a72 is the one roster of obstacle terms]): how well the deed was done, as a bystander's notice draw meets it -- the deed Event's own band (`Event.degree`, where it is one of the ladder's four) sized by `deed_band_step` (below), listed only where it weighs (Failure's step is 0). Read by ONE host function (`sigma.py::_deed_band_term`), reached only through `notice.py::notice`'s obstacle: no act's own roll carries it. A deed done well is noticed less often. B12c.12 adds `distance` (host, last; OBS \u00a72 member 20, U5c C-21; `14_VERBS_MATERIAL_B` \u00a72 [ASSUMPTION; medium; Jordan to correct; revert: the member, its `bound:` cell and `distance_step`]): how far a store has to be carried -- `distance_step` x the count of `contain` edges on the ladder path from the giving rung to the receiving one (`world_q.ladder_distance`), listed only where it weighs (`distance_step` ships 0.5, B98.46; 0 is the control). Read by ONE host function (`sigma.py::_distance_term`), for the row offered to `Needy` (`_carries_a_store`): `transfer`'s first; `comply`, `move` and `migrate` do not yet name it (H-1343). B28.02 adds `unwelcome` (host, last; OBS \u00a72 member 19, S1-B \u00a71; the name is the source's): how ill the receiver of a tendered document takes its terms -- `unwelcome_step x` the hostile half of the receiver's own valuation of the document's terms against his pursuits (`sigma.py::_unwelcome_of`, read from the receiver's side), for a row this roster's `delivery_sourced` names (`give`), and listed only where it weighs (`unwelcome_step`: control 0, shipped 0.5). [ASSUMPTION; medium; Jordan to correct; revert: the member, its `bound:` cell and `unwelcome_step`.] B28.05 adds `grievance` and `scar` (host, last; OBS \u00a72 members 16, 17, S1-D \u00a72; the names are the source's): how hard a wrong is to let go -- `grievance_step x` the size of what the actor holds against the referent, `|judged + told|` of `queries/person_q.py::deeds_judged` read unscarred, and `scar` the same step times what his scars add to that size (`deeds_judged` at `Fixtures.scar_weight_shift`, less the unscarred size; never below 0), so the two members part one quantity and never count a deed twice (`sigma.py::_grievance_of`). Read for a row this roster's `own_stance_declines` names (`forgive`), and listed only where it weighs (`grievance_step`: control 0, shipped 0.5; `scar` also needs `scar_weight_shift` above 0, which ships 0). [ASSUMPTION; medium; Jordan to correct -- basis: S1-D names `scar` as \"his scar shift against the referent\" and no step; the one step prices both halves of the one quantity. revert: the two members, their `bound:` cells and `grievance_step`.] B38.84 adds `garrison` (host, last; the design B38.51 \u00a71, ruling 3's default [ASSUMPTION; medium; Jordan to correct; revert: the member, its `bound:` cell and `garrison_step`]): the walls of the place a riot rises in -- `garrison_step x world_q.fortification_of(subject)` (the garrison Sites' condition in [0, 1]), read for the row offered to `Restive` (`sigma.py::_rises_at_a_place`) and listed only where it weighs (an unwalled place, or `garrison_step` 0). B28.04 adds `backlog` (host, last; OBS \u00a72 member 23, S1-D \u00a71; the name is the source's): how full the docket of the room a petition is carried to already is -- `backlog_step x` the count of matters before that room (`queries/world_q.py::venue_backlog`, the room `petition_venue` names), read for a row this roster's `petition_carried` names (`carry`; `sigma.py::_backlog_term`) and listed only where it weighs (`backlog_step`: control 0, shipped 0.5; a room with nothing before it). The same row's `standard` (the arrangement's) and `reception` (the bench's regard for the petitioner) are the members already read, here for the room the carriage names. [ASSUMPTION; medium; Jordan to correct; revert: the member, its `bound:` cell and `backlog_step`.] B28.08 adds `violated` and `cross_pressure` (host, last two; OBS \u00a72 members 14, 15, S1-D \u00a74; the names are the source's), read for a row this roster's `pledge_sourced` names (`commit`): `violated` -- how far the Proposition he gives his word to leans against his own pursuits, `unwelcome_step x` the hostile half of his valuation of its predicate read as a deed kind (`sigma.py::_violated_of`; ONE STEP with `unwelcome`, the same lean read of a paper's terms and a pledge's); `cross_pressure` -- `cross_pressure_step x` his live commits to Propositions contrary to this one, and it COUNTS NOTHING: no owner of \"two Propositions are contrary\" exists (`BLOCKED: a carrier is owed -- SC: the test that two Propositions are contrary`, DEP-NOCARRIER), so the host reads none and the member is never listed; no contrariness rule is invented here. Both listed only where they weigh. [ASSUMPTION; medium; Jordan to correct; revert: the two members, their `bound:` cells, `cross_pressure_step` and `pledge_sourced`.] B28.09 adds `divergence` (host, last; OBS \u00a72 member 18, S1-B \u00a73), read for a row this roster's `terms_drafted` names (`covenant`): how far the terms he draws up lean against the man they bind, `divergence_step x` the hostile half of the counterparty's valuation of the Proposition's predicate read as a deed kind (`sigma.py::_divergence_of`, `_violated_of`'s reading of another man), listed only where it weighs. [ASSUMPTION; medium; Jordan to correct; revert: the member, its `bound:` cell, `divergence_step` and `terms_drafted`.]",
           "ordered": true,
           "values": [
             "even",
@@ -5403,19 +5407,23 @@
         },
         "read_to_addressee": {
           "source": "B11 lane A (the duel chain's third link; `14_VERBS_PHYSICAL_A_custody_and_force.md` A4's *heard of*).",
-          "note": "THE RECORD KINDS WHOSE MAKING IS PUT TO THE ADDRESSEE'S FACE -- a map from a `record_kinds` member to the verbs whose mint of that kind is put to its addressee. WITNESS deposits a document's content (`content:<kind>`) to its new holder; for a kind listed here it deposits it too to a witness the document is addressed to (`loop/witness.py::addressee_reads`, the addressee test `person_q.addressed_to`'s), so he reads what was put to him while the Record stays in its maker's hand (ED-IN-0292 (1), RULED NO on a mint into the addressee's, stands). `challenge`: its cell asks the challenged present (`with`), so a challenge is issued to him in person; without this deposit `accept` could not tell it from any other document. A writ is not listed: who learns what it says is `give`'s (`test_give.py`). `petition` (v12 B25.05, S2B \u00a73 with v14 D-21 (c), H-299 [ASSUMPTION; medium; Jordan to correct; revert: drop the line]): a petition is SENT to the man it is addressed to, so he holds what he is asked. Its cell asks no addressee present (no `with` conjunct on the minting row), so WITNESS admits each addressee to the mint's fan where no channel did (`loop/witness.py`, the delivery beside the IN-22 purview append) and this deposit gives him the terms; a row whose cell asks the addressee present (`challenge`) is never so admitted, since he stands there. Refused at import (`data/rosters.py:: check_record_verb_rosters`, `data/verbs.py::_check_record_verb_minting`) for a key that is no record kind, a key whose content keys hold no addressee key, a verb that is no `verb_table.yaml` row or whose effect does not mint that kind, and a kind also in `proclaimed`. [ASSUMPTION; medium; Jordan to correct; revert: `{}`.]",
+          "note": "THE RECORD KINDS WHOSE MAKING IS PUT TO THE ADDRESSEE'S FACE -- a map from a `record_kinds` member to the verbs whose mint of that kind is put to its addressee. WITNESS deposits a document's content (`content:<kind>`) to its new holder; for a kind listed here it deposits it too to a witness the document is addressed to (`loop/witness.py::addressee_reads`, the addressee test `person_q.addressed_to`'s), so he reads what was put to him while the Record stays in its maker's hand (ED-IN-0292 (1), RULED NO on a mint into the addressee's, stands). `challenge`: its cell asks the challenged present (`with`), so a challenge is issued to him in person; without this deposit `accept` could not tell it from any other document. A writ is not listed: who learns what it says is `give`'s (`test_give.py`). `petition` (v12 B25.05, S2B \u00a73 with v14 D-21 (c), H-299 [ASSUMPTION; medium; Jordan to correct; revert: drop the line]): a petition is SENT to the man it is addressed to, so he holds what he is asked. Its cell asks no addressee present (no `with` conjunct on the minting row), so WITNESS admits each addressee to the mint's fan where no channel did (`loop/witness.py`, the delivery beside the IN-22 purview append) and this deposit gives him the terms; a row whose cell asks the addressee present (`challenge`) is never so admitted, since he stands there. Refused at import (`data/rosters.py:: check_record_verb_rosters`, `data/verbs.py::_check_record_verb_minting`) for a key that is no record kind, a key whose content keys hold no addressee key, a verb that is no `verb_table.yaml` row or whose effect does not mint that kind, and a (kind, verb) pair also in `proclaimed`. [ASSUMPTION; medium; Jordan to correct; revert: `{}`.] `dispensation: [warrant, open_case]` (ED-FA-0059; `proposals/2026-12-23-verb-design` change 3): a warrant reaches the officer it is addressed to and a case's citation reaches the accused, wherever they stand. A warrant's act is public, so those present notice one was issued; its text goes to the officer alone, and it is not an order one can obey or defy (those are the `proclaimed` verbs). [ASSUMPTION; medium; Jordan to correct; revert: drop the line.]",
           "values": {
             "challenge": [
               "challenge"
             ],
             "petition": [
               "petition"
+            ],
+            "dispensation": [
+              "warrant",
+              "open_case"
             ]
           }
         },
         "proclaimed": {
           "source": "B21.17 (`06_FA_decree_binds` edit 1; ruling A-21; D-U1-05's sibling-list precedent, `covert_kinds`, `forgeable_kinds`).",
-          "note": "THE RECORD KINDS WHOSE MINT IS MADE PUBLIC -- `read_to_addressee`'s shape (a `record_kinds` member to the verbs whose mint of it is covered), the other property. A-21 rules a decree proclaimed: its content reaches EVERYONE who learns of the mint, addressee or not, where `read_to_addressee` reaches only the addressee. The verb qualifier is the point: `covenant` also mints a `dispensation`, and its counterparty learns the terms only by holding the Record (A-21 keeps covenants in person), so `dispensation` is carried for `issue` and, from B21.57, `dispatch` (an order is a decree to the man it sends, `_eff_dispatch`), and for `covenant` not at all. No record kind is in both rosters (refused at import), and no `record_kinds.dispensation.public_terms` cell exists (it would give one member a second shape). Read by `loop/witness.py::proclaimed` (through `addressee_reads`, since B21.18). Refused at import as `read_to_addressee` is. [ASSUMPTION; medium; Jordan to correct; revert: `{}`, which restores the holder-and-addressee deposits alone.]",
+          "note": "THE RECORD KINDS WHOSE MINT IS MADE PUBLIC -- `read_to_addressee`'s shape (a `record_kinds` member to the verbs whose mint of it is covered), the other property. A-21 rules a decree proclaimed: its content reaches EVERYONE who learns of the mint, addressee or not, where `read_to_addressee` reaches only the addressee. The verb qualifier is the point: `covenant` also mints a `dispensation`, and its counterparty learns the terms only by holding the Record (A-21 keeps covenants in person), so `dispensation` is carried for `issue` and, from B21.57, `dispatch` (an order is a decree to the man it sends, `_eff_dispatch`), and for `covenant` not at all. No (kind, verb) pair is in both rosters (refused at import), and no `record_kinds.dispensation.public_terms` cell exists (it would give one member a second shape). Read by `loop/witness.py::proclaimed` (through `addressee_reads`, since B21.18). Refused at import as `read_to_addressee` is. [ASSUMPTION; medium; Jordan to correct; revert: `{}`, which restores the holder-and-addressee deposits alone.]",
           "values": {
             "dispensation": [
               "issue",
@@ -5454,10 +5462,13 @@
         },
         "warrant_sourced": {
           "source": "#453 (`proposals/2026-10-03-verb-coverage-and-gap-fill.md`) \u00a79.1, the `seize` row: *\"the warrant is the Candidate's source (a held dispensation whose `terms` names the Record)\"*, and the Warrant row of its documents table (*\"`dispensation` whose `terms` is a Person or a Record\"*); plan position IN-12 step 6 (`workplans/valoria_master_workplan_v9_part5.md`).",
-          "note": "WHICH VERBS TAKE THEIR `subject` FROM A HELD WARRANT, AND WHICH RECORD KIND IS THE WARRANT -- `verb: record kind`. ONE LOADER, `data/verbs.py::WARRANT_SOURCED`, read once beside the verb table and refused at import when a line names a verb the table lacks or a kind `record_sourced_operands` gives no `subject` key; both readers below import it from there. A verb named here is formed person-side ONLY on a `subject` that a held Record of that kind names (`decision/options.py::opening_set`: `held_record_claims`, answered through `record_sourced_operands`' `subject` key, the one map of what a Record's content says), and the effect's RECORD half licenses the act on the same reading read WORLD-side (`loop/effects_information.py::_held_warrant_names`, called by `_eff_seize`). \u26a0 WHY A ROSTER AND NOT A FAN: IN-10's held-Record fan (`operand_bags`) is bound to a known-person operand (`known_person_operands`), and `seize` names no second party (#453 K-04), so the fan never reaches it; this is the one place that says a verb's referent comes from a warrant instead of from the question. Without the line a `remit:issue` seat forms `seize` on every Record any question names and the fold refuses it each time -- `requisition`'s scene tax (H-163) for a licence nobody holds. A warrant naming a PERSON (`arrest`, step 5) adds its own line here; a Person `subject` is declined by `seize`'s effect (since v9 IN-13 the row's `existence` conjunct is gone: its object widened to a Rung, and the effect, `_eff_seize`, declines anything that is neither a held Record nor an occupied settlement). The Rung half forms person-side wherever a held dispensation's `terms` names the rung (`test_season_shape.py` plants one on a hearth); at the effect it licenses on OCCUPATION, not on the warrant, so the formation and execution licences differ for the Rung half; no computed source of such a warrant has been measured. [ASSUMPTION; medium; Jordan to correct; revert: drop this roster, its loader (`data/verbs.py::WARRANT_SOURCED`) and its readers (`decision/options.py::opening_set` and `loop/effects_information.py::_held_warrant_names`), and `seize` forms on any referent, refused in the fold.] v9 IN-12 step 5 ADDS `arrest`, the line this note foresaw (*\"a warrant naming a PERSON\"*): it forms person-side only on a person a dispensation he holds, or one addressed to him that he has heard of (B29.01), names, and its effect (`_eff_arrest`) reads the same warrant world-side (`world_q.warrants_for`, `seize`'s reading shared) and opens the `detain` on the seat that ISSUED it. H-94's \"a Person (warrant) term has no route\" is answered for `arrest` by this line. v12 B26.11 (`14_VERBS_MATERIAL_D` \u00a76) [ASSUMPTION; medium; Jordan to correct; revert: `seize` drops its `referent_class`]: `seize` now declares `referent_class: Warranted`, and `opening_set` applies this roster's narrowing only to a row declaring no class, so `seize` forms on the papers `world_q.papers_warranted` stamps (a Record a held warrant names, or one his ledger says a person it names holds) and its Rung half forms nowhere person-side; the line stays because the effect's licence (`_held_warrant_names`, now true also for a warrant naming the paper's holder) reads this roster's kind.",
+          "note": "WHICH VERBS TAKE THEIR `subject` FROM A HELD WARRANT, AND WHICH RECORD KIND IS THE WARRANT -- `verb: record kind`. v17 NOTICE/2: A RECORD OF THAT KIND IS A WARRANT ONLY WHERE IT CARRIES `mark`'S KEY (`data/rosters.py::is_warrant`); an order or a covenant is the same kind and licenses nothing, whatever its `terms` names (the sentences below about a `terms` naming a person read as of a marked paper). ONE LOADER, `data/verbs.py::WARRANT_SOURCED`, read once beside the verb table and refused at import when a line names a verb the table lacks or a kind `record_sourced_operands` gives no `subject` key; both readers below import it from there. A verb named here is formed person-side ONLY on a `subject` that a held Record of that kind names (`decision/options.py::opening_set`: `held_record_claims`, answered through `record_sourced_operands`' `subject` key, the one map of what a Record's content says), and the effect's RECORD half licenses the act on the same reading read WORLD-side (`loop/effects_information.py::_held_warrant_names`, called by `_eff_seize`). \u26a0 WHY A ROSTER AND NOT A FAN: IN-10's held-Record fan (`operand_bags`) is bound to a known-person operand (`known_person_operands`), and `seize` names no second party (#453 K-04), so the fan never reaches it; this is the one place that says a verb's referent comes from a warrant instead of from the question. Without the line a `remit:issue` seat forms `seize` on every Record any question names and the fold refuses it each time -- `requisition`'s scene tax (H-163) for a licence nobody holds. A warrant naming a PERSON (`arrest`, step 5) adds its own line here; a Person `subject` is declined by `seize`'s effect (since v9 IN-13 the row's `existence` conjunct is gone: its object widened to a Rung, and the effect, `_eff_seize`, declines anything that is neither a held Record nor an occupied settlement). The Rung half forms person-side wherever a held dispensation's `terms` names the rung (`test_season_shape.py` plants one on a hearth); at the effect it licenses on OCCUPATION, not on the warrant, so the formation and execution licences differ for the Rung half; no computed source of such a warrant has been measured. [ASSUMPTION; medium; Jordan to correct; revert: drop this roster, its loader (`data/verbs.py::WARRANT_SOURCED`) and its readers (`decision/options.py::opening_set` and `loop/effects_information.py::_held_warrant_names`), and `seize` forms on any referent, refused in the fold.] v9 IN-12 step 5 ADDS `arrest`, the line this note foresaw (*\"a warrant naming a PERSON\"*): it forms person-side only on a person a dispensation he holds, or one addressed to him that he has heard of (B29.01), names, and its effect (`_eff_arrest`) reads the same warrant world-side (`world_q.warrants_for`, `seize`'s reading shared) and opens the `detain` on the seat that ISSUED it. H-94's \"a Person (warrant) term has no route\" is answered for `arrest` by this line. v12 B26.11 (`14_VERBS_MATERIAL_D` \u00a76) [ASSUMPTION; medium; Jordan to correct; revert: `seize` drops its `referent_class`]: `seize` now declares `referent_class: Warranted`, and `opening_set` applies this roster's narrowing only to a row declaring no class, so `seize` forms on the papers `world_q.papers_warranted` stamps (a Record a held warrant names, or one his ledger says a person it names holds) and its Rung half forms nowhere person-side; the line stays because the effect's licence (`_held_warrant_names`, now true also for a warrant naming the paper's holder) reads this roster's kind.",
           "values": {
             "seize": "dispensation",
             "arrest": "dispensation"
+          },
+          "mark": {
+            "dispensation": "warrant"
           }
         },
         "consent_acts": {
@@ -5639,6 +5650,13 @@
           "values": {
             "found": "rung_kinds",
             "build": "site_kinds"
+          }
+        },
+        "offer_needs": {
+          "source": "workplan v17 OFFER/3 (VD 05 `release`; `12_verbs.md` \u00a71, L4 item 2).",
+          "note": "WHAT A PERSON MUST HAVE BEFORE SOME VERBS ARE OFFERED TO HIM -- `verb: need name`, off the verb rows. Read by one filter in `decision/options.py::opening_set`, each need a function of the person's own claims and ties (`decision/options.py::OFFER_NEEDS`, which this roster must name or the load refuses). `kin_wrong`: a referent he is tied to by `kin` only where he holds a row against him (`person_q.held_against`); any other referent is untouched. A relative also held by another releasable tie is withheld whole, since one release closes them all. [ASSUMPTION; Jordan to correct; revert: empty `values`.]",
+          "values": {
+            "release": "kin_wrong"
           }
         },
         "held_document_declines": {
@@ -6096,7 +6114,7 @@
         },
         "notice_arms": {
           "source": "v12 B11.66 (`18_DETERMINISM_notice_is_a_draw` edit 6): *\"`notice_arm: off | on`\"*; shipped `off` (the control) until the gate read; ships `on` since R07.fi B98.18.",
-          "note": "THE ARMS OF `Fixtures.notice_arm` (`H-496`), read by `loop/witness.py::witness` (once per barrier) and refused outside this set. `off` is the CONTROL: every pair `observers_for` admits deposits, as before the item. `on`: a pair `(person, Event)` where the Event is a deed and the person neither its doer nor a subject of its changes draws (`epistemic.py::notice`) -- a Failure deposits nothing, a Partial the deed with the hand withheld, a Success as at `off`, an Overwhelming at the full confidence.",
+          "note": "THE ARMS OF `Fixtures.notice_arm` (`H-496`), read by `loop/witness.py::witness` (once per barrier) and refused outside this set. `off` is the CONTROL: every pair `observers_for` admits deposits, as before the item. `on`: a pair `(person, Event)` where the Event is a deed and the person neither its doer nor a subject of its changes draws (`notice.py::notice`) -- a Failure deposits nothing, a Partial the deed with the hand withheld, a Success as at `off`, an Overwhelming at the full confidence.",
           "values": [
             "off",
             "on"
@@ -7559,7 +7577,7 @@
           "keys": [
             "site_kinds"
           ],
-          "note": "\u26a0 MOVED OUT OF THE INSTRUMENT BODY BY `W8` for `wear_per_season`'s reason. The verb keys are SITE-USE verbs (what the site is good for at that condition), NOT verb-table rows, so unlike `alignment` this table is not validated against `verb_table.yaml` \u2014 a check that would fail on every cell. The outer key IS validated against `site_kinds`. \u26a0 THE FLOORS ARE INVENTED. #353 states that a band edge crossing emits and may produce no outcome; it supplies no edges. `H-08` is the row, and until `W8` it was an `assumption` with no `site:` and no sweep at all \u2014 one of `PLAN.md` \u00a71.5's unowned residue, now owned. \u26a0 `dwelling: {}` IS EMPTY ON PURPOSE (`24d-i`, the control arm beside `wear_per_season`'s `dwelling: 0`). No floor means no band edge, so `loop/matter.py`'s `_crossings` fires nothing for a dwelling at any wear. `halved` and `doubled` leave an empty cell empty. \u26a0 AN EMPTY CELL IS A SITE WITH NO FLOOR, AND THE `floor` READ SAYS SO (B12c.22, `14_VERBS_MATERIAL_A` \u00a74 [ASSUMPTION; medium; Jordan to correct; revert: the typed `Unspecified` for `{}`, so a dwelling works cannot be worked]): `queries/world_q.py`'s `floor` stem reads a kind whose cell is `{}` as this table's own `default_cell` (0) -- a dwelling clears `work`'s floor at any condition, so `work` can raise a dwelling a `build` has just stood at condition 0 -- where it was a typed `Unspecified` (S12.1). A kind ABSENT from the table is still that refusal (\u00a742.2.1: no plausible number for a kind nobody registered); `min(floors.values())` is never taken of `{}`. A harbour or seam, built at 0, still clears no floor (100, 50) and waits for `restore`'s first course. `24d-i`'s test in `engine/season/tests/test_governance_build.py` asserts the control arm over one populated season. \u26a0 `garrison: {}` IS EMPTY FOR THE SAME REASON, NOT A SEPARATE CHOICE (M4, `ED-IN-0279` clause (a)). A field battle's fortification term reads `Site.condition` DIRECTLY -- `queries/ world_q.fortification_of` -- never through `floor`'s band-crossing read, so the empty cell is never reached: nothing names a garrison as a `work`-style referent, and no march-battle code calls `floor` on one. Filling this in would invent a band-crossed Question a garrison cannot yet answer (no verb writes `Site.exists`/`condition` toward it from the field-battle side except through the unbuilt `restore`), which is `wear_per_season`'s `garrison: 0` note applied to the other half of the same table.",
+          "note": "\u26a0 MOVED OUT OF THE INSTRUMENT BODY BY `W8` for `wear_per_season`'s reason. The verb keys are SITE-USE verbs (what the site is good for at that condition), NOT verb-table rows, so unlike `alignment` this table is not validated against `verb_table.yaml` \u2014 a check that would fail on every cell. The outer key IS validated against `site_kinds`. \u26a0 THE FLOORS ARE INVENTED. #353 states that a band edge crossing emits and may produce no outcome; it supplies no edges. `H-08` is the row, and until `W8` it was an `assumption` with no `site:` and no sweep at all \u2014 one of `PLAN.md` \u00a71.5's unowned residue, now owned. \u26a0 `dwelling: {}` IS EMPTY ON PURPOSE (`24d-i`, the control arm beside `wear_per_season`'s `dwelling: 0`). No floor means no band edge, so `loop/matter.py`'s `_crossings` fires nothing for a dwelling at any wear. `halved` and `doubled` leave an empty cell empty. \u26a0 AN EMPTY CELL IS A SITE WITH NO FLOOR: `queries/world_q.py`'s `floor` stem reads a kind whose cell is `{}` as this table's own `default_cell` (0), and a kind ABSENT from the table is the typed `Unspecified` (\u00a742.2.1). Since GOODS/1 no verb row reads the stem: `work` asks presence, not a floor. `24d-i`'s test in `engine/season/tests/test_governance_build.py` asserts the control arm over one populated season. \u26a0 `garrison: {}` IS EMPTY FOR THE SAME REASON, NOT A SEPARATE CHOICE (M4, `ED-IN-0279` clause (a)). A field battle's fortification term reads `Site.condition` DIRECTLY -- `queries/ world_q.fortification_of` -- never through `floor`'s band-crossing read, so the empty cell is never reached: nothing names a garrison as a `work`-style referent, and no march-battle code calls `floor` on one. Filling this in would invent a band-crossed Question a garrison cannot yet answer (no verb writes `Site.exists`/`condition` toward it from the field-battle side except through the unbuilt `restore`), which is `wear_per_season`'s `garrison: 0` note applied to the other half of the same table.",
           "cells": {
             "harbour": {
               "bulk_shipping": 800,
@@ -10636,6 +10654,7 @@
             "remit:dispatch"
           ],
           "beneficiary": "none",
+          "counterparty": "subject",
           "brute": "seat",
           "brute_note": "`remit:dispatch`; *\"their own choose decides\"* (row `writes_note`)",
           "governing_note": "B05.25 (`proposals/2026-11-13-verb-governing-attributes.md` \u00a72) [ASSUMPTION; medium; Jordan to correct at BA1.13].",
@@ -12722,19 +12741,8 @@
           "beneficiary": "subject",
           "referent_class": "Restrained",
           "referent_class_note": "B32.25 (VB-B commit B3 [ASSUMPTION; medium; Jordan to correct; revert: delete this column, the `restrained` term in `world_q.questions_for` and the roster value]): FORMED ONLY ON A `Restrained`-CLASS REFERENT -- a living person with a live restraint (`RESTRAINT_KINDS`) whose object is a seat the asker holds granting `determine` (`world_q.restrained_on_seats`). `Detainee` stays `detain`-only, for `interrogate`.",
-          "contests": "a matter",
-          "contests_note": "B32.26 (VB-B commit B4 [ASSUMPTION; medium; Jordan to correct; revert: `brute: seat`, the one-band `writes:` and `emits:`, and `pardon` back in `rosters.yaml: contest_owed`]): WHETHER THE BENCH GRANTS THE PARDON IS DRAWN. The row declares no `counterparty`, so it is contested against its subject (`VerbRow.opponent_operand`), and the man pardoned enters the obstacle as `opposition` (his skill and the row's `opposed_attribute`; MEASURED by reading, not by a test, 2026-12-17: the abler the prisoner, the harder the pardon); the bench hears the matter (`heard_by: bench`), so `reception` reads the seat's bench (`judging_set`).",
-          "difficulty": "routine",
-          "difficulty_note": "B32.26: `routine`, the level a bench's grace is asked at; the weight of what is lifted is the `stakes` term (the heaviest live restraint on the seat, `Fixtures.stakes_ob`) and the room's demand the `standard` term, neither a level.",
-          "capability": "argue",
-          "capability_note": "B32.26 [ASSUMPTION; medium; Jordan to correct; revert: Jordan names the skill]: `determine`'s skill (`argue`), the bench's own; BIND_B names none.",
-          "governing": [
-            "attr.social.grace"
-          ],
-          "opposed_attribute": "attr.spirit.will",
-          "governing_note": "B05.25 (`proposals/2026-11-13-verb-governing-attributes.md` \u00a72) [ASSUMPTION; medium; Jordan to correct at BA1.13]. B32.26 [ASSUMPTION; medium; Jordan to correct at BA1.13 -- basis: BIND_B names none; `forgive`'s `attr.social.grace` (a mercy is a grace) and `construe`'s opposing `attr.spirit.will`, the attribute the loader asks of a row contested on a `pool` prize]: the man pardoned is no opponent (the row declares no `counterparty`), so `opposed_attribute` is read by no one (`seam/wrappers/sigma.py::contest_input`).",
-          "regard_sign": 1,
-          "regard_sign_note": "B32.26 [ASSUMPTION; medium; Jordan to correct; revert: delete the cell]: `+1`, as the row read before it was drawn. `contests:` with no `counterparty` makes the row contested against its subject (`VerbRow.opposed_to_subject`), whose default sign is `-1`; but a pardon is done FOR the man (`beneficiary: subject`), so the stance arm still reads it toward him.",
+          "brute": "seat",
+          "brute_note": "Jordan 2026-12-24 (verb design, \"pardon\"): a seat's pardon is its own decision (`remit:determine`, the bench conjunct), so nothing is drawn and the man pardoned has no say. Before it, B32.26 drew the row against him, and his skill and Will raised the obstacle.",
           "beneficiary_note": "#453 \u00a79.1: *'beneficiary `subject`'* -- the man released.",
           "requires": "the subject is a person over whom the exercised seat sits as a bench",
           "requires_typed": {
@@ -12757,36 +12765,15 @@
             "ban"
           ],
           "domain_note": "#453 \u00a78.2: THE LOADER'S CLOSER CLAUSE READS THIS COLUMN ON EVERY ROW (`data/verbs.py`, loader invariant 6's closer clause, v9 IN-12 step 5): every Tenure kind outside `RELEASABLE_KINDS` and the two that end by a relocation (`contain`, `reside`) -- `data/rosters.py::RESTRAINT_KINDS` -- must sit in some row's declared `domain:`; the load is red without this row's `[detain, ban]`. `_eff_pardon` closes `RESTRAINT_KINDS`, the gate's closable pair; the loader refuses a domain naming any other kind (a releasable kind is `release`'s).",
-          "writes": {
-            "Overwhelming": [
-              "Tenure.until"
-            ],
-            "Success": [
-              "Tenure.until"
-            ],
-            "Partial": [
-              "Tenure.until"
-            ],
-            "Failure": []
-          },
-          "writes_note": "#453 \u00a79.1: *'writes: `Tenure.until`, under the widened `determination` basis (closing `detain` and `ban` only, \u00a78.3)'*. `_eff_pardon` closes EVERY live restraint the subject owns on `Act.via` -- a custody and a ban on one seat both end (*'grant wholly'*) [ASSUMPTION; medium; Jordan to correct; revert: the oldest one only]. Never an `oblige` (D-5: no obligee-side closer of an obligation, \u00a78.3); the gate's `determination` clause closes `RESTRAINT_KINDS` only.",
-          "emits": {
-            "Overwhelming": [
-              "detention.ended",
-              "ban.ended"
-            ],
-            "Success": [
-              "detention.ended",
-              "ban.ended"
-            ],
-            "Partial": [
-              "detention.ended"
-            ],
-            "Failure": [
-              "pardon.denied"
-            ]
-          },
-          "emits_note": "#453 \u00a79.1: *'`detention.ended` / `ban.ended`, per-kind closers on R-3's `commitment.ended` precedent'*. EACH CLOSED EDGE EARNS ITS OWN KIND (`Subject.earns`), so a pardoned custody never publishes an ended ban. ORDER IS READ: `_eff_pardon` unpacks this column `detain` then `ban` (`seize`'s precedent). Two NEW kinds; `binding_decision`, so `reach` carries them at `realm`.",
+          "writes": [
+            "Tenure.until"
+          ],
+          "writes_note": "#453 \u00a79.1: *'writes: `Tenure.until`, under the widened `determination` basis (closing `detain` and `ban` only, \u00a78.3)'*. `_eff_pardon` closes EVERY live restraint the subject owns on `Act.via` -- a custody and a ban on one seat both end (*'grant wholly'*) [ASSUMPTION; medium; Jordan to correct; revert: the oldest one only]. Never an `oblige` (D-5: no obligee-side closer of an obligation, \u00a78.3), and no verdict is touched; the gate's `determination` clause closes `RESTRAINT_KINDS` only.",
+          "emits": [
+            "detention.ended",
+            "ban.ended"
+          ],
+          "emits_note": "#453 \u00a79.1: *'`detention.ended` / `ban.ended`, per-kind closers on R-3's `commitment.ended` precedent'*. EACH CLOSED EDGE EARNS ITS OWN KIND (`Subject.earns`), so a pardoned custody never publishes an ended ban. ORDER IS READ: `_eff_pardon` unpacks this column `detain` then `ban` (`seize`'s precedent). Two kinds; `binding_decision`, so `reach` carries them at `realm`.",
           "emits_on_refusal": [
             "pardon.refused"
           ],
@@ -13631,7 +13618,7 @@
         {
           "verb": "riot",
           "public": true,
-          "public_note": "B38.84 [ASSUMPTION]: a riot is done to be seen; those present learn it without a draw (`epistemic.py::notice`).",
+          "public_note": "B38.84 [ASSUMPTION]: a riot is done to be seen; those present learn it without a draw (`notice.py::notice`).",
           "difficulty": "demanding",
           "difficulty_note": "B38.84 (B38.51 \u00a71) [ASSUMPTION; CALIBRATE; revert: `plain`]: `sabotage`'s level, PLUS the obstacle's `garrison` term (OBS, B38.84): `Fixtures.garrison_step` x `world_q.fortification_of` of the subject rung (`seam/wrappers/sigma.py::contest_input`, read for a row offered to `Restive`), so a walled town is harder to rise in.",
           "capability": "none",
@@ -13973,7 +13960,7 @@
             ],
             "Failure": []
           },
-          "writes_note": "B32.33 (v14 D-26): `Person.stance` -- a landed claim writes one grudge row `(winner, -1.0, field_grudge_weight)` on every OTHER living holder of a `successions` title of a seat it opens (`_eff_succeed`), the lost field's grudge; the `(Person, stance)` pair is a `write_matrix.yaml` row (`[RES, ENC]`). DEGREE-KEYED since B21.14 (edit 7): Overwhelming and Success take every claimable seat and lay the title down; Partial does the same with each seat opened termed (`_provisional_term`, `loop/effects_governance.py::_eff_succeed`; the title laid down, as at Success, so the claim basis is licensed by the closure in the same write -- the variant that kept the title needed a `state/gate.py` clause `04` \u00a7C.2 does not list and is not built); at the control, `provisional_term` None, a Partial takes the seat as a Success does. Failure writes nothing: the seat stays vacant, the title held, and the claim may form again. v10 IN-61: ONE ACT, ONE WRITE (`loop/effects_governance.py::_eff_succeed`): it opens the claimant's `hold` on EVERY vacant seat whose `successions` title is the one he claims by (`state/gate.py::claimable_seats`) -- `Tenure.since`, the write gate's claim basis -- and closes his `hold` on that title -- `Tenure.until`, `T-m`. The claim basis is licensed by that closure in the same write, so the two cannot be split. The opened `hold` is a literal `Tenure(..., \"hold\")`, so `data/verbs.py::_derive_openers_from_effects` lists `succeed` among `hold`'s openers and `world_q.endings_reached` credits a seat taken by claim. It writes no `succeed` Tenure: that kind (`rosters.yaml: tenure_kinds`) keeps no opener.",
+          "writes_note": "Jordan 2026-12-24 (verb design, change 5): a Partial takes each seat for `provisional_term` and KEEPS the title, so it writes no `Tenure.until` and earns no `tenure.closed` (the column keeps both for the control, `provisional_term` none, where a Partial is a Success). B32.33 (v14 D-26): `Person.stance` -- a landed claim writes one grudge row `(winner, -1.0, field_grudge_weight)` on every OTHER living holder of a `successions` title of a seat it opens (`_eff_succeed`), the lost field's grudge; the `(Person, stance)` pair is a `write_matrix.yaml` row (`[RES, ENC]`). DEGREE-KEYED since B21.14 (edit 7): Overwhelming and Success take every claimable seat and lay the title down; Partial takes each seat termed (`_provisional_term`, `loop/effects_governance.py::_eff_succeed`), the title still held licensing the termed opening (`state/gate.py`, the claim basis); at the control, `provisional_term` None, a Partial takes the seat as a Success does. Failure writes nothing: the seat stays vacant, the title held, and the claim may form again. v10 IN-61: ONE ACT, ONE WRITE (`loop/effects_governance.py::_eff_succeed`): at Success it opens the claimant's `hold` on EVERY vacant seat whose `successions` title is the one he claims by (`state/gate.py::claimable_seats`) -- `Tenure.since`, the write gate's claim basis -- and closes his `hold` on that title -- `Tenure.until`, `T-m`. The claim basis is licensed by that closure in the same write, so the two cannot be split. The opened `hold` is a literal `Tenure(..., \"hold\")`, so `data/verbs.py::_derive_openers_from_effects` lists `succeed` among `hold`'s openers and `world_q.endings_reached` credits a seat taken by claim. It writes no `succeed` Tenure: that kind (`rosters.yaml: tenure_kinds`) keeps no opener.",
           "emits": {
             "Overwhelming": [
               "succession.claimed",
@@ -15536,17 +15523,15 @@
           "governing_note": "B05.25 (`proposals/2026-11-13-verb-governing-attributes.md` \u00a72) [ASSUMPTION; medium; Jordan to correct at BA1.13].",
           "beneficiary_note": "the same world read as `restore`: the site's holder is not a carrier the Candidate holds.",
           "referent_class": "Unfinished",
-          "referent_class_note": "B12c.22 (`14_VERBS_MATERIAL_A` \u00a74; was `Site`, v10 REM-22 [ASSUMPTION; medium; Jordan to correct; revert: `Site` here, `works_sites` back in `queries/world_q.py::questions_for`'s `added` splice and the `floor` stem's `{}` read to the typed `Unspecified`]): FORMED ONLY ON AN `Unfinished`-CLASSED REFERENT -- the Sites a works he holds names (`works_sites`) and those at his rung he has heard were begun (`fabric_known`'s `begun` kinds, `rosters.yaml: fabric_news`), stamped by `queries/world_q.py::questions_for`; `decision/options.py::opening_set` forms on those alone. THE CLASS REMOVES WRONG-KIND FORMATIONS ONLY and claims no execution: ED-IN-0297 IS UNTOUCHED, `work` still advances only a works (`loop/effects_economy.py`), and a Site no works names stages nothing. RESIDUE REMOVED: `work` on a `dwelling` or `garrison` Site no longer refuses `condition=UNKNOWN`: the `floor` stem reads their empty `band_floors` cell as the table's `default_cell` (0), so a dwelling a `build` has just stood at condition 0 can be worked. A harbour or seam built at 0 still clears no floor (100, 50) and waits for `restore`'s first course. Pinned by `engine/season/tests/test_vm_mat_a_mending.py`.",
-          "requires": "condition >= floor(verb) (\u00a712.1)",
+          "referent_class_note": "B12c.22 (`14_VERBS_MATERIAL_A` \u00a74; was `Site`, v10 REM-22 [ASSUMPTION; medium; Jordan to correct; revert: `Site` here, `works_sites` back in `queries/world_q.py::questions_for`'s `added` splice and the `floor` stem's `{}` read to the typed `Unspecified`]): FORMED ONLY ON AN `Unfinished`-CLASSED REFERENT -- the Sites a works he holds names (`works_sites`) and those at his rung he has heard were begun (`fabric_known`'s `begun` kinds, `rosters.yaml: fabric_news`), stamped by `queries/world_q.py::questions_for`; `decision/options.py::opening_set` forms on those alone. THE CLASS REMOVES WRONG-KIND FORMATIONS ONLY and claims no execution: ED-IN-0297 IS UNTOUCHED, `work` still advances only a works (`loop/effects_economy.py`), and a Site no works names stages nothing. Pinned by `engine/season/tests/test_vm_mat_a_mending.py`.",
+          "requires": "the actor is present at the site",
           "requires_typed": {
-            "form": "scalar_threshold",
+            "form": "relation",
             "of": "site",
-            "scalar": "condition",
-            "threshold_predicate": "floor",
-            "comparator": ">=",
-            "conjunct": "floor"
+            "relation": "present_at",
+            "conjunct": "present"
           },
-          "requires_typed_note": "\u00a7E3 `:420` \u2014 *`condition >= floor(verb)`* (\u00a712.1). THE THRESHOLD IS A DECLARED READING OF `floor(verb)` FOR A VERB THAT NAMES NO USE: `WorldReader.read`'s `floor` branch returns `min(floors.values())` (B12c.22: the table's `default_cell`, 0, for a kind whose cell is empty) and argues for doing so \u2014 *`work` is the GENERIC labour verb, so a site is workable if it clears the floor of its LEAST demanding use*; `max` refuses a seam surface-gleaning supports, and `UNKNOWN` destroys the gate outright, since `work`'s precondition could then never return False. `floor` reads **100** for `site_harbour` and **50** for `site_seam`, and a named workable site emits `site.worked` (`test_tracer_is_honest.py`). The objection the reading answers is real: `band_floors`' inner keys are SITE-USE verbs (bulk_shipping, fishing, deep_mining \u2026), **NOT verb-table rows**, so `work` is not among them, and on a harbour the cell asks `condition >= 100` where `floor(bulk_shipping)` is 800 -- every condition in 100..800 is ADMITTED WHERE THE PROSE REFUSES, an UNDER-refusal, which `G4` weighs equally with an invention. THE SITE-USE IS AN OPERAND THE CLOSED ROSTER DOES NOT CARRY, so the reader answers with `min` WITH THE READING STATED, not UNKNOWN. What stays open is that a `work` MEANING deep-mining is admitted on a seam only surface-gleaning could support, because nothing on the act says which use is intended. `W-C` binds `site` to the question's referent, so the substitution is reached on every computed `work`. Registered on `H-08`/`H-94`; typing the threshold needs a site-use operand first.",
+          "requires_typed_note": "GOODS/1 (W3; [ASSUMPTION; medium; Jordan to correct; revert: the `scalar_threshold` of `site`'s `condition` against the `floor` stem, conjunct `floor`]): `work where you stand`. The clause is `restore`'s `present_at`: the actor stands at the site's exact rung, so a fabric a `build` has just stood at condition 0 (a harbour or a seam included) is worked by who is there, and a distant one is not. \u00a712.1's minimum-condition check is gone from this row; `present_at` reads a learnable state, so a computed `work` forms as before and the world decides at the fold.",
           "writes": [
             "Site.condition"
           ],
@@ -15558,7 +15543,7 @@
             "eligibility": [
               "work.unavailable"
             ],
-            "floor": [
+            "present": [
               "work.unavailable"
             ],
             "write": [
@@ -16234,11 +16219,14 @@
             ]
           },
           "goals": [
-            "Maintain substrate stability",
-            "Protect Southernmost practitioners",
-            "Continue the work regardless of interference"
+            "Hold the Southernmost as long as I draw breath",
+            "Protect the Southernmost's practitioners"
           ],
           "resonant_style": "Evidence",
+          "beliefs": [
+            "The substrate is failing and the work is all that matters",
+            "No outsider has earned the Wardens' knowledge and competence is the only currency"
+          ],
           "affiliations": {
             "inner_tradition": 4,
             "thread_truth": 5,
@@ -16336,8 +16324,20 @@
             ]
           },
           "goals": [
-            "Serve Varfell intelligence",
-            "Privately sympathize with Restoration Movement"
+            "Serve Varfell without harming the Restoration's communities"
+          ],
+          "beliefs": [
+            "The southern Einhir near the western fjords are my own people",
+            "Knowledge ought to serve the community and not the collector"
+          ],
+          "resonant_style": "Evidence",
+          "relations": [
+            {
+              "to": "NPC-052",
+              "ground": "service",
+              "valence": 1,
+              "weight": 3
+            }
           ],
           "affiliations": {
             "solmund_orthodoxy": 1,
@@ -16435,9 +16435,14 @@
             ]
           },
           "goals": [
-            "Cultural restoration",
-            "Equity and social contract"
+            "Restore Einhir culture",
+            "Win equity and a fair social contract"
           ],
+          "beliefs": [
+            "Violence is the tool of the powerful and the movement wins through community",
+            "The Einhir heritage ought to survive"
+          ],
+          "resonant_style": "Solidarity",
           "affiliations": {
             "solmund_orthodoxy": 1,
             "thread_truth": 2,
@@ -16534,8 +16539,21 @@
             ]
           },
           "goals": [
-            "Investigate heresy",
+            "Investigate heresy by the book",
             "Enforce Church orthodoxy"
+          ],
+          "beliefs": [
+            "Thread sensitivity is a natural capacity and not possession or corruption",
+            "Evidence ought never to be fabricated nor drawn out by torture",
+            "The Church must be protected even where its account of the world is wrong"
+          ],
+          "relations": [
+            {
+              "to": "NPC-038",
+              "ground": "service",
+              "valence": 1,
+              "weight": 2
+            }
           ],
           "affiliations": {
             "solmund_orthodoxy": 5,
@@ -16639,8 +16657,20 @@
             ]
           },
           "goals": [
-            "Mission success",
-            "Minimize Thread collateral"
+            "Complete the mission",
+            "Keep Thread collateral to what is acceptable"
+          ],
+          "beliefs": [
+            "Thread operations do damage that my colleagues cannot see",
+            "Lenneth's archive shows Thread perception was once openly acknowledged"
+          ],
+          "relations": [
+            {
+              "to": "NPC-032",
+              "ground": "service",
+              "valence": 1,
+              "weight": 2
+            }
           ],
           "affiliations": {
             "solmund_orthodoxy": 2,
@@ -16667,7 +16697,8 @@
             "charisma": 4
           },
           "capabilities": {
-            "arms": 5
+            "arms": 5,
+            "command": 5
           },
           "convictions": {
             "primary": [
@@ -16734,8 +16765,21 @@
             ]
           },
           "goals": [
-            "Counter Altonian threat",
-            "Strengthen peninsular defenses"
+            "Counter the Altonian threat",
+            "Strengthen the peninsula's defences"
+          ],
+          "beliefs": [
+            "Altonia will come through the passes and the factions are playing games while it masses",
+            "Ehrenwall ought to act faster",
+            "Survival is a military problem"
+          ],
+          "relations": [
+            {
+              "to": "NPC-070",
+              "ground": "service",
+              "valence": 1,
+              "weight": 3
+            }
           ],
           "affiliations": {
             "solmund_orthodoxy": 2,
@@ -16829,8 +16873,12 @@
             ]
           },
           "goals": [
-            "Maximize Guilds Wealth",
+            "Raise the Guilds' wealth",
             "Protect artisan livelihoods"
+          ],
+          "beliefs": [
+            "Commerce sustains Valoria and whoever threatens trade threatens everyone",
+            "No faction ought to control the guilds"
           ],
           "affiliations": {
             "solmund_orthodoxy": 2,
@@ -16924,8 +16972,12 @@
             ]
           },
           "goals": [
-            "Maintain procedural correctness",
-            "Block radical action through procedure"
+            "Keep procedure correct",
+            "Block radical change through procedure"
+          ],
+          "beliefs": [
+            "A bad outcome of process ought to be reformed through process and never bypassed",
+            "The founding settlement ought to be kept as it was made"
           ],
           "affiliations": {
             "solmund_orthodoxy": 2,
@@ -17022,8 +17074,12 @@
             ]
           },
           "goals": [
-            "Efficient Crown administration",
-            "Maintain personal indispensability"
+            "Run the Crown's administration well enough to be indispensable",
+            "Be acknowledged as an equal by those born to rank"
+          ],
+          "beliefs": [
+            "Competence ought to decide standing",
+            "The founding deed-logic has calcified into birthright"
           ],
           "affiliations": {
             "solmund_orthodoxy": 2,
@@ -17119,8 +17175,13 @@
             ]
           },
           "goals": [
-            "Maintain Virke trade network",
-            "Protect personal trust relationships"
+            "Maintain the Virke trade network",
+            "Protect those inside my circle of trust"
+          ],
+          "beliefs": [
+            "My word is my network",
+            "I know what I am selling",
+            "A source ought never to be burned"
           ],
           "affiliations": {
             "solmund_orthodoxy": 1,
@@ -17216,9 +17277,20 @@
             ]
           },
           "goals": [
-            "Protect Elske's safety",
-            "Maintain province stability",
-            "Sandbag imperial directives"
+            "Keep Elske safe",
+            "Resist invasion and keep the province whole"
+          ],
+          "beliefs": [
+            "The empire's claim on Valoria is lawful but enforcing it would destroy what makes it worth having",
+            "A governor who destroys his province to enforce the law has failed the law's purpose"
+          ],
+          "relations": [
+            {
+              "to": "NPC-030",
+              "ground": "kin",
+              "valence": 1,
+              "weight": 5
+            }
           ],
           "affiliations": {
             "solmund_orthodoxy": 1,
@@ -17321,9 +17393,11 @@
             ]
           },
           "goals": [
-            "Maintain stable trade",
-            "Avoid escalation",
-            "Return home eventually"
+            "Keep the peninsula's trade stable and the arms flows low",
+            "Win a recall home"
+          ],
+          "beliefs": [
+            "Too much supply invites escalation"
           ],
           "affiliations": {
             "solmund_orthodoxy": 1,
@@ -17420,9 +17494,14 @@
             ]
           },
           "goals": [
-            "Maximize Church Wealth throughput",
-            "Aggressive tithe collection"
+            "Raise the Church's wealth from tithes",
+            "Fund the Church's charities"
           ],
+          "beliefs": [
+            "Wealth exists to be deployed for the faithful and deployment requires all that can be raised",
+            "The Church's metrics show the flock is well served"
+          ],
+          "resonant_style": "Evidence",
           "affiliations": {
             "solmund_orthodoxy": 3,
             "einhir_restoration": 1,
@@ -17445,7 +17524,7 @@
           "birthplace": null,
           "heritage": "northern_einhir",
           "territory": "T1 (Valorsplatz)",
-          "ts": 28,
+          "ts": 0,
           "coherence": null,
           "stats": {
             "charisma": 5,
@@ -17518,7 +17597,16 @@
               }
             ]
           },
-          "goals": null,
+          "goals": [
+            "Keep the order of the realm by never flinching",
+            "Keep Torben out of Altonian hands and have him ratified as heir"
+          ],
+          "beliefs": [
+            "I do not know that the caste that holds the southern Einhir is just",
+            "Acting on what the Restoration claims would destroy everything the Crown maintains",
+            "Torben ought to be kept from Altonian influence"
+          ],
+          "resonant_style": "Consequence",
           "affiliations": {
             "solmund_orthodoxy": 3,
             "thread_truth": 1,
@@ -17554,7 +17642,7 @@
             }
           ],
           "source": "faction_canon_v30 \u00a7Crown",
-          "notes": "TS 28 per character_canon \u2014 no threshold crossing. Honor enters via valorian_court cultural template."
+          "notes": "Honor enters via valorian_court cultural template."
         },
         {
           "id": "NPC-021",
@@ -17640,7 +17728,16 @@
               }
             ]
           },
-          "goals": null,
+          "goals": [
+            "Root out heresy wherever it is found",
+            "Extend the Church's care to every territory"
+          ],
+          "beliefs": [
+            "Solmund's word is the only truth",
+            "The people need the Church's protection",
+            "Thread practitioners are deluded or deceived and compassion demands they be saved from themselves"
+          ],
+          "resonant_style": "Evidence",
           "affiliations": {
             "solmund_orthodoxy": 5,
             "thread_truth": 1,
@@ -17728,7 +17825,22 @@
               }
             ]
           },
-          "goals": null,
+          "goals": [
+            "Return home with Alexios kept safe"
+          ],
+          "beliefs": [
+            "The preference for a male heir is unjust",
+            "My own advance could only come through Torben's death"
+          ],
+          "relations": [
+            {
+              "to": "NPC-011",
+              "ground": "kin",
+              "valence": 1,
+              "weight": 4
+            }
+          ],
+          "resonant_style": "Evidence",
           "affiliations": {
             "solmund_orthodoxy": 2,
             "einhir_restoration": 1,
@@ -17834,6 +17946,10 @@
             ]
           },
           "goals": null,
+          "beliefs": [
+            "I am treated as a political asset rather than a person"
+          ],
+          "resonant_style": "Solidarity",
           "affiliations": {
             "solmund_orthodoxy": 2,
             "einhir_restoration": 1,
@@ -17942,8 +18058,12 @@
             ]
           },
           "goals": [
-            "Einhir revival through Crown authority",
-            "Caste dismantlement through royal decree"
+            "Revive Einhir culture under the Crown's patronage",
+            "Dismantle the caste by royal decree"
+          ],
+          "beliefs": [
+            "The suppression of the Einhir is wrong",
+            "The Crown ought to be the instrument of reform"
           ],
           "affiliations": {
             "solmund_orthodoxy": 1,
@@ -18058,7 +18178,21 @@
               }
             ]
           },
-          "goals": null,
+          "goals": [
+            "Keep the Crown informed"
+          ],
+          "beliefs": [
+            "The Inquisition has twice come too close to my office"
+          ],
+          "resonant_style": "Consequence",
+          "relations": [
+            {
+              "to": "NPC-004",
+              "ground": "rivalry",
+              "valence": -1,
+              "weight": 2
+            }
+          ],
           "affiliations": {
             "solmund_orthodoxy": 1,
             "einhir_restoration": 1,
@@ -18155,6 +18289,18 @@
             "Carry the Crown Inner Circle's counsel to Himlensendt",
             "Hold the Church's place at court"
           ],
+          "beliefs": [
+            "The Church ought to have a voice in every decision of the Crown"
+          ],
+          "resonant_style": "Authority",
+          "relations": [
+            {
+              "to": "NPC-021",
+              "ground": "service",
+              "valence": 1,
+              "weight": 4
+            }
+          ],
           "affiliations": {
             "solmund_orthodoxy": 5,
             "einhir_restoration": 1,
@@ -18179,7 +18325,8 @@
             "strength": 4
           },
           "capabilities": {
-            "arms": 5
+            "arms": 5,
+            "command": 3
           },
           "convictions": {
             "primary": [
@@ -18245,7 +18392,21 @@
               }
             ]
           },
-          "goals": null,
+          "goals": [
+            "Keep the King's person safe"
+          ],
+          "beliefs": [
+            "If the Order and the King pull apart, my allegiance is to the King"
+          ],
+          "resonant_style": "Authority",
+          "relations": [
+            {
+              "to": "NPC-070",
+              "ground": "service",
+              "valence": 1,
+              "weight": 2
+            }
+          ],
           "affiliations": {
             "solmund_orthodoxy": 2,
             "einhir_restoration": 1,
@@ -18270,7 +18431,8 @@
             "charisma": 4
           },
           "capabilities": {
-            "arms": 3
+            "arms": 3,
+            "command": 3
           },
           "convictions": {
             "primary": [
@@ -18336,7 +18498,21 @@
               }
             ]
           },
-          "goals": null,
+          "goals": [
+            "Keep the L\u00f6wenritter answerable to the Crown's chain of command"
+          ],
+          "beliefs": [
+            "An Order that answers only to its own Grandmaster cannot be trusted"
+          ],
+          "resonant_style": "Authority",
+          "relations": [
+            {
+              "to": "NPC-070",
+              "ground": "rivalry",
+              "valence": -1,
+              "weight": 2
+            }
+          ],
           "affiliations": {
             "solmund_orthodoxy": 2,
             "einhir_restoration": 1,
@@ -18427,7 +18603,13 @@
               }
             ]
           },
-          "goals": null,
+          "goals": [
+            "Keep the Crown's accounts sound"
+          ],
+          "beliefs": [
+            "Constitutional procedure ought to be respected"
+          ],
+          "resonant_style": "Evidence",
           "affiliations": {
             "solmund_orthodoxy": 2,
             "einhir_restoration": 1,
@@ -18520,7 +18702,15 @@
               }
             ]
           },
-          "goals": null,
+          "goals": [
+            "Find heresy and suppress the Restoration",
+            "Keep my dealings with the underworld hidden"
+          ],
+          "beliefs": [
+            "Heresy ought to be met with the full severity of the Inquisition",
+            "The underworld serves the Church when it is used quietly"
+          ],
+          "resonant_style": "Authority",
           "affiliations": {
             "solmund_orthodoxy": 5,
             "einhir_restoration": 0,
@@ -18612,7 +18802,10 @@
               }
             ]
           },
-          "goals": null,
+          "goals": [
+            "Keep the Church's archives and what they hold in Church hands"
+          ],
+          "resonant_style": "Evidence",
           "affiliations": {
             "solmund_orthodoxy": 4,
             "thread_truth": 1,
@@ -18701,7 +18894,13 @@
               }
             ]
           },
-          "goals": null,
+          "goals": [
+            "Free the Templars from political authority"
+          ],
+          "beliefs": [
+            "The Church's arm ought to answer to no temporal power"
+          ],
+          "resonant_style": "Consequence",
           "affiliations": {
             "solmund_orthodoxy": 5,
             "einhir_restoration": 1,
@@ -18791,7 +18990,23 @@
               }
             ]
           },
-          "goals": null,
+          "goals": [
+            "Build the movement's infrastructure",
+            "Protect compromised cells"
+          ],
+          "beliefs": [
+            "The movement needs infrastructure and not speeches",
+            "Every compromised cell is a community that suffers"
+          ],
+          "resonant_style": "Consequence",
+          "relations": [
+            {
+              "to": "NPC-003",
+              "ground": "service",
+              "valence": 1,
+              "weight": 3
+            }
+          ],
           "affiliations": {
             "solmund_orthodoxy": 1,
             "einhir_restoration": 5,
@@ -18886,10 +19101,15 @@
             ]
           },
           "goals": [
-            "Sovereign Authority Doctrine",
-            "Constitutional framework supersedes Church jurisdiction",
-            "Hafenmark parliamentary sovereignty"
+            "Take the Crown by right of deed",
+            "Subject the Church's jurisdiction to the sovereign's"
           ],
+          "beliefs": [
+            "Constitutional procedure is justice and justice follows when it is followed",
+            "Anyone may commune with Solmund without the Church's mediation",
+            "I hold partial proof that Cardinal Olafsson is compromised"
+          ],
+          "resonant_style": "Evidence",
           "affiliations": {
             "solmund_orthodoxy": 2,
             "einhir_restoration": 0,
@@ -18899,6 +19119,12 @@
             {
               "to": "NPC-020",
               "ground": "rivalry",
+              "valence": -1,
+              "weight": 3
+            },
+            {
+              "to": "NPC-038",
+              "ground": "feud",
               "valence": -1,
               "weight": 3
             }
@@ -18991,11 +19217,15 @@
             ]
           },
           "goals": [
-            "Einhir cultural revival at any cost",
-            "Varfell military expansion",
-            "Dismantle post-war caste order",
-            "Intelligence-first approach to RM"
+            "Expel the Church and the Altonian residue from the peninsula",
+            "Break the caste between north and south Einhir"
           ],
+          "beliefs": [
+            "Thread reality is the most important discovery of the age",
+            "Varfell alone can be trusted to handle it",
+            "Whatever advantage can be pressed ought to be"
+          ],
+          "resonant_style": "Consequence",
           "affiliations": {
             "solmund_orthodoxy": 1,
             "thread_truth": 2,
@@ -19029,7 +19259,8 @@
             "charisma": 4
           },
           "capabilities": {
-            "arms": 5
+            "arms": 5,
+            "command": 5
           },
           "ts": 0,
           "certainty": 4,
@@ -19098,6 +19329,15 @@
               }
             ]
           },
+          "goals": [
+            "Keep Valoria standing whatever the cost",
+            "Hold the Order ready to act when the King cannot"
+          ],
+          "beliefs": [
+            "The Order's loyalty is to the Crown as an institution and not to a bloodline",
+            "Almud is faltering",
+            "The Riskbreakers exist for the cases where honour is a luxury"
+          ],
           "affiliations": {
             "solmund_orthodoxy": 2,
             "einhir_restoration": 1,
@@ -19194,13 +19434,24 @@
               }
             ]
           },
+          "beliefs": [
+            "The Duchess ought to hear contradiction in private and not in public"
+          ],
+          "relations": [
+            {
+              "to": "NPC-050",
+              "ground": "service",
+              "valence": 1,
+              "weight": 4
+            }
+          ],
           "affiliations": {
             "solmund_orthodoxy": 1,
             "einhir_restoration": 1,
             "altonian_civics": 1
           },
           "goals": [
-            "Ground the Duchess's Sovereign Authority claim in law",
+            "Ground the Duchess's claim in law",
             "Keep Hafenmark's procedure correct"
           ],
           "source": "behavior_v30 \u00a72.16"
@@ -19217,7 +19468,8 @@
             "charisma": 4
           },
           "capabilities": {
-            "arms": 5
+            "arms": 5,
+            "command": 3
           },
           "certainty": 4,
           "resonant_style": "Consequence",
@@ -19285,6 +19537,21 @@
               }
             ]
           },
+          "goals": [
+            "Keep Hafenmark's border garrisons supplied and held"
+          ],
+          "beliefs": [
+            "Practical competence ought to count before caste",
+            "Hafenmark has no army fit for offence"
+          ],
+          "relations": [
+            {
+              "to": "NPC-050",
+              "ground": "service",
+              "valence": 1,
+              "weight": 3
+            }
+          ],
           "affiliations": {
             "solmund_orthodoxy": 2,
             "einhir_restoration": 1,
@@ -19365,6 +19632,12 @@
               }
             ]
           },
+          "goals": [
+            "Win help to develop the western highlands' settlements"
+          ],
+          "beliefs": [
+            "Varfell's precedents ought to bind those who rule it"
+          ],
           "affiliations": {
             "solmund_orthodoxy": 1,
             "einhir_restoration": 4,
@@ -19452,6 +19725,12 @@
               }
             ]
           },
+          "goals": [
+            "Keep Varfell's oral law"
+          ],
+          "beliefs": [
+            "No deed-claim in Varfell is good until the Skald-Chief endorses it"
+          ],
           "affiliations": {
             "solmund_orthodoxy": 1,
             "einhir_restoration": 5,
@@ -19538,7 +19817,10 @@
             ]
           },
           "goals": [
-            "The work. Only the work."
+            "The work, and only the work"
+          ],
+          "beliefs": [
+            "The work ought to come before every other claim"
           ],
           "affiliations": {
             "inner_tradition": 3,
@@ -19632,6 +19914,13 @@
               }
             ]
           },
+          "goals": [
+            "Keep the royal family safe",
+            "Finish what a mission starts"
+          ],
+          "beliefs": [
+            "A doctrine ought to be followed to the end of the mission"
+          ],
           "affiliations": {
             "solmund_orthodoxy": 3,
             "einhir_restoration": 1,
@@ -19722,6 +20011,9 @@
               }
             ]
           },
+          "goals": [
+            "Keep the communes heard in Hafenmark's council"
+          ],
           "affiliations": {
             "solmund_orthodoxy": 2,
             "einhir_restoration": 1,
@@ -19740,7 +20032,8 @@
             "strength": 4
           },
           "capabilities": {
-            "arms": 5
+            "arms": 5,
+            "command": 3
           },
           "resonant_style": "Solidarity",
           "convictions": {
@@ -19807,6 +20100,12 @@
               }
             ]
           },
+          "goals": [
+            "Win the fight for Varfell's cause"
+          ],
+          "beliefs": [
+            "The cause ought to be served before the duke who leads it"
+          ],
           "affiliations": {
             "solmund_orthodoxy": 1,
             "einhir_restoration": 5,
@@ -19894,6 +20193,9 @@
               }
             ]
           },
+          "goals": [
+            "Keep the roads through Ehrenfeld open and governed"
+          ],
           "affiliations": {
             "solmund_orthodoxy": 3,
             "einhir_restoration": 1,
@@ -19979,6 +20281,20 @@
               }
             ]
           },
+          "goals": [
+            "Turn the guild away from the Comptroller's course"
+          ],
+          "beliefs": [
+            "The Guild Comptroller leads the guilds wrong"
+          ],
+          "relations": [
+            {
+              "to": "NPC-007",
+              "ground": "rivalry",
+              "valence": -1,
+              "weight": 2
+            }
+          ],
           "affiliations": {
             "solmund_orthodoxy": 2,
             "einhir_restoration": 1,
@@ -20066,6 +20382,12 @@
               }
             ]
           },
+          "goals": [
+            "Defend the guilds' autonomy at the Crown's court"
+          ],
+          "beliefs": [
+            "No faction ought to control the guilds"
+          ],
           "affiliations": {
             "solmund_orthodoxy": 1,
             "einhir_restoration": 1,
@@ -20152,6 +20474,12 @@
               }
             ]
           },
+          "goals": [
+            "Map the maritime boundary and show what bars the southern route"
+          ],
+          "beliefs": [
+            "The southern sea route is physically blocked"
+          ],
           "affiliations": {
             "solmund_orthodoxy": 1,
             "einhir_restoration": 1,
@@ -20238,6 +20566,12 @@
               }
             ]
           },
+          "goals": [
+            "Teach the forbidden Einhir schooling"
+          ],
+          "beliefs": [
+            "Einhir children ought to be taught their own heritage"
+          ],
           "affiliations": {
             "solmund_orthodoxy": 1,
             "einhir_restoration": 4,
@@ -20326,6 +20660,12 @@
               }
             ]
           },
+          "goals": [
+            "Keep the suppressed Einhir texts copied and passed on"
+          ],
+          "beliefs": [
+            "A text kept in one hand is one raid from being lost"
+          ],
           "affiliations": {
             "solmund_orthodoxy": 1,
             "einhir_restoration": 5,
@@ -20413,6 +20753,12 @@
               }
             ]
           },
+          "goals": [
+            "Bring the frontier under the empire"
+          ],
+          "beliefs": [
+            "The empire's claim on Valoria ought to be enforced"
+          ],
           "affiliations": {
             "solmund_orthodoxy": 1,
             "einhir_restoration": 1,
@@ -20500,6 +20846,12 @@
               }
             ]
           },
+          "goals": [
+            "Keep the treaty's trade flowing through the Schoenland interface"
+          ],
+          "beliefs": [
+            "The treaty's terms ought to be kept to the letter"
+          ],
           "affiliations": {
             "solmund_orthodoxy": 1,
             "einhir_restoration": 1,

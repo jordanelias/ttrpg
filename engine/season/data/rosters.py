@@ -785,6 +785,21 @@ for _k in RECORD_KINDS:
 if FORM_KEY not in RECORD_KIND_OPTIONAL.get(FORM_KIND, ()):
     raise Unspecified(f"`record_kinds.optional.{FORM_KIND}` lacks {FORM_KEY!r}, which `_mint_dispensation` writes (B32.05)", "rosters.yaml -- record_kinds.optional",
                       needs=f"`{FORM_KIND}: [{FORM_KEY}]`", law="v12 B32.03 -- the form a writ or covenant names is written into its content")
+# v17 NOTICE/2 (change 7): WHICH CONTENT KEY MARKS A RECORD OF A KIND AS A WARRANT (`rosters.yaml: warrant_sourced.mark`), written by `_eff_warrant` alone.
+WARRANT_MARK = dict(roster_map("warrant_sourced", "mark"))
+for _k, _m in WARRANT_MARK.items():
+    if _m not in RECORD_KIND_OPTIONAL.get(_k, ()):
+        raise Unspecified(f"`warrant_sourced.mark` names {_k!r}: {_m!r}, which is no `record_kinds.optional` key of that kind", "rosters.yaml -- warrant_sourced.mark",
+                          needs=f"a `record_kinds.optional.{_k}` member", law="change 7 -- a mark no document can carry would make no paper a warrant")
+
+
+def is_warrant(kind, content) -> bool:
+    """IS THIS PAPER A WARRANT? `content` is its `subject_matter` or the dict a content claim says (`person_q.content_said`). The one reading every
+    warrant reader asks: an order or a covenant is a `dispensation` too, and only the mark `warrant`'s effect writes makes it a warrant."""
+    mark = WARRANT_MARK.get(kind)
+    return mark is not None and isinstance(content, dict) and bool(content.get(mark))
+
+
 # v9 IN-12 step 10 (#453 §8.2, §9.3; K-19): THE `record_kinds` MEMBER A CONCEALED IDENTITY IS, and its
 # TWO content keys, read off the roster and never spelt: the first names the person the cover hides (`terms`), the second
 # (B11.64, CP-T06-07) the person whose NAME the cover borrows (`as`, `None` for a plain cover; its payload source is
@@ -901,8 +916,8 @@ if _forge_unread:
 def check_record_verb_rosters(named: dict, kinds=None, keys=None, addressee=None) -> dict:
     """THE LOAD CHECK OF `read_to_addressee` AND `proclaimed`, on the raw maps `{roster name: {kind: [verb, ...]}}`; returns each as
     `{kind: frozenset(verbs)}`. Refuses (a) a key that is no `record_kinds` member, (b) a key whose content keys hold no
-    addressee key (`record_kinds.content.addressee`), (d) a kind named in two of the rosters (a kind is read to its addressee or
-    proclaimed, never both), and an entry that is no non-empty list of verb names. (c), a verb that is no `verb_table.yaml` row
+    addressee key (`record_kinds.content.addressee`), (d) a (kind, verb) pair named in two of the rosters (one mint is read to
+    its addressee or proclaimed, never both; one kind may be in both under different verbs), and an entry that is no non-empty list of verb names. (c), a verb that is no `verb_table.yaml` row
     or whose effect does not mint the kind, is `data/verbs.py`'s. The three arguments default to the live rosters and are
     parameters only so a test can plant a bad line and watch it refuse."""
     kinds = RECORD_KINDS if kinds is None else kinds
@@ -937,12 +952,12 @@ def check_record_verb_rosters(named: dict, kinds=None, keys=None, addressee=None
     names = list(out)
     for i, n1 in enumerate(names):
         for n2 in names[i + 1:]:
-            both = sorted(set(out[n1]) & set(out[n2]))
+            both = sorted((k, v) for k in set(out[n1]) & set(out[n2]) for v in out[n1][k] & out[n2][k])
             if both:
                 raise Unspecified(
                     f"`rosters.yaml`: {both} named in both `{n1}` and `{n2}`", "rosters.yaml",
-                    needs="each record kind in one of them: read to its addressee, or proclaimed",
-                    law="B21.17 (d) -- a kind is carried by one document-reach roster, so which reader reaches a "
+                    needs="each (record kind, verb) pair in one of them: read to its addressee, or proclaimed",
+                    law="B21.17 (d) -- one mint is carried by one document-reach roster, so which reader reaches a "
                         "witness never depends on read order")
     return out
 
@@ -2112,7 +2127,7 @@ DEED_BAND_STEP = _load_band_numbers("deed_band_step", roster_map("deed_band_step
 
 def deed_band_operands(band) -> tuple:
     """THE ONE OWNER OF THE `deed_band` OPERAND (B12c.09): `(("deed_band", 1.0, step),)` for a band of the ladder whose step is above 0, else `()` (a member that weighs nothing is not listed). Read by
-    `seam/wrappers/sigma.py::_deed_band_term` (the host function the loader binds) and by `epistemic.py::notice` directly, so neither imports the other (a lazy import made a cycle)."""
+    `seam/wrappers/sigma.py::_deed_band_term` (the host function the loader binds) and by `notice.py::notice` directly, so neither imports the other (a lazy import made a cycle)."""
     step = DEED_BAND_STEP.get(band) if band is not None else None
     return (("deed_band", 1.0, float(step)),) if step else ()
 def _load_crisis_bands(mapping: dict, bands, kinds) -> dict:

@@ -294,7 +294,7 @@ def _warranted_hearing():
     w, d, _case = hearing(0)
     rid = _plant_account_on(w, G.ACCUSED, G.ACCUSED)
     other = _plant_account_on(w, G.ACCUSED, G.ACCUSED, rid="rec:acct_other")
-    _hold_document(w, w.persons[G.ACCUSER], "dispensation", {"terms": G.ACCUSED, "to": [G.ACCUSER], "at": None, "force": None}, rec_id="rec:warrant")
+    _hold_document(w, w.persons[G.ACCUSER], "dispensation", {"terms": G.ACCUSED, "to": [G.ACCUSER], "at": None, "force": None, "warrant": True}, rec_id="rec:warrant")
     for i, subj in enumerate((rid, G.ACCUSED)):
         w.persons[G.ACCUSER].ledger.append(Claim(f"c_given_{i}", G.ACCUSER, subj, "record.given", True, 0, "firsthand", 90, "own"))
     return w, d, rid, other
