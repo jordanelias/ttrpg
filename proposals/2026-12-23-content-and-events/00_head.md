@@ -14,6 +14,7 @@
 | `07_institutions.md` | the Church, Crown, duchies, courts, guilds and other bodies |
 | `08_orders_and_parliament.md` | the Löwenritter, the Risk Breakers and Parliament |
 | `09_world_custom.md` | peoples, rank, family, calendar, faith, trade, news, memory, neighbours |
+| `10_leaders.md` | every named person: what was written and what the game holds |
 | `11_geography_and_threadwork.md` | maps, climate, travel, threadwork and world stability |
 
 ## 1. The finding
@@ -41,6 +42,8 @@ carried into data.
   the game has none of its rites, tithe or ordination (`07`).
 - **Parliament and the orders.** Parliament has no members and never met, so the rule that a council must
   consent refused 27 of 28 requisitions. The Löwenritter are four people and the Risk Breakers two (`08`).
+- **People.** All 46 named people are committed to the text of a software test requirement, not to an aim of
+  their own. Their arcs, beliefs and secrets are written and have no data field (`10`).
 - **Custom.** No festival, calendar, marriage, birth, burial or coin in use, and no language (`09`).
 - **Land and thread.** Travel is not priced by distance or ground, winter plays like summer, and no measure of
   world stability is running (`11`).
