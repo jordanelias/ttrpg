@@ -4825,7 +4825,9 @@ def approached(w: World, a: Act) -> Optional[str]:
 
 
 def stand_together(w: World, a: str, b: str) -> bool:
-    """v17 M.D3: do two living persons stand in one settlement?"""
+    """v17 M.D3: do two living persons stand in one settlement? One who died earlier in the stretch, with a meeting still before him, does not."""
+    if a not in w.persons or b not in w.persons:
+        return False
     at = home_settlement(w, a)
     return at is not None and at == home_settlement(w, b)
 
