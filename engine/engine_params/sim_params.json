@@ -3656,6 +3656,17 @@
       "citation_grade": null
     },
     {
+      "key": "engine.season.settings.dearth_store_seasons",
+      "name": "dearth_store_seasons",
+      "value": 2,
+      "kind": "scalar",
+      "module": "engine.season.settings",
+      "file": "engine/season/data/fixtures.py",
+      "note": "`H-2276`, swept 0 (control) / 1 / 2 (SHIPPED) / 4",
+      "citation": null,
+      "citation_grade": null
+    },
+    {
       "key": "engine.season.settings.season_factor",
       "name": "season_factor",
       "value": 1.0,
