@@ -37,6 +37,8 @@ Jordan, verbatim, answering four numbered questions: "1 sure / 2 not yet. leave 
 
 [ASSUMPTION: "leave to coordinating session" means the plan is not adopted and the coordinating session decides when it is.]
 
+Also the same day, in the same answer: asked whether the part that reads era, regime, strife, arc and story should be built in the next plan's first stage instead of near the end (recommended: yes, once its design is done), Jordan said "yes".
+
 ## 0. Verdict
 
 **The idea is sound in its three kinds of act and unsound in one step: the reconciliation phase.**
