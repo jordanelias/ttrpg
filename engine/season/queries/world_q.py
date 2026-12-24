@@ -4786,6 +4786,16 @@ def approached(w: World, a: Act) -> Optional[str]:
     return None if any(t.kind == DETAIN_KIND and t.live and t.object in seats for t in w.persons[who].tenures) else who
 
 
+def callers_heard(w: World, pid: str) -> int:
+    """v17 M.D4 (R3): HOW MANY CALLERS `pid` HEARS IN ONE DAY: the most any office they hold allows, by the kind of rung it sits at (`Fixtures callers_heard_at`); one, with no such office,
+    and one in custody, which suspends a holder's every seat (A-23)."""
+    if in_custody(w.persons[pid].tenures):
+        return 1
+    at = w.fixtures.get("callers_heard_at")
+    seats = (w.offices[t.object] for t in w.persons[pid].tenures if t.kind == "hold" and t.live and t.object in w.offices)
+    return max((at.get(w.rungs[o.rung].kind, 1) for o in seats if o.rung in w.rungs), default=1)
+
+
 def stand_together(w: World, a: str, b: str) -> bool:
     """v17 M.D3: do two living persons stand in one settlement? One who died earlier in the stretch, with a meeting still before him, does not."""
     if a not in w.persons or b not in w.persons:
