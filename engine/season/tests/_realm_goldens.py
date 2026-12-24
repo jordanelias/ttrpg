@@ -100,45 +100,42 @@ close recorded from the same tree. `ARM_OFF` at seed 2 is not read: `task_draw_a
 `5387700b` against its parent `9aa16d6b`, seed 0, four seasons, `PYTHONHASHSEED=0`, python 3.13, hash `9cdfa307..` -> `efa38b35..`, acts resolved 1755 -> 1788; the other movers since B52.01 (`f8825891`) were not read alone.
 
 ARM_OFF AT SEED 2, RECORDED AT S-R07'S CLOSE on `main` at `2311ae7a` (#757 laid a body wider than the field deeper, so `task_draw_arm: off` at seed 2 no longer raises, H-1182/H-1525), python 3.11, `PYTHONHASHSEED=0`, one world per process: the two values replace the pre-B52.01 pair, which no run had read since.
-RE-PINNED WHERE AN ACCOUNT STOPS EMITTING THE ARMY KIND (every `SHIPPED`, `CENSUS`, `ARM_OFF` and `ONE_INTERACTION_SEASON_1` value; `BUILD` unmoved): the one mover is `loop/effects_information.py::_eff_create_record`,
-whose account mint now passes `earns="record.created"`; before, every account also logged `record.taken_up` (seed 0, one season: log 7418 -> 7320, acts 259 -> 258). That line alone, applied to `806545a96`, reds the
-hash pins that pass there. Read at `PYTHONHASHSEED=0`, python 3.11, one world per process.
 """
 
 BUILD = {0: "3f30ee6e7134d2ef2daf7588464b81bd"}                      # build_realm(seed), unplayed
 
-SHIPPED = {(0, 1): "a0d18e425ce8b075fc81cc46eb3613db",
-           (0, 2): "69fc666fe28470cea80d9942acc4cc95",
-           (1, 1): "90902383daee2fe490c5318480271e9f",
-           (1, 2): "796a749b108575c6fe0dae8692903216",
-           (2, 1): "c9e9d4039b702e3070f1fa284297dce4",
-           (2, 2): "68c2fba2ae1c39933cc956d1e3234e4a"}    # B52.01 re-record (python 3.11, `PYTHONHASHSEED=0`); the earlier values are in `git log`
+SHIPPED = {(0, 1): "1393a0a607cfd7f589b799d580e7a2fb",
+           (0, 2): "3650d46f67ddfb785ff89a4047169509",
+           (1, 1): "7e55e668464407bb5a2a573acea33724",
+           (1, 2): "77a0c0555e511fe2a609301136fc06c3",
+           (2, 1): "b4ba83b832eb4b925abc4df133de3252",
+           (2, 2): "4e1a40202e63ae91e4bebaefcee628cb"}    # B52.01 re-record (python 3.11, `PYTHONHASHSEED=0`); the earlier values are in `git log`
 
 #: What the run leaves, beside its hash: `acts` is `populated.run`'s act count, `log` the
 #: length of the world's Event log, `census` the sha256 of `populated.run`'s return value as sorted
 #: JSON (the census plus `acts`, `actors`, `act_subjects` and `claim_sources`).
 CENSUS = {
-    (0, 1): dict(acts=258, log=7320,
-                 census="6dbebf6e7c366a48b771dcaa55502b0609125585cea51889d90be2e9b19c3a2c"),
-    (0, 2): dict(acts=471, log=14425,
-                 census="5597ff8696cfd50a08f9d540f56f46e2a6cf2ccbbe194237d421e9923a4fda5e"),
-    (1, 1): dict(acts=261, log=5477,
-                 census="a844c70404d92ddb8967c3b34e81fb1538e6e3d3dc78ea4832c64b0bf90c2b88"),
-    (1, 2): dict(acts=497, log=11979,
-                 census="d28f9bf2997e9dc63a27000b7d8b6e0a692bc182c2ee3abc6c545971d267db85"),
-    (2, 1): dict(acts=252, log=6347,
-                 census="f51fd3c93e4dca82037aeb1012b00bd6478597d5278d47db4904465062a0919d"),
-    (2, 2): dict(acts=484, log=13399,
-                 census="4aa45f08da38e7137bc4189332f278aeb2d1eb43fb4c9c3502e61e23b9c401e4"),
+    (0, 1): dict(acts=259, log=7418,
+                 census="01a97f77c8613f227dd563bbbba9e5db72b18a17f04d72ff87a3019131eba431"),
+    (0, 2): dict(acts=475, log=14541,
+                 census="8c7d669b7cd73341ef56a896e9503f53d8f98a0cb3b9128e4b4d7213c9fae07d"),
+    (1, 1): dict(acts=259, log=5543,
+                 census="f5308b2aa21a131337ab1b84d0f4e9ac2083957e4e7a2a30559b7bdce88a95ca"),
+    (1, 2): dict(acts=499, log=12103,
+                 census="8046c9faa5ec3dccbd212ef259822a1705696910bd3e3ce7977260c9ac14cd82"),
+    (2, 1): dict(acts=252, log=6422,
+                 census="fdf74c744d7f2417c6051683b15f796e360cc1c4afb2ad150ad83028ab3eb768"),
+    (2, 2): dict(acts=484, log=13510,
+                 census="eab10e08c1896751c4abfb64df99b924537b84bca092d1c8e72bad9b35760aa8"),
 }
 
 #: The world with `task_draw_arm: off` (`test_task_draw.py`), per (seed, seasons): the arm-off realm, a stored realm pin beside `SHIPPED`.
-ARM_OFF = {(0, 1): "1d4f0d53c2837c22c4047df29b19d8a8",
-           (0, 2): "b2fc2ad5282bf74340ccc5443d7d9a46",
-           (1, 1): "3c04a33e1ad11a592f37d45f5299f748",
-           (1, 2): "976e2324f561679fc26cc905e89a9ec5",
-           (2, 1): "7acc246883ad8dd12331316d4cf28cf9",
-           (2, 2): "c30dcf692852bf70363b2d8f8e88427b"}
+ARM_OFF = {(0, 1): "3c126b4e90205fb4e3d8650cb1429288",
+           (0, 2): "8100624897cd3178f39b163ae2808ad0",
+           (1, 1): "bed48b7449439d7fcb08571b909a64f9",
+           (1, 2): "460d22eccdca42156d38551cdc07d30e",
+           (2, 1): "e8b1822d3615360dc6499764ad46565b",
+           (2, 2): "6c4a92c0bb21ce3cb620b2245b058b88"}
 
 #: `build_realm(0, fixtures=DEFAULT_FIXTURES.sweep("interactions_per_scene", 1))` after one season (`test_scene_sequence.py`), `PYTHONHASHSEED=0`.
-ONE_INTERACTION_SEASON_1 = "4ac21f2d621a537366592d39a1748f6a"
+ONE_INTERACTION_SEASON_1 = "39576a4d35db1c4e973ae7c0d101d0bb"
