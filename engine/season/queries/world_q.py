@@ -5842,7 +5842,8 @@ def writs_addressed(w: World, p: Person, held: bool = False) -> tuple:
         if seat is not None and commands(w, getattr(_creating_act(w, rec.id), "actor", None), seat, p.id):
             out.add(rec.id)
     answered = answered_writs(p)
-    return tuple(sorted(rid for rid in out - answered if not is_spent(w.records[rid])))
+    # ED-FA-0059: nor a lapsed one -- `comply` and `evade / defy` ask `stage_open`, so it could never be answered and would be offered for ever.
+    return tuple(sorted(rid for rid in out - answered if not is_spent(w.records[rid]) and (not w.records[rid].stages or a_stage_unmatured(w, w.records[rid]))))
 
 
 #: B28.02 (S1-B §1): THE KINDS A TENDER OF A DOCUMENT IS WITNESSED AS -- every kind the `rosters.yaml: delivery_sourced` rows emit at any band (`give`: the hold taken,

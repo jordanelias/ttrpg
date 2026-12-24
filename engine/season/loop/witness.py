@@ -52,7 +52,7 @@ from ..epistemic import (CHANNEL_PREDICATES, RUNG_EXISTS, SEEN_PREDICATE, found_
                          claim_subjects, deposit_anchor, deposit_holder_on, held_claim_ids, hold_holder_news, holds_trail, live_channels,
                          connects, non_anchor_subjects, notice, notice_on, observers_for, seen_showing, seen_subject, shown_terms)
 from ..queries import cache, world_q
-from ..queries.person_q import COMPLIANCE_WITHHELD, HELD_BY_PREDICATE, LedgerReader, addressed_to, addressees_of, conflict, content_value, ledger_weigh, lossy_copy, refracted_confidence   # `content_value`: moved to person_q at B11.71, still importable from here
+from ..queries.person_q import COMPLIANCE_WITHHELD, WRIT_ANSWERED_KINDS, HELD_BY_PREDICATE, LedgerReader, addressed_to, addressees_of, conflict, content_value, ledger_weigh, lossy_copy, refracted_confidence   # `content_value`: moved to person_q at B11.71, still importable from here
 from ..queries.world_q import hold_force
 from ..state.attribution import event_by_id, actor_of, anchor_of, causing_act
 from ..state.carriers import Claim, Event, Said
@@ -847,6 +847,8 @@ def witness(self, token: Token, events: list[Event]) -> int:
                 verb = made_by.get(rec.id)
                 if rec.kind not in READ_TO_ADDRESSEE or verb not in READ_TO_ADDRESSEE[rec.kind] or VERB_TABLE[verb].with_operands():
                     continue
+                if w.first_event_naming(rec.id).id != e.id:      # ED-FA-0059: the MAKING is delivered; a later hand-over reaches him only if he is there
+                    continue
                 for aid in addressees_of(rec.subject_matter):
                     if aid in w.persons and (aid, e.id) not in admitted:
                         admitted.add((aid, e.id))
@@ -1022,7 +1024,7 @@ def witness(self, token: Token, events: list[Event]) -> int:
         if masked:
             subjects = non_anchor_subjects(subjects, anchor_of(w, e))
         for n, subj in enumerate(subjects):
-            if ungraded and _holds_live(w, p, subj, e.kind, True):
+            if ungraded and e.kind not in WRIT_ANSWERED_KINDS and _holds_live(w, p, subj, e.kind, True):      # ED-FA-0059: his own answer is kept though he saw another's
                 continue
             cid = (e.id if via_knot and n == 0
                    else H(w.world_seed, w.tick, pid, f"claim:{e.id}:{n}"))

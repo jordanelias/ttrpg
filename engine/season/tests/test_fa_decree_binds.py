@@ -488,3 +488,42 @@ def test_a_lapsed_order_cannot_be_defied():
     with answers_at():
         out = _resolve(w, d, Act(id="fa_late", actor=OTHER, verb=DEFY, payload={"subject": rec.id}))
     assert [e.kind for e in out] == ["compliance.impossible"], [e.kind for e in out]
+
+
+def test_a_lapsed_order_is_no_longer_offered():
+    w, d = _world()
+    rec = _issue(w, d)
+    assert rec.id in world_q.writs_addressed(w, w.persons[OTHER])
+    _mature_all(w, d, rec)
+    assert world_q.writs_addressed(w, w.persons[OTHER]) == ()
+
+
+def test_handing_on_a_warrant_tells_its_addressee_nothing(monkeypatch):
+    """Delivery is of a newly MADE paper: a later hand-over reaches the addressee only if he stands there."""
+    w, d = _world()
+    w.persons[DUKE].ledger.append(Claim("c_fa59_case2", DUKE, ACCUSED, "exists:Person", 1, 0, "firsthand", 100, "own"))
+    _fold_and_witness(w, d, Act(id="fa_oc2", actor=DUKE, verb="open_case", via=SEAT, payload={"subject": ACCUSED}), "case.opened")
+    cite = w.records["cite:fa_oc2"]
+    w.tick += 1
+    drawn = SeasonDriver._contest
+    monkeypatch.setattr(SeasonDriver, "_contest", lambda self, w, token, a, contests, depth, host=None:
+                        self._fold(w, token, a, Resolution("Success", {})) if a.verb == "give" else drawn(self, w, token, a, contests, depth, host))
+    out = _resolve(w, d, Act(id="fa_gv", actor=DUKE, verb="give", payload={"subject": cite.id, "from": DUKE, "to": OTHER}))
+    assert "record.given" in [e.kind for e in out], [e.kind for e in out]
+    d.witness(mint_token(w, WriteClass.INTERIOR), out)
+    assert not _witnessed(w, ACCUSED, cite, "record.given")
+
+
+def test_each_of_two_addressees_answers_once():
+    w, d = _world()
+    rec = _issue(w, d)
+    rec.subject_matter = {**rec.subject_matter, "to": [OTHER, "p_low"]}
+    for n, pid in enumerate((OTHER, "p_low")):
+        w.persons[pid].ledger.append(Claim(f"c_two{n}", pid, rec.id, f"{_CONTENT}:{rec.kind}", WIT.content_value(rec.subject_matter), 0, "told_by", 100, "own"))
+    for pid, key in ((OTHER, "two_a"), ("p_low", "two_b")):
+        with answers_at():
+            out = _resolve(w, d, Act(id=key, actor=pid, verb=DEFY, payload={"subject": rec.id}))
+        d.witness(mint_token(w, WriteClass.INTERIOR), out)
+    with answers_at():
+        again = _resolve(w, d, Act(id="two_c", actor="p_low", verb=DEFY, payload={"subject": rec.id}))
+    assert [e.kind for e in again] == ["compliance.impossible"], [e.kind for e in again]
