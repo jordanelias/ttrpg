@@ -353,7 +353,7 @@ def _settle_approaches(self, scenes: dict, spread: dict, deciders: dict, promise
     for pid, days in after.items():
         after[pid] = days - taken[pid]
         taken[pid] |= days
-    callers: dict = {}                      # whom each hears already on a day promised
+    callers = {(who, (w.tick, day)): n for (who, day), n in self._heard.items()}      # how many each hears already, on a day given or promised
     for b in w.booked:
         for day in span((b["season"], b["day"]), b["days"]):
             if (w.tick, leaves.get(b["asked"], last)) < day <= (w.tick, last):
@@ -366,8 +366,12 @@ def _settle_approaches(self, scenes: dict, spread: dict, deciders: dict, promise
         if said == LATER:
             for pid in (r.asker, r.asked):
                 promised.setdefault(pid, set()).update(span(when, len(r.days)))
+        elif said == YES and not r.many:
+            for day in r.days if when[1] == r.days[0] else range(when[1], when[1] + len(r.days)):
+                self._heard[r.asked, day] = self._heard.get((r.asked, day), 0) + 1
     for pid, days in taken.items():
-        self._busy[pid] = {day for season, day in days - after.get(pid, set()) - promised.get(pid, set()) if season == w.tick}
+        booked = {day for day in promised.get(pid, ()) if (pid, day[1]) not in self._heard}        # a day somebody has been given besides is theirs whatever becomes of the promise
+        self._busy[pid] = {day for season, day in days - after.get(pid, set()) - booked if season == w.tick}
     for r in requests:
         sc, (said, when) = scenes[r.scene], settled[r.scene]
         sc.asked = Asked(r.asked, said, when, len(r.days), world_q.home_settlement(w, r.asker), tuple(sc.acts) if said == LATER else ())

@@ -58,6 +58,22 @@ def test_the_number_is_the_highest_offices_and_an_office_on_no_rung_hears_one():
         assert callers_heard(w, "p_mid") == n
 
 
+def test_a_long_meeting_leaves_its_later_days_open_to_others_in_the_next_stretch():
+    w = _town()
+    def plan(pid, lap):
+        if (pid, lap) == ("p_low", 0):
+            return [*(Act(f"a_own_{n}", pid, "survey", payload={"subject": f"x_{n}"}) for n in range(17)), Act("a_cov", pid, "covenant", payload={"subject": "S", "to": DUKE})]
+        return [Act("a_late", pid, "tie", payload={"subject": DUKE, "to": DUKE})] if (pid, lap) == ("p_mid", 1) else []
+    Run(w, plan, lambda pid, act: YES).season()
+    assert [(a.verb, a.day) for a in w.acts if a.verb != "survey"] == [("covenant", 18), ("tie", 19)], "day 18 to day 20, and the duke hears four"
+
+
+def test_custody_leaves_him_one():
+    w = P.tiny_world()
+    w.add_tenure(Tenure("t_cell", DUKE, "off_dicastery", "detain", since=0))
+    assert callers_heard(w, DUKE) == 1
+
+
 def test_a_day_of_his_own_is_not_a_day_for_callers_and_a_full_stretch_puts_them_off_together():
     own = {(0, day) for day in range(1, 19)}
     asks = [Request(f"s{n}", f"p{n}", "duke", (3,), YES, hears=2) for n in range(3)]

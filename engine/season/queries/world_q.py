@@ -4787,7 +4787,10 @@ def approached(w: World, a: Act) -> Optional[str]:
 
 
 def callers_heard(w: World, pid: str) -> int:
-    """v17 M.D4 (R3): HOW MANY CALLERS `pid` HEARS IN ONE DAY: the most any office they hold allows, by the kind of rung it sits at (`Fixtures callers_heard_at`); one, with no such office."""
+    """v17 M.D4 (R3): HOW MANY CALLERS `pid` HEARS IN ONE DAY: the most any office they hold allows, by the kind of rung it sits at (`Fixtures callers_heard_at`); one, with no such office,
+    and one in custody, which suspends a holder's every seat (A-23)."""
+    if in_custody(w.persons[pid].tenures):
+        return 1
     at = w.fixtures.get("callers_heard_at")
     seats = (w.offices[t.object] for t in w.persons[pid].tenures if t.kind == "hold" and t.live and t.object in w.offices)
     return max((at.get(w.rungs[o.rung].kind, 1) for o in seats if o.rung in w.rungs), default=1)
