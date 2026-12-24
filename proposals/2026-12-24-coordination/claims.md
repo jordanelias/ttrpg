@@ -64,3 +64,6 @@ Open, from the knowledge repair: a natural mend at MATTER (`body.changed`, no ac
 Tell on merge: ORDERS (01Ub36iPYqt1jrtQPtDdAaRk) when L6 reaches main (ORDERS/2 built at claude/orders-2 f3ac41d3).
 
 Merged: ORDERS/1, PR 790 at 61f4c555d. Owed by whoever next edits `queries/world_q.py` near line 10653: its comment still says a revocation's ban earns `tenure.closed`.
+
+Merged: NEWS/1, PR 786 at 4d8c318e1. Item 4 (harder forgeries) has no effect: the obstacle cap hides it. PINS owes two stored results it moved: `test_claim_fade_as_read.py::test_season_one_log_holds_no_fade_events`, `test_strife_credit.py::test_the_realm_reaches_commensurate_at_the_value_given_and_never_at_the_control`, and `test_task_draw.py::test_task_draw_arm_off_reproduces_the_pinned_hash`.
+Sent back: PRs 787, 788, 789 (NEWS/2, /3, /5) over two behaviour tests.
