@@ -10401,10 +10401,12 @@ def _occupation_opens(e, a, rd: _StrifeReading) -> Optional[Opening]:
         return None
     rung = a.payload["subject"]
     holder, mine = _holder_before_taking(rd, rung), faction_of(rd.w, a.actor)
-    if holder is None or mine is None or holder == mine or rd.memo.get("occupying", {}).get(a.actor) == rung:
+    occ = rd.memo.setdefault("occupying", {})          # commander -> the matter they stand in, `(faction, rung)`
+    if holder is None or mine is None or holder == mine or occ.get(a.actor, (None, None))[1] == rung:
         return None                                          # a repeat arrival at the rung he already stands on opens nothing: the one closing would leave it standing
-    rd.memo.setdefault("occupying", {})[a.actor] = rung
-    return Opening(_occupation_matter(a.actor, rung), rung, (mine, holder))
+    stood = (mine, rung) in occ.values()
+    occ[a.actor] = (mine, rung)
+    return None if stood else Opening(_occupation_matter(mine, rung), rung, (mine, holder))
 
 
 def _holder_before_taking(rd: _StrifeReading, rung: str) -> Optional[str]:
@@ -10425,19 +10427,21 @@ def _holder_before_taking(rd: _StrifeReading, rung: str) -> Optional[str]:
     return holder_faction_of(rd.w, rung)
 
 
-def _occupation_matter(who: str, rung: str) -> str:
-    return f"{who}@{rung}"
+def _occupation_matter(faction: str, rung: str) -> str:
+    return f"{faction}@{rung}"
 
 
 def _occupation_closes(e, a, rd: _StrifeReading) -> tuple:
-    """`occupation` closes when the occupier leaves (his army arrives at another rung) or a `rung.seized` names the rung he stands on."""
+    """`occupation` closes when its last commander leaves (their army arrives at another rung) or a `rung.seized` names the rung. It is ONE matter per
+    faction and rung, however many of that faction's commanders stand there."""
     occ = rd.memo.setdefault("occupying", {})
-    if e.kind == ARMY_ARRIVED_KIND and a is not None and isinstance(a.payload, dict) and occ.get(a.actor) not in (None, a.payload.get("subject")):
-        return (_occupation_matter(a.actor, occ.pop(a.actor)),)
+    if e.kind == ARMY_ARRIVED_KIND and a is not None and isinstance(a.payload, dict) and a.actor in occ and occ[a.actor][1] != a.payload.get("subject"):
+        left = occ.pop(a.actor)
+        return () if left in occ.values() else (_occupation_matter(*left),)
     if e.kind == SEIZED_KIND:
         named = {c.subject for c in e.changes} | ({a.payload.get("subject")} if a is not None and isinstance(a.payload, dict) else set())
-        gone = [who for who, r in occ.items() if r in named]
-        return tuple(_occupation_matter(who, occ.pop(who)) for who in gone)
+        gone = [who for who, (_, rung) in occ.items() if rung in named]
+        return tuple(sorted({_occupation_matter(*occ.pop(who)) for who in gone}))
     return ()
 
 

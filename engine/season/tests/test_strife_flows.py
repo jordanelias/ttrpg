@@ -1453,11 +1453,26 @@ def test_troubles_names_the_matter_of_a_contest_and_of_an_occupation():
     w.acts.append(Act(id="a_arr2", actor="p_mid", verb="march", payload={"subject": "D"}))
     w.log.append(Event("e_arr2", "army.arrived", [P.apparatus_receipt(w, "D", "set", "Event", "exists")], ["a_arr2"], 4))
     before = W.holder_faction_of(w, "D")
-    seized = _seize(w, "D", "p_other", 5)                                            # one seizure ends both, each on its own row
+    seized = _seize(w, "D", "p_other", 5)                                            # one seizure ends it for both commanders
     occupations = [t for t in W.troubles(w) if t.kind == "occupation"]
-    assert [(t.opened, t.closed) for t in occupations] == [("e_arr", seized), ("e_arr2", seized)]
+    assert [(t.opened, t.closed) for t in occupations] == [("e_arr", seized)]          # two commanders of one faction: one matter
     assert {t.sides for t in occupations} == {(W.faction_of(w, "p_other"), before)}  # against the holder as they stood, not today's
     assert W.holder_faction_of(w, "D") != before                                     # control: the rung did change hands
+
+
+def test_two_commanders_of_one_faction_in_one_town_are_one_occupation_until_the_last_leaves():
+    w = _crowned()
+    def march(eid, who, to, tick):
+        w.acts.append(Act(id=f"a_{eid}", actor=who, verb="march", payload={"subject": to}))
+        w.log.append(Event(eid, "army.arrived", [P.apparatus_receipt(w, to, "set", "Event", "exists")], [f"a_{eid}"], tick))
+    for who in ("p_other", "p_mid"):
+        w.add_tenure(Tenure(f"t_haf_{who}", who, "fac_hafenmark", "commit", 0))
+    march("m1", "p_other", "D", 2)
+    march("m2", "p_mid", "D", 2)
+    march("m3", "p_other", "S3", 3)                                                   # one commander leaves: it stands on
+    assert [(t.opened, t.closed) for t in W.troubles(w) if t.place == "D"] == [("m1", None)]
+    march("m4", "p_mid", "S3", 4)
+    assert [(t.opened, t.closed) for t in W.troubles(w) if t.place == "D"] == [("m1", "m4")]
 
 
 def test_the_span_report_reads_each_war_off_troubles_with_its_own_opening_and_closing():
