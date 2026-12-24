@@ -1094,16 +1094,13 @@ def seed_content(w: World, seat_rows, anchors: dict, partial: bool = False) -> l
             w.add_tenure(Tenure(f"t_{rid}_hold", holder, rid, "hold", 0))
     founded = sorted(SEAT_FOUNDING_KINDS)[0]
     vacant = sorted(r["id"] for r in seat_rows if r["holder"] is None and r["id"] in w.offices)
-    holds = sorted((t.subject, t.object) for t in w.tenures if t.kind == "hold" and t.live and t.object in w.offices and t.subject in w.persons)
+    held = {pid: {t.object for t in w.seat_holds(pid)} for pid in sorted(w.persons)} if vacant else {}
     for seat in vacant:
         off = w.offices[seat]
-        titles: dict = {}
-        for who, via in holds:
-            titles.setdefault(who, set()).add(via)
-        # the seats above it (`purview_reaches`, `may_fill`'s own walk) and whoever may claim it by a title they hold (`may_claim`)
-        above = {who for who, via in holds if via != seat and purview_reaches(w, w.offices[via], off.rung)}
-        for pid in sorted(above | {who for who, held in titles.items() if may_claim(w, who, off, held)}):
-            tell(pid, f"c_vacant_{pid}_{seat}", seat, founded, 1)
+        for pid, seats in held.items():
+            # a seat above it (`purview_reaches`, `may_fill`'s own walk), or a claim to it by a title they hold (`may_claim`)
+            if any(purview_reaches(w, w.offices[v], off.rung) for v in seats) or may_claim(w, pid, off, seats):
+                tell(pid, f"c_vacant_{pid}_{seat}", seat, founded, 1)
     return written
 
 
