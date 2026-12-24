@@ -56,6 +56,10 @@ def next_opening(fx, when: tuple) -> tuple:
     return (season + 1, FIRST_DAY) if opens is None else (season, opens)
 
 
+#: v17 M.D7: the last day of what has no last day set, a siege: it stands until something lifts it (`queries/world_q.py::at_work`).
+NO_END = (1 << 40, FIRST_DAY)
+
+
 def due_day(date: dict) -> int:
     """The day of its season a `Date` falls on: `due_day`, else the season's first (a Date that names only its season)."""
     return int(date.get("due_day") or FIRST_DAY)
@@ -81,6 +85,12 @@ class Reach(NamedTuple):
     other: Optional[str] = None
     beside: bool = False
     court: int = 0               # M.D6: the day of the court it is done at, where he has promised that court its days
+    marches: bool = False       # it is an army's to somewhere else (M.D7): one of his five fights, and a road as well
+
+    @property
+    def leaves(self) -> bool:
+        """He sets out on a road, and does nothing here after it: a journey (M.D1), or a march."""
+        return self.marches or self.form == ROAD
 
 
 def take_days(day: int, held: int, days: int, form: str, beside: bool) -> tuple:

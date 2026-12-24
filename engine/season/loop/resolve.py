@@ -294,7 +294,7 @@ def _survives(self, w: "World", a: Act) -> list:
             f"act {a.id!r} ({a.verb}) names a SeatId as its actor: {str(a.actor)!r}. 04 §B.1 / AX-1 -- "
             "only a person acts; a seat enters through `Act.via`, and `Act.actor` is a PersonId.")
     p = w.persons.get(a.actor)
-    if p is not None and (p.under_way is None or p.under_way.place is not None):        # v17 M.D1: whoever is on a road does nothing there, whatever he had meant to do that day
+    if p is not None and (p.under_way is None or p.under_way.place is not None or p.under_way.act.id == a.id):        # v17 M.D1: whoever is on a road does nothing there, whatever he had meant to do that day, but fight for what he marched on when he comes up to it (M.D7)
         return []
     TRACE.decision(f"{a.actor} does not survive to act", "S27.1",
                    chose="emit `act.ineligible`; a predecessor removed the actor",

@@ -4489,8 +4489,8 @@ rosters:
       v12 B12b.04 (CP-T10-01; `09_WR_B_weather` edit 3: "`decision/` prices a `move`/`travel` candidate"): the verbs whose act is a journey over the road.
       [ASSUMPTION; medium; Jordan to correct; revert: `[move]` -- `migrate` is `move`'s journey and a settling, `verb_table.yaml`: both go by `loop/effects_migration.py::_journey`.]
     note: >-
-      THE VERBS THAT NAME A PLACE AND GO TO IT, read by `queries/world_q.py::_bound_for`: such an act takes the days of its road (v17 M.D1). `march` is not here: an army's march is not a
-      person's journey and `march_postures` own it.
+      THE VERBS THAT NAME A PLACE AND GO TO IT, read by `queries/world_q.py::_bound_for`: such an act takes the days of its road (v17 M.D1). `march` is not here: an
+      army's road is `loop/encounter.py`'s (v17 M.D7).
     values: [move, migrate]
 
   said_slants:

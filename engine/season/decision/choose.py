@@ -35,7 +35,7 @@ from typing import Any, Callable, NamedTuple, Optional
 from engine.dice_engine import fmath
 from engine.dice_engine.fmath import ltr_sum
 from ..data import goals as goals_data
-from ..data.days import LATER, MET, NO, ORDER, REPLY, ROAD, SITTING, SMALL, WORK, WROTE, YES, day_after, first_free, span, take_days
+from ..data.days import LATER, MET, NO, ORDER, REPLY, SITTING, SMALL, WORK, WROTE, YES, day_after, first_free, span, take_days
 from ..data.requires import ISSUER_SEAT_KEY
 from ..data.rosters import CHALLENGE_KIND, RUNG_KINDS, STANCE_MAX, collection_class
 from ..data.pursuits import _AXES, to_axes   # the sorted axis order: a sum over the frozenset would add in PYTHONHASHSEED's order
@@ -1458,7 +1458,7 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
         a = act(carried, r.form, None)
         days = days_taken([a], [r])
         at, free, holds = take_days(day, held, days, r.form, r.beside)
-        if days and r.form not in (WORK, ROAD) and at + days - 1 > allow.end:
+        if days and r.form != WORK and not r.leaves and at + days - 1 > allow.end:
             # An act at effort that no longer fits is done without it, as one the budget could not carry was; anything else waits.
             if need == 1:
                 continue
@@ -1482,7 +1482,7 @@ def pack_scenes(p: Person, ranked: list, allow: int, fx: "Fixtures", mint,
             ordered.add((c.verb, c.subject))
         if (together is not None or r.form == SMALL) and width > 1:
             joins[SMALL if r.form == SMALL else together] = sc
-        away = away or r.form == ROAD
+        away = away or r.leaves
     # `occasion=` IS NOT DECORATION: `choose` already holds the question, and dropping it here is what left the act with no route back to what raised it (`N3`).
     return [Scene(mint(p.id, "scene", str(n)), p.id, sc.acts, occasion=occasion, days=sc.days,
                   decided="" if decide is None else decide(sc.first),

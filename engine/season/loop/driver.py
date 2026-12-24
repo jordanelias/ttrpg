@@ -270,6 +270,7 @@ class SeasonDriver:
         self._heard: dict = {}
         # v17 M.D8: `{person: days}` he gives to others from the day being folded: what long work begun today is lengthened by (`loop/resolve.py::_hold_to`).
         self._given: dict = {}
+        self._lent: dict = {}       # `{person: {day, ...}}`, the days of this season he has given while at work, so that no day lengthens it twice
         self._why: dict = {}        # `{act id: the Events that occasioned it}` of long work that has ended (`Underway.why`, `loop/resolve.py::_occasion_ids`)
         # `(tick, day)` (the first day of the stretch he chose in) of each person's last deliberation — `questions_for`'s `since`.
         self._deliberated_at: dict = {}
@@ -394,6 +395,7 @@ class SeasonDriver:
         # `U2`: season-local. See `__init__` for why these reset and the three above it do not.
         self.lap = 0
         self._spent, self._deliberated_at, self._realised, self._busy, self._heard = {}, {}, {}, {}, {}
+        self._lent = {}
         # v17 M.D3: A PERSON'S NO IS KEPT ACROSS SEASONS: it stands until news of the matter reaches the one refused, and a season's end is no news. A rule's refusal is let go with the
         # season, as it was, since a rule may count by the season (`march`'s cap) and nobody makes news of the count starting again.
         self._refused = {pid: noes for pid, bars in self._refused.items() if (noes := {k: v for k, v in bars.items() if v[-1]})}
@@ -451,7 +453,7 @@ class SeasonDriver:
                     for pid in (sc.actor, sc.asked.who):
                         self._busy.setdefault(pid, set()).update(range(self.day, self.day + sc.days))
                 planned = todays
-                todays, ended, self._given = work_due(w, mint_token(w, WriteClass.ACTS), self.day, planned)     # v17 M.D8: long work that ends today is folded today
+                todays, ended, self._given = work_due(w, mint_token(w, WriteClass.ACTS), self.day, planned, self._lent)     # v17 M.D8: long work that ends today is folded today
                 for sid in planned.keys() - todays.keys():
                     self._give_back(planned[sid])
                 acts = ended + [a for sc in todays.values() for a in sc.acts]
@@ -505,7 +507,7 @@ class SeasonDriver:
                         self._refused.setdefault(a.actor, {})[_rk] = (subject_of(a), _other_of(a), w.tick, a.day, first, a.id in _no)
                 # v17 M.C (X2): AN ACT THE RULES TURNED AWAY IS NO MEETING AND NO WRITTEN PIECE. Its days are gone; the count comes back. A lost roll is a meeting held:
                 # its Event stands at a band. A scene comes back only where nothing in it was let through.
-                # A battle is let through when it is declared and may still be turned away when it is fought, so one refusal at no band settles it.
+                # A battle is let through when it is declared and may still be turned away when it is fought, so one refusal at no band settles it; one whose army had a road to go is turned away on a later day, and its count is spent (M.D7).
                 let_through = (_acted | _refused_acts) - _turned | {p.under_way.act.id for p in w.persons.values() if p.under_way is not None}      # what began today was let through
                 for sc in todays.values():
                     if not any(a.id in let_through for a in sc.acts):

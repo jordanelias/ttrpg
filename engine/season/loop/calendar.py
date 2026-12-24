@@ -14,7 +14,7 @@ from __future__ import annotations
 
 from dataclasses import replace
 
-from ..data.days import FIRST_DAY, MET, WORK, YES, day_after, day_from, due_day, stretch_days
+from ..data.days import FIRST_DAY, MET, NO_END, WORK, YES, day_after, day_from, due_day, stretch_days
 from ..data.matrix import Step
 from ..data.rosters import APPROACH_LAPSED
 from ..queries import world_q
@@ -37,12 +37,12 @@ def _reslot(w, item: dict, slot: dict) -> None:
 
 
 # -- LONG WORK (v17 M.D8) -- the ACTS token, at the head of each day the driver folds: `fall_due`'s departure from `04` §A.2's row for this module, and for its reason (CONVENTION) ------
-def work_due(w, token: Token, day: int, scenes: dict) -> tuple:
+def work_due(w, token: Token, day: int, scenes: dict, lent: dict) -> tuple:
     """v17 M.D8: `(the scenes of `day` that can happen, the acts of long work that ends today, {person: days he gives to others from today})`, before the day is folded.
 
     Someone at work starts nothing else, so a scene of his that cannot be done beside it is left out (a visitor made the work a day longer after he had chosen). Each day he gives to a
-    meeting, his own or a visitor's who stands in the same settlement, a fight brought to him included, makes the work that much longer (X4), however many come that day; two meetings of several days that overlap
-    are both counted. Work that no longer holds him ends with nothing left (`world_q.at_work`). Work whose last day this is, is handed over to be folded; a watch, folded on its first day, just ends."""
+    meeting, his own or a visitor's who stands in the same settlement, a fight brought to him included, makes the work that much longer (X4), however many come that day and however their
+    meetings overlap: `lent` is `{person: the days of this season he has already given}`, kept by the driver and added to here. Work that no longer holds him ends with nothing left (`world_q.at_work`). Work whose last day this is, is handed over to be folded; a watch, folded on its first day, just ends."""
     w.step, w.frozen = Step.RESOLVE, False
     w.discard_caches()
     w._last_watch.clear()
@@ -51,7 +51,8 @@ def work_due(w, token: Token, day: int, scenes: dict) -> tuple:
         if p.under_way is None or p.under_way.place is None:        # a journey (M.D1) is held in no place
             continue
         if (u := world_q.at_work(w, p)) is not None:
-            held[p.id] = u
+            if u.until != NO_END:           # a siege (M.D7) bars its commander from nothing, and no visit moves an end it has not
+                held[p.id] = u
         else:
             set_under_way(w, token, p, replace(p.under_way, until=min(p.under_way.until, (w.tick, day - 1))))
             set_under_way(w, token, p, None)
@@ -64,14 +65,17 @@ def work_due(w, token: Token, day: int, scenes: dict) -> tuple:
             reach = world_q.reach_query(w, w.persons[sc.actor], {})
             if not all(reach(a.verb, a.payload, a.via).beside for a in sc.acts):
                 continue
-            given[sc.actor] = max(given.get(sc.actor, 0), sc.days)
+            given.setdefault(sc.actor, set()).update(range(day, day + sc.days))
         kept[sid] = sc
         # Whoever gave him the day is counted with him: one who was asked and said yes, or one a fight is brought to, who is not asked.
         others = [] if sc.actor not in w.persons else ([sc.asked.who] if sc.asked.said == YES else []) if sc.asked is not None else [        # a visitor who died before the day gives nobody one
             world_q.other_party(w, a.verb, a.payload) for a in sc.acts if a.form == MET]
         for other in others:
             if (other in held or other in begins) and other != sc.actor and other in w.persons and world_q.stand_together(w, sc.actor, other):
-                given[other] = max(given.get(other, 0), sc.days)
+                given.setdefault(other, set()).update(range(day, day + sc.days))
+    for pid, days in given.items():
+        given[pid] = len(days - lent.setdefault(pid, set()))
+        lent[pid] |= days
     ends = []
     for pid, u in held.items():
         p = w.persons[pid]
@@ -225,7 +229,7 @@ def arrivals(self, token: Token) -> list[Event]:
         change = turning_back(w, p.id)
         spent = self.day + 1                    # turned back: today is gone too
         if change is None:
-            if u.until > now:
+            if u.until > now or world_q.marching(p) is not None:         # an army that has come up is fought for its place, and not let in (M.D7, `loop/encounter.py`)
                 continue
             change, spent = arrival(w, p.id), self.day
         if not out:

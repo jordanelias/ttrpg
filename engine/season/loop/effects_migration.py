@@ -5,7 +5,7 @@ Holds the presence/residence pair:
 alone below them (he lodges), and `reside` alone for a man already standing in the destination.
 v17 M.D1: A JOURNEY TAKES THE DAYS OF ITS ROAD. `_set_out` closes the traveller's live `contain` edge and writes `Person.under_way`; while it stands he is in no
 place. `arrival` and `turning_back` are how it ends, and `loop/calendar.py::arrivals` asks both. `_relocate` re-homes at once: an arrival, a journey inside one
-settlement, and `loop/effects_combat.py::_eff_march`, once per claimant it moves (an army takes no road until M.D7). See `effects_shared.py`
+settlement, and `loop/effects_combat.py::_eff_march`, once per claimant it moves (an army has come up its road by then, `loop/encounter.py`). See `effects_shared.py`
 for `effect_for`, `_operand` and the shared §10-ladder refusal `_decline_ascent`.
 """
 
