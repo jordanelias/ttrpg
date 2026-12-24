@@ -3,7 +3,7 @@ this says on what day the one a letter was for learns of it.
 
 What is written reaches its addressee at a rider's pace (`Fixtures days_per_leg_rider`), counted from where the writer stood on the day of writing to where the addressee stood then, or, for
 one on a road, to where he is going. Until that day it is a `Letter` in `World.under_way`. What travels: an act done in writing (`Act.form`, `data/days.py::LETTERS`), to the person it was sent
-to (`Act.sent_to`) and to each person its document names; a proclaimed document (`witness.proclaimed`), to the people of each settlement; and the answer to a writ, back to its giver. Whoever stood
+to (`Act.sent_to`), to each person its document names, and to each a court's caller calls (M.D6); a proclaimed document (`witness.proclaimed`), to the people of each settlement; and the answer to a writ, back to its giver. Whoever stood
 in the room, the writer among them, learns of it that day, and every other channel keeps the reach it has."""
 
 from __future__ import annotations
@@ -60,17 +60,18 @@ def send(self, token, fan: list, missed: list, papers: dict, channel: str) -> li
             continue
         to = {aid for rec, _p in docs for aid in addressees_of(rec.subject_matter)} | {world_q.maker_of(w, subject_of(act)) if answers else act.sent_to}
         then = w.places_on(e) or {}                             # one who has died since was alive to be written to
-        about[e.id] = act, {aid for aid in to if aid in w.persons or aid in then} - {act.actor}, any(p for _rec, p in docs)
+        summons = {pid for c in e.changes for pid in w.dates.get(c.subject, {}).get("called", ())}         # M.D6: a court's, one letter to everyone it calls
+        about[e.id] = act, {aid for aid in to | summons if aid in w.persons or aid in then} - {act.actor}, any(p for _rec, p in docs), summons
     admitted = {(pid, e.id) for pid, e, _ch in fan}
     for e in {e.id: e for _p, e, _c in fan}.values():           # whoever a proclaimed document names is served by name, wherever he is; and a letter is sent though its reader dies before it comes
         if about[e.id] is not None:
-            fan = fan + [(aid, e, channel) for aid in sorted(about[e.id][1]) if (aid, e.id) not in admitted and (about[e.id][2] or aid not in w.persons)]
+            fan = fan + [(aid, e, channel) for aid in sorted(about[e.id][1]) if (aid, e.id) not in admitted and (about[e.id][2] or aid in about[e.id][3] or aid not in w.persons)]
     here = []
     for pid, e, ch, saw in [(*x, True) for x in fan] + [(*x, False) for x in missed if x[2] == BY_NEWS and about[x[1].id] is not None and x[0] not in about[x[1].id][1]]:
         if about[e.id] is None or ch in IN_THE_ROOM:
             here.append((pid, e, ch))
             continue
-        act, to, public = about[e.id]
+        act, to, public, _summons = about[e.id]
         if pid not in to and not (public and ch == BY_NEWS):
             here.append((pid, e, ch))
             continue
