@@ -9772,7 +9772,7 @@ rows:
     grade:     "assumption"
     default:   "withdraw -- SHIPPED: each routed defender who is not removed goes to the nearest rung his faction holds above the field, and one negative row toward his own faction eases off each winner. off is the control: the field as B20.13 left it. Revert: `off`."
     site:      "Fixtures field_aftermath, read by `loop/effects_combat.py::_eff_march`"
-    sweep:     [off, withdraw]
+    sweep:     ["off", withdraw]
     unblocks:  "none: a row for a setting already built"
     cite:      "`engine/season/tests/test_march.py` (the `field_aftermath: off` control)"
     source:    "B20.14 (`04_MB_playable_field_scenario.md`); rowed by INST-4, workplan v17 part 5 §6"
@@ -9796,9 +9796,9 @@ rows:
     kind:      "NUMBER"
     owner:     "`queries/world_q.py`, the `site_band` branch of the endings reader"
     grade:     "assumption"
-    default:   "1.0 -- SHIPPED: the unscaled count. [CALIBRATE: pool scale and per-Site obstacle, joint calibration, OWED §B]. Revert: none, no roster row reads it."
+    default:   "1.0 -- SHIPPED: the unscaled count. [CALIBRATE: pool scale and per-Site obstacle, joint calibration, OWED §B]. Revert: none, no roster row reads it. No sweep points are stated; they are owed with that calibration."
     site:      "Fixtures site_band_pool_scale, read by the `site_band` branch of the endings reader in `engine/season/queries/world_q.py`; no shipped row reaches it"
-    sweep:     "owed with the per-Site obstacle's joint calibration; `data/fixtures.py` states no sweep points"
+    sweep:     []
     unblocks:  "none: a row for a setting already built"
     cite:      "[ASSUMPTION; medium; Jordan to correct], as `data/fixtures.py` states it"
     source:    "B12b.05 (`09_WR_B_weather_with_memory_and_the_year` edit 4); rowed by INST-4, workplan v17 part 5 §6"
