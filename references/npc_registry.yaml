@@ -148,7 +148,11 @@ characters:
         - {conviction: happiness, weight: 0.02}
         - {conviction: family, weight: 0.05}
         - {conviction: love, weight: 0.03}
-    goals: ["Serve Varfell intelligence", "Privately sympathize with Restoration Movement"]
+    goals: ["Serve Varfell without harming the Restoration's communities"]  # PEO-1: npc_roster_v30 §2, §14; npc_behavior_v30 §2.10; [ASSUMPTION; Jordan to correct: wording]
+    beliefs: ["The southern Einhir near the western fjords are my own people", "Knowledge ought to serve the community and not the collector"]  # PEO-1: npc_roster_v30 §2, §14; npc_behavior_v30 §2.10; [ASSUMPTION; Jordan to correct: wording]
+    resonant_style: Evidence  # PEO-1: npc_behavior_v30 primary/default resonant style [ASSUMPTION; Jordan to correct]
+    relations:  # PEO-1: npc_roster_v30 §2, §14; npc_behavior_v30 §2.10; [ASSUMPTION; Jordan to correct: wording]
+      - {to: NPC-052, ground: service, valence: 1, weight: 3}
     affiliations:  # ED-IN-0293: Varfell operative; sympathizes with Restoration Movement: einhir_restoration 4 + justice/liberty/community (the RM reformist profile) carry it; "knowledge must serve the community", cannot target RM (extract :467); thread-sensitive
       solmund_orthodoxy: 1
       thread_truth: 2
@@ -1241,12 +1245,16 @@ characters:
         - {conviction: family, weight: 0.02}
         - {conviction: love, weight: 0.02}
         - {conviction: stewardship, weight: 0.04}
-    goals: ["Sovereign Authority Doctrine", "Constitutional framework supersedes Church jurisdiction", "Hafenmark parliamentary sovereignty"]
+    goals: ["Take the Crown by right of deed", "Subject the Church's jurisdiction to the sovereign's"]  # PEO-1: canon/03_canonical_timeline.md:143; npc_behavior_v30 §2.3; baralta_v30 §21; CN 10 (a); [ASSUMPTION; Jordan to correct: wording]
+    beliefs: ["Constitutional procedure is justice and justice follows when it is followed", "Anyone may commune with Solmund without the Church's mediation", "I hold proof that Cardinal Olafsson is compromised"]  # PEO-1: canon/03_canonical_timeline.md:143; npc_behavior_v30 §2.3; baralta_v30 §21; CN 10 (a); [ASSUMPTION; Jordan to correct: wording]
+    resonant_style: Evidence  # PEO-1: npc_behavior_v30 primary/default resonant style [ASSUMPTION; Jordan to correct]
     affiliations:  # ED-IN-0293: Duchess; head diverges: a divine-right claimant behind the procedural frame, faith privatised, Church to be subordinated (extract :465): orthodoxy 2; Einhir 0 (total opposition to Vaynard); parliamentary, not imperial, so altonian_civics 0 (both considered rejections, IN-63)
       solmund_orthodoxy: 2
       einhir_restoration: 0
       altonian_civics: 0
-    relations: [{to: NPC-020, ground: rivalry, valence: -1, weight: 3}]  # IS-A-11 draft (d), BA1.08; [ASSUMPTION; low; Jordan to correct]
+    relations:  # PEO-1: canon/03_canonical_timeline.md:143; npc_behavior_v30 §2.3; baralta_v30 §21; CN 10 (a); [ASSUMPTION; Jordan to correct: wording]
+      - {to: NPC-038, ground: feud, valence: -1, weight: 3}
+      - {to: NPC-021, ground: rivalry, valence: -1, weight: 3}
     source: npc_behavior_v30 §2.3, npc_character_analyses §6, faction_canon_v30
 
   - id: NPC-052
@@ -1281,7 +1289,8 @@ characters:
         - {conviction: family, weight: 0.03}
         - {conviction: love, weight: 0.02}
         - {conviction: stewardship, weight: 0.04}
-    goals: ["Einhir cultural revival at any cost", "Varfell military expansion", "Dismantle post-war caste order", "Intelligence-first approach to RM"]
+    goals: ["Expel the Church and the Altonian residue from the peninsula", "Break the caste between north and south Einhir"]  # PEO-1: canon/03_canonical_timeline.md:144; npc_behavior_v30 §2.4 (ED-787: not intelligence-themed); [ASSUMPTION; Jordan to correct: wording]
+    beliefs: ["Thread reality is the most important discovery of the age", "Varfell alone can be trusted to handle it", "Whatever advantage can be pressed ought to be"]  # PEO-1: canon/03_canonical_timeline.md:144; npc_behavior_v30 §2.4 (ED-787: not intelligence-themed); [ASSUMPTION; Jordan to correct: wording]
     affiliations:  # ED-IN-0293: Duke of Varfell, Einhir revival at any cost: einhir_restoration 5; head diverges: holds Thread knowledge no faction can be trusted with (extract :466): thread_truth 2, individuality .30 against the Jarls' community
       solmund_orthodoxy: 1
       thread_truth: 2
@@ -1357,11 +1366,14 @@ characters:
         - {conviction: family, weight: 0.02}
         - {conviction: love, weight: 0.02}
         - {conviction: stewardship, weight: 0.03}
+    beliefs: ["The Duchess ought to hear contradiction in private and not in public"]  # PEO-1: npc_behavior_v30 §2.16; faction_politics_v30 §1.2c; [ASSUMPTION; Jordan to correct: wording]
+    relations:  # PEO-1: npc_behavior_v30 §2.16; faction_politics_v30 §1.2c; [ASSUMPTION; Jordan to correct: wording]
+      - {to: NPC-050, ground: service, valence: 1, weight: 4}
     affiliations:  # ED-IN-0293: legal advisor to Baralta (Hafenmark > Inner Council), the constitutional line: all three low
       solmund_orthodoxy: 1
       einhir_restoration: 1
       altonian_civics: 1
-    goals: ["Ground the Duchess's Sovereign Authority claim in law", "Keep Hafenmark's procedure correct"]  # IS-A-11 draft (e.2), BA1.09; [ASSUMPTION; low; Jordan to correct]
+    goals: ["Ground the Duchess's claim in law", "Keep Hafenmark's procedure correct"]  # PEO-1: npc_behavior_v30 §2.16; faction_politics_v30 §1.2c; [ASSUMPTION; Jordan to correct: wording]
     source: behavior_v30 §2.16
 
   - id: NPC-072
@@ -1371,7 +1383,7 @@ characters:
     role: Military Commander
     status: canonical
     stats: {endurance: 4, charisma: 4}
-    capabilities: {arms: 5}
+    capabilities: {arms: 5, command: 5}  # PEO-1: command from the written military office [ASSUMPTION; Jordan to correct]
     certainty: 4
     resonant_style: Consequence
     convictions:
@@ -1391,6 +1403,10 @@ characters:
         - {conviction: family, weight: 0.03}
         - {conviction: love, weight: 0.02}
         - {conviction: stewardship, weight: 0.04}
+    goals: ["Keep Hafenmark's border garrisons supplied and held"]  # PEO-1: faction_politics_v30 §1.2c; [ASSUMPTION; Jordan to correct: drawn from a role line, a proposed row or CN 10's table]
+    beliefs: ["Practical competence ought to count before caste", "Hafenmark has no army fit for offence"]  # PEO-1: faction_politics_v30 §1.2c; [ASSUMPTION; Jordan to correct: drawn from a role line, a proposed row or CN 10's table]
+    relations:  # PEO-1: faction_politics_v30 §1.2c; [ASSUMPTION; Jordan to correct: drawn from a role line, a proposed row or CN 10's table]
+      - {to: NPC-050, ground: service, valence: 1, weight: 3}
     affiliations:  # ED-IN-0293: Military Commander (Hafenmark > Inner Council), no further text: nominal orthodoxy
       solmund_orthodoxy: 2
       einhir_restoration: 1
@@ -1422,6 +1438,8 @@ characters:
         - {conviction: happiness, weight: 0.02}
         - {conviction: family, weight: 0.05}
         - {conviction: love, weight: 0.02}
+    goals: ["Win help to develop the western highlands' settlements"]  # PEO-1: faction_politics_v30 §1.3c; CN 10 (a); [ASSUMPTION; Jordan to correct: drawn from a role line, a proposed row or CN 10's table]
+    beliefs: ["Varfell's precedents ought to bind those who rule it"]  # PEO-1: faction_politics_v30 §1.3c; CN 10 (a); [ASSUMPTION; Jordan to correct: drawn from a role line, a proposed row or CN 10's table]
     affiliations:  # ED-IN-0293: Senior Jarl (Varfell > Jarl Council), einhir_traditional: Einhir restoration 4; Church low
       solmund_orthodoxy: 1
       einhir_restoration: 4
@@ -1457,6 +1475,8 @@ characters:
         - {conviction: family, weight: 0.06}
         - {conviction: love, weight: 0.03}
         - {conviction: stewardship, weight: 0.05}
+    goals: ["Keep Varfell's oral law"]  # PEO-1: faction_politics_v30 §1.3c; [ASSUMPTION; Jordan to correct: wording]
+    beliefs: ["No deed-claim in Varfell is good until the Skald-Chief endorses it"]  # PEO-1: faction_politics_v30 §1.3c; [ASSUMPTION; Jordan to correct: wording]
     affiliations:  # ED-IN-0293: Skald-Chief (Varfell > Jarl Council), keeper of Einhir tradition: Einhir restoration 5
       solmund_orthodoxy: 1
       einhir_restoration: 5
@@ -1564,6 +1584,7 @@ characters:
         - {conviction: family, weight: 0.03}
         - {conviction: love, weight: 0.02}
         - {conviction: stewardship, weight: 0.06}
+    goals: ["Keep the communes heard in Hafenmark's council"]  # PEO-1: registry role (proposed: Commune Representative); [ASSUMPTION; Jordan to correct: drawn from a role line, a proposed row or CN 10's table]
     affiliations:  # ED-IN-0293: commune representative, seat #4 (Hafenmark > Inner Council), a mediator: nominal orthodoxy
       solmund_orthodoxy: 2
       einhir_restoration: 1
@@ -1577,7 +1598,7 @@ characters:
     role: Military Jarl
     status: proposed
     stats: {strength: 4}
-    capabilities: {arms: 5}
+    capabilities: {arms: 5, command: 3}  # PEO-1: command from the written military office [ASSUMPTION; Jordan to correct]
     resonant_style: Solidarity
     convictions:
       primary:
@@ -1596,6 +1617,8 @@ characters:
         - {conviction: family, weight: 0.04}
         - {conviction: love, weight: 0.02}
         - {conviction: stewardship, weight: 0.04}
+    goals: ["Win the fight for Varfell's cause"]  # PEO-1: registry role (proposed); CN 10 (a); [ASSUMPTION; Jordan to correct: drawn from a role line, a proposed row or CN 10's table]
+    beliefs: ["The cause ought to be served before the duke who leads it"]  # PEO-1: registry role (proposed); CN 10 (a); [ASSUMPTION; Jordan to correct: drawn from a role line, a proposed row or CN 10's table]
     affiliations:  # ED-IN-0293: Military Jarl, seat #5 (Varfell > Jarl Council), fights for Einhir, not Vaynard: Einhir restoration 5
       solmund_orthodoxy: 1
       einhir_restoration: 5
