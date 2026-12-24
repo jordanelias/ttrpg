@@ -9284,6 +9284,451 @@
         }
       ]
     },
+    "engine/season/venues/crown.yaml": {
+      "settlements": {
+        "S-001": {
+          "buildings": [
+            {
+              "slug": "palace",
+              "name": "Royal Palace",
+              "quarter": "precinct",
+              "serves": [
+                "Crown",
+                "court"
+              ]
+            },
+            {
+              "slug": "parliament_hall",
+              "name": "Parliament Hall",
+              "quarter": "precinct",
+              "serves": [
+                "Parliament"
+              ]
+            },
+            {
+              "slug": "safe_house",
+              "name": "Safe House",
+              "quarter": "riverside",
+              "serves": [
+                "Crown"
+              ]
+            }
+          ]
+        },
+        "S-002": {
+          "buildings": [
+            {
+              "slug": "river_fair",
+              "name": "River Fair Ground",
+              "quarter": "market_quarter",
+              "serves": [
+                "Guild"
+              ]
+            },
+            {
+              "slug": "rite_chapel",
+              "name": "Latin Rite Chapel",
+              "quarter": "backstreets",
+              "serves": [
+                "Church"
+              ],
+              "site": {
+                "kind": "worship",
+                "condition": 650
+              }
+            }
+          ]
+        },
+        "S-003": {
+          "buildings": [
+            {
+              "slug": "bridge_post",
+              "name": "Bridge Post House",
+              "quarter": "market_quarter",
+              "serves": [
+                "Crown"
+              ]
+            }
+          ]
+        },
+        "S-004": {
+          "buildings": [
+            {
+              "slug": "estate_office",
+              "name": "Crown Estate Office",
+              "quarter": "market_quarter",
+              "serves": [
+                "Crown"
+              ]
+            },
+            {
+              "slug": "tithe_barn",
+              "name": "Tithe Barn",
+              "quarter": "backstreets",
+              "serves": [
+                "Crown"
+              ]
+            }
+          ]
+        },
+        "S-005": {
+          "buildings": [
+            {
+              "slug": "seed_barn",
+              "name": "Seed Barn",
+              "quarter": "common",
+              "serves": [
+                "Guild"
+              ]
+            }
+          ]
+        },
+        "S-006": {
+          "buildings": [
+            {
+              "slug": "weigh_house",
+              "name": "Ford Weigh House",
+              "quarter": "market_quarter",
+              "serves": [
+                "Guild"
+              ]
+            },
+            {
+              "slug": "ford_smithy",
+              "name": "Ford Smithy",
+              "quarter": "backstreets",
+              "serves": [
+                "Guild"
+              ],
+              "site": {
+                "kind": "smithy",
+                "condition": 650
+              }
+            },
+            {
+              "slug": "toll_post",
+              "name": "Toll Post",
+              "quarter": "market_quarter",
+              "serves": [
+                "Crown"
+              ]
+            }
+          ]
+        },
+        "S-007": {
+          "buildings": [
+            {
+              "slug": "garrison_town",
+              "name": "Garrison Town Hall",
+              "quarter": "ward",
+              "serves": [
+                "Guild"
+              ]
+            }
+          ]
+        },
+        "S-008": {
+          "buildings": [
+            {
+              "slug": "supply_depot",
+              "name": "Fortress Supply Depot",
+              "quarter": "common",
+              "serves": [
+                "L\u00f6wenritter"
+              ]
+            }
+          ]
+        },
+        "S-009": {
+          "buildings": [
+            {
+              "slug": "granary",
+              "name": "Great Granary",
+              "quarter": "market_quarter",
+              "serves": [
+                "Crown"
+              ]
+            }
+          ]
+        },
+        "S-010": {
+          "buildings": [
+            {
+              "slug": "collection_barn",
+              "name": "Harvest Collection Barn",
+              "quarter": "common",
+              "serves": [
+                "Crown"
+              ]
+            }
+          ]
+        },
+        "S-011": {
+          "buildings": [
+            {
+              "slug": "drying_kiln",
+              "name": "Spelt Drying Kiln",
+              "quarter": "common",
+              "serves": [
+                "Guild"
+              ]
+            }
+          ]
+        },
+        "S-012": {
+          "quarters": [
+            "south_gate"
+          ],
+          "buildings": [
+            {
+              "slug": "gate_camp",
+              "name": "Gate Camp",
+              "quarter": "south_gate",
+              "serves": [
+                "Crown"
+              ]
+            },
+            {
+              "slug": "vigil_chapel",
+              "name": "Vigil Chapel",
+              "quarter": "south_gate",
+              "serves": [
+                "Church"
+              ],
+              "site": {
+                "kind": "worship",
+                "condition": 300
+              }
+            }
+          ]
+        },
+        "S-013": {
+          "buildings": [
+            {
+              "slug": "creek_shrine",
+              "name": "Creek Shrine",
+              "quarter": "common",
+              "serves": [
+                "Church"
+              ],
+              "site": {
+                "kind": "worship",
+                "condition": 300
+              }
+            }
+          ]
+        },
+        "S-014": {
+          "buildings": [
+            {
+              "slug": "citadel",
+              "name": "Citadel",
+              "quarter": "ward",
+              "serves": [
+                "L\u00f6wenritter"
+              ]
+            },
+            {
+              "slug": "risk_breaker_barracks",
+              "name": "Risk Breaker Barracks",
+              "quarter": "muster_field",
+              "serves": [
+                "Crown"
+              ]
+            },
+            {
+              "slug": "safe_house",
+              "name": "Safe House",
+              "quarter": "ward",
+              "serves": [
+                "Crown"
+              ]
+            }
+          ]
+        },
+        "S-015": {
+          "buildings": [
+            {
+              "slug": "remount_yard",
+              "name": "Remount Yard",
+              "quarter": "common",
+              "serves": [
+                "L\u00f6wenritter"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "engine/season/venues/hafenmark.yaml": {
+      "settlements": {
+        "S-016": {
+          "buildings": [
+            {
+              "slug": "timber_yard",
+              "name": "Timber Yard and Shops",
+              "quarter": "backstreets",
+              "serves": [
+                "Guild"
+              ]
+            }
+          ]
+        },
+        "S-017": {
+          "buildings": [
+            {
+              "slug": "bridge_yard",
+              "name": "Bridge Timber Yard",
+              "quarter": "common",
+              "serves": [
+                "Guild"
+              ]
+            }
+          ]
+        },
+        "S-018": {
+          "buildings": [
+            {
+              "slug": "archive",
+              "name": "Ducal Archive",
+              "quarter": "precinct",
+              "serves": [
+                "Crown",
+                "court"
+              ]
+            },
+            {
+              "slug": "lake_harbour",
+              "name": "Lake Harbour House",
+              "quarter": "market_quarter",
+              "serves": [
+                "Guild"
+              ]
+            }
+          ]
+        },
+        "S-019": {
+          "buildings": [
+            {
+              "slug": "lake_quay",
+              "name": "Lake Quay",
+              "quarter": "market_quarter",
+              "serves": [
+                "Guild"
+              ]
+            },
+            {
+              "slug": "shore_exchange",
+              "name": "Shore Exchange",
+              "quarter": "market_quarter",
+              "serves": [
+                "Guild"
+              ]
+            }
+          ]
+        },
+        "S-020": {
+          "buildings": [
+            {
+              "slug": "salt_store",
+              "name": "Salt Store",
+              "quarter": "backstreets",
+              "serves": [
+                "Guild"
+              ]
+            },
+            {
+              "slug": "pan_smithy",
+              "name": "Salt Pan Smithy",
+              "quarter": "backstreets",
+              "serves": [
+                "Guild"
+              ],
+              "site": {
+                "kind": "smithy",
+                "condition": 650
+              }
+            }
+          ]
+        },
+        "S-021": {
+          "buildings": [
+            {
+              "slug": "village_hall",
+              "name": "Fortress Village Hall",
+              "quarter": "ward",
+              "serves": [
+                "Guild"
+              ]
+            }
+          ]
+        },
+        "S-022": {
+          "buildings": [
+            {
+              "slug": "pack_pens",
+              "name": "Pack Animal Pens",
+              "quarter": "common",
+              "serves": [
+                "Guild"
+              ]
+            }
+          ]
+        },
+        "S-023": {
+          "buildings": [
+            {
+              "slug": "mine_works",
+              "name": "Mine Works Forge",
+              "quarter": "backstreets",
+              "serves": [
+                "Guild"
+              ],
+              "site": {
+                "kind": "smithy",
+                "condition": 650
+              }
+            },
+            {
+              "slug": "mine_office",
+              "name": "Mine Office",
+              "quarter": "market_quarter",
+              "serves": [
+                "Guild"
+              ]
+            }
+          ]
+        },
+        "S-024": {
+          "buildings": [
+            {
+              "slug": "ore_washery",
+              "name": "Ore Washery",
+              "quarter": "common",
+              "serves": [
+                "Guild"
+              ]
+            }
+          ]
+        },
+        "S-025": {
+          "buildings": [
+            {
+              "slug": "forge",
+              "name": "Village Forge",
+              "quarter": "common",
+              "serves": [
+                "Guild"
+              ],
+              "site": {
+                "kind": "smithy",
+                "condition": 650
+              }
+            }
+          ]
+        }
+      }
+    },
     "engine/season/venues/varfell.yaml": {
       "settlements": {
         "S-026": {
