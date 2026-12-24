@@ -7396,6 +7396,12 @@
             "answered_by": [
               "restore"
             ]
+          },
+          "asked": {
+            "answered_by": [
+              "tell",
+              "lie"
+            ]
           }
         },
         "forgeable_kinds": {

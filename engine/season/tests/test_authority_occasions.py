@@ -12,9 +12,11 @@ from ..decision import choose as CH
 from ..decision.choose import occasion_of
 from ..data.rosters import faction_prop_id
 from ..harness import scarce as S
+from ..harness import scenarios
 from ..queries import world_q
 from .test_larder_reach import _reeve_world, _tell
 from .test_vm_mat_a_mending import DUKE, SITE, _worn_world
+from .test_vm_s2_c_case import ASKED, ASKER, TOPIC, _asking_world, _interview_act
 
 
 def _formed(w, p, verb):
@@ -86,6 +88,46 @@ def test_a_fabric_heard_worn_gives_a_reason_to_restore_it(monkeypatch):
     w.tick += 2
     _rank, name, bare = _restore_rank(w, w.persons[DUKE])          # a tie at 0 among the few candidates of this small world can place it anywhere, so the worth is read
     assert name is None and bare < worth, ("control: without the row nothing raises it", name, bare, worth)
+
+
+def _answer_rank(w, p, q):
+    """The best rank, by score, of a `tell`/`lie` of the topic to the asker among `q`'s candidates, with the occasion it answers and the act."""
+    fx, memo = w.fixtures, CH.deliberation_memo(p, w.fixtures)
+    cands = _options.opening_set(p, _assemble(p, q, 12), q, fx)
+    score = {id(c): CH.score_total(CH.score_terms(p, c, fx, memo, None, q)) for c in cands}
+    for i, c in enumerate(sorted(cands, key=lambda c: -score[id(c)])):
+        if c.verb in ("tell", "lie") and c.subject == TOPIC and (c.operands or {}).get("to") == ASKER:
+            hit = occasion_of(p, c, q, fx)
+            return i, hit and hit[1], c
+    return None
+
+
+def test_a_question_put_to_him_is_a_reason_to_answer_it_until_he_has():
+    """PROMPTS/2 (v17 part 3 §6): a man asked about something ranks telling or lying about it to the asker in his first three; a man who holds the same claim and was not asked
+    does not; once he holds a claim of his own answer the question is not put again."""
+    checked = answered = 0
+    for i in range(10):
+        w, d = _asking_world()
+        if "interview.asked" not in [e.kind for e in scenarios.step(w, d, _interview_act(w, f"iv{i}"))]:
+            continue
+        p = w.persons[ASKED]
+        qs = [q for q in world_q.questions_for(w, p) if q.source == "asked"]
+        assert len(qs) == 1
+        hit = _answer_rank(w, p, qs[0])
+        assert hit is not None and hit[0] < 3 and hit[1] == "asked", (i, hit and hit[:2])
+        key = world_q.attention_key(w, p)
+        assert min(world_q.questions_for(w, p), key=key).source == "asked", "nothing but a sitting he must judge comes before it"
+        checked += 1
+        _rank, _name, c = hit
+        from ..decision.choose import _payload_of
+        from ..state.carriers import Act
+        if {"news.told", "news.untold"} & {e.kind for e in scenarios.step(w, d, Act(f"ans{i}", ASKED, c.verb, payload=_payload_of(c)))}:     # a lost telling is still his answer
+            assert not [q for q in world_q.questions_for(w, p) if q.source == "asked"], "he has answered, yet is asked again"
+            answered += 1
+    assert checked >= 1 and answered >= 1, (checked, answered)
+    unasked, _d = _asking_world()
+    p = unasked.persons[ASKED]
+    assert not [q for q in world_q.questions_for(unasked, p) if (TOPIC, "asked") in q.occasions], "control: nobody asked him"
 
 
 def test_without_its_row_the_larder_carries_no_occasion_on_requisition(monkeypatch):
