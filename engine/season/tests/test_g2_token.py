@@ -240,7 +240,7 @@ def test_g2_the_fold_is_no_longer_circular_a_wrong_token_is_refused():
     # `NoOpReceipt` refuses (`work.unavailable`). The control must be an act that DOES the thing,
     # or it is not a control; a delta of 1 is the smallest that is one. The wrong-token arm is
     # unaffected: the class is refused before anything is staged.
-    act = lambda aid: Act(id=aid, actor="p_low", verb="work", payload={"site": "site_harbour"},
+    act = lambda aid: Act(id=aid, actor="p_high", verb="work", payload={"site": "site_harbour"},
                           changes=[StateChange("site_harbour", "alter", "Act", "condition", 1)])
     with pytest.raises(Forbidden) as e:
         d._fold(w, mint_token(w, WriteClass.MATTER), act("g2_wrong"))
