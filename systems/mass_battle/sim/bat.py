@@ -250,6 +250,10 @@ def trial_vector(ua, ub, r):
 #   cell_legacy_mor1   fbe2d87f02b4… -> 4cff46a32a54…
 # ─────────────────────────────────────────────────────────────────────────────────────────────
 EXPECTED = {
+    # [2026-12-24] RE-RECORDED unit_field_mor0 911a5975c510... -> 4c02bdb07820... and cell_field_mor0 560fb100cf11... -> d3f407e18c1b...
+    # THE MOVER: `hierarchy/units.py`'s position centroids sum with `math.fsum`. Python 3.11's `sum()` left a last-bit drift that made a
+    # translated field fight differently (`test_a_field_shifted_by_a_fraction_of_a_pitch_fights_the_same`, red on CI). No rule changed:
+    # both new digests are what the unchanged code already read under 3.13, whose `sum()` compensates. cell_legacy_mor1 did not move.
     # [2026-11-18, B06.99, the batch B06-keyed-draw's one re-pin] RE-RECORDED the three modes tools/ci_golden_modes_check.py gates, under
     # Python 3.11 (CI's interpreter). THE MOVER: B06.04 (the uniform's source changes from CPython's generator to the keyed mix, A-30; a
     # stream change, not a balance change). unit_field_mor0 a400e6e522bf... -> 00684ba5e632..., cell_field_mor0 70e11b9ba59c... ->
@@ -499,7 +503,7 @@ EXPECTED = {
     # predicted this breakage; I checked it against the wrapper, saw skip/xfail, and recorded the
     # finding as overturned. It was not. CHECK THE GATE THAT GATES THE THING, not a neighbour.
     # was 0194efcc72118de125ed176b6e6d22d1f56f54dc9c9a76337953b6854d59cf0c
-    'unit_field_mor0': '911a5975c510335e87f9e948898ed69c0ad2ceba68045ccd469ff9ee8782b250',   # B06.99 re-pin (B06.04); was a400e6e522bf...; B05.99 re-pin (B05.03) was 674422667b3f...  # T0.mb B52.06: re-recorded once on python3.11 at PR #722; movers: PR #657 (2846ea9dc) and PR #715 (R09.mb PR 1, declared MOVER); was 00684ba5e632...
+    'unit_field_mor0': '4c02bdb07820bbfdc6d4626e5cad08967c912b0034cd89dc5dfc9ece78c887ba',   # B06.99 re-pin (B06.04); was a400e6e522bf...; B05.99 re-pin (B05.03) was 674422667b3f...  # T0.mb B52.06: re-recorded once on python3.11 at PR #722; movers: PR #657 (2846ea9dc) and PR #715 (R09.mb PR 1, declared MOVER); was 00684ba5e632...
     # [2026-07-04, re-recorded a second time] cell_field alone moved again after the adversarial-
     # review fixes above (pair_pool_contribution's cell_troops iteration bug; the sibling-morale-pull
     # reorder/snapshot fix) -- unit/cell/unit_field all re-confirmed BYTE-IDENTICAL to their
@@ -595,7 +599,7 @@ EXPECTED = {
     # Verified by direct execution (before/after): OLD digest [BYTE-EXACT FAIL] confirms the move (the
     # falsifier this row's own re-record discipline requires), NEW digest [BYTE-EXACT OK] below.
     # was 41a2e98485f31420d70e248238d93a24695684dde33a04791ffbd2697ecffecd
-    'cell_field_mor0': '560fb100cf115cb92397dd8e6e1612856d76993fe68fbf3540d299dfa3d4b796',   # B06.99 re-pin (B06.04); was 70e11b9ba59c...; B05.99 re-pin (B05.03) was 36a330416919...  # T0.mb B52.06: re-recorded once on python3.11 at PR #722; movers: PR #657 (2846ea9dc) and PR #715 (R09.mb PR 1, declared MOVER); was c28b850909c2...
+    'cell_field_mor0': 'd3f407e18c1bdb7b71c3a02c99ee64d5788c8fbb644bf2f52214256c838302b2',   # B06.99 re-pin (B06.04); was 70e11b9ba59c...; B05.99 re-pin (B05.03) was 36a330416919...  # T0.mb B52.06: re-recorded once on python3.11 at PR #722; movers: PR #657 (2846ea9dc) and PR #715 (R09.mb PR 1, declared MOVER); was c28b850909c2...
     # ─── [ED-MB-0053 / plan-v2 §4a, 2026-07-29] THE FIFTH MODE — freshly recorded ───────────────
     # PER_CELL=1 + MB_CELL_MORALE=1 (grid). The other four all run at MB_CELL_MORALE=0, where the
     # three cell-morale maps are EMPTY, so they verify float-order over every per-cell map EXCEPT
