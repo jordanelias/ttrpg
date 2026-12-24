@@ -5650,8 +5650,8 @@
           ]
         },
         "self_regard_classes": {
-          "source": "Workplan v17 CHOOSE/1; `proposals/2026-12-23-verb-design/02_changes.md` change 10: *\"an act on oneself scores no regard, except on one's own wound or when one is on trial\"*.",
-          "note": "`verb_table.yaml: referent_class` values on which an act on oneself still reads the actor's regard, read by `decision/choose.py::_stance_arm` under `regard` signs (`stance_polarity: declared`): `Wounded` is one's own wound, `Matter` a docketed case one answers.",
+          "source": "Workplan v17 CHOOSE/1; verb design change 10 (`02_changes.md` at commit `562c3a578`, branch `claude/friendly-cannon-gku8qu`): *\"an act on oneself scores no regard, except on one's own wound or when one is on trial\"*.",
+          "note": "`verb_table.yaml: referent_class` values on which an act on oneself still reads the actor's regard, read by `decision/choose.py::_stance_arm` under `stance_polarity: declared`: `Wounded` is one's own wound, `Matter` a docketed matter one answers (a case against oneself, or one's own carried petition).",
           "values": [
             "Wounded",
             "Matter"

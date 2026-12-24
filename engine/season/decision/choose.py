@@ -106,7 +106,7 @@ def stance_term(p: Person, c: Candidate, fx: "Fixtures", memo: Optional[dict] = 
       * `regard`: `regard(p, c.subject, fx)` with `+` on every row -- G1's regard and no polarity,
         the midpoint that separates what regard adds from what the sign adds.
       * `declared`: `regard(p, c.subject, fx)` times the row's `regard_sign` (B10.11; `+1`, `-1` or `0`), whose default
-        is `-1` where the subject is the act's opponent (`options.subject_is_opponent`) and `+1` elsewhere: a grudge makes
+        is `-1` where the subject is the act's opponent (`options.subject_is_opponent`) and `+1` elsewhere (on oneself: `_stance_arm`): a grudge makes
         `fight` on its object score higher, where `legacy` scored it lower. With no cell authored the arms differ on
         contested rows only. `regard` is G1's, so its judged and told halves enter at their own gains
         (0.5 each, shipped).
