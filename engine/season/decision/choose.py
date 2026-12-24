@@ -688,47 +688,60 @@ def answer_request(p: Person, v: View, act: Act, fx: "Fixtures") -> str:
 
 class Request(NamedTuple):
     """One approach, as `settle_requests` reads it: the Scene that makes it, who asks whom, the days of the season it would take, and what was said. `many`: a cohort was asked, which is
-    many people, so it gives no day of its own and puts nobody off."""
+    many people, so it gives no day of its own and puts nobody off. `hears`: how many callers the one asked hears in a day (v17 M.D4)."""
     scene: str
     asker: str
     asked: str
     days: tuple
     said: str
     many: bool = False
+    hears: int = 1
 
 
-def settle_requests(requests: list, taken: dict, fx: "Fixtures", season: int, last: int) -> dict:
+def settle_requests(requests: list, taken: dict, fx: "Fixtures", season: int, last: int, callers: Optional[dict] = None) -> dict:
     """v17 M.D3: `{scene id: (what was said, the (season, day) they meet or None)}`, over `requests` IN THE ORDER GIVEN, which the caller makes the same for every order people are stored in.
     `taken` is `{person: {(season, day), ...}}`, the days each has something on, the approaches' own included; it is written as each is settled, and is what the caller keeps.
 
       * no: the one asking has spent the day of asking, and nobody else anything;
       * yes: both give that day, or the first later one of this stretch (which ends on `last`) both have free. They had not set out, so waiting costs nothing;
-      * yes and no such day, or another day: the day of asking is spent, and they meet on the first day after the stretch both have free, in this season or the next."""
+      * yes and no such day, or another day: the day of asking is spent, and they meet on the first day after the stretch both have free, in this season or the next.
+
+    v17 M.D4: a day the one asked has given to a caller is still free for another until they have heard as many as they hear in one (`Request.hears`); a day of their own never is. `callers`
+    is `{(person, (season, day)): how many they hear on it already}`, those of meetings promised earlier. Callers beyond that wait, in the order given: no rank is weighed."""
     out: dict = {}
+    heard = dict(callers or {})
     for r in requests:
         one, other = taken.setdefault(r.asker, set()), taken.setdefault(r.asked, set())
         own = {(season, day) for day in r.days}
         asking, when = min(own), None
         one -= own
-        if r.said == YES and (r.many or not own & (one | other)):
+        full = one | {day for day in other if not 0 < heard.get((r.asked, day), 0) < r.hears}      # the days that will not do
+        if r.said == YES and (r.many or not own & full):
             one |= own
             if not r.many:
-                other |= own
+                _receive(r.asked, own, other, heard)
             out[r.scene] = YES, asking
             continue
         if r.said == YES:
-            when = first_free(fx, one | other, asking, len(own), (season, last))
+            when = first_free(fx, full, asking, len(own), (season, last))
         said = r.said if when is not None or r.said == NO else LATER
         if said != YES:
             one.add(asking)
         if said == LATER:
-            when = first_free(fx, one | other, day_after(fx, (season, last), 1), len(own))
+            when = first_free(fx, full, day_after(fx, (season, last), 1), len(own))
         if when is not None:
             meeting = span(when, len(own))
             one |= meeting
-            other |= meeting
+            _receive(r.asked, meeting, other, heard)
         out[r.scene] = said, when
     return out
+
+
+def _receive(who: str, days: set, taken: set, heard: dict) -> None:
+    """One more caller of `who`'s on each of `days`."""
+    taken |= days
+    for day in days:
+        heard[who, day] = heard.get((who, day), 0) + 1
 
 
 def _gumbel(draw, pid, purpose: str) -> float:

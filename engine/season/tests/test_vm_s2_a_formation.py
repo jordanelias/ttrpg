@@ -172,8 +172,8 @@ def _interviews_at_fold(monkeypatch, seed):
         out = admits(self, w, a, row)
         s = a.payload.get("subject") if isinstance(a.payload, dict) else None
         if a.verb == "interview" and a.id not in seen:
-            kind = ("self" if s == a.actor else "non-person" if s not in w.persons
-                    else "present" if world_q.place_of(w, s) == world_q.place_of(w, a.actor) else "absent")
+            kind = ("self" if s == a.actor else "non-person" if s not in people
+                    else "present" if world_q.place_of(w, s) == world_q.place_of(w, a.actor) else "absent")        # one who has died since he was sought (v17 M.C: days pass) is a person, and absent
             seen[a.id] = (kind, bool(out[0]))
         if a.verb in ("speak", "open_case") and a.id not in docket:
             docket[a.id] = (a.verb, bool(s) and bool(world_q.docketed(w, s)))
@@ -184,6 +184,7 @@ def _interviews_at_fold(monkeypatch, seed):
 
     monkeypatch.setattr(SeasonDriver, "_admits", reading)
     w = build_realm(seed)
+    people = set(w.persons)
     run(1, seed, w=w)
     return Counter(seen.values()), Counter(docket.values()), Counter(docs.values())
 

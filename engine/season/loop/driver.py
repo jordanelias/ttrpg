@@ -266,6 +266,8 @@ class SeasonDriver:
         self._holders: dict = {}
         # v17 M.C: `{person: {day, ...}}`, the days of this season each has something on (v17 M.D3: a day given to somebody who came to them among them).
         self._busy: dict = {}
+        # v17 M.D4: `{(person, day): how many callers they hear on it}`, of the days of this season in `_busy` they have given to others: such a day may still have room for another.
+        self._heard: dict = {}
         # v17 M.D8: `{person: days}` he gives to others from the day being folded: what long work begun today is lengthened by (`loop/resolve.py::_hold_to`).
         self._given: dict = {}
         self._why: dict = {}        # `{act id: the Events that occasioned it}` of long work that has ended (`Underway.why`, `loop/resolve.py::_occasion_ids`)
@@ -391,7 +393,7 @@ class SeasonDriver:
         self._scar_tally.clear()   # H-465: the season's scar counts already taken (`_scar_witnesses`), per-tick scratch like the line above
         # `U2`: season-local. See `__init__` for why these reset and the three above it do not.
         self.lap = 0
-        self._spent, self._deliberated_at, self._realised, self._busy = {}, {}, {}, {}
+        self._spent, self._deliberated_at, self._realised, self._busy, self._heard = {}, {}, {}, {}, {}
         # v17 M.D3: A PERSON'S NO IS KEPT ACROSS SEASONS: it stands until news of the matter reaches the one refused, and a season's end is no news. A rule's refusal is let go with the
         # season, as it was, since a rule may count by the season (`march`'s cap) and nobody makes news of the count starting again.
         self._refused = {pid: noes for pid, bars in self._refused.items() if (noes := {k: v for k, v in bars.items() if v[-1]})}
@@ -444,6 +446,8 @@ class SeasonDriver:
                     todays[sc.id] = sc
                     for form, n in sc.spends.items():
                         self._spent[sc.actor, form] = self._spent.get((sc.actor, form), 0) + n
+                    for given in range(self.day, self.day + sc.days):
+                        self._heard[sc.asked.who, given] = self._heard.get((sc.asked.who, given), 0) + 1
                     for pid in (sc.actor, sc.asked.who):
                         self._busy.setdefault(pid, set()).update(range(self.day, self.day + sc.days))
                 planned = todays
