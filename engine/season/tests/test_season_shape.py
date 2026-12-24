@@ -4281,9 +4281,13 @@ def test_r7_m6_the_narrowed_arm_does_not_starve_the_first_two_links():
     # cause is LINK 1's: the third person the `reach` channel admits under `all_five` acts and raises his own questions. CONTROL (the `reach`
     # predicate blanked, run once, not kept): 113 / 80 / 80, the old direction; at 8feaa4a03 96 / 56 / 56. `total`'s ledgers [124, 147, 156] are
     # under the cap, so the cap does not decide it either.
-    assert got["all_five"][2] > got["total"][2], (
+    # v17 PROMPTS/1: `all_five > total` -> `total > all_five`, RE-MEASURED ON THE CONTROL AS THE MESSAGE ASKED. The mover is `rosters.yaml: occasion_answers`' `fabric` row (a
+    # worn fabric is a reason to restore it), which moves the acts. Seed 0, three seasons, `notice_off`: questions total 124 / presence_only 82 / all_five 111 (without the row
+    # 90 / 88 / 120, the old direction). CONTROL (the `reach` predicate blanked, run once, not kept): 124 / 82 / 82, so `total` is above the shipped arm with `reach` or
+    # without it. The rule this link guards is the floor below (`all_five * 2 > total`: 222 > 124), and it passes unchanged.
+    assert got["total"][2] > got["all_five"][2], (
         f"the shipped arm raises {got['all_five'][2]} questions against `total`'s "
-        f"{got['total'][2]}, not MORE (R04.c7's measured direction; REM-2C's was FEWER). Re-measure on a control "
+        f"{got['total'][2]}, not FEWER (PROMPTS/1's measured direction; R04.c7's was MORE). Re-measure on a control "
         "(the `reach` predicate blanked) rather than re-pin the direction")
     # ⚠⚠ `<` -> `>`, POSITION `11a`, 2026-09-29, AND IT IS THE SAME DIRECTION AS THE ASSERTION
     # ABOVE, NOT A NEW ONE. `presence_only` raising MORE than `total` (not fewer) is exactly
