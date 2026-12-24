@@ -12,6 +12,7 @@ from ..data.rosters import APPROACH_DEFERRED
 from ..decision.choose import Request, settle_requests
 from ..harness import probes as P
 from ..loop import deliberate as DEL
+from ..queries import world_q
 from ..queries.world_q import callers_heard
 from ..state.carriers import Act, Claim, Office, Person, Tenure
 from .test_the_answer import Run
@@ -76,3 +77,19 @@ def test_the_same_callers_in_another_order_get_the_same_answers(monkeypatch, ask
         return sorted((a.actor, a.day) for a in w.acts if a.verb == "tie"), w.content_hash()
     got = [run(n) for n in range(3)]
     assert got[0] == got[1] == got[2] and len(got[0][0]) == 5
+
+
+def test_a_day_promised_after_he_has_set_out_takes_no_second_caller():
+    """He sets out on day 2 and had promised somebody day 5. One who comes on day 4 is not given day 5 beside them."""
+    w = _town()
+    w.booked.append({"act": "a_x", "asker": "p_c5", "asked": DUKE, "season": 0, "day": 5, "days": 1, "at": "S", "acts": [], "occasion": None, "decided": "", "forgone": ()})
+    from ..loop.driver import SeasonDriver
+    from ..state.carriers import Scene
+    d = SeasonDriver(w)
+    d.day, w.frozen = 1, True
+    journey = Act("a_go", DUKE, "move", payload={"subject": "Hh"}, day=2, form="road")
+    call = Act("a_call", "p_low", "tie", payload={"subject": DUKE, "to": DUKE}, day=4, form="met", scene="s_call")
+    scenes = {"s_go": Scene("s_go", DUKE, [journey], day=2, days=1), "s_call": Scene("s_call", "p_low", [call], day=4, days=1)}
+    d._spent, d._busy = {("p_low", "met"): 1}, {DUKE: {1, 2, 4}, "p_low": {1, 2, 3, 4}}
+    DEL._settle_approaches(d, scenes, {"s_go": (2,), "s_call": (4,)}, {pid: (w.persons[pid], None) for pid in w.persons}, world_q.booked_days(w), 18, lambda p, v, act: YES)
+    assert scenes["s_call"].asked.said == LATER and scenes["s_call"].asked.when[1] > 18, scenes["s_call"].asked

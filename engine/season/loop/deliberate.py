@@ -356,6 +356,8 @@ def _settle_approaches(self, scenes: dict, spread: dict, deciders: dict, promise
     callers: dict = {}                      # whom each hears already on a day promised
     for b in w.booked:
         for day in span((b["season"], b["day"]), b["days"]):
+            if (w.tick, leaves.get(b["asked"], last)) < day <= (w.tick, last):
+                continue                    # they will have set out: it is no day for another caller
             callers[b["asked"], day] = callers.get((b["asked"], day), 0) + 1
     settled = decision.settle_requests(requests, taken, w.fixtures, w.tick, last, callers)
     # A day promised is not kept here: it is the booking's (`booked_days`), and there is none where the one asking does not live to ask.
