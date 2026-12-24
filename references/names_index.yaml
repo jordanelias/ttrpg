@@ -466,6 +466,10 @@ entries:
   event.army.ordered: {canonical: "unit ordered", category: event_kind, enforce: warn}
   event.army.recruited: {canonical: "troops recruited", category: event_kind, enforce: warn}
   event.assign.balked: {canonical: "assignment balked", category: event_kind, enforce: warn}
+  event.dearth.began: {canonical: "dearth began", category: event_kind, enforce: warn}
+  event.dearth.ended: {canonical: "dearth ended", category: event_kind, enforce: warn}
+  event.hunger.began: {canonical: "hunger began", category: event_kind, enforce: warn}
+  event.hunger.ended: {canonical: "hunger ended", category: event_kind, enforce: warn}
   event.order.unheeded: {canonical: "order unheeded", category: event_kind, enforce: warn}
   event.unit.balked: {canonical: "disbanding balked", category: event_kind, enforce: warn}
   event.unit.unformed: {canonical: "unit not formed", category: event_kind, enforce: warn}
