@@ -160,6 +160,8 @@ def _account_of(w: "World", a: "Act", said: Said, res: "Resolution | None") -> d
                            ceiling=w.fixtures.get("condition_scale"))
     content = _content_of(a, ACCOUNT_KIND)
     content[ACCOUNT_SAID_KEY] = said._replace(value=value, chain=tuple(said.chain) + (a.actor,))._asdict()
+    if said.subject in w.persons and said.subject != a.actor:       # v17 NEWS/3: whom it concerns (`record_kinds.optional.account`)
+        content[RECORD_CONTENT["addressee"]] = [said.subject]
     return content
 
 
