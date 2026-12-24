@@ -9,6 +9,7 @@
   `proposals/_session_provenance/2026-08-31-fable5-review/v2/THE_PARTITION.md:1-4`).
 - Events that no character causes are needed, with event decks, and perhaps a strife deck (ED-IN-0517,
   which also strikes the October 2026 "no").
+- Each world starts with an old grievance, at the start only (ED-WR-0077).
 - A card never chooses or acts for a character (ED-IN-0517, recorded there as an assumption).
 - Some starting state is drawn, small and bounded (A-50). The past runs five years before play (A-51).
   New business may be dealt to a seat when it convenes, once a test shows that start cards run dry (A-52).
@@ -100,8 +101,8 @@ it, to order what people attend to and to colour contests between the parties. N
 during play; that would do by draw what characters do by choice.
 
 Some kinds of strife can never begin, because their occasion does not exist in a freshly made world: a
-people under a burden, a servile population, an unpaid army. A **strife start card** supplies it: one is
-drawn beside the tension, and gives a named person a wrong they already know of and an aim about it. An aim
+people under a burden, a servile population, an unpaid army. Each world therefore starts with an old
+grievance (ED-WR-0077). The design for it is a **strife start card**: one is drawn beside the tension, and gives a named person a wrong they already know of and an aim about it. An aim
 alone is not enough; the person has to hold the fact.
 
 It needs:

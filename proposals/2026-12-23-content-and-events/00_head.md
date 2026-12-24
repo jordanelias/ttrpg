@@ -87,9 +87,10 @@ card (step 5), which lasts a year, is what gives it force.
 
 ## 5. Decisions that are yours
 
+Settled: each world starts with an old grievance, seeded at the start only (ED-WR-0077).
+
 | question | what differs in play | recommendation |
 |---|---|---|
-| Should each world start with an old strife wrong? | With: each world opens with a different grievance that people act on from the first season. Without: strife starts only when someone does something, and some kinds never start | yes, as starting cards; no strife cards during play |
 | Does weather by itself unsettle the realm? | If yes, a famine raises turmoil even where nobody acts, and counts twice where people riot. If no, only what people do about it counts | no |
 | How does a settlement group answer a charge? | The groups are more than half of all actors and cannot be tried | they are not tried; once local offices exist, the place's leader answers for them |
 | Do foreign powers act through envoys and trade, or also with armies? | Armies need a commander, a place to stand and a way to raise them, none of which exist for them | envoys and trade for now |
