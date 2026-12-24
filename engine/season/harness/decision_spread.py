@@ -491,16 +491,27 @@ def pairwise_rows(vecs: dict, score_tops: dict, sampled_tops: dict) -> dict:
     return out
 
 
+def tied_at_top(cands: list, scores: list) -> list:
+    """`[(candidate, choice score)]` for a tie at the top: every candidate within `EPS` of the best, in the chooser's own
+    order (`choose.score_order`); empty where one leads alone or fewer than two are scored. `scores` is parallel to `cands`."""
+    by_id = {id(c): s for c, s in zip(cands, scores)}
+    ranked = CH.score_order(cands, by_id)
+    tied = [(c, by_id[id(c)]) for c in ranked if by_id[id(ranked[0])] - by_id[id(c)] <= EPS]
+    return tied if len(tied) > 1 else []
+
+
 def read_decisions(w) -> dict:
     """The `--decisions` figures on a built realm (no season is played). Per referent: the persons handed
     the question, those who form any candidate, the common set (`common_set`'s QUORUM set, `COMMON_QUORUM`: the candidates most of them form;
     until R04.c7 the intersection of all, which the held-thing verbs cut to one member), the number of
     distinct tops, and the deciding-term counts. `pairwise` is the pairwise table summed over the referents
-    (`pairwise_rows`, over the cast)."""
+    (`pairwise_rows`, over the cast). `ties` is one row per reading whose top is tied (`tied_at_top`), with the tied
+    candidates and their choice scores."""
     w._rehome()
     fx = w.fixtures
     draw = draw_factory(w.world_seed, lambda: w.tick)
     rows = []
+    ties: list = []
     foldable = resolvable_verbs()
     total = new_split()
     pairwise = {b: [0, 0, 0] for b in COSINE_BINS}
@@ -523,6 +534,10 @@ def read_decisions(w) -> dict:
                 if cands:
                     lead = CH.score_order(cands, {id(c): s for c, s in zip(cands, r["scores"])})[0]
                     score_tops[pid] = (lead.verb, lead.subject, is_self_plea(lead, pid))
+                    tied = tied_at_top(cands, r["scores"])
+                    if tied:
+                        ties.append({"referent": label, "stratum": stratum, "person": pid,
+                                     "candidates": [(c.verb, c.subject, dict(c.operands or {}), v) for c, v in tied]})
             cast = {pid: projected_vector(w.persons[pid], fx) for pid in keyed if not w.persons[pid].is_cohort}
             for b, row in pairwise_rows(cast, score_tops, tops).items():
                 pairwise[b] = [x + y for x, y in zip(pairwise[b], row)]
@@ -535,7 +550,8 @@ def read_decisions(w) -> dict:
                          "common": len(order), "distinct_tops": len({t for t in tops.values() if t is not None}),
                          "faction_tops": sum(len(v) for v in by_faction.values()),
                          "deciders": dict(deciders), "tops": tops, "split": split_figures(split)})
-    return {"rows": rows, "split": split_figures(total), "tau": float(fx.get("choice_temperature")), "pairwise": pairwise}
+    return {"rows": rows, "split": split_figures(total), "tau": float(fx.get("choice_temperature")), "pairwise": pairwise,
+            "ties": ties}
 
 
 # ---------------------------------------------------------------------------------------------
@@ -902,6 +918,14 @@ def print_decisions(r: dict, arm: str) -> None:
               f"distinct tops {sum(r_['distinct_tops'] for r_ in mine)}; "
               f"distinct tops within a faction, summed over its factions {sum(r_['faction_tops'] for r_ in mine)}")
     print_split(r["split"], r["tau"])
+    zero = sum(1 for t in r["ties"] if abs(t["candidates"][0][3]) <= EPS)
+    print(f"  ties at the top, by the choice score (within {EPS:g}): {len(r['ties'])}, of them at score 0: {zero}")
+    for t in r["ties"]:
+        ops = [o for _, _, o, _ in t["candidates"]]
+        differ = sorted({k for o in ops for k in o if any(k not in x or x[k] != o[k] for x in ops)})      # the operands that tell the tied apart
+        print(f"    {t['referent']} {t['stratum']} {t['person']}: " + "  |  ".join(
+            f"{verb} {subject}" + "".join(f" {k}={o[k]}" for k in differ if k in o) + f" = {score:.9g}"
+            for verb, subject, o, score in t["candidates"]))
     print("  pairs of cast persons taking a different top, by the cosine of their projected vectors:  "
           "pairs  score top  sampled top")
     for b, (n, k_score, k_sampled) in r["pairwise"].items():
