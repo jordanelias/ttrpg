@@ -1050,17 +1050,17 @@ def impeaches(c, record_id: str) -> bool:
 
 
 def charge_offence(ledger, matter: str, said) -> tuple:
-    """v17 CRT-1: `(may a case open, offence id)` FOR A CHARGE `said` laid against `matter` by the holder of `ledger`; `offences.yaml` is the one list. World-free, so the chooser can ask what the fold asks.
+    """v17 CRT-1: `(may a case open, offence id)` FOR A CHARGE `said` laid against `matter` by the holder of `ledger`; `offences.yaml` is the one list. World-free, so formation could ask what the fold asks.
 
     A charge that is a DEED names the offence whose row lists its kind; a deed no row lists is no wrong to try and opens no case. A PAIRED deed (`person.died`, `body.changed`: the claim's subject may be the
-    doer or the one it was done to) is charged only where the ledger names `matter` as doing one (`attributed_deeds`), so a death with no hand seen behind it charges nobody. A charge that is no deed
+    doer or the one it was done to) is charged only on a claim the ledger names `matter` as doing (`attributed_deeds`: the same deed about the same subject), so a death with no hand seen behind it charges nobody. A charge that is no deed
     (`exists:`, a cell, a `concluded:`), a confession (it names no offence of itself) and no charge at all name none and open as before. [ASSUMPTION; medium; Jordan to correct]
     NOT ASKED YET: the rows' other conditions (laying waste only outside a declared war, unlawful holding only without a warrant, wounding not in an accepted challenge), and who did an UNPAIRED deed: a
     captive's own `person.captured` claim reads as theirs. TWO ROWS COMPUTED PLAY CAN HARDLY CHARGE: `defying_order` (the `compliance.withheld` claim is about the writ, not the defier) and a wounding in
     which both men bled, to a bystander (one sighting lands on one of them, `deed_doer`'s limit)."""
     if not isinstance(said, Said) or not is_deed(said) or said.predicate.startswith(CONFESSION_FAMILY):
         return True, None
-    if said.predicate in PAIRED_KINDS and not any(c.predicate == said.predicate for c in attributed_deeds(ledger, matter)):
+    if said.predicate in PAIRED_KINDS and not any(c.predicate == said.predicate and c.subject == said.subject for c in attributed_deeds(ledger, matter)):
         return False, None
     row = next((o for o in offences() if said.predicate in o.events), None)
     return row is not None, row.id if row is not None else None
@@ -1070,7 +1070,7 @@ def listed_wrong(ledger, matter: str) -> Optional[tuple]:
     """v17 CRT-1: `(Said, offence id)` OF THE NEWEST LISTED WRONG the holder of `ledger` can lay at `matter` (`held_cites`, each asked `charge_offence`), or `None`. So an unlisted deed that happens to be
     the first thing he would say does not hide a killing he also holds."""
     found = [(c.when, c.lap, i, said, offence) for i, c in enumerate(held_cites(ledger, matter))
-             for said in (cited_said(c),) for admitted, offence in (charge_offence(ledger, matter, said),) if admitted and offence is not None]
+             for said in (cited_said(c),) for _, offence in (charge_offence(ledger, matter, said),) if offence is not None]
     if not found:
         return None
     *_, said, offence = max(found, key=lambda x: x[:3])

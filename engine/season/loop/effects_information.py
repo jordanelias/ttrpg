@@ -604,7 +604,7 @@ def _eff_open_case(w: "World", a: "Act", res: "Resolution | None" = None) -> Cha
     items = docketed(w, matter)
     if any(case_file_held(w, i) for i in items):
         return NO_CHANGE
-    # v12 B25.09 (S2C §1): THE FILE CARRIES THE CHARGE -- the opener's own claim about the party, the `Said` the row's named `charge` conjunct copied out of his ledger at CHOOSE
+    # v12 B25.09 (S2C §1): THE FILE CARRIES THE CHARGE -- the opener's own claim about the party, the `Said` the row's named `charge` conjunct copied out of his ledger at CHOOSE (v17 CRT-1: or, where that is a wrong no row lists, the listed one he holds, below)
     # (`d["said"]`, as a dict; `None` for a hand-built act that carried none), beside the matter and the arrangement the act named (`None` for a computed case).
     said = d.get("said")
     # v17 CRT-1: THE CHARGE NAMES AN OFFENCE. Where what he would say is a wrong no row lists, the charge is the listed wrong he holds against the accused; where he holds none, the case is refused (`case.refused`).

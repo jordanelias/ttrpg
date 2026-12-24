@@ -62,6 +62,13 @@ def test_an_unlisted_first_pick_does_not_hide_a_listed_wrong_he_holds():
     assert (file.subject_matter["offence"], file.subject_matter["charge"]["predicate"]) == ("killing", "person.died")
 
 
+def test_the_accuseds_own_death_is_not_filed_as_their_killing():
+    """The accused has also killed: a charge that names the accused's own death is not admitted on the strength of that, and the file's charge is the death they caused."""
+    kinds, files, _ = _case("person.died", subject=PARTY, saw=PARTY)
+    assert kinds == ["case.opened"], kinds
+    assert [(f.subject_matter["offence"], f.subject_matter["charge"]["subject"]) for f in files] == [("killing", VICTIM)]
+
+
 def test_a_charge_that_is_no_deed_names_no_offence():
     for kind, value in (("exists:Person", 1), ("confession.made", True)):
         kinds, files, _ = _case(kind, value=value)
